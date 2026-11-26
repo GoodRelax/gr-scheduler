@@ -392,4 +392,36 @@ RETIRED = {'FR-050', 'T-030',
            'FR-066', 'U-44', 'IC-18', 'S-99i', 'S-456', 'S-453', 'S-454',
            'UZ-9', 'AG-11', 'AM-6', 'AM-18', 'AV-12', 'AV-13',
            'CP-16', 'CP-33', 'PI-16', 'PI-33', 'UF-26', 'UF-56', 'UF-68',
-           'UF-111', 'FT-5'}
+           'UF-111', 'FT-5',
+           # CR-851 (2026-11-27, the beta shape of GRS JSON, owner ruling
+           # JDG-3807 freezes studies/76-grs-json-beta-shape/terms/
+           # grs-json-beta.schema.json). Table T-058 lost the columns the beta
+           # shape has no key for: AT-23 / AT-44 / AT-50 / AT-69 / AT-76 /
+           # AT-84 / AT-91 / AT-96 (the eight carryElements, folded into
+           # grs.passthrough, which keeps the carry seats, RN-018), AT-67 /
+           # AT-72 / AT-77 / AT-160 / AT-123 / AT-130 (the ordinal columns:
+           # array order says it), AT-60 / AT-97 / AT-105 (the taskUid of
+           # TaskGroupMember, TaskVisual and TaskOrigin: the task now holds
+           # them under grs), AT-111 (CommentBox.leaderShapeKind, RN-056),
+           # AT-124 / AT-125 / AT-126 (CarryElement name, fields, children:
+           # MspdiElement is keyed by child element names, RN-020 / RN-033),
+           # AT-145 / AT-149 (two strokeWidthPx, folded into Stroke.widthPx,
+           # which keeps AT-104) and AT-147 (HighlightBox
+           # fillTransparencyPercent, folded into Paint.opacityPercent, which
+           # keeps AT-151), and AT-19 / AT-156 (Project.themeHue and
+           # parentTaskProgressToleranceDays moved to documentSettings, where
+           # their settings rows S-73 / S-487 now are the keys). ET-5
+           # (TaskGroupMember, RN-006: tasks[].grs.taskGroupId) and its
+           # relation RL-6 left table T-056 / T-057, and RL-21 (CarryElement
+           # children) left with the children column. S-560 .. S-572 (the
+           # tableViews rows of table T-203) became the fields of the shapes
+           # TaskTableWindow and ResourceTableWindow of table T-372, which
+           # carry no row ID. The specification, src/, tests/ and the CR-851
+           # records name them, so the seats stay burned.
+           'AT-19', 'AT-23', 'AT-44', 'AT-50', 'AT-60', 'AT-67', 'AT-69',
+           'AT-72', 'AT-76', 'AT-77', 'AT-84', 'AT-91', 'AT-96', 'AT-97',
+           'AT-105', 'AT-111', 'AT-123', 'AT-124', 'AT-125', 'AT-126',
+           'AT-130', 'AT-145', 'AT-147', 'AT-149', 'AT-156', 'AT-160',
+           'ET-5', 'RL-6', 'RL-21',
+           'S-560', 'S-561', 'S-562', 'S-563', 'S-564', 'S-565', 'S-566',
+           'S-567', 'S-568', 'S-569', 'S-570', 'S-571', 'S-572'}

@@ -83,17 +83,44 @@ def text(value):
     both manuscripts answer "what does adding English cost" the same way: one
     key beside `ja`, not a second copy of the file (CR-175's 裁定 ㊹).
 
-    ⚠️ It is not "wrap every Japanese string". The `type` and `nullable`
-    columns hold Japanese too, and they are NOT prose -- they are a
-    classification whose Japanese wording is a display decision, so wrapping
-    them would burn 「可」 into the manuscript. They stay plain strings until a
-    separate change decides how the classification is spelled.
+    ⚠️ It is not "wrap every Japanese string". The `type` column holds
+    Japanese too, and it is NOT prose -- it is a classification whose Japanese
+    wording is a display decision. It stays a plain string until a separate
+    change decides how the classification is spelled. The omission cell is a
+    classification held as a boolean (`required`, CR-851) and printed with the
+    words of `printed.words` (IMPS-1348).
     """
     if not isinstance(value, dict):
         return value
     if LANG in value:
         return value[LANG]
     raise SystemExit('prose without a %r key: %r' % (LANG, value))
+
+
+def flat_columns(entity):
+    """(printed name, column) for every column of an entity, nested ones included.
+
+    CR-851: a nested object (Task.grs, CommentBox.bodyOffsetPx) holds its keys
+    as nested `columns`; each has a seat of its own and is printed under its
+    dotted path (`grs.taskGroupId`), in manuscript order.
+    """
+    out = []
+
+    def walk(columns, prefix):
+        for c in columns:
+            out.append((prefix + c['name'], c))
+            walk(c.get('columns', []), prefix + c['name'] + '.')
+    walk(entity.get('columns', []), '')
+    return out
+
+
+def drawn(doc):
+    """The entities figure F-011 draws: every one with columns but the root.
+
+    The root's columns are the document's own keys, which figure F-010 draws,
+    and `$schema` cannot be a mermaid attribute name.
+    """
+    return [e for e in doc['entities'] if e.get('columns') and not e.get('root')]
 
 
 def carry_owners(doc):
@@ -132,7 +159,7 @@ def figure(doc):
     words = doc['printed']['words']
     out = ['```mermaid', '---', 'config:', '  er:', '    entityPadding: 6',
            '---', 'erDiagram']
-    for e in doc['entities']:
+    for e in drawn(doc):
         out.append('    %s {' % e['name'])
         for c in e['columns']:
             base, detail = split_type(c['type'])
@@ -152,8 +179,9 @@ def figure(doc):
                       esc(text(r['label']))))
     carry = doc['printed']['carry']
     for _seat, o in carry_owners(doc):
-        out.append('    %s ||--o{ CarryElement : "%s"'
-                   % (o, esc(text(carry['label']))))
+        out.append('    %s %s %s : "%s"'
+                   % (o, CROWS_FOOT[carry['multiplicity']], carry['child'],
+                      esc(text(carry['label']))))
     out.append('```')
     return '\n'.join(out)
 
@@ -185,7 +213,7 @@ def container_figure(doc):
     this figure is about anyway.
     """
     c = doc['container']
-    columns = {e['name']: e['columns'] for e in doc['entities']}
+    columns = {e['name']: e.get('columns', []) for e in doc['entities']}
     out = ['```mermaid', '---', 'config:', '  er:', '    entityPadding: 6',
            '---', 'erDiagram']
     for b in c['boxes']:
@@ -215,7 +243,7 @@ def entity_table(doc, prefix):
     words = doc['printed']['words']
     rows = []
     for e in doc['entities']:
-        keys = [c['name'] for c in e['columns'] if c['key'].startswith('PK')]
+        keys = [c['name'] for c in e.get('columns', []) if c['key'].startswith('PK')]
         key = (text(e['key_note']) if 'key_note' in e
                else (text(words['key_separator']).join('`%s`' % k for k in keys)
                      or words['none']))
@@ -233,23 +261,32 @@ def relation_table(doc, prefix):
             for r in doc['relations']]
     carry = doc['printed']['carry']
     for seat, o in carry_owners(doc):
-        rows.append('| %s-%d | `%s` | `CarryElement` | %s | %s |'
-                    % (prefix, seat, o, carry['multiplicity'],
+        rows.append('| %s-%d | `%s` | `%s` | %s | %s |'
+                    % (prefix, seat, o, carry['child'], carry['multiplicity'],
                        text(carry['meaning'])))
     return rows
 
 
 def column_table(doc, prefix):
     rows = []
+    words = doc['printed']['words']
     for e in doc['entities']:
-        for c in e['columns']:
+        for name, c in flat_columns(e):
             meaning = text(c['meaning'])
-            if 'default' in c['json']:
-                meaning += text(doc['printed']['words']['default_note']).replace(
-                    '{value}', '`%s`' % json_literal(c['json']['default']))
+            if 'default' in c.get('schema', {}):
+                note = text(words['default_note']).replace(
+                    '{value}', '`%s`' % json_literal(c['schema']['default']))
+                # A meaning that already ends a sentence takes the note's
+                # sentence without a second full stop.
+                if meaning.endswith(note[:1]):
+                    note = note[1:]
+                meaning += note
+            # CR-851: the cell says whether the key may be left out; GRS
+            # JSON never writes null, so "may it be null" has no answer left.
+            omit = text(words['omit_no' if c['required'] else 'omit_yes'])
             rows.append('| %s-%d | `%s` | `%s` | %s | %s | %s | %s | %s | %s |'
-                        % (prefix, c['seat'], e['name'], c['name'], c['type'],
-                           c['nullable'],
+                        % (prefix, c['seat'], e['name'], name, c['type'],
+                           omit,
                            c['key'] or '—', c['origin'],
                            ('`%s`' % c['exchange']) if c['exchange'] else '—',
                            meaning))
@@ -345,11 +382,17 @@ def problems(doc):
     if found:
         return found
     names = set(e['name'] for e in doc['entities'])
-    columns = set((e['name'], c['name'])
-                  for e in doc['entities'] for c in e['columns'])
+    columns = set((e['name'], name)
+                  for e in doc['entities'] for name, _c in flat_columns(e))
+    seats = [c['seat'] for e in doc['entities'] for _n, c in flat_columns(e)]
+    for s in sorted(set(x for x in seats if seats.count(x) > 1)):
+        found.append('column seat AT-%d is used twice' % s)
+    entity_seats = [e['seat'] for e in doc['entities']]
+    for s in sorted(set(x for x in entity_seats if entity_seats.count(x) > 1)):
+        found.append('entity seat ET-%d is used twice' % s)
 
     for e in doc['entities']:
-        for c in e['columns']:
+        for name, c in flat_columns(e):
             if c['key'] not in KEYS:
                 found.append('%s.%s has key %r' % (e['name'], c['name'], c['key']))
             if c['origin'] not in ORIGINS:
@@ -358,22 +401,21 @@ def problems(doc):
             # A default outside the column's own vocabulary would publish a
             # value the document may not hold. A schema cannot say this: the
             # allowed set is a sibling key, not a fixed list.
-            j = c['json']
-            if 'default' in j and j['kind'] == 'enum':
-                if 'values' not in j:
-                    found.append('%s.%s has a default but its members are not '
-                                 'decided yet' % (e['name'], c['name']))
-                elif j['default'] not in j['values']:
-                    found.append('%s.%s defaults to %r, which is not one of '
-                                 'its %d values'
-                                 % (e['name'], c['name'], j['default'],
-                                    len(j['values'])))
+            j = c.get('schema', {})
+            if 'default' in j and 'enum' in j and j['default'] not in j['enum']:
+                found.append('%s.%s defaults to %r, which is not one of '
+                             'its %d values'
+                             % (e['name'], name, j['default'], len(j['enum'])))
 
     for r in doc['relations']:
         for side in ('parent', 'child'):
             if r[side] not in names:
                 found.append('relation %s -> %s: no entity %r'
                              % (r['parent'], r['child'], r[side]))
+        for side, column in (('parent', r['fromColumn']), ('child', r['toColumn'])):
+            if column is not None and (r[side], column) not in columns:
+                found.append('relation %s -> %s: %s has no column %r'
+                             % (r['parent'], r['child'], r[side], column))
         if r['multiplicity'] not in CROWS_FOOT:
             found.append('relation %s -> %s: multiplicity %r cannot be drawn'
                          % (r['parent'], r['child'], r['multiplicity']))
@@ -399,15 +441,18 @@ def problems(doc):
     placed += [n['entity'] for n in c['nodes']]
     for n in sorted(set(placed) - names):
         found.append('container places %r, which is not an entity' % n)
-    for n in sorted(names - set(placed)):
+    # A shared type needs no place, and the root is the figure's Document box.
+    must = set(e['name'] for e in doc['entities']
+               if e.get('kind') != 'type' and not e.get('root'))
+    for n in sorted(must - set(placed)):
         found.append('container does not place entity %r' % n)
     for n in sorted(set(x for x in placed if placed.count(x) > 1)):
         found.append('container places entity %r more than once' % n)
 
     for b in c['boxes']:
-        if 'entity' not in b or b['entity'] not in by_name:
+        if 'entity' not in b or b['entity'] not in by_name or 'entity_rows' in b:
             continue
-        want = len(by_name[b['entity']]['columns'])
+        want = len(by_name[b['entity']].get('columns', []))
         got = len(b.get('labels') or [])
         if got != want:
             found.append('container box %s carries %d labels but %s has %d '
@@ -444,6 +489,9 @@ def problems(doc):
                 found.append('%s row %d has %d cells, header has %d'
                              % (kind, i, row.count('|') - 1, want - 1))
 
+    if doc['printed']['carry']['child'] not in names:
+        found.append('printed.carry.child %r is not an entity'
+                     % doc['printed']['carry']['child'])
     for kind, build in sorted(FIGURES.items()):
         body = '\n'.join(build(doc).split('\n')[1:-1])  # inside the ``` fences
         if '`' in body:

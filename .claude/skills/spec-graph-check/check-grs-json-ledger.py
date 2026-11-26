@@ -84,7 +84,7 @@ def declared_of(row):
 def columns_now(erd, settings):
     have = set()
     for entity in erd['entities']:
-        for column in entity['columns']:
+        for column in entity.get('columns', []):   # CR-851: a type may hold none
             have.add((entity['name'], column['name']))
     for block in settings['blocks']:
         if block.get('id') in ('T-202', 'T-203'):

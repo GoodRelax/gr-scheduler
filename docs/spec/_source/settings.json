@@ -3,7 +3,7 @@
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "The presentation group: every settings row, its default, its bounds and the prose the specification prints beside it.",
-  "Generated FROM this file: _assets/tbl-settings.md (settings_json_to_md.py), and SETTINGS_DEFAULTS / SETTINGS_BOUNDS in src/entity/document-model/document-settings (tools/generate_entity_types.py).",
+  "Generated FROM this file: _assets/tbl-settings.md (settings_json_to_md.py), the documentSettings object and the table shapes of _source/grs-document.schema.json (erd_json_to_schema.py, from the documentSettings section and table T-372), and SETTINGS_DEFAULTS / SETTINGS_BOUNDS in src/entity/document-model/document-settings (tools/generate_entity_types.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
   "Validated by docs/development-rules/manuscript-schemas/settings.schema.json before a byte is written."
  ],
@@ -41,6 +41,64 @@
   "none": {
    "ja": "**無し**"
   }
+ },
+ "documentSettings": {
+  "$comment": [
+   "CR-851: the stored keys of documentSettings, in the order GRS writes them (JDG-3715: the widest effect first).",
+   "Each entry names a row of the tables below; a dotted key (scrollPosition.type) nests under the row of its parent, which must come first.",
+   "erd_json_to_schema.py prints the object from these rows: the schema of a row is its `schema`, its description its `schemaNote`, its default its default cell, its bounds its bound cells."
+  ],
+  "title": "How GRS shows the schedule on opening",
+  "description": {
+   "en": "GRS writes the keys from the widest effect to the narrowest."
+  },
+  "keys": [
+   "S-234",
+   "S-70",
+   "S-74",
+   "S-73",
+   "S-574",
+   "S-625",
+   "S-626",
+   "S-575",
+   "S-576",
+   "S-75",
+   "S-627",
+   "S-532",
+   "S-518",
+   "S-519",
+   "S-628",
+   "S-76",
+   "S-629",
+   "S-79",
+   "S-533",
+   "S-126",
+   "S-58",
+   "S-630",
+   "S-631",
+   "S-77",
+   "S-177",
+   "S-78",
+   "S-176",
+   "S-632",
+   "S-227",
+   "S-228",
+   "S-69",
+   "S-60",
+   "S-61",
+   "S-63",
+   "S-232",
+   "S-62",
+   "S-64",
+   "S-67",
+   "S-68",
+   "S-633",
+   "S-487",
+   "S-634",
+   "S-635",
+   "S-636",
+   "S-637"
+  ]
  },
  "blocks": [
   {
@@ -539,7 +597,7 @@
      "group": {
       "ja": "形状の縦幅"
      },
-     "key": "`shapeHeightOf.endpointSpan`",
+     "key": "`shapeHeightOf.dumbbell`",
      "unit": "×",
      "default": {
       "num": "0.5"
@@ -1588,24 +1646,53 @@
    "rows": [
     {
      "id": "S-58",
-     "key": "`stackDirection`",
-     "type": "`'up'` / `'down'`",
+     "key": "`taskPlacementDirection`",
+     "type": "`'bottomToTop'` / `'topToBottom'`",
      "default": {
-      "lit": "'up'",
+      "lit": "'bottomToTop'",
       "code": true
      },
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "積む向き。向きを選ぶ理由は表 T-014 の `ST-5` が持つ"
+      "ja": "帯の中で、重なるタスクを日付の早い順に置く向き。積む向き。積む向きは、1 本のタスクグループレーンの中で重なるタスクを、GRS が積み段に積む向きである。この値はタスクグループの順を決めない。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 積む向き。向きを選ぶ理由は表 T-014 の `ST-5` が持つ"
      },
      "schemaNote": {
-      "en": "up stacks a task group's tasks so that the chart climbs to a goal at the upper right; down stacks them so that it descends to a goal at the lower right."
+      "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups."
+     },
+     "required": false,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "bottomToTop",
+       "topToBottom"
+      ]
+     }
+    },
+    {
+     "id": "S-632",
+     "key": "`scheduleCanvasElements`",
+     "type": {
+      "ja": "オブジェクト"
+     },
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "Schedule Canvas に描く物。GRS はキーを、バー、ラベル、線の順に書く。"
+     },
+     "schemaNote": {
+      "en": "GRS writes the keys in this order: bars, labels, lines."
+     },
+     "required": false,
+     "schema": {
+      "type": "object",
+      "additionalProperties": false
      }
     },
     {
      "id": "S-227",
-     "key": "`isPlanVisible`",
+     "key": "`scheduleCanvasElements.isPlanBarVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1617,11 +1704,15 @@
      "max": "—",
      "note": {
       "ja": "予定の表示。実績（`S-228`）とは独立に切り替える。規則と理由は `FR-049`"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-228",
-     "key": "`isActualVisible`",
+     "key": "`scheduleCanvasElements.isActualBarVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1633,11 +1724,15 @@
      "max": "—",
      "note": {
       "ja": "実績の表示。予定（`S-227`）とは独立に切り替える。規則と理由は `FR-049`"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-60",
-     "key": "`isAssigneeVisible`",
+     "key": "`scheduleCanvasElements.isAssigneeLabelVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1649,11 +1744,15 @@
      "max": "—",
      "note": {
       "ja": "担当ラベル。既定は隠す（下記）"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-61",
-     "key": "`isPercentCompleteVisible`",
+     "key": "`scheduleCanvasElements.isPercentCompleteLabelVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1665,11 +1764,15 @@
      "max": "—",
      "note": {
       "ja": "完了率ラベル。既定は隠す（下記）"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-232",
-     "key": "`isPlanDatesVisible`",
+     "key": "`scheduleCanvasElements.isPlanDatesVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1681,11 +1784,18 @@
      "max": "—",
      "note": {
       "ja": "名称ラベルの右に添える予定日。規則と書き方は `FR-002` の 表 T-251。既定は隠す —— 担当ラベル（`S-60`）と同じく、外へ出したラベルが長くなって段数が増えるため（`FR-049`）"
+     },
+     "schemaNote": {
+      "en": "GRS draws the planned start and finish dates to the right of each Name Label when this value is true."
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-62",
-     "key": "`isDependencyVisible`",
+     "key": "`scheduleCanvasElements.isDependencyLineVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1697,11 +1807,15 @@
      "max": "—",
      "note": {
       "ja": "依存線。核機能であり、段数に影響しない。寸法をズームに追随させない規則は `FR-094` が持つ"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-63",
-     "key": "`isProgressMarkerVisible`",
+     "key": "`scheduleCanvasElements.isProgressStatusMarkVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1713,11 +1827,18 @@
      "max": "—",
      "note": {
       "ja": "進捗マーカー（`FR-013`）と再開アイコン（`FR-044`）。寸法をズームに追随させない規則は `FR-094` が持つ。遅延診断を出しているあいだは、偽でもマーカーを描く —— 理由は画面の値 `delayDiagnosticsShown`（表 T-206 の `S-445`、`FR-133`）が持つ。⭐ 既定を真とするのは、利用者が進捗の遅れをすぐに見たいと求めたからである —— 遅れの印（表 T-021 の `PM-4`）はマーカーの上に出るので、隠すと開いた文書で遅れが見えない"
+     },
+     "schemaNote": {
+      "en": "When this value is true, GRS draws the Resume Marks and the Progress Status Marks."
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-64",
-     "key": "`isProgressLineVisible`",
+     "key": "`scheduleCanvasElements.isProgressLineVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1729,11 +1850,18 @@
      "max": "—",
      "note": {
       "ja": "イナズマ線。基準日と実績から引くので、**新規文書には出しても意味のある形にならない**"
+     },
+     "schemaNote": {
+      "en": "GRS draws the Progress Line when this value is true."
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-67",
-     "key": "`isDateGridLinesVisible`",
+     "key": "`scheduleCanvasElements.isDateGridLinesVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1745,11 +1873,15 @@
      "max": "—",
      "note": {
       "ja": "日付罫線。既定が `false` である理由と、目盛の段階に連動させる規則は `FR-089` が持つ。"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-68",
-     "key": "`isGroupGridLinesVisible`",
+     "key": "`scheduleCanvasElements.isTaskGroupGridLinesVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1761,11 +1893,15 @@
      "max": "—",
      "note": {
       "ja": "グループ罫線。日程の側とタスクグループパネルの両方に引き、本数はタスクグループ数の 2 倍で軽い。描く規則と理由は `FR-042`"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-69",
-     "key": "`isBaselineVisible`",
+     "key": "`scheduleCanvasElements.isBaselineOutlineVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1777,25 +1913,41 @@
      "max": "—",
      "note": {
       "ja": "変更前の予定を重ねるか。既定が `false` である理由は `FR-015`"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-70",
-     "key": "`fontSizeStep`",
-     "type": "`'S'` / `'M'` / `'L'`",
+     "key": "`fontSizePreset`",
+     "type": "`'small'` / `'medium'` / `'large'`",
      "default": {
-      "lit": "'M'",
+      "lit": "'medium'",
       "code": true
      },
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "文字サイズ。**各値が何 px かは表 T-215 が持つ**"
+      "ja": "文字の大きさの段。GRS は各段のピクセルの大きさを持ち、displayScaleRatio がその大きさを拡大・縮小する。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 文字サイズ。**各値が何 px かは表 T-215 が持つ**"
+     },
+     "schemaNote": {
+      "en": "GRS holds the pixel size of each step, and displayScaleRatio scales that size."
+     },
+     "required": false,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ]
      }
     },
     {
      "id": "S-2",
-     "key": "`rulerHeightPx`",
+     "key": "`rulerHeightPx` ⛔",
      "type": "px",
      "default": {
       "ja": "`rulerFontSizePx` × 3 + `rulerLabelPad` × 3（S = 60 / M = 69 / L = 78）🔎",
@@ -1818,7 +1970,7 @@
     },
     {
      "id": "S-3",
-     "key": "`rulerFontSizePx`",
+     "key": "`rulerFontSizePx` ⛔",
      "type": "px",
      "default": {
       "ja": "`fontSizeStepSizes[fontSizeStep]` × 1.5（S = 18 / M = 21 / L = 24）🔎",
@@ -1836,97 +1988,335 @@
     },
     {
      "id": "S-234",
-     "key": "`displayScale`",
-     "type": "`50` / `67` / `75` / `90` / `100` / `110` / `125` / `150` / `175` / `200`",
+     "key": "`displayScaleRatio`",
+     "type": "`0.5` / `0.67` / `0.75` / `0.9` / `1` / `1.1` / `1.25` / `1.5` / `1.75` / `2`",
      "default": {
-      "num": "100",
+      "num": "1",
       "code": true
      },
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "表示の倍率（百分率）。日程表の図形と字をまとめて縮める・拡げる。**描く比の求め方と、何に掛けるかは `FR-039` の 表 T-252 が持つ**。⭐ 段の並びは型の欄の順である。⭐ 既定の 100 は 2026-09-16 の出荷ビルドの 5/8 の大きさ、200 は出荷ビルドの 5/4 の大きさである（描く比は `S-236` の注）。⭐ 文書に保存する —— 適切な出力の倍率はプロジェクトの規模で変わる。⚠️ 文書を開いたときに保存した値で描くことと、型の欄に無い値を持つ文書の扱いは `FR-039` が持つ"
+      "ja": "表示の倍率（1 が等倍）。GRS は、名前が Px で終わるキーの値（CSS ピクセル）に、描くときにこの倍率を掛ける。GRS はそれらの値を、倍率を掛けずに保存する。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 表示の倍率（百分率）。日程表の図形と字をまとめて縮める・拡げる。**描く比の求め方と、何に掛けるかは `FR-039` の 表 T-252 が持つ**。⭐ 段の並びは型の欄の順である。⭐ 既定の 100 は 2026-09-16 の出荷ビルドの 5/8 の大きさ、200 は出荷ビルドの 5/4 の大きさである（描く比は `S-236` の注）。⭐ 文書に保存する —— 適切な出力の倍率はプロジェクトの規模で変わる。⚠️ 文書を開いたときに保存した値で描くことと、型の欄に無い値を持つ文書の扱いは `FR-039` が持つ"
+     },
+     "schemaNote": {
+      "en": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by this ratio when drawing, and saves those values unscaled."
+     },
+     "required": false,
+     "schema": {
+      "type": "number",
+      "enum": [
+       0.5,
+       0.67,
+       0.75,
+       0.9,
+       1,
+       1.1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ]
+     }
+    },
+    {
+     "id": "S-627",
+     "key": "`fitDayRange`",
+     "type": {
+      "ja": "オブジェクト"
+     },
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "全体表示期間。全体表示時の期間。全体表示時の期間は、「全体を収める」と PNG・SVG の画像が見せる日々である。"
+     },
+     "schemaNote": {
+      "en": "The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show."
+     },
+     "required": false,
+     "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+       {
+        "if": {
+         "properties": {
+          "type": {
+           "const": "fixed"
+          }
+         }
+        },
+        "then": {
+         "required": [
+          "firstDay",
+          "lastDay"
+         ]
+        }
+       },
+       {
+        "if": {
+         "properties": {
+          "type": {
+           "const": "automatic"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "firstDay": false,
+          "lastDay": false
+         }
+        }
+       }
+      ]
      }
     },
     {
      "id": "S-518",
-     "key": "`fitSpanStart`",
+     "key": "`fitDayRange.firstDay`",
      "type": {
-      "ja": "日付 / `null`"
+      "ja": "日付"
      },
-     "default": {
-      "lit": "null",
-      "code": true
-     },
+     "default": "—",
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "全体表示時の期間の始めの日。`null` は「期間を持たない」を表す。⭐ 期間が当たるのは、表 T-203 の `S-532` が真のときの全体表示と画像の書き出しだけである —— 規則は `FR-055` の 表 T-367 が持つ（書き出しの絵は `FR-025` の 表 T-241 の `IX-12` 〜 `IX-16`）。⭐ 文書に保存する —— 作成者が見せる範囲と渡す絵の範囲であり、同じ文書から同じ絵を出すための値である。⚠️ `S-519` と対で持つ —— 片方だけの値と前後逆の値の扱いは `FX-1` が持つ"
+      "ja": "最初の日（fixed）。このキーは、type が \"fixed\" のときだけ書く。表示の基準タイムゾーンでの、全体表示時の期間の最初の日。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 全体表示時の期間の始めの日。`null` は「期間を持たない」を表す。⭐ 期間が当たるのは、表 T-203 の `S-532` が真のときの全体表示と画像の書き出しだけである —— 規則は `FR-055` の 表 T-367 が持つ（書き出しの絵は `FR-025` の 表 T-241 の `IX-12` 〜 `IX-16`）。⭐ 文書に保存する —— 作成者が見せる範囲と渡す絵の範囲であり、同じ文書から同じ絵を出すための値である。⚠️ `S-519` と対で持つ —— 片方だけの値と前後逆の値の扱いは `FX-1` が持つ"
+     },
+     "schemaNote": {
+      "en": "Write this key only when type is \"fixed\". The first day of the Fit Span, as a day in the Display Base Time Zone."
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/Day"
      }
     },
     {
      "id": "S-519",
-     "key": "`fitSpanFinish`",
+     "key": "`fitDayRange.lastDay`",
      "type": {
-      "ja": "日付 / `null`"
+      "ja": "日付"
      },
-     "default": {
-      "lit": "null",
-      "code": true
-     },
+     "default": "—",
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "全体表示時の期間の終わりの日。その日の列を含めて見せ、描く（`FX-3`・`IX-13`）。⭐ `S-518` の注に同じ"
+      "ja": "最後の日（fixed）。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 全体表示時の期間の終わりの日。その日の列を含めて見せ、描く（`FX-3`・`IX-13`）。⭐ `S-518` の注に同じ"
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/Day"
      }
     },
     {
      "id": "S-574",
      "key": "`viewTimeZone`",
      "type": {
-      "ja": "表 T-376 の種が標準時の行の鍵（`FR-156`）/ `null`"
+      "ja": "オブジェクト"
      },
-     "default": {
-      "lit": "null",
-      "code": true
-     },
+     "default": "—",
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "見せる基準 —— 画面の目盛と日時を見せるタイムゾーン（`FR-156`）。`null` は「日程データのタイムゾーン（`Project.scheduleDataTimeZone`）と同じ」を表す —— 日程データのタイムゾーンを付け替えると、見せる基準もついて行く。既定は今の文書の見た目を変えない"
+      "ja": "表示の基準タイムゾーン。GRS は、スケジュールキャンバスとタイムルーラーで、このタイムゾーンで日時を見せる。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 見せる基準 —— 画面の目盛と日時を見せるタイムゾーン（`FR-156`）。`null` は「日程データのタイムゾーン（`Project.scheduleDataTimeZone`）と同じ」を表す —— 日程データのタイムゾーンを付け替えると、見せる基準もついて行く。既定は今の文書の見た目を変えない"
      },
-     "json": {
-      "kind": "enum",
-      "valuesFrom": "T-376",
-      "valuesOnly": "standard",
-      "null": true
+     "schemaNote": {
+      "en": "The Display Base Time Zone: the time zone in which GRS shows date-times on the Schedule Canvas and the Time Ruler."
+     },
+     "required": false,
+     "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+       {
+        "if": {
+         "properties": {
+          "type": {
+           "const": "sameAsScheduleData"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "utcOffset": false
+         }
+        }
+       },
+       {
+        "if": {
+         "properties": {
+          "type": {
+           "const": "fixed"
+          }
+         }
+        },
+        "then": {
+         "required": [
+          "utcOffset"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "S-625",
+     "key": "`viewTimeZone.type`",
+     "type": "`'sameAsScheduleData'` / `'fixed'`",
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "判別子。\"sameAsScheduleData\": GRS は scheduleData.scheduleDataTimeZone のタイムゾーンで日時を見せ、そのタイムゾーンが変わればそれに従う。"
+     },
+     "schemaNote": {
+      "en": "\"sameAsScheduleData\": GRS shows date-times in the time zone of scheduleData.scheduleDataTimeZone and follows that time zone when the time zone changes."
+     },
+     "required": true,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "sameAsScheduleData",
+       "fixed"
+      ]
+     }
+    },
+    {
+     "id": "S-626",
+     "key": "`viewTimeZone.utcOffset`",
+     "type": {
+      "ja": "UTC との差（標準時）"
+     },
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "UTC との差（\"+09:00\" の形。標準時の行だけ）（fixed）。"
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/StandardUtcOffset"
      }
     },
     {
      "id": "S-575",
-     "key": "`displayTimeZones`",
+     "key": "`additionalTimeZones`",
      "type": {
-      "ja": "表 T-376 の鍵（`FR-156`。標準時と夏時間のどちらの行でもよい）の配列（0 〜 4 個）"
+      "ja": "オブジェクトの配列"
      },
-     "default": {
-      "lit": "[]",
-      "code": true
-     },
+     "default": "—",
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "表示するタイムゾーン（`FR-156`）。時刻を表示しているあいだ、目盛の下に 1 つにつき 1 段を足す（`FR-017`）。4 つまでとし、見せる基準と合わせて 5 つである（利用者の判断）"
-     },
-     "json": {
-      "kind": "array",
-      "of": {
-       "kind": "enum",
-       "valuesFrom": "T-376"
-      },
-      "maxItems": 4
+      "ja": "追加の時計（4 つまで）。GRS が時刻を見せている間、各時計はタイムルーラーの下に 1 行を足す。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 表示するタイムゾーン（`FR-156`）。時刻を表示しているあいだ、目盛の下に 1 つにつき 1 段を足す（`FR-017`）。4 つまでとし、見せる基準と合わせて 5 つである（利用者の判断）"
      },
      "schemaNote": {
-      "en": "Up to four extra clocks shown under the time ruler. A key ending in \" DST\" is a daylight-time zone read at that offset all year."
+      "en": "While GRS shows times of day, each clock adds a row under the Time Ruler."
+     },
+     "required": false,
+     "schema": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+       "type": "object",
+       "properties": {
+        "utcOffset": {
+         "type": "string",
+         "description": "The offset already includes any daylight saving time, and GRS uses the offset all year.",
+         "pattern": "^[+-]\\d{2}:\\d{2}$"
+        },
+        "zoneNameType": {
+         "type": "string",
+         "description": "Which name of the zone GRS shows for this clock: the standard-time name or the daylight-time name. This value does not change the offset.",
+         "enum": [
+          "standard",
+          "daylight"
+         ]
+        }
+       },
+       "required": [
+        "utcOffset",
+        "zoneNameType"
+       ],
+       "additionalProperties": false,
+       "allOf": [
+        {
+         "if": {
+          "properties": {
+           "zoneNameType": {
+            "const": "standard"
+           }
+          }
+         },
+         "then": {
+          "properties": {
+           "utcOffset": {
+            "enum": [
+             "-12:00",
+             "-11:00",
+             "-10:00",
+             "-09:00",
+             "-08:00",
+             "-07:00",
+             "-06:00",
+             "-05:00",
+             "-04:00",
+             "-03:00",
+             "-02:00",
+             "-01:00",
+             "+00:00",
+             "+01:00",
+             "+02:00",
+             "+03:00",
+             "+04:00",
+             "+05:00",
+             "+05:30",
+             "+06:00",
+             "+07:00",
+             "+08:00",
+             "+09:00",
+             "+10:00",
+             "+11:00",
+             "+12:00",
+             "+13:00"
+            ]
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "zoneNameType": {
+            "const": "daylight"
+           }
+          }
+         },
+         "then": {
+          "properties": {
+           "utcOffset": {
+            "enum": [
+             "-08:00",
+             "-07:00",
+             "-06:00",
+             "-05:00",
+             "-04:00",
+             "-03:00",
+             "+00:00",
+             "+01:00",
+             "+02:00",
+             "+03:00",
+             "+11:00",
+             "+13:00"
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
      }
     },
     {
@@ -1944,8 +2334,85 @@
      "note": {
       "ja": "時刻を表示する（`FR-158`）。既定は表示しない —— 今の文書の見た目を変えない（利用者の判断）。⚠️ 表示の切り替えの入口（表 T-109 の `切り替える設定値` の欄）は持たず、文書の設定の面（表 T-369 の `FO-13`）で切り替える"
      },
+     "required": false,
+     "schema": {
+      "type": "boolean"
+     }
+    },
+    {
+     "id": "S-73",
+     "key": "`themeHue`",
+     "type": "`'blue'` / `'blueGreen'` / `'green'` / `'yellowGreen'` / `'yellow'` / `'orange'` / `'red'` / `'redPurple'` / `'purple'` / `'indigo'`",
+     "default": {
+      "lit": "'blue'",
+      "code": true
+     },
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "テーマの色相の名。GRS は各名の色相の角度を持つ。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: テーマ色の色相。置き場は表 T-052 の `DR-5`。追随の対象と規則は `FR-041`"
+     },
      "schemaNote": {
-      "en": "Only how the chart is shown; the stored date-times always keep their time."
+      "en": "GRS holds the hue angle of each name."
+     },
+     "required": false,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "blue",
+       "blueGreen",
+       "green",
+       "yellowGreen",
+       "yellow",
+       "orange",
+       "red",
+       "redPurple",
+       "purple",
+       "indigo"
+      ]
+     }
+    },
+    {
+     "id": "S-633",
+     "key": "`delayDiagnosisSettings`",
+     "type": {
+      "ja": "オブジェクト"
+     },
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "遅延診断の設定。"
+     },
+     "required": false,
+     "schema": {
+      "type": "object",
+      "additionalProperties": false
+     }
+    },
+    {
+     "id": "S-487",
+     "key": "`delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`",
+     "type": {
+      "ja": "整数"
+     },
+     "default": {
+      "num": "1",
+      "code": true
+     },
+     "min": {
+      "num": "0"
+     },
+     "max": "—",
+     "note": {
+      "ja": "親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。置き場は `Project.parentTaskProgressToleranceDays`（表 T-058 の `AT-156`）。欄と命令は `FR-131`。値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性である（表 T-052 の `DR-5` と同じ理由）"
+     },
+     "schemaNote": {
+      "en": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnostics marks the parent doubtful."
+     },
+     "required": false,
+     "schema": {
+      "type": "integer"
      }
     }
    ]
@@ -2023,27 +2490,64 @@
      "max": "—",
      "note": {
       "ja": "モノクロにするか"
+     },
+     "schemaNote": {
+      "en": "This value changes only the drawing; the colors saved in the Schedule Document stay the same."
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-75",
-     "key": "`zoomX`",
-     "type": {
-      "ja": "数値"
-     },
+     "key": "`dayWidthPx`",
+     "type": "px",
      "default": {
-      "num": "1",
+      "num": "3.75",
       "code": true
      },
-     "min": "`zoomMin`",
-     "max": "`zoomMax`",
+     "min": {
+      "num": "0.075"
+     },
+     "max": {
+      "num": "900"
+     },
      "note": {
-      "ja": "横のズーム倍率"
+      "ja": "暦日 1 日の幅。日の幅（横のズーム）: タイムルーラー上の暦日 1 日の幅。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 横のズーム倍率"
+     },
+     "schemaNote": {
+      "en": "The Day Width (the horizontal zoom): the width of one calendar day on the Time Ruler."
+     },
+     "required": false,
+     "schema": {
+      "type": "number"
+     }
+    },
+    {
+     "id": "S-628",
+     "key": "`verticalZoom`",
+     "type": {
+      "ja": "オブジェクト"
+     },
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "縦のズーム。このキーが無いとき、GRS は「全体を収める」と同じように両方の値を選ぶ。automaticallyShownDepth だけが無いときは、GRS はその値を「全体を収める」と同じように選ぶ。"
+     },
+     "schemaNote": {
+      "en": "When this key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses that value as Zoom to Fit does."
+     },
+     "required": false,
+     "schema": {
+      "type": "object",
+      "additionalProperties": false
      }
     },
     {
      "id": "S-76",
-     "key": "`zoomY`",
+     "key": "`verticalZoom.ratio`",
      "type": {
       "ja": "数値"
      },
@@ -2051,74 +2555,207 @@
       "num": "1",
       "code": true
      },
-     "min": "`zoomMin`",
+     "min": {
+      "num": "1"
+     },
      "max": "`zoomMax`",
      "note": {
-      "ja": "縦のズーム倍率。`basePlanHeight` が「予定の縦幅（`zoomY` = 1）」と定義されているので等倍がその基準"
+      "ja": "縦の倍率（1 が既定）。タスク図形の縦の大きさの、既定の大きさに対する倍率。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 縦のズーム倍率。`basePlanHeight` が「予定の縦幅（`zoomY` = 1）」と定義されているので等倍がその基準"
+     },
+     "schemaNote": {
+      "en": "The vertical size of the Task Graphics as a ratio to the default size."
+     },
+     "required": false,
+     "schema": {
+      "type": "number"
+     }
+    },
+    {
+     "id": "S-629",
+     "key": "`verticalZoom.automaticallyShownDepth`",
+     "type": {
+      "ja": "整数"
+     },
+     "default": "—",
+     "min": {
+      "num": "1"
+     },
+     "max": "`maxGroupDepth`",
+     "note": {
+      "ja": "automatic の帯を、この深さまで出す（1〜maxGroupDepth）。showMode が \"automatic\" のタスクグループを、GRS がどの深さまで見せるか。"
+     },
+     "schemaNote": {
+      "en": "The depth to which GRS shows task groups with showMode \"automatic\"."
+     },
+     "required": false,
+     "schema": {
+      "type": "integer"
+     }
+    },
+    {
+     "id": "S-630",
+     "key": "`scrollPosition`",
+     "type": {
+      "ja": "オブジェクト"
+     },
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "開いたときの位置。"
+     },
+     "required": false,
+     "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+       {
+        "if": {
+         "properties": {
+          "type": {
+           "const": "automatic"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "leftEdgeDay": false,
+          "leftEdgeDayOffsetPercent": false,
+          "topEdgeTaskGroupId": false,
+          "topEdgeTaskGroupOffsetPercent": false
+         }
+        }
+       },
+       {
+        "if": {
+         "properties": {
+          "type": {
+           "const": "fixed"
+          }
+         }
+        },
+        "then": {
+         "required": [
+          "leftEdgeDay",
+          "leftEdgeDayOffsetPercent",
+          "topEdgeTaskGroupId",
+          "topEdgeTaskGroupOffsetPercent"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "S-631",
+     "key": "`scrollPosition.type`",
+     "type": "`'automatic'` / `'fixed'`",
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "判別子。\"automatic\": まだ誰も場所を選んでいないので、GRS が開くときに場所を選ぶ。この値は今日や基準日を意味しない。"
+     },
+     "schemaNote": {
+      "en": "\"automatic\": nobody has chosen a place, so GRS chooses one on opening; this value does not mean today or the status date."
+     },
+     "required": true,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "automatic",
+       "fixed"
+      ]
      }
     },
     {
      "id": "S-77",
-     "key": "`scrollDate`",
+     "key": "`scrollPosition.leftEdgeDay`",
      "type": {
-      "ja": "日付 / `null`"
+      "ja": "日付"
      },
-     "default": {
-      "lit": "null",
-      "code": true
-     },
+     "default": "—",
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "表示の左端が指す日付。`null` は「人がまだ場所を決めていない」を表す。読み込む側の規則は表 T-024a の `OP-10`"
+      "ja": "左の端の日（fixed）。このキーは、type が \"fixed\" のときだけ書く。scheduleData.scheduleDataTimeZone のタイムゾーンでの、表示の左端の日。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 表示の左端が指す日付。`null` は「人がまだ場所を決めていない」を表す。読み込む側の規則は表 T-024a の `OP-10`"
+     },
+     "schemaNote": {
+      "en": "Write this key only when type is \"fixed\". The day at the left edge of the view, as a day in the time zone of scheduleData.scheduleDataTimeZone."
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/Day"
      }
     },
     {
      "id": "S-78",
-     "key": "`scrollTaskGroupId`",
+     "key": "`scrollPosition.topEdgeTaskGroupId`",
      "type": {
-      "ja": "`TaskGroup.id`（UUID 文字列）/ `null`"
+      "ja": "`TaskGroup.id`（UUID 文字列）"
      },
-     "default": {
-      "lit": "null",
-      "code": true
-     },
+     "default": "—",
      "min": "—",
      "max": "—",
      "note": {
       "ja": "表示の上端が指すタスクグループ。⚠️ **整数ではない。** 存在しない id を指していたときの規則は表 T-024a の `OP-10`"
+     },
+     "schemaNote": {
+      "en": "Write this key only when type is \"fixed\". The id of the task group at the top edge of the view. When that task group no longer exists, GRS treats the scroll position as \"automatic\"."
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/Uuid"
      }
     },
     {
      "id": "S-176",
-     "key": "`scrollTaskGroupFraction`",
+     "key": "`scrollPosition.topEdgeTaskGroupOffsetPercent`",
      "type": {
       "ja": "数値"
      },
-     "default": {
-      "num": "0",
-      "code": true
+     "default": "—",
+     "min": {
+      "num": "0"
      },
-     "min": "0",
-     "max": "1",
+     "max": {
+      "ja": "100（含まない）"
+     },
      "note": {
-      "ja": "表示の上端が、`scrollTaskGroupId` が指すタスクグループのどこにあるか。そのタスクグループが占める送り（そのタスクグループの帯の高さと、その下の隙間を合わせた長さ。次のタスクグループの上端までの距離であり、最後のタスクグループは自身の帯）に対する比であり、px ではない （`FR-080`）。⚠️ **帯の高さではなく送りである理由は `FR-016` が持つ** —— 同要求のパンの規則が、何に対する比かまで定めている。⚠️ 上限の 1 は含まない。1 以上になったら錠を 1 つ隣へ送る —— 同じ位置を 2 通りに書けると往復の比較（`NS-4`）が偽になる"
+      "ja": "上の端が、その帯の上から何 % の所か（fixed）。type が \"fixed\" のときだけ書く。上端が、画面の上ではなくそのタスクグループの上から、どれだけ下にあるか。単位は、レーンの高さと下の隙間を足した長さに対する % である。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 表示の上端が、`scrollTaskGroupId` が指すタスクグループのどこにあるか。そのタスクグループが占める送り（そのタスクグループの帯の高さと、その下の隙間を合わせた長さ。次のタスクグループの上端までの距離であり、最後のタスクグループは自身の帯）に対する比であり、px ではない （`FR-080`）。⚠️ **帯の高さではなく送りである理由は `FR-016` が持つ** —— 同要求のパンの規則が、何に対する比かまで定めている。⚠️ 上限の 1 は含まない。1 以上になったら錠を 1 つ隣へ送る —— 同じ位置を 2 通りに書けると往復の比較（`NS-4`）が偽になる"
+     },
+     "schemaNote": {
+      "en": "Only when type is \"fixed\". How far the top edge lies below the top of that task group, not of the screen, in percent of the lane height plus the gap below."
+     },
+     "required": false,
+     "schema": {
+      "type": "number",
+      "exclusiveMaximum": 100
      }
     },
     {
      "id": "S-177",
-     "key": "`scrollDateFraction`",
+     "key": "`scrollPosition.leftEdgeDayOffsetPercent`",
      "type": {
       "ja": "数値"
      },
-     "default": {
-      "num": "0",
-      "code": true
+     "default": "—",
+     "min": {
+      "num": "0"
      },
-     "min": "0",
-     "max": "1",
+     "max": {
+      "ja": "100（含まない）"
+     },
      "note": {
-      "ja": "表示の左端が、`scrollDate` が指す日のどこにあるか。⭐ **横の軸の `S-176` である** —— 持ち方も上限の扱いも同行が持つ"
+      "ja": "左の端が、その日の始まりから何 % の所か（fixed）。type が \"fixed\" のときだけ書く。左端が leftEdgeDay の始まりから右へどれだけ離れているか（1 日に対する %）。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 表示の左端が、`scrollDate` が指す日のどこにあるか。⭐ **横の軸の `S-176` である** —— 持ち方も上限の扱いも同行が持つ"
+     },
+     "schemaNote": {
+      "en": "Only when type is \"fixed\". How far the left edge lies to the right of the start of leftEdgeDay, in percent of one day."
+     },
+     "required": false,
+     "schema": {
+      "type": "number",
+      "exclusiveMaximum": 100
      }
     },
     {
@@ -2126,35 +2763,43 @@
      "key": "`taskGroupPanelWidthPx`",
      "type": "px",
      "default": {
-      "num": "300",
-      "code": true,
-      "mark": "🔎"
+      "num": "188",
+      "code": true
      },
-     "min": "`taskGroupTitleIndent` × `maxGroupDepth`",
+     "min": {
+      "num": "50"
+     },
      "max": {
       "ja": "`Task Group Area` の幅 > 0 に従う"
      },
      "note": {
-      "ja": "タスクグループパネルの幅。下限が 0 にならない理由は `FR-052`。範囲としては `S-125` の深さぶんのインデントが入る幅を要する⭐ **深さ 5 の掴み代が操作子に覆われないことから決めた。** 深さ `d` の掴み代の右端は `16d+16`、操作子の左端は 幅 −（入口の外形 × 4）なので、深さ 5 では 幅 ≧ 96 ＋ 外形 × 4 が要る —— 外形 26px（`S-138` 16 ＋ `S-141` 4 × 2 ＋ `S-237` 1 × 2）では 96 ＋ 104 ＝ 200 である。⭐ 本値 300 は、利用者がタスクグループ名の字（`S-36`）とともにパネルの幅も 1.5 倍にするよう指定した試す値である（200 × 1.5）—— 描いた絵を見て選び直す。⚠️ タスクグループパネルの入口の隙間を `S-243` の 1 とした外形 20px（16 ＋ 1 × 2 ＋ 1 × 2）では、要る幅は 96 ＋ 80 ＝ 176 である。⚠️ 実測（幅 170px）: 深さ 4 と 5 で掴み代が操作子の下に隠れ、掴もうとした押しが別の操作子に取られた。⚠️ 上の数は表示の倍率を掛ける前の数である —— 描く幅に掛ける比と、描く幅の床は `FR-039` の 表 T-252 の `DS-9` とその後の段が持つ。"
+      "ja": "タスクグループパネルの幅（倍率 1 のときの CSS ピクセル）。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: タスクグループパネルの幅。下限が 0 にならない理由は `FR-052`。範囲としては `S-125` の深さぶんのインデントが入る幅を要する⭐ **深さ 5 の掴み代が操作子に覆われないことから決めた。** 深さ `d` の掴み代の右端は `16d+16`、操作子の左端は 幅 −（入口の外形 × 4）なので、深さ 5 では 幅 ≧ 96 ＋ 外形 × 4 が要る —— 外形 26px（`S-138` 16 ＋ `S-141` 4 × 2 ＋ `S-237` 1 × 2）では 96 ＋ 104 ＝ 200 である。⭐ 本値 300 は、利用者がタスクグループ名の字（`S-36`）とともにパネルの幅も 1.5 倍にするよう指定した試す値である（200 × 1.5）—— 描いた絵を見て選び直す。⚠️ タスクグループパネルの入口の隙間を `S-243` の 1 とした外形 20px（16 ＋ 1 × 2 ＋ 1 × 2）では、要る幅は 96 ＋ 80 ＝ 176 である。⚠️ 実測（幅 170px）: 深さ 4 と 5 で掴み代が操作子の下に隠れ、掴もうとした押しが別の操作子に取られた。⚠️ 上の数は表示の倍率を掛ける前の数である —— 描く幅に掛ける比と、描く幅の床は `FR-039` の 表 T-252 の `DS-9` とその後の段が持つ。"
+     },
+     "required": false,
+     "schema": {
+      "type": "number"
      }
     },
     {
      "id": "S-532",
-     "key": "`isFitSpanFixed`",
-     "type": {
-      "ja": "真偽"
-     },
-     "default": {
-      "lit": "false",
-      "code": true
-     },
+     "key": "`fitDayRange.type`",
+     "type": "`'fixed'` / `'automatic'`",
+     "default": "—",
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "全体表示時の期間（表 T-202 の `S-518` / `S-519`）を、全体表示と画像の書き出しに当てるか。規則は `FR-055` の 表 T-367 が持つ。⭐ 文書に保存する（`S-518` と同じ理由）。⚠️ 真のときは期間が日付を持つ（`FX-1`）。⚠️ 表 T-202 に置かない —— 同表の真偽の行は `FR-049` の表示の切り替えである"
+      "ja": "判別子。\"fixed\": 全体表示時の期間は firstDay から lastDay まで余白なしで続く。\"automatic\": 全体表示時の期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。 ⚠️ 以下は CR-851 より前の注である（名と値は改める前のもの）: 全体表示時の期間（表 T-202 の `S-518` / `S-519`）を、全体表示と画像の書き出しに当てるか。規則は `FR-055` の 表 T-367 が持つ。⭐ 文書に保存する（`S-518` と同じ理由）。⚠️ 真のときは期間が日付を持つ（`FX-1`）。⚠️ 表 T-202 に置かない —— 同表の真偽の行は `FR-049` の表示の切り替えである"
      },
      "schemaNote": {
-      "en": "When true, Fit and picture export show fitSpanStart..fitSpanFinish (the finish day's column included) instead of the whole schedule; opening the document does not move the view."
+      "en": "\"fixed\": the Fit Span runs from firstDay to lastDay with no margin. \"automatic\": the Fit Span covers everything that GRS draws, plus a margin that GRS fixes and does not save."
+     },
+     "required": true,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "fixed",
+       "automatic"
+      ]
      }
     },
     {
@@ -2171,29 +2816,240 @@
      "max": "—",
      "note": {
       "ja": "タスクグループパネルの幅（`S-79`）を、境界のドラッグではなく文書の設定の数で決めるか。規則は `FR-052` の 表 T-368 が持つ。⚠️ 取り消しの外である（`S-79` と同じく 表 T-027 の `UN-16`）"
+     },
+     "schemaNote": {
+      "en": "true: taskGroupPanelWidthPx sets the width of the Task Group Panel and the Panel Divider stays fixed; false: a drag of the Panel Divider changes taskGroupPanelWidthPx."
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "id": "S-126",
      "key": "`pinnedTaskGroupIds`",
      "type": {
-      "ja": "`TaskGroup.id` の配列"
+      "ja": "`Uuid` の配列"
      },
-     "default": {
-      "lit": "[]",
-      "code": true
-     },
+     "default": "—",
      "min": {
-      "ja": "0 件"
+      "num": "1"
      },
      "max": "`pinnedTaskGroupMax`",
      "note": {
       "ja": "ピン止めしているタスクグループ。上限は `S-127`。指すタスクグループを消したときの規則は表 T-050 の `CD-2`"
+     },
+     "schemaNote": {
+      "en": "The ids of the Pinned Task Groups."
+     },
+     "required": false,
+     "schema": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/Uuid"
+      }
+     }
+    },
+    {
+     "id": "S-634",
+     "key": "`tableWindows`",
+     "type": {
+      "ja": "オブジェクト"
+     },
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "3 つの表の見せ方。検索ウィンドウ、遅延診断レポートウィンドウ、担当リストウィンドウの表の、チェック、列のフィルタ、並べ替え。このオブジェクトはウィンドウの位置を持たない。"
+     },
+     "schemaNote": {
+      "en": "The checks, column filters and sort of the tables in the Search Window, the Delay Diagnostics Report Window and the Resource List Window, but no window positions."
+     },
+     "required": false,
+     "schema": {
+      "type": "object",
+      "additionalProperties": false
+     }
+    },
+    {
+     "id": "S-635",
+     "key": "`tableWindows.searchWindow`",
+     "type": "`TaskTableWindow`",
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "検索ウィンドウの表の設定。検索ウィンドウは、タスクの表かコメントボックスの表を、一度に 1 つ見せる。columnFilters は両方の表のフィルタを列で分けて持つ。columnSort は、どちらかの表の列で並べ替えを 1 つ持つ。チェックはタスクの表だけのものである。"
+     },
+     "schemaNote": {
+      "en": "The table settings of the Search Window, which shows the task table or the Comment Box table, one at a time. columnFilters holds the filters of both tables, told apart by column; columnSort holds one sort, on a column of either table. The checks belong to the task table only."
+     },
+     "required": false,
+     "schema": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/TaskTableWindow"
+       },
+       {
+        "properties": {
+         "columnFilters": {
+          "items": {
+           "properties": {
+            "column": {
+             "enum": [
+              "progressStatus",
+              "percentComplete",
+              "taskType",
+              "taskName",
+              "resourceNames",
+              "start",
+              "finish",
+              "actualStart",
+              "actualFinish",
+              "taskGroupPath",
+              "text",
+              "taskGroupName",
+              "leaderTargetDay"
+             ]
+            }
+           }
+          }
+         },
+         "columnSort": {
+          "properties": {
+           "column": {
+            "enum": [
+             "progressStatus",
+             "percentComplete",
+             "taskType",
+             "taskName",
+             "resourceNames",
+             "start",
+             "finish",
+             "actualStart",
+             "actualFinish",
+             "taskGroupPath",
+             "text",
+             "taskGroupName",
+             "leaderTargetDay"
+            ]
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "S-636",
+     "key": "`tableWindows.delayDiagnosisReportWindow`",
+     "type": "`TaskTableWindow`",
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "遅延診断レポート。"
+     },
+     "required": false,
+     "schema": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/TaskTableWindow"
+       },
+       {
+        "properties": {
+         "columnFilters": {
+          "items": {
+           "properties": {
+            "column": {
+             "enum": [
+              "percentComplete",
+              "taskType",
+              "taskName",
+              "resourceNames",
+              "diagnosisStatus",
+              "planDates",
+              "actualDates",
+              "diagnosisReason"
+             ]
+            }
+           }
+          }
+         },
+         "columnSort": {
+          "properties": {
+           "column": {
+            "enum": [
+             "percentComplete",
+             "taskType",
+             "taskName",
+             "resourceNames",
+             "diagnosisStatus",
+             "planDates",
+             "actualDates",
+             "diagnosisReason"
+            ]
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "S-637",
+     "key": "`tableWindows.resourceListWindow`",
+     "type": "`ResourceTableWindow`",
+     "default": "—",
+     "min": "—",
+     "max": "—",
+     "note": {
+      "ja": "担当リスト。"
+     },
+     "required": false,
+     "schema": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/ResourceTableWindow"
+       },
+       {
+        "properties": {
+         "columnFilters": {
+          "items": {
+           "properties": {
+            "column": {
+             "enum": [
+              "resourceSelectionStatus",
+              "resourceName",
+              "assignedTaskCount",
+              "assignedTaskNames"
+             ]
+            }
+           }
+          }
+         },
+         "columnSort": {
+          "properties": {
+           "column": {
+            "enum": [
+             "resourceSelectionStatus",
+             "resourceName",
+             "assignedTaskCount",
+             "assignedTaskNames"
+            ]
+           }
+          }
+         }
+        }
+       }
+      ]
      }
     },
     {
      "id": "S-418",
-     "key": "`levelZeroTreeState`",
+     "key": "`levelZeroTreeState` ⛔",
      "type": "`'auto'` / `'collapsed'`",
      "default": {
       "lit": "'auto'",
@@ -2203,265 +3059,6 @@
      "max": "—",
      "note": {
       "ja": "段 0（タスクグループパネルの頭）の木の状態（表 T-015 の `HR-2`）。`'collapsed'` のとき段 0 が折りたたまれ、タスクグループが 1 つも描かれない（`FR-018` の 表 T-329 の `TD-1`）。⭐ `HR-2` の「押すとタスクグループが 1 つも描かれない状態になりうる」を成り立たせるのは本行であり、その理由も、列を足さないという規則も同行が持つ。⭐ 値を書き換える入口は `_assets/tbl-state-machines.md` の 表 T-328 の根の升が持ち、取り消しの段は同じ押下が書くタスクグループの木の状態と同じである（表 T-027 の `UN-14`）。⚠️ 段 0 には格納する先の親が無いので、`hidden` を持たない（`FR-004`）。⭐ 何階層展開するかは 表 T-051 の `HF-17` が持つ"
-     }
-    },
-    {
-     "id": "S-560",
-     "key": "`tableViews.searchPanel.isScheduleFilterApplied`",
-     "type": {
-      "ja": "真偽"
-     },
-     "default": {
-      "lit": "false",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "検索の表で日程抽出しているか（`FR-151` の 表 T-353 の `TV-5`）。⭐ 文書に保存する理由と、変えれば取り消せることは `FR-151` が持つ（表 T-027 の `UN-20`）。⭐ 開いた文書で真なら、その表のウィンドウを最小化で出す（表 T-024a の `OP-18`）。⚠️ 語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である（`S-419`・`S-420`・`S-546`）"
-     }
-    },
-    {
-     "id": "S-561",
-     "key": "`tableViews.searchPanel.shownTaskUids`",
-     "type": {
-      "ja": "`Task.uid` の配列"
-     },
-     "default": {
-      "lit": "[]",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "検索の表の表示の列（表 T-331 の `SQ-10`）でチェックを入れた（「表示」の）タスク（表 T-353 の `TV-2`）。チェックの入った行だけを持つ —— 既定の `[]` は、どの行にもチェックが入っていないことである。文書に無い `uid` は読むときに捨てる（表 T-024a の `OP-18`）"
-     },
-     "json": {
-      "kind": "array",
-      "of": {
-       "kind": "integer"
-      }
-     }
-    },
-    {
-     "id": "S-562",
-     "key": "`tableViews.searchPanel.columnFilters`",
-     "type": {
-      "ja": "`ColumnFilter` の配列（表 T-372）"
-     },
-     "default": {
-      "lit": "[]",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "検索パネルの 2 つの表（タスクの表・コメントボックスの表）の列のフィルタ（表 T-330 の `SV-7`）。フィルタを掛けている列だけを、列ごとに 1 つ持つ。`S-560` と同じく文書に保存する。表に無い列の行 ID は開くときに捨てる（表 T-024a の `OP-18`）。⭐ 表示の列（表 T-331 の `SQ-10`・表 T-347 の `DT-8`・表 T-371 の `RQ-1`）は列のフィルタを持たない（`SV-7`） —— その列を指す値も、表に無い列と同じく開くときに捨てる"
-     },
-     "json": {
-      "kind": "array",
-      "of": {
-       "kind": "ref",
-       "entity": "ColumnFilter"
-      }
-     }
-    },
-    {
-     "id": "S-563",
-     "key": "`tableViews.searchPanel.sort`",
-     "type": {
-      "ja": "`ColumnSort` / `null`（表 T-372）"
-     },
-     "default": {
-      "lit": "null",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "検索パネルの並べ替え（表 T-330 の `SV-8`）。`null` は既定の並びである。`S-560` と同じく文書に保存する。⭐ 表示の列は並べ替えない（`SV-8`） —— その列を指す値は、`S-562` と同じく開くときに捨てる"
-     },
-     "json": {
-      "kind": "ref",
-      "entity": "ColumnSort"
-     }
-    },
-    {
-     "id": "S-564",
-     "key": "`tableViews.delayDiagnosticsReport.isScheduleFilterApplied`",
-     "type": {
-      "ja": "真偽"
-     },
-     "default": {
-      "lit": "false",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "遅延診断レポートの表で日程抽出しているか。⭐ 開いた文書で真なら、遅延診断を始め、レポートの窓を最小化で出す（表 T-024a の `OP-18` —— 利用者が定めた）。ほかは `S-560` と同じ"
-     }
-    },
-    {
-     "id": "S-565",
-     "key": "`tableViews.delayDiagnosticsReport.shownTaskUids`",
-     "type": {
-      "ja": "`Task.uid` の配列"
-     },
-     "default": {
-      "lit": "[]",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "遅延診断レポートの表の表示の列（`FR-134` の 表 T-347 の `DT-8`）でチェックを入れたタスク。持ち方・読み方・消したときは `S-561` と同じ"
-     },
-     "json": {
-      "kind": "array",
-      "of": {
-       "kind": "integer"
-      }
-     }
-    },
-    {
-     "id": "S-566",
-     "key": "`tableViews.delayDiagnosticsReport.columnFilters`",
-     "type": {
-      "ja": "`ColumnFilter` の配列（表 T-372）"
-     },
-     "default": {
-      "lit": "[]",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "遅延診断レポートの表の列のフィルタ（`FR-134` の 表 T-346）。持ち方と読み方は `S-562` と同じ"
-     },
-     "json": {
-      "kind": "array",
-      "of": {
-       "kind": "ref",
-       "entity": "ColumnFilter"
-      }
-     }
-    },
-    {
-     "id": "S-567",
-     "key": "`tableViews.delayDiagnosticsReport.sort`",
-     "type": {
-      "ja": "`ColumnSort` / `null`（表 T-372）"
-     },
-     "default": {
-      "lit": "null",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "遅延診断レポートの表の並べ替え。`S-563` と同じ"
-     },
-     "json": {
-      "kind": "ref",
-      "entity": "ColumnSort"
-     }
-    },
-    {
-     "id": "S-568",
-     "key": "`tableViews.resourceList.isScheduleFilterApplied`",
-     "type": {
-      "ja": "真偽"
-     },
-     "default": {
-      "lit": "false",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "担当リストの表について、`S-560` と同じ"
-     }
-    },
-    {
-     "id": "S-569",
-     "key": "`tableViews.resourceList.shownResourceUids`",
-     "type": {
-      "ja": "`Resource.uid` の配列"
-     },
-     "default": {
-      "lit": "[]",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "担当リストの表の表示の列（`FR-099` の 表 T-371 の `RQ-1`）でチェックを入れた担当。持ち方と読み方は `S-561` と同じ"
-     },
-     "json": {
-      "kind": "array",
-      "of": {
-       "kind": "integer"
-      }
-     }
-    },
-    {
-     "id": "S-570",
-     "key": "`tableViews.resourceList.isUnassignedShown`",
-     "type": {
-      "ja": "真偽"
-     },
-     "default": {
-      "lit": "false",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "担当リストの表の（担当なし）の行（表 T-353 の `TV-13`）にチェックが入っている（「表示」）か。既定の `false` はチェックが外れていることである（`TV-2`）。`S-560` と同じく文書に保存する"
-     }
-    },
-    {
-     "id": "S-571",
-     "key": "`tableViews.resourceList.columnFilters`",
-     "type": {
-      "ja": "`ColumnFilter` の配列（表 T-372）"
-     },
-     "default": {
-      "lit": "[]",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "担当リストの表の列のフィルタ（`FR-099` の 表 T-370）。持ち方と読み方は `S-562` と同じ"
-     },
-     "json": {
-      "kind": "array",
-      "of": {
-       "kind": "ref",
-       "entity": "ColumnFilter"
-      }
-     }
-    },
-    {
-     "id": "S-572",
-     "key": "`tableViews.resourceList.sort`",
-     "type": {
-      "ja": "`ColumnSort` / `null`（表 T-372）"
-     },
-     "default": {
-      "lit": "null",
-      "code": true
-     },
-     "min": "—",
-     "max": "—",
-     "note": {
-      "ja": "担当リストの表の並べ替え。`S-563` と同じ"
-     },
-     "json": {
-      "kind": "ref",
-      "entity": "ColumnSort"
      }
     }
    ]
@@ -2504,7 +3101,7 @@
    "kind": "prose",
    "lines": [
     {
-     "ja": "**表の見え方の値（`S-562`・`S-563` ほか）が持つ欄は 表 T-372 が持つ。** 3 つの表が同じ形を持つので、形はここに 1 度だけ置き、スキーマの定義もここから起こす（`05-07-design.md` の Chapter 6.2）。"
+     "ja": "**表の見え方の値（`S-635`・`S-636`・`S-637`）が持つ欄は 表 T-372 が持つ。** 3 つの表が同じ形を持つので、形はここに 1 度だけ置き、スキーマの定義もここから起こす（`05-07-design.md` の Chapter 6.2）。"
     },
     ""
    ]
@@ -2513,7 +3110,7 @@
    "kind": "shape",
    "id": "T-372",
    "caption": {
-    "ja": "表の見え方の値の形（表 T-203 の `S-562`・`S-563` ほか）"
+    "ja": "表の見え方の値の形（表 T-203 の `S-635`・`S-636`・`S-637`）"
    },
    "columns": [
     {
@@ -2535,21 +3132,62 @@
    ],
    "separator": "| --- | --- | --- | --- |",
    "blank_before_header": "",
-   "nullable": [
-    "ColumnSort"
-   ],
    "fields": [
     {
      "shape": "`ColumnFilter`",
-     "name": "`column`",
-     "type": {
-      "ja": "文字列"
-     },
+     "name": "`type`",
+     "type": "`'values'` / `'dateRange'`",
      "note": {
-      "ja": "列の行 ID —— `01-04-requirements.md` の 表 T-331（検索の表）・表 T-347（遅延診断レポートの表）・表 T-371（担当リストの表）の行（例 `SQ-5`）。⭐ 表示の列（`SQ-10`・`DT-8`・`RQ-1`）は除く —— 列のフィルタも並べ替えも持たない（表 T-330 の `SV-7`・`SV-8`）"
+      "ja": "判別子。firstDay か lastDay が無いと、その端は限らない。"
      },
-     "json": {
-      "kind": "string"
+     "schemaNote": {
+      "en": "An absent firstDay or lastDay leaves that end open."
+     },
+     "required": true,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "values",
+       "dateRange"
+      ]
+     }
+    },
+    {
+     "shape": "`ColumnFilter`",
+     "name": "`column`",
+     "type": "`'progressStatus'` / `'percentComplete'` / `'taskType'` / `'taskName'` / `'resourceNames'` / `'start'` / `'finish'` / `'actualStart'` / `'actualFinish'` / `'taskGroupPath'` / `'text'` / `'taskGroupName'` / `'leaderTargetDay'` / `'diagnosisStatus'` / `'planDates'` / `'actualDates'` / `'diagnosisReason'` / `'resourceSelectionStatus'` / `'resourceName'` / `'assignedTaskCount'` / `'assignedTaskNames'`",
+     "note": {
+      "ja": "列（列が見せる値の名）。同じ名は、どの表でも同じ中身を指す。検索ウィンドウのタスクの表: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\"（最上位からの道筋）。検索ウィンドウのコメントボックスの表: \"text\", \"taskGroupName\"（線先のタスクグループ）, \"leaderTargetDay\"（線先の日）。 ⚠️ 以下は CR-851 より前の注である（値は行 ID だった）: 列の行 ID —— `01-04-requirements.md` の 表 T-331（検索の表）・表 T-347（遅延診断レポートの表）・表 T-371（担当リストの表）の行（例 `SQ-5`）。⭐ 表示の列（`SQ-10`・`DT-8`・`RQ-1`）は除く —— 列のフィルタも並べ替えも持たない（表 T-330 の `SV-7`・`SV-8`）"
+     },
+     "schemaNote": {
+      "en": "The same name means the same content in every table. Search Window, task table: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\" (the path from the top level). Search Window, Comment Box table: \"text\", \"taskGroupName\" (the task group of the Leader Anchor), \"leaderTargetDay\" (the day of the Leader Anchor)."
+     },
+     "required": true,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "progressStatus",
+       "percentComplete",
+       "taskType",
+       "taskName",
+       "resourceNames",
+       "start",
+       "finish",
+       "actualStart",
+       "actualFinish",
+       "taskGroupPath",
+       "text",
+       "taskGroupName",
+       "leaderTargetDay",
+       "diagnosisStatus",
+       "planDates",
+       "actualDates",
+       "diagnosisReason",
+       "resourceSelectionStatus",
+       "resourceName",
+       "assignedTaskCount",
+       "assignedTaskNames"
+      ]
      }
     },
     {
@@ -2561,54 +3199,77 @@
      "note": {
       "ja": "値の一覧で印を外した値の語（表 T-330 の `SV-7`）。担当名の列では担当の名前、空のセルの項目（「（空白）」）は空の文字列。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
      },
-     "json": {
-      "kind": "array",
-      "of": {
-       "kind": "string"
+     "schemaNote": {
+      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnostics results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
+     },
+     "required": false,
+     "schema": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 65535
       }
      }
     },
     {
      "shape": "`ColumnFilter`",
-     "name": "`fromDate`",
+     "name": "`isBlankHidden`",
      "type": {
-      "ja": "日付 / `null`"
+      "ja": "真偽"
      },
      "note": {
-      "ja": "「いつから」（`SV-7`）。日付の列だけが置く —— ほかの列と、置いていない列は `null`"
+      "ja": "空の行を隠すか（values）。"
      },
-     "json": {
-      "kind": "string",
-      "isDate": true,
-      "null": true
+     "required": false,
+     "schema": {
+      "type": "boolean"
      }
     },
     {
      "shape": "`ColumnFilter`",
-     "name": "`toDate`",
+     "name": "`firstDay`",
      "type": {
-      "ja": "日付 / `null`"
+      "ja": "日付"
      },
      "note": {
-      "ja": "「いつまで」。`fromDate` と同じ"
+      "ja": "最初の日（dateRange）。type が \"dateRange\" のときだけ書く。scheduleData.scheduleDataTimeZone のタイムゾーンでの、フィルタが残す最初の日。"
      },
-     "json": {
-      "kind": "string",
-      "isDate": true,
-      "null": true
+     "schemaNote": {
+      "en": "Only when type is \"dateRange\". The first day that the filter keeps, as a day in the time zone of scheduleData.scheduleDataTimeZone."
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/Day"
+     }
+    },
+    {
+     "shape": "`ColumnFilter`",
+     "name": "`lastDay`",
+     "type": {
+      "ja": "日付"
+     },
+     "note": {
+      "ja": "最後の日（dateRange）。"
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/Day"
      }
     },
     {
      "shape": "`ColumnSort`",
      "name": "`column`",
      "type": {
-      "ja": "文字列"
+      "ja": "`ColumnFilter.column` と同じ値"
      },
      "note": {
-      "ja": "並べ替える列の行 ID（`ColumnFilter` の `column` と同じ）。⭐ 値の全体が `null` のときは並べ替えていない —— 既定の並び（`SV-8`）"
+      "ja": "列（ColumnFilter.column と同じ値）。 ⚠️ 以下は CR-851 より前の注である（値は行 ID だった）: 並べ替える列の行 ID（`ColumnFilter` の `column` と同じ）。⭐ 値の全体が `null` のときは並べ替えていない —— 既定の並び（`SV-8`）"
      },
-     "json": {
-      "kind": "string"
+     "required": true,
+     "schema": {
+      "$ref": "#/$defs/ColumnFilter/properties/column"
      }
     },
     {
@@ -2618,15 +3279,230 @@
      "note": {
       "ja": "昇順 ／ 降順（`SV-8`）"
      },
-     "json": {
-      "kind": "enum",
-      "values": [
+     "required": true,
+     "schema": {
+      "type": "string",
+      "enum": [
        "ascending",
        "descending"
       ]
      }
+    },
+    {
+     "shape": "`TaskTableWindow`",
+     "name": "`isScheduleFilteredByChecks`",
+     "type": {
+      "ja": "真偽"
+     },
+     "note": {
+      "ja": "チェックで日程表を絞るか（チェックしたタスクだけを描く）。チェックでスケジュールを絞るかどうか: true のとき、GRS はスケジュールキャンバスに、この表でチェックしたタスクだけを描く。 ⚠️ 以下は退役した `S-560` の注である: 検索の表で日程抽出しているか（`FR-151` の 表 T-353 の `TV-5`）。⭐ 文書に保存する理由と、変えれば取り消せることは `FR-151` が持つ（表 T-027 の `UN-20`）。⭐ 開いた文書で真なら、その表のウィンドウを最小化で出す（表 T-024a の `OP-18`）。⚠️ 語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である（`S-419`・`S-420`・`S-546`）"
+     },
+     "schemaNote": {
+      "en": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in this table."
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean",
+      "default": false
+     }
+    },
+    {
+     "shape": "`TaskTableWindow`",
+     "name": "`checkedTaskUids`",
+     "type": {
+      "ja": "`Uid` の配列"
+     },
+     "note": {
+      "ja": "チェックしたタスク。 ⚠️ 以下は退役した `S-561` の注である: 検索の表の表示の列（表 T-331 の `SQ-10`）でチェックを入れた（「表示」の）タスク（表 T-353 の `TV-2`）。チェックの入った行だけを持つ —— 既定の `[]` は、どの行にもチェックが入っていないことである。文書に無い `uid` は読むときに捨てる（表 T-024a の `OP-18`）"
+     },
+     "required": false,
+     "schema": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/Uid"
+      }
+     }
+    },
+    {
+     "shape": "`TaskTableWindow`",
+     "name": "`columnFilters`",
+     "type": {
+      "ja": "`ColumnFilter` の配列"
+     },
+     "note": {
+      "ja": "列のフィルタ（掛けた列ごとに 1 つ）。この表の列のフィルタ（フィルタを掛けた列ごとに 1 つ）。 ⚠️ 以下は退役した `S-562` の注である: 検索パネルの 2 つの表（タスクの表・コメントボックスの表）の列のフィルタ（表 T-330 の `SV-7`）。フィルタを掛けている列だけを、列ごとに 1 つ持つ。`S-560` と同じく文書に保存する。表に無い列の行 ID は開くときに捨てる（表 T-024a の `OP-18`）。⭐ 表示の列（表 T-331 の `SQ-10`・表 T-347 の `DT-8`・表 T-371 の `RQ-1`）は列のフィルタを持たない（`SV-7`） —— その列を指す値も、表に無い列と同じく開くときに捨てる"
+     },
+     "schemaNote": {
+      "en": "The column filters of this table, one for each filtered column."
+     },
+     "required": false,
+     "schema": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/ColumnFilter"
+      }
+     }
+    },
+    {
+     "shape": "`TaskTableWindow`",
+     "name": "`columnSort`",
+     "type": "`ColumnSort`",
+     "note": {
+      "ja": "表の並べ方（列と向き）。 ⚠️ 以下は退役した `S-563` の注である: 検索パネルの並べ替え（表 T-330 の `SV-8`）。`null` は既定の並びである。`S-560` と同じく文書に保存する。⭐ 表示の列は並べ替えない（`SV-8`） —— その列を指す値は、`S-562` と同じく開くときに捨てる"
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/ColumnSort"
+     }
+    },
+    {
+     "shape": "`ResourceTableWindow`",
+     "name": "`isScheduleFilteredByChecks`",
+     "type": {
+      "ja": "真偽"
+     },
+     "note": {
+      "ja": "チェックで日程表を絞るか（チェックした担当のタスクだけを描く）。「チェックで日程表を絞る」を入れるか切るか。true のとき、GRS はスケジュールキャンバスに、チェックした担当のタスクだけを描く。isUnassignedChecked が true なら、GRS は担当の無いタスクも描く。 ⚠️ 以下は退役した `S-568` の注である: 担当リストの表について、`S-560` と同じ"
+     },
+     "schemaNote": {
+      "en": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks of checked resources, plus unassigned tasks when isUnassignedChecked is true."
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean",
+      "default": false
+     }
+    },
+    {
+     "shape": "`ResourceTableWindow`",
+     "name": "`isUnassignedChecked`",
+     "type": {
+      "ja": "真偽"
+     },
+     "note": {
+      "ja": "（担当なし）の行をチェックしたか。 ⚠️ 以下は退役した `S-570` の注である: 担当リストの表の（担当なし）の行（表 T-353 の `TV-13`）にチェックが入っている（「表示」）か。既定の `false` はチェックが外れていることである（`TV-2`）。`S-560` と同じく文書に保存する"
+     },
+     "required": false,
+     "schema": {
+      "type": "boolean",
+      "default": false
+     }
+    },
+    {
+     "shape": "`ResourceTableWindow`",
+     "name": "`checkedResourceUids`",
+     "type": {
+      "ja": "`Uid` の配列"
+     },
+     "note": {
+      "ja": "チェックした担当。 ⚠️ 以下は退役した `S-569` の注である: 担当リストの表の表示の列（`FR-099` の 表 T-371 の `RQ-1`）でチェックを入れた担当。持ち方と読み方は `S-561` と同じ"
+     },
+     "required": false,
+     "schema": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/Uid"
+      }
+     }
+    },
+    {
+     "shape": "`ResourceTableWindow`",
+     "name": "`columnFilters`",
+     "type": {
+      "ja": "`ColumnFilter` の配列"
+     },
+     "note": {
+      "ja": "列のフィルタ（掛けた列ごとに 1 つ）。この表の列のフィルタ（フィルタを掛けた列ごとに 1 つ）。 ⚠️ 以下は退役した `S-571` の注である: 担当リストの表の列のフィルタ（`FR-099` の 表 T-370）。持ち方と読み方は `S-562` と同じ"
+     },
+     "schemaNote": {
+      "en": "The column filters of this table, one for each filtered column."
+     },
+     "required": false,
+     "schema": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/ColumnFilter"
+      }
+     }
+    },
+    {
+     "shape": "`ResourceTableWindow`",
+     "name": "`columnSort`",
+     "type": "`ColumnSort`",
+     "note": {
+      "ja": "表の並べ方（列と向き）。 ⚠️ 以下は退役した `S-572` の注である: 担当リストの表の並べ替え。`S-563` と同じ"
+     },
+     "required": false,
+     "schema": {
+      "$ref": "#/$defs/ColumnSort"
+     }
     }
-   ]
+   ],
+   "shapes": {
+    "ColumnFilter": {
+     "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+       {
+        "if": {
+         "properties": {
+          "type": {
+           "const": "values"
+          }
+         }
+        },
+        "then": {
+         "required": [
+          "isBlankHidden"
+         ],
+         "properties": {
+          "firstDay": false,
+          "lastDay": false
+         }
+        }
+       },
+       {
+        "if": {
+         "properties": {
+          "type": {
+           "const": "dateRange"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "hiddenValues": false,
+          "isBlankHidden": false
+         }
+        }
+       }
+      ]
+     }
+    },
+    "ColumnSort": {
+     "schema": {
+      "type": "object",
+      "additionalProperties": false
+     }
+    },
+    "TaskTableWindow": {
+     "schema": {
+      "type": "object",
+      "additionalProperties": false
+     }
+    },
+    "ResourceTableWindow": {
+     "schema": {
+      "type": "object",
+      "additionalProperties": false
+     }
+    }
+   }
   },
   {
    "kind": "prose",
@@ -2680,44 +3556,8 @@
    "blank_before_header": "",
    "rows": [
     {
-     "id": "S-73",
-     "key": "`themeHue`",
-     "type": "0〜359",
-     "default": {
-      "num": "214",
-      "code": true
-     },
-     "min": {
-      "num": "0"
-     },
-     "max": {
-      "num": "359"
-     },
-     "note": {
-      "ja": "テーマ色の色相。置き場は表 T-052 の `DR-5`。追随の対象と規則は `FR-041`"
-     }
-    },
-    {
-     "id": "S-487",
-     "key": "`parentTaskProgressToleranceDays`",
-     "type": {
-      "ja": "整数"
-     },
-     "default": {
-      "num": "1",
-      "code": true
-     },
-     "min": {
-      "num": "0"
-     },
-     "max": "—",
-     "note": {
-      "ja": "親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。置き場は `Project.parentTaskProgressToleranceDays`（表 T-058 の `AT-156`）。欄と命令は `FR-131`。値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性である（表 T-052 の `DR-5` と同じ理由）"
-     }
-    },
-    {
      "id": "S-71",
-     "key": "`importSequence`",
+     "key": "`mspdiImportCount`",
      "type": {
       "ja": "整数"
      },
@@ -2728,7 +3568,7 @@
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "取り込みのたびに +1。既定は取り込みを 1 度もしていない状態。置き場は `Project.importSequence`（表 T-058）。**使い道は表 T-032 の `MG-13`**"
+      "ja": "取り込みのたびに +1。既定は取り込みを 1 度もしていない状態。置き場は `ScheduleData.mspdiImportCount`（表 T-058）。**使い道は表 T-032 の `MG-13`**"
      }
     }
    ]

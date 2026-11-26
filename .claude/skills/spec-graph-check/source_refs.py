@@ -220,8 +220,15 @@ class Definitions(object):
         erd = read_json(SOURCE_DIR + '/erd.json', root)
         self.entities = {e['name'] for e in erd['entities']}
         self.columns = collections.defaultdict(set)
+        def nested(columns, prefix):
+            # CR-851: a nested object holds its keys as nested columns,
+            # printed in table T-058 under their dotted path.
+            for c in columns:
+                yield prefix + c['name']
+                for name in nested(c.get('columns', []), prefix + c['name'] + '.'):
+                    yield name
         for e in erd['entities']:
-            self.columns[e['name']].update(c['name'] for c in e['columns'])
+            self.columns[e['name']].update(nested(e.get('columns', []), ''))
         for d in erd['derived']:                    # printed as DV rows
             self.columns[d['entity']].add(d['name'])
         for owner, companions in COLUMN_COMPANIONS.items():
