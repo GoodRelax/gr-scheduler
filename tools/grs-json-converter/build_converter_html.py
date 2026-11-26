@@ -8,6 +8,11 @@ WHAT IS READ. tools/grs-json-converter/alpha-to-beta.mjs, the pure conversion
 module (CR-851 section 4.1, JDG-3306 and JDG-3307). Its `export` keywords are
 taken off and the module is inlined into one classic script, so the page needs
 no module loader and works from a double-clicked file.
+And the generated docs/spec/_source/grs-document.schema.json: the `version` of
+its last x-grsChanges row is the schemaVersionUtc that every converted file
+carries. It is injected into the page here, the one place it is copied, so a
+moved version makes --check fail until the page is rebuilt. While x-grsChanges
+is empty the build stops with a message instead of guessing a version.
 
 WHAT IS WRITTEN. docs/download/grs-json-alpha-to-beta-converter.html: one file,
 no network, no external fonts or scripts. A person drops or picks an alpha .json;
@@ -21,6 +26,7 @@ or a module change that was not rebuilt.
 import base64
 import hashlib
 import io
+import json
 import os
 import re
 import sys
@@ -28,6 +34,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 MODULE = os.path.join(HERE, 'alpha-to-beta.mjs')
+SCHEMA = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')
+UTC_INSTANT = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
 PAGE = os.path.join(ROOT, 'docs', 'download', 'grs-json-alpha-to-beta-converter.html')
 
 # Japanese UI text, written as escapes so that this generator stays ASCII.
@@ -168,7 +176,7 @@ UI_SCRIPT = """
         return;
       }
       try {
-        showResult(file.name, convertAlphaToBeta(parsed));
+        showResult(file.name, convertAlphaToBeta(parsed, BETA_SCHEMA_VERSION_UTC));
       } catch (error) {
         showFailure('The converter stopped on an unexpected value: ' + error.message);
       }
@@ -231,7 +239,7 @@ BODY = u"""<main>
   <p class="ja" lang="ja">{fail}</p>
   <p id="reason"></p>
 </div>
-<p class="small">The rules of the conversion: tools/grs-json-converter/MAPPING.md in the GoodRelax Scheduler repository.</p>
+<p class="small">The converted file has schemaVersionUtc {version}. The rules of the conversion: tools/grs-json-converter/MAPPING.md in the GoodRelax Scheduler repository.</p>
 </main>
 """
 
@@ -244,16 +252,35 @@ def module_as_script(source):
     return body
 
 
+def beta_schema_version():
+    """The version of the last x-grsChanges row of the generated schema; stops when there is none."""
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    changes = schema.get('x-grsChanges') or []
+    if not changes:
+        raise SystemExit(
+            'docs/spec/_source/grs-document.schema.json has no x-grsChanges row, so the beta schemaVersionUtc '
+            'is unknown. The converted files take the version of its last row (CR-851): add the row to '
+            'docs/spec/_source/grs-json-changes.json, run npm run gen:schema, then rebuild this page.')
+    version = changes[-1].get('version')
+    if not isinstance(version, str) or not UTC_INSTANT.match(version):
+        raise SystemExit('The last x-grsChanges row of docs/spec/_source/grs-document.schema.json has no version '
+                         'of the form YYYY-MM-DDTHH:MM:SSZ: %r' % (version,))
+    return version
+
+
 def sha256_source(text):
     return "'sha256-%s'" % base64.b64encode(hashlib.sha256(text.encode('utf-8')).digest()).decode('ascii')
 
 
 def page_text():
     source = io.open(MODULE, encoding='utf-8', newline='').read().replace('\r\n', '\n')
-    script = '\n(function () {\n  "use strict";\n' + module_as_script(source) + UI_SCRIPT + '})();\n'
+    version = beta_schema_version()
+    script = ('\n(function () {\n  "use strict";\n'
+              + '  var BETA_SCHEMA_VERSION_UTC = %s;\n' % json.dumps(version)
+              + module_as_script(source) + UI_SCRIPT + '})();\n')
     csp = "default-src 'none'; style-src %s; script-src %s; base-uri 'none'; form-action 'none'" % (
         sha256_source(STYLE), sha256_source(script))
-    body = BODY
+    body = BODY.replace('{version}', version)
     for key, value in JA.items():
         body = body.replace('{' + key + '}', value)
     return (

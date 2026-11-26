@@ -22,18 +22,18 @@ Rules that hold for every row (not repeated in the rows):
   `HH:MM:SS` the same way.
 - R4 A UTC time (documentStamp, changeLog) becomes `YYYY-MM-DDTHH:MM:SSZ` (JDG-3521, JDG-3625).
 - R5 A UUID is written in lower case (beta `$defs/Uuid`).
-- R6 A day range becomes `firstDay`/`lastDay` (`YYYY-MM-DD`, both ends included, JDG-3275). The last day is
-  the date of the alpha end, or the day before when the end is exactly midnight on a later date than the
-  start (an end at `00:00:00` closes the day before). (seat choice: the alpha end is an instant, the beta
-  end is an inclusive day.)
+- R6 A day range becomes `firstDay`/`lastDay` (`YYYY-MM-DD`, both ends included, JDG-3275). Each day is the
+  date part of the alpha date-time, its time of day ignored, as alpha read it (`dayOf`; FX-3 counts both
+  ends, `highlight-box.ts` draws through `rightEdgeOfDay` of the later day): an end at `00:00:00` keeps its
+  own day (REVIEW-1 F3).
 - R7 A color string becomes a beta `Color` (JDG-3260, JDG-3310): `null` -> `{type: theme}`; a palette name ->
   `{type: palette, name}` with `dimgray`/`lightgray` -> `dimGray`/`lightGray`; `#light/#dark` ->
   `{type: custom, light: {hexColor}, dark: {hexColor}}` in lower case; a one-sided custom color writes only
   the chosen side, and the chosen side carries no `isCalculatedFromOppositeColorScheme` (JDG-3265,
   JDG-3729: the mark is only for a side GRS calculated); `transparent` is per row.
-- R8 A uid outside 1..2147483647 cannot be a beta `Uid` (JDG-3564). Per row: the element goes to a
-  passthrough list, or the reference goes to `grs.passthrough` under its MSPDI name, or the document is
-  refused.
+- R8 A uid outside 1..2147483647 cannot be a beta `Uid` (JDG-3564). Per row: a task or a calendar is
+  renumbered (see `/$defs/Task/uid`), a resource or an assignment goes to a passthrough list, or the
+  reference goes to `grs.passthrough` under its MSPDI name.
 - R9 Passthrough (JDG-3606, JDG-3613, JDG-3748, JDG-3750, JDG-3802): an alpha `carry` map is copied key by
   key into `<E>.grs.passthrough` (values stay strings). Each alpha `CarryElement` becomes an `MspdiValue`
   object keyed by child element names: its `fields` first, then its `children` grouped by name. A child
@@ -45,11 +45,17 @@ Rules that hold for every row (not repeated in the rows):
   `<E>.grs.passthrough`. A carry key and an element of the same name are merged into one array (note).
 - R10 Notes: whatever has no beta home, and every value the converter changed in meaning, is written to
   `notes[]` (English, counted per kind with example ids).
+- R11 A free string longer than the beta `maxLength` (alpha strings had no bound, CR-851 line 70) is never
+  refused: it is cut to the bound, counted in Unicode code points as JSON Schema counts, and `notes[]` keeps
+  the full original text and its length. A cut task name is also appended to the task's `notes` when the
+  notes stay within 65535 (REVIEW-1 F9, decided by the apply seat).
+- R12 A derived UUID: SHA-256 of the UTF-8 text, the first 16 bytes laid out as a version-4 UUID (version
+  nibble 4, variant bits 10), lower case. Pure: the same input file gives the same UUID (REVIEW-1 F8).
 
 | alpha path | beta path | rule | ruling |
 |---|---|---|---|
 | `/$schema` | `$schema` | Written as the beta address `https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json`, whatever the alpha value | JDG-3337 |
-| `/schemaVersion` | `schemaVersionUtc` | Must be `2026-10-19T00:35:37Z`, or the input is refused (not an alpha document). The beta value is the `version` of the last `x-grsChanges` element of the frozen schema, `2026-11-25T00:00:00Z`; the CR-851 landing seat moves it, and the test fails until the module follows. `buildVersionUtc` is not written: no GRS build wrote the file (seat choice) | JDG-3263, JDG-3625, JDG-3765 |
+| `/schemaVersion` | `schemaVersionUtc` | Must be `2026-10-19T00:35:37Z`, or the input is refused (not an alpha document). The beta value has one source: the `version` of the last `x-grsChanges` row of the generated `docs/spec/_source/grs-document.schema.json` (manuscript `grs-json-changes.json`; the CR-851 landing seat sets its time). `build_converter_html.py` injects it into the page and `--check` fails when it drifts; the module takes it as an argument and holds no copy; the test reads the same file. While `x-grsChanges` is empty the build stops with a message and the version tests fail (REVIEW-1 F1). `buildVersionUtc` is not written: no GRS build wrote the file (seat choice) | JDG-3263, JDG-3625, JDG-3765 |
 | `/schedule` | `scheduleData` | Object renamed; members below | JDG-3380, JDG-3605 |
 | `/schedule/project` | `scheduleData.project` | Members below; GRS-only members of the alpha Project move to `scheduleData` and `documentSettings` | JDG-3569, JDG-3713, JDG-3720 |
 | `/schedule/calendars` | `scheduleData.calendars[]` | Array order by alpha `ordinal` (stable) | JDG-3550, JDG-3611 |
@@ -66,15 +72,15 @@ Rules that hold for every row (not repeated in the rows):
 | `/documentSettings` | `documentSettings` | Members below, written even when equal to the default (FR-024) | JDG-3605, JDG-3715 |
 | `/documentSettings/displayScale` | `documentSettings.displayScaleRatio` | Percent / 100: 50, 67, 75, 90, 100, 110, 125, 150, 175, 200 -> 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2 | JDG-3621, JDG-3292 |
 | `/documentSettings/displayTimeZones` | `documentSettings.additionalTimeZones[]` | `UTC+09:00` -> `{utcOffset: "+09:00", zoneNameType: standard}`; `UTC-04:00 DST` -> `{utcOffset: "-04:00", zoneNameType: daylight}` (the alpha DST key is already the daylight offset, read all year); order kept | JDG-3741, JDG-3631, JDG-3644, JDG-3645 |
-| `/documentSettings/fitSpanFinish` | `documentSettings.fitDayRange.lastDay` | Date of the finish by R6; written only when `isFitSpanFixed` is true | JDG-3708, JDG-3275 |
-| `/documentSettings/fitSpanStart` | `documentSettings.fitDayRange.firstDay` | Date of the start; written only when `isFitSpanFixed` is true | JDG-3708, JDG-3275 |
+| `/documentSettings/fitSpanFinish` | `documentSettings.fitDayRange.lastDay` | Date of the finish by R6; written only when `isFitSpanFixed` is true. As alpha read it (FX-1, `pairedFitSpan`): missing -> the day of the start; before the start -> pulled to the start (note) (REVIEW-1 F6) | JDG-3708, JDG-3275 |
+| `/documentSettings/fitSpanStart` | `documentSettings.fitDayRange.firstDay` | Date of the start by R6; written only when `isFitSpanFixed` is true. Missing -> the day of the finish (note), as `pairedFitSpan` copies the dated end | JDG-3708, JDG-3275 |
 | `/documentSettings/fontSizeStep` | `documentSettings.fontSizePreset` | `S`/`M`/`L` -> `small`/`medium`/`large` | JDG-3295, JDG-3623 |
 | `/documentSettings/isActualVisible` | `documentSettings.scheduleCanvasElements.isActualBarVisible` | Copied | JDG-3382, JDG-3746 |
 | `/documentSettings/isAssigneeVisible` | `documentSettings.scheduleCanvasElements.isAssigneeLabelVisible` | Copied | JDG-3382, JDG-3746 |
 | `/documentSettings/isBaselineVisible` | `documentSettings.scheduleCanvasElements.isBaselineOutlineVisible` | Copied | JDG-3382, JDG-3706 |
 | `/documentSettings/isDateGridLinesVisible` | `documentSettings.scheduleCanvasElements.isDateGridLinesVisible` | Copied | JDG-3746 |
 | `/documentSettings/isDependencyVisible` | `documentSettings.scheduleCanvasElements.isDependencyLineVisible` | Copied | JDG-3382, JDG-3746 |
-| `/documentSettings/isFitSpanFixed` | `documentSettings.fitDayRange.type` | true -> `fixed` with both days; false -> `automatic` and no days. true with a missing start or finish -> `automatic` (note) (seat choice) | JDG-3708, JDG-3744 |
+| `/documentSettings/isFitSpanFixed` | `documentSettings.fitDayRange.type` | true -> `fixed` with both days; false -> `automatic` and no days. true with neither start nor finish -> `automatic` (note), as alpha read it unfixed; one end missing -> see `fitSpanStart` and `fitSpanFinish` | JDG-3708, JDG-3744, FX-1 |
 | `/documentSettings/isGroupGridLinesVisible` | `documentSettings.scheduleCanvasElements.isTaskGroupGridLinesVisible` | Copied | JDG-3745, JDG-3746 |
 | `/documentSettings/isPercentCompleteVisible` | `documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible` | Copied | JDG-3382, JDG-3746 |
 | `/documentSettings/isPlanDatesVisible` | `documentSettings.scheduleCanvasElements.isPlanDatesVisible` | Copied | JDG-3746 |
@@ -88,8 +94,8 @@ Rules that hold for every row (not repeated in the rows):
 | `/documentSettings/pinnedTaskGroupIds` | `documentSettings.pinnedTaskGroupIds[]` | Lower case; ids that name no task group and repeats are dropped (note); more than 5 keeps the first 5 (note) | JDG-3707, S-127 |
 | `/documentSettings/rulerFontSizePx` | (none) | Dropped: GRS derives it from the font size preset (note when the value was not the alpha default 21) | JDG-3294, JDG-3277 |
 | `/documentSettings/rulerHeightPx` | (none) | Dropped: GRS derives it (note when the value was not the alpha default 69) | JDG-3294, JDG-3277 |
-| `/documentSettings/scrollDate` | `documentSettings.scrollPosition.leftEdgeDay` | `type: fixed` only when both `scrollDate` and a `scrollTaskGroupId` that names a task group are present; else `type: automatic` (note when only one was present) (seat choice). The day is the date of `scrollDate`; a time of day in it is added to the offset percent | JDG-3705, JDG-3623 |
-| `/documentSettings/scrollDateFraction` | `documentSettings.scrollPosition.leftEdgeDayOffsetPercent` | (fraction + time of day of `scrollDate` / 1 day) x 100, a whole day carried into `leftEdgeDay`, kept below 100 | JDG-3705, JDG-3529 |
+| `/documentSettings/scrollDate` | `documentSettings.scrollPosition.leftEdgeDay` | `type: fixed` only when both `scrollDate` and a `scrollTaskGroupId` that names a task group are present; else `type: automatic` (note when only one was present) (seat choice). The day is the date of `scrollDate`; its time of day is ignored, as alpha drew it (`time-axis.ts` `timeAxisOf` reads `dayOf(scrollDate)`) (REVIEW-1 F5) | JDG-3705, JDG-3623 |
+| `/documentSettings/scrollDateFraction` | `documentSettings.scrollPosition.leftEdgeDayOffsetPercent` | The whole days of the fraction (floor, so a negative fraction moves back) move `leftEdgeDay`; the rest x 100 is the percent, kept below 100 (REVIEW-1 F5) | JDG-3705, JDG-3529 |
 | `/documentSettings/scrollTaskGroupFraction` | `documentSettings.scrollPosition.topEdgeTaskGroupOffsetPercent` | x 100, kept within 0 and below 100 | JDG-3705, JDG-3529 |
 | `/documentSettings/scrollTaskGroupId` | `documentSettings.scrollPosition.topEdgeTaskGroupId` | Lower case; see `scrollDate` | JDG-3705 |
 | `/documentSettings/stackDirection` | `documentSettings.taskPlacementDirection` | `up` -> `bottomToTop`, `down` -> `topToBottom` | JDG-3731, JDG-3632 |
@@ -137,22 +143,22 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/Project/defaultFinishTime` | `scheduleData.project.defaultFinishTime` | R3 (Time) | S-483 |
 | `/$defs/Project/themeHue` | `documentSettings.themeHue` | The name whose hue angle (table T-305: blue 214, blueGreen 190, green 140, yellowGreen 95, yellow 50, orange 28, red 6, redPurple 330, purple 285, indigo 250) is nearest on the circle; an angle that is not one of the ten is noted (seat choice: nearest name) | JDG-3541, JDG-3713 |
 | `/$defs/Project/parentTaskProgressToleranceDays` | `documentSettings.delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays` | Copied | JDG-3738, JDG-3646 |
-| `/$defs/Project/uidHighWaterMark` | `scheduleData.highestIssuedUid` | Copied, kept within 0..2147483647 | JDG-3640 |
+| `/$defs/Project/uidHighWaterMark` | `scheduleData.highestIssuedUid` | Copied, kept within 0..2147483647; raised to the last uid given when a task or a calendar is renumbered (see `/$defs/Task/uid`) | JDG-3640 |
 | `/$defs/Project/importSequence` | `scheduleData.mspdiImportCount` | Copied | JDG-3627 |
 | `/$defs/Project/carry` | `scheduleData.project.grs.passthrough` | R9 | JDG-3606, JDG-3748 |
 | `/$defs/Project/carryElements` | `scheduleData.passthroughCalendars[]`, `passthroughTasks[]`, `passthroughResources[]`, `passthroughAssignments[]`, else `scheduleData.project.grs.passthrough` | An element named Calendar, Task, Resource or Assignment is a whole list element that GRS did not turn into an entity (its `ordinal` is its place in that MSPDI list): it goes to the passthrough list with `preceding...Uid` = the uid of the nearest entity before it once the element is put back at its `ordinal` among the entities in the order the alpha MSPDI writer used (tasks WBS depth first by wbsOrder, the other lists in array order); none before -> no key. Any other element goes to `project.grs.passthrough` by R9 | JDG-3613, JDG-3750 (study 83 closed item 2) |
 | `/$defs/Project/outlineBase` | `scheduleData.importedTopTaskOutlineLevel` | Copied | JDG-3648 |
 | `/$defs/Project/sourceFormat` | `scheduleData.sourceFormat` | `grs` -> `grs`, `pj12` -> `mspdi12`, `pj15` -> `mspdi15` | JDG-3633 |
 | `/$defs/Project/scheduleDataTimeZone` | `scheduleData.scheduleDataTimeZone.utcOffset` | `UTC+09:00` -> `+09:00` | JDG-3644, JDG-3645 |
-| `/$defs/Task/uid` | `scheduleData.tasks[].uid` | Copied; outside the beta range the document is refused (seat choice: a task cannot be rebuilt as an MSPDI element without loss) | JDG-3564 |
+| `/$defs/Task/uid` | `scheduleData.tasks[].uid` | Copied; outside the beta range (0 included) the task gets a fresh uid above every uid in use (tasks, calendars, resources, assignments, `uidHighWaterMark`), `highestIssuedUid` is raised to it, and every reference is rewritten: `parentTaskUid`, `dependencies[].predecessorUid`, `assignments[].taskUid`, `taskGroupMembers`, `taskVisuals`, `taskOrigins`, `derivedFromTaskUid`, `anchorTaskUid`, `baselineTasks[].uid`, the `shownTaskUids` of the tables (note `old -> new`) (REVIEW-1 F10, decided by the apply seat) | JDG-3564, JDG-3640 |
 | `/$defs/Task/parentTaskUid` | `scheduleData.tasks[].parentTaskUid` | Copied | JDG-3694 |
 | `/$defs/Task/wbsOrder` | `scheduleData.tasks[].siblingIndex` | Rank among the tasks with the same parent: 0, 1, 2 by wbsOrder, null last, ties in array order (the schema says siblingIndex; renames.tsv's siblingOrder is older) | JDG-3622 (6) |
-| `/$defs/Task/name` | `scheduleData.tasks[].name` | Copied; empty -> omitted | JDG-3315 |
-| `/$defs/Task/start` | `scheduleData.tasks[].start` | R3; required: a task without start is refused (seat choice) | JDG-3634 priority 21 |
-| `/$defs/Task/finish` | `scheduleData.tasks[].finish` | R3; required: a task without finish is refused (seat choice) | JDG-3634 priority 21 |
+| `/$defs/Task/name` | `scheduleData.tasks[].name` | Copied; empty -> omitted. Over 512 by R11; the full name is also appended to the task `notes` | JDG-3315 |
+| `/$defs/Task/start` | `scheduleData.tasks[].start` | R3; required, and never a refusal: a task with only a finish takes it as its start; a task with neither takes `project.startDate`, else the earliest planned start or finish of any task, for both ends (zero length; a milestone keeps start = finish); the file is refused only when no date exists anywhere. Every filled uid is listed in one note (REVIEW-1 F2, decided by the apply seat; alpha drew no plan bar for such a task) | JDG-3634 priority 21 |
+| `/$defs/Task/finish` | `scheduleData.tasks[].finish` | R3; required: a task with only a start takes it as its finish; see `start` | JDG-3634 priority 21 |
 | `/$defs/Task/milestone` | `scheduleData.tasks[].milestone` | Copied | JDG-3553 |
 | `/$defs/Task/deadline` | `scheduleData.tasks[].deadline` | R3 | JDG-3261 |
-| `/$defs/Task/notes` | `scheduleData.tasks[].notes` | Copied; empty -> omitted | JDG-3287 |
+| `/$defs/Task/notes` | `scheduleData.tasks[].notes` | Copied; empty -> omitted; a cut task name is appended (see `name`); over 65535 by R11 | JDG-3287 |
 | `/$defs/Task/calendarUid` | `scheduleData.tasks[].calendarUid` | Copied; outside the beta range (MSPDI -1 = none) -> omitted, as the beta reads MSPDI -1 as no value (note) (seat choice) | JDG-3564 note on -1 |
 | `/$defs/Task/actualStart` | `scheduleData.tasks[].actualStart` | R3 | JDG-3261 |
 | `/$defs/Task/stop` | `scheduleData.tasks[].stop` | R3 | JDG-3344 |
@@ -165,7 +171,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/Task/dependencies` | `scheduleData.tasks[].predecessorLinks[]` | Order kept | JDG-3604 |
 | `/$defs/Task/carry` | `scheduleData.tasks[].grs.passthrough` | R9, except `Hyperlink` and `HyperlinkAddress` (1..512 characters), which the beta Task holds as `hyperlink` and `hyperlinkAddress` (seat choice: a key that the beta names takes the value) | JDG-3606, JDG-3314, JDG-3629 |
 | `/$defs/Task/carryElements` | `scheduleData.tasks[].grs.passthrough` | R9 (Baseline, ExtendedAttribute, carried PredecessorLink, ...) | JDG-3606, JDG-3748 |
-| `/$defs/Dependency/predecessorUid` | `scheduleData.tasks[].predecessorLinks[].predecessorUid` | Copied; outside the beta range the link goes whole to the task's `grs.passthrough.PredecessorLink` as an MSPDI element (note) (seat choice, R8) | JDG-3553 |
+| `/$defs/Dependency/predecessorUid` | `scheduleData.tasks[].predecessorLinks[].predecessorUid` | Copied; outside the beta range the link goes whole to the task's `grs.passthrough.PredecessorLink` as an MSPDI element (note) (seat choice, R8); a carry value of the same name is kept and joined into one array by R9 (note) (REVIEW-1 F7) | JDG-3553 |
 | `/$defs/Dependency/linkType` | `scheduleData.tasks[].predecessorLinks[].type` | Copied (0..3) | JDG-3628 |
 | `/$defs/Dependency/linkLag` | `scheduleData.tasks[].predecessorLinks[].linkLag` | Copied | JDG-3553 |
 | `/$defs/Dependency/lagFormat` | `scheduleData.tasks[].predecessorLinks[].lagFormat` | Copied; a code outside the beta list -> `grs.passthrough.LagFormat` of the link as a string (note) (seat choice) | JDG-3553, JDG-3289 |
@@ -176,13 +182,13 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/TaskGroup/name` | `scheduleData.taskGroups[].name` | Copied; empty -> omitted. `null` meant "derived": alpha showed the current name of the `derivedFromTaskUid` task. The beta does not follow task names (JDG-3315) and shows an absent name as an empty title, so the converter writes the name alpha showed, once (note with the count) (seat choice: the first picture stays the alpha picture) | JDG-3315, JDG-3303 |
 | `/$defs/TaskGroup/derivedFromTaskUid` | `scheduleData.taskGroups[].representativeTaskUid` | Copied; outside the beta range -> omitted (note) | JDG-3639 |
 | `/$defs/TaskGroup/order` | `scheduleData.taskGroups[].siblingIndex` | Rank among siblings: 0, 1, 2 by order, ties in array order | JDG-3622 (6) |
-| `/$defs/TaskGroup/treeState` | `scheduleData.taskGroups[].showMode` | The alpha value of G speaks about G's children, the beta value about the group itself (README item 3 of study 83). G `collapsed` -> each child of G `hiddenUntilZoomIn`; G `expanded` or `temporarilyExpanded` -> each child `shown`; G `auto` -> nothing for the children (absent = `automatic`); G `hidden` -> G `hidden`, which wins over a value from the parent. A group that receives nothing is written without `showMode` | JDG-3662, JDG-3663, JDG-3664, JDG-3685, JDG-3736; seat choice on temporarilyExpanded and on hidden winning (decided by the apply seat) |
+| `/$defs/TaskGroup/treeState` | `scheduleData.taskGroups[].showMode` | The alpha value of G speaks about G's children, the beta value about the group itself (README item 3 of study 83). G `collapsed` -> each child of G `hiddenUntilZoomIn`; G `expanded` or `temporarilyExpanded` -> each child `shown`; G `auto` -> nothing for the children (absent = `automatic`); G `hidden` -> G `hidden`, which wins over a value from the parent. A group that receives nothing is written without `showMode`. `temporarilyExpanded` -> `shown`: JDG-3663 has no temporary value and writes plain shown (REVIEW-1 F13) | JDG-3662, JDG-3663, JDG-3664, JDG-3685, JDG-3736; seat choice on hidden winning (decided by the apply seat) |
 | `/$defs/TaskGroup/editPermission` | `scheduleData.taskGroups[].allowedEditorGroupName` | Copied; empty -> omitted | JDG-3730 |
 | `/$defs/TaskGroup/color` | `scheduleData.taskGroups[].style.color` | R7; `null` -> `{type: theme}` (alpha drew the theme band); `transparent` -> no `style` (the beta leaves an absent style uncolored) | JDG-3733, JDG-3310 |
 | `/$defs/TaskGroup/minHeightPx` | `scheduleData.taskGroups[].minHeightPx` | Copied (display scale only, no 0.625 in alpha); below 1 -> omitted | JDG-3554, JDG-3291 |
 | `/$defs/TaskGroupMember/taskUid` | `scheduleData.tasks[].grs.taskGroupId` (join key) | Joins the row to its task; see `/schedule/taskGroupMembers` | JDG-3614 |
 | `/$defs/TaskGroupMember/taskGroupId` | `scheduleData.tasks[].grs.taskGroupId` | Lower case | JDG-3615 |
-| `/$defs/Calendar/uid` | `scheduleData.calendars[].uid` | Copied; outside the beta range the document is refused (seat choice) | JDG-3564 |
+| `/$defs/Calendar/uid` | `scheduleData.calendars[].uid` | Copied; outside the beta range renumbered as `/$defs/Task/uid` is, rewriting `project.calendarUid`, `tasks[].calendarUid`, `resources[].calendarUid` and `baseCalendarUid` (a reference of -1, the MSPDI none, is never rewritten) (REVIEW-1 F10) | JDG-3564, JDG-3640 |
 | `/$defs/Calendar/name` | `scheduleData.calendars[].name` | Copied | JDG-3550 |
 | `/$defs/Calendar/isBaseCalendar` | `scheduleData.calendars[].isBaseCalendar` | Copied | JDG-3550 |
 | `/$defs/Calendar/baseCalendarUid` | `scheduleData.calendars[].baseCalendarUid` | Copied; outside the beta range (MSPDI -1 = no base) -> omitted (sources TSV: "import must drop -1") | JDG-3550, JDG-3564 |
@@ -230,20 +236,20 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/TaskOrigin/taskUid` | (join key to `scheduleData.tasks[].grs.importOrigin`) | See `/schedule/taskOrigins` | JDG-3710 |
 | `/$defs/TaskOrigin/sourceProjectId` | `scheduleData.tasks[].grs.importOrigin.sourceProjectUid` | Copied (string, at most 16) | JDG-3701 |
 | `/$defs/TaskOrigin/sourceUid` | `scheduleData.tasks[].grs.importOrigin.sourceTaskUid` | Copied (0..2147483647) | JDG-3701 |
-| `/$defs/TaskOrigin/lastSeenImportSequence` | `scheduleData.tasks[].grs.importOrigin.mspdiImportCountWhenLastIncluded` | Copied; below 1 the beta cannot hold it: the importOrigin is dropped (note, data loss: re-importing the same file may add copies of the task) (seat choice) | JDG-3737 |
-| `/$defs/TaskOrigin/importSessionId` | `scheduleData.tasks[].grs.importOrigin.importSessionId` | Lower case; required in the beta: without one the importOrigin is dropped (note, data loss as above) (seat choice: the converter makes no id) | JDG-3710 |
+| `/$defs/TaskOrigin/lastSeenImportSequence` | `scheduleData.tasks[].grs.importOrigin.mspdiImportCountWhenLastIncluded` | Copied; below 1 (IV-15 allows 0) -> 1, the lowest the beta holds; with `mspdiImportCount` 2 or more it still reads "left out of the latest import" (note). The origin is never dropped for it (REVIEW-1 F8, decided by the apply seat) | JDG-3737 |
+| `/$defs/TaskOrigin/importSessionId` | `scheduleData.tasks[].grs.importOrigin.importSessionId` | Lower case; required in the beta: `null` (alpha AT-109 allows it) or a non-UUID -> a UUID derived by R12 from the text `grs-alpha-to-beta importSessionId`, the `sourceProjectId` (or nothing) and the JSON text of the whole alpha document, one per line, so the origins of one source project in one file share one id (note). The origin is never dropped for it (REVIEW-1 F8, decided by the apply seat) | JDG-3710 |
 | `/$defs/CommentBox/id` | `scheduleData.commentBoxes[].id` | Lower case | JDG-3557 |
 | `/$defs/CommentBox/leaderShapeKind` | (none) | Dropped (CR-851 section 3) (note when a box had a value) | CR-851 section 3 |
 | `/$defs/CommentBox/text` | `scheduleData.commentBoxes[].text` | Copied; empty -> omitted | JDG-3709 |
-| `/$defs/CommentBox/anchorDate` | `scheduleData.commentBoxes[].leaderTarget.dateTime` | R3; only for `type: freePoint` (no snap target). On a snapped box the alpha fallback point is dropped (note) (the fallback was dropped by JDG-3547) | JDG-3709, JDG-3547 |
+| `/$defs/CommentBox/anchorDate` | `scheduleData.commentBoxes[].leaderTarget.dateTime` | R3; for `type: freePoint`: a box with no snap target, and a box whose snap target is not in the beta output (a dropped highlight box, a task the document does not hold), which falls back here as alpha does when the target is deleted (AT-113, JDG-3547) (note) (REVIEW-1 F11). On a box that stays snapped the fallback point is dropped (note) | JDG-3709, JDG-3547 |
 | `/$defs/CommentBox/anchorTaskGroupId` | `scheduleData.commentBoxes[].leaderTarget.taskGroupId` | Lower case; only for `type: freePoint`. A free point without `anchorDate` or a known task group cannot be written: the box is dropped (note, data loss) (seat choice) | JDG-3547 |
 | `/$defs/CommentBox/bodyOffsetPx` | `scheduleData.commentBoxes[].bodyOffsetPx` | Copied; `null` -> `{dx: 0, dy: 0}` (S-600: alpha drew null as 0, 0) | JDG-3291, S-600 |
 | `/$defs/CommentBox/bodyOffsetPx/dx` | `scheduleData.commentBoxes[].bodyOffsetPx.dx` | Copied | JDG-3291 |
 | `/$defs/CommentBox/bodyOffsetPx/dy` | `scheduleData.commentBoxes[].bodyOffsetPx.dy` | Copied | JDG-3291 |
 | `/$defs/CommentBox/anchorBandFraction` | `scheduleData.commentBoxes[].leaderTarget.taskGroupTopOffsetPercent` | x 100; `null` -> 50 (alpha: null = 0.5); only for `type: freePoint` | JDG-3733, JDG-3529 |
-| `/$defs/CommentBox/anchorTaskUid` | `scheduleData.commentBoxes[].leaderTarget.taskUid` | Present -> `type: task` | JDG-3709 |
+| `/$defs/CommentBox/anchorTaskUid` | `scheduleData.commentBoxes[].leaderTarget.taskUid` | Present and naming a written task -> `type: task`; else the highlight box, else the fallback point (see `anchorDate`) | JDG-3709 |
 | `/$defs/CommentBox/anchorTaskFigure` | `scheduleData.commentBoxes[].leaderTarget.snapPart` | `plannedBar` -> `planBar`, `actualBar` -> `actualBar`, `milestone` -> `milestoneMark`; `null` on a task target -> `milestoneMark` for a milestone, else `planBar` (note) (seat choice) | JDG-3647, JDG-3623 |
-| `/$defs/CommentBox/anchorHighlightBoxId` | `scheduleData.commentBoxes[].leaderTarget.highlightBoxId` | Lower case; present (and no task) -> `type: highlightBox` | JDG-3709 |
+| `/$defs/CommentBox/anchorHighlightBoxId` | `scheduleData.commentBoxes[].leaderTarget.highlightBoxId` | Lower case; present, naming a written highlight box, and no written task target -> `type: highlightBox`; else the fallback point (see `anchorDate`) | JDG-3709 |
 | `/$defs/CommentBox/anchorSnapPoint` | `scheduleData.commentBoxes[].leaderTarget.snapPoint` | Copied; required for a task or highlight box target: `null` there -> `topLeftCorner` (note) (seat choice) | JDG-3709 |
 | `/$defs/CommentBox/strokeColor` | `scheduleData.commentBoxes[].style.stroke.color` | R7; `null` -> theme (alpha drew the S-312 annotation color) | JDG-3607, JDG-3310 |
 | `/$defs/CommentBox/strokeWidthPx` | `scheduleData.commentBoxes[].style.stroke.widthPx` | Copied, kept within 1..10; `null` -> 1 (S-374). No 0.625: alpha drew box sizes in screen px; the beta applies the display scale (note when displayScale was not 100) | JDG-3291, S-374 |
@@ -252,12 +258,12 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/CommentBox/textColor` | `scheduleData.commentBoxes[].style.font.color` | R7; `null` -> theme (S-147) | JDG-3612 |
 | `/$defs/CommentBox/fontSizePx` | `scheduleData.commentBoxes[].style.font.sizePx` | Copied, kept within 8..24; `null` -> 10 (S-624) | JDG-3612, S-624 |
 | `/$defs/HighlightBox/id` | `scheduleData.highlightBoxes[].id` | Lower case | JDG-3557 |
-| `/$defs/HighlightBox/start` | `scheduleData.highlightBoxes[].firstDay` | Date of start (R6); required: a box without start, finish, top or bottom task group is dropped (note, data loss) (seat choice) | JDG-3528, JDG-3275 |
-| `/$defs/HighlightBox/finish` | `scheduleData.highlightBoxes[].lastDay` | R6 | JDG-3528, JDG-3275 |
-| `/$defs/HighlightBox/topTaskGroupId` | `scheduleData.highlightBoxes[].firstTaskGroupId` | Lower case | JDG-3528 |
-| `/$defs/HighlightBox/bottomTaskGroupId` | `scheduleData.highlightBoxes[].lastTaskGroupId` | Lower case | JDG-3528 |
+| `/$defs/HighlightBox/start` | `scheduleData.highlightBoxes[].firstDay` | Date of the earlier of start and finish (R6; alpha drew a reversed box between the same days); required: a box without start, finish, top or bottom task group is dropped (note, data loss) (seat choice) | JDG-3528, JDG-3275 |
+| `/$defs/HighlightBox/finish` | `scheduleData.highlightBoxes[].lastDay` | Date of the later of start and finish (R6): an end at `00:00` keeps its day, as alpha drew through `rightEdgeOfDay` (REVIEW-1 F3). No note on a time of day: alpha already drew whole days (REVIEW-1 F12) | JDG-3528, JDG-3275 |
+| `/$defs/HighlightBox/topTaskGroupId` | `scheduleData.highlightBoxes[].firstTaskGroupId` | Lower case; a task group the document does not hold -> the box is dropped (note), as alpha drew no such box | JDG-3528 |
+| `/$defs/HighlightBox/bottomTaskGroupId` | `scheduleData.highlightBoxes[].lastTaskGroupId` | Lower case; see `topTaskGroupId` | JDG-3528 |
 | `/$defs/HighlightBox/strokeColor` | `scheduleData.highlightBoxes[].style.stroke.color` | R7; `null` -> theme (S-312); `transparent` -> no `stroke` (no frame line) | JDG-3607, JDG-3310 |
-| `/$defs/HighlightBox/cornerRadiusPx` | `scheduleData.highlightBoxes[].style.cornerRadiusPx` | Copied, kept within 0..24; `null` -> 4 (S-132, what alpha drew) | JDG-3291, S-132 |
+| `/$defs/HighlightBox/cornerRadiusPx` | `scheduleData.highlightBoxes[].style.cornerRadiusPx` | Copied, kept within 0..24; `null` -> not written (the beta default 0): alpha drew null as no rounding (`highlight-box.ts` keeps null, the renderer rounds only above 0) (REVIEW-1 F4) | JDG-3291, S-132 |
 | `/$defs/HighlightBox/strokeWidthPx` | `scheduleData.highlightBoxes[].style.stroke.widthPx` | Copied, kept within 1..10; `null` -> 1 (S-369) | JDG-3291, S-369 |
 | `/$defs/HighlightBox/fillColor` | `scheduleData.highlightBoxes[].style.fill.color` | R7; `null` -> theme (S-155); `transparent` -> theme with opacityPercent 0 | JDG-3276, JDG-3304 |
 | `/$defs/HighlightBox/fillTransparencyPercent` | `scheduleData.highlightBoxes[].style.fill.opacityPercent` | 100 - transparency; `null` -> 50 (S-371 is 50) | JDG-3526, S-371 |
