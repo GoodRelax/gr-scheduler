@@ -198,7 +198,7 @@ export function setTaskGroupShowMode(
   }
   // Why: judged at run time, not left to the type; the Agent API hands commands over as data (AG-5).
   if (!isShowMode(command.showMode)) {
-    return refused([reject('CM-85', 'FR-004', `not a show mode AT-153 names: ${command.showMode}`)])
+    return refused([reject('CM-85', 'FR-004', `not a show mode (shown, hidden, automatic or hiddenUntilZoomIn): ${command.showMode}`)])
   }
   if (taskGroup.showMode === command.showMode) return edited(document)
   return edited(withTaskGroup(document, { ...taskGroup, showMode: command.showMode }))

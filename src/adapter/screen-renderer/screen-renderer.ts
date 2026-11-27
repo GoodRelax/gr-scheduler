@@ -25,6 +25,7 @@ import {
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
 import { confirmationFromSession, dismissKeyOf, noticesFromSession } from './notices'
+export { converterAddress } from './notices'
 export { shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
 import type { HolidaySettings, HolidaySettingsFieldColumn } from './holiday-settings'

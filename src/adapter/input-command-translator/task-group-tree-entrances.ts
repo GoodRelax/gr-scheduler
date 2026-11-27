@@ -4,11 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import {
-  groupDepthLimit,
-  keptInViewByShowMode,
-} from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import { drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { keptInViewByShowMode } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { DEFAULT_TASK_GROUP_NAME } from '../screen-renderer/screen-renderer'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { taskGroupStandUpWrites, taskGroupTreeWrites } from '../../use-case/arrange-task-groups/arrange-task-groups'
@@ -26,7 +22,7 @@ import {
   settingsOf,
   parentIdOf,
 } from './input-command-translator'
-import { settingsAtZoom, zoomOnScreen } from './zoom-and-fit'
+import { zoomOnScreen } from './zoom-and-fit'
 
 type ShowModeEvent = Parameters<typeof showModeWritesFor>[1]
 
@@ -181,8 +177,7 @@ function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolea
   if (!placed.has(taskGroupId)) return false
   const settings = settingsOf(context.document)
   const schedule = context.document.scheduleData
-  const on = zoomOnScreen(context)
-  const depthLimit = groupDepthLimit(drawnSettingsOf(settingsAtZoom(settings, on.x, on.y)))
+  const depthLimit = zoomOnScreen(context).depth
   const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
   const byId = new Map((schedule.taskGroups ?? []).map((one) => [one.id, one]))
   const placedGroups = [...placed].flatMap((id) => byId.get(id) ?? [])

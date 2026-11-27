@@ -543,8 +543,9 @@ const INVARIANTS: readonly Invariant[] = [
       const found: Breach[] = []
       // Why: a task style draws no fill or line when the key is absent (AT-102, AT-103).
       for (const [index, task] of tasksOf(schedule).entries()) {
-        const style = task.grs.style
-        if (style.fill === undefined && style.stroke === undefined) {
+        // Why: a Task holding no style is the breach of IV-23, named there; reading it here would throw first.
+        const style = rowOf((task as unknown as Readonly<Record<string, unknown>>)['grs'])?.['style'] as typeof task.grs.style | undefined
+        if (style !== undefined && style.fill === undefined && style.stroke === undefined) {
           found.push({
             at: `/scheduleData/tasks/${index}/grs/style`,
             what: `Task uid ${task.uid} is drawn with nothing at all`,

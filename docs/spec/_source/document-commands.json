@@ -1353,10 +1353,12 @@
    "values": [],
    "carries": {
     "ja": [
-     "`hidden` を除くすべてのタスクグループの表示の方法を `automatic` にする"
+     "`hidden` を除くすべてのタスクグループの表示の方法を `automatic` にする",
+     "全体表示（`CM-102`）の部品であり、`Agent API` の `applyCommands` は単独では受けない（`JDG-3691`）"
     ],
     "en": [
-     "Sets the show mode of every task group to `automatic`, except task groups whose show mode is `hidden`."
+     "Sets the show mode of every task group to `automatic`, except task groups whose show mode is `hidden`.",
+     "It is a part of `zoomToFit`, which sends it; applyCommands does not take it alone."
     ]
    },
    "source": {
@@ -2281,13 +2283,13 @@
     "ja": [
      "画面の全体表示（`01-04-requirements.md` の `FR-055`）の倍率と表示位置を、ページが自分の画面の大きさで数えて置く（CR-806）",
      "数えるのは束の前に描いた画面である",
-     "全体表示の 2 つの書き込み（`01-04-requirements.md` の `FR-031`）の ① だけを置き、タスクグループの表示の方法は戻さない",
+     "全体表示のボタンと同じく、タスクグループの表示の方法も戻す —— `shown` と `hiddenUntilZoomIn` を `automatic` にし、`hidden` は残す（`JDG-3691`）",
      "画面をまだ描いていないページと、画面を持たない呼び手は断る"
     ],
     "en": [
      "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does: the page computes the zoom and the scroll position from its own screen size, so you need not know it.",
      "The page computes them from the screen as drawn before this batch, so send it in a batch of its own after the edits that change the rows.",
-     "It does not change the show modes of the task groups as the Zoom to Fit button also does; for that, send `setTaskGroupShowModesToAutomaticExceptHidden` in an earlier batch.",
+     "Like the Zoom to Fit button, it also sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`; a task group that is `hidden` stays hidden.",
      "It is refused while the page has not drawn its screen yet."
     ]
    },

@@ -998,8 +998,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `treeWritesOf` | file only | function | `src/adapter/input-command-translator/task-group-tree-entrances.ts#treeWritesOf` | -- | function treeWritesOf(context: InputContext, event: ShowModeEvent): readonly DocumentCommand[] |
 | `commandFromWheel` | file only | function | `src/adapter/input-command-translator/wheel-input.ts#commandFromWheel` | -- | function commandFromWheel( input: WheelInput, context: InputContext, searchPanelBox: ScreenRect \| null = null, |
 | `taskGroupTurnedTo` | file only | function | `src/adapter/input-command-translator/wheel-input.ts#taskGroupTurnedTo` | -- | function taskGroupTurnedTo(context: InputContext, dy: number): TaskGroupAnchor |
+| `bothAxesZoomAnswer` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#bothAxesZoomAnswer` | -- | function bothAxesZoomAnswer( context: InputContext, factor: number, pointerX: number \| null, pointerY: number \| null, ): TranslatedInput |
 | `isPlaceSeatedIn` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#isPlaceSeatedIn` | -- | function isPlaceSeatedIn(context: InputContext): boolean |
 | `keyZoomFactor` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#keyZoomFactor` | -- | function keyZoomFactor(context: InputContext, isIn: boolean): number |
+| `settingsAtDepth` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#settingsAtDepth` | -- | function settingsAtDepth(settings: DocumentSettings, depth: number): DocumentSettings |
 | `settingsAtZoom` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#settingsAtZoom` | -- | function settingsAtZoom(settings: DocumentSettings, zoomX: number \| null, zoomY: number \| null): DocumentSettings |
 | `statusLineCentered` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#statusLineCentered` | -- | function statusLineCentered(context: InputContext, date: string): readonly DocumentCommand[] |
 | `statusLineWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#statusLineWrites` | -- | function statusLineWrites(context: InputContext): readonly DocumentCommand[] |
@@ -1008,12 +1010,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `topEdgeIn` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#topEdgeIn` | -- | function topEdgeIn( taskGroups: readonly TaskGroupPlacement[], anchor: Pick<ScrollAnchor, 'scrollTaskGroupId' \| 'scrollTaskGroupFraction'>, ): number \| null |
 | `unstoredZoomWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#unstoredZoomWrites` | -- | function unstoredZoomWrites(context: InputContext): readonly DocumentCommand[] |
 | `verticalZoomAnswer` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#verticalZoomAnswer` | -- | function verticalZoomAnswer( context: InputContext, factor: number, pointerX: number \| null, pointerY: number \| null, ): TranslatedInput |
+| `VerticalZoomPlace` | file only | interface | `src/adapter/input-command-translator/zoom-and-fit.ts#VerticalZoomPlace` | -- | interface VerticalZoomPlace |
+| `verticalZoomSetOf` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#verticalZoomSetOf` | -- | function verticalZoomSetOf(zoomX: number, to: VerticalZoomPlace): DocumentCommand |
 | `ZoomEntranceEnds` | file only | interface | `src/adapter/input-command-translator/zoom-and-fit.ts#ZoomEntranceEnds` | -- | interface ZoomEntranceEnds |
-| `zoomOnScreen` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomOnScreen` | -- | function zoomOnScreen(context: InputContext): { readonly x: number; readonly y: number } |
+| `ZoomOnScreen` | file only | interface | `src/adapter/input-command-translator/zoom-and-fit.ts#ZoomOnScreen` | -- | interface ZoomOnScreen |
+| `zoomOnScreen` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomOnScreen` | -- | function zoomOnScreen(context: InputContext): ZoomOnScreen |
 | `zoomSetOf` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomSetOf` | -- | function zoomSetOf(zoomX: number, zoomY: number): DocumentCommand |
-| `zoomStepAnswer` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomStepAnswer` | -- | function zoomStepAnswer( context: InputContext, factor: number, zoom: readonly DocumentCommand[], ): TranslatedInput |
 | `zoomTimes` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomTimes` | -- | function zoomTimes(context: InputContext, factor: number, axis: 'x' \| 'y'): number |
-| `zoomWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomWrites` | -- | function zoomWrites( context: InputContext, zoomX: number \| null, zoomY: number \| null, pointerX: number \| null, pointerY: number \| null, ): readonly Documen... |
+| `zoomWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomWrites` | -- | function zoomWrites( context: InputContext, zoomX: number \| null, vertical: VerticalZoomPlace \| null, pointerX: number \| null, pointerY: number \| null, ): re... |
 | `zoomXCeiling` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomXCeiling` | -- | function zoomXCeiling(context: InputContext, isTimeOfDayVisible: boolean): number \| null |
 
 ## SvgRenderer (PI-19, `src/adapter/svg-renderer/svg-renderer.ts`)
@@ -1408,6 +1412,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ScrollPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#ScrollPlace` | -- | type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }> |
 | `scrollPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#scrollPlaceOf` | -- | function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): ScrollPlace \| null |
 | `ViewPlaceHands` | file only | type | `src/framework/single-html-shell/view-place.ts#ViewPlaceHands` | -- | type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'> |
+| `withShownDepth` | file only | function | `src/framework/single-html-shell/view-place.ts#withShownDepth` | -- | function withShownDepth(document: Document, depth: number \| null): Document |
 | `answerWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#answerWatermarkUnlock` | -- | function answerWatermarkUnlock(hands: WatermarkUnlockHands, isProceeding: boolean): boolean |
 | `matchWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#matchWatermarkUnlock` | -- | async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: string): Promise<void> |
 | `WatermarkUnlockHands` | file only | type | `src/framework/single-html-shell/watermark-unlock.ts#WatermarkUnlockHands` | -- | type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask'> |
@@ -1541,6 +1546,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Confirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Confirmation` | -- | interface Confirmation extends RaisedConfirmation |
 | `ConfirmationAnswer` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationAnswer` | -- | interface ConfirmationAnswer |
 | `ConfirmationItem` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationItem` | -- | interface ConfirmationItem |
+| `converterAddress` | entry | function | `src/adapter/screen-renderer/notices.ts#converterAddress` | -- | function converterAddress(): string |
 | `dateEntryWidthOf` | entry | function | `src/adapter/screen-renderer/properties-panel.ts#dateEntryWidthOf` | PI-37 | 日付の欄（引数が偽）と、日付と時刻の欄（真）が要る幅を、字の大きさに対する倍率で答える（`FR-006`、`_assets/tbl-settings.md` の 表 T-206 の `S-589`・`S-590`）。 |
 | `DEFAULT_TASK_GROUP_NAME` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DEFAULT_TASK_GROUP_NAME` | PI-37 | タスクグループを既定の名前で立てるときの語。 |
 | `DEFAULT_WINDOW_PLACE` | entry | const | `src/adapter/screen-renderer/window-box.ts#DEFAULT_WINDOW_PLACE` | PI-37 | 覚えた位置も大きさも無いウィンドウの値 —— 既定の箱で描く（表 T-335 の `WB-1`・`WB-6`）。 |
@@ -2362,4 +2368,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `delayDiagnosisOf` | entry | function | `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
 
-Totals: 1206 name(s) leave through a public entry (550 of them published by table T-064), 886 more are exported by a file and not by its entry.
+Totals: 1207 name(s) leave through a public entry (550 of them published by table T-064), 891 more are exported by a file and not by its entry.

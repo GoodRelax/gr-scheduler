@@ -196,7 +196,7 @@ const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/
 function dayRefusals(command: string, row: string, text: unknown, isDayOnly: boolean): readonly Refusal[] {
   const day = typeof text === 'string' && (!isDayOnly || DAY_TEXT.test(text)) ? dayOf(text) : null
   if (day === null) return [reject(command, row, `not a ${isDayOnly ? 'day' : 'date'}: ${String(text)}`)]
-  return isAcceptedDay(day) ? [] : [reject(command, 'IV-14', `the day leaves the accepted days (table T-214): ${text as string}`)]
+  return isAcceptedDay(day) ? [] : [reject(command, 'IV-14', `the day leaves the accepted days: ${text as string}`)]
 }
 
 /** @purity pure */

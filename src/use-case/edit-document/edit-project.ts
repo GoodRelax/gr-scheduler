@@ -110,7 +110,7 @@ function statusDateRefusal(project: Project): Refusal | null {
   const statusDay = dayOf(project.statusDate)
   if (statusDay === null) return reject('CM-104', 'FR-046', `not a date: ${String(project.statusDate)}`)
   if (isAcceptedDay(statusDay)) return null
-  return reject('CM-104', 'IV-14', `the status date leaves the accepted days (table T-214): ${String(project.statusDate)}`)
+  return reject('CM-104', 'IV-14', `the status date leaves the accepted days: ${String(project.statusDate)}`)
 }
 
 /** @purity pure */
@@ -134,7 +134,7 @@ function projectEdited(document: Document, command: Extract<ProjectCommand, { re
 function withScheduleDataTimeZone(document: Document, timeZone: ScheduleData['scheduleDataTimeZone']): EditResult {
   const offset: unknown = (timeZone as { readonly utcOffset?: unknown } | null)?.utcOffset
   if (typeof offset !== 'string' || !isStandardTimeZoneKey(standardTimeZoneKeyOf(offset as StandardUtcOffset))) {
-    return refusedEdit([reject('CM-94', 'FR-156', `not a standard-time offset of table T-376: ${String(offset)}`)])
+    return refusedEdit([reject('CM-94', 'FR-156', `not a standard-time offset: ${String(offset)}`)])
   }
   if (document.scheduleData.scheduleDataTimeZone.utcOffset === offset) return acceptedEdit(document)
   return acceptedEdit(withScheduleData(document, { scheduleDataTimeZone: { utcOffset: offset as StandardUtcOffset } }))
@@ -209,7 +209,7 @@ function withScheduleTimesShifted(document: Document, minutes: number): EditResu
     ...project.outside.map((what) => `project ${what}`),
   ]
   if (outside.length > 0) {
-    return refusedEdit([reject('CM-98', 'IV-14', `the shift leaves the accepted days (table T-214): ${outside.join(', ')}`)])
+    return refusedEdit([reject('CM-98', 'IV-14', `the shift leaves the accepted days: ${outside.join(', ')}`)])
   }
   const parts = { tasks: tasks.map((one) => one.row), baselineTasks: baselines.map((one) => one.row) }
   return acceptedEdit(withScheduleData(document, data.project === undefined ? parts : { ...parts, project: project.row }))

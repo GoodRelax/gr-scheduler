@@ -13,12 +13,10 @@ import {
   withVerticalZoomRatio,
   type DocumentSettings,
   type StoredViewPlace,
-  type DrawnSettings,
 } from '../../document-model/document-settings/document-settings'
 import { dateTextOf, type CalendarDay, type ScheduleData } from '../../document-model/schedule/schedule'
 import { drawnSettingsOf, type ScreenRegions } from '../screen-regions/screen-regions'
 import { drawnGroups } from './drawn-task-groups'
-import { groupDepthThresholdOf } from './group-level-of-detail'
 import { layoutFromSchedule, type ScheduleLayout } from './schedule-layout'
 import { zoomYAtPlanHeightFloor } from './shape-cross-sections'
 import { dateAtX, xFromDay } from './time-axis'
@@ -42,11 +40,7 @@ export interface NotStoredZoom {
   readonly max: number
 }
 
-/** @purity pure */
-function landingZoomY(depth: number, settings: DrawnSettings, step: number): number {
-  if (depth <= 1) return groupDepthThresholdOf(2, settings) / step
-  return groupDepthThresholdOf(depth, settings)
-}
+const FIT_VERTICAL_ZOOM_RATIO = 1
 
 /** @purity pure */
 function deepestDrawnDepth(schedule: ScheduleData, settings: DocumentSettings, shownTaskUids: ReadonlySet<number> | null): number {
@@ -144,12 +138,11 @@ function widthFittedRun(
 /** @purity pure */
 function landedFit(
   deepestFitting: number,
-  landingAt: (depth: number) => number,
   solveAt: (depth: number, zoomY: number) => FitRun,
   fits: (run: ScheduleLayout) => boolean,
 ): { readonly zoomY: number; readonly depth: number; readonly fitted: FitRun } {
   for (let depth = deepestFitting; ; depth--) {
-    const zoomY = landingAt(depth)
+    const zoomY = FIT_VERTICAL_ZOOM_RATIO
     const fitted = solveAt(depth, zoomY)
     if (depth <= 1 || fits(fitted.run)) return { zoomY, depth, fitted }
   }
@@ -208,7 +201,6 @@ function fitOfLanded(
 // Spec: FR-055, S-332, TV-1, WT-8, IMPS-805, IMPS-807, IMPS-809
 // Temporary: spec clamps both axes to S-75/S-76 (FR-016); here only zoomX is (DFC-726). Until: DFC-726 is fixed.
 // Why: the fit picks automaticallyShownDepth (the deepest that fits, S-629) and answers it beside the ratio.
-// Temporary: CR-853 I-5: the ratio still lands on the depth's S-87/S-88 threshold, not 1. Until: CR-853 lands.
 /** @purity pure */
 export function fitZoom(
   schedule: ScheduleData,
@@ -238,7 +230,6 @@ export function fitZoom(
   const fits = (run: ScheduleLayout): boolean => fitsTaskGroupArea(run, regions)
   const landed = landedFit(
     deepestFittingDepth(deepest, (cap) => runAt(from, floorZoomY, cap), fits),
-    (depth) => landingZoomY(depth, drawn, zoom.step),
     (depth, zoomY) =>
       widthFittedRun((zoomX) => runAt(zoomX, Math.max(zoomY, floorZoomY), depth), from, room, zoom),
     fits,

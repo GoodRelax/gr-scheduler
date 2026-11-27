@@ -51,6 +51,7 @@ import {
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   fixedFitSpanOf,
+  groupDepthLimit,
   hasRoomBelowPinsIn,
   layoutFromSchedule,
   shownSpanOf,
@@ -59,6 +60,7 @@ import {
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   displayRatioOf,
+  drawnSettingsOf,
   regionAtPointer,
   regionsFromScreen,
   type ScreenEnvironment,
@@ -213,6 +215,7 @@ import {
   type VerticalWhole,
   imageToJsonPromptText,
   imageToJsonSchemaFile,
+  converterAddress,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { jumpLandingRingOf, marqueeOverlaySvg, svgFromSchedule, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import {
@@ -336,9 +339,16 @@ export interface FrameValues {
   readonly settingsMeasuredWith: DocumentSettings
   readonly isPictureAtStoredZoom: boolean
   readonly unstoredZoom: UnstoredZoom | null
+  readonly shownDepth?: number
 }
 
 export type HeldDocumentCall = Extract<ReplacementCall, { readonly row: 'RD-6' }>
+
+/** @purity pure */
+function zoomContextOf(frame: FrameValues): Pick<InputContext, 'isPictureAtStoredZoom' | 'shownDepth'> {
+  const isPictureAtStoredZoom = frame.isPictureAtStoredZoom
+  return frame.shownDepth === undefined ? { isPictureAtStoredZoom } : { isPictureAtStoredZoom, shownDepth: frame.shownDepth }
+}
 
 type AgentApiWiring = Parameters<typeof installAgentApi>[0]
 
@@ -2267,6 +2277,15 @@ function landJump(hands: FrameLoopHands, owed: OwedJump, frame: FrameValues): bo
   return true
 }
 
+// Spec: OP-10, FR-055, S-629
+/** @purity pure */
+function viewZoomValuesOf(
+  view: { readonly settings: DocumentSettings; readonly isAtStoredZoom: boolean },
+): Pick<FrameValues, 'isPictureAtStoredZoom' | 'unstoredZoom' | 'shownDepth'> {
+  const shownDepth = groupDepthLimit(drawnSettingsOf(view.settings))
+  return { isPictureAtStoredZoom: view.isAtStoredZoom, unstoredZoom: unstoredZoomOf(view), shownDepth }
+}
+
 // Spec: OP-10, FR-055
 /** @purity pure */
 function unstoredZoomOf(view: { readonly settings: DocumentSettings; readonly isAtStoredZoom: boolean }): FrameValues['unstoredZoom'] {
@@ -3135,8 +3154,7 @@ export function frameLoop(
       layout,
       geometry,
       settingsMeasuredWith: stored,
-      isPictureAtStoredZoom: view.isAtStoredZoom,
-      unstoredZoom: unstoredZoomOf(view),
+      ...viewZoomValuesOf(view),
     }
     const owedSight = addedTaskGroupOwedSight
     addedTaskGroupOwedSight = null
@@ -3533,7 +3551,7 @@ export function frameLoop(
       const frame = values
       return {
         document: held.document,
-        documentAsWritten: documentStampedAt(held.document, readFileSaved().fileSavedAt),
+        documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(held.document, readFileSaved().fileSavedAt)),
         selection: selectedObjectsIn(session),
         frame,
         exportScene: exportScene(),
@@ -3625,7 +3643,7 @@ export function frameLoop(
       zoomStep: NOT_STORED_ZOOM_STEP['S-96'],
       zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
       zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-      isPictureAtStoredZoom: frame.isPictureAtStoredZoom,
+      ...zoomContextOf(frame),
       ...(environment.taskGroupControlsHeightPx === undefined
         ? {}
         : { taskGroupControlsHeightPx: environment.taskGroupControlsHeightPx }),
@@ -4339,6 +4357,7 @@ export function frameLoop(
       shownTasks: landingAgentHolder(shownTasks.agentHolder(), owedJump.owe, () => values),
       delayFixLog: documentFileFlow,
       historySteps: historyStepsOf(replaceHeldDocumentAt),
+      converterUrl: converterAddress(),
       // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
       pageFitWrites: () => (values === null ? null : fitWrites(collectInputContext(values)).flat()),
       /** @purity non-pure */

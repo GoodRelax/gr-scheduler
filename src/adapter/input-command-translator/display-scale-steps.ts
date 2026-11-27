@@ -27,7 +27,7 @@ import {
   scrollPositionOf,
   scrollPositionWrite,
 } from './input-command-translator'
-import { taskGroupPointIn, topEdgeIn, unstoredZoomWrites, zoomOnScreen } from './zoom-and-fit'
+import { settingsAtDepth, taskGroupPointIn, topEdgeIn, unstoredZoomWrites, zoomOnScreen } from './zoom-and-fit'
 
 type DisplayScale = NonNullable<DocumentSettings['displayScaleRatio']>
 
@@ -95,11 +95,12 @@ function displayScaleWrites(
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
   const afterRegions = regionsAtDisplayScale(context.regions, settings, next)
   // Trap: ask PI-5 at the new ratio; the band is not linear in it, so no arithmetic answers.
+  const on = zoomOnScreen(context)
   const afterTaskGroups = taskGroupPlacesAtZoomY(
     context.document.scheduleData,
-    { ...settings, displayScaleRatio: next, scrollPosition: scrollPositionOf(seat) },
+    { ...settingsAtDepth(settings, on.depth), displayScaleRatio: next, scrollPosition: scrollPositionOf(seat) },
     afterRegions,
-    zoomOnScreen(context).y,
+    on.y,
     context.taskGroupControlsHeightPx,
   ).filter((taskGroup) => taskGroup.isPinned !== true)
   const landed = taskGroupPointIn(afterTaskGroups, held)

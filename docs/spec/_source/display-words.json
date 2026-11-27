@@ -850,12 +850,12 @@
   {
    "specTableRowId": "IC-59",
    "label": {
-    "ja": "親に格納",
+    "ja": "親へしまう",
     "en": "Retract Into Parent"
    },
    "hint": {
-    "ja": "このタスクグループ自身を親に格納する",
-    "en": "Retract this task group itself into its parent"
+    "ja": "このタスクグループを配下ごと親へしまう。[∨] を押すと、再び表示する。",
+    "en": "Retract this task group into its parent. Press [∨] to show the task group again."
    }
   },
   {
@@ -1426,8 +1426,8 @@
     "en": "Expand Below"
    },
    "hint": {
-    "ja": "折りたたんだタスクグループをすべて展開する",
-    "en": "Expand every task group that was collapsed"
+    "ja": "すべてのタスクグループを展開する。",
+    "en": "Expand every task group."
    }
   },
   {
@@ -1437,8 +1437,8 @@
     "en": "Collapse Below"
    },
    "hint": {
-    "ja": "すべてのタスクグループを折りたたむ",
-    "en": "Collapse every task group"
+    "ja": "すべてのタスクグループを折りたたむ。縦にズームインすると戻る。",
+    "en": "Collapse every task group. Zoom in vertically to show them again."
    }
   },
   {
@@ -1448,8 +1448,8 @@
     "en": "Expand One Level"
    },
    "hint": {
-    "ja": "最も浅い段のタスクグループだけを戻す。その配下は折りたたんだままにする",
-    "en": "Bring back only the shallowest task groups, leaving what is under them collapsed"
+    "ja": "最上位のタスクグループを展開する。",
+    "en": "Expand the top-level task groups."
    }
   },
   {

@@ -416,6 +416,7 @@ export interface AgentApiWiring {
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
   readonly historySteps?: HistoryStepper | undefined
   readonly askToOpenFile?: (() => void) | undefined
+  readonly converterUrl?: string | undefined
   readonly pageFitWrites?: (() => readonly DocumentCommand[] | null) | undefined
   readonly runDelayDiagnostics?: (() => void) | undefined
   // Spec: AM-33, AM-35
@@ -625,6 +626,12 @@ function agentRefusal(
   }
 }
 
+// Spec: AV-3, S-638, RS-91
+/** @purity pure */
+function withConverterUrl(refusal: Refusal, wiring: Pick<AgentApiWiring, 'converterUrl'>): Refusal {
+  return refusal.reason === 'formatTooOld' && wiring.converterUrl !== undefined ? { ...refusal, converterUrl: wiring.converterUrl } : refusal
+}
+
 /** @purity pure */
 function notImplemented(member: keyof AgentApi, snapshot: AgentSnapshot, missing: string): Refusal {
   return agentRefusal(member, 'notImplemented', snapshot, `not built yet: ${missing}`, [])
@@ -742,7 +749,7 @@ type HandedText =
   | { readonly ok: false; readonly what: string }
 
 const NONE_OF_THE_SHAPES =
-  'AM-8 takes the document, { document } or { text }; none of the three was given'
+  'importDocument takes the document, { document } or { text }; none of the three was given'
 
 // Why: every shape is decoded by the codec, so { document } and the bare document refuse
 // exactly what { text } refuses, with the codec's reason (DFC-911).
@@ -765,7 +772,7 @@ function handedDocument(
     }
   }
   const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ')
-  const what = `the codec refused it (${read.reason}): ${faults}`
+  const what = `the codec refused it (${REASON_OF_CODEC_REFUSAL[read.reason]}): ${faults}`
   return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what }
 }
 
@@ -807,6 +814,13 @@ function commandTypeText(command: unknown): string {
   return typeof type === 'string' ? `type ${JSON.stringify(type)}` : 'no type'
 }
 
+// Spec: CM-72, CM-102
+// Why: the reset of the show modes is a part of the fit only, so the AI holds no power a person lacks (JDG-3691).
+/** @purity pure */
+function isPageFitPart(command: unknown): boolean {
+  return typeof command === 'object' && command !== null && (command as { readonly type?: unknown }).type === 'setTaskGroupShowModesToAutomaticExceptHidden'
+}
+
 // Spec: FR-028, AG-9a, T-108
 // Why: judged before the one path, so a bundle out of shape is refused without touching the document (DFC-2856).
 /** @purity pure */
@@ -818,6 +832,7 @@ function malformedWriteRequestWhat(request: WriteRequest): string | null {
     return 'applyCommands takes { expectedStamp, commands }; one of the two is missing or not its shape'
   }
   for (const [index, command] of (request.commands as readonly unknown[]).entries()) {
+    if (isPageFitPart(command)) return `command ${index} (${commandTypeText(command)}) is a part of zoomToFit and is not taken alone; send zoomToFit`
     const fault = DocumentCodec.commandShapeFaults(command)[0]
     if (fault !== undefined && fault.at === TYPE_FIELD) {
       return `command ${index} has ${commandTypeText(command)}, which is not a command type applyCommands takes (see grs-commands.schema.json)`
@@ -1036,7 +1051,7 @@ async function importHandedDocument(
   }
   const incoming = handedDocument(handedSource, wiring.schemaVersion)
   if (!incoming.ok) {
-    return { isAccepted: false, refusal: agentRefusal('importDocument', incoming.reason, snapshot, incoming.what, []) }
+    return { isAccepted: false, refusal: withConverterUrl(agentRefusal('importDocument', incoming.reason, snapshot, incoming.what, []), wiring) }
   }
   let answerAsked: (outcome: ImportOutcome) => void = () => undefined
   const asked = new Promise<ImportOutcome>((resolve) => {

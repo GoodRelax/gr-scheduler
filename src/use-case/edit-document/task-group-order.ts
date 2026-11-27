@@ -152,7 +152,7 @@ function moveRefusalsOf(
   const under = parent === undefined || parent === null ? 0 : depthOf(byId, parent)
   if (under + carried.height > SETTINGS_CONSTANTS.maxGroupDepth) {
     const reached = `the move would reach depth ${under + carried.height}`
-    refusals.push(reject('CM-73', 'HM-3a', `${reached}, past S-125's ${SETTINGS_CONSTANTS.maxGroupDepth}`))
+    refusals.push(reject('CM-73', 'HM-3a', `${reached}, past the deepest depth ${SETTINGS_CONSTANTS.maxGroupDepth}`))
   }
   return refusals
 }

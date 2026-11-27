@@ -4445,9 +4445,9 @@ export function collectSchemaFaults(value: unknown, out: JsonFault[]): void {
 // Why: a command handed to the Agent API is untyped; one refused here never reaches the planning that throws on it.
 /** @purity pure */
 export function commandShapeFaults(command: unknown): readonly JsonFault[] {
-  const kind = isObject(command) ? command['kind'] : undefined
-  const shape = typeof kind === 'string' && Object.hasOwn(SHAPE_OF_COMMAND_KIND, kind) ? SHAPE_OF_COMMAND_KIND[kind] : undefined
-  if (shape === undefined) return [jsonFault('/kind', 'is not the kind of a command of table T-108')]
+  const type = isObject(command) ? command['type'] : undefined
+  const shape = typeof type === 'string' && Object.hasOwn(SHAPE_OF_COMMAND_KIND, type) ? SHAPE_OF_COMMAND_KIND[type] : undefined
+  if (shape === undefined) return [jsonFault('/type', 'is not the type of a command applyCommands takes')]
   const out: JsonFault[] = []
   collectFaults(command, shape, '', out)
   return out

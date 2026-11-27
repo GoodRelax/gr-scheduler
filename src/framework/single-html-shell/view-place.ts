@@ -4,7 +4,7 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { automaticallyShownDepthOf, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { calendarDaysBetween, dayOf, textOfDay } from '../../entity/document-model/schedule/schedule'
 import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -12,6 +12,12 @@ import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import { NOT_STORED_ZOOM_STEP } from '../../adapter/input-command-translator/input-command-translator'
 import { isSameEnvironment, readToday, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
+
+const NOT_STORED_FIT_BOUNDS = {
+  step: NOT_STORED_ZOOM_STEP['S-96'],
+  min: NOT_STORED_ZOOM_BOUNDS['S-97'],
+  max: NOT_STORED_ZOOM_BOUNDS['S-98'],
+}
 
 interface ViewSettings {
   readonly settings: DocumentSettings
@@ -49,12 +55,26 @@ function viewPlaceOf(settings: DocumentSettings): ViewPlace {
   }
 }
 
-// Why: of the vertical zoom the ratio alone is laid over; a shown depth the author switches meanwhile stays the stored one.
+// Why: of the vertical zoom the ratio is laid over, and the fit's depth only under none stored: a stored depth stands.
 /** @purity pure */
 function withViewPlace(stored: DocumentSettings, place: ViewPlace): DocumentSettings {
   const ratio = place.verticalZoom?.ratio
   const verticalZoom = ratio === undefined ? stored.verticalZoom : { ...stored.verticalZoom, ratio }
-  return { ...stored, ...place, ...(verticalZoom === undefined ? {} : { verticalZoom }) }
+  const placed = { ...stored, ...place, ...(verticalZoom === undefined ? {} : { verticalZoom }) }
+  const depth = place.verticalZoom?.automaticallyShownDepth
+  return depth === undefined ? placed : withDepthUnderStored(placed, depth)
+}
+
+/** @purity pure */
+function withDepthUnderStored(settings: DocumentSettings, depth: number): DocumentSettings {
+  if (automaticallyShownDepthOf(settings) !== null) return settings
+  return { ...settings, verticalZoom: { ...settings.verticalZoom, automaticallyShownDepth: depth } }
+}
+
+/** @purity pure */
+export function withShownDepth(document: Document, depth: number | null): Document {
+  if (depth === null || automaticallyShownDepthOf(settingsOf(document)) !== null) return document
+  return { ...document, documentSettings: withDepthUnderStored(settingsOf(document), depth) }
 }
 
 /** @purity pure */
@@ -148,18 +168,13 @@ function viewSettings(
 
   const pinned: DocumentSettings = { ...stored, scrollPosition: pinnedPlaceOf(held, stored, runDay) }
 
-  const fitted = fitZoom(
-    held.scheduleData,
-    pinned,
-    regions,
-    {
-      step: NOT_STORED_ZOOM_STEP['S-96'],
-      min: NOT_STORED_ZOOM_BOUNDS['S-97'],
-      max: NOT_STORED_ZOOM_BOUNDS['S-98'],
-    },
-    taskGroupControlsHeightPx,
-  )
+  const fitted = fitZoom(held.scheduleData, pinned, regions, NOT_STORED_FIT_BOUNDS, taskGroupControlsHeightPx)
   return { settings: fittedSettingsOf(pinned, fitted), isAtStoredZoom: false }
+}
+
+/** @purity pure */
+function fitDepthOf(held: Document, stored: DocumentSettings, regions: ScreenRegions, taskGroupControlsHeightPx: number | undefined): number {
+  return fitZoom(held.scheduleData, stored, regions, NOT_STORED_FIT_BOUNDS, taskGroupControlsHeightPx).automaticallyShownDepth
 }
 
 // Spec: OP-10
@@ -193,6 +208,30 @@ function fittedSettingsOf(pinned: DocumentSettings, fitted: ReturnType<typeof fi
 
 export type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'>
 
+// Why: a document holding no depth draws the one the fit would choose (JDG-3669), chosen once per document: an edit
+// never chooses again, a zoom step or the fit writes it, and a GRS JSON written of it carries it.
+/** @purity non-pure */
+function shownDepthHoldOf(hands: ViewPlaceHands) {
+  let chosenDepth: number | null = null
+  let lastShownDepth: number | null = null
+  return {
+    /** @purity non-pure */
+    seen(document: Document, regions: ScreenRegions, view: ViewSettings): ViewSettings {
+      lastShownDepth = automaticallyShownDepthOf(view.settings)
+      if (lastShownDepth !== null) return view
+      chosenDepth ??= fitDepthOf(document, view.settings, regions, hands.readEnvironment().taskGroupControlsHeightPx)
+      lastShownDepth = chosenDepth
+      return { ...view, settings: withDepthUnderStored(view.settings, chosenDepth) }
+    },
+    /** @purity non-pure */
+    forget(): void {
+      chosenDepth = null
+    },
+    /** @purity non-pure */
+    asShown: (document: Document): Document => withShownDepth(document, lastShownDepth),
+  }
+}
+
 /** @purity non-pure */
 export function heldViewPlaceOf(
   hands: ViewPlaceHands,
@@ -209,13 +248,11 @@ export function heldViewPlaceOf(
       }
     | null = null
 
+  const shownDepths = shownDepthHoldOf(hands)
+
   // Spec: OP-10
   /** @purity non-pure */
-  function viewSettingsOnce(
-    document: Document,
-    stored: DocumentSettings,
-    regions: ScreenRegions,
-  ): ViewSettings {
+  function placedViewOf(document: Document, stored: DocumentSettings, regions: ScreenRegions): ViewSettings {
     regionsLastSeated = regions
     if (storedNamesAPlace(document, stored)) {
       fitHeldForNoPlace = null
@@ -231,25 +268,20 @@ export function heldViewPlaceOf(
       // setting the author switches while no place is seated.
       return { settings: withViewPlace(stored, taken.place), isAtStoredZoom: taken.isAtStoredZoom }
     }
-    const view = viewSettings(
-      document,
-      stored,
-      regions,
-      fromStartupTemplate,
-      readToday(),
-      hands.readEnvironment().taskGroupControlsHeightPx,
-    )
-    fitHeldForNoPlace = {
-      environment: hands.readEnvironment(),
-      place: viewPlaceOf(view.settings),
-      isAtStoredZoom: view.isAtStoredZoom,
-    }
+    const environment = hands.readEnvironment()
+    const view = viewSettings(document, stored, regions, fromStartupTemplate, readToday(), environment.taskGroupControlsHeightPx)
+    fitHeldForNoPlace = { environment, place: viewPlaceOf(view.settings), isAtStoredZoom: view.isAtStoredZoom }
     return view
   }
 
   /** @purity non-pure */
+  const viewSettingsOnce = (document: Document, stored: DocumentSettings, regions: ScreenRegions): ViewSettings =>
+    shownDepths.seen(document, regions, placedViewOf(document, stored, regions))
+
+  /** @purity non-pure */
   function forgetFitForNoPlace(): void {
     fitHeldForNoPlace = null
+    shownDepths.forget()
   }
 
   /** @purity non-pure */
@@ -258,8 +290,9 @@ export function heldViewPlaceOf(
   }
 
   const documentToWrite = (document: Document): Document =>
-    writtenDocumentOf(document, fromStartupTemplate, regionsLastSeated)
-  return { viewSettingsOnce, documentToWrite, forgetFitForNoPlace, leaveStartupTemplate }
+    shownDepths.asShown(writtenDocumentOf(document, fromStartupTemplate, regionsLastSeated))
+  const documentAsShown = shownDepths.asShown
+  return { viewSettingsOnce, documentToWrite, documentAsShown, forgetFitForNoPlace, leaveStartupTemplate }
 }
 
 export type HeldViewPlace = ReturnType<typeof heldViewPlaceOf>

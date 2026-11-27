@@ -21,7 +21,7 @@ function parentRefusalOf(
   const parent = byId.get(parentTaskGroupId)
   if (parent === undefined) return reject('CM-26', 'FR-085', `no such parent task group: ${parentTaskGroupId}`, 'notFound')
   if (depthOf(byId, parent) < SETTINGS_CONSTANTS.maxGroupDepth) return null
-  return reject('CM-26', 'FR-085', `the parent is already at the depth S-125 allows (${SETTINGS_CONSTANTS.maxGroupDepth})`)
+  return reject('CM-26', 'FR-085', `the parent is already at the deepest depth allowed (${SETTINGS_CONSTANTS.maxGroupDepth})`)
 }
 
 // Spec: CM-26, FR-085, AT-55, AT-54

@@ -165,7 +165,7 @@ type ShiftPlan = { readonly shift: WorkingDayShift | null; readonly currentStart
 function shiftPlanOf(document: Document, newStartDay: string): ShiftPlan {
   const newStart = dayOf(newStartDay)
   if (newStart === null) return { refusal: reject(COMMAND_ROW, 'FR-159', `not a date: ${newStartDay}`) }
-  if (!isAcceptedDay(newStart)) return { refusal: reject(COMMAND_ROW, 'IV-14', `the new start day leaves the accepted days (table T-214): ${newStartDay}`) }
+  if (!isAcceptedDay(newStart)) return { refusal: reject(COMMAND_ROW, 'IV-14', `the new start day leaves the accepted days: ${newStartDay}`) }
   const currentStart = earliestPlanStartDayOf(listsOf(document.scheduleData).tasks)
   if (currentStart === null) return { shift: null, currentStart }
   const shift = workingDayShiftOf(workingCalendarOf(document.scheduleData), currentStart, newStart)
@@ -191,7 +191,7 @@ export function wholeScheduleShifted(document: Document, command: WholeScheduleS
     const pass = shiftPassOf(plan.shift)
     const moved = movedDocument(document, pass)
     const outside = pass.outside()
-    if (outside.length > 0) return refusedEdit([reject(COMMAND_ROW, 'IV-14', `the shift leaves the accepted days (table T-214): ${outside.join(', ')}`)])
+    if (outside.length > 0) return refusedEdit([reject(COMMAND_ROW, 'IV-14', `the shift leaves the accepted days: ${outside.join(', ')}`)])
     return acceptedEdit(moved)
   } catch (error) {
     return refusedEdit([walkRefusalOf(error)])

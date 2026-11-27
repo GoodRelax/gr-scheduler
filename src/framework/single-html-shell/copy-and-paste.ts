@@ -143,5 +143,7 @@ function pasteCommandFor(
     sourceTaskGroupId: copied.taskGroupId,
     ...(chosenTaskGroups.length === 1 ? { parentTaskGroupId: chosenTaskGroups[0] as string } : {}),
     newTaskGroupIdBySourceTaskGroupId: newTaskGroupIds,
+    // Why: a person's paste lands where it is seen, the copies below keep their values (JDG-3683); the command's absent is automatic.
+    showMode: 'shown',
   }
 }

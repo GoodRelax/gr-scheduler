@@ -37,15 +37,13 @@ import {
   type DependencyGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
-  groupDepthThresholdOf,
   snappedInstantAtX,
   type TaskGroupPlacement,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import { drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { pastedUidsOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import type { PointerInput } from './input-source'
 import { treeWritesOf } from './task-group-tree-entrances'
-import { zoomOnScreen, zoomSetOf } from './zoom-and-fit'
+import { verticalZoomSetOf, zoomOnScreen, zoomSetOf } from './zoom-and-fit'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import { markerPullActualOf } from '../../use-case/record-actuals/record-actuals'
 import {
@@ -317,15 +315,10 @@ function farEndZoomWrites(
   // Why: a picture drawn at the fit (OP-10) stores no zoom; the drawn zoom goes with the place so it stays.
   if (undrawnTaskGroupDepth === null && isAtStoredZoom) return []
   const drawnZoom = zoomOnScreen(context)
-  return [
-    zoomSetOf(
-      drawnZoom.x,
-      // Trap: only groupDepthThresholdOf; any other route can differ by one ulp from groupDepthLimit.
-      undrawnTaskGroupDepth === null
-        ? drawnZoom.y
-        : groupDepthThresholdOf(undrawnTaskGroupDepth, drawnSettingsOf(settingsOf(context.document))),
-    ),
-  ]
+  if (undrawnTaskGroupDepth === null) return [zoomSetOf(drawnZoom.x, drawnZoom.y)]
+  const depth = Math.max(drawnZoom.depth, undrawnTaskGroupDepth)
+  const to = { ratio: drawnZoom.y, depth }
+  return [verticalZoomSetOf(drawnZoom.x, to)]
 }
 
 // Spec: PE-8, PE-10

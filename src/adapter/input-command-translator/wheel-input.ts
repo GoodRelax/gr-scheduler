@@ -23,7 +23,7 @@ import {
   heldScrollAnchorOf,
   scrollPositionWrite,
 } from './input-command-translator'
-import { isPlaceSeatedIn, unstoredZoomWrites, verticalZoomAnswer, zoomStepAnswer, zoomTimes, zoomWrites } from './zoom-and-fit'
+import { bothAxesZoomAnswer, isPlaceSeatedIn, unstoredZoomWrites, verticalZoomAnswer, zoomTimes, zoomWrites } from './zoom-and-fit'
 
 type TaskGroupAnchor = Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'>
 
@@ -88,16 +88,7 @@ export function commandFromWheel(
 
   const factor = Math.pow(context.zoomStep, -input.notches)
 
-  if (ctrl) {
-    const zoom = zoomWrites(
-      context,
-      zoomTimes(context, factor, 'x'),
-      zoomTimes(context, factor, 'y'),
-      input.x,
-      input.y,
-    )
-    return zoomStepAnswer(context, factor, zoom)
-  }
+  if (ctrl) return bothAxesZoomAnswer(context, factor, input.x, input.y)
   if (shiftOnly) {
     return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, input.x, input.y))
   }

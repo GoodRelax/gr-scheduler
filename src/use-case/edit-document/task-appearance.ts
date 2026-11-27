@@ -39,7 +39,8 @@ export function slopeRefusals(row: string, task: Task): readonly Refusal[] {
   }
   const sum = (slopes[0] ?? 0) + (slopes[1] ?? 0)
   const span = slopeSpanOf(task)
-  if (span === null || sum <= span) return NO_REFUSALS
+  // Why: a finish before the start is refused by FR-012 alone (RS-58); a slope does not fit a negative span either.
+  if (span === null || span < 0 || sum <= span) return NO_REFUSALS
   return [reject(row, 'IV-12', `slopes of ${sum} days do not fit a plan of ${span}`)]
 }
 

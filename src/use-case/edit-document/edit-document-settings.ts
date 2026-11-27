@@ -472,7 +472,7 @@ const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/fontSizePreset': ruleOf('S-70', isOneOf(FONT_SIZE_PRESETS), 'not a font size preset'),
   '/themeHue': ruleOf('S-73', isOneOf(THEME_HUES), 'not a theme hue name'),
   '/taskPlacementDirection': ruleOf('S-58', isOneOf(TASK_PLACEMENT_DIRECTIONS), 'not a task placement direction'),
-  '/viewTimeZone': ruleOf('FR-156', isViewTimeZone, 'not a view time zone of a standard-time offset of table T-376'),
+  '/viewTimeZone': ruleOf('FR-156', isViewTimeZone, 'not a view time zone of a standard-time offset'),
   '/additionalTimeZones': ruleOf(
     'FR-156',
     (value) => isListOf(value, isAdditionalTimeZone) && (value as readonly unknown[]).length <= MOST_ADDITIONAL_TIME_ZONES,
@@ -483,7 +483,7 @@ const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/verticalZoom/automaticallyShownDepth': ruleOf('S-629', isWholeAtLeast(1, SETTINGS_CONSTANTS.maxGroupDepth), 'not a depth of the task group tree'),
   '/taskGroupPanelWidthPx': panelWidthRule,
   '/fitDayRange': fitDayRangeRule,
-  '/scrollPosition': ruleOf('S-630', isScrollPosition, 'not a scroll position of the shape S-630 gives'),
+  '/scrollPosition': ruleOf('S-630', isScrollPosition, 'not a scroll position of the shape the schema gives'),
   '/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays': ruleOf('S-487', isWholeAtLeast(0, Infinity), 'not an integer of 0 or more'),
 }
 

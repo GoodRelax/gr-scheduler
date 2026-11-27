@@ -202,7 +202,7 @@ function pastePlanOf(
   const under = target === null ? 0 : depthOf(byId, target)
   if (under + copied.height > SETTINGS_CONSTANTS.maxGroupDepth) {
     const reached = `the copy would reach depth ${under + copied.height}`
-    refusals.push(reject('CM-28', 'FR-033', `${reached}, past S-125's ${SETTINGS_CONSTANTS.maxGroupDepth}`))
+    refusals.push(reject('CM-28', 'FR-033', `${reached}, past the deepest depth ${SETTINGS_CONSTANTS.maxGroupDepth}`))
   }
   const idOf = new Map<string, string>()
   const taken = new Set<string>()

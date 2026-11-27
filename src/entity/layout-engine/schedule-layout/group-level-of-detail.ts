@@ -30,7 +30,7 @@ export function keptInViewByShowMode(unfoldedTaskGroups: readonly TaskGroup[]): 
 // Spec: LC-2, FR-018, S-629, S-87, S-88, FR-055
 // Why: a stored automaticallyShownDepth is drawn as stored (closed range, depth <= it); the opening and the fit
 // store the one Zoom to Fit picks (view-place.ts, fitZoom).
-// Why: with none stored, the depth the ratio reaches by the S-87/S-88 thresholds stands in (the fit lands there).
+// Why: with none stored, the depth the ratio reaches by the S-87/S-88 thresholds stands in; the frame draws a chosen one.
 /** @purity pure */
 export function groupDepthLimit(settings: DrawnSettings): number {
   const stored = automaticallyShownDepthOf(settings)
@@ -44,8 +44,6 @@ export function groupDepthLimit(settings: DrawnSettings): number {
 }
 
 // Spec: FR-018, IMPS-771, IMPS-776
-// Trap: never retype this: the fit lands the ratio on it and groupDepthLimit reads it back,
-// so an ulp apart draws one depth shallower.
 /** @purity pure */
 export function groupDepthThresholdOf(depth: number, settings: DrawnSettings): number {
   return settings.groupLevelOfDetailBase * Math.pow(settings.groupLevelOfDetailRatio, depth - 2)

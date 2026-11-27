@@ -229,6 +229,11 @@ const DISMISS_KEY_NOTICE_SEPARATOR = '+'
 
 const NO_WORDS = ''
 
+/** @purity pure */
+export function converterAddress(): string {
+  return NOT_STORED_DOWNLOAD_ADDRESS['S-638']
+}
+
 // Spec: FR-073, S-350, S-638
 const ADDRESS_SLOT_ROWS: readonly (readonly [string, keyof typeof NOT_STORED_DOWNLOAD_ADDRESS])[] = [
   ['{downloadUrl}', 'S-350'],
