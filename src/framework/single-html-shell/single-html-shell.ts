@@ -46,6 +46,7 @@ import {
   startedDocumentOf,
   startupDisplayLanguage,
   startupThemePreference,
+  themeHueDegreesOf,
   GREATEST_KNOWN_SCHEMA_VERSION,
   FOCUS_ON_DOCUMENT_BODY,
   type FrameEnvironment,
@@ -515,11 +516,11 @@ function boot(): void {
 
   /** @purity semi-pure-mutable */
   function heldTheme(): ScreenTheme {
-    const held = loop === null ? themeDocument : loop.document()
+    const held = (loop === null ? themeDocument : loop.document()).documentSettings
     return {
       preference: loop === null ? startupTheme : loop.themePreference(),
-      hue: held.schedule.project.themeHue,
-      monochrome: held.documentSettings.isThemeMonochrome,
+      hue: themeHueDegreesOf(held?.themeHue),
+      monochrome: held?.isThemeMonochrome === true,
     }
   }
 

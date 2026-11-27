@@ -3,6 +3,7 @@
 // @component ScheduleGeometry, layer layoutEngine (table T-062)
 // @purity    pure
 
+import { isCanvasElementVisible } from '../../document-model/document-settings/document-settings'
 import { compareDays, dayOf, type Task } from '../../document-model/schedule/schedule'
 import type { TaskPlacement } from '../schedule-layout/schedule-layout'
 import { point, type GeometryInputs, type Path } from './schedule-geometry'
@@ -12,7 +13,7 @@ import { point, type GeometryInputs, type Path } from './schedule-geometry'
 export function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                   actualHeight: number): readonly Path[] {
   const settings = inputs.settings
-  if (!settings.isPlanVisible || !settings.isActualVisible || placed.actualX === null) return []
+  if (!isCanvasElementVisible(settings, 'isPlanBarVisible') || !isCanvasElementVisible(settings, 'isActualBarVisible') || placed.actualX === null) return []
   const middle = placed.y + placed.planHeight / 2
 
   // Trap: judge GD-4 before GD-1's overlap: milestone figures a day apart overlap in pixels, so GD-4 would never fire.

@@ -7,16 +7,17 @@ import type {
   DocumentSettings,
   DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { PRINTED_TIME_ZONE, taskGroupNameOf, type Schedule, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { PRINTED_TIME_ZONE, standardTimeZoneKeyOf, taskGroupNameOf, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
   drawnSettingsOf,
+  rulerFontSizePxOf,
   type ScreenRect,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   groupDepthLimit,
-  keptInViewByTreeState,
+  keptInViewByShowMode,
   rulerTierOf,
   timeAxisOf,
   type ScheduleLayout,
@@ -32,6 +33,7 @@ import type {
   TaskGroupPanel,
   ScreenViewReadings,
 } from './screen-renderer'
+import { isCanvasElementShown, settingDefaultOf } from './screen-renderer'
 
 interface PanelIndex extends OpenArming {
   readonly groupsById: ReadonlyMap<string, TaskGroup>
@@ -40,7 +42,7 @@ interface PanelIndex extends OpenArming {
   readonly foldedTaskGroupCountByTaskGroupId: ReadonlyMap<string, number>
   readonly foldedTaskGroupCountAtLevelZero: number
   readonly rootGroups: readonly TaskGroup[]
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
 }
 
 type IndexCore = Omit<PanelIndex, keyof OpenArming>
@@ -80,7 +82,7 @@ function availableLabelWidthPx(depth: number, settings: DrawnSettings): number {
     NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES['S-138'] * NOT_STORED_CHROME_SCALE['S-235'] +
     NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES['S-218']
   const available =
-    settings.taskGroupPanelWidthPx -
+    (settings.taskGroupPanelWidthPx ?? settingDefaultOf<number>('taskGroupPanelWidthPx')) -
     depth * settings.taskGroupTitleIndent -
     roomForControlsPx -
     roomForGrabStripPx
@@ -124,12 +126,12 @@ function taskGroupDepth(
   settings: DrawnSettings,
 ): number {
   let depth = 1
-  let parentId = group.parentId
-  while (parentId !== null && depth < settings.maxGroupDepth) {
+  let parentId = group.parentTaskGroupId
+  while (parentId !== undefined && depth < settings.maxGroupDepth) {
     const parent = groupsById.get(parentId)
     if (parent === undefined) return depth
     depth += 1
-    parentId = parent.parentId
+    parentId = parent.parentTaskGroupId
   }
   return depth
 }
@@ -161,7 +163,7 @@ function heldTaskGroupIdsOf(grabbed: GrabbedTaskGroup | null, groupsById: Readon
   if (grabbed === null) return held
   for (const group of groupsById.values()) {
     const climbed = new Set<string>()
-    for (let at: string | null = group.id; at !== null && !climbed.has(at); at = groupsById.get(at)?.parentId ?? null) {
+    for (let at: string | undefined = group.id; at !== undefined && !climbed.has(at); at = groupsById.get(at)?.parentTaskGroupId) {
       climbed.add(at)
       if (at === grabbed.taskGroupId) held.add(group.id)
     }
@@ -174,7 +176,7 @@ function heldTaskGroupIdsOf(grabbed: GrabbedTaskGroup | null, groupsById: Readon
 function grabCuesOf(
   grabbed: GrabbedTaskGroup | null,
   pointer: ScreenViewReadings['pointer'],
-  schedule: Schedule,
+  schedule: ScheduleData,
 ): Pick<TaskGroupPanel, 'dropCue' | 'grabCopy'> {
   if (grabbed === null) return { dropCue: null, grabCopy: null }
   const landing = grabbed.landing
@@ -240,50 +242,51 @@ function placedRowIdsOf(readings: ScreenViewReadings): ReadonlySet<string> {
 // (decision 5 of CR-570). Every task group TD-6 / TD-7 keeps is placed, so the placed task groups are enough.
 /** @purity pure */
 function openArmingOf(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DrawnSettings,
   readings: ScreenViewReadings,
 ): OpenArming {
   const placed = placedRowIdsOf(readings)
-  const groupsById = new Map(schedule.taskGroups.map((group) => [group.id, group]))
+  const taskGroups = schedule.taskGroups ?? []
+  const groupsById = new Map(taskGroups.map((group) => [group.id, group]))
   const taskGroupIdsWithAnUnplacedTaskGroupBelow = new Set<string>()
-  for (const group of schedule.taskGroups) {
+  for (const group of taskGroups) {
     if (placed.has(group.id)) continue
     // Trap: climbed guards a parentId ring; without it the climb never returns.
     const climbed = new Set<string>()
-    for (let at = group.parentId; at !== null && !climbed.has(at);) {
+    for (let at = group.parentTaskGroupId; at !== undefined && !climbed.has(at);) {
       climbed.add(at)
       taskGroupIdsWithAnUnplacedTaskGroupBelow.add(at)
-      at = groupsById.get(at)?.parentId ?? null
+      at = groupsById.get(at)?.parentTaskGroupId
     }
   }
 
   const depthLimit = groupDepthLimit(settings)
-  const pinned = new Set(settings.pinnedTaskGroupIds)
+  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
   const placedGroups = [...placed].flatMap((id) => groupsById.get(id) ?? [])
-  const keptByExpanded = keptInViewByTreeState(placedGroups, 'expandedOnly')
+  const keptByExpanded = keptInViewByShowMode(placedGroups)
   const taskGroupIdsWithAChildToOpen = new Set<string>()
-  for (const child of schedule.taskGroups) {
-    if (child.parentId === null) continue
+  for (const child of taskGroups) {
+    if (child.parentTaskGroupId === undefined) continue
     const isDrawnWithoutTemporary =
       placed.has(child.id) &&
       (taskGroupDepth(child, groupsById, settings) <= depthLimit ||
         pinned.has(child.id) ||
         keptByExpanded.has(child.id))
-    if (!isDrawnWithoutTemporary) taskGroupIdsWithAChildToOpen.add(child.parentId)
+    if (!isDrawnWithoutTemporary) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
   }
 
   return {
     taskGroupIdsWithAnUnplacedTaskGroupBelow,
     taskGroupIdsWithAChildToOpen,
-    isAnyTaskGroupUnplaced: schedule.taskGroups.some((group) => !placed.has(group.id)),
+    isAnyTaskGroupUnplaced: taskGroups.some((group) => !placed.has(group.id)),
   }
 }
 
 // Spec: S-418, T-329
 /** @purity pure */
 function panelIndexWithArmingOf(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DrawnSettings,
   readings: ScreenViewReadings,
   isLevelZeroCollapsed: boolean,
@@ -296,15 +299,29 @@ function panelIndexWithArmingOf(
 
 // Spec: HF-12, HF-13, HF-18
 /** @purity pure */
-function panelIndexOf(schedule: Schedule, readings: ScreenViewReadings, isLevelZeroCollapsed: boolean): IndexCore {
-  const groupsById = new Map<string, TaskGroup>()
-  const childrenByParentId = new Map<string | null, TaskGroup[]>()
-  for (const group of schedule.taskGroups) {
-    groupsById.set(group.id, group)
-    const siblings = childrenByParentId.get(group.parentId)
-    if (siblings === undefined) childrenByParentId.set(group.parentId, [group])
+function childrenByParentIdOf(taskGroups: readonly TaskGroup[]): ReadonlyMap<string | undefined, readonly TaskGroup[]> {
+  const childrenByParentId = new Map<string | undefined, TaskGroup[]>()
+  for (const group of taskGroups) {
+    const siblings = childrenByParentId.get(group.parentTaskGroupId)
+    if (siblings === undefined) childrenByParentId.set(group.parentTaskGroupId, [group])
     else siblings.push(group)
   }
+  return childrenByParentId
+}
+
+// Temporary: CR-851 showMode: JDG-3662..3685, a collapsed parent reads as children hidden until zoom-in.
+// Until: the showMode worker lands the folded count.
+/** @purity pure */
+function isFoldedChild(child: TaskGroup): boolean {
+  return child.showMode === 'hiddenUntilZoomIn' || child.showMode === 'hidden'
+}
+
+// Spec: HF-12, HF-13, HF-18
+/** @purity pure */
+function panelIndexOf(schedule: ScheduleData, readings: ScreenViewReadings, isLevelZeroCollapsed: boolean): IndexCore {
+  const taskGroups = schedule.taskGroups ?? []
+  const groupsById = new Map(taskGroups.map((group) => [group.id, group]))
+  const childrenByParentId = childrenByParentIdOf(taskGroups)
 
   const boxByTaskGroupId = new Map<string, ScreenRect>()
   for (const placed of readings.taskGroupBoxes) {
@@ -313,10 +330,10 @@ function panelIndexOf(schedule: Schedule, readings: ScreenViewReadings, isLevelZ
   }
 
   const taskGroupIdsWithDrawnChildren = new Set<string>()
-  for (const group of schedule.taskGroups) {
-    if (group.parentId === null) continue
+  for (const group of taskGroups) {
+    if (group.parentTaskGroupId === undefined) continue
     if (!boxByTaskGroupId.has(group.id)) continue
-    taskGroupIdsWithDrawnChildren.add(group.parentId)
+    taskGroupIdsWithDrawnChildren.add(group.parentTaskGroupId)
   }
 
   const foldedTaskGroupCountByTaskGroupId = new Map<string, number>()
@@ -325,7 +342,7 @@ function panelIndexOf(schedule: Schedule, readings: ScreenViewReadings, isLevelZ
   // Trap: visited guards a parentId ring; without it the walk never returns.
   const visited = new Set<string>()
   /** @purity pure */
-  const walkDeepestFirst = (parentId: string | null): void => {
+  const walkDeepestFirst = (parentId: string | undefined): void => {
     for (const child of childrenByParentId.get(parentId) ?? []) {
       if (visited.has(child.id)) continue
       visited.add(child.id)
@@ -333,7 +350,7 @@ function panelIndexOf(schedule: Schedule, readings: ScreenViewReadings, isLevelZ
       orderedDeepestFirst.push(child)
     }
   }
-  walkDeepestFirst(null)
+  walkDeepestFirst(undefined)
   for (const group of orderedDeepestFirst) {
     let subtreeSize = 1
     let folded = 0
@@ -341,7 +358,7 @@ function panelIndexOf(schedule: Schedule, readings: ScreenViewReadings, isLevelZ
       const childSubtree = subtreeSizeByTaskGroupId.get(child.id) ?? 1
       subtreeSize += childSubtree
       folded +=
-        group.treeState === 'collapsed' || child.treeState === 'hidden'
+        isFoldedChild(child)
           ? childSubtree
           : (foldedTaskGroupCountByTaskGroupId.get(child.id) ?? 0)
     }
@@ -349,12 +366,12 @@ function panelIndexOf(schedule: Schedule, readings: ScreenViewReadings, isLevelZ
     foldedTaskGroupCountByTaskGroupId.set(group.id, folded)
   }
 
-  const rootGroups = childrenByParentId.get(null) ?? []
+  const rootGroups = childrenByParentId.get(undefined) ?? []
   let foldedTaskGroupCountAtLevelZero = 0
   for (const root of rootGroups) {
     const subtreeSize = subtreeSizeByTaskGroupId.get(root.id) ?? 1
     foldedTaskGroupCountAtLevelZero +=
-      isLevelZeroCollapsed || root.treeState === 'hidden'
+      isLevelZeroCollapsed || root.showMode === 'hidden'
         ? subtreeSize
         : (foldedTaskGroupCountByTaskGroupId.get(root.id) ?? 0)
   }
@@ -378,7 +395,7 @@ function groupGridLinesOf(
   index: PanelIndex,
   settings: DrawnSettings,
 ): readonly ScreenRect[] {
-  if (!settings.isGroupGridLinesVisible) return []
+  if (!isCanvasElementShown(settings, 'scheduleCanvasElements.isTaskGroupGridLinesVisible')) return []
   const placedBoxes = described.flatMap((title) => index.boxByTaskGroupId.get(title.taskGroupId) ?? [])
   return placedBoxes.map((box) => ({
     x: box.x,
@@ -388,10 +405,22 @@ function groupGridLinesOf(
   }))
 }
 
+// Temporary: CR-851 showMode: JDG-3662..3685, level zero never reads as collapsed. Until: the showMode worker
+// lands the replacement of levelZeroTreeState.
+/** @purity pure */
+function isLevelZeroCollapsedIn(_settings: DrawnSettings): boolean {
+  return false
+}
+
+/** @purity pure */
+function pinnedIdsOf(settings: DrawnSettings): ReadonlySet<string> {
+  return new Set(settings.pinnedTaskGroupIds ?? [])
+}
+
 // Spec: FR-085, FR-098
 /** @purity pure */
 export function taskGroupPanelFromSchedule(
-  schedule: Schedule,
+  schedule: ScheduleData,
   storedSettings: DocumentSettings,
   _selection: Selection,
   _session: ScreenSession,
@@ -399,9 +428,9 @@ export function taskGroupPanelFromSchedule(
 ): TaskGroupPanel {
   // Spec: FR-039, T-252
   const settings = drawnSettingsOf(storedSettings)
-  const isLevelZeroCollapsed = settings.levelZeroTreeState === 'collapsed'
+  const isLevelZeroCollapsed = isLevelZeroCollapsedIn(settings)
   const index = panelIndexWithArmingOf(schedule, settings, readings, isLevelZeroCollapsed)
-  const pinnedTaskGroupIds = new Set(settings.pinnedTaskGroupIds)
+  const pinnedTaskGroupIds = pinnedIdsOf(settings)
   const chosenTaskGroupIds: ReadonlySet<string> = new Set(readings.selectedTaskGroupIds)
   const grabbed = readings.taskGroupGrabbedAt ?? null
   const heldIds = heldTaskGroupIdsOf(grabbed, index.groupsById)
@@ -437,7 +466,7 @@ export function taskGroupPanelFromSchedule(
       !isLevelZeroCollapsed && index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id)),
     canOpenLevelZero: isLevelZeroCollapsed
       ? index.rootGroups.length > 0
-      : index.rootGroups.some((taskGroup) => taskGroup.treeState === 'hidden'),
+      : index.rootGroups.some((taskGroup) => taskGroup.showMode === 'hidden'),
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }
@@ -449,22 +478,23 @@ export function taskGroupPanelFromSchedule(
 /** @purity pure */
 export function rulerAbbreviationsOf(
   regions: ScreenRegions,
-  schedule: Schedule,
+  schedule: ScheduleData,
   storedSettings: DocumentSettings,
   language: DisplayLanguage,
 ): readonly RulerAbbreviation[] {
   const settings = drawnSettingsOf(storedSettings)
-  if (!settings.isTimeOfDayVisible) return []
+  if (settings.isTimeOfDayVisible !== true) return []
   const panel = regions.taskGroupPanel
   const tier = rulerTierOf(timeAxisOf(storedSettings, regions).pxPerDay, storedSettings)
   // Trap: read through ?.: views built from a partial schedule carry no project.
-  const dataRegion = schedule.project?.scheduleDataTimeZone ?? PRINTED_TIME_ZONE
+  const offset = schedule.scheduleDataTimeZone?.utcOffset
+  const dataRegion = offset === undefined ? PRINTED_TIME_ZONE : standardTimeZoneKeyOf(offset)
   const width = Math.max(0, panel.width - NOT_STORED_TASK_GROUP_CONTROL_SIZES['S-313'])
   return rulerClockRowsOf(tier, settings, regions.timeRuler, dataRegion).map((row) => ({
     text: timeZoneAbbreviationOf(row.zoneKey, language),
     box: { x: panel.x, y: row.top, width, height: row.height },
     baseline: row.baseline,
-    fontPx: settings.rulerFontSizePx,
+    fontPx: rulerFontSizePxOf(settings),
   }))
 }
 

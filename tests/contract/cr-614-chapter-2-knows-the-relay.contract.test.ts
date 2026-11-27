@@ -215,7 +215,7 @@ const nonLoopbackIpv4 = (): string[] => {
 }
 
 const MEMBERS: readonly string[] = specTable('T-107').rows.map((row) => (row.cells[1] ?? '').replace(/`/g, ''))
-const PROPERTIES = new Set(['agentApiVersion', 'schemaVersion'])
+const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersion'])
 
 const A_STAMP = 'stamp-614'
 // Why: the specification names no reason value for a malformed applyCommands, so
@@ -270,7 +270,7 @@ async function connectPage(api: AgentApi): Promise<RelayedPage> {
   page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: pageUrl.slice(pageUrl.indexOf('#') + 1) } })
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    if (!isPageNotConnected(await client.callTool('agentApiVersion'))) return page
+    if (!isPageNotConnected(await client.callTool('agentApiVersionUtc'))) return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
   }

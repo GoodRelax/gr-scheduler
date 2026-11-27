@@ -16,6 +16,8 @@ import {
   scheduleViolations,
   workingCalendarOf,
   type CalendarDay,
+  type Project,
+  type ScheduleData,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 
@@ -74,6 +76,10 @@ interface AcceptedDays {
 }
 
 const NO_REFUSALS: readonly ValidationRefusal[] = []
+
+const NO_TASKS: readonly Task[] = []
+
+const NO_PROJECT: Project = {}
 
 /** @purity pure */
 function sweepDateColumns<TRow extends object>(
@@ -145,8 +151,8 @@ function wbsShapeOf(tasks: readonly Task[]): WbsShape {
       }
       positionOnChain.set(at.uid, chain.length)
       chain.push(at.uid)
-      const parentUid: number | null = at.parentTaskUid
-      at = parentUid === null ? undefined : byUid.get(parentUid)
+      const parentUid: number | undefined = at.parentTaskUid
+      at = parentUid === undefined ? undefined : byUid.get(parentUid)
     }
 
     if (ring !== null) {
@@ -197,15 +203,15 @@ export function validateImportedDocument(
     }
   }
 
-  const schedule = candidate.document.schedule
-  const tasks = schedule.tasks
+  const schedule = candidate.document.scheduleData
+  const tasks = schedule.tasks ?? NO_TASKS
   if (tasks.length > bounds.importMaxItems) {
     return {
       ok: false,
       refusals: [
         refusal(
           OVER_MAX_ITEMS_ROW,
-          '/schedule/tasks',
+          '/scheduleData/tasks',
           `${tasks.length} Tasks is over importMaxItems (${bounds.importMaxItems})`,
           'NT-6',
         ),
@@ -220,7 +226,7 @@ export function validateImportedDocument(
     found.push(
       refusal(
         PARENT_RING_ROW,
-        '/schedule/tasks',
+        '/scheduleData/tasks',
         `parentTaskUid closes a ring over Task uids ${ring.join(', ')}`,
         'NT-1',
       ),
@@ -231,7 +237,7 @@ export function validateImportedDocument(
     found.push(
       refusal(
         OVER_MAX_DEPTH_ROW,
-        '/schedule/tasks',
+        '/scheduleData/tasks',
         `Task uid ${deepest.uid} sits at WBS depth ${deepest.depth}, `
         + `over importMaxDepth (${bounds.importMaxDepth})`,
         'NT-6',
@@ -255,17 +261,18 @@ export function validateImportedDocument(
 
   if (accepted !== null) {
     found.push(
-      ...sweepDateColumns(schedule.project, DATE_COLUMNS.Project, '/schedule/project', accepted),
+      ...sweepDateColumns(schedule.project ?? NO_PROJECT, DATE_COLUMNS.Project, '/scheduleData/project', accepted),
     )
   }
 
   for (const [index, task] of tasks.entries()) {
-    const foundAt = `/schedule/tasks/${index}`
+    const foundAt = `/scheduleData/tasks/${index}`
     if (accepted !== null) {
       found.push(...sweepDateColumns(task, DATE_COLUMNS.Task, foundAt, accepted))
     }
 
-    if (!emptyRowUids.has(task.uid) && (task.start === null || task.finish === null)) {
+    // Why: start and finish are required in beta, but an untrusted read may still lack them.
+    if (!emptyRowUids.has(task.uid) && (typeof task.start !== 'string' || typeof task.finish !== 'string')) {
       found.push(
         refusal(UNDATED_TASK_ROW, foundAt, `Task uid ${task.uid} has no start or no finish`, 'NT-1'),
       )
@@ -292,37 +299,35 @@ export function validateImportedDocument(
     }
   }
 
-  if (accepted !== null) {
-    for (const [calendarIndex, calendar] of schedule.calendars.entries()) {
-      for (const [exceptionIndex, exception] of calendar.exceptions.entries()) {
-        found.push(
-          ...sweepDateColumns(
-            exception,
-            DATE_COLUMNS.Exception,
-            `/schedule/calendars/${calendarIndex}/exceptions/${exceptionIndex}`,
-            accepted,
-          ),
-        )
-      }
-    }
-    for (const [index, box] of schedule.commentBoxes.entries()) {
-      found.push(
-        ...sweepDateColumns(box, DATE_COLUMNS.CommentBox, `/schedule/commentBoxes/${index}`, accepted),
-      )
-    }
-    for (const [index, box] of schedule.highlightBoxes.entries()) {
-      found.push(
-        ...sweepDateColumns(box, DATE_COLUMNS.HighlightBox, `/schedule/highlightBoxes/${index}`, accepted),
-      )
-    }
-    for (const [index, baseline] of schedule.baselineTasks.entries()) {
-      found.push(
-        ...sweepDateColumns(baseline, DATE_COLUMNS.BaselineTask, `/schedule/baselineTasks/${index}`, accepted),
-      )
-    }
-  }
+  if (accepted !== null) found.push(...listDateRefusals(schedule, accepted))
 
   return verdictOf([...found, ...judgedRowRefusals(candidate.document)])
+}
+
+// Spec: IV-14, T-214
+// Why: the exception days, the free points of the comment boxes, the highlight box days and the baseline dates.
+/** @purity pure */
+function listDateRefusals(schedule: ScheduleData, accepted: AcceptedDays): readonly ValidationRefusal[] {
+  const found: ValidationRefusal[] = []
+  for (const [calendarIndex, calendar] of (schedule.calendars ?? []).entries()) {
+    for (const [exceptionIndex, exception] of (calendar.exceptions ?? []).entries()) {
+      const at = `/scheduleData/calendars/${calendarIndex}/exceptions/${exceptionIndex}`
+      found.push(...sweepDateColumns(exception, DATE_COLUMNS.Exception, at, accepted))
+    }
+  }
+  for (const [index, box] of (schedule.commentBoxes ?? []).entries()) {
+    const at = `/scheduleData/commentBoxes/${index}/leaderTarget`
+    // Why: the leader target is a union; only the freePoint branch holds a date, so it is read as a plain row.
+    const target: Readonly<Record<string, unknown>> = box.leaderTarget
+    found.push(...sweepDateColumns(target, DATE_COLUMNS.LeaderTarget, at, accepted))
+  }
+  for (const [index, box] of (schedule.highlightBoxes ?? []).entries()) {
+    found.push(...sweepDateColumns(box, DATE_COLUMNS.HighlightBox, `/scheduleData/highlightBoxes/${index}`, accepted))
+  }
+  for (const [index, baseline] of (schedule.baselineTasks ?? []).entries()) {
+    found.push(...sweepDateColumns(baseline, DATE_COLUMNS.BaselineTask, `/scheduleData/baselineTasks/${index}`, accepted))
+  }
+  return found
 }
 
 /** @purity pure */
@@ -338,6 +343,6 @@ const WORKING_TIMES_ROW = 'IV-24'
 // Why: the row is judged where table T-220 holds it, so the read refuses exactly what the invariant names.
 /** @purity pure */
 function judgedRowRefusals(document: Document): readonly ValidationRefusal[] {
-  return scheduleViolations(document.schedule, document.documentSettings, [ONE_VISUAL_PER_TASK, WORKING_TIMES_ROW])
+  return scheduleViolations(document.scheduleData, document.documentSettings ?? {}, [ONE_VISUAL_PER_TASK, WORKING_TIMES_ROW])
     .map((one) => refusal(one.row, one.at, one.what, 'NT-1'))
 }

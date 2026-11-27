@@ -12,7 +12,7 @@ const PERCENT_MARK = '%'
 export function percentLabelOf(task: Task): string {
   if (planActualState(task) === 'notStarted') return ''
   const percent = task.percentComplete
-  return percent === null ? '' : `${percent}${PERCENT_MARK}`
+  return percent === undefined ? '' : `${percent}${PERCENT_MARK}`
 }
 
 const OC2_SEPARATOR = ' : '

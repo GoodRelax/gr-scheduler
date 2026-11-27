@@ -34,7 +34,7 @@ describe('OP-16 (MUST): a document handed over without a file shows no file row,
   it('AM-8 is importDocument, and the source it takes (AV-7) is a document, a wrapped document or a text -- never a file name', () => {
     const importer = members.find((one) => one.id === 'AM-8')
     expect(importer?.name).toBe('importDocument')
-    expect(importer?.arguments.map((argument) => argument.typeText)).toEqual(['AgentImportSource'])
+    expect(importer?.arguments.map((argument) => argument.typeText)).toEqual(['ImportSource'])
     const source = values.find((one) => one.id === 'AV-7')
     expect(source?.fieldsCell).toContain('`Document`')
     expect(source?.fieldsCell).toContain('`document`: `Document`')

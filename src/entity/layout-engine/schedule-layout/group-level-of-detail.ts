@@ -3,54 +3,48 @@
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
+import {
+  automaticallyShownDepthOf,
+  verticalZoomRatioOf,
+  type DrawnSettings,
+} from '../../document-model/document-settings/document-settings'
 import type { TaskGroup } from '../../document-model/schedule/schedule'
 
-// Spec: T-329
-const OPENING_TREE_STATES: Readonly<
-  Record<'expandedAndTemporary' | 'expandedOnly', ReadonlySet<TaskGroup['treeState']>>
-> = {
-  expandedAndTemporary: new Set(['expanded', 'temporarilyExpanded']),
-  // Why: the [v] arming (IC-90) asks which children only temporarilyExpanded keeps drawn.
-  expandedOnly: new Set(['expanded']),
-}
-
 // Spec: FR-018, T-329, AT-153
-// Why: read over rows TD-1 to TD-3 let through, so an opened task group never beats HF-7 or HR-6.
+// Why: read over rows TD-1 to TD-3 let through, so a shown task group never beats HF-7 or HR-6.
+// Temporary: CR-851 showMode: JDG-3662, JDG-3680 (a shown group and the path down to it stay drawn past the depth),
+// written here first. Until: the showMode seat checks this rule against JDG-3662..3685.
 /** @purity pure */
-export function keptInViewByTreeState(
-  unfoldedTaskGroups: readonly TaskGroup[],
-  counts: 'expandedAndTemporary' | 'expandedOnly',
-): ReadonlySet<string> {
-  const opening = OPENING_TREE_STATES[counts]
+export function keptInViewByShowMode(unfoldedTaskGroups: readonly TaskGroup[]): ReadonlySet<string> {
   const byId = new Map(unfoldedTaskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))
   const kept = new Set<string>()
   for (const taskGroup of unfoldedTaskGroups) {
-    if (!opening.has(taskGroup.treeState)) continue
+    if (taskGroup.showMode !== 'shown') continue
     for (let at: TaskGroup | undefined = taskGroup; at !== undefined && !kept.has(at.id);) {
       kept.add(at.id)
-      at = at.parentId === null ? undefined : byId.get(at.parentId)
+      at = at.parentTaskGroupId === undefined ? undefined : byId.get(at.parentTaskGroupId)
     }
-  }
-  for (const taskGroup of unfoldedTaskGroups) {
-    const parent = taskGroup.parentId === null ? undefined : byId.get(taskGroup.parentId)
-    if (parent !== undefined && opening.has(parent.treeState)) kept.add(taskGroup.id)
   }
   return kept
 }
 
-// Spec: LC-2, FR-018
+// Spec: LC-2, FR-018, S-629
+// Temporary: CR-851 showMode: a stored automaticallyShownDepth wins (JDG-3665); without one the alpha rule over the
+// vertical ratio stands in for the Zoom to Fit choice of JDG-3669. Until: the showMode seat lands JDG-3667..3669.
 /** @purity pure */
 export function groupDepthLimit(settings: DrawnSettings): number {
+  const stored = automaticallyShownDepthOf(settings)
+  if (stored !== null) return Math.min(Math.max(1, Math.floor(stored)), settings.maxGroupDepth)
+  const ratio = verticalZoomRatioOf(settings)
   let limit = 1
   for (let depth = 2; depth <= settings.maxGroupDepth; depth++) {
-    if (settings.zoomY >= groupDepthThresholdOf(depth, settings)) limit = depth
+    if (ratio >= groupDepthThresholdOf(depth, settings)) limit = depth
   }
   return limit
 }
 
 // Spec: FR-018
-// Trap: never retype this: the fit lands zoomY on it and groupDepthLimit reads it back,
+// Trap: never retype this: the fit lands the ratio on it and groupDepthLimit reads it back,
 // so an ulp apart draws one depth shallower.
 /** @purity pure */
 export function groupDepthThresholdOf(depth: number, settings: DrawnSettings): number {

@@ -267,7 +267,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('agentApiVersionUtc')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -403,10 +403,10 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
     const proposals = api.readDelayDiagnostics([], 0)['fixProposals'] as readonly unknown[]
     expect(proposals.length, 'premise: the bench has proposals').toBeGreaterThan(0)
 
-    const answer = api.readTableRows('delayFixProposals', '', 'asShown', 0, 100)
+    const answer = api.readTableRows('fixProposals', '', 'asShown', 0, 100)
 
-    expect(answer['ok']).toBe(true)
-    expect(answer['table']).toBe('delayFixProposals')
+    expect(answer['isAccepted']).toBe(true)
+    expect(answer['table']).toBe('fixProposals')
     expect(columnsOf(answer).length).toBeGreaterThan(0)
     for (const column of columnsOf(answer)) {
       expect(typeof column['id']).toBe('string')
@@ -419,7 +419,7 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
   })
 
   it('the column words are words, not the row ids', () => {
-    const answer = benchOf(true).api.readTableRows('delayFixProposals', '', 'asShown', 0, 100)
+    const answer = benchOf(true).api.readTableRows('fixProposals', '', 'asShown', 0, 100)
 
     for (const column of columnsOf(answer)) {
       expect(column['en'], String(column['id'])).not.toBe(column['id'])
@@ -428,7 +428,7 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
   })
 
   it('every row carries one cell per column, in the order of the columns', () => {
-    const answer = benchOf(true).api.readTableRows('delayFixProposals', '', 'asShown', 0, 100)
+    const answer = benchOf(true).api.readTableRows('fixProposals', '', 'asShown', 0, 100)
 
     const ids = columnsOf(answer).map((one) => one['id'])
     for (const row of rowsOf(answer)) {
@@ -437,9 +437,9 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
   })
 
   it('a word that matches nothing gives 0 rows and total 0', () => {
-    const answer = benchOf(true).api.readTableRows('delayFixProposals', 'zzz-no-such-word-814', 'asShown', 0, 100)
+    const answer = benchOf(true).api.readTableRows('fixProposals', 'zzz-no-such-word-814', 'asShown', 0, 100)
 
-    expect(answer['ok']).toBe(true)
+    expect(answer['isAccepted']).toBe(true)
     expect(rowsOf(answer)).toHaveLength(0)
     expect(answer['total']).toBe(0)
     expect(answer['nextOffset']).toBeNull()
@@ -447,11 +447,11 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
 
   it('a word taken from a shown cell keeps at least that row', () => {
     const { api } = benchOf(true)
-    const whole = api.readTableRows('delayFixProposals', '', 'asShown', 0, 100)
+    const whole = api.readTableRows('fixProposals', '', 'asShown', 0, 100)
     const cell = (rowsOf(whole)[0]?.['cells'] as readonly Loose[]).find((one) => one['column'] === 'FM-5')
     expect(cell, 'premise: the Task cell').toBeDefined()
 
-    const kept = api.readTableRows('delayFixProposals', String(cell?.['text']), 'asShown', 0, 100)
+    const kept = api.readTableRows('fixProposals', String(cell?.['text']), 'asShown', 0, 100)
 
     expect(rowsOf(kept).length).toBeGreaterThan(0)
     expect(rowsOf(kept).length).toBeLessThanOrEqual(rowsOf(whole).length)
@@ -459,15 +459,15 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
 
   it('pages with offset and limit: pages of one row join to the whole table', () => {
     const { api } = benchOf(true)
-    const all = rowsOf(api.readTableRows('delayFixProposals', '', 'asShown', 0, 100))
+    const all = rowsOf(api.readTableRows('fixProposals', '', 'asShown', 0, 100))
 
-    expect(pagesJoined(api, 'delayFixProposals')).toEqual(all)
+    expect(pagesJoined(api, 'fixProposals')).toEqual(all)
   })
 
   it('an offset past the end gives no rows and no nextOffset', () => {
-    const answer = benchOf(true).api.readTableRows('delayFixProposals', '', 'asShown', 1000, 100)
+    const answer = benchOf(true).api.readTableRows('fixProposals', '', 'asShown', 1000, 100)
 
-    expect(answer['ok']).toBe(true)
+    expect(answer['isAccepted']).toBe(true)
     expect(rowsOf(answer)).toHaveLength(0)
     expect(answer['nextOffset']).toBeNull()
   })
@@ -475,35 +475,35 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
   it("filters 'none' and 'asShown' give the same rows, the table having no column filter in the document", () => {
     const { api } = benchOf(true)
 
-    const shown = api.readTableRows('delayFixProposals', '', 'asShown', 0, 100)
-    const none = api.readTableRows('delayFixProposals', '', 'none', 0, 100)
+    const shown = api.readTableRows('fixProposals', '', 'asShown', 0, 100)
+    const none = api.readTableRows('fixProposals', '', 'none', 0, 100)
 
     expect(rowsOf(none)).toEqual(rowsOf(shown))
   })
 
   it('works with no log source wired as well', () => {
-    const answer = benchOf(false).api.readTableRows('delayFixProposals', '', 'asShown', 0, 100)
+    const answer = benchOf(false).api.readTableRows('fixProposals', '', 'asShown', 0, 100)
 
-    expect(answer['ok']).toBe(true)
+    expect(answer['isAccepted']).toBe(true)
     expect(rowsOf(answer).length).toBeGreaterThan(0)
   })
 })
 
 describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
   it('with an empty log it answers ok with the columns and 0 rows', () => {
-    const answer = benchOf(true).api.readTableRows('delayFixLog', '', 'asShown', 0, 100)
+    const answer = benchOf(true).api.readTableRows('fixLog', '', 'asShown', 0, 100)
 
-    expect(answer['ok']).toBe(true)
-    expect(answer['table']).toBe('delayFixLog')
+    expect(answer['isAccepted']).toBe(true)
+    expect(answer['table']).toBe('fixLog')
     expect(columnsOf(answer).length).toBeGreaterThan(0)
     expect(rowsOf(answer)).toHaveLength(0)
     expect(answer['total']).toBe(0)
   })
 
   it('with no log source wired it answers 0 rows too', () => {
-    const answer = benchOf(false).api.readTableRows('delayFixLog', '', 'asShown', 0, 100)
+    const answer = benchOf(false).api.readTableRows('fixLog', '', 'asShown', 0, 100)
 
-    expect(answer['ok']).toBe(true)
+    expect(answer['isAccepted']).toBe(true)
     expect(rowsOf(answer)).toHaveLength(0)
   })
 
@@ -511,7 +511,7 @@ describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
     const { api, logged } = benchWithIssuedFixes()
     const logLength = (api.readDelayDiagnostics([], 0)['fixLog'] as readonly unknown[]).length
 
-    const answer = api.readTableRows('delayFixLog', '', 'asShown', 0, 100)
+    const answer = api.readTableRows('fixLog', '', 'asShown', 0, 100)
 
     expect(logLength).toBe(logged.rows.length)
     expect(rowsOf(answer)).toHaveLength(logLength)
@@ -521,8 +521,8 @@ describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
   it('the columns differ from the proposals table in id and every row has one cell per column', () => {
     const { api } = benchWithIssuedFixes()
 
-    const log = api.readTableRows('delayFixLog', '', 'asShown', 0, 100)
-    const proposals = api.readTableRows('delayFixProposals', '', 'asShown', 0, 100)
+    const log = api.readTableRows('fixLog', '', 'asShown', 0, 100)
+    const proposals = api.readTableRows('fixProposals', '', 'asShown', 0, 100)
 
     expect(columnsOf(log).map((one) => one['id'])).not.toEqual(columnsOf(proposals).map((one) => one['id']))
     for (const row of rowsOf(log)) expect(row['cells'] as readonly unknown[]).toHaveLength(columnsOf(log).length)
@@ -531,9 +531,9 @@ describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
   it('a word that matches nothing gives 0 rows, and filters none and asShown give the same rows', () => {
     const { api } = benchWithIssuedFixes()
 
-    const nothing = api.readTableRows('delayFixLog', 'zzz-no-such-word-814', 'asShown', 0, 100)
-    const shown = api.readTableRows('delayFixLog', '', 'asShown', 0, 100)
-    const none = api.readTableRows('delayFixLog', '', 'none', 0, 100)
+    const nothing = api.readTableRows('fixLog', 'zzz-no-such-word-814', 'asShown', 0, 100)
+    const shown = api.readTableRows('fixLog', '', 'asShown', 0, 100)
+    const none = api.readTableRows('fixLog', '', 'none', 0, 100)
 
     expect(rowsOf(nothing)).toHaveLength(0)
     expect(rowsOf(none)).toEqual(rowsOf(shown))
@@ -541,15 +541,15 @@ describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
 
   it('pages with offset and limit', () => {
     const { api } = benchWithIssuedFixes()
-    const all = rowsOf(api.readTableRows('delayFixLog', '', 'asShown', 0, 100))
+    const all = rowsOf(api.readTableRows('fixLog', '', 'asShown', 0, 100))
 
-    expect(pagesJoined(api, 'delayFixLog')).toEqual(all)
+    expect(pagesJoined(api, 'fixLog')).toEqual(all)
   })
 
   it('an unknown table name is refused malformedRequest', () => {
     const answer = benchOf(true).api.readTableRows('noSuchTable', '', 'asShown', 0, 100)
 
-    expect(answer['ok']).toBe(false)
+    expect(answer['isAccepted']).toBe(false)
     expect((answer['refusal'] as Loose)['reason']).toBe('malformedRequest')
   })
 })
@@ -558,27 +558,27 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
   it('answers ok with a string value', () => {
     const answer = benchWithIssuedFixes().api.exportFixLogTsv()
 
-    expect(answer['ok']).toBe(true)
+    expect(answer['isAccepted']).toBe(true)
     expect(typeof answer['value']).toBe('string')
   })
 
   it('with an empty log the value holds only the heading line', () => {
     const answer = benchOf(true).api.exportFixLogTsv()
 
-    expect(answer['ok']).toBe(true)
+    expect(answer['isAccepted']).toBe(true)
     expect(tsvLinesOf(answer['value'])).toHaveLength(1)
   })
 
   it('with no log source wired the value holds only the heading line too', () => {
     const answer = benchOf(false).api.exportFixLogTsv()
 
-    expect(answer['ok']).toBe(true)
+    expect(answer['isAccepted']).toBe(true)
     expect(tsvLinesOf(answer['value'])).toHaveLength(1)
   })
 
   it('the first line holds the table column words, then the three UID headings of the dictionary', () => {
     const { api } = benchWithIssuedFixes()
-    const columns = columnsOf(api.readTableRows('delayFixLog', '', 'asShown', 0, 100))
+    const columns = columnsOf(api.readTableRows('fixLog', '', 'asShown', 0, 100))
     const heading = (tsvLinesOf(api.exportFixLogTsv()['value'])[0] ?? '').split('\t')
 
     const head = heading.slice(0, columns.length).join('\t')
@@ -634,7 +634,7 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
 
   it('has as many lines as the delayFixLog table has rows, plus the heading', () => {
     const { api } = benchWithIssuedFixes()
-    const total = api.readTableRows('delayFixLog', '', 'none', 0, 100)['total'] as number
+    const total = api.readTableRows('fixLog', '', 'none', 0, 100)['total'] as number
 
     expect(tsvLinesOf(api.exportFixLogTsv()['value'])).toHaveLength(1 + total)
   })
@@ -648,7 +648,7 @@ describe('AM-34 the relay: exportFixLogTsv is a tool and saves a .tsv into the s
     mkdirSync(folder)
     const started = await startRelay({ saveFolder: folder })
     const page = await connectPage(started, (call) => {
-      if (String(call['method']) === 'agentApiVersion') return { result: '1.0-fake' }
+      if (String(call['method']) === 'agentApiVersionUtc') return { result: '1.0-fake' }
       return { result: { ok: true, value: 'Heading\r\nrow\r\n' } }
     })
     return { started, folder, page }
@@ -672,8 +672,8 @@ describe('AM-34 the relay: exportFixLogTsv is a tool and saves a .tsv into the s
 
     const saved = structuredOf(await started.client.callTool('exportFixLogTsv', { fileName: 'log.tsv' }))
 
-    expect(saved['ok']).toBe(true)
-    expect(String(saved['savedTo']).endsWith('log.tsv')).toBe(true)
+    expect(saved['isAccepted']).toBe(true)
+    expect(String(saved['savedFilePath']).endsWith('log.tsv')).toBe(true)
     expect(readFileSync(join(folder, 'log.tsv'), 'utf8')).toBe('Heading\r\nrow\r\n')
     expect(page.callsOf('exportFixLogTsv')).toHaveLength(1)
   })

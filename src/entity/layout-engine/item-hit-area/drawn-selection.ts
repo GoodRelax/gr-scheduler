@@ -3,8 +3,8 @@
 // @component ItemHitArea, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DocumentSettings } from '../../document-model/document-settings/document-settings'
-import type { Schedule } from '../../document-model/schedule/schedule'
+import { pinnedTaskGroupIdsOf, type DocumentSettings } from '../../document-model/document-settings/document-settings'
+import type { ScheduleData } from '../../document-model/schedule/schedule'
 import type { Selection } from '../../document-model/selection/selection'
 import type { ScheduleGeometry, TaskGeometry } from '../schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../schedule-layout/schedule-layout'
@@ -41,7 +41,7 @@ export function selectionWithinDrawnTaskGroups(
   selection: Selection,
   geometry: ScheduleGeometry,
   layout: ScheduleLayout,
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   isPreviewed: boolean,
 ): Selection {
@@ -50,14 +50,14 @@ export function selectionWithinDrawnTaskGroups(
   const within = selectionWithinDrawn(selection, geometry)
   if (within === selection) return selection
   const laidOut = new Set(layout.taskGroups.map((taskGroup) => taskGroup.taskGroupId))
-  const pinned = new Set(settings.pinnedTaskGroupIds)
+  const pinned = new Set(pinnedTaskGroupIdsOf(settings))
   const inGeometry = new Set(geometry.tasks.map((task) => task.taskUid))
   const isLeftOutUnnamed = (taskGroupId: string): boolean =>
     !laidOut.has(taskGroupId) && (layout.stackSafetyCapReached !== null || pinned.has(taskGroupId))
   const undecided = new Set(
-    schedule.taskGroupMembers
-      .filter((member) => isLeftOutUnnamed(member.taskGroupId) && !inGeometry.has(member.taskUid))
-      .map((member) => member.taskUid),
+    (schedule.tasks ?? [])
+      .filter((task) => isLeftOutUnnamed(task.grs.taskGroupId) && !inGeometry.has(task.uid))
+      .map((task) => task.uid),
   )
   if (undecided.size === 0) return within
   const kept = new Set(within.items.flatMap((item) => (item.kind === 'task' ? [item.uid] : [])))

@@ -113,7 +113,7 @@
 //           置き、置いた後に動かせるようにすること」
 //   FR-046  基準日を動かす経路（`statusDate`）
 //   T-108   CM-3 `setStatusDate`, CM-11 `setTaskPlanDates`,
-//           CM-13 `setTaskPlanActualState`（予実の 5 列を置く、`resume` を含む）,
+//           CM-13 `setTaskProgressStatus`（予実の 5 列を置く、`resume` を含む）,
 //           CM-19 `moveTaskToTaskGroup`, CM-50 `setCommentBoxAnchor`,
 //           CM-51 `setCommentBoxBodyOffsetPx` -- so a command exists for every
 //           one of the nine releases. See the two ⛔ describes.
@@ -1336,7 +1336,7 @@ describe('table T-028 IN-1: GA-20 settles the resume date on the release', () =>
   // uses in its 操作 column too: 「`resume` を変える（`FR-044`）」. The closing
   // rule adds only WHEN it settles: 表 T-028 の `IN-1`, the release.
   //
-  // What could carry it. CM-13 of table T-108, `setTaskPlanActualState`
+  // What could carry it. CM-13 of table T-108, `setTaskProgressStatus`
   // -- 「予実の 5 列を置く」 -- and `resume` is one of those five (P-6 of the
   // glossary). So the command vocabulary has a road for this release; nothing
   // in the specification exempts GA-20 from taking it.

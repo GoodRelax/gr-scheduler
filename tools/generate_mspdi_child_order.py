@@ -20,9 +20,13 @@ WHAT IS WRITTEN. src/adapter/document-codec/mspdi-child-order.json:
     sourceXsdSha256  SHA-256 of the pj15 schema the table was made from
     pj12XsdSha256    SHA-256 of the pj12 schema the pj15Only marks came from
     bodySha256       SHA-256 of the file itself (below)
-    parents          element path -> {all, children, pj15Only}
+    parents          element path -> {all, children, pj15Only, repeating}
                      keyed by path, not name: 13 names change shape with
-                     their parent in pj15 (decision 3 of CR-429)
+                     their parent in pj15 (decision 3 of CR-429);
+                     repeating lists the children the pj15 schema lets
+                     occur more than once (maxOccurs above 1 on the child
+                     or on a sequence or choice around it), which the GRS
+                     JSON passthrough always holds as an array (CR-851)
 
 NO TYPE, DESCRIPTION OR ENUMERATION IS COPIED (CN-7). Only an element with
 children has a row; a leaf is only a name inside its parent's row. The one
@@ -118,22 +122,23 @@ def content_of(element_decl, named_types, where):
     return parts[0]
 
 
-def child_declarations(compositor, where):
-    """The element declarations of a content model, in declared order."""
+def child_declarations(compositor, where, inside_repeat=False):
+    """(declaration, repeats) of a content model's elements, in declared order."""
     found = []
     names_in_repeat = set()
+    repeats = inside_repeat or is_repeating(compositor)
     for part in compositor:
         if part.tag in SKIPPED_TAGS:
             continue
         if part.tag == XS + 'element':
             if part.get('name') is None:
                 raise SchemaProblem('%s holds an element without a name (a ref?)' % where)
-            found.append(part)
+            found.append((part, repeats or is_repeating(part)))
             names_in_repeat.add(part.get('name'))
         elif part.tag in (XS + 'sequence', XS + 'choice'):
-            inner = child_declarations(part, where)
+            inner = child_declarations(part, where, repeats)
             found.extend(inner)
-            names_in_repeat.update(one.get('name') for one in inner)
+            names_in_repeat.update(one.get('name') for one, _ in inner)
         else:
             raise SchemaProblem('%s holds %s inside a content model'
                                 % (where, part.tag.replace(XS, 'xsd:')))
@@ -144,7 +149,7 @@ def child_declarations(compositor, where):
 
 
 def order_table(rel):
-    """element path -> (is_all, [child names]) for every element with children."""
+    """element path -> (is_all, [child names], [repeating names]) for every element with children."""
     schema = ElementTree.parse(path_of(rel)).getroot()
     named_types = dict((node.get('name'), node) for node in schema
                        if node.tag in (XS + 'complexType', XS + 'simpleType')
@@ -169,15 +174,17 @@ def order_table(rel):
         if compositor.tag == XS + 'all' and any(part.tag != XS + 'element' for part in compositor
                                                  if part.tag not in SKIPPED_TAGS):
             raise SchemaProblem('%s: an xsd:all holding more than elements' % path)
-        children = child_declarations(compositor, path)
+        declared = child_declarations(compositor, path)
+        children = [child for child, _ in declared]
         names = [child.get('name') for child in children]
+        repeating = [child.get('name') for child, repeats in declared if repeats]
         doubled = sorted(set(name for name in names if names.count(name) > 1))
         if doubled:
             raise SchemaProblem('%s declares %s twice, so a name has no one rank'
                                 % (path, ', '.join(doubled)))
         if path in table:
             raise SchemaProblem('%s is reached twice' % path)
-        table[path] = (compositor.tag == XS + 'all', names)
+        table[path] = (compositor.tag == XS + 'all', names, repeating)
         inner = expanding + ((type_name,) if type_name is not None else ())
         for child in reversed(children):
             stack.append((child, path + '/' + child.get('name'), inner))
@@ -191,13 +198,13 @@ def pj15_only_marks(pj15, pj12):
         if path not in pj15:
             problems.append('%s is in pj12 but not in pj15' % path)
     marks = {}
-    for path, (is_all, names) in pj15.items():
+    for path, (is_all, names, _) in pj15.items():
         if path not in pj12:
             # Why: the element itself is marked at its parent, and a child
             # cannot arrive without it, so one mark says pj15 already.
             marks[path] = []
             continue
-        was_all, old_names = pj12[path]
+        was_all, old_names, _ = pj12[path]
         if was_all != is_all:
             problems.append('%s is xsd:all in one schema only' % path)
         lost = [name for name in old_names if name not in names]
@@ -235,14 +242,16 @@ def build():
             'Rebuild: npm run gen   |   npm run gen:check fails on drift.',
             'Only the names and the order of children are copied (CN-7 of '
             'table T-003): no type, description or enumeration. A leaf has '
-            'no row; "all" marks an xsd:all parent, whose order is free.',
+            'no row; "all" marks an xsd:all parent, whose order is free; '
+            '"repeating" names the children that may occur more than once.',
         ],
         'sourceXsdSha256': sha256_of_file(REL_PJ15),
         'pj12XsdSha256': sha256_of_file(REL_PJ12),
         BODY_FIELD: '',
         'parents': dict(
-            (path, {'all': is_all, 'children': names, 'pj15Only': marks[path]})
-            for path, (is_all, names) in pj15.items()
+            (path, {'all': is_all, 'children': names, 'pj15Only': marks[path],
+                    'repeating': repeating})
+            for path, (is_all, names, repeating) in pj15.items()
         ),
     }
     out[BODY_FIELD] = body_sha256(out)

@@ -3,7 +3,7 @@
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { Schedule } from '../../document-model/schedule/schedule'
+import type { ScheduleData } from '../../document-model/schedule/schedule'
 
 const WORK_RESOURCE = 1
 
@@ -17,10 +17,10 @@ interface LabeledAssignee {
 
 // Spec: FR-059
 /** @purity pure */
-function labeledAssigneeOf(resource: Schedule['resources'][number] | undefined): LabeledAssignee | null {
+function labeledAssigneeOf(resource: NonNullable<ScheduleData['resources']>[number] | undefined): LabeledAssignee | null {
   if (resource === undefined) return null
   // Trap: test both AT-87 and AT-88; either alone draws some cost resources as people.
-  if (resource.resourceKind !== WORK_RESOURCE) return null
+  if (resource.type !== WORK_RESOURCE) return null
   if (resource.isCostResource === true) return null
   const name = resource.name ?? ''
   return name === '' ? null : { name, uid: resource.uid }
@@ -29,10 +29,10 @@ function labeledAssigneeOf(resource: Schedule['resources'][number] | undefined):
 // Spec: FR-059, AS-1, AS-13
 // Why: the task's assignments in document order; the first one the label may show is the primary.
 /** @purity pure */
-export function labeledAssigneeUidOf(schedule: Schedule, taskUid: number): number | null {
-  for (const assignment of schedule.assignments) {
-    if (assignment.taskUid !== taskUid || assignment.resourceUid === null) continue
-    const one = labeledAssigneeOf(schedule.resources.find((resource) => resource.uid === assignment.resourceUid))
+export function labeledAssigneeUidOf(schedule: ScheduleData, taskUid: number): number | null {
+  for (const assignment of schedule.assignments ?? []) {
+    if (assignment.taskUid !== taskUid || assignment.resourceUid === undefined) continue
+    const one = labeledAssigneeOf((schedule.resources ?? []).find((resource) => resource.uid === assignment.resourceUid))
     if (one !== null) return one.uid
   }
   return null
@@ -40,14 +40,14 @@ export function labeledAssigneeUidOf(schedule: Schedule, taskUid: number): numbe
 
 // Spec: FR-059
 /** @purity pure */
-export function assigneeLabelsOf(schedule: Schedule): ReadonlyMap<number, string> {
-  const resourceByUid = new Map<number, Schedule['resources'][number]>()
-  for (const resource of schedule.resources) resourceByUid.set(resource.uid, resource)
+export function assigneeLabelsOf(schedule: ScheduleData): ReadonlyMap<number, string> {
+  const resourceByUid = new Map<number, NonNullable<ScheduleData['resources']>[number]>()
+  for (const resource of schedule.resources ?? []) resourceByUid.set(resource.uid, resource)
 
   const onTask = new Map<number, LabeledAssignee[]>()
-  for (const assignment of schedule.assignments) {
+  for (const assignment of schedule.assignments ?? []) {
     const taskUid = assignment.taskUid
-    if (taskUid === null || assignment.resourceUid === null) continue
+    if (taskUid === undefined || assignment.resourceUid === undefined) continue
     const one = labeledAssigneeOf(resourceByUid.get(assignment.resourceUid))
     if (one === null) continue
     const held = onTask.get(taskUid) ?? []

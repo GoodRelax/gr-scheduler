@@ -9,7 +9,7 @@ import {
   searchRowsOf,
   type CalendarDay,
   type CommentBoxSearchRow,
-  type Schedule,
+  type ScheduleData,
   type SearchRows,
   type Task,
   type TaskSearchRow,
@@ -34,6 +34,7 @@ import {
   columnValuesOf,
   filteredSearchRows,
   isDateSearchColumn,
+  searchSortIn,
   percentText,
   searchBodyTextOf,
   searchTaskStateOf,
@@ -67,6 +68,7 @@ import {
   windowTitleEntriesOf,
   wordOf,
   scheduleFilterReadinessOf,
+  shownRowKeysOf,
   type ScheduleFilterReadiness,
   type EntryRefusal,
   type MarkGlyph,
@@ -271,7 +273,7 @@ function rowsOf(found: SearchRows, panel: SearchPanelSession, view: TableView, l
 // Spec: SQ-10, TV-2, S-561
 /** @purity pure */
 function shownTasksOf(view: TableView): ReadonlySet<number> {
-  return new Set(view.visibility.shownTaskUids)
+  return new Set(shownRowKeysOf('searchWindow', view))
 }
 
 // Spec: SV-7, SQ-5, T-331
@@ -319,7 +321,7 @@ function searchTableOf(
     fixedCount: columns.indexOf(JUMP_COLUMN[panel.table]) + 1,
     headingOf: (column) => wordOf(COLUMN_WORDS.get(column)?.text, language),
     isDateColumn: isDateSearchColumn,
-    valuesOf: (column) => columnValuesOf(found(), column, view.sort),
+    valuesOf: (column) => columnValuesOf(found(), column, searchSortIn(view)),
     labelOf: (column, value) => valueLabelOf(column, value, language),
     ...(all === undefined ? {} : { widthSamplesOf: widthSamplesIn(all, panel, language, times) }),
   }
@@ -334,13 +336,13 @@ function shownIn(session: ScreenSession): SearchPanelShown | null {
 // see TV-5, SQ-10, JDG-2820
 // Why: one checked task is enough to apply, every row checked included (JDG-2825).
 /** @purity pure */
-function searchFilterReadinessOf(view: TableView, schedule: Schedule): ScheduleFilterReadiness {
-  return scheduleFilterReadinessOf('searchPanel', view.visibility, () => taskUidSetOf(schedule))
+function searchFilterReadinessOf(view: TableView, schedule: ScheduleData): ScheduleFilterReadiness {
+  return scheduleFilterReadinessOf('searchWindow', view, () => taskUidSetOf(schedule))
 }
 
 /** @purity pure */
-function taskUidSetOf(schedule: Schedule): ReadonlySet<number> {
-  return new Set(schedule.tasks.map((task) => task.uid))
+function taskUidSetOf(schedule: ScheduleData): ReadonlySet<number> {
+  return new Set((schedule.tasks ?? []).map((task) => task.uid))
 }
 
 // Spec: FR-151, T-330, S-442, SQ-5, S-560, TX-4
@@ -350,7 +352,7 @@ export function searchPanelFromSession(
   session: ScreenSession,
   panel: SearchPanelSession,
   view: TableView,
-  schedule: Schedule,
+  schedule: ScheduleData,
   canvas: ScreenRect,
   diagnosed?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>,
   times = DATES_ONLY,
@@ -362,10 +364,10 @@ export function searchPanelFromSession(
   const all = found === null || panel.word === '' ? found : searchRowsOf(schedule, '', diagnosed)
   const table = searchTableOf(session, panel, view, () => found ?? NOTHING_FOUND, all ?? undefined, times)
   const open = openFilterIn(panel, shown, table)
-  const kept = found === null ? null : filteredSearchRows(found, view.columnFilters, view.sort)
+  const kept = found === null ? null : filteredSearchRows(found, view)
   const rows = kept === null ? [] : rowsOf(kept, panel, view, language, times)
   const readiness = searchFilterReadinessOf(view, schedule)
-  const scheduleFilter = scheduleFilterEntryOf(view.visibility, readiness, language)
+  const scheduleFilter = scheduleFilterEntryOf(view, readiness, language)
   return {
     heading: wordOf(PANEL_HEADING, language),
     shown,
@@ -413,7 +415,7 @@ export function searchPanelAfterFilterEntry(
   panel: SearchPanelSession,
   view: TableView,
   entry: IconId,
-  schedule: Schedule,
+  schedule: ScheduleData,
   diagnosed?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>,
   listed?: readonly string[] | null,
 ): TableView | null {
@@ -442,7 +444,7 @@ export function searchPanelAfterFilterChange(
   view: TableView,
   change: SearchFilterChange,
 ): TableView | null {
-  if (change.kind === 'shown') return tableAfterShownChange('searchPanel', view, change)
+  if (change.kind === 'shown') return tableAfterShownChange('searchWindow', view, change)
   return tableAfterFilterChange(panel, view, shownIn(session), change, searchTableOf(session, panel, view, () => NOTHING_FOUND))
 }
 

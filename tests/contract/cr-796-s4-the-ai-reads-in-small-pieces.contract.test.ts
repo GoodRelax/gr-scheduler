@@ -336,7 +336,7 @@ describe('AM-25 readSearchRows -- the answer is AgentSearchPage and the task row
 
   it('AV-16: the answer holds taskRows, commentBoxRows, columns, taskTotal, offset and nextOffset', () => {
     const page = readerOf(searchState()).readSearchRows('')
-    expect(Object.keys(page).sort()).toEqual(['columns', 'commentBoxRows', 'nextOffset', 'offset', 'taskRows', 'taskTotal'])
+    expect(Object.keys(page).sort()).toEqual(['columns', 'commentBoxRows', 'nextOffset', 'offset', 'taskRows', 'taskRowCount'])
   })
 
   it('a short list: every row, offset 0, nextOffset null, taskTotal the row count', () => {
@@ -543,7 +543,7 @@ describe('AG-2 / AV-3: a write whose expectedStamp is stale is refused with the 
 
   it('the outcome is a refusal with reason staleStamp', () => {
     const { outcome } = staleWrite()
-    expect(outcome['ok']).toBe(false)
+    expect(outcome['isAccepted']).toBe(false)
     expect((outcome['refusal'] as Loose)['reason']).toBe('staleStamp')
   })
 

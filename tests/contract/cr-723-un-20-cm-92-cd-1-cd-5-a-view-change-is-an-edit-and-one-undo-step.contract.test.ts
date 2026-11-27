@@ -43,7 +43,7 @@ describe('CM-92 -- setTableView puts one table\'s whole view into the document',
   it('after the command tableViewOf reads that table as given and leaves the other two at the default', () => {
     const after = written(fresh(), [setTableView('searchPanel', SORTED)])
     expect(viewIn(after, 'searchPanel')).toEqual(SORTED)
-    expect(viewIn(after, 'delayDiagnosticsReport')).toEqual(DEFAULT_VIEW)
+    expect(viewIn(after, 'delayDiagnosisReport')).toEqual(DEFAULT_VIEW)
     expect(viewIn(after, 'resourceList')).toEqual(DEFAULT_VIEW)
   })
 
@@ -104,17 +104,17 @@ describe('UN-20 / FR-151 -- a change of a view is an unsaved edit and one undo s
   })
 
   it('the bar\'s release of every table, sent as one call, is one step and one undo turns every eye back on', () => {
-    const everyEyeOn: readonly DocumentCommand[] = (['searchPanel', 'delayDiagnosticsReport', 'resourceList'] as const).map((table) =>
+    const everyEyeOn: readonly DocumentCommand[] = (['searchPanel', 'delayDiagnosisReport', 'resourceList'] as const).map((table) =>
       setTableView(table, view({ visibility: { shownTaskUids: [], shownResourceUids: [], isUnassignedShown: false, isScheduleFilterApplied: true } })),
     )
     const on = written(fresh(), everyEyeOn)
     const off = written(
       on,
-      (['searchPanel', 'delayDiagnosticsReport', 'resourceList'] as const).map((table) => setTableView(table, DEFAULT_VIEW)),
+      (['searchPanel', 'delayDiagnosisReport', 'resourceList'] as const).map((table) => setTableView(table, DEFAULT_VIEW)),
     )
     expect(stepsOf(off)).toBe(stepsOf(on) + 1)
     const back = undone(off)
-    for (const table of ['searchPanel', 'delayDiagnosticsReport', 'resourceList'] as const) {
+    for (const table of ['searchPanel', 'delayDiagnosisReport', 'resourceList'] as const) {
       expect(viewIn(back, table).visibility.isScheduleFilterApplied, table).toBe(true)
     }
   })
@@ -132,13 +132,13 @@ describe('CD-1 / TV-2 -- deleting a task takes its checked value out of the sear
   const holding = (): Held =>
     written(fresh(), [
       setTableView('searchPanel', view({ visibility: { shownTaskUids: [ALPHA, BRAVO], shownResourceUids: [], isUnassignedShown: false, isScheduleFilterApplied: true } })),
-      setTableView('delayDiagnosticsReport', view({ visibility: { shownTaskUids: [ALPHA, CHARLIE], shownResourceUids: [], isUnassignedShown: false, isScheduleFilterApplied: false } })),
+      setTableView('delayDiagnosisReport', view({ visibility: { shownTaskUids: [ALPHA, CHARLIE], shownResourceUids: [], isUnassignedShown: false, isScheduleFilterApplied: false } })),
     ])
 
   it('the deleted uid leaves both tables\' checked lists and the others stay', () => {
     const after = written(holding(), [{ kind: 'deleteTask', taskUid: ALPHA } as unknown as DocumentCommand])
     expect(viewIn(after, 'searchPanel').visibility.shownTaskUids).toEqual([BRAVO])
-    expect(viewIn(after, 'delayDiagnosticsReport').visibility.shownTaskUids).toEqual([CHARLIE])
+    expect(viewIn(after, 'delayDiagnosisReport').visibility.shownTaskUids).toEqual([CHARLIE])
   })
 
   it('the eyes and the filters of those tables are not touched by the delete', () => {
@@ -152,7 +152,7 @@ describe('CD-1 / TV-2 -- deleting a task takes its checked value out of the sear
     expect(stepsOf(after)).toBe(stepsOf(before) + 1)
     const back = undone(after)
     expect(viewIn(back, 'searchPanel').visibility.shownTaskUids).toEqual([ALPHA, BRAVO])
-    expect(viewIn(back, 'delayDiagnosticsReport').visibility.shownTaskUids).toEqual([ALPHA, CHARLIE])
+    expect(viewIn(back, 'delayDiagnosisReport').visibility.shownTaskUids).toEqual([ALPHA, CHARLIE])
     expect(back.document.schedule.tasks.map((one) => one.uid)).toContain(ALPHA)
   })
 
@@ -160,7 +160,7 @@ describe('CD-1 / TV-2 -- deleting a task takes its checked value out of the sear
     const before = holding()
     const after = written(before, [{ kind: 'deleteTask', taskUid: 5 } as unknown as DocumentCommand])
     expect(viewIn(after, 'searchPanel')).toEqual(viewIn(before, 'searchPanel'))
-    expect(viewIn(after, 'delayDiagnosticsReport')).toEqual(viewIn(before, 'delayDiagnosticsReport'))
+    expect(viewIn(after, 'delayDiagnosisReport')).toEqual(viewIn(before, 'delayDiagnosisReport'))
   })
 
   it('a descendant task that was checked goes with its parent, and its value with it (TV-2)', () => {

@@ -35,7 +35,7 @@ describe('CR-722 the manuscript these cases are driven by', () => {
 // Why: CR-723 -- the Visibility is the table's view the document holds (FR-151), so a case reads it off the view.
 const visibilityOf = (view: TableView): TableVisibility => view.visibility
 const checkedOf = (view: TableView): readonly number[] => [...visibilityOf(view).shownTaskUids].sort((a, b) => a - b)
-const startingViewOf = (table: 'searchPanel' | 'delayDiagnosticsReport'): TableView => tableViewOf(openedFrom(documentText()).documentSettings, table)
+const startingViewOf = (table: 'searchPanel' | 'delayDiagnosisReport'): TableView => tableViewOf(openedFrom(documentText()).documentSettings, table)
 const withView = (pane: Pane, view: TableView): Pane => ({ ...pane, view })
 
 describe('FR-151 T-353 TV-2, S-560 / S-564 -- every table starts with every row unchecked (Hide) and its Schedule Filter off', () => {
@@ -44,7 +44,7 @@ describe('FR-151 T-353 TV-2, S-560 / S-564 -- every table starts with every row 
   })
 
   it('the report table of a document holds its own Visibility with no row checked and is off', () => {
-    expect(visibilityOf(startingViewOf('delayDiagnosticsReport'))).toEqual(NONE_CHECKED)
+    expect(visibilityOf(startingViewOf('delayDiagnosisReport'))).toEqual(NONE_CHECKED)
   })
 
   it('every search row reads Hide (unchecked) before anything is pressed', () => {
@@ -54,7 +54,7 @@ describe('FR-151 T-353 TV-2, S-560 / S-564 -- every table starts with every row 
   })
 
   it('every report row reads Hide (unchecked) before anything is pressed', () => {
-    const rows = reportViewOf({ ...OPENED_REPORT, view: startingViewOf('delayDiagnosticsReport') }).rows
+    const rows = reportViewOf({ ...OPENED_REPORT, view: startingViewOf('delayDiagnosisReport') }).rows
     expect(rows.length, 'premise: the report lists tasks').toBeGreaterThan(0)
     expect(rows.every((one) => one.isShown === false)).toBe(true)
   })
@@ -111,7 +111,7 @@ describe(`FR-151 T-353 TV-5 -- ${TV_5_ON_OFF.slice(0, 40)}`, () => {
   })
 
   it('the report table turns on and off by the same function, apart from the search table', () => {
-    const report = tableWithScheduleFilterToggled(tableAfterVisibilityChange('delayDiagnosticsReport', OPENED_REPORT.view, [BRAVO], true))
+    const report = tableWithScheduleFilterToggled(tableAfterVisibilityChange('delayDiagnosisReport', OPENED_REPORT.view, [BRAVO], true))
     expect(visibilityOf(report).isScheduleFilterApplied).toBe(true)
     expect(visibilityOf(TASK_PANEL.view).isScheduleFilterApplied, TV_5_INDEPENDENT).toBe(false)
   })
@@ -126,7 +126,7 @@ describe(`FR-134 T-347 DT-8, T-346 RW-10 -- the report table leads with the Visi
   })
 
   it('a report row checked reads Show, the others Hide', () => {
-    const pane = { ...OPENED_REPORT, view: tableAfterVisibilityChange('delayDiagnosticsReport', OPENED_REPORT.view, [BRAVO], true) }
+    const pane = { ...OPENED_REPORT, view: tableAfterVisibilityChange('delayDiagnosisReport', OPENED_REPORT.view, [BRAVO], true) }
     const rows = reportViewOf(pane).rows
     const of = (uid: number): boolean | undefined => rows.find((one) => one.target.kind === 'task' && one.target.taskUid === uid)?.isShown
     expect(of(BRAVO)).toBe(true)

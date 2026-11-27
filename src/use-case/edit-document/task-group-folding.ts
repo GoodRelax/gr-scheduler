@@ -1,15 +1,15 @@
-// File: EditDocument: a task group's tree state and level zero's, and the writes table T-328 gives a press.
+// File: EditDocument: a task group's show mode is written, and the writes table T-328 gives a press.
 // @unit      UF-79  (docs/spec/05-07-design.md, table T-075)
 // @component EditDocument, layer UseCase (table T-062)
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule, TaskGroup } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData, TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand, EditResult } from './edit-document'
-import { refused, edited, reject } from './edit-document'
+import { edited, listsOf, refused, reject, withScheduleData } from './edit-document'
 import type { TaskGroupCommandOf } from './edit-task-group'
-import { withTaskGroup, withScheduleParts } from './edit-task-group'
+import { withTaskGroup } from './edit-task-group'
 import type { DocumentSettingsCommand } from './edit-document-settings'
 
 export interface TreeStateEventCarried {
@@ -18,36 +18,36 @@ export interface TreeStateEventCarried {
   readonly revealedRowId: string
 }
 
-type TreeState = TaskGroup['treeState']
-type LevelZeroTreeState = DocumentSettings['levelZeroTreeState']
-
-const ROW_STATE_KEY_PREFIX = 'treeStateMachine.'
-const ROOT_STATE_KEY: TreeStateKey = 'taskGroupTree'
+type ShowMode = NonNullable<TaskGroup['showMode']>
 
 // Why: a Record over the type, so a value added to AT-153 fails to compile here.
-const TREE_STATES: Readonly<Record<TreeState, true>> = {
-  auto: true,
-  collapsed: true,
-  expanded: true,
-  temporarilyExpanded: true,
+const SHOW_MODES: Readonly<Record<ShowMode, true>> = {
+  shown: true,
   hidden: true,
+  automatic: true,
+  hiddenUntilZoomIn: true,
 }
 
-const LEVEL_ZERO_WRITTEN_BY: Readonly<Record<TreeStateEffectName, LevelZeroTreeState>> = {
-  writeLevelZeroCollapsed: 'collapsed',
-  writeLevelZeroAuto: 'auto',
+// Temporary: CR-851 showMode: JDG-3662..3685 turn table T-328 from the alpha tree states to showMode.
+// Until: state-machines.json holds showMode and the region below is regenerated.
+export type ShowModeEvent = TreeStateEvent
+
+// Why: the row the generated guards read; the region still names the parent task group `parentId`.
+export interface TreeStateRow {
+  readonly id: string
+  readonly parentId: string | null
 }
 
 type TreeStateEventValues = { readonly [carry in keyof TreeStateEventCarried]: TreeStateEventCarried[carry] | null }
 
 // Why: one input for every judgment of table T-328 (SD-5), so a cell's guard is looked up by name; the
 // task group is null in a root cell (level zero), and a value the event does not carry is null.
-interface TreeStateGuardInput {
-  readonly taskGroup: TaskGroup | null
+export interface TreeStateGuardInput {
+  readonly taskGroup: TreeStateRow | null
   readonly event: TreeStateEventValues
   readonly ancestors: (taskGroupId: string | null | undefined) => readonly string[]
-  readonly childTaskGroups: (taskGroupId: string | null | undefined) => readonly TaskGroup[]
-  readonly setting: (row: 'S-418') => LevelZeroTreeState
+  readonly childTaskGroups: (taskGroupId: string | null | undefined) => readonly TreeStateRow[]
+  readonly setting: (row: 'S-418') => string
 }
 
 // Trap: the guard is a name, "not name", or terms joined by " & " (the generator prints no other
@@ -71,120 +71,44 @@ function isTreeStateGuardName(name: string): name is TreeStateGuardName {
   return Object.hasOwn(TREE_STATE_GUARDS, name)
 }
 
-// Trap: a press of the task groups is handed no document settings, and level zero's no schedule; a cell
-// that reads what its side was not handed throws rather than guessing.
+// Spec: T-328
+// Temporary: CR-851 showMode: unused until JDG-3662..3685 are implemented. Until: table T-328 holds showMode.
 /** @purity pure */
-function notHanded(what: string): never {
-  throw new Error(`table T-328: a cell reads ${what}, which this side of the tree is not handed`)
-}
-
-/** @purity pure */
-function eventValuesOf(event: TreeStateEvent): TreeStateEventValues {
-  return {
-    pressedRowId: 'pressedRowId' in event ? event.pressedRowId : null,
-    revealedRowId: 'revealedRowId' in event ? event.revealedRowId : null,
-  }
-}
-
-// Why: walks up with a step cap, so a parent cycle in a broken document cannot hang the press.
-/** @purity pure */
-function ancestorsOf(taskGroupId: string | null | undefined, byId: ReadonlyMap<string, TaskGroup>): readonly string[] {
-  const found: string[] = []
-  let parentId = taskGroupId == null ? null : (byId.get(taskGroupId)?.parentId ?? null)
-  for (let steps = 0; parentId !== null && steps <= byId.size; steps++) {
-    found.push(parentId)
-    parentId = byId.get(parentId)?.parentId ?? null
-  }
-  return found
-}
-
-// Spec: T-328, HR-3, SJ-2
-/** @purity pure */
-function taskGroupGuardInputOf(schedule: Schedule, event: TreeStateEvent): Omit<TreeStateGuardInput, 'taskGroup'> {
-  const taskGroups = schedule.taskGroups
-  const byId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))
-  const childrenById = new Map<string, TaskGroup[]>()
-  for (const taskGroup of taskGroups) {
-    if (taskGroup.parentId === null) continue
-    const children = childrenById.get(taskGroup.parentId)
-    if (children === undefined) childrenById.set(taskGroup.parentId, [taskGroup])
-    else children.push(taskGroup)
-  }
-  return {
-    event: eventValuesOf(event),
-    ancestors: (taskGroupId) => ancestorsOf(taskGroupId, byId),
-    childTaskGroups: (taskGroupId) => (taskGroupId == null ? undefined : childrenById.get(taskGroupId)) ?? [],
-    setting: () => notHanded('a setting'),
-  }
-}
-
-/** @purity pure */
-function nextTreeStateOf(
-  taskGroup: TaskGroup,
-  event: TreeStateEvent,
-  pressInput: Omit<TreeStateGuardInput, 'taskGroup'>,
-): TreeState {
-  const state = `${ROW_STATE_KEY_PREFIX}${taskGroup.treeState}`
-  const input: TreeStateGuardInput = { ...pressInput, taskGroup }
-  const cell = TREE_STATE_TRANSITIONS.find(
+export function treeStateCellOf(
+  state: TreeStateKey,
+  event: ShowModeEvent,
+  input: TreeStateGuardInput,
+): TreeStateTransition | undefined {
+  return TREE_STATE_TRANSITIONS.find(
     (branch) => branch.state === state && branch.event === event.type && isGuardHeld(branch.guard, input),
   )
-  if (cell === undefined) return taskGroup.treeState
-  const next = cell.to.slice(ROW_STATE_KEY_PREFIX.length)
-  if (!isTreeState(next)) throw new Error(`table T-328 moves a row to no AT-153 value: ${cell.to}`)
-  return next
-}
-
-/** @purity pure */
-function isTreeState(value: string): value is TreeState {
-  return Object.prototype.hasOwnProperty.call(TREE_STATES, value)
 }
 
 // Spec: T-328, FR-018, UN-14
+// Temporary: CR-851 showMode: a stub writing nothing (JDG-3662..3685). Until: table T-328 holds showMode.
 /** @purity pure */
-export function treeStateWritesFor(
-  schedule: Schedule,
-  event: TreeStateEvent,
-): readonly DocumentCommand[] {
-  const pressInput = taskGroupGuardInputOf(schedule, event)
-  const writes: DocumentCommand[] = []
-  for (const taskGroup of schedule.taskGroups) {
-    const treeState = nextTreeStateOf(taskGroup, event, pressInput)
-    if (treeState !== taskGroup.treeState) {
-      writes.push({ kind: 'setTaskGroupTreeState', taskGroupId: taskGroup.id, treeState })
-    }
-  }
-  return writes
+export function showModeWritesFor(_data: ScheduleData, _event: ShowModeEvent): readonly DocumentCommand[] {
+  return []
 }
 
-// Spec: T-328, S-418, HR-2
+// Spec: T-328
+// Temporary: CR-851 showMode: the root holds no show mode (JDG-3664). Until: no caller asks for it.
 /** @purity pure */
-export function levelZeroWritesFor(
-  levelZeroTreeState: LevelZeroTreeState,
-  event: TreeStateEvent,
-): readonly DocumentSettingsCommand[] {
-  const settings = { 'S-418': levelZeroTreeState } as const
-  const input: TreeStateGuardInput = {
-    taskGroup: null,
-    event: eventValuesOf(event),
-    ancestors: () => notHanded('the task groups'),
-    childTaskGroups: () => notHanded('the task groups'),
-    setting: (row) => settings[row],
-  }
-  const cell = TREE_STATE_TRANSITIONS.find(
-    (branch) => branch.state === ROOT_STATE_KEY && branch.event === event.type && isGuardHeld(branch.guard, input),
-  )
-  if (cell === undefined || cell.effect === null) return []
-  const written = LEVEL_ZERO_WRITTEN_BY[cell.effect]
-  if (written === levelZeroTreeState) return []
-  return [{ kind: 'setLevelZeroTreeState', levelZeroTreeState: written }]
+export function levelZeroWritesFor(_settings: DocumentSettings, _event: ShowModeEvent): readonly DocumentSettingsCommand[] {
+  return []
 }
 
-// Spec: CM-85, FR-004, T-328
 /** @purity pure */
-export function setTaskGroupTreeState(
+function isShowMode(value: string): value is ShowMode {
+  return Object.hasOwn(SHOW_MODES, value)
+}
+
+// Spec: CM-85, FR-004, AT-153
+// Why: one task group only; the task groups below keep their values.
+/** @purity pure */
+export function setTaskGroupShowMode(
   document: Document,
-  command: TaskGroupCommandOf<'setTaskGroupTreeState'>,
+  command: TaskGroupCommandOf<'setTaskGroupShowMode'>,
   byId: ReadonlyMap<string, TaskGroup>,
 ): EditResult {
   const taskGroup = byId.get(command.taskGroupId)
@@ -192,26 +116,25 @@ export function setTaskGroupTreeState(
     return refused([reject('CM-85', 'FR-004', `no such task group: ${command.taskGroupId}`)])
   }
   // Why: judged at run time, not left to the type; the Agent API hands commands over as data (AG-5).
-  if (!isTreeState(command.treeState)) {
-    return refused([reject('CM-85', 'FR-004', `not a tree state AT-153 names: ${command.treeState}`)])
+  if (!isShowMode(command.showMode)) {
+    return refused([reject('CM-85', 'FR-004', `not a show mode AT-153 names: ${command.showMode}`)])
   }
-  if (taskGroup.treeState === command.treeState) return edited(document)
-  return edited(withTaskGroup(document, { ...taskGroup, treeState: command.treeState }))
+  if (taskGroup.showMode === command.showMode) return edited(document)
+  return edited(withTaskGroup(document, { ...taskGroup, showMode: command.showMode }))
 }
 
-// Spec: CM-72, HF-8, T-328
+// Spec: CM-72, HF-8
+// Why: shown and hiddenUntilZoomIn go back to automatic and hidden stays; an absent value already reads automatic.
 /** @purity pure */
-export function resetTaskGroupTreeStates(document: Document): EditResult {
-  const schedule = document.schedule
-  const fit: TreeStateEvent = { type: 'fitPressed' }
-  const pressInput = taskGroupGuardInputOf(schedule, fit)
-  const taskGroups = schedule.taskGroups
-  const reset = taskGroups.map((taskGroup) => {
-    const treeState = nextTreeStateOf(taskGroup, fit, pressInput)
-    return treeState === taskGroup.treeState ? taskGroup : { ...taskGroup, treeState }
-  })
+export function setTaskGroupShowModesToAutomaticExceptHidden(document: Document): EditResult {
+  const taskGroups = listsOf(document.scheduleData).taskGroups
+  const reset = taskGroups.map((taskGroup) =>
+    taskGroup.showMode === 'shown' || taskGroup.showMode === 'hiddenUntilZoomIn'
+      ? { ...taskGroup, showMode: 'automatic' as const }
+      : taskGroup,
+  )
   if (reset.every((taskGroup, at) => taskGroup === taskGroups[at])) return edited(document)
-  return edited(withScheduleParts(document, { taskGroups: reset }))
+  return edited(withScheduleData(document, { taskGroups: reset }))
 }
 
 // <generated -- do not edit by hand>

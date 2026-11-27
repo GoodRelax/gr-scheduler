@@ -243,7 +243,7 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
     // ⚠️ IF-6 AND IF-8 ARE PRESENT AND ABSENT (台帳 DFC-356). `AgentApiWiring`
     // requires both fields and lets either be `undefined`, which is the shape a
     // loop that touches no picture runs in; this bench is one of those, so
-    // AM-14 and AM-15 answer `notAvailable`.
+    // AM-14 and AM-15 answer `notImplemented`.
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
@@ -452,6 +452,6 @@ describe('IF-7 -- before BO-1 has settled a size (NFR-011)', () => {
     expect(answer.ok).toBe(false)
     if (answer.ok) return
     expect(answer.refusal.target).toBe('AM-13')
-    expect(Object.keys(answer).sort()).toEqual(['ok', 'refusal'])
+    expect(Object.keys(answer).sort()).toEqual(['isAccepted', 'refusal'])
   })
 })

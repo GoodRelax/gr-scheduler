@@ -283,7 +283,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
 
   it('WS-2 refuses mid-gesture, mid-edit and while notices are going out', () => {
     const document = documentOf()
-    for (const key of ['gestureInFlight', 'editingInPlace', 'deliveringNotices'] as const) {
+    for (const key of ['dragInProgress', 'inPlaceEditInProgress', 'noticeDeliveryInProgress'] as const) {
       const plan = planOf(document, [{ kind: 'clearStatusDate' }], {
         moment: { ...CALM, [key]: true },
       })
@@ -397,7 +397,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         ],
       },
     })
-    const plan = planOf(document, [{ kind: 'resetTaskGroupTreeStates' }])
+    const plan = planOf(document, [{ kind: 'setTaskGroupShowModesToAutomaticExceptHidden' }])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
 
@@ -442,7 +442,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     expect(first.history.done).toHaveLength(0)
 
     // Step: CM-72 -- expand all, as a second write against what step 1 left
-    const second = planOf(first.document, [{ kind: 'resetTaskGroupTreeStates' }], {
+    const second = planOf(first.document, [{ kind: 'setTaskGroupShowModesToAutomaticExceptHidden' }], {
       history: first.history,
       updatedAt: '2026-08-17T02:00:00Z',
     })
@@ -565,7 +565,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
       expect(nested, 'premise: the subscriber was told and wrote back').toHaveLength(1)
       const inner = nested[0] as AgentWriteOutcome
       expect(inner.ok).toBe(false)
-      if (!inner.ok) expect(inner.refusal.reason).toBe('deliveringNotices')
+      if (!inner.ok) expect(inner.refusal.reason).toBe('noticeDeliveryInProgress')
       // Why: the nested write reached neither WS-6 nor WS-7, so the document
       // held is the outer write's.
       expect(built.loop.document().schedule.project.title).toBe('B')

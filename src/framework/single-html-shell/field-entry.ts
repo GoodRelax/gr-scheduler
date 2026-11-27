@@ -11,8 +11,8 @@ import {
   type InputAction,
 } from '../../adapter/input-command-translator/input-command-translator'
 import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEditNotice } from '../../adapter/screen-renderer/screen-renderer'
-import { baseChangeCommandOf, timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
-import { isWorkingTimeSetUnlikeDay, viewRegionOf } from '../../entity/document-model/schedule/schedule'
+import { baseChangeCommandOf, settingsOf, timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { isWorkingTimeSetUnlikeDay, scheduleDataZoneKeyOf, viewRegionOf } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
 import {
   CHOICE_MOVED,
@@ -203,7 +203,7 @@ const TIME_SHIFT_QUESTION = 'QN-14'
 // Why: the Time Shift alone asks first (FR-157); the answer carries the one write out as a deletion's does.
 /** @purity non-pure */
 export function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' | 'readSession' | 'sendToSession'>, frame: FrameValues, minutes: number): void {
-  const shift: DocumentCommand = { kind: 'shiftScheduleTimes', minutes }
+  const shift: DocumentCommand = { type: 'shiftScheduleByMinutes', minutes }
   const items = timeShiftQuestionItems(timeShiftPreviewOf(hands.readHeld().document, minutes), hands.readSession())
   hands.sendToSession(
     {
@@ -217,7 +217,7 @@ export function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' | 'readSess
 
 /** @purity pure */
 export function isTimeShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean {
-  return writes.some((bundle) => bundle.some((command) => command.kind === 'shiftScheduleTimes'))
+  return writes.some((bundle) => bundle.some((command) => command.type === 'shiftScheduleByMinutes'))
 }
 
 const WHOLE_SCHEDULE_SHIFT_QUESTION = 'QN-15'
@@ -225,10 +225,10 @@ const WHOLE_SCHEDULE_SHIFT_QUESTION = 'QN-15'
 // Spec: FR-159, QN-15, WH-11, WH-12, NT-7
 // Why: nothing to move (no start, or no working day between) asks nothing, as the dim Apply button does (WH-12).
 /** @purity pure */
-function wholeScheduleShiftQuestionsOf(document: Document, session: ScreenSession, newStartDate: string): readonly SessionEvent[] {
-  const preview = wholeScheduleShiftPreviewOf(document, newStartDate)
+function wholeScheduleShiftQuestionsOf(document: Document, session: ScreenSession, newStartDay: string): readonly SessionEvent[] {
+  const preview = wholeScheduleShiftPreviewOf(document, newStartDay)
   if (preview === null) return []
-  const shift: DocumentCommand = { kind: 'shiftScheduleToStartDate', newStartDate }
+  const shift: DocumentCommand = { type: 'shiftScheduleToStartDay', newStartDay }
   return [
     {
       type: 'changeQuestionRaised',
@@ -243,29 +243,29 @@ function wholeScheduleShiftQuestionsOf(document: Document, session: ScreenSessio
 export function askWholeScheduleShift(
   hands: Pick<FieldEntryHands, 'readHeld' | 'readSession' | 'sendToSession'>,
   frame: FrameValues,
-  newStartDate: string,
+  newStartDay: string,
 ): void {
-  wholeScheduleShiftQuestionsOf(hands.readHeld().document, hands.readSession(), newStartDate).forEach((event) => hands.sendToSession(event, frame))
+  wholeScheduleShiftQuestionsOf(hands.readHeld().document, hands.readSession(), newStartDay).forEach((event) => hands.sendToSession(event, frame))
 }
 
 /** @purity pure */
 export function isWholeScheduleShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean {
-  return writes.some((bundle) => bundle.some((command) => command.kind === 'shiftScheduleToStartDate'))
+  return writes.some((bundle) => bundle.some((command) => command.type === 'shiftScheduleToStartDay'))
 }
 
-// Spec: FR-156, FO-14, CM-94, CM-95, UN-13
+// Spec: FR-156, FO-14, CM-94, CM-111, UN-13
 /** @purity pure */
 export function baseChangeCommandsOf(
   draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandOf>[2] },
   document: Document,
 ): readonly DocumentCommand[] {
-  const scheduleDataTimeZone = document.schedule.project.scheduleDataTimeZone
-  const stored = document.documentSettings.viewTimeZone
-  const held = { scheduleDataTimeZone, viewTimeZone: viewRegionOf(scheduleDataTimeZone, stored) === scheduleDataTimeZone ? null : stored }
+  const scheduleDataTimeZone = scheduleDataZoneKeyOf(document.scheduleData)
+  const viewRegion = viewRegionOf(scheduleDataTimeZone, settingsOf(document).viewTimeZone)
+  const held = { scheduleDataTimeZone, viewTimeZone: viewRegion === scheduleDataTimeZone ? null : viewRegion }
   return baseChangeCommandOf(held, draft.chosenRegion, draft.chosenWay)
 }
 
-type CalendarCommand = Extract<DocumentCommand, { readonly kind: 'setCalendar' }>
+type CalendarCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>
 
 type CalendarCommandHands = Pick<FieldEntryHands, 'readHeld' | 'writeDocument' | 'raiseNotice'>
 
@@ -282,5 +282,5 @@ export function issueCalendarCommand(hands: CalendarCommandHands, command: Calen
 function tellAppliedSetUnlikeDay(hands: CalendarCommandHands, before: Document, command: CalendarCommand): void {
   const after = hands.readHeld().document
   if (after === before || command.workingTimes === undefined) return
-  if (isWorkingTimeSetUnlikeDay(after.schedule.project, command.workingTimes)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
+  if (isWorkingTimeSetUnlikeDay(after.scheduleData.project ?? {}, command.workingTimes)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }

@@ -190,7 +190,7 @@ const ONLY_NON_BASE = (pointer: number | null): Document =>
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 
-const setCalendar = (part: Record<string, unknown>): DocumentCommand => ({ kind: 'setCalendar', ...part }) as unknown as DocumentCommand
+const setCalendar = (part: Record<string, unknown>): DocumentCommand => ({ kind: 'replaceCalendarRules', ...part }) as unknown as DocumentCommand
 
 const edited = (document: Document, part: Record<string, unknown>): Document => {
   const result = editDocument(document, setCalendar(part), LIMITS, 'task group')

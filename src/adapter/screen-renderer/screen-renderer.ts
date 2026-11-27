@@ -5,8 +5,8 @@
 // @publishes table T-064 row PI-37
 
 import displayWords from './display-words.json'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { DelayDiagnosticsReport, Schedule } from '../../entity/document-model/schedule/schedule'
+import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { standardTimeZoneKeyOf, type DelayDiagnosticsReport, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import type {
   ScreenRect,
@@ -397,41 +397,45 @@ export interface PropertyLink {
   readonly canUnlink: boolean
 }
 
+// Spec: T-016, FR-006
+// Why: the panel's name for a field as table T-016 spells it, not a stored key; field-commit maps it.
+export type PropertyFieldColumn = string
+
 export type PropertyFieldKey =
   | {
       readonly holder: 'task'
       readonly uid: number
-      readonly column: keyof Schedule['tasks'][number] & string
+      readonly column: PropertyFieldColumn
     }
   | {
       readonly holder: 'taskVisual'
       readonly uid: number
-      readonly column: keyof Schedule['taskVisuals'][number] & string
+      readonly column: PropertyFieldColumn
     }
   | {
       readonly holder: 'taskGroup'
       readonly taskGroupId: string
-      readonly column: keyof Schedule['taskGroups'][number] & string
+      readonly column: PropertyFieldColumn
     }
   | {
       readonly holder: 'dependency'
       readonly successorUid: number
       readonly ordinal: number
-      readonly column: keyof Schedule['tasks'][number]['dependencies'][number] & string
+      readonly column: PropertyFieldColumn
     }
   | {
       readonly holder: 'project'
-      readonly column: keyof Schedule['project'] & string
+      readonly column: PropertyFieldColumn
     }
   | {
       readonly holder: 'commentBox'
       readonly id: string
-      readonly column: keyof Schedule['commentBoxes'][number] & string
+      readonly column: PropertyFieldColumn
     }
   | {
       readonly holder: 'highlightBox'
       readonly id: string
-      readonly column: keyof Schedule['highlightBoxes'][number] & string
+      readonly column: PropertyFieldColumn
     }
   | {
       readonly holder: 'assignment'
@@ -441,7 +445,7 @@ export type PropertyFieldKey =
     }
   | {
       readonly holder: 'documentSettings'
-      readonly column: keyof DocumentSettings & string
+      readonly column: PropertyFieldColumn
     }
   // Spec: FO-16, FR-157, IC-162
   | {
@@ -838,8 +842,26 @@ export function displayLanguageOf(session: ScreenSession): DisplayLanguage {
   return session.screen.screenLanguage ?? DEFAULT_DISPLAY_LANGUAGE
 }
 
+type CanvasElements = NonNullable<DocumentSettings['scheduleCanvasElements']>
+
+// Spec: T-201, CM-111
+export type CanvasElementKey = `scheduleCanvasElements.${keyof CanvasElements & string}`
+
+// Spec: FR-063, DR-3
+/** @purity pure */
+export function settingDefaultOf<TValue>(dottedKey: string): TValue {
+  return SETTINGS_DEFAULTS[dottedKey] as TValue
+}
+
+// Spec: FR-063, S-69, S-227, S-228
+/** @purity pure */
+export function isCanvasElementShown(settings: DocumentSettings, key: CanvasElementKey): boolean {
+  const name = key.slice(key.indexOf('.') + 1) as keyof CanvasElements
+  return settings.scheduleCanvasElements?.[name] ?? settingDefaultOf<boolean>(key)
+}
+
 interface TableWindowSource {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly canvas: ScreenRect
 }
@@ -849,7 +871,7 @@ interface TableWindowSource {
 function delayDiagnosticsReportOf(session: ScreenSession, readings: ScreenViewReadings, source: TableWindowSource): DelayDiagnosticsReportView | null {
   const held = readings.delayDiagnosticsReport ?? null
   const textSizeStep = (readings.searchPanel ?? emptySearchPanelSession).textSizeStep
-  const view = tableViewOf(source.settings, 'delayDiagnosticsReport')
+  const view = tableViewOf(source.settings, 'delayDiagnosisReportWindow')
   const layout = { canvas: source.canvas, textSizeStep }
   return delayDiagnosticsReportFromWindow(
     session, held?.window ?? null, view, held?.report ?? null, source.schedule, layout, held?.fixTables,
@@ -861,7 +883,7 @@ function delayDiagnosticsReportOf(session: ScreenSession, readings: ScreenViewRe
 function resourceListOf(session: ScreenSession, readings: ScreenViewReadings, source: TableWindowSource): ResourceListView | null {
   const textSizeStep = (readings.searchPanel ?? emptySearchPanelSession).textSizeStep
   const layout = { canvas: source.canvas, textSizeStep }
-  const view = tableViewOf(source.settings, 'resourceList')
+  const view = tableViewOf(source.settings, 'resourceListWindow')
   return resourceListFromWindow(session, readings.resourceList ?? null, view, source.schedule, readings.selectedResourceUids, layout)
 }
 
@@ -869,8 +891,9 @@ function resourceListOf(session: ScreenSession, readings: ScreenViewReadings, so
 /** @purity pure */
 function scheduleFilterBarIn(source: TableWindowSource, readings: ScreenViewReadings, language: DisplayLanguage): ScheduleFilterBarView | null {
   const schedule = source.schedule
+  const tasks = schedule.tasks ?? []
   const drawn = readings.drawnTaskUids ?? null
-  const drawnCount = drawn === null ? schedule.tasks.length : schedule.tasks.filter((task) => drawn.has(task.uid)).length
+  const drawnCount = drawn === null ? tasks.length : tasks.filter((task) => drawn.has(task.uid)).length
   const tables = VISIBILITY_TABLES.filter((table) => isScheduleFilterAppliedIn(source.settings, table))
   return scheduleFilterBarOf(tables, schedule, drawnCount, language)
 }
@@ -880,9 +903,9 @@ function tableWindowsOf(
   session: ScreenSession,
   readings: ScreenViewReadings,
   source: TableWindowSource,
-): Pick<ScreenView, VisibilityTable | 'scheduleFilterBar'> {
+): Pick<ScreenView, 'searchPanel' | 'delayDiagnosticsReport' | 'resourceList' | 'scheduleFilterBar'> {
   const panel = readings.searchPanel ?? emptySearchPanelSession
-  const view = tableViewOf(source.settings, 'searchPanel')
+  const view = tableViewOf(source.settings, 'searchWindow')
   return {
     searchPanel: searchPanelFromSession(
       session, panel, view, source.schedule, source.canvas, readings.diagnosedMarkers, shownDateTimesOf(source.schedule, source.settings),
@@ -905,13 +928,14 @@ function helpWindowAreaOf(regions: ScreenRegions): HelpWindowArea {
 function pointerWordsOf(
   shown: Omit<ScreenView, 'tooltips'>,
   regions: ScreenRegions,
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   session: ScreenSession,
   readings: ScreenViewReadings,
 ): Pick<ScreenView, 'tooltips' | 'dualCursorReadout' | 'guideCursorLabel'> {
   // Trap: read through ?.: views built from a partial schedule carry no project.
-  const dataRegion = schedule.project?.scheduleDataTimeZone
+  const offset = schedule.scheduleDataTimeZone?.utcOffset
+  const dataRegion = offset === undefined ? undefined : standardTimeZoneKeyOf(offset)
   const readout = dualCursorReadoutOf(regions, settings, session, readings, dataRegion)
   const tooltips = tooltipsFromScreenView(shown, settings, session, readings, schedule)
   const label = guideCursorLabelOf(regions, settings, session, readings, tooltips, dataRegion)
@@ -926,7 +950,7 @@ function pointerWordsOf(
 /** @purity pure */
 function openModalPlaced(
   session: ScreenSession,
-  schedule: Schedule,
+  schedule: ScheduleData,
   readings: ScreenViewReadings,
   settings: DocumentSettings,
 ): Pick<ScreenView, 'openModal' | 'openModalAt'> {
@@ -952,7 +976,7 @@ function withRulerAbbreviations(panel: TaskGroupPanel, abbreviations: readonly R
 /** @purity pure */
 export function screenViewFromRegions(
   regions: ScreenRegions,
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   selection: Selection,
   session: ScreenSession,

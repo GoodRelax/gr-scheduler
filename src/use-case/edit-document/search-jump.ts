@@ -4,9 +4,14 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
-import { commentBoxShownDateOf, dayFromSerial, dayOf, serial, textOfDayStart } from '../../entity/document-model/schedule/schedule'
+import {
+  pinnedTaskGroupIdsOf,
+  scrollPositionOf,
+  storedViewPlaceOf,
+  type StoredViewPlace,
+} from '../../entity/document-model/document-settings/document-settings'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { commentBoxShownDateOf, dayFromSerial, dayOf, serial, textOfDay } from '../../entity/document-model/schedule/schedule'
 import {
   dateAtX,
   landedShapeBoxOf,
@@ -19,15 +24,19 @@ import {
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentCommand } from './edit-document'
-import type { TreeStateEvent } from './task-group-folding'
-import { levelZeroWritesFor, treeStateWritesFor } from './task-group-folding'
+import { listsOf, settingsOf } from './edit-document'
+import type { DocumentSettingsCommand } from './edit-document-settings'
+import type { ShowModeEvent } from './task-group-folding'
+import { showModeWritesFor } from './task-group-folding'
 
 // Spec: SJ-1
 export type SearchJumpTarget = LandedTarget
 
+type SettingsEdit = Extract<DocumentSettingsCommand, { readonly type: 'editDocumentSettings' }>
+
 export type SearchJumpPlan = {
-  readonly treeStateWrites: readonly DocumentCommand[]
-  readonly scrollWrite: DocumentCommand | null
+  readonly showModeWrites: readonly DocumentCommand[]
+  readonly scrollWrite: SettingsEdit | null
   readonly isBlockedByPinnedTaskGroups: boolean
 }
 
@@ -50,61 +59,64 @@ export interface SearchJumpLanding {
   readonly scrollingTaskGroups: readonly Pick<TaskGroupPlacement, 'taskGroupId' | 'y' | 'height'>[]
 }
 
-type UnstoredZoom = Pick<DocumentSettings, 'zoomX' | 'zoomY'>
+// Spec: SJ-5, OP-10
+// Why: the zoom the screen shows but has not stored rides in the same editDocumentSettings as the jump's place.
+export interface UnstoredZoom {
+  readonly dayWidthPx: number
+  readonly verticalZoom: { readonly ratio: number }
+}
 
 // Spec: SJ-6, SJ-10
 interface DrawnCommentBoxes {
   readonly commentBoxes: readonly { readonly id: string; readonly anchor: { readonly x: number }; readonly body: ScreenRect }[]
 }
 
-type ScrollAnchor = Omit<Extract<DocumentCommand, { readonly kind: 'setScrollPosition' }>, 'kind'>
-
 interface JumpPlace {
   readonly taskGroupId: string | null
   readonly date: string | null
 }
 
-const NO_JUMP: SearchJumpPlan = { treeStateWrites: [], scrollWrite: null, isBlockedByPinnedTaskGroups: false }
+const NO_JUMP: SearchJumpPlan = { showModeWrites: [], scrollWrite: null, isBlockedByPinnedTaskGroups: false }
 
-// Spec: SJ-2, SJ-6
+// Spec: SJ-2, SJ-6, AT-114
 /** @purity pure */
-function placeOf(schedule: Schedule, target: SearchJumpTarget): JumpPlace | null {
+function placeOf(data: ScheduleData, target: SearchJumpTarget): JumpPlace | null {
+  const lists = listsOf(data)
   const heldTaskGroup = (taskGroupId: string | null): string | null =>
-    taskGroupId !== null && schedule.taskGroups.some((taskGroup) => taskGroup.id === taskGroupId) ? taskGroupId : null
+    taskGroupId !== null && lists.taskGroups.some((taskGroup) => taskGroup.id === taskGroupId) ? taskGroupId : null
   if (target.kind === 'task') {
-    const task = schedule.tasks.find((one) => one.uid === target.taskUid)
+    const task = lists.tasks.find((one) => one.uid === target.taskUid)
     if (task === undefined) return null
-    const member = schedule.taskGroupMembers.find((one) => one.taskUid === task.uid)
-    return { taskGroupId: heldTaskGroup(member?.taskGroupId ?? null), date: task.start }
+    return { taskGroupId: heldTaskGroup(task.grs.taskGroupId), date: task.start }
   }
-  const box = schedule.commentBoxes.find((one) => one.id === target.commentBoxId)
+  const box = lists.commentBoxes.find((one) => one.id === target.commentBoxId)
   if (box === undefined) return null
-  return { taskGroupId: heldTaskGroup(box.anchorTaskGroupId), date: commentBoxShownDateOf(schedule, box) }
+  const leader = box.leaderTarget
+  const taskGroupId = leader.type === 'freePoint' ? leader.taskGroupId : null
+  return { taskGroupId: heldTaskGroup(taskGroupId), date: commentBoxShownDateOf(data, box) }
 }
 
 // Spec: SJ-2, T-328
 /** @purity pure */
 function revealWrites(document: Document, taskGroupId: string | null): readonly DocumentCommand[] {
   if (taskGroupId === null) return []
-  const event: TreeStateEvent = { type: 'taskGroupRevealAsked', revealedRowId: taskGroupId }
-  return [
-    ...treeStateWritesFor(document.schedule, event),
-    ...levelZeroWritesFor(document.documentSettings.levelZeroTreeState, event),
-  ]
+  const event: ShowModeEvent = { type: 'taskGroupRevealAsked', revealedRowId: taskGroupId }
+  return showModeWritesFor(document.scheduleData, event)
 }
 
 // Spec: TV-6, SJ-2
 /** @purity pure */
 export function shownTasksRevealWrites(document: Document, taskUids: readonly number[]): readonly DocumentCommand[] {
   const wanted = new Set(taskUids)
-  const held = new Set(document.schedule.taskGroups.map((taskGroup) => taskGroup.id))
+  const lists = listsOf(document.scheduleData)
+  const held = new Set(lists.taskGroups.map((taskGroup) => taskGroup.id))
   const rows = new Set(
-    document.schedule.taskGroupMembers.filter((one) => wanted.has(one.taskUid) && held.has(one.taskGroupId)).map((one) => one.taskGroupId),
+    lists.tasks.filter((one) => wanted.has(one.uid) && held.has(one.grs.taskGroupId)).map((one) => one.grs.taskGroupId),
   )
   const writes = new Map<string, DocumentCommand>()
   for (const taskGroupId of rows) {
     for (const write of revealWrites(document, taskGroupId)) {
-      writes.set(write.kind === 'setTaskGroupTreeState' ? write.taskGroupId : write.kind, write)
+      writes.set(write.type === 'setTaskGroupShowMode' ? write.taskGroupId : write.type, write)
     }
   }
   return [...writes.values()]
@@ -167,17 +179,20 @@ function isShownAfterJump(
   reach: SearchJumpReach,
 ): boolean {
   const row = place.taskGroupId
-  if (row === null || !document.documentSettings.pinnedTaskGroupIds.includes(row)) return hasRoomBelowPins
+  if (row === null || !pinnedTaskGroupIdsOf(settingsOf(document)).includes(row)) return hasRoomBelowPins
   if (reach.drawnTaskGroups.some((one) => one.taskGroupId === row && one.isPinned === true)) return true
   return reveals.length > 0 && hasRoomBelowPins
 }
 
+type AcrossPlace = Pick<StoredViewPlace, 'leftEdgeDay' | 'leftEdgeDayFraction'>
+type DownPlace = Pick<StoredViewPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupFraction'>
+
 // Spec: SJ-6, EL-11, FR-046, S-428
 // Why: a shape wider than the area less two insets would start off the left, so it keeps the start in sight (S-428).
 /** @purity pure */
-function acrossOf(held: ScrollAnchor, date: string | null, reach: SearchJumpReach): Pick<ScrollAnchor, 'scrollDate' | 'scrollDateFraction'> {
+function acrossOf(held: StoredViewPlace, date: string | null, reach: SearchJumpReach): AcrossPlace {
   const day = dayOf(date)
-  if (day === null || reach.pxPerDay <= 0) return { scrollDate: held.scrollDate, scrollDateFraction: held.scrollDateFraction }
+  if (day === null || reach.pxPerDay <= 0) return { leftEdgeDay: held.leftEdgeDay, leftEdgeDayFraction: held.leftEdgeDayFraction }
   const inset = NOT_STORED_SEARCH_JUMP_INSET['S-428']
   const landing = reach.landing
   const isCentered = landing !== null && landing.shapeWidthPx <= reach.areaWidth - 2 * inset
@@ -186,39 +201,44 @@ function acrossOf(held: ScrollAnchor, date: string | null, reach: SearchJumpReac
     : reach.leftReachPx + inset
   const left = serial(day) - leftPx / reach.pxPerDay
   const leftDay = Math.floor(left)
-  return { scrollDate: textOfDayStart(dayFromSerial(leftDay)), scrollDateFraction: left - leftDay }
+  return { leftEdgeDay: textOfDay(dayFromSerial(leftDay)), leftEdgeDayFraction: left - leftDay }
 }
 
 // Spec: SJ-5, S-554, S-176, FR-098
 // Why: the top edge stands S-554 of the room above the shape's middle; it cannot go above the first task group (S-176 from 0).
 /** @purity pure */
-function downOf(row: string, reach: SearchJumpReach): Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'> {
-  const atTop = { scrollTaskGroupId: row, scrollTaskGroupFraction: 0 }
+function downOf(row: string, reach: SearchJumpReach): DownPlace {
+  const atTop = { topEdgeTaskGroupId: row, topEdgeTaskGroupFraction: 0 }
   const landing = reach.landing
   if (landing === null) return atTop
   const topEdge = landing.shapeMiddleY - landing.roomHeight * NOT_STORED_SEARCH_JUMP_HEIGHT_SHARE['S-554']
   const first = landing.scrollingTaskGroups[0]
-  if (first !== undefined && topEdge <= first.y) return { scrollTaskGroupId: first.taskGroupId, scrollTaskGroupFraction: 0 }
-  return taskGroupAnchorIn(landing.scrollingTaskGroups, topEdge, atTop)
+  if (first !== undefined && topEdge <= first.y) return { topEdgeTaskGroupId: first.taskGroupId, topEdgeTaskGroupFraction: 0 }
+  const anchor = taskGroupAnchorIn(landing.scrollingTaskGroups, topEdge, { scrollTaskGroupId: row, scrollTaskGroupFraction: 0 })
+  return { topEdgeTaskGroupId: anchor.scrollTaskGroupId, topEdgeTaskGroupFraction: anchor.scrollTaskGroupFraction }
 }
 
-// Spec: SJ-5, SJ-6, SJ-7
 /** @purity pure */
-function scrollWriteTo(document: Document, place: JumpPlace, reach: SearchJumpReach): DocumentCommand | null {
-  const held = document.documentSettings
-  const row = place.taskGroupId !== null && !held.pinnedTaskGroupIds.includes(place.taskGroupId) ? place.taskGroupId : null
-  const down = row === null ? { scrollTaskGroupId: held.scrollTaskGroupId, scrollTaskGroupFraction: held.scrollTaskGroupFraction } : downOf(row, reach)
-  const anchor = { ...acrossOf(held, place.date, reach), ...down }
-  if (
-    anchor.scrollDate === held.scrollDate &&
-    anchor.scrollDateFraction === held.scrollDateFraction &&
-    anchor.scrollTaskGroupId === held.scrollTaskGroupId &&
-    anchor.scrollTaskGroupFraction === held.scrollTaskGroupFraction
-  ) {
-    return null
+function isSamePlace(a: StoredViewPlace, b: StoredViewPlace): boolean {
+  return a.leftEdgeDay === b.leftEdgeDay && a.leftEdgeDayFraction === b.leftEdgeDayFraction
+    && a.topEdgeTaskGroupId === b.topEdgeTaskGroupId && a.topEdgeTaskGroupFraction === b.topEdgeTaskGroupFraction
+}
+
+// Spec: SJ-5, SJ-6, SJ-7, S-630
+/** @purity pure */
+function scrollWriteTo(document: Document, place: JumpPlace, reach: SearchJumpReach): SettingsEdit | null {
+  const settings = settingsOf(document)
+  const held = storedViewPlaceOf(settings)
+  const isPinned = place.taskGroupId !== null && pinnedTaskGroupIdsOf(settings).includes(place.taskGroupId)
+  const row = isPinned ? null : place.taskGroupId
+  const down: DownPlace = row === null ? held : downOf(row, reach)
+  const next: StoredViewPlace = {
+    ...acrossOf(held, place.date, reach),
+    topEdgeTaskGroupId: down.topEdgeTaskGroupId,
+    topEdgeTaskGroupFraction: down.topEdgeTaskGroupFraction,
   }
-  const { scrollDate, scrollTaskGroupId, scrollDateFraction, scrollTaskGroupFraction } = anchor
-  return { kind: 'setScrollPosition', scrollDate, scrollTaskGroupId, scrollDateFraction, scrollTaskGroupFraction }
+  if (isSamePlace(next, held)) return null
+  return { type: 'editDocumentSettings', set: { scrollPosition: scrollPositionOf(next) } }
 }
 
 // Spec: T-332
@@ -229,21 +249,22 @@ export function searchJumpWrites(
   hasRoomBelowPins: boolean,
   reach: SearchJumpReach,
 ): SearchJumpPlan {
-  const place = placeOf(document.schedule, target)
+  const place = placeOf(document.scheduleData, target)
   if (place === null) return NO_JUMP
-  const treeStateWrites = revealWrites(document, place.taskGroupId)
-  if (!isShownAfterJump(document, place, treeStateWrites, hasRoomBelowPins, reach)) {
-    return { treeStateWrites, scrollWrite: null, isBlockedByPinnedTaskGroups: true }
+  const showModeWrites = revealWrites(document, place.taskGroupId)
+  if (!isShownAfterJump(document, place, showModeWrites, hasRoomBelowPins, reach)) {
+    return { showModeWrites, scrollWrite: null, isBlockedByPinnedTaskGroups: true }
   }
-  return { treeStateWrites, scrollWrite: scrollWriteTo(document, place, reach), isBlockedByPinnedTaskGroups: false }
+  return { showModeWrites, scrollWrite: scrollWriteTo(document, place, reach), isBlockedByPinnedTaskGroups: false }
 }
 
 // Spec: SJ-5, OP-10
 /** @purity pure */
 export function searchJumpCommands(plan: SearchJumpPlan, unstoredZoom: UnstoredZoom | null): readonly DocumentCommand[] {
-  if (plan.scrollWrite === null) return plan.treeStateWrites
-  const zoom = unstoredZoom === null ? [] : [{ kind: 'setZoom', ...unstoredZoom } as const]
-  return [...plan.treeStateWrites, ...zoom, plan.scrollWrite]
+  const scroll = plan.scrollWrite
+  if (scroll === null) return plan.showModeWrites
+  const write: SettingsEdit = unstoredZoom === null ? scroll : { ...scroll, set: { ...unstoredZoom, ...scroll.set } }
+  return [...plan.showModeWrites, write]
 }
 
 // <generated -- do not edit by hand>

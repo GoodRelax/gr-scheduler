@@ -338,7 +338,7 @@ export interface Held {
 export const heldOf = (document: Document): Held => ({ document, history: EMPTY_HISTORY })
 
 export const shiftTo = (newStartDate: string): DocumentCommand =>
-  ({ kind: 'shiftScheduleToStartDate', newStartDate }) as unknown as DocumentCommand
+  ({ kind: 'shiftScheduleToStartDay', newStartDate }) as unknown as DocumentCommand
 
 export function planned(held: Held, commands: readonly DocumentCommand[]): ReturnType<typeof planDocumentChange> {
   return planDocumentChange({

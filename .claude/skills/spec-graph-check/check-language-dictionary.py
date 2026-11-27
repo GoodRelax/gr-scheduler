@@ -51,70 +51,26 @@ EXEMPT = {
     },
     'erd.json': {
         '/entities[]/columns[]/type': (
-            145, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
+            144, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
                  'and a range, and the Japanese wording of it is a display '
                  'decision. Wrapping it would fix the wording in the '
                  'manuscript. CR-176 left it for the change that decides how '
-                 'the classification is spelled.'),
-        '/entities[]/columns[]/nullable': (
-            160, 'the same: 9 distinct values of which 108 are 可 / 否 / '
-                 '否（空可）. A classification plus a note, not prose.'
-                 '⭐ 125->126 / 138->139 on 2026-09-06: '
-                 'Project.outlineBase (AT-139) is one more 整数 / 否. '
-                 '⭐ 126->127 / 139->140 on 2026-09-11: '
-                 'documentStamp.fileSavedAt (AT-140) is one more '
-                 '文字列（`ISO 8601`・UTC・秒） / 可 -- both values already '
-                 'sat in the file, so the count rose and the '
-                 'distinct set did not. '
-                 '⭐ 127->128 / 140->141 on 2026-09-17: '
-                 'TaskGroup.isKeptOpen (AT-142, CR-404) is one more '
-                 'column whose type and nullable values already sat in the '
-                 'file. '
-                 '⭐ 128->129 / 141->142 on 2026-09-20: '
-                 'Project.sourceFormat (AT-143, CR-429) is one more '
-                 'column; raised with leave from the user (JDG-270). '
-                 '⭐ 129->130 / 142->143 on 2026-09-22: '
-                 'TaskGroup.editPermission (CR-433) is one more column whose '
-                 'values already sat in the file; raised with leave from '
-                 'the user (JDG-300, triage Q1), who also allowed a CR that '
-                 'only adds a column to raise these by one in the same '
-                 'commit. '
-                 '⭐ 130->128 / 143->141 on 2026-09-24: CR-551 dropped '
-                 'Task.nameAnchor (AT-98) and Task.nameAlign (AT-99); '
-                 'lowered with leave from the user (JDG-404). '
-                 '⭐ 128->126 / 141->139 on 2026-09-26: CR-570 folds '
-                 'TaskGroup.isCollapsed, isHidden and isKeptOpen (AT-56, '
-                 'AT-57, AT-142) into one treeState column (AT-153); a '
-                 'lowering, written by the coordinator (JDG-520). '
-                 '⭐ 126->134 / 139->147 on 2026-09-26: wave W3 of '
-                 'cr-organize -- CR-558 and CR-559 add eight columns to '
-                 'HighlightBox and CommentBox (AT-145..AT-152), each one '
-                 'more type and nullable token of the same classification; '
-                 'raised with leave from the user (JDG-745). '
-                 '⭐ 134->135 / 147->148 on 2026-10-04: CR-651 adds '
-                 'Project.parentTaskProgressToleranceDays (AT-156), one more '
-                 '整数 / 否 whose values already sat in the file; a CR '
-                 'that only adds a column raises these by one (JDG-300). '
-                 '⭐ 135->139 / 148->154 on 2026-10-11: CR-710 adds '
-                 'Project.scheduleDataTimeZone, WeekDay.workingTimes, '
-                 'Exception.workingTimes and the WorkingTime entity '
-                 '(AT-157..AT-162); raised with leave from the user '
-                 '(JDG-1976). '
-                 '⭐ 139->144 / 154->159 on 2026-10-16: CR-777 adds the five '
-                 'CommentBox anchor columns (AT-163..AT-167); raised for now '
-                 'with leave from the user (JDG-2416). '
-                 '⭐ 144->145 / 159->160 on 2026-10-19: CR-809 adds '
-                 'CommentBox.textSizePx (AT-168), one more 整数（px） / 可 '
-                 'of the same classification as strokeWidthPx; a CR that only '
-                 'adds a column raises these by one (JDG-300).'),
+                 'the classification is spelled. '
+                 '⭐ 145->144 on 2026-11-27: CR-851 reshaped erd.json to the '
+                 'beta (columns moved into nested `columns`, shared types '
+                 'became entities); a lowering. The `nullable` exemption '
+                 'went with it: CR-851 replaced the column by the boolean '
+                 '`required`, so it holds no string (its history is in git).'),
         '/container/boxes[]/rows[][]': (
             7, 'the TYPE TOKEN cell of a plain attribute row -- the same '
                'classification the type column holds. The comment cell of the '
                'same row IS prose and is a dictionary, which is why this count '
                'is 7 and not 12.'),
         '/container/boxes[]/entity_rows[][]': (
-            12, 'the type token cell again. The comment cell of an entity row '
-                'holds an entity NAME, which belongs to no language.'),
+            9, 'the type token cell again. The comment cell of an entity row '
+               'holds an entity NAME, which belongs to no language. '
+               '⭐ 12->9 on 2026-11-27: CR-851 left nine entity rows in the '
+               'scheduleData box; a lowering.'),
     },
     'property-items.json': {
         '/items[]/inputKinds[]': (

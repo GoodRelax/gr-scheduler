@@ -142,7 +142,7 @@
    ]
   },
   {
-   "glyph": "person",
+   "glyph": "meetingPeople",
    "iconRowId": "IC-87",
    "layers": [
     {
@@ -156,7 +156,7 @@
    ]
   },
   {
-   "glyph": "smile",
+   "glyph": "smilingFace",
    "iconRowId": "IC-88",
    "layers": [
     {

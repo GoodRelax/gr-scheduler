@@ -24,6 +24,8 @@ import {
   type PointerPress,
   type ScrollbarAxis,
   type TranslatedInput,
+  settingsOf,
+  settingOr,
 } from './input-command-translator'
 
 // Spec: FR-053, GR-19
@@ -109,10 +111,10 @@ export function commandFromPanelDivider(
   context: InputContext,
 ): TranslatedInput {
   if (panel !== 'taskGroupPanel') return CONSUMED_ELSEWHERE
-  const settings = context.document.documentSettings
+  const settings = settingsOf(context.document)
   const taskGroupPanelWidthPx = taskGroupPanelWidthAfterDrag(settings, release.x - press.at.x)
-  if (taskGroupPanelWidthPx === settings.taskGroupPanelWidthPx) return CONSUMED_ELSEWHERE
-  return changed([{ kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx }])
+  if (taskGroupPanelWidthPx === settingOr(settings, 'taskGroupPanelWidthPx')) return CONSUMED_ELSEWHERE
+  return changed([{ type: 'editDocumentSettings', set: { taskGroupPanelWidthPx } }])
 }
 
 // Spec: FR-052, GR-22, S-171, S-248, T-280
@@ -132,10 +134,10 @@ export function screenEventFromPanelDivider(
 // Spec: FR-052, FR-039, T-252
 /** @purity pure */
 function taskGroupPanelWidthAfterDrag(settings: DocumentSettings, traveled: number): number {
-  const stored = settings.taskGroupPanelWidthPx
+  const stored = settingOr(settings, 'taskGroupPanelWidthPx')
   const ratio = displayRatioOf(settings)
-  const drawnAtPress = drawnSettingsOf(settings).taskGroupPanelWidthPx
-  const floor = drawnSettingsOf({ ...settings, taskGroupPanelWidthPx: 0 }).taskGroupPanelWidthPx
+  const drawnAtPress = settingOr(drawnSettingsOf(settings), 'taskGroupPanelWidthPx')
+  const floor = settingOr(drawnSettingsOf({ ...settings, taskGroupPanelWidthPx: 0 }), 'taskGroupPanelWidthPx')
   const isWiderThanFloor = drawnAtPress + traveled > floor
   if (!isWiderThanFloor) return Math.min(stored, floor / ratio)
   const drawnTravel = drawnAtPress - stored * ratio + traveled

@@ -43,7 +43,7 @@ import { ALPHA, BRAVO, CHARLIE, DELTA, ECHO, IDLE, SATO, TANAKA, documentText } 
 import { specTable, unbroken } from './spec-table'
 
 type Loose = Record<string, unknown>
-type TableName = 'searchPanel' | 'delayDiagnosticsReport' | 'resourceList'
+type TableName = 'searchPanel' | 'delayDiagnosisReport' | 'resourceList'
 type Visibility = TableView['visibility']
 type Key = number | 'unassigned'
 type Heading = 'checked' | 'empty'
@@ -244,7 +244,7 @@ const searchViewOf = (visibility: Visibility, word: string): SearchPanelView =>
 const reportWindowOf = (word: string): DelayDiagnosticsReportWindow => ({ ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word } })
 const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosticsReportView =>
   found(
-    delayDiagnosticsReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, reportWindowOf(word), { ...startOf('delayDiagnosticsReport'), visibility }, REPORT, REPORT_SCHEDULE, LAYOUT),
+    delayDiagnosticsReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, reportWindowOf(word), { ...startOf('delayDiagnosisReport'), visibility }, REPORT, REPORT_SCHEDULE, LAYOUT),
     'a view of the report window',
   )
 
@@ -276,7 +276,7 @@ const SEARCH: Probe = {
 
 const REPORT_KEYS = unique(reportViewOf(NO_ROW_CHECKED, '').rows.map(taskKeyOf))
 const REPORT_PROBE: Probe = {
-  name: 'delayDiagnosticsReport',
+  name: 'delayDiagnosisReport',
   column: 'DT-8',
   everyKey: REPORT_KEYS,
   narrowWord: 'alpha',
@@ -285,10 +285,10 @@ const REPORT_PROBE: Probe = {
   visibilityOf: (keys) => ({ shownTaskUids: keys.filter((one): one is number => typeof one === 'number') }),
   listed: (v, word) => unique(reportViewOf(v, word).rows.map(taskKeyOf)),
   heading: (v, word) => reportViewOf(v, word).showHeading,
-  eye: (part, word) => eyeOf(reportViewOf({ ...startOf('delayDiagnosticsReport').visibility, ...part }, word)),
+  eye: (part, word) => eyeOf(reportViewOf({ ...startOf('delayDiagnosisReport').visibility, ...part }, word)),
   press: (part, word, change) =>
-    delayDiagnosticsReportAfterFilterChange(reportWindowOf(word), viewWith(startOf('delayDiagnosticsReport'), part), { ...change, column: 'DT-8' } as SearchFilterChange),
-  base: startOf('delayDiagnosticsReport'),
+    delayDiagnosticsReportAfterFilterChange(reportWindowOf(word), viewWith(startOf('delayDiagnosisReport'), part), { ...change, column: 'DT-8' } as SearchFilterChange),
+  base: startOf('delayDiagnosisReport'),
 }
 
 const LIST_PROBE: Probe = {

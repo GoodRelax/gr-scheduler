@@ -32,9 +32,11 @@ THE PIECES ARE READ, NEVER RETYPED.
                  tools/generate_startup_template.py, which prints that template
   schema         docs/spec/_source/grs-document.schema.json, whitespace removed;
                  the content of the downloaded file, never copied (CR-827)
-  emptyDocument  a GRS JSON with no task, built from the same pieces the
-                 startup template is built from (version, documentSettings,
-                 calendar, project defaults) and refused unless the startup
+  emptyDocument  a beta GRS JSON with no task, built from the same pieces
+                 the startup template is built from (version, documentSettings,
+                 calendar, project defaults), turned into the beta shape by
+                 the startup generator's `beta_of` (the alpha-to-beta
+                 converter, CR-851) and refused unless the startup
                  generator's own schema check passes it (FR-068, DFC-921)
 
 Run with PYTHONIOENCODING=utf-8.
@@ -139,7 +141,7 @@ def empty_project():
     @purity semi-pure-mutable
     """
     built = startup.Builder(startup.settings_defaults())
-    project = built.project(0, startup.manuscript_number('S-73'))
+    project = built.project(0, startup.generate_theme_hue_roster.default_hue_angle())
     for column in BLANKED_PROJECT_COLUMNS:
         project[column] = None
     project['uidHighWaterMark'] = 0
@@ -165,10 +167,10 @@ def empty_document():
     @purity semi-pure-mutable
     """
     settings = startup.settings_defaults()
-    startup.assert_settings_complete(settings)
-    document = {
+    # CR-851: assembled in the alpha shape the startup generator builds in,
+    # then turned into beta GRS JSON by the same converter it uses.
+    alpha = {
         '$schema': startup.SCHEMA_ADDRESS,
-        'schemaVersion': startup.SCHEMA_VERSION,
         'schedule': {
             'project': empty_project(),
             'calendars': [empty_calendar()],
@@ -193,7 +195,8 @@ def empty_document():
             'taskOrigins': [],
             'baselineTasks': [],
         },
-        'documentSettings': settings,
+        # CR-851: the beta settings are set by beta_of, not converted.
+        'documentSettings': {},
         'documentStamp': {
             'scheduleUpdatedAt': startup.STAMPED_AT,
             'lastEditedBy': BASE_AUTHOR,
@@ -202,6 +205,7 @@ def empty_document():
         },
         'changeLog': [],
     }
+    document = startup.beta_of(alpha, settings)
     startup.check_schema(document)
     return document
 

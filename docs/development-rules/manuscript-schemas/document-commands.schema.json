@@ -164,9 +164,6 @@
     "list": {
      "const": true
     },
-    "null": {
-     "type": "boolean"
-    },
     "optional": {
      "const": true
     },
@@ -414,6 +411,9 @@
       "$ref": "#/$defs/value"
      }
     },
+    "edit": {
+     "$ref": "#/$defs/edit"
+    },
     "carries": {
      "$ref": "#/$defs/lines"
     },
@@ -471,6 +471,84 @@
      }
     }
    }
+  },
+  "pointer": {
+   "description": "A JSON Pointer into the edited object of grs-document.schema.json (RFC 6901), e.g. /grs/startSlopeCalendarDays.",
+   "type": "string",
+   "pattern": "^(/[A-Za-z][A-Za-z0-9]*)+$"
+  },
+  "edit": {
+   "description": "An edit command (JDG-3267, JDG-3268, CR-851): set writes the listed properties of one object, clear removes the listed optional ones. object names the edited object: an entity of erd.json, documentSettings, or an S- row of settings.json; by + objects choose the object by the value of one of the command values (editTableWindow). Each set and clear entry is a JSON Pointer into that object, resolved in grs-document.schema.json, so the paths follow the beta keys and nesting; every clear entry is also a set entry.",
+   "type": "object",
+   "required": [
+    "set",
+    "clear"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "object": {
+     "type": "string",
+     "pattern": "^([A-Z][A-Za-z0-9]*|documentSettings|S-[0-9]+)$"
+    },
+    "by": {
+     "$ref": "#/$defs/identifier"
+    },
+    "objects": {
+     "type": "object",
+     "minProperties": 2,
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^([A-Z][A-Za-z0-9]*|S-[0-9]+)$"
+     }
+    },
+    "set": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "$ref": "#/$defs/pointer"
+     }
+    },
+    "clear": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "$ref": "#/$defs/pointer"
+     }
+    }
+   },
+   "oneOf": [
+    {
+     "required": [
+      "object"
+     ],
+     "not": {
+      "anyOf": [
+       {
+        "required": [
+         "by"
+        ]
+       },
+       {
+        "required": [
+         "objects"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "required": [
+      "by",
+      "objects"
+     ],
+     "not": {
+      "required": [
+       "object"
+      ]
+     }
+    }
+   ]
   }
  },
  "properties": {
@@ -515,12 +593,12 @@
     "key",
     "writes",
     "list",
-    "orNull",
-    "notNull",
     "optional",
     "oneOf",
     "map",
-    "unimplemented"
+    "unimplemented",
+    "set",
+    "clear"
    ],
    "additionalProperties": false,
    "patternProperties": {

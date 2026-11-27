@@ -237,7 +237,7 @@ describe(`FR-159 -- ${FR_159_AGENT}`, () => {
   it('CM-99 from the Agent API is accepted with no question standing', async () => {
     const stage = await shiftStage(WORKED())
     const api = installAgentApi({ ...stage.loop.agentApiSeams(), writerName: 'cr-757-tester', schemaVersion: '1' } as never)
-    const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'shiftScheduleToStartDate', newStartDate: NEW_START }] as never })
+    const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'shiftScheduleToStartDay', newStartDate: NEW_START }] as never })
     await stage.press({ kind: 'pointer', phase: 'move', button: 'left', x: 1, y: 1, modifiers: { ctrl: false, shift: false, alt: false, meta: false }, clickCount: 1 } as never)
     expect(outcome.ok).toBe(true)
     expect(stage.lastView().confirmation).toBeNull()
@@ -246,7 +246,7 @@ describe(`FR-159 -- ${FR_159_AGENT}`, () => {
 
   it('the shell knows a CM-99 write when it lands (wholeScheduleShiftLanded follows it)', () => {
     expect(isWholeScheduleShiftWrite([[shiftTo(NEW_START)]])).toBe(true)
-    expect(isWholeScheduleShiftWrite([[{ kind: 'shiftScheduleTimes', minutes: 60 } as never]])).toBe(false)
+    expect(isWholeScheduleShiftWrite([[{ kind: 'shiftScheduleByMinutes', minutes: 60 } as never]])).toBe(false)
     expect(isWholeScheduleShiftWrite([])).toBe(false)
   })
 })

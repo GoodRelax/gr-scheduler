@@ -8,30 +8,31 @@
 import {
   messageOf,
   type AgentApi,
-  type AgentExport,
-  type AgentImportSource,
-  type AgentWriteRequest,
+  type ExportOutcome,
+  type ImportSource,
+  type TableWindowName,
+  type WriteRequest,
 } from './agent-api-members'
 
-type DocumentStamp = AgentWriteRequest['expectedStamp']
+type DocumentStamp = WriteRequest['expectedStamp']
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (table T-107).
 // Spec: T-107, AG-12
 export interface RelayedParams {
-  agentApiVersion: {}
-  schemaVersion: {}
-  readDocument: { includeCarry: boolean; taskUids: readonly number[]; parts: readonly string[] }
+  agentApiVersionUtc: {}
+  schemaVersionUtc: {}
+  readDocument: { includePassthrough: boolean; taskUids: readonly number[]; parts: readonly string[] }
   readStamp: {}
   readSelection: {}
-  readSearchRows: { word: string; filters: 'asShown' | 'none'; offset: number; limit: number }
-  readTableRows: { table: 'delayDiagnosticsReport' | 'resourceList' | 'delayFixProposals' | 'delayFixLog'; word: string; filters: 'asShown' | 'none'; offset: number; limit: number }
-  readShownTasks: {}
-  readDelayDiagnostics: { parts: readonly string[]; limit: number }
-  applyCommands: { request: AgentWriteRequest }
-  importDocument: { source: AgentImportSource }
+  readSearchRows: { word: string; followScreenFiltersAndSort: boolean; offset: number; limit: number }
+  readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followScreenFiltersAndSort: boolean; offset: number; limit: number }
+  readDrawnTasks: {}
+  readDelayDiagnosis: { parts: readonly string[]; limit: number }
+  applyCommands: { request: WriteRequest }
+  importDocument: { source: ImportSource }
   requestOpenFile: {}
-  issueDelayFixes: { expectedStamp: DocumentStamp; fixKeys: readonly string[] }
+  applyFixProposals: { expectedStamp: DocumentStamp; fixProposalKeys: readonly string[] }
   undoEdit: { expectedStamp: DocumentStamp }
   redoEdit: { expectedStamp: DocumentStamp }
   // Why: the relay reads fileName, overwrite itself; the page takes no argument.
@@ -48,26 +49,27 @@ export interface RelayedParams {
   exportFixLogTsv: {}
   focusTask: { taskUid: number }
   showOnlyTasks: { taskUids: readonly number[] }
-  runDelayDiagnostics: {}
-  closeWindow: { which: 'delayDiagnosticsReport' | 'propertiesPanel' }
-  // Why: the relay reads waitMs itself; the page only subscribes.
+  runDelayDiagnosis: {}
+  closeWindow: { tableWindow: TableWindowName }
+  closePropertiesPanel: {}
+  // Why: the relay reads waitMilliseconds itself; the page only subscribes.
   watchChanges: {}
 }
 
 // Why: only members with arguments, in their argument order.
 const MEMBER_PARAMETERS = {
-  readDocument: ['includeCarry', 'taskUids', 'parts'],
-  readSearchRows: ['word', 'filters', 'offset', 'limit'],
-  readTableRows: ['table', 'word', 'filters', 'offset', 'limit'],
-  readDelayDiagnostics: ['parts', 'limit'],
+  readDocument: ['includePassthrough', 'taskUids', 'parts'],
+  readSearchRows: ['word', 'followScreenFiltersAndSort', 'offset', 'limit'],
+  readTableRows: ['table', 'word', 'followScreenFiltersAndSort', 'offset', 'limit'],
+  readDelayDiagnosis: ['parts', 'limit'],
   applyCommands: ['request'],
   importDocument: ['source'],
-  issueDelayFixes: ['expectedStamp', 'fixKeys'],
+  applyFixProposals: ['expectedStamp', 'fixProposalKeys'],
   undoEdit: ['expectedStamp'],
   redoEdit: ['expectedStamp'],
   focusTask: ['taskUid'],
   showOnlyTasks: ['taskUids'],
-  closeWindow: ['which'],
+  closeWindow: ['tableWindow'],
 } as const satisfies { readonly [K in ParameterizedMember]: readonly (keyof RelayedParams[K])[] }
 // </generated>
 
@@ -133,14 +135,14 @@ function isParameterized(member: keyof AgentApi): member is ParameterizedMember 
 /** @purity non-pure */
 function answerWatch(api: AgentApi, sendNotice: (notice: unknown) => void): RelayedAnswer {
   const watch = api.watchChanges((notice) => sendNotice(notice))
-  return { result: { hasReplacedEarlierWatch: watch.hasReplacedEarlierWatch } }
+  return { result: { isEarlierWatchReplaced: watch.isEarlierWatchReplaced } }
 }
 
 // Spec: AM-14
 /** @purity non-pure */
 async function answerPng(api: AgentApi): Promise<RelayedAnswer> {
-  const exported: AgentExport<Uint8Array> = await api.exportPng()
-  return { result: exported.ok ? { ok: true, value: base64Of(exported.value) } : exported }
+  const exported: ExportOutcome<Uint8Array> = await api.exportPng()
+  return { result: exported.isAccepted ? { isAccepted: true, value: base64Of(exported.value) } : exported }
 }
 
 /** @purity non-pure */

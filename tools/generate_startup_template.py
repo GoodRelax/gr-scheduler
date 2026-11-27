@@ -47,9 +47,9 @@ write. ⛔ Neither is a list of forbidden words: there is no such list.
 ⛔ Nothing here invents a value the specification has decided. The presentation
 values come from SETTINGS_DEFAULTS and the calendar from
 DEFAULT_CALENDAR_VALUES, both written by tools/generate_entity_types.py out of
-the manuscript; the theme hue is read from docs/spec/_source/settings.json,
-which is the only place `S-73` exists machine readably (`DR-5` keeps it off
-`documentSettings`).
+the manuscript; the alpha builder's theme hue angle is the one table T-305
+gives the default name of `S-73` (tools/generate_theme_hue_roster.py), and
+the beta writes that name in documentSettings.themeHue.
 
 ⛔ And nothing here hand-lists a column the manuscript already marks. Which
 columns are keys, what a key points at, and which columns hold a day are read
@@ -111,6 +111,17 @@ generated schema's job, not this file's.
 ⭐ Every acceptance condition below is checked before a byte is written, and
 the script exits non-zero with a named reason when one fails. A template that
 drifts back into a shape nobody can read cannot be committed by accident.
+
+⭐ THE FILES ARE BETA GRS JSON (CR-851). The builder below still assembles the
+document in the alpha shape it was written in, and `beta_of` hands that to
+the alpha-to-beta converter (tools/grs-json-converter/alpha-to-beta.mjs, the
+one reading of MAPPING.md, JDG-3306 / JDG-3307) through node. ⛔ A second
+mapping is not written here. What is written is beta only: the invariants of
+table T-220, the neutrality check and the schema run over the BETA document,
+and a converter note (a value it had to change) refuses the run. The format
+version is the newest `version` of the change ledger
+docs/spec/_source/grs-json-changes.json (JDG-3765: from beta on, every shape
+change adds its rows there), so the landing seat moves it in one place.
 """
 import copy
 import hashlib
@@ -119,11 +130,13 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import uuid
 from datetime import date, timedelta
 
 import generate_entity_types as settings_reader  # tools/ is the script's own folder
+import generate_theme_hue_roster  # T-305: the angle of the default hue name
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -144,6 +157,8 @@ EMPTY_OUT = os.path.join(ROOT, 'src', 'framework', 'single-html-shell',
 MEASURING_OUT = os.path.join(ROOT, 'tests', 'fixtures', 'measuring-document.json')
 SAMPLE_OUT = os.path.join(ROOT, 'sample-schedule', 'Three-Year Product Plan.json')
 ERD_JSON = os.path.join(ROOT, 'docs', 'spec', '_source', 'erd.json')
+LEDGER_JSON = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-json-changes.json')
+CONVERTER = os.path.join(ROOT, 'tools', 'grs-json-converter', 'alpha-to-beta.mjs')
 
 # CR-612 decision 1: the template's container carries an id of its own, never
 # BT-1's `embedded-document`, so a shipped page still opens from BT-4 and an
@@ -169,7 +184,25 @@ STARTUP_TEMPLATE_ELEMENT_ID = 'grs-startup-template'
 # CR-792 (JDG-2681..2683, JDG-2688): scrollDateFraction, scrollTaskGroupFraction,
 # fontSizeStep, TaskOrigin.sourceProjectId, Project.parentTaskProgressToleranceDays
 # and TaskGroup.editPermission take the place of the old keys.
-SCHEMA_VERSION = '2026-10-19T00:35:37Z'
+# CR-851 (JDG-3262, JDG-3765): the beta shape. ⭐ The version is no longer
+# typed here: it is the newest `version` of the change ledger, because from
+# beta on every shape change adds its rows there, and the CR-851 seat resets
+# that one row's time when it lands. Check 76 reads the same row.
+
+
+def ledger_version():
+    """The newest version of docs/spec/_source/grs-json-changes.json.
+
+    @purity semi-pure-mutable
+    """
+    changes = json.load(io.open(LEDGER_JSON, encoding='utf-8'))['changes']
+    if not changes:
+        sys.exit('generate_startup_template: the change ledger is empty, so '
+                 'the format version has no source (JDG-3765)')
+    return max(one['version'] for one in changes)
+
+
+SCHEMA_VERSION = ledger_version()
 # CR-699 (DR-4): the first key of every document this file writes. S-540 of
 # table T-206 holds it; read through the one reader of not-stored strings.
 SCHEMA_ADDRESS = settings_reader.not_stored_string('S-540')
@@ -1130,12 +1163,10 @@ def constant(name):
 def manuscript_number(row_id):
     """The number a settings row states, straight from the manuscript.
 
-    ⭐ Used for `S-73`, and for `S-71` by the empty document (BK-4).
-    DR-5 keeps the theme hue on `Project` and out of
-    the presentation group, so it is the one value this file needs that
-    SETTINGS_DEFAULTS does not carry -- and writing `214` here would put a
-    second copy of a decided value in the tree (rule 03 of
-    docs/development-rules, and the reason CR-175 and CR-178 exist).
+    ⭐ Used for `S-487` by the builder and for `S-71` by the empty document
+    (BK-4): writing the number here would put a second copy of a decided
+    value in the tree (rule 03 of docs/development-rules, and the reason
+    CR-175 and CR-178 exist).
 
     @purity semi-pure-mutable
     """
@@ -3645,67 +3676,101 @@ ACCEPTED_FIRST_DAY = constant('importMinDate')
 ACCEPTED_LAST_DAY = constant('importMaxDate')
 
 
-def columns_keyed(entity, mark):
-    """The columns of one entity whose key field carries this mark.
-
-    ⚠️ A column that is both spells it `PK/FK`, so the field is split rather
-    than compared whole. Three of the fifteen primary keys are of that shape,
-    and a reader comparing the whole field misses every one of them.
-
-    @purity pure
-    """
-    return [one['name'] for one in ENTITIES[entity]['columns']
-            if mark in re.split(r'[/,]', one.get('key') or '')]
+DEF = '#/$defs/'
+# The shared types a day or a moment is stored as (erd.json `kind: "type"`).
+DAY_TYPES = ('Day', 'DateTime')
 
 
-def date_columns_of(entity):
-    """The columns of one entity the type field calls a day or a moment.
+def columns_of(entity):
+    """`(dotted name, column)` for every column of one entity, nested ones too.
 
-    @purity pure
-    """
-    return [one['name'] for one in ENTITIES[entity]['columns']
-            if one.get('json', {}).get('isDate')]
-
-
-def nested_of(entity):
-    """`(column, entity)` for every column that holds rows of another entity.
+    ⭐ A beta column may hold columns of its own (`grs`, `grs.importOrigin`
+    is an entity of its own and is reached by `nested_of` instead); they are
+    named with a dot, the way table T-058 prints them.
 
     @purity pure
     """
     out = []
-    for column in ENTITIES[entity]['columns']:
-        shape = column.get('json', {})
-        if shape.get('kind') == 'array' and isinstance(shape.get('of'), dict):
-            held = shape['of'].get('entity')
-            if held is not None:
-                out.append((column['name'], held))
+
+    def walk(columns, prefix):
+        """@purity semi-pure-immutable"""
+        for column in columns:
+            out.append((prefix + column['name'], column))
+            walk(column.get('columns', []), prefix + column['name'] + '.')
+
+    walk(ENTITIES[entity].get('columns', []), '')
+    return out
+
+
+def columns_keyed(entity, mark):
+    """The (dotted) columns of one entity whose key field carries this mark.
+
+    ⚠️ A column that is both spells it `PK/FK`, so the field is split rather
+    than compared whole.
+
+    @purity pure
+    """
+    return [name for name, one in columns_of(entity)
+            if mark in re.split(r'[/,]', one.get('key') or '')]
+
+
+def date_columns_of(entity):
+    """The (dotted) columns of one entity stored as a day or a moment.
+
+    @purity pure
+    """
+    return [name for name, one in columns_of(entity)
+            if one.get('schema', {}).get('$ref') in [DEF + t for t in DAY_TYPES]]
+
+
+def nested_of(entity):
+    """`(dotted column, entity)` for every column that holds rows of another entity.
+
+    @purity pure
+    """
+    out = []
+    for name, column in columns_of(entity):
+        shape = column.get('schema', {})
+        pointed = shape.get('items', {}).get('$ref') if shape.get('type') == 'array' \
+            else shape.get('$ref')
+        held = pointed[len(DEF):] if isinstance(pointed, str) and pointed.startswith(DEF) else None
+        if held in ENTITIES and ENTITIES[held].get('kind') != 'type':
+            out.append((name, held))
     return out
 
 
 def points_at(entity, column):
     """Which entity a foreign key points at, from table T-057.
 
-    ⚠️ The relation names its column in backticks inside its label, which is
-    the only place the manuscript joins the two. `insist` catches the day that
-    stops being unique.
-
     @purity semi-pure-mutable
     """
     found = [one['child'] for one in ERD['relations']
-             if one['parent'] == entity
-             and column in BACKTICKED.findall(one.get('label', {}).get('ja', ''))]
+             if one['parent'] == entity and one.get('fromColumn') == column]
     insist(len(found) == 1,
            'IV-2: table T-057 names %d relation(s) for %s.%s, and the reader '
            'here needs exactly one' % (len(found), entity, column))
     return found[0]
 
 
+def value_at(row, dotted):
+    """The value of a dotted column in one row, or None when a key is absent.
+
+    @purity pure
+    """
+    for part in dotted.split('.'):
+        if not isinstance(row, dict) or part not in row:
+            return None
+        row = row[part]
+    return row
+
+
 def entity_places(document):
     """Every place in the document where rows of one entity sit.
 
-    ⭐ Taken from the container of the ERD, which is where the manuscript says
-    which array holds which entity, and then followed down through the columns
-    that hold rows of another entity (the weak ones).
+    ⭐ Taken from the container of the ERD (the box that lists which key of
+    scheduleData holds which entity), then followed down through the columns
+    that hold rows of another entity. ⭐ The beta leaves an empty list out, so
+    an absent key is no rows.
 
     @purity semi-pure-mutable
     """
@@ -3715,16 +3780,18 @@ def entity_places(document):
         """@purity semi-pure-immutable"""
         rows = value if isinstance(value, list) else [value]
         places.append((entity, path, rows))
-        for row in rows:
-            for column, held in nested_of(entity):
-                descend(held, row[column], '%s[].%s' % (path, column))
+        for column, held in nested_of(entity):
+            inner = []
+            for row in rows:
+                found = value_at(row, column)
+                inner.extend(found if isinstance(found, list)
+                             else [] if found is None else [found])
+            descend(held, inner, '%s[].%s' % (path, column))
 
     boxes = dict((one['id'], one) for one in ERD['container']['boxes'])
-    for _kind, key, entity in boxes['schedule']['entity_rows']:
-        descend(entity, document['schedule'][key], 'schedule.' + key)
-    for box in ERD['container']['boxes']:
-        if 'entity' in box and box['id'] in document:
-            descend(box['entity'], document[box['id']], box['id'])
+    data = document['scheduleData']
+    for _kind, key, entity in boxes['scheduleData']['entity_rows']:
+        descend(entity, data.get(key, []), 'scheduleData.' + key)
     return places
 
 
@@ -3732,10 +3799,7 @@ def calendar_entities():
     """The entities that ARE the document's calendar, however deeply nested.
 
     ⛔ A day the calendar itself declares cannot be tested against the
-    calendar: a shutdown's `fromDate` is by definition NOT a working day, and
-    a check that asked would refuse the document for saying what it means.
-    ⚠️ Read out of erd.json rather than named here, so the day another entity
-    is nested under `Calendar` this reader already knows about it.
+    calendar: a shutdown's `fromDate` is by definition NOT a working day.
 
     @purity semi-pure-mutable
     """
@@ -3753,34 +3817,28 @@ def calendar_entities():
 def document_calendar(document):
     """Whether a day works, read off the DOCUMENT's own calendar (FR-054).
 
-    ⛔ Not off a hard-coded weekday rule and not off this file's own module
-    constants: FR-054 says the working days follow the document's calendar,
-    which is its week days AND its exceptions, and a checker that knew the
-    rule some other way would pass a document whose dates had been moved onto
-    a Saturday or into its own shutdown.
-
-    ⚠️ AT-82's non-recurring predicate is what makes `fromDate`
-    and `toDate` real inclusive days. FR-054 does not expand a REPEATING
-    exception, so one of those closes nothing this reader can count.
+    ⚠️ The one-off predicate of `Exception.type` (erd.json) is what makes
+    `fromDate` and `toDate` real inclusive days. FR-054 does not expand a
+    REPEATING exception, so one of those closes nothing this reader can count.
 
     @purity semi-pure-mutable
     """
-    schedule = document['schedule']
-    resolved = [one for one in schedule['calendars']
-                if one['uid'] == schedule['project']['calendarUid']]
+    data = document['scheduleData']
+    resolved = [one for one in data['calendars']
+                if one['uid'] == data['project'].get('calendarUid')]
     insist(len(resolved) == 1,
-           'IV-17: Project.calendarUid does not resolve to one calendar')
+           'IV-17: project.calendarUid does not resolve to one calendar')
     calendar = resolved[0]
     working = set(day['dayType'] for day in calendar['weekDays']
-                  if day['dayWorking'])
+                  if day.get('dayWorking'))
     shut = set()
-    for one in calendar['exceptions']:
-        if one['dayWorking'] or not is_non_recurring(one):
+    for one in calendar.get('exceptions', []):
+        if one.get('dayWorking') or not is_non_recurring(one):
             continue
         first, last = day_of(one['fromDate']), day_of(one['toDate'])
         insist(first is not None and last is not None,
                'IV-14: the calendar exception %s does not spell two days'
-               % one['name'])
+               % one.get('name'))
         at = first
         while at <= last:
             shut.add(at)
@@ -3808,18 +3866,24 @@ def check_keys_and_references(document):
         primary = columns_keyed(entity, 'PK')
         for column in primary:
             for row in rows:
-                known.setdefault((entity, column), set()).add(row[column])
+                known.setdefault((entity, column), set()).add(value_at(row, column))
     marked = 0
     for entity, path, rows in places:
         for column in columns_keyed(entity, 'PK'):
             marked += 1
             seen = set()
             for row in rows:
-                insist(row[column] not in seen,
+                value = value_at(row, column)
+                insist(value not in seen,
                        'IV-1: %s.%s repeats the value %s inside %s'
-                       % (entity, column, row[column], path))
-                seen.add(row[column])
+                       % (entity, column, value, path))
+                seen.add(value)
         for column in columns_keyed(entity, 'FK'):
+            if not any(one['parent'] == entity and one.get('fromColumn') == column
+                       for one in ERD['relations']):
+                # ⭐ A passthrough list's preceding* uid points at a row of
+                # the list beside it; table T-057 draws no relation for it.
+                continue
             target = points_at(entity, column)
             wanted = columns_keyed(target, 'PK')
             insist(len(wanted) == 1,
@@ -3827,15 +3891,17 @@ def check_keys_and_references(document):
                    'needs exactly one to point at' % (target, len(wanted)))
             among = known.get((target, wanted[0]), set())
             for row in rows:
-                insist(row[column] is None or row[column] in among,
+                value = value_at(row, column)
+                insist(value is None or value in among,
                        'IV-2: %s.%s in %s points at %s, which is not in the '
-                       'document' % (entity, column, path, row[column]))
+                       'document' % (entity, column, path, value))
         for column in date_columns_of(entity):
             marked += 1
             for row in rows:
-                check_day(entity, column, row[column],
+                check_day(entity, column, value_at(row, column),
                           None if entity in declared else works)
-    insist(marked >= 30,
+    # CR-851: the beta erd.json marks 8 primary keys and 17 day columns.
+    insist(marked >= 25,
            'IV-1 and IV-14: only %d marked column(s) were read out of the '
            'manuscript, so the reader has stopped finding them' % marked)
 
@@ -3845,24 +3911,24 @@ SPELLED_DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 # interpret, so a reader has to accept one -- and has to accept ONLY one.
 SPELLED_TIME = re.compile(r'^\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$')
 
-# `Exception.recurrenceKind` (erd.json, AT-82): 9 is "no recurrence", 1 is
-# daily; a daily row with no `Period` (or a `Period` of 1) is its range.
+# `Exception.type` (erd.json): 9 is "no recurrence", 1 is daily; a daily
+# row with no `period` (or a `period` of 1) is its range.
 NO_RECURRENCE = 9
 DAILY_RECURRENCE_KIND = 1
 
 
 def is_non_recurring(exception):
-    """AT-82's predicate: 9 or empty, or 1 with no `Period` or a `Period` of 1.
+    """The one-off predicate of `Exception.type` (erd.json): type 9, no type,
+    or type 1 with period 1 or no period.
 
     @purity pure
     """
-    kind = exception['recurrenceKind']
+    kind = exception.get('type')
     if kind is None or kind == NO_RECURRENCE:
         return True
     if kind != DAILY_RECURRENCE_KIND:
         return False
-    period = str(exception['carry'].get('Period', '')).strip()
-    return period == '' or float(period) == 1
+    return exception.get('period') in (None, 1)
 
 
 def day_of(value):
@@ -4064,36 +4130,34 @@ def check_settings_bounds(settings):
            'the manuscript, and it states far more than that' % read)
 
 
-def check_invariants(document, settings):
-    """Table T-220, IV-1 .. IV-17 and IV-23. Refuse to write a document that breaks one.
+def check_invariants(document):
+    """Table T-220 over the BETA document. Refuse to write one that breaks it.
 
-    ⚠️ What is NOT here: every condition that one column settles on its own.
-    The preamble of table T-220 says the generated schema already enforces the
-    type of a column, whether it may be `null`, the length of a string, the
-    range of a number and any spelled enumeration, and the note under the
-    table forbids (MUST NOT) writing a condition that one column settles on
-    its own into that table at all, because it would then be held twice. The
-    document is
-    put through that schema by the tests (`validateDocument` in
-    tests/fixtures/grs-document.ts), which is where those belong.
+    ⚠️ What is NOT here: every condition that one column settles on its own --
+    the generated schema enforces those, and `check_schema` runs it. ⭐ IV-6
+    (one task group per task), IV-23 (one look per task) and IV-8 (a name or
+    a task to take it from) are gone with CR-851: a beta task holds its
+    `grs.taskGroupId` and `grs.style` itself, so the schema settles the first
+    two, and a beta task group may go without a name (erd.json, TaskGroup.name).
 
     @purity semi-pure-mutable
     """
-    schedule = document['schedule']
-    tasks = schedule['tasks']
-    groups = schedule['taskGroups']
+    data = document['scheduleData']
+    settings = document.get('documentSettings', {})
+    tasks = data.get('tasks', [])
+    groups = data.get('taskGroups', [])
 
     check_keys_and_references(document)
 
     task_uids = set(one['uid'] for one in tasks)
     group_ids = set(one['id'] for one in groups)
 
-    for pinned in settings['pinnedTaskGroupIds']:
+    for pinned in settings.get('pinnedTaskGroupIds', []):
         insist(pinned in group_ids,
-               'IV-3: a pinned task group points at %s, which is not a TaskGroup'
+               'IV-3: a pinned task group points at %s, which is not a task group'
                % pinned)
 
-    parent_of = dict((task['uid'], task['parentTaskUid']) for task in tasks)
+    parent_of = dict((task['uid'], task.get('parentTaskUid')) for task in tasks)
     for uid in task_uids:
         seen = set()
         at = uid
@@ -4102,96 +4166,61 @@ def check_invariants(document, settings):
             seen.add(at)
             at = parent_of[at]
 
-    above = dict((group['id'], group['parentId']) for group in groups)
+    above = dict((group['id'], group.get('parentTaskGroupId')) for group in groups)
+    cap = constant('maxGroupDepth')
     for group in groups:
-        # ⛔ A CYCLE IS A REFUSAL, NOT A HANG. This walk had no memory, so a
-        # `parentId` cycle ran until something killed the process -- no
-        # refusal, no message, no file, and nothing to tell the reader which
-        # of the two faults it was. IV-4 above already keeps its own `seen`
-        # for the same reason.
-        depth, at, seen = 1, group['parentId'], set([group['id']])
+        # ⛔ A CYCLE IS A REFUSAL, NOT A HANG.
+        depth, at, seen = 1, group.get('parentTaskGroupId'), set([group['id']])
         while at is not None:
             insist(at not in seen,
-                   'IV-5: the task groups above %s are a cycle' % group['name'])
+                   'IV-5: the task groups above %s are a cycle' % group.get('name'))
             seen.add(at)
             depth += 1
             at = above[at]
-        cap = constant('maxGroupDepth')
         insist(depth <= cap,
                'IV-5: the task group %s sits %d deep, over the cap of %d'
-               % (group['name'], depth, cap))
+               % (group.get('name'), depth, cap))
 
-    held = {}
-    for member in schedule['taskGroupMembers']:
-        held[member['taskUid']] = held.get(member['taskUid'], 0) + 1
-    for uid in task_uids:
-        insist(held.get(uid, 0) == 1,
-               'IV-6: the task %d is named by %d TaskGroupMembers, and each '
-               'task is named by exactly one' % (uid, held.get(uid, 0)))
-
-    pointed = {}
-    for visual in schedule['taskVisuals']:
-        pointed[visual['taskUid']] = pointed.get(visual['taskUid'], 0) + 1
-    for uid in task_uids:
-        insist(pointed.get(uid, 0) == 1,
-               'IV-23: the task %d is pointed at by %d TaskVisuals, and each '
-               'task is pointed at by exactly one' % (uid, pointed.get(uid, 0)))
-
-    insist(len(schedule['calendars']) >= 1, 'IV-7: the document has no calendar')
-    # ⚠️ `check_keys_and_references` has already resolved the same calendar
-    # (IV-17's first half) in order to read the days IV-14 measures against;
-    # what is left here is the half it does not need -- that the resolved
-    # calendar works at least one of the seven days.
-    resolved = [one for one in schedule['calendars']
-                if one['uid'] == schedule['project']['calendarUid']]
+    insist(len(data.get('calendars', [])) >= 1, 'IV-7: the document has no calendar')
+    resolved = [one for one in data['calendars']
+                if one['uid'] == data['project'].get('calendarUid')]
     insist(len(resolved) == 1,
-           'IV-17: Project.calendarUid does not resolve to one calendar')
-    working = [day for day in resolved[0]['weekDays'] if day['dayWorking']]
-    insist(working,
+           'IV-17: project.calendarUid does not resolve to one calendar')
+    insist([day for day in resolved[0]['weekDays'] if day.get('dayWorking')],
            'IV-17: the document calendar works none of the seven days')
 
-    for group in groups:
-        insist(group['name'] is not None
-               or group['derivedFromTaskUid'] is not None,
-               'IV-8: a task group has neither a name nor a task to take one from')
-
-    for visual in schedule['taskVisuals']:
-        insist(not (visual['fillColor'] == 'transparent'
-                    and visual['strokeColor'] == 'transparent'),
-               'IV-9: the task %d is transparent inside and out'
-               % visual['taskUid'])
-
     for task in tasks:
-        # ⛔ T-220 SCOPES IV-10 TO TASKS THAT HOLD BOTH DATES, and this
-        # compared them unguarded -- so it crashed on a document the row
-        # explicitly excludes, one line before IV-11 could ever run. IV-11's
-        # message was dead code because of it.
-        if task['start'] is not None and task['finish'] is not None:
+        style = task['grs']['style']
+        insist(any(painted(style.get(side)) for side in ('fill', 'stroke')),
+               'IV-9: the task %d is transparent inside and out' % task['uid'])
+        if task.get('start') is not None and task.get('finish') is not None:
             insist(day_of(task['start']) <= day_of(task['finish']),
                    'IV-10: %s finishes before it starts' % task['name'])
-        fades = [task['fadeInDays'], task['fadeOutDays']]
-        if any(one is not None for one in fades):
-            insist(task['finish'] is not None,
-                   'IV-11: %s fades and has no finish' % task['name'])
+        slopes = [task['grs'].get('startSlopeCalendarDays'),
+                  task['grs'].get('finishSlopeCalendarDays')]
+        if any(one is not None for one in slopes):
+            insist(task.get('finish') is not None,
+                   'IV-11: %s slopes and has no finish' % task['name'])
             span = (day_of(task['finish']) - day_of(task['start'])).days
-            insist(sum(one or 0 for one in fades) <= span,
-                   'IV-12: %s fades for more days than it runs' % task['name'])
+            insist(sum(one or 0 for one in slopes) <= span,
+                   'IV-12: %s slopes for more days than it runs' % task['name'])
 
-    # ⛔ IV-13 IS NOT HERE, AND THAT IS THE POINT. The preamble of table T-220
-    # says the generated schema already enforces the type of a column, whether
-    # it may be `null` and which keys an object must carry -- and that the
-    # answer to a gap is to fix the manuscript so the SCHEMA enforces it, not
-    # to hold the condition twice. `documentSettings.dualCursor` in
-    # docs/spec/_source/grs-document.schema.json is typed `["object", "null"]`
-    # with both `cursorADate` and `cursorBDate` required and both typed `"string"`, which
-    # is the whole of IV-13. `check_schema` below runs that schema over this
-    # document, so the condition is enforced -- once.
-
-    for origin in schedule['taskOrigins']:
-        insist(origin['lastSeenImportSequence'] <= schedule['project']['importSequence'],
-               'IV-15: a task origin has been seen after the last import')
+    count = data.get('mspdiImportCount', 0)
+    for task in tasks:
+        origin = task['grs'].get('importOrigin')
+        if origin is not None:
+            insist(origin['mspdiImportCountWhenLastIncluded'] <= count,
+                   'IV-15: a task origin has been seen after the last import')
 
     check_settings_bounds(settings)
+
+
+def painted(side):
+    """Whether one side of a style (fill or stroke) shows at all.
+
+    @purity pure
+    """
+    return isinstance(side, dict) and side.get('opacityPercent', 100) > 0
 
 
 def strings_in(node, path, out):
@@ -4213,7 +4242,7 @@ def strings_in(node, path, out):
     return out
 
 
-def declared_strings(settings):
+def declared_strings(settings, schema):
     """Every word this generator is allowed to put in the document.
 
     ⛔ BUILT FROM THE DECLARATIONS, NEVER FROM THE ARTIFACT. A set read back
@@ -4255,7 +4284,31 @@ def declared_strings(settings):
     # ⭐ The presentation values are the manuscript's own words, arriving
     # through the block tools/generate_entity_types.py writes.
     said.update(one for _path, one in strings_in(settings, 'settings', []))
+    # ⭐ CR-851: the words the GRS JSON schema itself spells (an enum or a
+    # const) are the format's vocabulary, never free text -- the converter
+    # writes them (`dumbbell`, `theme`, `sameAsScheduleData` ...).
+    said.update(schema_words(schema))
     return said
+
+
+def schema_words(node):
+    """Every string an `enum` or a `const` of the schema spells.
+
+    @purity pure
+    """
+    out = set()
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == 'enum' and isinstance(value, list):
+                out.update(one for one in value if isinstance(one, str))
+            elif key == 'const' and isinstance(value, str):
+                out.add(value)
+            else:
+                out.update(schema_words(value))
+    elif isinstance(node, list):
+        for value in node:
+            out.update(schema_words(value))
+    return out
 
 
 def tree_labels(tree):
@@ -4270,7 +4323,7 @@ def tree_labels(tree):
     return out
 
 
-def check_neutrality(document, settings):
+def check_neutrality(document):
     """FR-027 -- every readable word came from this generator's vocabulary.
 
     ⛔ FR-027 requires the template to be written in words that presume no
@@ -4286,7 +4339,8 @@ def check_neutrality(document, settings):
 
     @purity semi-pure-mutable
     """
-    said = declared_strings(settings)
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    said = declared_strings(document.get('documentSettings', {}), schema)
     strange = []
     for path, value in strings_in(document, 'document', []):
         if value in said:
@@ -4328,6 +4382,9 @@ SCHEMA_READ = frozenset((
     'type', 'properties', 'required', 'additionalProperties', 'items',
     'enum', 'minimum', 'maximum', 'minLength', 'maxLength', 'format', '$ref',
     'pattern', 'const', 'maxItems',
+    # CR-851: the beta schema states its variants and bounds with these.
+    'allOf', 'anyOf', 'oneOf', 'not', 'if', 'then', 'else', 'minItems',
+    'minProperties', 'exclusiveMinimum', 'exclusiveMaximum',
 ))
 # Words a subschema may carry that say nothing about whether a value is valid.
 # ⚠️ `$defs` is among them because it holds subschemas nothing is measured
@@ -4343,6 +4400,31 @@ SCHEMA_TYPES = {
 
 SPELLED_UUID = re.compile(
     r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+
+
+def variant_faults(value, shape, defs, path):
+    """The faults of allOf / anyOf / oneOf / not / if-then-else (CR-851).
+
+    @purity semi-pure-mutable
+    """
+    out = []
+    for one in shape.get('allOf', ()):
+        out.extend(schema_faults(value, one, defs, path))
+    if 'anyOf' in shape and all(schema_faults(value, one, defs, path)
+                                for one in shape['anyOf']):
+        out.append('%s fits none of the anyOf branches' % path)
+    if 'oneOf' in shape:
+        fits = sum(1 for one in shape['oneOf']
+                   if not schema_faults(value, one, defs, path))
+        if fits != 1:
+            out.append('%s fits %d of the oneOf branches, not 1' % (path, fits))
+    if 'not' in shape and not schema_faults(value, shape['not'], defs, path):
+        out.append('%s fits the schema it must not fit' % path)
+    if 'if' in shape:
+        branch = 'else' if schema_faults(value, shape['if'], defs, path) else 'then'
+        if branch in shape:
+            out.extend(schema_faults(value, shape[branch], defs, path))
+    return out
 
 
 def schema_types_of(shape):
@@ -4376,8 +4458,15 @@ def schema_faults(value, shape, defs, path):
         insist(pointed.startswith('#/$defs/'),
                'the GRS JSON schema points at %s, which this reader cannot '
                'follow' % pointed)
-        return schema_faults(value, defs[pointed[len('#/$defs/'):]], defs, path)
-    out = []
+        # CR-851: a pointer may walk on inside a definition
+        # (#/$defs/ShapeStyle/properties/fill).
+        target = defs
+        for part in pointed[len('#/$defs/'):].split('/'):
+            target = target[part]
+        rest = dict((key, one) for key, one in shape.items() if key != '$ref')
+        return (schema_faults(value, target, defs, path)
+                + (schema_faults(value, rest, defs, path) if rest else []))
+    out = variant_faults(value, shape, defs, path)
     named = schema_types_of(shape)
     if named is not None:
         wanted = tuple(SCHEMA_TYPES[one] for one in named)
@@ -4430,6 +4519,18 @@ def schema_faults(value, shape, defs, path):
             if key in value:
                 out.extend(schema_faults(value[key], nested, defs,
                                          '%s.%s' % (path, key)))
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if 'exclusiveMinimum' in shape and value <= shape['exclusiveMinimum']:
+            out.append('%s is %s, not over the schema exclusiveMinimum %s'
+                       % (path, value, shape['exclusiveMinimum']))
+        if 'exclusiveMaximum' in shape and value >= shape['exclusiveMaximum']:
+            out.append('%s is %s, not under the schema exclusiveMaximum %s'
+                       % (path, value, shape['exclusiveMaximum']))
+    if isinstance(value, dict) and len(value) < shape.get('minProperties', 0):
+        out.append('%s holds fewer keys than the schema minProperties' % path)
+    if isinstance(value, list) and len(value) < shape.get('minItems', 0):
+        out.append('%s holds %d items, under the schema minItems %d'
+                   % (path, len(value), shape['minItems']))
     if isinstance(value, list) and 'maxItems' in shape and len(value) > shape['maxItems']:
         out.append('%s holds %d items, over the schema maxItems %d'
                    % (path, len(value), shape['maxItems']))
@@ -4467,32 +4568,10 @@ def check_schema(document):
                            why.message) for why in told[:12])))
 
 
-def assert_settings_complete(settings):
-    """Refuse to write a document the GRS JSON schema would reject.
-
-    ⛔ FR-024 makes every presentation key mandatory, and FR-027 wants this
-    file to pass the same validator the import path uses. So a missing key is
-    not something to paper over with a literal: writing the number here would
-    put a second copy of a specified value in the tree, which rule 03 of
-    docs/development-rules forbids and CR-175 and CR-178 exist to undo.
-
-    ⭐ The way out is the one the user already ruled on (CR-175): widen the
-    generator's reach so docs/spec/_source/settings.json states the value
-    machine readably, and it arrives here on its own.
-
-    @purity semi-pure-mutable
-    """
-    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
-    wanted = schema['properties']['documentSettings']['required']
-    missing = [key for key in wanted if key not in settings]
-    if missing:
-        sys.exit(
-            'generate_startup_template: %d presentation value(s) are not stated\n'
-            '  machine readably by docs/spec/_source/settings.json, so the\n'
-            '  template cannot be written without copying them:\n'
-            '    %s\n'
-            '  ⛔ Do not write them here. Widen the manuscript instead (CR-175).'
-            % (len(missing), '\n    '.join(missing)))
+# ⛔ assert_settings_complete is gone with CR-851: FR-024's "every
+# presentation key is mandatory" was the alpha shape. A beta documentSettings
+# key is optional and the generated schema states its default; the converter
+# writes the keys from the defaults the builder hands it.
 
 
 # ---------------------------------------------------------------------------
@@ -4505,7 +4584,6 @@ def build():
     @purity semi-pure-mutable
     """
     settings = settings_defaults()
-    assert_settings_complete(settings)
     built = Builder(settings)
     insist(len(built.rows) == WANTED_TASK_GROUPS,
            'TP-5: the tree holds %d task groups, and table T-226 asks for %d'
@@ -4553,15 +4631,14 @@ def build():
     check_reach(built)
     check_rollup_reading(built)
 
-    hue = manuscript_number('S-73')
+    hue = generate_theme_hue_roster.default_hue_angle()
     # ⛔ No "$comment" banner rides in this file, and that is deliberate. The
     # GRS JSON schema closes its root with additionalProperties:false, so a
     # banner would make the template fail the very validator FR-027 wants it
     # to pass. The back-pointer lives in this generator and in
     # `npm run gen:check`, which fails the moment the artifact drifts.
-    document = {
+    alpha = {
         '$schema': SCHEMA_ADDRESS,
-        'schemaVersion': SCHEMA_VERSION,
         'schedule': {
             'project': built.project(status_at, hue),
             'calendars': [built.calendar()],
@@ -4576,7 +4653,8 @@ def build():
             'taskOrigins': [],
             'baselineTasks': [],
         },
-        'documentSettings': settings,
+        # CR-851: the beta settings are set by beta_of, not converted.
+        'documentSettings': {},
         'documentStamp': {
             # FR-063: the two instants say WHICH document this is, never which
             # is newer. A template nobody has edited has one instant for both.
@@ -4590,8 +4668,9 @@ def build():
         },
         'changeLog': [],
     }
-    check_invariants(document, settings)
-    check_neutrality(document, settings)
+    document = beta_of(alpha, settings)
+    check_invariants(document)
+    check_neutrality(document)
     # ⛔ LAST, AND NOT OPTIONAL. FR-027 keeps the template as bundled GRS JSON
     # for exactly one stated reason -- that the same validator FR-023 uses can
     # be pointed at it -- and until now nothing ever pointed it.
@@ -4599,17 +4678,69 @@ def build():
     return document
 
 
-def nullable_project_columns():
-    """The `Project` columns table T-058 lets be null, read from erd.json.
+def beta_of(alpha, settings):
+    """The beta document the converter makes of an alpha one (CR-851 4.1),
+    with the beta presentation values `settings` as its documentSettings.
 
-    @purity semi-pure-mutable
+    ⭐ The settings are NOT converted: SETTINGS_DEFAULTS already holds the
+    beta keys and the manuscript's defaults, so they are written as they are,
+    in the order the generated schema lists them (settings.json
+    documentSettings.keys, JDG-3715). A key the manuscript states no default
+    for is left out, the way the beta writes "no value".
+
+    ⛔ Refused rather than written when the converter refuses, or when it
+    notes a value it had to change: the builder is meant to hand it a document
+    it converts as it stands.
+    ⭐ The alpha version the converter asks for is the converter's own
+    (ALPHA_SCHEMA_VERSION), so it is not typed here.
+
+    @purity non-pure
     """
-    erd = json.load(io.open(ERD_JSON, encoding='utf-8'))
-    project = [one for one in erd['entities'] if one.get('name') == 'Project']
-    insist(len(project) == 1, 'erd.json holds no single Project entity')
-    # The nullable cell reads U+53EF ("may be null") for exactly those columns.
-    return set(column['name'] for column in project[0]['columns']
-               if column.get('nullable') == '\u53ef')
+    script = ("import { readFileSync } from 'node:fs';"
+              "import { pathToFileURL } from 'node:url';"
+              "const [mod, version] = process.argv.slice(1);"
+              "const { convertAlphaToBeta, ALPHA_SCHEMA_VERSION } ="
+              " await import(pathToFileURL(mod).href);"
+              "const alpha = { ...JSON.parse(readFileSync(0, 'utf8')),"
+              " schemaVersion: ALPHA_SCHEMA_VERSION };"
+              "process.stdout.write(JSON.stringify(convertAlphaToBeta(alpha, version)));")
+    try:
+        ran = subprocess.run(
+            ['node', '--input-type=module', '-e', script, CONVERTER, SCHEMA_VERSION],
+            input=json.dumps(alpha, ensure_ascii=False).encode('utf-8'),
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    except OSError as why:
+        sys.exit('generate_startup_template: node is needed to run %s: %s'
+                 % (os.path.relpath(CONVERTER, ROOT), why))
+    insist(ran.returncode == 0,
+           'the alpha-to-beta converter failed: %s'
+           % ran.stderr.decode('utf-8', 'replace').strip()[:600])
+    told = json.loads(ran.stdout.decode('utf-8'))
+    insist(told.get('ok') is True,
+           'the alpha-to-beta converter refuses the document (%s): %s'
+           % (told.get('reason'), told.get('message')))
+    insist(not told.get('notes'),
+           'the alpha-to-beta converter changed values of the document:\n    %s'
+           % '\n    '.join(told.get('notes') or []))
+    beta = told['beta']
+    shape = json.load(io.open(SCHEMA, encoding='utf-8'))['properties']['documentSettings']
+    beta['documentSettings'] = ordered_like(settings, shape)
+    return beta
+
+
+def ordered_like(value, shape):
+    """An object with its keys in the order a schema's properties list them.
+
+    @purity pure
+    """
+    if not isinstance(value, dict):
+        return value
+    held = shape.get('properties', {})
+    insist(all(key in held for key in value),
+           'documentSettings carries %s, which the schema does not know'
+           % ', '.join(sorted(key for key in value if key not in held)))
+    return dict((key, ordered_like(value[key], held[key])) for key in held
+                if key in value)
 
 
 def empty_document():
@@ -4621,11 +4752,14 @@ def empty_document():
     @purity semi-pure-mutable
     """
     settings = settings_defaults()
-    assert_settings_complete(settings)
     built = Builder(settings)
-    project = built.project(0, manuscript_number('S-73'))
-    for column in nullable_project_columns():
-        project[column] = None
+    whole = built.project(0, generate_theme_hue_roster.default_hue_angle())
+    # BK-4: only the columns it names carry a value; the rest are empty, which
+    # the beta writes by leaving the key out.
+    project = dict((column, None) for column in whole)
+    for column in ('themeHue', 'parentTaskProgressToleranceDays',
+                   'scheduleDataTimeZone'):
+        project[column] = whole[column]
     # BK-4: calendarUid points at BK-3's calendar; the other non-null columns
     # take the values that row names.
     project['calendarUid'] = 1
@@ -4641,9 +4775,8 @@ def empty_document():
     calendar = built.calendar()
     # BK-3: the working days of S-106 and the exceptions of S-107.
     calendar['exceptions'] = list(CALENDAR_VALUES['S-107'])
-    document = {
+    alpha = {
         '$schema': SCHEMA_ADDRESS,
-        'schemaVersion': SCHEMA_VERSION,
         'schedule': {
             'project': project,
             'calendars': [calendar],
@@ -4658,7 +4791,8 @@ def empty_document():
             'taskOrigins': [],
             'baselineTasks': [],
         },
-        'documentSettings': settings,
+        # CR-851: the beta settings are set by beta_of, not converted.
+        'documentSettings': {},
         # BK-6: the replacement (RD-7) advances these; fileSavedAt stays empty.
         'documentStamp': {
             'scheduleUpdatedAt': STAMPED_AT,
@@ -4668,6 +4802,7 @@ def empty_document():
         },
         'changeLog': [],
     }
+    document = beta_of(alpha, settings)
     check_schema(document)
     return document
 
@@ -4678,7 +4813,7 @@ def sample_document(document):
     @purity semi-pure-mutable
     """
     sample = copy.deepcopy(document)
-    sample['schedule']['project']['title'] = SAMPLE_TITLE
+    sample['scheduleData']['project']['title'] = SAMPLE_TITLE
     check_schema(sample)
     return sample
 
@@ -4727,8 +4862,8 @@ def main():
         sys.stdout.write('OK       the startup template and the %d file(s) '
                          'beside it match their manuscript (%d task group(s), %d task(s))\n'
                          % (len(wanted) - 1,
-                            len(document['schedule']['taskGroups']),
-                            len(document['schedule']['tasks'])))
+                            len(document['scheduleData']['taskGroups']),
+                            len(document['scheduleData']['tasks'])))
         return 0
     for path, text in wanted:
         io.open(path, 'w', encoding='utf-8', newline='\n').write(text)

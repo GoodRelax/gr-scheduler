@@ -405,7 +405,7 @@ describe('FR-012: reading GRS JSON counts the stored completion again from the i
 // Spec: AT-158, AT-159, CM-39, EX-1
 describe('CM-39 then MSPDI: the set an edit wrote is exported on the weekdays and the working exception that took it', () => {
   const edited = editCalendar(documentWith({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, [taskRow(1, {})]), {
-    kind: 'setCalendar',
+    kind: 'replaceCalendarRules',
     workingTimes: spansOf(['07:00', '11:00'], ['12:00', '16:00']),
     exceptions: [exceptionOf(1, JAN_SATURDAY, JAN_SATURDAY, true)],
   })

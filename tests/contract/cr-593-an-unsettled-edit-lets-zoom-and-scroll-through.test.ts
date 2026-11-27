@@ -135,7 +135,7 @@ function passesAsWhenCalm(commands: readonly DocumentCommand[]): void {
   expect(held.history, WS_2_UNTOUCHED).toEqual(EMPTY_HISTORY)
 }
 
-const EDITING_REFUSAL = { ok: false, refusal: { step: 'WS-2', reason: 'editingInPlace' } }
+const EDITING_REFUSAL = { ok: false, refusal: { step: 'WS-2', reason: 'inPlaceEditInProgress' } }
 
 describe(`T-067 WS-2 "${WS_2_EXEMPT}"`, () => {
   it('[setZoom] passes while an edit in place is unsettled', () => {
@@ -177,8 +177,8 @@ describe(`T-067 WS-2 "${WS_2_REFUSES}" -- AG-9 "${AG_9_EDITING}" still holds for
 
 describe(`T-067 WS-2 "${WS_2_REFUSES}" -- the exemption belongs to the unsettled edit only`, () => {
   it.each([
-    ['a gesture in flight (RS-7)', GESTURE, 'gestureInFlight'],
-    ['notice delivery (RS-9)', DELIVERING, 'deliveringNotices'],
+    ['a gesture in flight (RS-7)', GESTURE, 'dragInProgress'],
+    ['notice delivery (RS-9)', DELIVERING, 'noticeDeliveryInProgress'],
   ] as const)('%s still refuses [setZoom] and [setZoom, setScrollPosition]', (_name, moment, reason) => {
     expect(planOf([ZOOM], CALM).ok, 'premise').toBe(true)
     expect(planOf([ZOOM], moment)).toEqual({ ok: false, refusal: { step: 'WS-2', reason } })

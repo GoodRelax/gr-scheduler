@@ -9,29 +9,22 @@ import {
   clampedSettings,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import {
-  compareDays,
-  dayOf,
-  lastDayForLength,
-  textOfDayEnd,
-  textOfDayStart,
-  textOfFinishSide,
-  workingCalendarOf,
-} from '../../entity/document-model/schedule/schedule'
-import { recountedPercentComplete, tableViewsKeptIn } from '../../use-case/edit-document/edit-document'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { recountedPercentComplete, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
 import {
   collectSchemaFaults,
-  collectionNamesOfEntity,
+  inSchemaOrder,
   isMissingKeyFault,
   isUnknownKeyFault,
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { isObject, mspdiVersionOfCarried, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { isObject, rowsInTreeOrder, withoutLeadingByteOrderMark } from './mspdi-codec'
 
 export type { JsonFault } from './grs-json-schema'
 
-export type JsonRefusalReason = 'RS-25' | 'RS-64'
+// Spec: T-233, FR-073
+export type JsonRefusalReason = 'RS-25' | 'RS-64' | 'RS-91'
 
 export type FormatVersionReading = 'notCompared' | 'known' | 'newerThanKnown'
 
@@ -39,25 +32,41 @@ const SCHEMA_REFUSAL_REASON: JsonRefusalReason = 'RS-25'
 
 const NEWER_SCHEMA_REFUSAL_REASON: JsonRefusalReason = 'RS-64'
 
+const OLDER_FORMAT_REFUSAL_REASON: JsonRefusalReason = 'RS-91'
+
 const SETTINGS_GROUP = 'documentSettings'
 
 const SCHEMA_ADDRESS_KEY = '$schema'
+
+const VERSION_KEY = 'schemaVersionUtc'
+
+const ALPHA_VERSION_KEY = 'schemaVersion'
+
+// Spec: AT-20
+const GREATEST_UID = 2147483647
 
 export type JsonDecoding =
   | {
       readonly ok: true
       readonly document: Document
       readonly clampedCount: number
-      // Spec: FR-012, RS-52
       readonly recountedCount: number
       readonly formatVersion: FormatVersionReading
       readonly unreadColumns: readonly string[]
+      // Why: the codec only tells the absence; the caller picks the depth as Zoom to Fit does.
+      readonly isAutomaticallyShownDepthAbsent: boolean
+      readonly isUidLimitReached: boolean
     }
   | {
       readonly ok: false
       readonly reason: JsonRefusalReason
       readonly faults: readonly JsonFault[]
     }
+
+export interface WrittenVersions {
+  readonly schemaVersionUtc: string
+  readonly buildVersionUtc?: string
+}
 
 /** @purity pure */
 function unescapedSegment(segment: string): string {
@@ -174,183 +183,41 @@ function sortedFaults(parsed: unknown, faults: readonly JsonFault[], isNewer: bo
 }
 
 /** @purity pure */
+function declaredVersionOf(parsed: unknown): string {
+  const declared = isObject(parsed) ? parsed[VERSION_KEY] : undefined
+  return typeof declared === 'string' ? declared : ''
+}
+
+/** @purity pure */
 function formatVersionReading(
-  schemaVersion: string,
+  schemaVersionUtc: string,
   greatestKnownSchemaVersion: string | undefined,
 ): FormatVersionReading {
   if (greatestKnownSchemaVersion === undefined) return 'notCompared'
-  return schemaVersion > greatestKnownSchemaVersion ? 'newerThanKnown' : 'known'
+  return schemaVersionUtc > greatestKnownSchemaVersion ? 'newerThanKnown' : 'known'
 }
 
-// Spec: FR-024
+// Spec: FR-073
 /** @purity pure */
-function withOwnSchemaVersion(parsed: unknown, greatestKnownSchemaVersion: string | undefined): unknown {
-  if (greatestKnownSchemaVersion === undefined || !isObject(parsed)) return parsed
-  return { ...parsed, schemaVersion: greatestKnownSchemaVersion }
-}
-
-interface OlderActualShape {
-  readonly shaped: unknown
-  readonly lengthByTaskIndex: ReadonlyMap<number, unknown>
-}
-
-// Spec: FR-011, FR-073
-/** @purity pure */
-function withStopInPlaceOfActualDuration(parsed: unknown): OlderActualShape {
-  const lengthByTaskIndex = new Map<number, unknown>()
-  const schedule = isObject(parsed) ? parsed['schedule'] : undefined
-  const tasks = isObject(schedule) ? schedule['tasks'] : undefined
-  if (!isObject(parsed) || !isObject(schedule) || !Array.isArray(tasks)) {
-    return { shaped: parsed, lengthByTaskIndex }
+function olderFormatFaults(parsed: unknown, greatestKnownSchemaVersion: string | undefined): JsonFault[] {
+  if (!isObject(parsed)) return []
+  if (Object.hasOwn(parsed, ALPHA_VERSION_KEY)) {
+    return [jsonFault(`/${ALPHA_VERSION_KEY}`, 'is the version key of an alpha document; convert the file first')]
   }
-  const shapedTasks = tasks.map((task: unknown, index: number): unknown => {
-    if (!isObject(task) || !('actualDuration' in task) || 'stop' in task) return task
-    lengthByTaskIndex.set(index, task['actualDuration'])
-    return Object.fromEntries(Object.entries(task).map(([key, value]): [string, unknown] =>
-      key === 'actualDuration' ? ['stop', null] : [key, value]))
-  })
-  if (lengthByTaskIndex.size === 0) return { shaped: parsed, lengthByTaskIndex }
-  return { shaped: { ...parsed, schedule: { ...schedule, tasks: shapedTasks } }, lengthByTaskIndex }
+  const declared = parsed[VERSION_KEY]
+  if (greatestKnownSchemaVersion === undefined || typeof declared !== 'string') return []
+  if (declared >= greatestKnownSchemaVersion) return []
+  return [jsonFault(`/${VERSION_KEY}`, `is older than ${greatestKnownSchemaVersion}, the version this GRS reads`)]
 }
 
-// Spec: FR-073, GP-1
-// Why: GP-1's edit group is ungated, so any task group without it is open to anyone. The task group's tree
-// state (AT-153) is never filled: an older document is not read over (JDG-601).
+// Spec: FR-024, DR-4
 /** @purity pure */
-function withTaskGroupColumnsOfAnOlderVersion(parsed: unknown): unknown {
-  const schedule = isObject(parsed) ? parsed['schedule'] : undefined
-  const taskGroups = isObject(schedule) ? schedule['taskGroups'] : undefined
-  if (!isObject(parsed) || !isObject(schedule) || !Array.isArray(taskGroups)) return parsed
-  const wants = (taskGroup: unknown): boolean => isObject(taskGroup) && !('editPermission' in taskGroup)
-  if (!taskGroups.some(wants)) return parsed
-  const shapedTaskGroups = taskGroups.map((taskGroup: unknown): unknown =>
-    !isObject(taskGroup) || 'editPermission' in taskGroup ? taskGroup : { ...taskGroup, editPermission: null })
-  return { ...parsed, schedule: { ...schedule, taskGroups: shapedTaskGroups } }
-}
-
-// Spec: AT-145, AT-146, AT-147, AT-148, AT-149, AT-150, AT-151, AT-152, AT-168
-const ANNOTATION_LOOK_COLUMNS: readonly { readonly collection: string; readonly keys: readonly string[] }[] = [
-  { collection: 'highlightBoxes', keys: ['strokeWidthPx', 'fillColor', 'fillTransparencyPercent'] },
-  {
-    collection: 'commentBoxes',
-    keys: ['strokeColor', 'strokeWidthPx', 'fillColor', 'fillTransparencyPercent', 'textColor', 'fontSizePx'],
-  },
-]
-
-// Spec: FR-019, CP-20
-// Why: not gated by schemaVersion and not told: null draws what a box drew before the columns existed, so no
-// document of any version looks different and the reader has nothing to correct.
-/** @purity pure */
-function withAnnotationLookColumns(parsed: unknown): unknown {
-  const schedule = isObject(parsed) ? parsed['schedule'] : undefined
-  if (!isObject(parsed) || !isObject(schedule)) return parsed
-  let changedSchedule = schedule
-  for (const { collection, keys } of ANNOTATION_LOOK_COLUMNS) {
-    const rows = schedule[collection]
-    const lacks = (row: unknown): boolean => isObject(row) && keys.some((key) => !(key in row))
-    if (!Array.isArray(rows) || !rows.some(lacks)) continue
-    const filled = rows.map((row: unknown): unknown =>
-      lacks(row) && isObject(row) ? { ...Object.fromEntries(keys.map((key) => [key, null])), ...row } : row)
-    changedSchedule = { ...changedSchedule, [collection]: filled }
-  }
-  return changedSchedule === schedule ? parsed : { ...parsed, schedule: changedSchedule }
-}
-
-// Spec: AT-143
-// Why: not gated by schemaVersion (AT-143 reads any document without the column), and not in the
-// generated schema, which can state a default but not one read from the document's own carry.
-/** @purity pure */
-function withSourceFormatOfAnOlderDocument(parsed: unknown): unknown {
-  const schedule = isObject(parsed) ? parsed['schedule'] : undefined
-  const project = isObject(schedule) ? schedule['project'] : undefined
-  if (!isObject(parsed) || !isObject(schedule) || !isObject(project) || Object.hasOwn(project, 'sourceFormat')) {
-    return parsed
-  }
-  const carry = project['carry']
-  const sourceFormat = isObject(carry) && Object.hasOwn(carry, 'SaveVersion') ? mspdiVersionOfCarried(schedule) : 'grs'
-  return { ...parsed, schedule: { ...schedule, project: { ...project, sourceFormat } } }
-}
-
-// Spec: S-9, T-297
-const RETIRED_COLUMNS: readonly { readonly entity: string; readonly key: string }[] = [
-  { entity: 'TaskVisual', key: 'nameAnchor' },
-  { entity: 'TaskVisual', key: 'nameAlign' },
-]
-
-// Spec: S-9, T-297
-// Why: an older document still carries these keys, often null; the schema no longer lists them,
-// so validating without this step would refuse every such document.
-/** @purity pure */
-function withoutRetiredColumns(parsed: unknown): unknown {
-  const schedule = isObject(parsed) ? parsed['schedule'] : undefined
-  if (!isObject(parsed) || !isObject(schedule)) return parsed
-  const keysByCollection = new Map<string, Set<string>>()
-  for (const { entity, key } of RETIRED_COLUMNS) {
-    for (const collection of collectionNamesOfEntity(entity)) {
-      const keys = keysByCollection.get(collection) ?? new Set<string>()
-      keys.add(key)
-      keysByCollection.set(collection, keys)
-    }
-  }
-  let changedSchedule = schedule
-  for (const [collection, keys] of keysByCollection) {
-    const rows = schedule[collection]
-    if (!Array.isArray(rows)) continue
-    if (!rows.some((row) => isObject(row) && [...keys].some((key) => key in row))) continue
-    const stripped = rows.map((row: unknown): unknown => {
-      if (!isObject(row)) return row
-      return Object.fromEntries(Object.entries(row).filter(([key]) => !keys.has(key)))
-    })
-    changedSchedule = { ...changedSchedule, [collection]: stripped }
-  }
-  return changedSchedule === schedule ? parsed : { ...parsed, schedule: changedSchedule }
-}
-
-/** @purity pure */
-function olderLengthFaults(lengthByTaskIndex: ReadonlyMap<number, unknown>): JsonFault[] {
-  const out: JsonFault[] = []
-  for (const [index, length] of lengthByTaskIndex) {
-    if (length === null || (typeof length === 'number' && Number.isInteger(length))) continue
-    out.push(jsonFault(`/schedule/tasks/${index}/actualDuration`, 'is not a whole number of working days'))
-  }
-  return out
-}
-
-// Spec: FR-011, AT-141
-/** @purity pure */
-function withStopsFromOlderLengths(
-  document: Document,
-  lengthByTaskIndex: ReadonlyMap<number, unknown>,
-): Document {
-  if (lengthByTaskIndex.size === 0) return document
-  const within = workingCalendarOf(document.schedule)
-  const tasks = document.schedule.tasks.map((task, index) => {
-    if (!lengthByTaskIndex.has(index)) return task
-    // Why: an older document carried the file's own Stop; it is the day the partner wrote, so it wins over the length.
-    const carriedStop = task.carry['Stop']
-    if (carriedStop !== undefined) {
-      const carry = Object.fromEntries(Object.entries(task.carry).filter(([name]) => name !== 'Stop'))
-      return { ...task, stop: carriedStop, carry }
-    }
-    const start = dayOf(task.actualStart)
-    const length = lengthByTaskIndex.get(index)
-    if (task.actualFinish !== null || start === null || typeof length !== 'number') return task
-    const lastDay = lastDayForLength(within, start, length)
-    return { ...task, stop: textOfFinishSide(lastDay, document.schedule.project) }
-  })
-  return { ...document, schedule: { ...document.schedule, tasks } }
-}
-
-// Spec: DR-4, S-540
-/** @purity pure */
-function withOwnAddress(parsed: unknown): unknown {
-  if (!isObject(parsed) || !Object.hasOwn(parsed, SCHEMA_ADDRESS_KEY)) return parsed
-  return { ...parsed, [SCHEMA_ADDRESS_KEY]: NOT_STORED_SCHEMA_ADDRESS['S-540'] }
-}
-
-/** @purity pure */
-function documentWithoutAddress(shaped: unknown): Document {
-  return withoutKeyAt(shaped, [SCHEMA_ADDRESS_KEY]) as unknown as Document
+function withOwnRootKeys(parsed: unknown, greatestKnownSchemaVersion: string | undefined): unknown {
+  if (!isObject(parsed)) return parsed
+  const addressless = withoutKeyAt(parsed, [SCHEMA_ADDRESS_KEY])
+  const isDeclared = isObject(addressless) && typeof addressless[VERSION_KEY] === 'string'
+  if (greatestKnownSchemaVersion === undefined || !isDeclared) return addressless
+  return { ...addressless, [VERSION_KEY]: greatestKnownSchemaVersion }
 }
 
 // Spec: FR-023, FR-073, OP-7, FR-012
@@ -361,110 +228,157 @@ export function documentFromJson(
 ): JsonDecoding {
   let parsed: unknown
   try {
-    parsed = withoutRetiredColumns(JSON.parse(withoutLeadingByteOrderMark(text)))
+    parsed = JSON.parse(withoutLeadingByteOrderMark(text))
   } catch (why) {
     return refusal([
       jsonFault('', `not JSON: ${why instanceof Error ? why.message : String(why)}`),
     ])
   }
 
-  const declaredValue = isObject(parsed) ? parsed['schemaVersion'] : undefined
-  const declared = typeof declaredValue === 'string' ? declaredValue : ''
-  const formatVersion = formatVersionReading(declared, greatestKnownSchemaVersion)
+  const older = olderFormatFaults(parsed, greatestKnownSchemaVersion)
+  if (older.length > 0) return refusal(older, OLDER_FORMAT_REFUSAL_REASON)
+  const formatVersion = formatVersionReading(declaredVersionOf(parsed), greatestKnownSchemaVersion)
 
-  const older = withStopInPlaceOfActualDuration(withSourceFormatOfAnOlderDocument(withAnnotationLookColumns(
-    withTaskGroupColumnsOfAnOlderVersion(withOwnSchemaVersion(withOwnAddress(parsed), greatestKnownSchemaVersion)),
-  )))
-  const faults: JsonFault[] = olderLengthFaults(older.lengthByTaskIndex)
-  collectSchemaFaults(older.shaped, faults)
+  const own = withOwnRootKeys(parsed, greatestKnownSchemaVersion)
+  const faults: JsonFault[] = []
+  collectSchemaFaults(own, faults)
   const isNewer = formatVersion === 'newerThanKnown'
-  const refusedWith = isNewer ? NEWER_SCHEMA_REFUSAL_REASON : SCHEMA_REFUSAL_REASON
-  const { refusing, shaped, unreadColumns } = sortedFaults(older.shaped, faults, isNewer)
-  if (refusing.length > 0) return refusal(refusing, refusedWith)
+  const { refusing, shaped, unreadColumns } = sortedFaults(own, faults, isNewer)
+  if (refusing.length > 0) return refusal(refusing, isNewer ? NEWER_SCHEMA_REFUSAL_REASON : SCHEMA_REFUSAL_REASON)
 
-  let read: Document
-  try {
-    // Trap: a reader before OP-6 may find documentSettings keys missing despite this cast.
-    read = withStopsFromOlderLengths(documentWithoutAddress(shaped), older.lengthByTaskIndex)
-  } catch (why) {
-    return refusal([
-      jsonFault('/schedule/tasks', `an actual length could not be placed as a day: ${
-        why instanceof Error ? why.message : String(why)}`),
-    ], refusedWith)
-  }
-
+  const read = withCountedHighestIssuedUid(shaped as Document)
   return settledReading(read, formatVersion, unreadColumns)
 }
 
-// Spec: OP-6, S-518, S-519
-// Why: restoredSettings fills a missing key only at the replace (OP-6), so a missing end reads null here.
 /** @purity pure */
-function spanTextOf(settings: DocumentSettings, key: 'fitSpanStart' | 'fitSpanFinish'): string | null {
-  const read = settings as unknown as Readonly<Record<string, unknown>>
-  const value = read[key]
-  return typeof value === 'string' ? value : null
+function highestUidOf(scheduleData: ScheduleData): number {
+  const lists: readonly (readonly { readonly uid: number }[] | undefined)[] = [
+    scheduleData.tasks,
+    scheduleData.resources,
+    scheduleData.assignments,
+    scheduleData.calendars,
+  ]
+  return lists.reduce<number>((top, rows) => (rows ?? []).reduce((most, row) => Math.max(most, row.uid), top), 0)
 }
 
-// Spec: FX-1, S-518, S-519, S-532
-// Why: a read never refuses a presentation value (T-220 preamble): one dated end is copied, a reversed
-// finish is pulled to the start, a fix over no span reads unfixed; none counts toward RS-51.
+// Spec: AT-20
 /** @purity pure */
-function pairedFitSpan(settings: DocumentSettings): DocumentSettings {
-  const start = dayOf(spanTextOf(settings, 'fitSpanStart'))
-  const finish = dayOf(spanTextOf(settings, 'fitSpanFinish'))
-  const startDay = start ?? finish
-  const finishDay = finish ?? start
-  if (startDay === null || finishDay === null) {
-    return settings.isFitSpanFixed === true ? { ...settings, isFitSpanFixed: false } : settings
-  }
-  if (start !== null && finish !== null && compareDays(finish, start) >= 0) return settings
-  const pulled = compareDays(finishDay, startDay) < 0 ? startDay : finishDay
+function withCountedHighestIssuedUid(document: Document): Document {
+  if (document.scheduleData.highestIssuedUid !== undefined) return document
   return {
-    ...settings,
-    fitSpanStart: start === null ? textOfDayStart(startDay) : settings.fitSpanStart,
-    fitSpanFinish: pulled === finish ? settings.fitSpanFinish : textOfDayEnd(pulled),
+    ...document,
+    scheduleData: { ...document.scheduleData, highestIssuedUid: highestUidOf(document.scheduleData) },
   }
 }
 
-// Spec: FR-012, OP-6, RS-51, RS-52, OP-18
-// Why: a hidden uid the schedule does not hold is dropped silently, never refused (OP-18), and counts toward no notice.
+// Spec: FX-1
+// Why: Day is YYYY-MM-DD, so the text compares as the day does; a reversed span is told by no notice.
+/** @purity pure */
+function pairedFitDayRange(settings: DocumentSettings): DocumentSettings {
+  const range = settings.fitDayRange
+  if (range?.type !== 'fixed' || range.firstDay === undefined || range.lastDay === undefined) return settings
+  if (range.lastDay >= range.firstDay) return settings
+  return { ...settings, fitDayRange: { ...range, lastDay: range.firstDay } }
+}
+
+interface SettingsSettling {
+  readonly settings: DocumentSettings | undefined
+  readonly clampedCount: number
+}
+
+// Spec: OP-6, RS-51, OP-18
+/** @purity pure */
+function settledSettings(settings: DocumentSettings | undefined, scheduleData: ScheduleData): SettingsSettling {
+  if (settings === undefined) return { settings, clampedCount: 0 }
+  const paired = pairedFitDayRange(tableWindowsKeptIn(settings, scheduleData))
+  const clamp = clampedSettings(paired)
+  return clamp.clamped.length === 0
+    ? { settings: paired, clampedCount: 0 }
+    : { settings: clamp.settings, clampedCount: clamp.clamped.length }
+}
+
+// Spec: FR-012, OP-6, RS-51, RS-52
 /** @purity pure */
 function settledReading(
   read: Document,
   formatVersion: FormatVersionReading,
   unreadColumns: readonly string[],
 ): JsonDecoding {
-  const recount = recountedPercentComplete(read.schedule)
-  const recounted = recount.schedule === read.schedule ? read : { ...read, schedule: recount.schedule }
-  const recountedCount = recount.movedTaskUids.length
-
-  const paired = pairedFitSpan(tableViewsKeptIn(recounted.documentSettings, recounted.schedule))
-  const clamp = clampedSettings(paired)
-  if (clamp.clamped.length === 0) {
-    const settled = paired === recounted.documentSettings ? recounted : { ...recounted, documentSettings: paired }
-    return { ok: true, document: settled, clampedCount: 0, recountedCount, formatVersion, unreadColumns }
-  }
-  // Why: taskGroupGap clamps stay silent (CR-384, JDG-113) -- clamp.settings still zeroes
-  // it, but it is left out of the count RS-51 tells.
-  const toldClamped = clamp.clamped.filter((one) => one.key !== 'taskGroupGap')
+  const recount = recountedPercentComplete(read.scheduleData)
+  const scheduleData: ScheduleData = recount.schedule
+  const settling = settledSettings(read.documentSettings, scheduleData)
+  const recounted = scheduleData === read.scheduleData ? read : { ...read, scheduleData }
+  const document = settling.settings === read.documentSettings || settling.settings === undefined
+    ? recounted
+    : { ...recounted, documentSettings: settling.settings }
   return {
     ok: true,
-    document: { ...recounted, documentSettings: clamp.settings },
-    clampedCount: toldClamped.length,
-    recountedCount,
+    document,
+    clampedCount: settling.clampedCount,
+    recountedCount: recount.movedTaskUids.length,
     formatVersion,
     unreadColumns,
+    isAutomaticallyShownDepthAbsent: document.documentSettings?.verticalZoom?.automaticallyShownDepth === undefined,
+    isUidLimitReached: (document.scheduleData.highestIssuedUid ?? 0) >= GREATEST_UID,
   }
+}
+
+/** @purity pure */
+function byKey<Key extends number | string>(keyOf: (row: never) => Key): (a: unknown, b: unknown) => number {
+  return (a, b) => {
+    const left = keyOf(a as never)
+    const right = keyOf(b as never)
+    return left < right ? -1 : left > right ? 1 : 0
+  }
+}
+
+/** @purity pure */
+function sortedBy<Row>(rows: readonly Row[] | undefined, order: (a: unknown, b: unknown) => number): Row[] | undefined {
+  return rows === undefined ? undefined : [...rows].sort(order)
+}
+
+// Spec: FR-024
+// Why: the passthrough lists keep their order, which their preceding uids read.
+/** @purity pure */
+function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
+  const byUid = byKey((row: { readonly uid: number }) => row.uid)
+  const byId = byKey((row: { readonly id: string }) => row.id)
+  const ordered: Record<string, unknown> = {
+    tasks: scheduleData.tasks === undefined ? undefined : rowsInTreeOrder(
+      scheduleData.tasks, (task) => task.uid, (task) => task.parentTaskUid, (task) => task.siblingIndex,
+    ),
+    taskGroups: scheduleData.taskGroups === undefined ? undefined : rowsInTreeOrder(
+      scheduleData.taskGroups, (group) => group.id, (group) => group.parentTaskGroupId, (group) => group.siblingIndex,
+    ),
+    calendars: sortedBy(scheduleData.calendars, byUid),
+    resources: sortedBy(scheduleData.resources, byUid),
+    assignments: sortedBy(scheduleData.assignments, byUid),
+    baselineTasks: sortedBy(scheduleData.baselineTasks, byUid),
+    highlightBoxes: sortedBy(scheduleData.highlightBoxes, byId),
+    commentBoxes: sortedBy(scheduleData.commentBoxes, byId),
+  }
+  const present = Object.entries(ordered).filter(([key, rows]) => rows !== undefined && Object.hasOwn(scheduleData, key))
+  return { ...scheduleData, ...Object.fromEntries(present) }
+}
+
+// Why: the document may be any value a caller handed in, so only a schedule data object is reordered.
+/** @purity pure */
+function documentInWritingOrder(document: Document): unknown {
+  const scheduleData: unknown = isObject(document) ? document.scheduleData : undefined
+  if (!isObject(scheduleData)) return document
+  return { ...document, scheduleData: scheduleDataInWritingOrder(scheduleData as unknown as ScheduleData) }
 }
 
 // Spec: FR-024, DR-4, S-540
 /** @purity pure */
-export function jsonFromDocument(document: Document): string {
-  const addressed = Object.fromEntries([
-    [SCHEMA_ADDRESS_KEY, NOT_STORED_SCHEMA_ADDRESS['S-540']],
-    ...Object.entries(document).filter(([key]) => key !== SCHEMA_ADDRESS_KEY),
-  ])
-  return JSON.stringify(addressed, null, 1) + '\n'
+export function jsonFromDocument(document: Document, versions?: WrittenVersions): string {
+  const stamped: Record<string, unknown> = {
+    [SCHEMA_ADDRESS_KEY]: NOT_STORED_SCHEMA_ADDRESS['S-540'],
+    ...(documentInWritingOrder(document) as Record<string, unknown>),
+  }
+  if (versions !== undefined) stamped[VERSION_KEY] = versions.schemaVersionUtc
+  if (versions?.buildVersionUtc !== undefined) stamped['buildVersionUtc'] = versions.buildVersionUtc
+  return JSON.stringify(inSchemaOrder(stamped), null, 1) + '\n'
 }
 
 // <generated -- do not edit by hand>

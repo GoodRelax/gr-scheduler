@@ -140,9 +140,9 @@ describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once
   it('AV-15: the asked outcome carries no refusal and no hasUpdatedSchedule (nothing is written yet)', async () => {
     const { api } = benchWith({}, true)
     const outcome = await requestOpenFile(api)
-    expect(outcome['ok']).toBe(true)
+    expect(outcome['isAccepted']).toBe(true)
     expect(outcome).not.toHaveProperty('refusal')
-    expect(outcome).not.toHaveProperty('hasUpdatedSchedule')
+    expect(outcome).not.toHaveProperty('isScheduleDataUpdated')
   })
 
   it('AM-29: asking writes nothing -- the stamp and the document are the same after the call', async () => {
@@ -164,11 +164,11 @@ describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once
 
 // Spec: AM-29, AV-4
 describe('AM-29: a page with no way to ask refuses with notAvailable', () => {
-  it('AV-4: without askToOpenFile -> { ok: false, refusal: { reason: "notAvailable" } }', async () => {
+  it('AV-4: without askToOpenFile -> { ok: false, refusal: { reason: "notImplemented" } }', async () => {
     const { api } = benchWith({}, false)
     const outcome = await requestOpenFile(api)
-    expect(outcome['ok']).toBe(false)
-    expect(refusalOf(outcome)['reason']).toBe('notAvailable')
+    expect(outcome['isAccepted']).toBe(false)
+    expect(refusalOf(outcome)['reason']).toBe('notImplemented')
     expect(outcome).not.toHaveProperty('asked')
   })
 })
@@ -177,14 +177,14 @@ describe('AM-29: a page with no way to ask refuses with notAvailable', () => {
 describe('AM-29 / AV-4: while the person is busy the question is not put, and the refusal is a value', () => {
   const busy: readonly [string, Flags][] = [
     ['questionAsked', { isQuestionAsked: true }],
-    ['gestureInFlight', { isGestureInFlight: true }],
-    ['editingInPlace', { isEditingInPlace: true }],
+    ['dragInProgress', { isGestureInFlight: true }],
+    ['inPlaceEditInProgress', { isEditingInPlace: true }],
   ]
 
   it.each(busy)('AV-4: %s -> refused with that reason and askToOpenFile is not called', async (reason, flags) => {
     const { api, asked } = benchWith(flags, true)
     const outcome = await requestOpenFile(api)
-    expect(outcome['ok']).toBe(false)
+    expect(outcome['isAccepted']).toBe(false)
     expect(refusalOf(outcome)['reason']).toBe(reason)
     expect(outcome).not.toHaveProperty('asked')
     expect(asked.count).toBe(0)
@@ -193,7 +193,7 @@ describe('AM-29 / AV-4: while the person is busy the question is not put, and th
   it('AV-4: when the person is free again the same page asks', async () => {
     const flags: Flags = { isQuestionAsked: true }
     const { api, asked } = benchWith(flags, true)
-    expect((await requestOpenFile(api))['ok']).toBe(false)
+    expect((await requestOpenFile(api))['isAccepted']).toBe(false)
     flags.isQuestionAsked = false
     expect(await requestOpenFile(api)).toMatchObject({ ok: true, asked: 'QN-17' })
     expect(asked.count).toBe(1)

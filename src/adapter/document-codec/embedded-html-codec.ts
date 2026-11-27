@@ -5,7 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { AppShellSource } from './app-shell-source'
-import { documentFromJson, jsonFromDocument, type JsonDecoding } from './json-codec'
+import { documentFromJson, jsonFromDocument, type JsonDecoding, type WrittenVersions } from './json-codec'
 
 export type EmbeddedHtmlFaultReason =
   | 'appShellUnavailable'
@@ -47,8 +47,8 @@ function isUsableElementId(elementId: string): boolean {
 }
 
 /** @purity pure */
-function embeddedJson(document: Document): string {
-  return jsonFromDocument(document).replaceAll('<', '\\u003c')
+function embeddedJson(document: Document, versions: WrittenVersions | undefined): string {
+  return jsonFromDocument(document, versions).replaceAll('<', '\\u003c')
 }
 
 /** @purity pure */
@@ -163,6 +163,7 @@ export function documentFromEmbeddedHtml(
 export async function exportEmbeddedHtml(
   source: AppShellSource,
   document: Document,
+  versions?: WrittenVersions,
 ): Promise<EmbeddedHtmlExport> {
   const reading = await source.readAppShell()
   if (!reading.ok) return { ok: false, fault: fault('appShellUnavailable', reading.what) }
@@ -178,5 +179,5 @@ export async function exportEmbeddedHtml(
     }
   }
 
-  return htmlWithContainer(htmlWithout(html, omittedElementIds), embeddedDocumentElementId, embeddedJson(document))
+  return htmlWithContainer(htmlWithout(html, omittedElementIds), embeddedDocumentElementId, embeddedJson(document, versions))
 }

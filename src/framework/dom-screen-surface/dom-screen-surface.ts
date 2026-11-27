@@ -66,7 +66,7 @@ const HELP_MODAL_SURFACE = 'Help Modal'
 const SEARCH_PANEL_SURFACE = 'Search Panel'
 
 // Spec: U-66, RW-5, DT-8
-const REPORT_IDENTITY: TableWindowIdentity = { window: 'delayDiagnosticsReport', role: 'Delay Diagnostics Report', visibilityColumn: 'DT-8' }
+const REPORT_IDENTITY: TableWindowIdentity = { window: 'delayDiagnosisReport', role: 'Delay Diagnostics Report', visibilityColumn: 'DT-8' }
 
 // Spec: U-49, RO-6, RQ-1
 const RESOURCE_LIST_IDENTITY: TableWindowIdentity = { window: 'resourceList', role: 'Resource List', visibilityColumn: 'RQ-1' }

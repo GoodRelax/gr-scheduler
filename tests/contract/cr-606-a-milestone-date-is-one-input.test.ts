@@ -138,7 +138,7 @@ describe(`T-016 ${ACTUAL_ROW} -- ${ACTUAL_ONE_INPUT}`, () => {
 
   it('one CM-13 setTaskPlanActualState at PA-5 with actualStart and actualFinish on the typed day', () => {
     const commands = committed(OPEN, ACTUAL_ROW, DAY)
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanActualState'])
+    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskProgressStatus'])
     const command = recordOf(commands[0] as DocumentCommand)
     expect(command['taskUid']).toBe(OPEN)
     const place = command['place'] as Readonly<Record<string, unknown>>
@@ -149,7 +149,7 @@ describe(`T-016 ${ACTUAL_ROW} -- ${ACTUAL_ONE_INPUT}`, () => {
 
   it('a milestone already done moves to the new day, still PA-5', () => {
     const commands = committed(DONE, ACTUAL_ROW, DAY)
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanActualState'])
+    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskProgressStatus'])
     const place = recordOf(commands[0] as DocumentCommand)['place'] as Readonly<Record<string, unknown>>
     expect(place['state']).toBe('finished')
     expect(dayPart(place['actualStart'])).toBe(DAY)
@@ -158,7 +158,7 @@ describe(`T-016 ${ACTUAL_ROW} -- ${ACTUAL_ONE_INPUT}`, () => {
 
   it(`${ACTUAL_EMPTIED} -- emptied on a done milestone: CM-13 at PA-1`, () => {
     const commands = committed(DONE, ACTUAL_ROW, '')
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanActualState'])
+    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskProgressStatus'])
     const command = recordOf(commands[0] as DocumentCommand)
     expect(command['taskUid']).toBe(DONE)
     expect((command['place'] as Readonly<Record<string, unknown>>)['state']).toBe('notStarted')

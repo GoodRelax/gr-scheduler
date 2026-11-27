@@ -199,7 +199,7 @@ describe('a shape a command carries is a closed object of the fields table T-108
 
   it('PlanActualPlacement (CM-13) is one alternative per T-019 row the table prints, each closed', () => {
     const place = commands.find((command) => command.id === 'CM-13')?.values.find((value) => value.name === 'place')
-    const node = propertiesOf(alternativesOf('setTaskPlanActualState')[0] ?? {})['place'] ?? {}
+    const node = propertiesOf(alternativesOf('setTaskProgressStatus')[0] ?? {})['place'] ?? {}
     const variants = (node['oneOf'] ?? []) as Json[]
     expect(variants.map((one) => propertiesOf(one)['state'])).toEqual(place?.variants.map((variant) => ({ const: variant.tag })))
     variants.forEach((one, at) => {

@@ -28,7 +28,7 @@ import { agentApiOf, windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
 const FR_130_NEVER_BY_ITSELF = '診断を出している間、文書が変わったとき、`GRS` は、診断を自分からやり直さないこと（マーカーと一覧は、`IMPS-560` の `Task` を除き、診断した時の結果のまま残る）。'
-const FR_130_ONLY_WHEN_ASKED = '`GRS` は、診断を、`IC-107`（窓を閉じたあと）と `IC-168` を押したときと、AI が `Agent API` の `AM-31`（`runDelayDiagnostics`）を呼んだときだけにやり直すこと。'
+const FR_130_ONLY_WHEN_ASKED = '`GRS` は、診断を、`IC-107`（窓を閉じたあと）と `IC-168` を押したときと、AI が `Agent API` の `AM-31`（`runDelayDiagnosis`）を呼んだときだけにやり直すこと。'
 const FR_130_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直し、やり直した結果をマーカーと一覧に出すこと。'
 const FR_130_OPERATED_DROPS =
   '`GRS` は、進捗マーカーを押して状態を巡らせたか、引いて実績の終了を動かした `Task`（表 T-270 の `PE-8`・`PE-10`）を、次に診断するまで `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の印を描かずに、普段の状態の印で描くこと。'

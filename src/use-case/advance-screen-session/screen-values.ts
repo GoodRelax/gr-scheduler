@@ -11,10 +11,12 @@ import {
 } from '../../entity/document-model/screen-state/screen-state'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
-  tableViewOf,
+  TABLE_WINDOW_NAMES,
+  tableWindowOf,
   type DocumentCommand,
   type SearchJumpTarget,
-  type TableView,
+  type TableWindow,
+  type TableWindowName,
 } from '../edit-document/edit-document'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
 import { NO_EFFECTS, unchanged, type Step } from './session-step'
@@ -71,31 +73,18 @@ export interface SearchFilters {
   readonly open: SearchColumn | null
 }
 
-export { tableViewOf }
-export type { TableView }
+export { tableWindowOf, tableWindowOf as tableViewOf }
+export type { TableWindow }
+export type TableView = TableWindow
 
-export type TableVisibility = TableView['visibility']
+export type TableVisibility = TableWindow
 
-export type VisibilityTable = Extract<DocumentCommand, { readonly kind: 'setTableView' }>['table']
+export type VisibilityTable = TableWindowName
 
 // Spec: TV-2, TV-9
-export const NO_ROW_CHECKED: TableVisibility = {
-  shownTaskUids: [],
-  shownResourceUids: [],
-  isUnassignedShown: false,
-  isScheduleFilterApplied: false,
-}
+export const NO_ROW_CHECKED: TableVisibility = {}
 
-// Spec: TV-11, IC-143
-const TABLE_RANKS: Readonly<Record<VisibilityTable, number>> = {
-  searchPanel: 0,
-  delayDiagnosticsReport: 1,
-  resourceList: 2,
-}
-
-export const VISIBILITY_TABLES: readonly VisibilityTable[] = (Object.keys(TABLE_RANKS) as VisibilityTable[]).sort(
-  (a, b) => TABLE_RANKS[a] - TABLE_RANKS[b],
-)
+export const VISIBILITY_TABLES: readonly VisibilityTable[] = TABLE_WINDOW_NAMES
 
 // Spec: S-419, S-420, S-429, SV-7, SV-18
 export interface SearchPanelSession {
@@ -1190,7 +1179,7 @@ function onBaseTimeZoneChosen(values: ScreenValues, event: EventOf<'baseTimeZone
   return moved(values, { baseTimeZoneDraftState: { kind: 'drafted', chosenRegion: event.chosenRegion } })
 }
 
-// Spec: T-280, FR-156, FO-14, CM-94, CM-95
+// Spec: T-280, FR-156, FO-14, CM-94, CM-111
 /** @purity pure */
 function onBaseChangeEntryPressed(values: ScreenValues, event: EventOf<'baseChangeEntryPressed'>): ScreenStep {
   const held = values.baseTimeZoneDraftState

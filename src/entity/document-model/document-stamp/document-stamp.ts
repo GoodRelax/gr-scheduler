@@ -13,48 +13,93 @@ export {}
 /** ET-16 of table T-056. */
 export interface DocumentStamp {
   /** AT-127 */
-  readonly scheduleUpdatedAt: string
-  /** AT-128 */
-  readonly lastEditedBy: string
+  readonly scheduleDataUpdatedAt?: UtcInstant
   /** AT-129 */
-  readonly settingsUpdatedAt: string
+  readonly documentUpdatedAt?: UtcInstant
   /** AT-140 */
-  readonly fileSavedAt: string | null
+  readonly fileSavedAt?: UtcInstant
+  /** AT-128 */
+  readonly lastEditedBy: Editor
 }
+
+/** ET-23 of table T-056. */
+export type Editor =
+  | {
+      /** AT-224 */
+      readonly type: 'user'
+      /** AT-225 */
+      readonly name?: string
+    }
+  | {
+      /** AT-224 */
+      readonly type: 'template'
+    }
+  | {
+      /** AT-224 */
+      readonly type: 'agent'
+      /** AT-225 */
+      readonly name: string
+    }
 
 /** ET-17 of table T-056. */
 export interface ChangeLogEntry {
-  /** AT-130 */
-  readonly ordinal: number
-  /** AT-131 */
-  readonly editedBy: string
-  /** AT-132 */
-  readonly explanation: string
   /** AT-133 */
-  readonly changedAt: string
+  readonly changedAt: UtcInstant
+  /** AT-131 */
+  readonly changedBy?: {
+    /** AT-226 */
+    readonly editorType: 'user' | 'agent'
+    /** AT-227 */
+    readonly name?: string
+  }
+  /** AT-228 */
+  readonly affectedArea?: string
+  /** AT-132 */
+  readonly changeDescription?: string
+  /** AT-229 */
+  readonly reason?: string
+  /** AT-230 */
+  readonly remarks?: string
 }
+
+// Why: the same $defs rows Schedule prints, printed here again;
+// a scalar is not imported across components.
+/** ET-29 of table T-056. */
+type UtcInstant = string
 // </generated>
 
+// Spec: AT-127, AT-128, AT-129, AT-140
+// Why: a time the stamp does not hold yet stays absent (fileSavedAt before the first save).
 /** @purity pure */
 export function advancedStamp(
   stamp: DocumentStamp,
-  editedBy: string,
+  editedBy: Editor,
   updatedAt: string,
-  options: { readonly hasUpdatedSchedule: boolean },
+  options: { readonly isScheduleDataUpdated: boolean },
 ): DocumentStamp {
+  const scheduleDataUpdatedAt = options.isScheduleDataUpdated ? updatedAt : stamp.scheduleDataUpdatedAt
   return {
-    scheduleUpdatedAt: options.hasUpdatedSchedule ? updatedAt : stamp.scheduleUpdatedAt,
+    ...(scheduleDataUpdatedAt === undefined ? {} : { scheduleDataUpdatedAt }),
+    documentUpdatedAt: updatedAt,
+    ...(stamp.fileSavedAt === undefined ? {} : { fileSavedAt: stamp.fileSavedAt }),
     lastEditedBy: editedBy,
-    settingsUpdatedAt: updatedAt,
-    fileSavedAt: stamp.fileSavedAt,
   }
+}
+
+// Spec: AT-224, AT-225
+/** @purity pure */
+function isSameEditor(left: Editor, right: Editor): boolean {
+  if (left.type !== right.type) return false
+  const leftName = 'name' in left ? left.name : undefined
+  const rightName = 'name' in right ? right.name : undefined
+  return leftName === rightName
 }
 
 /** @purity pure */
 export function isStampMatched(read: DocumentStamp, current: DocumentStamp): boolean {
   return (
-    read.scheduleUpdatedAt === current.scheduleUpdatedAt &&
-    read.lastEditedBy === current.lastEditedBy &&
-    read.settingsUpdatedAt === current.settingsUpdatedAt
+    read.scheduleDataUpdatedAt === current.scheduleDataUpdatedAt &&
+    isSameEditor(read.lastEditedBy, current.lastEditedBy) &&
+    read.documentUpdatedAt === current.documentUpdatedAt
   )
 }

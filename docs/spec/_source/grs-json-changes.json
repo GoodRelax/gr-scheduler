@@ -3,10 +3,18 @@
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "The change ledger of the GRS JSON format (FR-073, Chapter 6.2 of 05-07-design.md): one element per changed column, oldest first, appended only -- an earlier element is never rewritten.",
-  "EMPTY UNTIL OFFICIAL USE IS DECLARED: while S-541 of table T-206 is null, nothing may be added here; a format change before then refuses an older document instead (FR-073). Check 76 holds both directions.",
+  "WRITTEN FROM CR-851 ON (JDG-3262 overturns in part the 'empty until official use' rule of JDG-1677; JDG-3765): CR-851 writes ONE element -- GRS refuses an alpha document as a whole (kind refused) and points to the converter page. From beta on, every CR that changes the shape adds one element per changed key. While S-541 of table T-206 is null, an element may only come from a CR a ruling lists in check 76 (RULED_BEFORE_DECLARATION); a format change otherwise refuses an older document (FR-073).",
+  "THE VERSION OF THE CR-851 ELEMENT IS THE FORMAT VERSION (one place): tools/generate_startup_template.py takes SCHEMA_VERSION as the newest version here, the converter page takes it from the generated schema's x-grsChanges, and check 76 reads it here. The seat that lands CR-851 resets this one time to the landing instant.",
   "Generated FROM this file: the root annotation x-grsChanges of docs/spec/_source/grs-document.schema.json (docs/spec/_source/erd_json_to_schema.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
   "Validated by docs/development-rules/manuscript-schemas/grs-json-changes.schema.json (check 76)."
  ],
- "changes": []
+ "changes": [
+  {
+   "version": "2026-11-25T00:00:00Z",
+   "kind": "refused",
+   "entity": "ScheduleDocument",
+   "column": "schemaVersion"
+  }
+ ]
 }

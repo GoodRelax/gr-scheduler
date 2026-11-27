@@ -24,9 +24,12 @@ import {
   textOfFinishSide,
   textOfStartSide,
   type CalendarDay,
-  type Schedule,
+  type LeaderTarget,
+  type Project,
+  type ScheduleData,
   type Task,
   type TaskGroup,
+  type TaskStyle,
 } from '../../entity/document-model/schedule/schedule'
 import { isSelected, type Selection } from '../../entity/document-model/selection/selection'
 import {
@@ -55,19 +58,21 @@ import {
   type ScreenRect,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import {
+  SETTINGS_DEFAULTS,
+  isCanvasElementVisible,
+  scrollPositionOf as storedScrollPositionOf,
+  storedViewPlaceOf,
+  type CanvasElementKey,
+  type DocumentSettings,
+} from '../../entity/document-model/document-settings/document-settings'
 import {
   taskGroupTitleFontPxOf,
   type HorizontalWhole,
   type ScreenPart,
   type VerticalWhole,
 } from '../screen-renderer/screen-renderer'
-import type {
-  AnnotationAnchor,
-  DocumentCommand,
-  TaskMilestoneGlyph,
-  TaskShapeKind,
-} from '../../use-case/edit-document/edit-document'
+import type { DocumentCommand, VisibleElement } from '../../use-case/edit-document/edit-document'
 import {
   armedOf,
   isWindowStandingIn,
@@ -434,7 +439,7 @@ function isCtrlDragCombo(modifiers: InputModifiers): boolean {
 // Spec: FR-103, T-378
 /** @purity pure */
 export function snapMinutesOfView(context: InputContext): number {
-  return snapMinutesOf(context.layout.pxPerDay, context.document.documentSettings)
+  return snapMinutesOf(context.layout.pxPerDay, settingsOf(context.document))
 }
 
 // Spec: MK-16, CY-5, CY-11, T-270
@@ -545,7 +550,7 @@ export function taskGroupAtY(layout: ScheduleLayout, y: number): TaskGroupPlacem
 }
 
 export interface PlacedCommentAnchor {
-  readonly anchor: AnnotationAnchor
+  readonly anchor: LeaderTarget
   readonly at: Point
 }
 
@@ -569,7 +574,7 @@ export function commentAnchorAt(
 }
 
 // Spec: LF-15, FR-019
-// Why: free columns at the snapped point too, read just inside the band for a highlight box's top or bottom row.
+// Why: a snapped leader names its target only (ET-22); the band is read just inside for a highlight box's top or bottom row.
 /** @purity pure */
 function snappedAnchorOf(layout: ScheduleLayout, snap: AnchorSnap): PlacedCommentAnchor | null {
   const { target, at } = snap
@@ -579,31 +584,89 @@ function snappedAnchorOf(layout: ScheduleLayout, snap: AnchorSnap): PlacedCommen
     (named === null ? undefined : layout.taskGroups.find((one) => one.taskGroupId === named)) ??
     taskGroupAtY(layout, at.y + inward)
   if (taskGroup === null || taskGroup === undefined || dayAtX(layout, at.x) === null) return null
-  const free = freeAnchorAt(layout, taskGroup, at.x, at.y)
-  const anchor: AnnotationAnchor =
+  const anchor: LeaderTarget =
     target.kind === 'task'
-      ? { ...free, taskUid: target.taskUid, taskFigure: target.taskFigure, snapPoint: target.snapPoint }
-      : { ...free, highlightBoxId: target.highlightBoxId, snapPoint: target.snapPoint }
+      ? { type: 'task', taskUid: target.taskUid, snapPart: target.taskFigure, snapPoint: target.snapPoint }
+      : { type: 'highlightBox', highlightBoxId: target.highlightBoxId, snapPoint: target.snapPoint }
   return { anchor, at }
 }
 
 // Spec: LF-15
 /** @purity pure */
-function freeAnchorAt(layout: ScheduleLayout, taskGroup: TaskGroupPlacement, x: number, y: number): AnnotationAnchor {
+function freeAnchorAt(layout: ScheduleLayout, taskGroup: TaskGroupPlacement, x: number, y: number): LeaderTarget {
   const originStart = layout.originDay === null ? null : instantOf(textOfDayStart(layout.originDay))
   const minutes = (originStart ?? 0) + Math.round(((x - layout.originX) / layout.pxPerDay) * MINUTES_PER_CALENDAR_DAY)
   const share = taskGroup.height > 0 ? (y - taskGroup.y) / taskGroup.height : 0.5
-  const bandFraction = Math.round(Math.min(1, Math.max(0, share)) * BAND_FRACTION_STEPS) / BAND_FRACTION_STEPS
-  return { date: textOfInstant(minutes), taskGroupId: taskGroup.taskGroupId, bandFraction }
+  const percent = Math.round(Math.min(1, Math.max(0, share)) * BAND_FRACTION_STEPS) / (BAND_FRACTION_STEPS / PERCENT)
+  return { type: 'freePoint', dateTime: textOfInstant(minutes), taskGroupId: taskGroup.taskGroupId, taskGroupTopOffsetPercent: percent }
 }
 
 const BAND_FRACTION_STEPS = 10_000
 
+// Why: the folder's view place, in fractions of a day and of a slab; the document holds it as scrollPosition.
 export interface ScrollAnchor {
   readonly scrollDate: string | null
   readonly scrollDateFraction: number
   readonly scrollTaskGroupId: string | null
   readonly scrollTaskGroupFraction: number
+}
+
+export type ScrollPosition = NonNullable<DocumentSettings['scrollPosition']>
+
+const NO_SETTINGS: DocumentSettings = {}
+
+// Why: every beta setting is optional (CR-851); an absent group reads as one with no setting stored.
+/** @purity pure */
+export function settingsOf(document: Document): DocumentSettings {
+  return document.documentSettings ?? NO_SETTINGS
+}
+
+/** @purity pure */
+export function heldScrollAnchorOf(settings: DocumentSettings): ScrollAnchor {
+  const held = storedViewPlaceOf(settings)
+  return {
+    scrollDate: held.leftEdgeDay,
+    scrollDateFraction: held.leftEdgeDayFraction,
+    scrollTaskGroupId: held.topEdgeTaskGroupId,
+    scrollTaskGroupFraction: held.topEdgeTaskGroupFraction,
+  }
+}
+
+const PERCENT = 100
+
+// Trap: the beta place names both edges or none, so an anchor missing either edge stores automatic (CR-851).
+/** @purity pure */
+export function scrollPositionOf(anchor: ScrollAnchor): ScrollPosition {
+  const day = dayOf(anchor.scrollDate)
+  return storedScrollPositionOf({
+    leftEdgeDay: day === null ? null : dayTextOf(day),
+    leftEdgeDayFraction: anchor.scrollDateFraction,
+    topEdgeTaskGroupId: anchor.scrollTaskGroupId,
+    topEdgeTaskGroupFraction: anchor.scrollTaskGroupFraction,
+  })
+}
+
+/** @purity pure */
+export function scrollPositionWrite(anchor: ScrollAnchor): DocumentCommand {
+  return { type: 'editDocumentSettings', set: { scrollPosition: scrollPositionOf(anchor) } }
+}
+
+/** @purity pure */
+export function dayTextOf(day: CalendarDay): string {
+  return textOfDayStart(day).slice(0, DAY_TEXT_LENGTH)
+}
+
+const DAY_TEXT_LENGTH = 'YYYY-MM-DD'.length
+
+// Why: the generated defaults are untyped; one reader keeps the casts in one place.
+/** @purity pure */
+export function settingOr<K extends keyof DocumentSettings>(settings: DocumentSettings, key: K): NonNullable<DocumentSettings[K]> {
+  return (settings[key] ?? SETTINGS_DEFAULTS[key]) as NonNullable<DocumentSettings[K]>
+}
+
+/** @purity pure */
+export function isElementVisible(settings: DocumentSettings, element: VisibleElement): boolean {
+  return isCanvasElementVisible(settings, element.slice(element.indexOf('.') + 1) as CanvasElementKey)
 }
 
 /** @purity pure */
@@ -628,11 +691,12 @@ export function dayAnchorAt(
   context: InputContext,
   x: number,
 ): Pick<ScrollAnchor, 'scrollDate' | 'scrollDateFraction'> {
-  const settings = context.document.documentSettings
+  const settings = settingsOf(context.document)
   const layout = context.layout
   const day = dayAtX(layout, x)
   if (day === null || !(layout.pxPerDay > 0)) {
-    return { scrollDate: settings.scrollDate, scrollDateFraction: settings.scrollDateFraction }
+    const held = heldScrollAnchorOf(settings)
+    return { scrollDate: held.scrollDate, scrollDateFraction: held.scrollDateFraction }
   }
   return {
     scrollDate: textOfDayStart(day),
@@ -645,26 +709,17 @@ function taskGroupAnchorAt(
   context: InputContext,
   y: number,
 ): Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'> {
-  const settings = context.document.documentSettings
+  const held = heldScrollAnchorOf(settingsOf(context.document))
   return taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), y, {
-    scrollTaskGroupId: settings.scrollTaskGroupId,
-    scrollTaskGroupFraction: settings.scrollTaskGroupFraction,
+    scrollTaskGroupId: held.scrollTaskGroupId,
+    scrollTaskGroupFraction: held.scrollTaskGroupFraction,
   })
 }
 
 /** @purity pure */
 export function panTo(context: InputContext, dx: number, dy: number): TranslatedInput {
   const moved = scrolledAnchor(context, dx, dy)
-  return changed([
-    ...unstoredZoomWrites(context),
-    {
-      kind: 'setScrollPosition',
-      scrollDate: moved.scrollDate,
-      scrollDateFraction: moved.scrollDateFraction,
-      scrollTaskGroupId: moved.scrollTaskGroupId,
-      scrollTaskGroupFraction: moved.scrollTaskGroupFraction,
-    },
-  ])
+  return changed([...unstoredZoomWrites(context), scrollPositionWrite(moved)])
 }
 
 /** @purity pure */
@@ -721,12 +776,14 @@ export function pressedRowOf(
 }
 
 
+export type TaskShapeKind = NonNullable<TaskStyle['taskShape']>
+export type TaskMilestoneGlyph = NonNullable<TaskStyle['milestoneShape']>
+
 const TASK_SHAPE_KINDS: Readonly<Record<TaskShapeKind, true>> = {
   rectangle: true,
   chevron: true,
   arrow: true,
-  endpointSpan: true,
-  milestone: true,
+  dumbbell: true,
 }
 
 /** @purity pure */
@@ -749,8 +806,8 @@ const TASK_MILESTONE_GLYPHS: Readonly<Record<TaskMilestoneGlyph, true>> = {
   box: true,
   floppyDisk: true,
   cylinder: true,
-  person: true,
-  smile: true,
+  meetingPeople: true,
+  smilingFace: true,
   beerMug: true,
 }
 
@@ -763,8 +820,8 @@ export function milestoneGlyphOf(name: string): TaskMilestoneGlyph | null {
 
 // Trap: one creation per bundle; a second createTask would take mark + 2 while this answers mark + 1.
 /** @purity pure */
-export function nextIssuedUid(schedule: Schedule): number {
-  return schedule.project.uidHighWaterMark + 1
+export function nextIssuedUid(schedule: ScheduleData): number {
+  return (schedule.highestIssuedUid ?? 0) + 1
 }
 
 
@@ -835,8 +892,6 @@ export const ENTRY = {
   holidayRangeDelete: 'IC-164',
 } as const
 
-type VisibleElement = Extract<DocumentCommand, { kind: 'setVisibilitySetting' }>['setting']
-
 /** @purity pure */
 function visibleElementOfEntry(entry: string): VisibleElement | null {
   if (!Object.prototype.hasOwnProperty.call(VISIBLE_ELEMENT_BY_ENTRY, entry)) return null
@@ -851,9 +906,9 @@ export function guideCursorModeOfEntry(entry: string): PressedGuideCursor | null
   return GUIDE_CURSOR_MODE_BY_ENTRY[entry] ?? null
 }
 
-type FontSizeStep = Extract<DocumentCommand, { kind: 'setFontSizeStep' }>['fontSizeStep']
+type FontSizeStep = NonNullable<DocumentSettings['fontSizePreset']>
 
-const FONT_SIZE_STEPS: readonly FontSizeStep[] = ['S', 'M', 'L']
+const FONT_SIZE_STEPS: readonly FontSizeStep[] = ['small', 'medium', 'large']
 
 /** @purity pure */
 function nextFontSizeStep(current: FontSizeStep): FontSizeStep {
@@ -868,7 +923,7 @@ const ARMED_BY_ENTRY: Readonly<Record<string, Armed>> = {
   'IC-23': { kind: 'taskShapeArmed', shapeKind: 'rectangle' },
   'IC-24': { kind: 'taskShapeArmed', shapeKind: 'chevron' },
   'IC-25': { kind: 'taskShapeArmed', shapeKind: 'arrow' },
-  'IC-26': { kind: 'taskShapeArmed', shapeKind: 'endpointSpan' },
+  'IC-26': { kind: 'taskShapeArmed', shapeKind: 'dumbbell' },
   'IC-27': { kind: 'milestoneShapeArmed', glyph: 'circle' },
   'IC-28': { kind: 'milestoneShapeArmed', glyph: 'hexagon' },
   'IC-29': { kind: 'milestoneShapeArmed', glyph: 'pentagon' },
@@ -881,8 +936,8 @@ const ARMED_BY_ENTRY: Readonly<Record<string, Armed>> = {
   'IC-84': { kind: 'milestoneShapeArmed', glyph: 'box' },
   'IC-85': { kind: 'milestoneShapeArmed', glyph: 'floppyDisk' },
   'IC-86': { kind: 'milestoneShapeArmed', glyph: 'cylinder' },
-  'IC-87': { kind: 'milestoneShapeArmed', glyph: 'person' },
-  'IC-88': { kind: 'milestoneShapeArmed', glyph: 'smile' },
+  'IC-87': { kind: 'milestoneShapeArmed', glyph: 'meetingPeople' },
+  'IC-88': { kind: 'milestoneShapeArmed', glyph: 'smilingFace' },
   'IC-89': { kind: 'milestoneShapeArmed', glyph: 'beerMug' },
   'IC-35': { kind: 'commentBoxArmed' },
   'IC-36': { kind: 'highlightBoxArmed' },
@@ -939,40 +994,41 @@ export function commandFromInput(input: HumanInput, context: InputContext): Tran
 /** @purity pure */
 export function placementAt(task: Task): PlacedPlanActual | null {
   const actualStart = task.actualStart
-  if (actualStart === null) return null
+  if (actualStart === undefined) return null
   switch (planActualState(task)) {
     case 'notStarted':
       return null
     case 'inProgress':
-      return task.stop === null ? null : { state: 'inProgress', actualStart, stop: task.stop }
+      return task.stop === undefined ? null : { progressStatus: 'inProgress', actualStart, stop: task.stop }
     case 'suspendedResumePlanned':
-      return task.stop === null || task.resume === null
+      return task.stop === undefined || task.resume === undefined
         ? null
-        : { state: 'suspendedWithResumeDate', actualStart, stop: task.stop, resume: task.resume }
+        : { progressStatus: 'suspendedWithResumeDate', actualStart, stop: task.stop, resume: task.resume }
     case 'suspendedResumeUnknown':
-      return task.stop === null ? null : { state: 'suspendedWithoutResumeDate', actualStart, stop: task.stop }
+      return task.stop === undefined ? null : { progressStatus: 'suspendedWithoutResumeDate', actualStart, stop: task.stop }
     case 'finished':
-      return task.actualFinish === null
+      return task.actualFinish === undefined
         ? null
-        : { state: 'finished', actualStart, actualFinish: task.actualFinish }
+        : { progressStatus: 'finished', actualStart, actualFinish: task.actualFinish }
   }
 }
 
-// Spec: CM-66
+// Spec: CM-111, S-77, S-78, S-176
 /** @purity pure */
-export function isScrollPositionInForce(
-  context: InputContext,
-  to: Extract<DocumentCommand, { kind: 'setScrollPosition' }>,
-): boolean {
-  const settings = context.document.documentSettings
-  // Trap: compare every member CM-66 writes; one left out reads a real movement as none.
+export function isScrollPositionInForce(context: InputContext, to: ScrollAnchor): boolean {
+  const held = settingsOf(context.document).scrollPosition ?? AUTOMATIC_PLACE
+  const owed = scrollPositionOf(to)
+  // Trap: compare every member the place writes; one left out reads a real movement as none.
+  if (owed.type !== 'fixed' || held.type !== 'fixed') return owed.type === held.type
   return (
-    to.scrollDate === settings.scrollDate &&
-    to.scrollTaskGroupId === settings.scrollTaskGroupId &&
-    to.scrollDateFraction === settings.scrollDateFraction &&
-    to.scrollTaskGroupFraction === settings.scrollTaskGroupFraction
+    owed.leftEdgeDay === held.leftEdgeDay &&
+    owed.topEdgeTaskGroupId === held.topEdgeTaskGroupId &&
+    owed.leftEdgeDayOffsetPercent === held.leftEdgeDayOffsetPercent &&
+    owed.topEdgeTaskGroupOffsetPercent === held.topEdgeTaskGroupOffsetPercent
   )
 }
+
+const AUTOMATIC_PLACE: ScrollPosition = { type: 'automatic' }
 
 // Spec: MK-12, T-023a
 /** @purity pure */
@@ -1162,7 +1218,7 @@ function commandFromEntry(
     return UNASSIGNED
   }
   const entry = on.entry
-  if (entry === ENTRY.isBaselineVisible && context.document.schedule.baselineTasks.length === 0) {
+  if (entry === ENTRY.isBaselineVisible && (context.document.scheduleData.baselineTasks ?? []).length === 0) {
     return acted({ kind: 'openDocumentFile', openRoute: 'baseline' })
   }
   const element = visibleElementOfEntry(entry)
@@ -1197,23 +1253,9 @@ function commandFromEntry(
     case ENTRY.displayScaleUp:
       return displayScaleStep(context, entry === ENTRY.displayScaleUp ? 1 : -1)
     case ENTRY.fontSizeStep:
-      return changed([
-        {
-          kind: 'setFontSizeStep',
-          fontSizeStep: nextFontSizeStep(context.document.documentSettings.fontSizeStep),
-        },
-      ])
     case ENTRY.isThemeMonochrome:
-      return changed([
-        {
-          kind: 'setThemeMonochrome',
-          isThemeMonochrome: !context.document.documentSettings.isThemeMonochrome,
-        },
-      ])
-    case ENTRY.stackDirection: {
-      const isUpNow = context.document.documentSettings.stackDirection === 'up'
-      return changed([{ kind: 'setStackDirection', stackDirection: isUpNow ? 'down' : 'up' }])
-    }
+    case ENTRY.stackDirection:
+      return changed([lookToggleOf(entry, settingsOf(context.document))])
     case ENTRY.statusLine:
       return changed(statusLineWrites(context))
     case ENTRY.paletteMinimize:
@@ -1270,21 +1312,35 @@ function commandFromEntry(
   }
 }
 
-// Spec: FR-049, CM-58
+// Why: the three header toggles of the look, each one step of its stored setting (FR-039, FR-041).
+/** @purity pure */
+function lookToggleOf(entry: string, settings: DocumentSettings): DocumentCommand {
+  if (entry === ENTRY.fontSizeStep) {
+    return { type: 'editDocumentSettings', set: { fontSizePreset: nextFontSizeStep(settingOr(settings, 'fontSizePreset')) } }
+  }
+  if (entry === ENTRY.isThemeMonochrome) {
+    return { type: 'editDocumentSettings', set: { isThemeMonochrome: !settingOr(settings, 'isThemeMonochrome') } }
+  }
+  const isUpNow = settingOr(settings, 'taskPlacementDirection') === 'bottomToTop'
+  return { type: 'editDocumentSettings', set: { taskPlacementDirection: isUpNow ? 'topToBottom' : 'bottomToTop' } }
+}
+
+// Spec: FR-049, CM-111
 /** @purity pure */
 function commandFromVisibleElement(element: VisibleElement, context: InputContext): TranslatedInput {
   // Trap: read the document, not the drawn entry: a skipped paint leaves it stale and stuck.
-  const isVisibleNow = context.document.documentSettings[element]
-  return changed([{ kind: 'setVisibilitySetting', setting: element, isVisible: !isVisibleNow }])
+  const isVisibleNow = isElementVisible(settingsOf(context.document), element)
+  const name = element.slice(element.indexOf('.') + 1)
+  return changed([{ type: 'editDocumentSettings', set: { scheduleCanvasElements: { [name]: !isVisibleNow } } }])
 }
 
 // Spec: FR-029, FR-099, IC-63, IC-64, IC-65, RS-27
 // Why: a press that leaves the choice as it is, or finds no assignee to choose, changes nothing (FR-029).
 /** @purity pure */
 function resourceListChoiceCommand(entry: string, context: InputContext): TranslatedInput {
-  const schedule = context.document.schedule
+  const schedule = context.document.scheduleData
   const uids = resourceListChoiceOfEntry(entry, schedule, context.listedResourceUids)
-  const listed = new Set(schedule.resources.map((one) => one.uid))
+  const listed = new Set((schedule.resources ?? []).map((one) => one.uid))
   const chosen = new Set((context.chosenResources ?? []).filter((uid) => listed.has(uid)))
   const isSameChoice = uids.length === chosen.size && uids.every((uid) => chosen.has(uid))
   const isIdle = entry === ENTRY.resourceListClearChosen ? chosen.size === 0 : uids.length === 0 || isSameChoice
@@ -1292,34 +1348,40 @@ function resourceListChoiceCommand(entry: string, context: InputContext): Transl
 }
 
 /** @purity pure */
-function resourceListChoiceOfEntry(entry: string, schedule: Schedule, listedUids?: readonly number[]): readonly number[] {
+function resourceListChoiceOfEntry(entry: string, schedule: ScheduleData, listedUids?: readonly number[]): readonly number[] {
   if (entry === ENTRY.resourceListClearChosen) return []
   const listed = listedUids === undefined ? null : new Set(listedUids)
-  const resources = schedule.resources.filter((one) => listed === null || listed.has(one.uid))
+  const resources = (schedule.resources ?? []).filter((one) => listed === null || listed.has(one.uid))
   if (entry === ENTRY.resourceListChooseAll) return resources.map((one) => one.uid)
   const referred = new Set<number>()
-  for (const assignment of schedule.assignments) {
-    if (assignment.resourceUid !== null) referred.add(assignment.resourceUid)
+  for (const assignment of schedule.assignments ?? []) {
+    if (assignment.resourceUid !== undefined) referred.add(assignment.resourceUid)
   }
   return resources.filter((one) => !referred.has(one.uid)).map((one) => one.uid)
+}
+
+// Why: a top task group stores no parent (CR-851); this folder reads it as null.
+/** @purity pure */
+export function parentIdOf(taskGroup: TaskGroup): string | null {
+  return taskGroup.parentTaskGroupId ?? null
 }
 
 /** @purity pure */
 export function taskGroupGrabDepthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number {
   let depth = 1
-  let foundAt = taskGroup.parentId
-  for (let guard = 0; foundAt !== null && guard <= byId.size; guard++) {
+  let foundAt = taskGroup.parentTaskGroupId
+  for (let guard = 0; foundAt !== undefined && guard <= byId.size; guard++) {
     const parent = byId.get(foundAt)
     if (parent === undefined) break
     depth += 1
-    foundAt = parent.parentId
+    foundAt = parent.parentTaskGroupId
   }
   return depth
 }
 
 /** @purity pure */
 export function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number {
-  const taskGroups = context.document.schedule.taskGroups
+  const taskGroups = (context.document.scheduleData.taskGroups ?? [])
   const byId = new Map(taskGroups.map((one) => [one.id, one]))
   const found = byId.get(taskGroupId)
   return found === undefined ? 1 : taskGroupGrabDepthOf(byId, found)
@@ -1355,8 +1417,8 @@ function chosenDrawnTaskCount(context: InputContext): number {
   if (drawnIds === undefined) return chosen.length
   const drawn = new Set(drawnIds)
   const drawnTaskUids = new Set<number>()
-  for (const member of context.document.schedule.taskGroupMembers) {
-    if (drawn.has(member.taskGroupId)) drawnTaskUids.add(member.taskUid)
+  for (const task of context.document.scheduleData.tasks ?? []) {
+    if (drawn.has(task.grs.taskGroupId)) drawnTaskUids.add(task.uid)
   }
   return chosen.filter((one) => one.kind === 'task' && drawnTaskUids.has(one.uid)).length
 }
@@ -1367,15 +1429,15 @@ function alignWrites(context: InputContext, byStart: boolean): readonly Document
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
-  const anchor = taskByUid(context.document.schedule, anchorRef.uid)
+  const anchor = taskByUid(context.document.scheduleData, anchorRef.uid)
   const anchorDay = anchor === null ? null : dayOf(byStart ? anchor.start : anchor.finish)
   if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []
-  const project = context.document.schedule.project
+  const project = context.document.scheduleData.project ?? NO_PROJECT
   for (const one of chosen) {
     if (one.kind !== 'task' || one.uid === anchorRef.uid) continue
-    const task = taskByUid(context.document.schedule, one.uid)
+    const task = taskByUid(context.document.scheduleData, one.uid)
     if (task === null) continue
     const start = dayOf(task.start)
     const finish = dayOf(task.finish)
@@ -1383,16 +1445,21 @@ function alignWrites(context: InputContext, byStart: boolean): readonly Document
     const shift = serialOfDay(anchorDay) - serialOfDay(byStart ? start : finish)
     if (shift === 0) continue
     commands.push({
-      kind: 'setTaskPlanDates',
+      type: 'editTask',
       taskUid: one.uid,
-      start: textOfStartSide(dayShifted(start, shift), project, task.milestone === true),
-      finish: textOfFinishSide(dayShifted(finish, shift), project),
+      set: {
+        start: textOfStartSide(dayShifted(start, shift), project, task.milestone === true),
+        finish: textOfFinishSide(dayShifted(finish, shift), project),
+      },
     })
   }
   return commands
 }
 
-export type PlacedPlanActual = Extract<DocumentCommand, { kind: 'setTaskPlanActualState' }>['place']
+export type PlacedPlanActual = Omit<Extract<DocumentCommand, { type: 'setTaskProgressStatus' }>, 'type' | 'taskUid'>
+
+// Why: every Project property is optional (ET-1), so a document without one reads as an empty one.
+export const NO_PROJECT: Project = {}
 
 export type ActualEndHold = 'GA-3' | 'GA-4' | 'GA-12' | 'GA-13' | 'GA-16'
 
@@ -1403,12 +1470,12 @@ export function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<str
   const childrenOf = new Map<string | null, TaskGroup[]>()
   const holds = new Set(groups.map((group) => group.id))
   for (const group of groups) {
-    const parent = group.parentId !== null && holds.has(group.parentId) ? group.parentId : null
+    const parent = group.parentTaskGroupId !== undefined && holds.has(group.parentTaskGroupId) ? group.parentTaskGroupId : null
     const siblings = childrenOf.get(parent)
     if (siblings === undefined) childrenOf.set(parent, [group])
     else siblings.push(group)
   }
-  for (const siblings of childrenOf.values()) siblings.sort((a, b) => a.order - b.order)
+  for (const siblings of childrenOf.values()) siblings.sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
 
   const rankById = new Map<string, number>()
   /** @purity pure */
@@ -1442,7 +1509,7 @@ const TOP_TASK_GROUP_DEPTH = 1
 // Spec: FR-016, S-36, S-38, S-13
 /** @purity pure */
 export function zoomYCeiling(context: InputContext): number | null {
-  const settings = context.document.documentSettings
+  const settings = settingsOf(context.document)
   const ceiling = zoomYAtRectangleLabelFont(taskGroupTitleFontPxOf(TOP_TASK_GROUP_DEPTH, settings), settings)
   if (!Number.isFinite(ceiling) || ceiling <= 0) return null
   return ceiling
@@ -1456,7 +1523,7 @@ export function taskGroupsAtZoomY(
   zoomY: number,
 ): readonly TaskGroupPlacement[] {
   return taskGroupPlacesAtZoomY(
-    context.document.schedule,
+    context.document.scheduleData,
     measuredWith,
     context.regions,
     zoomY,
@@ -1473,7 +1540,7 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isNoticeStanding: context.isNoticeStanding === true,
     isTextEntryUnsettled: context.isTextEntryUnsettled,
     isSurfaceOpen: context.screen.openSurfaceState.kind === 'open',
-    gestureInFlight: context.pressed !== null,
+    dragInProgress: context.pressed !== null,
     isSearchPanelStanding: isWindowStandingIn(context.screen, 'searchPanelDisplayState'),
     isHelpStanding: isWindowStandingIn(context.screen, 'helpDisplayState'),
     isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
@@ -1544,18 +1611,18 @@ export const NOT_STORED_PROPERTIES_PANEL_FLOOR: {
 }
 
 // Spec: T-109, FR-049
-const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'isBaselineVisible' | 'isPlanVisible' | 'isActualVisible' | 'isProgressLineVisible' | 'isProgressMarkerVisible' | 'isDateGridLinesVisible' | 'isGroupGridLinesVisible' | 'isAssigneeVisible' | 'isPercentCompleteVisible' | 'isDependencyVisible' | 'isPlanDatesVisible'>> = {
-  'IC-4': 'isBaselineVisible',
-  'IC-8': 'isPlanVisible',
-  'IC-9': 'isActualVisible',
-  'IC-39': 'isProgressLineVisible',
-  'IC-40': 'isProgressMarkerVisible',
-  'IC-42': 'isDateGridLinesVisible',
-  'IC-43': 'isGroupGridLinesVisible',
-  'IC-79': 'isAssigneeVisible',
-  'IC-80': 'isPercentCompleteVisible',
-  'IC-81': 'isDependencyVisible',
-  'IC-103': 'isPlanDatesVisible',
+const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
+  'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
+  'IC-8': 'scheduleCanvasElements.isPlanBarVisible',
+  'IC-9': 'scheduleCanvasElements.isActualBarVisible',
+  'IC-39': 'scheduleCanvasElements.isProgressLineVisible',
+  'IC-40': 'scheduleCanvasElements.isProgressStatusMarkVisible',
+  'IC-42': 'scheduleCanvasElements.isDateGridLinesVisible',
+  'IC-43': 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
+  'IC-79': 'scheduleCanvasElements.isAssigneeLabelVisible',
+  'IC-80': 'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'IC-81': 'scheduleCanvasElements.isDependencyLineVisible',
+  'IC-103': 'scheduleCanvasElements.isPlanDatesVisible',
 }
 
 // Spec: T-109, FR-048

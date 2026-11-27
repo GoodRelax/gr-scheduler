@@ -7,13 +7,24 @@
 // do not edit by hand inside it: rebuild with npm run gen.
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
+import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import type {
+  Assignment,
+  BaselineTask,
+  Calendar,
+  CommentBox,
+  HighlightBox,
+  Resource,
+  ScheduleData,
+  Task,
+  TaskGroup,
+} from '../../entity/document-model/schedule/schedule'
 
 export type {
   TaskCommand,
-  TaskMilestoneGlyph,
-  TaskShapeKind,
-  PlanActualPlacement,
+  TaskShape,
+  MilestoneShape,
+  ProgressStatusPlacement,
   ActualGrabHold,
   CycleSurroundings,
   CycledPlanActual,
@@ -23,10 +34,10 @@ export { recountedPercentComplete } from './percent-complete'
 export type { TaskGroupCommand } from './edit-task-group'
 export { wbsSubtreesOf } from './edit-task-group'
 export { pastedUidsOf } from './task-paste'
-export { levelZeroWritesFor, treeStateWritesFor } from './task-group-folding'
-export type { TreeStateEvent } from './task-group-folding'
+export { levelZeroWritesFor, showModeWritesFor } from './task-group-folding'
+export type { ShowModeEvent } from './task-group-folding'
 export { searchJumpCommands, searchJumpReachOf, searchJumpWrites, shownTasksRevealWrites } from './search-jump'
-export type { SearchJumpPlan, SearchJumpTarget } from './search-jump'
+export type { SearchJumpPlan, SearchJumpTarget, UnstoredZoom } from './search-jump'
 export { confirmationOwedBy, confirmationOwedByResourceDeletion } from './deletion-confirmations'
 export type { DeletionQuestion } from './deletion-confirmations'
 export type { DependencyCommand, DependencyEdge } from './edit-dependency'
@@ -42,10 +53,18 @@ export type {
   BaseTimeZones,
   DocumentSettingsCommand,
   SettingsLimits,
-  TableView,
+  TableWindowName,
+  TableWindow,
   VisibleElement,
 } from './edit-document-settings'
-export { baseChangeCommandOf, baseTimeZonesAfterChange, tableViewOf, tableViewsKeptIn } from './edit-document-settings'
+export {
+  baseChangeCommandOf,
+  baseTimeZonesAfterChange,
+  TABLE_WINDOW_NAMES,
+  tableWindowEditOf,
+  tableWindowOf,
+  tableWindowsKeptIn,
+} from './edit-document-settings'
 
 import { editTask, type TaskCommand } from './edit-task'
 import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
@@ -75,11 +94,11 @@ export {
 // Spec: AG-9a
 export type Refusal = CommandRefusal | InvariantRefusal
 
-// Spec: AG-9a
+// Spec: AG-9a, AV-4
 export interface CommandRefusal {
   readonly command: string
   readonly rule: string
-  readonly reasonCategory?: 'bothEndsAreOneTask'
+  readonly reasonCategory?: 'bothEndsAreOneTask' | 'fieldSetAndCleared' | 'notImplemented' | 'hyperlinkSchemeNotAllowed'
   readonly what: string
 }
 
@@ -122,7 +141,7 @@ export function reject(
   command: string,
   rule: string,
   what: string,
-  reasonCategory?: Refusal['reasonCategory'],
+  reasonCategory?: CommandRefusal['reasonCategory'],
 ): Refusal {
   return reasonCategory === undefined
     ? { command, rule, what }
@@ -132,17 +151,206 @@ export function reject(
 // Why: deprecated aliases, kept until every caller uses acceptedEdit / refusedEdit.
 export { acceptedEdit as edited, refusedEdit as refused }
 
+// Spec: T-056, JDG-3309
+export interface ScheduleLists {
+  readonly tasks: readonly Task[]
+  readonly taskGroups: readonly TaskGroup[]
+  readonly resources: readonly Resource[]
+  readonly assignments: readonly Assignment[]
+  readonly calendars: readonly Calendar[]
+  readonly baselineTasks: readonly BaselineTask[]
+  readonly highlightBoxes: readonly HighlightBox[]
+  readonly commentBoxes: readonly CommentBox[]
+}
+
+const NO_ROWS: readonly never[] = []
+
+/** @purity pure */
+export function listsOf(data: ScheduleData): ScheduleLists {
+  return {
+    tasks: data.tasks ?? NO_ROWS,
+    taskGroups: data.taskGroups ?? NO_ROWS,
+    resources: data.resources ?? NO_ROWS,
+    assignments: data.assignments ?? NO_ROWS,
+    calendars: data.calendars ?? NO_ROWS,
+    baselineTasks: data.baselineTasks ?? NO_ROWS,
+    highlightBoxes: data.highlightBoxes ?? NO_ROWS,
+    commentBoxes: data.commentBoxes ?? NO_ROWS,
+  }
+}
+
+// Spec: T-056, JDG-3309
+// Why: a key given as undefined is removed; a list that goes empty takes its key with it.
+export type ScheduleDataParts = { readonly [K in keyof ScheduleData]?: ScheduleData[K] | undefined }
+
+/** @purity pure */
+export function withScheduleData(document: Document, parts: ScheduleDataParts): Document {
+  const next: Record<string, unknown> = { ...document.scheduleData }
+  for (const [key, value] of Object.entries(parts)) {
+    if (value === undefined || (Array.isArray(value) && value.length === 0)) delete next[key]
+    else next[key] = value
+  }
+  return { ...document, scheduleData: next as unknown as ScheduleData }
+}
+
+// Spec: T-201, JDG-3309
+const NO_SETTINGS: DocumentSettings = {}
+
+/** @purity pure */
+export function settingsOf(document: Document): DocumentSettings {
+  return document.documentSettings ?? NO_SETTINGS
+}
+
+// Spec: JDG-3309
+/** @purity pure */
+export function withOptional<T extends object, K extends keyof T>(row: T, key: K, value: T[K] | undefined): T {
+  if (value !== undefined) return { ...row, [key]: value }
+  if (!(key in row)) return row
+  const next = { ...row }
+  delete next[key]
+  return next
+}
+
+// Spec: T-108, JDG-3267, JDG-3268
+// Why: a Set level whose keys are all optional is a group the pointers pass through (Task /grs); any other
+// value is a leaf, which a set replaces whole. Read off the generated Set types, never retyped.
+type GroupKeysOf<S> = {
+  [K in keyof S & string]-?: NonNullable<S[K]> extends readonly unknown[]
+    ? never
+    : NonNullable<S[K]> extends object
+      ? {} extends NonNullable<S[K]>
+        ? K
+        : never
+      : never
+}[keyof S & string]
+
+export type SetGroupPointer<S> = {
+  [K in GroupKeysOf<S>]: `/${K}` | `/${K}${SetGroupPointer<NonNullable<S[K]>>}`
+}[GroupKeysOf<S>]
+
+// Spec: T-108
+/** @purity pure */
+export function setGroupsOf<S>() {
+  return <const L extends readonly SetGroupPointer<S>[]>(
+    ...groups: L & ([SetGroupPointer<S>] extends [L[number]] ? unknown : never)
+  ): readonly string[] => groups
+}
+
+export interface SetAndClear<S, C extends string> {
+  readonly set?: S
+  readonly clear?: readonly C[]
+}
+
+export type EditedRecord<T> =
+  | { readonly ok: true; readonly record: T; readonly setPointers: readonly string[] }
+  | { readonly ok: false; readonly pointer: string }
+
+// Spec: T-108
+/** @purity pure */
+function leafPointersOf(set: object, groups: readonly string[], at: string): readonly string[] {
+  const found: string[] = []
+  for (const [key, value] of Object.entries(set)) {
+    const pointer = `${at}/${key}`
+    if (groups.includes(pointer) && value !== null && typeof value === 'object') {
+      found.push(...leafPointersOf(value as object, groups, pointer))
+    } else {
+      found.push(pointer)
+    }
+  }
+  return found
+}
+
+/** @purity pure */
+function withLeafAt(row: Record<string, unknown>, keys: readonly string[], value: unknown): Record<string, unknown> {
+  const [head, ...rest] = keys
+  if (head === undefined) return row
+  if (rest.length === 0) return { ...row, [head]: value }
+  const inner = row[head]
+  const held = inner !== null && typeof inner === 'object' ? (inner as Record<string, unknown>) : {}
+  return { ...row, [head]: withLeafAt(held, rest, value) }
+}
+
+/** @purity pure */
+function withoutLeafAt(row: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
+  const [head, ...rest] = keys
+  if (head === undefined || !(head in row)) return row
+  const next = { ...row }
+  const inner = row[head]
+  if (rest.length > 0 && inner !== null && typeof inner === 'object') {
+    const kept = withoutLeafAt(inner as Record<string, unknown>, rest)
+    if (Object.keys(kept).length > 0) return { ...next, [head]: kept }
+  }
+  delete next[head]
+  return next
+}
+
+/** @purity pure */
+function keysOfPointer(pointer: string): readonly string[] {
+  return pointer.split('/').slice(1)
+}
+
+// Spec: T-108, JDG-3267, JDG-3268
+// Why: the one applier of the nine edit commands; a pointer both set and cleared is refused.
+/** @purity pure */
+export function editedRecord<T extends object, S extends object, C extends string>(
+  held: T,
+  edit: SetAndClear<S, C>,
+  groups: readonly string[],
+): EditedRecord<T> {
+  const setPointers = edit.set === undefined ? [] : leafPointersOf(edit.set, groups, '')
+  const clear: readonly string[] = edit.clear ?? []
+  const both = clear.find((pointer) => setPointers.includes(pointer))
+  if (both !== undefined) return { ok: false, pointer: both }
+  let row = held as unknown as Record<string, unknown>
+  for (const pointer of setPointers) {
+    const keys = keysOfPointer(pointer)
+    row = withLeafAt(row, keys, valueAt(edit.set as object, keys))
+  }
+  for (const pointer of clear) row = withoutLeafAt(row, keysOfPointer(pointer))
+  return { ok: true, record: row as unknown as T, setPointers }
+}
+
+/** @purity pure */
+function valueAt(value: object, keys: readonly string[]): unknown {
+  let at: unknown = value
+  for (const key of keys) at = (at as Record<string, unknown>)[key]
+  return at
+}
+
+// Spec: T-108
+/** @purity pure */
+export function setAndClearRefusal(command: string, pointer: string): Refusal {
+  return reject(command, 'T-108', `${pointer} is both set and cleared`, 'fieldSetAndCleared')
+}
+
+const RUNNING_SCHEMES: readonly string[] = ['javascript:', 'vbscript:', 'data:']
+
+/** @purity pure */
+function isBlankChar(char: string | undefined): boolean {
+  return char !== undefined && char.charCodeAt(0) <= 0x20
+}
+
+// Spec: AV-4, JDG-3185, JDG-3314
+// Why: read as the browser reads it (no outer blanks or controls, no inner tabs or line breaks, any case).
+/** @purity pure */
+export function isRefusedHyperlinkAddress(address: string): boolean {
+  const kept = [...address].filter((char) => char !== '\t' && char !== '\n' && char !== '\r')
+  while (isBlankChar(kept[0])) kept.shift()
+  while (isBlankChar(kept[kept.length - 1])) kept.pop()
+  const read = kept.join('').toLowerCase()
+  return RUNNING_SCHEMES.some((scheme) => read.startsWith(scheme))
+}
+
+// Spec: AV-4, JDG-3314
+/** @purity pure */
+export function hyperlinkRefusals(command: string, address: string | undefined): readonly Refusal[] {
+  if (address === undefined || !isRefusedHyperlinkAddress(address)) return []
+  const what = `the link address may not start with ${RUNNING_SCHEMES.join(', ')}: ${address}`
+  return [reject(command, 'AV-4', what, 'hyperlinkSchemeNotAllowed')]
+}
+
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, DocumentCommand).
-// Spec: T-108, CM-76
-// Why: rows of table T-108 nothing implements yet; editDocument refuses them as no aggregate owns them.
-export type UnimplementedDocumentCommand =
-  | {
-      readonly kind: 'setTaskGroupEditPermission'
-      readonly taskGroupId: TaskGroup['id']
-      readonly editPermission: TaskGroup['editPermission']
-    }
-
 // Spec: T-108
 export type DocumentCommand =
   | TaskCommand
@@ -154,7 +362,6 @@ export type DocumentCommand =
   | ProjectCommand
   | WholeScheduleShiftCommand
   | DocumentSettingsCommand
-  | UnimplementedDocumentCommand
 
 // Spec: T-108
 // Why: the router reads the commands of each union here rather than a hand copy (check 69).
@@ -163,102 +370,51 @@ const COMMAND_KINDS_BY_UNION = {
     'createTask',
     'deleteTask',
     'pasteTasks',
-    'setTaskName',
-    'setTaskNotes',
-    'setTaskPlanDates',
-    'setTaskDeadline',
-    'setTaskPlanActualState',
+    'editTask',
+    'setTaskProgressStatus',
     'beginTaskActual',
-    'cycleTaskPlanActualState',
-    'setTaskFadeInDays',
-    'setTaskFadeOutDays',
-    'setTaskParentTask',
+    'cycleTaskProgressStatus',
     'moveTaskToTaskGroup',
-    'setTaskVisualShapeKind',
-    'setTaskVisualMilestoneGlyph',
-    'setTaskVisualColors',
-    'resetTaskVisualColors',
-    'setTaskVisualStrokeWidthPx',
+    'editTaskStyle',
   ],
   TaskGroupCommand: [
     'createTaskGroup',
     'deleteTaskGroup',
     'pasteTaskGroupSubtree',
-    'setTaskGroupName',
-    'setTaskGroupColor',
-    'resetTaskGroupColor',
-    'setTaskGroupMinHeightPx',
+    'editTaskGroup',
     'reorderTaskGroupSiblings',
-    'resetTaskGroupTreeStates',
+    'setTaskGroupShowMode',
+    'setTaskGroupShowModesToAutomaticExceptHidden',
     'moveTaskGroup',
-    'setTaskGroupTreeState',
   ],
   DependencyCommand: ['createDependency', 'deleteDependency', 'deleteDependencyAt', 'setDependencyLag'],
   AnnotationCommand: [
     'createCommentBox',
     'deleteCommentBox',
-    'setCommentBoxText',
-    'setCommentBoxLeaderShapeKind',
-    'setCommentBoxAnchor',
-    'setCommentBoxBodyOffsetPx',
-    'setCommentBoxStrokeColor',
-    'setCommentBoxStrokeWidthPx',
-    'setCommentBoxFillColor',
-    'setCommentBoxFillTransparencyPercent',
-    'setCommentBoxTextColor',
-    'setCommentBoxFontSizePx',
+    'editCommentBox',
     'bringCommentBoxToFront',
     'createHighlightBox',
     'deleteHighlightBox',
-    'setHighlightBoxRange',
-    'setHighlightBoxStrokeColor',
-    'setHighlightBoxStrokeWidthPx',
-    'setHighlightBoxFillColor',
-    'setHighlightBoxFillTransparencyPercent',
+    'editHighlightBox',
     'bringHighlightBoxToFront',
   ],
   ResourceCommand: [
     'createResource',
-    'setResourceName',
+    'editResource',
     'deleteResources',
     'deleteUnreferencedResources',
     'createAssignment',
     'deleteAssignment',
   ],
-  CalendarCommand: ['setCalendar'],
-  ProjectCommand: [
-    'setProjectTitle',
-    'setProjectProfile',
-    'setStatusDate',
-    'clearStatusDate',
-    'setThemeHue',
-    'setParentTaskProgressToleranceDays',
-    'setScheduleDataTimeZone',
-    'shiftScheduleTimes',
-  ],
-  WholeScheduleShiftCommand: ['shiftScheduleToStartDate'],
+  CalendarCommand: ['replaceCalendarRules'],
+  ProjectCommand: ['editProject', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
+  WholeScheduleShiftCommand: ['shiftScheduleToStartDay'],
   DocumentSettingsCommand: [
-    'setStackDirection',
-    'setVisibilitySetting',
-    'setFontSizeStep',
-    'setThemeMonochrome',
-    'setZoom',
-    'setScrollPosition',
-    'setTaskGroupPanelWidthPx',
+    'editDocumentSettings',
+    'editTableWindow',
     'pinTaskGroup',
     'unpinTaskGroup',
-    'fitScheduleToScreen',
-    'fitScheduleToScreenOnPage',
-    'setDisplayScale',
-    'setFitSpan',
-    'clearFitSpan',
-    'setFitSpanFixed',
-    'setTaskGroupPanelWidthFixed',
-    'setTableView',
-    'setViewTimeZone',
-    'setDisplayTimeZones',
-    'setTimeOfDayVisible',
-    'setLevelZeroTreeState',
+    'zoomToFit',
   ],
 } as const
 // </generated>
@@ -282,8 +438,7 @@ function routes<K extends readonly string[]>(
   return table as Record<K[number], AggregateEdit>
 }
 
-// Why: an unimplemented command has no aggregate; editDocument refuses it below.
-const ROUTE_TABLE: Record<Exclude<DocumentCommand['kind'], UnimplementedDocumentCommand['kind']>, AggregateEdit> = {
+const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
   ...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName) =>
     editTask(document, command as TaskCommand, defaultTaskGroupName),
   ),
@@ -320,13 +475,13 @@ export function editDocument(
   limits: SettingsLimits,
   defaultTaskGroupName: string,
 ): EditResult {
-  const run = ROUTES.get(command.kind)
+  const run = ROUTES.get(command.type)
   if (run === undefined) {
     return refusedEdit([
       {
-        command: command.kind,
+        command: command.type,
         rule: 'T-108',
-        what: `no aggregate owns the command kind '${command.kind}'`,
+        what: `no aggregate owns the command type '${command.type}'`,
       },
     ])
   }

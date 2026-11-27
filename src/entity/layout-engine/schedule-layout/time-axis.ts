@@ -5,6 +5,9 @@
 
 import {
   SETTINGS_CONSTANTS,
+  dayWidthPxOf,
+  isTimeOfDayVisibleOf,
+  storedViewPlaceOf,
   type DocumentSettings,
   type DrawnSettings,
 } from '../../document-model/document-settings/document-settings'
@@ -14,7 +17,7 @@ import {
   MINUTES_PER_CALENDAR_DAY,
   type CalendarDay,
 } from '../../document-model/schedule/schedule'
-import { drawnSettingsOf, type ScreenRegions } from '../screen-regions/screen-regions'
+import { drawnSettingsOf, rulerFontSizePxOf, type ScreenRegions } from '../screen-regions/screen-regions'
 import type { RulerTier, ScheduleLayout } from './schedule-layout'
 
 const MS_PER_DAY = 86400000
@@ -27,7 +30,7 @@ export function serialOf(day: CalendarDay): number {
 // Spec: FR-017, S-8, T-205
 /** @purity pure */
 export function thresholdPxPerDayOf(pxPerDay: number, settings: DrawnSettings): number {
-  return pxPerDay / (settings.rulerFontSizePx / SETTINGS_CONSTANTS.fontMin)
+  return pxPerDay / (rulerFontSizePxOf(settings) / SETTINGS_CONSTANTS.fontMin)
 }
 
 // Spec: LC-3, FR-017, T-252, DS-1, DS-4, S-8, TM-5, S-577
@@ -36,7 +39,7 @@ export function thresholdPxPerDayOf(pxPerDay: number, settings: DrawnSettings): 
 export function rulerTierOf(pxPerDay: number, storedSettings: DocumentSettings): RulerTier {
   const settings = drawnSettingsOf(storedSettings)
   const scaled = thresholdPxPerDayOf(pxPerDay, settings)
-  if (settings.isTimeOfDayVisible && scaled >= SETTINGS_CONSTANTS.rulerTierPxPerDayHour) return 'dayHour'
+  if (isTimeOfDayVisibleOf(settings) && scaled >= SETTINGS_CONSTANTS.rulerTierPxPerDayHour) return 'dayHour'
   if (scaled >= SETTINGS_CONSTANTS.rulerTierPxPerDayDay) return 'yearMonthDayWeekday'
   if (scaled >= SETTINGS_CONSTANTS.rulerTierPxPerDayWeek) return 'yearMonthWeek'
   if (scaled >= SETTINGS_CONSTANTS.rulerTierPxPerDayMonth) return 'yearMonth'
@@ -51,7 +54,7 @@ const SNAP_MINUTES = { 'SG-2': 15 } as const
 /** @purity pure */
 export function snapMinutesOf(pxPerDay: number, storedSettings: DocumentSettings): number {
   const settings = drawnSettingsOf(storedSettings)
-  if (!settings.isTimeOfDayVisible) return MINUTES_PER_CALENDAR_DAY
+  if (!isTimeOfDayVisibleOf(settings)) return MINUTES_PER_CALENDAR_DAY
   const scaled = thresholdPxPerDayOf(pxPerDay, settings)
   if (scaled >= SETTINGS_CONSTANTS.rulerTierPxPerDayHour) return SNAP_MINUTES['SG-2']
   return MINUTES_PER_CALENDAR_DAY
@@ -70,9 +73,11 @@ export type TimeAxis = Pick<ScheduleLayout, 'pxPerDay' | 'originDay' | 'originX'
 /** @purity pure */
 export function timeAxisOf(storedSettings: DocumentSettings, regions: ScreenRegions): TimeAxis {
   const settings = drawnSettingsOf(storedSettings)
-  const pxPerDay = settings.pxPerDayAt1x * settings.zoomX
-  const originDay = dayOf(settings.scrollDate)
-  const dayOffset = Number.isFinite(settings.scrollDateFraction) ? settings.scrollDateFraction : 0
+  // Why: the drawn day width is the stored CSS px at the display scale (drawnSettingsOf, S-75).
+  const pxPerDay = dayWidthPxOf(settings)
+  const place = storedViewPlaceOf(settings)
+  const originDay = dayOf(place.leftEdgeDay)
+  const dayOffset = Number.isFinite(place.leftEdgeDayFraction) ? place.leftEdgeDayFraction : 0
   const originX = regions.taskGroupArea.x - (originDay === null ? 0 : dayOffset * pxPerDay)
   return { pxPerDay, originDay, originX }
 }
@@ -89,15 +94,16 @@ export function dateAtX(layout: TimeAxis, x: number): CalendarDay | null {
   return { year: foundAt.getUTCFullYear(), month: foundAt.getUTCMonth() + 1, day: foundAt.getUTCDate() }
 }
 
-// Spec: FX-1, FX-2, S-532
+// Spec: FX-1, FX-2, S-532, S-518, S-519
 // Why: the one reading of whether the span reaches the screen: fixed, both ends dated, the finish not before the start.
 /** @purity pure */
 export function fixedFitSpanOf(
-  settings: DocumentSettings,
+  settings: Pick<DocumentSettings, 'fitDayRange'>,
 ): { readonly start: CalendarDay; readonly finish: CalendarDay; readonly days: number } | null {
-  if (!settings.isFitSpanFixed) return null
-  const start = dayOf(settings.fitSpanStart)
-  const finish = dayOf(settings.fitSpanFinish)
+  const range = settings.fitDayRange
+  if (range === undefined || range.type !== 'fixed') return null
+  const start = dayOf(range.firstDay)
+  const finish = dayOf(range.lastDay)
   if (start === null || finish === null) return null
   const days = calendarDaysBetween(start, finish) + 1
   return days < 1 ? null : { start, finish, days }

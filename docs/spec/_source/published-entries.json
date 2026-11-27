@@ -2825,7 +2825,7 @@
      "note": {
       "ja": [
        "全体表示（`IC-10`、`FR-055`）の 2 つの書き込みを、`FR-031` の順に答える。",
-       "⭐ 殻が、`Agent API` の `fitScheduleToScreenOnPage`（表 T-108 の `CM-102`）を、その ① の書き込みに置き換えるために読む —— AI の全体表示は画面の全体表示と同じ数えで置く（CR-806）。",
+       "⭐ 殻が、`Agent API` の `zoomToFit`（表 T-108 の `CM-102`）を、その ① の書き込みに置き換えるために読む —— AI の全体表示は画面の全体表示と同じ数えで置く（CR-806）。",
        "⛔ 全体表示の倍率と表示位置を数えるのは本メンバ 1 本とし、殻が別に数え直さない"
       ]
      }
@@ -4935,7 +4935,7 @@
      "note": {
       "ja": [
        "型。",
-       "日程抽出を持つ 3 つの表の名（`searchPanel`・`delayDiagnosticsReport`・`resourceList` —— ウィンドウの名と同じ綴り、表 T-107 の `AM-26`）"
+       "日程抽出を持つ 3 つの表の名（`searchPanel`・`delayDiagnosisReport`・`resourceList` —— ウィンドウの名と同じ綴り、表 T-107 の `AM-26`）"
       ]
      }
     },

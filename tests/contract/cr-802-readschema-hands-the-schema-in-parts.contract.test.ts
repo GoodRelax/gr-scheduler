@@ -282,7 +282,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('agentApiVersionUtc')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)

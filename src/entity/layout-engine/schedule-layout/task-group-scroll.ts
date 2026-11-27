@@ -3,7 +3,7 @@
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DocumentSettings } from '../../document-model/document-settings/document-settings'
+import { storedViewPlaceOf, type DocumentSettings } from '../../document-model/document-settings/document-settings'
 import type { TaskGroupPlacement, TaskPlacement } from './schedule-layout'
 
 // Spec: S-78, S-176
@@ -22,9 +22,10 @@ export function scrollOffsetOf(
   settings: DocumentSettings,
   taskGroupAreaY: number,
 ): number {
-  const anchoredAt = taskGroups.findIndex((taskGroup) => taskGroup.taskGroupId === settings.scrollTaskGroupId)
+  const place = storedViewPlaceOf(settings)
+  const anchoredAt = taskGroups.findIndex((taskGroup) => taskGroup.taskGroupId === place.topEdgeTaskGroupId)
   if (anchoredAt < 0) return 0
-  const held = Number.isFinite(settings.scrollTaskGroupFraction) ? settings.scrollTaskGroupFraction : 0
+  const held = Number.isFinite(place.topEdgeTaskGroupFraction) ? place.topEdgeTaskGroupFraction : 0
   const carriedRows = Math.floor(held)
   const landedAt = Math.min(taskGroups.length - 1, Math.max(0, anchoredAt + carriedRows))
   const taskGroup = taskGroups[landedAt]

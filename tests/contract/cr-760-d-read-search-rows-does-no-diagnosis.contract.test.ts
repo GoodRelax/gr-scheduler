@@ -107,10 +107,10 @@ describe('T-107 AM-25 -- the MCP description, printed from the English of the ma
   it('it says the status only compares dates, and names readDelayDiagnostics for the exact analysis', () => {
     const description = descriptionOf('readSearchRows')
     expect(description).toContain('only compares dates with the status date')
-    expect(description).toContain('readDelayDiagnostics')
+    expect(description).toContain('readDelayDiagnosis')
   })
 
   it('the description of readDelayDiagnostics says it is the exact analysis', () => {
-    expect(descriptionOf('readDelayDiagnostics')).toContain('the only exact delay analysis')
+    expect(descriptionOf('readDelayDiagnosis')).toContain('the only exact delay analysis')
   })
 })

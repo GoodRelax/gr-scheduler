@@ -254,7 +254,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('agentApiVersionUtc')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -344,7 +344,7 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
     mkdirSync(folder)
     const started = await startRelay({ saveFolder: folder })
     await connectPage(started, (call) => {
-      if (String(call['method']) === 'agentApiVersion') return { result: '1.0-fake' }
+      if (String(call['method']) === 'agentApiVersionUtc') return { result: '1.0-fake' }
       return { result: { ok: true, value: '{"first":1}' } }
     })
     return { started, folder }
@@ -353,20 +353,20 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
   it('a first save answers an absolute savedTo under the real place of the save folder, and backedUpTo null', async () => {
     const { started, folder } = await savingSetup()
     const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'plan.json' }))
-    expect(saved['ok']).toBe(true)
-    const savedTo = saved['savedTo'] as string
+    expect(saved['isAccepted']).toBe(true)
+    const savedTo = saved['savedFilePath'] as string
     expect(isAbsolute(savedTo)).toBe(true)
     expect(savedTo.startsWith(realpathSync(folder) + sep)).toBe(true)
     expect(savedTo.endsWith(`${sep}plan.json`)).toBe(true)
-    expect(saved['backedUpTo']).toBeNull()
+    expect(saved['backupFilePath']).toBeNull()
   })
 
   it('an overwrite answers an absolute backedUpTo under the save folder', async () => {
     const { started, folder } = await savingSetup()
     writeFileSync(join(folder, 'plan.json'), 'old')
     const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'plan.json', overwrite: true }))
-    expect(saved['ok']).toBe(true)
-    const backedUpTo = saved['backedUpTo'] as string
+    expect(saved['isAccepted']).toBe(true)
+    const backedUpTo = saved['backupFilePath'] as string
     expect(isAbsolute(backedUpTo)).toBe(true)
     expect(backedUpTo.startsWith(realpathSync(folder) + sep)).toBe(true)
     expect(backedUpTo.endsWith('.bak')).toBe(true)
@@ -375,7 +375,7 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
   it('a file in a sub-folder is named with its whole absolute place', async () => {
     const { started, folder } = await savingSetup()
     const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'sub/plan.json' }))
-    const savedTo = saved['savedTo'] as string
+    const savedTo = saved['savedFilePath'] as string
     expect(isAbsolute(savedTo)).toBe(true)
     expect(savedTo.startsWith(realpathSync(folder) + sep)).toBe(true)
   })

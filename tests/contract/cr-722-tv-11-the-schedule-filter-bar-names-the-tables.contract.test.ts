@@ -21,7 +21,7 @@ describe('CR-722 the manuscript these cases are driven by', () => {
   })
 })
 
-const ORDER: readonly VisibilityTable[] = ['searchPanel', 'delayDiagnosticsReport', 'resourceList']
+const ORDER: readonly VisibilityTable[] = ['searchPanel', 'delayDiagnosisReport', 'resourceList']
 
 // Why: section 5.1 names the first argument `tables` without its shape; this value is the list of the tables that are on and the record of all three.
 function tablesOn(on: readonly VisibilityTable[]): readonly VisibilityTable[] {
@@ -62,7 +62,7 @@ describe(`FR-151 T-353 TV-11 -- ${TV_11_WORDS.slice(0, 40)}`, () => {
   })
 
   it('all three on name all three, search panel, report, Resource List, joined by the dictionary separator', () => {
-    const view = scheduleFilterBarOf(tablesOn(['resourceList', 'delayDiagnosticsReport', 'searchPanel']) as never, SCHEDULE, 0, 'ja')
+    const view = scheduleFilterBarOf(tablesOn(['resourceList', 'delayDiagnosisReport', 'searchPanel']) as never, SCHEDULE, 0, 'ja')
     expect(said(view)).toContain(JSON.stringify(sentenceOf(ORDER, ALL_TASKS.length, 0, 'ja')).slice(1, -1))
   })
 })

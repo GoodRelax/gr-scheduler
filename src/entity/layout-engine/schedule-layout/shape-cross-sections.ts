@@ -3,8 +3,13 @@
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DocumentSettings, DrawnSettings } from '../../document-model/document-settings/document-settings'
-import { displayRatioOf, drawnSettingsOf } from '../screen-regions/screen-regions'
+import {
+  verticalZoomRatioOf,
+  type DocumentSettings,
+  type DrawnSettings,
+} from '../../document-model/document-settings/document-settings'
+import type { Stroke } from '../../document-model/schedule/schedule'
+import { displayRatioOf, displayScaleFractionOf, drawnSettingsOf } from '../screen-regions/screen-regions'
 import { NOT_STORED_LABEL_SIZES, type ShapeKind } from './schedule-layout'
 
 // Spec: XS-5, XS-6
@@ -37,12 +42,11 @@ function reservedHeight(shapeKind: ShapeKind, settings: DrawnSettings): number {
   return labelLiftOf(shapeKind, settings) + shapeHeightOf(shapeKind, settings)
 }
 
-// Spec: AT-104, CL-2, VG-5, S-39
-// Why: a task's own outline width takes the display ratio S-39 takes (FR-039); null draws S-39 itself.
+// Spec: AT-104, CL-2, VG-5
+// Why: the stored width is CSS px at ratio 1 (JDG-3277), so it takes the display scale alone; no stroke draws no line.
 /** @purity pure */
-export function outlineWidthOf(strokeWidthPx: number | null | undefined, settings: DrawnSettings): number {
-  if (strokeWidthPx === null || strokeWidthPx === undefined) return settings.planStroke
-  return strokeWidthPx * displayRatioOf(settings)
+export function outlineWidthOf(stroke: Pick<Stroke, 'widthPx'> | undefined, settings: DrawnSettings): number {
+  return stroke === undefined ? 0 : stroke.widthPx * displayScaleFractionOf(settings)
 }
 
 // Spec: VG-5
@@ -62,7 +66,7 @@ export function drawnExtentOf(
 
 /** @purity pure */
 export function isLaidBelow(shapeKind: ShapeKind): boolean {
-  return shapeKind === 'arrow' || shapeKind === 'endpointSpan'
+  return shapeKind === 'arrow' || shapeKind === 'dumbbell'
 }
 
 /** @purity pure */
@@ -96,7 +100,7 @@ export function zoomYAtPlanHeightFloor(settings: DrawnSettings): number {
 /** @purity pure */
 export function planHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
   const ratio = settings.shapeHeightOf[shapeKind]
-  return Math.max(planHeightFloor(settings), settings.basePlanHeight * settings.zoomY) * ratio
+  return Math.max(planHeightFloor(settings), settings.basePlanHeight * verticalZoomRatioOf(settings)) * ratio
 }
 
 // Spec: FR-094

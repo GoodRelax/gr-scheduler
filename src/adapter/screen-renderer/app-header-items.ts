@@ -8,7 +8,7 @@ import {
   DISPLAY_SCALE_STEPS,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
   AppHeaderItems,
@@ -17,7 +17,7 @@ import type {
   IconId,
   ScreenViewReadings,
 } from './screen-renderer'
-import { displayLanguageOf } from './screen-renderer'
+import { displayLanguageOf, isCanvasElementShown, settingDefaultOf } from './screen-renderer'
 import { isScheduleFilterAppliedIn } from './table-window'
 import iconRoster from './icon-roster.json'
 import { iconLabel } from './tooltips'
@@ -102,7 +102,8 @@ function displayScaleStateOf(icon: IconId, settings: DocumentSettings): CommandS
   const lowest = DISPLAY_SCALE_STEPS[0]
   const highest = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]
   const end = icon === DISPLAY_SCALE_DOWN_ENTRY ? lowest : icon === DISPLAY_SCALE_UP_ENTRY ? highest : null
-  return end === null ? null : { isEnabled: settings.displayScale !== end, isPressed: false }
+  const shownScale = settings.displayScaleRatio ?? settingDefaultOf<number>('displayScaleRatio')
+  return end === null ? null : { isEnabled: shownScale !== end, isPressed: false }
 }
 
 // Spec: FR-029, T-109, OP-8, CS-4
@@ -115,7 +116,7 @@ function commandStateOf(
 ): CommandState {
   if (Object.prototype.hasOwnProperty.call(VISIBLE_ELEMENT_BY_ENTRY, icon)) {
     const key = VISIBLE_ELEMENT_BY_ENTRY[icon]
-    if (key !== undefined) return { isEnabled: true, isPressed: settings[key] }
+    if (key !== undefined) return { isEnabled: true, isPressed: isCanvasElementShown(settings, key) }
   }
   const scaleOrFileState =
     displayScaleStateOf(icon, settings) ?? fileEntryStateOf(icon, session) ?? zoomEntryStateOf(icon, readings)
@@ -170,8 +171,8 @@ function commandItemFor(
 // Spec: TV-12, EN-8, IC-117, IC-107, S-560, S-564
 /** @purity pure */
 function scheduleFilterMarkOf(icon: IconId, settings: DocumentSettings): Pick<CommandItem, 'isScheduleFilterApplied'> {
-  const isSearchFiltered = icon === SEARCH_ENTRY && isScheduleFilterAppliedIn(settings, 'searchPanel')
-  const isReportFiltered = icon === DELAY_DIAGNOSTICS_ENTRY && isScheduleFilterAppliedIn(settings, 'delayDiagnosticsReport')
+  const isSearchFiltered = icon === SEARCH_ENTRY && isScheduleFilterAppliedIn(settings, 'searchWindow')
+  const isReportFiltered = icon === DELAY_DIAGNOSTICS_ENTRY && isScheduleFilterAppliedIn(settings, 'delayDiagnosisReportWindow')
   return isSearchFiltered || isReportFiltered ? { isScheduleFilterApplied: true } : {}
 }
 
@@ -218,7 +219,7 @@ export function brandingPlaceOf(): BrandingPlace {
 // Spec: U-31, FR-101, FR-038
 /** @purity pure */
 export function appHeaderItemsFromDocument(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   session: ScreenSession,
   readings: ScreenViewReadings,
@@ -226,7 +227,7 @@ export function appHeaderItemsFromDocument(
   return {
     brandingText: BRANDING_LOGO?.text[displayLanguageOf(session)] ?? NO_WORDS,
     ...brandingPlaceOf(),
-    documentTitle: schedule.project.title,
+    documentTitle: schedule.project?.title ?? null,
 
     openedFileName: readings.openedFileName,
     fileSavedAt: readings.fileSavedAt,
@@ -309,17 +310,17 @@ const NOT_STORED_CHROME_SCALE: {
 }
 
 // Spec: T-109, FR-049
-const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'isBaselineVisible' | 'isPlanVisible' | 'isActualVisible' | 'isProgressLineVisible' | 'isProgressMarkerVisible' | 'isDateGridLinesVisible' | 'isGroupGridLinesVisible' | 'isAssigneeVisible' | 'isPercentCompleteVisible' | 'isDependencyVisible' | 'isPlanDatesVisible'>> = {
-  'IC-4': 'isBaselineVisible',
-  'IC-8': 'isPlanVisible',
-  'IC-9': 'isActualVisible',
-  'IC-39': 'isProgressLineVisible',
-  'IC-40': 'isProgressMarkerVisible',
-  'IC-42': 'isDateGridLinesVisible',
-  'IC-43': 'isGroupGridLinesVisible',
-  'IC-79': 'isAssigneeVisible',
-  'IC-80': 'isPercentCompleteVisible',
-  'IC-81': 'isDependencyVisible',
-  'IC-103': 'isPlanDatesVisible',
+const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
+  'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
+  'IC-8': 'scheduleCanvasElements.isPlanBarVisible',
+  'IC-9': 'scheduleCanvasElements.isActualBarVisible',
+  'IC-39': 'scheduleCanvasElements.isProgressLineVisible',
+  'IC-40': 'scheduleCanvasElements.isProgressStatusMarkVisible',
+  'IC-42': 'scheduleCanvasElements.isDateGridLinesVisible',
+  'IC-43': 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
+  'IC-79': 'scheduleCanvasElements.isAssigneeLabelVisible',
+  'IC-80': 'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'IC-81': 'scheduleCanvasElements.isDependencyLineVisible',
+  'IC-103': 'scheduleCanvasElements.isPlanDatesVisible',
 }
 // </generated>

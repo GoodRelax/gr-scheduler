@@ -3,8 +3,11 @@
 // @component SvgRenderer, layer Adapter (table T-062)
 // @purity    pure
 
-import type { DrawnSettings } from '../../entity/document-model/document-settings/document-settings'
-import { TRANSPARENT, type Schedule } from '../../entity/document-model/schedule/schedule'
+import {
+  isCanvasElementVisible,
+  type DrawnSettings,
+} from '../../entity/document-model/document-settings/document-settings'
+import type { Color, CommentBox, HighlightBox } from '../../entity/document-model/schedule/schedule'
 import {
   leaderOf,
   type CommentGeometry,
@@ -74,12 +77,9 @@ export interface OverlaysInput {
   readonly guideCursorPoint: Point | null
   readonly following: DualCursorFollow | null
   readonly selectedStatusLine: boolean
-  readonly strokeOfBox: ReadonlyMap<
-    Schedule['highlightBoxes'][number]['id'],
-    Schedule['highlightBoxes'][number]['strokeColor']
-  >
-  readonly selectedBoxes: ReadonlySet<Schedule['highlightBoxes'][number]['id']>
-  readonly selectedComments: ReadonlySet<Schedule['commentBoxes'][number]['id']>
+  readonly strokeOfBox: ReadonlyMap<HighlightBox['id'], Color | undefined>
+  readonly selectedBoxes: ReadonlySet<HighlightBox['id']>
+  readonly selectedComments: ReadonlySet<CommentBox['id']>
 }
 
 export interface OverlayParts {
@@ -230,9 +230,7 @@ function highlightFillSvg(
   themed: (specTableRowId: string) => string,
   rounding: string,
 ): readonly string[] {
-  const fill =
-    box.fillColor === null ? themed('S-155') : box.fillColor === TRANSPARENT ? null : chosen(box.fillColor, 'fill')
-  if (fill === null) return []
+  const fill = chosen(box.fillColor, 'fill') ?? themed('S-155')
   return [
     `<rect x="${rounded(box.box.x)}" y="${rounded(box.box.y)}"` +
       ` width="${rounded(box.box.width)}" height="${rounded(box.box.height)}"` +
@@ -251,7 +249,7 @@ function highlightBoxSvg(
 ): { readonly fill: readonly string[]; readonly frame: string; readonly selection: readonly string[] } {
   const { chosen, themed, strokeOfBox } = input
   // Spec: CV-6
-  const stroke = chosen(strokeOfBox.get(box.id) ?? null, 'outline') ?? annotationColor
+  const stroke = chosen(strokeOfBox.get(box.id), 'outline') ?? annotationColor
   const radius = box.cornerRadiusPx
   const rounding = radius !== null && radius > 0 ? ` rx="${rounded(radius)}"` : ''
   const frame =
@@ -273,7 +271,8 @@ function highlightBoxSvg(
 /** @purity pure */
 function commentBoxSvg(box: CommentGeometry, input: OverlaysInput, annotationColor: string): readonly string[] {
   const { chosen, themed, settings } = input
-  const stroke = chosen(box.strokeColor, 'outline') ?? annotationColor
+  // Why: a box with no stroke (null) draws no frame and no leader: undefined is the paint left out (CR-851).
+  const stroke = chosen(box.strokeColor ?? undefined, 'outline') ?? annotationColor
   const fill = chosen(box.fillColor, 'fill') ?? themed('S-146')
   const ink = chosen(box.textColor, 'outline') ?? themed('S-147')
   const width = rounded(box.strokeWidthPx)
@@ -377,7 +376,7 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
   const annotationColor = themed('S-312')
 
   // Spec: FR-110, ZO-16
-  if (geometry.progressLine.length > 0 && settings.isProgressLineVisible) {
+  if (geometry.progressLine.length > 0 && isCanvasElementVisible(settings, 'isProgressLineVisible')) {
     progressLineParts.push(
       `<polyline points="${pointsOf(geometry.progressLine)}" fill="none"` +
         ` stroke="${themed('S-160')}" stroke-width="${rounded(settings.progressLineWidth)}"` +

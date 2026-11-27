@@ -88,19 +88,19 @@ describe('the AgentApi value has exactly the 22 members of T-107 the page holds 
 describe('the AgentApi type, member by member (T-107)', () => {
   it('has 26 members and the published AgentApi is the same type', () => {
     expectTypeOf<keyof AgentApi>().toEqualTypeOf<
-      | 'agentApiVersion'
+      | 'agentApiVersionUtc'
       | 'schemaVersion'
       | 'readDocument'
       | 'readStamp'
       | 'readSelection'
       | 'readSearchRows'
       | 'readTableRows'
-      | 'readShownTasks'
-      | 'readDelayDiagnostics'
+      | 'readDrawnTasks'
+      | 'readDelayDiagnosis'
       | 'applyCommands'
       | 'importDocument'
       | 'requestOpenFile'
-      | 'issueDelayFixes'
+      | 'applyFixProposals'
       | 'undoEdit'
       | 'redoEdit'
       | 'exportJson'
@@ -111,7 +111,7 @@ describe('the AgentApi type, member by member (T-107)', () => {
       | 'exportFixLogTsv'
       | 'focusTask'
       | 'showOnlyTasks'
-      | 'runDelayDiagnostics'
+      | 'runDelayDiagnosis'
       | 'closeWindow'
       | 'watchChanges'
     >()
@@ -119,7 +119,7 @@ describe('the AgentApi type, member by member (T-107)', () => {
   })
 
   it('the two properties are a number and a string', () => {
-    expectTypeOf<AgentApi['agentApiVersion']>().toEqualTypeOf<string>()
+    expectTypeOf<AgentApi['agentApiVersionUtc']>().toEqualTypeOf<string>()
     expectTypeOf<AgentApi['schemaVersion']>().toEqualTypeOf<string>()
   })
 
@@ -128,8 +128,8 @@ describe('the AgentApi type, member by member (T-107)', () => {
     expectTypeOf<ReturnType<AgentApi['readStamp']>>().toEqualTypeOf<Stamp>()
     expectTypeOf<ReturnType<AgentApi['readSelection']>>().toEqualTypeOf<Selection>()
     expectTypeOf<ReturnType<AgentApi['readSearchRows']>>().toEqualTypeOf<AgentSearchPage>()
-    expectTypeOf<ReturnType<AgentApi['readShownTasks']>>().toEqualTypeOf<AgentShownTasks>()
-    expectTypeOf<ReturnType<AgentApi['readDelayDiagnostics']>>().toEqualTypeOf<AgentDelayDiagnostics>()
+    expectTypeOf<ReturnType<AgentApi['readDrawnTasks']>>().toEqualTypeOf<AgentShownTasks>()
+    expectTypeOf<ReturnType<AgentApi['readDelayDiagnosis']>>().toEqualTypeOf<AgentDelayDiagnostics>()
     // Spec: AM-3, AM-25
     expectTypeOf<Parameters<AgentApi['readDocument']>>().toEqualTypeOf<
       [includeCarry: boolean, taskUids: readonly number[], parts: readonly string[]]
@@ -192,15 +192,15 @@ describe('RelayedParams: what the relay carries to each member is the argument c
     expectTypeOf<RelayedParams['importDocument']>().toEqualTypeOf<{ source: AgentImportSource }>()
     expectTypeOf<RelayedParams['focusTask']>().toEqualTypeOf<{ taskUid: number }>()
     expectTypeOf<RelayedParams['showOnlyTasks']>().toEqualTypeOf<{ taskUids: readonly number[] }>()
-    expectTypeOf<RelayedParams['readDelayDiagnostics']>().toEqualTypeOf<{ parts: readonly string[]; limit: number }>()
-    expectTypeOf<RelayedParams['issueDelayFixes']>().toEqualTypeOf<{ expectedStamp: Stamp; fixKeys: readonly string[] }>()
-    expectTypeOf<RelayedParams['runDelayDiagnostics']>().toEqualTypeOf<{}>()
-    expectTypeOf<RelayedParams['closeWindow']>().toEqualTypeOf<{ which: 'delayDiagnosticsReport' | 'propertiesPanel' }>()
+    expectTypeOf<RelayedParams['readDelayDiagnosis']>().toEqualTypeOf<{ parts: readonly string[]; limit: number }>()
+    expectTypeOf<RelayedParams['applyFixProposals']>().toEqualTypeOf<{ expectedStamp: Stamp; fixKeys: readonly string[] }>()
+    expectTypeOf<RelayedParams['runDelayDiagnosis']>().toEqualTypeOf<{}>()
+    expectTypeOf<RelayedParams['closeWindow']>().toEqualTypeOf<{ which: 'delayDiagnosisReport' | 'propertiesPanel' }>()
   })
 
   it('watchChanges carries nothing -- the relay reads waitMs itself and the page supplies the receiver', () => {
     expectTypeOf<RelayedParams['watchChanges']>().toEqualTypeOf<{}>()
-    expectTypeOf<RelayedParams['agentApiVersion']>().toEqualTypeOf<{}>()
+    expectTypeOf<RelayedParams['agentApiVersionUtc']>().toEqualTypeOf<{}>()
   })
 })
 
@@ -236,7 +236,7 @@ describe('answerRelayedCall hands the named params to the member in the order th
         return { hasReplacedEarlierWatch: false, stopWatching: () => true }
       },
     } as unknown as AgentApi
-    expect(await answerRelayedCall(fake, { member: 'agentApiVersion', params: {} }, noNotice)).toEqual({ result: 4 })
+    expect(await answerRelayedCall(fake, { member: 'agentApiVersionUtc', params: {} }, noNotice)).toEqual({ result: 4 })
     expect(await answerRelayedCall(fake, { member: 'watchChanges', params: {} }, noNotice)).toEqual({
       result: { hasReplacedEarlierWatch: false },
     })

@@ -11,7 +11,7 @@ import {
   type WatcherMark,
 } from './change-notice'
 
-export type { ChangeNotice, ConfirmedChange, WatcherMark } from './change-notice'
+export type { ChangeNotice, ConfirmedChange, WatcherDelivery, WatcherMark } from './change-notice'
 
 export interface ChangeWatcher {
   readonly watcher: string
@@ -78,11 +78,11 @@ export function notifyChangeWatchers(watchers: ChangeWatchers, confirmed: Confir
 
     for (const held of round) {
       const { watcher } = held.subscription
-      const notice = changeNoticeFor(watcher, held.mark, confirmed)
-      if (notice === null) continue
+      const delivery = changeNoticeFor(watcher, held.mark, confirmed)
+      if (delivery === null) continue
 
       try {
-        held.subscription.deliver(notice)
+        held.subscription.deliver(delivery.notice)
       } catch (thrown) {
         failures.push({ watcher, thrown })
         continue
@@ -90,7 +90,7 @@ export function notifyChangeWatchers(watchers: ChangeWatchers, confirmed: Confir
 
       // Trap: advance only the registration still held, or an unwatched or re-registered one is overwritten.
       if (watchers.byWatcher.get(watcher) === held) {
-        watchers.byWatcher.set(watcher, { subscription: held.subscription, mark: notice.mark })
+        watchers.byWatcher.set(watcher, { subscription: held.subscription, mark: delivery.mark })
       }
       notified.push(watcher)
     }

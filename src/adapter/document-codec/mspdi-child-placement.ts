@@ -1,9 +1,9 @@
-// File: DocumentCodec, MSPDI half: places the children of a written element in the partner schema's order.
+// File: DocumentCodec, MSPDI half: holds the children GRS does not read as passthrough, and places written children in the partner schema's order.
 // @unit      UF-154  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-import type { CarryElement } from '../../entity/document-model/schedule/schedule'
+import type { MspdiElement, MspdiValue, Passthrough } from '../../entity/document-model/schedule/schedule'
 import childOrder from './mspdi-child-order.json'
 import type { XmlElement } from './mspdi-xml'
 
@@ -11,6 +11,7 @@ interface ParentOrder {
   readonly isAll: boolean
   readonly ranks: ReadonlyMap<string, number>
   readonly pj15Only: ReadonlySet<string>
+  readonly repeating: ReadonlySet<string>
 }
 
 // Spec: EX-1, EX-10, AT-143
@@ -19,15 +20,91 @@ export const PARENT_ORDERS: ReadonlyMap<string, ParentOrder> = new Map(
     isAll: row.all,
     ranks: new Map(row.children.map((name, rank) => [name, rank])),
     pj15Only: new Set(row.pj15Only),
+    repeating: new Set(row.repeating),
   }]),
 )
 
 export type ParentPath = keyof typeof childOrder.parents
 
+type HeldValues = Readonly<Record<string, MspdiValue>>
+
+const NOTHING_CONSUMED: ReadonlySet<string> = new Set()
+
 /** @purity pure */
-export function writtenCarriedElement(carried: CarryElement, path: string): XmlElement {
-  const held = heldInArrivalOrder(path, carried.fields, carried.children)
-  return { name: carried.name, text: '', children: placedChildren(path, held, [], 'siblings') }
+function valueOfChild(child: XmlElement, path: string): MspdiValue {
+  return child.children.length === 0 ? child.text : heldOfElement(child, path, NOTHING_CONSUMED)
+}
+
+// Spec: MR-3, AT-22
+// Why: a leaf the schema does not repeat keeps its first copy (RS-60 counts the rest); an element is never lost.
+/** @purity pure */
+function heldOfElement(element: XmlElement, path: string, consumed: ReadonlySet<string>): Record<string, MspdiValue> {
+  const repeating = PARENT_ORDERS.get(path)?.repeating
+  const groups = new Map<string, MspdiValue[]>()
+  for (const child of element.children) {
+    if (consumed.has(child.name)) continue
+    const values = groups.get(child.name) ?? []
+    values.push(valueOfChild(child, `${path}/${child.name}`))
+    groups.set(child.name, values)
+  }
+  const held: Record<string, MspdiValue> = {}
+  for (const [name, values] of groups) {
+    const first = values[0]
+    if (first === undefined) continue
+    const isArray = repeating?.has(name) === true || (values.length > 1 && typeof first !== 'string')
+    held[name] = isArray ? values : first
+  }
+  return held
+}
+
+// Spec: AT-22, FR-021
+/** @purity pure */
+export function passthroughOf(element: XmlElement, path: string, consumed: readonly string[]): Passthrough | undefined {
+  const held = heldOfElement(element, path, new Set(consumed))
+  return Object.keys(held).length === 0 ? undefined : held
+}
+
+/** @purity pure */
+export function mspdiElementOf(element: XmlElement, path: string): MspdiElement | undefined {
+  return passthroughOf(element, path, [])
+}
+
+// Spec: AT-143, EX-1
+/** @purity pure */
+export function holdsPj15Only(held: HeldValues, path: string): boolean {
+  const marks = PARENT_ORDERS.get(path)?.pj15Only
+  for (const [name, value] of Object.entries(held)) {
+    if (marks?.has(name) === true) return true
+    const items = Array.isArray(value) ? value : [value]
+    for (const item of items) {
+      if (isHeldValues(item) && holdsPj15Only(item, `${path}/${name}`)) return true
+    }
+  }
+  return false
+}
+
+/** @purity pure */
+function isHeldValues(value: MspdiValue): value is HeldValues {
+  return typeof value === 'object' && !Array.isArray(value)
+}
+
+/** @purity pure */
+function elementsOfValue(name: string, value: MspdiValue, path: string): XmlElement[] {
+  if (typeof value === 'string') return [{ name, text: value, children: [] }]
+  if (!isHeldValues(value)) return value.flatMap((item: MspdiValue) => elementsOfValue(name, item, path))
+  const at = `${path}/${name}`
+  return [{ name, text: '', children: placedChildren(at, elementsOfHeld(value, at), [], 'siblings') }]
+}
+
+/** @purity pure */
+function elementsOfHeld(held: HeldValues, path: string): XmlElement[] {
+  return Object.entries(held).flatMap(([name, value]) => elementsOfValue(name, value, path))
+}
+
+// Spec: EX-10
+/** @purity pure */
+export function writtenMspdiElement(name: string, element: MspdiElement, path: string): XmlElement {
+  return { name, text: '', children: placedChildren(path, elementsOfHeld(element, path), [], 'siblings') }
 }
 
 export interface PlacedChild {
@@ -43,11 +120,10 @@ type ChildAnchors = 'kind' | 'siblings'
 export function writtenChildren(
   path: string,
   named: readonly PlacedChild[],
-  carry: Readonly<Record<string, string>>,
-  carried: readonly CarryElement[],
+  passthrough: Passthrough | undefined,
 ): readonly XmlElement[] {
   const written = named.map((one) => one.element)
-  return placedChildren(path, heldInArrivalOrder(path, carry, carried), written, 'kind')
+  return placedChildren(path, passthrough === undefined ? [] : elementsOfHeld(passthrough, path), written, 'kind')
 }
 
 // Spec: EX-10
@@ -59,34 +135,9 @@ function placedChildren(
   anchors: ChildAnchors,
 ): readonly XmlElement[] {
   const order = PARENT_ORDERS.get(path)
-  // Why: an xsd:all parent takes any order and a parent the table lacks names none, so either keeps
-  // the order the file arrived in.
+  // Why: an xsd:all parent takes any order and a parent the table lacks names none: both keep arrival order.
   if (order === undefined || order.isAll) return [...held, ...written]
   return inSchemaOrder(order.ranks, held, written, anchors)
-}
-
-/** @purity pure */
-function heldInArrivalOrder(
-  path: string,
-  leaves: Readonly<Record<string, string>>,
-  carried: readonly CarryElement[],
-): XmlElement[] {
-  const elements = [...carried].sort((a, b) => a.ordinal - b.ordinal)
-  const texts = Object.entries(leaves)
-  const held: XmlElement[] = []
-  // Trap: a leaf keeps no ordinal (AT-125), so leaves fill in order the places the carried ordinals leave free.
-  for (let leafAt = 0, elementAt = 0; leafAt < texts.length || elementAt < elements.length;) {
-    const element = elements[elementAt]
-    const text = texts[leafAt]
-    if (element !== undefined && (text === undefined || element.ordinal <= held.length)) {
-      held.push(writtenCarriedElement(element, `${path}/${element.name}`))
-      elementAt += 1
-    } else if (text !== undefined) {
-      held.push({ name: text[0], text: text[1], children: [] })
-      leafAt += 1
-    }
-  }
-  return held
 }
 
 interface RankedChild {
@@ -112,9 +163,9 @@ function inSchemaOrder(
   written.forEach((element, arrival) => {
     declared.push({ element, rank: rankOf(element), isWritten: true, arrival })
   })
-  // Trap: at one rank the held come first, so a written fade value follows the carried ones of its name.
+  // Why: at one rank GRS's own come first, then the carried ones of the same name.
   declared.sort((a, b) => a.rank - b.rank
-    || Number(a.isWritten) - Number(b.isWritten) || a.arrival - b.arrival)
+    || Number(b.isWritten) - Number(a.isWritten) || a.arrival - b.arrival)
   const undeclared = undeclaredByNeighbor(ranks, held, anchors)
   const ordered: XmlElement[] = []
   for (const one of declared) {

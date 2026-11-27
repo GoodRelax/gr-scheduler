@@ -34,22 +34,22 @@
 // preamble had to say which of the two the word means. And
 //
 // `AM-14` `exportPng`, `AM-15` `exportEmbeddedHtml`, `AM-12` `exportMspdi` and
-// `AM-8` `importDocument` all answered `notAvailable`. A red case here is an
+// `AM-8` `importDocument` all answered `notImplemented`. A red case here is an
 // anchor that keeps ringing until those are built.
 // ⛔ DO NOT LOWER AN EXPECTATION TO MAKE IT GREEN.
 //
 // ⭐⭐ AND THEY WERE BUILT. `DFC-356` (2026-09-07) wired `AM-14` / `AM-15` and
 // `DFC-357` (2026-09-07) wired `AM-8`; measured again 2026-09-10 on the shipped
-// build, none of the four answers `notAvailable` any more. ⛔ THREE OF THIS
+// build, none of the four answers `notImplemented` any more. ⛔ THREE OF THIS
 // FILE'S OWN JUDGMENTS WERE STALE AGAINST THAT, and each was measured before
 // being changed -- the change is in the harness, not in a bar:
 //   * `AM-15` answers `AgentExport<string>`, not a bare string, so a written
 //     2,036,280-character `.html` was reported as 「wrote no .html」.
-//   * the member sweep read `notAvailable` as a SUBSTRING of the whole answer,
+//   * the member sweep read `notImplemented` as a SUBSTRING of the whole answer,
 //     and `AM-15`'s answer is this application's own build, which contains that
 //     literal. So IO-7 was counted unwritable and `FR-029` then demanded `RS-40`
 //     for a format that writes -- the false reason `DFC-334` refuses to raise.
-//   * `AM-8` takes `AgentImportSource`; MSPDI text is none of its three shapes,
+//   * `AM-8` takes `ImportSource`; MSPDI text is none of its three shapes,
 //     and by `FR-022` (MUST, 2026-09-07) every call waits for a person on
 //     `U-61`. So an unattended round trip through it has no road at all.
 // ⚠️ THE TWO SCENES THAT NO LONGER OCCUR ARE PRINTED, NOT COUNTED -- see
@@ -959,17 +959,17 @@ async function sweep(
       // ⛔⛔ MEASURED 2026-09-10, AND IT IS WHY THIS IS NOT A SUBSTRING TEST ANY
       // MORE. This line used to be `/notavailable/i` over the whole answer.
       // `AM-15` hands back the application's own build with the document inside
-      // it, and that build carries the literal `notAvailable` -- one of
-      // `AgentRefusalReason`'s rows; `dist/index.html` holds it. So a SUCCESSFUL
-      // 2,036,280-character answer read as `notAvailable`, IO-7 was counted a
+      // it, and that build carries the literal `notImplemented` -- one of
+      // `RefusalReason`'s rows; `dist/index.html` holds it. So a SUCCESSFUL
+      // 2,036,280-character answer read as `notImplemented`, IO-7 was counted a
       // format this build cannot write, and the FR-029 judgment below then
       // demanded RS-40 for a format that writes -- ⛔ the very false reason
       // `DFC-334` refuses to raise (「5 形式とも書けるので、立てれば偽の理由に
       // なる」).
       const envelope = answer !== null && typeof answer === 'object' ? (answer as Bag) : null
       const refusal =
-        envelope?.['ok'] === false ? ((envelope['refusal'] ?? {}) as Bag) : undefined
-      const payload = envelope?.['ok'] === true ? envelope['value'] : answer
+        envelope?.['isAccepted'] === false ? ((envelope['refusal'] ?? {}) as Bag) : undefined
+      const payload = envelope?.['isAccepted'] === true ? envelope['value'] : answer
       const shown = typeof payload === 'string' ? payload : JSON.stringify(payload)
       out.push({
         member: name,
@@ -1212,7 +1212,7 @@ async function measureEmbeddedHtml(
       // taken, so this reads either face.
       if (typeof value === 'string') return { text: value, note: '' }
       const bag = value !== null && typeof value === 'object' ? (value as Bag) : null
-      const held = bag?.['ok'] === true ? bag['value'] : undefined
+      const held = bag?.['isAccepted'] === true ? bag['value'] : undefined
       if (typeof held === 'string') return { text: held, note: '' }
       return { text: '', note: String(JSON.stringify(value) ?? '').slice(0, 300) }
     } catch (thrown) {
@@ -1376,12 +1376,12 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
           }
           const shown = String(JSON.stringify(answer) ?? '').slice(0, 200)
           answers.push(`${shape} -> ${shown}`)
-          // `AgentWriteOutcome` says so in one field --
+          // `WriteOutcome` says so in one field --
           // `agent-api-members.ts:279` -- so the verdict is read, not matched.
           // ⛔ The old test was `/…|false/i` over the whole answer, which an
-          // ACCEPTED outcome also matches through `"hasUpdatedSchedule":false`.
+          // ACCEPTED outcome also matches through `"isScheduleDataUpdated":false`.
           const outcome = answer !== null && typeof answer === 'object' ? (answer as Bag) : null
-          if (outcome?.['ok'] === true) {
+          if (outcome?.['isAccepted'] === true) {
             imported = true
             break
           }
@@ -1401,7 +1401,7 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
         // `AM-12` is `exportMspdi(): AgentExport<string>` (the same envelope
         // `AM-15` answers with), so the text comes out of `value`.
         const wrapper = written !== null && typeof written === 'object' ? (written as Bag) : null
-        const carried = typeof written === 'string' ? written : wrapper?.['ok'] === true ? wrapper['value'] : undefined
+        const carried = typeof written === 'string' ? written : wrapper?.['isAccepted'] === true ? wrapper['value'] : undefined
         if (typeof carried === 'string') {
           // ⛔ THE COMPARISON IS OF THE CANONICAL FORMS, NEVER OF THE BYTES.
           const before = canonical(given)
@@ -1437,7 +1437,7 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
 
 /**
  * Which formats of table T-024 this build cannot write yet, worked out from
- * which member of table T-107 answered `notAvailable` -- not from `src/`.
+ * which member of table T-107 answered `notImplemented` -- not from `src/`.
  *
  * @purity pure
  */
@@ -1903,7 +1903,7 @@ test('NFR-002 / NFR-003 / FR-025 / FR-067 / FR-021 / FR-029 -- the gates and the
     // and `DFC-320` measured all five written (`GRS JSON` 895,422 / MSPDI 645,459
     // / 単一 `.html` 2,034,321 / SVG 395,400 / PNG 269,097 bytes).
     // ⚠️ `DFC-356` PREDICTED THIS INVERSION IN AS MANY WORDS: 「直すと同じ `it` の
-    // 別の条項が反転する —— `unwritableFormats` が…`notAvailable` から数えて
+    // 別の条項が反転する —— `unwritableFormats` が…`notImplemented` から数えて
     // いるので、本行を直すと `m.unwritable` が空になり」, and `DFC-356` ends
     // 「`FR-029` を押せなかった」が立つ.
     // ⚠️ RE-CUT 2026-09-10: the row's nested quotation used to sit far enough

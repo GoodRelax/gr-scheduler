@@ -152,7 +152,7 @@ function treeWritesOf(plan: SearchJumpPlan): readonly Written[] {
     .map((command) => {
       const loose = command as unknown as Loose
       const kind = String(loose['kind'])
-      if (kind === 'setTaskGroupTreeState') return { kind, id: String(loose['taskGroupId']), to: String(loose['treeState']) }
+      if (kind === 'setTaskGroupShowMode') return { kind, id: String(loose['taskGroupId']), to: String(loose['treeState']) }
       if (kind === 'setLevelZeroTreeState') return { kind, id: 'level 0', to: String(loose['levelZeroTreeState']) }
       return { kind, id: '?', to: '?' }
     })
@@ -194,16 +194,16 @@ describe(`T-332 SJ-2 -- ${SJ_2_OPENS}`, () => {
     )
     expect(treeWritesOf(plan)).toEqual([
       { kind: 'setLevelZeroTreeState', id: 'level 0', to: 'auto' },
-      { kind: 'setTaskGroupTreeState', id: R1, to: 'expanded' },
-      { kind: 'setTaskGroupTreeState', id: R11, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R1, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R11, to: 'expanded' },
     ])
   })
 
   it('opens the AT-114 task group of a comment box and its ancestor', () => {
     const plan = searchJumpWrites(documentOf({ treeStates: { [R1]: 'temporarilyExpanded', [R12]: 'collapsed' } }), TO_DATED_BOX, true, NO_REACH)
     expect(treeWritesOf(plan)).toEqual([
-      { kind: 'setTaskGroupTreeState', id: R1, to: 'expanded' },
-      { kind: 'setTaskGroupTreeState', id: R12, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R1, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R12, to: 'expanded' },
     ])
   })
 
@@ -236,7 +236,7 @@ describe(`T-332 SJ-6 -- ${SJ_6_NO_ZOOM}`, () => {
   it(`SJ-6: ${SJ_6_NO_ZOOM} -- no write of the plan touches the zoom`, () => {
     for (const target of [TO_TASK, TO_DATED_BOX, TO_UNDATED_BOX]) {
       for (const write of everyWrite(searchJumpWrites(documentOf({ levelZero: 'collapsed' }), target, true, NO_REACH))) {
-        expect(['setTaskGroupTreeState', 'setLevelZeroTreeState', 'setScrollPosition'], JSON.stringify(target)).toContain(
+        expect(['setTaskGroupShowMode', 'setLevelZeroTreeState', 'setScrollPosition'], JSON.stringify(target)).toContain(
           write['kind'],
         )
       }
@@ -274,8 +274,8 @@ describe(`T-332 SJ-8 -- ${SJ_8_NO_ROOM}`, () => {
     expect(plan.scrollWrite).toBeNull()
     expect(treeWritesOf(plan)).toEqual([
       { kind: 'setLevelZeroTreeState', id: 'level 0', to: 'auto' },
-      { kind: 'setTaskGroupTreeState', id: R1, to: 'expanded' },
-      { kind: 'setTaskGroupTreeState', id: R11, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R1, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R11, to: 'expanded' },
     ])
   })
 

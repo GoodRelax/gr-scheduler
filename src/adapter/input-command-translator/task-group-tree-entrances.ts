@@ -4,19 +4,14 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   groupDepthLimit,
-  keptInViewByTreeState,
+  keptInViewByShowMode,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { DEFAULT_TASK_GROUP_NAME } from '../screen-renderer/screen-renderer'
-import {
-  levelZeroWritesFor,
-  treeStateWritesFor,
-  type DocumentCommand,
-  type TreeStateEvent,
-} from '../../use-case/edit-document/edit-document'
+import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import {
   CONSUMED_ELSEWHERE,
   ENTRY,
@@ -28,8 +23,13 @@ import {
   taskGroupDepthOfGroup,
   type InputContext,
   type TranslatedInput,
+  settingsOf,
+  parentIdOf,
 } from './input-command-translator'
-import { zoomOnScreen } from './zoom-and-fit'
+import { settingsAtZoom, zoomOnScreen } from './zoom-and-fit'
+
+// Temporary: CR-851 showMode: JDG-3662..3685, T-328 events feed showModeWritesFor. Until: the showMode seat lands it.
+type ShowModeEvent = Parameters<typeof showModeWritesFor>[1]
 
 // Spec: IC-74, HF-10, T-328
 /** @purity pure */
@@ -51,8 +51,8 @@ export function commandFromRowExpanderCloseAll(context: InputContext): Translate
 // Spec: IC-92, HF-16, T-328
 /** @purity pure */
 export function commandFromRowExpanderOpenLevelZero(context: InputContext): TranslatedInput {
-  const hasAHiddenTopTaskGroup = context.document.schedule.taskGroups.some(
-    (taskGroup) => taskGroup.parentId === null && taskGroup.treeState === 'hidden',
+  const hasAHiddenTopTaskGroup = (context.document.scheduleData.taskGroups ?? []).some(
+    (taskGroup) => parentIdOf(taskGroup) === null && taskGroup.showMode === 'hidden',
   )
   if (!isLevelZeroCollapsedIn(context) && !hasAHiddenTopTaskGroup) return nothingToDo(null)
   return foldsOrNothing(treeWritesOf(context, { type: 'topLevelOpenPressed' }), null)
@@ -67,15 +67,7 @@ export function commandFromRowEntry(
 ): TranslatedInput {
   if (taskGroupId === null) return CONSUMED_ELSEWHERE
 
-  if (entry === ENTRY.taskGroupPin) {
-    // Trap: read the document, not the drawn task group: against a stale picture the pin never comes off.
-    const isPinned = context.document.documentSettings.pinnedTaskGroupIds.includes(taskGroupId)
-    return changed([
-      isPinned
-        ? { kind: 'unpinTaskGroup', taskGroupId: taskGroupId }
-        : { kind: 'pinTaskGroup', taskGroupId: taskGroupId },
-    ])
-  }
+  if (entry === ENTRY.taskGroupPin) return pinToggled(context, taskGroupId)
 
   if (entry === ENTRY.taskGroupDelete) return taskGroupDeleted(context, taskGroupId)
 
@@ -113,48 +105,45 @@ export function commandFromRowEntry(
     )
   }
 
-  const taskGroup = context.document.schedule.taskGroups.find((one) => one.id === taskGroupId)
-  if (taskGroup === undefined || taskGroup.treeState === 'hidden') return nothingToDo(null)
+  const taskGroup = (context.document.scheduleData.taskGroups ?? []).find((one) => one.id === taskGroupId)
+  if (taskGroup === undefined || taskGroup.showMode === 'hidden') return nothingToDo(null)
   return changed(treeWritesOf(context, { type: 'hidePressed', pressedRowId: taskGroupId }))
 }
 
-// Spec: CM-27, T-050
-// Why: the fresh id rides on every delete; only the use case knows the task groups would run out.
+// Trap: read the document, not the drawn task group: against a stale picture the pin never comes off.
 /** @purity pure */
-function taskGroupDeleted(context: InputContext, taskGroupId: string): TranslatedInput {
-  return changed([{ kind: 'deleteTaskGroup', taskGroupId: taskGroupId, newTaskGroupId: context.newTaskGroupId }])
+function pinToggled(context: InputContext, taskGroupId: string): TranslatedInput {
+  const isPinned = (settingsOf(context.document).pinnedTaskGroupIds ?? []).includes(taskGroupId)
+  return changed([isPinned ? { type: 'unpinTaskGroup', taskGroupId } : { type: 'pinTaskGroup', taskGroupId }])
+}
+
+// Spec: CM-27, T-050
+/** @purity pure */
+function taskGroupDeleted(_context: InputContext, taskGroupId: string): TranslatedInput {
+  return changed([{ type: 'deleteTaskGroup', taskGroupId: taskGroupId }])
 }
 
 // Spec: HF-20, CD-6, IC-106, T-328
 // Why: CM-27 once per top task group in one bundle: one undo unit, and the task group rule of T-050 sees the last go.
-// Why: the same bundle opens level zero (everyTaskGroupDeletePressed), so the one task group T-050 leaves is drawn.
 /** @purity pure */
 export function everyTaskGroupDeleted(context: InputContext): TranslatedInput {
-  const newTaskGroupId = context.newTaskGroupId
   const document = context.document
-  const deletes: DocumentCommand[] = document.schedule.taskGroups
-    .filter((taskGroup) => taskGroup.parentId === null)
-    .map((taskGroup) => ({ kind: 'deleteTaskGroup', taskGroupId: taskGroup.id, newTaskGroupId }))
+  const deletes: DocumentCommand[] = (document.scheduleData.taskGroups ?? [])
+    .filter((taskGroup) => parentIdOf(taskGroup) === null)
+    .map((taskGroup): DocumentCommand => ({ type: 'deleteTaskGroup', taskGroupId: taskGroup.id }))
   if (deletes.length === 0) return CONSUMED_ELSEWHERE
-  const writes: DocumentCommand[] = [
-    ...deletes,
-    ...levelZeroWritesFor(document.documentSettings.levelZeroTreeState, { type: 'everyTaskGroupDeletePressed' }),
-  ]
-  return acted({ kind: 'changeDocument', writes: [writes], question: 'QN-10' })
+  return acted({ kind: 'changeDocument', writes: [deletes], question: 'QN-10' })
 }
 
 /** @purity pure */
-export function treeWritesOf(context: InputContext, event: TreeStateEvent): readonly DocumentCommand[] {
-  const document = context.document
-  return [
-    ...treeStateWritesFor(document.schedule, event),
-    ...levelZeroWritesFor(document.documentSettings.levelZeroTreeState, event),
-  ]
+export function treeWritesOf(context: InputContext, event: ShowModeEvent): readonly DocumentCommand[] {
+  return showModeWritesFor(context.document.scheduleData, event)
 }
 
+// Temporary: CR-851 showMode: JDG-3672, S-418 left the document. Until: the showMode seat lands it.
 /** @purity pure */
-function isLevelZeroCollapsedIn(context: InputContext): boolean {
-  return context.document.documentSettings.levelZeroTreeState === 'collapsed'
+function isLevelZeroCollapsedIn(_context: InputContext): boolean {
+  return false
 }
 
 /** @purity pure */
@@ -166,7 +155,7 @@ function placedRowIdsOf(context: InputContext): ReadonlySet<string> {
 /** @purity pure */
 function isEveryTaskGroupOpenArmed(context: InputContext): boolean {
   const placed = placedRowIdsOf(context)
-  return context.document.schedule.taskGroups.some((taskGroup) => !placed.has(taskGroup.id))
+  return (context.document.scheduleData.taskGroups ?? []).some((taskGroup) => !placed.has(taskGroup.id))
 }
 
 // Spec: IC-58, HF-2, RS-28, T-329
@@ -174,10 +163,10 @@ function isEveryTaskGroupOpenArmed(context: InputContext): boolean {
 function isOpenAllBelowArmed(context: InputContext, taskGroupId: string): boolean {
   const placed = placedRowIdsOf(context)
   if (!placed.has(taskGroupId)) return false
-  const schedule = context.document.schedule
-  const parentOf = new Map(schedule.taskGroups.map((one) => [one.id, one.parentId] as const))
-  return schedule.taskGroups.some(
-    (taskGroup) => !placed.has(taskGroup.id) && isTaskGroupUnder(parentOf, taskGroup.parentId, taskGroupId),
+  const schedule = context.document.scheduleData
+  const parentOf = new Map((schedule.taskGroups ?? []).map((one) => [one.id, parentIdOf(one)] as const))
+  return (schedule.taskGroups ?? []).some(
+    (taskGroup) => !placed.has(taskGroup.id) && isTaskGroupUnder(parentOf, parentIdOf(taskGroup), taskGroupId),
   )
 }
 
@@ -187,17 +176,17 @@ function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolea
   const placedTaskGroups = context.layout.taskGroups
   const placed = placedRowIdsOf(context)
   if (!placed.has(taskGroupId)) return false
-  const settings = context.document.documentSettings
-  const schedule = context.document.schedule
+  const settings = settingsOf(context.document)
+  const schedule = context.document.scheduleData
   const on = zoomOnScreen(context)
-  const depthLimit = groupDepthLimit(drawnSettingsOf({ ...settings, zoomX: on.x, zoomY: on.y }))
-  const pinned = new Set(settings.pinnedTaskGroupIds)
-  const byId = new Map(schedule.taskGroups.map((one) => [one.id, one]))
+  const depthLimit = groupDepthLimit(drawnSettingsOf(settingsAtZoom(settings, on.x, on.y)))
+  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
+  const byId = new Map((schedule.taskGroups ?? []).map((one) => [one.id, one]))
   const placedGroups = [...placed].flatMap((id) => byId.get(id) ?? [])
-  const keptByExpanded = keptInViewByTreeState(placedGroups, 'expandedOnly')
+  const keptByExpanded = keptInViewByShowMode(placedGroups)
   const depthOf = new Map(placedTaskGroups.map((taskGroup) => [taskGroup.taskGroupId, taskGroup.depth] as const))
-  return schedule.taskGroups.some((child) => {
-    if (child.parentId !== taskGroupId) return false
+  return (schedule.taskGroups ?? []).some((child) => {
+    if (parentIdOf(child) !== taskGroupId) return false
     const depth = depthOf.get(child.id)
     if (depth === undefined) return true
     const isDrawnWithoutTemporary =
@@ -208,12 +197,12 @@ function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolea
 
 // Spec: HF-14
 /** @purity pure */
-function orderPastLastChild(schedule: Schedule, parentTaskGroupId: string | null): number {
-  // Trap: one past the largest order, not the child count: orders may have gaps (AT-55).
+function orderPastLastChild(schedule: ScheduleData, parentTaskGroupId: string | null): number {
   let lastOrder: number | null = null
-  for (const taskGroup of schedule.taskGroups) {
-    if (taskGroup.parentId !== parentTaskGroupId) continue
-    if (lastOrder === null || taskGroup.order > lastOrder) lastOrder = taskGroup.order
+  for (const taskGroup of schedule.taskGroups ?? []) {
+    if (parentIdOf(taskGroup) !== parentTaskGroupId) continue
+    const order = taskGroup.siblingIndex ?? 0
+    if (lastOrder === null || order > lastOrder) lastOrder = order
   }
   return lastOrder === null ? 0 : lastOrder + 1
 }
@@ -229,12 +218,11 @@ export function taskGroupStoodUp(context: InputContext, parentTaskGroupId: strin
       [
         ...treeWritesOf(context, { type: 'childTaskGroupAddPressed', pressedRowId: parentTaskGroupId }),
         {
-          kind: 'createTaskGroup',
+          type: 'createTaskGroup',
           id: newTaskGroupId,
-          parentId: parentTaskGroupId,
+          ...(parentTaskGroupId === null ? {} : { parentTaskGroupId }),
           name: DEFAULT_TASK_GROUP_NAME,
-          derivedFromTaskUid: null,
-          order: orderPastLastChild(context.document.schedule, parentTaskGroupId),
+          siblingIndex: orderPastLastChild(context.document.scheduleData, parentTaskGroupId),
         } as const,
       ],
     ],
@@ -249,16 +237,16 @@ function hasADrawnChild(context: InputContext, taskGroupId: string): boolean | n
   const drawn = new Set(drawnIds)
   if (!drawn.has(taskGroupId)) return false
   // Trap: must stay the set `task-group-panel.ts` builds as `taskGroupIdsWithDrawnChildren`.
-  return context.document.schedule.taskGroups.some(
-    (taskGroup) => taskGroup.parentId === taskGroupId && drawn.has(taskGroup.id),
+  return (context.document.scheduleData.taskGroups ?? []).some(
+    (taskGroup) => parentIdOf(taskGroup) === taskGroupId && drawn.has(taskGroup.id),
   )
 }
 
 /** @purity pure */
 function isATaskGroupOfTheShallowestLevelDrawn(context: InputContext): boolean {
-  const rootTaskGroups = context.document.schedule.taskGroups.filter((taskGroup) => taskGroup.parentId === null)
+  const rootTaskGroups = (context.document.scheduleData.taskGroups ?? []).filter((taskGroup) => parentIdOf(taskGroup) === null)
   const drawnIds = context.drawnTaskGroupIds
-  if (drawnIds === undefined) return rootTaskGroups.some((taskGroup) => taskGroup.treeState !== 'hidden')
+  if (drawnIds === undefined) return rootTaskGroups.some((taskGroup) => taskGroup.showMode !== 'hidden')
   const drawn = new Set(drawnIds)
   return rootTaskGroups.some((taskGroup) => drawn.has(taskGroup.id))
 }

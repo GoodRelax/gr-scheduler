@@ -16,16 +16,16 @@ import {
   delayFixRowsInOrder,
   isSameDay,
   isSearchWordFound,
-  isStandardTimeZoneKey,
+  type Project,
   minutesPerWorkingDayOf,
   type DelayDiagnosticsReport,
   type DelayFixCheck,
   type DelayFixChoice,
-  type DelayFixLogRow,
+  type FixLogRow,
   type DelayFixMarkdown,
   type DelayFixMarkdownSection,
   isRecommendedDelayFix,
-  type DelayFixRow,
+  type FixProposalRow,
   type DelayFixValue,
   type DelayFixWords,
   type DelayReportReason,
@@ -33,7 +33,7 @@ import {
   type DelayReportStatus,
   type DelayReportWords,
   type DateTimeSide,
-  type Schedule,
+  type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { lengthTextOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -60,11 +60,17 @@ import {
   columnHeadingsOf,
   compareTaskTypes,
   comparePercentTexts,
+  columnsOfTable,
+  filteredRowsIn,
   filteredTableRows,
   percentText,
+  shownFiltersOf,
+  shownSortIn,
+  shownSortOf,
   tableColumnValues,
   taskTypeOf,
   TASK_TYPES_ASCENDING,
+  type ColumnFilter,
   type ColumnSort,
   type SearchColumnHeading,
   type TableColumns,
@@ -78,6 +84,9 @@ import {
   entryOf,
   panelWithFilterShut,
   scheduleFilterEntryOf,
+  shownRowKeysOf,
+  withColumnSort,
+  withShownFilters,
   scheduleFilterRefusalsOf,
   tableAfterFilterChange,
   tableAfterShownChange,
@@ -315,17 +324,31 @@ function quantityWordOf(part: string, times: ShownTimes): QuantityWord {
 
 // Spec: FR-158, S-576, FR-054, FR-156, S-574
 /** @purity pure */
-function shownTimesOf(schedule: Schedule, isTimeOfDayVisible: boolean, viewTimeZone: unknown): ShownTimes {
+function shownTimesOf(schedule: ScheduleData, isTimeOfDayVisible: boolean | undefined, viewTimeZone: unknown): ShownTimes {
+  const zone = viewTimeZoneOf(viewTimeZone)
+  const isInTime = isTimeOfDayVisible === true
   return {
-    isTimeOfDayVisible,
-    minutesPerDayOf: () => minutesPerWorkingDayOf(schedule.project),
-    dates: shownDateTimesOf(schedule, { isTimeOfDayVisible, viewTimeZone: isStandardTimeZoneKey(viewTimeZone) ? viewTimeZone : null }),
+    isTimeOfDayVisible: isInTime,
+    minutesPerDayOf: () => minutesPerWorkingDayOf(schedule.project ?? NO_PROJECT),
+    dates: shownDateTimesOf(schedule, zone === undefined ? { isTimeOfDayVisible: isInTime } : { isTimeOfDayVisible: isInTime, viewTimeZone: zone }),
   }
 }
 
+type ViewTimeZone = NonNullable<DocumentSettings['viewTimeZone']>
+
+const NO_PROJECT: Project = {}
+
+// Spec: S-574
+// Why: the window rows hand the view base over untyped; only a stored shape (T-201) is read as one.
 /** @purity pure */
-function shownTimesIn(rows: { readonly schedule: Schedule; readonly isTimeOfDayVisible?: boolean; readonly viewTimeZone?: unknown }): ShownTimes {
-  return shownTimesOf(rows.schedule, rows.isTimeOfDayVisible ?? false, rows.viewTimeZone ?? null)
+function viewTimeZoneOf(value: unknown): ViewTimeZone | undefined {
+  const type = value instanceof Object ? (value as { readonly type?: unknown }).type : undefined
+  return type === 'sameAsScheduleData' || type === 'fixed' ? (value as ViewTimeZone) : undefined
+}
+
+/** @purity pure */
+function shownTimesIn(rows: { readonly schedule: ScheduleData; readonly isTimeOfDayVisible?: boolean; readonly viewTimeZone?: unknown }): ShownTimes {
+  return shownTimesOf(rows.schedule, rows.isTimeOfDayVisible, rows.viewTimeZone)
 }
 
 // Spec: TX-7, DT-5, DT-6
@@ -477,7 +500,7 @@ function shownTaskGroupsOf(
 /** @purity pure */
 function shownTaskGroupsFrom(look: TableLook, all: readonly ShownTaskGroup[]): readonly ShownTaskGroup[] {
   const found = all.filter((shown) => isWordFound(shown, look.word))
-  return filteredTableRows(found, REPORT_TABLE, look.view.columnFilters, look.view.sort)
+  return filteredRowsIn(found, REPORT_TABLE, look.view)
 }
 
 // Spec: RW-9, SV-18, DT-1
@@ -520,7 +543,7 @@ function reportTableOf(
     fixedCount: DELAY_REPORT_COLUMNS.indexOf(LAST_FIXED_COLUMN) + 1,
     headingOf: (column) => partWordOf(COLUMN_WORDS, column, language),
     isDateColumn: (column) => REPORT_TABLE.dates[column] !== undefined,
-    valuesOf: (column) => tableColumnValues(found(), columns, column, view.sort),
+    valuesOf: (column) => tableColumnValues(found(), columns, column, shownSortIn(view, columns)),
     labelOf: (column, value) => reportLabelOf(column, value, language),
     ...(all === undefined ? {} : { widthSamplesOf: reportWidthSamplesIn(all, language) }),
   }
@@ -531,7 +554,7 @@ function reportTableOf(
 /** @purity pure */
 function reportFilterReadinessOf(view: TableView, rows: readonly DelayReportRow[]): ScheduleFilterReadiness {
   const rowed = new Set(rows.map((row) => row.taskUid))
-  return scheduleFilterReadinessOf('delayDiagnosticsReport', view.visibility, () => rowed)
+  return scheduleFilterReadinessOf('delayDiagnosisReportWindow', view, () => rowed)
 }
 
 // Spec: RW-4, DX-2, DX-7
@@ -570,7 +593,7 @@ export function delayDiagnosticsReportFromWindow(
   window: DelayDiagnosticsReportWindow | null,
   view: TableView,
   report: DelayDiagnosticsReport | null,
-  schedule: Schedule,
+  schedule: ScheduleData,
   layout: { readonly canvas: ScreenRect; readonly textSizeStep: number },
   fixTables: DelayFixTables = NO_DELAY_FIX_TABLES,
   isTimeOfDayVisible = false,
@@ -596,7 +619,7 @@ function diagnosisReportViewOf(
   window: DelayDiagnosticsReportWindow,
   view: TableView,
   report: DelayDiagnosticsReport,
-  schedule: Schedule,
+  schedule: ScheduleData,
   layout: { readonly canvas: ScreenRect; readonly textSizeStep: number },
   times: ShownTimes,
 ): DelayDiagnosticsReportView {
@@ -609,7 +632,7 @@ function diagnosisReportViewOf(
   const listed = (): readonly ShownTaskGroup[] => shownTaskGroupsFrom({ word: window.panel.word, view: { ...view, columnFilters: [] } }, withCells)
   const table = reportTableOf(view, listed, language, withCells)
   const readiness = reportFilterReadinessOf(view, reported)
-  const scheduleFilter = scheduleFilterEntryOf(view.visibility, readiness, language)
+  const scheduleFilter = scheduleFilterEntryOf(view, readiness, language)
   const rows = reportRowViewsOf(view, found, window.markedRow?.taskUid ?? null)
   const markedAt = rows.findIndex((row) => row.isCurrent === true)
   return {
@@ -644,7 +667,7 @@ function reportToolEntriesOf(language: DisplayLanguage): readonly CommandItem[] 
 
 /** @purity pure */
 function reportRowViewsOf(view: TableView, found: readonly ShownTaskGroup[], markedUid: number | null): readonly DelayReportRowView[] {
-  const checked = new Set(view.visibility.shownTaskUids)
+  const checked = new Set(shownRowKeysOf('delayDiagnosisReportWindow', view))
   return found.map((shown) => ({
     cells: shown.cells,
     glyph: STATUS_GLYPHS[shown.row.status],
@@ -666,15 +689,15 @@ export function delayReportColumnHeadings(): readonly SearchColumnHeading[] {
 /** @purity pure */
 export function delayReportTableRows(
   report: DelayDiagnosticsReport,
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   look: { readonly word: string; readonly isAsShown: boolean; readonly language: DisplayLanguage },
 ): readonly TableRowCells[] {
-  const held = tableViewOf(settings, 'delayDiagnosticsReport')
+  const held = tableViewOf(settings, 'delayDiagnosisReportWindow')
   const view = look.isAsShown ? held : tableWithViewsCleared(held)
   const times = shownTimesOf(schedule, settings.isTimeOfDayVisible, settings.viewTimeZone)
   const withCells = taskGroupsWithCells(delayDiagnosticsReportRows(report, schedule), look.language, times)
-  const checked = new Set(view.visibility.shownTaskUids)
+  const checked = new Set(shownRowKeysOf('delayDiagnosisReportWindow', view))
   return shownTaskGroupsFrom({ word: look.word, view }, withCells).map((shown) => {
     const shownText = visibilityLabelOf(checked.has(shown.row.taskUid) ? SHOW_VALUE : HIDE_VALUE, look.language) ?? ''
     const cells = DELAY_REPORT_COLUMNS.map((column, at) => ({
@@ -694,7 +717,7 @@ export function delayDiagnosticsReportShowingRow(
   taskUid: number,
   rows: {
     readonly report: DelayDiagnosticsReport
-    readonly schedule: Schedule
+    readonly schedule: ScheduleData
     readonly language: DisplayLanguage
     readonly isTimeOfDayVisible?: boolean
     readonly viewTimeZone?: unknown
@@ -709,20 +732,20 @@ export function delayDiagnosticsReportShowingRow(
   const markedRow = { taskUid, pressCount: (window.markedRow?.pressCount ?? 0) + 1 }
   return {
     window: { ...onTable, panel: { ...onTable.panel, word }, markedRow },
-    view: { ...view, columnFilters: filtersShowing(shown, view) },
+    view: filtersShowing(shown, view),
   }
 }
 
 // Spec: SV-7, DT-5, DT-6
 /** @purity pure */
-function filtersShowing(shown: ShownTaskGroup, view: TableView): TableView['columnFilters'] {
+function filtersShowing(shown: ShownTaskGroup, view: TableView): TableView {
   const columns = REPORT_TABLE
-  return view.columnFilters.flatMap((filter) => {
+  return withShownFilters(view, shownFiltersOf(view.columnFilters, DELAY_REPORT_COLUMNS).flatMap((filter) => {
     if (filteredTableRows([shown], columns, [filter], null).length > 0) return [filter]
     const values = new Set(columns.values[filter.column]?.(shown) ?? [])
     const kept = { ...filter, hiddenValues: filter.hiddenValues.filter((value) => !values.has(value)) }
     return columns.dates[filter.column] !== undefined || !isWorkingFilter(kept) ? [] : [kept]
-  })
+  }))
 }
 
 // Spec: T-346, SV-7, SV-8, WB-2, WB-3, RW-1, RW-2, RW-11, RW-12, RW-14, IC-153, TV-8, UN-20
@@ -735,7 +758,7 @@ export function delayDiagnosticsReportAfterEntry(
   filterColumn: string | null,
   rows: {
     readonly report: DelayDiagnosticsReport
-    readonly schedule: Schedule
+    readonly schedule: ScheduleData
     readonly language: DisplayLanguage
     readonly fixTables?: DelayFixTables
     readonly isTimeOfDayVisible?: boolean
@@ -765,7 +788,7 @@ export function delayDiagnosticsReportAfterFilterChange(
 ): TableView {
   const after =
     change.kind === 'shown'
-      ? tableAfterShownChange('delayDiagnosticsReport', view, change)
+      ? tableAfterShownChange('delayDiagnosisReportWindow', view, change)
       : tableAfterFilterChange(window.panel, view, window.shown, change, reportTableOf(view, () => [], COLUMNS_ONLY_LANGUAGE))
   return after ?? view
 }
@@ -792,9 +815,9 @@ export function delayDiagnosticsReportWithColumnWidth(
 // Spec: RW-6, DT-8
 /** @purity pure */
 function markdownViewOf(view: TableView): TableView {
-  const columnFilters = view.columnFilters.filter((one) => one.column !== VISIBILITY_COLUMN)
-  const sort = view.sort?.column === VISIBILITY_COLUMN ? null : view.sort
-  return { ...view, columnFilters, sort }
+  const columnFilters = shownFiltersOf(view.columnFilters, DELAY_REPORT_COLUMNS).filter((one) => one.column !== VISIBILITY_COLUMN)
+  const sort = shownSortOf(view.columnSort, DELAY_REPORT_COLUMNS)
+  return withColumnSort(withShownFilters(view, columnFilters), sort?.column === VISIBILITY_COLUMN ? null : sort)
 }
 
 /** @purity pure */
@@ -822,7 +845,7 @@ function markdownWordsOf(language: DisplayLanguage): DelayReportWords {
 
 // Spec: RW-6, SV-7
 /** @purity pure */
-function filterConditionText(one: TableView['columnFilters'][number], labelOf: (value: string) => string): string {
+function filterConditionText(one: ColumnFilter, labelOf: (value: string) => string): string {
   if (one.hiddenValues.length > 0) return `-(${one.hiddenValues.map(labelOf).join(WORD_JOIN)})`
   return `${dateText(one.fromDate)}${DATE_RANGE}${dateText(one.toDate)}`
 }
@@ -833,7 +856,7 @@ export function delayDiagnosticsReportMarkdownOf(
   window: DelayDiagnosticsReportWindow,
   view: TableView,
   report: DelayDiagnosticsReport,
-  schedule: Schedule,
+  schedule: ScheduleData,
   language: DisplayLanguage,
   stamp: { readonly documentName: string; readonly madeAt: string },
   fixTables: DelayFixTables = NO_DELAY_FIX_TABLES,
@@ -845,7 +868,7 @@ export function delayDiagnosticsReportMarkdownOf(
   const look = { word: window.panel.word, view: printed }
   const times = shownTimesOf(schedule, isTimeOfDayVisible, viewTimeZone)
   const rows = shownTaskGroupsOf(look, all, language, times).map((shown) => ({ status: shown.row.status, cells: markdownCellsOf(shown.cells) }))
-  const columns = printed.columnFilters.map((one) => ({
+  const columns = shownFiltersOf(printed.columnFilters, DELAY_REPORT_COLUMNS).map((one) => ({
     heading: partWordOf(COLUMN_WORDS, one.column, language),
     condition: filterConditionText(one, (value) => markdownLabelOf(one.column, value, language)),
   }))
@@ -946,23 +969,19 @@ export interface DelayFixWindowValues {
 // Spec: FR-155, RW-17, RS-10, T-233
 export type DelayFixTelling =
   | { readonly kind: 'fixed'; readonly count: number }
-  | { readonly kind: 'refused'; readonly row: DelayFixRow; readonly reason: string }
+  | { readonly kind: 'refused'; readonly row: FixProposalRow; readonly reason: string }
 
 // Spec: DX-11, DX-12, T-374, RW-17
 // Why: the proposals come in the default order of T-374; telling is what the last bundle came to, absent before any.
 export interface DelayFixTables {
-  readonly proposals: readonly DelayFixRow[]
-  readonly log: readonly DelayFixLogRow[]
+  readonly proposals: readonly FixProposalRow[]
+  readonly log: readonly FixLogRow[]
   readonly telling?: DelayFixTelling | null
 }
 
 export const NO_DELAY_FIX_TABLES: DelayFixTables = { proposals: [], log: [] }
 
-const NO_FIX_VIEW: TableView = {
-  columnFilters: [],
-  sort: null,
-  visibility: { isScheduleFilterApplied: false, isUnassignedShown: false, shownTaskUids: [], shownResourceUids: [] },
-}
+const NO_FIX_VIEW: TableView = {}
 
 export const NO_DELAY_FIX_VALUES: DelayFixWindowValues = {
   table: 'diagnosis',
@@ -996,7 +1015,7 @@ export interface DelayFixFooterView {
 
 // Why: a step that asks the shell for more than a window and a view: a save before a fix bundle, or a jump.
 export type DelayReportAsk =
-  | { readonly kind: 'fixWrite'; readonly writeForm: DelayFixWriteForm; readonly fixBundle: readonly DelayFixRow[] }
+  | { readonly kind: 'fixWrite'; readonly writeForm: DelayFixWriteForm; readonly fixBundle: readonly FixProposalRow[] }
   | { readonly kind: 'fixJump'; readonly target: SearchRowView['target'] }
 
 export interface DelayReportStep extends WindowStep {
@@ -1054,10 +1073,11 @@ interface FixWords {
 
 // Spec: T-374, FM-3, FM-8
 /** @purity pure */
-function fixWordsOf(schedule: Schedule, language: DisplayLanguage, report: DelayDiagnosticsReport | null, times: ShownTimes): FixWords {
-  const names = new Map(schedule.tasks.map((task) => [task.uid, task.name]))
+function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: DelayDiagnosticsReport | null, times: ShownTimes): FixWords {
+  const tasks = schedule.tasks ?? []
+  const names = new Map(tasks.map((task) => [task.uid, task.name]))
   const nameOf = (taskUid: number): string => names.get(taskUid) ?? String(taskUid)
-  const milestones = new Set(schedule.tasks.flatMap((task) => (task.milestone === true ? [task.uid] : [])))
+  const milestones = new Set(tasks.flatMap((task) => (task.milestone === true ? [task.uid] : [])))
   const word = (part: string): string => fixWordOf(part, language)
   return {
     language,
@@ -1082,7 +1102,7 @@ function fixWordsOf(schedule: Schedule, language: DisplayLanguage, report: Delay
 // Spec: FM-1, T-373, RW-16
 // Why: proposeDelayFixes settled each box; a row an earlier row mends stays checked with that row and is held there.
 /** @purity pure */
-function fixCheckOf(row: DelayFixRow): DelayFixCellView['check'] {
+function fixCheckOf(row: FixProposalRow): DelayFixCellView['check'] {
   if (row.fixKind === 'byHand') return 'none'
   if (row.isCheckable) return row.checked ? 'on' : 'off'
   if (row.refusal === null && row.fixKind === 'choose' && row.chosen === null) return 'off'
@@ -1091,19 +1111,19 @@ function fixCheckOf(row: DelayFixRow): DelayFixCellView['check'] {
 
 // Spec: FR-155, RW-12
 /** @purity pure */
-export function delayFixBundleOf(rows: readonly DelayFixRow[]): readonly DelayFixRow[] {
+export function delayFixBundleOf(rows: readonly FixProposalRow[]): readonly FixProposalRow[] {
   return rows.filter((row) => row.checked && row.isCheckable)
 }
 
 interface ShownFixRow {
-  readonly row: DelayFixRow | DelayFixLogRow
+  readonly row: FixProposalRow | FixLogRow
   readonly cells: readonly string[]
   readonly columns: readonly string[]
   readonly blankWord: string
 }
 
 /** @purity pure */
-function proposalOf(shown: ShownFixRow): DelayFixRow | null {
+function proposalOf(shown: ShownFixRow): FixProposalRow | null {
   return 'key' in shown.row ? shown.row : null
 }
 
@@ -1139,7 +1159,7 @@ function taskTypeRankOfWord(word: string): number {
 }
 
 /** @purity pure */
-function fixKindWordMatches(type: DelayFixRow['fixKind'], word: string): boolean {
+function fixKindWordMatches(type: FixProposalRow['fixKind'], word: string): boolean {
   return fixWordOf(type, 'ja') === word || fixWordOf(type, 'en') === word
 }
 
@@ -1150,7 +1170,7 @@ function withCascadesUnderOrigins(kept: readonly ShownFixRow[]): readonly ShownF
   const proposals = kept.flatMap((shown) => proposalOf(shown) ?? [])
   if (proposals.length !== kept.length) return kept
   const at = new Map(proposals.map((row, index) => [row.key, index]))
-  const placeOf = (row: DelayFixRow): number => at.get(row.key) ?? 0
+  const placeOf = (row: FixProposalRow): number => at.get(row.key) ?? 0
   return delayFixRowsInOrder(proposals, (a, b) => placeOf(a) - placeOf(b)).flatMap((row) => kept[placeOf(row)] ?? [])
 }
 
@@ -1165,11 +1185,11 @@ export function delayFixColumnHeadings(table: FixTable): readonly { readonly col
 export function delayFixTableRows(
   table: FixTable,
   tables: DelayFixTables,
-  document: { readonly schedule: Schedule; readonly documentSettings: DocumentSettings },
+  document: { readonly scheduleData: ScheduleData; readonly documentSettings: DocumentSettings },
   report: DelayDiagnosticsReport,
   look: { readonly word: string; readonly language: DisplayLanguage },
 ): readonly TableRowCells[] {
-  const { schedule, documentSettings } = document
+  const { scheduleData: schedule, documentSettings } = document
   const words = fixWordsOf(schedule, look.language, report, shownTimesOf(schedule, documentSettings.isTimeOfDayVisible, documentSettings.viewTimeZone))
   return shownFixRowsOf(table, tables, words)
     .filter((shown) => isFixWordFound(shown, look.word))
@@ -1193,7 +1213,7 @@ function shownFixRowsOf(table: FixTable, tables: DelayFixTables, words: FixWords
 /** @purity pure */
 function foundFixRowsOf(all: readonly ShownFixRow[], word: string, view: TableView): readonly ShownFixRow[] {
   const found = all.filter((shown) => isFixWordFound(shown, word))
-  return withCascadesUnderOrigins(filteredTableRows(found, FIX_TABLE, view.columnFilters, view.sort))
+  return withCascadesUnderOrigins(filteredRowsIn(found, FIX_TABLE, view))
 }
 
 // Spec: T-374, RW-9, RW-10, SV-18
@@ -1247,7 +1267,7 @@ function fixTargetOf(shown: ShownFixRow): SearchRowView['target'] {
 
 // Spec: FM-1, FM-8, T-373
 /** @purity pure */
-function fixCellViewOf(shown: ShownFixRow, row: DelayFixRow, values: DelayFixWindowValues, words: FixWords): DelayFixCellView {
+function fixCellViewOf(shown: ShownFixRow, row: FixProposalRow, values: DelayFixWindowValues, words: FixWords): DelayFixCellView {
   const isOpen = row.refusal === null
   const isDated = isOpen && row.fixKind === 'suggestedDate'
   return {
@@ -1309,7 +1329,7 @@ function delayFixFooterOf(values: DelayFixWindowValues, tables: DelayFixTables, 
 }
 
 /** @purity pure */
-function isAdoptable(row: DelayFixRow): boolean {
+function isAdoptable(row: FixProposalRow): boolean {
   return isRecommendedDelayFix(row) && !row.checked
 }
 
@@ -1380,7 +1400,7 @@ function fixTableViewOf(
   const all = window.shown === 'minimized' ? [] : shownFixRowsOf(table, tables, words)
   const found = foundFixRowsOf(all, window.panel.word, view)
   const listed = (): readonly ShownFixRow[] => foundFixRowsOf(all, window.panel.word, { ...view, columnFilters: [] })
-  const shape = fixWindowTableOf(table, () => found, language, { rows: listed, sort: view.sort }, all)
+  const shape = fixWindowTableOf(table, () => found, language, { rows: listed, sort: shownSortIn(view, FIX_TABLE) }, all)
   return {
     ...windowColumnsViewOf(window, view, shape, language),
     rows: fixRowViewsOf(found, values, words),
@@ -1396,7 +1416,7 @@ function fixMarkdownSectionOf(table: FixTable, window: DelayDiagnosticsReportWin
   const view = delayFixValuesOf(window).views[table]
   const found = foundFixRowsOf(shownFixRowsOf(table, tables, words), window.panel.word, view)
   const columns = table === 'log' ? LOG_COLUMNS : PROPOSAL_COLUMNS
-  const filters = view.columnFilters.map((one) => ({
+  const filters = shownFiltersOf(view.columnFilters, columnsOfTable(FIX_TABLE)).map((one) => ({
     heading: partWordOf(FIX_COLUMN_WORDS, one.column, language),
     condition: filterConditionText(one, (value) => value),
   }))
@@ -1431,7 +1451,7 @@ const FIX_LOG_TSV_UID_PARTS = ['tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid'] as c
 export function delayFixLogTsvOf(
   window: DelayDiagnosticsReportWindow,
   report: DelayDiagnosticsReport,
-  schedule: Schedule,
+  schedule: ScheduleData,
   language: DisplayLanguage,
   fixTables: DelayFixTables = NO_DELAY_FIX_TABLES,
   isTimeOfDayVisible = false,
@@ -1445,11 +1465,11 @@ export function delayFixLogTsvOf(
 /** @purity pure */
 export function delayFixLogTsvWhole(
   fixTables: DelayFixTables,
-  document: { readonly schedule: Schedule; readonly documentSettings: DocumentSettings },
+  document: { readonly scheduleData: ScheduleData; readonly documentSettings: DocumentSettings },
   report: DelayDiagnosticsReport,
   language: DisplayLanguage,
 ): string {
-  const { schedule, documentSettings } = document
+  const { scheduleData: schedule, documentSettings } = document
   const words = fixWordsOf(schedule, language, report, shownTimesOf(schedule, documentSettings.isTimeOfDayVisible, documentSettings.viewTimeZone))
   return fixLogTsvOf(shownFixRowsOf('log', fixTables, words), language)
 }

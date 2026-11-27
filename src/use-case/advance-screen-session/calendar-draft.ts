@@ -19,7 +19,7 @@ import {
   workingTimesBreach,
   type CalendarDay,
   type Exception,
-  type Schedule,
+  type ScheduleData,
   type WorkingCalendar,
   type WorkingTime,
 } from '../../entity/document-model/schedule/schedule'
@@ -41,6 +41,7 @@ export interface CalendarDraft {
 export type CalendarDraftRangeSide = 'start' | 'end'
 
 // Spec: WC-10
+// Why: an exception row is named by its place in the draft's list (beta exceptions hold no ordinal, CR-851).
 export type CalendarDraftRefusal =
   | { readonly kind: 'timeNotReadable'; readonly rangeIndex: number; readonly side: CalendarDraftRangeSide; readonly text: string }
   | { readonly kind: 'startNotBeforeEnd'; readonly rangeIndex: number }
@@ -81,7 +82,7 @@ export function draftClockMinuteOf(text: string, side: CalendarDraftRangeSide): 
 }
 
 /** @purity pure */
-function minuteOfStoredClock(text: string | null, side: CalendarDraftRangeSide): number | null {
+function minuteOfStoredClock(text: string | undefined, side: CalendarDraftRangeSide): number | null {
   const hit = /^(\d{2}):(\d{2})/.exec(text?.trim() ?? '')
   if (hit === null) return null
   return draftClockMinuteOf(`${hit[1]}:${hit[2]}`, side)
@@ -106,16 +107,16 @@ function rangeOfStored(time: WorkingTime): CalendarDraftRange {
 // Spec: WC-8, IV-24
 // Why: a start of 24:00 is written as 24:00:00, which the calendar does not read, so CM-39 refuses it as out of order.
 /** @purity pure */
-function workingTimeOf(range: CalendarDraftRange, ordinal: number): WorkingTime | null {
+function workingTimeOf(range: CalendarDraftRange): WorkingTime | null {
   const from = draftClockMinuteOf(range.start, 'start')
   const to = draftClockMinuteOf(range.end, 'end')
   if (from === null || to === null) return null
   const fromTime = from === MINUTES_PER_DAY ? '24:00:00' : storedClockOf(from)
-  return { ordinal, fromTime, toTime: storedClockOf(to) }
+  return { fromTime, toTime: storedClockOf(to) }
 }
 
 /** @purity pure */
-export function calendarDraftOf(schedule: Schedule): CalendarDraft {
+export function calendarDraftOf(schedule: ScheduleData): CalendarDraft {
   const within = workingCalendarOf(schedule)
   return {
     workingDayTypes: workingDayTypesOf(within),
@@ -129,7 +130,7 @@ export function calendarDraftOf(schedule: Schedule): CalendarDraft {
 function workingDayTypesOf(within: WorkingCalendar): readonly number[] {
   const seen = new Map<number, boolean>()
   for (const one of within.weekDays) {
-    if (one.dayType !== null && !seen.has(one.dayType)) seen.set(one.dayType, one.dayWorking === true)
+    if (!seen.has(one.dayType)) seen.set(one.dayType, one.dayWorking === true)
   }
   return [...seen].flatMap(([dayType, isWorking]) => (isWorking ? [dayType] : [])).sort(byDayType)
 }
@@ -140,13 +141,13 @@ function byDayType(left: number, right: number): number {
 }
 
 /** @purity pure */
-export function shownCalendarDraft(draft: CalendarDraft | null, schedule: Schedule): CalendarDraft {
+export function shownCalendarDraft(draft: CalendarDraft | null, schedule: ScheduleData): CalendarDraft {
   return draft ?? calendarDraftOf(schedule)
 }
 
 // Spec: WC-9
 /** @purity pure */
-export function otherHoursDayTypesOf(draft: CalendarDraft, schedule: Schedule): readonly number[] {
+export function otherHoursDayTypesOf(draft: CalendarDraft, schedule: ScheduleData): readonly number[] {
   const working = new Set(draft.workingDayTypes)
   return workingTimeSetOf(workingCalendarOf(schedule)).unlikeDayTypes.filter((dayType) => working.has(dayType))
 }
@@ -216,25 +217,15 @@ export function withRangeTimeTyped(
   return { ...draft, ranges }
 }
 
-/** @purity pure */
-function nextExceptionOrdinal(draft: CalendarDraft, schedule: Schedule): number {
-  const held = [...workingCalendarOf(schedule).exceptions, ...draft.exceptions].map((one) => one.ordinal)
-  return held.reduce((high, one) => Math.max(high, one), -1) + 1
-}
-
 // Spec: IC-135, WC-6, EX-13
 /** @purity pure */
-export function withExceptionAdded(draft: CalendarDraft, schedule: Schedule, today: CalendarDay): CalendarDraft {
+// Why: the schedule data stays in the signature the adapter calls; a new row needs nothing from it now.
+export function withExceptionAdded(draft: CalendarDraft, _schedule: ScheduleData, today: CalendarDay): CalendarDraft {
   const added: Exception = {
-    ordinal: nextExceptionOrdinal(draft, schedule),
-    name: null,
     fromDate: textOfDay(today),
     toDate: textOfDay(today),
     dayWorking: false,
-    recurrenceKind: DAILY_RECURRENCE_KIND,
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
+    type: DAILY_RECURRENCE_KIND,
   }
   return { ...draft, exceptions: [...draft.exceptions, added] }
 }
@@ -242,8 +233,8 @@ export function withExceptionAdded(draft: CalendarDraft, schedule: Schedule, tod
 /** @purity pure */
 function withException(draft: CalendarDraft, ordinal: number, edit: (held: Exception) => Exception): CalendarDraft {
   let moved = false
-  const exceptions = draft.exceptions.map((one) => {
-    if (one.ordinal !== ordinal) return one
+  const exceptions = draft.exceptions.map((one, place) => {
+    if (place !== ordinal) return one
     const edited = edit(one)
     moved ||= edited !== one
     return edited
@@ -253,7 +244,7 @@ function withException(draft: CalendarDraft, ordinal: number, edit: (held: Excep
 
 /** @purity pure */
 export function withExceptionDeleted(draft: CalendarDraft, ordinal: number): CalendarDraft {
-  const exceptions = draft.exceptions.filter((one) => one.ordinal !== ordinal)
+  const exceptions = draft.exceptions.filter((_, place) => place !== ordinal)
   return exceptions.length === draft.exceptions.length ? draft : { ...draft, exceptions }
 }
 
@@ -266,9 +257,16 @@ export function withExceptionKindToggled(draft: CalendarDraft, ordinal: number):
 
 /** @purity pure */
 export function withExceptionNameTyped(draft: CalendarDraft, ordinal: number, text: string): CalendarDraft {
-  const name = text === '' ? null : text
+  const name = text === '' ? undefined : text
   return withException(draft, ordinal, (held) =>
-    held.name === name || !isNonRecurringException(held) ? held : { ...held, name })
+    held.name === name || !isNonRecurringException(held) ? held : withExceptionName(held, name))
+}
+
+// Why: an empty name is the key's absence (JDG-3309).
+/** @purity pure */
+function withExceptionName(held: Exception, name: string | undefined): Exception {
+  const { name: _dropped, ...rest } = held
+  return name === undefined ? rest : { ...rest, name }
 }
 
 // Spec: WC-4, AT-79, AT-80, WT-6, WT-7
@@ -295,7 +293,7 @@ function rangeRefusals(draft: CalendarDraft): readonly CalendarDraftRefusal[] {
     for (const side of ['start', 'end'] as const) {
       if (draftClockMinuteOf(range[side], side) === null) refusals.push({ kind: 'timeNotReadable', rangeIndex, side, text: range[side] })
     }
-    const time = workingTimeOf(range, rangeIndex)
+    const time = workingTimeOf(range)
     if (time === null) return
     if (workingTimesBreach([time], most) !== null) refusals.push({ kind: 'startNotBeforeEnd', rangeIndex })
     else read.push({ index: rangeIndex, time })
@@ -319,11 +317,11 @@ interface ExceptionDays {
 // Spec: WC-10, FR-054, AT-82
 // Why: a row with no readable start counts no day (as the calendar reads it), and a missing finish is its start.
 /** @purity pure */
-function exceptionDaysOf(exception: Exception): ExceptionDays | null {
+function exceptionDaysOf(exception: Exception, ordinal: number): ExceptionDays | null {
   const from = dayOf(exception.fromDate)
   if (from === null || !isNonRecurringException(exception)) return null
   const to = dayOf(exception.toDate) ?? from
-  return { ordinal: exception.ordinal, from: serial(from), to: serial(to) }
+  return { ordinal, from: serial(from), to: serial(to) }
 }
 
 // Spec: WC-10
@@ -331,8 +329,8 @@ function exceptionDaysOf(exception: Exception): ExceptionDays | null {
 function exceptionRefusals(draft: CalendarDraft): readonly CalendarDraftRefusal[] {
   const refusals: CalendarDraftRefusal[] = []
   const spans: ExceptionDays[] = []
-  for (const exception of draft.exceptions) {
-    const days = exceptionDaysOf(exception)
+  for (const [ordinal, exception] of draft.exceptions.entries()) {
+    const days = exceptionDaysOf(exception, ordinal)
     if (days === null) continue
     if (days.from > days.to) refusals.push({ kind: 'exceptionFromAfterTo', ordinal: days.ordinal })
     else spans.push(days)
@@ -366,8 +364,8 @@ function isSameDayTypes(left: readonly number[], right: readonly number[]): bool
 
 /** @purity pure */
 function readWorkingTimesOf(draft: CalendarDraft): readonly WorkingTime[] {
-  return draft.ranges.flatMap((range, ordinal) => {
-    const time = workingTimeOf(range, ordinal)
+  return draft.ranges.flatMap((range) => {
+    const time = workingTimeOf(range)
     return time === null ? [] : [time]
   })
 }
@@ -376,19 +374,37 @@ function readWorkingTimesOf(draft: CalendarDraft): readonly WorkingTime[] {
 // Why: a part the draft left as the document holds it is omitted, so a draft equal to the document writes nothing.
 // The set is written when it moved or a weekday starts working, so the new day takes the shown set.
 /** @purity pure */
-export function calendarCommandOf(draft: CalendarDraft, schedule: Schedule): Extract<DocumentCommand, { readonly kind: 'setCalendar' }> {
+export function calendarCommandOf(draft: CalendarDraft, schedule: ScheduleData): CalendarRulesCommand {
   const held = calendarDraftOf(schedule)
   const workingTimes = readWorkingTimesOf(draft)
   const heldTimes = readWorkingTimesOf(held)
   const startsWorking = draft.workingDayTypes.some((one) => !held.workingDayTypes.includes(one))
   const isSameSet = isSameWorkingTimeSet(workingTimes, heldTimes)
   return {
-    kind: 'setCalendar',
-    ...(isSameDayTypes(draft.workingDayTypes, held.workingDayTypes) ? {} : { workingDayTypes: draft.workingDayTypes }),
-    ...(draft.weekStartDay === held.weekStartDay ? {} : { weekStartDay: draft.weekStartDay }),
+    type: 'replaceCalendarRules',
+    ...(isSameDayTypes(draft.workingDayTypes, held.workingDayTypes) ? {} : { workingDayTypes: draft.workingDayTypes.filter(isDayType) }),
+    ...(draft.weekStartDay === held.weekStartDay || !isWeekStartDay(draft.weekStartDay) ? {} : { weekStartDay: draft.weekStartDay }),
     exceptions: draft.exceptions,
     ...(isSameSet && !startsWorking ? {} : { workingTimes }),
   }
+}
+
+type CalendarRulesCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>
+
+type DayType = NonNullable<CalendarRulesCommand['workingDayTypes']>[number]
+
+type WeekStartDay = NonNullable<CalendarRulesCommand['weekStartDay']>
+
+// Spec: AT-73, AT-17
+// Why: the draft holds plain numbers the screen hands over; the command takes the stored ranges only.
+/** @purity pure */
+function isDayType(value: number): value is DayType {
+  return Number.isInteger(value) && value >= 1 && value <= 7
+}
+
+/** @purity pure */
+function isWeekStartDay(value: number): value is WeekStartDay {
+  return Number.isInteger(value) && value >= 0 && value <= 6
 }
 
 /** @purity pure */

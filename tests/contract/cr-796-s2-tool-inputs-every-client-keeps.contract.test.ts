@@ -319,14 +319,14 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Panel schedule filt
     expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(false)
 
     const on = (await api.showOnlyTasks([1, 2])) as unknown as Json
-    expect(on['ok'], JSON.stringify(on)).toBe(true)
+    expect(on['isAccepted'], JSON.stringify(on)).toBe(true)
     expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(true)
     // Why: CR-798 -- the saved list is the checked tasks, so the named tasks are the ones held checked.
     const checkedWhileOn = searchPanelOf(read())['shownTaskUids']
     expect(checkedWhileOn).toEqual([1, 2])
 
     const off = (await api.showOnlyTasks([])) as unknown as Json
-    expect(off['ok'], JSON.stringify(off)).toBe(true)
+    expect(off['isAccepted'], JSON.stringify(off)).toBe(true)
     expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(false)
     expect(searchPanelOf(read())['shownTaskUids']).toEqual(checkedWhileOn)
   })

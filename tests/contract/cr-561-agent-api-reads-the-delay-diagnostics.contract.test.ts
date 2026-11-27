@@ -201,7 +201,7 @@ function reachable(value: unknown, seen = new Set<unknown>()): readonly object[]
 
 describe('table T-107 AM-19 -- the clauses these cases are driven by', () => {
   it('AM-19 is readDelayDiagnostics, and still says what it returns and what it leaves alone', () => {
-    expect(cellOf('T-107', 'AM-19', '確定名')).toBe('`readDelayDiagnostics`')
+    expect(cellOf('T-107', 'AM-19', '確定名')).toBe('`readDelayDiagnosis`')
     expect(cellOf('T-107', 'AM-19', '何を担うか')).toContain(AM_19_RETURNS)
     expect(cellOf('T-107', 'AM-19', '何を担うか')).toContain(AM_19_NO_WRITE)
     expect(cellOf('T-035', 'AG-4', specTable('T-035').headings[1] ?? '')).toContain(AG_4_COPY)

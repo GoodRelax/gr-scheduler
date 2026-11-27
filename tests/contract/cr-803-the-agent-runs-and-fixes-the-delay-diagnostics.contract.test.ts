@@ -30,7 +30,7 @@ interface Busy {
 
 interface Seams {
   runDelayDiagnostics?: () => void
-  closeWindow?: (which: 'delayDiagnosticsReport' | 'propertiesPanel') => void
+  closeWindow?: (which: 'delayDiagnosisReport' | 'propertiesPanel') => void
   landDelayFixes?: (rows: readonly unknown[], before: Document, after: Document) => void
 }
 
@@ -140,12 +140,12 @@ describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the docu
 
     const refusal = refusalOf(apiOf(state).runDelayDiagnostics())
 
-    expect(refusal['reason']).toBe('notAvailable')
+    expect(refusal['reason']).toBe('notImplemented')
   })
 
   it.each([
-    ['gestureInFlight', { isGestureInFlight: true }],
-    ['editingInPlace', { isEditingInPlace: true }],
+    ['dragInProgress', { isGestureInFlight: true }],
+    ['inPlaceEditInProgress', { isEditingInPlace: true }],
     ['questionAsked', { isQuestionAsked: true }],
   ] as const)('is refused %s while the person is busy, and the seam is not called', (reason, busy) => {
     const state = stateOf(ONE_PARENT())
@@ -159,7 +159,7 @@ describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the docu
 })
 
 describe('AM-33 closeWindow -- closes the report window or the properties panel and writes nothing', () => {
-  it.each(['delayDiagnosticsReport', 'propertiesPanel'] as const)('passes which = %s to the seam and answers ok', (which) => {
+  it.each(['delayDiagnosisReport', 'propertiesPanel'] as const)('passes which = %s to the seam and answers ok', (which) => {
     const state = stateOf(ONE_PARENT())
     const close = vi.fn()
     const api = apiOf(state, {}, { closeWindow: close })
@@ -185,9 +185,9 @@ describe('AM-33 closeWindow -- closes the report window or the properties panel 
   })
 
   it('is refused notAvailable when the wiring carries no seam', () => {
-    const refusal = refusalOf(apiOf(stateOf(ONE_PARENT())).closeWindow('delayDiagnosticsReport'))
+    const refusal = refusalOf(apiOf(stateOf(ONE_PARENT())).closeWindow('delayDiagnosisReport'))
 
-    expect(refusal['reason']).toBe('notAvailable')
+    expect(refusal['reason']).toBe('notImplemented')
   })
 })
 

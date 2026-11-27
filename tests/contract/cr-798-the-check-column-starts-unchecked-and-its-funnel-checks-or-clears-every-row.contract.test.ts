@@ -50,7 +50,7 @@ import { ALPHA, BRAVO, CHARLIE, DELTA, ECHO, IDLE, SATO, TANAKA, documentText } 
 import { specTable, unbroken } from './spec-table'
 
 type Loose = Record<string, unknown>
-type TableName = 'searchPanel' | 'delayDiagnosticsReport' | 'resourceList'
+type TableName = 'searchPanel' | 'delayDiagnosisReport' | 'resourceList'
 type Visibility = TableView['visibility']
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -229,7 +229,7 @@ interface ReportPane {
   readonly view: TableView
 }
 
-const reportPane = (view: TableView = startOf('delayDiagnosticsReport'), word = ''): ReportPane => ({
+const reportPane = (view: TableView = startOf('delayDiagnosisReport'), word = ''): ReportPane => ({
   window: { ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word } },
   view,
 })
@@ -272,7 +272,7 @@ function listAfter(pane: ListPane, entry: string, column: string | null): ListPa
 }
 
 describe(`FR-151 T-353 TV-9 -- ${TV_9_DEFAULT}`, () => {
-  it.each(['searchPanel', 'delayDiagnosticsReport', 'resourceList'] as const)('a document without views holds nothing checked in %s (S-561 / S-565 / S-569 / S-570 default [] / false)', (table) => {
+  it.each(['searchPanel', 'delayDiagnosisReport', 'resourceList'] as const)('a document without views holds nothing checked in %s (S-561 / S-565 / S-569 / S-570 default [] / false)', (table) => {
     const view = startOf(table)
     expect(view.visibility.shownTaskUids).toEqual([])
     expect(view.visibility.shownResourceUids).toEqual([])
@@ -284,7 +284,7 @@ describe(`FR-151 T-353 TV-9 -- ${TV_9_DEFAULT}`, () => {
 
   it('the document as shipped (the startup template) holds nothing checked either', () => {
     const shipped = openedFrom(documentText())
-    for (const table of ['searchPanel', 'delayDiagnosticsReport', 'resourceList'] as const) {
+    for (const table of ['searchPanel', 'delayDiagnosisReport', 'resourceList'] as const) {
       const view = startOf(table, shipped)
       expect(view.visibility, `${table} of the shipped document`).toEqual({
         shownTaskUids: [],
@@ -311,14 +311,14 @@ describe(`FR-151 T-353 TV-2 / T-203 S-561 / S-565 / S-569 / S-570 -- ${TV_2_KEPT
     const document = openedFrom(documentText({ tableViews: SAVED }))
     expect(sorted(startOf('searchPanel', document).visibility.shownTaskUids)).toEqual([ALPHA, CHARLIE])
     expect(startOf('searchPanel', document).visibility.isScheduleFilterApplied).toBe(true)
-    expect(startOf('delayDiagnosticsReport', document).visibility.shownTaskUids).toEqual([BRAVO])
+    expect(startOf('delayDiagnosisReport', document).visibility.shownTaskUids).toEqual([BRAVO])
     expect(startOf('resourceList', document).visibility.shownResourceUids).toEqual([TANAKA])
     expect(startOf('resourceList', document).visibility.isUnassignedShown).toBe(true)
 
     const saved = JSON.parse(jsonFromDocument(document)) as { documentSettings: { tableViews: Record<string, Loose> } }
     const views = saved.documentSettings.tableViews
     expect(views['searchPanel']?.['shownTaskUids']).toEqual([ALPHA, CHARLIE])
-    expect(views['delayDiagnosticsReport']?.['shownTaskUids']).toEqual([BRAVO])
+    expect(views['delayDiagnosisReport']?.['shownTaskUids']).toEqual([BRAVO])
     expect(views['resourceList']?.['shownResourceUids']).toEqual([TANAKA])
     expect(views['resourceList']?.['isUnassignedShown']).toBe(true)
   })
@@ -326,7 +326,7 @@ describe(`FR-151 T-353 TV-2 / T-203 S-561 / S-565 / S-569 / S-570 -- ${TV_2_KEPT
   it('a document with nothing checked saves the empty lists and false, and keeps no key of the old rule', () => {
     const saved = JSON.parse(jsonFromDocument(DOCUMENT)) as { documentSettings: { tableViews?: Record<string, Loose> } }
     const views = saved.documentSettings.tableViews ?? {}
-    for (const table of ['searchPanel', 'delayDiagnosticsReport'] as const) {
+    for (const table of ['searchPanel', 'delayDiagnosisReport'] as const) {
       expect(views[table]?.['shownTaskUids'] ?? [], `${table}.shownTaskUids`).toEqual([])
       expect(views[table] ?? {}, `${table} keeps no hiddenTaskUids`).not.toHaveProperty('hiddenTaskUids')
     }
@@ -476,7 +476,7 @@ function eyeOf(view: { readonly titleEntries: SearchPanelView['titleEntries']; r
 // Why: the three tables answer the same question from their own views, so one case table walks them.
 const EYE_OF: Readonly<Record<TableName, (part: Partial<Visibility>) => EyeReading>> = {
   searchPanel: (part) => eyeOf(searchViewOf(searchPane(viewWith(startOf('searchPanel'), part)))),
-  delayDiagnosticsReport: (part) => eyeOf(reportViewOf(reportPane(viewWith(startOf('delayDiagnosticsReport'), part)))),
+  delayDiagnosticsReport: (part) => eyeOf(reportViewOf(reportPane(viewWith(startOf('delayDiagnosisReport'), part)))),
   resourceList: (part) => eyeOf(listViewOf(listPane(viewWith(startOf('resourceList'), part)))),
 }
 const SOME_CHECKED: Readonly<Record<TableName, Partial<Visibility>>> = {
@@ -485,7 +485,7 @@ const SOME_CHECKED: Readonly<Record<TableName, Partial<Visibility>>> = {
   resourceList: { shownResourceUids: [SATO] },
 }
 
-describe.each(['searchPanel', 'delayDiagnosticsReport', 'resourceList'] as const)(`FR-151 T-353 TV-5 / JDG-2820 (%s) -- ${TV_5_NOTHING_CHECKED.slice(0, 50)}`, (table) => {
+describe.each(['searchPanel', 'delayDiagnosisReport', 'resourceList'] as const)(`FR-151 T-353 TV-5 / JDG-2820 (%s) -- ${TV_5_NOTHING_CHECKED.slice(0, 50)}`, (table) => {
   it('not applied and no row checked: IC-143 is disabled, and a reason stands in the refusals (FR-092)', () => {
     const eye = EYE_OF[table]({})
     expect(eye.isEnabled).toBe(false)
@@ -517,7 +517,7 @@ const EVERY_CHECKED: Readonly<Record<TableName, () => Partial<Visibility>>> = {
   resourceList: () => ({ shownResourceUids: ALL_RESOURCES, isUnassignedShown: true }),
 }
 
-describe.each(['searchPanel', 'delayDiagnosticsReport', 'resourceList'] as const)('FR-151 T-353 TV-5 / JDG-2825 (%s) -- every row checked: IC-143 is enabled', (table) => {
+describe.each(['searchPanel', 'delayDiagnosisReport', 'resourceList'] as const)('FR-151 T-353 TV-5 / JDG-2825 (%s) -- every row checked: IC-143 is enabled', (table) => {
   it('not applied and every row checked: IC-143 is enabled and no refusal names it', () => {
     const eye = EYE_OF[table](EVERY_CHECKED[table]())
     expect(eye.isEnabled).toBe(true)
@@ -538,7 +538,7 @@ describe('FR-151 T-353 TV-5 / JDG-2825 -- pressing the eye with every row checke
   })
 
   it('DT-8: the report', () => {
-    const pane = reportPane(viewWith(startOf('delayDiagnosticsReport'), EVERY_CHECKED.delayDiagnosticsReport()))
+    const pane = reportPane(viewWith(startOf('delayDiagnosisReport'), EVERY_CHECKED.delayDiagnosticsReport()))
     expect(reportAfter(pane, 'IC-143', null).view.visibility.isScheduleFilterApplied).toBe(true)
   })
 
@@ -690,7 +690,7 @@ describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, 
   })
 
   it('with a word and nothing checked, the press checks the listed rows only', () => {
-    const narrowed = reportPane(startOf('delayDiagnosticsReport'), 'alpha')
+    const narrowed = reportPane(startOf('delayDiagnosisReport'), 'alpha')
     expect(reportViewOf(narrowed).showHeading, 'premise: the box is empty').toBe('empty')
     expect(sorted(press(narrowed, true).visibility.shownTaskUids)).toEqual(sorted(listedOf(narrowed)))
   })
@@ -698,7 +698,7 @@ describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, 
   // Why: CR-801 -- a task the word keeps out of the report still counts, so the box is checked and the press clears it.
   it('a row the word keeps out checked alone: the box is checked and the press clears it', () => {
     const kept = EVERY.find((uid) => !listedOf(reportPane(undefined, 'alpha')).includes(uid)) ?? -1
-    const narrowed = reportPane(viewWith(startOf('delayDiagnosticsReport'), { shownTaskUids: [kept] }), 'alpha')
+    const narrowed = reportPane(viewWith(startOf('delayDiagnosisReport'), { shownTaskUids: [kept] }), 'alpha')
     expect(listedOf(narrowed), 'premise: the checked task is not listed').not.toContain(kept)
     expect(reportViewOf(narrowed).showHeading).toBe('checked')
     const after = press(narrowed, false)
@@ -707,13 +707,13 @@ describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, 
   })
 
   it('every listed row checked: the press clears every row of the report, the rows the word keeps out as well', () => {
-    const all = reportPane(viewWith(startOf('delayDiagnosticsReport'), { shownTaskUids: EVERY }), 'alpha')
+    const all = reportPane(viewWith(startOf('delayDiagnosisReport'), { shownTaskUids: EVERY }), 'alpha')
     expect(listedOf(all).length, 'premise: the word keeps a row out').toBeLessThan(EVERY.length)
     expect(press(all, false).visibility.shownTaskUids).toEqual([])
   })
 
   it('the press leaves the Schedule Filter as it was', () => {
-    const before = reportPane(viewWith(startOf('delayDiagnosticsReport'), { isScheduleFilterApplied: true }))
+    const before = reportPane(viewWith(startOf('delayDiagnosisReport'), { isScheduleFilterApplied: true }))
     expect(press(before, true).visibility.isScheduleFilterApplied).toBe(true)
   })
 
@@ -789,7 +789,7 @@ describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_GREEN}`, () => {
   })
 
   it('DT-8 and RQ-1: the check column of the report and the Resource List is never marked either', () => {
-    const report = reportViewOf(reportPane(viewWith(startOf('delayDiagnosticsReport'), { shownTaskUids: [ALPHA] })))
+    const report = reportViewOf(reportPane(viewWith(startOf('delayDiagnosisReport'), { shownTaskUids: [ALPHA] })))
     expect(markedColumns(report)).toEqual([])
     const list = listViewOf(listPane(viewWith(startOf('resourceList'), { shownResourceUids: [SATO], isUnassignedShown: true })))
     expect(markedColumns(list)).toEqual([])

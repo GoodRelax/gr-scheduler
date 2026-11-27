@@ -37,87 +37,87 @@ const DESIGN = readFileSync(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'
 
 // Spec: T-400
 const EXPECTED_TYPES = [
-  ['AV-1', 'AgentWriteRequest'],
-  ['AV-2', 'AgentWriteOutcome'],
+  ['AV-1', 'WriteRequest'],
+  ['AV-2', 'WriteOutcome'],
   ['AV-3', 'AgentRefusal'],
-  ['AV-4', 'AgentRefusalReason'],
-  ['AV-5', 'AgentExport'],
-  ['AV-6', 'AgentFocusOutcome'],
-  ['AV-7', 'AgentImportSource'],
-  ['AV-8', 'AgentShownTasks'],
-  ['AV-9', 'AgentDelayDiagnostics'],
-  ['AV-10', 'AgentChangeReceiver'],
-  ['AV-11', 'AgentWatch'],
+  ['AV-4', 'RefusalReason'],
+  ['AV-5', 'ExportOutcome'],
+  ['AV-6', 'FocusOutcome'],
+  ['AV-7', 'ImportSource'],
+  ['AV-8', 'DrawnTasks'],
+  ['AV-9', 'DelayDiagnosisReport'],
+  ['AV-10', 'ChangeReceiver'],
+  ['AV-11', 'WatchOutcome'],
   ['AV-14', 'ChangeNotice'],
-  ['AV-15', 'AgentImportOutcome'],
-  ['AV-16', 'AgentSearchPage'],
-  ['AV-17', 'AgentTableColumn'],
-  ['AV-18', 'AgentTableRows'],
-  ['AV-19', 'AgentTableRow'],
-  ['AV-20', 'AgentTableCell'],
-  ['AV-21', 'AgentSavedFile'],
+  ['AV-15', 'ImportOutcome'],
+  ['AV-16', 'SearchWindowPage'],
+  ['AV-17', 'TableColumn'],
+  ['AV-18', 'TableRowsOutcome'],
+  ['AV-19', 'TableRow'],
+  ['AV-20', 'TableCell'],
+  ['AV-21', 'SavedFile'],
 ] as const
 
 // Spec: T-400
 const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'AV-1': [['expectedStamp', 'commands']],
   'AV-2': [
-    ['ok', 'stamp', 'hasUpdatedSchedule', 'createdUids'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'stamp', 'isScheduleDataUpdated', 'createdUids'],
+    ['isAccepted', 'refusal'],
   ],
   // Why: a refusal never carries the document (see AV-3, AG-2)
   'AV-3': [['target', 'reason', 'stamp', 'refusals', 'message']],
   'AV-4': [],
   'AV-5': [
-    ['ok', 'value'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'value'],
+    ['isAccepted', 'refusal'],
   ],
   'AV-6': [
-    ['ok', 'stamp', 'hasUpdatedSchedule', 'isScrolled'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'stamp', 'isScheduleDataUpdated', 'isScrolled'],
+    ['isAccepted', 'refusal'],
   ],
   'AV-7': [['document'], ['text']],
-  'AV-8': [['drawnTaskUids', 'filteringTables']],
+  'AV-8': [['drawnTaskUids', 'filteringTableWindows']],
   'AV-9': [['fixProposals', 'fixLog']],
   'AV-10': [['notice']],
-  'AV-11': [['hasReplacedEarlierWatch', 'stopWatching']],
+  'AV-11': [['isEarlierWatchReplaced', 'stopWatching']],
   // Why: a notice carries the stamp, not the document (see AV-14, AG-6)
   'AV-14': [['watcher', 'stamp', 'mark']],
   // Spec: AV-15
   'AV-15': [
-    ['ok', 'stamp', 'hasUpdatedSchedule'],
-    ['ok', 'asked', 'stamp'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'stamp', 'isScheduleDataUpdated'],
+    ['isAccepted', 'asked', 'stamp'],
+    ['isAccepted', 'refusal'],
   ],
   // Spec: AV-16, AV-17
-  'AV-16': [['taskRows', 'commentBoxRows', 'columns', 'taskTotal', 'offset', 'nextOffset']],
+  'AV-16': [['taskRows', 'commentBoxRows', 'columns', 'taskRowCount', 'offset', 'nextOffset']],
   'AV-17': [['id', 'ja', 'en', 'kind']],
   // Spec: AV-18, AV-19, AV-20
   'AV-18': [
-    ['ok', 'table', 'columns', 'rows', 'total', 'offset', 'nextOffset'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'table', 'columns', 'rows', 'total', 'offset', 'nextOffset'],
+    ['isAccepted', 'refusal'],
   ],
   'AV-19': [['key', 'cells']],
   'AV-20': [['column', 'text']],
   // Spec: AV-21
-  'AV-21': [['ok', 'savedTo', 'bytes', 'backedUpTo']],
+  'AV-21': [['isAccepted', 'savedFilePath', 'bytes', 'backupFilePath']],
 }
 
 // Spec: AV-4
 const FIXED_REASONS = [
   'staleStamp',
-  'notOwnStep',
-  'gestureInFlight',
-  'editingInPlace',
+  'notOwnEdit',
+  'dragInProgress',
+  'inPlaceEditInProgress',
   'questionAsked',
-  'deliveringNotices',
+  'noticeDeliveryInProgress',
   'commandRefused',
-  'unknownTask',
+  'notFound',
   'notDrawnYet',
-  'tooTall',
+  'imageTooTall',
   'rasterFailed',
   'embeddedHtmlFailed',
-  'notAvailable',
+  'notImplemented',
   'malformedRequest',
 ] as const satisfies readonly AgentRefusalReason[]
 

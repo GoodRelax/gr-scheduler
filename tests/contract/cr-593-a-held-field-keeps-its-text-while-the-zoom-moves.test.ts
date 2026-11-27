@@ -392,7 +392,7 @@ describe(`T-035 AG-9 "${AG_9_EDITING}" -- through the Agent API while a field is
     const { built, input, label } = heldOn('PR-20', '37')
     const document = JSON.stringify(built.loop.document())
     const outcome = apply(built, commands)
-    expect(outcome.ok ? null : outcome.refusal.reason, AG_9_EDITING).toBe('editingInPlace')
+    expect(outcome.ok ? null : outcome.refusal.reason, AG_9_EDITING).toBe('inPlaceEditInProgress')
     expect(JSON.stringify(built.loop.document()), 'the refused write left the document as it was').toBe(document)
     expectTheFieldKept(built, 'PR-20', input, '37', label)
 

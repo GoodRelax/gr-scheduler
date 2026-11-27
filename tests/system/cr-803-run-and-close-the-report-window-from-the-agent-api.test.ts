@@ -7,7 +7,7 @@ import { rowOf } from './sws-case'
 const REPORT = `[data-role="${bare(rowOf(specTable('T-103'), 'U-66').cells[0] ?? '')}"]`
 const DIAGNOSE = rowOf(specTable('T-109'), 'IC-107').id
 
-type WindowName = 'delayDiagnosticsReport' | 'propertiesPanel'
+type WindowName = 'delayDiagnosisReport' | 'propertiesPanel'
 interface Outcome {
   readonly ok: boolean
   readonly refusal?: { readonly reason: string }
@@ -100,7 +100,7 @@ test.describe('CR-803 -- the Agent API runs and closes the report window on the 
       await runDiagnostics(page)
       await expect(page.locator(REPORT)).toHaveCount(1)
 
-      const outcome = await closeWindow(page, 'delayDiagnosticsReport')
+      const outcome = await closeWindow(page, 'delayDiagnosisReport')
 
       expect(outcome.ok).toBe(true)
       await expect(page.locator(REPORT)).toHaveCount(0)
@@ -115,7 +115,7 @@ test.describe('CR-803 -- the Agent API runs and closes the report window on the 
     try {
       const page = stage.page
 
-      const report = await closeWindow(page, 'delayDiagnosticsReport')
+      const report = await closeWindow(page, 'delayDiagnosisReport')
       const panel = await closeWindow(page, 'propertiesPanel')
 
       expect(report.ok).toBe(true)

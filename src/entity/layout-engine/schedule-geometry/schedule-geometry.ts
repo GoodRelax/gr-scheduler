@@ -4,7 +4,13 @@
 // @purity    pure
 // @publishes table T-064 row PI-6
 
-import type { DocumentSettings, DrawnSettings } from '../../document-model/document-settings/document-settings'
+import {
+  isCanvasElementVisible,
+  isTimeOfDayVisibleOf,
+  pinnedTaskGroupIdsOf,
+  type DocumentSettings,
+  type DrawnSettings,
+} from '../../document-model/document-settings/document-settings'
 import {
   dayOf,
   edgeInstantOf,
@@ -14,10 +20,11 @@ import {
   workingCalendarOf,
   type BaselineTask,
   type CalendarDay,
+  type Color,
   type DateTimeSide,
   type InstantOnSide,
   type progressMarkerOf,
-  type Schedule,
+  type ScheduleData,
   type Task,
   type TaskGroup,
   type WorkingCalendar,
@@ -25,7 +32,7 @@ import {
 import { taskUidsIn, type Selection } from '../../document-model/selection/selection'
 import {
   inTreeOrder,
-  isDroppedByTreeState,
+  isDroppedByShowMode,
   thinEndHalfHeightOf,
   xFromDay,
   xOfInstant,
@@ -217,8 +224,7 @@ export interface HighlightGeometry {
   readonly box: ScreenRect
   readonly cornerRadiusPx: number | null
   readonly strokeWidthPx: number
-  // Why: null is the project theme color (FR-019, AT-146), painted from the theme by the renderer.
-  readonly fillColor: string | null
+  readonly fillColor: Color
   readonly fillOpacity: number
   readonly hasSideHandles: { readonly leftRight: boolean; readonly topBottom: boolean }
 }
@@ -232,9 +238,10 @@ export interface CommentGeometry {
   readonly fontSize: number
   readonly strokeWidthPx: number
   readonly fillOpacity: number
-  readonly strokeColor: string | null
-  readonly fillColor: string | null
-  readonly textColor: string | null
+  // Why: null when the box draws no frame or leader line (AT-148 left out).
+  readonly strokeColor: Color | null
+  readonly fillColor: Color
+  readonly textColor: Color
 }
 
 // Spec: CU-2
@@ -308,12 +315,13 @@ interface EndReading {
 }
 
 /** @purity pure */
-function readingOf(schedule: Schedule, inputs: GeometryInputs, regions: ScreenRegions): EndReading {
+function readingOf(schedule: ScheduleData, inputs: GeometryInputs, regions: ScreenRegions): EndReading {
   const groupOfTask = new Map<number, string>()
-  for (const member of schedule.taskGroupMembers) {
-    if (!groupOfTask.has(member.taskUid)) groupOfTask.set(member.taskUid, member.taskGroupId)
+  for (const task of schedule.tasks ?? []) {
+    if (!groupOfTask.has(task.uid)) groupOfTask.set(task.uid, task.grs.taskGroupId)
   }
-  const groupById = new Map(schedule.taskGroups.map((group) => [group.id, group]))
+  const taskGroups = schedule.taskGroups ?? []
+  const groupById = new Map(taskGroups.map((group) => [group.id, group]))
   let treePosition: ReadonlyMap<string, number> | null = null
   return {
     inputs,
@@ -322,10 +330,10 @@ function readingOf(schedule: Schedule, inputs: GeometryInputs, regions: ScreenRe
     taskGroupById: new Map(inputs.layout.taskGroups.map((taskGroup) => [taskGroup.taskGroupId, taskGroup])),
     groupById,
     groupOfTask,
-    pinnedIds: new Set(inputs.settings.pinnedTaskGroupIds),
+    pinnedIds: new Set(pinnedTaskGroupIdsOf(inputs.settings)),
     /** @purity non-pure */
     treePositionOf: () => {
-      treePosition ??= new Map(inTreeOrder(schedule.taskGroups, groupById).map((group, at) => [group.id, at]))
+      treePosition ??= new Map(inTreeOrder(taskGroups, groupById).map((group, at) => [group.id, at]))
       return treePosition
     },
   }
@@ -403,11 +411,11 @@ interface Climb {
 /** @purity pure */
 function climbOf(own: TaskGroup, reading: EndReading): Climb | null {
   const { settings } = reading.inputs
-  const isFolded = isDroppedByTreeState(own, reading.groupById, settings)
+  const isFolded = isDroppedByShowMode(own, reading.groupById)
   let group: TaskGroup = own
   for (let step = 0; step < settings.maxGroupDepth; step += 1) {
     const parent: TaskGroup | undefined =
-      group.parentId === null ? undefined : reading.groupById.get(group.parentId)
+      group.parentTaskGroupId === undefined ? undefined : reading.groupById.get(group.parentTaskGroupId)
     if (parent === undefined) return { taskGroup: null, step, isFolded }
     const taskGroup = reading.taskGroupById.get(parent.id)
     if (taskGroup !== undefined) return { taskGroup, step, isFolded }
@@ -448,7 +456,8 @@ function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, x: number, wi
                          reading: EndReading): SightedEnd | null {
   const shown = reading.inputs.layout.shownTaskUids
   const isFiltered = shown !== undefined && shown !== null && !shown.has(task.uid)
-  if (!(climb.isFolded || isFiltered) || reading.inputs.settings.levelZeroTreeState === 'collapsed') return null
+  // Temporary: CR-851 showMode: no root fold suppresses these ends (JDG-3664). Until: the showMode seat checks EL-20.
+  if (!(climb.isFolded || isFiltered)) return null
   const end = standingEndOf(task.uid, x, width, unhiddenYOf(own, reading))
   const foldedRowId = climb.isFolded ? own.id : null
   return { end, far: farEndOf(end, own.id, climb.isFolded ? climb.step + 1 : null, foldedRowId, reading) }
@@ -487,20 +496,21 @@ function elisionOf(predecessorSeen: boolean, successorSeen: boolean): Elision {
 
 // Spec: RT-4a, FR-009, T-303
 /** @purity pure */
-function dependenciesOf(schedule: Schedule, inputs: GeometryInputs, regions: ScreenRegions): DependencyGeometry[] {
-  if (!inputs.settings.isDependencyVisible || !inputs.settings.isPlanVisible) return []
+function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions: ScreenRegions): DependencyGeometry[] {
+  if (!isCanvasElementVisible(inputs.settings, 'isDependencyLineVisible') || !isCanvasElementVisible(inputs.settings, 'isPlanBarVisible')) return []
   const reading = readingOf(schedule, inputs, regions)
   const lanes = laneSpansOf(inputs.layout, inputs.settings)
   const out: DependencyGeometry[] = []
-  for (const successor of schedule.tasks) {
-    if (successor.dependencies.length === 0) continue
+  for (const successor of schedule.tasks ?? []) {
+    const links = successor.predecessorLinks ?? []
+    if (links.length === 0) continue
     const to = sightedEndOf(successor.uid, reading)
     if (to === null) continue
-    for (const link of successor.dependencies) {
+    for (const link of links) {
       const from = sightedEndOf(link.predecessorUid, reading)
       if (from === null) continue
       const elision = elisionOf(isSeen(from.far), isSeen(to.far))
-      out.push(routedDependency(inputs, from, to, link.linkType, elision, lanes))
+      out.push(routedDependency(inputs, from, to, link.type, elision, lanes))
     }
   }
   return out
@@ -518,7 +528,7 @@ function planExtentOf(placed: TaskPlacement, settings: DrawnSettings): { readonl
 /** @purity pure */
 function baselineEdgeXOf(text: string | null, side: DateTimeSide, reading: DateTimeSide,
                          inputs: GeometryInputs, onSide: InstantOnSide): number | null {
-  const edge = edgeInstantOf(text, side, () => onSide(text, reading), inputs.settings.isTimeOfDayVisible, dayOf)
+  const edge = edgeInstantOf(text, side, () => onSide(text, reading), isTimeOfDayVisibleOf(inputs.settings), dayOf)
   return edge === null ? null : xOfInstant(inputs.layout, edge)
 }
 
@@ -540,10 +550,11 @@ function baselineOutlineOf(baseline: BaselineTask, placed: TaskPlacement, isPinn
 }
 
 // Spec: FR-015, BL-1, BL-4
-// Trap: never gate on isPlanVisible as dependenciesOf does: the overlay is drawn with the plan hidden.
+// Trap: never gate on isPlanBarVisible as dependenciesOf does: the overlay is drawn with the plan hidden.
 /** @purity pure */
-function baselineOutlinesOf(schedule: Schedule, inputs: GeometryInputs): BaselineOutline[] {
-  if (!inputs.settings.isBaselineVisible || schedule.baselineTasks.length === 0) return []
+function baselineOutlinesOf(schedule: ScheduleData, inputs: GeometryInputs): BaselineOutline[] {
+  const baselineTasks = schedule.baselineTasks ?? []
+  if (!isCanvasElementVisible(inputs.settings, 'isBaselineOutlineVisible') || baselineTasks.length === 0) return []
   const placedByUid = new Map<number, TaskPlacement>()
   for (const placed of inputs.layout.placements) {
     if (!placedByUid.has(placed.taskUid)) placedByUid.set(placed.taskUid, placed)
@@ -554,7 +565,7 @@ function baselineOutlinesOf(schedule: Schedule, inputs: GeometryInputs): Baselin
   }
   const onSide = instantOnSideReader(inputs.within)
   const out: BaselineOutline[] = []
-  for (const baseline of schedule.baselineTasks) {
+  for (const baseline of baselineTasks) {
     const placed = placedByUid.get(baseline.uid)
     if (placed === undefined) continue
     const outline = baselineOutlineOf(baseline, placed, pinnedIds.has(placed.taskGroupId), inputs, onSide)
@@ -566,7 +577,7 @@ function baselineOutlinesOf(schedule: Schedule, inputs: GeometryInputs): Baselin
 // Spec: FR-046, FR-014, CU-1, FR-158
 /** @purity pure */
 export function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): number {
-  const instant = inputs.settings.isTimeOfDayVisible ? inputs.statusInstant ?? null : null
+  const instant = isTimeOfDayVisibleOf(inputs.settings) ? inputs.statusInstant ?? null : null
   return instant === null ? xFromDay(inputs.layout, statusDate) : xOfInstant(inputs.layout, instant)
 }
 
@@ -580,7 +591,7 @@ function statusLineOf(inputs: GeometryInputs, regions: ScreenRegions): ScheduleG
 // Spec: CP-6, LC-10, LC-11, RV-5
 /** @purity pure */
 export function geometryFromLayout(
-  schedule: Schedule,
+  schedule: ScheduleData,
   storedSettings: DocumentSettings,
   layout: ScheduleLayout,
   regions: ScreenRegions,
@@ -595,11 +606,11 @@ export function geometryFromLayout(
     settings,
     layout,
     within: workingCalendarOf(schedule),
-    taskByUid: new Map(schedule.tasks.map((one) => [one.uid, one])),
-    statusDate: dayOf(schedule.project.statusDate),
-    statusInstant: instantOf(schedule.project.statusDate),
-    isPlanVisible: settings.isPlanVisible,
-    isActualVisible: settings.isActualVisible,
+    taskByUid: new Map((schedule.tasks ?? []).map((one) => [one.uid, one])),
+    statusDate: dayOf(schedule.project?.statusDate),
+    statusInstant: instantOf(schedule.project?.statusDate),
+    isPlanVisible: isCanvasElementVisible(settings, 'isPlanBarVisible'),
+    isActualVisible: isCanvasElementVisible(settings, 'isActualBarVisible'),
     selectedTaskUids: new Set(taskUidsIn(selection)),
     selectedLinks: selectedLinksOf(schedule, selection),
     dummyEndByFrom: new Map<string, CalendarDay>(),
@@ -632,11 +643,11 @@ export function geometryFromLayout(
 // Why: LF-15's eight points are listed only while some tip is snapped; otherwise nothing is paid per frame.
 /** @purity pure */
 function snapsForTips(
-  schedule: Schedule,
+  schedule: ScheduleData,
   tasks: readonly TaskGeometry[],
   highlights: readonly HighlightGeometry[],
 ): readonly AnchorSnap[] {
-  const isAnySnapped = schedule.commentBoxes.some((box) => (box.anchorSnapPoint ?? null) !== null)
+  const isAnySnapped = (schedule.commentBoxes ?? []).some((box) => box.leaderTarget.type !== 'freePoint')
   return isAnySnapped ? anchorSnapsOf(tasks, highlights) : []
 }
 

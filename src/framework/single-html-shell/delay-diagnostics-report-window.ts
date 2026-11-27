@@ -8,9 +8,9 @@ import {
   delayFixProposalRows,
   proposeDelayFixes,
   type DelayDiagnosticsReport,
-  type DelayFixLogRow,
-  type DelayFixRow,
-  type Schedule,
+  type FixLogRow,
+  type FixProposalRow,
+  type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { writeClipboard, type Clipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
 import type { TableView } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -39,7 +39,7 @@ export interface ReportHeld {
   readonly window: DelayDiagnosticsReportWindow
   readonly view: TableView
   readonly report: DelayDiagnosticsReport
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly documentName: string
   readonly language: DisplayLanguage
   readonly fixTables?: DelayFixTables
@@ -62,7 +62,7 @@ export interface ReportOutlets {
   readonly raiseFileFault: (fault: DocumentFileFault) => void
   readonly holdWindow: (window: DelayDiagnosticsReportWindow | null) => void
   readonly writeView: (view: TableView) => void
-  readonly askFixWrite?: (writeForm: DelayFixWriteForm, fixBundle: readonly DelayFixRow[]) => void
+  readonly askFixWrite?: (writeForm: DelayFixWriteForm, fixBundle: readonly FixProposalRow[]) => void
   readonly jumpToFix?: (target: FixJumpCell) => void
 }
 
@@ -126,7 +126,7 @@ function handOutFixLogTsv(held: ReportHeld, outlets: ReportOutlets): void {
 }
 
 // Spec: T-346, IC-108, IC-140, RW-1, TV-8, UN-20
-// Why: the view is written before the window is held, so a close that lifts the filter writes it once (CM-92).
+// Why: the view is written before the window is held, so a close that lifts the filter writes it once (CM-112).
 /** @purity non-pure */
 export function answerDelayDiagnosticsReportEntry(
   entry: IconId,
@@ -176,13 +176,13 @@ const NO_PICKS: NonNullable<DelayDiagnosticsReportWindow['fixes']>['picks'] = {}
 // Why: the proposals are made again on each diagnosis (a new document) and each pick, never per frame (rule 04).
 /** @purity non-pure */
 export function delayFixTablesKeeper() {
-  let made: { readonly of: Document; readonly report: DelayDiagnosticsReport; readonly picks: typeof NO_PICKS; readonly rows: readonly DelayFixRow[] } | null = null
-  return (diagnosis: { readonly of: Document; readonly report: DelayDiagnosticsReport }, window: DelayDiagnosticsReportWindow, log: readonly DelayFixLogRow[]): DelayFixTables => {
+  let made: { readonly of: Document; readonly report: DelayDiagnosticsReport; readonly picks: typeof NO_PICKS; readonly rows: readonly FixProposalRow[] } | null = null
+  return (diagnosis: { readonly of: Document; readonly report: DelayDiagnosticsReport }, window: DelayDiagnosticsReportWindow, log: readonly FixLogRow[]): DelayFixTables => {
     const picks = window.fixes?.picks ?? NO_PICKS
     const isFresh = made !== null && made.of === diagnosis.of && made.report === diagnosis.report && made.picks === picks
     if (made === null || !isFresh) {
       const proposed = proposeDelayFixes(diagnosis.of, diagnosis.report, Object.values(picks))
-      made = { ...diagnosis, picks, rows: delayFixProposalRows(proposed, diagnosis.of.schedule) }
+      made = { ...diagnosis, picks, rows: delayFixProposalRows(proposed, diagnosis.of.scheduleData) }
     }
     return { proposals: made.rows, log }
   }

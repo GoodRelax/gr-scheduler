@@ -114,13 +114,13 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
   it('the argument column of T-107 names the fourteen members with arguments and the MCP-only keys of the export rows and watchChanges', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
       ['readSchema', ['which', 'defs', 'full']],
-      ['readDocument', ['includeCarry', 'taskUids', 'parts']],
+      ['readDocument', ['includePassthrough', 'taskUids', 'parts']],
       ['readSearchRows', ['word', 'filters', 'offset', 'limit']],
       ['readTableRows', ['table', 'word', 'filters', 'offset', 'limit']],
-      ['readDelayDiagnostics', ['parts', 'limit']],
+      ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
-      ['issueDelayFixes', ['expectedStamp', 'fixKeys']],
+      ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],
       ['focusTask', ['taskUid']],
@@ -135,7 +135,7 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
       exportPng: ['fileName', 'overwrite'],
       exportEmbeddedHtml: ['fileName', 'overwrite'],
       exportFixLogTsv: ['fileName', 'overwrite'],
-      watchChanges: ['waitMs'],
+      watchChanges: ['waitMilliseconds'],
     })
   })
 
@@ -160,12 +160,12 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
 
   it('AG-12 (5): watchChanges takes exactly waitMs, a number', () => {
     const properties = toolNamed('watchChanges').inputSchema.properties
-    expect(Object.keys(properties)).toEqual(['waitMs'])
-    expect(properties['waitMs']).toMatchObject({ type: 'number' })
+    expect(Object.keys(properties)).toEqual(['waitMilliseconds'])
+    expect(properties['waitMilliseconds']).toMatchObject({ type: 'number' })
   })
 
   it('design 3.1: the two properties and the members without a parameter take an empty object', () => {
-    for (const name of ['agentApiVersion', 'schemaVersion', 'readStamp', 'requestOpenFile']) {
+    for (const name of ['agentApiVersionUtc', 'schemaVersion', 'readStamp', 'requestOpenFile']) {
       expect(toolNamed(name).inputSchema.properties, name).toEqual({})
     }
   })

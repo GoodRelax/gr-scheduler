@@ -151,7 +151,7 @@ const ROWS = T_230.rows.map((row) => row.id)
  * 「呼び手は、自分がどの行かを名乗ること（MUST）」 -- while `ReplacementCall` was
  * still declared as RD-1 / RD-2 / RD-3 / RD-4 / RD-6, so a call naming it could
  * not be written in typed code at all and ended at run time in `TypeError:
- * Cannot read properties of undefined (reading 'ok')`, with nothing swapped and
+ * Cannot read properties of undefined (reading 'isAccepted')`, with nothing swapped and
  * nothing delivered. The road landed the same day and section 12 drives it.
  *
  * ⛔ Do not quietly drop a row out of `ROWS`: the cell-reading cases are
@@ -841,9 +841,9 @@ describe('WS-1 -- 照合するのは申告された刻印と現在の文書で�
 
 describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
   const MOMENTS: readonly (keyof WriteMoment)[] = [
-    'gestureInFlight',
-    'editingInPlace',
-    'deliveringNotices',
+    'dragInProgress',
+    'inPlaceEditInProgress',
+    'noticeDeliveryInProgress',
   ]
 
   for (const moment of MOMENTS) {

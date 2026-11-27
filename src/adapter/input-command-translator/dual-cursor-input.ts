@@ -9,13 +9,14 @@ import type { ScreenValuesEvent } from '../../use-case/advance-screen-session/ad
 import {
   type InputContext,
   type PointerPress,
+  settingsOf,
 } from './input-command-translator'
 
 // Spec: DC-1, DC-2, DC-3, T-378, TX-6
 // Why: the instant the line stands on; on the day unit it is the day's 00:00, the text the day was placed as before.
 /** @purity pure */
 function cursorDateAtX(context: InputContext, x: number): string | null {
-  const instant = cursorInstantAtX(context.layout, x, context.document.documentSettings)
+  const instant = cursorInstantAtX(context.layout, x, settingsOf(context.document))
   return instant === null ? null : textOfInstant(instant)
 }
 

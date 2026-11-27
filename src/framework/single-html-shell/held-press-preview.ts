@@ -6,7 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { emptySelection } from '../../entity/document-model/selection/selection'
-import { taskByUid } from '../../entity/document-model/schedule/schedule'
+import { taskByUid, type Task } from '../../entity/document-model/schedule/schedule'
 import {
   dependencyEndAtPointer,
   dependencyStartOfHit,
@@ -138,6 +138,14 @@ export function heldPropertyPanelWidthOf(
   return isLeavingTaskGroupArea(settled.propertyPanelWidth, context.regions) ? settled.propertyPanelWidth : null
 }
 
+// Why: the pair is drawn with the one tentative line alone; an empty list is no key at all (minItems 1).
+/** @purity pure */
+function withoutPredecessorLinks(task: Task): Task {
+  const { predecessorLinks, ...rest } = task
+  void predecessorLinks
+  return rest
+}
+
 // Spec: FR-009, PTD-3, T-018, T-018a
 /** @purity semi-pure-mutable */
 export function tentativeDependencyOf(
@@ -153,7 +161,7 @@ export function tentativeDependencyOf(
   if (press.pressRow !== 'PTD-3' || armedOf(hands.readSession().screen.armModeState)?.kind !== 'dependencyArmed') return null
   const from = dependencyStartOfHit(geometry, press.at.x, press.at.y, press.hit)
   if (from === null) return null
-  const schedule = document.schedule
+  const schedule = document.scheduleData
   const fromTask = taskByUid(schedule, from.taskUid)
   const fromPlaced = layout.placements.find((one) => one.taskUid === from.taskUid)
   if (fromTask === null || fromPlaced === undefined) return null
@@ -176,19 +184,19 @@ export function tentativeDependencyOf(
 
   const pair: Document = {
     ...document,
-    schedule: {
+    scheduleData: {
       ...schedule,
-      tasks: [{ ...fromTask, dependencies: [] }, { ...successor, dependencies: [] }],
+      tasks: [withoutPredecessorLinks(fromTask), withoutPredecessorLinks(successor)],
     },
   }
   const made = editDocument(
     pair,
     {
-      kind: 'createDependency',
+      type: 'createDependency',
       predecessorUid: fromTask.uid,
       successorUid: successor.uid,
-      predecessorEdge: from.edge,
-      successorEdge: partner === null ? 'start' : partner.edge,
+      predecessorSide: from.edge,
+      successorSide: partner === null ? 'start' : partner.edge,
     },
     hands.settingsLimitsOf(hands.readValues()),
     DEFAULT_TASK_GROUP_NAME,
@@ -196,8 +204,8 @@ export function tentativeDependencyOf(
   if (!made.ok) return null
   // Why: FR-009 asks for the line with no exception for IC-81's toggle, so the copy draws it whatever the toggle says.
   const drawn = geometryFromLayout(
-    { ...made.document.schedule, highlightBoxes: [], commentBoxes: [] },
-    { ...settings, isDependencyVisible: true },
+    { ...made.document.scheduleData, highlightBoxes: [], commentBoxes: [] },
+    { ...settings, scheduleCanvasElements: { ...settings.scheduleCanvasElements, isDependencyLineVisible: true } },
     { ...layout, placements: [fromPlaced, successorPlaced] },
     regions,
     emptySelection(),

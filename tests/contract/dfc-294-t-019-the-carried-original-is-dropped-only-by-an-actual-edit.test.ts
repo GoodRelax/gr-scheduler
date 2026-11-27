@@ -32,7 +32,7 @@
 // THE ROWS THESE CASES REST ON
 // ---------------------------------------------------------------------------
 //   表 T-108      the three commands that EDIT THE ACTUALS, read at run time
-//                 rather than typed: `CM-13` `setTaskPlanActualState`（予実の 5
+//                 rather than typed: `CM-13` `setTaskProgressStatus`（予実の 5
 //                 列を置く）, `CM-14` `beginTaskActual`（実績を置き始める）,
 //                 `CM-15` `cycleTaskPlanActualState`（予実の状態を巡らせる）.
 //                 ⭐ The controls are `CM-9` `setTaskName`（名称を変える）and

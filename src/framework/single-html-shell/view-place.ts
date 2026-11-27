@@ -5,10 +5,10 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { calendarDaysBetween, dayOf, textOfDayStart } from '../../entity/document-model/schedule/schedule'
+import { calendarDaysBetween, dayOf, textOfDay } from '../../entity/document-model/schedule/schedule'
 import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
-import { NOT_STORED_ZOOM_BOUNDS, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { NOT_STORED_ZOOM_STEP } from '../../adapter/input-command-translator/input-command-translator'
 import { isSameEnvironment, readToday, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
 
@@ -17,47 +17,62 @@ interface ViewSettings {
   readonly isAtStoredZoom: boolean
 }
 
-type CarriedBy<TKind extends DocumentCommand['kind']> = Omit<Extract<DocumentCommand, { readonly kind: TKind }>, 'kind'>
+// Spec: OP-10
+export type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }>
 
-type ScrollPlace = CarriedBy<'setScrollPosition'>
+type ViewPlace = Pick<DocumentSettings, 'dayWidthPx' | 'verticalZoom' | 'scrollPosition'>
 
-type ViewPlace = CarriedBy<'setZoom'> & ScrollPlace
+// Spec: OP-10
+/** @purity pure */
+export function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): ScrollPlace | null {
+  const place = settings.scrollPosition
+  return place?.type === 'fixed' ? place : null
+}
 
 // Trap: input-command-translator.ts names the same half of OP-10's condition in isPlaceNamed; change both together.
 // Spec: OP-10
 /** @purity pure */
-function storedNamesAPlace(held: Document, stored: ViewPlace): boolean {
-  if (stored.scrollDate === null) return false
-  return held.schedule.taskGroups.some((one) => one.id === stored.scrollTaskGroupId)
+function storedNamesAPlace(held: Document, stored: Pick<DocumentSettings, 'scrollPosition'>): boolean {
+  const place = scrollPlaceOf(stored)
+  if (place === null || dayOf(place.leftEdgeDay) === null) return false
+  return listsOf(held.scheduleData).taskGroups.some((one) => one.id === place.topEdgeTaskGroupId)
 }
 
 // Spec: OP-10
 /** @purity pure */
 function viewPlaceOf(settings: DocumentSettings): ViewPlace {
+  const { dayWidthPx, verticalZoom, scrollPosition } = settings
   return {
-    zoomX: settings.zoomX,
-    zoomY: settings.zoomY,
-    scrollDate: settings.scrollDate,
-    scrollTaskGroupId: settings.scrollTaskGroupId,
-    scrollDateFraction: settings.scrollDateFraction,
-    scrollTaskGroupFraction: settings.scrollTaskGroupFraction,
+    ...(dayWidthPx === undefined ? {} : { dayWidthPx }),
+    ...(verticalZoom === undefined ? {} : { verticalZoom }),
+    ...(scrollPosition === undefined ? {} : { scrollPosition }),
   }
+}
+
+// Why: of the vertical zoom the ratio alone is laid over; a shown depth the author switches meanwhile stays the stored one.
+/** @purity pure */
+function withViewPlace(stored: DocumentSettings, place: ViewPlace): DocumentSettings {
+  const ratio = place.verticalZoom?.ratio
+  const verticalZoom = ratio === undefined ? stored.verticalZoom : { ...stored.verticalZoom, ratio }
+  return { ...stored, ...place, ...(verticalZoom === undefined ? {} : { verticalZoom }) }
 }
 
 /** @purity pure */
 function firstCoveredDayOf(held: Document): string | null {
-  const covered = held.schedule.tasks
+  const covered = listsOf(held.scheduleData).tasks
     .flatMap((one) => [one.start, one.actualStart])
-    .filter((one): one is string => one !== null)
+    .filter((one): one is string => one !== undefined)
     .sort()
   return covered[0] ?? null
 }
 
 /** @purity pure */
-function firstRowIdOf(held: Document): string | null {
-  const firstTaskGroup = [...held.schedule.taskGroups].sort((a, b) => a.order - b.order)[0]
+export function firstRowIdOf(held: Document): string | null {
+  const firstTaskGroup = [...listsOf(held.scheduleData).taskGroups].sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))[0]
   return firstTaskGroup === undefined ? null : firstTaskGroup.id
 }
+
+const PERCENT_PER_WHOLE = 100
 
 const HALF = 2
 
@@ -70,19 +85,28 @@ function startupMarginPx(): number {
 }
 
 // Spec: OP-10, S-534, S-177
-// Why: the day under the Task Group Area's left edge and the fraction into it, S-534 left of the first day.
+// Why: the day under the Task Group Area's left edge and the share of a day into it, S-534 left of the first day.
 /** @purity pure */
-function dayLeftOfFirstDay(
+function placeLeftOfFirstDay(
   firstDay: string,
+  topEdgeTaskGroupId: string,
   settings: DocumentSettings,
   regions: ScreenRegions,
-): Pick<ScrollPlace, 'scrollDate' | 'scrollDateFraction'> {
+): ScrollPlace {
   const first = dayOf(firstDay)
-  const axis = timeAxisOf({ ...settings, scrollDate: firstDay, scrollDateFraction: 0 }, regions)
+  const atFirstDay: ScrollPlace = {
+    type: 'fixed',
+    leftEdgeDay: first === null ? firstDay : textOfDay(first),
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId,
+    topEdgeTaskGroupOffsetPercent: 0,
+  }
+  const axis = timeAxisOf({ ...settings, scrollPosition: atFirstDay }, regions)
   const edge = first === null ? null : dateAtX(axis, axis.originX - startupMarginPx())
-  if (first === null || edge === null) return { scrollDate: firstDay, scrollDateFraction: 0 }
+  if (first === null || edge === null) return atFirstDay
   const offset = calendarDaysBetween(edge, first) - startupMarginPx() / axis.pxPerDay
-  return { scrollDate: textOfDayStart(edge), scrollDateFraction: offset > 0 && offset < 1 ? offset : 0 }
+  const leftEdgeDayOffsetPercent = offset > 0 && offset < 1 ? offset * PERCENT_PER_WHOLE : 0
+  return { ...atFirstDay, leftEdgeDay: textOfDay(edge), leftEdgeDayOffsetPercent }
 }
 
 // Spec: OP-10, FR-024
@@ -95,16 +119,17 @@ function startupTemplatePlaceOf(
   const firstDay = firstCoveredDayOf(held)
   const firstRowId = firstRowIdOf(held)
   if (firstDay === null || firstRowId === null) return null
-  return { ...dayLeftOfFirstDay(firstDay, settings, regions), scrollTaskGroupId: firstRowId, scrollTaskGroupFraction: 0 }
+  return placeLeftOfFirstDay(firstDay, firstRowId, settings, regions)
 }
 
 // Why: OP-10 puts the place on the written document alone; the open one keeps its null place.
 /** @purity pure */
 function writtenDocumentOf(document: Document, fromTemplate: boolean, regions: ScreenRegions | null): Document {
   if (!fromTemplate || regions === null) return document
-  if (storedNamesAPlace(document, document.documentSettings)) return document
-  const place = startupTemplatePlaceOf(document, document.documentSettings, regions)
-  return place === null ? document : { ...document, documentSettings: { ...document.documentSettings, ...place } }
+  const settings = settingsOf(document)
+  if (storedNamesAPlace(document, settings)) return document
+  const place = startupTemplatePlaceOf(document, settings, regions)
+  return place === null ? document : { ...document, documentSettings: { ...settings, scrollPosition: place } }
 }
 
 // Spec: OP-10, FR-055
@@ -120,17 +145,12 @@ function viewSettings(
   if (storedNamesAPlace(held, stored)) return { settings: stored, isAtStoredZoom: true }
 
   const templatePlace = fromTemplate ? startupTemplatePlaceOf(held, stored, regions) : null
-  if (templatePlace !== null) return { settings: { ...stored, ...templatePlace }, isAtStoredZoom: true }
+  if (templatePlace !== null) return { settings: { ...stored, scrollPosition: templatePlace }, isAtStoredZoom: true }
 
-  const pinned: DocumentSettings = {
-    ...stored,
-    // Trap: never null; dateAtX answers null without an origin day and OP-10 would ask again forever.
-    scrollDate: firstCoveredDayOf(held) ?? stored.scrollDate ?? runDay,
-    scrollTaskGroupId: firstRowIdOf(held) ?? stored.scrollTaskGroupId,
-  }
+  const pinned: DocumentSettings = { ...stored, scrollPosition: pinnedPlaceOf(held, stored, runDay) }
 
   const fitted = fitZoom(
-    held.schedule,
+    held.scheduleData,
     pinned,
     regions,
     {
@@ -140,17 +160,35 @@ function viewSettings(
     },
     taskGroupControlsHeightPx,
   )
+  return { settings: fittedSettingsOf(pinned, fitted), isAtStoredZoom: false }
+}
+
+// Spec: OP-10
+// Trap: never without a day; dateAtX answers null without an origin day and OP-10 would ask again forever.
+/** @purity pure */
+function pinnedPlaceOf(held: Document, stored: DocumentSettings, runDay: string): ScrollPlace {
+  const storedPlace = scrollPlaceOf(stored)
+  const day = firstCoveredDayOf(held) ?? storedPlace?.leftEdgeDay ?? runDay
+  const parsed = dayOf(day)
   return {
-    settings: {
-      ...pinned,
-      zoomX: fitted.zoomX,
-      zoomY: fitted.zoomY,
-      scrollDate: fitted.scrollDate,
-      scrollTaskGroupId: fitted.scrollTaskGroupId,
-      scrollDateFraction: fitted.scrollDateFraction,
-      scrollTaskGroupFraction: 0,
-    },
-    isAtStoredZoom: false,
+    type: 'fixed',
+    leftEdgeDay: parsed === null ? day : textOfDay(parsed),
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: firstRowIdOf(held) ?? storedPlace?.topEdgeTaskGroupId ?? '',
+    topEdgeTaskGroupOffsetPercent: 0,
+  }
+}
+
+// Spec: OP-10, FR-055
+// CR-851 behaviour: JDG-3667..3669 -- the fit also picks automaticallyShownDepth; a stored depth stands, else the fit's.
+/** @purity pure */
+function fittedSettingsOf(pinned: DocumentSettings, fitted: ReturnType<typeof fitZoom>): DocumentSettings {
+  const automaticallyShownDepth = pinned.verticalZoom?.automaticallyShownDepth ?? fitted.automaticallyShownDepth
+  return {
+    ...pinned,
+    dayWidthPx: fitted.dayWidthPx,
+    verticalZoom: { ratio: fitted.verticalZoomRatio, automaticallyShownDepth },
+    scrollPosition: fitted.scrollPosition,
   }
 }
 
@@ -192,7 +230,7 @@ export function heldViewPlaceOf(
     ) {
       // Trap: the place alone is laid over; the whole held object would freeze every other
       // setting the author switches while no place is seated.
-      return { settings: { ...stored, ...taken.place }, isAtStoredZoom: taken.isAtStoredZoom }
+      return { settings: withViewPlace(stored, taken.place), isAtStoredZoom: taken.isAtStoredZoom }
     }
     const view = viewSettings(
       document,

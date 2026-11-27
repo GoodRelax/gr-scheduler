@@ -161,7 +161,7 @@ function writesOf(schedule: Schedule, event: TreeStateEvent): Written[] {
   return treeStateWritesFor(schedule, event)
     .map((command) => {
       const loose = command as unknown as { kind: string; taskGroupId?: string; treeState?: string }
-      expect(loose.kind, 'CM-85: every write is setTaskGroupTreeState').toBe('setTaskGroupTreeState')
+      expect(loose.kind, 'CM-85: every write is setTaskGroupTreeState').toBe('setTaskGroupShowMode')
       return { id: String(loose.taskGroupId), to: String(loose.treeState) }
     })
     .sort((a, b) => a.id.localeCompare(b.id))

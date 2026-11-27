@@ -22,15 +22,18 @@ import {
   scrollingTaskGroupsOf,
   type InputContext,
   type TranslatedInput,
+  settingsOf,
+  settingOr,
+  scrollPositionOf,
+  scrollPositionWrite,
 } from './input-command-translator'
 import { taskGroupPointIn, topEdgeIn, unstoredZoomWrites, zoomOnScreen } from './zoom-and-fit'
 
+type DisplayScale = NonNullable<DocumentSettings['displayScaleRatio']>
+
 // Spec: FR-039, S-234
 /** @purity pure */
-function steppedDisplayScale(
-  current: DocumentSettings['displayScale'],
-  towards: 1 | -1,
-): DocumentSettings['displayScale'] {
+function steppedDisplayScale(current: DisplayScale, towards: 1 | -1): DisplayScale {
   const at = DISPLAY_SCALE_STEPS.indexOf(current)
   if (at < 0) return current
   return DISPLAY_SCALE_STEPS[at + towards] ?? current
@@ -41,7 +44,7 @@ function steppedDisplayScale(
 /** @purity pure */
 function withDisplayScaleShown(
   answer: TranslatedInput,
-  next: DocumentSettings['displayScale'],
+  next: DisplayScale,
 ): TranslatedInput {
   const end =
     next === DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]
@@ -55,7 +58,7 @@ function withDisplayScaleShown(
 // Spec: FR-039, CM-74, SE-1, SE-5
 /** @purity pure */
 export function displayScaleStep(context: InputContext, towards: 1 | -1): TranslatedInput {
-  const next = steppedDisplayScale(context.document.documentSettings.displayScale, towards)
+  const next = steppedDisplayScale(settingOr(settingsOf(context.document), 'displayScaleRatio'), towards)
   return withDisplayScaleShown(changed(displayScaleWrites(context, next)), next)
 }
 
@@ -66,10 +69,10 @@ function centerOf(area: ScreenRect): { readonly x: number; readonly y: number } 
 
 // Spec: FR-039, DS-9
 /** @purity pure */
-function taskGroupAreaWidthAt(context: InputContext, next: DocumentSettings['displayScale']): number {
-  const settings = context.document.documentSettings
-  const held = drawnSettingsOf(settings).taskGroupPanelWidthPx
-  const moved = drawnSettingsOf({ ...settings, displayScale: next }).taskGroupPanelWidthPx
+function taskGroupAreaWidthAt(context: InputContext, next: DisplayScale): number {
+  const settings = settingsOf(context.document)
+  const held = settingOr(drawnSettingsOf(settings), 'taskGroupPanelWidthPx')
+  const moved = settingOr(drawnSettingsOf({ ...settings, displayScaleRatio: next }), 'taskGroupPanelWidthPx')
   return context.regions.taskGroupArea.width + held - moved
 }
 
@@ -77,13 +80,13 @@ function taskGroupAreaWidthAt(context: InputContext, next: DocumentSettings['dis
 /** @purity pure */
 function displayScaleWrites(
   context: InputContext,
-  next: DocumentSettings['displayScale'],
+  next: DisplayScale,
 ): readonly DocumentCommand[] {
-  const settings = context.document.documentSettings
-  if (next === settings.displayScale) return []
-  const scale: DocumentCommand = { kind: 'setDisplayScale', displayScale: next }
+  const settings = settingsOf(context.document)
+  if (next === settingOr(settings, 'displayScaleRatio')) return []
+  const scale: DocumentCommand = { type: 'editDocumentSettings', set: { displayScaleRatio: next } }
   const before = displayRatioOf(settings)
-  const after = displayRatioOf({ ...settings, displayScale: next })
+  const after = displayRatioOf({ ...settings, displayScaleRatio: next })
   if (!(before > 0) || !(after > 0)) return [scale]
   const area = context.regions.taskGroupArea
   const { x: centerX, y: centerY } = centerOf(area)
@@ -93,15 +96,8 @@ function displayScaleWrites(
   const afterRegions = regionsAtDisplayScale(context.regions, settings, next)
   // Trap: ask PI-5 at the new ratio; the band is not linear in it, so no arithmetic answers.
   const afterTaskGroups = taskGroupPlacesAtZoomY(
-    context.document.schedule,
-    {
-      ...settings,
-      displayScale: next,
-      scrollDate: seat.scrollDate,
-      scrollDateFraction: seat.scrollDateFraction,
-      scrollTaskGroupId: seat.scrollTaskGroupId,
-      scrollTaskGroupFraction: seat.scrollTaskGroupFraction,
-    },
+    context.document.scheduleData,
+    { ...settings, displayScaleRatio: next, scrollPosition: scrollPositionOf(seat) },
     afterRegions,
     zoomOnScreen(context).y,
     context.taskGroupControlsHeightPx,
@@ -115,12 +111,10 @@ function displayScaleWrites(
   return [
     scale,
     ...unstoredZoomWrites(context),
-    {
-      kind: 'setScrollPosition',
-      scrollDate: day.scrollDate,
-      scrollDateFraction: day.scrollDateFraction,
+    scrollPositionWrite({
+      ...day,
       scrollTaskGroupId: (row ?? seat).scrollTaskGroupId,
       scrollTaskGroupFraction: (row ?? seat).scrollTaskGroupFraction,
-    },
+    }),
   ]
 }

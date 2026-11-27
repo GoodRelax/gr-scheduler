@@ -244,7 +244,7 @@ const RUNGS = [
   'gesture',
   'searchPanel',
   'helpModal',
-  'delayDiagnosticsReport',
+  'delayDiagnosisReport',
   'propertiesPanel',
   'armed',
   'selection',

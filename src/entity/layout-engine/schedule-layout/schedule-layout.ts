@@ -4,9 +4,16 @@
 // @purity    pure
 // @publishes table T-064 row PI-5
 
-import type { DocumentSettings, DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
-  COLUMN_DEFAULTS,
+  isCanvasElementVisible,
+  isTimeOfDayVisibleOf,
+  pinnedTaskGroupIdsOf,
+  taskPlacementDirectionOf,
+  withVerticalZoomRatio,
+  type DocumentSettings,
+  type DrawnSettings,
+} from '../../document-model/document-settings/document-settings'
+import {
   actualEndOf,
   dateFromWorkingDays,
   dayOf,
@@ -21,10 +28,10 @@ import {
   type CalendarDay,
   type DateTimeSide,
   type InstantOnSide,
-  type Schedule,
+  type ScheduleData,
+  type StoredText,
   type Task,
-  type TaskGroupMember,
-  type TaskVisual,
+  type TaskStyle,
   type WorkingCalendar,
 } from '../../document-model/schedule/schedule'
 import {
@@ -36,7 +43,7 @@ import {
 } from '../screen-regions/screen-regions'
 import { assigneeLabelsOf } from './assignee-label'
 import { drawnGroups } from './drawn-task-groups'
-import { groupDepthLimit, keptInViewByTreeState } from './group-level-of-detail'
+import { groupDepthLimit, keptInViewByShowMode } from './group-level-of-detail'
 import {
   assigneeAnchorOf,
   dummyBandOf,
@@ -85,8 +92,8 @@ export {
   thinEndHalfHeightOf,
   zoomYAtRectangleLabelFont,
 } from './shape-cross-sections'
-export { groupDepthLimit, groupDepthThresholdOf, keptInViewByTreeState } from './group-level-of-detail'
-export { inTreeOrder, isDroppedByTreeState } from './drawn-task-groups'
+export { groupDepthLimit, groupDepthThresholdOf, keptInViewByShowMode } from './group-level-of-detail'
+export { inTreeOrder, isDroppedByShowMode } from './drawn-task-groups'
 export {
   NOT_STORED_SIZES,
   assigneeAnchorOf,
@@ -109,10 +116,10 @@ export type RulerTier = 'year' | 'yearMonth' | 'yearMonthWeek' | 'yearMonthDayWe
 // Spec: LP-1, LP-2
 export type LabelPlacement = 'inside' | 'right'
 
-export type MilestoneGlyph = NonNullable<TaskVisual['milestoneGlyph']>
+export type MilestoneGlyph = NonNullable<TaskStyle['milestoneShape']>
 
 // Spec: T-012, AT-100
-export type ShapeKind = NonNullable<TaskVisual['shapeKind']>
+export type ShapeKind = NonNullable<TaskStyle['taskShape']> | 'milestone'
 
 export interface TaskPlacement {
   readonly taskUid: number
@@ -155,7 +162,7 @@ export interface TaskPlacement {
   // Spec: DA-4
   readonly deadlineX: number | null
   // Spec: AT-104, VG-5
-  // Why: optional, so a placement built without it still lays out; absent reads S-39 (outlineWidthOf).
+  // Why: optional, so a placement built without it still lays out; absent reads S-39 (drawnExtentOf).
   readonly outlineWidth?: number
 }
 
@@ -197,17 +204,17 @@ export interface StackSafetyCapStop {
 
 // Trap: lives for one layoutFromSchedule run; kept longer it answers from a stale calendar.
 export interface DayReader {
-  day(text: string | null): CalendarDay | null
+  day(text: StoredText): CalendarDay | null
   walk(from: CalendarDay, workingDays: number): CalendarDay
   // Spec: TX-1, FR-054, FR-156
-  shown(text: string | null, side: DateTimeSide): number | null
+  shown(text: StoredText, side: DateTimeSide): number | null
 }
 
 // Spec: RV-1, RV-6, FR-158
 // Why: the left and right edges as a fractional day serial: a whole column without time of day, the instant with it.
 // Why: reading is the side a date without a time is read on (FR-054, T-350): a milestone's start and the deadline finish.
 interface EdgeReader {
-  edge(text: string | null, side: 'start' | 'finish', reading: DateTimeSide): number | null
+  edge(text: StoredText, side: 'start' | 'finish', reading: DateTimeSide): number | null
   readonly isTimeOfDayVisible: boolean
 }
 
@@ -237,7 +244,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
   const edges = [0, 1, 2, 3].map(() => new Map<string, number | null>())
   const onSide = instantOnSideReader(within)
   /** @purity non-pure */
-  const day = (text: string | null): CalendarDay | null => {
+  const day = (text: StoredText): CalendarDay | null => {
     const key = text ?? ''
     const held = days.get(key)
     if (held !== undefined) return held
@@ -247,7 +254,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
   }
   return {
     /** @purity non-pure */
-    edge(text: string | null, side: 'start' | 'finish', reading: DateTimeSide): number | null {
+    edge(text: StoredText, side: 'start' | 'finish', reading: DateTimeSide): number | null {
       const slot = edges[edgeSlotOf(side, reading)]!
       const key = text ?? ''
       const held = slot.get(key)
@@ -294,9 +301,9 @@ function clampedFade(task: Task, kind: ShapeKind, span: number, pxPerDay: number
   readonly fadeOut: number
 } {
   if (kind !== 'rectangle' && kind !== 'chevron') return { fadeIn: 0, fadeOut: 0 }
-  const asPixels = (days: number | null): number => Math.max(0, (days ?? 0) * pxPerDay)
-  const rawIn = asPixels(task.fadeInDays)
-  const rawOut = asPixels(task.fadeOutDays)
+  const asPixels = (days: number | undefined): number => Math.max(0, (days ?? 0) * pxPerDay)
+  const rawIn = asPixels(task.grs.startSlopeCalendarDays)
+  const rawOut = asPixels(task.grs.finishSlopeCalendarDays)
   if (rawIn + rawOut <= span) return { fadeIn: rawIn, fadeOut: rawOut }
   if (kind === 'chevron') {
     const ratio = span / (rawIn + rawOut)
@@ -313,25 +320,24 @@ function placedFadeOf(task: Task, fade: { readonly fadeIn: number; readonly fade
   return {
     fadeInPx: fade.fadeIn,
     fadeOutPx: fade.fadeOut,
-    fadeInUnset: task.fadeInDays === null,
-    fadeOutUnset: task.fadeOutDays === null,
+    fadeInUnset: task.grs.startSlopeCalendarDays === undefined,
+    fadeOutUnset: task.grs.finishSlopeCalendarDays === undefined,
   }
 }
 
-// Spec: AT-100
+// Spec: AT-30, AT-100
+// Why: the milestone flag decides the kind (AT-100 holds a shape for a span only); a span without one is a rectangle.
 /** @purity pure */
-function shapeKindOf(visualByUid: ReadonlyMap<number, TaskVisual>, task: Task): ShapeKind {
-  const kind = visualByUid.get(task.uid)?.shapeKind ?? null
-  if (kind !== null) return kind
-  return task.milestone === true ? 'milestone' : 'rectangle'
+function shapeKindOf(task: Task): ShapeKind {
+  return task.milestone === true ? 'milestone' : (task.grs.style.taskShape ?? 'rectangle')
 }
 
+const DEFAULT_MILESTONE_GLYPH: MilestoneGlyph = 'diamond'
+
+// Spec: AT-101
 /** @purity pure */
-function milestoneGlyphOf(
-  visualByUid: ReadonlyMap<number, TaskVisual>,
-  task: Task,
-): MilestoneGlyph {
-  return visualByUid.get(task.uid)?.milestoneGlyph ?? COLUMN_DEFAULTS.TaskVisual.milestoneGlyph
+function milestoneGlyphOf(task: Task): MilestoneGlyph {
+  return task.grs.style.milestoneShape ?? DEFAULT_MILESTONE_GLYPH
 }
 
 // Spec: RV-6
@@ -461,7 +467,7 @@ function bandFloorOf(depth: number, drawn: DrawnSettings): number {
 // Spec: DS-13, FR-042
 // Why: no vertical zoom: the floor the author typed is never drawn lower than typed.
 /** @purity pure */
-function drawnMinHeightPxOf(minHeight: number | null, drawn: DrawnSettings): number {
+function drawnMinHeightPxOf(minHeight: number | undefined, drawn: DrawnSettings): number {
   return (minHeight ?? 0) * displayScaleFractionOf(drawn)
 }
 
@@ -486,14 +492,14 @@ function lastTaskGroupReserveOf(
   return Math.max(0, lattice - last.height)
 }
 
-// Spec: T-068
+// Spec: T-068, AT-61
 /** @purity pure */
-function membersByGroupOf(schedule: Schedule): ReadonlyMap<string, readonly TaskGroupMember[]> {
-  const membersByGroup = new Map<string, TaskGroupMember[]>()
-  for (const member of schedule.taskGroupMembers) {
-    const groupMembers = membersByGroup.get(member.taskGroupId)
-    if (groupMembers === undefined) membersByGroup.set(member.taskGroupId, [member])
-    else groupMembers.push(member)
+function membersByGroupOf(schedule: ScheduleData): ReadonlyMap<string, readonly Task[]> {
+  const membersByGroup = new Map<string, Task[]>()
+  for (const task of schedule.tasks ?? []) {
+    const groupMembers = membersByGroup.get(task.grs.taskGroupId)
+    if (groupMembers === undefined) membersByGroup.set(task.grs.taskGroupId, [task])
+    else groupMembers.push(task)
   }
   return membersByGroup
 }
@@ -501,7 +507,7 @@ function membersByGroupOf(schedule: Schedule): ReadonlyMap<string, readonly Task
 // Spec: T-068
 /** @purity pure */
 export function layoutFromSchedule(
-  schedule: Schedule,
+  schedule: ScheduleData,
   storedSettings: DocumentSettings,
   regions: ScreenRegions,
   groupDepthCap?: number,
@@ -513,22 +519,20 @@ export function layoutFromSchedule(
   const originSerial = originDay === null ? 0 : serialOf(originDay)
 
   const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
-  const pinnedIds = new Set(settings.pinnedTaskGroupIds)
-  const unfoldedTaskGroups = drawnGroups(schedule, settings, shownTaskUids)
-  const keptOpenIds = keptInViewByTreeState(unfoldedTaskGroups, 'expandedAndTemporary')
+  const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
+  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids)
+  const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
   const rows = unfoldedTaskGroups.filter(
     (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),
   )
 
-  const taskByUid = new Map(schedule.tasks.map((text) => [text.uid, text]))
-  const visualByUid = new Map(schedule.taskVisuals.map((value) => [value.taskUid, value]))
   const membersByGroup = membersByGroupOf(schedule)
   const assigneeLabels = assigneeLabelsOf(schedule)
 
   const within = workingCalendarOf(schedule)
-  const reader = dayReaderFor(within, settings.isTimeOfDayVisible, shownInstantReader(schedule, storedSettings.viewTimeZone))
-  // Trap: S-232 alone decides; never tie it to isPlanVisible (S-227), or hiding the plan moves the name (FR-049).
-  const datesWithYear = settings.isPlanDatesVisible ? isPlanSpanningYears(schedule, reader) : null
+  const reader = dayReaderFor(within, isTimeOfDayVisibleOf(settings), shownInstantReader(schedule, storedSettings.viewTimeZone))
+  // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
+  const datesWithYear = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const placements: TaskPlacement[] = []
   const taskGroupPlacements: TaskGroupPlacement[] = []
 
@@ -542,15 +546,14 @@ export function layoutFromSchedule(
 
   for (const row of rows) {
     const drawnTasks = (membersByGroup.get(row.id) ?? [])
-      .map((match) => taskByUid.get(match.taskUid))
       // Why: TV-3 and FR-003 -- a task the filter leaves out is not laid, so the lanes stack what is drawn.
-      .filter((text): text is Task => text !== undefined && (shownTaskUids === null || shownTaskUids.has(text.uid)))
+      .filter((text) => shownTaskUids === null || shownTaskUids.has(text.uid))
       .map((task) => {
-        const kind = shapeKindOf(visualByUid, task)
+        const kind = shapeKindOf(task)
         const span = spanWidthOf(task, pxPerDay, reader)
-        const glyph = milestoneGlyphOf(visualByUid, task)
+        const glyph = milestoneGlyphOf(task)
         const oneDay = planEndsStandOnOneDay(task, reader)
-        return { task, kind, glyph, span, oneDay, outline: outlineWidthOf(visualByUid.get(task.uid)?.strokeWidthPx, settings), width: shapeWidthOf(span, kind, settings) }
+        return { task, kind, glyph, span, oneDay, outline: outlineWidthOf(task.grs.style.stroke, settings), width: shapeWidthOf(span, kind, settings) }
       })
       .sort(
         (a, b) =>
@@ -585,7 +588,7 @@ export function layoutFromSchedule(
         actual ?? dummyBand,
         settings,
       )
-      const marksShown = settings.isProgressMarkerVisible
+      const marksShown = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
       const namedFromPlanStart = isLaidBelow(kind)
       const referenceEnd = reference.x + reference.width
       const laid = labelLayoutOf(
@@ -605,10 +608,10 @@ export function layoutFromSchedule(
         : Math.max(planRight, referenceEnd, laid.nameX + text)
       // Trap: never condition this on planActualDisplay: a toggle must not move a Task (T-038).
       const spread = actual !== null && actualPlacementOf(kind) === 'inside' ? actual : null
-      const assigneeLabel = settings.isAssigneeVisible
+      const assigneeLabel = isCanvasElementVisible(settings, 'isAssigneeLabelVisible')
         ? (assigneeLabels.get(task.uid) ?? NO_ASSIGNEE_MARK)
         : ''
-      const percentLabel = settings.isPercentCompleteVisible ? percentLabelOf(task) : ''
+      const percentLabel = isCanvasElementVisible(settings, 'isPercentCompleteLabelVisible') ? percentLabelOf(task) : ''
       const outsideLabel = outsideLabelOf(assigneeLabel, percentLabel)
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
@@ -672,7 +675,7 @@ export function layoutFromSchedule(
     const packed = packedLanesOf(laneHeights, emptyLane, laneGap)
     const height = Math.max(packed, emptyLane, drawnMinHeightPxOf(row.minHeightPx, settings), bandFloorOf(row.depth, settings))
 
-    const upward = settings.stackDirection === 'up'
+    const upward = taskPlacementDirectionOf(settings) === 'bottomToTop'
     const tops = new Array<number>(laneHeights.length)
     let laneTop = y
     for (let slot = 0; slot < laneHeights.length; slot++) {
@@ -784,7 +787,7 @@ export function landedShapeBoxOf(
 // Spec: FR-016, T-068
 /** @purity pure */
 export function taskGroupPlacesAtZoomY(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   regions: ScreenRegions,
   zoomY: number,
@@ -792,7 +795,7 @@ export function taskGroupPlacesAtZoomY(
 ): readonly TaskGroupPlacement[] {
   return layoutFromSchedule(
     schedule,
-    { ...settings, zoomY },
+    withVerticalZoomRatio(settings, zoomY),
     regions,
     undefined,
     taskGroupControlsHeightPx,

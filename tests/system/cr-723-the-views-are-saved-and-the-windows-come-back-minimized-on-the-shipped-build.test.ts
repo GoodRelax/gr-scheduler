@@ -209,7 +209,7 @@ test.describe('CR-723 on the shipped build', () => {
     const views = file.documentSettings.tableViews
     expect(views['searchPanel']).toEqual({ isScheduleFilterApplied: true, shownTaskUids: [ALPHA, CHARLIE, ECHO], columnFilters: [STATUS_FILTER], sort: BY_RESOURCE })
     expect(views['resourceList']).toMatchObject({ isScheduleFilterApplied: true, shownResourceUids: [SATO], isUnassignedShown: false })
-    expect(views['delayDiagnosticsReport']).toMatchObject({ isScheduleFilterApplied: false, shownTaskUids: [], columnFilters: [], sort: null })
+    expect(views['delayDiagnosisReport']).toMatchObject({ isScheduleFilterApplied: false, shownTaskUids: [], columnFilters: [], sort: null })
     expect(JSON.stringify(file)).not.toMatch(/"(word|textSizeStep|columnWidths|isMinimized)"/)
 
     const second = await opened(saved)
@@ -308,7 +308,7 @@ test.describe('CR-723 on the shipped build', () => {
       expect(await isMinimized(page, REPORT), 'the report window comes up minimized').toBe(true)
       expect(await paintsRed(page, `${REPORT} [data-icon="${EYE}"]`), 'TV-12: the report eye').toBe(true)
       expect(await paintsRed(page, `[data-icon="${DIAGNOSE}"]`), 'TV-12: IC-107').toBe(true)
-      expect((await shownOf(page)).filteringTables).toEqual(['delayDiagnosticsReport'])
+      expect((await shownOf(page)).filteringTables).toEqual(['delayDiagnosisReport'])
       expect(await wouldWarn(page), 'opening is not an unsaved edit').toBe(false)
       await press(page, `${REPORT} [data-icon="${MINIMIZE}"]`)
       expect(await page.locator(`${REPORT} tbody tr`).count(), 'the diagnosis ran, so the report lists tasks').toBeGreaterThan(0)

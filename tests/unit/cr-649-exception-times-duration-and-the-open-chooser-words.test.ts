@@ -94,7 +94,7 @@ function documentHolding(exceptions: readonly Exception[]): Document {
 
 /** @purity pure */
 function exceptionsAfter(document: Document, exceptions: readonly Exception[]): readonly Exception[] {
-  const result = editDocument(document, { kind: 'setCalendar', exceptions }, LIMITS, 'Task group')
+  const result = editDocument(document, { kind: 'replaceCalendarRules', exceptions }, LIMITS, 'Task group')
   if (!result.ok) throw new Error(`premise: CM-39 was refused: ${JSON.stringify(result.refusals)}`)
   const calendar = result.document.schedule.calendars[0]
   if (calendar === undefined) throw new Error('premise: the document lost its calendar')
@@ -173,7 +173,7 @@ describe('CM-39 / WT-6 / WT-7: the calendar edit stamps the times of the excepti
   it('control -- CM-39: a list equal by day to the held one changes nothing (the same document comes back)', () => {
     const document = documentHolding([IMPORTED_TASK_GROUP])
     const sameDays = { ...IMPORTED_TASK_GROUP, fromDate: '2026-05-04T00:00:00', toDate: '2026-05-05T23:59:00' }
-    const result = editDocument(document, { kind: 'setCalendar', exceptions: [sameDays] }, LIMITS, 'Task group')
+    const result = editDocument(document, { kind: 'replaceCalendarRules', exceptions: [sameDays] }, LIMITS, 'Task group')
     if (!result.ok) throw new Error('premise: CM-39 was refused')
     expect(result.document).toBe(document)
   })

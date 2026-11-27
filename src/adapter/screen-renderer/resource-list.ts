@@ -3,7 +3,7 @@
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
 
-import { isSearchWordFound, searchRowsOf, type Schedule } from '../../entity/document-model/schedule/schedule'
+import { isSearchWordFound, searchRowsOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
@@ -21,7 +21,8 @@ import {
   HIDE_VALUE,
   SHOW_VALUE,
   columnHeadingsOf,
-  filteredTableRows,
+  filteredRowsIn,
+  shownSortIn,
   tableColumnValues,
   type SearchColumnHeading,
   type TableColumns,
@@ -126,7 +127,7 @@ interface ResourceLine {
 }
 
 interface LinesInput {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly chosenResourceUids: readonly number[]
   readonly language: DisplayLanguage
 }
@@ -138,11 +139,11 @@ function nameText(name: string, language: DisplayLanguage): string {
 
 // Why: task uids in the task group tree's order, then Task.start, then Task.uid -- the search table's order (RQ-5).
 /** @purity pure */
-function tasksOfEachResource(schedule: Schedule): { readonly byResource: ReadonlyMap<number, readonly number[]>; readonly unassigned: readonly number[] } {
+function tasksOfEachResource(schedule: ScheduleData): { readonly byResource: ReadonlyMap<number, readonly number[]>; readonly unassigned: readonly number[] } {
   const resources = resourceUidsOf(schedule)
   const resourcesOfTask = new Map<number, number[]>()
-  for (const assignment of schedule.assignments) {
-    if (assignment.taskUid === null || assignment.resourceUid === null || !resources.has(assignment.resourceUid)) continue
+  for (const assignment of schedule.assignments ?? []) {
+    if (assignment.taskUid === undefined || assignment.resourceUid === undefined || !resources.has(assignment.resourceUid)) continue
     resourcesOfTask.set(assignment.taskUid, [...(resourcesOfTask.get(assignment.taskUid) ?? []), assignment.resourceUid])
   }
   const byResource = new Map<number, number[]>()
@@ -156,14 +157,14 @@ function tasksOfEachResource(schedule: Schedule): { readonly byResource: Readonl
 }
 
 /** @purity pure */
-function resourceUidsOf(schedule: Schedule): ReadonlySet<number> {
-  return new Set(schedule.resources.map((resource) => resource.uid))
+function resourceUidsOf(schedule: ScheduleData): ReadonlySet<number> {
+  return new Set((schedule.resources ?? []).map((resource) => resource.uid))
 }
 
 // Trap: join on resourceUid, never the name, or a referenced twin hides an unreferenced one.
 /** @purity pure */
-function referencedResourcesOf(schedule: Schedule): ReadonlySet<number> {
-  return new Set(schedule.assignments.map((seat) => seat.resourceUid).filter((uid): uid is number => uid !== null))
+function referencedResourcesOf(schedule: ScheduleData): ReadonlySet<number> {
+  return new Set((schedule.assignments ?? []).map((seat) => seat.resourceUid).filter((uid): uid is number => uid !== undefined))
 }
 
 /** @purity pure */
@@ -187,8 +188,8 @@ function resourceLinesOf(input: LinesInput): readonly ResourceLine[] {
   const tasks = tasksOfEachResource(schedule)
   const referenced = referencedResourcesOf(schedule)
   const chosen = new Set(input.chosenResourceUids)
-  const namesByUid = new Map(schedule.tasks.map((task) => [task.uid, task.name ?? '']))
-  const lines = schedule.resources.map((resource) =>
+  const namesByUid = new Map((schedule.tasks ?? []).map((task) => [task.uid, task.name ?? '']))
+  const lines = (schedule.resources ?? []).map((resource) =>
     lineOf(resource.uid, resource.name ?? '', tasks.byResource.get(resource.uid) ?? [], {
       isChosen: chosen.has(resource.uid),
       isReferenced: referenced.has(resource.uid),
@@ -238,7 +239,7 @@ function isWordFound(line: ResourceLine, word: string): boolean {
 /** @purity pure */
 function listedLinesOf(look: TableLook, all: readonly ResourceLine[]): readonly ResourceLine[] {
   const found = all.filter((line) => isWordFound(line, look.word))
-  return filteredTableRows(found, lineColumnsOf(look.view), look.view.columnFilters, look.view.sort)
+  return filteredRowsIn(found, lineColumnsOf(look.view), look.view)
 }
 
 /** @purity pure */
@@ -274,7 +275,7 @@ function lineTableOf(
     fixedCount: FIXED_COLUMN_COUNT,
     headingOf: (column) => wordOf(COLUMN_WORDS.get(column), language),
     isDateColumn: () => false,
-    valuesOf: (column) => tableColumnValues(listed(), lineColumns, column, view.sort),
+    valuesOf: (column) => tableColumnValues(listed(), lineColumns, column, shownSortIn(view, lineColumns)),
     labelOf: (column, value) => lineLabelOf(column, value, language),
     ...(all === undefined ? {} : { widthSamplesOf: widthSamplesIn(all, language) }),
   }
@@ -283,8 +284,8 @@ function lineTableOf(
 // see TV-5, TV-13, JDG-2820
 // Why: one checked resource row, or the checked (Unassigned) row, is enough to apply.
 /** @purity pure */
-function resourceFilterReadinessOf(view: TableView, schedule: Schedule): ScheduleFilterReadiness {
-  return scheduleFilterReadinessOf('resourceList', view.visibility, () => resourceUidsOf(schedule))
+function resourceFilterReadinessOf(view: TableView, schedule: ScheduleData): ScheduleFilterReadiness {
+  return scheduleFilterReadinessOf('resourceListWindow', view, () => resourceUidsOf(schedule))
 }
 
 // Spec: FR-029, FR-099, IC-63, IC-64, IC-65, IC-66, RO-3
@@ -312,7 +313,7 @@ function choiceEntriesOf(listed: readonly ResourceLine[], all: readonly Resource
 /** @purity pure */
 function rowViewOf(view: TableView, line: ResourceLine, language: DisplayLanguage): ResourceListRowView {
   const chosenEntry = line.isChosen === null ? null : entryOf(line.isChosen ? CHOSEN_ENTRY : UNCHOSEN_ENTRY, language)
-  return { key: line.key, cells: line.cells, isShown: isRowShown('resourceList', view.visibility, line.key), chosenEntry }
+  return { key: line.key, cells: line.cells, isShown: isRowShown('resourceListWindow', view, line.key), chosenEntry }
 }
 
 // Spec: FR-099, T-370, T-371, RO-2, RO-3, RO-8, S-568
@@ -321,7 +322,7 @@ export function resourceListFromWindow(
   session: ScreenSession,
   window: TableWindowState | null,
   view: TableView,
-  schedule: Schedule,
+  schedule: ScheduleData,
   chosenResourceUids: readonly number[],
   layout: { readonly canvas: ScreenRect; readonly textSizeStep: number },
 ): ResourceListView | null {
@@ -331,7 +332,7 @@ export function resourceListFromWindow(
   const listed = window.shown === 'minimized' ? [] : listedLinesOf({ word: window.panel.word, view }, all)
   const table = lineTableOf(view, () => listedLinesOf({ word: window.panel.word, view: { ...view, columnFilters: [] } }, all), language, all)
   const readiness = resourceFilterReadinessOf(view, schedule)
-  const scheduleFilter = scheduleFilterEntryOf(view.visibility, readiness, language)
+  const scheduleFilter = scheduleFilterEntryOf(view, readiness, language)
   const rows = listed.map((line) => rowViewOf(view, line, language))
   return {
     heading: wordOf(HEADING, language),
@@ -359,7 +360,7 @@ export function resourceListFromWindow(
 export function resourceListListedUidsOf(
   window: TableWindowState,
   view: TableView,
-  schedule: Schedule,
+  schedule: ScheduleData,
   chosenResourceUids: readonly number[],
 ): readonly number[] {
   const all = resourceLinesOf({ schedule, chosenResourceUids, language: COLUMNS_ONLY_LANGUAGE })
@@ -377,7 +378,7 @@ export function resourceListColumnHeadings(): readonly SearchColumnHeading[] {
 /** @purity pure */
 function lineCellText(view: TableView, line: ResourceLine, column: string, language: DisplayLanguage): string {
   const at = RESOURCE_LIST_COLUMNS.indexOf(column)
-  if (column === VISIBILITY_COLUMN) return visibilityLabelOf(isRowShown('resourceList', view.visibility, line.key) ? SHOW_VALUE : HIDE_VALUE, language) ?? ''
+  if (column === VISIBILITY_COLUMN) return visibilityLabelOf(isRowShown('resourceListWindow', view, line.key) ? SHOW_VALUE : HIDE_VALUE, language) ?? ''
   if (column !== CHOSEN_COLUMN) return line.cells[at] ?? BLANK_SEARCH_VALUE
   return line.isChosen === null ? BLANK_SEARCH_VALUE : iconLabel(line.isChosen ? CHOSEN_ENTRY : UNCHOSEN_ENTRY, language)
 }
@@ -387,12 +388,12 @@ function lineCellText(view: TableView, line: ResourceLine, column: string, langu
 // word and the choice are the caller's and isAsShown false drops the column filters and the sort.
 /** @purity pure */
 export function resourceListTableRows(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   chosenResourceUids: readonly number[],
   look: { readonly word: string; readonly isAsShown: boolean; readonly language: DisplayLanguage },
 ): readonly TableRowCells[] {
-  const held = tableViewOf(settings, 'resourceList')
+  const held = tableViewOf(settings, 'resourceListWindow')
   const view = look.isAsShown ? held : tableWithViewsCleared(held)
   const all = resourceLinesOf({ schedule, chosenResourceUids, language: look.language })
   return listedLinesOf({ word: look.word, view }, all).map((line) => ({
@@ -409,7 +410,7 @@ export function resourceListAfterEntry(
   view: TableView,
   entry: IconId,
   filterColumn: string | null,
-  rows: { readonly schedule: Schedule; readonly chosenResourceUids: readonly number[]; readonly language: DisplayLanguage },
+  rows: { readonly schedule: ScheduleData; readonly chosenResourceUids: readonly number[]; readonly language: DisplayLanguage },
   listed?: readonly string[] | null,
 ): WindowStep | null {
   const word = window.panel.word
@@ -424,7 +425,7 @@ export function resourceListAfterEntry(
 export function resourceListAfterFilterChange(window: TableWindowState, view: TableView, change: SearchFilterChange): TableView {
   const after =
     change.kind === 'shown'
-      ? tableAfterShownChange('resourceList', view, change)
+      ? tableAfterShownChange('resourceListWindow', view, change)
       : tableAfterFilterChange(window.panel, view, window.shown, change, lineTableOf(view, () => [], COLUMNS_ONLY_LANGUAGE))
   return after ?? view
 }

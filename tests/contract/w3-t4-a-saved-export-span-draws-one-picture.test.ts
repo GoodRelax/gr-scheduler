@@ -293,7 +293,7 @@ describe(`IX-4 -- ${IX_4_CAP}`, () => {
     const height = answer.ok ? answer.heightPx : null
     if (height !== null) expect(height, IX_4_CAP).toBeLessThanOrEqual(S_217)
     if (answer.ok) expect(rootSize(answer.svg)[1], IX_4_CAP).toBeLessThanOrEqual(S_217)
-    else expect(answer.fault.reason, `${IX_4_CAP}: refused rather than drawn taller`).toBe('tooTall')
+    else expect(answer.fault.reason, `${IX_4_CAP}: refused rather than drawn taller`).toBe('imageTooTall')
   })
 })
 

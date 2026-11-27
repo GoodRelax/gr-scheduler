@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import { isNonRecurringException, type Exception, type Schedule } from '../../entity/document-model/schedule/schedule'
+import { isNonRecurringException, type Exception, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   calendarDraftRefusalsOf,
   canAddRange,
@@ -219,7 +219,7 @@ function workingTimeLinesOf(
 
 // Spec: WC-9, FR-088
 /** @purity pure */
-function otherHoursLineOf(draft: CalendarDraft, schedule: Schedule, language: DisplayLanguage): string | null {
+function otherHoursLineOf(draft: CalendarDraft, schedule: ScheduleData, language: DisplayLanguage): string | null {
   const unlike = otherHoursDayTypesOf(draft, schedule)
   if (unlike.length === 0) return null
   const weekdays = unlike.map((dayType) => weekdayWordOf(dayType, language)).join(holidayWord('weekdaySeparator', language))
@@ -242,8 +242,9 @@ function rangeTextOf(draft: CalendarDraft, index: number): string {
 }
 
 /** @purity pure */
+// Why: the beta Exception holds no ordinal (RN-061 family, CR-851); a refusal names the row by its place in the draft.
 function exceptionByOrdinal(draft: CalendarDraft, ordinal: number): Exception | undefined {
-  return draft.exceptions.find((one) => one.ordinal === ordinal)
+  return draft.exceptions[ordinal]
 }
 
 // Spec: WC-10, T-344
@@ -316,7 +317,7 @@ function exceptionLinesOf(
 ): readonly HolidayExceptionLine[] {
   const refused = refusedExceptionOrdinals(refusals)
   return exceptionsInStartOrder(draft.exceptions).map((one) =>
-    exceptionLineOf(one, draft.exceptions.indexOf(one), refused.has(one.ordinal), language))
+    exceptionLineOf(one, draft.exceptions.indexOf(one), refused.has(draft.exceptions.indexOf(one)), language))
 }
 
 // Why: the last, empty heading stands over the remove entrance; the list draws one cell per heading.
@@ -326,7 +327,7 @@ function exceptionColumnsOf(language: DisplayLanguage): readonly string[] {
 }
 
 /** @purity pure */
-function upperBodyOf(draft: CalendarDraft, schedule: Schedule, refusals: readonly CalendarDraftRefusal[], language: DisplayLanguage) {
+function upperBodyOf(draft: CalendarDraft, schedule: ScheduleData, refusals: readonly CalendarDraftRefusal[], language: DisplayLanguage) {
   return {
     weekdaysHeading: holidayWord('workingWeekdays', language),
     weekdays: weekdayEntriesOf(draft, language),
@@ -346,7 +347,7 @@ function upperBodyOf(draft: CalendarDraft, schedule: Schedule, refusals: readonl
 /** @purity pure */
 export function holidaySettingsOf(
   session: ScreenSession,
-  schedule: Schedule,
+  schedule: ScheduleData,
   heading: string,
   commands: readonly CommandItem[],
   language: DisplayLanguage,

@@ -252,7 +252,7 @@ function answererSilentOn(silent: readonly string[]): Answerer {
     const method = String(call['method'])
     if (silent.includes(method)) return null
     if (method === 'watchChanges') return { result: { hasReplacedEarlierWatch: false } }
-    if (method === 'agentApiVersion') return { result: '1.0-fake' }
+    if (method === 'agentApiVersionUtc') return { result: '1.0-fake' }
     return { result: { ok: true, stamp: 'stamp-1', value: { method } } }
   }
 }
@@ -262,7 +262,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('agentApiVersionUtc')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)

@@ -348,7 +348,7 @@
    "entryTo": "端点スパンを構える（`SH-4`）",
    "authority": "`FR-083`",
    "arms": "AR-2",
-   "armsShape": "endpointSpan"
+   "armsShape": "dumbbell"
   },
   {
    "specTableRowId": "IC-27",
@@ -491,7 +491,7 @@
    "entryTo": "同・会議の人",
    "authority": "`FR-078`",
    "arms": "AR-3",
-   "armsShape": "person"
+   "armsShape": "meetingPeople"
   },
   {
    "specTableRowId": "IC-88",
@@ -502,7 +502,7 @@
    "entryTo": "同・嬉しい顔",
    "authority": "`FR-078`",
    "arms": "AR-3",
-   "armsShape": "smile"
+   "armsShape": "smilingFace"
   },
   {
    "specTableRowId": "IC-89",

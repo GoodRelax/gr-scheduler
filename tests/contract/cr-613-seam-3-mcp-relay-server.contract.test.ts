@@ -238,7 +238,7 @@ class FakePage {
 
 const defaultAnswerer: Answerer = (call) => {
   const method = String(call['method'])
-  if (method === 'agentApiVersion') return { result: '1.0-fake' }
+  if (method === 'agentApiVersionUtc') return { result: '1.0-fake' }
   if (method === 'watchChanges') return { result: { hasReplacedEarlierWatch: false } }
   return { result: { ok: true, stamp: 'stamp-1', value: { method, params: call['params'] } } }
 }
@@ -377,7 +377,7 @@ async function connectPage(answerer: Answerer = defaultAnswerer): Promise<FakePa
   opened.page.presentKey(keyOf(theRelay().pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('agentApiVersionUtc')
     if (!isPageNotConnected(result)) return opened.page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)

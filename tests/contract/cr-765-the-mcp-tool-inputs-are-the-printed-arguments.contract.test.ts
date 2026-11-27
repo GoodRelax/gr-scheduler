@@ -25,8 +25,8 @@ const RULE_KEYS_ARE_ARGUMENT_NAMES = '1 つのオブジェクトとし、鍵は�
 const RULE_NOT_BY_HAND =
   '道具の入力の形はその原稿から刷り、手で書かない'
 const RULE_DESCRIPTION_FROM_TABLE = '道具の説明は同表の「何を担うか」の欄の英語（原稿の `en`）から刷り、手で書かない'
-const RULE_EMPTY_OBJECT = '引数を持たないメンバとプロパティ（`agentApiVersion` ・ `schemaVersion`）は空のオブジェクトを受ける'
-const RULE_WAIT_KEY = '`watchChanges` だけは受け手の代わりに待つ長さ `waitMs` を受ける（`AG-12` の ⑤）'
+const RULE_EMPTY_OBJECT = '引数を持たないメンバとプロパティ（`agentApiVersionUtc` ・ `schemaVersion`）は空のオブジェクトを受ける'
+const RULE_WAIT_KEY = '`watchChanges` だけは受け手の代わりに待つ長さ `waitMilliseconds` を受ける（`AG-12` の ⑤）'
 const RULE_WAIT_IS_AM_17 = '表 T-107 の `AM-17` の MCP だけの鍵である'
 
 interface Schema {
@@ -144,16 +144,16 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
     const empty = members.filter((one) => one.arguments.length === 0)
     expect(empty).toHaveLength(7)
     for (const member of empty) expect(toolNamed(member.name).inputSchema.properties, member.id).toEqual({})
-    expect(empty.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersion', 'schemaVersion'])
+    expect(empty.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersionUtc', 'schemaVersion'])
   })
 
   it('the members with an argument or an MCP-only key give their keys the types the rule derives', () => {
     const typesOf = (name: string): unknown[] =>
       Object.values(toolNamed(name).inputSchema.properties as Readonly<Record<string, Schema>>).map((schema) => schema.type)
     expect(typesOf('readDocument')).toEqual(['boolean', 'array', 'array'])
-    expect(typesOf('readDelayDiagnostics')).toEqual(['array', 'number'])
-    expect(typesOf('issueDelayFixes')).toEqual(['object', 'array'])
-    expect(typesOf('runDelayDiagnostics')).toEqual([])
+    expect(typesOf('readDelayDiagnosis')).toEqual(['array', 'number'])
+    expect(typesOf('applyFixProposals')).toEqual(['object', 'array'])
+    expect(typesOf('runDelayDiagnosis')).toEqual([])
     expect(typesOf('closeWindow')).toEqual(['string'])
     expect(typesOf('readSearchRows')).toEqual(['string', 'string', 'number', 'number'])
     expect(typesOf('readTableRows')).toEqual(['string', 'string', 'string', 'number', 'number'])
@@ -185,10 +185,10 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
 describe('AM-17 and AG-12 (5): watchChanges takes waitMs and not its receiver', () => {
   it('the only key is waitMs, a number whose description says milliseconds and what an expired wait answers', () => {
     const properties = toolNamed('watchChanges').inputSchema.properties as Readonly<Record<string, Schema>>
-    expect(Object.keys(properties)).toEqual(['waitMs'])
-    expect(properties['waitMs']?.type).toBe('number')
+    expect(Object.keys(properties)).toEqual(['waitMilliseconds'])
+    expect(properties['waitMilliseconds']?.type).toBe('number')
     // Why: the milliseconds and the answer of an expired wait are said in the English of the manuscript
-    expect(properties['waitMs']?.description).toBe(keyMeaningEnglish('watchChanges', 'waitMs'))
+    expect(properties['waitMilliseconds']?.description).toBe(keyMeaningEnglish('watchChanges', 'waitMilliseconds'))
   })
 
   it('the receiver the TypeScript signature takes never reaches an MCP tool', () => {
@@ -225,13 +225,13 @@ describe('AM-19 and AM-25: the sentences that divide the delay analysis reach th
     const lines = englishLinesOf(manuscriptMember('readSearchRows').carries)
     expect(lines.length).toBeGreaterThan(0)
     expect(description).toContain(lines[lines.length - 1])
-    expect(description).toContain('readDelayDiagnostics')
+    expect(description).toContain('readDelayDiagnosis')
   })
 
   it('readDelayDiagnostics tells an AI that it returns the analysis and that the search status is only a comparison with the base date', () => {
-    const description = toolNamed('readDelayDiagnostics').description
+    const description = toolNamed('readDelayDiagnosis').description
     // Why: the English lines of both tools -- this one returns the analysis, the search status only compares dates
-    const own = englishLinesOf(manuscriptMember('readDelayDiagnostics').carries)
+    const own = englishLinesOf(manuscriptMember('readDelayDiagnosis').carries)
     expect(own.length).toBeGreaterThan(0)
     expect(description).toContain(own[own.length - 1])
     const search = englishLinesOf(manuscriptMember('readSearchRows').carries)

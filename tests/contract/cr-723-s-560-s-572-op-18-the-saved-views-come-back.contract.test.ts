@@ -64,7 +64,7 @@ describe('S-560 to S-572 / FR-024 -- every one of the 13 keys is written, at its
       expect(keys['sort'], table).toBeNull()
     }
     expect(saved['searchPanel']?.['shownTaskUids']).toEqual([])
-    expect(saved['delayDiagnosticsReport']?.['shownTaskUids']).toEqual([])
+    expect(saved['delayDiagnosisReport']?.['shownTaskUids']).toEqual([])
     expect(saved['resourceList']?.['shownResourceUids']).toEqual([])
     expect(saved['resourceList']?.['isUnassignedShown']).toBe(false)
   })
@@ -102,7 +102,7 @@ describe('OP-18 / S-560 to S-572 -- what is saved comes back as it was', () => {
       columnFilters: RESOURCE_VIEW.columnFilters,
       sort: RESOURCE_VIEW.sort,
     })
-    expect(views['delayDiagnosticsReport']?.['isScheduleFilterApplied']).toBe(false)
+    expect(views['delayDiagnosisReport']?.['isScheduleFilterApplied']).toBe(false)
   })
 
   it('a second open of the saved text gives tableViewOf the same three views', () => {

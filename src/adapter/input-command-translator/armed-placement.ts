@@ -6,8 +6,6 @@
 import {
   MINUTES_PER_CALENDAR_DAY,
   taskByUid,
-  textOfDayEnd,
-  textOfDayStart,
   textOfFinishSide,
   textOfInstant,
   textOfStartSide,
@@ -40,8 +38,12 @@ import {
   taskGroupAtY,
   taskGroupRankById,
   taskShapeKindOf,
+  NO_PROJECT,
+  dayTextOf,
   type Armed,
   type InputContext,
+  type TaskMilestoneGlyph,
+  type TaskShapeKind,
   type PointerPress,
   type TranslatedInput,
 } from './input-command-translator'
@@ -60,14 +62,14 @@ export function commandFromArmingEntry(entry: string, context: InputContext): Tr
     if (one.kind !== 'task') continue
     if (armed.kind === 'taskShapeArmed') {
       const shapeKind = taskShapeKindOf(armed.shapeKind)
-      if (shapeKind !== null) commands.push({ kind: 'setTaskVisualShapeKind', taskUid: one.uid, shapeKind })
+      if (shapeKind !== null) commands.push({ type: 'editTaskStyle', taskUid: one.uid, set: { taskShape: shapeKind } })
       continue
     }
     if (armed.kind === 'milestoneShapeArmed') {
       const glyph = milestoneGlyphOf(armed.glyph)
       if (glyph === null) continue
-      commands.push({ kind: 'setTaskVisualShapeKind', taskUid: one.uid, shapeKind: 'milestone' })
-      commands.push({ kind: 'setTaskVisualMilestoneGlyph', taskUid: one.uid, milestoneGlyph: glyph })
+      // Why: a milestone is the task's own MSPDI column, not a shape (CR-851); CM-106 refuses the mark on a bar.
+      commands.push({ type: 'editTaskStyle', taskUid: one.uid, set: { milestoneShape: glyph } })
       continue
     }
   }
@@ -88,11 +90,11 @@ export function commandFromDependencyDrag(
   // Why: no `linkType` here; `edit-dependency.ts` maps the edges through T-018, a second entrance FR-009 refuses.
   return changed([
     {
-      kind: 'createDependency',
+      type: 'createDependency',
       predecessorUid: from.taskUid,
       successorUid: into.taskUid,
-      predecessorEdge: from.edge,
-      successorEdge: into.edge,
+      predecessorSide: from.edge,
+      successorSide: into.edge,
     },
   ])
 }
@@ -109,12 +111,12 @@ export function commandFromParentTaskDrag(
   if (from === undefined || from.kind !== 'task' || !hasDraggedPastThreshold(press, release)) return CONSUMED_ELSEWHERE
   const into = itemAtPointer(context.geometry, release.x, release.y, grabSizesOf())?.item
   if (into === undefined || into.kind !== 'task') return CONSUMED_ELSEWHERE
-  const parent = taskByUid(context.document.schedule, into.taskUid)
+  const parent = taskByUid(context.document.scheduleData, into.taskUid)
   if (parent === null) return CONSUMED_ELSEWHERE
   if (parent.milestone === true) return nothingToDo('milestoneCannotBeAParent')
   const chosen = taskUidsIn(context.selection)
   const children = chosen.includes(from.taskUid) ? chosen : [from.taskUid]
-  return changed(children.map((uid) => ({ kind: 'setTaskParentTask', taskUid: uid, parentTaskUid: parent.uid })))
+  return changed(children.map((uid): DocumentCommand => ({ type: 'editTask', taskUid: uid, set: { parentTaskUid: parent.uid } })))
 }
 
 // Spec: PTL-10, PTL-12, RS-70
@@ -131,7 +133,7 @@ function commentBoxPlacement(context: InputContext, press: PointerPress): Transl
   const placed = commentAnchorAt(context.layout, context.geometry, press.at.x, press.at.y)
   if (!('anchor' in placed)) return placed
   const id = context.newCommentBoxId
-  return changedAndCreated([[{ kind: 'createCommentBox', commentBoxId: id, anchor: placed.anchor }]], { kind: 'commentBox', id })
+  return changedAndCreated([[{ type: 'createCommentBox', commentBoxId: id, leaderTarget: placed.anchor }]], { kind: 'commentBox', id })
 }
 
 type TaskShapeArmed = Extract<Armed, { readonly kind: 'taskShapeArmed' | 'milestoneShapeArmed' }>
@@ -154,27 +156,34 @@ interface DraggedDays {
 /** @purity pure */
 function createdTaskWrite(context: InputContext, drag: ArmedDrag, days: DraggedDays): TranslatedInput {
   const { armed } = drag
-  const named = armed.kind === 'taskShapeArmed' ? armed.shapeKind : 'milestone'
-  const shapeKind = taskShapeKindOf(named)
-  if (shapeKind === null) return CONSUMED_ELSEWHERE
-  const isMilestone = shapeKind === 'milestone'
+  const shape = createdShapeOf(armed)
+  if (shape === null) return CONSUMED_ELSEWHERE
+  const isMilestone = 'milestoneShape' in shape
   if (!isMilestone && !days.dragged) return nothingToDo('barShapeReleasedWithoutADrag')
-  const project = context.document.schedule.project
+  const project = context.document.scheduleData.project ?? NO_PROJECT
   const fine = createdSpanOnFineSnap(context, drag, isMilestone)
-  const commands: DocumentCommand[] = [
-    {
-      kind: 'createTask',
-      shapeKind,
-      start: fine?.start ?? textOfStartSide(isMilestone ? days.from : days.early, project, isMilestone),
-      finish: fine?.finish ?? textOfFinishSide(isMilestone ? days.from : days.late, project),
-      taskGroupId: days.taskGroupId,
-    },
-  ]
-  const glyph = armed.kind === 'milestoneShapeArmed' ? milestoneGlyphOf(armed.glyph) : null
-  if (glyph !== null) {
-    commands.push({ kind: 'setTaskVisualMilestoneGlyph', taskUid: nextIssuedUid(context.document.schedule), milestoneGlyph: glyph })
+  const command: DocumentCommand = {
+    type: 'createTask',
+    ...shape,
+    start: fine?.start ?? textOfStartSide(isMilestone ? days.from : days.early, project, isMilestone),
+    finish: fine?.finish ?? textOfFinishSide(isMilestone ? days.from : days.late, project),
+    taskGroupId: days.taskGroupId,
   }
-  return changedAndCreated([commands], { kind: 'task', uid: nextIssuedUid(context.document.schedule) })
+  return changedAndCreated([[command]], { kind: 'task', uid: nextIssuedUid(context.document.scheduleData) })
+}
+
+// Spec: CM-6, AT-100, AT-101
+// Why: createTask names exactly one of the two shapes; the milestone mark arrives with it, not in a second command.
+/** @purity pure */
+function createdShapeOf(
+  armed: TaskShapeArmed,
+): { readonly taskShape: TaskShapeKind } | { readonly milestoneShape: TaskMilestoneGlyph } | null {
+  if (armed.kind === 'taskShapeArmed') {
+    const taskShape = taskShapeKindOf(armed.shapeKind)
+    return taskShape === null ? null : { taskShape }
+  }
+  const milestoneShape = milestoneGlyphOf(armed.glyph)
+  return milestoneShape === null ? null : { milestoneShape }
 }
 
 // see FR-001, FR-103, T-378, JDG-2422
@@ -239,7 +248,7 @@ function highlightBoxPlacement(
 
   // Trap: rank task groups by tree order, not TaskGroupPlacement.y: once FR-098 pins a task group,
   // comparing y writes pairs IV-19 refuses.
-  const rankById = taskGroupRankById(context.document.schedule.taskGroups)
+  const rankById = taskGroupRankById((context.document.scheduleData.taskGroups ?? []))
   const pressRank = rankById.get(taskGroup.taskGroupId) ?? 0
   const releaseRank = rankById.get(releaseTaskGroup.taskGroupId) ?? 0
   const isPressAbove = pressRank <= releaseRank
@@ -247,14 +256,12 @@ function highlightBoxPlacement(
   const bottom = isPressAbove ? releaseTaskGroup : taskGroup
   return changed([
     {
-      kind: 'createHighlightBox',
+      type: 'createHighlightBox',
       highlightBoxId: context.newHighlightBoxId,
-      range: {
-        start: textOfDayStart(days.early),
-        finish: textOfDayEnd(days.late),
-        topTaskGroupId: top.taskGroupId,
-        bottomTaskGroupId: bottom.taskGroupId,
-      },
+      firstDay: dayTextOf(days.early),
+      lastDay: dayTextOf(days.late),
+      firstTaskGroupId: top.taskGroupId,
+      lastTaskGroupId: bottom.taskGroupId,
     },
   ])
 }

@@ -93,7 +93,7 @@ describe('CR-806 CM-36: the createDependency text says a milestone end makes the
 })
 
 describe('CR-806 CM-39: the setCalendar text refuses an empty workingTimes and names the default spans', () => {
-  const text = descriptionOf('setCalendar')
+  const text = descriptionOf('replaceCalendarRules')
   const row580 = findRow(SETTINGS, 'S-580')
   const spans = (row580?.['value']?.['spans'] ?? []) as readonly (readonly string[])[]
   const printed = spans.map((pair) => `${pair[0]}-${pair[1]}`)
@@ -123,7 +123,7 @@ describe('CR-806 CM-39: the setCalendar text refuses an empty workingTimes and n
 describe('CR-806 CM-39 / IV-24: behaviour of setCalendar through editDocument', () => {
   const document = (): Document => documentOf([span(1)], { statusDate: BEFORE_ALL })
   const setCalendar = (workingTimes: readonly unknown[]) =>
-    editDocument(document(), { kind: 'setCalendar', workingTimes } as unknown as DocumentCommand, LIMITS, 'row')
+    editDocument(document(), { kind: 'replaceCalendarRules', workingTimes } as unknown as DocumentCommand, LIMITS, 'row')
 
   it('refuses an empty workingTimes and names IV-24', () => {
     const result = setCalendar([])

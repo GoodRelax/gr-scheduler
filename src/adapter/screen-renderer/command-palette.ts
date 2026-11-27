@@ -6,7 +6,7 @@
 // (table T-109). Do not edit by hand; npm run gen.
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
   armedOf,
@@ -21,7 +21,7 @@ import type {
   PaletteGroup,
   ScreenViewReadings,
 } from './screen-renderer'
-import { displayLanguageOf } from './screen-renderer'
+import { displayLanguageOf, isCanvasElementShown, type CanvasElementKey } from './screen-renderer'
 import { isScheduleFilterAppliedIn } from './table-window'
 import iconRoster from './icon-roster.json'
 import { iconLabel } from './tooltips'
@@ -78,14 +78,14 @@ function isEntryUsable(
 
 /** @purity pure */
 function drawnTaskUids(
-  schedule: Schedule | undefined,
+  schedule: ScheduleData | undefined,
   readings: ScreenViewReadings,
 ): ReadonlySet<number> | null {
   if (schedule === undefined) return null
   const drawnTaskGroupIds = new Set(readings.taskGroupBoxes.map((placed) => placed.taskGroupId))
   const uids = new Set<number>()
-  for (const member of schedule.taskGroupMembers) {
-    if (drawnTaskGroupIds.has(member.taskGroupId)) uids.add(member.taskUid)
+  for (const task of schedule.tasks ?? []) {
+    if (drawnTaskGroupIds.has(task.grs.taskGroupId)) uids.add(task.uid)
   }
   return uids
 }
@@ -94,8 +94,8 @@ function drawnTaskUids(
 /** @purity pure */
 function isSettingsToggleOn(row: IconRosterRow, settings: DocumentSettings): boolean {
   if (!Object.prototype.hasOwnProperty.call(VISIBLE_ELEMENT_BY_ENTRY, row.specTableRowId)) return false
-  const key: keyof DocumentSettings | undefined = VISIBLE_ELEMENT_BY_ENTRY[row.specTableRowId]
-  return key !== undefined && settings[key] === true
+  const key: CanvasElementKey | undefined = VISIBLE_ELEMENT_BY_ENTRY[row.specTableRowId]
+  return key !== undefined && isCanvasElementShown(settings, key)
 }
 
 const DUAL_CURSOR_ROW: IconId = 'IC-45'
@@ -147,18 +147,18 @@ function isEntryOn(row: IconRosterRow, facts: EntranceFacts): boolean {
 function entranceFactsOf(
   settings: DocumentSettings,
   session: ScreenSession,
-  schedule: Schedule | undefined,
+  schedule: ScheduleData | undefined,
   readings: ScreenViewReadings,
 ): EntranceFacts {
   return {
     settings,
     guideCursorMode: session.screen.guideCursorMode,
     isDualCursorOn: session.screen.dualCursorModeState.kind !== 'off',
-    isStatusDateDrawn: (schedule?.project.statusDate ?? null) !== null,
+    isStatusDateDrawn: schedule?.project?.statusDate !== undefined,
     isParentTaskLinksShown: readings.isParentTaskLinksShown === true,
     isWatermarkShown: session.screen.watermarkDisplayState.kind === 'shown',
     isFlowAwaitingAnswer: isFlowSurfaceOpen(session.screen.openSurfaceState),
-    isResourceListFiltered: isScheduleFilterAppliedIn(settings, 'resourceList'),
+    isResourceListFiltered: isScheduleFilterAppliedIn(settings, 'resourceListWindow'),
   }
 }
 
@@ -322,7 +322,7 @@ export function commandPaletteFromSession(
   settings: DocumentSettings,
   selection: Selection,
   readings: ScreenViewReadings,
-  schedule?: Schedule,
+  schedule?: ScheduleData,
 ): CommandPalette | null {
   const palette = session.screen.paletteDisplayState
   if (palette.kind === 'hidden') return null
@@ -373,18 +373,18 @@ const NOT_STORED_COMMAND_PALETTE_SIZES: {
 }
 
 // Spec: T-109, FR-049
-const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'isBaselineVisible' | 'isPlanVisible' | 'isActualVisible' | 'isProgressLineVisible' | 'isProgressMarkerVisible' | 'isDateGridLinesVisible' | 'isGroupGridLinesVisible' | 'isAssigneeVisible' | 'isPercentCompleteVisible' | 'isDependencyVisible' | 'isPlanDatesVisible'>> = {
-  'IC-4': 'isBaselineVisible',
-  'IC-8': 'isPlanVisible',
-  'IC-9': 'isActualVisible',
-  'IC-39': 'isProgressLineVisible',
-  'IC-40': 'isProgressMarkerVisible',
-  'IC-42': 'isDateGridLinesVisible',
-  'IC-43': 'isGroupGridLinesVisible',
-  'IC-79': 'isAssigneeVisible',
-  'IC-80': 'isPercentCompleteVisible',
-  'IC-81': 'isDependencyVisible',
-  'IC-103': 'isPlanDatesVisible',
+const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
+  'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
+  'IC-8': 'scheduleCanvasElements.isPlanBarVisible',
+  'IC-9': 'scheduleCanvasElements.isActualBarVisible',
+  'IC-39': 'scheduleCanvasElements.isProgressLineVisible',
+  'IC-40': 'scheduleCanvasElements.isProgressStatusMarkVisible',
+  'IC-42': 'scheduleCanvasElements.isDateGridLinesVisible',
+  'IC-43': 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
+  'IC-79': 'scheduleCanvasElements.isAssigneeLabelVisible',
+  'IC-80': 'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'IC-81': 'scheduleCanvasElements.isDependencyLineVisible',
+  'IC-103': 'scheduleCanvasElements.isPlanDatesVisible',
 }
 
 // Spec: T-109, FR-048

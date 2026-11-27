@@ -1,42 +1,52 @@
 [
  {
   "specTableRowId": "TH-1",
+  "name": "blue",
   "hue": 214
  },
  {
   "specTableRowId": "TH-2",
+  "name": "blueGreen",
   "hue": 190
  },
  {
   "specTableRowId": "TH-3",
+  "name": "green",
   "hue": 140
  },
  {
   "specTableRowId": "TH-4",
+  "name": "yellowGreen",
   "hue": 95
  },
  {
   "specTableRowId": "TH-5",
+  "name": "yellow",
   "hue": 50
  },
  {
   "specTableRowId": "TH-6",
+  "name": "orange",
   "hue": 28
  },
  {
   "specTableRowId": "TH-7",
+  "name": "red",
   "hue": 6
  },
  {
   "specTableRowId": "TH-8",
+  "name": "redPurple",
   "hue": 330
  },
  {
   "specTableRowId": "TH-9",
+  "name": "purple",
   "hue": 285
  },
  {
   "specTableRowId": "TH-10",
+  "name": "indigo",
   "hue": 250
  }
 ]

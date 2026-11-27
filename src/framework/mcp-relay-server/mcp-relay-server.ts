@@ -133,7 +133,7 @@ const LONGEST_WATCH_WAIT_MS = 40_000
 // From docs/spec/_source/agent-api-members.json (table T-107, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
 // Spec: AM-17, AG-12
 const WATCH_CHANGES = 'watchChanges'
-const WAIT_MS_KEY = 'waitMs'
+const WAIT_MS_KEY = 'waitMilliseconds'
 // Spec: AM-11, AM-12, AM-13, AM-14, AM-15, AM-34, AG-12
 const FILE_NAME_KEY = 'fileName'
 const OVERWRITE_KEY = 'overwrite'
@@ -613,7 +613,7 @@ function isInside(folder: string, path: string): boolean {
   return way !== '' && !way.startsWith(`..${sep}`) && way !== '..' && !isAbsolute(way)
 }
 
-// Why: `path` is absolute and is what the AI is told (AV-21 savedTo), so it can tell the person where the file is.
+// Why: `path` is absolute and is what the AI is told (AV-21 savedFilePath), so it can tell the person where the file is.
 interface SaveTarget {
   readonly path: string
   readonly exists: boolean
@@ -671,7 +671,7 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
     await unlink(temporary).catch(() => undefined)
     return relayRefusalResult('saveFolderUnavailable', `${target.path} could not be written: ${String(error)}`)
   }
-  const saved = { ok: true, savedTo: target.path, bytes: bytes.length, backedUpTo: target.exists ? `${target.path}${BAK_SUFFIX}` : null }
+  const saved = { isAccepted: true, savedFilePath: target.path, bytes: bytes.length, backupFilePath: target.exists ? `${target.path}${BAK_SUFFIX}` : null }
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
 }
 
@@ -700,14 +700,14 @@ async function saveResultOf(
   if ('unanswered' in reply) return reply.unanswered
   const exported = 'result' in reply.answer && isPlainRecord(reply.answer.result) ? reply.answer.result : {}
   const value = exported['value']
-  if (exported['ok'] !== true || typeof value !== 'string') return mcpToolResultOf(call.member, reply.answer)
+  if (exported['isAccepted'] !== true || typeof value !== 'string') return mcpToolResultOf(call.member, reply.answer)
   const target = await judged()
   if (!('path' in target)) return target
   return writeSaveTarget(target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8'))
 }
 
 /** @purity non-pure */
-function noticeOrTimeout(state: RelayState, waitMs: number, canceled: Promise<null>): Promise<void> {
+function noticeOrTimeout(state: RelayState, waitMilliseconds: number, canceled: Promise<null>): Promise<void> {
   return new Promise((resolve) => {
     /** @purity non-pure */
     const done = (): void => {
@@ -715,16 +715,16 @@ function noticeOrTimeout(state: RelayState, waitMs: number, canceled: Promise<nu
       state.noticeWaiters.delete(done)
       resolve()
     }
-    const timer = setTimeout(done, Math.min(waitMs, LONGEST_TIMER_MS))
+    const timer = setTimeout(done, Math.min(waitMilliseconds, LONGEST_TIMER_MS))
     state.noticeWaiters.add(done)
     void canceled.then(done)
   })
 }
 
 /** @purity pure */
-function waitMsOf(toolArguments: unknown): number {
-  const waitMs = isPlainRecord(toolArguments) ? toolArguments[WAIT_MS_KEY] : undefined
-  return typeof waitMs === 'number' && Number.isFinite(waitMs) && waitMs > 0 ? Math.min(waitMs, LONGEST_WATCH_WAIT_MS) : 0
+function waitMillisecondsOf(toolArguments: unknown): number {
+  const wait = isPlainRecord(toolArguments) ? toolArguments[WAIT_MS_KEY] : undefined
+  return typeof wait === 'number' && Number.isFinite(wait) && wait > 0 ? Math.min(wait, LONGEST_WATCH_WAIT_MS) : 0
 }
 
 // Spec: AG-12, AG-6
@@ -732,7 +732,7 @@ function waitMsOf(toolArguments: unknown): number {
 async function watchResultOf(
   state: RelayState,
   call: RelayedCall,
-  waitMs: number,
+  waitMilliseconds: number,
   canceled: Promise<null>,
 ): Promise<McpToolResult> {
   const page = state.page
@@ -741,12 +741,12 @@ async function watchResultOf(
     state.watchSubscribed = true
     const subscribed = await pageResultOf(state, call, canceled)
     if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
-    if (subscribed.isError === true || subscribed.structuredContent?.['ok'] === false) {
+    if (subscribed.isError === true || subscribed.structuredContent?.['isAccepted'] === false) {
       state.watchSubscribed = false
       return subscribed
     }
   }
-  if (state.notices.length === 0 && waitMs > 0) await noticeOrTimeout(state, waitMs, canceled)
+  if (state.notices.length === 0 && waitMilliseconds > 0) await noticeOrTimeout(state, waitMilliseconds, canceled)
   if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
   const notices = state.notices
   state.notices = []
@@ -772,7 +772,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   state.mcpCancels.set(cancelKey, cancel)
   const work =
     call.member === WATCH_CHANGES
-      ? watchResultOf(state, call, waitMsOf(toolArguments), canceled)
+      ? watchResultOf(state, call, waitMillisecondsOf(toolArguments), canceled)
       : saves
         ? saveResultOf(state, call, toolArguments, canceled)
         : pageResultOf(state, call, canceled)
@@ -824,23 +824,23 @@ function recordAt(value: unknown, key: string): Record<string, unknown> {
 }
 
 /** @purity pure */
-function schemaVersionOf(options: McpRelayOptions): unknown {
-  return recordAt(recordAt(parsedJsonOf(options.documentSchema), 'properties'), 'schemaVersion')['const'] ?? null
+function schemaVersionUtcOf(options: McpRelayOptions): unknown {
+  return recordAt(recordAt(parsedJsonOf(options.documentSchema), 'properties'), 'schemaVersionUtc')['const'] ?? null
 }
 
 // Spec: AM-30
 // Why: the page the relay serves is built with these schemas, so the version printed here is the page's (CR-802).
 /** @purity pure */
-function schemaPartOf(options: McpRelayOptions, which: string, defs: readonly string[] | undefined): string {
-  const schema = parsedJsonOf(options[SCHEMA_TEXT_OF[which]!])
+function schemaPartOf(options: McpRelayOptions, part: string, defs: readonly string[] | undefined): string {
+  const schema = parsedJsonOf(options[SCHEMA_TEXT_OF[part]!])
   const all = recordAt(schema, '$defs')
-  const head = { which, schemaVersion: schemaVersionOf(options) }
+  const head = { part, schemaVersionUtc: schemaVersionUtcOf(options) }
   if (defs === undefined) {
     return JSON.stringify({
       ...head,
       topLevelKeys: Object.keys(recordAt(schema, 'properties')),
       defs: Object.entries(all).map(([name, definition]) => ({ name, about: aboutOf(definition) })),
-      next: 'Call readSchema again with defs naming the definitions you need, or with full true for the whole text.',
+      next: 'Call readSchema again with defs naming the definitions you need, or with returnWholeSchema true for the whole text.',
     })
   }
   const picked = Object.fromEntries(defs.filter((name) => Object.hasOwn(all, name)).map((name) => [name, all[name]]))
@@ -862,16 +862,16 @@ function isStringList(value: unknown): value is readonly string[] {
 /** @purity pure */
 function schemaToolResultOf(options: McpRelayOptions, toolArguments: unknown): McpToolResult {
   const given = isPlainRecord(toolArguments) ? toolArguments : {}
-  const { which, defs, full } = given
-  const isSchema = typeof which === 'string' && Object.hasOwn(SCHEMA_TEXT_OF, which)
-  if (!isSchema && which !== NOTES) {
-    return relayRefusalResult('malformedRequest', "readSchema takes which: 'document', 'commands' or 'notes'")
+  const { part, defs, returnWholeSchema } = given
+  const isSchema = typeof part === 'string' && Object.hasOwn(SCHEMA_TEXT_OF, part)
+  if (!isSchema && part !== NOTES) {
+    return relayRefusalResult('malformedRequest', "readSchema takes part: 'document', 'commands' or 'notes'")
   }
-  if ((defs !== undefined && !isStringList(defs)) || (full !== undefined && typeof full !== 'boolean')) {
-    return relayRefusalResult('malformedRequest', 'readSchema takes defs as a list of names and full as true or false')
+  if ((defs !== undefined && !isStringList(defs)) || (returnWholeSchema !== undefined && typeof returnWholeSchema !== 'boolean')) {
+    return relayRefusalResult('malformedRequest', 'readSchema takes defs as a list of names and returnWholeSchema as true or false')
   }
   if (!isSchema) return { content: [{ type: 'text', text: schemaNotes() }] }
-  const text = full === true ? options[SCHEMA_TEXT_OF[which]!] : schemaPartOf(options, which, defs)
+  const text = returnWholeSchema === true ? options[SCHEMA_TEXT_OF[part]!] : schemaPartOf(options, part, defs)
   return { content: [{ type: 'text', text }] }
 }
 

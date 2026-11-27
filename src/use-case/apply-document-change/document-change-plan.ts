@@ -9,6 +9,7 @@ import {
   advancedStamp,
   isStampMatched,
   type DocumentStamp,
+  type Editor,
 } from '../../entity/document-model/document-stamp/document-stamp'
 import {
   emptyHistory,
@@ -19,6 +20,9 @@ import {
 import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
+  settingsOf,
+  withOptional,
+  withScheduleData,
   type DocumentCommand,
   type EditReport,
   type Refusal,
@@ -38,7 +42,7 @@ export interface WriteMoment {
 
 export interface PlanInput {
   readonly document: Document
-  readonly expectedStamp: DocumentStamp
+  readonly expectedStamp: DocumentStamp | undefined
   readonly commands: readonly DocumentCommand[]
   readonly moment: WriteMoment
   readonly history: EditHistory<ChangeStep>
@@ -71,75 +75,67 @@ export type ChangePlan =
       readonly report: EditReport
     }
 
-// Spec: T-027, AG-10
-// Trap: change together with columnsOutsideHistory: a command answering false here must write only
-// columns listed there, or an undo rewinds its effect.
-/** @purity pure */
-function isUndoable(command: DocumentCommand): boolean {
-  switch (command.kind) {
-    case 'setVisibilitySetting':
-      return false
-    case 'setTaskGroupPanelWidthPx':
-    case 'setTaskGroupPanelWidthFixed':
-    case 'setTimeOfDayVisible':
-      return false
-    // Trap: FR-031 splits a fit into CM-71 (no step) then CM-72 (a step); swapping or merging
-    // them makes an undo rewind the zoom against UN-8.
-    case 'setZoom':
-    case 'setScrollPosition':
-    case 'fitScheduleToScreen':
-      return false
-    default:
-      return true
-  }
-}
+type EditSettingsCommand = Extract<DocumentCommand, { readonly type: 'editDocumentSettings' }>
+
+type SettingsKey = keyof DocumentSettings
 
 // Spec: T-027, UN-7, UN-8, UN-16
-// Trap: never list a column the history owns; keeping it would silently undo the undo.
+// Trap: never list a key the history owns; keeping it would silently undo the undo.
+const KEYS_OUTSIDE_HISTORY: readonly SettingsKey[] = [
+  'scheduleCanvasElements',
+  'isTimeOfDayVisible',
+  'taskGroupPanelWidthPx',
+  'isTaskGroupPanelWidthFixed',
+  'dayWidthPx',
+  'scrollPosition',
+]
+
+const VIEW_PLACE_KEYS: readonly SettingsKey[] = ['dayWidthPx', 'scrollPosition']
+
 /** @purity pure */
-function columnsOutsideHistory(current: DocumentSettings): Partial<DocumentSettings> {
-  return {
-    isPlanVisible: current.isPlanVisible,
-    isActualVisible: current.isActualVisible,
-    isAssigneeVisible: current.isAssigneeVisible,
-    isPercentCompleteVisible: current.isPercentCompleteVisible,
-    isDependencyVisible: current.isDependencyVisible,
-    isProgressMarkerVisible: current.isProgressMarkerVisible,
-    isProgressLineVisible: current.isProgressLineVisible,
-    isDateGridLinesVisible: current.isDateGridLinesVisible,
-    isGroupGridLinesVisible: current.isGroupGridLinesVisible,
-    isBaselineVisible: current.isBaselineVisible,
-    isPlanDatesVisible: current.isPlanDatesVisible,
-    isTimeOfDayVisible: current.isTimeOfDayVisible,
+function writesOnly(command: EditSettingsCommand, keys: readonly SettingsKey[]): boolean {
+  const set = command.set ?? {}
+  const isOnlyRatio = set.verticalZoom === undefined || Object.keys(set.verticalZoom).every((key) => key === 'ratio')
+  const setKeys = (Object.keys(set) as SettingsKey[]).filter((key) => key !== 'verticalZoom')
+  return isOnlyRatio && setKeys.every((key) => keys.includes(key)) && command.clear === undefined
+}
 
-    taskGroupPanelWidthPx: current.taskGroupPanelWidthPx,
-    isTaskGroupPanelWidthFixed: current.isTaskGroupPanelWidthFixed,
-
-    zoomX: current.zoomX,
-    zoomY: current.zoomY,
-    scrollDate: current.scrollDate,
-    scrollTaskGroupId: current.scrollTaskGroupId,
-    scrollDateFraction: current.scrollDateFraction,
-    scrollTaskGroupFraction: current.scrollTaskGroupFraction,
-  }
+// Spec: T-027, AG-10
+// Trap: change with KEYS_OUTSIDE_HISTORY; FR-031's zoomToFit (no step) and CM-72 (a step) stay apart (UN-8).
+/** @purity pure */
+function isUndoable(command: DocumentCommand): boolean {
+  if (command.type === 'zoomToFit') return false
+  return command.type !== 'editDocumentSettings' || !writesOnly(command, KEYS_OUTSIDE_HISTORY)
 }
 
 // Spec: T-290, FR-100
-// Why: the very restored document when no column outside the history moved, so the shell can tell
-// by reference that an undo or a redo is back at the saved document (isBackToSavedDocument).
+// Why: the very restored document when nothing outside the history moved, so isBackToSavedDocument holds.
 /** @purity pure */
 function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document): HeldDocument {
-  const kept = columnsOutsideHistory(leaving.documentSettings)
-  const settings: Partial<DocumentSettings> = restored.document.documentSettings
-  const keys = Object.keys(kept) as (keyof DocumentSettings)[]
-  if (keys.every((key) => Object.is(settings[key], kept[key]))) return restored
-  return {
-    document: {
-      ...restored.document,
-      documentSettings: { ...restored.document.documentSettings, ...kept },
-    },
-    history: restored.history,
+  const kept = settingsOf(leaving)
+  const held = settingsOf(restored.document)
+  const isRatioKept = Object.is(held.verticalZoom?.ratio, kept.verticalZoom?.ratio)
+  if (isRatioKept && KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held[key], kept[key]))) return restored
+  let settings = KEYS_OUTSIDE_HISTORY.reduce<DocumentSettings>((row, key) => withOptional(row, key, kept[key]), held)
+  if (!isRatioKept) {
+    const zoom = withOptional(held.verticalZoom ?? {}, 'ratio', kept.verticalZoom?.ratio)
+    settings = withOptional(settings, 'verticalZoom', Object.keys(zoom).length === 0 ? undefined : zoom)
   }
+  return { document: { ...restored.document, documentSettings: settings }, history: restored.history }
+}
+
+// Spec: AT-128, AT-224, AT-225
+/** @purity pure */
+function editorOf(editedBy: string): Editor {
+  return editedBy === 'user' ? { type: 'user' } : { type: 'agent', name: editedBy }
+}
+
+// Spec: AT-172, AT-128
+const NO_STAMP: DocumentStamp = { lastEditedBy: { type: 'user' } }
+
+/** @purity pure */
+function stampOf(document: Document): DocumentStamp {
+  return document.documentStamp ?? NO_STAMP
 }
 
 /** @purity pure */
@@ -159,16 +155,17 @@ function stepSizeBytes(document: Document): number {
 }
 
 // Spec: T-050, CM-27
-// Trap: on the command road only CM-27 can leave no task group, so a batch that does carries this id.
+// Why: only CM-27 can leave no task group, and it carries no fresh id: the made one takes the last deleted id.
 /** @purity pure */
 function freshRowIdOf(commands: readonly DocumentCommand[]): string | null {
+  let fresh: string | null = null
   for (const command of commands) {
-    if (command.kind === 'deleteTaskGroup') return command.newTaskGroupId
+    if (command.type === 'deleteTaskGroup') fresh = command.taskGroupId
   }
-  return null
+  return fresh
 }
 
-// Spec: T-050, FR-004
+// Spec: T-050, FR-004, CM-27
 // Trap: a non-empty document must come back as the same reference; WS-6 replaces one reference.
 /** @purity pure */
 function documentHoldingOneTaskGroup(
@@ -176,43 +173,32 @@ function documentHoldingOneTaskGroup(
   defaultTaskGroupName: string,
   freshRowId: string | null,
 ): Document {
-  if (document.schedule.taskGroups.length > 0 || freshRowId === null) return document
-  const taskGroup: TaskGroup = {
-    id: freshRowId,
-    parentId: null,
-    name: defaultTaskGroupName,
-    derivedFromTaskUid: null,
-    order: 0,
-    // Why: the one task group T-050 leaves stands open whatever emptied the task groups, as a CM-26 task group does (AT-153).
-    treeState: 'temporarilyExpanded',
-    editPermission: null,
-    color: null,
-    minHeightPx: null,
-  }
-  return { ...document, schedule: { ...document.schedule, taskGroups: [taskGroup] } }
+  if ((document.scheduleData.taskGroups ?? []).length > 0 || freshRowId === null) return document
+  // Temporary: CR-851 showMode: alpha stood it open; no showMode for now. Until: JDG-3662..3685 are implemented.
+  const taskGroup: TaskGroup = { id: freshRowId, name: defaultTaskGroupName, siblingIndex: 0 }
+  return withScheduleData(document, { taskGroups: [taskGroup] })
 }
 
 // Spec: FR-063
 /** @purity pure */
 function hasUpdatedScheduleGroup(before: Document, after: Document): boolean {
-  return before.schedule !== after.schedule
+  return before.scheduleData !== after.scheduleData
 }
 
 // Spec: AG-2, T-230
-// Trap: match the held stamp, never the incoming document's; that would refuse every replacement.
+// Trap: match the held stamp, never the incoming document's; null asks no check, undefined matches no stamp.
 /** @purity pure */
-function refusalOfStamp(declared: DocumentStamp | null, current: DocumentStamp): StampRefusal | null {
+function refusalOfStamp(declared: DocumentStamp | null | undefined, current: DocumentStamp | undefined): StampRefusal | null {
   if (declared === null) return null
-  return isStampMatched(declared, current) ? null : { step: 'WS-1', reason: 'staleStamp' }
+  const isMatched = declared === undefined || current === undefined ? declared === current : isStampMatched(declared, current)
+  return isMatched ? null : { step: 'WS-1', reason: 'staleStamp' }
 }
-
-// Spec: WS-2, UN-8
-const VIEW_ONLY_KINDS: readonly DocumentCommand['kind'][] = ['setZoom', 'setScrollPosition', 'fitScheduleToScreen']
 
 // Spec: WS-2, UN-8, MH-4
 /** @purity pure */
 function isViewOnly(commands: readonly DocumentCommand[]): boolean {
-  return commands.length > 0 && commands.every((command) => VIEW_ONLY_KINDS.includes(command.kind))
+  return commands.length > 0 && commands.every((command) =>
+    command.type === 'zoomToFit' || (command.type === 'editDocumentSettings' && writesOnly(command, VIEW_PLACE_KEYS)))
 }
 
 // Spec: AG-9, WS-2, NT-7, RS-74
@@ -268,7 +254,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
       ? input.history
       : historyWithStep(
           input.history,
-          { document: input.document, commands: recorded.map((one) => one.kind), editedBy: input.editedBy },
+          { document: input.document, commands: recorded.map((one) => one.type), editedBy: input.editedBy },
           stepSizeBytes(input.document),
           input.historyLimits,
         )
@@ -279,8 +265,8 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
       ? settled
       : {
           ...settled,
-          documentStamp: advancedStamp(settled.documentStamp, input.editedBy, input.updatedAt, {
-            hasUpdatedSchedule,
+          documentStamp: advancedStamp(stampOf(settled), editorOf(input.editedBy), input.updatedAt, {
+            isScheduleDataUpdated: hasUpdatedSchedule,
           }),
         }
 
@@ -322,7 +308,7 @@ export type ReplacementCall =
 
 export interface ReplacementInput {
   readonly held: HeldDocument
-  readonly expectedStamp: DocumentStamp | null
+  readonly expectedStamp: DocumentStamp | null | undefined
   readonly moment: WriteMoment
   readonly call: ReplacementCall
   readonly defaultTaskGroupName: string
@@ -353,7 +339,7 @@ export type ReplacementPlan =
 // Trap: compare for equality, never order; an undo restores an older stamp.
 /** @purity pure */
 function hasUpdatedScheduleBetween(outgoing: Document, incoming: Document): boolean {
-  return outgoing.documentStamp.scheduleUpdatedAt !== incoming.documentStamp.scheduleUpdatedAt
+  return outgoing.documentStamp?.scheduleDataUpdatedAt !== incoming.documentStamp?.scheduleDataUpdatedAt
 }
 
 /** @purity pure */
@@ -372,7 +358,7 @@ function replacementSettled(
 /** @purity pure */
 function startedAfresh(outgoing: Document, call: Extract<ReplacementCall, { readonly row: 'RD-7' }>): Document {
   const hasUpdatedSchedule = hasUpdatedScheduleGroup(outgoing, call.document)
-  const documentStamp = advancedStamp(call.document.documentStamp, call.editedBy, call.updatedAt, { hasUpdatedSchedule })
+  const documentStamp = advancedStamp(stampOf(call.document), editorOf(call.editedBy), call.updatedAt, { isScheduleDataUpdated: hasUpdatedSchedule })
   return { ...call.document, documentStamp }
 }
 
@@ -443,10 +429,10 @@ export function planDocumentReplacement(input: ReplacementInput): ReplacementPla
       const document: Document = {
         ...outcome.document,
         documentStamp: advancedStamp(
-          outcome.document.documentStamp,
-          call.editedBy,
+          stampOf(outcome.document),
+          editorOf(call.editedBy),
           call.updatedAt,
-          { hasUpdatedSchedule: hasUpdatedScheduleGroup(held.document, outcome.document) },
+          { isScheduleDataUpdated: hasUpdatedScheduleGroup(held.document, outcome.document) },
         ),
       }
       return replacementSettled(held, { document, history }, input)

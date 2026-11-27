@@ -173,7 +173,7 @@ function documentOver(parts: CalendarParts, project: Record<string, unknown> = {
 }
 
 function applied(document: Document, command: { workingTimes?: readonly WorkingTime[]; workingDayTypes?: readonly number[]; exceptions?: readonly ReturnType<typeof exceptionOf>[] }) {
-  const result = editCalendar(document, { kind: 'setCalendar', ...command })
+  const result = editCalendar(document, { kind: 'replaceCalendarRules', ...command })
   if (!result.ok) throw new Error(`premise: CM-39 was refused: ${JSON.stringify(result.refusals)}`)
   return result
 }
@@ -274,7 +274,7 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     ['one span that ends at 24:00', spansOf(['16:00', '00:00'])],
     ['one span', spansOf(['08:00', '17:00'])],
   ])('takes %s', (_name, workingTimes) => {
-    expect(editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'setCalendar', workingTimes }).ok).toBe(true)
+    expect(editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'replaceCalendarRules', workingTimes }).ok).toBe(true)
   })
 
   it.each([
@@ -283,18 +283,18 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     ['a span as long as no time', spansOf(['08:00', '08:00'])],
     ['two spans that overlap', spansOf(['08:00', '13:00'], ['12:00', '17:00'])],
   ])('refuses %s by IV-24 and changes nothing', (_name, workingTimes) => {
-    const result = editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'setCalendar', workingTimes })
+    const result = editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'replaceCalendarRules', workingTimes })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.refusals.map((one) => one.rule)).toContain('IV-24')
   })
 
   it('refuses a calendar that would work no weekday at all, and tells which tasks it recounted when it works', () => {
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS })
-    expect(editCalendar(before, { kind: 'setCalendar', workingDayTypes: [] }).ok).toBe(false)
+    expect(editCalendar(before, { kind: 'replaceCalendarRules', workingDayTypes: [] }).ok).toBe(false)
   })
 
   it('refuses a set with no span: one working set is 1 to 5 spans', () => {
-    const result = editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'setCalendar', workingTimes: [] })
+    const result = editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'replaceCalendarRules', workingTimes: [] })
     expect(result.ok).toBe(false)
   })
 })

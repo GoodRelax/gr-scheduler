@@ -3,7 +3,7 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { dayOf, textOfDayStart, type Schedule } from '../../entity/document-model/schedule/schedule'
+import { dayOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   fitZoom,
   fixedFitSpanOf,
@@ -17,14 +17,11 @@ import {
 import { drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   SETTINGS_CONSTANTS,
+  SETTINGS_DEFAULTS,
   type DocumentSettings,
   type DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import {
-  levelZeroWritesFor,
-  treeStateWritesFor,
-  type DocumentCommand,
-} from '../../use-case/edit-document/edit-document'
+import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import {
   CONSUMED_ELSEWHERE,
   NOT_STORED_HOUR_WIDTH_CEILING,
@@ -41,19 +38,41 @@ import {
   type InputContext,
   type ScrollAnchor,
   type TranslatedInput,
+  dayTextOf,
+  heldScrollAnchorOf,
+  scrollPositionOf,
+  scrollPositionWrite,
+  settingOr,
+  settingsOf,
 } from './input-command-translator'
+
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
+const DEFAULT_VERTICAL_ZOOM = SETTINGS_DEFAULTS['verticalZoom.ratio'] as number
+
+/** @purity pure */
+export function storedZoomOf(settings: DocumentSettings): { readonly x: number; readonly y: number } {
+  return {
+    x: settingOr(settings, 'dayWidthPx') / DAY_WIDTH_AT_ZOOM_ONE,
+    y: settings.verticalZoom?.ratio ?? DEFAULT_VERTICAL_ZOOM,
+  }
+}
+
+/** @purity pure */
+export function settingsAtZoom(settings: DocumentSettings, zoomX: number | null, zoomY: number | null): DocumentSettings {
+  const atX = zoomX === null ? settings : { ...settings, dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE }
+  return zoomY === null ? atX : { ...atX, verticalZoom: { ...settings.verticalZoom, ratio: zoomY } }
+}
+
+/** @purity pure */
+export function zoomSetOf(zoomX: number, zoomY: number): DocumentCommand {
+  return { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: zoomY } } }
+}
 
 // Spec: FR-031, FR-055, HF-8, CM-72, CM-86, T-328
 /** @purity pure */
 export function fitWrites(context: InputContext): readonly (readonly DocumentCommand[])[] {
-  const levelZeroTreeState = context.document.documentSettings.levelZeroTreeState
-  return [
-    [fitCommand(context)],
-    [
-      { kind: 'resetTaskGroupTreeStates' },
-      ...levelZeroWritesFor(levelZeroTreeState, { type: 'fitPressed' }),
-    ],
-  ]
+  // Temporary: CR-851 showMode: JDG-3667..3669 (fit depth, S-418 gone). Until: the showMode seat lands it.
+  return [[fitCommand(context)], [{ type: 'setTaskGroupShowModesToAutomaticExceptHidden' }]]
 }
 
 // Spec: FR-031, FR-018, T-328, ZE-2, ZE-4
@@ -64,7 +83,8 @@ function verticalZoomShrinkWrites(
 ): TranslatedInput {
   return changedInOrder([
     zoom,
-    treeStateWritesFor(context.document.schedule, { type: 'verticalZoomShrinkPressed' }),
+    // Temporary: CR-851 showMode: JDG-3662..3685. Until: the showMode seat lands it.
+    showModeWritesFor(context.document.scheduleData, { type: 'verticalZoomShrinkPressed' }),
   ])
 }
 
@@ -92,7 +112,7 @@ const HOURS_PER_DAY = 24
 export function zoomXCeiling(context: InputContext, isTimeOfDayVisible: boolean): number | null {
   if (isTimeOfDayVisible) return (HOURS_PER_DAY * NOT_STORED_HOUR_WIDTH_CEILING['S-579']) / SETTINGS_CONSTANTS.pxPerDayAt1x
   const width = context.regions.taskGroupArea.width
-  const pxPerDayAt1x = drawnSettingsOf(context.document.documentSettings).pxPerDayAt1x
+  const pxPerDayAt1x = drawnSettingsOf(settingsOf(context.document)).pxPerDayAt1x
   const ceiling = width / (NOT_STORED_VISIBLE_DAY_FLOOR['S-229'] * pxPerDayAt1x)
   if (!Number.isFinite(ceiling) || ceiling <= 0) return null
   return ceiling
@@ -118,9 +138,9 @@ function verticalAxisReadingOf(
   measuredWith: DocumentSettings,
   zoomY: number,
 ): { readonly planHeight: number; readonly depthLimit: number } {
-  const drawn = drawnSettingsOf({ ...measuredWith, zoomY })
+  const drawn = drawnSettingsOf(settingsAtZoom(measuredWith, null, zoomY))
   return {
-    planHeight: Math.max(drawn.actualMin / drawn.actualOfPlan, drawn.basePlanHeight * drawn.zoomY),
+    planHeight: Math.max(drawn.actualMin / drawn.actualOfPlan, drawn.basePlanHeight * zoomY),
     depthLimit: groupDepthLimit(drawn),
   }
 }
@@ -131,7 +151,7 @@ function measuredAtScreenZoomX(
   context: InputContext,
   on: { readonly x: number; readonly y: number },
 ): DocumentSettings {
-  return { ...context.document.documentSettings, zoomX: on.x }
+  return settingsAtZoom(settingsOf(context.document), on.x, null)
 }
 
 // Spec: ZE-1, FR-094, FR-018, S-76
@@ -238,12 +258,12 @@ export function zoomEntranceEndsOf(context: InputContext): ZoomEntranceEnds {
 
 // Spec: ST-7
 /** @purity pure */
-function mayStopAtStackCap(schedule: Schedule, drawn: DrawnSettings): boolean {
+function mayStopAtStackCap(schedule: ScheduleData, drawn: DrawnSettings): boolean {
   const members = new Map<string, number>()
-  for (const one of schedule.taskGroupMembers) {
-    const count = (members.get(one.taskGroupId) ?? 0) + 1
+  for (const one of schedule.tasks ?? []) {
+    const count = (members.get(one.grs.taskGroupId) ?? 0) + 1
     if (count > drawn.stackSafetyCap) return true
-    members.set(one.taskGroupId, count)
+    members.set(one.grs.taskGroupId, count)
   }
   return false
 }
@@ -253,7 +273,7 @@ function mayStopAtStackCap(schedule: Schedule, drawn: DrawnSettings): boolean {
 /** @purity pure */
 function deepestFloorZoomYOf(context: InputContext, measuredWith: DocumentSettings): number | null {
   const top = floorZoomYOf(measuredWith)
-  if (top === null || mayStopAtStackCap(context.document.schedule, drawnSettingsOf(measuredWith))) return null
+  if (top === null || mayStopAtStackCap(context.document.scheduleData, drawnSettingsOf(measuredWith))) return null
   return top
 }
 
@@ -274,7 +294,7 @@ function tallestBandAtZoomY(
   drawnZoomX: number,
   height: number,
 ): (zoomY: number) => boolean {
-  const measuredWith = { ...context.document.documentSettings, zoomX: drawnZoomX }
+  const measuredWith = settingsAtZoom(settingsOf(context.document), drawnZoomX, null)
   const asked = new Map<string, number>()
   /** @purity non-pure */
   const tallestAt = (zoomY: number): number => {
@@ -370,7 +390,7 @@ function zoomTimesFrom(
 ): number {
   if (axis === 'y') return zoomYWithinCeiling(context, on.x, on.y * factor)
   const stepped = on.x * factor
-  const ceiling = zoomXCeiling(context, context.document.documentSettings.isTimeOfDayVisible)
+  const ceiling = zoomXCeiling(context, settingOr(settingsOf(context.document), 'isTimeOfDayVisible'))
   return ceiling === null ? stepped : Math.min(stepped, ceiling)
 }
 
@@ -389,11 +409,7 @@ function zoomCommand(
   zoomY: number | null,
 ): DocumentCommand {
   const on = zoomOnScreen(context)
-  return {
-    kind: 'setZoom',
-    zoomX: zoomX === null ? on.x : zoomX,
-    zoomY: zoomY === null ? on.y : zoomY,
-  }
+  return zoomSetOf(zoomX === null ? on.x : zoomX, zoomY === null ? on.y : zoomY)
 }
 
 // Trap: viewSettings in view-place.ts writes the same base half of OP-10's condition;
@@ -401,31 +417,23 @@ function zoomCommand(
 // Spec: OP-10
 /** @purity pure */
 export function isPlaceNamed(
-  schedule: Schedule,
+  schedule: ScheduleData,
   scrollDate: string | null,
   scrollTaskGroupId: string | null,
 ): boolean {
   if (scrollDate === null) return false
-  return schedule.taskGroups.some((one) => one.id === scrollTaskGroupId)
+  return (schedule.taskGroups ?? []).some((one) => one.id === scrollTaskGroupId)
 }
 
 // Spec: OP-10
 /** @purity pure */
 function placeSeated(context: InputContext): readonly DocumentCommand[] {
-  const schedule = context.document.schedule
-  const settings = context.document.documentSettings
-  if (isPlaceNamed(schedule, settings.scrollDate, settings.scrollTaskGroupId)) return []
+  const schedule = context.document.scheduleData
+  const held = heldScrollAnchorOf(settingsOf(context.document))
+  if (isPlaceNamed(schedule, held.scrollDate, held.scrollTaskGroupId)) return []
   const at = scrolledAnchor(context, 0, 0)
   if (!isPlaceNamed(schedule, at.scrollDate, at.scrollTaskGroupId)) return []
-  return [
-    {
-      kind: 'setScrollPosition',
-      scrollDate: at.scrollDate,
-      scrollDateFraction: at.scrollDateFraction,
-      scrollTaskGroupId: at.scrollTaskGroupId,
-      scrollTaskGroupFraction: at.scrollTaskGroupFraction,
-    },
-  ]
+  return [scrollPositionWrite(at)]
 }
 
 /** @purity pure */
@@ -467,7 +475,6 @@ export function topEdgeIn(
   return first === undefined ? null : first.y
 }
 
-// Spec: S-75, S-76
 /** @purity pure */
 function zoomWithinBounds(context: InputContext, value: number): number {
   return Math.max(context.zoomMin, Math.min(context.zoomMax, value))
@@ -503,14 +510,10 @@ function taskGroupHeldStill(
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
   // Trap: lay the candidate out at the new zoomX too: lanes follow horizontal overlap (ST-2, ST-3).
   const after = taskGroupPlacesAtZoomY(
-    context.document.schedule,
+    context.document.scheduleData,
     {
-      ...context.document.documentSettings,
-      zoomX: zoomX === null ? on.x : zoomWithinBounds(context, zoomX),
-      scrollDate: seat.scrollDate,
-      scrollDateFraction: seat.scrollDateFraction,
-      scrollTaskGroupId: seat.scrollTaskGroupId,
-      scrollTaskGroupFraction: seat.scrollTaskGroupFraction,
+      ...settingsAtZoom(settingsOf(context.document), zoomX === null ? on.x : zoomWithinBounds(context, zoomX), null),
+      scrollPosition: scrollPositionOf(seat),
     },
     context.regions,
     willBe,
@@ -537,17 +540,16 @@ function placeHeldStill(
   const seat = scrolledAnchor(context, 0, 0)
   const heldDay = day ?? seat
   const heldTaskGroup = row ?? seat
-  const to = {
-    kind: 'setScrollPosition',
+  const to: ScrollAnchor = {
     scrollDate: heldDay.scrollDate,
     scrollDateFraction: heldDay.scrollDateFraction,
     scrollTaskGroupId: heldTaskGroup.scrollTaskGroupId,
     scrollTaskGroupFraction: heldTaskGroup.scrollTaskGroupFraction,
-  } as const
-  if (!isPlaceNamed(context.document.schedule, to.scrollDate, to.scrollTaskGroupId)) {
+  }
+  if (!isPlaceNamed(context.document.scheduleData, to.scrollDate, to.scrollTaskGroupId)) {
     return placeSeated(context)
   }
-  return isScrollPositionInForce(context, to) ? [] : [to]
+  return isScrollPositionInForce(context, to) ? [] : [scrollPositionWrite(to)]
 }
 
 // Spec: FR-016
@@ -571,14 +573,17 @@ export function zoomWrites(
   ]
 }
 
-// Trap: CM-72 (resetTaskGroupTreeStates) writes the same predicate; change both together.
-// Spec: HF-8, CM-72
+// Trap: setTaskGroupShowModesToAutomaticExceptHidden writes the same predicate; change both together.
 /** @purity pure */
-function treeStatesReset(schedule: Schedule): Schedule {
+function showModesReset(schedule: ScheduleData): ScheduleData {
+  const taskGroups = schedule.taskGroups
+  if (taskGroups === undefined) return schedule
   return {
     ...schedule,
-    taskGroups: schedule.taskGroups.map((one) =>
-      one.treeState === 'hidden' || one.treeState === 'auto' ? one : { ...one, treeState: 'auto' },
+    taskGroups: taskGroups.map((one) =>
+      one.showMode === undefined || one.showMode === 'hidden' || one.showMode === 'automatic'
+        ? one
+        : { ...one, showMode: 'automatic' },
     ),
   }
 }
@@ -587,9 +592,11 @@ function treeStatesReset(schedule: Schedule): Schedule {
 // Why: with no stored date the fit has no origin day and places no left edge; any date measures alike.
 /** @purity pure */
 function datedSettings(context: InputContext): DocumentSettings {
-  const settings = context.document.documentSettings
-  if (dayOf(settings.scrollDate) !== null) return settings
-  return { ...settings, scrollDate: scrolledAnchor(context, 0, 0).scrollDate ?? context.today }
+  const settings = settingsOf(context.document)
+  const held = heldScrollAnchorOf(settings)
+  if (dayOf(held.scrollDate) !== null) return settings
+  const scrollDate = scrolledAnchor(context, 0, 0).scrollDate ?? context.today
+  return { ...settings, scrollPosition: scrollPositionOf({ ...held, scrollDate }) }
 }
 
 // Trap: keep the discard out of fitZoom: viewSettings in view-place.ts shares it; HF-8 forbids it at startup.
@@ -597,14 +604,13 @@ function datedSettings(context: InputContext): DocumentSettings {
 // Spec: FR-055, HF-8, TV-1, S-418
 /** @purity pure */
 function fittedNow(context: InputContext, shownTaskUids: ReadonlySet<number> | null = null) {
-  const settings: DocumentSettings = { ...datedSettings(context), levelZeroTreeState: 'auto' }
-  return fitOf(context, treeStatesReset(context.document.schedule), settings, shownTaskUids)
+  return fitOf(context, showModesReset(context.document.scheduleData), datedSettings(context), shownTaskUids)
 }
 
 /** @purity pure */
 function fitOf(
   context: InputContext,
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   shownTaskUids: ReadonlySet<number> | null,
 ) {
@@ -615,29 +621,27 @@ function fitOf(
 // Spec: OP-10, FR-055
 /** @purity pure */
 export function zoomOnScreen(context: InputContext): { readonly x: number; readonly y: number } {
-  const settings = context.document.documentSettings
+  const settings = settingsOf(context.document)
   // Trap: keep ?? and not === true: an absent flag falls back to OP-10's base half.
+  const held = heldScrollAnchorOf(settings)
   const atStoredZoom =
-    context.isPictureAtStoredZoom ??
-    isPlaceNamed(context.document.schedule, settings.scrollDate, settings.scrollTaskGroupId)
-  if (atStoredZoom) {
-    return { x: settings.zoomX, y: settings.zoomY }
-  }
+    context.isPictureAtStoredZoom ?? isPlaceNamed(context.document.scheduleData, held.scrollDate, held.scrollTaskGroupId)
+  if (atStoredZoom) return storedZoomOf(settings)
   const fitted = fittedAsDrawn(context)
-  return { x: fitted.zoomX, y: fitted.zoomY }
+  return { x: fitted.dayWidthPx / DAY_WIDTH_AT_ZOOM_ONE, y: fitted.verticalZoomRatio }
 }
 
 // Trap: keep the folds as viewSettings in view-place.ts drew them; only the asked fit discards (HF-8).
 /** @purity pure */
 function fittedAsDrawn(context: InputContext) {
-  return fitOf(context, context.document.schedule, datedSettings(context), null)
+  return fitOf(context, context.document.scheduleData, datedSettings(context), null)
 }
 
 // Spec: FR-046, IC-44
 /** @purity pure */
 export function statusLineWrites(context: InputContext): readonly DocumentCommand[] {
-  if (context.document.schedule.project.statusDate !== null) return [{ kind: 'clearStatusDate' }]
-  return [{ kind: 'setStatusDate', statusDate: context.today }, ...statusLineCentered(context, context.today)]
+  if (context.document.scheduleData.project?.statusDate !== undefined) return [{ type: 'editProject', clear: ['/statusDate'] }]
+  return [{ type: 'editProject', set: { statusDate: context.today } }, ...statusLineCentered(context, context.today)]
 }
 
 // Why: a picture drawn at the fit stores no zoom; a place written alone moves the next picture to the stored zoom (DFC-2410).
@@ -648,8 +652,8 @@ export function unstoredZoomWrites(context: InputContext): readonly DocumentComm
 
 /** @purity pure */
 export function isPlaceSeatedIn(context: InputContext): boolean {
-  const held = context.document.documentSettings
-  return isPlaceNamed(context.document.schedule, held.scrollDate, held.scrollTaskGroupId)
+  const held = heldScrollAnchorOf(settingsOf(context.document))
+  return isPlaceNamed(context.document.scheduleData, held.scrollDate, held.scrollTaskGroupId)
 }
 
 // Spec: FR-046, OP-10
@@ -659,48 +663,53 @@ export function statusLineCentered(context: InputContext, date: string): readonl
   if (day === null) return []
   const area = context.regions.taskGroupArea
   const onDay = dayAnchorAt(context, xFromDay(context.layout, day) - area.width / 2)
-  const rows = isPlaceSeatedIn(context) ? context.document.documentSettings : scrolledAnchor(context, 0, 0)
-  const to = {
-    kind: 'setScrollPosition',
+  const rows = isPlaceSeatedIn(context) ? heldScrollAnchorOf(settingsOf(context.document)) : scrolledAnchor(context, 0, 0)
+  const to: ScrollAnchor = {
     scrollDate: onDay.scrollDate,
     scrollDateFraction: onDay.scrollDateFraction,
     scrollTaskGroupId: rows.scrollTaskGroupId,
     scrollTaskGroupFraction: rows.scrollTaskGroupFraction,
-  } as const
+  }
   const zoom = unstoredZoomWrites(context)
-  if (zoom.length > 0) return [...zoom, to]
-  return isScrollPositionInForce(context, to) ? [] : [to]
+  if (zoom.length > 0) return [...zoom, scrollPositionWrite(to)]
+  return isScrollPositionInForce(context, to) ? [] : [scrollPositionWrite(to)]
 }
 
 // Spec: SK-18, FR-055
 /** @purity pure */
 function fitCommand(context: InputContext): DocumentCommand {
-  const schedule = context.document.schedule
+  const schedule = context.document.scheduleData
   const fitted = fittedNow(context, context.layout.shownTaskUids ?? null)
+  const fittedPlace = heldScrollAnchorOf({ scrollPosition: fitted.scrollPosition })
   const at = scrolledAnchor(context, 0, 0)
   const place =
-    isPlaceNamed(schedule, fitted.scrollDate, fitted.scrollTaskGroupId) ||
+    isPlaceNamed(schedule, fittedPlace.scrollDate, fittedPlace.scrollTaskGroupId) ||
     !isPlaceNamed(schedule, at.scrollDate, at.scrollTaskGroupId)
-      ? fitted
+      ? fittedPlace
       : at
   const fixed = fixedSpanAcrossOf(context)
-  return {
-    kind: 'fitScheduleToScreen',
-    zoomX: fixed?.zoomX ?? fitted.zoomX,
-    zoomY: fitted.zoomY,
+  const placed: ScrollAnchor = {
     scrollDate: fixed?.scrollDate ?? place.scrollDate,
     scrollTaskGroupId: place.scrollTaskGroupId,
     scrollDateFraction: fixed === null ? place.scrollDateFraction : 0,
     scrollTaskGroupFraction: 0,
+  }
+  return {
+    type: 'editDocumentSettings',
+    set: {
+      dayWidthPx: fixed === null ? fitted.dayWidthPx : fixed.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
+      verticalZoom: { ratio: fitted.verticalZoomRatio, automaticallyShownDepth: fitted.automaticallyShownDepth },
+      scrollPosition: scrollPositionOf(placed),
+    },
   }
 }
 
 // Spec: FX-3, FX-1, S-75
 /** @purity pure */
 function fixedSpanAcrossOf(context: InputContext): { readonly zoomX: number; readonly scrollDate: string } | null {
-  const settings = context.document.documentSettings
+  const settings = settingsOf(context.document)
   const span = fixedFitSpanOf(settings)
   if (span === null) return null
   const zoomX = context.regions.taskGroupArea.width / span.days / drawnSettingsOf(settings).pxPerDayAt1x
-  return { zoomX: Math.max(context.zoomMin, Math.min(context.zoomMax, zoomX)), scrollDate: textOfDayStart(span.start) }
+  return { zoomX: Math.max(context.zoomMin, Math.min(context.zoomMax, zoomX)), scrollDate: dayTextOf(span.start) }
 }

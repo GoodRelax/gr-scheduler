@@ -3,8 +3,12 @@
 // @component SvgRenderer, layer Adapter (table T-062)
 // @purity    pure
 
-import { SETTINGS_CONSTANTS, type DrawnSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import {
+  SETTINGS_CONSTANTS,
+  isCanvasElementVisible,
+  type DrawnSettings,
+} from '../../entity/document-model/document-settings/document-settings'
+import type { TaskStyle } from '../../entity/document-model/schedule/schedule'
 import type { Hit } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
   arrowHeadOf,
@@ -53,7 +57,7 @@ export interface TaskFiguresInput {
   readonly themed: (specTableRowId: string) => string
   readonly chosen: ChosenColor
   readonly placedOf: ReadonlyMap<number, Placed>
-  readonly visualOf: ReadonlyMap<number, Schedule['taskVisuals'][number]>
+  readonly visualOf: ReadonlyMap<number, TaskStyle>
   readonly selected: ReadonlySet<number>
   readonly selectedLinks: ReadonlySet<string>
   readonly landingLink: string | null
@@ -588,19 +592,19 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
       ;(isPinnedTask ? deadlinePartsPinned : deadlineParts).push(deadlineSvg(deadline, themed, `${taskKey}-deadline`))
     }
     if (placed !== undefined && isCulled(barBoxOf(placed), input)) continue
-    const outline = chosen(visual?.strokeColor ?? null, 'outline')
+    const outline = chosen(visual?.stroke?.color, 'outline')
     // Why: the width the layout laid the task with (VG-5); a task it did not place draws S-39, as BL-3 does.
     const outlineWidth = placed?.outlineWidth ?? settings.planStroke
     const plan = paintOf(
       outline,
-      chosen(visual?.fillColor ?? null, 'fill'),
+      chosen(visual?.fill?.color, 'fill'),
       themed('S-156'),
       themed('S-155'),
       outlineWidth,
     )
     const actual = paintOf(
       outline,
-      chosen(visual?.fillColor ?? null, 'actual'),
+      chosen(visual?.fill?.color, 'actual'),
       themed('S-158'),
       themed('S-157'),
       outlineWidth,
@@ -656,7 +660,7 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
         )
       }
     }
-    if (task.marker !== null && settings.isProgressMarkerVisible) {
+    if (task.marker !== null && isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')) {
       ;(isPinnedTask ? markerPartsPinned : markerParts).push(
         markerSvg(
           task.marker,
@@ -840,7 +844,7 @@ export function dependencyLinkParts(input: DependencyLinksInput): DependencyLink
   const { geometry, settings, themed } = input
   const linkParts: string[] = []
   const pinnedLinkParts: string[] = []
-  if (!settings.isDependencyVisible || geometry.dependencies.length === 0) {
+  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || geometry.dependencies.length === 0) {
     return { defsParts: [], linkParts, pinnedLinkParts }
   }
   const haloWidth = settings.dependencyWidth * NOT_STORED_DEPENDENCY_SIZES['S-224']

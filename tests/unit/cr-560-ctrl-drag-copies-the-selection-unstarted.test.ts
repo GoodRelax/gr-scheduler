@@ -122,7 +122,7 @@ describe('CR-560 premises: the clauses read this way', () => {
     expect(line).toContain('`pasteTasks`')
     expect(line).toContain('`Ctrl` ドラッグのコピーは載せ方も運ぶ（`FR-033` の 表 T-308 の `CY-5` ・ `CY-6`）')
     expect(line).toContain('`shiftMinutes`: `integer` —— コピーをずらす量（分、符号付き')
-    expect(line).toContain('`taskGroupIdOf`: `integer` から `string` への対応')
+    expect(line).toContain('`taskGroupIdBySourceTaskUid`: `integer` から `string` への対応')
   })
 
   // Why: CR-785 moved MK-15 from the rows the help shows to the rows that are known by touching; CR-850 then retired MK-17 from that list.
@@ -888,7 +888,7 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
         LIMITS,
         'Task group',
       )
-      expect(result.ok ? 'ok' : JSON.stringify(result.refusals), `task group ${row}`).toBe('ok')
+      expect(result.ok ? 'isAccepted' : JSON.stringify(result.refusals), `task group ${row}`).toBe('isAccepted')
       if (!result.ok) continue
       const copies = newTasks(document.schedule.tasks, result.document.schedule.tasks)
       expect(copies.length, `task group ${row} copied a Task`).toBeGreaterThan(0)

@@ -3,7 +3,7 @@
 // @component ScheduleGeometry, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
+import { isCanvasElementVisible, isTimeOfDayVisibleOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   dayOf,
   lastDayForLength,
@@ -437,7 +437,7 @@ function milestoneBarOf(center: Point, side: number, glyph: MilestoneGlyph,
 // Spec: XS-5, XS-6
 // Trap: repeats lineBar's XS-5 head height and XS-5 dot size; change both together.
 /** @purity pure */
-function lineEndHalfHeight(kind: 'arrow' | 'endpointSpan', settings: DrawnSettings): number {
+function lineEndHalfHeight(kind: 'arrow' | 'dumbbell', settings: DrawnSettings): number {
   return (kind === 'arrow' ? settings.thinArrowHeadHeight : settings.spanDotSize) / 2
 }
 
@@ -463,7 +463,7 @@ function lineBar(kind: ShapeKind, x0: number, x1: number, middle: number,
       dots: [],
     }
   }
-  const radius = lineEndHalfHeight('endpointSpan', settings)
+  const radius = lineEndHalfHeight('dumbbell', settings)
   return {
     form: 'line',
     from: point(x0, middle),
@@ -487,7 +487,7 @@ function stoppedWhileSuspended(task: Task, bar: BarGeometry): BarGeometry {
 // Spec: T-012
 /** @purity pure */
 export function isThinShape(shapeKind: ShapeKind): boolean {
-  return shapeKind === 'arrow' || shapeKind === 'endpointSpan'
+  return shapeKind === 'arrow' || shapeKind === 'dumbbell'
 }
 
 // Spec: XS-4, XS-5, XS-6, XS-7
@@ -509,7 +509,7 @@ function barOf(inputs: GeometryInputs, placed: TaskPlacement, x0: number, x1: nu
     return milestoneBarOf(point((x0 + x1) / 2, top + height / 2), height, placed.milestoneGlyph,
                           settings.starInnerOfOuter)
   }
-  if (kind === 'arrow' || kind === 'endpointSpan') {
+  if (kind === 'arrow' || kind === 'dumbbell') {
     // Trap: the tier, never top + height / 2: XS-5 and XS-6 stack the two lines by their own edges.
     return lineBar(kind, x0, x1, thinTierMiddle(placed, settings, isActual), settings)
   }
@@ -558,7 +558,7 @@ function drawnLabelLayoutOf(inputs: GeometryInputs, task: Task,
     reference,
     placed.labelTextWidth,
     diameter,
-    settings.isProgressMarkerVisible,
+    isCanvasElementVisible(settings, 'isProgressStatusMarkVisible'),
     outwardStartOf(reference.x + reference.width, task, placed.shapeKind, diameter),
     settings,
   )
@@ -567,7 +567,7 @@ function drawnLabelLayoutOf(inputs: GeometryInputs, task: Task,
 // Spec: XS-3, XS-4
 /** @purity pure */
 function labelTierMiddleOf(placed: TaskPlacement, settings: DrawnSettings): number {
-  if (placed.shapeKind !== 'arrow' && placed.shapeKind !== 'endpointSpan') {
+  if (placed.shapeKind !== 'arrow' && placed.shapeKind !== 'dumbbell') {
     return placed.y + placed.planHeight / 2
   }
   return labelTopOf(settings, placed, placed.labelFontSize) + placed.labelFontSize / 2
@@ -578,7 +578,7 @@ function labelTierMiddleOf(placed: TaskPlacement, settings: DrawnSettings): numb
 function markerOf(inputs: GeometryInputs, task: Task,
                   placed: TaskPlacement): MarkerGeometry | null {
   const settings = inputs.settings
-  if (!settings.isProgressMarkerVisible) return null
+  if (!isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')) return null
   const markerLeft = drawnLabelLayoutOf(inputs, task, placed).markerLeft
   if (markerLeft === null) return null
   const radius = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings) / 2
@@ -653,7 +653,7 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
 // Spec: DM-3, FR-158
 /** @purity pure */
 function dummyAxisOf(inputs: GeometryInputs): { readonly pxPerDay: number; readonly isTimeOfDayVisible: boolean } {
-  return { pxPerDay: inputs.layout.pxPerDay, isTimeOfDayVisible: inputs.settings.isTimeOfDayVisible }
+  return { pxPerDay: inputs.layout.pxPerDay, isTimeOfDayVisible: isTimeOfDayVisibleOf(inputs.settings) }
 }
 
 // Trap: keyed by textOfDay, since two equal CalendarDay records are not one Map key.
@@ -708,7 +708,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   // Why: one barOf call shared by both dummies: the mark is a one-day actual's shape (DM-2, DM-4).
   const figure = barOf(inputs, placed, fromX, fromX + width, top, band, true)
   // Why: with time of day shown the dummy's actual ends where the mark does (DM-2, JDG-2108); without, on its last day.
-  const endX = inputs.settings.isTimeOfDayVisible ? fromX + width : xFromDay(inputs.layout, dummyEndOf(inputs, from))
+  const endX = isTimeOfDayVisibleOf(inputs.settings) ? fromX + width : xFromDay(inputs.layout, dummyEndOf(inputs, from))
   return [
     { grab: thin ? 'GA-21' : 'GA-5', at: point(fromX, middle), ink, figure },
     { grab: thin ? 'GA-22' : 'GA-6', at: point(endX, middle), ink, figure },

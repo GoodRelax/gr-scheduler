@@ -13,7 +13,7 @@
   "$comment": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
   "changes": {
    "type": "array",
-   "description": "Oldest first; an element is appended, never rewritten. Empty while S-541 of table T-206 is null.",
+   "description": "Oldest first; an element is appended, never rewritten. While S-541 of table T-206 is null it holds only the element CR-851 writes (JDG-3262, JDG-3765; check 76).",
    "items": { "$ref": "#/$defs/change" }
   }
  },

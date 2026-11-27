@@ -153,7 +153,7 @@ describe(`T-332 SJ-8 -- ${SJ_8_NOT_DRAWN}`, () => {
     const plan = searchJumpWrites(documentWithPinned([TASK_GROUP_A]), TO_TASK, false, PINNED_BAND_DRAWS_NOTHING)
     expect(plan.scrollWrite).toBeNull()
     for (const write of plan.treeStateWrites as unknown as readonly Loose[]) {
-      expect(['setTaskGroupTreeState', 'setLevelZeroTreeState']).toContain(write['kind'])
+      expect(['setTaskGroupShowMode', 'setLevelZeroTreeState']).toContain(write['kind'])
     }
   })
 

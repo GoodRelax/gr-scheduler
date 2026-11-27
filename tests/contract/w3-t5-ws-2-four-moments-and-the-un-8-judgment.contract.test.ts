@@ -32,10 +32,10 @@ const WS_2_UN_8_DURING_A_QUESTION = '上の `UN-8` だけから成る書き込�
 
 // Why: the moment's member names are the public type WriteMoment (PI-8); the order and the words are WS-2's and table T-233's.
 const ORDER: readonly { readonly key: keyof WriteMoment; readonly rs: string; readonly word: string }[] = [
-  { key: 'gestureInFlight', rs: 'RS-7', word: '身振りの最中' },
-  { key: 'editingInPlace', rs: 'RS-8', word: '確定していない' },
+  { key: 'dragInProgress', rs: 'RS-7', word: '身振りの最中' },
+  { key: 'inPlaceEditInProgress', rs: 'RS-8', word: '確定していない' },
   { key: 'questionAsked', rs: 'RS-74', word: '確認の問い' },
-  { key: 'deliveringNotices', rs: 'RS-9', word: '通知を配っている' },
+  { key: 'noticeDeliveryInProgress', rs: 'RS-9', word: '通知を配っている' },
 ]
 
 // Spec: T-108
@@ -162,7 +162,7 @@ describe(`T-067 WS-2 "${WS_2_ONLY_THIS_ROW_JUDGES}"`, () => {
   })
 
   it('[setZoom] with a gesture in flight or notice delivery is still refused: the exemption is not theirs', () => {
-    expect(refusalOf(write([ZOOM], { ...CALM, gestureInFlight: true }))).toEqual({ step: 'WS-2', reason: 'gestureInFlight' })
-    expect(refusalOf(write([ZOOM], { ...CALM, deliveringNotices: true }))).toEqual({ step: 'WS-2', reason: 'deliveringNotices' })
+    expect(refusalOf(write([ZOOM], { ...CALM, gestureInFlight: true }))).toEqual({ step: 'WS-2', reason: 'dragInProgress' })
+    expect(refusalOf(write([ZOOM], { ...CALM, deliveringNotices: true }))).toEqual({ step: 'WS-2', reason: 'noticeDeliveryInProgress' })
   })
 })

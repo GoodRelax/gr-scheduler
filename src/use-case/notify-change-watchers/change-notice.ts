@@ -4,9 +4,11 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import type { DocumentStamp, Editor } from '../../entity/document-model/document-stamp/document-stamp'
 
+// Why: held by the registration only; the notice carries the stamp alone (AV-14, JDG-3783).
 export interface WatcherMark {
-  readonly seenScheduleUpdatedAt: string
+  readonly seenScheduleDataUpdatedAt?: string
 }
 
 export interface ConfirmedChange {
@@ -18,8 +20,19 @@ export interface ConfirmedChange {
 // Why: the stamp, never the document: the receiver reads again what it needs (AG-6).
 export interface ChangeNotice {
   readonly watcher: string
-  readonly stamp: Document['documentStamp']
+  readonly stamp: DocumentStamp
+}
+
+export interface WatcherDelivery {
+  readonly notice: ChangeNotice
   readonly mark: WatcherMark
+}
+
+// Spec: AT-128, AT-225
+// Why: a watcher is an agent by its name; its own edit is not news to it.
+/** @purity pure */
+function isEditedBy(editor: Editor, watcher: string): boolean {
+  return editor.type === 'agent' && editor.name === watcher
 }
 
 // Spec: AG-6, FR-063
@@ -28,14 +41,15 @@ export function changeNoticeFor(
   watcher: string,
   seen: WatcherMark,
   confirmed: ConfirmedChange,
-): ChangeNotice | null {
+): WatcherDelivery | null {
   const stamp = confirmed.document.documentStamp
+  if (stamp === undefined) return null
 
   const isScheduleUnseen =
-    confirmed.hasUpdatedSchedule || stamp.scheduleUpdatedAt !== seen.seenScheduleUpdatedAt
-  const changed = isScheduleUnseen && stamp.lastEditedBy !== watcher
+    confirmed.hasUpdatedSchedule || stamp.scheduleDataUpdatedAt !== seen.seenScheduleDataUpdatedAt
+  if (!isScheduleUnseen || isEditedBy(stamp.lastEditedBy, watcher)) return null
 
-  if (!changed) return null
-
-  return { watcher, stamp, mark: { seenScheduleUpdatedAt: stamp.scheduleUpdatedAt } }
+  const mark: WatcherMark =
+    stamp.scheduleDataUpdatedAt === undefined ? {} : { seenScheduleDataUpdatedAt: stamp.scheduleDataUpdatedAt }
+  return { notice: { watcher, stamp }, mark }
 }

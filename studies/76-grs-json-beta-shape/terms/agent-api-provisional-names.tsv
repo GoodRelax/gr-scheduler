@@ -1,14 +1,18 @@
 row	manuscript	jsonPath	alphaName	listName	provisionalName	basis	marked	note
+PN-1	agent-api-members.json	/values/rows[id=AV-4]	importOriginCountAhead		importOriginCountAhead	JDG-3789	yes	a variant; list name mspdiImportCountAhead
 PN-1	glossary.json	-	importSequenceAhead	mspdiImportCountAhead	importOriginCountAhead	JDG-3789	no	no entry in the two manuscripts; a reason of documentFaults[].reason; glossary.json term reasonMspdiImportCountAhead
+PN-2	agent-api-members.json	/values/rows[id=AV-4]	finishBeforeStart		finishBeforeStart	JDG-3789	yes	a variant; list name endBeforeStart / negativeActualLength
+PN-2	agent-api-members.json	/values/rows[id=AV-4]	finishBeforeStart		finishBeforeStart	JDG-3789	yes	a variant; list name endBeforeStart / negativeActualLength
 PN-2	glossary.json	-		endBeforeStart	finishBeforeStart	JDG-3789	no	no entry in the two manuscripts; the task plan and actual dates; glossary.json term reasonEndBeforeStart
 PN-2	-	-		negativeActualLength	finishBeforeStart	JDG-3789	no	no entry in the two manuscripts; folded into finishBeforeStart
+PN-3	agent-api-members.json	/values/rows[id=AV-4]	lastDayBeforeFirstDay		lastDayBeforeFirstDay	JDG-3789	yes	a variant; list name endBeforeStart
+PN-3	agent-api-members.json	/values/rows[id=AV-4]	lastDayBeforeFirstDay		lastDayBeforeFirstDay	JDG-3789	yes	a variant; list name endBeforeStart
 PN-3	glossary.json	-		endBeforeStart	lastDayBeforeFirstDay	JDG-3789	no	no entry in the two manuscripts; the highlight box days and the fit span; glossary.json term reasonEndBeforeStart
-PN-4	agent-api-members.json	/members/rows[id=AM-25]/arguments[name=filters]	filters	filters	followScreenFiltersAndSort	JDG-3789	yes	shape: a boolean, true when left out; the values asShown and none go away. The list name is filters.
-PN-4	agent-api-members.json	/members/rows[id=AM-28]/arguments[name=filters]	filters	filters	followScreenFiltersAndSort	JDG-3789	yes	shape: a boolean, true when left out; the values asShown and none go away. The list name is filters.
+PN-4	agent-api-members.json	/members/rows[id=AM-25]/arguments[name=followScreenFiltersAndSort]	followScreenFiltersAndSort	filters	followScreenFiltersAndSort	JDG-3789	yes	shape: a boolean, true when left out; the values asShown and none go away. The list name is filters.
+PN-4	agent-api-members.json	/members/rows[id=AM-28]/arguments[name=followScreenFiltersAndSort]	followScreenFiltersAndSort	filters	followScreenFiltersAndSort	JDG-3789	yes	shape: a boolean, true when left out; the values asShown and none go away. The list name is filters.
 PN-5	agent-api-members.json	/values/rows[id=AV-8]/fields[name=drawnTaskUids]	drawnTaskUids	drawnTaskUids	drawnTaskUids	JDG-3789	yes	shape: written only while a table filters the schedule, and then even when empty
-PN-5	agent-api-members.json	/values/rows[id=AV-8]/fields[name=filteringTables]	filteringTables	filteringTableWindows	filteringTableWindows	JDG-3789	yes	shape: always written, even when empty
-PN-6	document-commands.json	/shapes[name=PlanActualPlacement]	PlanActualPlacement	ProgressStatus		JDG-3789	yes	shape: flattened into the values of setTaskProgressStatus; the discriminant state becomes progressStatus
-PN-6	document-commands.json	/rows[id=CM-13]/values[name=place]	place	progressStatus	progressStatus	JDG-3789	yes	shape: flat; progressStatus is the state name and actualStart, stop, resume, actualFinish become its siblings
+PN-5	agent-api-members.json	/values/rows[id=AV-8]/fields[name=filteringTableWindows]	filteringTableWindows	filteringTableWindows	filteringTableWindows	JDG-3789	yes	shape: always written, even when empty
+PN-6	document-commands.json	/rows[id=CM-13]/values[name=progressStatus]	progressStatus		progressStatus	JDG-3789	yes	shape: flat; progressStatus is the state name and actualStart, stop, resume, actualFinish become its siblings
 PN-7	document-commands.json	/rows[id=CM-94]	setScheduleDataTimeZone	editProject	setScheduleDataTimeZone	JDG-3789	yes	the list folds this into editProject.set.scheduleDataTimeZone; the seat keeps a command of its own, argument scheduleDataTimeZone
 PN-8	agent-api-members.json	/members/rows[id=AM-19]/arguments[name=parts]	outcome	outcome	isDiagnosed	JDG-3789	yes	a part name in meaning; the field of DelayDiagnosticsReport becomes a boolean
 PN-8	agent-api-members.json	/values/rows[id=AV-9]	outcome	outcome	isDiagnosed	JDG-3789	yes	a field of the type it extends (declared in src); becomes a boolean
@@ -56,25 +60,21 @@ PN-11	-	-	makeParentTaskFromTaskGroup	makeParentTaskFromTaskGroup	makeTaskGroupP
 PN-11	-	-	markAsStarted	markAsStarted	markStarted	JDG-3789	no	no entry in the two manuscripts (src); a fix choice; option as now
 PN-11	-	-	markAsFinished	markAsFinished	markFinished	JDG-3789	no	no entry in the two manuscripts (src); a fix choice; option as now
 PN-11	-	-	markAsStillInProgress	markAsStillInProgress	markStillInProgress	JDG-3789	no	no entry in the two manuscripts (src); a fix choice; option as now
-PN-12	agent-api-members.json	/members/rows[id=AM-3]	Document	Document	ScheduleDocument	JDG-3789	yes	the return type
-PN-12	agent-api-members.json	/members/rows[id=AM-26]	readShownTasks	readShownTasks	readDrawnTasks	JDG-3789	yes	
-PN-12	agent-api-members.json	/members/rows[id=AM-33]/arguments[name=which]	which	window	tableWindow	JDG-3789	yes	list name window; type TableWindowName; propertiesPanel moves to the new member closePropertiesPanel
-PN-12	agent-api-members.json	/values/rows[id=AV-3]/fields[name=target]	target	target	member	JDG-3789	yes	
-PN-12	agent-api-members.json	/values/rows[id=AV-4]	AgentRefusalReason	AgentRefusalReason	RefusalReason	JDG-3789	yes	
-PN-12	agent-api-members.json	/values/rows[id=AV-4]	questionAsked	confirmationInProgress	questionInProgress	JDG-3789	yes	a variant; list name confirmationInProgress
-PN-12	agent-api-members.json	/values/rows[id=AV-4]	InvariantRow	InvariantRow		JDG-3789	yes	a variant; goes away: no row id is handed out (JDG-3285)
-PN-12	agent-api-members.json	/values/rows[id=AV-4]	CodecRefusalReason	CodecRefusalReason		JDG-3789	yes	a variant; goes away: no row id is handed out (JDG-3285)
-PN-12	agent-api-members.json	/values/rows[id=AV-7]	Document	Document	ScheduleDocument	JDG-3789	yes	a variant and a field type
-PN-12	agent-api-members.json	/values/rows[id=AV-8]	AgentShownTasks	ShownTasks	DrawnTasks	JDG-3789	yes	list name ShownTasks
-PN-12	agent-api-members.json	/values/rows[id=AV-9]	AgentDelayDiagnostics	AgentDelayDiagnostics	DelayDiagnosisReport	JDG-3789	yes	folded with the type it extends (DelayDiagnosticsReport) into one type
-PN-12	agent-api-members.json	/values/rows[id=AV-17]/fields[name=kind]	kind	kind	valueType	JDG-3789	yes	
-PN-12	agent-api-members.json	/values/rows[id=AV-21]/fields[name=savedTo]	savedTo	savedTo	savedFilePath	JDG-3789	yes	
-PN-12	agent-api-members.json	/values/rows[id=AV-21]/fields[name=backedUpTo]	backedUpTo	backedUpTo	backupFilePath	JDG-3789	yes	
-PN-12	document-commands.json	/shapes[name=RememberedActual]/fields[name=carriedActualDuration]	carriedActualDuration	carriedActualDuration	passthroughActualDuration	JDG-3789	yes	
-PN-12	document-commands.json	/shapes[name=TableView]/fields[name=sort]	sort	sort	columnSort	JDG-3789	yes	
-PN-12	document-commands.json	/shapes[name=TableVisibility]/fields[name=shownTaskUids]	shownTaskUids	shownTaskUids	checkedTaskUids	JDG-3789	yes	
-PN-12	document-commands.json	/shapes[name=TableVisibility]/fields[name=shownResourceUids]	shownResourceUids	shownResourceUids	checkedResourceUids	JDG-3789	yes	
-PN-12	document-commands.json	/shapes[name=TableVisibility]/fields[name=isUnassignedShown]	isUnassignedShown	isUnassignedShown	isUnassignedChecked	JDG-3789	yes	
+PN-12	agent-api-members.json	/members/rows[id=AM-3]	ScheduleDocument	Document	ScheduleDocument	JDG-3789	yes	the return type
+PN-12	agent-api-members.json	/members/rows[id=AM-26]	readDrawnTasks	readShownTasks	readDrawnTasks	JDG-3789	yes	
+PN-12	agent-api-members.json	/members/rows[id=AM-33]/arguments[name=tableWindow]	part		tableWindow	JDG-3789	yes	list name window; type TableWindowName; propertiesPanel moves to the new member closePropertiesPanel
+PN-12	agent-api-members.json	/values/rows[id=AV-3]/fields[name=member]	member	target	member	JDG-3789	yes	
+PN-12	agent-api-members.json	/values/rows[id=AV-3]/fields[name=cause]	canceledByUser		canceledByUser	JDG-3789	yes	a value; list name canceled (was importCanceled)
+PN-12	agent-api-members.json	/values/rows[id=AV-4]	RefusalReason	AgentRefusalReason	RefusalReason	JDG-3789	yes	
+PN-12	agent-api-members.json	/values/rows[id=AV-4]	questionInProgress	confirmationInProgress	questionInProgress	JDG-3789	yes	a variant; list name confirmationInProgress
+PN-12	agent-api-members.json	/values/rows[id=AV-4]	fixProposalsEmpty		fixProposalsEmpty	JDG-3789	yes	a variant; list name noFixProposalToApply
+PN-12	agent-api-members.json	/values/rows[id=AV-7]	ScheduleDocument	Document	ScheduleDocument	JDG-3789	yes	a variant and a field type
+PN-12	agent-api-members.json	/values/rows[id=AV-8]	DrawnTasks	ShownTasks	DrawnTasks	JDG-3789	yes	list name ShownTasks
+PN-12	agent-api-members.json	/values/rows[id=AV-9]	DelayDiagnosisReport	AgentDelayDiagnostics	DelayDiagnosisReport	JDG-3789	yes	folded with the type it extends (DelayDiagnosticsReport) into one type
+PN-12	agent-api-members.json	/values/rows[id=AV-17]/fields[name=valueType]	valueType	kind	valueType	JDG-3789	yes	
+PN-12	agent-api-members.json	/values/rows[id=AV-21]/fields[name=savedFilePath]	savedFilePath	savedTo	savedFilePath	JDG-3789	yes	
+PN-12	agent-api-members.json	/values/rows[id=AV-21]/fields[name=backupFilePath]	backupFilePath	backedUpTo	backupFilePath	JDG-3789	yes	
+PN-12	document-commands.json	/shapes[name=RememberedActual]/fields[name=passthroughActualDuration]	passthroughActualDuration		passthroughActualDuration	JDG-3789	yes	
 PN-12	-	-	importCanceled	canceled	canceledByUser	JDG-3789	no	no entry in the two manuscripts; a refusal cause (src)
 PN-12	-	-	nothingToIssue	noFixProposalToApply	fixProposalsEmpty	JDG-3789	no	no entry in the two manuscripts; a refusal reason (src)
 PN-12	-	-	DelayDiagnosticsReport	DelayDiagnosticsReport	DelayDiagnosisReport	JDG-3789	no	no entry in the two manuscripts; an external type of agent-api-members.json, declared in src; folded with AgentDelayDiagnostics
@@ -84,5 +84,6 @@ PN-12	-	-	carry	carry		JDG-3789	no	no entry in the two manuscripts; a calendar e
 PN-12	-	-	ordinal	ordinal		JDG-3789	no	no entry in the two manuscripts; a calendar exception key; goes away (JDG-3285)
 PN-12	-	-	calloutBox	calloutBox		JDG-3789	no	no entry in the two manuscripts; a leader shape value; goes away (CR-851 table)
 PN-12	-	-	polyline	polyline		JDG-3789	no	no entry in the two manuscripts; a leader shape value; goes away (CR-851 table)
-PN-13	agent-api-members.json	/values/rows[id=AV-3]	AgentRefusal	Refusal	Refusal	JDG-3789	yes	the list name, unchanged (JDG-3781); option b is RequestRefusal
-PN-13	agent-api-members.json	/values/rows[id=AV-3]/fields[name=refusals]	Refusal	CommandRefusal	CommandRefusal	JDG-3789	yes	the type this field lists, unchanged from the list (JDG-3781); the field becomes commandRefusals (settled)
+PN-13	agent-api-members.json	/values/rows[id=AV-3]	Refusal		Refusal	JDG-3789	yes	the list name, unchanged (JDG-3781); option b is RequestRefusal
+PN-13	agent-api-members.json	/values/rows[id=AV-3]/fields[name=commandRefusals]	CommandRefusal		CommandRefusal	JDG-3789	yes	the type this field lists, unchanged from the list (JDG-3781); the field becomes commandRefusals (settled)
+PN-13	agent-api-members.json	/values/rows[id=AV-22]	CommandRefusal		CommandRefusal	JDG-3789	yes	the type, declared by the edit of the document; unchanged from the list (JDG-3781)

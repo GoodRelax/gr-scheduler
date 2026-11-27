@@ -801,8 +801,8 @@ describe('HF-8 / FR-031 / UN-17 -- fit returns every value but hidden to auto in
       expect(action.writes).toHaveLength(2)
       expect(action.writes[0].map((one: any) => one.kind)).toEqual(['fitScheduleToScreen'])
       const second: any[] = action.writes[1]
-      expect(second.map((one) => one.kind)).toContain('resetTaskGroupTreeStates')
-      for (const one of second) expect(['resetTaskGroupTreeStates', 'setLevelZeroTreeState']).toContain(one.kind)
+      expect(second.map((one) => one.kind)).toContain('setTaskGroupShowModesToAutomaticExceptHidden')
+      for (const one of second) expect(['setTaskGroupShowModesToAutomaticExceptHidden', 'setLevelZeroTreeState']).toContain(one.kind)
       if (levelZero === 'collapsed') {
         expect(second.find((one) => one.kind === 'setLevelZeroTreeState')?.levelZeroTreeState).toBe('auto')
       }
@@ -837,7 +837,7 @@ describe('HF-8 / FR-031 / UN-17 -- fit returns every value but hidden to auto in
 
   it('CM-72 resetTaskGroupTreeStates, applied on its own, returns every task group but hidden to auto', () => {
     const doc = smallDocument({ zoomY: 0.8, expanded: [R, Z], folded: [B2], temporarily: [C1], hidden: [S1] })
-    const result = editTaskGroup(doc as any, { kind: 'resetTaskGroupTreeStates' } as any, 'Task group')
+    const result = editTaskGroup(doc as any, { kind: 'setTaskGroupShowModesToAutomaticExceptHidden' } as any, 'Task group')
     expect(result.ok).toBe(true)
     if (!result.ok) return
     const states = statesOf((result.document.schedule as any).taskGroups)
@@ -846,12 +846,12 @@ describe('HF-8 / FR-031 / UN-17 -- fit returns every value but hidden to auto in
 
   it('CM-85 setTaskGroupTreeState, applied on its own, writes one task group and nothing else', () => {
     const doc = smallDocument({ zoomY: 0.8 })
-    const on = editTaskGroup(doc as any, { kind: 'setTaskGroupTreeState', taskGroupId: R, treeState: 'expanded' } as any, 'Task group')
+    const on = editTaskGroup(doc as any, { kind: 'setTaskGroupShowMode', taskGroupId: R, treeState: 'expanded' } as any, 'Task group')
     expect(on?.ok, 'CM-85 is answered by the task group command module').toBe(true)
     if (!on?.ok) return
     const groups = (on.document.schedule as any).taskGroups
     expect(groups.filter((one: any) => one.treeState !== 'auto').map((one: any) => one.id)).toEqual([R])
-    const off = editTaskGroup(on.document, { kind: 'setTaskGroupTreeState', taskGroupId: R, treeState: 'auto' } as any, 'Task group')
+    const off = editTaskGroup(on.document, { kind: 'setTaskGroupShowMode', taskGroupId: R, treeState: 'auto' } as any, 'Task group')
     expect(off.ok).toBe(true)
     if (off.ok) expect(stateAmong((off.document.schedule as any).taskGroups, R)).toBe('auto')
   })

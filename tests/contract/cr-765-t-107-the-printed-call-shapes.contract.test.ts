@@ -36,50 +36,50 @@ const CALL_SHAPES_ARE_GENERATED =
 const AM_25_STATUS = 'ステータス（`SQ-5`）は、遅延診断を出していないときの値（`PM-4` か 表 T-019a の状態）で返す'
 const AM_25_DIAGNOSIS_ELSEWHERE = '診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す'
 const AM_25_NO_DIAGNOSIS = '遅延診断はしない'
-const AM_25_POINTS_AT_19 = '正確な遅延の解析には遅延診断（`readDelayDiagnostics`、`AM-19`）が要る'
+const AM_25_POINTS_AT_19 = '正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る'
 const AM_19_RETURNS_ANALYSIS = '正確な遅延の解析（信用できない値・ボトルネック・ボトルネック経路）はこの命令が返す。'
 const AM_19_POINTS_AT_25 = '`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである'
 
 // Spec: T-107
 const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], string])[] = [
-  ['AM-1', 'agentApiVersion', [], 'string'],
+  ['AM-1', 'agentApiVersionUtc', [], 'string'],
   ['AM-2', 'schemaVersion', [], 'string'],
   ['AM-30', 'readSchema', ["which: 'document' | 'commands' | 'notes'", 'defs: readonly string[]', 'full: boolean'], 'string'],
   ['AM-3', 'readDocument', ['includeCarry: boolean', 'taskUids: readonly number[]', 'parts: readonly string[]'], 'Document'],
   ['AM-4', 'readStamp', [], 'DocumentStamp'],
   ['AM-5', 'readSelection', [], 'Selection'],
-  ['AM-25', 'readSearchRows', ['word: string', "filters: 'asShown' | 'none'", 'offset: number', 'limit: number'], 'AgentSearchPage'],
+  ['AM-25', 'readSearchRows', ['word: string', "filters: 'asShown' | 'none'", 'offset: number', 'limit: number'], 'SearchWindowPage'],
   [
     'AM-28',
     'readTableRows',
     [
-      "table: 'delayDiagnosticsReport' | 'resourceList' | 'delayFixProposals' | 'delayFixLog'",
+      "table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'",
       'word: string',
       "filters: 'asShown' | 'none'",
       'offset: number',
       'limit: number',
     ],
-    'AgentTableRows',
+    'TableRowsOutcome',
   ],
-  ['AM-26', 'readShownTasks', [], 'AgentShownTasks'],
-  ['AM-19', 'readDelayDiagnostics', ['parts: readonly string[]', 'limit: number'], 'AgentDelayDiagnostics'],
-  ['AM-7', 'applyCommands', ['request: AgentWriteRequest'], 'AgentWriteOutcome'],
+  ['AM-26', 'readDrawnTasks', [], 'DrawnTasks'],
+  ['AM-19', 'readDelayDiagnosis', ['parts: readonly string[]', 'limit: number'], 'DelayDiagnosisReport'],
+  ['AM-7', 'applyCommands', ['request: AgentWriteRequest'], 'WriteOutcome'],
   ['AM-8', 'importDocument', ['source: AgentImportSource'], 'Promise<AgentImportOutcome>'],
-  ['AM-29', 'requestOpenFile', [], 'AgentImportOutcome'],
-  ['AM-32', 'issueDelayFixes', ['expectedStamp: DocumentStamp', 'fixKeys: readonly string[]'], 'AgentWriteOutcome'],
-  ['AM-9', 'undoEdit', ['expectedStamp: DocumentStamp'], 'AgentWriteOutcome'],
-  ['AM-10', 'redoEdit', ['expectedStamp: DocumentStamp'], 'AgentWriteOutcome'],
+  ['AM-29', 'requestOpenFile', [], 'ImportOutcome'],
+  ['AM-32', 'applyFixProposals', ['expectedStamp: DocumentStamp', 'fixKeys: readonly string[]'], 'WriteOutcome'],
+  ['AM-9', 'undoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
+  ['AM-10', 'redoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
   ['AM-11', 'exportJson', [], 'AgentExport<string>'],
   ['AM-12', 'exportMspdi', [], 'AgentExport<string>'],
   ['AM-13', 'exportSvg', [], 'AgentExport<string>'],
   ['AM-14', 'exportPng', [], 'Promise<AgentExport<Uint8Array>>'],
   ['AM-15', 'exportEmbeddedHtml', [], 'Promise<AgentExport<string>>'],
   ['AM-34', 'exportFixLogTsv', [], 'AgentExport<string>'],
-  ['AM-16', 'focusTask', ['taskUid: number'], 'AgentFocusOutcome'],
-  ['AM-27', 'showOnlyTasks', ['taskUids: readonly number[]'], 'AgentWriteOutcome'],
-  ['AM-31', 'runDelayDiagnostics', [], 'AgentWriteOutcome'],
-  ["AM-33", 'closeWindow', ["which: 'delayDiagnosticsReport' | 'propertiesPanel'"], 'AgentWriteOutcome'],
-  ['AM-17', 'watchChanges', ['receive: AgentChangeReceiver'], 'AgentWatch'],
+  ['AM-16', 'focusTask', ['taskUid: number'], 'FocusOutcome'],
+  ['AM-27', 'showOnlyTasks', ['taskUids: readonly number[]'], 'WriteOutcome'],
+  ['AM-31', 'runDelayDiagnosis', [], 'WriteOutcome'],
+  ["AM-33", 'closeWindow', ["which: 'delayDiagnosisReport' | 'propertiesPanel'"], 'WriteOutcome'],
+  ['AM-17', 'watchChanges', ['receive: AgentChangeReceiver'], 'WatchOutcome'],
 ]
 
 describe('T-107 is printed in one place, with the two columns CR-765 adds', () => {
@@ -142,7 +142,7 @@ describe('T-107 arguments and return values, row by row', () => {
   })
 
   it('exactly the first two rows are properties; every other row is a verb plus object', () => {
-    expect(members.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersion', 'schemaVersion'])
+    expect(members.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersionUtc', 'schemaVersion'])
     expect(members.filter((one) => !one.isProperty).every((one) => one.kindCell.startsWith('動詞＋目的語'))).toBe(true)
   })
 
@@ -162,10 +162,10 @@ describe('T-107 arguments and return values, row by row', () => {
       'readDocument',
       'readSearchRows',
       'readTableRows',
-      'readDelayDiagnostics',
+      'readDelayDiagnosis',
       'applyCommands',
       'importDocument',
-      'issueDelayFixes',
+      'applyFixProposals',
       'undoEdit',
       'redoEdit',
       'focusTask',
@@ -183,8 +183,8 @@ describe('AM-17 and AM-11 to AM-15: the keys only the MCP tool takes', () => {
     const watch = memberNamed('watchChanges')
     expect(watch.id).toBe('AM-17')
     expect(watch.arguments.map((argument) => [argument.name, argument.typeText, argument.isMcpOnly])).toEqual([
-      ['receive', 'AgentChangeReceiver', false],
-      ['waitMs', 'number', true],
+      ['receive', 'ChangeReceiver', false],
+      ['waitMilliseconds', 'number', true],
     ])
     const waitMs = watch.arguments[1]
     expect(waitMs?.meaning).toContain('待つ長さ（ミリ秒）')
@@ -199,7 +199,7 @@ describe('AM-17 and AM-11 to AM-15: the keys only the MCP tool takes', () => {
         ['fileName', 'string', true],
         ['overwrite', 'boolean', true],
       ])
-      expect(one.arguments[0]?.meaning, name).toContain('AgentSavedFile')
+      expect(one.arguments[0]?.meaning, name).toContain('SavedFile')
     }
   })
 
@@ -238,7 +238,7 @@ describe('AM-25 and AM-19 divide the delay analysis between them, and say so in 
   })
 
   it('AM-19 returns the exact analysis and points back at AM-25 for the lateness by base date only', () => {
-    const diagnostics = memberNamed('readDelayDiagnostics')
+    const diagnostics = memberNamed('readDelayDiagnosis')
     expect(diagnostics.id).toBe('AM-19')
     for (const sentence of [AM_19_RETURNS_ANALYSIS, AM_19_POINTS_AT_25]) {
       expect(diagnostics.carries, sentence).toContain(sentence)

@@ -215,7 +215,7 @@ async function visit(stacks: number): Promise<Visit> {
       }
       const outcome = applyCommands({ expectedStamp: readStamp(), commands })
       return {
-        accepted: outcome['ok'] === true,
+        accepted: outcome['isAccepted'] === true,
         refusal: JSON.stringify(outcome['refusal'] ?? null).slice(0, 400),
       }
     }, args)

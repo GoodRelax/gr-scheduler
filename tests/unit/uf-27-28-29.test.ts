@@ -109,19 +109,19 @@ const LAST_SAVED_AT = '2026-10-03T09:00:00'
  * are verb-plus-object calls.
  */
 const T_107 = [
-  { row: 'AM-1', name: 'agentApiVersion', isProperty: true },
+  { row: 'AM-1', name: 'agentApiVersionUtc', isProperty: true },
   { row: 'AM-2', name: 'schemaVersion', isProperty: true },
   { row: 'AM-3', name: 'readDocument', isProperty: false },
   { row: 'AM-4', name: 'readStamp', isProperty: false },
   { row: 'AM-5', name: 'readSelection', isProperty: false },
   { row: 'AM-25', name: 'readSearchRows', isProperty: false },
   { row: 'AM-28', name: 'readTableRows', isProperty: false },
-  { row: 'AM-26', name: 'readShownTasks', isProperty: false },
-  { row: 'AM-19', name: 'readDelayDiagnostics', isProperty: false },
+  { row: 'AM-26', name: 'readDrawnTasks', isProperty: false },
+  { row: 'AM-19', name: 'readDelayDiagnosis', isProperty: false },
   { row: 'AM-7', name: 'applyCommands', isProperty: false },
   { row: 'AM-8', name: 'importDocument', isProperty: false },
   { row: 'AM-29', name: 'requestOpenFile', isProperty: false },
-  { row: 'AM-32', name: 'issueDelayFixes', isProperty: false },
+  { row: 'AM-32', name: 'applyFixProposals', isProperty: false },
   { row: 'AM-9', name: 'undoEdit', isProperty: false },
   { row: 'AM-10', name: 'redoEdit', isProperty: false },
   { row: 'AM-11', name: 'exportJson', isProperty: false },
@@ -132,7 +132,7 @@ const T_107 = [
   { row: 'AM-34', name: 'exportFixLogTsv', isProperty: false },
   { row: 'AM-16', name: 'focusTask', isProperty: false },
   { row: 'AM-27', name: 'showOnlyTasks', isProperty: false },
-  { row: 'AM-31', name: 'runDelayDiagnostics', isProperty: false },
+  { row: 'AM-31', name: 'runDelayDiagnosis', isProperty: false },
   { row: 'AM-33', name: 'closeWindow', isProperty: false },
   { row: 'AM-17', name: 'watchChanges', isProperty: false },
 ] as const
@@ -157,7 +157,7 @@ const T_107 = [
  * they are still on this roster for a reason that is now the BENCH's rather
  * than the component's: `wiring` below hands neither IF-6 nor IF-8, which is
  * the environment a loop touching no picture runs in, and both members answer
- * `notAvailable` for it. ⭐ So this walk still walks FR-028's MUST NOT -- an
+ * `notImplemented` for it. ⭐ So this walk still walks FR-028's MUST NOT -- an
  * absent seam is answered with a value -- and the two rows are exercised
  * against a REAL seam by the shipped-build probe instead.
  */
@@ -211,7 +211,7 @@ const templateGroups = templateSchedule['taskGroups'] as readonly Loose[]
 
 const FIRST_UID = 101
 const SECOND_UID = 102
-/** A uid no task carries, for AM-16's `unknownTask`. */
+/** A uid no task carries, for AM-16's `notFound`. */
 const ABSENT_UID = 999_999
 
 const FIRST_START = '2026-04-01T00:00:00'
@@ -465,7 +465,7 @@ function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
     // ⚠️ IF-6 AND IF-8 ARE PRESENT AND ABSENT (台帳 DFC-356). `AgentApiWiring`
     // requires both fields and lets either be `undefined`, which is the shape a
     // loop that touches no picture runs in; this bench is one of those, so
-    // AM-14 and AM-15 answer `notAvailable`.
+    // AM-14 and AM-15 answer `notImplemented`.
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
@@ -982,7 +982,7 @@ describe('AM-7 applyCommands -- AG-9, a person is part way through something', (
     const outcome = refused(
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RENAME] }),
     )
-    expect(outcome.refusal.reason).toBe('gestureInFlight')
+    expect(outcome.refusal.reason).toBe('dragInProgress')
   })
 
   it('is turned away while an in-place edit is unsettled, under its own reason (WS-2)', () => {
@@ -992,7 +992,7 @@ describe('AM-7 applyCommands -- AG-9, a person is part way through something', (
     const outcome = refused(
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RENAME] }),
     )
-    expect(outcome.refusal.reason).toBe('editingInPlace')
+    expect(outcome.refusal.reason).toBe('inPlaceEditInProgress')
   })
 
   it('accepts again once the gesture has ended (IN-1a is why the flag must be able to fall)', () => {
@@ -1073,7 +1073,7 @@ describe('Chapter 5.5 -- a write attempted while notices are going out', () => {
 
     expect(fromInside).not.toBeNull()
     const outcome = refused(fromInside as unknown as AgentWriteOutcome)
-    expect(outcome.refusal.reason).toBe('deliveringNotices')
+    expect(outcome.refusal.reason).toBe('noticeDeliveryInProgress')
     expect(outcome.refusal.target).toBe('AM-7')
   })
 })
@@ -1182,7 +1182,7 @@ describe('AM-16 focusTask -- the view, not the schedule', () => {
     const { refusal } = refused(one.api.focusTask(ABSENT_UID))
 
     expect(refusal.target).toBe('AM-16')
-    expect(refusal.reason).toBe('unknownTask')
+    expect(refusal.reason).toBe('notFound')
     expect(one.document.documentSettings.scrollDate).toBeNull()
   })
 
@@ -1199,7 +1199,7 @@ describe('AM-16 focusTask -- the view, not the schedule', () => {
     one.isGestureInFlight = true
     const { refusal } = refused(one.api.focusTask(FIRST_UID))
 
-    expect(refusal.reason).toBe('gestureInFlight')
+    expect(refusal.reason).toBe('dragInProgress')
   })
 })
 
@@ -1417,7 +1417,7 @@ describe('the boundaries -- empty, one, and the bound itself', () => {
     const { refusal } = refused(bench(true, EMPTY_SCHEDULE).api.focusTask(FIRST_UID))
 
     expect(refusal.target).toBe('AM-16')
-    expect(refusal.reason).toBe('unknownTask')
+    expect(refusal.reason).toBe('notFound')
   })
 
   it('AM-7 takes a bundle of one and a bundle of many as one step each (FR-031)', () => {
@@ -1534,13 +1534,13 @@ describe('FR-028 -- accepted or refused, always as a value', () => {
   // FR-028 that survives the widening: a rejected promise is an exception the
   // caller has to catch, and AG-8 asks for the failure as a VALUE.
   // ⚠️ AM-8 JOINED THEM ON 2026-09-07 (台帳 DFC-357) -- see the note above -- and it
-  // is judged on `ok`: AG-9a's shape for a write is `AgentWriteOutcome`, whose verdict key
-  // CR-769 spelled `ok` like `AgentExport`'s.
+  // is judged on `isAccepted`: AG-9a's shape for a write is `WriteOutcome`, whose verdict key
+  // CR-769 spelled `isAccepted` like `ExportOutcome`'s.
   it('AM-8, AM-14 and AM-15 answer a promise that SETTLES, never one that rejects', async () => {
     const one = bench()
-    await expect(one.api.importDocument({ text: '{}' })).resolves.toHaveProperty('ok')
-    await expect(one.api.exportPng()).resolves.toHaveProperty('ok')
-    await expect(one.api.exportEmbeddedHtml()).resolves.toHaveProperty('ok')
+    await expect(one.api.importDocument({ text: '{}' })).resolves.toHaveProperty('isAccepted')
+    await expect(one.api.exportPng()).resolves.toHaveProperty('isAccepted')
+    await expect(one.api.exportEmbeddedHtml()).resolves.toHaveProperty('isAccepted')
   })
 
   it('a subscriber that throws does not turn an accepted write into an exception', () => {
@@ -1655,6 +1655,6 @@ describe('AM-13 exportSvg -- the picture is the EXPORT (IO-3 of table T-024, S-8
     expect(answer.ok).toBe(false)
     if (answer.ok) return
     expect(answer.refusal.target).toBe('AM-13')
-    expect(Object.keys(answer).sort()).toEqual(['ok', 'refusal'])
+    expect(Object.keys(answer).sort()).toEqual(['isAccepted', 'refusal'])
   })
 })

@@ -76,7 +76,7 @@ describe('FR-057 (MUST): the side that writes CM-39 into the document sets the t
 
   it('CM-39 setCalendar carries the exception days as the Calendar.exceptions column, and says the writer aligns their times', () => {
     const calendar = commandOf('CM-39')
-    expect(calendar?.name).toBe('setCalendar')
+    expect(calendar?.name).toBe('replaceCalendarRules')
     const exceptions = calendar?.values.find((value) => value.name === 'exceptions')
     expect([exceptions?.role, exceptions?.writes, exceptions?.pointer]).toEqual(['column', 'Calendar.exceptions', 'AT-71'])
     expect(calendar?.carries).toContain('例外日の `fromDate` ／ `toDate` の時刻は、本命令を受けて文書へ書く側が揃える')
@@ -95,7 +95,7 @@ describe('FR-057 (MUST): the side that writes CM-39 into the document sets the t
       carry: {},
       carryElements: [],
     }
-    const command = { kind: 'setCalendar', exceptions: [added] } as unknown as DocumentCommand
+    const command = { kind: 'replaceCalendarRules', exceptions: [added] } as unknown as DocumentCommand
     const result = editDocument(documentWithOneGroup(), command, LIMITS, 'row')
     if (!result.ok) throw new Error(`CM-39 was refused: ${JSON.stringify(result.refusals)}`)
     const written = result.document.schedule.calendars.flatMap((one) => one.exceptions).find((one) => one.name === added.name)

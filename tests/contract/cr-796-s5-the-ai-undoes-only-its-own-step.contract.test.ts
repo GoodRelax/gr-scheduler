@@ -201,7 +201,7 @@ describe('AM-10 redoEdit -- the AI puts its own undone step back, stamp as it ca
 })
 
 // Spec: AM-9, AM-10, AV-4, AG-10
-describe("AV-4 'notOwnStep' -- the AI does not silently take back or put back a step a person wrote", () => {
+describe("AV-4 'notOwnEdit' -- the AI does not silently take back or put back a step a person wrote", () => {
   it('a person edit on top, then the AI undoEdit(currentStamp): refused notOwnStep, the edit stays', () => {
     const state = startingState()
     expect(writeAs(state, AI, FIRST_UID, 'renamed by the AI').ok).toBe(true)
@@ -212,7 +212,7 @@ describe("AV-4 'notOwnStep' -- the AI does not silently take back or put back a 
 
     const refusal = refusalOf(api.undoEdit(current))
 
-    expect(refusal['reason']).toBe('notOwnStep')
+    expect(refusal['reason']).toBe('notOwnEdit')
     expect(refusal['stamp']).toEqual(current)
     expect(nameOf(state)).toBe('renamed by the person')
     expect(state.document).toBe(held)
@@ -226,7 +226,7 @@ describe("AV-4 'notOwnStep' -- the AI does not silently take back or put back a 
 
     const refusal = refusalOf(api.undoEdit(api.readStamp()))
 
-    expect(refusal['reason']).toBe('notOwnStep')
+    expect(refusal['reason']).toBe('notOwnEdit')
     expect(nameOf(state)).toBe('renamed by the other agent')
   })
 
@@ -249,7 +249,7 @@ describe("AV-4 'notOwnStep' -- the AI does not silently take back or put back a 
 
     const refusal = refusalOf(api.redoEdit(api.readStamp()))
 
-    expect(refusal['reason']).toBe('notOwnStep')
+    expect(refusal['reason']).toBe('notOwnEdit')
     expect(state.document).toBe(held)
     expect(nameOf(state)).toBe(FIRST_NAME)
   })
@@ -262,7 +262,7 @@ describe("AV-4 'notOwnStep' -- the AI does not silently take back or put back a 
     const other = agentApiMembers(wiringFor(state, OTHER_AI))
     const held = state.document
 
-    expect(refusalOf(other.redoEdit(other.readStamp()))['reason']).toBe('notOwnStep')
+    expect(refusalOf(other.redoEdit(other.readStamp()))['reason']).toBe('notOwnEdit')
     expect(state.document).toBe(held)
     expect(api.redoEdit(api.readStamp()).ok).toBe(true)
     expect(nameOf(state)).toBe('renamed by the AI')
@@ -350,11 +350,11 @@ describe('the specification still says what these cases assert', () => {
   it('AM-9 and AM-10 name notOwnStep and the writer ED-2; AV-4 lists notOwnStep', () => {
     const row = (id: string): string => MEMBERS_TABLE.split('\n').find((line) => line.startsWith(`| ${id} |`)) ?? ''
     for (const id of ['AM-9', 'AM-10']) {
-      expect(row(id), id).toContain('notOwnStep')
+      expect(row(id), id).toContain('notOwnEdit')
       expect(row(id), id).toContain('ED-2')
     }
     expect(row('AM-9')).toContain('RD-1')
     expect(row('AM-10')).toContain('RD-2')
-    expect(row('AV-4')).toContain("'notOwnStep'")
+    expect(row('AV-4')).toContain("'notOwnEdit'")
   })
 })

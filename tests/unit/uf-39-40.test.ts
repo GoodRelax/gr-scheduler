@@ -1566,7 +1566,7 @@ describe('table T-037 -- what the notice is composed from', () => {
     const result = await pngOf(rasterizer, TALL_SCENE)
     if (result.png.ok) return
     expect(Object.keys(result.png.fault).sort()).toEqual(['reason', 'what'])
-    expect(Object.keys(result.png).sort()).toEqual(['fault', 'ok'])
+    expect(Object.keys(result.png).sort()).toEqual(['fault', 'isAccepted'])
   })
 })
 

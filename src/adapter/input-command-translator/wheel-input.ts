@@ -19,6 +19,9 @@ import {
   type InputContext,
   type ScrollAnchor,
   type TranslatedInput,
+  settingsOf,
+  heldScrollAnchorOf,
+  scrollPositionWrite,
 } from './input-command-translator'
 import { isPlaceSeatedIn, unstoredZoomWrites, verticalZoomAnswer, zoomStepAnswer, zoomTimes, zoomWrites } from './zoom-and-fit'
 
@@ -26,8 +29,8 @@ type TaskGroupAnchor = Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroup
 
 /** @purity pure */
 function taskGroupHeldOf(context: InputContext): TaskGroupAnchor {
-  const settings = context.document.documentSettings
-  return { scrollTaskGroupId: settings.scrollTaskGroupId, scrollTaskGroupFraction: settings.scrollTaskGroupFraction }
+  const held = heldScrollAnchorOf(settingsOf(context.document))
+  return { scrollTaskGroupId: held.scrollTaskGroupId, scrollTaskGroupFraction: held.scrollTaskGroupFraction }
 }
 
 // Spec: MK-5, OP-10
@@ -110,20 +113,15 @@ export function commandFromWheel(
     : scrolledAnchor(context, sideways, 0)
   // Trap: MK-5 moves no task group, and a round trip through drawn px loses the rounding (DFC-615).
   const row = plain ? taskGroupTurnedTo(context, input.scrollPx.y) : taskGroupKeptOf(context)
-  const to = {
-    kind: 'setScrollPosition',
-    scrollDate: moved.scrollDate,
-    scrollDateFraction: moved.scrollDateFraction,
-    ...row,
-  } as const
+  const to: ScrollAnchor = { scrollDate: moved.scrollDate, scrollDateFraction: moved.scrollDateFraction, ...row }
   return scrollWriteAnswer(context, to)
 }
 
 // Spec: MK-1, MK-5, OP-10
 // Why: the position in force is not written again: an accepted write marks unsaved edits even if nothing moved.
 /** @purity pure */
-function scrollWriteAnswer(context: InputContext, to: Parameters<typeof isScrollPositionInForce>[1]): TranslatedInput {
+function scrollWriteAnswer(context: InputContext, to: ScrollAnchor): TranslatedInput {
   const zoom = unstoredZoomWrites(context)
-  if (zoom.length > 0) return changed([...zoom, to])
-  return isScrollPositionInForce(context, to) ? CONSUMED_ELSEWHERE : changed([to])
+  if (zoom.length > 0) return changed([...zoom, scrollPositionWrite(to)])
+  return isScrollPositionInForce(context, to) ? CONSUMED_ELSEWHERE : changed([scrollPositionWrite(to)])
 }

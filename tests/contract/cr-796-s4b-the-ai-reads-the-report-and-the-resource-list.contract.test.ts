@@ -180,7 +180,7 @@ const assignment = (uid: number, taskUid: number, resourceUid: number): Loose =>
   resourceUid,
 })
 
-type TableName = 'resourceList' | 'delayDiagnosticsReport'
+type TableName = 'resourceList' | 'delayDiagnosisReport'
 
 // Why: the saved view of one table (S-564..S-572) is written straight into documentSettings.tableViews, in the T-372 shape.
 function withView(document: Document, table: TableName, view: Loose): Document {
@@ -265,7 +265,7 @@ describe('AM-28 readTableRows(resourceList) -- the Resource List table by the co
 
   it('AV-18: the answer holds table, columns, rows, total, offset and nextOffset', () => {
     const read = page()
-    expect(Object.keys(read).sort()).toEqual(['columns', 'nextOffset', 'offset', 'ok', 'rows', 'table', 'total'])
+    expect(Object.keys(read).sort()).toEqual(['columns', 'nextOffset', 'offset', 'isAccepted', 'rows', 'table', 'total'])
     expect(read.ok).toBe(true)
     expect(read.table).toBe('resourceList')
   })
@@ -354,7 +354,7 @@ describe('AM-28 readTableRows(resourceList) -- the Resource List table by the co
 
 // Spec: AM-28, AM-19, AV-17, AV-19, AV-20, T-347
 describe('AM-28 readTableRows(delayDiagnosticsReport) -- the Delay Diagnostics Report table by the columns of table T-347', () => {
-  const page = (): TablePage => readerOf(stateOf(delayedDocument())).readTableRows('delayDiagnosticsReport', '')
+  const page = (): TablePage => readerOf(stateOf(delayedDocument())).readTableRows('delayDiagnosisReport', '')
   const rowOf = (uid: number): TableRow => page().rows.find((row) => row.key === uid)!
 
   it('premise: table T-347 has DT-1 .. DT-9', () => {
@@ -363,9 +363,9 @@ describe('AM-28 readTableRows(delayDiagnosticsReport) -- the Delay Diagnostics R
 
   it('AV-18: the answer is named delayDiagnosticsReport and holds the seven keys', () => {
     const read = page()
-    expect(Object.keys(read).sort()).toEqual(['columns', 'nextOffset', 'offset', 'ok', 'rows', 'table', 'total'])
+    expect(Object.keys(read).sort()).toEqual(['columns', 'nextOffset', 'offset', 'isAccepted', 'rows', 'table', 'total'])
     expect(read.ok).toBe(true)
-    expect(read.table).toBe('delayDiagnosticsReport')
+    expect(read.table).toBe('delayDiagnosisReport')
   })
 
   it('AV-17: the columns are the rows of table T-347 in order, each with id, ja, en and kind', () => {
@@ -412,8 +412,8 @@ describe('AM-28 readTableRows(delayDiagnosticsReport) -- the Delay Diagnostics R
     const reader = readerOf(state)
     const document = state.document
     const stamp = JSON.stringify(reader.readStamp())
-    reader.readTableRows('delayDiagnosticsReport', '')
-    reader.readTableRows('delayDiagnosticsReport', '', 'none')
+    reader.readTableRows('delayDiagnosisReport', '')
+    reader.readTableRows('delayDiagnosisReport', '', 'none')
     expect(state.document).toBe(document)
     expect(JSON.stringify(reader.readStamp())).toBe(stamp)
     expect(state.history.done).toHaveLength(0)
@@ -425,7 +425,7 @@ describe('AM-28 readTableRows(table, word, filters) -- asShown applies the saved
   const listKeys = (document: Document, filters?: 'asShown' | 'none'): Array<number | string> =>
     keysOf(readerOf(stateOf(document)).readTableRows('resourceList', '', filters))
   const reportKeys = (document: Document, filters?: 'asShown' | 'none'): Array<number | string> =>
-    keysOf(readerOf(stateOf(document)).readTableRows('delayDiagnosticsReport', '', filters))
+    keysOf(readerOf(stateOf(document)).readTableRows('delayDiagnosisReport', '', filters))
   const before = (keys: ReadonlyArray<number | string>, first: number, second: number): boolean =>
     keys.indexOf(first) < keys.indexOf(second)
 
@@ -456,8 +456,8 @@ describe('AM-28 readTableRows(table, word, filters) -- asShown applies the saved
   })
 
   it('S-567: a sort on DT-5 (planned days) orders the report by the start day, under asShown only', () => {
-    const ascending = withView(delayedDocument(), 'delayDiagnosticsReport', { sort: { column: 'DT-5', direction: 'ascending' } })
-    const descending = withView(delayedDocument(), 'delayDiagnosticsReport', { sort: { column: 'DT-5', direction: 'descending' } })
+    const ascending = withView(delayedDocument(), 'delayDiagnosisReport', { sort: { column: 'DT-5', direction: 'ascending' } })
+    const descending = withView(delayedDocument(), 'delayDiagnosisReport', { sort: { column: 'DT-5', direction: 'descending' } })
     // Why: task 702 starts on 2026-02-02 and task 701 on 2026-03-02.
     expect(before(reportKeys(ascending, 'asShown'), 702, 701)).toBe(true)
     expect(before(reportKeys(descending, 'asShown'), 702, 701)).toBe(false)
@@ -465,7 +465,7 @@ describe('AM-28 readTableRows(table, word, filters) -- asShown applies the saved
   })
 
   it('S-566: a column filter on DT-4 hiding "Late two" drops that task from the report under asShown only', () => {
-    const document = withView(delayedDocument(), 'delayDiagnosticsReport', { columnFilters: [columnFilter('DT-4', ['Late two'])] })
+    const document = withView(delayedDocument(), 'delayDiagnosisReport', { columnFilters: [columnFilter('DT-4', ['Late two'])] })
     expect(reportKeys(document, 'asShown')).not.toContain(702)
     expect(reportKeys(document, 'asShown')).toContain(701)
     expect(reportKeys(document, 'none')).toContain(702)

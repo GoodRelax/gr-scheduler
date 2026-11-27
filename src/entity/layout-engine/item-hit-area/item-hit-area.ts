@@ -213,7 +213,7 @@ type ShapeFamily = 'bar' | 'line' | 'milestone'
 /** @purity pure */
 function familyOf(kind: TaskGeometry['shapeKind']): ShapeFamily {
   if (kind === 'milestone') return 'milestone'
-  return kind === 'arrow' || kind === 'endpointSpan' ? 'line' : 'bar'
+  return kind === 'arrow' || kind === 'dumbbell' ? 'line' : 'bar'
 }
 
 // Spec: HT-1, XS-5, XS-6

@@ -29,7 +29,7 @@ const PARAM_KEYS: Readonly<Record<string, readonly string[]>> = Object.fromEntri
   }),
 )
 
-const PROPERTIES = new Set(['agentApiVersion', 'schemaVersion'])
+const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersion'])
 
 // Why: the two write members answer { accepted }, every other member { ok } (SEAM-1).
 const ANSWERS_ACCEPTED = new Set(['applyCommands', 'importDocument'])
@@ -52,7 +52,7 @@ const PARAMS_OF: Readonly<Record<string, Record<string, unknown>>> = {
   redoEdit: { expectedStamp: A_STAMP },
   focusTask: { taskUid: 17 },
   showOnlyTasks: { taskUids: [17] },
-  closeWindow: { which: 'delayDiagnosticsReport' },
+  closeWindow: { which: 'delayDiagnosisReport' },
 }
 
 const paramsFor = (member: string): Record<string, unknown> => PARAMS_OF[member] ?? {}
@@ -135,13 +135,13 @@ describe('SEAM-1: the fake is built from table T-107', () => {
   // Spec: AM-3, AM-25
   it('the argument column gives twelve members arguments the relay carries, in their order', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
-      ['readDocument', ['includeCarry', 'taskUids', 'parts']],
+      ['readDocument', ['includePassthrough', 'taskUids', 'parts']],
       ['readSearchRows', ['word', 'filters', 'offset', 'limit']],
       ['readTableRows', ['table', 'word', 'filters', 'offset', 'limit']],
-      ['readDelayDiagnostics', ['parts', 'limit']],
+      ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
-      ['issueDelayFixes', ['expectedStamp', 'fixKeys']],
+      ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],
       ['focusTask', ['taskUid']],
@@ -154,7 +154,7 @@ describe('SEAM-1: the fake is built from table T-107', () => {
 describe('SEAM-1 answerRelayedCall: every member answers what a direct call answers', () => {
   it('SEAM-1 properties: agentApiVersion and schemaVersion come back as the property value', async () => {
     const { api } = fakeApi('answer')
-    expect(resultOf(await answerRelayedCall(api, callOf('agentApiVersion'), noNotice))).toBe('9.8.7-fake')
+    expect(resultOf(await answerRelayedCall(api, callOf('agentApiVersionUtc'), noNotice))).toBe('9.8.7-fake')
     expect(resultOf(await answerRelayedCall(api, callOf('schemaVersion'), noNotice))).toBe(42)
   })
 

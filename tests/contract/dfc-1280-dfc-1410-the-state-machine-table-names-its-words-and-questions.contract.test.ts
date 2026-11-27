@@ -21,7 +21,7 @@ describe('DFC-1280 -- the words of an Esc rung and of a close target are named',
     expect(lineOf('| `screen/escapePressed`')).toContain('`rung`')
     const rungs = TABLES.split('\n').filter((line) => line.startsWith('| RG-'))
     const named = rungs.join('\n')
-    for (const word of ['searchPanel', 'helpModal', 'delayDiagnosticsReport', 'resourceList']) expect(named, word).toContain(word)
+    for (const word of ['searchPanel', 'helpModal', 'delayDiagnosisReport', 'resourceList']) expect(named, word).toContain(word)
   })
 })
 

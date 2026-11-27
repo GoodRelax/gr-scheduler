@@ -31,7 +31,7 @@ export const AGENT_API_MEMBERS = read('_assets', 'tbl-agent-api-members.md')
 export const SETTINGS_BOOK = read('_assets', 'tbl-settings.md')
 export const SETTINGS_SOURCE = JSON.parse(readFileSync(join(SPEC, '_source', 'settings.json'), 'utf8')) as unknown
 
-export const TABLES: readonly VisibilityTable[] = ['searchPanel', 'delayDiagnosticsReport', 'resourceList']
+export const TABLES: readonly VisibilityTable[] = ['searchPanel', 'delayDiagnosisReport', 'resourceList']
 
 export const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
 
@@ -131,7 +131,7 @@ export function tableViewOf(settings: DocumentSettings, table: VisibilityTable):
 export function viewsOf(document: Document): Readonly<Record<VisibilityTable, TableView>> {
   return {
     searchPanel: tableViewOf(document.documentSettings, 'searchPanel'),
-    delayDiagnosticsReport: tableViewOf(document.documentSettings, 'delayDiagnosticsReport'),
+    delayDiagnosticsReport: tableViewOf(document.documentSettings, 'delayDiagnosisReport'),
     resourceList: tableViewOf(document.documentSettings, 'resourceList'),
   }
 }

@@ -393,7 +393,7 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
     const kinds = [...plan.treeStateWrites, ...(plan.scrollWrite === null ? [] : [plan.scrollWrite])].map(
       (write) => (write as unknown as Loose)['kind'],
     )
-    for (const kind of kinds) expect(['setTaskGroupTreeState', 'setLevelZeroTreeState', 'setScrollPosition']).toContain(kind)
+    for (const kind of kinds) expect(['setTaskGroupShowMode', 'setLevelZeroTreeState', 'setScrollPosition']).toContain(kind)
   })
 
   it('SJ-6: the middle is the middle at any horizontal zoom', () => {

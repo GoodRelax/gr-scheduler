@@ -109,12 +109,12 @@ def known_names(value, into):
 
 
 def command_kinds(value, into):
-    """Every `kind` const of the commands schema, at any depth.
+    """Every `type` const of the commands schema, at any depth (JDG-3773: `type` names a command).
 
     @purity pure
     """
     if isinstance(value, dict):
-        kind = value.get('properties', {}).get('kind') if isinstance(value.get('properties'), dict) else None
+        kind = value.get('properties', {}).get('type') if isinstance(value.get('properties'), dict) else None
         if isinstance(kind, dict) and isinstance(kind.get('const'), str):
             into.add(kind['const'])
         for one in value.values():
@@ -135,7 +135,7 @@ def check_notes_names(notes, doc):
     schema = json.load(io.open(DOCUMENT_SCHEMA, encoding='utf-8'))
     names = known_names(schema, set())
     names.update(row['name'] for row in doc['members']['rows'])
-    # CR-814: the notes may name a command kind (each command's `kind` const) and its keys.
+    # CR-814: the notes may name a command (each command's `type` const) and its keys.
     commands = json.load(io.open(COMMANDS_SCHEMA, encoding='utf-8'))
     names.update(command_kinds(commands, set()))
     known_names(commands, names)

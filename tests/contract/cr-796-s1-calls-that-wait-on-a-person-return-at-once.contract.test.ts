@@ -133,9 +133,9 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
       api.importDocument(startingDocument()),
       new Promise((resolve) => setTimeout(() => resolve({ waited: true }), 500)),
     ])) as Json
-    expect(outcome['ok']).toBe(true)
+    expect(outcome['isAccepted']).toBe(true)
     expect(outcome).not.toHaveProperty('refusal')
-    expect(outcome).not.toHaveProperty('hasUpdatedSchedule')
+    expect(outcome).not.toHaveProperty('isScheduleDataUpdated')
   })
 
   it('AM-8: the road settling after it asked changes nothing already answered, and does not throw', async () => {
@@ -163,9 +163,9 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
   it('AM-8: a road that settles without asking -> the old AgentWriteOutcome, no "asked"', async () => {
     const api = agentApiMembers(wiringWith(road(async () => true)))
     const outcome = (await api.importDocument(startingDocument())) as unknown as Json
-    expect(outcome['ok']).toBe(true)
+    expect(outcome['isAccepted']).toBe(true)
     expect(outcome).not.toHaveProperty('asked')
-    expect(outcome).toHaveProperty('hasUpdatedSchedule')
+    expect(outcome).toHaveProperty('isScheduleDataUpdated')
   })
 
   it('AM-8: a road that settles with a refusal without asking -> { ok: false, refusal }, no "asked"', async () => {
@@ -173,7 +173,7 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
     const api = agentApiMembers(wiringWith(road(async () => landing)))
     const outcome = (await api.importDocument(startingDocument())) as unknown as Json
     expect(outcome).not.toHaveProperty('asked')
-    expect(outcome['ok']).toBe(false)
+    expect(outcome['isAccepted']).toBe(false)
     expect(outcome).toHaveProperty('refusal')
   })
 
@@ -201,7 +201,7 @@ describe('CR-796 relayTimedOutResult(member, deadlineMs): the pure answer for a 
   it('design 5: it is a value (not an MCP error) whose refusal has target "relay" and reason "relayTimedOut"', () => {
     const result = relayTimedOutResult('importDocument', 45000)
     expect(result).not.toHaveProperty('isError', true)
-    expect(structuredOf(result)['ok']).toBe(false)
+    expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(refusalOf(result)['target']).toBe('relay')
     expect(refusalOf(result)['reason']).toBe('relayTimedOut')
   })
@@ -359,7 +359,7 @@ describe('CR-796 spec text: RS-90 and AG-12 (6)', () => {
     const table = readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
     const lineOf = (id: string): string => table.split(/\r?\n/).find((line) => line.startsWith(`| ${id} |`)) ?? ''
     expect(lineOf('AM-8')).toContain('AV-15')
-    expect(lineOf('AV-15')).toContain('AgentImportOutcome')
+    expect(lineOf('AV-15')).toContain('ImportOutcome')
   })
 })
 

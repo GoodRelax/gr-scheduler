@@ -565,7 +565,7 @@ describe('DocumentSettings (PI-2)', () => {
   })
 })
 
-type Flags = Pick<EscapeContext, 'isTextEntryUnsettled' | 'gestureInFlight' | 'dualCursorMode'> & {
+type Flags = Pick<EscapeContext, 'isTextEntryUnsettled' | 'dragInProgress' | 'dualCursorMode'> & {
   readonly isConfirmationStanding?: boolean
 }
 

@@ -35,7 +35,7 @@ const WH_7_NOT_EXCEPTIONS = '⛔ ただし `Exception.fromDate`・`toDate`（暦
 const WH_8_KEPT = '暦（`Calendar`・`WeekDay`・`Exception`・時間帯）、`Project.creationDate`（`WT-9`）、量（`Dependency.linkLag`・フェードの日数・進捗）'
 const WH_9_NOTHING = '何も書かず、取り消しの段も残さない'
 const WH_10_IV_14 = '何も書かずに `05-07-design.md` の 表 T-220 の `IV-14` を運ぶ'
-const CM_99_NAME = 'shiftScheduleToStartDate'
+const CM_99_NAME = 'shiftScheduleToStartDay'
 
 describe('FR-159 / T-379 / UN-13 / CM-99 -- the manuscript still says what these cases press', () => {
   it.each([FR_159_ONE_WRITE, FR_159_NOT_THE_CALENDAR, UN_13_NAMES_IT])('%s', (clause) => {

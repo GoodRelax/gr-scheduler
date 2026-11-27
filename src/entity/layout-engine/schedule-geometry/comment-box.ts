@@ -6,14 +6,13 @@
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
-  dayOf,
   instantOf,
-  textOfDayStart,
   type CommentBox,
-  type Schedule,
+  type LeaderTarget,
+  type ScheduleData,
 } from '../../document-model/schedule/schedule'
 import { xOfInstant, type ScheduleLayout } from '../schedule-layout/schedule-layout'
-import { drawnAnnotationNumber } from './highlight-box'
+import { drawnAnnotationNumber, opacityOf } from './highlight-box'
 import {
   point,
   type BarGeometry,
@@ -39,14 +38,14 @@ export function leaderOf(comment: CommentGeometry): Path | null {
   return [anchor, point(x, y)]
 }
 
-export type AnchorSnapPoint = NonNullable<CommentBox['anchorSnapPoint']>
-export type AnchorTaskFigure = NonNullable<CommentBox['anchorTaskFigure']>
+export type AnchorSnapPoint = Extract<LeaderTarget, { readonly type: 'task' }>['snapPoint']
+export type AnchorTaskFigure = Extract<LeaderTarget, { readonly type: 'task' }>['snapPart']
 
 // Spec: LF-15, GR-14
 // Why: read from the generated column shapes, in AT-167's order: a tie between two points takes the earlier one.
 // The casts hold because the generator prints each union and its choices from the same erd.json values.
-const SNAP_POINTS = (COLUMN_SHAPES.CommentBox['anchorSnapPoint']?.choices ?? []) as readonly AnchorSnapPoint[]
-const TASK_FIGURES = (COLUMN_SHAPES.CommentBox['anchorTaskFigure']?.choices ?? []) as readonly AnchorTaskFigure[]
+const SNAP_POINTS = (COLUMN_SHAPES.LeaderTarget['snapPoint']?.choices ?? []) as readonly AnchorSnapPoint[]
+const TASK_FIGURES = (COLUMN_SHAPES.LeaderTarget['snapPart']?.choices ?? []) as readonly AnchorTaskFigure[]
 
 export type AnchorTarget =
   | {
@@ -121,7 +120,7 @@ function snapPointOn(box: FigureBox, snapPoint: AnchorSnapPoint, isMilestone: bo
 /** @purity pure */
 function figureOf(task: TaskGeometry, figure: AnchorTaskFigure): BarGeometry | null {
   if (figure === 'actualBar') return task.actual
-  if (figure === 'milestone') return task.milestoneFigure
+  if (figure === 'milestoneMark') return task.milestoneFigure
   return task.shapeKind === 'milestone' ? null : task.plan
 }
 
@@ -141,7 +140,7 @@ export function anchorSnapsOf(
       for (const snapPoint of SNAP_POINTS) {
         out.push({
           target: { kind: 'task', taskUid: task.taskUid, taskFigure, taskGroupId, snapPoint },
-          at: snapPointOn(box, snapPoint, taskFigure === 'milestone'),
+          at: snapPointOn(box, snapPoint, taskFigure === 'milestoneMark'),
         })
       }
     }
@@ -174,31 +173,25 @@ export function freeAnchorPointOf(
 }
 
 export interface AnchorSurroundings {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly layout: ScheduleLayout
   readonly snaps: readonly AnchorSnap[]
 }
 
-// Spec: LF-15, FR-019, NG-7
+const PERCENT = 100
+
+// Spec: LF-15, FR-019, NG-7, AT-218
 // Why: the one formula for where a tip stands, read by the drawing and the drag; an undrawn target answers null.
 /** @purity pure */
 export function commentAnchorPointOf(around: AnchorSurroundings, box: CommentBox): Point | null {
-  const target = targetOf(box)
-  if (target !== null && isHeldTarget(around.schedule, target)) {
-    return targetPointOf(around.snaps, target, box.anchorTaskGroupId)
+  const leader = box.leaderTarget
+  if (leader.type === 'freePoint') {
+    const instant = instantOf(leader.dateTime)
+    const fraction = leader.taskGroupTopOffsetPercent / PERCENT
+    return instant === null ? null : freeAnchorPointOf(around.layout, instant, leader.taskGroupId, fraction)
   }
-  if (box.anchorTaskGroupId === null) return null
-  const instant = freeInstantOf(around.schedule, box)
-  return instant === null ? null : freeAnchorPointOf(around.layout, instant, box.anchorTaskGroupId, box.anchorBandFraction ?? null)
-}
-
-// Spec: FR-019, UC-008, AT-12
-// Why: a box with no anchor date stands at the document's start date, or it could not be chosen or deleted.
-/** @purity pure */
-function freeInstantOf(schedule: Schedule, box: CommentBox): number | null {
-  if (dayOf(box.anchorDate) !== null) return instantOf(box.anchorDate)
-  const start = dayOf(schedule.project.startDate)
-  return start === null ? null : instantOf(textOfDayStart(start))
+  const target = targetOf(leader)
+  return isHeldTarget(around.schedule, target) ? targetPointOf(around.snaps, target, null) : null
 }
 
 type HeldTarget =
@@ -211,25 +204,22 @@ type HeldTarget =
   | { readonly kind: 'highlightBox'; readonly highlightBoxId: string; readonly snapPoint: AnchorSnapPoint }
 
 /** @purity pure */
-function targetOf(box: CommentBox): HeldTarget | null {
-  const snapPoint = box.anchorSnapPoint ?? null
-  const taskUid = box.anchorTaskUid ?? null
-  const taskFigure = box.anchorTaskFigure ?? null
-  const highlightBoxId = box.anchorHighlightBoxId ?? null
-  if (snapPoint === null || (taskUid === null) === (highlightBoxId === null)) return null
-  if (taskUid !== null) return taskFigure === null ? null : { kind: 'task', taskUid, taskFigure, snapPoint }
-  return highlightBoxId === null ? null : { kind: 'highlightBox', highlightBoxId, snapPoint }
+function targetOf(leader: Exclude<LeaderTarget, { readonly type: 'freePoint' }>): HeldTarget {
+  if (leader.type === 'task') {
+    return { kind: 'task', taskUid: leader.taskUid, taskFigure: leader.snapPart, snapPoint: leader.snapPoint }
+  }
+  return { kind: 'highlightBox', highlightBoxId: leader.highlightBoxId, snapPoint: leader.snapPoint }
 }
 
 /** @purity pure */
-function isHeldTarget(schedule: Schedule, target: HeldTarget): boolean {
+function isHeldTarget(schedule: ScheduleData, target: HeldTarget): boolean {
   return target.kind === 'task'
-    ? schedule.tasks.some((one) => one.uid === target.taskUid)
-    : schedule.highlightBoxes.some((one) => one.id === target.highlightBoxId)
+    ? (schedule.tasks ?? []).some((one) => one.uid === target.taskUid)
+    : (schedule.highlightBoxes ?? []).some((one) => one.id === target.highlightBoxId)
 }
 
 // Spec: LF-15
-// Why: a task drawn in several task groups (TaskGroupMember) stands in the band the tip snapped in, else the first drawn.
+// Why: a task drawn in several task groups stands in the band the tip snapped in, else the first drawn.
 /** @purity pure */
 function targetPointOf(snaps: readonly AnchorSnap[], target: HeldTarget, taskGroupId: string | null): Point | null {
   let first: Point | null = null
@@ -296,20 +286,20 @@ function textWidthOf(lines: readonly string[], fontSize: number, labelCoef: numb
 // Spec: FR-019, FR-097
 /** @purity pure */
 export function commentGeometry(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DrawnSettings,
   layout: ScheduleLayout,
   snaps: readonly AnchorSnap[],
 ): readonly CommentGeometry[] {
   const out: CommentGeometry[] = []
   const around = { schedule, layout, snaps }
-  for (const box of schedule.commentBoxes) {
+  for (const box of schedule.commentBoxes ?? []) {
     const anchor = commentAnchorPointOf(around, box)
     if (anchor === null) continue
     const lines = wrappedLines(box.text ?? '', settings.commentBoxWrapUnits)
-    const offset = box.bodyOffsetPx ?? { dx: 0, dy: 0 }
+    const offset = box.bodyOffsetPx
     // Spec: AT-168, S-624
-    const fontSize = drawnAnnotationNumber(box.fontSizePx ?? null, 'S-624')
+    const fontSize = drawnAnnotationNumber(box.style.font.sizePx, 'S-624')
     const pad = settings.commentBoxPad
     const width = textWidthOf(lines, fontSize, settings.labelCoef) + 2 * pad
     const height = lines.length * fontSize + 2 * pad
@@ -324,13 +314,11 @@ export function commentGeometry(
       },
       lines,
       fontSize,
-      strokeWidthPx: drawnAnnotationNumber(box.strokeWidthPx, 'S-374'),
-      // Spec: AT-151
-      fillOpacity: 1 - drawnAnnotationNumber(box.fillTransparencyPercent, 'S-375') / 100,
-      // Trap: '?? null', not the bare column: a document built by hand without the CR-559 columns carries undefined
-      strokeColor: box.strokeColor ?? null,
-      fillColor: box.fillColor ?? null,
-      textColor: box.textColor ?? null,
+      strokeWidthPx: drawnAnnotationNumber(box.style.stroke?.widthPx, 'S-374'),
+      fillOpacity: opacityOf(box.style.fill),
+      strokeColor: box.style.stroke?.color ?? null,
+      fillColor: box.style.fill.color,
+      textColor: box.style.font.color,
     })
   }
   return out

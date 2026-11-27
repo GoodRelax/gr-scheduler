@@ -1079,7 +1079,7 @@ const resourceListShown = (shown: 'normal' | 'maximized', isChosen: boolean): Fr
 
 type TableWindowView =
   | NonNullable<ScreenView['searchPanel']>
-  | NonNullable<ScreenView['delayDiagnosticsReport']>
+  | NonNullable<ScreenView['delayDiagnosisReport']>
   | NonNullable<ScreenView['resourceList']>
 
 // Spec: FR-151, FR-134, T-335, SV-7

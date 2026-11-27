@@ -76,6 +76,7 @@ export type {
   SearchPanelTextSizeRow,
   SearchTable,
   TableView,
+  TableWindow,
   TableVisibility,
   VisibilityTable,
 } from './screen-values'
@@ -112,6 +113,7 @@ export {
   isHelpStandingIn,
   isWindowStandingIn,
   tableViewOf,
+  tableWindowOf,
 } from './screen-values'
 export type {
   FileFlowImportAnswer,

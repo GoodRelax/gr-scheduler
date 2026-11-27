@@ -56,14 +56,14 @@ describe('CM-102 is in table T-108 and its source with no values', () => {
   it('the table row names fitScheduleToScreenOnPage, carries no values and takes FR-055 as its source', () => {
     const row = T_108_ROW('CM-102')
     expect(row, 'premise: T-108 holds CM-102').toBeDefined()
-    expect(bare(row?.by['確定名'] ?? '')).toBe('fitScheduleToScreenOnPage')
+    expect(bare(row?.by['確定名'] ?? '')).toBe('zoomToFit')
     expect(row?.by['運ぶ値']?.trim()).toBe('—')
     expect(bare(row?.by['正'] ?? '')).toBe('FR-055')
   })
 
   it('the source row has the same name, an empty value list and the source FR-055', () => {
     const row = SOURCE_ROW('CM-102')
-    expect(row?.['name']).toBe('fitScheduleToScreenOnPage')
+    expect(row?.['name']).toBe('zoomToFit')
     expect(row?.['values']).toEqual([])
     expect(((row?.['source'] as Json | undefined)?.['ja'] as string).includes('FR-055')).toBe(true)
   })
@@ -72,7 +72,7 @@ describe('CM-102 is in table T-108 and its source with no values', () => {
     const text = ENGLISH_LINES(SOURCE_ROW('CM-102')).join('\n')
     expect(text).toMatch(/page computes the zoom and the scroll position/)
     expect(text).toMatch(/does not unfold the task groups/)
-    expect(text).toContain('resetTaskGroupTreeStates')
+    expect(text).toContain('setTaskGroupShowModesToAutomaticExceptHidden')
     expect(text).toMatch(/refused while the page has not drawn its screen/)
   })
 })
@@ -207,13 +207,13 @@ describe('AM-30 readSchema on the commands hands a table of contents and single 
 
   it('with defs createDependency and setCalendar it returns exactly those two, equal to the resource entries', async () => {
     const client = await startRelay()
-    const answer = await schemaAnswer(client, { which: 'commands', defs: ['createDependency', 'setCalendar'] })
+    const answer = await schemaAnswer(client, { which: 'commands', defs: ['createDependency', 'replaceCalendarRules'] })
     const resource = await readCommandsResource(client)
     const all = resource['$defs'] as Json
     const got = answer['defs'] as Json
-    expect(Object.keys(got).sort()).toEqual(['createDependency', 'setCalendar'])
+    expect(Object.keys(got).sort()).toEqual(['createDependency', 'replaceCalendarRules'])
     expect(got['createDependency']).toEqual(all['createDependency'])
-    expect(got['setCalendar']).toEqual(all['setCalendar'])
+    expect(got['replaceCalendarRules']).toEqual(all['replaceCalendarRules'])
     expect(answer['unknown']).toEqual([])
   })
 })
@@ -286,7 +286,7 @@ const FIRST_TASK = (state: State): Loose => (state.document.schedule.tasks as un
 const FIRST_GROUP_ID = (state: State): string => (state.document.schedule.taskGroups[0] as unknown as Loose)['id'] as string
 const settingsOf = (state: State): Loose => state.document.documentSettings as unknown as Loose
 
-const FIT_ON_PAGE = { kind: 'fitScheduleToScreenOnPage' } as unknown as DocumentCommand
+const FIT_ON_PAGE = { kind: 'zoomToFit' } as unknown as DocumentCommand
 const renameFirst = (state: State, name: string): DocumentCommand =>
   ({ kind: 'setTaskName', taskUid: FIRST_TASK(state)['uid'], name }) as unknown as DocumentCommand
 

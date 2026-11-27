@@ -47,6 +47,7 @@ function cloneMembers(): Record<string, any> {
 // Why: newest last. Raising the version AND changing a call shape means adding one pair; a pair is never edited or removed.
 const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly fingerprint: string }[] = [
   { version: '2026-10-19T01:15:00Z', fingerprint: '0d2545fc877844506b3d60d527b9eb1263357c1f6ae20891d8fb984d50367e65' },
+  { version: '2026-11-26T23:10:19Z', fingerprint: 'edd84580040fa1c8db172315d27e198f466d94a0a34dc9ecbc198d319919d0c3' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

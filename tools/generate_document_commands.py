@@ -37,18 +37,26 @@ WRITES  one region per unit, the one that opens
 
         and, through tools/generate_mcp_tool_descriptions.py, which calls
         with_command_shapes() below, the input shape of the AM-7 MCP tool: the
-        stamp, and each command as an object whose `kind` is one of the
+        stamp, and each command as an object whose `type` is one of the
         confirmed names of table T-108 (no oneOf -- AG-12 (8)).
 WRITES  docs/spec/_source/grs-commands.schema.json whole: the JSON Schema of
-        the commands, one oneOf branch per command of table T-108 with its kind,
+        the commands, one oneOf branch per command of table T-108 with its type,
         keys, types and description -- the second MCP resource of the relay
         (AG-12 (8), design-mcp-relay.md 3.1). Generated -- do not edit it by
         hand; rebuild with `npm run gen` (`npm run gen:check` fails on drift).
 
 ⭐ A VALUE THAT WRITES A COLUMN IS TYPED BY THAT COLUMN (CR-766 X-d). Its type
-is the entity's own field (`Task['fadeInDays']`, `DocumentSettings['zoomX']`),
-narrowed by `null` / `list` as the manuscript says; only a value that is no
-column carries a type of its own. So tsc, not a copy, keeps the two equal.
+is the entity's own field, present (`NonNullable<NonNullable<Task['grs']>['startSlopeCalendarDays']>`,
+`NonNullable<DocumentSettings['dayWidthPx']>`), a list as the manuscript says;
+only a value that is no column carries a type of its own. So tsc, not a copy,
+keeps the two equal. No value is null (CR-851, JDG-3309).
+
+⭐ AN EDIT COMMAND (CR-851, JDG-3267, JDG-3268) carries `set` and `clear`: its
+`edit` names the edited object and the JSON Pointers into it that may be set
+and cleared. The pointers are resolved in grs-document.schema.json, so `set`
+follows the beta keys and nesting; each gets `<Command>Set` / `<Command>Clear`
+types in the unit, and one schema branch per edited object (editTableWindow).
+The command is named by `type` (JDG-3773).
 
 ⭐ A SET THE CODE WALKS IS PRINTED, NEVER RETYPED (check 69). The router reads
 COMMAND_KINDS_BY_UNION; a shape whose every field is optional (a command
@@ -114,21 +122,25 @@ ROUTER_UNIT = 'edit-document.ts'
 KINDS_NAME = 'COMMAND_KINDS_BY_UNION'
 # The enum whose values are the letters of a length (TX-10), and the units that
 # use them: the speller as a type, the Properties Panel as an array it walks.
-LENGTH_LETTER_FIELD = ('TypedLag', 'lagUnit')
+LENGTH_LETTER_FIELD = ('Lag', 'displayUnit')
 LENGTH_LETTER_UNITS = [
     ('src/entity/layout-engine/schedule-layout/name-label.ts', 'type'),
     ('src/adapter/screen-renderer/properties-panel.ts', 'const'),
 ]
 SETTINGS_TYPE = 'DocumentSettings'
+# The erd.json entities that are no $def: the root and the object its scheduleData holds (CR-851).
+INLINE_ENTITY_PARTS = {'ScheduleDocument': [], 'ScheduleData': ['properties', 'scheduleData']}
+# JDG-3773: the key that names the command (JDG-3564: `kind` is used nowhere).
+DISCRIMINATOR = 'type'
 TS_OF_WORD = {'string': 'string', 'integer': 'number', 'number': 'number', 'boolean': 'boolean'}
 JSON_OF_WORD = {'string': 'string', 'integer': 'integer', 'number': 'number', 'boolean': 'boolean'}
 # A union alternative longer than this is printed one field per line.
 LINE_WIDTH = 110
 # The AM-7 argument type whose MCP input shape this generator prints.
-WRITE_REQUEST_TYPE = 'AgentWriteRequest'
+WRITE_REQUEST_TYPE = 'WriteRequest'
 COMMAND_LIST_TYPE = 'readonly DocumentCommand[]'
 STAMP_TYPE = 'DocumentStamp'
-DROPPED_SCHEMA_KEYS = ('description', 'default', '$comment')
+DROPPED_SCHEMA_KEYS = ('description', 'default', '$comment', 'title', 'examples')
 # The second MCP resource of the relay (AG-12 (8), design-mcp-relay.md 3.1).
 REL_COMMANDS_SCHEMA = 'docs/spec/_source/grs-commands.schema.json'
 COMMANDS_SCHEMA_ID = 'https://goodrelax.github.io/gr-scheduler/spec/_source/grs-commands.schema.json'
@@ -138,10 +150,10 @@ COMMANDS_SCHEMA_COMMENT = (
     'Generated from docs/spec/_source/document-commands.json (table T-108, the commands applyCommands '
     'takes), the column shapes from docs/spec/_source/grs-document.schema.json. Never edit by hand. '
     'Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is '
-    'tools/generate_document_commands.py. One definition per command under $defs, keyed by its kind, and '
+    'tools/generate_document_commands.py. One definition per command under $defs, keyed by its name, and '
     'a oneOf naming them in the order of the table; a command with a choice of shapes holds a oneOf of its own.')
 COMMANDS_SCHEMA_DESCRIPTION = (
-    'One command of the batch applyCommands takes: kind names the command, the other keys are '
+    'One command of the batch applyCommands takes: type names the command, the other keys are '
     'the values it carries. A value that writes a column of the document has the shape of that column '
     'in grs-document.schema.json.')
 # CR-796: the head of the kind description; one line per command follows, from its English.
@@ -184,18 +196,27 @@ def load():
 
 # ---------------------------------------------------------------- TypeScript
 
+def path_type(root, parts):
+    """`NonNullable<NonNullable<Task['grs']>['startSlopeCalendarDays']>`: the code's own type
+    of the property a path names below the type `root`, present (CR-851: no property is null).
+
+    @purity pure
+    """
+    node = root
+    for index, part in enumerate(parts):
+        node = "%s['%s']" % (node if index == 0 else 'NonNullable<%s>' % node, part)
+    return 'NonNullable<%s>' % node
+
+
 def column_type(row_id, columns):
-    """The code's own type of the column an AT- or S- row names.
+    """The code's own type of the column an AT- or S- row names (a nested one by its path).
 
     @purity pure
     """
     if row_id in columns.at:
-        entity, name, _json = columns.at[row_id]
-        return "%s['%s']" % (entity, name)
-    key = columns.s[row_id]
-    if '.' in key:
-        stop('%s names the nested key %s; give the value a type' % (row_id, key))
-    return "%s['%s']" % (SETTINGS_TYPE, key)
+        entity, name, _schema = columns.at[row_id]
+        return path_type(entity, name.split('.'))
+    return path_type(SETTINGS_TYPE, columns.s[row_id].split('.'))
 
 
 def literal(text):
@@ -236,16 +257,10 @@ def value_type(value, doc, columns):
     """
     if 'type' in value:
         base = own_type(value, doc, columns)
-        nullable_column = False
     else:
         base = column_type(manuscript.pointers(value)[0], columns)
-        nullable_column = True
-    if value.get('null') is False and nullable_column:
-        base = 'NonNullable<%s>' % base
     if value.get('list'):
         base = 'readonly %s[]' % (('(%s)' % base) if ' | ' in base else base)
-    if value.get('null') is True:
-        base = '%s | null' % base
     return base
 
 
@@ -260,14 +275,21 @@ def inline_object(fields, doc, columns):
     return '{ %s }' % '; '.join(field_text(one, doc, columns) for one in fields)
 
 
-def alternative_lines(row, doc, columns):
-    """One command as an alternative of its union.
+def alternative_lines(row, doc, columns, selector=None, edit_type=None):
+    """One command as an alternative of its union (an edit command: one per edited object).
 
     @purity pure
     """
     plain = [value for value in row['values'] if 'oneOf' not in value]
     choice = [value for value in row['values'] if 'oneOf' in value]
-    fields = ["readonly kind: '%s'" % row['name']] + [field_text(one, doc, columns) for one in plain]
+    fields = ["readonly %s: '%s'" % (DISCRIMINATOR, row['name'])]
+    for one in plain:
+        if selector is not None and one['name'] == row['edit']['by']:
+            fields.append("readonly %s: '%s'" % (one['name'], selector))
+        else:
+            fields.append(field_text(one, doc, columns))
+    if edit_type is not None:
+        fields += ['readonly set?: %sSet' % edit_type, 'readonly clear?: readonly %sClear[]' % edit_type]
     tail = ' & (%s))' % joined(choice[0]['oneOf']) if choice else ''
     head = '  | (' if choice else '  | '
     shown = '%s{ %s }%s' % (head, '; '.join(fields), tail)
@@ -276,12 +298,115 @@ def alternative_lines(row, doc, columns):
     return [head + '{'] + ['      %s' % one for one in fields] + ['    }%s' % tail]
 
 
-def union_lines(name, rows, doc, columns):
-    """@purity pure"""
-    out = ['// Spec: %s' % doc['table']['id'], 'export type %s =' % name]
+def union_lines(name, rows, doc, columns, schema):
+    """The edit commands' set and clear types first, then the union.
+
+    @purity pure
+    """
+    declared, out = [], ['// Spec: %s' % doc['table']['id'], 'export type %s =' % name]
     for row in rows:
-        out += alternative_lines(row, doc, columns)
+        if 'edit' not in row:
+            out += alternative_lines(row, doc, columns)
+            continue
+        for selector, obj in edited_objects(row):
+            stem = pascal(row['name']) + (pascal(selector) if selector else '')
+            declared += edit_type_lines(stem, row, obj, columns, schema)
+            out += alternative_lines(row, doc, columns, selector, stem)
+    return declared + out
+
+
+# ---------------------------------------------------------------- edit commands (CR-851)
+
+def pascal(name):
+    """`editTask` -> `EditTask`.
+
+    @purity pure
+    """
+    return name[:1].upper() + name[1:]
+
+
+def edited_objects(row):
+    """[(selector value or None, object)] an edit command edits: one, or one per value of `by`.
+
+    @purity pure
+    """
+    spec = row['edit']
+    if 'objects' in spec:
+        return list(spec['objects'].items())
+    return [(None, spec['object'])]
+
+
+def object_root(obj, columns):
+    """(code type, schema pointer parts) of an edited object: an entity, documentSettings or an S- row.
+
+    @purity pure
+    """
+    if obj == manuscript.SETTINGS_OBJECT:
+        return SETTINGS_TYPE, ['properties', 'documentSettings']
+    if obj in columns.s:
+        key = columns.s[obj].split('.')
+        parts = ['properties', 'documentSettings']
+        for one in key:
+            parts += ['properties', one]
+        return path_type(SETTINGS_TYPE, key), parts
+    return obj, ['$defs', obj]
+
+
+def held_pointers(row, obj, columns):
+    """(set, clear) pointers of an edit command that name a property of `obj`.
+
+    @purity pure
+    """
+    spec = row['edit']
+    held = [one for one in spec['set'] if columns.place(obj, one)]
+    return held, [one for one in spec['clear'] if one in held or any(one.startswith(s + '/') for s in held)]
+
+
+def pointer_tree(pointers):
+    """{part: subtree or None (a leaf)} of the set pointers, in their order.
+
+    @purity pure
+    """
+    tree = collections.OrderedDict()
+    for pointer in pointers:
+        node = tree
+        parts = pointer.strip('/').split('/')
+        for part in parts[:-1]:
+            node = node.setdefault(part, collections.OrderedDict())
+        node[parts[-1]] = None
+    return tree
+
+
+def set_type_lines(root, tree, parts, depth):
+    """The members of a set type: a leaf is the property's own type, a branch a nested object.
+
+    @purity pure
+    """
+    pad = '  ' * depth
+    out = []
+    for part, below in tree.items():
+        if below is None:
+            out.append('%sreadonly %s?: %s' % (pad, part, path_type(root, parts + [part])))
+        else:
+            out.append('%sreadonly %s?: {' % (pad, part))
+            out += set_type_lines(root, below, parts + [part], depth + 1)
+            out.append('%s}' % pad)
     return out
+
+
+def edit_type_lines(stem, row, obj, columns, schema):
+    """`<Stem>Set` and `<Stem>Clear` of one edit command and one edited object.
+
+    @purity pure
+    """
+    root, _parts = object_root(obj, columns)
+    held, clear = held_pointers(row, obj, columns)
+    out = ['// Spec: T-108, %s' % row['id'], 'export interface %sSet {' % stem]
+    out += set_type_lines(root, pointer_tree(held), [], 1) + ['}']
+    shown = 'export type %sClear = %s' % (stem, joined(literal(one) for one in clear) or 'never')
+    if len(shown) <= LINE_WIDTH:
+        return out + [shown, '']
+    return out + ['export type %sClear =' % stem] + ['  | %s' % literal(one) for one in clear] + ['']
 
 
 def shapes_used_by(rows, doc):
@@ -459,7 +584,7 @@ def length_letters(doc):
     """
     shape_name, field_name = LENGTH_LETTER_FIELD
     shape = manuscript.shapes_by_name(doc).get(shape_name)
-    fields = [one for one in (shape or {}).get('fields', []) if one['name'] == field_name]
+    fields = [one for one in manuscript.fields_of(shape) if one['name'] == field_name] if shape else []
     if not fields or fields[0].get('type') != 'enum' or 'values' not in fields[0]:
         stop('%s holds no enum %s.%s' % (REL_SOURCE, shape_name, field_name))
     return fields[0]['values']
@@ -488,7 +613,7 @@ def length_letter_regions(doc):
     return out
 
 
-def regions(doc, columns):
+def regions(doc, columns, schema):
     """(unit, what, lines) for every unit, in UNITS order and then the router.
 
     @purity pure
@@ -514,13 +639,13 @@ def regions(doc, columns):
                 declared += ['']
         held = [shape for shape in shapes if shape.get('elsewhere')]
         out.append((UNIT_DIR + unit, 'table %s, %s' % (doc['table']['id'], name),
-                    declared + union_lines(name, rows, doc, columns) + checks_lines(held)))
+                    declared + union_lines(name, rows, doc, columns, schema) + checks_lines(held)))
     pending = rows_of(doc, UNIMPLEMENTED)
     router = []
     if pending:
         router += ['// Spec: %s, %s' % (doc['table']['id'], ', '.join(row['id'] for row in pending)),
                    '// Why: rows of table T-108 nothing implements yet; editDocument refuses them as no aggregate owns them.']
-        router += union_lines(UNIMPLEMENTED, pending, doc, columns)[1:]
+        router += union_lines(UNIMPLEMENTED, pending, doc, columns, schema)[1:]
         router.append('')
     router += ['// Spec: %s' % doc['table']['id'], 'export type DocumentCommand =']
     router += ['  | %s' % name for name, _unit in UNITS]
@@ -553,7 +678,18 @@ def document_schema():
     return json.load(io.open(path_of(REL_DOCUMENT_SCHEMA), encoding='utf-8'))
 
 
-def cleaned(node, defs, seen=()):
+def resolve_ref(ref, schema):
+    """The node a local $ref names, any depth (`#/$defs/ShapeStyle/properties/fill`).
+
+    @purity pure
+    """
+    node = schema
+    for part in ref.lstrip('#').strip('/').split('/'):
+        node = node[part.replace('~1', '/').replace('~0', '~')]
+    return node
+
+
+def cleaned(node, schema, seen=()):
     """A column's JSON schema with its references resolved and its notes dropped.
 
     A definition reached again inside itself is cut to a bare object.
@@ -561,51 +697,77 @@ def cleaned(node, defs, seen=()):
     @purity pure
     """
     if isinstance(node, list):
-        return [cleaned(one, defs, seen) for one in node]
+        return [cleaned(one, schema, seen) for one in node]
     if not isinstance(node, dict):
         return node
     if '$ref' in node:
-        name = node['$ref'].rsplit('/', 1)[-1]
-        if name in seen:
+        ref = node['$ref']
+        if ref in seen:
             return {'type': 'object'}
-        return cleaned(defs[name], defs, seen + (name,))
-    return dict((key, cleaned(one, defs, seen)) for key, one in node.items()
+        return cleaned(resolve_ref(ref, schema), schema, seen + (ref,))
+    return dict((key, cleaned(one, schema, seen)) for key, one in node.items()
                 if key not in DROPPED_SCHEMA_KEYS and not key.startswith('x-'))
+
+
+def child_node(node, part, schema, at):
+    """The node of the property `part` of an object node: through a $ref, and through allOf
+    (a table window: the shared shape and the window's own columns).
+
+    @purity pure
+    """
+    while '$ref' in node:
+        node = resolve_ref(node['$ref'], schema)
+    if part in node.get('properties', {}):
+        return node['properties'][part]
+    found = []
+    for one in node.get('allOf', []):
+        try:
+            found.append(child_node(one, part, schema, at))
+        except KeyError:
+            continue
+    if not found:
+        raise KeyError('%s: no property %s' % (at, part))
+    return found[0] if len(found) == 1 else {'allOf': found}
+
+
+def pointer_node(parts, schema, at):
+    """The raw node the pointer parts name from the root of grs-document.schema.json.
+
+    @purity pure
+    """
+    node = schema
+    for index, part in enumerate(parts):
+        if index and parts[index - 1] == 'properties':
+            continue
+        if part == 'properties':
+            node = child_node(node, parts[index + 1], schema, at)
+        else:
+            node = node[part]
+    return node
+
+
+def column_node(row_id, columns, schema):
+    """The raw node of the column an AT- or S- row names, a nested one walked by its path.
+
+    An entity marked `inline` (ScheduleData) is no $def: it is the root's scheduleData.
+
+    @purity pure
+    """
+    if row_id in columns.at:
+        entity, name, _schema = columns.at[row_id]
+        parts = ['$defs', entity] if entity in schema['$defs'] else list(INLINE_ENTITY_PARTS[entity])
+        for part in name.split('.'):
+            parts += ['properties', part]
+    else:
+        parts = ['properties', 'documentSettings']
+        for part in columns.s[row_id].split('.'):
+            parts += ['properties', part]
+    return pointer_node(parts, schema, row_id)
 
 
 def column_schema(row_id, columns, schema):
     """@purity pure"""
-    defs = schema['$defs']
-    if row_id in columns.at:
-        entity, name, _json = columns.at[row_id]
-        node = defs[entity]['properties'][name]
-    else:
-        node = schema['properties']['documentSettings']['properties'][columns.s[row_id]]
-    return cleaned(node, defs)
-
-
-def without_null(node):
-    """@purity pure"""
-    node = copy.deepcopy(node)
-    kind = node.get('type')
-    if isinstance(kind, list) and 'null' in kind:
-        kind = [one for one in kind if one != 'null']
-        node['type'] = kind[0] if len(kind) == 1 else kind
-    if 'enum' in node and None in node['enum']:
-        node['enum'] = [one for one in node['enum'] if one is not None]
-    return node
-
-
-def with_null(node):
-    """@purity pure"""
-    if 'enum' in node:
-        return dict(node, enum=list(node['enum']) + ([None] if None not in node['enum'] else []))
-    kind = node.get('type')
-    if isinstance(kind, str):
-        return dict(node, type=[kind, 'null'])
-    if isinstance(kind, list):
-        return dict(node, type=kind + ([] if 'null' in kind else ['null']))
-    return {'anyOf': [node, {'type': 'null'}]}
+    return cleaned(column_node(row_id, columns, schema), schema)
 
 
 def own_schema(value, doc, columns, schema):
@@ -622,7 +784,7 @@ def own_schema(value, doc, columns, schema):
     shape = manuscript.shapes_by_name(doc).get(kind)
     if shape is not None:
         return shape_schema(shape, doc, columns, schema)
-    return cleaned(schema['$defs'][kind], schema['$defs'])
+    return cleaned(schema['$defs'][kind], schema)
 
 
 def value_schema(value, doc, columns, schema):
@@ -631,13 +793,19 @@ def value_schema(value, doc, columns, schema):
         node = own_schema(value, doc, columns, schema)
     else:
         node = column_schema(manuscript.pointers(value)[0], columns, schema)
-    if value.get('null') is False:
-        node = without_null(node)
     if value.get('list'):
         node = {'type': 'array', 'items': node}
-    if value.get('null') is True:
-        node = with_null(node)
     return node
+
+
+def told_by(node, where):
+    """The English description of a raw schema node, or None (CR-796: English only).
+
+    @purity pure
+    """
+    if not node or 'description' not in node:
+        return None
+    return english({'en': node['description']}, '%s of %s' % (where, REL_DOCUMENT_SCHEMA))
 
 
 def column_description(value, columns, schema):
@@ -652,34 +820,12 @@ def column_description(value, columns, schema):
     ids = manuscript.pointers(value)
     if not ids:
         return None
-    if ids[0] in columns.at:
-        entity, name, _json = columns.at[ids[0]]
-        node = schema['$defs'][entity]['properties'][name]
-    else:
-        node = settings_node(columns.s[ids[0]], schema)
-    if not node or 'description' not in node:
-        return None
-    return english({'en': node['description']}, '%s of %s' % (ids[0], REL_DOCUMENT_SCHEMA))
-
-
-def settings_node(key, schema):
-    """The schema node of a settings key, a dotted one walked part by part, or None.
-
-    @purity pure
-    """
-    node = schema['properties']['documentSettings']
-    for part in key.split('.'):
-        if '$ref' in node:
-            node = schema['$defs'][node['$ref'].rsplit('/', 1)[-1]]
-        node = node.get('properties', {}).get(part)
-        if node is None:
-            return None
-    return node
+    return told_by(column_node(ids[0], columns, schema), ids[0])
 
 
 def object_schema(values, doc, columns, schema, description, first=None):
     """@purity pure"""
-    properties = dict(first or {})
+    properties = collections.OrderedDict(first or {})
     required = list(properties)
     for value in values:
         node = value_schema(value, doc, columns, schema)
@@ -714,10 +860,75 @@ def carried(row):
     return english(row['carries'], '%s of %s' % (row['id'], REL_SOURCE))
 
 
+def set_schema(tree, base, schema, at):
+    """The `set` object of an edit command: each leaf takes its property's schema whole, each
+    branch is an object holding only the listed properties below it (CR-851).
+
+    @purity pure
+    """
+    properties = collections.OrderedDict()
+    for part, below in tree.items():
+        parts = base + ['properties', part]
+        if below is None:
+            raw = pointer_node(parts, schema, at)
+            node = cleaned(raw, schema)
+            told = told_by(raw, '%s /%s' % (at, part))
+            if told:
+                node['description'] = told
+        else:
+            node = set_schema(below, parts, schema, at)
+        properties[part] = node
+    return {'type': 'object', 'minProperties': 1, 'properties': properties, 'additionalProperties': False}
+
+
+def edit_properties(row, obj, columns, schema):
+    """{set, clear} of one edit command and one edited object, as JSON Schema.
+
+    @purity pure
+    """
+    _root, base = object_root(obj, columns)
+    held, clear = held_pointers(row, obj, columns)
+    out = collections.OrderedDict([('set', set_schema(pointer_tree(held), base, schema, row['id']))])
+    if clear:
+        out['clear'] = {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': {'enum': clear}}
+    return out
+
+
+def edit_branch(row, doc, columns, schema, selector, obj, description, first):
+    """One edit command for one edited object: its values, `set` and `clear`, one of them at least.
+
+    @purity pure
+    """
+    values = [one for one in row['values'] if selector is None or one['name'] != row['edit']['by']]
+    head = collections.OrderedDict(first)
+    if selector is not None:
+        head[row['edit']['by']] = {'const': selector}
+    out = object_schema(values, doc, columns, schema, description, head)
+    out['properties'].update(edit_properties(row, obj, columns, schema))
+    out['anyOf'] = [{'required': ['set']}, {'required': ['clear']}]
+    return out
+
+
+def command_ways(row, doc, columns, schema, description, first):
+    """The objects of one command: one, one per shape of its choice, or one per edited object.
+
+    @purity pure
+    """
+    if 'edit' in row:
+        return [edit_branch(row, doc, columns, schema, selector, obj, description, first)
+                for selector, obj in edited_objects(row)]
+    plain = [value for value in row['values'] if 'oneOf' not in value]
+    choice = [value for value in row['values'] if 'oneOf' in value]
+    shapes = manuscript.shapes_by_name(doc)
+    ways = [plain + shapes[name]['fields'] for name in choice[0]['oneOf']] if choice else [plain]
+    return [object_schema(values, doc, columns, schema, description, first) for values in ways]
+
+
 def command_schemas(doc, columns, schema):
     """One alternative per command the Agent API takes, in the table's order.
 
-    A command with a choice of shapes gives one alternative per shape.
+    A command with a choice of shapes gives one alternative per shape, an edit
+    command with a choice of objects one per object.
 
     @purity pure
     """
@@ -725,18 +936,13 @@ def command_schemas(doc, columns, schema):
     for row in doc['rows']:
         if row.get('agent') is False:
             continue
-        plain = [value for value in row['values'] if 'oneOf' not in value]
-        choice = [value for value in row['values'] if 'oneOf' in value]
-        shapes = manuscript.shapes_by_name(doc)
-        ways = [plain + shapes[name]['fields'] for name in choice[0]['oneOf']] if choice else [plain]
-        for values in ways:
-            out.append(object_schema(values, doc, columns, schema, carried(row),
-                                     {'kind': {'const': row['name']}}))
+        out += command_ways(row, doc, columns, schema, carried(row),
+                            {DISCRIMINATOR: {'const': row['name']}})
     return out
 
 
 def request_fields(agent_doc):
-    """The fields of AgentWriteRequest as table T-400 of the Agent API manuscript holds them.
+    """The fields of the write request as table T-400 of the Agent API manuscript holds them.
 
     @purity pure
     """
@@ -747,7 +953,7 @@ def request_fields(agent_doc):
 
 
 def kind_item_schema(doc):
-    """One command as the AM-7 tool input shows it: an object that must carry `kind`,
+    """One command as the AM-7 tool input shows it: an object that must carry `type`,
     one of the confirmed names of table T-108 in its order.
 
     ⛔ NO oneOf (AG-12 (8)): the MCP client drops it, so the keys of each command
@@ -758,12 +964,12 @@ def kind_item_schema(doc):
     told = [KIND_DESCRIPTION] + ['%s: %s' % (row['name'], carried(row).replace('\n', ' '))
                                  for row in doc['rows']]
     kind = {'type': 'string', 'enum': [row['name'] for row in doc['rows']], 'description': '\n'.join(told)}
-    return {'type': 'object', 'properties': {'kind': kind}, 'required': ['kind']}
+    return {'type': 'object', 'properties': {DISCRIMINATOR: kind}, 'required': [DISCRIMINATOR]}
 
 
 def with_command_shapes(input_schema, member, agent_doc):
-    """The MCP input of one Agent API member, with an AgentWriteRequest argument
-    printed from table T-108: the stamp, and the commands, each an object with its kind.
+    """The MCP input of one Agent API member, with a write request argument
+    printed from table T-108: the stamp, and the commands, each an object with its type.
 
     The member's own description of the argument is kept; each field is
     described by its meaning in table T-400.
@@ -798,22 +1004,19 @@ def with_command_shapes(input_schema, member, agent_doc):
 def command_branch(row, doc, columns, schema):
     """The branch of one command in grs-commands.schema.json.
 
-    A command with a choice of shapes (CM-38) is one branch holding a oneOf of
-    its ways, so its kind is named once; each way lists `kind` as allowed.
+    A command with a choice of shapes (setDependencyLag's lag aside: createTask)
+    or of edited objects (editTableWindow) is one branch holding a oneOf of its
+    ways, so its type is named once; each way lists `type` as allowed.
 
     @purity pure
     """
     description = carried(row)
-    kind = {'kind': {'const': row['name']}}
-    plain = [value for value in row['values'] if 'oneOf' not in value]
-    choice = [value for value in row['values'] if 'oneOf' in value]
-    if not choice:
-        return object_schema(plain, doc, columns, schema, description, kind)
-    shapes = manuscript.shapes_by_name(doc)
-    ways = [object_schema(plain + shapes[name]['fields'], doc, columns, schema, None, {'kind': True})
-            for name in choice[0]['oneOf']]
-    return {'type': 'object', 'description': description, 'properties': kind,
-            'required': ['kind'], 'oneOf': ways}
+    head = {DISCRIMINATOR: {'const': row['name']}}
+    ways = command_ways(row, doc, columns, schema, None, {DISCRIMINATOR: True})
+    if len(ways) == 1:
+        return command_ways(row, doc, columns, schema, description, head)[0]
+    return {'type': 'object', 'description': description, 'properties': head,
+            'required': [DISCRIMINATOR], 'oneOf': ways}
 
 
 def commands_schema_text(doc, columns, schema):
@@ -862,7 +1065,11 @@ SHAPE_UNIT = 'src/adapter/document-codec/grs-json-schema.ts'
 # the planning of the command already refuses those with a reason of its own,
 # and a malformedRequest in their place would hide that reason.
 SHAPE_KEPT = ('type', 'const', 'enum', 'required', 'additionalProperties', 'properties', 'items', 'oneOf')
-SHAPE_NOT_JUDGED = ('description', 'pattern', 'format', 'minimum', 'maximum', 'maxItems', 'maxLength')
+SHAPE_NOT_JUDGED = ('description', 'pattern', 'format', 'minimum', 'maximum', 'maxItems', 'maxLength',
+                    # CR-851: bounds, counts and the rules between keys of the beta shapes; the planning
+                    # of a command refuses those with a reason of its own. `allOf` judges its first part.
+                    'exclusiveMinimum', 'exclusiveMaximum', 'minItems', 'minLength', 'uniqueItems',
+                    'minProperties', 'anyOf', 'allOf', 'if', 'then', 'else', 'not')
 
 
 def shape_check_node(node, at):
@@ -871,6 +1078,9 @@ def shape_check_node(node, at):
     @purity pure
     """
     out = collections.OrderedDict()
+    if 'allOf' in node and node['allOf'] and isinstance(node['allOf'][0], dict) and 'type' not in node:
+        # A shape narrowed by allOf (TaskGroupColor, a table window): judged by the shape it narrows.
+        return shape_check_node(dict(node['allOf'][0]), at + '/allOf/0')
     for keyword in node:
         if keyword not in SHAPE_KEPT and keyword not in SHAPE_NOT_JUDGED:
             stop('%s of a command schema uses %r, which neither SHAPE_KEPT nor SHAPE_NOT_JUDGED lists' % (at, keyword))
@@ -914,7 +1124,7 @@ def shape_check_region(doc, columns, schema):
              'const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {']
     ways = collections.OrderedDict()
     for one in command_schemas(doc, columns, schema):
-        kind = one['properties']['kind']['const']
+        kind = one['properties'][DISCRIMINATOR]['const']
         ways.setdefault(kind, []).append(shape_check_node(one, '/' + kind))
     for kind, nodes in ways.items():
         # A command with a choice of shapes (CM-38) is one alternative per shape.
@@ -932,7 +1142,7 @@ def main():
     doc, columns = load()
     schema = document_schema()
     drifted = [REL_COMMANDS_SCHEMA] if commands_schema_drifted(doc, columns, schema) else []
-    printed = regions(doc, columns) + [shape_check_region(doc, columns, schema)]
+    printed = regions(doc, columns, schema) + [shape_check_region(doc, columns, schema)]
     for rel, what, lines in printed:
         text = io.open(path_of(rel), encoding='utf-8', newline='').read()
         built = rewritten(rel, text, what, lines)

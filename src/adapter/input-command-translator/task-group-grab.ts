@@ -16,11 +16,13 @@ import {
   changed,
   hasDraggedPastThreshold,
   isCombo,
+  parentIdOf,
   taskGroupGrabDepthOf,
   type InputContext,
   type PointerPress,
   type TaskGroupGrabLanding,
   type TranslatedInput,
+  settingsOf,
 } from './input-command-translator'
 import { taskGroupTurnedTo } from './wheel-input'
 
@@ -43,15 +45,15 @@ function taskGroupGrabTreeOf(taskGroups: readonly TaskGroup[], heldId: string): 
   const byId = new Map(taskGroups.map((one) => [one.id, one]))
   const childrenOf = new Map<string | null, TaskGroup[]>()
   for (const one of taskGroups) {
-    const siblings = childrenOf.get(one.parentId) ?? []
+    const siblings = childrenOf.get(parentIdOf(one)) ?? []
     siblings.push(one)
-    childrenOf.set(one.parentId, siblings)
+    childrenOf.set(parentIdOf(one), siblings)
   }
-  for (const siblings of childrenOf.values()) siblings.sort((a, b) => a.order - b.order)
+  for (const siblings of childrenOf.values()) siblings.sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
   return { byId, childrenOf, heldId }
 }
 
-// Trap: CM-73 reads a rank among the siblings with the held one taken out, not the `order` column.
+// Trap: CM-73 reads a rank among the siblings with the held one taken out, not the `siblingIndex` column.
 /** @purity pure */
 function siblingsWithoutHeld(tree: TaskGroupGrabTree, parentId: string | null): readonly TaskGroup[] {
   return (tree.childrenOf.get(parentId) ?? []).filter((one) => one.id !== tree.heldId)
@@ -74,7 +76,7 @@ function heldSubtreeOf(tree: TaskGroupGrabTree): { readonly ids: ReadonlySet<str
 // Why: only the drawn rows count; a pinned row stands at the panel head, not at its place in the tree.
 /** @purity pure */
 function taskGroupGrabRowsOf(context: InputContext, tree: TaskGroupGrabTree, held: ReadonlySet<string>): readonly TaskGroupGrabRow[] {
-  const pinned = new Set(context.document.documentSettings.pinnedTaskGroupIds)
+  const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
   const rows: TaskGroupGrabRow[] = []
   for (const entry of context.drawnTaskGroupBoxes ?? []) {
     const taskGroup = tree.byId.get(entry.taskGroupId)
@@ -93,23 +95,31 @@ function taskGroupGrabPlaceOf(
   if (above === null) return { parentId: null, order: 0 }
   if (depth === above.depth + 1) {
     // Why: into a collapsed task group as its last child, kept collapsed; an open one takes it first.
-    const isCollapsed = above.taskGroup.treeState === 'collapsed'
+    const isCollapsed = isFoldedIn(tree, above.taskGroup.id)
     return { parentId: above.taskGroup.id, order: isCollapsed ? siblingsWithoutHeld(tree, above.taskGroup.id).length : 0 }
   }
   let branch = above.taskGroup
   for (let at = above.depth; at > depth; at--) {
-    const parent = branch.parentId === null ? undefined : tree.byId.get(branch.parentId)
+    const branchParentId = parentIdOf(branch)
+    const parent = branchParentId === null ? undefined : tree.byId.get(branchParentId)
     if (parent === undefined) break
     branch = parent
   }
-  const rank = siblingsWithoutHeld(tree, branch.parentId).findIndex((one) => one.id === branch.id)
-  return { parentId: branch.parentId, order: rank + 1 }
+  const rank = siblingsWithoutHeld(tree, parentIdOf(branch)).findIndex((one) => one.id === branch.id)
+  return { parentId: parentIdOf(branch), order: rank + 1 }
+}
+
+// Temporary: CR-851 showMode: JDG-3662..3685, folded = every child hiddenUntilZoomIn. Until: the showMode seat lands it.
+/** @purity pure */
+function isFoldedIn(tree: TaskGroupGrabTree, taskGroupId: string): boolean {
+  const children = siblingsWithoutHeld(tree, taskGroupId)
+  return children.length > 0 && children.every((one) => one.showMode === 'hiddenUntilZoomIn')
 }
 
 // Trap: the DRAWN S-37 (DS-1), or the line falls behind the hand by the display ratio.
 /** @purity pure */
 function drawnTaskGroupIndentOf(context: InputContext): number {
-  return SETTINGS_CONSTANTS.taskGroupTitleIndent * displayRatioOf(context.document.documentSettings)
+  return SETTINGS_CONSTANTS.taskGroupTitleIndent * displayRatioOf(settingsOf(context.document))
 }
 
 // Spec: HF-15, S-37, FR-004, HM-3a
@@ -120,7 +130,7 @@ export function taskGroupGrabLandingAt(
   at: { readonly x: number; readonly y: number },
   press: PointerPress,
 ): TaskGroupGrabLanding | null {
-  const tree = taskGroupGrabTreeOf(context.document.schedule.taskGroups, heldGroupId)
+  const tree = taskGroupGrabTreeOf((context.document.scheduleData.taskGroups ?? []), heldGroupId)
   const held = tree.byId.get(heldGroupId)
   if (held === undefined) return null
   const subtree = heldSubtreeOf(tree)
@@ -140,7 +150,20 @@ export function taskGroupGrabLandingAt(
   return { ...taskGroupGrabPlaceOf(tree, above, depth), depth, gapY, lineIndentPx: depth * indent, isPastDepthCap }
 }
 
-type TaskGroupMove = Extract<DocumentCommand, { readonly kind: 'moveTaskGroup' }>
+type TaskGroupMove = Extract<DocumentCommand, { readonly type: 'moveTaskGroup' }>
+
+// Why: a top landing stores no parent (CR-851); the folder's own landing names it null.
+/** @purity pure */
+function moveOf(taskGroupId: string, parentId: string | null, order: number): TaskGroupMove {
+  return parentId === null
+    ? { type: 'moveTaskGroup', taskGroupId, siblingIndex: order }
+    : { type: 'moveTaskGroup', taskGroupId, parentTaskGroupId: parentId, siblingIndex: order }
+}
+
+/** @purity pure */
+function parentOfMove(move: TaskGroupMove): string | null {
+  return move.parentTaskGroupId ?? null
+}
 
 interface TaskGroupLift {
   readonly taskGroupId: string
@@ -190,19 +213,21 @@ export function taskGroupLiftMovesAfter(
   landing: Pick<TaskGroupGrabLanding, 'parentId' | 'order' | 'depth'>,
 ): readonly TaskGroupMove[] {
   const tree = taskGroupGrabTreeOf(taskGroups, heldGroupId)
-  const heldParentId = tree.byId.get(heldGroupId)?.parentId
-  if (heldParentId === undefined) return []
+  const heldGroup = tree.byId.get(heldGroupId)
+  if (heldGroup === undefined) return []
+  const heldParentId = parentIdOf(heldGroup)
   const childIds = childIdsOf(tree)
   withChildPlaced(childIds, heldGroupId, heldParentId, landing.parentId, landing.order)
   const lastPlacedAfter = new Map<string, string>()
   const commands: TaskGroupMove[] = []
   for (const lift of taskGroupLiftsOf(tree, landing)) {
-    const from = tree.byId.get(lift.taskGroupId)?.parentId ?? null
+    const liftedGroup = tree.byId.get(lift.taskGroupId)
+    const from = liftedGroup === undefined ? null : parentIdOf(liftedGroup)
     const siblings = (childIds.get(lift.parentId) ?? []).filter((id) => id !== lift.taskGroupId)
     const order = siblings.indexOf(lastPlacedAfter.get(lift.afterId) ?? lift.afterId) + 1
     withChildPlaced(childIds, lift.taskGroupId, from, lift.parentId, order)
     lastPlacedAfter.set(lift.afterId, lift.taskGroupId)
-    commands.push({ kind: 'moveTaskGroup', taskGroupId: lift.taskGroupId, parentId: lift.parentId, order })
+    commands.push(moveOf(lift.taskGroupId, lift.parentId, order))
   }
   return commands
 }
@@ -217,13 +242,13 @@ function liftsThenMoveOf(
   landing: Pick<TaskGroupGrabLanding, 'parentId' | 'order'>,
 ): readonly TaskGroupMove[] {
   const heldId = tree.heldId
-  const parentsNow = (): Map<string, string | null> => new Map([...tree.byId.values()].map((one) => [one.id, one.parentId]))
+  const parentsNow = (): Map<string, string | null> => new Map([...tree.byId.values()].map((one) => [one.id, parentIdOf(one)]))
   const final = childIdsOf(tree)
-  withChildPlaced(final, heldId, tree.byId.get(heldId)?.parentId ?? null, landing.parentId, landing.order)
   const parentNow = parentsNow()
+  withChildPlaced(final, heldId, parentNow.get(heldId) ?? null, landing.parentId, landing.order)
   for (const lift of lifts) {
-    withChildPlaced(final, lift.taskGroupId, parentNow.get(lift.taskGroupId) ?? null, lift.parentId, lift.order)
-    parentNow.set(lift.taskGroupId, lift.parentId)
+    withChildPlaced(final, lift.taskGroupId, parentNow.get(lift.taskGroupId) ?? null, parentOfMove(lift), lift.siblingIndex)
+    parentNow.set(lift.taskGroupId, parentOfMove(lift))
   }
   const standing = childIdsOf(tree)
   const parentAt = parentsNow()
@@ -234,9 +259,9 @@ function liftsThenMoveOf(
     const order = finalSiblings.slice(0, finalSiblings.indexOf(taskGroupId)).filter((id) => present.has(id)).length
     withChildPlaced(standing, taskGroupId, parentAt.get(taskGroupId) ?? null, parentId, order)
     parentAt.set(taskGroupId, parentId)
-    return { kind: 'moveTaskGroup', taskGroupId, parentId, order }
+    return moveOf(taskGroupId, parentId, order)
   }
-  return [...lifts.map((lift) => landed(lift.taskGroupId, lift.parentId)), landed(heldId, landing.parentId)]
+  return [...lifts.map((lift) => landed(lift.taskGroupId, parentOfMove(lift))), landed(heldId, landing.parentId)]
 }
 
 // Spec: HF-15, S-597, S-598
@@ -296,10 +321,12 @@ export function taskGroupGrabFollow(input: PointerInput, context: InputContext):
 
 /** @purity pure */
 function isWhereItStands(context: InputContext, heldTaskGroupId: string, landing: TaskGroupGrabLanding): boolean {
-  const taskGroups = context.document.schedule.taskGroups
+  const taskGroups = (context.document.scheduleData.taskGroups ?? [])
   const held = taskGroups.find((one) => one.id === heldTaskGroupId)
-  if (held === undefined || held.parentId !== landing.parentId) return false
-  const siblings = taskGroups.filter((one) => one.parentId === held.parentId).sort((a, b) => a.order - b.order)
+  if (held === undefined || parentIdOf(held) !== landing.parentId) return false
+  const siblings = taskGroups
+    .filter((one) => parentIdOf(one) === parentIdOf(held))
+    .sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
   return siblings.findIndex((one) => one.id === heldTaskGroupId) === landing.order
 }
 
@@ -323,10 +350,10 @@ export function commandFromRowGrab(
   const landing = taskGroupGrabLandingAt(context, heldTaskGroupId, release, press)
   // Why: not written: an accepted write marks unsaved edits even if nothing moved.
   if (landing === null || isWhereItStands(context, heldTaskGroupId, landing)) return CONSUMED_ELSEWHERE
-  const move: TaskGroupMove = { kind: 'moveTaskGroup', taskGroupId: heldTaskGroupId, parentId: landing.parentId, order: landing.order }
+  const move = moveOf(heldTaskGroupId, landing.parentId, landing.order)
   if (!landing.isPastDepthCap) return changed([move])
   // Why: one write, so Yes lands it as one undo step; lifts first, so no command passes S-125 (HM-3a, JDG-2414).
-  const taskGroups = context.document.schedule.taskGroups
+  const taskGroups = (context.document.scheduleData.taskGroups ?? [])
   const lifts = taskGroupLiftMovesAfter(taskGroups, heldTaskGroupId, landing)
   const bundle = liftsThenMoveOf(taskGroupGrabTreeOf(taskGroups, heldTaskGroupId), lifts, landing)
   return acted({ kind: 'changeDocument', writes: [bundle], question: DEPTH_CAP_QUESTION })

@@ -13,11 +13,27 @@ import {
 import type { TableView } from '../../use-case/advance-screen-session/advance-screen-session'
 import displayWords from './display-words.json'
 
-export type ColumnFilter = TableView['columnFilters'][number]
+// Spec: T-331, T-347, T-371
+export type SearchColumn = string
 
-export type SearchColumn = ColumnFilter['column']
+// Spec: T-372
+export type StoredColumnFilter = NonNullable<TableView['columnFilters']>[number]
+export type StoredColumnSort = NonNullable<TableView['columnSort']>
+export type StoredColumn = StoredColumnFilter['column']
+export type StoredLook = Pick<TableView, 'columnFilters' | 'columnSort'>
 
-export type ColumnSort = NonNullable<TableView['sort']>
+// Why: the screen's filter: the row id of the column, the values as shown (the blank among them) and two bounds.
+export interface ColumnFilter {
+  readonly column: SearchColumn
+  readonly hiddenValues: readonly string[]
+  readonly fromDate: string | null
+  readonly toDate: string | null
+}
+
+export interface ColumnSort {
+  readonly column: SearchColumn
+  readonly direction: StoredColumnSort['direction']
+}
 
 export const COMMENT_BOX_SEARCH_COLUMNS: readonly SearchColumn[] = ['SQ-7', 'SQ-8', 'SQ-9']
 
@@ -272,17 +288,129 @@ export interface TableRowCells {
   readonly cells: readonly { readonly column: string; readonly text: string }[]
 }
 
+// Why: the same pairs as tools/grs-json-converter/alpha-to-beta.mjs COLUMNS.
+export const STORED_COLUMN_OF_ROW: Readonly<Record<SearchColumn, StoredColumn>> = {
+  'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
+  'SQ-6': 'taskGroupPath', 'SQ-7': 'text', 'SQ-8': 'taskGroupName', 'SQ-9': 'leaderTargetDay',
+  'SQ-11': 'percentComplete', 'SQ-12': 'actualStart', 'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
+  'DT-1': 'diagnosisStatus', 'DT-2': 'resourceNames', 'DT-3': 'percentComplete', 'DT-4': 'taskName',
+  'DT-5': 'planDates', 'DT-6': 'actualDates', 'DT-7': 'diagnosisReason', 'DT-9': 'taskType',
+  'RQ-2': 'resourceName', 'RQ-3': 'resourceSelectionStatus', 'RQ-4': 'assignedTaskCount', 'RQ-5': 'assignedTaskNames',
+}
+
+// Why: a fix table's view is never stored (FR-134), so its row id stands in for a stored name.
+/** @purity pure */
+export function storedColumnOf(column: SearchColumn): StoredColumn {
+  return STORED_COLUMN_OF_ROW[column] ?? (column as StoredColumn)
+}
+
+// Spec: T-372, T-315
+// Temporary: CR-851 behaviour: DT-1 doubtful is written as suspicion, settled as finishedDelayContribution.
+// Until: the delay-diagnosis worker settles the split (PN-8..10).
+const STORED_VALUE_OF_SHOWN: Readonly<Partial<Record<StoredColumn, Readonly<Record<string, string>>>>> = {
+  progressStatus: {
+    'DG-1': 'unreliable', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath', 'PM-4': 'delay',
+    notStarted: 'notStarted', inProgress: 'inProgress', finished: 'finished',
+    suspendedResumePlanned: 'suspendedWithResumeDate', suspendedResumeUnknown: 'suspendedWithoutResumeDate',
+  },
+  diagnosisStatus: {
+    'DG-1': 'unreliable', doubtful: 'suspicion', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath', 'DG-4': 'delay',
+    settled: 'finishedDelayContribution',
+  },
+  resourceSelectionStatus: { chosen: 'selected', unchosen: 'notSelected' },
+}
+
+const EXTRA_SHOWN_OF_STORED: Readonly<Partial<Record<StoredColumn, Readonly<Record<string, string>>>>> = {
+  diagnosisStatus: { omission: 'doubtful' },
+}
+
+/** @purity pure */
+function storedValueOf(column: StoredColumn, shown: string): string {
+  return STORED_VALUE_OF_SHOWN[column]?.[shown] ?? shown
+}
+
+/** @purity pure */
+function shownValueOf(column: StoredColumn, stored: string): string {
+  const pairs = Object.entries(STORED_VALUE_OF_SHOWN[column] ?? {})
+  return pairs.find(([, key]) => key === stored)?.[0] ?? EXTRA_SHOWN_OF_STORED[column]?.[stored] ?? stored
+}
+
+/** @purity pure */
+function shownFilterOf(column: SearchColumn, stored: StoredColumnFilter): ColumnFilter {
+  if (stored.type === 'dateRange') return { column, hiddenValues: [], fromDate: stored.firstDay ?? null, toDate: stored.lastDay ?? null }
+  const hidden = (stored.hiddenValues ?? []).map((value) => shownValueOf(stored.column, value))
+  return { column, hiddenValues: stored.isBlankHidden ? [...hidden, BLANK_SEARCH_VALUE] : hidden, fromDate: null, toDate: null }
+}
+
+// Trap: columns must be the read table's row ids, or a name two windows share lands on the wrong row.
+/** @purity pure */
+export function shownFiltersOf(stored: StoredLook['columnFilters'], columns: readonly SearchColumn[]): readonly ColumnFilter[] {
+  return (stored ?? []).flatMap((one) => {
+    const column = columns.find((id) => storedColumnOf(id) === one.column)
+    return column === undefined ? [] : [shownFilterOf(column, one)]
+  })
+}
+
+/** @purity pure */
+export function shownSortOf(stored: StoredLook['columnSort'], columns: readonly SearchColumn[]): ColumnSort | null {
+  const column = stored === undefined ? undefined : columns.find((id) => storedColumnOf(id) === stored.column)
+  return column === undefined || stored === undefined ? null : { column, direction: stored.direction }
+}
+
+/** @purity pure */
+function storedDateRangeOf(column: StoredColumn, filter: ColumnFilter): StoredColumnFilter {
+  return {
+    type: 'dateRange',
+    column,
+    ...(filter.fromDate === null ? {} : { firstDay: filter.fromDate }),
+    ...(filter.toDate === null ? {} : { lastDay: filter.toDate }),
+  }
+}
+
+// Spec: SV-7, JDG-3309
+/** @purity pure */
+export function storedFilterOf(filter: ColumnFilter): StoredColumnFilter | null {
+  const column = storedColumnOf(filter.column)
+  if (filter.fromDate !== null || filter.toDate !== null) return storedDateRangeOf(column, filter)
+  const isBlankHidden = filter.hiddenValues.includes(BLANK_SEARCH_VALUE)
+  const hidden = [...new Set(filter.hiddenValues.filter((value) => value !== BLANK_SEARCH_VALUE).map((value) => storedValueOf(column, value)))]
+  if (hidden.length === 0 && !isBlankHidden) return null
+  return { type: 'values', column, ...(hidden.length === 0 ? {} : { hiddenValues: hidden }), isBlankHidden }
+}
+
+/** @purity pure */
+export function storedSortOf(sort: ColumnSort): StoredColumnSort {
+  return { column: storedColumnOf(sort.column), direction: sort.direction }
+}
+
+/** @purity pure */
+export function columnsOfTable<Row>(table: TableColumns<Row>): readonly SearchColumn[] {
+  return [...Object.keys(table.values), ...Object.keys(table.dates)]
+}
+
+/** @purity pure */
+export function filteredRowsIn<Row>(rows: readonly Row[], table: TableColumns<Row>, look: StoredLook): readonly Row[] {
+  const columns = columnsOfTable(table)
+  return filteredTableRows(rows, table, shownFiltersOf(look.columnFilters, columns), shownSortOf(look.columnSort, columns))
+}
+
+/** @purity pure */
+export function shownSortIn<Row>(look: StoredLook, table: TableColumns<Row>): ColumnSort | null {
+  return shownSortOf(look.columnSort, columnsOfTable(table))
+}
+
 // Spec: SV-7, SV-8
 /** @purity pure */
-export function filteredSearchRows(
-  rows: SearchRows,
-  columnFilters: readonly ColumnFilter[],
-  sort: ColumnSort | null,
-): SearchRows {
+export function filteredSearchRows(rows: SearchRows, look: StoredLook): SearchRows {
   return {
-    taskRows: filteredTableRows(rows.taskRows, TASK_TABLE, columnFilters, sort),
-    commentBoxRows: filteredTableRows(rows.commentBoxRows, COMMENT_BOX_TABLE, columnFilters, sort),
+    taskRows: filteredRowsIn(rows.taskRows, TASK_TABLE, look),
+    commentBoxRows: filteredRowsIn(rows.commentBoxRows, COMMENT_BOX_TABLE, look),
   }
+}
+
+/** @purity pure */
+export function searchSortIn(look: StoredLook): ColumnSort | null {
+  return shownSortOf(look.columnSort, [...TASK_SEARCH_COLUMNS, ...COMMENT_BOX_SEARCH_COLUMNS])
 }
 
 // Spec: SV-7, SV-8

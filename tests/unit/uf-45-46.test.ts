@@ -285,7 +285,7 @@ describe('FR-028 -- a refusal is a value, and this entry never throws', () => {
     const { clipboard } = answeringClipboard({ ok: true })
     const writing = await writeClipboard(clipboard, PICTURE)
     expect(writing).toEqual({ ok: true })
-    expect(Object.keys(writing)).toEqual(['ok'])
+    expect(Object.keys(writing)).toEqual(['isAccepted'])
   })
 
   it('gives back each fault the seam names, unchanged (one case walks the three)', async () => {
@@ -315,9 +315,9 @@ describe('FR-028 -- a refusal is a value, and this entry never throws', () => {
       for (const { why: whyReason, reason } of EVERY_REASON) {
         const where = `${why} / ${whyReason}`
         const rejected = writeClipboard(rejectingClipboard(reason), content)
-        await expect(rejected, where).resolves.toHaveProperty('ok', false)
+        await expect(rejected, where).resolves.toHaveProperty('isAccepted', false)
         const thrown = writeClipboard(throwingClipboard(reason), content)
-        await expect(thrown, where).resolves.toHaveProperty('ok', false)
+        await expect(thrown, where).resolves.toHaveProperty('isAccepted', false)
       }
     }
   })
@@ -325,7 +325,7 @@ describe('FR-028 -- a refusal is a value, and this entry never throws', () => {
   it('lets no message from the far side reach the caller', async () => {
     const sentence = 'NotAllowedError: Write permission denied.'
     const writing = await writeClipboard(rejectingClipboard(new Error(sentence)), PICTURE)
-    expect(Object.keys(writing).sort()).toEqual(['fault', 'ok'])
+    expect(Object.keys(writing).sort()).toEqual(['fault', 'isAccepted'])
     expect(JSON.stringify(writing)).not.toContain('NotAllowed')
     expect(JSON.stringify(writing)).not.toContain(sentence)
   })
@@ -347,11 +347,11 @@ describe('table T-037 -- the refusal carries what the notice needs', () => {
       if (writing.ok) continue
       expect(writing.fault, fault).toBe(fault)
       expect(writing.fault, fault).not.toContain(' ')
-      expect(Object.keys(writing).sort(), fault).toEqual(['fault', 'ok'])
+      expect(Object.keys(writing).sort(), fault).toEqual(['fault', 'isAccepted'])
     }
   })
 
-  it('tells success and refusal apart by `ok` alone, never by an absence', async () => {
+  it('tells success and refusal apart by `isAccepted` alone, never by an absence', async () => {
     const good = await writeClipboard(answeringClipboard({ ok: true }).clipboard, PICTURE)
     expect(good.ok).toBe(true)
     expect(good).not.toHaveProperty('fault')

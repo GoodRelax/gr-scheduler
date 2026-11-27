@@ -4,10 +4,10 @@
 // @purity    non-pure
 
 import { taskUidsIn, type Selection } from '../../entity/document-model/selection/selection'
-import { taskByUid, type Schedule, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { taskByUid, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import { layoutFromSchedule } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
-import { editDocument } from '../../use-case/edit-document/edit-document'
+import { editDocument, listsOf } from '../../use-case/edit-document/edit-document'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
 import {
@@ -61,7 +61,7 @@ export function pasteWhatWasCopied(hands: CopyAndPasteHands, frame: FrameValues)
     hands.raiseNotice(NOTHING_TO_DO_REASON, null)
     return
   }
-  const schedule = hands.readHeld().document.schedule
+  const schedule = hands.readHeld().document.scheduleData
   const command = pasteCommandFor(hands, copied, schedule)
   if (isStackSafetyCapReachedBy(hands, [command], frame)) {
     hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
@@ -85,7 +85,7 @@ function isStackSafetyCapReachedBy(
     document = folded.document
   }
   const wouldDraw = layoutFromSchedule(
-    document.schedule,
+    document.scheduleData,
     frame.settingsMeasuredWith,
     frame.regions,
     undefined,
@@ -107,7 +107,7 @@ export function landCopyDrag(
     return
   }
   hands.writeDocument(bundle, frame)
-  const schedule = hands.readHeld().document.schedule
+  const schedule = hands.readHeld().document.scheduleData
   const isLanded = picked.items.every((one) => one.kind !== 'task' || taskByUid(schedule, one.uid) !== null)
   if (isLanded) hands.sendToSession({ type: 'objectsPicked', pickedObjects: picked }, frame)
 }
@@ -118,15 +118,16 @@ export function landCopyDrag(
 function pasteCommandFor(
   hands: CopyAndPasteHands,
   copied: SelectionCopied,
-  schedule: Schedule,
+  schedule: ScheduleData,
 ): DocumentCommand {
   if (copied.kind === 'task') {
     const sourceUids = copied.uids.filter((uid) => taskByUid(schedule, uid) !== null)
-    return { kind: 'pasteTasks', sourceUids: sourceUids.length === 0 ? copied.uids : sourceUids }
+    return { type: 'pasteTasks', sourceTaskUids: sourceUids.length === 0 ? copied.uids : sourceUids }
   }
   const byParent = new Map<string | null, TaskGroup[]>()
-  for (const taskGroup of schedule.taskGroups) {
-    byParent.set(taskGroup.parentId, [...(byParent.get(taskGroup.parentId) ?? []), taskGroup])
+  for (const taskGroup of listsOf(schedule).taskGroups) {
+    const parentId = taskGroup.parentTaskGroupId ?? null
+    byParent.set(parentId, [...(byParent.get(parentId) ?? []), taskGroup])
   }
   const chosenTaskGroups = hands.readSession().selection.chosenTaskGroups
   const newTaskGroupIds: Record<string, string> = {}
@@ -138,9 +139,9 @@ function pasteCommandFor(
     for (const child of byParent.get(id) ?? []) walking.push(child.id)
   }
   return {
-    kind: 'pasteTaskGroupSubtree',
+    type: 'pasteTaskGroupSubtree',
     sourceTaskGroupId: copied.taskGroupId,
-    parentId: chosenTaskGroups.length === 1 ? (chosenTaskGroups[0] as string) : null,
-    newTaskGroupIds,
+    ...(chosenTaskGroups.length === 1 ? { parentTaskGroupId: chosenTaskGroups[0] as string } : {}),
+    newTaskGroupIdBySourceTaskGroupId: newTaskGroupIds,
   }
 }

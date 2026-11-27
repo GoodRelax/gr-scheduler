@@ -10,7 +10,7 @@
 // 2026-09-05 on the shipped build: `[data-role]` names 21 parts and
 // `Difference Review` is not among them, and `AM-8` `importDocument` of table
 // T-107 -- the one road the specification gives a caller for import and merge
-// -- answers `notAvailable`. A red case here is an anchor that keeps ringing
+// -- answers `notImplemented`. A red case here is an anchor that keeps ringing
 // until the clauses quoted below are built. ⛔ DO NOT LOWER AN EXPECTATION TO
 // MAKE IT GREEN.
 //

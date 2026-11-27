@@ -14,7 +14,6 @@ import {
   planActualState,
   startSideOf,
   taskByUid,
-  textOfDayEnd,
   textOfDayStart,
   textOfFinishSide,
   textOfInstant,
@@ -23,6 +22,7 @@ import {
   type CalendarDay,
   type CommentBox,
   type HighlightBox,
+  type LeaderTarget,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 import {
@@ -44,14 +44,10 @@ import {
   type TaskGroupPlacement,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
-import {
-  pastedUidsOf,
-  type AnnotationAnchor,
-  type DocumentCommand,
-} from '../../use-case/edit-document/edit-document'
+import { pastedUidsOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import type { PointerInput } from './input-source'
 import { treeWritesOf } from './task-group-tree-entrances'
-import { isPlaceNamed, zoomOnScreen } from './zoom-and-fit'
+import { isPlaceNamed, zoomOnScreen, zoomSetOf } from './zoom-and-fit'
 import {
   CONSUMED_ELSEWHERE,
   acted,
@@ -85,6 +81,13 @@ import {
   type PlacedPlanActual,
   type PointerPress,
   type TranslatedInput,
+  NO_PROJECT,
+  dayTextOf,
+  heldScrollAnchorOf,
+  scrollPositionWrite,
+  settingsOf,
+  type ScrollAnchor,
+  settingOr,
 } from './input-command-translator'
 
 type FarEndGeometry = NonNullable<DependencyGeometry['continuation']>['far']
@@ -126,7 +129,7 @@ export function commandFromGrab(
     const statusDate = releasedStatusDate(context, release)
     return statusDate === null
       ? CONSUMED_ELSEWHERE
-      : changed([{ kind: 'setStatusDate', statusDate }])
+      : changed([{ type: 'editProject', set: { statusDate } }])
   }
 
   // Trap: must stay above GR-14's moves below, or a double click and a drag on one place are one press.
@@ -162,8 +165,8 @@ export function commandFromGrab(
     case 'GA-10':
     case 'GA-2':
     case 'GA-11': {
-      const task = taskByUid(context.document.schedule, uid)
-      if (task === null || task.start === null || task.finish === null) return CONSUMED_ELSEWHERE
+      const task = taskByUid(context.document.scheduleData, uid)
+      if (task === null) return CONSUMED_ELSEWHERE
       if (dayOf(task.start) === null || dayOf(task.finish) === null) return CONSUMED_ELSEWHERE
       const isStartHeld = grab === 'GA-1' || grab === 'GA-10'
       const released = releasedText(context, release, isStartHeld ? 'start' : 'finish', task.milestone === true)
@@ -171,10 +174,9 @@ export function commandFromGrab(
       // Why: an end dragged past the other is not clamped; IV-10 is `editTask`'s, so every caller gets one answer.
       return changed([
         {
-          kind: 'setTaskPlanDates',
+          type: 'editTask',
           taskUid: uid,
-          start: isStartHeld ? released : task.start,
-          finish: isStartHeld ? task.finish : released,
+          set: { start: isStartHeld ? released : task.start, finish: isStartHeld ? task.finish : released },
         },
       ])
     }
@@ -197,26 +199,24 @@ export function commandFromGrab(
       return changed(bodyMoveWrites(context, press, release, uid))
     case 'GA-20': {
       if (!hasDraggedPastThreshold(press, release)) return CONSUMED_ELSEWHERE
-      const task = taskByUid(context.document.schedule, uid)
+      const task = taskByUid(context.document.scheduleData, uid)
       const dropped = dayAtX(context.layout, release.x)
       if (task === null || dropped === null) return CONSUMED_ELSEWHERE
       // Why: unreachable: PS-1, FR-011, PV-2, GO-6 and GO-7 never leave a started Task without a last day.
       const lastDay = actualLastDay(task)
-      if (task.actualStart === null || lastDay === null) return CONSUMED_ELSEWHERE
+      if (task.actualStart === undefined || lastDay === null) return CONSUMED_ELSEWHERE
       // Spec: GO-10
       const earliest = dayShifted(lastDay, 1)
       const resume = compareDay(dropped, earliest) < 0 ? earliest : dropped
-      const project = context.document.schedule.project
+      const project = context.document.scheduleData.project ?? NO_PROJECT
       return changed([
         {
-          kind: 'setTaskPlanActualState',
+          type: 'setTaskProgressStatus',
           taskUid: uid,
-          place: {
-            state: 'suspendedWithResumeDate',
-            actualStart: task.actualStart,
-            stop: textOfFinishSide(lastDay, project),
-            resume: textOfStartSide(resume, project, task.milestone === true),
-          },
+          progressStatus: 'suspendedWithResumeDate',
+          actualStart: task.actualStart,
+          stop: textOfFinishSide(lastDay, project),
+          resume: textOfStartSide(resume, project, task.milestone === true),
         },
       ])
     }
@@ -294,21 +294,20 @@ function farEndSendWrites(
   far: FarEndGeometry,
   isDownOut: boolean,
 ): readonly DocumentCommand[] {
-  const settings = context.document.documentSettings
+  const held = heldScrollAnchorOf(settingsOf(context.document))
   const area = context.regions.taskGroupArea
-  const isSeated = isPlaceNamed(context.document.schedule, settings.scrollDate, settings.scrollTaskGroupId)
-  const kept = isSeated ? settings : scrolledAnchor(context, 0, 0)
+  const isSeated = isPlaceNamed(context.document.scheduleData, held.scrollDate, held.scrollTaskGroupId)
+  const kept = isSeated ? held : scrolledAnchor(context, 0, 0)
   const across = far.isAcrossInTaskGroupArea ? kept : dayAnchorAt(context, far.middleX - area.width / 2)
-  const to = {
-    kind: 'setScrollPosition',
+  const to: ScrollAnchor = {
     scrollDate: across.scrollDate,
     scrollDateFraction: across.scrollDateFraction,
     scrollTaskGroupId: isDownOut ? far.taskGroupId : kept.scrollTaskGroupId,
     scrollTaskGroupFraction: isDownOut ? 0 : kept.scrollTaskGroupFraction,
-  } as const
+  }
   const undrawnTaskGroupDepth = far.foldedRowId === null ? far.undrawnTaskGroupDepth : null
   const zoom = farEndZoomWrites(context, undrawnTaskGroupDepth, context.isPictureAtStoredZoom ?? isSeated)
-  return isScrollPositionInForce(context, to) ? zoom : [...zoom, to]
+  return isScrollPositionInForce(context, to) ? zoom : [...zoom, scrollPositionWrite(to)]
 }
 
 // Spec: EL-10, UN-8, OP-10
@@ -322,15 +321,13 @@ function farEndZoomWrites(
   if (undrawnTaskGroupDepth === null && isAtStoredZoom) return []
   const drawnZoom = zoomOnScreen(context)
   return [
-    {
-      kind: 'setZoom',
-      zoomX: drawnZoom.x,
+    zoomSetOf(
+      drawnZoom.x,
       // Trap: only groupDepthThresholdOf; any other route can differ by one ulp from groupDepthLimit.
-      zoomY:
-        undrawnTaskGroupDepth === null
-          ? drawnZoom.y
-          : groupDepthThresholdOf(undrawnTaskGroupDepth, drawnSettingsOf(context.document.documentSettings)),
-    },
+      undrawnTaskGroupDepth === null
+        ? drawnZoom.y
+        : groupDepthThresholdOf(undrawnTaskGroupDepth, drawnSettingsOf(settingsOf(context.document))),
+    ),
   ]
 }
 
@@ -339,7 +336,7 @@ function farEndZoomWrites(
 /** @purity pure */
 function markerPullRow(context: InputContext, press: PointerPress, uid: number): 'PE-8' | 'PE-10' {
   const drawn = (press.geometryAtPress ?? context.geometry).tasks.find((one) => one.taskUid === uid)
-  const task = taskByUid(context.document.schedule, uid)
+  const task = taskByUid(context.document.scheduleData, uid)
   if (drawn === undefined || task === null) return 'PE-10'
   if (drawn.shapeKind !== 'rectangle' && drawn.shapeKind !== 'chevron') return 'PE-10'
   const marker = drawn.marker
@@ -370,16 +367,16 @@ function actualEndWrite(
   uid: number,
   grab: ActualEndHold,
 ): TranslatedInput {
-  const task = taskByUid(context.document.schedule, uid)
+  const task = taskByUid(context.document.scheduleData, uid)
   if (task === null) return CONSUMED_ELSEWHERE
   const released = releasedPairOf(context, release, task)
   if (released === null) return CONSUMED_ELSEWHERE
   const place = actualEndPlacement(task, grab, released)
   if (place === null) return CONSUMED_ELSEWHERE
-  return changed([{ kind: 'setTaskPlanActualState', taskUid: uid, place }])
+  return changed([{ type: 'setTaskProgressStatus', taskUid: uid, ...place }])
 }
 
-type DummyHold = Extract<DocumentCommand, { readonly kind: 'beginTaskActual' }>['grabbed']
+type DummyHold = Extract<DocumentCommand, { readonly type: 'beginTaskActual' }>['grabbedPoint']
 
 // Spec: CM-14, T-266
 /** @purity pure */
@@ -415,24 +412,24 @@ function dummyReleaseWrite(
   uid: number,
   grab: DummyHold,
 ): TranslatedInput {
-  const task = taskByUid(context.document.schedule, uid)
+  const task = taskByUid(context.document.scheduleData, uid)
   if (task === null) return CONSUMED_ELSEWHERE
   const released = releasedPairOf(context, release, task)
   if (released === null) return CONSUMED_ELSEWHERE
   return changed([
-    { kind: 'beginTaskActual', taskUid: uid, grabbed: grab, released, snapMinutes: snapMinutesOfView(context) },
+    { type: 'beginTaskActual', taskUid: uid, grabbedPoint: grab, releasedPlace: released, snapMinutes: snapMinutesOfView(context) },
   ])
 }
 
 // Spec: GO-9, DM-1, FR-158
 /** @purity pure */
 function isLeftOfPlanStart(context: InputContext, task: Task, released: string): boolean {
-  if (!context.document.documentSettings.isTimeOfDayVisible) {
+  if (!settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) {
     const planStart = dayOf(task.start)
     const dropped = dayOf(released)
     return planStart !== null && dropped !== null && compareDay(dropped, planStart) < 0
   }
-  const within = workingCalendarOf(context.document.schedule)
+  const within = workingCalendarOf(context.document.scheduleData)
   const planStart = instantOnSide(within, task.start, startSideOf(task))
   const dropped = instantOf(released)
   return planStart !== null && dropped !== null && dropped < planStart
@@ -447,22 +444,28 @@ function markerPullWrite(
   uid: number,
 ): TranslatedInput {
   if (markerPullRow(context, press, uid) === 'PE-10') return CONSUMED_ELSEWHERE
-  const task = taskByUid(context.document.schedule, uid)
+  const task = taskByUid(context.document.scheduleData, uid)
   if (task !== null && planActualState(task) !== 'notStarted') {
     return actualEndWrite(context, release, uid, 'GA-4')
   }
-  if (task === null || task.start === null || dayOf(task.start) === null) return CONSUMED_ELSEWHERE
+  if (task === null || dayOf(task.start) === null) return CONSUMED_ELSEWHERE
   const finish = releasedPairOf(context, release, task)?.finish ?? null
   if (finish === null) return CONSUMED_ELSEWHERE
   const snapMinutes = snapMinutesOfView(context)
   // Why: released left of the plan start, GO-9 asks for the dummy's own actual (DM-2) on the plan start, not a refusal.
   if (isLeftOfPlanStart(context, task, finish)) {
     return changed([
-      { kind: 'beginTaskActual', taskUid: uid, grabbed: 'barDummyStart', released: { start: task.start, finish: task.start }, snapMinutes },
+      {
+        type: 'beginTaskActual',
+        taskUid: uid,
+        grabbedPoint: 'barDummyStart',
+        releasedPlace: { start: task.start, finish: task.start },
+        snapMinutes,
+      },
     ])
   }
   return changed([
-    { kind: 'beginTaskActual', taskUid: uid, grabbed: 'barDummyFinish', released: { start: finish, finish }, snapMinutes },
+    { type: 'beginTaskActual', taskUid: uid, grabbedPoint: 'barDummyFinish', releasedPlace: { start: finish, finish }, snapMinutes },
   ])
 }
 
@@ -482,14 +485,14 @@ function bodyMoveWrites(
   const crossed = clampedTaskGroupShift(context, taskGroups, moving, boxes, drawnTaskGroupsCrossed(taskGroups, press.at.y, release.y))
   const commands: DocumentCommand[] = []
   for (const each of moving) {
-    const task = taskByUid(context.document.schedule, each)
+    const task = taskByUid(context.document.scheduleData, each)
     if (task === null) continue
     const write = planMoveWrite(context, task, { press, release, dayCount: shift })
     if (write !== null) commands.push(write)
     const at = taskGroupIndexOfTask(context, taskGroups, each)
     const landed = at === null ? undefined : taskGroups[at + crossed]
     if (landed !== undefined && landed.taskGroupId !== taskGroupOfTask(context, each)) {
-      commands.push({ kind: 'moveTaskToTaskGroup', taskUid: each, taskGroupId: landed.taskGroupId })
+      commands.push({ type: 'moveTaskToTaskGroup', taskUid: each, taskGroupId: landed.taskGroupId })
     }
   }
   for (const box of boxes.highlightBoxes) {
@@ -515,7 +518,7 @@ function dayOfBoundary(boundary: number, side: ReleasedSide, isMilestone: boolea
 /** @purity pure */
 function releasedDay(context: InputContext, release: PointerInput, side: ReleasedSide, isMilestone: boolean): CalendarDay | null {
   const layout = context.layout
-  if (!context.document.documentSettings.isTimeOfDayVisible) return dayAtX(layout, release.x)
+  if (!settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) return dayAtX(layout, release.x)
   const boundary = snappedInstantAtX(layout, release.x, MINUTES_PER_CALENDAR_DAY)
   return boundary === null ? null : dayOfBoundary(boundary, side, isMilestone)
 }
@@ -526,7 +529,7 @@ function releasedStatusDate(context: InputContext, release: PointerInput): strin
   const snap = snapMinutesOfView(context)
   if (snap === MINUTES_PER_CALENDAR_DAY) {
     const day = dayAtX(context.layout, release.x)
-    return day === null ? null : textOfFinishSide(day, context.document.schedule.project)
+    return day === null ? null : textOfFinishSide(day, context.document.scheduleData.project ?? NO_PROJECT)
   }
   const instant = snappedInstantAtX(context.layout, release.x, snap)
   return instant === null ? null : textOfInstant(instant)
@@ -540,7 +543,7 @@ function releasedText(context: InputContext, release: PointerInput, side: Releas
   const snap = snapMinutesOfView(context)
   if (snap === MINUTES_PER_CALENDAR_DAY) {
     const day = releasedDay(context, release, side, isMilestone)
-    const project = context.document.schedule.project
+    const project = context.document.scheduleData.project ?? NO_PROJECT
     if (day === null) return null
     return side === 'start' ? textOfStartSide(day, project, isMilestone) : textOfFinishSide(day, project)
   }
@@ -558,22 +561,23 @@ interface DragSpan {
 // Why: both ends move by the same elapsed time; the snap lands on the start, so the length in minutes is kept.
 /** @purity pure */
 function planMoveWrite(context: InputContext, task: Task, drag: DragSpan): DocumentCommand | null {
-  const project = context.document.schedule.project
+  const project = context.document.scheduleData.project ?? NO_PROJECT
   const snap = snapMinutesOfView(context)
   if (snap === MINUTES_PER_CALENDAR_DAY) {
     const start = dayOf(task.start)
     const finish = dayOf(task.finish)
     if (start === null || finish === null || drag.dayCount === 0) return null
     const movedStart = textOfStartSide(dayShifted(start, drag.dayCount), project, task.milestone === true)
-    return { kind: 'setTaskPlanDates', taskUid: task.uid, start: movedStart, finish: textOfFinishSide(dayShifted(finish, drag.dayCount), project) }
+    const movedFinish = textOfFinishSide(dayShifted(finish, drag.dayCount), project)
+    return { type: 'editTask', taskUid: task.uid, set: { start: movedStart, finish: movedFinish } }
   }
   if (isDateKeepingDrag(drag.press)) return null
-  const plan = plannedInstantsOf(workingCalendarOf(context.document.schedule), task)
+  const plan = plannedInstantsOf(workingCalendarOf(context.document.scheduleData), task)
   if (plan === null) return null
   const [start, finish] = plan
   const shift = snappedStartShift(start, pulledMinutesOf(context, drag.press, drag.release), snap)
   if (shift === 0) return null
-  return { kind: 'setTaskPlanDates', taskUid: task.uid, start: textOfInstant(start + shift), finish: textOfInstant(finish + shift) }
+  return { type: 'editTask', taskUid: task.uid, set: { start: textOfInstant(start + shift), finish: textOfInstant(finish + shift) } }
 }
 
 /** @purity pure */
@@ -591,10 +595,10 @@ function pulledMinutesOf(context: InputContext, press: PointerPress, release: Po
 function bodyDayCount(context: InputContext, press: PointerPress, release: PointerInput, uid: number): number {
   const dragged = draggedDayCount(context, press, release)
   const snap = snapMinutesOfView(context)
-  const task = taskByUid(context.document.schedule, uid)
+  const task = taskByUid(context.document.scheduleData, uid)
   if (isDateKeepingDrag(press)) return 0
-  if (snap !== MINUTES_PER_CALENDAR_DAY || !context.document.documentSettings.isTimeOfDayVisible || task === null) return dragged
-  const plan = plannedInstantsOf(workingCalendarOf(context.document.schedule), task)
+  if (snap !== MINUTES_PER_CALENDAR_DAY || !settingOr(settingsOf(context.document), 'isTimeOfDayVisible') || task === null) return dragged
+  const plan = plannedInstantsOf(workingCalendarOf(context.document.scheduleData), task)
   const startDay = dayOf(task.start)
   if (plan === null || startDay === null) return dragged
   const pulled = plan[0] + pulledMinutesOf(context, press, release)
@@ -612,13 +616,13 @@ const NO_BOXES: SelectedBoxes = { highlightBoxes: [], commentBoxes: [] }
 // Spec: SL-1, SL-7, CY-4
 /** @purity pure */
 function selectedBoxesOf(context: InputContext): SelectedBoxes {
-  const schedule = context.document.schedule
+  const schedule = context.document.scheduleData
   const highlightBoxes: HighlightBox[] = []
   const commentBoxes: CommentBox[] = []
   for (const one of context.selection.items) {
-    const highlight = one.kind === 'highlightBox' ? boxById(schedule.highlightBoxes, one.id) : undefined
+    const highlight = one.kind === 'highlightBox' ? boxById(schedule.highlightBoxes ?? [], one.id) : undefined
     if (highlight !== undefined) highlightBoxes.push(highlight)
-    const comment = one.kind === 'commentBox' ? boxById(schedule.commentBoxes, one.id) : undefined
+    const comment = one.kind === 'commentBox' ? boxById(schedule.commentBoxes ?? [], one.id) : undefined
     if (comment !== undefined) commentBoxes.push(comment)
   }
   return { highlightBoxes, commentBoxes }
@@ -634,8 +638,8 @@ function highlightBoxShiftWrite(
   days: number,
   crossed: number,
 ): DocumentCommand | null {
-  const start = dayOf(box.start)
-  const end = dayOf(box.finish)
+  const start = dayOf(box.firstDay)
+  const end = dayOf(box.lastDay)
   const span = highlightTaskGroupSpanOf(context, taskGroups, box)
   if (start === null || end === null || span === null || (days === 0 && crossed === 0)) return null
   const upper = taskGroups[span.upperAt + crossed]
@@ -645,15 +649,23 @@ function highlightBoxShiftWrite(
   return highlightRangeWrite(context, box, { upper, lower, left: dayShifted(early, days), right: dayShifted(late, days) })
 }
 
-// Spec: FR-019
-// Why: a box with no anchor date stands at the document's start date, as commentGeometry draws it.
+type FreePoint = Extract<LeaderTarget, { readonly type: 'freePoint' }>
+
+// Why: only a free leader stands on a date and a task group; a snapped one follows its target (CR-851).
 /** @purity pure */
-function stoodDayOf(context: InputContext, box: CommentBox): CalendarDay | null {
-  return dayOf(box.anchorDate) ?? dayOf(context.document.schedule.project.startDate)
+function freePointOf(box: CommentBox): FreePoint | null {
+  return box.leaderTarget.type === 'freePoint' ? box.leaderTarget : null
 }
 
-// Spec: PE-1, SL-7, FR-019, CM-50
-// Why: CM-50 alone: the body stands off the anchor (bodyOffsetPx), so it rides along with the moved anchor.
+// Spec: FR-019
+// Why: a free point with no readable date stands at the document's start date, as commentGeometry draws it.
+/** @purity pure */
+function stoodDayOf(context: InputContext, free: FreePoint): CalendarDay | null {
+  return dayOf(free.dateTime) ?? dayOf(context.document.scheduleData.project?.startDate)
+}
+
+// Spec: PE-1, SL-7, FR-019, CM-109
+// Why: the leader alone: the body stands off it (bodyOffsetPx), so it rides along with the moved point.
 /** @purity pure */
 function commentBoxShiftWrite(
   context: InputContext,
@@ -662,28 +674,17 @@ function commentBoxShiftWrite(
   days: number,
   crossed: number,
 ): DocumentCommand | null {
-  if (box.anchorTaskGroupId === null) return null
-  const stood = stoodDayOf(context, box)
+  const free = freePointOf(box)
+  if (free === null) return null
+  const stood = stoodDayOf(context, free)
   if (stood === null) return null
-  const at = drawnTaskGroupIndexOf(taskGroups, box.anchorTaskGroupId)
+  const at = drawnTaskGroupIndexOf(taskGroups, free.taskGroupId)
   const landed = at === null ? undefined : taskGroups[at + crossed]
-  const taskGroupId = landed === undefined ? box.anchorTaskGroupId : landed.taskGroupId
-  if (days === 0 && taskGroupId === box.anchorTaskGroupId) return null
-  const stoodAt = instantOf(box.anchorDate) ?? instantOf(textOfDayStart(stood)) ?? 0
-  const date = days === 0 && box.anchorDate !== null ? box.anchorDate : textOfInstant(stoodAt + days * MINUTES_PER_CALENDAR_DAY)
-  return { kind: 'setCommentBoxAnchor', commentBoxId: box.id, anchor: { ...heldAnchorOf(box), date, taskGroupId } }
-}
-
-// Spec: FR-019, CM-50
-/** @purity pure */
-function heldAnchorOf(box: CommentBox): Omit<AnnotationAnchor, 'date' | 'taskGroupId'> {
-  return {
-    bandFraction: box.anchorBandFraction ?? null,
-    taskUid: box.anchorTaskUid ?? null,
-    taskFigure: box.anchorTaskFigure ?? null,
-    highlightBoxId: box.anchorHighlightBoxId ?? null,
-    snapPoint: box.anchorSnapPoint ?? null,
-  }
+  const taskGroupId = landed === undefined ? free.taskGroupId : landed.taskGroupId
+  if (days === 0 && taskGroupId === free.taskGroupId) return null
+  const stoodAt = instantOf(free.dateTime) ?? instantOf(textOfDayStart(stood)) ?? 0
+  const dateTime = days === 0 ? free.dateTime : textOfInstant(stoodAt + days * MINUTES_PER_CALENDAR_DAY)
+  return { type: 'editCommentBox', commentBoxId: box.id, set: { leaderTarget: { ...free, dateTime, taskGroupId } } }
 }
 
 
@@ -734,7 +735,7 @@ function clampedTaskGroupShift(
     if (span !== null) held.push(span.upperAt, span.lowerAt)
   }
   for (const box of boxes.commentBoxes) {
-    const at = drawnTaskGroupIndexOf(taskGroups, box.anchorTaskGroupId)
+    const at = drawnTaskGroupIndexOf(taskGroups, freePointOf(box)?.taskGroupId ?? null)
     if (at !== null) held.push(at)
   }
   return shiftWithinTaskGroups(taskGroups, held, asked)
@@ -761,11 +762,11 @@ function shiftWithinTaskGroups(taskGroups: readonly TaskGroupPlacement[], held: 
 /** @purity pure */
 function copyShiftMinutes(context: InputContext, press: PointerPress, release: PointerInput): number {
   const item = press.hit?.item
-  const task = item?.kind === 'task' ? taskByUid(context.document.schedule, item.taskUid) : null
+  const task = item?.kind === 'task' ? taskByUid(context.document.scheduleData, item.taskUid) : null
   if (task === null) return draggedDayCount(context, press, release) * MINUTES_PER_CALENDAR_DAY
   const snap = snapMinutesOfView(context)
   if (snap === MINUTES_PER_CALENDAR_DAY) return bodyDayCount(context, press, release, task.uid) * MINUTES_PER_CALENDAR_DAY
-  const plan = plannedInstantsOf(workingCalendarOf(context.document.schedule), task)
+  const plan = plannedInstantsOf(workingCalendarOf(context.document.scheduleData), task)
   if (isDateKeepingDrag(press) || plan === null) return 0
   return snappedStartShift(plan[0], pulledMinutesOf(context, press, release), snap)
 }
@@ -775,7 +776,7 @@ function copyShiftMinutes(context: InputContext, press: PointerPress, release: P
 /** @purity pure */
 export function copyDragWrite(context: InputContext, press: PointerPress, release: PointerInput): TranslatedInput {
   if (!hasDraggedPastThreshold(press, release)) return CONSUMED_ELSEWHERE
-  const schedule = context.document.schedule
+  const schedule = context.document.scheduleData
   const sources = context.selection.items.flatMap((one) =>
     one.kind === 'task' && taskByUid(schedule, one.uid) !== null ? [one.uid] : [])
   const copied = [...new Set(sources)]
@@ -795,7 +796,11 @@ export function copyDragWrite(context: InputContext, press: PointerPress, releas
     const copy = copyUidOf.get(uid)
     return copy === undefined ? [] : [{ kind: 'task' as const, uid: copy }]
   }))
-  const write: DocumentCommand = { kind: 'pasteTasks', sourceUids: sources, landing: { shiftMinutes, taskGroupIdOf } }
+  const write: DocumentCommand = {
+    type: 'pasteTasks',
+    sourceTaskUids: sources,
+    placement: { shiftMinutes, taskGroupIdBySourceTaskUid: taskGroupIdOf },
+  }
   return acted({ kind: 'changeDocument', writes: [[write]], picked })
 }
 
@@ -899,9 +904,9 @@ function highlightBoxRangeWrite(
   id: string,
   part: NonNullable<Hit['boxPart']>,
 ): TranslatedInput {
-  const box = boxById(context.document.schedule.highlightBoxes, id)
-  const start = dayOf(box === undefined ? null : box.start)
-  const end = dayOf(box === undefined ? null : box.finish)
+  const box = boxById(context.document.scheduleData.highlightBoxes ?? [], id)
+  const start = dayOf(box === undefined ? null : box.firstDay)
+  const end = dayOf(box === undefined ? null : box.lastDay)
   const taskGroups = drawnTaskGroupsOf(context.layout)
   const span = box === undefined ? null : highlightTaskGroupSpanOf(context, taskGroups, box)
   if (box === undefined || start === null || end === null || span === null) return CONSUMED_ELSEWHERE
@@ -933,14 +938,14 @@ function highlightBoxRangeWrite(
   return changedUnlessUnmoved(box, highlightRangeWrite(context, box, { upper, lower, left, right }))
 }
 
-// Spec: GR-14, CM-54, FR-100
+// Spec: GR-14, CM-110, FR-100
 /** @purity pure */
 function changedUnlessUnmoved(box: HighlightBox, write: DocumentCommand): TranslatedInput {
-  if (write.kind !== 'setHighlightBoxRange') return changed([write])
-  const { start, finish, topTaskGroupId, bottomTaskGroupId } = write.range
+  if (write.type !== 'editHighlightBox' || write.set === undefined) return changed([write])
+  const { firstDay, lastDay, firstTaskGroupId, lastTaskGroupId } = write.set
   const isUnmoved =
-    start === box.start && finish === box.finish &&
-    topTaskGroupId === box.topTaskGroupId && bottomTaskGroupId === box.bottomTaskGroupId
+    firstDay === box.firstDay && lastDay === box.lastDay &&
+    firstTaskGroupId === box.firstTaskGroupId && lastTaskGroupId === box.lastTaskGroupId
   return isUnmoved ? CONSUMED_ELSEWHERE : changed([write])
 }
 
@@ -955,13 +960,13 @@ function highlightTaskGroupSpanOf(
   const lastTaskGroup = context.layout.taskGroups[context.layout.taskGroups.length - 1]
   if (firstTaskGroup === undefined || lastTaskGroup === undefined) return null
   // Trap: fall back to the first and last layout task groups exactly as highlightGeometry does, or the grabbed box is not the drawn one.
-  const topAt = taskGroups.indexOf(taskGroups.find((taskGroup) => taskGroup.taskGroupId === box.topTaskGroupId) ?? firstTaskGroup)
-  const bottomAt = taskGroups.indexOf(taskGroups.find((taskGroup) => taskGroup.taskGroupId === box.bottomTaskGroupId) ?? lastTaskGroup)
+  const topAt = taskGroups.indexOf(taskGroups.find((taskGroup) => taskGroup.taskGroupId === box.firstTaskGroupId) ?? firstTaskGroup)
+  const bottomAt = taskGroups.indexOf(taskGroups.find((taskGroup) => taskGroup.taskGroupId === box.lastTaskGroupId) ?? lastTaskGroup)
   return { upperAt: Math.min(topAt, bottomAt), lowerAt: Math.max(topAt, bottomAt) }
 }
 
-// Spec: CM-54, FR-019, WT-10
-// Trap: normalize here, not in edit-annotation.ts: CM-54 checks no direction, so a reversed pair would be stored as dragged.
+// Spec: CM-110, FR-019, WT-10
+// Trap: normalize here, not in edit-annotation.ts: CM-110 checks no direction, so a reversed pair would be stored as dragged.
 /** @purity pure */
 function highlightRangeWrite(
   context: InputContext,
@@ -969,29 +974,23 @@ function highlightRangeWrite(
   to: { readonly upper: TaskGroupPlacement; readonly lower: TaskGroupPlacement; readonly left: CalendarDay; readonly right: CalendarDay },
 ): DocumentCommand {
   const { upper, lower, left, right } = to
-  const rankById = taskGroupRankById(context.document.schedule.taskGroups)
+  const rankById = taskGroupRankById((context.document.scheduleData.taskGroups ?? []))
   const isUpperFirst = (rankById.get(upper.taskGroupId) ?? 0) <= (rankById.get(lower.taskGroupId) ?? 0)
   const isLeftFirst = compareDay(left, right) <= 0
+  // Why: the beta range is whole days (ET-26), so no held time of day is kept (the old WT-10 text).
   return {
-    kind: 'setHighlightBoxRange',
+    type: 'editHighlightBox',
     highlightBoxId: box.id,
-    range: {
-      start: heldOrWritten(box.start, isLeftFirst ? left : right, textOfDayStart),
-      finish: heldOrWritten(box.finish, isLeftFirst ? right : left, textOfDayEnd),
-      topTaskGroupId: (isUpperFirst ? upper : lower).taskGroupId,
-      bottomTaskGroupId: (isUpperFirst ? lower : upper).taskGroupId,
+    set: {
+      firstDay: dayTextOf(isLeftFirst ? left : right),
+      lastDay: dayTextOf(isLeftFirst ? right : left),
+      firstTaskGroupId: (isUpperFirst ? upper : lower).taskGroupId,
+      lastTaskGroupId: (isUpperFirst ? lower : upper).taskGroupId,
     },
   }
 }
 
-// Spec: WT-10
-/** @purity pure */
-function heldOrWritten(held: string | null, day: CalendarDay, write: (day: CalendarDay) => string): string {
-  const heldDay = dayOf(held)
-  return held !== null && heldDay !== null && compareDay(heldDay, day) === 0 ? held : write(day)
-}
-
-// Spec: GR-14, CM-51
+// Spec: GR-14, CM-109
 // Why: the body and the leader move the text box alone, so the comment keeps pointing at its task.
 /** @purity pure */
 function commentBoxMoveWrite(
@@ -1001,17 +1000,19 @@ function commentBoxMoveWrite(
   id: string,
   isAnchor: boolean,
 ): TranslatedInput {
-  const box = boxById(context.document.schedule.commentBoxes, id)
+  const box = boxById(context.document.scheduleData.commentBoxes ?? [], id)
   if (box === undefined) return CONSUMED_ELSEWHERE
   if (isAnchor) return commentAnchorMoveWrite(context, press, release, box)
   const pull = { dx: release.x - press.at.x, dy: release.y - press.at.y }
   if (pull.dx === 0 && pull.dy === 0) return CONSUMED_ELSEWHERE
-  const offset = box.bodyOffsetPx ?? { dx: 0, dy: 0 }
-  return changed([{ kind: 'setCommentBoxBodyOffsetPx', commentBoxId: id, dx: offset.dx + pull.dx, dy: offset.dy + pull.dy }])
+  const offset = box.bodyOffsetPx
+  return changed([
+    { type: 'editCommentBox', commentBoxId: id, set: { bodyOffsetPx: { dx: offset.dx + pull.dx, dy: offset.dy + pull.dy } } },
+  ])
 }
 
-// Spec: GR-14, CM-50, CM-51, RS-44
-// Why: CM-50 and CM-51 in one bundle, one undo (FR-031): CM-50 alone would carry the box with the anchor.
+// Spec: GR-14, CM-109, RS-44
+// Why: the leader and the body offset in one edit, one undo (FR-031): the leader alone would carry the box with it.
 /** @purity pure */
 function commentAnchorMoveWrite(
   context: InputContext,
@@ -1022,30 +1023,35 @@ function commentAnchorMoveWrite(
   // Trap: the layout at the press, never context.geometry's comment boxes: a held drag draws the box already moved.
   const layout = layoutAtPressOf(context, press)
   const snapsFrom = context.geometry
-  const around = { schedule: context.document.schedule, layout, snaps: anchorSnapsOf(snapsFrom.tasks, snapsFrom.highlightBoxes) }
+  const around = { schedule: context.document.scheduleData, layout, snaps: anchorSnapsOf(snapsFrom.tasks, snapsFrom.highlightBoxes) }
   const stood = commentAnchorPointOf(around, box)
   if (stood === null) return CONSUMED_ELSEWHERE
   const placed = commentAnchorAt(layout, snapsFrom, release.x, release.y)
   if (!('anchor' in placed)) return placed
   const { anchor, at } = placed
-  const offset = box.bodyOffsetPx ?? { dx: 0, dy: 0 }
+  const offset = box.bodyOffsetPx
   if (isReleasedInPlace(box, anchor, stood, at)) return CONSUMED_ELSEWHERE
-  return changed([
-    { kind: 'setCommentBoxAnchor', commentBoxId: box.id, anchor },
-    { kind: 'setCommentBoxBodyOffsetPx', commentBoxId: box.id, dx: stood.x + offset.dx - at.x, dy: stood.y + offset.dy - at.y },
-  ])
+  const bodyOffsetPx = { dx: stood.x + offset.dx - at.x, dy: stood.y + offset.dy - at.y }
+  return changed([{ type: 'editCommentBox', commentBoxId: box.id, set: { leaderTarget: anchor, bodyOffsetPx } }])
 }
 
 // Spec: GR-14, FR-100
 // Why: a tip released within half a pixel of its point writes nothing, or unsaved edits rise (as DFC-2912).
 /** @purity pure */
-function isReleasedInPlace(box: CommentBox, anchor: AnnotationAnchor, stood: Point, at: Point): boolean {
-  const isSameTarget =
-    (anchor.taskUid ?? null) === (box.anchorTaskUid ?? null) &&
-    (anchor.taskFigure ?? null) === (box.anchorTaskFigure ?? null) &&
-    (anchor.highlightBoxId ?? null) === (box.anchorHighlightBoxId ?? null) &&
-    (anchor.snapPoint ?? null) === (box.anchorSnapPoint ?? null)
-  return isSameTarget && Math.abs(at.x - stood.x) < 0.5 && Math.abs(at.y - stood.y) < 0.5
+function isReleasedInPlace(box: CommentBox, anchor: LeaderTarget, stood: Point, at: Point): boolean {
+  return isSameLeaderTarget(box.leaderTarget, anchor) && Math.abs(at.x - stood.x) < 0.5 && Math.abs(at.y - stood.y) < 0.5
+}
+
+// Why: the same target, not the same point: two free points always match here, the half pixel above parts them.
+/** @purity pure */
+function isSameLeaderTarget(held: LeaderTarget, placed: LeaderTarget): boolean {
+  if (held.type === 'task' && placed.type === 'task') {
+    return held.taskUid === placed.taskUid && held.snapPart === placed.snapPart && held.snapPoint === placed.snapPoint
+  }
+  if (held.type === 'highlightBox' && placed.type === 'highlightBox') {
+    return held.highlightBoxId === placed.highlightBoxId && held.snapPoint === placed.snapPoint
+  }
+  return held.type === placed.type
 }
 
 // Spec: FR-016, FD-5, RV-6
@@ -1053,7 +1059,7 @@ function isReleasedInPlace(box: CommentBox, anchor: AnnotationAnchor, stood: Poi
 // stood on stays unset instead of turning into an explicit 0, which draws flat.
 /** @purity pure */
 function fadeEndWrite(context: InputContext, release: PointerInput, uid: number, grab: 'GA-7' | 'GA-8'): TranslatedInput {
-  const task = taskByUid(context.document.schedule, uid)
+  const task = taskByUid(context.document.scheduleData, uid)
   const start = dayOf(task === null ? null : task.start)
   const finish = dayOf(task === null ? null : task.finish)
   const atPointer = pointerDaySerial(context.layout, release.x)
@@ -1061,19 +1067,19 @@ function fadeEndWrite(context: InputContext, release: PointerInput, uid: number,
   const pulled =
     grab === 'GA-7' ? Math.round(atPointer - serialOfDay(start)) : Math.round(serialOfDay(finish) + 1 - atPointer)
   const days = clampedFadeDays(task, grab, pulled, serialOfDay(finish) - serialOfDay(start))
-  const stood = (grab === 'GA-7' ? task.fadeInDays : task.fadeOutDays) ?? 0
+  const stood = (grab === 'GA-7' ? task.grs.startSlopeCalendarDays : task.grs.finishSlopeCalendarDays) ?? 0
   if (days === stood) return CONSUMED_ELSEWHERE
   return changed([
     grab === 'GA-7'
-      ? { kind: 'setTaskFadeInDays', taskUid: uid, fadeInDays: days }
-      : { kind: 'setTaskFadeOutDays', taskUid: uid, fadeOutDays: days },
+      ? { type: 'editTask', taskUid: uid, set: { grs: { startSlopeCalendarDays: days } } }
+      : { type: 'editTask', taskUid: uid, set: { grs: { finishSlopeCalendarDays: days } } },
   ])
 }
 
 // Spec: FD-6, IV-12
 /** @purity pure */
 function clampedFadeDays(task: Task, grab: 'GA-7' | 'GA-8', pulled: number, span: number): number {
-  const other = grab === 'GA-7' ? task.fadeOutDays : task.fadeInDays
+  const other = grab === 'GA-7' ? task.grs.finishSlopeCalendarDays : task.grs.startSlopeCalendarDays
   const room = span - (other ?? 0)
   return Math.min(Math.max(0, pulled), Math.max(0, room))
 }
@@ -1088,7 +1094,7 @@ function actualEndPlacement(
   released: { readonly start: string; readonly finish: string },
 ): PlacedPlanActual | null {
   const heldText = task.actualStart
-  if (dayOf(heldText) === null || heldText === null) return null
+  if (heldText === undefined || dayOf(heldText) === null) return null
   const isStartHeld = ACTUAL_START_HOLDS.includes(grab)
   // Why: an actual start not moved keeps its text as it stands (T-350 WT-10).
   const actualStart = isStartHeld || grab === 'GA-16' ? released.start : heldText
@@ -1123,6 +1129,5 @@ function isSelectionMoved(context: InputContext, grabbed: number, press: Pointer
 // draws the Task under the pointer, so PE-1's guard cancels the move.
 /** @purity pure */
 function taskGroupOfTask(context: InputContext, uid: number): string | null {
-  const member = context.document.schedule.taskGroupMembers.find((one) => one.taskUid === uid)
-  return member === undefined ? null : member.taskGroupId
+  return taskByUid(context.document.scheduleData, uid)?.grs.taskGroupId ?? null
 }
