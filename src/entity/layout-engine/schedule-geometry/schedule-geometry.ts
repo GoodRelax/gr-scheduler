@@ -56,7 +56,7 @@ import {
 import { dualCursorGeometry, type DualCursorDates } from './dual-cursor'
 import { highlightGeometry } from './highlight-box'
 import { progressLineOf } from './progress-line'
-import { isThinShape, taskGeometryOf, thinTierMiddle } from './task-figures'
+import { baselineBarOf, isThinShape, taskGeometryOf, thinTierMiddle } from './task-figures'
 import { parentTaskGeometryOf, type ParentTaskFamilies, type ParentTaskGeometry } from './parent-task-arrows'
 
 export { anchorSnapsOf, commentAnchorPointOf, freeAnchorPointOf, leaderOf } from './comment-box'
@@ -119,7 +119,6 @@ export type BarGeometry =
       readonly dots: readonly SpanDot[]
     }
 
-// Spec: RV-5, T-021, T-315
 export type ProgressSymbol = ReturnType<typeof progressMarkerOf>
 
 export interface MarkerGeometry {
@@ -129,7 +128,6 @@ export interface MarkerGeometry {
   readonly standsOffX?: number
 }
 
-// Spec: LF-13, XS-10, XS-12, S-25, GA-20
 export interface ResumeGeometry {
   readonly arm: Path
   readonly head: Path
@@ -139,17 +137,14 @@ export interface ResumeGeometry {
   readonly isUndecided: boolean
 }
 
-// Spec: FR-043, GA-5, GA-6, GA-17, GA-21, GA-22
 export interface DummyGeometry {
   readonly grab: 'GA-5' | 'GA-6' | 'GA-17' | 'GA-21' | 'GA-22'
   readonly at: Point
   readonly ink: ScreenRect
-  // Spec: DM-4, DM-8, DM-9, PI-5
   // Why: optional, not required: a hand-built geometry that only asks what a press hits need not draw one.
   readonly figure?: BarGeometry
 }
 
-// Spec: DA-2, DA-3
 export interface DeadlineGeometry {
   readonly outline: Path
   readonly haloWidth: number
@@ -177,7 +172,6 @@ export interface TaskGeometry {
   readonly taskGroupId?: string
 }
 
-// Spec: EL-1, EL-2, EL-10, EL-11, EL-12, EL-20, EL-21
 // Why: decided here once, where EL-1, EL-2 and EL-20 are judged, so the click (EL-10 .. EL-12) never judges them again.
 export interface FarEndGeometry {
   readonly isAcrossInTaskGroupArea: boolean
@@ -188,7 +182,6 @@ export interface FarEndGeometry {
   readonly foldedRowId: string | null
 }
 
-// Spec: EL-9, GA-24
 export interface ContinuationGeometry {
   readonly dots: readonly Point[]
   readonly radius: number
@@ -196,10 +189,8 @@ export interface ContinuationGeometry {
   readonly far: FarEndGeometry
 }
 
-// Spec: T-303
 export type Elision = 'EL-3' | 'EL-4' | 'EL-5' | 'EL-6'
 
-// Spec: LC-10, T-222, T-303
 export interface DependencyGeometry {
   readonly predecessorUid: number
   readonly successorUid: number
@@ -209,15 +200,12 @@ export interface DependencyGeometry {
   readonly elision: Elision
   readonly drawnPoints: Path
   readonly continuation: ContinuationGeometry | null
-  // Spec: S-18, S-447, S-19, GA-19
   // Why: optional, not required: a hand-built geometry that only asks what a press hits may give no ink.
   readonly strokeWidth?: number
   readonly head?: Path
-  // Spec: EL-19, GA-19
   readonly wholeRouteHead?: Path
 }
 
-// Spec: FR-019, S-369, S-370, S-371, HB-10, HB-11
 // Why: the look is already defaulted and clamped, so the renderer draws it as it stands.
 export interface HighlightGeometry {
   readonly id: string
@@ -229,7 +217,6 @@ export interface HighlightGeometry {
   readonly hasSideHandles: { readonly leftRight: boolean; readonly topBottom: boolean }
 }
 
-// Spec: FR-019, FR-097, S-374, S-375
 export interface CommentGeometry {
   readonly id: string
   readonly anchor: Point
@@ -244,7 +231,6 @@ export interface CommentGeometry {
   readonly textColor: Color
 }
 
-// Spec: CU-2
 export interface DualCursorGeometry {
   readonly cursorAX: number
   readonly cursorBX: number
@@ -252,10 +238,9 @@ export interface DualCursorGeometry {
   readonly bottom: number
 }
 
-// Spec: FR-015, T-339
 interface BaselineOutline {
   readonly taskUid: number
-  readonly kind: 'rectangle' | 'diamond'
+  readonly bar: BarGeometry
   readonly box: ScreenRect
   readonly isPinned: boolean
 }
@@ -339,6 +324,7 @@ function readingOf(schedule: ScheduleData, inputs: GeometryInputs, regions: Scre
   }
 }
 
+// Spec: IMPS-1880
 /** @purity pure */
 function planSpanWidthOf(layout: ScheduleLayout, x: number, finish: CalendarDay, settings: DrawnSettings): number {
   return Math.max(xFromDay(layout, finish) + layout.pxPerDay - x, settings.minShapeWidth)
@@ -411,7 +397,7 @@ interface Climb {
 /** @purity pure */
 function climbOf(own: TaskGroup, reading: EndReading): Climb | null {
   const { settings } = reading.inputs
-  const isFolded = isDroppedByShowMode(own, reading.groupById)
+  const isFolded = isDroppedByShowMode(own, reading.groupById, reading.pinnedIds)
   let group: TaskGroup = own
   for (let step = 0; step < settings.maxGroupDepth; step += 1) {
     const parent: TaskGroup | undefined =
@@ -487,14 +473,14 @@ function sightedEndOf(uid: number, reading: EndReading): SightedEnd | null {
   return task === undefined ? null : lodEndOf(task, reading)
 }
 
-// Spec: T-303
+// Spec: IMPS-316
 /** @purity pure */
 function elisionOf(predecessorSeen: boolean, successorSeen: boolean): Elision {
   if (predecessorSeen) return successorSeen ? 'EL-3' : 'EL-4'
   return successorSeen ? 'EL-5' : 'EL-6'
 }
 
-// Spec: RT-4a, FR-009, T-303
+// Spec: RT-4a, FR-009, T-303, EL-15, IMPS-385, RT-6, NG-3, IMPS-1662
 /** @purity pure */
 function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions: ScreenRegions): DependencyGeometry[] {
   if (!isCanvasElementVisible(inputs.settings, 'isDependencyLineVisible') || !isCanvasElementVisible(inputs.settings, 'isPlanBarVisible')) return []
@@ -542,14 +528,14 @@ function baselineOutlineOf(baseline: BaselineTask, placed: TaskPlacement, isPinn
   if (x === null || right === null) return null
   const { top, height } = planExtentOf(placed, inputs.settings)
   const taskUid = baseline.uid
-  if (baseline.milestone === true) {
-    return { taskUid, kind: 'diamond', box: { x: x - height / 2, y: top, width: height, height }, isPinned }
-  }
+  const isPointInTime = baseline.milestone === true
   const width = Math.max(right - x, inputs.settings.minShapeWidth)
-  return { taskUid, kind: 'rectangle', box: { x, y: top, width, height }, isPinned }
+  const bar = baselineBarOf(placed, x, x + width, top, height, isPointInTime, inputs.settings)
+  const box = isPointInTime ? { x: x - height / 2, y: top, width: height, height } : { x, y: top, width, height }
+  return { taskUid, bar, box, isPinned }
 }
 
-// Spec: FR-015, BL-1, BL-4
+// Spec: FR-015, BL-1, BL-4, IMPS-1447, IMPS-1448, IMPS-1449
 // Trap: never gate on isPlanBarVisible as dependenciesOf does: the overlay is drawn with the plan hidden.
 /** @purity pure */
 function baselineOutlinesOf(schedule: ScheduleData, inputs: GeometryInputs): BaselineOutline[] {
@@ -574,13 +560,14 @@ function baselineOutlinesOf(schedule: ScheduleData, inputs: GeometryInputs): Bas
   return out
 }
 
-// Spec: FR-046, FR-014, CU-1, FR-158
+// Spec: FR-046, FR-014, CU-1, FR-158, IMPS-514, IMPS-521, IMPS-522, IMPS-1444
 /** @purity pure */
 export function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): number {
   const instant = isTimeOfDayVisibleOf(inputs.settings) ? inputs.statusInstant ?? null : null
   return instant === null ? xFromDay(inputs.layout, statusDate) : xOfInstant(inputs.layout, instant)
 }
 
+// Spec: IMPS-526
 /** @purity pure */
 function statusLineOf(inputs: GeometryInputs, regions: ScreenRegions): ScheduleGeometry['statusLine'] {
   if (inputs.statusDate === null) return null
@@ -588,7 +575,7 @@ function statusLineOf(inputs: GeometryInputs, regions: ScreenRegions): ScheduleG
   return { x: statusLineXOf(inputs, inputs.statusDate), top: area.y, bottom: area.y + area.height }
 }
 
-// Spec: CP-6, LC-10, LC-11, RV-5
+// Spec: CP-6, LC-10, LC-11, RV-5, SWS-4
 /** @purity pure */
 export function geometryFromLayout(
   schedule: ScheduleData,
@@ -600,7 +587,6 @@ export function geometryFromLayout(
   delayDiagnostics?: GeometryInputs['delayDiagnostics'],
   parentTaskFamilies: ParentTaskFamilies | null = null,
 ): ScheduleGeometry {
-  // Spec: FR-039, T-252
   const settings = drawnSettingsOf(storedSettings)
   const inputs: GeometryInputs = {
     settings,
@@ -651,7 +637,7 @@ function snapsForTips(
   return isAnySnapped ? anchorSnapsOf(tasks, highlights) : []
 }
 
-// Spec: FR-098, S-78
+// Spec: IMPS-785
 /** @purity pure */
 function pinnedBandOf(layout: ScheduleLayout, regions: ScreenRegions): Pick<ScheduleGeometry, 'pinnedBand'> {
   const pinnedIds = new Set(layout.taskGroups.filter((taskGroup) => taskGroup.isPinned === true).map((taskGroup) => taskGroup.taskGroupId))
@@ -662,7 +648,7 @@ function pinnedBandOf(layout: ScheduleLayout, regions: ScreenRegions): Pick<Sche
   return { pinnedBand: { scrollTop: layout.scrollAreaY ?? regions.taskGroupArea.y, pinnedTaskUids } }
 }
 
-// Spec: FR-098, T-303, EL-4, EL-5, EL-19, PI-6
+// Spec: FR-098, T-303, EL-4, EL-5, EL-19, PI-6, RT-6, IMPS-786, IMPS-787
 /** @purity pure */
 export function isLinkInBand(
   band: Pick<NonNullable<ScheduleGeometry['pinnedBand']>, 'pinnedTaskUids'> | null | undefined,

@@ -35,10 +35,8 @@ export interface HeldTableWindows {
   readonly holdResourceList: (window: ResourceListWindow | null) => void
 }
 
-// Spec: TV-1, TV-2, FR-151
 export type TableViewsHeld = { readonly [T in VisibilityTable]: TableView }
 
-// Spec: TV-1, TV-2
 // Why: the checks sit flat in each stored table window (CR-851), so a table's visibility is its window.
 type TableVisibilities = TableViewsHeld
 
@@ -238,7 +236,7 @@ function jumpViewChangesOf(
   }
 }
 
-// see TV-7, JDG-2810
+// Spec: TV-7
 // Why: a task made while a filter is on enters the search table checked; the next view write keeps it in the list.
 /** @purity pure */
 function searchViewWithCreated(view: TableView, created: ReadonlySet<number>): TableView {
@@ -248,7 +246,7 @@ function searchViewWithCreated(view: TableView, created: ReadonlySet<number>): T
   return { ...view, checkedTaskUids: [...held, ...added] }
 }
 
-// see TV-1, TV-7, FR-151, DFC-1820
+// Spec: TV-1, TV-7, FR-151
 /** @purity non-pure */
 function tableViewsKeeper() {
   let readFrom: DocumentSettings['tableWindows'] | null = null
@@ -302,7 +300,7 @@ function createdTasksKeeper() {
   }
 }
 
-// see TV-1, TV-3, TD-8, DFC-1820
+// Spec: TV-1, TV-3, TD-8
 // Why: one set per held input, so the picture inputs keep their identity while nothing they read moved (DFC-1820).
 /** @purity non-pure */
 function drawnSetKeeper() {
@@ -317,7 +315,7 @@ function drawnSetKeeper() {
   }
 }
 
-// Spec: OP-18, TV-8, TV-12, WB-2, AM-27
+// Spec: OP-18, TV-8, TV-12, WB-2, AM-27, IMPS-1866
 /** @purity non-pure */
 function openSearchPanelMinimized(hands: FrameLoopHands, windows: HeldTableWindows, isReplaced: boolean): void {
   const shown = hands.readSession().screen.searchPanelDisplayState
@@ -348,7 +346,7 @@ function openTableWindowMinimized(
   if (list === null || isReplaced) windows.holdResourceList({ ...(list ?? windows.reopenedResourceList()), shown: 'minimized' })
 }
 
-// Spec: OP-18, TV-8, AM-27
+// Spec: OP-18, TV-8, AM-27, IMPS-1866
 /** @purity non-pure */
 function appliedFilterFollower() {
   let seen: DocumentSettings['tableWindows'] | null = null
@@ -442,7 +440,7 @@ function frameFollowerOf(hands: FrameLoopHands, windows: HeldTableWindows, views
   }
 }
 
-// Spec: TV-1, TV-2, TV-6, TV-7, TV-8, TV-9, TV-13, SJ-0, SJ-9, EL-21, AM-26, AM-27, OP-18, UN-20
+// Spec: TV-1, TV-2, TV-6, TV-7, TV-8, TV-9, TV-13, SJ-0, SJ-9, EL-21, AM-26, AM-27, OP-18, UN-20, IMPS-1862
 /** @purity non-pure */
 export function shownTasksHoldOf(hands: FrameLoopHands, windows: HeldTableWindows, diagnosis: Diagnosis) {
   const viewsOf = tableViewsKeeper()

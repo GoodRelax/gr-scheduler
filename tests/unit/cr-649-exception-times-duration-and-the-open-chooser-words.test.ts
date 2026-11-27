@@ -1,6 +1,6 @@
 // CR-649: CM-39 stamps exception-day times, DV-8 counts the finish day, the Open Chooser takes its new words.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -35,6 +35,7 @@ const A_MOMENT = '2026-10-04T09:00:00'
 // Spec: FR-057, CM-39
 const FR_057_STAMPS =
   '`CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書く側は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。'
+// Spec: IMPS-910
 const FR_057_KEEPS =
   '`CM-39` を受けて文書へ書く側は、元の行（同じ `ordinal`、`_assets/fig-erd-detail.md` の `AT-77`）と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
 const CM_39_POINTS = '例外日の `fromDate` ／ `toDate` の時刻は、本命令を受けて文書へ書く側が揃える'
@@ -239,10 +240,10 @@ describe('DV-8 / EX-12: Task/Duration counts the finish day', () => {
 
 describe('JDG-1164 / JDG-1223: the Open Chooser (U-56) heading and the three descriptions (IC-71 to IC-73)', () => {
   const MANUSCRIPT = JSON.parse(
-    readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+    readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
   ) as Record<string, any>
   const SHIPPED = JSON.parse(
-    readFileSync(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
+    readRepoFile(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
   ) as Record<string, any>
 
   /** @purity pure */

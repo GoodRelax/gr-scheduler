@@ -1,6 +1,6 @@
 // CR-596 spec-only cases, as CR-598 and CR-602 revised them: the continuation mark click, the landing mark, the emphasized line and its end outlines.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -57,9 +57,9 @@ const numberIn = (cell: string): number => {
   return Number(found[0])
 }
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 const STATE_MACHINES = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
 )
 
 // Spec: T-201, T-206, T-236
@@ -331,7 +331,7 @@ interface Row {
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
@@ -901,13 +901,11 @@ describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
     expect(treeWritesOf(writes), 'EL-21 applies only to an EL-20 end').toEqual({})
   })
 
-  it(`${EL_20_HIDDEN}: a pinned task group that is hidden is an end like any other -- the release opens it and marks the landing`, () => {
+  it('CR-862 (TD-2): a pinned task group that is hidden is drawn, so its Task is drawn and that end is no EL-20 end', () => {
     const scene = sceneOf(HIDDEN_PINNED_AT_THE_TOP)
-    expect(placementOf(scene, 2), 'premise: Task 2 is not drawn').toBeUndefined()
-    expect(maybeLineOf(scene, 1, 2)?.continuation?.farUid, `${EL_20_NOT_SEEN} / ${EL_20_NOT_DROPPED}`).toBe(2)
-    const { out } = release(scene, markOf(scene, 1, 2))
-    expect(treeWritesOf(writesOf(out))['b'], EL_21_OPEN).toBe('expanded')
-    expect(landingOf(out), EL_16_MARK).toEqual({ predecessorUid: 1, successorUid: 2, landedTaskUid: 2 })
+    expect(scene.rows.map((one) => one.taskGroupId), 'CR-862 TD-2: the hidden pinned task group b is drawn').toContain('b')
+    expect(placementOf(scene, 2), 'CR-862 TD-2: Task 2 in the drawn pinned task group is drawn').toBeDefined()
+    expect(maybeLineOf(scene, 1, 2)?.continuation?.farUid, 'CR-862 section 4 (EL-20 row): the end in a drawn pinned task group is no EL-20 end').toBeUndefined()
   })
 
   it('control: an end already drawn opens nothing -- the send writes the view only', () => {

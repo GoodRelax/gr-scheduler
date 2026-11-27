@@ -19,14 +19,12 @@ import type { CommentBox, HighlightBox, ScheduleData, Task } from './schedule-en
 import { taskGroupRankById } from './schedule-invariants'
 import { progressMarkerOf, type ProgressMarker } from './task-delay'
 
-// Spec: T-331
 export type TaskSearchRow = {
   readonly taskUid: number
   readonly name: string
   readonly assigneeNames: readonly string[]
   readonly plannedStart: string | null
   readonly plannedFinish: string | null
-  // Spec: SQ-11, SQ-12, SQ-13
   readonly percentComplete: number | null
   readonly actualStart: string | null
   readonly actualFinish: string | null
@@ -49,7 +47,6 @@ function progressOf(task: Task): Pick<TaskSearchRow, 'percentComplete' | 'actual
 
 const NO_ROWS: readonly never[] = []
 
-// Spec: T-331
 export type CommentBoxSearchRow = {
   readonly commentBoxId: string
   readonly text: string
@@ -58,7 +55,6 @@ export type CommentBoxSearchRow = {
   readonly taskGroupId: string | null
 }
 
-// Spec: T-331
 export type SearchRows = {
   readonly taskRows: readonly TaskSearchRow[]
   readonly commentBoxRows: readonly CommentBoxSearchRow[]
@@ -176,7 +172,7 @@ export function leaderTaskGroupIdOf(schedule: ScheduleData, box: CommentBox): st
   }
 }
 
-// Spec: SV-4, T-331, SQ-5, SQ-14
+// Spec: SV-4, T-331, SQ-5, SQ-14, IMPS-1858, IMPS-1860
 /** @purity pure */
 export function searchRowsOf(
   schedule: ScheduleData,

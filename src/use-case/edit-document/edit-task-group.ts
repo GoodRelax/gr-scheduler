@@ -135,7 +135,7 @@ export function subtreeOf(groups: readonly TaskGroup[], rootId: string): Subtree
   return { taskGroups, height }
 }
 
-// Spec: CD-1, DU-1, IV-4
+// Spec: CD-1, DU-1, IV-4, IMPS-245
 // Why: a sweep, not a recursion, because task groups arrive in no parent-before-child order.
 /** @purity pure */
 export function wbsSubtreesOf(tasks: readonly Task[], seeds: Iterable<number>): ReadonlySet<number> {
@@ -173,7 +173,7 @@ type PastePlan =
   | { readonly ok: false; readonly refusals: readonly Refusal[] }
   | { readonly ok: true; readonly copied: Subtree; readonly idOf: ReadonlyMap<string, string> }
 
-// Spec: CM-28, FR-033, FR-004, AT-51, IV-1, IV-2
+// Spec: CM-28, FR-033, FR-004, AT-51, IV-1, IV-2, IMPS-290
 /** @purity pure */
 function pastePlanOf(
   command: TaskGroupCommandOf<'pasteTaskGroupSubtree'>,
@@ -274,7 +274,7 @@ function copiedAssignmentsOf(
   return { rows, mark }
 }
 
-// Spec: CM-28, FR-033, DU-1, DU-2
+// Spec: CM-28, FR-033, DU-1, DU-2, IMPS-285, IMPS-297
 // Why: no paste is refused for the Tasks it carries; the task groups decide (pastePlanOf).
 /** @purity pure */
 function pasteTaskGroupSubtree(

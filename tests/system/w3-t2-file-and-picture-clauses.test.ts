@@ -1,6 +1,6 @@
 // W3 spec-only tester 2: file and picture clauses of 01-04-requirements.md pressed on the built dist/index.html.
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { specTable, unbroken } from '../contract/spec-table'
@@ -8,7 +8,7 @@ import { VIEWPORT, elementBox, enableAgentApi, launch, openByDrop, openThroughIc
 
 test.use({ viewport: VIEWPORT, locale: 'en-US', colorScheme: 'light' })
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Spec: FR-135
 const ONLY_A_PERSON_WRITES_THE_PARENT =
@@ -143,7 +143,7 @@ test(`FR-135: ${ONLY_A_PERSON_WRITES_THE_PARENT}`, async ({ page }) => {
   expect(cleared.map((uid) => writtenTasks.find((one) => one['uid'] === uid)?.['parentTaskUid'])).toEqual(cleared.map(() => null))
 })
 
-test(`FX-2: ${SPAN_DOES_NOT_MOVE_THE_SCREEN}`, async ({ page }) => {
+test(`SCN-45 FX-2: ${SPAN_DOES_NOT_MOVE_THE_SCREEN} @UC-011.OK`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
   const screen = async (): Promise<{ view: Record<string, unknown>; figures: string[] }> => {
@@ -203,7 +203,7 @@ test(`IX-15: ${SPAN_HEIGHT}`, async ({ page }) => {
   expect(height).toBe(Math.max(Math.ceil(onGrid), S_81_HEIGHT))
 })
 
-test(`OP-9: ${OVERLAY_ONLY_MATCHING_UIDS}`, async ({ page }) => {
+test(`SCN-25 OP-9: ${OVERLAY_ONLY_MATCHING_UIDS} @UC-006.OK`, async ({ page }) => {
   test.setTimeout(120_000)
   await launch(page)
   await enableAgentApi(page)

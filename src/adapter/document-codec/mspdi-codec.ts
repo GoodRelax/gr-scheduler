@@ -68,7 +68,6 @@ export type MspdiDecoding =
       readonly ok: true
       readonly document: Document
       readonly notices: readonly MspdiNotice[]
-      // Spec: MR-3, RS-60
       readonly duplicateLeaves: number
     }
   | { readonly ok: false; readonly faults: readonly MspdiFault[] }
@@ -78,11 +77,9 @@ export interface MspdiEncoding {
   readonly notices: readonly MspdiNotice[]
 }
 
-// Spec: EX-15
 // Why: the XSD's namespace, written for a document not imported; reading matches local names in any namespace.
 export const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007'
 
-// Spec: EX-15
 // Why: XML reserves names that begin with xml, so the key never meets a carried element of the Project.
 const CARRIED_NAMESPACE = 'xmlns'
 
@@ -316,7 +313,7 @@ interface ImportRun {
   readonly notices: MspdiNotice[]
 }
 
-// Spec: FR-021, FR-023
+// Spec: FR-021, FR-023, IO-1
 /** @purity pure */
 export function documentFromMspdi(text: string, current: Document): MspdiDecoding {
   const reading = readXml(withoutLeadingByteOrderMark(text))
@@ -340,6 +337,7 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
 
 export const BYTE_ORDER_MARK = '\uFEFF'
 
+// Spec: IMPS-930
 /** @purity pure */
 export function withoutLeadingByteOrderMark(text: string): string {
   return text.startsWith(BYTE_ORDER_MARK) ? text.slice(BYTE_ORDER_MARK.length) : text
@@ -355,6 +353,7 @@ interface RowsReading<Row> {
   readonly carried: readonly CarriedRow[]
 }
 
+// Spec: IMPS-877
 /** @purity pure */
 function carriedRowOf(element: XmlElement, path: string, precedingUid: number | undefined): CarriedRow[] {
   const mspdiElement = mspdiElementOf(element, path)
@@ -455,12 +454,11 @@ function projectFromRoot(root: XmlElement, namespace: string | null): Project {
   return { ...columns.values, ...grsOfPassthrough(passthrough) } as Project
 }
 
-// Spec: MR-4
 // Why: MS Project writes one project summary task per file; UID and OutlineLevel tell it, never ID (DV-4).
 const PROJECT_SUMMARY_UID = 0
 const PROJECT_SUMMARY_OUTLINE_LEVEL = 0
 
-// Spec: MR-4
+// Spec: MR-4, IMPS-874
 /** @purity pure */
 function isProjectSummary(element: XmlElement): boolean {
   return integerColumn(element, 'UID') === PROJECT_SUMMARY_UID
@@ -479,6 +477,7 @@ function summaryTargetOf(root: XmlElement): SummaryTarget {
   return (element, column) => hasSummary && integerColumn(element, column) === PROJECT_SUMMARY_UID
 }
 
+// Spec: IMPS-873
 /** @purity pure */
 function outlineBaseOf(collection: XmlElement): number {
   for (const element of collection.children) {
@@ -636,6 +635,7 @@ interface TaskColumnsOfFile {
   readonly summaryTarget: SummaryTarget
 }
 
+// Spec: IMPS-418, IMPS-419
 // Spec: AT-24, AT-28, AT-29
 // Why: a Task holds a uid, a start and a finish; an element without all three is carried whole.
 /** @purity pure */
@@ -706,7 +706,7 @@ function stopCountedFrom(task: Task, within: WorkingCalendar, run: ImportRun): s
   }
 }
 
-// Spec: FR-011, AT-141
+// Spec: IMPS-420, IMPS-423
 /** @purity pure */
 function withStopsFromActualDurations(scheduleData: ScheduleData, run: ImportRun): ScheduleData {
   if (scheduleData.tasks === undefined) return scheduleData
@@ -719,7 +719,7 @@ function withStopsFromActualDurations(scheduleData: ScheduleData, run: ImportRun
   return { ...scheduleData, tasks }
 }
 
-// Spec: FR-011, FR-054
+// Spec: IMPS-756
 /** @purity pure */
 function minutesOfActualDuration(raw: string | null, at: string, run: ImportRun): number | null {
   if (raw === null || raw.trim() === '') return null
@@ -823,6 +823,7 @@ function workingTimesOf(day: XmlElement, path: string): readonly WorkingTime[] |
   return times
 }
 
+// Spec: IMPS-758
 /** @purity pure */
 function exceptionsOfCalendar(calendar: XmlElement, calendarUid: number, run: ImportRun): readonly Exception[] | null {
   const collection = childOf(calendar, 'Exceptions')
@@ -935,7 +936,7 @@ export interface ExportRun {
   readonly notices: MspdiNotice[]
 }
 
-// Spec: FR-021, DV-12
+// Spec: FR-021, DV-12, IO-1
 // Why: the moment of the write is handed in (local wall time, no zone, to the second), so this stays pure.
 /** @purity pure */
 export function mspdiFromDocument(document: Document, lastSaved: string): MspdiEncoding {
@@ -950,7 +951,6 @@ export function mspdiFromDocument(document: Document, lastSaved: string): MspdiE
   return { text: writtenXml(root, typeof namespace === 'string' ? namespace : MSPDI_NAMESPACE), notices: run.notices }
 }
 
-// Spec: DV-2, EX-1
 const GRS_SAVE_VERSION = '12'
 
 // Why: ISO 4217's no-currency code, since no column of the document holds money.
@@ -1003,6 +1003,7 @@ function latestTaskFinish(scheduleData: ScheduleData): string | null {
   return latest
 }
 
+// Spec: IMPS-873
 interface WrittenRow {
   readonly uid: number
   readonly element: XmlElement
@@ -1104,7 +1105,7 @@ function taskDepths(tasks: readonly Task[]): ReadonlyMap<number, number> {
   return depths
 }
 
-// Spec: DV-6
+// Spec: EX-2
 /** @purity pure */
 function outlineNumbers(tasks: readonly Task[], base: number): ReadonlyMap<number, string> {
   const paths = new Map<number, readonly number[]>()
@@ -1123,6 +1124,7 @@ function outlineNumbers(tasks: readonly Task[], base: number): ReadonlyMap<numbe
   return numbers
 }
 
+// Spec: IMPS-1976
 // Why: GRS writes these for a grs document and would write each twice if a merged task carried them too.
 const CONSTRAINT_LEAVES: readonly string[] = ['ConstraintType', 'ConstraintDate']
 
@@ -1154,7 +1156,6 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElemen
   return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, passthrough) }
 }
 
-// Spec: EX-11
 const MUST_START_ON = '2'
 
 // Spec: EX-11, EX-12, DV-8
@@ -1163,7 +1164,6 @@ const MUST_START_ON = '2'
 function writtenConstraintOfGrs(task: Task, writing: TaskWriting): PlacedChild[] {
   if (!isGrsSourced(writing.scheduleData) || instantOf(task.start) === null || instantOf(task.finish) === null) return []
   const constraint = [leaf('ConstraintType', MUST_START_ON), leaf('ConstraintDate', task.start)]
-  // Spec: DV-8
   if (task.grs.passthrough?.['Duration'] !== undefined) return constraint
   try {
     const minutes = plannedDurationMinutesOf(writing.within, task)
@@ -1183,7 +1183,7 @@ function withoutKeys(passthrough: Passthrough, names: readonly string[]): Passth
   return Object.keys(kept).length === 0 ? undefined : kept
 }
 
-// Spec: DV-11, T-019
+// Spec: IMPS-416, IMPS-393, IMPS-394
 /** @purity pure */
 function writtenActualDuration(task: Task, within: WorkingCalendar, run: ExportRun): PlacedChild[] {
   if (task.grs.passthrough?.['ActualDuration'] !== undefined) return []
@@ -1200,6 +1200,7 @@ function writtenActualDuration(task: Task, within: WorkingCalendar, run: ExportR
   }
 }
 
+// Spec: IMPS-362
 /** @purity pure */
 function writtenDependency(link: PredecessorLink): PlacedChild {
   const children = writtenChildren(PATHS.dependency, writtenColumns(link, LINK_COLUMNS), link.grs?.passthrough)
@@ -1273,7 +1274,7 @@ function writtenException(exception: Exception): XmlElement {
   return { name: 'Exception', text: '', children: writtenChildren(PATHS.exception, named, carried) }
 }
 
-// Spec: AT-158, AT-159, AT-161, AT-162
+// Spec: IMPS-759
 /** @purity pure */
 function writtenWorkingTimes(path: ParentPath, workingTimes: readonly WorkingTime[] | undefined): PlacedChild[] {
   if (workingTimes === undefined || workingTimes.length === 0) return []

@@ -10,7 +10,7 @@ import {
 } from '../../document-model/document-settings/document-settings'
 import type { TaskGroup } from '../../document-model/schedule/schedule'
 
-// Spec: FR-018, T-329, AT-153
+// Spec: FR-018, T-329, AT-153, IMPS-778, TD-6, TD-7, IMPS-1985
 // Why: read over rows TD-1 to TD-3 let through, so a shown task group never beats HF-7 or HR-6.
 // Temporary: CR-851 showMode: JDG-3662, JDG-3680 (a shown group and the path down to it stay drawn past the depth),
 // written here first. Until: the showMode seat checks this rule against JDG-3662..3685.
@@ -43,7 +43,7 @@ export function groupDepthLimit(settings: DrawnSettings): number {
   return limit
 }
 
-// Spec: FR-018
+// Spec: FR-018, IMPS-771, IMPS-776
 // Trap: never retype this: the fit lands the ratio on it and groupDepthLimit reads it back,
 // so an ulp apart draws one depth shallower.
 /** @purity pure */

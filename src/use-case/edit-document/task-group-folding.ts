@@ -84,8 +84,9 @@ export function treeStateCellOf(
   )
 }
 
-// Spec: T-328, FR-018, UN-14
+// Spec: T-328, FR-018, UN-14, IMPS-778, HR-1a
 // Temporary: CR-851 showMode: a stub writing nothing (JDG-3662..3685). Until: table T-328 holds showMode.
+// CR-851 merge: CR-862's unhide of a pinned task group's hiding ancestors on an open or add press waits for this stub.
 /** @purity pure */
 export function showModeWritesFor(_data: ScheduleData, _event: ShowModeEvent): readonly DocumentCommand[] {
   return []

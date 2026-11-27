@@ -1,6 +1,6 @@
 // CR-551 items 13-16: deleting every task group from the head (HF-20, CD-6, QN-10), the date fields and the color rows
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -21,8 +21,8 @@ import {
 import { NO_MODS, pointerOf, taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   questions: { specTableRowId: string; text: { ja: string } }[]
   confirmation: { answer: string; text: { ja: string } }[]
   colorNames: { spelling: string; text: { ja: string } }[]
@@ -195,6 +195,7 @@ const inField = (built: Bench, row: string): FakeElement[] =>
 
 const HF_20 = '`GRS` は、`HF-10` の操作子の並びに、すべてのタスクグループを消す操作子を 1 つ置くこと（タスクグループごとの削除（表 T-109 の `IC-82`）を段 0 で押すもの、入口は 表 T-109 の `IC-106`）。'
 const CD_6_ONE_TASK_GROUP = '`CD-6` —— タスクグループが 0 になるので、表 T-050 の後の段により、同じ操作の一部として深さ `L1` のタスクグループが 1 つできる（取り消し 1 回で戻る）。'
+// Spec: IMPS-1987
 const E_36_HEAD = '`GRS` は、頭が持つ入口を 5 つ、タスクグループが持つ入口を 7 つとすること。'
 
 const QN_10 = WORDS.questions.find((one) => one.specTableRowId === 'QN-10')?.text.ja ?? ''

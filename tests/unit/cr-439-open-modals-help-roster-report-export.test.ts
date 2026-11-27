@@ -1,6 +1,6 @@
 // Pins what the spec asks of the open surfaces the DOM surface draws (CR-439).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -35,7 +35,7 @@ if (!Object.getOwnPropertyDescriptor(FakeElement.prototype, 'parentElement')) {
 }
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 function rowOf(table: string, id: string) {
@@ -50,6 +50,7 @@ const englishNames = (id: string): string[] =>
 
 const FR_036 = '利用者がヘルプを開いたとき、`GRS` は、ショートカットキーとアイコンの一覧を画面上で示すこと。'
 const FR_099 = '作成者が担当リストを求めたとき、`GRS` は、文書が持つ担当の一覧を出すこと。'
+// Spec: IMPS-929
 const FR_023 = '`GRS` は、`innerHTML` への直挿しを行わないこと。'
 const U_62 = '1 回の読込（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面'
 const IF_9_FORMAT = '書き出しの選択面では 表 T-024 のどの形式の上かを答える'

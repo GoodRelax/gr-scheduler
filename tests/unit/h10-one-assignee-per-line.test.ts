@@ -1,6 +1,6 @@
 // H10 spec-only cases, moved to CR-788: the assignee field is one field over a checked list; the first seated is the primary.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -72,6 +72,7 @@ const T_225_ALL_IN_ONE_CALL =
   '`GRS` は、`AS-5` の `IC-125` と `IC-126` が書く、一覧に出ている人の数だけの `CM-44` か `CM-45` を、1 回の呼び出しで走らせること。'
 const FR_059_MARK =
   '複数が割り当てられているとき、`GRS` は、担当ラベルに、主担当の名に、半角コンマ・半角空白・三点リーダーの印「, …」を続けて示すこと（利用者の判断）'
+// Spec: IMPS-917
 const FR_059_NO_COUNT = '`GRS` は、担当ラベルに、材料資源・費用資源・名前が空の資源を出さないこと。`GRS` は、担当ラベルに残りの人数を出さないこと。'
 const FR_059_WORK_ONLY =
   '担当ラベルを描くとき、`GRS` は、**作業資源だけ**を対象とすること。'
@@ -81,7 +82,7 @@ const SK_3_ROW =
   '| SK-3 | 選択しているものを削除する（対象の全数は表 T-023c の SL-1） | `Delete` ／ `Backspace` | — |'
 
 const readText = (...parts: string[]): string =>
-  readFileSync(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
+  readRepoFile(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
 const REQUIREMENTS = unbroken(readText('docs', 'spec', '01-04-requirements.md'))
 const PROPERTY_ITEMS = unbroken(readText('docs', 'spec', '_assets', 'tbl-property-items.md'))
 

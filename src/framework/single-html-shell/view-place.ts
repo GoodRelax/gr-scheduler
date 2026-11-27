@@ -9,6 +9,7 @@ import { calendarDaysBetween, dayOf, textOfDay } from '../../entity/document-mod
 import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
+import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import { NOT_STORED_ZOOM_STEP } from '../../adapter/input-command-translator/input-command-translator'
 import { isSameEnvironment, readToday, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
 
@@ -29,13 +30,12 @@ export function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>
   return place?.type === 'fixed' ? place : null
 }
 
-// Trap: input-command-translator.ts names the same half of OP-10's condition in isPlaceNamed; change both together.
 // Spec: OP-10
 /** @purity pure */
 function storedNamesAPlace(held: Document, stored: Pick<DocumentSettings, 'scrollPosition'>): boolean {
   const place = scrollPlaceOf(stored)
   if (place === null || dayOf(place.leftEdgeDay) === null) return false
-  return listsOf(held.scheduleData).taskGroups.some((one) => one.id === place.topEdgeTaskGroupId)
+  return isPlaceNamed(held.scheduleData, place.leftEdgeDay, place.topEdgeTaskGroupId)
 }
 
 // Spec: OP-10
@@ -76,7 +76,6 @@ const PERCENT_PER_WHOLE = 100
 
 const HALF = 2
 
-// Spec: S-534
 /** @purity pure */
 function startupMarginPx(): number {
   return (

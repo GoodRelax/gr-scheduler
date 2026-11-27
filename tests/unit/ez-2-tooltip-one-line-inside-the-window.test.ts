@@ -1,6 +1,6 @@
 // FR-092 EZ-2 / IN-7: an anchored tooltip is as wide as its words, capped by the window, and turned back inside the right edge.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ import type { Tooltip } from '../../src/adapter/screen-renderer/screen-renderer'
 import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const EZ_2_THE_ICON_TOOLTIP =
   'ポインタがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったら、そのアイコンの説明を出すこと（MUST）。'
@@ -107,7 +107,7 @@ describe('FR-092 EZ-2 -- one line, inside the window', () => {
   })
 })
 
-// see DFC-1476, IN-7, S-339
+// Spec: IN-7, S-339
 const IN_7_LEFT_EDGE = 'それでも左端が窓の左端から `S-339` の内側に収まらないときは、左端を窓の左端から `S-339` の位置に置くこと（MUST）'
 const NARROW_WIDTH = 800
 // Why: the padding and border on the two sides together, as the box model adds them outside a content-box cap.

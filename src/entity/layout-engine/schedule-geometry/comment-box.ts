@@ -23,7 +23,7 @@ import {
   type TaskGeometry,
 } from './schedule-geometry'
 
-// Spec: GR-14, LF-17
+// Spec: GR-14, LF-17, IMPS-850, IMPS-851
 // Why: the nearest of the four corners, chosen per axis against the body's middle (a tie takes left and bottom, the
 // offset's own corner); an anchor inside the body, edges included, has no leader -- any corner would cross the text.
 /** @purity pure */
@@ -41,7 +41,6 @@ export function leaderOf(comment: CommentGeometry): Path | null {
 export type AnchorSnapPoint = Extract<LeaderTarget, { readonly type: 'task' }>['snapPoint']
 export type AnchorTaskFigure = Extract<LeaderTarget, { readonly type: 'task' }>['snapPart']
 
-// Spec: LF-15, GR-14
 // Why: read from the generated column shapes, in AT-167's order: a tie between two points takes the earlier one.
 // The casts hold because the generator prints each union and its choices from the same erd.json values.
 const SNAP_POINTS = (COLUMN_SHAPES.LeaderTarget['snapPoint']?.choices ?? []) as readonly AnchorSnapPoint[]
@@ -158,7 +157,7 @@ export function anchorSnapsOf(
   return out
 }
 
-// Spec: LF-15
+// Spec: LF-15, IMPS-838
 /** @purity pure */
 export function freeAnchorPointOf(
   layout: ScheduleLayout,
@@ -203,6 +202,7 @@ type HeldTarget =
     }
   | { readonly kind: 'highlightBox'; readonly highlightBoxId: string; readonly snapPoint: AnchorSnapPoint }
 
+// Spec: IMPS-832
 /** @purity pure */
 function targetOf(leader: Exclude<LeaderTarget, { readonly type: 'freePoint' }>): HeldTarget {
   if (leader.type === 'task') {
@@ -237,7 +237,7 @@ function targetPointOf(snaps: readonly AnchorSnap[], target: HeldTarget, taskGro
   return first
 }
 
-// Spec: FR-093
+// Spec: IMPS-1939
 // Trap: repeats labelUnits in label-width.ts; change them together.
 /** @purity pure */
 function charUnits(ch: string): number {
@@ -251,7 +251,7 @@ function labelUnits(text: string): number {
   return units
 }
 
-// Spec: FR-097, S-182
+// Spec: IMPS-1027, IMPS-1028
 /** @purity pure */
 function wrappedLines(text: string, limit: number): readonly string[] {
   const out: string[] = []
@@ -273,7 +273,7 @@ function wrappedLines(text: string, limit: number): readonly string[] {
   return out
 }
 
-// Spec: FR-093, FR-097, S-624
+// Spec: IMPS-1027, IMPS-1029
 // Why: an empty or null text estimates 0 units, so it takes the box's own font size as its floor, never one full-width
 // character: that one is scaled by S-30 and would move the floor with a document setting (FR-097).
 /** @purity pure */
@@ -283,7 +283,7 @@ function textWidthOf(lines: readonly string[], fontSize: number, labelCoef: numb
   return widest === 0 ? fontSize : widest * fontSize * labelCoef
 }
 
-// Spec: FR-019, FR-097
+// Spec: FR-019, FR-097, IMPS-827, IMPS-837, IMPS-803, IMPS-1027, IMPS-1030, IMPS-1032, IMPS-853, IMPS-855
 /** @purity pure */
 export function commentGeometry(
   schedule: ScheduleData,
@@ -298,7 +298,6 @@ export function commentGeometry(
     if (anchor === null) continue
     const lines = wrappedLines(box.text ?? '', settings.commentBoxWrapUnits)
     const offset = box.bodyOffsetPx
-    // Spec: AT-168, S-624
     const fontSize = drawnAnnotationNumber(box.style.font.sizePx, 'S-624')
     const pad = settings.commentBoxPad
     const width = textWidthOf(lines, fontSize, settings.labelCoef) + 2 * pad

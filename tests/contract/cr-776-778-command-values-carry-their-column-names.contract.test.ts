@@ -1,6 +1,6 @@
-// CR-776 / CR-778: command values carry their column names; PI-39 drops the grab axis type.
+// Contract tests: command values carry their column names, and PI-39 drops the grab axis type.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ import { shell, taskGroupDocument, taskOf, TEMPLATE, type ShellBench } from '../
 import { readStateMachineView } from './state-machine-manuscript'
 
 const SOURCE = join(process.cwd(), 'docs', 'spec', '_source')
-const readJson = (name: string): any => JSON.parse(readFileSync(join(SOURCE, name), 'utf8'))
+const readJson = (name: string): any => JSON.parse(readRepoFile(join(SOURCE, name), 'utf8'))
 
 const COMMANDS = readJson('document-commands.json')
 const ERD = readJson('erd.json')
@@ -33,9 +33,8 @@ for (const block of SETTINGS.blocks) {
 
 const columnNameOf = (row: string): string | undefined => AT_NAMES.get(row) ?? S_NAMES.get(row)
 
-// see CR-776
 const NOT_RENAMED = new Set([
-  // Why: JDG-2685 -- the command that makes a box names it as every command on that box does.
+  // Why: the command that makes a box names it as every command on that box does.
   'CM-46.commentBoxId',
   'CM-52.highlightBoxId',
   'CM-39.workingDayTypes',
@@ -219,7 +218,7 @@ describe('CR-778 -- table T-064 PI-39 drops GrabbedVerticalAxis; the grab state 
     expect(row, 'PI-39 still exists').toBeDefined()
     expect(row.members.map((m: any) => m.name)).not.toContain('GrabbedVerticalAxis')
     expect(JSON.stringify(PUBLISHED)).not.toContain('GrabbedVerticalAxis')
-    const table = readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8')
+    const table = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8')
     expect(table).not.toContain('GrabbedVerticalAxis')
   })
 
@@ -229,8 +228,8 @@ describe('CR-778 -- table T-064 PI-39 drops GrabbedVerticalAxis; the grab state 
       for (const one of region.machines ?? []) if (one.name === 'taskGroupGrabStateMachine') machine = one
     }
     expect(machine, 'taskGroupGrabStateMachine is in state-machines.json').not.toBeNull()
-    // Why: wave 2 of CR-767 (JDG-2364) puts grabPressed and carrying under the composite grabbed;
-    // the three states are the leaves.
+    // Why: grabPressed and carrying sit under the composite state grabbed, so the three states
+    // are the leaves.
     expect(machine.states.map((s: any) => s.key)).toEqual(['notGrabbed', 'grabbed', 'grabbed.grabPressed', 'grabbed.carrying'])
     const leaves = machine.states.filter((s: any) => !machine.states.some((t: any) => t.parent === s.key))
     expect(leaves.map((s: any) => s.key)).toEqual(['notGrabbed', 'grabbed.grabPressed', 'grabbed.carrying'])

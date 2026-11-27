@@ -4,7 +4,6 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   groupDepthLimit,
   keptInViewByShowMode,
@@ -12,6 +11,7 @@ import {
 import { drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { DEFAULT_TASK_GROUP_NAME } from '../screen-renderer/screen-renderer'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { taskGroupStandUpWrites, taskGroupTreeWrites } from '../../use-case/arrange-task-groups/arrange-task-groups'
 import {
   CONSUMED_ELSEWHERE,
   ENTRY,
@@ -31,7 +31,7 @@ import { settingsAtZoom, zoomOnScreen } from './zoom-and-fit'
 // Temporary: CR-851 showMode: JDG-3662..3685, T-328 events feed showModeWritesFor. Until: the showMode seat lands it.
 type ShowModeEvent = Parameters<typeof showModeWritesFor>[1]
 
-// Spec: IC-74, HF-10, T-328
+// Spec: IC-74, HF-10, T-328, HR-1, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderOpenAll(context: InputContext): TranslatedInput {
   // Trap: judged here, not by the write: opening nothing is silent, and FR-029 wants the reason told.
@@ -39,7 +39,7 @@ export function commandFromRowExpanderOpenAll(context: InputContext): Translated
   return foldsOrNothing(treeWritesOf(context, { type: 'everyTaskGroupOpenPressed' }), 'noFoldedTaskGroupAtAll')
 }
 
-// Spec: IC-78, HF-12, T-328
+// Spec: IC-78, HF-12, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderCloseAll(context: InputContext): TranslatedInput {
   if (isLevelZeroCollapsedIn(context) || !isATaskGroupOfTheShallowestLevelDrawn(context)) {
@@ -48,7 +48,7 @@ export function commandFromRowExpanderCloseAll(context: InputContext): Translate
   return foldsOrNothing(treeWritesOf(context, { type: 'everyTaskGroupFoldPressed' }), 'noUnfoldedTaskGroupAtAll')
 }
 
-// Spec: IC-92, HF-16, T-328
+// Spec: IC-92, HF-16, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderOpenLevelZero(context: InputContext): TranslatedInput {
   const hasAHiddenTopTaskGroup = (context.document.scheduleData.taskGroups ?? []).some(
@@ -58,7 +58,7 @@ export function commandFromRowExpanderOpenLevelZero(context: InputContext): Tran
   return foldsOrNothing(treeWritesOf(context, { type: 'topLevelOpenPressed' }), null)
 }
 
-// Spec: IC-58, IC-59, IC-60, IC-77, IC-82, IC-90, IC-91, T-328
+// Spec: IC-58, IC-59, IC-60, IC-77, IC-82, IC-90, IC-91, T-328, HF-11, HF-3, HR-4, HR-5, HR-7, IMPS-1973, IMPS-793
 /** @purity pure */
 export function commandFromRowEntry(
   entry: string,
@@ -123,7 +123,7 @@ function taskGroupDeleted(_context: InputContext, taskGroupId: string): Translat
   return changed([{ type: 'deleteTaskGroup', taskGroupId: taskGroupId }])
 }
 
-// Spec: HF-20, CD-6, IC-106, T-328
+// Spec: HF-20, CD-6, IC-106, T-328, IMPS-1989
 // Why: CM-27 once per top task group in one bundle: one undo unit, and the task group rule of T-050 sees the last go.
 /** @purity pure */
 export function everyTaskGroupDeleted(context: InputContext): TranslatedInput {
@@ -137,7 +137,7 @@ export function everyTaskGroupDeleted(context: InputContext): TranslatedInput {
 
 /** @purity pure */
 export function treeWritesOf(context: InputContext, event: ShowModeEvent): readonly DocumentCommand[] {
-  return showModeWritesFor(context.document.scheduleData, event)
+  return taskGroupTreeWrites(context.document, event)
 }
 
 // Temporary: CR-851 showMode: JDG-3672, S-418 left the document. Until: the showMode seat lands it.
@@ -151,6 +151,7 @@ function placedRowIdsOf(context: InputContext): ReadonlySet<string> {
   return new Set(context.layout.taskGroups.map((taskGroup) => taskGroup.taskGroupId))
 }
 
+// Spec: IMPS-1979, IMPS-1981
 // Trap: task-group-panel.ts arms IC-74, IC-58 and IC-90 by these three same tests; change both together.
 /** @purity pure */
 function isEveryTaskGroupOpenArmed(context: InputContext): boolean {
@@ -158,7 +159,7 @@ function isEveryTaskGroupOpenArmed(context: InputContext): boolean {
   return (context.document.scheduleData.taskGroups ?? []).some((taskGroup) => !placed.has(taskGroup.id))
 }
 
-// Spec: IC-58, HF-2, RS-28, T-329
+// Spec: IC-58, HF-2, RS-28, T-329, IMPS-1979, IMPS-1981
 /** @purity pure */
 function isOpenAllBelowArmed(context: InputContext, taskGroupId: string): boolean {
   const placed = placedRowIdsOf(context)
@@ -170,7 +171,7 @@ function isOpenAllBelowArmed(context: InputContext, taskGroupId: string): boolea
   )
 }
 
-// Spec: IC-90, HF-13, RS-30, T-329
+// Spec: IC-90, HF-13, RS-30, T-329, HR-7
 /** @purity pure */
 function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolean {
   const placedTaskGroups = context.layout.taskGroups
@@ -195,41 +196,15 @@ function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolea
   })
 }
 
-// Spec: HF-14
-/** @purity pure */
-function orderPastLastChild(schedule: ScheduleData, parentTaskGroupId: string | null): number {
-  let lastOrder: number | null = null
-  for (const taskGroup of schedule.taskGroups ?? []) {
-    if (parentIdOf(taskGroup) !== parentTaskGroupId) continue
-    const order = taskGroup.siblingIndex ?? 0
-    if (lastOrder === null || order > lastOrder) lastOrder = order
-  }
-  return lastOrder === null ? 0 : lastOrder + 1
-}
-
-// Spec: HF-14, HF-17, T-328, AT-153
-// Why: the new task group is shown by its tree state (temporarilyExpanded, CM-26), never by a zoom write (HF-14).
+// Spec: HF-14, HF-17, T-328, AT-153, HR-8
 /** @purity pure */
 export function taskGroupStoodUp(context: InputContext, parentTaskGroupId: string | null): TranslatedInput {
   const newTaskGroupId = context.newTaskGroupId
-  // Trap: keep the tree state writes in the task group's bundle; a bundle of their own is a second undo step.
-  return changedAndCreated(
-    [
-      [
-        ...treeWritesOf(context, { type: 'childTaskGroupAddPressed', pressedRowId: parentTaskGroupId }),
-        {
-          type: 'createTaskGroup',
-          id: newTaskGroupId,
-          ...(parentTaskGroupId === null ? {} : { parentTaskGroupId }),
-          name: DEFAULT_TASK_GROUP_NAME,
-          siblingIndex: orderPastLastChild(context.document.scheduleData, parentTaskGroupId),
-        } as const,
-      ],
-    ],
-    { kind: 'taskGroup', taskGroupId: newTaskGroupId },
-  )
+  const standUp = { newTaskGroupId, parentTaskGroupId, defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME }
+  return changedAndCreated([taskGroupStandUpWrites(context.document, standUp)], { kind: 'taskGroup', taskGroupId: newTaskGroupId })
 }
 
+// Spec: IMPS-1979
 /** @purity pure */
 function hasADrawnChild(context: InputContext, taskGroupId: string): boolean | null {
   const drawnIds = context.drawnTaskGroupIds

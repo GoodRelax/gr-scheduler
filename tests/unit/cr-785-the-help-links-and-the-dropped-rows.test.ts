@@ -1,6 +1,6 @@
 // CR-785: the two help links, the IC-20 link in S-503 underlined, and the rows (MK-15, MK-16, MK-17, note *1) the help drops.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -41,7 +41,7 @@ type Words = Readonly<Record<string, string>>
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 interface Manuscript {
   readonly icons: readonly { readonly specTableRowId: string; readonly label: Words; readonly hint: Words }[]
@@ -51,7 +51,7 @@ interface Manuscript {
 }
 
 const DICTIONARY = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as Manuscript
 
 const linkWords = (link: string, language: DisplayLanguage): string => {
@@ -297,6 +297,7 @@ function inkOf(built: Stage, anchor: FakeElement, help: FakeElement): string {
   return ''
 }
 
+// Spec: IMPS-1157
 describe('CR-785 -- the premises read from the specification', () => {
   it('FR-036 puts two links, one per line, above the frame of the basics block, and names the dictionary section', () => {
     expect(REQUIREMENTS).toContain('`GRS` は、ヘルプの基本操作の塊（辞書の見出しの `basics`）の枠のすぐ上に、2 つのリンクを 1 行ずつ縦に並べて置くこと')

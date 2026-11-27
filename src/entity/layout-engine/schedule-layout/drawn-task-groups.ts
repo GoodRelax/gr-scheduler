@@ -1,4 +1,4 @@
-// File: ScheduleLayout: the task groups to draw: hidden task groups and those below one dropped, the rest in tree order (LC-1).
+// File: ScheduleLayout: the task groups to draw: hidden task groups and those below one dropped, pins kept, the rest in tree order (LC-1).
 // @unit      UF-138  (docs/spec/05-07-design.md, table T-075)
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
@@ -7,6 +7,7 @@ import { SETTINGS_CONSTANTS } from '../../document-model/document-settings/docum
 import { bySiblingIndex, type ScheduleData, type TaskGroup } from '../../document-model/schedule/schedule'
 
 const NO_ROWS: readonly never[] = []
+const NO_PINS: ReadonlySet<string> = new Set()
 
 // Spec: TD-8, TV-1, AT-61
 // Why: a task group is kept when it or a descendant carries a shown task; its ancestors then stand as headings.
@@ -30,6 +31,7 @@ function taskGroupsCarryingShown(schedule: ScheduleData, shown: ReadonlySet<numb
 export function drawnGroups(
   schedule: ScheduleData,
   shownTaskUids: ReadonlySet<number> | null = null,
+  pinnedIds: ReadonlySet<string> = NO_PINS,
 ): readonly (TaskGroup & { depth: number })[] {
   const taskGroups = schedule.taskGroups ?? NO_ROWS
   const byId = new Map(taskGroups.map((glyph) => [glyph.id, glyph]))
@@ -37,7 +39,7 @@ export function drawnGroups(
   const carrying = shownTaskUids === null ? null : taskGroupsCarryingShown(schedule, shownTaskUids, byId)
 
   for (const group of taskGroups) {
-    const dropped = isDroppedByShowMode(group, byId) || (carrying !== null && !carrying.has(group.id))
+    const dropped = isDroppedByShowMode(group, byId, pinnedIds) || (carrying !== null && !carrying.has(group.id))
     if (!dropped) drawnTaskGroups.push({ ...group, depth: depthOf(group, byId) })
   }
   return inTreeOrder(drawnTaskGroups, byId)
@@ -64,12 +66,15 @@ function depthOf(group: TaskGroup, byId: ReadonlyMap<string, TaskGroup>): number
 // Spec: AT-153
 const HIDING_SHOW_MODES: ReadonlySet<TaskGroup['showMode']> = new Set(['hidden', 'hiddenUntilZoomIn'])
 
-// Spec: TD-1, TD-2, TD-3, LC-1, EL-20, AT-153
+// Spec: TD-1, TD-2, TD-3, LC-1, EL-20, AT-153, FR-098
 // Why: the one reading of a person's hide: the drawn task groups and the dependency ends both ask it (DFC-1221).
+// Why: a pin beats its own hide and every hide above it (CR-862), so one deep task group stays in view;
+// the pin draws only that task group, never its ancestors or children.
 // Temporary: CR-851 showMode: JDG-3673 (an ancestor's hide wins) and JDG-3664 (the root holds no value), written
 // here first. Until: the showMode seat checks this rule against JDG-3662..3685.
 /** @purity pure */
-export function isDroppedByShowMode(group: TaskGroup, byId: ReadonlyMap<string, TaskGroup>): boolean {
+export function isDroppedByShowMode(group: TaskGroup, byId: ReadonlyMap<string, TaskGroup>, pinnedIds: ReadonlySet<string> = NO_PINS): boolean {
+  if (pinnedIds.has(group.id)) return false
   if (HIDING_SHOW_MODES.has(group.showMode)) return true
   return ancestorsOf(group, byId).some((parent) => HIDING_SHOW_MODES.has(parent.showMode))
 }

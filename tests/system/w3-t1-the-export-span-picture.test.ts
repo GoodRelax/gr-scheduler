@@ -1,7 +1,7 @@
 // W3 spec-only cases on the shipped build: FR-025 IX-12 / IX-14 / IX-15 / IX-16 (the export span picture) and FR-096 (the Export Chooser row, its span line).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
@@ -9,7 +9,7 @@ import { openDocument, openStage, pressEntrance, settle, type Stage } from './cr
 import { rowOf } from './sws-case'
 import { applyCommandsOf, exportSvgOf, taskGroupsDocument } from './w3-t1-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 // Why: CR-690 -- the old span row retired (its rules are FX-1 / FX-5), the span applies only while fixed (S-532), days carry the year (FX-8).
@@ -18,13 +18,14 @@ const IX_14_ALL_TASK_GROUPS = '| IX-14 | 期間の絵の縦 | ⭐ `FR-018` の �
 const IX_14_ZOOM_ONE = 'タスクグループの高さは、`FR-039` の 表 T-252 の `DS-8` の縦のズーム（表 T-203 の `S-76`）を 1 と置いて組むこと（MUST）（`DS-13` は縦のズームを掛けない）'
 const IX_15_NO_FIT = '`S-217` を超えるときは `IX-5` ・ `IX-6` のとおりとする。⛔ 収めるために、タスクグループの高さ・1 日の幅・字の大きさを変えてはならない（MUST NOT）'
 const IX_16 = '| IX-16 | 期間の絵に描く UI パーツ | 表 T-076 に従うこと（MUST）'
+// Spec: IMPS-1045
 const FR_096_SPAN = '`GRS` は、期間の行の語を、`FR-038` の辞書の `exportChooser` の `fitSpan` の語とすること。`GRS` は、語の中の 2 つの日を、`FR-055` の 表 T-367 の `FX-8` の形で書くこと。'
 const EP_3_NO_DOM = '画面は名前を箱の上端に寄せて置き（`FR-085`）、書き出しは字をベースラインで置くので、測らずに同じ高さへ揃えるには上端からの補正が要る —— `EP-1` の `Document Title` と同じ考え方である。⛔ DOM を測って揃えてはならない（MUST NOT）'
 const WB_10_MOVE = 'タイトルバーの帯（表 T-023d の `GR-24`）で動かす —— 追従と、位置が決まる時点と、中断は `WB-8` と同じとすること（MUST）'
 const FR_077_NO_FLOOR = '`GRS` は、書き出した画像の側に可読の下限を課さないこと。'
 const FR_096_GAP = '`GRS` は、上下に隣り合う 2 つの形式のボタンのあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-517` の隔たりとすること。 | FR-362 |\n| IMPS-1043 | 選択面の幅 | `GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。'
 
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly exportChooser: readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
 const SPAN_WORDS = WORDS.exportChooser.find((one) => one.part === 'fitSpan')?.text ?? { ja: '', en: '' }
@@ -128,7 +129,7 @@ test.describe('W3-T1 the manuscript these cases are driven by', () => {
 test.describe('FR-025 the export span picture on the shipped build', () => {
   test.setTimeout(240_000)
 
-  test(`IX-14 (MUST): ${IX_14_ALL_TASK_GROUPS.slice(-40)} -- 80 task groups, every task group in the span picture`, async () => {
+  test(`SCN-45 IX-14 (MUST): ${IX_14_ALL_TASK_GROUPS.slice(-40)} -- 80 task groups, every task group in the span picture @UC-011.OK`, async () => {
     const opened = await stageWith(80, {})
     try {
       const without = await pictureOf(opened.page)
@@ -259,7 +260,7 @@ test.describe('FR-096 the Export Chooser on the shipped build', () => {
     }, EXPORT_CHOOSER)
   }
 
-  test(`FR-096 (MUST): ${FR_096_SPAN.slice(-40)} -- the span line reads 2026/03/02 - 2026/03/29 and is gone with the span`, async () => {
+  test(`SCN-45 FR-096 (MUST): ${FR_096_SPAN.slice(-40)} -- the span line reads 2026/03/02 - 2026/03/29 and is gone with the span @UC-011.OK`, async () => {
     const opened = await stageWith(4, { ...SPAN_28, isFitSpanFixed: true })
     try {
       expect(await pressEntrance(opened.page, OPEN_EXPORT_CHOOSER), 'IC-2 opens the Export Chooser').toBe(true)

@@ -1,6 +1,6 @@
 // DFC-2951 spec-only cases: a comment box placed with the armed press (AR-5) is written with the S-600 offset so its tip and leader stand out at the lower left (FR-019, LF-17), is selected at once with the focus in the PR-21 text field (createdCommentBoxSelected), and shows the PK-8 palm over its body and leader (FR-106).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -23,16 +23,16 @@ import { specTable, unbroken } from './spec-table'
 afterEach(restoreAnimationFrames)
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(SPEC, '05-07-design.md'), 'utf8'))
-const STATE_MACHINES = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-state-machines.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
+const STATE_MACHINES = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-state-machines.md'), 'utf8'))
 
 // Spec: FR-019, CM-46, S-600
 const FR_019_PLACED_OFFSET =
   'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、本文のずれを `{ dx: S-600, dy: −S-600 }` とすること'
 // Spec: FR-019, LF-17
 const FR_019_ZERO_HAS_NO_LEADER = 'ずれ 0 の箱は線先が本文の箱の左下隅に重なり、引出し線が描かれない'
-// Spec: FR-019, AR-5, PR-21
+// Spec: FR-019, AR-5, PR-21, IMPS-829
 const FR_019_SELECT_AND_FOCUS =
   '作成者がコメントボックスを構えて置いたとき（表 T-023b の `AR-5`）、`GRS` は、置いたコメントボックスを選ぶこと。作成者がコメントボックスを構えて置いたとき、`GRS` は、プロパティパネルを出すこと。作成者がコメントボックスを構えて置いたとき、`GRS` は、本文の欄（`_assets/tbl-property-items.md` の 表 T-016 の `PR-21`）に焦点を置くこと'
 // Spec: LF-17

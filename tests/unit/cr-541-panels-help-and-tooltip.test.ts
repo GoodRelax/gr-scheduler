@@ -1,6 +1,6 @@
 // CR-541: what the screen shows in the properties panel, the help and the tooltip.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -47,6 +47,7 @@ const LATER_PLACED_FIELDS = ['K-125', 'K-85', 'K-143', 'K-71', 'IC-44', 'K-142',
 const SHOWN_SPAN_FIELD = 'FX-6'
 const Q17 = '`GRS` は、画面に依存の種別を出すとき、表 T-018 の `名` の欄の略号（括弧の前の `FS` / `SF` / `FF` / `SS`）で出すこと。'
 const Q18 = '`GRS` は、保存した数（`linkType`）をそのまま画面に出さないこと。'
+// Spec: IMPS-1160
 const Q34 = '`GRS` は、タイトルバーを本文のスクロールの中に置かないこと。'
 const Q38 = '説明をポインタの点に出すこと（MUST）'
 const IN_3_TAKES_NO_POINTER = '⭐ ツールチップはポインタを受け取らず、下へ通すこと（MUST）'
@@ -107,7 +108,7 @@ const LINK_TYPE_SEAT =
   specTable('T-016').rows.find(
     (one) => bare(one.by['対象'] ?? '') === 'Dependency' && (one.by['列（`GRS JSON`）'] ?? '').trim() === '`linkType`',
   )?.id ?? 'no T-016 row for Dependency.linkType'
-const ERD_DETAIL = readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8')
+const ERD_DETAIL = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8')
 
 const dependencyDocument = (linkType: number) =>
   taskGroupDocument([{ id: 'task-group-1', parentId: null }, { id: 'task-group-2', parentId: null }], {}, {

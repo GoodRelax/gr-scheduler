@@ -1,6 +1,6 @@
 // Unit tests for UF-37 (embedded-html-codec.ts) and UF-38 (app-shell-source.ts): table T-075, component CP-20/PI-20.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -125,7 +125,7 @@ const TEMPLATE_PATH = join(
   'single-html-shell',
   'startup-template.json',
 )
-const TEMPLATE_TEXT = readFileSync(TEMPLATE_PATH, 'utf8')
+const TEMPLATE_TEXT = readRepoFile(TEMPLATE_PATH, 'utf8')
 const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as Record<string, unknown>
 
 type Root = Record<string, unknown>
@@ -502,7 +502,7 @@ describe('FR-067 -- the embedded content does not leak into the body (CN-8)', ()
       expect(container.payload, JSON.stringify(raw)).not.toContain(raw)
     }
     expect(container.payload).toContain('\\u0000')
-    // eslint-disable-next-line no-control-regex
+    // eslint-disable-next-line no-control-regex -- the case asserts that no raw control character survives
     expect(container.payload.replaceAll('\n', '')).not.toMatch(/[\u0000-\u001f]/)
     const payload = JSON.parse(container.payload) as Root
     const project = (payload['schedule'] as Group)['project'] as Group

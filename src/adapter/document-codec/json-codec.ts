@@ -126,7 +126,7 @@ interface SettingsReading {
   readonly rest: readonly JsonFault[]
 }
 
-// Spec: OP-6, T-220
+// Spec: OP-6, T-220, IMPS-1314, IMPS-1315, IMPS-1004, IX-3, IMPS-1230, IMPS-738
 // Why: a nested key has one default only, so any fault inside it sets the whole top key back;
 // a missing top key is left for restoredSettings, which fills it on replace and not on merge.
 /** @purity pure */
@@ -166,7 +166,7 @@ interface SortedFaults {
   readonly unreadColumns: readonly string[]
 }
 
-// Spec: OP-6, FR-073
+// Spec: OP-6, FR-073, IMPS-1316, IMPS-1002, IMPS-1319, IMPS-1004, IMPS-1005, IMPS-1006, IMPS-944
 /** @purity pure */
 function sortedFaults(parsed: unknown, faults: readonly JsonFault[], isNewer: boolean): SortedFaults {
   const settings = readSettingsFaults(parsed, faults)
@@ -182,6 +182,7 @@ function sortedFaults(parsed: unknown, faults: readonly JsonFault[], isNewer: bo
   return { refusing: settings.rest.filter((one) => !unreadFaults.includes(one)), shaped, unreadColumns }
 }
 
+// Spec: IMPS-1001, IMPS-1012
 /** @purity pure */
 function declaredVersionOf(parsed: unknown): string {
   const declared = isObject(parsed) ? parsed[VERSION_KEY] : undefined
@@ -220,7 +221,7 @@ function withOwnRootKeys(parsed: unknown, greatestKnownSchemaVersion: string | u
   return { ...addressless, [VERSION_KEY]: greatestKnownSchemaVersion }
 }
 
-// Spec: FR-023, FR-073, OP-7, FR-012
+// Spec: FR-023, FR-073, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007
 /** @purity pure */
 export function documentFromJson(
   text: string,
@@ -369,7 +370,7 @@ function documentInWritingOrder(document: Document): unknown {
   return { ...document, scheduleData: scheduleDataInWritingOrder(scheduleData as unknown as ScheduleData) }
 }
 
-// Spec: FR-024, DR-4, S-540
+// Spec: FR-024, DR-4, S-540, IMPS-1388, IMPS-1060, IMPS-1384, IMPS-940, IMPS-941, IMPS-942
 /** @purity pure */
 export function jsonFromDocument(document: Document, versions?: WrittenVersions): string {
   const stamped: Record<string, unknown> = {

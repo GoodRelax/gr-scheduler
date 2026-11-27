@@ -4,14 +4,10 @@
 // @purity    pure
 
 import {
-  MINUTES_PER_CALENDAR_DAY,
   taskByUid,
-  textOfFinishSide,
-  textOfInstant,
-  textOfStartSide,
   type CalendarDay,
 } from '../../entity/document-model/schedule/schedule'
-import { snappedInstantAtX, type TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   dependencyEndAtPointer,
   dependencyStartOfHit,
@@ -21,6 +17,7 @@ import {
 import { taskUidsIn } from '../../entity/document-model/selection/selection'
 import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
+import { placedTaskSpanOf } from '../../use-case/place-task/place-task'
 import type { PointerInput } from './input-source'
 import {
   CONSUMED_ELSEWHERE,
@@ -48,7 +45,7 @@ import {
   type TranslatedInput,
 } from './input-command-translator'
 
-// Spec: FR-083
+// Spec: FR-083, IMPS-1889, IMPS-1894, SP-2, SP-3
 /** @purity pure */
 export function commandFromArmingEntry(entry: string, context: InputContext): TranslatedInput {
   const armed = armedByEntry(entry)
@@ -76,7 +73,7 @@ export function commandFromArmingEntry(entry: string, context: InputContext): Tr
   return changed(commands)
 }
 
-// Spec: UC-004, FR-009
+// Spec: UC-004, FR-009, IMPS-342
 /** @purity pure */
 export function commandFromDependencyDrag(
   release: PointerInput,
@@ -99,7 +96,7 @@ export function commandFromDependencyDrag(
   ])
 }
 
-// see FR-135, PTL-5, PTL-6, PTL-7, PTL-8, PTL-9, JDG-1138
+// Spec: FR-135, PTL-5, PTL-6, PTL-7, PTL-8, PTL-9, IMPS-1400, IMPS-1417, IMPS-1419, IMPS-1420, IMPS-1424, IMPS-695
 // Why: one call holds every child's CM-18, so one refused child refuses them all and one undo step undoes them all.
 /** @purity pure */
 export function commandFromParentTaskDrag(
@@ -119,7 +116,7 @@ export function commandFromParentTaskDrag(
   return changed(children.map((uid): DocumentCommand => ({ type: 'editTask', taskUid: uid, set: { parentTaskUid: parent.uid } })))
 }
 
-// Spec: PTL-10, PTL-12, RS-70
+// Spec: PTL-10, PTL-12, RS-70, IMPS-1424
 /** @purity pure */
 export function commandFromParentTaskLinkRelease(release: PointerInput, press: PointerPress): TranslatedInput {
   const item = press.hit?.item
@@ -127,7 +124,7 @@ export function commandFromParentTaskLinkRelease(release: PointerInput, press: P
   return item.isStated ? CONSUMED_ELSEWHERE : nothingToDo('derivedParentCannotBePicked')
 }
 
-// Spec: AR-5, FR-019
+// Spec: AR-5, FR-019, IMPS-825
 /** @purity pure */
 function commentBoxPlacement(context: InputContext, press: PointerPress): TranslatedInput {
   const placed = commentAnchorAt(context.layout, context.geometry, press.at.x, press.at.y)
@@ -152,7 +149,7 @@ interface DraggedDays {
   readonly dragged: boolean
 }
 
-// Spec: PTD-4, FR-001, TC-1, TC-3
+// Spec: PTD-4, FR-001, TC-1, TC-3, AR-2, AR-3, TC-10, TC-6, TC-7, TC-8
 /** @purity pure */
 function createdTaskWrite(context: InputContext, drag: ArmedDrag, days: DraggedDays): TranslatedInput {
   const { armed } = drag
@@ -160,13 +157,20 @@ function createdTaskWrite(context: InputContext, drag: ArmedDrag, days: DraggedD
   if (shape === null) return CONSUMED_ELSEWHERE
   const isMilestone = 'milestoneShape' in shape
   if (!isMilestone && !days.dragged) return nothingToDo('barShapeReleasedWithoutADrag')
-  const project = context.document.scheduleData.project ?? NO_PROJECT
-  const fine = createdSpanOnFineSnap(context, drag, isMilestone)
+  const pull = {
+    pressX: drag.press.at.x,
+    releaseX: drag.release.x,
+    snapMinutes: snapMinutesOfView(context),
+    from: days.from,
+    early: days.early,
+    late: days.late,
+  }
+  const span = placedTaskSpanOf(context.layout, context.document.scheduleData.project ?? NO_PROJECT, pull, isMilestone)
   const command: DocumentCommand = {
     type: 'createTask',
     ...shape,
-    start: fine?.start ?? textOfStartSide(isMilestone ? days.from : days.early, project, isMilestone),
-    finish: fine?.finish ?? textOfFinishSide(isMilestone ? days.from : days.late, project),
+    start: span.start,
+    finish: span.finish,
     taskGroupId: days.taskGroupId,
   }
   return changedAndCreated([[command]], { kind: 'task', uid: nextIssuedUid(context.document.scheduleData) })
@@ -186,28 +190,7 @@ function createdShapeOf(
   return milestoneShape === null ? null : { milestoneShape }
 }
 
-// see FR-001, FR-103, T-378, JDG-2422
-// Why: finer than a day the press and the release are snapped instants, as a grabbed end is; a pull inside one unit spans one unit.
-/** @purity pure */
-function createdSpanOnFineSnap(
-  context: InputContext,
-  drag: ArmedDrag,
-  isMilestone: boolean,
-): { readonly start: string; readonly finish: string } | null {
-  const { press, release } = drag
-  const snap = snapMinutesOfView(context)
-  if (snap >= MINUTES_PER_CALENDAR_DAY) return null
-  const from = snappedInstantAtX(context.layout, press.at.x, snap)
-  const to = snappedInstantAtX(context.layout, release.x, snap)
-  if (from === null || to === null) return null
-  if (isMilestone) return { start: textOfInstant(from), finish: textOfInstant(from) }
-  const isLeftward = release.x < press.at.x
-  const early = from !== to ? Math.min(from, to) : isLeftward ? from - snap : from
-  const late = from !== to ? Math.max(from, to) : isLeftward ? from : from + snap
-  return { start: textOfInstant(early), finish: textOfInstant(late) }
-}
-
-// Spec: PTD-4, FR-001, FR-019
+// Spec: PTD-4, FR-001, FR-019, IMPS-839, IMPS-840, TC-6
 /** @purity pure */
 export function commandFromArmed(
   release: PointerInput,
@@ -235,7 +218,7 @@ export function commandFromArmed(
   return CONSUMED_ELSEWHERE
 }
 
-// Spec: PTD-4, FR-019
+// Spec: PTD-4, FR-019, AR-6, IMPS-1563, IMPS-843, IMPS-825, IMPS-840
 /** @purity pure */
 function highlightBoxPlacement(
   context: InputContext,

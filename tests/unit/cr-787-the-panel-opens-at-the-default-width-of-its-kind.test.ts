@@ -1,6 +1,6 @@
-// CR-787 (spec-only): FR-052 -- the property panel starts at the default width of the kind it shows, the widest of several, and resets only when the kind changes.
+// Unit tests: the property panel opens at the default width of the kind it shows.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { SCREEN, taskGroupDocument, taskOf } from './cr-541-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Spec: FR-052
 const FR_052_STARTS =
@@ -67,7 +67,7 @@ describe('CR-787 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// see FR-052, JDG-2466
+// Spec: FR-052
 describe('FR-052 -- panelFacesOf names the kinds the panel shows, each once, in table T-016 order', () => {
   const selectionOf = (items: Selection['items']): Selection => ({ items, isOrdered: true })
   const shown = (selection: Selection, taskGroupIds: readonly string[] = []) =>

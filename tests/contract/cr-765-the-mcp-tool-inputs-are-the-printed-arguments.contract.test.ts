@@ -1,6 +1,6 @@
-// CR-765 spec-only tests: each MCP tool's input schema is derived from the argument column of table T-107 (design-mcp-relay.md 3.1).
+// Contract tests: each MCP tool's input schema is derived from the argument column of table T-107.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,7 +16,7 @@ const { members } = printedMembers()
 
 const settled = (text: string): string => text.replace(/\s+/g, ' ')
 
-const DESIGN = settled(readFileSync(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'))
+const DESIGN = settled(readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'))
 
 const RULE_OF_TYPES =
   "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、名の付いた型はオブジェクト。"
@@ -38,8 +38,8 @@ interface Schema {
   readonly required?: unknown
 }
 
-// Why: CR-766 gives the request of AM-7 the keys of the write request and one choice per command of table T-108,
-// so this one key carries more than a type and a description; the shape of its choices is pinned by the CR-766 tests.
+// Why: the request of AM-7 holds the keys of the write request and one choice per command of table T-108,
+// so this one key carries more than a type and a description; the shape of its choices is pinned elsewhere.
 const WRITE_REQUEST_TOOL = 'applyCommands'
 const WRITE_REQUEST_KEYS = ['expectedStamp', 'commands']
 
@@ -47,7 +47,7 @@ const NUMBER_LIST = 'readonly number[]'
 const STRING_LIST = 'readonly string[]'
 const STRING_CHOICES = /^'[^']+'( \| '[^']+')+$/
 
-// see AG-12, CR-796
+// Spec: AG-12
 // Why: the description of a key is the English (en) of the meaning in the manuscript; the printed table stays Japanese.
 const schemaOf = (member: PrintedMember, argument: PrintedArgument): Schema => {
   const description = keyMeaningEnglish(member.name, argument.name)
@@ -87,7 +87,7 @@ interface DescriptionsFile {
   }[]
 }
 
-const FILE = JSON.parse(readFileSync(DESCRIPTIONS, 'utf8')) as DescriptionsFile
+const FILE = JSON.parse(readRepoFile(DESCRIPTIONS, 'utf8')) as DescriptionsFile
 
 describe('design-mcp-relay.md 3.1 still says how an input is derived from table T-107', () => {
   it.each([
@@ -111,7 +111,6 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
   })
 
   it('each description is the English of the "what it carries" cell, each line a newline', () => {
-    // see CR-796
     expect(mcpToolList().map((tool) => tool.description)).toEqual(
       members.map((one) => englishOf(manuscriptMember(one.name).carries)),
     )

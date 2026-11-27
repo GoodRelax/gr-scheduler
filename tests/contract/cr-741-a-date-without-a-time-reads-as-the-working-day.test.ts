@@ -1,6 +1,6 @@
 // CR-741 (spec-only): FR-054 reads a date without a time as the working day and cuts seconds to the minute; FR-011 puts a stop on the earliest instant.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -40,8 +40,8 @@ import {
 } from './cr-710-w1-stage'
 import { unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
 // Spec: FR-054, FR-011, IV-14
 // Why: the three new MUST sentences are quoted as the specification writes them, so a reworded sentence goes red here.
@@ -52,6 +52,7 @@ const EARLIEST_INSTANT =
   '`IMPS-420`・`IMPS-424` で `stop` を置くとき、もし同じ稼働時間に当たる瞬間が 2 つ以上ある場合（時間帯の終わりと、次の時間帯の始まり）、`GRS` は、最も早い瞬間に置くこと'
 const IV_14_SECONDS =
   '⭐ 秒が `00` でない時刻は分へ切り捨てて読むので、本行に反しない —— 時刻を書いていない日付の字も読める（どちらの読みも `FR-054`）。'
+// Spec: IMPS-767
 const NOT_MIDNIGHT = '⚠️ 日付だけの字を `00:00:00` と読まない —— 終了の側で前の日の終わりになり、日付だけの文書の最後の日が 1 日消える。'
 const NON_WORKING_DAY_SET = 'その日の時間帯は `IMPS-759` の稼働時間とし、非稼働日では `FR-088` の 表 T-344 の `WC-8` の 1 組とする。'
 

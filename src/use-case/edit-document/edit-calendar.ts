@@ -54,7 +54,7 @@ interface CalendarParts {
   readonly highestIssuedUid: number | undefined
 }
 
-// Spec: CM-39, FR-088, FR-012
+// Spec: CM-39, FR-088, FR-012, IMPS-464, IMPS-466, IMPS-467, IMPS-722, IMPS-724, IMPS-725
 /** @purity pure */
 export function editCalendar(document: Document, command: CalendarCommand): EditResult {
   const refusals = refusalsOf(command)
@@ -117,7 +117,7 @@ function spansOf(row: WeekDay | Exception): readonly WorkingTime[] {
   return row.workingTimes ?? []
 }
 
-// Spec: FR-088, WC-8
+// Spec: FR-088, WC-8, IMPS-730, IMPS-731
 // Why: a weekday holding another set keeps it (FR-088), and so does an exception holding its own spans.
 /** @purity pure */
 function withWorkingTimes(calendar: Calendar, before: WorkingCalendar, workingTimes: readonly WorkingTime[] | undefined): Calendar {
@@ -177,7 +177,7 @@ function withExceptions(calendar: Calendar, exceptions: readonly Exception[] | u
   return exceptions.length === 0 ? rest : { ...rest, exceptions: stampedExceptions(held, exceptions) }
 }
 
-// Spec: FR-057, CM-39, WT-6, WT-7, WT-10
+// Spec: FR-057, CM-39, WT-6, WT-7, WT-10, IMPS-910
 // Why: the one writer stamps the times, so the issuers never learn them; a row has no id of its own,
 // so it is matched to the held row at its place in the list.
 /** @purity pure */
@@ -190,7 +190,7 @@ function stampedExceptions(held: readonly Exception[], incoming: readonly Except
   })
 }
 
-// Spec: WT-10, EX-4
+// Spec: WT-10, EX-4, IMPS-910
 // Why: a text with no readable day is kept as it came; stamping it would have to invent the day.
 /** @purity pure */
 function writtenDayText(

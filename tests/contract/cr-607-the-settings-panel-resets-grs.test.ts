@@ -1,6 +1,6 @@
 // CR-607 wave 4: FR-153 GRS Reset through the frame loop and the drawn panel and confirmation.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -46,14 +46,17 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 const FR_153_PLACE =
   '`GRS` は、GRS リセットの入口を、文書の設定の面（`FR-072`、面を出す入口は 表 T-109 の `IC-17`）の頭、テーマ色の欄（`FR-041`）の上に置くこと。'
+// Spec: IMPS-984
 const FR_153_NOT_A_FIELD = '`GRS` は、GRS リセットの入口を面の欄に数えないこと —— `FR-072` の「その欄は読むだけ」にも、`FR-041` の「先頭の欄」にも数えない。'
+// Spec: IMPS-985
 const FR_153_LABEL =
   '`GRS` は、GRS リセットの入口の行に、面のほかの行と同じく左に名を、右に入口を置くこと。`GRS` は、入口の行の名を、`FR-038` の辞書が `IC-139` の行に持つ語（`label`）とすること。'
 const FR_153_NEVER_FAINT = '`GRS` は、GRS リセットの入口を薄く描かないこと（`FR-029`）。'
+// Spec: IMPS-986
 const FR_153_QUESTION = '`GRS` は、問い方を 表 T-037 の `NT-7` に従わせること。`GRS` は、示す文を 表 T-234 の `QN-11` とすること。'
 const FR_153_ASK_ALWAYS = '`GRS` は、未保存の編集が無くても問うこと。'
 const FR_153_LINE_BREAKS =
@@ -99,7 +102,7 @@ interface Worded {
   readonly text?: Readonly<Record<DisplayLanguage, string>>
 }
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   readonly icons: readonly Worded[]
   readonly questions: readonly Worded[]
   readonly reasons: readonly Worded[]
@@ -261,7 +264,7 @@ const ESCAPE = keyOf(KEY.escape)
 const KEY_N = 'N'
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Document
 
 const firstTaskUid = (document: Document): number =>

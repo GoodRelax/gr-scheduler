@@ -68,6 +68,7 @@ export interface ChangeLogEntry {
 type UtcInstant = string
 // </generated>
 
+// Spec: IMPS-1062, IMPS-1063
 // Spec: AT-127, AT-128, AT-129, AT-140
 // Why: a time the stamp does not hold yet stays absent (fileSavedAt before the first save).
 /** @purity pure */
@@ -86,6 +87,7 @@ export function advancedStamp(
   }
 }
 
+// Spec: IMPS-1067
 // Spec: AT-224, AT-225
 /** @purity pure */
 function isSameEditor(left: Editor, right: Editor): boolean {

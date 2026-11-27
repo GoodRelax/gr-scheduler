@@ -1,6 +1,6 @@
 // CR-426: while a name field is asked for focus, one-character keys are not shortcuts; the ask is retried; the record writes table T-263.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -26,7 +26,7 @@ import {
 import { specTable, unbroken } from '../contract/spec-table'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const IN_5A_NOT_A_SHORTCUT =
   '本行のキー（単文字キーと `Delete` / `Backspace`）をショートカットとして扱ってはならない（MUST NOT）'
@@ -35,6 +35,7 @@ const IN_5B_RETRY =
   '欄に焦点を置くことを要求が求めたときは、置いたあとにその欄に焦点が入ったことを確かめ、入っていなければ次に描くときに置き直すこと（MUST）'
 const IN_5B_UNTIL = '置き直しは、焦点が入るか、求めが取り下げられる（`IN-5a` の後の段）まで続けること（MUST）'
 const IN_5B_NOT_STOLEN = '⛔ 置き直すために、人が別の欄や入口へ動かした焦点を奪ってはならない（MUST NOT）'
+// Spec: IMPS-823
 const FR_102_ONLY_THESE =
   '`GRS` は、記録するものを、操作と、表 T-263 の画面の状態（描かれた絵の形は 表 T-263 の `IR-4`）だけとすること。'
 // Why: CR-742 section 4.5 moved the drawn picture's shape into T-263 as IR-4; the per-frame clause now stands on its own line.
@@ -71,7 +72,7 @@ describe('CR-426 -- the manuscript these cases are driven by', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const SECRET_NAME = 'SecretTaskName77'

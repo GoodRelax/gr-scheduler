@@ -1,6 +1,6 @@
 // FR-021: an imported file's outline base comes back unchanged on a plain round trip.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,7 +16,7 @@ import { specTable, unbroken } from '../contract/spec-table'
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
@@ -30,6 +30,7 @@ const FR_021 = ((): string => {
 
 const THE_CLAUSE = '`GRS` は、段の起点を、取り込んだファイルのものに保つこと。'
 
+// Spec: IMPS-873
 const WHERE_THE_BASE_LIVES = '`GRS` は、段の起点を 表 T-058 の `Project.outlineBase` に持つこと。`GRS` は、`Project.outlineBase` の既定を 1 とすること。'
 
 const T_058 = specTable('T-058')
@@ -191,7 +192,7 @@ const BASE_ZERO_ROWS: readonly Row[] = [
 
 
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),

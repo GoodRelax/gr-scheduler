@@ -29,7 +29,6 @@ import type { DocumentSettingsCommand } from './edit-document-settings'
 import type { ShowModeEvent } from './task-group-folding'
 import { showModeWritesFor } from './task-group-folding'
 
-// Spec: SJ-1
 export type SearchJumpTarget = LandedTarget
 
 type SettingsEdit = Extract<DocumentSettingsCommand, { readonly type: 'editDocumentSettings' }>
@@ -48,7 +47,6 @@ export interface SearchJumpReach {
   readonly landing: SearchJumpLanding | null
 }
 
-// Spec: SJ-5, SJ-6, U-50
 // Why: read off a picture drawn after SJ-2's reveal: the reveal moves every task group below the one it opens.
 export interface SearchJumpLanding {
   readonly shapeFromDatePx: number
@@ -66,7 +64,6 @@ export interface UnstoredZoom {
   readonly verticalZoom: { readonly ratio: number }
 }
 
-// Spec: SJ-6, SJ-10
 interface DrawnCommentBoxes {
   readonly commentBoxes: readonly { readonly id: string; readonly anchor: { readonly x: number }; readonly body: ScreenRect }[]
 }
@@ -96,7 +93,7 @@ function placeOf(data: ScheduleData, target: SearchJumpTarget): JumpPlace | null
   return { taskGroupId: heldTaskGroup(taskGroupId), date: commentBoxShownDateOf(data, box) }
 }
 
-// Spec: SJ-2, T-328
+// Spec: SJ-2, T-328, IMPS-1855
 /** @purity pure */
 function revealWrites(document: Document, taskGroupId: string | null): readonly DocumentCommand[] {
   if (taskGroupId === null) return []
@@ -178,10 +175,18 @@ function isShownAfterJump(
   hasRoomBelowPins: boolean,
   reach: SearchJumpReach,
 ): boolean {
-  const row = place.taskGroupId
-  if (row === null || !pinnedTaskGroupIdsOf(settingsOf(document)).includes(row)) return hasRoomBelowPins
-  if (reach.drawnTaskGroups.some((one) => one.taskGroupId === row && one.isPinned === true)) return true
-  return reveals.length > 0 && hasRoomBelowPins
+  if (isOnADrawnPin(document, place, reach)) return true
+  return isPinnedPlace(document, place) ? reveals.length > 0 && hasRoomBelowPins : hasRoomBelowPins
+}
+
+/** @purity pure */
+function isPinnedPlace(document: Document, place: JumpPlace): boolean {
+  return place.taskGroupId !== null && pinnedTaskGroupIdsOf(settingsOf(document)).includes(place.taskGroupId)
+}
+
+/** @purity pure */
+function isOnADrawnPin(document: Document, place: JumpPlace, reach: SearchJumpReach): boolean {
+  return isPinnedPlace(document, place) && reach.drawnTaskGroups.some((one) => one.taskGroupId === place.taskGroupId && one.isPinned === true)
 }
 
 type AcrossPlace = Pick<StoredViewPlace, 'leftEdgeDay' | 'leftEdgeDayFraction'>
@@ -241,7 +246,7 @@ function scrollWriteTo(document: Document, place: JumpPlace, reach: SearchJumpRe
   return { type: 'editDocumentSettings', set: { scrollPosition: scrollPositionOf(next) } }
 }
 
-// Spec: T-332
+// Spec: T-332, IMPS-1859
 /** @purity pure */
 export function searchJumpWrites(
   document: Document,
@@ -251,7 +256,7 @@ export function searchJumpWrites(
 ): SearchJumpPlan {
   const place = placeOf(document.scheduleData, target)
   if (place === null) return NO_JUMP
-  const showModeWrites = revealWrites(document, place.taskGroupId)
+  const showModeWrites = isOnADrawnPin(document, place, reach) ? [] : revealWrites(document, place.taskGroupId)
   if (!isShownAfterJump(document, place, showModeWrites, hasRoomBelowPins, reach)) {
     return { showModeWrites, scrollWrite: null, isBlockedByPinnedTaskGroups: true }
   }

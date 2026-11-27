@@ -1,6 +1,6 @@
 // CR-690 spec-only cases: the fit span of FR-055 (table T-367), its fields, the fixed fit and the chooser line.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -22,10 +22,10 @@ import { EXPORT_CHOOSER, exportStage, restoreAnimationFrames, type ExportStage }
 afterEach(restoreAnimationFrames)
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
 
 const withoutBreakMarks = (_key: string, value: unknown): unknown => (typeof value === 'string' ? value.replace(/\|/g, '') : value)
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8'), withoutBreakMarks) as {
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8'), withoutBreakMarks) as {
   readonly settings: readonly { readonly specTableRowId: string; readonly label: Record<DisplayLanguage, string> }[]
   readonly fitSpanField: readonly { readonly part: string; readonly text: Record<DisplayLanguage, string> }[]
   readonly exportChooser: readonly { readonly part: string; readonly text: Record<DisplayLanguage, string> }[]
@@ -67,6 +67,7 @@ const FX_8_DIGITS =
   '`FX-6` の値と `FR-096` の 1 行に書く日は、年（西暦の 4 桁）、`/`、月（2 桁）、`/`、日（2 桁）とし、足りない桁を 0 で埋めること（MUST）'
 const FX_8_JOINER = '2 つの日のつなぎは、表 T-347 の `DT-5` と同じく、半角空白 1 つ、`-`、半角空白 1 つとすること（MUST）'
 const FR_055_FIXED = '文書が全体表示時の期間を固定している間、`GRS` は、全体表示の横を 表 T-367 に従って合わせること。'
+// Spec: IMPS-809
 const FR_055_MARGIN =
   '`GRS` は、横を、表 T-038 に従って測った実寸の左右に、`Task Group Area` の幅に `_assets/tbl-settings.md` の 表 T-206 の `S-332` を掛けた余白を片側ずつ残して収めること（期間を固定しているときは 1 文目）。'
 const IX_8_CUT =
@@ -106,7 +107,7 @@ interface SettingRow {
 }
 
 const SETTING_ROWS: readonly SettingRow[] = (
-  JSON.parse(readFileSync(join(SPEC, '_source', 'settings.json'), 'utf8')) as { blocks: { rows?: SettingRow[] }[] }
+  JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'), 'utf8')) as { blocks: { rows?: SettingRow[] }[] }
 ).blocks.flatMap((block) => block.rows ?? [])
 
 function setting(id: string): number {

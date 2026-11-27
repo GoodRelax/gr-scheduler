@@ -1,6 +1,6 @@
 // CR-796 slice 4b: the AI reads the Delay Diagnostics Report and the Resource List in pages (AM-28, AV-17..AV-20, AM-19, T-347, T-371).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -18,7 +18,7 @@ import { specTable, unbroken } from './spec-table'
 type Loose = Record<string, unknown>
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Loose & { readonly schedule: Loose; readonly documentSettings: Loose }
 
 const templateTasks = TEMPLATE.schedule['tasks'] as readonly Loose[]
@@ -259,8 +259,8 @@ describe('AM-28 readTableRows(resourceList) -- the Resource List table by the co
   const page = (): TablePage => readerOf(stateOf(resourceDocument())).readTableRows('resourceList', '')
   const rowOf = (uid: number): TableRow => page().rows.find((row) => row.key === uid)!
 
-  it('premise: table T-371 has RQ-1 .. RQ-5', () => {
-    expect(LIST_IDS).toEqual(['RQ-1', 'RQ-2', 'RQ-3', 'RQ-4', 'RQ-5'])
+  it('premise: table T-371 has RQ-1, RQ-3, RQ-2, RQ-4, RQ-5 (CR-861)', () => {
+    expect(LIST_IDS).toEqual(['RQ-1', 'RQ-3', 'RQ-2', 'RQ-4', 'RQ-5'])
   })
 
   it('AV-18: the answer holds table, columns, rows, total, offset and nextOffset', () => {
@@ -554,7 +554,7 @@ describe('AM-28 readTableRows -- a table the call does not name is refused as ma
 
 // Spec: AM-28, AM-25
 describe('AM-28 / AM-25 -- the Search Panel is read by readSearchRows, one table one road', () => {
-  const text = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8'))
+  const text = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8'))
   const rowLine = text.split('\n').find((line) => line.startsWith('| AM-28 |')) ?? ''
 
   it('the printed AM-28 row says the Search Panel table is read by readSearchRows (AM-25)', () => {

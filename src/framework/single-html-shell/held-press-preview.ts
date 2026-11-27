@@ -5,20 +5,15 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { emptySelection } from '../../entity/document-model/selection/selection'
-import { taskByUid, type Task } from '../../entity/document-model/schedule/schedule'
+import { dependencyStartOfHit } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
-  dependencyEndAtPointer,
-  dependencyStartOfHit,
-} from '../../entity/layout-engine/item-hit-area/item-hit-area'
-import {
-  geometryFromLayout,
   type Point,
   type ScheduleGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { editDocument } from '../../use-case/edit-document/edit-document'
+import { tentativeDependencyLine } from '../../use-case/link-tasks/link-tasks'
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   commandFromInput,
@@ -31,7 +26,6 @@ import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-re
 import type { FrameLoopHands, FrameValues } from './frame-loop'
 import type { GrabbedArea } from './pointer-shape'
 
-// Spec: T-023d, FR-052
 const PREVIEWED_GRABS: Readonly<Record<GrabbedArea, boolean>> = {
   'GA-1': true,
   'GA-2': true,
@@ -78,7 +72,7 @@ export function marqueeRect(
   return { x: Math.min(press.at.x, at.x), y: Math.min(press.at.y, at.y), width, height }
 }
 
-// Spec: T-023d, PTD-3, FR-009
+// Spec: T-023d, PTD-3, FR-009, IMPS-335
 /** @purity pure */
 function isPreviewedPress(press: PointerPress | null, isDependencyArmed: boolean): boolean {
   if (press === null) return false
@@ -92,6 +86,7 @@ function isPreviewedPress(press: PointerPress | null, isDependencyArmed: boolean
 
 export type HeldPressPreviewHands = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'readValues' | 'settingsLimitsOf'>
 
+// Spec: IMPS-1559, IMPS-1784, IMPS-1785, IMPS-1801
 /** @purity semi-pure-mutable */
 export function previewOfHeldPress(
   hands: HeldPressPreviewHands,
@@ -118,13 +113,13 @@ export function previewOfHeldPress(
   return drawn
 }
 
-// Spec: FR-052, U-50
+// Spec: FR-052, U-50, IMPS-1780, IMPS-1781, IMPS-1782
 /** @purity pure */
 export function isLeavingTaskGroupArea(propertyPanelWidth: number, regions: ScreenRegions): boolean {
   return regions.taskGroupArea.width + regions.propertiesPanel.width - propertyPanelWidth > 0
 }
 
-// Spec: FR-052, S-248, T-280
+// Spec: FR-052, S-248, T-280, IMPS-1784
 /** @purity pure */
 export function heldPropertyPanelWidthOf(
   press: PointerPress | null,
@@ -138,15 +133,7 @@ export function heldPropertyPanelWidthOf(
   return isLeavingTaskGroupArea(settled.propertyPanelWidth, context.regions) ? settled.propertyPanelWidth : null
 }
 
-// Why: the pair is drawn with the one tentative line alone; an empty list is no key at all (minItems 1).
-/** @purity pure */
-function withoutPredecessorLinks(task: Task): Task {
-  const { predecessorLinks, ...rest } = task
-  void predecessorLinks
-  return rest
-}
-
-// Spec: FR-009, PTD-3, T-018, T-018a
+// Spec: FR-009, PTD-3, T-018, T-018a, IMPS-329, IMPS-330, IMPS-331, IMPS-332, IMPS-333, IMPS-334, IMPS-336, IMPS-335
 /** @purity semi-pure-mutable */
 export function tentativeDependencyOf(
   hands: HeldPressPreviewHands, press: PointerPress | null,
@@ -161,55 +148,10 @@ export function tentativeDependencyOf(
   if (press.pressRow !== 'PTD-3' || armedOf(hands.readSession().screen.armModeState)?.kind !== 'dependencyArmed') return null
   const from = dependencyStartOfHit(geometry, press.at.x, press.at.y, press.hit)
   if (from === null) return null
-  const schedule = document.scheduleData
-  const fromTask = taskByUid(schedule, from.taskUid)
-  const fromPlaced = layout.placements.find((one) => one.taskUid === from.taskUid)
-  if (fromTask === null || fromPlaced === undefined) return null
-
-  const into = dependencyEndAtPointer(geometry, at.x, at.y, null)
-  // Why: the Task drawn from is no partner (DN-1), so over itself the line still enters from the pointer's left.
-  const intoTask = into === null || into.taskUid === from.taskUid ? null : taskByUid(schedule, into.taskUid)
-  const intoPlaced =
-    intoTask === null ? undefined : layout.placements.find((one) => one.taskUid === intoTask.uid)
-  const partner = into !== null && intoTask !== null && intoPlaced !== undefined
-    ? { task: intoTask, placed: intoPlaced, edge: into.edge }
-    : null
-  const pointerUid = fromTask.uid + 1
-  const successor = partner === null ? { ...fromTask, uid: pointerUid } : partner.task
-  const successorPlaced =
-    partner === null
-      ? { ...fromPlaced, taskUid: pointerUid, x: at.x, width: 0, y: at.y, planHeight: 0,
-          actualX: null, actualWidth: 0 }
-      : partner.placed
-
-  const pair: Document = {
-    ...document,
-    scheduleData: {
-      ...schedule,
-      tasks: [withoutPredecessorLinks(fromTask), withoutPredecessorLinks(successor)],
-    },
-  }
-  const made = editDocument(
-    pair,
-    {
-      type: 'createDependency',
-      predecessorUid: fromTask.uid,
-      successorUid: successor.uid,
-      predecessorSide: from.edge,
-      successorSide: partner === null ? 'start' : partner.edge,
-    },
-    hands.settingsLimitsOf(hands.readValues()),
-    DEFAULT_TASK_GROUP_NAME,
+  return tentativeDependencyLine(
+    { document, settings, layout, geometry, regions },
+    from,
+    at,
+    { settingsLimits: hands.settingsLimitsOf(hands.readValues()), defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME },
   )
-  if (!made.ok) return null
-  // Why: FR-009 asks for the line with no exception for IC-81's toggle, so the copy draws it whatever the toggle says.
-  const drawn = geometryFromLayout(
-    { ...made.document.scheduleData, highlightBoxes: [], commentBoxes: [] },
-    { ...settings, scheduleCanvasElements: { ...settings.scheduleCanvasElements, isDependencyLineVisible: true } },
-    { ...layout, placements: [fromPlaced, successorPlaced] },
-    regions,
-    emptySelection(),
-    null,
-  )
-  return drawn.dependencies[0] ?? null
 }

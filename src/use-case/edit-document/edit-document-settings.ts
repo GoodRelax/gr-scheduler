@@ -42,7 +42,6 @@ import {
 } from './edit-document'
 import { isSameValue, type ProjectCommand } from './edit-project'
 
-// Spec: FR-016, FR-052, T-206
 export interface SettingsLimits {
   readonly zoomMin: number
   readonly zoomMax: number
@@ -521,7 +520,7 @@ const settingsEdited: SettingsEdit<'editDocumentSettings'> = (document, command,
   return settingsPut(document, held, zoomClamped(withoutEmptyLists(written.record, written.setPointers), written.setPointers))
 }
 
-// Spec: CM-68, FR-098
+// Spec: CM-68, IMPS-780, IMPS-794
 /** @purity pure */
 const pinEdited: SettingsEdit<'pinTaskGroup'> = (document, command) => {
   const settings = settingsOf(document)
@@ -555,7 +554,7 @@ const SETTINGS_EDITS: { readonly [K in DocumentSettingsCommand['type']]: Setting
   zoomToFit: fitRefused,
 }
 
-// Spec: T-108, FR-063
+// Spec: T-108, FR-063, IMPS-1942, IMPS-1944, IMPS-1203, IMPS-1251
 /** @purity pure */
 export function editDocumentSettings(document: Document, command: DocumentSettingsCommand, limits: SettingsLimits): EditResult {
   const run = SETTINGS_EDITS[command.type] as (held: Document, one: DocumentSettingsCommand, within: SettingsLimits) => EditResult
@@ -569,6 +568,7 @@ export interface BaseTimeZones {
   readonly viewTimeZone: string | null
 }
 
+// Spec: IMPS-741
 /** @purity pure */
 export function baseTimeZonesAfterChange(held: BaseTimeZones, chosenRegion: string, chosenWay: BaseChangeWay): BaseTimeZones {
   if (chosenWay === 'keepLocalTime') return { scheduleDataTimeZone: chosenRegion, viewTimeZone: null }

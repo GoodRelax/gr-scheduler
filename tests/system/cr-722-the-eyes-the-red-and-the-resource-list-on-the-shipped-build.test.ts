@@ -1,7 +1,7 @@
 // CR-722 on the shipped build: the Resource List window, each eye IC-143, the product drawn, the red (TV-12), the bar (TV-11), closing (TV-8), the jump (SJ-0) and AM-26 / AM-27.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
@@ -9,7 +9,7 @@ import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './l
 import { keyOf, openDocument, openStage, pressEntrance, saveDocument, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const TV_12_RED =
   '`GRS` は、日程抽出している表の `IC-143` と、表を開く起動アイコン（検索パネルは `IC-117`、遅延診断レポートは `IC-107`、担当リストはコマンドパレットの `IC-62`）を、`FR-029` の 表 T-237 の `EN-8` で描くこと。'
@@ -17,6 +17,7 @@ const TV_12_NOT_RED = '`GRS` は、日程抽出していない表の入口を赤
 const FR_099_NOT_SAVED = '`GRS` は、担当リストのウィンドウの状態（出ているか・位置・大きさ・語・列の幅・選択）を文書に保存しないこと'
 const FR_099_SAVED = '`IMPS-282` —— 保存する側の値は `FR-151` が持つ。担当リストの表の値は 表 T-203 の `S-568` 〜 `S-572` である。'
 const EN_8_ROW = 'その入口の表で日程抽出している（`FR-151` の 表 T-353 の `TV-12` —— その表の `IC-143` と起動アイコン）'
+// Spec: IMPS-1119
 const EN_TOP_WINS = '1 つの入口に 表 T-237 の行が 2 つ同時に当たるとき、`GRS` は 表 T-237 で上に並ぶ行を勝たせること。'
 const SJ_0_ONLY_THAT_ROW = '`GRS` は、日程抽出していて飛ぶ先のタスクを「表示」としない検索の表とレポートの表で、飛ぶ先のタスクの行だけを「表示」にすること（チェックを入れる）。担当リストの表が飛ぶ先のタスクを「表示」としない間、描いていないタスクへ飛ぶとき、`GRS` は、担当リストの表の日程抽出を解除すること。`GRS` は、`SJ-0` の「表示」と解除を、`SJ-2` 以降より先に行うこと。'
 const SJ_0_KEEPS_HIDE = '描いていないタスクへ飛ぶとき、`GRS` は、担当の行の表示の列の値を変えないこと。'
@@ -63,7 +64,7 @@ const RED_DARK = colorOf('S-543', '暗いテーマ')
 const GLYPH_DARK = colorOf('S-544', '暗いテーマ')
 
 type Words = Record<'ja' | 'en', string>
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as Record<
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as Record<
   string,
   readonly { readonly part?: string; readonly specTableRowId?: string; readonly name?: string; readonly text?: Words; readonly heading?: Words }[]
 >
@@ -75,7 +76,7 @@ const wordOf = (group: string, key: string): Words => {
 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as { $schema: string; schemaVersion: string; schedule: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 const day = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T00:00:00`

@@ -110,15 +110,12 @@ export { taskGroupAnchorIn, taskGroupIndexAtTopEdge } from './task-group-scroll'
 export { clockTextOf, lengthTextOf, isPlanSpanningYears, planDateText } from './name-label'
 export type { FitToScreen, NotStoredZoom } from './fit-zoom'
 
-// Spec: L-1
 export type RulerTier = 'year' | 'yearMonth' | 'yearMonthWeek' | 'yearMonthDayWeekday' | 'dayHour'
 
-// Spec: LP-1, LP-2
 export type LabelPlacement = 'inside' | 'right'
 
 export type MilestoneGlyph = NonNullable<TaskStyle['milestoneShape']>
 
-// Spec: T-012, AT-100
 export type ShapeKind = NonNullable<TaskStyle['taskShape']> | 'milestone'
 
 export interface TaskPlacement {
@@ -159,9 +156,7 @@ export interface TaskPlacement {
   readonly outsideLabelWidth: number
   readonly occupiedX0: number
   readonly occupiedX1: number
-  // Spec: DA-4
   readonly deadlineX: number | null
-  // Spec: AT-104, VG-5
   // Why: optional, so a placement built without it still lays out; absent reads S-39 (drawnExtentOf).
   readonly outlineWidth?: number
 }
@@ -192,11 +187,9 @@ export interface ScheduleLayout {
   readonly pinnedBandHeight?: number
   readonly scrollAreaY?: number
   readonly stackSafetyCapReached: StackSafetyCapStop | null
-  // Spec: TV-1, TV-3, EL-20
   readonly shownTaskUids?: ReadonlySet<number> | null
 }
 
-// Spec: ST-7
 export interface StackSafetyCapStop {
   readonly taskGroupId: string
   readonly cap: number
@@ -206,11 +199,9 @@ export interface StackSafetyCapStop {
 export interface DayReader {
   day(text: StoredText): CalendarDay | null
   walk(from: CalendarDay, workingDays: number): CalendarDay
-  // Spec: TX-1, FR-054, FR-156
   shown(text: StoredText, side: DateTimeSide): number | null
 }
 
-// Spec: RV-1, RV-6, FR-158
 // Why: the left and right edges as a fractional day serial: a whole column without time of day, the instant with it.
 // Why: reading is the side a date without a time is read on (FR-054, T-350): a milestone's start and the deadline finish.
 interface EdgeReader {
@@ -218,7 +209,7 @@ interface EdgeReader {
   readonly isTimeOfDayVisible: boolean
 }
 
-// Spec: DC-2, DC-3, CU-3, T-378, TX-6, FR-158
+// Spec: DC-2, DC-3, CU-3, T-378, TX-6, FR-158, IMPS-1604
 // Why: on the day unit (SG-1) the line stands on the day the point is in, as without time of day; finer, on the snapped instant.
 /** @purity pure */
 export function cursorInstantAtX(
@@ -281,7 +272,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
 
 const NO_ASSIGNEE_MARK = '-'
 
-// Spec: VG-2, VG-5, LF-2, DS-10
+// Spec: VG-2, VG-5, LF-2, DS-10, IMPS-1902, VG-1, VG-4
 /** @purity pure */
 function verticalGapOf(settings: DrawnSettings): number {
   return settings.stackGap + settings.dependencyWidth + settings.stackGap
@@ -332,6 +323,7 @@ function shapeKindOf(task: Task): ShapeKind {
   return task.milestone === true ? 'milestone' : (task.grs.style.taskShape ?? 'rectangle')
 }
 
+// Spec: IMPS-1895
 const DEFAULT_MILESTONE_GLYPH: MilestoneGlyph = 'diamond'
 
 // Spec: AT-101
@@ -340,7 +332,7 @@ function milestoneGlyphOf(task: Task): MilestoneGlyph {
   return task.grs.style.milestoneShape ?? DEFAULT_MILESTONE_GLYPH
 }
 
-// Spec: RV-6
+// Spec: IMPS-772
 // Why: the finish day's column is covered too, as the actual bar covers its last day (RV-1).
 /** @purity pure */
 function spanWidthOf(task: Task, pxPerDay: number, reader: EdgeReader): number {
@@ -350,13 +342,11 @@ function spanWidthOf(task: Task, pxPerDay: number, reader: EdgeReader): number {
   return Math.max(0, to - from) * pxPerDay
 }
 
-// Spec: RV-1, RV-6
 /** @purity pure */
 function xAtEdge(edge: number, originSerial: number, pxPerDay: number, originX: number): number {
   return originX + (edge - originSerial) * pxPerDay
 }
 
-// Spec: T-023d
 /** @purity pure */
 function planEndsStandOnOneDay(task: Task, reader: DayReader): boolean {
   const from = reader.day(task.start)
@@ -365,6 +355,7 @@ function planEndsStandOnOneDay(task: Task, reader: DayReader): boolean {
   return serialOf(from) === serialOf(toDay)
 }
 
+// Spec: IMPS-772, IMPS-1880
 /** @purity pure */
 function shapeWidthOf(
   spanWidth: number,
@@ -375,7 +366,7 @@ function shapeWidthOf(
   return Math.max(spanWidth, settings.minShapeWidth)
 }
 
-// Spec: RV-1
+// Spec: IMPS-397, IMPS-395, IMPS-405
 /** @purity pure */
 function actualSpanOf(
   task: Task,
@@ -417,7 +408,7 @@ export function deadlineHeadHalfWidthOf(markerDiameter: number): number {
   return (markerDiameter * NOT_STORED_DEADLINE_MARK_SIZES['S-365']) / 2
 }
 
-// Spec: OC-9, DA-2
+// Spec: OC-9, DA-2, IMPS-1946, OC-3, OC-4, OC-5, OC-6
 /** @purity pure */
 function occupiedSpanOf(
   labeled: { readonly x0: number; readonly x1: number },
@@ -464,14 +455,14 @@ function bandFloorOf(depth: number, drawn: DrawnSettings): number {
   return depth === 1 ? drawn.taskGroupTitleFont * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFont
 }
 
-// Spec: DS-13, FR-042
+// Spec: DS-13, FR-042, IMPS-1322, IMPS-186, IMPS-187, IMPS-188
 // Why: no vertical zoom: the floor the author typed is never drawn lower than typed.
 /** @purity pure */
 function drawnMinHeightPxOf(minHeight: number | undefined, drawn: DrawnSettings): number {
   return (minHeight ?? 0) * displayScaleFractionOf(drawn)
 }
 
-// Spec: LF-2, VG-2
+// Spec: LF-2, VG-2, VG-1, VG-7, ST-9, IMPS-1685
 // Why: a task group with no Task still stacks one rectangle lane, or placing its first Task shifts every task group below.
 /** @purity pure */
 function packedLanesOf(laneHeights: readonly number[], emptyLane: number, laneGap: number): number {
@@ -479,7 +470,7 @@ function packedLanesOf(laneHeights: readonly number[], emptyLane: number, laneGa
   return laneHeights.reduce((sum, h) => sum + h + laneGap, 0)
 }
 
-// Spec: LF-16, HF-19
+// Spec: LF-16, HF-19, IMPS-1334
 // Trap: the pinned band gets none: LF-16 reserves only below the last scrolling task group.
 /** @purity pure */
 function lastTaskGroupReserveOf(
@@ -504,7 +495,7 @@ function membersByGroupOf(schedule: ScheduleData): ReadonlyMap<string, readonly 
   return membersByGroup
 }
 
-// Spec: T-068
+// Spec: T-068, VG-6, IMPS-1322, IMPS-1941, IMPS-1945, IMPS-1949, IMPS-1950, OC-6, OC-8, ST-1, ST-10, ST-3, ST-4, ST-5, ST-6, ST-8, ST-9, IMPS-770, IMPS-777, IMPS-779, TD-4, TD-5, IMPS-543, IMPS-171, IMPS-172, IMPS-173, IMPS-174, IMPS-179, IMPS-792, AS-2, IMPS-919, IMPS-1685, IMPS-1915, IMPS-928, IMPS-866
 /** @purity pure */
 export function layoutFromSchedule(
   schedule: ScheduleData,
@@ -520,7 +511,7 @@ export function layoutFromSchedule(
 
   const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
   const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
-  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids)
+  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids, pinnedIds)
   const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
   const rows = unfoldedTaskGroups.filter(
     (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),
@@ -644,7 +635,6 @@ export function layoutFromSchedule(
         }
       }
       if (lane < 0) {
-        // Spec: ST-7, S-89
         // Trap: break before the task group is placed: a partial task group leaves laneOf shorter than measured.
         if (lanes.length >= settings.stackSafetyCap) {
           capStop = { taskGroupId: row.id, cap: settings.stackSafetyCap }
@@ -747,7 +737,6 @@ export function layoutFromSchedule(
 
   return {
     pxPerDay,
-    // Spec: FR-017
     tier: rulerTierOf(pxPerDay, storedSettings),
     originDay,
     originX,
@@ -784,7 +773,7 @@ export function landedShapeBoxOf(
   return placed === null ? null : { x: placed.x, y: placed.y, width: placed.width, height: placed.planHeight }
 }
 
-// Spec: FR-016, T-068
+// Spec: FR-016, T-068, IMPS-1486
 /** @purity pure */
 export function taskGroupPlacesAtZoomY(
   schedule: ScheduleData,

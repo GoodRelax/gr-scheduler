@@ -3,15 +3,15 @@
 // Why: positions, widths and what is printed are decided by layout in a real browser; every expected value is read from docs/spec.
 
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { bare, bareAll, specTable, unbroken } from '../contract/spec-table'
 import { answerConfirmation, icon, press, settle } from '../use-case/uc-harness'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const GLOSSARY = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 
 // Spec: HF-10
 const HF_10_COUNT_PLACE =
@@ -21,7 +21,7 @@ const FR_096_ONE_COLUMN = '`GRS` は、書き出しの選択面に、形式を �
 const FR_096_SAME_SIZE = '`GRS` は、形式のボタンの幅と高さをすべて揃えること。'
 const FR_096_WIDTH_FROM_THE_ROW =
   '`GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。`GRS` は、選択面の幅を、閲覧環境の窓の幅の割合で抑えないこと。'
-// Spec: FR-053
+// Spec: FR-053, IMPS-1838
 const FR_053_RECORDING_ON_THE_BAND =
   'パレットを最小化し、操作と描画を記録している間（表 T-206 の `S-206`）、`GRS` は、記録の入口（表 T-109 の `IC-76`）も、押下状態のまま掴み帯の `IC-53` の左に載せること。'
 // Spec: FR-095
@@ -41,12 +41,12 @@ test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
 // Why: half a pixel either way is subpixel layout, not a different place.
 const SUBPIXEL = 0.5
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   fileStatus: { state: string; text: { ja: string; en: string } }[]
 }
 const NEVER_SAVED_JA = WORDS.fileStatus.find((one) => one.state === 'neverSaved')?.text.ja ?? ''
 
-const TEMPLATE_TEXT = readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
+const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 
 // Spec: S-75, S-77, S-78
 const settingKey = (id: string): string => {

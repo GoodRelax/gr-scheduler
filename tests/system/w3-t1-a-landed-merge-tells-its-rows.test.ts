@@ -1,7 +1,7 @@
 // W3 spec-only cases on the shipped build: FR-022 table MG-14 -- a landed merge tells what it overwrote (RS-71), kept (RS-72) and missed (RS-73).
 
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { unbroken } from '../contract/spec-table'
 import { reasonWords } from './cr-570-tree-state-stage'
@@ -10,7 +10,7 @@ import { taskGroupsDocument } from './w3-t1-stage'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Why: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const MG_14 = '| MG-14 | 合流が着地した | 上書きしたもの・残したもの・届かなかったものを、表 T-233 の行で告げること（MUST）'
@@ -47,7 +47,7 @@ test.describe('W3-T1 the manuscript this case is driven by', () => {
 test.describe(`MG-14 (MUST): ${MG_14.slice(-40)}`, () => {
   test.setTimeout(180_000)
 
-  test('a GRS JSON merge that overwrites task 2 and lacks task 3 tells RS-71 and RS-72', async ({ page }) => {
+  test('SCN-53 a GRS JSON merge that overwrites task 2 and lacks task 3 tells RS-71 and RS-72 @UC-014.OK', async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
     await openByDrop(page, 'w3-t1-current.json', taskGroupsDocument({ rows: 3 }))
@@ -65,7 +65,7 @@ test.describe(`MG-14 (MUST): ${MG_14.slice(-40)}`, () => {
     expect(tells(said, 'RS-72'), `RS-72 (kept, not in the file) is told; said: ${said}`).toBe(true)
   })
 
-  test('a second merge that no longer carries task 3 tells RS-73 with its name', async ({ page }) => {
+  test('SCN-57 a second merge that no longer carries task 3 tells RS-73 with its name @UC-014.OK', async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
     await openByDrop(page, 'w3-t1-current.json', taskGroupsDocument({ rows: 3 }))

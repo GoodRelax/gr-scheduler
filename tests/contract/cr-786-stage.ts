@@ -1,6 +1,6 @@
 // CR-786: the clauses, the commands, the undo bench and the panel helpers the cr-786-*.contract.test.ts files share.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
@@ -39,11 +39,11 @@ import { LIMITS } from './cr-777-stage'
 import { unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const readSpec = (...parts: string[]): string => readFileSync(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n')
+const readSpec = (...parts: string[]): string => readRepoFile(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n')
 
 export const REQUIREMENTS = unbroken(readSpec('01-04-requirements.md'))
 
-// Spec: FR-019
+// Spec: FR-019, IMPS-834
 export const FR_019_ORDER =
   '`GRS` は、同じ種類の注記どうし（コメントボックスどうし、ハイライトボックスどうし）を、文書の並び（`commentBoxes`・`highlightBoxes` の配列の順）で後のものほど前に描くこと（表 T-020 の `ZO-8`・`ZO-9`・`ZO-14` の段の中の順）。`GRS` は、同じ種類の注記どうしが重なった所では、前に描いたものを当たりの先にすること。'
 export const FR_019_FRONT =

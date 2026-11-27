@@ -1,6 +1,6 @@
 // DFC-2950 spec-only cases: the format version (DR-4 schemaVersion) that the spec's published schema records, the shipped documents carry and a written GRS JSON carries is newer than the version that lacked the comment tip columns AT-163 .. AT-167, and a document saved with those columns opens (FR-073, FR-024).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,6 +16,7 @@ const FR_073_ONE_PLACE = '値の置き場は 表 T-052 の `DR-4` の 1 か所�
 const FR_073_OLDER_READABLE = '`GRS` は、動いている `GRS` の造りが知る最大の版より新しい版を、読めない版とすること。'
 const DR_4_CONST = '刊行するスキーマは `schemaVersion` を、その造りの版の `const` で示すこと（MUST）'
 const DR_4_TEMPLATE = '値は `FR-027` のテンプレートが載せる版と同じ 1 か所から採る。'
+// Spec: IMPS-943
 const FR_024_BUILD_VERSION = '`GRS` は、載せる形式の版を、この造りの版とすること。'
 
 // Why: AT-163 .. AT-167, the comment tip columns whose addition is the shape change DFC-2950 is about.
@@ -27,7 +28,7 @@ const VERSION_WITHOUT_TIP_COLUMNS = '2026-10-15T05:52:20Z'
 const INSTANT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 const ROOT = process.cwd()
-const readJson = (...parts: string[]): Record<string, any> => JSON.parse(readFileSync(join(ROOT, ...parts), 'utf8')) as Record<string, any>
+const readJson = (...parts: string[]): Record<string, any> => JSON.parse(readRepoFile(join(ROOT, ...parts), 'utf8')) as Record<string, any>
 
 // Spec: DR-4
 const SCHEMA = readJson('docs', 'spec', '_source', 'grs-document.schema.json')

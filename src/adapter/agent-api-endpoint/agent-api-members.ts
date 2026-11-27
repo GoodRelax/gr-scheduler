@@ -9,11 +9,9 @@ import type { Document, ScheduleDocument } from '../../entity/document-model/doc
 import {
   delayFixCommands,
   delayFixProposalRows,
-  diagnoseDelay,
   isRecommendedDelayFix,
   proposeDelayFixes,
   searchRowsOf,
-  workingCalendarOf,
   type DelayDiagnosticsReport,
   type FixLogRow,
   type FixProposalRow,
@@ -27,12 +25,10 @@ import {
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
-  type PlanRefusal,
   // Temporary: CR-851 behaviour: the use case still hands its alpha refusal as AV-22. Until: it declares AV-22.
   type Refusal as CommandRefusal,
   type ReplaceOutcome,
   type ReplacementCall,
-  type ReplacementRefusal,
   type WriteMoment,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
@@ -47,6 +43,13 @@ import {
   type TableWindowName,
 } from '../../use-case/edit-document/edit-document'
 import * as NotifyChangeWatchers from '../../use-case/notify-change-watchers/notify-change-watchers'
+import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
+import {
+  reasonOfPlanRefusal,
+  reasonOfStepRefusal,
+  ruleOfPlanRefusal,
+  stepRefusalWhat,
+} from '../../use-case/operate-through-agent-api/operate-through-agent-api'
 import * as DocumentCodec from '../document-codec/document-codec'
 import { jsonFromDocument, mspdiFromDocument } from '../document-codec/document-codec'
 import * as ImageExporter from '../image-exporter/image-exporter'
@@ -64,7 +67,6 @@ import {
 import { hasRoomBelowPinsIn } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { AgentSnapshot, SnapshotSource } from './snapshot-source'
 
-// Spec: AG-9a, T-233
 type CodecRefusalReason = Extract<DocumentCodec.JsonDecoding, { readonly ok: false }>['reason']
 
 type ChangeNotice = NotifyChangeWatchers.ChangeNotice
@@ -75,21 +77,17 @@ type SearchTableWindow = NonNullable<NonNullable<NonNullable<Document['documentS
 
 export type { TableWindowName }
 
-// Spec: AM-26, AM-16, SJ-0
 export interface ShownTasksHolder {
   /** @purity semi-pure-mutable */
   readShownTasks(): DrawnTasks
-  // Spec: SJ-0, UN-20
   // Why: AM-16 touches no panel (SJ-9) but does SJ-0, which puts the target among the drawn tasks;
   // its view writes ride in the SJ-2 write, so the jump is one undo step.
   /** @purity semi-pure-mutable */
   jumpViewWrites(taskUid: number): readonly DocumentCommand[]
-  // Spec: SJ-5
   /** @purity non-pure */
   holdJumpTarget(taskUid: number): void
 }
 
-// Spec: DX-12, RW-16
 export interface DelayFixLogSource {
   /** @purity semi-pure-mutable */
   readDelayFixLog(): readonly FixLogRow[]
@@ -106,7 +104,6 @@ export interface HistoryStepper {
   redoStep(expectedStamp: DocumentStamp, writer: string): ReplaceOutcome
 }
 
-// Spec: AM-8, AG-9a
 export type ImportLanding =
   | boolean
   | { readonly landed: false; readonly refusals: readonly InvariantRefusal[] }
@@ -404,7 +401,6 @@ export interface AgentApiWiring {
   readonly source: SnapshotSource
   readonly holder: DocumentHolder
   readonly audience: ChangeAudience
-  // Spec: SF-10
   readonly changeWatchers: NotifyChangeWatchers.ChangeWatchers
   // Trap: required but possibly undefined, never optional (so too appShell and takeInDocument): an optional member lets a wiring forget it silently.
   readonly rasterizer: ImageExporter.Rasterizer | undefined
@@ -412,16 +408,13 @@ export interface AgentApiWiring {
   readonly takeInDocument:
     | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportLanding>)
     | undefined
-  // Spec: AM-26, AM-27
   readonly shownTasks: ShownTasksHolder | undefined
   // Why: optional, unlike its siblings: the log is a screen value of the report window, and a page with no window has written none, so an absent source reads as an empty log.
   readonly delayFixLog?: DelayFixLogSource | undefined
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
   readonly historySteps?: HistoryStepper | undefined
-  // Spec: AM-29, QN-17
   readonly askToOpenFile?: (() => void) | undefined
   readonly pageFitWrites?: (() => readonly DocumentCommand[] | null) | undefined
-  // Spec: AM-31, FR-130
   readonly runDelayDiagnostics?: (() => void) | undefined
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: TableWindowName) => void) | undefined
@@ -474,7 +467,6 @@ function scheduleOfTasks(schedule: ScheduleData, taskUids: readonly number[]): S
   }
 }
 
-// Spec: AM-3
 const KEPT_DOCUMENT_PARTS: ReadonlySet<string> = new Set([
   '$schema', 'schemaVersionUtc', 'buildVersionUtc', 'documentStamp', 'project', 'scheduleDataTimeZone',
 ])
@@ -498,7 +490,6 @@ function documentPartsOf(document: Document, parts: unknown): Document {
 
 const KEPT_DIAGNOSIS_PARTS: ReadonlySet<string> = new Set(['outcome', 'statusDate', 'unreliableCount'])
 
-// Spec: AM-19
 /** @purity pure */
 function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unknown, limit: unknown): DelayDiagnosisReport {
   const named = namesOf(parts)
@@ -507,7 +498,6 @@ function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unknown, l
   return Object.fromEntries(Object.entries(kept).map(([key, value]) => [key, Array.isArray(value) ? value.slice(0, limit) : value])) as DelayDiagnosisReport
 }
 
-// Spec: AM-3, FR-028
 /** @purity pure */
 function documentAsRead(document: Document, includePassthrough: unknown, taskUids: unknown): Document {
   const isNarrowed = Array.isArray(taskUids) && taskUids.length > 0
@@ -522,7 +512,6 @@ function agentColumnOf(heading: ColumnHeading): TableColumn {
   return { key: heading.column, ja: heading.ja, en: heading.en, valueType: heading.isDate ? 'date' : 'text' }
 }
 
-// Spec: AM-25, AM-28, AV-17, T-331
 const SEARCH_PAGE_LIMIT = 100
 const SEARCH_TABLE_COLUMNS: readonly TableColumn[] = taskSearchColumnHeadings().map(agentColumnOf)
 
@@ -531,7 +520,6 @@ function wholeNumberOr(given: unknown, fallback: number): number {
   return typeof given === 'number' && Number.isFinite(given) ? Math.max(0, Math.floor(given)) : fallback
 }
 
-// Spec: AM-25, AM-28
 /** @purity pure */
 function pageBoundsOf(offset: unknown, limit: unknown): { readonly start: number; readonly end: number } {
   const start = wholeNumberOr(offset, 0)
@@ -539,7 +527,6 @@ function pageBoundsOf(offset: unknown, limit: unknown): { readonly start: number
   return { start, end: start + count }
 }
 
-// Spec: AM-25, AV-16, S-562, S-563
 /** @purity pure */
 function searchPageOf(document: Document, word: string, followScreen: unknown, offset: unknown, limit: unknown): SearchWindowPage {
   const found = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '')
@@ -571,7 +558,6 @@ function fixColumnOf(heading: { readonly column: string; readonly ja: string; re
   return { key: heading.column, ja: heading.ja, en: heading.en, valueType: 'text' }
 }
 
-// Spec: AM-28, AV-20
 // Why: the Agent API reads no screen value: not the screen language (S-99), nor the choice of resources (RO-3).
 const TABLE_CELL_LANGUAGE = 'en'
 const NO_CHOSEN_RESOURCES: readonly number[] = []
@@ -581,21 +567,19 @@ function isAgentTable(table: unknown): table is AgentTable {
   return typeof table === 'string' && Object.prototype.hasOwnProperty.call(TABLE_COLUMNS, table)
 }
 
-// Spec: AM-28, AM-19, FR-134, FR-099, S-566, S-567, S-571, S-572
 /** @purity semi-pure-mutable */
 function tableRowsListedOf(document: Document, table: AgentTable, word: string, isAsShown: boolean, log: DelayFixLogSource | undefined): readonly TableRow[] {
   const look = { word, isAsShown, language: TABLE_CELL_LANGUAGE } as const
   const { scheduleData } = document
   const documentSettings = settingsOf(document)
   if (table === 'resourceList') return resourceListTableRows(scheduleData, documentSettings, NO_CHOSEN_RESOURCES, look)
-  const report = diagnoseDelay(document, workingCalendarOf(scheduleData))
+  const report = delayDiagnosisOf(document)
   if (table === 'delayDiagnosisReport') return delayReportTableRows(report, scheduleData, documentSettings, look)
   const { fixProposals, fixLog } = delayDiagnosisWithFixes(document, log)
   const fixTable = table === 'fixLog' ? 'log' : 'proposals'
   return delayFixTableRows(fixTable, { proposals: fixProposals, log: fixLog }, { scheduleData, documentSettings }, report, look)
 }
 
-// Spec: AM-28, AV-18, T-347, T-371
 /** @purity semi-pure-mutable */
 function tableRowsPageOf(document: Document, table: AgentTable, look: { readonly word: unknown; readonly followScreen: unknown; readonly log: DelayFixLogSource | undefined }, offset: unknown, limit: unknown): TableRowsOutcome {
   const rows = tableRowsListedOf(document, table, typeof look.word === 'string' ? look.word : '', look.followScreen !== false, look.log)
@@ -618,53 +602,6 @@ function stampHandedOut(stamp: DocumentStamp, snapshot: AgentSnapshot): Document
   const { fileSavedAt: _held, ...rest } = stamp
   const fileSavedAt = snapshot.documentAsWritten.documentStamp?.fileSavedAt
   return frozenCopy(fileSavedAt === undefined ? rest : { ...rest, fileSavedAt })
-}
-
-type BusyReason = Extract<PlanRefusal, { readonly step: 'WS-2' }>['reason']
-
-// Temporary: the use case still names the busy moments by their alpha words. Until: it takes RN-250..267.
-const REASON_OF_BUSY: Readonly<Record<BusyReason, RefusalReason>> = {
-  gestureInFlight: 'dragInProgress',
-  editingInPlace: 'inPlaceEditInProgress',
-  questionAsked: 'questionInProgress',
-  deliveringNotices: 'noticeDeliveryInProgress',
-}
-
-/** @purity pure */
-function reasonOfPlanRefusal(refusal: PlanRefusal): RefusalReason {
-  switch (refusal.step) {
-    case 'WS-1':
-      return 'staleStamp'
-    case 'WS-2':
-      return REASON_OF_BUSY[refusal.reason]
-    case 'WS-3':
-      return 'commandRefused'
-  }
-}
-
-/** @purity pure */
-function ruleOfPlanRefusal(refusal: PlanRefusal): string {
-  switch (refusal.step) {
-    case 'WS-1':
-      return 'AG-2'
-    case 'WS-2':
-      return refusal.reason === 'deliveringNotices' ? 'Chapter 5.5' : 'AG-9'
-    case 'WS-3':
-      return 'AG-3'
-  }
-}
-
-/** @purity pure */
-function reasonOfStepRefusal(refusal: ReplacementRefusal): RefusalReason {
-  if (refusal.step !== 'WS-3') return reasonOfPlanRefusal(refusal)
-  return refusal.reason === 'notOwnStep' ? 'notOwnEdit' : 'historyEmpty'
-}
-
-/** @purity pure */
-function stepRefusalWhat(refusal: ReplacementRefusal): string {
-  if (refusal.step !== 'WS-3') return `${refusal.step} refused it; the rule is ${ruleOfPlanRefusal(refusal)}`
-  if (refusal.reason === 'notOwnStep') return 'AG-10: the step was written by another writer, not by you'
-  return 'FR-031: the history holds no step to move'
 }
 
 /** @purity pure */
@@ -691,14 +628,13 @@ function notImplemented(member: keyof AgentApi, snapshot: AgentSnapshot, missing
   return agentRefusal(member, 'notImplemented', snapshot, `not built yet: ${missing}`, [])
 }
 
-// Spec: AM-26, TV-1
 const NO_SHOWN_TASKS: DrawnTasks = { filteringTableWindows: [] }
 
 // Spec: AM-19, DX-11, DX-12, FR-155
 // Why: the proposals with no row checked or chosen by a person: AM-19 reads no screen value but the log.
 /** @purity semi-pure-mutable */
 function delayDiagnosisWithFixes(document: Document, log: DelayFixLogSource | undefined): DelayDiagnosisReport {
-  const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+  const report = delayDiagnosisOf(document)
   const fixProposals = delayFixProposalRows(proposeDelayFixes(document, report, []), document.scheduleData)
   return { ...report, fixProposals, fixLog: log?.readDelayFixLog() ?? [] }
 }
@@ -775,8 +711,7 @@ function focusTaskThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, taskU
   const target = { kind: 'task', taskUid } as const
   const plan = searchJumpWrites(snapshot.document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupArea, target))
   const commands = [...(wiring.shownTasks?.jumpViewWrites(taskUid) ?? []), ...searchJumpCommands(plan, frame.unstoredZoom ?? null)]
-  // Why: WS-1 gets the stamp just read: the caller named a task, not a document it read,
-  // so a concurrent edit does not refuse it.
+  // Why: WS-1 gets the stamp just read: the caller named a task, not a document it read, so a concurrent edit does not refuse it.
   const written = writeThroughTheOnePath(wiring, snapshot, 'focusTask', stampOf(snapshot.document), commands)
   if (!written.isAccepted) return written
   wiring.shownTasks?.holdJumpTarget(taskUid)
@@ -784,15 +719,12 @@ function focusTaskThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, taskU
   return { ...accepted, isScrolled: !plan.isBlockedByPinnedTaskGroups }
 }
 
-// Spec: FR-073
 interface HandedFormatReading {
   readonly unreadColumns: readonly string[]
   readonly isNewerFormat: boolean
-  // Spec: FR-012, RS-52
   readonly recountedCount: number
 }
 
-// Spec: AM-8, AG-9a
 type HandedReading =
   | {
       readonly ok: true
@@ -1031,7 +963,6 @@ function planAndApply(
   )
 }
 
-// Spec: AM-11, DV-12
 /** @purity pure */
 function mspdiOfSnapshot(snapshot: AgentSnapshot): string {
   return mspdiFromDocument(snapshot.document, snapshot.localReadAt).text
@@ -1172,11 +1103,11 @@ function closePropertiesPanelThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'closePropertiesPanel', wiring.closePropertiesPanel, 'the wiring carries no Properties Panel')
 }
 
-// Spec: AM-32, FR-155, IC-166
+// Spec: IMPS-659
 // Why: the rows are rebuilt from the document as readDelayDiagnostics lists them, so a key the caller read names the same row.
 /** @purity pure */
 function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows: readonly FixProposalRow[]; unknown: readonly string[] } {
-  const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+  const report = delayDiagnosisOf(document)
   const proposed = proposeDelayFixes(document, report, [])
   const known = new Set(proposed.map((row) => row.key))
   const picked = fixKeys.length > 0 ? fixKeys.filter((key) => known.has(key)) : proposed.filter(isRecommendedDelayFix).map((row) => row.key)
@@ -1185,7 +1116,7 @@ function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows
   return { rows, unknown: fixKeys.filter((key) => !known.has(key)) }
 }
 
-// Spec: AM-32, FR-155, UN-21, AG-10
+// Spec: AM-32, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660
 // Why: no save first, unlike the screen's Fix (CR-803): the step is the caller's, so the caller can undo it.
 /** @purity non-pure */
 function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: DocumentStamp, fixProposalKeys: unknown): WriteOutcome {
@@ -1263,7 +1194,7 @@ async function exportEmbeddedHtmlOf(wiring: AgentApiWiring, snapshot: AgentSnaps
 /** @purity semi-pure-mutable */
 function fixLogTsvOf(document: Document, log: DelayFixLogSource | undefined): ExportOutcome<string> {
   const { fixProposals, fixLog } = delayDiagnosisWithFixes(document, log)
-  const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+  const report = delayDiagnosisOf(document)
   const tables = { proposals: fixProposals, log: fixLog }
   const value = delayFixLogTsvWhole(tables, { scheduleData: document.scheduleData, documentSettings: settingsOf(document) }, report, TABLE_CELL_LANGUAGE)
   return { isAccepted: true, value }
@@ -1304,7 +1235,7 @@ function watchChangesThrough(wiring: AgentApiWiring, receive: ChangeReceiver): W
   }
 }
 
-// Spec: T-107
+// Spec: T-107, IMPS-1057, IMPS-1059, IMPS-989
 /** @purity non-pure */
 export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
   const { source } = wiring
@@ -1363,15 +1294,18 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     /** @purity non-pure */
     redoEdit: (expectedStamp: DocumentStamp): WriteOutcome => historyStepThrough(wiring, source.readSnapshot(), 'RD-2', expectedStamp),
 
+    // Spec: AG-7
     /** @purity semi-pure-mutable */
     exportJson: (): ExportOutcome<string> => ({ isAccepted: true, value: jsonFromDocument(source.readSnapshot().documentAsWritten) }),
 
     /** @purity semi-pure-mutable */
     exportMspdi: (): ExportOutcome<string> => ({ isAccepted: true, value: mspdiOfSnapshot(source.readSnapshot()) }),
 
+    // Spec: AG-7, AG-8
     /** @purity semi-pure-mutable */
     exportSvg: (): ExportOutcome<string> => exportSvgOf(source.readSnapshot()),
 
+    // Spec: AG-7, AG-8
     /** @purity semi-pure-mutable */
     exportPng: (): Promise<ExportOutcome<Uint8Array>> => exportPngOf(wiring, source.readSnapshot()),
 

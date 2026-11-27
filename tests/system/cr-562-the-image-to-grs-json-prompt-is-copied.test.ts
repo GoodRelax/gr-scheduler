@@ -1,7 +1,7 @@
 // CR-562 on the shipped build: IC-115 copies the image-to-GRS-JSON prompt, and IC-20 turns the Agent API on.
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable } from '../contract/spec-table'
@@ -20,18 +20,21 @@ import {
 import { rowOf } from './sws-case'
 
 const ROOT = process.cwd()
-const NOTICE_ROSTER = readFileSync(join(ROOT, 'docs', 'spec', '_assets', 'tbl-notice-reasons.md'), 'utf8')
+const NOTICE_ROSTER = readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'tbl-notice-reasons.md'), 'utf8')
 
 // Why: CR-827 (JDG-3086) took the schema out of the copy; it goes to the download as IO-10 instead.
 const FR_068_ORDER =
   '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
+// Spec: IMPS-1079
 const FR_068_ONE_LINE = '`GRS` は、(3) を空白を除いた 1 行の JSON にすること。`GRS` は、(3) を `json` の囲みに入れること。'
 // Why: CR-687 named the language the prompt follows the screen language (S-99), not the help's.
 const FR_068_LANGUAGE =
   '`GRS` は、コピーした瞬間の画面の言語（`FR-038` の `S-99`、`screenLanguage`）の原稿から、プロンプトを作ること'
 const FR_068_BASE =
   '`GRS` は、土台の文書を、初期テンプレートと同じ版と同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。`GRS` は、土台の文書を、初期テンプレートと同じ生成器で同じ回に起こすこと'
+// Spec: IMPS-1076
 const FR_068_OPENED_BY_OP_2 = '`GRS` は、AI から返った文書を、表 T-024a の `OP-2` の「開く」1 つから受けること。'
+// Spec: IMPS-1084
 // Why: CR-827 added the schema file to the same press and to what the notice tells next.
 const FR_068_NO_SURFACE =
   '`GRS` は、プロンプトをコピーする入口を、表 T-109 の `IC-115` とすること。作成者が `IC-115` を押したとき、`GRS` は、面を開かずにプロンプトをコピーすること（スキーマのファイルは `FR-367`）。'
@@ -81,15 +84,15 @@ interface PromptParts {
 
 // Why: the generated seam file CR-562 section 5 names; it is a spec artifact, not a body.
 const PROMPT = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'adapter', 'screen-renderer', 'image-to-grs-json-prompt.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'adapter', 'screen-renderer', 'image-to-grs-json-prompt.json'), 'utf8'),
 ) as PromptParts
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as { readonly schemaVersion: string; readonly documentSettings: unknown }
 
 const SCHEMA_TEXT = JSON.stringify(
-  JSON.parse(readFileSync(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')),
+  JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')),
 )
 
 interface SettingsBlock {
@@ -99,7 +102,7 @@ interface SettingsBlock {
 
 // Spec: T-209
 const T_209_ROWS = (
-  JSON.parse(readFileSync(join(ROOT, 'docs', 'spec', '_source', 'settings.json'), 'utf8')) as {
+  JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'settings.json'), 'utf8')) as {
     readonly blocks: readonly SettingsBlock[]
   }
 ).blocks.find((block) => block.id === 'T-209')?.rows ?? []
@@ -119,7 +122,7 @@ function t209Value(id: string): string {
 // Why: the manuscript's first line is its own role line and not part of the prompt (CR-562 section 5).
 /** @purity non-pure */
 function manuscriptOf(language: Language): string {
-  const text = readFileSync(join(ROOT, 'docs', 'spec', '_source', `image-to-grs-json-prompt.${language}.md`), 'utf8')
+  const text = readRepoFile(join(ROOT, 'docs', 'spec', '_source', `image-to-grs-json-prompt.${language}.md`), 'utf8')
   const body = text.replace(/\r\n/g, '\n').split('\n').slice(1).join('\n').replace(/\s+$/, '')
   const printed = body.replace(/\{\{(S-[0-9]+[a-z]?)\}\}/g, (_token, id: string) => t209Value(id))
   if (printed.includes('{{') || printed.includes('}}')) throw new Error(`${language}: a {{...}} token names no row of T-209`)
@@ -276,7 +279,7 @@ test.describe('CR-562 -- the clauses and the generated seam these cases are driv
 })
 
 test.describe(`IC-115 -- ${FR_068_NO_SURFACE}`, () => {
-  test(`${FR_068_ORDER} -- the copied string is the seam, byte for byte, in the screen language`, async () => {
+  test(`SCN-44 ${FR_068_ORDER} -- the copied string is the seam, byte for byte, in the screen language @UC-011.OK`, async () => {
     const one = await visit()
     try {
       const language = await screenLanguage(one.page)
@@ -305,7 +308,7 @@ test.describe(`IC-115 -- ${FR_068_NO_SURFACE}`, () => {
     }
   })
 
-  test(`${FR_068_TELL} -- and no surface is opened`, async () => {
+  test(`SCN-44 ${FR_068_TELL} -- and no surface is opened @UC-011.OK`, async () => {
     const one = await visit()
     try {
       expect(await toldReason(one.page, 'RS-65'), 'premise: nothing is told before the press').toBe(false)

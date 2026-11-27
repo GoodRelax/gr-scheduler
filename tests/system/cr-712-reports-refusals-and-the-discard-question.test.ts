@@ -1,7 +1,8 @@
 // CR-712 wave 2 spec-only cases on the shipped build: report rows in U-62, the U-61 note, import refusals by T-220 row, QN-5 and RS-27.
 
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { unbroken } from '../contract/spec-table'
@@ -12,19 +13,20 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 interface Words {
   readonly ja: string
   readonly en: string
 }
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   readonly reasons: readonly { readonly specTableRowId: string; readonly text: Words; readonly nextStep?: Words }[]
   readonly invariants: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly differenceReview?: readonly { readonly part: string; readonly text: Words }[]
 }
 
+// Spec: IMPS-1133
 const FR_076_REPORT_ROWS_GO_TO_U_62 =
   '表示の仕方が「`U-62` に並べる」の理由が 1 回の読込（開く・開き直す・合流させる・重ねる、起動時に渡された文書を読む 表 T-024a の `OP-14` を含む）の中で上がったとき、`GRS` は理由を通知の欄に立てないこと。読込が着地したとき、`GRS` は読込の中で上がった「`U-62` に並べる」の理由を `_assets/tbl-glossary.md` の `U-62` に 1 行として並べること。'
 const MG_10_ALWAYS_ON_U_61 =
@@ -42,7 +44,7 @@ const OPEN_CHOOSER = '[data-role="Open Chooser"]'
 const CONFIRMATION = '[data-role="Confirmation"]'
 const EMBEDDED = /(<script[^>]*id="embedded-document"[^>]*>)([\s\S]*?)(<\/script>)/
 
-const SCHEMA = JSON.parse(readFileSync(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
+const SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
   readonly properties: { readonly documentSettings: { readonly properties: { readonly zoomX: { readonly maximum: number } } } }
 }
 

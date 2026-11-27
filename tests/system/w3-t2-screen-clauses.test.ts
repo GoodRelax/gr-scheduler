@@ -1,6 +1,6 @@
 // W3 spec-only tester 2: screen clauses of 01-04-requirements.md pressed on the built dist/index.html.
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { specTable, unbroken } from '../contract/spec-table'
@@ -8,7 +8,7 @@ import { VIEWPORT, elementBox, enableAgentApi, launch, openByDrop, openThroughIc
 
 test.use({ viewport: VIEWPORT, locale: 'en-US', colorScheme: 'light' })
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Spec: FR-039
 // Why: CR-690 -- table T-369 places the font size field (FO-4) right under the display scale field (FO-3).
@@ -33,6 +33,7 @@ const SOLVE_BEFORE_DRAWING =
 // Spec: FR-036, T-335
 const CHOOSERS_FOLLOW_WB_10 =
   '`GRS` は、保存の面（`_assets/tbl-glossary.md` の `U-54`、`FR-096`）と開く面（`U-56`、表 T-024a の `OP-16`）を、ウィンドウではなく `_assets/tbl-settings.md` の `S-99g` の面のままとし、タイトルバーと動かし方だけを 表 T-335 の `WB-10` に従わせること。'
+// Spec: IMPS-1164
 const CHOOSERS_ARE_NOT_WINDOWS = '`GRS` は、保存の面と開く面に `WB-1` 〜 `WB-9` を当てないこと。'
 
 // Spec: T-023, S-514, S-515, S-516

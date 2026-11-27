@@ -1,6 +1,6 @@
 // CR-718 spec-only cases: a bar shape pressed and released without a drag makes no task, carries RS-53, and stands no notice (FR-001 TC-8, FR-076).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -23,13 +23,14 @@ vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', asyn
   }
 })
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const TC_8_CARRIES_THE_REASON = 'もしクリックでバーの形状のタスクを作らなかった場合、`GRS` は、作らなかった理由として 表 T-233 の `RS-53` を `FR-029` の運び方で運ぶこと。'
 const A_CLICK_MAKES_NO_BAR_TASK = '`GRS` は、クリックではバーの形状のタスクを作らないこと。'
 const A_BAR_SHAPE_DRAG_MAKES_THE_SPAN =
   'バーの形状（表 T-012 の `SH-1` 〜 `SH-4`）を構えている間、ドラッグしたとき、`GRS` は引いた期間のタスクを作ること。'
 const A_MILESTONE_IS_PLACED_BY_A_PRESS_ALONE = 'マイルストーンの形状を構えている間、押したとき、`GRS` は押しただけでマイルストーンを置くこと。'
+// Spec: IMPS-1132
 const A_HIDDEN_REASON_STANDS_NO_CARD =
   '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
 const THE_TEXT_DOES_NOT_DECIDE_AGAIN =

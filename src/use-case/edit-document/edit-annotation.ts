@@ -165,7 +165,7 @@ function opacityRefusals(command: string, row: string, value: unknown): readonly
 
 type BoundRow = keyof typeof NOT_STORED_ANNOTATION_BOUNDS
 
-// Spec: T-217, FR-019
+// Spec: IMPS-29, IMPS-836, T-217, IMPS-1031
 // Why: refused, not clamped: a clamped write would store a value other than the one the command placed.
 /** @purity pure */
 function wholeRefusals(command: string, row: BoundRow, value: unknown): readonly Refusal[] {
@@ -514,7 +514,7 @@ const ANNOTATION_EDITS: { readonly [K in AnnotationCommand['type']]: AnnotationE
   bringHighlightBoxToFront: (document, command) => boxToFront(document, HIGHLIGHT_BOXES, 'CM-101', command.highlightBoxId),
 }
 
-// Spec: T-108, FR-019
+// Spec: T-108, FR-019, IMPS-825, IMPS-828, CD-4, IMPS-845
 /** @purity pure */
 export function editAnnotation(document: Document, command: AnnotationCommand): EditResult {
   const run = ANNOTATION_EDITS[command.type] as (held: Document, one: AnnotationCommand) => EditResult

@@ -138,7 +138,7 @@ function projectEdited(document: Document, command: Extract<ProjectCommand, { re
   return acceptedEdit(withScheduleData(document, { project: isEmpty ? undefined : written.record }))
 }
 
-// Spec: CM-94, FR-156, T-376
+// Spec: IMPS-737
 // Why: the stored numbers stay; only the time zone they are read in moves (FR-156, Don't Convert).
 /** @purity pure */
 function withScheduleDataTimeZone(document: Document, timeZone: ScheduleData['scheduleDataTimeZone']): EditResult {
@@ -150,7 +150,6 @@ function withScheduleDataTimeZone(document: Document, timeZone: ScheduleData['sc
   return acceptedEdit(withScheduleData(document, { scheduleDataTimeZone: { utcOffset: offset as StandardUtcOffset } }))
 }
 
-// Spec: BS-1, WT-1, WT-2, WT-3, WT-4, WT-5
 // Why: every date column of Task is one of the columns WT-1 to WT-5 name, and the reverse (BS-1).
 const SHIFTED_TASK_COLUMNS = DATE_COLUMNS.Task as readonly (keyof Task & string)[]
 
@@ -199,7 +198,7 @@ function projectSideOf(column: string): DateTimeSide {
   return column === 'startDate' ? 'start' : 'finish'
 }
 
-// Spec: CM-98, FR-157, T-377, BS-1, BS-2, BS-4, FR-054, WT-1, WT-4
+// Spec: CM-98, FR-157, T-377, BS-1, BS-2, BS-4, FR-054, WT-1, WT-4, IMPS-748, IMPS-749
 // Why: one write for every column BS-1 names; the calendar and the whole-day ranges (BS-2) stay, as FR-157 says.
 /** @purity pure */
 function withScheduleTimesShifted(document: Document, minutes: number): EditResult {

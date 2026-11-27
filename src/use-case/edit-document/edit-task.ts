@@ -58,7 +58,6 @@ export type MilestoneShape = NonNullable<TaskStyle['milestoneShape']>
 // Spec: T-019, CM-13
 export type ProgressStatusPlacement = Omit<TaskCommandOf<'setTaskProgressStatus'>, 'type' | 'taskUid'>
 
-// Spec: T-266, FR-043, CM-14
 export type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint']
 
 // <generated -- do not edit by hand>

@@ -6,6 +6,7 @@
 import {
   SETTINGS_CONSTANTS,
   dayWidthPxOf,
+  pinnedTaskGroupIdsOf,
   scrollPositionOf,
   storedViewPlaceOf,
   withDayWidthPx,
@@ -48,15 +49,15 @@ function landingZoomY(depth: number, settings: DrawnSettings, step: number): num
 }
 
 /** @purity pure */
-function deepestDrawnDepth(schedule: ScheduleData, shownTaskUids: ReadonlySet<number> | null): number {
+function deepestDrawnDepth(schedule: ScheduleData, settings: DocumentSettings, shownTaskUids: ReadonlySet<number> | null): number {
   let deepest = 0
-  for (const row of drawnGroups(schedule, shownTaskUids)) {
+  for (const row of drawnGroups(schedule, shownTaskUids, new Set(pinnedTaskGroupIdsOf(settings)))) {
     if (row.depth > deepest) deepest = row.depth
   }
   return Math.min(deepest, SETTINGS_CONSTANTS.maxGroupDepth)
 }
 
-// Spec: FR-016, FR-055, T-068
+// Spec: IMPS-1458
 /** @purity pure */
 function clampedZoom(value: number, zoom: NotStoredZoom): number {
   const lifted = Number.isFinite(zoom.min) ? Math.max(zoom.min, value) : value
@@ -77,7 +78,7 @@ interface FitRun {
   readonly run: ScheduleLayout
 }
 
-// Spec: FR-055, LF-16
+// Spec: FR-055, LF-16, IMPS-808
 /** @purity pure */
 function fitsTaskGroupArea(run: ScheduleLayout, regions: ScreenRegions): boolean {
   // Provisional: OPQ-9
@@ -86,6 +87,7 @@ function fitsTaskGroupArea(run: ScheduleLayout, regions: ScreenRegions): boolean
   return run.contentHeight <= regions.taskGroupArea.y + regions.taskGroupArea.height - remainderTop
 }
 
+// Spec: IMPS-808
 /** @purity pure */
 function deepestFittingDepth(
   deepest: number,
@@ -115,7 +117,7 @@ function isWidthSettled(run: ScheduleLayout, room: number): boolean {
   return run.contentWidth <= 0 || (spare >= 0 && spare <= FIT_WIDTH_TOLERANCE_PX)
 }
 
-// Spec: FR-055
+// Spec: IMPS-804, IMPS-809
 // Why: the widest run that fits; when none does (the labels alone are wider), the narrowest one.
 /** @purity pure */
 function widthFittedRun(
@@ -138,7 +140,7 @@ function widthFittedRun(
   return pool.find((one) => one.zoomX === zoomX)!
 }
 
-// Spec: FR-055
+// Spec: IMPS-804, IMPS-808, IMPS-809
 /** @purity pure */
 function landedFit(
   deepestFitting: number,
@@ -153,7 +155,7 @@ function landedFit(
   }
 }
 
-// Spec: FR-055, S-177
+// Spec: IMPS-810
 /** @purity pure */
 function fittedLeftEdge(
   chosen: ScheduleLayout,
@@ -203,7 +205,7 @@ function fitOfLanded(
   }
 }
 
-// Spec: FR-055, S-332, TV-1
+// Spec: FR-055, S-332, TV-1, WT-8, IMPS-805, IMPS-807, IMPS-809
 // Temporary: spec clamps both axes to S-75/S-76 (FR-016); here only zoomX is (DFC-726). Until: DFC-726 is fixed.
 // Temporary: CR-851 showMode: alpha ratio landing for JDG-3667/3675/3677. Until: the showMode seat lands the beta fit.
 /** @purity pure */
@@ -217,7 +219,7 @@ export function fitZoom(
 ): FitToScreen {
   const drawn = drawnSettingsOf(settings)
   const floorZoomY = zoomYAtPlanHeightFloor(drawn)
-  const deepest = deepestDrawnDepth(schedule, shownTaskUids)
+  const deepest = deepestDrawnDepth(schedule, settings, shownTaskUids)
   const runAt = (zoomX: number, zoomY: number, cap: number): ScheduleLayout =>
     layoutFromSchedule(
       schedule, withVerticalZoomRatio(withDayWidthPx(settings, zoomX * UNIT_DAY_WIDTH_PX), zoomY), regions, cap,

@@ -50,7 +50,7 @@ function taskGroupsWith(taskGroups: readonly TaskGroup[], id: string, uid: numbe
   return [...taskGroups, { id, representativeTaskUid: uid }]
 }
 
-// Spec: CM-6, FR-001
+// Spec: CM-6, FR-001, IMPS-482, IMPS-1886, TC-11, TC-12, TC-2
 /** @purity pure */
 export function createTask(
   document: Document,

@@ -1,6 +1,6 @@
 // CR-718 spec-only cases: the clauses of FR-001 (TC-8), FR-033, FR-008 and FR-076, and the rows of tables T-233 and T-220, read as quoted here.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ import { specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 // Why: each constant is one sentence cut from the manuscript as it stands, ending at its MUST marker where it has one (check 39).
 const TC_8_CARRIES_THE_REASON = 'もしクリックでバーの形状のタスクを作らなかった場合、`GRS` は、作らなかった理由として 表 T-233 の `RS-53` を `FR-029` の運び方で運ぶこと。'
@@ -21,6 +21,7 @@ const FR_033_THE_REASON_IS_RS_27 = 'もし貼り付け先の選択にタスク�
 const FR_008_A_RENAME_CARRIES_RS_49 =
   '担当の名前を変えたとき、`GRS` は、担当が付いている全タスクの表示が変わったことを、表 T-233 の `RS-49` として、対象の件数とともに、`FR-076` の作法で通知の仕組みへ運ぶこと。'
 const FR_076_THE_COLUMN_DECIDES = '`GRS` は、理由ごとに画面へどう出すかを、表 T-233 の「表示の仕方」の欄に従わせること。'
+// Spec: IMPS-1132
 const FR_076_A_HIDDEN_REASON_STANDS_NO_CARD =
   '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
 const FR_076_THE_TEXT_DOES_NOT_DECIDE_AGAIN =

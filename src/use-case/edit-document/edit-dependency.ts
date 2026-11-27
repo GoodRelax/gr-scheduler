@@ -61,7 +61,6 @@ type DependencyCommandOf<K extends DependencyCommand['type']> = Extract<Dependen
 
 type LagFormat = NonNullable<PredecessorLink['lagFormat']>
 
-// Spec: FR-009, AT-48
 // Why: the codes are mspdi_pj12.xsd's LagFormat: 7 working days, 5 hours, 3 minutes.
 const LAG_FORMAT_OF_UNIT: Readonly<Record<Extract<Lag, { readonly type: 'duration' }>['displayUnit'], LagFormat>> = {
   day: WORKING_DAY_LAG_FORMAT,
@@ -69,6 +68,7 @@ const LAG_FORMAT_OF_UNIT: Readonly<Record<Extract<Lag, { readonly type: 'duratio
   minute: 3,
 }
 
+// Spec: IMPS-341
 /** @purity pure */
 function minutesPerDayIn(data: ScheduleData): number {
   return minutesPerWorkingDayOf(projectOf(data))
@@ -169,7 +169,7 @@ function withOneLineDeleted(document: Document, command: DependencyCommandOf<'de
   return acceptedEdit(withTask(document, kept))
 }
 
-// Spec: CM-38, FR-009, AT-47
+// Spec: IMPS-348, IMPS-349
 /** @purity pure */
 function withLagSet(document: Document, command: DependencyCommandOf<'setDependencyLag'>): EditResult {
   const data = document.scheduleData
@@ -199,7 +199,7 @@ interface WrittenLag {
   readonly lagFormat: LagFormat
 }
 
-// Spec: FR-009, AT-47, AT-48
+// Spec: IMPS-351, IMPS-354, IMPS-355
 // Why: a string is the refusal's reason; the lag is held in tenths of a minute whatever unit it is shown in.
 /** @purity pure */
 function writtenLagOf(lag: Lag, minutesPerDay: number): WrittenLag | string {

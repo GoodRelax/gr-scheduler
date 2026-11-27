@@ -31,7 +31,7 @@ import { taskGroupPointIn, topEdgeIn, unstoredZoomWrites, zoomOnScreen } from '.
 
 type DisplayScale = NonNullable<DocumentSettings['displayScaleRatio']>
 
-// Spec: FR-039, S-234
+// Spec: IMPS-1229, IMPS-1232, IMPS-1233
 /** @purity pure */
 function steppedDisplayScale(current: DisplayScale, towards: 1 | -1): DisplayScale {
   const at = DISPLAY_SCALE_STEPS.indexOf(current)
@@ -55,7 +55,7 @@ function withDisplayScaleShown(
   return { ...answer, displayScaleShown: { end } }
 }
 
-// Spec: FR-039, CM-74, SE-1, SE-5
+// Spec: FR-039, CM-74, SE-1, SE-5, IMPS-1234
 /** @purity pure */
 export function displayScaleStep(context: InputContext, towards: 1 | -1): TranslatedInput {
   const next = steppedDisplayScale(settingOr(settingsOf(context.document), 'displayScaleRatio'), towards)
@@ -76,7 +76,7 @@ function taskGroupAreaWidthAt(context: InputContext, next: DisplayScale): number
   return context.regions.taskGroupArea.width + held - moved
 }
 
-// Spec: FR-039, DS-1
+// Spec: FR-039, DS-1, IMPS-1234, IMPS-1255, IMPS-1256, IMPS-1257
 /** @purity pure */
 function displayScaleWrites(
   context: InputContext,

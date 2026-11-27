@@ -38,7 +38,7 @@ export { levelZeroWritesFor, showModeWritesFor } from './task-group-folding'
 export type { ShowModeEvent } from './task-group-folding'
 export { searchJumpCommands, searchJumpReachOf, searchJumpWrites, shownTasksRevealWrites } from './search-jump'
 export type { SearchJumpPlan, SearchJumpTarget, UnstoredZoom } from './search-jump'
-export { confirmationOwedBy, confirmationOwedByResourceDeletion } from './deletion-confirmations'
+export { confirmationOwedBy } from './deletion-confirmations'
 export type { DeletionQuestion } from './deletion-confirmations'
 export type { DependencyCommand, DependencyEdge } from './edit-dependency'
 export type { AnnotationCommand, AnnotationAnchor, HighlightRange } from './edit-annotation'
@@ -91,7 +91,6 @@ export {
   editDocumentSettings,
 }
 
-// Spec: AG-9a
 export type Refusal = CommandRefusal | InvariantRefusal
 
 // Spec: AG-9a, AV-4
@@ -102,10 +101,8 @@ export interface CommandRefusal {
   readonly what: string
 }
 
-// Spec: T-220
 export type InvariantRow = `IV-${number}`
 
-// Spec: AG-9a, FR-023, FR-076
 export interface InvariantRefusal {
   readonly command?: never
   readonly rule: InvariantRow
@@ -114,12 +111,10 @@ export interface InvariantRefusal {
   readonly what: string
 }
 
-// Spec: FR-028
 export type EditResult =
   | { readonly ok: true; readonly document: Document; readonly report: EditReport }
   | { readonly ok: false; readonly refusals: readonly Refusal[] }
 
-// Spec: FR-012
 export interface EditReport {
   readonly recountedTaskUids: readonly number[]
 }
@@ -458,7 +453,6 @@ const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
     editCalendar(document, command as CalendarCommand),
   ),
   ...routes(COMMAND_KINDS_BY_UNION.ProjectCommand, (document, command) => editProject(document, command as ProjectCommand)),
-  // Spec: CM-99, UT-2
   ...routes(COMMAND_KINDS_BY_UNION.WholeScheduleShiftCommand, (document, command) => wholeScheduleShifted(document, command as WholeScheduleShiftCommand)),
   ...routes(COMMAND_KINDS_BY_UNION.DocumentSettingsCommand, (document, command, limits) =>
     editDocumentSettings(document, command as DocumentSettingsCommand, limits),

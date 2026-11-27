@@ -1,6 +1,6 @@
 // CR-709 spec-only cases: T-017a CT-4 (a shape with no outline draws its plan in the outline color) and FR-102 (the record's start and stop lines).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,13 +13,13 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 // Spec: CT-4
 const CT_4_LINE_COLOR =
   '`GRS` は、縁取りを描かない形（表 T-012 の `SH-3` / `SH-4`）の予定の線・矢じり・端点を、予定の輪郭線と等しい色（表 T-017b の `CV-6` の縁の値、テーマに従うときは `_assets/tbl-settings.md` の `S-156`）で描くこと。'
-// Spec: FR-102
+// Spec: FR-102, IMPS-821
 const FR_102_START_AND_STOP =
   '利用者が記録を始めたとき、`GRS` は、始めたことと押した入口の行 ID を 1 行に書くこと（綴りは `started entrance=IC-76`）。利用者が記録を止めたとき、`GRS` は、記録をクリップボードへ渡す前に、止めたことと押した入口の行 ID を記録の最後の行に書くこと（綴りは `stopped entrance=IC-76`）。'
 const FR_102_SPELLING =
@@ -57,7 +57,7 @@ describe('CR-709 -- the clauses these cases are driven by', () => {
 
 type Json = Record<string, any>
 
-const TEMPLATE_TEXT = readFileSync(
+const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )

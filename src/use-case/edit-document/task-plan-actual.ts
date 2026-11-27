@@ -43,10 +43,9 @@ import {
 } from './edit-task'
 import { repriced } from './percent-complete'
 
-// Spec: GO-6, GO-7
 const DUMMY_FINISH_HOLDS: readonly ActualGrabHold[] = ['barDummyFinish', 'arrowDummyFinish']
 
-// Spec: FR-011, S-129, S-130, PV-1
+// Spec: FR-011, S-129, S-130, PV-1, DM-7, IMPS-400, IMPS-409
 /** @purity pure */
 function floorDayOf(within: WorkingCalendar, start: CalendarDay, milestone: boolean): CalendarDay {
   return milestone ? start : lastDayForLength(within, start, SETTINGS_CONSTANTS.actualInitialDuration)
@@ -56,7 +55,7 @@ type LastDayCheck =
   | { readonly ok: true; readonly lastDay: CalendarDay }
   | { readonly ok: false; readonly length: number }
 
-// Spec: FR-011, IV-21
+// Spec: FR-011, IV-21, IMPS-450, IMPS-402, IMPS-403, IMPS-404
 /** @purity pure */
 function settledLastDay(within: WorkingCalendar, start: CalendarDay, lastDay: CalendarDay,
                         floor: CalendarDay): LastDayCheck {
@@ -82,7 +81,7 @@ function withPassthrough(task: Task, entries: readonly (readonly [string, MspdiV
   return grs === task.grs ? task : { ...task, grs }
 }
 
-// Spec: T-019
+// Spec: IMPS-394
 // Trap: call only where actuals are edited; dropping ActualDuration on other edits breaks T-033's round trip.
 /** @purity pure */
 function actualsEdited(task: Task): Task {
@@ -119,7 +118,7 @@ export interface CycledPlanActual {
   readonly remembered: RememberedActual | null
 }
 
-// Spec: PV-4
+// Spec: PV-4, IMPS-1666
 /** @purity pure */
 function actualTakenOff(task: Task): RememberedActual {
   const duration = passthroughOf(task)[CARRIED_ACTUAL_DURATION]
@@ -131,7 +130,7 @@ function actualTakenOff(task: Task): RememberedActual {
   })
 }
 
-// Spec: PV-1, PV-5
+// Spec: PV-1, PV-5, IMPS-1670, IMPS-1671
 /** @purity pure */
 function actualPutBack(task: Task, actual: RememberedActual): Task {
   const duration = actual.passthroughActualDuration
@@ -164,14 +163,14 @@ function unstartedCopyOf(task: Task): Task {
   return { ...actualCleared(task), percentComplete: 0 }
 }
 
-// Spec: CM-8, CM-28, DU-1, EX-12
+// Spec: CM-8, CM-28, DU-1, EX-12, CY-7
 // Why: the one rule for a copy on both pastes (Task and task group): unstarted, and its dates read as edited.
 /** @purity pure */
 export function pastedCopyOf(task: Task, data: ScheduleData, within: WorkingCalendar): Task {
   return planDatesEdited(unstartedCopyOf(task), data, within)
 }
 
-// Spec: PV-1
+// Spec: PV-1, IMPS-1665
 /** @purity pure */
 function startedAgain(task: Task, remembered: RememberedActual | null,
                       around: CycleSurroundings): Task {
@@ -186,7 +185,7 @@ function startedAgain(task: Task, remembered: RememberedActual | null,
   }))
 }
 
-// Spec: PV-5
+// Spec: PV-5, IMPS-409, IMPS-1669
 /** @purity pure */
 function cycledMilestone(task: Task, remembered: RememberedActual | null,
                          state: ReturnType<typeof planActualState>, startSide: string | null): CycledPlanActual {
@@ -209,7 +208,7 @@ function cycledMilestone(task: Task, remembered: RememberedActual | null,
   }
 }
 
-// Spec: CM-15, T-021a
+// Spec: CM-15, T-021a, IMPS-452, IMPS-490, IMPS-509, IMPS-510, PV-2, PV-3, IMPS-433, IMPS-1663, IMPS-1664, IMPS-1666
 // Trap: `around` left out reads S-129 as 1; hand the floor day in, or PV-1 puts a one-day actual where it is longer.
 /** @purity pure */
 export function cycleTaskPlanActualState(
@@ -251,7 +250,6 @@ const CARRIED_SLACKS: readonly string[] = ['FreeSlack', 'TotalSlack', 'StartSlac
 
 const CARRIED_PLAN_LEAVES: readonly string[] = ['ConstraintType', 'ConstraintDate', 'Duration']
 
-// Spec: EX-11
 const MUST_START_ON = '2'
 
 interface DatedPlan {
@@ -280,7 +278,7 @@ function pinnedToStart(task: Task, data: ScheduleData, span: DatedPlan): Task {
   return withPassthrough(task, Object.entries({ ...held, ...pinned }))
 }
 
-// Spec: EX-11, EX-12, FR-033
+// Spec: EX-11, EX-12, FR-033, IMPS-907
 // Why: a pasted copy comes through here too: its links leaving the subtree stay behind, so the source's slack is no fact.
 /** @purity pure */
 export function planDatesEdited(task: Task, data: ScheduleData, within: WorkingCalendar): Task {
@@ -394,7 +392,6 @@ export function setTaskProgressStatus(
   return acceptedEdit(withTask(document, repriced(within, actualsEdited(placed))))
 }
 
-// Spec: GO-6, GO-7, GO-8, GO-9, PV-1, T-378, FR-158
 interface DummyActualFrame {
   readonly within: WorkingCalendar
   readonly project: Project
@@ -423,6 +420,7 @@ function isTimedDummy(frame: DummyActualFrame): boolean {
   return frame.isTimeOfDayVisible && frame.snapMinutes < MINUTES_PER_CALENDAR_DAY
 }
 
+// Spec: IMPS-401
 // Why: S-585 working minutes from the start, never shorter than the snap unit in force (JDG-2108, FR-011's floor).
 /** @purity pure */
 function dummyActualEndOf(within: WorkingCalendar, start: number, snapMinutes: number): number {
@@ -440,6 +438,7 @@ function dummyStartText(text: string, day: CalendarDay, frame: DummyActualFrame)
   return instant === null ? textOfStartSide(day, frame.project, frame.milestone) : textOfInstant(instant)
 }
 
+// Spec: IMPS-440, IMPS-448
 // Why: a shown milestone is a point on its instant; a timed actual runs S-585; otherwise it ends on the floor day.
 /** @purity pure */
 function dummyLastText(actualStart: string, startDay: CalendarDay, frame: DummyActualFrame): string {
@@ -451,6 +450,7 @@ function dummyLastText(actualStart: string, startDay: CalendarDay, frame: DummyA
   return textOfFinishSide(floorDayOf(frame.within, startDay, frame.milestone), frame.project)
 }
 
+// Spec: IMPS-401
 /** @purity pure */
 function dummyFinishText(actualStart: string, released: string, lastDay: CalendarDay,
                          frame: DummyActualFrame): string {
@@ -460,6 +460,7 @@ function dummyFinishText(actualStart: string, released: string, lastDay: Calenda
   return textOfInstant(Math.max(to, from + frame.snapMinutes))
 }
 
+// Spec: IMPS-441, IMPS-449, IMPS-450, IMPS-451
 // Why: the start stays on the plan start, where the dummy stands (DM-1); the released place is the last day itself.
 /** @purity pure */
 function dummyFinishWrite(document: Document, task: Task, released: string,
@@ -487,7 +488,7 @@ function dummyFinishWrite(document: Document, task: Task, released: string,
   return acceptedEdit(withTask(document, repriced(frame.within, actualsEdited(pulled))))
 }
 
-// Spec: CM-14, FR-043, GO-6, GO-7, GO-8, GO-9
+// Spec: CM-14, FR-043, GO-6, GO-7, GO-8, GO-9, IMPS-438, IMPS-440, IMPS-441, IMPS-442, IMPS-448, IMPS-430
 /** @purity pure */
 export function beginTaskActual(
   document: Document,
@@ -521,7 +522,7 @@ export function beginTaskActual(
   return acceptedEdit(withTask(document, repriced(within, actualsEdited(begun))))
 }
 
-// Spec: CM-15, T-021a
+// Spec: CM-15, T-021a, IMPS-431
 /** @purity pure */
 export function cycleTaskProgressStatusInDocument(
   document: Document,
