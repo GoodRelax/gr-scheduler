@@ -38,6 +38,7 @@ import {
   setAndClearRefusal,
   setGroupsOf,
   withScheduleData,
+  isSameValue,
 } from './edit-document'
 
 // <generated -- do not edit by hand>
@@ -86,17 +87,6 @@ export type ProjectProfileFields = EditProjectSet
 const PROJECT_GROUPS = setGroupsOf<EditProjectSet>()()
 
 const NO_PROJECT: Project = {}
-
-/** @purity pure */
-export function isSameValue(left: unknown, right: unknown): boolean {
-  if (left === right) return true
-  if (typeof left !== 'object' || typeof right !== 'object' || left === null || right === null) return false
-  if (Array.isArray(left) !== Array.isArray(right)) return false
-  const held = left as Readonly<Record<string, unknown>>
-  const next = right as Readonly<Record<string, unknown>>
-  const keys = Object.keys(held)
-  return keys.length === Object.keys(next).length && keys.every((key) => Object.hasOwn(next, key) && isSameValue(held[key], next[key]))
-}
 
 // Spec: CM-104, CM-94, CM-98
 /** @purity pure */

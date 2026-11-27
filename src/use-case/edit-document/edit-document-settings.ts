@@ -39,8 +39,9 @@ import {
   setGroupsOf,
   settingsOf,
   withOptional,
+  isSameValue,
 } from './edit-document'
-import { isSameValue, type ProjectCommand } from './edit-project'
+import type { ProjectCommand } from './edit-project'
 
 export interface SettingsLimits {
   readonly zoomMin: number

@@ -51,25 +51,35 @@ export type DelayFixValue =
 
 // Why: the same shape as the placement CM-13 takes, so a bundle reaches the edit with no conversion.
 export type DelayFixPlacement =
-  | { readonly state: 'notStarted' }
-  | ({ readonly state: 'inProgress' | 'suspendedWithoutResumeDate'; readonly stop: string } & StartedPlacement)
-  | ({ readonly state: 'suspendedWithResumeDate'; readonly stop: string; readonly resume: string } & StartedPlacement)
-  | ({ readonly state: 'finished'; readonly actualFinish: string } & StartedPlacement)
+  | { readonly progressStatus: 'notStarted' }
+  | ({ readonly progressStatus: 'inProgress' | 'suspendedWithoutResumeDate'; readonly stop: string } & StartedPlacement)
+  | ({ readonly progressStatus: 'suspendedWithResumeDate'; readonly stop: string; readonly resume: string } & StartedPlacement)
+  | ({ readonly progressStatus: 'finished'; readonly actualFinish: string } & StartedPlacement)
 
 interface StartedPlacement {
   readonly actualStart: string
 }
 
+// Spec: T-108, CM-6, CM-13, CM-37, CM-93, CM-104, CM-105
 // Why: each member has the shape of the command of table T-108 it names, so a bundle is a list of document commands.
 export type DelayFixCommand =
-  | { readonly kind: 'deleteDependency'; readonly predecessorUid: number; readonly successorUid: number }
-  | { readonly kind: 'deleteDependencyAt'; readonly predecessorUid: number; readonly successorUid: number; readonly order: number }
-  | { readonly kind: 'setTaskPlanDates'; readonly taskUid: number; readonly start: string; readonly finish: string }
-  | { readonly kind: 'setTaskProgressStatus'; readonly taskUid: number; readonly place: DelayFixPlacement }
-  | { readonly kind: 'setStatusDate'; readonly statusDate: string }
-  | { readonly kind: 'createTask'; readonly shapeKind: 'rectangle'; readonly start: string; readonly finish: string; readonly taskGroupId: string }
-  | { readonly kind: 'setTaskName'; readonly taskUid: number; readonly name: string | null }
-  | { readonly kind: 'setTaskParentTask'; readonly taskUid: number; readonly parentTaskUid: number | null }
+  | { readonly type: 'deleteDependency'; readonly predecessorUid: number; readonly successorUid: number }
+  | { readonly type: 'deleteDependencyAt'; readonly predecessorUid: number; readonly successorUid: number; readonly index: number }
+  | {
+      readonly type: 'editTask'
+      readonly taskUid: number
+      readonly set: DelayFixTaskSet
+    }
+  | ({ readonly type: 'setTaskProgressStatus'; readonly taskUid: number } & DelayFixPlacement)
+  | { readonly type: 'editProject'; readonly set: { readonly statusDate: string } }
+  | { readonly type: 'createTask'; readonly taskShape: 'rectangle'; readonly start: string; readonly finish: string; readonly taskGroupId: string }
+
+export interface DelayFixTaskSet {
+  readonly start?: string
+  readonly finish?: string
+  readonly name?: string
+  readonly parentTaskUid?: number
+}
 
 export type DelayFixChoiceWord =
   | 'deleteLinkBetween'
@@ -318,7 +328,7 @@ function isFinishedTask(task: Task): boolean {
 
 /** @purity pure */
 function deleteLink(link: Pick<DelayFixLink, 'predecessorUid' | 'successorUid'>): DelayFixCommand {
-  return { kind: 'deleteDependency', predecessorUid: link.predecessorUid, successorUid: link.successorUid }
+  return { type: 'deleteDependency', predecessorUid: link.predecessorUid, successorUid: link.successorUid }
 }
 
 // Why: CM-13 places the five columns as one of the T-019 states; the in-progress rows need a last day, so a missing stop
@@ -326,11 +336,11 @@ function deleteLink(link: Pick<DelayFixLink, 'predecessorUid' | 'successorUid'>)
 /** @purity pure */
 function placementOf(actuals: Actuals): DelayFixPlacement {
   const { actualStart, actualFinish, resume } = actuals
-  if (actualStart === undefined) return { state: 'notStarted' }
-  if (actualFinish !== undefined) return { state: 'finished', actualStart, actualFinish }
+  if (actualStart === undefined) return { progressStatus: 'notStarted' }
+  if (actualFinish !== undefined) return { progressStatus: 'finished', actualStart, actualFinish }
   const stop = actuals.stop ?? actualStart
-  if (resume !== undefined) return { state: 'suspendedWithResumeDate', actualStart, stop, resume }
-  return { state: actuals.resumeValid === false ? 'suspendedWithoutResumeDate' : 'inProgress', actualStart, stop }
+  if (resume !== undefined) return { progressStatus: 'suspendedWithResumeDate', actualStart, stop, resume }
+  return { progressStatus: actuals.resumeValid === false ? 'suspendedWithoutResumeDate' : 'inProgress', actualStart, stop }
 }
 
 // Why: a finish with no start has no T-019 state, so that outcome is not formed at all.
@@ -338,20 +348,20 @@ function placementOf(actuals: Actuals): DelayFixPlacement {
 function actualsOutcome(task: Task, changes: Partial<Actuals>, after: DelayFixValue): FixOutcome | null {
   const actuals: Actuals = { ...actualsOf(task), ...changes }
   if (actuals.actualStart === undefined && actuals.actualFinish !== undefined) return null
-  return { after, commands: [{ kind: 'setTaskProgressStatus', taskUid: task.uid, place: placementOf(actuals) }] }
+  return { after, commands: [{ type: 'setTaskProgressStatus', taskUid: task.uid, ...placementOf(actuals) }] }
 }
 
 /** @purity pure */
 function planOutcome(uid: number, start: string | null, finish: string | null, after: DelayFixValue): FixOutcome | null {
   if (start === null || finish === null) return null
-  return { after, commands: [{ kind: 'setTaskPlanDates', taskUid: uid, start, finish }] }
+  return { after, commands: [{ type: 'editTask', taskUid: uid, set: { start, finish } }] }
 }
 
 // Spec: IMPS-387
 /** @purity pure */
 function taskAfterPlacement(task: Task, place: DelayFixPlacement): Task {
   const { stop: _stop, actualFinish: _actualFinish, resume: _resume, ...cleared } = task
-  switch (place.state) {
+  switch (place.progressStatus) {
     case 'notStarted': {
       const { actualStart: _actualStart, ...unstarted } = cleared
       return { ...unstarted, percentComplete: 0 }
@@ -380,7 +390,7 @@ function nextUidOf(schedule: ScheduleData): number {
 // Spec: CM-6, FA-25
 // Why: the Task CM-6 makes, with the uid CM-6 gives it, so a later row of the same bundle names the next uid.
 /** @purity pure */
-function scheduleWithCreatedTask(schedule: ScheduleData, command: Extract<DelayFixCommand, { readonly kind: 'createTask' }>): ScheduleData {
+function scheduleWithCreatedTask(schedule: ScheduleData, command: Extract<DelayFixCommand, { readonly type: 'createTask' }>): ScheduleData {
   const uid = nextUidOf(schedule)
   const created: Task = {
     uid, start: command.start, finish: command.finish, milestone: false,
@@ -397,47 +407,34 @@ function withProjectStatusDate(project: Project, statusDate: string): Project {
 // Why: applied to a simulated schedule, so the chain is found before anything is issued.
 /** @purity pure */
 function scheduleAfter(schedule: ScheduleData, command: DelayFixCommand): ScheduleData {
-  switch (command.kind) {
-    case 'setStatusDate':
-      return { ...schedule, project: withProjectStatusDate(projectOf(schedule), command.statusDate) }
+  switch (command.type) {
+    case 'editProject':
+      return { ...schedule, project: withProjectStatusDate(projectOf(schedule), command.set.statusDate) }
     case 'deleteDependency':
       return withTaskEdited(schedule, command.successorUid, (task) =>
         withPredecessorLinks(task, linksOf(task).filter((one) => one.predecessorUid !== command.predecessorUid)))
     case 'deleteDependencyAt':
       return withTaskEdited(schedule, command.successorUid, (task) =>
-        withoutDependencyAt(task, command.predecessorUid, command.order) ?? task)
-    case 'setTaskPlanDates':
-      return withTaskEdited(schedule, command.taskUid, (task) => ({ ...task, start: command.start, finish: command.finish }))
+        withoutDependencyAt(task, command.predecessorUid, command.index) ?? task)
+    case 'editTask':
+      return withTaskEdited(schedule, command.taskUid, (task) => ({ ...task, ...command.set }))
     case 'setTaskProgressStatus':
-      return withTaskEdited(schedule, command.taskUid, (task) => taskAfterPlacement(task, command.place))
+      return withTaskEdited(schedule, command.taskUid, (task) => taskAfterPlacement(task, command))
     case 'createTask':
       return scheduleWithCreatedTask(schedule, command)
-    case 'setTaskName':
-      return withTaskEdited(schedule, command.taskUid, (task) => withOptional(task, 'name', command.name))
-    case 'setTaskParentTask':
-      return withTaskEdited(schedule, command.taskUid, (task) => withOptional(task, 'parentTaskUid', command.parentTaskUid))
   }
-}
-
-// Why: a null clears the key, which the document then leaves out (no null is stored).
-/** @purity pure */
-function withOptional<K extends 'name' | 'parentTaskUid'>(task: Task, key: K, value: Task[K] | null): Task {
-  const { [key]: _dropped, ...rest } = task
-  return value === null || value === undefined ? (rest as Task) : { ...task, [key]: value }
 }
 
 /** @purity pure */
 function writtenUidsOf(command: DelayFixCommand): readonly number[] {
-  switch (command.kind) {
-    case 'setStatusDate':
+  switch (command.type) {
+    case 'editProject':
       return NO_UIDS
     case 'deleteDependency':
     case 'deleteDependencyAt':
       return [command.successorUid]
-    case 'setTaskPlanDates':
+    case 'editTask':
     case 'setTaskProgressStatus':
-    case 'setTaskName':
-    case 'setTaskParentTask':
       return [command.taskUid]
     case 'createTask':
       return []
@@ -633,7 +630,7 @@ function sameWayLines(context: FixContext, predecessorUid: number, successorUid:
 /** @purity pure */
 function keepOutcome(links: readonly DelayFixLink[], kept: DelayFixLink): FixOutcome {
   const commands: DelayFixCommand[] = links.flatMap((one, order) => (one === kept ? [] : [{
-    kind: 'deleteDependencyAt' as const, predecessorUid: one.predecessorUid, successorUid: one.successorUid, order,
+    type: 'deleteDependencyAt' as const, predecessorUid: one.predecessorUid, successorUid: one.successorUid, index: order,
   }])).reverse()
   return { after: linksValue([kept]), commands }
 }
@@ -1003,7 +1000,7 @@ function statusDateDrafts(context: FixContext, finding: DelayFinding): readonly 
   if (day === null || compareDates(textOfDay(day), status) <= 0) return []
   const date = onDay(status, day, textOfDay(day))
   const choices = [choiceOf('moveStatusDateToActual', 'moveStatusDateToActual', { date }, {
-    after: dateValue(date), commands: [{ kind: 'setStatusDate', statusDate: date }],
+    after: dateValue(date), commands: [{ type: 'editProject', set: { statusDate: date } }],
   })]
   return [draftOf({ fixKind: 'choose', before: dateValue(status), choices })]
 }
@@ -1086,9 +1083,9 @@ function parentTaskFromTaskGroupChoice(context: FixContext, finding: DelayFindin
   const parentTaskUid = nextUidOf(context.schedule)
   const name = taskGroup.name ?? null
   const commands: DelayFixCommand[] = [
-    { kind: 'createTask', shapeKind: 'rectangle', start, finish, taskGroupId: parentTaskGroupId },
-    { kind: 'setTaskName', taskUid: parentTaskUid, name },
-    ...orphans.map((task) => ({ kind: 'setTaskParentTask' as const, taskUid: task.uid, parentTaskUid })),
+    { type: 'createTask', taskShape: 'rectangle', start, finish, taskGroupId: parentTaskGroupId },
+    ...(name === null ? [] : [{ type: 'editTask' as const, taskUid: parentTaskUid, set: { name } }]),
+    ...orphans.map((task) => ({ type: 'editTask' as const, taskUid: task.uid, set: { parentTaskUid } })),
   ]
   return choiceOf('makeParentTaskFromTaskGroup', 'makeParentTaskFromTaskGroup', { taskGroupName: name },
     { after: EMPTY, commands })
@@ -1334,7 +1331,7 @@ function inApplyOrder(seeds: readonly Seed[], context: FixContext): readonly See
 
 /** @purity pure */
 function touchedUidsOf(row: FixProposalRow): ReadonlySet<number> {
-  return new Set(row.commands.flatMap((command) => command.kind === 'deleteDependency' || command.kind === 'deleteDependencyAt'
+  return new Set(row.commands.flatMap((command) => command.type === 'deleteDependency' || command.type === 'deleteDependencyAt'
     ? [command.predecessorUid, command.successorUid] : writtenUidsOf(command)))
 }
 

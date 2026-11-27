@@ -5,11 +5,12 @@
 // @publishes table T-064 row PI-36
 
 
+// Why: the actual a step took off a task (cycleTaskProgressStatus.removedActual); an absent key is a column the task did not hold.
 export interface RememberedActual {
-  readonly actualStart: string | null
-  readonly actualFinish: string | null
-  readonly stop: string | null
-  readonly carriedActualDuration: string | null
+  readonly actualStart?: string
+  readonly actualFinish?: string
+  readonly stop?: string
+  readonly passthroughActualDuration?: string
 }
 
 // Why: the words of escapePressed.rung that RG-16 names: the three table windows (T-353) and the help.

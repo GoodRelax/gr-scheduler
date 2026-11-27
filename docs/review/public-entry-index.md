@@ -84,7 +84,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayFixMarkdown` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixMarkdown` | PI-1 | 型。 |
 | `DelayFixMarkdownSection` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixMarkdownSection` | PI-1 | 型。 |
 | `DelayFixOpenField` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixOpenField` | -- | interface DelayFixOpenField |
-| `DelayFixPlacement` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixPlacement` | -- | type DelayFixPlacement = \| { readonly state: 'notStarted' } \| ({ readonly state: 'inProgress' \| 'suspendedWithoutResumeDate'; readonly stop: string } & Start... |
+| `DelayFixPlacement` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixPlacement` | -- | type DelayFixPlacement = \| { readonly progressStatus: 'notStarted' } \| ({ readonly progressStatus: 'inProgress' \| 'suspendedWithoutResumeDate'; readonly stop... |
 | `delayFixProposalCells` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixProposalCells` | PI-1 | 修正案の 1 行を、表 T-374 の書き方の文字列の列にする（表 T-346 の `RW-6` の Markdown にも使う） |
 | `delayFixProposalRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixProposalRows` | PI-1 | 修正案の行を 表 T-374 の既定の並びにし、連鎖の行を元の行のすぐ下に置く |
 | `DelayFixRefusal` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixRefusal` | -- | type DelayFixRefusal = 'readOnly' |
@@ -255,6 +255,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WorkingTimeWalk` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#WorkingTimeWalk` | -- | type WorkingTimeWalk = (from: number, minutes: number) => number |
 | `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar): WorkingTimeWalk |
 | `DelayFixSubject` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixSubject` | -- | interface DelayFixSubject |
+| `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
 | `ENTITY_ROWS` | file only | const | `src/entity/document-model/schedule/schedule-entities.ts#ENTITY_ROWS` | -- | const ENTITY_ROWS: readonly EntityRows[] = [ |
 | `taskGroupRankById` | file only | function | `src/entity/document-model/schedule/schedule-invariants.ts#taskGroupRankById` | -- | function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<string, number> |
 | `assigneeNamesByTaskUid` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#assigneeNamesByTaskUid` | -- | function assigneeNamesByTaskUid(schedule: ScheduleData): ReadonlyMap<number, readonly string[]> |
@@ -293,6 +294,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SETTINGS_DERIVED` | entry | const | `src/entity/document-model/document-settings/document-settings.ts#SETTINGS_DERIVED` | -- | const SETTINGS_DERIVED = |
 | `SettingsBound` | entry | interface | `src/entity/document-model/document-settings/document-settings.ts#SettingsBound` | -- | interface SettingsBound |
 | `SettingsBoundToken` | entry | type | `src/entity/document-model/document-settings/document-settings.ts#SettingsBoundToken` | -- | type SettingsBoundToken = \| { readonly key: string } \| { readonly num: number } \| { readonly op: '+' \| '-' \| '*' \| '/' } export interface SettingsBound |
+| `StoredTopEdge` | entry | type | `src/entity/document-model/document-settings/document-settings.ts#StoredTopEdge` | -- | type StoredTopEdge = Pick< |
+| `storedTopEdgeOf` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#storedTopEdgeOf` | -- | function storedTopEdgeOf(place: Pick<StoredViewPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupFraction'>): StoredTopEdge \| null |
 | `StoredViewPlace` | entry | interface | `src/entity/document-model/document-settings/document-settings.ts#StoredViewPlace` | -- | interface StoredViewPlace |
 | `storedViewPlaceOf` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#storedViewPlaceOf` | -- | function storedViewPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): StoredViewPlace |
 | `TableWindows` | entry | type | `src/entity/document-model/document-settings/document-settings.ts#TableWindows` | -- | type TableWindows = NonNullable<DocumentSettings['tableWindows']> |
@@ -337,6 +340,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dateAtX` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#dateAtX` | PI-5 | 時間軸の対応。 |
 | `DayReader` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#DayReader` | -- | interface DayReader |
 | `deadlineHeadHalfWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#deadlineHeadHalfWidthOf` | PI-5 | 期限の印の矢じりの半幅（表 T-206 の `S-365` に進捗マーカーの径を掛けた幅の半分）。 |
+| `DEFAULT_MILESTONE_GLYPH` | entry | const | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#DEFAULT_MILESTONE_GLYPH` | -- | const DEFAULT_MILESTONE_GLYPH: MilestoneGlyph = 'diamond' |
 | `dummyBandOf` | entry | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#dummyBandOf` | PI-5 | ダミーを描く帯。 |
 | `dummyInkWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#dummyInkWidthOf` | -- | function dummyInkWidthOf( markerDiameter: number, axis: { readonly pxPerDay: number; readonly isTimeOfDayVisible: boolean }, ): number |
 | `FitToScreen` | entry | interface | `src/entity/layout-engine/schedule-layout/fit-zoom.ts#FitToScreen` | -- | interface FitToScreen |
@@ -535,6 +539,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `applyDocumentChange` | entry | function | `src/use-case/apply-document-change/apply-document-change.ts#applyDocumentChange` | PI-8 | `non-pure`。 |
 | `ApplyOutcome` | entry | type | `src/use-case/apply-document-change/apply-document-change.ts#ApplyOutcome` | -- | type ApplyOutcome = \| { readonly ok: false; readonly refusal: PlanRefusal } \| |
+| `BatchRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#BatchRefusal` | -- | type BatchRefusal = Refusal & { readonly commandIndex: number } |
 | `ChangeAudience` | entry | interface | `src/use-case/apply-document-change/apply-document-change.ts#ChangeAudience` | -- | interface ChangeAudience |
 | `ChangeStep` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#ChangeStep` | -- | interface ChangeStep |
 | `DocumentCommand` | entry | type | `src/use-case/edit-document/edit-document.ts#DocumentCommand` | PI-8 | 型。 |
@@ -543,8 +548,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HeldDocument` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#HeldDocument` | -- | interface HeldDocument |
 | `ImportCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ImportCall` | -- | type ImportCall<TChoice extends ImportRequest['choice']> = Omit< |
 | `PlanInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#PlanInput` | -- | interface PlanInput |
-| `PlanRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#PlanRefusal` | -- | type PlanRefusal = \| StampRefusal \| MomentRefusal \| { readonly step: 'WS-3'; readonly reason: 'refused'; readonly refusals: readonly Refusal[] } export type ... |
-| `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | -- | type Refusal = CommandRefusal \| InvariantRefusal |
+| `PlanRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#PlanRefusal` | -- | type PlanRefusal = \| StampRefusal \| MomentRefusal \| { readonly step: 'WS-3'; readonly reason: 'refused'; readonly refusals: readonly BatchRefusal[] } // Spec... |
+| `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | -- | type Refusal = RuleRefusal \| InvariantRefusal |
 | `replaceDocument` | entry | function | `src/use-case/apply-document-change/apply-document-change.ts#replaceDocument` | PI-8 | `non-pure`。 |
 | `ReplacementCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementCall` | -- | type ReplacementCall = \| { readonly row: 'RD-1'; readonly writer?: string } \| { readonly row: 'RD-2'; readonly writer?: string } \| |
 | `ReplacementInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementInput` | -- | interface ReplacementInput |
@@ -574,6 +579,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `baseTimeZonesAfterChange` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseTimeZonesAfterChange` | -- | function baseTimeZonesAfterChange(held: BaseTimeZones, chosenRegion: string, chosenWay: BaseChangeWay): BaseTimeZones |
 | `CalendarCommand` | entry | type | `src/use-case/edit-document/edit-calendar.ts#CalendarCommand` | -- | type CalendarCommand = \| |
 | `CommandRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#CommandRefusal` | -- | interface CommandRefusal |
+| `commandRefusalOf` | entry | function | `src/use-case/edit-document/edit-document.ts#commandRefusalOf` | -- | function commandRefusalOf(refusal: Refusal, commandIndex: number, commandType: string): CommandRefusal |
+| `CommandRefusalReason` | entry | type | `src/use-case/edit-document/edit-document.ts#CommandRefusalReason` | -- | type CommandRefusalReason = \| 'commandRefused' \| 'malformedRequest' \| 'notDrawnYet' \| 'documentInvalid' \| 'duplicateKey' \| 'danglingReference' \| 'taskParentC... |
 | `confirmationOwedBy` | entry | function | `src/use-case/edit-document/deletion-confirmations.ts#confirmationOwedBy` | PI-9 | 削除の書き込みの束が 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6` |
 | `CycledPlanActual` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycledPlanActual` | -- | interface CycledPlanActual |
 | `CycleSurroundings` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycleSurroundings` | -- | interface CycleSurroundings |
@@ -602,7 +609,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `InvariantRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#InvariantRefusal` | PI-9 | 型。 |
 | `InvariantRow` | entry | type | `src/use-case/edit-document/edit-document.ts#InvariantRow` | PI-9 | 型。 |
 | `isRefusedHyperlinkAddress` | entry | function | `src/use-case/edit-document/edit-document.ts#isRefusedHyperlinkAddress` | -- | function isRefusedHyperlinkAddress(address: string): boolean |
-| `levelZeroWritesFor` | entry | function | `src/use-case/edit-document/task-group-folding.ts#levelZeroWritesFor` | PI-9 | 同じ出来事が書き換える段 0 の値 `levelZeroTreeState` を求める |
+| `isSameValue` | entry | function | `src/use-case/edit-document/edit-document.ts#isSameValue` | -- | function isSameValue(left: unknown, right: unknown): boolean |
 | `listsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#listsOf` | -- | function listsOf(data: ScheduleData): ScheduleLists |
 | `MilestoneShape` | entry | type | `src/use-case/edit-document/edit-task.ts#MilestoneShape` | -- | type MilestoneShape = NonNullable<TaskStyle['milestoneShape']> |
 | `NOT_STORED_ZOOM_BOUNDS` | entry | const | `src/use-case/edit-document/edit-document.ts#NOT_STORED_ZOOM_BOUNDS` | -- | const NOT_STORED_ZOOM_BOUNDS: |
@@ -610,12 +617,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressStatusPlacement` | entry | type | `src/use-case/edit-document/edit-task.ts#ProgressStatusPlacement` | -- | type ProgressStatusPlacement = Omit<TaskCommandOf<'setTaskProgressStatus'>, 'type' \| 'taskUid'> |
 | `ProjectCommand` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectCommand` | -- | type ProjectCommand = \| |
 | `ProjectProfileFields` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectProfileFields` | -- | type ProjectProfileFields = EditProjectSet |
+| `reasonOfInvariant` | entry | function | `src/use-case/edit-document/edit-document.ts#reasonOfInvariant` | -- | function reasonOfInvariant(rule: InvariantRow): CommandRefusalReason |
 | `recountedPercentComplete` | entry | function | `src/use-case/edit-document/percent-complete.ts#recountedPercentComplete` | PI-9 | 文書の全 `Task` の完了率を日付から数え直し、値が変わった `Task` の uid を答える（`FR-012`）。 |
 | `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | PI-9 | 型。 |
 | `refused` | entry | function | `src/use-case/edit-document/edit-document.ts#refusedEdit` | -- | function refusedEdit(refusals: readonly Refusal[]): EditResult |
 | `refusedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#refusedEdit` | -- | function refusedEdit(refusals: readonly Refusal[]): EditResult |
-| `reject` | entry | function | `src/use-case/edit-document/edit-document.ts#reject` | -- | function reject( command: string, rule: string, what: string, reasonCategory?: CommandRefusal['reasonCategory'], ): Refusal |
+| `reject` | entry | function | `src/use-case/edit-document/edit-document.ts#reject` | -- | function reject( command: string, rule: string, what: string, reasonCategory?: RuleRefusal['reasonCategory'], ): Refusal |
 | `ResourceCommand` | entry | type | `src/use-case/edit-document/edit-resource.ts#ResourceCommand` | -- | type ResourceCommand = \| { readonly type: 'createResource'; readonly name: NonNullable<Resource['name']> } \| |
+| `RuleRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#RuleRefusal` | -- | interface RuleRefusal |
 | `ScheduleDataParts` | entry | type | `src/use-case/edit-document/edit-document.ts#ScheduleDataParts` | -- | type ScheduleDataParts = { readonly [K in keyof ScheduleData]?: ScheduleData[K] \| undefined } |
 | `ScheduleLists` | entry | interface | `src/use-case/edit-document/edit-document.ts#ScheduleLists` | -- | interface ScheduleLists |
 | `searchJumpCommands` | entry | function | `src/use-case/edit-document/search-jump.ts#searchJumpCommands` | PI-9 | 飛ぶ書き込み（`searchJumpWrites` の答え）を、1 つの変更として当てる命令の並びにする。 |
@@ -629,8 +638,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `setGroupsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#setGroupsOf` | -- | function setGroupsOf<S>() |
 | `SettingsLimits` | entry | interface | `src/use-case/edit-document/edit-document-settings.ts#SettingsLimits` | PI-9 | 型。 |
 | `settingsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#settingsOf` | -- | function settingsOf(document: Document): DocumentSettings |
-| `ShowModeEvent` | entry | type | `src/use-case/edit-document/task-group-folding.ts#ShowModeEvent` | -- | type ShowModeEvent = TreeStateEvent |
-| `showModeWritesFor` | entry | function | `src/use-case/edit-document/task-group-folding.ts#showModeWritesFor` | -- | function showModeWritesFor(_data: ScheduleData, _event: ShowModeEvent): readonly DocumentCommand[] |
+| `ShowModeEvent` | entry | type | `src/use-case/edit-document/task-group-folding.ts#ShowModeEvent` | -- | type ShowModeEvent = \| { readonly type: 'expandOneLevelPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] } \| { readonly type: 'expandBe... |
+| `showModeWritesFor` | entry | function | `src/use-case/edit-document/task-group-folding.ts#showModeWritesFor` | -- | function showModeWritesFor(data: ScheduleData, event: ShowModeEvent): readonly DocumentCommand[] |
 | `shownTasksRevealWrites` | entry | function | `src/use-case/edit-document/search-jump.ts#shownTasksRevealWrites` | PI-9 | 日程抽出しているあいだに表示の列で「表示」にしたタスクのタスクグループと祖先を展開する書き込み（`FR-151` の 表 T-353 の `TV-6`、表 T-332 の `SJ-2`）。 |
 | `TABLE_WINDOW_NAMES` | entry | const | `src/use-case/edit-document/edit-document-settings.ts#TABLE_WINDOW_NAMES` | -- | const TABLE_WINDOW_NAMES: readonly TableWindowName[] = (Object.keys(TABLE_WINDOW_RANKS) as TableWindowName[]).sort( |
 | `TableWindow` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#TableWindow` | -- | type TableWindow = TaskTableWindow \| ResourceTableWindow |
@@ -669,7 +678,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditProjectSet` | file only | interface | `src/use-case/edit-document/edit-project.ts#EditProjectSet` | -- | interface EditProjectSet |
 | `isAcceptedDay` | file only | function | `src/use-case/edit-document/edit-project.ts#isAcceptedDay` | -- | function isAcceptedDay(day: CalendarDay): boolean |
 | `isInsideWorkingTime` | file only | function | `src/use-case/edit-document/edit-project.ts#isInsideWorkingTime` | -- | function isInsideWorkingTime(spansOf: SpansOfSerial, instant: number, side: 'start' \| 'finish'): boolean |
-| `isSameValue` | file only | function | `src/use-case/edit-document/edit-project.ts#isSameValue` | -- | function isSameValue(left: unknown, right: unknown): boolean |
 | `EditResourceClear` | file only | type | `src/use-case/edit-document/edit-resource.ts#EditResourceClear` | -- | type EditResourceClear = '/name' |
 | `EditResourceSet` | file only | interface | `src/use-case/edit-document/edit-resource.ts#EditResourceSet` | -- | interface EditResourceSet |
 | `depthOf` | file only | function | `src/use-case/edit-document/edit-task-group.ts#depthOf` | -- | function depthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number |
@@ -687,7 +695,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditTaskStyleClear` | file only | type | `src/use-case/edit-document/edit-task.ts#EditTaskStyleClear` | -- | type EditTaskStyleClear = '/fill' \| '/stroke' |
 | `EditTaskStyleSet` | file only | interface | `src/use-case/edit-document/edit-task.ts#EditTaskStyleSet` | -- | interface EditTaskStyleSet |
 | `isMilestone` | file only | function | `src/use-case/edit-document/edit-task.ts#isMilestone` | -- | function isMilestone(task: Task): boolean |
-| `isSameRecord` | file only | function | `src/use-case/edit-document/edit-task.ts#isSameRecord` | -- | function isSameRecord<T extends object>(a: T, b: T): boolean |
 | `PasteLanding` | file only | interface | `src/use-case/edit-document/edit-task.ts#PasteLanding` | -- | interface PasteLanding |
 | `planDateRefusals` | file only | function | `src/use-case/edit-document/edit-task.ts#planDateRefusals` | -- | function planDateRefusals(row: string, start: string, finish: string): readonly Refusal[] |
 | `repriced` | file only | function | `src/use-case/edit-document/percent-complete.ts#repriced` | -- | function repriced(within: WorkingCalendar, task: Task): Task |
@@ -699,17 +706,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `editTaskStyle` | file only | function | `src/use-case/edit-document/task-appearance.ts#editTaskStyle` | -- | function editTaskStyle(document: Document, command: TaskCommandOf<'editTaskStyle'>, task: Task): EditResult |
 | `slopeRefusals` | file only | function | `src/use-case/edit-document/task-appearance.ts#slopeRefusals` | -- | function slopeRefusals(row: string, task: Task): readonly Refusal[] |
 | `createTask` | file only | function | `src/use-case/edit-document/task-create.ts#createTask` | -- | function createTask( document: Document, command: TaskCommandOf<'createTask'>, within: WorkingCalendar, ): EditResult |
+| `levelZeroWritesFor` | file only | function | `src/use-case/edit-document/task-group-folding.ts#levelZeroWritesFor` | -- | function levelZeroWritesFor(_settings: DocumentSettings, _event: ShowModeEvent): readonly DocumentSettingsCommand[] |
 | `setTaskGroupShowMode` | file only | function | `src/use-case/edit-document/task-group-folding.ts#setTaskGroupShowMode` | -- | function setTaskGroupShowMode( document: Document, command: TaskGroupCommandOf<'setTaskGroupShowMode'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `setTaskGroupShowModesToAutomaticExceptHidden` | file only | function | `src/use-case/edit-document/task-group-folding.ts#setTaskGroupShowModesToAutomaticExceptHidden` | -- | function setTaskGroupShowModesToAutomaticExceptHidden(document: Document): EditResult |
-| `treeStateCellOf` | file only | function | `src/use-case/edit-document/task-group-folding.ts#treeStateCellOf` | -- | function treeStateCellOf( state: TreeStateKey, event: ShowModeEvent, input: TreeStateGuardInput, ): TreeStateTransition \| undefined |
-| `TreeStateEffectName` | file only | type | `src/use-case/edit-document/task-group-folding.ts#TreeStateEffectName` | -- | type TreeStateEffectName = \| 'writeLevelZeroCollapsed' \| 'writeLevelZeroAuto' export type TreeStateGuardName = \| 'isBelowPressedTaskGroup' \| 'isChildOfPresse... |
-| `TreeStateEvent` | file only | type | `src/use-case/edit-document/task-group-folding.ts#TreeStateEvent` | -- | type TreeStateEvent = \| { readonly type: 'oneLevelOpenPressed'; readonly pressedRowId: TreeStateEventCarried['pressedRowId'] } \| { readonly type: 'allBelowOp... |
-| `TreeStateEventCarried` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#TreeStateEventCarried` | -- | interface TreeStateEventCarried |
-| `TreeStateGuardInput` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#TreeStateGuardInput` | -- | interface TreeStateGuardInput |
-| `TreeStateGuardName` | file only | type | `src/use-case/edit-document/task-group-folding.ts#TreeStateGuardName` | -- | type TreeStateGuardName = \| 'isBelowPressedTaskGroup' \| 'isChildOfPressedTaskGroup' \| 'isLeafTaskGroup' \| 'isLevelZeroCollapsed' \| 'isPressedTaskGroup' \| 'is... |
-| `TreeStateKey` | file only | type | `src/use-case/edit-document/task-group-folding.ts#TreeStateKey` | -- | type TreeStateKey = \| 'taskGroupTree' \| 'treeStateMachine.auto' \| 'treeStateMachine.collapsed' \| 'treeStateMachine.expanded' \| 'treeStateMachine.temporarilyE... |
-| `TreeStateRow` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#TreeStateRow` | -- | interface TreeStateRow |
-| `TreeStateTransition` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#TreeStateTransition` | -- | interface TreeStateTransition |
+| `ShowModeEffectName` | file only | type | `src/use-case/edit-document/task-group-folding.ts#ShowModeEffectName` | -- | type ShowModeEffectName = never |
+| `ShowModeEventCarried` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#ShowModeEventCarried` | -- | interface ShowModeEventCarried |
+| `ShowModeGuardName` | file only | type | `src/use-case/edit-document/task-group-folding.ts#ShowModeGuardName` | -- | type ShowModeGuardName = \| 'isAtOrBelowPressedTaskGroup' \| 'isBelowPressedTarget' \| 'isChildOfPressedTarget' \| 'isOnPathToPressedTaskGroup' \| 'isDroppedTaskG... |
+| `ShowModeKey` | file only | type | `src/use-case/edit-document/task-group-folding.ts#ShowModeKey` | -- | type ShowModeKey = \| 'taskGroupTree' \| 'showModeStateMachine.shown' \| 'showModeStateMachine.hidden' \| 'showModeStateMachine.automatic' \| 'showModeStateMachin... |
+| `ShowModePressedTarget` | file only | type | `src/use-case/edit-document/task-group-folding.ts#ShowModePressedTarget` | -- | type ShowModePressedTarget = \| { readonly type: 'root'; readonly taskGroupId?: undefined } \| { readonly type: 'taskGroup'; readonly taskGroupId: string } exp... |
+| `ShowModeTransition` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#ShowModeTransition` | -- | interface ShowModeTransition |
 | `editTaskGroupFields` | file only | function | `src/use-case/edit-document/task-group-look.ts#editTaskGroupFields` | -- | function editTaskGroupFields( document: Document, command: TaskGroupCommandOf<'editTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `createTaskGroup` | file only | function | `src/use-case/edit-document/task-group-naming.ts#createTaskGroup` | -- | function createTaskGroup( document: Document, command: TaskGroupCommandOf<'createTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `moveTaskGroup` | file only | function | `src/use-case/edit-document/task-group-order.ts#moveTaskGroup` | -- | function moveTaskGroup( document: Document, command: TaskGroupCommandOf<'moveTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
@@ -877,6 +882,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `fitWrites` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#fitWrites` | PI-18 | 全体表示（`IC-10`、`FR-055`）の 2 つの書き込みを、`FR-031` の順に答える。 |
 | `foldsOrNothing` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#foldsOrNothing` | -- | function foldsOrNothing( commands: readonly DocumentCommand[], situation: SpentEntranceSituation \| null, ): TranslatedInput |
 | `followingTravel` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#followingTravel` | -- | function followingTravel( at: PointerInput, press: PointerPress, ): { readonly dx: number; readonly dy: number } |
+| `grabScrollTopOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#grabScrollTopOf` | -- | function grabScrollTopOf(to: TaskGroupGrabScroll): StoredTopEdge \| null |
 | `GrabTaskGroup` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#GrabTaskGroup` | -- | type GrabTaskGroup = GrabArea |
 | `grabTaskGroupOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#grabTaskGroupOf` | -- | function grabTaskGroupOf(hit: Hit): GrabTaskGroup |
 | `guideCursorModeOfEntry` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#guideCursorModeOfEntry` | -- | function guideCursorModeOfEntry(entry: string): PressedGuideCursor \| null |
@@ -1349,7 +1355,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `standingNoticesIn` | file only | function | `src/framework/single-html-shell/frame-loop.ts#standingNoticesIn` | -- | function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] |
 | `startedDocumentOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#startedDocumentOf` | -- | function startedDocumentOf(emptyDocument: Document, created: string, scheduleDataTimeZone: string): Document |
 | `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = Extract< |
-| `themeHueDegreesOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#themeHueDegreesOf` | -- | function themeHueDegreesOf(name: DocumentSettings['themeHue']): number |
 | `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/frame-loop.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
@@ -2356,4 +2361,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `delayDiagnosisOf` | entry | function | `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
 
-Totals: 1197 name(s) leave through a public entry (541 of them published by table T-064), 889 more are exported by a file and not by its entry.
+Totals: 1206 name(s) leave through a public entry (540 of them published by table T-064), 885 more are exported by a file and not by its entry.

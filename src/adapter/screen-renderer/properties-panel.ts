@@ -1924,7 +1924,6 @@ type ReadOnlyShape =
   | 'topEdge'
   | 'count'
   | 'columns'
-  | 'treeState'
   | 'pixels'
   | 'stack'
   | 'sort'
@@ -2019,8 +2018,6 @@ const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
       { key: 'scrollDate', shape: 'leftEdge', namePart: 'viewLeftEdge' },
       { key: 'scrollTaskGroupId', shape: 'topEdge', namePart: 'viewTopEdge' },
       { key: 'pinnedTaskGroupIds', shape: 'count' },
-      // Temporary: CR-851 showMode: JDG-3662..3685, the row reads as automatic. Until: the showMode worker lands it.
-      { key: 'levelZeroTreeState', shape: 'treeState' },
     ],
   },
   {
@@ -2123,7 +2120,6 @@ const READ_ONLY_FORMATS: Readonly<Record<ReadOnlyShape, ReadOnlyFormat>> = {
   count: countOrNone('itemCount'),
   columns: (value, schedule, language, settings) =>
     countOrNone(lengthOf(value) === 1 ? 'columnCountOne' : 'columnCount')(value, schedule, language, settings),
-  treeState: (value, _schedule, language) => readOnlyWord(value === 'collapsed' ? 'collapsed' : 'expandedAuto', language),
   pixels: (value, _schedule, language) => counted('pixels', Number(value), language),
   stack: (value, _schedule, language) => readOnlyWord(value === 'topToBottom' ? 'stackDown' : 'stackUp', language),
   sort: (value, _schedule, language) => sortText(value, language),

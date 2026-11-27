@@ -442,7 +442,7 @@ function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, x: number, wi
                          reading: EndReading): SightedEnd | null {
   const shown = reading.inputs.layout.shownTaskUids
   const isFiltered = shown !== undefined && shown !== null && !shown.has(task.uid)
-  // Temporary: CR-851 showMode: no root fold suppresses these ends (JDG-3664). Until: the showMode seat checks EL-20.
+  // Why: the root holds no show mode, so a head Collapse Below leaves top-level hiddenUntilZoomIn ends, folded ones here.
   if (!(climb.isFolded || isFiltered)) return null
   const end = standingEndOf(task.uid, x, width, unhiddenYOf(own, reading))
   const foldedRowId = climb.isFolded ? own.id : null

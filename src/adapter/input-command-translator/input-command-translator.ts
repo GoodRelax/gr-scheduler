@@ -60,7 +60,9 @@ import {
   SETTINGS_DEFAULTS,
   isCanvasElementVisible,
   scrollPositionOf as storedScrollPositionOf,
+  storedTopEdgeOf,
   storedViewPlaceOf,
+  type StoredTopEdge,
   type CanvasElementKey,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
@@ -611,6 +613,13 @@ export function scrollPositionOf(anchor: ScrollAnchor): ScrollPosition {
     topEdgeTaskGroupId: anchor.scrollTaskGroupId,
     topEdgeTaskGroupFraction: anchor.scrollTaskGroupFraction,
   })
+}
+
+// Spec: HF-15, S-631
+// Why: the grab speaks this folder's anchor names; the stored place names its top edge in percent (CR-851).
+/** @purity pure */
+export function grabScrollTopOf(to: TaskGroupGrabScroll): StoredTopEdge | null {
+  return storedTopEdgeOf({ topEdgeTaskGroupId: to.scrollTaskGroupId, topEdgeTaskGroupFraction: to.scrollTaskGroupFraction })
 }
 
 /** @purity pure */

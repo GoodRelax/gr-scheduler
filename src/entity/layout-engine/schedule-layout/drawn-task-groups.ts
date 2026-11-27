@@ -70,8 +70,7 @@ const HIDING_SHOW_MODES: ReadonlySet<TaskGroup['showMode']> = new Set(['hidden',
 // Why: the one reading of a person's hide: the drawn task groups and the dependency ends both ask it (DFC-1221).
 // Why: a pin beats its own hide and every hide above it (CR-862), so one deep task group stays in view;
 // the pin draws only that task group, never its ancestors or children.
-// Temporary: CR-851 showMode: JDG-3673 (an ancestor's hide wins) and JDG-3664 (the root holds no value), written
-// here first. Until: the showMode seat checks this rule against JDG-3662..3685.
+// Why: else an ancestor's hide wins over the task group's own value, kept as written; the root holds no value.
 /** @purity pure */
 export function isDroppedByShowMode(group: TaskGroup, byId: ReadonlyMap<string, TaskGroup>, pinnedIds: ReadonlySet<string> = NO_PINS): boolean {
   if (pinnedIds.has(group.id)) return false

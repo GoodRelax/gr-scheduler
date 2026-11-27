@@ -22,6 +22,7 @@ import {
   type DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import type { ShowModeEvent } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import {
   CONSUMED_ELSEWHERE,
@@ -58,44 +59,78 @@ export function storedZoomOf(settings: DocumentSettings): { readonly x: number; 
   }
 }
 
+// Spec: FR-018, S-87, S-88
+// Why: until CR-853 lands its depth-first step (its I-4), a vertical zoom draws the depth its ratio reaches by the
+// S-87/S-88 thresholds, so a zoom carries that depth with its ratio; a stored depth stands until the next zoom.
+/** @purity pure */
+function depthReachedAt(zoomY: number): number {
+  return groupDepthLimit(drawnSettingsOf({ verticalZoom: { ratio: zoomY } }))
+}
+
 /** @purity pure */
 export function settingsAtZoom(settings: DocumentSettings, zoomX: number | null, zoomY: number | null): DocumentSettings {
   const atX = zoomX === null ? settings : { ...settings, dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE }
-  return zoomY === null ? atX : { ...atX, verticalZoom: { ...settings.verticalZoom, ratio: zoomY } }
+  if (zoomY === null) return atX
+  // Why: at the stored ratio the stored depth is the one drawn (JDG-3667); any other ratio reaches its own depth.
+  const isStoredRatio = zoomY === (settings.verticalZoom?.ratio ?? DEFAULT_VERTICAL_ZOOM)
+  const depth = isStoredRatio ? {} : { automaticallyShownDepth: depthReachedAt(zoomY) }
+  return { ...atX, verticalZoom: { ...settings.verticalZoom, ratio: zoomY, ...depth } }
 }
 
 /** @purity pure */
 export function zoomSetOf(zoomX: number, zoomY: number): DocumentCommand {
-  return { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: zoomY } } }
+  const verticalZoom = { ratio: zoomY, automaticallyShownDepth: depthReachedAt(zoomY) }
+  return { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom } }
 }
 
-// Spec: FR-031, FR-055, HF-8, CM-72, CM-86, T-328, IMPS-219, IMPS-220, IMPS-221, UN-17
+// Spec: FR-031, FR-055, HF-8, CM-72, T-328, IMPS-219, IMPS-220, IMPS-221, UN-17
 /** @purity pure */
 export function fitWrites(context: InputContext): readonly (readonly DocumentCommand[])[] {
-  // Temporary: CR-851 showMode: JDG-3667..3669 (fit depth, S-418 gone). Until: the showMode seat lands it.
   return [[fitCommand(context)], [{ type: 'setTaskGroupShowModesToAutomaticExceptHidden' }]]
 }
 
-// Spec: FR-031, FR-018, T-328, ZE-2, ZE-4, IMPS-222, IMPS-223
+const ZOOM_IN_ASKED: ShowModeEvent = { type: 'verticalZoomInRequested' }
+
+// Spec: T-328, MK-2, MK-4, IC-15, SK-16a, ZE-3, AT-153
+// Why: a vertical zoom-in turns every hiddenUntilZoomIn to automatic, at the end of the range too; an undo step of its own.
 /** @purity pure */
-function verticalZoomShrinkWrites(
-  context: InputContext,
-  zoom: readonly DocumentCommand[],
-): TranslatedInput {
-  return changedInOrder([
-    zoom,
-    // Temporary: CR-851 showMode: JDG-3662..3685. Until: the showMode seat lands it.
-    showModeWritesFor(context.document.scheduleData, { type: 'verticalZoomShrinkPressed' }),
-  ])
+function zoomInConversionWrites(context: InputContext): readonly DocumentCommand[] {
+  return showModeWritesFor(context.document.scheduleData, ZOOM_IN_ASKED)
 }
 
+/** @purity pure */
+function convertedForZoomIn(context: InputContext, conversion: readonly DocumentCommand[]): InputContext {
+  if (conversion.length === 0) return context
+  const scheduleData = scheduleAfterShowModeWrites(context.document.scheduleData, conversion)
+  return { ...context, document: { ...context.document, scheduleData } }
+}
+
+/** @purity pure */
+function scheduleAfterShowModeWrites(schedule: ScheduleData, writes: readonly DocumentCommand[]): ScheduleData {
+  const written = new Map(writes.flatMap((write) => (write.type === 'setTaskGroupShowMode' ? [[write.taskGroupId, write.showMode] as const] : [])))
+  if (written.size === 0 || schedule.taskGroups === undefined) return schedule
+  const taskGroups = schedule.taskGroups.map(/** @purity pure */ (one) => {
+    const showMode = written.get(one.id)
+    return showMode === undefined ? one : { ...one, showMode }
+  })
+  return { ...schedule, taskGroups }
+}
+
+// Spec: FR-031, FR-018, T-328, ZE-2, ZE-3, ZE-4, IMPS-222, IMPS-223
+// Why: a zoom-out writes no show mode (a hiddenUntilZoomIn stays hidden); a zoom-in writes its conversion first.
 /** @purity pure */
 export function zoomStepAnswer(
   context: InputContext,
   factor: number,
   zoom: readonly DocumentCommand[],
 ): TranslatedInput {
-  return factor < 1 ? verticalZoomShrinkWrites(context, zoom) : changed(zoom)
+  return zoomedAfter(factor > 1 ? zoomInConversionWrites(context) : [], factor, zoom)
+}
+
+/** @purity pure */
+function zoomedAfter(conversion: readonly DocumentCommand[], factor: number, zoom: readonly DocumentCommand[]): TranslatedInput {
+  if (conversion.length > 0) return changedInOrder([conversion, zoom])
+  return factor < 1 ? changedInOrder([zoom]) : changed(zoom)
 }
 
 // Spec: S-53, FR-016, IMPS-1459
@@ -207,14 +242,14 @@ export function verticalZoomAnswer(
   const on = zoomOnScreen(context)
   const drawnZoomY = on.y
   if (factor < 1 && isVerticalZoomAtLowerEnd(context, on)) {
-    const ended = verticalZoomShrinkWrites(context, [])
-    return { ...ended, verticalZoomEndShown: { end: 'min', zoomY: drawnZoomY } }
+    return { ...CONSUMED_ELSEWHERE, verticalZoomEndShown: { end: 'min', zoomY: drawnZoomY } }
   }
-  const stepped = verticalZoomStepOf(context, on, factor)
+  const conversion = factor > 1 ? zoomInConversionWrites(context) : []
+  const stepped = verticalZoomStepOf(convertedForZoomIn(context, conversion), on, factor)
   if (factor > 1 && stepped === drawnZoomY) {
-    return { ...CONSUMED_ELSEWHERE, verticalZoomEndShown: { end: 'max', zoomY: drawnZoomY } }
+    return { ...changedInOrder([conversion]), verticalZoomEndShown: { end: 'max', zoomY: drawnZoomY } }
   }
-  return zoomStepAnswer(context, factor, zoomWrites(context, null, stepped, pointerX, pointerY))
+  return zoomedAfter(conversion, factor, zoomWrites(context, null, stepped, pointerX, pointerY))
 }
 
 // Spec: FR-016, ZE-3, ZE-6, S-76, IMPS-1459
@@ -559,19 +594,11 @@ export function zoomWrites(
   ]
 }
 
-// Trap: setTaskGroupShowModesToAutomaticExceptHidden writes the same predicate; change both together.
+const FIT_ASKED: ShowModeEvent = { type: 'fitPressed' }
+
 /** @purity pure */
 function showModesReset(schedule: ScheduleData): ScheduleData {
-  const taskGroups = schedule.taskGroups
-  if (taskGroups === undefined) return schedule
-  return {
-    ...schedule,
-    taskGroups: taskGroups.map((one) =>
-      one.showMode === undefined || one.showMode === 'hidden' || one.showMode === 'automatic'
-        ? one
-        : { ...one, showMode: 'automatic' },
-    ),
-  }
+  return scheduleAfterShowModeWrites(schedule, showModeWritesFor(schedule, FIT_ASKED))
 }
 
 // Spec: FR-055, OP-10, IMPS-805
@@ -587,7 +614,7 @@ function datedSettings(context: InputContext): DocumentSettings {
 
 // Trap: keep the discard out of fitZoom: viewSettings in view-place.ts shares it; HF-8 forbids it at startup.
 // Trap: only the fit command passes the drawn filter (TV-1); fittedAsDrawn answers the zoom OP-10 drew, which knows no filter.
-// Spec: FR-055, HF-8, TV-1, S-418, IMPS-806
+// Spec: FR-055, HF-8, TV-1, IMPS-806
 /** @purity pure */
 function fittedNow(context: InputContext, shownTaskUids: ReadonlySet<number> | null = null) {
   return fitOf(context, showModesReset(context.document.scheduleData), datedSettings(context), shownTaskUids)

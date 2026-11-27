@@ -11,9 +11,8 @@ import {
 import type { TaskGroup } from '../../document-model/schedule/schedule'
 
 // Spec: FR-018, T-329, AT-153, IMPS-778, TD-6, TD-7, IMPS-1985
-// Why: read over rows TD-1 to TD-3 let through, so a shown task group never beats HF-7 or HR-6.
-// Temporary: CR-851 showMode: JDG-3662, JDG-3680 (a shown group and the path down to it stay drawn past the depth),
-// written here first. Until: the showMode seat checks this rule against JDG-3662..3685.
+// Why: read over rows TD-1 to TD-3 let through, so a shown task group never beats HF-7 or HR-6; a shown task group
+// and the path down to it stay drawn past the depth, and a pin alone keeps no path (it is no shown row of TD-2/TD-3).
 /** @purity pure */
 export function keptInViewByShowMode(unfoldedTaskGroups: readonly TaskGroup[]): ReadonlySet<string> {
   const byId = new Map(unfoldedTaskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))
@@ -28,9 +27,10 @@ export function keptInViewByShowMode(unfoldedTaskGroups: readonly TaskGroup[]): 
   return kept
 }
 
-// Spec: LC-2, FR-018, S-629
-// Temporary: CR-851 showMode: a stored automaticallyShownDepth wins (JDG-3665); without one the alpha rule over the
-// vertical ratio stands in for the Zoom to Fit choice of JDG-3669. Until: the showMode seat lands JDG-3667..3669.
+// Spec: LC-2, FR-018, S-629, S-87, S-88, FR-055
+// Why: a stored automaticallyShownDepth is drawn as stored (closed range, depth <= it); the opening and the fit
+// store the one Zoom to Fit picks (view-place.ts, fitZoom).
+// Why: with none stored, the depth the ratio reaches by the S-87/S-88 thresholds stands in (the fit lands there).
 /** @purity pure */
 export function groupDepthLimit(settings: DrawnSettings): number {
   const stored = automaticallyShownDepthOf(settings)

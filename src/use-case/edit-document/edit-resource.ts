@@ -15,9 +15,9 @@ import {
   setAndClearRefusal,
   setGroupsOf,
   withScheduleData,
+  isSameValue,
 } from './edit-document'
 import { documentWithTableWindowsKept } from './edit-document-settings'
-import { isSameValue } from './edit-project'
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, ResourceCommand).
@@ -127,7 +127,7 @@ function assignmentRefusals(document: Document, command: Extract<ResourceCommand
   }
   if (assignments.some((one) => one.taskUid === command.taskUid && one.resourceUid === command.resourceUid)) {
     const what = `task ${command.taskUid} already holds an assignment of resource ${command.resourceUid}`
-    refusals.push(reject('CM-44', 'FR-008', what))
+    refusals.push(reject('CM-44', 'FR-008', what, 'alreadyExists'))
   }
   return refusals
 }

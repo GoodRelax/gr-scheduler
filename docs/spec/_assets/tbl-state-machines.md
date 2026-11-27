@@ -58,10 +58,8 @@
 | `after(value)` | 同じ出来事の 1 段を終えた後の、そのステートマシンの運ぶ値（`<ステートマシン>.<運ぶ値>` を渡す）。その後の状態がその値を運ばなければ `null` | `FR-088` ・ `S-99g` |
 | `ancestors(taskGroupId)` | その `id` のタスクグループの親、親の親……と最上位までの `id` の並び（自身は含まない）。その `id` のタスクグループが無ければ空 | `HR-3` ・ `HR-1a` ・ `SJ-2` |
 | `calendarDraftRefusals(calendarDraft)` | 休日の設定の下書きが当てられない断りの並び（`WC-10` の 1 件 1 行）。`null` を受けると空 | `WC-10` ・ `WC-7` |
-| `childTaskGroups(taskGroupId)` | 親（`parentId`）がその `id` のタスクグループである、直下の子のタスクグループの並び | `HR-7` ・ `TD-6` |
 | `noticeDisplay(reason)` | 表 T-233 の、その理由の表示の仕方（`_source/notice-reasons.json` の `display`。`'hide'` は「出さない」、`'autoDismiss'` は「時間で消す」）。表に無い理由なら `null` | `FR-076` ・ `NT-2` |
 | `reasonsOf(standing)` | 立っている通知の並びの、1 枚ずつの理由（表 T-233 の行）の並び。`null` を受けると空 | `NT-8` ・ `NT-2` |
-| `setting(row)` | 設定の行（`_assets/tbl-settings.md` の `S-` 行）の、いま文書が持つ値 | `S-418` |
 | `wordsRow(reason)` | 表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」）。借りなければその理由自身 | `NT-3` ・ `FR-076` |
 | `wordsRowsOf(standing)` | 立っている通知の並びの、1 枚ずつの `wordsRow` の並び。`null` を受けると空 | `NT-3` |
 
@@ -80,7 +78,7 @@
 | RG-2 | `Esc` | 確定していないその場の編集 | `fieldEditStateMachine.editingField` | `IN-4` | 面が消費する（`IF-9`） |
 | RG-3 | `Esc` | 開いている面 | `confirmationStateMachine.questionAsked` ／ `openSurfaceStateMachine.open` | `IN-4` ・ `FR-070` | 同じ段の中は、問い → 面の順。問いか面が立っているあいだは `SK-19` の 2 段目を当てない（`FR-070`）。ヘルプはこの段に立たない —— 開いているウィンドウの段に立つ（`IN-4`） |
 | RG-4 | `Esc` | 進行中のドラッグ・引きかけの矢印 | `pointerPressStateMachine.changingDocument` ／ `pointerPressStateMachine.viewingDocument` | `IN-4` | — |
-| RG-16 | `Esc` | 開いているウィンドウ | `searchPanelDisplayStateMachine.shown.normal` ／ `searchPanelDisplayStateMachine.shown.maximized` ／ `helpDisplayStateMachine.shown.normal` ／ `helpDisplayStateMachine.shown.maximized` と、フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓はステートマシンを持たず、出ていて（`S-451`）最小化していないときに立つ。担当リストのウィンドウも同じ（`S-545`） | `IN-4` ・ `SV-14` ・ `HN-2` ・ `FR-152` ・ `RW-1` ・ `RO-1` | 1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索パネルは、列のフィルタが開いていればフィルタだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosticsReport` ・ `resourceList` |
+| RG-16 | `Esc` | 開いているウィンドウ | `searchPanelDisplayStateMachine.shown.normal` ／ `searchPanelDisplayStateMachine.shown.maximized` ／ `helpDisplayStateMachine.shown.normal` ／ `helpDisplayStateMachine.shown.maximized` と、フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓はステートマシンを持たず、出ていて（`S-451`）最小化していないときに立つ。担当リストのウィンドウも同じ（`S-545`） | `IN-4` ・ `SV-14` ・ `HN-2` ・ `FR-152` ・ `RW-1` ・ `RO-1` | 1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索パネルは、列のフィルタが開いていればフィルタだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList` |
 | RG-14 | `Esc` | プロパティパネル | `propertiesPanelContentStateMachine`（`hidden` 以外） | `IN-4` | 面ではない（`S-99g`、`S-99h`）。進行中のドラッグと開いているウィンドウの後に置く（`IN-4`）。番号は最後の次を採り、並びは表の上下が持つ。`escapePressed` の `rung` の語は `propertiesPanel` —— 開いている面（`RG-3`）の `surface` とは別の語 |
 | RG-5 | `Esc` | 構え | `armModeStateMachine.armed` | `IN-4` | — |
 | RG-6 | `Esc` | 選択 | `selectionStateMachine.objectsSelected` と、根の値 `chosenTaskGroups`（空でないとき）のどちらか —— タスクグループパネルのタスクグループだけを選んでいるときも立つ（`FR-085`） | `IN-4` ・ `FR-085` | 構えより前に置かない（`IN-4`） |
@@ -467,7 +465,7 @@
 | 出来事 | `untouched` | `drafted` |
 | --- | --- | --- |
 | `screen/baseTimeZoneChosen` | → `drafted` [`isOtherThanShownBase`（`event.isOtherThanShownBase`）]（いまの見せる基準と同じタイムゾーンを選んだときは移らない）<br>それ以外 → — | → 自己 [`isOtherThanShownBase`（`event.isOtherThanShownBase`）]（`chosenRegion` を書き換える）<br>→ `untouched` [not `isOtherThanShownBase`（`event.isOtherThanShownBase`）]（いまの見せる基準を選び直したので、下書きを捨てる） |
-| `screen/baseChangeEntryPressed` | — | → `untouched` / `issueBaseChangeCommand`（`keepGlobalTime` は `CM-95` を、`keepLocalTime` は `CM-94` と `CM-95`（`null`）を、1 回の書き込みで出す。確認を取らない） |
+| `screen/baseChangeEntryPressed` | — | → `untouched` / `issueBaseChangeCommand`（`keepGlobalTime` は `CM-111`（`editDocumentSettings`、見せる基準を変える）を、`keepLocalTime` は `CM-94` と `CM-111`（見せる基準を日程データのタイムゾーンへ戻す）を、1 回の書き込みで出す。確認を取らない） |
 | `screen/baseChangeCancelPressed` | — | → `untouched`（何も書かない） |
 | `screen/surfaceCloseAsked` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書の設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
 | `screen/escapePressed` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書の設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
@@ -1143,18 +1141,15 @@
 
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
-| `taskGroupTree/oneLevelOpenPressed` | 入力（タスクグループの 1 階層展開する操作子を押した。押しが何かを行うときだけ（`FR-029`））: `IC-90` ・ `HF-13` ・ `HR-7` | `pressedRowId`（押したタスクグループの id） | `treeStateMachine` |
-| `taskGroupTree/allBelowOpenPressed` | 入力（タスクグループの配下をすべて展開する操作子を押した。押しが何かを行うときだけ）: `IC-58` ・ `HF-2` ・ `HR-3` | `pressedRowId`（押したタスクグループの id） | `treeStateMachine` |
-| `taskGroupTree/hidePressed` | 入力（タスクグループの親に格納する操作子を押した）: `IC-59` ・ `HF-3` ・ `HR-6` | `pressedRowId`（押したタスクグループの id） | `treeStateMachine` |
-| `taskGroupTree/allBelowFoldPressed` | 入力（タスクグループの配下をすべて折りたたむ操作子を押した。押しが何かを行うときだけ）: `IC-77` ・ `HF-11` ・ `HR-4` | `pressedRowId`（押したタスクグループの id） | `treeStateMachine` |
-| `taskGroupTree/everyTaskGroupOpenPressed` | 入力（頭のすべて展開する操作子を押した。押しが何かを行うときだけ）: `IC-74` ・ `HF-10` ・ `HR-1` | — | 根 ・ `treeStateMachine` |
-| `taskGroupTree/everyTaskGroupFoldPressed` | 入力（頭のすべて折りたたむ操作子を押した。押しが何かを行うときだけ）: `IC-78` ・ `HF-12` ・ `HR-2` | — | 根 ・ `treeStateMachine` |
-| `taskGroupTree/topLevelOpenPressed` | 入力（頭の最も浅い段を 1 階層展開する操作子を押した。押しが何かを行うときだけ）: `IC-92` ・ `HF-16` | — | 根 ・ `treeStateMachine` |
-| `taskGroupTree/childTaskGroupAddPressed` | 入力（タスクグループの配下に足す操作子か、頭の最も浅い段へ足す操作子を押した）: `IC-91` ・ `HF-14` ・ `HR-8` ・ `IC-93` ・ `HF-17` | `pressedRowId`（押したタスクグループの id。頭の操作子（`IC-93`）では段 0 を押したので、どのタスクグループでもない。値は `null` とする） | 根 ・ `treeStateMachine` |
-| `taskGroupTree/fitPressed` | 入力（全体表示を求めた）: `IC-10` ・ `SK-18` ・ `FR-055` ・ `HF-8` | — | 根 ・ `treeStateMachine` |
-| `taskGroupTree/everyTaskGroupDeletePressed` | 入力（頭のすべてのタスクグループを消す操作子を押し、問い（`QN-10`）に消すと答えた）: `IC-106` ・ `HF-20` | — | 根 |
-| `taskGroupTree/verticalZoomShrinkPressed` | 入力（縦軸を縮める入力。縮める側の端で倍率を書き換えないとき（`ZE-2`）も送る。拡げる入力・日付の軸のズーム・`Agent API` の `setZoom` では送らない）: `MK-2` ・ `MK-4` ・ `IC-14` ・ `SK-16c` ・ `ZE-2` | — | `treeStateMachine` |
-| `taskGroupTree/taskGroupRevealAsked` | 入力（検索パネルの表の行を押して飛ぶ（`SJ-1`）か、`Agent API` の `focusTask`（`AM-16`）が飛ぶか、依存線の続きの印を押して折りたたんだタスクグループか格納したタスクグループの配下の端へ送る（`EL-21`）か、日程抽出しているあいだに表の行を「非表示」から「表示」にする（`FR-151` の 表 T-353 の `TV-6`）。⭐ 日程抽出することでは展開しない（同行））: `SJ-1` ・ `AM-16` ・ `EL-21` ・ `TV-6` | `revealedRowId`（飛ぶ先のタスクグループの id） | 根 ・ `treeStateMachine` |
+| `taskGroupTree/expandOneLevelPressed` | 入力（∨ 1 階層展開する操作子を押した（帯は `IC-90`、パネルの頭は `IC-92` で根を押したもの）。押しが何かを行うときだけ（`FR-029`））: `IC-90` ・ `IC-92` ・ `HF-13` ・ `HF-16` ・ `HR-7` | `pressedTarget`（押した物。帯のボタンでは `{ "type": "taskGroup", "taskGroupId": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ "type": "root" }`（根を `null` で表さない）） | `showModeStateMachine` |
+| `taskGroupTree/expandBelowPressed` | 入力（∨∨ 配下を展開する操作子を押した（帯は `IC-58`、パネルの頭は `IC-74` で根を押したもの）。押しが何かを行うときだけ）: `IC-58` ・ `IC-74` ・ `HF-2` ・ `HF-10` ・ `HR-3` ・ `HR-1` | `pressedTarget`（押した物。帯のボタンでは `{ "type": "taskGroup", "taskGroupId": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ "type": "root" }`（根を `null` で表さない）） | `showModeStateMachine` |
+| `taskGroupTree/collapseBelowPressed` | 入力（∧∧ 配下を折りたたむ操作子を押した（帯は `IC-77`、パネルの頭は `IC-78` で根を押したもの）。押しが何かを行うときだけ）: `IC-77` ・ `IC-78` ・ `HF-11` ・ `HF-12` ・ `HR-4` ・ `HR-2` | `pressedTarget`（押した物。帯のボタンでは `{ "type": "taskGroup", "taskGroupId": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ "type": "root" }`（根を `null` で表さない）） | `showModeStateMachine` |
+| `taskGroupTree/retractIntoParentPressed` | 入力（∧ 親へしまう操作子を押した。根には無いので、押した物はいつもタスクグループ）: `IC-59` ・ `HF-3` ・ `HR-6` | `pressedTarget`（押した物。帯のボタンでは `{ "type": "taskGroup", "taskGroupId": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ "type": "root" }`（根を `null` で表さない）） | `showModeStateMachine` |
+| `taskGroupTree/childTaskGroupAddPressed` | 入力（タスクグループの配下に足す操作子（`IC-91`）か、パネルの頭の足す操作子（`IC-93`、根を押したもの）を押した。足したタスクグループ自身の値（`shown`）は、立てる書き込み（`CM-26`）が持つ）: `IC-91` ・ `IC-93` ・ `HF-14` ・ `HF-17` ・ `HR-8` | `pressedTarget`（押した物。帯のボタンでは `{ "type": "taskGroup", "taskGroupId": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ "type": "root" }`（根を `null` で表さない）） | `showModeStateMachine` |
+| `taskGroupTree/taskGroupDropped` | 入力（タスクグループを掴んで離し、親か並びを変えた（`HF-15`））: `HF-15` ・ `CM-73` | `taskGroupId`（落としたタスクグループの id） ／ `isReparent`（親が変わったか（並びだけを変えたときは偽）） | `showModeStateMachine` |
+| `taskGroupTree/fitPressed` | 入力（全体表示を求めた。深さ（`automaticallyShownDepth`）と縦の比は、値を戻した後の木で全体表示が選ぶ）: `IC-10` ・ `SK-18` ・ `FR-055` ・ `HF-8` | — | `showModeStateMachine` |
+| `taskGroupTree/verticalZoomInRequested` | 入力（縦軸を拡げる入力。拡げる側の端で倍率を書き換えないとき（`ZE-3`）も送る。縮める入力・日付の軸だけのズーム・`Agent API` の `setZoom` では送らない）: `MK-2` ・ `MK-4` ・ `IC-15` ・ `SK-16a` ・ `ZE-3` | — | `showModeStateMachine` |
+| `taskGroupTree/taskGroupRevealAsked` | 入力（検索パネルの表の行を押して飛ぶ（`SJ-1`）か、`Agent API` の `focusTask`（`AM-16`）が飛ぶか、依存線の続きの印を押して隠れた配下の端へ送る（`EL-21`）か、日程抽出しているあいだに表の行を「非表示」から「表示」にする（`FR-151` の 表 T-353 の `TV-6`）。⭐ 日程抽出することでは見せない（同行）。⭐ 飛ぶ先がピン止めのため描かれていれば、この出来事を起こさない）: `SJ-1` ・ `AM-16` ・ `EL-21` ・ `TV-6` | `revealTargetId`（飛ぶ先のタスクグループの id） | `showModeStateMachine` |
 
 ### タスクグループの木のガード
 
@@ -1162,28 +1157,21 @@
 
 | ガード | 条件 | 根拠 |
 | --- | --- | --- |
-| `isBelowPressedTaskGroup` | `event.pressedRowId in ancestors(taskGroup.id)` | `HR-3` ・ `HR-4` ・ `HR-6` ・ `HR-1a` |
-| `isChildOfPressedTaskGroup` | `event.pressedRowId != null && taskGroup.parentId == event.pressedRowId` | `HR-7` ・ `HF-13` |
-| `isLeafTaskGroup` | `childTaskGroups(taskGroup.id).length == 0` | `TD-6` ・ `HR-3` |
-| `isLevelZeroCollapsed` | `setting('S-418') == 'collapsed'` | `S-418` ・ `HR-2` |
-| `isPressedTaskGroup` | `taskGroup.id == event.pressedRowId` | `HR-3` ・ `HR-4` ・ `HR-6` ・ `HR-7` ・ `HR-8` |
-| `isRevealedTaskGroupOrAncestor` | <code>taskGroup.id == event.revealedRowId &#124;&#124; taskGroup.id in ancestors(event.revealedRowId)</code> | `SJ-2` |
-| `isTopLevelTaskGroup` | `taskGroup.parentId == null` | `HF-16` ・ `HR-7` |
+| `isAtOrBelowPressedTaskGroup` | <code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; event.pressedTarget.taskGroupId in ancestors(taskGroup.id))</code> | `HR-6` ・ `HF-3` |
+| `isBelowPressedTarget` | <code>event.pressedTarget.type == 'root' &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; event.pressedTarget.taskGroupId in ancestors(taskGroup.id)</code> | `HR-3` ・ `HR-4` ・ `HF-10` ・ `HF-12` ・ `HR-1a` |
+| `isChildOfPressedTarget` | <code>event.pressedTarget.type == 'root' &amp;&amp; taskGroup.parentTaskGroupId == null &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; taskGroup.parentTaskGroupId == event.pressedTarget.taskGroupId</code> | `HR-7` ・ `HF-13` ・ `HF-16` |
+| `isOnPathToPressedTaskGroup` | <code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code> | `TD-2` ・ `TD-3` ・ `FR-098` ・ `HF-13` ・ `HF-14` |
+| `isDroppedTaskGroup` | `taskGroup.id == event.taskGroupId` | `HF-15` |
+| `isReparent` | `event.isReparent == true` | `HF-15` |
+| `isRevealTarget` | `taskGroup.id == event.revealTargetId` | `SJ-2` |
+| `isAncestorOfRevealTarget` | `taskGroup.id in ancestors(event.revealTargetId)` | `SJ-2` |
 
 ### 根 `taskGroupTree` の値
 
 運ぶ値: —。  
-根拠: `AT-153` ・ `S-418`。
+根拠: `AT-153`。
 
-| 出来事 | `taskGroupTree` |
-| --- | --- |
-| `taskGroupTree/everyTaskGroupFoldPressed` | → 自己 / `writeLevelZeroCollapsed`（段 0 を折りたたむ（`S-418` を `'collapsed'` に）。タスクグループの値と同じ束に入れる） |
-| `taskGroupTree/everyTaskGroupOpenPressed` | → 自己 [`isLevelZeroCollapsed`（`setting('S-418') == 'collapsed'`）] / `writeLevelZeroAuto`（段 0 を展開する（`S-418` を `'auto'` に）。タスクグループの値と同じ束に入れる）<br>それ以外 → — |
-| `taskGroupTree/topLevelOpenPressed` | → 自己 [`isLevelZeroCollapsed`（`setting('S-418') == 'collapsed'`）] / `writeLevelZeroAuto`（同上）<br>それ以外 → — |
-| `taskGroupTree/childTaskGroupAddPressed` | → 自己 [`isLevelZeroCollapsed`（`setting('S-418') == 'collapsed'`）] / `writeLevelZeroAuto`（同上。1 階層だけ展開し、タスクグループの値は変えない（`HF-17`））<br>それ以外 → — |
-| `taskGroupTree/fitPressed` | → 自己 [`isLevelZeroCollapsed`（`setting('S-418') == 'collapsed'`）] / `writeLevelZeroAuto`（同上）<br>それ以外 → — |
-| `taskGroupTree/everyTaskGroupDeletePressed` | → 自己 [`isLevelZeroCollapsed`（`setting('S-418') == 'collapsed'`）] / `writeLevelZeroAuto`（同上。消す書き込みと同じ束に入れる（`HF-20`））<br>それ以外 → — |
-| `taskGroupTree/taskGroupRevealAsked` | → 自己 [`isLevelZeroCollapsed`（`setting('S-418') == 'collapsed'`）] / `writeLevelZeroAuto`（段 0 を展開する（`S-418` を `'auto'` に）。タスクグループの値と同じ束に入れる）<br>それ以外 → — |
+根の運ぶ値だけを書き換える出来事は無い。
 
 **図 F-043 — タスクグループの木の状態遷移**
 
@@ -1192,28 +1180,25 @@
 行き先が運ぶ値で決まる升は選択の擬似状態（◇）で分ける。entry ／ exit は状態の箱の中に書く。  
 ⭐ 遷移の全数は 表 T-328 の状態遷移表が持つ。図と表はどちらも原稿から刷る。
 
-### ステートマシン `treeStateMachine`
+### ステートマシン `showModeStateMachine`
 
-[![treeStateMachine](fig-sm-treeStateMachine.svg)](fig-sm-treeStateMachine.svg)
+[![showModeStateMachine](fig-sm-showModeStateMachine.svg)](fig-sm-showModeStateMachine.svg)
 
-| 出来事 | `auto` | `collapsed` | `expanded` | `temporarilyExpanded` | `hidden` |
-| --- | --- | --- | --- | --- | --- |
-| `taskGroupTree/oneLevelOpenPressed` | → `expanded` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>それ以外 → — | → `expanded` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>それ以外 → — | — | → `expanded` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>それ以外 → — | → `collapsed` [`isChildOfPressedTaskGroup`（`event.pressedRowId != null && taskGroup.parentId == event.pressedRowId`）]<br>それ以外 → — |
-| `taskGroupTree/allBelowOpenPressed` | → `temporarilyExpanded` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>→ `temporarilyExpanded` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`） & not `isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）]<br>それ以外 → — | → `temporarilyExpanded` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>→ `temporarilyExpanded` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`） & not `isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）]<br>→ `auto` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`） & `isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）]<br>それ以外 → — | — | — | → `temporarilyExpanded` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`） & not `isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）]<br>→ `auto` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`） & `isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）]<br>それ以外 → — |
-| `taskGroupTree/hidePressed` | → `hidden` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>→ `collapsed` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`）]<br>それ以外 → — | → `hidden` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>それ以外 → — | → `hidden` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>→ `collapsed` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`）]<br>それ以外 → — | → `hidden` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>→ `collapsed` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`）]<br>それ以外 → — | — |
-| `taskGroupTree/allBelowFoldPressed` | → `collapsed` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>→ `collapsed` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`）]<br>それ以外 → — | — | → `collapsed` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>→ `collapsed` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`）]<br>それ以外 → — | → `collapsed` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>→ `collapsed` [`isBelowPressedTaskGroup`（`event.pressedRowId in ancestors(taskGroup.id)`）]<br>それ以外 → — | — |
-| `taskGroupTree/everyTaskGroupOpenPressed` | → `temporarilyExpanded` [not `isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）]<br>それ以外 → — | → `temporarilyExpanded` [not `isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）]<br>→ `auto` [`isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）] | — | — | → `temporarilyExpanded` [not `isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）]<br>→ `auto` [`isLeafTaskGroup`（`childTaskGroups(taskGroup.id).length == 0`）] |
-| `taskGroupTree/everyTaskGroupFoldPressed` | → `collapsed` | — | → `collapsed` | → `collapsed` | — |
-| `taskGroupTree/topLevelOpenPressed` | — | — | — | — | → `collapsed` [`isTopLevelTaskGroup`（`taskGroup.parentId == null`）]<br>それ以外 → — |
-| `taskGroupTree/childTaskGroupAddPressed` | → `temporarilyExpanded` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>それ以外 → — | → `temporarilyExpanded` [`isPressedTaskGroup`（`taskGroup.id == event.pressedRowId`）]<br>それ以外 → — | — | — | — |
-| `taskGroupTree/fitPressed` | — | → `auto` | → `auto` | → `auto` | — |
-| `taskGroupTree/verticalZoomShrinkPressed` | — | — | — | → `auto` | — |
-| `taskGroupTree/taskGroupRevealAsked` | → `expanded` [`isRevealedTaskGroupOrAncestor`（<code>taskGroup.id == event.revealedRowId &#124;&#124; taskGroup.id in ancestors(event.revealedRowId)</code>）]<br>それ以外 → — | → `expanded` [`isRevealedTaskGroupOrAncestor`（<code>taskGroup.id == event.revealedRowId &#124;&#124; taskGroup.id in ancestors(event.revealedRowId)</code>）]<br>それ以外 → — | — | → `expanded` [`isRevealedTaskGroupOrAncestor`（<code>taskGroup.id == event.revealedRowId &#124;&#124; taskGroup.id in ancestors(event.revealedRowId)</code>）]<br>それ以外 → — | → `expanded` [`isRevealedTaskGroupOrAncestor`（<code>taskGroup.id == event.revealedRowId &#124;&#124; taskGroup.id in ancestors(event.revealedRowId)</code>）]<br>それ以外 → — |
+| 出来事 | `shown` | `hidden` | `automatic` | `hiddenUntilZoomIn` |
+| --- | --- | --- | --- | --- |
+| `taskGroupTree/expandOneLevelPressed` | — | → `shown` [`isChildOfPressedTarget`（<code>event.pressedTarget.type == 'root' &amp;&amp; taskGroup.parentTaskGroupId == null &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; taskGroup.parentTaskGroupId == event.pressedTarget.taskGroupId</code>）]（押した物の子を出す。頭の ∨ では最上位のタスクグループが当たる）<br>→ `automatic` [`isOnPathToPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code>）]（押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段）<br>それ以外 → — | → `shown` [`isChildOfPressedTarget`（<code>event.pressedTarget.type == 'root' &amp;&amp; taskGroup.parentTaskGroupId == null &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; taskGroup.parentTaskGroupId == event.pressedTarget.taskGroupId</code>）]<br>それ以外 → — | → `shown` [`isChildOfPressedTarget`（<code>event.pressedTarget.type == 'root' &amp;&amp; taskGroup.parentTaskGroupId == null &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; taskGroup.parentTaskGroupId == event.pressedTarget.taskGroupId</code>）]<br>→ `automatic` [`isOnPathToPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code>）]（押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段）<br>それ以外 → — |
+| `taskGroupTree/expandBelowPressed` | — | → `shown` [`isBelowPressedTarget`（<code>event.pressedTarget.type == 'root' &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; event.pressedTarget.taskGroupId in ancestors(taskGroup.id)</code>）]（押した物の配下をすべて出す。頭の ∨∨ ではすべてのタスクグループが当たる）<br>→ `automatic` [`isOnPathToPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code>）]（押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段）<br>それ以外 → — | → `shown` [`isBelowPressedTarget`（<code>event.pressedTarget.type == 'root' &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; event.pressedTarget.taskGroupId in ancestors(taskGroup.id)</code>）]<br>それ以外 → — | → `shown` [`isBelowPressedTarget`（<code>event.pressedTarget.type == 'root' &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; event.pressedTarget.taskGroupId in ancestors(taskGroup.id)</code>）]<br>→ `automatic` [`isOnPathToPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code>）]（押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段）<br>それ以外 → — |
+| `taskGroupTree/collapseBelowPressed` | → `hiddenUntilZoomIn` [`isBelowPressedTarget`（<code>event.pressedTarget.type == 'root' &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; event.pressedTarget.taskGroupId in ancestors(taskGroup.id)</code>）]（押した物の配下を、次の縦のズームインまで隠す。`hidden` の帯には触れない。頭の ∧∧ では最上位も含めすべてが当たる）<br>それ以外 → — | — | → `hiddenUntilZoomIn` [`isBelowPressedTarget`（<code>event.pressedTarget.type == 'root' &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; event.pressedTarget.taskGroupId in ancestors(taskGroup.id)</code>）]<br>それ以外 → — | — |
+| `taskGroupTree/retractIntoParentPressed` | → `hidden` [`isAtOrBelowPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; event.pressedTarget.taskGroupId in ancestors(taskGroup.id))</code>）]（押したタスクグループと配下をしまう。縦のズームでも全体表示でも戻らない）<br>それ以外 → — | — | → `hidden` [`isAtOrBelowPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; event.pressedTarget.taskGroupId in ancestors(taskGroup.id))</code>）]<br>それ以外 → — | → `hidden` [`isAtOrBelowPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; event.pressedTarget.taskGroupId in ancestors(taskGroup.id))</code>）]<br>それ以外 → — |
+| `taskGroupTree/childTaskGroupAddPressed` | — | → `automatic` [`isOnPathToPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code>）]（押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段）<br>それ以外 → — | — | → `automatic` [`isOnPathToPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code>）]（押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段）<br>それ以外 → — |
+| `taskGroupTree/taskGroupDropped` | — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`）]（別の親へ落としたタスクグループは見える。兄弟と配下は値を保つ。並びだけを変えたときは値を変えない）<br>それ以外 → — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`）]<br>それ以外 → — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`）]<br>それ以外 → — |
+| `taskGroupTree/fitPressed` | → `automatic`（全体表示は `shown` と `hiddenUntilZoomIn` を `automatic` へ戻し、`hidden` は残す） | — | — | → `automatic` |
+| `taskGroupTree/verticalZoomInRequested` | — | — | — | → `automatic`（縦を拡げる入力で溶ける。範囲の端でも変わる。値が変われば取り消しの 1 段） |
+| `taskGroupTree/taskGroupRevealAsked` | — | → `shown` [`isRevealTarget`（`taskGroup.id == event.revealTargetId`）]（飛ぶ先のタスクグループを出す）<br>→ `automatic` [`isAncestorOfRevealTarget`（`taskGroup.id in ancestors(event.revealTargetId)`）]（飛ぶ先の道（祖先）の隠しを戻す。道の `automatic`・`shown` と兄弟には触れない）<br>それ以外 → — | → `shown` [`isRevealTarget`（`taskGroup.id == event.revealTargetId`）]<br>それ以外 → — | → `shown` [`isRevealTarget`（`taskGroup.id == event.revealTargetId`）]<br>→ `automatic` [`isAncestorOfRevealTarget`（`taskGroup.id in ancestors(event.revealTargetId)`）]<br>それ以外 → — |
 
-- `treeStateMachine.auto` —— 根拠 `AT-153` ・ `FR-018`
-- `treeStateMachine.collapsed` —— 根拠 `HR-4` ・ `HR-1a`
-- `treeStateMachine.expanded` —— 根拠 `HR-7` ・ `FR-018`
-- `treeStateMachine.temporarilyExpanded` —— 初期。根拠 `HR-3` ・ `HR-1` ・ `FR-018` ・ `AT-153` ・ `HF-14`
-- `treeStateMachine.hidden` —— 根拠 `HR-6`
+- `showModeStateMachine.shown` —— 根拠 `AT-153` ・ `HF-13`
+- `showModeStateMachine.hidden` —— 根拠 `AT-153` ・ `HF-3` ・ `HR-6`
+- `showModeStateMachine.automatic` —— 初期。根拠 `AT-153` ・ `FR-018`
+- `showModeStateMachine.hiddenUntilZoomIn` —— 根拠 `AT-153` ・ `HF-11` ・ `HR-4`
 
-表に無い出来事は `treeStateMachine` を変えない（同じ参照）。
+表に無い出来事は `showModeStateMachine` を変えない（同じ参照）。

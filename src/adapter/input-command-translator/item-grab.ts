@@ -281,7 +281,7 @@ function continuationSend(context: InputContext, item: Hit['item']): TranslatedI
 /** @purity pure */
 function farTaskGroupRevealWrites(context: InputContext, foldedRowId: string | null): readonly DocumentCommand[] {
   if (foldedRowId === null) return []
-  return treeWritesOf(context, { type: 'taskGroupRevealAsked', revealedRowId: foldedRowId })
+  return treeWritesOf(context, { type: 'taskGroupRevealAsked', revealTargetId: foldedRowId })
 }
 
 // Spec: EL-11, EL-12, FR-046, AM-16, OP-10

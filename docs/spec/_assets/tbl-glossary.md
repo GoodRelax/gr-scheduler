@@ -209,7 +209,7 @@
 | K-13 | 形状の縦幅 | `shapeHeightOf.rectangle` | 矩形 |
 | K-14 | 形状の縦幅 | `shapeHeightOf.chevron` | 矢羽根 |
 | K-15 | 形状の縦幅 | `shapeHeightOf.arrow` | 矢印 |
-| K-16 | 形状の縦幅 | `shapeHeightOf.endpointSpan` | ダンベル |
+| K-16 | 形状の縦幅 | `shapeHeightOf.dumbbell` | ダンベル |
 | K-17 | 形状の縦幅 | `shapeHeightOf.milestone` | マイルストーン |
 | K-18 | 依存線 | `dependencyWidth` | 依存線の太さ |
 | K-19 | 依存線 | `dependencyArrowLength` | 矢印の三角形の長さ |

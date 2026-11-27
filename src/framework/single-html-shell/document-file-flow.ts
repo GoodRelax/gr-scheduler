@@ -49,6 +49,7 @@ import {
   mspdiFromDocument,
   type ExchangeFormat,
   type FormatMismatch,
+  type WrittenVersions,
 } from '../../adapter/document-codec/document-codec'
 import {
   openDocumentFile,
@@ -215,9 +216,16 @@ function suggestedFileNameOf(project: Project, form: SaveFileForm): string {
 }
 
 // Spec: AT-140, FR-101, HS-11, IMPS-993
+// Why: the file names the shape this build writes, not the one it was read in (CR-851).
 /** @purity pure */
 function savedDocumentText(document: Document, savedAt: string): string {
-  return jsonFromDocument(documentStampedAt(document, savedAt))
+  return jsonFromDocument(documentStampedAt(document, savedAt), writtenVersions())
+}
+
+// Trap: read at call time; frame-loop.ts imports this unit, so its constant is not set while this unit loads.
+/** @purity pure */
+function writtenVersions(): WrittenVersions {
+  return { schemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION }
 }
 
 interface WriteMoment {
@@ -1210,7 +1218,7 @@ async function embeddedHtmlContent(
     hands.raiseNotice(SEAM_ABSENT_REASON, null)
     return null
   }
-  const made = await exportEmbeddedHtml(seam, written)
+  const made = await exportEmbeddedHtml(seam, written, writtenVersions())
   if (!made.ok) {
     hands.raiseNotice(NOTICE_REASON_OF_EMBEDDED_HTML_FAULT[made.fault.reason], null)
     return null

@@ -12,15 +12,23 @@ import type { TaskGroupCommandOf } from './edit-task-group'
 import { withTaskGroup } from './edit-task-group'
 import type { DocumentSettingsCommand } from './edit-document-settings'
 
-export interface TreeStateEventCarried {
-  // Why: the head's add (IC-93) presses level zero, which is no task group, so its event carries null.
-  readonly pressedRowId: string | null
-  readonly revealedRowId: string
+export type ShowModePressedTarget =
+  | { readonly type: 'root'; readonly taskGroupId?: undefined }
+  | { readonly type: 'taskGroup'; readonly taskGroupId: string }
+
+export interface ShowModeEventCarried {
+  readonly pressedTarget: ShowModePressedTarget
+  readonly taskGroupId: string
+  readonly isReparent: boolean
+  readonly revealTargetId: string
 }
 
 type ShowMode = NonNullable<TaskGroup['showMode']>
 
-// Why: a Record over the type, so a value added to AT-153 fails to compile here.
+const ROW_STATE_KEY_PREFIX = 'showModeStateMachine.'
+
+const ABSENT_SHOW_MODE: ShowMode = 'automatic'
+
 const SHOW_MODES: Readonly<Record<ShowMode, true>> = {
   shown: true,
   hidden: true,
@@ -28,32 +36,20 @@ const SHOW_MODES: Readonly<Record<ShowMode, true>> = {
   hiddenUntilZoomIn: true,
 }
 
-// Temporary: CR-851 showMode: JDG-3662..3685 turn table T-328 from the alpha tree states to showMode.
-// Until: state-machines.json holds showMode and the region below is regenerated.
-export type ShowModeEvent = TreeStateEvent
+type ShowModeEventValues = { readonly [carry in keyof ShowModeEventCarried]: ShowModeEventCarried[carry] | null }
 
-// Why: the row the generated guards read; the region still names the parent task group `parentId`.
-export interface TreeStateRow {
-  readonly id: string
-  readonly parentId: string | null
-}
-
-type TreeStateEventValues = { readonly [carry in keyof TreeStateEventCarried]: TreeStateEventCarried[carry] | null }
-
-// Why: one input for every judgment of table T-328 (SD-5), so a cell's guard is looked up by name; the
-// task group is null in a root cell (level zero), and a value the event does not carry is null.
-export interface TreeStateGuardInput {
-  readonly taskGroup: TreeStateRow | null
-  readonly event: TreeStateEventValues
+interface ShowModeGuardInput {
+  readonly taskGroup: TaskGroup | null
+  readonly event: ShowModeEventValues
   readonly ancestors: (taskGroupId: string | null | undefined) => readonly string[]
-  readonly childTaskGroups: (taskGroupId: string | null | undefined) => readonly TreeStateRow[]
-  readonly setting: (row: 'S-418') => string
 }
+
+type PressInput = Omit<ShowModeGuardInput, 'taskGroup'>
 
 // Trap: the guard is a name, "not name", or terms joined by " & " (the generator prints no other
 // form); a name this unit does not hold throws rather than reading as false and moving no task group.
 /** @purity pure */
-function isGuardHeld(guard: string | null, input: TreeStateGuardInput): boolean {
+function isGuardHeld(guard: string | null, input: ShowModeGuardInput): boolean {
   if (guard === null) return true
   return guard.split(' & ').every((term) =>
     term.startsWith('not ') ? !isNamedGuardHeld(term.slice('not '.length), input) : isNamedGuardHeld(term, input),
@@ -61,42 +57,42 @@ function isGuardHeld(guard: string | null, input: TreeStateGuardInput): boolean 
 }
 
 /** @purity pure */
-function isNamedGuardHeld(name: string, input: TreeStateGuardInput): boolean {
-  if (!isTreeStateGuardName(name)) throw new Error(`table T-328 names a guard this unit does not hold: ${name}`)
-  return TREE_STATE_GUARDS[name](input)
+function isNamedGuardHeld(name: string, input: ShowModeGuardInput): boolean {
+  if (!isShowModeGuardName(name)) throw new Error(`table T-328 names a guard this unit does not hold: ${name}`)
+  return SHOW_MODE_GUARDS[name](input)
 }
 
 /** @purity pure */
-function isTreeStateGuardName(name: string): name is TreeStateGuardName {
-  return Object.hasOwn(TREE_STATE_GUARDS, name)
+function isShowModeGuardName(name: string): name is ShowModeGuardName {
+  return Object.hasOwn(SHOW_MODE_GUARDS, name)
 }
 
-// Spec: T-328
-// Temporary: CR-851 showMode: unused until JDG-3662..3685 are implemented. Until: table T-328 holds showMode.
 /** @purity pure */
-export function treeStateCellOf(
-  state: TreeStateKey,
-  event: ShowModeEvent,
-  input: TreeStateGuardInput,
-): TreeStateTransition | undefined {
-  return TREE_STATE_TRANSITIONS.find(
-    (branch) => branch.state === state && branch.event === event.type && isGuardHeld(branch.guard, input),
-  )
+function eventValuesOf(event: ShowModeEvent): ShowModeEventValues {
+  return {
+    pressedTarget: 'pressedTarget' in event ? event.pressedTarget : null,
+    taskGroupId: 'taskGroupId' in event ? event.taskGroupId : null,
+    isReparent: 'isReparent' in event ? event.isReparent : null,
+    revealTargetId: 'revealTargetId' in event ? event.revealTargetId : null,
+  }
 }
 
-// Spec: T-328, FR-018, UN-14, IMPS-778, HR-1a
-// Temporary: CR-851 showMode: a stub writing nothing (JDG-3662..3685). Until: table T-328 holds showMode.
-// CR-851 merge: CR-862's unhide of a pinned task group's hiding ancestors on an open or add press waits for this stub.
+// Why: walks up with a step cap, so a parent cycle in a broken document cannot hang the press.
 /** @purity pure */
-export function showModeWritesFor(_data: ScheduleData, _event: ShowModeEvent): readonly DocumentCommand[] {
-  return []
+function ancestorsOf(taskGroupId: string | null | undefined, byId: ReadonlyMap<string, TaskGroup>): readonly string[] {
+  const found: string[] = []
+  let parentId = taskGroupId == null ? undefined : byId.get(taskGroupId)?.parentTaskGroupId
+  for (let steps = 0; parentId !== undefined && steps <= byId.size; steps++) {
+    found.push(parentId)
+    parentId = byId.get(parentId)?.parentTaskGroupId
+  }
+  return found
 }
 
-// Spec: T-328
-// Temporary: CR-851 showMode: the root holds no show mode (JDG-3664). Until: no caller asks for it.
 /** @purity pure */
-export function levelZeroWritesFor(_settings: DocumentSettings, _event: ShowModeEvent): readonly DocumentSettingsCommand[] {
-  return []
+function pressInputOf(taskGroups: readonly TaskGroup[], event: ShowModeEvent): PressInput {
+  const byId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))
+  return { event: eventValuesOf(event), ancestors: (taskGroupId) => ancestorsOf(taskGroupId, byId) }
 }
 
 /** @purity pure */
@@ -104,8 +100,47 @@ function isShowMode(value: string): value is ShowMode {
   return Object.hasOwn(SHOW_MODES, value)
 }
 
+/** @purity pure */
+function heldShowModeOf(taskGroup: TaskGroup): ShowMode {
+  return taskGroup.showMode ?? ABSENT_SHOW_MODE
+}
+
+// Spec: T-328, AT-153
+/** @purity pure */
+function nextShowModeOf(taskGroup: TaskGroup, event: ShowModeEvent, pressInput: PressInput): ShowMode {
+  const held = heldShowModeOf(taskGroup)
+  const state = `${ROW_STATE_KEY_PREFIX}${held}`
+  const input: ShowModeGuardInput = { ...pressInput, taskGroup }
+  const cell = SHOW_MODE_TRANSITIONS.find(
+    (branch) => branch.state === state && branch.event === event.type && isGuardHeld(branch.guard, input),
+  )
+  if (cell === undefined) return held
+  const next = cell.to.slice(ROW_STATE_KEY_PREFIX.length)
+  if (!isShowMode(next)) throw new Error(`table T-328 moves a task group to no AT-153 value: ${cell.to}`)
+  return next
+}
+
+// Spec: T-328, FR-018, UN-14, IMPS-778, HR-1a, TD-2, TD-3, FR-098
+/** @purity pure */
+export function showModeWritesFor(data: ScheduleData, event: ShowModeEvent): readonly DocumentCommand[] {
+  const taskGroups = listsOf(data).taskGroups
+  const pressInput = pressInputOf(taskGroups, event)
+  const writes: DocumentCommand[] = []
+  for (const taskGroup of taskGroups) {
+    const showMode = nextShowModeOf(taskGroup, event, pressInput)
+    if (showMode !== heldShowModeOf(taskGroup)) writes.push({ type: 'setTaskGroupShowMode', taskGroupId: taskGroup.id, showMode })
+  }
+  return writes
+}
+
+// Spec: T-328
+// Temporary: CR-851 showMode: the root holds no show mode (JDG-3664). Until: edit-document.ts stops re-exporting it.
+/** @purity pure */
+export function levelZeroWritesFor(_settings: DocumentSettings, _event: ShowModeEvent): readonly DocumentSettingsCommand[] {
+  return []
+}
+
 // Spec: CM-85, FR-004, AT-153
-// Why: one task group only; the task groups below keep their values.
 /** @purity pure */
 export function setTaskGroupShowMode(
   document: Document,
@@ -124,16 +159,16 @@ export function setTaskGroupShowMode(
   return edited(withTaskGroup(document, { ...taskGroup, showMode: command.showMode }))
 }
 
-// Spec: CM-72, HF-8
-// Why: shown and hiddenUntilZoomIn go back to automatic and hidden stays; an absent value already reads automatic.
+// Spec: CM-72, HF-8, T-328, FR-055
 /** @purity pure */
 export function setTaskGroupShowModesToAutomaticExceptHidden(document: Document): EditResult {
   const taskGroups = listsOf(document.scheduleData).taskGroups
-  const reset = taskGroups.map((taskGroup) =>
-    taskGroup.showMode === 'shown' || taskGroup.showMode === 'hiddenUntilZoomIn'
-      ? { ...taskGroup, showMode: 'automatic' as const }
-      : taskGroup,
-  )
+  const fit: ShowModeEvent = { type: 'fitPressed' }
+  const pressInput = pressInputOf(taskGroups, fit)
+  const reset = taskGroups.map(/** @purity pure */ (taskGroup) => {
+    const showMode = nextShowModeOf(taskGroup, fit, pressInput)
+    return showMode === heldShowModeOf(taskGroup) ? taskGroup : { ...taskGroup, showMode }
+  })
   if (reset.every((taskGroup, at) => taskGroup === taskGroups[at])) return edited(document)
   return edited(withScheduleData(document, { taskGroups: reset }))
 }
@@ -142,464 +177,289 @@ export function setTaskGroupShowModesToAutomaticExceptHidden(document: Document)
 // From docs/spec/_source/state-machines.json, region taskGroupTree (table T-328).
 // Rebuild: npm run gen (tools/generate_state_machine_types.py).
 
-export type TreeStateKey =
+export type ShowModeKey =
   | 'taskGroupTree'
-  | 'treeStateMachine.auto'
-  | 'treeStateMachine.collapsed'
-  | 'treeStateMachine.expanded'
-  | 'treeStateMachine.temporarilyExpanded'
-  | 'treeStateMachine.hidden'
+  | 'showModeStateMachine.shown'
+  | 'showModeStateMachine.hidden'
+  | 'showModeStateMachine.automatic'
+  | 'showModeStateMachine.hiddenUntilZoomIn'
 
-export type TreeStateEvent =
-  | { readonly type: 'oneLevelOpenPressed'; readonly pressedRowId: TreeStateEventCarried['pressedRowId'] }
-  | { readonly type: 'allBelowOpenPressed'; readonly pressedRowId: TreeStateEventCarried['pressedRowId'] }
-  | { readonly type: 'hidePressed'; readonly pressedRowId: TreeStateEventCarried['pressedRowId'] }
-  | { readonly type: 'allBelowFoldPressed'; readonly pressedRowId: TreeStateEventCarried['pressedRowId'] }
-  | { readonly type: 'everyTaskGroupOpenPressed' }
-  | { readonly type: 'everyTaskGroupFoldPressed' }
-  | { readonly type: 'topLevelOpenPressed' }
-  | { readonly type: 'childTaskGroupAddPressed'; readonly pressedRowId: TreeStateEventCarried['pressedRowId'] }
+export type ShowModeEvent =
+  | { readonly type: 'expandOneLevelPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] }
+  | { readonly type: 'expandBelowPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] }
+  | { readonly type: 'collapseBelowPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] }
+  | { readonly type: 'retractIntoParentPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] }
+  | { readonly type: 'childTaskGroupAddPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] }
+  | { readonly type: 'taskGroupDropped'; readonly taskGroupId: ShowModeEventCarried['taskGroupId']; readonly isReparent: ShowModeEventCarried['isReparent'] }
   | { readonly type: 'fitPressed' }
-  | { readonly type: 'everyTaskGroupDeletePressed' }
-  | { readonly type: 'verticalZoomShrinkPressed' }
-  | { readonly type: 'taskGroupRevealAsked'; readonly revealedRowId: TreeStateEventCarried['revealedRowId'] }
+  | { readonly type: 'verticalZoomInRequested' }
+  | { readonly type: 'taskGroupRevealAsked'; readonly revealTargetId: ShowModeEventCarried['revealTargetId'] }
 
-export type TreeStateEffectName =
-  | 'writeLevelZeroCollapsed'
-  | 'writeLevelZeroAuto'
+export type ShowModeEffectName = never
 
-export type TreeStateGuardName =
-  | 'isBelowPressedTaskGroup'
-  | 'isChildOfPressedTaskGroup'
-  | 'isLeafTaskGroup'
-  | 'isLevelZeroCollapsed'
-  | 'isPressedTaskGroup'
-  | 'isRevealedTaskGroupOrAncestor'
-  | 'isTopLevelTaskGroup'
+export type ShowModeGuardName =
+  | 'isAtOrBelowPressedTaskGroup'
+  | 'isBelowPressedTarget'
+  | 'isChildOfPressedTarget'
+  | 'isOnPathToPressedTaskGroup'
+  | 'isDroppedTaskGroup'
+  | 'isReparent'
+  | 'isRevealTarget'
+  | 'isAncestorOfRevealTarget'
 
-export interface TreeStateTransition {
-  readonly state: TreeStateKey
-  readonly event: TreeStateEvent['type']
+export interface ShowModeTransition {
+  readonly state: ShowModeKey
+  readonly event: ShowModeEvent['type']
   readonly guard: string | null
   readonly to: string
-  readonly effect: TreeStateEffectName | null
+  readonly effect: ShowModeEffectName | null
   readonly effectArgument: string | null
 }
 
-const TREE_STATE_GUARDS = {
-  isBelowPressedTaskGroup: ({ taskGroup, event, ancestors }: TreeStateGuardInput): boolean =>
-    (ancestors(taskGroup?.id) as readonly unknown[]).includes(event.pressedRowId),
-  isChildOfPressedTaskGroup: ({ taskGroup, event }: TreeStateGuardInput): boolean =>
-    (event.pressedRowId != null) && (taskGroup?.parentId === event.pressedRowId),
-  isLeafTaskGroup: ({ taskGroup, childTaskGroups }: TreeStateGuardInput): boolean =>
-    childTaskGroups(taskGroup?.id)?.length === 0,
-  isLevelZeroCollapsed: ({ setting }: TreeStateGuardInput): boolean => setting('S-418') === 'collapsed',
-  isPressedTaskGroup: ({ taskGroup, event }: TreeStateGuardInput): boolean =>
-    taskGroup?.id === event.pressedRowId,
-  isRevealedTaskGroupOrAncestor: ({ taskGroup, event, ancestors }: TreeStateGuardInput): boolean =>
-    taskGroup?.id === event.revealedRowId
-      || (ancestors(event.revealedRowId) as readonly unknown[]).includes(taskGroup?.id),
-  isTopLevelTaskGroup: ({ taskGroup }: TreeStateGuardInput): boolean => taskGroup?.parentId == null,
+const SHOW_MODE_GUARDS = {
+  isAtOrBelowPressedTaskGroup: ({ taskGroup, event, ancestors }: ShowModeGuardInput): boolean =>
+    event.pressedTarget?.type === 'taskGroup'
+      && ((taskGroup?.id === event.pressedTarget?.taskGroupId) || (ancestors(taskGroup?.id) as readonly unknown[]).includes(event.pressedTarget?.taskGroupId)),
+  isBelowPressedTarget: ({ taskGroup, event, ancestors }: ShowModeGuardInput): boolean =>
+    event.pressedTarget?.type === 'root'
+      || (event.pressedTarget?.type === 'taskGroup') && (ancestors(taskGroup?.id) as readonly unknown[]).includes(event.pressedTarget?.taskGroupId),
+  isChildOfPressedTarget: ({ taskGroup, event }: ShowModeGuardInput): boolean =>
+    (event.pressedTarget?.type === 'root') && (taskGroup?.parentTaskGroupId == null)
+      || (event.pressedTarget?.type === 'taskGroup') && (taskGroup?.parentTaskGroupId === event.pressedTarget?.taskGroupId),
+  isOnPathToPressedTaskGroup: ({ taskGroup, event, ancestors }: ShowModeGuardInput): boolean =>
+    event.pressedTarget?.type === 'taskGroup'
+      && ((taskGroup?.id === event.pressedTarget?.taskGroupId) || (ancestors(event.pressedTarget?.taskGroupId) as readonly unknown[]).includes(taskGroup?.id)),
+  isDroppedTaskGroup: ({ taskGroup, event }: ShowModeGuardInput): boolean =>
+    taskGroup?.id === event.taskGroupId,
+  isReparent: ({ event }: ShowModeGuardInput): boolean => event.isReparent === true,
+  isRevealTarget: ({ taskGroup, event }: ShowModeGuardInput): boolean =>
+    taskGroup?.id === event.revealTargetId,
+  isAncestorOfRevealTarget: ({ taskGroup, event, ancestors }: ShowModeGuardInput): boolean =>
+    (ancestors(event.revealTargetId) as readonly unknown[]).includes(taskGroup?.id),
 }
 
-const TREE_STATE_TRANSITIONS: readonly TreeStateTransition[] = [
+const SHOW_MODE_TRANSITIONS: readonly ShowModeTransition[] = [
   {
-    state: 'taskGroupTree',
-    event: 'everyTaskGroupFoldPressed',
-    guard: null,
-    to: 'taskGroupTree',
-    effect: 'writeLevelZeroCollapsed',
+    state: 'showModeStateMachine.hidden',
+    event: 'expandOneLevelPressed',
+    guard: 'isChildOfPressedTarget',
+    to: 'showModeStateMachine.shown',
+    effect: null,
     effectArgument: null,
   },
   {
-    state: 'taskGroupTree',
-    event: 'everyTaskGroupOpenPressed',
-    guard: 'isLevelZeroCollapsed',
-    to: 'taskGroupTree',
-    effect: 'writeLevelZeroAuto',
+    state: 'showModeStateMachine.hidden',
+    event: 'expandOneLevelPressed',
+    guard: 'isOnPathToPressedTaskGroup',
+    to: 'showModeStateMachine.automatic',
+    effect: null,
     effectArgument: null,
   },
   {
-    state: 'taskGroupTree',
-    event: 'topLevelOpenPressed',
-    guard: 'isLevelZeroCollapsed',
-    to: 'taskGroupTree',
-    effect: 'writeLevelZeroAuto',
+    state: 'showModeStateMachine.automatic',
+    event: 'expandOneLevelPressed',
+    guard: 'isChildOfPressedTarget',
+    to: 'showModeStateMachine.shown',
+    effect: null,
     effectArgument: null,
   },
   {
-    state: 'taskGroupTree',
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
+    event: 'expandOneLevelPressed',
+    guard: 'isChildOfPressedTarget',
+    to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
+    event: 'expandOneLevelPressed',
+    guard: 'isOnPathToPressedTaskGroup',
+    to: 'showModeStateMachine.automatic',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hidden',
+    event: 'expandBelowPressed',
+    guard: 'isBelowPressedTarget',
+    to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hidden',
+    event: 'expandBelowPressed',
+    guard: 'isOnPathToPressedTaskGroup',
+    to: 'showModeStateMachine.automatic',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.automatic',
+    event: 'expandBelowPressed',
+    guard: 'isBelowPressedTarget',
+    to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
+    event: 'expandBelowPressed',
+    guard: 'isBelowPressedTarget',
+    to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
+    event: 'expandBelowPressed',
+    guard: 'isOnPathToPressedTaskGroup',
+    to: 'showModeStateMachine.automatic',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.shown',
+    event: 'collapseBelowPressed',
+    guard: 'isBelowPressedTarget',
+    to: 'showModeStateMachine.hiddenUntilZoomIn',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.automatic',
+    event: 'collapseBelowPressed',
+    guard: 'isBelowPressedTarget',
+    to: 'showModeStateMachine.hiddenUntilZoomIn',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.shown',
+    event: 'retractIntoParentPressed',
+    guard: 'isAtOrBelowPressedTaskGroup',
+    to: 'showModeStateMachine.hidden',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.automatic',
+    event: 'retractIntoParentPressed',
+    guard: 'isAtOrBelowPressedTaskGroup',
+    to: 'showModeStateMachine.hidden',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
+    event: 'retractIntoParentPressed',
+    guard: 'isAtOrBelowPressedTaskGroup',
+    to: 'showModeStateMachine.hidden',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hidden',
     event: 'childTaskGroupAddPressed',
-    guard: 'isLevelZeroCollapsed',
-    to: 'taskGroupTree',
-    effect: 'writeLevelZeroAuto',
-    effectArgument: null,
-  },
-  {
-    state: 'taskGroupTree',
-    event: 'fitPressed',
-    guard: 'isLevelZeroCollapsed',
-    to: 'taskGroupTree',
-    effect: 'writeLevelZeroAuto',
-    effectArgument: null,
-  },
-  {
-    state: 'taskGroupTree',
-    event: 'everyTaskGroupDeletePressed',
-    guard: 'isLevelZeroCollapsed',
-    to: 'taskGroupTree',
-    effect: 'writeLevelZeroAuto',
-    effectArgument: null,
-  },
-  {
-    state: 'taskGroupTree',
-    event: 'taskGroupRevealAsked',
-    guard: 'isLevelZeroCollapsed',
-    to: 'taskGroupTree',
-    effect: 'writeLevelZeroAuto',
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'oneLevelOpenPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.expanded',
+    guard: 'isOnPathToPressedTaskGroup',
+    to: 'showModeStateMachine.automatic',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.collapsed',
-    event: 'oneLevelOpenPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.expanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.temporarilyExpanded',
-    event: 'oneLevelOpenPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.expanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.hidden',
-    event: 'oneLevelOpenPressed',
-    guard: 'isChildOfPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'allBelowOpenPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'allBelowOpenPressed',
-    guard: 'isBelowPressedTaskGroup & not isLeafTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.collapsed',
-    event: 'allBelowOpenPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.collapsed',
-    event: 'allBelowOpenPressed',
-    guard: 'isBelowPressedTaskGroup & not isLeafTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.collapsed',
-    event: 'allBelowOpenPressed',
-    guard: 'isBelowPressedTaskGroup & isLeafTaskGroup',
-    to: 'treeStateMachine.auto',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.hidden',
-    event: 'allBelowOpenPressed',
-    guard: 'isBelowPressedTaskGroup & not isLeafTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.hidden',
-    event: 'allBelowOpenPressed',
-    guard: 'isBelowPressedTaskGroup & isLeafTaskGroup',
-    to: 'treeStateMachine.auto',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'hidePressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.hidden',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'hidePressed',
-    guard: 'isBelowPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.collapsed',
-    event: 'hidePressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.hidden',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.expanded',
-    event: 'hidePressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.hidden',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.expanded',
-    event: 'hidePressed',
-    guard: 'isBelowPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.temporarilyExpanded',
-    event: 'hidePressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.hidden',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.temporarilyExpanded',
-    event: 'hidePressed',
-    guard: 'isBelowPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'allBelowFoldPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'allBelowFoldPressed',
-    guard: 'isBelowPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.expanded',
-    event: 'allBelowFoldPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.expanded',
-    event: 'allBelowFoldPressed',
-    guard: 'isBelowPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.temporarilyExpanded',
-    event: 'allBelowFoldPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.temporarilyExpanded',
-    event: 'allBelowFoldPressed',
-    guard: 'isBelowPressedTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'everyTaskGroupOpenPressed',
-    guard: 'not isLeafTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.collapsed',
-    event: 'everyTaskGroupOpenPressed',
-    guard: 'not isLeafTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.collapsed',
-    event: 'everyTaskGroupOpenPressed',
-    guard: 'isLeafTaskGroup',
-    to: 'treeStateMachine.auto',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.hidden',
-    event: 'everyTaskGroupOpenPressed',
-    guard: 'not isLeafTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.hidden',
-    event: 'everyTaskGroupOpenPressed',
-    guard: 'isLeafTaskGroup',
-    to: 'treeStateMachine.auto',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
-    event: 'everyTaskGroupFoldPressed',
-    guard: null,
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.expanded',
-    event: 'everyTaskGroupFoldPressed',
-    guard: null,
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.temporarilyExpanded',
-    event: 'everyTaskGroupFoldPressed',
-    guard: null,
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.hidden',
-    event: 'topLevelOpenPressed',
-    guard: 'isTopLevelTaskGroup',
-    to: 'treeStateMachine.collapsed',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
     event: 'childTaskGroupAddPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
+    guard: 'isOnPathToPressedTaskGroup',
+    to: 'showModeStateMachine.automatic',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.collapsed',
-    event: 'childTaskGroupAddPressed',
-    guard: 'isPressedTaskGroup',
-    to: 'treeStateMachine.temporarilyExpanded',
+    state: 'showModeStateMachine.hidden',
+    event: 'taskGroupDropped',
+    guard: 'isDroppedTaskGroup & isReparent',
+    to: 'showModeStateMachine.shown',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.collapsed',
+    state: 'showModeStateMachine.automatic',
+    event: 'taskGroupDropped',
+    guard: 'isDroppedTaskGroup & isReparent',
+    to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
+    event: 'taskGroupDropped',
+    guard: 'isDroppedTaskGroup & isReparent',
+    to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.shown',
     event: 'fitPressed',
     guard: null,
-    to: 'treeStateMachine.auto',
+    to: 'showModeStateMachine.automatic',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.expanded',
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
     event: 'fitPressed',
     guard: null,
-    to: 'treeStateMachine.auto',
+    to: 'showModeStateMachine.automatic',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.temporarilyExpanded',
-    event: 'fitPressed',
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
+    event: 'verticalZoomInRequested',
     guard: null,
-    to: 'treeStateMachine.auto',
+    to: 'showModeStateMachine.automatic',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.temporarilyExpanded',
-    event: 'verticalZoomShrinkPressed',
-    guard: null,
-    to: 'treeStateMachine.auto',
-    effect: null,
-    effectArgument: null,
-  },
-  {
-    state: 'treeStateMachine.auto',
+    state: 'showModeStateMachine.hidden',
     event: 'taskGroupRevealAsked',
-    guard: 'isRevealedTaskGroupOrAncestor',
-    to: 'treeStateMachine.expanded',
+    guard: 'isRevealTarget',
+    to: 'showModeStateMachine.shown',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.collapsed',
+    state: 'showModeStateMachine.hidden',
     event: 'taskGroupRevealAsked',
-    guard: 'isRevealedTaskGroupOrAncestor',
-    to: 'treeStateMachine.expanded',
+    guard: 'isAncestorOfRevealTarget',
+    to: 'showModeStateMachine.automatic',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.temporarilyExpanded',
+    state: 'showModeStateMachine.automatic',
     event: 'taskGroupRevealAsked',
-    guard: 'isRevealedTaskGroupOrAncestor',
-    to: 'treeStateMachine.expanded',
+    guard: 'isRevealTarget',
+    to: 'showModeStateMachine.shown',
     effect: null,
     effectArgument: null,
   },
   {
-    state: 'treeStateMachine.hidden',
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
     event: 'taskGroupRevealAsked',
-    guard: 'isRevealedTaskGroupOrAncestor',
-    to: 'treeStateMachine.expanded',
+    guard: 'isRevealTarget',
+    to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hiddenUntilZoomIn',
+    event: 'taskGroupRevealAsked',
+    guard: 'isAncestorOfRevealTarget',
+    to: 'showModeStateMachine.automatic',
     effect: null,
     effectArgument: null,
   },

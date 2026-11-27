@@ -27,8 +27,7 @@ import type {
 } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
 import type { EditReport, EditResult, Refusal } from './edit-document'
-import { acceptedEdit, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
-import { isSameValue } from './edit-project'
+import { acceptedEdit, isSameValue, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
 import { recountedPercentComplete } from './percent-complete'
 
 // <generated -- do not edit by hand>

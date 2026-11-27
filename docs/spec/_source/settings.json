@@ -6663,6 +6663,18 @@
      }
     },
     {
+     "id": "S-638",
+     "value": {
+      "ja": "変換の HTML をダウンロードする所の URL（`FR-073`）"
+     },
+     "default": {
+      "ja": "`https://goodrelax.github.io/gr-scheduler/download/#alpha-files`"
+     },
+     "note": {
+      "ja": "⭐ 版が古い文書（α の文書）を拒んだときの案内（表 T-233 の `RS-91`）が、語の `{converterUrl}` の場所へ本行を差し込む（`FR-073`）。⭐ 入手の頁（`S-350`）の中の、変換の HTML（`grs-json-alpha-to-beta-converter.html`）をダウンロードさせる節を指す（`_assets/design-mcp-relay.md` の 6 節）。⛔ 語・コード・試験にこの URL を書き写さない（`S-350` と同じ理由）。保存しない理由は `S-350` と同じである"
+     }
+    },
+    {
      "id": "S-459",
      "value": {
       "ja": "本ソフトウェアのリポジトリの URL（`FR-069`、`FR-051` の 表 T-349 の `BR-4`）"

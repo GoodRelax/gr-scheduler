@@ -25,8 +25,7 @@ import {
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
-  // Temporary: CR-851 behaviour: the use case still hands its alpha refusal as AV-22. Until: it declares AV-22.
-  type Refusal as CommandRefusal,
+  type BatchRefusal,
   type ReplaceOutcome,
   type ReplacementCall,
   type WriteMoment,
@@ -39,6 +38,9 @@ import {
   shownTasksRevealWrites,
   tableWindowEditOf,
   tableWindowOf,
+  commandRefusalOf,
+  reasonOfInvariant,
+  type CommandRefusal,
   type InvariantRefusal,
   type TableWindowName,
 } from '../../use-case/edit-document/edit-document'
@@ -837,6 +839,14 @@ function withPageFit(wiring: AgentApiWiring, commands: readonly DocumentCommand[
   return commands.flatMap((command) => (command.type === 'zoomToFit' ? fit : [command]))
 }
 
+// Spec: AV-22, AG-3
+// Trap: the index counts the batch as planned; withPageFit expands zoomToFit, so a later command is counted after the expansion.
+/** @purity pure */
+function commandRefusalsOf(refusals: readonly BatchRefusal[], commands: readonly DocumentCommand[]): readonly CommandRefusal[] {
+  return refusals.map((refusal) =>
+    commandRefusalOf(refusal, refusal.commandIndex, commands[refusal.commandIndex]?.type ?? refusal.command ?? ''))
+}
+
 // Spec: AG-5
 /** @purity non-pure */
 function writeThroughTheOnePath(
@@ -873,7 +883,7 @@ function writeThroughTheOnePath(
         reasonOfPlanRefusal(refusal),
         snapshot,
         `${refusal.step} refused it; the rule is ${ruleOfPlanRefusal(refusal)}`,
-        refusal.step === 'WS-3' ? refusal.refusals : [],
+        refusal.step === 'WS-3' ? commandRefusalsOf(refusal.refusals, commands) : [],
       ),
     }
   }
@@ -968,33 +978,9 @@ function mspdiOfSnapshot(snapshot: AgentSnapshot): string {
   return mspdiFromDocument(snapshot.document, snapshot.localReadAt).text
 }
 
-// Temporary: the IV rows mapped by refusal-reasons-map.tsv; others are documentInvalid. Until: T-220 names each.
-const REASON_OF_INVARIANT: Readonly<Record<string, RefusalReason>> = {
-  'IV-1': 'duplicateKey',
-  'IV-2': 'danglingReference',
-  'IV-3': 'danglingReference',
-  'IV-4': 'taskParentCycle',
-  'IV-5': 'taskGroupTreeTooDeep',
-  'IV-7': 'noCalendar',
-  'IV-9': 'fillAndStrokeBothInvisible',
-  'IV-10': 'finishBeforeStart',
-  'IV-11': 'slopeWithoutFinish',
-  'IV-12': 'slopeLongerThanTask',
-  'IV-14': 'unusableDate',
-  'IV-15': 'importOriginCountAhead',
-  'IV-16': 'outOfRange',
-  'IV-17': 'calendarWithoutWorkingDay',
-  'IV-18': 'taskGroupParentCycle',
-  'IV-19': 'lastTaskGroupBeforeFirst',
-  'IV-20': 'noTaskGroup',
-  'IV-21': 'finishBeforeStart',
-  'IV-22': 'milestoneShapeMismatch',
-  'IV-24': 'invalidWorkingTimes',
-}
-
 /** @purity pure */
 function documentFaultOf(refusal: InvariantRefusal): NonNullable<Refusal['documentFaults']>[number] {
-  return { jsonPointer: refusal.at, reason: REASON_OF_INVARIANT[refusal.rule] ?? 'documentInvalid', message: refusal.what }
+  return { jsonPointer: refusal.at, reason: reasonOfInvariant(refusal.rule), message: refusal.what }
 }
 
 /** @purity semi-pure-mutable */
@@ -1183,7 +1169,7 @@ async function exportEmbeddedHtmlOf(wiring: AgentApiWiring, snapshot: AgentSnaps
   if (seam === undefined) {
     return { isAccepted: false, refusal: notImplemented('exportEmbeddedHtml', snapshot, 'the wiring carries no AppShellSource') }
   }
-  const made = await DocumentCodec.exportEmbeddedHtml(seam, snapshot.documentAsWritten)
+  const made = await DocumentCodec.exportEmbeddedHtml(seam, snapshot.documentAsWritten, { schemaVersionUtc: wiring.schemaVersion })
   if (!made.ok) {
     const message = `could not assemble it (${made.fault.reason}): ${made.fault.what}`
     return { isAccepted: false, refusal: agentRefusal('exportEmbeddedHtml', 'embeddedHtmlFailed', snapshot, message, []) }
@@ -1296,7 +1282,10 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
 
     // Spec: AG-7
     /** @purity semi-pure-mutable */
-    exportJson: (): ExportOutcome<string> => ({ isAccepted: true, value: jsonFromDocument(source.readSnapshot().documentAsWritten) }),
+    exportJson: (): ExportOutcome<string> => ({
+      isAccepted: true,
+      value: jsonFromDocument(source.readSnapshot().documentAsWritten, { schemaVersionUtc: wiring.schemaVersion }),
+    }),
 
     /** @purity semi-pure-mutable */
     exportMspdi: (): ExportOutcome<string> => ({ isAccepted: true, value: mspdiOfSnapshot(source.readSnapshot()) }),

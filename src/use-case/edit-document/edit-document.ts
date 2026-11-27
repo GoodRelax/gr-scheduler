@@ -8,16 +8,17 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type {
-  Assignment,
-  BaselineTask,
-  Calendar,
-  CommentBox,
-  HighlightBox,
-  Resource,
-  ScheduleData,
-  Task,
-  TaskGroup,
+import {
+  COLUMN_SHAPES,
+  type Assignment,
+  type BaselineTask,
+  type Calendar,
+  type CommentBox,
+  type HighlightBox,
+  type Resource,
+  type ScheduleData,
+  type Task,
+  type TaskGroup,
 } from '../../entity/document-model/schedule/schedule'
 
 export type {
@@ -34,7 +35,7 @@ export { recountedPercentComplete } from './percent-complete'
 export type { TaskGroupCommand } from './edit-task-group'
 export { wbsSubtreesOf } from './edit-task-group'
 export { pastedUidsOf } from './task-paste'
-export { levelZeroWritesFor, showModeWritesFor } from './task-group-folding'
+export { showModeWritesFor } from './task-group-folding'
 export type { ShowModeEvent } from './task-group-folding'
 export { searchJumpCommands, searchJumpReachOf, searchJumpWrites, shownTasksRevealWrites } from './search-jump'
 export type { SearchJumpPlan, SearchJumpTarget, UnstoredZoom } from './search-jump'
@@ -91,13 +92,24 @@ export {
   editDocumentSettings,
 }
 
-export type Refusal = CommandRefusal | InvariantRefusal
+export type Refusal = RuleRefusal | InvariantRefusal
 
 // Spec: AG-9a, AV-4
-export interface CommandRefusal {
+// Why: the reason category names the AV-4 reason where one rule row refuses for more than one reason.
+export interface RuleRefusal {
   readonly command: string
   readonly rule: string
-  readonly reasonCategory?: 'bothEndsAreOneTask' | 'fieldSetAndCleared' | 'notImplemented' | 'hyperlinkSchemeNotAllowed'
+  readonly reasonCategory?:
+    | 'bothEndsAreOneTask'
+    | 'fieldSetAndCleared'
+    | 'notImplemented'
+    | 'hyperlinkSchemeNotAllowed'
+    | 'alreadyExists'
+    | 'alreadyStarted'
+    | 'taskWithoutDates'
+    | 'notFound'
+    | 'taskParentCycle'
+    | 'uidLimitReached'
   readonly what: string
 }
 
@@ -136,11 +148,134 @@ export function reject(
   command: string,
   rule: string,
   what: string,
-  reasonCategory?: CommandRefusal['reasonCategory'],
+  reasonCategory?: RuleRefusal['reasonCategory'],
 ): Refusal {
   return reasonCategory === undefined
     ? { command, rule, what }
     : { command, rule, reasonCategory, what }
+}
+
+// Spec: AV-4
+// Why: the AV-4 reasons a refused command or a document fault names: one namespace with the other refusals (JDG-3778).
+export type CommandRefusalReason =
+  | 'commandRefused'
+  | 'malformedRequest'
+  | 'notDrawnYet'
+  | 'documentInvalid'
+  | 'duplicateKey'
+  | 'danglingReference'
+  | 'taskParentCycle'
+  | 'taskGroupTreeTooDeep'
+  | 'noCalendar'
+  | 'fillAndStrokeBothInvisible'
+  | 'finishBeforeStart'
+  | 'lastDayBeforeFirstDay'
+  | 'slopeWithoutFinish'
+  | 'slopeLongerThanTask'
+  | 'unusableDate'
+  | 'importOriginCountAhead'
+  | 'outOfRange'
+  | 'calendarWithoutWorkingDay'
+  | 'taskGroupParentCycle'
+  | 'lastTaskGroupBeforeFirst'
+  | 'noTaskGroup'
+  | 'milestoneShapeMismatch'
+  | 'invalidWorkingTimes'
+  | 'taskWithoutDates'
+  | 'notFound'
+  | 'alreadyExists'
+  | 'hyperlinkSchemeNotAllowed'
+  | 'siblingListMismatch'
+  | 'pinLimitReached'
+  | 'uidLimitReached'
+  | 'newTaskGroupIdMissing'
+  | 'selfDependency'
+  | 'alreadyStarted'
+  | 'unknownCommand'
+  | 'notImplemented'
+  | 'fieldSetAndCleared'
+
+// Spec: AV-22, AG-3
+export interface CommandRefusal {
+  readonly commandIndex: number
+  readonly commandType: string
+  readonly jsonPointer?: string
+  readonly reason: CommandRefusalReason
+  readonly message: string
+  readonly sentName?: string
+  readonly replacementName?: string
+  readonly min?: number
+  readonly max?: number
+}
+
+// Temporary: the IV rows mapped by refusal-reasons-map.tsv; others are documentInvalid. Until: T-220 names each.
+const REASON_OF_INVARIANT: Readonly<Record<string, CommandRefusalReason>> = {
+  'IV-1': 'duplicateKey',
+  'IV-2': 'danglingReference',
+  'IV-3': 'danglingReference',
+  'IV-4': 'taskParentCycle',
+  'IV-5': 'taskGroupTreeTooDeep',
+  'IV-7': 'noCalendar',
+  'IV-9': 'fillAndStrokeBothInvisible',
+  'IV-10': 'finishBeforeStart',
+  'IV-11': 'slopeWithoutFinish',
+  'IV-12': 'slopeLongerThanTask',
+  'IV-14': 'unusableDate',
+  'IV-15': 'importOriginCountAhead',
+  'IV-16': 'outOfRange',
+  'IV-17': 'calendarWithoutWorkingDay',
+  'IV-18': 'taskGroupParentCycle',
+  'IV-19': 'lastTaskGroupBeforeFirst',
+  'IV-20': 'noTaskGroup',
+  'IV-21': 'finishBeforeStart',
+  'IV-22': 'milestoneShapeMismatch',
+  'IV-24': 'invalidWorkingTimes',
+}
+
+// Spec: AV-4
+/** @purity pure */
+export function reasonOfInvariant(rule: InvariantRow): CommandRefusalReason {
+  return REASON_OF_INVARIANT[rule] ?? 'documentInvalid'
+}
+
+// Temporary: the command rows of refusal-reasons-map.tsv, read from the rule a refusal names. Until: each refusal names its AV-4 reason.
+const REASON_OF_RULE: Readonly<Record<string, CommandRefusalReason>> = {
+  'IV-1': 'duplicateKey', 'IV-2': 'notFound', 'IV-9': 'fillAndStrokeBothInvisible', 'IV-11': 'slopeWithoutFinish',
+  'IV-12': 'slopeLongerThanTask', 'IV-14': 'unusableDate', 'IV-19': 'lastTaskGroupBeforeFirst',
+  'IV-21': 'finishBeforeStart', 'IV-24': 'invalidWorkingTimes',
+  'AT-110': 'notFound', 'AT-116': 'notFound', 'FR-004': 'notFound', 'FR-005': 'notFound', 'FR-007': 'notFound',
+  'FR-008': 'notFound', 'FR-009': 'notFound', 'FR-032': 'notFound', 'FR-042': 'notFound', 'FR-099': 'notFound',
+  'FR-155': 'notFound', 'FR-046': 'unusableDate', 'FR-159': 'unusableDate', 'PF-8': 'unusableDate',
+  'S-77': 'unusableDate', 'S-518': 'unusableDate', 'AT-113': 'unusableDate', 'AT-117': 'unusableDate',
+  'AT-118': 'lastDayBeforeFirstDay', 'S-73': 'outOfRange', 'S-487': 'outOfRange', 'AT-104': 'outOfRange',
+  'AT-59': 'outOfRange', 'AT-55': 'outOfRange', 'AT-163': 'outOfRange', 'AT-115': 'outOfRange', 'AT-17': 'outOfRange',
+  'AT-73': 'outOfRange', 'FD-7': 'outOfRange', 'FR-157': 'outOfRange', 'FR-016': 'outOfRange', 'FR-052': 'outOfRange',
+  'FR-012': 'finishBeforeStart', 'FX-1': 'finishBeforeStart', 'FR-083': 'milestoneShapeMismatch',
+  'HM-4': 'taskGroupParentCycle', 'HM-8': 'siblingListMismatch', 'HM-3a': 'taskGroupTreeTooDeep',
+  'FR-033': 'taskGroupTreeTooDeep', 'FR-085': 'taskGroupTreeTooDeep', 'FR-098': 'pinLimitReached',
+  'AT-51': 'newTaskGroupIdMissing', 'FR-011': 'taskWithoutDates', 'FR-043': 'alreadyStarted',
+  'FR-088': 'calendarWithoutWorkingDay', 'FR-055': 'notDrawnYet', 'T-108': 'unknownCommand',
+  'FR-035': 'malformedRequest', 'FR-078': 'malformedRequest', 'CV-1': 'malformedRequest', 'CV-9': 'malformedRequest',
+  'FR-019': 'malformedRequest', 'FR-156': 'malformedRequest', 'FR-151': 'malformedRequest',
+  'AT-165': 'malformedRequest', 'AT-166': 'malformedRequest', 'AT-167': 'malformedRequest', 'AT-223': 'malformedRequest',
+}
+
+// Spec: AV-4
+/** @purity pure */
+function reasonOfRuleRefusal(refusal: RuleRefusal): CommandRefusalReason {
+  const category = refusal.reasonCategory
+  if (category === 'bothEndsAreOneTask') return 'selfDependency'
+  return category ?? REASON_OF_RULE[refusal.rule] ?? 'commandRefused'
+}
+
+// Spec: AV-22, AG-3, JDG-3285
+// Why: the agent reads the reason and the place; the rule row stays inside GRS.
+/** @purity pure */
+export function commandRefusalOf(refusal: Refusal, commandIndex: number, commandType: string): CommandRefusal {
+  if (refusal.command === undefined) {
+    return { commandIndex, commandType, jsonPointer: refusal.at, reason: reasonOfInvariant(refusal.rule), message: refusal.what }
+  }
+  return { commandIndex, commandType, reason: reasonOfRuleRefusal(refusal), message: refusal.what }
 }
 
 // Why: deprecated aliases, kept until every caller uses acceptedEdit / refusedEdit.
@@ -282,6 +417,18 @@ function withoutLeafAt(row: Record<string, unknown>, keys: readonly string[]): R
 /** @purity pure */
 function keysOfPointer(pointer: string): readonly string[] {
   return pointer.split('/').slice(1)
+}
+
+// Why: the one deep compare of the edits: an edit that writes what is held is no edit.
+/** @purity pure */
+export function isSameValue(left: unknown, right: unknown): boolean {
+  if (left === right) return true
+  if (typeof left !== 'object' || typeof right !== 'object' || left === null || right === null) return false
+  if (Array.isArray(left) !== Array.isArray(right)) return false
+  const held = left as Readonly<Record<string, unknown>>
+  const next = right as Readonly<Record<string, unknown>>
+  const keys = Object.keys(held)
+  return keys.length === Object.keys(next).length && keys.every((key) => Object.hasOwn(next, key) && isSameValue(held[key], next[key]))
 }
 
 // Spec: T-108, JDG-3267, JDG-3268
@@ -479,7 +626,19 @@ export function editDocument(
       },
     ])
   }
-  return run(document, command, limits, defaultTaskGroupName)
+  return withinUidCeiling(command, run(document, command, limits, defaultTaskGroupName))
+}
+
+// Trap: the uid column's own bound (2147483647, JDG-3564); the fallback is never reached while that column holds a max.
+const UID_CEILING = COLUMN_SHAPES.Task['uid']?.max ?? Number.MAX_SAFE_INTEGER
+
+// Spec: AT-20, TC-2
+// Why: JDG-3803: a document whose uid reached the ceiling takes no new row; one check covers every command that issues a uid.
+/** @purity pure */
+function withinUidCeiling(command: DocumentCommand, result: EditResult): EditResult {
+  if (!result.ok || (result.document.scheduleData.highestIssuedUid ?? 0) <= UID_CEILING) return result
+  const what = `the document has issued uid ${UID_CEILING}, the last one, so nothing new can be added`
+  return refusedEdit([reject(command.type, 'AT-20', what, 'uidLimitReached')])
 }
 
 // <generated -- do not edit by hand>

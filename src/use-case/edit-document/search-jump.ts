@@ -97,11 +97,12 @@ function placeOf(data: ScheduleData, target: SearchJumpTarget): JumpPlace | null
 /** @purity pure */
 function revealWrites(document: Document, taskGroupId: string | null): readonly DocumentCommand[] {
   if (taskGroupId === null) return []
-  const event: ShowModeEvent = { type: 'taskGroupRevealAsked', revealedRowId: taskGroupId }
+  const event: ShowModeEvent = { type: 'taskGroupRevealAsked', revealTargetId: taskGroupId }
   return showModeWritesFor(document.scheduleData, event)
 }
 
 // Spec: TV-6, SJ-2
+// Why: one write per task group; shown wins over the automatic another target's path asks for, so no target is lost.
 /** @purity pure */
 export function shownTasksRevealWrites(document: Document, taskUids: readonly number[]): readonly DocumentCommand[] {
   const wanted = new Set(taskUids)
@@ -113,10 +114,16 @@ export function shownTasksRevealWrites(document: Document, taskUids: readonly nu
   const writes = new Map<string, DocumentCommand>()
   for (const taskGroupId of rows) {
     for (const write of revealWrites(document, taskGroupId)) {
-      writes.set(write.type === 'setTaskGroupShowMode' ? write.taskGroupId : write.type, write)
+      const key = write.type === 'setTaskGroupShowMode' ? write.taskGroupId : write.type
+      if (!isShownWrite(writes.get(key))) writes.set(key, write)
     }
   }
   return [...writes.values()]
+}
+
+/** @purity pure */
+function isShownWrite(write: DocumentCommand | undefined): boolean {
+  return write?.type === 'setTaskGroupShowMode' && write.showMode === 'shown'
 }
 
 // Spec: SJ-6, T-038, SJ-7, LF-15

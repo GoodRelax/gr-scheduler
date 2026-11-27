@@ -155,6 +155,7 @@ import {
   screenEventFromInput,
   selectionFromInput,
   fitWrites,
+  grabScrollTopOf,
   zoomEntranceEndsOf,
   NOT_STORED_ZOOM_STEP,
   type HumanInput,
@@ -213,7 +214,7 @@ import {
   imageToJsonPromptText,
   imageToJsonSchemaFile,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { jumpLandingRingOf, marqueeOverlaySvg, svgFromSchedule, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
+import { jumpLandingRingOf, marqueeOverlaySvg, svgFromSchedule, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import {
   writeClipboard,
   type Clipboard,
@@ -298,7 +299,6 @@ import {
 } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import startupTemplateManifest from './startup-template-manifest.json'
-import themeHueRoster from '../../adapter/screen-renderer/theme-hue-roster.json'
 import { runSessionEffects, type EffectRunners } from './session-effects'
 import { firstRowIdOf, heldViewPlaceOf, scrollPlaceOf, type ScrollPlace } from './view-place'
 import { answerWatermarkUnlock, matchWatermarkUnlock } from './watermark-unlock'
@@ -1091,7 +1091,7 @@ function screenViewReadingsOf(
   const { canUndo, canRedo, ...carried } = taken
   return {
     ...carried,
-    themeHue: themeHueDegreesOf(settingsOf(held).themeHue),
+    themeHue: themeHueDegreesOf(settingsOf(held)),
     taskGroupBoxes: drawnTaskGroupBoxesOf(layout, regions),
     placedTaskGroupIds: layout.taskGroups.map((taskGroup) => taskGroup.taskGroupId),
     placedTaskGroups: layout.taskGroups,
@@ -2027,7 +2027,9 @@ function tableWindowsHeldIn(read: () => WindowPlaces, write: (next: WindowPlaces
   }
 }
 
-type HeldGrabScroll = Extract<InputAction, { readonly kind: 'scrollTaskGroupGrab' }>['to']
+type GrabScroll = Extract<InputAction, { readonly kind: 'scrollTaskGroupGrab' }>['to']
+
+type HeldGrabScroll = NonNullable<ReturnType<typeof grabScrollTopOf>>
 
 const PLAIN_MODIFIERS = { ctrl: false, shift: false, alt: false, meta: false } as const
 
@@ -2082,8 +2084,9 @@ function taskGroupGrabCarryOf(hands: FrameLoopHands) {
   let tickedAtMs: number | null = null
 
   /** @purity non-pure */
-  function scrollTo(to: HeldGrabScroll): void {
-    held.hold(to)
+  function scrollTo(to: GrabScroll): void {
+    const top = grabScrollTopOf(to)
+    if (top !== null) held.hold(top)
     hands.ask()
   }
 
@@ -2097,7 +2100,8 @@ function taskGroupGrabCarryOf(hands: FrameLoopHands) {
     const dy = since === null ? 0 : (speed * (now - since)) / MS_PER_SECOND
     const turn: HumanInput = { kind: 'wheel', ...pointer, modifiers: PLAIN_MODIFIERS, notches: 0, scrollPx: { x: 0, y: dy } }
     const turned = commandFromInput(turn, context).action
-    if (turned?.kind === 'scrollTaskGroupGrab') held.hold(turned.to)
+    const top = turned?.kind === 'scrollTaskGroupGrab' ? grabScrollTopOf(turned.to) : null
+    if (top !== null) held.hold(top)
     hands.ask()
   }
 
@@ -2781,15 +2785,6 @@ export function startedDocumentOf(emptyDocument: Document, created: string, sche
   const schedule = emptyDocument.scheduleData
   const utcOffset = utcOffsetOfKey(scheduleDataTimeZone) ?? schedule.scheduleDataTimeZone.utcOffset
   return { ...emptyDocument, scheduleData: { ...schedule, scheduleDataTimeZone: { utcOffset }, project: { ...schedule.project, creationDate: created } } }
-}
-
-// Spec: S-73, T-305
-// Temporary: a stand-in for the adapter's reading of the roster (cr851 cross-layer need). Until: screen-renderer exports it.
-// Why: the document names the hue (TH-n); the screen paints the angle that row carries, TH-1 when none is named.
-/** @purity pure */
-export function themeHueDegreesOf(name: DocumentSettings['themeHue']): number {
-  const row = themeHueRoster.find((one) => one.name === name) ?? themeHueRoster[0]
-  return row?.hue ?? 0
 }
 
 // Why: noon, so no date of the year lands on a daylight-saving switch hour; month 0 is January, 6 July (FR-156).
@@ -3499,7 +3494,7 @@ export function frameLoop(
       ),
       settings,
       themePreference: session.screen.themePreference,
-      themeHue: themeHueDegreesOf(settingsOf(document).themeHue),
+      themeHue: themeHueDegreesOf(settingsOf(document)),
       capStopTaskGroupId: layout.stackSafetyCapReached?.taskGroupId ?? null,
     }
   }
@@ -4344,7 +4339,8 @@ export function frameLoop(
       shownTasks: landingAgentHolder(shownTasks.agentHolder(), owedJump.owe, () => values),
       delayFixLog: documentFileFlow,
       historySteps: historyStepsOf(replaceHeldDocumentAt),
-      pageFitWrites: () => (values === null ? null : fitWrites(collectInputContext(values))[0] ?? null),
+      // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
+      pageFitWrites: () => (values === null ? null : fitWrites(collectInputContext(values)).flat()),
       /** @purity non-pure */
       askToOpenFile: () => {
         sendToSession(AGENT_OPEN_FILE_ASKED, null)

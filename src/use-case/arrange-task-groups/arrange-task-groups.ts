@@ -1,4 +1,4 @@
-// File: ArrangeTaskGroups: writes the tree states of use case UC-002 and stands a new task group up under its parent.
+// File: ArrangeTaskGroups: writes the show modes of use case UC-002 and stands a new task group up under its parent.
 // @unit      UF-209  (docs/spec/05-07-design.md, table T-075)
 // @component ArrangeTaskGroups, layer UseCase (table T-062)
 // @purity    pure
@@ -10,11 +10,14 @@ import { showModeWritesFor, type DocumentCommand, type ShowModeEvent } from '../
 
 // Provisional: OPQ-26
 // Spec: UC-002, T-328
-// Temporary: CR-851 showMode: showModeWritesFor is a stub, so the pin list of CR-862 is not read yet (JDG-3662..3685).
 /** @purity pure */
 export function taskGroupTreeWrites(document: Document, event: ShowModeEvent): readonly DocumentCommand[] {
   return showModeWritesFor(document.scheduleData, event)
 }
+
+// Spec: IC-93, HF-17
+// Why: the head's add presses the root, which is no task group (table T-328 never names it by null).
+const ROOT_PRESSED = { type: 'root' } as const
 
 /** @purity pure */
 function orderPastLastChild(schedule: ScheduleData, parentTaskGroupId: string | null): number {
@@ -35,20 +38,23 @@ export interface TaskGroupStandUp {
 }
 
 // Provisional: OPQ-26
-// Spec: UC-002, HF-14, HF-17, T-328, AT-153
-// Why: the new task group is shown by its tree state (temporarilyExpanded, CM-26), never by a zoom write (HF-14).
+// Spec: UC-002, HF-14, HF-17, T-328, AT-153, CM-26, FR-098
+// Why: the new task group is shown by its own show mode (CM-26), never by a zoom write (HF-14), and its siblings keep
+// theirs; a hide on the pressed pin's path is lifted by table T-328 first, so the new task group is drawn (CR-862).
 /** @purity pure */
 export function taskGroupStandUpWrites(document: Document, standUp: TaskGroupStandUp): readonly DocumentCommand[] {
   const { newTaskGroupId, parentTaskGroupId } = standUp
-  // Trap: keep the tree state writes in the task group's bundle; a bundle of their own is a second undo step.
+  const pressedTarget = parentTaskGroupId === null ? ROOT_PRESSED : ({ type: 'taskGroup', taskGroupId: parentTaskGroupId } as const)
+  // Trap: keep the show mode writes in the task group's bundle; a bundle of their own is a second undo step.
   return [
-    ...taskGroupTreeWrites(document, { type: 'childTaskGroupAddPressed', pressedRowId: parentTaskGroupId }),
+    ...taskGroupTreeWrites(document, { type: 'childTaskGroupAddPressed', pressedTarget }),
     {
       type: 'createTaskGroup',
       id: newTaskGroupId,
       ...(parentTaskGroupId === null ? {} : { parentTaskGroupId }),
       name: standUp.defaultTaskGroupName,
       siblingIndex: orderPastLastChild(document.scheduleData, parentTaskGroupId),
+      showMode: 'shown',
     } as const,
   ]
 }

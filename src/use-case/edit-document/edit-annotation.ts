@@ -29,8 +29,9 @@ import {
   setAndClearRefusal,
   setGroupsOf,
   withScheduleData,
+  isSameValue,
 } from './edit-document'
-import { isAcceptedDay, isSameValue } from './edit-project'
+import { isAcceptedDay } from './edit-project'
 
 // Spec: AT-218, ET-22
 export type AnnotationAnchor = LeaderTarget

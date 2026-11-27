@@ -6,10 +6,9 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { isStoredColor, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
-import { edited, editedRecord, hyperlinkRefusals, refused, reject, setAndClearRefusal, setGroupsOf } from './edit-document'
+import { edited, editedRecord, hyperlinkRefusals, isSameValue, refused, reject, setAndClearRefusal, setGroupsOf } from './edit-document'
 import type { EditTaskGroupSet, TaskGroupCommandOf } from './edit-task-group'
 import { withTaskGroup } from './edit-task-group'
-import { isSameRecord } from './edit-task'
 
 // Spec: T-108, CM-107
 const GROUPS = setGroupsOf<EditTaskGroupSet>()()
@@ -58,6 +57,6 @@ export function editTaskGroupFields(
   if (!result.ok) return refused([setAndClearRefusal('CM-107', result.pointer)])
   const refusals = lookRefusalsOf(result.record)
   if (refusals.length > 0) return refused(refusals)
-  if (isSameRecord(result.record, taskGroup)) return edited(document)
+  if (isSameValue(result.record, taskGroup)) return edited(document)
   return edited(withTaskGroup(document, result.record))
 }

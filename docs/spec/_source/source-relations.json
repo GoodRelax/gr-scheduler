@@ -204,12 +204,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 76
+    "specTableRowId": 77
    },
    "prefixes": [
     "RS"
    ],
-   "count": 76
+   "count": 77
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -261,12 +261,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 82
+    "manner": 83
    },
    "prefixes": [
     "NT"
    ],
-   "count": 82
+   "count": 83
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -315,23 +315,23 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 106,
+    "evidence": 104,
     "rows": 90,
-    "xEvidence": 179
+    "xEvidence": 174
    },
    "prefixes": [
     "FR"
    ],
-   "count": 375
+   "count": 368
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 257,
+    "evidence": 244,
     "rows": 195,
-    "xEvidence": 361
+    "xEvidence": 327
    },
    "prefixes": [
     "AG",
@@ -381,7 +381,7 @@
     "WM",
     "ZE"
    ],
-   "count": 813
+   "count": 766
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -422,13 +422,13 @@
    "to": "docs/spec/_source/document-commands.json",
    "family": "CM",
    "fields": {
-    "rows": 2,
+    "rows": 3,
     "xEvidence": 5
    },
    "prefixes": [
     "CM"
    ],
-   "count": 7
+   "count": 8
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -436,13 +436,13 @@
    "family": "AT",
    "fields": {
     "column": 1,
-    "evidence": 3,
+    "evidence": 5,
     "rows": 6
    },
    "prefixes": [
     "AT"
    ],
-   "count": 10
+   "count": 12
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -450,8 +450,8 @@
    "family": "IC",
    "fields": {
     "evidence": 23,
-    "rows": 80,
-    "xEvidence": 31
+    "rows": 79,
+    "xEvidence": 32
    },
    "prefixes": [
     "IC"
@@ -521,14 +521,14 @@
    "to": "docs/spec/_source/settings.json",
    "family": "S",
    "fields": {
-    "evidence": 59,
+    "evidence": 49,
     "rows": 7,
     "xEvidence": 19
    },
    "prefixes": [
     "S"
    ],
-   "count": 85
+   "count": 75
   }
  ],
  "prose": [
@@ -1070,7 +1070,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 65
+   "count": 66
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1095,7 +1095,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 14
+   "count": 15
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1245,7 +1245,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 477
+   "count": 479
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1275,7 +1275,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 6
+   "count": 8
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1290,12 +1290,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
-   "count": 15
+   "count": 21
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 86
+   "count": 97
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1310,7 +1310,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 9
+   "count": 10
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1320,12 +1320,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 51
+   "count": 58
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 24
+   "count": 23
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1335,7 +1335,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 21
+   "count": 17
   },
   {
    "from": "docs/spec/_source/verification.json",
@@ -2117,7 +2117,7 @@
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 14,
-   "RS": 81
+   "RS": 82
   },
   "docs/spec/_source/property-items.json": {
    "PR": 44
@@ -2126,7 +2126,7 @@
    "PI": 51
   },
   "docs/spec/_source/settings.json": {
-   "S": 523
+   "S": 524
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16

@@ -5,7 +5,6 @@
 
 import { isCanvasElementVisible, isTimeOfDayVisibleOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
-  COLUMN_DEFAULTS,
   dayOf,
   lastDayForLength,
   planActualState,
@@ -15,6 +14,7 @@ import {
   type Task,
 } from '../../document-model/schedule/schedule'
 import {
+  DEFAULT_MILESTONE_GLYPH,
   NOT_STORED_LABEL_SIZES,
   assigneeAnchorOf,
   deadlineHeadHalfWidthOf,
@@ -531,11 +531,11 @@ export function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top
                               isPointInTime: boolean, settings: DrawnSettings): BarGeometry {
   const isMilestoneShape = placed.shapeKind === 'milestone'
   if (isPointInTime) {
-    const glyph = isMilestoneShape ? placed.milestoneGlyph : COLUMN_DEFAULTS.TaskVisual.milestoneGlyph
+    const glyph = isMilestoneShape ? placed.milestoneGlyph : DEFAULT_MILESTONE_GLYPH
     return milestoneBarOf(point(x0, top + height / 2), height, glyph, settings.starInnerOfOuter)
   }
   const kind = isMilestoneShape ? 'rectangle' : placed.shapeKind
-  if (kind === 'arrow' || kind === 'endpointSpan') return lineBar(kind, x0, x1, top + height / 2, settings)
+  if (kind === 'arrow' || kind === 'dumbbell') return lineBar(kind, x0, x1, top + height / 2, settings)
   if (kind === 'chevron') {
     const notch = chevronNotch(x1 - x0, height, settings)
     return { form: 'outline', points: chevronOutline(x0, x1, top, height, notch, notch) }

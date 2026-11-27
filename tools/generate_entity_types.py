@@ -2084,7 +2084,9 @@ NOT_STORED_TARGETS = {
     # FR-073 (MUST NOT) forbids copying it into a word; the words carry
     # {downloadUrl} and notices.ts, which fills every reason word, puts this
     # row there. not_stored_cell reads the whole-cell code span as the value.
-    'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350'], READ_WHERE_IT_STANDS),
+    # CR-851: S-638, the converter's place on that page, fills {converterUrl}
+    # of RS-91 (JDG-3306, JDG-3307) in the same unit for the same reason.
+    'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350', 'S-638'], READ_WHERE_IT_STANDS),
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in

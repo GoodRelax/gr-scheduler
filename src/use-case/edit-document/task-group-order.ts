@@ -217,7 +217,7 @@ function movedWithTheWbs(
   if (reached === null || taskUid === undefined) return edited(withWbsOrderFollowingTheTaskGroups(document, taskGroups))
   const parentTaskUid = reached.parentTaskUid
   if (parentTaskUid !== undefined && wbsSubtreesOf(tasks, [taskUid]).has(parentTaskUid)) {
-    return refused([reject('CM-73', 'HM-4', `Task ${parentTaskUid} sits inside the WBS subtree of Task ${taskUid}`)])
+    return refused([reject('CM-73', 'HM-4', `Task ${parentTaskUid} sits inside the WBS subtree of Task ${taskUid}`, 'taskParentCycle')])
   }
   const reparented = tasks.map((one) => (one.uid === taskUid ? withOptional(one, 'parentTaskUid', parentTaskUid) : one))
   return edited(withWbsOrderFollowingTheTaskGroups(withScheduleData(document, { tasks: reparented }), taskGroups))

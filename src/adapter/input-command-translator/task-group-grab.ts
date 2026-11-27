@@ -5,7 +5,7 @@
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
-import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { displayRatioOf, type ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { PointerInput, WheelInput } from './input-source'
 import {
@@ -91,12 +91,13 @@ function taskGroupGrabPlaceOf(
   tree: TaskGroupGrabTree,
   above: TaskGroupGrabRow | null,
   depth: number,
+  placedIds: ReadonlySet<string>,
 ): { readonly parentId: string | null; readonly order: number } {
   if (above === null) return { parentId: null, order: 0 }
   if (depth === above.depth + 1) {
-    // Why: into a collapsed task group as its last child, kept collapsed; an open one takes it first.
-    const isCollapsed = isFoldedIn(tree, above.taskGroup.id)
-    return { parentId: above.taskGroup.id, order: isCollapsed ? siblingsWithoutHeld(tree, above.taskGroup.id).length : 0 }
+    // Why: into a folded task group as its last child, behind the children out of view; an open one takes it first.
+    const isFolded = isFoldedIn(tree, above.taskGroup.id, placedIds)
+    return { parentId: above.taskGroup.id, order: isFolded ? siblingsWithoutHeld(tree, above.taskGroup.id).length : 0 }
   }
   let branch = above.taskGroup
   for (let at = above.depth; at > depth; at--) {
@@ -109,11 +110,20 @@ function taskGroupGrabPlaceOf(
   return { parentId: parentIdOf(branch), order: rank + 1 }
 }
 
-// Temporary: CR-851 showMode: JDG-3662..3685, folded = every child hiddenUntilZoomIn. Until: the showMode seat lands it.
+// Why: folded is "no child is drawn", whatever hides them (a person's value or the depth); the picture is read.
 /** @purity pure */
-function isFoldedIn(tree: TaskGroupGrabTree, taskGroupId: string): boolean {
+function isFoldedIn(tree: TaskGroupGrabTree, taskGroupId: string, placedIds: ReadonlySet<string>): boolean {
   const children = siblingsWithoutHeld(tree, taskGroupId)
-  return children.length > 0 && children.every((one) => one.showMode === 'hiddenUntilZoomIn')
+  return children.length > 0 && children.every((one) => !placedIds.has(one.id))
+}
+
+// Why: a task group dropped under another parent is shown there, its siblings and its own below keep their values.
+/** @purity pure */
+function droppedShowModeWrites(context: InputContext, heldTaskGroupId: string, parentId: string | null): readonly DocumentCommand[] {
+  const data = context.document.scheduleData
+  const held = (data.taskGroups ?? []).find((one) => one.id === heldTaskGroupId)
+  const isReparent = held !== undefined && parentIdOf(held) !== parentId
+  return showModeWritesFor(data, { type: 'taskGroupDropped', taskGroupId: heldTaskGroupId, isReparent })
 }
 
 // Trap: the DRAWN S-37 (DS-1), or the line falls behind the hand by the display ratio.
@@ -147,7 +157,8 @@ export function taskGroupGrabLandingAt(
   const depth = Math.max(lowest, Math.min(highest, taskGroupGrabDepthOf(tree.byId, held) + steps))
   const gapY = above !== null ? above.box.y + above.box.height : (below?.box.y ?? at.y)
   const isPastDepthCap = depth + subtree.height - 1 > SETTINGS_CONSTANTS.maxGroupDepth
-  return { ...taskGroupGrabPlaceOf(tree, above, depth), depth, gapY, lineIndentPx: depth * indent, isPastDepthCap }
+  const placedIds = new Set(context.layout.taskGroups.map((one) => one.taskGroupId))
+  return { ...taskGroupGrabPlaceOf(tree, above, depth, placedIds), depth, gapY, lineIndentPx: depth * indent, isPastDepthCap }
 }
 
 type TaskGroupMove = Extract<DocumentCommand, { readonly type: 'moveTaskGroup' }>
@@ -351,10 +362,11 @@ export function commandFromRowGrab(
   // Why: not written: an accepted write marks unsaved edits even if nothing moved.
   if (landing === null || isWhereItStands(context, heldTaskGroupId, landing)) return CONSUMED_ELSEWHERE
   const move = moveOf(heldTaskGroupId, landing.parentId, landing.order)
-  if (!landing.isPastDepthCap) return changed([move])
+  const shown = droppedShowModeWrites(context, heldTaskGroupId, landing.parentId)
+  if (!landing.isPastDepthCap) return changed([move, ...shown])
   // Why: one write, so Yes lands it as one undo step; lifts first, so no command passes S-125 (HM-3a, JDG-2414).
   const taskGroups = (context.document.scheduleData.taskGroups ?? [])
   const lifts = taskGroupLiftMovesAfter(taskGroups, heldTaskGroupId, landing)
   const bundle = liftsThenMoveOf(taskGroupGrabTreeOf(taskGroups, heldTaskGroupId), lifts, landing)
-  return acted({ kind: 'changeDocument', writes: [bundle], question: DEPTH_CAP_QUESTION })
+  return acted({ kind: 'changeDocument', writes: [[...bundle, ...shown]], question: DEPTH_CAP_QUESTION })
 }

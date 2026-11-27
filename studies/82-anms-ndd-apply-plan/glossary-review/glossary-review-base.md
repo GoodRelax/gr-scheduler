@@ -267,7 +267,7 @@
 | 133 | `shapeHeightOfRectangle` | rectangle | rectangle | shapeHeightOf | 縦の寸法 | The height ratio of the rectangle shape. |
 | 134 | `shapeHeightOfChevron` | chevron | chevron | shapeHeightOf | 縦の寸法 | The height ratio of the chevron shape. |
 | 135 | `shapeHeightOfArrow` | arrow | arrow | shapeHeightOf | 縦の寸法 | The height ratio of the arrow shape. |
-| 136 | `shapeHeightOfEndpointSpan` | endpointSpan | endpointSpan | shapeHeightOf | 縦の寸法 | The height ratio of the endpointSpan shape. |
+| 136 | `shapeHeightOfEndpointSpan` | dumbbell | dumbbell | shapeHeightOf | 縦の寸法 | The height ratio of the dumbbell shape. |
 | 137 | `shapeHeightOfMilestone` | milestone | milestone | shapeHeightOf | 縦の寸法 | The height ratio of the milestone shape. |
 | 138 | `dependencyWidth` | dependencyWidth | dependencyWidth |  | 依存線 | The thickness of a Dependency Line. |
 | 139 | `dependencyArrowLength` | dependencyArrowLength | dependencyArrowLength |  | 依存線 | The length of the arrow triangle of a Dependency Line. |

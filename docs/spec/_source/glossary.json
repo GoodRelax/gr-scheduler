@@ -23947,11 +23947,11 @@
   {
    "key": "shapeHeightOfEndpointSpan",
    "label": {
-    "en": "endpointSpan",
-    "ja": "endpointSpan"
+    "en": "dumbbell",
+    "ja": "dumbbell"
    },
    "definition": {
-    "en": "The height ratio of the endpointSpan shape.",
+    "en": "The height ratio of the dumbbell shape.",
     "ja": "端点スパンの形の高さの比。"
    },
    "xGroup": "verticalSizes",
@@ -31508,8 +31508,8 @@
     "ja": "createTask"
    },
    "definition": {
-    "en": "Creates an unnamed task with the given `start` and `finish` on the task group `taskGroupId`. Give exactly one of `taskShape` (`rectangle`, `chevron`, `arrow` or `endpointSpan`) and `milestoneShape` (one of the 15 glyphs); `milestoneShape` makes the task a milestone. The new task's uid is `project.highestIssuedUid` plus 1, and `highestIssuedUid` moves to it, so later commands of the same batch can name the task (for example `editTask` with `taskUid` 42 when `highestIssuedUid` was 41). A `taskGroupId` that names no task group makes a new top-level task group with that id.",
-    "ja": "名前の無いタスクを、与えた start と finish で、タスクグループ taskGroupId の上に作る。taskShape（rectangle・chevron・arrow・endpointSpan）と milestoneShape（15 の印のどれか）のちょうど 1 つを与え、milestoneShape はタスクをマイルストーンにする。新しいタスクの uid は project.highestIssuedUid に 1 を足した数で、highestIssuedUid もそこへ進むので、同じ束の後の命令がそのタスクを名指せる（例えば highestIssuedUid が 41 なら、taskUid 42 の editTask）。どのタスクグループも指さない taskGroupId は、その id の最上位のタスクグループを新しく作る。"
+    "en": "Creates an unnamed task with the given `start` and `finish` on the task group `taskGroupId`. Give exactly one of `taskShape` (`rectangle`, `chevron`, `arrow` or `dumbbell`) and `milestoneShape` (one of the 15 glyphs); `milestoneShape` makes the task a milestone. The new task's uid is `project.highestIssuedUid` plus 1, and `highestIssuedUid` moves to it, so later commands of the same batch can name the task (for example `editTask` with `taskUid` 42 when `highestIssuedUid` was 41). A `taskGroupId` that names no task group makes a new top-level task group with that id.",
+    "ja": "名前の無いタスクを、与えた start と finish で、タスクグループ taskGroupId の上に作る。taskShape（rectangle・chevron・arrow・dumbbell）と milestoneShape（15 の印のどれか）のちょうど 1 つを与え、milestoneShape はタスクをマイルストーンにする。新しいタスクの uid は project.highestIssuedUid に 1 を足した数で、highestIssuedUid もそこへ進むので、同じ束の後の命令がそのタスクを名指せる（例えば highestIssuedUid が 41 なら、taskUid 42 の editTask）。どのタスクグループも指さない taskGroupId は、その id の最上位のタスクグループを新しく作る。"
    },
    "xGroup": "taskCommands",
    "checkedBasis": [

@@ -468,7 +468,7 @@ function dummyFinishWrite(document: Document, task: Task, released: string,
   const planStart = dayOf(task.start)
   if (planStart === null) {
     return refusedEdit([
-      reject('CM-14', 'FR-043', 'the task names no plan start for the finish handle to fix its start by'),
+      reject('CM-14', 'FR-043', 'the task names no plan start for the finish handle to fix its start by', 'taskWithoutDates'),
     ])
   }
   const settled = settledLastDay(
@@ -534,7 +534,7 @@ export function cycleTaskProgressStatusInDocument(
   const state = planActualState(task)
   const from = dayOf(task.start)
   if (state === 'notStarted' && remembered === null && from === null) {
-    return refusedEdit([reject('CM-15', 'FR-012', 'the task does not name both plan dates')])
+    return refusedEdit([reject('CM-15', 'FR-012', 'the task does not name both plan dates', 'taskWithoutDates')])
   }
   if (state === 'inProgress' && task.stop === undefined) {
     return refusedEdit([reject('CM-15', 'FR-011', 'the actual has no last day to finish on')])

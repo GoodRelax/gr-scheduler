@@ -98,7 +98,7 @@ function creationRefusals(command: DependencyCommandOf<'createDependency'>, pred
   }
   if (successor !== null && linksOf(successor).some((one) => one.predecessorUid === command.predecessorUid)) {
     refusals.push(reject('CM-36', 'FR-009',
-                         `a dependency from ${command.predecessorUid} to ${command.successorUid} already exists`))
+                         `a dependency from ${command.predecessorUid} to ${command.successorUid} already exists`, 'alreadyExists'))
   }
   if (predecessor === null) {
     refusals.push(reject('CM-36', 'FR-009', `no task holds the predecessor UID ${command.predecessorUid}`))

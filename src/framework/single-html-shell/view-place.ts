@@ -178,8 +178,8 @@ function pinnedPlaceOf(held: Document, stored: DocumentSettings, runDay: string)
   }
 }
 
-// Spec: OP-10, FR-055
-// CR-851 behaviour: JDG-3667..3669 -- the fit also picks automaticallyShownDepth; a stored depth stands, else the fit's.
+// Spec: OP-10, FR-055, S-629
+// Why: with no place the fit also picks automaticallyShownDepth (MSPDI, a new document, no key); a stored one stands.
 /** @purity pure */
 function fittedSettingsOf(pinned: DocumentSettings, fitted: ReturnType<typeof fitZoom>): DocumentSettings {
   const automaticallyShownDepth = pinned.verticalZoom?.automaticallyShownDepth ?? fitted.automaticallyShownDepth

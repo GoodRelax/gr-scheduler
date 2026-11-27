@@ -62,7 +62,11 @@ export type MomentRefusal = {
 export type PlanRefusal =
   | StampRefusal
   | MomentRefusal
-  | { readonly step: 'WS-3'; readonly reason: 'refused'; readonly refusals: readonly Refusal[] }
+  | { readonly step: 'WS-3'; readonly reason: 'refused'; readonly refusals: readonly BatchRefusal[] }
+
+// Spec: AG-3, AV-22
+// Why: a refusal of one command keeps the command's place in the batch, which AV-22 hands the caller as commandIndex.
+export type BatchRefusal = Refusal & { readonly commandIndex: number }
 
 export type ChangePlan =
   | { readonly ok: false; readonly refusal: PlanRefusal }
@@ -91,12 +95,19 @@ const KEYS_OUTSIDE_HISTORY: readonly SettingsKey[] = [
 
 const VIEW_PLACE_KEYS: readonly SettingsKey[] = ['dayWidthPx', 'scrollPosition']
 
+type VerticalZoomKey = keyof NonNullable<DocumentSettings['verticalZoom']>
+
+// Spec: UN-8, T-027
+// Why: JDG-3676: every vertical zoom and the fit write the shown depth with the ratio; both stay outside the history.
+const VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY: readonly VerticalZoomKey[] = ['ratio', 'automaticallyShownDepth']
+
 /** @purity pure */
 function writesOnly(command: EditSettingsCommand, keys: readonly SettingsKey[]): boolean {
   const set = command.set ?? {}
-  const isOnlyRatio = set.verticalZoom === undefined || Object.keys(set.verticalZoom).every((key) => key === 'ratio')
+  const zoom = set.verticalZoom
+  const isOnlyZoomOutsideHistory = zoom === undefined || (Object.keys(zoom) as VerticalZoomKey[]).every((key) => VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.includes(key))
   const setKeys = (Object.keys(set) as SettingsKey[]).filter((key) => key !== 'verticalZoom')
-  return isOnlyRatio && setKeys.every((key) => keys.includes(key)) && command.clear === undefined
+  return isOnlyZoomOutsideHistory && setKeys.every((key) => keys.includes(key)) && command.clear === undefined
 }
 
 // Spec: T-027, AG-10
@@ -113,11 +124,11 @@ function isUndoable(command: DocumentCommand): boolean {
 function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document): HeldDocument {
   const kept = settingsOf(leaving)
   const held = settingsOf(restored.document)
-  const isRatioKept = Object.is(held.verticalZoom?.ratio, kept.verticalZoom?.ratio)
-  if (isRatioKept && KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held[key], kept[key]))) return restored
+  const isZoomKept = VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held.verticalZoom?.[key], kept.verticalZoom?.[key]))
+  if (isZoomKept && KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held[key], kept[key]))) return restored
   let settings = KEYS_OUTSIDE_HISTORY.reduce<DocumentSettings>((row, key) => withOptional(row, key, kept[key]), held)
-  if (!isRatioKept) {
-    const zoom = withOptional(held.verticalZoom ?? {}, 'ratio', kept.verticalZoom?.ratio)
+  if (!isZoomKept) {
+    const zoom = VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.reduce((row, key) => withOptional(row, key, kept.verticalZoom?.[key]), held.verticalZoom ?? {})
     settings = withOptional(settings, 'verticalZoom', Object.keys(zoom).length === 0 ? undefined : zoom)
   }
   return { document: { ...restored.document, documentSettings: settings }, history: restored.history }
@@ -173,7 +184,7 @@ function documentHoldingOneTaskGroup(
   freshRowId: string | null,
 ): Document {
   if ((document.scheduleData.taskGroups ?? []).length > 0 || freshRowId === null) return document
-  // Temporary: CR-851 showMode: alpha stood it open; no showMode for now. Until: JDG-3662..3685 are implemented.
+  // Why: no person pressed for it, so it holds automatic, here by its absence (AT-153's default); depth 1 is always drawn.
   const taskGroup: TaskGroup = { id: freshRowId, name: defaultTaskGroupName, siblingIndex: 0 }
   return withScheduleData(document, { taskGroups: [taskGroup] })
 }
@@ -214,14 +225,14 @@ function refusalOfMoment(moment: WriteMoment, commands: readonly DocumentCommand
 // Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421
 // Why: every command is checked where it lands (JDG-2414); one refusal refuses the whole write.
 /** @purity pure */
-function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly Refusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
+function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
-  const refusals: Refusal[] = []
+  const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
-  for (const command of input.commands) {
+  for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName)
     if (!result.ok) {
-      refusals.push(...result.refusals)
+      refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue
     }
     held = result.document

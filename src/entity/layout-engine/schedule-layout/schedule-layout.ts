@@ -324,7 +324,7 @@ function shapeKindOf(task: Task): ShapeKind {
 }
 
 // Spec: IMPS-1895
-const DEFAULT_MILESTONE_GLYPH: MilestoneGlyph = 'diamond'
+export const DEFAULT_MILESTONE_GLYPH: MilestoneGlyph = 'diamond'
 
 // Spec: AT-101
 /** @purity pure */

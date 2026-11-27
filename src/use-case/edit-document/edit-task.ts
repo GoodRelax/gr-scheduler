@@ -22,6 +22,7 @@ import {
   acceptedEdit,
   editedRecord,
   hyperlinkRefusals,
+  isSameValue,
   listsOf,
   refusedEdit,
   reject,
@@ -169,28 +170,13 @@ const SHAPE_FIELDS_MATCH: [
 void SHAPE_FIELDS_MATCH
 // </generated>
 
-/** @purity pure */
-export function isSameRecord<T extends object>(a: T, b: T): boolean {
-  return isSameValue(a, b)
-}
-
-/** @purity pure */
-function isSameValue(a: unknown, b: unknown): boolean {
-  if (a === b) return true
-  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false
-  if (Array.isArray(a) !== Array.isArray(b)) return false
-  const left = a as Record<string, unknown>
-  const right = b as Record<string, unknown>
-  const keys = Object.keys(left)
-  return keys.length === Object.keys(right).length && keys.every((key) => key in right && isSameValue(left[key], right[key]))
-}
 
 /** @purity pure */
 export function withTask(document: Document, next: Task): Document {
   const tasks = listsOf(document.scheduleData).tasks
   const held = tasks.find((one) => one.uid === next.uid)
   // Trap: same document when nothing changed (document-change-plan.ts compares references); grs compares by value.
-  if (held !== undefined && isSameRecord(held, next)) return document
+  if (held !== undefined && isSameValue(held, next)) return document
   return withScheduleData(document, { tasks: tasks.map((one) => (one.uid === next.uid ? next : one)) })
 }
 
@@ -251,7 +237,7 @@ function parentRefusals(document: Document, task: Task, setPointers: readonly st
     return [reject('CM-105', 'IV-2', `no Task with uid ${parent}`)]
   }
   if (wbsSubtreesOf(listsOf(document.scheduleData).tasks, [task.uid]).has(parent)) {
-    return [reject('CM-105', 'HM-4', `uid ${parent} is inside the subtree of ${task.uid}`)]
+    return [reject('CM-105', 'HM-4', `uid ${parent} is inside the subtree of ${task.uid}`, 'taskParentCycle')]
   }
   return NO_REFUSALS
 }

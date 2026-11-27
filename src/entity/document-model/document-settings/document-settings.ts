@@ -684,14 +684,22 @@ export function storedViewPlaceOf(settings: Pick<DocumentSettings, 'scrollPositi
 // Spec: S-630, S-631
 /** @purity pure */
 export function scrollPositionOf(place: StoredViewPlace): NonNullable<DocumentSettings['scrollPosition']> {
-  if (place.leftEdgeDay === null || place.topEdgeTaskGroupId === null) return { type: 'automatic' }
-  return {
-    type: 'fixed',
-    leftEdgeDay: place.leftEdgeDay,
-    leftEdgeDayOffsetPercent: place.leftEdgeDayFraction * PERCENT,
-    topEdgeTaskGroupId: place.topEdgeTaskGroupId,
-    topEdgeTaskGroupOffsetPercent: place.topEdgeTaskGroupFraction * PERCENT,
-  }
+  const top = storedTopEdgeOf(place)
+  if (place.leftEdgeDay === null || top === null) return { type: 'automatic' }
+  return { type: 'fixed', leftEdgeDay: place.leftEdgeDay, leftEdgeDayOffsetPercent: place.leftEdgeDayFraction * PERCENT, ...top }
+}
+
+export type StoredTopEdge = Pick<
+  Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }>,
+  'topEdgeTaskGroupId' | 'topEdgeTaskGroupOffsetPercent'
+>
+
+// Spec: S-631
+// Why: the top edge alone, for a scroll that turns only the task groups (HF-15); no task group names no top edge.
+/** @purity pure */
+export function storedTopEdgeOf(place: Pick<StoredViewPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupFraction'>): StoredTopEdge | null {
+  if (place.topEdgeTaskGroupId === null) return null
+  return { topEdgeTaskGroupId: place.topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: place.topEdgeTaskGroupFraction * PERCENT }
 }
 
 export interface ClampedValue {

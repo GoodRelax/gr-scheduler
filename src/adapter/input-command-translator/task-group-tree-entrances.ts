@@ -28,34 +28,39 @@ import {
 } from './input-command-translator'
 import { settingsAtZoom, zoomOnScreen } from './zoom-and-fit'
 
-// Temporary: CR-851 showMode: JDG-3662..3685, T-328 events feed showModeWritesFor. Until: the showMode seat lands it.
 type ShowModeEvent = Parameters<typeof showModeWritesFor>[1]
+
+const ROOT_PRESSED = { type: 'root' } as const
+
+/** @purity pure */
+function taskGroupPressed(taskGroupId: string): { readonly type: 'taskGroup'; readonly taskGroupId: string } {
+  return { type: 'taskGroup', taskGroupId }
+}
 
 // Spec: IC-74, HF-10, T-328, HR-1, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderOpenAll(context: InputContext): TranslatedInput {
   // Trap: judged here, not by the write: opening nothing is silent, and FR-029 wants the reason told.
   if (!isEveryTaskGroupOpenArmed(context)) return nothingToDo('noFoldedTaskGroupAtAll')
-  return foldsOrNothing(treeWritesOf(context, { type: 'everyTaskGroupOpenPressed' }), 'noFoldedTaskGroupAtAll')
+  return foldsOrNothing(treeWritesOf(context, { type: 'expandBelowPressed', pressedTarget: ROOT_PRESSED }), 'noFoldedTaskGroupAtAll')
 }
 
 // Spec: IC-78, HF-12, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderCloseAll(context: InputContext): TranslatedInput {
-  if (isLevelZeroCollapsedIn(context) || !isATaskGroupOfTheShallowestLevelDrawn(context)) {
-    return nothingToDo('noUnfoldedTaskGroupAtAll')
-  }
-  return foldsOrNothing(treeWritesOf(context, { type: 'everyTaskGroupFoldPressed' }), 'noUnfoldedTaskGroupAtAll')
+  if (!isATaskGroupOfTheShallowestLevelDrawn(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
+  return foldsOrNothing(treeWritesOf(context, { type: 'collapseBelowPressed', pressedTarget: ROOT_PRESSED }), 'noUnfoldedTaskGroupAtAll')
 }
 
 // Spec: IC-92, HF-16, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderOpenLevelZero(context: InputContext): TranslatedInput {
-  const hasAHiddenTopTaskGroup = (context.document.scheduleData.taskGroups ?? []).some(
-    (taskGroup) => parentIdOf(taskGroup) === null && taskGroup.showMode === 'hidden',
+  const placed = placedRowIdsOf(context)
+  const hasAnUnplacedTopTaskGroup = (context.document.scheduleData.taskGroups ?? []).some(
+    (taskGroup) => parentIdOf(taskGroup) === null && !placed.has(taskGroup.id),
   )
-  if (!isLevelZeroCollapsedIn(context) && !hasAHiddenTopTaskGroup) return nothingToDo(null)
-  return foldsOrNothing(treeWritesOf(context, { type: 'topLevelOpenPressed' }), null)
+  if (!hasAnUnplacedTopTaskGroup) return nothingToDo(null)
+  return foldsOrNothing(treeWritesOf(context, { type: 'expandOneLevelPressed', pressedTarget: ROOT_PRESSED }), null)
 }
 
 // Spec: IC-58, IC-59, IC-60, IC-77, IC-82, IC-90, IC-91, T-328, HF-11, HF-3, HR-4, HR-5, HR-7, IMPS-1973, IMPS-793
@@ -76,7 +81,7 @@ export function commandFromRowEntry(
       return nothingToDo('noUnfoldedTaskGroupBelow')
     }
     return foldsOrNothing(
-      treeWritesOf(context, { type: 'allBelowFoldPressed', pressedRowId: taskGroupId }),
+      treeWritesOf(context, { type: 'collapseBelowPressed', pressedTarget: taskGroupPressed(taskGroupId) }),
       'noUnfoldedTaskGroupBelow',
     )
   }
@@ -84,7 +89,7 @@ export function commandFromRowEntry(
   if (entry === ENTRY.taskGroupExpanderOpenOneLevel) {
     if (!isOpenOneLevelArmed(context, taskGroupId)) return nothingToDo('taskGroupIsOpenWithNoHiddenChild')
     return foldsOrNothing(
-      treeWritesOf(context, { type: 'oneLevelOpenPressed', pressedRowId: taskGroupId }),
+      treeWritesOf(context, { type: 'expandOneLevelPressed', pressedTarget: taskGroupPressed(taskGroupId) }),
       'taskGroupIsOpenWithNoHiddenChild',
     )
   }
@@ -100,14 +105,17 @@ export function commandFromRowEntry(
   if (entry === ENTRY.taskGroupExpanderOpen) {
     if (!isOpenAllBelowArmed(context, taskGroupId)) return nothingToDo('noFoldedTaskGroupBelow')
     return foldsOrNothing(
-      treeWritesOf(context, { type: 'allBelowOpenPressed', pressedRowId: taskGroupId }),
+      treeWritesOf(context, { type: 'expandBelowPressed', pressedTarget: taskGroupPressed(taskGroupId) }),
       'noFoldedTaskGroupBelow',
     )
   }
 
-  const taskGroup = (context.document.scheduleData.taskGroups ?? []).find((one) => one.id === taskGroupId)
-  if (taskGroup === undefined || taskGroup.showMode === 'hidden') return nothingToDo(null)
-  return changed(treeWritesOf(context, { type: 'hidePressed', pressedRowId: taskGroupId }))
+  return retractedIntoParent(context, taskGroupId)
+}
+
+/** @purity pure */
+function retractedIntoParent(context: InputContext, taskGroupId: string): TranslatedInput {
+  return foldsOrNothing(treeWritesOf(context, { type: 'retractIntoParentPressed', pressedTarget: taskGroupPressed(taskGroupId) }), null)
 }
 
 // Trap: read the document, not the drawn task group: against a stale picture the pin never comes off.
@@ -138,12 +146,6 @@ export function everyTaskGroupDeleted(context: InputContext): TranslatedInput {
 /** @purity pure */
 export function treeWritesOf(context: InputContext, event: ShowModeEvent): readonly DocumentCommand[] {
   return taskGroupTreeWrites(context.document, event)
-}
-
-// Temporary: CR-851 showMode: JDG-3672, S-418 left the document. Until: the showMode seat lands it.
-/** @purity pure */
-function isLevelZeroCollapsedIn(_context: InputContext): boolean {
-  return false
 }
 
 /** @purity pure */

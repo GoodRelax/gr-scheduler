@@ -51,6 +51,7 @@ interface OpenArming {
   readonly taskGroupIdsWithAnUnplacedTaskGroupBelow: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToOpen: ReadonlySet<string>
   readonly isAnyTaskGroupUnplaced: boolean
+  readonly isATopTaskGroupUnplaced: boolean
 }
 
 const TRUNCATION_MARK = '\u2026'
@@ -236,9 +237,9 @@ function placedRowIdsOf(readings: ScreenViewReadings): ReadonlySet<string> {
 }
 
 // Spec: HF-2, HF-10, HF-13, RS-28, RS-30, RS-31, T-329
-// Trap: task-group-tree-entrances.ts arms IC-58, IC-74 and IC-90 by these same tests
-// (isOpenAllBelowArmed, isEveryTaskGroupOpenArmed, isOpenOneLevelArmed); change both together.
-// Why: a child drawn only because of a temporarilyExpanded task group still counts for the one-level open
+// Trap: task-group-tree-entrances.ts arms IC-58, IC-74, IC-90 and IC-92 by these same tests (isOpenAllBelowArmed,
+// isEveryTaskGroupOpenArmed, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
+// Why: a child counts for the one-level open unless it is drawn by the depth, a pin or a shown task group's path
 // (decision 5 of CR-570). Every task group TD-6 / TD-7 keeps is placed, so the placed task groups are enough.
 /** @purity pure */
 function openArmingOf(
@@ -280,6 +281,7 @@ function openArmingOf(
     taskGroupIdsWithAnUnplacedTaskGroupBelow,
     taskGroupIdsWithAChildToOpen,
     isAnyTaskGroupUnplaced: taskGroups.some((group) => !placed.has(group.id)),
+    isATopTaskGroupUnplaced: taskGroups.some((group) => group.parentTaskGroupId === undefined && !placed.has(group.id)),
   }
 }
 
@@ -288,10 +290,9 @@ function panelIndexWithArmingOf(
   schedule: ScheduleData,
   settings: DrawnSettings,
   readings: ScreenViewReadings,
-  isLevelZeroCollapsed: boolean,
 ): PanelIndex {
   return {
-    ...panelIndexOf(schedule, readings, isLevelZeroCollapsed, drawnPinIdsOf(settings, readings)),
+    ...panelIndexOf(schedule, readings, drawnPinIdsOf(settings, readings)),
     ...openArmingOf(schedule, settings, readings),
   }
 }
@@ -327,7 +328,6 @@ function deepestFirstOf(childrenByParentId: ReadonlyMap<string | undefined, read
 function foldedCountsOf(
   childrenByParentId: ReadonlyMap<string | undefined, readonly TaskGroup[]>,
   drawnPinIds: ReadonlySet<string>,
-  isLevelZeroCollapsed: boolean,
 ): Pick<IndexCore, 'foldedTaskGroupCountByTaskGroupId' | 'foldedTaskGroupCountAtLevelZero'> {
   const foldedTaskGroupCountByTaskGroupId = new Map<string, number>()
   const subtreeSizeByTaskGroupId = new Map<string, number>()
@@ -350,7 +350,7 @@ function foldedCountsOf(
   for (const root of childrenByParentId.get(undefined) ?? []) {
     const subtreeSize = subtreeSizeByTaskGroupId.get(root.id) ?? 1
     foldedTaskGroupCountAtLevelZero +=
-      isLevelZeroCollapsed || root.showMode === 'hidden'
+      isFoldedChild(root)
         ? subtreeSize
         : (foldedTaskGroupCountByTaskGroupId.get(root.id) ?? 0)
   }
@@ -369,8 +369,9 @@ function childrenByParentIdOf(taskGroups: readonly TaskGroup[]): ReadonlyMap<str
   return childrenByParentId
 }
 
-// Temporary: CR-851 showMode: JDG-3662..3685, a collapsed parent reads as children hidden until zoom-in.
-// Until: the showMode worker lands the folded count.
+// Spec: HF-18, AT-153
+// Why: a person's hide (Retract Into Parent) or fold (Collapse Below) of the child; the root is no task group and
+// holds no value, so the head counts its top-level task groups the same way.
 /** @purity pure */
 function isFoldedChild(child: TaskGroup): boolean {
   return child.showMode === 'hiddenUntilZoomIn' || child.showMode === 'hidden'
@@ -381,7 +382,6 @@ function isFoldedChild(child: TaskGroup): boolean {
 function panelIndexOf(
   schedule: ScheduleData,
   readings: ScreenViewReadings,
-  isLevelZeroCollapsed: boolean,
   drawnPinIds: ReadonlySet<string>,
 ): IndexCore {
   const taskGroups = schedule.taskGroups ?? []
@@ -405,7 +405,6 @@ function panelIndexOf(
   const { foldedTaskGroupCountByTaskGroupId, foldedTaskGroupCountAtLevelZero } = foldedCountsOf(
     childrenByParentId,
     drawnPinIds,
-    isLevelZeroCollapsed,
   )
 
   return {
@@ -437,13 +436,6 @@ function groupGridLinesOf(
   }))
 }
 
-// Temporary: CR-851 showMode: JDG-3662..3685, level zero never reads as collapsed. Until: the showMode worker
-// lands the replacement of levelZeroTreeState.
-/** @purity pure */
-function isLevelZeroCollapsedIn(_settings: DrawnSettings): boolean {
-  return false
-}
-
 /** @purity pure */
 function pinnedIdsOf(settings: DrawnSettings): ReadonlySet<string> {
   return new Set(settings.pinnedTaskGroupIds ?? [])
@@ -459,8 +451,7 @@ export function taskGroupPanelFromSchedule(
   readings: ScreenViewReadings,
 ): TaskGroupPanel {
   const settings = drawnSettingsOf(storedSettings)
-  const isLevelZeroCollapsed = isLevelZeroCollapsedIn(settings)
-  const index = panelIndexWithArmingOf(schedule, settings, readings, isLevelZeroCollapsed)
+  const index = panelIndexWithArmingOf(schedule, settings, readings)
   const pinnedTaskGroupIds = pinnedIdsOf(settings)
   const chosenTaskGroupIds: ReadonlySet<string> = new Set(readings.selectedTaskGroupIds)
   const grabbed = readings.taskGroupGrabbedAt ?? null
@@ -484,7 +475,8 @@ export function taskGroupPanelFromSchedule(
     titles.push(taskGroupTitleOf(group, placed.box, false, index, settings, chosenTaskGroupIds, heldIds.has(group.id)))
   }
 
-  if (pinnedTitles.length === 0 && titles.length === 0 && !isLevelZeroCollapsed) {
+  // Why: a head Collapse Below leaves every top-level task group folded and none drawn; the head still answers.
+  if (pinnedTitles.length === 0 && titles.length === 0 && !index.rootGroups.some(isFoldedChild)) {
     return { pinnedTitles, titles }
   }
 
@@ -493,11 +485,8 @@ export function taskGroupPanelFromSchedule(
     titles,
     groupGridLines: groupGridLinesOf([...pinnedTitles, ...titles], index, settings),
     canOpenEveryTaskGroup: index.isAnyTaskGroupUnplaced,
-    canCloseEveryTaskGroup:
-      !isLevelZeroCollapsed && index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id)),
-    canOpenLevelZero: isLevelZeroCollapsed
-      ? index.rootGroups.length > 0
-      : index.rootGroups.some((taskGroup) => taskGroup.showMode === 'hidden'),
+    canCloseEveryTaskGroup: index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id)),
+    canOpenLevelZero: index.isATopTaskGroupUnplaced,
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }

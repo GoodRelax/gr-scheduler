@@ -207,7 +207,8 @@ function fitOfLanded(
 
 // Spec: FR-055, S-332, TV-1, WT-8, IMPS-805, IMPS-807, IMPS-809
 // Temporary: spec clamps both axes to S-75/S-76 (FR-016); here only zoomX is (DFC-726). Until: DFC-726 is fixed.
-// Temporary: CR-851 showMode: alpha ratio landing for JDG-3667/3675/3677. Until: the showMode seat lands the beta fit.
+// Why: the fit picks automaticallyShownDepth (the deepest that fits, S-629) and answers it beside the ratio.
+// Temporary: CR-853 I-5: the ratio still lands on the depth's S-87/S-88 threshold, not 1. Until: CR-853 lands.
 /** @purity pure */
 export function fitZoom(
   schedule: ScheduleData,
