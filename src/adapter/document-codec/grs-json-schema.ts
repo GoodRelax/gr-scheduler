@@ -2395,7 +2395,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       },
       removedActual: {
         type: ['object'],
-        required: ['actualStart', 'actualFinish', 'stop'],
+        required: [],
         closed: true,
         properties: {
           actualStart: {
@@ -2766,6 +2766,154 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       showMode: {
         type: ['string'],
         enum: ['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn'],
+      },
+    },
+  },
+  expandOneLevel: {
+    type: ['object'],
+    required: ['type', 'pressedTarget'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['expandOneLevel'],
+      },
+      pressedTarget: {
+        alternatives: [
+          {
+            type: ['object'],
+            required: ['type'],
+            closed: true,
+            properties: {
+              type: {
+                enum: ['root'],
+              },
+            },
+          },
+          {
+            type: ['object'],
+            required: ['type', 'taskGroupId'],
+            closed: true,
+            properties: {
+              type: {
+                enum: ['taskGroup'],
+              },
+              taskGroupId: {
+                type: ['string'],
+              },
+            },
+          },
+        ],
+      },
+    },
+  },
+  expandBelow: {
+    type: ['object'],
+    required: ['type', 'pressedTarget'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['expandBelow'],
+      },
+      pressedTarget: {
+        alternatives: [
+          {
+            type: ['object'],
+            required: ['type'],
+            closed: true,
+            properties: {
+              type: {
+                enum: ['root'],
+              },
+            },
+          },
+          {
+            type: ['object'],
+            required: ['type', 'taskGroupId'],
+            closed: true,
+            properties: {
+              type: {
+                enum: ['taskGroup'],
+              },
+              taskGroupId: {
+                type: ['string'],
+              },
+            },
+          },
+        ],
+      },
+    },
+  },
+  collapseBelow: {
+    type: ['object'],
+    required: ['type', 'pressedTarget'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['collapseBelow'],
+      },
+      pressedTarget: {
+        alternatives: [
+          {
+            type: ['object'],
+            required: ['type'],
+            closed: true,
+            properties: {
+              type: {
+                enum: ['root'],
+              },
+            },
+          },
+          {
+            type: ['object'],
+            required: ['type', 'taskGroupId'],
+            closed: true,
+            properties: {
+              type: {
+                enum: ['taskGroup'],
+              },
+              taskGroupId: {
+                type: ['string'],
+              },
+            },
+          },
+        ],
+      },
+    },
+  },
+  retractIntoParent: {
+    type: ['object'],
+    required: ['type', 'pressedTarget'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['retractIntoParent'],
+      },
+      pressedTarget: {
+        alternatives: [
+          {
+            type: ['object'],
+            required: ['type'],
+            closed: true,
+            properties: {
+              type: {
+                enum: ['root'],
+              },
+            },
+          },
+          {
+            type: ['object'],
+            required: ['type', 'taskGroupId'],
+            closed: true,
+            properties: {
+              type: {
+                enum: ['taskGroup'],
+              },
+              taskGroupId: {
+                type: ['string'],
+              },
+            },
+          },
+        ],
       },
     },
   },

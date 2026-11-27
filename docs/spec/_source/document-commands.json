@@ -139,15 +139,18 @@
    "fields": [
     {
      "name": "actualStart",
-     "column": "AT-34"
+     "column": "AT-34",
+     "optional": true
     },
     {
      "name": "actualFinish",
-     "column": "AT-36"
+     "column": "AT-36",
+     "optional": true
     },
     {
      "name": "stop",
-     "column": "AT-141"
+     "column": "AT-141",
+     "optional": true
     },
     {
      "name": "passthroughActualDuration",
@@ -206,6 +209,37 @@
        }
       }
      ]
+    }
+   ]
+  },
+  {
+   "name": "PressedTarget",
+   "discriminant": "type",
+   "variants": [
+    {
+     "tag": "root",
+     "fields": []
+    },
+    {
+     "tag": "taskGroup",
+     "fields": [
+      {
+       "name": "taskGroupId",
+       "key": "AT-51",
+       "meaning": {
+        "ja": "押したタスクグループ"
+       }
+      }
+     ]
+    }
+   ],
+   "xProvisional": [
+    {
+     "provisionalRow": "PN-14",
+     "basis": "JDG-3672",
+     "alphaName": "PressedTarget",
+     "provisionalName": "PressedTarget",
+     "note": "the shape name is the worker's; the ruling names the argument and its two forms"
     }
    ]
   }
@@ -1121,6 +1155,192 @@
    "source": {
     "ja": "`FR-004`（`_assets/tbl-state-machines.md` の 表 T-328）"
    }
+  },
+  {
+   "id": "CM-113",
+   "group": {
+    "ja": "`TaskGroup`"
+   },
+   "name": "expandOneLevel",
+   "union": "TaskGroupCommand",
+   "bundle": true,
+   "values": [
+    {
+     "name": "pressedTarget",
+     "type": "PressedTarget",
+     "meaning": {
+      "ja": "押した物 —— 根（`type` が `root`、パネルの頭の操作子）か、1 つのタスクグループ（`type` が `taskGroup`、その帯の操作子）"
+     },
+     "xProvisional": [
+      {
+       "provisionalRow": "PN-14",
+       "basis": "JDG-3672",
+       "alphaName": "pressedTarget",
+       "provisionalName": "pressedTarget"
+      }
+     ]
+    }
+   ],
+   "carries": {
+    "ja": [
+     "1 階層展開する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandOneLevelPressed` の升、`JDG-3672`）"
+    ],
+    "en": [
+     "Does what pressing Expand One Level does: the child task groups of `pressedTarget` are shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.",
+     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group."
+    ]
+   },
+   "source": {
+    "ja": "`FR-004`（表 T-051 の `HF-13`・`HF-16`、`_assets/tbl-state-machines.md` の 表 T-328）"
+   },
+   "xProvisional": [
+    {
+     "provisionalRow": "PN-14",
+     "basis": "JDG-3672",
+     "alphaName": "expandOneLevel",
+     "provisionalName": "expandOneLevel"
+    }
+   ]
+  },
+  {
+   "id": "CM-114",
+   "group": {
+    "ja": "`TaskGroup`"
+   },
+   "name": "expandBelow",
+   "union": "TaskGroupCommand",
+   "bundle": true,
+   "values": [
+    {
+     "name": "pressedTarget",
+     "type": "PressedTarget",
+     "meaning": {
+      "ja": "押した物 —— 根（`type` が `root`、パネルの頭の操作子）か、1 つのタスクグループ（`type` が `taskGroup`、その帯の操作子）"
+     },
+     "xProvisional": [
+      {
+       "provisionalRow": "PN-14",
+       "basis": "JDG-3672",
+       "alphaName": "pressedTarget",
+       "provisionalName": "pressedTarget"
+      }
+     ]
+    }
+   ],
+   "carries": {
+    "ja": [
+     "配下を展開する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandBelowPressed` の升、`JDG-3672`）"
+    ],
+    "en": [
+     "Does what pressing Expand Below does: every task group below `pressedTarget` is shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.",
+     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group."
+    ]
+   },
+   "source": {
+    "ja": "`FR-004`（表 T-051 の `HF-2`・`HF-10`、`_assets/tbl-state-machines.md` の 表 T-328）"
+   },
+   "xProvisional": [
+    {
+     "provisionalRow": "PN-14",
+     "basis": "JDG-3672",
+     "alphaName": "expandBelow",
+     "provisionalName": "expandBelow"
+    }
+   ]
+  },
+  {
+   "id": "CM-115",
+   "group": {
+    "ja": "`TaskGroup`"
+   },
+   "name": "collapseBelow",
+   "union": "TaskGroupCommand",
+   "bundle": true,
+   "values": [
+    {
+     "name": "pressedTarget",
+     "type": "PressedTarget",
+     "meaning": {
+      "ja": "押した物 —— 根（`type` が `root`、パネルの頭の操作子）か、1 つのタスクグループ（`type` が `taskGroup`、その帯の操作子）"
+     },
+     "xProvisional": [
+      {
+       "provisionalRow": "PN-14",
+       "basis": "JDG-3672",
+       "alphaName": "pressedTarget",
+       "provisionalName": "pressedTarget"
+      }
+     ]
+    }
+   ],
+   "carries": {
+    "ja": [
+     "配下を折りたたむ操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `collapseBelowPressed` の升、`JDG-3672`）"
+    ],
+    "en": [
+     "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps its show mode.",
+     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group."
+    ]
+   },
+   "source": {
+    "ja": "`FR-004`（表 T-051 の `HF-11`・`HF-12`、`_assets/tbl-state-machines.md` の 表 T-328）"
+   },
+   "xProvisional": [
+    {
+     "provisionalRow": "PN-14",
+     "basis": "JDG-3672",
+     "alphaName": "collapseBelow",
+     "provisionalName": "collapseBelow"
+    }
+   ]
+  },
+  {
+   "id": "CM-116",
+   "group": {
+    "ja": "`TaskGroup`"
+   },
+   "name": "retractIntoParent",
+   "union": "TaskGroupCommand",
+   "bundle": true,
+   "values": [
+    {
+     "name": "pressedTarget",
+     "type": "PressedTarget",
+     "meaning": {
+      "ja": "押した物 —— 根（`type` が `root`、パネルの頭の操作子）か、1 つのタスクグループ（`type` が `taskGroup`、その帯の操作子）"
+     },
+     "xProvisional": [
+      {
+       "provisionalRow": "PN-14",
+       "basis": "JDG-3672",
+       "alphaName": "pressedTarget",
+       "provisionalName": "pressedTarget"
+      }
+     ]
+    }
+   ],
+   "carries": {
+    "ja": [
+     "親に格納する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `retractIntoParentPressed` の升、`JDG-3672`）",
+     "根には親が無いので、根を押した物にする命令は断る"
+    ],
+    "en": [
+     "Does what pressing Retract Into Parent does: the pressed task group and every task group below it become `hidden`.",
+     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.",
+     "The root has no parent, so `{\"type\": \"root\"}` is refused."
+    ]
+   },
+   "source": {
+    "ja": "`FR-004`（表 T-051 の `HF-3`、`_assets/tbl-state-machines.md` の 表 T-328）"
+   },
+   "xProvisional": [
+    {
+     "provisionalRow": "PN-14",
+     "basis": "JDG-3672",
+     "alphaName": "retractIntoParent",
+     "provisionalName": "retractIntoParent"
+    }
+   ]
   },
   {
    "id": "CM-72",

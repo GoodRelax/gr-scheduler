@@ -13,7 +13,7 @@ import { commentBoxesReleasedFrom } from './edit-annotation'
 import { documentWithTableWindowsKept } from './edit-document-settings'
 import { createTaskGroup } from './task-group-naming'
 import { editTaskGroupFields } from './task-group-look'
-import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden } from './task-group-folding'
+import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed } from './task-group-folding'
 import { moveTaskGroup, reorderTaskGroupSiblings } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
 import { copiedTask, withInferredCopyParents } from './task-paste'
@@ -22,6 +22,11 @@ export { tasksRankedByTheTaskGroupTree } from './task-group-order'
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, TaskGroupCommand).
+// Spec: T-108
+export type PressedTarget =
+  | { readonly type: 'root' }
+  | { readonly type: 'taskGroup'; readonly taskGroupId: NonNullable<TaskGroup['id']> }
+
 // Spec: T-108, CM-107
 export interface EditTaskGroupSet {
   readonly name?: NonNullable<TaskGroup['name']>
@@ -74,6 +79,10 @@ export type TaskGroupCommand =
       readonly taskGroupId: NonNullable<TaskGroup['id']>
       readonly showMode: NonNullable<TaskGroup['showMode']>
     }
+  | { readonly type: 'expandOneLevel'; readonly pressedTarget: PressedTarget }
+  | { readonly type: 'expandBelow'; readonly pressedTarget: PressedTarget }
+  | { readonly type: 'collapseBelow'; readonly pressedTarget: PressedTarget }
+  | { readonly type: 'retractIntoParent'; readonly pressedTarget: PressedTarget }
   | { readonly type: 'setTaskGroupShowModesToAutomaticExceptHidden' }
   | {
       readonly type: 'moveTaskGroup'
@@ -381,7 +390,7 @@ function deleteTaskGroup(document: Document, command: TaskGroupCommandOf<'delete
   return edited(documentWithTableWindowsKept(withSettingsReleasedFrom(released, taskGroupIds)))
 }
 
-// Spec: CM-26, CM-27, CM-28, CM-107, CM-35, CM-85, CM-72, CM-73
+// Spec: CM-26, CM-27, CM-28, CM-107, CM-35, CM-85, CM-113, CM-114, CM-115, CM-116, CM-72, CM-73
 // Trap: a command that changes nothing returns the same document object; a write is detected
 // by the scheduleData reference.
 /** @purity pure */
@@ -405,6 +414,11 @@ export function editTaskGroup(
       return reorderTaskGroupSiblings(document, command, byId)
     case 'setTaskGroupShowMode':
       return setTaskGroupShowMode(document, command, byId)
+    case 'expandOneLevel':
+    case 'expandBelow':
+    case 'collapseBelow':
+    case 'retractIntoParent':
+      return showModeButtonPressed(document, command, byId)
     case 'setTaskGroupShowModesToAutomaticExceptHidden':
       return setTaskGroupShowModesToAutomaticExceptHidden(document)
     case 'moveTaskGroup':

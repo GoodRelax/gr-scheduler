@@ -41,6 +41,7 @@ interface PanelIndex extends OpenArming {
   readonly boxByTaskGroupId: ReadonlyMap<string, ScreenRect>
   readonly foldedTaskGroupCountByTaskGroupId: ReadonlyMap<string, number>
   readonly foldedTaskGroupCountAtLevelZero: number
+  readonly taskGroupIdsHoldingAPersonsHide: ReadonlySet<string>
   readonly rootGroups: readonly TaskGroup[]
   readonly schedule: ScheduleData
 }
@@ -224,6 +225,7 @@ function taskGroupTitleOf(
     isPinned,
     isSelected: chosenTaskGroupIds.has(group.id),
     foldedTaskGroupCount: index.foldedTaskGroupCountByTaskGroupId.get(group.id) ?? 0,
+    holdsAPersonsHideBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
     isHeld,
   }
 }
@@ -292,16 +294,9 @@ function panelIndexWithArmingOf(
   readings: ScreenViewReadings,
 ): PanelIndex {
   return {
-    ...panelIndexOf(schedule, readings, drawnPinIdsOf(settings, readings)),
+    ...panelIndexOf(schedule, readings, placedRowIdsOf(readings)),
     ...openArmingOf(schedule, settings, readings),
   }
-}
-
-// Spec: FR-098, TD-2, TD-3
-/** @purity pure */
-function drawnPinIdsOf(settings: DrawnSettings, readings: ScreenViewReadings): ReadonlySet<string> {
-  const placed = placedRowIdsOf(readings)
-  return new Set((settings.pinnedTaskGroupIds ?? []).filter((taskGroupId) => placed.has(taskGroupId)))
 }
 
 // Trap: visited guards a parentId ring; without it the walk never returns.
@@ -322,39 +317,37 @@ function deepestFirstOf(childrenByParentId: ReadonlyMap<string | undefined, read
   return orderedDeepestFirst
 }
 
-// Spec: HF-12, HF-13, FR-098
-// Why: a drawn pin adds no count, so a fold above it counts only the task groups out of view (CR-862).
+type FoldedCounts = Pick<
+  IndexCore,
+  'foldedTaskGroupCountByTaskGroupId' | 'foldedTaskGroupCountAtLevelZero' | 'taskGroupIdsHoldingAPersonsHide'
+>
+
+// Spec: HF-12, HF-13, HF-18, FR-098
+// Why: the count is every task group below not drawn, by a person's hide or by the depth (JDG-3692); a drawn pin adds
+// none (CR-862). The caution band: one below is not drawn, and it or one on its way down is hidden by a person.
 /** @purity pure */
 function foldedCountsOf(
   childrenByParentId: ReadonlyMap<string | undefined, readonly TaskGroup[]>,
-  drawnPinIds: ReadonlySet<string>,
-): Pick<IndexCore, 'foldedTaskGroupCountByTaskGroupId' | 'foldedTaskGroupCountAtLevelZero'> {
+  placed: ReadonlySet<string>,
+): FoldedCounts {
   const foldedTaskGroupCountByTaskGroupId = new Map<string, number>()
-  const subtreeSizeByTaskGroupId = new Map<string, number>()
+  const taskGroupIdsHoldingAPersonsHide = new Set<string>()
+  /** @purity pure */
+  const unplacedAtOrBelow = (child: TaskGroup): number =>
+    (placed.has(child.id) ? 0 : 1) + (foldedTaskGroupCountByTaskGroupId.get(child.id) ?? 0)
+  /** @purity pure */
+  const holdsAPersonsHide = (child: TaskGroup): boolean =>
+    (isFoldedChild(child) && unplacedAtOrBelow(child) > 0) || taskGroupIdsHoldingAPersonsHide.has(child.id)
+  /** @purity pure */
+  const unplacedBelow = (children: readonly TaskGroup[]): number =>
+    children.reduce((count, child) => count + unplacedAtOrBelow(child), 0)
   for (const group of deepestFirstOf(childrenByParentId)) {
-    let subtreeSize = drawnPinIds.has(group.id) ? 0 : 1
-    let folded = 0
-    for (const child of childrenByParentId.get(group.id) ?? []) {
-      const childSubtree = subtreeSizeByTaskGroupId.get(child.id) ?? 1
-      subtreeSize += childSubtree
-      folded +=
-        isFoldedChild(child)
-          ? childSubtree
-          : (foldedTaskGroupCountByTaskGroupId.get(child.id) ?? 0)
-    }
-    subtreeSizeByTaskGroupId.set(group.id, subtreeSize)
-    foldedTaskGroupCountByTaskGroupId.set(group.id, folded)
+    const children = childrenByParentId.get(group.id) ?? []
+    foldedTaskGroupCountByTaskGroupId.set(group.id, unplacedBelow(children))
+    if (children.some(holdsAPersonsHide)) taskGroupIdsHoldingAPersonsHide.add(group.id)
   }
-
-  let foldedTaskGroupCountAtLevelZero = 0
-  for (const root of childrenByParentId.get(undefined) ?? []) {
-    const subtreeSize = subtreeSizeByTaskGroupId.get(root.id) ?? 1
-    foldedTaskGroupCountAtLevelZero +=
-      isFoldedChild(root)
-        ? subtreeSize
-        : (foldedTaskGroupCountByTaskGroupId.get(root.id) ?? 0)
-  }
-  return { foldedTaskGroupCountByTaskGroupId, foldedTaskGroupCountAtLevelZero }
+  const foldedTaskGroupCountAtLevelZero = unplacedBelow(childrenByParentId.get(undefined) ?? [])
+  return { foldedTaskGroupCountByTaskGroupId, foldedTaskGroupCountAtLevelZero, taskGroupIdsHoldingAPersonsHide }
 }
 
 // Spec: HF-12, HF-13, HF-18
@@ -371,7 +364,7 @@ function childrenByParentIdOf(taskGroups: readonly TaskGroup[]): ReadonlyMap<str
 
 // Spec: HF-18, AT-153
 // Why: a person's hide (Retract Into Parent) or fold (Collapse Below) of the child; the root is no task group and
-// holds no value, so the head counts its top-level task groups the same way.
+// holds no value.
 /** @purity pure */
 function isFoldedChild(child: TaskGroup): boolean {
   return child.showMode === 'hiddenUntilZoomIn' || child.showMode === 'hidden'
@@ -382,7 +375,7 @@ function isFoldedChild(child: TaskGroup): boolean {
 function panelIndexOf(
   schedule: ScheduleData,
   readings: ScreenViewReadings,
-  drawnPinIds: ReadonlySet<string>,
+  placed: ReadonlySet<string>,
 ): IndexCore {
   const taskGroups = schedule.taskGroups ?? []
   const groupsById = new Map(taskGroups.map((group) => [group.id, group]))
@@ -402,17 +395,11 @@ function panelIndexOf(
   }
 
   const rootGroups = childrenByParentId.get(undefined) ?? []
-  const { foldedTaskGroupCountByTaskGroupId, foldedTaskGroupCountAtLevelZero } = foldedCountsOf(
-    childrenByParentId,
-    drawnPinIds,
-  )
-
   return {
     groupsById,
     taskGroupIdsWithDrawnChildren,
     boxByTaskGroupId,
-    foldedTaskGroupCountByTaskGroupId,
-    foldedTaskGroupCountAtLevelZero,
+    ...foldedCountsOf(childrenByParentId, placed),
     rootGroups,
     schedule,
   }

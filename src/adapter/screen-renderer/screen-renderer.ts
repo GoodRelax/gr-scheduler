@@ -253,7 +253,10 @@ export interface TaskGroupTitle {
   readonly expander: TaskGroupExpander
   readonly canOpenOneLevel?: boolean
   readonly canAddChildTaskGroup?: boolean
+  // Why: every task group below that is not drawn, whatever keeps it out (HF-18, JDG-3692).
   readonly foldedTaskGroupCount?: number
+  // Why: a task group below is not drawn because a person hid it or a task group on the way down (HF-18, JDG-3692).
+  readonly holdsAPersonsHideBelow?: boolean
   readonly isHeld?: boolean
   readonly isPinned: boolean
   readonly isSelected: boolean

@@ -229,12 +229,12 @@
    "family": "AT",
    "fields": {
     "column": 38,
-    "key": 34
+    "key": 35
    },
    "prefixes": [
     "AT"
    ],
-   "count": 72
+   "count": 73
   },
   {
    "from": "docs/spec/_source/fig-mcp-relay.json",
@@ -865,12 +865,12 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec UIDs",
-   "count": 69
+   "count": 73
   },
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 38
+   "count": 49
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -900,7 +900,7 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/_source/state-machines.json",
-   "count": 2
+   "count": 10
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1135,7 +1135,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 725
+   "count": 724
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1145,7 +1145,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 28
+   "count": 33
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1175,7 +1175,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 102
+   "count": 103
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -2098,7 +2098,7 @@
    "AV": 20
   },
   "docs/spec/_source/document-commands.json": {
-   "CM": 45
+   "CM": 49
   },
   "docs/spec/_source/erd.json": {
    "AT": 209,

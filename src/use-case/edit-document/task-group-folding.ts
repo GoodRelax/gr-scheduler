@@ -4,13 +4,11 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData, TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand, EditResult } from './edit-document'
 import { edited, listsOf, refused, reject, withScheduleData } from './edit-document'
 import type { TaskGroupCommandOf } from './edit-task-group'
 import { withTaskGroup } from './edit-task-group'
-import type { DocumentSettingsCommand } from './edit-document-settings'
 
 export type ShowModePressedTarget =
   | { readonly type: 'root'; readonly taskGroupId?: undefined }
@@ -120,24 +118,71 @@ function nextShowModeOf(taskGroup: TaskGroup, event: ShowModeEvent, pressInput: 
   return next
 }
 
+// Spec: T-328, AT-153
+/** @purity pure */
+function changedShowModesOf(taskGroups: readonly TaskGroup[], event: ShowModeEvent): ReadonlyMap<string, ShowMode> {
+  const pressInput = pressInputOf(taskGroups, event)
+  const changed = new Map<string, ShowMode>()
+  for (const taskGroup of taskGroups) {
+    const showMode = nextShowModeOf(taskGroup, event, pressInput)
+    if (showMode !== heldShowModeOf(taskGroup)) changed.set(taskGroup.id, showMode)
+  }
+  return changed
+}
+
 // Spec: T-328, FR-018, UN-14, IMPS-778, HR-1a, TD-2, TD-3, FR-098
 /** @purity pure */
 export function showModeWritesFor(data: ScheduleData, event: ShowModeEvent): readonly DocumentCommand[] {
-  const taskGroups = listsOf(data).taskGroups
-  const pressInput = pressInputOf(taskGroups, event)
-  const writes: DocumentCommand[] = []
-  for (const taskGroup of taskGroups) {
-    const showMode = nextShowModeOf(taskGroup, event, pressInput)
-    if (showMode !== heldShowModeOf(taskGroup)) writes.push({ type: 'setTaskGroupShowMode', taskGroupId: taskGroup.id, showMode })
-  }
-  return writes
+  return [...changedShowModesOf(listsOf(data).taskGroups, event)].map(
+    ([taskGroupId, showMode]): DocumentCommand => ({ type: 'setTaskGroupShowMode', taskGroupId, showMode }),
+  )
 }
 
-// Spec: T-328
-// Temporary: CR-851 showMode: the root holds no show mode (JDG-3664). Until: edit-document.ts stops re-exporting it.
+// Spec: T-328, AT-153
 /** @purity pure */
-export function levelZeroWritesFor(_settings: DocumentSettings, _event: ShowModeEvent): readonly DocumentSettingsCommand[] {
-  return []
+function editedByTheCellsOf(document: Document, event: ShowModeEvent): EditResult {
+  const taskGroups = listsOf(document.scheduleData).taskGroups
+  const changed = changedShowModesOf(taskGroups, event)
+  if (changed.size === 0) return edited(document)
+  return edited(withScheduleData(document, {
+    taskGroups: taskGroups.map(/** @purity pure */ (taskGroup) => {
+      const showMode = changed.get(taskGroup.id)
+      return showMode === undefined ? taskGroup : { ...taskGroup, showMode }
+    }),
+  }))
+}
+
+type ShowModeButtonCommand = TaskGroupCommandOf<'expandOneLevel' | 'expandBelow' | 'collapseBelow' | 'retractIntoParent'>
+
+interface ShowModeButton {
+  readonly row: string
+  readonly event: Extract<ShowModeEvent, { readonly pressedTarget: unknown }>['type']
+}
+
+const SHOW_MODE_BUTTON_OF_COMMAND: Readonly<Record<ShowModeButtonCommand['type'], ShowModeButton>> = {
+  expandOneLevel: { row: 'CM-113', event: 'expandOneLevelPressed' },
+  expandBelow: { row: 'CM-114', event: 'expandBelowPressed' },
+  collapseBelow: { row: 'CM-115', event: 'collapseBelowPressed' },
+  retractIntoParent: { row: 'CM-116', event: 'retractIntoParentPressed' },
+}
+
+// Spec: CM-113, CM-114, CM-115, CM-116, T-328, FR-004, HF-3
+// Why: a person's press (JDG-3672): the cells of table T-328 the buttons write; the root has no Retract Into Parent.
+/** @purity pure */
+export function showModeButtonPressed(
+  document: Document,
+  command: ShowModeButtonCommand,
+  byId: ReadonlyMap<string, TaskGroup>,
+): EditResult {
+  const button = SHOW_MODE_BUTTON_OF_COMMAND[command.type]
+  const target = command.pressedTarget
+  if (target.type === 'taskGroup' && !byId.has(target.taskGroupId)) {
+    return refused([reject(button.row, 'FR-004', `no such task group: ${target.taskGroupId}`)])
+  }
+  if (target.type === 'root' && command.type === 'retractIntoParent') {
+    return refused([reject(button.row, 'HF-3', 'the root has no parent to retract into')])
+  }
+  return editedByTheCellsOf(document, { type: button.event, pressedTarget: target })
 }
 
 // Spec: CM-85, FR-004, AT-153
@@ -162,15 +207,7 @@ export function setTaskGroupShowMode(
 // Spec: CM-72, HF-8, T-328, FR-055
 /** @purity pure */
 export function setTaskGroupShowModesToAutomaticExceptHidden(document: Document): EditResult {
-  const taskGroups = listsOf(document.scheduleData).taskGroups
-  const fit: ShowModeEvent = { type: 'fitPressed' }
-  const pressInput = pressInputOf(taskGroups, fit)
-  const reset = taskGroups.map(/** @purity pure */ (taskGroup) => {
-    const showMode = nextShowModeOf(taskGroup, fit, pressInput)
-    return showMode === heldShowModeOf(taskGroup) ? taskGroup : { ...taskGroup, showMode }
-  })
-  if (reset.every((taskGroup, at) => taskGroup === taskGroups[at])) return edited(document)
-  return edited(withScheduleData(document, { taskGroups: reset }))
+  return editedByTheCellsOf(document, { type: 'fitPressed' })
 }
 
 // <generated -- do not edit by hand>

@@ -1572,10 +1572,10 @@
      }
     },
     {
-     "name": "keptInViewByTreeState",
+     "name": "keptInViewByShowMode",
      "note": {
       "ja": [
-       "`expanded` と `temporarilyExpanded` が倍率によらず描かせるタスクグループ。",
+       "`showMode` が `shown` のタスクグループと、そこへ下る道が、深さによらず描かせるタスクグループ。",
        "`FR-018` の 表 T-329 の `TD-6`・`TD-7`。",
        "入口の構えとタスクグループパネルが、描かれていない子を数えるために読む"
       ]
@@ -1840,16 +1840,25 @@
      }
     },
     {
-     "name": "isDroppedByTreeState",
+     "name": "isDroppedByShowMode",
      "note": {
       "ja": [
-       "そのタスクグループが、人が折りたたんだタスクグループか格納したタスクグループのために描かれないか —— タスクグループそのものが格納されている、祖先が折りたたまれているか格納されている、段 0 が折りたたまれている（`FR-018` の 表 T-329 の `TD-1` ／ `TD-2` ／ `TD-3`） —— ピン止めのタスクグループは、段 0 が折りたたまれているときだけ描かれない。",
+       "そのタスクグループが、人の隠しのために描かれないか —— タスクグループそのものか祖先の `showMode` が `hidden` か `hiddenUntilZoomIn`（`FR-018` の 表 T-329 の `TD-2` ／ `TD-3`） —— ピン止めのタスクグループは描かれる。",
        "`LC-1` の描くタスクグループの選びと、`FR-009` の 表 T-303 の `EL-20` の端の見分けが同じ 1 本を読む"
       ]
      },
      "after": {
       "ja": [
-       "—— ⭐ **`ScheduleGeometry` が依存線の端を見分けるために公開した** —— ⛔ 折りたたみ・格納の判定を `src/` の 2 か所に置いてはならない（MUST NOT） —— `treeState` の値が増えたとき、片方だけが直る（1.9）"
+       "—— ⭐ **`ScheduleGeometry` が依存線の端を見分けるために公開した** —— ⛔ 隠しの判定を `src/` の 2 か所に置いてはならない（MUST NOT） —— `showMode` の値が増えたとき、片方だけが直る（1.9）"
+      ]
+     }
+    },
+    {
+     "name": "DEFAULT_MILESTONE_GLYPH",
+     "note": {
+      "ja": [
+       "マイルストーンの形を持たないマイルストーンが描く形（`diamond`）。",
+       "`ScheduleGeometry` が図形を作るときに同じ 1 つを読む"
       ]
      }
     },
@@ -2251,6 +2260,15 @@
        "`Agent API` の `undoEdit`・`redoEdit`（`tbl-agent-api-members.md` の 表 T-107 の `AM-9`・`AM-10`）が、受けたか・拒んだ理由を読む"
       ]
      }
+    },
+    {
+     "name": "BatchRefusal",
+     "note": {
+      "ja": [
+       "型。",
+       "束の命令 1 つの断りに、束の中の位置 `commandIndex` を添えたもの（`AV-22`）"
+      ]
+     }
     }
    ]
   },
@@ -2318,6 +2336,32 @@
      }
     },
     {
+     "name": "CommandRefusal",
+     "note": {
+      "ja": [
+       "型。",
+       "`applyCommands` が断った命令 1 つの答え —— 束の中の位置・命令の種類・理由（表 T-400 の `AV-22`）"
+      ]
+     }
+    },
+    {
+     "name": "commandRefusalOf",
+     "note": {
+      "ja": [
+       "編集の断り 1 つを `AV-22` の形に直す。",
+       "`AgentApiEndpoint` が断りの答えに載せるために読む —— 理由の写しを 1 か所に置く"
+      ]
+     }
+    },
+    {
+     "name": "reasonOfInvariant",
+     "note": {
+      "ja": [
+       "文書の不変条件の行（`IV-`）を `AV-22` の理由へ写す"
+      ]
+     }
+    },
+    {
      "name": "recountedPercentComplete",
      "note": {
       "ja": [
@@ -2327,24 +2371,16 @@
      }
     },
     {
-     "name": "treeStateWritesFor",
+     "name": "showModeWritesFor",
      "note": {
       "ja": [
-       "表 T-328 の出来事 1 つが書き換えるタスクグループの `treeState` を求める。",
-       "入口・全体表示・縦を縮める入力が、1 つの束の書き込みとして読む"
+       "表 T-328 の出来事 1 つが書き換えるタスクグループの `showMode` を求める。",
+       "入口・全体表示・縦を拡げる入力・探して飛ぶ先を見せる書き込みが、1 つの束の書き込みとして読む"
       ]
      }
     },
     {
-     "name": "levelZeroWritesFor",
-     "note": {
-      "ja": [
-       "同じ出来事が書き換える段 0 の値 `levelZeroTreeState` を求める"
-      ]
-     }
-    },
-    {
-     "name": "TreeStateEvent",
+     "name": "ShowModeEvent",
      "note": {
       "ja": [
        "型。",
@@ -2837,8 +2873,17 @@
      "note": {
       "ja": [
        "全体表示（`IC-10`、`FR-055`）の 2 つの書き込みを、`FR-031` の順に答える。",
-       "⭐ 殻が、`Agent API` の `zoomToFit`（表 T-108 の `CM-102`）を、その ① の書き込みに置き換えるために読む —— AI の全体表示は画面の全体表示と同じ数えで置く（CR-806）。",
+       "⭐ 殻が、`Agent API` の `zoomToFit`（表 T-108 の `CM-102`）を、この書き込みのすべてに置き換えるために読む —— AI の全体表示は画面の全体表示と同じ数えで置き、表示の方法も同じく戻す（CR-806、`JDG-3691`）。",
        "⛔ 全体表示の倍率と表示位置を数えるのは本メンバ 1 本とし、殻が別に数え直さない"
+      ]
+     }
+    },
+    {
+     "name": "grabScrollTopOf",
+     "note": {
+      "ja": [
+       "タスクグループを掴んで縦に送ったときの上端の場所を、文書に置く形（`S-630`）に直す。",
+       "殻が掴みの送りを書くときに読む"
       ]
      }
     },

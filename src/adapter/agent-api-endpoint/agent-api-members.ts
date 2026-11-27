@@ -830,21 +830,43 @@ function malformedWriteRequestWhat(request: WriteRequest): string | null {
   return null
 }
 
+// Why: the batch the caller sent and, for each planned command, its place in it: withPageFit expands zoomToFit,
+// and AV-22 names the command the caller sent (its index and type), not a part of the expansion.
+interface PlannedBatch {
+  readonly sent: readonly DocumentCommand[]
+  readonly planned: readonly DocumentCommand[]
+  readonly sentIndexOfPlanned: readonly number[]
+}
+
+/** @purity pure */
+function plannedAsSent(commands: readonly DocumentCommand[]): PlannedBatch {
+  return { sent: commands, planned: commands, sentIndexOfPlanned: commands.map((_command, at) => at) }
+}
+
 // Spec: CM-102, FR-055
 /** @purity semi-pure-mutable */
-function withPageFit(wiring: AgentApiWiring, commands: readonly DocumentCommand[]): readonly DocumentCommand[] {
-  if (!commands.some((command) => command.type === 'zoomToFit')) return commands
+function withPageFit(wiring: AgentApiWiring, commands: readonly DocumentCommand[]): PlannedBatch {
+  if (!commands.some((command) => command.type === 'zoomToFit')) return plannedAsSent(commands)
   const fit = wiring.pageFitWrites?.() ?? null
-  if (fit === null) return commands
-  return commands.flatMap((command) => (command.type === 'zoomToFit' ? fit : [command]))
+  if (fit === null) return plannedAsSent(commands)
+  const planned: DocumentCommand[] = []
+  const sentIndexOfPlanned: number[] = []
+  for (const [at, command] of commands.entries()) {
+    for (const part of command.type === 'zoomToFit' ? fit : [command]) {
+      planned.push(part)
+      sentIndexOfPlanned.push(at)
+    }
+  }
+  return { sent: commands, planned, sentIndexOfPlanned }
 }
 
 // Spec: AV-22, AG-3
-// Trap: the index counts the batch as planned; withPageFit expands zoomToFit, so a later command is counted after the expansion.
 /** @purity pure */
-function commandRefusalsOf(refusals: readonly BatchRefusal[], commands: readonly DocumentCommand[]): readonly CommandRefusal[] {
-  return refusals.map((refusal) =>
-    commandRefusalOf(refusal, refusal.commandIndex, commands[refusal.commandIndex]?.type ?? refusal.command ?? ''))
+function commandRefusalsOf(refusals: readonly BatchRefusal[], batch: PlannedBatch): readonly CommandRefusal[] {
+  return refusals.map(/** @purity pure */ (refusal) => {
+    const sentIndex = batch.sentIndexOfPlanned[refusal.commandIndex] ?? refusal.commandIndex
+    return commandRefusalOf(refusal, sentIndex, batch.sent[sentIndex]?.type ?? refusal.command ?? '')
+  })
 }
 
 // Spec: AG-5
@@ -855,6 +877,7 @@ function writeThroughTheOnePath(
   member: keyof AgentApi,
   expectedStamp: DocumentStamp,
   commands: readonly DocumentCommand[],
+  batch: PlannedBatch = plannedAsSent(commands),
 ): WriteOutcome {
   let outcome
   // Why: caught despite ST-7: untyped caller input enters here, and planning a malformed
@@ -883,7 +906,7 @@ function writeThroughTheOnePath(
         reasonOfPlanRefusal(refusal),
         snapshot,
         `${refusal.step} refused it; the rule is ${ruleOfPlanRefusal(refusal)}`,
-        refusal.step === 'WS-3' ? commandRefusalsOf(refusal.refusals, commands) : [],
+        refusal.step === 'WS-3' ? commandRefusalsOf(refusal.refusals, batch) : [],
       ),
     }
   }
@@ -1201,7 +1224,8 @@ function applyCommandsThrough(wiring: AgentApiWiring, request: WriteRequest): Wr
   const snapshot = wiring.source.readSnapshot()
   const malformed = malformedWriteRequestWhat(request)
   if (malformed !== null) return { isAccepted: false, refusal: agentRefusal('applyCommands', 'malformedRequest', snapshot, malformed, []) }
-  return writeThroughTheOnePath(wiring, snapshot, 'applyCommands', request.expectedStamp, withPageFit(wiring, request.commands))
+  const batch = withPageFit(wiring, request.commands)
+  return writeThroughTheOnePath(wiring, snapshot, 'applyCommands', request.expectedStamp, batch.planned, batch)
 }
 
 /** @purity non-pure */

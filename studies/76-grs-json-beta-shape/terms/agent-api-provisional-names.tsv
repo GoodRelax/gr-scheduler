@@ -87,3 +87,12 @@ PN-12	-	-	polyline	polyline		JDG-3789	no	no entry in the two manuscripts; a lead
 PN-13	agent-api-members.json	/values/rows[id=AV-3]	Refusal		Refusal	JDG-3789	yes	the list name, unchanged (JDG-3781); option b is RequestRefusal
 PN-13	agent-api-members.json	/values/rows[id=AV-3]/fields[name=commandRefusals]	CommandRefusal		CommandRefusal	JDG-3789	yes	the type this field lists, unchanged from the list (JDG-3781); the field becomes commandRefusals (settled)
 PN-13	agent-api-members.json	/values/rows[id=AV-22]	CommandRefusal		CommandRefusal	JDG-3789	yes	the type, declared by the edit of the document; unchanged from the list (JDG-3781)
+PN-14	document-commands.json	/rows[id=CM-113]	expandOneLevel		expandOneLevel	JDG-3672	yes	a band button command; the same result as a person's press (JDG-3671)
+PN-14	document-commands.json	/rows[id=CM-113]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	the pressed target, discriminator type: root or taskGroup
+PN-14	document-commands.json	/rows[id=CM-114]	expandBelow		expandBelow	JDG-3672	yes	a band button command; the same result as a person's press (JDG-3671)
+PN-14	document-commands.json	/rows[id=CM-114]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	the pressed target, discriminator type: root or taskGroup
+PN-14	document-commands.json	/rows[id=CM-115]	collapseBelow		collapseBelow	JDG-3672	yes	a band button command; the same result as a person's press (JDG-3671)
+PN-14	document-commands.json	/rows[id=CM-115]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	the pressed target, discriminator type: root or taskGroup
+PN-14	document-commands.json	/rows[id=CM-116]	retractIntoParent		retractIntoParent	JDG-3672	yes	a band button command; the same result as a person's press (JDG-3671)
+PN-14	document-commands.json	/rows[id=CM-116]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	the pressed target, discriminator type: root or taskGroup
+PN-14	document-commands.json	/shapes[name=PressedTarget]	PressedTarget		PressedTarget	JDG-3672	yes	the shape name is the worker's; the ruling names the argument and its two forms
