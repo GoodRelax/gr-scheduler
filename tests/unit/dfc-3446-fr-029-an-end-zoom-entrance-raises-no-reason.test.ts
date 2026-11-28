@@ -73,8 +73,8 @@ afterEach(() => {
 })
 
 function bench(): ShellBench {
-  // Why: the converter writes zoomX 1 as dayWidthPx 3.75, zoomY 1 as verticalZoom.ratio 1 and displayScale as percent / 100.
-  const built = shell(taskGroupDocument(DEEP, { dayWidthPx: 3.75, verticalZoom: { ratio: 1 }, displayScaleRatio: DEFAULT_DISPLAY_SCALE / 100 }))
+  // Why: the converter writes zoomX 1 as dayWidthPx 3.75, zoomY 1 as verticalZoom.ratio 1 and displayScale as displayScaleRatio (beta S-234 is the ratio itself).
+  const built = shell(taskGroupDocument(DEEP, { dayWidthPx: 3.75, verticalZoom: { ratio: 1 }, displayScaleRatio: DEFAULT_DISPLAY_SCALE }))
   benches.push(built)
   return built
 }

@@ -351,7 +351,7 @@ describe('CR-557 -- the manuscript still says what these cases read', () => {
   it.each([
     CLAUSE_FIRST_FIELD,
     CLAUSE_ROWS_IN_ORDER,
-    'テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-5` を 1 回発行すること。',
+    'テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-111`（`set` の `themeHue`）を 1 回発行すること。',
     CLAUSE_SWATCH_PAINT,
     CLAUSE_NAME_AND_VALUE,
     '`GRS` は、テーマ色の欄を見本の段だけとして、見本の外に行の語を書かないこと。',

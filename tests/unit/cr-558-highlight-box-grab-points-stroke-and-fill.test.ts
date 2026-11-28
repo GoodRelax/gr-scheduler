@@ -59,7 +59,7 @@ const FILL_AT_ZO_14 = '`GRS` は、塗りを `FR-110` の 表 T-020 の `ZO-14` 
 const OUT_OF_RANGE_NOT_OPENED =
   'もし 表 T-217 の数値の列（`AT-122` ・ `AT-145` ・ `AT-147` ・ `AT-149` ・ `AT-151`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
-  '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-77` ・ `CM-79` ・ `CM-81` ・ `CM-83`）を拒むこと。'
+  '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-109` ・ `CM-110`）を拒むこと。'
 const NO_TRANSPARENT_OUTLINE = '`GRS` は、ハイライトボックスの枠の線にも、タスクと同じく透明（線なし）を選ばせること。'
 // Spec: IMPS-848
 const NOT_BOTH_TRANSPARENT = '`GRS` は、塗りと枠の線を同時に透明にすることを許さないこと。'

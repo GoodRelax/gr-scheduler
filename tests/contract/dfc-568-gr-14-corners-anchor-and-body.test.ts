@@ -62,7 +62,7 @@ const GR_14_SPLIT = '`GRS` は、`GR-14` の場所を箱の種類で分けるこ
 const HIGHLIGHT_PARTS =
   '`GRS` は、ハイライトボックスに、8 つの掴み点（四隅と 4 辺の中点）と枠を持たせること。'
 const HIGHLIGHT_CM_54 =
-  'ハイライトボックスのどれを掴んで離したときも、`GRS` は `_assets/tbl-document-commands.md` の 表 T-108 の `CM-54` で書くこと。'
+  'ハイライトボックスのどれを掴んで離したときも、`GRS` は `_assets/tbl-document-commands.md` の 表 T-108 の `CM-110` で書くこと。'
 const HIGHLIGHT_COLUMNS =
   '`IMPS-1533` —— ハイライトボックスの位置と大きさを持つ列は囲む範囲の 4 列（`_assets/fig-erd-detail.md` の `AT-117` 〜 `AT-120`）だけであり、4 列を書く命令は 表 T-108 に `CM-54` 1 つしか無い。'
 const COMMENT_PARTS = '`GRS` は、コメントボックスに、本体・引出し線・線先を持たせること。'
@@ -70,7 +70,7 @@ const COMMENT_PARTS = '`GRS` は、コメントボックスに、本体・引出
 const COMMENT_BODY_MOVES_ALONE =
   '本体（本文の箱の全体）か引出し線（線から左右へ `_assets/tbl-settings.md` の 表 T-206 の `S-291`）を掴んで引いたとき、`GRS` は、本文の箱だけを引いた量だけ動かし、線先の日とタスクグループを今のままにすること。'
 const COMMENT_BODY_WRITES_CM_51 =
-  '`GRS` は、`IMPS-1538` の動きを、`_assets/tbl-document-commands.md` の 表 T-108 の `CM-51`（ずれ）だけで書くこと（`CM-50`（線先）は書かない）。'
+  '`GRS` は、`IMPS-1538` の動きを、`_assets/tbl-document-commands.md` の 表 T-108 の `CM-109` の `bodyOffsetPx`（ずれ）だけで書くこと（`leaderTarget`（線先）は書かない）。'
 const COMMENT_ANCHOR_ALONE =
   '線先（線先から 表 T-206 の `S-292`）を掴んで引いたとき、`GRS` は、線先だけを動かし、本文の箱を画面の上で動かさないこと。'
 const COMMENT_NO_CORNERS =

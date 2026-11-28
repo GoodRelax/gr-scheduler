@@ -37,7 +37,7 @@
 //                 `CM-15` `cycleTaskPlanActualState`（予実の状態を巡らせる）.
 //                 ⭐ The controls are `CM-9` `setTaskName`（名称を変える）and
 //                 `CM-11` `setTaskPlanDates`（予定の開始・終了を置く）, which the
-//                 clause's 「そのタスクの実績を人が編集した」 does not reach.
+//                 clause's 「人がそのタスクの実績を編集した」 does not reach.
 //   表 T-033 EX-2 the reason the clause gives: 「編集していないタスクの値を書き
 //                 換える」ことになる.
 //

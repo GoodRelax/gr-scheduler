@@ -11,15 +11,15 @@ const cellOf = (table: string, id: string, heading: string): string =>
 // Why: each clause ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_151_NOT_SAVED = '`GRS` は、検索パネルの表示・位置・大きさ・語・列の幅を文書に保存しないこと。'
 const FR_151_SAVED = '`GRS` は、検索の表・遅延診断レポートの表・担当リストの表の見え方 —— 表示の列の値・日程抽出の入切・列のフィルタ・並べ替え —— を文書に保存すること'
-const FR_151_WHY = '（`_assets/tbl-settings.md` の 表 T-203 の `S-560` 〜 `S-572`） —— 日程抽出した日程を、そのまま人に渡すためである（利用者が定めた）。'
+const FR_151_WHY = '（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`） —— 日程抽出した日程を、そのまま人に渡すためである（利用者が定めた）。'
 const FR_151_EDIT = '3 つの表の見え方が変わったとき、`GRS` は、見え方の変更を取り消しの 1 段（`FR-031` の 表 T-027 の `UN-20`）とすること。'
 const FR_151_RECEIVER = '`IMPS-1866` —— 受け取った人は、開いた直後に赤い入口と帯で、日程抽出した日程だと読める。'
 const FR_134_NOT_WRITTEN = '`GRS` は、レポートと窓の状態（出ているか・位置・大きさ・語・列の幅）を文書に書かないこと。'
-const FR_134_SAVED = '`GRS` は、レポートの表の見え方を文書に保存すること（`FR-151`、表 T-203 の `S-564` 〜 `S-567`）。'
+const FR_134_SAVED = '`GRS` は、レポートの表の見え方を文書に保存すること（`FR-151`、表 T-203 の `S-636`）。'
 const FR_099_NOT_SAVED = '`GRS` は、担当リストのウィンドウの状態（出ているか・位置・大きさ・語・列の幅・選択）を文書に保存しないこと（`_assets/tbl-settings.md` の 表 T-206 の `S-545`・`S-546`）。'
-const FR_099_SAVED = '担当リストの表の値は 表 T-203 の `S-568` 〜 `S-572` である。'
+const FR_099_SAVED = '担当リストの表の値は 表 T-203 の `S-637` である。'
 
-const OP_18_REPLACE = '**置き換えを選んで** `GRS JSON` を読んだときは、文書が持つ 3 つの表の見え方（`_assets/tbl-settings.md` の 表 T-203 の `S-560` 〜 `S-572`、規則は `FR-151` の 表 T-353）に替えること（MUST）。'
+const OP_18_REPLACE = '**置き換えを選んで** `GRS JSON` を読んだときは、文書が持つ 3 つの表の見え方（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`、規則は `FR-151` の 表 T-353）に替えること（MUST）。'
 const OP_18_MINIMIZED = '日程抽出している表（`S-560`・`S-564`・`S-568` が真）のウィンドウを、最小化（`FR-036` の 表 T-335 の `WB-2`）で出し、その表の `IC-143` と起動アイコンを赤で描くこと（MUST）（表 T-353 の `TV-12`）'
 const OP_18_SEARCH = '検索パネルはタスクの表を出す。'
 const OP_18_DIAGNOSE = '⭐ 遅延診断レポートの表で日程抽出している文書では、遅延診断を始め（`FR-130`）、レポートの窓を最小化で出す'
@@ -30,7 +30,7 @@ const OP_18_NOT_EDIT = '⚠️ 開いたことは未保存の編集ではない 
 const TV_6_COUNTS = '日程抽出したとき、`GRS` は、日程抽出したことを `UN-20` の 1 段とすること。'
 const TV_8_EDIT = '日程抽出を解除したとき（ウィンドウを閉じて解除したときを含む）、`GRS` は、解除を表の見え方の変更として未保存の編集とすること（表 T-027 の `UN-20`）。日程抽出を解除したとき（ウィンドウを閉じて解除したときを含む）、`GRS` は、解除を取り消しの 1 段とすること（表 T-027 の `UN-20`）。解除を取り消したとき、`GRS` は、日程抽出し直すこと。ウィンドウを閉じた解除を取り消したとき、`GRS` は、ウィンドウを最小化（`FR-036` の 表 T-335 の `WB-2`）で戻すこと。'
 const TV_8_BAND = '帯の「日程抽出を解除」を押したとき、`GRS` は、すべての表の解除を合わせて 1 段とすること。'
-const TV_9_REPLACED = '文書を置き換えたとき（開く・新規・取り込み）、`GRS` は、3 つの表の見え方を、置き換えた文書が持つ見え方（`_assets/tbl-settings.md` の 表 T-203 の `S-560` 〜 `S-572`）に替えること。文書を置き換えたとき（開く・新規・取り込み）、`GRS` は、日程抽出している表のウィンドウを出すこと（表 T-024a の `OP-18`）。'
+const TV_9_REPLACED = '文書を置き換えたとき（開く・新規・取り込み）、`GRS` は、3 つの表の見え方を、置き換えた文書が持つ見え方（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`）に替えること。文書を置き換えたとき（開く・新規・取り込み）、`GRS` は、日程抽出している表のウィンドウを出すこと（表 T-024a の `OP-18`）。'
 const TV_9_NONE = '見え方を持たない文書（新規・MSPDI）に置き換えたとき、`GRS` は、3 つの表の見え方を既定 —— どの行もチェックが外れ（「非表示」）、どの表も日程抽出せず、列のフィルタと並べ替えも無い —— にすること。'
 const SV_14_REMEMBER = '`GRS` は、語・表の切り替え・列の幅・位置・大きさを、同じ画面のあいだ覚えること。検索パネルを開き直したとき、`GRS` は、覚えた語・表の切り替え・列の幅・位置・大きさを戻すこと。'
 const SV_14_STAYS = '検索パネルを閉じたとき、`GRS` は、表示の列の値（`SQ-10`）・列のフィルタ・並べ替えを残すこと。'
@@ -39,7 +39,7 @@ const UN_20_SJ = '`GRS` は、飛ぶ（`SJ-0`）ために行を「表示」に�
 const UN_20_OUT = '⚠️ 語・ウィンドウの位置と大きさ・最小化と最大化・列の幅・開いているフィルタは対象外 —— 文書に保存しない（`FR-151`）'
 const CD_1_TAIL = '表の見え方で消す `Task` を「表示」とする値（`_assets/tbl-settings.md` の `S-561`・`S-565`）も一緒に消すこと。'
 const CD_5_TAIL = '表の見え方で消す担当を「表示」とする値（`_assets/tbl-settings.md` の `S-569`）も一緒に消すこと。'
-const S_445_EXCEPTION = '⭐ 例外: 開いた文書が遅延診断レポートの表で日程抽出している（表 T-203 の `S-564` が真）ときは、開いたときに診断を始める（表 T-024a の `OP-18` —— 利用者が定めた）。'
+const S_445_EXCEPTION = '⭐ 例外: 開いた文書が遅延診断レポートの表で日程抽出している（表 T-203 の `S-636` の `isScheduleFilteredByChecks` が真）ときは、開いたときに診断を始める（表 T-024a の `OP-18` —— 利用者が定めた）。'
 
 describe('CR-723 -- FR-151, FR-134, FR-099 narrow what is not saved and say what is', () => {
   it('FR-151 (MUST NOT): the panel, its place, size, word and column widths are still not saved', () => {
@@ -260,8 +260,8 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
   it('table T-206 no longer holds the four rows that kept the Visibility and the eyes off the file, and S-420 and S-546 point at table T-203 for the filters, sort and views', () => {
     const t206 = specTable('T-206').rows.map((one) => one.id)
     for (const number of [494, 495, 547, 548]) expect(t206, `S-${number}`).not.toContain(`S-${number}`)
-    expect(unbroken(specTable('T-206').rows.find((one) => one.id === 'S-420')?.cells.join(' ') ?? '')).toContain('列のフィルタと並べ替えは文書が持つ（表 T-203 の `S-562`・`S-563`）')
-    expect(unbroken(specTable('T-206').rows.find((one) => one.id === 'S-546')?.cells.join(' ') ?? '')).toContain('表の見え方は 表 T-203 の `S-568` 〜 `S-572`')
+    expect(unbroken(specTable('T-206').rows.find((one) => one.id === 'S-420')?.cells.join(' ') ?? '')).toContain('列のフィルタと並べ替えは文書が持つ（表 T-203 の `S-635` の `columnFilters`・`columnSort`）')
+    expect(unbroken(specTable('T-206').rows.find((one) => one.id === 'S-546')?.cells.join(' ') ?? '')).toContain('表の見え方は 表 T-203 の `S-637`')
   })
 
   it('S-445 (not saved) has the one exception: a document that saved the report\'s eye starts the diagnosis (S-564, OP-18)', () => {

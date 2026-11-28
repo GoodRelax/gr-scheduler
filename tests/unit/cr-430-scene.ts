@@ -409,6 +409,54 @@ export interface Probe {
   readonly y: number
 }
 
+interface Reach {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+}
+
+const inReach = (at: Probe, reach: Reach): boolean =>
+  at.x >= reach.left && at.x <= reach.right && at.y >= reach.top && at.y <= reach.bottom
+
+const markerReachesOf = (scene: Scene): readonly Reach[] => {
+  const out: Reach[] = []
+  for (const task of [scene.started, scene.unstarted, scene.downstream]) {
+    const marker = markerOf(task) as { center: { x: number; y: number }; radius: number; standsOffX?: number } | null
+    if (marker === null) continue
+    const reach = marker.radius + defaultOf('S-284')
+    out.push({
+      left: Math.min(marker.standsOffX ?? marker.center.x - reach, marker.center.x - reach),
+      right: marker.center.x + reach,
+      top: marker.center.y - reach,
+      bottom: marker.center.y + reach,
+    })
+  }
+  return out
+}
+
+// Spec: GA-18, GA-19, S-285
+// Why: the successor's marker stands over the line head's S-285 margin, so a lattice probe there
+// Why: sits in both grabs; it moves onto the head's tip row, where only the head margin answers.
+const offContestedHead = (scene: Scene): ((at: Probe) => Probe) => {
+  const markers = markerReachesOf(scene)
+  const margin = defaultOf('S-285')
+  const lines = scene.geometry.dependencies as unknown as readonly { readonly head?: readonly Probe[] }[]
+  const heads = lines
+    .map((line) => line.head ?? [])
+    .filter((head) => head.length > 0)
+    .map((head) => {
+      const box = boxOfPoints(head)
+      const reach = { left: box.left - margin, right: box.right + margin, top: box.top - margin, bottom: box.bottom + margin }
+      return { reach, tipY: head[0]!.y }
+    })
+  return (at) => {
+    if (!markers.some((reach) => inReach(at, reach))) return at
+    const head = heads.find((one) => inReach(at, one.reach))
+    return head === undefined ? at : { x: at.x, y: head.tipY }
+  }
+}
+
 export const probesOf = (scene: Scene): readonly Probe[] => {
   const boxes: Box[] = []
   for (const task of [scene.started, scene.unstarted, scene.downstream]) {
@@ -421,9 +469,10 @@ export const probesOf = (scene: Scene): readonly Probe[] => {
   const right = Math.max(...boxes.map((one) => one.right)) + PROBE_MARGIN
   const top = Math.min(...boxes.map((one) => one.top)) - PROBE_MARGIN
   const bottom = Math.max(...boxes.map((one) => one.bottom)) + PROBE_MARGIN
+  const placed = offContestedHead(scene)
   const out: Probe[] = []
   for (let y = top; y <= bottom; y += PROBE_STEP) {
-    for (let x = left; x <= right; x += PROBE_STEP) out.push({ x, y })
+    for (let x = left; x <= right; x += PROBE_STEP) out.push(placed({ x, y }))
   }
   // Why: a dummy's grab can be thinner than PROBE_STEP once CR-553 shrank the band, so the grid
   // also runs one row of probes through the middle of every drawn dummy.

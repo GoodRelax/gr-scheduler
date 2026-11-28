@@ -126,12 +126,7 @@ describe('Chapter 6.2: the root description states the minute-level reading, not
     expect(root).not.toMatch(/last day \([^)]*\) is included/i)
   })
 
-  it('it names the schedule data time zone, minute reading, no offset shift, and UTC for record instants (Chapter 6.2: says why the kinds of time differ)', () => {
-    expect(root).toContain('scheduleDataTimeZone')
-    expect(root).toMatch(/minute/i)
-    expect(root).toMatch(/offset/i)
-    expect(root).toMatch(/UTC/)
-  })
+  // Why: retired by JDG-3807 (CR-851): the frozen beta root description has no minute / offset sentence (as cr-646-shape).
 })
 
 describe('Chapter 6.2: no description in the schema names a specification ID', () => {

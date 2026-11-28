@@ -21,7 +21,7 @@ import {
 } from './cr-606-stage'
 
 // Spec: PR-35, PR-36
-const PLANNED_ONE_INPUT = '1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-11`）'
+const PLANNED_ONE_INPUT = '1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`）'
 const ACTUAL_ONE_INPUT =
   '1 つの入力で `actualStart` と `actualFinish` へ同じ日を書き、表 T-019 の `PA-5`（完了）に置く。'
 const ACTUAL_EMPTIED = '空にしたときは両方を空にして `PA-1`（未着手）に置く（どちらも 表 T-108 の `CM-13`）'

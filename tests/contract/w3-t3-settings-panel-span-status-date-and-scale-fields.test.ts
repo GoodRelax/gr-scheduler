@@ -38,7 +38,7 @@ const CLAUSE_STATUS_DATE_FIELD =
   '`GRS` は、基準日を打つ欄を、文書の設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-8` の場所に置くこと。'
 const CLAUSE_STATUS_DATE_NAME = '`GRS` は、基準日を打つ欄の名を、`FR-038` の辞書が 表 T-109 の `IC-44` に持つ語とすること。'
 const CLAUSE_SCALE_FIELD =
-  '`GRS` は、表示の倍率を選ぶ欄を、文書の設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-3` の場所に置くこと。 | FR-039 |\n| IMPS-1238 | 表示の倍率を選ぶ欄の段 | `GRS` は、表示の倍率を選ぶ欄に、`S-234` の型の欄の段を同じ順に並べて選ばせること。 | FR-039 |\n| IMPS-1239 | 表示の倍率を選んだとき | `GRS` は、表示の倍率を選ぶ欄で選んだ段で、表 T-108 の `CM-74` を 1 回発行すること。'
+  '`GRS` は、表示の倍率を選ぶ欄を、文書の設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-3` の場所に置くこと。 | FR-039 |\n| IMPS-1238 | 表示の倍率を選ぶ欄の段 | `GRS` は、表示の倍率を選ぶ欄に、`S-234` の型の欄の段を同じ順に並べて選ばせること。 | FR-039 |\n| IMPS-1239 | 表示の倍率を選んだとき | `GRS` は、表示の倍率を選ぶ欄で選んだ段で、表 T-108 の `CM-111`（`set` の `displayScaleRatio`）を 1 回発行すること。'
 // Why: in table T-369 FO-9's fix, FO-7's read-out and FO-2's theme color stand right above these three.
 const K_SPAN_FIX = 'K-142'
 const DRAWN_WIDTH_READOUT = 'WF-3'
@@ -144,8 +144,8 @@ describe('W3-T3 -- the manuscript still says what these cases read', () => {
   it.each([
     CLAUSE_SPAN_FIELD_PLACE,
     CLAUSE_STATUS_DATE_FIELD,
-    '基準日を打つ欄で日付を確定したとき、`GRS` は、表 T-108 の `CM-3` を 1 回発行すること。',
-    '基準日を打つ欄を空にして確定したとき、`GRS` は、表 T-108 の `CM-4` を 1 回発行すること。',
+    '基準日を打つ欄で日付を確定したとき、`GRS` は、表 T-108 の `CM-104`（`set` の `statusDate`）を 1 回発行すること。',
+    '基準日を打つ欄を空にして確定したとき、`GRS` は、表 T-108 の `CM-104`（`clear` の `statusDate`）を 1 回発行すること。',
     CLAUSE_STATUS_DATE_NAME,
     CLAUSE_SCALE_FIELD,
   ])('%s', (clause) => {

@@ -34,7 +34,7 @@ const DOCUMENT_COMMANDS = readRepoFile(join(SPEC, '_assets', 'tbl-document-comma
 const BODY_OR_LEADER_MOVES_ALONE =
   '本体（本文の箱の全体）か引出し線（線から左右へ `_assets/tbl-settings.md` の 表 T-206 の `S-291`）を掴んで引いたとき、`GRS` は、本文の箱だけを引いた量だけ動かし、線先の日とタスクグループを今のままにすること。'
 const ONE_BUNDLE =
-  '`GRS` は、`IMPS-1538` の動きを、`_assets/tbl-document-commands.md` の 表 T-108 の `CM-51`（ずれ）だけで書くこと（`CM-50`（線先）は書かない）。'
+  '`GRS` は、`IMPS-1538` の動きを、`_assets/tbl-document-commands.md` の 表 T-108 の `CM-109` の `bodyOffsetPx`（ずれ）だけで書くこと（`leaderTarget`（線先）は書かない）。'
 const BODY_NO_TASK_GROUP =
   '線先を引いて離した位置の下に描かれたタスクグループが無いとき、`GRS` は、本文の箱と線先のどちらも動かさず、表 T-233 の `RS-44` を運ぶこと。'
 const ANCHOR_MOVES_ALONE =
@@ -77,7 +77,7 @@ const FILL_MAY_BE_TRANSPARENT = '`GRS` は、塗りに透明を選ばせても�
 const OUT_OF_RANGE_NOT_OPENED =
   'もし 表 T-217 の数値の列（`AT-122` ・ `AT-145` ・ `AT-147` ・ `AT-149` ・ `AT-151`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
-  '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-77` ・ `CM-79` ・ `CM-81` ・ `CM-83`）を拒むこと。'
+  '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-109` ・ `CM-110`）を拒むこと。'
 // Spec: LF-17
 const LF_17_SIDE = '横は、留めた点（`LF-15`）が本文の箱の横の中点より右に在れば右、そうでなければ左の隅とする。'
 const LF_17_UPDOWN = '縦は、留めた点が箱の縦の中点より上に在れば上、そうでなければ下の隅とする。'

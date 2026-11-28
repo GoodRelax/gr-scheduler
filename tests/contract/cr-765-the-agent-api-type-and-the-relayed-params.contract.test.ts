@@ -87,7 +87,7 @@ describe('the AgentApi value has exactly the 22 members of T-107 the page holds 
 })
 
 describe('the AgentApi type, member by member (T-107)', () => {
-  it('has 27 members and the published AgentApi is the same type', () => {
+  it('has 28 members and the published AgentApi is the same type', () => {
     expectTypeOf<keyof AgentApi>().toEqualTypeOf<
       | 'agentApiVersionUtc'
       | 'schemaVersionUtc'

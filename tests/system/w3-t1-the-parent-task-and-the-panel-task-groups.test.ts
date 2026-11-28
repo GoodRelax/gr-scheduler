@@ -20,7 +20,7 @@ const FR_006_LOOK_LAST =
   '`GRS` は、見た目の行（表 T-016 の入力の型に `色` を含む行と、塗りの透過率・枠線の幅の行）を、対象ごとの行の並びの末尾に置くこと。'
 // Why: CR-690 -- the old span row retired; the field rule is FX-5 of table T-367 (one settle, written only while fixed).
 const IX_17_FIELD =
-  '⭐ 2 つの入力は 1 つの欄として確定し、確定した値で 表 T-108 の `CM-88` を、片方か 2 つともを空にして確定したら同表の `CM-89` を、1 回発行すること（MUST）'
+  '⭐ 2 つの入力は 1 つの欄として確定し、確定した値で 表 T-108 の `CM-111`（`set` の `fitDayRange`）を、片方か 2 つともを空にして確定したら同表の `CM-111`（`clear` の `fitDayRange`）を、1 回発行すること（MUST）'
 
 const PROPERTIES = `[data-role="${bare(rowOf(specTable('T-103'), 'U-25').cells[0] ?? '')}"]`
 const NOTIFICATION_AREA = `[data-role="${bare(rowOf(specTable('T-103'), 'U-57').cells[0] ?? '')}"]`
