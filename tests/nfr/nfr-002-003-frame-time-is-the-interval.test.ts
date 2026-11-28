@@ -662,8 +662,8 @@ async function sweep(
     const fn = api[name]
     if (typeof fn !== 'function') return -1
     try {
-      const doc = (await (fn as () => unknown).call(api)) as { schedule?: { tasks?: unknown } }
-      return Array.isArray(doc?.schedule?.tasks) ? (doc.schedule.tasks as unknown[]).length : -1
+      const doc = (await (fn as () => unknown).call(api)) as { scheduleData?: { tasks?: unknown } }
+      return Array.isArray(doc?.scheduleData?.tasks) ? (doc.scheduleData.tasks as unknown[]).length : -1
     } catch {
       return -1
     }
@@ -892,8 +892,8 @@ async function measureEmbeddedHtml(
       const api = (window as unknown as Record<string, Bag | undefined>).grSchedulerAgentApi ?? {}
       const fn = api[member]
       if (typeof fn !== 'function') return -1
-      const doc = (await (fn as () => unknown).call(api)) as { schedule?: { tasks?: unknown } }
-      return Array.isArray(doc?.schedule?.tasks) ? (doc.schedule.tasks as unknown[]).length : -1
+      const doc = (await (fn as () => unknown).call(api)) as { scheduleData?: { tasks?: unknown } }
+      return Array.isArray(doc?.scheduleData?.tasks) ? (doc.scheduleData.tasks as unknown[]).length : -1
     }, AM_3)
     return {
       embeddedHtmlLength: html.text.length,

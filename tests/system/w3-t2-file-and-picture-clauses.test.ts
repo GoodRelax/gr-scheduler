@@ -72,19 +72,19 @@ const callApi = <T>(page: Page, body: string, arg?: unknown): Promise<T> =>
   page.evaluate(({ body, arg }) => new Function('api', 'arg', body)((window as any).grSchedulerAgentApi, arg), { body, arg }) as Promise<T>
 
 const setSpan = async (page: Page, start: string | null, finish: string | null): Promise<void> => {
-  const outcome = await callApi<{ ok: boolean }>(
+  const outcome = await callApi<{ isAccepted: boolean }>(
     page,
-    // Why: a span reaches the picture only while it is fixed (CR-690, FX-2), so the same one write fixes it (setFitSpanFixed).
-    'return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: "setFitSpan", fitSpanStart: arg[0], fitSpanFinish: arg[1] }, { kind: "setFitSpanFixed", isFitSpanFixed: true, shownStart: null, shownFinish: null }] })',
-    [start === null ? null : start + 'T00:00:00', finish === null ? null : finish + 'T00:00:00'],
+    // Why: a span reaches the picture only while it is fixed (CR-690, FX-2); beta holds the days only in a fixed fitDayRange.
+    'return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: "editDocumentSettings", set: { fitDayRange: { type: "fixed", firstDay: arg[0], lastDay: arg[1] } } }] })',
+    [start, finish],
   )
-  expect(outcome.ok, 'precondition: CM-88 and CM-90 were accepted').toBe(true)
+  expect(outcome.isAccepted, 'precondition: CM-88 and CM-90 were accepted').toBe(true)
   await settle(page)
 }
 
 const exportedSvg = async (page: Page): Promise<string> => {
-  const answer = await callApi<{ ok: boolean; value?: string }>(page, 'return api.exportSvg()')
-  expect(answer.ok, 'precondition: the picture was exported').toBe(true)
+  const answer = await callApi<{ isAccepted: boolean; value?: string }>(page, 'return api.exportSvg()')
+  expect(answer.isAccepted, 'precondition: the picture was exported').toBe(true)
   return answer.value ?? ''
 }
 
@@ -103,17 +103,17 @@ test(`FR-135: ${ONLY_A_PERSON_WRITES_THE_PARENT}`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
   await openByDrop(page, ERP, readSample(ERP))
-  const exported = await callApi<{ ok: boolean; value: string }>(page, 'return api.exportJson()')
-  expect(exported.ok, 'precondition: the document was exported as GRS JSON').toBe(true)
-  const json = JSON.parse(exported.value) as { schedule: { tasks: Record<string, unknown>[] } }
+  const exported = await callApi<{ isAccepted: boolean; value: string }>(page, 'return api.exportJson()')
+  expect(exported.isAccepted, 'precondition: the document was exported as GRS JSON').toBe(true)
+  const json = JSON.parse(exported.value) as { scheduleData: { tasks: Record<string, unknown>[] } }
   // Step: drop the stated parent of every child whose parent wraps it, so table T-318 has a candidate to derive
-  const byUid = new Map(json.schedule.tasks.map((one) => [one['uid'], one]))
+  const byUid = new Map(json.scheduleData.tasks.map((one) => [one['uid'], one]))
   const cleared: unknown[] = []
-  for (const task of json.schedule.tasks) {
+  for (const task of json.scheduleData.tasks) {
     const parent = byUid.get(task['parentTaskUid'])
     if (parent === undefined || parent['milestone'] === true) continue
     if (String(parent['start']) <= String(task['start']) && String(task['finish']) <= String(parent['finish'])) {
-      task['parentTaskUid'] = null
+      delete task['parentTaskUid']
       cleared.push(task['uid'])
     }
     if (cleared.length >= 40) break
@@ -122,11 +122,11 @@ test(`FR-135: ${ONLY_A_PERSON_WRITES_THE_PARENT}`, async ({ page }) => {
   await openByDrop(page, 'unstated-parents.json', JSON.stringify(json))
   const parentsOf = async (): Promise<unknown[]> => {
     const document = await readDocument(page)
-    return cleared.map((uid) => document.schedule.tasks.find((one) => one['uid'] === uid)?.['parentTaskUid'])
+    return cleared.map((uid) => document.scheduleData.tasks.find((one) => one['uid'] === uid)?.['parentTaskUid'])
   }
-  expect(await parentsOf(), 'precondition: the opened document states no parent for them').toEqual(cleared.map(() => null))
+  expect(await parentsOf(), 'precondition: the opened document states no parent for them').toEqual(cleared.map(() => undefined))
   // Step: the places that use a derived parent -- the diagnosis, the pointer over a task, the parent hint (IC-141)
-  await callApi(page, 'return api.readDelayDiagnostics()')
+  await callApi(page, 'return api.readDelayDiagnosis()')
   const first = await elementBox(page, `[data-figure="task-${String(cleared[0])}-plan"]`)
   if (first !== null) {
     await page.mouse.move(first.x + first.w / 2, first.y + first.h / 2)
@@ -134,13 +134,13 @@ test(`FR-135: ${ONLY_A_PERSON_WRITES_THE_PARENT}`, async ({ page }) => {
   }
   if ((await page.locator('[data-icon="IC-141"]').count()) > 0) await press(page, 'IC-141')
   // Step: an unrelated edit and a save write the document again
-  const other = (await readDocument(page)).schedule.tasks.find((one) => !cleared.includes(one['uid']))?.['uid']
-  await callApi(page, 'return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: "setTaskName", taskUid: arg, name: "Renamed" }] })', other)
+  const other = (await readDocument(page)).scheduleData.tasks.find((one) => !cleared.includes(one['uid']))?.['uid']
+  await callApi(page, 'return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: "editTask", taskUid: arg, set: { name: "Renamed" } }] })', other)
   await settle(page)
-  expect(await parentsOf()).toEqual(cleared.map(() => null))
-  const written = await callApi<{ ok: boolean; value: string }>(page, 'return api.exportJson()')
-  const writtenTasks = (JSON.parse(written.value) as { schedule: { tasks: Record<string, unknown>[] } }).schedule.tasks
-  expect(cleared.map((uid) => writtenTasks.find((one) => one['uid'] === uid)?.['parentTaskUid'])).toEqual(cleared.map(() => null))
+  expect(await parentsOf()).toEqual(cleared.map(() => undefined))
+  const written = await callApi<{ isAccepted: boolean; value: string }>(page, 'return api.exportJson()')
+  const writtenTasks = (JSON.parse(written.value) as { scheduleData: { tasks: Record<string, unknown>[] } }).scheduleData.tasks
+  expect(cleared.map((uid) => writtenTasks.find((one) => one['uid'] === uid)?.['parentTaskUid'])).toEqual(cleared.map(() => undefined))
 })
 
 test(`SCN-45 FX-2: ${SPAN_DOES_NOT_MOVE_THE_SCREEN} @UC-011.OK`, async ({ page }) => {
@@ -148,7 +148,7 @@ test(`SCN-45 FX-2: ${SPAN_DOES_NOT_MOVE_THE_SCREEN} @UC-011.OK`, async ({ page }
   await enableAgentApi(page)
   const screen = async (): Promise<{ view: Record<string, unknown>; figures: string[] }> => {
     const settings = (await readDocument(page)).documentSettings
-    const view = Object.fromEntries(['scrollDate', 'scrollDateFraction', 'scrollTaskGroupId', 'scrollTaskGroupFraction', 'zoomX', 'zoomY'].map((key) => [key, settings[key]]))
+    const view = Object.fromEntries(['scrollPosition', 'dayWidthPx', 'verticalZoom'].map((key) => [key, settings[key]]))
     const figures = await page.evaluate(() =>
       [...document.querySelectorAll('[data-figure$="-plan"], [data-figure*="-tick-"]')].map((e) => {
         const r = e.getBoundingClientRect()
@@ -208,12 +208,12 @@ test(`SCN-25 OP-9: ${OVERLAY_ONLY_MATCHING_UIDS} @UC-006.OK`, async ({ page }) =
   await launch(page)
   await enableAgentApi(page)
   await openByDrop(page, MEDIUM, readSample(MEDIUM))
-  const current = new Set((await readDocument(page)).schedule.tasks.map((one) => one['uid']))
+  const current = new Set((await readDocument(page)).scheduleData.tasks.map((one) => one['uid']))
   const overlayUids = [...readSample(ERP).matchAll(/<Task>\s*<UID>(\d+)<\/UID>/g)].map((m) => Number(m[1]))
   expect(overlayUids.some((uid) => !current.has(uid)), 'precondition: the overlaid file holds UIDs the current document lacks').toBe(true)
   // Why: a dropped file opens as a replace (OP-19), so the overlay opens through IC-1.
   await openThroughIc1(page, ERP, readSample(ERP), 'IC-73')
-  const overlaid = ((await readDocument(page)).schedule['baselineTasks'] as Record<string, unknown>[]).map((one) => one['uid'])
+  const overlaid = ((await readDocument(page)).scheduleData['baselineTasks'] as Record<string, unknown>[]).map((one) => one['uid'])
   expect(overlaid.length, 'precondition: the overlay holds tasks').toBeGreaterThan(0)
   expect(overlaid.filter((uid) => !current.has(uid))).toEqual([])
 })
@@ -236,7 +236,8 @@ test(`HS-11: ${STAMP_OF_THE_WRITTEN_BYTES}`, async ({ page }) => {
   const shownMoment = (): Promise<string> => page.evaluate(() => (document.querySelector('[data-role="File Saved At"]')?.textContent ?? '').trim())
   // Spec: HS-5
   const neverWritten = embeddedStamp(await writeOut('IO-7'))
-  expect(neverWritten === null || neverWritten === '', `the never-saved document carried ${String(neverWritten)}`).toBe(true)
+  // Why: beta writes no absent value (JDG-3309), so a never-saved stamp has no fileSavedAt key.
+  expect(neverWritten === undefined || neverWritten === null || neverWritten === '', `the never-saved document carried ${String(neverWritten)}`).toBe(true)
   const saved = JSON.parse(await writeOut('IO-2')) as { documentStamp: Record<string, unknown> }
   const lower = await shownMoment()
   const localOf = (utc: unknown): Promise<string> =>
@@ -254,7 +255,7 @@ test(`EP-3: ${TASK_GROUP_NAME_BASELINE}`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
   const document = await readDocument(page)
-  const names = new Map(document.schedule.taskGroups.map((one) => [String(one['name']), String(one['id'])]))
+  const names = new Map(document.scheduleData.taskGroups.map((one) => [String(one['name']), String(one['id'])]))
   const svg = await exportedSvg(page)
   const bandTop = new Map(tagsWithFigure(svg, /^task-group-.+-band$/).map((tag) => [figureName(tag).slice(11, -5), numberAttr(tag, 'y')]))
   const taskGroupTitleRight = numberAttr(/<rect x="0" y="[\d.]+" width="([\d.]+)"[^>]*>/.exec(svg)?.[0] ?? '', 'width')

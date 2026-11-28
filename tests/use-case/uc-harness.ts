@@ -51,21 +51,19 @@ export const HOST_STUB = `(() => {
 })()`
 
 export type GrsDocument = {
-  schedule: {
+  scheduleData: {
     project: Record<string, unknown>
     tasks: Array<Record<string, any>>
-    resources: Array<Record<string, any>>
-    assignments: Array<Record<string, any>>
+    resources?: Array<Record<string, any>>
+    assignments?: Array<Record<string, any>>
     taskGroups: Array<Record<string, any>>
-    taskGroupMembers: Array<Record<string, any>>
-    taskVisuals: Array<Record<string, any>>
-    commentBoxes: Array<Record<string, any>>
-    highlightBoxes: Array<Record<string, any>>
+    commentBoxes?: Array<Record<string, any>>
+    highlightBoxes?: Array<Record<string, any>>
     [key: string]: unknown
   }
   documentSettings: Record<string, any>
   documentStamp: Record<string, any>
-  changeLog: Array<Record<string, any>>
+  changeLogEntries?: Array<Record<string, any>>
 }
 
 export type Box = { x: number; y: number; w: number; h: number }

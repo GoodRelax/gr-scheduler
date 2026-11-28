@@ -4,12 +4,11 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { colorOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { BASE_SCREEN, pressEntrance, settle, SHIPPED_BUILD } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
-import { applyCommandsOf } from './w3-t1-stage'
+import { applyCommandsOf, colorsOnDevServer } from './w3-t1-stage'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -21,6 +20,8 @@ const THEME_TOGGLE = rowOf(specTable('T-109'), 'IC-16').id
 const AGENT_API = rowOf(specTable('T-109'), 'IC-20').id
 const SCHEDULE_CANVAS = `[data-role="${bare(rowOf(specTable('T-103'), 'U-32').cells[0] ?? '')}"]`
 const HUE = 214
+// Why: beta themeHue is a name (S-73); TH-1 is the template's 'blue' (214) and TH-5 'yellow' (50) stands for the old 52.
+const hueNameOf = (id: string): string => (rowOf(specTable('T-305'), id).by['名'] ?? '').replace(/[`']/g, '')
 
 let browser: Browser | null = null
 
@@ -100,7 +101,8 @@ test.describe(`FR-041 (MUST NOT): ${FR_041_OWN_GROUND}`, () => {
       try {
         expect(await pressEntrance(opened.page, THEME_TOGGLE), 'IC-16 is on the screen').toBe(true)
         await settle(opened.page)
-        const said = await groundBehind(opened.page, colorOf('S-146', HUE, chosen === 'dark', false))
+        const [ground] = await colorsOnDevServer(browser as Browser, [['S-146', HUE, chosen === 'dark', false]])
+        const said = await groundBehind(opened.page, ground ?? '')
         expect(said.behind, `the ground behind the Schedule Canvas (painted by ${said.painter})`).toBe(said.want)
       } finally {
         await opened.close()
@@ -118,18 +120,18 @@ test.describe(`CF-1 (MUST NOT): ${CF_1_NOT_SAVED.slice(-40)}`, () => {
     try {
       expect(await pressEntrance(opened.page, AGENT_API), 'IC-20 opens the Agent API').toBe(true)
       const before = await exportedJson(opened.page)
-      expect(before.schedule.project.themeHue, 'premise: the template hue').toBe(HUE)
-      const answer = await applyCommandsOf(opened.page, [{ kind: 'setThemeHue', themeHue: 52 }])
-      expect(answer.ok, 'premise: the hue is written').toBe(true)
+      expect(before.documentSettings.themeHue, 'premise: the template hue').toBe(hueNameOf('TH-1'))
+      const answer = await applyCommandsOf(opened.page, [{ type: 'editDocumentSettings', set: { themeHue: hueNameOf('TH-5') } }])
+      expect(answer.isAccepted, 'premise: the hue is written').toBe(true)
       expect(await pressEntrance(opened.page, THEME_TOGGLE)).toBe(true)
       await settle(opened.page)
       const after = await exportedJson(opened.page)
-      expect(after.schedule.project.themeHue).toBe(52)
+      expect(after.documentSettings.themeHue).toBe(hueNameOf('TH-5'))
       const strip = (held: any): unknown => ({
         ...held,
         documentStamp: null,
-        changeLog: null,
-        schedule: { ...held.schedule, project: { ...held.schedule.project, themeHue: null } },
+        changeLogEntries: null,
+        documentSettings: { ...held.documentSettings, themeHue: null },
       })
       expect(strip(after), 'nothing solved from the hue or the light / dark choice is saved').toEqual(strip(before))
     } finally {

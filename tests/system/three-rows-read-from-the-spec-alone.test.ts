@@ -400,8 +400,8 @@ async function readDocumentTaskGroupIds(page: Page): Promise<string[]> {
       window as unknown as { grSchedulerAgentApi?: { readDocument(): unknown } }
     ).grSchedulerAgentApi
     if (api === undefined) throw new Error('the Agent API is not open, so the document cannot be read')
-    const held = api.readDocument() as { schedule: { taskGroups: { id: string }[] } }
-    return held.schedule.taskGroups.map((one) => one.id)
+    const held = api.readDocument() as { scheduleData: { taskGroups: { id: string }[] } }
+    return held.scheduleData.taskGroups.map((one) => one.id)
   })
 }
 

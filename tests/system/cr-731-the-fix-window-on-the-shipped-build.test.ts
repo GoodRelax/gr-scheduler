@@ -50,13 +50,13 @@ interface Dated {
   readonly actualStart?: string
 }
 
-const link = (predecessorUid: number, linkType = 1): unknown => ({ predecessorUid, linkType, linkLag: null, lagFormat: null, carry: {}, carryElements: [] })
+const link = (predecessorUid: number, linkType = 1): unknown => ({ predecessorUid, type: linkType })
 
 /** @purity pure */
 function documentWith(rows: number, parentTaskOf: Record<number, number>, dates: Record<number, Dated>, links: Record<number, readonly unknown[]>, statusDate: string): string {
-  const base = JSON.parse(taskGroupsDocument({ rows, parentTaskOf })) as { schedule: { project: { statusDate: string | null }; tasks: Record<string, unknown>[] } }
-  base.schedule.project.statusDate = statusDate
-  for (const task of base.schedule.tasks) {
+  const base = JSON.parse(taskGroupsDocument({ rows, parentTaskOf })) as { scheduleData: { project: { statusDate?: string }; tasks: Record<string, unknown>[] } }
+  base.scheduleData.project.statusDate = statusDate
+  for (const task of base.scheduleData.tasks) {
     const uid = task['uid'] as number
     const given = dates[uid]
     if (given === undefined) continue
@@ -66,7 +66,8 @@ function documentWith(rows: number, parentTaskOf: Record<number, number>, dates:
       task['actualStart'] = `${given.actualStart}T08:00:00`
       task['percentComplete'] = 30
     }
-    task['dependencies'] = links[uid] ?? []
+    const predecessorLinks = links[uid] ?? []
+    if (predecessorLinks.length > 0) task['predecessorLinks'] = predecessorLinks
   }
   return JSON.stringify(base)
 }
@@ -138,7 +139,7 @@ async function writtenCount(page: Page): Promise<number> {
 /** @purity semi-pure-mutable */
 async function dependencyCount(page: Page): Promise<number> {
   const document = await readDocumentOf(page)
-  return (document.schedule.tasks as { dependencies: unknown[] }[]).reduce((sum, one) => sum + one.dependencies.length, 0)
+  return (document.scheduleData.tasks as { predecessorLinks?: unknown[] }[]).reduce((sum, one) => sum + (one.predecessorLinks?.length ?? 0), 0)
 }
 
 test.describe('item 2 -- RW-16: the chain row follows the box of the row it follows', () => {
@@ -222,12 +223,12 @@ test.describe('item 5 -- FA-24: a suggested date waits for the box, and one undo
       expect(await pressEntrance(page, OVERWRITE_AND_FIX)).toBe(true)
       await settle(page)
       const mended = await readDocumentOf(page)
-      const task = (mended.schedule.tasks as { uid: number; actualFinish: string | null }[]).find((one) => one.uid === 1)
+      const task = (mended.scheduleData.tasks as { uid: number; actualFinish?: string }[]).find((one) => one.uid === 1)
       expect(task?.actualFinish?.slice(0, 10)).toBe('2027-05-28')
       await page.keyboard.press(keyOf('SK-6'))
       await settle(page)
       const undone = await readDocumentOf(page)
-      expect((undone.schedule.tasks as { uid: number; actualFinish: string | null }[]).find((one) => one.uid === 1)?.actualFinish).toBeNull()
+      expect((undone.scheduleData.tasks as { uid: number; actualFinish?: string }[]).find((one) => one.uid === 1)?.actualFinish).toBeUndefined()
     } finally {
       await close()
     }

@@ -21,11 +21,17 @@ const T_236 = specTable('T-236')
 const DIVIDER = `[data-role="${bare(rowOf(specTable('T-103'), 'U-24').by['確定名（英）'] ?? '')}"]`
 
 // Why: the hue of the document the shipped build opens with, which every hue-following row of T-236 takes as H.
-const THEME_HUE = (
-  JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
-    readonly schedule: { readonly project: { readonly themeHue: number } }
-  }
-).schedule.project.themeHue
+// Spec: S-73, T-305 (the template names its hue; T-305 alone gives the angle)
+const THEME_HUE = ((): number => {
+  const name = (
+    JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
+      readonly documentSettings: { readonly themeHue: string }
+    }
+  ).documentSettings.themeHue
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === name)?.by['色相']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
 
 type Theme = 'light' | 'dark'
 const COLUMN: Readonly<Record<Theme, string>> = { light: '明るいテーマ', dark: '暗いテーマ' }

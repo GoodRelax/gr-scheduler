@@ -97,8 +97,8 @@ test('SK-25 / FR-095 / T-342: N with nothing unsaved asks nothing and leaves the
   await settle(page)
   await expect(page.locator('[data-role="Confirmation"]'), 'FR-095: N asked with nothing unsaved').toHaveCount(0)
   const document = await readDocument(page)
-  expect(document.schedule.tasks).toEqual([])
-  expect(document.schedule.taskGroups).toHaveLength(1)
+  expect(document.scheduleData.tasks).toEqual([])
+  expect(document.scheduleData.taskGroups).toHaveLength(1)
 })
 
 // Spec: IMPS-1073
@@ -119,7 +119,7 @@ test('FR-067 (MUST): a single .html written out opens through the open route of 
   await drop(page, written.name, written.text)
   await expect(page.locator('[data-role="Open File Dialog"]'), 'OP-19: the dropped .html raised the Open File Dialog').toHaveCount(0)
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
-  expect((await readDocument(page)).schedule.tasks, 'FR-067: the exported .html did not open').toHaveLength(before.schedule.tasks.length)
+  expect((await readDocument(page)).scheduleData.tasks, 'FR-067: the exported .html did not open').toHaveLength(before.scheduleData.tasks.length)
 })
 
 test('FR-067 (MUST): the shipped index.html opened through the open route opens the template (T-226)', async ({ page }) => {
@@ -129,8 +129,8 @@ test('FR-067 (MUST): the shipped index.html opened through the open route opens 
   await expect(page.locator('[data-role="Open File Dialog"]'), 'OP-19: the dropped index.html raised the Open File Dialog').toHaveCount(0)
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   const document = await readDocument(page)
-  expect(document.schedule.tasks).toHaveLength(1000)
-  expect(document.schedule.taskGroups).toHaveLength(100)
+  expect(document.scheduleData.tasks).toHaveLength(1000)
+  expect(document.scheduleData.taskGroups).toHaveLength(100)
 })
 
 test('RS-67 / NT-1: an .html GRS cannot open is refused with RS-67', async ({ page }) => {
@@ -161,5 +161,5 @@ test('FR-067 / RS-67 / BT-4: an exported .html holding two embedded documents te
   expect([RS_67?.text.en, RS_67?.text.ja].some((words) => words !== undefined && told.includes(words)), 'FR-067: RS-67 was not told at start-up').toBe(true)
   await enableAgentApi(page)
   const document = await readDocument(page)
-  expect(document.schedule.tasks, 'BT-4: the exported .html did not fall to the empty document').toEqual([])
+  expect(document.scheduleData.tasks, 'BT-4: the exported .html did not fall to the empty document').toEqual([])
 })

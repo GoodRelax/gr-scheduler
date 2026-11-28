@@ -125,8 +125,8 @@ async function openErpSampleWithCommentBox(page: Page): Promise<number> {
       const held = JSON.parse(exported.value) as {
         schedule: { commentBoxes: unknown[]; taskGroupMembers: { taskUid: number; taskGroupId: string }[] }
       }
-      const row = held.schedule.taskGroupMembers.find((one) => one.taskUid === asked.uid)?.taskGroupId ?? null
-      held.schedule.commentBoxes.push({
+      const row = held.scheduleData.taskGroupMembers.find((one) => one.taskUid === asked.uid)?.taskGroupId ?? null
+      held.scheduleData.commentBoxes.push({
         id: asked.id,
         leaderShapeKind: null,
         text: asked.word,
@@ -177,7 +177,7 @@ async function groupOfTask(page: Page, uid: number): Promise<string> {
   const found = await page.evaluate((asked: number) => {
     const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): unknown } }).grSchedulerAgentApi
     const held = api.readDocument() as { schedule: { taskGroupMembers: { taskUid: number; taskGroupId: string }[] } }
-    return held.schedule.taskGroupMembers.find((one) => one.taskUid === asked)?.taskGroupId ?? null
+    return held.scheduleData.taskGroupMembers.find((one) => one.taskUid === asked)?.taskGroupId ?? null
   }, uid)
   if (found === null) throw new Error(`task ${String(uid)} stands on no task group`)
   return found

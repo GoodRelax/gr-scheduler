@@ -392,7 +392,7 @@ test.describe('CR-570 section 9 on sample-large-erp-program.ja.xml', () => {
       // Step: save, then open the saved file in place of the document
       const body = await saveDocument(page)
       const saved = JSON.parse(body) as { schedule: { taskGroups: { id: string; treeState: string }[] } }
-      expect(saved.schedule.taskGroups.map((row) => row.treeState), 'AT-153: the file holds each value').toEqual(held.rows.map((row) => row.treeState))
+      expect(saved.scheduleData.taskGroups.map((row) => row.treeState), 'AT-153: the file holds each value').toEqual(held.rows.map((row) => row.treeState))
       await openDocument(page, 'saved.json', body)
       const reopened = await readTree(page)
       expect(reopened.rows.map((row) => row.treeState), 'T-328 A27: the file values').toEqual(held.rows.map((row) => row.treeState))

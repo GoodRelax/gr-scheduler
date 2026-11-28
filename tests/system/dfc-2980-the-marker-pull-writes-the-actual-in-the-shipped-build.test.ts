@@ -28,7 +28,7 @@ async function placeANamedTask(page: Page): Promise<number> {
   await page.keyboard.type('Alpha')
   await page.keyboard.press('Enter')
   await settle(page)
-  const tasks = (await readDocument(page)).schedule.tasks
+  const tasks = (await readDocument(page)).scheduleData.tasks
   expect(tasks, 'premise: the rectangle made one task').toHaveLength(1)
   return tasks[0]!.uid
 }
@@ -36,7 +36,7 @@ async function placeANamedTask(page: Page): Promise<number> {
 for (const travel of [64, 66, 70, 120]) {
   test(`PE-8 / GO-9: the marker pulled ${String(travel)} px in 1 px steps puts the actual on release`, async ({ page }) => {
     const uid = await placeANamedTask(page)
-    const planStart = (await readDocument(page)).schedule.tasks.find((one) => one.uid === uid)!.start.slice(0, 10)
+    const planStart = (await readDocument(page)).scheduleData.tasks.find((one) => one.uid === uid)!.start.slice(0, 10)
     const axis = await dayAxis(page)
     const marker = await figureBox(page, `task-${String(uid)}-marker`)
     expect(marker, 'premise: the not-started task draws its progress marker (FR-109)').not.toBeNull()
@@ -60,7 +60,7 @@ for (const travel of [64, 66, 70, 120]) {
     await settle(page)
 
     await expect(page.locator(`[data-figure="task-${String(uid)}-actual"]`), `release at ${String(travel)} px (GO-9)`).toHaveCount(1)
-    const task = (await readDocument(page)).schedule.tasks.find((one) => one.uid === uid)!
+    const task = (await readDocument(page)).scheduleData.tasks.find((one) => one.uid === uid)!
     expect(task.actualStart?.slice(0, 10), `release at ${String(travel)} px: actualStart is the plan start (GO-9)`).toBe(planStart)
     const lastDay = (task.actualFinish ?? task.stop) as string | null
     expect(lastDay, `release at ${String(travel)} px: the last day of the actual is written (GO-9)`).not.toBeNull()

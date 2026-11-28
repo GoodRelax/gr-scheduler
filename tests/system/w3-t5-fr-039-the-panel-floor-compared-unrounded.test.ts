@@ -114,9 +114,11 @@ test(`FR-039: "${FR_039_UNROUNDED}"`, async ({ browser }) => {
   // Why: display scale 110 puts the drawn width at a quarter past a pixel and the floor just past a whole pixel,
   // so a release a quarter px over the floor reads "wider" unrounded but "equal" when both are rounded.
   const DISPLAY_SCALE = 110
-  const STORED = 300
   const ratio = (DISPLAY_SCALE / 100) * S_236
-  const drawnAtPress = STORED * ratio
+  // Why: beta stores the panel width at the drawn ratio of scale 100 (alpha 300 x S-236, MAPPING taskGroupPanelWidthPx), so only the display scale multiplies it.
+  const STORED = 300 * S_236
+  const storedRatio = DISPLAY_SCALE / 100
+  const drawnAtPress = STORED * storedRatio
   const floor = floorAt(ratio)
   // Why: each release starts in a fresh browser context, so no earlier drag, open or remembered switch carries over.
   const release = async (dx: number): Promise<number> => {
@@ -126,7 +128,7 @@ test(`FR-039: "${FR_039_UNROUNDED}"`, async ({ browser }) => {
     await enableAgentApi(page)
     const root = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
     root['documentSettings'][PANEL_WIDTH_KEY] = STORED
-    root['documentSettings'][DISPLAY_SCALE_KEY] = DISPLAY_SCALE
+    root['documentSettings'][DISPLAY_SCALE_KEY] = storedRatio
     await openByDrop(page, JSON.stringify(root))
     const panel = await page.locator('[data-role="Task Group Panel"]').boundingBox()
     expect(panel?.width ?? 0, 'premise: the panel is drawn at S-79 times the drawn ratio').toBeCloseTo(drawnAtPress, 2)
@@ -141,7 +143,7 @@ test(`FR-039: "${FR_039_UNROUNDED}"`, async ({ browser }) => {
   const over = drawnAtPress + overDx
   expect(over, 'premise: the release width is over the floor').toBeGreaterThan(floor)
   expect(Math.round(over), 'premise: rounded, the release width equals the rounded floor').toBe(Math.round(floor))
-  expect(await release(overDx), `${FR_039_UNROUNDED} / ${FR_039_SAVED}`).toBeCloseTo(over / ratio, 2)
+  expect(await release(overDx), `${FR_039_UNROUNDED} / ${FR_039_SAVED}`).toBeCloseTo(over / storedRatio, 2)
 
-  expect(await release(overDx - 1), `premise: under the floor, ${FR_039_SAVED}`).toBeCloseTo(Math.min(STORED, floor / ratio), 2)
+  expect(await release(overDx - 1), `premise: under the floor, ${FR_039_SAVED}`).toBeCloseTo(Math.min(STORED, floor / storedRatio), 2)
 })

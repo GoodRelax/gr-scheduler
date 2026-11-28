@@ -6,7 +6,7 @@ import { validateDocument } from '../fixtures/grs-document'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { ERP_SAMPLE, HEAD_FOLD_EVERY_TASK_GROUP, keyOf, openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
-import { readDocumentOf, taskGroupsDocument } from './w3-t1-stage'
+import { readDocumentOf, rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
 const numberIn = (cell: string): number => Number(cell.replace(/`/g, '').match(/-?\d+(?:\.\d+)?/)?.[0])
 const T206 = (id: string): number => numberIn(unbroken(rowOf(specTable('T-206'), id).by['既定'] ?? ''))
@@ -48,11 +48,18 @@ interface Spot {
 /** @purity pure */
 function documentText(): string {
   const base = JSON.parse(
-    taskGroupsDocument({ rows: 40, parentTaskOf: { 30: 25 }, settings: { zoomX: 6, scrollDate: '2026-02-25T00:00:00' } }),
-  ) as { schedule: { tasks: { dependencies: unknown[] }[] } }
-  const link = (predecessorUid: number): unknown => ({ predecessorUid, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] })
-  base.schedule.tasks[29]!.dependencies = [link(18)]
-  base.schedule.tasks[34]!.dependencies = [link(30)]
+    taskGroupsDocument({
+      rows: 40,
+      parentTaskOf: { 30: 25 },
+      settings: {
+        dayWidthPx: 22.5,
+        scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 },
+      },
+    }),
+  ) as { scheduleData: { tasks: { predecessorLinks?: unknown[] }[] } }
+  const link = (predecessorUid: number): unknown => ({ predecessorUid, type: 1 })
+  base.scheduleData.tasks[29]!.predecessorLinks = [link(18)]
+  base.scheduleData.tasks[34]!.predecessorLinks = [link(30)]
   expect(validateDocument(base).errors, 'the fixture is a document the schema accepts').toEqual([])
   return JSON.stringify(base)
 }
@@ -191,12 +198,12 @@ async function expectLandedOnTheChosen(page: Page): Promise<void> {
   expect(uid, 'the target is a chosen task').toBeDefined()
   const read = await readingOf(page, uid!)
   expect(read.plan, 'the target is drawn').not.toBeNull()
-  const settings = (await readDocumentOf(page)).documentSettings as { scrollTaskGroupId: string | null; scrollTaskGroupFraction: number }
-  const groups = (await readDocumentOf(page)).schedule.taskGroups as { id: string; parentId: string | null; order: number }[]
-  const first = groups.filter((one) => one.parentId === null).sort((a, b) => a.order - b.order)[0]
+  const scroll = (await readDocumentOf(page)).documentSettings.scrollPosition as { topEdgeTaskGroupId?: string; topEdgeTaskGroupOffsetPercent?: number } | undefined
+  const groups = (await readDocumentOf(page)).scheduleData.taskGroups as { id: string; parentTaskGroupId?: string; siblingIndex?: number }[]
+  const first = groups.filter((one) => one.parentTaskGroupId === undefined).sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))[0]
   await expectLanded(page, uid!, {
     isWide: read.plan!.right - read.plan!.x > read.areaWidth - 2 * S_428,
-    isFirstRows: settings.scrollTaskGroupFraction === 0 && settings.scrollTaskGroupId === (first?.id ?? null),
+    isFirstRows: scroll?.topEdgeTaskGroupOffsetPercent === 0 && scroll.topEdgeTaskGroupId === first?.id,
   })
 }
 
@@ -359,10 +366,10 @@ test.describe('CR-728 -- SJ-9: the Agent API focusTask', () => {
       await focusTask(opened.page, 25)
       await expectLanded(opened.page, 25)
       const exported = await opened.page.evaluate(async () => {
-        const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): Promise<{ ok: boolean; value: unknown }>; exportJson(): Promise<{ ok: boolean; value: unknown }> } }).grSchedulerAgentApi
+        const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): Promise<{ isAccepted: boolean; value: unknown }>; exportJson(): Promise<{ isAccepted: boolean; value: unknown }> } }).grSchedulerAgentApi
         return { svg: await api.exportSvg(), json: await api.exportJson() }
       })
-      expect(exported.svg.ok && exported.json.ok, 'AM-13 and AM-11 answer').toBe(true)
+      expect(exported.svg.isAccepted && exported.json.isAccepted, 'AM-13 and AM-11 answer').toBe(true)
       expect(String(exported.svg.value), 'SJ-10: the exported picture holds no ring').not.toContain('Jump Landing')
       expect(String(exported.json.value), 'SJ-10: the saved JSON holds no trace').not.toMatch(/landed|landing|Jump Landing/i)
       expect(Object.keys((await readDocumentOf(opened.page)).documentSettings).sort().join(',')).not.toMatch(/landed|landing/i)

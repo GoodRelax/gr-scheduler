@@ -2,7 +2,7 @@
 
 import { expect, test } from '@playwright/test'
 
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_DEFAULTS, displayScaleRatioOf, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
@@ -390,7 +390,7 @@ test('control: a turn that hides everything leaves no grab area allowed', () => 
 // Spec: FR-018, S-49, S-54, IMPS-770
 test('FR-018: no turn leaves its Task undrawn, at either end of the zoom', () => {
   const low = scenes().filter((scene) => scene.turn.zoomX === ZOOM_ENDS[0] && scene.turn.shape === 'rectangle')
-  const floor = (drawingDefault('S-49') * sizePx('S-236') * Number(SETTINGS_DEFAULTS['displayScale'])) / 100
+  const floor = drawingDefault('S-49') * sizePx('S-236') * displayScaleRatioOf(SETTINGS_DEFAULTS)
   const widths = low.map((scene) => barBox(scene.drawn?.plan ?? null)).map((box) => (box === null ? Infinity : box.x1 - box.x0))
   const narrowest = Math.min(...widths)
   expect(

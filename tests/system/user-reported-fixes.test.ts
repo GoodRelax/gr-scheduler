@@ -649,7 +649,7 @@ test('DFC-160: the entrances at the head of the task group panel stand apart, in
 
 const AGENT_API_ENTRANCE = 'IC-20'
 
-const AM_2 = 'schemaVersion'
+const AM_2 = 'schemaVersionUtc'
 const AM_3 = 'readDocument'
 const AM_11 = 'exportJson'
 const AM_13 = 'exportSvg'
@@ -689,7 +689,9 @@ async function dividerColorsOnBothSides(
   page: Page,
   names: { readonly read: string; readonly picture: string; readonly divider: string; readonly canvas: string },
 ): Promise<DividerReading> {
-  return page.evaluate((asked: { read: string; picture: string; divider: string; canvas: string }) => {
+  // Why: beta themeHue is a name (S-73); its angle lives only in table T-305 (JDG-3541).
+  const hues = Object.fromEntries(specTable('T-305').rows.map((row) => [(row.by['名'] ?? '').replace(/[`']/g, ''), Number(row.by['色相'])]))
+  return page.evaluate((asked: { read: string; picture: string; divider: string; canvas: string; hues: Record<string, number> }) => {
     const empty = { hue: null, ratio: 0, pairs: [], unmatched: [] }
     const api = (window as unknown as Record<string, Record<string, unknown> | undefined>)
       .grSchedulerAgentApi
@@ -699,15 +701,14 @@ async function dividerColorsOnBothSides(
       return { refusal: `the Agent API published neither ${asked.read} nor ${asked.picture}`, ...empty }
     }
     const opened = (read as () => unknown).call(api) as {
-      schedule?: { project?: { themeHue?: unknown } }
+      documentSettings?: { themeHue?: unknown }
     }
-    const hue = typeof opened.schedule?.project?.themeHue === 'number'
-      ? opened.schedule.project.themeHue
-      : null
+    const named = opened.documentSettings?.themeHue
+    const hue = typeof named === 'string' ? (asked.hues[named] ?? null) : null
     const written = (picture as () => unknown).call(api) as
-      | { ok: true; value: string }
-      | { ok: false; refusal: unknown }
-    if (!written.ok) {
+      | { isAccepted: true; value: string }
+      | { isAccepted: false; refusal: unknown }
+    if (!written.isAccepted) {
       return { refusal: `${asked.picture} refused: ${JSON.stringify(written.refusal)}`, ...empty }
     }
 
@@ -769,7 +770,7 @@ async function dividerColorsOnBothSides(
     }
     probe.remove()
     return { refusal: null, hue, ratio, pairs, unmatched }
-  }, names)
+  }, { ...names, hues })
 }
 
 test('DFC-277: the picture fills the Panel Divider line with the color the screen paints it', async ({
@@ -854,9 +855,9 @@ async function versionReadings(
         return { refusal: `the Agent API published neither ${asked.greatest} nor ${asked.json}`, ...empty }
       }
       const written = (json as () => unknown).call(api) as
-        | { ok: true; value: string }
-        | { ok: false; refusal: unknown }
-      if (!written.ok) {
+        | { isAccepted: true; value: string }
+        | { isAccepted: false; refusal: unknown }
+      if (!written.isAccepted) {
         return { refusal: `${asked.json} refused: ${JSON.stringify(written.refusal)}`, ...empty }
       }
       const codec = (await import(asked.module)) as {
@@ -869,7 +870,7 @@ async function versionReadings(
         return { refusal: `${asked.module} publishes no documentFromJson`, ...empty, greatest }
       }
       const parsed = JSON.parse(written.value) as Record<string, unknown>
-      const own = typeof parsed.schemaVersion === 'string' ? parsed.schemaVersion : ''
+      const own = typeof parsed.schemaVersionUtc === 'string' ? parsed.schemaVersionUtc : ''
       const later = `${String(Number(greatest.slice(0, 4)) + 1)}${greatest.slice(4)}`
       const reading = (text: string): string => {
         const out = codec.documentFromJson(text, greatest)
@@ -881,7 +882,7 @@ async function versionReadings(
         own,
         later,
         asWritten: reading(written.value),
-        ahead: reading(JSON.stringify({ ...parsed, schemaVersion: later })),
+        ahead: reading(JSON.stringify({ ...parsed, schemaVersionUtc: later })),
       }
     },
     names,
@@ -893,10 +894,10 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
 }) => {
   test.setTimeout(240_000)
 
-  const bundled = JSON.parse(readRepoFile(STARTUP_TEMPLATE, 'utf8')) as { schemaVersion?: unknown }
+  const bundled = JSON.parse(readRepoFile(STARTUP_TEMPLATE, 'utf8')) as { schemaVersionUtc?: unknown }
   expect(
-    typeof bundled.schemaVersion,
-    `${STARTUP_TEMPLATE} carries no schemaVersion, and it is the one FR-073 calls the greatest ` +
+    typeof bundled.schemaVersionUtc,
+    `${STARTUP_TEMPLATE} carries no schemaVersionUtc, and it is the one FR-073 calls the greatest ` +
       'version this build knows',
   ).toBe('string')
 
@@ -914,7 +915,7 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
       `AM-2 of table T-107 answers with the greatest version this build knows, and the bundled ` +
         `startup template is where it is read off -- a second copy of that value is what rule 03 ` +
         'forbids',
-    ).toBe(bundled.schemaVersion)
+    ).toBe(bundled.schemaVersionUtc)
     expect(
       read.own <= read.greatest,
       `the open document states ${read.own}, which is later than the ${read.greatest} the build ` +

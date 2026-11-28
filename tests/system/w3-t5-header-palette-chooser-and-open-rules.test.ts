@@ -58,6 +58,7 @@ const settingKey = (id: string): string => {
 const ZOOM_X = settingKey('S-75')
 const SCROLL_DATE = settingKey('S-77')
 const SCROLL_GROUP = settingKey('S-78')
+const leafOf = (key: string): string => key.slice(key.lastIndexOf('.') + 1)
 
 // Why: a headless browser has no file picker; this stands in for the host and hands over the next file (window.__w3Next).
 const HOST_STUB = `(() => {
@@ -284,7 +285,7 @@ test(`FR-095: "${FR_095_BOTH_TIERS_BACK}"`, async ({ page }) => {
 
 test(`OP-10: "${OP_10_EITHER_NULL}"`, async ({ page }) => {
   await launch(page)
-  const firstRow = (JSON.parse(TEMPLATE_TEXT) as { schedule: { taskGroups: { id: string }[] } }).schedule.taskGroups[0]?.id ?? ''
+  const firstRow = (JSON.parse(TEMPLATE_TEXT) as { scheduleData: { taskGroups: { id: string }[] } }).scheduleData.taskGroups[0]?.id ?? ''
   // Why: OP-10 rules the picture drawn at open; the fit entrance (IC-10, FR-055) draws the picture it would choose.
   const pictureOf = async (): Promise<Readonly<Record<string, readonly number[]>>> =>
     page.evaluate(() => {
@@ -301,15 +302,18 @@ test(`OP-10: "${OP_10_EITHER_NULL}"`, async ({ page }) => {
     return shared.filter((key) => JSON.stringify(a[key]) !== JSON.stringify(b[key]))
   }
   // Why: a zoom no fit would choose, so a kept place is told apart from a fitted one.
-  const ODD_ZOOM = 0.37
+  const ODD_ZOOM = 0.37 * 3.75
   const openedPicture = async (date: string | null, group: string | null) => {
     await openByDrop(
       page,
       'w3-t5-view.json',
       documentWith((root) => {
         root['documentSettings'][ZOOM_X] = ODD_ZOOM
-        root['documentSettings'][SCROLL_DATE] = date
-        root['documentSettings'][SCROLL_GROUP] = group
+        // Why: beta holds no half place; one null half is written as automatic, as the alpha-to-beta converter writes it (MAPPING scrollDate).
+        root['documentSettings']['scrollPosition'] =
+          date !== null && group !== null
+            ? { type: 'fixed', [leafOf(SCROLL_DATE)]: date, leftEdgeDayOffsetPercent: 0, [leafOf(SCROLL_GROUP)]: group, topEdgeTaskGroupOffsetPercent: 0 }
+            : { type: 'automatic' }
       }),
     )
     const atOpen = await pictureOf()

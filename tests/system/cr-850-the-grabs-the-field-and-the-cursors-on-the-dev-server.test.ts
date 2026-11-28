@@ -8,7 +8,7 @@ import { validateDocument } from '../fixtures/grs-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
-import { taskGroupsDocument } from './w3-t1-stage'
+import { rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -21,7 +21,7 @@ const PROPERTIES = '[data-role="Properties Panel"]'
 const STATUS_LINE = '[data-figure="status-line"]'
 const PLAN_OF_TASK_1 = '[data-figure="task-1-plan"]'
 const HOUR_TICKS = '[data-figure^="ruler-hour-tick-"]'
-// Why: zoomX 100 is well over S-577 (hour tier) and S-578 (half-hour grid); every x below is read from the hour ticks.
+// Why: zoom 100 (dayWidthPx 375) is well over S-577 (hour tier) and S-578 (half-hour grid); every x below is read from the hour ticks.
 const HOUR_TIER_ZOOM = 100
 const STATUS_AT = '2026-03-04T12:00:00'
 const PINNED_NOW = new Date('2026-03-04T09:00:00')
@@ -69,9 +69,9 @@ async function openAtHourTier(): Promise<Opened> {
   await readSettledDrawnSvg(page)
   expect(await pressEntrance(page, AGENT_API), 'FR-065: the Agent API entrance is on the screen').toBe(true)
   const built = JSON.parse(
-    taskGroupsDocument({ rows: 2, settings: { zoomX: HOUR_TIER_ZOOM, scrollDate: '2026-03-04T06:00:00', isTimeOfDayVisible: true } }),
+    taskGroupsDocument({ rows: 2, settings: { dayWidthPx: HOUR_TIER_ZOOM * 3.75, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-03-04', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 }, isTimeOfDayVisible: true } }),
   )
-  built.schedule.project.statusDate = STATUS_AT
+  built.scheduleData.project.statusDate = STATUS_AT
   expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-850-grabs.json', JSON.stringify(built))
   return { page, close: async () => context.close() }
@@ -104,7 +104,7 @@ async function axisOf(page: Page): Promise<Axis> {
 
 /** @purity semi-pure-mutable */
 async function readSchedule(page: Page): Promise<any> {
-  return page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): any } }).grSchedulerAgentApi.readDocument().schedule)
+  return page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): any } }).grSchedulerAgentApi.readDocument().scheduleData)
 }
 
 /** @purity semi-pure-mutable */

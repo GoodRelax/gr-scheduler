@@ -73,8 +73,8 @@ const readStamp = (page: Page): Promise<unknown> => page.evaluate(() => (window 
 async function makeAnUnsavedEdit(page: Page): Promise<void> {
   const landed = await page.evaluate(() => {
     const api = (window as any).grSchedulerAgentApi
-    const uid = api.readDocument().schedule.tasks[0]?.uid
-    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTaskName', taskUid: uid, name: 'Edited here' }] }).ok
+    const uid = api.readDocument().scheduleData.tasks[0]?.uid
+    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: uid, set: { name: 'Edited here' } }] }).isAccepted
   })
   expect(landed, 'premise: the unsaved edit landed').toBe(true)
 }
@@ -92,19 +92,19 @@ test('Given nothing is unsaved, When a person drops a GRS JSON, Then GRS opens i
   await dropForReal(page, dropped)
   await expect(page.locator(OPEN_CHOOSER), OP_19_OPENS_WITHOUT_CHOOSER).toHaveCount(0)
   await expect(page.locator(CONFIRMATION), 'OP-19: nothing was unsaved, yet a question stood').toHaveCount(0)
-  await expect.poll(async () => (await readDocument(page)).schedule.tasks.length, 'OP-19: the dropped GRS JSON did not open').toBe(7)
+  await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped GRS JSON did not open').toBe(7)
 })
 
 test('Given an unsaved edit, When a person drops a GRS JSON, Then GRS asks QN-5 once and opens it on proceed', async ({ page }, info) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
-  const before = (await readDocument(page)).schedule.tasks.length
+  const before = (await readDocument(page)).scheduleData.tasks.length
   await dropForReal(page, writtenFixture(info.outputPath('cr-858-five.json'), 5))
   await expect(page.locator(OPEN_CHOOSER), OP_19_OPENS_WITHOUT_CHOOSER).toHaveCount(0)
   await expect(page.locator(CONFIRMATION), OP_19_KEEPS_OP_4).toHaveCount(1)
-  expect((await readDocument(page)).schedule.tasks.length, 'OP-4: the document changed before the answer').toBe(before)
+  expect((await readDocument(page)).scheduleData.tasks.length, 'OP-4: the document changed before the answer').toBe(before)
   await answerConfirmation(page, 'proceed')
-  await expect.poll(async () => (await readDocument(page)).schedule.tasks.length).toBe(5)
+  await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length).toBe(5)
 })
 
 test('Given an unsaved edit, When a person drops a GRS JSON and cancels QN-5, Then GRS keeps the current document', async ({ page }, info) => {
@@ -116,16 +116,16 @@ test('Given an unsaved edit, When a person drops a GRS JSON and cancels QN-5, Th
   await answerConfirmation(page, 'cancel')
   await expect(page.locator(OPEN_CHOOSER)).toHaveCount(0)
   const after = await readDocument(page)
-  expect(after.schedule.tasks.length, 'OP-4: a cancel replaced the document').toBe(before.schedule.tasks.length)
-  expect(after.schedule.tasks[0]?.name).toBe('Edited here')
+  expect(after.scheduleData.tasks.length, 'OP-4: a cancel replaced the document').toBe(before.scheduleData.tasks.length)
+  expect(after.scheduleData.tasks[0]?.name).toBe('Edited here')
 })
 
 test('Given nothing is unsaved, When a person drops an MSPDI XML, Then GRS opens it without the Open File Dialog', async ({ page }) => {
   await openDevServer(page)
-  const before = (await readDocument(page)).schedule.tasks.length
+  const before = (await readDocument(page)).scheduleData.tasks.length
   await dropForReal(page, MSPDI_SAMPLE)
   await expect(page.locator(OPEN_CHOOSER), OP_19_OPENS_WITHOUT_CHOOSER).toHaveCount(0)
-  await expect.poll(async () => (await readDocument(page)).schedule.tasks.length, 'OP-19: the dropped MSPDI did not open').not.toBe(before)
+  await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped MSPDI did not open').not.toBe(before)
 })
 
 // Why: OP-11 refuses every several-file drop, so neither order lets its first file decide (JDG-3584 overturned the first-file rule).
@@ -141,7 +141,7 @@ for (const order of ['GRS JSON first', 'MSPDI first'] as const) {
     await expect(page.locator(NOTICES), OP_11_SEVERAL_OPEN_NONE).toContainText(RS_14_EN)
     // Why: the next step of RS-14 is the owner's own wording (JDG-3585), so it is held letter for letter.
     await expect(page.locator(NOTICES), 'RS-14 next step (JDG-3585)').toContainText('Drop one file at a time.')
-    expect((await readDocument(page)).schedule.tasks.length, OP_11_SEVERAL_OPEN_NONE).toBe(before.schedule.tasks.length)
+    expect((await readDocument(page)).scheduleData.tasks.length, OP_11_SEVERAL_OPEN_NONE).toBe(before.scheduleData.tasks.length)
   })
 }
 
@@ -153,7 +153,7 @@ test('Given an unsaved edit, When a person drops two files at once, Then GRS ope
   await expect(page.locator(OPEN_CHOOSER)).toHaveCount(0)
   await expect(page.locator(CONFIRMATION), 'OP-11: QN-5 was asked for a drop that opens nothing').toHaveCount(0)
   await expect(page.locator(NOTICES), OP_11_SEVERAL_OPEN_NONE).toContainText(RS_14_EN)
-  expect((await readDocument(page)).schedule.tasks[0]?.name, OP_11_SEVERAL_OPEN_NONE).toBe('Edited here')
+  expect((await readDocument(page)).scheduleData.tasks[0]?.name, OP_11_SEVERAL_OPEN_NONE).toBe('Edited here')
   expect(await readStamp(page), 'OP-11: the unsaved document moved').toEqual(stamp)
 })
 
@@ -161,14 +161,14 @@ test('Given an unsaved edit, When a person drops two files at once, Then GRS ope
 test('Given an unsaved edit, When a person drops an MSPDI XML, Then GRS asks QN-5 once and opens it on proceed', async ({ page }) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
-  const before = (await readDocument(page)).schedule.tasks.length
+  const before = (await readDocument(page)).scheduleData.tasks.length
   await dropForReal(page, MSPDI_SAMPLE)
   await expect(page.locator(OPEN_CHOOSER), OP_19_OPENS_WITHOUT_CHOOSER).toHaveCount(0)
   await expect(page.locator(CONFIRMATION), OP_19_KEEPS_OP_4).toHaveCount(1)
-  expect((await readDocument(page)).schedule.tasks.length, 'OP-4: the document changed before the answer').toBe(before)
+  expect((await readDocument(page)).scheduleData.tasks.length, 'OP-4: the document changed before the answer').toBe(before)
   await answerConfirmation(page, 'proceed')
   await expect(page.locator(CONFIRMATION), 'OP-4: QN-5 was asked more than once').toHaveCount(0)
-  await expect.poll(async () => (await readDocument(page)).schedule.tasks.length, 'OP-19: the dropped MSPDI did not open').not.toBe(before)
+  await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped MSPDI did not open').not.toBe(before)
 })
 
 test('Given an unsaved edit, When a person drops an MSPDI XML and cancels QN-5, Then GRS keeps the current document', async ({ page }) => {
@@ -181,8 +181,8 @@ test('Given an unsaved edit, When a person drops an MSPDI XML and cancels QN-5, 
   await expect(page.locator(OPEN_CHOOSER)).toHaveCount(0)
   await expect(page.locator(CONFIRMATION)).toHaveCount(0)
   const after = await readDocument(page)
-  expect(after.schedule.tasks.length, 'OP-4: a cancel replaced the document').toBe(before.schedule.tasks.length)
-  expect(after.schedule.tasks[0]?.name).toBe('Edited here')
+  expect(after.scheduleData.tasks.length, 'OP-4: a cancel replaced the document').toBe(before.scheduleData.tasks.length)
+  expect(after.scheduleData.tasks[0]?.name).toBe('Edited here')
 })
 
 test('Given nothing is unsaved, When a person drops a single .html, Then GRS opens its document without the Open File Dialog', async ({ page }, info) => {
@@ -190,20 +190,20 @@ test('Given nothing is unsaved, When a person drops a single .html, Then GRS ope
   await dropForReal(page, writtenHtmlFixture(info.outputPath('cr-858-six.html'), 6))
   await expect(page.locator(OPEN_CHOOSER), OP_19_OPENS_WITHOUT_CHOOSER).toHaveCount(0)
   await expect(page.locator(CONFIRMATION)).toHaveCount(0)
-  await expect.poll(async () => (await readDocument(page)).schedule.tasks.length, 'OP-19: the dropped .html did not open').toBe(6)
+  await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped .html did not open').toBe(6)
 })
 
 test('Given an unsaved edit, When a person drops a single .html, Then GRS asks QN-5 once and opens it on proceed', async ({ page }, info) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
-  const before = (await readDocument(page)).schedule.tasks.length
+  const before = (await readDocument(page)).scheduleData.tasks.length
   await dropForReal(page, writtenHtmlFixture(info.outputPath('cr-858-four.html'), 4))
   await expect(page.locator(OPEN_CHOOSER), OP_19_OPENS_WITHOUT_CHOOSER).toHaveCount(0)
   await expect(page.locator(CONFIRMATION), OP_19_KEEPS_OP_4).toHaveCount(1)
-  expect((await readDocument(page)).schedule.tasks.length, 'OP-4: the document changed before the answer').toBe(before)
+  expect((await readDocument(page)).scheduleData.tasks.length, 'OP-4: the document changed before the answer').toBe(before)
   await answerConfirmation(page, 'proceed')
   await expect(page.locator(CONFIRMATION), 'OP-4: QN-5 was asked more than once').toHaveCount(0)
-  await expect.poll(async () => (await readDocument(page)).schedule.tasks.length).toBe(4)
+  await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length).toBe(4)
 })
 
 test('Given an unsaved edit, When a person drops a single .html and cancels QN-5, Then GRS keeps the current document', async ({ page }, info) => {
@@ -215,8 +215,8 @@ test('Given an unsaved edit, When a person drops a single .html and cancels QN-5
   await answerConfirmation(page, 'cancel')
   await expect(page.locator(OPEN_CHOOSER)).toHaveCount(0)
   const after = await readDocument(page)
-  expect(after.schedule.tasks.length, 'OP-4: a cancel replaced the document').toBe(before.schedule.tasks.length)
-  expect(after.schedule.tasks[0]?.name).toBe('Edited here')
+  expect(after.scheduleData.tasks.length, 'OP-4: a cancel replaced the document').toBe(before.scheduleData.tasks.length)
+  expect(after.scheduleData.tasks[0]?.name).toBe('Edited here')
 })
 
 // Why: a headless browser has no file picker, so the host stub hands IC-1 the next file as a person's pick would.

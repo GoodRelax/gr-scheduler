@@ -85,8 +85,8 @@ async function documentWithTaskGroups(baseURL: string, roots: number, offset: nu
       if (api === undefined) throw new Error('the Agent API did not open')
       // Why: AM-3 leaves the MSPDI carry out unless asked, and this fixture is re-opened as a whole document.
       const held = api.readDocument(true) as { schedule: Bag & { project: Bag; tasks: Bag[]; taskGroups: Bag[] }; documentSettings: Bag }
-      const task0 = held.schedule.tasks[0] ?? {}
-      const group0 = held.schedule.taskGroups[0] ?? {}
+      const task0 = held.scheduleData.tasks[0] ?? {}
+      const group0 = held.scheduleData.taskGroups[0] ?? {}
       const groups: Bag[] = []
       const tasks: Bag[] = []
       const members: Bag[] = []
@@ -109,8 +109,8 @@ async function documentWithTaskGroups(baseURL: string, roots: number, offset: nu
         '$schema': asked.schemaAddress,
         ...held,
         schedule: {
-          ...held.schedule,
-          project: { ...held.schedule.project, uidHighWaterMark: uid + 1 },
+          ...held.scheduleData,
+          project: { ...held.scheduleData.project, uidHighWaterMark: uid + 1 },
           tasks, taskGroups: groups, taskGroupMembers: members, taskVisuals: [], highlightBoxes: [], commentBoxes: [],
           resources: [], assignments: [], taskOrigins: [], baselineTasks: [],
         },

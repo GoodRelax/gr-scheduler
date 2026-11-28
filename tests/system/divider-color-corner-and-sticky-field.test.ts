@@ -495,13 +495,15 @@ test('S-149: the screen paints the Panel Divider line with the color table T-236
   const page = opened.page
   try {
     await openTheAgentApi(page)
-    const document_ = await page.evaluate((member: string) => {
+    // Why: beta themeHue is a name (S-73); its angle lives only in table T-305 (JDG-3541).
+    const hues = Object.fromEntries(specTable('T-305').rows.map((row) => [(row.by['名'] ?? '').replace(/[`']/g, ''), Number(row.by['色相'])]))
+    const document_ = await page.evaluate(({ member, hues }: { member: string; hues: Record<string, number> }) => {
       const api = (window as unknown as Record<string, Record<string, unknown> | undefined>)
         .grSchedulerAgentApi
       const read = api?.[member]
       if (typeof read !== 'function') return null
       const doc = (read as () => unknown).call(api) as {
-        schedule?: { project?: { themeHue?: unknown } }
+        documentSettings?: { themeHue?: unknown }
       }
       // Why: S-72 is not in the document (FR-039); a start paints the browser's
       // color scheme, light when unread, and this case never presses IC-16.
@@ -512,10 +514,10 @@ test('S-149: the screen paints the Panel Divider line with the color table T-236
         dark = false
       }
       return {
-        hue: doc.schedule?.project?.themeHue,
+        hue: typeof doc.documentSettings?.themeHue === 'string' ? hues[doc.documentSettings.themeHue] : undefined,
         preference: dark ? 'dark' : 'light',
       }
-    }, AM_3)
+    }, { member: AM_3, hues })
 
     expect(
       typeof document_?.hue,

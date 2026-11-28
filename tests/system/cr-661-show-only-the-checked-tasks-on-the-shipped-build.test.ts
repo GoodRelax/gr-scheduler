@@ -112,16 +112,16 @@ type FoldOfP = 'collapsed' | 'expanded'
 
 /** @purity pure */
 function fixture(foldOfP: FoldOfP): string {
-  const group = TEMPLATE.schedule['taskGroups'][0] as Record<string, unknown>
-  const resource = TEMPLATE.schedule['resources'][0] as Record<string, unknown>
+  const group = TEMPLATE.scheduleData['taskGroups'][0] as Record<string, unknown>
+  const resource = TEMPLATE.scheduleData['resources'][0] as Record<string, unknown>
   const link = { predecessorUid: ALPHA, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }
   const tasks = [taskRow(ALPHA, 5, 9), taskRow(BRAVO, 6, 8), taskRow(CHARLIE, 12, 14), taskRow(DELTA, 13, 16, [link])]
   const built = {
     '$schema': TEMPLATE['$schema'],
     schemaVersion: TEMPLATE.schemaVersion,
     schedule: {
-      ...TEMPLATE.schedule,
-      project: { ...TEMPLATE.schedule['project'], statusDate: '2026-01-20T17:00:00', uidHighWaterMark: 3000 },
+      ...TEMPLATE.scheduleData,
+      project: { ...TEMPLATE.scheduleData['project'], statusDate: '2026-01-20T17:00:00', uidHighWaterMark: 3000 },
       tasks,
       resources: [
         { ...resource, uid: 2001, name: SATO },
@@ -315,7 +315,7 @@ test.describe('FR-151 / T-353 on the shipped build', () => {
       await enter(page)
       expect(stateOf(await readTree(page), TASK_GROUP_P), 'TV-6: entering opens nothing').toBe('collapsed')
       const savedDuring = JSON.parse(await saveDocument(page)) as Record<string, any>
-      expect(savedDuring['schedule']).toEqual(savedBefore['schedule'])
+      expect(savedDuring['scheduleData']).toEqual(savedBefore['scheduleData'])
       expect(savedBefore['documentSettings']['tableViews']['searchPanel']).toMatchObject({ isScheduleFilterApplied: false, shownTaskUids: [] })
       expect(savedDuring['documentSettings']['tableViews']['searchPanel']).toMatchObject({ isScheduleFilterApplied: true, shownTaskUids: [ALPHA, CHARLIE] })
       expect(await pressEntrance(page, UNDO), 'IC-5 is on the screen').toBe(true)

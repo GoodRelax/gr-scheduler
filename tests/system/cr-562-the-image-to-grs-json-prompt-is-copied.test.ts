@@ -276,7 +276,7 @@ test.describe('CR-562 -- the clauses and the generated seam these cases are driv
     expect(report.errors).toEqual([])
     expect(base.schemaVersion).toBe(TEMPLATE.schemaVersion)
     expect(base.documentSettings).toEqual(TEMPLATE.documentSettings)
-    expect(base.schedule.tasks).toEqual([])
+    expect(base.scheduleData.tasks).toEqual([])
   })
 })
 
@@ -349,8 +349,8 @@ test.describe(`IC-115 -- ${FR_068_NO_SURFACE}`, () => {
         return api.readDocument() as { schemaVersion: string; schedule: { tasks: unknown[]; taskGroups: { id: string }[] } }
       })
       const base = JSON.parse(PROMPT.emptyDocument) as { schedule: { taskGroups: { id: string }[] } }
-      expect(held.schedule.tasks).toEqual([])
-      expect(held.schedule.taskGroups.map((row) => row.id)).toEqual(base.schedule.taskGroups.map((row) => row.id))
+      expect(held.scheduleData.tasks).toEqual([])
+      expect(held.scheduleData.taskGroups.map((row) => row.id)).toEqual(base.scheduleData.taskGroups.map((row) => row.id))
       expect(held.schemaVersion).toBe(TEMPLATE.schemaVersion)
     } finally {
       await stage.close()

@@ -1038,9 +1038,12 @@ function typedLagTextOf(project: Project, dependency: PredecessorLink, inTime: I
 const LENGTH_LETTERS = ['day', 'hour', 'minute'] as const
 // </generated>
 
+// Why: the generated values name the unit as a word (CR-851); TX-10 spells it with these letters, as name-label.ts does.
+const LETTER_OF_UNIT: Readonly<Record<(typeof LENGTH_LETTERS)[number], string>> = { day: 'd', hour: 'h', minute: 'm' }
+
 // Why: the formats whose symbol is a letter TX-10 spells a length with (7 d, 5 h, 3 m), read off the one table of codes.
 const TYPED_LAG_FORMATS: readonly number[] = [...LAG_FORMAT_UNITS]
-  .filter(([, unit]) => (LENGTH_LETTERS as readonly string[]).includes(unit.symbol))
+  .filter(([, unit]) => LENGTH_LETTERS.some((one) => LETTER_OF_UNIT[one] === unit.symbol))
   .map(([format]) => format)
 
 const DEPENDENCY_KIND_COLUMN = 'type'

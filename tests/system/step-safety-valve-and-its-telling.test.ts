@@ -112,10 +112,15 @@ const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 
 const CANVAS = '[data-role="Schedule Canvas"] svg'
 
-const FIXTURE_ROW_ID = '6a1f0c92-4b7d-4c2e-9f31-8d5a7e0b1c46'
+// Why: the beta template gave its task groups new ids, so the fixture row is the template's first task group.
+const FIXTURE_ROW_ID = String(
+  (JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as { scheduleData: { taskGroups: { id: string }[] } })
+    .scheduleData.taskGroups[0]?.id,
+)
 
-const FIXTURE_START = '2026-03-02'
-const FIXTURE_FINISH = '2026-03-06'
+// Why: a beta command date is a date-time (grs-commands createTask), the working day's 08:00 to 17:00.
+const FIXTURE_START = '2026-03-02T08:00:00'
+const FIXTURE_FINISH = '2026-03-06T17:00:00'
 
 interface Visit {
   readonly stacks: number
@@ -207,8 +212,8 @@ async function visit(stacks: number): Promise<Visit> {
       const commands = []
       for (let made = 0; made < given.stacks; made += 1) {
         commands.push({
-          kind: 'createTask',
-          shapeKind: given.shapeKind,
+          type: 'createTask',
+          taskShape: given.shapeKind,
           start: given.start,
           finish: given.finish,
           taskGroupId: given.taskGroupId,

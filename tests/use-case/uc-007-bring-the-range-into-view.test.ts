@@ -36,7 +36,7 @@ const firstMonthTick = (page: Page): Promise<string> =>
   })
 
 const isAncestorOrSelf = (groups: Array<Record<string, any>>, ancestor: string, id: string | null): boolean => {
-  for (let at = id; at; at = groups.find((g) => g.id === at)?.parentId ?? null) if (at === ancestor) return true
+  for (let at = id; at; at = groups.find((g) => g.id === at)?.parentTaskGroupId ?? null) if (at === ancestor) return true
   return false
 }
 
@@ -46,19 +46,19 @@ test('SCN-26 SCN-27 SCN-28 UC-007 bring the wanted range into view (MK-1 MK-2 MK
   await enableAgentApi(page)
   await openByDrop(page, ERP, readSample(ERP))
   await press(page, 'IC-7')
-  const groups = (await readDocument(page)).schedule.taskGroups
+  const groups = (await readDocument(page)).scheduleData.taskGroups
 
-  let before = { day: 0, row: '' as string | null, zoomX: 0 }
+  let before = { day: 0, row: '' as string | null, dayWidthPx: 0 }
   await test.step('SCN-26 UC-007.OK: put the pointer on the target and zoom with Ctrl and the wheel (MK-2)', async () => {
     const axis = await dayAxis(page)
-    before = { day: axis.dayOf(POINTER.x), row: await bandAt(page, POINTER.y), zoomX: (await readDocument(page)).documentSettings.zoomX }
+    before = { day: axis.dayOf(POINTER.x), row: await bandAt(page, POINTER.y), dayWidthPx: (await readDocument(page)).documentSettings.dayWidthPx }
     expect(before.row).not.toBeNull()
     await wheel(page, -200, 1, 'Control')
   })
 
   await test.step('SCN-26 UC-007.OK: the date and the task group under the pointer stay put while the zoom changes (FR-016)', async () => {
     const doc = await readDocument(page)
-    expect(doc.documentSettings.zoomX).not.toBe(before.zoomX)
+    expect(doc.documentSettings.dayWidthPx).not.toBe(before.dayWidthPx)
     const axis = await dayAxis(page)
     expect(Math.abs(axis.dayOf(POINTER.x) - before.day)).toBeLessThanOrEqual(1)
     expect(isAncestorOrSelf(groups, before.row!, await bandAt(page, POINTER.y))).toBe(true)
@@ -101,8 +101,7 @@ test('SCN-26 SCN-27 SCN-28 UC-007 bring the wanted range into view (MK-1 MK-2 MK
     expect(drawnTaskGroups.length).toBeGreaterThan(0)
     const dayOf = (iso: string) => Math.round(Date.parse(iso.slice(0, 10) + 'T00:00:00Z') / 86400000)
     let checked = 0
-    for (const member of doc.schedule.taskGroupMembers.filter((m) => drawnTaskGroups.includes(m.taskGroupId))) {
-      const task = doc.schedule.tasks.find((t) => t.uid === member.taskUid)!
+    for (const task of doc.scheduleData.tasks.filter((t) => drawnTaskGroups.includes(t.grs.taskGroupId))) {
       if (dayOf(task.finish) < seenFrom || dayOf(task.start) > seenTo) continue
       await expect(page.locator('[data-figure="task-' + task.uid + '-plan"]')).toHaveCount(1)
       checked++
@@ -133,7 +132,7 @@ test('SCN-26 SCN-27 SCN-28 UC-007 bring the wanted range into view (MK-1 MK-2 MK
 
   await test.step('SCN-26 UC-007.OK: a pinned task group stays drawn while scrolling down (FR-098, IC-60)', async () => {
     await press(page, 'IC-10')
-    const target = groups.find((g) => g.parentId === null)!.id
+    const target = groups.find((g) => g.parentTaskGroupId === undefined)!.id
     await pressRowControl(page, target, 'IC-60')
     expect((await readDocument(page)).documentSettings.pinnedTaskGroupIds).toContain(target)
     await wheel(page, 400, 10)
@@ -149,7 +148,7 @@ test('SCN-26 SCN-27 SCN-28 UC-007 bring the wanted range into view (MK-1 MK-2 MK
     const zoom = (await readDocument(page)).documentSettings
     await wheel(page, -300, 2)
     const now = (await readDocument(page)).documentSettings
-    expect([now.zoomX, now.zoomY]).toEqual([zoom.zoomX, zoom.zoomY])
+    expect([now.dayWidthPx, now.verticalZoom]).toEqual([zoom.dayWidthPx, zoom.verticalZoom])
   })
 
   await test.step('SCN-28 UC-007.OK: a plain drag on empty ground starts a range selection and does not pan (PTD-5, ZO-6)', async () => {
