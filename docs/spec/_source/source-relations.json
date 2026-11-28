@@ -1492,7 +1492,7 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "field": "columns",
-   "token": "CommentBox.fillTransparencyPercent",
+   "token": "CommentBox.fillOpacityPercent",
    "status": "unresolved",
    "count": 1
   },
@@ -1562,7 +1562,7 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "field": "columns",
-   "token": "HighlightBox.fillTransparencyPercent",
+   "token": "HighlightBox.fillOpacityPercent",
    "status": "unresolved",
    "count": 1
   },

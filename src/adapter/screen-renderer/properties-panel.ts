@@ -473,7 +473,7 @@ interface BetaPlace {
   readonly path: readonly string[]
   readonly isColor?: true
   readonly isClearable?: true
-  readonly isTransparency?: true
+  readonly isOpacity?: true
 }
 
 type PlaceMarks = Omit<BetaPlace, 'shape' | 'column' | 'path'>
@@ -487,7 +487,7 @@ function placeAt(shape: ShapedEntity, column: string, path: readonly string[], m
 
 const COLOR: PlaceMarks = { isColor: true }
 const CLEARABLE_COLOR: PlaceMarks = { isColor: true, isClearable: true }
-const TRANSPARENCY: PlaceMarks = { isTransparency: true }
+const OPACITY: PlaceMarks = { isOpacity: true }
 
 // Spec: T-016, T-056
 // Why: table T-016 still names the alpha columns; each panel name reads its beta place here (unlisted: same name).
@@ -512,14 +512,14 @@ const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, BetaP
     // Why: CV-9 offers no transparent on the comment box line (FR-019), though the beta stroke may be left out.
     strokeColor: placeAt('Stroke', 'color', ['style', 'stroke', 'color'], COLOR),
     fillColor: placeAt('Paint', 'color', ['style', 'fill', 'color'], COLOR),
-    fillTransparencyPercent: placeAt('Paint', 'opacityPercent', ['style', 'fill', 'opacityPercent'], TRANSPARENCY),
+    fillOpacityPercent: placeAt('Paint', 'opacityPercent', ['style', 'fill', 'opacityPercent'], OPACITY),
     textColor: placeAt('CommentBoxStyle', 'font.color', ['style', 'font', 'color'], COLOR),
   },
   HighlightBox: {
     strokeWidthPx: placeAt('Stroke', 'widthPx', ['style', 'stroke', 'widthPx']),
     strokeColor: placeAt('Stroke', 'color', ['style', 'stroke', 'color'], CLEARABLE_COLOR),
     fillColor: placeAt('Paint', 'color', ['style', 'fill', 'color'], COLOR),
-    fillTransparencyPercent: placeAt('Paint', 'opacityPercent', ['style', 'fill', 'opacityPercent'], TRANSPARENCY),
+    fillOpacityPercent: placeAt('Paint', 'opacityPercent', ['style', 'fill', 'opacityPercent'], OPACITY),
   },
   Dependency: {
     linkType: placeAt('PredecessorLink', 'type', ['type']),
@@ -563,7 +563,7 @@ function panelValueOf(entity: PanelEntity, column: string, held: object): unknow
   const place = betaPlaceOf(entity, column)
   const value = place.path.reduce<unknown>((at, step) => (at instanceof Object ? (at as Record<string, unknown>)[step] : undefined), held)
   if (place.isColor === true) return colorControlTextOf(value)
-  return place.isTransparency === true ? shownOpacityOf(value) : value
+  return place.isOpacity === true ? shownOpacityOf(value) : value
 }
 
 /** @purity pure */
@@ -2489,9 +2489,9 @@ const NOT_STORED_ANNOTATION_BOUNDS: {
 } = {
   'S-132': { key: 'cornerRadiusPx', min: 0, max: 24, default: 4 },
   'S-369': { key: 'HighlightBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-371': { key: 'HighlightBox.fillTransparencyPercent', min: 0, max: 100, default: 50 },
+  'S-371': { key: 'HighlightBox.fillOpacityPercent', min: 0, max: 100, default: 50 },
   'S-374': { key: 'CommentBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-375': { key: 'CommentBox.fillTransparencyPercent', min: 0, max: 100, default: 0 },
+  'S-375': { key: 'CommentBox.fillOpacityPercent', min: 0, max: 100, default: 100 },
   'S-624': { key: 'CommentBox.fontSizePx', min: 8, max: 24, default: 10 },
 }
 

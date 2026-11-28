@@ -551,14 +551,14 @@
   {
    "id": "PR-27",
    "columns": [
-    "fillTransparencyPercent"
+    "fillOpacityPercent"
    ],
    "inputKinds": [
     "数値"
    ],
    "appliesTo": "CommentBox",
    "note": {
-    "ja": "本文の箱の塗りの透過率。0 は不透明、100 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-375`"
+    "ja": "本文の箱の塗りの不透明度。100 は不透明、0 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-375`"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -647,14 +647,14 @@
   {
    "id": "PR-24",
    "columns": [
-    "fillTransparencyPercent"
+    "fillOpacityPercent"
    ],
    "inputKinds": [
     "数値"
    ],
    "appliesTo": "HighlightBox",
    "note": {
-    "ja": "塗りの透過率。0 は不透明、100 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371`"
+    "ja": "塗りの不透明度。100 は不透明、0 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371`"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"

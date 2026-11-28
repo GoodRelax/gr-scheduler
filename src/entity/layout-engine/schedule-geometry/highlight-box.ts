@@ -157,7 +157,7 @@ const NOT_STORED_ANNOTATION_SIZES: {
   'S-370': 'transparent',
   'S-371': 50,
   'S-374': 1,
-  'S-375': 0,
+  'S-375': 100,
   'S-600': 12,
   'S-624': 10,
 }
@@ -173,9 +173,9 @@ const NOT_STORED_ANNOTATION_BOUNDS: {
 } = {
   'S-132': { key: 'cornerRadiusPx', min: 0, max: 24, default: 4 },
   'S-369': { key: 'HighlightBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-371': { key: 'HighlightBox.fillTransparencyPercent', min: 0, max: 100, default: 50 },
+  'S-371': { key: 'HighlightBox.fillOpacityPercent', min: 0, max: 100, default: 50 },
   'S-374': { key: 'CommentBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-375': { key: 'CommentBox.fillTransparencyPercent', min: 0, max: 100, default: 0 },
+  'S-375': { key: 'CommentBox.fillOpacityPercent', min: 0, max: 100, default: 100 },
   'S-624': { key: 'CommentBox.fontSizePx', min: 8, max: 24, default: 10 },
 }
 // </generated>

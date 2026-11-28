@@ -493,7 +493,7 @@ function commandFromHighlightBoxColumn(
       return colorCommandsOf(text, fill.color, dark, (color) => edit({ fill: paintWithColor(fill, color) }), null)
     case 'strokeWidthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
-    case 'fillTransparencyPercent':
+    case 'fillOpacityPercent':
       return number === undefined ? [] : [edit({ fill: paintWithOpacity(fill, number) })]
     default:
       return []
@@ -549,7 +549,7 @@ function commandFromCommentBoxStyle(
       return colorCommandsOf(text, style.font.color, dark, (color) => edit({ font: { color } }), null)
     case 'strokeWidthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(style.stroke, { widthPx: number }) })]
-    case 'fillTransparencyPercent':
+    case 'fillOpacityPercent':
       return number === undefined ? [] : [edit({ fill: paintWithOpacity(style.fill, number) })]
     case 'fontSizePx':
       return number === undefined ? [] : [edit({ font: { sizePx: number } })]

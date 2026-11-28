@@ -1063,6 +1063,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `svgFromSchedule` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#svgFromSchedule` | PI-19 | `FR-080` |
 | `SvgSurface` | entry | interface | `src/adapter/svg-renderer/svg-surface.ts#SvgSurface` | PI-19 | 表 T-065 |
 | `swatchOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#swatchOf` | PI-19 | 色の欄の見本の色。 |
+| `THEME_HUE_ROSTER` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#THEME_HUE_ROSTER` | -- | const THEME_HUE_ROSTER: typeof themeHueRoster = themeHueRoster |
 | `themeHueDegreesOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#themeHueDegreesOf` | -- | function themeHueDegreesOf(settings: Pick<DocumentSettings, 'themeHue'>): number |
 | `typefaceAttribute` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#typefaceAttribute` | -- | function typefaceAttribute(): string |
 | `ViewerValues` | entry | interface | `src/adapter/svg-renderer/schedule-overlays.ts#ViewerValues` | PI-19 | CR-572 |
@@ -2369,4 +2370,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `delayDiagnosisOf` | entry | function | `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
 
-Totals: 1208 name(s) leave through a public entry (550 of them published by table T-064), 891 more are exported by a file and not by its entry.
+Totals: 1209 name(s) leave through a public entry (550 of them published by table T-064), 891 more are exported by a file and not by its entry.

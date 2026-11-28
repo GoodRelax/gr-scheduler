@@ -120,10 +120,12 @@ function isFadeMark(held: HeldValues): boolean {
   return keys.length === 1 && fieldId !== null && ROSTER_FIELD_IDS.has(fieldId)
 }
 
+// Spec: EX-10
+// Why: the values keep the place their key arrived in; a spread would move the key to the end of the task.
 /** @purity pure */
 function withValues(passthrough: Passthrough, values: readonly MspdiValue[]): Passthrough | undefined {
   const { [VALUE]: _replaced, ...rest } = passthrough
-  const kept = values.length === 0 ? rest : { ...rest, [VALUE]: values }
+  const kept = values.length === 0 ? rest : VALUE in passthrough ? { ...passthrough, [VALUE]: values } : { ...rest, [VALUE]: values }
   return Object.keys(kept).length === 0 ? undefined : kept
 }
 

@@ -111,12 +111,12 @@ const HIGHLIGHT_BOX_GROUPS = setGroupsOf<EditHighlightBoxSet>()('/style')
 
 const FULL_OPACITY = 100
 
-// Spec: T-217, FR-019, AT-217, AT-216
-// Why: T-217 still names the alpha columns (a transparency, the word transparent); the beta paint reads them as the
-// converter does: opacity = 100 - transparency, and a transparent fill is the theme color at opacity 0.
+// Spec: T-217, FR-019, AT-217, AT-216, S-371, S-375
+// Why: S-370 still names the word transparent; the beta paint has no such color, so a transparent fill is the theme
+// color at opacity 0 (JDG-3276).
 /** @purity pure */
-function boxFillOf(color: string, transparencyPercent: number): Paint {
-  return { color: THEME_COLOR, opacityPercent: color === 'transparent' ? 0 : FULL_OPACITY - transparencyPercent }
+function boxFillOf(color: string, opacityPercent: number): Paint {
+  return { color: THEME_COLOR, opacityPercent: color === 'transparent' ? 0 : opacityPercent }
 }
 
 /** @purity pure */
@@ -542,7 +542,7 @@ const NOT_STORED_ANNOTATION_SIZES: {
   'S-370': 'transparent',
   'S-371': 50,
   'S-374': 1,
-  'S-375': 0,
+  'S-375': 100,
   'S-600': 12,
   'S-624': 10,
 }
@@ -558,9 +558,9 @@ const NOT_STORED_ANNOTATION_BOUNDS: {
 } = {
   'S-132': { key: 'cornerRadiusPx', min: 0, max: 24, default: 4 },
   'S-369': { key: 'HighlightBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-371': { key: 'HighlightBox.fillTransparencyPercent', min: 0, max: 100, default: 50 },
+  'S-371': { key: 'HighlightBox.fillOpacityPercent', min: 0, max: 100, default: 50 },
   'S-374': { key: 'CommentBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-375': { key: 'CommentBox.fillTransparencyPercent', min: 0, max: 100, default: 0 },
+  'S-375': { key: 'CommentBox.fillOpacityPercent', min: 0, max: 100, default: 100 },
   'S-624': { key: 'CommentBox.fontSizePx', min: 8, max: 24, default: 10 },
 }
 // </generated>

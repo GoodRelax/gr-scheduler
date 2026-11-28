@@ -214,6 +214,8 @@ export type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'>
 function shownDepthHoldOf(hands: ViewPlaceHands) {
   let chosenDepth: number | null = null
   let lastShownDepth: number | null = null
+  // Trap: one settings object per unchanged input; a new one each frame misses the layout and beneath holds (CA-1).
+  let deepened: { readonly from: DocumentSettings; readonly depth: number; readonly to: DocumentSettings } | null = null
   return {
     /** @purity non-pure */
     seen(document: Document, regions: ScreenRegions, view: ViewSettings): ViewSettings {
@@ -221,7 +223,10 @@ function shownDepthHoldOf(hands: ViewPlaceHands) {
       if (lastShownDepth !== null) return view
       chosenDepth ??= fitDepthOf(document, view.settings, regions, hands.readEnvironment().taskGroupControlsHeightPx)
       lastShownDepth = chosenDepth
-      return { ...view, settings: withDepthUnderStored(view.settings, chosenDepth) }
+      if (deepened?.from !== view.settings || deepened.depth !== chosenDepth) {
+        deepened = { from: view.settings, depth: chosenDepth, to: withDepthUnderStored(view.settings, chosenDepth) }
+      }
+      return { ...view, settings: deepened.to }
     },
     /** @purity non-pure */
     forget(): void {

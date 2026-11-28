@@ -437,7 +437,7 @@
   {
    "specTableRowId": "PR-27",
    "columns": [
-    "fillTransparencyPercent"
+    "fillOpacityPercent"
    ],
    "inputKinds": [
     "数値"
@@ -515,7 +515,7 @@
   {
    "specTableRowId": "PR-24",
    "columns": [
-    "fillTransparencyPercent"
+    "fillOpacityPercent"
    ],
    "inputKinds": [
     "数値"
