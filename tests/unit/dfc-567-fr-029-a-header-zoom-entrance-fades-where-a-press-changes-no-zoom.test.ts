@@ -110,7 +110,7 @@ afterEach(() => {
 })
 
 // Why: the beta stores zoomX as dayWidthPx (the default day width at zoom 1, MAPPING.md zoomX), zoomY as verticalZoom.ratio
-// and displayScale as displayScaleRatio (percent / 100).
+// Why: and displayScale as displayScaleRatio, which beta S-234 holds as the ratio itself (1 is plain, no percent).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 function bench(settings: Record<string, unknown> = {}): ShellBench {
@@ -118,7 +118,7 @@ function bench(settings: Record<string, unknown> = {}): ShellBench {
     taskGroupDocument(DEEP, {
       dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE,
       verticalZoom: { ratio: 1 },
-      displayScaleRatio: DEFAULT_DISPLAY_SCALE / 100,
+      displayScaleRatio: DEFAULT_DISPLAY_SCALE,
       ...settings,
     }),
   )
@@ -222,7 +222,7 @@ describe('DFC-567 part 3 -- the ends the walks stop at are the ends the manuscri
     walkToEnd(built, ENTRANCES[1]!)
     const width = built.loop.current()?.regions.taskGroupArea.width
     if (width === undefined) throw new Error('the loop has drawn no frame')
-    const ratio = S_236 * (DEFAULT_DISPLAY_SCALE / 100)
+    const ratio = S_236 * DEFAULT_DISPLAY_SCALE
     expect(zoomXOf(built), FR_016_ZOOM_X_CEILING).toBeCloseTo(Math.min(width / (S_229 * S_1 * ratio), SCHEMA_ZOOM_X_CEILING), 6)
   })
 

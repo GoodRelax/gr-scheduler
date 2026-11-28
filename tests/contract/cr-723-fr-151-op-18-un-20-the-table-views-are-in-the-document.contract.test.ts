@@ -143,20 +143,45 @@ describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidd
     expect(resource).toContain(CD_5_TAIL)
   })
 
-  it('CM-92 setTableView is the one command that replaces one table\'s view', () => {
-    const row = specTable('T-108').rows.find((one) => one.id === 'CM-92')
+  // Why: CR-851 folded CM-92 setTableView into CM-112 editTableWindow (commands-map.tsv:113, JDG-3267); the
+  // Why: landed T-108 row names the checked rows where alpha named the Visibility column values.
+  it('CM-112 editTableWindow is the one command that replaces one table\'s view', () => {
+    const row = specTable('T-108').rows.find((one) => one.id === 'CM-112')
     expect(row).toBeDefined()
     const cells = row?.cells.map((one) => unbroken(one)).join(' | ') ?? ''
-    expect(cells).toContain('`setTableView`')
-    expect(cells).toContain('表 1 つの見え方（表示の列の値・日程抽出の入切・列のフィルタ・並べ替え')
-    expect(AGENT_API_MEMBERS).toContain('出す命令は `setTableView`（表 T-108 の `CM-92`）1 つであり、未保存の編集（`FR-100`）で取り消しの 1 段である（`FR-031` の 表 T-027 の `UN-20`）')
+    expect(cells).toContain('`editTableWindow`')
+    expect(cells).toContain('表 1 つの見え方（日程抽出の入切・チェックを入れた行・列のフィルタ・並べ替え')
+    expect(AGENT_API_MEMBERS).toContain('出す命令は `editTableWindow`（表 T-108 の `CM-112`）1 つであり、未保存の編集（`FR-100`）で取り消しの 1 段である（`FR-031` の 表 T-027 の `UN-20`）')
   })
 })
 
-describe('CR-723 -- table T-203 rows S-560 to S-572 hold the 13 keys with their defaults, and table T-372 holds the two shapes', () => {
+describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields of table T-372', () => {
   const T_203 = specTable('T-203')
   const keyOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['キー'] ?? '')
   const defaultOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['既定'] ?? '')
+  const typeOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['型'] ?? '')
+
+  // Why: CR-851 retired S-560 .. S-572 into one T-203 row per window (S-635 .. S-637) whose type is a
+  // Why: shape of table T-372, so each of the 13 keys is a field of that shape (JDG-3309).
+  const WINDOW_ROWS: Readonly<Record<string, { readonly id: string; readonly shape: string }>> = {
+    searchWindow: { id: 'S-635', shape: 'TaskTableWindow' },
+    delayDiagnosisReportWindow: { id: 'S-636', shape: 'TaskTableWindow' },
+    resourceListWindow: { id: 'S-637', shape: 'ResourceTableWindow' },
+  }
+
+  // Why: table T-372 carries no row-ID column, so specTable cannot read it; its rows are cut from the caption on.
+  const t372Rows = (): readonly (readonly string[])[] => {
+    const lines = SETTINGS_BOOK.split(/\r?\n/)
+    const from = lines.findIndex((line) => line.startsWith('**表 T-372 —'))
+    expect(from, 'the caption of table T-372').toBeGreaterThanOrEqual(0)
+    const rows: string[][] = []
+    for (const line of lines.slice(from + 1)) {
+      if (line.startsWith('| `')) rows.push(line.split('|').slice(1, -1).map((cell) => cell.trim()))
+      else if (rows.length > 0 && !line.startsWith('|')) break
+    }
+    return rows
+  }
+  const pairOf = (row: readonly string[]): string => row.slice(0, 2).map((cell) => cell.replace(/`/g, '')).join('.')
 
   // Why: the keys are the beta names (renames.tsv RN-022, RN-053, RN-054, RN-067, RN-078, RN-081..RN-083); the defaults are the rows' alpha defaults.
   const EXPECTED: readonly { id: string; key: string; initial: string }[] = [
@@ -175,10 +200,18 @@ describe('CR-723 -- table T-203 rows S-560 to S-572 hold the 13 keys with their 
     { id: 'S-572', key: 'tableViews.resourceListWindow.columnSort', initial: 'null' },
   ]
 
-  it('each row is in table T-203 under its key and default (walks every row)', () => {
+  // Why: the alpha defaults (false, [], null) are an absent key in beta, which writes no default (JDG-3309):
+  // Why: the window row's default cell is the dash (no value).
+  it('each key is a field of its window row of table T-203 and of that row\'s shape in table T-372 (walks every key)', () => {
+    const pairs = t372Rows().map(pairOf)
     for (const one of EXPECTED) {
-      expect(keyOfRow(one.id), one.id).toBe(one.key)
-      expect(defaultOfRow(one.id), one.id).toBe(one.initial)
+      const [, window, field] = one.key.split('.')
+      const owner = WINDOW_ROWS[window!]
+      expect(owner, `${one.id}: ${window} has a window row`).toBeDefined()
+      expect(keyOfRow(owner!.id), one.id).toBe(`tableWindows.${window}`)
+      expect(typeOfRow(owner!.id), one.id).toBe(owner!.shape)
+      expect(defaultOfRow(owner!.id), one.id).toBe('—')
+      expect(pairs, one.id).toContain(`${owner!.shape}.${field}`)
     }
   })
 
@@ -187,22 +220,39 @@ describe('CR-723 -- table T-203 rows S-560 to S-572 hold the 13 keys with their 
     expect(fromStage.sort()).toEqual(EXPECTED.map((one) => one.key).sort())
   })
 
-  it('S-560 holds the reason, the minimized opening and the pointer to table T-206', () => {
-    const say = cellOf('T-203', 'S-560', '意味・範囲の理由')
+  // Why: the retired S-560 note now stands in table T-372 under TaskTableWindow.isScheduleFilteredByChecks (CR-851).
+  it('TaskTableWindow.isScheduleFilteredByChecks (was S-560) holds the reason, the minimized opening and the pointer to table T-206', () => {
+    const row = t372Rows().find((one) => pairOf(one) === 'TaskTableWindow.isScheduleFilteredByChecks')
+    const say = unbroken(row?.[3] ?? '')
     expect(say).toContain('変えれば取り消せることは `FR-151` が持つ（表 T-027 の `UN-20`）')
     expect(say).toContain('開いた文書で真なら、その表のウィンドウを最小化で出す（表 T-024a の `OP-18`）')
     expect(say).toContain('語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である')
   })
 
-  it('table T-372 holds ColumnFilter (column, hiddenValues, fromDate, toDate) and ColumnSort (column, direction)', () => {
-    // Why: table T-372 carries no row-ID column, so specTable cannot read it; its rows are cut from the caption on.
-    const lines = SETTINGS_BOOK.split(/\r?\n/)
-    const from = lines.findIndex((line) => line.startsWith('**表 T-372 —'))
-    expect(from, 'the caption of table T-372').toBeGreaterThanOrEqual(0)
-    const rows = lines.slice(from + 1).filter((line) => line.startsWith('| `'))
-    const pairs = rows.map((line) => line.split('|').slice(1, 3).map((cell) => cell.replace(/`/g, '').trim()).join('.'))
-    expect(pairs.sort()).toEqual(
-      ['ColumnFilter.column', 'ColumnFilter.hiddenValues', 'ColumnFilter.fromDate', 'ColumnFilter.toDate', 'ColumnSort.column', 'ColumnSort.direction'].sort(),
+  // Why: beta ColumnFilter is a 'values' / 'dateRange' union (type, isBlankHidden; fromDate / toDate became
+  // Why: firstDay / lastDay), and the two window shapes joined the table (CR-851, frozen schema JDG-3807).
+  it('table T-372 holds ColumnFilter, ColumnSort, TaskTableWindow and ResourceTableWindow with their fields', () => {
+    const pairs = t372Rows().map(pairOf)
+    expect([...pairs].sort()).toEqual(
+      [
+        'ColumnFilter.type',
+        'ColumnFilter.column',
+        'ColumnFilter.hiddenValues',
+        'ColumnFilter.isBlankHidden',
+        'ColumnFilter.firstDay',
+        'ColumnFilter.lastDay',
+        'ColumnSort.column',
+        'ColumnSort.direction',
+        'TaskTableWindow.isScheduleFilteredByChecks',
+        'TaskTableWindow.checkedTaskUids',
+        'TaskTableWindow.columnFilters',
+        'TaskTableWindow.columnSort',
+        'ResourceTableWindow.isScheduleFilteredByChecks',
+        'ResourceTableWindow.isUnassignedChecked',
+        'ResourceTableWindow.checkedResourceUids',
+        'ResourceTableWindow.columnFilters',
+        'ResourceTableWindow.columnSort',
+      ].sort(),
     )
     expect(SETTINGS_BOOK).toContain('3 つの表が同じ形を持つので、形はここに 1 度だけ置き')
   })

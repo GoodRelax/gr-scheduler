@@ -303,7 +303,12 @@ function erpDocument(place: Place | null): Document {
   const read = documentFromMspdi(ERP_TEXT, current.document)
   if (!read.ok) throw new Error(`the ERP sample was refused: ${JSON.stringify(read.faults)}`)
   const document = read.document as unknown as Record<string, any>
-  if (place === null) return document as unknown as Document
+  // Why: the startup template stores its own depth (TP-9), and the import keeps the template's
+  // settings, so the stored depth is dropped to open the sample at the FR-055 fit as alpha did.
+  if (place === null) {
+    const { automaticallyShownDepth: _stored, ...verticalZoom } = document.documentSettings.verticalZoom ?? {}
+    return { ...document, documentSettings: { ...document.documentSettings, verticalZoom } } as unknown as Document
+  }
   const tasks = document.scheduleData.tasks as readonly { start?: string }[]
   const first = tasks.map((one) => one.start ?? '').filter((one) => one !== '').sort()[0] ?? '2026-04-01'
   const scrollPosition = {

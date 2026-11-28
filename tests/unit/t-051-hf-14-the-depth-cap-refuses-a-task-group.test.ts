@@ -126,11 +126,15 @@ function chainDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   const project = structuredClone(template.scheduleData.project)
   delete project.statusDate
+  // Why: the template stores its own depth 4 (TP-9), which would leave the link at the cap undrawn; without
+  // Why: it the opening picks the depth as the fit does, as the template did before TP-9.
+  const settings = structuredClone(template.documentSettings)
+  if (settings.verticalZoom !== undefined) delete settings.verticalZoom.automaticallyShownDepth
   return {
     '$schema': template['$schema'],
     schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: structuredClone(template.documentStamp),
-    documentSettings: structuredClone(template.documentSettings),
+    documentSettings: settings,
     scheduleData: {
       scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
       highestIssuedUid: 100,

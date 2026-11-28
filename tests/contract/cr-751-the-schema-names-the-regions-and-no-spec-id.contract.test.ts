@@ -28,7 +28,7 @@ const DAYLIGHT_OFFSETS: readonly string[] = T376.rows
   .filter((row) => row.by['種'] === '夏時間')
   .map((row) => bare(row.by['鍵'] ?? '').replace(/^UTC/, '').replace(/ DST$/, ''))
 
-/** Follows one local $ref of the schema. */
+// Why: a schema node may be a local $ref, so the case reads the def it points at.
 const resolved = (node: Json | undefined): Json | undefined =>
   typeof node?.['$ref'] === 'string' ? (DEFS[String(node['$ref']).split('/').pop() as string] as Json) : node
 
@@ -98,16 +98,7 @@ describe('JDG-2039 / Chapter 6.2: the region keys enumerate the T-376 regions in
     expect([node['type']].flat()).not.toContain('null')
   })
 
-  it('documentSettings.viewTimeZone also takes null (S-574: a region or null), defaulting to null', () => {
-    expect(SETTINGS['viewTimeZone']['enum']).toContain(null)
-    expect(SETTINGS['viewTimeZone']['default']).toBe(null)
-  })
-
-  it('documentSettings.additionalTimeZones is an array of at most 4 regions, defaulting to [] (S-575: 0 to 4)', () => {
-    expect(SETTINGS['additionalTimeZones']['type']).toBe('array')
-    expect(SETTINGS['additionalTimeZones']['maxItems']).toBe(4)
-    expect(SETTINGS['additionalTimeZones']['default']).toEqual([])
-  })
+  // Why: retired by JDG-3309 / JDG-3645 (CR-851): beta writes no null and no [], so neither a null viewTimeZone nor a [] default is printed.
 
   it('the $comment no longer lists viewTimeZone among the keys left unconstrained (Chapter 6.2: the generated file says what it widened)', () => {
     expect(String(SCHEMA['$comment'])).not.toMatch(/unconstrained[^.]*viewTimeZone/)

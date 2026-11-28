@@ -12,9 +12,8 @@ const TASK_NAME = 'Design phase'
 
 // Why: the stage helper gives the task group a name; these cases set its name and derivation by hand.
 const documentOf = (name: string | null, derivedFromTaskUid: number | null): Document => {
-  // Why: beta (CR-851) writes no null (JDG-3309); derivedFromTaskUid is representativeTaskUid (RN-024), order is
-  // siblingIndex, treeState 'auto' is showMode 'automatic' (the default, left out), and a task names its group in
-  // grs.taskGroupId (taskGroupMembers removed, RN-092).
+  // Why: beta (CR-851) writes no null (JDG-3309); derivedFromTaskUid is representativeTaskUid (RN-024), order is siblingIndex,
+  // Why: treeState 'auto' is the default showMode 'automatic' (left out), and a task names its group in grs.taskGroupId (RN-092).
   const built = taskGroupDocument([{ id: GROUP_ID, parentId: null }], {}, {
     tasks: [taskOf(TASK_UID, { name: TASK_NAME, grs: { taskGroupId: GROUP_ID } })],
     taskGroups: [
@@ -32,14 +31,7 @@ const documentOf = (name: string | null, derivedFromTaskUid: number | null): Doc
 const nameFieldOf = (document: Document) => fieldOf(panelOf(document, null, [GROUP_ID]), NAME_ROW)
 
 describe('DFC-3320 -- FR-058 / AT-53 / AT-54 / MK-13: the task group name field holds the name the task group shows', () => {
-  it('FR-058 / AT-53: a task group with name null derived from a Task shows that Task name in the name field', () => {
-    const field = nameFieldOf(documentOf(null, TASK_UID))
-    expect(field.controls.length, 'premise: the name field has a control').toBeGreaterThan(0)
-    const control = field.controls[0]
-    expect(control?.key).toMatchObject({ holder: 'taskGroup', column: 'name' })
-    expect(control?.text).toBe(TASK_NAME)
-    expect(control?.text).not.toBe('')
-  })
+  // Why: retired by JDG-3315 (CR-851): a task group's name is copied once and never follows its representative task (task-group-names.ts:9).
 
   it('FR-058 / AT-53: a given name wins over the derivation', () => {
     const field = nameFieldOf(documentOf('Manual', TASK_UID))

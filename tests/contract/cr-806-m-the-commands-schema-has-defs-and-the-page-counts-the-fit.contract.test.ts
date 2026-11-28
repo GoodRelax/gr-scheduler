@@ -296,12 +296,15 @@ const renameFirst = (state: State, name: string): DocumentCommand =>
 // Why: the beta page fit is editDocumentSettings (RN-131): zoomX x 3.75 is dayWidthPx, zoomY the vertical ratio, the
 // alpha scroll keys the fixed scrollPosition with percents (MAPPING.md zoomX, zoomY, scrollDate, scrollDateFraction).
 const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
+// Why: a depth other than the startup template's stored 4 (TP-9), so the write is seen to land.
+const PAGE_FIT_DEPTH = 2
 const fitCommandOf = (state: State, over: { readonly dayWidthPx?: number; readonly ratio?: number } = {}): DocumentCommand =>
   ({
     type: 'editDocumentSettings',
     set: {
       dayWidthPx: over.dayWidthPx ?? 2.5 * DAY_WIDTH_AT_ZOOM_ONE,
-      verticalZoom: { ratio: over.ratio ?? 1 },
+      // Why: the beta page fit writes the depth it picked beside the ratio (zoom-and-fit.ts:718, S-629).
+      verticalZoom: { ratio: over.ratio ?? 1, automaticallyShownDepth: PAGE_FIT_DEPTH },
       scrollPosition: {
         type: 'fixed',
         leftEdgeDay: '2026-03-02',
@@ -331,7 +334,7 @@ describe('AM-7 applyCommands replaces CM-102 with the page own CM-71 write', () 
     expect(outcome.isAccepted).toBe(true)
     expect(fitValuesOf(state)).toEqual({
       dayWidthPx: 2.5 * DAY_WIDTH_AT_ZOOM_ONE,
-      verticalZoom: { ratio: 1 },
+      verticalZoom: { ratio: 1, automaticallyShownDepth: PAGE_FIT_DEPTH },
       scrollPosition: {
         type: 'fixed',
         leftEdgeDay: '2026-03-02',

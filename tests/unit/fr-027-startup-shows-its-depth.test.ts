@@ -214,10 +214,11 @@ function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   return (writes[0] as unknown as { readonly set: Record<string, unknown> }).set
 }
 
-// Why: beta keeps the vertical zoom (S-88, alpha zoomY) in verticalZoom.ratio (CR-851).
+// Why: beta keeps the vertical zoom (S-88, alpha zoomY) in verticalZoom.ratio (CR-851); the template's stored
+// Why: depth (TP-9) is dropped, since a stored depth wins over the ratio (group-level-of-detail.ts groupDepthLimit).
 const withVerticalRatio = (settings: DocumentSettings, ratio: number): DocumentSettings => ({
   ...settings,
-  verticalZoom: { ...settings.verticalZoom, ratio },
+  verticalZoom: { ratio },
 })
 
 // Why: beta holds the stored place in scrollPosition (CR-851, JDG-3705): a day and a task group only when it is fixed.

@@ -192,7 +192,7 @@ describe('IN-4 -- Esc cancels the drag before the panel', () => {
     built.send(pointerOf('down', center.x, center.y))
     built.send(pointerOf('move', center.x + 40, center.y))
     built.send(pointerOf('move', center.x + 80, center.y))
-    built.send(keyOf('Escape'))
+    built.send(keyOf('Esc'))
     expect(built.last().propertiesPanel, 'the first Esc leaves the panel out').not.toBeNull()
     built.send(pointerOf('up', center.x + 80, center.y))
     expect(JSON.stringify((built.loop.document().scheduleData as any).tasks[0]), 'the first Esc canceled the drag').toBe(before)

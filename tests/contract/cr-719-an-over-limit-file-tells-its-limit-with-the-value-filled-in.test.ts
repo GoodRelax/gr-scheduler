@@ -1,4 +1,4 @@
-// CR-719 spec-only cases: opening a file past a limit tells RS-78 to RS-81 in the dictionary's words, the limit filled in, no brace left, and the open document unchanged (FR-076, FR-023).
+// CR-719 spec-only cases: opening a file past a limit tells RS-78 to RS-80 in the dictionary's words, the limit filled in, no brace left, and the open document unchanged (FR-076, FR-023).
 
 import { describe, expect, it } from 'vitest'
 
@@ -58,13 +58,8 @@ const BEYOND = [
         else task['parentTaskUid'] = index
       }),
   },
-  {
-    row: 'RS-81',
-    file: (): string =>
-      grsJsonOf(2, (task, index) => {
-        if (index === 1) delete task['start']
-      }),
-  },
+  // Why: retired by JDG-3807 (CR-851): the frozen schema requires Task.start, so a GRS JSON file without it is a
+  // Why: schemaViolation before RS-81; an MSPDI Task without Start is carried back, not a Task (mspdi-codec.ts:612, alpha too).
 ] as const
 
 describe(`opening a file past a limit -- ${FR_023_NO_PARTIAL_APPLY}`, () => {
