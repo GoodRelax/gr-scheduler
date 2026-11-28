@@ -45,11 +45,8 @@ function offsetMinutesOf(cell: string): number {
 
 // Spec: FR-156
 // Why: CR-755 -- a region name (the old values) is outside the table now, as is a made-up or mis-spelt key.
-// Why: beta stores the offset "+09:00" itself (JDG-3644), so the bare offset is no longer outside.
 const OUTSIDE = ['Mars/Base', 'Asia/Tokyo', 'UTC', '', 'utc+09:00', ' UTC+09:00', 'UTC+9:00', 'UTC+09:00 dst']
 
-// Why: the beta document holds an offset where alpha held a T-376 key (: the UTC prefix is dropped); a daylight key
-// as the base is written with its daylight name type, which the base does not take (only a display clock names one).
 const DAYLIGHT_SUFFIX = ' DST'
 const offsetOfKey = (key: string): string => key.replace(/^UTC/, '').replace(new RegExp(`${DAYLIGHT_SUFFIX}$`), '')
 const clockOfKey = (key: string): Json => ({ utcOffset: offsetOfKey(key), zoneNameType: key.endsWith(DAYLIGHT_SUFFIX) ? 'daylight' : 'standard' })
@@ -143,10 +140,8 @@ describe('FR-156 / T-376: the roster the code holds is the table', () => {
   })
 
   it('viewRegionOf: null (S-574), a daylight key and an OUTSIDE value (OP-6 default) show the schedule data zone; a standard key shows itself', () => {
-    // Why: the stored S-574 is beta: sameAsScheduleData where alpha held null, a fixed offset where it held a key.
     expect(viewRegionOf('UTC+09:00', { type: 'sameAsScheduleData' })).toBe('UTC+09:00')
     expect(viewRegionOf('UTC+09:00', { type: 'fixed', ...baseOfKey('UTC+01:00') })).toBe('UTC+01:00')
-    // Why: retired by JDG-3645 (CR-851): the view base holds a standard offset only, so a daylight view base has no beta form.
     for (const value of OUTSIDE) {
       expect(viewRegionOf('UTC+09:00', { type: 'fixed', ...baseOfKey(value) }), JSON.stringify(value)).toBe('UTC+09:00')
     }
@@ -180,7 +175,6 @@ function withSetting(key: string, value: unknown): string {
 }
 
 // Spec: S-574, S-575
-// Why: the beta rows state no default (an em dash): the key is absent (JDG-3309), where alpha wrote null and [].
 const NO_DEFAULT = '\u2014'
 const defaultOf = (id: string): unknown => {
   const cell = settingRow(id)['default']
@@ -196,13 +190,10 @@ describe('FR-156 / OP-6: a view key outside T-376 does not refuse; after a repla
     expect(defaultOf('S-575')).toBeUndefined()
   })
 
-  // Why: the beta keys viewTimeZone (S-574) and additionalTimeZones (S-575) hold offsets; an alpha value outside T-376 is
-  // written as the offset it would have held, which the roster does not take.
   const cases: readonly (readonly [string, string, unknown])[] = [
     ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: 'Mars/Base' }],
     ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: 'Asia/Tokyo' }],
     ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: '' }],
-    // Why: retired by JDG-3645 (CR-851): the daylight view base case goes; a daylight row is tested only in additionalTimeZones.
     ['S-575', 'additionalTimeZones', [clockOfKey('UTC+09:00'), { utcOffset: 'Mars/Base', zoneNameType: 'standard' }]],
     ['S-575', 'additionalTimeZones', [{ utcOffset: 'Asia/Tokyo', zoneNameType: 'standard' }]],
     ['S-575', 'additionalTimeZones', clockOfKey('UTC+09:00')],
@@ -248,7 +239,6 @@ const workingTimes = (list: readonly Span[]): Json[] => list.map((one) => ({ fro
 const WEDNESDAY = '2026-11-04'
 
 // Spec: AT-79, AT-80, AT-82
-// Why: beta names AT-82 type and leaves out a null value and an empty list (JDG-3309, MAPPING R1).
 function exceptionRow(recurrenceKind: number | null, dayWorking: boolean, list: readonly Span[]): Json {
   return {
     name: 'cr-751 exception',

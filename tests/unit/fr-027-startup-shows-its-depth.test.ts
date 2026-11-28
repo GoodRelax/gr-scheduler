@@ -182,7 +182,6 @@ const PRESS_F: KeyInput = { kind: 'key', key: 'F', modifiers: NO_MODS }
 
 // Why: the answer FR-055 owes is read off the fitScheduleToScreen write, since no row says which
 // component holds the loop that runs table T-068 up to twice.
-// Why: beta folds fitScheduleToScreen into editDocumentSettings (CR-851, JDG-3267): the fit is the one that sets the vertical zoom.
 function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   const layout = layoutFromSchedule(SCHEDULE, settings, REGIONS)
   const context = {
@@ -210,18 +209,15 @@ function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   const writes = (action.writes as readonly (readonly DocumentCommand[])[])
     .flat()
     .filter((one) => one.type === 'editDocumentSettings' && 'verticalZoom' in (one.set ?? {}))
-  expect(writes, 'exactly one CM-71 per press (FR-031)').toHaveLength(1)
+  expect(writes, 'exactly one CM-111 per press (FR-031)').toHaveLength(1)
   return (writes[0] as unknown as { readonly set: Record<string, unknown> }).set
 }
 
-// Why: beta keeps the vertical zoom (S-88, alpha zoomY) in verticalZoom.ratio (CR-851); the template's stored
-// Why: depth (TP-9) is dropped, since a stored depth wins over the ratio (group-level-of-detail.ts groupDepthLimit).
 const withVerticalRatio = (settings: DocumentSettings, ratio: number): DocumentSettings => ({
   ...settings,
   verticalZoom: { ratio },
 })
 
-// Why: beta holds the stored place in scrollPosition (CR-851, JDG-3705): a day and a task group only when it is fixed.
 const fixedPlaceOf = (settings: DocumentSettings) =>
   settings.scrollPosition?.type === 'fixed' ? settings.scrollPosition : undefined
 
@@ -257,7 +253,6 @@ describe('TP-8 of table T-226 -- the shipped template on both axes', () => {
   it('really does hang most Tasks off a parent task, so the second axis is not one level wearing five', () => {
     // Why: five Tasks in one chain and 995 roots would pass the case above; TP-8 means
     // the document is built on the axis.
-    // Why: beta leaves an absent parent out (CR-851), where alpha wrote null.
     const parented = TASKS.filter((task) => task['parentTaskUid'] !== undefined).length
     expect(parented).toBeGreaterThan(TASKS.length - parented)
   })
@@ -265,7 +260,6 @@ describe('TP-8 of table T-226 -- the shipped template on both axes', () => {
   it('ships nothing collapsed and nothing hidden, so what is undrawn is FR-018 doing it', () => {
     // Why: HR-1a takes a collapsed task group's children out and HR-6 a hidden branch,
     // so either would remove task groups the level of detail never touched.
-    // Why: beta (CR-851, JDG-3662) writes a collapsed parent as hiddenUntilZoomIn on each child, and hidden on the group.
     expect(GROUPS.filter((row) => row['showMode'] === 'hiddenUntilZoomIn')).toHaveLength(0)
     expect(GROUPS.filter((row) => row['showMode'] === 'hidden')).toHaveLength(0)
   })
@@ -344,7 +338,6 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
     expect(
       bootFrame.values.layout.pxPerDay,
       'FR-039 の 表 T-252 の DS-4: S-1 x S-75 に、その文書の表示の倍率の描く比を掛けた幅',
-      // Why: beta S-75 dayWidthPx is the day width itself, drawn times the S-234 ratio like every Px key (CR-851).
     ).toBe((SETTINGS.dayWidthPx ?? Number.NaN) * (SETTINGS.displayScaleRatio ?? Number.NaN))
   })
 

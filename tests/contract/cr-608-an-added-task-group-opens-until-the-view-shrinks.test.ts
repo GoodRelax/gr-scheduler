@@ -10,10 +10,8 @@ import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell
 import { taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
 import { bare, bareAll, specTable, unbroken } from './spec-table'
 
-// Trap: the alpha tree states (auto, collapsed, expanded, temporarilyExpanded, hidden) this file is written in are
-// retired for beta's showMode (JDG-3662 .. JDG-3664); the cases keep the alpha states they assert, read
-// against the beta showMode, and the task groups they build carry the showMode the converter gives each state
-//.
+// Trap: the alpha tree states the cases assert are retired for beta showMode (JDG-3662 .. 3664);
+// the task groups they build carry the showMode the converter gives each state.
 type TreeState = string
 
 interface TreeSeed {
@@ -22,8 +20,6 @@ interface TreeSeed {
   readonly treeState?: TreeState
 }
 
-// Why: alpha hidden is beta hidden; a collapsed parent makes its child hiddenUntilZoomIn, an expanded or
-// temporarilyExpanded parent makes it shown; everything else is automatic.
 const showModeOf = (seed: TreeSeed, seeds: readonly TreeSeed[]): 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn' => {
   if (seed.treeState === 'hidden') return 'hidden'
   const parent = seeds.find((one) => one.id === seed.parentId)?.treeState
@@ -70,10 +66,7 @@ const VERTICAL_ZOOM_SHRINK = rowOf('T-109', 'IC-14').id
 const UNDO = rowOf('T-109', 'IC-5').id
 const APP_HEADER = bare(rowOf('T-109', 'IC-5').cells[0] ?? '')
 
-// Why: beta holds the drawn depth as verticalZoom.automaticallyShownDepth at ratio 1, not as a ratio below 1
-// (CR-851 :130, JDG-3666); the fixture's depth 2 was alpha zoomY groupLevelOfDetailBase.
 const DEPTH_TWO = 2
-// Why: beta keeps no temporary value; a new task group is shown and the rest is left as it was (JDG-3663, JDG-3664 item 2).
 const BETA_ADDED_SHOWN = 'JDG-3664 item 2: the added task group gets showMode shown'
 const BETA_OTHERS_UNTOUCHED = 'JDG-3664 item 2: the press writes no other task group'
 
@@ -138,8 +131,6 @@ function stage(document: Record<string, unknown>): Stage {
     loop.receiveInput(input as never)
     run()
   }
-  // Why: the case reads a task group as alpha did: its parent (beta parentTaskGroupId) and its state (beta
-  // showMode, read as its default automatic when absent).
   const groups = (): Group[] =>
     (loop.document().scheduleData.taskGroups ?? []).map((one) => ({
       id: one.id,
@@ -271,7 +262,6 @@ describe(`CR-608 tests 2 and 3 -- ${HF_14_ONE_PARENT}`, () => {
       { verticalZoom: { ratio: 1 } },
     )
 
-  // Why: beta writes no value on the pressed parent (JDG-3664 item 2); each alpha parent state keeps the value it had.
   const cases: readonly TreeState[] = ['collapsed', 'auto', 'expanded', 'temporarilyExpanded']
 
   it.each(cases)('the pressed parent %s keeps its value; the ancestors and the folded task group elsewhere keep theirs', (from) => {
@@ -292,8 +282,6 @@ describe(`CR-608 tests 2 and 3 -- ${HF_14_ONE_PARENT}`, () => {
   })
 })
 
-// Why: beta keeps no temporary value and the vertical zoom writes no task group value (JDG-3663); the added
-// task group stays shown and drawn after a shrink (seat verdict on cr-608).
 const BETA_STAYS_SHOWN = 'JDG-3663: a shrink writes no task group value; the shown task group stays drawn'
 
 describe(`CR-608 test 4 -- ${BETA_STAYS_SHOWN}`, () => {

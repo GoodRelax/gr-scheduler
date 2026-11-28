@@ -161,7 +161,6 @@ describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the docu
 })
 
 describe('AM-33 closeWindow -- closes the report window or the properties panel and writes nothing', () => {
-  // Why: the beta carries the properties panel on its own member AM-35 closePropertiesPanel, which takes no argument.
   it.each([
     ['delayDiagnosisReportWindow', ['delayDiagnosisReportWindow']],
     ['propertiesPanel', []],
@@ -318,7 +317,6 @@ describe('AM-3 readDocument parts -- the caller names what it reads', () => {
   })
 
   it('an empty parts list keeps everything', () => {
-    // Why: the beta writes no empty list (JDG-3616), so the bench holds one resource and one assignment for those groups to be there.
     const bench = ONE_PARENT()
     const state = stateOf({
       ...bench,

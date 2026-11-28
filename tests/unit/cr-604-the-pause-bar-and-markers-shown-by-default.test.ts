@@ -29,7 +29,6 @@ const S_328 = notStored('S-328')
 const S_341 = notStored('S-341')
 // Spec: S-63
 const MARKER_VISIBLE = cellOf('T-202', 'S-63', 'キー')
-// Why: beta S-63 is a path inside documentSettings (CR-851); the scene's settings nest it.
 const settingAt = (settings: object, path: string): unknown =>
   path.split('.').reduce<unknown>((at, key) => (at as Record<string, unknown> | undefined)?.[key], settings)
 

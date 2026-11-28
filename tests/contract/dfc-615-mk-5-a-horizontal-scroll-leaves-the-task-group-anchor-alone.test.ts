@@ -22,8 +22,6 @@ afterEach(() => {
 const rows = (): TaskGroupSeed[] =>
   Array.from({ length: TASK_GROUP_COUNT }, (_unused, index) => ({ id: `task-group-${index + 1}`, parentId: null }))
 
-// Why: the vertical zoom is a ratio of 1 or more with the depth GRS shows (JDG-3293, JDG-3697); the alpha zoomY below
-// 1 (a coarser level of detail) is a ratio of 1 that shows one level.
 const VERTICAL_ZOOMS = [
   { name: 'ratio 1', verticalZoom: { ratio: 1 } },
   { name: 'ratio 1, one level shown', verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },

@@ -153,11 +153,9 @@ export interface DocumentSpec {
 
 const taskGroupIdOf = (uid: number): string => `75700000-0000-4000-8000-${String(uid).padStart(12, '0')}`
 
-// Why: a key whose alpha value was null is left out (beta R1); an empty list is not written either.
 const present = (key: string, value: unknown): Loose =>
   value === undefined || value === null || (Array.isArray(value) && value.length === 0) ? {} : { [key]: value }
 
-// Why: the beta siblingIndex is the rank among the rows of one parent (MAPPING /$defs/Task/wbsOrder).
 function siblingRanksOf(parents: readonly (number | undefined)[]): readonly number[] {
   const seen = new Map<number | undefined, number>()
   return parents.map((parent) => {
@@ -167,7 +165,6 @@ function siblingRanksOf(parents: readonly (number | undefined)[]): readonly numb
   })
 }
 
-// Why: the alpha bench wrote no taskVisuals row, which alpha read as nulls: the theme fill and line, 1 px, the kind's default shape.
 const THEME = { type: 'theme' }
 const styleOf = (isMilestone: boolean): Loose => ({
   ...(isMilestone ? { milestoneShape: 'diamond' } : { taskShape: 'rectangle' }),
@@ -218,7 +215,6 @@ export function documentOf(spec: DocumentSpec): Document {
     documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),
-      // Why: alpha CM-99 moved the stored fit span days; in beta only a fixed range holds days (WH-7, S-518, S-519).
       ...(fitStart === null || fitFinish === null
         ? {}
         : { fitDayRange: { type: 'fixed', firstDay: dayPart(fitStart), lastDay: dayPart(fitFinish) } }),
@@ -247,7 +243,6 @@ export function documentOf(spec: DocumentSpec): Document {
       },
       calendars: [calendarOf(spec.exceptions ?? [])],
       ...present('tasks', spec.tasks.map((one, index) => taskText(one, ranks[index] ?? 0))),
-      // Why: alpha wrote treeState expanded on every row: each child row is shown (MAPPING /$defs/TaskGroup/treeState).
       // Why: a document without tasks still holds one task group (IV-20).
       taskGroups:
         spec.tasks.length === 0
@@ -301,7 +296,6 @@ export function documentOf(spec: DocumentSpec): Document {
 // Why: the example below table T-379 (CR-757 section 4.6): the calendar holds the one holiday 2029-03-20 (Tuesday).
 export const HOLIDAY_2029_03_20: ExceptionSpec = { from: '2029-03-20', to: '2029-03-20', working: false }
 
-// Why: beta ids of a highlight box and a comment box are UUIDs (beta $defs/Uuid).
 export const HIGHLIGHT_WEEKEND = '75700000-0000-4000-8000-0000000000b1'
 export const COMMENT_NOTE = '75700000-0000-4000-8000-0000000000c1'
 

@@ -62,14 +62,11 @@ export function tasksOf(): readonly Record<string, unknown>[] {
 
 const THEME = { type: 'theme' } as const
 
-// Why: the free leader target the alpha row of nulls stood for: band fraction null = 50 percent (MAPPING anchorBandFraction).
 /** @purity pure */
 export function freePoint(dateTime: string, taskGroupId: string, taskGroupTopOffsetPercent = 50): Record<string, unknown> {
   return { type: 'freePoint', dateTime, taskGroupId, taskGroupTopOffsetPercent }
 }
 
-// Why: the alpha row of nulls in beta: theme colours, fill opacity 100, a 1 px line, font 10 (MAPPING CommentBox rows);
-// leaderShapeKind is gone (CR-851 section 3).
 /** @purity pure */
 export function commentRow(part: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -86,8 +83,6 @@ export function commentRow(part: Record<string, unknown> = {}): Record<string, u
   }
 }
 
-// Why: the alpha row of nulls in beta: whole days 8..11 April, theme colours, fill opacity 50, a 1 px line, no rounding
-// (MAPPING HighlightBox rows).
 /** @purity pure */
 export function highlightRow(part: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -107,7 +102,6 @@ export function documentWith(
   highlightBoxes: readonly Record<string, unknown>[] = [],
   settings: Record<string, unknown> = {},
 ): Document {
-  // Why: each task takes the blank style of its kind (a milestone a milestone shape) from the stage (JDG-3311).
   return asDocument({
     tasks: tasksOf(),
     commentBoxes,

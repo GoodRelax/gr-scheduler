@@ -357,7 +357,6 @@ export interface Scene {
 
 export const sceneOf = (wish: SceneWish): Scene => {
   const settings = settingsOf({
-    // Why: the alpha zoomX 8 at the S-75 day of zoomX 1 (JDG-3292).
     dayWidthPx: 8 * (SETTINGS_DEFAULTS['dayWidthPx'] as number),
     scrollPosition: {
       type: 'fixed',

@@ -150,10 +150,8 @@ interface Seed {
   readonly finish: string
 }
 
-// Why: zoomX 1 was a day of 3.75 px (dayWidthPx = 3.75 x zoomX in the GRS JSON mapping, JDG-3292).
 const DAY_PX_AT_ZOOM_ONE = 3.75
 
-// Why: the left edge stands on a day and the top edge on a task group (scrollPosition fixed, JDG-3705).
 const scrolledTo = (leftEdgeDay: string, topEdgeTaskGroupId = 'g1', topEdgeTaskGroupOffsetPercent = 0): Record<string, unknown> => ({
   scrollPosition: { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent },
 })
@@ -257,7 +255,6 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
     const built = fitted()
     const layout = built.loop.current()?.layout
     const area = taskGroupAreaOf(built.loop)
-    // Why: the stored offset is a percent of the day (JDG-3705), so a hundredth of it is the part of the day.
     const offset = Number((built.settings()['scrollPosition'] as Record<string, unknown>)['leftEdgeDayOffsetPercent']) / 100
     expect(offset).toBeGreaterThanOrEqual(0)
     expect(offset).toBeLessThan(1)

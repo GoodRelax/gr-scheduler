@@ -128,7 +128,6 @@ const ASSIGNEE_ROW = 'PR-16'
 const WORK = 1
 const MATERIAL = 0
 
-// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
 const S_73_HUE = ((): number => {
   const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
   const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
@@ -144,7 +143,6 @@ const SETTINGS = {
   fontSizeStepSizes: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
   shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
-  // Why: the beta keys of the alpha scroll, stack and visibility settings (CR-851).
   scrollPosition: {
     type: 'fixed',
     leftEdgeDay: '2026-01-01',
@@ -160,7 +158,6 @@ const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, 
 const ZOOM_STEP = 3
 const TODAY = '2026-03-01T00:00:00'
 
-// Why: the beta Task names its task group and holds its style itself (CR-851); a null of the alpha row is no key.
 const taskOf = (uid: number): Task =>
   ({
     uid,

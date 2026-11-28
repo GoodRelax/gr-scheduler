@@ -103,8 +103,6 @@ const TEMPLATE = JSON.parse(
 const ROW_ID = '11111111-1111-4111-8111-111111111111'
 const TASK_UID = 1
 
-// Why: alpha wrote the plan days without a time, read at the working-day edge of each side (IMPS-767); a beta
-// DateTime holds that edge: S-482 on the start side, S-483 on the finish side. Lists the bench has none of are left out.
 function oneTaskDocument(): Document {
   const { resources: _resources, assignments: _assignments, ...scheduleData } = structuredClone(TEMPLATE.scheduleData)
   const { statusDate: _statusDate, ...project } = scheduleData['project']

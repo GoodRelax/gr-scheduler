@@ -73,7 +73,6 @@ interface ExcludedCommand {
   readonly requirement: string
 }
 
-// Why: a beta T-108 row folds several alpha rows, so its owner cell may name several requirements (bareAll).
 const ownersOf = (row: { readonly by: Readonly<Record<string, string>> }): readonly string[] => bareAll(row.by['正'] ?? '')
 
 const UN_16_COMMANDS: readonly ExcludedCommand[] = specTable('T-108')
@@ -84,7 +83,6 @@ const UN_16_COMMANDS: readonly ExcludedCommand[] = specTable('T-108')
     requirement: ownersOf(row).filter((owner) => UN_16_REQUIREMENTS.includes(owner)).join(', '),
   }))
 
-// Why: setTaskName folded into CM-105 editTask (studies/76-grs-json-beta-shape/commands-map.md).
 const CM_9 = bare(rowOf('T-108', 'CM-105').by['確定名'] ?? '')
 
 const TEMPLATE_PATH = join(
@@ -200,7 +198,6 @@ function writeNames(one: Bench, nth: number): void {
 
 // Why: each value differs from the bundled document's own, so a command
 // that changed nothing could not hide behind table T-027 for a different reason.
-// Why: setTaskGroupPanelWidthPx (the width) and setTaskGroupPanelWidthFixed (its fix, WF-1) folded into CM-111 editDocumentSettings, so one payload sets both.
 const PAYLOAD: Readonly<Record<string, DocumentCommand>> = {
   // Spec: CM-111, WF-1
   editDocumentSettings: { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 200, isTaskGroupPanelWidthFixed: true } } as unknown as DocumentCommand,
@@ -311,7 +308,7 @@ describe('FR-031 / S-95 -- 合計メモリの上限は MB で書かれ、バイ�
 })
 
 describe('FR-031 / 表 T-027 -- 対象と対象外を、同じ書き込みの経路で', () => {
-  it('UN-3 / CM-9: a `Task` property change (PR-1 `name`) leaves one 段', () => {
+  it('UN-3 / CM-105: a `Task` property change (PR-1 `name`) leaves one 段', () => {
     const one = bench()
     const before = one.json()
     writeNames(one, 1)
@@ -322,7 +319,6 @@ describe('FR-031 / 表 T-027 -- 対象と対象外を、同じ書き込みの経
   // Why: CR-690 -- UN-16 also names the width's fix (table T-368), which setTaskGroupPanelWidthFixed writes.
   it('UN-16 names one requirement, and table T-108 gives it the width and its fix', () => {
     expect(UN_16_REQUIREMENTS.sort()).toEqual(['FR-052'])
-    // Why: setTaskGroupPanelWidthPx and setTaskGroupPanelWidthFixed folded into CM-111 editDocumentSettings (commands-map.md).
     expect(UN_16_COMMANDS.map((oneCell) => oneCell.commandRow)).toEqual(['CM-111'])
   })
 

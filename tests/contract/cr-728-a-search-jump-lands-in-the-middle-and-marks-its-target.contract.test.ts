@@ -182,8 +182,6 @@ const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400
 const HOME = iso(-7)
 const WITHIN_A_PIXEL = 1
 
-// Why: CR-851 -- a beta task: an absent value is an absent key (JDG-3309), the day is a DateTime (R3);
-// scheduleOf adds grs (its task group and the style the alpha task visual gave: rectangle, theme colors).
 const taskOf = (uid: number, start: number, days: number): Loose => ({
   uid,
   name: `t${uid}`,
@@ -199,8 +197,6 @@ const STYLE = {
 
 const withGroup = (task: Loose, taskGroupId: string): Loose => ({ ...task, grs: { style: STYLE, ...task['grs'], taskGroupId } })
 
-// Why: CR-851 -- the show mode speaks of the group itself (JDG-3663): what alpha wrote as a parent's collapsed is
-// hiddenUntilZoomIn on each child, its expanded is shown on each child, and auto is no value.
 type ShowMode = 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
 type GroupSpec = readonly [string, string | null, ShowMode?]
 
@@ -214,8 +210,6 @@ interface SceneSpec {
   readonly screenHeight?: number
 }
 
-// Why: CR-851 -- the beta box of the alpha box of nulls (MAPPING.md): theme colors, opacity 100, line 1, text 10, a free
-// point at the band's middle (50 percent), no body offset; an undated box leaves dateTime out (freePoint requires it).
 const commentBoxOf = (id: string, taskGroupId: string, anchorDate: string | null): Loose => ({
   id,
   text: id,
@@ -279,8 +273,6 @@ interface Scene {
   readonly selection: Selection
 }
 
-// Why: CR-851 -- alpha scrollDate HOME with no scroll task group read the first task group at its top; beta writes
-// that place as a fixed scroll position (JDG-3705). Fractions are percents (x 100, JDG-3529); zoomX 1 is dayWidthPx 3.75.
 const placeAt = (leftEdgeDay: string, topEdgeTaskGroupId = 'g0', topEdgeTaskGroupOffsetPercent = 0, leftEdgeDayOffsetPercent = 0): Loose => ({
   scrollPosition: { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent },
 })
@@ -397,8 +389,6 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
 
   it('SJ-6: the zoom is not changed -- no write of the plan touches it', () => {
     const { plan } = jump(LONG_LIST, TASK(15), { ...FAR_START, dayWidthPx: 7.5, verticalZoom: { ratio: 1.5 } })
-    // Why: CR-851 -- the scroll write is an editDocumentSettings now (setScrollPosition folded, JDG-3267), so it may set
-    // only the scroll position; the root show mode is gone (JDG-3664).
     const writes = [...plan.showModeWrites, ...(plan.scrollWrite === null ? [] : [plan.scrollWrite])] as unknown as readonly Loose[]
     for (const write of writes) {
       expect(['setTaskGroupShowMode', 'editDocumentSettings']).toContain(write['type'])
@@ -414,7 +404,6 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
   })
 
   it('SJ-5: the middle is read at any vertical zoom', () => {
-    // Why: CR-851 -- alpha zoomY 0.6 was the level of detail below 1: beta ratio 1 with a shown depth (JDG-3293, JDG-3296).
     for (const verticalZoom of [{ ratio: 1, automaticallyShownDepth: 0 }, { ratio: 1.8 }]) {
       const { after } = jump(LONG_LIST, TASK(15), { verticalZoom, ...FAR_START })
       expect(Math.abs(middleOfTask(after, 15).y - wantedMiddleY(after)), `verticalZoom ${JSON.stringify(verticalZoom)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
@@ -428,7 +417,6 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
     expect(Math.abs(middle.y - wantedMiddleY(after)), 'SJ-5 for a box').toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 
-  // Why: retired by doc-shape-map.tsv:237 (CR-851): a beta freePoint requires dateTime, so a comment box with no date has no beta form.
 
   it(`${SJ_5_AFTER_REVEAL}: a task under a folded task group is put S-554 down on the picture the reveal draws`, () => {
     const folded: SceneSpec = {
@@ -718,7 +706,6 @@ describe(`T-332 SJ-10 -- ${SJ_10_NOT_DRAWN}`, () => {
   it('a task with no plan dates has no ring', () => {
     const undated: SceneSpec = {
       ...LONG_LIST,
-      // Why: CR-851 -- alpha null is an absent key (JDG-3309); beta requires the plan dates, so this task leaves them out.
       tasks: LONG_LIST.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ uid: task['uid'], name: task['name'] }, group] as const) : ([task, group] as const))),
     }
     const scene = sceneOf(undated, FAR_START)
@@ -859,8 +846,6 @@ const shellDocument = (
 
 const dayText = (offset: number): string => new Date(Date.UTC(2026, 3, 1) + offset * 86400000).toISOString().slice(0, 10)
 
-// Why: task N (1..22) is in group N, one every 4 days; a folded parent with 8 children stands after group `parentAfter`
-// (5 unless a case moves it).
 const SHELL_LONG = (settings: Loose = {}, parentAfter = 5): Document => {
   const groups: ShellGroup[] = [
     ...GROUP_UUIDS.slice(0, parentAfter).map((id): ShellGroup => ({ id, parentId: null })),
@@ -877,8 +862,6 @@ const SHELL_LONG = (settings: Loose = {}, parentAfter = 5): Document => {
   return shellDocument(groups, tasks, settings)
 }
 
-// Why: the SJ-2 reveal shows only the target's task group and its ancestors (the show-mode machine), so with the parent
-// after group 5 the target sits too high to come S-554 down and SJ-5 stops at the first group; after group 15 it can.
 const PARENT_LOW = 15
 
 interface Shell {

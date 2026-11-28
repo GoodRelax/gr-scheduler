@@ -1099,7 +1099,6 @@ function wideFixtureDocument(): Document {
       uid: OVERFLOW_UID,
       name: 'Overflow',
       start: '2026-04-01T00:00:00',
-      // Why: sixty years, since S-1 is the constant 6: thirty no longer outgrow the Task Group Lanes at the S-97 floor.
       finish: '2086-04-01T00:00:00',
     }, overflowGroup),
   )

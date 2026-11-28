@@ -74,7 +74,6 @@ const FR_015_TURNS_S_69_ON =
 const UN_18_ONE_STEP = '| UN-18 | 対象 | 重ねの取り込み（表 T-024a の `OP-9`、`FR-015`）。`GRS` は、重ねの取り込みを、取り込み 1 回ごとに 1 段とすること。'
 // Why: CR-710 names the time-of-day toggle of FR-158 in UN-7 (JDG-1975).
 const UN_7_TOGGLES_OUTSIDE = '| UN-7 | 対象外 | 表示の切り替え（各トグル。`FR-158` の「時刻を表示する」を含む） |'
-// Why: beta nests S-69 as scheduleCanvasElements.isBaselineOutlineVisible; the table already reads so.
 const S_69_ROW = '| S-69 | `scheduleCanvasElements.isBaselineOutlineVisible` | 真偽 | `false` |'
 
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
@@ -169,7 +168,6 @@ const NESTED = {
 
 const ROW_ID = 'r-alfa'
 
-// Why: SETTINGS_DEFAULTS keys nested groups by dots ('scheduleCanvasElements.isPlanBarVisible'); beta settings nest them.
 const nestedDefaults = (): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const [dotted, value] of Object.entries(SETTINGS_DEFAULTS)) {
@@ -184,8 +182,6 @@ const nestedDefaults = (): Record<string, unknown> => {
   return out
 }
 
-// Why: beta spells scrollDate / scrollTaskGroupId as scrollPosition, stackDirection 'down' as
-// taskPlacementDirection 'topToBottom', and nests S-69 under scheduleCanvasElements.
 const settingsWith = (isBaselineVisible: boolean): DocumentSettings => {
   const defaults = nestedDefaults()
   return {
@@ -205,7 +201,6 @@ const settingsWith = (isBaselineVisible: boolean): DocumentSettings => {
 
 const ONE_BASELINE_TASK = { uid: 1, name: 'before', start: '2026-01-05T08:00:00', finish: '2026-01-09T17:00:00', milestone: false }
 
-// Why: beta leaves an absent value and an empty list out (JDG-3309), so an empty baseline is no key.
 const scheduleWith = (baselineTasks: readonly unknown[]): ScheduleData =>
   ({
     scheduleDataTimeZone: { utcOffset: '+00:00' },
@@ -299,8 +294,6 @@ function pressIc4(document: Document): PressAnswer {
   const s69Writes: unknown[] = []
   for (const action of answered) {
     const writes = (action as Loose | null)?.['kind'] === 'changeDocument' ? ((action as Loose)['writes'] as unknown[][]).flat() : []
-    // Why: beta writes S-69 with editDocumentSettings set { scheduleCanvasElements: { isBaselineOutlineVisible } }
-    // (: setVisibilitySetting is folded into editDocumentSettings).
     for (const write of writes as Loose[]) {
       const elements = (write['set'] as Loose | undefined)?.['scheduleCanvasElements'] as Loose | undefined
       if (elements !== undefined && S_69_KEY in elements) s69Writes.push(elements[S_69_KEY])
@@ -496,7 +489,6 @@ function heldAfterOverlay(): { before: HeldDocument; after: HeldDocument } {
 
 describe('FR-015 / UN-18 / UN-7 (S-6) -- the overlay import turns S-69 on, in one step that does not rewind it', () => {
   it('premise: the starting document holds no BaselineTask and S-69 at its default false', () => {
-    // Why: beta writes no empty list (JDG-3309): no BaselineTask is the absent key.
     expect(START.scheduleData.baselineTasks).toBeUndefined()
     expect(s69Of(START)).toBe(false)
   })

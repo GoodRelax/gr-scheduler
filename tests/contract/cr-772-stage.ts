@@ -29,7 +29,6 @@ export const S_37 = numberIn(rowOf('T-201', 'S-37').by['既定値'] ?? '')
 export const S_125 = numberIn(rowOf('T-211', 'S-125').by['値'] ?? '')
 
 // Why: drawing order is A, A1, A1x, A2, A2a, B, B1, C (folded), D, E, E1, E2, E3; Ah is hidden and C1 sits in the folded C, so neither is drawn.
-// Why: C is folded the beta way -- its child C1 holds hiddenUntilZoomIn (JDG-3663, MAPPING /$defs/TaskGroup/treeState).
 export const ROWS: readonly TaskGroupSeed[] = [
   { id: 'A', parentId: null },
   { id: 'A1', parentId: 'A' },
@@ -126,7 +125,6 @@ export function contextOf(scene: Scene = {}, press: PointerPress | null = null):
   return {
     document: documentOf(scene),
     drawnTaskGroupBoxes: boxesOf(scene),
-    // Why: the beta landing reads a fold off the layout: a task group whose children are all unplaced is folded (JDG-3663).
     layout: { taskGroups: boxesOf(scene).map((one) => ({ taskGroupId: one.taskGroupId })) },
     regions: { taskGroupArea: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,
@@ -177,8 +175,6 @@ export function commandsOf(result: TranslatedInput): readonly { readonly type: s
   return (action.writes ?? []).flat()
 }
 
-// Why: the moves of the release. In beta the same write also carries the drop's show-mode write
-// (showModeStateMachine taskGroupDropped: a re-parented task group is shown, one undo step, HF-15), which is not a move.
 export const writesOf = (result: TranslatedInput): readonly MoveWrite[] =>
   commandsOf(result).filter((one): one is MoveWrite => one.type === 'moveTaskGroup')
 
@@ -194,8 +190,6 @@ export interface Placement {
   readonly after: Document
 }
 
-// Why: applies the release's one write (its one move and the commands that come with it) with the document's own edit road,
-// then reads where the held task group stands.
 export function placedBy(heldId: string, result: TranslatedInput, scene: Scene = {}): Placement {
   const writes = writesOf(result)
   if (writes.length !== 1) throw new Error(`premise: one write, got ${writes.length}`)
@@ -215,7 +209,6 @@ export function placementIn(document: Document, id: string): Placement {
     siblingIndex?: number
     showMode?: string
   }[]
-  // Why: an absent parent is a top task group, an absent show mode is automatic (JDG-3309, COLUMN_DEFAULTS).
   const groups = stored.map((g) => ({
     id: g.id,
     parentId: g.parentTaskGroupId ?? null,

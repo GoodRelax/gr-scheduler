@@ -48,8 +48,6 @@ const STRING_LIST = 'readonly string[]'
 const STRING_CHOICES = /^'[^']+'( \| '[^']+')+$/
 
 // Spec: AM-33, PN-12
-// Why: a named string-union type is printed as the string enum of its values, the type the schema gives it (seat
-// ruling on cr-765, fix-7); its values are the tableWindow value of editTableWindow in table T-108.
 const enumValueOf = (command: string, value: string): readonly string[] => {
   const row = manuscriptCommands().find((one) => one.name === command) as
     | { readonly values?: readonly { readonly name: string; readonly type?: string; readonly values?: readonly string[] }[] }

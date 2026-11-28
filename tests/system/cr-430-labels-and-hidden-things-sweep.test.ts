@@ -106,8 +106,6 @@ const nestedDefaults = (): Record<string, unknown> => {
   return out
 }
 
-// Why: the shown-element flags sit under scheduleCanvasElements, the scroll is one fixed scrollPosition, and the alpha
-// zoomX Z is dayWidthPx Z x the S-75 day of zoomX 1 (052, MAPPING scroll rows, JDG-3292).
 const settingsOf = (turn: Turn): DocumentSettings => {
   const defaults = nestedDefaults()
   return {

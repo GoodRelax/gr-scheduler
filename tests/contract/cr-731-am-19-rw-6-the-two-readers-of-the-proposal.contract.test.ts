@@ -25,7 +25,6 @@ const apiOf = (stage: WindowStage): AgentApi =>
   installAgentApi({ ...stage.loop.agentApiSeams(), writerName: 'cr-731-tester', schemaVersion: BUILT_VERSION } as never)
 
 const readValue = (api: AgentApi): unknown => {
-  // Why: CR-851 -- AM-19 is readDelayDiagnosis now (JDG-3512); with no parts and no limit it answers the whole value.
   const member = (api as unknown as { readDelayDiagnosis?: () => unknown }).readDelayDiagnosis
   if (typeof member !== 'function') throw new Error('AM-19: the Agent API has no member readDelayDiagnosis')
   return member.call(api)
@@ -111,7 +110,6 @@ describe('FR-155 -- the Agent API approves a fix only through AM-32 (CR-803)', (
   it('no member of the Agent API is named after an overwrite, a backup, an approval or a fix', async () => {
     const stage = await windowStage(ONE_PARENT())
     const names = Object.keys(apiOf(stage)).filter((one) => /overwrite|backup|approve|apply.*fix|fix.*apply|mend/i.test(one))
-    // Why: CR-851 -- AM-32 itself (alpha issueDelayFixes) is applyFixProposals now (JDG-3781), the one member the pattern may name.
     expect(names).toEqual(['applyFixProposals'])
   })
 

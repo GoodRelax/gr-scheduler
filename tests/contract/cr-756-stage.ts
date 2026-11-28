@@ -41,7 +41,6 @@ export const PLAN_START = '2026-04-06T10:30:00'
 export const MILESTONE_AT = '2026-04-06T15:00:00'
 const RULER_START = '2026-04-06T08:00:00'
 
-// Why: beta writes no null column -- an absent value is an absent key (JDG-3309).
 const task = (over: Partial<Task> & { readonly uid: number }): Task =>
   ({
     name: `task ${String(over.uid)}`,
@@ -50,7 +49,6 @@ const task = (over: Partial<Task> & { readonly uid: number }): Task =>
     ...over,
   }) as unknown as Task
 
-// Why: beta keeps a task's task group and look on the task (grs.taskGroupId, grs.style).
 const TASKS = (rows: readonly string[]): readonly Task[] => [
   task({ uid: TIMED_UID, start: PLAN_START, finish: '2026-04-10T17:00:00', grs: { style: blankTaskStyle(false), taskGroupId: rows[0]! } }),
   task({
@@ -95,7 +93,6 @@ export function documentOf(options: {
         topEdgeTaskGroupId: rows[0],
         topEdgeTaskGroupOffsetPercent: 0,
       },
-      // Why: FR-017 and FR-039 -- the drawn day width is the stored dayWidthPx times displayScaleRatio, so pxPerDay is the drawn one.
       dayWidthPx: options.pxPerDay / (settings['displayScaleRatio'] as number),
     },
     scheduleData: {

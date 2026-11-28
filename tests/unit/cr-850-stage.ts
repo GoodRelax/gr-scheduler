@@ -84,14 +84,10 @@ export const DEFAULT_FINISH_TIME = ((): string => {
   return found[0]
 })()
 
-// Why: the ruler font is derived from the font size preset now (JDG-3294): the drawn value at the defaults.
 const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf({}))
 
-// Why: the scene keeps the zoom factor (zoomX = dayWidthPx / its default); the beta document stores the day width.
 const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
 
-// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = dayWidthPx * ratio (JDG-3292),
-// so the ratio cancels.
 export const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_8 * DAY_WIDTH_AT_ZOOM_ONE)
 
 export const TASK_GROUP_A = '85000000-0000-4000-8000-00000000000a'

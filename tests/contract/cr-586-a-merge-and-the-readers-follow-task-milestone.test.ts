@@ -77,14 +77,12 @@ function decoded(json: Json): Document {
 // Spec: T-294
 const PALETTE: readonly string[] = T_294.rows.map((row) => bare(row.by['保存する綴り'] ?? ''))
 
-// Why: beta stores a palette color as { type: palette, name } with dimGray / lightGray in camel case (MAPPING R7).
 const BETA_PALETTE_NAME: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
 const paletteColorOf = (spelling: string | undefined): Json => ({
   type: 'palette',
   name: BETA_PALETTE_NAME[spelling ?? ''] ?? spelling,
 })
 
-// Why: beta keeps the shape in taskShape (a non-milestone) or milestoneShape (a milestone).
 const SHAPE_KEYS = ['taskShape', 'milestoneShape'] as const
 const withoutShape = (style: TaskStyle | undefined): Omit<TaskStyle, 'taskShape' | 'milestoneShape'> | undefined => {
   if (style === undefined) return undefined
@@ -129,8 +127,6 @@ function mergedFlip(shapeIsMilestone: boolean, flip: boolean): MergeScene {
   const current = decoded(json)
   if (flip) {
     task['milestone'] = !(task['milestone'] === true)
-    // Why: beta's schema ties the shape key to Task.milestone (IV-22), so the flipped source is only GRS JSON with the
-    // shape of its new kind; the MSPDI text below carries Task/Milestone and no shape, so the merge never reads it.
     task['grs'] = { ...task['grs'], style: blankTaskStyle(task['milestone'] === true) }
   }
   const source = decoded(json)
@@ -175,7 +171,6 @@ describe('T-032 MG-8: an MSPDI merge that flips Task/Milestone on a held task (C
     )
     const after = visualIn(scene.merged, scene.taskUid)
     expect(after, 'the visual is kept, not dropped').toBeDefined()
-    // Why: alpha's null shape meant "the default shape of the task's kind"; beta writes that default (blankTaskStyle).
     const [wrongKey, rightKey] = shapeIsMilestone ? (['milestoneShape', 'taskShape'] as const) : SHAPE_KEYS
     expect(after?.[wrongKey]).toBeUndefined()
     expect(after?.[rightKey]).toBe(blankTaskStyle(!shapeIsMilestone)[rightKey])
@@ -206,8 +201,6 @@ function premiseNd2Separator(): void {
   expect(rowOf(T_251, 'ND-2').by['書き方'] ?? '').toContain('半角空白 1 つ、`-`、半角空白 1 つ')
 }
 
-// Why: the alpha shapeKind of the scene; beta writes 'milestone' as a milestoneShape, a bar as a taskShape, null as the
-// blank style of the task's own kind.
 type SceneShape = 'milestone' | 'rectangle' | null
 
 const styleOf = (shape: SceneShape, milestone: boolean): TaskStyle => {

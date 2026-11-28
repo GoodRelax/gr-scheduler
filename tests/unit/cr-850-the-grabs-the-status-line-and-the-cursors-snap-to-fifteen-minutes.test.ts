@@ -53,7 +53,6 @@ const FIFTEEN = 15
 
 // Spec: S-8, DS-1, FR-017
 // Why: FR-017 compares pxPerDay with the threshold after dividing by (the ruler font / S-8); the ratio is the display ratio.
-// Why: the ruler font is derived from the font size preset (JDG-3294); the drawn value already holds the ratio.
 const PX_SCALE = rulerFontSizePxOf(drawnSettingsOf(settingsOf(HOUR_TIER))) / stored('S-8')
 
 const withTime = (shows: boolean): ReturnType<typeof settingsOf> => settingsOf({ ...HOUR_TIER, isTimeOfDayVisible: shows })

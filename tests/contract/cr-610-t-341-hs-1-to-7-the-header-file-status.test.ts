@@ -66,7 +66,6 @@ function factorUpTo(node: FakeElement, top: FakeElement): number | null {
   return factor
 }
 
-// Why: beta writes no null -- a document never saved holds no fileSavedAt key.
 const openedWithStamp = (stamp: string | undefined): unknown => {
   const document = JSON.parse(JSON.stringify(there())) as Record<string, any>
   if (stamp === undefined) delete document['documentStamp']['fileSavedAt']

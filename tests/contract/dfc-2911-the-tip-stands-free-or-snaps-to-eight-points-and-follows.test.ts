@@ -44,7 +44,6 @@ const GR_14_SQUARE =
 const GR_14_FREE = '吸着する点が無いとき、`GRS` は、離した点そのものを自由点として持つこと'
 const LF_15_ORDER = '並びは左上・上・右上・右・右下・下・左下・左（`anchorSnapPoint` の値の順）。'
 const LF_15_FREE_Y = '縦は `anchorTaskGroupId` のタスクグループが描かれた帯'
-// Why: CR-851 reworded the AT-167 row (LeaderTarget.snapPoint); the landed words are quoted.
 const AT_167_EIGHT = '吸着する 8 点の 1 つ（task・highlightBox）'
 
 // Spec: T-206, S-292
@@ -75,8 +74,6 @@ const highlightPointsOf = (built: Stage) => {
   return eightPointsOf({ x0: x, y0: y, x1: x + width, y1: y + height }, false)
 }
 
-// Why: the beta leader target is one of three kinds (AT-223): a snapped one holds only its target and point,
-// so the alpha date, task group and band height of a snapped row have no beta place.
 const snappedToBar = (point: (typeof SNAP_ORDER)[number]): Record<string, unknown> =>
   commentRow({
     bodyOffsetPx: OFFSET,
@@ -87,7 +84,6 @@ type Target = Record<string, unknown>
 
 const targetOf = (built: Stage): Target => commentStored(built.loop).leaderTarget as unknown as Target
 
-// Why: the alpha four target columns all null is the beta free point (AT-223 freePoint).
 const FREE = { type: 'freePoint' }
 
 const accepted = (result: ReturnType<typeof editDocument>): Document => {
@@ -156,7 +152,7 @@ describe('GR-14 / FR-019 ①: a release outside every square stands free where i
 })
 
 describe('FR-019 ②: a snapped tip follows its target and the body keeps its screen px offset', () => {
-  it('FR-019 / CM-11: moving the bar writes no comment column, and the tip and body are drawn at the moved corner', () => {
+  it('FR-019 / CM-105: moving the bar writes no comment column, and the tip and body are drawn at the moved corner', () => {
     const document = documentWith([snappedToBar('topRightCorner')])
     const before = stage(document)
     const bodyDelta = (built: Stage) => {
@@ -178,13 +174,12 @@ describe('FR-019 ②: a snapped tip follows its target and the body keeps its sc
     expect(bodyDelta(after).dy).toBeCloseTo(deltaBefore.dy, 3)
   })
 
-  it('FR-019 / CM-54: resizing the highlight box writes no comment column, and the tip stands at the new corner', () => {
+  it('FR-019 / CM-110: resizing the highlight box writes no comment column, and the tip stands at the new corner', () => {
     const comment = commentRow({
       bodyOffsetPx: OFFSET,
       leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'topLeftCorner' },
     })
     const document = documentWith([comment], [highlightRow()])
-    // Why: the alpha setHighlightBoxRange is folded into editHighlightBox set; the range ends are days.
     const range = { firstDay: april(20, '00:00:00').slice(0, 10), lastDay: april(23, '23:59:00').slice(0, 10), firstTaskGroupId: groupOf(3), lastTaskGroupId: groupOf(4) }
     const moved = accepted(editDocument(document, { type: 'editHighlightBox', highlightBoxId: HIGHLIGHT_ID, set: range } as never, LIMITS, 'row'))
     expect(moved.scheduleData.commentBoxes).toEqual(document.scheduleData.commentBoxes)
@@ -207,8 +202,6 @@ describe('FR-019: deleting the target turns the tip into a free point in the sam
     expect(row).toMatchObject(FREE)
     expect(String(row['dateTime']).slice(0, 16)).toBe('2026-04-06T00:00')
     expect(row['taskGroupId']).toBe(groupOf(BAR_UID))
-    // Why: a beta snapped target stores no band height (ET-22), so the freed point stands where the corner was drawn:
-    // its y in the task group's band, in percent (seat verdict dfc-2911 CM-7 REWRITE, JDG-3547), not the alpha stored 20.
     const band = bandOf(before.loop, groupOf(BAR_UID))
     const bar = boxOfTask(before.loop, BAR_UID, 'plan')
     expect(row['taskGroupTopOffsetPercent']).toBeCloseTo(((bar.y0 - band.y) / band.height) * 100, 1)

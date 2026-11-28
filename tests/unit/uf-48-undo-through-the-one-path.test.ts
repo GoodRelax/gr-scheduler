@@ -77,7 +77,6 @@ function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
     percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   })
-  // Why: alpha treeState 'auto' is written as no showMode (absent = automatic; MAPPING.md, /$defs/TaskGroup/treeState).
   const row = (id: string, parentId: string | null, label: string) => ({
     id,
     ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
@@ -102,7 +101,6 @@ function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
     documentStamp: { ...OPENED_STAMP },
   }
   edit(draft)
-  // Why: beta writes no null: a project without a status date leaves the key out.
   delete draft.scheduleData.project.statusDate
   return draft as unknown as Document
 }
@@ -257,7 +255,6 @@ describe('the document these cases drive', () => {
     const document = twoTaskGroupDocument()
     expect(projectOf(document).statusDate).toBeUndefined()
     expect(stampOf(document)).toEqual({ ...OPENED_STAMP })
-    // Why: beta writes the editor as an object (JDG-3700): T-229's word is its type, an Agent API caller's name its name.
     expect(stampOf(document).lastEditedBy).not.toEqual({ type: ED_1_WORD })
     expect(stampOf(document).lastEditedBy).not.toEqual({ type: 'agent', name: WATCHER })
   })

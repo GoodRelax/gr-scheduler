@@ -87,7 +87,6 @@ const CANVAS = { x: 0, y: 40, width: 1000, height: 600 }
 
 // Why: CR-723 -- the table's view (Visibility column, Schedule Filter, column filters, sort) is the document's, so it is
 // handed in beside the window and the steps that change it answer it back.
-// Why: the beta table window (CR-851) holds no null and no empty list: a view with nothing set is the empty one.
 const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const viewOf = (window: DelayDiagnosticsReportWindow, view: TableView = NO_VIEW) =>
@@ -212,7 +211,6 @@ describe('T-346 / T-335 -- the window entries (WB-2, WB-3, WB-5, SV-7, SV-8, SV-
     const opened = after(OPENED_DELAY_DIAGNOSTICS_REPORT, 'IC-122', 'DT-4') as { window: DelayDiagnosticsReportWindow; view: TableView }
     expect(opened.window.panel.filters.open).toBe('DT-4')
     const sorted = after(opened.window, 'IC-124', null, opened.view) as { window: DelayDiagnosticsReportWindow; view: TableView }
-    // Why: the beta columnSort names the column by its key (T-372; DT-4 is taskName).
     expect(sorted.view.columnSort).toEqual({ column: 'taskName', direction: 'descending' })
     expect(viewOf(sorted.window, sorted.view)?.rows.map((one) => one.cells[REPORT_ORDER.indexOf('DT-4')])).toEqual(['Foxtrot|Pipe', 'Echo', 'Delta', 'Charlie', 'Bravo', 'Alpha'])
     expect(delayDiagnosticsReportWithFilterClosed(sorted.window, sorted.view)?.panel.filters.open).toBeNull()

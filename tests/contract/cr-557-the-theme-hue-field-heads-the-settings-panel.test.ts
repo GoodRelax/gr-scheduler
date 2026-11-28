@@ -73,7 +73,6 @@ const CHANNEL_MAX = 255
 const HUE_TURN = 360
 const SEXTANT = 30
 const WHEEL = 12
-// Why: CR-851 -- themeHue is a name (S-73 of table T-202); a value no T-305 row names stands for one the Agent API or a file put.
 const HUE_OFF_THE_ROSTER = 'notOnTheRoster'
 
 const unquoted = (cell: string): string => bare(cell).replace(/'/g, '')
@@ -85,7 +84,6 @@ const S_73_DEFAULT = unquoted(specTable('T-202').rows.find((one) => one.id === '
 const S_368 = Number(bare(specTable('T-206').rows.find((one) => one.id === 'S-368')?.by['既定'] ?? ''))
 
 // Spec: T-305
-// Why: CR-851 (JDG-3541) -- each row names a themeHue value; its hue angle lives only in table T-305.
 const ROSTER = specTable('T-305').rows.map((row) => ({
   specTableRowId: row.id,
   hue: unquoted(row.by['名'] ?? ''),
@@ -196,7 +194,6 @@ const PLAIN: Look = { hue: S_73_DEFAULT, language: 'ja', preference: 'light', mo
 
 function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
   const { hue, language, preference, monochrome } = { ...PLAIN, ...look }
-  // Why: CR-851 moved themeHue from the project into the document settings (S-73).
   const schedule = TEMPLATE.scheduleData
   const settings = { ...TEMPLATE.documentSettings, themeHue: hue, isThemeMonochrome: monochrome }
   const session: ScreenSession = {

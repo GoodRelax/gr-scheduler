@@ -97,8 +97,6 @@ const documentAt = (displayScaleRatio: number): Document => {
         topEdgeTaskGroupId: 'g1',
         topEdgeTaskGroupOffsetPercent: 0,
       },
-      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at:
-      // the alpha zoomX 20 / S-1 at the S-75 day of zoomX 1 (JDG-3292).
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
     },
     scheduleData: {

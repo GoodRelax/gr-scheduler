@@ -14,8 +14,6 @@ const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-
 const SCHEMA_IS_GENERATED = '`GRS JSON` のスキーマは、原稿から起こす生成物とすること。'
 const TWO_MANUSCRIPTS = '`GRS JSON` のスキーマを起こす原稿は、スケジュールデータの群の `_source/erd.json` と、見せ方の群の `_source/settings.json` の 2 つとすること。'
 
-// Why: in the beta manuscript (CR-851) the root entity is the schema root, an inline entity is the root property
-// whose column names it as its `object`, and a value entity (Uid, Day, ...) has no columns.
 interface ErdEntity {
   readonly name: string
   readonly root?: boolean

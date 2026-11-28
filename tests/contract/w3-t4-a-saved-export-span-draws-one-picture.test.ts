@@ -30,7 +30,6 @@ import { bareAll, specTable } from './spec-table'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 // Spec: S-75
-// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const IX_12 =
@@ -78,7 +77,6 @@ const SPAN_FINISH_DAY = '2026-04-24'
 // Why: both ends are counted (IX-13), so 13 .. 24 April is twelve calendar days.
 const SPAN_DAYS = 12
 const SPANNED_TASK = 2
-// Why: the codec reads task group ids as UUIDs (AT-51).
 const G1 = '00000000-0000-4000-8000-0000000000b1'
 const G2 = '00000000-0000-4000-8000-0000000000b2'
 
@@ -112,8 +110,6 @@ const apply = (api: Api, commands: readonly Record<string, unknown>[]) =>
   api.applyCommands({ expectedStamp: api.readStamp(), commands: commands as never })
 
 // Spec: CM-111, FX-1, FX-4
-// Why: the fit range and its fixing are one value of the presentation group now (fitDayRange, S-518, S-519); a range
-// written with its days is a fixed one. A missing day stays missing, so the command carries what the caller gave.
 const spanCommand = (start: string | null, finish: string | null): Record<string, unknown> => ({
   type: kindOf('CM-111'),
   set: {

@@ -53,7 +53,6 @@ export const LIMITS = {
 }
 export const BYTES_PER_MEGABYTE = 1024 * 1024
 
-// Why: an absent value is an absent key in the beta shape; every Task holds its style and its task group (AT-209).
 export const taskOf = (part: Partial<Task> & { readonly uid: number }): Task =>
   ({
     grs: { style: blankTaskStyle(part.milestone === true), taskGroupId: GROUP },
@@ -106,8 +105,6 @@ const GROUP = '11111111-0000-4000-8000-000000000001'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 
-// Why: the beta file of one task group holding count tasks, on the bundled template's project, calendars and
-// settings; shape may change each task record before it is written.
 export function grsJsonOf(count: number, shape: (task: Record<string, unknown>, index: number) => void = () => undefined): string {
   const template = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
   const { statusDate: _statusDate, ...project } = structuredClone(template['scheduleData'].project) as Record<string, unknown>

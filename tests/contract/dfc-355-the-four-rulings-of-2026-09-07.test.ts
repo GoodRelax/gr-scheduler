@@ -333,7 +333,6 @@ const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unk
 
 const SETTINGS = nestedFrom(SETTINGS_DEFAULTS) as unknown as DocumentSettings
 const PANEL_WIDTH_PX = Number(SETTINGS.taskGroupPanelWidthPx)
-// Why: the ruler height is no document value (JDG-3294); the stored height is the drawn one undone by the display ratio.
 const RULER_HEIGHT_PX = rulerHeightPxOf(drawnSettingsOf(SETTINGS)) / displayRatioOf(SETTINGS)
 
 // Spec: S-225, S-226

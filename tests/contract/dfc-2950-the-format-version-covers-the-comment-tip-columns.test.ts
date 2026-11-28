@@ -31,8 +31,6 @@ const ROOT = process.cwd()
 const readJson = (...parts: string[]): Record<string, any> => JSON.parse(readRepoFile(join(ROOT, ...parts), 'utf8')) as Record<string, any>
 
 // Spec: DR-4
-// Why: the beta schema names the version schemaVersionUtc and records it as the version of its last
-// x-grsChanges row, not as a const (tools/grs-json-converter/MAPPING.md /schemaVersion).
 const SCHEMA = readJson('docs', 'spec', '_source', 'grs-document.schema.json')
 const SPEC_VERSION = String((SCHEMA['x-grsChanges'] as readonly Record<string, unknown>[]).at(-1)?.['version'])
 
@@ -45,9 +43,6 @@ const columnNameOf = (id: string): string => {
 }
 
 // Why: one box snapped to a task and one snapped to a highlight box, so every tip column holds a value.
-// Why: the beta tip columns sit in leaderTarget, one variant per target: a box snapped to a task
-// writes taskUid, snapPart and snapPoint, one snapped to a highlight box highlightBoxId and snapPoint, and the anchor
-// date, task group and band fraction only of a free point (MAPPING.md /$defs/CommentBox/anchorTaskUid).
 const TASK_TARGET = { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' } as const
 const BOX_TARGET = { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'bottomRightCorner' } as const
 const savedText = (version: string): string => {
@@ -81,7 +76,6 @@ describe('FR-073 / DR-4: the version the spec records is newer than the shape wi
     expect(SPEC_VERSION).toMatch(INSTANT_FORM)
   })
 
-  // Why: the beta CommentBox holds its tip columns in its leaderTarget (ET-22 LeaderTarget).
   it('FR-073 / AT-163 .. AT-167: the published CommentBox holds every tip column', () => {
     const properties = Object.keys(SCHEMA['$defs']['LeaderTarget']['properties'] as Record<string, unknown>)
     for (const id of TIP_COLUMNS) expect(properties, id).toContain(columnNameOf(id))
@@ -118,6 +112,4 @@ describe('FR-073 / FR-024: a document saved with the tip columns opens and is wr
     const check = validateDocument(written)
     expect(check.errors).toEqual([])
   })
-
-  // Retired by JDG-3306 (CR-851): beta reads no older schemaVersionUtc (RS-91), so the two older-stamp cases (opens, rewritten) have no carrier; cr-699 keeps the formatTooOld assert.
 })

@@ -115,7 +115,6 @@ function bench(document: Document, fromTemplate: boolean): Bench {
 
 type FixedPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { type: 'fixed' }>
 
-// Why: CR-851 holds the place in one scrollPosition object; a written place is the fixed kind (S-77, S-78, S-176, S-177).
 function placeOf(settings: DocumentSettings): FixedPlace {
   const place = settings.scrollPosition
   if (place?.type !== 'fixed') throw new Error(`the settings hold no fixed place: ${JSON.stringify(place)}`)

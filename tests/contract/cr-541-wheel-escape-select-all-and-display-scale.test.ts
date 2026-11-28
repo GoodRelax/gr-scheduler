@@ -86,7 +86,6 @@ const scaleBench = (displayScaleRatio: number, zoomY = 1): ShellBench =>
   keep(shell(taskGroupDocument(manyTaskGroups(4), { displayScaleRatio, verticalZoom: { ratio: zoomY } })))
 const messageOf = (built: ShellBench): string | undefined => (built.last() as { scaleMessage?: string }).scaleMessage
 const scaleOf = (built: ShellBench): number => Number(built.loop.document().documentSettings?.displayScaleRatio)
-// Why: the message speaks the scale in percent; the document holds the ratio (S-234).
 const percentOf = (ratio: number): number => Math.round(ratio * 100)
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const LOWEST = DISPLAY_SCALE_STEPS[0]!

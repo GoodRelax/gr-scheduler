@@ -176,7 +176,6 @@ function pointerPress(built: Bench, node: FakeElement): void {
   built.drain()
 }
 
-// Why: beta folds TaskVisual into tasks[].grs.style (JDG-3607); the patch replaces parts of the blank style.
 function documentWith(style: Record<string, unknown> | null = null) {
   const document = taskGroupDocument([{ id: 'g1', parentId: null }], {
     scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
@@ -203,7 +202,7 @@ function panelOnTask(style: Record<string, unknown> | null = null): Bench {
 }
 
 const PROPERTIES_PANEL = bare(verticalIn('T-103', 'U-25').by['確定名（英）'] ?? '')
-const LINE_ROW = t016RowOf('Task', 'strokeColor')
+const LINE_ROW = t016RowOf('Task', 'grs.style.stroke.color')
 
 const fieldNodes = (built: Bench, row: string): FakeElement[] =>
   selfAndDescendants(byRole(built.built.root(), PROPERTIES_PANEL)[0] as FakeElement).filter(
@@ -255,11 +254,11 @@ describe('IR-1 -- the task group fields carry their T-016 row IDs', () => {
           (control) => control.key.holder === 'taskGroup' && control.key.column === column && (kind === null || control.kind === kind),
         ),
       )?.row
-    expect(rowOf('color')).toBe(t016RowOf('TaskGroup', 'color'))
+    expect(rowOf('style.color')).toBe(t016RowOf('TaskGroup', 'style.color'))
     expect(rowOf('minHeightPx', 'number')).toBe(t016RowOf('TaskGroup', 'minHeightPx'))
     expect(rowOf('minHeightPx', 'boolean')).toBe('MH-2')
     expect(rowOf('name')).toBe('AT-53')
-    for (const row of [t016RowOf('TaskGroup', 'color'), t016RowOf('TaskGroup', 'minHeightPx'), 'AT-53']) {
+    for (const row of [t016RowOf('TaskGroup', 'style.color'), t016RowOf('TaskGroup', 'minHeightPx'), 'AT-53']) {
       expect(fieldNodes(built, row).length, `the drawn field carries ${row}`).toBeGreaterThan(0)
     }
   })

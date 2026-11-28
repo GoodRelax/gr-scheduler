@@ -73,7 +73,6 @@ const NO_TRANSPARENT_LINE_OR_TEXT = '`GRS` は、コメントボックスの線�
 // Spec: IMPS-856
 const FILL_MAY_BE_TRANSPARENT = '`GRS` は、塗りに透明を選ばせてもよい。'
 // Spec: IMPS-836
-// Why: the clamp on read is gone; an out-of-range document is refused on open (JDG-4120).
 const OUT_OF_RANGE_NOT_OPENED =
   'もし 表 T-217 の数値の列（`AT-122` ・ `AT-145` ・ `AT-147` ・ `AT-149` ・ `AT-151`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
@@ -90,8 +89,6 @@ const MISSING_COLUMNS_READ_AS_NULL =
 const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
 
-// Why: setCommentBoxStrokeColor .. setCommentBoxTextColor are folded into editCommentBox (CM-109; commands-map.md, JDG-3267): its set names the line,
-// the fill and the text color as /style/stroke, /style/fill and /style/font/color.
 const CM_109_ROW = ['CM-109', 'editCommentBox'] as const
 const CM_109_STYLE_POINTERS = ['/style/stroke', '/style/fill', '/style/font/color'] as const
 
@@ -190,7 +187,6 @@ interface NoteSpec {
   readonly fillColor?: string | null
   readonly fillTransparencyPercent?: number | null
   readonly textColor?: string | null
-  // Why: a beta note may hold no stroke at all (no outline, no leader line; SCH CommentBoxStyle).
   readonly withoutStroke?: boolean
 }
 
@@ -200,10 +196,6 @@ interface Fixture {
   readonly zoomFactor?: number
 }
 
-// Why: the beta CommentBox (CR-851): the anchor is a free-point leaderTarget (dateTime, taskGroupId, the band offset
-// 50 for the alpha null), the look is style.stroke / style.fill / style.font. A spec column written as the alpha
-// column reads as the converter writes it (tools/grs-json-converter/MAPPING.md, R7): a null color is the theme, a
-// null width S-374, a null transparency is the S-375 default opacity, any other opacity is 100 - transparency, transparent fill is the theme at 0.
 const THEME = { type: 'theme' } as const
 const S_624 = t217('S-624')
 
@@ -272,7 +264,6 @@ function fixtureDocument(fixture: Fixture = {}): Document {
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: the beta day width is drawn as stored (no display ratio, unlike alpha zoomX x S-1), so it is the drawn width.
       dayWidthPx: PX_PER_DAY_AT_1X * DEFAULT_DISPLAY_RATIO * (fixture.zoomFactor ?? 1),
       scrollPosition: {
         type: 'fixed',
@@ -1081,9 +1072,6 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     return JSON.stringify(document)
   }
 
-  // Why: the beta note requires style.fill and style.font and holds style.stroke only when it draws a line
-  // (JDG-3309; SCH CommentBoxStyle); a missing fill is refused, a missing stroke reads as no line. The
-  // older-version row went with JDG-3306.
   const without = (key: 'fill' | 'stroke'): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const note of document['scheduleData']['commentBoxes'] as Record<string, any>[]) delete note['style'][key]
@@ -1128,7 +1116,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
   })
 })
 
-describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR_TEXT}`, () => {
+describe(`T-108 CM-109: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR_TEXT}`, () => {
   type Command = Parameters<typeof editAnnotation>[1]
 
   const refusalOf = (command: Command): { command?: string; rule: string } | null => {
@@ -1138,10 +1126,6 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     return result.refusals[0] as { command?: string; rule: string }
   }
 
-  // Why: setCommentBoxStrokeColor .. setCommentBoxTextColor are folded into editCommentBox (CM-109; commands-map.md, JDG-3267): the line, the fill and
-  // the text color are written as the beta style.stroke, style.fill and style.font, a transparency as 100 - opacity;
-  // a transparent line is a cleared stroke (MAPPING.md); a transparent text color has no beta value and is sent as
-  // the palette name the alpha command held.
   const styleSet = (commentBoxId: string, style: Record<string, unknown>): Command =>
     ({ type: 'editCommentBox', commentBoxId, set: { style } }) as never
   const widthSet = (commentBoxId: string, strokeWidthPx: number | null): Command => styleSet(commentBoxId, { stroke: strokeOf(null, strokeWidthPx) })
@@ -1166,7 +1150,7 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     return found
   }
 
-  it('CM-81 places a width inside S-374, and null, and refuses one outside it or not whole', () => {
+  it('CM-109 places a width inside S-374, and null, and refuses one outside it or not whole', () => {
     for (const width of [S_374.low, S_374.high, null]) {
       expect(acceptedNote(widthSet(NOTE_ID, width))['style']['stroke']['widthPx']).toBe(width ?? S_374.fallback)
     }
@@ -1177,11 +1161,10 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     }
   })
 
-  it('CM-83 places a transparency inside S-375, and null, and refuses one outside it or not whole', () => {
+  it('CM-109 places a transparency inside S-375, and null, and refuses one outside it or not whole', () => {
     for (const percent of [S_375.low, S_375.high, null]) {
       expect(acceptedNote(transparencySet(NOTE_ID, percent))['style']['fill']['opacityPercent']).toBe(percent === null ? S_375.fallback : 100 - percent)
     }
-    // Why: the beta paint stores an opacity, judged by AT-151 (a whole percent 0..100) where alpha judged S-375.
     for (const percent of [S_375.low - 1, S_375.high + 1, 12.5]) {
       expect(refusalOf(transparencySet(NOTE_ID, percent)), `percent ${percent}`).toEqual(
         expect.objectContaining({ command: 'CM-109', rule: 'AT-151' }),
@@ -1189,7 +1172,7 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     }
   })
 
-  it(`CM-82 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
+  it(`CM-109 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
     for (const color of ['red', '#123456/', 'transparent', null]) {
       expect(acceptedNote(fillSet(NOTE_ID, color))['style']['fill']).toEqual(fillOf(color, null))
     }
@@ -1218,17 +1201,13 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     })
   }
 
-  // Why: retired by JDG-3807 (CR-851): the frozen schema lets editCommentBox clear /style/stroke (absent = no line),
-  // so the alpha setCommentBoxStrokeColor "refuses transparent" becomes: clearing the stroke is accepted and the note holds no line.
   it('CM-80 (folded into CM-109): a transparent line clears /style/stroke, and the note holds no stroke', () => {
-    expect(refusalOf(strokeColorSet(NOTE_ID, 'transparent')), 'transparent (CM-80)').toBeNull()
+    expect(refusalOf(strokeColorSet(NOTE_ID, 'transparent')), 'transparent (CM-109)').toBeNull()
     expect(Object.keys(acceptedNote(strokeColorSet(NOTE_ID, 'transparent'))['style'])).not.toContain('stroke')
   })
 
-  // Why: font.color is required and Color has no transparent (SCH CommentBoxStyle; JDG-3807), so the alpha FR-019
-  // refusal is now the color refusal the command gives.
   it('CM-84 (folded into CM-109): a transparent text color is refused as not a color (CV-1)', () => {
-    expect(refusalOf(textColorSet(NOTE_ID, 'transparent')), 'transparent (CM-84)').toEqual(
+    expect(refusalOf(textColorSet(NOTE_ID, 'transparent')), 'transparent (CM-109)').toEqual(
       expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
     )
   })
@@ -1255,7 +1234,6 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     })
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
     const made = (result.document.scheduleData.commentBoxes as unknown as readonly Record<string, any>[]).find((one) => one['id'] === OTHER_NOTE_ID)
-    // Why: the beta box holds no null (MAPPING.md): each of the five alpha nulls is the value the converter writes for it.
     const nulls: Readonly<Record<string, unknown>> = {
       strokeColor: made?.['style']['stroke']['color'],
       strokeWidthPx: made?.['style']['stroke']['widthPx'],

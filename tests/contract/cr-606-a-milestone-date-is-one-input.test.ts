@@ -110,7 +110,7 @@ describe('T-016 oneInput -- the manuscript rows', () => {
 describe(`T-016 ${PLANNED_ROW} -- ${PLANNED_ONE_INPUT}`, () => {
   const DAY = '2026-04-24'
 
-  it('one CM-11 setTaskPlanDates with start = finish on the typed day', () => {
+  it('one CM-105 editTask with start = finish on the typed day', () => {
     const commands = committed(OPEN, PLANNED_ROW, DAY)
     expect(commands.map((one) => recordOf(one)['type'])).toEqual(['editTask'])
     const command = recordOf(commands[0] as DocumentCommand)

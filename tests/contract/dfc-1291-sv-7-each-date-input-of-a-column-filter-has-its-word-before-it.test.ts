@@ -59,7 +59,6 @@ function sessionIn(language: DisplayLanguage): ScreenSession {
 
 function drawnFilter(column: string, table: 'tasks' | 'commentBoxes', language: DisplayLanguage): FakeElement {
   const session = sessionIn(language)
-  // Why: the beta table window holds no checked row, no column filter and no sort by leaving the keys out.
   const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table }, { ...NO_ROW_CHECKED }, column)
   if (panel === null) throw new Error(`premise: IC-122 on ${column} opens its filter`)
   const view = searchPanelFromSession(session, panel, { ...NO_ROW_CHECKED }, SCHEDULE, CANVAS)

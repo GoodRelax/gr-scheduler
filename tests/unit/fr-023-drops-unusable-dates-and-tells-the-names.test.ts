@@ -120,8 +120,6 @@ const TEMPLATE = JSON.parse(
 const HERE_TASK_GROUP = '11111111-1111-4111-8111-111111111111'
 const THERE_TASK_GROUP = '22222222-2222-4222-8222-222222222222'
 
-// Why: the beta Task (CR-851): an absent value is left out, a date is a date-time (DateTime), and the task holds
-// its style; documentWith names its task group (grs.taskGroupId).
 function task(part: Partial<Task> & { readonly uid: number; readonly name: string }): Task {
   return {
     siblingIndex: part.uid,

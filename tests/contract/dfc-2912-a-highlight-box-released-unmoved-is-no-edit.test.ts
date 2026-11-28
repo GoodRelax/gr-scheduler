@@ -56,7 +56,6 @@ function fixtureDocument(): Document {
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: the beta day width is 3.75 px (S-525's default) times the alpha zoomX.
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x),
       scrollPosition: {
         type: 'fixed',

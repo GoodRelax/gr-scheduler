@@ -33,7 +33,6 @@ const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find(
 
 const ENTER: HumanInput = { kind: 'key', key: 'Enter', modifiers: { ctrl: false, shift: false, alt: false, meta: false } }
 
-// Why: a task group id is a UUID (AT-51); the command schema refuses any other id.
 const TASK_GROUP_A = '7a000000-0000-4000-8000-00000000000a'
 const TASK_GROUP_B = '7a000000-0000-4000-8000-00000000000b'
 const TASK_GROUP_C = '7a000000-0000-4000-8000-00000000000c'

@@ -84,7 +84,6 @@ function seeded(): Document {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  // Why: the alpha scrollDate alone is the beta fixed place; it keeps the stage's top edge, else the first task group's top.
   const place = made.documentSettings?.scrollPosition
   const top =
     place?.type === 'fixed'

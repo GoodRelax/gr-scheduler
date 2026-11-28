@@ -125,7 +125,7 @@ function statusDateRefusal(project: Project): Refusal | null {
   return reject('CM-104', 'IV-14', `the status date leaves the accepted days: ${String(project.statusDate)}`)
 }
 
-// Spec: CM-104, FR-074, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7, PF-9
+// Spec: CM-104, FR-074, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7, PF-9, IMPS-1097
 /** @purity pure */
 function projectEdited(document: Document, command: Extract<ProjectCommand, { readonly type: 'editProject' }>): EditResult {
   const held = document.scheduleData.project ?? NO_PROJECT
@@ -197,7 +197,7 @@ function shiftedRow<TRow extends object>(
 }
 
 /** @purity pure */
-function projectSideOf(column: string): DateTimeSide {
+export function projectSideOf(column: string): DateTimeSide {
   return column === 'startDate' ? 'start' : 'finish'
 }
 

@@ -93,7 +93,6 @@ function emptyShell(): ShellBench {
   return bench
 }
 
-// Why: beta writes no empty list, so a document with no task holds no tasks key.
 const tasksOf = (bench: ShellBench): any[] => (bench.loop.document() as any).scheduleData.tasks ?? []
 
 describe('TC-8 -- a bar shape pressed and released without travel makes no task and carries RS-53', () => {

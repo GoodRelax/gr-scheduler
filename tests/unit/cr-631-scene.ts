@@ -68,11 +68,8 @@ const TEMPLATE = JSON.parse(
 
 export const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
 
-// Why: a beta DateTime ($defs/DateTime) carries the time of day; the scene's days start at midnight.
 const dateTimeOf = (day: string): string => (day.length === 10 ? `${day}T00:00:00` : day)
 
-// Why: a beta Task (CR-851) leaves an absent value out (JDG-3309): a null parentTaskUid writes no key, and no siblingIndex
-// lists the task in array order (alpha wbsOrder null). scheduleOf adds grs (style and taskGroupId) from the scene.
 export const taskOf = (uid: number, from: number, to: number, parentTaskUid: number | null, milestone = false): Loose => ({
   uid,
   name: `t${uid}`,
@@ -111,19 +108,14 @@ export const FAMILY: SceneSpec = {
 
 const THEME = { type: 'theme' } as const
 
-// Why: the template's project with no calendar (the built-in Monday-to-Friday) and no title; a null statusDate
-// writes no key (JDG-3309). The alpha themeHue 214 is the beta documentSettings.themeHue default, blue.
 const projectOf = (statusDate: string | null): Loose => {
   const { calendarUid: _calendar, title: _title, ...rest } = structuredClone(TEMPLATE['scheduleData'].project) as Loose
   return statusDate === null ? rest : { ...rest, statusDate: dateTimeOf(statusDate) }
 }
 
-// Why: the rank among the task groups of the same parent (beta siblingIndex, JDG-3622); the scene lists them in order.
 const siblingIndexOf = (groups: readonly GroupSpec[], at: number): number =>
   groups.slice(0, at).filter(([, parentId]) => parentId === groups[at]![1]).length
 
-// Why: alpha treeState 'expanded' on every group showed each child group (beta showMode 'shown', JDG-3662); a top group
-// receives nothing from the root (absent = automatic). An alpha null color drew the theme band (style.color theme).
 const taskGroupOf = (groups: readonly GroupSpec[], at: number): Loose => {
   const [id, parentId] = groups[at]!
   return {
@@ -136,8 +128,6 @@ const taskGroupOf = (groups: readonly GroupSpec[], at: number): Loose => {
   }
 }
 
-// Why: a beta Task names its task group in grs.taskGroupId and carries the blank style of its kind (CR-851; alpha
-// taskGroupMembers and taskVisuals). A grs the spec's task already holds is kept, under the scene's task group.
 const placedTaskOf = ([task, taskGroupId]: readonly [Loose, string]): Loose => ({
   ...task,
   grs: { style: blankTaskStyle(task['milestone'] === true), ...((task['grs'] as Loose | undefined) ?? {}), taskGroupId },
@@ -181,7 +171,6 @@ export const familiesOf = (schedule: Schedule, spec: FamiliesSpec): ParentTaskFa
   selectedLinkChildUids: new Set(spec.selectedLinkChildUids ?? []),
 })
 
-// Why: SETTINGS_DEFAULTS names a nested key by its dotted path ('verticalZoom.ratio'); a document holds it nested.
 const nestedSettingsOf = (flat: Readonly<Record<string, unknown>>): Loose => {
   const out: Loose = {}
   for (const [key, value] of Object.entries(flat)) {
@@ -191,8 +180,6 @@ const nestedSettingsOf = (flat: Readonly<Record<string, unknown>>): Loose => {
   return out
 }
 
-// Why: alpha zoomX 4 is dayWidthPx 3.75 x 4 (JDG-3292). Alpha scrollDate iso(-3) with no task group stood at the top;
-// beta holds the day only in a fixed scrollPosition, so the top edge is the first task group at offset 0 (JDG-3705).
 const sceneSettingsOf = (spec: SceneSpec): Loose => ({
   ...nestedSettingsOf(SETTINGS_DEFAULTS),
   dayWidthPx: 15,

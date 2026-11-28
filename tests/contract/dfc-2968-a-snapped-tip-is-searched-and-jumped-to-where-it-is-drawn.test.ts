@@ -54,13 +54,10 @@ const REF_B_DATE = april(27, '00:00:00')
 
 const minutesOf = (text: string): number => Date.parse(`${text.slice(0, 16)}:00Z`) / MS_PER_MINUTE
 
-// Why: a beta free point is the anchor date and task group, its null band fraction 50 percent (MAPPING.md anchorBandFraction).
 const freePoint = (dateTime: string, taskGroupId: string): Record<string, unknown> => ({
   leaderTarget: { type: 'freePoint', dateTime, taskGroupId, taskGroupTopOffsetPercent: 50 },
 })
 
-// Why: a beta snapped leaderTarget stores no date of its own (ET-22 LeaderTarget: a task or highlight box target has no
-// dateTime), so the stale copy the alpha box held beside its snap target has no place in beta; STALE stays a free date only.
 const snapped = (tip: Record<string, unknown>, highlight: Record<string, unknown> = {}): Document =>
   documentWith(
     [
@@ -71,7 +68,6 @@ const snapped = (tip: Record<string, unknown>, highlight: Record<string, unknown
     [highlightRow(highlight)],
   )
 
-// Why: plannedBar is planBar and milestone is milestoneMark in beta.
 const toBar = (point: string): Record<string, unknown> => ({
   leaderTarget: { type: 'task', taskUid: SECOND_BAR_UID, snapPart: 'planBar', snapPoint: point },
 })
@@ -135,7 +131,6 @@ const jumpOf = (document: Document): unknown => {
     string,
     unknown
   > | null
-  // Why: the beta scroll write is editDocumentSettings set scrollPosition.
   const place = ((write?.['set'] as Record<string, unknown> | undefined)?.['scrollPosition'] ?? null) as Record<string, unknown> | null
   return place === null ? null : { leftEdgeDay: place['leftEdgeDay'], leftEdgeDayOffsetPercent: place['leftEdgeDayOffsetPercent'] }
 }

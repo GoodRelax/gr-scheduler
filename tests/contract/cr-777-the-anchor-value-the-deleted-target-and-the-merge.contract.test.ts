@@ -33,8 +33,6 @@ afterEach(restoreAnimationFrames)
 const DELETE_REWRITES = 'じ命令の中で、その対象に吸着した線先を ① の自由点に書き換えること（MUST）'
 const MERGE_MAPS = 'AT-164` を、合流で振り直したタスクの `UID` へ写すこと（MUST）'
 
-// Why: the beta leader target is a union (ET-22): a free point holds the instant, the band and its height (an alpha
-// null height is 50 percent, MAPPING anchorBandFraction); a snapped target holds the target and the point only.
 const FREE = { type: 'freePoint', dateTime: april(15, '12:00:00'), taskGroupId: groupOf(3), taskGroupTopOffsetPercent: 50 } as const
 const TASK_TARGET = { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topMiddle' } as const
 
@@ -46,7 +44,6 @@ const base = (): Document => documentWith([commentRow({ id: OTHER_COMMENT_ID })]
 const create = (anchor: Anchor, document: Document = base()) =>
   editDocument(document, { type: 'createCommentBox', commentBoxId: COMMENT_ID, leaderTarget: anchor } as unknown as DocumentCommand, LIMITS, 'row')
 
-// Why: setCommentBoxAnchor is folded into editCommentBox set.leaderTarget (JDG-3267).
 const reanchor = (anchor: Anchor, document: Document = base()) =>
   editDocument(document, { type: 'editCommentBox', commentBoxId: OTHER_COMMENT_ID, set: { leaderTarget: anchor } } as unknown as DocumentCommand, LIMITS, 'row')
 
@@ -54,7 +51,7 @@ const rowOf = (document: Document, id: string) => (document.scheduleData.comment
 
 const targetOf = (document: Document, id: string) => leaderOf(rowOf(document, id))
 
-describe('CM-46 / CM-50: the value AnnotationAnchor writes five more columns, a left-out key as null', () => {
+describe('CM-46 / CM-109: the value AnnotationAnchor writes five more columns, a left-out key as null', () => {
   it('a free anchor with only date and task group writes the five new columns as null', () => {
     const made = create(FREE)
     if (!made.ok) throw new Error(`premise: accepted, was ${JSON.stringify(made.refusals)}`)
@@ -72,8 +69,6 @@ describe('CM-46 / CM-50: the value AnnotationAnchor writes five more columns, a 
     const made = create({ ...TASK_TARGET })
     if (!made.ok) throw new Error(`premise: accepted, was ${JSON.stringify(made.refusals)}`)
     const target = targetOf(made.document, COMMENT_ID)
-    // Why: the alpha anchor stored a band fraction (0.4) beside its snap; a beta snapped target holds no fallback
-    // place (ET-22, JDG-3547), so the height column is absent.
     expect([target['taskGroupTopOffsetPercent'], target['taskUid'], target['snapPart'], target['snapPoint'], target['highlightBoxId']]).toEqual([
       undefined,
       BAR_UID,
@@ -100,7 +95,7 @@ describe('CM-46 / CM-50: the value AnnotationAnchor writes five more columns, a 
   })
 })
 
-describe('CM-46 / CM-50: the anchors the commands refuse', () => {
+describe('CM-46 / CM-109: the anchors the commands refuse', () => {
   const REFUSED: readonly (readonly [string, Anchor])[] = [
     ['a band fraction above 1', { ...FREE, taskGroupTopOffsetPercent: 150 }],
     ['a band fraction below 0', { ...FREE, taskGroupTopOffsetPercent: -10 }],
@@ -131,8 +126,6 @@ describe('CM-46 / CM-50: the anchors the commands refuse', () => {
 })
 
 describe(`FR-019: ${DELETE_REWRITES}`, () => {
-  // Why: a beta snapped target holds no free point beside it (ET-22): the alpha fallback columns of these rows
-  // (date 28 April, band of Task 3, fraction 0.4) have no home, so the rows hold the target alone.
   const snappedTo = (leaderTarget: Record<string, unknown>): Document =>
     documentWith(
       [
@@ -157,8 +150,6 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
   // Spec: IMPS-833
   it('deleting a task turns the tip snapped to its planned bar left corner into a free point at the bar start', () => {
     const document = snappedTo({ type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' })
-    // Why: alpha kept the stored fallback height 0.4 of the snapped row; beta stores none (ET-22), so the screen hands
-    // the tip height it drew with the delete and the freed point stands there (IMPS-833, JDG-4124).
     const before = stage(document)
     const frame = frameOf(before.loop)
     const tips = drawnTipLanePercentsOf(document.scheduleData, frame.layout, frame.geometry.commentBoxes)
@@ -207,7 +198,6 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
     const document = snappedTo({ type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'bottomLeftCorner' })
     const result = editDocument(document, { type: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID }, LIMITS, 'row')
     if (!result.ok) throw new Error('premise: accepted')
-    // Why: the fraction 1 is the percent 100 (MAPPING anchorBandFraction, x 100).
     expect(columnsOf(result.document, COMMENT_ID)).toEqual({
       date: '2026-04-08T00:00',
       group: groupOf(SECOND_BAR_UID),
@@ -252,8 +242,6 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
 })
 
 describe(`FR-019: ${DELETE_REWRITES} -- the task group of the released tip`, () => {
-  // Why: a beta snapped target holds no stored band (ET-22, JDG-3547) and a task sits on one task group (JDG-3614),
-  // so the row holds the snap alone and the freed tip stands at its current place.
   const snapped = (): Document =>
     documentWith([commentRow({ leaderTarget: { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' } })])
 
@@ -268,8 +256,6 @@ describe(`FR-019: ${DELETE_REWRITES} -- the task group of the released tip`, () 
     expect(groupAfter(document, { type: 'deleteTask', taskUid: BAR_UID })).toBe(groupOf(BAR_UID))
   })
 
-  // Why: retired by JDG-3547 (CR-851): 'a stored band the task is still a member of is kept' needs a stored band.
-  // Why: retired by JDG-3547 (CR-851): 'deleting a task group frees a tip whose own band survives' needs one too.
 
   it('a tip whose own band is the deleted task group goes with it', () => {
     const document = snapped()
@@ -279,8 +265,6 @@ describe(`FR-019: ${DELETE_REWRITES} -- the task group of the released tip`, () 
   })
 
   it('a tip snapped to a highlight box that goes with a deleted task group is freed into that band and goes with it', () => {
-    // Why: alpha freed the tip to its stored band (Task 3's); beta frees it at its current place (JDG-3547), which is
-    // inside the deleted task group, so the box goes with that group as a free tip on it does.
     const document = documentWith(
       [commentRow({ leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'topLeftCorner' } })],
       [highlightRow({ firstTaskGroupId: groupOf(BAR_UID), lastTaskGroupId: groupOf(BAR_UID) })],
@@ -332,8 +316,6 @@ describe(`FR-019: ${MERGE_MAPS}`, () => {
   })
 
   it('a tip that names a task the merge did not take is told to the person', () => {
-    // Why: the alpha row kept a free point beside the snap; a beta snapped row holds no fallback (ET-22), so a
-    // missing target is told to the person (JDG-3547) as a dropped comment box reference.
     const incoming = documentWith([
       commentRow({
         id: OTHER_COMMENT_ID,

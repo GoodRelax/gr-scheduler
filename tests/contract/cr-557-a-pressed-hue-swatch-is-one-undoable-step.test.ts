@@ -68,7 +68,6 @@ const INSIDE = '対象'
 const unquoted = (cell: string): string => bare(cell).replace(/'/g, '')
 
 // Spec: T-202
-// Why: CR-851 (JDG-3541) -- themeHue is a name of the S-73 enumeration; the hue angle lives only in table T-305.
 const S_73 = specTable('T-202').rows.find((one) => one.id === 'S-73')
 const S_73_DEFAULT = unquoted(S_73?.by['既定'] ?? '')
 const S_73_NAMES = [...(S_73?.by['型'] ?? '').matchAll(/'([A-Za-z]+)'/g)].map((found) => found[1] ?? '')
@@ -84,7 +83,6 @@ const ROSTER = specTable('T-305').rows.map((row) => ({
 const degreesOf = (hue: string): number => ROSTER.find((one) => one.hue === hue)?.degrees ?? Number.NaN
 
 // Spec: T-108
-// Why: CR-851 folded setThemeHue into CM-111 editDocumentSettings (set.themeHue; commands-map.tsv setThemeHue).
 const CM_5 = bare(specTable('T-108').rows.find((one) => one.id === 'CM-111')?.by['確定名'] ?? '')
 const cm5Of = (hue: string): DocumentCommand => ({ type: CM_5, set: { themeHue: hue } }) as unknown as DocumentCommand
 
@@ -99,7 +97,6 @@ function templateDocument(): Document {
   return read.document
 }
 
-// Why: CR-851 moved themeHue from the project into the document settings (S-73).
 const withHue = (document: Document, hue: string): Document => ({
   ...document,
   documentSettings: { ...document.documentSettings, themeHue: hue as never },
@@ -316,13 +313,13 @@ describe('CR-557 -- the manuscript still says what these cases read', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  it('premise: table T-108 names CM-5 and table T-027 files UN-13 as undoable', () => {
+  it('premise: table T-108 names CM-111 and table T-027 files UN-13 as undoable', () => {
     expect(CM_5).not.toBe('')
     expect(UN_13_CLASS).toBe(INSIDE)
   })
 })
 
-describe('CR-557 S-3 -- the committed hue translates to CM-5 alone', () => {
+describe('CR-557 S-3 -- the committed hue translates to CM-111 alone', () => {
   it.each(ROSTER.map((one) => [one.specTableRowId, one.hue] as const))(
     `FR-041 "${CLAUSE_ONE_CM_5}" -- %s (hue %s)`,
     (_rowId, hue) => {
@@ -330,7 +327,6 @@ describe('CR-557 S-3 -- the committed hue translates to CM-5 alone', () => {
     },
   )
 
-  // Why: CR-851 -- S-73 is an enumeration of names; its first and last names stand where the integer bounds stood.
   it('the S-73 bounds themselves translate', () => {
     expect(translate(HUE_MIN)).toEqual([cm5Of(HUE_MIN)])
     expect(translate(HUE_MAX)).toEqual([cm5Of(HUE_MAX)])
@@ -359,7 +355,7 @@ describe('CR-557 S-4 -- pressing a swatch hands back the commit of its row', () 
   })
 })
 
-describe('CR-557 -- the press, the document and the history (CM-5, UN-13)', () => {
+describe('CR-557 -- the press, the document and the history (CM-111, UN-13)', () => {
   const target = ROSTER.find((one) => one.hue !== S_73_DEFAULT)
 
   // Spec: IMPS-156, IMPS-157

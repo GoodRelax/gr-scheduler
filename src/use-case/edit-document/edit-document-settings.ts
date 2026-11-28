@@ -32,6 +32,8 @@ import type { EditResult, Refusal } from './edit-document'
 import {
   acceptedEdit,
   editedRecord,
+  fieldOf,
+  keyOutsideOf,
   listsOf,
   refusedEdit,
   reject,
@@ -313,11 +315,6 @@ function isListOf(value: unknown, isOne: (one: unknown) => boolean): boolean {
 }
 
 /** @purity pure */
-function fieldOf(value: unknown, key: string): unknown {
-  return value instanceof Object ? (value as Readonly<Record<string, unknown>>)[key] : undefined
-}
-
-/** @purity pure */
 function isAbsentOr(value: unknown, isOne: (one: unknown) => boolean): boolean {
   return value === undefined || isOne(value)
 }
@@ -361,7 +358,7 @@ function isUidList(value: unknown): boolean {
 function tableWindowFaultOf(name: TableWindowName, window: TableWindow): string | null {
   const row = window as Readonly<Record<string, unknown>>
   const keys = name === 'resourceListWindow' ? RESOURCE_WINDOW_KEYS : TASK_WINDOW_KEYS
-  const foreign = Object.keys(row).find((key) => !Object.hasOwn(keys, key))
+  const foreign = keyOutsideOf(row, keys)
   if (foreign !== undefined) return `${name} holds no ${foreign}`
   const isFlags = isAbsentOr(row['isScheduleFilteredByChecks'], isFlag) && isAbsentOr(row['isUnassignedChecked'], isFlag)
   const isUids = isAbsentOr(row['checkedTaskUids'], isUidList) && isAbsentOr(row['checkedResourceUids'], isUidList)
@@ -500,7 +497,7 @@ const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
   return taskGroupArea > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Lanes at or below zero')
 }
 
-// Spec: CM-111, FR-016, FR-039, FR-156, S-487, S-629
+// Spec: CM-111, FR-016, FR-039, FR-156, S-487, S-629, IMPS-577
 // Why: the rules judge the row after the write, and only the leaves the command wrote.
 const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/displayScaleRatio': ruleOf('S-234', (value) => DISPLAY_SCALE_STEPS.includes(value as DisplayScaleRatio), 'not a display scale ratio'),

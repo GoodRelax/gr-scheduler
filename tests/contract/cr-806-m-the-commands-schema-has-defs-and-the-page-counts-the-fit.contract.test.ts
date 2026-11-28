@@ -72,7 +72,6 @@ describe('CM-102 is in table T-108 and its source with no values', () => {
   it('the English description says the page computes, sets the show modes to automatic and is refused before a first draw', () => {
     const text = ENGLISH_LINES(SOURCE_ROW('CM-102')).join('\n')
     expect(text).toMatch(/page computes the zoom and the scroll position/)
-    // Why: the fit sets shown and hiddenUntilZoomIn back to automatic and keeps hidden, as the button does (JDG-3691).
     expect(text).toContain('sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`')
     expect(text).toContain('a task group that is `hidden` stays hidden')
     expect(text).toMatch(/refused while the page has not drawn its screen/)
@@ -92,7 +91,6 @@ describe('the commands schema holds one definition per command under $defs', () 
     expect(schema['oneOf']).toEqual(T_108_NAMES.map((name) => ({ $ref: `#/$defs/${name}` })))
   })
 
-  // Why: a beta command names itself in `type`, not the alpha `kind` (studies/76-grs-json-beta-shape/commands-map.md).
   it('each definition has its name as properties.type.const and every English carries line in its description', () => {
     for (const row of COMMANDS_SOURCE.rows) {
       const name = row['name'] as string
@@ -293,8 +291,6 @@ const FIT_ON_PAGE = { type: 'zoomToFit' } as unknown as DocumentCommand
 const renameFirst = (state: State, name: string): DocumentCommand =>
   ({ type: 'editTask', taskUid: FIRST_TASK(state)['uid'], set: { name } }) as unknown as DocumentCommand
 
-// Why: the beta page fit is editDocumentSettings: zoomX x 3.75 is dayWidthPx, zoomY the vertical ratio, the
-// alpha scroll keys the fixed scrollPosition with percents (MAPPING.md zoomX, zoomY, scrollDate, scrollDateFraction).
 const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
 // Why: a depth other than the startup template's stored 4 (TP-9), so the write is seen to land.
 const PAGE_FIT_DEPTH = 2
@@ -303,7 +299,6 @@ const fitCommandOf = (state: State, over: { readonly dayWidthPx?: number; readon
     type: 'editDocumentSettings',
     set: {
       dayWidthPx: over.dayWidthPx ?? 2.5 * DAY_WIDTH_AT_ZOOM_ONE,
-      // Why: the beta page fit writes the depth it picked beside the ratio (zoom-and-fit.ts:718, S-629).
       verticalZoom: { ratio: over.ratio ?? 1, automaticallyShownDepth: PAGE_FIT_DEPTH },
       scrollPosition: {
         type: 'fixed',
@@ -323,7 +318,7 @@ const fitValuesOf = (state: State): Loose => Object.fromEntries(FIT_KEYS.map((ke
 const scrollOf = (state: State): Loose => settingsOf(state)['scrollPosition'] as Loose
 const ratioOf = (state: State): unknown => (settingsOf(state)['verticalZoom'] as Loose | undefined)?.['ratio']
 
-describe('AM-7 applyCommands replaces CM-102 with the page own CM-71 write', () => {
+describe('AM-7 applyCommands replaces CM-102 with the page own CM-111 write', () => {
   it('accepts the batch and the document settings hold the values the page chose', () => {
     const state = startingState()
     const chosen = fitCommandOf(state)
@@ -353,8 +348,6 @@ describe('AM-7 applyCommands replaces CM-102 with the page own CM-71 write', () 
 
     expect(applied(state, api, [FIT_ON_PAGE]).isAccepted).toBe(true)
 
-    // Why: the beta vertical ratio has its own floor (verticalZoom.ratio, T-206 bounds), below which alpha read a group depth.
-    // Why: the write is clamped to the T-206 bound of dayWidthPx (S-75 max), not to the wired zoomMax (fix-7 item 7).
     expect(settingsOf(state)['dayWidthPx']).toBe(SETTINGS_BOUNDS['dayWidthPx']?.max)
     expect(ratioOf(state)).toBe(SETTINGS_BOUNDS['verticalZoom.ratio']?.min)
   })
@@ -389,7 +382,7 @@ describe('AM-7 applyCommands replaces CM-102 with the page own CM-71 write', () 
   })
 
   // Spec: UN-8
-  it('a batch of only CM-102 stacks no undo step, since CM-71 is view-only', () => {
+  it('a batch of only CM-102 stacks no undo step, since CM-111 is view-only', () => {
     const state = startingState()
     const api = agentApiMembers(wiringFor(state, () => [fitCommandOf(state)]))
     const before = stepCount(state.history)
@@ -429,7 +422,6 @@ function inputContextOf(document: Document): InputContext {
 }
 
 describe('the published entry fitWrites counts the fit the page hands to the Agent API', () => {
-  // Why: the alpha fitScheduleToScreen is folded into editDocumentSettings.
   it('its first write group is exactly one editDocumentSettings command', () => {
     const groups = fitWrites(inputContextOf(startDocument()))
 

@@ -115,7 +115,6 @@ describe('EX-16: an imported fade value goes back to where it was read', () => {
     const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === FADE_TASK)
     // Why: the clause binds only a value EX-6 recognized; an unrecognized one is carried whole (DF-2), and then no marker is due.
     const recognized = task?.grs.startSlopeCalendarDays === FADE_DAYS
-    // Why: the beta passthrough keys a kept MSPDI element by its name, a repeatable one as an array (JDG-3606).
     const held = task?.grs.passthrough?.['ExtendedAttribute']
     const kept = (held === undefined ? [] : Array.isArray(held) ? held : [held]) as readonly Readonly<Record<string, unknown>>[]
     if (recognized) {

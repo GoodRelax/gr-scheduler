@@ -85,7 +85,6 @@ describe('TX-3, FR-054: a typed yyyy-mm-ddThh:mm writes that instant', () => {
     const control = controlOf(document, uid, row)
     return commandsOf(document, { row, key: control.key, text })
   }
-  // Why: beta folds setTaskPlanDates into editTask, the dates in its set.
   const setOf = (command: DocumentCommand): Readonly<Record<string, unknown>> =>
     (recordOf(command)['set'] ?? {}) as Readonly<Record<string, unknown>>
 

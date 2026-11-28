@@ -55,14 +55,12 @@ const templateGroups = TEMPLATE.scheduleData['taskGroups'] as readonly Loose[]
 const templateResources = TEMPLATE.scheduleData['resources'] as readonly Loose[]
 const templateAssignments = TEMPLATE.scheduleData['assignments'] as readonly Loose[]
 
-// Why: the beta schema spells a task group id as a UUID.
 const PARENT = '00000000-0000-4000-8000-0000000000a1'
 const CHILD = '00000000-0000-4000-8000-0000000000a2'
 const OTHER = '00000000-0000-4000-8000-0000000000a3'
 const DEEP_UID = 101
 const OTHER_UID = 102
 
-// Why: the template's first task without the columns this case leaves absent (alpha wrote them null).
 const {
   parentTaskUid: _parentTaskUid,
   actualStart: _actualStart,
@@ -86,9 +84,6 @@ const task = (uid: number, name: string, start: string, taskGroupId: string): Lo
   grs: { ...(TEMPLATE_TASK['grs'] as Loose), taskGroupId },
 })
 
-// Why: CR-851 replaced the tree states (auto / collapsed / expanded / hidden, which spoke of a group's children)
-// with one show mode per group (automatic / shown / hidden / hiddenUntilZoomIn), converted by the rule of
-// tools/grs-json-converter/MAPPING.md (/$defs/TaskGroup/treeState). The bench takes the beta show modes.
 const { showMode: _showMode, ...TEMPLATE_GROUP } = templateGroups[0] as Loose
 const groupOf = (id: string, name: string, siblingIndex: number, showMode: string, parent?: string): Loose => ({
   ...TEMPLATE_GROUP,
@@ -228,7 +223,6 @@ afterEach(() => {
   WRITERS.length = 0
 })
 
-// Why: an absent show mode is automatic (the beta TaskGroup.showMode).
 const showModeOf = (document: Document, id: string): string =>
   String((document.scheduleData.taskGroups as unknown as readonly Loose[]).find((row) => row['id'] === id)?.['showMode'] ?? 'automatic')
 

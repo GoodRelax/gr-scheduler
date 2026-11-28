@@ -31,12 +31,10 @@ const S = (day: number): string => `2026-04-${String(day).padStart(2, '0')}T08:0
 const F = (day: number): string => `2026-04-${String(day).padStart(2, '0')}T17:00:00`
 const after = (uid: number): Loose => ({ predecessorUid: uid, type: 1, linkLag: 0, lagFormat: 7 })
 
-// Why: the codec reads a task group id as a UUID (beta $defs/Uuid).
 const R1 = '16200000-0000-4000-8000-000000000001'
 const R2 = '16200000-0000-4000-8000-000000000002'
 const R3 = '16200000-0000-4000-8000-000000000003'
 
-// Why: the beta sourceFormat names MSPDI 12 and 15 as mspdi12 and mspdi15 (MAPPING.md, Project/sourceFormat).
 const SOURCE_FORMAT = { grs: 'grs', pj12: 'mspdi12', pj15: 'mspdi15' } as const
 
 const A = 201

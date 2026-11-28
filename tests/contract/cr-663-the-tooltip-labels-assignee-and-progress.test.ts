@@ -72,7 +72,6 @@ const S_439_MS = ((): number => {
   return Number(found[1])
 })()
 
-// Why: S-73 holds a hue name since CR-851 (table T-202); the readings take the angle GRS holds for that name.
 const THEME_HUE = themeHueDegreesOf({
   themeHue: bare(cellOf('T-202', 'S-73', '既定')).replace(/['`]/g, '') as NonNullable<DocumentSettings['themeHue']>,
 })

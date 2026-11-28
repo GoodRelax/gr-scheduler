@@ -53,8 +53,6 @@ const IMPORT_MIN_DATE = ((): string => {
 
 const BEFORE_MIN_DATE = `${Number(IMPORT_MIN_DATE.slice(0, 4)) - 1}-12-31`
 
-// Why: the beta shape -- an absent value is an absent key, an empty list is not written, and every Task holds its style
-// and its task group in grs (AT-209); the scheduleData values and the settings sit where the beta document keeps them.
 const GROUP = '11111111-0000-4000-8000-000000000001'
 
 const taskOf = (part: Partial<Task> & { readonly uid: number }): Task =>

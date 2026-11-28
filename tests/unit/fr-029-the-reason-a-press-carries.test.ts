@@ -142,7 +142,6 @@ function documentWith(part: Fixture = {}): Document {
     ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: label,
     siblingIndex: order,
-    // Why: an alpha folded task group hid its children; in beta each child says so itself (showMode).
     ...(parentId !== null && folded.has(parentId) ? { showMode: 'hiddenUntilZoomIn' } : {}),
     style: { color: { type: 'theme' } },
   })
@@ -155,7 +154,6 @@ function documentWith(part: Fixture = {}): Document {
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
       mspdiImportCount: template.scheduleData.mspdiImportCount,
       highestIssuedUid: 100,
-      // Why: the fixture has no status date (the alpha fixture wrote it null; beta leaves it out).
       project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
       calendars: structuredClone(template.scheduleData.calendars),
       tasks: [

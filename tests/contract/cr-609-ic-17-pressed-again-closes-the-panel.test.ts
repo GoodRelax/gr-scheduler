@@ -66,8 +66,6 @@ const TEMPLATE = JSON.parse(
 const ROW_ID = '11111111-1111-4111-8111-111111111111'
 const TASK_UID = 1
 
-// Why: the beta shape (scheduleData the task group on the task its style); alpha's empty lists
-// and nulls are absent keys in beta (JDG-3309), so the template's other rows are left out rather than emptied.
 function oneTaskDocument(): Document {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {

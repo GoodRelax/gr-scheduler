@@ -24,7 +24,6 @@ function projectWith(part: Record<string, unknown>): Project {
   return { ...documentObject().scheduleData.project, ...part } as unknown as Project
 }
 
-// Why: beta writes no null (JDG-3309); an empty column is an absent key.
 /** @purity pure */
 function projectWithout(keys: readonly string[]): Project {
   const project: Record<string, unknown> = { ...documentObject().scheduleData.project }

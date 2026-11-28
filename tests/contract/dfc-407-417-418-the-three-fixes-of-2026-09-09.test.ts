@@ -227,6 +227,4 @@ describe('DFC-418: the write path judges the figure (AG-5, FR-078)', () => {
     } as never, DEFAULT_TASK_GROUP_NAME_FIXTURE)
     expect(out.ok).toBe(false)
   })
-
-  // Retired by JDG-3311 (CR-851): a milestone must hold milestoneShape (AT-101, SCH TaskStyle), so clearing it has no carrier.
 })

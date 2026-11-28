@@ -17,7 +17,6 @@ const PUBLISHED = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-published-ent
 
 // Spec: IMPS-1057
 const FR_028_NO_THROW = '`GRS` は、`Agent API` の呼び出しで例外を投げないこと。'
-// Why: CR-851 reworded AV-4 (the call or the command does not fit the schema); the landed words are quoted.
 const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方・命令の形がスキーマに合わない（`FR-028`）"
 const AM_7 = '| AM-7 | 書く | `applyCommands` |'
 const PI_20_SHAPE = '`commandShapeFaults`'
@@ -27,7 +26,6 @@ const WORKING_DAY_LAG = { type: 'workingDays', workingDays: 2 }
 const TYPED_LAG = { type: 'duration', minutes: 120, displayUnit: 'hour' }
 const LAG_BASE = { type: 'setDependencyLag', predecessorUid: 1, successorUid: 2 }
 
-// Why: beta task group ids are UUIDs (moveTaskGroup checks the pattern), so the rows are named by them.
 const G1 = '00000000-0000-4000-8000-0000000000a1'
 const G2 = '00000000-0000-4000-8000-0000000000a2'
 

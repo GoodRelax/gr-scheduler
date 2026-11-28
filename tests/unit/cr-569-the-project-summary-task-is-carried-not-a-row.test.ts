@@ -158,9 +158,6 @@ function taskBlocks(text: string): readonly string[] {
   return blocksNamed(tasks, 'Task')
 }
 
-// Why: the alpha carryElements (CR-851): a whole MSPDI list element GRS did not make an entity of is held in
-// scheduleData.passthroughTasks / passthroughAssignments as its mspdiElement; a task's other unknown children sit in
-// its grs.passthrough, a repeating name as a list (MAPPING.md R9).
 type Mspdi = Readonly<Record<string, unknown>>
 
 const asList = (value: unknown): readonly Mspdi[] =>
@@ -228,7 +225,6 @@ describe('CR-569 -- MR-4 on an MS Project file built in the test', () => {
   it(NOT_A_TASK, () => {
     expect((document.scheduleData.tasks ?? []).map((each) => each.uid).sort((a, b) => a - b)).toEqual([1, 2, 3, 4])
     expect((document.scheduleData.taskGroups ?? []).some((each) => each.representativeTaskUid === 0)).toBe(false)
-    // Why: a beta Task names its group itself: no task 0 means no task 0 on a task group.
     expect((document.scheduleData.tasks ?? []).some((each) => each.uid === 0 && each.grs.taskGroupId !== undefined)).toBe(false)
   })
 
@@ -266,8 +262,6 @@ describe('CR-569 -- MR-4 on an MS Project file built in the test', () => {
     expect(document.scheduleData.importedTopTaskOutlineLevel).toBe(1)
   })
 
-  // Why: a beta Task's uid is 1 or more (JDG-3564), so a UID 0 task at OutlineLevel 1 cannot be carried as a Task;
-  // the import is refused and the fault names that Task element (JDG-4121, MR-4).
   it(`${MR_4_TWO_KEYS}: a UID 0 task at OutlineLevel 1 is refused, naming its Task element`, () => {
     const text = PROJECT_LIBRE_FILE.replace('<UID>4</UID>', '<UID>0</UID>')
     expect(text).not.toBe(PROJECT_LIBRE_FILE)

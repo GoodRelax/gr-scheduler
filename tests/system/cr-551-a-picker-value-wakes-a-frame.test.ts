@@ -16,7 +16,7 @@ const FT_1_PICKER = '閲覧環境が開いた選ぶ窓（色の入力の色選�
 const PROPERTIES_PANEL = `[data-role="${bare(specTable('T-103').rows.find((one) => one.id === 'U-25')?.by['確定名（英）'] ?? '')}"]`
 // Spec: T-016
 const LINE_ROW = specTable('T-016').rows.find(
-  (row) => bare(row.by['対象'] ?? '') === 'Task' && (row.by['列（`GRS JSON`）'] ?? '').includes('`strokeColor`'),
+  (row) => bare(row.by['対象'] ?? '') === 'Task' && (row.by['列（`GRS JSON`）'] ?? '').includes('`grs.style.stroke.color`'),
 )?.id ?? ''
 
 // Spec: MC-6

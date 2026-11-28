@@ -109,7 +109,6 @@ interface Stage {
   readonly svg: () => string
 }
 
-// Why: the beta zoom is dayWidthPx, zoomX x the width at zoom 1 (MAPPING.md zoomX).
 const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
 
 type Loose = Record<string, unknown>
@@ -117,7 +116,6 @@ type Loose = Record<string, unknown>
 const stageOf = (wish: TaskWish, baseline: BaselineWish | null, over: Readonly<Record<string, unknown>> = {}): Stage => {
   const base = scheduleOf({ tasks: [wish.task], taskShape: wish.shapeKind as never }) as unknown as Loose
   const tasks = (base['tasks'] ?? []) as readonly Loose[]
-  // Why: the alpha taskVisuals row moved under tasks[].grs.style; its milestoneGlyph is milestoneShape, absent when null.
   const withGlyph = (one: Loose): Loose => {
     if (wish.milestoneGlyph == null) return one
     const grs = (one['grs'] ?? {}) as Loose
@@ -131,8 +129,6 @@ const stageOf = (wish: TaskWish, baseline: BaselineWish | null, over: Readonly<R
       : { baselineTasks: [{ uid: 1, start: baseline.start, finish: baseline.finish, milestone: baseline.milestone ?? false }] }),
   } as unknown as ScheduleData
   const groupId = (((base['taskGroups'] ?? []) as readonly Loose[])[0]?.['id'] ?? '') as string
-  // Why: the alpha scrollDate day(1) with the top at the first task group is the beta fixed scrollPosition;
-  // stackDirection down is taskPlacementDirection topToBottom, isBaselineVisible the canvas element.
   const settings = {
     ...SETTINGS_DEFAULTS,
     dayWidthPx: 8 * DAY_WIDTH_AT_ZOOM_ONE,
@@ -311,7 +307,6 @@ describe('CR-860 -- the clauses these cases quote still stand', () => {
     expect(rowText('T-221', 'LF-7')).toContain(LF_7_HEAD)
     expect(rowText('T-221', 'LF-10')).toContain(LF_10_CENTER)
     const at101 = ERD_DETAIL.split(/\r?\n/).find((line) => line.startsWith('| AT-101 |')) ?? ''
-    // Why: TaskVisual.milestoneGlyph is TaskStyle.milestoneShape in beta.
     expect(at101, 'AT-101 is milestoneShape').toContain('`milestoneShape`')
     expect(at101).toContain(AT_101_DEFAULT)
     expect(rowText('T-023d', 'GR-27')).toContain(GR_27_AREA)
@@ -320,8 +315,6 @@ describe('CR-860 -- the clauses these cases quote still stand', () => {
 
   it('the read values are what the cases need: the T-012 spellings, S-43 / S-44 / S-46, the star spelling', () => {
     expect([RECTANGLE, CHEVRON, ARROW]).toEqual(['rectangle', 'chevron', 'arrow'])
-    // Why: a beta milestone holds no taskShape (AT-100 lists 4 values, for a task that is not a milestone); its mark is
-    // milestoneShape (AT-101), so SH-5 prints no value.
     expect(MILESTONE).toBe('\u2014')
     for (const value of [S_43, S_44, S_46]) expect(Number.isFinite(value) && value > 0).toBe(true)
     expect(rowText('T-239', 'IMPS-1881')).toContain(STAR_SPELLING)

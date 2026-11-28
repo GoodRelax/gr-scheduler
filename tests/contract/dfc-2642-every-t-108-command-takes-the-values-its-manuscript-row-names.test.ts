@@ -24,7 +24,6 @@ const T_108_COLUMN_RULES = '文書の列を書く値は、その列（表 T-058 
 const T_108_OPTIONAL_WORD = '省いてよい'
 const PI_20_SHAPE = '命令 1 つが 表 T-108 の形（種類・要る値・持てない値・値の型）に合うかを答える。'
 const PI_20_USE = '`applyCommands` が外れた束を表 T-035 の `AG-9a` の `malformedRequest` で断るのに使う（`FR-028`）'
-// Why: CR-851 reworded AV-4 (the call or the command does not fit the schema); the landed words are quoted.
 const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方・命令の形がスキーマに合わない（`FR-028`）"
 const AG_3_ATOMIC = '途中で 1 つでも拒否されたら全部を元に戻し、半端に適用された文書を残さない'
 const UNIMPLEMENTED_WORD = '⚠️ まだ実装していない —— 受けても断る'
@@ -402,8 +401,6 @@ describe('PI-20 commandShapeFaults, T-108 row by row', () => {
 })
 
 describe('AM-7 applyCommands, T-108 row by row (AG-9a, AG-3, FR-028)', () => {
-  // Why: applyCommands does not take CM-72 alone (JDG-3691; its T-108 row says so), so it is left out of this walk
-  // only; the seat's OK is in the CR-851 apply 3 verdicts.
   const TAKEN_ALONE = IMPLEMENTED.filter((row) => row.id !== 'CM-72')
   it.each(TAKEN_ALONE.map((row) => [row.id, row.name, row] as const))(
     '%s %s (T-108, AV-4): the command its row prints is never refused as malformedRequest',

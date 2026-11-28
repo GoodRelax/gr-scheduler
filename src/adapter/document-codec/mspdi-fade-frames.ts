@@ -4,7 +4,13 @@
 // @purity    pure
 
 import type { MspdiValue, Passthrough, ScheduleData, Task } from '../../entity/document-model/schedule/schedule'
-import { writtenChildren, writtenMspdiElement, type PlacedChild } from './mspdi-child-placement'
+import {
+  isHeldValues,
+  writtenChildren,
+  writtenMspdiElement,
+  type HeldValues,
+  type PlacedChild,
+} from './mspdi-child-placement'
 import {
   PATHS,
   childOf,
@@ -35,8 +41,6 @@ const DEFINITIONS = 'ExtendedAttributes'
 
 const VALUE = 'ExtendedAttribute'
 
-type HeldValues = Readonly<Record<string, MspdiValue>>
-
 /** @purity pure */
 function fadeColumnOf(prefers: string): FadeColumn | null {
   if (prefers === 'startSlopeCalendarDays') return 'startSlopeCalendarDays'
@@ -57,14 +61,9 @@ function isAliasUsable(alias: string): boolean {
 }
 
 /** @purity pure */
-function isHeld(value: MspdiValue | undefined): value is HeldValues {
-  return typeof value === 'object' && !Array.isArray(value)
-}
-
-/** @purity pure */
 function heldItemsOf(value: MspdiValue | undefined): readonly HeldValues[] {
   if (value === undefined) return []
-  return (Array.isArray(value) ? value : [value]).filter(isHeld)
+  return (Array.isArray(value) ? value : [value]).filter(isHeldValues)
 }
 
 /** @purity pure */
@@ -76,7 +75,7 @@ function fieldOf(held: HeldValues, name: string): string | null {
 /** @purity pure */
 function carriedDefinitions(projectPassthrough: Passthrough | undefined): readonly HeldValues[] {
   const collection = projectPassthrough?.[DEFINITIONS]
-  return isHeld(collection) ? heldItemsOf(collection[VALUE]) : []
+  return isHeldValues(collection) ? heldItemsOf(collection[VALUE]) : []
 }
 
 // Why: matched by Alias, not FieldID alone, or the partner's own value in the frame would read as days.
@@ -140,7 +139,7 @@ export function fadeOfPassthrough(
   if (passthrough === undefined || values === undefined || fadeColumns.size === 0) return { ...(passthrough === undefined ? {} : { passthrough }) }
   const found: { -readonly [K in FadeColumn]?: number } = {}
   const kept = (Array.isArray(values) ? values : [values]).map((one: MspdiValue): MspdiValue => {
-    if (!isHeld(one)) return one
+    if (!isHeldValues(one)) return one
     const fieldId = wholeNumberOf(fieldOf(one, 'FieldID'))
     const column = fieldId === null ? undefined : fadeColumns.get(fieldId)
     const days = column === undefined ? null : wholeNumberOf(fieldOf(one, 'Value'))
@@ -235,7 +234,7 @@ export function writtenFadeDefinitions(
   ))
   if (missing.length === 0) return unchanged
   const collection = projectPassthrough?.[DEFINITIONS]
-  if (projectPassthrough === undefined || !isHeld(collection)) {
+  if (projectPassthrough === undefined || !isHeldValues(collection)) {
     // Trap: an empty ExtendedAttributes that arrived is a string here; it is dropped once a frame is claimed.
     const { [DEFINITIONS]: _takenOver, ...rest } = projectPassthrough ?? {}
     const element = writtenMspdiElement(DEFINITIONS, { [VALUE]: missing.map(definitionOfFrame) }, `Project/${DEFINITIONS}`)
@@ -280,7 +279,7 @@ export function writtenFadeValues(task: Task, frames: readonly ClaimedFrame[]): 
   const marked = new Set<string>()
   const kept: MspdiValue[] = []
   for (const one of values === undefined ? [] : Array.isArray(values) ? values : [values]) {
-    if (!isHeld(one) || !isFadeMark(one)) {
+    if (!isHeldValues(one) || !isFadeMark(one)) {
       kept.push(one)
       continue
     }

@@ -139,14 +139,12 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-// Why: the stored ruler font size left the document (JDG-3294): it is derived from the font size preset (medium by default).
 const RULER_FONT = SETTINGS_CONSTANTS.fontSizeStepSizes.M * SETTINGS_DERIVED.rulerFontSizePx.times
 
 // Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels:
 // a zoomX for a wanted judged width is judged * rulerFontSizePx / (S-1 * S-8).
 const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
 
-// Why: the beta day width is 3.75 x the alpha zoomX (MAPPING /documentSettings/zoomX; 3.75 = S-1 x the S-236 drawn ratio).
 const DAY_WIDTH_PX_PER_ZOOM = 3.75
 const dayWidthPxOf = (zoomX: number): number => DAY_WIDTH_PX_PER_ZOOM * zoomX
 
@@ -159,8 +157,6 @@ interface Scene {
   readonly leftEdgeDayOffsetPercent: number
 }
 
-// Why: a beta key without a value is absent (JDG-3309): the alpha nulls are left out, the alpha taskVisuals row of nulls is
-// the theme style of a bar (MAPPING /schedule/taskVisuals), treeState auto writes no showMode, a null color is the theme band.
 function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
   const data = template['scheduleData'] as Record<string, unknown>
@@ -477,7 +473,6 @@ const landingOf = (writes: readonly DocumentCommand[]): Landing => {
   return (writes[0] as unknown as { placement: Landing }).placement
 }
 
-// Why: an absent beta key reads its default (SETTINGS_DEFAULTS), so the defaults with the scene's two values are these two keys.
 const settingsOf = (scene: Scene): DocumentSettings => ({ isTimeOfDayVisible: scene.isTimeOfDayVisible, dayWidthPx: scene.dayWidthPx })
 
 describe('premise: each scene sits on the T-378 row it is named after', () => {
@@ -512,7 +507,6 @@ describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the co
     expect(taskOf(built, SOURCE)).toEqual(before[0])
     const copy = theCopy(before, after)
     expect(groupOf(built, copy.uid), 'CY-6: 0 task groups pulled, the copy sits in the source task group').toBe(TASK_GROUP_A)
-    // Why: beta writes no actual column of an unstarted task (JDG-3309: absent, where alpha wrote null).
     expect({ actualStart: copy.actualStart, stop: copy.stop, actualFinish: copy.actualFinish, resume: copy.resume }).toEqual({
       actualStart: undefined,
       stop: undefined,

@@ -112,7 +112,6 @@ const EMPTY_REPORT: DelayDiagnosticsReport = {
   lateDays: [],
 }
 
-// Why: the beta schema spells a task group id as a lower-case UUID.
 const TASK_GROUP = '5c000000-0000-4000-8000-000000000670'
 
 const plainTask = (uid: number, name: string, extra: Record<string, unknown> = {}) => ({

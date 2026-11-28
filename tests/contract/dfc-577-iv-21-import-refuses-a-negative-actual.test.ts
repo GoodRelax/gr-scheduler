@@ -59,7 +59,6 @@ describe('DFC-577 premise -- the clauses this test is built from', () => {
 
 const TASK_GROUP_ID = '00000000-0000-4000-8000-000000000001'
 
-// Why: every beta Task names its task group and holds its style (AT-61, AT-209).
 const taskOf = (part: Omit<Task, 'grs'>): Task => ({
   ...part,
   grs: { style: blankTaskStyle(part.milestone === true), taskGroupId: TASK_GROUP_ID },
@@ -98,8 +97,6 @@ const verdictOf = (document: Document): ImportVerdict =>
 
 const refusalsOf = (verdict: ImportVerdict) => (verdict.ok ? [] : verdict.refusals)
 
-// Why: alpha wrote these days without a time, which FR-054 read at the working-day edge of their side (IMPS-767);
-// a beta DateTime holds the time, so each day is written at that edge: S-482 on a start side, S-483 on a finish side.
 const startSide = (day: string): string => `${day}T${DEFAULT_CALENDAR_VALUES['S-482']}`
 const finishSide = (day: string): string => `${day}T${DEFAULT_CALENDAR_VALUES['S-483']}`
 

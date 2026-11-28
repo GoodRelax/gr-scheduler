@@ -64,8 +64,6 @@ function cellsOf(table: string, id: string): string {
 }
 
 /** @purity pure */
-// Why: the beta Exception (CR-851): recurrenceKind is type, no carry and no empty list; the ordinal is the
-// array order (JDG-3611), so here it only names the row and the caller puts the row at that place.
 function exceptionRow(part: Partial<Exception> & { ordinal: number }): Exception {
   const { ordinal, ...rest } = part
   return {
@@ -165,8 +163,6 @@ describe('CM-39 / WT-6 / WT-7: the calendar edit stamps the times of the excepti
     expect([timeOf(kept?.fromDate), timeOf(kept?.toDate)]).toEqual(['08:00:00', '17:00:00'])
   })
 
-  // Why: the beta Exception holds no ordinal (JDG-3611): a row is matched by its array place, so the alpha "new
-  // ordinal" is a row at an array place the held list did not have.
   it('CM-39 + WT-6: a row at a new array place is an added row even when an old row held the same day', () => {
     const sameDay = { ...IMPORTED_TASK_GROUP }
     const [kept, written] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [IMPORTED_TASK_GROUP, sameDay])
@@ -236,7 +232,6 @@ describe('DV-8 / EX-12: Task/Duration counts the finish day', () => {
       'Task group',
     )
     if (!result.ok) throw new Error('premise: the date edit was refused')
-    // Why: the alpha carry map is grs.passthrough (MAPPING.md R9).
     const carry = taskOf(result.document, 1).grs.passthrough ?? {}
     expect([carry['Duration'], carry['ManualDuration']]).toEqual(['PT48H0M0S', 'PT48H0M0S'])
   })

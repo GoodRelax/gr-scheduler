@@ -126,8 +126,6 @@ const group = (id: string, order: number, label: string): unknown => ({
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   const project = structuredClone(template.scheduleData.project)
-  // Why: no status date: the CU-1 line runs the height of the Task Group Lanes and
-  // would cross every drag below.
   delete project.statusDate
   const draft = {
     '$schema': template['$schema'],

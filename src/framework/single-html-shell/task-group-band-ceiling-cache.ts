@@ -15,9 +15,8 @@ import {
 /** @purity pure */
 function isSameBandSettings(a: DocumentSettings, b: DocumentSettings): boolean {
   if (a === b) return true
-  // Why: the scroll place moves every task group and every x alike, so no band changes height; a zoom
-  // at the pointer rewrites leftEdgeDayOffsetPercent in its last digits on every notch. Of the vertical
-  // zoom only the ratio moves no band; the shown depth does.
+  // Why: scrollPosition (rewritten on every pointer-zoom notch) moves every band alike, so no height
+  // changes; of verticalZoom only the ratio moves no band, the shown depth does.
   const moveWithoutBand = new Set<string>(['verticalZoom', 'scrollPosition'])
   if (a.verticalZoom?.automaticallyShownDepth !== b.verticalZoom?.automaticallyShownDepth) return false
   const keys = new Set<string>([...Object.keys(a), ...Object.keys(b)])

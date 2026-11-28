@@ -224,7 +224,6 @@ const BASE_DAY = Date.UTC(2026, 2, 1)
 const dateOf = (n: number, close: boolean): string =>
   `${new Date(BASE_DAY + n * 86400000).toISOString().slice(0, 10)}T${close ? '17' : '00'}:00:00`
 
-// Why: beta leaves a null value out (JDG-3309), drops ordinal and an empty list, and writes no carry (MAPPING R1, R9).
 const EVERY_DAY_WORKED = {
   uid: 1,
   name: 'every day worked',
@@ -234,8 +233,6 @@ const EVERY_DAY_WORKED = {
 
 const THEME = { type: 'theme' } as const
 
-// Why: an alpha TaskVisual of nulls is the theme fill and line, 1 px; a milestone takes the diamond, a bar its shape
-// (MAPPING /$defs/TaskVisual; endpointSpan is the beta dumbbell).
 const styleOf = (wish: TaskWish): Loose => {
   const shape = wish.shapeKind === 'endpointSpan' ? 'dumbbell' : (wish.shapeKind ?? 'rectangle')
   return {
@@ -299,8 +296,6 @@ const settingsOf = (over: Loose = {}): DocumentSettings => {
   return out as unknown as DocumentSettings
 }
 
-// Why: the beta keys of the alpha zoomX 8 (3.75 x 8, MAPPING zoomX), scrollDate (a fixed place on the first group),
-// stackDirection down, the three label switches and the display scale percent (/ 100).
 const DAY_WIDTH_PX_PER_ZOOM = 3.75
 const sceneOf = (wish: SceneWish): Scene => {
   const displayScale = wish.displayScale ?? 100

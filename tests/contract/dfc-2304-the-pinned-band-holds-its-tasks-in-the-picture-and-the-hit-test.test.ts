@@ -60,8 +60,6 @@ const TASKS = [
 ]
 const UIDS = [1, 2, 3, 4] as const
 
-// Why: the beta TaskGroup: no nulls, order is siblingIndex, a null color the theme color (MAPPING.md R7),
-// and the alpha 'auto' tree state the automatic show mode.
 const group = (id: string, order: number): unknown => ({
   id,
   name: id,
@@ -94,14 +92,11 @@ interface Scene {
 
 const sceneAt = (scroll: ScrollState): Scene => {
   const base = scheduleOf({ tasks: TASKS })
-  // Why: the alpha taskGroupMembers row is the task's own grs.taskGroupId in beta.
   const schedule = {
     ...base,
     taskGroups: GROUPS.map((id, order) => group(id, order)),
     tasks: (base.tasks ?? []).map((one) => ({ ...one, grs: { ...one.grs, taskGroupId: GROUPS[one.uid - 1] } })),
   } as unknown as ScheduleData
-  // Why: zoomX x the width at zoom 1 is dayWidthPx; the alpha scroll keys are the fixed scrollPosition, its fraction a percent
-  // (MAPPING.md zoomX, scrollDate, scrollTaskGroupFraction); stackDirection down is taskPlacementDirection topToBottom.
   const settings = {
     ...SETTINGS_DEFAULTS,
     dayWidthPx: 8 * dayWidthPxOf({}),

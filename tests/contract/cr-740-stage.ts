@@ -51,13 +51,10 @@ const TEMPLATE = JSON.parse(
 export const GROUPS = [1, 2, 3, 4, 5, 6].map((n) => `4a000000-0000-4000-8000-00000000000${n}`)
 export const ALPHA_UID = 1
 
-// Why: the alpha stage read only the day, its finish day included; beta reads the time, so the plan runs from the
-// working start of its first day to the working end of its last (JDG-3342).
 const day = (d: number, time: string): string => `2026-04-${String(d).padStart(2, '0')}T${time}`
 
 // Why: no actual start, so the task is not started -- FR-043 draws its Actual Dummy and
 // T-023d GA-18 puts its progress marker outside the end grab, the two figures CA-1 (3) names.
-// Why: beta writes no null and no empty list, and the task names its task group in grs.taskGroupId.
 function notStartedTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {
   return {
     uid,
@@ -80,7 +77,6 @@ export function stageDocument(): Document {
     documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
-      // Why: 20 px a day, as the alpha stage drew it (zoomX = 20 / pxPerDayAt1x).
       dayWidthPx: 20,
       taskPlacementDirection: 'topToBottom',
       scrollPosition: {

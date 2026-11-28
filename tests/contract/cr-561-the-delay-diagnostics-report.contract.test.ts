@@ -232,7 +232,6 @@ interface Row {
   readonly tasks: readonly Loose[]
 }
 
-// Why: the beta schema spells a task group id as a UUID; the fixtures name their rows r0, r1 ... and each name maps to one.
 const uuidOfRow = (id: string): string =>
   `00000000-0000-4000-8000-${[...id].map((one) => one.charCodeAt(0).toString(16)).join('').padStart(12, '0')}`
 

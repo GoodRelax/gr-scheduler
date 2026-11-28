@@ -126,15 +126,12 @@ const SEEDS = [
   { name: 'Zeta, the task whose name ends the picture', start: '2026-06-15', finish: '2026-07-03' },
 ]
 
-// Why: the beta keeps the mark flag among the schedule canvas elements; the others stay as the template has them.
 const WITHOUT_THE_MARK = {
   scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
 }
 
-// Why: an alpha zoomX Z is the beta day width Z x S-75 (JDG-3292).
 const dayWidthAt = (zoomX: number): number => zoomX * (SETTINGS_DEFAULTS['dayWidthPx'] as number)
 
-// Why: a document that stores no place holds the automatic scroll position (the alpha scrollDate and task group null).
 const NO_STORED_PLACE = { scrollPosition: { type: 'automatic' } }
 
 function seededDocument(settings: Record<string, unknown> = {}): Record<string, any> {
@@ -375,7 +372,6 @@ function raise(built: Stage, node: FakeElement, type: string, extra: Record<stri
 const PROPERTIES_PANEL = bare(specTable('T-103').rows.find((one) => one.id === 'U-25')?.by['確定名（英）'] ?? '')
 const panelRootOf = (bench: PanelBench): FakeElement => byRole(bench.built.root(), PROPERTIES_PANEL)[0] as FakeElement
 
-// Why: a look given replaces those parts of the blank style (the beta holds the style on the task, AT-209).
 function taskPanel(task: Record<string, unknown> = {}, look: Partial<TaskStyle> | null = null): PanelBench {
   const document = taskGroupDocument([{ id: 'g1', parentId: null }], WITHOUT_THE_MARK)
   document.scheduleData.tasks = [
@@ -512,7 +508,6 @@ describe('D: CV-9 / JDG-397 -- a press on a color swatch lands in the frame its 
     bench.sendHeld(pointerOf('up', at.x, at.y))
     raise(bench.built, swatch, 'click')
     bench.drain()
-    // Why: the beta writes a chosen name as a palette color (R7).
     const style = (bench.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === 1)?.grs.style
     const written = [style?.fill?.color, style?.stroke?.color]
     expect(written, 'the document holds the chosen name').toContainEqual({ type: 'palette', name })

@@ -21,7 +21,6 @@ const SCROLLED_TO = 25
 
 const idOf = (index: number): string => `f0000000-0000-4000-8000-${String(index).padStart(12, '0')}`
 
-// Why: a folded task group is, in beta, a parent whose children wait for a zoom in (alpha collapsed on the parent).
 function documentWith(firstState: 'collapsed' | 'auto') {
   const rows: TaskGroupSeed[] = [
     { id: FIRST, parentId: null },
@@ -29,8 +28,6 @@ function documentWith(firstState: 'collapsed' | 'auto') {
     ...Array.from({ length: TASK_GROUPS - 1 }, (_, index) => ({ id: idOf(index + 1), parentId: null })),
   ]
   return taskGroupDocument(rows, {
-    // Why: alpha drew every placed task group of this two-level tree at its zoom; a beta document without a depth draws
-    // depth 1 only (fix-4 probe), so the 'auto' tree holds the depth its picture drew (automaticallyShownDepth 2).
     ...(firstState === 'auto' ? { verticalZoom: { ratio: 1, automaticallyShownDepth: 2 } } : {}),
     scrollPosition: {
       type: 'fixed',

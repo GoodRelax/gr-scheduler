@@ -156,7 +156,7 @@ describe(`FR-006 -- ${FR_006_SHOWN_FOR}`, () => {
     for (const uid of [PLAIN, MILESTONE]) {
       const shown = rowsOf(panelOf(KINDS, taskItem(uid)))
       const lastThree = shown.slice(-3).map((row) => itemOf(row).columns)
-      expect(lastThree, `task ${uid}`).toEqual([['strokeWidthPx'], ['strokeColor'], ['fillColor']])
+      expect(lastThree, `task ${uid}`).toEqual([['grs.style.stroke.widthPx'], ['grs.style.stroke.color'], ['grs.style.fill.color']])
     }
   })
 })
@@ -289,7 +289,7 @@ const LINES = documentOf({
 
 const dependencyItem = (successorUid: number): ItemRef => ({ kind: 'dependency', successorUid, ordinal: 0 })
 
-const DEPENDENCY_ROWS = T_016.filter((one) => appliesToOf(one) === 'Dependency')
+const DEPENDENCY_ROWS = T_016.filter((one) => appliesToOf(one) === 'PredecessorLink')
 
 describe(`FR-009 -- ${FR_009_ROWS}`, () => {
   it('premise: T-018 has four rows, each with a number and an abbreviation', () => {
@@ -298,7 +298,7 @@ describe(`FR-009 -- ${FR_009_ROWS}`, () => {
       expect(Number.isInteger(number), id).toBe(true)
       expect(abbreviation, id).toMatch(/^[A-Z]{2}$/)
     }
-    expect(DEPENDENCY_ROWS.map((one) => one.columns[0])).toEqual(['linkType', 'linkLag', 'predecessorUid', 'successorUid'])
+    expect(DEPENDENCY_ROWS.map((one) => one.columns[0])).toEqual(['type', 'linkLag', 'predecessorUid', 'successorUid'])
   })
 
   // Spec: IMPS-366
@@ -310,7 +310,7 @@ describe(`FR-009 -- ${FR_009_ROWS}`, () => {
   it.each(LINK_TYPES.map(([id, number, abbreviation], index) => [id, number, abbreviation, index] as const))(
     `${T_018_ABBREVIATION} -- %s: linkType %s shows as %s`,
     (_id, number, abbreviation, index) => {
-      const field = fieldOf(panelOf(LINES, dependencyItem(successorOf(index))), rowOfColumn('linkType'))
+      const field = fieldOf(panelOf(LINES, dependencyItem(successorOf(index))), rowOfColumn('type'))
       expect(field.text).toBe(abbreviation)
       expect(field.text, T_018_NO_NUMBER).not.toBe(String(number))
     },

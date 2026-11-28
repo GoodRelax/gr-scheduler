@@ -19,7 +19,6 @@ import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 // Spec: S-75
-// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const REQUIREMENTS = unbroken(
@@ -119,8 +118,6 @@ const LOWEST = DISPLAY_SCALE_STEPS[0]!
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const stepAfter = (scale: number, by: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + by]!
 
-// Why: a view away from every default -- display scale 1.5, a day twice the zoomX 1 width, and a vertical zoom whose
-// automatically shown depth GRS did not choose (the alpha zoomY 0.5 was the group level of detail, JDG-3293).
 const AWAY_VIEW = {
   displayScaleRatio: 1.5,
   dayWidthPx: 2 * DAY_WIDTH_AT_ZOOM_ONE,

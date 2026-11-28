@@ -98,7 +98,6 @@ describe('the dictionary section wholeScheduleShiftField -- the words JDG-2109 s
 const COUNTED = () =>
   documentOf({
     exceptions: [{ from: '2029-03-06', to: '2029-03-06', working: true, spans: [['09:00', '12:00']] }],
-    // Why: the alpha bench led with a task 'Spare' without dates; a beta Task always holds start and finish (AT-28, AT-29).
     tasks: [
       { uid: 1, name: 'Kickoff', start: '2028-04-04T08:00:00', finish: '2028-04-04T17:00:00' },
       { uid: 2, name: 'Design', start: '2028-04-05T08:00:00', finish: '2028-04-06T17:00:00' },

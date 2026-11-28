@@ -106,7 +106,6 @@ const TEMPLATE = JSON.parse(
 ) as Record<string, any>
 
 // Spec: AT-153
-// Why: the beta TaskGroup.showMode (JDG-3662/3663) speaks about the task group itself; absent reads automatic.
 const SHOW_MODES = ['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn'] as const
 type ShowMode = (typeof SHOW_MODES)[number]
 
@@ -137,7 +136,6 @@ describe('CR-404 / CR-570 -- the manuscript these cases are driven by', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  // Why: the beta showModeStateMachine (JDG-3663) names its events by what they do; the head buttons press the root.
   it('table T-328 names the entrances this file presses as the sources of its events', () => {
     const eventLines = TASK_GROUP_TREE_SECTION.split('\n').filter((one) => one.startsWith('| `taskGroupTree/') && one.includes('| 入力'))
     const sourceOf = (event: string): string => {
@@ -153,13 +151,11 @@ describe('CR-404 / CR-570 -- the manuscript these cases are driven by', () => {
     expect(sourceOf('collapseBelowPressed')).toContain('HF-12')
     expect(sourceOf('expandOneLevelPressed')).toContain('HF-16')
     expect(sourceOf('fitPressed')).toContain('FR-055')
-    // Why: JDG-3663: a vertical zoom-out writes no show mode, so SK-16c sources no event; only the zoom-in does.
     expect(sourceOf('verticalZoomInRequested')).toContain('SK-16a')
     expect(eventLines.filter((one) => one.includes('SK-16c'))).toEqual([])
     expect(new Set([OPEN_ONE_LEVEL, OPEN_ALL_BELOW, HEAD_OPEN_EVERY_TASK_GROUP, HIDE, FOLD_BELOW, HEAD_FOLD_EVERY_TASK_GROUP, HEAD_OPEN_ONE_LEVEL]).size).toBe(7)
   })
 
-  // Why: JDG-3662/3663: AT-153 is TaskGroup.showMode, four values, absent reads automatic; JDG-3664: the root holds no value.
   it('AT-153 is TaskGroup.showMode: four values, optional, default automatic; no level zero value is stored', () => {
     const erd = JSON.parse(
       readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'erd.json'), 'utf8'),
@@ -203,8 +199,6 @@ const named = (ids: readonly string[]): string[] => ids.map((id) => NAMES[id] ??
 const ALL = TREE.map((one) => one.id)
 const subtreeOf = (id: string): string[] => [id, ...TREE.filter((one) => one.parentId === id).flatMap((one) => subtreeOf(one.id))]
 
-// Why: the alpha zoomY below 1 was a depth ladder; beta stores the depth itself (CR-851 5.1, JDG-3666): alpha 1.2 is
-// depth 5, 0.8 depth 4, 0.6 depth 3, 0.4 depth 2, 0.25 depth 1. Alpha expanded G is beta shown on each child of G.
 interface Fixture {
   readonly depth: number
   readonly ratio?: number
@@ -423,7 +417,6 @@ describe('FR-018 table T-329 -- a task group shown by hand, the path to it, and 
     expect(drawn).toContain('Z')
   })
 
-  // Why: retired by JDG-3663 (CR-851): beta has no temporarilyExpanded; [v] and [vv] both write shown, so no second value to compare.
 
   it('TD-1 .. TD-3 beat TD-6 .. TD-7: an ancestor hidden until zoom-in, a hidden ancestor and a hidden top level win', () => {
     const depth = 4
@@ -437,7 +430,6 @@ describe('FR-018 table T-329 -- a task group shown by hand, the path to it, and 
     const rFolded = named(layoutOf(smallDocument({ depth, shown: [G1], hiddenUntilZoomIn: [C1, C2] })))
     expect(rFolded).not.toContain('C1')
     expect(rFolded).not.toContain('G1')
-    // Why: JDG-3664: no level zero; the head [^^] carries it by hiding every top-level task group until zoom-in.
     expect(layoutOf(smallDocument({ depth, shown: [C1, C2], hiddenUntilZoomIn: [A, Z] }))).toEqual([])
   })
 
@@ -571,7 +563,6 @@ describe('HF-13 -- [v] is drawn armed exactly when pressing it does something', 
     expect(built.drawn()).not.toContain(C1)
   })
 
-  // Why: retired by JDG-3663 (CR-851): no temporarilyExpanded, and a vertical zoom-out writes no show mode to compare against.
 
   it('all direct children drawn by the depth rule and none hidden -> thin, RS-30 carried unseen (CR-712), no write', () => {
     const built = stage(smallDocument({ depth: 5 }))
@@ -679,9 +670,7 @@ describe('HF-2 / HF-10 -- [vv] writes shown below the pressed target', () => {
     expect(built.modes(), UN_14_ONE_PRESS_ONE_STEP).toEqual(before)
   })
 
-  // Why: retired by JDG-3664 (CR-851): the root holds no value, so there is no folded level zero for head [vv] to open.
 
-  // Why: retired by JDG-3663 (CR-851): no temporarilyExpanded; [vv] writes shown, which a vertical zoom-out leaves alone.
 })
 
 describe('HF-3 / HF-11 / HF-12 -- [^], [^^] and head [^^] fold what is below', () => {
@@ -722,7 +711,6 @@ describe('HF-3 / HF-11 / HF-12 -- [^], [^^] and head [^^] fold what is below', (
     expect(built.modeOf(G1)).toBe('hiddenUntilZoomIn')
   })
 
-  // Why: JDG-3664: no level zero; head [^^] presses the root, so the top level is folded with the rest in the one step.
   it(`${UN_14_ONE_PRESS_ONE_STEP} -- head [^^] folds every task group but hidden, the top level included, in one step`, () => {
     const built = stage(smallDocument(OPENED))
     const before = built.modes()
@@ -738,7 +726,6 @@ describe('HF-3 / HF-11 / HF-12 -- [^], [^^] and head [^^] fold what is below', (
 })
 
 describe('HF-8 / FR-031 / UN-17 -- fit returns every value but hidden to automatic', () => {
-  // Why: retired by JDG-3691 (CR-851): CM-72 is a part of the one Fit command, so the alpha two writes with CM-72 / setLevelZeroTreeState are gone.
 
   // Spec: IMPS-219
   it(`${HF_8_BY_T_328} -- after F every value but hidden is automatic; one Ctrl+Z restores them while the zoom stays new`, () => {
@@ -754,11 +741,8 @@ describe('HF-8 / FR-031 / UN-17 -- fit returns every value but hidden to automat
     expect(JSON.stringify(built.zoom()), 'UN-8: the zoom stays new').toBe(fittedZoom)
   })
 
-  // Why: retired by JDG-3664 (CR-851): the root holds no value, so F has no folded level zero to open.
 
-  // Why: retired by JDG-3691 (CR-851): CM-72 is not offered alone; the Fit case above asserts its values.
 
-  // Why: retired by JDG-3663 (CR-851): the alpha setTaskGroupTreeState payload is gone; the presses above assert each show-mode write.
 })
 
 describe('HF-16 -- head [v] shows the top level and writes nothing below it', () => {
@@ -831,7 +815,6 @@ describe(`FR-018 -- ${FR_018_ONLY_T_328}`, () => {
     expect(built.modes()).toEqual(before)
   })
 
-  // Why: JDG-3684: the command carries the new task group's show mode; absent reads automatic (the screen's HF-14 writes shown).
   it('createTaskGroup with no show mode adds an automatic task group (CM-26, AT-153), and the others keep theirs', () => {
     const doc = smallDocument({ depth: 4, shown: [C1, C2] })
     const fresh = 'bbbbbbbb-0000-4000-8000-000000000001'
@@ -856,7 +839,6 @@ describe(`FR-018 -- ${FR_018_ONLY_T_328}`, () => {
     expect(named(groups.filter((one: any) => one.showMode === 'shown').map((one: any) => one.id)).sort()).toEqual(['C1', 'C2', 'G1'])
   })
 
-  // Why: only the originals are asserted here; a copy takes the command's root value and its sources' values (JDG-3684).
   it('a pasted subtree leaves the values of the originals alone', () => {
     const doc = smallDocument({ depth: 4, shown: [C1, C2, G1] })
     const newIds: Record<string, string> = {}
@@ -878,7 +860,6 @@ describe(`FR-018 -- ${FR_018_ONLY_T_328}`, () => {
 })
 
 describe('AT-153 -- saved in the document, optional in the schema, not exported', () => {
-  // Why: JDG-3684 / the beta schema: showMode may be left out (it reads automatic); a null, an unknown value and an extra column are refused.
   it('the schema takes a TaskGroup with each show mode or none, and rejects a null one, an unknown value and a column it does not define', () => {
     const taskGroup = smallDocument({ depth: 5 }).scheduleData.taskGroups[0]
     expect(validateEntity('TaskGroup', taskGroup).valid).toBe(true)
@@ -935,8 +916,6 @@ describe(`FR-016 -- ${FR_016_TALLEST_AMONG_DRAWN}`, () => {
     } as any)
   }
 
-  // Why: alpha's parent state of the dense task group is beta's show mode on it and its siblings (shown on each child, JDG-3663);
-  // depth 3 keeps the depth-4 dense task group out of the automatic picture, as the alpha zoom below the depth-4 threshold did.
   function deepDenseDocument(childMode: 'automatic' | 'shown'): Record<string, any> {
     const doc = structuredClone(TEMPLATE)
     const groups = doc.scheduleData.taskGroups

@@ -81,8 +81,6 @@ const commandKindOf = (commandRow: string): string => {
   if (named === '') throw new Error(`table T-108 row ${commandRow} names no command`)
   return named
 }
-// Why: setZoom and setScrollPosition are folded into CM-111 (editDocumentSettings, CR-851);
-// a zoom write sets dayWidthPx and verticalZoom, a scroll write sets scrollPosition.
 const EDIT_SETTINGS = commandKindOf('CM-111')
 const SET_ZOOM: readonly string[] = ['dayWidthPx', 'verticalZoom']
 const SET_SCROLL: readonly string[] = ['scrollPosition']
@@ -134,7 +132,6 @@ const TEMPLATE_SETTINGS: Loose = { ...SETTINGS_DEFAULTS, ...TEMPLATE.documentSet
 
 const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
 
-// Why: the beta task style a task with only a shape of its own is read with (converter R7 / IV-23).
 const RECTANGLE_STYLE = {
   taskShape: 'rectangle',
   fill: { color: { type: 'theme' }, opacityPercent: 100 },
@@ -241,7 +238,6 @@ const TEMPLATE_PLACE: Loose = {
   },
 }
 
-// Why: the stored place of a settings value (S-77, S-78, S-176 live under scrollPosition in beta); absent reads as automatic.
 const placeIn = (settings: Loose): Loose => (settings['scrollPosition'] ?? {}) as Loose
 
 // Why: the template stores nothing, yet its picture is drawn at OP-10's place.
@@ -328,7 +324,6 @@ describe('DFC-1230 -- the manuscript these cases are driven by', () => {
     ] as const) {
       expect(flat(cell), clause).toContain(flat(clause))
     }
-    // Why: the alpha keys are renamed under scrollPosition in beta.
     expect(S_77).toContain('`scrollPosition.leftEdgeDay`')
     expect(S_78).toContain('`scrollPosition.topEdgeTaskGroupId`')
     expect(S_176).toContain('`scrollPosition.topEdgeTaskGroupOffsetPercent`')

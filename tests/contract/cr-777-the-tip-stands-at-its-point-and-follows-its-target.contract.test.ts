@@ -71,7 +71,6 @@ describe(`FR-019 / LF-15: ${TWO_KINDS} -- the free point`, () => {
 
   it('the height is the band top plus the band height times the fraction: 0, a quarter and 1', () => {
     for (const fraction of [0, 0.25, 1]) {
-      // Why: the stored height is the fraction in percent (MAPPING anchorBandFraction, x 100).
       const built = stage(documentWith([commentRow({ leaderTarget: freePoint(april(15, '12:00:00'), FREE_ROW, fraction * 100) })]))
       const band = bandOf(built.loop, FREE_ROW)
       expect(tipOf(built.loop).y, `fraction ${fraction}`).toBeCloseTo(band.y + band.height * fraction, 3)
@@ -218,7 +217,6 @@ describe(`FR-019: ${DRAW_TIME}`, () => {
   it('moving the task writes no comment column and the redrawn tip stands on the moved bar', () => {
     const before = stage(documentWith([snapped()]))
     const document = before.loop.document()
-    // Why: setTaskPlanDates is folded into editTask set.start / set.finish (JDG-3267).
     const result = editDocument(
       document,
       { type: 'editTask', taskUid: BAR_UID, set: { start: april(12, '00:00:00'), finish: april(16, '17:00:00') } },
@@ -261,22 +259,17 @@ describe(`FR-019: ${DRAW_TIME}`, () => {
   })
 
   it(`${BROKEN_SET} -- a target without a figure and a point`, () => {
-    // Why: alpha drew a broken set at the row's own free columns; a beta snapped row holds no free point (ET-22,
-    // JDG-3547), so a target the frame cannot find draws no comment box, and the document still is not rewritten.
     const lone = stage(documentWith([commentRow({ leaderTarget: { type: 'task', taskUid: BAR_UID } })]))
     expect(commentDrawn(lone.loop)).toBeNull()
     expect(leaderOf(commentStored(lone.loop))['taskUid'], 'the document was rewritten').toBe(BAR_UID)
   })
 
-  // Why: retired by JDG-3547 (CR-851): 'two targets at once' has no beta form; the leaderTarget type key picks one.
 })
 
 describe(`LF-15: ${GROUP_LINE} -- the tip of a snapped box is drawn from the figure each frame`, () => {
   it('the free columns of a snapped box are not what is drawn', () => {
     const built = stage(
       documentWith([
-        // Why: the alpha free columns (28 April, Task 3's band) beside the snap have no beta home (ET-22): the row
-        // holds the snap alone, and the tip is still read from the figure.
         commentRow({ leaderTarget: { type: 'task', taskUid: MILESTONE_UID, snapPart: 'milestoneMark', snapPoint: 'leftMiddle' } }),
       ]),
     )

@@ -38,8 +38,6 @@ const PULL = { dx: 60, dy: 20 }
 
 const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
 
-// Why: every tip column FR-019 names (AT-113, AT-114, AT-163 .. AT-167); the beta holds them all in leaderTarget, and a
-// body pull must leave all of them as they were.
 const tipColumnsOf = (built: Stage) => {
   const row = commentStored(built.loop)
   return { leaderTarget: row.leaderTarget }
@@ -69,7 +67,7 @@ describe('DFC-2910 -- the clauses these cases hold are the manuscript words', ()
   })
 })
 
-describe('GR-14 / CM-51: a pull on the body moves only the box', () => {
+describe('GR-14 / CM-109: a pull on the body moves only the box', () => {
   const pulledBody = (part: Record<string, unknown> = {}) => {
     const built = stage(documentWith([commentRow({ bodyOffsetPx: START_OFFSET, ...part })]))
     const tipBefore = tipOf(built.loop)
@@ -85,7 +83,7 @@ describe('GR-14 / CM-51: a pull on the body moves only the box', () => {
     expect(tipColumnsOf(built)).toEqual(columnsBefore)
   })
 
-  it('GR-14 / CM-51: the new offset is the offset at press plus the amount pulled', () => {
+  it('GR-14 / CM-109: the new offset is the offset at press plus the amount pulled', () => {
     const { built } = pulledBody()
     expect(commentStored(built.loop).bodyOffsetPx).toEqual({ dx: START_OFFSET.dx + PULL.dx, dy: START_OFFSET.dy + PULL.dy })
   })
@@ -109,7 +107,7 @@ describe('GR-14 / CM-51: a pull on the body moves only the box', () => {
     expect(tipColumnsOf(built)).toEqual(columnsBefore)
   })
 
-  it('GR-14 / CM-51: one undo brings back the offset written by the body pull', () => {
+  it('GR-14 / CM-109: one undo brings back the offset written by the body pull', () => {
     const { built } = pulledBody()
     undo(built)
     expect(commentStored(built.loop).bodyOffsetPx).toEqual(START_OFFSET)
@@ -117,7 +115,7 @@ describe('GR-14 / CM-51: a pull on the body moves only the box', () => {
 })
 
 describe('GR-14 / S-291: a pull on the leader line moves only the box', () => {
-  it('GR-14 / S-291 / CM-51: pulling the leader middle keeps every tip column and adds the pull to the offset', () => {
+  it('GR-14 / S-291 / CM-109: pulling the leader middle keeps every tip column and adds the pull to the offset', () => {
     const built = stage(documentWith([commentRow({ bodyOffsetPx: START_OFFSET })]))
     const columnsBefore = tipColumnsOf(built)
     const tipBefore = tipOf(built.loop)

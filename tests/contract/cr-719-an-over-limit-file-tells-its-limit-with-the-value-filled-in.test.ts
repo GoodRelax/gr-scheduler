@@ -53,13 +53,10 @@ const BEYOND = [
     row: 'RS-80',
     file: (): string =>
       grsJsonOf(LIMITS.depth + 1, (task, index) => {
-        // Why: beta writes no null -- the top task holds no parentTaskUid key.
         if (index === 0) delete task['parentTaskUid']
         else task['parentTaskUid'] = index
       }),
   },
-  // Why: retired by JDG-3807 (CR-851): the frozen schema requires Task.start, so a GRS JSON file without it is a
-  // Why: schemaViolation before RS-81; an MSPDI Task without Start is carried back, not a Task (mspdi-codec.ts:612, alpha too).
 ] as const
 
 describe(`opening a file past a limit -- ${FR_023_NO_PARTIAL_APPLY}`, () => {

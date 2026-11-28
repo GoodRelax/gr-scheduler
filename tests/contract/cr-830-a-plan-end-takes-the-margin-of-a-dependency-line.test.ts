@@ -76,7 +76,6 @@ const linkTo = (predecessorUid: number): unknown => ({
   type: 1,
 })
 
-// Why: the third argument is the alpha zoomX; beta draws a day dayWidthPx wide, 3.75 px at the alpha zoom 1.
 const stageOf = (tasks: readonly Task[], isTwoRows: boolean, dayWidthRatio: number): Stage => {
   const base = scheduleOf({ tasks, taskShape: 'rectangle' }) as unknown as Record<string, unknown>
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
@@ -92,7 +91,6 @@ const stageOf = (tasks: readonly Task[], isTwoRows: boolean, dayWidthRatio: numb
         }
       : base
   ) as unknown as ScheduleData
-  // Why: the left edge stays on day 1 as the alpha scrollDate put it; beta holds the left edge only in a fixed scroll position.
   const settings = {
     ...SETTINGS_DEFAULTS,
     dayWidthPx: 3.75 * dayWidthRatio,

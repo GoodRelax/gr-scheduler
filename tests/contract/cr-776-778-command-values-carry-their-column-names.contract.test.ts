@@ -19,7 +19,6 @@ const PUBLISHED = readJson('published-entries.json')
 const MACHINES = readStateMachineView()
 
 // Spec: T-058
-// Why: a beta column may hold its own columns (Task.grs.taskGroupId, CR-851); every level is a row of T-058.
 const AT_NAMES = new Map<string, string>()
 const collectColumns = (columns: readonly any[]): void => {
   for (const column of columns) {
@@ -43,8 +42,6 @@ const NOT_RENAMED = new Set([
   'CM-46.commentBoxId',
   'CM-52.highlightBoxId',
   'CM-39.workingDayTypes',
-  // Why: setCommentBoxBodyOffsetPx's dx / dy and the AnnotationAnchor shape are gone in beta: setCommentBoxBodyOffsetPx is folded into editCommentBox
-  // set.bodyOffsetPx (JDG-3267) and the anchor is the stored leaderTarget itself (ET-22), so no exception is left there.
 ])
 
 interface CommandValue {
@@ -70,8 +67,6 @@ describe('CR-776 -- the manuscript: a value that writes one column carries that 
   const oneColumn = values.filter((v) => typeof v.column === 'string')
 
   it('the manuscripts are read: every single-column value points at a row the sources hold', () => {
-    // Why: beta folds the one-column setters into nine edit commands (93 -> 49 commands, JDG-3267), whose set keys are
-    // the column names themselves; the named commands keep 40 single-column values.
     expect(oneColumn.length).toBeGreaterThanOrEqual(40)
     for (const value of oneColumn) {
       expect(columnNameOf(value.column as string), `${value.where}.${value.name} points at ${String(value.column)}`).toBeDefined()
@@ -102,11 +97,6 @@ describe('CR-776 -- the manuscript: a value that writes one column carries that 
   })
 
   it('CR-776 section 2: the 19 renamed values carry their new names and point at the named column', () => {
-    // Why: the beta carrier of each value. A folded setter lives on as a set key of its edit command (CM-104..CM-112,
-    // JDG-3267), and the column is named as beta names it (MAPPING / renames.tsv: fadeInDays -> startSlopeCalendarDays,
-    // milestoneGlyph -> milestoneShape, stackDirection -> taskPlacementDirection, fontSizeStep -> fontSizePreset,
-    // displayScale -> displayScaleRatio, displayTimeZones -> additionalTimeZones, the tolerance in working days,
-    // themeHue moved to the settings S-73). HighlightRange is unwrapped into CM-52 (firstDay / lastDay).
     const renamed: [string, string, string, string][] = [
       ['CM-104', 'date', 'statusDate', 'AT-13'],
       ['CM-111', 'hue', 'themeHue', 'S-73'],
@@ -172,7 +162,6 @@ const documentOf = (bench: ShellBench): any => bench.loop.document()
 const groupName = (bench: ShellBench): unknown => documentOf(bench).scheduleData.taskGroups.find((g: any) => g.id === 'g1').name
 const fadeIn = (bench: ShellBench): unknown => documentOf(bench).scheduleData.tasks.find((t: any) => t.uid === 1).grs.startSlopeCalendarDays
 
-// Why: the beta carriers of the alpha setters (JDG-3267): each sample sends its edit command with the value under set.
 interface Sample {
   readonly title: string
   readonly type: string
@@ -181,7 +170,6 @@ interface Sample {
   readonly oldName: string
   readonly value: unknown
   readonly read: (bench: ShellBench) => unknown
-  // Why: where the key sits inside set; the slope days sit under grs (JDG-3732).
   readonly setOf?: (name: string, value: unknown) => Record<string, unknown>
 }
 
@@ -191,10 +179,8 @@ const setWith = (sample: Sample, name: string): Record<string, unknown> =>
 const SAMPLES: Sample[] = [
   { title: 'editTaskGroup set.name (was setTaskGroupName label) -> AT-53', type: 'editTaskGroup', target: { taskGroupId: 'g1' }, newName: 'name', oldName: 'label', value: 'Renamed group', read: groupName },
   { title: 'editProject set.statusDate (was setStatusDate date) -> AT-13', type: 'editProject', target: {}, newName: 'statusDate', oldName: 'date', value: '2026-04-08T00:00:00', read: (b) => documentOf(b).scheduleData.project.statusDate },
-  // Why: the beta hue is a T-305 name (JDG-3541); green stands for an angle the template does not hold.
   { title: 'editDocumentSettings set.themeHue (was setThemeHue hue) -> S-73', type: 'editDocumentSettings', target: {}, newName: 'themeHue', oldName: 'hue', value: 'green', read: (b) => documentOf(b).documentSettings.themeHue },
   { title: 'editTask set.grs.startSlopeCalendarDays (was setTaskFadeInDays days) -> AT-40', type: 'editTask', target: { taskUid: 1 }, newName: 'startSlopeCalendarDays', oldName: 'days', value: 2, read: fadeIn, setOf: (key, value) => ({ grs: { [key]: value } }) },
-  // Why: the display scale 125 percent is the ratio 1.25 (MAPPING displayScale).
   { title: 'editDocumentSettings set.displayScaleRatio (was setDisplayScale scale) -> S-234', type: 'editDocumentSettings', target: {}, newName: 'displayScaleRatio', oldName: 'scale', value: 1.25, read: (b) => documentOf(b).documentSettings.displayScaleRatio },
 ]
 

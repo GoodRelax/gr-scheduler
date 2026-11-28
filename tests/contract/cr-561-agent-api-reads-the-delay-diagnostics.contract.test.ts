@@ -52,7 +52,6 @@ type Loose = Record<string, unknown>
 const S = (day: number): string => `2026-04-${String(day).padStart(2, '0')}T08:00:00`
 const F = (day: number): string => `2026-04-${String(day).padStart(2, '0')}T17:00:00`
 
-// Why: the beta schema spells a task group id as a UUID (Uuid).
 const R0 = '00000000-0000-4000-8000-0000000000a0'
 const R1 = '00000000-0000-4000-8000-0000000000a1'
 

@@ -132,8 +132,6 @@ const EMPHASIZED_WIDTH = (displayScale = 100): number => LINE_WIDTH(displayScale
 const PLAN_OUTLINE_WIDTH = (displayScale = 100): number => T201('S-39') * ratioAt(displayScale)
 // Spec: SL-8, S-447
 const OUTLINE_WIDTH = (displayScale = 100): number => PLAN_OUTLINE_WIDTH(displayScale) + T206('S-447')
-// Why: beta draws a plan outline at its widthPx (the blank style's 1 px, S-39) x displayScaleRatio, with no S-236
-// factor (JDG-3277, JDG-3308); the S-447 note above still works the alpha ratio out (spec text pending).
 const DRAWN_OUTLINE_WIDTH = (displayScale = 100): number => (T201('S-39') * displayScale) / 100 + T206('S-447')
 
 const PLAN_VISIBLE = keyOf('T-202', 'S-227')
@@ -157,12 +155,9 @@ type Environment = Parameters<typeof regionsFromScreen>[0]
 type ViewerArgument = Parameters<typeof svgFromSchedule>[7]
 type ShapeKind = 'rectangle' | 'chevron' | 'milestone' | 'arrow' | 'endpointSpan'
 
-// Why: alpha's shapeKind in beta: a bar shape is taskShape with endpointSpan spelled dumbbell; a
-// milestone keeps the milestone shape of its kind.
 const taskShapeOf = (shape: ShapeKind): 'rectangle' | 'chevron' | 'arrow' | 'dumbbell' =>
   shape === 'endpointSpan' ? 'dumbbell' : shape === 'milestone' ? 'rectangle' : shape
 
-// Why: the T-202 keys name a nested setting with dots ('scheduleCanvasElements.isPlanBarVisible').
 const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const [dotted, value] of Object.entries(flat)) {
@@ -177,7 +172,6 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
   return out
 }
 
-// Why: beta's S-234 is the ratio itself (displayScaleRatio); the cases count the display scale in percent.
 const displayScaleRatioOf = (percent: number): number => percent / 100
 type Theme = 'light' | 'dark'
 
@@ -202,7 +196,6 @@ interface TaskWish {
   readonly actual?: readonly [number, number]
 }
 
-// Why: the beta shape: an absent value is no key (JDG-3309), links are predecessorLinks with type.
 const taskOf = (wish: TaskWish): Loose => ({
   uid: wish.uid,
   name: `t${wish.uid}`,
@@ -241,7 +234,6 @@ const WITH_ACTUALS: readonly TaskWish[] = [
 const LINE_1_2 = selectionWith(emptySelection(), { kind: 'dependency', successorUid: 2, ordinal: 0 })
 
 const svgOf = (wish: SceneWish, picture: 'screen' | 'export' = 'screen', theme: Theme = 'light'): string => {
-  // Why: the beta shape (scheduleData the task group on the task its style).
   const tasks = (wish.tasks ?? PAIR).map(taskOf).map((task, at) => {
     const isMilestone = task['milestone'] === true
     const style = isMilestone
@@ -258,7 +250,6 @@ const svgOf = (wish: SceneWish, picture: 'screen' | 'export' = 'screen', theme: 
     tasks,
     taskGroups: ['a', 'b'].map((id, siblingIndex) => ({ id, siblingIndex, name: id, showMode: 'automatic' })),
   } as unknown as Schedule
-  // Why: scrollDate / zoomX 1 are scrollPosition and dayWidthPx at the 1x day width.
   const settings = nestedOf({
     ...SETTINGS_DEFAULTS,
     scrollPosition: {
@@ -574,8 +565,6 @@ const MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: fals
 const pointerAt = (phase: PointerInput['phase'], x: number, y: number): PointerInput =>
   ({ kind: 'pointer', phase, button: 'left', x, y, modifiers: MODS, clickCount: 1 }) as unknown as PointerInput
 
-// Why: the beta shape; an empty list is no key (JDG-3309), scroll / zoomX 4 / zoomY are scrollPosition, dayWidthPx at
-// 4 times the 1x day width and verticalZoom.ratio, and level zero has no show state.
 const shellDocument = (): Document => {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {

@@ -213,7 +213,6 @@ describe('PTL-11 -- Delete on picked arrows unlinks their children', () => {
     ])
   })
 
-  // Why: a beta Task with no parent task holds no parentTaskUid (JDG-3309: no null).
   const withoutParent = (one: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => {
     const { parentTaskUid: _parent, ...rest } = one
     return rest

@@ -57,11 +57,10 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
     expect(target['highlightBoxId']).toBeUndefined()
     expect(tipOf(built.loop).x).toBeCloseTo(corner.at.x, 3)
     expect(tipOf(built.loop).y).toBeCloseTo(corner.at.y, 3)
-    // Why: retired by JDG-3547 (CR-851): a task target holds no fallback point, so the free columns at the snapped point are not written.
     for (const key of ['taskGroupId', 'dateTime', 'taskGroupTopOffsetPercent']) expect(target[key], key).toBeUndefined()
   })
 
-  it('the box stays where it stood on the screen (CM-51), and one undo restores both columns sets', () => {
+  it('the box stays where it stood on the screen (CM-109), and one undo restores both columns sets', () => {
     const { built, corner } = cornerOfBar()
     const before = structuredClone(built.loop.document().scheduleData.commentBoxes)
     const bodyBefore = commentDrawn(built.loop)!.body
@@ -69,7 +68,7 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
     const bodyAfter = commentDrawn(built.loop)!.body
     expect(bodyAfter.x).toBeCloseTo(bodyBefore.x, 1)
     expect(bodyAfter.y).toBeCloseTo(bodyBefore.y, 1)
-    expect(commentStored(built.loop).bodyOffsetPx, 'CM-51 was not written').not.toEqual({ dx: 60, dy: -60 })
+    expect(commentStored(built.loop).bodyOffsetPx, 'CM-109 was not written').not.toEqual({ dx: 60, dy: -60 })
     undo(built)
     expect(built.loop.document().scheduleData.commentBoxes).toEqual(before)
   })
@@ -106,7 +105,6 @@ describe(`GR-14: ${FREE_POINT} / ${NO_CENTERING}`, () => {
     expect([target['taskUid'], target['snapPart'], target['highlightBoxId'], target['snapPoint']]).toEqual([undefined, undefined, undefined, undefined])
     expect(target['taskGroupId']).toBe(FREE_ROW)
     expect(Math.abs(minutesOf(target['dateTime']) - minutesOf(april(27, '06:00:00')))).toBeLessThanOrEqual(2)
-    // Why: the band fraction 0.3 is the stored percent 30 (MAPPING anchorBandFraction, x 100).
     expect(((target['taskGroupTopOffsetPercent'] as number | undefined) ?? Number.NaN) / 100).toBeCloseTo(0.3, 2)
     expect(tipOf(built.loop).x).toBeCloseTo(to.x, 0)
     expect(tipOf(built.loop).y).toBeCloseTo(to.y, 0)

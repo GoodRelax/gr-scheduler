@@ -92,7 +92,6 @@ const START = templateDocument()
 const FIRST_GROUP_ID = (START.scheduleData.taskGroups ?? [])[0]?.id ?? ''
 const FIRST_TASK_UID = (START.scheduleData.tasks ?? [])[0]?.uid ?? 0
 
-// Why: a key of table T-202 is a dotted path into the settings (`scheduleCanvasElements.isPlanBarVisible`).
 const settingOf = (document: Document, key: string): unknown =>
   key
     .split('.')
@@ -239,7 +238,6 @@ const KEYED_CASES: readonly OutsideCase[] = [
     commandRow: 'CM-111',
     settingRows: ['S-75', 'S-76'],
     keys: ['dayWidthPx', 'verticalZoom.ratio'],
-    // Why: the alpha zoom 3 (S-75 x 3.75 px, S-76 ratio 3), so the write changes the template's 1x.
     expected: [11.25, 3],
     command: {
       type: commandKindOf('CM-111'),
@@ -275,8 +273,6 @@ const KEYED_CASES: readonly OutsideCase[] = [
     } as unknown as DocumentCommand,
     before: [],
   },
-  // Why: the alpha fit command that carried its zoom and place folded into editDocumentSettings
-  // (commands-map: fitScheduleToScreen -> set dayWidthPx, verticalZoom ratio, scrollPosition).
   {
     undoRow: 'UN-8',
     commandRow: 'CM-111',
@@ -339,8 +335,6 @@ describe('表 T-027 -- the 対象外 half, and this file covering all of it', ()
     expect(T_202_BOOLEAN_ROWS.length).toBeGreaterThan(0)
     expect(UN_7_CASES).toHaveLength(T_202_BOOLEAN_ROWS.length)
     // Why: CR-710 added the two time zone rows S-574 / S-575 to UN-13 (FR-156); S-576 is a boolean row (UN-7).
-    // Why: CR-851 made T-202 the beta documentSettings: S-73 themeHue and S-487 came in, and the object rows
-    // S-625..S-627, S-632, S-633 (viewTimeZone parts, fitDayRange, scheduleCanvasElements, delayDiagnosisSettings).
     expect([...T_202_OTHER_ROWS].sort()).toEqual(
       ['S-2', 'S-234', 'S-3', 'S-487', 'S-518', 'S-519', 'S-574', 'S-575', 'S-58', 'S-625', 'S-626', 'S-627', 'S-632', 'S-633', 'S-70', 'S-73'],
     )
@@ -501,7 +495,6 @@ describe('表 T-027 UN-9 / UN-10 / UN-11 -- outside the document, not merely out
     for (const word of ['選択', '表示言語', '構え']) {
       expect(duties.filter((duty) => duty.includes(word)), word).toHaveLength(0)
     }
-    // Why: a beta T-108 row folds several alpha rows, so its owner cell may name several owners; each one is read.
     const owners = specTable('T-108').rows.flatMap((row) => bareAll(row.by['正'] ?? ''))
     expect(owners).not.toContain('FR-038')
   })

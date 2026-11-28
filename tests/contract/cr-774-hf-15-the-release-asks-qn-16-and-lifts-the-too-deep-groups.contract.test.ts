@@ -228,7 +228,6 @@ describe('HF-15 / QN-16 -- Yes (proceed) moves the group and lifts the too-deep 
     expect(childrenIn(after, 'S1')).toEqual(['S2'])
     expect(childrenIn(after, 'S2')).toEqual(['S3', 'S4'])
     expect(deepestIn(after)).toBe(S_125)
-    // Why: the membership row is the task's own grs.taskGroupId in beta (JDG-3614).
     const membersOf = (tasks: typeof before.tasks) => (tasks ?? []).map((one) => ({ taskUid: one.uid, taskGroupId: one.grs.taskGroupId }))
     expect(membersOf(built.loop.document().scheduleData.tasks), 'a Task stays on the task group that carries it').toEqual(membersOf(before.tasks))
     // Why: HM-9 (MUST) re-ranks siblingIndex by the task group tree on every move, so the Task is compared without it.

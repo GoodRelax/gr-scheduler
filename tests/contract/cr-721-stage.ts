@@ -55,8 +55,6 @@ const TASKS: readonly { readonly uid: number; readonly name: string; readonly st
 ]
 const G_ONE = 'g-one'
 
-// Why: the beta shape -- an absent value is an absent key, a task names its task group in grs.taskGroupId and holds
-// its style there, and a comment box with no chosen look holds the theme look (the converter's reading of the nulls).
 const {
   resources: _resources,
   assignments: _assignments,

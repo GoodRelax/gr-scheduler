@@ -113,8 +113,6 @@ describe('EditHistory (PI-4)', () => {
 })
 
 describe('DocumentStamp (PI-3)', () => {
-  // Why: the beta stamp (CR-851, JDG-3712, JDG-3700): scheduleUpdatedAt -> scheduleDataUpdatedAt, settingsUpdatedAt ->
-  // documentUpdatedAt, the editor an object, and an absent fileSavedAt left out where alpha wrote null.
   const AGENT = { type: 'agent', name: 'agent' } as const
   const stamp: DocumentStamp = {
     scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
@@ -173,8 +171,6 @@ describe('DocumentStamp (PI-3)', () => {
   })
 })
 
-// Why: the beta Task (CR-851) leaves an absent value out where alpha wrote null; the plan dates the beta
-// schema asks for stay out too, as the alpha nulls had them, so each row holds only the columns it names.
 const emptyTask: Task = {
   uid: 1,
   grs: { style: blankTaskStyle(false), taskGroupId: '00000000-0000-4000-8000-000000000001' },
@@ -185,7 +181,6 @@ const T019A: readonly {
   task: Partial<Task>
   state: PlanActualState
 }[] = [
-  // Why: beta leaves the absent actual start out (CR-851), where alpha wrote null.
   { row: 'PS-1', task: {}, state: 'notStarted' },
   {
     row: 'PS-2',
@@ -249,8 +244,6 @@ import {
 const day = (year: number, month: number, d: number): CalendarDay => ({ year, month, day: d })
 
 // Spec: AT-73, S-106
-// Why: beta (CR-851) drops ordinal (the array order carries it, JDG-3611), the carry columns and the empty lists;
-// Exception.recurrenceKind is Exception.type.
 const weekDays: readonly WeekDay[] = ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) => ({
   dayType,
   dayWorking: dayType !== 1 && dayType !== 7,
@@ -275,15 +268,12 @@ const plain: WorkingCalendar = { calendar, weekDays, exceptions: [] }
 const withHoliday: WorkingCalendar = { calendar, weekDays, exceptions: [holiday] }
 
 describe('Schedule (PI-1) -- one calendar for the document (FR-054)', () => {
-  // Why: beta leaves an absent calendarUid out (CR-851), so a null in a case is the absent column.
   const scheduleWith = (project: Record<string, unknown>, calendars: readonly Calendar[]) =>
     ({
       project: Object.fromEntries(Object.entries(project).filter(([, value]) => value !== null)),
       calendars,
     }) as unknown as Parameters<typeof workingCalendarOf>[0]
 
-  // Why: beta has no Calendar.ordinal (CR-851, JDG-3611): the array order is the ordinal. Alpha ordinals were
-  // calendar 0, third 1, second 5.
   const second: Calendar = { ...calendar, uid: 2, name: 'Night' }
   const third: Calendar = { ...calendar, uid: 3, name: 'Derived', isBaseCalendar: false }
 
@@ -471,15 +461,12 @@ import {
 import { documentViolations } from '../../src/entity/document-model/document/document'
 
 // Why: a clamp reads one key at a time, so the cases carry only the keys they are about.
-// Why: beta stores the day width itself (alpha zoomX -> dayWidthPx = 3.75 x zoomX, CR-851, JDG-3292), so the alpha
-// zoom figures are kept and multiplied by the width at zoom 1.
 const DAY_WIDTH_AT_ZOOM_ONE = 3.75
 const settingsOf = (part: Record<string, unknown>): DocumentSettings =>
   part as unknown as DocumentSettings
 
 // Spec: S-2, T-202, S-75, S-54, S-55
 describe('DocumentSettings (PI-2)', () => {
-  // Why: retired by JDG-3294 (CR-851): the ruler keys left the document, so rulerHeightPx has no bound to read.
 
   it('pulls a value up to the lower bound and says it moved', () => {
     const result = clampedSettings(settingsOf({ dayWidthPx: 0.001 * DAY_WIDTH_AT_ZOOM_ONE }))
@@ -669,8 +656,6 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
 })
 
 describe('Document (PI-34) -- table T-052', () => {
-  // Why: the beta root keys (CR-851): schemaVersion -> schemaVersionUtc, schedule -> scheduleData, changeLog ->
-  // changeLogEntries. Beta never writes an empty changeLogEntries (minItems 1), so the sound root leaves it out.
   const sound = {
     $schema: 'any string',
     schemaVersionUtc: '2026-11-25T00:00:00Z',
@@ -680,8 +665,6 @@ describe('Document (PI-34) -- table T-052', () => {
   }
 
   // Spec: DR-1, DR-4
-  // Why: the beta root requires only schemaVersionUtc and scheduleData (frozen schema root `required`, JDG-3807);
-  // the other five beta root keys may be absent.
   it('holds the two keys DR-4 requires, in the beta root order', () => {
     expect(documentViolations({}).filter((one) => one.row === 'DR-4').map((one) => one.at)).toEqual([
       '/schemaVersionUtc',
@@ -699,14 +682,12 @@ describe('Document (PI-34) -- table T-052', () => {
   })
 
   it('DR-4 catches a missing root key', () => {
-    // Why: beta leaves changeLogEntries optional (CR-851), so the key left out is a root key beta requires.
     const { scheduleData: _dropped, ...without } = sound
     const found = documentViolations(without)
     expect(found.map((one) => one.row)).toEqual(['DR-4'])
     expect(found[0]?.at).toBe('/scheduleData')
   })
 
-  // Why: retired by JDG-3713 (CR-851): themeHue belongs in documentSettings now, so DR-5 has nothing to catch there.
 
   it('DR-1 catches a root that is not an object at all', () => {
     expect(documentViolations(null).map((one) => one.row)).toEqual(['DR-1'])

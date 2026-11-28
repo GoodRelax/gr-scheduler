@@ -146,8 +146,6 @@ const between = (column: string, from: string | null, to: string | null): Column
 
 const filtersOf = (...columns: readonly ColumnFilter[]): Filters => columns
 
-// Why: CR-851 hands the seam the stored look of the table window (T-372), not the screen's filters; the screen's
-// filters and sort of a case are written into it by the same unit's storedFilterOf / storedSortOf.
 const lookOf = (filters: Filters, sort: ColumnSort | null): StoredLook => {
   const columnFilters = filters.flatMap((one) => {
     const stored = storedFilterOf(one)

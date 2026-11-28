@@ -133,7 +133,6 @@ const VIEW: Omit<ScreenView, 'tooltips'> = {
   confirmation: null,
 }
 
-// Why: CR-851 leaves an absent value out, where alpha wrote null.
 const TASK = {
   uid: 1,
   name: 'alpha',

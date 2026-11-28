@@ -160,7 +160,6 @@ function terminalDelaysOf(report: Report, uid: number): readonly number[] {
 const at = (day: number, hour: number): string =>
   `2026-04-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00`
 
-// Why: the beta PredecessorLink (CR-851): linkType is type (MSPDI values kept); no empty carry is written.
 const link = (uid: number, linkType: number): Loose => ({
   predecessorUid: uid,
   type: linkType,
@@ -168,7 +167,6 @@ const link = (uid: number, linkType: number): Loose => ({
   lagFormat: 7,
 })
 
-// Why: a beta task group id is a UUID (the codec reads these documents).
 const R0 = '61800000-0000-4000-8000-000000000000'
 const R1 = '61800000-0000-4000-8000-000000000001'
 

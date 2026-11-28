@@ -372,7 +372,6 @@ export function setTaskProgressStatus(
     })
     return acceptedEdit(withTask(document, repriced(within, actualsEdited(cleared))))
   }
-  // Why: progressDateRefusals has seen every date this status holds.
   const actualStart = command.actualStart as string
   const finished = status === 'finished'
   const lastDay = placedLastDayText(document.scheduleData, task, within, actualStart,

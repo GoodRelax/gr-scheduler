@@ -160,7 +160,6 @@ describe('FR-085 (DFC-696) -- a task group that left the document is no longer c
     expect(chosenTaskGroups(built), 'premise').toEqual(['g1'])
     const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-696', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
     const written = (command: unknown): any => api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] } as never)
-    // Why: the beta deleteTaskGroup names only the group (no replacement id), and the Agent API answers isAccepted.
     expect(written({ type: 'deleteTaskGroup', taskGroupId: 'g1' }).isAccepted, 'premise: the task group was deleted').toBe(true)
     built.send(keyOf('x'))
     expect(built.last().taskGroupPanel.titles.some((one) => one.taskGroupId === 'g1'), 'premise: the task group is gone').toBe(false)

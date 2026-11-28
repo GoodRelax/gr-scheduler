@@ -131,8 +131,6 @@ function stepOf(settings: Readonly<Record<string, unknown>>): string {
   return step
 }
 
-// Why: the ruler font and height are worked out from the preset (FR-039), so the document no longer holds them; the
-// drawn value over the drawn ratio is the value at display scale 1 that S-3 and S-2 state.
 /** @purity pure */
 function rulerAtScaleOne(settings: Readonly<Record<string, unknown>>): { readonly font: number; readonly height: number } {
   const drawn = drawnSettingsOf(settings as unknown as DocumentSettings)

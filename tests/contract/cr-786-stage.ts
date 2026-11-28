@@ -199,7 +199,6 @@ const readingsOf = (document: Document): ScreenViewReadings =>
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    // Why: the beta hue is a T-305 name in the settings (JDG-3541); the readings take its angle.
     themeHue: themeHueDegreesOf(document.documentSettings ?? {}),
     selectedTaskGroupIds: [],
     selectedResourceUids: [],

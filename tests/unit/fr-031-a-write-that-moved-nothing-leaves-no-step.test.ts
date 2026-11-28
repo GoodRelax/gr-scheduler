@@ -76,8 +76,6 @@ const MB_FACTOR = (() => {
   return Number.parseInt(said[1] ?? '', 10) * Number.parseInt(said[2] ?? '', 10)
 })()
 
-// Why: setTaskName folded into editTask set name, and setTaskGroupPanelWidthPx into
-// editDocumentSettings set taskGroupPanelWidthPx (CR-851, commands-map.md).
 // Spec: T-108, CM-105
 const CM_105 = bare(rowOf('T-108', 'CM-105').by['確定名'] ?? '')
 
@@ -235,7 +233,7 @@ describe('FR-031 -- 書き込みが文書の値を 1 つも変えなかったと
 })
 
 describe('FR-031 / 表 T-027 -- 種類と、値が動いたかの、四つの組み合わせ', () => {
-  it('UN-16 / CM-67: a 対象外 kind pushes no 段 EVEN WHEN the value moves', () => {
+  it('UN-16 / CM-111: a 対象外 kind pushes no 段 EVEN WHEN the value moves', () => {
     const one = bench()
     const before = one.json()
 
@@ -248,7 +246,7 @@ describe('FR-031 / 表 T-027 -- 種類と、値が動いたかの、四つの組
     expect(one.depth()).toBe(0)
   })
 
-  it('UN-16 / CM-67: a 対象外 kind that moves nothing pushes no 段 either', () => {
+  it('UN-16 / CM-111: a 対象外 kind that moves nothing pushes no 段 either', () => {
     const one = bench()
     const before = one.json()
 
@@ -258,7 +256,7 @@ describe('FR-031 / 表 T-027 -- 種類と、値が動いたかの、四つの組
     expect(one.depth()).toBe(0)
   })
 
-  it('UN-3 / CM-9: a 対象 kind that moves nothing pushes no 段, and the row stays 対象', () => {
+  it('UN-3 / CM-105: a 対象 kind that moves nothing pushes no 段, and the row stays 対象', () => {
     const one = bench()
 
     one.write(nameTask(FIRST_TASK_NAME))

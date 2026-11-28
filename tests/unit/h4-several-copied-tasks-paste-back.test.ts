@@ -149,7 +149,6 @@ const wbsDocument = (): Record<string, unknown> =>
     {},
     {
       tasks: [
-        // Why: a beta Task names its task group itself (grs.taskGroupId, JDG-3614).
         taskOf(P, { name: 'P', start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00', grs: { taskGroupId: 'task-group-1' } }),
         taskOf(A, {
           name: 'A',

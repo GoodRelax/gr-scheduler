@@ -25,7 +25,6 @@ const DAY_TYPES = [1, 2, 3, 4, 5, 6, 7] as const
 const S_106_WORKING: readonly WeekDay['dayType'][] = [2, 3, 4, 5, 6]
 
 // Trap: an absent dayWorking reads as not set, which is a different row of the table from false.
-// Why: beta (CR-851) drops ordinal (the array order carries it, JDG-3611) and leaves empty lists out.
 const weekDaysOf = (working: readonly WeekDay['dayType'][]): readonly WeekDay[] =>
   DAY_TYPES.map((dayType) => ({
     dayType,
@@ -40,13 +39,9 @@ const calendarOf = (part: Partial<Calendar> = {}): Calendar => ({
   ...part,
 })
 
-// Why: beta (CR-851) leaves an absent value out where alpha wrote null, so a null in a case's project part
-// is the absent column.
 const presentOf = (part: Record<string, unknown>): Record<string, unknown> =>
   Object.fromEntries(Object.entries(part).filter(([, value]) => value !== null))
 
-// Why: the beta document (CR-851): scheduleData, no empty lists, a theme hue in the settings (S-73), and the alpha
-// presentation keys by their beta names (bottomToTop, dayWidthPx 3.75, verticalZoom.ratio, isDependencyLineVisible).
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
     schemaVersionUtc: '2026-11-25T00:00:00Z',
@@ -95,8 +90,6 @@ const workingOf = (document: Document, uid: number): readonly number[] =>
 const calendarWithUid = (document: Document, uid: number): Calendar =>
   (document.scheduleData.calendars ?? []).find((one) => one.uid === uid) as Calendar
 
-// Why: the beta Task (CR-851) leaves an absent value out and holds its style and task group in grs; a case
-// that names no dates keeps the EX-5 row without dates, as the alpha fixture did.
 const taskOf = (part: Record<string, unknown>): unknown => ({
   uid: 0,
   siblingIndex: 0,
@@ -176,8 +169,6 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     }
   })
 
-  // Why: beta AT-17 is optional, not nullable (frozen schema Project.weekStartDay): the edit leaves an absent week
-  // start absent, and the reader answers S-108 for it (Monday, 1 in AT-17's coding).
   it('AT-17 admits an absent week start, which S-108 answers where the week is read', () => {
     const result = editCalendar(documentOf({ project: { weekStartDay: null } }), { type: 'replaceCalendarRules', workingDayTypes: [3] })
     expect(result.ok).toBe(true)
@@ -244,8 +235,6 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
   it('FR-054 falls to the lowest-ordinal base calendar when the pointer is empty or dangling', () => {
     // Why: the decoy is a non-base calendar with the smallest ordinal of all; it wins only if
     // isBaseCalendar is skipped.
-    // Why: beta has no ordinal (CR-851, JDG-3611): the array order is the ordinal, so the rows stand in the alpha
-    // ordinal order 0 (uid 1), 2 (uid 3), 5 (uid 2).
     const calendars = [
       calendarOf({ uid: 1, isBaseCalendar: false }),
       calendarOf({ uid: 3, isBaseCalendar: true }),
@@ -286,7 +275,6 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     // Why: an edit carrying only the weekdays says nothing about the exception days, so the rows stay,
     // including the recurring ones FR-054 does not expand and the carry columns (AT-83).
     const exceptions = [
-      // Why: the beta Exception (CR-851): recurrenceKind -> type, carry -> grs.passthrough, ordinal dropped.
       {
         name: 'shutdown',
         fromDate: '2026-08-13T00:00:00',
@@ -514,8 +502,6 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
   })
 
   it('ⓐ GIVEN a write that is not a calendar edit at all WHEN it lands THEN nothing is counted again', () => {
-    // Why: the recount is keyed to the occasion; a rename (alpha setTaskName, beta editTask set name, CR-851)
-    // moves no input of the formula, so a build that re-counted on every write repairs the stored 99 and reports [10].
     const plan = planOf(documentWithADisagreeingFigure(), [
       { type: 'editTask', taskUid: 10, set: { name: 'renamed' } } as DocumentCommand,
     ])

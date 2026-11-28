@@ -73,13 +73,11 @@ afterEach(() => {
 })
 
 function bench(): ShellBench {
-  // Why: the converter writes zoomX 1 as dayWidthPx 3.75, zoomY 1 as verticalZoom.ratio 1 and displayScale as displayScaleRatio (beta S-234 is the ratio itself).
   const built = shell(taskGroupDocument(DEEP, { dayWidthPx: 3.75, verticalZoom: { ratio: 1 }, displayScaleRatio: DEFAULT_DISPLAY_SCALE }))
   benches.push(built)
   return built
 }
 
-// Why: the alpha zoomY held the ratio and, below 1, the group level of detail; the beta verticalZoom holds both.
 const zoomY = (built: ShellBench): string => JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? {})
 const press = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 const isEnabled = (built: ShellBench, icon: string): boolean | undefined =>

@@ -186,7 +186,6 @@ const bench = (displayScaleRatio: number): Bench => {
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const stepAfter = (scale: number, by: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + by]!
-// Why: the S-234 steps are ratios now; the message names the step as a percent, as the alpha step was.
 const percentOf = (ratio: number): number => Math.round(ratio * 100)
 
 describe('SE-1 / SE-2 (MUST) -- one message with the value after the press', () => {

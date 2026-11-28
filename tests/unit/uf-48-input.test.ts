@@ -86,7 +86,6 @@ function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
     percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   })
-  // Why: alpha treeState 'auto' is written as no showMode (absent = automatic; MAPPING.md, /$defs/TaskGroup/treeState).
   const row = (id: string, parentId: string | null, label: string) => ({
     id,
     ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
@@ -111,7 +110,6 @@ function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
     documentStamp: structuredClone(template.documentStamp),
   }
   edit(draft)
-  // Why: beta writes no null: a project without a status date leaves the key out.
   delete draft.scheduleData.project.statusDate
   return draft as unknown as Document
 }
@@ -876,7 +874,6 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
 
     loop.receiveInput(key('D', { ctrl: true, shift: true }))
 
-    // Why: beta writes the editor as an object (JDG-3700); T-229's word is its type.
     expect(stampOf(loop.document()).lastEditedBy).toEqual({ type: ED_1_WORD })
   })
 

@@ -52,7 +52,6 @@ const S_337 = hexIn(verticalIn('T-236', 'S-337').by['明るいテーマ'] ?? '')
 const S_338 = numberOf(verticalIn('T-206', 'S-338').by['既定'] ?? '')
 
 // Spec: T-294
-// Why: the beta palette names spell the two grays in camel case (CV-9; R7 of the GRS JSON mapping); table T-294 still prints them in lower case.
 const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
 const T_294 = specTable('T-294').rows.map((row) => bare(row.cells[1] ?? '')).map((one) => PALETTE_NAME_OF[one] ?? one)
 const TRANSPARENT = bare(verticalIn('T-294', 'S-324').cells[1] ?? '')
@@ -168,8 +167,6 @@ interface TaskGroupSeed {
   readonly parentId: string | null
 }
 
-// Why: the beta color is an object (R7, JDG-3310): a palette name, a custom pair of sides, or the theme;
-// transparent is no paint at all, written here as 'none'.
 type LookColor = Color | 'none'
 interface Look {
   readonly fill?: LookColor
@@ -193,7 +190,6 @@ function styleWith(look: Look | null): TaskStyle {
   return { ...rest, ...fillPart, ...strokePart } as TaskStyle
 }
 
-// Why: the beta keeps the mark flag among the schedule canvas elements; the others stay as the template has them.
 function documentWith(rows: readonly TaskGroupSeed[], names: readonly string[], look: Look | null = null) {
   const document = taskGroupDocument(rows, {
     scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
@@ -322,8 +318,13 @@ const FR_006_COLOR_LAST =
 const FR_006_WIDTH_AFTER =
   '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
 // Why: the columns of the look rows in FR-006's order; TaskGroup.color is the task group band's fill.
-const LOOK_ORDER: readonly string[] = ['strokeWidthPx', 'strokeColor', 'fillColor', 'fillOpacityPercent', 'textColor']
-const LOOK_ALIAS: Readonly<Record<string, string>> = { color: 'fillColor' }
+const LOOK_ORDER: readonly string[] = ['style.stroke.widthPx', 'style.stroke.color', 'style.fill.color', 'style.fill.opacityPercent', 'style.font.color']
+const LOOK_ALIAS: Readonly<Record<string, string>> = {
+  'style.color': 'style.fill.color',
+  'grs.style.stroke.widthPx': 'style.stroke.widthPx',
+  'grs.style.stroke.color': 'style.stroke.color',
+  'grs.style.fill.color': 'style.fill.color',
+}
 
 const T_016 = specTable('T-016')
 const kindOf = (row: (typeof T_016.rows)[number]): string => row.by['入力の型'] ?? ''
@@ -331,9 +332,9 @@ const subjectOf = (row: (typeof T_016.rows)[number]): string => bare(row.by['対
 const columnsOf = (row: (typeof T_016.rows)[number]): readonly string[] => bareAll(row.cells[0] ?? '')
 const shownForOf = (row: (typeof T_016.rows)[number]): string => bare(row.by['出す種類'] ?? '')
 // Spec: FR-006, T-016
-// Why: the Task outline width row is the Task row whose column is strokeWidthPx.
+// Why: the Task outline width row is the Task row whose column is grs.style.stroke.widthPx.
 const isTaskWidthRow = (row: (typeof T_016.rows)[number]): boolean =>
-  subjectOf(row) === 'Task' && columnsOf(row).length === 1 && columnsOf(row)[0] === 'strokeWidthPx'
+  subjectOf(row) === 'Task' && columnsOf(row).length === 1 && columnsOf(row)[0] === 'grs.style.stroke.widthPx'
 
 function dateEntry(built: Bench, row: string, column: string): FakeElement {
   const entries = inField(built, row).filter((one) => one.tagName === 'INPUT')
@@ -471,8 +472,8 @@ const taskRowOf = (column: string): string => {
   if (found === undefined) throw new Error(`table T-016 has no Task row for ${column}`)
   return found.id
 }
-const TASK_FILL = taskRowOf('fillColor')
-const TASK_LINE = taskRowOf('strokeColor')
+const TASK_FILL = taskRowOf('grs.style.fill.color')
+const TASK_LINE = taskRowOf('grs.style.stroke.color')
 
 const tipOf = (one: FakeElement): string => one.getAttribute('title') ?? ''
 
@@ -520,7 +521,7 @@ function taskGroupPanelBox(built: Bench): string {
   if (box === undefined) throw new Error('the task group title is not drawn')
   built.doubleClickAt(box.x + box.width / 2, box.y + box.height / 2, partOn('Task Group Panel', null, 'g1'))
   const fields = built.view().propertiesPanel?.fields ?? []
-  const found = fields.find((one) => one.controls.some((control) => control.key.holder === 'taskGroup' && control.key.column === 'color'))
+  const found = fields.find((one) => one.controls.some((control) => control.key.holder === 'taskGroup' && control.key.column === 'style.color'))
   if (found === undefined) throw new Error('the task group properties panel shows no task group color')
   return found.row
 }
@@ -625,7 +626,6 @@ describe('CV-9 -- the color field', () => {
     expect(styleOfTaskOne(built)?.stroke?.color).toEqual(palette('blue'))
   })
 
-  // Why: the alpha theme follower was null; the beta writes it as the theme color (R7).
   for (const [name, column, row, value] of [
     ['a custom color', 'fill', TASK_FILL, custom('#aabbcc', '#112233')],
     ['a palette name', 'stroke', TASK_LINE, palette('red')],

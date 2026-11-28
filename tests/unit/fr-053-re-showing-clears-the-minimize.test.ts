@@ -90,7 +90,6 @@ const TEMPLATE = JSON.parse(
 
 function emptyDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
-  // Why: the beta shape (CR-851): no null and no empty list is written, so the project has no statusDate key.
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],

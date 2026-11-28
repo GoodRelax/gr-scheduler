@@ -268,7 +268,6 @@ const TASK_GROUP_B = uuid(2)
 const TASK_GROUP_C = uuid(3)
 const TASK_GROUP_Z = uuid(9)
 
-// Why: the beta shape: links are predecessorLinks with type, an absent value is no key (JDG-3309).
 const shellTask = (uid: number, start: string, finish: string, links: readonly number[] = []): Loose => ({
   uid,
   siblingIndex: uid - 1,
@@ -280,9 +279,6 @@ const shellTask = (uid: number, start: string, finish: string, links: readonly n
   ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
-// Why: the beta shape (scheduleData the task group on the task its style); scroll and zoom
-// are scrollPosition, dayWidthPx at the 1x day width and verticalZoom.ratio; an empty
-// pin list is no key, and level zero holds no show state.
 const shellDocument = (rows: readonly string[], tasks: readonly (readonly [Loose, string])[]): Document => {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
@@ -415,7 +411,6 @@ const clickAt = (shell: Shell, at: Pt, button: PointerInput['button'] = 'left'):
   shell.send(pointerAt('up', at, button))
 }
 
-// Why: beta's displayScaleRatio is the ratio itself; the case counts the display scale in percent.
 const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings?.displayScaleRatio ?? 1) * 100
 
 // Spec: EL-16
@@ -430,7 +425,6 @@ const middleOf = (area: Rect): Pt => ({ x: area.x + area.width / 2, y: area.y + 
 
 const viewOf = (shell: Shell): string => {
   const settings = shell.loop.document().documentSettings as unknown as Loose
-  // Why: the alpha view keys in beta: scrollPosition, dayWidthPx, verticalZoom, displayScaleRatio.
   return JSON.stringify([
     settings['scrollPosition'],
     settings['dayWidthPx'],

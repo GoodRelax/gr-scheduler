@@ -41,8 +41,6 @@ const documentOf = (): Document =>
     {},
     {
       highlightBoxes: [
-        // Why: the beta box (CR-851): whole days, an end at 00:00 keeping its own day (MAPPING R6); a null stroke is the
-        // theme line of 1 px and a null fill the theme at opacity 50; a null corner is no rounding (MAPPING HighlightBox rows).
         {
           id: HIGHLIGHT_ID,
           style: { fill: { color: { type: 'theme' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, widthPx: 1 } },
@@ -145,7 +143,6 @@ describe(`(a) a field commit that retypes the held value -- ${CLAUSE_UNCHANGED_W
           { id: 'g2', parentId: null },
         ],
         {},
-        // Why: a beta task names its task group itself (grs.taskGroupId, JDG-3614).
         { tasks: [taskOf(1, { ...LONG_PLAN, grs: { taskGroupId: 'g1' } }), taskOf(2, { ...LONG_PLAN, grs: { taskGroupId: 'g2' } })] },
       ) as unknown as Document,
     )

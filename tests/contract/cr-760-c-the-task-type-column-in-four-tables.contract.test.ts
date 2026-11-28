@@ -138,7 +138,6 @@ const SCREEN_LANGUAGE = (language: Language): ScreenSession => {
   const shown = advanceScreenSession(emptyScreenSession, { type: 'searchEntryPressed' } as unknown as SessionEvent).state
   return { ...shown, screen: { ...shown.screen, screenLanguage: language, helpLanguage: language } } as unknown as ScreenSession
 }
-// Why: a beta table window holds no key for no check, no filter and no sort (JDG-3309).
 const NO_VIEW: TableView = NO_ROW_CHECKED
 const CANVAS = { x: 0, y: 56, width: 1000, height: 600 }
 

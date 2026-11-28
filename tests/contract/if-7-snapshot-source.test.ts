@@ -291,7 +291,6 @@ describe('IF-7 -- one reading, and nothing fetched after it (R7.4, CS-3 of table
 
     expect(answer.isAccepted).toBe(false)
     if (answer.isAccepted) return
-    // Why: the beta refusal names the member it refused by its name (JDG-3781), where alpha named the row AM-13.
     expect(answer.refusal.member).toBe('exportSvg')
   })
 })
@@ -332,7 +331,6 @@ describe('IF-7 -- before BO-1 has settled a size (NFR-011)', () => {
 
     expect(answer.isAccepted).toBe(false)
     if (answer.isAccepted) return
-    // Why: the beta refusal names the member it refused by its name (JDG-3781), where alpha named the row AM-13.
     expect(answer.refusal.member).toBe('exportSvg')
     expect(Object.keys(answer).sort()).toEqual(['isAccepted', 'refusal'])
   })

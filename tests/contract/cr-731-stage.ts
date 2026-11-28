@@ -121,8 +121,6 @@ function dependencyOf(predecessorUid: number, linkType: number, lag: number): Lo
 
 const BETA_SOURCE_FORMAT: Readonly<Record<string, string>> = { grs: 'grs', pj12: 'mspdi12', pj15: 'mspdi15' }
 
-// Why: CR-851 -- the alpha task visual of nulls (MAPPING.md): a milestone takes the diamond, any other task the
-// rectangle, theme fill and theme line 1 px.
 function styleOf(isMilestone: boolean): Loose {
   return {
     ...(isMilestone ? { milestoneShape: 'diamond' } : { taskShape: 'rectangle' }),
@@ -131,7 +129,6 @@ function styleOf(isMilestone: boolean): Loose {
   }
 }
 
-// Why: JDG-3309 -- an absent value is an absent key, never null.
 const present = (entries: Readonly<Record<string, unknown>>): Loose =>
   Object.fromEntries(Object.entries(entries).filter(([, value]) => value !== undefined && value !== null))
 
@@ -159,8 +156,6 @@ export function documentOf(tasks: readonly TaskSpec[], spec: DocumentSpec): Docu
       predecessorLinks: links.length === 0 ? undefined : links,
     })
   }
-  // Why: CR-851 -- alpha wrote every task group expanded, which speaks of its children (JDG-3663): each child task
-  // group is shown; the top-level ones (alpha levelZeroTreeState auto) hold no show mode.
   const raw: Loose = {
     $schema: TEMPLATE['$schema'],
     schemaVersionUtc: TEMPLATE['schemaVersionUtc'],

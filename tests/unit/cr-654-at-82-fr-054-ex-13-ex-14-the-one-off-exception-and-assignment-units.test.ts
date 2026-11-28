@@ -21,7 +21,6 @@ const A_MOMENT = '2026-10-04T09:00:00'
 const RECURRING_NOTICE = 'repeats, and repeating exception days are not spread over real dates'
 
 // Spec: AT-82, T-058
-// Why: the spec is beta already (AT-82 is Exception.type, period beside it): the same predicate and added kind in the beta words.
 const AT_82_PREDICATE = 'GRS は一度きりの例外だけで稼働日を数える: type 9、type なし、または period が 1 か period なしの type 1'
 const AT_82_ADDED = '新しい例外は 1 を取る'
 // Spec: FR-054
@@ -40,8 +39,6 @@ function cellsOf(table: string, id: string): string {
   return row.cells.join(' | ').replace(/<br\s*\/?>/gi, '')
 }
 
-// Why: the beta Exception (CR-851, MAPPING.md): recurrenceKind is type, the carried Period is period, the rest of
-// the carry is grs.passthrough; the ordinal is the array order (JDG-3611); no null, no empty list or map.
 /** @purity pure */
 function exceptionRow(part: Partial<Exception>): Exception {
   return {
@@ -58,7 +55,6 @@ function exceptionRow(part: Partial<Exception>): Exception {
 function documentHolding(exceptions: readonly Exception[], assignments: readonly Record<string, unknown>[] = []): Document {
   const object = documentObject()
   object['scheduleData']['calendars'][0]['exceptions'] = exceptions
-  // Why: a beta list with no rows is left out (JDG-3616).
   if (assignments.length > 0) object['scheduleData']['assignments'] = assignments
   return object as unknown as Document
 }
@@ -115,7 +111,6 @@ describe('AT-82: isNonRecurringException', () => {
     ['kind 2 (yearly) repeats', { type: 2 }, false],
     ['kind 6 (weekly) repeats', { type: 6 }, false],
   ] as const)('AT-82: %s', (_label, part, expected) => {
-    // Why: an empty kind is a row without type (no null in beta), so the part's undefined type is left out.
     const { type, ...rest } = part as Partial<Exception>
     const row = exceptionRow(rest)
     const { type: _defaultType, ...untyped } = row
@@ -190,7 +185,6 @@ describe('EX-13 / DFC-1960: an added exception goes out in the official one-off 
 })
 
 describe('EX-14 / DFC-1962: an assignment goes out with Units', () => {
-  // Why: the beta Assignment (CR-851): no null, the carry is grs.passthrough (MAPPING.md R9), left out when empty.
   const assignment = (carry: Record<string, string>): Record<string, unknown> => ({
     uid: 1, ...(Object.keys(carry).length === 0 ? {} : { grs: { passthrough: carry } }),
   })

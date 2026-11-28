@@ -15,7 +15,6 @@ import { searchJumpWrites } from '../../src/use-case/edit-document/edit-document
 import { SCREEN, shell, taskGroupDocument, taskOf, type ShellBench, type TaskGroupSeed } from '../unit/cr-541-stage'
 import { specTable } from './spec-table'
 
-// Why: the beta show mode speaks about the task group itself (JDG-3662); absent reads as automatic.
 type TreeState = 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
 type Loose = Record<string, any>
 
@@ -85,7 +84,6 @@ const seedsOf = (arranged: Arranged): TaskGroupSeed[] =>
   })
 
 // Spec: S-87, S-88, FR-018
-// Why: the beta ratio is 1 or more; the depth an alpha zoomY below 1 drew is stored as automaticallyShownDepth.
 const depthAt = (zoomY: number): number => {
   let limit = 1
   for (let depth = 2; depth <= SETTINGS_CONSTANTS.maxGroupDepth; depth++) if (zoomY >= thresholdOf(depth)) limit = depth
@@ -181,7 +179,6 @@ describe('CR-862 TD-2 / TD-3 -- a pinned task group is drawn when it or an ances
 })
 
 describe('CR-862 -- what still beats the pin, and what the pin still beats', () => {
-  // Why: retired by JDG-3664 (CR-851): the root holds no show mode, so a collapsed level zero (TD-1) has no beta carrier (CR-862:45).
   it.each([{}, { A: 'hidden' }, { P: 'hidden' }] as const)('TD-8: the schedule filter leaves out P and everything under it, so P is not drawn (%o)', (states) => {
     const shown = [TASK_OF['Y1']!]
     expect(named(drawnOf({ zoomY: 1, states, pinned: ['P'] }, shown)), 'CR-862 decision 4: TD-8 beats the pin').not.toContain('P')
@@ -256,8 +253,6 @@ describe('CR-862 decision 2 -- a press on P drawn only by its pin writes auto on
   }[] = [
     { row: 'HF-13', entry: OPEN_ONE_LEVEL, own: { K1: 'shown', K2: 'shown' }, drawnAfter: ['A', 'P', 'K1', 'K2'], undrawnAfter: [], adds: false },
     { row: 'HF-2', entry: OPEN_ALL_BELOW, own: { K1: 'shown', K2: 'shown', K1a: 'shown' }, drawnAfter: ['A', 'P', 'K1', 'K2', 'K1a'], undrawnAfter: [], adds: false },
-    // Why: childTaskGroupAddPressed leaves the siblings' show modes as they are (state machine; alpha TD-6 / TD-7
-    // retired, JDG-3664), so the automatic K1 / K2 at depth 4 stay undrawn at this depth-3 zoom.
     { row: 'HF-14', entry: ADD_CHILD, own: {}, drawnAfter: ['A', 'P'], undrawnAfter: ['K1', 'K2'], adds: true },
   ]
   const cases = WAYS.flatMap((way) => PRESSES.map((press) => ({ ...way, ...press })))

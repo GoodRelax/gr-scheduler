@@ -103,13 +103,11 @@ export function rowIdOf(index: number): string {
   return `${ROW_PREFIX}${String(index + 1).padStart(12, '0')}`
 }
 
-// Why: a beta document holds no null (JDG-3309): a part that names a key with null leaves that key out.
 /** @purity pure */
 function withoutNulls(row: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== null))
 }
 
-// Why: nor an empty list (JDG-3616): a list with no rows is left out.
 /** @purity pure */
 function withoutEmpty(row: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(
@@ -117,8 +115,6 @@ function withoutEmpty(row: Record<string, unknown>): Record<string, unknown> {
   )
 }
 
-// Why: the beta Task (CR-851); grs.taskGroupId, grs.style and siblingIndex are filled by documentObject
-// from the task's place when the part does not give them.
 /** @purity pure */
 export function taskRow(uid: number, part: Record<string, unknown> = {}): Record<string, unknown> {
   return withoutNulls({
@@ -132,7 +128,6 @@ export function taskRow(uid: number, part: Record<string, unknown> = {}): Record
   })
 }
 
-// Why: the beta TaskStyle of a Task (grs.style, CR-851): the blank style of its kind with the part over it.
 /** @purity pure */
 export function visualOf(isMilestone: boolean, part: Record<string, unknown> = {}): Record<string, unknown> {
   return { ...blankTaskStyle(isMilestone), ...part }
@@ -168,7 +163,6 @@ function placedTasks(tasks: readonly Record<string, unknown>[]): Record<string, 
 export function documentObject(parts: DocumentParts = {}): Record<string, any> {
   const template = structuredClone(TEMPLATE)
   const tasks = parts.tasks ?? []
-  // Why: the stage's project has no status date unless a part gives one (the alpha stage wrote it null).
   const { statusDate: _templateStatusDate, ...templateProject } = template.scheduleData.project
   const project = withoutNulls({ ...templateProject, ...parts.project })
   const scrollPosition =

@@ -73,8 +73,6 @@ const S_53 = numberIn(cellOf('T-201', 'S-53', '既定値'))
 const S_54 = numberIn(cellOf('T-201', 'S-54', '既定値'))
 const S_55 = numberIn(cellOf('T-201', 'S-55', '既定値'))
 
-// Why: setZoom and setScrollPosition are folded into editDocumentSettings (commands-map.md,
-// JDG-3267/JDG-3268): a zoom write sets dayWidthPx and verticalZoom, a scroll write sets scrollPosition.
 const SET_ZOOM = 'zoom'
 const SET_SCROLL = 'scroll'
 
@@ -120,7 +118,6 @@ const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400
 const HOME = iso(-7)
 const FAR = 400
 
-// Why: the beta Task (CR-851) holds no null and no empty list; its group and style sit in grs (set by scheduleOf).
 const taskOf = (uid: number, start: number, days: number, links: readonly number[] = []): Loose => ({
   uid,
   name: `t${uid}`,
@@ -167,8 +164,6 @@ const scheduleOf = (spec: SceneSpec): Schedule =>
 const projectWithout = (keys: readonly string[]): Loose =>
   Object.fromEntries(Object.entries(structuredClone(TEMPLATE.scheduleData.project) as Loose).filter(([key]) => !keys.includes(key)))
 
-// Why: a beta scroll position names a day and a task group both or neither (S-630, S-631); a scene that stored a
-// day alone stores it with the first unpinned task group at offset 0, the group already at the top of the picture.
 const placeAt = (leftEdgeDay: string, topEdgeTaskGroupId: string): Loose => ({
   type: 'fixed',
   leftEdgeDay,
@@ -277,7 +272,6 @@ const writesOf = (out: TranslatedInput): readonly Loose[] => {
   return (action.writes ?? []).flat()
 }
 
-// Why: the alpha setZoom / setScrollPosition a write stands for, read off the keys its editDocumentSettings sets.
 const kindOf = (write: Loose): unknown => {
   if (write['type'] !== 'editDocumentSettings') return write['type']
   const set = (write['set'] ?? {}) as Loose
@@ -293,8 +287,6 @@ const onlyOf = (writes: readonly Loose[], kind: string): Loose | undefined => {
   return set === undefined ? undefined : viewOf(set)
 }
 
-// Why: the alpha names the cases read (zoomX, zoomY, scrollDate, scrollDateFraction, scrollTaskGroupId,
-// scrollTaskGroupFraction), read off the beta settings (dayWidthPx, verticalZoom, scrollPosition; renames.tsv).
 const viewOf = (settings: Loose): Loose => {
   const zoom = (settings['verticalZoom'] ?? {}) as Loose
   const place = (settings['scrollPosition'] ?? {}) as Loose
@@ -387,7 +379,6 @@ const deep = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 20, 5, [1]), 'a11'],
     ],
-    // Why: beta ratio floor 1 (CR-851); the shown depth 1 is what the alpha ratio 0.4 meant here (only top-level groups drawn).
     settings: { verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },
   })
 
@@ -541,7 +532,6 @@ describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
     expect(lineOf(scene, 1, 2).continuation?.farUid).toBe(2)
   })
 
-  // Why: EL-10 writes the far end's depth as one vertical step and keeps the ratio (CR-851 section on the vertical zoom).
   it(`(iii) the shown depth becomes ${DEEP_DEPTH} and the ratio stays, zoomX stays (${EL_10_ZOOM_X})`, () => {
     const scene = deep()
     const { press, out } = clickOnce(scene, markOf(scene, 1, 2))
@@ -582,7 +572,7 @@ describe(`UN-8 / PE-12 -- the click writes the view only (${EL_10_UN_8})`, () =>
     ['(i)', offRight],
     ['(ii)', below],
     ['(iii)', deep],
-  ] as const)('%s writes nothing but CM-65 / CM-66', (_name, make) => {
+  ] as const)('%s writes nothing but CM-111', (_name, make) => {
     const scene = make()
     const writes = writesOf(clickOnce(scene, markOf(scene, 1, 2)).out)
     expect(writes.length, MK_13_MARK).toBeGreaterThan(0)

@@ -66,7 +66,6 @@ const H_LIGHT_BAND = '明るいテーマのタスクグループの帯'
 const H_DARK_BAND = '暗いテーマのタスクグループの帯'
 const DASH = '—'
 
-// Why: CR-851 (JDG-3702) -- beta spells the two gray palette names in camel case; table T-294 still prints the alpha spelling.
 const BETA_PALETTE_NAME: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
 
 // Spec: T-294, CV-9
@@ -83,7 +82,7 @@ const BANDLESS: readonly string[] = T_294.rows.filter(isBandless).map(nameOf)
 const TRANSPARENT = nameOf(rowOf(T_294, 'S-324'))
 
 describe('CR-586 premise -- the clauses these cases are built from', () => {
-  it('CV-9, CV-2, RS-25 and CM-30 still read as quoted', () => {
+  it('CV-9, CV-2, RS-25 and CM-107 still read as quoted', () => {
     const cv9 = rowOf(T_017B, 'CV-9').cells.join(' ')
     for (const clause of [CV_9_ONE_LIST, CV_9_REFUSED, CV_9_GENERATED, '`GRS` は、タスクグループの色の欄が並べる名の一覧を、欄・命令・取り込みのどれにも手で書き写さないこと。', CV_9_SLOTS_KEPT]) {
       expect(cv9).toContain(clause)
@@ -102,20 +101,17 @@ describe('CR-586 premise -- the clauses these cases are built from', () => {
   })
 })
 
-// Why: CR-851 -- a beta color is a Color (palette name, theme or custom); a task group takes TaskGroupColor, which is
-// Color without black (frozen schema $defs/TaskGroupColor). Transparent is no palette name (JDG-3310): a place that
-// may be left undrawn (an optional style part) takes it as "clear", and a fill is see-through by its opacity (Paint).
 const PALETTE_SHAPE: readonly string[] = (COLUMN_SHAPES.Color['name']?.choices ?? []).map(String)
 type StyleShape = keyof typeof COLUMN_SHAPES
 const BETA_PART_OF_FIELD: Readonly<Record<string, readonly [StyleShape, string]>> = {
-  'taskGroup.color': ['TaskGroup', 'style'],
-  'taskVisual.fillColor': ['TaskStyle', 'fill'],
-  'taskVisual.strokeColor': ['TaskStyle', 'stroke'],
-  'highlightBox.fillColor': ['HighlightBoxStyle', 'fill'],
-  'highlightBox.strokeColor': ['HighlightBoxStyle', 'stroke'],
-  'commentBox.fillColor': ['CommentBoxStyle', 'fill'],
-  'commentBox.strokeColor': ['CommentBoxStyle', 'stroke'],
-  'commentBox.textColor': ['CommentBoxStyle', 'font.color'],
+  'taskGroup.style.color': ['TaskGroup', 'style'],
+  'taskVisual.grs.style.fill.color': ['TaskStyle', 'fill'],
+  'taskVisual.grs.style.stroke.color': ['TaskStyle', 'stroke'],
+  'highlightBox.style.fill.color': ['HighlightBoxStyle', 'fill'],
+  'highlightBox.style.stroke.color': ['HighlightBoxStyle', 'stroke'],
+  'commentBox.style.fill.color': ['CommentBoxStyle', 'fill'],
+  'commentBox.style.stroke.color': ['CommentBoxStyle', 'stroke'],
+  'commentBox.style.font.color': ['CommentBoxStyle', 'font.color'],
 }
 const isRequiredPart = (field: string): boolean => {
   const part = BETA_PART_OF_FIELD[field]
@@ -124,10 +120,10 @@ const isRequiredPart = (field: string): boolean => {
   if (shape === undefined) throw new Error(`COLUMN_SHAPES.${part[0]} has no column ${part[1]}`)
   return shape.isRequired
 }
-// Spec: CV-9 (the comment line and the comment text list no transparent, FR-019)
-const NO_TRANSPARENT_FIELDS: readonly string[] = ['commentBox.strokeColor', 'commentBox.textColor']
+// Spec: CV-9, FR-019
+const NO_TRANSPARENT_FIELDS: readonly string[] = ['commentBox.style.stroke.color', 'commentBox.style.font.color']
 const generatedChoicesOf = (field: string): readonly string[] => {
-  const names = field === 'taskGroup.color' ? PALETTE_SHAPE.filter((name) => !BANDLESS.includes(name)) : PALETTE_SHAPE
+  const names = field === 'taskGroup.style.color' ? PALETTE_SHAPE.filter((name) => !BANDLESS.includes(name)) : PALETTE_SHAPE
   const takesClear = !isRequiredPart(field) && !NO_TRANSPARENT_FIELDS.includes(field)
   const offered = [...names, ...(takesClear ? [TRANSPARENT] : [])]
   return PALETTE.filter((name) => offered.includes(name))
@@ -135,16 +131,16 @@ const generatedChoicesOf = (field: string): readonly string[] => {
 
 describe(`CV-9: ${CV_9_GENERATED}`, () => {
   it(`${CV_9_ONE_LIST} -- the generated TaskGroup.color choices are exactly those names, in T-294 order`, () => {
-    expect(generatedChoicesOf('taskGroup.color')).toEqual(TASK_GROUP_COLORS)
+    expect(generatedChoicesOf('taskGroup.style.color')).toEqual(TASK_GROUP_COLORS)
   })
 
   it(`${CV_9_FRAME_TRANSPARENT} ${CV_9_COMMENT_NO_TRANSPARENT} -- the fill columns and the highlight frame take transparent, the comment line and text do not`, () => {
     expect(COLUMN_SHAPES.Paint['opacityPercent']?.min, 'a fill (Paint) can be made see-through').toBe(0)
-    expect(generatedChoicesOf('highlightBox.strokeColor')).toContain(TRANSPARENT)
+    expect(generatedChoicesOf('highlightBox.style.stroke.color')).toContain(TRANSPARENT)
     expect(PALETTE_SHAPE).not.toContain(TRANSPARENT)
-    expect(generatedChoicesOf('commentBox.strokeColor')).not.toContain(TRANSPARENT)
-    expect(isRequiredPart('commentBox.textColor'), 'the comment text always holds a color').toBe(true)
-    expect(generatedChoicesOf('commentBox.textColor')).not.toContain(TRANSPARENT)
+    expect(generatedChoicesOf('commentBox.style.stroke.color')).not.toContain(TRANSPARENT)
+    expect(isRequiredPart('commentBox.style.font.color'), 'the comment text always holds a color').toBe(true)
+    expect(generatedChoicesOf('commentBox.style.font.color')).not.toContain(TRANSPARENT)
   })
 })
 
@@ -154,9 +150,6 @@ const ROW_ID = 'g1'
 const oneTaskGroup = (): Document =>
   taskGroupDocument([{ id: ROW_ID, parentId: null }]) as unknown as Document
 
-// Why: beta stores a task group color as style.color, a Color (MAPPING R7): a palette name as
-// { type: palette, name } with dimGray / lightGray in camel case, '#light/#dark' as a custom color, and alpha's
-// transparent as no style at all (the beta leaves an absent style uncolored, JDG-3310).
 const betaColorOf = (spelling: string): Color | undefined => {
   if (spelling === TRANSPARENT) return undefined
   const custom = /^(#[0-9a-fA-F]{6})\/(#[0-9a-fA-F]{6})$/.exec(spelling)
@@ -174,7 +167,6 @@ const colorOf = (document: Document): Color | undefined =>
   document.scheduleData.taskGroups?.find((one) => one.id === ROW_ID)?.style?.color
 
 // Spec: CM-107
-// Why: setTaskGroupColor is folded into editTaskGroup; transparent clears the style.
 const editWithSetTaskGroupColor = (color: string) => {
   const beta = betaColorOf(color)
   const command: TaskGroupCommand =
@@ -188,14 +180,14 @@ const editWithSetTaskGroupColor = (color: string) => {
 // Why: the row of editTaskGroup, which carries setTaskGroupColor's color.
 const EDIT_TASK_GROUP_ROW = 'CM-107'
 
-describe(`CM-30 setTaskGroupColor takes the one list (CV-9, CR-586 seam S-4)`, () => {
+describe(`CM-107 editTaskGroup takes the one list (CV-9, CR-586 seam S-4)`, () => {
   it.each(TASK_GROUP_COLORS.map((name) => [name]))('every name the task group color field offers is accepted: %s', (name) => {
     const result = editWithSetTaskGroupColor(name)
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (result.ok) expect(colorOf(result.document)).toEqual(betaColorOf(name))
   })
 
-  it.each(BANDLESS.map((name) => [name]))(`${CV_9_REFUSED} -- %s is refused with CM-30 / CV-9`, (name) => {
+  it.each(BANDLESS.map((name) => [name]))(`${CV_9_REFUSED} -- %s is refused with CM-107 / CV-9`, (name) => {
     const result = editWithSetTaskGroupColor(name)
     expect(result.ok, JSON.stringify(result)).toBe(false)
     if (result.ok) return
@@ -263,8 +255,6 @@ const SETTINGS = nested(SETTINGS_DEFAULTS as Readonly<Record<string, unknown>>)
 const HIGHLIGHT_ID = 'h1'
 const COMMENT_ID = 'c1'
 
-// Why: the alpha nulls written as beta's values for them (MAPPING: the theme colors, S-371 50, S-374 1, S-624 10,
-// S-600 offset 0, a free point at 50 percent of the band); the task keeps the blank style taskGroupDocument gives.
 const THEME: Color = { type: 'theme' }
 const PANEL_SCHEDULE: ScheduleData = taskGroupDocument([{ id: ROW_ID, parentId: null }], {}, {
   highlightBoxes: [

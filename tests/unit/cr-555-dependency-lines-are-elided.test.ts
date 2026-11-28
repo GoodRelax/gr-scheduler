@@ -41,7 +41,6 @@ const LIGHT = (id: string): string => cellOf('T-236', id, '明るいテーマ')
 const DARK = (id: string): string => cellOf('T-236', id, '暗いテーマ')
 
 // Spec: FR-039, T-252
-// Why: beta S-234 is displayScaleRatio, the ratio itself, so it multiplies S-236 as it is.
 const ratioAt = (displayScaleRatio: number): number => T206('S-236') * displayScaleRatio
 
 const R = ratioAt(1)
@@ -142,15 +141,12 @@ const taskOf = (uid: number, start: number, days: number, links: readonly Link[]
   ...part,
 })
 
-// Why: the third place is the beta showMode of the task group itself (JDG-3662).
 type GroupSpec = readonly [string, string | null, ('shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn')?]
 
 interface SceneSpec {
   readonly groups: readonly GroupSpec[]
   readonly tasks: readonly (readonly [Loose, string])[]
   readonly settings?: Loose
-  // Why: the alpha scrollDate / scrollTaskGroupId / scrollTaskGroupFraction are one fixed scrollPosition in beta;
-  // an unnamed task group is the first one, at its top, as alpha read a null scrollTaskGroupId.
   readonly scroll?: { readonly day?: string; readonly taskGroupId?: string; readonly taskGroupOffsetPercent?: number }
   readonly environment?: typeof ENVIRONMENT
   readonly selection?: Selection
@@ -174,7 +170,6 @@ const sceneOf = (spec: SceneSpec): Scene => {
     topEdgeTaskGroupId: spec.scroll?.taskGroupId ?? spec.groups[0]?.[0],
     topEdgeTaskGroupOffsetPercent: spec.scroll?.taskGroupOffsetPercent ?? 0,
   }
-  // Why: zoomX 1 of the alpha bench is the S-75 day (JDG-3292).
   const settings = {
     ...SETTINGS_DEFAULTS,
     scrollPosition,
@@ -579,8 +574,6 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
     expect(cell.replace(/<br\s*\/?>/g, ''), EL_20_STAND).toContain(EL_20_STAND)
   })
 
-  // Why: depth 2 draws depth 2 and hides depth 3; no depth (ratio 1 alone) draws both. The alpha zoomY 0.4 is
-  // ratio 1 with the automatically shown depth 2, the alpha zoomY 1 is ratio 1 alone (JDG-3293, JDG-3697).
   const DEEP = [['a', null], ['a1', 'a'], ['a11', 'a1'], ['b', null]] as const satisfies readonly GroupSpec[]
   const deep = (automaticallyShownDepth: number | null): Scene =>
     sceneOf({

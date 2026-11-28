@@ -39,8 +39,6 @@ interface TaskSpec {
 
 const idOfGroupAt = (index: number): string => `dddddddd-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
 
-// Why: a bench document whose task groups are named by the test, several tasks per group, with no parentTaskUid (nothing is written by hand).
-// Every parent task group reads as expanded (each child task group shown) and the top level as automatic (no showMode).
 function documentOf(groups: readonly GroupSpec[], tasks: readonly TaskSpec[]): Document {
   const idOf = (key: string): string => {
     const at = groups.findIndex((one) => one.key === key)
@@ -349,7 +347,6 @@ describe('CR-810 FA-25 -- one choose row per task group, the other Tasks of the 
     const choose = rows.find((one) => one.key === key)
     expect(choose?.checked).toBe(true)
     expect(choose?.chosen).toBe(choose?.choices[0]?.key)
-    // Why: the alpha setTaskParentTask is folded into editTask set parentTaskUid.
     const kinds = delayFixCommands(rows).map((one) => (one.type === 'editTask' && 'parentTaskUid' in one.set ? 'editTask set parentTaskUid' : one.type))
     expect(kinds.filter((one) => one === 'createTask')).toHaveLength(1)
     expect(kinds.filter((one) => one === 'editTask set parentTaskUid')).toHaveLength(3)
@@ -382,7 +379,7 @@ describe('CR-810 FA-25 -- applying the bundle makes the parent Task and joins th
     return delayFixCommands(proposalsOf(document, keys))
   }
 
-  it('CM-6 / CM-9 / CM-18: one new Task, uid = previous high-water mark + 1, drawn on the group one up, named as the row, spanning the row', () => {
+  it('CM-6 / CM-105: one new Task, uid = previous high-water mark + 1, drawn on the group one up, named as the row, spanning the row', () => {
     const document = documentOf(GROUPS, TASKS)
     const before = highWaterMarkOf(document)
     const after = applyAll(document, bundleOf(document))
@@ -391,7 +388,6 @@ describe('CR-810 FA-25 -- applying the bundle makes the parent Task and joins th
     const made = created[0] as unknown as Loose
     expect(made['uid']).toBe(before + 1)
     expect(made['name']).toBe('Phase A')
-    // Why: the beta writes no milestone key for a task that is not one (schema default false).
     expect(made['milestone'] ?? false).toBe(false)
     expect(dayPart(made['start'])).toBe('2027-05-10')
     expect(dayPart(made['finish'])).toBe('2027-05-19')

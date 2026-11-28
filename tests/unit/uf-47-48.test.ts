@@ -78,7 +78,6 @@ function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
     percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   })
-  // Why: alpha treeState 'auto' is written as no showMode (absent = automatic; MAPPING.md, /$defs/TaskGroup/treeState).
   const row = (id: string, parentId: string | null, label: string) => ({
     id,
     ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
@@ -275,7 +274,6 @@ describe('the document these cases drive', () => {
     // asked for moves the zoom every case below stands on.
     for (const task of (twoTaskGroupDocument() as any).scheduleData.tasks) {
       expect(planActualState(task)).toBe('notStarted')
-      // Why: beta writes no null: an absent actual leaves the keys out.
       expect(task.actualStart).toBeUndefined()
       expect(task.stop).toBeUndefined()
       expect(task.actualFinish).toBeUndefined()
@@ -441,7 +439,6 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
       values.layout.pxPerDay,
       'FR-039 の 表 T-252 の DS-4: 描く 1 日の幅は S-1 x zoomX に描く比を掛けた値',
     ).toBe(
-      // Why: beta dayWidthPx is S-1 x zoomX already (3.75 = 6 x 0.625 at 1x, JDG-3292), so only S-234 multiplies it.
       settingsOf(placed).dayWidthPx * settingsOf(placed).displayScaleRatio,
     )
   })
@@ -451,7 +448,6 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
 describe('HF-8 of table T-051 -- what boot must not do', () => {
   const collapsed = () =>
     twoTaskGroupDocument((draft) => {
-      // Why: alpha 'collapsed' on Alpha is beta 'hiddenUntilZoomIn' on each child of Alpha (MAPPING.md, /$defs/TaskGroup/treeState).
       draft.scheduleData.taskGroups[1].showMode = 'hiddenUntilZoomIn'
     })
 
@@ -654,7 +650,6 @@ const shortDocument = () =>
 
 const emptyDocument = () =>
   twoTaskGroupDocument((draft) => {
-    // Why: beta writes no empty list: no tasks and no task groups leave the keys out.
     delete draft.scheduleData.tasks
     delete draft.scheduleData.taskGroups
   })
@@ -875,8 +870,6 @@ describe('SC-1 of table T-031 -- the panel and the body hold the SAME task group
       const first = draft.scheduleData.tasks[0]
       const rowId = (index: number): string => `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`
       // Why: 48, not 24: the 24px lattice lets 24 task groups fit the Task Group Lanes whole, and nothing would be clipped.
-      // Why: beta puts a task in one task group (grs.taskGroupId), so each row holds its own copy of task 1 where alpha
-      // listed task 1 as a member of every row.
       for (let index = 0; index < 48; index += 1) {
         const id = rowId(index)
         taskGroups.push({ id, name: `Row ${index}`, siblingIndex: index })
@@ -884,8 +877,6 @@ describe('SC-1 of table T-031 -- the panel and the body hold the SAME task group
       }
       draft.scheduleData.tasks = tasks
       draft.scheduleData.taskGroups = taskGroups
-      // Why: beta keeps a top edge only with a left edge day (scrollPosition fixed); the day is task 1's first day,
-      // where OP-10's fit would start it.
       draft.documentSettings.scrollPosition = {
         type: 'fixed',
         leftEdgeDay: '2026-04-01',

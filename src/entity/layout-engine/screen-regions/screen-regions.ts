@@ -92,7 +92,7 @@ const SCALED_BY_THE_DISPLAY: readonly (keyof DrawnSettings)[] = [
   'minShapeWidth', 'progressLineWidth', 'progressLineOverhang', 'commentBoxPad',
 ]
 
-// Spec: FR-017, S-3, S-70
+// Spec: FR-017, S-3, S-70, IMPS-1209
 const PRESET_STEP: Readonly<Record<NonNullable<DocumentSettings['fontSizePreset']>, keyof typeof SETTINGS_CONSTANTS.fontSizeStepSizes>> = {
   small: 'S',
   medium: 'M',

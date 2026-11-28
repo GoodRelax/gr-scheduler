@@ -145,7 +145,6 @@ describe('FR-076: the display column is the one place that decides', () => {
 describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: CR-755 retired the MSPDI time zone notice (an autoDismiss row): 85 -> 84; CR-772 retired four hidden rows: -> 80.
   // Why: CR-796 slice 1 added RS-90 (show): -> 81, show 36. CR-858 moved RS-14 from report to show: show 37, report 8.
-  // Why: CR-851 added RS-91 (show, the alpha document that this build no longer reads): -> 82, show 38.
   it('the manuscript holds 82 reasons: show 38 (5 riding), autoDismiss 19, hide 17, report 8', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
     expect(ROSTER.reasons).toHaveLength(82)
@@ -252,7 +251,6 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
 })
 
 describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`, () => {
-  // Why: CR-851 added RS-91 with words of its own: 76 -> 77.
   it('a riding row has no entry in reasons, and every other row of T-233 has one (77)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)

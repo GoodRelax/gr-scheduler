@@ -11,7 +11,6 @@ export const T_108_HEADINGS = ['行 ID', '群', '確定名', '組', '運ぶ値',
 
 const LINE_BREAK = /<br\s*\/?>/gi
 const INDENT = '　　'
-// Why: an edit row prints its set / clear lines with a note in full-width brackets before the colon (CR-851).
 const VALUE_LINE = /^`([A-Za-z_$][\w$]*)`(?:（[^）]*）)?: (.*)$/
 const EDIT_NAMES: readonly string[] = ['set', 'clear']
 // Spec: T-108
@@ -39,8 +38,6 @@ export interface PrintedValue {
   readonly many: boolean
   readonly optional: boolean
   readonly nonNull: boolean
-  // Why: what a set or clear line of an edit row lists, in its order -- the AT- / S- rows, or the T-372 fields of a table
-  // window (CM-112); empty for any other value.
   readonly listed: readonly string[]
   readonly fields: readonly PrintedValue[]
   readonly variants: readonly PrintedVariant[]
@@ -243,7 +240,5 @@ export function shapeNamesOf(commands: readonly PrintedCommand[]): string[] {
   return [...found].sort()
 }
 
-// Why: the CM- rows the table says hold something not implemented and refused -- a note line of the values cell, or,
-// for an edit row, a note in its carries cell on one of its properties (CM-107 allowedEditorGroupName, CR-851).
 export const isUnimplemented = (command: PrintedCommand): boolean =>
   [...command.notes, command.carriesCell].some((note) => note.includes('まだ実装していない'))

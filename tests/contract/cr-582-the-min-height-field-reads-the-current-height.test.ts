@@ -545,7 +545,6 @@ describe(`T-338 MH-4 -- "${MH_4_FOLLOW}"`, () => {
   })
 
   it(`"${MH_4_WHILE_EDITING}" "${MH_4_KEEP_INPUT}" -- a half-typed number stays, keeps the focus and the node`, () => {
-    // Why: beta's verticalZoom.ratio has the floor 1 (S-76), its default, so the case starts two notches in to have room to zoom out.
     const built = openedOn({ minHeightOf: { [A]: 1 }, zoomY: S_53 * S_53 })
     const typed = String(Math.ceil(bandNow(built)) * 3)
     const input = typeInto(built, typed)
@@ -589,7 +588,6 @@ describe(`T-338 MH-2 -- "${MH_2_EMPTY}"`, () => {
   it(`"${MH_2_CLEAR}" -- unticking writes null and empties the input`, () => {
     const built = openedOn({ minHeightOf: { [A]: Math.ceil(bandNow(openedOn({}))) * 2 } })
     tick(built, false)
-    // Why: beta holds "no floor" as the absent key (JDG-3309), where alpha held null.
     expect(minHeightIn(built.loop.document(), A), MH_2_CLEAR).toBeUndefined()
     expect(inputOf(built).value, MH_2_CLEAR).toBe('')
   })
@@ -668,7 +666,6 @@ describe(`T-338 MH-6 -- "${MH_6_WORD_ONLY}"`, () => {
     expect(numberAt, 'premise: the readout is drawn while B is drawn').toBeDefined()
 
     zoomUntil(built, OUT, false)
-    // Why: CR-851 (CR851:130, JDG-3666) -- at ratio 1 a zoom-out step lowers the shown depth; B stands at depth 2.
     expect(built.shownDepth(), 'premise: FR-018 took B out below depth 2').toBeLessThan(B_DEPTH)
     const hidden = partWord('currentlyHidden', language)
     expect(describedField(built, MH_3).readout, MH_6_WORD_ONLY).toBe(hidden)
@@ -691,7 +688,6 @@ describe(`T-338 MH-6 -- "${MH_6_WORD_ONLY}"`, () => {
 describe(`FR-042 "${FR_042_NOT_ZOOM_Y}" -- through the shell`, () => {
   it('Alt + wheel keeps the floored band and the stored minHeight as typed', () => {
     const typed = Math.ceil(bandNow(openedOn({}))) * 3
-    // Why: beta's verticalZoom.ratio has the floor 1 (S-76), its default, so the case starts two notches in to have room to zoom out.
     const built = bench(sceneOf({ minHeightOf: { [A]: typed }, zoomY: S_53 * S_53 }))
     const before = bandNow(built)
     const zoomBefore = built.zoomY()

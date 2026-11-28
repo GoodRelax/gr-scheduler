@@ -194,7 +194,6 @@ describe('X-7 FR-021 / AT-154 / AT-155: the two default times round-trip at thei
   it('AT-154 / EX-4: a default time not in the xsd:time spelling stays in the carry and leaves the column null', () => {
     const document = read(sourceText('<DefaultStartTime>8:00</DefaultStartTime>'))
     const project = document.scheduleData.project as unknown as Record<string, unknown>
-    // Why: "no value" is an absent key, and the carry is grs.passthrough in the beta shape (JDG-3309, JDG-3606).
     expect(project['defaultStartTime']).toBeUndefined()
     expect(JSON.stringify(project['grs'])).toContain('8:00')
   })
@@ -215,13 +214,11 @@ describe('X-9 IV-23 (MSPDI half) and WT-9 / WT-10 for an imported created', () =
     const document = read(sourceText())
     const uids = (document.scheduleData.tasks ?? []).map((one) => one.uid).sort()
     expect(uids.length, 'premise: the two tasks were read').toBe(2)
-    // Why: a Task's one TaskVisual is its grs.style now (CR-851, AT-209).
     const styled = (document.scheduleData.tasks ?? []).filter((one) => one.grs.style !== undefined).map((one) => one.uid)
     expect(styled.sort()).toEqual(uids)
   })
 
   it('IV-23: the TaskVisual made for an imported task decides nothing -- everything but taskUid is null', () => {
-    // Why: the style nobody chose is the blank style of the task's kind (AT-209), what alpha wrote as all null.
     const visual = (read(sourceText()).scheduleData.tasks ?? []).find((one) => one.uid === 2)?.grs.style
     expect(visual).toEqual(blankTaskStyle(false))
   })

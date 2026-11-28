@@ -80,8 +80,6 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 
-// Why: the beta ScheduleData (CR-851): every null of the alpha rows is an absent key, and no empty list is written;
-// importSequence 0 is mspdiImportCount 0 and the hue (214, blue) lives in the settings.
 const scheduleOf = (): ScheduleData =>
   ({
     scheduleDataTimeZone: { utcOffset: '+00:00' },

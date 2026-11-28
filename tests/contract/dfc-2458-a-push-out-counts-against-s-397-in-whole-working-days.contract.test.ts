@@ -37,7 +37,6 @@ describe('the clauses and the row these cases are built from still read as quote
 // Why: May 2027 has Monday the 3rd and Monday the 10th; the bundled calendar works Monday to Friday, 08:00-12:00 and 13:00-17:00.
 const may = (date: number, hhmm: string): string => `2027-05-${String(date).padStart(2, '0')}T${hhmm}:00`
 const UID = 300
-// Why: a beta task group id is a UUID (beta $defs/Uuid); alpha took any string.
 const ROW_ID = '24580000-0000-4000-8000-000000000000'
 
 function documentOf(statusDate: string, task: Record<string, unknown>): Document {

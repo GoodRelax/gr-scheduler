@@ -68,8 +68,6 @@ const S_53 = setting('S-53')
 const S_76_DEFAULT = setting('S-76')
 
 // Spec: DS-13
-// Why: S-234 / 100 is the drawn ratio of FR-039 without its S-236. Beta stores S-234 as the ratio itself
-// (displayScaleRatio), and displayRatioAt takes that ratio.
 const scaleOf = (displayScale: number): number => displayRatioAt(displayScale) / S_236
 
 // Spec: DS-13
@@ -229,7 +227,6 @@ describe('FR-042 -- the stored value is the typed px, whatever the zoom', () => 
     const group = again.document.scheduleData.taskGroups?.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
     expect(group['minHeightPx']).toBe(typed)
     const written = (JSON.parse(text) as { scheduleData: { taskGroups: Record<string, unknown>[] } }).scheduleData.taskGroups
-    // Why: beta writes an absent value by leaving the key out (JDG-3309), so only the floored task group holds the key.
     expect(written.filter((one) => Object.hasOwn(one, 'minHeightPx')).map((one) => one['id'])).toEqual([FLOORED])
     expect(written.filter((one) => Object.hasOwn(one, 'height'))).toEqual([])
   })

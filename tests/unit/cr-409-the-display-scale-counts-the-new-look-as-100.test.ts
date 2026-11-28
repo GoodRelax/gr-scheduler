@@ -44,7 +44,6 @@ describe('CR-409 -- the manuscript these cases are driven by', () => {
 })
 
 describe('S-234 -- the steps and the default of table T-202', () => {
-  // Why: beta S-234 is displayScaleRatio, the ratio itself (: 50 .. 200 -> 0.5 .. 2).
   it('spells the ten steps 0.5 .. 2 in order, with 1 as the default', () => {
     expect(DISPLAY_SCALE_STEPS).toEqual([0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2])
     expect(DEFAULT_DISPLAY_SCALE).toBe(1)
@@ -94,7 +93,6 @@ describe('FR-039 (MUST) -- the drawn ratio', () => {
       if (tail === undefined) nested[head!] = value
       else nested[head!] = { ...((nested[head!] as object | undefined) ?? {}), [tail]: value }
     }
-    // Why: the alpha scrollDate alone (no task group) is an automatic scroll position; zoomX 1 is the S-75 day (JDG-3292).
     const settings = { ...nested, scrollPosition: { type: 'automatic' }, dayWidthPx: SETTINGS_DEFAULTS['dayWidthPx'] } as unknown as DocumentSettings
     const layout = layoutFromSchedule(
       TEMPLATE.scheduleData as Document['scheduleData'],

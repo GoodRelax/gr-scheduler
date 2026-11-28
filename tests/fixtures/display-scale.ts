@@ -33,7 +33,6 @@ export const DISPLAY_SCALE_STEPS: readonly number[] = bareAll(
 export const DEFAULT_DISPLAY_SCALE = numberIn(bare(rowOf('T-202', 'S-234').by[DEFAULT_COLUMN] ?? ''))
 
 // Spec: FR-039
-// Why: beta S-234 is the ratio itself (displayScaleRatio, 1 is the plain size), no longer a percent, so it multiplies S-236 as it is.
 /** @purity pure */
 export function displayRatioAt(displayScaleRatio: number): number {
   return displayScaleRatio * S_236

@@ -95,7 +95,6 @@ describe(`${says('ZO-2')} (PND-209)`, () => {
   it('T-020 ZO-2: the dummy of a Task with no actual is inside the ZO-2 group, not ZO-1', () => {
     const scene = sceneOf({
       tasks: [taskOf({ uid: 1, name: 'Solo', start: day(2), finish: day(6) })],
-      // Why: shapeKind is the beta taskShape (CR-851).
       taskShape: 'rectangle',
     })
     const dummies = scene.taskOf(1).dummies
@@ -131,8 +130,6 @@ describe(`${says('ZO-2')} (PND-209)`, () => {
   })
 })
 
-// Why: beta highlight box (CR-851, MAPPING.md): days and first/lastTaskGroupId; null stroke -> theme at width 1 (S-369);
-// null corner radius -> not written.
 const HIGHLIGHT_BOX = {
   id: 'h1',
   firstDay: '2026-03-05',
@@ -141,14 +138,11 @@ const HIGHLIGHT_BOX = {
   lastTaskGroupId: 'g1',
   style: {
     // Why: unfilled, as CM-52 places a box (S-370); a theme fill paints the theme in ZO-14 (CR-606, FR-019).
-    // Why: alpha 'transparent' fill is the theme color at opacity 0 in beta (MAPPING.md, JDG-3276, JDG-3304).
     fill: { color: { type: 'theme' }, opacityPercent: 0 },
     stroke: { color: { type: 'theme' }, widthPx: 1 },
   },
 }
 
-// Why: beta comment box (MAPPING.md): the leader shape is dropped, the anchor is a free point leaderTarget,
-// null colors -> theme, null font size -> 10 (S-624), null fill transparency -> opacity 100.
 const COMMENT_BOX = {
   id: 'c1',
   text: 'a note',

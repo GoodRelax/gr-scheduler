@@ -83,7 +83,6 @@ describe('CR-644 premise -- the clauses these cases quote still stand', () => {
 const FROM = 1
 const TO = 2
 
-// Why: the beta PredecessorLink (CR-851): linkType is type; an empty lag or format is left out (JDG-3309: no null).
 const linkOf = (lag: number | null, lagFormat: number | null): Record<string, unknown> => ({
   predecessorUid: FROM,
   type: 1,
@@ -210,7 +209,6 @@ interface Plan {
 const day = (date: number, hour: number): string => `2026-04-${String(date).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00`
 
 function planDocument(plan: Plan): Document {
-  // Why: a beta task group id is a UUID (the codec reads this document); no null and no empty list is written.
   const raw = taskGroupDocument([{ id: R0, parentId: null }])
   raw.scheduleData.project = projectWith({ ...raw.scheduleData.project, statusDate: plan.statusDate }, plan.minutesPerDay ?? null)
   raw.scheduleData.highestIssuedUid = 1000

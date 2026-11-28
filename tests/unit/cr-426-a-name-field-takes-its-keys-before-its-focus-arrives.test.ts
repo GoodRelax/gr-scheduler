@@ -78,8 +78,6 @@ const TEMPLATE = JSON.parse(
 const SECRET_NAME = 'SecretTaskName77'
 const TASK_UID = 1
 
-// Why: alpha wrote the plan days without a time, read at the working-day edge of each side (IMPS-767); a beta
-// DateTime holds that edge: S-482 on the start side, S-483 on the finish side.
 const oneTaskDocument = (): Document => {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
@@ -95,8 +93,6 @@ const oneTaskDocument = (): Document => {
         topEdgeTaskGroupId: 'g1',
         topEdgeTaskGroupOffsetPercent: 0,
       },
-      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at:
-      // the alpha zoomX 20 / S-1 at the S-75 day of zoomX 1 (JDG-3292).
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
     },
     scheduleData: {

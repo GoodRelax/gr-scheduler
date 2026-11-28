@@ -16,7 +16,6 @@ import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-sett
 import { REQUIREMENTS, taskGroupDocument } from './cr-541-stage'
 
 // Spec: S-75
-// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
@@ -100,7 +99,6 @@ describe('MG-12 -- a merge keeps the current content of a shared id', () => {
 
 describe('OP-6 -- an MSPDI read by replace puts every setting to its default', () => {
   it(Q30, () => {
-    // Why: every item away from its default; the alpha zoomY 0.5 (a group level of detail) is a chosen shown depth now (JDG-3293).
     const moved = {
       dayWidthPx: 7 * DAY_WIDTH_AT_ZOOM_ONE,
       verticalZoom: { ratio: 1, automaticallyShownDepth: 1 },

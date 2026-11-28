@@ -164,7 +164,6 @@ describe('TL-3 -- the outline tip is drawn in S-148', () => {
 
 describe('CU-3 / DC-9 -- the guide label stands down in the frame an EZ-6 tip shows', () => {
   it('the label is there with no tip, and absent while the task tip stands', () => {
-    // Why: the beta scroll position names a day and a task group both (S-630, S-631); this scene holds no task group.
     const scrollPosition = { type: 'fixed', leftEdgeDay: '2026-03-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: 'g1', topEdgeTaskGroupOffsetPercent: 0 }
     const settings = { ...nested(SETTINGS_DEFAULTS), scrollPosition } as unknown as DocumentSettings
     const regions = regionsFromScreen(

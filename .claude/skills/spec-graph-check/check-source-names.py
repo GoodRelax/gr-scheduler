@@ -85,8 +85,17 @@ def words(text):
     return out
 
 
+# CR-851: a dotted beta path names its value along the way (style.font.sizePx
+# is the font's size), so every segment counts but the holders that only
+# group values (Task.grs, the style objects).
+HOLDER_SEGMENTS = {'grs', 'style'}
+
+
 def key_words(key):
-    w = words(key.split('.')[-1])
+    w = set()
+    for segment in key.split('.'):
+        if segment not in HOLDER_SEGMENTS:
+            w |= words(segment)
     head = re.match(r'^(is|has)(?=[A-Z])', key.split('.')[-1])
     if head:
         w.discard(head.group(1))
@@ -233,7 +242,10 @@ def self_test():
           Pair('key', 'CM-3', 'successorUid', 'uid', 'AT-24'),
           Pair('screen', 'K-1', 'fontSizeStep', 'Font Size', 'x'),
           Pair('screen', 'K-2', 'fontScale', 'Font Size', 'x'),
-          Pair('screen', 'K-3', 'isDependencyVisible', 'Dependency Lines', 'x')]
+          Pair('screen', 'K-3', 'isDependencyVisible', 'Dependency Lines', 'x'),
+          # CR-851: a dotted path counts its segments but the holders.
+          Pair('screen', 'PR-1', 'style.font.sizePx', 'Font Size', 'x'),
+          Pair('screen', 'PR-2', 'grs.style.stroke.widthPx', 'Stroke Width', 'x')]
     allow = {('screen', 'K-3', 'isDependencyVisible', 'Dependency Lines'): 'r',
              ('screen', 'K-9', 'gone', 'Gone'): 'stale'}
     red = problems(ps, allow)
@@ -246,7 +258,8 @@ def self_test():
             sys.stdout.write('  %s\n' % line)
         return 1
     sys.stdout.write('OK       check 84 self-test: two mismatches and a stale '
-                     'line red, a match and an allowed pair pass\n')
+                     'line red, a match, two dotted matches and an allowed '
+                     'pair pass\n')
     return 0
 
 

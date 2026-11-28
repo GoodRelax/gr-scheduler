@@ -111,6 +111,11 @@ const ITEM_WORDS_BY_ROW = new Map(displayWords.properties.map((item) => [item.sp
 
 const DEPENDENCY_KINDS = dependencyKinds.dependencyKinds
 
+/** @purity pure */
+function dependencyKindOf(dependency: PredecessorLink): (typeof DEPENDENCY_KINDS)[number] | undefined {
+  return DEPENDENCY_KINDS.find((one) => one.linkType === dependency.type)
+}
+
 const SETTINGS_WORDS_BY_KEY = new Map(
   displayWords.settings.flatMap((entry) =>
     entry.keys.map((key) => [key, entry] as const),
@@ -221,13 +226,13 @@ const APPLIES_TO_TASK: AppliesTo = 'Task'
 const APPLIES_TO_TASK_GROUP: AppliesTo = 'TaskGroup'
 const APPLIES_TO_COMMENT_BOX: AppliesTo = 'CommentBox'
 const APPLIES_TO_HIGHLIGHT_BOX: AppliesTo = 'HighlightBox'
-const APPLIES_TO_DEPENDENCY: AppliesTo = 'Dependency'
+const APPLIES_TO_DEPENDENCY: AppliesTo = 'PredecessorLink'
 
 const HELD_BY_OF_OBJECT: Readonly<Partial<Record<AppliesTo, PropertyItem['heldBy']>>> = {
   TaskGroup: 'taskGroup',
   CommentBox: 'commentBox',
   HighlightBox: 'highlightBox',
-  Dependency: 'dependency',
+  PredecessorLink: 'dependency',
 }
 
 const HELD_BY_ON_A_TASK: Readonly<Record<TaskPropertyItemRow, PropertyItem['heldBy']>> = {
@@ -466,7 +471,7 @@ const MULTILINE_COLUMNS: readonly string[] = ['notes', 'text']
 
 type ShapedEntity = keyof typeof COLUMN_SHAPES
 
-// Why: TaskVisual and Dependency are the panel's holders only; beta keeps task.grs.style and PredecessorLink.
+// Why: TaskVisual is the panel's holder only; beta keeps it as task.grs.style.
 type PanelEntity = AppliesTo | 'TaskVisual'
 
 interface BetaPlace {
@@ -479,14 +484,18 @@ interface BetaPlace {
   readonly isTaskGroupColor?: true
 }
 
-type PlaceMarks = Omit<BetaPlace, 'shape' | 'column' | 'path'>
+type ShapePlace = Omit<BetaPlace, 'path'>
+
+type PlaceMarks = Omit<ShapePlace, 'shape' | 'column'>
 
 const NO_MARKS: PlaceMarks = {}
 
 /** @purity pure */
-function placeAt(shape: ShapedEntity, column: string, path: readonly string[], marks: PlaceMarks = NO_MARKS): BetaPlace {
-  return { shape, column, path, ...marks }
+function placeAt(shape: ShapedEntity, column: string, marks: PlaceMarks = NO_MARKS): ShapePlace {
+  return { shape, column, ...marks }
 }
+
+const PATH_STEP = '.'
 
 const COLOR: PlaceMarks = { isColor: true }
 const CLEARABLE_COLOR: PlaceMarks = { isColor: true, isClearable: true }
@@ -494,54 +503,47 @@ const OPACITY: PlaceMarks = { isOpacity: true }
 const TASK_GROUP_COLOR: PlaceMarks = { ...CLEARABLE_COLOR, isTaskGroupColor: true }
 
 // Spec: T-016, T-056
-// Why: table T-016 still names the alpha columns; each panel name reads its beta place here (unlisted: same name).
-const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, BetaPlace>> } = {
-  Task: {
-    fadeInDays: placeAt('Task', 'grs.startSlopeCalendarDays', ['grs', 'startSlopeCalendarDays']),
-    fadeOutDays: placeAt('Task', 'grs.finishSlopeCalendarDays', ['grs', 'finishSlopeCalendarDays']),
-  },
+// Why: a table T-016 column is its beta path from the entity (CR-851), so the path is the column split at its dots;
+// a nested place names the shape holding its last step and the marks of its value (unlisted: the entity's own column).
+const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, ShapePlace>> } = {
   TaskVisual: {
-    milestoneGlyph: placeAt('TaskStyle', 'milestoneShape', ['grs', 'style', 'milestoneShape']),
-    strokeWidthPx: placeAt('Stroke', 'widthPx', ['grs', 'style', 'stroke', 'widthPx']),
-    strokeColor: placeAt('Stroke', 'color', ['grs', 'style', 'stroke', 'color'], CLEARABLE_COLOR),
-    fillColor: placeAt('Paint', 'color', ['grs', 'style', 'fill', 'color'], CLEARABLE_COLOR),
+    'grs.style.milestoneShape': placeAt('TaskStyle', 'milestoneShape'),
+    'grs.style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
+    'grs.style.stroke.color': placeAt('Stroke', 'color', CLEARABLE_COLOR),
+    'grs.style.fill.color': placeAt('Paint', 'color', CLEARABLE_COLOR),
   },
   TaskGroup: {
-    editPermission: placeAt('TaskGroup', 'allowedEditorGroupName', ['allowedEditorGroupName']),
-    color: placeAt('TaskGroupStyle', 'color', ['style', 'color'], TASK_GROUP_COLOR),
+    'style.color': placeAt('TaskGroupStyle', 'color', TASK_GROUP_COLOR),
   },
   CommentBox: {
-    fontSizePx: placeAt('CommentBoxStyle', 'font.sizePx', ['style', 'font', 'sizePx']),
-    strokeWidthPx: placeAt('Stroke', 'widthPx', ['style', 'stroke', 'widthPx']),
+    'style.font.sizePx': placeAt('CommentBoxStyle', 'font.sizePx'),
+    'style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
     // Why: CV-9 offers no transparent on the comment box line (FR-019), though the beta stroke may be left out.
-    strokeColor: placeAt('Stroke', 'color', ['style', 'stroke', 'color'], COLOR),
-    fillColor: placeAt('Paint', 'color', ['style', 'fill', 'color'], COLOR),
-    fillOpacityPercent: placeAt('Paint', 'opacityPercent', ['style', 'fill', 'opacityPercent'], OPACITY),
-    textColor: placeAt('CommentBoxStyle', 'font.color', ['style', 'font', 'color'], COLOR),
+    'style.stroke.color': placeAt('Stroke', 'color', COLOR),
+    'style.fill.color': placeAt('Paint', 'color', COLOR),
+    'style.fill.opacityPercent': placeAt('Paint', 'opacityPercent', OPACITY),
+    'style.font.color': placeAt('CommentBoxStyle', 'font.color', COLOR),
   },
   HighlightBox: {
-    strokeWidthPx: placeAt('Stroke', 'widthPx', ['style', 'stroke', 'widthPx']),
-    strokeColor: placeAt('Stroke', 'color', ['style', 'stroke', 'color'], CLEARABLE_COLOR),
-    fillColor: placeAt('Paint', 'color', ['style', 'fill', 'color'], COLOR),
-    fillOpacityPercent: placeAt('Paint', 'opacityPercent', ['style', 'fill', 'opacityPercent'], OPACITY),
-  },
-  Dependency: {
-    linkType: placeAt('PredecessorLink', 'type', ['type']),
+    'style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
+    'style.stroke.color': placeAt('Stroke', 'color', CLEARABLE_COLOR),
+    'style.fill.color': placeAt('Paint', 'color', COLOR),
+    'style.fill.opacityPercent': placeAt('Paint', 'opacityPercent', OPACITY),
   },
 }
 
-const OWN_SHAPE: Readonly<Record<PanelEntity, ShapedEntity>> = {
-  Task: 'Task',
-  TaskVisual: 'TaskStyle',
-  TaskGroup: 'TaskGroup',
-  CommentBox: 'CommentBox',
-  HighlightBox: 'HighlightBox',
-  Dependency: 'PredecessorLink',
+const TASK_VISUAL_SHAPE: ShapedEntity = 'TaskStyle'
+
+// Why: every other holder is read by the shape of its own name.
+/** @purity pure */
+function ownShapeOf(entity: PanelEntity): ShapedEntity {
+  return entity === 'TaskVisual' ? TASK_VISUAL_SHAPE : entity
 }
 
 /** @purity pure */
 function betaPlaceOf(entity: PanelEntity, column: string): BetaPlace {
-  return BETA_PLACES[entity]?.[column] ?? placeAt(OWN_SHAPE[entity], column, [column])
+  const place = BETA_PLACES[entity]?.[column] ?? placeAt(ownShapeOf(entity), column)
+  return { ...place, path: column.split(PATH_STEP) }
 }
 
 // Temporary: CR-851 behaviour: CV-3, a custom color is spelled by its light side. Until: the color worker
@@ -690,7 +692,7 @@ function annotationBoundsOf(
 }
 
 // Why: a null font size is drawn at the table's default, so its field shows that number instead of an empty box.
-const SHOWS_ITS_DEFAULT: ReadonlySet<string> = new Set(['CommentBox.fontSizePx'])
+const SHOWS_ITS_DEFAULT: ReadonlySet<string> = new Set(['CommentBox.style.font.sizePx'])
 
 /** @purity pure */
 function shownValueOf(entity: PanelEntity, column: string, value: unknown): unknown {
@@ -899,7 +901,7 @@ function linkedEndsOf(schedule: ScheduleData, task: Task, column: string): reado
 // Why: FS carries no badge, so a document of FS links shows names only and a rarer kind stands out.
 /** @purity pure */
 function badgeOf(dependency: PredecessorLink, language: DisplayLanguage): PropertyBadge | null {
-  const kind = DEPENDENCY_KINDS.find((one) => one.linkType === dependency.type)
+  const kind = dependencyKindOf(dependency)
   if (kind === undefined || kind.specTableRowId === FINISH_TO_START_ROW) return null
   const hint = PROPERTY_FIELD_WORDS.get(`${LINK_HINT_PART_PREFIX}${kind.abbreviation}`)?.[language] ?? ''
   return { text: kind.abbreviation, hint: hint.replace(ABBREVIATION_SLOT, () => kind.abbreviation) }
@@ -1041,6 +1043,8 @@ const TYPED_LAG_FORMATS: readonly number[] = [...LAG_FORMAT_UNITS]
   .filter(([, unit]) => (LENGTH_LETTERS as readonly string[]).includes(unit.symbol))
   .map(([format]) => format)
 
+const DEPENDENCY_KIND_COLUMN = 'type'
+
 // Spec: IMPS-317, IMPS-318, IMPS-368
 /** @purity pure */
 function dependencyText(
@@ -1054,8 +1058,8 @@ function dependencyText(
   if (column === 'predecessorUid') return dependencyEndText(schedule, dependency.predecessorUid, language)
   if (column === 'successorUid') return dependencyEndText(schedule, successorUid, language)
   if (column === 'linkLag') return lagText(projectOf(schedule), dependency, inTime)
-  if (column !== 'linkType') return textOfValue(panelValueOf('Dependency', column, dependency))
-  const kind = DEPENDENCY_KINDS.find((one) => one.linkType === dependency.type)
+  if (column !== DEPENDENCY_KIND_COLUMN) return textOfValue(panelValueOf('PredecessorLink', column, dependency))
+  const kind = dependencyKindOf(dependency)
   return kind === undefined ? textOfValue(dependency.type) : kind.abbreviation
 }
 
@@ -1076,7 +1080,7 @@ function dependencyFields(
     const isEditable = !READ_ONLY_ROWS.includes(item.row)
     const key: PropertyFieldKey = { holder: 'dependency', successorUid, ordinal, column }
     const text = dependencyText(schedule, dependency, successorUid, column, language, inTime)
-    const control = controlOf(key, 'Dependency', column, text, labelCoef)
+    const control = controlOf(key, 'PredecessorLink', column, text, labelCoef)
     return {
       row: item.row,
       name: itemName(item.row, language),
@@ -2181,10 +2185,12 @@ function settingsFields(
 }
 
 const COLOR_FORM_OF_COLUMN: Readonly<Partial<Record<string, ColorForm>>> = {
-  fillColor: 'fill',
-  strokeColor: 'outline',
-  textColor: 'outline',
-  color: 'band',
+  'grs.style.fill.color': 'fill',
+  'style.fill.color': 'fill',
+  'grs.style.stroke.color': 'outline',
+  'style.stroke.color': 'outline',
+  'style.font.color': 'outline',
+  'style.color': 'band',
 }
 
 // Spec: CV-9, AT-58, FR-019
@@ -2239,20 +2245,22 @@ type ColorForm = Parameters<typeof swatchOf>[1]
 
 // Why: the T-236 row each field's null draws; its hue column names the null theme or default.
 const NULL_ROW_OF_FIELD: Readonly<Record<string, string>> = {
-  'taskVisual.fillColor': 'S-155',
-  'taskVisual.strokeColor': 'S-156',
-  'taskGroup.color': 'S-164',
-  'commentBox.strokeColor': 'S-312',
-  'commentBox.fillColor': 'S-146',
-  'commentBox.textColor': 'S-147',
-  'highlightBox.strokeColor': 'S-312',
-  'highlightBox.fillColor': 'S-155',
+  'taskVisual.grs.style.fill.color': 'S-155',
+  'taskVisual.grs.style.stroke.color': 'S-156',
+  'taskGroup.style.color': 'S-164',
+  'commentBox.style.stroke.color': 'S-312',
+  'commentBox.style.fill.color': 'S-146',
+  'commentBox.style.font.color': 'S-147',
+  'highlightBox.style.stroke.color': 'S-312',
+  'highlightBox.style.fill.color': 'S-155',
 }
 
 const TRANSPARENT_WORD_OF_COLUMN: Readonly<Partial<Record<string, string>>> = {
-  fillColor: 'noFill',
-  color: 'noFill',
-  strokeColor: 'noLine',
+  'grs.style.fill.color': 'noFill',
+  'style.fill.color': 'noFill',
+  'style.color': 'noFill',
+  'grs.style.stroke.color': 'noLine',
+  'style.stroke.color': 'noLine',
 }
 
 // Why: a row follows the theme hue (its hue column is a circle) exactly when its color moves with
@@ -2356,8 +2364,9 @@ function withColorFields(fields: readonly PropertyField[], look: ColorLook): rea
 
 // Why: keyed by column, so a box's outline width takes the same unit as a task's (CR-689 decision 11).
 const UNIT_PART_OF_COLUMN: Readonly<Record<string, string>> = {
-  strokeWidthPx: 'pxUnit',
-  fontSizePx: 'pxUnit',
+  'grs.style.stroke.widthPx': 'pxUnit',
+  'style.stroke.widthPx': 'pxUnit',
+  'style.font.sizePx': 'pxUnit',
   actualDuration: 'daysUnit',
 }
 const HINT_PART_OF_COLUMN: Readonly<Record<string, string>> = { resumeValid: 'resumeValidHint' }
@@ -2499,15 +2508,15 @@ const NOT_STORED_ANNOTATION_BOUNDS: {
   readonly 'S-624': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
 } = {
   'S-132': { key: 'cornerRadiusPx', min: 0, max: 24, default: 4 },
-  'S-369': { key: 'HighlightBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-371': { key: 'HighlightBox.fillOpacityPercent', min: 0, max: 100, default: 50 },
-  'S-374': { key: 'CommentBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-375': { key: 'CommentBox.fillOpacityPercent', min: 0, max: 100, default: 100 },
-  'S-624': { key: 'CommentBox.fontSizePx', min: 8, max: 24, default: 10 },
+  'S-369': { key: 'HighlightBox.style.stroke.widthPx', min: 1, max: 10, default: 1 },
+  'S-371': { key: 'HighlightBox.style.fill.opacityPercent', min: 0, max: 100, default: 50 },
+  'S-374': { key: 'CommentBox.style.stroke.widthPx', min: 1, max: 10, default: 1 },
+  'S-375': { key: 'CommentBox.style.fill.opacityPercent', min: 0, max: 100, default: 100 },
+  'S-624': { key: 'CommentBox.style.font.sizePx', min: 8, max: 24, default: 10 },
 }
 
 // Spec: T-016, FR-006
-type AppliesTo = 'Task' | 'TaskGroup' | 'CommentBox' | 'HighlightBox' | 'Dependency'
+type AppliesTo = 'Task' | 'TaskGroup' | 'CommentBox' | 'HighlightBox' | 'PredecessorLink'
 
 // Spec: T-016, FR-006
 type TaskPropertyItemRow =

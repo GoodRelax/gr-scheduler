@@ -37,8 +37,6 @@ const SECOND_TRAVEL_DAYS = 2
 const PLAN_START = '2026-04-06'
 const PLAN_FINISH = '2026-04-14'
 
-// Why: alpha wrote the plan days without a time, read at the working-day edge of each side (IMPS-767); a beta
-// DateTime holds that edge: S-482 on the start side, S-483 on the finish side.
 const oneTaskDocument = (): Document => {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
@@ -54,7 +52,6 @@ const oneTaskDocument = (): Document => {
         topEdgeTaskGroupId: ROW_ID,
         topEdgeTaskGroupOffsetPercent: 0,
       },
-      // Why: the alpha zoomX PX_PER_DAY / S-1 at the S-75 day of zoomX 1 (JDG-3292).
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x),
     },
     scheduleData: {

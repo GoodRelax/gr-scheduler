@@ -8,11 +8,8 @@ const FONT_SIZE_OF = { S: 'S-121', M: 'S-122', L: 'S-123' } as const
 
 const floorOf = (_scale: keyof typeof FONT_SIZE_OF): number => Number(cellOf('T-217', 'S-624', '既定').replace(/[^\d.]/g, ''))
 
-// Why: fontSizeStep S/M/L is the beta fontSizePreset.
 const PRESET_OF = { S: 'small', M: 'medium', L: 'large' } as const
 
-// Why: beta comment box (CR-851): no null is written (JDG-3309), so a null body is an absent text; the leader shape
-// is gone and the anchor is a free point leaderTarget; style and bodyOffsetPx are required.
 const box = (text: string | null) => ({
   id: 'c1',
   ...(text === null ? {} : { text }),

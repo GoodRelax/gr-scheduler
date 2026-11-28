@@ -66,7 +66,7 @@ function depthOf(group: TaskGroup, byId: ReadonlyMap<string, TaskGroup>): number
 // Spec: AT-153
 const HIDING_SHOW_MODES: ReadonlySet<TaskGroup['showMode']> = new Set(['hidden', 'hiddenUntilZoomIn'])
 
-// Spec: TD-1, TD-2, TD-3, LC-1, EL-20, AT-153, FR-098, IMPS-779, HR-1a, IMPS-1983, IMPS-1986
+// Spec: TD-1, TD-2, TD-3, LC-1, EL-20, AT-153, FR-098, IMPS-779, HR-1a, IMPS-1983, IMPS-1986, IMPS-1991
 // Why: the one reading of a person's hide: the drawn task groups and the dependency ends both ask it (DFC-1221).
 // Why: a pin beats its own hide and every hide above it (CR-862), so one deep task group stays in view;
 // the pin draws only that task group, never its ancestors or children.

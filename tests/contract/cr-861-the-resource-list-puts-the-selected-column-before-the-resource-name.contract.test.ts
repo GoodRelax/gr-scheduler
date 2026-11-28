@@ -152,7 +152,6 @@ interface Reader {
 
 const CHANGE_WATCHERS = emptyChangeWatchers()
 const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
-// Why: beta stamp keys (fileSavedAt is not stored, JDG-3712; a person is {type: user}, JDG-3700).
 const STAMP = {
   scheduleDataUpdatedAt: '2026-11-27T10:00:00Z',
   documentUpdatedAt: '2026-11-27T10:00:00Z',
@@ -162,7 +161,6 @@ const STAMP = {
 // Why: the wiring is the cr-796 reader's, holding the CR-722 stage schedule as its document.
 function readerOf(): Reader {
   const state: { document: Document; history: EditHistory<ChangeStep> } = {
-    // Why: beta root key scheduleData (CR-851); beta writes no empty changeLogEntries list.
     document: { ...TEMPLATE, scheduleData: SCHEDULE, documentStamp: { ...STAMP } } as unknown as Document,
     history: { done: [], undone: [] },
   }

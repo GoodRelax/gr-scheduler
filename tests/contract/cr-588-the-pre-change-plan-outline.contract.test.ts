@@ -19,8 +19,6 @@ import { layoutFromSchedule, taskPlacement } from '../../src/entity/layout-engin
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { DISPLAY_SCALE_STEPS, DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 
-// Why: beta's S-234 is the ratio itself (displayScaleRatio); a line is drawn at widthPx x displayScaleRatio
-// with no S-236 factor (JDG-3277, JDG-3308: the blank style's 1 px outline is 1 px at ratio 1).
 const drawnRatioAt = (ratio: number): number => ratio
 import {
   SCREEN,
@@ -107,7 +105,6 @@ const S_444 = dashPairOf('T-206', 'S-444', '既定')
 const S_175 = dashPairOf('T-206', 'S-175', '既定')
 const S_104 = dashPairOf('T-208', 'S-104', '値')
 
-// Why: beta stores themeHue as a name in documentSettings (S-73 of table T-202); table T-305 gives the name its hue.
 const THEME_HUE_NAME = bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/'/g, '')
 const THEME_HUE = Number(
   bare(specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === THEME_HUE_NAME)?.by['色相'] ?? ''),
@@ -167,7 +164,6 @@ interface Stage {
   readonly svg: (preference?: 'light' | 'dark') => string
 }
 
-// Why: beta leaves an absent value out (JDG-3309): a null name or date is no key.
 const baselineOf = (wish: BaselineWish): unknown => ({
   uid: wish.uid,
   ...(wish.start === null ? {} : { start: wish.start }),
@@ -175,8 +171,6 @@ const baselineOf = (wish: BaselineWish): unknown => ({
   milestone: wish.milestone ?? false,
 })
 
-// Why: beta keeps the task group of a task in tasks[].grs.taskGroupId and a fold in showMode:
-// alpha's hidden is hidden, alpha's collapsed parent is an automatic parent whose child is hiddenUntilZoomIn.
 const rowsOf = (base: Record<string, unknown>, rows: Rows): Record<string, unknown> => {
   if (rows === 'one') return base
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
@@ -194,7 +188,6 @@ const rowsOf = (base: Record<string, unknown>, rows: Rows): Record<string, unkno
   return { ...base, taskGroups: groups, tasks }
 }
 
-// Why: SETTINGS_DEFAULTS and the S-row keys name a nested setting with dots ('scheduleCanvasElements.isPlanBarVisible').
 const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const [dotted, value] of Object.entries(flat)) {
@@ -211,9 +204,6 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
 
 const stageOf = (wish: StageWish): Stage => {
   const rows = wish.rows ?? 'one'
-  // Why: beta's scene names only a bar shape (taskShape); alpha's shapeKind 'milestone' is the milestone's own
-  // shape, which a milestone task keeps. The look lives in tasks[].grs.style: the line width as
-  // stroke.widthPx, the glyph as milestoneShape.
   const taskShape = wish.shapeKind === undefined || wish.shapeKind === 'milestone' ? 'rectangle' : wish.shapeKind
   const base = scheduleOf({ tasks: wish.tasks, taskShape: taskShape as never }) as unknown as Record<string, unknown>
   const shaped = rowsOf(base, rows)
@@ -238,8 +228,6 @@ const stageOf = (wish: StageWish): Stage => {
     tasks: styledTasks,
     ...(wish.baselines.length === 0 ? {} : { baselineTasks: wish.baselines.map(baselineOf) }),
   } as unknown as ScheduleData
-  // Why: alpha's zoomX 8 / scrollDate / stackDirection 'down' are beta's dayWidthPx, scrollPosition
-  // and taskPlacementDirection 'topToBottom'.
   const settings = nestedOf({
     ...SETTINGS_DEFAULTS,
     dayWidthPx: 8 * SETTINGS_CONSTANTS.pxPerDayAt1x,

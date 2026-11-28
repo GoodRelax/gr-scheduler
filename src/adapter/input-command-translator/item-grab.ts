@@ -161,7 +161,7 @@ export function commandFromGrab(
     case 'GA-10':
     case 'GA-2':
     case 'GA-11': {
-      const task = taskByUid(context.document.scheduleData, uid)
+      const task = taskInContext(context, uid)
       if (task === null) return CONSUMED_ELSEWHERE
       if (dayOf(task.start) === null || dayOf(task.finish) === null) return CONSUMED_ELSEWHERE
       const isStartHeld = grab === 'GA-1' || grab === 'GA-10'
@@ -357,11 +357,9 @@ function actualEndWrite(
   uid: number,
   grab: ActualEndHold,
 ): TranslatedInput {
-  const task = taskByUid(context.document.scheduleData, uid)
-  if (task === null) return CONSUMED_ELSEWHERE
-  const released = releasedPairOf(context, release, task)
-  if (released === null) return CONSUMED_ELSEWHERE
-  const place = actualEndPlacement(task, grab, released)
+  const held = releasedTaskOf(context, release, uid)
+  if (held === null) return CONSUMED_ELSEWHERE
+  const place = actualEndPlacement(held.task, grab, held.released)
   if (place === null) return CONSUMED_ELSEWHERE
   return changed([{ type: 'setTaskProgressStatus', taskUid: uid, ...place }])
 }
@@ -386,6 +384,19 @@ function dummyHoldOf(grab: 'GA-5' | 'GA-6' | 'GA-17' | 'GA-21' | 'GA-22'): Dummy
 }
 
 /** @purity pure */
+function taskInContext(context: InputContext, uid: number): Task | null {
+  return taskByUid(context.document.scheduleData, uid)
+}
+
+/** @purity pure */
+function releasedTaskOf(context: InputContext, release: PointerInput, uid: number):
+  { readonly task: Task; readonly released: { readonly start: string; readonly finish: string } } | null {
+  const task = taskInContext(context, uid)
+  const released = task === null ? null : releasedPairOf(context, release, task)
+  return task === null || released === null ? null : { task, released }
+}
+
+/** @purity pure */
 function releasedPairOf(context: InputContext, release: PointerInput,
                         task: Task): { readonly start: string; readonly finish: string } | null {
   const start = releasedText(context, release, 'start', task.milestone === true)
@@ -402,12 +413,10 @@ function dummyReleaseWrite(
   uid: number,
   grab: DummyHold,
 ): TranslatedInput {
-  const task = taskByUid(context.document.scheduleData, uid)
-  if (task === null) return CONSUMED_ELSEWHERE
-  const released = releasedPairOf(context, release, task)
-  if (released === null) return CONSUMED_ELSEWHERE
+  const held = releasedTaskOf(context, release, uid)
+  if (held === null) return CONSUMED_ELSEWHERE
   return changed([
-    { type: 'beginTaskActual', taskUid: uid, grabbedPoint: grab, releasedPlace: released, snapMinutes: snapMinutesOfView(context) },
+    { type: 'beginTaskActual', taskUid: uid, grabbedPoint: grab, releasedPlace: held.released, snapMinutes: snapMinutesOfView(context) },
   ])
 }
 

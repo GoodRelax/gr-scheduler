@@ -16,9 +16,8 @@ import { taskGroupDocument, SCREEN, TEMPLATE } from '../unit/cr-541-stage'
 import { unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 
-// Trap: the alpha tree states (auto, collapsed, expanded, temporarilyExpanded, hidden) this file is written in are
-// retired for beta's showMode (JDG-3662 .. JDG-3664); the cases keep the alpha states they assert, and the
-// task groups they build carry the beta showMode the converter gives each state.
+// Trap: this file asserts the alpha tree states (auto, collapsed, expanded, temporarilyExpanded, hidden), retired for
+// beta's showMode (JDG-3662 .. JDG-3664); the groups it builds carry the showMode the converter gives each state.
 type TreeState = string
 
 interface TreeSeed {
@@ -27,8 +26,6 @@ interface TreeSeed {
   readonly treeState?: TreeState
 }
 
-// Why: alpha hidden is beta hidden; a collapsed parent makes its child hiddenUntilZoomIn, an expanded or
-// temporarilyExpanded parent makes it shown; everything else is automatic.
 const showModeOf = (seed: TreeSeed, seeds: readonly TreeSeed[]): NonNullable<TaskGroup['showMode']> => {
   if (seed.treeState === 'hidden') return 'hidden'
   const parent = seeds.find((one) => one.id === seed.parentId)?.treeState
@@ -45,12 +42,9 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 const ERD_DETAIL = unbroken(readRepoFile(join(SPEC, '_assets', 'fig-erd-detail.md'), 'utf8'))
 const COMMANDS = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8'))
 
-// Why: the beta AT-153 (already in the spec) states only the default; what createTaskGroup and pasteTaskGroupSubtree
-// write moved to their optional showMode argument (CM-26, CM-28, JDG-3684). The screen result, shown, is that argument
-// given as "shown" (JDG-3664, JDG-3683, JDG-3684).
 const AT_153_DEFAULT = "**既定は `'automatic'`**"
-const AT_153_MADE = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 省けば `automatic`（`JDG-3684`）'
-const AT_153_DU_2 = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 写しの根の値（省けば `automatic`、`JDG-3684`）'
+const AT_153_MADE = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 省けば `automatic`'
+const AT_153_DU_2 = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 写しの根の値（省けば `automatic`）'
 const SCREEN_RESULT = 'JDG-3664 / JDG-3683 / JDG-3684: the argument "shown" gives the screen result'
 const DU_2_VALUE =
   '複製元が `collapsed` か `hidden` なら複製元の値にし、`expanded` か `temporarilyExpanded` なら `auto` にすること。'
@@ -80,7 +74,6 @@ const REGION = ((): RawRegion => {
   return found
 })()
 const MACHINE = ((): RawRegion['machines'][number] => {
-  // Why: JDG-3736 renamed the machine of the beta showMode showModeStateMachine.
   const found = REGION.machines.find((one) => one.name === 'showModeStateMachine')
   if (found === undefined) throw new Error('region taskGroupTree has no showModeStateMachine')
   return found
@@ -104,7 +97,6 @@ describe('CR-608 -- the manuscript these cases are driven by', () => {
     expect(MACHINE.states.filter((one) => one.initial).map((one) => one.key)).toEqual(['automatic'])
   })
 
-  // Why: beta writes no value on the pressed task group (JDG-3664 item 2); the event only brings a hidden path back.
   it('table T-328: childTaskGroupAddPressed writes no pressed task group; it sends a hidden path to automatic, and has no other cell', () => {
     const cells = MACHINE.transitions['childTaskGroupAddPressed'] ?? {}
     expect(Object.keys(cells).sort()).toEqual(['hidden', 'hiddenUntilZoomIn'])
@@ -115,7 +107,6 @@ describe('CR-608 -- the manuscript these cases are driven by', () => {
     }
   })
 
-  // Why: retired by JDG-3664 item 1 (CR-851): the root holds no show value, so everyTaskGroupDeletePressed has no root cell to open level zero.
 })
 
 const TEMPLATE_GROUP = (TEMPLATE.scheduleData.taskGroups as TaskGroup[])[0] as TaskGroup
@@ -139,7 +130,6 @@ const writesOf = (schedule: ScheduleData, event: ShowModeEvent) =>
     return { id: loose.taskGroupId, to: loose.showMode }
   })
 
-// Why: beta writes no value on the pressed task group (JDG-3664 item 2): every alpha state of the pressed parent writes nothing.
 describe('CR-608 seam -- the pressed parent (childTaskGroupAddPressed), and no ancestor is written', () => {
   it.each([
     ['auto', []],
@@ -157,7 +147,6 @@ describe('CR-608 seam -- the pressed parent (childTaskGroupAddPressed), and no a
     expect(writesOf(schedule, { type: 'childTaskGroupAddPressed', pressedTarget: { type: 'taskGroup', taskGroupId: 'P' } })).toEqual(expected)
   })
 
-  // Why: retired by JDG-3664 item 1 (CR-851): the root holds no show value, so there is no level zero to open.
 })
 
 const R = 'b6080000-0000-4000-8000-000000000001'
@@ -168,7 +157,6 @@ const FRESH = 'b6080000-0000-4000-8000-0000000000f1'
 
 const groupsOf = (document: unknown): TaskGroup[] =>
   (document as { scheduleData: { taskGroups: TaskGroup[] } }).scheduleData.taskGroups
-// Why: beta reads an absent showMode as its default automatic (the schema's default).
 const stateIn = (document: unknown, id: string): TreeState | undefined => {
   const found = groupsOf(document).find((one) => one.id === id)
   return found === undefined ? undefined : (found.showMode ?? 'automatic')
@@ -225,7 +213,6 @@ function loopOf(document: Record<string, unknown>): { loop: FrameLoop; drain(): 
 
 describe('CR-608 test 6 -- the Agent API createTaskGroup makes a deep task group shown, drawn whatever the zoom', () => {
   it('a depth-3 task group made at a zoom that draws only depth 2 stands shown and is drawn; the zoom and the other task groups stay', () => {
-    // Why: beta holds the depth as verticalZoom.automaticallyShownDepth at ratio 1 (CR-851 :130, JDG-3666).
     const zoom = { ratio: 1, automaticallyShownDepth: 2 }
     const { loop, drain } = loopOf(
       taskGroupDocument(
@@ -266,8 +253,6 @@ describe('CR-608 test 6 -- the Agent API createTaskGroup makes a deep task group
 })
 
 describe(`CR-608 test 7 -- ${AT_153_DU_2}: ${DU_2_VALUE}`, () => {
-  // Why: the screen paste gives the copy's root shown and copies every value below as it is (JDG-3683); the command
-  // gives that result with the argument "shown" (JDG-3684).
   it('a pasted subtree: the copy of the root is shown, and every copy below keeps the value of its source', () => {
     const T = 'b6080000-0000-4000-8000-000000000010'
     const S1 = 'b6080000-0000-4000-8000-000000000011'
@@ -319,7 +304,6 @@ describe(`CR-608 test 7 -- ${AT_153_DU_2}: ${DU_2_VALUE}`, () => {
       const read = documentFromMspdi(readRepoFile(join(process.cwd(), 'sample-schedule', file), 'utf8'), current.document)
       expect(read.ok).toBe(true)
       if (!read.ok) return
-      // Why: alpha's column default auto is beta's automatic, which an absent showMode reads as.
       const states = new Set(groupsOf(read.document).map((one) => one.showMode ?? 'automatic'))
       expect(groupsOf(read.document).length, 'premise: the import made task groups').toBeGreaterThan(1)
       expect([...states], AT_153_DEFAULT).toEqual(['automatic'])

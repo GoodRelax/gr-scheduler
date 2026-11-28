@@ -56,7 +56,6 @@ function batch(held: Held, commands: readonly MoveCommand[]): ReturnType<typeof 
   })
 }
 
-// Why: the beta CM-73 command: a top-level landing names no parent (JDG-3309), the order is the sibling index.
 const move = (taskGroupId: string, parentId: string | null, order: number): MoveCommand => ({
   type: 'moveTaskGroup',
   taskGroupId,
@@ -64,7 +63,6 @@ const move = (taskGroupId: string, parentId: string | null, order: number): Move
   siblingIndex: order,
 })
 
-// Why: the beta keeps a task's task group on the task itself (AT-61), not in a member list.
 const membersOf = (document: Document): readonly (readonly [number, string])[] =>
   (document.scheduleData.tasks ?? []).map((task) => [task.uid, task.grs.taskGroupId] as const)
 

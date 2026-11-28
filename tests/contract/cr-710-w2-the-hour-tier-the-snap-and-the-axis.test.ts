@@ -57,7 +57,6 @@ describe('the clauses these cases are built from still read as quoted', () => {
 })
 
 // Spec: S-8, DS-1, FR-017
-// Why: SETTINGS_DEFAULTS names nested settings by dotted keys; a beta DocumentSettings holds them nested.
 const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(flat)) {
@@ -73,8 +72,6 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
 }
 const DEFAULT_SETTINGS = nestedOf(SETTINGS_DEFAULTS) as DocumentSettings
 
-// Why: FR-017 compares pxPerDay with the threshold after dividing by (the font the ruler is drawn with / S-8). Beta stores
-// no ruler font: the drawn one comes from the font size preset at the display ratio.
 const PX_SCALE = rulerFontSizePxOf(drawnSettingsOf(DEFAULT_SETTINGS)) / stored('S-8')
 
 // Spec: T-205
@@ -140,7 +137,6 @@ describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of 
 
   // Spec: IMPS-1211, IMPS-706
   it('divides the width by the font the ruler is drawn with over S-8: a larger ruler font moves the boundary out', () => {
-    // Why: beta has no stored ruler font; the larger font is the large preset, larger by L / M (S-70).
     const big = withTime(true, { fontSizePreset: 'large' })
     const { M, L } = SETTINGS_CONSTANTS.fontSizeStepSizes
     expect(rulerTierOf(px(S_577 + 1), big)).toBe('yearMonthDayWeekday')

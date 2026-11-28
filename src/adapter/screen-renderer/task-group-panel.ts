@@ -250,8 +250,7 @@ function openArmingOf(
   readings: ScreenViewReadings,
 ): OpenArming {
   const placed = placedRowIdsOf(readings)
-  const taskGroups = schedule.taskGroups ?? []
-  const groupsById = new Map(taskGroups.map((group) => [group.id, group]))
+  const { taskGroups, groupsById } = taskGroupsIndexedOf(schedule)
   const taskGroupIdsWithAnUnplacedTaskGroupBelow = new Set<string>()
   for (const group of taskGroups) {
     if (placed.has(group.id)) continue
@@ -372,13 +371,21 @@ function isFoldedChild(child: TaskGroup): boolean {
 
 // Spec: HF-12, HF-13, HF-18
 /** @purity pure */
+function taskGroupsIndexedOf(schedule: ScheduleData): {
+  readonly taskGroups: readonly TaskGroup[]
+  readonly groupsById: ReadonlyMap<string, TaskGroup>
+} {
+  const taskGroups = schedule.taskGroups ?? []
+  return { taskGroups, groupsById: new Map(taskGroups.map((group) => [group.id, group])) }
+}
+
+/** @purity pure */
 function panelIndexOf(
   schedule: ScheduleData,
   readings: ScreenViewReadings,
   placed: ReadonlySet<string>,
 ): IndexCore {
-  const taskGroups = schedule.taskGroups ?? []
-  const groupsById = new Map(taskGroups.map((group) => [group.id, group]))
+  const { taskGroups, groupsById } = taskGroupsIndexedOf(schedule)
   const childrenByParentId = childrenByParentIdOf(taskGroups)
 
   const boxByTaskGroupId = new Map<string, ScreenRect>()

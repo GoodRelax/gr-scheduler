@@ -137,7 +137,6 @@ const SCHEDULE = {
   resources: [],
   assignments: [],
 } as unknown as ScheduleData
-// Why: the beta table window holds its checks, filters and sort flat (TaskTableWindow, CR-851).
 const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
 
 const viewIn = (language: Language) =>

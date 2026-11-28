@@ -176,8 +176,6 @@ const START_STEP_BYTES = stepBytes(START)
 const CJK = '漢'
 const CJK_BYTES = Buffer.byteLength(CJK, 'utf8')
 
-// Why: filling notes (AT-32) changes only the size; beta holds one notes value to 65535 characters, so the
-// filler is spread over the Tasks' notes. The size is approximate, and each block's first case measures what it got.
 const NOTES_MAX_LENGTH = 65535
 const paddedTo = (target: number): Document => {
   let filler = Math.ceil((target - START_STEP_BYTES) / CJK_BYTES)

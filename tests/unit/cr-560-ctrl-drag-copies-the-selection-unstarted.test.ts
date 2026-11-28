@@ -155,8 +155,6 @@ const HALTED = 6
 
 const ACTUAL_DURATION = 'ActualDuration'
 
-// Why: the beta Task (CR-851) holds no null; the alpha carry map is grs.passthrough (MAPPING.md R9), and the task
-// group and style sit in grs too (fixtureDocument fills them from the member list).
 const task = (over: Readonly<Record<string, unknown>> & { readonly uid: number }): Task =>
   ({
     name: `task ${over.uid}`,
@@ -181,7 +179,6 @@ function fixtureDocument(): Document {
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at.
       dayWidthPx: PX_PER_DAY_AT_1X,
     },
     scheduleData: {
@@ -256,8 +253,6 @@ const GROUP_OF_TASK: Readonly<Record<number, string>> = {
   [HALTED]: TASK_GROUP_F,
 }
 
-// Why: the alpha taskGroupMembers / taskVisuals rows are each task's grs.taskGroupId and grs.style;
-// siblingIndex is the rank among the tasks of the same parent, the alpha wbsOrder order.
 function placed(tasks: readonly Task[]): readonly Task[] {
   const ranks = new Map<unknown, number>()
   return tasks.map((one) => {
@@ -451,7 +446,6 @@ const copyNamed = (before: readonly Task[], after: readonly Task[], name: string
 
 const day = (value: string | null): string | null => (value === null ? null : value.slice(0, 10))
 
-// Why: a beta Task holds no null (JDG-3309): an alpha null actual is an absent one.
 const UNSTARTED = {
   actualStart: undefined,
   stop: undefined,

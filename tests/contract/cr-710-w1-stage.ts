@@ -37,8 +37,7 @@ export function jan(dayOfMonth: number, hhmm: string): string {
   return `2026-01-${String(dayOfMonth).padStart(2, '0')}T${hhmm}:00`
 }
 
-// Spec: AT-160, AT-161, AT-162
-// Why: beta keeps the order of working times by array place; the first argument is kept for the callers.
+// Spec: AT-161, AT-162
 /** @purity pure */
 export function span(_ordinal: number, from: string, to: string): WorkingTime {
   return { fromTime: `${from}:00`, toTime: `${to}:00` }
@@ -57,7 +56,7 @@ export function pairsOf(workingTimes: readonly WorkingTime[]): readonly (readonl
   return workingTimes.map((one) => [one.fromTime, one.toTime] as const)
 }
 
-// Spec: AT-72, AT-73, AT-74, AT-158
+// Spec: AT-73, AT-74, AT-158
 /** @purity pure */
 export function weekDayOf(dayType: number, working: boolean, workingTimes: readonly WorkingTime[] = []): WeekDay {
   return {
@@ -67,7 +66,7 @@ export function weekDayOf(dayType: number, working: boolean, workingTimes: reado
   }
 }
 
-// Spec: AT-77, AT-82, AT-159
+// Spec: AT-82, AT-159
 /** @purity pure */
 export function exceptionOf(
   ordinal: number,

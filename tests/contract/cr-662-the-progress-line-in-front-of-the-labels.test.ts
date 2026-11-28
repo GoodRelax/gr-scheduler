@@ -42,8 +42,6 @@ const elementOf = (row: string): string => {
 // Why: the progress line is off by default, so the scene turns it on.
 const PROGRESS_LINE_VISIBLE = cellOf('T-202', 'S-64', 'キー')
 
-// Why: the beta shape of the alpha box (MAPPING.md CommentBox rows): no snap target is a free point, an absent
-// band fraction is 50 percent, and the absent colors and size are the theme and the defaults.
 const COMMENT_BOX = {
   id: 'c1',
   text: 'a note',

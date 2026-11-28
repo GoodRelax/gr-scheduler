@@ -84,7 +84,6 @@ function twoTaskGroupDocument(): Document {
     percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   })
-  // Why: alpha treeState 'auto' is written as no showMode (absent = automatic; MAPPING.md, /$defs/TaskGroup/treeState).
   const row = (id: string, parentId: string | null, label: string) => ({
     id,
     ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
@@ -108,13 +107,11 @@ function twoTaskGroupDocument(): Document {
     documentSettings: structuredClone(template.documentSettings),
     documentStamp: structuredClone(template.documentStamp),
   }
-  // Why: beta writes no null: a project without a status date leaves the key out.
   delete draft.scheduleData.project.statusDate
   return draft as unknown as Document
 }
 
 const projectOf = (document: Document): any => (document as any).scheduleData.project
-// Why: beta writes no null, so an absent status date is read as the null these cases name.
 const statusDateOf = (loop: FrameLoop): string | null => projectOf(loop.document()).statusDate ?? null
 
 const SCREEN: FrameEnvironment = {
@@ -659,8 +656,6 @@ const GUIDE_ENTRANCES = ENTRANCES.filter((one) => one.row === 'S-66').map((one) 
   value: enumeratedValues(rowOf('T-109', one.entry).by[T_109_SWITCH] ?? '')[0] ?? '',
 }))
 
-// Why: beta nests the display switches (scheduleCanvasElements), and table T-202 spells a nested key
-// with dots, so the cases read and write the settings as dotted leaf keys.
 /** @purity pure */
 function flatSettings(settings: Record<string, unknown>, prefix = ''): Record<string, unknown> {
   const flat: Record<string, unknown> = {}
@@ -932,7 +927,6 @@ describe('the tables these ten entrances are driven by', () => {
     // Why: the set FR-049 names is read from T-202, so a row added or retyped upstream reaches this file;
     // S-144's leaving is guarded by EXPECTED_BOOLEAN_KEYS.
     expect([...BOOLEAN_KEYS].sort()).toEqual([...EXPECTED_BOOLEAN_KEYS].sort())
-    // Why: CR-851 made T-202 the beta documentSettings: S-73, S-487 and the object rows S-625..S-627, S-632, S-633 came in.
     expect(T_202_KEYS.length).toBe(28)
   })
 
@@ -1141,15 +1135,14 @@ const FONT_SIZE_STEPS: readonly string[] = specTable('T-215').rows.map((row) =>
   bare(row.cells[SETTING_KEY] ?? '').replace('fontSizeStepSizes.', ''),
 )
 const STACK_VALUES = enumeratedValues(cellAt('T-202', 'S-58', SETTING_TYPE))
-// Why: beta stores the preset name S-70 prints (small / medium / large), one per step of table T-215, in the same order.
 const FONT_SIZE_PRESETS = enumeratedValues(cellAt('T-202', 'S-70', SETTING_TYPE))
 const presetOf = (step: string): string => FONT_SIZE_PRESETS[FONT_SIZE_STEPS.indexOf(step)] ?? ''
 
 describe('IC-99 -- FR-039 (MUST) puts the font size on the Command Palette', () => {
-  it('table T-109 places it there, and its 正 names CM-62', () => {
+  it('table T-109 places it there, and its 正 names CM-111', () => {
     expect(bare(cellAt('T-109', 'IC-99', T_109_SURFACE))).toBe(COMMAND_PALETTE)
     expect(cellAt('T-109', 'IC-99', T_109_ENTRANCE)).toContain('`S-70`')
-    expect(rowOf('T-109', 'IC-99').cells[3] ?? '').toContain('`CM-62`')
+    expect(rowOf('T-109', 'IC-99').cells[3] ?? '').toContain('`CM-111`')
   })
 
   for (const [index, from] of FONT_SIZE_STEPS.entries()) {
@@ -1172,10 +1165,10 @@ describe('IC-99 -- FR-039 (MUST) puts the font size on the Command Palette', () 
 
 // Spec: FR-041, IC-100
 describe('IC-100 -- FR-041 (MUST) puts monochrome in the App Header', () => {
-  it('table T-109 places it there, and its 正 names CM-64', () => {
+  it('table T-109 places it there, and its 正 names CM-111', () => {
     expect(bare(cellAt('T-109', 'IC-100', T_109_SURFACE))).toBe(APP_HEADER)
     expect(cellAt('T-109', 'IC-100', T_109_ENTRANCE)).toContain('`S-74`')
-    expect(rowOf('T-109', 'IC-100').cells[3] ?? '').toContain('`CM-64`')
+    expect(rowOf('T-109', 'IC-100').cells[3] ?? '').toContain('`CM-111`')
   })
 
   for (const from of [false, true]) {
@@ -1192,10 +1185,10 @@ describe('IC-100 -- FR-041 (MUST) puts monochrome in the App Header', () => {
 })
 
 describe('IC-101 -- FR-003 (MUST) puts the stacking direction on the palette', () => {
-  it('table T-109 places it there, and its 正 names CM-56', () => {
+  it('table T-109 places it there, and its 正 names CM-111', () => {
     expect(bare(cellAt('T-109', 'IC-101', T_109_SURFACE))).toBe(COMMAND_PALETTE)
     expect(cellAt('T-109', 'IC-101', T_109_ENTRANCE)).toContain('`S-58`')
-    expect(rowOf('T-109', 'IC-101').cells[3] ?? '').toContain('`CM-56`')
+    expect(rowOf('T-109', 'IC-101').cells[3] ?? '').toContain('`CM-111`')
   })
 
   for (const [index, from] of STACK_VALUES.entries()) {

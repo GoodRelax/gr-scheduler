@@ -77,14 +77,12 @@ const SHORT = 'ab'
 const LONG = 'a name that is far too long to stand inside a narrow bar'
 const WIDE_ACTUAL = { actualStart: day(2), actualFinish: day(26), percentComplete: 60 }
 const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5), percentComplete: 20 }
-// Why: isProgressMarkerVisible is scheduleCanvasElements.isProgressStatusMarkVisible in beta.
 const NO_MARKER = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 
 // Spec: S-63
 const rectangle = (over: Record<string, unknown>, settings: Record<string, unknown> = {}, name = SHORT): Scene =>
   sceneOf({
     tasks: [taskOf({ name, start: day(2), finish: day(28), ...over })],
-    // Why: shapeKind is the beta taskShape (CR-851).
     taskShape: 'rectangle',
     settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
@@ -102,7 +100,6 @@ const milestone = (settings: Record<string, unknown> = {}): Scene =>
         percentComplete: 100,
       }),
     ],
-    // Why: beta has no milestone shapeKind; milestone: true draws the milestone shape (taskShape / milestoneShape, CR-851).
     settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 

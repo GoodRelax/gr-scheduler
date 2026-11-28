@@ -48,7 +48,6 @@ const group = (id: string, order: number): unknown => ({
   showMode: 'automatic',
 })
 
-// Why: SETTINGS_DEFAULTS names a nested setting by its dotted path; the stored settings nest it.
 const nestedDefaults = (): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
@@ -70,7 +69,6 @@ const build = () => {
     ...base,
     taskGroups: [group(PINNED_GROUP, 0), group(SCROLLING_GROUP, 1)],
   } as unknown as ScheduleData
-  // Why: the alpha zoomX 8 is 8 times the default day width (MAPPING.md: dayWidthPx = 3.75 x zoomX).
   const settings = {
     ...nestedDefaults(),
     dayWidthPx: 8 * (SETTINGS_DEFAULTS['dayWidthPx'] as number),

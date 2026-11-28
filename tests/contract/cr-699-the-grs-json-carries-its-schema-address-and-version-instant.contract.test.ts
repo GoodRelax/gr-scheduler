@@ -112,12 +112,10 @@ describe(`表 T-052 DR-4 -- ${DR_4_FIRST_KEY}`, () => {
     for (const key of ['schemaVersionUtc', 'documentStamp']) {
       expect(Object.keys(written), key).toContain(key)
     }
-    // Why: beta writes no empty array (JDG-3309) and changeLogEntries holds at least one entry (minItems 1).
     expect(TEMPLATE_ROOT['changeLogEntries'], 'premise: the template holds no change log entry').toBeUndefined()
     expect(Object.keys(written), 'changeLogEntries').not.toContain('changeLogEntries')
   })
 
-  // Why: the frozen beta schema requires only schemaVersionUtc and scheduleData (JDG-3807); the writer still writes "$schema" first (JDG-3714).
   it('DR-4: a document without "$schema" opens', () => {
     const reading = opened(withoutKey(TEMPLATE_ROOT, '$schema'))
     expect(reading.ok, JSON.stringify(reading.ok ? null : reading.faults)).toBe(true)
@@ -151,7 +149,6 @@ describe(`Chapter 6.2 -- ${CH_6_2_NOT_REFUSED_BY_VALUE}`, () => {
 
 describe(`Chapter 6.2 -- ${CH_6_2_ROOT_ACCEPTS}`, () => {
   // Spec: IMPS-1385
-  // Why: the frozen beta schema lists "$schema" as a property, typed string, with no const, and does not require it (JDG-3807).
   it('the published root takes "$schema" as a string property, never a const, and does not require it', () => {
     expect(PUBLISHED_SCHEMA['required']).not.toContain('$schema')
     const own = PUBLISHED_SCHEMA['properties']?.['$schema'] as Record<string, unknown> | undefined
@@ -175,8 +172,6 @@ describe(`Chapter 6.2 -- ${CH_6_2_ID}`, () => {
 
 describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
   // Spec: IMPS-1390
-  // Why: the ledger is written from CR-851 on (JDG-3262) while S-541 stays null; GRS does not read it, it refuses an
-  // older version as formatTooOld (spec-rows-map :648).
   it('x-grsChanges is an array, and while S-541 is null it holds the CR-851 rows only', () => {
     expect(Array.isArray(PUBLISHED_SCHEMA['x-grsChanges'])).toBe(true)
     expect(S_541).toBe('null')
@@ -207,8 +202,6 @@ describe(`FR-073 -- ${FR_073_FORM}`, () => {
   })
 
   it(`FR-073 -- ${FR_073_RAISE_TO_INSTANT}`, () => {
-    // Why: the beta schema binds no const on schemaVersionUtc; the version it publishes is its last x-grsChanges row
-    // (tools/grs-json-converter/alpha-to-beta.d.mts names that row as the beta schema version).
     const changes = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
     const published = String(changes[changes.length - 1]?.version)
     expect(published).toBe(KNOWN_VERSION)
@@ -226,8 +219,6 @@ describe(`FR-073 -- ${FR_073_NEWER_UNREADABLE}`, () => {
     else expect(reading.reason).toBe('RS-64')
   })
 
-  // Why: GRS reads no version older than the one it knows (JDG-3306): one second before is refused as formatTooOld
-  // (RS-91, whose notice carries the converter address S-638), never as newer.
   it('FR-073: the known version itself opens and is not newer; one second before it is refused as too old, not as newer', () => {
     const known = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: KNOWN_VERSION })
     expect(known.ok, KNOWN_VERSION).toBe(true)

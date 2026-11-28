@@ -36,7 +36,6 @@ const S_208 = sizePx('S-208')
 const TASKS = [
   taskRow(BAR),
   taskRow(ARROW),
-  // Why: the beta Task holds the fades as grs.startSlopeCalendarDays / finishSlopeCalendarDays (alpha fadeInDays / fadeOutDays).
   taskRow(FADED, {
     finish: april(20, '17:00:00'),
     grs: { style: visualOf(false), taskGroupId: rowIdOf(2), startSlopeCalendarDays: FADE_DAYS, finishSlopeCalendarDays: FADE_DAYS },
@@ -45,7 +44,6 @@ const TASKS = [
 
 /** @purity pure */
 function endsDocument(): Document {
-  // Why: the beta TaskStyle holds the shape as taskShape (alpha TaskVisual.shapeKind).
   return asDocument({
     tasks: TASKS.map((one, index) =>
       one['uid'] === ARROW ? { ...one, grs: { style: visualOf(false, { taskShape: 'arrow' }), taskGroupId: rowIdOf(index) } } : one,
@@ -131,7 +129,6 @@ function tasksOf(built: Stage): readonly Task[] {
   return built.loop.document().scheduleData.tasks ?? []
 }
 
-// Why: the beta Task holds the fades in grs (alpha fadeInDays / fadeOutDays).
 /** @purity pure */
 function fadesOf(task: Task): readonly [number | undefined, number | undefined] {
   return [task.grs.startSlopeCalendarDays, task.grs.finishSlopeCalendarDays]

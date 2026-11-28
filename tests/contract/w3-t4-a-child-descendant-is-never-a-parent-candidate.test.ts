@@ -29,7 +29,6 @@ function candidatesOf(document: Document, taskUid: number): readonly number[] {
   return seam(document, taskUid)
 }
 
-// Why: the codec reads task group ids as UUIDs (AT-51).
 const TOP = '00000000-0000-4000-8000-0000000000a1'
 const BELOW = '00000000-0000-4000-8000-0000000000a2'
 

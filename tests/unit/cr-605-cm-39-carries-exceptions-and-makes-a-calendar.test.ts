@@ -56,8 +56,6 @@ const S_107_CELL = '無し'
 // Spec: S-106, AT-73
 const S_106_WORKING: readonly number[] = [2, 3, 4, 5, 6]
 
-// Why: the beta Exception (CR-851): recurrenceKind is type, carry is grs.passthrough (R9), the ordinal is
-// the array order (JDG-3611), and no column holds null.
 interface ExceptionRow {
   readonly name?: string
   readonly fromDate?: string
@@ -109,8 +107,6 @@ const HIGH_WATER = 40
 const withoutNulls = (row: Record<string, unknown>): Record<string, unknown> =>
   Object.fromEntries(Object.entries(row).filter(([, value]) => value !== null))
 
-// Why: the beta document (CR-851): uidHighWaterMark is scheduleData.highestIssuedUid; an empty list and a null
-// column are left out.
 const documentOf = (project: Record<string, unknown>, calendars: readonly Calendar[]): Document =>
   ({
     schemaVersionUtc: '2026-11-25T00:00:00Z',
@@ -165,7 +161,6 @@ const workingOf = (calendar: Calendar | undefined): readonly number[] =>
 const exceptionsOf = (calendar: Calendar | undefined): readonly unknown[] =>
   (calendar as unknown as { exceptions?: readonly unknown[] } | undefined)?.exceptions ?? []
 
-// Why: the alpha project columns read off the beta document: an absent pointer is the alpha null.
 const projectOf = (document: Document): { calendarUid: number | null; uidHighWaterMark: number | undefined; weekStartDay: number | null } => ({
   calendarUid: document.scheduleData.project?.calendarUid ?? null,
   uidHighWaterMark: document.scheduleData.highestIssuedUid,
@@ -223,7 +218,6 @@ describe('CR-605 -- the clauses these cases rest on still stand', () => {
 
   it('T-108 CM-39, AT-67, AT-20, T-344 WC-7 and T-209 S-106 / S-107 still say what the cases use', () => {
     expect(rowOf('T-108', 'CM-39').by['何を担うか'] ?? '').toContain(CM_39_DOES)
-    // Why: retired by JDG-3611 (CR-851): Calendar.ordinal and its AT-67 "max + 1" row are gone; the order is the array.
     expect(ERD).toContain(AT_20_MAX)
     expect(rowOf('T-344', 'WC-7').by['定め'] ?? '').toContain(WC_7_NO_WRITE)
     expect(rowOf('T-209', 'S-106').by['値'] ?? '').toContain(S_106_CELL)
@@ -290,7 +284,6 @@ describe('CM-39 makes a Calendar when the document calendar resolves to the T-20
   })
 
   it(`「${AT_67_NEXT}」 with no calendar at all the made one takes ordinal 0`, () => {
-    // Why: the beta calendar order is the array order (JDG-3611): ordinal 0 is the first calendar.
     const calendars = edited(NO_CALENDAR(), { exceptions: [SHUTDOWN] }).scheduleData.calendars ?? []
     const made = calendars.find((one) => one.uid === HIGH_WATER + 1) as Calendar
     expect(calendars.indexOf(made)).toBe(0)
@@ -303,7 +296,6 @@ describe('CM-39 makes a Calendar when the document calendar resolves to the T-20
       expect(after.scheduleData.calendars).toHaveLength(3)
       const made = calendarWithUid(after, HIGH_WATER + 1)
       expect(made, 'the made calendar carries uid high water + 1').toBeDefined()
-      // Why: the beta calendar order is the array order (JDG-3611): ordinal max + 1 is after every other calendar.
       expect(after.scheduleData.calendars?.indexOf(made as Calendar), `${AT_67_NEXT}`).toBe(2)
       expect((made as Calendar).isBaseCalendar).toBe(true)
       expect(projectOf(after).calendarUid).toBe(HIGH_WATER + 1)

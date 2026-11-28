@@ -57,8 +57,6 @@ const IC_44 = 'IC-44'
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-// Why: setStatusDate, clearStatusDate and setDisplayScale are folded into the edit
-// commands CM-104 and CM-111, so each is named by its command and the column it sets or clears.
 const CM_3 = `${commandNameOf('CM-104')} set statusDate`
 const CM_4 = `${commandNameOf('CM-104')} clear /statusDate`
 const CM_74 = `${commandNameOf('CM-111')} set displayScaleRatio`

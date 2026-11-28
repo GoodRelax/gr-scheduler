@@ -215,7 +215,6 @@ function imported(text: string): Document {
 const roundTripped = (text: string): string => mspdiFromDocument(imported(text), LAST_SAVED_AT).text
 
 const baseOf = (document: Document): unknown =>
-  // Why: Project.outlineBase became scheduleData.importedTopTaskOutlineLevel (CR-851, renames.tsv).
   (document as any).scheduleData.importedTopTaskOutlineLevel as unknown
 
 
@@ -226,7 +225,6 @@ describe('FR-021 -- the manuscript this file is driven by', () => {
 
   it('still puts the base in one place, with 1 for its default', () => {
     expect(FR_021).toContain(WHERE_THE_BASE_LIVES)
-    // Why: the ERD is beta already (CR-851): AT-139 is ScheduleData.importedTopTaskOutlineLevel (was Project.outlineBase).
     const row = columnRow('ScheduleData', 'importedTopTaskOutlineLevel')
     expect(row.id).toBe('AT-139')
     expect(row.cells.join(' ')).toContain('Consume')

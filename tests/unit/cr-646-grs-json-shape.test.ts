@@ -67,7 +67,6 @@ describe('CR-646 the manuscript as these cases read it', () => {
   // Why: CR-699 (JDG-1677) made the version an RFC 3339 UTC instant; check 76 holds the same shape.
   // Spec: IMPS-1381
   it('FR-073 / JDG-1677: the schema const is the manifest version, and it is an instant in YYYY-MM-DDTHH:MM:SSZ', () => {
-    // Why: the beta schema holds the version as the last x-grsChanges row, not as a const (CR-851, JDG-3625).
     expect(SCHEMA_VERSION).toBe(MANIFEST['schemaVersion'])
     expect(SCHEMA_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
   })
@@ -104,7 +103,6 @@ describe('X-8 Chapter 6.1 / AT-154: a malformed default time refuses the whole G
   })
 
   it('AT-154 / AT-155: both columns null are read as null', () => {
-    // Why: a beta document says "no value" by leaving the key out (JDG-3309).
     const project = readOk(textOf(twoTasks())).scheduleData.project
     expect([project?.defaultStartTime, project?.defaultFinishTime]).toEqual([undefined, undefined])
   })
@@ -112,7 +110,6 @@ describe('X-8 Chapter 6.1 / AT-154: a malformed default time refuses the whole G
 
 describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
   /** @purity pure */
-  // Why: the beta Task holds its style under grs.style (CR-851, AT-209); task 2 is the one without it.
   function missingOne(): Record<string, any> {
     const document = twoTasks()
     delete document['scheduleData'].tasks[1].grs.style
@@ -125,15 +122,12 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
     expect(rows).toContain('IV-23')
   })
 
-  // Why: retired by JDG-3614 (CR-851): the style lives inside the task, so two styles for one Task are unrepresentable.
 
   it('IV-23: a sound document answers no IV-23', () => {
     const typed = twoTasks() as unknown as Document
     expect(scheduleViolations(typed.scheduleData, typed.documentSettings as DocumentSettings).map((one) => one.row)).not.toContain('IV-23')
   })
 
-  // Why: the beta Task requires grs.style (JDG-3309; the style lives inside the task, JDG-3614), so a styleless
-  // Task is a schema fault now: the codec refuses it with RS-25 before PI-13 is asked.
   it('IV-23 / CP-13: the codec refuses a GRS JSON whose Task lacks its style (RS-25 shape fault)', () => {
     const read = documentFromJson(textOf(missingOne()), KNOWN_VERSION)
     expect(read.ok).toBe(false)
@@ -143,7 +137,6 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
   })
 
   it('IV-23 / OP-5: opening a GRS JSON whose Task lacks a TaskVisual is refused by PI-13 with reason IV-23 (NT-1)', () => {
-    // Why: the beta schema requires grs.style, so the codec refuses the text first; PI-13 is asked about the document.
     const told = validateImportedDocument({ document: missingOne() as unknown as Document, byteLength: textOf(missingOne()).length, emptyRowTaskUids: [] })
     expect(told.ok).toBe(false)
     if (!told.ok) {
@@ -172,7 +165,6 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
     })
     if (!outcome.ok) throw new Error(`premise: the merge was refused: ${JSON.stringify(outcome.refusal)}`)
     const tasks = (outcome.document.scheduleData.tasks ?? []).map((one) => one.uid).sort((a, b) => a - b)
-    // Why: the one TaskVisual of a Task is its grs.style now (CR-851, AT-209).
     const visuals = (outcome.document.scheduleData.tasks ?? [])
       .filter((one) => one.grs.style !== undefined)
       .map((one) => one.uid)
@@ -184,7 +176,6 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
 describe('X-10 FR-073 / T-297 / JDG-1206: the old shape is refused, not read across', () => {
   it('JDG-1206: a TaskGroupMember carrying stackOrder refuses the document', () => {
     const document = twoTasks()
-    // Why: the beta document has no TaskGroupMember rows (each Task names its group, CR-851); the old row is the old shape.
     document['scheduleData'].taskGroupMembers = document['scheduleData'].tasks.map((one: Record<string, any>) => ({
       taskUid: one['uid'],
       taskGroupId: one['grs'].taskGroupId,
@@ -279,8 +270,6 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
     }
   })
 
-  // Why: the beta Task names its task group itself (JDG-3614): taskGroupMembers[] is gone and tasks[].grs.taskGroupId
-  // is required, so ST-6 is read off the Task's grs object.
   it('ST-6 / AT-62 retired: a Task names its task group in grs.taskGroupId, and no TaskGroupMember remains', () => {
     expect(Object.keys(SCHEMA['$defs'])).not.toContain('TaskGroupMember')
     const grs = SCHEMA['$defs'].Task.properties.grs
@@ -294,12 +283,8 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
 })
 
 describe('X-13 Chapter 6.2: the schema says why each kind of time is what it is', () => {
-  // Why: retired by JDG-3807 (CR-851): the frozen root description has no start-side/finish-side words.
-  // Why: retired by JDG-3807, JDG-3275 (CR-851): the frozen root description holds days only, no 00:00:00..23:59:00 range.
-  // Why: retired by JDG-3807 (CR-851): the frozen root description gives no "UTC, so that" reason.
 
   it('ST-5 / S-58: documentSettings.stackDirection carries a description', () => {
-    // Why: stackDirection is taskPlacementDirection in the beta shape (JDG-3731).
     expect(String(SCHEMA['properties'].documentSettings.properties.taskPlacementDirection.description ?? '').length).toBeGreaterThan(0)
   })
 

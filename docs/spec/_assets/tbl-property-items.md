@@ -45,33 +45,33 @@
 | PR-7 | `resume` | 日時 | `Task` | `task` | 中断したときだけ入る | `Task/Resume` |
 | PR-8 | `resumeValid` | 真偽 | `Task` | `task` | `false` = 再開日未定の中断 | `Task/ResumeValid` |
 | PR-10 | `deadline` | 日時 | `Task` | `both` | 終了日とは別の独立マーカー | `Task/Deadline` |
-| PR-17 | `milestoneGlyph` | 選択 | `Task` | `milestone` | マイルストーンの図形（`_assets/fig-erd-detail.md` の `AT-101`）。<br>置いた後も変えられること（`FR-078`） | 無い（`GRS JSON` のみ） |
-| PR-14 | `fadeInDays` / `fadeOutDays` | 数値 / 数値 | `Task` | `task` | 日付の曖昧さを端のぼかしで表す。<br>**適用する形状は表 T-012a の `FD-5` が限る** | `Task/ExtendedAttribute`（通常の列は無い。<br>拡張領域を使うのはこの 2 つだけである。<br>枠の選び方は 表 T-033 の `EX-6`） |
+| PR-17 | `grs.style.milestoneShape` | 選択 | `Task` | `milestone` | マイルストーンの図形（`_assets/fig-erd-detail.md` の `AT-101`）。<br>置いた後も変えられること（`FR-078`） | 無い（`GRS JSON` のみ） |
+| PR-14 | `grs.startSlopeCalendarDays` / `grs.finishSlopeCalendarDays` | 数値 / 数値 | `Task` | `task` | 日付の曖昧さを端のぼかしで表す。<br>**適用する形状は表 T-012a の `FD-5` が限る** | `Task/ExtendedAttribute`（通常の列は無い。<br>拡張領域を使うのはこの 2 つだけである。<br>枠の選び方は 表 T-033 の `EX-6`） |
 | PR-15 | `parentTaskUid` | タスクの参照 | `Task` | `both` | 階層の深さはここから導出する。<br>出し方と押した先は 表 T-351 の `PTL-15` 〜 `PTL-17` に従う | `Task/OutlineLevel` へ導出 |
 | PR-37 | `predecessors` | タスクの参照（読み取り専用） | `Task` | `both` | **読み取り専用。<br>** 文書の列ではない —— この `Task` を後続に持つ依存（`Dependency`）の先行タスクを、1 本につき 1 行で示す。<br>並びは先行の `uid` の昇順。<br>依存が無いときは空の欄とする。<br>⭐ 1 行は、先行タスクの名をリンクで出し（押したら 表 T-351 の `PTL-16` と同じく、そのタスクへ `FR-151` の 表 T-332 の飛び方で飛び、選ぶ）、種別が FS（表 T-018 の `DP-1`）でないときだけその右に種別の略号のラベルを、ラグ（`AT-47`）が 0 でないときだけその右にラグを置く。<br>ラベルのツールチップ（表 T-028 の `IN-3`）は種別の向きを言う語とし、略号は 表 T-018 から、語は `FR-038` の辞書から取る。<br>⭐ FS だけを使う文書では、名だけが並ぶ —— 種別のラベルを毎行に出すと、まれな種別が埋もれる。<br>⚠️ 依存のパネル（`PR-43`・`PR-44`）の名と `uid` の形とは別である | `Task/PredecessorLink/PredecessorUID` |
 | PR-38 | `successors` | タスクの参照（読み取り専用） | `Task` | `both` | **読み取り専用。<br>** 文書の列ではない —— この `Task` を先行に持つ依存の後続タスクを、1 本につき 1 行で示す。<br>並びは後続の `uid` の昇順。<br>依存が無いときは空の欄とする。<br>⭐ 1 行は、後続タスクの名をリンクで出し（押したら 表 T-351 の `PTL-16` と同じく、そのタスクへ `FR-151` の 表 T-332 の飛び方で飛び、選ぶ）、種別が FS（表 T-018 の `DP-1`）でないときだけその右に種別の略号のラベルを、ラグ（`AT-47`）が 0 でないときだけその右にラグを置く。<br>ラベルのツールチップ（表 T-028 の `IN-3`）は種別の向きを言う語とし、略号は 表 T-018 から、語は `FR-038` の辞書から取る。<br>⭐ FS だけを使う文書では、名だけが並ぶ —— 種別のラベルを毎行に出すと、まれな種別が埋もれる。<br>⚠️ 依存のパネル（`PR-43`・`PR-44`）の名と `uid` の形とは別である | 無い（後続のタスクの `PredecessorLink` から導く） |
 | PR-2 | `notes` | 複数行 | `Task` | `both` |  | `Task/Notes` |
-| PR-40 | `strokeWidthPx` | 数値 | `Task` | `both` | 枠線の太さ（px、予定バーと実績バーの縁の両方に掛ける。<br>`_assets/fig-erd-detail.md` の `AT-104`）。<br>空の欄は `null` ＝ `_assets/tbl-settings.md` の 表 T-201 の `S-39` の太さで描く。<br>範囲は `AT-104` が持つ | 無い（`GRS JSON` のみ） |
-| PR-39 | `strokeColor` | 色 | `Task` | `both` | 枠線の色（`FR-007`）。<br>欄の並べ方は 表 T-017b の `CV-9` | 無い（`GRS JSON` のみ） |
-| PR-12 | `fillColor` | 色 | `Task` | `both` | 塗りの色（`FR-007`）。<br>欄の並べ方は 表 T-017b の `CV-9` | 無い（`GRS JSON` のみ） |
+| PR-40 | `grs.style.stroke.widthPx` | 数値 | `Task` | `both` | 枠線の太さ（px、予定バーと実績バーの縁の両方に掛ける。<br>`_assets/fig-erd-detail.md` の `AT-104`）。<br>空の欄は `null` ＝ `_assets/tbl-settings.md` の 表 T-201 の `S-39` の太さで描く。<br>範囲は `AT-104` が持つ | 無い（`GRS JSON` のみ） |
+| PR-39 | `grs.style.stroke.color` | 色 | `Task` | `both` | 枠線の色（`FR-007`）。<br>欄の並べ方は 表 T-017b の `CV-9` | 無い（`GRS JSON` のみ） |
+| PR-12 | `grs.style.fill.color` | 色 | `Task` | `both` | 塗りの色（`FR-007`）。<br>欄の並べ方は 表 T-017b の `CV-9` | 無い（`GRS JSON` のみ） |
 | PR-18 | `name` | 文字 | `TaskGroup` | — | タスクグループ名。<br>⚠️ **実体は `fig-erd-detail.md` の `AT-53` である** —— 表 T-023 の `MK-13` が名指すのはそちらであり、本行はその値をパネルに出す項目のほうである | 無い（`GRS JSON` のみ） |
 | PR-20 | `minHeightPx` | 数値 | `TaskGroup` | — | タスクグループの最小の高さ（表示の倍率 100 のときの画面の px。<br>縦のズームでは伸び縮みしない）。<br>`null` ＝ 下限なし（欄ではチェックを外した状態 —— `FR-042` の 表 T-338 の `MH-2`）。<br>欄の出し方は同表が持つ | 無い（`GRS JSON` のみ） |
-| PR-33 | `editPermission` | 文字 | `TaskGroup` | — | タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。<br>空の欄は `null` ＝ 誰でも編集できる。<br>⭐ **人だけが入れ・消せる項目である** —— `editPermission` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。<br>規則は `FR-111` の 表 T-275 の `GP-1` が持つ | 無い（`GRS JSON` のみ） |
-| PR-19 | `color` | 色 | `TaskGroup` | — | タスクグループの帯の色。<br>`null` ＝ テーマから解く | 無い（`GRS JSON` のみ） |
+| PR-33 | `allowedEditorGroupName` | 文字 | `TaskGroup` | — | タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。<br>空の欄は `null` ＝ 誰でも編集できる。<br>⭐ **人だけが入れ・消せる項目である** —— `editPermission` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。<br>規則は `FR-111` の 表 T-275 の `GP-1` が持つ | 無い（`GRS JSON` のみ） |
+| PR-19 | `style.color` | 色 | `TaskGroup` | — | タスクグループの帯の色。<br>`null` ＝ テーマから解く | 無い（`GRS JSON` のみ） |
 | PR-21 | `text` | 複数行 | `CommentBox` | — | 付箋の本文。<br>⚠️ **「コメント」と略さない**（`U-14`）。<br>⭐ **本行が 表 T-023 の `MK-13` の言う「本文の編集」の入口である** —— **図の上で打ち換える器は作らない** | 無い（`GRS JSON` のみ） |
-| PR-50 | `fontSizePx` | 数値 | `CommentBox` | — | 本文の字の大きさ（フォントサイズ、px）。<br>⭐ 列が `null` の箱は、既定の値（`_assets/tbl-settings.md` の表 T-217 の `S-624`）を欄に出す —— 作成者は、何も置いていない箱が何 px で描かれているかを欄で読める。<br>欄を空にして確定すると `null` に戻る。<br>範囲は同じ行。<br>本文の欄のすぐ下に置く（`FR-006`） | 無い（`GRS JSON` のみ） |
+| PR-50 | `style.font.sizePx` | 数値 | `CommentBox` | — | 本文の字の大きさ（フォントサイズ、px）。<br>⭐ 列が `null` の箱は、既定の値（`_assets/tbl-settings.md` の表 T-217 の `S-624`）を欄に出す —— 作成者は、何も置いていない箱が何 px で描かれているかを欄で読める。<br>欄を空にして確定すると `null` に戻る。<br>範囲は同じ行。<br>本文の欄のすぐ下に置く（`FR-006`） | 無い（`GRS JSON` のみ） |
 | PR-48 | `id` | 命令 | `CommentBox` | — | [最前面に配置] —— 押すと、そのコメントボックスをコメントボックスの並びの最後へ移し（`CM-100`）、ほかのコメントボックスより前に描く（表 T-020 の `ZO-9`）。<br>列は書き換えない。<br>⭐ 本文の欄とフォントサイズの欄（`PR-50`）のすぐ下に置く —— 重ねて隠れた箱を選んで本文を打つ流れの、すぐ手の届く所である | 無い（`GRS JSON` のみ） |
-| PR-26 | `strokeWidthPx` | 数値 | `CommentBox` | — | 本文の箱の枠と引出し線の太さ（px）。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-374` | 無い（`GRS JSON` のみ） |
-| PR-28 | `strokeColor` | 色 | `CommentBox` | — | 本文の箱の枠と引出し線の色。<br>`null` ＝ `FR-019` が名指す注記の色（`_assets/tbl-settings.md` の 表 T-236 の `S-312`）。<br>並びは `FR-006` の見た目の行の順 | 無い（`GRS JSON` のみ） |
-| PR-45 | `fillColor` | 色 | `CommentBox` | — | 本文の箱の塗りの色。<br>`null` ＝ `FR-019` が名指す地の色（`_assets/tbl-settings.md` の 表 T-236 の `S-146`）。<br>並びは `FR-006` の見た目の行の順 | 無い（`GRS JSON` のみ） |
-| PR-27 | `fillOpacityPercent` | 数値 | `CommentBox` | — | 本文の箱の塗りの不透明度。<br>100 は不透明、0 は透明。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-375` | 無い（`GRS JSON` のみ） |
-| PR-46 | `textColor` | 色 | `CommentBox` | — | 本文の字の色。<br>`null` ＝ `FR-019` が名指す文字の色（`_assets/tbl-settings.md` の 表 T-236 の `S-147`）。<br>並びは `FR-006` の見た目の行の順 | 無い（`GRS JSON` のみ） |
+| PR-26 | `style.stroke.widthPx` | 数値 | `CommentBox` | — | 本文の箱の枠と引出し線の太さ（px）。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-374` | 無い（`GRS JSON` のみ） |
+| PR-28 | `style.stroke.color` | 色 | `CommentBox` | — | 本文の箱の枠と引出し線の色。<br>`null` ＝ `FR-019` が名指す注記の色（`_assets/tbl-settings.md` の 表 T-236 の `S-312`）。<br>並びは `FR-006` の見た目の行の順 | 無い（`GRS JSON` のみ） |
+| PR-45 | `style.fill.color` | 色 | `CommentBox` | — | 本文の箱の塗りの色。<br>`null` ＝ `FR-019` が名指す地の色（`_assets/tbl-settings.md` の 表 T-236 の `S-146`）。<br>並びは `FR-006` の見た目の行の順 | 無い（`GRS JSON` のみ） |
+| PR-27 | `style.fill.opacityPercent` | 数値 | `CommentBox` | — | 本文の箱の塗りの不透明度。<br>100 は不透明、0 は透明。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-375` | 無い（`GRS JSON` のみ） |
+| PR-46 | `style.font.color` | 色 | `CommentBox` | — | 本文の字の色。<br>`null` ＝ `FR-019` が名指す文字の色（`_assets/tbl-settings.md` の 表 T-236 の `S-147`）。<br>並びは `FR-006` の見た目の行の順 | 無い（`GRS JSON` のみ） |
 | PR-49 | `id` | 命令 | `HighlightBox` | — | [最前面に配置] —— 押すと、そのハイライトボックスをハイライトボックスの並びの最後へ移し（`CM-101`）、ほかのハイライトボックスより前に描く（表 T-020 の `ZO-8`・`ZO-14`）。<br>列は書き換えない | 無い（`GRS JSON` のみ） |
-| PR-23 | `strokeWidthPx` | 数値 | `HighlightBox` | — | 枠の線の太さ（px）。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-369` | 無い（`GRS JSON` のみ） |
-| PR-22 | `strokeColor` | 色 | `HighlightBox` | — | ハイライトボックスの枠の色（`CM-110`）。<br>`null` ＝ 注記の色 `S-312`（テーマ色に従わない —— 色の欄の語は既定の色）。<br>透明（線なし）も取るが、塗りと同時には取らない（`FR-019`、表 T-017b の `CV-9`） | 無い（`GRS JSON` のみ） |
-| PR-25 | `fillColor` | 色 | `HighlightBox` | — | 塗りの色。<br>`null` ＝ テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）。<br>置くときは同書の `S-370`（透明 ＝ 塗らない）をコピーする。<br>規則は `FR-019` | 無い（`GRS JSON` のみ） |
-| PR-24 | `fillOpacityPercent` | 数値 | `HighlightBox` | — | 塗りの不透明度。<br>100 は不透明、0 は透明。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371` | 無い（`GRS JSON` のみ） |
-| PR-41 | `linkType` | 文字（読み取り専用） | `Dependency` | — | **読み取り専用。<br>** 依存の種別（`_assets/fig-erd-detail.md` の `AT-46`）。<br>`FR-009` の 表 T-018 の `名` の欄の略号で示し、保存した数を出さない。<br>種別を変える命令は無い（表 T-108 の `CM-36` 〜 `CM-38`） | `PredecessorLink/Type` |
-| PR-42 | `linkLag` | 数値 | `Dependency` | — | ラグ（`_assets/fig-erd-detail.md` の `AT-47`）。<br>見せて打たせる単位は `_assets/tbl-settings.md` の 表 T-213 の `S-118` であり、保存した 0.1 分との換算と、稼働日でない形式の見せ方は `FR-009` が持つ。<br>依存線の行のうち編集できるのは本行だけである（`FR-009`、表 T-108 の `CM-38`） | `PredecessorLink/LinkLag` |
-| PR-43 | `predecessorUid` | 文字（読み取り専用） | `Dependency` | — | **読み取り専用。<br>** 先行タスク（`_assets/fig-erd-detail.md` の `AT-45`）。<br>`FR-038` の辞書の形（名と `uid`）で示す | `PredecessorLink/PredecessorUID` |
-| PR-44 | `successorUid` | 文字（読み取り専用） | `Dependency` | — | **読み取り専用。<br>** 文書の列ではない —— 依存を入れ子で持つ後続タスク（`_assets/fig-erd-detail.md` の `ET-3`）。<br>`FR-038` の辞書の形（名と `uid`）で示す | 無い（入れ子の位置が表す） |
+| PR-23 | `style.stroke.widthPx` | 数値 | `HighlightBox` | — | 枠の線の太さ（px）。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-369` | 無い（`GRS JSON` のみ） |
+| PR-22 | `style.stroke.color` | 色 | `HighlightBox` | — | ハイライトボックスの枠の色（`CM-110`）。<br>`null` ＝ 注記の色 `S-312`（テーマ色に従わない —— 色の欄の語は既定の色）。<br>透明（線なし）も取るが、塗りと同時には取らない（`FR-019`、表 T-017b の `CV-9`） | 無い（`GRS JSON` のみ） |
+| PR-25 | `style.fill.color` | 色 | `HighlightBox` | — | 塗りの色。<br>`null` ＝ テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）。<br>置くときは同書の `S-370`（透明 ＝ 塗らない）をコピーする。<br>規則は `FR-019` | 無い（`GRS JSON` のみ） |
+| PR-24 | `style.fill.opacityPercent` | 数値 | `HighlightBox` | — | 塗りの不透明度。<br>100 は不透明、0 は透明。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371` | 無い（`GRS JSON` のみ） |
+| PR-41 | `type` | 文字（読み取り専用） | `PredecessorLink` | — | **読み取り専用。<br>** 依存の種別（`_assets/fig-erd-detail.md` の `AT-46`）。<br>`FR-009` の 表 T-018 の `名` の欄の略号で示し、保存した数を出さない。<br>種別を変える命令は無い（表 T-108 の `CM-36` 〜 `CM-38`） | `PredecessorLink/Type` |
+| PR-42 | `linkLag` | 数値 | `PredecessorLink` | — | ラグ（`_assets/fig-erd-detail.md` の `AT-47`）。<br>見せて打たせる単位は `_assets/tbl-settings.md` の 表 T-213 の `S-118` であり、保存した 0.1 分との換算と、稼働日でない形式の見せ方は `FR-009` が持つ。<br>依存線の行のうち編集できるのは本行だけである（`FR-009`、表 T-108 の `CM-38`） | `PredecessorLink/LinkLag` |
+| PR-43 | `predecessorUid` | 文字（読み取り専用） | `PredecessorLink` | — | **読み取り専用。<br>** 先行タスク（`_assets/fig-erd-detail.md` の `AT-45`）。<br>`FR-038` の辞書の形（名と `uid`）で示す | `PredecessorLink/PredecessorUID` |
+| PR-44 | `successorUid` | 文字（読み取り専用） | `PredecessorLink` | — | **読み取り専用。<br>** 文書の列ではない —— 依存を入れ子で持つ後続タスク（`_assets/fig-erd-detail.md` の `ET-3`）。<br>`FR-038` の辞書の形（名と `uid`）で示す | 無い（入れ子の位置が表す） |

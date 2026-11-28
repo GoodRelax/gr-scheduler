@@ -123,8 +123,6 @@ const rootShowing = (showing: 'selection' | 'documentSettings'): ScreenSession =
 
 const THE_TASK = 1
 
-// Why: a beta task always names its task group and holds its dates (AT-61, AT-28, AT-29), so the one task stands in
-// one task group; nothing else of the alpha fixture (no calendar, no resource) is written.
 const THE_TASK_GROUP = '58700000-0000-4000-8000-000000000001'
 
 const ONE_TASK = {

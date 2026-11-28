@@ -82,13 +82,11 @@ const templateGroups = TEMPLATE.scheduleData['taskGroups'] as readonly Loose[]
 const templateResources = TEMPLATE.scheduleData['resources'] as readonly Loose[]
 const templateAssignments = TEMPLATE.scheduleData['assignments'] as readonly Loose[]
 
-// Why: the beta schema spells a task group id as a UUID.
 const R1 = '00000000-0000-4000-8000-000000000010'
 const R11 = '00000000-0000-4000-8000-000000000011'
 const R12 = '00000000-0000-4000-8000-000000000012'
 const R2 = '00000000-0000-4000-8000-000000000020'
 
-// Why: CR-851 writes an absent value by leaving the key out, where alpha wrote null.
 const { name: _groupName, showMode: _showMode, representativeTaskUid: _representative, ...TEMPLATE_GROUP } = templateGroups[0] as Loose
 const group = (id: string, parentId: string | null, order: number, label: string | null, derivedFromTaskUid: number | null): Loose => ({
   ...TEMPLATE_GROUP,
@@ -134,7 +132,6 @@ const assignment = (uid: number, taskUid: number, resourceUid: number): Loose =>
   resourceUid,
 })
 
-// Why: alpha null style columns convert to these values (tools/grs-json-converter/MAPPING.md, CommentBox rows).
 const commentBox = (id: string, text: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
   id,
   text,
@@ -157,7 +154,6 @@ const D = (day: string): string => `${day}T00:00:00`
 // Why: R12 comes before R11 in the array but after it by AT-55 order, so array order cannot pass for tree order.
 const GROUPS = [
   group(R1, null, 0, '1. Program', null),
-  // Why: beta copies a task group's name once when it is named and never derives it at read (JDG-3303, JDG-3313).
   group(R12, R1, 1, 'Design', 203),
   group(R11, R1, 0, '1.5 Steering', null),
   group(R2, null, 1, '2. Review Delivery', null),

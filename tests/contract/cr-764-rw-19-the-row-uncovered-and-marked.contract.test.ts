@@ -191,8 +191,6 @@ const currentOf = (pane: Pane): readonly number[] =>
   viewOf(pane).rows.flatMap((row) => ('isCurrent' in row && row.isCurrent === true && row.target.kind === 'task' ? [row.target.taskUid] : []))
 // Spec: RW-11
 const chosenTabOf = (pane: Pane): string | null => (viewOf(pane).tabEntries ?? []).find((one) => one.isChosen)?.icon ?? null
-// Why: the beta window stores a filter under the column's name (MAPPING.md: DT-2 resourceNames, DT-3 percentComplete,
-// DT-4 taskName, DT-5 planDates, DT-6 actualDates); the screen still names the column by its row.
 const STORED_COLUMN_OF: Readonly<Record<string, string>> = {
   'DT-1': 'diagnosisStatus',
   'DT-2': 'resourceNames',
@@ -204,8 +202,6 @@ const STORED_COLUMN_OF: Readonly<Record<string, string>> = {
   'DT-9': 'taskType',
 }
 type StoredFilter = NonNullable<TableView['columnFilters']>[number]
-// Why: isWorkingFilter judges the screen's reading of a filter; a stored beta filter is read back the way the
-// report reads it (shownFiltersOf over the report's screen columns) before it is judged.
 const isWorkingStored = (one: StoredFilter): boolean =>
   shownFiltersOf([one], Object.keys(STORED_COLUMN_OF)).some((shown) => isWorkingFilter(shown))
 const workingColumns = (view: TableView): readonly string[] => (view.columnFilters ?? []).filter(isWorkingStored).map((one) => one.column)

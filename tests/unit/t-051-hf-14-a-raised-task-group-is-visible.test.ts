@@ -103,8 +103,6 @@ interface GroupSpec {
   readonly treeState: 'auto' | 'collapsed'
 }
 
-// Why: the fixture states the alpha tree states; beta keeps a fold on the children (MAPPING: a collapsed
-// task group stays automatic and each child is hiddenUntilZoomIn), and auto is the absent automatic.
 function documentWith(groups: readonly GroupSpec[], zoomY: number): Document {
   const template = structuredClone(TEMPLATE) as any
   const project = structuredClone(template.scheduleData.project)
@@ -131,8 +129,6 @@ function documentWith(groups: readonly GroupSpec[], zoomY: number): Document {
   } as unknown as Document
 }
 
-// Why: read back in the fixture's words: parentId is parentTaskGroupId (absent at depth 1) and treeState is the
-// beta showMode (absent is automatic).
 const taskGroupsOf = (
   document: Document,
 ): readonly { id: string; parentId: string | null; treeState: string }[] =>
@@ -377,8 +373,6 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
       pressed,
     )
 
-    // Why: beta has no temporary value (JDG-3663): the created group is shown (JDG-3664 item 2), and
-    // childTaskGroupAddPressed moves only a hidden path to automatic, so an automatic parent stays automatic.
     expect(groupIn(after, raised).treeState, 'AT-153: a task group CM-26 creates').toBe('shown')
     expect(groupIn(after, pressed).treeState, 'childTaskGroupAddPressed: the pressed automatic parent').toBe('automatic')
     expect(after.documentSettings?.verticalZoom?.ratio, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
@@ -419,7 +413,6 @@ describe('表 T-051 HF-14 half 2 (折りたたみ, MUST / MUST NOT): only the on
     const root = uuidOf(4)
     const pressed = uuidOf(5)
     const elsewhere = uuidOf(6)
-    // Why: a beta fold lives on the children, so each folded group holds one child that carries it.
     const pressedKid = uuidOf(20)
     const elsewhereKid = uuidOf(21)
     const before = documentWith(
@@ -450,8 +443,6 @@ describe('表 T-051 HF-14 half 2 (折りたたみ, MUST / MUST NOT): only the on
     const raised = raisedRowId(before, after)
     expect(groupIn(after, raised).parentId).toBe(pressed)
 
-    // Why: beta shows the created group itself (JDG-3664 item 2) and leaves its siblings and every other fold as
-    // they were; the pressed parent stays automatic (no transition from automatic on childTaskGroupAddPressed).
     expect(groupIn(after, raised).treeState, 'HF-14 (MUST): the created task group is shown').toBe('shown')
     expect(groupIn(after, pressed).treeState, 'the pressed parent itself is not rewritten').toBe('automatic')
     expect(groupIn(after, pressedKid).treeState, 'the sibling under the pressed parent keeps its fold').toBe('hiddenUntilZoomIn')
@@ -472,7 +463,6 @@ describe('表 T-051 HF-14: both obstacles together still end with the task group
   it('⛔⛔ a child raised under a folded parent past the tier opens the parent for now and keeps zoomY', () => {
     const root = uuidOf(7)
     const pressed = uuidOf(8)
-    // Why: a beta fold lives on the children, so the folded parent holds one child that carries it.
     const pressedKid = uuidOf(22)
     const before = documentWith(
       [
@@ -494,7 +484,6 @@ describe('表 T-051 HF-14: both obstacles together still end with the task group
     const raised = raisedRowId(before, after)
     expect(groupIn(after, raised).parentId).toBe(pressed)
 
-    // Why: beta has no temporary value (JDG-3663): the created group is shown and the fold below the parent stays.
     expect(groupIn(after, pressed).treeState, 'the folded parent itself is not rewritten').toBe('automatic')
     expect(groupIn(after, pressedKid).treeState, 'the fold under the parent stays').toBe('hiddenUntilZoomIn')
     expect(groupIn(after, raised).treeState, 'AT-153: a task group CM-26 creates').toBe('shown')

@@ -60,8 +60,6 @@ interface TreeSeed {
   readonly treeState?: string
 }
 
-// Why: alpha hidden is beta hidden; a collapsed parent makes its child hiddenUntilZoomIn, an expanded or
-// temporarilyExpanded parent makes it shown; everything else is automatic.
 const showModeOf = (seed: TreeSeed, seeds: readonly TreeSeed[]): NonNullable<TaskGroup['showMode']> => {
   if (seed.treeState === 'hidden') return 'hidden'
   const parent = seeds.find((one) => one.id === seed.parentId)?.treeState
@@ -73,7 +71,6 @@ const showModeOf = (seed: TreeSeed, seeds: readonly TreeSeed[]): NonNullable<Tas
 const betaSeeds = (seeds: readonly TreeSeed[]) =>
   seeds.map((one) => ({ id: one.id, parentId: one.parentId, showMode: showModeOf(one, seeds) }))
 
-// Why: beta reads an absent showMode as its default automatic (the schema's default).
 const showModeIn = (one: TaskGroup): string => one.showMode ?? 'automatic'
 
 const YES = (WORDS.confirmation.find((one) => one.answer === 'proceed')?.text.ja ?? '').slice(0, 1).toUpperCase()
@@ -162,8 +159,6 @@ const TASK_GROUPS = betaSeeds([
 
 const statesOf = (groups: readonly TaskGroup[]) => groups.map((one) => ({ id: one.id, treeState: showModeIn(one) }))
 
-// Why: beta keeps no temporary value (JDG-3663), so the one task group delete-all leaves is the Untitled top task
-// group (JDG-3315), made with no show mode named: automatic (CM-26 / CM-28, JDG-3684), which depth 1 draws (JDG-3666).
 const BETA_ONE_DRAWN = 'JDG-3315 / JDG-3663 / JDG-3684: the one Untitled top task group is automatic and drawn'
 const isTheDrawnUntitled = (one: TaskGroup | undefined): boolean =>
   one !== undefined &&
@@ -172,14 +167,12 @@ const isTheDrawnUntitled = (one: TaskGroup | undefined): boolean =>
   showModeIn(one) === 'automatic'
 
 describe(`CR-608 test 10 -- ${HF_20_OPENS}`, () => {
-  // Why: retired by JDG-3664 item 1 (CR-851): the root holds no show value, so level zero's fold is gone from these cases.
   it('the one task group is the Untitled top task group and is drawn; one undo gives back the task groups', () => {
     const built = bench(taskGroupDocument(TASK_GROUPS))
     const before = statesOf(built.groups())
 
     deleteEveryTaskGroup(built)
 
-    // Why: beta writes no empty list (JDG-3309): no task is the absent key.
     expect(built.loop.document().scheduleData.tasks, 'premise: the answer deleted every task').toBeUndefined()
     const taskGroups = built.groups()
     expect(taskGroups, 'table T-050: one task group is made').toHaveLength(1)
@@ -191,7 +184,6 @@ describe(`CR-608 test 10 -- ${HF_20_OPENS}`, () => {
     expect(statesOf(built.groups()), HF_20_ONE_STEP).toEqual(before)
   })
 
-  // Why: retired by JDG-3664 item 1 (CR-851): the control "with level zero open" has no root value to hold open.
 
   it(`redo after the undo lands on the same step -- ${FR_032_ANY_ROAD}`, () => {
     const built = bench(taskGroupDocument(TASK_GROUPS))
@@ -215,7 +207,6 @@ function pictureOf(frame: FrameValues | null) {
 
 describe(`CR-608 test 9 (regression) -- ${CD_2_NULL}; OP-10: ${OP_10_FIT}`, () => {
   it('the picture after delete-all is the picture IC-10 (fit) gives the same document, and delete-all writes no zoom', () => {
-    // Why: zoomY 1 / zoomX 3 are verticalZoom.ratio 1 and dayWidthPx at 3 times the 1x day width.
     const control = bench(taskGroupDocument(TASK_GROUPS, { verticalZoom: { ratio: 1 }, dayWidthPx: 3 * SETTINGS_CONSTANTS.pxPerDayAt1x }))
     const stored = pictureOf(control.frame())
     control.press(APP_HEADER, FIT)
@@ -251,8 +242,6 @@ const DEFAULT_SETTINGS: Record<string, unknown> = (() => {
   return out
 })()
 
-// Why: the beta stamp names its times scheduleDataUpdatedAt / documentUpdatedAt, the editor as an
-// object (lastEditedBy { type: user }), and leaves an absent fileSavedAt out (JDG-3309).
 const STAMP: DocumentStamp = {
   scheduleDataUpdatedAt: '2026-10-01T00:00:00Z',
   lastEditedBy: { type: 'user' },
@@ -262,7 +251,6 @@ const STAMP: DocumentStamp = {
 const groupOf = (id: string, showMode: NonNullable<TaskGroup['showMode']>): TaskGroup =>
   ({ id, name: 'the only row', siblingIndex: 0, showMode }) as TaskGroup
 
-// Why: the beta shape (scheduleData); alpha's empty lists and nulls are absent keys (JDG-3309).
 const documentOf = (taskGroups: readonly TaskGroup[]): Document =>
   ({
     schemaVersionUtc: '2026-01-01T00:00:00Z',
@@ -276,7 +264,6 @@ const documentOf = (taskGroups: readonly TaskGroup[]): Document =>
   }) as unknown as Document
 
 const EMPTY_OF_TASK_GROUPS = documentOf([])
-// Why: alpha's auto is beta's automatic.
 const ONE_TASK_GROUP = documentOf([groupOf('g1', 'automatic')])
 
 const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }

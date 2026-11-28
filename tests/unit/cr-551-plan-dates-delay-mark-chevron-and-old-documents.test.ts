@@ -99,10 +99,8 @@ interface Seed {
   readonly part?: Record<string, unknown>
 }
 
-// Why: a task group id is a UUID (AT-51), so the documents the codec reads below pass.
 const taskGroupIdOf = (index: number): string => `5c000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
 
-// Why: `canvas` holds the shown-element flags, which the beta keeps under scheduleCanvasElements (S-63, S-232).
 function documentOf(
   seeds: readonly Seed[],
   canvas: Record<string, unknown> = {},
@@ -427,10 +425,8 @@ describe('S-63 -- isProgressMarkerVisible defaults to true', () => {
     const template = JSON.parse(
       readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
     ) as { documentSettings: Record<string, unknown> }
-    // Why: the key is a dotted path into the nested documentSettings (S-63 under scheduleCanvasElements).
     const held = key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], template.documentSettings)
     expect(held).toBe(true)
   })
 })
 
-// Why: retired by CR-851 X-b (CR-851): table T-297 and the old readers are deleted, so no retired column is dropped on read any more.

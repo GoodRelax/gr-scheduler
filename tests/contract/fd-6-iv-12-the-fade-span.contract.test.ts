@@ -98,8 +98,6 @@ const CALENDAR: Calendar = {
   weekDays: WEEK_DAYS,
 }
 
-// Why: FD-5 of table T-012a gives the fade to SH-1 and SH-2 only, so the shape is named
-// rather than left to a default; IV-6 asks the Task for its one task group.
 const taskWith = (fadeIn: number, fadeOut: number): Task => ({
   uid: 1,
   name: 'alpha',

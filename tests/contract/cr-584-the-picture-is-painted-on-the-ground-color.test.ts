@@ -75,7 +75,6 @@ const S_135 = manuscriptNumberOf('S-135')
 // Spec: S-225
 const S_225 = manuscriptNumberOf('S-225')
 // Spec: S-73, T-305
-// Why: CR-851 (JDG-3541) -- S-73 is a name; its hue angle lives only in table T-305.
 const THEME_HUE = Number(
   specTable('T-305')
     .rows.find((row) => (row.by['名'] ?? '').replace(/[`']/g, '') === settingDefaultOf('themeHue'))
@@ -135,7 +134,6 @@ describe('FR-017 with table T-205 -- S-83 and S-84 are the edges where the label
     )
   })
 
-  // Why: retired by JDG-3294 (CR-851): the two "at a 12px ruler" cases set a stored rulerFontSizePx, which beta removed.
 
   it('S-83 is the width of the widest month label plus S-135 over the shortest month, not over the average one', () => {
     const label = widestLabelWidthOf(MONTHS)

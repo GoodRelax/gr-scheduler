@@ -80,7 +80,6 @@ const VIEWER_LIGHT = { themePreference: 'light', guideCursorMode: 'none' } as ne
 const VIEWER_DARK = { themePreference: 'dark', guideCursorMode: 'none' } as never
 const MARQUEE = { x: 300, y: 95, width: 120, height: 40 } as never
 const OTHER_MARQUEE = { x: 120, y: 140, width: 260, height: 90 } as never
-// Why: JDG-3292 -- the beta day width is 3.75 x the alpha zoomX.
 const ZOOM_X_TO_DAY_WIDTH_PX = 3.75
 const TASKS = [
   taskOf({ uid: 1, name: 'Anchor', start: benchDay(2), finish: benchDay(24) }),
@@ -256,8 +255,6 @@ const ALPHA_UID = 1
 
 const shellDay = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
 
-// Why: CR-851 -- a beta task (absent values are absent keys, JDG-3309); its task group and the style of the
-// alpha task visual of nulls (rectangle, theme colors) sit in grs.
 function shellTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {
   return {
     uid,

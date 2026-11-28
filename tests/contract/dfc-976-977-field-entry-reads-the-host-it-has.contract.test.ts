@@ -52,7 +52,6 @@ const oneTaskDocument = (): Document => {
         topEdgeTaskGroupId: ROW_ID,
         topEdgeTaskGroupOffsetPercent: 0,
       },
-      // Why: the alpha zoomX was PX_PER_DAY / S-1; dayWidthPx holds 3.75 x zoomX (JDG-3292).
       dayWidthPx: (PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x) * (SETTINGS_DEFAULTS['dayWidthPx'] as number),
     },
     scheduleData: {

@@ -43,8 +43,6 @@ const span = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   ...extra,
 })
 
-// Why: CR-851 -- a line is a beta PredecessorLink (Task.predecessorLinks, its kind in `type`, JDG-3604, JDG-3628);
-// a task with no line holds no predecessorLinks key (JDG-3309).
 interface Line {
   readonly predecessorUid: number
   readonly type: number
@@ -62,15 +60,12 @@ const linesOf = (document: Document, uid: number): readonly Line[] =>
 
 const line = (predecessorUid: number, linkType: number, lag = 0): Line => ({ predecessorUid, type: linkType, linkLag: lag })
 
-// Why: the bench builds a line from three numbers only; a line the person can tell apart (a passthrough value) needs the
-// links of one task replaced on a copy of the document.
 function withLinesOf(document: Document, uid: number, change: (lines: readonly Loose[]) => readonly Loose[]): Document {
   const schedule = document.scheduleData as unknown as { readonly tasks: readonly Loose[] }
   const tasks = schedule.tasks.map((one) => (one['uid'] === uid ? { ...one, predecessorLinks: change(linksOf(one)) } : one))
   return { ...document, scheduleData: { ...document.scheduleData, tasks } } as unknown as Document
 }
 
-// Why: CR-851 -- the alpha carry is grs.passthrough, whose values are MSPDI strings (JDG-3606).
 const marked = (lines: readonly Loose[]): readonly Loose[] => lines.map((one, at) => ({ ...one, grs: { passthrough: { marker: String(at) } } }))
 
 const deleteAt = (predecessorUid: number, successorUid: number, order: number): DocumentCommand =>
@@ -460,7 +455,6 @@ describe('T-310 VC-9 to VC-12 -- raised for the pair of a stated parent (parentT
   it('the derived documents hold a derived parent and no parentTaskUid (the premise of the cases above)', () => {
     for (const [, pair] of VIEWPOINTS) {
       const document = pairOf(false, pair)
-      // Why: CR-851 -- alpha null is the absent key in beta (JDG-3309).
       expect(taskIn(document, 2)['parentTaskUid']).toBeUndefined()
       expect(scheduleEntry.parentTaskResolutionsOf(document as never).get(2)).toEqual({ kind: 'derived', parentUid: 1 })
     }

@@ -62,8 +62,6 @@ const TASKED_TASK_GROUPS = TASK_GROUPS.slice(0, 3)
 const OPENER_TASK_UID = 3
 
 // Why: the highlight box starts and ends outside the bars, so its left edge is not a bar's end (GA-3 / GA-4).
-// Why: beta highlight box (CR-851, MAPPING.md): days firstDay/lastDay, first/lastTaskGroupId, colors in style;
-// alpha null fill -> theme at opacity 50 (S-371), null stroke width -> 1 (S-369), null corner radius -> not written.
 const HIGHLIGHT = {
   id: 'h1',
   firstDay: '2026-04-02',
@@ -71,8 +69,6 @@ const HIGHLIGHT = {
   firstTaskGroupId: 'g1',
   lastTaskGroupId: 'g2',
 }
-// Why: beta comment box (MAPPING.md): leader shape dropped, the anchor is a free point leaderTarget, null offset -> 0, 0,
-// null colors -> theme, null font size -> 10 (S-624), null fill transparency -> opacity 100.
 const COMMENT = {
   id: 'c1',
   text: 'a body',
@@ -85,13 +81,11 @@ const COMMENT = {
   bodyOffsetPx: { dx: 0, dy: 0 },
 }
 
-// Why: an alpha color string as the beta Color (MAPPING.md R7): null -> theme, one hex -> the light side of a custom color.
 const strokeColorOf = (strokeColor: string | null): Record<string, unknown> =>
   strokeColor === null ? { type: 'theme' } : { type: 'custom', light: { hexColor: strokeColor.toLowerCase() } }
 
 function documentOf(strokeColor: string | null): Record<string, any> {
   const canvas = (TEMPLATE.documentSettings as Record<string, any>)['scheduleCanvasElements'] as Record<string, unknown>
-  // Why: isProgressMarkerVisible is scheduleCanvasElements.isProgressStatusMarkVisible in beta.
   const document = taskGroupDocument(TASK_GROUPS, { scheduleCanvasElements: { ...canvas, isProgressStatusMarkVisible: false } }, {
     highlightBoxes: [
       {
@@ -104,7 +98,6 @@ function documentOf(strokeColor: string | null): Record<string, any> {
     ],
     commentBoxes: [COMMENT],
   })
-  // Why: a beta task names its group in grs.taskGroupId (taskGroupMembers removed).
   document.scheduleData.tasks = TASKED_TASK_GROUPS.map((one, index) =>
     taskOf(index + 1, {
       name: `Task${index + 1}`,
@@ -244,7 +237,7 @@ describe('the manuscript and the ruling these cases read', () => {
     expect(MK_13).toContain(MK_13_COMMENT_BOX)
     expect(bare(PR_21.by['対象'] ?? '')).toBe('CommentBox')
     expect(bare(PR_22.by['対象'] ?? '')).toBe('HighlightBox')
-    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`strokeColor`')
+    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`style.stroke.color`')
   })
 
   it(`MK-13 (JDG-410): ${MK_13_HIGHLIGHT_BOX}`, () => {

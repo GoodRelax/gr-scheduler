@@ -25,7 +25,7 @@ export const PARENT_ORDERS: ReadonlyMap<string, ParentOrder> = new Map(
 
 export type ParentPath = keyof typeof childOrder.parents
 
-type HeldValues = Readonly<Record<string, MspdiValue>>
+export type HeldValues = Readonly<Record<string, MspdiValue>>
 
 const NOTHING_CONSUMED: ReadonlySet<string> = new Set()
 
@@ -83,7 +83,7 @@ export function holdsPj15Only(held: HeldValues, path: string): boolean {
 }
 
 /** @purity pure */
-function isHeldValues(value: MspdiValue): value is HeldValues {
+export function isHeldValues(value: MspdiValue | undefined): value is HeldValues {
   return typeof value === 'object' && !Array.isArray(value)
 }
 

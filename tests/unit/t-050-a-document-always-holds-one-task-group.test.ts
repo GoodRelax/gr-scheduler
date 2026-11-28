@@ -90,7 +90,6 @@ const DEFAULT_SETTINGS: Record<string, unknown> = (() => {
   return out
 })()
 
-// Why: an absent value is not written (beta R1): a column left out is the column not held.
 const groupOf = (part: Partial<TaskGroup> & { readonly id: string }): TaskGroup => ({
   siblingIndex: 0,
   ...part,

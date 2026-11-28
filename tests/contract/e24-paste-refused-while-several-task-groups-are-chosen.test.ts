@@ -64,10 +64,8 @@ const threeTaskGroups = (editPermissionOnTaskGroupOne: boolean): Record<string, 
     { id: 'task-group-2', parentId: null },
     { id: 'task-group-3', parentId: null },
   ])
-  // Why: a beta task names its group in grs.taskGroupId; Task N stands on task-group-N.
   const taskName = (uid: number): Record<string, unknown> => ({ name: `T${uid}`, grs: { taskGroupId: `task-group-${uid}` } })
   document.scheduleData.tasks = [taskOf(1, taskName(1)), taskOf(2, taskName(2)), taskOf(3, taskName(3))]
-  // Why: editPermission is allowedEditorGroupName in beta.
   if (editPermissionOnTaskGroupOne) document.scheduleData.taskGroups[0].allowedEditorGroupName = EDIT_PERMISSION_NAME
   return document
 }
@@ -198,7 +196,6 @@ describe('controls -- one task group or no task group chosen, the Task paste goe
     const made = newTasks(stage, () => stage.bench.send(PASTE))
     expect(made.map((one) => one.name)).toEqual(['T1'])
     expect(made[0].uid, 'NO_SAME_UID').not.toBe(1)
-    // Why: beta writes no null (JDG-3309): a root task has no parentTaskUid key.
     expect(made[0].parentTaskUid, 'task-group-1 derives from no Task, so the inferred parent is the root').toBeUndefined()
     expect(stage.taskGroupOfTask(made[0].uid), 'SAME_TASK_GROUP').toBe('task-group-1')
   })

@@ -205,7 +205,6 @@ interface CommandCase {
 }
 
 const CASES: readonly CommandCase[] = [
-  // Why: setStatusDate folded into editProject set statusDate (studies/76-grs-json-beta-shape/commands-map.md).
   { name: 'setStatusDate', at: (when) => ({ type: 'editProject', set: { statusDate: when } }) },
   {
     name: 'createCommentBox (anchor.date)',
@@ -215,7 +214,6 @@ const CASES: readonly CommandCase[] = [
       leaderTarget: { type: 'freePoint', dateTime: when, taskGroupId: rowIdOf(0), taskGroupTopOffsetPercent: 50 },
     }),
   },
-  // Why: a beta highlight box holds days (firstDay/lastDay, JDG-3275); the date of each alpha range end is the day.
   {
     name: 'createHighlightBox (range.start)',
     at: (when) => ({
@@ -240,7 +238,6 @@ const CASES: readonly CommandCase[] = [
   },
   { name: 'setTaskPlanDates (start)', at: (when) => ({ type: 'editTask', taskUid: 1, set: { start: when, finish: april(10, S_483) } }) },
   { name: 'setTaskPlanDates (finish)', at: (when) => ({ type: 'editTask', taskUid: 1, set: { start: april(6, S_482), finish: when } }) },
-  // Why: setTaskDeadline folded into editTask set deadline (commands-map.md).
   { name: 'setTaskDeadline', at: (when) => ({ type: 'editTask', taskUid: 1, set: { deadline: when } }) },
 ]
 

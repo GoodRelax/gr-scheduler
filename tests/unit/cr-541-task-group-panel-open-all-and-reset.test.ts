@@ -49,8 +49,6 @@ const TREE: readonly TaskGroupSeed[] = [
 const below = (id: string): string[] =>
   TREE.filter((one) => one.parentId === id).flatMap((one) => [one.id, ...below(one.id)])
 
-// Why: beta keeps each task group's own showMode (AT-153, JDG-3662..3664); the alpha tree states of the
-// fixtures are written in their beta form by MAPPING.md (TaskGroup/treeState, levelZeroTreeState).
 type ShowMode = NonNullable<TaskGroupSeed['showMode']>
 const withModes = (modes: Record<string, ShowMode>): TaskGroupSeed[] =>
   TREE.map((one) => {
@@ -58,8 +56,6 @@ const withModes = (modes: Record<string, ShowMode>): TaskGroupSeed[] =>
     return mode === undefined ? one : { ...one, showMode: mode }
   })
 
-// Why: alpha zoomY 1.2 drew every level, 0.25 dropped the deep ones (T-329); beta carries that in
-// verticalZoom.automaticallyShownDepth (JDG-3669): 5 draws all of TREE, 2 drops C1, C2 and G1.
 interface VerticalZoom {
   readonly ratio: number
   readonly automaticallyShownDepth: number
@@ -93,7 +89,6 @@ describe('CR-541 / CR-570 -- the clauses still stand in the manuscript', () => {
 
 describe('HF-2 [vv] on one task group (T-328 allBelowOpenPressed)', () => {
   it(Q02, () => {
-    // Why: alpha C1 collapsed, G1 hidden, C2 expanded (no children) is G1 hidden; the expected row is T-328 expandBelowPressed.
     const built = bench(withModes({ [G1]: 'hidden' }))
     built.press(TASK_GROUP_PANEL, OPEN_ALL_BELOW, B)
     expect(statesOf(built)).toEqual({
@@ -144,7 +139,6 @@ describe('HF-2 [vv] on one task group (T-328 allBelowOpenPressed)', () => {
 
 describe('HF-10 [vv] at the head of the panel (T-328 everyTaskGroupOpenPressed)', () => {
   it(Q05, () => {
-    // Why: alpha B expanded, C1 collapsed, G1 hidden, Z collapsed; the root press is T-328 expandBelowPressed on the root.
     const built = bench(withModes({ [C1]: 'shown', [C2]: 'shown', [G1]: 'hidden', [Z1]: 'hiddenUntilZoomIn' }))
     built.press(TASK_GROUP_PANEL, HEAD_OPEN_EVERY_TASK_GROUP, null)
     expect(statesOf(built)).toEqual({

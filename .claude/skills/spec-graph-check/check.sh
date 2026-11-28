@@ -362,9 +362,9 @@
 #   75     check-guide-grs-json.py : the hand-written guide
 #          docs/guides/schedule-to-grs-json/ still yields a document the
 #          GRS JSON schema accepts -- grs-skeleton.json and each prompt's
-#          worked example validate, and a prompt names no TaskVisual /
-#          Project / TaskGroup key the schema lacks and leaves out no key
-#          TaskVisual / TaskGroup require. Nothing generates the guide, so
+#          worked example validate against the frozen beta schema (CR-851),
+#          and a prompt names no key the schema lacks and leaves out no key
+#          Task / Task.grs / TaskGroup require. Nothing generates the guide, so
 #          gen:check never saw it drift (DFC-1790). No baseline: 0
 #   76     check-grs-json-ledger.py : the format version is an RFC 3339 UTC
 #          instant, the change ledger docs/spec/_source/grs-json-changes.json
@@ -1142,9 +1142,10 @@ section "75  the schedule-to-grs-json guide still yields a document the schema a
 # hand-written for app users who only download files, so no generator and no
 # gen:check stands behind it. It does NOT read what the prose says about
 # values (color forms, ranges), nor whether ja and en agree; the in-app
-# prompt is gen:check's. --self-test feeds a skeleton without sourceFormat
-# and a prompt naming lineWeight and omitting editPermission, and is red unless
-# all three are reported and a clean pair reports none.
+# prompt is gen:check's. --self-test feeds a skeleton without
+# scheduleData.scheduleDataTimeZone and a prompt naming the alpha key
+# lineWeight and omitting grs, and is red unless all three are reported and a
+# clean pair reports none. (CR-851: the guide is on the beta shape.)
 PYTHONIOENCODING=utf-8 python "$HERE/check-guide-grs-json.py" --self-test || failed
 PYTHONIOENCODING=utf-8 python "$HERE/check-guide-grs-json.py" || failed
 

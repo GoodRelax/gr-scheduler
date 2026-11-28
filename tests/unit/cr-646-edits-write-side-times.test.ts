@@ -290,8 +290,6 @@ describe('X-1 WT-3 / WT-4 through the use case: the actual columns a command mak
 })
 
 describe('X-2 WT-6..WT-8: the whole-day columns an annotation or a scroll writes', () => {
-  // Why: retired by JDG-3275 (CR-851): a highlight box holds days only (firstDay / lastDay), so the 00:00:00 and
-  // 23:59:00 time parts of WT-6 / WT-7 go; the day each end lands on stays asserted.
   it('WT-6: a highlight box placed (IC-36) starts on the day the drag started', () => {
     const built = stage(grsDocument())
     built.pressEntry('Command Palette', 'IC-36')
@@ -316,7 +314,6 @@ describe('X-2 WT-6..WT-8: the whole-day columns an annotation or a scroll writes
     built.click(xOfDay(built.loop, april(21)), taskGroupY(built, BAR))
     const boxes = built.loop.document().scheduleData.commentBoxes ?? []
     expect(boxes.length, 'premise: the press placed one comment box').toBe(1)
-    // Why: the placed instant is the free point of the leader (beta leaderTarget.dateTime, CR-851).
     const target = boxes[0]?.leaderTarget
     const placedAt = target?.type === 'freePoint' ? target.dateTime : undefined
     expect(placedAt?.slice(0, 10)).toBe('2026-04-21')
@@ -324,8 +321,6 @@ describe('X-2 WT-6..WT-8: the whole-day columns an annotation or a scroll writes
     expect(timeOf(placedAt), 'a mid-column press is not read as the day start').not.toBe(DAY_START)
   })
 
-  // Why: the beta scroll place is a Day plus an offset into it (JDG-3705): the alpha day part "scrollDate at
-  // 00:00:00" (its fraction stood apart, as the offset does now) is leftEdgeDay written as a bare day.
   it('WT-8 / S-77: a horizontal scroll writes leftEdgeDay as a whole day', () => {
     const built = stage(grsDocument(ownTimes))
     const placeOf = (): { leftEdgeDay?: string; leftEdgeDayOffsetPercent?: number } => {
@@ -380,7 +375,6 @@ describe('X-4 FR-054: dates are compared by their day', () => {
   /** @purity pure */
   function annotated(): Document {
     const base = grsDocument() as unknown as Record<string, any>
-    // Why: the beta boxes (CR-851); every null of the alpha rows is the default the converter writes (MAPPING.md).
     base['scheduleData'].commentBoxes = [
       {
         id: COMMENT_ID,
@@ -410,12 +404,11 @@ describe('X-4 FR-054: dates are compared by their day', () => {
     return base as unknown as Document
   }
 
-  it('FR-019 / CM-50: re-anchoring a comment box on the same day at another time writes that instant', () => {
+  it('FR-019 / CM-109: re-anchoring a comment box on the same day at another time writes that instant', () => {
     const before = annotated()
     const moved = { type: 'freePoint', dateTime: april(21, '12:00:00'), taskGroupId: rowIdOf(0), taskGroupTopOffsetPercent: 50 } as const
     const after = edited(before, { type: 'editCommentBox', commentBoxId: COMMENT_ID, set: { leaderTarget: moved } })
     expect(after.scheduleData.commentBoxes).toEqual([{ ...before.scheduleData.commentBoxes?.[0], leaderTarget: moved }])
   })
 
-  // Why: retired by JDG-3275 (CR-851): editHighlightBox sets days only, so "the same days at other times" cannot be sent.
 })

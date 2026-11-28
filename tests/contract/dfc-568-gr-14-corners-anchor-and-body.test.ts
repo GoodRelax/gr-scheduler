@@ -162,13 +162,10 @@ const FR_019_WIDTH =
   '`GRS` は、ハイライトボックスの横を日の列で囲み、箱の左端を `start` の日の列の左端、右端を `finish` の日の列の右端として描くこと。`GRS` は、`start` ＝ `finish` の箱を 1 日の幅で描くこと。'
 const FR_019_ZERO_WIDTH = '⚠️ **幅 0 で描くと、本体（表 T-023d の `GR-14`）を掴む所が消える**'
 
-// Why: setHighlightBoxRange is folded into CM-110 editHighlightBox, setCommentBoxAnchor and setCommentBoxBodyOffsetPx into CM-109 editCommentBox (JDG-3267);
-// the beta rows are the ones quoted.
 const CM_54_ROW = '| CM-110 | `HighlightBox` | `editHighlightBox` |'
 const CM_50_ROW = '| CM-109 | `CommentBox` | `editCommentBox` |'
 const CM_51_ROW = '| CM-109 | `CommentBox` | `editCommentBox` |'
 
-// Why: the beta carriers of setHighlightBoxRange, setCommentBoxAnchor and setCommentBoxBodyOffsetPx write these keys (editHighlightBox, editCommentBox).
 const CM_54_COLUMNS = ['firstDay', 'lastDay', 'firstTaskGroupId', 'lastTaskGroupId'] as const
 const CM_50_COLUMNS = ['leaderTarget'] as const
 const CM_51_COLUMNS = ['bodyOffsetPx'] as const
@@ -232,7 +229,6 @@ const HIGHLIGHT_ID = '3b000000-0000-4000-8000-000000000001'
 const COMMENT_ID = '3c000000-0000-4000-8000-000000000001'
 
 const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
-// Why: a highlight box holds days (AT-117, AT-118; MAPPING R6), the date part of the alpha date-time.
 const dayOnly = (d: number): string => day(d).slice(0, 10)
 
 const PX_PER_DAY_AT_1X = 20 / DEFAULT_DISPLAY_RATIO
@@ -251,7 +247,6 @@ const FLAT_TASK_GROUPS = [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_D
 const FOLDED_TASK_GROUPS = [
   group(TASK_GROUP_A, 0),
   group(TASK_GROUP_B, 1),
-  // Why: the alpha C collapsed is each child of C hidden until a zoom in (JDG-3662, MAPPING TaskGroup/treeState).
   group(TASK_GROUP_C, 2),
   group(TASK_GROUP_C1, 0, { parentTaskGroupId: TASK_GROUP_C, showMode: 'hiddenUntilZoomIn' }),
   group(TASK_GROUP_C2, 1, { parentTaskGroupId: TASK_GROUP_C, showMode: 'hiddenUntilZoomIn' }),
@@ -284,8 +279,6 @@ function fixtureDocument(fixture: Fixture = {}): Document {
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at:
-      // the alpha zoomX PX_PER_DAY_AT_1X / S-1 at the S-75 day of zoomX 1 (JDG-3292).
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x),
       scrollPosition: {
         type: 'fixed',
@@ -302,8 +295,6 @@ function fixtureDocument(fixture: Fixture = {}): Document {
       project: scheduleData['project'],
       calendars: scheduleData['calendars'],
       taskGroups: structuredClone(fixture.taskGroups ?? FLAT_TASK_GROUPS),
-      // Why: the alpha null band fraction is the band center (LF-15), a 50 percent offset; the alpha null colors are the
-      // theme colors the beta writes out (MAPPING R7 and the CommentBox / HighlightBox rows).
       commentBoxes: [
         {
           id: COMMENT_ID,
@@ -532,7 +523,7 @@ function expectCornerResize(built: Stage, corner: Corner, press: Point): void {
   const changed = changedColumns(before, after)
   expect(changed, `${corner.name}: the release wrote nothing to the highlight box`).not.toEqual([])
   for (const column of changed) {
-    expect(CM_54_COLUMNS as readonly string[], `${corner.name}: ${column} is not a column CM-54 writes`).toContain(column)
+    expect(CM_54_COLUMNS as readonly string[], `${corner.name}: ${column} is not a column CM-110 writes`).toContain(column)
   }
   expect(serialDay(after[corner.dateColumn]), `${corner.name}: ${corner.dateColumn} did not follow the grabbed corner`).toBeGreaterThan(
     serialDay(before[corner.dateColumn]),
@@ -547,7 +538,7 @@ function expectBodyMove(built: Stage, press: Point, what: string): void {
   dragBy(built, press, TRAVEL_DAYS * pxPerDay(built.loop))
   const after = storedOf(built.loop, 'highlightBoxes', HIGHLIGHT_ID)
   for (const column of changedColumns(before, after)) {
-    expect(CM_54_COLUMNS as readonly string[], `${what}: ${column} is not a column CM-54 writes`).toContain(column)
+    expect(CM_54_COLUMNS as readonly string[], `${what}: ${column} is not a column CM-110 writes`).toContain(column)
   }
   expect(serialDay(after['firstDay']), `${what}: firstDay did not move`).toBeGreaterThan(serialDay(before['firstDay']))
   expect(serialDay(after['lastDay']) - serialDay(after['firstDay']), `${what}: the span changed`).toBe(
@@ -596,8 +587,6 @@ describe('DFC-568 premises: the clauses and the fixture still read this way', ()
     expect(DOCUMENT_COMMANDS).toContain(CM_54_ROW)
     expect(DOCUMENT_COMMANDS).toContain(CM_50_ROW)
     expect(DOCUMENT_COMMANDS).toContain(CM_51_ROW)
-    // Why: the beta columns (and the LeaderTarget fold, CR-851): the highlight box holds days and the
-    // first / last task group, the comment tip holds dateTime and taskGroupId in LeaderTarget.
     for (const [row, column] of [['AT-117', 'firstDay'], ['AT-118', 'lastDay'], ['AT-119', 'firstTaskGroupId'], ['AT-120', 'lastTaskGroupId'], ['AT-113', 'dateTime'], ['AT-114', 'taskGroupId'], ['AT-115', 'bodyOffsetPx']]) {
       expect(ERD_DETAIL).toMatch(new RegExp(`\\| ${row} \\| \`\\w+\` \\| \`${column}\` \\|`))
     }
@@ -693,7 +682,7 @@ describe('DFC-568 premises: the clauses and the fixture still read this way', ()
   })
 })
 
-describe('DFC-568 highlight box: the four corners resize with CM-54', () => {
+describe('DFC-568 highlight box: the four corners resize with CM-110', () => {
   for (const corner of CORNERS) {
     it(`${HIGHLIGHT_CM_54} -- the ${corner.name} corner moves only itself`, () => {
       const built = stage()
@@ -703,7 +692,7 @@ describe('DFC-568 highlight box: the four corners resize with CM-54', () => {
   }
 })
 
-describe('DFC-568 highlight box: the frame moves the range with CM-54 and keeps its size', () => {
+describe('DFC-568 highlight box: the frame moves the range with CM-110 and keeps its size', () => {
   it(`${HIGHLIGHT_CM_54} -- the frame moves and the span is kept`, () => {
     const built = stage()
     expectBodyMove(built, onTheFrame(highlightRect(built.loop)), 'the top frame line')
@@ -1004,7 +993,7 @@ describe('DFC-568 FR-019: the box is drawn by whole day columns', () => {
   })
 })
 
-describe('DFC-568 comment box: no corners; the body writes CM-51 alone and the anchor writes CM-50 and CM-51 in one bundle', () => {
+describe('DFC-568 comment box: no corners; the body writes CM-109 alone and the anchor writes CM-109 in one bundle', () => {
   for (const corner of CORNERS) {
     // Spec: IMPS-1560
     it(`⛔ コメントボックスに四隅を持たせてはならない（MUST NOT） —— 本文の箱の大きさは \`FR-097\` が本文に合わせて決めており、文書は大きさの列を持たない（\`AT-110\` 〜 \`AT-115\`）。 -- the ${corner.name} corner of the body resizes nothing`, () => {
@@ -1023,7 +1012,7 @@ describe('DFC-568 comment box: no corners; the body writes CM-51 alone and the a
     })
   }
 
-  it(`${COMMENT_BODY_MOVES_ALONE} -- the body moves the box by the pull and leaves the anchor where it stood, CM-51 alone`, () => {
+  it(`${COMMENT_BODY_MOVES_ALONE} -- the body moves the box by the pull and leaves the anchor where it stood, CM-109 alone`, () => {
     const built = stage()
     const drawn = commentDrawn(built.loop)
     const before = storedOf(built.loop, 'commentBoxes', COMMENT_ID)
@@ -1031,7 +1020,7 @@ describe('DFC-568 comment box: no corners; the body writes CM-51 alone and the a
     dragBy(built, { x: drawn.body.x + drawn.body.width / 2, y: drawn.body.y + drawn.body.height / 2 }, travel)
     const after = storedOf(built.loop, 'commentBoxes', COMMENT_ID)
     for (const column of changedColumns(before, after)) {
-      expect(CM_51_COLUMNS as readonly string[], `${column} is not a column CM-51 writes`).toContain(column)
+      expect(CM_51_COLUMNS as readonly string[], `${column} is not a column CM-109 writes`).toContain(column)
     }
     expectAnchor(built.loop, { day: ANCHOR_DAY, row: TASK_GROUP_F }, 'body pull')
     expect(commentDrawn(built.loop).body.x - drawn.body.x, 'the box did not move by the pull').toBeCloseTo(travel, 1)
@@ -1046,7 +1035,7 @@ describe('DFC-568 comment box: no corners; the body writes CM-51 alone and the a
       dragBy(built, { x: drawn.anchor.x + shift, y: drawn.anchor.y }, TRAVEL_DAYS * pxPerDay(built.loop))
       const after = storedOf(built.loop, 'commentBoxes', COMMENT_ID)
       for (const column of changedColumns(before, after)) {
-        expect([...CM_50_COLUMNS, ...CM_51_COLUMNS] as readonly string[], `${column} is not a column CM-50 or CM-51 writes`).toContain(column)
+        expect([...CM_50_COLUMNS, ...CM_51_COLUMNS] as readonly string[], `${column} is not a column CM-109 writes`).toContain(column)
       }
       expectAnchor(built.loop, { day: ANCHOR_DAY + TRAVEL_DAYS, row: TASK_GROUP_F }, `press ${label}`)
       expect(commentDrawn(built.loop).body.x, 'the box moved with the anchor').toBeCloseTo(drawn.body.x, 1)
@@ -1091,7 +1080,7 @@ function expectBundleKeepsTheBox(
   what: string,
 ): void {
   for (const column of changedColumns(moved.before, moved.after)) {
-    expect([...CM_50_COLUMNS, ...CM_51_COLUMNS] as readonly string[], `${what}: ${column} is not a column CM-50 or CM-51 writes`).toContain(column)
+    expect([...CM_50_COLUMNS, ...CM_51_COLUMNS] as readonly string[], `${what}: ${column} is not a column CM-109 writes`).toContain(column)
   }
   expect(commentDrawn(built.loop).body.x, `${what}: the box moved with the anchor`).toBeCloseTo(moved.body.x, 1)
   expect(commentDrawn(built.loop).body.y, `${what}: the box moved with the anchor`).toBeCloseTo(moved.body.y, 1)

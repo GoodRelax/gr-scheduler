@@ -20,10 +20,7 @@ const SETTINGS = SCHEMA['properties']['documentSettings']['properties'] as Json
 const T376 = specTable('T-376')
 const REGIONS: readonly string[] = T376.rows.map((row) => bare(row.by['鍵'] ?? ''))
 const STANDARD_KEYS: readonly string[] = T376.rows.filter((row) => row.by['種'] === '標準時').map((row) => bare(row.by['鍵'] ?? ''))
-// Why: beta writes a zone as its UTC offset -- the alpha key `UTC+09:00` is `+09:00` (MAPPING.md, JDG-3644).
 const STANDARD_OFFSETS: readonly string[] = STANDARD_KEYS.map((key) => key.replace(/^UTC/, ''))
-// Why: a daylight row `UTC-04:00 DST` is `{utcOffset: "-04:00", zoneNameType: daylight}` and lives only in
-// additionalTimeZones (MAPPING.md, JDG-3645).
 const DAYLIGHT_OFFSETS: readonly string[] = T376.rows
   .filter((row) => row.by['種'] === '夏時間')
   .map((row) => bare(row.by['鍵'] ?? '').replace(/^UTC/, '').replace(/ DST$/, ''))
@@ -32,8 +29,6 @@ const DAYLIGHT_OFFSETS: readonly string[] = T376.rows
 const resolved = (node: Json | undefined): Json | undefined =>
   typeof node?.['$ref'] === 'string' ? (DEFS[String(node['$ref']).split('/').pop() as string] as Json) : node
 
-// Why: beta moved the schedule data zone to scheduleData.scheduleDataTimeZone.utcOffset, the view base to
-// documentSettings.viewTimeZone.utcOffset, and the clocks to documentSettings.additionalTimeZones (renames.tsv).
 const SCHEDULE_DATA_ZONE = resolved(SCHEMA['properties']['scheduleData']['properties']['scheduleDataTimeZone']['properties']['utcOffset']) as Json
 
 // Why: a clock's offsets are enumerated per zoneNameType, in the if/then branches of the item.
@@ -98,7 +93,6 @@ describe('JDG-2039 / Chapter 6.2: the region keys enumerate the T-376 regions in
     expect([node['type']].flat()).not.toContain('null')
   })
 
-  // Why: retired by JDG-3309 / JDG-3645 (CR-851): beta writes no null and no [], so neither a null viewTimeZone nor a [] default is printed.
 
   it('the $comment no longer lists viewTimeZone among the keys left unconstrained (Chapter 6.2: the generated file says what it widened)', () => {
     expect(String(SCHEMA['$comment'])).not.toMatch(/unconstrained[^.]*viewTimeZone/)
@@ -126,7 +120,6 @@ describe('Chapter 6.2: the root description states the minute-level reading, not
     expect(root).not.toMatch(/last day \([^)]*\) is included/i)
   })
 
-  // Why: retired by JDG-3807 (CR-851): the frozen beta root description has no minute / offset sentence (as cr-646-shape).
 })
 
 describe('Chapter 6.2: no description in the schema names a specification ID', () => {

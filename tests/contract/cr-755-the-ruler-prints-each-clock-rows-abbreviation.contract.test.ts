@@ -53,10 +53,7 @@ describe('FR-017 -- the manuscript these cases are built from still reads as quo
 })
 
 // Spec: S-8, S-577, S-578, T-205
-// Why: the stored ruler font size left the document (JDG-3294); it is derived from the font size preset (medium by default).
 const RULER_FONT_SIZE_PX = SETTINGS_CONSTANTS.fontSizeStepSizes.M * SETTINGS_DERIVED.rulerFontSizePx.times
-// Why: the ruler font is drawn at the display ratio (S-234 1 times S-236), while the beta day width is drawn at S-234 alone,
-// so the drawn ratio no longer cancels: the day width is the width times the drawn ruler font over S-8.
 const PX_SCALE = (RULER_FONT_SIZE_PX * S_236) / stored('S-8')
 const thresholdOf = (id: string): number => Number(bare(rowOf('T-205', id).by['既定'] ?? ''))
 const S_577 = thresholdOf('S-577')
@@ -69,8 +66,6 @@ const S_313 = notStored('S-313')
 
 const WEEKDAY_WORDS = ['日', '月', '火', '水', '木', '金', '土']
 
-// Why: the beta settings hold a display time zone as an offset and its name type (MAPPING displayTimeZones);
-// the T-376 keys UTC+09:00, UTC-07:00 DST, UTC-07:00, UTC-06:00 DST and UTC-12:00.
 type ShownZone = NonNullable<DocumentSettings['additionalTimeZones']>[number]
 const JST: ShownZone = { utcOffset: '+09:00', zoneNameType: 'standard' }
 const PDT: ShownZone = { utcOffset: '-07:00', zoneNameType: 'daylight' }
@@ -96,8 +91,6 @@ interface SceneWish {
   readonly day?: string
 }
 
-// Why: the beta stored day width is drawn at the display scale (S-75, default 1), so it is the wished drawn width itself.
-// The alpha bench scrolled to the day with no task group named; the beta place is fixed only with a task group (the scene's g1).
 function sceneOf(wish: SceneWish): Scene {
   const day = wish.day ?? '2026-01-05'
   const display = wish.display ?? []
@@ -280,7 +273,6 @@ describe(`FR-017 -- the screen view and the exported picture: ${FR_017_PICTURE}`
   it('the exported SVG prints each abbreviation right-anchored at its box', async () => {
     const built = await shiftStage(withClocks(BENCH(), { isTimeOfDayVisible: true, additionalTimeZones: [JST, PDT] }))
     const view = built.lastView()
-    // Why: an absent beta key reads its default (SETTINGS_DEFAULTS), so the defaults with time shown are this one key.
     const settings = { isTimeOfDayVisible: true } as DocumentSettings
     const picture = exportSvg({
       svg: '',

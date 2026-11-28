@@ -123,8 +123,6 @@ export function benchDocument(settings: Record<string, unknown> = {}): Document 
         topEdgeTaskGroupId: rows[0],
         topEdgeTaskGroupOffsetPercent: 0,
       },
-      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this bench draws at:
-      // the alpha zoomX PX_PER_DAY_AT_1X / S-1 at the S-75 day of zoomX 1 (JDG-3292).
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x),
       ...settings,
     },

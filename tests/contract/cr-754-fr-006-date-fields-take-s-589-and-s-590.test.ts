@@ -47,7 +47,6 @@ const HIDDEN_TIME = { isTimeOfDayVisible: false }
 
 // Why: the first task of the startup document with its empty date columns filled, to compare a full field with an empty one.
 const FILLED_TASK = { [FIRST_TASK_UID]: { actualFinish: '2026-05-01T17:00:00', resume: '2026-05-10T08:00:00', deadline: '2026-06-01T17:00:00' } }
-// Why: a beta column without a value is absent (JDG-3309), so emptying writes undefined over the startup values.
 const EMPTIED_TASK = { [FIRST_TASK_UID]: { actualStart: undefined, actualFinish: undefined, resume: undefined, deadline: undefined } }
 
 /** @purity pure */

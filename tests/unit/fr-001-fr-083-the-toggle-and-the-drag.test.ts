@@ -282,8 +282,6 @@ const NESTED = {
 const SETTINGS: DocumentSettings = {
   ...SETTINGS_DEFAULTS,
   ...NESTED,
-  // Why: S-77 and S-78 pinned so the day drawn at an x is the same every run; a beta fixed position needs a top task
-  // group (JDG-3705), so it names the one task group every document holds (T-050, IV-20).
   scrollPosition: {
     type: 'fixed',
     leftEdgeDay: '2026-01-01',
@@ -303,9 +301,6 @@ const ENV: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-// Why: one task group only (a document always holds one, T-050), drawn at the top, so a press on the empty ground
-// below it points at no TaskGroup, the case FR-001 answers by minting one.
-// Why: the beta ScheduleData (CR-851): no null and no empty list is written; the hue (214, blue) is a setting.
 const SCHEDULE = {
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   highestIssuedUid: 100,
@@ -523,7 +518,6 @@ describe('FR-001 / FR-083: a bar shape is made by a drag and by nothing else', (
     const drawn = gesture({ screen: armed, from: GROUND, to: FAR })
     const made = creations(drawn.action)
     expect(made.length, 'the drag planned no createTask').toBe(1)
-    // Why: the beta createTask names its bar shape in taskShape (CM-6, CR-851).
     expect(made[0].taskShape).toBe(RECTANGLE_SPELLING)
     expect(made[0].start < made[0].finish, 'the span drawn was not carried').toBe(true)
   })
@@ -569,7 +563,6 @@ describe('FR-001: the milestone is exempt from the ruling, in both directions', 
     const pressed = gesture({ screen: armed, from: GROUND })
     const made = creations(pressed.action)
     expect(made.length, 'the milestone press planned no createTask').toBe(1)
-    // Why: the beta createTask makes a milestone by naming milestoneShape, not a shapeKind (CM-6, JDG-3311).
     expect(Object.keys(made[0])).toContain('milestoneShape')
     expect(pressed.action?.kind).not.toBe('tellEntryHasNothingToDo')
   })
@@ -680,7 +673,6 @@ const TEMPLATE = JSON.parse(
 
 function emptyDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
-  // Why: the beta shape (CR-851): no null and no empty list is written, so the project has no statusDate key.
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
@@ -967,8 +959,6 @@ describe('table T-023a PTD-4 / 台帳 DFC-373: the draft is the ARMED shape', ()
     const drawn = built.picture().layout.placements
     expect(drawn.length).toBe(1)
     expect(drawn[0].shapeKind).not.toBe(RECTANGLE_SPELLING)
-    // Why: in beta T-012 SH-5 holds no taskShape spelling (an em dash): a milestone is Task.milestone with a
-    // milestoneShape (JDG-3311), and the layout names its placement 'milestone' (schedule-layout.ts ShapeKind).
     expect(shapeSpelling('SH-5'), 'premise: SH-5 is no taskShape value').toBe('—')
     expect(drawn[0].shapeKind).toBe('milestone')
   })

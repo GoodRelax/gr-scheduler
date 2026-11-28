@@ -114,7 +114,6 @@ describe('DFC-1353: the Project Title is drawn S-463 bold on the screen and in t
   // Spec: IMPS-1220
   it('FR-039 / EP-1 the Project Title in the exported picture has the S-463 weight', () => {
     const settings = SETTINGS_DEFAULTS as unknown as DocumentSettings
-    // Why: the beta settings hold no ruler height; it is derived from the font size preset (FR-039).
     const panelWidthPx = taskGroupPanelWidthPxOf(settings)
     const rulerHeightPx = rulerHeightPxOf({ ...SETTINGS_CONSTANTS, ...settings } as DrawnSettings)
     const regions: ScreenRegions = {
@@ -171,7 +170,6 @@ const TEMPLATE = JSON.parse(
 ) as { readonly scheduleData: Loose }
 const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
-// Why: the first template task without its actual, parent, links and origin; absent keys stand for the alpha nulls.
 const plainTaskOf = (): Loose => {
   const { parentTaskUid: _parent, actualStart: _start, stop: _stop, actualFinish: _finish, resume: _resume, resumeValid: _valid,
     percentComplete: _percent, predecessorLinks: _links, grs: _grs, ...rest } = firstOf('tasks')

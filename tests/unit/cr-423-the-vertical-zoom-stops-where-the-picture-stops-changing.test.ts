@@ -212,16 +212,12 @@ const OPENED_BY = (treeState: NonNullable<RowSpec['treeState']>): readonly RowSp
 ]
 const EXPANDED = OPENED_BY('expanded')
 
-// Why: the alpha tree state of G spoke about G's children; the beta show mode speaks about each group itself
-// (MAPPING TaskGroup/treeState, JDG-3662/3663): expanded and temporarilyExpanded on G show each child of G.
 const showModeOf = (rows: readonly RowSpec[], row: RowSpec): 'shown' | undefined => {
   const parent = rows.find((one) => one.id === row.parentId)
   return parent?.treeState === 'expanded' || parent?.treeState === 'temporarilyExpanded' ? 'shown' : undefined
 }
 
 // Spec: ZE-1, FR-094, FR-018, FR-016
-// Why: the alpha zoomY is the beta verticalZoom.ratio (1..240) and the alpha level of detail below 1 is the depth
-// (CR-851 5.1, JDG-3666); a scene with no depth leaves it to GRS, as the fit does (S-629).
 function documentOf(rows: readonly RowSpec[], ratio: number, depth?: number): Document {
   const task = (uid: number, taskGroupId: string) => ({
     uid,
@@ -392,7 +388,6 @@ function bench(document: Document): Bench {
         .filter((one) => one.getAttribute('data-scale-message') !== null && isShown(one))
         .map((one) => one.textContent.trim()),
     notices: () => views[views.length - 1]?.notices.length ?? 0,
-    // Why: the alpha zoomX is the beta dayWidthPx over the S-75 day of zoomX 1 (JDG-3292).
     zoomX: () => (loop.document().documentSettings?.dayWidthPx ?? DAY_WIDTH_AT_ZOOM_ONE) / DAY_WIDTH_AT_ZOOM_ONE,
     zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
     depth: () => loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth,
@@ -418,8 +413,6 @@ const ZOOM_IN_INPUTS: readonly VerticalZoomInput[] = [
   ['IC-15', (built) => built.pressEntrance('IC-15')],
 ]
 
-// Why: CR-851 5.1 (JDG-3666): the lower end is the ratio floor 1 at the depth floor 1; the alpha plan floor (1)
-// lets go at 0.999875, under every beta ratio, so the scenes stand on the two floors instead.
 const AT_THE_LOWER_END = S_76_FLOOR
 const LOWEST_DEPTH = S_629_FLOOR
 const OFF_THE_END = 1.5
@@ -495,7 +488,6 @@ describe('ZE-2 / ZE-4 -- at the lower end a zoom-out input writes nothing', () =
 
 describe('ZE-1 -- a document with no depth-2 task group the threshold drops', () => {
   it('⭐ いまの `zoomY` が次の ① と ② をともに満たすとき、縦軸は縮める側の端にあるとすること（MUST） -- depth-1 task groups only, ratio 1, depth 3: SK-16c writes nothing', () => {
-    // Why: CR-851 5.1: a step to a depth that draws the same task groups is skipped; depths 2 and 1 draw what 3 draws.
     const built = bench(documentOf(FLAT, AT_THE_LOWER_END, 3))
     built.send(SK_16C)
     expect(built.zoomY(), ZE_1_THE_LOWER_END).toBe(AT_THE_LOWER_END)
@@ -520,7 +512,6 @@ describe('ZE-1 -- a document with no depth-2 task group the threshold drops', ()
     expect(built.zoomY(), ZE_1_THE_LOWER_END).toBeCloseTo(expected, 12)
   })
 
-  // Why: the alpha expanded B shows its child C (beta C shown, JDG-3662/3663).
   it('a depth-3 task group shown by hand (table T-328) at ratio 1, depth 1: a zoom-out writes nothing and leaves it shown', () => {
     const kept = bench(documentOf(EXPANDED, AT_THE_LOWER_END, LOWEST_DEPTH))
     kept.send(SK_16C)
@@ -530,9 +521,7 @@ describe('ZE-1 -- a document with no depth-2 task group the threshold drops', ()
     expect(treeStateOf(kept, C), 'T-328: a shrink leaves shown alone').toBe('shown')
   })
 
-  // Why: retired by JDG-3663 (CR-851): no temporarilyExpanded and a zoom-out writes no show mode, so no tree write at the end.
 
-  // Why: retired by JDG-3663 (CR-851): a zoom-out off the end writes the ratio only; no show mode write to undo.
 
   it('a shrink and an enlarge write no show mode on a task group shown by hand', () => {
     const plain = bench(documentOf(EXPANDED, 1.2))
@@ -625,7 +614,6 @@ describe('ZE-5 -- the end message', () => {
 })
 
 const nextStep = (scale: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + 1]!
-// Why: the S-234 steps are ratios now; the display scale message names the step as a percent.
 const percentOf = (ratio: number): number => Math.round(ratio * 100)
 
 describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale message', () => {
@@ -703,7 +691,6 @@ describe('T-262 is not applied to MK-2', () => {
     const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     built.wheel({ ctrl: true }, OUT)
     expect(built.zoomX(), T_262_NOT_FOR_MK_2).not.toBe(1)
-    // Why: CR-851 5.1: the vertical half of MK-2 is the vertical step, which has no step left at ratio 1, depth 1.
     expect(built.zoomY(), 'MK-2: the vertical half takes the vertical step').toBe(AT_THE_LOWER_END)
     expect(built.depth(), 'MK-2: the vertical half takes the vertical step').toBe(LOWEST_DEPTH)
     expect(built.messages(), T_262_NOT_FOR_MK_2).toEqual([])

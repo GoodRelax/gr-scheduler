@@ -22,15 +22,10 @@ const RS_25 = '| RS-25 | 読んだ `GRS JSON` の列が、決められた形に�
 const CV_1 = 'パレット色を選んだとき、`GRS` は、描いた値（`#rrggbb`）を保存しないこと。'
 const AM_8 = '| AM-8 | 書く | `importDocument` |'
 
-// Why: a drawn value in a color column, which CV-1 forbids and the column's shape does not take; the beta
-// palette color names its palette entry (AT-234), so the drawn value stands where the name goes.
 const FORBIDDEN_COLOR = 'rgb(255,0,0)'
 
-// Why: a task group id is a UUID (AT-51); the codec refuses any other id.
 const TASK_GROUP = '5c000000-0000-4000-8000-000000000551'
 
-// Why: the beta Agent API names the codec's refusal by a reason name (AV-4, agent-api-members.json), not the row id;
-// RS-25 of table T-220 is schemaViolation.
 const AGENT_REASON_OF_CODEC_REASON: Readonly<Record<string, string>> = { 'RS-25': 'schemaViolation' }
 
 const benches: ShellBench[] = []

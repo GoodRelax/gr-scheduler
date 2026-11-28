@@ -60,7 +60,6 @@ const OD_7_EXPORT = '画像の書き出し（`FR-025`）でも、画面と同じ
 // Spec: S-450
 const S_450_NO_HUE = '⛔ テーマ色に追随させない'
 // Spec: AT-82
-// Why: the spec is beta already (AT-82 is Exception.type): type 9 is the one-off exception the days are counted by.
 const AT_82_NONE = 'GRS は一度きりの例外だけで稼働日を数える: type 9'
 
 const ruleOf = (id: string): string => rowOf('T-343', id).by['定め'] ?? ''
@@ -76,7 +75,6 @@ const GRID_KEY = cellOf('T-202', 'S-67', 'キー')
 const PINNED_KEY = cellOf('T-203', 'S-126', 'キー')
 
 // Spec: T-236, T-216
-// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
 const S_73_HUE = ((): number => {
   const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
   const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
@@ -84,7 +82,6 @@ const S_73_HUE = ((): number => {
   return Number(bare(angle))
 })()
 
-// Why: the theme hue is a setting holding a T-305 name (CR-851); another hue is any other name of that table.
 const OTHER_HUE_NAME = ((): string => {
   const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['既定'] ?? '')
   const other = specTable('T-305').rows.map((one) => bare(one.by['名'] ?? '')).find((one) => one !== '' && one !== name)
@@ -117,8 +114,6 @@ const ROUND = 0.011
 const on = (month: number, d: number): string =>
   `2026-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}T00:00:00`
 
-// Why: the beta Exception (CR-851): recurrenceKind is type, a null kind is no type, the ordinal is the
-// array order (JDG-3611).
 interface ExceptionRow {
   readonly name: string
   readonly fromDate: string
@@ -189,8 +184,6 @@ interface Frame {
 }
 
 const frameOf = (tier: Tier, schedule: Schedule, over: Readonly<Record<string, unknown>> = {}): Frame => {
-  // Why: the beta settings (CR-851): dayWidthPx is drawn as stored (the alpha zoomX x S-1 was scaled by the display), scrollDate is the scroll position's left edge (with
-  // the task group g1), stackDirection down is topToBottom; a dotted key is a nested one.
   const flat: Record<string, unknown> = {
     ...SETTINGS_DEFAULTS,
     dayWidthPx: PX_PER_DAY_OF[tier],

@@ -40,7 +40,7 @@ const checkedOf = (view: TableView): readonly number[] => [...((visibilityOf(vie
 const startingViewOf = (table: 'searchWindow' | 'delayDiagnosisReportWindow'): TableView => tableViewOf(openedFrom(documentText()).documentSettings ?? {}, table)
 const withView = (pane: Pane, view: TableView): Pane => ({ ...pane, view })
 
-describe('FR-151 T-353 TV-2, S-560 / S-564 -- every table starts with every row unchecked (Hide) and its Schedule Filter off', () => {
+describe('FR-151 T-353 TV-2, T-372 -- every table starts with every row unchecked (Hide) and its Schedule Filter off', () => {
   it('the search table of a document holds a Visibility with no row checked and is off', () => {
     expect(visibilityOf(startingViewOf('searchWindow'))).toEqual(NONE_CHECKED)
   })

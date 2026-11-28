@@ -83,8 +83,6 @@ const REGIONS: ScreenRegions = (() => {
   }
 })()
 
-// Why: the beta shape -- an absent value is an absent key and an empty list is not written; the theme hue is a
-// document setting (the default of SETTINGS).
 const SCHEDULE = {
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   highestIssuedUid: 0,

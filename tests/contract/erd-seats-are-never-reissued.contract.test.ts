@@ -14,7 +14,6 @@ const MANUSCRIPT = JSON.parse(
     readonly seat: number
     readonly name: string
     readonly carry_seat?: number
-    // Why: a beta value entity (Uid, Day, ...) has no columns (CR-851).
     readonly columns?: readonly SeatedColumn[]
   }[]
   readonly relations: readonly {
@@ -29,7 +28,6 @@ const MANUSCRIPT = JSON.parse(
   }[]
 }
 
-// Why: a beta column may hold its own columns (an inline object, CR-851); T-058 prints them as entity.column.member.
 interface SeatedColumn {
   readonly seat: number
   readonly name: string
@@ -74,7 +72,6 @@ const FAMILIES: readonly Family[] = [
       })),
       // Why: the eight carryElements rows are derived, but their numbers are
       // written on the owning entity, so a new relation cannot renumber them.
-      // Why: beta names the carried part Passthrough (carry -> passthrough).
       ...MANUSCRIPT.entities
         .filter((entity) => entity.carry_seat !== undefined)
         .map((entity) => ({

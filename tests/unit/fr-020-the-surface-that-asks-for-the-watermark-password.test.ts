@@ -46,8 +46,6 @@ const RS_41 = 'RS-41'
 // Spec: FR-038
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
-// Why: the beta ScheduleData (CR-851): no null and no empty list is written; uidHighWaterMark is
-// highestIssuedUid, importSequence is mspdiImportCount, and the hue is a setting.
 const scheduleOf = (): ScheduleData =>
   ({
     scheduleDataTimeZone: { utcOffset: '+00:00' },
@@ -198,7 +196,6 @@ const HEADER: AppHeaderItems = {
   language: 'ja',
 } as unknown as AppHeaderItems
 
-// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
 const S_73_HUE = ((): number => {
   const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
   const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']

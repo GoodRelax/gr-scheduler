@@ -18,8 +18,6 @@ const FIGURE = unbroken(
 )
 
 // Why: each clause is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
-// Why: the alpha "light/dark" color string is retired (CR-851): a beta fill holds a Color object (AT-237) and the task
-// group band a TaskGroupColor (AT-242), so the rows that name those forms are the ones quoted.
 const AT_102_SPELLING = '| AT-237 | `Paint` | `color` | `Color` |'
 const AT_58_SAME_FORM = '| AT-242 | `TaskGroupStyle` | `color` | `TaskGroupColor` |'
 
@@ -48,15 +46,12 @@ const SAMPLE_DIGITS = 'ff8800'
 const spellingsIn = (manuscript: string): string[] =>
   [...manuscript.matchAll(/"(#[^"\s]*)"/g)].map((one) => (one[1] ?? '').replace(/rrggbb/i, SAMPLE_DIGITS))
 
-// Why: the beta color is an object (AT-237, AT-242); an alpha custom spelling light/dark is a custom color with those sides.
 const customOf = (light: string | null, dark: string | null): unknown => ({
   type: 'custom',
   ...(light === null ? {} : { light: { hexColor: light } }),
   ...(dark === null ? {} : { dark: { hexColor: dark } }),
 })
 
-// Why: the shared bench decodes a document with one task and one task group, whose style and band colors are the ones under test;
-// the task group id passes the codec, so it is a UUID (AT-51).
 function documentWith(color: unknown): string {
   const raw = taskGroupDocument([{ id: '00000000-0000-4000-8000-000000000001', parentId: null }])
   raw['scheduleData'].tasks[0].grs.style.fill.color = color
@@ -83,7 +78,6 @@ describe('FR-068 / AT-102 (MUST): the prompt offers the author a custom color on
     expect(documentFromJson(documentWith(customOf('#c0504d', '#4d50c0'))).ok).toBe(true)
   })
 
-  // Why: the beta holds a custom color as an object with its sides, so a bare #rrggbb string is no color at all.
   it('a bare #rrggbb is not one of the spellings (the light-theme value is followed by a slash)', () => {
     expect(documentFromJson(documentWith('#ff8800')).ok).toBe(false)
   })

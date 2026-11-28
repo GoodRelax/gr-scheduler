@@ -61,7 +61,6 @@ const SETTINGS = ((): DocumentSettings => {
   const heads = new Set(Object.keys(SETTINGS_DEFAULTS).map((key) => key.split('.')[0] as string))
   const built: Record<string, unknown> = {}
   for (const head of heads) built[head] = settingDefaultOf(head)
-  // Why: beta S-234 holds displayScaleRatio as the ratio itself (1 is plain, no percent).
   built['displayScaleRatio'] = DEFAULT_DISPLAY_SCALE
   return built as unknown as DocumentSettings
 })()

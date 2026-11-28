@@ -100,7 +100,6 @@ const S_439_MS = ((): number => {
   return Number(found[1])
 })()
 
-// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
 const S_73_HUE = ((): number => {
   const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
   const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
@@ -178,8 +177,6 @@ interface Stage2 {
   readonly svg: (picture?: 'screen' | 'export', preference?: 'light' | 'dark') => string
 }
 
-// Why: the beta settings (CR-851): zoomX 8 is dayWidthPx 8 x S-482's px per day, scrollDate is the scroll position's
-// left edge (it names the one task group g1 too), stackDirection down is topToBottom; a dotted key is a nested one.
 const settingsOf = (over: Readonly<Record<string, unknown>>): DocumentSettings => {
   const flat: Record<string, unknown> = {
     ...SETTINGS_DEFAULTS,
@@ -352,8 +349,6 @@ const withTwoTaskGroups = (hiddenState: 'hidden' | 'collapsedParent'): Stage2 =>
     ],
   }) as unknown as Record<string, unknown>
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
-  // Why: beta showMode: an alpha collapsed parent is an automatic parent whose child is
-  // hiddenUntilZoomIn; task 2 names its group in grs.taskGroupId.
   const groups =
     hiddenState === 'hidden'
       ? [g1, { ...g1, id: 'g2', name: 'g2', siblingIndex: 1, showMode: 'hidden' }]

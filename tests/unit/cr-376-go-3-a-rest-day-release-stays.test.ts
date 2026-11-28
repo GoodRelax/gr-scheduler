@@ -78,7 +78,6 @@ function fixtureDocument(): Document {
     documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
-      // Why: the alpha zoomX 20 / S-1 at the S-75 day of zoomX 1 (JDG-3292).
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
       scrollPosition: {
         type: 'fixed',

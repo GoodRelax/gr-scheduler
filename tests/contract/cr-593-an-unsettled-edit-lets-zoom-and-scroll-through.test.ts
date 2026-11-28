@@ -62,9 +62,6 @@ function documentOf(): Document {
 const DOCUMENT = documentOf()
 const FIRST_TASK_GROUP = DOCUMENT.scheduleData.taskGroups?.[0]?.id ?? ''
 
-// Why: beta folds setZoom, setScrollPosition and fitScheduleToScreen into
-// editDocumentSettings: zoomX is dayWidthPx at 1x times the zoom, zoomY is
-// verticalZoom.ratio, the scroll keys are scrollPosition.
 const SCROLL_POSITION = {
   type: 'fixed',
   leftEdgeDay: '2026-03-02',
@@ -85,18 +82,16 @@ const FIT = {
 } as unknown as DocumentCommand
 
 // Why: not UN-8, each one a write a widened exemption might admit: the view group, UN-7, the document name.
-// Beta folds setThemeMonochrome and setVisibilitySetting into editDocumentSettings and
-// setProjectTitle into editProject.
 const NOT_UN_8: readonly (readonly [string, DocumentCommand])[] = [
   // Spec: UN-13
-  ['CM-64 (UN-13, the view group)', { type: 'editDocumentSettings', set: { isThemeMonochrome: true } } as unknown as DocumentCommand],
+  ['CM-111 (UN-13, the view group)', { type: 'editDocumentSettings', set: { isThemeMonochrome: true } } as unknown as DocumentCommand],
   // Spec: UN-7
   [
-    'CM-58 (UN-7, also outside the history)',
+    'CM-111 (UN-7, also outside the history)',
     { type: 'editDocumentSettings', set: { scheduleCanvasElements: { isBaselineOutlineVisible: true } } } as unknown as DocumentCommand,
   ],
   // Spec: UN-13
-  ['CM-1 (UN-13, the document name)', { type: 'editProject', set: { title: 'CR-593 another title' } } as unknown as DocumentCommand],
+  ['CM-104 (UN-13, the document name)', { type: 'editProject', set: { title: 'CR-593 another title' } } as unknown as DocumentCommand],
 ]
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }

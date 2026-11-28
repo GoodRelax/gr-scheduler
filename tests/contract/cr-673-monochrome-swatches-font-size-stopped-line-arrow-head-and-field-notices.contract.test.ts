@@ -94,7 +94,6 @@ const SEXTANT = 30
 const WHEEL = 12
 
 // Spec: T-202
-// Why: S-73 holds a hue name since CR-851; the hue is the angle GRS holds for that name (table T-305).
 const S_73_DEFAULT = themeHueDegreesOf({
   themeHue: bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/['`]/g, '') as NonNullable<DocumentSettings['themeHue']>,
 })
@@ -367,7 +366,6 @@ function taskFor(shape: Shape, state: State): Task {
 
 const taskGroupIdOf = (uid: number): string => `67300000-0000-4000-8000-${String(uid).padStart(12, '0')}`
 
-// Why: the alpha zoomX is dayWidthPx over its default (MAPPING.md: dayWidthPx = 3.75 x zoomX).
 const ALPHA_ZOOM_X_OF_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 function suspendedDocument(): Document {

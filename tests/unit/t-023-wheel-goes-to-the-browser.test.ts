@@ -145,7 +145,6 @@ const CHILD = 2
 function twoTaskGroupDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
-  // Why: the beta Task (CR-851): an absent value is left out; the task names its task group in grs.
   const task = (
     uid: number,
     parentTaskUid: number | null,

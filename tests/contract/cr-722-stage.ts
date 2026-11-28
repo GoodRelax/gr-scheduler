@@ -81,7 +81,6 @@ export const SCHEDULE = scheduleWith()
 export const ALL_TASKS: readonly number[] = TASKS.map((one) => one.uid)
 
 // Spec: TV-2
-// Why: JDG-3309 -- no row checked and the Schedule Filter off are absent keys, so the empty window holds them.
 export const NONE_CHECKED: TableVisibility = {}
 
 export const visibility = (part: Partial<TableVisibility>): TableVisibility => ({ ...NONE_CHECKED, ...part })

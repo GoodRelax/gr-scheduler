@@ -132,8 +132,6 @@ describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once
       new Promise<'waited'>((resolve) => setTimeout(() => resolve('waited'), 500)),
     ])
     expect(outcome).not.toBe('waited')
-    // Why: the answer names the question by its unchanging English name, never the row id QN-17 (JDG-3285, JDG-3774);
-    // the glossary files QN-17 as aiOpenFileQuestion.
     expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'aiOpenFileQuestion', stamp: stampBefore })
     expect(asked.count).toBe(1)
   })

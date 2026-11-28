@@ -43,7 +43,6 @@ const CLAUSES = [
   '`start` から `finish` までの、文書の暦の稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。',
   '公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く',
   '`FR-011` が日時から数えた実績の長さ（分）。',
-  // Why: the beta AT-158 (already in the spec) words the spans as the working spans of the day, with a default when absent.
   '稼働の時間帯。workingTimes の無い稼働日では、GRS は 08:00-12:00 と 13:00-17:00 を使う',
 ]
 
@@ -159,8 +158,6 @@ describe('AT-158 / AT-159: WorkingTimes are read onto the weekday and the except
     expect(pairsOf(friday?.workingTimes ?? [])).toEqual(NIGHT)
   })
 
-  // Why: beta has no ordinal (the order is the array's); the alpha reading is kept and names the missing column.
-  // Why: a beta WorkingTime holds no ordinal; the order of the spans is the array order, which rises with the start (AT-158).
   it('gives the spans of one day distinct places that rise with the order', () => {
     const starts = (calendar?.weekDays?.find((one) => one.dayType === 3)?.workingTimes ?? []).map((one) => String(one.fromTime))
     expect(new Set(starts).size).toBe(3)
@@ -451,15 +448,11 @@ describe('FR-073: a GRS JSON of the old shape is refused whole, not read onto em
     expect(documentFromJson(jsonFromDocument(held)).ok).toBe(true)
   })
 
-  // Why: retired by AT-158 / AT-159 (CR-851): workingTimes is optional; a working day without it uses 08:00-12:00 and 13:00-17:00.
 
-  // Why: beta holds the data time zone on scheduleData, not on the project (AT-157).
   it('refuses a project that has no scheduleDataTimeZone column', () => {
     expect(documentFromJson(without((parsed) => delete parsed['scheduleData'].scheduleDataTimeZone)).ok).toBe(false)
   })
 
-  // Why: GRS reads no version older than the one it knows (JDG-3306): an older schemaVersionUtc is refused whole as
-  // formatTooOld (RS-91) before any column is read, so nothing is converted.
   it('refuses a document under an older version as too old (RS-91): nothing is converted', () => {
     const known = String((JSON.parse(jsonFromDocument(held)) as Record<string, unknown>)['schemaVersionUtc'])
     const older = '2026-09-01T00:00:00Z'

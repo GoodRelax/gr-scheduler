@@ -216,8 +216,6 @@ interface Booted {
   place(): { readonly scrollDate: unknown; readonly scrollTaskGroupId: unknown }
 }
 
-// Why: the place is S-77 / S-78 of scrollPosition; an automatic or absent scrollPosition stores no day and no
-// task group, which these cases read as null (the person has not chosen a place).
 function placeOf(settings: DocumentSettings): { readonly scrollDate: unknown; readonly scrollTaskGroupId: unknown } {
   const position = (settings as unknown as { readonly scrollPosition?: Record<string, unknown> }).scrollPosition
   return {

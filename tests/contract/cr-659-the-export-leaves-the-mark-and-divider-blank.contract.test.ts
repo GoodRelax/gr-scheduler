@@ -48,7 +48,6 @@ const colorIn = (id: string, column: string, hue: number): string => {
   return bare(cell).replace(/`/g, '').replace(/\bH\b/g, String(hue))
 }
 
-// Why: S-73 holds a hue name since CR-851 (table T-202); the picture takes the angle GRS holds for that name.
 const HUE = themeHueDegreesOf({
   themeHue: bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/['`]/g, '') as NonNullable<DocumentSettings['themeHue']>,
 })

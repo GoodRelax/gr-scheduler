@@ -109,7 +109,6 @@ export interface Seed {
 export const taskOf = (uid: number, part: Record<string, unknown> = {}): Record<string, unknown> =>
   seedTaskOf(uid, part)
 
-// Why: a beta look lives in tasks[].grs.style; documentOf lays this part over the default style of the task's kind.
 export const visualOf = (taskUid: number, part: Record<string, unknown> = {}): Record<string, unknown> => ({
   taskUid,
   ...part,
@@ -154,7 +153,6 @@ export const commentBoxOf = (id: string, part: Record<string, unknown> = {}): Re
   ...part,
 })
 
-// Why: beta keeps a task's task group and look on the task (grs.taskGroupId, grs.style), and writes no empty array.
 const placedTaskOf = (task: Record<string, unknown>, visuals: readonly Record<string, unknown>[]): Record<string, unknown> => {
   const grs = (task['grs'] ?? {}) as Record<string, unknown>
   const visual = visuals.find((one) => one['taskUid'] === task['uid'])

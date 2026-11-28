@@ -72,7 +72,7 @@ import {
   type ScreenPart,
   type VerticalWhole,
 } from '../screen-renderer/screen-renderer'
-import type { DocumentCommand, VisibleElement } from '../../use-case/edit-document/edit-document'
+import { settingsOf, type DocumentCommand, type VisibleElement } from '../../use-case/edit-document/edit-document'
 import {
   armedOf,
   isWindowStandingIn,
@@ -586,13 +586,7 @@ export interface ScrollAnchor {
 
 export type ScrollPosition = NonNullable<DocumentSettings['scrollPosition']>
 
-const NO_SETTINGS: DocumentSettings = {}
-
-// Why: every beta setting is optional (CR-851); an absent group reads as one with no setting stored.
-/** @purity pure */
-export function settingsOf(document: Document): DocumentSettings {
-  return document.documentSettings ?? NO_SETTINGS
-}
+export { settingsOf }
 
 /** @purity pure */
 export function heldScrollAnchorOf(settings: DocumentSettings): ScrollAnchor {
@@ -1289,6 +1283,7 @@ function commandFromEntry(
   }
 }
 
+// Spec: IMPS-153
 // Why: the three header toggles of the look, each one step of its stored setting (FR-039, FR-041).
 /** @purity pure */
 function lookToggleOf(entry: string, settings: DocumentSettings): DocumentCommand {

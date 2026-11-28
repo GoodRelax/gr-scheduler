@@ -181,8 +181,6 @@ const ORIGIN: ImportOrigin = {
   mspdiImportCountWhenLastIncluded: MSPDI_IMPORT_COUNT,
 }
 
-// Why: IV-6 and IV-23 ask each Task for its one task group and its one style, so the sound Tasks hold both;
-// the style is the theme fill and line nobody chose, which IV-9 does not read as drawn with nothing.
 const TASK_A: Task = {
   uid: TASK_A_UID,
   name: 'first',
@@ -201,8 +199,6 @@ const TASK_B: Task = {
   siblingIndex: 0,
   grs: { style: blankTaskStyle(false), taskGroupId: GROUP_TWO_ID },
   predecessorLinks: [
-    // Why: T-220 judges nothing about the link type and AT-46 requires one, so this is a code
-    // inside the range, not a choice of type.
     { predecessorUid: TASK_A_UID, type: 1 },
   ],
 }
@@ -381,14 +377,11 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
       ],
     }),
 
-  // Why: the beta TaskGroup names its representative Task in representativeTaskUid; both are left out here.
   'IV-8': () => {
     const { name: _name, ...unnamed } = GROUP_ONE
     return withSchedule({ taskGroups: [unnamed, GROUP_TWO] })
   },
 
-  // Why: a style with neither fill nor line is the beta form of both transparent (R7 of the mapping:
-  // transparent leaves the key out).
   'IV-9': () =>
     withSchedule({
       tasks: [withGrs(TASK_A, { style: { taskShape: 'rectangle' } }), TASK_B],
@@ -437,8 +430,6 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
       ],
     }),
 
-  // Why: one whole unit over the ceiling the row's own expression names, so the bound breaks whether read
-  // inclusive or not.
   'IV-16': () => withSettings({ 'verticalZoom.ratio': verticalZoomCeiling() + 1 }),
 
   // Why: every list that leans on a task group or a task goes too, or IV-2 and IV-6 would
@@ -491,8 +482,6 @@ interface Probe {
   readonly document: () => DocumentUnderTest
 }
 
-// Why: a key column the signature cannot reach would be listed here rather than dropped, so that the roster
-// still counts; the beta T-058 marks none outside the schedule data (changeLogEntries holds no key).
 const OUT_OF_REACH: readonly string[] = []
 
 // Why: keyed the way memberOf spells the rows of T-058, so the roster is checked against the table.
@@ -771,7 +760,6 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
   })
 
   // Spec: IMPS-1300
-  // Why: retired by JDG-3315 (CR-851): a task group with no name is sound now, so the IV-8 breach has no beta form.
   it.each(INVARIANTS.filter((one) => one.id !== 'IV-8'))('$id is reported, and as a $kind', ({ id, kind }) => {
     const broken = breachOf(id)
     const found = scheduleViolations(broken.schedule, broken.settings)
@@ -809,7 +797,6 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
   // Spec: IMPS-841
   it.each(PROBES.filter((probe) => !UNREACHED_PASSTHROUGH_KEYS.has(probe.member)))('$row is reported for $member too', reportedFor)
 
-  // Why: DFC-3721 (CR-851): T-057 has no relation for the passthrough preceding*Uid keys, so IV-2 never walks them.
   it.fails.each(PROBES.filter((probe) => UNREACHED_PASSTHROUGH_KEYS.has(probe.member)))('$row is reported for $member too', reportedFor)
 
   it.each(Object.entries(IV_21_OUTSIDE))('IV-21 is not reported for %s', (_label, document) => {

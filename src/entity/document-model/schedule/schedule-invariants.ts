@@ -56,6 +56,21 @@ function tasksOf(schedule: ScheduleData): readonly Task[] {
 }
 
 /** @purity pure */
+function highlightBoxesOf(schedule: ScheduleData): NonNullable<ScheduleData['highlightBoxes']> {
+  return schedule.highlightBoxes ?? NO_ROWS
+}
+
+/** @purity pure */
+function calendarsOf(schedule: ScheduleData): NonNullable<ScheduleData['calendars']> {
+  return schedule.calendars ?? NO_ROWS
+}
+
+/** @purity pure */
+function grsRowOf(task: Task): Readonly<Record<string, unknown>> | null {
+  return rowOf((task as unknown as Readonly<Record<string, unknown>>)['grs'])
+}
+
+/** @purity pure */
 function taskGroupsOf(schedule: ScheduleData): readonly TaskGroup[] {
   return schedule.taskGroups ?? NO_ROWS
 }
@@ -90,7 +105,7 @@ interface Nesting<TKey> {
 function tasksLackingGrsKey(schedule: ScheduleData, key: 'taskGroupId' | 'style'): readonly Breach[] {
   const found: Breach[] = []
   for (const [index, task] of tasksOf(schedule).entries()) {
-    const grs = rowOf((task as unknown as Readonly<Record<string, unknown>>)['grs'])
+    const grs = grsRowOf(task)
     if (grs === null || grs[key] === undefined) {
       found.push({ at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} holds no grs.${key}` })
     }
@@ -255,7 +270,7 @@ const ROWS_OF_ENTITY: ReadonlyMap<string, EntityRows> =
 // Why: a Task holding no style is the breach of IV-23, named there; reading it elsewhere would throw first.
 /** @purity pure */
 function heldStyleOf(task: Task): Task['grs']['style'] | undefined {
-  return rowOf((task as unknown as Readonly<Record<string, unknown>>)['grs'])?.['style'] as Task['grs']['style'] | undefined
+  return grsRowOf(task)?.['style'] as Task['grs']['style'] | undefined
 }
 
 /** @purity pure */
@@ -508,7 +523,7 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'structure',
     /** @purity pure */
     find: ({ schedule }) => {
-      if ((schedule.calendars ?? NO_ROWS).length > 0) return NONE
+      if (calendarsOf(schedule).length > 0) return NONE
       return [{ at: '/scheduleData/calendars', what: 'the document holds no Calendar' }]
     },
   },
@@ -560,7 +575,7 @@ const INVARIANTS: readonly Invariant[] = [
       }
       // Why: a highlight box is held to the same pair since its outline may be left out (FR-019); its fill always
       // holds a color, so an unseen fill is one of opacity 0 (AT-146, AT-151).
-      for (const [index, box] of (schedule.highlightBoxes ?? NO_ROWS).entries()) {
+      for (const [index, box] of highlightBoxesOf(schedule).entries()) {
         if (box.style.fill.opacityPercent === 0 && box.style.stroke === undefined) {
           found.push({
             at: `/scheduleData/highlightBoxes/${index}/style`,
@@ -650,7 +665,7 @@ const INVARIANTS: readonly Invariant[] = [
         found.push(...dateBreaches(
           task, DATE_COLUMNS.Task, `/scheduleData/tasks/${index}`, accepted))
       }
-      for (const [calendarIndex, calendar] of (schedule.calendars ?? NO_ROWS).entries()) {
+      for (const [calendarIndex, calendar] of calendarsOf(schedule).entries()) {
         for (const [index, exception] of (calendar.exceptions ?? NO_ROWS).entries()) {
           found.push(...dateBreaches(
             exception,
@@ -665,7 +680,7 @@ const INVARIANTS: readonly Invariant[] = [
           box.leaderTarget as Readonly<Record<string, unknown>>, DATE_COLUMNS.LeaderTarget,
           `/scheduleData/commentBoxes/${index}/leaderTarget`, accepted))
       }
-      for (const [index, box] of (schedule.highlightBoxes ?? NO_ROWS).entries()) {
+      for (const [index, box] of highlightBoxesOf(schedule).entries()) {
         found.push(...dateBreaches(
           box, DATE_COLUMNS.HighlightBox, `/scheduleData/highlightBoxes/${index}`, accepted))
       }
@@ -729,7 +744,7 @@ const INVARIANTS: readonly Invariant[] = [
     find: ({ schedule }) => {
       const found: Breach[] = []
       const rankById = taskGroupRankById(taskGroupsOf(schedule))
-      for (const [index, box] of (schedule.highlightBoxes ?? NO_ROWS).entries()) {
+      for (const [index, box] of highlightBoxesOf(schedule).entries()) {
         const at = `/scheduleData/highlightBoxes/${index}`
         const from = dayOf(box.firstDay)
         const to = dayOf(box.lastDay)
@@ -806,7 +821,7 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const found: Breach[] = []
-      for (const [calendarIndex, calendar] of (schedule.calendars ?? NO_ROWS).entries()) {
+      for (const [calendarIndex, calendar] of calendarsOf(schedule).entries()) {
         const at = `/scheduleData/calendars/${calendarIndex}`
         const days = [
           ...(calendar.weekDays ?? NO_ROWS).map((one, index) => ({

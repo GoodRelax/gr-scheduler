@@ -150,7 +150,6 @@ describe('IV-10: a plan is reversed when the finish is earlier than the start as
     expect(isPlanReversed(WITHIN, { start, finish })).toBe(reversed)
   })
 
-  // Why: beta leaves a missing end out (JDG-3309) where alpha wrote null; the type requires both, so the case casts.
   type Ends = Parameters<typeof isPlanReversed>[1]
   it('is not reversed while either end is missing', () => {
     expect(isPlanReversed(WITHIN, { finish: '2026-01-07T08:00:00' } as unknown as Ends)).toBe(false)

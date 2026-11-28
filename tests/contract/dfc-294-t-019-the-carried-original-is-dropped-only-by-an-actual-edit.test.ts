@@ -34,8 +34,6 @@ const T_019_ONLY_WHEN_EDITED = '人が `Task` の実績を編集したとき、`
 const T_108: SpecTable = specTable('T-108')
 const T_059: SpecTable = specTable('T-059')
 
-// Why: the beta T-108 folds setTaskName and setTaskPlanDates into editTask (CM-105);
-// a control case names the row and the part of editTask it writes, as 'CM-105/name'.
 const rowIdOf = (caseKey: string): string => caseKey.split('/')[0] ?? caseKey
 
 function commandNameOf(caseKey: string): string {
@@ -218,7 +216,6 @@ describe('表 T-019 の注 -- the manuscript this file is driven by', () => {
   })
 
   it('表 T-108 still names the three commands that edit the actuals', () => {
-    // Why: CR-851 reworded CM-13, CM-15 and CM-105 (editTask holds the name and the plan dates); the landed words are quoted.
     expect(meaningOf('CM-13')).toContain('その状態が値を持つ実績の列を置く')
     expect(meaningOf('CM-14')).toContain('実績を置き始める')
     expect(meaningOf('CM-15')).toContain('進捗の状態を、表 T-021a の輪に沿って 1 つ進める')

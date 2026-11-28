@@ -13,7 +13,6 @@ afterEach(() => {
 })
 
 const NEWER_VERSION = '999.0'
-// Why: a beta task group id is a UUID ($defs/Uuid, CR-851); the alpha case named it g1.
 const G1 = '55200000-0000-4000-8000-000000000001'
 const REPLACE_ENTRANCE = 'IC-71'
 const PROCEED_KEY = 'Y'

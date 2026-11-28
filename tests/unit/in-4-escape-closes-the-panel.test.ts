@@ -120,7 +120,6 @@ function openPanelDocument(edit: (draft: any) => void = () => {}): Document {
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
       mspdiImportCount: template.scheduleData.mspdiImportCount,
       highestIssuedUid: 100,
-      // Why: the fixture has no status date (the alpha fixture wrote it null; beta leaves it out).
       project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
       calendars: structuredClone(template.scheduleData.calendars),
       tasks: [

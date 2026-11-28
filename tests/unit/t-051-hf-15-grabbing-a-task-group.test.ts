@@ -155,8 +155,6 @@ function documentWith(part: Fixture = {}): Document {
       project,
       calendars: structuredClone(template.scheduleData.calendars),
       tasks: rows.map((one, at) => task(at + 1, one.id)),
-      // Why: a folded task group keeps its fold on its children in beta (MAPPING: the task group stays
-      // automatic and each child is hiddenUntilZoomIn).
       taskGroups: rows.map((one) => ({
         id: one.id,
         ...(one.parent === null ? {} : { parentTaskGroupId: one.parent }),
@@ -545,8 +543,6 @@ describe('表 T-023d (MUST NOT) -- 掴んでいるあいだ値を文書へ書い
       (doc.scheduleData.tasks as any[]).map((one) => [one.uid, one.parentTaskUid])
     expect(parents(after), 'the release moved a parent task (HM-3)').toEqual(parents(before))
 
-    // Why: beta taskGroupDropped [isDroppedTaskGroup, isReparent] writes shown on the dropped group only (JDG-3682);
-    // so the dropped group's showMode is read on its own, and every other group keeps its showMode.
     const groupOf = (doc: any, id: string) => (doc.scheduleData.taskGroups as any[]).find((one) => one.id === id)
     expect(groupOf(after, A2).parentTaskGroupId, 'premise: the drop on B1 is a reparent').not.toBe(groupOf(before, A2).parentTaskGroupId)
     expect(groupOf(after, A2).showMode, 'HF-15: a reparented task group is shown').toBe('shown')

@@ -48,8 +48,7 @@ function keysAnywhere(value: unknown, found: string[] = []): string[] {
   return found
 }
 
-describe('S-560 to S-572 / FR-024 -- every one of the 13 keys is written, at its default when nothing was set', () => {
-  // Why: retired by JDG-3309 (CR-851): beta writes no key at its default and no empty list, so a default document writes no table key.
+describe('T-372 / FR-024 -- every one of the 13 keys is written, at its default when nothing was set', () => {
 
   it('tableViewOf reads the default view of each table from a default document', () => {
     const document = openedFrom(documentText())
@@ -66,7 +65,7 @@ describe('S-560 to S-572 / FR-024 -- every one of the 13 keys is written, at its
   })
 })
 
-describe('OP-18 / S-560 to S-572 -- what is saved comes back as it was', () => {
+describe('OP-18 / T-372 -- what is saved comes back as it was', () => {
   const saved = (): Loose => savedObjectOf(openedFrom(documentText({ tableWindows: tableViewsText(VIEWS_SAVED) })))
 
   // Spec: IMPS-1863
@@ -118,14 +117,10 @@ describe('OP-18 / S-560 to S-572 -- what is saved comes back as it was', () => {
 describe('OP-18 -- a uid that points at nothing and a column that is in no table are dropped, never refused', () => {
   const GONE_TASK = 987654
   const GONE_RESOURCE = 876543
-  // Why: the beta column names are one enum for the three tables (T-372), so a column that is in no table cannot be written;
-  // a column of another table stands for it, and the report's diagnosisReason for the Visibility column (SQ-10), which has no beta name.
   const NOWHERE = 'assignedTaskNames' as const
   // Why: the Visibility column (SQ-10) of a T-372 window takes no column filter and no sort, so a held one is dropped on read.
   const VISIBILITY_COLUMN = 'diagnosisReason' as const
 
-  // Why: the frozen beta schema enumerates each window's columns, so a column of another table makes the whole
-  // tableWindows a schema fault; the uid cases are read from a file whose columns are the window's own.
   const strangeUids = (): ReturnType<typeof documentFromJson> =>
     documentFromJson(
       documentText({
@@ -187,8 +182,6 @@ describe('OP-18 -- a uid that points at nothing and a column that is in no table
     expect(savedViews()['resourceListWindow']?.['checkedResourceUids']).toEqual([SATO])
   })
 
-  // Why: OP-6 -- a column of another table, or the Visibility column, is a fault inside tableWindows, and a nested
-  // fault in a settings key sets that one key back to its default: the key is dropped and the rest of the file opens.
   it('a column filter or sort on a column of another table, or on the Visibility column, drops the tableWindows key; the rest opens', () => {
     const document = openedAsReplaced()
     expect(tableViewsIn(savedObjectOf(document)), 'OP-6: the tableWindows key is dropped').toEqual({})
@@ -196,7 +189,7 @@ describe('OP-18 -- a uid that points at nothing and a column that is in no table
     expect((document.scheduleData.resources ?? []).map((one) => one.uid)).toEqual([SATO, TANAKA, IDLE])
   })
 
-  it('a sort on the Visibility column (SQ-10) reads as no sort (S-563)', () => {
+  it('a sort on the Visibility column (SQ-10) reads as no sort (T-372)', () => {
     const opened = documentFromJson(
       documentText({ tableWindows: tableViewsText({ ...VIEWS_SAVED, searchWindow: view({ columnSort: { column: VISIBILITY_COLUMN, direction: 'ascending' } }) }) }),
       BUILT_VERSION,
@@ -233,7 +226,7 @@ describe('FR-151 -- what is not a view is not saved', () => {
   })
 })
 
-describe('FR-024 / S-560 to S-572 -- the saved file conforms to the published schema, with $defs ColumnFilter and ColumnSort', () => {
+describe('FR-024 / T-372 -- the saved file conforms to the published schema, with $defs ColumnFilter and ColumnSort', () => {
   it('a file holding all three views, with filters and sorts, validates', () => {
     const checked = validateDocument(savedObjectOf(openedFrom(documentText({ tableWindows: tableViewsText(VIEWS_SAVED) }))))
     expect(checked.errors).toEqual([])
@@ -249,7 +242,6 @@ describe('FR-024 / S-560 to S-572 -- the saved file conforms to the published sc
     expect(Object.keys(schema.$defs)).toEqual(expect.arrayContaining(['ColumnFilter', 'ColumnSort']))
     expect([...(schema.$defs['ColumnFilter']?.required ?? [])].sort()).toEqual(['column', 'type'])
     expect(Object.keys(schema.$defs['ColumnSort']?.properties ?? {}).sort()).toEqual(['column', 'direction'])
-    // Why: beta requires no documentSettings key (JDG-3309); the schema names tableWindows as a property.
     expect(Object.keys(schema.properties.documentSettings.properties)).toContain('tableWindows')
   })
 

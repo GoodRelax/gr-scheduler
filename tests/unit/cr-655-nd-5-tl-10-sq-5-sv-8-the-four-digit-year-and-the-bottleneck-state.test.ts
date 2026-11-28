@@ -68,8 +68,6 @@ const SETTINGS = { truncateUnits: 200 } as unknown as DrawnSettings
 const at = (day: string): string => `${day}T08:00:00`
 const until = (day: string): string => `${day}T17:00:00`
 
-// Why: the beta document (CR-851): the task group id is a UUID, a task names its task group in grs.taskGroupId,
-// and the issued UIDs are counted in scheduleData.highestIssuedUid.
 const ROW_ID = '65500000-0000-4000-8000-000000000001'
 const inTheRow = (tasks: readonly Loose[]): readonly Loose[] =>
   tasks.map((one) => ({ ...one, grs: { ...(one['grs'] as Loose), taskGroupId: ROW_ID } }))
@@ -147,7 +145,6 @@ const day2027 = (month: number, date: number, hour: number): string =>
   `2027-${String(month).padStart(2, '0')}-${String(date).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00`
 const S = (month: number, date: number): string => day2027(month, date, 8)
 const F = (month: number, date: number): string => day2027(month, date, 17)
-// Why: the beta PredecessorLink (CR-851): linkType is type, no empty carry.
 const after = (uid: number, linkType: number): Loose => ({
   predecessorUid: uid,
   type: linkType,

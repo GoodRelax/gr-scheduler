@@ -97,7 +97,6 @@ const EVERY_DAY_WORKED = {
   weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: true })),
 } as unknown as Calendar
 
-// Why: the beta schema spells a task group id as a UUID.
 const G1 = '00000000-0000-4000-8000-000000000001'
 
 const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:00`
@@ -108,7 +107,6 @@ const FINISH = 24
 const IN_DAYS = 3
 const OUT_DAYS = 5
 
-// Why: null stands for an unset fade, which CR-851 writes by leaving startSlopeCalendarDays / finishSlopeCalendarDays out.
 type Fade = number | null
 
 const taskOf = (fadeInDays: Fade, fadeOutDays: Fade, withActual: boolean, shapeKind: string): Task =>

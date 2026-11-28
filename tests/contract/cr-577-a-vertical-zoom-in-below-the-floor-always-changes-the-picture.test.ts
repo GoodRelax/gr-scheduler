@@ -109,8 +109,6 @@ const S_173 = setting('S-173')
 
 // Spec: ZE-1, FR-094
 const isOnTheFloor = (zoomY: number): boolean => S_4 * zoomY <= S_6 / S_5
-// Why: CR-851 :130 (CR-853 section 0.3 item 2): verticalZoom.ratio runs from 1, so an alpha zoomY below 1 is
-// the depth its S-87 / S-88 thresholds drew (0.32 -> 2, 0.48 -> 3, 0.72 -> 4), held at ratio 1.
 const RATIO_FLOOR = 1
 
 interface RowSpec {
@@ -152,7 +150,6 @@ function drawnTaskGroupsAt(rows: readonly RowSpec[], drawDepth: number): readonl
 
 const sameTaskGroups = (a: readonly string[], b: readonly string[]): boolean => JSON.stringify(a) === JSON.stringify(b)
 
-// Why: the vertical place documentSettings.verticalZoom holds: the ratio and the automatically shown depth (JDG-3666).
 interface Place {
   readonly ratio: number
   readonly depth: number
@@ -164,8 +161,6 @@ const zoomedInRows = (rows: readonly RowSpec[]): readonly RowSpec[] =>
   rows.map((one) => (one.treeState === 'collapsed' ? { ...one, treeState: 'auto' as const } : one))
 
 // Spec: FR-016, FR-018, S-53
-// Why: CR-851 :130 (CR-853 section 0.3 item 4): a zoom-in steps to the next deeper depth that changes the drawn
-// task groups, passing over every depth that does not; with none left the ratio takes one S-53 step to the ceiling.
 function stepInOf(rows: readonly RowSpec[], from: Place, ceiling: number): Place {
   const opened = zoomedInRows(rows)
   const now = drawnTaskGroupsAt(opened, from.depth)
@@ -176,8 +171,6 @@ function stepInOf(rows: readonly RowSpec[], from: Place, ceiling: number): Place
 }
 
 // Spec: FR-016, FR-018, S-53, ZE-2
-// Why: CR-851 :130: a zoom-out above ratio 1 shrinks the ratio toward 1; at 1 the next shallower depth that changes
-// the drawn task groups is drawn; with none left nothing is written (null).
 function stepOutOf(rows: readonly RowSpec[], from: Place): Place | null {
   if (from.ratio > RATIO_FLOOR) return { ratio: Math.max(from.ratio / S_53, RATIO_FLOOR), depth: from.depth }
   const now = drawnTaskGroupsAt(rows, from.depth)
@@ -223,7 +216,6 @@ const DEPTH_3_UNDER = (treeState: NonNullable<RowSpec['treeState']>): readonly R
   { id: Z, parentId: null },
 ]
 
-// Why: CR-851 leaves an absent value out, where alpha wrote null.
 function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
@@ -238,8 +230,6 @@ function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
 }
 
 // Spec: FR-018
-// Why: a case names its arrangement by alpha tree states, converted per MAPPING.md /$defs/TaskGroup/treeState: a collapsed
-// parent's child is hiddenUntilZoomIn, an expanded one's shown, hidden stays hidden, auto writes nothing (automatic).
 function showModeOf(rows: readonly RowSpec[], one: RowSpec): string | undefined {
   if (one.treeState === 'hidden') return 'hidden'
   const parentState = rows.find((other) => other.id === one.parentId)?.treeState
@@ -303,8 +293,6 @@ function erpDocument(place: Place | null): Document {
   const read = documentFromMspdi(ERP_TEXT, current.document)
   if (!read.ok) throw new Error(`the ERP sample was refused: ${JSON.stringify(read.faults)}`)
   const document = read.document as unknown as Record<string, any>
-  // Why: the startup template stores its own depth (TP-9), and the import keeps the template's
-  // settings, so the stored depth is dropped to open the sample at the FR-055 fit as alpha did.
   if (place === null) {
     const { automaticallyShownDepth: _stored, ...verticalZoom } = document.documentSettings.verticalZoom ?? {}
     return { ...document, documentSettings: { ...document.documentSettings, verticalZoom } } as unknown as Document
@@ -537,7 +525,6 @@ const ZOOM_OUT: readonly Press[] = [
   ['MK-4 (Alt + wheel, lowering)', (built) => built.wheel({ alt: true }, OUT)],
 ]
 
-// Why: alpha's zoomY 1.2 drew every depth (above the S-87 / S-88 threshold of depth S-125).
 const ABOVE_THE_FLOOR: Place = { ratio: 1.2, depth: S_125 }
 const AT_THE_FLOOR = (depth: number): Place => ({ ratio: RATIO_FLOOR, depth })
 
@@ -580,7 +567,6 @@ function expectedAfterOnePress(scene: Scene, from: Place): Place {
   return stepInOf(rowsOf(scene.make(from)), from, ceilingOf(scene.name, scene.make))
 }
 
-// Why: the ratio is a product of S-53 steps, so it is compared to 12 places; the depth is a whole number.
 function expectPlace(built: Bench, expected: Place, label: string): void {
   const now = built.place()
   expect(now.ratio, `${label} -- ratio`).toBeCloseTo(expected.ratio, 12)
@@ -588,7 +574,6 @@ function expectPlace(built: Bench, expected: Place, label: string): void {
 }
 
 describe('the scenes stand where the manuscript puts them', () => {
-  // Why: retired by CR-851 :130 (CR-851): the depth-2 threshold on the floor is gone; the ratio stops at 1.
   it('premise: ratio 1, the floor of verticalZoom.ratio, is off the FR-094 floor, and one S-53 step from it is below the ceiling', () => {
     expect(isOnTheFloor(RATIO_FLOOR)).toBe(false)
     expect(RATIO_FLOOR * S_53).toBeLessThan(ceilingOf('depth 1 only', sceneNamed('depth 1 only').make))
@@ -610,8 +595,6 @@ const LOADED_MACHINE_TIMEOUT_MS = 60_000
 
 describe('T1 / T2 -- sample-large-erp-program.ja.xml opened at the FR-055 fit', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
   const erp = sceneNamed('sample-large-erp-program.ja.xml')
-  // Why: the fit OP-10 opens at is not in the stored place; IC-10 is the same FR-055 fit and writes it,
-  // so the case knows the place the press starts from.
   const fitOf = (): Place => {
     const probe = bench(erpDocument(null))
     probe.pressEntrance('IC-10')
@@ -652,8 +635,6 @@ describe('T3 -- a document of depth-1 task groups at ratio 1 (alpha zoomY 0.3)',
   })
 })
 
-// Why: retired by CR-851 :130 (CR-851): alpha's starts S-54 .. 0.3 meant depth 1 and the depth-4 threshold and 0.9
-// meant depth 4, so each depth starts once; a depth that draws what the one above it draws means no depth and goes.
 const T4_DEPTHS: readonly number[] = [1, 2, 3, 4]
 const meansADepth = (scene: Scene, depth: number): boolean => {
   const rows = rowsOf(scene.make(AT_THE_FLOOR(depth)))
@@ -678,8 +659,6 @@ describe('T4 -- every press at ratio 1 changes the picture', { timeout: LOADED_M
 })
 
 describe('T5 -- a depth that changes no drawn task group is passed over', () => {
-  // Why: alpha's START 0.35 drew depth 2; a collapsed parent's child is hiddenUntilZoomIn, which the press turns
-  // automatic first (T-328), so depth 3 draws it there as under an automatic parent.
   const START = AT_THE_FLOOR(2)
 
   it.each([
@@ -718,7 +697,6 @@ describe('T6 -- the FR-016 ceiling below one S-53 step from ratio 1', { timeout:
     throw new Error('no stacked band reached the task group area at ratio 1')
   }
 
-  // Why: retired by CR-851 :130 (CR-851): alpha's starts 0.3 and 0.5 differ only by a ratio below 1; one start stays.
   it(`${ZE_6_CLAMP} -- from ratio 1 the write is the ceiling, not 1 x S-53`, () => {
     const { stacked, ceiling } = stackedBelowTarget()
     const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
@@ -736,7 +714,6 @@ describe('T6 -- the FR-016 ceiling below one S-53 step from ratio 1', { timeout:
     expect(built.messages(), ZE_5_TEXT).toEqual([endMessage(clamped, MAX_WORD)])
   })
 
-  // Why: alpha's S-54 start is ratio 1 here, the floor of the beta ratio (CR-851 :130).
   it.each(ZOOM_IN)(`${ZE_6_EQUAL} -- %s at ratio 1 where the band already fills the task group area`, (_name, press) => {
     const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stackedAtTheFloor()))
     press(built)
@@ -765,7 +742,6 @@ describe('T8 -- MK-2 at ratio 1', () => {
 })
 
 describe('T9 -- the shrinking inputs at ratio 1', () => {
-  // Why: alpha's zoomY 0.5 drew depth 3; at ratio 1 a shrink draws the next shallower depth (CR-851 :130).
   it.each(ZOOM_OUT)(`${FR_016_ONE_NOTCH} -- %s off the ZE-1 end draws one depth less`, (_name, press) => {
     const from = AT_THE_FLOOR(3)
     const built = bench(documentOf(DEEP_3, from))

@@ -26,8 +26,6 @@ import { specTable, unbroken } from './spec-table'
 
 type SnapPoint = (typeof SNAP_ORDER)[number]
 
-// Why: the date of a free tip, far from every target: a reading of it shows here. A beta snapped tip holds no copy
-// of a free point beside its target (ET-22), so the snapped rows below hold the target alone.
 const STALE = april(28, '00:00:00')
 const MINUTE_TEXT = 16
 const MS_PER_MINUTE = 60_000
@@ -174,7 +172,6 @@ const MOVED_BOX_FINISH = april(2).slice(0, 10)
 const MOVED_BOX_RIGHT = '2026-04-03T00:00'
 
 describe(`SQ-9 after the target moved -- ${FR_019_SHOWN_DATE}`, () => {
-  // Why: setTaskPlanDates is folded into editTask set.start / set.finish (JDG-3267).
   const movedTask = (point: SnapPoint): Document =>
     accepted(run(withTip(toTask(SECOND_BAR_UID, 'planBar', point)), {
       type: 'editTask',
@@ -199,7 +196,6 @@ describe(`SQ-9 after the target moved -- ${FR_019_SHOWN_DATE}`, () => {
   })
 
   it('a highlight box right point reads 0:00 of the day after its new finish day', () => {
-    // Why: setHighlightBoxRange is folded into editHighlightBox set (JDG-3267).
     const moved = accepted(run(withTip(toBox('rightMiddle')), {
       type: 'editHighlightBox',
       highlightBoxId: HIGHLIGHT_ID,
@@ -215,8 +211,6 @@ type SearchJumpReach = Parameters<typeof searchJumpWrites>[3]
 const NO_REACH: SearchJumpReach = { pxPerDay: 10, leftReachPx: 0, drawnTaskGroups: [], areaWidth: 800, landing: null }
 const TO_BOX = { kind: 'commentBox', commentBoxId: COMMENT_ID } as const
 
-// Why: the jump writes the view place as editDocumentSettings set.scrollPosition (JDG-3705): its sideways part is
-// the left edge day and the percent of it.
 const sideways = (document: Document): unknown => {
   const write = searchJumpWrites(document, TO_BOX, true, NO_REACH).scrollWrite
   const place = (write?.set?.scrollPosition ?? null) as Record<string, unknown> | null

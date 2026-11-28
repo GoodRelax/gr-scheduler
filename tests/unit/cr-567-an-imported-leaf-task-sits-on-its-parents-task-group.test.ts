@@ -172,7 +172,6 @@ function expectedTaskGroups(parents: ReadonlyMap<number, number | null>, maxDept
 function taskGroupOfEachTask(document: Document): ReadonlyMap<number, number | null> {
   const rows = new Map((document.scheduleData.taskGroups ?? []).map((each) => [each.id, each]))
   const found = new Map<number, number | null>()
-  // Why: a beta Task names its task group in grs.taskGroupId; derivedFromTaskUid is representativeTaskUid.
   for (const member of membersOf(document)) {
     found.set(member.taskUid, rows.get(member.taskGroupId)?.representativeTaskUid ?? null)
   }

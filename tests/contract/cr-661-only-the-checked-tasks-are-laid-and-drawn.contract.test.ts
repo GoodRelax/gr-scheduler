@@ -95,8 +95,6 @@ const taskGroup = (id: string, parentId: string | null, label: string, order: nu
 
 const FS = { predecessorUid: ALPHA, type: 1, linkLag: 0, lagFormat: 7 }
 
-// Why: CR-851 retired the tree states; an alpha 'expanded' P is P automatic with its child C shown, an alpha
-// 'collapsed' P is P automatic with its child C hidden until a zoom-in (renames.tsv).
 function readDocument(childShowMode: string): Document {
   const tasks = [
     taskRow(ALPHA, 'Alpha', 5, 9, TASK_GROUP_C),

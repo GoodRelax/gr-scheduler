@@ -55,7 +55,6 @@ const NOT_STORED_TABLES: readonly string[] = SETTINGS_TABLES.filter(
   (one) => one.caption.includes(NOT_STORED_MARK) || one.id === VIEWER_TABLE,
 ).map((one) => one.id)
 
-// Why: CR-723 -- the 13 alpha table-view rows each named `tableViews.<table>.<key>`; documentSettings holds the one key `tableViews`, so a key counts once.
 const STORED_KEYS: readonly string[] = [...new Set(STORED_TABLES.flatMap((id) => keysOfTable(id)))]
 
 const NOT_STORED_KEYS: ReadonlySet<string> = new Set(NOT_STORED_TABLES.flatMap((id) => keysOfTable(id)))
@@ -110,12 +109,10 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
     const schema = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
       properties: { documentSettings: { properties: Record<string, unknown> } }
     }
-    // Why: retired by JDG-3309 (CR-851): "every key written" is gone, so the schema no longer requires every T-202/T-203 key.
     expect(Object.keys(schema.properties.documentSettings.properties).sort()).toEqual([...STORED_KEYS].sort())
   })
 })
 
-// Why: retired by JDG-3309 (CR-851): item 1, FR-024 "every key written, even at its default", is gone; absent keys are not written.
 
 describe('CR-572 item 2 -- no constant and no screen value is written', () => {
   it(`FR-063 「${NO_CONSTANT_NO_VIEWER_VALUE}」: no key of a not-stored table is in documentSettings`, () => {
@@ -142,4 +139,3 @@ describe('CR-572 item 2 -- no constant and no screen value is written', () => {
   })
 })
 
-// Why: retired by JDG-3306 (CR-851): item 11, an older document saved again, is gone; an older document is refused (formatTooOld).

@@ -72,7 +72,6 @@ function baseDocument(): Document {
     grs: { style: sample.grs.style, taskGroupId: ridesOn.get(uid) as string },
   })
   const sampleTaskGroup = read.document.scheduleData.taskGroups?.[0] as TaskGroup
-  // Why: an alpha derived task group showed its task's name; the beta holds that name once (MAPPING.md TaskGroup/name).
   const NAMES = new Map<number, string>([[Q, 'Design'], [P, 'Screens'], [X, 'Build'], [D, 'Database']])
   const row = (id: string, parentId: string | null, derivedFromTaskUid: number | null, order: number): TaskGroup => {
     const { name: _name, parentTaskGroupId: _parent, representativeTaskUid: _represented, ...kept } = sampleTaskGroup

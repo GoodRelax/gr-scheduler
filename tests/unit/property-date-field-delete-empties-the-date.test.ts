@@ -218,7 +218,6 @@ const nested = (flat: Readonly<Record<string, unknown>>): Record<string, unknown
   return out
 }
 
-// Why: the beta scroll position (CR-851): scrollDate and scrollTaskGroupId became scrollPosition.
 const SETTINGS = {
   ...nested(SETTINGS_DEFAULTS),
   scrollPosition: {
@@ -232,7 +231,6 @@ const SETTINGS = {
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const THE_TASK = 1
 
-// Why: the beta Task (CR-851): an absent value is left out, the task names its task group and holds its style.
 const taskOf = (part: Record<string, unknown>): Task =>
   ({
     uid: THE_TASK,
@@ -352,7 +350,6 @@ describe('an emptied date -- what the commit writes', () => {
   it('PR-10 deadline emptied becomes null', () => {
     const settled = emptied(DEADLINED, 'PR-10', 'deadline')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    // Why: beta leaves an absent date out (JDG-3309): the emptied key is gone, not null.
     expect(settled.task['deadline']).toBeUndefined()
   })
 
@@ -360,21 +357,18 @@ describe('an emptied date -- what the commit writes', () => {
   it('PR-4 actualStart emptied becomes null', () => {
     const settled = emptied(IN_PROGRESS, 'PR-4', 'actualStart')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    // Why: beta leaves an absent date out (JDG-3309): the emptied key is gone, not null.
     expect(settled.task['actualStart']).toBeUndefined()
   })
 
   it('PR-6 actualFinish emptied becomes null', () => {
     const settled = emptied(COMPLETED, 'PR-6', 'actualFinish')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    // Why: beta leaves an absent date out (JDG-3309): the emptied key is gone, not null.
     expect(settled.task['actualFinish']).toBeUndefined()
   })
 
   it('PR-7 resume emptied becomes null, and resumeValid goes back to false (FR-044)', () => {
     const settled = emptied(RESUME_SET, 'PR-7', 'resume')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    // Why: beta leaves an absent date out (JDG-3309): the emptied key is gone, not null.
     expect(settled.task['resume']).toBeUndefined()
     expect(settled.task['resumeValid'], FR_044_CLEARING_RESUME).toBe(false)
   })

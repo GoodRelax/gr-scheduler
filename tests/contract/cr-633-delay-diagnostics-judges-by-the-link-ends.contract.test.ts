@@ -43,7 +43,6 @@ interface Row {
   readonly tasks: readonly Loose[]
 }
 
-// Why: the beta shape -- a task group id is a UUID (one per row, in row order) and each task names its task group in grs.
 function documentOf(statusDate: string, rows: readonly Row[]): Document {
   const idOf = new Map(rows.map((row, index) => [row.id, `${String(index + 1).padStart(8, '0')}-0000-4000-8000-000000000000`]))
   const groupIdOf = (id: string): string => idOf.get(id) ?? id

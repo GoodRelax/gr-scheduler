@@ -135,8 +135,6 @@ export function shellAppSource(html: string): AppShellSource {
   }
 }
 
-// Why: built here in the beta shape from the bundled template (its project, calendars and settings), one task group
-// holding one task, with no stored scroll position, the same document the bench drew from the cr-541 seed.
 export function oneTaskGroupDocument(title: string, rowId: string, uid: number): Document {
   const template = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
   const { statusDate: _statusDate, ...project } = structuredClone(template['scheduleData'].project) as Record<string, unknown>

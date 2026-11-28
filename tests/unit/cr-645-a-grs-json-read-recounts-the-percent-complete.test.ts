@@ -50,7 +50,6 @@ const storedEnd = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).
 
 const ROW = '5c000000-0000-4000-8000-000000000645'
 
-// Why: the beta Task (CR-851): an absent value is left out (no null), the style and the task group sit in grs.
 const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unknown> => ({
   uid,
   siblingIndex: uid,
@@ -65,7 +64,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
 
 const documentObject = (tasks: readonly Record<string, unknown>[]): Record<string, any> => {
   const template = structuredClone(TEMPLATE)
-  // Why: the project has no status date (the alpha stage wrote it null); the scroll names no group of the template.
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
@@ -141,7 +139,6 @@ describe('CR-645 the clauses as the manuscript holds them', () => {
     expect(row.cells.join(' | ')).toContain('`GRS JSON` を読んだとき')
   })
 
-  // Why: retired by JDG-3807 (CR-851): the frozen schema's percentComplete note says how the value is counted, no recount words.
 })
 
 describe('FR-012: documentFromJson recounts percentComplete from the dates', () => {

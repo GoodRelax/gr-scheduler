@@ -23,7 +23,7 @@ import {
   made,
 } from './dom-screen-surface'
 import type { TextEntryControl } from './field-editing'
-import { CONTROL_KEYS, CONTROL_PICKS, SETTLED_AS_ONE_ATTRIBUTE, TYPED_CONTROLS, TYPED_ROWS } from './field-editing'
+import { CONTROL_KEYS, CONTROL_PICKS, isEnterTyped, SETTLED_AS_ONE_ATTRIBUTE, TYPED_CONTROLS, TYPED_ROWS } from './field-editing'
 
 // Spec: IMPS-30
 /** @purity pure */
@@ -936,8 +936,7 @@ function assigneeHeadElement(
 // Spec: AS-5, AS-8, SV-4
 /** @purity non-pure */
 function onAssigneeFilterKey(event: Event, combo: AssigneeComboOf, check: (uid: number) => void): void {
-  const key = event as Partial<KeyboardEvent>
-  if (key.key !== HOST_ENTER || key.isComposing === true) return
+  if (!isEnterTyped(event)) return
   event.preventDefault()
   event.stopPropagation()
   const typed = openAssigneeList.typed.trim()

@@ -52,7 +52,6 @@ const templateSchedule = TEMPLATE['scheduleData'] as Group
 function rootOfSize(rows: number): Root {
   return {
     ...TEMPLATE,
-    // Why: beta writes no empty list (JDG-3616), so a list cut to no rows is left out.
     scheduleData: Object.fromEntries(
       Object.entries(templateSchedule)
         .map(([key, value]): [string, unknown] => [key, Array.isArray(value) ? value.slice(0, rows) : value])

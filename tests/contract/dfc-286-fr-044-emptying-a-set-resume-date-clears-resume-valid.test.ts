@@ -111,7 +111,6 @@ const SETTINGS = nested({
   'scrollPosition.topEdgeTaskGroupOffsetPercent': 0,
 }) as unknown as DocumentSettings
 
-// Why: the beta S-73 (table T-202) holds the hue by its name; the screen reads its angle.
 const THEME_HUE = themeHueDegreesOf({
   themeHue: bare(rowOf(specTable('T-202'), 'S-73').by['既定'] ?? '').replace(/'/g, '') as NonNullable<DocumentSettings['themeHue']>,
 })
@@ -129,7 +128,6 @@ const TODAY = '2026-03-01T00:00:00'
 
 const THE_TASK = 1
 
-// Why: a beta column left out is a column with no value (the alpha nulls); the part adds what a case sets.
 const taskOf = (part: Record<string, unknown>): Task =>
   ({
     uid: THE_TASK,

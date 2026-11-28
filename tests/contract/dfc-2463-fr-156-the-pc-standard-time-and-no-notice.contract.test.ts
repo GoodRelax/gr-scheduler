@@ -72,7 +72,6 @@ describe('DFC-2463 (b) FR-156: standardTimeZoneKeyForSystem takes the smaller of
 const PC_REGION = readSystemStandardTimeZone()
 const OTHER_REGION = TIME_ZONE_ROWS.filter((one) => !one.isDaylight).map((one) => one.key).find((one) => one !== PC_REGION) as string
 
-// Why: the beta document stores the offset of the zone row (scheduleData.scheduleDataTimeZone.utcOffset), not its key.
 function heldIn(region: string): Document {
   const draft = JSON.parse(jsonFromDocument(here())) as { scheduleData: Record<string, unknown> }
   draft.scheduleData['scheduleDataTimeZone'] = { utcOffset: utcOffsetOfKey(region) }

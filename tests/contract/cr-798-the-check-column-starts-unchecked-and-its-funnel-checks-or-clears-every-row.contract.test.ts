@@ -51,7 +51,6 @@ import { specTable, unbroken } from './spec-table'
 
 type Loose = Record<string, unknown>
 type TableName = 'searchWindow' | 'delayDiagnosisReportWindow' | 'resourceListWindow'
-// Why: the beta table window holds its checks itself (CR-851: the alpha visibility folded into TaskTableWindow / ResourceTableWindow).
 type Visibility = TaskTableWindow & ResourceTableWindow
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -106,9 +105,7 @@ describe('CR-798 the manuscript these cases are driven by', () => {
     expect(REQUIREMENTS).toContain('| SQ-10 |')
   })
 
-  it('S-561 / S-565 / S-569 / S-570 name the saved keys and their defaults', () => {
-    // Why: the alpha check rows of T-203 are retired (CR-851): S-635 / S-636 / S-637 name the windows, T-372 the
-    // check fields; a beta row prints no default (absent checks nothing), as the cr-723 verdict drives the new rows.
+  it('T-372 name the saved keys and their defaults', () => {
     const row = (id: string): string => SETTINGS_BOOK.split('\n').find((line) => line.startsWith(`| ${id} |`)) ?? ''
     const field = (shape: string, key: string): string =>
       SETTINGS_BOOK.split('\n').find((line) => line.startsWith(`| \`${shape}\` | \`${key}\` |`)) ?? ''
@@ -273,7 +270,7 @@ function listAfter(pane: ListPane, entry: string, column: string | null): ListPa
 }
 
 describe(`FR-151 T-353 TV-9 -- ${TV_9_DEFAULT}`, () => {
-  it.each(['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow'] as const)('a document without views holds nothing checked in %s (S-561 / S-565 / S-569 / S-570 default [] / false)', (table) => {
+  it.each(['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow'] as const)('a document without views holds nothing checked in %s (T-372 default [] / false)', (table) => {
     const view = startOf(table)
     expect(view.checkedTaskUids ?? []).toEqual([])
     expect(view.checkedResourceUids ?? []).toEqual([])
@@ -287,7 +284,6 @@ describe(`FR-151 T-353 TV-9 -- ${TV_9_DEFAULT}`, () => {
     const shipped = openedFrom(documentText())
     for (const table of ['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow'] as const) {
       const view = startOf(table, shipped)
-      // Why: a beta window writes no empty list and no false (MAPPING R1), so the unchecked default is the empty window.
       expect(view, `${table} of the shipped document`).toEqual({})
     }
   })
@@ -297,7 +293,7 @@ describe(`FR-151 T-353 TV-9 -- ${TV_9_DEFAULT}`, () => {
   })
 })
 
-describe(`FR-151 T-353 TV-2 / T-203 S-561 / S-565 / S-569 / S-570 -- ${TV_2_KEPT}`, () => {
+describe(`FR-151 T-353 TV-2 / T-203 T-372 -- ${TV_2_KEPT}`, () => {
   const SAVED: Record<TableName, Loose> = {
     searchWindow: { isScheduleFilteredByChecks: true, checkedTaskUids: [ALPHA, CHARLIE] },
     delayDiagnosisReportWindow: { checkedTaskUids: [BRAVO] },
@@ -802,9 +798,7 @@ describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_GREEN}`, () => {
   })
 })
 
-describe(`FR-151 T-203 S-562 / OP-18 -- ${S_562_NONE.slice(0, 40)}`, () => {
-  // Why: the check columns (SQ-10, DT-8, RQ-1) have no beta column key, so the carrier of a filter on one is a column
-  // the window does not hold: assignedTaskCount in the Search Window, resourceName in the report, taskName in the list.
+describe(`FR-151 T-203 T-372 / OP-18 -- ${S_562_NONE.slice(0, 40)}`, () => {
   const valuesOn = (column: string, hiddenValues: readonly string[], isBlankHidden = false): Loose =>
     hiddenValues.length === 0 ? { type: 'values', column, isBlankHidden } : { type: 'values', column, hiddenValues, isBlankHidden }
   const HELD: Record<string, Loose> = {
@@ -820,8 +814,6 @@ describe(`FR-151 T-203 S-562 / OP-18 -- ${S_562_NONE.slice(0, 40)}`, () => {
     },
   }
 
-  // Why: OP-6 -- a filter or a sort on a column the window does not hold is a fault inside tableWindows, and a
-  // nested fault in a settings key sets that key back to its default: the whole key goes and the rest opens.
   const openedWith = (views: Record<string, Loose>): Document => openedFrom(documentText({ tableWindows: views }))
   const TABLES: readonly TableName[] = ['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow']
 
@@ -836,7 +828,7 @@ describe(`FR-151 T-203 S-562 / OP-18 -- ${S_562_NONE.slice(0, 40)}`, () => {
     expectDropped(openedWith(HELD))
   })
 
-  it('S-563: a sort on a column the window does not hold drops the tableWindows key too; the rest opens', () => {
+  it('T-372: a sort on a column the window does not hold drops the tableWindows key too; the rest opens', () => {
     const sortOn = (column: string): Loose => ({ column, direction: 'ascending' })
     const views = { searchWindow: { checkedTaskUids: [ALPHA], columnSort: sortOn('assignedTaskCount') } }
     expectDropped(openedWith(views))
@@ -852,8 +844,6 @@ describe(`FR-151 T-203 S-562 / OP-18 -- ${S_562_NONE.slice(0, 40)}`, () => {
   })
 })
 
-// Why: the beta jump writes CM-112 editTableWindow (set / clear against the held window), not the alpha whole setTableView;
-// the case reads the window each write leaves, so its asserts read the view as before.
 type EditTableWindow = Extract<DocumentCommand, { readonly type: 'editTableWindow' }>
 
 interface SetTableView {
@@ -883,7 +873,6 @@ function jumpWrites(views: Record<string, Loose>, taskUid: number): readonly Set
     .map((one) => ({ table: one.tableWindow, view: windowAfter(held[one.tableWindow] ?? {}, one) }))
 }
 
-// Why: a beta window writes no empty list, no false and no null (MAPPING R1), so an idle window is the empty one.
 const searchHeld = (shown: readonly number[], isApplied: boolean): Loose => ({
   ...(isApplied ? { isScheduleFilteredByChecks: true } : {}),
   checkedTaskUids: shown,

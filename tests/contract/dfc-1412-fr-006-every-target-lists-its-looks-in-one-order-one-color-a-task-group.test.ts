@@ -21,14 +21,12 @@ import {
 const FR_006_VISUAL_ORDER =
   '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
 
-// Why: the manuscript names the five looks by their words; table T-016 names the column each one is. The fill row
-// holds the opacity now (fillOpacityPercent, PR-24 / PR-27, DFC-3710), where the manuscript still says transparency.
 const LOOK_ORDER = [
-  ['枠線の幅', 'strokeWidthPx'],
-  ['枠線の色', 'strokeColor'],
-  ['塗りの色', 'fillColor'],
-  ['塗りの透過率', 'fillOpacityPercent'],
-  ['字の色', 'textColor'],
+  ['枠線の幅', 'style.stroke.widthPx'],
+  ['枠線の色', 'style.stroke.color'],
+  ['塗りの色', 'style.fill.color'],
+  ['塗りの透過率', 'style.fill.opacityPercent'],
+  ['字の色', 'style.font.color'],
 ] as const
 const LOOK_COLUMNS: readonly string[] = LOOK_ORDER.map(([, column]) => column)
 
@@ -50,8 +48,11 @@ const SCENES: readonly (readonly [string, ItemRef | null, readonly string[]])[] 
   ['a task group', null, [GROUP_ID]],
 ]
 
+// Why: a task's looks sit under Task.grs (grs.style.fill.color), a box's under the box (style.fill.color): one look each.
+const lookOf = (column: string): string => column.replace(/^grs\./, '')
+
 const looksOf = (panel: PropertiesPanel): readonly string[] =>
-  panel.fields.flatMap((field) => itemOf(field.row).columns.filter((column) => LOOK_COLUMNS.includes(column)))
+  panel.fields.flatMap((field) => itemOf(field.row).columns.map(lookOf).filter((column) => LOOK_COLUMNS.includes(column)))
 
 // Why: a task group's panel also holds the task group name (AT-53), which is no row of table T-016.
 const itemOf = (row: string) => T_016.find((one) => one.id === row) ?? { id: row, columns: [], inputKinds: [] }
@@ -78,10 +79,10 @@ describe(`FR-006 -- ${FR_006_VISUAL_ORDER}`, () => {
   // Spec: IMPS-10
   it('the highlight box shows outline width, outline color, fill color, fill transparency, and no text color', () => {
     expect(looksOf(panelOf(DOCUMENT, { kind: 'highlightBox', id: BOX }, []))).toEqual([
-      'strokeWidthPx',
-      'strokeColor',
-      'fillColor',
-      'fillOpacityPercent',
+      'style.stroke.widthPx',
+      'style.stroke.color',
+      'style.fill.color',
+      'style.fill.opacityPercent',
     ])
   })
 

@@ -296,20 +296,20 @@
    "to": "docs/spec/_source/erd.json",
    "family": "column names",
    "fields": {
-    "columns": 22
+    "columns": 43
    },
    "prefixes": [],
-   "count": 22
+   "count": 43
   },
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "appliesTo": 17
+    "appliesTo": 21
    },
    "prefixes": [],
-   "count": 17
+   "count": 21
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1395,106 +1395,8 @@
   },
   {
    "from": "docs/spec/_source/property-items.json",
-   "field": "appliesTo",
-   "token": "Dependency",
-   "status": "unresolved",
-   "count": 4
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
    "field": "columns",
-   "token": "CommentBox.fillColor",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "CommentBox.fillOpacityPercent",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "CommentBox.fontSizePx",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "CommentBox.strokeColor",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "CommentBox.strokeWidthPx",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "CommentBox.textColor",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "Dependency.linkLag",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "Dependency.linkType",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "Dependency.predecessorUid",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "Dependency.successorUid",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "HighlightBox.fillColor",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "HighlightBox.fillOpacityPercent",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "HighlightBox.strokeColor",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "HighlightBox.strokeWidthPx",
+   "token": "PredecessorLink.successorUid",
    "status": "unresolved",
    "count": 1
   },
@@ -1508,34 +1410,6 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "field": "columns",
-   "token": "Task.fadeInDays",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "Task.fadeOutDays",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "Task.fillColor",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "Task.milestoneGlyph",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
    "token": "Task.predecessors",
    "status": "unresolved",
    "count": 1
@@ -1543,35 +1417,7 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "field": "columns",
-   "token": "Task.strokeColor",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "Task.strokeWidthPx",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
    "token": "Task.successors",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "TaskGroup.color",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "columns",
-   "token": "TaskGroup.editPermission",
    "status": "unresolved",
    "count": 1
   },

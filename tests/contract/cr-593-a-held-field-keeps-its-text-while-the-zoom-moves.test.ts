@@ -52,8 +52,6 @@ const BUILT_VERSION = TEMPLATE.schemaVersionUtc as string
 const A = 'cccccccc-0000-4000-8000-000000000001'
 const B = 'cccccccc-0000-4000-8000-000000000002'
 
-// Why: the beta shape (scheduleData the task group on the task its style, JDG-3309 an absent
-// value is no key); scroll and zoomY are scrollPosition and verticalZoom.ratio.
 function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
@@ -279,7 +277,6 @@ const HALF_TYPED: readonly (readonly [string, string])[] = [
 ]
 
 const settingsOf = (loop: FrameLoop): Record<string, unknown> => loop.document().documentSettings as unknown as Record<string, unknown>
-// Why: alpha's zoomY is beta's verticalZoom.ratio, its four scroll keys beta's scrollPosition.
 const zoomYOf = (loop: FrameLoop): unknown => loop.document().documentSettings?.verticalZoom?.ratio
 const scrollOf = (loop: FrameLoop): string => JSON.stringify(settingsOf(loop)['scrollPosition'])
 
@@ -297,7 +294,6 @@ function expectTheFieldKept(built: Bench, row: string, input: FakeElement, text:
   expect(input.value, MH_4_KEEP_INPUT).toBe(text)
   expect(built.built.world.activeElement, MH_4_KEEP_INPUT).toBe(input)
   const group = built.loop.document().scheduleData.taskGroups?.find((one) => one.id === A) as unknown as Record<string, unknown>
-  // Why: beta holds no min height as the absent key (JDG-3309), where alpha held null.
   expect([group['name'], group['minHeightPx']], WS_2_UNTOUCHED).toEqual([label, undefined])
 }
 
@@ -339,8 +335,6 @@ describe(`T-035 AG-9 "${AG_9_EDITING}" -- through the Agent API while a field is
     return outcome
   }
 
-  // Why: beta folds setZoom and setThemeMonochrome into editDocumentSettings and
-  // setProjectTitle into editProject; zoomX 1 is dayWidthPx at 1x, zoomY 2 the ratio 2.
   // Spec: CM-111, UN-8
   const ZOOM = { type: 'editDocumentSettings', set: { dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x, verticalZoom: { ratio: 2 } } }
   // Spec: CM-111, UN-13

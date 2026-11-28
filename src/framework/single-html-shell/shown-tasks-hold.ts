@@ -37,35 +37,27 @@ export interface HeldTableWindows {
 
 export type TableViewsHeld = { readonly [T in VisibilityTable]: TableView }
 
-// Why: the checks sit flat in each stored table window (CR-851), so a table's visibility is its window.
-type TableVisibilities = TableViewsHeld
-
 export type TableViewChanges = { readonly [T in VisibilityTable]?: TableView }
 
 const NO_UIDS: readonly number[] = []
 
-// Spec: TV-1, T-372
 /** @purity pure */
 export function isFilteredByChecks(window: TableVisibility): boolean {
   return window.isScheduleFilteredByChecks === true
 }
 
-// Spec: TV-2, T-372
-/** @purity pure */
-function checkedTaskUidsOf(window: TableVisibility): readonly number[] {
-  return ('checkedTaskUids' in window ? window.checkedTaskUids : undefined) ?? NO_UIDS
-}
-
-// Spec: TV-13, T-372
-/** @purity pure */
-function checkedResourceUidsOf(window: TableVisibility): readonly number[] {
-  return ('checkedResourceUids' in window ? window.checkedResourceUids : undefined) ?? NO_UIDS
-}
-
-// Spec: TV-13, T-372
 /** @purity pure */
 function isUnassignedCheckedIn(window: TableVisibility): boolean {
   return 'isUnassignedChecked' in window && window.isUnassignedChecked === true
+}
+
+type CheckedRows = 'checkedTaskUids' | 'checkedResourceUids'
+
+// Spec: TV-2, TV-13, T-372
+/** @purity pure */
+function checkedUidsOf(window: TableVisibility, rows: CheckedRows): readonly number[] {
+  const lists: { readonly [R in CheckedRows]?: readonly number[] } = window
+  return lists[rows] ?? NO_UIDS
 }
 
 /** @purity pure */
@@ -111,24 +103,22 @@ export function drawnTaskUidsOf(
 ): ReadonlySet<number> | null {
   const [isSearchOn, isReportOn, isListOn] = [isFilteredByChecks(search), isFilteredByChecks(report), isFilteredByChecks(resourceList)]
   if (!isSearchOn && !isReportOn && !isListOn) return null
-  const searchChecked = new Set(checkedTaskUidsOf(search))
-  const reportChecked = new Set(checkedTaskUidsOf(report))
-  const resourceChecked = new Set(checkedResourceUidsOf(resourceList))
+  const searchChecked = new Set(checkedUidsOf(search, 'checkedTaskUids'))
+  const reportChecked = new Set(checkedUidsOf(report, 'checkedTaskUids'))
+  const resourceChecked = new Set(checkedUidsOf(resourceList, 'checkedResourceUids'))
   const resourcesOf = isListOn ? resourceUidsByTask(schedule) : new Map<number, readonly number[]>()
-  const drawn = listsOf(schedule).tasks
-    .map((task) => task.uid)
-    .filter((uid) => {
-      const isCreated = createdWhileFiltered.has(uid)
-      if (isSearchOn && !searchChecked.has(uid) && !isCreated) return false
-      if (isReportOn && !isShownByReport(uid, reportChecked, reportTaskUids, isCreated)) return false
-      return !isListOn || isShownByResourceList(resourcesOf.get(uid), resourceChecked, resourceList, isCreated)
-    })
+  const drawn = [...taskUidsOf(schedule)].filter((uid) => {
+    const isCreated = createdWhileFiltered.has(uid)
+    if (isSearchOn && !searchChecked.has(uid) && !isCreated) return false
+    if (isReportOn && !isShownByReport(uid, reportChecked, reportTaskUids, isCreated)) return false
+    return !isListOn || isShownByResourceList(resourcesOf.get(uid), resourceChecked, resourceList, isCreated)
+  })
   return new Set(drawn)
 }
 
 // Spec: TV-1, TV-11, AM-26
 /** @purity pure */
-function appliedTablesOf(tables: TableVisibilities): readonly VisibilityTable[] {
+function appliedTablesOf(tables: TableViewsHeld): readonly VisibilityTable[] {
   return VISIBILITY_TABLES.filter((table) => isFilteredByChecks(tables[table]))
 }
 
@@ -137,12 +127,12 @@ function appliedTablesOf(tables: TableVisibilities): readonly VisibilityTable[] 
 function keysShownAgain(
   before: TableVisibility,
   after: TableVisibility,
-  checkedOf: (visibility: TableVisibility) => readonly number[],
+  rows: CheckedRows,
 ): { readonly keys: readonly number[]; readonly isUnassigned: boolean } {
   if (!isFilteredByChecks(before) || !isFilteredByChecks(after) || before === after) return { keys: [], isUnassigned: false }
-  const was = new Set(checkedOf(before))
+  const was = new Set(checkedUidsOf(before, rows))
   return {
-    keys: checkedOf(after).filter((key) => !was.has(key)),
+    keys: checkedUidsOf(after, rows).filter((key) => !was.has(key)),
     isUnassigned: !isUnassignedCheckedIn(before) && isUnassignedCheckedIn(after),
   }
 }
@@ -153,28 +143,26 @@ function tasksOfResourcesShownAgain(schedule: Schedule, shown: ReturnType<typeof
   if (shown.keys.length === 0 && !shown.isUnassigned) return []
   const resources = new Set(shown.keys)
   const assigned = resourceUidsByTask(schedule)
-  return listsOf(schedule).tasks
-    .map((task) => task.uid)
-    .filter((uid) => {
-      const of = assigned.get(uid) ?? []
-      return of.length === 0 ? shown.isUnassigned : of.some((resourceUid) => resources.has(resourceUid))
-    })
+  return [...taskUidsOf(schedule)].filter((uid) => {
+    const of = assigned.get(uid) ?? []
+    return of.length === 0 ? shown.isUnassigned : of.some((resourceUid) => resources.has(resourceUid))
+  })
 }
 
 // Spec: TV-6, SJ-2
 /** @purity pure */
-function tasksShownAgain(schedule: Schedule, before: TableVisibilities, after: TableVisibilities): readonly number[] {
+function tasksShownAgain(schedule: Schedule, before: TableViewsHeld, after: TableViewsHeld): readonly number[] {
   const present = taskUidsOf(schedule)
-  const fromSearch = keysShownAgain(before.searchWindow, after.searchWindow, checkedTaskUidsOf).keys
-  const fromReport = keysShownAgain(before.delayDiagnosisReportWindow, after.delayDiagnosisReportWindow, checkedTaskUidsOf).keys
-  const fromResources = tasksOfResourcesShownAgain(schedule, keysShownAgain(before.resourceListWindow, after.resourceListWindow, checkedResourceUidsOf))
+  const fromSearch = keysShownAgain(before.searchWindow, after.searchWindow, 'checkedTaskUids').keys
+  const fromReport = keysShownAgain(before.delayDiagnosisReportWindow, after.delayDiagnosisReportWindow, 'checkedTaskUids').keys
+  const fromResources = tasksOfResourcesShownAgain(schedule, keysShownAgain(before.resourceListWindow, after.resourceListWindow, 'checkedResourceUids'))
   return [...new Set([...fromSearch, ...fromReport, ...fromResources])].filter((uid) => present.has(uid))
 }
 
 // Spec: TV-6, SJ-0
 /** @purity pure */
 function viewWithKeyShown(view: TableView, key: number): TableView {
-  const checked = checkedTaskUidsOf(view)
+  const checked = checkedUidsOf(view, 'checkedTaskUids')
   if (checked.includes(key)) return view
   return { ...view, checkedTaskUids: [...checked, key] }
 }
@@ -185,15 +173,8 @@ function viewWithFilterOff(view: TableView): TableView {
   return scheduleFilterLetGoOf(view) ?? view
 }
 
-// Spec: CM-112, UN-20
-// Why: the edit turns the stored window into the view; one with nothing to set or clear is no write.
-/** @purity pure */
-function tableWindowWritesOf(settings: DocumentSettings, table: VisibilityTable, view: TableView): readonly DocumentCommand[] {
-  const edit = tableWindowEditOf(table, tableWindowOf(settings, table), view)
-  return 'set' in edit || 'clear' in edit ? [edit] : []
-}
-
 // Spec: CM-112, UN-20, TV-6, IMPS-1864, IMPS-1865
+// Why: the edit turns the stored window into the view; one with nothing to set or clear is no write.
 /** @purity pure */
 function tableViewWrites(document: Document, held: TableViewsHeld, changes: TableViewChanges): readonly DocumentCommand[] {
   const tables = VISIBILITY_TABLES.filter((table) => !isSameView(changes[table] ?? held[table], held[table]))
@@ -202,7 +183,9 @@ function tableViewWrites(document: Document, held: TableViewsHeld, changes: Tabl
   const after = { searchWindow: viewAfter('searchWindow'), delayDiagnosisReportWindow: viewAfter('delayDiagnosisReportWindow'), resourceListWindow: viewAfter('resourceListWindow') }
   const reveal = shownTasksRevealWrites(document, tasksShownAgain(document.scheduleData, held, after))
   const settings = settingsOf(document)
-  const views = tables.flatMap((table) => tableWindowWritesOf(settings, table, viewAfter(table)))
+  const views = tables
+    .map((table) => tableWindowEditOf(table, tableWindowOf(settings, table), viewAfter(table)))
+    .filter((edit) => 'set' in edit || 'clear' in edit)
   return [...views, ...reveal]
 }
 
@@ -222,13 +205,13 @@ function jumpViewChangesOf(
 ): TableViewChanges {
   const isCreated = judged.created.has(taskUid)
   const search = views.searchWindow
-  const isSearchHiding = isFilteredByChecks(search) && !isCreated && !checkedTaskUidsOf(search).includes(taskUid)
+  const isSearchHiding = isFilteredByChecks(search) && !isCreated && !checkedUidsOf(search, 'checkedTaskUids').includes(taskUid)
   const report = views.delayDiagnosisReportWindow
-  const isReportHiding = isFilteredByChecks(report) && !isShownByReport(taskUid, new Set(checkedTaskUidsOf(report)), judged.reportTaskUids, isCreated)
+  const isReportHiding = isFilteredByChecks(report) && !isShownByReport(taskUid, new Set(checkedUidsOf(report, 'checkedTaskUids')), judged.reportTaskUids, isCreated)
   const isCarried = judged.reportTaskUids?.has(taskUid) === true
   const list = views.resourceListWindow
   const resourceUids = resourceUidsByTask(schedule).get(taskUid)
-  const isListHiding = isFilteredByChecks(list) && !isShownByResourceList(resourceUids, new Set(checkedResourceUidsOf(list)), list, isCreated)
+  const isListHiding = isFilteredByChecks(list) && !isShownByResourceList(resourceUids, new Set(checkedUidsOf(list, 'checkedResourceUids')), list, isCreated)
   return {
     ...(isSearchHiding ? { searchWindow: viewWithKeyShown(views.searchWindow, taskUid) } : {}),
     ...(isReportHiding ? { delayDiagnosisReportWindow: isCarried ? viewWithKeyShown(views.delayDiagnosisReportWindow, taskUid) : viewWithFilterOff(views.delayDiagnosisReportWindow) } : {}),
@@ -240,7 +223,7 @@ function jumpViewChangesOf(
 // Why: a task made while a filter is on enters the search table checked; the next view write keeps it in the list.
 /** @purity pure */
 function searchViewWithCreated(view: TableView, created: ReadonlySet<number>): TableView {
-  const held = checkedTaskUidsOf(view)
+  const held = checkedUidsOf(view, 'checkedTaskUids')
   const added = [...created].filter((uid) => !held.includes(uid))
   if (added.length === 0) return view
   return { ...view, checkedTaskUids: [...held, ...added] }
@@ -306,7 +289,7 @@ function createdTasksKeeper() {
 function drawnSetKeeper() {
   let read: readonly unknown[] = []
   let set: ReadonlySet<number> | null = null
-  return (schedule: Schedule, tables: TableVisibilities, reportTaskUids: ReadonlySet<number> | null, created: ReadonlySet<number>) => {
+  return (schedule: Schedule, tables: TableViewsHeld, reportTaskUids: ReadonlySet<number> | null, created: ReadonlySet<number>) => {
     const inputs = [schedule, tables.searchWindow, tables.delayDiagnosisReportWindow, reportTaskUids, tables.resourceListWindow, created]
     if (inputs.length === read.length && inputs.every((one, at) => one === read[at])) return set
     read = inputs
@@ -350,13 +333,13 @@ function openTableWindowMinimized(
 /** @purity non-pure */
 function appliedFilterFollower() {
   let seen: DocumentSettings['tableWindows'] | null = null
-  let wasApplied: TableVisibilities | null = null
+  let wasApplied: TableViewsHeld | null = null
   let isReplaced = true
   return {
     /** @purity non-pure */
     noteReplaced: (): void => void (isReplaced = true),
     /** @purity non-pure */
-    follow(settings: DocumentSettings, tables: TableVisibilities, open: (table: VisibilityTable, isReplaced: boolean) => void): void {
+    follow(settings: DocumentSettings, tables: TableViewsHeld, open: (table: VisibilityTable, isReplaced: boolean) => void): void {
       if (settings.tableWindows === seen && !isReplaced) return
       const replaced = isReplaced
       const before = wasApplied
@@ -447,7 +430,7 @@ export function shownTasksHoldOf(hands: FrameLoopHands, windows: HeldTableWindow
   const created = createdTasksKeeper()
   const drawnSetOf = drawnSetKeeper()
   const views = (): TableViewsHeld => viewsOf(settingsOf(hands.readHeld().document), created.read())
-  const visibilities = (): TableVisibilities => views()
+  const visibilities = (): TableViewsHeld => views()
   const isFiltered = (): boolean => appliedTablesOf(visibilities()).length > 0
   /** @purity non-pure */
   const drawnSet = (drawn?: Schedule): ReadonlySet<number> | null => {
@@ -475,7 +458,7 @@ export type ShownTasksHold = ReturnType<typeof shownTasksHoldOf>
 // left to the frame loop, which owes the landing (SJ-5).
 /** @purity non-pure */
 function agentShownTasksHolderOf(
-  visibilities: () => TableVisibilities,
+  visibilities: () => TableViewsHeld,
   hold: { readonly drawnSet: () => ReadonlySet<number> | null; readonly jumpViewWrites: (taskUid: number) => readonly DocumentCommand[] },
 ): NonNullable<AgentApiSeams['shownTasks']> {
   return {

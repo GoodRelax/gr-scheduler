@@ -184,8 +184,6 @@ async function openFile(stage: Stage, text: string): Promise<void> {
 }
 
 // Why: a document whose one calendar holds Monday to Friday with the given spans, and a given minutesPerDay (null reads as S-128, 480).
-// Why: beta leaves an absent minutesPerDay out (JDG-3309), and the GRS JSON read takes a task group id only as a UUID
-// ($defs/Uuid), so the stage's group id is renamed in the file.
 const FILE_GROUP_ID = '7c2d9e41-5a3b-4f60-8d17-2e9b0c4a6f53'
 function fileText(spans: WorkingByDayType, minutesPerDay: number | null): string {
   const base = currentDocument() as unknown as Record<string, unknown>

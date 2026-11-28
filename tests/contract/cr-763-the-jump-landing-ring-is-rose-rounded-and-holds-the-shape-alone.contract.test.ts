@@ -176,7 +176,6 @@ const HALF_PIXEL = 0.5
 
 const at0 = (day: string): string => `${day}T00:00:00`
 
-// Why: an alpha row of nulls is a beta task without those properties; the look nobody chose is the theme (MAPPING.md).
 const UNCHOSEN_STYLE: Loose = {
   taskShape: 'rectangle',
   fill: { color: { type: 'theme' }, opacityPercent: 100 },
@@ -209,7 +208,6 @@ interface SceneSpec {
   readonly commentBoxes?: readonly Loose[]
 }
 
-// Why: the theme hue left the project for documentSettings and became the name of a table T-305 row (JDG-3541).
 const HUE_NAME_OF: Readonly<Record<number, string>> = { 214: 'blue', 6: 'red', 140: 'green', 330: 'redPurple' }
 
 const scheduleOf = (spec: SceneSpec): Loose => {
@@ -241,7 +239,6 @@ interface Scene {
   readonly selection: Selection
 }
 
-// Why: the alpha left edge at HOME with no top task group is the beta fixed place at the first task group's top.
 const BASE_SETTINGS: Loose = {
   scrollPosition: { type: 'fixed', leftEdgeDay: HOME, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: 'g0', topEdgeTaskGroupOffsetPercent: 0 },
   dayWidthPx: 3.75,
@@ -254,7 +251,6 @@ const BASE_SETTINGS: Loose = {
   },
 }
 
-// Why: SETTINGS_DEFAULTS holds the defaults by dotted key; the document holds them nested.
 const nestedOf = (dotted: Readonly<Record<string, unknown>>): Loose => {
   const out: Loose = {}
   for (const [key, value] of Object.entries(dotted)) {
@@ -389,7 +385,6 @@ const expectRect = (drawn: Drawn, wanted: Rect, what: string): void => {
 
 const isFrame = (drawn: Drawn): boolean => drawn.fill === 'none' || drawn.fill === 'transparent'
 
-// Why: the alpha nulls of a box read as the theme, a 1 px line, a full fill and 10 px text, the leader at mid band (MAPPING.md).
 const commentBoxOf = (id: string, taskGroupId: string, anchorDay: string): Loose => ({
   id,
   text: id,
@@ -411,7 +406,6 @@ const boxBodyOf = (scene: Scene, id: string): Rect => {
 }
 
 const THEMES = ['light', 'dark'] as const
-// Why: a beta theme hue is a row of table T-305; these four rows stand where the alpha angles 214, 0, 120 and 335 stood.
 const HUES = [214, 6, 140, 330] as const
 const MONO: SceneSpec = { settings: { isThemeMonochrome: true } }
 

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { bare, bareAll, specTable } from './spec-table'
 import { DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
-import { withDownloadAddress } from '../fixtures/download-address'
+import { withConverterAddress, withDownloadAddress } from '../fixtures/download-address'
 import { settingNumber } from '../fixtures/setting-number'
 
 import {
@@ -379,8 +379,6 @@ const REGIONS: ScreenRegions = (() => {
 
 const THE_TASK = 1
 
-// Why: one custom color with each side left undefined, so the color field prints both notes of CV-9; the task has
-// no dates and stands in no task group, as the alpha frame had it (absent values, MAPPING R1).
 const THE_TASK_STYLE = {
   taskShape: 'rectangle',
   fill: { color: { type: 'custom', light: { hexColor: '#c0504d' } }, opacityPercent: 100 },
@@ -552,8 +550,10 @@ const SEARCH_TASK_BY_STATE: Readonly<
   'PS-5': { uid: 5, name: 'a task in progress', actuals: { actualStart: SEARCH_STARTED } },
 }
 
-// Why: the search tasks carry no style row of their own in the alpha frame, so each has the default style.
-const SEARCH_TEMPLATE_TASK = { ...((SCHEDULE.tasks ?? [])[0] as object), grs: { style: blankTaskStyle(false) } }
+const SEARCH_TEMPLATE_TASK = {
+  ...Object.fromEntries(Object.entries((SCHEDULE.tasks ?? [])[0] as object).filter(([key]) => key !== 'name')),
+  grs: { style: blankTaskStyle(false) },
+}
 
 const SCHEDULE_TO_SEARCH = {
   ...SCHEDULE,
@@ -1097,7 +1097,7 @@ const declaredRowOf = (specTableRowId: string): string => {
   const item = T016.rows.find((row) => row.id === specTableRowId)
   if (item === undefined) return specTableRowId
   if (bare(item.by[APPLIES_TO_COLUMN] ?? '') !== ON_A_TASK_GROUP) return specTableRowId
-  const column = bare(item.by[GRS_COLUMN] ?? '')
+  const column = bare(item.by[GRS_COLUMN] ?? '').split('.')[0] ?? ''
   const attribute = T058.rows.find(
     (row) => bare(row.by[ENTITY_COLUMN] ?? '') === ON_A_TASK_GROUP && bare(row.by[COLUMN_COLUMN] ?? '') === column,
   )
@@ -1146,8 +1146,6 @@ const THE_BOX = 'c1'
 
 const SCHEDULE_WITH_A_COMMENT_BOX = {
   ...SCHEDULE,
-  // Why: the alpha box had no anchor and no offset (absent, MAPPING R1); its colors and size are the defaults a new box
-  // takes (setCommentBoxLeaderShapeKind: the theme color, S-624 for the font).
   commentBoxes: [
     {
       id: THE_BOX,
@@ -1171,8 +1169,6 @@ const HIGHLIGHT_BOX_PICKED: Frame = frameWith({
   schedule: {
     ...SCHEDULE,
     highlightBoxes: [
-      // Why: the alpha box had no days and no task groups (absent, MAPPING R1); its style is what the converter writes
-      // for null colors: the theme fill at 50 percent and the theme line.
       {
         id: THE_HIGHLIGHT_BOX,
         style: {
@@ -1187,7 +1183,7 @@ const HIGHLIGHT_BOX_PICKED: Frame = frameWith({
 
 // Spec: T-016, ET-3
 // Why: the successor holds a dependency line, so the pick names it and the line's place.
-const ON_A_DEPENDENCY = 'Dependency'
+const ON_A_DEPENDENCY = 'PredecessorLink'
 const THE_PREDECESSOR = 2
 
 const SCHEDULE_WITH_A_DEPENDENCY = {
@@ -1820,7 +1816,7 @@ for (const entry of GENERATED['exportChooser'] ?? []) {
 // Spec: FR-039, SE-2
 for (const entry of GENERATED['scaleEcho'] ?? []) {
   const end = keyOf('scaleEcho', entry)
-  const step = end === 'max' ? DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]! : DISPLAY_SCALE_STEPS[0]!
+  const step = Math.round((end === 'max' ? DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]! : DISPLAY_SCALE_STEPS[0]!) * 100)
   place({
     section: 'scaleEcho',
     key: end,
@@ -1965,7 +1961,7 @@ const T305_ROWS: readonly string[] = specTable('T-305').rows.map((row) => row.id
 const themeHueControlOf = (view: ScreenView) =>
   view.propertiesPanel?.fields
     .flatMap((field) => field.controls)
-    .find((control) => control.key.holder === 'project' && control.key.column === 'themeHue')
+    .find((control) => control.key.holder === 'documentSettings' && control.key.column === 'themeHue')
 for (const entry of GENERATED['themeHues'] ?? []) {
   const specTableRowId = keyOf('themeHues', entry)
   place({
@@ -2089,7 +2085,6 @@ const READ_ONLY_SETTINGS_READS: Readonly<Record<string, (view: ScreenView) => st
   color: (view) => settingsRowOf(view, 'K-61')?.text,
   filterOff: (view) => settingsRowOf(view, SEARCH_VIEW_ROW('isScheduleFilterApplied'))?.text,
   stackUp: (view) => settingsRowOf(view, 'K-73')?.text,
-  expandedAuto: (view) => settingsRowOf(view, 'K-138')?.text,
   none: (view) => settingsRowOf(view, SEARCH_VIEW_ROW('shownTaskUids'))?.text,
   defaultOrder: (view) => settingsRowOf(view, SEARCH_VIEW_ROW('sort'))?.text,
   // Why: T-380 RN-3: the joined left and top edge rows stand under K-69 / K-70; the frame holds no view place.
@@ -2101,8 +2096,13 @@ const READ_ONLY_SETTINGS_READS: Readonly<Record<string, (view: ScreenView) => st
 // Why: the frame holds the default settings, so the other value of each pair and the slotted shapes are not printed on it.
 const READ_ONLY_SETTINGS_NOT_ON_A_FRAME =
   'a value word the default settings of the frame do not show, or a shape with slots printed only filled (T-380)'
+const READ_ONLY_SETTINGS_RETIRED: ReadonlySet<string> = new Set(['expandedAuto'])
 for (const entry of GENERATED['readOnlySettings'] ?? []) {
   const part = keyOf('readOnlySettings', entry)
+  if (READ_ONLY_SETTINGS_RETIRED.has(part)) {
+    drop('readOnlySettings', part, 'retired by JDG-3664 item 1: the root holds no show value (no K-138 row)')
+    continue
+  }
   if (READ_ONLY_SETTINGS_READS[part] === undefined) {
     drop('readOnlySettings', part, READ_ONLY_SETTINGS_NOT_ON_A_FRAME)
     continue
@@ -2152,29 +2152,32 @@ for (const entry of GENERATED['holidaySettings'] ?? []) {
 }
 
 // Spec: CV-9, T-294, FR-019
-// Why: CV-9 bans neither black nor transparent on a highlight box; its fill's null follows the
+// Why: CV-9 bans no black on a highlight box; its fill's null follows the
 // theme (S-155) and its frame's is the fixed S-312, so one box prints both forms of entrance 2.
 const colorControlOf = (view: ScreenView, holder: string, column: string) =>
   view.propertiesPanel?.fields
     .flatMap((field) => field.controls)
     .find((control) => control.key.holder === holder && control.key.column === column)
-const BOX_FILL = (view: ScreenView) => colorControlOf(view, 'highlightBox', 'fillColor')
-const BOX_FRAME = (view: ScreenView) => colorControlOf(view, 'highlightBox', 'strokeColor')
+const BOX_FILL = (view: ScreenView) => colorControlOf(view, 'highlightBox', 'style.fill.color')
+const BOX_FRAME = (view: ScreenView) => colorControlOf(view, 'highlightBox', 'style.stroke.color')
 // Why: SCHEDULE's task holds a custom fill, so the custom entrance's tooltip names its value (CV-9).
-const TASK_FILL = (view: ScreenView) => colorControlOf(view, 'taskVisual', 'fillColor')
+const TASK_FILL = (view: ScreenView) => colorControlOf(view, 'taskVisual', 'grs.style.fill.color')
 const CUSTOM_VALUE_SLOT = '{value}'
+const BETA_PALETTE_NAME: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+const TRANSPARENT_SPELLING = 'transparent'
 for (const entry of GENERATED['colorNames'] ?? []) {
   const spelling = keyOf('colorNames', entry)
+  const onTheFrame = spelling === TRANSPARENT_SPELLING
   place({
     section: 'colorNames',
     key: spelling,
     field: 'text',
     unit: 'UF-67',
-    what: `the name ${spelling} of table T-294 on the highlight box's fill field`,
+    what: `the name ${spelling} of table T-294 on the highlight box's ${onTheFrame ? 'frame' : 'fill'} field`,
     frame: HIGHLIGHT_BOX_PICKED,
     read: (view) => {
-      const control = BOX_FILL(view)
-      const at = control?.choiceValues?.indexOf(spelling) ?? -1
+      const control = onTheFrame ? BOX_FRAME(view) : BOX_FILL(view)
+      const at = control?.choiceValues?.indexOf(BETA_PALETTE_NAME[spelling] ?? spelling) ?? -1
       return at < 0 ? undefined : control?.choices?.[at]
     },
   })
@@ -2184,7 +2187,7 @@ const COLOR_FIELD_READS: Readonly<
 > = {
   custom: { frame: HIGHLIGHT_BOX_PICKED, read: (view) => BOX_FILL(view)?.color?.custom.hint },
   themeHint: { frame: HIGHLIGHT_BOX_PICKED, read: (view) => BOX_FILL(view)?.color?.theme.hint },
-  noFill: { frame: HIGHLIGHT_BOX_PICKED, read: (view) => BOX_FILL(view)?.color?.transparentWord },
+  noFill: { frame: BASE, read: (view) => TASK_FILL(view)?.color?.transparentWord },
   noLine: { frame: HIGHLIGHT_BOX_PICKED, read: (view) => BOX_FRAME(view)?.color?.transparentWord },
   defaultColor: { frame: HIGHLIGHT_BOX_PICKED, read: (view) => BOX_FRAME(view)?.color?.theme.hint },
   themeGlyph: { frame: HIGHLIGHT_BOX_PICKED, read: (view) => BOX_FILL(view)?.color?.theme.glyph },
@@ -2993,9 +2996,7 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
     for (const cell of owed) {
       const at = `${cell.section}.${cell.key}.${cell.field}`
 
-      // Why: a reason word is matched with S-350 printed in its {downloadUrl} seat (FR-073), and a
-      // helpNotes or scaleEcho word on the frames that carry its row's text or SE-2's message.
-      const printed = withSettingValues(withDownloadAddress(cell.word))
+      const printed = withSettingValues(withConverterAddress(withDownloadAddress(cell.word)))
       const on =
         cell.section === 'helpNotes'
           ? helpNoteFramesShowing(cell.key, cell.word, cell.language)

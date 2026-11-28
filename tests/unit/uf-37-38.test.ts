@@ -137,7 +137,6 @@ function rootOfSize(rows: number): Root {
   return {
     ...TEMPLATE,
     scheduleData: Object.fromEntries(
-      // Why: an empty array is not written (beta R1), so a list cut to nothing is left out.
       Object.entries(templateSchedule)
         .map(([key, value]): [string, unknown] => [key, Array.isArray(value) ? value.slice(0, rows) : value])
         .filter(([, value]) => !Array.isArray(value) || value.length > 0),
@@ -390,8 +389,6 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     expect(readers).toEqual(['documentFromEmbeddedHtml'])
   })
 
-  // Why: beta writes what is present and leaves an absent key and an empty list out (JDG-3309, converter R1), so
-  // the root written is the document's own present keys, the address first (verdict uf-37-38).
   it('writes the root whole -- every present root key and no other, the address first (FR-024, DR-4)', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
     const present = Object.keys(JSON.parse(jsonFromDocument(SMALL)) as Root)
@@ -400,7 +397,6 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     for (const key of ['schemaVersionUtc', 'scheduleData', 'documentSettings', 'documentStamp']) expect(payload, key).toHaveProperty(key)
   })
 
-  // Why: the same rule inside scheduleData: every present group key is written, and no empty list is (JDG-3309).
   it('writes every present key of the schedule-data group, and no empty list', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
     const schedule = payload['scheduleData'] as Group
@@ -424,7 +420,6 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     expect(payload).toEqual(JSON.parse(jsonFromDocument(SMALL)))
   })
 
-  // Why: beta writes no null (JDG-3309): every present project column is kept as it is, and none is written null.
   it('keeps every present column as it is, writes no null, and every presentation value (FR-024)', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
     const project = (payload['scheduleData'] as Group)['project'] as Group

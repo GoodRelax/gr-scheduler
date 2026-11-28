@@ -315,7 +315,6 @@ function documentWith(
     documentSettings: structuredClone(template.documentSettings),
     documentStamp: structuredClone(template.documentStamp),
   }
-  // Why: beta writes no null (a document without a title leaves the key out).
   if (title === null) delete draft.scheduleData.project.title
   return draft as unknown as Document
 }

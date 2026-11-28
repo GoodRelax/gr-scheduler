@@ -76,13 +76,10 @@ const ROWS = T_230.rows.map((row) => row.id)
 // Trap: dropping a row out of ROWS silences the cell-reading cases that would notice it.
 const DRIVEN_ROWS = ROWS
 
-// Why: beta writes no null (JDG-3309), so a column left out is absent on both sides alike.
 const projectOf = (part: Partial<Project> = {}): Project => ({ ...part })
 
-// Why: a task group id is a Uuid of the beta schema, so a codec or validator reading the fixture does not trip on it.
 const G1 = '00000000-0000-4000-8000-000000000001'
 
-// Why: beta Task requires start and finish (both days of the same plan here) and names its task group in grs.taskGroupId.
 const taskOf = (part: Partial<Task> & { readonly uid: number }): Task => ({
   start: '2026-01-05T00:00:00',
   finish: '2026-01-06T00:00:00',
@@ -118,7 +115,6 @@ const SETTINGS_BASE = {
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
   ({ ...SETTINGS_BASE, ...part }) as unknown as DocumentSettings
 
-// Why: beta R1 writes no empty list, so the lists a case does not fill are left out.
 const scheduleOf = (part: Partial<ScheduleData> = {}): ScheduleData => ({
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   sourceFormat: 'grs',
@@ -159,7 +155,6 @@ const NOW = '2026-08-20T09:00:00Z'
 const FROM_A_FILE = '2026-08-01T12:00:00Z'
 const WRITE_INSTANT = '2026-08-22T10:00:00Z'
 const WRITER = 'the case at the keyboard'
-// Why: a write names its writer as a string; the beta stamp carries it as an Editor (editorOf: an agent unless 'user').
 const WRITER_EDITOR: Editor = { type: 'agent', name: WRITER }
 
 const CURRENT = rowed([taskOf({ uid: 1, name: 'ours' })], stampOf())
@@ -170,8 +165,6 @@ const ONE_STEP_BACK = rowed(
   stampOf({ scheduleDataUpdatedAt: EARLIER, documentUpdatedAt: EARLIER }),
 )
 
-// Why: only the settings group moved (setFontSizeStep), so this step back carries the same
-// scheduleDataUpdatedAt as CURRENT and an undo to it must count as not moved.
 const ONE_STEP_BACK_SAME_SCHEDULE = rowed(
   [taskOf({ uid: 1, name: 'ours' })],
   stampOf({ documentUpdatedAt: EARLIER, lastEditedBy: SOMEBODY_ELSE }),
@@ -569,7 +562,6 @@ describe('WS-1 -- 照合するのは申告された刻印と現在の文書で�
 
 // Spec: WS-2, AG-9
 describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
-  // Why: beta reasons carry the Agent API names (JDG-3781); the moment keeps its own keys.
   const MOMENTS: readonly (readonly [keyof WriteMoment, string])[] = [
     ['gestureInFlight', 'dragInProgress'],
     ['editingInPlace', 'inPlaceEditInProgress'],

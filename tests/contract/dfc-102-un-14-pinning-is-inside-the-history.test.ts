@@ -200,8 +200,6 @@ const pin = (taskGroupId: string): DocumentCommand =>
 const unpin = (taskGroupId: string): DocumentCommand =>
   ({ type: commandKindOf('CM-69'), taskGroupId }) as unknown as DocumentCommand
 
-// Why: the unrelated edit (CM-105 editTask set name; the alpha setTaskName is folded into it) writes into
-// the schedule-data group only, so it cannot move S-126 -- every post-undo assertion is the history's alone.
 const rename = (name: string): DocumentCommand =>
   ({ type: commandKindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name } }) as unknown as DocumentCommand
 
@@ -282,11 +280,11 @@ describe('FR-031 / 表 T-027 UN-14 -- an undo takes a pin back', () => {
   // the document as it stood before the pin, so undoing it must remove the pin.
   it('⛔ an unrelated edit made BEFORE the pin is not what the undo takes back', () => {
     const one = bench()
-    mustWrite(one, [rename(NAME_AFTER)], 'CM-9')
+    mustWrite(one, [rename(NAME_AFTER)], 'CM-105')
     mustWrite(one, [pin(FIRST_GROUP_ID)], 'CM-68')
     expect(one.depth()).toBe(2)
 
-    const after = mustUndo(one, 'the undo of CM-68 over an earlier CM-9')
+    const after = mustUndo(one, 'the undo of CM-68 over an earlier CM-105')
 
     expect(pinnedIn(after)).toEqual([])
     expect(firstTaskNameIn(after)).toBe(NAME_AFTER)
@@ -298,10 +296,10 @@ describe('FR-031 / 表 T-027 UN-14 -- an undo takes a pin back', () => {
     // rename, and it was already pinned, so this undo hands the pin back.
     const one = bench()
     mustWrite(one, [pin(FIRST_GROUP_ID)], 'CM-68')
-    mustWrite(one, [rename(NAME_AFTER)], 'CM-9')
+    mustWrite(one, [rename(NAME_AFTER)], 'CM-105')
     expect(one.depth()).toBe(2)
 
-    const afterFirst = mustUndo(one, 'the undo of the unrelated CM-9')
+    const afterFirst = mustUndo(one, 'the undo of the unrelated CM-105')
     expect(firstTaskNameIn(afterFirst)).toBe(NAME_BEFORE)
     expect(pinnedIn(afterFirst)).toEqual([FIRST_GROUP_ID])
 

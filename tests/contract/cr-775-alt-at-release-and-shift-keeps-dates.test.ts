@@ -64,7 +64,6 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-// Why: the defaults are printed with dotted keys (settings.json); nested here into the stored shape.
 const DEFAULTS: Record<string, unknown> = (() => {
   const out: Record<string, any> = {}
   for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
@@ -76,13 +75,8 @@ const DEFAULTS: Record<string, unknown> = (() => {
   return out
 })()
 
-// Why: the beta document stores no ruler font: GRS derives it from the font size preset (JDG-3294); at the default
-// display scale ratio 1 the drawn size is the stored one.
 const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(DEFAULTS as DocumentSettings))
 
-// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and the drawn pxPerDay is dayWidthPx * ratio, so the
-// ratio cancels: a dayWidthPx for a wanted judged width is judged * rulerFontSizePx / S-8 (the beta stores the day
-// width itself, JDG-3292).
 const dayWidthFor = (judged: number): number => (judged * RULER_FONT) / S_8
 
 interface Scene {
@@ -98,8 +92,6 @@ function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
   const data = template['scheduleData'] as Record<string, unknown>
   const settings = template['documentSettings'] as Record<string, unknown>
-  // Why: the beta Task (CR-851): absent values are left out (JDG-3309), its task group and style sit in grs (JDG-3614,
-  // JDG-3699); an alpha row of nulls in taskVisuals is the theme rectangle with a 1 px line (MAPPING TaskVisual rows).
   const source = {
     uid: SOURCE,
     name: SOURCE_NAME,
@@ -159,7 +151,6 @@ const HOUR_TIER: Scene = {
   isTimeOfDayVisible: true,
   dayWidthPx: dayWidthFor((S_577 + S_578) / 2),
   leftEdgeDay: '2026-10-14',
-  // Why: the fraction 0.25 of a day in percent (MAPPING scrollDateFraction, x 100).
   leftEdgeDayOffsetPercent: 25,
 }
 

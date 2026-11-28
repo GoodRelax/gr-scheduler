@@ -65,8 +65,6 @@ function planOf(document: Document, commands: readonly DocumentCommand[], expect
   })
 }
 
-// Why: the alpha setScrollPosition, setZoom, setVisibilitySetting, setTaskGroupPanelWidthPx and setFontSizeStep are
-// folded into editDocumentSettings (CM-111), setTaskName into editTask (CM-105).
 // Spec: CM-111, UN-8
 const SCROLL = cmd({
   type: kindOf('CM-111'),

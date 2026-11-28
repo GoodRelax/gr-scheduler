@@ -95,7 +95,6 @@ const D = (day: string): string => `${day}T00:00:00`
 
 type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
 
-// Why: beta leaves out a column without a value (JDG-3309), where alpha wrote null.
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
   notStarted: {},
   inProgress: { actualStart: D('2026-03-30') },
@@ -104,8 +103,6 @@ const STATE_FIELDS: Readonly<Record<State, Loose>> = {
   resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
 }
 
-// Why: a task without a TaskVisual row reads the theme style of a bar (MAPPING /schedule/taskVisuals); an empty name or
-// percent is an absent key (MAPPING R1), as is a null in a resource.
 const THEME = { type: 'theme' }
 const BAR_STYLE: Loose = {
   taskShape: 'rectangle',
@@ -143,8 +140,6 @@ const TASKS: readonly TaskSpec[] = [
 const G_ONE = 'g-one'
 const G_TWO = 'g-two'
 
-// Why: an alpha comment box of nulls is the theme stroke 1 px, fill and text, size 10, no offset, at the middle of its band
-// (MAPPING /$defs/CommentBox); an empty text is left out.
 const comment = (id: string, text: string, day: string, group: string): Loose => ({
   id,
   ...(text === '' ? {} : { text }),
@@ -185,7 +180,6 @@ const SEARCH_SCHEDULE = {
   ],
 } as unknown as ScheduleData
 
-// Why: the beta column names of the columns these cases sort and filter (MAPPING columnFilters rows).
 const STORED_COLUMN: Readonly<Record<string, string>> = { 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-11': 'percentComplete' }
 
 interface Pane {
@@ -391,7 +385,6 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Window`, () => {
 
   it(`ColumnFilter.hiddenValues: 「${HIDDEN_VALUES_BLANK}」 -- the blank item unchecked is held as the empty string`, () => {
     const off = valueOff('SQ-2', BLANK, TASK_PANEL)
-    // Why: beta holds the blank item as isBlankHidden (MAPPING /$defs/ColumnFilter/hiddenValues: "" -> isBlankHidden true).
     expect(off.view.columnFilters?.find((one) => one.column === STORED_COLUMN['SQ-2'])).toEqual({
       type: 'values',
       column: STORED_COLUMN['SQ-2'],

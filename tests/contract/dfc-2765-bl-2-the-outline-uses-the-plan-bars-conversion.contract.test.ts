@@ -45,7 +45,6 @@ const stageOf = (
       ? {}
       : { baselineTasks: [{ uid: 1, start: baseline.start, finish: baseline.finish, milestone: baseline.milestone ?? false }] }),
   } as unknown as ScheduleData
-  // Why: the alpha zoomX 8 is a day 30 px wide (3.75 x 8); the left edge stays on day 1 in a fixed scroll position.
   const merged = {
     ...SETTINGS_DEFAULTS,
     dayWidthPx: 30,
@@ -98,7 +97,6 @@ describe('BL-2 -- the outline is placed with the plan bar\'s conversion from a d
     expect(outline.box.x, BL_2_X).toBeCloseTo(plan.left, 6)
     expect(outline.box.x + outline.box.width, BL_2_X).toBeCloseTo(plan.right, 6)
 
-    // Why: an alpha date-only one-day task is, in beta, the day from the default start time to the default finish time.
     const wholeDay = sameTexts({ start: '2026-03-10T08:00:00', finish: '2026-03-10T17:00:00' }, DAYS).plan
     expect(wholeDay.right - wholeDay.left, 'premise: a day has a width').toBeGreaterThan(1)
     expect(outline.box.width, 'it must not fill the whole day').toBeLessThan(wholeDay.right - wholeDay.left - 1e-6)
@@ -122,7 +120,6 @@ describe('BL-2 -- the outline is placed with the plan bar\'s conversion from a d
     expect(outline.box.x + outline.box.width / 2, BL_2_X).toBeCloseTo(atStart, 6)
   })
 
-  // Why: beta has no date-only text; a day-level task runs from the default start time to the default finish time.
   it(`BL-2 「${BL_2_X}」: day level, date-only texts 03-06 to 03-14 -- the box equals the plan bar (day-level documents unchanged)`, () => {
     const { outline, plan } = sameTexts({ start: '2026-03-06T08:00:00', finish: '2026-03-14T17:00:00' }, DAYS)
     expect(outline.bar.form).toBe('outline')

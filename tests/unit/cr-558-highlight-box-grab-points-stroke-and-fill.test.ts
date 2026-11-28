@@ -51,11 +51,9 @@ const NULL_FILL_IS_THE_THEME =
 const PLACED_UNFILLED = 'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りの色の列に 表 T-217 の `S-370`（透明）をコピーすること。'
 const OPACITY = '不透明度を 1 − `AT-147` ÷ 100 として塗ること（`AT-147` は透過率であり、0 は不透明、100 は透明）。'
 // Spec: IMPS-846
-// Why: the beta form of the alpha transparent fill is opacity 0 (JDG-3276), and IMPS-846 now says so.
 const ZERO_OPACITY_IS_NOT_FILLED = '`GRS` は、塗りの不透明度（`AT-147`）が 0 の箱を塗らないこと。'
 const FILL_AT_ZO_14 = '`GRS` は、塗りを `FR-110` の 表 T-020 の `ZO-14` に描くこと。'
 // Spec: IMPS-836
-// Why: the clamp on read is gone; an out-of-range document is refused on open (JDG-4120).
 const OUT_OF_RANGE_NOT_OPENED =
   'もし 表 T-217 の数値の列（`AT-122` ・ `AT-145` ・ `AT-147` ・ `AT-149` ・ `AT-151`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
@@ -161,7 +159,6 @@ interface BoxSpec {
   readonly strokeWidthPx?: number | null
   readonly fillColor?: string | null
   readonly fillTransparencyPercent?: number | null
-  // Why: a beta box may hold no stroke at all (no outline); the alpha null width has no such form.
   readonly withoutStroke?: boolean
 }
 
@@ -171,10 +168,6 @@ interface Fixture {
   readonly zoomFactor?: number
 }
 
-// Why: the beta HighlightBox (CR-851): days and task groups are firstDay / lastDay / firstTaskGroupId /
-// lastTaskGroupId, the look is style.stroke and style.fill. A spec column written as the alpha column reads as the
-// converter writes it (tools/grs-json-converter/MAPPING.md, R7): a null width is S-369, a null transparency is the S-371
-// default opacity, any other opacity is 100 - transparency, a null fill is the theme, transparent is the theme at opacity 0.
 const THEME = { type: 'theme' } as const
 
 const colorOf = (color: string): Record<string, unknown> => {
@@ -235,7 +228,6 @@ function fixtureDocument(fixture: Fixture = {}): Document {
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: the beta day width is drawn as stored (no display ratio, unlike alpha zoomX x S-1), so it is the drawn width.
       dayWidthPx: PX_PER_DAY_AT_1X * DEFAULT_DISPLAY_RATIO * (fixture.zoomFactor ?? 1),
       scrollPosition: {
         type: 'fixed',
@@ -744,7 +736,6 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
     expect(paletteFills('blue')).toContain(attributeOf(fill.text, 'fill'))
   })
 
-  // Why: transparency 100 is opacity 0, and an opacity-0 fill draws no fill rect (JDG-3276, IMPS-846).
   it(`${OPACITY} -- 0 is opaque, 75 draws opacity 0.25, and 100 draws no fill; ${ZERO_OPACITY_IS_NOT_FILLED}`, () => {
     for (const [percent, opacity] of [[0, 1], [75, 0.25]] as const) {
       const fill = tagsOf(drawnSvg({ fillColor: 'red', fillTransparencyPercent: percent }), FILL_FIGURE(BOX_ID))[0]
@@ -798,8 +789,6 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
 })
 
 describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
-  // Why: the beta box requires style.fill and holds style.stroke only when it draws an outline (JDG-3309); a
-  // missing fill is refused, a missing stroke reads as no outline. The older-version row went with JDG-3306.
   const without = (key: 'fill' | 'stroke'): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const box of document['scheduleData']['highlightBoxes'] as Record<string, any>[]) delete box['style'][key]
@@ -835,7 +824,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
   })
 })
 
-describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
+describe(`T-108 CM-110: ${OUT_OF_RANGE_REFUSED}`, () => {
   const document = (): Document => fixtureDocument()
 
   const refusalOf = (command: Parameters<typeof editAnnotation>[1]): { command?: string; rule: string } | null => {
@@ -845,9 +834,6 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
     return result.refusals[0] as { command?: string; rule: string }
   }
 
-  // Why: setHighlightBoxStrokeWidthPx / setHighlightBoxFillColor / setHighlightBoxFillTransparencyPercent / setHighlightBoxStrokeColor are folded into editHighlightBox (CM-110; commands-map.md, JDG-3267):
-  // the width and the fill are written as the beta style.stroke and style.fill, a transparency as 100 - opacity,
-  // a transparent outline as clearing the stroke (MAPPING.md).
   const widthSet = (highlightBoxId: string, strokeWidthPx: number | null): Parameters<typeof editAnnotation>[1] =>
     ({ type: 'editHighlightBox', highlightBoxId, set: { style: { stroke: strokeOf(strokeWidthPx) } } }) as never
   const fillSet = (highlightBoxId: string, fillColor: string | null, fillTransparencyPercent: number | null = null): Parameters<typeof editAnnotation>[1] =>
@@ -864,7 +850,7 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
   }
 
   // Spec: IMPS-29
-  it('CM-77 places a width inside S-369, and null, and refuses one outside it or not whole', () => {
+  it('CM-110 places a width inside S-369, and null, and refuses one outside it or not whole', () => {
     for (const width of [S_369.low, S_369.high, null]) {
       expect(acceptedBox(widthSet(BOX_ID, width))['style']['stroke']['widthPx']).toBe(width ?? S_369.fallback)
     }
@@ -875,11 +861,10 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
     }
   })
 
-  it('CM-79 places a transparency inside S-371, and null, and refuses one outside it or not whole', () => {
+  it('CM-110 places a transparency inside S-371, and null, and refuses one outside it or not whole', () => {
     for (const percent of [S_371.low, S_371.high, null]) {
       expect(acceptedBox(transparencySet(BOX_ID, percent))['style']['fill']['opacityPercent']).toBe(percent === null ? S_371.fallback : 100 - percent)
     }
-    // Why: the beta paint stores an opacity, judged by AT-151 (a whole percent 0..100) where alpha judged S-371.
     for (const percent of [S_371.low - 1, S_371.high + 1, 12.5]) {
       expect(refusalOf(transparencySet(BOX_ID, percent)), `percent ${percent}`).toEqual(
         expect.objectContaining({ command: 'CM-110', rule: 'AT-151' }),
@@ -887,7 +872,7 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
     }
   })
 
-  it(`CM-78 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
+  it(`CM-110 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
     for (const color of ['red', '#123456/', 'transparent', null]) {
       expect(acceptedBox(fillSet(BOX_ID, color))['style']['fill']).toEqual(fillOf(color, null))
     }
@@ -905,7 +890,7 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
     expect(refusalOf(transparencySet(missing, 2))).toEqual(expect.objectContaining({ command: 'CM-110', rule: 'AT-116' }))
   })
 
-  it(`${NO_TRANSPARENT_OUTLINE} -- CM-55 takes a transparent outline`, () => {
+  it(`${NO_TRANSPARENT_OUTLINE} -- CM-110 takes a transparent outline`, () => {
     expect(editAnnotation(document(), { type: 'editHighlightBox', highlightBoxId: BOX_ID, clear: ['/style/stroke'] }).ok).toBe(true)
   })
 
@@ -931,7 +916,6 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
     })
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
     const made = (result.document.scheduleData.highlightBoxes as unknown as readonly Record<string, any>[]).find((one) => one['id'] === OTHER_ID)
-    // Why: the beta box holds no null (MAPPING.md): a null width is S-369, S-370's transparent is the theme at opacity 0.
     expect(made?.['style']['stroke']['widthPx']).toBe(S_369.fallback)
     expect(made?.['style']['fill']).toEqual(fillOf(S_370_FALLBACK, null))
     expect(made?.['style']['fill']['opacityPercent']).toBe(0)

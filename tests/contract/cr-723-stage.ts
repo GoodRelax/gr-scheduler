@@ -51,8 +51,6 @@ const TASK_DAYS: readonly (readonly [number, string, string])[] = [
 const NAMES: Readonly<Record<number, string>> = { [ALPHA]: 'Alpha', [BRAVO]: 'Bravo', [CHARLIE]: 'Charlie', [DELTA]: 'Delta', [ECHO]: 'Echo' }
 const THEME = { type: 'theme' }
 
-// Why: the beta GRS JSON (CR-851) of cr-723-fixture's five tasks and three resources: Sato carries Alpha and Charlie,
-// Tanaka Bravo and Delta, Echo nobody, and Idle carries no task; an absent value is left out (JDG-3309).
 /** @purity semi-pure-mutable */
 export function scheduleFixture(): Loose {
   const scheduleData = templateCopy()['scheduleData'] as Loose
@@ -105,8 +103,6 @@ export const KEYS_OF: Readonly<Record<VisibilityTable, readonly string[]>> = {
   resourceListWindow: ['checkedResourceUids', 'columnFilters', 'columnSort', 'isScheduleFilteredByChecks', 'isUnassignedChecked'],
 }
 
-// Why: one reading of a table window with every value spelt out and an absent key read as its default (JDG-3309),
-// so a case compares what the table holds, not how the file leaves a default out.
 export interface TableVisibility {
   readonly isScheduleFilteredByChecks: boolean
   readonly checkedTaskUids: readonly number[]
@@ -158,7 +154,6 @@ export function openedFrom(text: string): Document {
 
 const isTaskTable = (table: VisibilityTable): boolean => table !== 'resourceListWindow'
 
-// Why: the stored window of one table (T-372): a boolean is written, an empty list and an absent sort are left out (JDG-3309).
 /** @purity pure */
 export function windowText(table: VisibilityTable, one: TableView): Loose {
   const row: Loose = { isScheduleFilteredByChecks: one.visibility.isScheduleFilteredByChecks }
@@ -204,7 +199,6 @@ export function tableViewsIn(saved: Loose): Record<string, Loose> {
 }
 
 // Spec: CM-112
-// Why: the beta carrier of setTableView's whole-view write (JDG-3267): editTableWindow sets every value the view holds and clears every list or sort it leaves empty.
 export function setTableView(table: VisibilityTable, one: TableView): DocumentCommand {
   const set = windowText(table, one)
   const lists = isTaskTable(table) ? ['checkedTaskUids', 'columnFilters', 'columnSort'] : ['checkedResourceUids', 'columnFilters', 'columnSort']

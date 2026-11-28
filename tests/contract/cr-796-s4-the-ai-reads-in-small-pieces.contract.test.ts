@@ -102,8 +102,6 @@ function wiringFor(state: State, writerName: string): AgentApiWiring {
 
 const withStamp = (document: Loose): Document => ({ ...document, documentStamp: { ...STAMP } }) as unknown as Document
 
-// Why: CR-851 -- the beta template holds no MSPDI passthrough, so each task is given one the way an MS Project file
-// gives it (JDG-3606); the whole template (1000 tasks) is the large document of the spec's measure.
 const TASK_PASSTHROUGH = { Type: '1', CalendarUID: '-1' }
 const withTaskPassthrough = (one: Loose): Loose => ({ ...one, grs: { ...(one['grs'] as Loose), passthrough: { ...TASK_PASSTHROUGH } } })
 const wholeTemplate = (): Document => {
@@ -234,8 +232,6 @@ describe('AM-3 readDocument(includePassthrough, taskUids) -- the passthrough fie
     expect(hasKeyDeep((read.scheduleData.tasks ?? [])[0], CARRY_KEYS)).toBe(true)
   })
 
-  // Why: AM-3 gives 84% for a document opened from MS Project XML; the GRS startup template holds few passthrough fields,
-  // so no size ratio is asserted here -- only that no passthrough key remains and the text is strictly shorter.
   it('without the passthrough fields the text is shorter than with them and no passthrough key remains (AM-3)', () => {
     const reader = readerOf(stateOf(wholeTemplate()))
     const without = JSON.stringify(reader.readDocument(false))
@@ -261,8 +257,6 @@ describe('AM-3 readDocument(false, taskUids) -- the groups that belong to a task
 
   const uidsIn = (rows: unknown, key: string): number[] => (rows as readonly Loose[]).map((one) => one[key] as number)
 
-  // Why: CR-851 -- a task's style, task group and import origin are its own grs members now (JDG-3384, JDG-3614, JDG-3710),
-  // so they come and go with the task row.
   it('keeps only task 102 in tasks, assignments and baselineTasks, with its style, task group and import origin', () => {
     const read = readerOf(build()).readDocument(false, [102])
     const schedule = read.scheduleData as unknown as Loose
@@ -412,7 +406,7 @@ describe('AM-25 readSearchRows(word, followScreenFiltersAndSort) -- true applies
     expect(uidsOf(reader.readSearchRows(''))).toEqual([201, 203, 204])
   })
 
-  it('S-562: a text column filter (SQ-1 taskName hiding "Bravo") drops that row under true only', () => {
+  it('T-372: a text column filter (SQ-1 taskName hiding "Bravo") drops that row under true only', () => {
     const reader = readerOf(searchState({ columnFilters: [filter('taskName', ['Bravo'])] }))
     expect(uidsOf(reader.readSearchRows('', true))).toEqual([201, 203, 204])
     expect(uidsOf(reader.readSearchRows('', false))).toEqual([201, 202, 203, 204])
@@ -437,13 +431,13 @@ describe('AM-25 readSearchRows(word, followScreenFiltersAndSort) -- true applies
     expect(uidsOf(reader.readSearchRows('', true))).toEqual([203, 204])
   })
 
-  it('S-563: a sort (SQ-11 percentComplete descending) reorders the rows under true only', () => {
+  it('T-372: a sort (SQ-11 percentComplete descending) reorders the rows under true only', () => {
     const reader = readerOf(searchState({ columnSort: { column: 'percentComplete', direction: 'descending' } }))
     expect(uidsOf(reader.readSearchRows('', true))).toEqual([203, 201, 204, 202])
     expect(uidsOf(reader.readSearchRows('', false))).toEqual([201, 202, 203, 204])
   })
 
-  it('S-563: a sort (SQ-11 ascending) is the reverse of the descending one', () => {
+  it('T-372: a sort (SQ-11 ascending) is the reverse of the descending one', () => {
     const reader = readerOf(searchState({ columnSort: { column: 'percentComplete', direction: 'ascending' } }))
     expect(uidsOf(reader.readSearchRows('', true))).toEqual([202, 204, 201, 203])
   })

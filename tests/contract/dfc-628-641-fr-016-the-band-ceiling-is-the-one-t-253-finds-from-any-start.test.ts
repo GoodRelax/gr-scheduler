@@ -23,7 +23,6 @@ const LADDER_STEP = settingNumber('S-238')
 const TOLERANCE = settingNumber('S-239')
 
 // Spec: S-76
-// Why: a stored beta ratio is 1 or more (verticalZoom.ratio minimum), so a zoom that starts from a document starts there or above.
 const STORED_RATIO_FLOOR = SETTINGS_BOUNDS['verticalZoom.ratio']?.min as number
 
 const STACKED_TASKS = 24

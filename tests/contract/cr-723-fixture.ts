@@ -16,7 +16,6 @@ export const IDLE = 2003
 export const GROUP = '5c000000-0000-4000-8000-000000007230'
 
 // Why: the system cases scroll to a day clear of the palette so every figure is on the screen.
-// Why: alpha zoomX 6 is dayWidthPx 3.75 x 6 (JDG-3292); the alpha scroll keys are the fixed scrollPosition (JDG-3705).
 export const SCROLLED_CLEAR_OF_THE_PALETTE: Loose = {
   dayWidthPx: 22.5,
   scrollPosition: {
@@ -44,8 +43,6 @@ export function templateCopy(): Loose {
 
 const THEME = { type: 'theme' }
 
-// Why: Sato carries Alpha and Charlie, Tanaka Bravo and Delta, Echo nobody, and Idle carries no task; the beta GRS JSON
-// (CR-851) leaves an absent value out (JDG-3309) and each task names its task group in grs.taskGroupId.
 /** @purity semi-pure-mutable */
 export function scheduleFixture(): Loose {
   const scheduleData = templateCopy()['scheduleData'] as Loose

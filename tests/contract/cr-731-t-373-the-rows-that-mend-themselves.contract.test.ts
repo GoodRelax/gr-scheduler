@@ -196,7 +196,6 @@ describe('the other machine rows -- FA-2, FA-8, FA-10, FA-12, FA-26 mend the fin
   it('FA-2: the self dependency is removed and the task keeps its plan', () => {
     const before = SELF_DEPENDENT()
     const next = mended(before)
-    // Why: beta writes no empty list -- a task with no line left holds no predecessorLinks key.
     expect(taskIn(next, 1)['predecessorLinks']).toBeUndefined()
     expect(taskIn(next, 1)['start']).toEqual(taskIn(before, 1)['start'])
   })

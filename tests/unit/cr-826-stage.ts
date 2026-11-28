@@ -19,7 +19,6 @@ export const STATUS = F(5, 21)
 export const FS = 1
 export const after = (uid: number): Loose => ({ predecessorUid: uid, type: FS, linkLag: 0, lagFormat: 7 })
 
-// Why: a beta task group id is a UUID (CR-851, $defs/Uuid); the alpha stage named its rows r0, r1 and a0.
 export const R0 = '82600000-0000-4000-8000-000000000000'
 export const R1 = '82600000-0000-4000-8000-000000000001'
 export const A0 = '82600000-0000-4000-8000-0000000000a0'
@@ -38,7 +37,6 @@ export function documentOf(rows: readonly Row[]): Document {
   raw.scheduleData.project.statusDate = STATUS
   raw.scheduleData.highestIssuedUid = 1000
   raw.documentSettings.delayDiagnosisSettings = { parentTaskProgressToleranceWorkingDays: WIDE_TOLERANCE }
-  // Why: a beta Task names its task group itself (grs.taskGroupId, CR-851).
   raw.scheduleData.tasks = rows.flatMap((row) =>
     row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: row.id } })),
   )
@@ -116,7 +114,6 @@ export const parentDocument = (withCause: boolean): Document =>
           name: 'Not due parent',
           start: S(6, 1),
           finish: F(6, 30),
-          // Why: a beta list is never written empty (JDG-3616): no cause, no predecessorLinks.
           ...(withCause ? { predecessorLinks: [after(ROOT_CAUSE)] } : {}),
         }),
       ],

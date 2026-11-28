@@ -54,7 +54,6 @@ const rowId = (index: number): string => TASK_GROUPS[index] as string
 
 const SEL = 1
 const OUT = 2
-// Why: a beta box id is a UUID (beta $defs/Uuid).
 const HIGHLIGHT_ID = '20300000-0000-4000-8000-0000000000a1'
 const COMMENT_ID = '20300000-0000-4000-8000-0000000000a2'
 
@@ -98,7 +97,6 @@ function fixtureDocument(at: Layout): Document {
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: the beta day width is 3.75 px (S-525's default) times the alpha zoomX.
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
     },
     scheduleData: {

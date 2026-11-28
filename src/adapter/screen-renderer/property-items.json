@@ -188,7 +188,7 @@
   {
    "specTableRowId": "PR-17",
    "columns": [
-    "milestoneGlyph"
+    "grs.style.milestoneShape"
    ],
    "inputKinds": [
     "選択"
@@ -201,8 +201,8 @@
   {
    "specTableRowId": "PR-14",
    "columns": [
-    "fadeInDays",
-    "fadeOutDays"
+    "grs.startSlopeCalendarDays",
+    "grs.finishSlopeCalendarDays"
    ],
    "inputKinds": [
     "数値",
@@ -268,7 +268,7 @@
   {
    "specTableRowId": "PR-40",
    "columns": [
-    "strokeWidthPx"
+    "grs.style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -281,7 +281,7 @@
   {
    "specTableRowId": "PR-39",
    "columns": [
-    "strokeColor"
+    "grs.style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -294,7 +294,7 @@
   {
    "specTableRowId": "PR-12",
    "columns": [
-    "fillColor"
+    "grs.style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -333,7 +333,7 @@
   {
    "specTableRowId": "PR-33",
    "columns": [
-    "editPermission"
+    "allowedEditorGroupName"
    ],
    "inputKinds": [
     "文字"
@@ -346,7 +346,7 @@
   {
    "specTableRowId": "PR-19",
    "columns": [
-    "color"
+    "style.color"
    ],
    "inputKinds": [
     "色"
@@ -372,7 +372,7 @@
   {
    "specTableRowId": "PR-50",
    "columns": [
-    "fontSizePx"
+    "style.font.sizePx"
    ],
    "inputKinds": [
     "数値"
@@ -398,7 +398,7 @@
   {
    "specTableRowId": "PR-26",
    "columns": [
-    "strokeWidthPx"
+    "style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -411,7 +411,7 @@
   {
    "specTableRowId": "PR-28",
    "columns": [
-    "strokeColor"
+    "style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -424,7 +424,7 @@
   {
    "specTableRowId": "PR-45",
    "columns": [
-    "fillColor"
+    "style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -437,7 +437,7 @@
   {
    "specTableRowId": "PR-27",
    "columns": [
-    "fillOpacityPercent"
+    "style.fill.opacityPercent"
    ],
    "inputKinds": [
     "数値"
@@ -450,7 +450,7 @@
   {
    "specTableRowId": "PR-46",
    "columns": [
-    "textColor"
+    "style.font.color"
    ],
    "inputKinds": [
     "色"
@@ -476,7 +476,7 @@
   {
    "specTableRowId": "PR-23",
    "columns": [
-    "strokeWidthPx"
+    "style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -489,7 +489,7 @@
   {
    "specTableRowId": "PR-22",
    "columns": [
-    "strokeColor"
+    "style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -502,7 +502,7 @@
   {
    "specTableRowId": "PR-25",
    "columns": [
-    "fillColor"
+    "style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -515,7 +515,7 @@
   {
    "specTableRowId": "PR-24",
    "columns": [
-    "fillOpacityPercent"
+    "style.fill.opacityPercent"
    ],
    "inputKinds": [
     "数値"
@@ -528,13 +528,13 @@
   {
    "specTableRowId": "PR-41",
    "columns": [
-    "linkType"
+    "type"
    ],
    "inputKinds": [
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "shownFor": null,
    "oneInput": false
   },
@@ -547,7 +547,7 @@
     "数値"
    ],
    "isReadOnly": false,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "shownFor": null,
    "oneInput": false
   },
@@ -560,7 +560,7 @@
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "shownFor": null,
    "oneInput": false
   },
@@ -573,7 +573,7 @@
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "shownFor": null,
    "oneInput": false
   }

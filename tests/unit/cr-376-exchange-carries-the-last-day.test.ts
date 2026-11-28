@@ -199,5 +199,4 @@ describe('FR-011 import: Stop is read as stop; without Stop, ActualDuration plac
   })
 })
 
-// Why: retired by JDG-3306 / JDG-1691 (CR-851): beta reads no older GRS JSON version, so an actualDuration-only document has no beta carrier.
 

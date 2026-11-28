@@ -93,7 +93,11 @@ type TypedLagUnit = 'd' | 'h' | 'm'
 
 type LagDisplayUnit = Extract<Lag, { readonly type: 'duration' }>['displayUnit']
 
-const DISPLAY_UNIT_OF_LETTER: Readonly<Record<TypedLagUnit, LagDisplayUnit>> = { d: 'day', h: 'hour', m: 'minute' }
+const LETTER_OF_DISPLAY_UNIT: Readonly<Record<LagDisplayUnit, TypedLagUnit>> = { day: 'd', hour: 'h', minute: 'm' }
+
+const DISPLAY_UNIT_OF_LETTER = Object.fromEntries(
+  Object.entries(LETTER_OF_DISPLAY_UNIT).map(([unit, letter]) => [letter, unit]),
+) as Readonly<Record<TypedLagUnit, LagDisplayUnit>>
 
 type Lag = Extract<DocumentCommand, { readonly type: 'setDependencyLag' }>['lag']
 
@@ -303,10 +307,10 @@ function commandFromPlanDate(project: Project, task: Task, column: 'start' | 'fi
 }
 
 // Spec: CM-105, AT-40, AT-41
-// Why: the panel's fade rows (alpha column names) write the slopes of grs (fadeInDays / fadeOutDays renamed); empty clears.
+// Why: the panel's slope fields are the beta columns grs.startSlopeCalendarDays / grs.finishSlopeCalendarDays; empty clears.
 const SLOPE_OF_COLUMN: Readonly<Record<string, 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'>> = {
-  fadeInDays: 'startSlopeCalendarDays',
-  fadeOutDays: 'finishSlopeCalendarDays',
+  'grs.startSlopeCalendarDays': 'startSlopeCalendarDays',
+  'grs.finishSlopeCalendarDays': 'finishSlopeCalendarDays',
 }
 
 /** @purity pure */
@@ -391,15 +395,15 @@ function commandFromVisualColumn(
   const style = task.grs.style
 
   switch (column) {
-    case 'milestoneGlyph': {
+    case 'grs.style.milestoneShape': {
       const held = settledText(text)
       const glyph = held === null ? null : milestoneGlyphOf(held)
       return glyph === null ? [] : [{ type: 'editTaskStyle', taskUid: uid, set: { milestoneShape: glyph } }]
     }
-    case 'strokeColor':
-    case 'fillColor':
-      return commandsFromStyleColor(style, uid, column === 'strokeColor', text, dark)
-    case 'strokeWidthPx': {
+    case 'grs.style.stroke.color':
+    case 'grs.style.fill.color':
+      return commandsFromStyleColor(style, uid, column === 'grs.style.stroke.color', text, dark)
+    case 'grs.style.stroke.widthPx': {
       const strokeWidthPx = settledNumber(text)
       if (strokeWidthPx === undefined) return []
       const widthPx = strokeWidthPx ?? strokeWith(undefined, {}).widthPx
@@ -428,7 +432,7 @@ function commandFromGroupColumn(
           : { type: 'editTaskGroup', taskGroupId, set: { name } },
       ]
     }
-    case 'color':
+    case 'style.color':
       return colorCommandsOf(text, group.style?.color, dark, (color) => ({ type: 'editTaskGroup', taskGroupId, set: { style: { color } } }), {
         type: 'editTaskGroup',
         taskGroupId,
@@ -482,17 +486,17 @@ function commandFromHighlightBoxColumn(
   switch (column) {
     case 'id':
       return [{ type: 'bringHighlightBoxToFront', highlightBoxId: id }]
-    case 'strokeColor':
+    case 'style.stroke.color':
       return colorCommandsOf(text, stroke?.color, dark, (color) => edit({ stroke: strokeWith(stroke, { color }) }), {
         type: 'editHighlightBox',
         highlightBoxId: id,
         clear: ['/style/stroke'],
       })
-    case 'fillColor':
+    case 'style.fill.color':
       return colorCommandsOf(text, fill.color, dark, (color) => edit({ fill: paintWithColor(fill, color) }), null)
-    case 'strokeWidthPx':
+    case 'style.stroke.widthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
-    case 'fillOpacityPercent':
+    case 'style.fill.opacityPercent':
       return number === undefined ? [] : [edit({ fill: paintWithOpacity(fill, number) })]
     default:
       return []
@@ -540,17 +544,17 @@ function commandFromCommentBoxStyle(
 ): readonly DocumentCommand[] {
   const { text, number, dark } = typed
   switch (column) {
-    case 'strokeColor':
+    case 'style.stroke.color':
       return colorCommandsOf(text, style.stroke?.color, dark, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
-    case 'fillColor':
+    case 'style.fill.color':
       return colorCommandsOf(text, style.fill.color, dark, (color) => edit({ fill: paintWithColor(style.fill, color) }), null)
-    case 'textColor':
+    case 'style.font.color':
       return colorCommandsOf(text, style.font.color, dark, (color) => edit({ font: { color } }), null)
-    case 'strokeWidthPx':
+    case 'style.stroke.widthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(style.stroke, { widthPx: number }) })]
-    case 'fillOpacityPercent':
+    case 'style.fill.opacityPercent':
       return number === undefined ? [] : [edit({ fill: paintWithOpacity(style.fill, number) })]
-    case 'fontSizePx':
+    case 'style.font.sizePx':
       return number === undefined ? [] : [edit({ font: { sizePx: number } })]
     default:
       return []

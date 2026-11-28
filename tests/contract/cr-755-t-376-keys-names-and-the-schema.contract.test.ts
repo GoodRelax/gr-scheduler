@@ -263,9 +263,6 @@ type Json = Record<string, any>
 const FIXTURE_TEXT = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'measuring-document.json'), 'utf8')
 const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersionUtc'] as string
 
-// Why: the beta document holds an offset where alpha held a T-376 key (: the UTC prefix is dropped); a display clock
-// names its zone name type (MAPPING displayTimeZones: " DST" is the daylight name). The base and the view base hold a
-// standard offset only, so a daylight key there is written with its daylight name type, which they do not take.
 const DAYLIGHT_SUFFIX = ' DST'
 const offsetOfKey = (key: string): string => key.replace(/^UTC/, '').replace(new RegExp(`${DAYLIGHT_SUFFIX}$`), '')
 const isDaylightKey = (key: string): boolean => key.endsWith(DAYLIGHT_SUFFIX)
@@ -307,7 +304,6 @@ describe(`the GRS JSON schema -- ${FR_156_STANDARD_BASE}`, () => {
     expect(clockOffsets('daylight')).toEqual(ALL_KEYS.filter(isDaylightKey).map(offsetOfKey))
   })
 
-  // Why: the frozen beta schema is the authority on these words (JDG-3807): $defs/StandardUtcOffset and the clock offset.
   it('the descriptions tell a schema-only writer: a standard-time offset, no daylight saving by season, a clock offset read all year', () => {
     expect(refOf(dataZone['properties']['utcOffset'])['description']).toBe('GRS uses the offset all year and never adds daylight saving time.')
     expect(refOf(settings['viewTimeZone']['properties']['utcOffset'])['description']).toBe('GRS uses the offset all year and never adds daylight saving time.')

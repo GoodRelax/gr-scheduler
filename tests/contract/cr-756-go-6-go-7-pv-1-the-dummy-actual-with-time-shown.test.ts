@@ -82,7 +82,6 @@ const begun = (
 const pressed = (isTimeOfDayVisible: boolean, snapMinutes: number | undefined, uid: number = TIMED_UID): Task =>
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
-    // Why: no remembered actual is an absent removedActual (JDG-3309).
     snapMinutes === undefined
       ? { type: 'cycleTaskProgressStatus', taskUid: uid }
       : { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes },

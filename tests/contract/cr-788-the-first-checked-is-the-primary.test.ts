@@ -216,7 +216,6 @@ function currentDocument(): Document {
   const parsed = JSON.parse(
     readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
   ) as { scheduleData: Record<string, unknown> }
-  // Why: the source format is a ScheduleData key in beta (MAPPING /$defs/Project/sourceFormat).
   parsed.scheduleData['sourceFormat'] ??= 'grs'
   const read = documentFromJson(JSON.stringify(parsed))
   if (!read.ok) throw new Error('the bundled template was refused')
@@ -230,8 +229,6 @@ describe(`AS-13 -- ${AS_13_MSPDI}`, () => {
   function withOrder(document: Document, taskUid: number, people: readonly number[]): Document {
     const others = (document.scheduleData.assignments ?? []).filter((one) => one.taskUid !== taskUid)
     const mark = document.scheduleData.highestIssuedUid ?? 0
-    // Why: the first seat takes the higher uid, so the written order differs from the uid order; a beta row holds no
-    // empty passthrough (JDG-3616).
     const seats = people.map((resourceUid, at) => ({ uid: mark + people.length - at, taskUid, resourceUid }))
     return {
       ...document,

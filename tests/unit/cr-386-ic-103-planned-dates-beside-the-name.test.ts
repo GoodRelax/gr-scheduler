@@ -67,8 +67,6 @@ describe('CR-386 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// Why: the beta keeps the shown-element flags under scheduleCanvasElements (S-232, S-227, S-62); a key here is
-// the dotted path table T-202 prints.
 const PLAN_DATES_KEY = 'scheduleCanvasElements.isPlanDatesVisible'
 const PLAN_VISIBLE_KEY = 'scheduleCanvasElements.isPlanBarVisible'
 const DEPENDENCY_KEY = 'scheduleCanvasElements.isDependencyLineVisible'
@@ -150,7 +148,6 @@ const SAME_YEAR: readonly Planned[] = [ALPHA, BETA, GAMMA, NAMELESS, NARROW]
 // Why: an end is written at the day's close (WT-2, WT-4); a date alone or 00:00 is read by FR-054 as the day before (RV-1, RV-6).
 const endOf = (date: string): string => `${date}T17:00:00`
 
-// Why: a date alone is that day's 00:00 (MAPPING R3).
 const atDayStart = (date: string): string => `${date}T00:00:00`
 
 const rowIdOf = (uid: number): string => `0000000${uid}-0000-4000-8000-00000000000${uid}`
@@ -183,8 +180,6 @@ const nested = (flat: Readonly<Record<string, unknown>>, into: Record<string, un
   return out
 }
 
-// Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at:
-// the alpha zoomX PX_PER_DAY_AT_1X / S-1 at the S-75 day of zoomX 1 (JDG-3292).
 const DAY_WIDTH = (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x)
 
 function fixtureDocument(planned: readonly Planned[], settings: Readonly<Record<string, unknown>>): Document {

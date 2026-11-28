@@ -217,7 +217,6 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     const after = applied(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { workingTimes: NEW_SET }).document
     for (const dayType of [SATURDAY, SUNDAY]) {
       expect(weekDayIn(after, dayType).dayWorking).toBe(false)
-      // Why: beta leaves an empty list out (JDG-3616): a day with no spans holds no workingTimes.
       expect(weekDayIn(after, dayType).workingTimes).toBeUndefined()
     }
   })
@@ -239,7 +238,6 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     const workingAdded = exceptionOf(2, JAN_FRIDAY, JAN_FRIDAY, true)
     const restingAdded = exceptionOf(3, JAN_WEDNESDAY, JAN_WEDNESDAY, false)
     const after = applied(before, { workingTimes: NEW_SET, exceptions: [held, workingAdded, restingAdded] }).document
-    // Why: beta has no ordinal; exceptionOf names each exception by the number it was given.
     const exceptions = (after.scheduleData.calendars ?? [])[0]?.exceptions ?? []
     expect(pairsOf(exceptions.find((one) => one.name === workingAdded.name)?.workingTimes ?? [])).toEqual(NEW_PAIRS)
     expect(exceptions.find((one) => one.name === restingAdded.name)?.workingTimes ?? []).toEqual([])
@@ -255,7 +253,6 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
 
   it('makes the calendar first when the document has none, and writes the set to its working weekdays', () => {
     const object = documentObject({ tasks: [taskRow(1, {})], project: { calendarUid: null } })
-    // Why: beta writes no empty list (JDG-3616): a document with no calendar leaves calendars out.
     delete object['scheduleData']['calendars']
     const after = applied(object as unknown as Document, { workingTimes: NEW_SET }).document
     const calendar = (after.scheduleData.calendars ?? [])[0]
@@ -338,7 +335,6 @@ describe('FR-012: a calendar edit counts the stored completion again from the in
   })
 })
 
-// Why: an absent minutesPerDay is left out in the beta (JDG-3309), not written null.
 function projectOf(minutesPerDay: number | null): Project {
   const { minutesPerDay: _held, ...project } = asDocument().scheduleData.project ?? {}
   return minutesPerDay === null ? project : { ...project, minutesPerDay }

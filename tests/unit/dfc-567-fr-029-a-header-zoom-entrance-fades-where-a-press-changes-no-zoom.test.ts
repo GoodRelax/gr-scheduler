@@ -109,8 +109,6 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-// Why: the beta stores zoomX as dayWidthPx (the default day width at zoom 1, MAPPING.md zoomX), zoomY as verticalZoom.ratio
-// Why: and displayScale as displayScaleRatio, which beta S-234 holds as the ratio itself (1 is plain, no percent).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 function bench(settings: Record<string, unknown> = {}): ShellBench {
@@ -126,8 +124,6 @@ function bench(settings: Record<string, unknown> = {}): ShellBench {
   return built
 }
 
-// Why: the frozen beta schema caps the day width (documentSettings.dayWidthPx maximum, JDG-3807); zoomX is that width
-// over the day width at zoom 1, so the schema maximum is a zoomX ceiling of its own beside the FR-016 one.
 const BETA_SCHEMA = JSON.parse(readRepoFile(join(process.cwd(), 'studies', '76-grs-json-beta-shape', 'terms', 'grs-json-beta.schema.json'), 'utf8')) as {
   readonly properties: { readonly documentSettings: { readonly properties: { readonly dayWidthPx: { readonly maximum: number } } } }
 }
@@ -137,8 +133,6 @@ const zoomXOf = (built: ShellBench): number => (built.loop.document().documentSe
 
 const verticalRatioOf = (built: ShellBench): number => built.loop.document().documentSettings?.verticalZoom?.ratio ?? 1
 
-// Why: the alpha zoomY held the ratio and, below 1, the group level of detail; the beta verticalZoom holds both
-// (ratio and automaticallyShownDepth), so a vertical step that changes either is a zoom change.
 const zoomOf = (built: ShellBench, axis: Axis): number | string =>
   axis === 'zoomX' ? zoomXOf(built) : JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? {})
 
@@ -229,8 +223,6 @@ describe('DFC-567 part 3 -- the ends the walks stop at are the ends the manuscri
     expect(zoomXOf(built), FR_016_ZOOM_X_CEILING).toBeCloseTo(Math.min(width / (S_229 * S_1 * ratio), SCHEMA_ZOOM_X_CEILING), 6)
   })
 
-  // Why: the beta ratio floor is 1 and below it the shown depth lowers to 1 (CR-851:130, JDG-3666): the lower end is
-  // ratio 1 at automaticallyShownDepth 1.
   it('IC-14 stops inside the T-262 ZE-1 lower end: (1) the ratio is on its floor 1 at depth 1 and (2) the task groups drawn are those drawn there', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[2]!)

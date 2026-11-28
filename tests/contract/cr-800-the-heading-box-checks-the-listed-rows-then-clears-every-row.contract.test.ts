@@ -43,7 +43,6 @@ import { ALPHA, BRAVO, CHARLIE, DELTA, ECHO, IDLE, SATO, TANAKA, documentText } 
 import { specTable, unbroken } from './spec-table'
 
 type Loose = Record<string, unknown>
-// Why: the beta table window is flat -- its check columns sit beside columnFilters and columnSort.
 type TableName = 'searchWindow' | 'delayDiagnosisReportWindow' | 'resourceListWindow'
 type Visibility = TableView
 type Key = number | 'unassigned'
@@ -160,9 +159,7 @@ const CHECK_KEYS = ['checkedTaskUids', 'checkedResourceUids', 'isUnassignedCheck
 const fieldOf = (view: Visibility, key: string): unknown => (view as Loose)[key]
 const taskUidsOf = (view: Visibility): readonly number[] => (fieldOf(view, 'checkedTaskUids') as readonly number[] | undefined) ?? []
 const resourceUidsOf = (view: Visibility): readonly number[] => (fieldOf(view, 'checkedResourceUids') as readonly number[] | undefined) ?? []
-// Why: a beta view leaves out a false isUnassignedChecked, which reads as its schema default false (SCH ResourceTableWindow).
 const unassignedCheckedOf = (view: Visibility): unknown => fieldOf(view, 'isUnassignedChecked') ?? false
-// Why: the check columns of a view apart from the rest, as the alpha view held them in visibility.
 const checksAndRest = (view: Visibility): readonly [Loose, Loose] => {
   const checks: Loose = {}
   const rest: Loose = { ...(view as Loose) }
@@ -518,7 +515,6 @@ describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
     const all = LIST_PROBE.visibilityOf(listed)
     const after = headingPress(LIST_PROBE, { ...all, isUnassignedChecked: true }, LIST_PROBE.narrowWord, false)
     expect(unassignedCheckedOf(after)).toBe(false)
-    // Why: an empty list is not written in beta (MAPPING.md R1), so no list and an empty list both say no row is checked.
     expect(resourceUidsOf(after)).toEqual([])
   })
 

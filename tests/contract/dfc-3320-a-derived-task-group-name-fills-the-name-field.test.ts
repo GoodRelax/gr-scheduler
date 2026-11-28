@@ -12,7 +12,6 @@ const TASK_NAME = 'Design phase'
 
 // Why: the stage helper gives the task group a name; these cases set its name and derivation by hand.
 const documentOf = (name: string | null, derivedFromTaskUid: number | null): Document => {
-  // Why: beta (CR-851) writes no null (JDG-3309); derivedFromTaskUid is representativeTaskUid, order is siblingIndex,
   // Why: treeState 'auto' is the default showMode 'automatic' (left out), and a task names its group in grs.taskGroupId.
   const built = taskGroupDocument([{ id: GROUP_ID, parentId: null }], {}, {
     tasks: [taskOf(TASK_UID, { name: TASK_NAME, grs: { taskGroupId: GROUP_ID } })],
@@ -31,7 +30,6 @@ const documentOf = (name: string | null, derivedFromTaskUid: number | null): Doc
 const nameFieldOf = (document: Document) => fieldOf(panelOf(document, null, [GROUP_ID]), NAME_ROW)
 
 describe('DFC-3320 -- FR-058 / AT-53 / AT-54 / MK-13: the task group name field holds the name the task group shows', () => {
-  // Why: retired by JDG-3315 (CR-851): a task group's name is copied once and never follows its representative task (task-group-names.ts:9).
 
   it('FR-058 / AT-53: a given name wins over the derivation', () => {
     const field = nameFieldOf(documentOf('Manual', TASK_UID))

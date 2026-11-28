@@ -155,7 +155,6 @@ const SECOND_GROUP: Loose = {
 const FIRST_GROUP_ID = FIRST_GROUP['id'] as string
 const SECOND_GROUP_ID = SECOND_GROUP['id'] as string
 
-// Why: beta writes no empty list (R1), so the template's resources and assignments are left out rather than emptied.
 const SMALL_SCHEDULE: Loose = {
   ...Object.fromEntries(Object.entries(templateSchedule).filter(([key]) => key !== 'resources' && key !== 'assignments')),
   tasks: [
@@ -169,14 +168,11 @@ const STARTING_STAMP = {
   scheduleDataUpdatedAt: '2026-08-19T10:00:00Z',
   lastEditedBy: { type: 'user', name: 'a person at the keyboard' },
   documentUpdatedAt: '2026-08-19T10:00:00Z',
-  // Why: beta writes no null; a saved instant keeps the fourth field DR-4 names present (AT-140).
   fileSavedAt: '2026-08-19T09:00:00Z',
 } as const
 
 const SJ_2_NO_STEP = '`SJ-2` で `treeState` の値が 1 つも変わらないとき、`GRS` は、取り消しの段を積まないこと。'
 
-// Why: beta showMode speaks of the group itself; a group already shown is one a jump does not open (T-328: only
-// an automatic or hidden reveal target moves to shown on taskGroupRevealAsked).
 const OPEN_SCHEDULE: Loose = {
   ...SMALL_SCHEDULE,
   taskGroups: [
@@ -185,7 +181,6 @@ const OPEN_SCHEDULE: Loose = {
   ],
 }
 
-// Why: beta writes no empty list (R1), so an empty schedule leaves tasks and taskGroups out.
 const EMPTY_SCHEDULE: Loose = Object.fromEntries(
   Object.entries(SMALL_SCHEDULE).filter(([key]) => key !== 'tasks' && key !== 'taskGroups'),
 )
@@ -233,7 +228,6 @@ function frameOf(document: Document): FrameSnapshot {
   return { layout, geometry, regions }
 }
 
-// Why: S-77 and S-78 are the leftEdgeDay and topEdgeTaskGroupId of scrollPosition now (JDG-3705); absent reads as null.
 function placeOf(document: Document): { readonly scrollDate: unknown; readonly scrollTaskGroupId: unknown } {
   const position = document.documentSettings?.scrollPosition
   return {
@@ -596,7 +590,6 @@ describe('AM-1 / AM-2 -- the two versions', () => {
   it('AM-1 is the date-time of JDG-2741 -- the tripwire rule 06 asks PND-60 to leave behind', () => {
     // Why: no table states the starting value, so this case is the tripwire that falls over when
     // the pending decision is settled the other way.
-    // Why: CR-851 raised the version with the beta call shapes (the history of CR-822's case holds both dates).
     expect(bench().api.agentApiVersionUtc).toBe('2026-11-26T23:10:19Z')
   })
 
@@ -968,8 +961,6 @@ describe('AG-9a / NT-1 -- what a refusal carries', () => {
 
     expect((refusal.commandRefusals ?? []).length).toBeGreaterThan(0)
     for (const each of refusal.commandRefusals ?? []) {
-      // Why: a refusal that names the command type can be traced back to table T-108; the reason
-      // stands for the rule (AV-22).
       expect(each.commandType).toBe(BAD_RENAME.type)
       expect(each.reason.length).toBeGreaterThan(0)
       expect(each.message.length).toBeGreaterThan(0)

@@ -113,7 +113,6 @@ describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 
 
   it('the T-108 name list that the test reads is long enough to mean something and has no repeat', () => {
     const names = commandNamesOfT108()
-    // Why: CR-851 folded the 93 alpha commands into the beta edit commands (JDG-3267), so the bound is under the beta count.
     expect(names.length).toBeGreaterThan(40)
     expect(new Set(names).size).toBe(names.length)
   })
@@ -130,8 +129,6 @@ describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 
 describe('CR-796 s2 -- grs-commands.schema.json, the printed shape of every command (table T-108)', () => {
   const path = join(SPEC, '_source', 'grs-commands.schema.json')
 
-  // Why: CR-851 -- the beta values discriminate by `type` too (a Color, a scroll place), so a command branch is a
-  // member of the top-level oneOf (its $ref into $defs) whose properties.type is a const.
   const branchesOf = (node: unknown): Json[] => {
     if (!isObject(node)) return []
     const defs = (node['$defs'] ?? {}) as Json
@@ -314,7 +311,6 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
     return { wiring, read: () => state.document }
   }
 
-  // Why: CR-851 -- an absent window or value is the default (JDG-3309): the filter is off and nothing is checked.
   const searchPanelOf = (document: Document): Json =>
     ((((document as unknown as Json)['documentSettings'] as Json | undefined)?.['tableWindows'] as Json | undefined)?.['searchWindow'] ?? {}) as Json
   const isFilterOnIn = (document: Document): unknown => searchPanelOf(document)['isScheduleFilteredByChecks'] ?? false

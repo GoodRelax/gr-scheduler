@@ -98,7 +98,6 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-// Why: the defaults are printed with dotted keys (settings.json); nested here into the stored shape.
 const DEFAULTS: Record<string, unknown> = (() => {
   const out: Record<string, any> = {}
   for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
@@ -110,12 +109,8 @@ const DEFAULTS: Record<string, unknown> = (() => {
   return out
 })()
 
-// Why: the beta document stores no ruler font: GRS derives it from the font size preset (JDG-3294); at the default
-// display scale ratio 1 the drawn size is the stored one.
 const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(DEFAULTS as DocumentSettings))
 
-// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and the drawn pxPerDay is dayWidthPx * ratio, so the
-// ratio cancels (the beta stores the day width itself, JDG-3292).
 const dayWidthFor = (judged: number): number => (judged * RULER_FONT) / S_8
 
 interface Scene {
@@ -128,8 +123,6 @@ function fixtureDocument(scene: Scene): Document {
   const data = template['scheduleData'] as Record<string, unknown>
   const settings = template['documentSettings'] as Record<string, unknown>
   const { statusDate: _statusDate, ...project } = data['project'] as Record<string, unknown>
-  // Why: the beta document (CR-851): no task and no empty list is written (JDG-3309, JDG-3616); a null colour of a task
-  // group is the theme band (MAPPING TaskGroup color); the scroll place is fixed at 14 October plus a quarter day.
   return {
     '$schema': template['$schema'],
     schemaVersionUtc: template['schemaVersionUtc'],
@@ -282,7 +275,6 @@ const groupBY = (loop: FrameLoop): number => {
   return found.y + found.height / 2
 }
 
-// Why: a beta createTask names its shape as taskShape (a bar) or milestoneShape (a milestone) (JDG-3311).
 interface Created {
   readonly taskShape?: string
   readonly milestoneShape?: string

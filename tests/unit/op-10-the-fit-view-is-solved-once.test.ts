@@ -129,8 +129,6 @@ const SPANS: readonly (readonly [string, string])[] = [
 
 const LAST_DAY_OF_A_LONGER_DOCUMENT = '2027-09-30T17:00:00'
 
-// Why: the beta document (CR-851): each Task names its task group (grs.taskGroupId, JDG-3614), no null is written
-// (JDG-3309), and "no view place" is scrollPosition automatic (OP-10, JDG-3302).
 function documentWithNoViewPlace(lastFinish: string | null = null): Loose {
   const task = (uid: number, start: string, finish: string): Loose => ({
     uid,
@@ -252,7 +250,6 @@ interface Bench {
 const dayTextOf = (day: Loose | null): string =>
   day === null ? 'no day' : `${String(day.year)}-${String(day.month)}-${String(day.day)}`
 
-// Why: beta keys (MAPPING.md zoomX, zoomY, scrollDate, scrollTaskGroupId); an automatic place holds no day nor group.
 const viewPlaceOf = (settings: Loose): ViewPlace => ({
   dayWidthPx: settings.dayWidthPx as number,
   verticalZoomRatio: settings.verticalZoom?.ratio as number,

@@ -316,8 +316,6 @@ interface TaskGroupArea {
 }
 
 // Spec: FR-051, GR-21
-// Why: Scrollbars take their room from the Task Group Lanes (FR-051), so the vertical one spans exactly the
-// Task Group Lanes's height, and the horizontal one starts where nothing of the schedule may be drawn.
 /** @purity semi-pure-mutable */
 async function taskGroupAreaOf(page: Page): Promise<TaskGroupArea> {
   return page.evaluate((selector: string) => {

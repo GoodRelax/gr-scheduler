@@ -347,7 +347,6 @@ describe('every row of T-400 is used by a member, and every type a member names 
 describe('AV-4: the reasons a refusal carries, and what the relay returns of them', () => {
   const printed = quotedReasonsOf(valueRow('AV-4').fieldsCell)
 
-  // Why: beta AV-4 lists every reason by name in one name space (JDG-3778, SRM:686-688); the T-233 / T-220 families are gone.
   it('the quoted reasons are the whole list, one name space with no row-id family', () => {
     expect(printed).toEqual([...FIXED_REASONS])
     expect(new Set(printed).size).toBe(60)
@@ -375,7 +374,6 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
     }
   })
 
-  // Why: beta AV-4 lists pageNotConnected as the relay's own reason (SRM:686-688).
   it('the one reason the relay makes itself is pageNotConnected, which design 5 names and AV-4 lists', () => {
     const URL = 'http://127.0.0.1:50123/#abcdefABCDEF0123456789_-'
     const refusal = pageNotConnectedResult(URL).structuredContent?.['refusal'] as { reason: string; member: string; stamp?: unknown }

@@ -89,7 +89,6 @@ const SUCCESSOR = 2
 // Why: a third Task, so that one may vanish without taking the dependency with it.
 const SPARE = 3
 
-// Why: UUIDs, as the beta schema writes every box id as one and a premise validates this document.
 const HIGHLIGHT = '33333333-3333-4333-8333-333333333333'
 const COMMENT = '44444444-4444-4444-8444-444444444444'
 
@@ -97,8 +96,6 @@ const STATUS_DATE = '2026-05-01T00:00:00'
 
 const THEME = { type: 'theme' } as const
 
-// Why: an absent value is not written (beta R1), so a premise that runs the generated schema over
-// this value reads every column it carries as set on purpose.
 function richDocument(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
   const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task =>

@@ -32,7 +32,7 @@ import type { DocumentSettings } from '../../entity/document-model/document-sett
 import type { Document } from '../../entity/document-model/document/document'
 import type { EditResult, Refusal } from './edit-document'
 import { acceptedEdit, listsOf, refusedEdit, reject, withScheduleData } from './edit-document'
-import { isAcceptedDay, isInsideWorkingTime } from './edit-project'
+import { isAcceptedDay, isInsideWorkingTime, projectSideOf } from './edit-project'
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, WholeScheduleShiftCommand).
@@ -116,11 +116,6 @@ function movedRow<TRow extends object>(
 
 // Why: a whole-day range and a single day (WT-6 to WT-8) are read as the day written.
 const AS_DAY = (): DateTimeSide => 'start'
-
-/** @purity pure */
-function projectSideOf(column: string): DateTimeSide {
-  return column === 'startDate' ? 'start' : 'finish'
-}
 
 /** @purity pure */
 function movedCommentBox(box: CommentBox, pass: ShiftPass): CommentBox {

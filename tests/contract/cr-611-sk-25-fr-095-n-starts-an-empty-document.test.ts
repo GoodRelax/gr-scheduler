@@ -78,7 +78,6 @@ async function emptyDocument(): Promise<{ before: Loose; after: Loose }> {
   return { before, after: documentOf(built) }
 }
 
-// Why: the beta shape -- a column without a value is an absent key, so a column that took null is one not required.
 function nullableColumns(entity: string): readonly string[] {
   const found = ERD.entities.find((one) => one.name === entity)
   if (found === undefined) throw new Error(`erd.json has no entity ${entity}`)
@@ -86,7 +85,6 @@ function nullableColumns(entity: string): readonly string[] {
 }
 
 // Spec: T-206
-// Why: a beta settings row states a name, not a number, as its default (S-73 themeHue).
 function settingLiteral(id: string): string {
   return String(settingRow(id)['default']?.['lit'] ?? '').replace(/^'|'$/g, '')
 }

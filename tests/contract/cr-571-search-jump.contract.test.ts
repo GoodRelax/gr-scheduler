@@ -56,7 +56,6 @@ type Loose = Record<string, unknown>
 const templateTasks = TEMPLATE.scheduleData['tasks'] as readonly Loose[]
 const templateGroups = TEMPLATE.scheduleData['taskGroups'] as readonly Loose[]
 
-// Why: the beta schema spells a task group id as a UUID.
 const R1 = '00000000-0000-4000-8000-000000000010'
 const R11 = '00000000-0000-4000-8000-000000000011'
 const R12 = '00000000-0000-4000-8000-000000000012'
@@ -68,7 +67,6 @@ const TASK_GROUPS: readonly (readonly [string, string | null, number])[] = [
   [R2, null, 1],
 ]
 
-// Why: the template's first task without the columns this case leaves absent (alpha wrote them null).
 const {
   parentTaskUid: _parentTaskUid,
   actualStart: _actualStart,
@@ -92,7 +90,6 @@ const task = (uid: number, start: string, taskGroupId: string): Loose => ({
   grs: { ...(TEMPLATE_TASK['grs'] as Loose), taskGroupId },
 })
 
-// Why: alpha null style columns convert to these values (tools/grs-json-converter/MAPPING.md, CommentBox rows).
 // Trap: the beta schema requires a freePoint dateTime, so the undated box is not a valid beta box; it is kept
 // (the document is never decoded here) because SJ-6 still speaks of a jump target with no date.
 const BOX_STYLE = {
@@ -122,9 +119,6 @@ const START_SCROLL = {
   topEdgeTaskGroupOffsetPercent: 50,
 } as const
 
-// Why: CR-851 replaced the tree states (which spoke of a group's children, plus a level 0 state of the root)
-// with one show mode per group; a case arranges the beta show modes directly. The alpha arrangements convert
-// by tools/grs-json-converter/MAPPING.md (/$defs/TaskGroup/treeState, /documentSettings/levelZeroTreeState).
 interface Arranged {
   readonly showModes?: Readonly<Record<string, string>>
   readonly pinned?: readonly string[]
@@ -212,7 +206,6 @@ describe('table T-332 and RS-66 -- the clauses these cases are driven by', () =>
 describe(`T-332 SJ-2 -- ${SJ_2_OPENS}`, () => {
   // Spec: IMPS-1855, IMPS-1859
   it('opens the task\'s task group and its ancestor, a hidden one without asking, and level 0 when it is folded', () => {
-    // Why: alpha R1 collapsed, R11 hidden, R2 collapsed, level 0 collapsed, converted.
     const plan = searchJumpWrites(
       documentOf({ showModes: { [R1]: 'hiddenUntilZoomIn', [R11]: 'hidden', [R12]: 'hiddenUntilZoomIn', [R2]: 'hiddenUntilZoomIn' } }),
       TO_TASK,
@@ -225,8 +218,6 @@ describe(`T-332 SJ-2 -- ${SJ_2_OPENS}`, () => {
   })
 
   it('opens the AT-114 task group of a comment box and its ancestor', () => {
-    // Why: the alpha premise (R1 temporarilyExpanded, R12 collapsed) converts to a shown R12, and JDG-3663 retired
-    // temporarilyExpanded; the case keeps its point with a folded R1 and a hidden R12, which both need opening.
     const plan = searchJumpWrites(documentOf({ showModes: { [R1]: 'hiddenUntilZoomIn', [R12]: 'hidden' } }), TO_DATED_BOX, true, NO_REACH)
     expect(treeWritesOf(plan)).toEqual([
       { kind: 'setTaskGroupShowMode', id: R1, to: 'automatic' },
@@ -235,7 +226,6 @@ describe(`T-332 SJ-2 -- ${SJ_2_OPENS}`, () => {
   })
 
   it(`writes nothing to the tree when nothing would change -- ${SJ_2_NOTHING_CHANGED}`, () => {
-    // Why: alpha R1 expanded, R11 expanded, converted: R1's children are shown.
     const plan = searchJumpWrites(documentOf({ showModes: { [R11]: 'shown', [R12]: 'shown' } }), TO_TASK, true, NO_REACH)
     expect(plan.showModeWrites).toEqual([])
   })
@@ -267,7 +257,6 @@ describe(`T-332 SJ-6 -- ${SJ_6_NO_ZOOM}`, () => {
 
   it(`SJ-6: ${SJ_6_NO_ZOOM} -- no write of the plan touches the zoom`, () => {
     for (const target of [TO_TASK, TO_DATED_BOX, TO_UNDATED_BOX]) {
-      // Why: alpha level 0 collapsed, converted: every top-level task group hiddenUntilZoomIn.
       const folded = documentOf({ showModes: { [R1]: 'hiddenUntilZoomIn', [R2]: 'hiddenUntilZoomIn' } })
       for (const write of everyWrite(searchJumpWrites(folded, target, true, NO_REACH))) {
         expect(['setTaskGroupShowMode', 'editDocumentSettings'], JSON.stringify(target)).toContain(write['type'])
@@ -305,7 +294,6 @@ describe(`T-332 SJ-7 -- ${SJ_7_PINNED}`, () => {
 describe(`T-332 SJ-8 -- ${SJ_8_NO_ROOM}`, () => {
   it(`no room below the pinned task groups: no scroll, the plan says it was blocked, and ${SJ_8_STILL}`, () => {
     const plan = searchJumpWrites(
-      // Why: alpha R1 collapsed and level 0 collapsed, converted.
       documentOf({
         pinned: [R2],
         showModes: { [R1]: 'hiddenUntilZoomIn', [R11]: 'hiddenUntilZoomIn', [R12]: 'hiddenUntilZoomIn', [R2]: 'hiddenUntilZoomIn' },

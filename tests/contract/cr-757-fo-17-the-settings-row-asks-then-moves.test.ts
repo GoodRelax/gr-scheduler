@@ -113,7 +113,6 @@ describe('FO-17 -- the row on the settings face', () => {
   })
 
   it(`${WH_1_DASH}`, async () => {
-    // Why: a beta Task always holds start and finish (AT-28, AT-29), so "no Task holds a start" is a document without tasks.
     const empty = documentOf({ tasks: [] })
     const field = (await settledStage(empty, NEW_START)).shiftField()
     expect(readoutLinesOf(field)[0]).toBe(shiftWord('currentStart', 'ja').replace('{date}', DASH))

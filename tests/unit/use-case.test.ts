@@ -84,7 +84,6 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
 
 // Why: taskGroupAreaWidthWithoutPanels is what the caller reads off the frame's
 // ScreenRegions (CS-1) and hands over; the arithmetic is layoutEngine's.
-// Why: MAPPING -- an alpha collapsed g1 is g1 automatic with its child hiddenUntilZoomIn.
 const COLLAPSED_G1 = [
   { id: 'g1', showMode: 'automatic' },
   { id: 'g1a', parentTaskGroupId: 'g1', showMode: 'hiddenUntilZoomIn' },
@@ -179,13 +178,11 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
   it('FR-046 makes erasing the status line a null, with no separate flag', () => {
     const set = editProject(documentOf(), { type: 'editProject', set: { statusDate: '2026-06-01' } })
     expect(set.ok && set.document.scheduleData.project?.statusDate).toBe('2026-06-01')
-    // Why: beta writes no null (JDG-3309); an erased status date is an absent key.
     const cleared = editProject(documentOf(), { type: 'editProject', clear: ['/statusDate'] })
     expect(cleared.ok && cleared.document.scheduleData.project?.statusDate).toBeUndefined()
   })
 
   it('S-73 holds the theme hue to 0..359', () => {
-    // Why: beta S-73 is a hue name of table T-305 on the document settings (CM-111), so a number is outside it.
     expect(editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { themeHue: 360 as never } }, LIMITS).ok).toBe(false)
     expect(editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { themeHue: 'red' } }, LIMITS).ok).toBe(true)
   })
@@ -202,7 +199,6 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     )
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    // Why: beta S-75/S-76 bound dayWidthPx to 0.075..900 and verticalZoom.ratio to 1..240 (table T-206).
     expect(settingsOf(result.document).dayWidthPx).toBe(900)
     expect(settingsOf(result.document).verticalZoom?.ratio).toBe(1)
   })
@@ -260,7 +256,6 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     const result = editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { fontSizePreset: 'large' } }, LIMITS)
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    // Why: beta stores no ruler sizes (JDG-3294); they are derived when drawn, times the display ratio.
     const drawn = drawnSettingsOf(settingsOf(result.document))
     expect(rulerFontSizePxOf(drawn)).toBe(sizeL * DEFAULT_DISPLAY_RATIO)
     expect(rulerHeightPxOf(drawn)).toBe((sizeL * 3 + pad * 3) * DEFAULT_DISPLAY_RATIO)
@@ -297,7 +292,6 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
 
   it('WS-2 refuses mid-gesture, mid-edit and while notices are going out', () => {
     const document = documentOf()
-    // Why: beta reasons carry the Agent API names (JDG-3781); the moment keeps its own keys.
     for (const [key, reason] of [
       ['gestureInFlight', 'dragInProgress'],
       ['editingInPlace', 'inPlaceEditInProgress'],
@@ -362,21 +356,18 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
   // Why: FR-031 splits one fit press into two ordered writes -- place
   // zoom/scroll (fitScheduleToScreen, no step), then expand all (CM-72, one step).
 
-  it('CM-71 over a document with a collapsed task group places zoom and scroll only, pushing no step (UN-8) and leaving the schedule instant (FR-063)', () => {
+  it('CM-111 over a document with a collapsed task group places zoom and scroll only, pushing no step (UN-8) and leaving the schedule instant (FR-063)', () => {
     // Why: fitScheduleToScreen places the whole-view zoom and scroll only -- the collapse
     // half of the press is CM-72's, so a collapsed task group stays collapsed here.
     const document = documentOf({
       scheduleData: { taskGroups: COLLAPSED_G1 },
     })
-    // Why: beta folds fitScheduleToScreen into editDocumentSettings (set dayWidthPx, verticalZoom.ratio, scrollPosition); zoomX 2 is 2 x 3.75 px a day.
     const plan = planOf(document, [
       {
         type: 'editDocumentSettings',
         set: {
           dayWidthPx: 2 * 3.75,
           verticalZoom: { ratio: 2 },
-          // Why: FR-080 has the anchors carry a fraction of their own extent
-          // too, and a whole-view fit lands top-left, so both fractions are 0.
           scrollPosition: {
             type: 'fixed',
             leftEdgeDay: '2026-03-01',
@@ -414,7 +405,6 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
   })
 
   it('CM-72 over two collapsed task groups opens both in ONE step (UN-17) and moves the schedule instant, leaving the hidden state alone (HF-8)', () => {
-    // Why: MAPPING -- auto is automatic; collapsed is automatic with each child hiddenUntilZoomIn.
     const document = documentOf({
       scheduleData: {
         taskGroups: [
@@ -446,7 +436,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe('2026-08-17T01:00:00Z')
   })
 
-  it('one press written CM-71 then CM-72 and undone once brings the collapse back while the new zoom stays (FR-031, UN-8 + UN-17)', () => {
+  it('one press written CM-111 then CM-72 and undone once brings the collapse back while the new zoom stays (FR-031, UN-8 + UN-17)', () => {
     // Why: WS-4 pushes the document as it stood BEFORE the second write, so
     // undoing after both restores only the collapse, never the older zoom.
     const start = documentOf({

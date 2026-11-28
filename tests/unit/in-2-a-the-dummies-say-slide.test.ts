@@ -94,7 +94,6 @@ const STARTED_STONE_UID = 3
 
 const PX_PER_DAY_AT_1X = 20
 
-// Why: the beta Task (CR-851): an absent value is left out, the task names its task group and holds its style.
 // Spec: SH-5
 const task = (over: Partial<Task> & { readonly uid: number; readonly taskGroupId: string }): Task => {
   const { taskGroupId, ...rest } = over
@@ -123,7 +122,6 @@ function fixtureDocument(): Document {
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: dayWidthPx (S-75) carries the day width this fixture draws at.
       dayWidthPx: PX_PER_DAY_AT_1X,
     },
     scheduleData: {

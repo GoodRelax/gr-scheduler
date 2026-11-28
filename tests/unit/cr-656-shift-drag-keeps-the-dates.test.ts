@@ -139,8 +139,6 @@ const HALTED = 6
 
 const ACTUAL_DURATION = 'ActualDuration'
 
-// Why: the beta Task (CR-851) holds no null; the alpha carry map is grs.passthrough (MAPPING.md R9), and the task
-// group and style sit in grs too (placed fills them from GROUP_OF_TASK), as in cr-560.
 const task = (over: Readonly<Record<string, unknown>> & { readonly uid: number }): Task =>
   ({
     name: `task ${over.uid}`,
@@ -165,7 +163,6 @@ function fixtureDocument(): Document {
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at.
       dayWidthPx: PX_PER_DAY_AT_1X,
     },
     scheduleData: {
@@ -211,8 +208,6 @@ const GROUP_OF_TASK: Readonly<Record<number, string>> = {
   [HALTED]: TASK_GROUP_F,
 }
 
-// Why: the alpha taskGroupMembers / taskVisuals rows are each task's grs.taskGroupId and grs.style;
-// siblingIndex is the rank among the tasks of the same parent, the alpha wbsOrder order.
 function placed(tasks: readonly Task[]): readonly Task[] {
   const ranks = new Map<unknown, number>()
   return tasks.map((one) => {
@@ -386,7 +381,6 @@ function drag(
 
 const taskRef = (uid: number) => ({ kind: 'task', uid })
 
-// Why: a beta task names its task group in grs.taskGroupId.
 const groupOf = (document: Document, uid: number): string | undefined =>
   (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.grs.taskGroupId
 
@@ -410,7 +404,6 @@ const actualsOf = (one: Task) => ({
   hasActualDuration: Object.prototype.hasOwnProperty.call(one.grs.passthrough ?? {}, ACTUAL_DURATION),
 })
 
-// Why: a beta Task holds no null (JDG-3309): an alpha null actual is an absent one.
 const UNSTARTED = {
   actualStart: undefined,
   stop: undefined,
@@ -503,8 +496,6 @@ function release(
   return { writes, selection: selectionFromInput(up, held) }
 }
 
-// Why: setTaskPlanDates is folded into editTask set start / finish (commands-map.md, JDG-3267), so such a write
-// is named PLAN_DATES here; every other command is named by its beta type.
 const PLAN_DATES = 'editTask set start/finish'
 const kindsOf = (writes: readonly DocumentCommand[]): string[] =>
   writes.map((one) => {
@@ -642,7 +633,6 @@ describe('PTD-7 / CY-1 / CY-5 / MK-15: Ctrl + Shift on the selection copies with
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL_SHIFT)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    // Why: the beta pasteTasks carries placement { shiftMinutes, taskGroupIdBySourceTaskUid } (CR-851), as in cr-560.
     const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
     expect(landing.shiftMinutes).toBe(0)
     expect(landing.taskGroupIdBySourceTaskUid[ROOT], 'CY-6: the copy still lands one task group down').toBe(TASK_GROUP_B)

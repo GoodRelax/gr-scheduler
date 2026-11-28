@@ -56,7 +56,6 @@ describe('CR-721 the manuscript these cases are driven by', () => {
 })
 
 // Why: a word, a column width, one checked row and the Schedule Filter on stand for what the clear must leave alone (CR-722 TV-2, CR-798).
-// Why: the beta table window holds the Visibility values beside its filters (checkedTaskUids, isScheduleFilteredByChecks).
 const KEPT_VISIBILITY = { checkedTaskUids: [3], isScheduleFilteredByChecks: true }
 const KEPT: Pane = {
   panel: searchPanelWithColumnWidth({ ...TASK_PANEL.panel, word: 'al' }, 'SQ-1', 333),

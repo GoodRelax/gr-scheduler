@@ -22,7 +22,9 @@ import type { EditResult, Refusal, ScheduleDataParts, SetAndClear } from './edit
 import {
   acceptedEdit,
   editedRecord,
+  fieldOf,
   hyperlinkRefusals,
+  keyOutsideOf,
   listsOf,
   refusedEdit,
   reject,
@@ -37,7 +39,8 @@ import { isAcceptedDay } from './edit-project'
 export type AnnotationAnchor = LeaderTarget
 
 // Spec: AT-117, AT-118, AT-119, AT-120
-export type HighlightRange = Pick<HighlightBox, 'firstDay' | 'lastDay' | 'firstTaskGroupId' | 'lastTaskGroupId'>
+// Why: the range is what editHighlightBox sets besides the look, so a new range key reaches here.
+export type HighlightRange = Pick<HighlightBox, Exclude<keyof EditHighlightBoxSet, 'style'>>
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, AnnotationCommand).
@@ -150,11 +153,6 @@ interface RuleContext {
 }
 
 type BoxRule<B> = (box: B, context: RuleContext) => readonly Refusal[]
-
-/** @purity pure */
-function fieldOf(value: unknown, key: string): unknown {
-  return value instanceof Object ? (value as Readonly<Record<string, unknown>>)[key] : undefined
-}
 
 /** @purity pure */
 function isWholeIn(value: unknown, least: number, most: number): boolean {
@@ -278,7 +276,7 @@ function leaderTargetRefusals(value: unknown, context: RuleContext): readonly Re
   const type = target['type']
   if (!isOneOf(LEADER_KEYS, type)) return [reject(context.command, 'AT-223', `not a leader target type: ${String(type)}`)]
   const keys = LEADER_KEYS[type as LeaderTarget['type']]
-  const foreign = Object.keys(target).find((key) => !Object.hasOwn(keys, key))
+  const foreign = keyOutsideOf(target, keys)
   if (foreign !== undefined) return [reject(context.command, 'AT-223', `a ${String(type)} target holds no ${foreign}`)]
   return type === 'freePoint' ? freePointRefusals(target, context) : snapTargetRefusals(target, context)
 }
@@ -288,11 +286,16 @@ function isOffset(value: unknown): boolean {
   return [fieldOf(value, 'dx'), fieldOf(value, 'dy')].every((one) => typeof one === 'number' && Number.isFinite(one))
 }
 
+/** @purity pure */
+function styleFillRefusals(box: { readonly style: unknown }, { command }: RuleContext): readonly Refusal[] {
+  return paintRefusals(command, fieldOf(box.style, 'fill'))
+}
+
 const COMMENT_BOX_RULES: Readonly<Partial<Record<string, BoxRule<CommentBox>>>> = {
   '/text': (box, { command }) => (box.text === '' ? [reject(command, 'AT-112', 'the text may not be empty; clear it instead')] : []),
   '/leaderTarget': (box, context) => leaderTargetRefusals(box.leaderTarget, context),
   '/bodyOffsetPx': (box, { command }) => (isOffset(box.bodyOffsetPx) ? [] : [reject(command, 'AT-115', 'the offset must be two finite numbers')]),
-  '/style/fill': (box, { command }) => paintRefusals(command, fieldOf(box.style, 'fill')),
+  '/style/fill': styleFillRefusals,
   '/style/stroke': (box, { command }) => strokeRefusals(command, 'S-374', fieldOf(box.style, 'stroke')),
   '/style/font/color': (box, { command }) => colorRefusals(command, fieldOf(fieldOf(box.style, 'font'), 'color')),
   '/style/font/sizePx': (box, { command }) => wholeRefusals(command, 'S-624', fieldOf(fieldOf(box.style, 'font'), 'sizePx')),
@@ -304,7 +307,7 @@ const HIGHLIGHT_BOX_RULES: Readonly<Partial<Record<string, BoxRule<HighlightBox>
   '/lastDay': (box, { command }) => dayRefusals(command, 'AT-118', box.lastDay, true),
   '/firstTaskGroupId': (box, context) => groupRefusals(context, box.firstTaskGroupId, 'RL-19'),
   '/lastTaskGroupId': (box, context) => groupRefusals(context, box.lastTaskGroupId, 'RL-20'),
-  '/style/fill': (box, { command }) => paintRefusals(command, fieldOf(box.style, 'fill')),
+  '/style/fill': styleFillRefusals,
   '/style/stroke': (box, { command }) => strokeRefusals(command, 'S-369', fieldOf(box.style, 'stroke')),
 }
 
@@ -583,10 +586,10 @@ const NOT_STORED_ANNOTATION_BOUNDS: {
   readonly 'S-624': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
 } = {
   'S-132': { key: 'cornerRadiusPx', min: 0, max: 24, default: 4 },
-  'S-369': { key: 'HighlightBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-371': { key: 'HighlightBox.fillOpacityPercent', min: 0, max: 100, default: 50 },
-  'S-374': { key: 'CommentBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-375': { key: 'CommentBox.fillOpacityPercent', min: 0, max: 100, default: 100 },
-  'S-624': { key: 'CommentBox.fontSizePx', min: 8, max: 24, default: 10 },
+  'S-369': { key: 'HighlightBox.style.stroke.widthPx', min: 1, max: 10, default: 1 },
+  'S-371': { key: 'HighlightBox.style.fill.opacityPercent', min: 0, max: 100, default: 50 },
+  'S-374': { key: 'CommentBox.style.stroke.widthPx', min: 1, max: 10, default: 1 },
+  'S-375': { key: 'CommentBox.style.fill.opacityPercent', min: 0, max: 100, default: 100 },
+  'S-624': { key: 'CommentBox.style.font.sizePx', min: 8, max: 24, default: 10 },
 }
 // </generated>

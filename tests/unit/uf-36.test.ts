@@ -469,7 +469,6 @@ function everyNodeName(node: XmlNode): readonly string[] {
   return [node.name, ...node.children.flatMap(everyNodeName)]
 }
 
-// Why: beta writes no null (R1); a column the row leaves out reads as null here, as alpha wrote it.
 function columnOf(holder: object | undefined, name: string): unknown {
   if (holder === undefined) return undefined
   const value = (holder as Record<string, unknown>)[name]
@@ -481,14 +480,11 @@ function slopeOf(task: object | undefined, prefers: RosterFrame['prefers']): unk
   return task === undefined ? undefined : columnOf((task as { readonly grs?: object }).grs ?? {}, prefers)
 }
 
-// Why: alpha carry (the scalars) and carryElements (the elements) are one grs.passthrough now, keyed by
-// element name.
 function passthroughOfHolder(holder: object): Readonly<Record<string, unknown>> {
   const grs = (holder as { readonly grs?: { readonly passthrough?: Record<string, unknown> } }).grs
   return grs?.passthrough ?? {}
 }
 
-// Why: a repeatable element is always an array in passthrough (JDG-3606); one that is not is one element.
 function carriedElements(holder: object, name: string): readonly unknown[] {
   const value = passthroughOfHolder(holder)[name]
   if (value === undefined) return []
@@ -846,11 +842,9 @@ describe('the ordinary case -- one MSPDI in', () => {
     expect((CURRENT.scheduleData.tasks ?? []).length).toBeGreaterThan(2)
     expect(document.scheduleData.tasks).toHaveLength(2)
     // Spec: IV-23
-    // Why: an alpha TaskVisual of nulls is the blank grs.style of each Task now.
     expect((document.scheduleData.tasks ?? []).map((each) => each.grs.style)).toEqual(
       (document.scheduleData.tasks ?? []).map((each) => blankTaskStyle(each.milestone === true)),
     )
-    // Why: beta writes no empty list (R1); an absent list holds no row.
     expect(document.scheduleData.commentBoxes ?? []).toEqual([])
     expect(document.scheduleData.highlightBoxes ?? []).toEqual([])
     // Why: a TaskOrigin is the grs.importOrigin of its Task now.
@@ -888,8 +882,6 @@ describe('the ordinary case -- one MSPDI in', () => {
 describe('table T-058 -- the column-by-column mapping', () => {
   // Spec: IMPS-418
   it('puts every exchanged column where its row says (one case, every row)', () => {
-    // Why: the sample's BaseCalendarUID -1 is the partner's word for no base calendar; a beta Uid starts at 1, so the
-    // read leaves the key out and the export writes -1 back (mspdi-codec.ts NO_BASE_CALENDAR).
     const READ_AS_ABSENT = new Set(['AT-66'])
     const document = accepted(BASE_TEXT)
     for (const each of T_058_MSPDI) {
@@ -934,7 +926,6 @@ describe('table T-058 -- the column-by-column mapping', () => {
     )
     expect(passthroughOfHolder(project)['CurrencyCode']).toBe(SAMPLE.currencyCode)
     expect(passthroughOfHolder(task)['Priority']).toBe(SAMPLE.taskPriority)
-    // Why: Hyperlink is a Task column now (AT-221), no longer a carried scalar.
     expect(task['hyperlink']).toBe(SAMPLE.taskHyperlink)
     expect(passthroughOfHolder(dependency)['CrossProject']).toBe(
       SAMPLE.crossProject,
@@ -1013,7 +1004,6 @@ describe('table T-053 -- the shape of the document', () => {
     expect(owner(instanceOf(document, 'Calendar'))).toContain('WorkWeeks')
     // Why: CR-710 reads WorkingTimes into AT-158 / AT-159, so it is no longer an uninterpreted element.
     const monday = (document.scheduleData.calendars ?? [])[0]?.weekDays?.find((each) => each.dayType === SAMPLE.mondayDayType)
-    // Why: a WorkingTime keeps its place by array position; the ordinal is gone.
     expect(monday?.workingTimes).toEqual([{ fromTime: '08:00:00', toTime: '17:00:00' }])
     expect(owner(instanceOf(document, 'WeekDay'))).not.toContain('WorkingTimes')
     expect(owner(instanceOf(document, 'Exception'))).not.toContain('WorkingTimes')
@@ -1057,7 +1047,6 @@ describe('table T-053 -- the shape of the document', () => {
   it('DF-5: what GRS adds is its own grouping, not a borrowed partner slot', () => {
     const document = accepted(BASE_TEXT)
     expect((document.scheduleData.taskGroups ?? []).length).toBeGreaterThan(0)
-    // Why: a membership is the grs.taskGroupId of its Task now.
     expect((document.scheduleData.tasks ?? []).filter((each) => typeof each.grs.taskGroupId === 'string').length).toBeGreaterThan(0)
     const carried = carriedNames(instanceOf(document, 'Project'))
     expect(carried).not.toContain('TaskGroup')
@@ -1206,7 +1195,6 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
   it('leaves no Task off a task group, and puts each on exactly one (IV-6)', () => {
     for (const depth of [1, 2, MAX_GROUP_DEPTH, MAX_GROUP_DEPTH + 3]) {
       const document = accepted(nestedTasksText(depth))
-      // Why: a membership is the grs.taskGroupId of its Task now; it must name one held task group.
       const groups = document.scheduleData.taskGroups ?? []
       for (const task of document.scheduleData.tasks ?? []) {
         const mine = groups.filter((each) => each.id === task.grs.taskGroupId)
@@ -1258,8 +1246,6 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
     }
   })
 
-  // Why: beta copies the representative Task's name into the generated task group once, at the read (JDG-3303,
-  // JDG-3313; task-group-names.ts), where alpha left the label null and derived the name.
   it('gives every generated task group its representative Task name, stored (IV-8)', () => {
     const document = accepted(nestedTasksText(MAX_GROUP_DEPTH + 3))
     for (const group of document.scheduleData.taskGroups ?? []) {
@@ -1616,7 +1602,7 @@ describe('FR-021 -- one MSPDI in, not merged, not edited, out again', () => {
     expect(textAt(back, 'Resources/Resource/Rates/Rate/RateTable')).toBe('0')
   })
 
-  it('keeps the repeat order of what it carries (AT-123 puts the position in ordinal)', () => {
+  it('keeps the repeat order of what it carries (the array order is the position)', () => {
     const three = BASE_TEXT.replace(
       '<ExtendedAttribute><FieldID>188743731</FieldID><Value>7</Value></ExtendedAttribute>',
       ['A', 'B', 'C']
@@ -1759,7 +1745,6 @@ interface SlopeCopy {
   scheduleData: { tasks?: { uid: number; grs: SlopeHolder }[] }
 }
 
-// Why: beta writes no null (R1), so a slope that is not there is left out of grs.
 function setSlopes(grs: SlopeHolder, inDays: number | null, outDays: number | null): void {
   delete grs.startSlopeCalendarDays
   delete grs.finishSlopeCalendarDays

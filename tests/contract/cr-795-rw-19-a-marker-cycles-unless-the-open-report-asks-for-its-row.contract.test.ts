@@ -174,7 +174,6 @@ function shellDocument() {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  // Why: CR-851 -- the left edge day of the stored scroll place (JDG-3705) is the alpha scrollDate's day.
   const scrollPosition = { ...(made.documentSettings?.scrollPosition ?? {}), leftEdgeDay: '2027-03-29' }
   return { ...made, documentSettings: { ...made.documentSettings, scrollPosition } } as typeof made
 }

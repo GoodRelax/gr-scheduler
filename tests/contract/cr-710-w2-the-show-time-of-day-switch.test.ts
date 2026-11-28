@@ -39,7 +39,6 @@ const UN_7_ROW = '`FR-158` の「時刻を表示する」を含む'
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-// Why: beta folds setTimeOfDayVisible into CM-111 editDocumentSettings; it is told by what it sets.
 const CM_111 = commandNameOf('CM-111')
 const CM_97 = `${CM_111} /isTimeOfDayVisible`
 
@@ -55,14 +54,13 @@ describe('the clauses these cases are built from still read as quoted', () => {
     expect(`${REQUIREMENTS}\n${GLOSSARY}`).toContain(clause)
   })
 
-  it('premise: CM-97 names a command', () => {
+  it('premise: CM-111 names a command', () => {
     expect(CM_97).not.toBe('')
   })
 })
 
 // Why: two tasks on a screen narrow enough that the ceiling of the days is below the ceiling of the hours.
 const TASKS = [taskOf(1), taskOf(2, { start: '2026-05-04T08:00:00', finish: '2026-05-15T17:00:00' })]
-// Why: the alpha zoomX is written as 3.75 x zoomX in the beta dayWidthPx (MAPPING.md zoomX); the cases keep zoomX numbers.
 const DAY_WIDTH_OF_ZOOM_X_1 = Number(SETTINGS_DEFAULTS['dayWidthPx'])
 const documentWith = (settings: Readonly<Record<string, unknown>>): Document => {
   const base = documentOf({ tasks: TASKS })
@@ -133,8 +131,8 @@ describe('FR-158, FR-072 T-369 FO-13: the field of the switch', () => {
   })
 })
 
-describe('FR-158, CM-97: pressing the check box issues one setTimeOfDayVisible', () => {
-  it('turns the time on with one command of the name T-108 gives CM-97', () => {
+describe('FR-158, CM-111: pressing the check box issues one setTimeOfDayVisible', () => {
+  it('turns the time on with one command of the name T-108 gives CM-111', () => {
     const document = documentWith({ [SHOWS_TIME_OF_DAY]: false })
     expect(kindsOf(commandFromFieldCommit(commitOf('true'), contextOf(document)))).toEqual([CM_97])
   })

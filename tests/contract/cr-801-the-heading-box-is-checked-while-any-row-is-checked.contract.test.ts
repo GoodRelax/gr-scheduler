@@ -38,7 +38,6 @@ import { specTable, unbroken } from './spec-table'
 
 type Loose = Record<string, unknown>
 type TableName = 'searchWindow' | 'delayDiagnosisReportWindow' | 'resourceListWindow'
-// Why: the beta table window holds its checks itself (CR-851: visibility folded into TaskTableWindow / ResourceTableWindow).
 type Visibility = TaskTableWindow & ResourceTableWindow
 type Key = number | 'unassigned'
 

@@ -34,7 +34,6 @@ const SAVE = keyOfRow('SK-11')
 
 // Spec: T-328, S-629
 // Why: G1 > G2 > G3 is three deep, G4 is a top-level leaf; every depth 1..3 draws a different set of task groups.
-// Why: the beta schema keys a task group by a UUID version 4 (JDG-3565).
 const uuidOf = (n: number): string => `00000000-0000-4000-8000-00000000000${n}`
 const [G1, G2, G3, G4] = [uuidOf(1), uuidOf(2), uuidOf(3), uuidOf(4)] as const
 const TREE: readonly { readonly id: string; readonly parentId: string | null }[] = [

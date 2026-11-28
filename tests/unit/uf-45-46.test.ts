@@ -400,14 +400,12 @@ const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unk
 
 const EXPORT_SETTINGS = nestedFrom(SETTINGS_DEFAULTS) as unknown as DocumentSettings
 
-// Why: beta stores no ruler height (S-3 derives it from the font preset), and the panel width may be absent (its default fills in).
 const EXPORT_PANEL_WIDTH_PX = taskGroupPanelWidthPxOf(EXPORT_SETTINGS)
 const EXPORT_RULER_HEIGHT_PX = rulerHeightPxOf(drawnSettingsOf(EXPORT_SETTINGS))
 
 const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 
 const THEME_HUE = ((): number => {
-  // Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
   const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by[DEFAULT_COLUMN] ?? '')
   const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
   if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)

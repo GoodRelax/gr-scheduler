@@ -92,7 +92,6 @@ const SETTINGS = settingsOf({
 // Why: never the empty string, or the cases on an emptied name could not tell it from the start.
 const NAME_BEFORE = 'the name it started with'
 
-// Why: null is the alpha spelling of no title; the beta leaves the key out (JDG-3309).
 const scheduleWithTitle = (title: string | null): Schedule =>
   ({
     scheduleDataTimeZone: { utcOffset: '+00:00' },
@@ -328,8 +327,7 @@ describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
     }
   })
 
-  it('the aggregate refuses CM-1 with an empty title, naming FR-035', () => {
-    // Why: the alpha setProjectTitle is folded into CM-104 editProject.
+  it('the aggregate refuses CM-104 with an empty title, naming FR-035', () => {
     const refused = editProject(documentWithTitle(NAME_BEFORE), {
       type: 'editProject',
       set: { title: '' },
@@ -341,7 +339,6 @@ describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
   it('still accepts null, which FR-035 gives a meaning of its own', () => {
     // Why: null is a state the document may hold and only the empty string is forbidden;
     // this case holds that the two absences are not the same.
-    // Why: the beta clears a title by editProject clear '/title'; a cleared title is absent, not null.
     const cleared = editProject(documentWithTitle(NAME_BEFORE), {
       type: 'editProject',
       clear: ['/title'],

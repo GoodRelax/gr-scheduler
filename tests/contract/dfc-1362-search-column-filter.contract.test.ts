@@ -204,7 +204,6 @@ const ASSIGNED: readonly (readonly [number, number])[] = [
 ]
 const HIDDEN_NOTE = 'zzhiddennote'
 
-// Why: the beta task style a task with no style of its own is read with (converter R7 / IV-23).
 const PLAIN_TASK_STYLE = {
   taskShape: 'rectangle',
   fill: { color: { type: 'theme' }, opacityPercent: 100 },
@@ -223,7 +222,6 @@ const taskOf = (spec: TaskSpec, siblingIndex: number): Loose => ({
   grs: { style: structuredClone(PLAIN_TASK_STYLE), taskGroupId: spec.group },
 })
 
-// Why: every group was alpha 'expanded', so a group under a parent is shown (converter, treeState).
 const groupOf = (id: string, parentId: string | null, order: number, label: string): Loose => ({
   id,
   name: label,

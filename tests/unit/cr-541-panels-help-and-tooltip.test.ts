@@ -103,11 +103,11 @@ const KINDS = specTable('T-018').rows.map((one) => ({
 }))
 
 // Spec: T-016, IR-1
-// Why: a field carries its T-016 row id; the dependency kind is the Dependency row of linkType.
+// Why: a field carries its T-016 row id; the dependency kind is the PredecessorLink row of type.
 const LINK_TYPE_SEAT =
   specTable('T-016').rows.find(
-    (one) => bare(one.by['対象'] ?? '') === 'Dependency' && (one.by['列（`GRS JSON`）'] ?? '').trim() === '`linkType`',
-  )?.id ?? 'no T-016 row for Dependency.linkType'
+    (one) => bare(one.by['対象'] ?? '') === 'PredecessorLink' && (one.by['列（`GRS JSON`）'] ?? '').trim() === '`type`',
+  )?.id ?? 'no T-016 row for PredecessorLink.type'
 const ERD_DETAIL = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8')
 
 const dependencyDocument = (linkType: number) =>

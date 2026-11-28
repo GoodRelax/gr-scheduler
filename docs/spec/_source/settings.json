@@ -10454,7 +10454,7 @@
     },
     {
      "id": "S-369",
-     "key": "`HighlightBox.strokeWidthPx`",
+     "key": "`HighlightBox.style.stroke.widthPx`",
      "type": {
       "ja": "整数"
      },
@@ -10475,7 +10475,7 @@
     },
     {
      "id": "S-370",
-     "key": "`HighlightBox.fillColor`",
+     "key": "`HighlightBox.style.fill.color`",
      "type": {
       "ja": "色"
      },
@@ -10491,7 +10491,7 @@
     },
     {
      "id": "S-371",
-     "key": "`HighlightBox.fillOpacityPercent`",
+     "key": "`HighlightBox.style.fill.opacityPercent`",
      "type": {
       "ja": "整数"
      },
@@ -10512,7 +10512,7 @@
     },
     {
      "id": "S-374",
-     "key": "`CommentBox.strokeWidthPx`",
+     "key": "`CommentBox.style.stroke.widthPx`",
      "type": {
       "ja": "整数"
      },
@@ -10533,7 +10533,7 @@
     },
     {
      "id": "S-375",
-     "key": "`CommentBox.fillOpacityPercent`",
+     "key": "`CommentBox.style.fill.opacityPercent`",
      "type": {
       "ja": "整数"
      },
@@ -10570,7 +10570,7 @@
     },
     {
      "id": "S-624",
-     "key": "`CommentBox.fontSizePx`",
+     "key": "`CommentBox.style.font.sizePx`",
      "type": {
       "ja": "整数"
      },

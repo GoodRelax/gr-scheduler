@@ -274,7 +274,6 @@ describe(`FO-14 -- ${FR_156_LIST}`, () => {
     // Why: the startup document shows its schedule data zone (S-574 absent or sameAsScheduleData), so the base field holds it.
     const view = (TEMPLATE.documentSettings as Loose)['viewTimeZone'] as Loose | undefined
     const offset = String(view?.['type'] === 'fixed' ? view['utcOffset'] : ((TEMPLATE.scheduleData as Loose)['scheduleDataTimeZone'] as Loose)['utcOffset'])
-    // Why: the beta offset drops the UTC prefix; the T-376 key still prints it.
     const base = `UTC${offset}`
     const [head, place] = timeZoneLinesOf(base, language)
     expect(zoneRowOfKey(base).id, 'premise: the startup base is a T-376 row').toMatch(/^ZN-\d+$/)
@@ -344,9 +343,6 @@ describe(`T-380 RN-3 -- ${RN_3_JOINED}`, () => {
   const groupName = (TEMPLATE.scheduleData.taskGroups as readonly Loose[]).find((one) => one['id'] === FIRST_GROUP_ID)?.['name'] as string
   const readOnly = (language: DisplayLanguage, settings: Loose): readonly PropertyField[] =>
     settingsPanel({ language, settings }).fields.filter((one) => one.readOnlyGroup !== undefined)
-  // Why: the view place is one beta value, scrollPosition (JDG-3705): a fixed place holds both edges, the fractions as
-  // percents (MAPPING scrollDateFraction / scrollTaskGroupFraction, x 100); the edge a case does not look at is the
-  // startup day and the first task group at 0.
   const placed = (part: { day?: string; dayPercent?: number; groupId?: string; groupPercent?: number }): Loose => ({
     scrollPosition: {
       type: 'fixed',
@@ -383,7 +379,6 @@ describe(`T-380 RN-3 -- ${RN_3_JOINED}`, () => {
   })
 
   it.each(LANGUAGES)('RN-3, %s: no view place reads notSet and notSetFromTop; an id not in the document reads notSetFromTop', (language) => {
-    // Why: no view place is the automatic scroll position (JDG-3705), which holds neither edge.
     const fields = readOnly(language, { scrollPosition: { type: 'automatic' } })
     expect(fields.find((one) => one.row === 'K-69')?.text).toBe(partWord(SECTION, 'notSet', language))
     expect(fields.find((one) => one.row === 'K-70')?.text).toBe(partWord(SECTION, 'notSetFromTop', language))

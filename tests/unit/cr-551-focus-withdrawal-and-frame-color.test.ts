@@ -54,7 +54,6 @@ const FRAME_WORD = WORDS.properties.find((one) => one.specTableRowId === FRAME_R
 // Spec: T-294
 const TRANSPARENT = bare(verticalIn('T-294', 'S-324').cells[1] ?? '')
 const BLUE = bare(verticalIn('T-294', 'S-319').cells[1] ?? '')
-// Why: the beta palette names spell the two grays in camel case (CV-9; R7 of the GRS JSON mapping); table T-294 still prints them in lower case.
 const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
 const NAMED = specTable('T-294')
   .rows.map((row) => bare(row.cells[1] ?? ''))
@@ -305,8 +304,6 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
   })
 })
 
-// Why: the alpha box with no fill and a null frame color, as the converter writes it (MAPPING HighlightBox rows):
-// the theme fill at 50 percent and the theme frame line.
 const HIGHLIGHT = {
   id: 'h1',
   style: {
@@ -356,7 +353,7 @@ const cellOf = (node: FakeElement): string => {
 describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
   it('PR-22 / CV-9 still say: HighlightBox strokeColor, null = S-312 / 枠の欄にも透明（線なし）を並べる / テーマに戻す入口の語', () => {
     expect(bare(PR_22.by['対象'] ?? '')).toBe('HighlightBox')
-    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`strokeColor`')
+    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`style.stroke.color`')
     expect(PR_22.by['備考'] ?? '').toContain(PR_22_NULL)
     expect(REQUIREMENTS).toContain(CV_9_FRAME)
     expect(REQUIREMENTS).toContain(CV_9_ENTRANCE_WORD)
@@ -385,7 +382,7 @@ describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
     expect(theme?.getAttribute('title'), CV_9_ENTRANCE_WORD).toBe(ENTRANCE_WORD)
   })
 
-  it('PR-22 / CM-55: a choice writes the box strokeColor, and one undo takes it back', () => {
+  it('PR-22 / CM-110: a choice writes the box strokeColor, and one undo takes it back', () => {
     // Spec: PR-22, CM-110, SK-6
     const built = panelOnHighlight()
     const stroke = (): unknown => (built.loop.document().scheduleData.highlightBoxes ?? []).find((one) => one.id === 'h1')?.style.stroke?.color

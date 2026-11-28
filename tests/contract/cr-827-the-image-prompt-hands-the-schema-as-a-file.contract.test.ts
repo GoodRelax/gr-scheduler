@@ -154,7 +154,6 @@ describe(`CR-827 -- ${FR_068_THREE_PARTS}`, () => {
     const base = JSON.parse(body) as { schemaVersionUtc: string; documentSettings: unknown; scheduleData: { tasks?: unknown[] } }
     expect(base.schemaVersionUtc).toBe(TEMPLATE.schemaVersionUtc)
     expect(base.documentSettings).toEqual(TEMPLATE.documentSettings)
-    // Why: beta writes no empty list (CR-851 R1), so an absent tasks list is the empty one.
     expect(base.scheduleData.tasks ?? []).toEqual([])
   })
 

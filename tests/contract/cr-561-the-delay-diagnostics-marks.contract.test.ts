@@ -113,7 +113,6 @@ interface Stage {
 }
 
 const STAGE: Stage = (() => {
-  // Why: the beta schema spells a task group id as a UUID; task uid N sits in the N-th task group.
   const groupOf = (uid: number): string => `00000000-0000-4000-8000-${String(uid).padStart(12, '0')}`
   const rows = [1, 2, 3, 4].map((uid) => ({ id: groupOf(uid), parentId: null }))
   const raw = taskGroupDocument(rows, { scheduleCanvasElements: { isProgressStatusMarkVisible: true }, themePreference: 'light' })

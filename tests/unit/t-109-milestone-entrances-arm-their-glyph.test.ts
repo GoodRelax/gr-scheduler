@@ -62,7 +62,6 @@ const MARKS: readonly string[] = ((): readonly string[] => {
 const NOTE_PAIRING: ReadonlyMap<string, string> = ((): ReadonlyMap<string, string> => {
   const text = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
   const lines = paragraphsOf(text).filter(
-    // Why: the spec is beta already (IMPS-1881, CR-851): the pairing names TaskStyle.milestoneShape.
     (one) => one.includes('`SH-5`') && one.includes('milestoneShape') && one.includes('＝'),
   )
   if (lines.length !== 1) {
@@ -134,8 +133,6 @@ const TEMPLATE = JSON.parse(
 const ROW = '4a000000-0000-4000-8000-0000000000aa'
 const STANDING_UID = 1
 
-// Why: the beta document (CR-851): scheduleData, no null and no empty list, membership on Task.grs.taskGroupId,
-// and a fixed scrollPosition naming the one task group (JDG-3705).
 function documentWith(tasks: readonly unknown[]): Document {
   const template = structuredClone(TEMPLATE) as any
   const { statusDate: _statusDate, ...project } = structuredClone(template.scheduleData.project)
@@ -166,8 +163,6 @@ function documentWith(tasks: readonly unknown[]): Document {
   } as unknown as Document
 }
 
-// Why: a beta milestone always holds a milestoneShape (JDG-3311), so the standing one holds a shape other than the
-// one the entrance under test arms: a spelling at the end was put there by the entrance (alpha held null here).
 const milestoneTask = (uid: number, day: string, milestoneShape: string): unknown => ({
   uid,
   siblingIndex: uid,
@@ -484,7 +479,6 @@ describe('⛔ a milestone is placed with the figure that is armed (FR-001)', () 
     // clears the selection, so a road placing whatever is armed fails here.
     const app = stage(emptyTaskGroupDocument())
     app.clickEmptyCanvas()
-    // Why: beta writes no empty tasks list (JDG-3309).
     expect(scheduleOf(app.loop).tasks ?? []).toHaveLength(0)
   })
 

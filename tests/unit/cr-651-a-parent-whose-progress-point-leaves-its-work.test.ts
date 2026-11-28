@@ -56,7 +56,6 @@ const S_487_DEFAULT = ((): number => {
 const S_487_KEY = (settingRow('S-487').key ?? '').replace(/`/g, '')
 
 // Spec: CM-111
-// Why: read when its case runs, so the file loads while T-108 is rewritten for the beta commands (CR-851).
 const cm111Name = (): string => bare(cellOf('T-108', 'CM-111', '確定名')).replace(/`/g, '')
 
 // Spec: FR-073
@@ -92,17 +91,11 @@ interface Row {
   readonly tasks: readonly Loose[]
 }
 
-// Why: a beta task group id is a UUID (CR-851); the rows here keep their short names ('r0', 'r1', ...) and are
-// mapped to one UUID each.
 const rowUuidOf = (id: string): string => `65100000-0000-4000-8000-${id.replace(/[^0-9]/g, '').padStart(12, '0')}`
 
-// Why: the beta S-487 column is documentSettings.delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays
-// (MAPPING.md, JDG-3738).
 const toleranceOf = (document: Document): number | undefined =>
   document.documentSettings?.delayDiagnosisSettings?.parentTaskProgressToleranceWorkingDays
 
-// Why: the beta document (CR-851): a task names its task group in grs.taskGroupId and the issued UIDs are
-// counted in scheduleData.highestIssuedUid.
 function documentOf(rows: readonly Row[], tolerance: number = S_487_DEFAULT, statusDate: string = STATUS): Document {
   const raw = taskGroupDocument(
     rows.map((row) => ({ id: rowUuidOf(row.id), parentId: row.parentId === null ? null : rowUuidOf(row.parentId) })),
@@ -207,20 +200,16 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     ['T-311', 'VS-6', '観点', '外れは文書の暦（`FR-054`）の稼働時間の分で、親の点から外れた側の端の点まで数え'],
     ['T-022', 'PL-3', '頂点', 'もし `resume` < 基準日 の場合、`GRS` は、`resume` に頂点を打つこと。'],
     ['T-022', 'PL-4', '頂点', 'もし `start` < 基準日 の場合、`GRS` は、`start` に頂点を打つこと。'],
-    // Why: setParentTaskProgressToleranceDays is folded into editDocumentSettings (CM-111; commands-map.md, JDG-3267), which writes the tolerance.
     ['T-108', 'CM-111', '正', '`FR-131`'],
   ] as const)('%s %s still says: %s', (table, id, heading, sentence) => {
     expect(cellOf(table, id, heading)).toContain(sentence)
   })
 
-  // Why: the beta key sits under documentSettings.delayDiagnosisSettings and counts working days (SCH; src and the
-  // startup template hold parentTaskProgressToleranceWorkingDays).
   it('S-487 holds the key delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays with an integer default of at least 0', () => {
     expect(S_487_KEY).toBe('delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays')
     expect(S_487_DEFAULT).toBeGreaterThanOrEqual(0)
   })
 
-  // Why: setParentTaskProgressToleranceDays is folded into editDocumentSettings (CM-111; commands-map.md, JDG-3267): the tolerance is one of its set pointers.
   it('CM-87 (folded into CM-111) -- editDocumentSettings in T-108 sets /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays', () => {
     expect(cm111Name()).toBe('editDocumentSettings')
     expect(cellOf('T-108', 'CM-111', '運ぶ値')).toContain('`/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`')
@@ -545,42 +534,37 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
   // Why: CR-716 retired "the marker states do not move with the tolerance" -- T-315 DG-1 names the VS-6 parent.
 })
 
-describe('CR-651 AT-156 FR-073 -- the bundled documents carry the new column and the new version', () => {
+describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and the new version', () => {
   it.each([
     ['startup-template.json', TEMPLATE_TEXT],
     ['empty-document.json', EMPTY_DOCUMENT_TEXT],
-  ] as const)('AT-156 FR-073 %s: schemaVersion is the manifest version and project.parentTaskProgressToleranceDays = S-487', (_file, text) => {
+  ] as const)('S-487 FR-073 %s: schemaVersion is the manifest version and project.parentTaskProgressToleranceDays = S-487', (_file, text) => {
     const raw = JSON.parse(text) as { schemaVersionUtc: string; documentSettings: { delayDiagnosisSettings: Loose } }
     expect(raw.schemaVersionUtc).toBe(SCHEMA_VERSION)
     expect(raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 
-  it('AT-156 the GRS JSON round trip keeps the value', () => {
+  it('S-487 the GRS JSON round trip keeps the value', () => {
     const document = withTolerance(currentDocument(), 6)
     const read = documentFromJson(jsonFromDocument(document))
     expect(read.ok).toBe(true)
     if (read.ok) expect(toleranceOf(read.document)).toBe(6)
   })
 
-  // Why: the beta schema makes the key optional with default 1 (SCH delayDiagnosisSettings), so a missing key reads
-  // the default and the document opens.
-  it('AT-156 a GRS JSON without parentTaskProgressToleranceWorkingDays opens and reads the S-487 default', () => {
+  it('S-487 a GRS JSON without parentTaskProgressToleranceWorkingDays opens and reads the S-487 default', () => {
     const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
     delete raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']
     const read = documentFromJson(JSON.stringify(raw))
     expect(read.ok).toBe(true)
-    // Why: beta leaves an absent key absent (JDG-3309); the value GRS uses is the S-487 default it holds.
     if (read.ok) expect(toleranceOf(read.document)).toBeUndefined()
     expect(SETTINGS_DEFAULTS['delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 
-  // Why: the value moved from Project into documentSettings, where a bad setting does not refuse the document (OP-6,
-  // seat verdict cr-651 :583): a wrong type takes the default, an out-of-range value is pulled into the range (RS-51).
   it.each([
     ['-1', -1, 'pulled up to the lower bound 0', 0],
     ['1.5', 1.5, 'the S-487 default', S_487_DEFAULT],
     ['null', null, 'the S-487 default', S_487_DEFAULT],
-  ] as const)('AT-156 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s opens with %s in its place', (_name, value, _what, expected) => {
+  ] as const)('S-487 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s opens with %s in its place', (_name, value, _what, expected) => {
     const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
     const held = raw.documentSettings.delayDiagnosisSettings
     held['parentTaskProgressToleranceWorkingDays'] = value
@@ -589,13 +573,13 @@ describe('CR-651 AT-156 FR-073 -- the bundled documents carry the new column and
     if (read.ok) expect(toleranceOf(read.document)).toBe(expected)
   })
 
-  it('AT-156 an MSPDI open keeps the current document value (as themeHue does)', () => {
+  it('S-487 an MSPDI open keeps the current document value (as themeHue does)', () => {
     const opened = sampleDocument(LARGE_FILE, currentDocument(WEEKLY_TOLERANCE))
     expect(toleranceOf(opened)).toBe(WEEKLY_TOLERANCE)
     expect(vs6Of(diagnose(opened))).toHaveLength(4)
   })
 
-  it('AT-156 the MSPDI export does not write the value', () => {
+  it('S-487 the MSPDI export does not write the value', () => {
     const text = mspdiFromDocument(withTolerance(currentDocument(), 6), '2026-10-04T09:00:00').text
     expect(text).not.toContain(S_487_KEY)
     expect(text.toLowerCase()).not.toContain('tolerance')
@@ -607,20 +591,18 @@ const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 
-// Why: the beta carrier of the folded setParentTaskProgressToleranceDays (commands-map.md; the column moved to documentSettings, as
-// field-commit.ts sends it).
 const cm87 = (parentTaskProgressToleranceWorkingDays: number): DocumentCommand =>
   ({ type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays } } }) as unknown as DocumentCommand
 
-describe('CR-651 CM-87 FR-131 -- setParentTaskProgressToleranceDays', () => {
-  it.each([0, 3, 1000])('CM-87 accepts the integer %i and writes it to Project.parentTaskProgressToleranceDays', (value) => {
+describe('CR-651 CM-111 FR-131 -- setParentTaskProgressToleranceDays', () => {
+  it.each([0, 3, 1000])('CM-111 accepts the integer %i and writes it to Project.parentTaskProgressToleranceDays', (value) => {
     const result = editDocumentSettings(currentDocument(), cm87(value) as never, LIMITS)
     expect(result.ok).toBe(true)
     if (result.ok) expect(toleranceOf(result.document)).toBe(value)
   })
 
   // Spec: IMPS-577
-  it.each([-1, 1.5, Number.NaN])('CM-87 refuses %s (FR-131: never clamped into range)', (value) => {
+  it.each([-1, 1.5, Number.NaN])('CM-111 refuses %s (FR-131: never clamped into range)', (value) => {
     const document = currentDocument()
     const result = editDocumentSettings(document, cm87(value) as never, LIMITS)
     expect(result.ok).toBe(false)
@@ -628,7 +610,7 @@ describe('CR-651 CM-87 FR-131 -- setParentTaskProgressToleranceDays', () => {
   })
 
   // Spec: IMPS-575
-  it('CM-87 UN-13: one undo step, and undo restores the old value', () => {
+  it('CM-111 UN-13: one undo step, and undo restores the old value', () => {
     const document = currentDocument()
     const plan = planDocumentChange({
       defaultTaskGroupName: 'fixture default task group name',
@@ -652,7 +634,7 @@ describe('CR-651 CM-87 FR-131 -- setParentTaskProgressToleranceDays', () => {
     expect(toleranceOf(undone.next.document)).toBe(S_487_DEFAULT)
   })
 
-  it('CM-87 a refused value throws the whole bundle away (no step is recorded)', () => {
+  it('CM-111 a refused value throws the whole bundle away (no step is recorded)', () => {
     const document = currentDocument()
     const plan = planDocumentChange({
       defaultTaskGroupName: 'fixture default task group name',

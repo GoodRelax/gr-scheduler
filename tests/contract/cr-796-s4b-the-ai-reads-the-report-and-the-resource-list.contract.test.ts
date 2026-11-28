@@ -403,7 +403,7 @@ describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort) -- true a
   const before = (keys: ReadonlyArray<number | string>, first: number, second: number): boolean =>
     keys.indexOf(first) < keys.indexOf(second)
 
-  it('S-571: a column filter on RQ-2 (resourceName) hiding "Bob" drops that row under true only', () => {
+  it('T-372: a column filter on RQ-2 (resourceName) hiding "Bob" drops that row under true only', () => {
     const document = withView(resourceDocument(), 'resourceList', { columnFilters: [columnFilter('resourceName', ['Bob'])] })
     expect(listKeys(document, true)).not.toContain(302)
     expect(listKeys(document, true)).toEqual(expect.arrayContaining([301, 303]))
@@ -421,7 +421,7 @@ describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort) -- true a
     expect(reader.readTableRows('resourceList', '', false).rowCount).toBe(reader.readTableRows('resourceList', '', true).rowCount + 1)
   })
 
-  it('S-572: a sort on RQ-4 (assignedTaskCount) puts Ann (3 tasks) before Bob (1 task) descending and after him ascending, under true only', () => {
+  it('T-372: a sort on RQ-4 (assignedTaskCount) puts Ann (3 tasks) before Bob (1 task) descending and after him ascending, under true only', () => {
     const descending = withView(resourceDocument(), 'resourceList', { columnSort: { column: 'assignedTaskCount', direction: 'descending' } })
     const ascending = withView(resourceDocument(), 'resourceList', { columnSort: { column: 'assignedTaskCount', direction: 'ascending' } })
     expect(before(listKeys(descending, true), 301, 302)).toBe(true)
@@ -429,7 +429,7 @@ describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort) -- true a
     expect(listKeys(descending, false)).toEqual(listKeys(ascending, false))
   })
 
-  it('S-567: a sort on DT-5 (planDates) orders the report by the start day, under true only', () => {
+  it('T-372: a sort on DT-5 (planDates) orders the report by the start day, under true only', () => {
     const ascending = withView(delayedDocument(), 'delayDiagnosisReport', { columnSort: { column: 'planDates', direction: 'ascending' } })
     const descending = withView(delayedDocument(), 'delayDiagnosisReport', { columnSort: { column: 'planDates', direction: 'descending' } })
     // Why: task 702 starts on 2026-02-02 and task 701 on 2026-03-02.
@@ -438,7 +438,7 @@ describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort) -- true a
     expect(reportKeys(ascending, false)).toEqual(reportKeys(descending, false))
   })
 
-  it('S-566: a column filter on DT-4 (taskName) hiding "Late two" drops that task from the report under true only', () => {
+  it('T-372: a column filter on DT-4 (taskName) hiding "Late two" drops that task from the report under true only', () => {
     const document = withView(delayedDocument(), 'delayDiagnosisReport', { columnFilters: [columnFilter('taskName', ['Late two'])] })
     expect(reportKeys(document, true)).not.toContain(702)
     expect(reportKeys(document, true)).toContain(701)

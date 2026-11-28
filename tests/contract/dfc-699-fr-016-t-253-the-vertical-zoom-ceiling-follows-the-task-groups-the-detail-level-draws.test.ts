@@ -13,7 +13,6 @@ const FR_018_DEEPER_TASK_GROUPS_BY_ZOOM = 'グループ'
 
 const ROOT = 'task-group-root'
 const DEEP = 'task-group-deep'
-// Why: the alpha zoomY 0.02 drew the first detail level alone; the beta holds that as ratio 1 at depth 1 (JDG-3293, JDG-3697).
 const START_VERTICAL_ZOOM = { ratio: 1, automaticallyShownDepth: 1 }
 const PRESS_LIMIT = 200
 const STACKED_TASKS = 36
@@ -46,7 +45,6 @@ const deepTaskGroupBench = (): ShellBench => {
 }
 
 const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings?.verticalZoom?.ratio)
-// Why: a beta zoom-in steps the shown depth first and the ratio after (FR-018), so a press moves one or the other.
 const zoomPlaceOf = (built: ShellBench): string => JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? null)
 const tallestBandOf = (built: ShellBench): number => Math.max(...frameOf(built).layout.taskGroups.map((taskGroup) => taskGroup.height))
 const isDrawn = (built: ShellBench, taskGroupId: string): boolean =>

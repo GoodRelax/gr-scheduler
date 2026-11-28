@@ -40,7 +40,6 @@ interface Row {
 }
 
 function documentOf(rows: readonly Row[], tolerance: number): Document {
-  // Why: the beta schema spells a task group id as a UUID; each row label stands for one.
   const idOf = (label: string): string => `71600000-0000-4000-8000-${String(rows.findIndex((row) => row.id === label)).padStart(12, '0')}`
   const raw = taskGroupDocument(rows.map((row) => ({ id: idOf(row.id), parentId: row.parentId === null ? null : idOf(row.parentId) })))
   raw.scheduleData.project.statusDate = STATUS

@@ -201,7 +201,6 @@ export function typeDocument(): Document {
     { statusDate: BEFORE_ALL },
   )
   // Why: documentOf writes milestone true or false only; AT-30 lets it be empty too, and Echo's is.
-  // Why: in beta an empty column is an absent key (JDG-3309).
   const withoutMilestone = (one: scheduleEntry.Task): scheduleEntry.Task => {
     const { milestone: _milestone, ...rest } = one
     return rest

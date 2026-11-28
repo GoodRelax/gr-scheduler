@@ -18,7 +18,6 @@ import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 
 // Spec: S-75
-// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const settingsOf = (over: Readonly<Record<string, unknown>> = {}): DocumentSettings => {

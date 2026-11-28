@@ -998,8 +998,6 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
           }
           const shown = String(JSON.stringify(answer) ?? '').slice(0, 200)
           answers.push(`${shape} -> ${shown}`)
-          // Why: the verdict is read from the isAccepted field, never matched in the text, since an
-          // accepted outcome also holds isScheduleDataUpdated: false.
           const outcome = answer !== null && typeof answer === 'object' ? (answer as Bag) : null
           if (outcome?.['isAccepted'] === true) {
             imported = true

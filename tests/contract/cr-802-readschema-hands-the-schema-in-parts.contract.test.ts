@@ -344,7 +344,6 @@ function notesInSpec(): string {
 
 const defNamesOf = (text: string): string[] => Object.keys(((JSON.parse(text) as Json)['$defs'] ?? {}) as Json)
 
-// Why: the beta schema holds its version as the version of its last x-grsChanges row, not as a const.
 const versionOf = (text: string): unknown =>
   (((JSON.parse(text) as Json)['x-grsChanges'] as Json[] | undefined) ?? []).at(-1)?.['version']
 

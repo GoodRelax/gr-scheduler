@@ -3,10 +3,11 @@ u"""Check 75 -- the hand-written guide docs/guides/schedule-to-grs-json/ still
 yields a document the GRS JSON schema accepts.
 
 WHY THIS EXISTS. DFC-1790: the guide's base document grs-skeleton.json had
-fallen two required keys behind the schema (Project.sourceFormat,
-TaskGroup.editPermission), and both prompts told the AI to write
-TaskVisual.lineWeight -- a key the schema rejects (additionalProperties is
-false) since strokeWidthPx replaced it. Nothing generates the guide, so
+fallen two required keys behind the schema, and both prompts told the AI to
+write a key the schema rejects (additionalProperties is false). Since
+CR-851 the schema is the frozen beta shape (JDG-3807): the guide, its
+skeleton and its prompts name the beta keys (scheduleData, grs.style,
+predecessorLinks ...), and this check keeps them there. Nothing generates the guide, so
 `npm run gen:check` never saw the drift; an app user following it got a
 document GRS refuses to open.
 
@@ -14,19 +15,19 @@ WHAT IT CHECKS, against docs/spec/_source/grs-document.schema.json
 (Draft 2020-12):
   1. grs-skeleton.json validates with 0 errors.
   2. In each of prompt-ja.md and prompt-en.md, the worked example (the first
-     ```json fence) merged into the skeleton -- its keys replace those of
-     `schedule`, and project.uidHighWaterMark becomes the largest uid it
-     holds -- validates with 0 errors.
+     ```json fence) merged into the skeleton -- its keys (tasks, taskGroups)
+     replace those of `scheduleData` -- validates with 0 errors.
   3. Inside each prompt block (the ````text fence):
      a. every quoted key ("name": ...) and every camelCase word is a name
         the schema defines somewhere (a property at any depth, a $defs
         name, an enum value) or a JSON Schema keyword -- so a retired key
         such as lineWeight is red;
-     b. every key the line naming `schedule.project` lists is a Project
+     b. every key the line naming `scheduleData.project` lists is a Project
         property;
-     c. every key TaskVisual or TaskGroup REQUIRES appears in the block as
-        a whole word -- the AI writes those objects from scratch, so a key
-        the prompt never names is a key the AI leaves out.
+     c. every key the objects the AI writes from scratch REQUIRE (Task,
+        Task.grs, TaskGroup, TaskGroupStyle, Stroke) appears in the block as
+        a whole word, so a key the prompt never names is a key the AI leaves
+        out.
      Project's required keys are not asked of the prompt: the prompt has
      the AI copy them from the skeleton, which step 1 already validates.
 
@@ -42,9 +43,10 @@ src/adapter/screen-renderer/image-to-grs-json-prompt.json, which
 Usage:
     python check-guide-grs-json.py [repo-root] [--self-test]
 
-`--self-test` feeds an in-memory skeleton missing Project.sourceFormat and
-an in-memory prompt naming lineWeight and omitting editPermission, and is red
-unless all three are reported; then a clean pair, which must report none.
+`--self-test` feeds an in-memory skeleton missing scheduleData.scheduleDataTimeZone and
+an in-memory prompt naming an alpha key (lineWeight) and omitting the Task
+key grs, and is red unless all three are reported; then a clean pair, which
+must report none.
 The clean pair is built on the real grs-skeleton.json, so a drifted skeleton
 reddens the self-test as well as the run.
 """
@@ -60,7 +62,14 @@ import jsonschema
 GUIDE = 'docs/guides/schedule-to-grs-json'
 SCHEMA = 'docs/spec/_source/grs-document.schema.json'
 PROMPTS = ('prompt-ja.md', 'prompt-en.md')
-FROM_SCRATCH = ('TaskVisual', 'TaskGroup')
+# (label, how to reach the object's schema) of every object the AI writes from scratch.
+FROM_SCRATCH = (
+    ('Task', lambda s: s['$defs']['Task']),
+    ('Task.grs', lambda s: s['$defs']['Task']['properties']['grs']),
+    ('TaskGroup', lambda s: s['$defs']['TaskGroup']),
+    ('TaskGroupStyle', lambda s: s['$defs']['TaskGroupStyle']),
+    ('Stroke', lambda s: s['$defs']['Stroke']),
+)
 SCHEMA_KEYWORDS = {'additionalProperties'}
 
 WORD = r'(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])'
@@ -129,20 +138,20 @@ def check_prompt(name, text, schema, skeleton):
                         'not define' % (name, word))
     project_props = set(schema['$defs']['Project']['properties'])
     for line in body.split('\n'):
-        at = line.find('schedule.project')
+        at = line.find('scheduleData.project')
         if at < 0:
             continue
-        tail = line[at + len('schedule.project'):]
+        tail = line[at + len('scheduleData.project'):]
         for word in IDENT.findall(tail):
             if word not in project_props:
-                problems.append('%s: the schedule.project list names `%s`, '
+                problems.append('%s: the scheduleData.project list names `%s`, '
                                 'which Project does not define' % (name, word))
         break
     else:
-        problems.append('%s: no line names schedule.project' % name)
+        problems.append('%s: no line names scheduleData.project' % name)
     words = set(IDENT.findall(body))
-    for entity in FROM_SCRATCH:
-        for key in schema['$defs'][entity]['required']:
+    for entity, reach in FROM_SCRATCH:
+        for key in reach(schema).get('required', []):
             if key not in words:
                 problems.append('%s: %s requires `%s`, which the prompt never '
                                 'names' % (name, entity, key))
@@ -156,8 +165,8 @@ def check_prompt(name, text, schema, skeleton):
         problems.append('%s: the worked example is not JSON: %s' % (name, err))
         return problems
     doc = copy.deepcopy(skeleton)
-    doc['schedule'].update(fragment)
-    doc['schedule']['project']['uidHighWaterMark'] = max_uid(fragment)
+    doc['scheduleData'].update(fragment)
+    doc['scheduleData'].pop('highestIssuedUid', None)
     for err in validate(schema, doc):
         problems.append('%s: worked example in the skeleton: %s' % (name, err))
     return problems
@@ -172,28 +181,23 @@ def run(schema, skeleton, prompts):
 
 def self_test(schema, skeleton):
     broken = copy.deepcopy(skeleton)
-    broken['schedule']['project'].pop('sourceFormat', None)
-    visual = ('"taskUid": 1, "shapeKind": "rectangle", "milestoneGlyph": null, '
-              '"fillColor": null, "strokeColor": null')
-    group = ('"id": "00000000-0000-4000-8000-000000000002", "parentId": null, '
-             '"name": "R", "derivedFromTaskUid": null, "order": 0, '
-             '"treeState": "auto", "color": null, "minHeightPx": null')
-    prose = ('- schedule.project: name / themeHue\n'
-             'id parentId name derivedFromTaskUid order treeState color minHeightPx\n'
-             'taskUid shapeKind milestoneGlyph fillColor strokeColor\n')
+    broken['scheduleData'].pop('scheduleDataTimeZone', None)
+    prose = ('- scheduleData.project: name / title\n'
+             'uid start finish grs style taskGroupId id color widthPx\n')
 
-    def prompt(extra_prose, extra_group):
-        return ('````text\n%s%s\n````\n```json\n{"taskGroups": [{%s%s}], '
-                '"taskVisuals": [], "taskGroupMembers": [], "tasks": []}\n```\n'
-                % (prose, extra_prose, group, extra_group))
+    def prompt(extra_prose):
+        return ('````text\n%s%s\n````\n```json\n{"taskGroups": [{"id": '
+                '"00000000-0000-4000-8000-000000000002"}], "tasks": [{"uid": 1, '
+                '"start": "2026-04-06T08:00:00", "finish": "2026-04-06T17:00:00", '
+                '"grs": {"taskGroupId": "00000000-0000-4000-8000-000000000002", '
+                '"style": {"taskShape": "rectangle"}}}]}\n```\n'
+                % (prose, extra_prose))
 
-    bad = prompt('{%s, "lineWeight": null}' % visual, '')
+    bad = prompt('"lineWeight": 1').replace(' grs style', ' style')
     got_bad = run(schema, broken, [('bad', bad)])
-    want = ['sourceFormat', 'lineWeight', 'editPermission']
+    want = ['scheduleDataTimeZone', 'lineWeight', 'grs']
     caught = [w for w in want if any(w in p for p in got_bad)]
-    good = prompt('{%s, "strokeWidthPx": null} editPermission' % visual,
-                  ', "editPermission": null')
-    got_good = run(schema, skeleton, [('good', good)])
+    got_good = run(schema, skeleton, [('good', prompt(''))])
     ok = len(caught) == len(want) and not got_good
     say(u'%s  self-test: the broken pair reported %d of %d (%s); the clean '
         u'pair reported %d (want 0)%s'
@@ -222,7 +226,7 @@ def main(argv):
         return 1
     say(u'OK       grs-skeleton.json and the worked examples of %d prompts '
         u'validate; every key the prompts name is in the schema, and every '
-        u'key TaskVisual / TaskGroup require is named' % len(prompts))
+        u'key Task / TaskGroup require is named' % len(prompts))
     return 0
 
 

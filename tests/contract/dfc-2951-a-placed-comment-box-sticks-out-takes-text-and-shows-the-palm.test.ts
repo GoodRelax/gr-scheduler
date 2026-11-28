@@ -71,7 +71,6 @@ const PIXEL = 0.5
 // Why: a stored box on the band of Task 4, right of every task, so its body lies inside the Task Group Lanes and over no figure.
 const OLD_TEXT = 'Note of the box pressed before'
 const lowBox = (): Record<string, unknown> =>
-  // Why: the alpha anchor date, task group and null band fraction are a beta free point at 50 percent (MAPPING.md anchorBandFraction).
   commentRow({
     leaderTarget: { type: 'freePoint', dateTime: april(24, '00:00:00'), taskGroupId: groupOf(4), taskGroupTopOffsetPercent: 50 },
     text: OLD_TEXT,

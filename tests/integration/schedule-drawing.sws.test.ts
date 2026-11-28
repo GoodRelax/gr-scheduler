@@ -42,11 +42,8 @@ import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 // Spec: FR-039, T-252
 const DISPLAY_RATIO = displayRatioAt(DEFAULT_DISPLAY_SCALE)
-// Why: the default task outline is 1 px at scale 100, drawn x the display scale alone with no S-236 factor (JDG-3308,
-// JDG-3277; seat verdict schedule-drawing.sws REWRITE).
 const OUTLINE_PX = SETTINGS_CONSTANTS.planStroke * DEFAULT_DISPLAY_SCALE
 // Spec: S-75
-// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 // Spec: T-206, T-240
@@ -280,8 +277,6 @@ const draw = (
   return { schedule, settings, regions, layout, geometry }
 }
 
-// Why: a comment box whose leader points at the free point day 5 of g2, in the middle of its band (the alpha
-// anchorBandFraction null was the middle), with the theme colors, a 1 px line and the S-371 font.
 const noteOnDayFiveOfG2 = (dx: number, dy: number): NonNullable<ScheduleData['commentBoxes']>[number] => ({
   id: 'c1',
   text: 'note',
@@ -426,7 +421,6 @@ const sameTicks = (
 
 const PX_PER_DAY_AT_1X = SETTINGS_CONSTANTS.pxPerDayAt1x
 const FONT_MIN = SETTINGS_CONSTANTS.fontMin
-// Why: the ruler font is no document value (JDG-3294); the stored size is the drawn one undone by the display ratio.
 const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(settingsOf())) / displayRatioOf(settingsOf())
 
 // Spec: T-209, S-108, FR-054

@@ -64,11 +64,8 @@ function family(roots: number): TaskGroupSeed[] {
   return rows
 }
 
-// Why: alpha zoomX 1 is dayWidthPx 3.75 and zoomY 1 is verticalZoom.ratio 1 (converter); no view position is scrollPosition automatic.
 const VIEWLESS = { scrollPosition: { type: 'automatic' }, dayWidthPx: 3.75, verticalZoom: { ratio: 1 } }
 
-// Why: placed documents store the first day and the head task group (offsets 0) and the depth alpha zoomY 1 drew (4);
-// a beta document without a depth draws the depth Fit would choose (settings.json verticalZoom note; fix-4 probe).
 const PLACED_AT_G_0 = {
   verticalZoom: { ratio: 1, automaticallyShownDepth: 4 },
   scrollPosition: {
@@ -82,7 +79,6 @@ const PLACED_AT_G_0 = {
 
 const settingsOf = (built: ShellBench): Record<string, any> => built.loop.document().documentSettings as unknown as Record<string, any>
 
-// Why: S-77 / S-78 / S-176 live under scrollPosition in beta; absent reads as automatic (no view position).
 const placeOf = (built: ShellBench): Record<string, any> => (settingsOf(built)['scrollPosition'] ?? {}) as Record<string, any>
 
 interface Picture {
@@ -243,14 +239,11 @@ describe('DFC-2410 -- MK-5: a sideways wheel on a document with no view position
   })
 })
 
-// Why: the record (studies/38-project-progress, alpha 2026-10-09) was stepped by hand to the 2026-10-19 alpha shape
-// and converted once with tools/grs-json-converter/alpha-to-beta.mjs (CR-851); the beta copy is the fixture read here.
 describe('DFC-2410 -- the real progress table, which stores no view position', () => {
   const PATH = join(process.cwd(), 'tests', 'fixtures', 'dfc-2410-progress-2026-10-10c.beta.json')
   const real = (): Record<string, any> => JSON.parse(readFileSync(PATH, 'utf8')) as Record<string, any>
 
   it('premise: the file stores no view position (OP-10)', () => {
-    // Why: the alpha scrollDate null is the beta scrollPosition automatic (MAPPING scrollDate).
     expect(real().documentSettings.scrollPosition).toEqual({ type: 'automatic' })
   })
 
@@ -286,8 +279,6 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
   }
 
   const contextOf = (isPictureAtStoredZoom: boolean): InputContext => ({ ...sceneOf(null, undefined, false, SCENE).context, isPictureAtStoredZoom })
-  // Why: setZoom and setScrollPosition are folded into editDocumentSettings (CR-851);
-  // a write is named by its command and the keys it sets, so the two stay told apart.
   const SET_ZOOM = 'editDocumentSettings set dayWidthPx verticalZoom'
   const SET_SCROLL_POSITION = 'editDocumentSettings set scrollPosition'
   const kindsOf = (answer: ReturnType<typeof panTo>): string[] => {

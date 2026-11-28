@@ -44,8 +44,7 @@ const DATE_TIME_COLUMNS = specTable('T-058')
   .map((one) => ({ id: one.id, entity: (one.by['エンティティ'] ?? '').replace(/`/g, '').trim(), column: (one.by['列'] ?? '').replace(/`/g, '').trim() }))
 
 // Why: the table also types its three setting keys as a date; S-77, S-518 and S-519 are the ones FR-024 names beside the columns.
-// In beta they are Days (JDG-3275, JDG-3705): scrollDate is scrollPosition.leftEdgeDay, fitSpanStart / fitSpanFinish
-// are fitDayRange.firstDay / lastDay, and each points at $defs/Day (seat verdict dfc-1793 REWRITE).
+// In beta they are Days (JDG-3275, JDG-3705): scrollPosition.leftEdgeDay and fitDayRange.firstDay / lastDay, each at $defs/Day.
 const SETTING_KEYS = [
   ['scrollPosition', 'leftEdgeDay'],
   ['fitDayRange', 'firstDay'],
@@ -75,14 +74,11 @@ describe('Chapter 6.2 (MUST): a date-time column points at one definition that s
     expect(DAY_PATTERN.test('2026-04-01T00:00:00')).toBe(false)
   })
 
-  // Why: beta writes no null (JDG-3309); an absent date-time is a left-out key, so the definition is a plain string.
   it('the definition is a string', () => {
     expect((DEFINITIONS['DateTime'] as Loose)['type']).toEqual('string')
   })
 })
 
-// Why: beta spells a date-time YYYY-MM-DDTHH:MM:SS only; a fraction of a second and a zone are not written (JDG-3261,
-// MAPPING R3), so the alpha spellings with them are no longer date-times.
 describe('Chapter 6.2 (MUST): the pattern is the xsd:dateTime spelling, to the second, with no fraction and no zone', () => {
   it.each(['2026-04-01T00:00:00', '2026-04-01T08:30:15'])('%s is a date-time', (text) => {
     expect(PATTERN.test(text)).toBe(true)
@@ -105,8 +101,7 @@ describe('Chapter 6.2 (MUST): the pattern is the xsd:dateTime spelling, to the s
 
 describe('Chapter 6.2 (MUST NOT): the pattern is shown, not enforced, on the read path', () => {
   // Why: the schema says the shape; FR-023 reads the day, so a date-only scroll date is still opened.
-  // The beta keeps the scroll day as a Day (scrollPosition.leftEdgeDay), so the date-time column of the case is
-  // the project start (a DateTime), and the task group id is a UUID as the beta Uuid spells it.
+  // The beta keeps the scroll day as a Day (scrollPosition.leftEdgeDay).
   it('a document whose scrollDate is a date alone still opens', () => {
     const raw = taskGroupDocument([{ id: 'dddddddd-0000-4000-8000-000000000001', parentId: null }])
     raw['scheduleData'].project.startDate = '2026-04-01'

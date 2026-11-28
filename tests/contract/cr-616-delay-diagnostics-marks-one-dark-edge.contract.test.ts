@@ -90,11 +90,8 @@ interface Stage {
 }
 
 function stageOf(monochrome: boolean): Stage {
-  // Why: a beta task group id is a UUID; the uid of the task the group holds spells it.
   const groupIdOf = (uid: number): string => `${String(uid).padStart(8, '0')}-0000-4000-8000-000000000000`
   const rows = [1, 2, 3, 4, 5, 6].map((uid) => ({ id: groupIdOf(uid), parentId: null }))
-  // Why: the beta settings hold the mark switch under scheduleCanvasElements and no theme preference (the light theme is
-  // the renderer's own default); each task names its task group in grs.
   const template = taskGroupDocument([]).documentSettings as Record<string, any>
   const raw = taskGroupDocument(rows, {
     scheduleCanvasElements: { ...template['scheduleCanvasElements'], isProgressStatusMarkVisible: true },

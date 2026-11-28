@@ -37,8 +37,6 @@ import {
 import { specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO, DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 
-// Why: beta settles the dragged panel width over displayScaleRatio alone ("Px keys are CSS px, multiplied by this
-// ratio", frozen schema; JDG-3277 folds S-236 away; seat decision on fix-3 item 3), not over the S-236 drawn ratio.
 const PANEL_SETTLE_RATIO = DEFAULT_DISPLAY_SCALE
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -125,8 +123,6 @@ const TASK_GROUP_PANEL_WIDTH_ON_THE_FLOOR =
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
-  // Why: the beta Task (CR-851): an absent value is left out; the fades are grs.startSlopeCalendarDays and
-  // grs.finishSlopeCalendarDays, beside the task's style and task group.
   const task = (
     uid: number,
     start: string,
@@ -152,7 +148,6 @@ function fixtureDocument(): Document {
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: dayWidthPx (S-75) carries the day width this fixture draws at.
       dayWidthPx: PX_PER_DAY_AT_1X,
       taskGroupPanelWidthPx: TASK_GROUP_PANEL_WIDTH_ON_THE_FLOOR,
     },

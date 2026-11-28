@@ -31,8 +31,6 @@ const WS_2_ONLY_THIS_ROW_JUDGES =
   '`UN-8` だけから成るかの判じは本行だけが持ち、呼び手が前もって判じて書き込みを止めてはならない（MUST NOT）'
 const WS_2_UN_8_DURING_A_QUESTION = '上の `UN-8` だけから成る書き込みは、問いが立っている間も拒否しない'
 
-// Why: the moment's member names are the public type WriteMoment (PI-8); the order and the words are WS-2's and table T-233's;
-// the reason each refusal carries is the beta refusal reason of that moment (AV-4 questionInProgress).
 const ORDER: readonly {
   readonly key: keyof WriteMoment
   readonly reason: string
@@ -66,7 +64,6 @@ const START = templateDocument()
 const FIRST_TASK_UID = START.scheduleData.tasks?.[0]?.uid ?? 0
 
 // Spec: CM-111, UN-8
-// Why: the folded setZoom is editDocumentSettings with the day width and the vertical ratio; zoomX 2 is 2 x S-75.
 const ZOOM = {
   type: kindOf('CM-111'),
   set: { dayWidthPx: 2 * (SETTINGS_DEFAULTS['dayWidthPx'] as number), verticalZoom: { ratio: 2 } },

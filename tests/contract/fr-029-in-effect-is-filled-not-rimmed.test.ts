@@ -77,7 +77,6 @@ const fillRowOf = (enRow: string): string => bare(t237(enRow).by[FILL_COLUMN] ??
 
 const THEMES: readonly ScreenTheme['preference'][] = ['light', 'dark']
 
-// Why: beta stores themeHue as a name in documentSettings (S-73 of table T-202); table T-305 gives the name its hue.
 const THEME_HUE_NAME = bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/'/g, '')
 const THEME_HUE = Number(
   bare(specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === THEME_HUE_NAME)?.by['色相'] ?? ''),

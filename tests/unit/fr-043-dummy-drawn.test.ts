@@ -149,7 +149,6 @@ const EVERY_DAY_WORKED = {
   })),
 } as unknown as Calendar
 
-// Why: the beta Task (CR-851) leaves an absent value out; scheduleOf hands it grs (its style and its task group).
 const task = (over: Partial<Task> & { readonly uid: number }): Task =>
   ({
     ...over,
@@ -163,8 +162,6 @@ const taskGroup = (id: string, order: number): TaskGroup =>
     style: { color: { type: 'theme' } },
   }) as unknown as TaskGroup
 
-// Why: beta folds the alpha TaskVisual into the Task's grs.style (CR-851): a milestone draws the diamond, any other
-// shape the rectangle, at the theme fill and line.
 interface TaskVisual {
   readonly taskUid: number
   readonly style: TaskStyle
@@ -182,8 +179,6 @@ const scheduleOf = (
   visuals: readonly TaskVisual[],
 ): ScheduleData => {
   const ids = [...new Set(taskGroupIds)].sort()
-  // Why: beta (CR-851) names the task group and holds the style on the Task itself (grs), and leaves empty lists out;
-  // the theme hue is a document setting now (S-73), so the default stands.
   return {
     scheduleDataTimeZone: { utcOffset: '+00:00' },
     sourceFormat: 'grs',
@@ -245,10 +240,6 @@ interface Drawn {
 
 // Spec: T-068, PI-19
 const draw = (schedule: ScheduleData, zoomX: number): Drawn => {
-  // Why: scrollPosition (S-77) pins the left edge of the Task Group Lanes, so the two documents a case
-  // compares are drawn on the same axis; beta pins a day only beside a top task group (JDG-3705).
-  // Why: beta dayWidthPx is the stored day width the display ratio S-234 multiplies (CR-851), so the
-  // stored value is the drawn width dayWidthAt asks for over that ratio.
   const settings = settingsOf({
     dayWidthPx: dayWidthAt(zoomX) / DEFAULT_DISPLAY_SCALE,
     'verticalZoom.ratio': 1 / DEFAULT_DISPLAY_RATIO,
@@ -904,7 +895,6 @@ describe('FR-043 / table T-206 S-180 -- the Actual Dummy is drawn', () => {
       const box = unionOf(gr18InkOf(fresh, started))
       const side = gr18SquareSideOf(fresh)
       expect(onGrid(box.x1 - box.x0), 'GA-17 width').toBeCloseTo(onGrid(side), 2)
-      // Why: NS-3 rounds each end alone (CR-851 apply 3 seat); the tolerance is one 0.01 grid step.
       expect(Math.abs(onGrid(box.y1 - box.y0) - onGrid(side)), 'GA-17 height').toBeLessThan(GRID * 1.5)
     })
 

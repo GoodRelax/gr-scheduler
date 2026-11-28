@@ -436,6 +436,16 @@ export function isSameValue(left: unknown, right: unknown): boolean {
   return keys.length === Object.keys(next).length && keys.every((key) => Object.hasOwn(next, key) && isSameValue(held[key], next[key]))
 }
 
+/** @purity pure */
+export function fieldOf(value: unknown, key: string): unknown {
+  return value instanceof Object ? (value as Readonly<Record<string, unknown>>)[key] : undefined
+}
+
+/** @purity pure */
+export function keyOutsideOf(row: object, allowed: object): string | undefined {
+  return Object.keys(row).find((key) => !Object.hasOwn(allowed, key))
+}
+
 // Spec: T-108, JDG-3267, JDG-3268
 // Why: the one applier of the nine edit commands; a pointer both set and cleared, or one off the clear list, is refused.
 /** @purity pure */

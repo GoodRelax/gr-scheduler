@@ -571,7 +571,6 @@ function stage(heightsByRole: Record<string, number> = {}): Stage {
 // from T-216, since DR-5 keeps the hue on Project and no constant carries it.
 // Why: no case reads a colour back; readTheme is required (FR-041), so the cases
 // need a theme to build the surface at all, not a particular one.
-// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
 const S_73_HUE = ((): number => {
   const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
   const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']

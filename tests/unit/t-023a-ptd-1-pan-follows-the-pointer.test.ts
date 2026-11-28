@@ -127,8 +127,6 @@ const group = (id: string, order: number, label: string): unknown => ({
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   const project = structuredClone(template.scheduleData.project)
-  // Why: no status date, as CU-1 would draw one more element across the area, which buys
-  // nothing here and can only confuse a failure.
   delete project.statusDate
   const draft = {
     '$schema': template['$schema'],

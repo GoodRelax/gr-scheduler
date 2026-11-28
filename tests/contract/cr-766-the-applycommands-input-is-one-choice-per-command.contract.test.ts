@@ -47,8 +47,6 @@ const request = ((tool?.inputSchema['properties'] ?? {}) as Record<string, Json>
 const requestProperties = (request['properties'] ?? {}) as Record<string, Json>
 const items = (requestProperties['commands']?.['items'] ?? {}) as Json
 
-// Why: a command with a choice of shapes is one branch holding a oneOf of its ways; each way lists `type` as `true`, so the
-// way is read as an alternative of its own with the branch's type and words, in the order of the table (AM-7, CM-112).
 const alternatives = COMMANDS_SCHEMA.oneOf.flatMap((branch): Json[] => {
   const ways = branch['oneOf'] as Json[] | undefined
   if (ways === undefined) return [branch]
@@ -97,7 +95,6 @@ function essence(node: Json, withoutNull = false): Json {
   return out
 }
 
-// Why: a beta column may sit below its entity (Task.grs.taskGroupId), and ScheduleData is the root's group, not a $defs row.
 function columnSchema(writes: string): Json {
   const [entity = '', ...path] = writes.split('.')
   if (path.length === 0) return SETTING_DEFS[writes] ?? {}
@@ -189,8 +186,6 @@ describe('a shape a command carries is a closed object of the fields table T-108
       .map((value) => [command.name, value.name, value] as const),
   )
 
-  // Why: recounted from the beta manuscript (CR-851): PasteLanding, ReleasedPlace and RememberedActual are the values
-  // typed by a shape with fields; the edit rows carry set / clear instead of the alpha shapes.
   it('the table prints shapes with fields under three values', () => {
     expect(shaped.length).toBeGreaterThanOrEqual(3)
   })
@@ -202,7 +197,6 @@ describe('a shape a command carries is a closed object of the fields table T-108
     expect(node['required']).toEqual(value.fields.filter((one) => !one.optional).map((one) => one.name))
   })
 
-  // Why: beta carries the state flat -- progressStatus names a T-019 row, the dates sit beside it (JDG-3789, CR-851).
   it('setTaskProgressStatus (CM-13) takes progressStatus as one name per T-019 row the table prints, in order, the dates beside it', () => {
     const printed = commands.find((command) => command.id === 'CM-13')
     const status = printed?.values.find((value) => value.name === 'progressStatus')
@@ -228,7 +222,6 @@ describe('a value that writes a document column takes that column\'s shape in th
     ),
   )
 
-  // Why: recounted from the beta manuscript (CR-851): 38 values name one column; the edit rows' properties are set / clear pointers.
   it('more than 35 carried values write a column', () => {
     expect(pointing.length).toBeGreaterThan(35)
   })

@@ -49,8 +49,8 @@ const taskRowOf = (column: string): string =>
   specTable('T-016').rows.find(
     (row) => bare(row.by['対象'] ?? '') === 'Task' && (row.by['列（`GRS JSON`）'] ?? '').includes(`\`${column}\``),
   )?.id ?? ''
-const LINE_ROW = taskRowOf('strokeColor')
-const FILL_ROW = taskRowOf('fillColor')
+const LINE_ROW = taskRowOf('grs.style.stroke.color')
+const FILL_ROW = taskRowOf('grs.style.fill.color')
 const PROPERTIES_PANEL = bare(verticalIn('T-103', 'U-25').by['確定名（英）'] ?? '')
 
 const GLOBAL = globalThis as unknown as Record<string, unknown>
@@ -124,7 +124,6 @@ function bench(document: Record<string, unknown>, side: Side): Bench {
 
 // Why: one task per palette name, each drawn in that name for its fill and its line, so the drawing itself
 // says what each name is painted as; task 1 carries the color the field shows.
-// Why: the beta palette names spell the two grays in camel case (R7 of the GRS JSON mapping).
 const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
 
 /** @purity pure */

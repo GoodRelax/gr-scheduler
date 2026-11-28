@@ -109,8 +109,6 @@ const S_91 = settingNumber('S-257')
 
 const PX_PER_DAY_AT_1X = 20
 
-// Why: the beta Task (CR-851): an absent value is left out and the task holds its style; documentWith names
-// its task group (grs.taskGroupId).
 function task(
   over: Partial<Omit<Task, 'grs'>> & { readonly uid: number; readonly grs?: Partial<Task['grs']> },
 ): Task {
@@ -146,7 +144,6 @@ function documentWith(
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
       mspdiImportCount: template.scheduleData.mspdiImportCount,
       highestIssuedUid: 100,
-      // Why: the fixture has no status date (the alpha fixture wrote it null; beta leaves it out).
       project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
       calendars: structuredClone(template.scheduleData.calendars),
       tasks: tasks.map((one, index) => ({ ...one, grs: { ...one.grs, taskGroupId: rows[index] } })),
@@ -154,7 +151,6 @@ function documentWith(
     },
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: dayWidthPx (S-75) carries the day width this fixture draws at.
       dayWidthPx: PX_PER_DAY_AT_1X,
       scrollPosition: {
         type: 'fixed',
@@ -615,7 +611,6 @@ describe('table T-245 GO-3 -- the actual end', () => {
 
   it('GO-3: `actualFinish` を持たないときは `stop` に置き, `actualFinish` stays empty', () => {
     const { after } = actualEndReleasedAt(5)
-    // Why: beta leaves an absent date out (JDG-3309): empty is no key, not null.
     expect(after.actualFinish).toBeUndefined()
   })
 })

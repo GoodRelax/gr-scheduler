@@ -25,7 +25,6 @@ const link = (predecessorUid: number): Record<string, unknown> => ({
   lagFormat: 7,
 })
 
-// Why: the bench document passes the codec, so its task group ids are UUIDs (AT-51).
 const groupIdOf = (index: number): string => `00000000-0000-4000-8000-00000000000${String(index)}`
 
 // Spec: HT-1

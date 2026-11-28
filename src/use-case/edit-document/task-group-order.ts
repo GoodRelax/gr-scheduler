@@ -123,8 +123,13 @@ export function reorderTaskGroupSiblings(
     const place = rank.get(one.id)
     return place === undefined || place === one.siblingIndex ? one : { ...one, siblingIndex: place }
   })
-  if (next.every((one, at) => one === groups[at])) return edited(document)
+  if (isEveryRowKept(next, groups)) return edited(document)
   return edited(withWbsOrderFollowingTheTaskGroups(document, next))
+}
+
+/** @purity pure */
+function isEveryRowKept<T>(next: readonly T[], held: readonly T[]): boolean {
+  return next.every((one, at) => one === held[at])
 }
 
 // Trap: ranked by `siblingIndex`, not by the array: a bundle of moves (QN-16) leaves the array out of tree order.
@@ -196,7 +201,7 @@ export function moveTaskGroup(
     const place = rank.get(one.id) ?? leftRank.get(one.id)
     return place === undefined || place === one.siblingIndex ? one : { ...one, siblingIndex: place }
   })
-  if (next.every((one, at) => one === groups[at])) return edited(document)
+  if (isEveryRowKept(next, groups)) return edited(document)
   const parentId = command.parentTaskGroupId
   return movedWithTheWbs(document, next, byId, moved, parentId === undefined ? null : (byId.get(parentId) ?? null))
 }

@@ -50,9 +50,6 @@ function decoded(json: Json): Document {
   return read.document
 }
 
-// Why: the import judges the T-220 rows IV-23 and IV-24 itself. A Task with no style breaks IV-23 but is refused by
-// the schema first (RS-25) in the beta shape, so the file here breaks IV-24 instead: two working time spans of one
-// week day overlap.
 const REFUSING_ROW = 'IV-24'
 function fileRefusedByIv24(): Json {
   const json = templateJson()

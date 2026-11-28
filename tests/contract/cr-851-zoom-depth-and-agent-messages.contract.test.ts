@@ -39,7 +39,6 @@ const DATE_AXIS_IN = 'IC-13'
 const DATE_AXIS_OUT = 'IC-12'
 
 // Spec: T-328, S-629
-// Why: G1 > G2 > G3 is three deep and G4 is a top-level leaf, keyed by UUID version 4 as the beta schema asks (JDG-3565).
 const uuidOf = (n: number): string => `00000000-0000-4000-8000-00000000000${n}`
 const [G1, G2, G3, G4] = [uuidOf(1), uuidOf(2), uuidOf(3), uuidOf(4)] as const
 const TREE: readonly { readonly id: string; readonly parentId: string | null }[] = [
@@ -93,7 +92,6 @@ describe('CR-851 5.1 (CR-853 0 (3) item 2): the embedded HTML export of a zoomed
 })
 
 describe('S-629: inputs that are not a vertical zoom never change automaticallyShownDepth', () => {
-  // Why: at ratio 3 a depth read off the ratio would be deeper than the stored 1.
   for (const entry of [DATE_AXIS_IN, DATE_AXIS_OUT]) {
     it(`SK-16 / ${entry}: the date-axis zoom keeps the stored ratio 3 and depth 1`, async () => {
       const stage = stageAt({ ratio: 3, automaticallyShownDepth: 1 })

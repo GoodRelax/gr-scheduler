@@ -105,14 +105,11 @@ const DONT_CONVERT = { holder: 'baseTimeZoneDraft', column: 'keepLocalTime' } as
 const CANCEL = { holder: 'baseTimeZoneDraft', column: 'cancel' } as const
 const UNDO = keyOf('SK-6')
 
-// Why: the first task with a start is not the earliest (the last). The alpha bench led with a task without dates;
-// a beta Task always holds start and finish (AT-28, AT-29), so the first task is the first with a start.
 const TASKS: readonly TaskSpec[] = [
   { uid: 2, name: 'Kickoff', start: '2028-04-01T08:00:00', finish: '2028-04-01T17:00:00' },
   { uid: 3, name: 'Earlier', start: '2028-03-01T08:00:00', finish: '2028-03-01T17:00:00' },
 ]
 
-// Why: the beta document holds the offsets (AT-157 utcOffset, S-574 viewTimeZone); the alpha null view is sameAsScheduleData.
 const SAME_AS_DATA = { type: 'sameAsScheduleData' } as const
 const fixedView = (utcOffset: string): { readonly type: 'fixed'; readonly utcOffset: string } => ({ type: 'fixed', utcOffset })
 
@@ -237,7 +234,6 @@ describe(`FO-14 -- ${FR_156_ASK_ONLY_OTHER}`, () => {
   })
 
   it(`${FR_156_NO_START} -- no task with a start: the question and the three answers only`, async () => {
-    // Why: a beta Task always holds a start (AT-28), so "no task with a start" is a document without tasks.
     const field = fieldOf(await chosen(benchOf([]), 'UTC+09:00'), BASE_ROW)
     expect(linesUnder(field)).toEqual(['スケジュールデータの時刻:', '換算して適用する', '換算しない', 'キャンセル'])
   })

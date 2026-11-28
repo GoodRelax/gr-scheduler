@@ -72,7 +72,6 @@ export const REGIONS: ScreenRegions = (() => {
   }
 })()
 
-// Why: CR-851 -- the beta empty schedule: an absent list is no row (JDG-3309); the hue lives in documentSettings.themeHue (SETTINGS_DEFAULTS).
 export const SCHEDULE = {
   scheduleDataTimeZone: { utcOffset: '+09:00' },
   highestIssuedUid: 0,

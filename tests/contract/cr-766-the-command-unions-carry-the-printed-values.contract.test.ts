@@ -207,7 +207,6 @@ type OptionalTopName<L> = L extends `${string}:${string}:${string}:${infer F}`
     : never
   : never
 
-// Why: a beta column may sit below its entity (Task.grs.taskGroupId); an absent value is a missing property, never null.
 type ColumnAt<T, C> = C extends `${infer H}.${infer R}`
   ? H extends keyof T
     ? ColumnAt<NonNullable<T[H]>, R>
@@ -293,7 +292,6 @@ describe('DocumentCommand is the union of the 49 commands of table T-108', () =>
     ])
   })
 
-  // Why: beta carries the state flat -- progressStatus names a T-019 row, the dates sit beside it (JDG-3789, CR-851).
   it('setTaskProgressStatus names the T-019 rows its row prints, and carries the dates beside the name', () => {
     const status = commands.find((command) => command.id === 'CM-13')?.values.find((value) => value.name === 'progressStatus')
     expect([...(status?.head ?? '').matchAll(/`'([^']+)'`/g)].map((one) => one[1])).toEqual(['notStarted', 'inProgress', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate', 'finished'])
@@ -304,8 +302,6 @@ describe('DocumentCommand is the union of the 49 commands of table T-108', () =>
   })
 })
 
-// Why: setTaskGroupEditPermission folded into CM-107 editTaskGroup (allowedEditorGroupName); beta has no
-// union of unimplemented commands, the row's carries cell names the property instead (CR-851).
 describe('CM-107: the table marks allowedEditorGroupName as not implemented, and a write of it is refused', () => {
   const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
   const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }

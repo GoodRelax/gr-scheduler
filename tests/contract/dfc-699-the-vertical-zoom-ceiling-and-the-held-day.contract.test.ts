@@ -29,8 +29,6 @@ const FR_016_NO_POINTER_USES_THE_MIDDLE =
 
 const PERCENT = 100
 
-// Why: the vertical zoom ratio starts at its floor 1 (S-76); the alpha zoomY below 1 was the group level of detail,
-// which the beta holds apart in automaticallyShownDepth (JDG-3293).
 const START_ZOOM_Y = 1
 const PRESS_LIMIT = 200
 const MIN_HEIGHT_ABOVE_THE_FLOOR = 600

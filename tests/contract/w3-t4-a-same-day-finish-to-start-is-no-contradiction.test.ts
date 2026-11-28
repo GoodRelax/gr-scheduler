@@ -38,7 +38,6 @@ function findingRowsOf(document: Document): readonly string[] {
 
 const PREDECESSOR = 1
 const SUCCESSOR = 2
-// Why: a task group id is a UUID (AT-51), or the bench document is refused before the diagnosis reads it.
 const GROUP_ONE = '00000000-0000-4000-8000-000000000001'
 const GROUP_TWO = '00000000-0000-4000-8000-000000000002'
 

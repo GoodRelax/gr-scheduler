@@ -126,8 +126,6 @@ const S_332 = Number(bare(specTable('T-206').rows.find((one) => one.id === 'S-33
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-// Why: beta folds setFitSpan (set the span), clearFitSpan (clear it) and setFitSpanFixed (fix it) into CM-111 editDocumentSettings:
-// a set of /fitDayRange writes or fixes the span, a clear of it takes the span and the fix away.
 const CM_111 = commandNameOf('CM-111')
 const SPAN_SET = '/fitDayRange set'
 const SPAN_CLEARED = '/fitDayRange clear'
@@ -155,7 +153,6 @@ const DOCUMENT = documentOf({
   ],
 })
 
-// Why: the alpha span and fix in the beta fitDayRange (MAPPING.md isFitSpanFixed): fixed with both days, else automatic and no days.
 const withFit = (start: string | null, finish: string | null, fixed: boolean, base: Document = DOCUMENT): Document => ({
   ...base,
   documentSettings: {
@@ -169,12 +166,10 @@ const withFit = (start: string | null, finish: string | null, fixed: boolean, ba
 
 const settingsOf = (stage: ExportStage): DocumentSettings => stage.loop.document().documentSettings ?? {}
 
-// Why: the GRS JSON read takes a task group id only as a UUID ($defs/Uuid); the stage's 'g1' is renamed for the round trip.
 const DECODABLE_GROUP_ID = '6a1f0c2e-1b7d-4c3a-9e55-0d2b8f4a7c10'
 const decodable = (document: Document): Document =>
   JSON.parse(JSON.stringify(document).split(`"${GROUP_ID}"`).join(`"${DECODABLE_GROUP_ID}"`)) as Document
 
-// Why: the alpha readings fitSpanStart, fitSpanFinish and isFitSpanFixed, read from the beta fitDayRange.
 const fitOf = (settings: DocumentSettings) => {
   const range = settings.fitDayRange
   return range?.type === 'fixed'
@@ -249,7 +244,6 @@ const slashed = (day: string): string => day.slice(0, 10).split('-').join('/')
 const readoutOf = (days: readonly [string, string], language: DisplayLanguage = 'ja'): string =>
   partWordOf(WORDS.fitSpanField, 'currentValue', language).replace('{start}', slashed(days[0])).replace('{finish}', slashed(days[1]))
 
-// Why: alpha zoomX, scrollDate and scrollDateFraction are the beta dayWidthPx and scrollPosition.
 const viewPlaceOf = (stage: ExportStage) => {
   const settings = settingsOf(stage)
   return { dayWidthPx: settings.dayWidthPx, scrollPosition: settings.scrollPosition }
@@ -324,7 +318,6 @@ describe('FR-055 T-367 FX-5 -- the span field', () => {
     expect([settings.start, settings.finish, settings.isFixed]).toEqual([undefined, undefined, false])
   })
 
-  // Why: retired by spec-rows-map FX-1 rows (CR-851): an automatic fitDayRange holds no days, so an unfixed span has no stored days to show.
 })
 
 describe('FR-055 T-367 FX-4 -- the fix check', () => {
@@ -386,7 +379,6 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
   ])(`${FX_3_CLAMP} -- %s .. %s fits at the S-75 end %s`, async (start, finish, end) => {
     const stage = exportStage(withFit(start, finish, true))
     await stage.take('IC-10')
-    // Why: S-54 is a zoomX end; the beta day width is 3.75 x zoomX, 3.75 being the day width of zoomX 1 (MAPPING.md zoomX).
     expect([settingsOf(stage).dayWidthPx, ...leftEdgeOf(settingsOf(stage))]).toEqual([end * Number(SETTINGS_DEFAULTS['dayWidthPx']), start, 0])
   })
 

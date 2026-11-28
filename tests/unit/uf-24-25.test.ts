@@ -29,8 +29,6 @@ const T2 = '2026-08-17T00:02:00Z'
 
 // Why: AG-6 reads only the schedule-data group's instant, so this fixture
 // carries just the stamp and the four other root keys DR-1/DR-4 need.
-// Why: AG-6 knows a watcher's own write by an agent editor of the watcher's name (AT-128, AT-225), so each
-// writer of this file is an agent editor of that name.
 const editorOf = (name: string) => ({ type: 'agent', name }) as const
 
 const documentOf = (
@@ -263,9 +261,7 @@ describe('NotifyChangeWatchers (UF-24 / PI-15) -- registering, dropping, deliver
   })
 
   it('AG-6 delivers the UNDO to a watcher that already took t2, all the way through the registry', () => {
-    // Why: the registry holds the mark that was actually TAKEN, so after the
-    // t2 notice the watcher stands on t2 before the undo hands it t1; the delivered notice carries the stamp
-    // whose schedule instant the mark is taken from (changeNoticeFor).
+    // Why: the registry holds the mark actually TAKEN, so after the t2 notice the watcher stands on t2 before the undo hands it t1.
     const start = confirmedOf(documentOf(T1, OTHER))
     const heard: ChangeNotice[] = []
     subscribe(SELF, markAt(start), heard)

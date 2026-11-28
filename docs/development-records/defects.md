@@ -20,8 +20,8 @@
 | | 残件 | 総件数 | 未検討 | 裁定待ち | 仕様待ち | 実装待ち | 試験待ち | 実測待ち | 実測済 | 取下げ |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
 | セッション開始時 2026-09-26 04:44 | 223 | 793 | 56 | 3 | 58 | 70 | 25 | 11 | 515 | 55 |
-| 最新 2026-11-28 16:34 | 756 | 1546 | 16 | 25 | 78 | 64 | 3 | 570 | 679 | 111 |
-| ⭐ 差分 | +533 | +753 | -40 | +22 | +20 | -6 | -22 | +559 | +164 | +56 |
+| 最新 2026-11-28 17:11 | 757 | 1547 | 17 | 25 | 78 | 64 | 3 | 570 | 679 | 111 |
+| ⭐ 差分 | +534 | +754 | -39 | +22 | +20 | -6 | -22 | +559 | +164 | +56 |
 
 ⚠️ **巡の頭で `python tools/ledger_metrics.py --start` を 1 度走らせる。**⛔ **手で書かない** —— 測れる数を手で書けば必ず腐る。⚠️ **時刻まで持つ** —— 1 日に複数の巡が走るので、日付だけでは見分けられない。
 
@@ -34,8 +34,8 @@
 | | 未仕分け | 仕様の穴 | 製品の仕事 | 検証の借り | 決着 |
 | --- | --: | --: | --: | --: | --: |
 | セッション開始時 2026-09-26 04:44 | 56 | 61 | 95 | 11 | 570 |
-| 最新 2026-11-28 16:34 | 16 | 103 | 67 | 570 | 790 |
-| ⭐ 差分 | -40 | +42 | -28 | +559 | +220 |
+| 最新 2026-11-28 17:11 | 17 | 103 | 67 | 570 | 790 |
+| ⭐ 差分 | -39 | +42 | -28 | +559 | +220 |
 
 ⛔ **「不具合」と呼んでよいのは `製品の仕事` だけである。** `仕様の穴` は仕様を書く仕事、`検証の借り` は押しに行く仕事であって、どちらもコードの欠陥ではない。
 
@@ -959,3 +959,4 @@
 | DFC-3703 | ⚠️ **実装はあるが、振る舞いを確かめる expect を持つ試験が無い行が残る** —— B13 の判定（2026-11-28）が、実装の印から試験を探し、行の振る舞いを確かめる expect を名指せなかった行。2026-11-28 の測りで 489 行（`gaps.tsv` の category `no verifying test`）。まとまって無い所の例: 表 T-257 の `RR-1`〜`RR-3`・`RR-6`、表 T-258 の `CQ-2`・`CQ-4`、表 T-017b の `CV-8`・`CV-10`、表 T-020a の `GD-1`〜`GD-7`（`guidesOf` に届く試験が無い）、表 T-377 の `BS-1`〜`BS-4` と 表 T-604 の `IMPS-747`〜`IMPS-749`（`FR-157` の時刻をずらす命令 `CM-98` を走らせる試験が無い）、表 T-373 の `FA-5`・`FA-6`・`FA-13`・`FA-17`・`FA-18`、表 T-444 の段の形の行（`tests/unit/cr-430-cross-section-scene.ts` の定数を使う試験が無くなった） | 基準書 R1b: 実装仕様と末端の要求は、テストを 1 つ以上持つ。R6「網羅」 | 仕様だけを読む別の席が、行ごとに振る舞いを確かめる試験を書き、`// Spec: <行 ID>` を付ける。呼ぶだけで何も確かめない試験を足さない | 仕様の場所: 表の行 `RR-1`〜`RR-3`・`RR-6`・`CQ-2`・`CQ-4`・`CV-8`・`CV-10`・`GD-1`〜`GD-7`・`BS-1`〜`BS-4`・`FA-5`・`FA-6`・`FA-13`・`FA-17`・`FA-18`、ほかは `gaps.tsv` の category `no verifying test` の行（どの行も、文は仕様書のその行の升のとおり）。一覧と判定の理由は `studies/82-anms-ndd-apply-plan/b13-trace-gaps/gaps.tsv` と `verdicts.tsv`。一部だけ確かめる試験に結んだ 119 行は `partial-links.tsv` | `試験待ち` | 検査 97 の below-unbuilt の大半 | — | — |
 | DFC-3710 | ⚠️ **塗りの欄の名は「不透明度」なのに、欄は透過率を見せる**（2026-11-28、用語集の札の席） —— コメントボックスとハイライトボックスのプロパティパネルの欄（`PR-27`・`PR-24`）の名は `Fill Opacity (%)` ／ 塗りの不透明度（%）だが、欄は `fillTransparencyPercent` の値をそのまま見せて受ける（0 が透けない、100 がすべて透ける。`src/entity/layout-engine/schedule-geometry/comment-box.ts` の `fillOpacity: 1 - … / 100`）。仕様の行も同じ向き（`property-items.json` の `PR-24`・`PR-27`「0 は不透明、100 は透明」） | 持ち主の裁定 `JDG-3838` の ②: 欄は不透明度で、100% が透けない（β の GRS JSON の `fill.opacityPercent` と同じ向き） | 欄は `opacityPercent` の値をそのまま見せて受ける。`PR-24`・`PR-27` の注と、既定の行（`S-371`・`S-375`）の向きを不透明度で書き直す | 仕様の場所: `_assets/tbl-property-items.md` の 表 T-016 の `PR-24`・`PR-27`（原稿 `_source/property-items.json`）の注を「塗りの不透明度。100 は透けない、0 は後ろがすべて透ける」に、`_assets/tbl-settings.md` の 表 T-217 の `S-371`・`S-375` の既定を同じ向きで書く（`JDG-3838` の ②） | `実装待ち` | 辞書の定義は不透明度の向きに直した（`JDG-4111` の ④）。`CR-851` の当て 2 の枝（`claude/cr851-apply-2-8d9b4b`）は、すでに `fill.opacityPercent` を持ち、欄で `100 -` と裏返して透過率を見せている。その裏返しを外せば裁定の向きになる。develop の上で裏返すと、同じ欄を組み替えているその枝と食い違うので、その席が当てる | 欄の名は `JDG-3526`・`JDG-3901` で決まった | — |
 | DFC-3711 | ⚠️ **計画の測り（`tools/schema-only-writer/measure.mjs`）が、どの計画ファイルでも refused=true を返す**（2026-11-28、pmo-7 が見つけ BOSS 6 代目が記録） —— `CR-855` の段 B（`14b9a5e82`）の改名の道具が、`measure.mjs` の選び出しの名を新しい名（`Open File Dialog`・`Project Title`）に替えた。ところが、コミットされた `dist/index.html`（11-25 の組み立て）は古い `data-role` の名（`Open Chooser`・`Document Title`）を持ったまま（古い名 3 件と 2 件、新しい名 0 件） | `measure.mjs` が、コミットされた `dist` と同じ名で画面の部品を選び出し、計画ファイルの読み戻しを測れること | ① コミットされた `dist` を今の src から組み直す（`dist` の変更なので GT-2 が要る）／ ② `CR-855` の段 C（コードの名）で、名がそろう | 指示 —— 次の GT-2 の組（`dist` を組み直す時）か段 C の席が当てる。それまで pmo は `357976e92` の `measure.mjs` で測る | `未検討` | `357976e92` の `measure.mjs` では、計画ファイル `a805f4c2a` が通る（違反 0、読み戻し 372） | `CR-855` の段 B が改名の道具で `tools/` も直したため。`dist` は出荷の時にだけ組み直す運用 | — |
+| DFC-3722 | ⚠️ **`siblingIndex` の無いタスクグループを、入力の翻訳と画面の殻は兄弟の先頭（0 と同じ）に並べ、entity の `bySiblingIndex` は兄弟の後ろに並べる** —— `(a.siblingIndex ?? 0) - (b.siblingIndex ?? 0)` で並べる所: `src/adapter/input-command-translator/input-command-translator.ts:1450`（`taskGroupRankById`。`schedule-invariants.ts:183` の同名の写しで、Trap の注が「同じ歩き」と書くのに並べ方が違う）・`src/adapter/input-command-translator/task-group-grab.ts:52`・`:340`・`src/framework/single-html-shell/view-place.ts:91`（先頭のタスクグループ）。`src/entity/document-model/schedule/schedule-invariants.ts:213` の `bySiblingIndex` と `src/use-case/edit-document/task-group-order.ts:21` は `Number.MAX_SAFE_INTEGER` で後ろに並べる。`siblingIndex` は省略できる列で（`required: false`）、GRS JSON を開くときに埋める所が無いので、無い値は入力に届く | 仕様 `AT-55`（`_source/erd.json` の `TaskGroup.siblingIndex`）は「siblingIndex の無いタスクグループは、その後ろに配列の順で並ぶ」と書く。どの読み手も同じ並べ方をする | 4 か所を `bySiblingIndex` に寄せる（入力の翻訳の `taskGroupRankById` は entity の写しを使う。entity の入口の公開の行が要る）。または仕様の行を直す。どちらを正とするかを決める（本行は決めない） | 仕様の場所: `_assets/fig-erd-detail.md` の `AT-55`（原稿 `_source/erd.json`）、`LC-9` | `未検討` | 2026-11-28 に CR-851 当て 4 の fold45 が、検査 45 の重なり（4 か所の並べ方の式）を畳もうとして見つけた。振る舞いが違うので畳んでいない。大きさ: 小 | 関連: `AT-55`・`LC-9`・`IV-19`・`CR-851`。検査 45 の重なり 2 組（並べ方の式と `taskGroupRankById` の写し）が本行を待つ | — |

@@ -60,7 +60,6 @@ const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 // Why: read from the manuscript rather than typed, so this value cannot go
 // stale against the specification (rule 03.1).
 const THEME_HUE = ((): number => {
-  // Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
   const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by[DEFAULT_COLUMN] ?? '')
   const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
   if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
@@ -116,7 +115,6 @@ const regionsOf = (
   screen: MeasuredScreen = SCREEN,
   settings: DocumentSettings = SETTINGS,
 ): ScreenRegions => {
-  // Why: beta documentSettings stores no ruler height (derived, JDG-3294) and may leave the panel width out (CR-851).
   const rulerHeightPx = rulerHeightPxOf(settings as never)
   const taskGroupPanelWidthPx = settings.taskGroupPanelWidthPx ?? 0
   const header: ScreenRect = { x: 0, y: 0, width: screen.width, height: screen.appHeaderHeight }

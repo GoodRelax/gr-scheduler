@@ -79,8 +79,6 @@ const keyOf = (settings: DocumentSettings, key: string): number =>
   (Object.hasOwn(SETTINGS_CONSTANTS, key) ? SETTINGS_CONSTANTS : settings)[key as never] as number
 
 // Spec: FR-039, T-252
-// Why: the beta taskGroupPanelWidthPx is screen px at display scale 1, drawn x the display scale alone with no S-236
-// factor (fix-3: frame-drags.ts and screen-regions.ts drawnTaskGroupPanelWidthPx agree on it).
 const drawnPanelOf = (settings: DocumentSettings): number =>
   Math.max(
     keyOf(settings, 'taskGroupPanelWidthPx') * DEFAULT_DISPLAY_SCALE,
@@ -252,7 +250,6 @@ const EXPORT_PANEL_WIDTH: number = ((): number => {
   return width
 })()
 
-// Why: the ruler height is worked out from the font size preset (FR-039); the document no longer carries it.
 const EXPORT_RULER_HEIGHT = rulerHeightPxOf(drawnSettingsOf(EXPORT_SETTINGS))
 
 const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const

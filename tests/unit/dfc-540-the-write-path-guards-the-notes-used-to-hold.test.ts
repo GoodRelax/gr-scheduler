@@ -44,10 +44,8 @@ const BORIS = 42
 
 const dependencyLink = { predecessorUid: FROM, type: 1, linkLag: 0, lagFormat: 7 }
 
-// Why: setResourceName folded into editResource set name (studies/76-grs-json-beta-shape/commands-map.md).
 const nameCommand = (resourceUid: number, name: string): Record<string, unknown> => ({ type: 'editResource', resourceUid, set: { name } })
 
-// Why: setTaskPlanDates folded into editTask set start / finish (commands-map.md).
 const planDatesCommand = (taskUid: number, start: string, finish: string): Record<string, unknown> => ({
   type: 'editTask',
   taskUid,
@@ -63,7 +61,7 @@ const withResourcesAndALine = (): Document =>
   })
 
 describe('FR-020 / FR-063 (DFC-540 4) -- a Resource or Dependency write that changed nothing answers the same document', () => {
-  it('CM-41 setResourceName: the name the Resource already holds, written again, is the same document', () => {
+  it('CM-108 editResource: the name the Resource already holds, written again, is the same document', () => {
     const document = withResourcesAndALine()
     const same = run(document, nameCommand(ANNA, 'Anna'))
     expect(same.ok).toBe(true)
@@ -134,7 +132,7 @@ describe('FR-020 / FR-063 (DFC-540 4) -- a Resource or Dependency write that cha
   })
 })
 
-describe('IV-12 (DFC-540 5) -- CM-11 setTaskPlanDates is measured on the dates about to be written', () => {
+describe('IV-12 (DFC-540 5) -- CM-105 editTask is measured on the dates about to be written', () => {
   const FADED = 7
   const longPlan = { start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }
 

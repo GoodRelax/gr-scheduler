@@ -71,8 +71,6 @@ function printedGuardEntries(): readonly { readonly name: string; readonly text:
 }
 
 // Spec: T-328
-// Why: R and A are top level, P has a leaf child L and a child C with children, G sits three deep over GG, S is
-// beside P; the manuscript reads parentTaskGroupId and the tree functions parentId, so each row carries both.
 const TREE: readonly { readonly id: string; readonly parentId: string | null; readonly parentTaskGroupId: string | null }[] = [
   { id: 'R', parentId: null, parentTaskGroupId: null },
   { id: 'P', parentId: 'R', parentTaskGroupId: 'R' },
@@ -135,8 +133,6 @@ function branchesOf(cell: Cell | undefined): readonly Branch[] {
 
 type Written = { readonly id: string; readonly to: string }
 
-// Why: the expected writes come from the manuscript's conditions over the same tree, never from the code;
-// a task group whose cell leaves it where it is writes nothing (SD-3).
 /** @purity pure */
 function manuscriptWrites(rest: ShowMode, states: Readonly<Record<string, ShowMode>>, event: ShowModeEvent): Written[] {
   const out: Written[] = []
@@ -182,8 +178,6 @@ type Scene = {
 }
 
 // Spec: HR-3, HR-4, HR-6, HR-7, HF-3, HF-13, HF-15, HF-16, SJ-2, TD-2, TD-3
-// Why: each guard is read in a cell that names it; every other task group holds a value that event ignores,
-// so the subject's write is decided by that guard's truth alone.
 const SCENES: readonly Scene[] = [
   // Why: isAtOrBelowPressedTaskGroup is read in retractIntoParentPressed x automatic -> hidden (HR-6, HF-3)
   { label: 'the pressed task group itself', guard: 'isAtOrBelowPressedTaskGroup', holds: true, subject: 'P', from: 'automatic', rest: 'hidden', event: press('retractIntoParentPressed', 'P') },
@@ -239,8 +233,6 @@ const SCENES: readonly Scene[] = [
   { label: 'a task group when the revealed id is absent', guard: 'isAncestorOfRevealTarget', holds: false, subject: 'R', from: 'hidden', rest: 'shown', event: reveal(ABSENT) },
 ]
 
-// Why: every event a cell can be read with over TREE: each press target (the root, every task group, an absent id),
-// each drop both ways, each reveal.
 const CANDIDATE_EVENTS: readonly ShowModeEvent[] = [
   ...REGION.events.flatMap((e): ShowModeEvent[] => {
     const names = e.carries.map((c) => c.name)

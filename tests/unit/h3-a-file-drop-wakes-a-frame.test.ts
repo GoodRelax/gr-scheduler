@@ -83,7 +83,6 @@ const there = (): Document => {
   const draft = taskGroupDocument([{ id: THERE_TASK_GROUP, parentId: null }])
   draft.scheduleData.project.title = 'There'
   draft.scheduleData.tasks[0].uid = THERE_UID
-  // Why: the beta Task holds its task group and its style itself (grs), so only the uid moves (CR-851).
   return draft as unknown as Document
 }
 

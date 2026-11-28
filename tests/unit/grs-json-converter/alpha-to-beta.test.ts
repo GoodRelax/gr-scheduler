@@ -20,11 +20,9 @@ const alphaSchema = read('tools/grs-json-converter/alpha-grs-document.schema.jso
 const ajv = new Ajv2020({ allErrors: true, strict: false, logger: false })
 const validateBeta = ajv.compile(betaSchema)
 
-// Why: REVIEW-1 F1 -- the beta version has one source, the last x-grsChanges row of the GENERATED schema
-// (its manuscript is docs/spec/_source/grs-json-changes.json); the frozen study schema is never edited.
 const generatedChanges: Obj[] = read('docs/spec/_source/grs-document.schema.json')['x-grsChanges'] ?? []
 const BETA_VERSION: string | undefined = generatedChanges[generatedChanges.length - 1]?.version
-// Only so that the other tests can run while the row is missing; the version tests below fail then.
+// Why: the other tests run while the row is missing; the version tests below fail then.
 const conversionVersion = BETA_VERSION ?? '1970-01-01T00:00:00Z'
 const convertWith = (alpha: unknown) => convertAlphaToBeta(alpha, conversionVersion)
 const MISSING_ROW = 'docs/spec/_source/grs-document.schema.json has no x-grsChanges row: the CR-851 row must land (grs-json-changes.json, npm run gen:schema) before the converter has a beta schemaVersionUtc'
@@ -34,8 +32,6 @@ const errorsOf = (beta: unknown): string[] => {
   return (validateBeta.errors ?? []).slice(0, 10).map((e) => `${e.instancePath || '/'} ${e.message ?? ''} ${JSON.stringify(e.params)}`)
 }
 
-// Why: JDG-3714 -- keys are written in the order of the schema's properties. Walks the
-// output beside the schema and returns every object whose keys break that order.
 const resolve = (node: Obj): Obj => {
   let out = node
   while (typeof out.$ref === 'string') {
@@ -98,8 +94,6 @@ const visual = (taskUid: number, more: Obj = {}): Obj => ({
   taskUid, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null, ...more,
 })
 
-// Why: CR-851 rewrote src/framework/single-html-shell/empty-document.json as beta; the converter's input
-// is its alpha form, written here as it stood before the reshape (git 6951ac698~1).
 const alphaEmptyDocument = (): Obj => ({
   $schema: 'https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json',
   schemaVersion: '2026-10-19T00:35:37Z',
@@ -154,16 +148,12 @@ const baseDocument = (): Obj => {
 const groupById = (beta: Obj, id: string): Obj => beta.scheduleData.taskGroups.find((g: Obj) => g.id === id)
 
 
-// Why: the shipped empty document is beta now (CR-851); its case converts the alpha copy above.
 const EMPTY_DOCUMENT = 'src/framework/single-html-shell/empty-document.json'
 
 describe('every alpha file the repository holds converts to a valid beta document', () => {
   const files = [
     ...readdirSync(join(ROOT, 'demo/server-sync/schedule-data')).filter((f) => f.endsWith('.json')).map((f) => `demo/server-sync/schedule-data/${f}`),
-    ...readdirSync(join(ROOT, 'docs/about/samples')).filter((f) => f.endsWith('.json')).map((f) => `docs/about/samples/${f}`),
-    'docs/guides/schedule-to-grs-json/grs-skeleton.json',
     EMPTY_DOCUMENT,
-    // Retired by CR-851: the shipped file is beta now, and no alpha copy is kept in the tree
     'plan/gr-scheduler-plan.json',
   ]
   it.each(files)('%s', (file) => {
@@ -507,8 +497,6 @@ describe('tasks, groups, boxes, stamps', () => {
   })
 })
 
-// Why: REVIEW-1 (tools/grs-json-converter/REVIEW-1.md) -- the reviewer's adversarial inputs a1..a8, each valid
-// under the pinned alpha schema, and the readings that make the first beta picture the alpha picture.
 describe('REVIEW-1 adversarial inputs', () => {
   const H1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   const C1 = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
@@ -676,7 +664,7 @@ describe('REVIEW-1 adversarial inputs', () => {
     ]
     const { beta, notes } = convert(doc)
     const origins = beta.scheduleData.tasks.map((t: Obj) => t.grs.importOrigin)
-    // R12: SHA-256 of "grs-alpha-to-beta importSessionId\n<sourceProjectId>\n<JSON of the alpha document>",
+    // Why: R12: SHA-256 of "grs-alpha-to-beta importSessionId\n<sourceProjectId>\n<JSON of the alpha document>",
     // the first 16 bytes in the UUID version-4 layout.
     const bytes = createHash('sha256').update(`grs-alpha-to-beta importSessionId\n\n${JSON.stringify(doc)}`, 'utf8').digest().subarray(0, 16)
     bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40

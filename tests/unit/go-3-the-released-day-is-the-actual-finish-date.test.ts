@@ -101,7 +101,6 @@ const dayPart = (value: string | null | undefined): string => {
 const S_129 = SETTINGS_CONSTANTS['actualInitialDuration'] as number
 const S_91 = settingNumber('S-257')
 
-// Why: the beta Task (CR-851): an absent value is left out, the task names its task group and holds its style.
 function task(over: Partial<Task> & { readonly uid: number; readonly taskGroupId: string }): Task {
   const { taskGroupId, ...rest } = over
   return {
@@ -131,7 +130,6 @@ function fixtureDocument(): Document {
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
       mspdiImportCount: template.scheduleData.mspdiImportCount,
       highestIssuedUid: 100,
-      // Why: the fixture has no status date (the alpha fixture wrote it null; beta leaves it out).
       project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
       calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
@@ -162,7 +160,6 @@ function fixtureDocument(): Document {
     },
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: dayWidthPx (S-75) carries the day width; drawn at the default ratio it is 20 px.
       dayWidthPx: 20 / DEFAULT_DISPLAY_RATIO,
       scrollPosition: {
         type: 'fixed',
@@ -400,7 +397,6 @@ describe('GO-3: 離した所は実績の終わりとして置き、時刻を表�
       const held = one.uid === FINISHED_UID ? after.actualFinish : after.stop
       const other = one.uid === FINISHED_UID ? after.stop : after.actualFinish
       expect(dayPart(held), GO_3_WHICH_COLUMN).toBe(released)
-      // Why: beta leaves an absent date out (JDG-3309): the other column is no key, not null.
       expect(other, GO_3_WHICH_COLUMN).toBeUndefined()
       expect(lastDayOf(after), GO_3_REST_DAY).toBe(released)
     })

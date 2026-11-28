@@ -127,7 +127,6 @@ const TEMPLATE = JSON.parse(
 ) as { readonly scheduleData: Loose }
 const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
-// Why: the beta schema spells a task group id as a UUID.
 const TOP = '00000000-0000-4000-8000-0000000000a1'
 const INNER = '00000000-0000-4000-8000-0000000000a2'
 const TOP_NAME = 'Program'
@@ -139,7 +138,6 @@ const FIRST_ASSIGNEE = 'Aki Yamashita'
 const SECOND_ASSIGNEE = 'Naoko Ito'
 const COMMENT_LINES = ['first line', 'second line'] as const
 
-// Why: CR-851 writes an absent value by leaving the key out, where alpha wrote null.
 const {
   parentTaskUid: _parentTaskUid,
   actualStart: _actualStart,
@@ -163,7 +161,6 @@ const task = (uid: number, name: string, start: string, finish: string, taskGrou
   grs: { ...(TEMPLATE_TASK['grs'] as Loose), taskGroupId },
 })
 
-// Why: alpha treeState 'expanded' on each row converts to its children shown (MAPPING.md, TaskGroup/treeState).
 const { showMode: _showMode, representativeTaskUid: _representative, ...TEMPLATE_GROUP } = firstOf('taskGroups')
 const row = (id: string, parentId: string | null, label: string): Loose => ({
   ...TEMPLATE_GROUP,
@@ -193,7 +190,6 @@ const SCHEDULE = {
     { ...firstOf('assignments'), uid: 402, taskUid: NAMED_UID, resourceUid: 302 },
   ],
   commentBoxes: [
-    // Why: alpha null style columns convert to these values (tools/grs-json-converter/MAPPING.md, CommentBox rows).
     {
       id: '00000000-0000-4000-8000-0000000000c1',
       text: COMMENT_LINES.join('\n'),
@@ -223,7 +219,6 @@ function sessionIn(language: DisplayLanguage, ...events: readonly string[]): Scr
   } as unknown as ScreenSession
 }
 
-// Why: a table window with nothing checked, filtered or sorted writes no key (CR-851: no empty arrays).
 const EMPTY_VIEW: TableView = NO_ROW_CHECKED
 
 function viewOf(session: ScreenSession, panel: Partial<SearchPanelSession> = {}): SearchPanelView {

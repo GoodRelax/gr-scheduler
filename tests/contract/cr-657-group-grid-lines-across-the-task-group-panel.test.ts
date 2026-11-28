@@ -66,7 +66,6 @@ describe('CR-657 -- the manuscript these cases are driven by', () => {
 
 const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 
-// Why: S-73 holds a hue name since CR-851; the readings take the angle GRS holds for that name.
 const THEME_HUE = ((): number => {
   const row = specTable('T-202').rows.find((one) => one.id === 'S-73')
   const name = /'([A-Za-z]+)'/.exec((row?.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))?.[1]

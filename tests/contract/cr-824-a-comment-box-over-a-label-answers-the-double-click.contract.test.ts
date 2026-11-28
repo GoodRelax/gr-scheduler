@@ -57,7 +57,6 @@ function documentOf(wish: Wish): Document {
           commentRow({
             id: COMMENT_ID,
             text: 'A comment box body that is wide enough',
-            // Why: beta names the free anchor point a leaderTarget; the band fraction is a percent, absent is 50 (MAPPING.md).
             leaderTarget: freePoint(
               wish.anchorDate ?? FAR_DATE,
               rowIdOf(wish.anchorTaskGroupIndex ?? 1),

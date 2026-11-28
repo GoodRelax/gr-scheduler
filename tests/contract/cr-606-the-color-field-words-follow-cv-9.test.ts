@@ -167,29 +167,27 @@ const colorOf = (control: PropertyControl): ColorField => {
 
 // Why: what each field's transparent entry says (CV-9 (4)); null where CV-9 leaves the slot empty.
 const FIELDS: readonly (readonly [string, string, 'noFill' | 'noLine' | null])[] = [
-  ['taskVisual', 'fillColor', 'noFill'],
-  ['taskVisual', 'strokeColor', 'noLine'],
-  ['taskGroup', 'color', 'noFill'],
-  ['highlightBox', 'fillColor', 'noFill'],
-  ['highlightBox', 'strokeColor', 'noLine'],
-  ['commentBox', 'fillColor', 'noFill'],
-  ['commentBox', 'strokeColor', null],
-  ['commentBox', 'textColor', null],
+  ['taskVisual', 'grs.style.fill.color', 'noFill'],
+  ['taskVisual', 'grs.style.stroke.color', 'noLine'],
+  ['taskGroup', 'style.color', 'noFill'],
+  ['highlightBox', 'style.fill.color', 'noFill'],
+  ['highlightBox', 'style.stroke.color', 'noLine'],
+  ['commentBox', 'style.fill.color', 'noFill'],
+  ['commentBox', 'style.stroke.color', null],
+  ['commentBox', 'style.font.color', null],
 ]
 
 // Why: the T-236 row each box field's null draws, as FR-019 and T-016 PR-28, PR-45 and PR-46 name them.
 const NULL_ROWS: readonly (readonly [string, string, string])[] = [
-  ['highlightBox', 'fillColor', 'S-155'],
-  ['highlightBox', 'strokeColor', 'S-312'],
-  ['commentBox', 'strokeColor', 'S-312'],
-  ['commentBox', 'fillColor', 'S-146'],
-  ['commentBox', 'textColor', 'S-147'],
+  ['highlightBox', 'style.fill.color', 'S-155'],
+  ['highlightBox', 'style.stroke.color', 'S-312'],
+  ['commentBox', 'style.stroke.color', 'S-312'],
+  ['commentBox', 'style.fill.color', 'S-146'],
+  ['commentBox', 'style.font.color', 'S-147'],
 ]
 
 describe(`CV-9 (4) -- ${CV_9_TRANSPARENT_WORD}`, () => {
-  // Why: retired by JDG-3276 and JDG-3310 (CR-851): box fills are Paint, see-through only by opacity, so the
-  // highlightBox.fillColor and commentBox.fillColor cases of a transparent entry go.
-  const RETIRED_TRANSPARENT = ['highlightBox.fillColor', 'commentBox.fillColor']
+  const RETIRED_TRANSPARENT = ['highlightBox.style.fill.color', 'commentBox.style.fill.color']
   it.each(FIELDS.filter(([holder, column, word]) => word !== null && !RETIRED_TRANSPARENT.includes(`${holder}.${column}`)))('%s.%s: the transparent entry reads colorField.%s', (holder, column, word) => {
     expect(colorOf(colorControlOf(holder, column)).transparentWord).toBe(colorWordOf(word as string))
   })
@@ -201,7 +199,7 @@ describe(`CV-9 (4) -- ${CV_9_TRANSPARENT_WORD}`, () => {
   it(`${CV_9_FRAME_NO_LINE} -- the highlight box outline offers the transparent name`, () => {
     const transparent = bare(specTable('T-294').rows.find((one) => one.id === 'S-324')?.by['保存する綴り'] ?? '')
     expect(transparent).toBe('transparent')
-    const names = colorOf(colorControlOf('highlightBox', 'strokeColor')).names ?? []
+    const names = colorOf(colorControlOf('highlightBox', 'style.stroke.color')).names ?? []
     expect(names.find((one) => one.name === transparent)?.isOffered).toBe(true)
   })
 
@@ -224,9 +222,9 @@ describe(`CV-9 (2) -- ${CV_9_THEME_OR_DEFAULT}`, () => {
   })
 
   it.each([
-    ['taskVisual', 'fillColor'],
-    ['taskVisual', 'strokeColor'],
-    ['taskGroup', 'color'],
+    ['taskVisual', 'grs.style.fill.color'],
+    ['taskVisual', 'grs.style.stroke.color'],
+    ['taskGroup', 'style.color'],
   ] as const)(`${CV_9_THEME_ENTRY_IS_NULL} -- %s.%s follows the theme, so the tooltip reads colorField.themeHint`, (holder, column) => {
     expect(colorOf(colorControlOf(holder, column)).theme.hint).toBe(colorWordOf('themeHint'))
   })
@@ -252,7 +250,7 @@ describe(`CV-9 -- ${CV_9_GLYPHS}`, () => {
 
 describe(`CV-9 -- ${CV_9_CUSTOM_VALUE}`, () => {
   it('a task filled with a custom color: the custom entrance is painted with it and its tooltip names it', () => {
-    const custom = colorOf(colorControlOf('taskVisual', 'fillColor', taskItem(CUSTOM))).custom
+    const custom = colorOf(colorControlOf('taskVisual', 'grs.style.fill.color', taskItem(CUSTOM))).custom
     expect(sameColor(custom.paint ?? undefined, CUSTOM_LIGHT), `${String(custom.paint)} vs ${CUSTOM_LIGHT}`).toBe(true)
     expect(custom.hint).toBe(colorWordOf('customValue').replace('{value}', CUSTOM_LIGHT.toUpperCase()))
   })
@@ -261,7 +259,7 @@ describe(`CV-9 -- ${CV_9_CUSTOM_VALUE}`, () => {
     ['a palette name', FILLED],
     ['null', PLAIN],
   ] as const)('a task whose fill is %s: the custom entrance is unpainted and names only the entrance', (_what, uid) => {
-    const custom = colorOf(colorControlOf('taskVisual', 'fillColor', taskItem(uid))).custom
+    const custom = colorOf(colorControlOf('taskVisual', 'grs.style.fill.color', taskItem(uid))).custom
     expect(custom.paint).toBeNull()
     expect(custom.hint).toBe(colorWordOf('custom'))
   })

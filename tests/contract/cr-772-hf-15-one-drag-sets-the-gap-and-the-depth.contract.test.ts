@@ -200,7 +200,6 @@ describe('HF-15 -- the parent is the first row met going up, and the order follo
     expect(placedBy('B', releaseAt('B', 0, gap))).toMatchObject({ parentId: null, previous: 'C', next: 'D', depth: 1 })
     const inside = placedBy('B', releaseAt('B', 1, gap))
     expect(inside).toMatchObject({ parentId: 'C', previous: 'C1', next: null, depth: 2 })
-    // Why: a folded C is its child holding hiddenUntilZoomIn (JDG-3663); it stays folded when that child keeps it.
     expect(placementIn(inside.after, 'C1').showMode).toBe('hiddenUntilZoomIn')
   })
 

@@ -10,14 +10,12 @@ import { bare, specTable, unbroken } from './spec-table'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// Why: CR-851 (fix-3) moved the generated roster beside its reader, the SVG renderer (tools/generate_theme_hue_roster.py REL_OUT).
 const ROSTER_PATH = join(process.cwd(), 'src', 'adapter', 'svg-renderer', 'theme-hue-roster.json')
 
 const CLAUSE_ROWS_IN_ORDER =
   '`GRS` は、テーマ色の欄に、表 T-305 の行を表 T-305 の順に、1 段に `_assets/tbl-settings.md` の 表 T-206 の `S-368` 個ずつ並べること。'
 const NOTE_TH_1 = "`IMPS-170` —— `TH-1` は `_assets/tbl-settings.md` の `S-73` の既定と同じ名（`'blue'`）を指す"
 
-// Why: CR-851 moved S-73 to table T-202, where it names the hue ('blue', ...); table T-305 alone holds the angles.
 const S_73 = specTable('T-202').rows.find((one) => one.id === 'S-73')
 
 interface RosterRow {
@@ -66,7 +64,6 @@ describe('CR-557 -- the manuscript still says what these cases read', () => {
     expect(REQUIREMENTS).toContain(NOTE_TH_1)
   })
 
-  // Why: retired by JDG-3541 (CR-851): S-73 is a hue name with no integer bounds; the angles live only in table T-305.
   it('premise: table T-305 names TH-1 .. TH-n in order', () => {
     const rows = expectedRoster()
     expect(rows.map((one) => one.specTableRowId)).toEqual(rows.map((_, index) => `TH-${index + 1}`))
@@ -84,7 +81,6 @@ describe('CR-557 S-1 -- theme-hue-roster.json is table T-305', () => {
     expect(first?.name).toBe(s73Default())
   })
 
-  // Why: retired by JDG-3541 (CR-851): the S-73 bounds part goes (S-73 names the hue); integer and no repeat stay.
   it('every hue is an integer and no hue repeats', () => {
     const hues = readRoster().map((one) => one.hue)
     for (const hue of hues) expect(Number.isInteger(hue)).toBe(true)

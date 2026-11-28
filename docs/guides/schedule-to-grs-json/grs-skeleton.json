@@ -1,269 +1,177 @@
 {
-  "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
-  "schemaVersion": "2026-10-19T00:35:37Z",
-  "schedule": {
-    "project": {
-      "id": null,
-      "name": null,
-      "title": null,
-      "subject": null,
-      "category": null,
-      "company": null,
-      "manager": null,
-      "author": null,
-      "creationDate": null,
-      "revision": null,
-      "startDate": null,
-      "statusDate": null,
-      "minutesPerDay": null,
-      "minutesPerWeek": null,
-      "daysPerMonth": null,
-      "weekStartDay": 1,
-      "calendarUid": 1,
-      "defaultStartTime": null,
-      "defaultFinishTime": null,
-      "themeHue": 214,
-      "parentTaskProgressToleranceDays": 1,
-      "uidHighWaterMark": 0,
-      "importSequence": 0,
-      "outlineBase": 1,
-      "carry": {},
-      "carryElements": [],
-      "sourceFormat": "grs",
-      "scheduleDataTimeZone": "UTC+00:00"
+    "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
+    "schemaVersionUtc": "2026-11-25T00:00:00Z",
+    "documentStamp": {
+        "scheduleDataUpdatedAt": "2026-01-01T00:00:00Z",
+        "documentUpdatedAt": "2026-01-01T00:00:00Z",
+        "fileSavedAt": "2026-01-01T00:00:00Z",
+        "lastEditedBy": {
+            "type": "agent",
+            "name": "ai-conversion"
+        }
     },
-    "calendars": [
-      {
-        "uid": 1,
-        "name": "Standard",
-        "isBaseCalendar": true,
-        "baseCalendarUid": null,
-        "ordinal": 0,
-        "carry": {},
-        "carryElements": [],
-        "weekDays": [
-          {
-            "ordinal": 0,
-            "dayType": 1,
-            "dayWorking": false,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 1,
-            "dayType": 2,
-            "dayWorking": true,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 2,
-            "dayType": 3,
-            "dayWorking": true,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 3,
-            "dayType": 4,
-            "dayWorking": true,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 4,
-            "dayType": 5,
-            "dayWorking": true,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 5,
-            "dayType": 6,
-            "dayWorking": true,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 6,
-            "dayType": 7,
-            "dayWorking": false,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          }
+    "documentSettings": {
+        "displayScaleRatio": 1,
+        "fontSizePreset": "medium",
+        "isThemeMonochrome": false,
+        "themeHue": "blue",
+        "viewTimeZone": {
+            "type": "sameAsScheduleData"
+        },
+        "isTimeOfDayVisible": false,
+        "dayWidthPx": 3.75,
+        "fitDayRange": {
+            "type": "automatic"
+        },
+        "verticalZoom": {
+            "ratio": 1
+        },
+        "taskGroupPanelWidthPx": 125,
+        "isTaskGroupPanelWidthFixed": false,
+        "taskPlacementDirection": "bottomToTop",
+        "scrollPosition": {
+            "type": "automatic"
+        },
+        "scheduleCanvasElements": {
+            "isPlanBarVisible": true,
+            "isActualBarVisible": true,
+            "isBaselineOutlineVisible": false,
+            "isAssigneeLabelVisible": false,
+            "isPercentCompleteLabelVisible": false,
+            "isProgressStatusMarkVisible": true,
+            "isPlanDatesVisible": false,
+            "isDependencyLineVisible": true,
+            "isProgressLineVisible": false,
+            "isDateGridLinesVisible": false,
+            "isTaskGroupGridLinesVisible": true
+        },
+        "delayDiagnosisSettings": {
+            "parentTaskProgressToleranceWorkingDays": 1
+        },
+        "tableWindows": {
+            "searchWindow": {
+                "isScheduleFilteredByChecks": false
+            },
+            "delayDiagnosisReportWindow": {
+                "isScheduleFilteredByChecks": false
+            },
+            "resourceListWindow": {
+                "isScheduleFilteredByChecks": false,
+                "isUnassignedChecked": false
+            }
+        }
+    },
+    "scheduleData": {
+        "scheduleDataTimeZone": {
+            "utcOffset": "+00:00"
+        },
+        "sourceFormat": "grs",
+        "importedTopTaskOutlineLevel": 1,
+        "mspdiImportCount": 0,
+        "highestIssuedUid": 0,
+        "project": {
+            "calendarUid": 1,
+            "weekStartDay": 1
+        },
+        "calendars": [
+            {
+                "uid": 1,
+                "name": "Standard",
+                "isBaseCalendar": true,
+                "weekDays": [
+                    {
+                        "dayType": 1,
+                        "dayWorking": false
+                    },
+                    {
+                        "dayType": 2,
+                        "dayWorking": true
+                    },
+                    {
+                        "dayType": 3,
+                        "dayWorking": true
+                    },
+                    {
+                        "dayType": 4,
+                        "dayWorking": true
+                    },
+                    {
+                        "dayType": 5,
+                        "dayWorking": true
+                    },
+                    {
+                        "dayType": 6,
+                        "dayWorking": true
+                    },
+                    {
+                        "dayType": 7,
+                        "dayWorking": false
+                    }
+                ],
+                "exceptions": [
+                    {
+                        "name": "Year-end shutdown",
+                        "fromDate": "2026-12-24T00:00:00",
+                        "toDate": "2027-01-01T23:59:00",
+                        "dayWorking": false,
+                        "type": 9
+                    },
+                    {
+                        "name": "Mid-year shutdown",
+                        "fromDate": "2027-08-16T00:00:00",
+                        "toDate": "2027-08-20T23:59:00",
+                        "dayWorking": false,
+                        "type": 9
+                    },
+                    {
+                        "name": "Year-end shutdown, second year",
+                        "fromDate": "2027-12-24T00:00:00",
+                        "toDate": "2027-12-31T23:59:00",
+                        "dayWorking": false,
+                        "type": 9
+                    },
+                    {
+                        "name": "Whole-company meeting day",
+                        "fromDate": "2028-04-28T00:00:00",
+                        "toDate": "2028-04-28T23:59:00",
+                        "dayWorking": false,
+                        "type": 9
+                    },
+                    {
+                        "name": "Mid-year shutdown, second year",
+                        "fromDate": "2028-08-14T00:00:00",
+                        "toDate": "2028-08-18T23:59:00",
+                        "dayWorking": false,
+                        "type": 9
+                    },
+                    {
+                        "name": "Year-end shutdown, third year",
+                        "fromDate": "2028-12-22T00:00:00",
+                        "toDate": "2029-01-01T23:59:00",
+                        "dayWorking": false,
+                        "type": 9
+                    },
+                    {
+                        "name": "Whole-company meeting day, second year",
+                        "fromDate": "2029-02-23T00:00:00",
+                        "toDate": "2029-02-23T23:59:00",
+                        "dayWorking": false,
+                        "type": 9
+                    }
+                ]
+            }
         ],
-        "exceptions": [
-          {
-            "ordinal": 0,
-            "name": "Year-end shutdown",
-            "fromDate": "2026-12-24T00:00:00",
-            "toDate": "2027-01-01T23:59:00",
-            "dayWorking": false,
-            "recurrenceKind": 9,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 1,
-            "name": "Mid-year shutdown",
-            "fromDate": "2027-08-16T00:00:00",
-            "toDate": "2027-08-20T23:59:00",
-            "dayWorking": false,
-            "recurrenceKind": 9,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 2,
-            "name": "Year-end shutdown, second year",
-            "fromDate": "2027-12-24T00:00:00",
-            "toDate": "2027-12-31T23:59:00",
-            "dayWorking": false,
-            "recurrenceKind": 9,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 3,
-            "name": "Whole-company meeting day",
-            "fromDate": "2028-04-28T00:00:00",
-            "toDate": "2028-04-28T23:59:00",
-            "dayWorking": false,
-            "recurrenceKind": 9,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 4,
-            "name": "Mid-year shutdown, second year",
-            "fromDate": "2028-08-14T00:00:00",
-            "toDate": "2028-08-18T23:59:00",
-            "dayWorking": false,
-            "recurrenceKind": 9,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 5,
-            "name": "Year-end shutdown, third year",
-            "fromDate": "2028-12-22T00:00:00",
-            "toDate": "2029-01-01T23:59:00",
-            "dayWorking": false,
-            "recurrenceKind": 9,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          },
-          {
-            "ordinal": 6,
-            "name": "Whole-company meeting day, second year",
-            "fromDate": "2029-02-23T00:00:00",
-            "toDate": "2029-02-23T23:59:00",
-            "dayWorking": false,
-            "recurrenceKind": 9,
-            "workingTimes": [],
-            "carry": {},
-            "carryElements": []
-          }
+        "taskGroups": [
+            {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "name": "Task Group 1",
+                "siblingIndex": 0,
+                "style": {
+                    "color": {
+                        "type": "theme"
+                    }
+                }
+            }
         ]
-      }
-    ],
-    "tasks": [],
-    "resources": [],
-    "assignments": [],
-    "taskGroups": [
-      {
-        "id": "00000000-0000-4000-8000-000000000001",
-        "parentId": null,
-        "name": "Task Group 1",
-        "derivedFromTaskUid": null,
-        "order": 0,
-        "treeState": "auto",
-        "editPermission": null,
-        "color": null,
-        "minHeightPx": null
-      }
-    ],
-    "taskGroupMembers": [],
-    "taskVisuals": [],
-    "commentBoxes": [],
-    "highlightBoxes": [],
-    "taskOrigins": [],
-    "baselineTasks": []
-  },
-  "documentSettings": {
-    "isActualVisible": true,
-    "isAssigneeVisible": false,
-    "isBaselineVisible": false,
-    "isDateGridLinesVisible": false,
-    "isDependencyVisible": true,
-    "displayScale": 100,
-    "displayTimeZones": [],
-    "fitSpanFinish": null,
-    "isFitSpanFixed": false,
-    "fitSpanStart": null,
-    "fontSizeStep": "M",
-    "isGroupGridLinesVisible": true,
-    "levelZeroTreeState": "auto",
-    "isPercentCompleteVisible": false,
-    "pinnedTaskGroupIds": [],
-    "isPlanDatesVisible": false,
-    "isPlanVisible": true,
-    "isProgressLineVisible": false,
-    "isProgressMarkerVisible": true,
-    "taskGroupPanelWidthPx": 200,
-    "isTaskGroupPanelWidthFixed": false,
-    "rulerFontSizePx": 14,
-    "rulerHeightPx": 48,
-    "scrollDate": null,
-    "scrollDateFraction": 0,
-    "scrollTaskGroupId": null,
-    "scrollTaskGroupFraction": 0,
-    "isTimeOfDayVisible": false,
-    "stackDirection": "up",
-    "tableViews": {
-      "delayDiagnosticsReport": {
-        "columnFilters": [],
-        "shownTaskUids": [],
-        "isScheduleFilterApplied": false,
-        "sort": null
-      },
-      "resourceList": {
-        "columnFilters": [],
-        "shownResourceUids": [],
-        "isScheduleFilterApplied": false,
-        "isUnassignedShown": false,
-        "sort": null
-      },
-      "searchPanel": {
-        "columnFilters": [],
-        "shownTaskUids": [],
-        "isScheduleFilterApplied": false,
-        "sort": null
-      }
-    },
-    "isThemeMonochrome": false,
-    "viewTimeZone": null,
-    "zoomX": 1,
-    "zoomY": 1
-  },
-  "documentStamp": {
-    "scheduleUpdatedAt": "2026-01-01T00:00:00Z",
-    "lastEditedBy": "ai-conversion",
-    "settingsUpdatedAt": "2026-01-01T00:00:00Z",
-    "fileSavedAt": "2026-01-01T00:00:00Z"
-  },
-  "changeLog": []
+    }
 }

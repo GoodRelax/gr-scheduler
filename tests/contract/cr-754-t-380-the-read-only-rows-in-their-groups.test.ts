@@ -108,7 +108,6 @@ function columnWord(specTableRowId: string, language: DisplayLanguage): string {
 /** @purity pure */
 const valueAt = (settings: Loose, key: string): unknown => key.split('.').reduce<unknown>((at, part) => (at as Loose | undefined)?.[part], settings)
 
-// Why: T-380 still names the alpha setting keys; the document holds the beta keys (tools/grs-json-converter/MAPPING.md).
 const BETA_PATH_OF: Readonly<Record<string, string>> = {
   isPlanVisible: 'scheduleCanvasElements.isPlanBarVisible',
   isActualVisible: 'scheduleCanvasElements.isActualBarVisible',
@@ -137,7 +136,6 @@ const BETA_TABLE_KEY_OF: Readonly<Record<string, string>> = {
   isUnassignedShown: 'isUnassignedChecked',
   sort: 'columnSort',
 }
-// Why: the table heading words are keyed by the alpha column row ids; a beta filter or sort names the column (MAPPING columnFilters rows).
 const COLUMN_ROW_OF: Readonly<Record<string, string>> = {
   taskName: 'SQ-1',
   resourceNames: 'SQ-2',
@@ -194,11 +192,8 @@ function expectedValue(key: string, settings: Loose, language: DisplayLanguage):
   if (leaf === 'isThemeMonochrome') return word(value === true ? 'monochrome' : 'color', language)
   if (leaf === 'isScheduleFilterApplied') return word(value === true ? 'filterOn' : 'filterOff', language)
   if (typeof value === 'boolean') return word(value ? 'shown' : 'hidden', language)
-  // Why: alpha zoomX is beta dayWidthPx / 3.75 (MAPPING /documentSettings/zoomX); zoomY is the vertical zoom ratio.
   if (leaf === 'zoomX') return word('percent', language, { n: percentOf((value as number) / DAY_WIDTH_PX_AT_ZOOM_ONE) })
   if (leaf === 'zoomY') return word('percent', language, { n: percentOf(value as number) })
-  // Why: CR-787 -- RN-3 joins scrollDate with scrollDateFraction, and scrollTaskGroupId with scrollTaskGroupFraction;
-  // in beta both pairs are the fixed scrollPosition, its fractions in percent (MAPPING scrollDate rows).
   const place = settings['scrollPosition'] as Loose | undefined
   const isPlaced = place?.['type'] === 'fixed'
   if (leaf === 'scrollDate') {
@@ -226,7 +221,6 @@ function expectedValue(key: string, settings: Loose, language: DisplayLanguage):
     const column = columnWord(COLUMN_ROW_OF[sort.column] ?? sort.column, language)
     return word(sort.direction === 'descending' ? 'sortDescending' : 'sortAscending', language, { column })
   }
-  // Why: a beta list without members is absent (JDG-3309): the uid lists then read as none.
   if (value === undefined && /Uids$/.test(leaf)) return word('none', language)
   throw new Error(`T-380 states no value form for ${key}`)
 }
@@ -236,8 +230,7 @@ const FILTER = { type: 'values', column: 'progressStatus', hiddenValues: ['x'], 
 const STARTUP = TEMPLATE.documentSettings as unknown as Loose
 
 // Why: every value of T-380 moved off the startup document's, so each value form is pressed at least once off its default.
-// The alpha levelZeroTreeState (JDG-3664) and the ruler sizes (JDG-3294) have no beta key, so no value of theirs is written;
-// the alpha zoomY 0.75 has no beta ratio (at least 1), so the ratio moves to 1.75 instead.
+// The alpha zoomY 0.75 has no beta ratio (at least 1), so the ratio moves to 1.75 instead.
 const MOVED: Loose = {
   scheduleCanvasElements: {
     ...(STARTUP['scheduleCanvasElements'] as Loose),

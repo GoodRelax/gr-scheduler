@@ -68,8 +68,6 @@ const FR_018_BY_T_329 =
 // Spec: T-328
 // Why: one tree reaches every guard of the table: an ancestor of the pressed task group, the pressed task group,
 // a child that has children, a deeper task group that has children, a leaf below, a leaf child, others.
-// Why: the manuscript guards read taskGroup.parentTaskGroupId (null at the top) and the tree functions read parentId,
-// so each row carries both.
 const TREE: readonly { readonly id: string; readonly parentId: string | null; readonly parentTaskGroupId: string | null }[] = [
   { id: 'R', parentId: null, parentTaskGroupId: null },
   { id: 'P', parentId: 'R', parentTaskGroupId: 'R' },
@@ -149,8 +147,6 @@ function manuscriptAnswer(
   return to === from ? null : to
 }
 
-// Why: a press carries the pressed task group (a task group, not the root), a drop carries the dropped task group as
-// a reparent, and a reveal the task group jumped to.
 /** @purity pure */
 function eventOf(key: string): ShowModeEvent {
   const carries = EVENTS.find((e) => e.key === key)?.carries ?? []
@@ -264,8 +260,6 @@ describe(`table T-332 SJ-2 -- ${SJ_2_OPENS}`, () => {
   })
 
   it('opens the task group jumped to and every ancestor, a hidden one included, and nothing else', () => {
-    // Why: the beta value speaks of the task group itself, so the one jumped to is shown and every ancestor that would
-    // keep it out of sight goes back to automatic (T-328, JDG-3662).
     const schedule = scheduleWith({ R: 'hiddenUntilZoomIn', P: 'hidden', C: 'shown', G: 'automatic', GG: 'hiddenUntilZoomIn', S: 'hiddenUntilZoomIn' })
     expect(writesOf(schedule, eventOf('taskGroupRevealAsked'))).toEqual([
       { id: 'G', to: 'shown' },

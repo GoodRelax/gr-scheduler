@@ -596,9 +596,13 @@ function mergeCandidatesOf(
 
 // Spec: T-032, MG-6
 /** @purity pure */
+function mergeListsBothOf(request: ImportRequest): { readonly current: MergeLists; readonly incoming: MergeLists } {
+  return { current: mergeListsOf(request.current.scheduleData), incoming: mergeListsOf(request.incoming.scheduleData) }
+}
+
+/** @purity pure */
 function mergedDocument(request: ImportRequest): ImportOutcome {
-  const current = mergeListsOf(request.current.scheduleData)
-  const incoming = mergeListsOf(request.incoming.scheduleData)
+  const { current, incoming } = mergeListsBothOf(request)
   const answers = answersOf(request)
   const mapping = answers.mapping
 
@@ -985,8 +989,7 @@ function untouchedTaskReport(
 /** @purity pure */
 function builtMerge(input: MergeInput): ImportOutcome {
   const { request, answers } = input
-  const current = mergeListsOf(request.current.scheduleData)
-  const incoming = mergeListsOf(request.incoming.scheduleData)
+  const { current, incoming } = mergeListsBothOf(request)
   const tally: MergeTally = { highWater: highWaterOf(request.current.scheduleData, request.incoming.scheduleData), dropped: [] }
 
   const previousSeq = importSequenceOf(request.current)

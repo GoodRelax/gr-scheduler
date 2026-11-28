@@ -66,7 +66,6 @@ const OFFSET = { dx: 60, dy: -60 }
 // Why: each later body starts this far right of the earlier, less than a body width, so the bodies overlap in part.
 const STEP_PX = 12
 
-// Why: the alpha anchor date and task group with a null band fraction are a beta free point at 50 percent (MAPPING.md anchorBandFraction).
 const comment = (id: string, index = 0): Record<string, unknown> =>
   commentRow({
     id,
@@ -75,8 +74,6 @@ const comment = (id: string, index = 0): Record<string, unknown> =>
     bodyOffsetPx: { dx: OFFSET.dx + index * STEP_PX, dy: OFFSET.dy },
   })
 // Why: on the milestone band before the milestone (13 April), so no task figure shares the frame lines.
-// Why: the beta day range is firstDay / lastDay; a null fill color is the theme color and a null
-// transparency 50 percent opacity, a null stroke the theme color 1 px wide (MAPPING.md /$defs/HighlightBox).
 const highlight = (id: string, fillColor: string | null = null): Record<string, unknown> =>
   highlightRow({
     id,

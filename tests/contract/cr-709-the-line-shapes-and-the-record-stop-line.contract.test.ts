@@ -115,8 +115,6 @@ const FIGURES: readonly Figure[] = [
   { uid: 6, shape: 'SH-4', stroke: CHOSEN_STROKE },
 ]
 
-// Why: the beta shape of the alpha visual (MAPPING.md TaskVisual rows): an unchosen color is the theme at full
-// opacity, a chosen palette name is that palette color, and an unchosen line width is 1 px.
 const THEME = { type: 'theme' } as const
 const styleOf = (one: Figure): Json => ({
   taskShape: shapeKindOf(one.shape),

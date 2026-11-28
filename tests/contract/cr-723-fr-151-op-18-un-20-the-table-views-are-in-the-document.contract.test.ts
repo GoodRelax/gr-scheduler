@@ -61,13 +61,13 @@ describe('CR-723 -- FR-151, FR-134, FR-099 narrow what is not saved and say what
     expect(REQUIREMENTS).not.toContain('パネルの表示・位置・大きさ・語・フィルター・並べ替え・列の幅を文書に保存してはならない')
   })
 
-  it('FR-134 (MUST NOT): the report window state is not written, but the report table\'s view is saved (S-564 to S-567)', () => {
+  it('FR-134 (MUST NOT): the report window state is not written, but the report table\'s view is saved (T-372)', () => {
     expect(REQUIREMENTS).toContain(FR_134_NOT_WRITTEN)
     expect(REQUIREMENTS).toContain(FR_134_SAVED)
     expect(REQUIREMENTS).not.toContain('（出ているか・位置・大きさ・語・フィルター・並べ替え）を文書に書いてはならない')
   })
 
-  it('FR-099 (MUST NOT): the Resource List window state is not saved, but its table\'s view is (S-568 to S-572)', () => {
+  it('FR-099 (MUST NOT): the Resource List window state is not saved, but its table\'s view is (T-372)', () => {
     expect(REQUIREMENTS).toContain(FR_099_NOT_SAVED)
     expect(REQUIREMENTS).toContain(FR_099_SAVED)
     expect(REQUIREMENTS).not.toContain('（出ているか・位置・大きさ・語・列のフィルター・並べ替え・列の幅・選択）を文書に保存してはならない')
@@ -126,7 +126,7 @@ describe('CR-723 -- the lifetime of the schedule filter follows the document (T-
   })
 })
 
-describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidden rows with the target, CM-92 is the one command', () => {
+describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidden rows with the target, CM-112 is the one command', () => {
   it('UN-20 sits after UN-14 and counts one change as one step, the jump with the unfold, and leaves the window state out', () => {
     const ids = specTable('T-027').rows.map((one) => one.id)
     expect(ids.indexOf('UN-20')).toBeGreaterThan(ids.indexOf('UN-14'))
@@ -143,8 +143,6 @@ describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidd
     expect(resource).toContain(CD_5_TAIL)
   })
 
-  // Why: CR-851 folded setTableView into CM-112 editTableWindow (commands-map.tsv:113, JDG-3267); the
-  // Why: landed T-108 row names the checked rows where alpha named the Visibility column values.
   it('CM-112 editTableWindow is the one command that replaces one table\'s view', () => {
     const row = specTable('T-108').rows.find((one) => one.id === 'CM-112')
     expect(row).toBeDefined()
@@ -161,8 +159,6 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
   const defaultOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['既定'] ?? '')
   const typeOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['型'] ?? '')
 
-  // Why: CR-851 retired the 13 table-view rows into one T-203 row per window (S-635 .. S-637) whose type is a
-  // Why: shape of table T-372, so each of the 13 keys is a field of that shape (JDG-3309).
   const WINDOW_ROWS: Readonly<Record<string, { readonly id: string; readonly shape: string }>> = {
     searchWindow: { id: 'S-635', shape: 'TaskTableWindow' },
     delayDiagnosisReportWindow: { id: 'S-636', shape: 'TaskTableWindow' },
@@ -183,7 +179,6 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
   }
   const pairOf = (row: readonly string[]): string => row.slice(0, 2).map((cell) => cell.replace(/`/g, '')).join('.')
 
-  // Why: the keys are the beta names (renames.tsv); the defaults are the rows' alpha defaults.
   const EXPECTED: readonly { id: string; key: string; initial: string }[] = [
     { id: 'S-560', key: 'tableViews.searchWindow.isScheduleFilteredByChecks', initial: 'false' },
     { id: 'S-561', key: 'tableViews.searchWindow.checkedTaskUids', initial: '[]' },
@@ -200,7 +195,6 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
     { id: 'S-572', key: 'tableViews.resourceListWindow.columnSort', initial: 'null' },
   ]
 
-  // Why: the alpha defaults (false, [], null) are an absent key in beta, which writes no default (JDG-3309):
   // Why: the window row's default cell is the dash (no value).
   it('each key is a field of its window row of table T-203 and of that row\'s shape in table T-372 (walks every key)', () => {
     const pairs = t372Rows().map(pairOf)
@@ -220,7 +214,6 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
     expect(fromStage.sort()).toEqual(EXPECTED.map((one) => one.key).sort())
   })
 
-  // Why: the retired schedule-filter note now stands in table T-372 under TaskTableWindow.isScheduleFilteredByChecks (CR-851).
   it('TaskTableWindow.isScheduleFilteredByChecks (was S-560) holds the reason, the minimized opening and the pointer to table T-206', () => {
     const row = t372Rows().find((one) => pairOf(one) === 'TaskTableWindow.isScheduleFilteredByChecks')
     const say = unbroken(row?.[3] ?? '')
@@ -229,8 +222,6 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
     expect(say).toContain('語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である')
   })
 
-  // Why: beta ColumnFilter is a 'values' / 'dateRange' union (type, isBlankHidden; fromDate / toDate became
-  // Why: firstDay / lastDay), and the two window shapes joined the table (CR-851, frozen schema JDG-3807).
   it('table T-372 holds ColumnFilter, ColumnSort, TaskTableWindow and ResourceTableWindow with their fields', () => {
     const pairs = t372Rows().map(pairOf)
     expect([...pairs].sort()).toEqual(
@@ -264,7 +255,7 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
     expect(unbroken(specTable('T-206').rows.find((one) => one.id === 'S-546')?.cells.join(' ') ?? '')).toContain('表の見え方は 表 T-203 の `S-637`')
   })
 
-  it('S-445 (not saved) has the one exception: a document that saved the report\'s eye starts the diagnosis (S-564, OP-18)', () => {
+  it('S-445 (not saved) has the one exception: a document that saved the report\'s eye starts the diagnosis (T-372, OP-18)', () => {
     expect(unbroken(specTable('T-206').rows.find((one) => one.id === 'S-445')?.cells.join(' ') ?? '')).toContain(S_445_EXCEPTION)
   })
 })

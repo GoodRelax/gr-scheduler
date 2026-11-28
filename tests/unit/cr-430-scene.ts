@@ -111,8 +111,6 @@ export const ENVIRONMENT = { width: 2400, height: 900, appHeaderHeight: 56, scro
 const isPlainObject = (value: unknown): value is Loose =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
 
-// Why: a beta settings part is nested (scheduleCanvasElements, scrollPosition ...), so a part names
-// only the keys it changes and the rest of the nested object stays.
 const mergedDeep = (base: Loose, part: Loose): Loose => {
   const out: Loose = { ...base }
   for (const [key, value] of Object.entries(part)) {
@@ -134,7 +132,6 @@ export const settingsOf = (part: Loose = {}): Settings =>
       },
       taskPlacementDirection: 'topToBottom',
       scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: true },
-      // Why: alpha zoomX 8 at 3.75 px per zoom step (MAPPING.md:121, JDG-3292).
       dayWidthPx: 3.75 * 8,
     }),
     part,
@@ -145,8 +142,6 @@ export const PLAN_START = '2026-02-02'
 export const isoPlus = (from: string, days: number): string =>
   new Date(new Date(`${from}T00:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10)
 
-// Why: callers name days; beta stores a DateTime (JDG-3261). A day on the start side starts the
-// working day, a day on the finish side ends it (T00:00:00 would read as the day before, JDG-3342).
 const START_SIDE = new Set(['start', 'actualStart', 'resume'])
 const FINISH_SIDE = new Set(['finish', 'actualFinish', 'stop', 'deadline'])
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/
@@ -158,7 +153,6 @@ const asDateTime = (key: string, value: unknown): unknown => {
   return value
 }
 
-// Why: beta writes no null column -- an absent value is an absent key (JDG-3309).
 const taskOf = (part: Loose): Loose => {
   const out: Loose = {}
   for (const [key, value] of Object.entries({ uid: 0, ...part })) {
@@ -208,8 +202,6 @@ const downstreamTask = (milestone: boolean): Loose =>
     predecessorLinks: [{ predecessorUid: STARTED_UID, type: 1 }],
   })
 
-// Why: the scene keeps its alpha-era shape names; beta stores them as grs.style.taskShape, with
-// endpointSpan renamed dumbbell and a milestone taking milestoneShape.
 export type ShapeKind = 'rectangle' | 'chevron' | 'arrow' | 'endpointSpan' | 'milestone'
 
 const styleOf = (shapeKind: ShapeKind): Loose => {

@@ -33,7 +33,6 @@ import { bare, specTable, unbroken } from './spec-table'
 // Spec: CL-2, AT-104, VG-5, BL-3
 const CL_2_RANGE_AT_AT_104 = '受ける下限と上限は列の定義（`AT-104`）に書く。'
 const CL_2_NULL_IS_S_39 = '線の太さが `null` のとき、`GRS` は、`_assets/tbl-settings.md` の 表 T-201 の `S-39` の太さで線を描くこと。'
-// Why: the spec already holds the beta AT-104 (spec-rows-map :518); the case quotes its current words.
 const AT_104_WIDTH = '太さ。横と縦のズームは、この太さを変えない'
 const VG_5_OUTER_EDGE =
   '枠線（その形の枠線の太さの列 `AT-104` の値、`null` のときは `S-39` に、描く比を掛けた太さ）は形の端を中心に引くので、その半分が形の外へ出る。'
@@ -91,7 +90,6 @@ const ERD = JSON.parse(readRepoFile(join(SPEC, '_source', 'erd.json'), 'utf8')) 
   readonly entities: readonly { readonly columns?: readonly ErdColumn[] }[]
 }
 const AT_104 = ERD.entities.flatMap((one) => one.columns ?? []).find((one) => one.seat === 104)
-// Why: the beta manuscript states a column's bounds in its schema part (minimum, maximum).
 const LOW = AT_104?.schema?.minimum ?? Number.NaN
 const HIGH = AT_104?.schema?.maximum ?? Number.NaN
 const S_39 = stored('S-39')
@@ -99,21 +97,17 @@ const S_39 = stored('S-39')
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 const TASK = 1
 
-// Why: beta keeps a task's outline width in grs.style.stroke.widthPx, which always holds a number; the alpha
-// null (the S-39 default) is written as 1 in the beta (tools/grs-json-converter/MAPPING.md, TaskVisual/strokeWidthPx).
 const ALPHA_NULL_WIDTH = 1
 const betaWidth = (width: number | null): number => width ?? ALPHA_NULL_WIDTH
 const THEME = { type: 'theme' } as const
 const strokeOfWidth = (width: number | null) => ({ color: THEME, opacityPercent: 100, widthPx: betaWidth(width) })
 
-// Why: beta draws a line at widthPx x displayScaleRatio, with no S-236 factor (JDG-3277, JDG-3308).
 const displayRatioOf = (settings: DocumentSettings): number => settings.displayScaleRatio ?? 1
 
 describe(`AT-104 -- ${CL_2_RANGE_AT_AT_104}`, () => {
   it('premise: AT-104 is strokeWidthPx, an integer column that takes null, 1..10', () => {
     expect(AT_104?.name).toBe('widthPx')
     expect(AT_104?.schema?.type).toBe('integer')
-    // Why: CR-851 (JDG-3309) -- widthPx always holds a number; the alpha null (S-39) is written as 1 (MAPPING.md).
     expect((AT_104 as { readonly required?: boolean } | undefined)?.required).toBe(true)
     expect([LOW, HIGH]).toEqual([1, 10])
   })
@@ -132,13 +126,13 @@ describe(`AT-104 -- ${CL_2_RANGE_AT_AT_104}`, () => {
   const storedWidth = (result: EditResult): unknown =>
     result.ok ? (result.document.scheduleData.tasks ?? []).find((one) => one.uid === TASK)?.grs.style.stroke?.widthPx : 'refused'
 
-  it.each([[LOW], [2], [HIGH - 1], [HIGH], [null]])('CM-24 setTaskVisualStrokeWidthPx places %s', (value) => {
+  it.each([[LOW], [2], [HIGH - 1], [HIGH], [null]])('CM-106 editTaskStyle places %s', (value) => {
     const result = setWidth(value)
     expect(result.ok, JSON.stringify(result)).toBe(true)
     expect(storedWidth(result)).toBe(betaWidth(value))
   })
 
-  it.each([[LOW - 1], [HIGH + 1], [2.5], [-3]])('CM-24 refuses %s, outside the integers 1..10', (value) => {
+  it.each([[LOW - 1], [HIGH + 1], [2.5], [-3]])('CM-106 refuses %s, outside the integers 1..10', (value) => {
     expect(setWidth(value).ok).toBe(false)
   })
 
@@ -146,7 +140,6 @@ describe(`AT-104 -- ${CL_2_RANGE_AT_AT_104}`, () => {
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   )
-  // Why: the beta look of the first task sits in tasks[0].grs.style; its outline width in stroke.widthPx.
   const templateWith = (width: number | null, look: Record<string, unknown> = {}): string => {
     const json = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
     const tasks = json['scheduleData']['tasks'] as Record<string, any>[]
@@ -180,7 +173,6 @@ describe(`AT-104 -- ${CL_2_RANGE_AT_AT_104}`, () => {
   })
 })
 
-// Why: SETTINGS_DEFAULTS names nested settings by dotted keys; a beta DocumentSettings holds them nested.
 const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(flat)) {
@@ -195,7 +187,6 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
   return out
 }
 
-// Why: alpha zoomX 8, scrollDate day(1) and stackDirection down, in their beta keys.
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
   nestedOf({
     ...SETTINGS_DEFAULTS,
@@ -382,8 +373,6 @@ describe(`BL-3 -- ${BL_3_KEEPS_S_39}`, () => {
 const BOX = 'h1'
 const TRANSPARENT = 'transparent'
 
-// Why: the alpha box colors in their beta style (MAPPING.md HighlightBox): a null fill is the theme at opacity 50,
-// a transparent fill the theme at opacity 0, a null outline the theme at width 1, a transparent outline no stroke.
 type AlphaBoxColors = {
   readonly fillColor?: string | null | undefined
   readonly strokeColor?: string | null | undefined
@@ -411,20 +400,20 @@ const isIv9 = (result: EditResult): boolean => !result.ok && result.refusals.som
 
 describe(`FR-019 -- ${FR_019_NO_LINE}`, () => {
   // Spec: IMPS-136
-  it('CM-55 places a transparent outline on a filled box', () => {
+  it('CM-110 places a transparent outline on a filled box', () => {
     const result = run(boxDocument({ fillColor: 'red' }), { type: 'editHighlightBox', highlightBoxId: BOX, ...NO_LINE })
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (result.ok) expect((result.document.scheduleData.highlightBoxes ?? [])[0]?.style.stroke).toBeUndefined()
   })
 
-  it('CM-55 places a transparent outline on a box whose fill is null (the theme color, not transparent)', () => {
+  it('CM-110 places a transparent outline on a box whose fill is null (the theme color, not transparent)', () => {
     expect(run(boxDocument({ fillColor: null }), { type: 'editHighlightBox', highlightBoxId: BOX, ...NO_LINE }).ok).toBe(true)
   })
 })
 
 describe(`FR-019 / IV-9 -- ${FR_019_NOT_BOTH}`, () => {
   // Spec: IMPS-123
-  it('CM-55: a transparent outline on a transparent fill is refused by IV-9', () => {
+  it('CM-110: a transparent outline on a transparent fill is refused by IV-9', () => {
     const result = run(boxDocument({ fillColor: TRANSPARENT }), {
       type: 'editHighlightBox',
       highlightBoxId: BOX,
@@ -433,7 +422,7 @@ describe(`FR-019 / IV-9 -- ${FR_019_NOT_BOTH}`, () => {
     expect(isIv9(result), JSON.stringify(result)).toBe(true)
   })
 
-  it('CM-78: a transparent fill under a transparent outline is refused by IV-9', () => {
+  it('CM-110: a transparent fill under a transparent outline is refused by IV-9', () => {
     const result = run(boxDocument({ strokeColor: TRANSPARENT, fillColor: 'red' }), {
       type: 'editHighlightBox',
       highlightBoxId: BOX,
@@ -468,7 +457,6 @@ describe(`FR-019 -- ${FR_019_PLACED_UNFILLED}`, () => {
     })
     expect(result.ok, JSON.stringify(result)).toBe(true)
     const stored = result.ok ? (result.document.scheduleData.highlightBoxes ?? []).find((one) => one.id === 'h-new')?.style.fill : undefined
-    // Why: a transparent box fill is the theme color at opacity 0 in the beta (MAPPING.md HighlightBox/fillColor).
     if (result.ok) expect(stored).toEqual(boxStyleOf({ fillColor: s370 })['fill'])
   })
 })
@@ -507,7 +495,6 @@ describe(`FR-019 -- ${FR_019_NULL_FILL}`, () => {
 })
 
 describe(`HB-12 -- ${HB_12_SAME_BAND}`, () => {
-  // Why: the alpha transparent line kept its width 3; the beta carrier of that is the same stroke at opacity 0.
   const geometryOf = (strokeColor: string | null) => {
     const part = boxPartOf({ strokeColor: 'red', fillColor: 'red', strokeWidthPx: 3 })
     const style = part['style'] as { readonly stroke: Record<string, unknown> }

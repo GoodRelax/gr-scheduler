@@ -7,9 +7,6 @@ import { describe, expect, it } from 'vitest'
 
 import { specTable, unbroken } from './spec-table'
 
-// Why: retired by JDG-3662 .. JDG-3664 and JDG-3736 (CR-851): the alpha treeStateMachine, the level-zero root cells
-// and the generated TREE_STATE_GUARDS these cases read are gone; beta's showModeStateMachine gets a new generated-judgments
-// test from a spec-only tester (seat verdict on cr-768-c). Only the SD-5 clause check stays.
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
@@ -26,5 +23,4 @@ describe('SD-5, 5.5: the clauses this file is driven by', () => {
     expect(DESIGN).toContain('領域ごとに、ガードと同じ名の判定を 1 つずつ持つ表をその式から生成し、遷移の関数はその表を通して呼ぶ')
   })
 
-  // Why: retired by JDG-3664 item 1 (CR-851): the root holds no show value, so a root cell's taskGroup term has no case.
 })

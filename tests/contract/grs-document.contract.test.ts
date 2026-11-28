@@ -20,8 +20,6 @@ describe('the GRS JSON schema, as a shared fixture', () => {
     expect(validateDocument(null).valid).toBe(false)
   })
 
-  // Why: the beta schema is the ScheduleDocument itself, and holds the ScheduleData as its scheduleData property
-  // (JDG-3807); every other entity is a definition.
   it('holds a definition for every entity of table T-056', () => {
     const entities = specTable('T-056').rows.map((row) => bare(row.by['名前'] ?? ''))
     expect(entities.length).toBeGreaterThan(0)
@@ -31,8 +29,6 @@ describe('the GRS JSON schema, as a shared fixture', () => {
     }
   })
 
-  // Why: the frozen beta schema (JDG-3807) requires the version and the schedule data only; the settings, the stamp
-  // and the change log stand on the root as keys a document may leave out.
   it('puts the three root groups where table T-052 puts them', () => {
     expect(schema.required).toContain('scheduleData')
     expect(schema.properties).toHaveProperty('documentSettings')
@@ -41,9 +37,7 @@ describe('the GRS JSON schema, as a shared fixture', () => {
     expect(schema.properties).toHaveProperty('changeLogEntries')
   })
 
-  // Why: a beta change log entry holds no key column: its place in changeLogEntries is its position (R1 of the
-  // mapping drops the alpha ordinal), so no column borrows a key.
-  it('keys changeLog by its position in the document, and by nothing borrowed (AT-130)', () => {
+  it('keys changeLog by its position in the document, and by nothing borrowed', () => {
     const columns = specTable('T-058').rows.filter(
       (row) => bare(row.by['エンティティ'] ?? '') === 'ChangeLogEntry',
     )
@@ -120,8 +114,6 @@ describe('the GRS JSON schema, as a shared fixture', () => {
     expect(generated, 'the code and the table disagree about the defaults')
       .toEqual(published)
 
-    // Why: the beta TaskStyle publishes no default; the task group's show mode is a default both the schema and the
-    // code carry.
     const taskGroup = schema.$defs['TaskGroup'] as {
       properties: Record<string, { default?: unknown }>
     }

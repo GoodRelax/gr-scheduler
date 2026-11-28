@@ -701,8 +701,6 @@ describe('AM-30 readSchema notes -- the Comment boxes line', () => {
   it('the members table holds the line naming CommentBox.fontSizePx, 8 to 24 and null drawing 10', () => {
     const members = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
 
-    // Why: CommentBox.fontSizePx is style.font.sizePx in beta and is required (SCH CommentBox style.font), so no null
-    // draws 10; the beta line names the set of /style/font/sizePx instead (seat verdict cr-811 REWRITE, JDG-3309).
     expect(members).toMatch(/Comment boxes\.[^\n]*style\.font\.sizePx, 8 to 24 px[^\n]*set \/style\/font\/sizePx/)
   })
 

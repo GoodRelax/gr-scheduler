@@ -76,7 +76,6 @@ const REPORT: DelayDiagnosticsReport = {
   lateDays: [],
 }
 
-// Why: the beta table window holds its checks, filters and sort flat (TaskTableWindow, CR-851).
 const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 const LAYOUT = { canvas: { x: 0, y: 40, width: 1000, height: 600 }, textSizeStep: 0 }

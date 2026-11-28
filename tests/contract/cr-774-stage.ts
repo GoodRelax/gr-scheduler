@@ -73,8 +73,6 @@ export interface MoveCommand {
   readonly siblingIndex: number
 }
 
-// Why: the stage's own reading of a stored task group: no parent is null, the sibling index is the order (CR-851, JDG-3309).
-// Why: the beta CM-73 command a landing writes: a top landing stores no parent (JDG-3309).
 export const moveOf = (taskGroupId: string, parentId: string | null, order: number): MoveCommand =>
   parentId === null
     ? { type: 'moveTaskGroup', taskGroupId, siblingIndex: order }
@@ -131,7 +129,6 @@ function contextOf(press: PointerPress): InputContext {
   return {
     document: documentOf(),
     drawnTaskGroupBoxes: boxesOf(),
-    // Why: the beta landing reads a fold off the layout: a task group whose children are all unplaced is folded (JDG-3663).
     layout: { taskGroups: boxesOf().map((one) => ({ taskGroupId: one.taskGroupId })) },
     regions: { taskGroupArea: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,
@@ -167,8 +164,6 @@ export interface ChangeAction {
 
 export const actionOf = (result: TranslatedInput): ChangeAction | null => result.action as unknown as ChangeAction | null
 
-// Why: empty when the release wrote nothing; the bundles are one undo step each. Only the moves are read: in beta a bundle
-// also carries the drop's show-mode write (showModeStateMachine taskGroupDropped, HF-15), which is not a move.
 export const bundlesOf = (result: TranslatedInput): readonly (readonly MoveCommand[])[] =>
   (actionOf(result)?.writes ?? []).map((bundle) => bundle.filter((one) => one.type === 'moveTaskGroup'))
 
@@ -224,7 +219,6 @@ export const idsDeeperThan = (groups: readonly TaskGroupRow[], limit: number): r
 
 // Why: the same tree through the frame loop, so the question and the answer are the real ones.
 export function shellOf(language: 'ja' | 'en' = 'ja'): Shell {
-  // Why: alpha 'expanded' on every group shows each child: every group but a top one holds shown (MAPPING /$defs/TaskGroup/treeState).
   const open = ROWS.map((one) => (one.parentId === null ? one : { ...one, showMode: 'shown' as const }))
   return shell(taskGroupDocument(open) as unknown as Document, language)
 }

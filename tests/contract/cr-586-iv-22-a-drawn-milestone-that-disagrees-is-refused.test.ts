@@ -96,7 +96,6 @@ interface Picked {
   readonly index: number
 }
 
-// Why: beta keeps a task's shape in tasks[].grs.style: milestoneShape for a milestone, taskShape otherwise.
 function visualShaped(json: Json, wantMilestone: boolean): Picked {
   const tasks = json['scheduleData']['tasks'] as Json[]
   const index = tasks.findIndex(
@@ -106,7 +105,6 @@ function visualShaped(json: Json, wantMilestone: boolean): Picked {
   return { taskUid: tasks[index]?.['uid'] as number, index }
 }
 
-// Why: alpha's null milestone is the absent key in beta (JDG-3309).
 function withMilestone(json: Json, taskUid: number, milestone: boolean | null): Json {
   const tasks = json['scheduleData']['tasks'] as Json[]
   const task = tasks.find((one) => one['uid'] === taskUid)
@@ -116,8 +114,6 @@ function withMilestone(json: Json, taskUid: number, milestone: boolean | null): 
   return json
 }
 
-// Why: beta's GRS JSON schema already refuses a shape key of the wrong kind on reading, so a scene that breaks
-// IV-22 is handed to scheduleViolations as the in-memory document it would be (the model is the JSON shape).
 const unchecked = (json: Json): Document => json as unknown as Document
 
 // Spec: IV-22
@@ -164,7 +160,6 @@ describe('T-220 IV-22 through scheduleViolations (CR-586 seam S-1)', () => {
   it(`${IV_22_NULL_EXEMPT} -- a null shape over either milestone value breaks nothing`, () => {
     for (const milestone of [true, false]) {
       const json = withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, milestone)
-      // Why: alpha's null shapeKind is a style holding neither shape key in beta.
       const style = json['scheduleData']['tasks'][DRAWN_MILESTONE.index]['grs']['style']
       delete style['milestoneShape']
       delete style['taskShape']
@@ -340,8 +335,6 @@ interface InvariantWords {
   readonly text: { readonly ja: string; readonly en: string }
 }
 
-// Why: CR-851 (JDG-3311) -- a milestone Task must hold milestoneShape and a bar must not (frozen schema Task.grs.style),
-// so the disagreeing file is a schema violation: the notice carries RS-25's words, not IV-22's.
 const RS_25_WORDS: string = (() => {
   const words = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
     reasons: InvariantWords[]
@@ -386,7 +379,6 @@ describe('the GRS JSON open path refuses IV-22 and a bandless task group color (
   it(`${CV_9_REFUSED} -- a task group colored with the bandless name is refused before OP-3 and the document is kept`, async () => {
     expect(rowOf(specTable('T-017b'), 'CV-9').cells.join(' ')).toContain(CV_9_REFUSED)
     const json = templateJson()
-    // Why: beta keeps a task group color as style.color, a palette color as { type: palette, name } (MAPPING R7).
     const heldColor = (json['scheduleData']['taskGroups'][0]['style']?.['color'] ?? null) as Json | null
     json['scheduleData']['taskGroups'][0]['style'] = { color: { type: 'palette', name: BLACK } }
     const { one, chooserShown } = await open(json)

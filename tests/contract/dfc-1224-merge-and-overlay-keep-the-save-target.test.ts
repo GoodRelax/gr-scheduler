@@ -87,7 +87,6 @@ const TEMPLATE = JSON.parse(
 const HERE_TASK_GROUP = '11111111-1111-4111-8111-111111111111'
 const THERE_TASK_GROUP = '22222222-2222-4222-8222-222222222222'
 
-// Why: the beta task style a task with no style of its own is read with (converter R7 / IV-23).
 const PLAIN_TASK_STYLE = {
   taskShape: 'rectangle',
   fill: { color: { type: 'theme' }, opacityPercent: 100 },

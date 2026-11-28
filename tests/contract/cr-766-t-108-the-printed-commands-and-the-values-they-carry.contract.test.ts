@@ -45,7 +45,6 @@ const RETIRED_SENTENCES = ['引数・戻り値は `src/` の公開エントリ�
 const RETIRED_IDS = (
   JSON.parse(readRepoFile(join(SPEC, '_source', 'document-commands.json'), 'utf8')) as { retired: string[] }
 ).retired
-// Why: the five shapes the beta manuscript names (document-commands.json `shapes`, CR-851).
 const SHAPES = ['Lag', 'PasteLanding', 'PressedTarget', 'ReleasedPlace', 'RememberedActual']
 
 const every = (values: readonly PrintedValue[]): PrintedValue[] =>
@@ -56,7 +55,6 @@ const everyValue: PrintedValue[] = commands.flatMap((command) => [
   ...(command.choice?.shapes.flatMap((shape) => every(shape.fields)) ?? []),
 ])
 
-// Why: a T-058 row reads AT-n, then the entity and the column, each in backticks; a beta column may be a path (grs.taskGroupId).
 const COLUMN_OF = new Map(
   [...ERD_DETAIL.matchAll(/^\| (AT-\d+) \| `(\w+)` \| `([\w.]+)` \|/gm)].map((found) => [found[1] ?? '', `${found[2]}.${found[3]}`]),
 )
@@ -82,8 +80,6 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
     expect(table.headings).toEqual([...T_108_HEADINGS])
   })
 
-  // Why: CR-851 folded the set/clear commands into edit commands and added the band buttons (commands-map.md):
-  // Why: 93 rows and 10 retired numbers became 49 rows and 67 retired numbers, the highest CM-116.
   it('it holds 49 rows, one command name each, none of the 67 retired numbers the manuscript keeps', () => {
     expect(RETIRED_IDS).toHaveLength(67)
     expect(commands).toHaveLength(49)
@@ -100,7 +96,6 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
     expect([...numbers].sort((a, b) => a - b)).toEqual(Array.from({ length: highest }, (_, at) => at + 1))
   })
 
-  // Why: recounted from the beta manuscript (CR-851): the values of the 49 rows plus the set and clear of each edit row.
   it('the 49 commands carry 109 values (set and clear of an edit row count as two), and name 5 shapes', () => {
     expect(commands.reduce((sum, command) => sum + carriedCountOf(command), 0)).toBe(109)
     expect(shapeNamesOf(commands)).toEqual(SHAPES)
@@ -126,8 +121,6 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
 describe('a value that writes a document column points at that column', () => {
   const pointing = everyValue.filter((value) => value.pointer !== null)
 
-  // Why: recounted from the beta manuscript (CR-851): 72 values are a key or a column; an edit row lists its
-  // properties on its set / clear lines instead.
   it('most carried values point at a column or a key -- the table does not retype them', () => {
     expect(pointing.length).toBeGreaterThan(70)
   })
@@ -152,7 +145,6 @@ describe('a value that writes a document column points at that column', () => {
   })
 
   it('a value that is no column says its type word and what it means', () => {
-    // Why: a set / clear line of an edit row lists the properties it may name, not a type (CR-851); it must list one at least.
     const lists = everyValue.filter((value) => value.listed.length > 0)
     for (const value of lists) expect(['set', 'clear'], value.name).toContain(value.name)
     const own = everyValue.filter(
@@ -163,8 +155,6 @@ describe('a value that writes a document column points at that column', () => {
   })
 })
 
-// Why: setTaskGroupEditPermission folded into CM-107 editTaskGroup (CR-851): the edit row lists the
-// allowedEditorGroupName column (AT-144) on its set line, and its carries cell says that property is not implemented.
 describe('CM-107 is printed with the editPermission column, and the table says it is not implemented', () => {
   const editPermission = commands.find((command) => command.id === 'CM-107')
 

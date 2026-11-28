@@ -41,9 +41,9 @@ describe(`IV-9 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a fill and a line b
     const document = templateDocument()
     const task = firstTask(document)
     const one = settleLoop(document)
-    one.settle({ row: 'PR-12', key: { holder: 'taskVisual', uid: task.uid, column: 'fillColor' }, text: 'transparent' })
+    one.settle({ row: 'PR-12', key: { holder: 'taskVisual', uid: task.uid, column: 'grs.style.fill.color' }, text: 'transparent' })
     expect(one.notices(), 'premise: the first transparent color is accepted').toEqual([])
-    one.settle({ row: 'PR-39', key: { holder: 'taskVisual', uid: task.uid, column: 'strokeColor' }, text: 'transparent' })
+    one.settle({ row: 'PR-39', key: { holder: 'taskVisual', uid: task.uid, column: 'grs.style.stroke.color' }, text: 'transparent' })
     const told = one.notices()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf('RS-84').ja)
@@ -57,7 +57,7 @@ describe('IV-12 -- the fade days longer than the task', () => {
     const document = templateDocument()
     const task = firstTask(document)
     const one = settleLoop(document)
-    one.settle({ row: 'PR-14', key: { holder: 'task', uid: task.uid, column: 'fadeInDays' }, text: '9999' })
+    one.settle({ row: 'PR-14', key: { holder: 'task', uid: task.uid, column: 'grs.startSlopeCalendarDays' }, text: '9999' })
     const told = one.notices()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf('RS-86').ja)
@@ -95,8 +95,6 @@ const PASTE = keyOfRow('SK-5')
 const DELETE = keyOf('Delete')
 
 // Why: one Task on one task group; the paste has nothing to infer a parent from.
-// Why: the beta shape -- each task names its task group and holds its style in grs; the view stands at the task
-// group's top on 2026-04-01, as the cr-541 seed placed it.
 const TASK_GROUP = '11111111-0000-4000-8000-000000000001'
 const twoTaskDocument = (): Record<string, any> => {
   const document = structuredClone(oneTaskGroupDocument('A', TASK_GROUP, 1)) as Record<string, any>

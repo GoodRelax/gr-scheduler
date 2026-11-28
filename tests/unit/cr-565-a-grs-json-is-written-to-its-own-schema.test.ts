@@ -131,7 +131,6 @@ describe('CR-565 -- the manuscript these cases are driven by', () => {
 })
 
 describe('FR-024 (MUST) -- what is written fits this build s own schema, at this build s version', () => {
-  // Why: retired by JDG-3306 (CR-851): the 'an older document' row goes; beta refuses an older schemaVersionUtc on open.
   // Spec: IMPS-940, IMPS-942, IMPS-945
   it.each([
     ['a newer document', NEWER],

@@ -37,7 +37,6 @@ import {
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_235, S_236 } from '../fixtures/display-scale'
 
 // Spec: S-75
-// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -60,8 +59,6 @@ const firstNumber = (table: string, id: string, column: string): number => {
 
 const S_1 = firstNumber('T-201', 'S-1', '既定値')
 const S_8 = firstNumber('T-201', 'S-8', '既定値')
-// Why: the lowest vertical zoom; the beta ratio stops at its S-76 floor (the alpha zoomY floor S-54 was a level of
-// detail, JDG-3293).
 const VERTICAL_ZOOM_FLOOR = Number(SETTINGS_BOUNDS['verticalZoom.ratio']?.min)
 const S_138 = firstNumber('T-206', 'S-138', '既定')
 const S_141 = firstNumber('T-206', 'S-141', '既定')
@@ -145,7 +142,6 @@ describe(`FR-039 (MUST) -- ${FR_039_THE_DRAWN_RATIO}`, () => {
   })
 
   // Spec: IMPS-1226, IMPS-700
-  // Why: the S-234 steps are ratios now (1 is the old 100), and dayWidthPx at zoomX 1 is the S-1 x S-236 day (S-75).
   it.each(DISPLAY_SCALE_STEPS)('draws one day at S-1 x zoomX x (step / 100 x S-236), at step %s', (scale) => {
     const settings = settingsOf({ displayScaleRatio: scale, dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE })
     const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings))
