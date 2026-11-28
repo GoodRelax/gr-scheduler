@@ -9,7 +9,7 @@ import type { ScreenSurface } from '../../src/adapter/screen-renderer/screen-ren
 import { editDocument, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import { installAgentApi, type AgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { shell, taskGroupDocument, TEMPLATE, type ShellBench } from '../unit/cr-541-stage'
-import { asDocument, mspdiTask, mspdiText, NO_MODIFIERS, restoreAnimationFrames, taskRow } from '../unit/cr-646-stage'
+import { asDocument, mspdiTask, mspdiText, NO_MODIFIERS, restoreAnimationFrames } from '../unit/cr-646-stage'
 import {
   april,
   bandOf,
