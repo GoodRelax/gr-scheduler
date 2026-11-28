@@ -64,9 +64,11 @@ const threeTaskGroups = (editPermissionOnTaskGroupOne: boolean): Record<string, 
     { id: 'task-group-2', parentId: null },
     { id: 'task-group-3', parentId: null },
   ])
-  const taskName = (uid: number): Record<string, unknown> => ({ name: `T${uid}` })
-  document.schedule.tasks = [taskOf(1, taskName(1)), taskOf(2, taskName(2)), taskOf(3, taskName(3))]
-  if (editPermissionOnTaskGroupOne) document.schedule.taskGroups[0].editPermission = EDIT_PERMISSION_NAME
+  // Why: a beta task names its group in grs.taskGroupId (RN-092); Task N stands on task-group-N.
+  const taskName = (uid: number): Record<string, unknown> => ({ name: `T${uid}`, grs: { taskGroupId: `task-group-${uid}` } })
+  document.scheduleData.tasks = [taskOf(1, taskName(1)), taskOf(2, taskName(2)), taskOf(3, taskName(3))]
+  // Why: editPermission is allowedEditorGroupName in beta (RN-029).
+  if (editPermissionOnTaskGroupOne) document.scheduleData.taskGroups[0].allowedEditorGroupName = EDIT_PERMISSION_NAME
   return document
 }
 
@@ -94,7 +96,7 @@ function stageOf(document: Record<string, any>, modifier: 'ctrl' | 'shift' | 'me
     const ys = drawn.plan.points.map((one: any) => one.y)
     return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
   }
-  const schedule = (): any => (bench.loop.document() as any).schedule
+  const schedule = (): any => (bench.loop.document() as any).scheduleData
   return {
     bench,
     // Spec: SL-2, SL-4
@@ -112,7 +114,7 @@ function stageOf(document: Record<string, any>, modifier: 'ctrl' | 'shift' | 'me
     },
     pickedTaskGroups: () => bench.last().taskGroupPanel.titles.filter((one) => one.isSelected).map((one) => one.taskGroupId),
     tasks: () => schedule().tasks,
-    taskGroupOfTask: (uid) => schedule().taskGroupMembers.find((one: any) => one.taskUid === uid)?.taskGroupId,
+    taskGroupOfTask: (uid) => schedule().tasks.find((one: any) => one.uid === uid)?.grs?.taskGroupId,
   }
 }
 
@@ -195,7 +197,8 @@ describe('controls -- one task group or no task group chosen, the Task paste goe
     const made = newTasks(stage, () => stage.bench.send(PASTE))
     expect(made.map((one) => one.name)).toEqual(['T1'])
     expect(made[0].uid, 'NO_SAME_UID').not.toBe(1)
-    expect(made[0].parentTaskUid, 'task-group-1 derives from no Task, so the inferred parent is the root').toBeNull()
+    // Why: beta writes no null (JDG-3309): a root task has no parentTaskUid key.
+    expect(made[0].parentTaskUid, 'task-group-1 derives from no Task, so the inferred parent is the root').toBeUndefined()
     expect(stage.taskGroupOfTask(made[0].uid), 'SAME_TASK_GROUP').toBe('task-group-1')
   })
 })

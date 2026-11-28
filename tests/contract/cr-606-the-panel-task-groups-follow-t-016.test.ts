@@ -97,10 +97,10 @@ const KINDS = documentOf({
     taskOf(TASK_DRAWN_AS_MILESTONE, { milestone: false }),
   ],
   visuals: [
-    visualOf(PLAIN, { shapeKind: 'rectangle' }),
-    visualOf(MILESTONE, { shapeKind: 'milestone', milestoneGlyph: 'diamond' }),
-    visualOf(MILESTONE_DRAWN_AS_BAR, { shapeKind: 'rectangle' }),
-    visualOf(TASK_DRAWN_AS_MILESTONE, { shapeKind: 'milestone', milestoneGlyph: 'diamond' }),
+    visualOf(PLAIN, { taskShape: 'rectangle' }),
+    visualOf(MILESTONE, { milestoneShape: 'diamond' }),
+    visualOf(MILESTONE_DRAWN_AS_BAR, { taskShape: 'rectangle' }),
+    visualOf(TASK_DRAWN_AS_MILESTONE, { milestoneShape: 'diamond' }),
   ],
 })
 
@@ -216,25 +216,22 @@ describe('T-016 -- read-only rows show text only', () => {
 
 const linkOf = (predecessorUid: number, linkType = 1): Record<string, unknown> => ({
   predecessorUid,
-  linkType,
+  type: linkType,
   linkLag: 0,
-  lagFormat: null,
-  carry: {},
-  carryElements: [],
 })
 
 // Why: task 5's links are held in the order 4, 1, 3 and task 5 precedes task 2 in the array,
 // so only the uid order passes.
 const LINKED = documentOf({
   tasks: [
-    taskOf(5, { dependencies: [linkOf(4), linkOf(1), linkOf(3)] }),
+    taskOf(5, { predecessorLinks: [linkOf(4), linkOf(1), linkOf(3)] }),
     taskOf(1),
-    taskOf(2, { dependencies: [linkOf(1)] }),
+    taskOf(2, { predecessorLinks: [linkOf(1)] }),
     taskOf(3),
     taskOf(4),
-    taskOf(6, { milestone: true, ...ONE_DAY, dependencies: [linkOf(2)] }),
+    taskOf(6, { milestone: true, ...ONE_DAY, predecessorLinks: [linkOf(2)] }),
   ],
-  visuals: [visualOf(6, { shapeKind: 'milestone', milestoneGlyph: 'diamond' })],
+  visuals: [visualOf(6, { milestoneShape: 'diamond' })],
 })
 
 const endsOf = (uids: readonly number[]): string => uids.map((uid) => dependencyEndOf(`Task${uid}`, uid)).join('\n')
@@ -280,7 +277,7 @@ const successorOf = (index: number): number => 11 + index
 const LINES = documentOf({
   tasks: [
     taskOf(FROM),
-    ...LINK_TYPES.map(([, linkType], index) => taskOf(successorOf(index), { dependencies: [linkOf(FROM, linkType)] })),
+    ...LINK_TYPES.map(([, linkType], index) => taskOf(successorOf(index), { predecessorLinks: [linkOf(FROM, linkType)] })),
   ],
 })
 
@@ -338,7 +335,7 @@ describe(`FR-009 -- ${FR_009_ROWS}`, () => {
     const control = field.controls[0]
     expect(control).toBeDefined()
     const commands = commandsOf(LINES, { row: field.row, key: control!.key, text: '2' })
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setDependencyLag'])
+    expect(commands.map((one) => recordOf(one)['type'])).toEqual(['setDependencyLag'])
     expect(recordOf(commands[0]!)['predecessorUid']).toBe(FROM)
     expect(recordOf(commands[0]!)['successorUid']).toBe(successorOf(0))
   })

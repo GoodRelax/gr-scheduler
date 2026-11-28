@@ -26,10 +26,12 @@ const memberNamed = (name: string): PrintedMember => {
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 
 const GLOSSARY_POINTER = '表 T-107（`Agent API` のメンバ）と、その呼び方（引数・型・戻り値）は `_assets/tbl-agent-api-members.md` が持つ'
-const VERSION_SENTENCE = 'いまの版は `2026-10-19T01:15:00Z` である（`AM-1` が返す値）。'
+// Why: CR-851 changed call shapes, so the version was raised (cr851-apply-run: 2026-11-26T23:10:19Z).
+const VERSION_SENTENCE = 'いまの版は `2026-11-26T23:10:19Z` である（`AM-1` が返す値）。'
 // Why: CR-822 (JDG-2985) keeps the promise here; when and how the version is raised is docs/development-rules/10-versions.md.
 const CHANGE_RAISES_VERSION = '呼び方が変われば、版はそれまでのどの版よりも新しい時刻になる（表 T-035 の `AG-1`）。'
-const TWENTY_TWO = '**`Agent API` は 1 つの面に 27 のメンバをフラットに並べる。**'
+// Why: CR-851 split closeWindow and added closePropertiesPanel (AM-35, JDG-3789): 27 -> 28 members.
+const TWENTY_TWO = '**`Agent API` は 1 つの面に 28 のメンバをフラットに並べる。**'
 const CALL_SHAPES_ARE_GENERATED =
   '呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない'
 
@@ -41,21 +43,22 @@ const AM_19_RETURNS_ANALYSIS = '正確な遅延の解析（信用できない値
 const AM_19_POINTS_AT_25 = '`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである'
 
 // Spec: T-107
+// Why: the beta names (renames.tsv RN-223..RN-303, cr851-contract-renames.tsv, agent-api-provisional-names.md PN-4).
 const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], string])[] = [
   ['AM-1', 'agentApiVersionUtc', [], 'string'],
-  ['AM-2', 'schemaVersion', [], 'string'],
-  ['AM-30', 'readSchema', ["which: 'document' | 'commands' | 'notes'", 'defs: readonly string[]', 'full: boolean'], 'string'],
-  ['AM-3', 'readDocument', ['includeCarry: boolean', 'taskUids: readonly number[]', 'parts: readonly string[]'], 'Document'],
+  ['AM-2', 'schemaVersionUtc', [], 'string'],
+  ['AM-30', 'readSchema', ["part: 'document' | 'commands' | 'notes'", 'defs: readonly string[]', 'returnWholeSchema: boolean'], 'string'],
+  ['AM-3', 'readDocument', ['includePassthrough: boolean', 'taskUids: readonly number[]', 'parts: readonly string[]'], 'ScheduleDocument'],
   ['AM-4', 'readStamp', [], 'DocumentStamp'],
   ['AM-5', 'readSelection', [], 'Selection'],
-  ['AM-25', 'readSearchRows', ['word: string', "filters: 'asShown' | 'none'", 'offset: number', 'limit: number'], 'SearchWindowPage'],
+  ['AM-25', 'readSearchRows', ['word: string', 'followScreenFiltersAndSort: boolean', 'offset: number', 'limit: number'], 'SearchWindowPage'],
   [
     'AM-28',
     'readTableRows',
     [
       "table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'",
       'word: string',
-      "filters: 'asShown' | 'none'",
+      'followScreenFiltersAndSort: boolean',
       'offset: number',
       'limit: number',
     ],
@@ -63,23 +66,24 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
   ],
   ['AM-26', 'readDrawnTasks', [], 'DrawnTasks'],
   ['AM-19', 'readDelayDiagnosis', ['parts: readonly string[]', 'limit: number'], 'DelayDiagnosisReport'],
-  ['AM-7', 'applyCommands', ['request: AgentWriteRequest'], 'WriteOutcome'],
-  ['AM-8', 'importDocument', ['source: AgentImportSource'], 'Promise<AgentImportOutcome>'],
+  ['AM-7', 'applyCommands', ['request: WriteRequest'], 'WriteOutcome'],
+  ['AM-8', 'importDocument', ['source: ImportSource'], 'Promise<ImportOutcome>'],
   ['AM-29', 'requestOpenFile', [], 'ImportOutcome'],
-  ['AM-32', 'applyFixProposals', ['expectedStamp: DocumentStamp', 'fixKeys: readonly string[]'], 'WriteOutcome'],
+  ['AM-32', 'applyFixProposals', ['expectedStamp: DocumentStamp', 'fixProposalKeys: readonly string[]'], 'WriteOutcome'],
   ['AM-9', 'undoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
   ['AM-10', 'redoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
-  ['AM-11', 'exportJson', [], 'AgentExport<string>'],
-  ['AM-12', 'exportMspdi', [], 'AgentExport<string>'],
-  ['AM-13', 'exportSvg', [], 'AgentExport<string>'],
-  ['AM-14', 'exportPng', [], 'Promise<AgentExport<Uint8Array>>'],
-  ['AM-15', 'exportEmbeddedHtml', [], 'Promise<AgentExport<string>>'],
-  ['AM-34', 'exportFixLogTsv', [], 'AgentExport<string>'],
+  ['AM-11', 'exportJson', [], 'ExportOutcome<string>'],
+  ['AM-12', 'exportMspdi', [], 'ExportOutcome<string>'],
+  ['AM-13', 'exportSvg', [], 'ExportOutcome<string>'],
+  ['AM-14', 'exportPng', [], 'Promise<ExportOutcome<Uint8Array>>'],
+  ['AM-15', 'exportEmbeddedHtml', [], 'Promise<ExportOutcome<string>>'],
+  ['AM-34', 'exportFixLogTsv', [], 'ExportOutcome<string>'],
   ['AM-16', 'focusTask', ['taskUid: number'], 'FocusOutcome'],
   ['AM-27', 'showOnlyTasks', ['taskUids: readonly number[]'], 'WriteOutcome'],
   ['AM-31', 'runDelayDiagnosis', [], 'WriteOutcome'],
-  ["AM-33", 'closeWindow', ["which: 'delayDiagnosisReport' | 'propertiesPanel'"], 'WriteOutcome'],
-  ['AM-17', 'watchChanges', ['receive: AgentChangeReceiver'], 'WatchOutcome'],
+  ["AM-33", 'closeWindow', ['tableWindow: TableWindowName'], 'WriteOutcome'],
+  ['AM-35', 'closePropertiesPanel', [], 'WriteOutcome'],
+  ['AM-17', 'watchChanges', ['receive: ChangeReceiver'], 'WatchOutcome'],
 ]
 
 describe('T-107 is printed in one place, with the two columns CR-765 adds', () => {
@@ -94,7 +98,7 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
     expect(caption).toContain('表 T-107 — `Agent API` のメンバ')
   })
 
-  it('the prose above the table says 27 members on one flat surface, the version is a date-time and a change of call shape raises it', () => {
+  it('the prose above the table says 28 members on one flat surface, the version is a date-time and a change of call shape raises it', () => {
     const prose = unbroken(PRINTED_TEXT)
     expect(prose).toContain(TWENTY_TWO)
     expect(prose).toContain(VERSION_SENTENCE)
@@ -102,10 +106,10 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
     expect(prose).toContain(CALL_SHAPES_ARE_GENERATED)
   })
 
-  it('27 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
-    expect(members).toHaveLength(27)
-    expect(new Set(members.map((one) => one.id)).size).toBe(27)
-    expect(new Set(members.map((one) => one.name)).size).toBe(27)
+  it('28 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
+    expect(members).toHaveLength(28)
+    expect(new Set(members.map((one) => one.id)).size).toBe(28)
+    expect(new Set(members.map((one) => one.name)).size).toBe(28)
     expect(members.map((one) => one.id)).toEqual(EXPECTED_ROWS.map(([id]) => id))
     expect(members.map((one) => one.name)).toEqual(EXPECTED_ROWS.map(([, name]) => name))
   })
@@ -142,7 +146,7 @@ describe('T-107 arguments and return values, row by row', () => {
   })
 
   it('exactly the first two rows are properties; every other row is a verb plus object', () => {
-    expect(members.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersionUtc', 'schemaVersion'])
+    expect(members.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersionUtc', 'schemaVersionUtc'])
     expect(members.filter((one) => !one.isProperty).every((one) => one.kindCell.startsWith('動詞＋目的語'))).toBe(true)
   })
 

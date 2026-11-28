@@ -37,8 +37,9 @@ describe('OP-16 (MUST): a document handed over without a file shows no file row,
     expect(importer?.name).toBe('importDocument')
     expect(importer?.arguments.map((argument) => argument.typeText)).toEqual(['ImportSource'])
     const source = values.find((one) => one.id === 'AV-7')
-    expect(source?.fieldsCell).toContain('`Document`')
-    expect(source?.fieldsCell).toContain('`document`: `Document`')
+    // Why: the beta type name is ScheduleDocument (cr851-contract-renames.tsv, JDG-3789).
+    expect(source?.fieldsCell).toContain('`ScheduleDocument`')
+    expect(source?.fieldsCell).toContain('`document`: `ScheduleDocument`')
     expect(source?.fieldsCell).toContain('`text`: `string`')
     expect(source?.fieldsCell.toLowerCase()).not.toContain('filename')
     expect(source?.fieldsCell).not.toContain('ファイルの名前')

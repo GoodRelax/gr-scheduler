@@ -10,44 +10,51 @@ import { bare, specTable, unbroken } from './spec-table'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const ROSTER_PATH = join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'theme-hue-roster.json')
+// Why: CR-851 (fix-3) moved the generated roster beside its reader, the SVG renderer (tools/generate_theme_hue_roster.py REL_OUT).
+const ROSTER_PATH = join(process.cwd(), 'src', 'adapter', 'svg-renderer', 'theme-hue-roster.json')
 
 const CLAUSE_ROWS_IN_ORDER =
   '`GRS` は、テーマ色の欄に、表 T-305 の行を表 T-305 の順に、1 段に `_assets/tbl-settings.md` の 表 T-206 の `S-368` 個ずつ並べること。'
-const NOTE_TH_1 = '`IMPS-170` —— `TH-1` は `_assets/tbl-settings.md` の `S-73` の既定と同じ色相を指す'
+const NOTE_TH_1 = "`IMPS-170` —— `TH-1` は `_assets/tbl-settings.md` の `S-73` の既定と同じ名（`'blue'`）を指す"
 
-const S_73 = specTable('T-216').rows.find((one) => one.id === 'S-73')
+// Why: CR-851 moved S-73 to table T-202, where it names the hue ('blue', ...); table T-305 alone holds the angles.
+const S_73 = specTable('T-202').rows.find((one) => one.id === 'S-73')
 const HUE_MIN = Number(bare(S_73?.by['下限'] ?? ''))
 const HUE_MAX = Number(bare(S_73?.by['上限'] ?? ''))
 
 interface RosterRow {
   readonly specTableRowId: string
+  readonly name: string
   readonly hue: number
 }
 
+function nameOf(cell: string): string {
+  return bare(cell).replace(/^'(.*)'$/, '$1')
+}
+
 // Spec: S-73
-function s73Default(): number {
-  if (S_73 === undefined) throw new Error('table T-216 has no row S-73')
-  const value = Number(bare(S_73.by['既定'] ?? ''))
-  if (!Number.isInteger(value)) throw new Error(`S-73 states no integer default: ${JSON.stringify(S_73.by['既定'])}`)
+function s73Default(): string {
+  if (S_73 === undefined) throw new Error('table T-202 has no row S-73')
+  const value = nameOf(S_73.by['既定'] ?? '')
+  if (value === '') throw new Error(`S-73 states no default name: ${JSON.stringify(S_73.by['既定'])}`)
   return value
 }
 
 // Spec: T-305
 function expectedRoster(): readonly RosterRow[] {
   return specTable('T-305').rows.map((row) => {
+    const name = nameOf(row.by['名'] ?? '')
     const cell = row.by['色相'] ?? row.cells[0] ?? ''
-    if (cell.includes('S-73')) return { specTableRowId: row.id, hue: s73Default() }
     const hue = Number(bare(cell))
     if (!Number.isInteger(hue)) throw new Error(`table T-305 row ${row.id} states no integer hue: ${cell}`)
-    return { specTableRowId: row.id, hue }
+    return { specTableRowId: row.id, name, hue }
   })
 }
 
 // Spec: T-305
 function readRoster(): readonly RosterRow[] {
   if (!existsSync(ROSTER_PATH)) {
-    throw new Error('seam S-1: src/adapter/screen-renderer/theme-hue-roster.json does not exist yet')
+    throw new Error('seam S-1: src/adapter/svg-renderer/theme-hue-roster.json does not exist yet')
   }
   return JSON.parse(readRepoFile(ROSTER_PATH, 'utf8')) as RosterRow[]
 }
@@ -80,10 +87,10 @@ describe('CR-557 S-1 -- theme-hue-roster.json is table T-305', () => {
     expect(readRoster()).toEqual(expectedRoster())
   })
 
-  it(`FR-041 "${NOTE_TH_1}" -- TH-1 carries the default of S-73 (table T-216)`, () => {
+  it(`FR-041 "${NOTE_TH_1}" -- TH-1 carries the default of S-73 (table T-202)`, () => {
     const first = readRoster()[0]
     expect(first?.specTableRowId).toBe('TH-1')
-    expect(first?.hue).toBe(s73Default())
+    expect(first?.name).toBe(s73Default())
   })
 
   it('every hue is an integer within S-73 bounds and no hue repeats', () => {

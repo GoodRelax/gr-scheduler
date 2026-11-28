@@ -14,7 +14,7 @@ interface ScriptElement {
 }
 
 const DIST = readFileSync(join(process.cwd(), 'dist', 'index.html'), 'utf8')
-const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as { schedule: { project: { name: string }; tasks: unknown[]; taskGroups: unknown[] } }
+const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as { scheduleData: { project: { name: string }; tasks: unknown[]; taskGroups: unknown[] } }
 const FIXTURES = join(process.cwd(), 'tests', 'fixtures')
 const EMBEDDED_ID = 'embedded-document'
 
@@ -68,12 +68,12 @@ describe('FR-027 (MUST / MUST NOT) -- the shipped dist/index.html', () => {
     const container = SCRIPTS.find(isJson)
     expect(container, 'FR-027: the shipped page holds no template container').toBeDefined()
     const document = JSON.parse(container?.text ?? 'null') as typeof TEMPLATE
-    expect(document.schedule.taskGroups).toHaveLength(numberIn('TP-5'))
-    expect(document.schedule.tasks).toHaveLength(numberIn('TP-6'))
+    expect(document.scheduleData.taskGroups).toHaveLength(numberIn('TP-5'))
+    expect(document.scheduleData.tasks).toHaveLength(numberIn('TP-6'))
   })
 
   it('FR-027 (MUST NOT): no module script carries the template', () => {
-    const name = TEMPLATE.schedule.project.name
+    const name = TEMPLATE.scheduleData.project.name
     expect(name.length).toBeGreaterThan(0)
     for (const script of SCRIPTS.filter(isModule)) {
       expect(script.text.includes(name), 'FR-027: the template is still bundled into the script').toBe(false)
@@ -92,8 +92,8 @@ describe('MC-10 (MUST) -- the measuring document', () => {
           return {}
         }
       })
-      .filter((one) => Array.isArray(one.schedule?.tasks) && one.schedule?.tasks.length === numberIn('TP-6'))
+      .filter((one) => Array.isArray(one.scheduleData?.tasks) && one.scheduleData?.tasks.length === numberIn('TP-6'))
     expect(measuring, 'MC-10: no measuring document under tests/fixtures').toHaveLength(1)
-    expect(measuring[0]?.schedule?.taskGroups).toHaveLength(numberIn('TP-5'))
+    expect(measuring[0]?.scheduleData?.taskGroups).toHaveLength(numberIn('TP-5'))
   })
 })

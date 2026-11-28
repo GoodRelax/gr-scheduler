@@ -976,9 +976,14 @@ const viewWith = (patch: Partial<ScreenView>): ScreenView => ({ ...BASE_VIEW, ..
 
 // Why: S-73 is read from T-216 because DR-5 keeps the hue on Project, so no
 // generated constant carries it.
-const S_73 = specTable('T-216').rows.find((row) => row.id === 'S-73')
-if (S_73 === undefined) throw new Error('table T-216 no longer has row S-73')
-const THEME_HUE = Number(bare(S_73.by['既定'] ?? ''))
+// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+const THEME_HUE = S_73_HUE
 
 const THEME: ScreenTheme = {
   preference: emptyScreenSession.screen.themePreference,

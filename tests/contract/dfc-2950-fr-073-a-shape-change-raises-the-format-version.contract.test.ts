@@ -30,7 +30,10 @@ const CH_6_2_LEDGER_EMPTY_BEFORE_USE = '公式運用の前（`S-541` が `null`�
 const SCHEMA = JSON.parse(READ('docs', 'spec', '_source', 'grs-document.schema.json')) as Record<string, any>
 const ERD = JSON.parse(READ('docs', 'spec', '_source', 'erd.json')) as Record<string, any>
 
-const SCHEMA_VERSION = String(SCHEMA['properties']['schemaVersion']['const'])
+// Why: the beta schema binds no const on schemaVersionUtc; the version it publishes is its last x-grsChanges row
+// (tools/grs-json-converter/alpha-to-beta.d.mts names that row as the beta schema version; as cr-699 reads it).
+const LEDGER = SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
+const SCHEMA_VERSION = String(LEDGER[LEDGER.length - 1]?.version)
 const INSTANT_FORM = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
 
 // Why: key order of an object carries no meaning, the order of an array does (a column's place, an entity's place).
@@ -43,11 +46,23 @@ function canonical(value: unknown): string {
   return JSON.stringify(value)
 }
 
-// Why: a default only fills a missing key and every key is written (FR-024), so a default never changes which documents are valid.
-const NOT_SHAPE_JSON_KEYS: readonly string[] = ['default', 'defaultFrom']
+// Why: a default only fills a missing key, so a default never changes which documents are valid.
+// Why: the beta manuscript (CR-851) writes each column's JSON Schema under `schema`; its title and examples are prose.
+const NOT_SHAPE_JSON_KEYS: readonly string[] = ['default', 'defaultFrom', 'title', 'description', 'examples']
 
-function shapeJson(json: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(json).filter(([key]) => !NOT_SHAPE_JSON_KEYS.includes(key)))
+function shapeJson(json: Record<string, unknown> | undefined): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(json ?? {}).filter(([key]) => !NOT_SHAPE_JSON_KEYS.includes(key)))
+}
+
+// Why: beta columns carry `required` (no null flag, JDG-3309) and may nest their own columns (an inline object).
+function shapeOfColumn(column: Record<string, any>): unknown {
+  return {
+    name: column['name'],
+    key: column['key'],
+    required: column['required'],
+    json: shapeJson(column['schema']),
+    columns: ((column['columns'] ?? []) as Record<string, any>[]).map(shapeOfColumn),
+  }
 }
 
 // Why: only what decides which documents are valid (table T-058 columns, table T-052 keys) is fingerprinted; prose is left out.
@@ -62,11 +77,9 @@ function shapeOf(erd: Record<string, any>): unknown {
   const entities = (erd['entities'] as Record<string, any>[]).map((entity) => ({
     name: entity['name'],
     carry: entity['carry'],
-    columns: (entity['columns'] as Record<string, any>[]).map((column) => ({
-      name: column['name'],
-      key: column['key'],
-      json: shapeJson(column['json']),
-    })),
+    // Why: a beta value entity (Uid, Day, ...) has no columns; its own schema is its shape.
+    json: shapeJson(entity['schema']),
+    columns: ((entity['columns'] ?? []) as Record<string, any>[]).map(shapeOfColumn),
   }))
   return { rootKeys, entities }
 }
@@ -85,6 +98,7 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-10-17T15:27:48Z', fingerprint: '81b900632ae4d04a207af1bc827cfefe7709e4961f65700f4a80e0fc56395781' },
   { version: '2026-10-18T23:17:29Z', fingerprint: '8c8e8b47321550afe822dc1ec9a25990df1b078f9a4d0a7db007dbcba07cfe92' },
   { version: '2026-10-19T00:35:37Z', fingerprint: 'd56e134406a60b9bf3b0657558959a0bfcca4612089eacb25b78e62073d00c63' },
+  { version: '2026-11-25T00:00:00Z', fingerprint: '10f837491af6963bb3596850d4923556a958d4903a2ccf089a8419253ae9828f' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
@@ -139,15 +153,17 @@ describe(`FR-073 -- ${FR_073_RAISE_TO_INSTANT}`, () => {
     expect(new Date(Date.parse(SCHEMA_VERSION)).toISOString().replace(/\.000Z$/, 'Z')).toBe(SCHEMA_VERSION)
   })
 
-  it('FR-073: before official use (S-541 null) the published ledger x-grsChanges is empty', () => {
-    expect(SCHEMA['x-grsChanges']).toEqual([])
+  // Why: JDG-3262 writes the ledger from CR-851 on; while S-541 is null GRS does not read it (seat verdict, cr-699 Ch 6.2 ledger).
+  it('FR-073: before official use (S-541 null) the published ledger x-grsChanges holds only the CR-851 rows', () => {
+    expect(LEDGER.length).toBeGreaterThan(0)
+    for (const row of LEDGER) expect(row.version).toBe(SCHEMA_VERSION)
   })
 
   it.each(CURRENT_DOCUMENTS.map((parts) => [parts.join('/'), parts] as const))(
     'FR-073 / DR-4: %s carries the build version and validates against the schema',
     (_name, parts) => {
       const document = JSON.parse(READ(...parts)) as Record<string, unknown>
-      expect(document['schemaVersion']).toBe(SCHEMA_VERSION)
+      expect(document['schemaVersionUtc']).toBe(SCHEMA_VERSION)
       const result = validateDocument(document)
       expect(result.errors).toEqual([])
       expect(result.valid).toBe(true)
@@ -213,18 +229,19 @@ describe(`FR-073 -- a shape change raises the version (${FR_073_RAISE_TO_INSTANT
       expect(fingerprintOf(added)).not.toBe(base)
     })
 
+    // Why: beta has no null flag (JDG-3309); a column's `required` is what says it may be left out, and `type` is its kind.
     it('FR-073: changing a null flag, a kind, an enum value list or a key column of table T-058 changes it', () => {
       const nullFlag = cloneErd()
-      nullFlag['entities'][0]['columns'][1]['json']['null'] = !nullFlag['entities'][0]['columns'][1]['json']['null']
+      nullFlag['entities'][0]['columns'][1]['required'] = !nullFlag['entities'][0]['columns'][1]['required']
       expect(fingerprintOf(nullFlag)).not.toBe(base)
       const kind = cloneErd()
-      kind['entities'][0]['columns'][1]['json']['kind'] = 'number'
+      kind['entities'][0]['columns'][1]['schema']['type'] = 'number'
       expect(fingerprintOf(kind)).not.toBe(base)
       const values = cloneErd()
       const withValues = (values['entities'] as Record<string, any>[])
         .flatMap((entity) => entity['columns'] as Record<string, any>[])
-        .find((column) => Array.isArray(column['json']['values']))
-      withValues!['json']['values'].push('addedValue')
+        .find((column) => Array.isArray(column['schema']?.['enum']))
+      withValues!['schema']['enum'].push('addedValue')
       expect(fingerprintOf(values)).not.toBe(base)
       const key = cloneErd()
       key['entities'][0]['columns'][1]['key'] = 'PK'
@@ -242,7 +259,7 @@ describe(`FR-073 -- a shape change raises the version (${FR_073_RAISE_TO_INSTANT
       copy['entities'][0]['description'] = { ja: 'edited prose' }
       copy['entities'][0]['columns'][1]['meaning'] = { ja: 'edited prose' }
       copy['entities'][0]['columns'][1]['seat'] = 9999
-      copy['entities'][0]['columns'][1]['json']['default'] = 'x'
+      copy['entities'][0]['columns'][1]['schema']['default'] = 'x'
       expect(fingerprintOf(copy)).toBe(base)
     })
 

@@ -11,7 +11,14 @@ export const T_108_HEADINGS = ['行 ID', '群', '確定名', '組', '運ぶ値',
 
 const LINE_BREAK = /<br\s*\/?>/gi
 const INDENT = '　　'
-const VALUE_LINE = /^`([A-Za-z_$][\w$]*)`: (.*)$/
+// Why: an edit row prints its set / clear lines with a note in full-width brackets before the colon (CR-851).
+const VALUE_LINE = /^`([A-Za-z_$][\w$]*)`(?:（[^）]*）)?: (.*)$/
+const EDIT_NAMES: readonly string[] = ['set', 'clear']
+// Spec: T-108
+// Why: the preface of the edit rows says each of set and clear may be left out, but not both.
+const EDIT_EITHER = '`set` か `clear` の少なくとも 1 つを持ち'
+// Why: an edit row whose edited object depends on one of its values prints that value as a list of quoted names (CM-112).
+const ENUM_TEXT = /^((?:`'[^']+'`(?: ・ )?)+) ?のどれか/
 // Why: a word tag is followed by the table row it stands for, as (`PA-1`) in full-width brackets (CR-792).
 const VARIANT_LINE = /^`([A-Za-z_$][\w$]*)` が `'([^']+)'`(?:（`[A-Z]+-[0-9]+`）)?:?$/
 const SHAPE_LINE = /^`([A-Z][\w$]*)`:$/
@@ -32,6 +39,9 @@ export interface PrintedValue {
   readonly many: boolean
   readonly optional: boolean
   readonly nonNull: boolean
+  // Why: what a set or clear line of an edit row lists, in its order -- the AT- / S- rows, or the T-372 fields of a table
+  // window (CM-112); empty for any other value.
+  readonly listed: readonly string[]
   readonly fields: readonly PrintedValue[]
   readonly variants: readonly PrintedVariant[]
 }
@@ -45,6 +55,8 @@ export interface PrintedVariant {
 export interface PrintedShapeChoice {
   readonly meaning: string
   readonly shapes: readonly { readonly name: string; readonly fields: readonly PrintedValue[] }[]
+  // Why: null for a choice printed as its own lines; else the value whose names pick the shape (an edit row, CM-112).
+  readonly heldBy: string | null
 }
 
 export interface PrintedCommand {
@@ -122,6 +134,7 @@ function valueOf(name: string, text: string, children: readonly Line[], depth: n
   const key = KEY_TEXT.exec(text)
   const column = COLUMN_TEXT.exec(text)
   const role: ValueRole = key !== null ? 'key' : column !== null ? 'column' : 'own'
+  const isEdit = depth === 0 && EDIT_NAMES.includes(name) && PRINTED_TEXT.includes(EDIT_EITHER)
   return {
     name,
     text,
@@ -130,8 +143,9 @@ function valueOf(name: string, text: string, children: readonly Line[], depth: n
     pointer: key?.[3] ?? column?.[2] ?? null,
     writes: key?.[2] ?? column?.[1] ?? null,
     many: key !== null ? key[1] !== undefined : column !== null ? column[3] !== undefined : false,
-    optional: head.includes('省いてよい'),
+    optional: isEdit || head.includes('省いてよい'),
     nonNull: head.includes('`null` は受けない'),
+    listed: isEdit ? [...text.matchAll(/`((?:AT|S)-\d+|[A-Z]\w*\.\w+)`/g)].map((one) => one[1] ?? '') : [],
     fields: valuesOf(children, depth + 1),
     variants: variantsOf(children, depth + 1),
   }
@@ -148,20 +162,33 @@ function choiceOf(lines: readonly Line[]): PrintedShapeChoice | null {
     if (found === null) return
     shapes.push({ name: found[1] ?? '', fields: valuesOf(childrenOf(children, index), 2) })
   })
-  return { meaning: CHOICE_LINE.exec(lines[at]?.text ?? '')?.[1] ?? '', shapes }
+  return { meaning: CHOICE_LINE.exec(lines[at]?.text ?? '')?.[1] ?? '', shapes, heldBy: null }
+}
+
+// Why: an edit row whose value lists the objects it may edit carries one way per object, each with no fields of its own.
+function editChoiceOf(values: readonly PrintedValue[]): PrintedShapeChoice | null {
+  if (!values.some((value) => EDIT_NAMES.includes(value.name))) return null
+  for (const value of values) {
+    const found = ENUM_TEXT.exec(value.head)
+    if (found === null) continue
+    const names = [...(found[1] ?? '').matchAll(/`'([^']+)'`/g)].map((one) => one[1] ?? '')
+    return { meaning: value.text.split(MEANING_MARK)[1] ?? '', shapes: names.map((name) => ({ name, fields: [] })), heldBy: value.name }
+  }
+  return null
 }
 
 function commandOf(cells: readonly string[]): PrintedCommand {
   const [id = '', group = '', name = '', bundleCell = '', valuesCell = '', carriesCell = '', sourceCell = ''] = cells
   const lines = linesOf(valuesCell)
+  const values = valuesOf(lines, 0)
   return {
     id,
     group,
     name: name.replace(/`/g, ''),
     bundleCell,
     valuesCell,
-    values: valuesOf(lines, 0),
-    choice: choiceOf(lines),
+    values,
+    choice: choiceOf(lines) ?? editChoiceOf(values),
     notes: lines.filter((line) => line.depth === 0 && line.text.startsWith('⚠️')).map((line) => line.text),
     carriesCell,
     carries: carriesCell.split(LINE_BREAK).join('\n').trim(),
@@ -190,7 +217,9 @@ export function printedCommands(): PrintedCommandTable {
 }
 
 // Why: the carried values of one command as a reader counts them -- each named value, and a choice of shapes as one.
-export const carriedCountOf = (command: PrintedCommand): number => command.values.length + (command.choice === null ? 0 : 1)
+// Why: a choice held by a value (an edit row) is that value, already counted.
+export const carriedCountOf = (command: PrintedCommand): number =>
+  command.values.length + (command.choice === null || command.choice.heldBy !== null ? 0 : 1)
 
 // Why: the shapes the table names -- a value typed by a backticked capitalised name, a nested one, or a choice.
 export function shapeNamesOf(commands: readonly PrintedCommand[]): string[] {
@@ -206,13 +235,15 @@ export function shapeNamesOf(commands: readonly PrintedCommand[]): string[] {
   for (const command of commands) {
     command.values.forEach(visit)
     for (const shape of command.choice?.shapes ?? []) {
-      found.add(shape.name)
+      // Why: the ways of an edit row are named by the edited object, not by a shape (CM-112).
+      if (command.choice?.heldBy === null) found.add(shape.name)
       shape.fields.forEach(visit)
     }
   }
   return [...found].sort()
 }
 
-// Why: the CM- rows a command does not offer the Agent API -- the table says it is not implemented and refused.
+// Why: the CM- rows the table says hold something not implemented and refused -- a note line of the values cell, or,
+// for an edit row, a note in its carries cell on one of its properties (CM-107 allowedEditorGroupName, CR-851).
 export const isUnimplemented = (command: PrintedCommand): boolean =>
-  command.notes.some((note) => note.includes('まだ実装していない'))
+  [...command.notes, command.carriesCell].some((note) => note.includes('まだ実装していない'))

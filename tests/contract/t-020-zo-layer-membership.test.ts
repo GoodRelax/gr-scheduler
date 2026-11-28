@@ -130,24 +130,33 @@ describe(`${says('ZO-2')} (PND-209)`, () => {
   })
 })
 
+// Why: beta highlight box (CR-851, MAPPING.md): days and first/lastTaskGroupId; null stroke -> theme at width 1 (S-369);
+// null corner radius -> not written.
 const HIGHLIGHT_BOX = {
   id: 'h1',
-  start: '2026-03-05',
-  finish: '2026-03-20',
-  topTaskGroupId: 'g1',
-  bottomTaskGroupId: 'g1',
-  strokeColor: null,
-  cornerRadiusPx: null,
-  // Why: unfilled, as CM-52 places a box (S-370); a null fill paints the theme in ZO-14 (CR-606, FR-019).
-  fillColor: 'transparent',
+  firstDay: '2026-03-05',
+  lastDay: '2026-03-20',
+  firstTaskGroupId: 'g1',
+  lastTaskGroupId: 'g1',
+  style: {
+    // Why: unfilled, as CM-52 places a box (S-370); a theme fill paints the theme in ZO-14 (CR-606, FR-019).
+    // Why: alpha 'transparent' fill is the theme color at opacity 0 in beta (MAPPING.md, JDG-3276, JDG-3304).
+    fill: { color: { type: 'theme' }, opacityPercent: 0 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+  },
 }
 
+// Why: beta comment box (MAPPING.md): the leader shape is dropped (RN-056), the anchor is a free point leaderTarget,
+// null colors -> theme, null font size -> 10 (S-624), null fill transparency -> opacity 100.
 const COMMENT_BOX = {
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
   text: 'a note',
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
   bodyOffsetPx: { dx: 40, dy: -30 },
 }
 

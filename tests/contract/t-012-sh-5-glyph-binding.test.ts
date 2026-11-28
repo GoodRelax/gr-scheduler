@@ -1,4 +1,4 @@
-// Unit test: the join between SH-5's marks, milestoneGlyph's spellings, and T-109's palette rows.
+// Unit test: the join between SH-5's marks, milestoneShape's spellings, and T-109's palette rows.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -43,21 +43,23 @@ const GLYPHS: readonly string[] = ((): readonly string[] => {
   ) as {
     readonly entities: readonly {
       readonly name: string
-      readonly columns: readonly {
+      readonly columns?: readonly {
         readonly name: string
-        readonly json?: { readonly values?: readonly string[] }
+        readonly schema?: { readonly enum?: readonly string[] }
       }[]
     }[]
   }
+  // Why: beta (CR-851) folds TaskVisual into the task style; milestoneGlyph is TaskStyle.milestoneShape (RN-059),
+  // and the manuscript writes a column's values as the JSON Schema `enum` under `schema`.
   for (const entity of erd.entities) {
-    if (entity.name !== 'TaskVisual') continue
-    for (const column of entity.columns) {
-      if (column.name !== 'milestoneGlyph') continue
-      const values = column.json?.values
+    if (entity.name !== 'TaskStyle') continue
+    for (const column of entity.columns ?? []) {
+      if (column.name !== 'milestoneShape') continue
+      const values = column.schema?.enum
       if (values !== undefined) return values
     }
   }
-  throw new Error('_source/erd.json no longer settles `TaskVisual.milestoneGlyph`')
+  throw new Error('_source/erd.json no longer settles `TaskStyle.milestoneShape`')
 })()
 
 const PAIRS = '＝'
@@ -66,12 +68,12 @@ const PAIRS = '＝'
 // still found and a deleted note fails here rather than silently.
 const NOTE_PAIRING: ReadonlyMap<string, string> = ((): ReadonlyMap<string, string> => {
   const lines = paragraphsOf(REQUIREMENTS).filter(
-    (one) => one.includes('`SH-5`') && one.includes('milestoneGlyph') && one.includes(PAIRS),
+    (one) => one.includes('`SH-5`') && one.includes('milestoneShape') && one.includes(PAIRS),
   )
   if (lines.length !== 1) {
     throw new Error(
       `01-04-requirements.md holds ${lines.length} paragraphs pairing SH-5's marks to ` +
-        '`milestoneGlyph` spellings, and exactly one must',
+        '`milestoneShape` spellings, and exactly one must',
     )
   }
   const pairs = [...(lines[0] as string).matchAll(/([^\s／—*`]+)\s*＝\s*`([^`]+)`/gu)]
@@ -126,7 +128,7 @@ describe('the manuscripts still say what these cases read', () => {
   })
 })
 
-describe('the note under 表 T-012 pairs SH-5 to `TaskVisual.milestoneGlyph`', () => {
+describe('the note under 表 T-012 pairs SH-5 to `TaskStyle.milestoneShape`', () => {
   it('pairs every mark SH-5 prints, and no mark it does not', () => {
     expect([...NOTE_PAIRING.keys()].sort()).toEqual([...MARKS].sort())
   })

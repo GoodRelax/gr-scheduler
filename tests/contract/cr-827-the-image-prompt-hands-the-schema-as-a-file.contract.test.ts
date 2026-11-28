@@ -53,7 +53,7 @@ const METASCHEMA = 'https://json-schema.org/draft/2020-12/schema'
 
 const SCHEMA_ONE_LINE = JSON.stringify(JSON.parse(read(SPEC, '_source', SCHEMA_FILE_NAME)))
 const TEMPLATE = JSON.parse(read(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json')) as {
-  readonly schemaVersion: string
+  readonly schemaVersionUtc: string
   readonly documentSettings: unknown
 }
 
@@ -145,16 +145,17 @@ describe(`CR-827 -- ${FR_068_THREE_PARTS}`, () => {
     expect(text.startsWith(firstLine), 'part (1) is the screen language manuscript').toBe(true)
     expect(text).toContain(SCHEMA_FILE_NAME)
     expect(text.split(JSON_FENCE)).toHaveLength(2)
-    const versionAt = text.indexOf(`\n\nschemaVersion: ${TEMPLATE.schemaVersion}\n\n${JSON_FENCE}`)
+    const versionAt = text.indexOf(`\n\nschemaVersion: ${TEMPLATE.schemaVersionUtc}\n\n${JSON_FENCE}`)
     expect(versionAt, 'part (2) follows part (1) and precedes part (3), each after a blank line').toBeGreaterThan(0)
     const fenced = text.slice(text.indexOf(JSON_FENCE) + JSON_FENCE.length)
     const body = fenced.slice(0, fenced.indexOf(`\n${FENCE}`))
     expect(fenced.slice(body.length).trimEnd(), 'the fence closes the prompt').toBe(`\n${FENCE}`)
     expect(body, FR_068_ONE_FENCE).toBe(JSON.stringify(JSON.parse(body)))
-    const base = JSON.parse(body) as { schemaVersion: string; documentSettings: unknown; schedule: { tasks: unknown[] } }
-    expect(base.schemaVersion).toBe(TEMPLATE.schemaVersion)
+    const base = JSON.parse(body) as { schemaVersionUtc: string; documentSettings: unknown; scheduleData: { tasks?: unknown[] } }
+    expect(base.schemaVersionUtc).toBe(TEMPLATE.schemaVersionUtc)
     expect(base.documentSettings).toEqual(TEMPLATE.documentSettings)
-    expect(base.schedule.tasks).toEqual([])
+    // Why: beta writes no empty list (CR-851 R1), so an absent tasks list is the empty one.
+    expect(base.scheduleData.tasks ?? []).toEqual([])
   })
 
   it.each(LANGUAGES)(`%s: ${FR_068_NO_SCHEMA}`, async (language) => {

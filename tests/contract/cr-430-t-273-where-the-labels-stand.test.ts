@@ -63,20 +63,20 @@ const rectangle = (
 ): Scene =>
   sceneOf({
     tasks: [taskOf({ name, start: day(2), finish: day(28), ...over })],
-    shapeKind: 'rectangle',
-    settings: { isProgressMarkerVisible: true, ...settings },
+    taskShape: 'rectangle',
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 const lineShape = (
-  shapeKind: string,
+  taskShape: 'arrow' | 'dumbbell',
   over: Readonly<Record<string, unknown>>,
   settings: Readonly<Record<string, unknown>> = {},
   name: string = SHORT,
 ): Scene =>
   sceneOf({
     tasks: [taskOf({ name, start: day(2), finish: day(28), ...over })],
-    shapeKind,
-    settings: { isProgressMarkerVisible: true, ...settings },
+    taskShape,
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 const milestone = (
@@ -85,8 +85,7 @@ const milestone = (
 ): Scene =>
   sceneOf({
     tasks: [taskOf({ name: SHORT, start: day(6), finish: day(6), milestone: true, ...over })],
-    shapeKind: 'milestone',
-    settings: { isProgressMarkerVisible: true, ...settings },
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 const mustBe = <T>(value: T | null | undefined, what: string): T => {
@@ -107,7 +106,7 @@ const nameStartOf = (one: Scene): number => mustBe(one.taskOf(1).label, 'a name 
 
 const WIDE_ACTUAL = { actualStart: day(2), actualFinish: day(26), percentComplete: 60 }
 const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5), percentComplete: 20 }
-const NO_MARKER = { isProgressMarkerVisible: false }
+const NO_MARKER = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 
 describe(`T-273 LP-1 -- ${says('LP-1')}`, () => {
   it('stands the marker left S-584 right of the start of the basis and the name S-32 right of it', () => {
@@ -177,7 +176,7 @@ describe(`T-273 LP-4 -- ${says('LP-4')}`, () => {
   })
 })
 
-const LINE_SHAPES = ['arrow', 'endpointSpan'] as const
+const LINE_SHAPES = ['arrow', 'dumbbell'] as const
 
 describe(`T-273 LP-5 -- ${says('LP-5')}`, () => {
   for (const shapeKind of LINE_SHAPES) {
@@ -251,9 +250,9 @@ describe('T-273 the closing rules of the table', () => {
   it(LP_THE_ASSIGNEE_LABEL, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(6), finish: day(28), ...WIDE_ACTUAL })],
-      shapeKind: 'rectangle',
+      taskShape: 'rectangle',
       assignedTaskUids: [1],
-      settings: { isAssigneeVisible: true, isPercentCompleteVisible: true },
+      settings: { 'scheduleCanvasElements.isAssigneeLabelVisible': true, 'scheduleCanvasElements.isPercentCompleteLabelVisible': true },
     })
     const drawn = scene.taskOf(1)
     const label = bandOfRect(mustBe(drawn.assigneeLabel, 'an assignee and percent label'))
@@ -266,16 +265,16 @@ describe('T-273 the closing rules of the table', () => {
   it(LP_THE_SEPARATOR, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(2), finish: day(28), ...WIDE_ACTUAL })],
-      shapeKind: 'rectangle',
+      taskShape: 'rectangle',
       assignedTaskUids: [1],
-      settings: { isAssigneeVisible: true, isPercentCompleteVisible: true },
+      settings: { 'scheduleCanvasElements.isAssigneeLabelVisible': true, 'scheduleCanvasElements.isPercentCompleteLabelVisible': true },
     })
     expect(scene.placedOf(1).outsideLabel, LP_THE_SEPARATOR).toContain(' : ')
   })
 
   it(`${LP_THE_RESUME_ICON_IS_OUT_OF_THE_ROW} ${LP_WHEN_IT_DOES_NOT_FIT_AND_THE_ICON_IS_REACHED}`, () => {
     const undecided = rectangle(
-      { actualStart: day(2), stop: day(4), resume: null, resumeValid: false, percentComplete: 20 },
+      { actualStart: day(2), stop: day(4), resumeValid: false, percentComplete: 20 },
       {},
       LONG,
     )

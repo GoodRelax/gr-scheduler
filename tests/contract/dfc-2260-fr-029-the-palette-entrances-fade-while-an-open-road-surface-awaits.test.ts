@@ -42,8 +42,8 @@ async function withOpenChooser(): Promise<PaletteStage> {
 
 async function withDifferenceReview(): Promise<PaletteStage> {
   const built = await paletteStage()
-  const renamed = oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1) as unknown as { schedule: { tasks: { name: string }[] } }
-  const first = renamed.schedule.tasks[0]
+  const renamed = oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1) as unknown as { scheduleData: { tasks: { name: string }[] } }
+  const first = renamed.scheduleData.tasks[0]
   if (first === undefined) throw new Error('the bench document holds no Task')
   first.name = 'Renamed by the import'
   await built.open(built.file('same.json', jsonBytes(renamed)))

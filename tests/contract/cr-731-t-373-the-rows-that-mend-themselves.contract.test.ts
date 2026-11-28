@@ -192,7 +192,8 @@ describe('the other machine rows -- FA-2, FA-8, FA-10, FA-12, FA-26 mend the fin
   it('FA-2: the self dependency is removed and the task keeps its plan', () => {
     const before = SELF_DEPENDENT()
     const next = mended(before)
-    expect((taskIn(next, 1)['dependencies'] as unknown[]).length).toBe(0)
+    // Why: beta writes no empty list -- a task with no line left holds no predecessorLinks key.
+    expect(taskIn(next, 1)['predecessorLinks']).toBeUndefined()
     expect(taskIn(next, 1)['start']).toEqual(taskIn(before, 1)['start'])
   })
 })
@@ -207,9 +208,9 @@ describe('item 9 -- a read-only parent: the row is shown and cannot be checked',
 })
 
 describe('item 10 -- a parent only derived from the task groups is never mended by the machine', () => {
-  it('the document premise: the parent is derived, parentTaskUid stays null', () => {
+  it('the document premise: the parent is derived, parentTaskUid stays absent', () => {
     const document = DERIVED_PARENT()
-    expect(taskIn(document, 2)['parentTaskUid']).toBeNull()
+    expect(taskIn(document, 2)['parentTaskUid']).toBeUndefined()
   })
 
   it('no FA-9 to FA-12 row of the machine, of a choice or of a suggested date stands on the derived pair', () => {

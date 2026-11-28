@@ -12,23 +12,19 @@ const TASK_NAME = 'Design phase'
 
 // Why: the stage helper gives the task group a name; these cases set its name and derivation by hand.
 const documentOf = (name: string | null, derivedFromTaskUid: number | null): Document => {
+  // Why: beta (CR-851) writes no null (JDG-3309); derivedFromTaskUid is representativeTaskUid (RN-024), order is
+  // siblingIndex, treeState 'auto' is showMode 'automatic' (the default, left out), and a task names its group in
+  // grs.taskGroupId (taskGroupMembers removed, RN-092).
   const built = taskGroupDocument([{ id: GROUP_ID, parentId: null }], {}, {
-    tasks: [taskOf(TASK_UID, { name: TASK_NAME })],
+    tasks: [taskOf(TASK_UID, { name: TASK_NAME, grs: { taskGroupId: GROUP_ID } })],
     taskGroups: [
       {
         id: GROUP_ID,
-        parentId: null,
-        name,
-        derivedFromTaskUid,
-        order: 0,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
+        ...(name === null ? {} : { name }),
+        ...(derivedFromTaskUid === null ? {} : { representativeTaskUid: derivedFromTaskUid }),
+        siblingIndex: 0,
       },
     ],
-    taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: GROUP_ID }],
-    taskVisuals: [],
   })
   return built as unknown as Document
 }

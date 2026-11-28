@@ -135,10 +135,10 @@ type Loose = Record<string, unknown>
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Loose & { readonly schedule: Loose }
+) as Loose & { readonly scheduleData: Loose }
 
 interface TableColumn {
-  readonly id: string
+  readonly key: string
   readonly ja: string
   readonly en: string
 }
@@ -152,17 +152,18 @@ interface Reader {
 
 const CHANGE_WATCHERS = emptyChangeWatchers()
 const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+// Why: beta stamp keys (RN-072, RN-079; fileSavedAt is not stored, JDG-3712; a person is {type: user}, JDG-3700).
 const STAMP = {
-  scheduleUpdatedAt: '2026-11-27T10:00:00Z',
-  fileSavedAt: '2026-11-27T10:00:00Z',
-  lastEditedBy: 'a person at the keyboard',
-  settingsUpdatedAt: '2026-11-27T10:00:00Z',
+  scheduleDataUpdatedAt: '2026-11-27T10:00:00Z',
+  documentUpdatedAt: '2026-11-27T10:00:00Z',
+  lastEditedBy: { type: 'user' },
 }
 
 // Why: the wiring is the cr-796 reader's, holding the CR-722 stage schedule as its document.
 function readerOf(): Reader {
   const state: { document: Document; history: EditHistory<ChangeStep> } = {
-    document: { ...TEMPLATE, schedule: SCHEDULE, documentStamp: { ...STAMP }, changeLog: [] } as unknown as Document,
+    // Why: beta root key scheduleData (CR-851); beta writes no empty changeLogEntries list.
+    document: { ...TEMPLATE, scheduleData: SCHEDULE, documentStamp: { ...STAMP } } as unknown as Document,
     history: { done: [], undone: [] },
   }
   const readSnapshot = (): AgentSnapshot => ({
@@ -197,7 +198,7 @@ function readerOf(): Reader {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'cr-861 reader',
-    schemaVersion: String(TEMPLATE['schemaVersion']),
+    schemaVersion: String(TEMPLATE['schemaVersionUtc']),
   }
   return agentApiMembers(wiring) as unknown as Reader
 }
@@ -206,7 +207,7 @@ describe(`IMPS-284 through the Agent API -- readTableRows('resourceList')`, () =
   const page = (): TablePage => readerOf().readTableRows('resourceList', '')
 
   it('the columns are RQ-1, RQ-3, RQ-2, RQ-4, RQ-5, the T-371 row order', () => {
-    expect(page().columns.map((one) => one.id)).toEqual(T_371_IDS)
+    expect(page().columns.map((one) => one.key)).toEqual(T_371_IDS)
   })
 
   it('the column words are the dictionary words in that order', () => {

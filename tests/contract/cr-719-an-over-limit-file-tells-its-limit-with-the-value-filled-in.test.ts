@@ -53,14 +53,16 @@ const BEYOND = [
     row: 'RS-80',
     file: (): string =>
       grsJsonOf(LIMITS.depth + 1, (task, index) => {
-        task['parentTaskUid'] = index === 0 ? null : index
+        // Why: beta writes no null -- the top task holds no parentTaskUid key.
+        if (index === 0) delete task['parentTaskUid']
+        else task['parentTaskUid'] = index
       }),
   },
   {
     row: 'RS-81',
     file: (): string =>
       grsJsonOf(2, (task, index) => {
-        if (index === 1) task['start'] = null
+        if (index === 1) delete task['start']
       }),
   },
 ] as const

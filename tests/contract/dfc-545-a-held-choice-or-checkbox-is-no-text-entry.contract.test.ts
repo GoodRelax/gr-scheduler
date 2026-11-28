@@ -19,7 +19,12 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-const THEME: ScreenTheme = { preference: 'light', hue: Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? '')) }
+// Why: beta stores themeHue as a name in documentSettings (S-73 of table T-202); table T-305 gives the name its hue.
+const THEME_HUE_NAME = bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/'/g, '')
+const THEME_HUE = Number(
+  bare(specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === THEME_HUE_NAME)?.by['色相'] ?? ''),
+)
+const THEME: ScreenTheme = { preference: 'light', hue: THEME_HUE }
 const HEADER_PX = 37
 const U_25 = bare(rowOf('T-103', 'U-25').by['確定名（英）'] ?? '')
 const DOCUMENT_TITLE_TASK_GROUP = 'U-27'

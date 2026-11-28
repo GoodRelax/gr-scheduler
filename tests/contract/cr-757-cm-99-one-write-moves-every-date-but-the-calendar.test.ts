@@ -54,11 +54,11 @@ describe('FR-159 / T-379 / UN-13 / CM-99 -- the manuscript still says what these
     expect(whRow(row)).toContain(clause)
   })
 
-  it(`CM-99 is the command ${CM_99_NAME} of group Project, carrying newStartDate`, () => {
+  it(`CM-99 is the command ${CM_99_NAME} of group Project, carrying newStartDay (JDG-3781)`, () => {
     const row = specTable('T-108').rows.find((one) => one.id === 'CM-99')
     expect(row, 'table T-108 holds CM-99').toBeDefined()
     expect(unbroken(row?.cells.join(' | ') ?? '')).toContain(CM_99_NAME)
-    expect(unbroken(row?.cells.join(' | ') ?? '')).toContain('`newStartDate`')
+    expect(unbroken(row?.cells.join(' | ') ?? '')).toContain('`newStartDay`')
   })
 })
 

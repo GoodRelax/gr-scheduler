@@ -24,15 +24,17 @@ const CM_39_WRITER_ALIGNS =
 // Spec: UF-16
 const UF_16_ONLY_UNIT = '例外日の日付の時刻を揃えるのは本ユニットだけである（`_assets/tbl-document-commands.md` の `CM-39`）。'
 
-const FIVE_LOOK_COLUMNS = ['AT-148', 'AT-149', 'AT-150', 'AT-151', 'AT-152']
-// Why: the beta home of each of the five alpha look columns, and the value an alpha null there is read as (tools/grs-json-converter/MAPPING.md).
+// Why: the beta home of each of the five alpha look columns, the value an alpha null there is read as
+// (tools/grs-json-converter/MAPPING.md), and the T-058 row of the CommentBoxStyle property that holds it (beta folds
+// the five columns into stroke AT-148, fill AT-150 and font.color AT-152; AT-149 is retired, AT-151 is Paint.opacityPercent).
 const FIVE_LOOK_FIELDS = [
-  ['style.stroke.color', { type: 'theme' }],
-  ['style.stroke.widthPx', 1],
-  ['style.fill.color', { type: 'theme' }],
-  ['style.fill.opacityPercent', 100],
-  ['style.font.color', { type: 'theme' }],
+  ['style.stroke.color', { type: 'theme' }, 'AT-148'],
+  ['style.stroke.widthPx', 1, 'AT-148'],
+  ['style.fill.color', { type: 'theme' }, 'AT-150'],
+  ['style.fill.opacityPercent', 100, 'AT-150'],
+  ['style.font.color', { type: 'theme' }, 'AT-152'],
 ] as const
+const FIVE_LOOK_COLUMNS = [...new Set(FIVE_LOOK_FIELDS.map(([, , column]) => column))]
 const valueAt = (from: unknown, path: string): unknown =>
   path.split('.').reduce<unknown>((at, step) => (at as Record<string, unknown> | undefined)?.[step], from)
 
@@ -58,7 +60,10 @@ describe('FR-019 (MUST): a comment box is placed (CM-46) with its five look colu
 
   it('each of the five columns has its own command in the table, so a value is set only after the box is placed', () => {
     for (const column of FIVE_LOOK_COLUMNS) {
-      const setters = commands.filter((command) => command.values.some((value) => value.pointer === column))
+      // Why: a beta edit row names the column on its set line (CM-109 editCommentBox), not as a value of its own.
+      const setters = commands.filter((command) =>
+        command.values.some((value) => value.pointer === column || (value.name === 'set' && value.listed.includes(column))),
+      )
       expect(setters.map((command) => command.group), column).toEqual(['`CommentBox`'])
     }
   })

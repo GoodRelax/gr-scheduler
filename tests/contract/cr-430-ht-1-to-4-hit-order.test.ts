@@ -184,7 +184,7 @@ describe(`HT-3 -- within one step the type order of table T-268 decides: ${HT_3_
   })
 
   it(`still gives the left half of a marker on the actual start to the actual: ${HT_3_MARKER_LEFT_HALF}`, () => {
-    const notStartedYet = sceneOf('rectangle', { dayWidthPx: 8, scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+    const notStartedYet = sceneOf('rectangle', { dayWidthPx: 3.75 * 8, scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
     const marker = markerOf(notStartedYet.started)
     const actual = boxOf(actualOf(notStartedYet.started))
     expect(marker, 'premise: a marker is drawn').not.toBeNull()

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 
 import { printedCommands, type PrintedCommand, type PrintedValue } from './cr-766-printed-commands'
 import { commandEnglish } from './cr-796-manuscript-english'
-import { unbroken } from './spec-table'
+import { specTable, unbroken } from './spec-table'
 
 type Json = Record<string, unknown>
 
@@ -189,8 +189,10 @@ describe('a shape a command carries is a closed object of the fields table T-108
       .map((value) => [command.name, value.name, value] as const),
   )
 
-  it('the table prints shapes with fields under seven values', () => {
-    expect(shaped.length).toBeGreaterThanOrEqual(7)
+  // Why: recounted from the beta manuscript (CR-851): PasteLanding, ReleasedPlace and RememberedActual are the values
+  // typed by a shape with fields; the edit rows carry set / clear instead of the alpha shapes.
+  it('the table prints shapes with fields under three values', () => {
+    expect(shaped.length).toBeGreaterThanOrEqual(3)
   })
 
   it.each(shaped)('%s.%s', (name, field, value) => {
@@ -200,15 +202,16 @@ describe('a shape a command carries is a closed object of the fields table T-108
     expect(node['required']).toEqual(value.fields.filter((one) => !one.optional).map((one) => one.name))
   })
 
-  it('PlanActualPlacement (CM-13) is one alternative per T-019 row the table prints, each closed', () => {
-    const place = commands.find((command) => command.id === 'CM-13')?.values.find((value) => value.name === 'place')
-    const node = propertiesOf(alternativesOf('setTaskProgressStatus')[0] ?? {})['place'] ?? {}
-    const variants = (node['oneOf'] ?? []) as Json[]
-    expect(variants.map((one) => propertiesOf(one)['state'])).toEqual(place?.variants.map((variant) => ({ const: variant.tag })))
-    variants.forEach((one, at) => {
-      expect(one['additionalProperties']).toBe(false)
-      expect(Object.keys(propertiesOf(one))).toEqual(['state', ...(place?.variants[at]?.fields.map((field) => field.name) ?? [])])
-    })
+  // Why: beta carries the state flat -- progressStatus names a T-019 row, the dates sit beside it (JDG-3789, CR-851).
+  it('setTaskProgressStatus (CM-13) takes progressStatus as one name per T-019 row the table prints, in order, the dates beside it', () => {
+    const printed = commands.find((command) => command.id === 'CM-13')
+    const status = printed?.values.find((value) => value.name === 'progressStatus')
+    const alternative = alternativesOf('setTaskProgressStatus')[0] ?? {}
+    const names = [...(status?.head ?? '').matchAll(/`'([^']+)'`/g)].map((one) => one[1])
+    expect(names).toHaveLength(specTable('T-019').rows.length)
+    expect(propertiesOf(alternative)['progressStatus']?.['enum']).toEqual(names)
+    expect(alternative['additionalProperties']).toBe(false)
+    expect(Object.keys(propertiesOf(alternative))).toEqual(['type', ...(printed?.values.map((value) => value.name) ?? [])])
   })
 })
 
@@ -225,8 +228,9 @@ describe('a value that writes a document column takes that column\'s shape in th
     ),
   )
 
-  it('more than 80 carried values write a column', () => {
-    expect(pointing.length).toBeGreaterThan(80)
+  // Why: recounted from the beta manuscript (CR-851): 38 values name one column; the edit rows' properties are set / clear pointers.
+  it('more than 35 carried values write a column', () => {
+    expect(pointing.length).toBeGreaterThan(35)
   })
 
   it.each(pointing.map(([name, path, value]) => [`${name}.${path.join('.')}`, value.writes, name, path, value] as const))(

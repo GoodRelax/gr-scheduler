@@ -26,11 +26,10 @@ import type { Lag } from '../../src/use-case/edit-document/edit-dependency'
 import {
   editDocument,
   type DocumentCommand,
-  type UnimplementedDocumentCommand,
 } from '../../src/use-case/edit-document/edit-document'
 import type { SettingsLimits, TableWindow } from '../../src/use-case/edit-document/edit-document-settings'
 import type { ProjectProfileFields } from '../../src/use-case/edit-document/edit-project'
-import type { PasteLanding, PlanActualPlacement, ProgressStatusPlacement } from '../../src/use-case/edit-document/edit-task'
+import type { PasteLanding, ProgressStatusPlacement } from '../../src/use-case/edit-document/edit-task'
 import { taskGroupDocument } from '../unit/cr-541-stage'
 import { isUnimplemented, printedCommands, type PrintedCommand, type PrintedValue } from './cr-766-printed-commands'
 
@@ -294,21 +293,26 @@ describe('DocumentCommand is the union of the 49 commands of table T-108', () =>
     ])
   })
 
-  it('a T-019 alternative of PlanActualPlacement holds the columns its row prints', () => {
-    const place = commands.find((command) => command.id === 'CM-13')?.values.find((value) => value.name === 'place')
-    expect(place?.variants.map((variant) => variant.tag)).toEqual(['notStarted', 'inProgress', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate', 'finished'])
-    expectTypeOf<keyof Extract<PlanActualPlacement, { state: 'suspendedWithResumeDate' }>>().toEqualTypeOf<'state' | 'actualStart' | 'stop' | 'resume'>()
-    expectTypeOf<keyof Extract<PlanActualPlacement, { state: 'finished' }>>().toEqualTypeOf<'state' | 'actualStart' | 'actualFinish'>()
+  // Why: beta carries the state flat -- progressStatus names a T-019 row, the dates sit beside it (JDG-3789, CR-851).
+  it('setTaskProgressStatus names the T-019 rows its row prints, and carries the dates beside the name', () => {
+    const status = commands.find((command) => command.id === 'CM-13')?.values.find((value) => value.name === 'progressStatus')
+    expect([...(status?.head ?? '').matchAll(/`'([^']+)'`/g)].map((one) => one[1])).toEqual(['notStarted', 'inProgress', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate', 'finished'])
+    expectTypeOf<ProgressStatusPlacement['progressStatus']>().toEqualTypeOf<
+      'notStarted' | 'inProgress' | 'suspendedWithResumeDate' | 'suspendedWithoutResumeDate' | 'finished'
+    >()
+    expectTypeOf<keyof ProgressStatusPlacement>().toEqualTypeOf<'progressStatus' | 'actualStart' | 'stop' | 'resume' | 'actualFinish'>()
   })
 })
 
-describe('CM-76: the union holds it as not implemented, and a write of it is refused', () => {
+// Why: CM-76 setTaskGroupEditPermission folded into CM-107 editTaskGroup (allowedEditorGroupName); beta has no
+// union of unimplemented commands, the row's carries cell names the property instead (CR-851).
+describe('CM-107: the table marks allowedEditorGroupName as not implemented, and a write of it is refused', () => {
   const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
   const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 
-  it('UnimplementedDocumentCommand is CM-76 setTaskGroupEditPermission, the one row the table marks as not implemented', () => {
-    expectTypeOf<UnimplementedDocumentCommand['kind']>().toEqualTypeOf<'setTaskGroupEditPermission'>()
+  it('CM-107 editTaskGroup is the one row the table marks as not implemented, on allowedEditorGroupName', () => {
     expect(commands.filter(isUnimplemented).map((command) => command.name)).toEqual(['editTaskGroup'])
+    expect(commands.find((command) => command.id === 'CM-107')?.carriesCell).toMatch(/`allowedEditorGroupName` はまだ実装していない/)
   })
 
   it('editing the document with it refuses under table T-108 and leaves the document as it was', () => {

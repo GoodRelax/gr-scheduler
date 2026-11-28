@@ -14,7 +14,8 @@ const MANUSCRIPT = JSON.parse(
     readonly seat: number
     readonly name: string
     readonly carry_seat?: number
-    readonly columns: readonly { readonly seat: number; readonly name: string }[]
+    // Why: a beta value entity (Uid, Day, ...) has no columns (CR-851).
+    readonly columns?: readonly SeatedColumn[]
   }[]
   readonly relations: readonly {
     readonly seat: number
@@ -27,6 +28,19 @@ const MANUSCRIPT = JSON.parse(
     readonly name: string
   }[]
 }
+
+// Why: a beta column may hold its own columns (an inline object, CR-851); T-058 prints them as entity.column.member.
+interface SeatedColumn {
+  readonly seat: number
+  readonly name: string
+  readonly columns?: readonly SeatedColumn[]
+}
+
+const seatedColumnsOf = (path: string, columns: readonly SeatedColumn[]): readonly { seat: number; named: string }[] =>
+  columns.flatMap((column) => [
+    { seat: column.seat, named: `${path}.${column.name}` },
+    ...seatedColumnsOf(`${path}.${column.name}`, column.columns ?? []),
+  ])
 
 interface Seated {
   readonly seat: number
@@ -60,11 +74,12 @@ const FAMILIES: readonly Family[] = [
       })),
       // Why: the eight carryElements rows are derived, but their numbers are
       // written on the owning entity, so a new relation cannot renumber them.
+      // Why: beta names the carried part Passthrough (carry -> passthrough, RN-017 / RN-018).
       ...MANUSCRIPT.entities
         .filter((entity) => entity.carry_seat !== undefined)
         .map((entity) => ({
           seat: entity.carry_seat ?? 0,
-          named: `${entity.name} -> CarryElement`,
+          named: `${entity.name} -> Passthrough`,
         })),
     ],
     nameOfPrinted: (row) => `${bare(row.cells[0] ?? '')} -> ${bare(row.cells[1] ?? '')}`,
@@ -72,12 +87,7 @@ const FAMILIES: readonly Family[] = [
   {
     prefix: 'AT',
     table: 'T-058',
-    written: MANUSCRIPT.entities.flatMap((entity) =>
-      entity.columns.map((column) => ({
-        seat: column.seat,
-        named: `${entity.name}.${column.name}`,
-      })),
-    ),
+    written: MANUSCRIPT.entities.flatMap((entity) => seatedColumnsOf(entity.name, entity.columns ?? [])),
     nameOfPrinted: (row) => `${bare(row.cells[0] ?? '')}.${bare(row.cells[1] ?? '')}`,
   },
   {

@@ -158,20 +158,21 @@ describe('CR-723 -- table T-203 rows S-560 to S-572 hold the 13 keys with their 
   const keyOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['キー'] ?? '')
   const defaultOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['既定'] ?? '')
 
+  // Why: the keys are the beta names (renames.tsv RN-022, RN-053, RN-054, RN-067, RN-078, RN-081..RN-083); the defaults are the rows' alpha defaults.
   const EXPECTED: readonly { id: string; key: string; initial: string }[] = [
-    { id: 'S-560', key: 'tableViews.searchPanel.isScheduleFilterApplied', initial: 'false' },
-    { id: 'S-561', key: 'tableViews.searchPanel.shownTaskUids', initial: '[]' },
-    { id: 'S-562', key: 'tableViews.searchPanel.columnFilters', initial: '[]' },
-    { id: 'S-563', key: 'tableViews.searchPanel.sort', initial: 'null' },
-    { id: 'S-564', key: 'tableViews.delayDiagnosticsReport.isScheduleFilterApplied', initial: 'false' },
-    { id: 'S-565', key: 'tableViews.delayDiagnosticsReport.shownTaskUids', initial: '[]' },
-    { id: 'S-566', key: 'tableViews.delayDiagnosticsReport.columnFilters', initial: '[]' },
-    { id: 'S-567', key: 'tableViews.delayDiagnosticsReport.sort', initial: 'null' },
-    { id: 'S-568', key: 'tableViews.resourceList.isScheduleFilterApplied', initial: 'false' },
-    { id: 'S-569', key: 'tableViews.resourceList.shownResourceUids', initial: '[]' },
-    { id: 'S-570', key: 'tableViews.resourceList.isUnassignedShown', initial: 'false' },
-    { id: 'S-571', key: 'tableViews.resourceList.columnFilters', initial: '[]' },
-    { id: 'S-572', key: 'tableViews.resourceList.sort', initial: 'null' },
+    { id: 'S-560', key: 'tableViews.searchWindow.isScheduleFilteredByChecks', initial: 'false' },
+    { id: 'S-561', key: 'tableViews.searchWindow.checkedTaskUids', initial: '[]' },
+    { id: 'S-562', key: 'tableViews.searchWindow.columnFilters', initial: '[]' },
+    { id: 'S-563', key: 'tableViews.searchWindow.columnSort', initial: 'null' },
+    { id: 'S-564', key: 'tableViews.delayDiagnosisReportWindow.isScheduleFilteredByChecks', initial: 'false' },
+    { id: 'S-565', key: 'tableViews.delayDiagnosisReportWindow.checkedTaskUids', initial: '[]' },
+    { id: 'S-566', key: 'tableViews.delayDiagnosisReportWindow.columnFilters', initial: '[]' },
+    { id: 'S-567', key: 'tableViews.delayDiagnosisReportWindow.columnSort', initial: 'null' },
+    { id: 'S-568', key: 'tableViews.resourceListWindow.isScheduleFilteredByChecks', initial: 'false' },
+    { id: 'S-569', key: 'tableViews.resourceListWindow.checkedResourceUids', initial: '[]' },
+    { id: 'S-570', key: 'tableViews.resourceListWindow.isUnassignedChecked', initial: 'false' },
+    { id: 'S-571', key: 'tableViews.resourceListWindow.columnFilters', initial: '[]' },
+    { id: 'S-572', key: 'tableViews.resourceListWindow.columnSort', initial: 'null' },
   ]
 
   it('each row is in table T-203 under its key and default (walks every row)', () => {
