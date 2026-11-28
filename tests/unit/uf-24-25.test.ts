@@ -56,7 +56,7 @@ const markAt = (confirmed: ConfirmedChange): WatcherMark => ({
   seenScheduleUpdatedAt: confirmed.document.documentStamp.scheduleUpdatedAt,
 })
 
-// Why: table T-035's AG-6, copied here as fixed cases per Chapter 1.9 --
+// Why: table T-035's AG-6, copied here as fixed cases per Chapter 1.12 --
 // the watcher is SELF, already handed the document as it stood at T0.
 const SEEN: WatcherMark = { seenScheduleUpdatedAt: T0 }
 

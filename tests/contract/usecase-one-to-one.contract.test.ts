@@ -41,7 +41,12 @@ function specUseCasesOf(text: string): readonly SpecUseCase[] {
 const USE_CASES = specUseCasesOf(readSpecDocument(REQUIREMENTS))
 // Unimplemented: OPQ-27
 const AWAITING_USE_CASES: ReadonlySet<string> = new Set(['UC-013'])
-const caseOf = (useCase: SpecUseCase) => (AWAITING_USE_CASES.has(useCase.uid) ? it.fails : it)
+// Provisional: OPQ-26
+const AWAITING_RENAMED_OR_NEW: ReadonlySet<string> = new Set([
+  'UC-011', 'UC-015', 'UC-016', 'UC-017', 'UC-018', 'UC-019', 'UC-020', 'UC-021', 'UC-022',
+])
+const isAwaiting = (uid: string): boolean => AWAITING_USE_CASES.has(uid) || AWAITING_RENAMED_OR_NEW.has(uid)
+const caseOf = (useCase: SpecUseCase) => (isAwaiting(useCase.uid) ? it.fails : it)
 const USE_CASE_COMPONENTS = specTable('T-062')
   .rows.filter((row) => bare(row.by['層'] ?? '') === USE_CASE_LAYER)
   .map((row) => ({ id: row.id, component: bare(row.by['コンポーネント'] ?? '') }))

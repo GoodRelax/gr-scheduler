@@ -14,7 +14,7 @@ those that also name a table still returns 63. ⛔ That is a haystack, not a
 list. And reading them shows why: MOST OF THEM ARE THE HEALTHY FORM.
 
     ⭐ healthy   指令の全数は 表 T-232 が持つ
-                 -- the table is the authority. This is what section 1.9 asks
+                 -- the table is the authority. This is what section 1.12 asks
                  for, and there is nothing here to rot.
 
     ⛔ rotting   拡張領域を使う 2 つはこれだけである

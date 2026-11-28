@@ -45,12 +45,14 @@ CR_FROM = 175
 
 # Rule ①: which challenge or goal does this advance?
 # ⚠️ CR-372 widened both: 表 T-054 gained CH-6 (it receives GL-007, which
-# no challenge had received) and 1.3 gained GL-008. ⛔ Leaving the old range
+# no challenge had received) and 1.3 (now 1.6) gained GL-008. ⛔ Leaving the old range
 # would read a change request that names GL-008 as naming nothing at all.
-# ⚠️ CR-561 widened both again: 表 T-054 gained CH-7 and 1.3 gained GL-009
+# ⚠️ CR-561 widened both again: 表 T-054 gained CH-7 and 1.3 (now 1.6) gained GL-009
 # (Delay Diagnosis). The range stayed at CH-6 / GL-008 until CR-616 and
 # CR-617 named CH-7 / GL-009 and went red (DFC-1482).
-CHALLENGE = re.compile(r'`?(CH-[1-7]|GL-00[1-9])`?')
+# ⚠️ The 2026-11-29 apply of BGQA10 widened both again: 表 T-054 gained CH-8 to
+# CH-10 and 1.6 gained GL-010 and GL-011 (AI linkage, JDG-4144).
+CHALLENGE = re.compile(r'`?(CH-(?:10|[1-9])|GL-0(?:0[1-9]|1[01]))`?')
 # Rule ②: which clauses of the review standard were held against it?
 # ⛔ DO NOT DROP R1 FROM THIS RANGE. It is a
 # real group -- docs/development-rules/07-review-standards.md opens with

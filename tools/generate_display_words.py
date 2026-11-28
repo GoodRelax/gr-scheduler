@@ -887,7 +887,7 @@ def roster():
                  table_rows(REL_REQUIREMENTS, ARM_ROW, ARM_TABLE)],
         # ⛔ The row id IS the key, the move `Notice.manner` already makes with
         # table T-037: a reason then points at one line of the specification
-        # (1.9, "the first column is the row id"), and no camelCase vocabulary of
+        # (1.12, "the first column is the row id"), and no camelCase vocabulary of
         # the code's is copied into the manuscript. ⚠️ RS-15 is the row a reason
         # with no row of its own falls to -- without it NT-1 (MUST) and NT-3a
         # (MUST) cannot be kept for a reason nobody has written down yet.
