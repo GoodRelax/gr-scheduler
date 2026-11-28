@@ -5,28 +5,27 @@ import { describe, expect, it } from 'vitest'
 import { bare, specTable, type SpecRow } from './spec-table'
 import { spansOf } from './cr-710-w1-stage'
 import {
+  blankTaskStyle,
   DEFAULT_CALENDAR_VALUES,
   scheduleViolations,
   type Assignment,
   type BaselineTask,
   type Calendar,
-  type CarryElement,
   type CommentBox,
   type Exception,
   type HighlightBox,
+  type ImportOrigin,
   type InvariantKind,
   type Project,
   type Resource,
-  type Schedule,
+  type ScheduleData,
   type ScheduleViolation,
   type Task,
   type TaskGroup,
-  type TaskGroupMember,
-  type TaskOrigin,
-  type TaskVisual,
   type WeekDay,
 } from '../../src/entity/document-model/schedule/schedule'
 import {
+  SETTINGS_BOUNDS,
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
@@ -99,7 +98,7 @@ const FOREIGN_KEY_COLUMNS = columnsMarked('FK')
 // Why: DR-1 binds three groups into a Document, but the signature takes the schedule and the
 // presentation group separately, so the cases carry the same two.
 interface DocumentUnderTest {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
 }
 
@@ -126,31 +125,20 @@ const settingsOf = (over: Readonly<Record<string, unknown>> = {}): DocumentSetti
 
 const SETTINGS = settingsOf()
 
-// Why: the ordinal is the key of AT-72 and only has to be unique inside this array (IV-1),
-// so the position in the roster is enough.
+// Why: the day type is the key of a week day only inside its calendar, so the roster gives one row per day type.
 /** @purity pure */
 const workedWeekDays = (): readonly WeekDay[] =>
-  DEFAULT_CALENDAR_VALUES['S-106'].map((dayType, i) => ({
-    ordinal: i + 1,
-    dayType,
+  DEFAULT_CALENDAR_VALUES['S-106'].map((dayType) => ({
+    dayType: dayType as WeekDay['dayType'],
     dayWorking: true,
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
   }))
 
 const CALENDAR_UID = 1
 
 const CALENDAR: Calendar = {
   uid: CALENDAR_UID,
-  name: null,
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 1,
-  carry: {},
-  carryElements: [],
   weekDays: workedWeekDays(),
-  exceptions: [],
 }
 
 const SIX_SPANS = spansOf(
@@ -173,170 +161,119 @@ const calendarWithException = (workingTimes: ReturnType<typeof spansOf>): Calend
 })
 
 const PROJECT: Project = {
-  id: null,
-  name: null,
-  title: null,
-  subject: null,
-  category: null,
-  company: null,
-  manager: null,
-  author: null,
-  creationDate: null,
-  revision: null,
-  startDate: null,
-  statusDate: null,
-  minutesPerDay: null,
-  minutesPerWeek: null,
-  daysPerMonth: null,
-  weekStartDay: null,
   // Why: naming the calendar keeps the IV-17 case honest: it breaks the resolved one (FR-054).
   calendarUid: CALENDAR_UID,
-  defaultStartTime: null,
-  defaultFinishTime: null,
-  // Why: T-220 judges nothing about the hue and AT-19 refuses null, so this is a placeholder
-  // inside the column's range and not a reading of S-73.
-  themeHue: 0,
-  parentTaskProgressToleranceDays: 1,
-  uidHighWaterMark: 400,
-  importSequence: 3,
-  outlineBase: 1,
-  sourceFormat: 'grs',
-  scheduleDataTimeZone: 'UTC+00:00',
-  carry: {},
-  carryElements: [],
 }
+
+// Why: IV-15 weighs each import origin against this count.
+const MSPDI_IMPORT_COUNT = 3
 
 const TASK_A_UID = 101
 const TASK_B_UID = 102
 
-const TASK_A: Task = {
-  uid: TASK_A_UID,
-  parentTaskUid: null,
-  wbsOrder: 1,
-  name: 'first',
-  start: '2026-01-05',
-  finish: '2026-01-09',
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
-}
-
-const TASK_B: Task = {
-  ...TASK_A,
-  uid: TASK_B_UID,
-  parentTaskUid: TASK_A_UID,
-  wbsOrder: 2,
-  name: 'second',
-  start: '2026-01-12',
-  finish: '2026-01-16',
-  dependencies: [
-    // Why: T-220 judges nothing about the link kind and AT-46 refuses null, so this is a code
-    // inside the range, not a choice of kind.
-    { predecessorUid: TASK_A_UID, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] },
-  ],
-}
-
 const GROUP_ONE_ID = uuidOf(1)
 const GROUP_TWO_ID = uuidOf(2)
 
+// Why: IV-15 weighs this against ScheduleData.mspdiImportCount, so the two are equal: the boundary the row admits.
+const ORIGIN: ImportOrigin = {
+  sourceTaskUid: 7,
+  importSessionId: uuidOf(31),
+  mspdiImportCountWhenLastIncluded: MSPDI_IMPORT_COUNT,
+}
+
+// Why: IV-6 and IV-23 ask each Task for its one task group and its one style, so the sound Tasks hold both;
+// the style is the theme fill and line nobody chose, which IV-9 does not read as drawn with nothing.
+const TASK_A: Task = {
+  uid: TASK_A_UID,
+  name: 'first',
+  start: '2026-01-05T00:00:00',
+  finish: '2026-01-09T00:00:00',
+  siblingIndex: 0,
+  grs: { style: blankTaskStyle(false), taskGroupId: GROUP_ONE_ID, importOrigin: ORIGIN },
+}
+
+const TASK_B: Task = {
+  uid: TASK_B_UID,
+  name: 'second',
+  start: '2026-01-12T00:00:00',
+  finish: '2026-01-16T00:00:00',
+  parentTaskUid: TASK_A_UID,
+  siblingIndex: 0,
+  grs: { style: blankTaskStyle(false), taskGroupId: GROUP_TWO_ID },
+  predecessorLinks: [
+    // Why: T-220 judges nothing about the link type and AT-46 requires one, so this is a code
+    // inside the range, not a choice of type.
+    { predecessorUid: TASK_A_UID, type: 1 },
+  ],
+}
+
+/** @purity pure */
+const withGrs = (task: Task, grs: Partial<Task['grs']>): Task => ({ ...task, grs: { ...task.grs, ...grs } })
+
+/** @purity pure */
+const withoutGrsKey = (task: Task, key: 'style' | 'taskGroupId'): Task => {
+  const { [key]: _dropped, ...grs } = task.grs
+  return { ...task, grs } as unknown as Task
+}
+
 const GROUP_ONE: TaskGroup = {
   id: GROUP_ONE_ID,
-  parentId: null,
   name: 'task group one',
-  derivedFromTaskUid: null,
-  order: 1,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: 0,
 }
 
 const GROUP_TWO: TaskGroup = {
   ...GROUP_ONE,
   id: GROUP_TWO_ID,
-  parentId: GROUP_ONE_ID,
+  parentTaskGroupId: GROUP_ONE_ID,
   name: 'task group two',
-  order: 2,
 }
-
-// Why: IV-6 asks for exactly one member per Task, so the sound document has two.
-const MEMBER_A: TaskGroupMember = { taskUid: TASK_A_UID, taskGroupId: GROUP_ONE_ID }
-const MEMBER_B: TaskGroupMember = { taskUid: TASK_B_UID, taskGroupId: GROUP_TWO_ID }
 
 const RESOURCE_UID = 201
 
 const RESOURCE: Resource = {
   uid: RESOURCE_UID,
   name: 'someone',
-  resourceKind: null,
-  isCostResource: null,
-  calendarUid: null,
-  carry: {},
-  carryElements: [],
 }
 
 const ASSIGNMENT: Assignment = {
   uid: 301,
   taskUid: TASK_A_UID,
   resourceUid: RESOURCE_UID,
-  carry: {},
-  carryElements: [],
 }
 
-// Why: IV-9 weighs two colors, so the sound document carries a row for it to weigh;
-// both are unchosen, which P-19 says is not transparent.
-const VISUAL: TaskVisual = {
-  taskUid: TASK_A_UID,
-  shapeKind: null,
-  milestoneGlyph: null,
-  fillColor: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-}
-
-const VISUAL_B: TaskVisual = { ...VISUAL, taskUid: TASK_B_UID }
-
-// Why: IV-15 weighs this against Project.importSequence, so the two are equal: the boundary the row admits.
-const ORIGIN: TaskOrigin = {
-  taskUid: TASK_A_UID,
-  sourceProjectId: null,
-  sourceUid: 7,
-  lastSeenImportSequence: PROJECT.importSequence,
-  importSessionId: null,
-}
-
-const SCHEDULE: Schedule = {
+const SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  sourceFormat: 'grs',
+  importedTopTaskOutlineLevel: 1,
+  mspdiImportCount: MSPDI_IMPORT_COUNT,
+  highestIssuedUid: 400,
   project: PROJECT,
   calendars: [CALENDAR],
   tasks: [TASK_A, TASK_B],
   resources: [RESOURCE],
   assignments: [ASSIGNMENT],
   taskGroups: [GROUP_ONE, GROUP_TWO],
-  taskGroupMembers: [MEMBER_A, MEMBER_B],
-  taskVisuals: [VISUAL, VISUAL_B],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [ORIGIN],
-  baselineTasks: [],
 }
 
 const SOUND: DocumentUnderTest = { schedule: SCHEDULE, settings: SETTINGS }
 
 /** @purity pure */
-const withSchedule = (part: Partial<Schedule>): DocumentUnderTest => ({
+const withSchedule = (part: Partial<ScheduleData>): DocumentUnderTest => ({
   ...SOUND,
   schedule: { ...SCHEDULE, ...part },
+})
+
+// Why: an empty list is not written (R1 of the GRS JSON mapping), so a list emptied is a key left out.
+/** @purity pure */
+const withoutKeys = (keys: readonly (keyof ScheduleData)[], part: Partial<ScheduleData> = {}): DocumentUnderTest => ({
+  ...SOUND,
+  schedule: {
+    ...(Object.fromEntries(
+      Object.entries(SCHEDULE).filter(([key]) => !(keys as readonly string[]).includes(key)),
+    ) as unknown as ScheduleData),
+    ...part,
+  },
 })
 
 /** @purity pure */
@@ -348,7 +285,15 @@ const withSettings = (part: Readonly<Record<string, unknown>>): DocumentUnderTes
 // Why: derived from the floor the settings carry rather than typed, so moving S-119 moves this case.
 /** @purity pure */
 const beforeAcceptedDates = (): string =>
-  `${Number(SETTINGS_CONSTANTS.importMinDate.slice(0, 4)) - 1}-01-01`
+  `${Number(SETTINGS_CONSTANTS.importMinDate.slice(0, 4)) - 1}-01-01T00:00:00`
+
+// Why: read from the bound the settings carry rather than typed, so moving the ceiling moves this case.
+/** @purity pure */
+const verticalZoomCeiling = (): number => {
+  const token = SETTINGS_BOUNDS['verticalZoom.ratio']?.maxExpression?.[0] as { readonly num?: number } | undefined
+  if (token?.num === undefined) throw new Error('verticalZoom.ratio states no ceiling of its own')
+  return token.num
+}
 
 // Why: S-125 counts the depth from the root, so the chain is one link longer than the bound;
 // every link names itself so that IV-8 stays whole while IV-5 breaks.
@@ -357,74 +302,40 @@ const overDeepGroups = (): readonly TaskGroup[] => {
   const links: TaskGroup[] = []
   for (let depth = 1; depth <= SETTINGS_CONSTANTS.maxGroupDepth + 1; depth += 1) {
     links.push({
-      ...GROUP_ONE,
       id: uuidOf(100 + depth),
-      parentId: depth === 1 ? null : uuidOf(100 + depth - 1),
+      ...(depth === 1 ? {} : { parentTaskGroupId: uuidOf(100 + depth - 1) }),
       name: `link ${depth}`,
-      order: 100 + depth,
+      siblingIndex: 100 + depth,
     })
   }
   return links
 }
 
-// Why: these arrays are empty in the sound document, but T-058 marks a key column in each,
+// Why: these lists are absent from the sound document, but T-058 marks a key column in each,
 // so the sweeps need a row in them.
 
-const EXCEPTION_ONE: Exception = {
-  ordinal: 1,
-  name: null,
-  fromDate: null,
-  toDate: null,
-  dayWorking: null,
-  recurrenceKind: null,
-  workingTimes: [],
-  carry: {},
-  carryElements: [],
-}
+const EXCEPTION_ONE: Exception = {}
 
 const COMMENT_BOX_ONE: CommentBox = {
   id: uuidOf(11),
-  leaderShapeKind: null,
-  text: null,
-  anchorDate: null,
-  anchorTaskGroupId: null,
-  anchorBandFraction: null,
-  anchorTaskUid: null,
-  anchorTaskFigure: null,
-  anchorHighlightBoxId: null,
-  anchorSnapPoint: null,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
-  fontSizePx: null,
+  style: { fill: { color: { type: 'theme' } }, font: { color: { type: 'theme' }, sizePx: SETTINGS_CONSTANTS.fontMin } },
+  leaderTarget: { type: 'freePoint', dateTime: TASK_A.start, taskGroupId: GROUP_ONE_ID, taskGroupTopOffsetPercent: 0 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 }
 
 const HIGHLIGHT_BOX_ONE: HighlightBox = {
   id: uuidOf(21),
-  start: null,
-  finish: null,
-  topTaskGroupId: null,
-  bottomTaskGroupId: null,
-  strokeColor: null,
-  cornerRadiusPx: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
+  style: { fill: { color: { type: 'theme' } } },
+  firstDay: TASK_A.start.slice(0, 10),
+  lastDay: TASK_A.finish.slice(0, 10),
+  firstTaskGroupId: GROUP_ONE_ID,
+  lastTaskGroupId: GROUP_ONE_ID,
 }
-
-// Why: W-9 keeps the partner's spelling inside carryElements, so the name is one of theirs;
-// only the ordinal beside it is judged.
-const CARRY_ONE: CarryElement = { ordinal: 1, name: 'Cost', fields: {}, children: [] }
 
 const BASELINE_ONE: BaselineTask = {
   uid: TASK_A_UID,
-  name: null,
-  start: null,
-  finish: null,
-  milestone: null,
+  start: TASK_A.start,
+  finish: TASK_A.finish,
 }
 
 const MISSING_UID = 999
@@ -450,17 +361,16 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
   // the assertion asks only that IV-18 is among the answers.
   'IV-18': () =>
     withSchedule({
-      taskGroups: [{ ...GROUP_ONE, parentId: GROUP_TWO_ID }, GROUP_TWO],
+      taskGroups: [{ ...GROUP_ONE, parentTaskGroupId: GROUP_TWO_ID }, GROUP_TWO],
     }),
 
-  'IV-6': () => withSchedule({ taskGroupMembers: [MEMBER_A] }),
+  'IV-6': () => withSchedule({ tasks: [TASK_A, withoutGrsKey(TASK_B, 'taskGroupId')] }),
 
-  'IV-23': () => withSchedule({ taskVisuals: [VISUAL] }),
+  'IV-23': () => withSchedule({ tasks: [TASK_A, withoutGrsKey(TASK_B, 'style')] }),
 
-  // Why: calendarUid is cleared too so IV-2 is not raised alongside; FR-054 then resolves the
+  // Why: calendarUid is left out too so IV-2 is not raised alongside; FR-054 then resolves the
   // default calendar of T-209, which is worked, so IV-17 is not raised either.
-  'IV-7': () =>
-    withSchedule({ calendars: [], project: { ...PROJECT, calendarUid: null } }),
+  'IV-7': () => withoutKeys(['calendars'], { project: {} }),
 
   // Why: every weekday the calendar has is switched off (FR-088), not none carried: a calendar with
   // no weekday rows reads two ways under IV-17, and this breaks under either.
@@ -471,15 +381,17 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
       ],
     }),
 
-  'IV-8': () =>
-    withSchedule({
-      taskGroups: [{ ...GROUP_ONE, name: null, derivedFromTaskUid: null }, GROUP_TWO],
-    }),
+  // Why: the beta TaskGroup names its representative Task in representativeTaskUid; both are left out here.
+  'IV-8': () => {
+    const { name: _name, ...unnamed } = GROUP_ONE
+    return withSchedule({ taskGroups: [unnamed, GROUP_TWO] })
+  },
 
-  // Why: P-19 is the value that means transparent; null means unchosen.
+  // Why: a style with neither fill nor line is the beta form of both transparent (R7 of the mapping:
+  // transparent leaves the key out).
   'IV-9': () =>
     withSchedule({
-      taskVisuals: [{ ...VISUAL, fillColor: 'transparent', strokeColor: 'transparent' }, VISUAL_B],
+      tasks: [withGrs(TASK_A, { style: { taskShape: 'rectangle' } }), TASK_B],
     }),
 
   'IV-10': () =>
@@ -487,23 +399,27 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
       tasks: [{ ...TASK_A, start: TASK_A.finish, finish: TASK_A.start }, TASK_B],
     }),
 
-  'IV-11': () =>
-    withSchedule({
-      tasks: [{ ...TASK_A, finish: null, fadeInDays: 1 }, TASK_B],
-    }),
+  // Why: finish is required (AT-29), so the Task left without one is cast; the row judges it all the same.
+  'IV-11': () => {
+    const { finish: _finish, ...unfinished } = withGrs(TASK_A, { startSlopeCalendarDays: 1 })
+    return withSchedule({ tasks: [unfinished as unknown as Task, TASK_B] })
+  },
 
   // Why: the fades overshoot the span by two orders of magnitude, so no reading of the span
   // (calendar or working days, ends counted or not) leaves them inside it.
   'IV-12': () =>
     withSchedule({
-      tasks: [{ ...TASK_A, fadeInDays: 100, fadeOutDays: 100 }, TASK_B],
+      tasks: [withGrs(TASK_A, { startSlopeCalendarDays: 100, finishSlopeCalendarDays: 100 }), TASK_B],
     }),
 
   'IV-14': () => withSchedule({ tasks: [{ ...TASK_A, start: beforeAcceptedDates() }, TASK_B] }),
 
   'IV-15': () =>
     withSchedule({
-      taskOrigins: [{ ...ORIGIN, lastSeenImportSequence: PROJECT.importSequence + 1 }],
+      tasks: [
+        withGrs(TASK_A, { importOrigin: { ...ORIGIN, mspdiImportCountWhenLastIncluded: MSPDI_IMPORT_COUNT + 1 } }),
+        TASK_B,
+      ],
     }),
 
   // Why: this breaks the date half of IV-19 (REVERSED breaks the group half); the ids stay sound and the
@@ -513,51 +429,45 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
       highlightBoxes: [
         {
           ...HIGHLIGHT_BOX_ONE,
-          start: TASK_A.finish,
-          finish: TASK_A.start,
-          topTaskGroupId: GROUP_ONE_ID,
-          bottomTaskGroupId: GROUP_TWO_ID,
+          firstDay: TASK_A.finish.slice(0, 10),
+          lastDay: TASK_A.start.slice(0, 10),
+          firstTaskGroupId: GROUP_ONE_ID,
+          lastTaskGroupId: GROUP_TWO_ID,
         },
       ],
     }),
 
-  // Why: one whole unit under the floor S-3 names, so the bound breaks whether read inclusive or not.
-  'IV-16': () => withSettings({ rulerFontSizePx: SETTINGS_CONSTANTS.fontMin - 1 }),
+  // Why: one whole unit over the ceiling the row's own expression names, so the bound breaks whether read
+  // inclusive or not.
+  'IV-16': () => withSettings({ 'verticalZoom.ratio': verticalZoomCeiling() + 1 }),
 
-  // Why: every array that leans on a task group or a task is emptied too, or IV-2 and IV-6 would
+  // Why: every list that leans on a task group or a task goes too, or IV-2 and IV-6 would
   // be raised alongside; IV-20 is then the only row left to break.
-  'IV-20': () =>
-    withSchedule({
-      taskGroups: [],
-      taskGroupMembers: [],
-      tasks: [],
-      taskVisuals: [],
-      taskOrigins: [],
-      assignments: [],
-    }),
+  'IV-20': () => withoutKeys(['taskGroups', 'tasks', 'assignments']),
 
   'IV-21': () =>
     withSchedule({
-      tasks: [{ ...TASK_A, actualStart: TASK_A.start, stop: '2026-01-01' }, TASK_B],
+      tasks: [{ ...TASK_A, actualStart: TASK_A.start, stop: '2026-01-01T00:00:00' }, TASK_B],
     }),
 
   'IV-24': () => withSchedule({ calendars: [calendarWithMonday(SIX_SPANS)] }),
 
+  // Why: a Task that is not a milestone takes a task shape and no milestone shape (AT-100, AT-101).
   'IV-22': () =>
     withSchedule({
-      taskVisuals: [{ ...VISUAL, shapeKind: 'milestone' }, VISUAL_B],
+      tasks: [withGrs(TASK_A, { style: blankTaskStyle(true) }), TASK_B],
     }),
 }
 
 const IV_21_OUTSIDE: Readonly<Record<string, () => DocumentUnderTest>> = {
   'a last day whose counted length is 0': () =>
     withSchedule({
-      tasks: [{ ...TASK_A, actualStart: TASK_A.start, stop: '2026-01-04' }, TASK_B],
+      tasks: [{ ...TASK_A, actualStart: TASK_A.start, stop: '2026-01-04T00:00:00' }, TASK_B],
     }),
 
-  'actualStart of null': () =>
+  'no actualStart': () =>
     withSchedule({
-      tasks: [{ ...TASK_A, actualStart: null, stop: '2026-01-02' }, TASK_B],
+      tasks: [{ ...TASK_A, stop: '2026-01-02T00:00:00' }, TASK_B],
     }),
 }
 
@@ -581,51 +491,24 @@ interface Probe {
   readonly document: () => DocumentUnderTest
 }
 
-// Why: DR-4 puts this array at the document root, outside both groups the signature takes;
-// it is listed rather than dropped so that the roster still counts.
-const OUT_OF_REACH: readonly string[] = ['changeLog.ordinal']
+// Why: a key column the signature cannot reach would be listed here rather than dropped, so that the roster
+// still counts; the beta T-058 marks none outside the schedule data (changeLogEntries holds no key).
+const OUT_OF_REACH: readonly string[] = []
 
 // Why: keyed the way memberOf spells the rows of T-058, so the roster is checked against the table.
 const REPEATED: Readonly<Record<string, () => DocumentUnderTest>> = {
   'Task.uid': () => withSchedule({ tasks: [TASK_A, TASK_B, { ...TASK_B, name: 'copy' }] }),
 
   'TaskGroup.id': () =>
-    withSchedule({ taskGroups: [GROUP_ONE, GROUP_TWO, { ...GROUP_TWO, order: 3 }] }),
-
-  'TaskGroupMember.taskUid': () =>
-    withSchedule({ taskGroupMembers: [MEMBER_A, MEMBER_B, { ...MEMBER_B }] }),
+    withSchedule({ taskGroups: [GROUP_ONE, GROUP_TWO, { ...GROUP_TWO, siblingIndex: 3 }] }),
 
   'Calendar.uid': () =>
-    withSchedule({ calendars: [CALENDAR, { ...CALENDAR, ordinal: 2, isBaseCalendar: false }] }),
-
-  'WeekDay.ordinal': () =>
-    withSchedule({
-      calendars: [{ ...CALENDAR, weekDays: [...workedWeekDays(), ...workedWeekDays().slice(0, 1)] }],
-    }),
-
-  'Exception.ordinal': () =>
-    withSchedule({
-      calendars: [{ ...CALENDAR, exceptions: [EXCEPTION_ONE, { ...EXCEPTION_ONE }] }],
-    }),
-
-  'WorkingTime.ordinal': () =>
-    withSchedule({
-      calendars: [
-        calendarWithMonday([
-          { ordinal: 1, fromTime: '08:00:00', toTime: '12:00:00' },
-          { ordinal: 1, fromTime: '13:00:00', toTime: '17:00:00' },
-        ]),
-      ],
-    }),
+    withSchedule({ calendars: [CALENDAR, { ...CALENDAR, isBaseCalendar: false }] }),
 
   'Resource.uid': () => withSchedule({ resources: [RESOURCE, { ...RESOURCE, name: 'another' }] }),
 
   'Assignment.uid': () =>
     withSchedule({ assignments: [ASSIGNMENT, { ...ASSIGNMENT, taskUid: TASK_B_UID }] }),
-
-  'TaskVisual.taskUid': () => withSchedule({ taskVisuals: [VISUAL, { ...VISUAL }] }),
-
-  'TaskOrigin.taskUid': () => withSchedule({ taskOrigins: [ORIGIN, { ...ORIGIN, sourceUid: 8 }] }),
 
   'CommentBox.id': () =>
     withSchedule({ commentBoxes: [COMMENT_BOX_ONE, { ...COMMENT_BOX_ONE }] }),
@@ -633,17 +516,28 @@ const REPEATED: Readonly<Record<string, () => DocumentUnderTest>> = {
   'HighlightBox.id': () =>
     withSchedule({ highlightBoxes: [HIGHLIGHT_BOX_ONE, { ...HIGHLIGHT_BOX_ONE }] }),
 
-  // Why: AT-123 identifies one by the owner and the ordinal together, so both rows share one owner.
-  'CarryElement.ordinal': () =>
-    withSchedule({
-      project: { ...PROJECT, carryElements: [CARRY_ONE, { ...CARRY_ONE, name: 'Other' }] },
-    }),
-
   'BaselineTask.uid': () =>
     withSchedule({ baselineTasks: [BASELINE_ONE, { ...BASELINE_ONE, name: 'copy' }] }),
 }
 
+// Why: a passthrough element needs some MSPDI content; the name is one the partner writes.
+const PASSTHROUGH_ELEMENT = { Name: 'kept' }
+
 const DANGLING: Readonly<Record<string, () => DocumentUnderTest>> = {
+  'ScheduleData.passthroughCalendars.precedingCalendarUid': () =>
+    withSchedule({ passthroughCalendars: [{ precedingCalendarUid: MISSING_UID, mspdiElement: PASSTHROUGH_ELEMENT }] }),
+
+  'ScheduleData.passthroughTasks.precedingTaskUid': () =>
+    withSchedule({ passthroughTasks: [{ precedingTaskUid: MISSING_UID, mspdiElement: PASSTHROUGH_ELEMENT }] }),
+
+  'ScheduleData.passthroughResources.precedingResourceUid': () =>
+    withSchedule({ passthroughResources: [{ precedingResourceUid: MISSING_UID, mspdiElement: PASSTHROUGH_ELEMENT }] }),
+
+  'ScheduleData.passthroughAssignments.precedingAssignmentUid': () =>
+    withSchedule({
+      passthroughAssignments: [{ precedingAssignmentUid: MISSING_UID, mspdiElement: PASSTHROUGH_ELEMENT }],
+    }),
+
   'Project.calendarUid': () => withSchedule({ project: { ...PROJECT, calendarUid: MISSING_UID } }),
 
   'Task.parentTaskUid': () =>
@@ -652,14 +546,17 @@ const DANGLING: Readonly<Record<string, () => DocumentUnderTest>> = {
   'Task.calendarUid': () =>
     withSchedule({ tasks: [{ ...TASK_A, calendarUid: MISSING_UID }, TASK_B] }),
 
-  // Why: a dependency is nested under its successor (DF-4), so the one the sound document carries is bent.
-  'Dependency.predecessorUid': () =>
+  'Task.grs.taskGroupId': () =>
+    withSchedule({ tasks: [TASK_A, withGrs(TASK_B, { taskGroupId: MISSING_GROUP_ID })] }),
+
+  // Why: a predecessor link is nested under its successor (DF-4), so the one the sound document carries is bent.
+  'PredecessorLink.predecessorUid': () =>
     withSchedule({
       tasks: [
         TASK_A,
         {
           ...TASK_B,
-          dependencies: TASK_B.dependencies.map((one) => ({
+          predecessorLinks: (TASK_B.predecessorLinks ?? []).map((one) => ({
             ...one,
             predecessorUid: MISSING_UID,
           })),
@@ -667,19 +564,13 @@ const DANGLING: Readonly<Record<string, () => DocumentUnderTest>> = {
       ],
     }),
 
-  'TaskGroup.parentId': () =>
-    withSchedule({ taskGroups: [GROUP_ONE, { ...GROUP_TWO, parentId: MISSING_GROUP_ID }] }),
+  'TaskGroup.parentTaskGroupId': () =>
+    withSchedule({ taskGroups: [GROUP_ONE, { ...GROUP_TWO, parentTaskGroupId: MISSING_GROUP_ID }] }),
 
-  'TaskGroup.derivedFromTaskUid': () =>
+  'TaskGroup.representativeTaskUid': () =>
     withSchedule({
-      taskGroups: [{ ...GROUP_ONE, derivedFromTaskUid: MISSING_UID }, GROUP_TWO],
+      taskGroups: [{ ...GROUP_ONE, representativeTaskUid: MISSING_UID }, GROUP_TWO],
     }),
-
-  'TaskGroupMember.taskUid': () =>
-    withSchedule({ taskGroupMembers: [MEMBER_A, { ...MEMBER_B, taskUid: MISSING_UID }] }),
-
-  'TaskGroupMember.taskGroupId': () =>
-    withSchedule({ taskGroupMembers: [MEMBER_A, { ...MEMBER_B, taskGroupId: MISSING_GROUP_ID }] }),
 
   'Calendar.baseCalendarUid': () =>
     withSchedule({ calendars: [{ ...CALENDAR, baseCalendarUid: MISSING_UID }] }),
@@ -693,51 +584,55 @@ const DANGLING: Readonly<Record<string, () => DocumentUnderTest>> = {
   'Assignment.resourceUid': () =>
     withSchedule({ assignments: [{ ...ASSIGNMENT, resourceUid: MISSING_UID }] }),
 
-  'TaskVisual.taskUid': () => withSchedule({ taskVisuals: [{ ...VISUAL, taskUid: MISSING_UID }] }),
-
-  'TaskOrigin.taskUid': () => withSchedule({ taskOrigins: [{ ...ORIGIN, taskUid: MISSING_UID }] }),
-
-  'CommentBox.anchorTaskGroupId': () =>
-    withSchedule({ commentBoxes: [{ ...COMMENT_BOX_ONE, anchorTaskGroupId: MISSING_GROUP_ID }] }),
-
-  'CommentBox.anchorTaskUid': () =>
+  'LeaderTarget.taskGroupId': () =>
     withSchedule({
       commentBoxes: [
         {
           ...COMMENT_BOX_ONE,
-          anchorTaskUid: MISSING_UID,
-          anchorTaskFigure: 'plannedBar',
-          anchorSnapPoint: 'topMiddle',
+          leaderTarget: { type: 'freePoint', dateTime: TASK_A.start, taskGroupId: MISSING_GROUP_ID, taskGroupTopOffsetPercent: 0 },
         },
       ],
     }),
 
-  'CommentBox.anchorHighlightBoxId': () =>
+  'LeaderTarget.taskUid': () =>
     withSchedule({
       commentBoxes: [
-        { ...COMMENT_BOX_ONE, anchorHighlightBoxId: MISSING_GROUP_ID, anchorSnapPoint: 'topMiddle' },
+        {
+          ...COMMENT_BOX_ONE,
+          leaderTarget: { type: 'task', taskUid: MISSING_UID, snapPart: 'planBar', snapPoint: 'topMiddle' },
+        },
       ],
     }),
 
-  'HighlightBox.topTaskGroupId': () =>
-    withSchedule({ highlightBoxes: [{ ...HIGHLIGHT_BOX_ONE, topTaskGroupId: MISSING_GROUP_ID }] }),
+  'LeaderTarget.highlightBoxId': () =>
+    withSchedule({
+      commentBoxes: [
+        {
+          ...COMMENT_BOX_ONE,
+          leaderTarget: { type: 'highlightBox', highlightBoxId: MISSING_GROUP_ID, snapPoint: 'topMiddle' },
+        },
+      ],
+    }),
 
-  'HighlightBox.bottomTaskGroupId': () =>
-    withSchedule({ highlightBoxes: [{ ...HIGHLIGHT_BOX_ONE, bottomTaskGroupId: MISSING_GROUP_ID }] }),
+  'HighlightBox.firstTaskGroupId': () =>
+    withSchedule({ highlightBoxes: [{ ...HIGHLIGHT_BOX_ONE, firstTaskGroupId: MISSING_GROUP_ID }] }),
+
+  'HighlightBox.lastTaskGroupId': () =>
+    withSchedule({ highlightBoxes: [{ ...HIGHLIGHT_BOX_ONE, lastTaskGroupId: MISSING_GROUP_ID }] }),
 }
 
 // Why: this breaks the group half of IV-19, so an answer that judged only the dates fails;
-// GROUP_TWO is the child of GROUP_ONE, so naming it the top puts the top below the bottom.
+// GROUP_TWO is the child of GROUP_ONE, so naming it the first puts the first below the last.
 const REVERSED: Readonly<Record<string, () => DocumentUnderTest>> = {
-  'HighlightBox.topTaskGroupId': () =>
+  'HighlightBox.firstTaskGroupId': () =>
     withSchedule({
       highlightBoxes: [
         {
           ...HIGHLIGHT_BOX_ONE,
-          start: TASK_A.start,
-          finish: TASK_A.finish,
-          topTaskGroupId: GROUP_TWO_ID,
-          bottomTaskGroupId: GROUP_ONE_ID,
+          firstDay: TASK_A.start.slice(0, 10),
+          lastDay: TASK_A.finish.slice(0, 10),
+          firstTaskGroupId: GROUP_TWO_ID,
+          lastTaskGroupId: GROUP_ONE_ID,
         },
       ],
     }),
@@ -780,7 +675,8 @@ const UNREADABLE_TIMES: Readonly<Record<string, () => DocumentUnderTest>> = {
 
 // Spec: IV-24, IV-10, IV-14
 const NOT_REPORTED: Readonly<Record<string, { readonly row: string; readonly document: () => DocumentUnderTest }>> = {
-  'IV-24 for a weekday with no span': { row: 'IV-24', document: () => withSchedule({ calendars: [calendarWithMonday([])] }) },
+  // Why: a day with no span holds no workingTimes key (an empty list is not written).
+  'IV-24 for a weekday with no span': { row: 'IV-24', document: () => withSchedule({ calendars: [CALENDAR] }) },
 
   'IV-24 for five spans of one weekday': {
     row: 'IV-24',

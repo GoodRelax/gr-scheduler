@@ -61,8 +61,8 @@ describe(`MG-14 -- ${MG_14_NO_ZERO}`, () => {
 
   it('a merge that only overwrites the one Task tells RS-71 with 1, and neither RS-72 nor RS-73', async () => {
     const built = await shellStage()
-    const incoming = oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1) as unknown as { schedule: { tasks: { name: string }[] } }
-    const first = incoming.schedule.tasks[0]
+    const incoming = oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1) as unknown as { scheduleData: { tasks: { name: string }[] } }
+    const first = incoming.scheduleData.tasks[0]
     if (first === undefined) throw new Error('the bench document holds no Task')
     first.name = 'Renamed by the import'
     await built.open(built.file('same.json', jsonBytes(incoming)))
@@ -71,7 +71,7 @@ describe(`MG-14 -- ${MG_14_NO_ZERO}`, () => {
       'Difference Review',
     )
     await built.press('Difference Review', 'IC-95')
-    expect(built.loop.document().schedule.tasks.map((one) => one.name), 'premise: the file value was taken').toEqual([
+    expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.name), 'premise: the file value was taken').toEqual([
       'Renamed by the import',
     ])
     const view = built.last()

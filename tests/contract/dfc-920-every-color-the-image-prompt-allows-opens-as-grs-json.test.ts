@@ -47,12 +47,20 @@ const SAMPLE_DIGITS = 'ff8800'
 const spellingsIn = (manuscript: string): string[] =>
   [...manuscript.matchAll(/"(#[^"\s]*)"/g)].map((one) => (one[1] ?? '').replace(/rrggbb/i, SAMPLE_DIGITS))
 
-// Why: the shared bench decodes a document with one task and one task group, whose visual and band colors are the ones under test.
-function documentWith(color: string): string {
-  const raw = taskGroupDocument([{ id: 'r1', parentId: null }])
-  raw['schedule'].taskVisuals[0].fillColor = color
-  raw['schedule'].taskVisuals[0].strokeColor = color
-  raw['schedule'].taskGroups[0].color = color
+// Why: the beta color is an object (AT-237, AT-242); an alpha custom spelling light/dark is a custom color with those sides.
+const customOf = (light: string | null, dark: string | null): unknown => ({
+  type: 'custom',
+  ...(light === null ? {} : { light: { hexColor: light } }),
+  ...(dark === null ? {} : { dark: { hexColor: dark } }),
+})
+
+// Why: the shared bench decodes a document with one task and one task group, whose style and band colors are the ones under test;
+// the task group id passes the codec, so it is a UUID (AT-51).
+function documentWith(color: unknown): string {
+  const raw = taskGroupDocument([{ id: '00000000-0000-4000-8000-000000000001', parentId: null }])
+  raw['scheduleData'].tasks[0].grs.style.fill.color = color
+  raw['scheduleData'].tasks[0].grs.style.stroke.color = color
+  raw['scheduleData'].taskGroups[0].style.color = color
   return JSON.stringify(raw)
 }
 
@@ -63,22 +71,23 @@ describe('FR-068 / AT-102 (MUST): the prompt offers the author a custom color on
 
   it.each(LANGUAGES)('every custom color the %s prompt allows opens as fill, outline and task group band', async (language) => {
     for (const spelling of spellingsIn(manuscriptOf(await copiedPrompt(language)))) {
-      const read = documentFromJson(documentWith(spelling))
+      const read = documentFromJson(documentWith(customOf(spelling, null)))
       expect(read.ok, `${language} prompt allows ${JSON.stringify(spelling)}`).toBe(true)
     }
   })
 
   it('the spelling AT-102 gives as its example opens', () => {
-    expect(documentFromJson(documentWith('#c0504d/')).ok).toBe(true)
-    expect(documentFromJson(documentWith('/#c0504d')).ok).toBe(true)
-    expect(documentFromJson(documentWith('#c0504d/#4d50c0')).ok).toBe(true)
+    expect(documentFromJson(documentWith(customOf('#c0504d', null))).ok).toBe(true)
+    expect(documentFromJson(documentWith(customOf(null, '#c0504d'))).ok).toBe(true)
+    expect(documentFromJson(documentWith(customOf('#c0504d', '#4d50c0'))).ok).toBe(true)
   })
 
+  // Why: the beta holds a custom color as an object with its sides, so a bare #rrggbb string is no color at all.
   it('a bare #rrggbb is not one of the spellings (the light-theme value is followed by a slash)', () => {
     expect(documentFromJson(documentWith('#ff8800')).ok).toBe(false)
   })
 
   it('both values empty is not a spelling (AT-102 "両方空は無い")', () => {
-    expect(documentFromJson(documentWith('/')).ok).toBe(false)
+    expect(documentFromJson(documentWith(customOf(null, null))).ok).toBe(false)
   })
 })

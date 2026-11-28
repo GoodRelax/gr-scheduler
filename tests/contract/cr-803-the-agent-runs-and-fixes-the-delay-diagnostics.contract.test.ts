@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   agentApiMembers,
   type AgentApiWiring,
-  type AgentWriteOutcome,
+  type WriteOutcome,
 } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import type { AgentSnapshot } from '../../src/adapter/agent-api-endpoint/snapshot-source'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -30,19 +30,21 @@ interface Busy {
 
 interface Seams {
   runDelayDiagnostics?: () => void
-  closeWindow?: (which: 'delayDiagnosisReport' | 'propertiesPanel') => void
+  closeWindow?: (tableWindow: 'delayDiagnosisReportWindow') => void
+  closePropertiesPanel?: () => void
   landDelayFixes?: (rows: readonly unknown[], before: Document, after: Document) => void
 }
 
 interface WideApi {
-  readDocument(includeCarry: boolean, taskUids: readonly number[], parts: readonly string[]): Document
-  readDelayDiagnostics(parts: readonly string[], limit: number): Loose
-  issueDelayFixes(expectedStamp: unknown, fixKeys: unknown): AgentWriteOutcome
-  runDelayDiagnostics(): AgentWriteOutcome
-  closeWindow(which: unknown): AgentWriteOutcome
+  readDocument(includePassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): Document
+  readDelayDiagnosis(parts: readonly string[], limit: number): Loose
+  applyFixProposals(expectedStamp: unknown, fixProposalKeys: unknown): WriteOutcome
+  runDelayDiagnosis(): WriteOutcome
+  closeWindow(tableWindow: unknown): WriteOutcome
+  closePropertiesPanel(): WriteOutcome
   readStamp(): unknown
-  undoEdit(expectedStamp: unknown): AgentWriteOutcome
-  applyCommands(request: unknown): AgentWriteOutcome
+  undoEdit(expectedStamp: unknown): WriteOutcome
+  applyCommands(request: unknown): WriteOutcome
 }
 
 const HISTORY_LIMITS = {
@@ -93,26 +95,26 @@ function wiringFor(state: State, busy: Busy = {}, seams: Seams = {}): AgentApiWi
     ...(landDelayFixes === undefined ? {} : { delayFixLog: { readDelayFixLog: () => [], landDelayFixes } }),
     ...windowSeams,
     writerName: WRITER,
-    schemaVersion: String(TEMPLATE['schemaVersion']),
+    schemaVersion: String(TEMPLATE['schemaVersionUtc']),
   } as AgentApiWiring
 }
 
 const apiOf = (state: State, busy: Busy = {}, seams: Seams = {}): WideApi =>
   agentApiMembers(wiringFor(state, busy, seams)) as unknown as WideApi
 
-const refusalOf = (outcome: AgentWriteOutcome): Loose => {
-  expect(outcome.ok, 'premise: the call was refused').toBe(false)
+const refusalOf = (outcome: WriteOutcome): Loose => {
+  expect(outcome.isAccepted, 'premise: the call was refused').toBe(false)
   return (outcome as unknown as Loose)['refusal'] as Loose
 }
 
 const taskOf = (document: Document, uid: number): Loose =>
-  (document.schedule.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid) ?? {}
+  (document.scheduleData.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid) ?? {}
 
 const GROUP_ID = 'task-group-cr-803'
 
 const twoTasksCreated = [
-  { kind: 'createTask', shapeKind: 'rectangle', start: '2027-05-03T00:00:00', finish: '2027-05-05T00:00:00', taskGroupId: GROUP_ID },
-  { kind: 'createTask', shapeKind: 'rectangle', start: '2027-05-06T00:00:00', finish: '2027-05-07T00:00:00', taskGroupId: GROUP_ID },
+  { type: 'createTask', taskShape: 'rectangle', start: '2027-05-03T00:00:00', finish: '2027-05-05T00:00:00', taskGroupId: GROUP_ID },
+  { type: 'createTask', taskShape: 'rectangle', start: '2027-05-06T00:00:00', finish: '2027-05-07T00:00:00', taskGroupId: GROUP_ID },
 ]
 
 const TASK_UID = 1
@@ -127,10 +129,10 @@ describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the docu
     const stamp = structuredClone(api.readStamp())
     const held = state.document
 
-    const outcome = api.runDelayDiagnostics()
+    const outcome = api.runDelayDiagnosis()
 
     expect(run).toHaveBeenCalledTimes(1)
-    expect(outcome).toEqual({ ok: true, stamp, hasUpdatedSchedule: false, createdUids: [] })
+    expect(outcome).toEqual({ isAccepted: true, stamp, isScheduleDataUpdated: false, createdUids: [] })
     expect(state.document).toBe(held)
     expect(state.history.done).toHaveLength(0)
   })
@@ -138,7 +140,7 @@ describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the docu
   it('is refused notAvailable when the wiring carries no seam', () => {
     const state = stateOf(ONE_PARENT())
 
-    const refusal = refusalOf(apiOf(state).runDelayDiagnostics())
+    const refusal = refusalOf(apiOf(state).runDelayDiagnosis())
 
     expect(refusal['reason']).toBe('notImplemented')
   })
@@ -146,12 +148,12 @@ describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the docu
   it.each([
     ['dragInProgress', { isGestureInFlight: true }],
     ['inPlaceEditInProgress', { isEditingInPlace: true }],
-    ['questionAsked', { isQuestionAsked: true }],
+    ['questionInProgress', { isQuestionAsked: true }],
   ] as const)('is refused %s while the person is busy, and the seam is not called', (reason, busy) => {
     const state = stateOf(ONE_PARENT())
     const run = vi.fn()
 
-    const refusal = refusalOf(apiOf(state, busy, { runDelayDiagnostics: run }).runDelayDiagnostics())
+    const refusal = refusalOf(apiOf(state, busy, { runDelayDiagnostics: run }).runDelayDiagnosis())
 
     expect(refusal['reason']).toBe(reason)
     expect(run).not.toHaveBeenCalled()
@@ -159,18 +161,22 @@ describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the docu
 })
 
 describe('AM-33 closeWindow -- closes the report window or the properties panel and writes nothing', () => {
-  it.each(['delayDiagnosisReport', 'propertiesPanel'] as const)('passes which = %s to the seam and answers ok', (which) => {
+  // Why: the beta carries the properties panel on its own member AM-35 closePropertiesPanel, which takes no argument.
+  it.each([
+    ['delayDiagnosisReportWindow', ['delayDiagnosisReportWindow']],
+    ['propertiesPanel', []],
+  ] as const)('passes which = %s to the seam and answers ok', (which, passed) => {
     const state = stateOf(ONE_PARENT())
     const close = vi.fn()
-    const api = apiOf(state, {}, { closeWindow: close })
+    const api = apiOf(state, {}, which === 'propertiesPanel' ? { closePropertiesPanel: close } : { closeWindow: close })
     const stamp = structuredClone(api.readStamp())
     const held = state.document
 
-    const outcome = api.closeWindow(which)
+    const outcome = which === 'propertiesPanel' ? api.closePropertiesPanel() : api.closeWindow(which)
 
     expect(close).toHaveBeenCalledTimes(1)
-    expect(close).toHaveBeenCalledWith(which)
-    expect(outcome).toEqual({ ok: true, stamp, hasUpdatedSchedule: false, createdUids: [] })
+    expect(close).toHaveBeenCalledWith(...passed)
+    expect(outcome).toEqual({ isAccepted: true, stamp, isScheduleDataUpdated: false, createdUids: [] })
     expect(state.document).toBe(held)
   })
 
@@ -185,7 +191,7 @@ describe('AM-33 closeWindow -- closes the report window or the properties panel 
   })
 
   it('is refused notAvailable when the wiring carries no seam', () => {
-    const refusal = refusalOf(apiOf(stateOf(ONE_PARENT())).closeWindow('delayDiagnosisReport'))
+    const refusal = refusalOf(apiOf(stateOf(ONE_PARENT())).closeWindow('delayDiagnosisReportWindow'))
 
     expect(refusal['reason']).toBe('notImplemented')
   })
@@ -193,7 +199,7 @@ describe('AM-33 closeWindow -- closes the report window or the properties panel 
 
 describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo step', () => {
   it('premise: the bench document lists a fix proposal', () => {
-    const proposals = apiOf(stateOf(ONE_PARENT())).readDelayDiagnostics([], 0)['fixProposals'] as readonly Loose[]
+    const proposals = apiOf(stateOf(ONE_PARENT())).readDelayDiagnosis([], 0)['fixProposals'] as readonly Loose[]
 
     expect(proposals.length).toBeGreaterThan(0)
   })
@@ -205,13 +211,13 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     const before = structuredClone(api.readStamp())
     expect(taskOf(state.document, TASK_UID)['finish']).toContain(OLD_FINISH_DAY)
 
-    const outcome = api.issueDelayFixes(before, [])
+    const outcome = api.applyFixProposals(before, [])
 
-    expect(outcome.ok).toBe(true)
+    expect(outcome.isAccepted).toBe(true)
     expect(taskOf(state.document, TASK_UID)['finish']).toContain(NEW_FINISH_DAY)
     expect(state.history.done).toHaveLength(1)
     expect(api.readStamp()).not.toEqual(before)
-    if (outcome.ok) expect(outcome.stamp).toEqual(api.readStamp())
+    if (outcome.isAccepted) expect(outcome.stamp).toEqual(api.readStamp())
     expect(land).toHaveBeenCalledTimes(1)
     expect((land.mock.calls[0]?.[0] as readonly Loose[]).length).toBeGreaterThan(0)
   })
@@ -219,12 +225,12 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
   it('naming a key from fixProposals issues that row', () => {
     const state = stateOf(ONE_PARENT())
     const api = apiOf(state)
-    const proposals = api.readDelayDiagnostics(['fixProposals'], 0)['fixProposals'] as readonly Loose[]
+    const proposals = api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals'] as readonly Loose[]
     const key = String(proposals[0]?.['key'])
 
-    const outcome = api.issueDelayFixes(api.readStamp(), [key])
+    const outcome = api.applyFixProposals(api.readStamp(), [key])
 
-    expect(outcome.ok).toBe(true)
+    expect(outcome.isAccepted).toBe(true)
     expect(taskOf(state.document, TASK_UID)['finish']).toContain(NEW_FINISH_DAY)
   })
 
@@ -233,15 +239,15 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     const api = apiOf(state)
     const original = state.document
     const before = structuredClone(api.readStamp())
-    expect(api.issueDelayFixes(before, []).ok).toBe(true)
+    expect(api.applyFixProposals(before, []).isAccepted).toBe(true)
 
     const undone = api.undoEdit(api.readStamp())
 
-    expect(undone.ok).toBe(true)
+    expect(undone.isAccepted).toBe(true)
     expect(taskOf(state.document, TASK_UID)['finish']).toContain(OLD_FINISH_DAY)
     expect(api.readStamp()).toEqual(before)
     expect(state.history.done).toHaveLength(0)
-    expect(JSON.stringify(state.document.schedule.tasks)).toBe(JSON.stringify(original.schedule.tasks))
+    expect(JSON.stringify(state.document.scheduleData.tasks)).toBe(JSON.stringify(original.scheduleData.tasks))
   })
 
   it('an unknown key is malformedRequest naming it, and nothing changes', () => {
@@ -250,7 +256,7 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     const api = apiOf(state, {}, { landDelayFixes: land })
     const held = state.document
 
-    const refusal = refusalOf(api.issueDelayFixes(api.readStamp(), ['no-such-key-803']))
+    const refusal = refusalOf(api.applyFixProposals(api.readStamp(), ['no-such-key-803']))
 
     expect(refusal['reason']).toBe('malformedRequest')
     expect(String(refusal['message'])).toContain('no-such-key-803')
@@ -263,7 +269,7 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     const api = apiOf(state)
     const held = state.document
 
-    const refusal = refusalOf(api.issueDelayFixes(api.readStamp(), fixKeys))
+    const refusal = refusalOf(api.applyFixProposals(api.readStamp(), fixKeys))
 
     expect(refusal['reason']).toBe('malformedRequest')
     expect(state.document).toBe(held)
@@ -272,10 +278,10 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
   it('a stale expectedStamp is staleStamp and the document is not changed', () => {
     const state = stateOf(ONE_PARENT())
     const api = apiOf(state)
-    const stale = { ...(api.readStamp() as Loose), lastEditedBy: 'somebody else, earlier' }
+    const stale = { ...(api.readStamp() as Loose), lastEditedBy: { type: 'agent', name: 'somebody else, earlier' } }
     const held = state.document
 
-    const refusal = refusalOf(api.issueDelayFixes(stale, []))
+    const refusal = refusalOf(api.applyFixProposals(stale, []))
 
     expect(refusal['reason']).toBe('staleStamp')
     expect(state.document).toBe(held)
@@ -284,12 +290,12 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
   it('with nothing to fix it is commandRefused and the document is not changed', () => {
     const state = stateOf(ONE_PARENT())
     const api = apiOf(state)
-    expect(api.issueDelayFixes(api.readStamp(), []).ok, 'premise: the first issue lands').toBe(true)
+    expect(api.applyFixProposals(api.readStamp(), []).isAccepted, 'premise: the first issue lands').toBe(true)
     const held = state.document
 
-    const refusal = refusalOf(api.issueDelayFixes(api.readStamp(), []))
+    const refusal = refusalOf(api.applyFixProposals(api.readStamp(), []))
 
-    expect(refusal['reason']).toBe('commandRefused')
+    expect(refusal['reason']).toBe('fixProposalsEmpty')
     expect(state.document).toBe(held)
   })
 })
@@ -299,38 +305,47 @@ describe('AM-3 readDocument parts -- the caller names what it reads', () => {
     const state = stateOf(ONE_PARENT())
 
     const document = apiOf(state).readDocument(false, [], ['tasks']) as unknown as Loose
-    const schedule = document['schedule'] as Loose
+    const schedule = document['scheduleData'] as Loose
 
     expect(Object.keys(schedule)).toEqual(expect.arrayContaining(['tasks', 'project']))
     expect(schedule['calendars']).toBeUndefined()
     expect(schedule['resources']).toBeUndefined()
     expect(document['documentSettings']).toBeUndefined()
     expect(document['documentStamp']).toEqual(state.document.documentStamp)
-    expect(document['schemaVersion']).toBe(TEMPLATE['schemaVersion'])
-    expect((schedule['tasks'] as readonly unknown[]).length).toBe(state.document.schedule.tasks.length)
+    expect(document['schemaVersionUtc']).toBe(TEMPLATE['schemaVersionUtc'])
+    expect((schedule['tasks'] as readonly unknown[]).length).toBe((state.document.scheduleData.tasks ?? []).length)
   })
 
   it('an empty parts list keeps everything', () => {
-    const state = stateOf(ONE_PARENT())
+    // Why: the beta writes no empty list (JDG-3616), so the bench holds one resource and one assignment for those groups to be there.
+    const bench = ONE_PARENT()
+    const state = stateOf({
+      ...bench,
+      scheduleData: {
+        ...bench.scheduleData,
+        resources: [{ uid: 50, name: 'cr-803 resource', type: 1, isCostResource: false }],
+        assignments: [{ uid: 51, taskUid: TASK_UID, resourceUid: 50 }],
+      },
+    } as Document)
 
     const document = apiOf(state).readDocument(false, [], []) as unknown as Loose
-    const schedule = document['schedule'] as Loose
+    const schedule = document['scheduleData'] as Loose
 
     expect(schedule['calendars']).toBeDefined()
     expect(schedule['resources']).toBeDefined()
     expect(schedule['assignments']).toBeDefined()
     expect(document['documentSettings']).toBeDefined()
-    expect(Object.keys(schedule).sort()).toEqual(Object.keys(state.document.schedule).sort())
+    expect(Object.keys(schedule).sort()).toEqual(Object.keys(state.document.scheduleData).sort())
   })
 })
 
 describe('AM-19 readDelayDiagnostics parts and limit -- the caller narrows the report', () => {
   it("parts ['findings'] with limit 2 keeps findings plus outcome, statusDate, unreliableCount; each list has at most 2", () => {
     const api = apiOf(stateOf(ONE_PARENT()))
-    const whole = api.readDelayDiagnostics([], 0)
+    const whole = api.readDelayDiagnosis([], 0)
     expect((whole['findings'] as readonly unknown[]).length, 'premise: the bench has findings').toBeGreaterThan(0)
 
-    const narrow = api.readDelayDiagnostics(['findings'], 2)
+    const narrow = api.readDelayDiagnosis(['findings'], 2)
 
     expect(Object.keys(narrow).sort()).toEqual(['findings', 'outcome', 'statusDate', 'unreliableCount'])
     for (const value of Object.values(narrow)) if (Array.isArray(value)) expect(value.length).toBeLessThanOrEqual(2)
@@ -341,8 +356,8 @@ describe('AM-19 readDelayDiagnostics parts and limit -- the caller narrows the r
 
   it('limit cuts every list of the whole report and 0 means no limit', () => {
     const api = apiOf(stateOf(ONE_PARENT()))
-    const whole = api.readDelayDiagnostics([], 0)
-    const cut = api.readDelayDiagnostics([], 1)
+    const whole = api.readDelayDiagnosis([], 0)
+    const cut = api.readDelayDiagnosis([], 1)
 
     for (const [key, value] of Object.entries(whole)) {
       if (!Array.isArray(value)) continue
@@ -355,23 +370,23 @@ describe('AV-2 createdUids -- the uids a write made, in order', () => {
   it('a write creating two tasks answers [hwm + 1, hwm + 2]', () => {
     const state = stateOf(ONE_PARENT())
     const api = apiOf(state)
-    const hwm = state.document.schedule.project.uidHighWaterMark as number
+    const hwm = state.document.scheduleData.highestIssuedUid as number
 
     const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: twoTasksCreated })
 
-    expect(outcome.ok).toBe(true)
-    if (outcome.ok) expect(outcome.createdUids).toEqual([hwm + 1, hwm + 2])
-    expect(state.document.schedule.project.uidHighWaterMark).toBe(hwm + 2)
+    expect(outcome.isAccepted).toBe(true)
+    if (outcome.isAccepted) expect(outcome.createdUids).toEqual([hwm + 1, hwm + 2])
+    expect(state.document.scheduleData.highestIssuedUid).toBe(hwm + 2)
   })
 
   it('a write that creates nothing answers an empty list', () => {
     const state = stateOf(ONE_PARENT())
     const api = apiOf(state)
-    const commands = [{ kind: 'setTaskName', taskUid: TASK_UID, name: 'renamed by cr-803' }]
+    const commands = [{ type: 'editTask', taskUid: TASK_UID, set: { name: 'renamed by cr-803' } }]
 
     const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands })
 
-    expect(outcome.ok).toBe(true)
-    if (outcome.ok) expect(outcome.createdUids).toEqual([])
+    expect(outcome.isAccepted).toBe(true)
+    if (outcome.isAccepted) expect(outcome.createdUids).toEqual([])
   })
 })

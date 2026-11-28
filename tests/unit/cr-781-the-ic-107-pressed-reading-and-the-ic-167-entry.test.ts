@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { appHeaderItemsFromDocument } from '../../src/adapter/screen-renderer/app-header-items'
 import { delayDiagnosticsReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import { OPENED_DELAY_DIAGNOSTICS_REPORT, type ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { NO_ROW_CHECKED, emptyScreenSession, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable } from '../contract/spec-table'
@@ -62,7 +62,7 @@ const READINGS: ScreenViewReadings = {
 }
 
 const headerWith = (readings: Partial<ScreenViewReadings>) =>
-  appHeaderItemsFromDocument(templateDocument().schedule, SETTINGS, sessionIn('en'), { ...READINGS, ...readings }).commands
+  appHeaderItemsFromDocument(templateDocument().scheduleData, SETTINGS, sessionIn('en'), { ...READINGS, ...readings }).commands
 
 const pressedIc107 = (readings: Partial<ScreenViewReadings>): boolean | undefined => headerWith(readings).find((one) => one.icon === 'IC-107')?.isPressed
 
@@ -136,8 +136,9 @@ const SCHEDULE = {
   project: { minutesPerDay: null },
   resources: [],
   assignments: [],
-} as unknown as Schedule
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+} as unknown as ScheduleData
+// Why: the beta table window holds its checks, filters and sort flat (TaskTableWindow, CR-851).
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
 
 const viewIn = (language: Language) =>
   delayDiagnosticsReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, REPORT, SCHEDULE, {

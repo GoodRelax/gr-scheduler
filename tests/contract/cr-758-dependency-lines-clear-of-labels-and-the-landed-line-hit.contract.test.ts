@@ -10,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { answersAtPointer, grabSizesOf, pointerWalkOf } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { arrowHeadOf, geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -224,129 +224,63 @@ const BASE_DAY = Date.UTC(2026, 2, 1)
 const dateOf = (n: number, close: boolean): string =>
   `${new Date(BASE_DAY + n * 86400000).toISOString().slice(0, 10)}T${close ? '17' : '00'}:00:00`
 
+// Why: beta leaves a null value out (JDG-3309), drops ordinal and an empty list, and writes no carry (MAPPING R1, R9).
 const EVERY_DAY_WORKED = {
   uid: 1,
   name: 'every day worked',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
-  weekDays: [1, 2, 3, 4, 5, 6, 7].map((ordinal) => ({
-    ordinal,
-    dayType: ordinal,
-    dayWorking: true,
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
-  })),
-  exceptions: [],
+  weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: true })),
 }
 
-const taskOf = (wish: TaskWish): Task =>
-  ({
+const THEME = { type: 'theme' } as const
+
+// Why: an alpha TaskVisual of nulls is the theme fill and line, 1 px; a milestone takes the diamond, a bar its shape
+// (MAPPING /$defs/TaskVisual; endpointSpan is the beta dumbbell).
+const styleOf = (wish: TaskWish): Loose => {
+  const shape = wish.shapeKind === 'endpointSpan' ? 'dumbbell' : (wish.shapeKind ?? 'rectangle')
+  return {
+    ...(wish.milestone === true ? { milestoneShape: 'diamond' } : { taskShape: shape }),
+    fill: { color: THEME, opacityPercent: 100 },
+    stroke: { color: THEME, opacityPercent: 100, widthPx: 1 },
+  }
+}
+
+const taskOf = (wish: TaskWish): Task => {
+  const links = (wish.preds ?? []).map(([predecessorUid, linkType]) => ({ predecessorUid, type: linkType }))
+  return {
     uid: wish.uid,
-    parentTaskUid: null,
-    wbsOrder: null,
     name: wish.name ?? `t${wish.uid}`,
     start: dateOf(wish.start, false),
     finish: wish.milestone === true ? dateOf(wish.start, false) : dateOf(wish.finish, true),
-    milestone: wish.milestone === true ? true : null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
+    ...(wish.milestone === true ? { milestone: true } : {}),
     actualStart: dateOf(wish.start, false),
-    stop: null,
     actualFinish: wish.milestone === true ? dateOf(wish.start, false) : dateOf(wish.finish, true),
-    resume: null,
-    resumeValid: null,
     percentComplete: wish.percent ?? 100,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: (wish.preds ?? []).map(([predecessorUid, linkType]) => ({
-      predecessorUid,
-      linkType,
-      linkLag: null,
-      lagFormat: null,
-      carry: {},
-      carryElements: [],
-    })),
-    carry: {},
-    carryElements: [],
-  }) as unknown as Task
+    grs: { style: styleOf(wish), taskGroupId: wish.group },
+    ...(links.length === 0 ? {} : { predecessorLinks: links }),
+  } as unknown as Task
+}
 
-const scheduleOf = (wish: SceneWish): Schedule => {
+const scheduleOf = (wish: SceneWish): ScheduleData => {
   const assigned = wish.tasks.filter((one) => one.assigned !== undefined)
   return {
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    highestIssuedUid: 1000,
+    mspdiImportCount: 0,
     project: {
-      id: null,
-      name: null,
-      title: null,
-      subject: null,
-      category: null,
-      company: null,
-      manager: null,
-      author: null,
-      creationDate: null,
-      revision: null,
       startDate: dateOf(0, false),
-      statusDate: null,
-      minutesPerDay: null,
-      minutesPerWeek: null,
-      daysPerMonth: null,
-      weekStartDay: null,
       calendarUid: EVERY_DAY_WORKED.uid,
-      defaultStartTime: null,
-      defaultFinishTime: null,
-      themeHue: 214,
-      uidHighWaterMark: 1000,
-      importSequence: 0,
-      carry: {},
-      carryElements: [],
     },
     calendars: [EVERY_DAY_WORKED],
     tasks: wish.tasks.map(taskOf),
-    resources: assigned.map((one, index) => ({
-      uid: 500 + index,
-      name: one.assigned,
-      resourceKind: 1,
-      isCostResource: false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
-    })),
-    assignments: assigned.map((one, index) => ({
-      uid: 600 + index,
-      taskUid: one.uid,
-      resourceUid: 500 + index,
-      carry: {},
-      carryElements: [],
-    })),
-    taskGroups: wish.groups.map((id, order) => ({
-      id,
-      parentId: null,
-      name: id,
-      derivedFromTaskUid: null,
-      order,
-      treeState: 'auto',
-      editPermission: null,
-      color: null,
-      minHeightPx: null,
-    })),
-    taskGroupMembers: wish.tasks.map((one) => ({ taskUid: one.uid, taskGroupId: one.group })),
-    taskVisuals: wish.tasks.map((one) => ({
-      taskUid: one.uid,
-      shapeKind: one.shapeKind ?? (one.milestone === true ? 'milestone' : 'rectangle'),
-      milestoneGlyph: null,
-      fillColor: null,
-      strokeColor: null,
-      strokeWidthPx: null,
-    })),
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  } as unknown as Schedule
+    ...(assigned.length === 0
+      ? {}
+      : {
+          resources: assigned.map((one, index) => ({ uid: 500 + index, name: one.assigned, type: 1, isCostResource: false })),
+          assignments: assigned.map((one, index) => ({ uid: 600 + index, taskUid: one.uid, resourceUid: 500 + index })),
+        }),
+    taskGroups: wish.groups.map((id, order) => ({ id, name: id, siblingIndex: order, style: { color: THEME } })),
+  } as unknown as ScheduleData
 }
 
 const settingsOf = (over: Loose = {}): DocumentSettings => {
@@ -365,16 +299,25 @@ const settingsOf = (over: Loose = {}): DocumentSettings => {
   return out as unknown as DocumentSettings
 }
 
+// Why: the beta keys of the alpha zoomX 8 (3.75 x 8, MAPPING zoomX), scrollDate (a fixed place on the first group),
+// stackDirection down, the three label switches and the display scale percent (/ 100).
+const DAY_WIDTH_PX_PER_ZOOM = 3.75
 const sceneOf = (wish: SceneWish): Scene => {
   const displayScale = wish.displayScale ?? 100
   const settings = settingsOf({
-    zoomX: 8,
-    scrollDate: dateOf(wish.scrollDay ?? -3, false),
-    stackDirection: 'down',
-    isProgressMarkerVisible: true,
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-    displayScale,
+    dayWidthPx: DAY_WIDTH_PX_PER_ZOOM * 8,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: dateOf(wish.scrollDay ?? -3, false).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: wish.groups[0],
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    'scheduleCanvasElements.isProgressStatusMarkVisible': true,
+    'scheduleCanvasElements.isAssigneeLabelVisible': true,
+    'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
+    displayScaleRatio: displayScale / 100,
     ...(wish.settings ?? {}),
   })
   const schedule = scheduleOf(wish)
@@ -386,7 +329,7 @@ const sceneOf = (wish: SceneWish): Scene => {
   const typedLayout = layout as unknown as { readonly placements: readonly Placed[]; readonly taskGroups: readonly GroupPlaced[] }
   return {
     geometry,
-    ratio: displayRatioAt(displayScale),
+    ratio: displayRatioAt(displayScale / 100),
     area: (regions as unknown as { readonly taskGroupArea: Rect }).taskGroupArea,
     lines,
     drawn,
@@ -501,8 +444,8 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
   const plainTask = taskOf({ uid: 1, group: 'g', start: 0, finish: 5 })
 
   it.each(SCALES)('display scale %i: LP-1 / LP-2 / LP-5 / LP-7 put the marker left S-584 (drawn) off the bar edge', (scale) => {
-    const drawnSettings = drawnSettingsOf(settingsOf({ displayScale: scale }))
-    const ratio = displayRatioAt(scale)
+    const drawnSettings = drawnSettingsOf(settingsOf({ displayScaleRatio: scale / 100 }))
+    const ratio = displayRatioAt(scale / 100)
     const gap = T201('S-584') * ratio
     const diameter = T201('S-22') * ratio
     const labelGap = T201('S-32') * ratio
@@ -523,7 +466,7 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
     expect(lp2.markerLeft, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap, 6)
     expect(lp2.nameX, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap + diameter + labelGap, 6)
 
-    for (const shapeKind of ['arrow', 'endpointSpan'] as const) {
+    for (const shapeKind of ['arrow', 'dumbbell'] as const) {
       for (const reference of [wide, narrow]) {
         const lp5 = labelLayoutOf(shapeKind, reference, 400, diameter, true, reference.x + reference.width, drawnSettings)
         expect(lp5.markerLeft, `${shapeKind} width ${reference.width}: ${LP('LP-5')}`).toBeCloseTo(reference.x + gap, 6)
@@ -536,8 +479,8 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
   })
 
   it.each(SCALES)(`display scale %i: the T-273 fits sum includes S-584 (${lineHolding(FITS_NOTE_TOKENS)})`, (scale) => {
-    const drawnSettings = drawnSettingsOf(settingsOf({ displayScale: scale }))
-    const ratio = displayRatioAt(scale)
+    const drawnSettings = drawnSettingsOf(settingsOf({ displayScaleRatio: scale / 100 }))
+    const ratio = displayRatioAt(scale / 100)
     const gap = T201('S-584') * ratio
     const diameter = T201('S-22') * ratio
     const labelGap = T201('S-32') * ratio
@@ -763,7 +706,7 @@ const SAMPLE_TASKS: readonly TaskWish[] = [
 ]
 
 // Why: half the default zoom keeps every task on screen at display scale 200 (EL-3 throughout).
-const SAMPLE_SETTINGS: Loose = { zoomX: 4 }
+const SAMPLE_SETTINGS: Loose = { dayWidthPx: DAY_WIDTH_PX_PER_ZOOM * 4 }
 
 interface Overlap {
   readonly line: string

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { ScreenView, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 
@@ -66,13 +66,10 @@ const linesOf = (wish: Wish, language: 'ja' | 'en' = 'ja'): readonly string[] =>
     resources: names.map((name, index) => ({
       uid: 10 + index,
       name,
-      resourceKind: 1,
+      type: 1,
       isCostResource: false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
     })),
-    assignments: names.map((_name, index) => ({ uid: 100 + index, taskUid: 1, resourceUid: 10 + index, carry: {}, carryElements: [] })),
+    assignments: names.map((_name, index) => ({ uid: 100 + index, taskUid: 1, resourceUid: 10 + index })),
   } as unknown as Schedule
   const shown = { frame: { scrollbars: [] } } as unknown as Omit<ScreenView, 'tooltips'>
   const tip = tooltipsFromScreenView(shown, SETTINGS, sessionIn(language), readingsOn(1), schedule).find(
@@ -137,11 +134,11 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
   })
 
   it('TL-8 an empty percent gives no percent line', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: null } }).some((one) => one.startsWith('進捗'))).toBe(false)
+    expect(linesOf({ task: { ...STARTED, percentComplete: undefined } }).some((one) => one.startsWith('進捗'))).toBe(false)
   })
 
   it('TL-6 / TL-8 a task not started tells neither actual nor percent', () => {
-    const lines = linesOf({ task: { ...STARTED, actualStart: null, percentComplete: 30 } })
+    const lines = linesOf({ task: { ...STARTED, actualStart: undefined, percentComplete: 30 } })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
     expect(lines.some((one) => one.startsWith('進捗'))).toBe(false)
   })
@@ -184,7 +181,7 @@ describe('DFC-1356: a milestone tells one day for its plan and one for its actua
   })
 
   it('TL-6 an unstarted milestone has no actual line', () => {
-    const lines = linesOf({ task: { ...MILESTONE, actualStart: null, percentComplete: null } })
+    const lines = linesOf({ task: { ...MILESTONE, actualStart: undefined, percentComplete: undefined } })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
   })
 })

@@ -54,36 +54,36 @@ const REF_B_DATE = april(27, '00:00:00')
 
 const minutesOf = (text: string): number => Date.parse(`${text.slice(0, 16)}:00Z`) / MS_PER_MINUTE
 
+// Why: a beta free point is the anchor date and task group, its null band fraction 50 percent (MAPPING.md anchorBandFraction).
+const freePoint = (dateTime: string, taskGroupId: string): Record<string, unknown> => ({
+  leaderTarget: { type: 'freePoint', dateTime, taskGroupId, taskGroupTopOffsetPercent: 50 },
+})
+
+// Why: a beta snapped leaderTarget stores no date of its own (ET-22 LeaderTarget: a task or highlight box target has no
+// dateTime), so the stale copy the alpha box held beside its snap target has no place in beta; STALE stays a free date only.
 const snapped = (tip: Record<string, unknown>, highlight: Record<string, unknown> = {}): Document =>
   documentWith(
     [
-      commentRow({ anchorDate: STALE, ...tip }),
-      commentRow({ id: REF_A, anchorDate: REF_A_DATE, anchorTaskGroupId: groupOf(SECOND_BAR_UID) }),
-      commentRow({ id: REF_B, anchorDate: REF_B_DATE, anchorTaskGroupId: groupOf(SECOND_BAR_UID) }),
+      commentRow({ ...tip }),
+      commentRow({ id: REF_A, ...freePoint(REF_A_DATE, groupOf(SECOND_BAR_UID)) }),
+      commentRow({ id: REF_B, ...freePoint(REF_B_DATE, groupOf(SECOND_BAR_UID)) }),
     ],
     [highlightRow(highlight)],
   )
 
+// Why: plannedBar is planBar and milestone is milestoneMark in beta (RN-113, RN-117).
 const toBar = (point: string): Record<string, unknown> => ({
-  anchorTaskGroupId: groupOf(SECOND_BAR_UID),
-  anchorTaskUid: SECOND_BAR_UID,
-  anchorTaskFigure: 'plannedBar',
-  anchorSnapPoint: point,
+  leaderTarget: { type: 'task', taskUid: SECOND_BAR_UID, snapPart: 'planBar', snapPoint: point },
 })
 const toMilestone = (point: string): Record<string, unknown> => ({
-  anchorTaskGroupId: groupOf(MILESTONE_UID),
-  anchorTaskUid: MILESTONE_UID,
-  anchorTaskFigure: 'milestone',
-  anchorSnapPoint: point,
+  leaderTarget: { type: 'task', taskUid: MILESTONE_UID, snapPart: 'milestoneMark', snapPoint: point },
 })
 const toHighlight = (point: string): Record<string, unknown> => ({
-  anchorTaskGroupId: groupOf(MILESTONE_UID),
-  anchorHighlightBoxId: HIGHLIGHT_ID,
-  anchorSnapPoint: point,
+  leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: point },
 })
 
 const searched = (document: Document): string => {
-  const row = searchRowsOf(document.schedule, '').commentBoxRows.find((one) => one.commentBoxId === COMMENT_ID)
+  const row = searchRowsOf(document.scheduleData, '').commentBoxRows.find((one) => one.commentBoxId === COMMENT_ID)
   if (row === undefined) throw new Error('premise: the comment box has a search row')
   if (row.anchorDate === null || row.anchorDate === undefined) throw new Error('premise: the search row has a date')
   return row.anchorDate
@@ -108,23 +108,22 @@ const expectSearchedWhereDrawn = (document: Document): void => {
 
 // Why: FR-019 defines the snapped date as the one the delete command writes back to the free point (CM-7, CM-53).
 const freedOf = (document: Document, deletion: Record<string, unknown>): string => {
-  const box = accepted(run(document, deletion)).schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
-  if (box?.anchorDate === null || box?.anchorDate === undefined) throw new Error('premise: the delete wrote a free date')
-  return box.anchorDate
+  const target = accepted(run(document, deletion)).scheduleData.commentBoxes?.find((one) => one.id === COMMENT_ID)?.leaderTarget
+  if (target?.type !== 'freePoint') throw new Error('premise: the delete wrote a free date')
+  return target.dateTime
 }
-const DELETE_BAR = { kind: 'deleteTask', taskUid: SECOND_BAR_UID }
-const DELETE_MILESTONE = { kind: 'deleteTask', taskUid: MILESTONE_UID }
-const DELETE_HIGHLIGHT = { kind: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID }
+const DELETE_BAR = { type: 'deleteTask', taskUid: SECOND_BAR_UID }
+const DELETE_MILESTONE = { type: 'deleteTask', taskUid: MILESTONE_UID }
+const DELETE_HIGHLIGHT = { type: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID }
 
 const tipXOf = (document: Document): number => tipOf(stage(document).loop, COMMENT_ID).x
 
 const movedBar = (document: Document): Document =>
   accepted(
     run(document, {
-      kind: 'setTaskPlanDates',
+      type: 'editTask',
       taskUid: SECOND_BAR_UID,
-      start: april(16 + SHIFT_DAYS, '00:00:00'),
-      finish: april(20 + SHIFT_DAYS, '17:00:00'),
+      set: { start: april(16 + SHIFT_DAYS, '00:00:00'), finish: april(20 + SHIFT_DAYS, '17:00:00') },
     }),
   )
 
@@ -136,9 +135,11 @@ const jumpOf = (document: Document): unknown => {
     string,
     unknown
   > | null
-  return write === null ? null : { scrollDate: write['scrollDate'], scrollDateFraction: write['scrollDateFraction'] }
+  // Why: the beta scroll write is editDocumentSettings set scrollPosition (RN-074, RN-075).
+  const place = ((write?.['set'] as Record<string, unknown> | undefined)?.['scrollPosition'] ?? null) as Record<string, unknown> | null
+  return place === null ? null : { leftEdgeDay: place['leftEdgeDay'], leftEdgeDayOffsetPercent: place['leftEdgeDayOffsetPercent'] }
 }
-const freeAt = (date: string): Document => snapped({ anchorDate: date, anchorTaskGroupId: groupOf(SECOND_BAR_UID) })
+const freeAt = (date: string): Document => snapped(freePoint(date, groupOf(SECOND_BAR_UID)))
 
 describe('DFC-2968 premise -- the spec still says what these cases check', () => {
   it('FR-019 names the shown date and says SQ-9 and SJ-6 read it', () => {
@@ -190,8 +191,8 @@ describe(`SQ-9 after the target moved -- ${FR_019_FOLLOWS}`, () => {
   it.each(['topLeftCorner', 'rightMiddle'])('moving the snapped task a week moves the searched date by that week (%s)', (point) => {
     const before = snapped(toBar(point))
     const after = movedBar(before)
-    const box = after.schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
-    expect(box?.anchorDate, 'premise: the move does not rewrite the stored copy').toBe(STALE)
+    const box = after.scheduleData.commentBoxes?.find((one) => one.id === COMMENT_ID)
+    expect(box?.leaderTarget, 'premise: the move does not rewrite the stored copy').toEqual(toBar(point)['leaderTarget'])
     expect(minutesOf(searched(after)) - minutesOf(searched(before))).toBe(SHIFT_DAYS * MINUTES_PER_DAY)
     expect(minutesOf(searched(after))).toBe(minutesOf(freedOf(after, DELETE_BAR)))
     const pxPerMinute = 1 / drawnMinutesOf(before).minutesPerPx
@@ -205,13 +206,13 @@ describe(`SQ-9 after the target moved -- ${FR_019_FOLLOWS}`, () => {
     const before = snapped(toHighlight('rightMiddle'))
     const after = accepted(
       run(before, {
-        kind: 'setHighlightBoxRange',
+        type: 'editHighlightBox',
         highlightBoxId: HIGHLIGHT_ID,
-        range: {
-          start: april(18, '00:00:00'),
-          finish: april(21, '23:59:00'),
-          topTaskGroupId: groupOf(MILESTONE_UID),
-          bottomTaskGroupId: groupOf(SECOND_BAR_UID),
+        set: {
+          firstDay: april(18, '00:00:00').slice(0, 10),
+          lastDay: april(21, '23:59:00').slice(0, 10),
+          firstTaskGroupId: groupOf(MILESTONE_UID),
+          lastTaskGroupId: groupOf(SECOND_BAR_UID),
         },
       }),
     )

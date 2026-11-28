@@ -8,10 +8,33 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/json-codec'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
-import { taskGroupDocument, SCREEN, type TaskGroupSeed } from '../unit/cr-541-stage'
+import { taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
 import { bare, bareAll, specTable, unbroken } from './spec-table'
 
-type TreeState = 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
+// Trap: the alpha tree states (auto, collapsed, expanded, temporarilyExpanded, hidden) this file is written in are
+// retired for beta's showMode (RN-099, JDG-3662 .. JDG-3664); the cases keep the alpha states they assert, read
+// against the beta showMode, and the task groups they build carry the showMode the converter gives each state
+// (RN-105, RN-106, RN-109, RN-120).
+type TreeState = string
+
+interface TreeSeed {
+  readonly id: string
+  readonly parentId: string | null
+  readonly treeState?: TreeState
+}
+
+// Why: alpha hidden is beta hidden; a collapsed parent makes its child hiddenUntilZoomIn, an expanded or
+// temporarilyExpanded parent makes it shown; everything else is automatic.
+const showModeOf = (seed: TreeSeed, seeds: readonly TreeSeed[]): 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn' => {
+  if (seed.treeState === 'hidden') return 'hidden'
+  const parent = seeds.find((one) => one.id === seed.parentId)?.treeState
+  if (parent === 'collapsed') return 'hiddenUntilZoomIn'
+  if (parent === 'expanded' || parent === 'temporarilyExpanded') return 'shown'
+  return 'automatic'
+}
+
+const betaSeeds = (seeds: readonly TreeSeed[]) =>
+  seeds.map((one) => ({ id: one.id, parentId: one.parentId, showMode: showModeOf(one, seeds) }))
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -112,7 +135,14 @@ function stage(document: Record<string, unknown>): Stage {
     loop.receiveInput(input as never)
     run()
   }
-  const groups = (): Group[] => (loop.document().schedule as unknown as { taskGroups: Group[] }).taskGroups
+  // Why: the case reads a task group as alpha did: its parent (beta parentTaskGroupId, RN-063) and its state (beta
+  // showMode, read as its default automatic when absent).
+  const groups = (): Group[] =>
+    (loop.document().scheduleData.taskGroups ?? []).map((one) => ({
+      id: one.id,
+      parentId: one.parentTaskGroupId ?? null,
+      treeState: one.showMode ?? 'automatic',
+    }))
   return {
     loop,
     press: (surfaceName, entry, taskGroupId) => {
@@ -132,8 +162,8 @@ function stage(document: Record<string, unknown>): Stage {
     drawn: () => (loop.current()?.layout.taskGroups ?? []).map((one) => one.taskGroupId),
     groups,
     stateOf: (id) => groups().find((one) => one.id === id)?.treeState,
-    zoomY: () => loop.document().documentSettings.zoomY,
-    drawnZoomY: () => loop.current()?.settingsMeasuredWith.zoomY,
+    zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
+    drawnZoomY: () => loop.current()?.settingsMeasuredWith.verticalZoom?.ratio,
   }
 }
 
@@ -152,7 +182,7 @@ const Q = 'a6080000-0000-4000-8000-000000000005'
 const QK = 'a6080000-0000-4000-8000-000000000006'
 
 function droppedTierDocument(pressedParent: TreeState = 'auto'): Record<string, unknown> {
-  const rows: TaskGroupSeed[] = [
+  const rows: TreeSeed[] = [
     { id: R, parentId: null },
     { id: P, parentId: R, treeState: pressedParent },
     { id: K1, parentId: P },
@@ -160,7 +190,8 @@ function droppedTierDocument(pressedParent: TreeState = 'auto'): Record<string, 
     { id: Q, parentId: R },
     { id: QK, parentId: Q },
   ]
-  return taskGroupDocument(rows, { zoomY: ZOOM_DEPTH_TWO, scrollTaskGroupId: R })
+  // Why: zoomY is verticalZoom.ratio (RN-104); taskGroupDocument scrolls to its first task group, R.
+  return taskGroupDocument(betaSeeds(rows), { verticalZoom: { ratio: ZOOM_DEPTH_TWO } })
 }
 
 describe('CR-608 -- the manuscript still says what these cases read', () => {
@@ -219,15 +250,15 @@ describe(`CR-608 tests 2 and 3 -- ${HF_14_ONE_PARENT}`, () => {
 
   const documentWith = (pressed: TreeState) =>
     taskGroupDocument(
-      [
+      betaSeeds([
         { id: A, parentId: null, treeState: 'expanded' },
         { id: B, parentId: A, treeState: 'temporarilyExpanded' },
         { id: PP, parentId: B, treeState: pressed },
         { id: PK, parentId: PP },
         { id: X, parentId: null, treeState: 'collapsed' },
         { id: XK, parentId: X },
-      ],
-      { zoomY: 1, scrollTaskGroupId: A },
+      ]),
+      { verticalZoom: { ratio: 1 } },
     )
 
   const cases: readonly [TreeState, TreeState][] = [
@@ -308,9 +339,9 @@ describe('CR-608 test 8 -- the added task group is saved temporarilyExpanded, an
     const reopened = documentFromJson(jsonFromDocument(built.loop.document()))
     expect(reopened.ok).toBe(true)
     if (!reopened.ok) return
-    const groups = (reopened.document.schedule as unknown as { taskGroups: Group[] }).taskGroups
-    expect(groups.find((one) => one.id === added)?.treeState, HF_14_STANDS).toBe('temporarilyExpanded')
-    expect(groups.find((one) => one.id === P)?.treeState, HF_14_STANDS).toBe('temporarilyExpanded')
+    const groups = reopened.document.scheduleData.taskGroups ?? []
+    expect(groups.find((one) => one.id === added)?.showMode, HF_14_STANDS).toBe('temporarilyExpanded')
+    expect(groups.find((one) => one.id === P)?.showMode, HF_14_STANDS).toBe('temporarilyExpanded')
 
     const again = stage(reopened.document as unknown as Record<string, unknown>)
     expect(again.drawn(), HF_14_DRAWS).toEqual(expect.arrayContaining([P, K1, K2, added]))

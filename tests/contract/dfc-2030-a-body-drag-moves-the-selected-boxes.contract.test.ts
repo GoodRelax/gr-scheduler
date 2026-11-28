@@ -13,8 +13,8 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { TaskGroupPlacement } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -54,8 +54,9 @@ const rowId = (index: number): string => TASK_GROUPS[index] as string
 
 const SEL = 1
 const OUT = 2
-const HIGHLIGHT_ID = 'dfc-2030-highlight'
-const COMMENT_ID = 'dfc-2030-comment'
+// Why: a beta box id is a UUID (beta $defs/Uuid).
+const HIGHLIGHT_ID = '20300000-0000-4000-8000-0000000000a1'
+const COMMENT_ID = '20300000-0000-4000-8000-0000000000a2'
 
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 
@@ -68,29 +69,16 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const task = (uid: number, name: string, start: string, finish: string): Task =>
+const task = (uid: number, name: string, start: string, finish: string, taskGroupId: string): Task =>
   ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }) as unknown as Task
 
 interface Layout {
@@ -101,71 +89,60 @@ interface Layout {
 // Why: SEL on task group 1 and OUT on task group 4 start on a Monday; OUT runs long so the opening Fit (OP-10) keeps the boxes in view.
 function fixtureDocument(at: Layout): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const { project, tasks: _tasks, resources: _resources, assignments: _assignments, taskGroups: _taskGroups, ...scheduleData } =
+    template['scheduleData'] as Record<string, unknown>
+  const { statusDate: _statusDate, ...undated } = project as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
-      calendars: schedule['calendars'],
-      tasks: [task(SEL, 'Selected', '2026-04-06T08:00:00', '2026-04-10T17:00:00'),
-        task(OUT, 'Outside', '2026-04-06T08:00:00', '2026-06-26T17:00:00'),
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...(template['documentSettings'] as Record<string, unknown>),
+      // Why: the beta day width is 3.75 px (S-525's default) times the alpha zoomX.
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
+    },
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 100,
+      project: undated,
+      tasks: [task(SEL, 'Selected', '2026-04-06T08:00:00', '2026-04-10T17:00:00', rowId(1)),
+        task(OUT, 'Outside', '2026-04-06T08:00:00', '2026-06-26T17:00:00', rowId(4)),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: TASK_GROUPS.map((id, order) => ({
         id,
-        parentId: null,
         name: `row ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [
-        { taskUid: SEL, taskGroupId: rowId(1) },
-        { taskUid: OUT, taskGroupId: rowId(4) },
-      ],
-      taskVisuals: [],
-      commentBoxes: [
-        {
-          id: COMMENT_ID,
-          leaderShapeKind: null,
-          text: 'a note',
-          anchorDate: '2026-05-04',
-          anchorTaskGroupId: rowId(at.commentTaskGroup),
-          bodyOffsetPx: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-          fillColor: null,
-          fillTransparencyPercent: null,
-          textColor: null,
-        },
-      ],
       highlightBoxes: [
         {
           id: HIGHLIGHT_ID,
-          start: '2026-04-20T08:00:00',
-          finish: '2026-04-24T17:00:00',
-          topTaskGroupId: rowId(at.highlightTaskGroups[0]),
-          bottomTaskGroupId: rowId(at.highlightTaskGroups[1]),
-          strokeColor: null,
-          cornerRadiusPx: null,
-          strokeWidthPx: null,
-          fillColor: null,
-          fillTransparencyPercent: null,
+          style: { fill: { color: { type: 'theme' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, widthPx: 1 } },
+          firstDay: '2026-04-20',
+          lastDay: '2026-04-24',
+          firstTaskGroupId: rowId(at.highlightTaskGroups[0]),
+          lastTaskGroupId: rowId(at.highlightTaskGroups[1]),
         },
       ],
-      taskOrigins: [],
-      baselineTasks: [],
+      commentBoxes: [
+        {
+          id: COMMENT_ID,
+          text: 'a note',
+          style: {
+            fill: { color: { type: 'theme' }, opacityPercent: 100 },
+            stroke: { color: { type: 'theme' }, widthPx: 1 },
+            font: { color: { type: 'theme' }, sizePx: 10 },
+          },
+          leaderTarget: {
+            type: 'freePoint',
+            dateTime: '2026-05-04T00:00:00',
+            taskGroupId: rowId(at.commentTaskGroup),
+            taskGroupTopOffsetPercent: 50,
+          },
+          bodyOffsetPx: { dx: 0, dy: 0 },
+        },
+      ],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -290,30 +267,33 @@ interface Seen {
 const day = (value: string | null | undefined): string => (value ?? '').slice(0, 10)
 
 function seen(built: Bench): Seen {
-  const schedule = built.loop.document().schedule
-  const rowOf = (uid: number): number =>
-    TASK_GROUPS.indexOf(schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId ?? '')
+  const schedule = built.loop.document().scheduleData
+  const tasks = schedule.tasks ?? []
+  const highlightBoxes = schedule.highlightBoxes ?? []
+  const commentBoxes = schedule.commentBoxes ?? []
+  const rowOf = (uid: number): number => TASK_GROUPS.indexOf(tasks.find((one) => one.uid === uid)?.grs.taskGroupId ?? '')
   const taskOf = (uid: number): Task => {
-    const found = schedule.tasks.find((one) => one.uid === uid)
+    const found = tasks.find((one) => one.uid === uid)
     if (found === undefined) throw new Error(`no Task ${uid}`)
     return found
   }
-  const box = schedule.highlightBoxes.find((one) => one.id === HIGHLIGHT_ID)
-  const note = schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
+  const box = highlightBoxes.find((one) => one.id === HIGHLIGHT_ID)
+  const note = commentBoxes.find((one) => one.id === COMMENT_ID)
+  const tip = note?.leaderTarget.type === 'freePoint' ? note.leaderTarget : null
   return {
     selStart: day(taskOf(SEL).start),
     selTaskGroup: rowOf(SEL),
     outStart: day(taskOf(OUT).start),
     outTaskGroup: rowOf(OUT),
     highlight: {
-      start: day(box?.start),
-      end: day(box?.finish),
-      top: TASK_GROUPS.indexOf(box?.topTaskGroupId ?? ''),
-      bottom: TASK_GROUPS.indexOf(box?.bottomTaskGroupId ?? ''),
+      start: day(box?.firstDay),
+      end: day(box?.lastDay),
+      top: TASK_GROUPS.indexOf(box?.firstTaskGroupId ?? ''),
+      bottom: TASK_GROUPS.indexOf(box?.lastTaskGroupId ?? ''),
     },
-    comment: { date: day(note?.anchorDate), row: TASK_GROUPS.indexOf(note?.anchorTaskGroupId ?? '') },
-    taskCount: schedule.tasks.length,
-    boxCount: schedule.highlightBoxes.length + schedule.commentBoxes.length,
+    comment: { date: day(tip?.dateTime), row: TASK_GROUPS.indexOf(tip?.taskGroupId ?? '') },
+    taskCount: tasks.length,
+    boxCount: highlightBoxes.length + commentBoxes.length,
   }
 }
 

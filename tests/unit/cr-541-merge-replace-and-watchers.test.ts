@@ -15,6 +15,10 @@ import {
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { REQUIREMENTS, taskGroupDocument } from './cr-541-stage'
 
+// Spec: S-75
+// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
+
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 const Q29 = '⭐ 同じ id のタスクグループ（`TaskGroup`）または注記が両側にあり、中身が違うときは、現在の文書の中身を保ち、取り込み元の違いを捨てること（MUST）'
@@ -44,17 +48,28 @@ const documentWith = (label: string, note: string, settings: Record<string, unkn
     taskGroups: [
       {
         id: 'shared-task-group',
-        parentId: null,
         name: label,
-        derivedFromTaskUid: null,
-        order: 0,
-        treeState: 'auto', editPermission: null,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: 0,
+        style: { color: { type: 'theme' } },
       },
     ],
     commentBoxes: [
-      { id: 'shared-note', leaderShapeKind: null, text: note, anchorDate: '2026-04-08', anchorTaskGroupId: 'shared-task-group', bodyOffsetPx: null },
+      {
+        id: 'shared-note',
+        text: note,
+        style: {
+          fill: { color: { type: 'theme' }, opacityPercent: 100 },
+          stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+          font: { color: { type: 'theme' }, sizePx: 10 },
+        },
+        leaderTarget: {
+          type: 'freePoint',
+          dateTime: '2026-04-08T00:00:00',
+          taskGroupId: 'shared-task-group',
+          taskGroupTopOffsetPercent: 50,
+        },
+        bodyOffsetPx: { dx: 0, dy: 0 },
+      },
     ],
   }) as unknown as Document
 
@@ -76,16 +91,29 @@ describe('MG-12 -- a merge keeps the current content of a shared id', () => {
   it(Q29, () => {
     const outcome = importDocument(requestOf({}))
     if (!outcome.ok) throw new Error(`premise: the merge is accepted, was ${JSON.stringify(outcome.refusal)}`)
-    const taskGroups = outcome.document.schedule.taskGroups.filter((one) => one.id === 'shared-task-group')
+    const taskGroups = (outcome.document.scheduleData.taskGroups ?? []).filter((one) => one.id === 'shared-task-group')
     expect(taskGroups.map((one) => one.name), 'the task group of the shared id keeps the current label').toEqual(['current label'])
-    const notes = outcome.document.schedule.commentBoxes.filter((one) => one.id === 'shared-note')
+    const notes = (outcome.document.scheduleData.commentBoxes ?? []).filter((one) => one.id === 'shared-note')
     expect(notes.map((one) => one.text), 'the note of the shared id keeps the current text').toEqual(['current note'])
   })
 })
 
 describe('OP-6 -- an MSPDI read by replace puts every setting to its default', () => {
   it(Q30, () => {
-    const moved = { zoomX: 7, zoomY: 0.5, scrollDate: '2026-06-01', displayScale: 125, isDependencyVisible: false }
+    // Why: every item away from its default; the alpha zoomY 0.5 (a group level of detail) is a chosen shown depth now (JDG-3293).
+    const moved = {
+      dayWidthPx: 7 * DAY_WIDTH_AT_ZOOM_ONE,
+      verticalZoom: { ratio: 1, automaticallyShownDepth: 1 },
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-06-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: 'shared-task-group',
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      displayScaleRatio: 1.25,
+      scheduleCanvasElements: { isDependencyLineVisible: false },
+    }
     const current = documentWith('current label', 'current note', moved)
     const decoded = documentFromMspdi(mspdiFromDocument(current, LAST_SAVED_AT).text, current)
     if (!decoded.ok) throw new Error(`premise: the MSPDI text decodes, was ${JSON.stringify(decoded).slice(0, 300)}`)
@@ -110,7 +138,7 @@ afterEach(() => {
 describe('AG-6 -- the same name subscribed twice', () => {
   it(`${Q31} / ${Q32}`, () => {
     const document = taskGroupDocument([{ id: 'task-group-1', parentId: null }]) as unknown as Document
-    const since = { seenScheduleUpdatedAt: '2000-01-01T00:00:00Z' }
+    const since = { seenScheduleDataUpdatedAt: '2000-01-01T00:00:00Z' }
     const first: ChangeNotice[] = []
     const second: ChangeNotice[] = []
     const firstAnswer = watchChanges(WATCHERS, { watcher: WATCHER, since, deliver: (notice) => first.push(notice) })
@@ -119,7 +147,11 @@ describe('AG-6 -- the same name subscribed twice', () => {
     expect(secondAnswer, 'the second subscription answers that it replaced one').toBe(true)
     const changed = {
       ...document,
-      documentStamp: { ...document.documentStamp, scheduleUpdatedAt: '2026-09-22T00:00:00Z', lastEditedBy: 'someone else' },
+      documentStamp: {
+        ...document.documentStamp,
+        scheduleDataUpdatedAt: '2026-09-22T00:00:00Z',
+        lastEditedBy: { type: 'agent', name: 'someone else' },
+      },
     } as Document
     notifyChangeWatchers(WATCHERS, { document: changed, hasUpdatedSchedule: true })
     expect(first, 'the replaced subscription is no longer told').toHaveLength(0)

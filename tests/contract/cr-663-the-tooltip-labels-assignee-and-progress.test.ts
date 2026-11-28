@@ -7,11 +7,12 @@ import { describe, expect, it } from 'vitest'
 
 import type { ScreenView, ScreenViewReadings, Tooltip } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptyScreenSession,
   type ScreenSession,
@@ -71,7 +72,10 @@ const S_439_MS = ((): number => {
   return Number(found[1])
 })()
 
-const THEME_HUE = Number(bare(cellOf('T-216', 'S-73', '既定')))
+// Why: S-73 holds a hue name since CR-851 (table T-202); the readings take the angle GRS holds for that name.
+const THEME_HUE = themeHueDegreesOf({
+  themeHue: bare(cellOf('T-202', 'S-73', '既定')).replace(/['`]/g, '') as NonNullable<DocumentSettings['themeHue']>,
+})
 
 // Spec: DT-2, DT-3
 const COLUMN_WORDS = (
@@ -172,22 +176,16 @@ const tipOf = (over: Readonly<Record<string, unknown>>, people: readonly Person[
     tasks: [task],
     resources: people.map((one) => ({
       uid: one.uid,
-      name: one.name,
-      resourceKind: one.kind ?? WORK,
+      ...(one.name === null ? {} : { name: one.name }),
+      type: one.kind ?? WORK,
       isCostResource: one.cost ?? false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
     })),
     assignments: people.map((one, index) => ({
       uid: 500 + index,
       taskUid: task.uid,
       resourceUid: one.uid,
-      carry: {},
-      carryElements: [],
     })),
-    baselineTasks: [],
-  } as unknown as Schedule
+  } as unknown as ScheduleData
   const tips = tooltipsFromScreenView(
     { ...VIEW, language },
     SETTINGS_DEFAULTS as unknown as DocumentSettings,
@@ -354,9 +352,9 @@ for (const language of ['ja', 'en'] as const) {
     })
 
     it(`TL-8 「${TL_8_NO_LINE}」`, () => {
-      const notStarted = tipOf({ actualStart: null, percentComplete: 50 }, [], language)
+      const notStarted = tipOf({ percentComplete: 50 }, [], language)
       expect(progressLinesOf(notStarted, language)).toEqual([])
-      const empty = tipOf({ actualStart: day(2), percentComplete: null }, [], language)
+      const empty = tipOf({ actualStart: day(2) }, [], language)
       expect(progressLinesOf(empty, language)).toEqual([])
     })
 

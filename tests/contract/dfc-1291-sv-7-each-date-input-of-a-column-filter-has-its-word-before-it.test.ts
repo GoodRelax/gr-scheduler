@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { DisplayLanguage } from '../../src/adapter/screen-renderer/screen-renderer'
 import { searchPanelFromSession, searchPanelWithFilterOpened } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
 import {
@@ -45,8 +45,8 @@ const DATE_COLUMNS = specTable('T-331')
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: unknown }
-const SCHEDULE = TEMPLATE.schedule as Schedule
+) as { readonly scheduleData: unknown }
+const SCHEDULE = TEMPLATE.scheduleData as Schedule
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
 const step = (session: ScreenSession, type: string): ScreenSession =>
@@ -59,9 +59,10 @@ function sessionIn(language: DisplayLanguage): ScreenSession {
 
 function drawnFilter(column: string, table: 'tasks' | 'commentBoxes', language: DisplayLanguage): FakeElement {
   const session = sessionIn(language)
-  const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table }, { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }, column)
+  // Why: the beta table window holds no checked row, no column filter and no sort by leaving the keys out.
+  const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table }, { ...NO_ROW_CHECKED }, column)
   if (panel === null) throw new Error(`premise: IC-122 on ${column} opens its filter`)
-  const view = searchPanelFromSession(session, panel, { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }, SCHEDULE, CANVAS)
+  const view = searchPanelFromSession(session, panel, { ...NO_ROW_CHECKED }, SCHEDULE, CANVAS)
   if (view === null) throw new Error('premise: the shown panel has a view')
   const built = stage()
   const box = searchPanelBoxOf(view, { width: 0.5, height: 0.5 })

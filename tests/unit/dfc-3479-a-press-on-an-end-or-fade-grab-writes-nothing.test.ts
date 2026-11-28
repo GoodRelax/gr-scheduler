@@ -13,6 +13,7 @@ import {
   april,
   asDocument,
   restoreAnimationFrames,
+  rowIdOf,
   stage,
   taskOf,
   taskRow,
@@ -35,14 +36,20 @@ const S_208 = sizePx('S-208')
 const TASKS = [
   taskRow(BAR),
   taskRow(ARROW),
-  taskRow(FADED, { finish: april(20, '17:00:00'), fadeInDays: FADE_DAYS, fadeOutDays: FADE_DAYS }),
+  // Why: the beta Task holds the fades as grs.startSlopeCalendarDays / finishSlopeCalendarDays (alpha fadeInDays / fadeOutDays).
+  taskRow(FADED, {
+    finish: april(20, '17:00:00'),
+    grs: { style: visualOf(false), taskGroupId: rowIdOf(2), startSlopeCalendarDays: FADE_DAYS, finishSlopeCalendarDays: FADE_DAYS },
+  }),
 ]
 
 /** @purity pure */
 function endsDocument(): Document {
+  // Why: the beta TaskStyle holds the shape as taskShape (alpha TaskVisual.shapeKind).
   return asDocument({
-    tasks: TASKS,
-    visuals: TASKS.map((one) => visualOf(one['uid'] as number, one['uid'] === ARROW ? { shapeKind: 'arrow' } : {})),
+    tasks: TASKS.map((one, index) =>
+      one['uid'] === ARROW ? { ...one, grs: { style: visualOf(false, { taskShape: 'arrow' }), taskGroupId: rowIdOf(index) } } : one,
+    ),
   })
 }
 
@@ -121,7 +128,13 @@ const END_CASES: readonly EndCase[] = [
 
 /** @purity pure */
 function tasksOf(built: Stage): readonly Task[] {
-  return built.loop.document().schedule.tasks
+  return built.loop.document().scheduleData.tasks ?? []
+}
+
+// Why: the beta Task holds the fades in grs (alpha fadeInDays / fadeOutDays).
+/** @purity pure */
+function fadesOf(task: Task): readonly [number | undefined, number | undefined] {
+  return [task.grs.startSlopeCalendarDays, task.grs.finishSlopeCalendarDays]
 }
 
 describe('DFC-3479 -- the rows these cases are driven by', () => {
@@ -204,7 +217,7 @@ describe('DFC-3479 b: a press and release on a fade grab point changes no fade v
         built.drag(from.x, from.y, from.x + offset.dx, from.y + offset.dy)
         const where = `pressed at (${String(from.x)}, ${String(from.y)}), released ${String(offset.dx)}, ${String(offset.dy)} away`
         const task = taskOf(built.loop.document(), FADED)
-        expect([task.fadeInDays, task.fadeOutDays], `${where}: the fade days stay`).toEqual([FADE_DAYS, FADE_DAYS])
+        expect(fadesOf(task), `${where}: the fade days stay`).toEqual([FADE_DAYS, FADE_DAYS])
         expect(tasksOf(built), `${where}: nothing is written`).toEqual(before)
         expect(selectedItems(built), `${where}: the task stays selected`).toEqual([taskRef(FADED)])
       }
@@ -241,8 +254,8 @@ describe('DFC-3479 c: a pull farther than S-208 still moves the end and still ch
     const from = middlemost(pointsAnswering(built, FADED, 'GA-7'))
     built.drag(from.x, from.y, from.x + 2 * frameOf(built.loop).pxPerDay, from.y)
     const task = taskOf(built.loop.document(), FADED)
-    expect(task.fadeInDays).not.toBe(FADE_DAYS)
-    expect(task.fadeOutDays).toBe(FADE_DAYS)
+    expect(fadesOf(task)[0]).not.toBe(FADE_DAYS)
+    expect(fadesOf(task)[1]).toBe(FADE_DAYS)
   })
 
   it('GA-8: a pull of two days changes fadeOutDays and keeps fadeInDays', () => {
@@ -252,7 +265,7 @@ describe('DFC-3479 c: a pull farther than S-208 still moves the end and still ch
     const from = middlemost(pointsAnswering(built, FADED, 'GA-8'))
     built.drag(from.x, from.y, from.x - 2 * frameOf(built.loop).pxPerDay, from.y)
     const task = taskOf(built.loop.document(), FADED)
-    expect(task.fadeOutDays).not.toBe(FADE_DAYS)
-    expect(task.fadeInDays).toBe(FADE_DAYS)
+    expect(fadesOf(task)[1]).not.toBe(FADE_DAYS)
+    expect(fadesOf(task)[0]).toBe(FADE_DAYS)
   })
 })

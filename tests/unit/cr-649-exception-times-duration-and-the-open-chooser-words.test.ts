@@ -64,17 +64,17 @@ function cellsOf(table: string, id: string): string {
 }
 
 /** @purity pure */
+// Why: the beta Exception (CR-851): recurrenceKind is type, no carry and no empty list; the ordinal is the
+// array order (JDG-3611), so here it only names the row and the caller puts the row at that place.
 function exceptionRow(part: Partial<Exception> & { ordinal: number }): Exception {
+  const { ordinal, ...rest } = part
   return {
-    name: `x${part.ordinal}`,
+    name: `x${ordinal}`,
     fromDate: april(20),
     toDate: april(20),
     dayWorking: false,
-    recurrenceKind: 9,
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
-    ...part,
+    type: 9,
+    ...rest,
   }
 }
 
@@ -89,17 +89,17 @@ const IMPORTED_TASK_GROUP = exceptionRow({
 /** @purity pure */
 function documentHolding(exceptions: readonly Exception[]): Document {
   const object = documentObject()
-  object['schedule']['calendars'][0]['exceptions'] = exceptions
+  object['scheduleData']['calendars'][0]['exceptions'] = exceptions
   return object as unknown as Document
 }
 
 /** @purity pure */
 function exceptionsAfter(document: Document, exceptions: readonly Exception[]): readonly Exception[] {
-  const result = editDocument(document, { kind: 'replaceCalendarRules', exceptions }, LIMITS, 'Task group')
+  const result = editDocument(document, { type: 'replaceCalendarRules', exceptions }, LIMITS, 'Task group')
   if (!result.ok) throw new Error(`premise: CM-39 was refused: ${JSON.stringify(result.refusals)}`)
-  const calendar = result.document.schedule.calendars[0]
+  const calendar = result.document.scheduleData.calendars?.[0]
   if (calendar === undefined) throw new Error('premise: the document lost its calendar')
-  return calendar.exceptions
+  return calendar.exceptions ?? []
 }
 
 /** @purity pure */
@@ -174,7 +174,7 @@ describe('CM-39 / WT-6 / WT-7: the calendar edit stamps the times of the excepti
   it('control -- CM-39: a list equal by day to the held one changes nothing (the same document comes back)', () => {
     const document = documentHolding([IMPORTED_TASK_GROUP])
     const sameDays = { ...IMPORTED_TASK_GROUP, fromDate: '2026-05-04T00:00:00', toDate: '2026-05-05T23:59:00' }
-    const result = editDocument(document, { kind: 'replaceCalendarRules', exceptions: [sameDays] }, LIMITS, 'Task group')
+    const result = editDocument(document, { type: 'replaceCalendarRules', exceptions: [sameDays] }, LIMITS, 'Task group')
     if (!result.ok) throw new Error('premise: CM-39 was refused')
     expect(result.document).toBe(document)
   })
@@ -228,12 +228,13 @@ describe('DV-8 / EX-12: Task/Duration counts the finish day', () => {
     // Why: Tuesday the 7th to Tuesday the 14th holds six working days; the half-open count would say five.
     const result = editDocument(
       read.document,
-      { kind: 'setTaskPlanDates', taskUid: 1, start: april(7, S_482), finish: april(14, S_483) },
+      { type: 'editTask', taskUid: 1, set: { start: april(7, S_482), finish: april(14, S_483) } },
       LIMITS,
       'Task group',
     )
     if (!result.ok) throw new Error('premise: the date edit was refused')
-    const carry = taskOf(result.document, 1).carry
+    // Why: the alpha carry map is grs.passthrough (MAPPING.md R9).
+    const carry = taskOf(result.document, 1).grs.passthrough ?? {}
     expect([carry['Duration'], carry['ManualDuration']]).toEqual(['PT48H0M0S', 'PT48H0M0S'])
   })
 })

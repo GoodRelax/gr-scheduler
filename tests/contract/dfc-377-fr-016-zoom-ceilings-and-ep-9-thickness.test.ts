@@ -10,7 +10,7 @@ import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task, type TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupPlacesAtZoomY } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   regionsFromScreen,
@@ -225,80 +225,50 @@ const dayAfter = (from: string, days: number): string =>
 
 const TASK_FROM = '2026-01-05'
 
-// Why: every nullable column is spelled null, as a column left undefined reads as set.
-const taskOf = (uid: number): Task =>
+// Why: a column left out reads as not set; each task stands in its own task group.
+const taskOf = (uid: number, taskGroupId: string): Task =>
   ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: null,
-    name: null,
-    start: TASK_FROM,
-    finish: dayAfter(TASK_FROM, 5),
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
+    start: `${TASK_FROM}T00:00:00`,
+    finish: `${dayAfter(TASK_FROM, 5)}T00:00:00`,
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }) as unknown as Task
 
 const groupOf = (id: string, order: number): TaskGroup =>
   ({
     id,
-    parentId: null,
-    name: null,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
+    siblingIndex: order,
+    style: { color: { type: 'theme' } },
   }) as unknown as TaskGroup
 
 // Why: three flat roots, as FR-018's ladder starts at depth 2, so all three are drawn
 // at every zoom this file presses.
 const THREE_FLAT_TASK_GROUPS = 3
 
-const SCHEDULE: Schedule = (() => {
+const SCHEDULE: ScheduleData = (() => {
   const groups = Array.from({ length: THREE_FLAT_TASK_GROUPS }, (_unused, index) =>
     groupOf(`r${index}`, index),
   )
-  const tasks = groups.map((_group, index) => taskOf(index + 1))
+  const tasks = groups.map((group, index) => taskOf(index + 1, group.id))
   return {
-    project: {
-      calendarUid: null,
-      statusDate: null,
-      themeHue: 214,
-      title: null,
-      uidHighWaterMark: tasks.length + 1,
-    },
-    calendars: [],
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    highestIssuedUid: tasks.length + 1,
+    project: {},
     tasks,
-    resources: [],
-    assignments: [],
     taskGroups: groups,
-    taskGroupMembers: groups.map((group, index) => ({
-      taskGroupId: group.id,
-      taskUid: index + 1,
-    })),
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  } as unknown as Schedule
+  } as unknown as ScheduleData
 })()
 
 const LAYOUT_SETTINGS: DocumentSettings = settingsOf({
-  scrollDate: TASK_FROM, // Why: pinned so the time axis has an origin
-  scrollTaskGroupId: null,
-  stackDirection: 'down',
+  // Why: pinned so the time axis has an origin
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: TASK_FROM,
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: 'r0',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
 })
 
 const LAYOUT_REGIONS: ScreenRegions = regionsFromScreen(
@@ -322,7 +292,7 @@ const ZOOM_HIGH = FLOOR_BINDS_BELOW * 3.6
 
 // Spec: VG-2, VG-3, VG-4, FR-039
 const VG_2_GAP =
-  settingNumber('stackGap') * 2 + settingNumber('dependencyWidth') * displayRatioAt(LAYOUT_SETTINGS.displayScale)
+  settingNumber('stackGap') * 2 + settingNumber('dependencyWidth') * displayRatioAt(LAYOUT_SETTINGS.displayScaleRatio ?? 1)
 
 const placesAt = (zoomY: number) =>
   taskGroupPlacesAtZoomY(SCHEDULE, LAYOUT_SETTINGS, LAYOUT_REGIONS, zoomY)
@@ -333,7 +303,7 @@ describe('FR-016 (MUST) -- 「その倍率でのタスクグループの位置�
     // Why: without this the case could measure the floor-pinned band, where every zoom draws the same.
     expect(ZOOM_LOW).toBeGreaterThan(FLOOR_BINDS_BELOW)
     expect(ZOOM_HIGH).toBeGreaterThan(FLOOR_BINDS_BELOW)
-    const ratio = displayRatioAt(LAYOUT_SETTINGS.displayScale)
+    const ratio = displayRatioAt(LAYOUT_SETTINGS.displayScaleRatio ?? 1)
     const planDrawn = (zoomY: number): number =>
       (settingNumber('basePlanHeight') * zoomY + settingNumber('planStroke')) * ratio
     expect(VG_2_GAP).toBeGreaterThan(0)

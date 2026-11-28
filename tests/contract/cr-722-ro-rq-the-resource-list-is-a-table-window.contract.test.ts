@@ -88,7 +88,7 @@ describe(`FR-099 T-370 RO-4 / RO-5 -- ${RO_4_ORDER}`, () => {
   })
 
   it(`${RO_5_ALWAYS.slice(0, 30)} -- the (Unassigned) row stands with no unassigned task`, () => {
-    const none = { ...SCHEDULE, tasks: SCHEDULE.tasks.filter((one) => one.uid !== 4 && one.uid !== 5) }
+    const none = { ...SCHEDULE, tasks: (SCHEDULE.tasks ?? []).filter((one) => one.uid !== 4 && one.uid !== 5) }
     const view = resourceListFromWindow(sessionIn('en'), OPENED as never, NO_VIEW, none as never, [], { canvas: CANVAS, textSizeStep: 1 } as never) as unknown as ViewLike
     const rows = view.rows.map(said)
     expect(rows.length).toBe(4)

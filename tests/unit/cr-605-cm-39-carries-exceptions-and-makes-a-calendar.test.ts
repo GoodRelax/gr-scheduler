@@ -56,32 +56,28 @@ const S_107_CELL = '無し'
 // Spec: S-106, AT-73
 const S_106_WORKING: readonly number[] = [2, 3, 4, 5, 6]
 
+// Why: the beta Exception (CR-851): recurrenceKind is type (RN-065), carry is grs.passthrough (R9), the ordinal is
+// the array order (JDG-3611), and no column holds null.
 interface ExceptionRow {
-  readonly ordinal: number
-  readonly name: string | null
-  readonly fromDate: string | null
-  readonly toDate: string | null
-  readonly dayWorking: boolean | null
-  readonly recurrenceKind: number | null
-  readonly carry: Readonly<Record<string, string>>
-  readonly carryElements: readonly unknown[]
+  readonly name?: string
+  readonly fromDate?: string
+  readonly toDate?: string
+  readonly dayWorking?: boolean
+  readonly type?: number
+  readonly grs?: { readonly passthrough: Readonly<Record<string, string>> }
 }
 
 // Why: CM-39 writes the WT-6 / WT-7 times on a row it adds (CR-649), so the rows carry them and read back as sent.
-const exceptionOf = (part: Partial<ExceptionRow> & { ordinal: number }): ExceptionRow => ({
-  name: `x${part.ordinal}`,
+const exceptionOf = (part: ExceptionRow & { readonly name: string }): ExceptionRow => ({
   fromDate: '2026-08-13T00:00:00',
   toDate: '2026-08-14T23:59:00',
   dayWorking: false,
-  recurrenceKind: 9,
-  carry: {},
-  carryElements: [],
+  type: 9,
   ...part,
 })
 
-const SHUTDOWN = exceptionOf({ ordinal: 0, name: 'shutdown' })
+const SHUTDOWN = exceptionOf({ name: 'shutdown' })
 const WORKED_SATURDAY = exceptionOf({
-  ordinal: 1,
   name: 'worked saturday',
   fromDate: '2026-08-22T00:00:00',
   toDate: '2026-08-22T23:59:00',
@@ -89,96 +85,53 @@ const WORKED_SATURDAY = exceptionOf({
 })
 // Why: an imported yearly row with a carried column, so a rewrite that drops carry shows.
 const IMPORTED_YEARLY = exceptionOf({
-  ordinal: 2,
   name: 'new year',
   fromDate: '2026-01-01T00:00:00',
   toDate: '2026-01-01T23:59:00',
-  recurrenceKind: 2,
-  carry: { EnteredByOccurrences: '0' },
+  type: 2,
+  grs: { passthrough: { EnteredByOccurrences: '0' } },
 })
 
 const weekDaysOf = (working: readonly number[]): readonly unknown[] =>
-  [1, 2, 3, 4, 5, 6, 7].map((dayType, ordinal) => ({
-    ordinal,
-    dayType,
-    dayWorking: working.includes(dayType),
-    carry: {},
-    carryElements: [],
-  }))
+  [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: working.includes(dayType) }))
 
 const calendarOf = (part: Record<string, unknown> = {}): Calendar =>
   ({
     uid: 1,
     name: 'Standard',
     isBaseCalendar: true,
-    baseCalendarUid: null,
-    ordinal: 0,
-    carry: {},
-    carryElements: [],
     weekDays: weekDaysOf(S_106_WORKING),
-    exceptions: [],
     ...part,
   }) as unknown as Calendar
 
 const HIGH_WATER = 40
 
+const withoutNulls = (row: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(row).filter(([, value]) => value !== null))
+
+// Why: the beta document (CR-851): uidHighWaterMark is scheduleData.highestIssuedUid; an empty list and a null
+// column are left out.
 const documentOf = (project: Record<string, unknown>, calendars: readonly Calendar[]): Document =>
   ({
-    schemaVersion: '1',
-    schedule: {
-      project: {
-        title: 'A',
-        statusDate: null,
-        startDate: null,
-        themeHue: 214,
-        minutesPerDay: null,
-        weekStartDay: 1,
-        calendarUid: null,
-        defaultStartTime: null,
-        defaultFinishTime: null,
-        uidHighWaterMark: HIGH_WATER,
-        carry: {},
-        carryElements: [],
-        ...project,
-      },
-      calendars,
-      tasks: [],
-      resources: [],
-      assignments: [],
-      taskGroups: [],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    documentStamp: {
+      scheduleDataUpdatedAt: '2026-10-01T00:00:00Z',
+      documentUpdatedAt: '2026-10-01T00:00:00Z',
+      lastEditedBy: { type: 'user' },
     },
     documentSettings: {
-      stackDirection: 'up',
-      planActualDisplay: 'both',
-      guideCursorMode: 'none',
-      dualCursor: null,
-      fontSizeStep: 'M',
-      fontSizeStepSizes: { S: 12, M: 14, L: 16 },
-      rulerFontSizePx: 14,
-      rulerHeightPx: 48,
-      canvasPadding: 10,
+      taskPlacementDirection: 'bottomToTop',
+      fontSizePreset: 'medium',
       taskGroupPanelWidthPx: 170,
-      propertyPanelWidth: 280,
-      pinnedTaskGroupIds: [],
-      pinnedTaskGroupMax: 5,
-      zoomX: 1,
-      zoomY: 1,
-      scrollDate: null,
-      scrollTaskGroupId: null,
-      isDependencyVisible: true,
+      dayWidthPx: 3.75,
+      verticalZoom: { ratio: 1 },
     },
-    documentStamp: {
-      scheduleUpdatedAt: '2026-10-01T00:00:00Z',
-      lastEditedBy: 'user',
-      settingsUpdatedAt: '2026-10-01T00:00:00Z',
+    scheduleData: {
+      scheduleDataTimeZone: { utcOffset: '+00:00' },
+      highestIssuedUid: HIGH_WATER,
+      project: withoutNulls({ title: 'A', weekStartDay: 1, ...project }),
+      ...(calendars.length === 0 ? {} : { calendars }),
     },
-    changeLog: [],
   }) as unknown as Document
 
 const POINTED = (): Document => documentOf({ calendarUid: 1 }, [calendarOf({ exceptions: [IMPORTED_YEARLY] })])
@@ -186,13 +139,13 @@ const NO_CALENDAR = (): Document => documentOf({ calendarUid: null }, [])
 // Why: two non-base calendars and no pointer, so FR-054 falls through to the default.
 const ONLY_NON_BASE = (pointer: number | null): Document =>
   documentOf({ calendarUid: pointer }, [
-    calendarOf({ uid: 5, ordinal: 3, isBaseCalendar: false }),
-    calendarOf({ uid: 6, ordinal: 7, isBaseCalendar: false }),
+    calendarOf({ uid: 5, isBaseCalendar: false }),
+    calendarOf({ uid: 6, isBaseCalendar: false }),
   ])
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 
-const setCalendar = (part: Record<string, unknown>): DocumentCommand => ({ kind: 'replaceCalendarRules', ...part }) as unknown as DocumentCommand
+const setCalendar = (part: Record<string, unknown>): DocumentCommand => ({ type: 'replaceCalendarRules', ...part }) as unknown as DocumentCommand
 
 const edited = (document: Document, part: Record<string, unknown>): Document => {
   const result = editDocument(document, setCalendar(part), LIMITS, 'task group')
@@ -201,7 +154,7 @@ const edited = (document: Document, part: Record<string, unknown>): Document => 
 }
 
 const calendarWithUid = (document: Document, uid: number): Calendar | undefined =>
-  document.schedule.calendars.find((one) => one.uid === uid)
+  (document.scheduleData.calendars ?? []).find((one) => one.uid === uid)
 
 const workingOf = (calendar: Calendar | undefined): readonly number[] =>
   (calendar?.weekDays ?? [])
@@ -212,8 +165,12 @@ const workingOf = (calendar: Calendar | undefined): readonly number[] =>
 const exceptionsOf = (calendar: Calendar | undefined): readonly unknown[] =>
   (calendar as unknown as { exceptions?: readonly unknown[] } | undefined)?.exceptions ?? []
 
-const projectOf = (document: Document): { calendarUid: number | null; uidHighWaterMark: number; weekStartDay: number | null } =>
-  document.schedule.project as unknown as { calendarUid: number | null; uidHighWaterMark: number; weekStartDay: number | null }
+// Why: the alpha project columns read off the beta document: an absent pointer is the alpha null.
+const projectOf = (document: Document): { calendarUid: number | null; uidHighWaterMark: number | undefined; weekStartDay: number | null } => ({
+  calendarUid: document.scheduleData.project?.calendarUid ?? null,
+  uidHighWaterMark: document.scheduleData.highestIssuedUid,
+  weekStartDay: document.scheduleData.project?.weekStartDay ?? null,
+})
 
 const CALM = { gestureInFlight: false, editingInPlace: false, deliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
@@ -279,7 +236,7 @@ describe('CM-39 carries the exception list (FR-088)', () => {
     const list = [SHUTDOWN, WORKED_SATURDAY, IMPORTED_YEARLY]
     const after = edited(POINTED(), { exceptions: list })
     expect(exceptionsOf(calendarWithUid(after, 1))).toEqual(list)
-    expect(after.schedule.calendars, 'no calendar is made when one is pointed at').toHaveLength(1)
+    expect(after.scheduleData.calendars, 'no calendar is made when one is pointed at').toHaveLength(1)
     expect(projectOf(after).uidHighWaterMark, 'no uid is spent').toBe(HIGH_WATER)
   })
 
@@ -316,8 +273,8 @@ describe('CM-39 carries the exception list (FR-088)', () => {
 describe('CM-39 makes a Calendar when the document calendar resolves to the T-209 default (FR-088, FR-054)', () => {
   it(`「${FR_088_MAKE}」 a document with no calendar gets one, pointed at, holding the weekdays and exceptions`, () => {
     const after = edited(NO_CALENDAR(), { workingDayTypes: [2, 3, 4, 5, 6, 7], exceptions: [SHUTDOWN] })
-    expect(after.schedule.calendars, 'one Calendar is made').toHaveLength(1)
-    const made = after.schedule.calendars[0] as Calendar
+    expect(after.scheduleData.calendars, 'one Calendar is made').toHaveLength(1)
+    const made = after.scheduleData.calendars?.[0] as Calendar
     expect(projectOf(after).calendarUid, 'Project.calendarUid points at it').toBe(made.uid)
     expect(workingOf(made)).toEqual([2, 3, 4, 5, 6, 7])
     expect(exceptionsOf(made)).toEqual([SHUTDOWN])
@@ -325,25 +282,28 @@ describe('CM-39 makes a Calendar when the document calendar resolves to the T-20
 
   it(`「${FR_088_UID}」 uid = uidHighWaterMark + 1, the mark moves to it, isBaseCalendar is true`, () => {
     const after = edited(NO_CALENDAR(), { exceptions: [SHUTDOWN] })
-    const made = after.schedule.calendars[0] as Calendar
+    const made = after.scheduleData.calendars?.[0] as Calendar
     expect(made.uid).toBe(HIGH_WATER + 1)
     expect(projectOf(after).uidHighWaterMark).toBe(HIGH_WATER + 1)
     expect(made.isBaseCalendar).toBe(true)
   })
 
   it(`「${AT_67_NEXT}」 with no calendar at all the made one takes ordinal 0`, () => {
-    const made = edited(NO_CALENDAR(), { exceptions: [SHUTDOWN] }).schedule.calendars[0] as Calendar
-    expect(made.ordinal).toBe(0)
+    // Why: the beta calendar order is the array order (JDG-3611): ordinal 0 is the first calendar.
+    const calendars = edited(NO_CALENDAR(), { exceptions: [SHUTDOWN] }).scheduleData.calendars ?? []
+    const made = calendars.find((one) => one.uid === HIGH_WATER + 1) as Calendar
+    expect(calendars.indexOf(made)).toBe(0)
   })
 
   for (const pointer of [null, 999] as const) {
     it(`「${FR_054_RESOLVE}」 pointer ${pointer} and only non-base calendars: one is made at ordinal max + 1`, () => {
       const before = ONLY_NON_BASE(pointer)
       const after = edited(before, { exceptions: [SHUTDOWN] })
-      expect(after.schedule.calendars).toHaveLength(3)
+      expect(after.scheduleData.calendars).toHaveLength(3)
       const made = calendarWithUid(after, HIGH_WATER + 1)
       expect(made, 'the made calendar carries uid high water + 1').toBeDefined()
-      expect((made as Calendar).ordinal, `${AT_67_NEXT}`).toBe(8)
+      // Why: the beta calendar order is the array order (JDG-3611): ordinal max + 1 is after every other calendar.
+      expect(after.scheduleData.calendars?.indexOf(made as Calendar), `${AT_67_NEXT}`).toBe(2)
       expect((made as Calendar).isBaseCalendar).toBe(true)
       expect(projectOf(after).calendarUid).toBe(HIGH_WATER + 1)
       expect(exceptionsOf(made)).toEqual([SHUTDOWN])
@@ -352,13 +312,13 @@ describe('CM-39 makes a Calendar when the document calendar resolves to the T-20
   }
 
   it('the made calendar starts from S-106 when the command carries no weekdays', () => {
-    const made = edited(NO_CALENDAR(), { exceptions: [SHUTDOWN] }).schedule.calendars[0] as Calendar
+    const made = edited(NO_CALENDAR(), { exceptions: [SHUTDOWN] }).scheduleData.calendars?.[0] as Calendar
     expect(workingOf(made)).toEqual(S_106_WORKING)
   })
 
   it('control: a pointed calendar is edited in place and nothing is made', () => {
     const after = edited(POINTED(), { exceptions: [SHUTDOWN] })
-    expect(after.schedule.calendars.map((one) => one.uid)).toEqual([1])
+    expect((after.scheduleData.calendars ?? []).map((one) => one.uid)).toEqual([1])
     expect(projectOf(after).calendarUid).toBe(1)
   })
 })
@@ -377,7 +337,7 @@ describe('a command that changes nothing writes nothing (WC-7, FR-031)', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.document, 'the same document').toBe(before)
-    expect(result.document.schedule.calendars).toEqual([])
+    expect(result.document.scheduleData.calendars ?? []).toEqual([])
     expect(projectOf(result.document).uidHighWaterMark).toBe(HIGH_WATER)
   })
 
@@ -385,7 +345,7 @@ describe('a command that changes nothing writes nothing (WC-7, FR-031)', () => {
     const bench = benchOf(NO_CALENDAR())
     bench.write(setCalendar({ workingDayTypes: S_106_WORKING, exceptions: [] }))
     expect(doneOf(bench.held())).toHaveLength(0)
-    expect(bench.held().document.schedule.calendars).toEqual([])
+    expect(bench.held().document.scheduleData.calendars ?? []).toEqual([])
   })
 })
 
@@ -394,14 +354,14 @@ describe('undo takes the made Calendar back in one step (FR-088, UN-13)', () => 
     const bench = benchOf(NO_CALENDAR())
     bench.write(setCalendar({ workingDayTypes: [2, 3, 4], exceptions: [SHUTDOWN] }))
     const held = bench.held()
-    expect(held.document.schedule.calendars, 'premise: the write made a calendar').toHaveLength(1)
+    expect(held.document.scheduleData.calendars, 'premise: the write made a calendar').toHaveLength(1)
     expect(doneOf(held), 'ONE step for the one command').toHaveLength(1)
     const undone = undoEdit({ document: held.document, history: held.history } as never) as unknown as {
       undone: boolean
       next: HeldDocument
     }
     expect(undone.undone).toBe(true)
-    expect(undone.next.document.schedule.calendars).toEqual([])
+    expect(undone.next.document.scheduleData.calendars ?? []).toEqual([])
     expect(projectOf(undone.next.document).calendarUid).toBeNull()
     expect(projectOf(undone.next.document).uidHighWaterMark).toBe(HIGH_WATER)
     expect(doneOf(undone.next), 'nothing left to undo').toHaveLength(0)

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith } from '../../src/entity/document-model/selection/selection'
 import {
   grabSizesOf,
@@ -40,9 +41,10 @@ const LIGHT = (id: string): string => cellOf('T-236', id, '明るいテーマ')
 const DARK = (id: string): string => cellOf('T-236', id, '暗いテーマ')
 
 // Spec: FR-039, T-252
-const ratioAt = (displayScale: number): number => (T206('S-236') * displayScale) / 100
+// Why: beta S-234 is displayScaleRatio, the ratio itself (RN-025), so it multiplies S-236 as it is.
+const ratioAt = (displayScaleRatio: number): number => T206('S-236') * displayScaleRatio
 
-const R = ratioAt(100)
+const R = ratioAt(1)
 const LEAD_OUT = T201('S-298') * R
 const LEAD_IN = T201('S-299') * R
 const ARROW_LENGTH = T201('S-19') * R
@@ -123,43 +125,33 @@ const FAR = 400
 type Link = number | readonly [number, number]
 
 // Why: an end is written at the day's close (WT-2, WT-4); a date alone or 00:00 is read by FR-054 as the day before (RV-1, RV-6).
+// The bare start date of the alpha bench is the day's 00:00 (MAPPING R3); a null of the alpha shape is no key (R1).
 const taskOf = (uid: number, start: number, days: number, links: readonly Link[] = [], part: Loose = {}): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
-  start: iso(start),
+  start: `${iso(start)}T00:00:00`,
   finish: `${iso(start + days)}T17:00:00`,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((link) => ({
-    predecessorUid: typeof link === 'number' ? link : link[0],
-    linkType: typeof link === 'number' ? 1 : link[1],
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
+  ...(links.length === 0
+    ? {}
+    : {
+        predecessorLinks: links.map((link) => ({
+          predecessorUid: typeof link === 'number' ? link : link[0],
+          type: typeof link === 'number' ? 1 : link[1],
+        })),
+      }),
   ...part,
 })
 
-type GroupSpec = readonly [string, string | null, string?]
+// Why: the third place is the beta showMode of the task group itself (JDG-3662).
+type GroupSpec = readonly [string, string | null, ('shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn')?]
 
 interface SceneSpec {
   readonly groups: readonly GroupSpec[]
   readonly tasks: readonly (readonly [Loose, string])[]
   readonly settings?: Loose
+  // Why: the alpha scrollDate / scrollTaskGroupId / scrollTaskGroupFraction are one fixed scrollPosition in beta;
+  // an unnamed task group is the first one, at its top, as alpha read a null scrollTaskGroupId.
+  readonly scroll?: { readonly day?: string; readonly taskGroupId?: string; readonly taskGroupOffsetPercent?: number }
   readonly environment?: typeof ENVIRONMENT
   readonly selection?: Selection
 }
@@ -175,30 +167,36 @@ interface Scene {
 }
 
 const sceneOf = (spec: SceneSpec): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: HOME, zoomX: 1, ...spec.settings } as unknown as Settings
+  const scrollPosition = {
+    type: 'fixed',
+    leftEdgeDay: spec.scroll?.day ?? HOME,
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: spec.scroll?.taskGroupId ?? spec.groups[0]?.[0],
+    topEdgeTaskGroupOffsetPercent: spec.scroll?.taskGroupOffsetPercent ?? 0,
+  }
+  // Why: zoomX 1 of the alpha bench is the S-75 day (JDG-3292).
+  const settings = {
+    ...SETTINGS_DEFAULTS,
+    scrollPosition,
+    dayWidthPx: SETTINGS_DEFAULTS['dayWidthPx'],
+    ...spec.settings,
+  } as unknown as Settings
   const regions = regionsFromScreen((spec.environment ?? ENVIRONMENT) as unknown as Environment, settings)
   const schedule = {
-    project: { calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
-    tasks: spec.tasks.map(([task]) => task),
-    taskGroups: spec.groups.map(([id, parentId, treeState], order) => ({
-      id,
-      parentId,
-      order,
-      minHeightPx: null,
-      name: id,
-      derivedFromTaskUid: null,
-      treeState: treeState ?? 'auto',
-      editPermission: null,
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    project: {},
+    tasks: spec.tasks.map(([task, taskGroupId]) => ({
+      ...task,
+      grs: { style: blankTaskStyle(task['milestone'] === true), taskGroupId },
     })),
-    taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-    taskVisuals: spec.tasks.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-    taskOrigins: [],
-    baselineTasks: [],
+    taskGroups: spec.groups.map(([id, parentId, showMode], order) => ({
+      id,
+      name: id,
+      ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+      siblingIndex: order,
+      style: { color: { type: 'theme' } },
+      ...(showMode === undefined ? {} : { showMode }),
+    })),
   } as unknown as Schedule
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = spec.selection ?? emptySelection()
@@ -420,7 +418,7 @@ const successorOnly = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 110, 5, [1]), 'b'],
     ],
-    settings: { scrollDate: iso(100) },
+    scroll: { day: iso(100) },
   })
 
 const predecessorOnlySameTaskGroup = (): Scene =>
@@ -439,7 +437,7 @@ const successorOnlySameTaskGroup = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 110, 5, [1]), 'a'],
     ],
-    settings: { scrollDate: iso(100) },
+    scroll: { day: iso(100) },
   })
 
 const neitherEnd = (): Scene =>
@@ -449,7 +447,7 @@ const neitherEnd = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 1000, 5, [1]), 'a'],
     ],
-    settings: { scrollDate: iso(300) },
+    scroll: { day: iso(300) },
   })
 
 describe('EL-1 -- an end is visible when its plan shape overlaps where its task group is drawn and the Task Group Area across', () => {
@@ -467,7 +465,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 20, 5, [1]), 'b'],
       ],
-      settings: { scrollDate: iso(6) },
+      scroll: { day: iso(6) },
     })
     const shape = placementOf(scene, 1)
     expect(shape.x + shape.width, 'premise: the plan ends exactly on the Task Group Area left edge').toBeCloseTo(scene.regions.taskGroupArea.x, 9)
@@ -481,7 +479,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 20, 5, [1]), 'b'],
       ],
-      settings: { scrollDate: iso(5) },
+      scroll: { day: iso(5) },
     })
     const shape = placementOf(scene, 1)
     expect(shape.x + shape.width, 'premise: the plan reaches into the Task Group Area').toBeGreaterThan(scene.regions.taskGroupArea.x)
@@ -495,7 +493,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
         [taskOf(1, 0, 5, [], { name: 'a rather long name that reaches into the chart' }), 'a'],
         [taskOf(2, 20, 5, [1]), 'b'],
       ],
-      settings: { scrollDate: iso(7) },
+      scroll: { day: iso(7) },
     })
     const taskGroupArea = scene.regions.taskGroupArea
     const shape = placementOf(scene, 1)
@@ -513,7 +511,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 10, 5, [1]), 'b'],
       ],
-      settings: { scrollTaskGroupId: 'b' },
+      scroll: { taskGroupId: 'b' },
     })
     const shape = placementOf(scene, 1)
     expect(shape.y + shape.planHeight, 'premise: the plan band lies above the Task Group Area').toBeLessThanOrEqual(
@@ -529,7 +527,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 10, 5, [1]), 'b'],
       ],
-      settings: { scrollTaskGroupId: 'a', scrollTaskGroupFraction: 0.5 },
+      scroll: { taskGroupId: 'a', taskGroupOffsetPercent: 50 },
     })
     const shape = placementOf(scene, 1)
     const top = scene.regions.taskGroupArea.y
@@ -544,7 +542,8 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
         [taskOf(1, 0, 5), 'P'],
         [taskOf(2, 10, 5, [1]), 'a'],
       ],
-      settings: { pinnedTaskGroupIds: ['P'], scrollTaskGroupId: 'b' },
+      settings: { pinnedTaskGroupIds: ['P'] },
+      scroll: { taskGroupId: 'b' },
     })
     const taskGroupArea = scene.regions.taskGroupArea
     const under = placementOf(scene, 2)
@@ -580,9 +579,10 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
     expect(cell.replace(/<br\s*\/?>/g, ''), EL_20_STAND).toContain(EL_20_STAND)
   })
 
-  // Why: zoomY 0.4 draws depth 2 and hides depth 3; zoomY 1 draws both.
+  // Why: depth 2 draws depth 2 and hides depth 3; no depth (ratio 1 alone) draws both. The alpha zoomY 0.4 is
+  // ratio 1 with the automatically shown depth 2, the alpha zoomY 1 is ratio 1 alone (JDG-3293, JDG-3697).
   const DEEP = [['a', null], ['a1', 'a'], ['a11', 'a1'], ['b', null]] as const satisfies readonly GroupSpec[]
-  const deep = (zoomY: number): Scene =>
+  const deep = (automaticallyShownDepth: number | null): Scene =>
     sceneOf({
       groups: DEEP,
       tasks: [
@@ -592,11 +592,13 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
         [taskOf(3, 10, 0), 'a11'],
         [taskOf(4, 40, 5, [3]), 'b'],
       ],
-      settings: { zoomY },
+      settings: {
+        verticalZoom: automaticallyShownDepth === null ? { ratio: 1 } : { ratio: 1, automaticallyShownDepth },
+      },
     })
 
   it('EL-2: a hidden successor is not visible; the line is EL-4 and its mark leads to that Task', () => {
-    const hidden = deep(0.4)
+    const hidden = deep(2)
     expect(hidden.layout.placements.some((one) => one.taskUid === 2), 'premise: the LOD hides Task 2').toBe(false)
     const line = lineOf(hidden, 1, 2)
     expect(line.elision).toBe('EL-4')
@@ -604,8 +606,8 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
   })
 
   it('EL-2: the hidden entry stands on the foot of the nearest drawn ancestor, where the task group opens across', () => {
-    const hidden = deep(0.4)
-    const open = deep(1)
+    const hidden = deep(2)
+    const open = deep(null)
     const ancestor = rowOf(hidden, 'a1')
     const entry = lineOf(hidden, 1, 2).points.at(-1)!
     expect(entry.y).toBeCloseTo(ancestor.y + ancestor.height, 9)
@@ -613,8 +615,8 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
   })
 
   it('EL-2: a hidden predecessor exits from the foot of its ancestor at the right side it would open with (S-49 floor)', () => {
-    const hidden = deep(0.4)
-    const open = deep(1)
+    const hidden = deep(2)
+    const open = deep(null)
     const drawn = placementOf(open, 3)
     expect(drawn.width, 'premise: a zero-duration Task is drawn at the S-49 floor').toBeCloseTo(MIN_WIDTH, 9)
     const line = lineOf(hidden, 3, 4)
@@ -632,7 +634,7 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
         [taskOf(1, 0, 5), 's'],
         [taskOf(2, 20, 5, [1]), 'P1'],
       ],
-      settings: { pinnedTaskGroupIds: ['P'], zoomY: 0.2 },
+      settings: { pinnedTaskGroupIds: ['P'], verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },
     })
     expect(rowOf(scene, 'P').isPinned, 'premise: P is pinned').toBe(true)
     expect(scene.layout.taskGroups.some((one) => one.taskGroupId === 'P1'), 'premise: the LOD hides P1').toBe(false)
@@ -649,7 +651,7 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
         [taskOf(1, 0, 5), 's'],
         [taskOf(2, 20, 5, [1]), 'P1'],
       ],
-      settings: { pinnedTaskGroupIds: ['P'], zoomY: 0.2 },
+      settings: { pinnedTaskGroupIds: ['P'], verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },
     })
     expect(scene.layout.taskGroups.some((one) => one.taskGroupId === 'P1'), 'premise: the LOD hides P1').toBe(false)
     expect(scene.layout.scrollAreaY, 'premise: the layout says where the band ends').toBeTypeOf('number')
@@ -658,7 +660,7 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
 
   it('EL-20 (CR-596, no longer RT-4a): an end under a task group the person folded stands on the foot of the drawn task group, with a mark', () => {
     const scene = sceneOf({
-      groups: [['a', null], ['a1', 'a', 'collapsed'], ['a11', 'a1']],
+      groups: [['a', null], ['a1', 'a'], ['a11', 'a1', 'hiddenUntilZoomIn']],
       tasks: [
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 20, 5, [1]), 'a11'],
@@ -817,8 +819,8 @@ describe('EL-9 -- three dots of diameter S-362, spaced by S-362, after a gap of 
   })
 
   it('T-252 DS-3: S-360 and S-362 grow with the display scale', () => {
-    const scale = 200
-    const line = lineOf(predecessorOnly({ displayScale: scale }), 1, 2)
+    const scale = 2
+    const line = lineOf(predecessorOnly({ displayScaleRatio: scale }), 1, 2)
     const ratio = ratioAt(scale)
     const drawn = line.drawnPoints ?? []
     expect(drawn.length, 'premise: a bent short line').toBe(3)

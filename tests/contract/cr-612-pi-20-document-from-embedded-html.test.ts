@@ -45,7 +45,7 @@ const shellSource = (html: string): AppShellSource => ({
 })
 
 function titleOf(reading: EmbeddedReading): unknown {
-  return reading.ok ? (reading.document as unknown as { schedule: { project: { title: unknown } } }).schedule.project.title : null
+  return reading.ok ? (reading.document as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title : null
 }
 
 describe('PI-20 / IO-7 / FR-067 -- the manuscript still says it', () => {
@@ -105,13 +105,13 @@ describe('PI-20 documentFromEmbeddedHtml -- one container, by the ids in the ord
 
   it('PI-20: content hostile to HTML survives the round trip', async () => {
     const read = reader()
-    const hostile = JSON.parse(JSON.stringify(here())) as { schedule: { project: { title: string } } }
-    hostile.schedule.project.title = 'a </script> <!-- & "q" \\u003c'
+    const hostile = JSON.parse(JSON.stringify(here())) as { scheduleData: { project: { title: string } } }
+    hostile.scheduleData.project.title = 'a </script> <!-- & "q" \\u003c'
     const document = codec.documentFromJson(codec.jsonFromDocument(hostile as never))
     if (!document.ok) throw new Error('precondition: the hostile document is not GRS JSON')
     const made = await codec.exportEmbeddedHtml(shellSource(PLAIN_SHELL), document.document)
     if (!made.ok) throw new Error('precondition: IO-7 refused to write')
-    expect(titleOf(read(made.html, [DOCUMENT_ID], VERSION))).toBe(hostile.schedule.project.title)
+    expect(titleOf(read(made.html, [DOCUMENT_ID], VERSION))).toBe(hostile.scheduleData.project.title)
   })
 
   it('FR-067: the embedded document is read before the template container', () => {

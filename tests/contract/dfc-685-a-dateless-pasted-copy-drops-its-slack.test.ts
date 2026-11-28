@@ -41,8 +41,8 @@ function withAllFourSlacks(root: Spec, uid: number): Spec {
 }
 
 function copyUidOf(before: Document, after: Document): number {
-  const held = new Set(before.schedule.tasks.map((each) => each.uid))
-  const found = after.schedule.tasks.find((each) => !held.has(each.uid))
+  const held = new Set((before.scheduleData.tasks ?? []).map((each) => each.uid))
+  const found = (after.scheduleData.tasks ?? []).find((each) => !held.has(each.uid))
   if (found === undefined) throw new Error('pasteTasks added no task')
   return found.uid
 }
@@ -55,33 +55,33 @@ function dateless(missing: 'Start' | 'Finish'): Document {
 describe(`CM-8, EX-12: ${EX_12_NO_SLACK}`, () => {
   it('a copy pasted from a task with no Start drops every carried slack value', () => {
     const document = dateless('Start')
-    const source = document.schedule.tasks.find((each) => each.uid === SOURCE_UID)
-    expect(source?.start).toBeNull()
+    const source = (document.scheduleData.tasks ?? []).find((each) => each.uid === SOURCE_UID)
+    expect(source?.start).toBeUndefined()
 
-    const pasted = edited(document, { kind: 'pasteTasks', sourceUids: [SOURCE_UID] })
+    const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [SOURCE_UID] })
     const copyUid = copyUidOf(document, pasted)
-    const copy = pasted.schedule.tasks.find((each) => each.uid === copyUid)
-    expect(copy?.start).toBeNull()
+    const copy = (pasted.scheduleData.tasks ?? []).find((each) => each.uid === copyUid)
+    expect(copy?.start).toBeUndefined()
 
     expect(slacksOf(writtenTask(pasted, copyUid)), EX_12_NO_SLACK).toEqual([])
   })
 
   it('a copy pasted from a task with no Finish drops every carried slack value', () => {
     const document = dateless('Finish')
-    const source = document.schedule.tasks.find((each) => each.uid === SOURCE_UID)
-    expect(source?.finish).toBeNull()
+    const source = (document.scheduleData.tasks ?? []).find((each) => each.uid === SOURCE_UID)
+    expect(source?.finish).toBeUndefined()
 
-    const pasted = edited(document, { kind: 'pasteTasks', sourceUids: [SOURCE_UID] })
+    const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [SOURCE_UID] })
     const copyUid = copyUidOf(document, pasted)
-    const copy = pasted.schedule.tasks.find((each) => each.uid === copyUid)
-    expect(copy?.finish).toBeNull()
+    const copy = (pasted.scheduleData.tasks ?? []).find((each) => each.uid === copyUid)
+    expect(copy?.finish).toBeUndefined()
 
     expect(slacksOf(writtenTask(pasted, copyUid)), EX_12_NO_SLACK).toEqual([])
   })
 
   it('control: pasting a dateless task does not change the source task`s own carried slack', () => {
     const document = dateless('Start')
-    const pasted = edited(document, { kind: 'pasteTasks', sourceUids: [SOURCE_UID] })
+    const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [SOURCE_UID] })
     expect([...slacksOf(writtenTask(pasted, SOURCE_UID))].sort()).toEqual([...SLACKS].sort())
   })
 })

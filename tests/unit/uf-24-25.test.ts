@@ -29,21 +29,27 @@ const T2 = '2026-08-17T00:02:00Z'
 
 // Why: AG-6 reads only the schedule-data group's instant, so this fixture
 // carries just the stamp and the four other root keys DR-1/DR-4 need.
+// Why: AG-6 knows a watcher's own write by an agent editor of the watcher's name (AT-128, AT-225), so each
+// writer of this file is an agent editor of that name.
+const editorOf = (name: string) => ({ type: 'agent', name }) as const
+
 const documentOf = (
   scheduleUpdatedAt: string,
   lastEditedBy: string,
   settingsUpdatedAt = T0,
 ): Document =>
   ({
-    schemaVersion: '1',
-    schedule: {
-      project: { title: 'A', statusDate: null, themeHue: 214, startDate: null },
-      taskGroups: [],
-      tasks: [],
+    schemaVersionUtc: '2026-11-23T00:00:00Z',
+    documentStamp: {
+      scheduleDataUpdatedAt: scheduleUpdatedAt,
+      documentUpdatedAt: settingsUpdatedAt,
+      lastEditedBy: editorOf(lastEditedBy),
     },
     documentSettings: {},
-    documentStamp: { scheduleUpdatedAt, lastEditedBy, settingsUpdatedAt },
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: { utcOffset: '+00:00' },
+      project: { title: 'A' },
+    },
   }) as unknown as Document
 
 // Why: hasUpdatedSchedule is WS-5's own judgment.
@@ -53,12 +59,12 @@ const confirmedOf = (document: Document, hasUpdatedSchedule = false): ConfirmedC
 })
 
 const markAt = (confirmed: ConfirmedChange): WatcherMark => ({
-  seenScheduleUpdatedAt: confirmed.document.documentStamp.scheduleUpdatedAt,
+  seenScheduleDataUpdatedAt: confirmed.document.documentStamp?.scheduleDataUpdatedAt as string,
 })
 
 // Why: table T-035's AG-6, copied here as fixed cases per Chapter 1.9 --
 // the watcher is SELF, already handed the document as it stood at T0.
-const SEEN: WatcherMark = { seenScheduleUpdatedAt: T0 }
+const SEEN: WatcherMark = { seenScheduleDataUpdatedAt: T0 }
 
 const AG_6_CASES = [
   {
@@ -111,14 +117,14 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
       })
       if (notice === null) continue
 
-      expect(notice.watcher).toBe(SELF)
+      expect(notice.notice.watcher).toBe(SELF)
       // Spec: AV-14, AG-6
       // Why: the notice carries the stamp, never the document; whether the SCHEDULE is new shows in the mark,
       // which moves to the new instant only when the schedule is new.
-      expect(notice.stamp).toBe(confirmed.document.documentStamp)
-      expect({ case: row.case, mark: notice.mark.seenScheduleUpdatedAt }).toEqual({
+      expect(notice.notice.stamp).toBe(confirmed.document.documentStamp)
+      expect({ case: row.case, mark: notice.mark.seenScheduleDataUpdatedAt }).toEqual({
         case: row.case,
-        mark: row.carriesDocument ? confirmed.document.documentStamp.scheduleUpdatedAt : SEEN.seenScheduleUpdatedAt,
+        mark: row.carriesDocument ? confirmed.document.documentStamp?.scheduleDataUpdatedAt : SEEN.seenScheduleDataUpdatedAt,
       })
     }
   })
@@ -154,7 +160,7 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
         const confirmed = confirmedOf(documentOf(T1, SELF), movedSchedule)
         const notice = changeNoticeFor(
           SELF,
-          { seenScheduleUpdatedAt: held },
+          { seenScheduleDataUpdatedAt: held },
           confirmed,
         )
         expect(notice, `movedSchedule=${movedSchedule} held=${held}`).toBeNull()
@@ -165,7 +171,7 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
   it('AG-6 wakes a watcher holding t2 when an UNDO returns the document to t1', () => {
     // Why: this is the one case that goes red if an ordering read of the
     // stamp ever comes back (FR-063 MUST NOT); CR-205 was raised against it.
-    const held: WatcherMark = { seenScheduleUpdatedAt: T2 }
+    const held: WatcherMark = { seenScheduleDataUpdatedAt: T2 }
 
     expect(T1 < T2).toBe(true)
 
@@ -176,15 +182,15 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
 
     expect(notice).not.toBeNull()
     if (notice === null) return
-    expect(notice.stamp).toBe(restored.document.documentStamp)
+    expect(notice.notice.stamp).toBe(restored.document.documentStamp)
     // Why: the mark is now t1 -- the watcher holds what it was handed, not
     // the high-water mark of everything it ever saw.
-    expect(notice.mark.seenScheduleUpdatedAt).toBe(T1)
+    expect(notice.mark.seenScheduleDataUpdatedAt).toBe(T1)
 
     const asAMove = confirmedOf(documentOf(T1, OTHER), true)
     expect(changeNoticeFor(SELF, held, asAMove)).not.toBeNull()
 
-    const alreadyThere: WatcherMark = { seenScheduleUpdatedAt: T1 }
+    const alreadyThere: WatcherMark = { seenScheduleDataUpdatedAt: T1 }
     expect(changeNoticeFor(SELF, alreadyThere, restored)).toBeNull()
   })
 
@@ -195,7 +201,7 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
     const first = changeNoticeFor(SELF, SEEN, confirmed)
     expect(first).not.toBeNull()
     if (first === null) return
-    expect(first.mark.seenScheduleUpdatedAt).toBe(T1)
+    expect(first.mark.seenScheduleDataUpdatedAt).toBe(T1)
 
     // Why: hasUpdatedSchedule is false here because a second announcement of
     // the SAME write is not a second write -- only the mark equality is left to select on.
@@ -206,7 +212,7 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
     const second = changeNoticeFor(SELF, first.mark, next)
     expect(second).not.toBeNull()
     if (second === null) return
-    expect(second.stamp).toBe(next.document.documentStamp)
+    expect(second.notice.stamp).toBe(next.document.documentStamp)
   })
 
   it('UT-3 is pure: the same two values always answer the same, and neither is touched', () => {
@@ -218,9 +224,9 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
     expect(once).toEqual(twice)
     expect(confirmed.hasUpdatedSchedule).toBe(true)
     expect(confirmed.document.documentStamp).toEqual({
-      scheduleUpdatedAt: T1,
-      lastEditedBy: OTHER,
-      settingsUpdatedAt: T0,
+      scheduleDataUpdatedAt: T1,
+      documentUpdatedAt: T0,
+      lastEditedBy: editorOf(OTHER),
     })
   })
 })
@@ -258,7 +264,8 @@ describe('NotifyChangeWatchers (UF-24 / PI-15) -- registering, dropping, deliver
 
   it('AG-6 delivers the UNDO to a watcher that already took t2, all the way through the registry', () => {
     // Why: the registry holds the mark that was actually TAKEN, so after the
-    // t2 notice the watcher stands on t2 before the undo hands it t1.
+    // t2 notice the watcher stands on t2 before the undo hands it t1; the delivered notice carries the stamp
+    // whose schedule instant the mark is taken from (changeNoticeFor).
     const start = confirmedOf(documentOf(T1, OTHER))
     const heard: ChangeNotice[] = []
     subscribe(SELF, markAt(start), heard)
@@ -266,13 +273,13 @@ describe('NotifyChangeWatchers (UF-24 / PI-15) -- registering, dropping, deliver
     const moved = confirmedOf(documentOf(T2, OTHER), true)
     expect([...notifyChangeWatchers(WATCHERS, moved).notified]).toEqual([SELF])
     expect(heard).toHaveLength(1)
-    expect(heard[0]!.mark.seenScheduleUpdatedAt).toBe(T2)
+    expect(heard[0]!.stamp.scheduleDataUpdatedAt).toBe(T2)
 
     const undone = confirmedOf(start.document, false)
     expect([...notifyChangeWatchers(WATCHERS, undone).notified]).toEqual([SELF])
     expect(heard).toHaveLength(2)
     expect(heard[1]!.stamp).toBe(start.document.documentStamp)
-    expect(heard[1]!.stamp.scheduleUpdatedAt).toBe(T1)
+    expect(heard[1]!.stamp.scheduleDataUpdatedAt).toBe(T1)
   })
 
   it('AG-2 settles a same-instant collision as last-writer-wins: the watcher ends on the SECOND', () => {
@@ -285,8 +292,8 @@ describe('NotifyChangeWatchers (UF-24 / PI-15) -- registering, dropping, deliver
 
     const first = confirmedOf(documentOf(T1, OTHER), true)
     const second = confirmedOf(documentOf(T1, SECOND_WRITER), true)
-    expect(first.document.documentStamp.scheduleUpdatedAt).toBe(
-      second.document.documentStamp.scheduleUpdatedAt,
+    expect(first.document.documentStamp?.scheduleDataUpdatedAt).toBe(
+      second.document.documentStamp?.scheduleDataUpdatedAt,
     )
 
     expect([...notifyChangeWatchers(WATCHERS, first).notified]).toEqual([SELF])
@@ -294,7 +301,7 @@ describe('NotifyChangeWatchers (UF-24 / PI-15) -- registering, dropping, deliver
 
     expect(heard).toHaveLength(2)
     expect(heard.at(-1)!.stamp).toBe(second.document.documentStamp)
-    expect(heard.at(-1)!.stamp.lastEditedBy).toBe(SECOND_WRITER)
+    expect(heard.at(-1)!.stamp.lastEditedBy).toEqual(editorOf(SECOND_WRITER))
     expect(heard.at(-1)!.stamp).not.toBe(first.document.documentStamp)
   })
 

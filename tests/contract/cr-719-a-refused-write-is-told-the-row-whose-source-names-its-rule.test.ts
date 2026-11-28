@@ -3,9 +3,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { bare } from './spec-table'
-import { keyOfRow } from './cr-610-file-flow-stage'
+import { keyOfRow, oneTaskGroupDocument } from './cr-610-file-flow-stage'
 import { firstTask, REQUIREMENTS, rowOf, settleLoop, templateDocument, wordsOf } from './cr-719-stage'
-import { keyOf, shell, taskGroupDocument, taskOf, type ShellBench } from '../unit/cr-541-stage'
+import { keyOf, shell, type ShellBench } from '../unit/cr-541-stage'
 
 // Spec: IMPS-1130
 const FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW =
@@ -95,11 +95,20 @@ const PASTE = keyOfRow('SK-5')
 const DELETE = keyOf('Delete')
 
 // Why: one Task on one task group; the paste has nothing to infer a parent from.
+// Why: the beta shape -- each task names its task group and holds its style in grs; the view stands at the task
+// group's top on 2026-04-01, as the cr-541 seed placed it.
+const TASK_GROUP = '11111111-0000-4000-8000-000000000001'
 const twoTaskDocument = (): Record<string, any> => {
-  const document = taskGroupDocument([{ id: 'task-group-1', parentId: null }])
-  document.schedule.tasks = [1, 2].map((uid) => taskOf(uid, { name: `T${uid}` }))
-  document.schedule.taskGroupMembers = [1, 2].map((taskUid) => ({ taskUid, taskGroupId: 'task-group-1' }))
-  document.schedule.taskVisuals = document.schedule.taskVisuals.slice(0, 1).concat(document.schedule.taskVisuals.slice(0, 1).map((one: any) => ({ ...one, taskUid: 2 })))
+  const document = structuredClone(oneTaskGroupDocument('A', TASK_GROUP, 1)) as Record<string, any>
+  const first = document['scheduleData'].tasks[0]
+  document['scheduleData'].tasks = [1, 2].map((uid, index) => ({ ...structuredClone(first), uid, name: `T${uid}`, siblingIndex: index }))
+  document['documentSettings'].scrollPosition = {
+    type: 'fixed',
+    leftEdgeDay: '2026-04-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: TASK_GROUP,
+    topEdgeTaskGroupOffsetPercent: 0,
+  }
   return document
 }
 
@@ -116,7 +125,7 @@ describe(`IV-2 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a write that points
   it('a parent task naming a Task the document does not hold is told RS-82 and not RS-10', () => {
     const document = templateDocument()
     const task = firstTask(document)
-    const absent = Math.max(...document.schedule.tasks.map((one) => one.uid)) + 1000
+    const absent = Math.max(...(document.scheduleData.tasks ?? []).map((one) => one.uid)) + 1000
     const one = settleLoop(document)
     one.settle({ row: 'PR-15', key: { holder: 'task', uid: task.uid, column: 'parentTaskUid' }, text: String(absent) })
     const told = one.notices()
@@ -132,7 +141,7 @@ describe(`IV-2 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a write that points
     pressedTask(bench, 1)
     bench.send(COPY)
     bench.send(DELETE)
-    expect((bench.loop.document() as any).schedule.tasks.map((one: any) => one.uid), 'premise: the copied Task is gone').toEqual([2])
+    expect((bench.loop.document() as any).scheduleData.tasks.map((one: any) => one.uid), 'premise: the copied Task is gone').toEqual([2])
     const before = JSON.stringify(bench.loop.document())
     bench.send(PASTE)
     expect(JSON.stringify(bench.loop.document()), 'the refused paste does not change the document').toBe(before)
@@ -147,7 +156,7 @@ describe(`IV-2 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a write that points
     pressedTask(bench, 1)
     bench.send(COPY)
     bench.send(PASTE)
-    expect((bench.loop.document() as any).schedule.tasks.length).toBe(3)
+    expect((bench.loop.document() as any).scheduleData.tasks.length).toBe(3)
     expect(bench.notices()).toEqual([])
   })
 })

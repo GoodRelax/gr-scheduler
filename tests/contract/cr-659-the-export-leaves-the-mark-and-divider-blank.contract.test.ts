@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { exportSvg, type ExportScene } from '../../src/adapter/image-exporter/image-exporter'
 import { brandingPlaceOf } from '../../src/adapter/screen-renderer/app-header-items'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { AppHeaderItems, TaskGroupPanel, ScreenFrame, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -47,7 +48,10 @@ const colorIn = (id: string, column: string, hue: number): string => {
   return bare(cell).replace(/`/g, '').replace(/\bH\b/g, String(hue))
 }
 
-const HUE = Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? ''))
+// Why: S-73 holds a hue name since CR-851 (table T-202); the picture takes the angle GRS holds for that name.
+const HUE = themeHueDegreesOf({
+  themeHue: bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/['`]/g, '') as NonNullable<DocumentSettings['themeHue']>,
+})
 
 type DisplayWords = { readonly branding: readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[] }
 const LOGO = (
@@ -86,7 +90,7 @@ const SETTINGS = ((): DocumentSettings => {
   const heads = new Set(Object.keys(SETTINGS_DEFAULTS).map((key) => key.split('.')[0] as string))
   const built: Record<string, unknown> = {}
   for (const head of heads) built[head] = settingDefaultOf(head)
-  built['displayScale'] = DEFAULT_DISPLAY_SCALE
+  built['displayScaleRatio'] = DEFAULT_DISPLAY_SCALE
   return built as unknown as DocumentSettings
 })()
 

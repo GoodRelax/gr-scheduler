@@ -16,6 +16,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { domScreenSurface, type ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
@@ -208,77 +209,75 @@ const DEPTH_3_UNDER = (treeState: NonNullable<RowSpec['treeState']>): readonly R
   { id: Z, parentId: null },
 ]
 
-function taskOf(uid: number): Record<string, unknown> {
+// Why: CR-851 leaves an absent value out, where alpha wrote null.
+function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid,
     name: `Task${uid}`,
     start: '2026-04-01T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }
+}
+
+// Spec: FR-018
+// Why: a case still names its arrangement by the alpha tree state of a row, which spoke of the row's children;
+// CR-851 stores one show mode per task group instead, converted by the rule of tools/grs-json-converter/MAPPING.md
+// (/$defs/TaskGroup/treeState): a collapsed parent hides each child until the next zoom-in, an expanded one shows
+// each child, a hidden row is hidden, and auto writes nothing (automatic).
+function showModeOf(rows: readonly RowSpec[], one: RowSpec): string | undefined {
+  if (one.treeState === 'hidden') return 'hidden'
+  const parentState = rows.find((other) => other.id === one.parentId)?.treeState
+  if (parentState === 'collapsed') return 'hiddenUntilZoomIn'
+  if (parentState === 'expanded' || parentState === 'temporarilyExpanded') return 'shown'
+  return undefined
 }
 
 // Why: the `stacked` extra tasks share the first task group's dates, so FR-003 stacks them into one tall band;
 // that band is how a case gets an FR-016 ceiling below the ZE-6 target without typing a ceiling.
 function documentOf(rows: readonly RowSpec[], zoomY: number, stacked = 0): Document {
-  const members = rows.map((one, index) => ({ taskUid: index + 1, taskGroupId: one.id }))
   const extra = Array.from({ length: stacked }, (_unused, index) => rows.length + index + 1)
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 1000, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: [...rows.map((_one, index) => taskOf(index + 1)), ...extra.map((uid) => taskOf(uid))],
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState ?? 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [...members, ...extra.map((uid) => ({ taskUid: uid, taskGroupId: rows[0]!.id }))],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      pinnedTaskGroupIds: [],
-      displayScale: DEFAULT_DISPLAY_SCALE,
-      scrollDate: '2026-04-01',
-      scrollTaskGroupId: rows[0]!.id,
-      scrollTaskGroupFraction: 0,
-      zoomX: 1,
-      zoomY,
-      levelZeroTreeState: 'auto',
+      displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: rows[0]!.id,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: 1,
+      verticalZoom: { ratio: zoomY },
     },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: [
+        ...rows.map((one, index) => taskOf(index + 1, one.id)),
+        ...extra.map((uid) => taskOf(uid, rows[0]!.id)),
+      ],
+      taskGroups: rows.map((one, index) => {
+        const showMode = showModeOf(rows, one)
+        return {
+          id: one.id,
+          ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+          name: `Row${index + 1}`,
+          siblingIndex: index,
+          ...(showMode === undefined ? {} : { showMode }),
+        }
+      }),
+    },
   } as unknown as Document
 }
 
@@ -293,20 +292,30 @@ function erpDocument(zoomY: number | null): Document {
   if (!read.ok) throw new Error(`the ERP sample was refused: ${JSON.stringify(read.faults)}`)
   const document = read.document as unknown as Record<string, any>
   if (zoomY === null) return document as unknown as Document
-  const tasks = document.schedule.tasks as readonly { start: string | null }[]
+  const tasks = document.scheduleData.tasks as readonly { start?: string }[]
   const first = tasks.map((one) => one.start ?? '').filter((one) => one !== '').sort()[0] ?? '2026-04-01'
-  const place = { scrollDate: first.slice(0, 10), scrollTaskGroupId: document.schedule.taskGroups[0].id, scrollTaskGroupFraction: 0 }
-  return { ...document, documentSettings: { ...document.documentSettings, ...place, zoomY } } as unknown as Document
+  const scrollPosition = {
+    type: 'fixed',
+    leftEdgeDay: first.slice(0, 10),
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: document.scheduleData.taskGroups[0].id,
+    topEdgeTaskGroupOffsetPercent: 0,
+  }
+  return {
+    ...document,
+    documentSettings: { ...document.documentSettings, scrollPosition, verticalZoom: { ...document.documentSettings?.verticalZoom, ratio: zoomY } },
+  } as unknown as Document
 }
 
+// Why: the read-back side of showModeOf: an MSPDI import writes no show mode, so a read row is auto unless hidden.
 const rowsOf = (document: Document): readonly RowSpec[] =>
-  (document.schedule as unknown as { taskGroups: RowSpec[] }).taskGroups.map((one) => ({
+  (document.scheduleData.taskGroups ?? []).map((one) => ({
     id: one.id,
-    parentId: one.parentId,
-    treeState: one.treeState ?? 'auto',
+    parentId: one.parentTaskGroupId ?? null,
+    treeState: one.showMode === 'hidden' ? 'hidden' : 'auto',
   }))
-const levelZeroOf = (document: Document): string =>
-  String((document.documentSettings as unknown as Record<string, unknown>)['levelZeroTreeState'] ?? 'auto')
+// Why: CR-851 holds no level 0 state (JDG-3664); the root is never folded.
+const levelZeroOf = (_document: Document): string => 'auto'
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
@@ -474,9 +483,9 @@ function bench(document: Document): Bench {
       selfAndDescendants(browser.mount)
         .filter((one) => one.getAttribute('data-scale-message') !== null && isShown(one))
         .map((one) => one.textContent.trim()),
-    zoomX: () => loop.document().documentSettings.zoomX as number,
-    zoomY: () => loop.document().documentSettings.zoomY as number,
-    zoomYDrawn: () => frame().settingsMeasuredWith.zoomY as number,
+    zoomX: () => loop.document().documentSettings?.dayWidthPx as number,
+    zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
+    zoomYDrawn: () => frame().settingsMeasuredWith.verticalZoom?.ratio as number,
     drawnTaskGroups,
     picture: () =>
       JSON.stringify({ rows: drawnTaskGroups(), plans: planHeights(), bands: frame().layout.taskGroups.map((one) => one.height.toFixed(6)) }),

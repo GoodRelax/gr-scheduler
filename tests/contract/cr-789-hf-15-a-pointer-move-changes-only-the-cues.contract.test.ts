@@ -49,7 +49,7 @@ function panelAt(heldId: string | null, landing: Landing, x: number, y: number):
     ...readingsAt(x, y),
     taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
   } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
 describe('CR-789 -- the manuscript these cases are driven by', () => {

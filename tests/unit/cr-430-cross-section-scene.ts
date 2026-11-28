@@ -5,7 +5,13 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Calendar, Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import {
+  blankTaskStyle,
+  type Calendar,
+  type ScheduleData,
+  type Task,
+  type TaskStyle,
+} from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySelection,
   selectionWith,
@@ -249,21 +255,9 @@ const EVERY_DAY_WORKED = {
   uid: 1,
   name: 'every day worked',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
-  weekDays: [1, 2, 3, 4, 5, 6, 7].map((ordinal) => ({
-    ordinal,
-    dayType: ordinal,
-    dayWorking: true,
-    // Why: CR-710 reads the working times of a day (AT-158); none held reads S-580.
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
-  })),
-  exceptions: [],
-} as unknown as Calendar
+  // Why: CR-710 reads the working times of a day (AT-158); none held reads S-580.
+  weekDays: ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) => ({ dayType, dayWorking: true })),
+} as Calendar
 
 // Spec: WT-2, WT-4, FR-054, RV-1, RV-6
 // Why: day(n) is the day's 00:00, which FR-054 reads as the END of the day before when it stands on a finish side;
@@ -278,47 +272,28 @@ const closedEnds = (over: Readonly<Record<string, unknown>>): Readonly<Record<st
       ? [column, `${value.slice(0, -DAY_OPEN.length)}${DAY_CLOSE}`]
       : [column, value]))
 
+// Why: every scene task stands in the one task group g1; scheduleOf gives it the style the wish names.
 export const taskOf = (over: Readonly<Record<string, unknown>>): Task =>
   ({
     uid: 1,
-    parentTaskUid: null,
-    wbsOrder: null,
-    name: null,
-    start: null,
-    finish: null,
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...closedEnds(over),
+    grs: {
+      style: blankTaskStyle(over['milestone'] === true),
+      taskGroupId: 'g1',
+      ...((over['grs'] as Readonly<Record<string, unknown>> | undefined) ?? {}),
+    },
   }) as unknown as Task
 
-const visualOf = (taskUid: number, shapeKind: string): unknown => ({
-  taskUid,
-  shapeKind,
-  milestoneGlyph: null,
-  fillColor: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-})
+// Why: a milestone keeps the milestone shape of its kind; any other task takes the bar shape the wish names.
+const styleOf = (one: Task, taskShape: NonNullable<TaskStyle['taskShape']>): TaskStyle =>
+  one.milestone === true ? one.grs.style : { ...blankTaskStyle(false), ...one.grs.style, taskShape }
 
 export const day = (n: number): string => `2026-03-${String(n).padStart(2, '0')}T00:00:00`
 
 export interface SceneWish {
   readonly tasks: readonly Task[]
-  readonly shapeKind?: string
-  readonly shapeKindOf?: Readonly<Record<number, string>>
+  readonly taskShape?: NonNullable<TaskStyle['taskShape']>
+  readonly taskShapeOf?: Readonly<Record<number, NonNullable<TaskStyle['taskShape']>>>
   readonly settings?: Readonly<Record<string, unknown>>
   readonly assignedTaskUids?: readonly number[]
   readonly commentBoxes?: readonly unknown[]
@@ -328,82 +303,35 @@ export interface SceneWish {
   readonly dualCursor?: { readonly cursorADate: string; readonly cursorBDate: string } | null
 }
 
-export const scheduleOf = (wish: SceneWish): Schedule => {
+export const scheduleOf = (wish: SceneWish): ScheduleData => {
   const assigned = wish.assignedTaskUids ?? []
   return {
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    highestIssuedUid: 1000,
     project: {
-      id: null,
-      name: null,
-      title: null,
-      subject: null,
-      category: null,
-      company: null,
-      manager: null,
-      author: null,
-      creationDate: null,
-      revision: null,
       startDate: day(1),
-      statusDate: wish.statusDate ?? null,
-      minutesPerDay: null,
-      minutesPerWeek: null,
-      daysPerMonth: null,
-      weekStartDay: null,
+      ...(wish.statusDate == null ? {} : { statusDate: wish.statusDate }),
       calendarUid: EVERY_DAY_WORKED.uid,
-      defaultStartTime: null,
-      defaultFinishTime: null,
-      themeHue: 214,
-      uidHighWaterMark: 1000,
-      importSequence: 0,
-      carry: {},
-      carryElements: [],
     },
     calendars: [EVERY_DAY_WORKED],
-    tasks: wish.tasks,
-    resources:
-      assigned.length === 0
-        ? []
-        : [
-            {
-              uid: 7,
-              name: 'Ada',
-              resourceKind: 1,
-              isCostResource: false,
-              calendarUid: null,
-              carry: {},
-              carryElements: [],
-            },
-          ],
-    assignments: assigned.map((taskUid, index) => ({
-      uid: 100 + index,
-      taskUid,
-      resourceUid: 7,
-      carry: {},
-      carryElements: [],
-    })),
-    taskGroups: [
-      {
-        id: 'g1',
-        parentId: null,
-        name: 'g1',
-        derivedFromTaskUid: null,
-        order: 0,
-        treeState: 'auto', color: null,
-        minHeightPx: null,
-      },
-    ],
-    taskGroupMembers: wish.tasks.map((one) => ({
-      taskUid: (one as unknown as { uid: number }).uid,
-      taskGroupId: 'g1',
-    })),
-    taskVisuals: wish.tasks.map((one) => {
-      const uid = (one as unknown as { uid: number }).uid
-      return visualOf(uid, wish.shapeKindOf?.[uid] ?? wish.shapeKind ?? 'rectangle')
-    }),
-    commentBoxes: wish.commentBoxes ?? [],
-    highlightBoxes: wish.highlightBoxes ?? [],
-    taskOrigins: [],
-    baselineTasks: [],
-  } as unknown as Schedule
+    ...(wish.tasks.length === 0
+      ? {}
+      : {
+          tasks: wish.tasks.map((one) => ({
+            ...one,
+            grs: { ...one.grs, style: styleOf(one, wish.taskShapeOf?.[one.uid] ?? wish.taskShape ?? 'rectangle') },
+          })),
+        }),
+    ...(assigned.length === 0
+      ? {}
+      : {
+          resources: [{ uid: 7, name: 'Ada', type: 1, isCostResource: false }],
+          assignments: assigned.map((taskUid, index) => ({ uid: 100 + index, taskUid, resourceUid: 7 })),
+        }),
+    taskGroups: [{ id: 'g1', name: 'g1', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+    ...(wish.commentBoxes === undefined || wish.commentBoxes.length === 0 ? {} : { commentBoxes: wish.commentBoxes }),
+    ...(wish.highlightBoxes === undefined || wish.highlightBoxes.length === 0 ? {} : { highlightBoxes: wish.highlightBoxes }),
+  } as unknown as ScheduleData
 }
 
 export const SCREEN = { width: 2400, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
@@ -429,9 +357,16 @@ export interface Scene {
 
 export const sceneOf = (wish: SceneWish): Scene => {
   const settings = settingsOf({
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    // Why: the alpha zoomX 8 at the S-75 day of zoomX 1 (JDG-3292).
+    dayWidthPx: 8 * (SETTINGS_DEFAULTS['dayWidthPx'] as number),
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
     ...(wish.settings ?? {}),
   })
   const schedule = scheduleOf(wish)

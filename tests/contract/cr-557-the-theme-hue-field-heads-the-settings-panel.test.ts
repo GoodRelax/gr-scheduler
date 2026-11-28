@@ -189,8 +189,9 @@ const PLAIN: Look = { hue: S_73_DEFAULT, language: 'ja', preference: 'light', mo
 
 function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
   const { hue, language, preference, monochrome } = { ...PLAIN, ...look }
-  const schedule = { ...TEMPLATE.schedule, project: { ...TEMPLATE.schedule.project, themeHue: hue } }
-  const settings = { ...TEMPLATE.documentSettings, isThemeMonochrome: monochrome }
+  // Why: CR-851 moved themeHue from the project into the document settings (S-73).
+  const schedule = TEMPLATE.scheduleData
+  const settings = { ...TEMPLATE.documentSettings, themeHue: hue, isThemeMonochrome: monochrome }
   const session: ScreenSession = {
     ...emptyScreenSession,
     screen: {

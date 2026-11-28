@@ -96,37 +96,27 @@ function twoTaskGroupDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   const row = (id: string, parentId: string | null, label: string, order: number) => ({
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: label,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
+    siblingIndex: order,
+    style: { color: { type: 'theme' } },
   })
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [],
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      // Why: the fixture has no status date (the alpha fixture wrote it null; beta leaves it out).
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
+      calendars: structuredClone(template.scheduleData.calendars),
       taskGroups: [row(ALPHA, null, ALPHA_NAME, 0), row(BETA, null, BETA_NAME, 1)],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: structuredClone(template.documentSettings),
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -254,7 +244,7 @@ function stage(): Stage {
       screen.drawAt(null)
     },
     labelOf: (taskGroupId) =>
-      ((loop.document() as any).schedule.taskGroups.find((one: any) => one.id === taskGroupId)?.name ??
+      (((loop.document() as any).scheduleData.taskGroups ?? []).find((one: any) => one.id === taskGroupId)?.name ??
         null) as string | null,
   }
 }

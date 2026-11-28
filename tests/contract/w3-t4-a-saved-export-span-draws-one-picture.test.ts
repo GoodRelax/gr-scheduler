@@ -26,7 +26,12 @@ import {
   templateDocument,
   type ShellStage,
 } from './cr-610-file-flow-stage'
-import { bare, specTable } from './spec-table'
+import { bareAll, specTable } from './spec-table'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+
+// Spec: S-75
+// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const IX_12 =
   '`S-78`・`S-176`・`S-177`）・横と縦のズーム（同表の `S-75`・`S-76`）・プロパティパネルとコマンドパレットの開閉で変えてはならない（MUST NOT）'
@@ -48,7 +53,7 @@ const IX_17_FIELD =
 const FR_096_NO_NOTICE =
   '`GRS` は、期間を固定した書き出しのたびに、期間を固定していることを告げる知らせを立てないこと'
 
-const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersionUtc: string }).schemaVersionUtc
 
 // Spec: S-81, S-217
 const [S_81_WIDTH, S_81_HEIGHT] = (settingRow('S-81')['default']?.['pair'] ?? []).map(Number) as [number, number]
@@ -58,7 +63,12 @@ const S_217 = settingNumber('S-217')
 const kindOf = (id: string): string => {
   const row = specTable('T-108').rows.find((one) => one.id === id)
   if (row === undefined) throw new Error(`table T-108 has no row ${id}`)
-  const kind = row.cells.map(bare).find((cell) => /^[a-z][A-Za-z]+$/.test(cell))
+  // Why: an edit command's row lists its writable properties in one cell, so only single-value cells can name it.
+  const kind = row.cells
+    .map(bareAll)
+    .filter((values) => values.length === 1)
+    .map((values) => values[0] ?? '')
+    .find((cell) => /^[a-z][A-Za-z]+$/.test(cell))
   if (kind === undefined) throw new Error(`table T-108 row ${id} names no command`)
   return kind
 }
@@ -68,14 +78,21 @@ const SPAN_FINISH_DAY = '2026-04-24'
 // Why: both ends are counted (IX-13), so 13 .. 24 April is twelve calendar days.
 const SPAN_DAYS = 12
 const SPANNED_TASK = 2
+// Why: the codec reads task group ids as UUIDs (AT-51).
+const G1 = '00000000-0000-4000-8000-0000000000b1'
+const G2 = '00000000-0000-4000-8000-0000000000b2'
 
 /** @purity pure */
 function twoTaskGroupDraft(): Record<string, any> {
   const draft = taskGroupDocument([
-    { id: 'g1', parentId: null },
-    { id: 'g2', parentId: null },
+    { id: G1, parentId: null },
+    { id: G2, parentId: null },
   ])
-  draft['schedule'].tasks[1] = taskOf(SPANNED_TASK, { start: `${SPAN_START_DAY}T08:00:00`, finish: `${SPAN_FINISH_DAY}T17:00:00` })
+  draft['scheduleData'].tasks[1] = taskOf(SPANNED_TASK, {
+    start: `${SPAN_START_DAY}T08:00:00`,
+    finish: `${SPAN_FINISH_DAY}T17:00:00`,
+    grs: { taskGroupId: G2 },
+  })
   return draft
 }
 
@@ -94,34 +111,33 @@ const agentOf = (built: ShellStage): Api =>
 const apply = (api: Api, commands: readonly Record<string, unknown>[]) =>
   api.applyCommands({ expectedStamp: api.readStamp(), commands: commands as never })
 
-// Spec: CM-88
+// Spec: CM-111, FX-1, FX-4
+// Why: the fit range and its fixing are one value of the presentation group now (fitDayRange, S-518, S-519); a range
+// written with its days is a fixed one. A missing day stays missing, so the command carries what the caller gave.
 const spanCommand = (start: string | null, finish: string | null): Record<string, unknown> => ({
-  kind: kindOf('CM-88'),
-  fitSpanStart: start,
-  fitSpanFinish: finish,
-})
-
-// Spec: CM-90, FX-4
-const fixCommand = (): Record<string, unknown> => ({
-  kind: kindOf('CM-90'),
-  isFitSpanFixed: true,
-  shownStart: null,
-  shownFinish: null,
+  type: kindOf('CM-111'),
+  set: {
+    fitDayRange: {
+      type: 'fixed',
+      ...(start === null ? {} : { firstDay: start }),
+      ...(finish === null ? {} : { lastDay: finish }),
+    },
+  },
 })
 
 const dayOf = (value: unknown): string | null => (typeof value === 'string' ? value.slice(0, 10) : null)
 
-const spanOf = (document: Document): [string | null, string | null] => [
-  dayOf(document.documentSettings.fitSpanStart),
-  dayOf(document.documentSettings.fitSpanFinish),
-]
+const spanOf = (document: Document): [string | null, string | null] => {
+  const range = document.documentSettings?.fitDayRange
+  return range?.type === 'fixed' ? [dayOf(range.firstDay), dayOf(range.lastDay)] : [null, null]
+}
 
 /** @purity non-pure */
 async function spannedStage(document: Document = documentOf(twoTaskGroupDraft())): Promise<{ built: ShellStage; api: Api }> {
   const built = await shellStage({ document })
   const api = agentOf(built)
-  const outcome = apply(api, [spanCommand(SPAN_START_DAY, SPAN_FINISH_DAY), fixCommand()])
-  expect(outcome.ok, `premise: CM-88 sets a span and CM-90 fixes it -- ${JSON.stringify(outcome)}`).toBe(true)
+  const outcome = apply(api, [spanCommand(SPAN_START_DAY, SPAN_FINISH_DAY)])
+  expect(outcome.isAccepted, `premise: CM-111 sets a fixed span -- ${JSON.stringify(outcome)}`).toBe(true)
   await built.repaint()
   return { built, api }
 }
@@ -231,8 +247,9 @@ describe(`IX-12 -- ${IX_12}`, () => {
     await built.repaint()
     expect(pictureOf(built).svg, `${IX_12}: a smaller window (S-77, S-78)`).toBe(first)
 
-    // Spec: CM-65
-    expect(apply(api, [{ kind: kindOf('CM-65'), zoomX: 3, zoomY: 2 }]).ok, 'premise: CM-65 moves both zooms').toBe(true)
+    // Spec: CM-111
+    const zoomed = { dayWidthPx: 3 * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: 2 } }
+    expect(apply(api, [{ type: kindOf('CM-111'), set: zoomed }]).isAccepted, 'premise: CM-111 moves both zooms').toBe(true)
     await built.repaint()
     expect(pictureOf(built).svg, `${IX_12}: zoomed (S-75, S-76)`).toBe(first)
 
@@ -281,7 +298,7 @@ describe(`IX-10 -- ${IX_10}`, () => {
     expect(picture.heightPx, `${IX_10}: shorter than S-81, the picture keeps the S-81 height`).toBe(S_81_HEIGHT)
     expect(rootSize(picture.svg)[1], IX_10).toBe(S_81_HEIGHT)
     const bands = [...picture.svg.matchAll(/data-figure="task-group-([^"]+)-band"/g)].map((one) => one[1])
-    expect(bands, `${IX_10_NO_TASK_GROUPS}: no task group is added to fill the blank`).toEqual(['g1', 'g2'])
+    expect(bands, `${IX_10_NO_TASK_GROUPS}: no task group is added to fill the blank`).toEqual([G1, G2])
   })
 })
 
@@ -298,38 +315,35 @@ describe(`IX-4 -- ${IX_4_CAP}`, () => {
 })
 
 describe(`FX-1 -- ${IX_17_BOTH}`, () => {
-  it('a CM-88 that names only the start leaves both ends dated, on the same day', async () => {
+  it('a CM-111 that names only the start leaves both ends dated, on the same day', async () => {
     const { built, api } = await spannedStage()
     const outcome = apply(api, [spanCommand('2026-04-15', null)])
     const [start, finish] = spanOf(built.loop.document())
     expect(start === null, `${IX_17_BOTH}: ${JSON.stringify(outcome)}`).toBe(finish === null)
-    if (outcome.ok) expect([start, finish], IX_17_COPY).toEqual(['2026-04-15', '2026-04-15'])
+    if (outcome.isAccepted) expect([start, finish], IX_17_COPY).toEqual(['2026-04-15', '2026-04-15'])
   })
 
   it('a document read with only the start dated is opened with both ends on that day', async () => {
     const built = await shellStage({ document: documentOf(twoTaskGroupDraft()) })
     const oneSided = twoTaskGroupDraft()
-    oneSided['documentSettings'].fitSpanStart = `${SPAN_START_DAY}T00:00:00`
-    oneSided['documentSettings'].fitSpanFinish = null
+    oneSided['documentSettings'].fitDayRange = { type: 'fixed', firstDay: SPAN_START_DAY }
     await replaceWith(built, built.file('one-sided.json', jsonBytes(oneSided)))
     expect(spanOf(built.loop.document()), `${IX_17_BOTH} -- ${IX_17_COPY}`).toEqual([SPAN_START_DAY, SPAN_START_DAY])
   })
 })
 
 describe(`FX-1 -- ${IX_17_REFUSE}`, () => {
-  it('the command: a CM-88 whose finish is before its start is refused and the span stays', async () => {
+  it('the command: a CM-111 whose last day is before its first day is refused and the span stays', async () => {
     const { built, api } = await spannedStage()
     const outcome = apply(api, [spanCommand('2026-04-20', '2026-04-13')])
-    expect(outcome.ok, IX_17_REFUSE).toBe(false)
+    expect(outcome.isAccepted, IX_17_REFUSE).toBe(false)
     expect(spanOf(built.loop.document()), IX_17_REFUSE).toEqual([SPAN_START_DAY, SPAN_FINISH_DAY])
   })
 
   it('the field: K-141 offers two date entrances, and a finish settled before the start is told RS-58', () => {
     const draft = twoTaskGroupDraft()
-    draft['documentSettings'].fitSpanStart = `${SPAN_START_DAY}T00:00:00`
-    draft['documentSettings'].fitSpanFinish = `${SPAN_FINISH_DAY}T23:59:00`
     // Why: FX-5 lets the two entrances be written only while the span is fixed.
-    draft['documentSettings'].isFitSpanFixed = true
+    draft['documentSettings'].fitDayRange = { type: 'fixed', firstDay: SPAN_START_DAY, lastDay: SPAN_FINISH_DAY }
     const rig = fieldRig(documentOf(draft))
     rig.press(surfaceOfEntrance('IC-17'), 'IC-17')
     const fields = ((rig.last().propertiesPanel as { fields?: any[] } | null)?.fields ?? []).filter((one) => one.row === 'K-141')

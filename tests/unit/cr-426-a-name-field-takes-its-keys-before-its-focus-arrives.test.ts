@@ -15,7 +15,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, DEFAULT_CALENDAR_VALUES, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   FOCUS_ON_DOCUMENT_BODY,
@@ -24,7 +24,7 @@ import {
   type FrameLoop,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -78,69 +78,48 @@ const TEMPLATE = JSON.parse(
 const SECRET_NAME = 'SecretTaskName77'
 const TASK_UID = 1
 
-const oneTaskDocument = (): Document =>
-  ({
+// Why: alpha wrote the plan days without a time, read at the working-day edge of each side (IMPS-767); a beta
+// DateTime holds that edge: S-482 on the start side, S-483 on the finish side.
+const oneTaskDocument = (): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
+    documentSettings: {
+      ...structuredClone(TEMPLATE.documentSettings),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: 'g1',
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at:
+      // the alpha zoomX 20 / S-1 at the S-75 day of zoomX 1 (JDG-3292).
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
+    },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
       tasks: [
         {
           uid: TASK_UID,
-          parentTaskUid: null,
-          wbsOrder: 1,
           name: SECRET_NAME,
-          start: '2026-04-06',
-          finish: '2026-05-08',
+          start: `2026-04-06T${DEFAULT_CALENDAR_VALUES['S-482']}`,
+          finish: `2026-05-08T${DEFAULT_CALENDAR_VALUES['S-483']}`,
           milestone: false,
-          deadline: null,
-          notes: null,
-          calendarUid: null,
-          actualStart: null,
-          stop: null,
-          actualFinish: null,
-          resume: null,
-          resumeValid: null,
           percentComplete: 0,
-          fadeInDays: null,
-          fadeOutDays: null,
-          dependencies: [],
-          carry: {},
-          carryElements: [],
-        } as unknown as Task,
+          siblingIndex: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
+        } as Task,
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: 'g1',
-          parentId: null,
-          name: 'task group',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', editPermission: null,
-          color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: 'g1' }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: 'g1', name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
     },
-    documentSettings: {
-      ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: '2026-04-01T00:00:00',
-      scrollTaskGroupId: 'g1',
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+  } as unknown as Document
+}
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
@@ -239,7 +218,7 @@ const benchWith = (answers: (asked: number) => boolean): Bench => {
     },
     last,
     paletteIsUp: () => last().commandPalette !== null,
-    taskCount: () => loop.document().schedule.tasks.length,
+    taskCount: () => (loop.document().scheduleData.tasks ?? []).length,
   }
 }
 
@@ -293,10 +272,10 @@ describe(`T-028 IN-5a (MUST NOT) -- while the name field is asked for focus: ${I
     const before = built.loop.document().documentSettings
     built.send(key('F'))
     const after = built.loop.document().documentSettings
-    expect([after.zoomX, after.zoomY, after.scrollDate], IN_5A_NOT_A_SHORTCUT).toEqual([
-      before.zoomX,
-      before.zoomY,
-      before.scrollDate,
+    expect([after?.dayWidthPx, after?.verticalZoom, after?.scrollPosition], IN_5A_NOT_A_SHORTCUT).toEqual([
+      before?.dayWidthPx,
+      before?.verticalZoom,
+      before?.scrollPosition,
     ])
   })
 

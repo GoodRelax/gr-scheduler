@@ -21,6 +21,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import {
   byRole,
@@ -160,29 +161,16 @@ const A = 'bbbbbbbb-0000-4000-8000-000000000001'
 const B = 'bbbbbbbb-0000-4000-8000-000000000002'
 const C = 'bbbbbbbb-0000-4000-8000-000000000003'
 
-function taskOf(uid: number): Record<string, unknown> {
+function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid - 1,
     name: `Task${uid}`,
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }
 
@@ -200,42 +188,38 @@ function sceneOf(options: SceneOptions = {}): Document {
   ]
   const text = JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: rows.map((_one, index) => taskOf(index + 1)),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: options.minHeightOf?.[one.id] ?? null,
-      })),
-      taskGroupMembers: rows.map((one, index) => ({ taskUid: index + 1, taskGroupId: one.id })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(TEMPLATE.scheduleData.project)),
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: rows.map((one, index) => taskOf(index + 1, one.id)),
+      taskGroups: rows.map((one, index) => {
+        const minHeightPx = options.minHeightOf?.[one.id] ?? null
+        return {
+          id: one.id,
+          ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+          name: `Row${index + 1}`,
+          siblingIndex: index,
+          showMode: 'automatic',
+          ...(minHeightPx === null ? {} : { minHeightPx }),
+        }
+      }),
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      ...(options.displayScale === undefined ? {} : { displayScale: options.displayScale }),
-      scrollDate: '2026-04-01',
-      scrollTaskGroupId: A,
-      scrollTaskGroupFraction: 0,
-      zoomY: options.zoomY ?? 1,
-      levelZeroTreeState: 'auto',
+      ...(options.displayScale === undefined ? {} : { displayScaleRatio: options.displayScale }),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      verticalZoom: { ratio: options.zoomY ?? 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   })
   const read = documentFromJson(text)
   if (!read.ok) throw new Error(`the case document is not GRS JSON: ${JSON.stringify(read.faults)}`)
@@ -404,7 +388,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
     },
     view,
     band: (taskGroupId) => frame().layout.taskGroups.find((one) => one.taskGroupId === taskGroupId)?.height ?? null,
-    zoomY: () => loop.document().documentSettings.zoomY as number,
+    zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
   }
 }
 
@@ -486,7 +470,7 @@ function tick(built: Bench, checked: boolean): void {
 }
 
 const minHeightIn = (document: Document, taskGroupId: string): unknown =>
-  (document.schedule.taskGroups.find((one) => one.id === taskGroupId) as unknown as Record<string, unknown>)['minHeightPx']
+  (document.scheduleData.taskGroups?.find((one) => one.id === taskGroupId) as unknown as Record<string, unknown>)['minHeightPx']
 
 function openedOn(options: SceneOptions, taskGroupId = A, language: DisplayLanguage = 'ja'): Bench {
   const built = bench(sceneOf(options), language)
@@ -558,7 +542,8 @@ describe(`T-338 MH-4 -- "${MH_4_FOLLOW}"`, () => {
   })
 
   it(`"${MH_4_WHILE_EDITING}" "${MH_4_KEEP_INPUT}" -- a half-typed number stays, keeps the focus and the node`, () => {
-    const built = openedOn({ minHeightOf: { [A]: 1 } })
+    // Why: beta's verticalZoom.ratio has the floor 1 (S-76), its default, so the case starts two notches in to have room to zoom out.
+    const built = openedOn({ minHeightOf: { [A]: 1 }, zoomY: S_53 * S_53 })
     const typed = String(Math.ceil(bandNow(built)) * 3)
     const input = typeInto(built, typed)
     const zoomBefore = built.zoomY()
@@ -601,19 +586,21 @@ describe(`T-338 MH-2 -- "${MH_2_EMPTY}"`, () => {
   it(`"${MH_2_CLEAR}" -- unticking writes null and empties the input`, () => {
     const built = openedOn({ minHeightOf: { [A]: Math.ceil(bandNow(openedOn({}))) * 2 } })
     tick(built, false)
-    expect(minHeightIn(built.loop.document(), A), MH_2_CLEAR).toBeNull()
+    // Why: beta holds "no floor" as the absent key (JDG-3309), where alpha held null.
+    expect(minHeightIn(built.loop.document(), A), MH_2_CLEAR).toBeUndefined()
     expect(inputOf(built).value, MH_2_CLEAR).toBe('')
   })
 
   it(`"${MH_2_NULL}" -- the exported GRS JSON carries minHeight null and no height key`, () => {
     const built = openedOn({ minHeightOf: { [A]: Math.ceil(bandNow(openedOn({}))) * 2 } })
     settle(built, '')
-    expect(minHeightIn(built.loop.document(), A), MH_2_NULL).toBeNull()
+    expect(minHeightIn(built.loop.document(), A), MH_2_NULL).toBeUndefined()
     expect(describedField(built, MH_2).controls[0]?.text, `${MH_2_NULL} -- チェックを外す`).toBe('false')
-    const written = (JSON.parse(jsonFromDocument(built.loop.document())) as { schedule: { taskGroups: Record<string, unknown>[] } })
-      .schedule.taskGroups
+    const written = (JSON.parse(jsonFromDocument(built.loop.document())) as { scheduleData: { taskGroups: Record<string, unknown>[] } })
+      .scheduleData.taskGroups
     const taskGroup = written.find((one) => one['id'] === A)
-    expect(taskGroup?.['minHeightPx']).toBeNull()
+    expect(taskGroup, 'premise: the task group is written').toBeDefined()
+    expect(Object.hasOwn(taskGroup ?? {}, 'minHeightPx')).toBe(false)
     expect(written.filter((one) => Object.hasOwn(one, 'height'))).toEqual([])
   })
 
@@ -699,7 +686,8 @@ describe(`T-338 MH-6 -- "${MH_6_WORD_ONLY}"`, () => {
 describe(`FR-042 "${FR_042_NOT_ZOOM_Y}" -- through the shell`, () => {
   it('Alt + wheel keeps the floored band and the stored minHeight as typed', () => {
     const typed = Math.ceil(bandNow(openedOn({}))) * 3
-    const built = bench(sceneOf({ minHeightOf: { [A]: typed } }))
+    // Why: beta's verticalZoom.ratio has the floor 1 (S-76), its default, so the case starts two notches in to have room to zoom out.
+    const built = bench(sceneOf({ minHeightOf: { [A]: typed }, zoomY: S_53 * S_53 }))
     const before = bandNow(built)
     const zoomBefore = built.zoomY()
     built.wheel(OUT)

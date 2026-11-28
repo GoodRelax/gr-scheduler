@@ -16,6 +16,8 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { byRole, selfAndDescendants, surfaceOf, wire, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 import { bare, specTable, unbroken } from './spec-table'
@@ -45,76 +47,52 @@ describe('CR-593 shell -- the manuscript these cases are driven by', () => {
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
-const BUILT_VERSION = TEMPLATE.schemaVersion as string
+const BUILT_VERSION = TEMPLATE.schemaVersionUtc as string
 
 const A = 'cccccccc-0000-4000-8000-000000000001'
 const B = 'cccccccc-0000-4000-8000-000000000002'
 
-function taskOf(uid: number): Record<string, unknown> {
+// Why: the beta shape (RN-070 scheduleData, RN-006 the task group on the task, RN-008 its style, JDG-3309 an absent
+// value is no key); scroll and zoomY are scrollPosition (RN-074 ..) and verticalZoom.ratio (RN-104).
+function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid - 1,
     name: `Task${uid}`,
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }
 
 function sceneOf(): Document {
   const rows = [A, B]
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   const text = JSON.stringify({
     $schema: TEMPLATE['$schema'],
-    schemaVersion: BUILT_VERSION,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: rows.map((_one, index) => taskOf(index + 1)),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((id, index) => ({
-        id,
-        parentId: null,
-        name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: rows.map((id, index) => ({ taskUid: index + 1, taskGroupId: id })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    schemaVersionUtc: BUILT_VERSION,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: rows.map((id, index) => taskOf(index + 1, id)),
+      taskGroups: rows.map((id, index) => ({ id, name: `Row${index + 1}`, siblingIndex: index, showMode: 'automatic' })),
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: '2026-04-01',
-      scrollTaskGroupId: A,
-      scrollTaskGroupFraction: 0,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      verticalZoom: { ratio: 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   })
   const read = documentFromJson(text)
   if (!read.ok) throw new Error(`the case document is not GRS JSON: ${JSON.stringify(read.faults)}`)
@@ -163,12 +141,6 @@ const SK_19 = keyOfRow('SK-19')
 // Spec: U-25
 const PROPERTIES_PANEL = bare(specTable('T-103').rows.find((one) => one.id === 'U-25')?.by['確定名（英）'] ?? '')
 
-// Spec: T-108
-function kindOf(row: string): string {
-  const name = bare(specTable('T-108').rows.find((one) => one.id === row)?.by['確定名'] ?? '')
-  if (name === '') throw new Error(`table T-108 has no ${row}`)
-  return name
-}
 
 // Why: the same event raiser the cr-582 cases use on this fake.
 function raise(built: Stage, node: FakeElement, type: string, extra: Record<string, unknown> = {}): FakeEvent {
@@ -307,15 +279,14 @@ const HALF_TYPED: readonly (readonly [string, string])[] = [
 ]
 
 const settingsOf = (loop: FrameLoop): Record<string, unknown> => loop.document().documentSettings as unknown as Record<string, unknown>
-const scrollOf = (loop: FrameLoop): string => {
-  const held = settingsOf(loop)
-  return JSON.stringify([held['scrollDate'], held['scrollDateFraction'], held['scrollTaskGroupId'], held['scrollTaskGroupFraction']])
-}
+// Why: alpha's zoomY is beta's verticalZoom.ratio (RN-104), its four scroll keys beta's scrollPosition (RN-074 ..).
+const zoomYOf = (loop: FrameLoop): unknown => loop.document().documentSettings?.verticalZoom?.ratio
+const scrollOf = (loop: FrameLoop): string => JSON.stringify(settingsOf(loop)['scrollPosition'])
 
 function heldOn(row: string, text: string): { readonly built: Bench; readonly input: FakeElement; readonly label: unknown } {
   const built = bench(sceneOf())
   built.openTaskGroup(A)
-  const label = built.loop.document().schedule.taskGroups.find((one) => one.id === A)?.name
+  const label = built.loop.document().scheduleData.taskGroups?.find((one) => one.id === A)?.name
   const input = typeInto(built, row, text)
   return { built, input, label }
 }
@@ -325,8 +296,9 @@ function expectTheFieldKept(built: Bench, row: string, input: FakeElement, text:
   expect(input.isConnected, MH_4_KEEP_INPUT).toBe(true)
   expect(input.value, MH_4_KEEP_INPUT).toBe(text)
   expect(built.built.world.activeElement, MH_4_KEEP_INPUT).toBe(input)
-  const group = built.loop.document().schedule.taskGroups.find((one) => one.id === A) as unknown as Record<string, unknown>
-  expect([group['name'], group['minHeightPx']], WS_2_UNTOUCHED).toEqual([label, null])
+  const group = built.loop.document().scheduleData.taskGroups?.find((one) => one.id === A) as unknown as Record<string, unknown>
+  // Why: beta holds no min height as the absent key (JDG-3309), where alpha held null.
+  expect([group['name'], group['minHeightPx']], WS_2_UNTOUCHED).toEqual([label, undefined])
 }
 
 // Why: the notch sign of MK-4 is not in the manuscript; cr-577 proves -1 raises zoomY.
@@ -335,9 +307,9 @@ const IN = -1
 describe(`T-067 WS-2 "${WS_2_EXEMPT}" -- through the shell, a half-typed field`, () => {
   it.each(HALF_TYPED)(`%s: Alt + wheel (MK-4) moves zoomY; "${MH_4_KEEP_INPUT}"`, (row, text) => {
     const { built, input, label } = heldOn(row, text)
-    const zoomBefore = settingsOf(built.loop)['zoomY']
+    const zoomBefore = zoomYOf(built.loop)
     built.wheel({ alt: true }, IN)
-    expect(settingsOf(built.loop)['zoomY'], WS_2_EXEMPT).not.toBe(zoomBefore)
+    expect(zoomYOf(built.loop), WS_2_EXEMPT).not.toBe(zoomBefore)
     expectTheFieldKept(built, row, input, text, label)
   })
 
@@ -367,18 +339,20 @@ describe(`T-035 AG-9 "${AG_9_EDITING}" -- through the Agent API while a field is
     return outcome
   }
 
+  // Why: beta folds setZoom (CM-65) and setThemeMonochrome (CM-64) into editDocumentSettings (RN-191, RN-187) and
+  // setProjectTitle (CM-1) into editProject (RN-158); zoomX 1 is dayWidthPx at 1x (RN-103), zoomY 2 the ratio 2.
   // Spec: CM-65, UN-8
-  const ZOOM = { kind: kindOf('CM-65'), zoomX: 1, zoomY: 2 }
+  const ZOOM = { type: 'editDocumentSettings', set: { dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x, verticalZoom: { ratio: 2 } } }
   // Spec: CM-64, UN-13
-  const MONOCHROME = { kind: kindOf('CM-64'), isThemeMonochrome: true }
+  const MONOCHROME = { type: 'editDocumentSettings', set: { isThemeMonochrome: true } }
   // Spec: CM-1, UN-13
-  const TITLE = { kind: kindOf('CM-1'), title: 'CR-593 another title' }
+  const TITLE = { type: 'editProject', set: { title: 'CR-593 another title' } }
 
   it.each(HALF_TYPED)(`%s: [setZoom] is accepted and moves zoomY; "${MH_4_KEEP_INPUT}"`, (row, text) => {
     const { built, input, label } = heldOn(row, text)
     const outcome = apply(built, [ZOOM])
-    expect(outcome.ok ? null : outcome.refusal.reason, WS_2_EXEMPT).toBeNull()
-    expect(settingsOf(built.loop)['zoomY'], WS_2_EXEMPT).toBe(2)
+    expect(outcome.isAccepted ? null : outcome.refusal.reason, WS_2_EXEMPT).toBeNull()
+    expect(zoomYOf(built.loop), WS_2_EXEMPT).toBe(2)
     expectTheFieldKept(built, row, input, text, label)
   })
 
@@ -387,17 +361,17 @@ describe(`T-035 AG-9 "${AG_9_EDITING}" -- through the Agent API while a field is
     ['setProjectTitle', [TITLE]],
     ['setZoom with setThemeMonochrome', [ZOOM, MONOCHROME]],
   ] as const)('%s is refused with editingInPlace while PR-20 is half-typed, and accepted once it is settled', (_name, commands) => {
-    expect(apply(bench(sceneOf()), commands).ok, 'premise: accepted with no field held').toBe(true)
+    expect(apply(bench(sceneOf()), commands).isAccepted, 'premise: accepted with no field held').toBe(true)
 
     const { built, input, label } = heldOn('PR-20', '37')
     const document = JSON.stringify(built.loop.document())
     const outcome = apply(built, commands)
-    expect(outcome.ok ? null : outcome.refusal.reason, AG_9_EDITING).toBe('inPlaceEditInProgress')
+    expect(outcome.isAccepted ? null : outcome.refusal.reason, AG_9_EDITING).toBe('inPlaceEditInProgress')
     expect(JSON.stringify(built.loop.document()), 'the refused write left the document as it was').toBe(document)
     expectTheFieldKept(built, 'PR-20', input, '37', label)
 
     raise(built.built, input, 'keydown', { key: SK_19.key })
     built.send(SK_19)
-    expect(apply(built, commands).ok, 'SK-19 settled the field, so the write passes').toBe(true)
+    expect(apply(built, commands).isAccepted, 'SK-19 settled the field, so the write passes').toBe(true)
   })
 })

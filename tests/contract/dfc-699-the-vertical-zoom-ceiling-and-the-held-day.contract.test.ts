@@ -29,7 +29,9 @@ const FR_016_NO_POINTER_USES_THE_MIDDLE =
 
 const PERCENT = 100
 
-const START_ZOOM_Y = 0.05
+// Why: the vertical zoom ratio starts at its floor 1 (S-76); the alpha zoomY below 1 was the group level of detail,
+// which the beta holds apart in automaticallyShownDepth (JDG-3293).
+const START_ZOOM_Y = 1
 const PRESS_LIMIT = 200
 const MIN_HEIGHT_ABOVE_THE_FLOOR = 600
 const MIN_HEIGHTS_BELOW_THE_FLOOR = [2000, 6000] as const
@@ -61,13 +63,13 @@ const flooredTaskGroupBench = (minHeight: number): ShellBench => {
       { id: 'task-group-1', parentId: null },
       { id: 'task-group-2', parentId: null },
     ],
-    { zoomY: START_ZOOM_Y },
+    { verticalZoom: { ratio: START_ZOOM_Y } },
   )
-  document.schedule.taskGroups[0].minHeightPx = minHeight
+  document.scheduleData.taskGroups[0].minHeightPx = minHeight
   return keep(shell(document))
 }
 
-const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings.zoomY)
+const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings?.verticalZoom?.ratio)
 
 const verticalZoomToItsEnd = (built: ShellBench): number => {
   let previous = Number.NaN
@@ -82,10 +84,9 @@ const verticalZoomToItsEnd = (built: ShellBench): number => {
 const STACKED_TASKS = 24
 
 const stackedTaskGroupBench = (): ShellBench => {
-  const tasks = Array.from({ length: STACKED_TASKS }, (_unused, index) => taskOf(index + 1))
-  const members = tasks.map((_unused, index) => ({ taskUid: index + 1, taskGroupId: 'task-group-1' }))
+  const tasks = Array.from({ length: STACKED_TASKS }, (_unused, index) => taskOf(index + 1, { grs: { taskGroupId: 'task-group-1' } }))
   const rows = [{ id: 'task-group-1', parentId: null }]
-  return keep(shell(taskGroupDocument(rows, { zoomY: START_ZOOM_Y }, { tasks, taskGroupMembers: members, taskVisuals: [] })))
+  return keep(shell(taskGroupDocument(rows, { verticalZoom: { ratio: START_ZOOM_Y } }, { tasks })))
 }
 
 const tallestBandOf = (built: ShellBench): number => Math.max(...frameOf(built).layout.taskGroups.map((taskGroup) => taskGroup.height))
@@ -103,7 +104,7 @@ const bandsUpToTheEnd = (built: ShellBench): number[] => {
 const ceilingCase = (minHeight: number) => {
   const built = flooredTaskGroupBench(minHeight)
   const height = frameOf(built).regions.taskGroupArea.height
-  const scale = Number(built.loop.document().documentSettings.displayScale) / PERCENT
+  const scale = Number(built.loop.document().documentSettings?.displayScaleRatio)
   const floorBand = minHeight * scale
   const reached = verticalZoomToItsEnd(built)
   const floored = frameOf(built).layout.taskGroups.find((taskGroup) => taskGroup.taskGroupId === 'task-group-1')?.height ?? Number.NaN
@@ -140,7 +141,7 @@ describe('DFC-699 / FR-016, T-253 -- task groups with no floor: the band ceiling
     const built = stackedTaskGroupBench()
     const height = frameOf(built).regions.taskGroupArea.height
     const bands = bandsUpToTheEnd(built)
-    expect(built.loop.document().schedule.taskGroups[0]?.minHeightPx, 'premise: the task group has no floor').toBeNull()
+    expect(built.loop.document().scheduleData.taskGroups?.[0]?.minHeightPx, 'premise: the task group has no floor').toBeUndefined()
     expect(bands[0], 'premise: the band starts short of the Task Group Area').toBeLessThan(height)
     expect(bands[bands.length - 1], 'the last zoom fills the Task Group Area').toBeGreaterThanOrEqual(height - 1)
     expect(bands[bands.length - 2], 'the zoom before it did not').toBeLessThan(height)
@@ -168,7 +169,15 @@ const timeAxisBench = (): ShellBench =>
     shell(
       taskGroupDocument(
         Array.from({ length: TASK_GROUP_COUNT }, (_unused, index) => ({ id: `task-group-${index + 1}`, parentId: null })),
-        { scrollDateFraction: POINTER_SHARE },
+        {
+          scrollPosition: {
+            type: 'fixed',
+            leftEdgeDay: '2026-04-01',
+            leftEdgeDayOffsetPercent: POINTER_SHARE * PERCENT,
+            topEdgeTaskGroupId: 'task-group-1',
+            topEdgeTaskGroupOffsetPercent: 0,
+          },
+        },
       ),
     ),
   )

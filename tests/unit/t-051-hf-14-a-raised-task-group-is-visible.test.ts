@@ -103,48 +103,44 @@ interface GroupSpec {
   readonly treeState: 'auto' | 'collapsed'
 }
 
+// Why: the fixture states the alpha tree states; beta keeps a fold on the children (MAPPING RN-106: a collapsed
+// task group stays automatic and each child is hiddenUntilZoomIn), and auto is the absent automatic.
 function documentWith(groups: readonly GroupSpec[], zoomY: number): Document {
   const template = structuredClone(TEMPLATE) as any
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
+  const folded = new Set(groups.filter((one) => one.treeState === 'collapsed').map((one) => one.id))
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [],
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: { ...structuredClone(template.documentSettings), verticalZoom: { ratio: zoomY } },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
       taskGroups: groups.map((one, index) => ({
         id: one.id,
-        parentId: one.parentId,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
         name: one.name,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
+        ...(one.parentId !== null && folded.has(one.parentId) ? { showMode: 'hiddenUntilZoomIn' } : {}),
       })),
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: { ...structuredClone(template.documentSettings), zoomY },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
+// Why: read back in the fixture's words: parentId is parentTaskGroupId (absent at depth 1) and treeState is the
+// beta showMode (absent is automatic).
 const taskGroupsOf = (
   document: Document,
 ): readonly { id: string; parentId: string | null; treeState: string }[] =>
-  (document.schedule as any).taskGroups
+  (document.scheduleData.taskGroups ?? []).map((one) => ({
+    id: one.id,
+    parentId: one.parentTaskGroupId ?? null,
+    treeState: one.showMode ?? 'automatic',
+  }))
 
 function groupIn(document: Document, id: string): { id: string; parentId: string | null; treeState: string } {
   const found = taskGroupsOf(document).find((one) => one.id === id)
@@ -324,7 +320,7 @@ describe('the manuscript still says what these cases read', () => {
   it('⭐ FR-018 still gives the group-LOD formula this file computes its zoomY from', () => {
     expect(says('T-205', 'S-87')).toContain('threshold(d) = base × ratio^(d − 2)')
     const stored = TEMPLATE['documentSettings'] as Record<string, unknown>
-    const settings = { ...stored, zoomY: GROUP_LOD_BASE } as unknown as DocumentSettings
+    const settings = { ...stored, verticalZoom: { ratio: GROUP_LOD_BASE } } as unknown as DocumentSettings
     expect(groupDepthLimit(drawnSettingsOf(settings))).toBe(2)
   })
 
@@ -368,7 +364,7 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
 
     // Why: the control that makes this a test: without HF-14, a depth-3 child of
     // pressed would not clear this tier.
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings)), 'the fixture must start below depth 3').toBe(2)
+    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {})), 'the fixture must start below depth 3').toBe(2)
 
     const built = stage(before)
     expect(built.titleFor(pressed), 'the pressed task group itself must be drawn to be pressed').not.toBeUndefined()
@@ -385,10 +381,10 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
     expect(groupIn(after, pressed).treeState, 'T-328 childTaskGroupAddPressed: the pressed auto parent').toBe(
       'temporarilyExpanded',
     )
-    expect(after.documentSettings.zoomY, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
-      before.documentSettings.zoomY,
+    expect(after.documentSettings?.verticalZoom?.ratio, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
+      before.documentSettings?.verticalZoom?.ratio,
     )
-    expect(groupIn(after, root).treeState, 'HF-14 (MUST NOT): the ancestor is not rewritten').toBe('auto')
+    expect(groupIn(after, root).treeState, 'HF-14 (MUST NOT): the ancestor is not rewritten').toBe('automatic')
     expect(
       built.titleFor(raised),
       'HF-14 (MUST): the raised task group is drawn by TD-6 / TD-7 at the current zoom',
@@ -403,7 +399,7 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
       [{ id: root, parentId: null, name: 'depth 1', treeState: 'auto' }],
       GROUP_LOD_BASE,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings))).toBe(2)
+    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {}))).toBe(2)
 
     const built = stage(before)
     built.press(ADD_CHILD_TASK_GROUP, root)
@@ -430,9 +426,9 @@ describe('表 T-051 HF-14 half 2 (折りたたみ, MUST / MUST NOT): only the on
         { id: elsewhere, parentId: root, name: 'elsewhere, also folded', treeState: 'collapsed' },
       ],
       // Why: the default zoomY puts no LOD obstacle in this half.
-      SETTINGS_DEFAULTS['zoomY'] as number,
+      SETTINGS_DEFAULTS['verticalZoom.ratio'] as number,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings)), 'depth 3 must clear the tier in this half').toBeGreaterThanOrEqual(
+    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {})), 'depth 3 must clear the tier in this half').toBeGreaterThanOrEqual(
       3,
     )
     expect(groupIn(before, pressed).treeState, 'fixture sanity: the pressed task group starts folded').toBe('collapsed')
@@ -456,7 +452,7 @@ describe('表 T-051 HF-14 half 2 (折りたたみ, MUST / MUST NOT): only the on
       groupIn(after, elsewhere).treeState,
       'HF-14 (MUST NOT): opening reaches no further than the pressed parent',
     ).toBe('collapsed')
-    expect(groupIn(after, root).treeState, 'the untouched root stays exactly as it was').toBe('auto')
+    expect(groupIn(after, root).treeState, 'the untouched root stays exactly as it was').toBe('automatic')
 
     expect(built.titleFor(raised), 'HF-14 (MUST): the raised task group must be drawn once its parent opens').not.toBeUndefined()
     expect(taskGroupsOf(after).map((one) => one.id).sort()).toEqual(
@@ -476,7 +472,7 @@ describe('表 T-051 HF-14: both obstacles together still end with the task group
       ],
       GROUP_LOD_BASE,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings))).toBe(2)
+    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {}))).toBe(2)
     expect(groupIn(before, pressed).treeState).toBe('collapsed')
 
     const built = stage(before)
@@ -490,8 +486,8 @@ describe('表 T-051 HF-14: both obstacles together still end with the task group
 
     expect(groupIn(after, pressed).treeState, 'the folded parent opens for now').toBe('temporarilyExpanded')
     expect(groupIn(after, raised).treeState, 'AT-153: a task group CM-26 creates').toBe('temporarilyExpanded')
-    expect(after.documentSettings.zoomY, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
-      before.documentSettings.zoomY,
+    expect(after.documentSettings?.verticalZoom?.ratio, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
+      before.documentSettings?.verticalZoom?.ratio,
     )
     expect(built.titleFor(raised), 'both obstacles resolved, the task group is drawn').not.toBeUndefined()
   })

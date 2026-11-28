@@ -12,12 +12,12 @@ import {
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import {
+  blankTaskStyle,
   DEFAULT_CALENDAR_VALUES,
   MINUTES_PER_CALENDAR_DAY,
-  type Schedule,
+  type ScheduleData,
   type Task,
   type TaskGroup,
-  type TaskVisual,
 } from '../../src/entity/document-model/schedule/schedule'
 import { editTask, type EditResult } from '../../src/use-case/edit-document/edit-document'
 import { specTable, unbroken } from './spec-table'
@@ -118,99 +118,53 @@ const settingsOf = (): DocumentSettings => {
 
 const notStarted = (): Document =>
   ({
-    schemaVersion: '1',
-    schedule: {
-      project: {
-        title: 'DFC-554',
-        calendarUid: null,
-        statusDate: null,
-        startDate: null,
-        themeHue: 214,
-        uidHighWaterMark: 10,
-        importSequence: 0,
-        revision: 1,
-        carry: {},
-        carryElements: [],
-      },
-      calendars: [],
+    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    documentStamp: {
+      scheduleDataUpdatedAt: '2026-09-14T00:00:00Z',
+      documentUpdatedAt: '2026-09-14T00:00:00Z',
+      lastEditedBy: { type: 'user' },
+    },
+    documentSettings: settingsOf(),
+    scheduleData: {
+      scheduleDataTimeZone: { utcOffset: '+00:00' },
+      mspdiImportCount: 0,
+      highestIssuedUid: 10,
+      project: { title: 'DFC-554', revision: 1 },
       tasks: [
         {
           uid: 1,
-          parentTaskUid: null,
-          wbsOrder: null,
           name: 'Design',
           start: stored(PLAN_START),
           finish: stored(PLAN_FINISH),
-          milestone: null,
-          deadline: null,
-          notes: null,
-          calendarUid: null,
-          actualStart: null,
-          stop: null,
-          actualFinish: null,
-          resume: null,
-          resumeValid: null,
-          percentComplete: null,
-          fadeInDays: null,
-          fadeOutDays: null,
-          dependencies: [],
-          carry: {},
-          carryElements: [],
-        } as unknown as Task,
+          grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
+        } as Task,
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [
         {
           id: 'g1',
-          parentId: null,
           name: 'task group',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', color: null,
-          minHeightPx: null,
-        } as unknown as TaskGroup,
+          siblingIndex: 0,
+          style: { color: { type: 'theme' } },
+        } as TaskGroup,
       ],
-      taskGroupMembers: [{ taskUid: 1, taskGroupId: 'g1' }],
-      taskVisuals: [
-        {
-          taskUid: 1,
-          shapeKind: 'rectangle',
-          milestoneGlyph: null,
-          fillColor: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-        } as unknown as TaskVisual,
-      ],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    } as unknown as Schedule,
-    documentSettings: settingsOf(),
-    documentStamp: {
-      scheduleUpdatedAt: '2026-09-14T00:00:00Z',
-      lastEditedBy: 'user',
-      settingsUpdatedAt: '2026-09-14T00:00:00Z',
-    },
-    changeLog: [],
-  }) as unknown as Document
+    } as ScheduleData,
+  }) as Document
 
 const releasedFromGr17 = (droppedIso: string): EditResult =>
   editTask(
     notStarted(),
     {
-      kind: 'beginTaskActual',
+      type: 'beginTaskActual',
       taskUid: 1,
-      grabbed: 'barDummyFinish',
-      released: { start: stored(droppedIso), finish: stored(droppedIso) },
+      grabbedPoint: 'barDummyFinish',
+      releasedPlace: { start: stored(droppedIso), finish: stored(droppedIso) },
       snapMinutes: MINUTES_PER_CALENDAR_DAY,
     },
     DEFAULT_TASK_GROUP_NAME_FIXTURE,
   )
 
 const taskOf = (document: Document): Task => {
-  const found = document.schedule.tasks.find((one) => one.uid === 1)
+  const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === 1)
   if (found === undefined) throw new Error('Task 1 left the document')
   return found
 }
@@ -257,7 +211,7 @@ describe('DFC-554 table T-266 GA-6: released on the dummy day', () => {
     expect(task.stop, 'FR-011 (MUST): stop is not before the floor day').toBe(finishSide(DUMMY_DAY))
     expect(signedLength(DUMMY_DAY, DUMMY_DAY), 'FR-043 / FR-011: same start and last day is one day, not zero').toBe(1)
     expect(task.resumeValid).toBe(true)
-    if (task.percentComplete !== null) {
+    if (task.percentComplete !== undefined) {
       expect(task.percentComplete, 'AT-39: integer, 0 or more').toBeGreaterThanOrEqual(0)
     }
   })
@@ -272,7 +226,7 @@ describe('DFC-554 table T-023d GA-6: released on a rest day left of the dummy da
       if (!result.ok) return
       const task = taskOf(result.document)
       expect(task.stop, 'FR-011 (MUST): the floor day').toBe(finishSide(DUMMY_DAY))
-      if (task.percentComplete !== null) {
+      if (task.percentComplete !== undefined) {
         expect(task.percentComplete, 'AT-39: integer, 0 or more').toBeGreaterThanOrEqual(0)
       }
     })

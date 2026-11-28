@@ -43,36 +43,41 @@ const span = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   ...extra,
 })
 
+// Why: CR-851 -- a line is a beta PredecessorLink (Task.predecessorLinks, its kind in `type`, JDG-3604, JDG-3628);
+// a task with no line holds no predecessorLinks key (JDG-3309).
 interface Line {
   readonly predecessorUid: number
-  readonly linkType: number
+  readonly type: number
   readonly linkLag: number
 }
 
+const linksOf = (task: Loose): readonly Loose[] => (task['predecessorLinks'] ?? []) as readonly Loose[]
+
 const linesOf = (document: Document, uid: number): readonly Line[] =>
-  (taskIn(document, uid)['dependencies'] as readonly Line[]).map((one) => ({
+  (linksOf(taskIn(document, uid)) as unknown as readonly Line[]).map((one) => ({
     predecessorUid: one.predecessorUid,
-    linkType: one.linkType,
+    type: one.type,
     linkLag: one.linkLag,
   }))
 
-const line = (predecessorUid: number, linkType: number, lag = 0): Line => ({ predecessorUid, linkType, linkLag: lag })
+const line = (predecessorUid: number, linkType: number, lag = 0): Line => ({ predecessorUid, type: linkType, linkLag: lag })
 
-// Why: the bench builds a line from three numbers only; a line the person can tell apart (a carried value) needs the
-// dependencies of one task replaced on a copy of the document.
+// Why: the bench builds a line from three numbers only; a line the person can tell apart (a passthrough value) needs the
+// links of one task replaced on a copy of the document.
 function withLinesOf(document: Document, uid: number, change: (lines: readonly Loose[]) => readonly Loose[]): Document {
-  const schedule = document.schedule as unknown as { readonly tasks: readonly Loose[] }
-  const tasks = schedule.tasks.map((one) => (one['uid'] === uid ? { ...one, dependencies: change(one['dependencies'] as readonly Loose[]) } : one))
-  return { ...document, schedule: { ...document.schedule, tasks } } as unknown as Document
+  const schedule = document.scheduleData as unknown as { readonly tasks: readonly Loose[] }
+  const tasks = schedule.tasks.map((one) => (one['uid'] === uid ? { ...one, predecessorLinks: change(linksOf(one)) } : one))
+  return { ...document, scheduleData: { ...document.scheduleData, tasks } } as unknown as Document
 }
 
-const marked = (lines: readonly Loose[]): readonly Loose[] => lines.map((one, at) => ({ ...one, carry: { marker: at } }))
+// Why: CR-851 -- the alpha carry is grs.passthrough, whose values are MSPDI strings (JDG-3606).
+const marked = (lines: readonly Loose[]): readonly Loose[] => lines.map((one, at) => ({ ...one, grs: { passthrough: { marker: String(at) } } }))
 
 const deleteAt = (predecessorUid: number, successorUid: number, order: number): DocumentCommand =>
-  ({ kind: 'deleteDependencyAt', predecessorUid, successorUid, order }) as unknown as DocumentCommand
+  ({ type: 'deleteDependencyAt', predecessorUid, successorUid, index: order }) as unknown as DocumentCommand
 
 const deleteAll = (predecessorUid: number, successorUid: number): DocumentCommand =>
-  ({ kind: 'deleteDependency', predecessorUid, successorUid }) as unknown as DocumentCommand
+  ({ type: 'deleteDependency', predecessorUid, successorUid }) as unknown as DocumentCommand
 
 const THREE_LINES = (): Document =>
   documentOf([span(1, '05-10', '05-11'), span(2, '05-12', '05-13', { after: [[1, FS, 0], [1, SS, 0], [1, FF, A_DAY]] })], {
@@ -132,8 +137,8 @@ describe('T-108 CM-93 -- deletes only the order-th line among the lines from one
     const before = THREE_LINES()
     const after = written(heldOf(before), [deleteAt(1, 2, 1)]).document
     expect(taskIn(after, 1)).toEqual(taskIn(before, 1))
-    const { dependencies: _dependenciesAfter, ...restAfter } = taskIn(after, 2)
-    const { dependencies: _dependenciesBefore, ...restBefore } = taskIn(before, 2)
+    const { predecessorLinks: _dependenciesAfter, ...restAfter } = taskIn(after, 2)
+    const { predecessorLinks: _dependenciesBefore, ...restBefore } = taskIn(before, 2)
     expect(restAfter).toEqual(restBefore)
   })
 
@@ -152,9 +157,9 @@ describe('T-108 CM-93 -- deletes only the order-th line among the lines from one
       marked,
     )
     const after = written(heldOf(before), [deleteAt(1, 2, 0)]).document
-    const left = taskIn(after, 2)['dependencies'] as readonly Loose[]
+    const left = linksOf(taskIn(after, 2))
     expect(left).toHaveLength(1)
-    expect(left[0]?.['carry']).toEqual({ marker: 1 })
+    expect((left[0]?.['grs'] as Loose | undefined)?.['passthrough']).toEqual({ marker: '1' })
   })
 
   it('is one undoable step, and undo brings the line back where it stood', () => {
@@ -179,7 +184,7 @@ describe('T-108 CM-93 -- deletes only the order-th line among the lines from one
     const task = taskIn(THREE_LINES(), 2) as unknown as Parameters<typeof scheduleEntry.withoutDependencyAt>[0]
     const cut = scheduleEntry.withoutDependencyAt(task, 1, 1)
     expect(cut).not.toBeNull()
-    expect((cut as unknown as { dependencies: readonly Line[] }).dependencies.map((one) => [one.linkType, one.linkLag])).toEqual([
+    expect((cut as unknown as { predecessorLinks: readonly Line[] }).predecessorLinks.map((one) => [one.type, one.linkLag])).toEqual([
       [FS, 0],
       [FF, A_DAY],
     ])
@@ -268,7 +273,7 @@ const SAME_LINES = (count: number): Document =>
   )
 
 const markersOf = (document: Document, uid: number): unknown[] =>
-  (taskIn(document, uid)['dependencies'] as readonly Loose[]).map((one) => (one['carry'] as Loose)['marker'])
+  linksOf(taskIn(document, uid)).map((one) => Number(((one['grs'] as Loose)['passthrough'] as Loose)['marker']))
 
 const rowOfFa3 = (rows: readonly FixRow[], uid: number): FixRow => {
   const row = oneRow(rows, 'VC-3', uid)
@@ -285,7 +290,7 @@ describe('T-373 FA-3 -- three or more lines of the same kind and lag: the machin
     expect(row.fixKind).toBe('automatic')
     const commands = commandsOf(machineRows(rows)) as unknown as readonly Loose[]
     expect(commands).toHaveLength(count - 1)
-    expect(new Set(commands.map((one) => one['kind']))).toEqual(new Set(['deleteDependencyAt']))
+    expect(new Set(commands.map((one) => one['type']))).toEqual(new Set(['deleteDependencyAt']))
     expect(commands.every((one) => one['predecessorUid'] === 1 && one['successorUid'] === 2)).toBe(true)
     const after = written(heldOf(before), commands as unknown as readonly DocumentCommand[]).document
     expect(markersOf(after, 2)).toEqual([0])
@@ -346,7 +351,7 @@ describe('T-373 FA-3 -- lines that differ in kind or lag: a choice with one choi
       expect(rowOfFa3(chosen, 2).checked, 'the chosen row is checked').toBe(true)
       const commands = commandsOf(chosen.filter((one) => one.checked === true)) as unknown as readonly Loose[]
       expect(commands).toHaveLength(2)
-      expect(new Set(commands.map((one) => one['kind']))).toEqual(new Set(['deleteDependencyAt']))
+      expect(new Set(commands.map((one) => one['type']))).toEqual(new Set(['deleteDependencyAt']))
       const after = written(heldOf(before), commands as unknown as readonly DocumentCommand[]).document
       expect(findingRowsOf(after)).not.toContain('VC-3')
       return linesOf(after, 2)
@@ -387,7 +392,7 @@ describe('T-310 VC-3 / T-373 FA-3 -- lines in both directions between the same t
     const before = MIXED()
     const commands = commandsOf(machineRows(proposed(before))) as unknown as readonly Loose[]
     expect(commands).toHaveLength(1)
-    expect(commands[0]).toMatchObject({ kind: 'deleteDependencyAt', predecessorUid: 1, successorUid: 2, order: 1 })
+    expect(commands[0]).toMatchObject({ type: 'deleteDependencyAt', predecessorUid: 1, successorUid: 2, index: 1 })
     const plan = planned(heldOf(before), commands as unknown as readonly DocumentCommand[])
     expect(plan.ok, JSON.stringify(refusalsOf(plan))).toBe(true)
     if (!plan.ok) return
@@ -450,10 +455,11 @@ describe('T-310 VC-9 to VC-12 -- raised for the pair of a stated parent (parentT
     expect(findingRowsOf(pairOf(false, pair))).not.toContain(row)
   })
 
-  it('the derived documents hold a derived parent and a null parentTaskUid (the premise of the cases above)', () => {
+  it('the derived documents hold a derived parent and no parentTaskUid (the premise of the cases above)', () => {
     for (const [, pair] of VIEWPOINTS) {
       const document = pairOf(false, pair)
-      expect(taskIn(document, 2)['parentTaskUid']).toBeNull()
+      // Why: CR-851 -- alpha null is the absent key in beta (JDG-3309).
+      expect(taskIn(document, 2)['parentTaskUid']).toBeUndefined()
       expect(scheduleEntry.parentTaskResolutionsOf(document as never).get(2)).toEqual({ kind: 'derived', parentUid: 1 })
     }
   })

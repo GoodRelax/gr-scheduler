@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommandItem } from '../../src/adapter/screen-renderer/screen-renderer'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 import { numberIn, REQUIREMENTS, rowOf, shell, taskGroupDocument, type ShellBench, type TaskGroupSeed } from './cr-541-stage'
 
@@ -108,13 +109,31 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+// Why: the beta stores zoomX as dayWidthPx (the default day width at zoom 1, MAPPING.md zoomX), zoomY as verticalZoom.ratio
+// and displayScale as displayScaleRatio (percent / 100).
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
+
 function bench(settings: Record<string, unknown> = {}): ShellBench {
-  const built = shell(taskGroupDocument(DEEP, { zoomX: 1, zoomY: 1, displayScale: DEFAULT_DISPLAY_SCALE, ...settings }))
+  const built = shell(
+    taskGroupDocument(DEEP, {
+      dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE,
+      verticalZoom: { ratio: 1 },
+      displayScaleRatio: DEFAULT_DISPLAY_SCALE / 100,
+      ...settings,
+    }),
+  )
   benches.push(built)
   return built
 }
 
-const zoomOf = (built: ShellBench, axis: Axis): number => built.loop.document().documentSettings[axis] as number
+const zoomXOf = (built: ShellBench): number => (built.loop.document().documentSettings?.dayWidthPx ?? DAY_WIDTH_AT_ZOOM_ONE) / DAY_WIDTH_AT_ZOOM_ONE
+
+const verticalRatioOf = (built: ShellBench): number => built.loop.document().documentSettings?.verticalZoom?.ratio ?? 1
+
+// Why: the alpha zoomY held the ratio and, below 1, the group level of detail; the beta verticalZoom holds both
+// (ratio and automaticallyShownDepth), so a vertical step that changes either is a zoom change.
+const zoomOf = (built: ShellBench, axis: Axis): number | string =>
+  axis === 'zoomX' ? zoomXOf(built) : JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? {})
 
 function entranceOf(built: ShellBench, icon: string): CommandItem {
   const found = built.last().appHeaderItems.commands.filter((one) => one.icon === icon)
@@ -128,7 +147,7 @@ const enabledOf = (built: ShellBench): Record<string, boolean> =>
 const press = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 
 interface Step {
-  readonly at: number
+  readonly at: number | string
   readonly wasEnabled: boolean
   readonly changed: boolean
 }
@@ -188,7 +207,7 @@ describe('DFC-567 part 3 -- the ends the walks stop at are the ends the manuscri
   it('IC-12 stops on the S-75 floor S-54 (S-97)', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[0]!)
-    expect(zoomOf(built, 'zoomX'), FR_016_THE_RANGE).toBeCloseTo(S_54, 12)
+    expect(zoomXOf(built), FR_016_THE_RANGE).toBeCloseTo(S_54, 12)
   })
 
   it('IC-13 stops on the FR-016 zoomX ceiling: Task Group Area width / (S-229 x S-1 x the S-236 ratio at the default display scale)', () => {
@@ -197,16 +216,16 @@ describe('DFC-567 part 3 -- the ends the walks stop at are the ends the manuscri
     const width = built.loop.current()?.regions.taskGroupArea.width
     if (width === undefined) throw new Error('the loop has drawn no frame')
     const ratio = S_236 * (DEFAULT_DISPLAY_SCALE / 100)
-    expect(zoomOf(built, 'zoomX'), FR_016_ZOOM_X_CEILING).toBeCloseTo(width / (S_229 * S_1 * ratio), 6)
+    expect(zoomXOf(built), FR_016_ZOOM_X_CEILING).toBeCloseTo(width / (S_229 * S_1 * ratio), 6)
   })
 
   it('IC-14 stops inside the T-262 ZE-1 lower end: (1) the plan height is on its floor and (2) the task groups drawn are those drawn at S-54', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[2]!)
-    const stopped = zoomOf(built, 'zoomY')
+    const stopped = verticalRatioOf(built)
     expect(S_4 * stopped, 'ZE-1 (1)').toBeLessThanOrEqual(S_6 / S_5)
     const drawn = (one: ShellBench): readonly string[] => (one.loop.current()?.layout.taskGroups ?? []).map((group) => group.taskGroupId)
-    expect(drawn(built), 'ZE-1 (2)').toEqual(drawn(bench({ zoomY: S_54 })))
+    expect(drawn(built), 'ZE-1 (2)').toEqual(drawn(bench({ verticalZoom: { ratio: S_54 } })))
     expect(stopped * S_53, 'premise: one S-53 step up leaves the end').toBeGreaterThan(stopped)
   })
 

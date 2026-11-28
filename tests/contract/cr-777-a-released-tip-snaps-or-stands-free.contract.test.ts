@@ -16,6 +16,7 @@ import {
   documentWith,
   frameOf,
   groupOf,
+  leaderOf,
   snapsOfFigure,
   stage,
   tipOf,
@@ -43,27 +44,29 @@ const dragTip = (built: Stage, to: { x: number; y: number }): void => {
 describe(`GR-14: ${READ_AT_RELEASE}`, () => {
   const cornerOfBar = () => {
     const built = stage(documentWith([commentRow()]))
-    const corner = snapsOfFigure(built.loop, BAR_UID, 'plannedBar')[0]!
+    const corner = snapsOfFigure(built.loop, BAR_UID, 'planBar')[0]!
     return { built, corner }
   }
 
   it('a release 3px from a bar corner writes the figure, the point and the free columns at that point', () => {
     const { built, corner } = cornerOfBar()
     dragTip(built, { x: corner.at.x - 3, y: corner.at.y - 3 })
-    const stored = commentStored(built.loop)
-    expect([stored.anchorTaskUid, stored.anchorTaskFigure, stored.anchorSnapPoint]).toEqual([BAR_UID, 'plannedBar', 'topLeftCorner'])
-    expect(stored.anchorHighlightBoxId).toBeNull()
-    expect(stored.anchorTaskGroupId).toBe(groupOf(BAR_UID))
-    expect(String(stored.anchorDate).slice(0, 16)).toBe('2026-04-06T00:00')
-    const band = bandOf(built.loop, groupOf(BAR_UID))
-    expect(band.y + band.height * (stored.anchorBandFraction ?? 0.5)).toBeCloseTo(corner.at.y, 0)
+    const target = leaderOf(commentStored(built.loop))
+    expect([target['type'], target['taskUid'], target['snapPart'], target['snapPoint']]).toEqual(['task', BAR_UID, 'planBar', 'topLeftCorner'])
+    expect(target['highlightBoxId']).toBeUndefined()
     expect(tipOf(built.loop).x).toBeCloseTo(corner.at.x, 3)
     expect(tipOf(built.loop).y).toBeCloseTo(corner.at.y, 3)
+    // Trap: the free columns at the snapped point have no beta home: a snapped leader names its target only (ET-22;
+    // MAPPING anchorDate: the fallback point of a box that stays snapped is dropped). Kept as written; a ruling is asked.
+    expect(target['taskGroupId']).toBe(groupOf(BAR_UID))
+    expect(String(target['dateTime']).slice(0, 16)).toBe('2026-04-06T00:00')
+    const band = bandOf(built.loop, groupOf(BAR_UID))
+    expect(band.y + (band.height * ((target['taskGroupTopOffsetPercent'] as number | undefined) ?? 50)) / 100).toBeCloseTo(corner.at.y, 0)
   })
 
   it('the box stays where it stood on the screen (CM-51), and one undo restores both columns sets', () => {
     const { built, corner } = cornerOfBar()
-    const before = structuredClone(built.loop.document().schedule.commentBoxes)
+    const before = structuredClone(built.loop.document().scheduleData.commentBoxes)
     const bodyBefore = commentDrawn(built.loop)!.body
     dragTip(built, { x: corner.at.x - 3, y: corner.at.y - 3 })
     const bodyAfter = commentDrawn(built.loop)!.body
@@ -71,7 +74,7 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
     expect(bodyAfter.y).toBeCloseTo(bodyBefore.y, 1)
     expect(commentStored(built.loop).bodyOffsetPx, 'CM-51 was not written').not.toEqual({ dx: 60, dy: -60 })
     undo(built)
-    expect(built.loop.document().schedule.commentBoxes).toEqual(before)
+    expect(built.loop.document().scheduleData.commentBoxes).toEqual(before)
   })
 
   it(`${SHOWN_WHILE_HELD} -- while it is held the tip is drawn on the point it would snap to`, () => {
@@ -85,10 +88,10 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
 
   it('a release 3px from a milestone point snaps to the milestone figure', () => {
     const built = stage(documentWith([commentRow()]))
-    const point = snapsOfFigure(built.loop, 2, 'milestone')[3]!
+    const point = snapsOfFigure(built.loop, 2, 'milestoneMark')[3]!
     dragTip(built, { x: point.at.x + 3, y: point.at.y })
-    const stored = commentStored(built.loop)
-    expect([stored.anchorTaskUid, stored.anchorTaskFigure, stored.anchorSnapPoint]).toEqual([2, 'milestone', 'rightMiddle'])
+    const target = leaderOf(commentStored(built.loop))
+    expect([target['taskUid'], target['snapPart'], target['snapPoint']]).toEqual([2, 'milestoneMark', 'rightMiddle'])
   })
 })
 
@@ -99,11 +102,13 @@ describe(`GR-14: ${FREE_POINT} / ${NO_CENTERING}`, () => {
     const perDay = frameOf(built.loop).layout.pxPerDay
     const to = { x: columnLeft(built.loop, april(27)) + 0.25 * perDay, y: band.y + 0.3 * band.height }
     dragTip(built, to)
-    const stored = commentStored(built.loop)
-    expect([stored.anchorTaskUid, stored.anchorTaskFigure, stored.anchorHighlightBoxId, stored.anchorSnapPoint]).toEqual([null, null, null, null])
-    expect(stored.anchorTaskGroupId).toBe(FREE_ROW)
-    expect(Math.abs(minutesOf(stored.anchorDate) - minutesOf(april(27, '06:00:00')))).toBeLessThanOrEqual(2)
-    expect(stored.anchorBandFraction ?? Number.NaN).toBeCloseTo(0.3, 2)
+    const target = leaderOf(commentStored(built.loop))
+    expect(target['type']).toBe('freePoint')
+    expect([target['taskUid'], target['snapPart'], target['highlightBoxId'], target['snapPoint']]).toEqual([undefined, undefined, undefined, undefined])
+    expect(target['taskGroupId']).toBe(FREE_ROW)
+    expect(Math.abs(minutesOf(target['dateTime']) - minutesOf(april(27, '06:00:00')))).toBeLessThanOrEqual(2)
+    // Why: the band fraction 0.3 is the stored percent 30 (MAPPING anchorBandFraction, x 100).
+    expect(((target['taskGroupTopOffsetPercent'] as number | undefined) ?? Number.NaN) / 100).toBeCloseTo(0.3, 2)
     expect(tipOf(built.loop).x).toBeCloseTo(to.x, 0)
     expect(tipOf(built.loop).y).toBeCloseTo(to.y, 0)
   })
@@ -128,10 +133,10 @@ describe(`GR-14: ${FREE_POINT} / ${NO_CENTERING}`, () => {
 
   it('a release over no drawn task group moves nothing', () => {
     const built = stage(documentWith([commentRow()]))
-    const before = structuredClone(built.loop.document().schedule.commentBoxes)
+    const before = structuredClone(built.loop.document().scheduleData.commentBoxes)
     const last = bandOf(built.loop, groupOf(4))
     dragTip(built, { x: columnLeft(built.loop, april(27)) + 5, y: last.y + last.height + 120 })
-    expect(built.loop.document().schedule.commentBoxes).toEqual(before)
+    expect(built.loop.document().scheduleData.commentBoxes).toEqual(before)
   })
 })
 
@@ -141,17 +146,18 @@ describe('AR-5: placing a comment reads the press point the same way', () => {
     const at = build(empty)
     empty.pressEntry('Command Palette', 'IC-35')
     empty.click(at.x, at.y)
-    const boxes = empty.loop.document().schedule.commentBoxes
+    const boxes = empty.loop.document().scheduleData.commentBoxes ?? []
     expect(boxes, 'premise: the press placed one comment box').toHaveLength(1)
     return { built: empty, stored: boxes[0]! }
   }
 
   it('a press on empty ground 5.5px from a bar corner (each way) snaps to it', () => {
     const { stored } = place((b) => {
-      const corner = snapsOfFigure(b.loop, 3, 'plannedBar')[0]!
+      const corner = snapsOfFigure(b.loop, 3, 'planBar')[0]!
       return { x: corner.at.x - 5.5, y: corner.at.y - 5.5 }
     })
-    expect([stored.anchorTaskUid, stored.anchorTaskFigure, stored.anchorSnapPoint]).toEqual([3, 'plannedBar', 'topLeftCorner'])
+    const target = leaderOf(stored)
+    expect([target['taskUid'], target['snapPart'], target['snapPoint']]).toEqual([3, 'planBar', 'topLeftCorner'])
   })
 
   it('a press away from every point stands free at the press point, not at the column or band middle', () => {
@@ -159,10 +165,11 @@ describe('AR-5: placing a comment reads the press point the same way', () => {
       const band = bandOf(b.loop, FREE_ROW)
       return { x: columnLeft(b.loop, april(27)) + 0.25 * frameOf(b.loop).layout.pxPerDay, y: band.y + 0.3 * band.height }
     })
-    expect(stored.anchorTaskUid).toBeNull()
-    expect(stored.anchorTaskGroupId).toBe(FREE_ROW)
-    expect(Math.abs(minutesOf(stored.anchorDate) - minutesOf(april(27, '06:00:00')))).toBeLessThanOrEqual(2)
-    expect(stored.anchorBandFraction ?? Number.NaN).toBeCloseTo(0.3, 2)
+    const target = leaderOf(stored)
+    expect(target['taskUid']).toBeUndefined()
+    expect(target['taskGroupId']).toBe(FREE_ROW)
+    expect(Math.abs(minutesOf(target['dateTime']) - minutesOf(april(27, '06:00:00')))).toBeLessThanOrEqual(2)
+    expect(((target['taskGroupTopOffsetPercent'] as number | undefined) ?? Number.NaN) / 100).toBeCloseTo(0.3, 2)
     expect(frameOf(built.loop).geometry.commentBoxes).toHaveLength(1)
   })
 })
@@ -176,10 +183,11 @@ describe('commentAnchorAt: the one reading both ways share', () => {
 
   it('a point within the reach of a figure point answers the snap and its position', () => {
     const { built, layout, geometry } = stageFrame()
-    const corner = snapsOfFigure(built.loop, BAR_UID, 'plannedBar')[0]!
+    const corner = snapsOfFigure(built.loop, BAR_UID, 'planBar')[0]!
     const answer = commentAnchorAt(layout, geometry, corner.at.x - 3, corner.at.y - 3)
     if (!('anchor' in answer)) throw new Error('premise: a placed anchor was answered')
-    expect([answer.anchor.taskUid, answer.anchor.taskFigure, answer.anchor.snapPoint]).toEqual([BAR_UID, 'plannedBar', 'topLeftCorner'])
+    const target = leaderOf({ leaderTarget: answer.anchor })
+    expect([target['taskUid'], target['snapPart'], target['snapPoint']]).toEqual([BAR_UID, 'planBar', 'topLeftCorner'])
     expect(answer.at.x).toBeCloseTo(corner.at.x, 3)
     expect(answer.at.y).toBeCloseTo(corner.at.y, 3)
   })
@@ -192,10 +200,11 @@ describe('commentAnchorAt: the one reading both ways share', () => {
     const answer = commentAnchorAt(layout, geometry, x, y)
     if (!('anchor' in answer)) throw new Error('premise: a placed anchor was answered')
     expect(answer.at).toEqual({ x, y })
-    expect(answer.anchor.taskGroupId).toBe(FREE_ROW)
-    expect(answer.anchor.taskUid ?? null).toBeNull()
-    expect(answer.anchor.highlightBoxId ?? null).toBeNull()
-    expect(answer.anchor.snapPoint ?? null).toBeNull()
+    const target = leaderOf({ leaderTarget: answer.anchor })
+    expect(target['taskGroupId']).toBe(FREE_ROW)
+    expect(target['taskUid'] ?? null).toBeNull()
+    expect(target['highlightBoxId'] ?? null).toBeNull()
+    expect(target['snapPoint'] ?? null).toBeNull()
   })
 
   it('a point under no drawn task group and near no point answers a refusal and no anchor', () => {

@@ -6,7 +6,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -38,20 +38,26 @@ const stageOf = (
   baseline: Texts | null,
   settings: Readonly<Record<string, unknown>>,
 ): { outlines: readonly Outline[]; drawn: DrawnTask } => {
-  const base = scheduleOf({ tasks: [task], shapeKind: 'rectangle' }) as unknown as Record<string, unknown>
+  const base = scheduleOf({ tasks: [task], taskShape: 'rectangle' }) as unknown as Record<string, unknown>
   const schedule = {
     ...base,
-    baselineTasks:
-      baseline === null
-        ? []
-        : [{ uid: 1, name: null, start: baseline.start, finish: baseline.finish, milestone: baseline.milestone ?? false }],
-  } as unknown as Schedule
+    ...(baseline === null
+      ? {}
+      : { baselineTasks: [{ uid: 1, start: baseline.start, finish: baseline.finish, milestone: baseline.milestone ?? false }] }),
+  } as unknown as ScheduleData
+  // Why: the alpha zoomX 8 is a day 30 px wide (3.75 x 8); the left edge stays on day 1 in a fixed scroll position.
   const merged = {
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
-    isBaselineVisible: true,
+    dayWidthPx: 30,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    scheduleCanvasElements: { isBaselineOutlineVisible: true },
     ...settings,
   } as unknown as DocumentSettings
   const regions = regionsFromScreen(SCREEN, merged)
@@ -92,7 +98,8 @@ describe('BL-2 -- the outline is placed with the plan bar\'s conversion from a d
     expect(outline.box.x, BL_2_X).toBeCloseTo(plan.left, 6)
     expect(outline.box.x + outline.box.width, BL_2_X).toBeCloseTo(plan.right, 6)
 
-    const wholeDay = sameTexts({ start: '2026-03-10', finish: '2026-03-10' }, DAYS).plan
+    // Why: an alpha date-only one-day task is, in beta, the day from the default start time to the default finish time.
+    const wholeDay = sameTexts({ start: '2026-03-10T08:00:00', finish: '2026-03-10T17:00:00' }, DAYS).plan
     expect(wholeDay.right - wholeDay.left, 'premise: a day has a width').toBeGreaterThan(1)
     expect(outline.box.width, 'it must not fill the whole day').toBeLessThan(wholeDay.right - wholeDay.left - 1e-6)
     expect(outline.box.x, 'it starts inside the day, after 00:00').toBeGreaterThan(wholeDay.left + 1e-6)
@@ -115,8 +122,9 @@ describe('BL-2 -- the outline is placed with the plan bar\'s conversion from a d
     expect(outline.box.x + outline.box.width / 2, BL_2_X).toBeCloseTo(atStart, 6)
   })
 
+  // Why: beta has no date-only text; a day-level task runs from the default start time to the default finish time.
   it(`BL-2 「${BL_2_X}」: day level, date-only texts 03-06 to 03-14 -- the box equals the plan bar (day-level documents unchanged)`, () => {
-    const { outline, plan } = sameTexts({ start: '2026-03-06', finish: '2026-03-14' }, DAYS)
+    const { outline, plan } = sameTexts({ start: '2026-03-06T08:00:00', finish: '2026-03-14T17:00:00' }, DAYS)
     expect(outline.bar.form).toBe('outline')
     expect(outline.box.x, BL_2_X).toBeCloseTo(plan.left, 6)
     expect(outline.box.x + outline.box.width, BL_2_X).toBeCloseTo(plan.right, 6)

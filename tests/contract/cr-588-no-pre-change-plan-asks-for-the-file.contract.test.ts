@@ -17,7 +17,7 @@ import {
   stepCount,
   type HistoryLimits,
 } from '../../src/entity/document-model/edit-history/edit-history'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -74,7 +74,8 @@ const FR_015_TURNS_S_69_ON =
 const UN_18_ONE_STEP = '| UN-18 | 対象 | 重ねの取り込み（表 T-024a の `OP-9`、`FR-015`）。`GRS` は、重ねの取り込みを、取り込み 1 回ごとに 1 段とすること。'
 // Why: CR-710 names the time-of-day toggle of FR-158 in UN-7 (JDG-1975).
 const UN_7_TOGGLES_OUTSIDE = '| UN-7 | 対象外 | 表示の切り替え（各トグル。`FR-158` の「時刻を表示する」を含む） |'
-const S_69_ROW = '| S-69 | `isBaselineVisible` | 真偽 | `false` |'
+// Why: beta nests S-69 as scheduleCanvasElements.isBaselineOutlineVisible (RN-046); the table already reads so.
+const S_69_ROW = '| S-69 | `scheduleCanvasElements.isBaselineOutlineVisible` | 真偽 | `false` |'
 
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
 type RawBranch = { readonly to?: string; readonly guard?: readonly RawGuard[]; readonly effect?: string }
@@ -157,7 +158,7 @@ function valuesUnder(value: unknown, key: string, out: unknown[] = []): unknown[
   return out
 }
 
-const S_69_KEY = 'isBaselineVisible'
+const S_69_KEY = 'isBaselineOutlineVisible'
 
 const NESTED = {
   exportCanvas: { width: 1600, height: 900 },
@@ -168,45 +169,63 @@ const NESTED = {
 
 const ROW_ID = 'r-alfa'
 
-const settingsWith = (isBaselineVisible: boolean): DocumentSettings =>
-  ({
-    ...SETTINGS_DEFAULTS,
+// Why: SETTINGS_DEFAULTS keys nested groups by dots ('scheduleCanvasElements.isPlanBarVisible'); beta settings nest them.
+const nestedDefaults = (): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [dotted, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const path = dotted.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      if (typeof at[step] !== 'object' || at[step] === null) at[step] = {}
+      at = at[step] as Record<string, unknown>
+    }
+    at[path[path.length - 1] as string] = structuredClone(value)
+  }
+  return out
+}
+
+// Why: beta spells scrollDate / scrollTaskGroupId as scrollPosition (RN-074, RN-077), stackDirection 'down' as
+// taskPlacementDirection 'topToBottom' (RN-086, RN-107), and nests S-69 under scheduleCanvasElements (RN-046).
+const settingsWith = (isBaselineVisible: boolean): DocumentSettings => {
+  const defaults = nestedDefaults()
+  return {
+    ...defaults,
     ...NESTED,
-    scrollDate: '2026-01-01',
-    scrollTaskGroupId: ROW_ID,
-    stackDirection: 'down',
-    isBaselineVisible,
-  }) as unknown as DocumentSettings
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-01-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: ROW_ID,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    scheduleCanvasElements: { ...(defaults['scheduleCanvasElements'] as Loose), isBaselineOutlineVisible: isBaselineVisible },
+  } as unknown as DocumentSettings
+}
 
 const ONE_BASELINE_TASK = { uid: 1, name: 'before', start: '2026-01-05T08:00:00', finish: '2026-01-09T17:00:00', milestone: false }
 
-const scheduleWith = (baselineTasks: readonly unknown[]): Schedule =>
+// Why: beta leaves an absent value and an empty list out (JDG-3309), so an empty baseline is no key.
+const scheduleWith = (baselineTasks: readonly unknown[]): ScheduleData =>
   ({
-    project: { calendarUid: null, statusDate: null, themeHue: 214, title: null, uidHighWaterMark: 0, outlineBase: 1 },
-    calendars: [],
-    tasks: [],
-    resources: [],
-    assignments: [],
-    taskGroups: [{ id: ROW_ID, parentId: null, label: 'row', order: 0, minHeight: null }],
-    taskGroupMembers: [],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks,
-  }) as unknown as Schedule
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    importedTopTaskOutlineLevel: 1,
+    highestIssuedUid: 0,
+    project: {},
+    taskGroups: [{ id: ROW_ID, name: 'row', siblingIndex: 0 }],
+    ...(baselineTasks.length === 0 ? {} : { baselineTasks }),
+  }) as unknown as ScheduleData
 
 const documentWith = (baselineTasks: readonly unknown[], isBaselineVisible: boolean): Document =>
   ({
-    schemaVersion: '2026-01-01',
-    schedule: scheduleWith(baselineTasks),
+    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    scheduleData: scheduleWith(baselineTasks),
     documentSettings: settingsWith(isBaselineVisible),
     documentStamp: {
-      scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-      lastEditedBy: 'test',
-      settingsUpdatedAt: '2026-01-01T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+      lastEditedBy: { type: 'agent', name: 'test' },
+      documentUpdatedAt: '2026-01-01T00:00:00Z',
     },
-    changeLog: [],
   }) as unknown as Document
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
@@ -248,15 +267,15 @@ interface PressAnswer {
 // Why: the seam names the value, not the carrier, so both translator members get the down and the up
 // and any openRoute in what they answer counts.
 function pressIc4(document: Document): PressAnswer {
-  const settings = document.documentSettings
+  const settings = document.documentSettings as DocumentSettings
   const regions = regionsFromScreen(ENV, settings)
-  const layout = layoutFromSchedule(document.schedule, settings, regions)
+  const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const down = pointerOf('down')
   const press: PointerPress = { at: down, hit: null, on: IC_4_PART, pressRow: 'PTD-5' }
   const context: InputContext = {
     document,
     layout,
-    geometry: geometryFromLayout(document.schedule, settings, layout, regions, emptySelection(), null),
+    geometry: geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null),
     regions,
     screen: emptyScreenSession.screen,
     selection: emptySelection(),
@@ -280,9 +299,11 @@ function pressIc4(document: Document): PressAnswer {
   const s69Writes: unknown[] = []
   for (const action of answered) {
     const writes = (action as Loose | null)?.['kind'] === 'changeDocument' ? ((action as Loose)['writes'] as unknown[][]).flat() : []
+    // Why: beta writes S-69 with editDocumentSettings set { scheduleCanvasElements: { isBaselineOutlineVisible } }
+    // (RN-190: setVisibilitySetting is folded into editDocumentSettings).
     for (const write of writes as Loose[]) {
-      if (write['setting'] === S_69_KEY) s69Writes.push(write['isVisible'])
-      else if (S_69_KEY in write) s69Writes.push(write[S_69_KEY])
+      const elements = (write['set'] as Loose | undefined)?.['scheduleCanvasElements'] as Loose | undefined
+      if (elements !== undefined && S_69_KEY in elements) s69Writes.push(elements[S_69_KEY])
     }
   }
   return { answered, s69Writes, openRoutes: valuesUnder(answered, 'openRoute') }
@@ -415,7 +436,7 @@ const START = ((): Document => {
   return read.document
 })()
 
-const s69Of = (document: Document): unknown => (document.documentSettings as unknown as Loose)[S_69_KEY]
+const s69Of = (document: Document): unknown => document.documentSettings?.scheduleCanvasElements?.[S_69_KEY]
 
 const BASELINE_CALL: ImportCall<'baseline'> = {
   incoming: START,
@@ -425,7 +446,7 @@ const BASELINE_CALL: ImportCall<'baseline'> = {
   anotherOpenInProgress: false,
   unsavedEditsDiscardConfirmed: true,
   merge: null,
-  defaultSettings: START.documentSettings,
+  defaultSettings: START.documentSettings as DocumentSettings,
   importSessionId: 'l1-588-baseline',
 }
 
@@ -474,7 +495,8 @@ function heldAfterOverlay(): { before: HeldDocument; after: HeldDocument } {
 
 describe('FR-015 / UN-18 / UN-7 (S-6) -- the overlay import turns S-69 on, in one step that does not rewind it', () => {
   it('premise: the starting document holds no BaselineTask and S-69 at its default false', () => {
-    expect(START.schedule.baselineTasks).toEqual([])
+    // Why: beta writes no empty list (JDG-3309): no BaselineTask is the absent key.
+    expect(START.scheduleData.baselineTasks).toBeUndefined()
     expect(s69Of(START)).toBe(false)
   })
 
@@ -482,13 +504,13 @@ describe('FR-015 / UN-18 / UN-7 (S-6) -- the overlay import turns S-69 on, in on
     const request: ImportRequest = { ...BASELINE_CALL, current: START }
     const outcome = importDocument(request)
     if (!outcome.ok) throw new Error(`the overlay was refused: ${JSON.stringify(outcome.refusal)}`)
-    expect(outcome.document.schedule.baselineTasks.length, 'OP-9: the frame holds the matching tasks').toBeGreaterThan(0)
+    expect(outcome.document.scheduleData.baselineTasks?.length, 'OP-9: the frame holds the matching tasks').toBeGreaterThan(0)
     expect(s69Of(outcome.document)).toBe(true)
   })
 
   it('FR-015 「S-69 を真にすること（MUST）」: the RD-3 write path lands S-69 true as well', () => {
     const { after } = heldAfterOverlay()
-    expect(after.document.schedule.baselineTasks.length).toBeGreaterThan(0)
+    expect(after.document.scheduleData.baselineTasks?.length).toBeGreaterThan(0)
     expect(s69Of(after.document)).toBe(true)
   })
 
@@ -504,7 +526,7 @@ describe('FR-015 / UN-18 / UN-7 (S-6) -- the overlay import turns S-69 on, in on
     const { after } = heldAfterOverlay()
     const back = replacedBy(after, { row: 'RD-1' })
     expect(stepCount(back.history), 'UN-18: nothing is left to undo').toBe(0)
-    expect(back.document.schedule.baselineTasks, 'UN-18: the one step rewinds the overlay').toEqual([])
+    expect(back.document.scheduleData.baselineTasks, 'UN-18: the one step rewinds the overlay').toBeUndefined()
     expect(s69Of(back.document), 'UN-7: S-69 is not rewound').toBe(true)
   })
 })

@@ -23,7 +23,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { blankTaskVisual, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -120,27 +120,16 @@ const TEMPLATE = JSON.parse(
 const HERE_TASK_GROUP = '11111111-1111-4111-8111-111111111111'
 const THERE_TASK_GROUP = '22222222-2222-4222-8222-222222222222'
 
+// Why: the beta Task (CR-851): an absent value is left out, a date is a date-time (DateTime), and the task holds
+// its style; documentWith names its task group (grs.taskGroupId).
 function task(part: Partial<Task> & { readonly uid: number; readonly name: string }): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: part.uid,
-    start: '2026-04-01',
-    finish: '2026-04-10',
+    siblingIndex: part.uid,
+    start: '2026-04-01T00:00:00',
+    finish: '2026-04-10T00:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false) },
     ...part,
   } as unknown as Task
 }
@@ -148,13 +137,9 @@ function task(part: Partial<Task> & { readonly uid: number; readonly name: strin
 function taskGroup(id: string, label: string): Record<string, unknown> {
   return {
     id,
-    parentId: null,
     name: label,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
+    style: { color: { type: 'theme' } },
   }
 }
 
@@ -162,24 +147,20 @@ function documentWith(rowId: string, taskGroupLabel: string, tasks: readonly Tas
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), title: taskGroupLabel, uidHighWaterMark: 100 },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [taskGroup(rowId, taskGroupLabel)],
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: rowId })),
-      taskVisuals: tasks.map((one) => blankTaskVisual(one.uid)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: structuredClone(template.documentSettings),
+    schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project: { ...structuredClone(template.scheduleData.project), title: taskGroupLabel },
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: tasks.map((one) => ({ ...one, grs: { ...one.grs, taskGroupId: rowId } })),
+      taskGroups: [taskGroup(rowId, taskGroupLabel)],
+    },
   } as unknown as Document
 }
 
@@ -195,7 +176,7 @@ const there = (): Document =>
   ])
 
 const uidsOf = (document: Document): number[] =>
-  (document as any).schedule.tasks.map((one: Task) => one.uid).sort((a: number, b: number) => a - b)
+  ((document as any).scheduleData.tasks ?? []).map((one: Task) => one.uid).sort((a: number, b: number) => a - b)
 
 const SCREEN: FrameEnvironment = {
   width: 1000,
@@ -405,7 +386,7 @@ describe('FR-023 -- a Task with an unusable date is dropped, and the rest lands'
     // pass the case above on the wrong document.
     const { loop } = await replacedWith(there())
 
-    expect((loop.document() as any).schedule.project.title).toBe('There')
+    expect((loop.document() as any).scheduleData.project.title).toBe('There')
   })
 
   it('⭐⭐ nobody was asked which rows to keep: no confirmation stood between OP-3 and the write', async () => {

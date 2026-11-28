@@ -19,7 +19,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -96,29 +96,16 @@ const TASK_GROUPS: readonly { readonly id: string; readonly parentId: string | n
 
 const nameOf = (taskGroupId: string): string => TASK_GROUPS.find((one) => one.id === taskGroupId)?.name ?? taskGroupId
 
-function task(uid: number, name: string): Task {
+function task(uid: number, name: string, taskGroupId: string): Task {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name,
-    start: '2026-04-01',
-    finish: '2026-04-10',
+    start: '2026-04-01T00:00:00',
+    finish: '2026-04-10T00:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid,
+    grs: { style: blankTaskStyle(false), taskGroupId },
   } as unknown as Task
 }
 
@@ -126,36 +113,22 @@ function documentWith(): Document {
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100 },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: TASK_GROUPS.map((_row, index) => task(index + 1, `Task${index + 1}`)),
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: structuredClone(template.scheduleData.project),
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: TASK_GROUPS.map((one, index) => task(index + 1, `Task${index + 1}`, one.id)),
       taskGroups: TASK_GROUPS.map((one, index) => ({
         id: one.id,
-        parentId: one.parentId,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
         name: one.name,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
       })),
-      taskGroupMembers: TASK_GROUPS.map((one, index) => ({
-        taskUid: index + 1,
-        taskGroupId: one.id,
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: structuredClone(template.documentSettings),
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -275,8 +248,9 @@ function drawnTaskGroups(built: Stage): readonly string[] {
 const canOpenLevelZero = (built: Stage): boolean | undefined =>
   (built.screen.last().taskGroupPanel as any).canOpenLevelZero
 
+// Why: S-418 levelZeroTreeState has no beta key (JDG-3664 removed the root show state); it is read as it was.
 const levelZeroOf = (built: Stage): string =>
-  built.loop.document().documentSettings.levelZeroTreeState
+  (built.loop.document().documentSettings as Record<string, unknown> | undefined)?.['levelZeroTreeState'] as string
 
 // Spec: HR-2, S-418
 describe('premise -- HEAD_FOLD_EVERY_TASK_GROUP (HR-2) folds 段 0 itself', () => {

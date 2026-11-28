@@ -19,7 +19,7 @@ import type {
   ScreenSurface,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { textOfDay, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, textOfDay, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { settingNumber } from '../fixtures/setting-number'
@@ -44,7 +44,7 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
@@ -107,109 +107,93 @@ const dayPart = (value: string | null | undefined): string => {
 
 const S_91 = settingNumber('S-257')
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+// Why: a fixture task is a root task with the default style of its kind, in the task group it names.
+function task(over: Omit<Partial<Task>, 'grs'> & { readonly uid: number }, taskGroupId: string): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+    siblingIndex: over.uid - 1,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...over,
-  } as unknown as Task
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
+  } as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [
-        task({
-          uid: FINISHED_UID,
-          name: 'Alpha',
-          start: day(6),
-          finish: endOfDay(24),
-          actualStart: day(9),
-          actualFinish: endOfDay(14),
-          resumeValid: false,
-          percentComplete: 29,
-        }),
-        task({
-          uid: FINISHED_MILESTONE_UID,
-          name: 'Beta',
-          start: day(13),
-          finish: day(13),
-          milestone: true,
-          actualStart: day(17),
-          actualFinish: endOfDay(17),
-          resumeValid: false,
-          percentComplete: 100,
-        }),
-        task({
-          uid: RUNNING_UID,
-          name: 'Gamma',
-          start: day(6),
-          finish: endOfDay(24),
-          actualStart: day(9),
-          stop: endOfDay(14),
-          resumeValid: true,
-          percentComplete: 29,
-        }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B'), group(TASK_GROUP_C, 2, 'C')],
-      taskGroupMembers: [
-        { taskUid: FINISHED_UID, taskGroupId: TASK_GROUP_A },
-        { taskUid: FINISHED_MILESTONE_UID, taskGroupId: TASK_GROUP_B },
-        { taskUid: RUNNING_UID, taskGroupId: TASK_GROUP_C },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: 20 / DEFAULT_DISPLAY_RATIO / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate: day(1),
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at:
+      // the alpha zoomX 20 / ratio / S-1 at the S-75 day of zoomX 1 (JDG-3292).
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / DEFAULT_DISPLAY_RATIO / SETTINGS_CONSTANTS.pxPerDayAt1x),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: day(1).slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [
+        task(
+          {
+            uid: FINISHED_UID,
+            name: 'Alpha',
+            start: day(6),
+            finish: endOfDay(24),
+            actualStart: day(9),
+            actualFinish: endOfDay(14),
+            resumeValid: false,
+            percentComplete: 29,
+          },
+          TASK_GROUP_A,
+        ),
+        task(
+          {
+            uid: FINISHED_MILESTONE_UID,
+            name: 'Beta',
+            start: day(13),
+            finish: day(13),
+            milestone: true,
+            actualStart: day(17),
+            actualFinish: endOfDay(17),
+            resumeValid: false,
+            percentComplete: 100,
+          },
+          TASK_GROUP_B,
+        ),
+        task(
+          {
+            uid: RUNNING_UID,
+            name: 'Gamma',
+            start: day(6),
+            finish: endOfDay(24),
+            actualStart: day(9),
+            stop: endOfDay(14),
+            resumeValid: true,
+            percentComplete: 29,
+          },
+          TASK_GROUP_C,
+        ),
+      ],
+      taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B'), group(TASK_GROUP_C, 2, 'C')],
+    },
   } as unknown as Document
 }
 
@@ -289,7 +273,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const taskOf = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -406,9 +390,9 @@ describe('the fixture these cases stand on', () => {
     const finished = taskOf(built.loop, FINISHED_UID)
     const milestone = taskOf(built.loop, FINISHED_MILESTONE_UID)
     expect(lastDayOf(finished)).toBe('2026-04-14')
-    expect(finished.stop).toBeNull()
+    expect(finished.stop).toBeUndefined()
     expect(dayPart(milestone.actualFinish)).toBe(dayPart(milestone.actualStart))
-    expect(taskOf(built.loop, RUNNING_UID).actualFinish).toBeNull()
+    expect(taskOf(built.loop, RUNNING_UID).actualFinish).toBeUndefined()
   })
 })
 
@@ -416,7 +400,7 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
   it('lengthened: `actualFinish` is the released day', () => {
     const { released, before, after } = actualEndReleasedAt(FINISHED_UID, 5)
     expect(released, 'premise').toBe('2026-04-20')
-    expect(after.stop, 'GO-3: a finished Task holds its last day in actualFinish, not stop').toBeNull()
+    expect(after.stop, 'GO-3: a finished Task holds its last day in actualFinish, not stop').toBeUndefined()
     expect(dayPart(after.actualFinish), GO_3_WHICH_COLUMN).toBe(released)
     expect(dayPart(after.actualFinish)).not.toBe(dayPart(before.actualFinish))
   })
@@ -431,21 +415,21 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
   it('stays finished: `actualStart` stands, `actualFinish` is not emptied, `resumeValid` stays false', () => {
     const { before, after } = actualEndReleasedAt(FINISHED_UID, 5)
     expect(after.actualStart, 'GO-3 据え置く値: `actualStart`').toBe(before.actualStart)
-    expect(after.actualFinish).not.toBeNull()
+    expect(after.actualFinish).not.toBeUndefined()
     expect(after.resumeValid).toBe(false)
   })
 
   it('control, GO-3 on a running Task: the released day goes to `stop` and `actualFinish` stays empty', () => {
     const { released, after } = actualEndReleasedAt(RUNNING_UID, 5)
     expect(dayPart(after.stop), GO_3_WHICH_COLUMN).toBe(released)
-    expect(after.actualFinish).toBeNull()
+    expect(after.actualFinish).toBeUndefined()
   })
 
   it('control, GA-3 on the finished Task: the last day stands in `actualFinish`', () => {
     const { before, after } = actualStartReleasedAt(FINISHED_UID, -1)
     expect(after.actualStart, 'premise: the grab did land').not.toBe(before.actualStart)
     expect(dayPart(after.actualFinish)).toBe(dayPart(before.actualFinish))
-    expect(after.stop).toBeNull()
+    expect(after.stop).toBeUndefined()
   })
 })
 
@@ -457,7 +441,7 @@ describe('table T-245 GO-4 -- a finished milestone, its actual figure grabbed', 
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(
       dayPart(after.actualStart),
     )
-    expect(after.stop, 'GO-4: the held last day is actualFinish, so stop stays empty').toBeNull()
+    expect(after.stop, 'GO-4: the held last day is actualFinish, so stop stays empty').toBeUndefined()
   })
 
   it('moved earlier: `actualFinish` is the placed `actualStart`', () => {
@@ -511,7 +495,7 @@ describe('FR-006 / PR-6 -- a finished Task whose actual finish is typed in the p
       after = result.document
     }
 
-    const finished = after.schedule.tasks.find((one) => one.uid === FINISHED_UID) as Task
+    const finished = (after.scheduleData.tasks ?? []).find((one) => one.uid === FINISHED_UID) as Task
     expect(dayPart(finished.actualFinish), 'FR-006: 同表が読み取り専用と記した項目を除いて編集できるようにすること').toBe(typed)
   })
 })

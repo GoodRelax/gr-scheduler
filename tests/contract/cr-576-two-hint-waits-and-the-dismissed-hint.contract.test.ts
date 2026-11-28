@@ -11,7 +11,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   advanceScreenSession,
   emptyScreenSession,
@@ -133,33 +133,17 @@ const VIEW: Omit<ScreenView, 'tooltips'> = {
   confirmation: null,
 }
 
+// Why: CR-851 leaves an absent value out, where alpha wrote null.
 const TASK = {
   uid: 1,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: 'alpha',
   start: '2026-04-01T08:00:00',
   finish: '2026-04-08T17:00:00',
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualDuration: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  grs: { style: { taskShape: 'rectangle' }, taskGroupId: '00000000-0000-4000-8000-000000000001' },
 } as unknown as Task
 
 // Why: the hint holder names the Task by uid, so the schedule the tooltips read must hold it.
-const SCHEDULE = { tasks: [TASK], resources: [], assignments: [], baselineTasks: [] } as unknown as Schedule
+const SCHEDULE = { tasks: [TASK], resources: [], assignments: [], baselineTasks: [] } as unknown as ScheduleData
 
 const nested = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {}

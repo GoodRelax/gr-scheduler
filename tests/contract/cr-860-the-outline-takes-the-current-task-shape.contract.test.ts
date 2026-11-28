@@ -7,9 +7,10 @@ import { describe, expect, it } from 'vitest'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_DEFAULTS,
+  dayWidthPxOf,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -108,23 +109,36 @@ interface Stage {
   readonly svg: () => string
 }
 
+// Why: the beta zoom is dayWidthPx, zoomX x the width at zoom 1 (MAPPING.md zoomX).
+const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
+
+type Loose = Record<string, unknown>
+
 const stageOf = (wish: TaskWish, baseline: BaselineWish | null, over: Readonly<Record<string, unknown>> = {}): Stage => {
-  const base = scheduleOf({ tasks: [wish.task], shapeKind: wish.shapeKind }) as unknown as Record<string, unknown>
-  const visuals = (base['taskVisuals'] ?? []) as readonly Record<string, unknown>[]
+  const base = scheduleOf({ tasks: [wish.task], taskShape: wish.shapeKind as never }) as unknown as Loose
+  const tasks = (base['tasks'] ?? []) as readonly Loose[]
+  // Why: the alpha taskVisuals row moved under tasks[].grs.style (RN-094); its milestoneGlyph is milestoneShape (RN-059), absent when null.
+  const withGlyph = (one: Loose): Loose => {
+    if (wish.milestoneGlyph == null) return one
+    const grs = (one['grs'] ?? {}) as Loose
+    return { ...one, grs: { ...grs, style: { ...((grs['style'] ?? {}) as Loose), milestoneShape: wish.milestoneGlyph } } }
+  }
   const schedule = {
     ...base,
-    taskVisuals: visuals.map((one) => ({ ...one, milestoneGlyph: wish.milestoneGlyph ?? null })),
-    baselineTasks:
-      baseline === null
-        ? []
-        : [{ uid: 1, name: null, start: baseline.start, finish: baseline.finish, milestone: baseline.milestone ?? false }],
-  } as unknown as Schedule
+    tasks: tasks.map(withGlyph),
+    ...(baseline === null
+      ? {}
+      : { baselineTasks: [{ uid: 1, start: baseline.start, finish: baseline.finish, milestone: baseline.milestone ?? false }] }),
+  } as unknown as ScheduleData
+  const groupId = (((base['taskGroups'] ?? []) as readonly Loose[])[0]?.['id'] ?? '') as string
+  // Why: the alpha scrollDate day(1) with the top at the first task group is the beta fixed scrollPosition (RN-074, RN-077);
+  // stackDirection down is taskPlacementDirection topToBottom (RN-107), isBaselineVisible the canvas element (RN-046).
   const settings = {
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
-    isBaselineVisible: true,
+    dayWidthPx: 8 * DAY_WIDTH_AT_ZOOM_ONE,
+    scrollPosition: { type: 'fixed', leftEdgeDay: day(1).slice(0, 10), leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: groupId, topEdgeTaskGroupOffsetPercent: 0 },
+    taskPlacementDirection: 'topToBottom',
+    scheduleCanvasElements: { isBaselineOutlineVisible: true },
     ...over,
   } as unknown as DocumentSettings
   const regions = regionsFromScreen(SCREEN, settings)
@@ -262,7 +276,7 @@ const LONG = { start: day(20), finish: day(26) }
 const BASELINE_SPAN: BaselineWish = { start: day(4), finish: day(10) }
 const BASELINE_POINT: BaselineWish = { start: day(6), finish: day(6), milestone: true }
 // Why: at zoomX 0.5 a 4-day span is narrow enough that LF-6 / LF-7 take the width side (premises check it).
-const NARROW_ZOOM = { zoomX: 0.5 }
+const NARROW_ZOOM = { dayWidthPx: 0.5 * DAY_WIDTH_AT_ZOOM_ONE }
 const NARROW_SPAN: BaselineWish = { start: day(4), finish: day(8) }
 const LONG_AT_NARROW = { start: day(20), finish: '2026-04-20T00:00:00' }
 
@@ -347,7 +361,7 @@ describe(`BL-2 「${BL_2_SHAPE}」 -- a chevron Task's outline is a chevron`, ()
   })
 
   it(`BL-2 「${BL_2_NO_FADE}」: a Task with fades -- the outline keeps the depth of no fade, and is the same as without the fades`, () => {
-    const faded = stageOf(barTask(CHEVRON, { fadeInDays: 3, fadeOutDays: 2 }), BASELINE_SPAN)
+    const faded = stageOf(barTask(CHEVRON, { grs: { startSlopeCalendarDays: 3, finishSlopeCalendarDays: 2 } }), BASELINE_SPAN)
     const plain = stageOf(barTask(CHEVRON), BASELINE_SPAN)
     const plainTaskEnds = endsOf(pointsOf(plain.drawn().plan as Bar))
     const fadedTaskEnds = endsOf(pointsOf(faded.drawn().plan as Bar))

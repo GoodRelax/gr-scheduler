@@ -27,15 +27,18 @@ import {
   emptyScreenSession,
   type ScreenSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type {
-  ScreenRect,
-  ScreenRegions,
+import {
+  displayRatioOf,
+  drawnSettingsOf,
+  rulerHeightPxOf,
+  type ScreenRect,
+  type ScreenRegions,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   fileSystemAccessFileStore,
@@ -329,6 +332,9 @@ const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unk
 }
 
 const SETTINGS = nestedFrom(SETTINGS_DEFAULTS) as unknown as DocumentSettings
+const PANEL_WIDTH_PX = Number(SETTINGS.taskGroupPanelWidthPx)
+// Why: the ruler height is no document value (JDG-3294); the stored height is the drawn one undone by the display ratio.
+const RULER_HEIGHT_PX = rulerHeightPxOf(drawnSettingsOf(SETTINGS)) / displayRatioOf(SETTINGS)
 
 // Spec: S-225, S-226
 function settingsRowValue(specTableRowId: string): number {
@@ -368,14 +374,14 @@ function regionsOf(appHeaderHeight: number): ScreenRegions {
     taskGroupPanel: {
       x: canvas.x,
       y: canvas.y,
-      width: SETTINGS.taskGroupPanelWidthPx,
+      width: PANEL_WIDTH_PX,
       height: canvas.height,
     },
     timeRuler: {
-      x: canvas.x + SETTINGS.taskGroupPanelWidthPx,
+      x: canvas.x + PANEL_WIDTH_PX,
       y: canvas.y,
-      width: canvas.width - SETTINGS.taskGroupPanelWidthPx,
-      height: SETTINGS.rulerHeightPx,
+      width: canvas.width - PANEL_WIDTH_PX,
+      height: RULER_HEIGHT_PX,
     },
     propertiesPanel: {
       x: canvas.x + canvas.width - panelWidth,
@@ -384,10 +390,10 @@ function regionsOf(appHeaderHeight: number): ScreenRegions {
       height: canvas.height,
     },
     taskGroupArea: {
-      x: canvas.x + SETTINGS.taskGroupPanelWidthPx,
-      y: canvas.y + SETTINGS.rulerHeightPx,
-      width: canvas.width - SETTINGS.taskGroupPanelWidthPx - panelWidth,
-      height: canvas.height - SETTINGS.rulerHeightPx,
+      x: canvas.x + PANEL_WIDTH_PX,
+      y: canvas.y + RULER_HEIGHT_PX,
+      width: canvas.width - PANEL_WIDTH_PX - panelWidth,
+      height: canvas.height - RULER_HEIGHT_PX,
     },
   } as ScreenRegions
 }
@@ -498,20 +504,10 @@ const U_60_ROW = 'U-60'
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
-const EMPTY_SCHEDULE = {
-  project: { themeHue: 214, carry: {}, carryElements: [] },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+const EMPTY_SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  project: {},
+}
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,

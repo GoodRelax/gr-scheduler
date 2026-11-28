@@ -38,18 +38,11 @@ const PULL = { dx: 60, dy: 20 }
 
 const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
 
-// Why: every tip column FR-019 names (AT-113, AT-114, AT-163 .. AT-167); a body pull must leave all of them as they were.
+// Why: every tip column FR-019 names (AT-113, AT-114, AT-163 .. AT-167); the beta holds them all in leaderTarget, and a
+// body pull must leave all of them as they were.
 const tipColumnsOf = (built: Stage) => {
   const row = commentStored(built.loop)
-  return {
-    anchorDate: row.anchorDate,
-    anchorTaskGroupId: row.anchorTaskGroupId,
-    anchorBandFraction: row.anchorBandFraction,
-    anchorTaskUid: row.anchorTaskUid,
-    anchorTaskFigure: row.anchorTaskFigure,
-    anchorHighlightBoxId: row.anchorHighlightBoxId,
-    anchorSnapPoint: row.anchorSnapPoint,
-  }
+  return { leaderTarget: row.leaderTarget }
 }
 
 const bodyOf = (built: Stage) => {
@@ -109,13 +102,9 @@ describe('GR-14 / CM-51: a pull on the body moves only the box', () => {
     // Why: the bar stands in the top band, so the box hangs below-right of the tip to stay inside the Task Group Area.
     const { built, columnsBefore } = pulledBody({
       bodyOffsetPx: { dx: 60, dy: 30 },
-      anchorTaskGroupId: groupOf(BAR_UID),
-      anchorDate: april(6, '00:00:00'),
-      anchorTaskUid: BAR_UID,
-      anchorTaskFigure: 'plannedBar',
-      anchorSnapPoint: 'topLeftCorner',
+      leaderTarget: { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' },
     })
-    expect(columnsBefore.anchorTaskUid, 'premise: the tip was snapped').toBe(BAR_UID)
+    expect((columnsBefore.leaderTarget as { readonly taskUid?: number }).taskUid, 'premise: the tip was snapped').toBe(BAR_UID)
     expect(commentStored(built.loop).bodyOffsetPx, 'premise: the pull reached the body').toEqual({ dx: 60 + PULL.dx, dy: 30 + PULL.dy })
     expect(tipColumnsOf(built)).toEqual(columnsBefore)
   })

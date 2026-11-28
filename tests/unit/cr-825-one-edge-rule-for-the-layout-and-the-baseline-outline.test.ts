@@ -67,8 +67,8 @@ describe('edgeInstantOf with the time of day hidden -- ' + NOTE_HIDDEN, () => {
   })
 
   it('reads the day through the given dayAt reader and passes it the text', () => {
-    const seen: Array<string | null> = []
-    const reader = (text: string | null) => (seen.push(text), dayOf(text))
+    const seen: Array<string | null | undefined> = []
+    const reader = (text: string | null | undefined) => (seen.push(text), dayOf(text))
     edgeInstantOf('2026-03-10', 'start', neverCalled, false, reader)
     expect(seen).toContain('2026-03-10')
   })

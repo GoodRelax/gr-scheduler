@@ -23,7 +23,7 @@ import type {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import type { Task, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task, type TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import {
@@ -168,72 +168,65 @@ function documentWith(part: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE) as any
   const folded = new Set(part.folded ?? [])
   const hidden = new Set(part.hidden ?? [])
-  const task = (uid: number, start: string, finish: string, name: string): Task =>
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
+  // Why: the beta Task (CR-851): an absent value is left out; the task names its task group in grs.
+  const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task =>
     ({
       uid,
-      parentTaskUid: null,
-      wbsOrder: uid,
       name,
       start,
       finish,
       milestone: false,
-      deadline: null,
-      notes: null,
-      calendarUid: null,
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
       percentComplete: 0,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-      carry: {},
-      carryElements: [],
+      siblingIndex: uid,
+      grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task
+  // Why: an alpha folded (collapsed) task group hid its children: in beta each child of a folded task group
+  // holds showMode hiddenUntilZoomIn, and a hidden task group holds showMode hidden (as alpha-to-beta.mjs writes).
+  const showModeOf = (one: (typeof TASK_GROUPS)[number]): Record<string, string> =>
+    hidden.has(one.id)
+      ? { showMode: 'hidden' }
+      : one.parentId !== null && folded.has(one.parentId)
+        ? { showMode: 'hiddenUntilZoomIn' }
+        : {}
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: TASK_GROUPS.map((_row, index) =>
-        task(index + 1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', `Task${index + 1}`),
-      ),
-      resources: [],
-      assignments: [],
-      taskGroups: TASK_GROUPS.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: one.name,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: hidden.has(one.id) ? 'hidden' : folded.has(one.id) ? 'collapsed' : 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: TASK_GROUPS.map((one, index) => ({
-        taskUid: index + 1,
-        taskGroupId: one.id,
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      ...(part.atStoredZoom === true ? { scrollDate: '2026-04-01T00:00:00', scrollTaskGroupId: ALPHA } : {}),
+      ...(part.atStoredZoom === true
+        ? {
+            scrollPosition: {
+              type: 'fixed',
+              leftEdgeDay: '2026-04-01',
+              leftEdgeDayOffsetPercent: 0,
+              topEdgeTaskGroupId: ALPHA,
+              topEdgeTaskGroupOffsetPercent: 0,
+            },
+          }
+        : {}),
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: TASK_GROUPS.map((one, index) =>
+        task(index + 1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', `Task${index + 1}`, one.id),
+      ),
+      taskGroups: TASK_GROUPS.map((one, index) => ({
+        id: one.id,
+        name: one.name,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+        siblingIndex: index,
+        style: { color: { type: 'theme' } },
+        ...showModeOf(one),
+      })),
+    },
   } as unknown as Document
 }
 
@@ -376,7 +369,7 @@ function titleOf(built: Stage, taskGroupId: string): TaskGroupTitle {
 }
 
 function storedTaskGroup(built: Stage, taskGroupId: string): TaskGroup {
-  const found = (built.loop.document().schedule as any).taskGroups.find(
+  const found = (built.loop.document().scheduleData as any).taskGroups.find(
     (one: any) => one.id === taskGroupId,
   )
   if (found === undefined) throw new Error(`the document has no task group ${nameOf(taskGroupId)}`)
@@ -384,8 +377,22 @@ function storedTaskGroup(built: Stage, taskGroupId: string): TaskGroup {
 }
 
 // Spec: AT-153
-const treeOf = (built: Stage, taskGroupId: string): TaskGroup['treeState'] =>
-  storedTaskGroup(built, taskGroupId).treeState
+// Why: the alpha tree state of a task group, read from its beta carrier (CR-851; as alpha-to-beta.mjs maps it):
+// hidden is the group's own showMode hidden; collapsed is a group whose children all hold hiddenUntilZoomIn
+// (or hidden); anything else was auto. A group with no child has no carrier for collapsed.
+type TreeState = 'hidden' | 'collapsed' | 'auto'
+
+const childrenOf = (built: Stage, taskGroupId: string): readonly TaskGroup[] =>
+  (built.loop.document().scheduleData.taskGroups ?? []).filter((one) => one.parentTaskGroupId === taskGroupId)
+
+const treeOf = (built: Stage, taskGroupId: string): TreeState => {
+  if (storedTaskGroup(built, taskGroupId).showMode === 'hidden') return 'hidden'
+  const children = childrenOf(built, taskGroupId)
+  const folded =
+    children.length > 0 &&
+    children.every((one) => one.showMode === 'hiddenUntilZoomIn' || one.showMode === 'hidden')
+  return folded ? 'collapsed' : 'auto'
+}
 
 const isFolded = (built: Stage, taskGroupId: string): boolean => treeOf(built, taskGroupId) === 'collapsed'
 
@@ -422,9 +429,17 @@ const rect = (x: number, y: number, width: number, height: number): ScreenRect =
   height,
 })
 
+// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+
 const THEME: ScreenTheme = {
   preference: emptyScreenSession.screen.themePreference,
-  hue: Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? '')),
+  hue: S_73_HUE,
 }
 
 // Why: every control is armed so that no entrance is left undrawn for want
@@ -833,10 +848,14 @@ describe('表 T-051 の結び -- the head does at 段 0 what the paired control 
     built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
 
     expect(drawnTaskGroups(built), 'HR-2 (MUST NOT): the shallowest level was kept').toEqual([])
+    // Why: the root holds no show mode in beta (JDG-3664); 段 0 folded is every top-level task group
+    // holding hiddenUntilZoomIn (as alpha-to-beta.mjs writes a collapsed levelZeroTreeState).
     expect(
-      built.loop.document().documentSettings.levelZeroTreeState,
+      (built.loop.document().scheduleData.taskGroups ?? [])
+        .filter((one) => one.parentTaskGroupId === undefined)
+        .every((one) => one.showMode === 'hiddenUntilZoomIn'),
       'HR-2: 段 0 was not folded in the document (S-418)',
-    ).toBe('collapsed')
+    ).toBe(true)
   })
 
   it('⭐⭐ HF-16 is HF-13 at 段 0: it brings the shallowest level back and nothing deeper', () => {

@@ -7,13 +7,19 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { bare, bareAll, specTable } from './spec-table'
 import { DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
 import { withDownloadAddress } from '../fixtures/download-address'
+import { settingNumber } from '../fixtures/setting-number'
 
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import {
+  blankTaskStyle,
+  type DelayDiagnosticsReport,
+  type ScheduleData,
+} from '../../src/entity/document-model/schedule/schedule'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   emptySelection,
   selectionWith,
@@ -326,8 +332,23 @@ const centerOf = (region: ScreenRect): { readonly x: number; readonly y: number 
 
 // Why: both panel widths are stated, because a panel of no width holds no printed word;
 // this frame opens the properties panel as an editing person has it (S-171).
+// Summary: nestedSettings() expands the dotted keys of SETTINGS_DEFAULTS into the nested DocumentSettings shape.
+const nestedSettings = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) {
+      out[key] = value
+      continue
+    }
+    const head = key.slice(0, dot)
+    out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  return out
+}
+
 const SETTINGS = {
-  ...SETTINGS_DEFAULTS,
+  ...nestedSettings(SETTINGS_DEFAULTS),
   taskGroupPanelWidthPx: 400,
 } as unknown as DocumentSettings
 
@@ -339,7 +360,7 @@ const REGIONS: ScreenRegions = (() => {
   const headerHeight = 56
   const rulerHeightPx = 48
   // Why: read off the settings above, since the cut and the settings of one frame must be one screen.
-  const titleWidth = SETTINGS.taskGroupPanelWidthPx
+  const titleWidth = SETTINGS.taskGroupPanelWidthPx as number
   const propertiesWidth = PROPERTIES_PANEL_WIDTH
   const padding = SETTINGS_CONSTANTS.canvasPadding
   const barThickness = 8
@@ -358,65 +379,32 @@ const REGIONS: ScreenRegions = (() => {
 
 const THE_TASK = 1
 
+// Why: one custom color with each side left undefined, so the color field prints both notes of CV-9; the task has
+// no dates and stands in no task group, as the alpha frame had it (absent values, MAPPING R1).
+const THE_TASK_STYLE = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'custom', light: { hexColor: '#c0504d' } }, opacityPercent: 100 },
+  stroke: { color: { type: 'custom', dark: { hexColor: '#3a5f8a' } }, opacityPercent: 100, widthPx: 1 },
+} as const
+
 const SCHEDULE = {
-  project: { title: 'a document', themeHue: 214, uidHighWaterMark: 0, minutesPerDay: null },
-  calendars: [],
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  project: { title: 'a document' },
   tasks: [
     {
       uid: THE_TASK,
-      parentTaskUid: null,
-      wbsOrder: null,
       name: 'a task',
-      start: null,
-      finish: null,
-      milestone: null,
-      deadline: null,
-      notes: null,
-      calendarUid: null,
-      actualStart: null,
-      actualDuration: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
-      percentComplete: null,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-      carry: {},
-      carryElements: [],
+      grs: { style: THE_TASK_STYLE },
     },
   ],
   resources: [
     {
       uid: 1,
       name: 'a resource',
-      resourceKind: null,
-      isCostResource: null,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
     },
   ],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [
-    {
-      taskUid: THE_TASK,
-      shapeKind: null,
-      milestoneGlyph: null,
-      // Why: one custom color with each side left undefined, so the color field
-      // prints both notes of CV-9.
-      fillColor: '#c0504d/',
-      strokeColor: '/#3a5f8a',
-      strokeWidthPx: null,
-    },
-  ],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const TASK_REF: ItemRef = { kind: 'task', uid: THE_TASK }
 const HOLDING_A_TASK: Selection = selectionWith(emptySelection(), TASK_REF)
@@ -433,7 +421,7 @@ const SESSION: ScreenViewReadings = {
   commandPaletteAt: { x: 500, y: 300 },
   // Why: no case reads the theme; S-73 is read off the drawn document as the shell does (DR-5).
   themePreference: 'light',
-  themeHue: SCHEDULE.project.themeHue,
+  themeHue: themeHueDegreesOf(SETTINGS),
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
   notices: [],
@@ -492,7 +480,7 @@ const rootWithSurface = (surface: string | null): ScreenSession =>
 
 interface Frame {
   readonly regions: ScreenRegions
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly selection: Selection
   readonly root: ScreenSession
@@ -564,25 +552,25 @@ const SEARCH_TASK_BY_STATE: Readonly<
   'PS-5': { uid: 5, name: 'a task in progress', actuals: { actualStart: SEARCH_STARTED } },
 }
 
-const SEARCH_TEMPLATE_TASK = (SCHEDULE.tasks as readonly object[])[0] as object
+// Why: the search tasks carry no style row of their own in the alpha frame, so each has the default style.
+const SEARCH_TEMPLATE_TASK = { ...((SCHEDULE.tasks ?? [])[0] as object), grs: { style: blankTaskStyle(false) } }
 
 const SCHEDULE_TO_SEARCH = {
   ...SCHEDULE,
   tasks: Object.values(SEARCH_TASK_BY_STATE).map((one) => ({
     ...SEARCH_TEMPLATE_TASK,
     uid: one.uid,
-    name: one.name,
+    ...(one.name === '' ? {} : { name: one.name }),
     ...one.actuals,
   })),
-  taskVisuals: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 // Why: the search table's view (Visibility column, Schedule Filter, column filters, sort) is the document's, so it
 // is handed in through the settings the frame carries, not through the panel reading.
-type SearchTableViewSetting = DocumentSettings['tableViews']['searchPanel']
+type SearchTableViewSetting = NonNullable<NonNullable<DocumentSettings['tableWindows']>['searchWindow']>
 
-// Trap: SETTINGS is built from the flat SETTINGS_DEFAULTS, so it holds no nested tableViews group of its own.
-const NO_SEARCH_VIEW: SearchTableViewSetting = { columnFilters: [], shownTaskUids: [], isScheduleFilterApplied: false, sort: null }
+// Trap: SETTINGS_DEFAULTS states no tableWindows group, so SETTINGS holds none of its own; an empty list is absent (JDG-3309).
+const NO_SEARCH_VIEW: SearchTableViewSetting = { isScheduleFilteredByChecks: false }
 
 const searchFrame = (
   shown: 'normal' | 'maximized' | 'minimized',
@@ -590,7 +578,7 @@ const searchFrame = (
   view: Partial<SearchTableViewSetting> = {},
 ): Frame =>
   frameWith({
-    settings: { ...SETTINGS, tableViews: { ...SETTINGS.tableViews, searchPanel: { ...NO_SEARCH_VIEW, ...view } } },
+    settings: { ...SETTINGS, tableWindows: { ...SETTINGS.tableWindows, searchWindow: { ...NO_SEARCH_VIEW, ...view } } },
     schedule: SCHEDULE_TO_SEARCH,
     selection: emptySelection(),
     root: rootWith({ searchPanelDisplayState: { kind: 'shown', child: { kind: shown } } }),
@@ -607,9 +595,9 @@ const SEARCH_TASKS_SHOWN = searchFrame('normal', { filters: { open: ASSIGNEE_COL
 // Spec: SQ-10, TV-11
 const SHOWN_SEARCH_UIDS: readonly number[] = [2, 3]
 // Why: TV-2: every row starts unchecked (Hide), so the rows named are the checked (Show) ones.
-const checkedOnly = (shown: readonly number[], isScheduleFilterApplied: boolean): Partial<SearchTableViewSetting> => ({
-  shownTaskUids: Object.values(SEARCH_TASK_BY_STATE).map((one) => one.uid).filter((uid) => shown.includes(uid)),
-  isScheduleFilterApplied: isScheduleFilterApplied,
+const checkedOnly = (shown: readonly number[], isScheduleFilteredByChecks: boolean): Partial<SearchTableViewSetting> => ({
+  checkedTaskUids: Object.values(SEARCH_TASK_BY_STATE).map((one) => one.uid).filter((uid) => shown.includes(uid)),
+  isScheduleFilteredByChecks,
 })
 // Why: TV-5: IC-143 is idle for two reasons: no row is checked (the frame's default) or every row is checked (nothing to narrow).
 const SEARCH_EVERY_TASK_CHECKED = searchFrame('normal', {}, checkedOnly(Object.values(SEARCH_TASK_BY_STATE).map((one) => one.uid), false))
@@ -711,7 +699,7 @@ const resourceListShown = (shown: 'normal' | 'maximized', isChosen: boolean): Fr
 
 type TableWindowView =
   | NonNullable<ScreenView['searchPanel']>
-  | NonNullable<ScreenView['delayDiagnosisReport']>
+  | NonNullable<ScreenView['delayDiagnosticsReport']>
   | NonNullable<ScreenView['resourceList']>
 
 // Spec: FR-151, FR-134, T-335, SV-7
@@ -816,15 +804,10 @@ const openSurfaceScene = (surface: string): SurfaceScene => ({
 // Why: so the scene reads them there. One day-off exception row raises IC-136 and IC-137 (WC-4).
 const HOLIDAY_SETTINGS_SURFACE = 'Holiday Settings'
 const ONE_DAY_OFF = {
-  ordinal: 0,
   name: 'a day off',
   fromDate: '2026-01-05T00:00:00',
   toDate: '2026-01-05T23:59:00',
   dayWorking: false,
-  recurrenceKind: null,
-  workingTimes: [],
-  carry: {},
-  carryElements: [],
 }
 const SCHEDULE_WITH_A_DAY_OFF = {
   ...SCHEDULE,
@@ -833,15 +816,10 @@ const SCHEDULE_WITH_A_DAY_OFF = {
       uid: 1,
       name: 'a calendar',
       isBaseCalendar: true,
-      baseCalendarUid: null,
-      ordinal: 0,
-      carry: {},
-      carryElements: [],
-      weekDays: [],
       exceptions: [ONE_DAY_OFF],
     },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 const holidaySettingsOf = (view: ScreenView) =>
   view.openModal !== null && 'holidaySettings' in view.openModal ? view.openModal.holidaySettings : undefined
 const HOLIDAY_SETTINGS_SCENE: SurfaceScene = {
@@ -1136,15 +1114,12 @@ const SCHEDULE_WITH_A_TASK_GROUP = {
   taskGroups: [
     {
       id: THE_TASK_GROUP,
-      parentId: null,
       name: 'a task group',
-      derivedFromTaskUid: null,
-      order: 0,
-      treeState: 'auto', color: null,
-      minHeightPx: null,
+      siblingIndex: 0,
+      style: { color: { type: 'theme' } },
     },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 // Why: no task picked beside the task group: FR-006 shows one subject's fields, so a picked task would hide the task group's.
 const TASK_GROUP_PICKED: Frame = frameWith({
@@ -1171,17 +1146,19 @@ const THE_BOX = 'c1'
 
 const SCHEDULE_WITH_A_COMMENT_BOX = {
   ...SCHEDULE,
+  // Why: the alpha box had no anchor and no offset (absent, MAPPING R1); its colors and size are the defaults a new box
+  // takes (CM-49: the theme color, S-624 for the font).
   commentBoxes: [
     {
       id: THE_BOX,
-      leaderShapeKind: null,
       text: 'a body',
-      anchorDate: null,
-      anchorTaskGroupId: null,
-      bodyOffsetPx: null,
+      style: {
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        font: { color: { type: 'theme' }, sizePx: settingNumber('S-624') },
+      },
     },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const BOX_PICKED: Frame = frameWith({
   schedule: SCHEDULE_WITH_A_COMMENT_BOX,
@@ -1194,17 +1171,17 @@ const HIGHLIGHT_BOX_PICKED: Frame = frameWith({
   schedule: {
     ...SCHEDULE,
     highlightBoxes: [
+      // Why: the alpha box had no days and no task groups (absent, MAPPING R1); its style is what the converter writes
+      // for null colors: the theme fill at 50 percent and the theme line.
       {
         id: THE_HIGHLIGHT_BOX,
-        start: null,
-        finish: null,
-        topTaskGroupId: null,
-        bottomTaskGroupId: null,
-        strokeColor: null,
-        cornerRadiusPx: null,
+        style: {
+          fill: { color: { type: 'theme' }, opacityPercent: 50 },
+          stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+        },
       },
     ],
-  } as unknown as Schedule,
+  } as unknown as ScheduleData,
   selection: selectionWith(emptySelection(), { kind: 'highlightBox', id: THE_HIGHLIGHT_BOX }),
 })
 
@@ -1217,14 +1194,12 @@ const SCHEDULE_WITH_A_DEPENDENCY = {
   ...SCHEDULE,
   tasks: [
     {
-      ...SCHEDULE.tasks[0],
-      dependencies: [
-        { predecessorUid: THE_PREDECESSOR, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] },
-      ],
+      ...SCHEDULE.tasks?.[0],
+      predecessorLinks: [{ predecessorUid: THE_PREDECESSOR, type: 1, linkLag: 0, lagFormat: 7 }],
     },
-    { ...SCHEDULE.tasks[0], uid: THE_PREDECESSOR, name: 'a predecessor', dependencies: [] },
+    { ...SCHEDULE.tasks?.[0], uid: THE_PREDECESSOR, name: 'a predecessor' },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const DEPENDENCY_PICKED: Frame = frameWith({
   schedule: SCHEDULE_WITH_A_DEPENDENCY,
@@ -1239,8 +1214,15 @@ const FOR_A_MILESTONE = 'milestone'
 const MILESTONE_PICKED: Frame = frameWith({
   schedule: {
     ...SCHEDULE,
-    tasks: [{ ...SCHEDULE.tasks[0], milestone: true }],
-  } as unknown as Schedule,
+    // Why: a milestone takes the milestone shape (the converter writes diamond for no glyph) and keeps its colors.
+    tasks: [
+      {
+        ...SCHEDULE.tasks?.[0],
+        milestone: true,
+        grs: { style: { milestoneShape: 'diamond', fill: THE_TASK_STYLE.fill, stroke: THE_TASK_STYLE.stroke } },
+      },
+    ],
+  } as unknown as ScheduleData,
 })
 
 // Why: throws on an unknown target rather than falling back to the task's frame, or the road
@@ -1691,7 +1673,7 @@ const RESTING_ON_A_STARTED_TASK = frameWith({
   selection: emptySelection(),
   schedule: {
     ...SCHEDULE,
-    tasks: SCHEDULE.tasks.map((task) => ({
+    tasks: (SCHEDULE.tasks ?? []).map((task) => ({
       ...task,
       start: '2026-04-01T08:00:00',
       finish: '2026-04-08T17:00:00',
@@ -1810,7 +1792,7 @@ for (const entry of GENERATED['dropCue'] ?? []) {
 // stores one; its two days are put back as {start} and {finish} to hold the line to the written word.
 const EXPORT_CHOOSER_WITH_SPAN = frameWith({
   root: rootWithSurface('Export Chooser'),
-  settings: { ...SETTINGS, isFitSpanFixed: true, fitSpanStart: '2026-11-02T00:00:00', fitSpanFinish: '2026-12-25T23:59:00' },
+  settings: { ...SETTINGS, fitDayRange: { type: 'fixed', firstDay: '2026-11-02', lastDay: '2026-12-25' } },
 })
 const SPAN_DAY = /(\d{4}\/)?\d{1,2}\/\d{1,2}/
 const exportSpanWordOf = (line: string): string => line.replace(SPAN_DAY, '{start}').replace(SPAN_DAY, '{finish}')
@@ -2272,8 +2254,10 @@ const SEARCH_WITH_A_MILESTONE: Frame = {
   ...SEARCH_TASKS_SHOWN,
   schedule: {
     ...SCHEDULE_TO_SEARCH,
-    tasks: SCHEDULE_TO_SEARCH.tasks.map((one) => (one.uid === SEARCH_MILESTONE_UID ? { ...one, milestone: true } : one)),
-  } as unknown as Schedule,
+    tasks: (SCHEDULE_TO_SEARCH.tasks ?? []).map((one) =>
+      one.uid === SEARCH_MILESTONE_UID ? { ...one, milestone: true, grs: { ...one.grs, style: blankTaskStyle(true) } } : one,
+    ),
+  } as unknown as ScheduleData,
 }
 const TASK_TYPE_PLACES: Readonly<Record<string, { readonly frame: Frame; readonly uid: number }>> = {
   task: { frame: SEARCH_TASKS_SHOWN, uid: SEARCH_TASK_BY_STATE['PS-1']?.uid ?? 0 },

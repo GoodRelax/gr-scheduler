@@ -267,11 +267,9 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Document
 
-const firstTaskUid = (document: Document): number =>
-  Number((document as unknown as { schedule: { tasks: { uid: unknown }[] } }).schedule.tasks[0]?.uid)
+const firstTaskUid = (document: Document): number => Number(document.scheduleData.tasks?.[0]?.uid)
 
-const firstTaskName = (document: Document): string =>
-  String((document as unknown as { schedule: { tasks: { name: unknown }[] } }).schedule.tasks[0]?.name)
+const firstTaskName = (document: Document): string => String(document.scheduleData.tasks?.[0]?.name)
 
 // Why: widened so the 13th argument pageReload compiles before and after it lands;
 // a loop that ignores it never reloads, and the cases report that.
@@ -805,7 +803,7 @@ describe(`FR-153 "${FR_153_NO_AGENT_API}"`, () => {
     const api = installAgentApi({
       ...built.loop.agentApiSeams(),
       writerName: 'cr-607-tester',
-      schemaVersion: (TEMPLATE as unknown as { schemaVersion: string }).schemaVersion,
+      schemaVersion: TEMPLATE.schemaVersionUtc,
     } as never)
     const members = Object.keys(api)
     expect(members.filter((name) => /reset|reload|clear/i.test(name))).toEqual([])

@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_DEFAULTS, dayWidthPxOf } from '../../src/entity/document-model/document-settings/document-settings'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import {
@@ -60,15 +60,14 @@ const TASKS = [
 ]
 const UIDS = [1, 2, 3, 4] as const
 
+// Why: the beta TaskGroup: no nulls, order is siblingIndex (RN-060), a null color the theme color (MAPPING.md R7),
+// and the alpha 'auto' tree state the automatic show mode.
 const group = (id: string, order: number): unknown => ({
   id,
-  parentId: null,
   name: id,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto',
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
+  showMode: 'automatic',
 })
 
 // Why: S-78 / S-176 are the vertical scroll; three places of it -- nothing under the band, g1 wholly under it,
@@ -86,7 +85,7 @@ const SCROLLS: readonly ScrollState[] = [
 const [AT_G1, AT_G2, HALF_G1] = SCROLLS as [ScrollState, ScrollState, ScrollState]
 
 interface Scene {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: Parameters<typeof layoutFromSchedule>[1]
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
@@ -95,19 +94,26 @@ interface Scene {
 
 const sceneAt = (scroll: ScrollState): Scene => {
   const base = scheduleOf({ tasks: TASKS })
+  // Why: the alpha taskGroupMembers row is the task's own grs.taskGroupId in beta (RN-092).
   const schedule = {
     ...base,
     taskGroups: GROUPS.map((id, order) => group(id, order)),
-    taskGroupMembers: UIDS.map((uid) => ({ taskUid: uid, taskGroupId: GROUPS[uid - 1] })),
-  } as unknown as Schedule
+    tasks: (base.tasks ?? []).map((one) => ({ ...one, grs: { ...one.grs, taskGroupId: GROUPS[one.uid - 1] } })),
+  } as unknown as ScheduleData
+  // Why: zoomX x the width at zoom 1 is dayWidthPx; the alpha scroll keys are the fixed scrollPosition, its fraction a percent
+  // (MAPPING.md zoomX, scrollDate, scrollTaskGroupFraction); stackDirection down is taskPlacementDirection topToBottom.
   const settings = {
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 8 * dayWidthPxOf({}),
+    taskPlacementDirection: 'topToBottom',
     pinnedTaskGroupIds: [PINNED_GROUP],
-    scrollTaskGroupId: scroll.scrollTaskGroupId,
-    scrollTaskGroupFraction: scroll.scrollTaskGroupFraction,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: scroll.scrollTaskGroupId,
+      topEdgeTaskGroupOffsetPercent: scroll.scrollTaskGroupFraction * 100,
+    },
   } as unknown as Parameters<typeof layoutFromSchedule>[1]
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)

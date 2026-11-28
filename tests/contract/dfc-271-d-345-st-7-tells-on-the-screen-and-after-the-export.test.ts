@@ -158,26 +158,20 @@ const ROW_ID = '11111111-2222-3333-4444-555555555555'
 function task(uid: number): Record<string, unknown> {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `Task ${uid}`,
     start: '2026-04-01T00:00:00',
     finish: '2026-04-10T00:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
+    grs: {
+      style: {
+        taskShape: 'rectangle',
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId: ROW_ID,
+    },
   }
 }
 
@@ -186,40 +180,30 @@ function task(uid: number): Record<string, unknown> {
 function documentOfOverlaps(howMany: number): Document {
   const template = structuredClone(TEMPLATE) as any
   const uids = Array.from({ length: howMany }, (_, index) => index + 1)
+  const { resources: _resources, assignments: _assignments, ...scheduleData } = template.scheduleData
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 1000,
       project: {
-        ...structuredClone(template.schedule.project),
+        ...structuredClone(template.scheduleData.project),
         title: 'A row that reaches the valve',
-        uidHighWaterMark: 1000,
       },
-      calendars: structuredClone(template.schedule.calendars),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: uids.map((uid) => task(uid)),
-      resources: [],
-      assignments: [],
       taskGroups: [
         {
           id: ROW_ID,
-          parentId: null,
           name: 'One row',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', color: null,
-          minHeightPx: null,
+          siblingIndex: 0,
+          style: { color: { type: 'theme' } },
         },
       ],
-      taskGroupMembers: uids.map((uid) => ({ taskUid: uid, taskGroupId: ROW_ID })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: structuredClone(template.documentSettings),
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 

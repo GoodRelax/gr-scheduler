@@ -20,7 +20,9 @@ import {
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import { delayDiagnosticsReportShowingRow } from '../../src/adapter/screen-renderer/screen-renderer'
 import { isWorkingFilter } from '../../src/adapter/screen-renderer/table-window'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { shownFiltersOf } from '../../src/adapter/screen-renderer/search-table-filters'
+import type { TaskTableWindow } from '../../src/entity/document-model/document-settings/document-settings'
+import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenSession, TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { CANVAS, NO_VIEW, found } from './cr-721-stage'
 import { specTable, unbroken } from './spec-table'
@@ -66,8 +68,8 @@ function publishedNoteOf(name: string): string {
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
 const ANN = 101
 const BOB = 102
@@ -78,8 +80,6 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
 })
@@ -93,7 +93,8 @@ const SCHEDULE = {
     reportTask(4, 'Delta', '2026-01-01', { percentComplete: 7 }),
     reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
   ],
-  project: { minutesPerDay: null },
+  scheduleDataTimeZone: TEMPLATE.scheduleData['scheduleDataTimeZone'],
+  project: {},
   resources: [
     { ...firstOf('resources'), uid: ANN, name: 'Ann' },
     { ...firstOf('resources'), uid: BOB, name: 'Bob' },
@@ -102,7 +103,7 @@ const SCHEDULE = {
     { ...firstOf('assignments'), uid: 3001, taskUid: 3, resourceUid: ANN },
     { ...firstOf('assignments'), uid: 3002, taskUid: 2, resourceUid: BOB },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
 
@@ -190,9 +191,26 @@ const currentOf = (pane: Pane): readonly number[] =>
   viewOf(pane).rows.flatMap((row) => ('isCurrent' in row && row.isCurrent === true && row.target.kind === 'task' ? [row.target.taskUid] : []))
 // Spec: RW-11
 const chosenTabOf = (pane: Pane): string | null => (viewOf(pane).tabEntries ?? []).find((one) => one.isChosen)?.icon ?? null
-const workingColumns = (view: TableView): readonly string[] => view.columnFilters.filter(isWorkingFilter).map((one) => one.column)
-const filterOn = (view: TableView, column: string): TableView['columnFilters'][number] | undefined =>
-  view.columnFilters.find((one) => one.column === column && isWorkingFilter(one))
+// Why: the beta window stores a filter under the column's name (MAPPING.md: DT-2 resourceNames, DT-3 percentComplete,
+// DT-4 taskName, DT-5 planDates, DT-6 actualDates); the screen still names the column by its row.
+const STORED_COLUMN_OF: Readonly<Record<string, string>> = {
+  'DT-1': 'diagnosisStatus',
+  'DT-2': 'resourceNames',
+  'DT-3': 'percentComplete',
+  'DT-4': 'taskName',
+  'DT-5': 'planDates',
+  'DT-6': 'actualDates',
+  'DT-7': 'diagnosisReason',
+  'DT-9': 'taskType',
+}
+type StoredFilter = NonNullable<TableView['columnFilters']>[number]
+// Why: isWorkingFilter judges the screen's reading of a filter; a stored beta filter is read back the way the
+// report reads it (shownFiltersOf over the report's screen columns) before it is judged.
+const isWorkingStored = (one: StoredFilter): boolean =>
+  shownFiltersOf([one], Object.keys(STORED_COLUMN_OF)).some((shown) => isWorkingFilter(shown))
+const workingColumns = (view: TableView): readonly string[] => (view.columnFilters ?? []).filter(isWorkingStored).map((one) => one.column)
+const filterOn = (view: TableView, column: string): StoredFilter | undefined =>
+  (view.columnFilters ?? []).find((one) => one.column === (STORED_COLUMN_OF[column] ?? column) && isWorkingStored(one))
 
 describe('CR-764 -- the clauses this file is driven by', () => {
   it('T-346 RW-19, T-347 and the published entries still read this way', () => {
@@ -290,7 +308,7 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     const hidden = valuesOff(valuesOff(sorted, 'DT-3', ['40%']), 'DT-4', ['Charlie'])
     expect(uidsOf(hidden)).not.toContain(3)
     const marked = shown(hidden, 3)
-    expect(marked.view.sort).toEqual(hidden.view.sort)
+    expect(marked.view.columnSort).toEqual(hidden.view.columnSort)
     expect(filterOn(marked.view, 'DT-3')).toEqual(filterOn(hidden.view, 'DT-3'))
     expect(filterOn(marked.view, 'DT-4'), 'the only value it took off is back, so nothing is left to filter').toBeUndefined()
     expect(uidsOf(marked)).toContain(3)
@@ -300,12 +318,12 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
   // Why: CR-798 -- the Visibility column (DT-8) holds no value list and no column filter, so an unchecked row never hides a row from the list
   // and the jump neither checks nor unchecks it (the checks are the Schedule Filter's, SJ-0).
   it('③ the Visibility column (DT-8) hides no row: an unchecked row stays in the list and the jump leaves the checks as they were', () => {
-    const checkedOne: Pane = { ...OPENED, view: { ...OPENED.view, visibility: { ...OPENED.view.visibility, shownTaskUids: [1] } } }
+    const checkedOne: Pane = { ...OPENED, view: { ...OPENED.view, checkedTaskUids: [1] } }
     expect(uidsOf(checkedOne), 'Task 3 is unchecked and still listed').toContain(3)
     const marked = shown(checkedOne, 3)
     expect(uidsOf(marked)).toContain(3)
     expect(filterOn(marked.view, 'DT-8')).toBeUndefined()
-    expect(marked.view.visibility.shownTaskUids).toEqual([1])
+    expect((marked.view as TaskTableWindow).checkedTaskUids).toEqual([1])
   })
 
   it('③ a multi-person column: a row still shown through another of its values keeps the filter as it is', () => {
@@ -344,7 +362,7 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     expect(uidsOf(marked)).toContain(3)
     expect(currentOf(marked)).toEqual([3])
     expect(itemsOf(marked, 'DT-3').filter((one) => !one.isShown).map((one) => one.label)).toEqual(['7%'])
-    expect(workingColumns(marked.view)).not.toContain('DT-5')
+    expect(workingColumns(marked.view)).not.toContain(STORED_COLUMN_OF['DT-5'])
   })
 
   it(`the published note: ${'表に行が無ければ `null`。'}`, () => {

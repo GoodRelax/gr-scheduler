@@ -298,7 +298,7 @@ describe('AM-30 readSchema: the relay answers it itself, with the text of the ma
     ['commands', COMMANDS_URI, COMMANDS_SCHEMA],
   ])('which %s returns the same text as resources/read, with no page connected', async (which, uri, text) => {
     const { client } = await startRelay()
-    const result = await client.callTool('readSchema', { which, full: true })
+    const result = await client.callTool('readSchema', { part: which, returnWholeSchema: true })
     expect(result['isError']).not.toBe(true)
     const content = result['content'] as Json[]
     expect(content).toHaveLength(1)
@@ -310,12 +310,12 @@ describe('AM-30 readSchema: the relay answers it itself, with the text of the ma
   it('still answers when a page is connected, and never asks the page', async () => {
     const started = await startRelay()
     const page = await connectPage(started, () => ({ result: '1.0-fake' }))
-    const result = await started.client.callTool('readSchema', { which: 'document', full: true })
+    const result = await started.client.callTool('readSchema', { part: 'document', returnWholeSchema: true })
     expect((result['content'] as Json[])[0]?.['text']).toBe(DOCUMENT_SCHEMA)
     expect(page.callsOf('readSchema')).toHaveLength(0)
   })
 
-  it.each([[{ which: 'other' }], [{}], [{ which: 7 }], [{ which: 'toString' }]])(
+  it.each([[{ part: 'other' }], [{}], [{ part: 7 }], [{ part: 'toString' }]])(
     'a bad which %j is a refusal value with the reason malformedRequest',
     async (args) => {
       const { client } = await startRelay()
@@ -345,7 +345,7 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
     const started = await startRelay({ saveFolder: folder })
     await connectPage(started, (call) => {
       if (String(call['method']) === 'agentApiVersionUtc') return { result: '1.0-fake' }
-      return { result: { ok: true, value: '{"first":1}' } }
+      return { result: { isAccepted: true, value: '{"first":1}' } }
     })
     return { started, folder }
   }

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { dayOf } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, dayOf } from '../../src/entity/document-model/schedule/schedule'
 import { readLocalMoment } from '../../src/framework/single-html-shell/frame-loop'
 import { editDocument, type SettingsLimits } from '../../src/use-case/edit-document/edit-document'
 import { specTable } from '../contract/spec-table'
@@ -67,7 +67,7 @@ function sourceText(afterCalendarUid = ''): string {
 function withDatesEdited(document: Document): Document {
   const result = editDocument(
     document,
-    { kind: 'setTaskPlanDates', taskUid: 1, start: april(7, S_482), finish: april(14, S_483) },
+    { type: 'editTask', taskUid: 1, set: { start: april(7, S_482), finish: april(14, S_483) } },
     LIMITS,
     'Task group',
   )
@@ -136,12 +136,12 @@ describe('X-6 DV-12 / NR-7 / FR-101: LastSaved is made at export and never held'
   })
 
   it('FR-101 / AT-11 retired: the document read from MSPDI holds no lastSaved column', () => {
-    const project = read(sourceText()).schedule.project as unknown as Record<string, unknown>
+    const project = read(sourceText()).scheduleData.project as unknown as Record<string, unknown>
     expect(Object.keys(project)).not.toContain('lastSaved')
   })
 
   it('FR-021: the document read from MSPDI holds no LastSaved in its carry', () => {
-    const project = read(sourceText()).schedule.project as unknown as Record<string, unknown>
+    const project = read(sourceText()).scheduleData.project as unknown as Record<string, unknown>
     expect(JSON.stringify([project['carry'], project['carryElements']])).not.toContain('LastSaved')
   })
 
@@ -159,15 +159,15 @@ describe('X-7 FR-021 / AT-154 / AT-155: the two default times round-trip at thei
   const TIMES = '<DefaultStartTime>09:00:00</DefaultStartTime><DefaultFinishTime>18:00:00</DefaultFinishTime>'
 
   it('AT-154: DefaultStartTime is read into Project.defaultStartTime', () => {
-    expect(read(sourceText(TIMES)).schedule.project).toMatchObject({ defaultStartTime: '09:00:00' })
+    expect(read(sourceText(TIMES)).scheduleData.project).toMatchObject({ defaultStartTime: '09:00:00' })
   })
 
   it('AT-155: DefaultFinishTime is read into Project.defaultFinishTime', () => {
-    expect(read(sourceText(TIMES)).schedule.project).toMatchObject({ defaultFinishTime: '18:00:00' })
+    expect(read(sourceText(TIMES)).scheduleData.project).toMatchObject({ defaultFinishTime: '18:00:00' })
   })
 
   it('FR-021: a well-formed default time is not also kept in the carry', () => {
-    const project = read(sourceText(TIMES)).schedule.project as unknown as Record<string, unknown>
+    const project = read(sourceText(TIMES)).scheduleData.project as unknown as Record<string, unknown>
     expect(JSON.stringify([project['carry'], project['carryElements']])).not.toMatch(/DefaultStartTime|DefaultFinishTime/)
   })
 
@@ -181,7 +181,7 @@ describe('X-7 FR-021 / AT-154 / AT-155: the two default times round-trip at thei
     const document = read(sourceText(TIMES))
     const day = (published('textOfStartSide') as (d: unknown, p: unknown, milestone: boolean) => string)(
       dayOf('2026-04-08'),
-      document.schedule.project,
+      document.scheduleData.project,
       false,
     )
     expect(day).toBe('2026-04-08T09:00:00')
@@ -189,9 +189,10 @@ describe('X-7 FR-021 / AT-154 / AT-155: the two default times round-trip at thei
 
   it('AT-154 / EX-4: a default time not in the xsd:time spelling stays in the carry and leaves the column null', () => {
     const document = read(sourceText('<DefaultStartTime>8:00</DefaultStartTime>'))
-    const project = document.schedule.project as unknown as Record<string, unknown>
-    expect(project['defaultStartTime']).toBeNull()
-    expect(JSON.stringify([project['carry'], project['carryElements']])).toContain('8:00')
+    const project = document.scheduleData.project as unknown as Record<string, unknown>
+    // Why: "no value" is an absent key, and the carry is grs.passthrough in the beta shape (JDG-3309, JDG-3606).
+    expect(project['defaultStartTime']).toBeUndefined()
+    expect(JSON.stringify(project['grs'])).toContain('8:00')
   })
 
   it('FR-021 / EX-4: the carried 8:00 is written back once, as it came', () => {
@@ -201,32 +202,28 @@ describe('X-7 FR-021 / AT-154 / AT-155: the two default times round-trip at thei
 
   it('AT-154 / S-482: with the column null the start side falls back to S-482', () => {
     const document = read(sourceText('<DefaultStartTime>8:00</DefaultStartTime>'))
-    expect(published('defaultStartTimeOf')(document.schedule.project)).toBe(S_482)
+    expect(published('defaultStartTimeOf')(document.scheduleData.project)).toBe(S_482)
   })
 })
 
 describe('X-9 IV-23 (MSPDI half) and WT-9 / WT-10 for an imported created', () => {
   it('IV-23 / K-3: a document read from MSPDI holds exactly one TaskVisual per Task', () => {
     const document = read(sourceText())
-    const uids = document.schedule.tasks.map((one) => one.uid).sort()
+    const uids = (document.scheduleData.tasks ?? []).map((one) => one.uid).sort()
     expect(uids.length, 'premise: the two tasks were read').toBe(2)
-    expect(document.schedule.taskVisuals.map((one) => one.taskUid).sort()).toEqual(uids)
+    // Why: a Task's one TaskVisual is its grs.style now (CR-851, AT-209).
+    const styled = (document.scheduleData.tasks ?? []).filter((one) => one.grs.style !== undefined).map((one) => one.uid)
+    expect(styled.sort()).toEqual(uids)
   })
 
   it('IV-23: the TaskVisual made for an imported task decides nothing -- everything but taskUid is null', () => {
-    const visual = read(sourceText()).schedule.taskVisuals.find((one) => one.taskUid === 2)
-    expect(visual).toEqual({
-      taskUid: 2,
-      shapeKind: null,
-      milestoneGlyph: null,
-      fillColor: null,
-      strokeColor: null,
-      strokeWidthPx: null,
-    })
+    // Why: the style nobody chose is the blank style of the task's kind (AT-209), what alpha wrote as all null.
+    const visual = (read(sourceText()).scheduleData.tasks ?? []).find((one) => one.uid === 2)?.grs.style
+    expect(visual).toEqual(blankTaskStyle(false))
   })
 
   it('WT-10 / WT-9: an imported CreationDate is kept as Project.creationDate', () => {
-    expect(read(sourceText()).schedule.project.creationDate).toBe(CREATED)
+    expect(read(sourceText()).scheduleData.project?.creationDate).toBe(CREATED)
   })
 
   it('WT-10: the kept CreationDate is written back as it came', () => {

@@ -54,19 +54,19 @@ describe('FR-155 / T-340 / T-290 -- the manuscript these cases read', () => {
 describe('item 15 -- FR-130: starting the diagnosis writes nothing', () => {
   it('the window opens over the document and nothing is left unsaved', async () => {
     const bench = await benchOver(ONE_PARENT(), { withTarget: false })
-    const before = structuredClone(bench.built.loop.document().schedule)
+    const before = structuredClone(bench.built.loop.document().scheduleData)
     await diagnosisStarted(bench)
     expect(entryIn(bench.built, 'IC-140'), 'premise: the window stands').not.toBeNull()
     expect(bench.built.loop.hasUnsavedEdits()).toBe(false)
-    expect(bench.built.loop.document().schedule).toEqual(before)
+    expect(bench.built.loop.document().scheduleData).toEqual(before)
   })
 
   it('showing the proposals changes nothing either', async () => {
     const bench = await benchOver(ONE_PARENT(), { withTarget: false })
-    const before = structuredClone(bench.built.loop.document().schedule)
+    const before = structuredClone(bench.built.loop.document().scheduleData)
     await proposalsShown(bench)
     expect(bench.built.loop.hasUnsavedEdits()).toBe(false)
-    expect(bench.built.loop.document().schedule).toEqual(before)
+    expect(bench.built.loop.document().scheduleData).toEqual(before)
   })
 })
 

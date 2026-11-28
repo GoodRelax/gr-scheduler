@@ -180,11 +180,16 @@ const fixtureDocument = (): Document =>
 // Why: at the fit the whole schedule is in view and the grip has no room to run; a scroll keeps the fit's zoom (DFC-2410).
 const placedDocument = (): Document => {
   const held = fixtureDocument() as any
-  const first = held.schedule.taskGroups.find((one: any) => one.parentId === null && one.order === 0)
+  const first = held.scheduleData.taskGroups.find((one: any) => one.parentTaskGroupId === undefined && one.siblingIndex === 0)
   held.documentSettings = {
     ...held.documentSettings,
-    scrollDate: `${String(held.schedule.project.startDate).slice(0, 10)}T00:00:00`,
-    scrollTaskGroupId: first.id,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: String(held.scheduleData.project.startDate).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: first.id,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
   }
   return held as Document
 }
@@ -309,12 +314,13 @@ function stage(document: Document = fixtureDocument()): Stage {
 
 // Spec: FR-051, S-77, S-177, S-78, S-176
 const placeOf = (loop: FrameLoop): string => {
-  const settings = (loop.document() as any).documentSettings
+  // Why: the beta keeps the place as documentSettings.scrollPosition (RN-074 to RN-077).
+  const place = (loop.document() as any).documentSettings.scrollPosition ?? {}
   return JSON.stringify([
-    settings.scrollDate,
-    settings.scrollDateFraction,
-    settings.scrollTaskGroupId,
-    settings.scrollTaskGroupFraction,
+    place.leftEdgeDay ?? null,
+    place.leftEdgeDayOffsetPercent ?? null,
+    place.topEdgeTaskGroupId ?? null,
+    place.topEdgeTaskGroupOffsetPercent ?? null,
   ])
 }
 

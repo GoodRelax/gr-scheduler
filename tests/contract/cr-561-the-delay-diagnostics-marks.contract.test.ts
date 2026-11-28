@@ -7,9 +7,12 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import {
+  isCanvasElementVisible,
+  type DocumentSettings,
+} from '../../src/entity/document-model/document-settings/document-settings'
 import { dayOf } from '../../src/entity/document-model/schedule/calendar-day'
-import { workingCalendarOf, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { workingCalendarOf, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   geometryFromLayout,
@@ -102,7 +105,7 @@ const LATER = 3
 const LATE_TOO = 4
 
 interface Stage {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
@@ -110,25 +113,33 @@ interface Stage {
 }
 
 const STAGE: Stage = (() => {
-  const rows = [1, 2, 3, 4].map((uid) => ({ id: `g${uid}`, parentId: null }))
-  const raw = taskGroupDocument(rows, { isProgressMarkerVisible: true, themePreference: 'light' })
-  raw.schedule.project.statusDate = '2026-05-08T17:00:00'
-  raw.schedule.tasks = [
-    taskOf(LATE, { name: 'Late', start: '2026-04-06T08:00:00', finish: '2026-04-24T17:00:00' }),
+  // Why: the beta schema spells a task group id as a UUID; task uid N sits in the N-th task group.
+  const groupOf = (uid: number): string => `00000000-0000-4000-8000-${String(uid).padStart(12, '0')}`
+  const rows = [1, 2, 3, 4].map((uid) => ({ id: groupOf(uid), parentId: null }))
+  const raw = taskGroupDocument(rows, { scheduleCanvasElements: { isProgressStatusMarkVisible: true }, themePreference: 'light' })
+  raw.scheduleData.project.statusDate = '2026-05-08T17:00:00'
+  raw.scheduleData.tasks = [
+    taskOf(LATE, { name: 'Late', start: '2026-04-06T08:00:00', finish: '2026-04-24T17:00:00', grs: { taskGroupId: groupOf(LATE) } }),
     taskOf(GOING, {
       name: 'Going',
       start: '2026-04-27T08:00:00',
       finish: '2026-05-29T17:00:00',
       actualStart: '2026-04-27T08:00:00',
       percentComplete: 40,
+      grs: { taskGroupId: groupOf(GOING) },
     }),
-    taskOf(LATER, { name: 'Later', start: '2026-06-01T08:00:00', finish: '2026-06-19T17:00:00' }),
-    taskOf(LATE_TOO, { name: 'Late too', start: '2026-04-13T08:00:00', finish: '2026-04-30T17:00:00' }),
+    taskOf(LATER, { name: 'Later', start: '2026-06-01T08:00:00', finish: '2026-06-19T17:00:00', grs: { taskGroupId: groupOf(LATER) } }),
+    taskOf(LATE_TOO, {
+      name: 'Late too',
+      start: '2026-04-13T08:00:00',
+      finish: '2026-04-30T17:00:00',
+      grs: { taskGroupId: groupOf(LATE_TOO) },
+    }),
   ]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the stage does not decode: ${JSON.stringify(decoded.faults)}`)
-  const schedule = decoded.document.schedule
-  const settings = decoded.document.documentSettings
+  const schedule = decoded.document.scheduleData
+  const settings = decoded.document.documentSettings ?? {}
   const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
@@ -144,10 +155,10 @@ function inputsOf(diagnostics: Diagnostics | undefined): GeometryInputs {
     settings: drawn,
     layout: STAGE.layout,
     within: workingCalendarOf(STAGE.schedule),
-    taskByUid: new Map(STAGE.schedule.tasks.map((task) => [task.uid, task])),
-    statusDate: dayOf(STAGE.schedule.project.statusDate),
-    isPlanVisible: drawn.isPlanVisible,
-    isActualVisible: drawn.isActualVisible,
+    taskByUid: new Map((STAGE.schedule.tasks ?? []).map((task) => [task.uid, task])),
+    statusDate: dayOf(STAGE.schedule.project?.statusDate),
+    isPlanVisible: isCanvasElementVisible(STAGE.settings, 'isPlanBarVisible'),
+    isActualVisible: isCanvasElementVisible(STAGE.settings, 'isActualBarVisible'),
     selectedTaskUids: new Set<number>(),
     selectedLinks: new Set<string>(),
     dummyEndByFrom: new Map(),
@@ -156,7 +167,7 @@ function inputsOf(diagnostics: Diagnostics | undefined): GeometryInputs {
 }
 
 function taskFigureOf(uid: number, diagnostics: Diagnostics | undefined): TaskGeometry {
-  const task = STAGE.schedule.tasks.find((one) => one.uid === uid)
+  const task = (STAGE.schedule.tasks ?? []).find((one) => one.uid === uid)
   const placed = STAGE.layout.placements.find((one) => one.taskUid === uid)
   if (task === undefined || placed === undefined) throw new Error(`the stage placed no task ${uid}`)
   return taskGeometryOf(inputsOf(diagnostics), task, placed)

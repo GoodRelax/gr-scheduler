@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { specTable, unbroken } from './spec-table'
 import { marqueeOverlaySvg, svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -51,25 +51,24 @@ const ROWS = specTable('T-020').rows.map((row) => ({
 
 const COMMENT_BOX = {
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
   text: 'a note',
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
   bodyOffsetPx: { dx: 40, dy: -30 },
 }
 
 const HIGHLIGHT_BOX = {
   id: 'h1',
-  start: '2026-03-05',
-  finish: '2026-03-20',
-  topTaskGroupId: 'g1',
-  bottomTaskGroupId: 'g1',
-  strokeColor: null,
-  cornerRadiusPx: null,
+  firstDay: '2026-03-05',
+  lastDay: '2026-03-20',
+  firstTaskGroupId: 'g1',
+  lastTaskGroupId: 'g1',
   // Why: FR-019 draws the fill at ZO-14 only when it is not transparent, and S-370's default is transparent.
-  strokeWidthPx: null,
-  fillColor: 'blue',
-  fillTransparencyPercent: null,
+  style: { fill: { color: { type: 'palette', name: 'blue' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, widthPx: 1 } },
 }
 
 const TENTATIVE_LINK = {
@@ -87,7 +86,7 @@ const BASELINE_VISIBLE = cellOf('T-202', 'S-69', 'キー')
 // Why: S-64 defaults to false, and ZO-16 (the progress line) is a row the sweep must see drawn.
 const PROGRESS_LINE_VISIBLE = cellOf('T-202', 'S-64', 'キー')
 
-const BASELINE = { uid: 1, name: null, start: day(4), finish: day(12), milestone: false }
+const BASELINE = { uid: 1, start: day(4), finish: day(12), milestone: false }
 
 const RICH: SceneWish = {
     tasks: [
@@ -111,22 +110,20 @@ const RICH: SceneWish = {
         actualStart: day(10),
         actualFinish: day(18),
         percentComplete: 70,
-        dependencies: [
-          { predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] },
-        ],
+        predecessorLinks: [{ predecessorUid: 1, type: 1 }],
       }),
     ],
-    shapeKind: 'rectangle',
+    taskShape: 'rectangle',
     assignedTaskUids: [1, 2],
     commentBoxes: [COMMENT_BOX],
     highlightBoxes: [HIGHLIGHT_BOX],
     statusDate: day(14),
     selectTaskUid: 1,
     settings: {
-      isAssigneeVisible: true,
-      isPercentCompleteVisible: true,
+      'scheduleCanvasElements.isAssigneeLabelVisible': true,
+      'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
       dualCursorVisible: true,
-      isProgressMarkerVisible: true, // Spec: S-63
+      'scheduleCanvasElements.isProgressStatusMarkVisible': true, // Spec: S-63
       [BASELINE_VISIBLE]: true,
       [PROGRESS_LINE_VISIBLE]: true,
     },
@@ -134,7 +131,7 @@ const RICH: SceneWish = {
 
 const richScene = (): { readonly svg: (draw?: DrawWish) => string } => {
   const scene = sceneOf(RICH)
-  const schedule = { ...scheduleOf(RICH), baselineTasks: [BASELINE] } as unknown as Schedule
+  const schedule = { ...scheduleOf(RICH), baselineTasks: [BASELINE] } as unknown as ScheduleData
   const regions = regionsFromScreen(SCREEN, scene.settings)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)

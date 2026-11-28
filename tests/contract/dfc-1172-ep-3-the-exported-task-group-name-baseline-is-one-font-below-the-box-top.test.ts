@@ -9,25 +9,27 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { rulerHeightPxOf, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { RATIO, stored } from '../unit/cr-430-cross-section-scene'
 
 const SETTINGS = SETTINGS_DEFAULTS as unknown as DocumentSettings
 const SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
-const PANEL_WIDTH = SETTINGS.taskGroupPanelWidthPx
+const PANEL_WIDTH = SETTINGS.taskGroupPanelWidthPx as number
+// Why: the beta document stores no ruler height; GRS derives it from the font size preset (RN-069).
+const RULER_HEIGHT = rulerHeightPxOf(SETTINGS as never)
 const CANVAS_HEIGHT = SCREEN.height - SCREEN.appHeaderHeight
 
 const REGIONS: ScreenRegions = {
   appHeader: { x: 0, y: 0, width: SCREEN.width, height: SCREEN.appHeaderHeight },
   scheduleCanvas: { x: 0, y: SCREEN.appHeaderHeight, width: SCREEN.width, height: CANVAS_HEIGHT },
   taskGroupPanel: { x: 0, y: SCREEN.appHeaderHeight, width: PANEL_WIDTH, height: CANVAS_HEIGHT },
-  timeRuler: { x: PANEL_WIDTH, y: SCREEN.appHeaderHeight, width: SCREEN.width - PANEL_WIDTH, height: SETTINGS.rulerHeightPx },
+  timeRuler: { x: PANEL_WIDTH, y: SCREEN.appHeaderHeight, width: SCREEN.width - PANEL_WIDTH, height: RULER_HEIGHT },
   propertiesPanel: { x: SCREEN.width, y: SCREEN.appHeaderHeight, width: 0, height: CANVAS_HEIGHT },
   taskGroupArea: {
     x: PANEL_WIDTH,
-    y: SCREEN.appHeaderHeight + SETTINGS.rulerHeightPx,
+    y: SCREEN.appHeaderHeight + RULER_HEIGHT,
     width: SCREEN.width - PANEL_WIDTH,
-    height: CANVAS_HEIGHT - SETTINGS.rulerHeightPx,
+    height: CANVAS_HEIGHT - RULER_HEIGHT,
   },
 }
 

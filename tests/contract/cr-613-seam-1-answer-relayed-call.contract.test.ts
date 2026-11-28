@@ -29,9 +29,9 @@ const PARAM_KEYS: Readonly<Record<string, readonly string[]>> = Object.fromEntri
   }),
 )
 
-const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersion'])
+const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersionUtc'])
 
-// Why: the two write members answer { accepted }, every other member { ok } (SEAM-1).
+// Why: the two write members answer the stamp and the call itself, every other member a value; all say isAccepted (SEAM-1).
 const ANSWERS_ACCEPTED = new Set(['applyCommands', 'importDocument'])
 
 const MEMBERS: readonly string[] = PAGE_ROWS.map((row) => (row.cells[1] ?? '').replace(/`/g, ''))
@@ -41,18 +41,18 @@ const METHODS = MEMBERS.filter((name) => !PROPERTIES.has(name))
 const A_STAMP = 'stamp-41'
 
 const PARAMS_OF: Readonly<Record<string, Record<string, unknown>>> = {
-  readDocument: { includeCarry: true, taskUids: [17], parts: ['tasks'] },
-  readSearchRows: { word: 'kick-off', filters: 'asShown', offset: 0, limit: 100 },
-  readTableRows: { table: 'resourceList', word: 'kick-off', filters: 'asShown', offset: 0, limit: 100 },
-  readDelayDiagnostics: { parts: ['findings'], limit: 2 },
-  applyCommands: { request: { stamp: A_STAMP, commands: [{ kind: 'setProjectTitle', title: 'x' }] } },
-  importDocument: { source: { kind: 'grsJson', text: '{}' } },
-  issueDelayFixes: { expectedStamp: A_STAMP, fixKeys: ['FA-11:1'] },
+  readDocument: { includePassthrough: true, taskUids: [17], parts: ['tasks'] },
+  readSearchRows: { word: 'kick-off', followScreenFiltersAndSort: true, offset: 0, limit: 100 },
+  readTableRows: { table: 'resourceList', word: 'kick-off', followScreenFiltersAndSort: true, offset: 0, limit: 100 },
+  readDelayDiagnosis: { parts: ['findings'], limit: 2 },
+  applyCommands: { request: { expectedStamp: A_STAMP, commands: [{ type: 'editProject', set: { title: 'x' } }] } },
+  importDocument: { source: { text: '{}' } },
+  applyFixProposals: { expectedStamp: A_STAMP, fixProposalKeys: ['FA-11:1'] },
   undoEdit: { expectedStamp: A_STAMP },
   redoEdit: { expectedStamp: A_STAMP },
   focusTask: { taskUid: 17 },
   showOnlyTasks: { taskUids: [17] },
-  closeWindow: { which: 'delayDiagnosisReport' },
+  closeWindow: { tableWindow: 'delayDiagnosisReportWindow' },
 }
 
 const paramsFor = (member: string): Record<string, unknown> => PARAMS_OF[member] ?? {}
@@ -68,24 +68,25 @@ interface Fake {
 }
 
 const refusalOf = (member: string): Record<string, unknown> => ({
-  target: member,
+  refusedBy: 'page',
+  member,
   reason: 'RS-61',
   stamp: A_STAMP,
-  refusals: [{ target: 'task:3', reason: 'IV-2' }],
+  commandRefusals: [{ target: 'task:3', reason: 'IV-2' }],
 })
 
 const valueOf = (member: string, mode: Mode, args: readonly unknown[]): unknown => {
   if (member === 'exportPng') {
-    return mode === 'answer' ? { ok: true, value: PNG_BYTES } : { ok: false, refusal: refusalOf(member) }
+    return mode === 'answer' ? { isAccepted: true, value: PNG_BYTES } : { isAccepted: false, refusal: refusalOf(member) }
   }
   if (ANSWERS_ACCEPTED.has(member)) {
     return mode === 'answer'
-      ? { ok: true, stamp: A_STAMP, echo: args }
-      : { ok: false, refusal: refusalOf(member) }
+      ? { isAccepted: true, stamp: A_STAMP, echo: args }
+      : { isAccepted: false, refusal: refusalOf(member) }
   }
   return mode === 'answer'
-    ? { ok: true, stamp: A_STAMP, value: { member, echo: args } }
-    : { ok: false, refusal: refusalOf(member) }
+    ? { isAccepted: true, stamp: A_STAMP, value: { member, echo: args } }
+    : { isAccepted: false, refusal: refusalOf(member) }
 }
 
 // Why: exportPng and importDocument answer a promise, so an implementation
@@ -95,13 +96,13 @@ const ASYNC_MEMBERS = new Set(['exportPng', 'importDocument'])
 const fakeApi = (mode: Mode): Fake => {
   const calls: { member: string; args: unknown[] }[] = []
   const receivers: ((notice: unknown) => void)[] = []
-  const api: Record<string, unknown> = { agentApiVersion: '9.8.7-fake', schemaVersion: 42 }
+  const api: Record<string, unknown> = { agentApiVersionUtc: '2098-07-06T05:04:03Z', schemaVersionUtc: '2042-04-02T00:00:00Z' }
   for (const member of METHODS) {
     api[member] = (...args: unknown[]): unknown => {
       calls.push({ member, args })
       if (member === 'watchChanges') {
         receivers.push(args[0] as (notice: unknown) => void)
-        return { hasReplacedEarlierWatch: receivers.length > 1 }
+        return { isEarlierWatchReplaced: receivers.length > 1 }
       }
       const value = valueOf(member, mode, args)
       return ASYNC_MEMBERS.has(member) ? Promise.resolve(value) : value
@@ -136,8 +137,8 @@ describe('SEAM-1: the fake is built from table T-107', () => {
   it('the argument column gives twelve members arguments the relay carries, in their order', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
       ['readDocument', ['includePassthrough', 'taskUids', 'parts']],
-      ['readSearchRows', ['word', 'filters', 'offset', 'limit']],
-      ['readTableRows', ['table', 'word', 'filters', 'offset', 'limit']],
+      ['readSearchRows', ['word', 'followScreenFiltersAndSort', 'offset', 'limit']],
+      ['readTableRows', ['table', 'word', 'followScreenFiltersAndSort', 'offset', 'limit']],
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
@@ -146,7 +147,7 @@ describe('SEAM-1: the fake is built from table T-107', () => {
       ['redoEdit', ['expectedStamp']],
       ['focusTask', ['taskUid']],
       ['showOnlyTasks', ['taskUids']],
-      ['closeWindow', ['which']],
+      ['closeWindow', ['tableWindow']],
     ])
   })
 })
@@ -154,8 +155,8 @@ describe('SEAM-1: the fake is built from table T-107', () => {
 describe('SEAM-1 answerRelayedCall: every member answers what a direct call answers', () => {
   it('SEAM-1 properties: agentApiVersion and schemaVersion come back as the property value', async () => {
     const { api } = fakeApi('answer')
-    expect(resultOf(await answerRelayedCall(api, callOf('agentApiVersionUtc'), noNotice))).toBe('9.8.7-fake')
-    expect(resultOf(await answerRelayedCall(api, callOf('schemaVersion'), noNotice))).toBe(42)
+    expect(resultOf(await answerRelayedCall(api, callOf('agentApiVersionUtc'), noNotice))).toBe('2098-07-06T05:04:03Z')
+    expect(resultOf(await answerRelayedCall(api, callOf('schemaVersionUtc'), noNotice))).toBe('2042-04-02T00:00:00Z')
   })
 
   it('SEAM-1 observable: each method of T-107 (but exportPng and watchChanges) answers what it returns, awaited', async () => {
@@ -188,13 +189,13 @@ describe('SEAM-1 answerRelayedCall: every member answers what a direct call answ
   it('design 3.2: exportPng\'s bytes come back as their base64 string', async () => {
     const { api } = fakeApi('answer')
     const answer = await answerRelayedCall(api, callOf('exportPng'), noNotice)
-    expect(resultOf(answer)).toEqual({ ok: true, value: Buffer.from(PNG_BYTES).toString('base64') })
+    expect(resultOf(answer)).toEqual({ isAccepted: true, value: Buffer.from(PNG_BYTES).toString('base64') })
   })
 
   it('AG-8 / SEAM-1: exportPng\'s refusal is unchanged', async () => {
     const { api } = fakeApi('refuse')
     const answer = await answerRelayedCall(api, callOf('exportPng'), noNotice)
-    expect(resultOf(answer)).toEqual({ ok: false, refusal: refusalOf('exportPng') })
+    expect(resultOf(answer)).toEqual({ isAccepted: false, refusal: refusalOf('exportPng') })
   })
 
   it('SEAM-1: the answer is plain JSON -- it survives JSON.stringify and parse unchanged for every member', async () => {
@@ -212,7 +213,7 @@ describe('SEAM-1 watchChanges: subscribes and forwards every notice (design 3.3,
     const answer = await answerRelayedCall(fake.api, callOf('watchChanges'), noNotice)
     expect(fake.calls.filter((one) => one.member === 'watchChanges')).toHaveLength(1)
     expect(fake.receivers).toHaveLength(1)
-    expect(resultOf(answer)).toEqual({ hasReplacedEarlierWatch: false })
+    expect(resultOf(answer)).toEqual({ isEarlierWatchReplaced: false })
   })
 
   it('every notice the subscription receives goes to sendNotice, in order', async () => {
@@ -230,7 +231,7 @@ describe('SEAM-1 watchChanges: subscribes and forwards every notice (design 3.3,
     const fake = fakeApi('answer')
     await answerRelayedCall(fake.api, callOf('watchChanges'), noNotice)
     const again = await answerRelayedCall(fake.api, callOf('watchChanges'), noNotice)
-    expect(resultOf(again)).toEqual({ hasReplacedEarlierWatch: true })
+    expect(resultOf(again)).toEqual({ isEarlierWatchReplaced: true })
   })
 
   it('no other member sends a notice', async () => {

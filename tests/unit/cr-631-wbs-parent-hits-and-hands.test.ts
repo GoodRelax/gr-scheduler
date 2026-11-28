@@ -195,27 +195,33 @@ describe('PTL-11 -- Delete on picked arrows unlinks their children', () => {
 
   it('PTL-11 / SK-3: Delete writes setTaskParentTask with parentUid null for the picked arrow child', () => {
     const groups = unlinkBy(KEY.del, pick(link(P)))
-    expect(groups.flat()).toEqual([{ kind: 'setTaskParentTask', taskUid: P, parentTaskUid: null }])
+    expect(groups.flat()).toEqual([{ type: 'editTask', taskUid: P, clear: ['/parentTaskUid'] }])
   })
 
   it('PTL-11 / SK-3: Backspace does the same', () => {
     const groups = unlinkBy(KEY.backspace, pick(link(F)))
-    expect(groups.flat()).toEqual([{ kind: 'setTaskParentTask', taskUid: F, parentTaskUid: null }])
+    expect(groups.flat()).toEqual([{ type: 'editTask', taskUid: F, clear: ['/parentTaskUid'] }])
   })
 
   it('PTL-11 / FR-135: two picked arrows are unlinked in one call (one writes entry)', () => {
     const groups = unlinkBy(KEY.del, pick(link(P), link(F)))
     expect(groups.length).toBe(1)
     expect([...groups[0]!].sort((a, b) => Number(a['uid']) - Number(b['uid']))).toEqual([
-      { kind: 'setTaskParentTask', taskUid: P, parentTaskUid: null },
-      { kind: 'setTaskParentTask', taskUid: F, parentTaskUid: null },
+      { type: 'editTask', taskUid: P, clear: ['/parentTaskUid'] },
+      { type: 'editTask', taskUid: F, clear: ['/parentTaskUid'] },
     ])
   })
 
+  // Why: a beta Task with no parent task holds no parentTaskUid (JDG-3309: no null).
+  const withoutParent = (one: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => {
+    const { parentTaskUid: _parent, ...rest } = one
+    return rest
+  }
+
   it('PTL-11 / IP-2: an unlinked child that derives a parent keeps a dashed arrow', () => {
-    const tasks = FAMILY.tasks.map(([one, row]) => [one['uid'] === P ? { ...one, parentTaskUid: null } : one, row] as const)
+    const tasks = FAMILY.tasks.map(([one, row]) => [one['uid'] === P ? withoutParent(one) : one, row] as const)
     const spec = { groups: FAMILY.groups, tasks }
-    const resolutions = parentTaskResolutionsOf({ schedule: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
+    const resolutions = parentTaskResolutionsOf({ scheduleData: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
     expect(resolutions.get(P)).toEqual({ kind: 'derived', parentUid: G })
     const arrow = arrowOf(sceneOf({ ownerUids: [P] }, emptySelection(), false, spec), P)
     expect(arrow.isStated).toBe(false)
@@ -278,8 +284,8 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
     const groups = writeGroupsOf(done.out)
     expect(groups.length, 'FR-135: one call').toBe(1)
     expect([...groups[0]!].sort((a, b) => Number(a['uid']) - Number(b['uid']))).toEqual([
-      { kind: 'setTaskParentTask', taskUid: C, parentTaskUid: Q },
-      { kind: 'setTaskParentTask', taskUid: F, parentTaskUid: Q },
+      { type: 'editTask', taskUid: C, set: { parentTaskUid: Q } },
+      { type: 'editTask', taskUid: F, set: { parentTaskUid: Q } },
     ])
     expect(kindsOf(done.selection)).toEqual([`task ${C}`, `task ${F}`].sort())
   })
@@ -287,7 +293,7 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
   it('PTL-6: a drag from a bar outside S replaces the selection with that bar and links it alone', () => {
     const scene = sceneOf(DRAWN, pick(task(F)), true)
     const done = gesture(scene, centerOf(barOf(scene, C)), centerOf(barOf(scene, Q)))
-    expect(writeGroupsOf(done.out).flat()).toEqual([{ kind: 'setTaskParentTask', taskUid: C, parentTaskUid: Q }])
+    expect(writeGroupsOf(done.out).flat()).toEqual([{ type: 'editTask', taskUid: C, set: { parentTaskUid: Q } }])
     expect(kindsOf(done.selection)).toEqual([`task ${C}`])
   })
 

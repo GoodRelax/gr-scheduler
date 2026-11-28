@@ -9,11 +9,12 @@ import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { KeyInput } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
+  SETTINGS_BOUNDS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { dayOf, type Schedule, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, dayOf, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { layoutFromSchedule, taskPlacement, xFromDay } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { labelFontSize } from '../../src/entity/layout-engine/schedule-layout/shape-cross-sections'
 import {
@@ -35,6 +36,10 @@ import {
 } from '../fixtures/fake-browser'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_235, S_236 } from '../fixtures/display-scale'
 
+// Spec: S-75
+// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
+
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_039_THE_DRAWN_RATIO =
@@ -55,7 +60,9 @@ const firstNumber = (table: string, id: string, column: string): number => {
 
 const S_1 = firstNumber('T-201', 'S-1', '既定値')
 const S_8 = firstNumber('T-201', 'S-8', '既定値')
-const S_54 = firstNumber('T-201', 'S-54', '既定値')
+// Why: the lowest vertical zoom; the beta ratio stops at its S-76 floor (the alpha zoomY floor S-54 was a level of
+// detail, JDG-3293).
+const VERTICAL_ZOOM_FLOOR = Number(SETTINGS_BOUNDS['verticalZoom.ratio']?.min)
 const S_138 = firstNumber('T-206', 'S-138', '既定')
 const S_141 = firstNumber('T-206', 'S-141', '既定')
 const S_237 = firstNumber('T-206', 'S-237', '既定')
@@ -98,45 +105,34 @@ const nestedDefaults = (): Record<string, unknown> => {
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
   ({
     ...nestedDefaults(),
-    scrollDate: '2026-01-01',
-    stackDirection: 'down',
-    displayScale: DEFAULT_DISPLAY_SCALE,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-01-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
     ...part,
   }) as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const ONE_TASK: Schedule = {
-  project: { calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-  calendars: [],
-  resources: [],
-  assignments: [],
-  highlightBoxes: [],
-  commentBoxes: [],
+const ONE_TASK: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  project: {},
   tasks: [
     {
       uid: 1,
       name: 'alpha',
-      start: '2026-01-05',
-      finish: '2026-02-05',
-      milestone: null,
-      percentComplete: null,
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-    } as unknown as Task,
+      start: '2026-01-05T00:00:00',
+      finish: '2026-02-05T00:00:00',
+      grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
+    } as Task,
   ],
-  taskGroups: [{ id: 'g1', parentId: null, order: 0, minHeight: null }],
-  taskGroupMembers: [{ taskGroupId: 'g1', taskUid: 1 }],
-  taskVisuals: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [{ id: 'g1', siblingIndex: 0 }],
+}
 
 describe(`FR-039 (MUST) -- ${FR_039_THE_DRAWN_RATIO}`, () => {
   it.each([
@@ -145,14 +141,15 @@ describe(`FR-039 (MUST) -- ${FR_039_THE_DRAWN_RATIO}`, () => {
     [50, 0.3125],
   ])('answers display scale %s with the drawn ratio %s', (scale, ratio) => {
     expect((scale / 100) * S_236, 'the manuscript alone').toBeCloseTo(ratio, 12)
-    expect(displayRatioOf(settingsOf({ displayScale: scale })), FR_039_THE_DRAWN_RATIO).toBeCloseTo(ratio, 12)
+    expect(displayRatioOf(settingsOf({ displayScaleRatio: scale / 100 })), FR_039_THE_DRAWN_RATIO).toBeCloseTo(ratio, 12)
   })
 
+  // Why: the S-234 steps are ratios now (1 is the old 100), and dayWidthPx at zoomX 1 is the S-1 x S-236 day (S-75).
   it.each(DISPLAY_SCALE_STEPS)('draws one day at S-1 x zoomX x (step / 100 x S-236), at step %s', (scale) => {
-    const settings = settingsOf({ displayScale: scale, zoomX: 1 })
+    const settings = settingsOf({ displayScaleRatio: scale, dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE })
     const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings))
     const one = xFromDay(layout, dayOf('2026-01-06')!) - xFromDay(layout, dayOf('2026-01-05')!)
-    expect(one, FR_039_THE_DRAWN_RATIO).toBeCloseTo(S_1 * ((scale / 100) * S_236), 6)
+    expect(one, FR_039_THE_DRAWN_RATIO).toBeCloseTo(S_1 * (scale * S_236), 6)
   })
 })
 
@@ -163,9 +160,9 @@ describe(`FR-077 (MUST) -- ${FR_077_THE_FLOOR}`, () => {
       9,
     )
     // Why: S-7 is a constant since CR-572, so no document squeezes the name onto the floor; the drawn view is squeezed here.
-    const drawn = drawnSettingsOf(settingsOf({ zoomY: S_54 }))
+    const drawn = drawnSettingsOf(settingsOf({ verticalZoom: { ratio: VERTICAL_ZOOM_FLOOR } }))
     expect(labelFontSize('rectangle', { ...drawn, actualMin: 0, basePlanHeight: 0 }), FR_077_THE_FLOOR).toBeCloseTo(S_8 * S_236, 6)
-    const settings = settingsOf({ zoomY: S_54 })
+    const settings = settingsOf({ verticalZoom: { ratio: VERTICAL_ZOOM_FLOOR } })
     const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings))
     expect(taskPlacement(layout, 1)!.labelFontSize, FR_077_THE_FLOOR).toBeGreaterThanOrEqual(S_8 * S_236)
   })
@@ -179,13 +176,13 @@ describe('FR-039 -- a document saved at display scale 100 opens at the new ratio
   it('reads displayScale 100 back as 100 and draws it at 0.625', () => {
     const text = JSON.stringify({
       ...template,
-      documentSettings: { ...template.documentSettings, displayScale: 100 },
+      documentSettings: { ...template.documentSettings, displayScaleRatio: 1 },
     })
     const read = documentFromJson(text)
     expect(read.ok, JSON.stringify(read.ok ? '' : read.faults)).toBe(true)
     if (!read.ok) return
-    expect(read.document.documentSettings.displayScale, 'the stored value is not rewritten').toBe(100)
-    expect(displayRatioOf(read.document.documentSettings), FR_039_THE_DRAWN_RATIO).toBeCloseTo(0.625, 12)
+    expect(read.document.documentSettings?.displayScaleRatio, 'the stored value is not rewritten').toBe(1)
+    expect(displayRatioOf(read.document.documentSettings ?? {}), FR_039_THE_DRAWN_RATIO).toBeCloseTo(0.625, 12)
   })
 })
 
@@ -223,8 +220,7 @@ const drawnAt = (displayScale: number): FakeElement => {
   }
   const document = {
     ...structuredClone(TEMPLATE),
-    documentSettings: { ...TEMPLATE.documentSettings, displayScale },
-    changeLog: [],
+    documentSettings: { ...TEMPLATE.documentSettings, displayScaleRatio: displayScale },
   } as unknown as Document
   const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   drain()

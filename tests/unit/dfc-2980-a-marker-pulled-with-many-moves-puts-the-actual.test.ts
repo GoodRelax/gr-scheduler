@@ -13,6 +13,7 @@ import {
   BAR_UID,
   FRESH_UID,
   PAUSED_UID,
+  PX_PER_DAY_AT_1X,
   WIDE_UID,
   april,
   benchDocument,
@@ -87,18 +88,25 @@ describe('DFC-2980 -- the manuscript these cases are driven by', () => {
   })
 })
 
+/** @purity pure */
+const benchCanvasElements = (): Record<string, unknown> => ({ ...(benchDocument().documentSettings?.scheduleCanvasElements ?? {}) })
+
 const SHORT_NAME = 'Q'
 const LONG_NAME = 'Alpha that will not fit inside its own actual'
 
 // Why: a short name lets the tentative actual grow until the name fits (table T-273 LP-1), which stands the marker inside it.
 /** @purity pure */
 function documentWith(over: { readonly name?: string; readonly planFinish?: string; readonly zoomX?: number }): Document {
-  const base = benchDocument({ isProgressMarkerVisible: true, ...(over.zoomX === undefined ? {} : { zoomX: over.zoomX }) })
+  // Why: the bench stores its day width as dayWidthPx (PX_PER_DAY_AT_1X); the alpha zoomX here was a factor on it.
+  const base = benchDocument({
+    scheduleCanvasElements: { ...benchCanvasElements(), isProgressStatusMarkVisible: true },
+    ...(over.zoomX === undefined ? {} : { dayWidthPx: PX_PER_DAY_AT_1X * over.zoomX }),
+  })
   return {
     ...base,
-    schedule: {
-      ...base.schedule,
-      tasks: base.schedule.tasks.map((one) =>
+    scheduleData: {
+      ...base.scheduleData,
+      tasks: (base.scheduleData.tasks ?? []).map((one) =>
         one.uid === FRESH_UID || one.uid === BAR_UID
           ? {
               ...one,

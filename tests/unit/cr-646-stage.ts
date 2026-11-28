@@ -11,9 +11,9 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { dayWidthPxOf, SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -64,7 +64,7 @@ export const S_483 = settingLiteral('S-483')
 export const DAY_START = '00:00:00'
 export const DAY_END = '23:59:00'
 
-export const KNOWN_VERSION = String(MANIFEST['schemaVersion'] ?? TEMPLATE['schemaVersion'])
+export const KNOWN_VERSION = String(MANIFEST['schemaVersion'] ?? TEMPLATE['schemaVersionUtc'])
 
 /** @purity pure */
 export function timeOf(text: string | null | undefined): string | null {
@@ -103,107 +103,107 @@ export function rowIdOf(index: number): string {
   return `${ROW_PREFIX}${String(index + 1).padStart(12, '0')}`
 }
 
+// Why: a beta document holds no null (JDG-3309): a part that names a key with null leaves that key out.
+/** @purity pure */
+function withoutNulls(row: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== null))
+}
+
+// Why: nor an empty list (JDG-3616): a list with no rows is left out.
+/** @purity pure */
+function withoutEmpty(row: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(row).filter(([, value]) => value !== null && !(Array.isArray(value) && value.length === 0)),
+  )
+}
+
+// Why: the beta Task (CR-851); grs.taskGroupId, grs.style and siblingIndex are filled by documentObject
+// from the task's place when the part does not give them.
 /** @purity pure */
 export function taskRow(uid: number, part: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
+  return withoutNulls({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `T${uid}`,
     start: april(6, S_482),
     finish: april(10, S_483),
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...part,
-  }
+  })
 }
 
+// Why: the beta TaskStyle of a Task (grs.style, CR-851): the blank style of its kind with the part over it.
 /** @purity pure */
-export function visualOf(uid: number, part: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
-    taskUid: uid,
-    shapeKind: null,
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-    ...part,
-  }
+export function visualOf(isMilestone: boolean, part: Record<string, unknown> = {}): Record<string, unknown> {
+  return { ...blankTaskStyle(isMilestone), ...part }
 }
 
 export interface DocumentParts {
   readonly tasks?: readonly Record<string, unknown>[]
-  readonly visuals?: readonly Record<string, unknown>[]
-  readonly members?: readonly Record<string, unknown>[]
   readonly project?: Record<string, unknown>
+  readonly scheduleData?: Record<string, unknown>
   readonly commentBoxes?: readonly Record<string, unknown>[]
   readonly highlightBoxes?: readonly Record<string, unknown>[]
   readonly settings?: Record<string, unknown>
+}
+
+// Why: siblingIndex is the rank among the tasks of the same parent, in array order, when a row gives none.
+/** @purity pure */
+function placedTasks(tasks: readonly Record<string, unknown>[]): Record<string, unknown>[] {
+  const ranks = new Map<unknown, number>()
+  return tasks.map((one, index) => {
+    const parent = one['parentTaskUid']
+    const rank = ranks.get(parent) ?? 0
+    ranks.set(parent, rank + 1)
+    const grs = (one['grs'] ?? {}) as Record<string, unknown>
+    return {
+      siblingIndex: rank,
+      ...one,
+      grs: { style: visualOf(one['milestone'] === true), taskGroupId: rowIdOf(index), ...grs },
+    }
+  })
 }
 
 /** @purity pure */
 export function documentObject(parts: DocumentParts = {}): Record<string, any> {
   const template = structuredClone(TEMPLATE)
   const tasks = parts.tasks ?? []
-  const project: Record<string, unknown> = {
-    ...template.schedule.project,
-    uidHighWaterMark: 100,
-    statusDate: null,
-    sourceFormat: 'grs',
-    defaultStartTime: null,
-    defaultFinishTime: null,
-    ...parts.project,
-  }
-  delete project['lastSaved']
+  // Why: the stage's project has no status date unless a part gives one (the alpha stage wrote it null).
+  const { statusDate: _templateStatusDate, ...templateProject } = template.scheduleData.project
+  const project = withoutNulls({ ...templateProject, ...parts.project })
+  const scrollPosition =
+    tasks.length > 0
+      ? {
+          type: 'fixed',
+          leftEdgeDay: april(1).slice(0, 10),
+          leftEdgeDayOffsetPercent: 0,
+          topEdgeTaskGroupId: rowIdOf(0),
+          topEdgeTaskGroupOffsetPercent: 0,
+        }
+      : { type: 'automatic' }
   return {
-    schemaVersion: KNOWN_VERSION,
-    schedule: {
+    schemaVersionUtc: KNOWN_VERSION,
+    documentStamp: template.documentStamp,
+    documentSettings: { ...template.documentSettings, scrollPosition, ...parts.settings },
+    scheduleData: withoutEmpty({
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      ...parts.scheduleData,
       project,
-      calendars: template.schedule.calendars,
-      tasks,
-      resources: [],
-      assignments: [],
+      calendars: template.scheduleData.calendars,
+      tasks: placedTasks(tasks),
       taskGroups: tasks.map((_one, index) => ({
         id: rowIdOf(index),
-        parentId: null,
         name: `task group ${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: parts.members ?? tasks.map((one, index) => ({ taskUid: one['uid'], taskGroupId: rowIdOf(index) })),
-      taskVisuals: parts.visuals ?? tasks.map((one) => visualOf(one['uid'] as number, one['milestone'] === true ? { shapeKind: 'milestone' } : {})),
-      commentBoxes: parts.commentBoxes ?? [],
       highlightBoxes: parts.highlightBoxes ?? [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: {
-      ...template.documentSettings,
-      scrollDate: april(1),
-      scrollTaskGroupId: tasks.length > 0 ? rowIdOf(0) : null,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
-      ...parts.settings,
-    },
-    documentStamp: template.documentStamp,
-    changeLog: [],
+      commentBoxes: parts.commentBoxes ?? [],
+    }),
   }
 }
 
@@ -214,7 +214,7 @@ export function asDocument(parts: DocumentParts = {}): Document {
 
 /** @purity pure */
 export function taskOf(document: Document, uid: number): Task {
-  const found = document.schedule.tasks.find((one) => one.uid === uid)
+  const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -334,7 +334,7 @@ export function stage(document: Document, emptyDocument?: Document): Stage {
   const drawn = structuredClone(document) as any
   drawn.documentSettings = {
     ...drawn.documentSettings,
-    zoomX: PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x,
+    dayWidthPx: (PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x) * dayWidthPxOf({}),
   }
   const loop = frameLoop(
     { showSvg: () => undefined } as never,

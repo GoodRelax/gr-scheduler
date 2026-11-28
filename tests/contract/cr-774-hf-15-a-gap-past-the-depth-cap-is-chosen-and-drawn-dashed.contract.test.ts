@@ -77,7 +77,7 @@ describe('CR-774 -- the manuscript these cases are driven by', () => {
 
   it('premise: the tree is built for a limit of 5 levels, and S, H span exactly that many', () => {
     expect(S_125).toBe(5)
-    expect(documentOf().schedule.taskGroups).toHaveLength(ROWS.length)
+    expect(documentOf().scheduleData.taskGroups).toHaveLength(ROWS.length)
     expect(depthIn(groupsOf(), 'S4')).toBe(S_125)
     expect(depthIn(groupsOf(), 'H4a')).toBe(S_125)
     expect(depthIn(groupsOf(), 'T4')).toBe(S_125)
@@ -100,7 +100,7 @@ describe('HF-15 -- the grabbed task group itself never goes past the limit: the 
     expect(action?.question).toBeUndefined()
     expect(bundlesOf(result)).toHaveLength(1)
     expect(bundlesOf(result)[0]).toHaveLength(1)
-    expect(bundlesOf(result)[0]?.[0]).toMatchObject({ kind: 'moveTaskGroup', taskGroupId: 'P1', parentId: 'T3' })
+    expect(bundlesOf(result)[0]?.[0]).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'P1', parentTaskGroupId: 'T3' })
   })
 
   it('a group of S_125 levels is not held shallower any more: the limit it meets is its own', () => {
@@ -176,7 +176,7 @@ const READINGS = {
 function panelFor(heldId: string, landing: PastCapLanding | null): TaskGroupPanel {
   const document = documentOf()
   const readings = { ...READINGS, taskGroupGrabbedAt: { taskGroupId: heldId, landing } } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
 function lineOf(panel: TaskGroupPanel): FakeElement[] {

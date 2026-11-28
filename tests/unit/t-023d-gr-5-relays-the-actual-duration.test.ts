@@ -19,6 +19,7 @@ import type {
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  blankTaskStyle,
   compareDays,
   dayOf,
   isWorkingDay,
@@ -82,8 +83,8 @@ const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:
 // Why: a finish side at 17:00 (T-350), so the instant reading of FR-054 keeps the day whole (CR-710).
 const dayEnd = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T17:00:00`
 
-const dayPart = (value: string | null): string => {
-  if (value === null) throw new Error('the column this case reads holds nothing')
+const dayPart = (value: string | null | undefined): string => {
+  if (value === null || value === undefined) throw new Error('the column this case reads holds nothing')
   return value.slice(0, 10)
 }
 
@@ -103,55 +104,47 @@ const MILESTONE_ACTUAL_DURATION = ((): number => {
 
 const PX_PER_DAY_AT_1X = 20 / DEFAULT_DISPLAY_RATIO
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: over.uid,
     ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: {
+      ...structuredClone(template.documentSettings),
+      // Why: S-1 is a constant (CR-572); the stored day width (S-75) carries the day width this fixture draws at.
+      dayWidthPx: PX_PER_DAY_AT_1X,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: day(1).slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
       },
-      calendars: structuredClone(template.schedule.calendars),
+    },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
         task({
           uid: PLAIN_UID,
@@ -162,7 +155,7 @@ function fixtureDocument(): Document {
           stop: PLAIN_LAST_DAY,
           resumeValid: true,
           percentComplete: 25,
-        }),
+        }, TASK_GROUP_A),
         task({
           uid: MILESTONE_UID,
           name: 'Beta',
@@ -172,37 +165,15 @@ function fixtureDocument(): Document {
           actualStart: MILESTONE_ACTUAL_START,
           stop: MILESTONE_ACTUAL_START,
           resumeValid: true,
-        }),
+        }, TASK_GROUP_B),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
-      taskGroupMembers: [
-        { taskUid: PLAIN_UID, taskGroupId: TASK_GROUP_A },
-        { taskUid: MILESTONE_UID, taskGroupId: TASK_GROUP_B },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate: day(1),
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
-    },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   return draft as unknown as Document
 }
 
-const CALENDAR = workingCalendarOf(fixtureDocument().schedule)
+const CALENDAR = workingCalendarOf(fixtureDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -327,7 +298,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const taskOf = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -440,8 +411,8 @@ describe('the fixture these cases stand on', () => {
   it('starts the plain Task at 進行中 (PA-2), with its last day in stop', () => {
     const built = stage()
     const before = taskOf(built.loop, PLAIN_UID)
-    expect(before.actualFinish).toBeNull()
-    expect(before.resume).toBeNull()
+    expect(before.actualFinish).toBeUndefined()
+    expect(before.resume).toBeUndefined()
     expect(lastDayOf(before)).toBe('2026-04-14')
   })
 

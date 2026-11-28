@@ -73,18 +73,20 @@ afterEach(() => {
 })
 
 function bench(): ShellBench {
-  const built = shell(taskGroupDocument(DEEP, { zoomX: 1, zoomY: 1, displayScale: DEFAULT_DISPLAY_SCALE }))
+  // Why: the converter writes zoomX 1 as dayWidthPx 3.75, zoomY 1 as verticalZoom.ratio 1 and displayScale as percent / 100.
+  const built = shell(taskGroupDocument(DEEP, { dayWidthPx: 3.75, verticalZoom: { ratio: 1 }, displayScaleRatio: DEFAULT_DISPLAY_SCALE / 100 }))
   benches.push(built)
   return built
 }
 
-const zoomY = (built: ShellBench): number => built.loop.document().documentSettings.zoomY as number
+// Why: the alpha zoomY held the ratio and, below 1, the group level of detail; the beta verticalZoom holds both.
+const zoomY = (built: ShellBench): string => JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? {})
 const press = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 const isEnabled = (built: ShellBench, icon: string): boolean | undefined =>
   built.last().appHeaderItems.commands.find((one) => one.icon === icon)?.isEnabled
 
 // Why: the end is reached by pressing the entrance itself, so the scene stands where ZE-2 / ZE-3 put it for this window.
-function pressToEnd(built: ShellBench, icon: string): number {
+function pressToEnd(built: ShellBench, icon: string): string {
   for (let turn = 0; turn < 60; turn += 1) {
     const before = zoomY(built)
     press(built, icon)

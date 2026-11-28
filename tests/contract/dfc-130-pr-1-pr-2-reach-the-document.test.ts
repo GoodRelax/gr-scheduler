@@ -417,8 +417,8 @@ describe('FR-006 / 表 T-067 -- a settled PR-1 changes the document', () => {
   it('⛔ the drawn schedule stops carrying the old name and carries the new one', () => {
     // Why: PR-1 is the label drawn on the bar, so the drawn schedule is where the change shows.
     const document = templateDocument()
-    const uid = document.schedule.tasks[0]?.uid ?? 0
-    const wasNamed = document.schedule.tasks[0]?.name ?? ''
+    const uid = document.scheduleData.tasks?.[0]?.uid ?? 0
+    const wasNamed = document.scheduleData.tasks?.[0]?.name ?? ''
     expect(wasNamed.length, 'the bundled template gives its first Task a name').toBeGreaterThan(0)
 
     const one = loopWith(document)
@@ -435,7 +435,7 @@ describe('FR-006 / 表 T-067 -- a settled PR-1 changes the document', () => {
   it('⛔ a frame with nothing settled leaves the document alone', () => {
     // Why: without this, a loop that renamed the Task on any press at all would pass the case above.
     const document = templateDocument()
-    const wasNamed = document.schedule.tasks[0]?.name ?? ''
+    const wasNamed = document.scheduleData.tasks?.[0]?.name ?? ''
 
     const one = loopWith(document)
     one.press(SK_19)

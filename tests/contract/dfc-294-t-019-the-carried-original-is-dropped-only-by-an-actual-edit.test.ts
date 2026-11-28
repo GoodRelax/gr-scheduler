@@ -90,7 +90,12 @@ const T_019_ONLY_WHEN_EDITED = '人が `Task` の実績を編集したとき、`
 const T_108: SpecTable = specTable('T-108')
 const T_059: SpecTable = specTable('T-059')
 
-function commandNameOf(specTableRowId: string): string {
+// Why: the beta T-108 folds setTaskName (CM-9) and setTaskPlanDates (CM-11) into editTask (CM-105, RN-177, RN-181);
+// a control case names the row and the part of editTask it writes, as 'CM-105/name'.
+const rowIdOf = (caseKey: string): string => caseKey.split('/')[0] ?? caseKey
+
+function commandNameOf(caseKey: string): string {
+  const specTableRowId = rowIdOf(caseKey)
   const found = T_108.rows.find((one) => one.id === specTableRowId)
   if (found === undefined) throw new Error(`table T-108 has no row ${specTableRowId}`)
   const name = bare(found.by['確定名'] ?? '')
@@ -105,7 +110,7 @@ function meaningOf(specTableRowId: string): string {
 }
 
 const ACTUAL_EDITS = ['CM-13', 'CM-14', 'CM-15'] as const
-const PLAN_EDITS = ['CM-9', 'CM-11'] as const
+const PLAN_EDITS = ['CM-105/name', 'CM-105/planDates'] as const
 
 const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 7]
   .map(
@@ -210,7 +215,7 @@ function edited(document: Document, command: TaskCommand): Document {
   const result = editTask(document, command, DEFAULT_TASK_GROUP_NAME_FIXTURE)
   if (!result.ok) {
     throw new Error(
-      `the fixture could not take ${command.kind}: ${result.refusals
+      `the fixture could not take ${command.type}: ${result.refusals
         .map((one) => `${one.command} ${one.rule} ${one.what}`)
         .join('; ')}`,
     )
@@ -221,31 +226,33 @@ function edited(document: Document, command: TaskCommand): Document {
 // Why: the kind is the T-108 cell, so a renamed command reaches this file; the arguments are this
 // file's own, because T-108 has no argument column.
 function commandFor(specTableRowId: string): TaskCommand {
-  const kind = commandNameOf(specTableRowId)
+  const type = commandNameOf(specTableRowId)
   switch (specTableRowId) {
     case 'CM-13':
       return {
-        kind,
+        type,
         taskUid: TASK_UID,
-        place: { state: 'suspendedWithoutResumeDate', actualStart: '2026-04-06', stop: '2026-04-08' },
+        progressStatus: 'suspendedWithoutResumeDate',
+        actualStart: '2026-04-06T00:00:00',
+        stop: '2026-04-08T00:00:00',
       } as unknown as TaskCommand
     case 'CM-14':
       return {
-        kind,
+        type,
         taskUid: TASK_UID,
-        released: { start: '2026-04-07', finish: '2026-04-07' },
+        grabbedPoint: 'barDummyStart',
+        releasedPlace: { start: '2026-04-07', finish: '2026-04-07' },
         snapMinutes: MINUTES_PER_CALENDAR_DAY,
       } as unknown as TaskCommand
     case 'CM-15':
-      return { kind, taskUid: TASK_UID } as unknown as TaskCommand
-    case 'CM-9':
-      return { kind, taskUid: TASK_UID, name: 'RenamedAndNothingElse' } as unknown as TaskCommand
-    case 'CM-11':
+      return { type, taskUid: TASK_UID } as unknown as TaskCommand
+    case 'CM-105/name':
+      return { type, taskUid: TASK_UID, set: { name: 'RenamedAndNothingElse' } } as unknown as TaskCommand
+    case 'CM-105/planDates':
       return {
-        kind,
+        type,
         taskUid: TASK_UID,
-        start: '2026-04-13',
-        finish: '2026-05-01',
+        set: { start: '2026-04-13T00:00:00', finish: '2026-05-01T00:00:00' },
       } as unknown as TaskCommand
     default:
       throw new Error(`this file states no arguments for table T-108 row ${specTableRowId}`)
@@ -272,8 +279,8 @@ describe('表 T-019 の注 -- the manuscript this file is driven by', () => {
     expect(meaningOf('CM-15')).toContain('予実の状態を、表 T-021a の輪に沿って 1 つ進める')
     // Why: the two controls must not be about the actuals; if either cell came to mention them, the
     // control cases below would stop being controls.
-    expect(meaningOf('CM-9')).toContain('名称を変える')
-    expect(meaningOf('CM-11')).toContain('予定の開始・終了を置く')
+    expect(meaningOf('CM-105')).toContain('名称を変える')
+    expect(meaningOf('CM-105')).toContain('予定の開始・終了を置く')
   })
 
   it('the fixture really does carry an `ActualDuration` no arithmetic on its own dates reaches', () => {
@@ -321,7 +328,7 @@ describe('表 T-019 の注 (MUST) -- while nobody edited the actuals, the origin
   it('⭐ the control: the same fixture DOES release it when the actuals are edited', () => {
     // Why: this case keeps the five above from passing on a build that never releases the original;
     // it is the same fixture and the same reading, and only the command differs.
-    const kept = exportedActualDuration(edited(imported(), commandFor('CM-9')))
+    const kept = exportedActualDuration(edited(imported(), commandFor('CM-105/name')))
     const released = exportedActualDuration(edited(imported(), commandFor('CM-13')))
 
     expect(kept).toContain(CARRIED_ACTUAL_DURATION)

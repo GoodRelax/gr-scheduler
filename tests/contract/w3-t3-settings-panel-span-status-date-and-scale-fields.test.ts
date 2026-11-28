@@ -17,6 +17,7 @@ import type {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   emptyScreenSession,
   type ScreenSession,
@@ -56,9 +57,11 @@ const IC_44 = 'IC-44'
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-const CM_3 = commandNameOf('CM-3')
-const CM_4 = commandNameOf('CM-4')
-const CM_74 = commandNameOf('CM-74')
+// Why: CM-3 (setStatusDate), CM-4 (clearStatusDate) and CM-74 (setDisplayScale) are folded into the edit
+// commands CM-104 and CM-111 (RN-163, RN-128, RN-145), so each is named by its command and the column it sets or clears.
+const CM_3 = `${commandNameOf('CM-104')} set statusDate`
+const CM_4 = `${commandNameOf('CM-104')} clear /statusDate`
+const CM_74 = `${commandNameOf('CM-111')} set displayScaleRatio`
 
 // Spec: S-234
 const S_234_STEPS = bareAll(specTable('T-202').rows.find((one) => one.id === 'S-234')?.cells[1] ?? '')
@@ -95,7 +98,7 @@ function settingsPanel(language: DisplayLanguage = 'ja', document: Document = TE
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: document.schedule.project.themeHue,
+    themeHue: themeHueDegreesOf(document.documentSettings ?? {}),
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     propertiesShowing: 'documentSettings',
@@ -104,7 +107,7 @@ function settingsPanel(language: DisplayLanguage = 'ja', document: Document = TE
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   } as unknown as ScreenViewReadings
-  const panel = propertiesPanelFromSelection(document.schedule, document.documentSettings, emptySelection(), session, readings)
+  const panel = propertiesPanelFromSelection(document.scheduleData, document.documentSettings ?? {}, emptySelection(), session, readings)
   if (panel === null || panel.showing !== 'documentSettings') throw new Error('premise: the document settings panel is drawn')
   return panel
 }
@@ -129,8 +132,13 @@ const commit = (field: PropertyField, text: string): FieldCommit => {
   return { row: field.row, key: control.key, text } as FieldCommit
 }
 
+// Why: an edit command is named with the columns it sets or clears, so the folded commands stay apart.
 const kindsOf = (commands: readonly unknown[]): string[] =>
-  commands.map((one) => String((one as { readonly kind?: unknown }).kind))
+  commands.map((one) => {
+    const { type, set, clear } = one as { readonly type?: unknown; readonly set?: object; readonly clear?: readonly string[] }
+    const parts = [String(type), ...(set === undefined ? [] : [`set ${Object.keys(set).join(',')}`])]
+    return [...parts, ...(clear === undefined ? [] : [`clear ${clear.join(',')}`])].join(' ')
+  })
 
 describe('W3-T3 -- the manuscript still says what these cases read', () => {
   it.each([
@@ -199,6 +207,6 @@ describe('FR-039 -- the display scale field', () => {
     const field = oneFieldOf(settingsPanel(), K_SCALE)
     const commands = commandFromFieldCommit(commit(field, step), contextOf(TEMPLATE))
     expect(kindsOf(commands)).toEqual([CM_74])
-    expect(Object.values(commands[0] as unknown as Record<string, unknown>)).toContain(Number(step))
+    expect(Object.values((commands[0] as unknown as { readonly set: Record<string, unknown> }).set)).toContain(Number(step))
   })
 })

@@ -176,17 +176,24 @@ const START_STEP_BYTES = stepBytes(START)
 const CJK = '漢'
 const CJK_BYTES = Buffer.byteLength(CJK, 'utf8')
 
-// Why: notes (AT-32) carries no length rule, so filling it changes only the size;
-// the size is approximate, and each block's first case measures what it got.
+// Why: filling notes (AT-32) changes only the size; beta holds one notes value to 65535 characters, so the
+// filler is spread over the Tasks' notes. The size is approximate, and each block's first case measures what it got.
+const NOTES_MAX_LENGTH = 65535
 const paddedTo = (target: number): Document => {
-  const filler = Math.ceil((target - START_STEP_BYTES) / CJK_BYTES)
+  let filler = Math.ceil((target - START_STEP_BYTES) / CJK_BYTES)
   if (filler <= 0) throw new Error(`the startup document is already larger than ${target} bytes`)
   const draft = JSON.parse(TEMPLATE_TEXT) as {
-    schedule: { tasks: { notes: string | null }[] }
+    scheduleData: { tasks: { notes?: string }[] }
   }
-  const first = draft.schedule.tasks[0]
-  if (first === undefined) throw new Error('the bundled template has no Task to write notes on')
-  first.notes = CJK.repeat(filler)
+  for (const one of draft.scheduleData.tasks) {
+    if (filler <= 0) break
+    const before = one.notes ?? ''
+    const room = Math.min(filler, NOTES_MAX_LENGTH - before.length)
+    if (room <= 0) continue
+    one.notes = before + CJK.repeat(room)
+    filler -= room
+  }
+  if (filler > 0) throw new Error('the bundled template has too few Tasks to write the notes on')
   return documentOf(JSON.stringify(draft))
 }
 
@@ -225,7 +232,7 @@ afterEach(() => {
   else (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = realRaf
 })
 
-const baseDateOf = (document: Document): string | null => document.schedule.project.statusDate
+const baseDateOf = (document: Document): string | null => document.scheduleData.project?.statusDate ?? null
 
 interface Driven {
   readonly loop: FrameLoop
@@ -315,8 +322,8 @@ describe('FR-031 / S-94 / S-95 -- the bound the REAL shell holds the REAL startu
 
     // Spec: UN-8, FR-046
     // Why: showing the status line also slides the view, and zoom and scroll are no undo target,
-    // so the six view rows (S-75 to S-78, S-176, S-177) are laid back from START before the compare.
-    const VIEW_KEYS = ['zoomX', 'zoomY', 'scrollDate', 'scrollTaskGroupId', 'scrollTaskGroupFraction', 'scrollDateFraction']
+    // so the view rows (S-75 dayWidthPx, S-76 verticalZoom, S-630 scrollPosition) are laid back from START before the compare.
+    const VIEW_KEYS = ['dayWidthPx', 'verticalZoom', 'scrollPosition']
     const startSettings = START.documentSettings as unknown as Record<string, unknown>
     const viewOfStart = Object.fromEntries(VIEW_KEYS.map((key) => [key, startSettings[key]]))
     const undone = loop.document()

@@ -18,7 +18,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type { ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
@@ -95,7 +95,7 @@ const REGIONS: ScreenRegions = (() => {
   const height = 1080
   const headerHeight = 56
   const rulerHeightPx = 48
-  const titleWidth = SETTINGS.taskGroupPanelWidthPx
+  const titleWidth = SETTINGS.taskGroupPanelWidthPx as number
   const propertiesWidth = 300
   const padding = SETTINGS_CONSTANTS.canvasPadding
   const barThickness = 8
@@ -125,7 +125,7 @@ const SCHEDULE = {
   highlightBoxes: [],
   taskOrigins: [],
   baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,

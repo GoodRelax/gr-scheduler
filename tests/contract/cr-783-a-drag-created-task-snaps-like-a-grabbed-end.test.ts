@@ -19,6 +19,7 @@ import { screenEventFromInput } from '../../src/adapter/input-command-translator
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { drawnSettingsOf, rulerFontSizePxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { snapMinutesOf, xFromDay } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -59,7 +60,6 @@ const timeOf = (table: string, id: string): string => {
   return found[0]
 }
 
-const S_1 = numberOf('T-201', 'S-1', HEADING_DEFAULT_VALUE)
 const S_8 = numberOf('T-201', 'S-8', HEADING_DEFAULT_VALUE)
 const S_577 = numberOf('T-205', 'S-577', HEADING_DEFAULT)
 const S_578 = numberOf('T-205', 'S-578', HEADING_DEFAULT)
@@ -98,72 +98,77 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+// Why: the defaults are printed with dotted keys (settings.json); nested here into the stored shape.
+const DEFAULTS: Record<string, unknown> = (() => {
+  const out: Record<string, any> = {}
+  for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const parts = key.split('.')
+    let at = out
+    for (const part of parts.slice(0, -1)) at = at[part] ??= {}
+    at[parts[parts.length - 1]!] = structuredClone(value)
+  }
+  return out
+})()
 
-// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels.
-const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
+// Why: the beta document stores no ruler font: GRS derives it from the font size preset (JDG-3294); at the default
+// display scale ratio 1 the drawn size is the stored one.
+const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(DEFAULTS as DocumentSettings))
+
+// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and the drawn pxPerDay is dayWidthPx * ratio, so the
+// ratio cancels (the beta stores the day width itself, JDG-3292).
+const dayWidthFor = (judged: number): number => (judged * RULER_FONT) / S_8
 
 interface Scene {
   readonly isTimeOfDayVisible: boolean
-  readonly zoomX: number
+  readonly dayWidthPx: number
 }
 
 function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const data = template['scheduleData'] as Record<string, unknown>
+  const settings = template['documentSettings'] as Record<string, unknown>
+  const { statusDate: _statusDate, ...project } = data['project'] as Record<string, unknown>
+  // Why: the beta document (CR-851): no task and no empty list is written (JDG-3309, JDG-3616); a null colour of a task
+  // group is the theme band (MAPPING TaskGroup color); the scroll place is fixed at 14 October plus a quarter day.
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: {
-        ...(schedule['project'] as Record<string, unknown>),
-        startDate: '2026-10-12T08:00:00',
-        statusDate: null,
-        uidHighWaterMark: 100,
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...settings,
+      isTimeOfDayVisible: scene.isTimeOfDayVisible,
+      dayWidthPx: scene.dayWidthPx,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-10-14',
+        leftEdgeDayOffsetPercent: 25,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
       },
-      calendars: schedule['calendars'],
-      tasks: [],
-      resources: [],
-      assignments: [],
+    },
+    scheduleData: {
+      scheduleDataTimeZone: data['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: { ...project, startDate: '2026-10-12T08:00:00' },
+      calendars: data['calendars'],
       taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
         id,
-        parentId: null,
         name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      isTimeOfDayVisible: scene.isTimeOfDayVisible,
-      zoomX: scene.zoomX,
-      scrollDate: '2026-10-14',
-      scrollDateFraction: 0.25,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
 // Why: SG-2 on the hour tier -- judged between S-577 and S-578.
-const HOUR_TIER: Scene = { isTimeOfDayVisible: true, zoomX: zoomXFor((S_577 + S_578) / 2) }
+const HOUR_TIER: Scene = { isTimeOfDayVisible: true, dayWidthPx: dayWidthFor((S_577 + S_578) / 2) }
 // Why: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling by staying near S-578.
-const HALF_HOUR_TIER: Scene = { isTimeOfDayVisible: true, zoomX: zoomXFor(S_578 * 1.3) }
+const HALF_HOUR_TIER: Scene = { isTimeOfDayVisible: true, dayWidthPx: dayWidthFor(S_578 * 1.3) }
 // Why: SG-1 by hiding the time of day.
-const TIME_HIDDEN: Scene = { isTimeOfDayVisible: false, zoomX: HOUR_TIER.zoomX }
+const TIME_HIDDEN: Scene = { isTimeOfDayVisible: false, dayWidthPx: HOUR_TIER.dayWidthPx }
 // Why: SG-1 by a scale under the hour tier while the time of day is shown.
-const BELOW_HOUR_TIER: Scene = { isTimeOfDayVisible: true, zoomX: zoomXFor(S_577 * 0.5) }
+const BELOW_HOUR_TIER: Scene = { isTimeOfDayVisible: true, dayWidthPx: dayWidthFor(S_577 * 0.5) }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 
@@ -277,8 +282,10 @@ const groupBY = (loop: FrameLoop): number => {
   return found.y + found.height / 2
 }
 
+// Why: a beta createTask names its shape as taskShape (a bar) or milestoneShape (a milestone) (JDG-3311).
 interface Created {
-  readonly shapeKind: string
+  readonly taskShape?: string
+  readonly milestoneShape?: string
   readonly start: string
   readonly finish: string
   readonly taskGroupId: string
@@ -286,7 +293,7 @@ interface Created {
 
 function creations(action: InputAction | null): readonly Created[] {
   if (action === null || action.kind !== 'changeDocument') return []
-  return action.writes.flat().filter((one) => (one as { kind: string }).kind === 'createTask') as unknown as readonly Created[]
+  return action.writes.flat().filter((one) => one.type === 'createTask') as unknown as readonly Created[]
 }
 
 interface Drag {
@@ -330,7 +337,7 @@ const spanOf = (made: readonly Created[]): { start: string; finish: string } => 
 }
 
 const settingsOf = (scene: Scene): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, zoomX: scene.zoomX }) as unknown as DocumentSettings
+  ({ ...DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, dayWidthPx: scene.dayWidthPx }) as unknown as DocumentSettings
 
 describe('premise: the scenes sit on the T-378 rows they are named after', () => {
   it.each([
@@ -358,7 +365,7 @@ describe(`FR-001 / T-239 TC-6 -- ${TC_6_THE_DRAWN_SPAN_IS_READ_AS_SNAPPED_INSTAN
     it('a drag from about 9:10 to about 11:40 creates 09:15 to 11:45', () => {
       const made = createdByDrag(bar({ scene: HOUR_TIER, pressMinute: at(9, 10), releaseMinute: at(11, 40) }))
       expect(spanOf(made)).toEqual({ start: '2026-10-14T09:15:00', finish: '2026-10-14T11:45:00' })
-      expect(theOne(made).shapeKind).toBe(shapeSpelling('SH-1'))
+      expect(theOne(made).taskShape).toBe(shapeSpelling('SH-1'))
       expect(theOne(made).taskGroupId, 'the task group pressed in').toBe(TASK_GROUP_B)
     })
   })

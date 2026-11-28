@@ -17,6 +17,7 @@ import {
   type SettingsLimits,
   type WriteMoment,
 } from '../../src/use-case/apply-document-change/apply-document-change'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import { bare, specTable, unbroken } from './spec-table'
 
@@ -30,12 +31,18 @@ const WS_2_ONLY_THIS_ROW_JUDGES =
   '`UN-8` だけから成るかの判じは本行だけが持ち、呼び手が前もって判じて書き込みを止めてはならない（MUST NOT）'
 const WS_2_UN_8_DURING_A_QUESTION = '上の `UN-8` だけから成る書き込みは、問いが立っている間も拒否しない'
 
-// Why: the moment's member names are the public type WriteMoment (PI-8); the order and the words are WS-2's and table T-233's.
-const ORDER: readonly { readonly key: keyof WriteMoment; readonly rs: string; readonly word: string }[] = [
-  { key: 'dragInProgress', rs: 'RS-7', word: '身振りの最中' },
-  { key: 'inPlaceEditInProgress', rs: 'RS-8', word: '確定していない' },
-  { key: 'questionAsked', rs: 'RS-74', word: '確認の問い' },
-  { key: 'noticeDeliveryInProgress', rs: 'RS-9', word: '通知を配っている' },
+// Why: the moment's member names are the public type WriteMoment (PI-8); the order and the words are WS-2's and table T-233's;
+// the reason each refusal carries is the beta refusal reason of that moment (RN-254, RN-251, RN-250; AV-4 questionInProgress).
+const ORDER: readonly {
+  readonly key: keyof WriteMoment
+  readonly reason: string
+  readonly rs: string
+  readonly word: string
+}[] = [
+  { key: 'gestureInFlight', reason: 'dragInProgress', rs: 'RS-7', word: '身振りの最中' },
+  { key: 'editingInPlace', reason: 'inPlaceEditInProgress', rs: 'RS-8', word: '確定していない' },
+  { key: 'questionAsked', reason: 'questionInProgress', rs: 'RS-74', word: '確認の問い' },
+  { key: 'deliveringNotices', reason: 'noticeDeliveryInProgress', rs: 'RS-9', word: '通知を配っている' },
 ]
 
 // Spec: T-108
@@ -46,7 +53,7 @@ function kindOf(row: string): string {
   return name
 }
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = startupTemplate.schemaVersionUtc
 
 /** @purity pure */
 function templateDocument(): Document {
@@ -56,12 +63,17 @@ function templateDocument(): Document {
 }
 
 const START = templateDocument()
-const FIRST_TASK_UID = START.schedule.tasks[0]?.uid ?? 0
+const FIRST_TASK_UID = START.scheduleData.tasks?.[0]?.uid ?? 0
 
-// Spec: CM-65, UN-8
-const ZOOM = { kind: kindOf('CM-65'), zoomX: 2, zoomY: 2 } as unknown as DocumentCommand
-// Spec: CM-9, UN-13
-const RENAME = { kind: kindOf('CM-9'), taskUid: FIRST_TASK_UID, name: 'w3-t5 renamed' } as unknown as DocumentCommand
+// Spec: CM-111, UN-8
+// Why: the folded setZoom is editDocumentSettings with the day width and the vertical ratio (RN-191); zoomX 2 is 2 x S-75.
+const ZOOM = {
+  type: kindOf('CM-111'),
+  set: { dayWidthPx: 2 * (SETTINGS_DEFAULTS['dayWidthPx'] as number), verticalZoom: { ratio: 2 } },
+} as unknown as DocumentCommand
+// Spec: CM-105, UN-13
+// Why: the folded setTaskName is editTask with the name (RN-177).
+const RENAME = { type: kindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name: 'w3-t5 renamed' } } as unknown as DocumentCommand
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
@@ -141,7 +153,7 @@ describe(`T-067 WS-2 "${WS_2_FOUR_MOMENTS}"`, () => {
         expect(refusalOf(outcome), WS_2_FOUR_MOMENTS).toBeNull()
         return
       }
-      expect(refusalOf(outcome), `${WS_2_FIRST_IN_ORDER} (${first.rs})`).toEqual({ step: 'WS-2', reason: first.key })
+      expect(refusalOf(outcome), `${WS_2_FIRST_IN_ORDER} (${first.rs})`).toEqual({ step: 'WS-2', reason: first.reason })
     },
   )
 })
@@ -158,7 +170,7 @@ describe(`T-067 WS-2 "${WS_2_ONLY_THIS_ROW_JUDGES}"`, () => {
   })
 
   it('[setZoom, setTaskName] with a standing question is refused for the question (RS-74)', () => {
-    expect(refusalOf(write([ZOOM, RENAME], { ...CALM, questionAsked: true }))).toEqual({ step: 'WS-2', reason: 'questionAsked' })
+    expect(refusalOf(write([ZOOM, RENAME], { ...CALM, questionAsked: true }))).toEqual({ step: 'WS-2', reason: 'questionInProgress' })
   })
 
   it('[setZoom] with a gesture in flight or notice delivery is still refused: the exemption is not theirs', () => {

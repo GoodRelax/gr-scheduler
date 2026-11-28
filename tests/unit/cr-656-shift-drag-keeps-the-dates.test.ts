@@ -19,8 +19,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -140,28 +139,13 @@ const HALTED = 6
 
 const ACTUAL_DURATION = 'ActualDuration'
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
+// Why: the beta Task (CR-851) holds no null; the alpha carry map is grs.passthrough (MAPPING.md R9), and the task
+// group and style sit in grs too (placed fills them from GROUP_OF_TASK), as in cr-560.
+const task = (over: Readonly<Record<string, unknown>> & { readonly uid: number }): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
     name: `task ${over.uid}`,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: { [ACTUAL_DURATION]: 'PT16H0M0S' },
-    carryElements: [],
     ...over,
   }) as unknown as Task
 
@@ -173,15 +157,24 @@ const PX_PER_DAY_AT_1X = 20
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   const inProgress = { actualStart: '2026-04-06', stop: '2026-04-07', resumeValid: true, percentComplete: 20 }
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...(template['documentSettings'] as Record<string, unknown>),
+      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at.
+      dayWidthPx: PX_PER_DAY_AT_1X,
+    },
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: projectWithoutStatusDate(schedule['project'] as Record<string, unknown>),
       calendars: schedule['calendars'],
-      tasks: [
+      tasks: placed([
         task({ uid: ROOT, name: 'Root', start: '2026-04-06', finish: '2026-04-17', ...inProgress }),
         task({
           uid: CHILD,
@@ -198,42 +191,49 @@ function fixtureDocument(): Document {
         task({ uid: STONE, name: 'Stone', milestone: true, start: '2026-04-20', finish: '2026-04-20' }),
         task({ uid: PAUSED, name: 'Paused', start: '2026-04-21', finish: '2026-04-24' }),
         task({ uid: HALTED, name: 'Halted', start: '2026-04-21', finish: '2026-04-24' }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: TASK_GROUPS.map((id, order) => ({
+      ]),
+      taskGroups: TASK_GROUPS.map((id, siblingIndex) => ({
         id,
-        parentId: null,
-        name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        name: `task group ${siblingIndex}`,
+        siblingIndex,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [
-        { taskUid: ROOT, taskGroupId: TASK_GROUP_A },
-        { taskUid: PAUSED, taskGroupId: TASK_GROUP_B },
-        { taskUid: CHILD, taskGroupId: TASK_GROUP_C },
-        { taskUid: STONE, taskGroupId: TASK_GROUP_D },
-        { taskUid: OTHER, taskGroupId: TASK_GROUP_E },
-        { taskUid: HALTED, taskGroupId: TASK_GROUP_F },
-      ],
-      taskVisuals: [
-        { taskUid: STONE, shapeKind: 'milestone', milestoneGlyph: 'diamond', fillColor: null, strokeColor: null, strokeWidthPx: null },
-      ],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
+}
+
+const GROUP_OF_TASK: Readonly<Record<number, string>> = {
+  [ROOT]: TASK_GROUP_A,
+  [PAUSED]: TASK_GROUP_B,
+  [CHILD]: TASK_GROUP_C,
+  [STONE]: TASK_GROUP_D,
+  [OTHER]: TASK_GROUP_E,
+  [HALTED]: TASK_GROUP_F,
+}
+
+// Why: the alpha taskGroupMembers / taskVisuals rows are each task's grs.taskGroupId and grs.style (RN-092, RN-094);
+// siblingIndex is the rank among the tasks of the same parent, the alpha wbsOrder order.
+function placed(tasks: readonly Task[]): readonly Task[] {
+  const ranks = new Map<unknown, number>()
+  return tasks.map((one) => {
+    const parent = (one as unknown as Record<string, unknown>)['parentTaskUid']
+    const rank = ranks.get(parent) ?? 0
+    ranks.set(parent, rank + 1)
+    return {
+      ...one,
+      siblingIndex: rank,
+      grs: {
+        style: blankTaskStyle(one.milestone === true),
+        taskGroupId: GROUP_OF_TASK[one.uid],
+        passthrough: { [ACTUAL_DURATION]: 'PT16H0M0S' },
+      },
+    } as unknown as Task
+  })
+}
+
+function projectWithoutStatusDate(project: Record<string, unknown>): Record<string, unknown> {
+  const { statusDate: _statusDate, ...rest } = project
+  return rest
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -276,7 +276,7 @@ function stage(): Stage {
       drain()
     },
     selection: () => loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection,
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
@@ -386,8 +386,9 @@ function drag(
 
 const taskRef = (uid: number) => ({ kind: 'task', uid })
 
+// Why: a beta task names its task group in grs.taskGroupId (RN-092).
 const groupOf = (document: Document, uid: number): string | undefined =>
-  document.schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId
+  (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.grs.taskGroupId
 
 const taskOf = (built: Stage, uid: number): Task => {
   const found = built.tasks().find((one) => one.uid === uid)
@@ -406,14 +407,15 @@ const actualsOf = (one: Task) => ({
   resume: one.resume,
   resumeValid: one.resumeValid,
   percentComplete: one.percentComplete,
-  hasActualDuration: Object.prototype.hasOwnProperty.call(one.carry, ACTUAL_DURATION),
+  hasActualDuration: Object.prototype.hasOwnProperty.call(one.grs.passthrough ?? {}, ACTUAL_DURATION),
 })
 
+// Why: a beta Task holds no null (JDG-3309): an alpha null actual is an absent one.
 const UNSTARTED = {
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
+  actualStart: undefined,
+  stop: undefined,
+  actualFinish: undefined,
+  resume: undefined,
   resumeValid: false,
   percentComplete: 0,
   hasActualDuration: false,
@@ -501,7 +503,15 @@ function release(
   return { writes, selection: selectionFromInput(up, held) }
 }
 
-const kindsOf = (writes: readonly DocumentCommand[]): string[] => writes.map((one) => (one as unknown as { kind: string }).kind)
+// Why: CM-11 setTaskPlanDates is folded into editTask set start / finish (commands-map.md, JDG-3267), so such a write
+// is named PLAN_DATES here; every other command is named by its beta type.
+const PLAN_DATES = 'editTask set start/finish'
+const kindsOf = (writes: readonly DocumentCommand[]): string[] =>
+  writes.map((one) => {
+    const command = one as unknown as { type: string; set?: Record<string, unknown> }
+    const setsDates = command.set !== undefined && ('start' in command.set || 'finish' in command.set)
+    return command.type === 'editTask' && setsDates ? PLAN_DATES : command.type
+  })
 
 const loose = (one: DocumentCommand): Record<string, unknown> => one as unknown as Record<string, unknown>
 
@@ -515,8 +525,8 @@ describe('MK-16 / T-270: a Shift-only body drag changes task groups and keeps th
   it('MK-16 / T-270: 3 days right and 1 task group down writes no setTaskPlanDates and moves the task to the next task group', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), SHIFT)
-    expect(kindsOf(done.writes)).not.toContain('setTaskPlanDates')
-    const moves = done.writes.filter((one) => loose(one)['kind'] === 'moveTaskToTaskGroup')
+    expect(kindsOf(done.writes)).not.toContain(PLAN_DATES)
+    const moves = done.writes.filter((one) => loose(one)['type'] === 'moveTaskToTaskGroup')
     expect(moves.length, 'MK-16: the task group move is written').toBeGreaterThan(0)
     expect(JSON.stringify(moves)).toContain(TASK_GROUP_B)
   })
@@ -524,13 +534,13 @@ describe('MK-16 / T-270: a Shift-only body drag changes task groups and keeps th
   it('MK-16 / T-270 contrast: the same drag without Shift writes setTaskPlanDates', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), {})
-    expect(kindsOf(done.writes)).toContain('setTaskPlanDates')
+    expect(kindsOf(done.writes)).toContain(PLAN_DATES)
   })
 
   it('MK-16 / SL-4: a Shift drag from an unselected task keeps both selected after the release', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, OTHER), travel(built.loop, -2, TASK_GROUP_E, TASK_GROUP_F), SHIFT)
-    expect(kindsOf(done.writes)).not.toContain('setTaskPlanDates')
+    expect(kindsOf(done.writes)).not.toContain(PLAN_DATES)
     expect(uidsOf(done.selection)).toEqual([ROOT, OTHER])
   })
 })
@@ -630,16 +640,17 @@ describe('PTD-7 / CY-1 / CY-5 / MK-15: Ctrl + Shift on the selection copies with
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL_SHIFT)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    const landing = loose(done.writes[0] as DocumentCommand)['landing'] as { shiftMinutes: number; taskGroupIdOf: Record<number, string> }
+    // Why: the beta pasteTasks carries placement { shiftMinutes, taskGroupIdBySourceTaskUid } (CR-851), as in cr-560.
+    const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
     expect(landing.shiftMinutes).toBe(0)
-    expect(landing.taskGroupIdOf[ROOT], 'CY-6: the copy still lands one task group down').toBe(TASK_GROUP_B)
+    expect(landing.taskGroupIdBySourceTaskUid[ROOT], 'CY-6: the copy still lands one task group down').toBe(TASK_GROUP_B)
   })
 
   it('CY-5 contrast: a Ctrl-only drag of the same travel carries a shift of 3 days in minutes', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    const landing = loose(done.writes[0] as DocumentCommand)['landing'] as { shiftMinutes: number }
+    const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number }
     expect(landing.shiftMinutes).toBe(3 * 1440)
   })
 
@@ -707,14 +718,14 @@ describe('CY-11 / T-270: Shift is read at the press', () => {
   it('CY-11 / T-270: pressed with Shift, released without it -- the dates are kept (translator)', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), SHIFT, {})
-    expect(kindsOf(done.writes)).not.toContain('setTaskPlanDates')
+    expect(kindsOf(done.writes)).not.toContain(PLAN_DATES)
     expect(kindsOf(done.writes)).toContain('moveTaskToTaskGroup')
   })
 
   it('CY-11 / T-270: pressed without Shift, released with it -- the dates move (translator)', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), {}, SHIFT)
-    expect(kindsOf(done.writes)).toContain('setTaskPlanDates')
+    expect(kindsOf(done.writes)).toContain(PLAN_DATES)
   })
 
   it('CY-11 / T-270: through the shell, Shift let go while held still keeps the dates', () => {
@@ -739,6 +750,6 @@ describe('CY-11 / T-270: Shift is read at the press', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL_SHIFT, CTRL)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    expect((loose(done.writes[0] as DocumentCommand)['landing'] as { shiftMinutes: number }).shiftMinutes).toBe(0)
+    expect((loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number }).shiftMinutes).toBe(0)
   })
 })

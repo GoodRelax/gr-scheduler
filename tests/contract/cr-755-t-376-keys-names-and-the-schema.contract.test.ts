@@ -259,13 +259,23 @@ describe(`FR-156 -- ${FR_156_PC_STANDARD}`, () => {
 type Json = Record<string, any>
 
 const FIXTURE_TEXT = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'measuring-document.json'), 'utf8')
-const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersion'] as string
+const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersionUtc'] as string
 
-function withValues(zone: unknown, view: unknown, display: unknown): Json {
+// Why: the beta document holds an offset where alpha held a T-376 key (RN-122: the UTC prefix is dropped); a display clock
+// names its zone name type (MAPPING displayTimeZones: " DST" is the daylight name). The base and the view base hold a
+// standard offset only, so a daylight key there is written with its daylight name type, which they do not take.
+const DAYLIGHT_SUFFIX = ' DST'
+const offsetOfKey = (key: string): string => key.replace(/^UTC/, '').replace(new RegExp(`${DAYLIGHT_SUFFIX}$`), '')
+const isDaylightKey = (key: string): boolean => key.endsWith(DAYLIGHT_SUFFIX)
+const clockOfKey = (key: string): Json => ({ utcOffset: offsetOfKey(key), zoneNameType: isDaylightKey(key) ? 'daylight' : 'standard' })
+const baseOfKey = (key: string): Json => (isDaylightKey(key) ? clockOfKey(key) : { utcOffset: offsetOfKey(key) })
+
+function withValues(zone: string, view: string | null, display: readonly string[]): Json {
   const json = JSON.parse(FIXTURE_TEXT) as Json
-  json['schedule']['project']['scheduleDataTimeZone'] = zone
-  json['documentSettings']['viewTimeZone'] = view
-  json['documentSettings']['displayTimeZones'] = display
+  json['scheduleData']['scheduleDataTimeZone'] = baseOfKey(zone)
+  json['documentSettings']['viewTimeZone'] = view === null ? { type: 'sameAsScheduleData' } : { type: 'fixed', ...baseOfKey(view) }
+  if (display.length === 0) delete json['documentSettings']['additionalTimeZones']
+  else json['documentSettings']['additionalTimeZones'] = display.map(clockOfKey)
   return json
 }
 
@@ -275,6 +285,13 @@ const OUTSIDE = ['Asia/Tokyo', 'UTC', 'JST', 'UTC+9:00', 'UTC+09:00 dst', 'UTC+1
 describe(`the GRS JSON schema -- ${FR_156_STANDARD_BASE}`, () => {
   const project = (SCHEMA['$defs'] as Json)['Project']['properties']['scheduleDataTimeZone'] as Json
   const settings = SCHEMA['properties']['documentSettings']['properties'] as Json
+  const defs = SCHEMA['$defs'] as Json
+  const refOf = (node: Json): Json => defs[String(node['$ref']).replace('#/$defs/', '')] as Json
+  const dataZone = SCHEMA['properties']['scheduleData']['properties']['scheduleDataTimeZone'] as Json
+  const clockOffsets = (type: 'standard' | 'daylight'): unknown =>
+    (settings['additionalTimeZones']['items']['allOf'] as readonly Json[]).find((one) => one['if']['properties']['zoneNameType']['const'] === type)?.[
+      'then'
+    ]['properties']['utcOffset']['enum']
 
   it('premise: the fixture with a standard base, a standard view base and both kinds of display key is valid', () => {
     const result = validateDocument(withValues('UTC-08:00', 'UTC+09:00', ['UTC-07:00 DST', 'UTC+09:00']))
@@ -283,9 +300,10 @@ describe(`the GRS JSON schema -- ${FR_156_STANDARD_BASE}`, () => {
   })
 
   it('scheduleDataTimeZone and viewTimeZone enumerate the 27 standard keys; displayTimeZones items the 39 keys', () => {
-    expect(project['enum']).toEqual(STANDARD_KEYS)
-    expect((settings['viewTimeZone']['enum'] as unknown[]).filter((one) => one !== null)).toEqual(STANDARD_KEYS)
-    expect(settings['displayTimeZones']['items']['enum']).toEqual(ALL_KEYS)
+    expect(refOf(dataZone['properties']['utcOffset'])['enum']).toEqual(STANDARD_KEYS.map(offsetOfKey))
+    expect(refOf(settings['viewTimeZone']['properties']['utcOffset'])['enum']).toEqual(STANDARD_KEYS.map(offsetOfKey))
+    expect(clockOffsets('standard')).toEqual(ALL_KEYS.filter((key) => !isDaylightKey(key)).map(offsetOfKey))
+    expect(clockOffsets('daylight')).toEqual(ALL_KEYS.filter(isDaylightKey).map(offsetOfKey))
   })
 
   it('the descriptions tell a schema-only writer: a standard-time key, no daylight saving by season, " DST" read all year', () => {
@@ -322,6 +340,6 @@ describe(`the reader -- ${FR_156_REFUSE}`, () => {
   it(`${FR_156_VIEW_RESET} -- a daylight view base opens (it is not refused)`, () => {
     const read = documentFromJson(JSON.stringify(withValues('UTC-08:00', 'UTC-07:00 DST', ['UTC-07:00 DST'])), KNOWN_VERSION)
     expect(read.ok).toBe(true)
-    if (read.ok) expect(read.document.documentSettings.displayTimeZones).toEqual(['UTC-07:00 DST'])
+    if (read.ok) expect(read.document.documentSettings?.additionalTimeZones).toEqual([clockOfKey('UTC-07:00 DST')])
   })
 })

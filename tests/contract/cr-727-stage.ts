@@ -8,7 +8,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -46,14 +46,16 @@ export const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en'] as DisplayLang
 
 const rect = (x: number, y: number, width: number, height: number): ScreenRect => ({ x, y, width, height })
 
-export const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: 400 } as unknown as DocumentSettings
+const TITLE_WIDTH = 400
+
+export const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: TITLE_WIDTH } as unknown as DocumentSettings
 
 export const REGIONS: ScreenRegions = (() => {
   const width = 1920
   const height = 1080
   const headerHeight = 56
   const rulerHeightPx = 48
-  const titleWidth = SETTINGS.taskGroupPanelWidthPx
+  const titleWidth = TITLE_WIDTH
   const propertiesWidth = 300
   const padding = SETTINGS_CONSTANTS.canvasPadding
   const barThickness = 8
@@ -70,20 +72,12 @@ export const REGIONS: ScreenRegions = (() => {
   }
 })()
 
+// Why: CR-851 -- the beta empty schedule: an absent list is no row (JDG-3309); the hue lives in documentSettings.themeHue (SETTINGS_DEFAULTS).
 export const SCHEDULE = {
-  project: { title: 'a document', themeHue: 214, uidHighWaterMark: 0, minutesPerDay: null },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  scheduleDataTimeZone: { utcOffset: '+09:00' },
+  highestIssuedUid: 0,
+  project: { title: 'a document' },
+} as unknown as ScheduleData
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,

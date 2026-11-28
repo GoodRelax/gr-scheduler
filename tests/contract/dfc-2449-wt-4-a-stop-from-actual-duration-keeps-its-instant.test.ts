@@ -29,8 +29,8 @@ describe('the clauses these cases are built from still read as quoted', () => {
 // Why: the bundled template stands in for the open document; cr-429-mspdi-fixtures reads the local-only XSD on import (JDG-644).
 function currentDocument(): Document {
   const text = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
-  const parsed = JSON.parse(text) as { schedule: { project: Record<string, unknown> } }
-  parsed.schedule.project['sourceFormat'] ??= 'grs'
+  const parsed = JSON.parse(text) as { scheduleData: Record<string, unknown> }
+  parsed.scheduleData['sourceFormat'] ??= 'grs'
   const read = documentFromJson(JSON.stringify(parsed))
   if (!read.ok) throw new Error('premise: the bundled template was refused')
   return read.document
@@ -71,7 +71,7 @@ function readWith(duration: string): Document {
   return read.document
 }
 
-const stopIn = (document: Document): string | null | undefined => document.schedule.tasks.find((one) => one.uid === 1)?.stop
+const stopIn = (document: Document): string | null | undefined => (document.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.stop
 
 describe('DFC-2449 FR-011: the stop put from an ActualDuration is the earliest instant that many working minutes on', () => {
   it.each([
@@ -91,7 +91,7 @@ describe('DFC-2449 WT-4: GRS JSON writes that stop as the instant, not at the de
     ['PT5H0M0S', april(8, '14:00')],
   ])('the stop of ActualDuration %s is written as %s and read back the same', (duration, stop) => {
     const text = jsonFromDocument(readWith(duration))
-    const written = (JSON.parse(text) as { schedule: { tasks: { uid: number; stop: unknown }[] } }).schedule.tasks.find((one) => one.uid === 1)
+    const written = (JSON.parse(text) as { scheduleData: { tasks: { uid: number; stop: unknown }[] } }).scheduleData.tasks.find((one) => one.uid === 1)
     expect(written?.stop).toBe(stop)
     const read = documentFromJson(text)
     if (!read.ok) throw new Error(`premise: the saved document was refused: ${JSON.stringify(read.faults)}`)

@@ -54,7 +54,7 @@ const S_540 = settingDefault('S-540')
 const S_541 = settingDefault('S-541')
 
 // Why: FR-027's template carries the version this build knows; DR-4 names it as the one place.
-const KNOWN_VERSION = String(TEMPLATE_ROOT['schemaVersion'])
+const KNOWN_VERSION = String(TEMPLATE_ROOT['schemaVersionUtc'])
 const INSTANT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 function opened(root: Record<string, unknown>): ReturnType<typeof documentFromJson> {
@@ -108,7 +108,7 @@ describe(`表 T-052 DR-4 -- ${DR_4_FIRST_KEY}`, () => {
     const written = JSON.parse(jsonFromDocument(templateDocument())) as Record<string, unknown>
     expect(Object.keys(written)[0]).toBe('$schema')
     expect(written['$schema']).toBe(S_540)
-    for (const key of ['schemaVersion', 'documentStamp', 'changeLog']) {
+    for (const key of ['schemaVersionUtc', 'documentStamp', 'changeLogEntries']) {
       expect(Object.keys(written), key).toContain(key)
     }
   })
@@ -185,14 +185,17 @@ describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
 describe(`FR-073 -- ${FR_073_FORM}`, () => {
   it(`FR-073 -- ${FR_073_NO_FRACTION}`, () => {
     const written = JSON.parse(jsonFromDocument(templateDocument())) as Record<string, unknown>
-    const version = String(written['schemaVersion'])
+    const version = String(written['schemaVersionUtc'])
     expect(version).toMatch(INSTANT_FORM)
     expect(version.length).toBe(20)
     expect(secondsMoved(version, 0)).toBe(version)
   })
 
   it(`FR-073 -- ${FR_073_RAISE_TO_INSTANT}`, () => {
-    const published = String(PUBLISHED_SCHEMA['properties']?.['schemaVersion']?.['const'])
+    // Why: the beta schema binds no const on schemaVersionUtc; the version it publishes is its last x-grsChanges row
+    // (tools/grs-json-converter/alpha-to-beta.d.mts names that row as the beta schema version).
+    const changes = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
+    const published = String(changes[changes.length - 1]?.version)
     expect(published).toBe(KNOWN_VERSION)
     expect(published).toMatch(INSTANT_FORM)
   })
@@ -202,14 +205,14 @@ describe(`FR-073 -- ${FR_073_NEWER_UNREADABLE}`, () => {
   it(`FR-073 -- ${FR_073_STRING_ORDER}: one second after the known version is newer`, () => {
     const later = secondsMoved(KNOWN_VERSION, 1)
     expect(later > KNOWN_VERSION).toBe(true)
-    const reading = opened({ ...TEMPLATE_ROOT, schemaVersion: later })
+    const reading = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: later })
     if (reading.ok) expect(reading.formatVersion).toBe('newerThanKnown')
     else expect(reading.reason).toBe('RS-64')
   })
 
   it('FR-073: the known version itself and one second before it are not newer', () => {
     for (const version of [KNOWN_VERSION, secondsMoved(KNOWN_VERSION, -1)]) {
-      const reading = opened({ ...TEMPLATE_ROOT, schemaVersion: version })
+      const reading = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: version })
       expect(reading.ok, version).toBe(true)
       if (reading.ok) expect(reading.formatVersion, version).not.toBe('newerThanKnown')
     }

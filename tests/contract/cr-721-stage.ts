@@ -18,7 +18,7 @@ import {
   type DelayDiagnosticsReportView,
   type DelayDiagnosticsReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   advanceScreenSession,
@@ -38,8 +38,8 @@ type Loose = Record<string, unknown>
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 const D = (day: string): string => `${day}T00:00:00`
 
 export function found<T>(value: T | undefined | null, what: string): T {
@@ -55,50 +55,67 @@ const TASKS: readonly { readonly uid: number; readonly name: string; readonly st
 ]
 const G_ONE = 'g-one'
 
+// Why: the beta shape -- an absent value is an absent key, a task names its task group in grs.taskGroupId and holds
+// its style there, and a comment box with no chosen look holds the theme look (the converter's reading of the nulls).
+const {
+  resources: _resources,
+  assignments: _assignments,
+  highlightBoxes: _highlightBoxes,
+  baselineTasks: _baselineTasks,
+  passthroughTasks: _passthroughTasks,
+  passthroughResources: _passthroughResources,
+  passthroughAssignments: _passthroughAssignments,
+  ...TEMPLATE_REST
+} = TEMPLATE.scheduleData
+const {
+  parentTaskUid: _parentTaskUid,
+  predecessorLinks: _predecessorLinks,
+  notes: _notes,
+  deadline: _deadline,
+  percentComplete: _percentComplete,
+  actualStart: _actualStart,
+  stop: _stop,
+  actualFinish: _actualFinish,
+  resume: _resume,
+  resumeValid: _resumeValid,
+  ...FIRST_TASK
+} = firstOf('tasks')
+const {
+  parentTaskGroupId: _parentTaskGroupId,
+  representativeTaskUid: _representativeTaskUid,
+  showMode: _showMode,
+  ...FIRST_TASK_GROUP
+} = firstOf('taskGroups')
+const THEME_COLOR = { type: 'theme' } as const
+
 export const SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE_REST,
   tasks: TASKS.map((spec) => ({
-    ...firstOf('tasks'),
+    ...FIRST_TASK,
     uid: spec.uid,
-    parentTaskUid: null,
-    wbsOrder: spec.uid,
+    siblingIndex: spec.uid,
     name: spec.name,
     start: D(spec.start),
     finish: D(spec.start),
     milestone: false,
-    percentComplete: null,
-    dependencies: [],
-    notes: null,
-    actualStart: spec.actualStart,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    ...(spec.actualStart === null ? {} : { actualStart: spec.actualStart }),
+    grs: { ...(FIRST_TASK['grs'] as Loose), taskGroupId: G_ONE },
   })),
-  taskGroups: [{ ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: G_ONE })),
-  resources: [],
-  assignments: [],
+  taskGroups: [{ ...FIRST_TASK_GROUP, id: G_ONE, siblingIndex: 0, name: 'Row' }],
   commentBoxes: [
     {
       id: 'c-1',
-      leaderShapeKind: null,
       text: 'First note',
-      anchorDate: D('2026-04-02'),
-      anchorTaskGroupId: G_ONE,
-      bodyOffsetPx: null,
-      strokeColor: null,
-      strokeWidthPx: null,
-      fillColor: null,
-      fillTransparencyPercent: null,
-      textColor: null,
+      style: {
+        fill: { color: THEME_COLOR, opacityPercent: 100 },
+        stroke: { color: THEME_COLOR, opacityPercent: 100, widthPx: 1 },
+        font: { color: THEME_COLOR, sizePx: 10 },
+      },
+      leaderTarget: { type: 'freePoint', dateTime: D('2026-04-02'), taskGroupId: G_ONE, taskGroupTopOffsetPercent: 50 },
+      bodyOffsetPx: { dx: 0, dy: 0 },
     },
   ],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 export const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -112,7 +129,7 @@ export function sessionIn(language: DisplayLanguage): ScreenSession {
 
 // Why: CR-723 -- the table view (Visibility column, Schedule Filter, column filters, sort) is the document's, the panel
 // holds only the screen's own values, so a case carries both together as one pane and threads it through the steps.
-export const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+export const NO_VIEW: TableView = NO_ROW_CHECKED
 
 export interface Pane {
   readonly panel: SearchPanelSession
@@ -182,8 +199,6 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
 })
@@ -195,10 +210,8 @@ export const REPORT_SCHEDULE = {
     reportTask(3, 'Charlie', '2026-02-02'),
   ],
   // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
-  project: { minutesPerDay: null },
-  resources: [],
-  assignments: [],
-} as unknown as Schedule
+  project: {},
+} as unknown as ScheduleData
 
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }

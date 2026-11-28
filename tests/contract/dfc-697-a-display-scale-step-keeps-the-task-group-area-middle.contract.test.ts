@@ -27,13 +27,17 @@ afterEach(() => {
 const rows = (): TaskGroupSeed[] =>
   Array.from({ length: TASK_GROUP_COUNT }, (_unused, index) => ({ id: `task-group-${index + 1}`, parentId: null }))
 
-const bench = (displayScale: number): ShellBench => {
+const bench = (displayScaleRatio: number): ShellBench => {
   const built = shell(
     taskGroupDocument(rows(), {
-      displayScale,
-      scrollTaskGroupId: SEATED_TASK_GROUP,
-      scrollTaskGroupFraction: SEATED_TASK_GROUP_PART,
-      scrollDateFraction: SEATED_DAY_PART,
+      displayScaleRatio,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: SEATED_DAY_PART * 100,
+        topEdgeTaskGroupId: SEATED_TASK_GROUP,
+        topEdgeTaskGroupOffsetPercent: SEATED_TASK_GROUP_PART * 100,
+      },
     }),
   )
   benches.push(built)
@@ -96,7 +100,7 @@ describe('DFC-697 / FR-039, DS-1, DS-9, S-234 -- the middle of the Task Group Ar
     const held = middleOf(before)
     built.send(press)
     const after = frameOf(built)
-    expect(built.loop.document().documentSettings.displayScale, 'premise: the press moved the step').not.toBe(start)
+    expect(built.loop.document().documentSettings?.displayScaleRatio, 'premise: the press moved the step').not.toBe(start)
     expect(after.regions.taskGroupArea.width, 'premise: DS-9 moved the Task Group Area width').not.toBe(before.regions.taskGroupArea.width)
     expect(after.regions.taskGroupArea.y, 'premise: DS-1 moved the Task Group Area top').not.toBe(before.regions.taskGroupArea.y)
     const landed = middleOf(after)

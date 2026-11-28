@@ -9,10 +9,11 @@ import type { ScreenView, ScreenViewReadings, Tooltip } from '../../src/adapter/
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
+  SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -99,7 +100,15 @@ const S_439_MS = ((): number => {
   return Number(found[1])
 })()
 
-const THEME_HUE = Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? ''))
+// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+
+const THEME_HUE = S_73_HUE
 const t236 = (id: string, preference: 'light' | 'dark'): string => {
   const cell = bare(rowOf('T-236', id).by[preference === 'dark' ? '暗いテーマ' : '明るいテーマ'] ?? '')
   if (!/^(#|hsl\(|rgba?\()/.test(cell)) throw new Error(`table T-236 ${id} states no color: ${cell}`)
@@ -169,14 +178,30 @@ interface Stage2 {
   readonly svg: (picture?: 'screen' | 'export', preference?: 'light' | 'dark') => string
 }
 
-const settingsOf = (over: Readonly<Record<string, unknown>>): DocumentSettings =>
-  ({
+// Why: the beta settings (CR-851): zoomX 8 is dayWidthPx 8 x S-482's px per day, scrollDate is the scroll position's
+// left edge (it names the one task group g1 too), stackDirection down is topToBottom; a dotted key is a nested one.
+const settingsOf = (over: Readonly<Record<string, unknown>>): DocumentSettings => {
+  const flat: Record<string, unknown> = {
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 8 * SETTINGS_CONSTANTS.pxPerDayAt1x,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
     ...over,
-  }) as unknown as DocumentSettings
+  }
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) out[key] = value
+    else out[key.slice(0, dot)] = { ...((out[key.slice(0, dot)] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  return out as unknown as DocumentSettings
+}
 
 const built = (schedule: Schedule, over: Readonly<Record<string, unknown>> = {}): Stage2 => {
   const settings = settingsOf(over)
@@ -317,7 +342,7 @@ const zoOrderOf = (svg: string): readonly string[] => [...svg.matchAll(/data-zo=
 const PLAIN = { uid: 1, name: null, start: day(2), finish: day(8) }
 
 const oneTask = (over: Readonly<Record<string, unknown>>, settings: Readonly<Record<string, unknown>> = {}, shapeKind = 'rectangle'): Stage2 =>
-  sceneOf({ tasks: [taskOf({ ...PLAIN, ...over })], shapeKind, settings })
+  sceneOf({ tasks: [taskOf({ ...PLAIN, ...over })], taskShape: shapeKind as NonNullable<SceneWish['taskShape']>, settings })
 
 const withTwoTaskGroups = (hiddenState: 'hidden' | 'collapsedParent'): Stage2 => {
   const base = scheduleOf({
@@ -327,15 +352,16 @@ const withTwoTaskGroups = (hiddenState: 'hidden' | 'collapsedParent'): Stage2 =>
     ],
   }) as unknown as Record<string, unknown>
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
+  // Why: beta showMode (RN-099, RN-106): an alpha collapsed parent is an automatic parent whose child is
+  // hiddenUntilZoomIn; task 2 names its group in grs.taskGroupId (RN-092).
   const groups =
     hiddenState === 'hidden'
-      ? [g1, { ...g1, id: 'g2', name: 'g2', order: 1, treeState: 'hidden' }]
-      : [{ ...g1, treeState: 'collapsed' }, { ...g1, id: 'g2', label: 'g2', parentId: 'g1', order: 0 }]
-  const members = [
-    { taskUid: 1, taskGroupId: 'g1' },
-    { taskUid: 2, taskGroupId: 'g2' },
-  ]
-  return built({ ...base, taskGroups: groups, taskGroupMembers: members } as unknown as Schedule)
+      ? [g1, { ...g1, id: 'g2', name: 'g2', siblingIndex: 1, showMode: 'hidden' }]
+      : [{ ...g1, showMode: 'automatic' }, { ...g1, id: 'g2', name: 'g2', parentTaskGroupId: 'g1', siblingIndex: 0, showMode: 'hiddenUntilZoomIn' }]
+  const tasks = (base['tasks'] as Record<string, any>[]).map((one) =>
+    one['uid'] === 2 ? { ...one, grs: { ...one['grs'], taskGroupId: 'g2' } } : one,
+  )
+  return built({ ...base, taskGroups: groups, tasks } as unknown as Schedule)
 }
 
 const weekendOff = (tasks: readonly Task[]): Stage2 => {
@@ -723,14 +749,14 @@ describe('ZO-13 -- the layer the mark is drawn in', () => {
           finish: day(24),
           actualStart: day(10),
           percentComplete: 70,
-          dependencies: [{ predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }],
+          predecessorLinks: [{ predecessorUid: 1, type: 1 }],
         }),
       ],
       assignedTaskUids: [1, 2],
       statusDate: day(14),
       settings: {
-        isAssigneeVisible: true,
-        isPercentCompleteVisible: true,
+        'scheduleCanvasElements.isAssigneeLabelVisible': true,
+        'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
         [MARKER_VISIBLE]: true,
         [PROGRESS_LINE_VISIBLE]: true,
       },

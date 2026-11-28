@@ -68,18 +68,23 @@ const SETTINGS = { truncateUnits: 200 } as unknown as DrawnSettings
 const at = (day: string): string => `${day}T08:00:00`
 const until = (day: string): string => `${day}T17:00:00`
 
-function scheduleOf(tasks: readonly Loose[]): scheduleEntry.Schedule {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = tasks
-  raw.schedule.taskGroupMembers = tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: 'r0' }))
+// Why: the beta document (CR-851): the task group id is a UUID, a task names its task group in grs.taskGroupId,
+// and the issued UIDs are counted in scheduleData.highestIssuedUid.
+const ROW_ID = '65500000-0000-4000-8000-000000000001'
+const inTheRow = (tasks: readonly Loose[]): readonly Loose[] =>
+  tasks.map((one) => ({ ...one, grs: { ...(one['grs'] as Loose), taskGroupId: ROW_ID } }))
+
+function scheduleOf(tasks: readonly Loose[]): scheduleEntry.ScheduleData {
+  const raw = taskGroupDocument([{ id: ROW_ID, parentId: null }])
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = inTheRow(tasks)
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
-  return decoded.document.schedule
+  return decoded.document.scheduleData
 }
 
-const labelOf = (schedule: scheduleEntry.Schedule, uid: number): string => {
-  const task = schedule.tasks.find((one) => one.uid === uid)
+const labelOf = (schedule: scheduleEntry.ScheduleData, uid: number): string => {
+  const task = (schedule.tasks ?? []).find((one) => one.uid === uid)
   if (task === undefined) throw new Error(`no task ${uid}`)
   const named = nameLabelOf(task, READER, isPlanSpanningYears(schedule, READER), SETTINGS)
   return `${named.name}${named.labelDates}`
@@ -123,7 +128,7 @@ describe('CR-655 TL-10 (table T-348) -- the tooltip day follows ND-5', () => {
     const schedule = scheduleOf([
       taskOf(1, { name: 'Alpha', start: at('2025-12-29'), finish: until('2026-01-05'), deadline: until('2026-06-03') }),
     ])
-    const task = schedule.tasks[0]
+    const task = schedule.tasks?.[0]
     if (task === undefined) throw new Error('premise: one task')
     const hint = deadlineHint(task, schedule, 'en')
     expect(hint).toContain('2026/06/03 (Wed)')
@@ -142,13 +147,12 @@ const day2027 = (month: number, date: number, hour: number): string =>
   `2027-${String(month).padStart(2, '0')}-${String(date).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00`
 const S = (month: number, date: number): string => day2027(month, date, 8)
 const F = (month: number, date: number): string => day2027(month, date, 17)
+// Why: the beta PredecessorLink (CR-851): linkType is type, no empty carry.
 const after = (uid: number, linkType: number): Loose => ({
   predecessorUid: uid,
-  linkType,
+  type: linkType,
   linkLag: 0,
   lagFormat: 7,
-  carry: {},
-  carryElements: [],
 })
 
 const LEAD = 300
@@ -157,25 +161,24 @@ const LATER = 302
 const DONE = 303
 
 function diagnosedDocument(): Document {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.statusDate = F(5, 12)
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = [
+  const raw = taskGroupDocument([{ id: ROW_ID, parentId: null }])
+  raw.scheduleData.project.statusDate = F(5, 12)
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = inTheRow([
     taskOf(LEAD, { name: 'Lead', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
     taskOf(TRAIL, {
-      name: 'Trail', start: S(5, 3), finish: F(5, 7), dependencies: [after(LEAD, FF)], actualStart: S(5, 3), percentComplete: 20,
+      name: 'Trail', start: S(5, 3), finish: F(5, 7), predecessorLinks: [after(LEAD, FF)], actualStart: S(5, 3), percentComplete: 20,
     }),
     taskOf(LATER, { name: 'Later', start: S(6, 7), finish: F(6, 11) }),
     taskOf(DONE, { name: 'Done', start: S(4, 5), finish: F(4, 9), actualStart: S(4, 5), actualFinish: F(4, 9), percentComplete: 100 }),
-  ]
-  raw.schedule.taskGroupMembers = (raw.schedule.tasks as readonly Loose[]).map((one) => ({ taskUid: one['uid'], taskGroupId: 'r0' }))
+  ])
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
 
 const DOCUMENT = diagnosedDocument()
-const SCHEDULE = DOCUMENT.schedule
+const SCHEDULE = DOCUMENT.scheduleData
 const REPORT = scheduleEntry.diagnoseDelay(DOCUMENT, scheduleEntry.workingCalendarOf(SCHEDULE))
 // Spec: SQ-5, DG-2
 // Why: CR-760 -- SQ-5 takes each task's diagnosed T-315 row (DG-1 .. DG-3); this file keeps to the bottlenecks, DG-2.
@@ -197,7 +200,7 @@ function sessionIn(language: DisplayLanguage): ScreenSession {
 }
 const TASK_PANEL: SearchPanelSession = { ...emptySearchPanelSession, table: 'tasks' }
 // Why: CR-723 -- the table's view is the document's and is handed in beside the panel; none is set here.
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = NO_ROW_CHECKED
 
 function viewOf(language: DisplayLanguage, bottleneckUids?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>): SearchPanelView {
   const view = searchPanelFromSession(sessionIn(language), TASK_PANEL, NO_VIEW, SCHEDULE, CANVAS, bottleneckUids)
@@ -238,10 +241,11 @@ describe('CR-655 SQ-5 / SV-8 (tables T-331, T-330) -- the bottleneck in the sear
 
   it('SV-8: ascending puts the bottleneck first, descending puts it last', () => {
     const rows = scheduleEntry.searchRowsOf(SCHEDULE, '', BOTTLENECKS)
-    const up = filteredSearchRows(rows, NO_VIEW.columnFilters, { column: 'SQ-5', direction: 'ascending' })
+    // Why: the stored look names SQ-5 by its stored column progressStatus (T-372, STORED_COLUMN_OF_ROW).
+    const up = filteredSearchRows(rows, { ...NO_VIEW, columnSort: { column: 'progressStatus', direction: 'ascending' } })
     // Why: Trail is late (T-021b DL-1), and SV-8 puts the late before the not started.
     expect(uidsOf(up.taskRows)).toEqual([LEAD, TRAIL, LATER, DONE])
-    const down = filteredSearchRows(rows, NO_VIEW.columnFilters, { column: 'SQ-5', direction: 'descending' })
+    const down = filteredSearchRows(rows, { ...NO_VIEW, columnSort: { column: 'progressStatus', direction: 'descending' } })
     expect(uidsOf(down.taskRows)).toEqual([DONE, LATER, TRAIL, LEAD])
   })
 

@@ -91,14 +91,15 @@ function templateDocument(): Document {
   return read.document
 }
 
+// Why: CR-851 moved themeHue from the project into the document settings (S-73).
 const withHue = (document: Document, hue: number): Document => ({
   ...document,
-  schedule: { ...document.schedule, project: { ...document.schedule.project, themeHue: hue } },
+  documentSettings: { ...document.documentSettings, themeHue: hue as never },
 })
 
 const START = withHue(templateDocument(), S_73_DEFAULT)
 
-const hueOf = (document: Document): number => document.schedule.project.themeHue
+const hueOf = (document: Document): number => document.documentSettings?.themeHue as unknown as number
 
 const contextOf = (document: Document): InputContext =>
   ({ document, screen: { ...emptyScreenSession.screen, themePreference: 'light' }, selection: emptySelection() }) as unknown as InputContext
@@ -229,8 +230,8 @@ function settingsPanel(document: Document): PropertiesPanel {
     taskGroupBoxes: [],
   } as unknown as ScreenViewReadings
   const panel = propertiesPanelFromSelection(
-    document.schedule,
-    document.documentSettings,
+    document.scheduleData,
+    document.documentSettings ?? {},
     emptySelection(),
     session,
     readings,

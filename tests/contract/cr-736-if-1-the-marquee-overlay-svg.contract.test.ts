@@ -80,6 +80,8 @@ const VIEWER_LIGHT = { themePreference: 'light', guideCursorMode: 'none' } as ne
 const VIEWER_DARK = { themePreference: 'dark', guideCursorMode: 'none' } as never
 const MARQUEE = { x: 300, y: 95, width: 120, height: 40 } as never
 const OTHER_MARQUEE = { x: 120, y: 140, width: 260, height: 90 } as never
+// Why: JDG-3292 -- the beta day width is 3.75 x the alpha zoomX.
+const ZOOM_X_TO_DAY_WIDTH_PX = 3.75
 const TASKS = [
   taskOf({ uid: 1, name: 'Anchor', start: benchDay(2), finish: benchDay(24) }),
   taskOf({ uid: 2, name: 'Second', start: benchDay(8), finish: benchDay(20) }),
@@ -196,8 +198,8 @@ describe('IF-1: the overlay has the size, viewBox and clip of the picture beneat
   const inputs: readonly (readonly [string, Pieces, never])[] = [
     ['light', piecesOf(), VIEWER_LIGHT],
     ['dark', piecesOf(), VIEWER_DARK],
-    ['zoomed out', piecesOf({ zoomX: 4 }), VIEWER_LIGHT],
-    ['zoomed in', piecesOf({ zoomX: 16 }), VIEWER_LIGHT],
+    ['zoomed out', piecesOf({ dayWidthPx: 4 * ZOOM_X_TO_DAY_WIDTH_PX }), VIEWER_LIGHT],
+    ['zoomed in', piecesOf({ dayWidthPx: 16 * ZOOM_X_TO_DAY_WIDTH_PX }), VIEWER_LIGHT],
   ]
   for (const [name, pieces, viewer] of inputs) {
     it(`${name}: width, height and viewBox are the same`, () => {
@@ -239,8 +241,8 @@ describe('IF-1: the overlay has the size, viewBox and clip of the picture beneat
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersion: unknown
-  readonly schedule: { readonly project: object; readonly calendars: unknown }
+  readonly schemaVersionUtc: unknown
+  readonly scheduleData: { readonly scheduleDataTimeZone: object; readonly project: Readonly<Record<string, unknown>>; readonly calendars: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
 }
@@ -254,29 +256,25 @@ const ALPHA_UID = 1
 
 const shellDay = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
 
-function shellTask(uid: number, name: string, start: number, finish: number): Task {
+// Why: CR-851 -- a beta task (absent values are absent keys, JDG-3309); its task group and the style of the
+// alpha task visual of nulls (rectangle, theme colors) sit in grs.
+function shellTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name,
     start: shellDay(start),
     finish: shellDay(finish),
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid,
+    grs: {
+      style: {
+        taskShape: 'rectangle',
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId,
+    },
   } as unknown as Task
 }
 
@@ -284,41 +282,32 @@ function shellDocument(): Document {
   const template = structuredClone(TEMPLATE)
   return {
     $schema: template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [shellTask(ALPHA_UID, 'Alpha', 8, 16)],
-      resources: [],
-      assignments: [],
-      taskGroups: GROUPS.map((id, order) => ({
-        id,
-        parentId: null,
-        name: `R${order + 1}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [{ taskUid: ALPHA_UID, taskGroupId: GROUPS[2] }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      stackDirection: 'down',
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: GROUPS[0],
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: (20 / SETTINGS_CONSTANTS.pxPerDayAt1x) * ZOOM_X_TO_DAY_WIDTH_PX,
+      taskPlacementDirection: 'topToBottom',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: GROUPS[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: Object.fromEntries(Object.entries(structuredClone(template.scheduleData.project)).filter(([key]) => key !== 'statusDate')),
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [shellTask(ALPHA_UID, 'Alpha', 8, 16, GROUPS[2] as string)],
+      taskGroups: GROUPS.map((id, order) => ({
+        id,
+        name: `R${order + 1}`,
+        siblingIndex: order,
+      })),
+    },
   } as unknown as Document
 }
 

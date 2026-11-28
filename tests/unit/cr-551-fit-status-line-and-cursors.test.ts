@@ -150,11 +150,30 @@ interface Seed {
   readonly finish: string
 }
 
-function documentOf(seeds: readonly Seed[], settings: Record<string, unknown> = {}) {
+// Why: zoomX 1 was a day of 3.75 px (dayWidthPx = 3.75 x zoomX in the GRS JSON mapping, JDG-3292).
+const DAY_PX_AT_ZOOM_ONE = 3.75
+
+// Why: the left edge stands on a day and the top edge on a task group (scrollPosition fixed, JDG-3705).
+const scrolledTo = (leftEdgeDay: string, topEdgeTaskGroupId = 'g1', topEdgeTaskGroupOffsetPercent = 0): Record<string, unknown> => ({
+  scrollPosition: { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent },
+})
+
+// Why: the shown elements are one nested group (scheduleCanvasElements); `canvas` names the ones a case turns.
+function documentOf(seeds: readonly Seed[], settings: Record<string, unknown> = {}, canvas: Record<string, boolean> = {}) {
   const rows = seeds.map((_one, index) => ({ id: `g${index + 1}`, parentId: null }))
-  const document = taskGroupDocument(rows, { isProgressMarkerVisible: false, ...settings })
-  document.schedule.tasks = seeds.map((one, index) =>
-    taskOf(index + 1, { name: one.name, start: `${one.start}T08:00:00`, finish: `${one.finish}T17:00:00` }),
+  const document = taskGroupDocument(rows, settings)
+  document.documentSettings.scheduleCanvasElements = {
+    ...document.documentSettings.scheduleCanvasElements,
+    isProgressStatusMarkVisible: false,
+    ...canvas,
+  }
+  document.scheduleData.tasks = seeds.map((one, index) =>
+    taskOf(index + 1, {
+      name: one.name,
+      start: `${one.start}T08:00:00`,
+      finish: `${one.finish}T17:00:00`,
+      grs: { taskGroupId: `g${index + 1}` },
+    }),
   )
   return document
 }
@@ -178,8 +197,8 @@ const FR_055_PICTURE = '`GRS` は、横の実寸を、採った段と、採っ�
 // Spec: IMPS-810
 const FR_055_NOT_SNAPPED = '`GRS` は、左端の表示位置を日の境目へ切り捨てないこと。'
 
-function fitted(settings: Record<string, unknown> = {}): Bench {
-  const built = bench(documentOf(SEEDS, { zoomX: 4, scrollDate: '2026-03-01', ...settings }))
+function fitted(canvas: Record<string, boolean> = {}): Bench {
+  const built = bench(documentOf(SEEDS, { dayWidthPx: 4 * DAY_PX_AT_ZOOM_ONE, ...scrolledTo('2026-03-01') }, canvas))
   built.press('App Header', 'IC-10')
   return built
 }
@@ -224,7 +243,7 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
 
   it('FR-055: 着地する縦の倍率で描いた絵で測る -- the margins hold with the OC-2 labels and the markers shown', () => {
     // Spec: FR-055, OC-2
-    const built = fitted({ isPercentCompleteVisible: true, isProgressMarkerVisible: true, isPlanDatesVisible: true })
+    const built = fitted({ isPercentCompleteLabelVisible: true, isProgressStatusMarkVisible: true, isPlanDatesVisible: true })
     const area = taskGroupAreaOf(built.loop)
     const margin = area.width * S_332
     const { left, right } = extentOf(built.loop)
@@ -232,12 +251,13 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
     expect(area.x + area.width - right, 'the right margin').toBeCloseTo(margin, 0)
   })
 
-  it('FR-055: 日の境目へ切り捨ててはならない -- scrollDateFraction keeps the place inside the day', () => {
+  it('FR-055: 日の境目へ切り捨ててはならない -- leftEdgeDayOffsetPercent keeps the place inside the day', () => {
     // Spec: FR-055, S-177
     const built = fitted()
     const layout = built.loop.current()?.layout
     const area = taskGroupAreaOf(built.loop)
-    const offset = Number(built.settings()['scrollDateFraction'])
+    // Why: the stored offset is a percent of the day (JDG-3705), so a hundredth of it is the part of the day.
+    const offset = Number((built.settings()['scrollPosition'] as Record<string, unknown>)['leftEdgeDayOffsetPercent']) / 100
     expect(offset).toBeGreaterThanOrEqual(0)
     expect(offset).toBeLessThan(1)
     const days = (area.x - (layout?.originX ?? 0)) / (layout?.pxPerDay ?? 1)
@@ -277,31 +297,32 @@ describe('FR-046 / FR-106 -- the status-date line', () => {
 
   it('FR-046: 基準日線が Task Group Area の横の中点に来るよう表示位置を横に送る -- without changing the zoom', () => {
     // Spec: FR-046
-    const built = bench(documentOf(SEEDS, { zoomX: 1, zoomY: 1, scrollDate: '2020-01-06' }))
+    const built = bench(documentOf(SEEDS, { dayWidthPx: DAY_PX_AT_ZOOM_ONE, verticalZoom: { ratio: 1 }, ...scrolledTo('2020-01-06') }))
     const before = { ...built.settings() }
     built.press('Command Palette', 'IC-44')
-    expect(String(built.loop.document().schedule.project.statusDate).slice(0, 10), 'premise: IC-44 wrote today').toBe(localToday())
+    expect(String(built.loop.document().scheduleData.project?.statusDate).slice(0, 10), 'premise: IC-44 wrote today').toBe(localToday())
     const line = statusLineOf(built.svg())
     expect(line, 'the line is drawn').toBeDefined()
     const area = taskGroupAreaOf(built.loop)
     expect(Number(attrOf(line ?? '', 'x1'))).toBeCloseTo(area.x + area.width / 2, 0)
-    expect(built.settings()['zoomX'], '倍率を変えずに').toBe(before['zoomX'])
-    expect(built.settings()['zoomY'], '倍率を変えずに').toBe(before['zoomY'])
+    expect(built.settings()['dayWidthPx'], '倍率を変えずに').toBe(before['dayWidthPx'])
+    expect(built.settings()['verticalZoom'], '倍率を変えずに').toEqual(before['verticalZoom'])
   })
 
-  it('FR-046: 縦の表示位置は動かさない -- scrollTaskGroupId and scrollTaskGroupFraction stay', () => {
+  it('FR-046: 縦の表示位置は動かさない -- topEdgeTaskGroupId and topEdgeTaskGroupOffsetPercent stay', () => {
     // Spec: FR-046
-    const built = bench(documentOf(SEEDS, { scrollDate: '2020-01-06', scrollTaskGroupId: 'g2', scrollTaskGroupFraction: 0 }))
-    const before = { ...built.settings() }
+    const built = bench(documentOf(SEEDS, scrolledTo('2020-01-06', 'g2', 0)))
+    const scrollOf = (): Record<string, unknown> => built.settings()['scrollPosition'] as Record<string, unknown>
+    const before = { ...scrollOf() }
     built.press('Command Palette', 'IC-44')
-    expect(built.settings()['scrollTaskGroupId']).toBe(before['scrollTaskGroupId'])
-    expect(built.settings()['scrollTaskGroupFraction']).toBe(before['scrollTaskGroupFraction'])
+    expect(scrollOf()['topEdgeTaskGroupId']).toBe(before['topEdgeTaskGroupId'])
+    expect(scrollOf()['topEdgeTaskGroupOffsetPercent']).toBe(before['topEdgeTaskGroupOffsetPercent'])
   })
 
   it('FR-046: 色を S-163、太さを S-333 で描く', () => {
     // Spec: FR-046, S-163, S-333
     const document = documentOf(SEEDS)
-    document.schedule.project.statusDate = '2026-05-01'
+    document.scheduleData.project.statusDate = '2026-05-01T00:00:00'
     const line = statusLineOf(bench(document).svg()) ?? ''
     expect(attrOf(line, 'stroke').toLowerCase()).toBe(S_163)
     expect(Number(attrOf(line, 'stroke-width'))).toBeCloseTo(S_333, 3)
@@ -311,7 +332,7 @@ describe('FR-046 / FR-106 -- the status-date line', () => {
     // Spec: FR-046, EN-7
     expect(bare(verticalIn('T-237', 'EN-7').cells[1] ?? '')).toBe('S-183')
     const shownDocument = documentOf(SEEDS)
-    shownDocument.schedule.project.statusDate = '2026-05-01'
+    shownDocument.scheduleData.project.statusDate = '2026-05-01T00:00:00'
     const shown = bench(shownDocument)
     expect(paintedGround(shown.built, iconEntry(shown.built.root(), 'IC-44'))).toBe(S_183)
     const hidden = bench(documentOf(SEEDS))
@@ -321,7 +342,7 @@ describe('FR-046 / FR-106 -- the status-date line', () => {
   it('FR-106 E-17: GR-16 は PK-10 -- the pointer on the status-date line is col-resize', () => {
     // Spec: FR-106, GR-16, PK-10
     const document = documentOf(SEEDS)
-    document.schedule.project.statusDate = '2026-05-01'
+    document.scheduleData.project.statusDate = '2026-05-01T00:00:00'
     const built = bench(document)
     const line = statusLineOf(built.svg()) ?? ''
     const area = taskGroupAreaOf(built.loop)

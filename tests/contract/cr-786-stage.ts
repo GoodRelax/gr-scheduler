@@ -4,6 +4,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   FieldCommit,
   PropertiesPanel,
@@ -77,12 +78,12 @@ export function accepted(result: EditResult): Document {
 
 /** @purity pure */
 export function commentIdsOf(document: Document): readonly string[] {
-  return document.schedule.commentBoxes.map((one) => one.id)
+  return (document.scheduleData.commentBoxes ?? []).map((one) => one.id)
 }
 
 /** @purity pure */
 export function highlightIdsOf(document: Document): readonly string[] {
-  return document.schedule.highlightBoxes.map((one) => one.id)
+  return (document.scheduleData.highlightBoxes ?? []).map((one) => one.id)
 }
 
 // Spec: FR-031, T-027
@@ -197,7 +198,8 @@ const readingsOf = (document: Document): ScreenViewReadings =>
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: document.schedule.project.themeHue ?? 0,
+    // Why: the beta hue is a T-305 name in the settings (JDG-3541); the readings take its angle.
+    themeHue: themeHueDegreesOf(document.documentSettings ?? {}),
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     notices: [],
@@ -222,7 +224,7 @@ const sessionOf = (item: ItemRef, language: Language): ScreenSession => {
 /** @purity pure */
 export function panelOf(document: Document, item: ItemRef, language: Language): PropertiesPanel {
   const panel = propertiesPanelFromSelection(
-    document.schedule,
+    document.scheduleData,
     document.documentSettings as DocumentSettings,
     selectionWith(emptySelection(), item),
     sessionOf(item, language),

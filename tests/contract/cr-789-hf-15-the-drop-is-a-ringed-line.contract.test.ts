@@ -85,7 +85,7 @@ function panelFor(heldId: string | null, landing: Landing, pinned: readonly stri
     taskGroupBoxes: boxesOf({ pinned }),
     taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
   } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
 const px = (style: string, property: string): number => {

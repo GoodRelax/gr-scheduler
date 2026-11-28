@@ -5,6 +5,7 @@ import { join } from 'node:path'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   AppHeaderItems,
   DisplayLanguage,
@@ -99,12 +100,12 @@ export const TEMPLATE = templateDocument()
 
 // Why: the first plain Task and the first task group of the startup document are the selections pressed.
 export const FIRST_TASK_UID = ((): number => {
-  const found = (TEMPLATE.schedule.tasks as readonly Loose[]).find((one) => one['milestone'] !== true && one['summary'] !== true)
+  const found = (TEMPLATE.scheduleData.tasks as readonly Loose[]).find((one) => one['milestone'] !== true && one['summary'] !== true)
   if (found === undefined) throw new Error('premise: the startup document holds a plain Task')
   return found['uid'] as number
 })()
 export const FIRST_GROUP_ID = ((): string => {
-  const found = (TEMPLATE.schedule.taskGroups as readonly Loose[])[0]
+  const found = (TEMPLATE.scheduleData.taskGroups as readonly Loose[])[0]
   if (found === undefined) throw new Error('premise: the startup document holds a task group')
   return found['id'] as string
 })()
@@ -119,18 +120,22 @@ export interface Look {
 const PLAIN: Look = { language: 'ja', settings: {}, project: {}, tasks: {} }
 
 /** @purity pure */
-function documentLooking(look: Look): { readonly schedule: Document['schedule']; readonly settings: DocumentSettings } {
-  const tasks = (TEMPLATE.schedule.tasks as readonly Loose[]).map((one) => {
+function documentLooking(look: Look): { readonly schedule: Document['scheduleData']; readonly settings: DocumentSettings } {
+  const tasks = (TEMPLATE.scheduleData.tasks as readonly Loose[]).map((one) => {
     const part = look.tasks[one['uid'] as number]
     return part === undefined ? one : { ...one, ...part }
   })
-  const schedule = { ...TEMPLATE.schedule, tasks, project: { ...TEMPLATE.schedule.project, ...look.project } } as unknown as Document['schedule']
+  const schedule = {
+    ...TEMPLATE.scheduleData,
+    tasks,
+    project: { ...TEMPLATE.scheduleData.project, ...look.project },
+  } as unknown as Document['scheduleData']
   const settings = { ...(TEMPLATE.documentSettings as Loose), ...look.settings } as unknown as DocumentSettings
   return { schedule, settings }
 }
 
 /** @purity pure */
-function readingsOf(schedule: Document['schedule'], showing: 'documentSettings' | 'selection', taskGroupIds: readonly string[]): ScreenViewReadings {
+function readingsOf(settings: DocumentSettings, showing: 'documentSettings' | 'selection', taskGroupIds: readonly string[]): ScreenViewReadings {
   return {
     openedFileName: null,
     fileSavedAt: null,
@@ -142,7 +147,7 @@ function readingsOf(schedule: Document['schedule'], showing: 'documentSettings' 
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: schedule.project.themeHue ?? 0,
+    themeHue: themeHueDegreesOf(settings),
     isMilestoneListOpen: false,
     isPaletteMinimized: false,
     dualCursorFollowing: null,
@@ -181,7 +186,7 @@ export function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
     settings,
     emptySelection(),
     sessionOf(whole.language, { kind: 'documentSettingsDisplayed' }),
-    readingsOf(schedule, 'documentSettings', []),
+    readingsOf(settings, 'documentSettings', []),
   )
   if (panel === null) throw new Error('premise: the panel showing the document settings is drawn')
   return panel
@@ -198,7 +203,7 @@ export function selectionPanel(item: ItemRef | null, taskGroupIds: readonly stri
     settings,
     selection,
     sessionOf(whole.language, { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } }),
-    readingsOf(schedule, 'selection', taskGroupIds),
+    readingsOf(settings, 'selection', taskGroupIds),
   )
   if (panel === null) throw new Error('premise: the panel describes the selection')
   return panel

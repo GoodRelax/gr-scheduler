@@ -9,15 +9,14 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { DEFAULT_CALENDAR_VALUES } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, DEFAULT_CALENDAR_VALUES } from '../../src/entity/document-model/schedule/schedule'
 import type {
   Calendar,
   CalendarDay,
-  Schedule,
+  ScheduleData,
   Task,
   TaskGroup,
-  TaskGroupMember,
-  TaskVisual,
+  TaskStyle,
 } from '../../src/entity/document-model/schedule/schedule'
 import {
   dateAtX,
@@ -33,13 +32,19 @@ import {
   type Path,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
+  displayRatioOf,
+  drawnSettingsOf,
   regionsFromScreen,
+  rulerFontSizePxOf,
   type ScreenRect,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 // Spec: FR-039, T-252
 const DISPLAY_RATIO = displayRatioAt(DEFAULT_DISPLAY_SCALE)
+// Spec: S-75
+// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 // Spec: T-206, T-240
 const S_247 = Number.parseFloat(specTable('T-206').rows.find((one) => one.id === 'S-247')?.by['既定'] ?? 'NaN')
@@ -140,124 +145,82 @@ const EVERY_DAY_WORKED: Calendar = {
   uid: 1,
   name: 'every day worked',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
-  weekDays: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
-    ordinal: n,
-    dayType: n,
-    dayWorking: true,
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
-  })),
-  exceptions: [],
+  weekDays: ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) => ({ dayType, dayWorking: true })),
 }
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task => ({
-  parentTaskUid: null,
-  wbsOrder: null,
-  name: null,
-  start: null,
-  finish: null,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
-  ...over,
-})
+// Why: a column left out reads as not set; draw() and scheduleOf() put each task in its task group with its style.
+const task = (over: Omit<Partial<Task>, 'grs'> & { readonly uid: number; readonly grs?: Partial<Task['grs']> }): Task =>
+  ({
+    ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId: '', ...over.grs },
+  }) as Task
 
 const taskGroup = (id: string, order: number, over: Partial<TaskGroup> = {}): TaskGroup => ({
   id,
-  parentId: null,
   name: id,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
   ...over,
 })
 
-const taskVisual = (taskUid: number, over: Partial<TaskVisual> = {}): TaskVisual => ({
+interface StyleRow {
+  readonly taskUid: number
+  readonly style: TaskStyle
+}
+
+interface Membership {
+  readonly taskUid: number
+  readonly taskGroupId: string
+}
+
+// Why: a milestone shape gives the milestone default (S-39 line, theme colors), any other the bar default.
+const taskStyle = (taskUid: number, over: Partial<TaskStyle> = {}): StyleRow => ({
   taskUid,
-  shapeKind: 'rectangle',
-  milestoneGlyph: null,
-  fillColor: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  ...over,
+  style: { ...blankTaskStyle(over.milestoneShape !== undefined), ...over },
 })
 
-const dependency = (predecessorUid: number, linkType: number) => ({
-  predecessorUid,
-  linkType,
-  linkLag: null,
-  lagFormat: null,
-  carry: {},
-  carryElements: [],
-})
+const dependency = (predecessorUid: number, type: 0 | 1 | 2 | 3) => ({ predecessorUid, type })
 
 const scheduleOf = (
   tasks: readonly Task[],
   groups: readonly TaskGroup[],
-  members: readonly TaskGroupMember[],
-  visuals: readonly TaskVisual[],
+  members: readonly Membership[],
+  styles: readonly StyleRow[],
   statusDate: string | null,
-): Schedule => ({
+): ScheduleData => ({
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  sourceFormat: 'grs',
+  importedTopTaskOutlineLevel: 1,
+  mspdiImportCount: 0,
+  highestIssuedUid: 1000,
   project: {
-    id: null,
-    name: null,
-    title: null,
-    subject: null,
-    category: null,
-    company: null,
-    manager: null,
-    author: null,
-    creationDate: null,
-    revision: null,
     startDate: '2026-03-01T00:00:00',
-    statusDate,
-    minutesPerDay: null,
-    minutesPerWeek: null,
-    daysPerMonth: null,
-    weekStartDay: null,
+    ...(statusDate === null ? {} : { statusDate }),
     calendarUid: EVERY_DAY_WORKED.uid,
-    defaultStartTime: null,
-    defaultFinishTime: null,
-    themeHue: 214,
-    parentTaskProgressToleranceDays: 1,
-    uidHighWaterMark: 1000,
-    importSequence: 0,
-    outlineBase: 1,
-    sourceFormat: 'grs',
-    scheduleDataTimeZone: 'UTC+00:00',
-    carry: {},
-    carryElements: [],
   },
   calendars: [EVERY_DAY_WORKED],
-  tasks,
-  resources: [],
-  assignments: [],
+  ...(tasks.length === 0
+    ? {}
+    : {
+        tasks: tasks.map((one) => ({
+          ...one,
+          grs: {
+            ...one.grs,
+            style: styles.find((row) => row.taskUid === one.uid)?.style ?? one.grs.style,
+            taskGroupId: members.find((row) => row.taskUid === one.uid)?.taskGroupId ?? one.grs.taskGroupId,
+          },
+        })),
+      }),
   taskGroups: groups,
-  taskGroupMembers: members,
-  taskVisuals: visuals,
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
+})
+
+// Why: the day the Task Group Area starts at, with the first task group at the top.
+const scrolledTo = (dayText: string, topTaskGroupId = 'g1') => ({
+  type: 'fixed',
+  leftEdgeDay: dayText.slice(0, 10),
+  leftEdgeDayOffsetPercent: 0,
+  topEdgeTaskGroupId: topTaskGroupId,
+  topEdgeTaskGroupOffsetPercent: 0,
 })
 
 // Spec: T-077, BO-1
@@ -275,7 +238,7 @@ const xOfDay = (d: number, regions: { taskGroupArea: { x: number } }, pxPerDay: 
   regions.taskGroupArea.x + (d - 1) * pxPerDay
 
 interface Drawn {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly regions: ReturnType<typeof regionsFromScreen>
   readonly layout: ScheduleLayout
@@ -287,25 +250,25 @@ interface Drawn {
 const draw = (
   tasks: readonly Task[],
   taskGroupIds: readonly string[],
-  visuals: readonly TaskVisual[],
+  visuals: readonly StyleRow[],
   over: Readonly<Record<string, unknown>> = {},
   statusDate: string | null = null,
   allTaskGroups: readonly string[] = taskGroupIds,
 ): Drawn => {
   const ids = [...new Set([...taskGroupIds, ...allTaskGroups])].sort()
   const groups = ids.map((id, i) => taskGroup(id, i))
-  const members: TaskGroupMember[] = tasks.map((t, i) => ({
+  const members: Membership[] = tasks.map((t, i) => ({
     taskUid: t.uid,
     taskGroupId: taskGroupIds[i] ?? ids[0] ?? 'g1',
   }))
   const schedule = scheduleOf(tasks, groups, members, visuals, statusDate)
-  // Why: scrollDate (S-77) pins the left edge of the Task Group Area, so the axis is
+  // Why: the scroll position (S-77) pins the left edge of the Task Group Area, so the axis is
   // fixed and a case can state the x it expects.
   const settings = settingsOf({
-    zoomX: 10,
-    scrollDate: day(1),
-    stackDirection: 'down',
-    displayScale: DEFAULT_DISPLAY_SCALE,
+    dayWidthPx: 10 * DAY_WIDTH_AT_ZOOM_ONE,
+    scrollPosition: scrolledTo(day(1), ids[0] ?? 'g1'),
+    taskPlacementDirection: 'topToBottom',
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
     ...over,
   })
   const regions = regionsFromScreen(SCREEN, settings)
@@ -313,6 +276,20 @@ const draw = (
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return { schedule, settings, regions, layout, geometry }
 }
+
+// Why: a comment box whose leader points at the free point day 5 of g2, in the middle of its band (the alpha
+// anchorBandFraction null was the middle), with the theme colors, a 1 px line and the S-371 font.
+const noteOnDayFiveOfG2 = (dx: number, dy: number): NonNullable<ScheduleData['commentBoxes']>[number] => ({
+  id: 'c1',
+  text: 'note',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: day(5), taskGroupId: 'g2', taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx, dy },
+})
 
 const placementOf = (drawn: Drawn, uid: number) => {
   const found = drawn.layout.placements.find((p) => p.taskUid === uid)
@@ -446,7 +423,8 @@ const sameTicks = (
 
 const PX_PER_DAY_AT_1X = SETTINGS_CONSTANTS.pxPerDayAt1x
 const FONT_MIN = SETTINGS_CONSTANTS.fontMin
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+// Why: the ruler font is no document value (JDG-3294); the stored size is the drawn one undone by the display ratio.
+const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(settingsOf())) / displayRatioOf(settingsOf())
 
 // Spec: T-209, S-108, FR-054
 const WEEK_START_DEFAULT = DEFAULT_CALENDAR_VALUES['S-108']
@@ -473,7 +451,7 @@ const ONE_TASK_SCHEDULE = scheduleOf(
   [task({ uid: 1, name: 'A', start: day(2), finish: endOfDay(6) })],
   [taskGroup('g1', 0)],
   [{ taskUid: 1, taskGroupId: 'g1' }],
-  [taskVisual(1)],
+  [taskStyle(1)],
   null,
 )
 
@@ -481,10 +459,13 @@ const ONE_TASK_SCHEDULE = scheduleOf(
 // only be a grid line.
 const NO_TASK_SCHEDULE = scheduleOf([], [taskGroup('g1', 0)], [], [], null)
 
-const withWeekStart = (weekStartDay: number | null): Schedule => ({
-  ...ONE_TASK_SCHEDULE,
-  project: { ...ONE_TASK_SCHEDULE.project, weekStartDay },
-})
+const withWeekStart = (weekStartDay: number | null): ScheduleData => {
+  const { weekStartDay: _held, ...project } = ONE_TASK_SCHEDULE.project ?? {}
+  return {
+    ...ONE_TASK_SCHEDULE,
+    project: weekStartDay === null ? project : { ...project, weekStartDay: weekStartDay as NonNullable<typeof _held> },
+  }
+}
 
 interface RulerFrame {
   readonly svg: string
@@ -497,14 +478,14 @@ interface RulerFrame {
 const rulerAt = (
   pxPerDay: number,
   over: Readonly<Record<string, unknown>> = {},
-  schedule: Schedule = ONE_TASK_SCHEDULE,
+  schedule: ScheduleData = ONE_TASK_SCHEDULE,
 ): RulerFrame => {
   // Why: S-1 keeps its default and the zoom carries the change, so every sample is a
   // zoom a reader can reach (S-54 to S-55).
   const settings = settingsOf({
-    zoomX: pxPerDay / (PX_PER_DAY_AT_1X * DISPLAY_RATIO),
-    scrollDate: day(1),
-    displayScale: DEFAULT_DISPLAY_SCALE,
+    dayWidthPx: (pxPerDay / (PX_PER_DAY_AT_1X * DISPLAY_RATIO)) * DAY_WIDTH_AT_ZOOM_ONE,
+    scrollPosition: scrolledTo(day(1)),
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
     ...over,
   })
   const regions = regionsFromScreen(SCREEN, settings)
@@ -622,7 +603,7 @@ describe('SWS-1 -- decide the interval between two ticks (FR-017)', () => {
         ['yearMonthDayWeekday', TIER_DAY_PX * 1.001],
       ]
       for (const [tier, pxPerDay] of steps) {
-        const frame = rulerAt(pxPerDay, { isDateGridLinesVisible: true }, NO_TASK_SCHEDULE)
+        const frame = rulerAt(pxPerDay, { 'scheduleCanvasElements.isDateGridLinesVisible': true }, NO_TASK_SCHEDULE)
         expect(frame.layout.tier).toBe(tier)
         const area = frame.taskGroupArea
         const grid = xsOf(
@@ -653,7 +634,7 @@ const bandDocuments = (): ReadonlyArray<readonly [string, Drawn]> => {
       draw(
         [long(1, 2, 20), long(2, 3, 21), long(3, 4, 22)],
         ['g1', 'g1', 'g1'],
-        [taskVisual(1), taskVisual(2), taskVisual(3)],
+        [taskStyle(1), taskStyle(2), taskStyle(3)],
       ),
     ],
     [
@@ -661,7 +642,7 @@ const bandDocuments = (): ReadonlyArray<readonly [string, Drawn]> => {
       draw(
         [long(1, 2, 4), task({ uid: 2, name: 'm', start: day(10), finish: endOfDay(10), milestone: true })],
         ['g1', 'g1'],
-        [taskVisual(1), taskVisual(2, { shapeKind: 'milestone', milestoneGlyph: 'diamond' })],
+        [taskStyle(1), taskStyle(2, { milestoneShape: 'diamond' })],
         {},
         null,
         ['g1', 'g2'],
@@ -672,8 +653,8 @@ const bandDocuments = (): ReadonlyArray<readonly [string, Drawn]> => {
       draw(
         [long(1, 2, 20), long(2, 3, 21), long(3, 2, 20)],
         ['g1', 'g1', 'g2'],
-        [taskVisual(1), taskVisual(2), taskVisual(3)],
-        { zoomY: 2 },
+        [taskStyle(1), taskStyle(2), taskStyle(3)],
+        { verticalZoom: { ratio: 2 } },
       ),
     ],
   ]
@@ -735,7 +716,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       const drawn = draw(
         [task({ uid: 1, name: 'a', start: day(2), finish: endOfDay(20) })],
         ['g1'],
-        [taskVisual(1)],
+        [taskStyle(1)],
         {},
         null,
         ['g1', 'g2', 'g3'],
@@ -750,7 +731,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       // Why: the rectangle's own height is FR-094's chain, not a number of its own.
       expect(drawn.layout.rectangleHeight).toBeCloseTo(
         SETTINGS_CONSTANTS.basePlanHeight *
-          drawn.settings.zoomY *
+          Number(drawn.settings.verticalZoom?.ratio) *
           SETTINGS_CONSTANTS.shapeHeightOf.rectangle *
           DISPLAY_RATIO,
         6,
@@ -803,7 +784,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       const drawn = draw(
         [task({ uid: 1, name: 'arrow', start: day(2), finish: endOfDay(4) })],
         ['g1'],
-        [taskVisual(1, { shapeKind: 'arrow' })],
+        [taskStyle(1, { taskShape: 'arrow' })],
       )
       const placed = placementOf(drawn, 1)
       expect(placed.height, 'the arrow itself is drawn shorter than a rectangle').toBeLessThan(
@@ -838,7 +819,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       const lowLast = draw(
         [long(1, 2, 20), long(2, 3, 21), long(3, 2, 20)],
         ['g1', 'g1', 'g2'],
-        [taskVisual(1), taskVisual(2), taskVisual(3)],
+        [taskStyle(1), taskStyle(2), taskStyle(3)],
       )
       const last = taskGroupByIdOf(lowLast, 'g2')
       expect(last.height, 'the premise: the last band is lower than the lattice').toBeLessThan(CONTROL_LATTICE)
@@ -846,7 +827,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       const tallLast = draw(
         [long(1, 2, 20), long(2, 2, 20), long(3, 3, 21)],
         ['g1', 'g2', 'g2'],
-        [taskVisual(1), taskVisual(2), taskVisual(3)],
+        [taskStyle(1), taskStyle(2), taskStyle(3)],
       )
       expect(taskGroupByIdOf(tallLast, 'g2').height, 'the premise: two lanes clear the lattice').toBeGreaterThan(CONTROL_LATTICE)
       expect(tallLast.layout.contentHeight).toBeCloseTo(bandsOf(tallLast), 6)
@@ -873,7 +854,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
           task({ uid: index + 1, name: `t${index}`, start: day(2), finish: endOfDay(20) }),
         ),
         rows,
-        rows.map((_id, index) => taskVisual(index + 1)),
+        rows.map((_id, index) => taskStyle(index + 1)),
         { pinnedTaskGroupIds: ['g3'] },
       )
 
@@ -914,10 +895,10 @@ const routeScenarios = (): Readonly<Record<string, Drawn>> => {
       name: `t${uid}`,
       start: day(from),
       finish: endOfDay(to),
-      dependencies: deps.map(([p, k]) => dependency(p, k)),
+      predecessorLinks: deps.map(([p, k]) => dependency(p, k as 0 | 1 | 2 | 3)),
     })
   const pair = (a: Task, b: Task, rows: readonly [string, string], over: Readonly<Record<string, unknown>> = {}) =>
-    draw([a, b], rows, [taskVisual(a.uid), taskVisual(b.uid)], over)
+    draw([a, b], rows, [taskStyle(a.uid), taskStyle(b.uid)], over)
 
   return {
     'RP-1': pair(t(1, 2, 6), t(2, 12, 16, [[1, 1]]), ['g1', 'g1']),
@@ -987,10 +968,10 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
       const down = draw(
         [
           task({ uid: 1, name: 'p', start: day(2), finish: endOfDay(6) }),
-          task({ uid: 2, name: 's', start: day(3), finish: endOfDay(5), dependencies: [dependency(1, 1)] }),
+          task({ uid: 2, name: 's', start: day(3), finish: endOfDay(5), predecessorLinks: [dependency(1, 1)] }),
         ],
         ['g1', 'g2'],
-        [taskVisual(1), taskVisual(2)],
+        [taskStyle(1), taskStyle(2)],
       )
       const dp = placementOf(down, 1)
       const ds = placementOf(down, 2)
@@ -1002,10 +983,10 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
       const up = draw(
         [
           task({ uid: 1, name: 'p', start: day(12), finish: endOfDay(16) }),
-          task({ uid: 2, name: 's', start: day(2), finish: endOfDay(6), dependencies: [dependency(1, 1)] }),
+          task({ uid: 2, name: 's', start: day(2), finish: endOfDay(6), predecessorLinks: [dependency(1, 1)] }),
         ],
         ['g2', 'g1'],
-        [taskVisual(1), taskVisual(2)],
+        [taskStyle(1), taskStyle(2)],
       )
       const up1 = placementOf(up, 1)
       const up2 = placementOf(up, 2)
@@ -1019,10 +1000,10 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
       const same = draw(
         [
           task({ uid: 1, name: 'p', start: day(2), finish: endOfDay(5) }),
-          task({ uid: 2, name: 's', start: day(6), finish: endOfDay(9), dependencies: [dependency(1, 1)] }),
+          task({ uid: 2, name: 's', start: day(6), finish: endOfDay(9), predecessorLinks: [dependency(1, 1)] }),
         ],
         ['g1', 'g1'],
-        [taskVisual(1), taskVisual(2)],
+        [taskStyle(1), taskStyle(2)],
       )
       const lane = placementOf(same, 1)
       expect(placementOf(same, 2).stack, 'both are on one lane').toBe(lane.stack)
@@ -1056,11 +1037,11 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
             // Why: p runs 8 days, not 4: T-273 counts S-31 in its fit rows, so a 4-day p pushes
             // its name onto s's lane; the clear day between the bars is unchanged.
             task({ uid: 1, name: 'p', start: day(2), finish: endOfDay(9) }),
-            task({ uid: 2, name: 's', start: day(11), finish: endOfDay(13), dependencies: [dependency(1, 1)] }),
+            task({ uid: 2, name: 's', start: day(11), finish: endOfDay(13), predecessorLinks: [dependency(1, 1)] }),
           ],
           ['g1', 'g1'],
-          [taskVisual(1), taskVisual(2)],
-          { zoomX: pxPerDay / PX_PER_DAY_AT_1X },
+          [taskStyle(1), taskStyle(2)],
+          { dayWidthPx: (pxPerDay / PX_PER_DAY_AT_1X) * DAY_WIDTH_AT_ZOOM_ONE },
         )
         const p = placementOf(drawn, 1)
         const s = placementOf(drawn, 2)
@@ -1092,11 +1073,11 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
       const drawn = draw(
         [
           task({ uid: 1, name: 'p', start: day(2), finish: endOfDay(5) }),
-          task({ uid: 2, name: 's', start: day(7), finish: endOfDay(12), dependencies: [dependency(1, 1)] }),
+          task({ uid: 2, name: 's', start: day(7), finish: endOfDay(12), predecessorLinks: [dependency(1, 1)] }),
         ],
         ['g1', 'g2'],
-        [taskVisual(1), taskVisual(2)],
-        { zoomX: 26 / PX_PER_DAY_AT_1X },
+        [taskStyle(1), taskStyle(2)],
+        { dayWidthPx: (26 / PX_PER_DAY_AT_1X) * DAY_WIDTH_AT_ZOOM_ONE },
       )
       const line = dependencyOf(drawn)
       expect(line.pattern).toBe('RP-2')
@@ -1143,11 +1124,11 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
       const drawn = draw(
         [
           task({ uid: 1, name: 'p', start: day(9), finish: endOfDay(9) }),
-          task({ uid: 2, name: 's', start: day(2), finish: endOfDay(8), dependencies: [dependency(1, 0)] }),
+          task({ uid: 2, name: 's', start: day(2), finish: endOfDay(8), predecessorLinks: [dependency(1, 0)] }),
         ],
         ['g1', 'g1'],
-        [taskVisual(1), taskVisual(2)],
-        { zoomX: 1, isProgressMarkerVisible: false },
+        [taskStyle(1), taskStyle(2)],
+        { dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE, 'scheduleCanvasElements.isProgressStatusMarkVisible': false },
       )
       const line = dependencyOf(drawn)
       expect(line.pattern).toBe('RP-8')
@@ -1206,7 +1187,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
             }),
           ],
           ['g1'],
-          [taskVisual(1, { shapeKind: 'chevron' })],
+          [taskStyle(1, { taskShape: 'chevron' })],
         )
         const placed = placementOf(drawn, 1)
         const geometry = geometryOf(drawn, 1)
@@ -1243,7 +1224,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
         const drawn = draw(
           [task({ uid: 1, name: 'a', start: day(2), finish: endOfDay(10) })],
           ['g1'],
-          [taskVisual(1, { shapeKind: 'arrow' })],
+          [taskStyle(1, { taskShape: 'arrow' })],
         )
         const placed = placementOf(drawn, 1)
         const line = lineOf(geometryOf(drawn, 1).plan)
@@ -1269,7 +1250,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       const span = draw(
         [task({ uid: 1, name: 's', start: day(2), finish: endOfDay(10) })],
         ['g1'],
-        [taskVisual(1, { shapeKind: 'endpointSpan' })],
+        [taskStyle(1, { taskShape: 'dumbbell' })],
       )
       const spanLine = lineOf(geometryOf(span, 1).plan)
       expect(spanLine.head, 'SH-4 has no head').toBeNull()
@@ -1296,7 +1277,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       const inside = draw(
         [task({ uid: 1, name: 'r', start: day(2), finish: endOfDay(10), ...started })],
         ['g1'],
-        [taskVisual(1)],
+        [taskStyle(1)],
       )
       const insidePlaced = placementOf(inside, 1)
       expect(insidePlaced.actualPlacement, 'SH-1 overlays').toBe('inside')
@@ -1313,7 +1294,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       const below = draw(
         [task({ uid: 1, name: 'a', start: day(2), finish: endOfDay(10), ...started })],
         ['g1'],
-        [taskVisual(1, { shapeKind: 'arrow' })],
+        [taskStyle(1, { taskShape: 'arrow' })],
       )
       const belowPlaced = placementOf(below, 1)
       expect(belowPlaced.actualPlacement, 'SH-3 drops below').toBe('below')
@@ -1353,7 +1334,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
           }),
         ],
         ['g1'],
-        [taskVisual(1, { shapeKind: 'milestone', milestoneGlyph: 'diamond' })],
+        [taskStyle(1, { milestoneShape: 'diamond' })],
       )
       const placed = placementOf(drawn, 1)
       const extent = (points: Path) => ({
@@ -1412,13 +1393,13 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
           }),
         ],
         ['g1'],
-        [taskVisual(1)],
-        { isProgressMarkerVisible: true }, // Spec: S-63
+        [taskStyle(1)],
+        { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }, // Spec: S-63
         day(10),
       )
       const placed = placementOf(drawn, 1)
-      expect(drawn.settings.isPlanVisible, 'the plan bar is on screen').toBe(true)
-      expect(drawn.settings.isActualVisible, 'the actual bar is on screen').toBe(true)
+      expect(drawn.settings.scheduleCanvasElements?.isPlanBarVisible, 'the plan bar is on screen').toBe(true)
+      expect(drawn.settings.scheduleCanvasElements?.isActualBarVisible, 'the actual bar is on screen').toBe(true)
       expect(placed.actualX, 'the Task has an actual bar').not.toBeNull()
       const actualRight = (placed.actualX ?? 0) + placed.actualWidth
       expect(actualRight, 'and it ends short of the plan').toBeLessThan(placed.x + placed.width)
@@ -1469,8 +1450,8 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       const drawn = draw(
         [task({ uid: 1, name: 'x', start: day(2), finish: endOfDay(10) })],
         ['g1'],
-        [taskVisual(1)],
-        { isProgressMarkerVisible: true }, // Spec: S-63
+        [taskStyle(1)],
+        { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }, // Spec: S-63
         day(10),
       )
       const placed = placementOf(drawn, 1)
@@ -1516,8 +1497,8 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
             }),
           ],
           ['g1'],
-          [taskVisual(1)],
-          { isProgressMarkerVisible: true }, // Spec: S-63
+          [taskStyle(1)],
+          { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }, // Spec: S-63
           day(10),
         )
         const marker = geometryOf(drawn, 1).marker
@@ -1584,7 +1565,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       const drawn = draw(
         [task({ uid: 1, name: 'c', start: day(2), finish: endOfDay(10) })],
         ['g1'],
-        [taskVisual(1, { shapeKind: 'chevron' })],
+        [taskStyle(1, { taskShape: 'chevron' })],
       )
       const points = outlineOf(geometryOf(drawn, 1).plan)
       expect(points.length, 'a chevron is six vertices').toBe(6)
@@ -1620,7 +1601,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       const drawn = draw(
         [task({ uid: 1, name: 'm', start: day(5), finish: endOfDay(5), milestone: true })],
         ['g1'],
-        [taskVisual(1, { shapeKind: 'milestone', milestoneGlyph: 'smile' })],
+        [taskStyle(1, { milestoneShape: 'smilingFace' })],
       )
       const plan = geometryOf(drawn, 1).plan
       if (plan === null || plan.form !== 'outline') {
@@ -1663,8 +1644,8 @@ const progressDocument = (over: Readonly<Record<string, unknown>> = {}): Drawn =
       }),
     ],
     ['g1', 'g1', 'g2'],
-    [taskVisual(1), taskVisual(2), taskVisual(3)],
-    { isProgressLineVisible: true, ...over },
+    [taskStyle(1), taskStyle(2), taskStyle(3)],
+    { 'scheduleCanvasElements.isProgressLineVisible': true, ...over },
     day(10),
   )
 
@@ -1693,8 +1674,8 @@ describe('SWS-5 -- put the vertices of the progress line (FR-014)', () => {
       const withMilestone = draw(
         [task({ uid: 1, name: 'm', start: day(2), finish: endOfDay(2), milestone: true })],
         ['g1'],
-        [taskVisual(1, { shapeKind: 'milestone', milestoneGlyph: 'diamond' })],
-        { isProgressLineVisible: true },
+        [taskStyle(1, { milestoneShape: 'diamond' })],
+        { 'scheduleCanvasElements.isProgressLineVisible': true },
         day(10),
       )
       const taskGroup = taskGroupByIdOf(withMilestone, 'g1')
@@ -1747,8 +1728,8 @@ describe('SWS-5 -- put the vertices of the progress line (FR-014)', () => {
       const unset = draw(
         [task({ uid: 1, name: 'a', start: day(2), finish: endOfDay(20) })],
         ['g1'],
-        [taskVisual(1)],
-        { isProgressLineVisible: true },
+        [taskStyle(1)],
+        { 'scheduleCanvasElements.isProgressLineVisible': true },
         null,
       )
       expect(unset.geometry.progressLine).toEqual([])
@@ -1766,10 +1747,10 @@ describe('SWS-5 -- put the vertices of the progress line (FR-014)', () => {
       then: 'the line runs from its top end to its bottom end without turning back',
     }),
     () => {
-      // Why: both directions are walked: with up (ST-5) lane 0 sits at the bottom, so a line
+      // Why: both directions are walked: with bottomToTop (ST-5) lane 0 sits at the bottom, so a line
       // strung in lane order would run back up inside one task group.
-      for (const stackDirection of ['down', 'up']) {
-        const drawn = progressDocument({ stackDirection })
+      for (const stackDirection of ['topToBottom', 'bottomToTop']) {
+        const drawn = progressDocument({ taskPlacementDirection: stackDirection })
         const line = drawn.geometry.progressLine
         expect(line.length, `${stackDirection}: the line was not drawn`).toBeGreaterThan(2)
         for (let i = 1; i < line.length; i += 1) {
@@ -1802,29 +1783,12 @@ describe('SWS-4 -- place the comment box anchor (LF-15)', () => {
         const bare = draw(
           [task({ uid: 1, name: 'a', start: day(2), finish: endOfDay(8) })],
           ['g1'],
-          [taskVisual(1)],
+          [taskStyle(1)],
           { pinnedTaskGroupIds: pinned },
           null,
           ['g1', 'g2'],
         )
-        const schedule = {
-          ...bare.schedule,
-          commentBoxes: [
-            {
-              id: 'c1',
-              leaderShapeKind: 'polyline',
-              text: 'note',
-              anchorDate: day(5),
-              anchorTaskGroupId: 'g2',
-              anchorBandFraction: null,
-              anchorTaskUid: null,
-              anchorTaskFigure: null,
-              anchorHighlightBoxId: null,
-              anchorSnapPoint: null,
-              bodyOffsetPx: { dx: 40, dy: -40 },
-            },
-          ],
-        } as unknown as Schedule
+        const schedule: ScheduleData = { ...bare.schedule, commentBoxes: [noteOnDayFiveOfG2(40, -40)] }
         const layout = layoutFromSchedule(schedule, bare.settings, bare.regions)
         const geometry = geometryFromLayout(schedule, bare.settings, layout, bare.regions, emptySelection(), null)
         const drawn = { ...bare, schedule, layout, geometry }
@@ -1854,35 +1818,13 @@ describe('SWS-4 -- choose the corner the comment box leader leaves from (LF-17)'
       const bare = draw(
         [task({ uid: 1, name: 'a', start: day(2), finish: endOfDay(8) })],
         ['g1'],
-        [taskVisual(1)],
+        [taskStyle(1)],
         {},
         null,
         ['g1', 'g2'],
       )
       const placed = (dx: number, dy: number) => {
-        const schedule = {
-          ...bare.schedule,
-          commentBoxes: [
-            {
-              id: 'c1',
-              leaderShapeKind: 'polyline',
-              text: 'note',
-              anchorDate: day(5),
-              anchorTaskGroupId: 'g2',
-              anchorBandFraction: null,
-              anchorTaskUid: null,
-              anchorTaskFigure: null,
-              anchorHighlightBoxId: null,
-              anchorSnapPoint: null,
-              bodyOffsetPx: { dx, dy },
-              strokeColor: null,
-              strokeWidthPx: null,
-              fillColor: null,
-              fillTransparencyPercent: null,
-              textColor: null,
-            },
-          ],
-        } as unknown as Schedule
+        const schedule: ScheduleData = { ...bare.schedule, commentBoxes: [noteOnDayFiveOfG2(dx, dy)] }
         const layout = layoutFromSchedule(schedule, bare.settings, bare.regions)
         const geometry = geometryFromLayout(schedule, bare.settings, layout, bare.regions, emptySelection(), null)
         const comment = geometry.commentBoxes.find((one) => one.id === 'c1')
@@ -1969,7 +1911,7 @@ interface SweptFrame {
 const sweepRows = (): readonly SweptFrame[] =>
   SWEEP_PX_PER_DAY.flatMap((pxPerDay) =>
     SAMPLE_LEFT_EDGES.map((scroll) => {
-      const frame = rulerAt(pxPerDay, { scrollDate: isoOf(scroll) })
+      const frame = rulerAt(pxPerDay, { scrollPosition: scrolledTo(isoOf(scroll)) })
       return {
         where: `${frame.layout.tier} at ${pxPerDay} px/day, left edge ${isoOf(scroll)}`,
         band: frame.band,
@@ -2027,7 +1969,7 @@ describe('SWS-1 -- where a ruler label stands across its tick (FR-017, LF-19)', 
         ],
       ]
       for (const [where, pxPerDay, scroll, tier, pulled, next, boundary] of samples) {
-        const frame = rulerAt(pxPerDay, { scrollDate: isoOf(scroll) })
+        const frame = rulerAt(pxPerDay, { scrollPosition: scrolledTo(isoOf(scroll)) })
         expect(frame.layout.tier, where).toBe(tier)
         const top = rulerRowsOf(frame.svg)[0] ?? []
         expect(top.map((label) => label.text), `${where}: the pulled label is drawn`).not.toContain(pulled)
@@ -2062,7 +2004,7 @@ describe('SWS-1 -- where a ruler label stands across its tick (FR-017, LF-19)', 
         ],
       ]
       for (const [where, pxPerDay, scroll, tier, pulled] of samples) {
-        const frame = rulerAt(pxPerDay, { scrollDate: isoOf(scroll) })
+        const frame = rulerAt(pxPerDay, { scrollPosition: scrolledTo(isoOf(scroll)) })
         expect(frame.layout.tier, where).toBe(tier)
         const top = rulerRowsOf(frame.svg)[0] ?? []
         const own = top.find((label) => label.text === pulled)
@@ -2113,7 +2055,7 @@ describe('SWS-1 -- where a ruler label stands across its tick (FR-017, LF-19)', 
       mentions(T221, 'LF-19', 'TM-1')
       const scroll: CalendarDay = { year: 2026, month: 3, day: 3 }
       for (const pxPerDay of [60, TIER_DAY_PX * 3]) {
-        const frame = rulerAt(pxPerDay, { scrollDate: isoOf(scroll) })
+        const frame = rulerAt(pxPerDay, { scrollPosition: scrolledTo(isoOf(scroll)) })
         const days = Math.ceil(frame.band.width / frame.layout.pxPerDay)
         for (let step = 0; step <= days; step += 1) {
           expect(plusDays(scroll, step).day === 1, 'the sample band holds a month start').toBe(false)

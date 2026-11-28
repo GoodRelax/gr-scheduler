@@ -8,270 +8,152 @@ import type {
   Assignment,
   Calendar,
   CommentBox,
-  Dependency,
   Exception,
   HighlightBox,
+  LeaderTarget,
+  PredecessorLink,
   Project,
   Resource,
+  ScheduleData,
   Task,
   TaskGroup,
-  TaskGroupMember,
-  TaskVisual,
+  TaskStyle,
   WeekDay,
 } from '../../src/entity/document-model/schedule/schedule-entities'
 import type { RememberedActual } from '../../src/entity/document-model/screen-state/screen-state'
 import type { AnnotationAnchor, HighlightRange } from '../../src/use-case/edit-document/edit-annotation'
-import type { TypedLag, WorkingDayLag } from '../../src/use-case/edit-document/edit-dependency'
+import type { Lag } from '../../src/use-case/edit-document/edit-dependency'
 import {
   editDocument,
   type DocumentCommand,
   type UnimplementedDocumentCommand,
 } from '../../src/use-case/edit-document/edit-document'
-import type { SettingsLimits, TableView } from '../../src/use-case/edit-document/edit-document-settings'
+import type { SettingsLimits, TableWindow } from '../../src/use-case/edit-document/edit-document-settings'
 import type { ProjectProfileFields } from '../../src/use-case/edit-document/edit-project'
-import type { PasteLanding, PlanActualPlacement } from '../../src/use-case/edit-document/edit-task'
+import type { PasteLanding, PlanActualPlacement, ProgressStatusPlacement } from '../../src/use-case/edit-document/edit-task'
 import { taskGroupDocument } from '../unit/cr-541-stage'
 import { isUnimplemented, printedCommands, type PrintedCommand, type PrintedValue } from './cr-766-printed-commands'
 
 // Why: each carried value as table T-108 prints it, "name:role:column:flags"; a field of a shape is "value.field".
 const PRINTED_VALUES = {
-  setProjectTitle: ['title:column:Project.title:'],
-  setProjectProfile: [
-    'fields:own::',
-    'fields.name:column:Project.name:optional',
-    'fields.subject:column:Project.subject:optional',
-    'fields.category:column:Project.category:optional',
-    'fields.company:column:Project.company:optional',
-    'fields.manager:column:Project.manager:optional',
-    'fields.author:column:Project.author:optional',
-    'fields.revision:column:Project.revision:optional',
-    'fields.startDate:column:Project.startDate:optional',
-  ],
-  setStatusDate: ['statusDate:column:Project.statusDate:nonNull'],
-  clearStatusDate: [],
-  setThemeHue: ['themeHue:column:Project.themeHue:'],
-  setParentTaskProgressToleranceDays: ['parentTaskProgressToleranceDays:column:Project.parentTaskProgressToleranceDays:'],
-  setScheduleDataTimeZone: ['scheduleDataTimeZone:column:Project.scheduleDataTimeZone:'],
-  shiftScheduleTimes: ['minutes:own::'],
-  shiftScheduleToStartDate: ['newStartDate:own::'],
+  editProject: ['set:own::optional', 'clear:own::optional'],
+  setScheduleDataTimeZone: ['scheduleDataTimeZone:column:ScheduleData.scheduleDataTimeZone:'],
+  shiftScheduleByMinutes: ['minutes:own::'],
+  shiftScheduleToStartDay: ['newStartDay:own::'],
   createTask: [
-    'shapeKind:column:TaskVisual.shapeKind:nonNull',
-    'start:column:Task.start:nonNull',
-    'finish:column:Task.finish:nonNull',
-    'taskGroupId:column:TaskGroupMember.taskGroupId:',
+    'taskShape:column:TaskStyle.taskShape:optional',
+    'milestoneShape:column:TaskStyle.milestoneShape:optional',
+    'start:column:Task.start:',
+    'finish:column:Task.finish:',
+    'taskGroupId:column:Task.grs.taskGroupId:',
   ],
   deleteTask: ['taskUid:key:Task.uid:'],
   pasteTasks: [
-    'sourceUids:key:Task.uid:many',
-    'landing:own::optional',
-    'landing.shiftMinutes:own::',
-    'landing.taskGroupIdOf:own::',
+    'sourceTaskUids:key:Task.uid:many',
+    'placement:own::optional',
+    'placement.shiftMinutes:own::',
+    'placement.taskGroupIdBySourceTaskUid:own::',
   ],
-  setTaskName: ['taskUid:key:Task.uid:', 'name:column:Task.name:'],
-  setTaskNotes: ['taskUid:key:Task.uid:', 'notes:column:Task.notes:'],
-  setTaskPlanDates: [
+  editTask: ['taskUid:key:Task.uid:', 'set:own::optional', 'clear:own::optional'],
+  setTaskProgressStatus: [
     'taskUid:key:Task.uid:',
-    'start:column:Task.start:nonNull',
-    'finish:column:Task.finish:nonNull',
+    'progressStatus:own::',
+    'actualStart:column:Task.actualStart:optional',
+    'stop:column:Task.stop:optional',
+    'resume:column:Task.resume:optional',
+    'actualFinish:column:Task.actualFinish:optional',
   ],
-  setTaskDeadline: ['taskUid:key:Task.uid:', 'deadline:column:Task.deadline:'],
-  setTaskPlanActualState: ['taskUid:key:Task.uid:', 'place:own::'],
   beginTaskActual: [
     'taskUid:key:Task.uid:',
-    'grabbed:own::',
-    'released:own::',
-    'released.start:own::',
-    'released.finish:own::',
+    'grabbedPoint:own::',
+    'releasedPlace:own::',
+    'releasedPlace.start:own::',
+    'releasedPlace.finish:own::',
     'snapMinutes:own::',
   ],
-  cycleTaskPlanActualState: [
+  cycleTaskProgressStatus: [
     'taskUid:key:Task.uid:',
-    'remembered:own::',
-    'remembered.actualStart:column:Task.actualStart:',
-    'remembered.actualFinish:column:Task.actualFinish:',
-    'remembered.stop:column:Task.stop:',
-    'remembered.carriedActualDuration:own::',
+    'removedActual:own::optional',
+    'removedActual.actualStart:column:Task.actualStart:optional',
+    'removedActual.actualFinish:column:Task.actualFinish:optional',
+    'removedActual.stop:column:Task.stop:optional',
+    'removedActual.passthroughActualDuration:own::optional',
     'snapMinutes:own::optional',
   ],
-  setTaskFadeInDays: ['taskUid:key:Task.uid:', 'fadeInDays:column:Task.fadeInDays:'],
-  setTaskFadeOutDays: ['taskUid:key:Task.uid:', 'fadeOutDays:column:Task.fadeOutDays:'],
-  setTaskParentTask: ['taskUid:key:Task.uid:', 'parentTaskUid:column:Task.parentTaskUid:'],
-  moveTaskToTaskGroup: ['taskUid:key:Task.uid:', 'taskGroupId:column:TaskGroupMember.taskGroupId:'],
-  setTaskVisualShapeKind: ['taskUid:key:Task.uid:', 'shapeKind:column:TaskVisual.shapeKind:nonNull'],
-  setTaskVisualMilestoneGlyph: ['taskUid:key:Task.uid:', 'milestoneGlyph:column:TaskVisual.milestoneGlyph:'],
-  setTaskVisualColors: [
-    'taskUid:key:Task.uid:',
-    'fillColor:column:TaskVisual.fillColor:',
-    'strokeColor:column:TaskVisual.strokeColor:',
-  ],
-  resetTaskVisualColors: ['taskUid:key:Task.uid:'],
-  setTaskVisualStrokeWidthPx: ['taskUid:key:Task.uid:', 'strokeWidthPx:column:TaskVisual.strokeWidthPx:'],
+  moveTaskToTaskGroup: ['taskUid:key:Task.uid:', 'taskGroupId:column:Task.grs.taskGroupId:'],
+  editTaskStyle: ['taskUid:key:Task.uid:', 'set:own::optional', 'clear:own::optional'],
   createTaskGroup: [
     'id:column:TaskGroup.id:',
-    'parentId:column:TaskGroup.parentId:',
-    'name:column:TaskGroup.name:',
-    'derivedFromTaskUid:column:TaskGroup.derivedFromTaskUid:',
-    'order:column:TaskGroup.order:',
+    'parentTaskGroupId:column:TaskGroup.parentTaskGroupId:optional',
+    'name:column:TaskGroup.name:optional',
+    'representativeTaskUid:column:TaskGroup.representativeTaskUid:optional',
+    'siblingIndex:column:TaskGroup.siblingIndex:',
+    'showMode:column:TaskGroup.showMode:optional',
   ],
-  deleteTaskGroup: ['taskGroupId:key:TaskGroup.id:', 'newTaskGroupId:own::'],
+  deleteTaskGroup: ['taskGroupId:key:TaskGroup.id:'],
   pasteTaskGroupSubtree: [
     'sourceTaskGroupId:key:TaskGroup.id:',
-    'parentId:column:TaskGroup.parentId:',
-    'newTaskGroupIds:own::',
+    'parentTaskGroupId:column:TaskGroup.parentTaskGroupId:optional',
+    'newTaskGroupIdBySourceTaskGroupId:own::',
+    'showMode:column:TaskGroup.showMode:optional',
   ],
-  setTaskGroupName: ['taskGroupId:key:TaskGroup.id:', 'name:column:TaskGroup.name:'],
-  setTaskGroupColor: ['taskGroupId:key:TaskGroup.id:', 'color:column:TaskGroup.color:nonNull'],
-  resetTaskGroupColor: ['taskGroupId:key:TaskGroup.id:'],
-  setTaskGroupMinHeightPx: ['taskGroupId:key:TaskGroup.id:', 'minHeightPx:column:TaskGroup.minHeightPx:'],
-  reorderTaskGroupSiblings: ['parentId:key:TaskGroup.parentId:', 'orderedIds:key:TaskGroup.id:many'],
+  editTaskGroup: ['taskGroupId:key:TaskGroup.id:', 'set:own::optional', 'clear:own::optional'],
+  reorderTaskGroupSiblings: [
+    'parentTaskGroupId:key:TaskGroup.parentTaskGroupId:optional',
+    'orderedTaskGroupIds:key:TaskGroup.id:many',
+  ],
+  setTaskGroupShowMode: ['taskGroupId:key:TaskGroup.id:', 'showMode:column:TaskGroup.showMode:'],
+  expandOneLevel: ['pressedTarget:own::'],
+  expandBelow: ['pressedTarget:own::'],
+  collapseBelow: ['pressedTarget:own::'],
+  retractIntoParent: ['pressedTarget:own::'],
+  setTaskGroupShowModesToAutomaticExceptHidden: [],
+  moveTaskGroup: [
+    'taskGroupId:key:TaskGroup.id:',
+    'parentTaskGroupId:column:TaskGroup.parentTaskGroupId:optional',
+    'siblingIndex:column:TaskGroup.siblingIndex:',
+    'showMode:column:TaskGroup.showMode:optional',
+  ],
   createDependency: [
-    'predecessorUid:column:Dependency.predecessorUid:',
+    'predecessorUid:column:PredecessorLink.predecessorUid:',
     'successorUid:key:Task.uid:',
-    'predecessorEdge:own::',
-    'successorEdge:own::',
+    'predecessorSide:own::',
+    'successorSide:own::',
   ],
-  deleteDependency: ['predecessorUid:key:Dependency.predecessorUid:', 'successorUid:key:Task.uid:'],
-  deleteDependencyAt: [
-    'predecessorUid:key:Dependency.predecessorUid:',
-    'successorUid:key:Task.uid:',
-    'order:own::',
-  ],
-  setDependencyLag: [
-    'predecessorUid:key:Dependency.predecessorUid:',
-    'successorUid:key:Task.uid:',
-    'lagWorkingDays:own::',
-    'lagMinutes:own::',
-    'lagUnit:own::',
-  ],
-  setCalendar: [
-    'workingDayTypes:column:WeekDay.dayType:optional,nonNull,many',
+  deleteDependency: ['predecessorUid:key:PredecessorLink.predecessorUid:', 'successorUid:key:Task.uid:'],
+  deleteDependencyAt: ['predecessorUid:key:PredecessorLink.predecessorUid:', 'successorUid:key:Task.uid:', 'index:own::'],
+  setDependencyLag: ['predecessorUid:key:PredecessorLink.predecessorUid:', 'successorUid:key:Task.uid:', 'lag:own::'],
+  replaceCalendarRules: [
+    'workingDayTypes:column:WeekDay.dayType:optional,many',
     'weekStartDay:column:Project.weekStartDay:optional',
     'exceptions:column:Calendar.exceptions:optional',
     'workingTimes:own::optional',
   ],
   createResource: ['name:column:Resource.name:'],
-  setResourceName: ['resourceUid:key:Resource.uid:', 'name:column:Resource.name:'],
+  editResource: ['resourceUid:key:Resource.uid:', 'set:own::optional', 'clear:own::optional'],
   deleteResources: ['resourceUids:key:Resource.uid:many'],
   deleteUnreferencedResources: [],
-  createAssignment: [
-    'taskUid:column:Assignment.taskUid:nonNull',
-    'resourceUid:column:Assignment.resourceUid:nonNull',
-  ],
-  deleteAssignment: [
-    'taskUid:key:Assignment.taskUid:nonNull',
-    'resourceUid:key:Assignment.resourceUid:nonNull',
-  ],
-  createCommentBox: [
-    'commentBoxId:column:CommentBox.id:',
-    'anchor:own::',
-    'anchor.date:column:CommentBox.anchorDate:nonNull',
-    'anchor.taskGroupId:column:CommentBox.anchorTaskGroupId:nonNull',
-    'anchor.bandFraction:column:CommentBox.anchorBandFraction:optional',
-    'anchor.taskUid:column:CommentBox.anchorTaskUid:optional',
-    'anchor.taskFigure:column:CommentBox.anchorTaskFigure:optional',
-    'anchor.highlightBoxId:column:CommentBox.anchorHighlightBoxId:optional',
-    'anchor.snapPoint:column:CommentBox.anchorSnapPoint:optional',
-  ],
+  createAssignment: ['taskUid:column:Assignment.taskUid:', 'resourceUid:column:Assignment.resourceUid:'],
+  deleteAssignment: ['taskUid:key:Assignment.taskUid:', 'resourceUid:key:Assignment.resourceUid:'],
+  createCommentBox: ['commentBoxId:column:CommentBox.id:', 'leaderTarget:column:CommentBox.leaderTarget:'],
   deleteCommentBox: ['commentBoxId:key:CommentBox.id:'],
-  setCommentBoxText: ['commentBoxId:key:CommentBox.id:', 'text:column:CommentBox.text:'],
-  setCommentBoxLeaderShapeKind: [
-    'commentBoxId:key:CommentBox.id:',
-    'leaderShapeKind:column:CommentBox.leaderShapeKind:nonNull',
-  ],
-  setCommentBoxAnchor: [
-    'commentBoxId:key:CommentBox.id:',
-    'anchor:own::',
-    'anchor.date:column:CommentBox.anchorDate:nonNull',
-    'anchor.taskGroupId:column:CommentBox.anchorTaskGroupId:nonNull',
-    'anchor.bandFraction:column:CommentBox.anchorBandFraction:optional',
-    'anchor.taskUid:column:CommentBox.anchorTaskUid:optional',
-    'anchor.taskFigure:column:CommentBox.anchorTaskFigure:optional',
-    'anchor.highlightBoxId:column:CommentBox.anchorHighlightBoxId:optional',
-    'anchor.snapPoint:column:CommentBox.anchorSnapPoint:optional',
-  ],
-  setCommentBoxBodyOffsetPx: ['commentBoxId:key:CommentBox.id:', 'dx:own::', 'dy:own::'],
-  setCommentBoxStrokeColor: ['commentBoxId:key:CommentBox.id:', 'strokeColor:column:CommentBox.strokeColor:'],
-  setCommentBoxStrokeWidthPx: ['commentBoxId:key:CommentBox.id:', 'strokeWidthPx:column:CommentBox.strokeWidthPx:'],
-  setCommentBoxFillColor: ['commentBoxId:key:CommentBox.id:', 'fillColor:column:CommentBox.fillColor:'],
-  setCommentBoxFillTransparencyPercent: [
-    'commentBoxId:key:CommentBox.id:',
-    'fillTransparencyPercent:column:CommentBox.fillTransparencyPercent:',
-  ],
-  setCommentBoxTextColor: ['commentBoxId:key:CommentBox.id:', 'textColor:column:CommentBox.textColor:'],
-  setCommentBoxFontSizePx: ['commentBoxId:key:CommentBox.id:', 'fontSizePx:column:CommentBox.fontSizePx:'],
+  editCommentBox: ['commentBoxId:key:CommentBox.id:', 'set:own::optional', 'clear:own::optional'],
   bringCommentBoxToFront: ['commentBoxId:key:CommentBox.id:'],
   createHighlightBox: [
     'highlightBoxId:column:HighlightBox.id:',
-    'range:own::',
-    'range.start:column:HighlightBox.start:nonNull',
-    'range.finish:column:HighlightBox.finish:nonNull',
-    'range.topTaskGroupId:column:HighlightBox.topTaskGroupId:nonNull',
-    'range.bottomTaskGroupId:column:HighlightBox.bottomTaskGroupId:nonNull',
+    'firstDay:column:HighlightBox.firstDay:',
+    'lastDay:column:HighlightBox.lastDay:',
+    'firstTaskGroupId:column:HighlightBox.firstTaskGroupId:',
+    'lastTaskGroupId:column:HighlightBox.lastTaskGroupId:',
   ],
   deleteHighlightBox: ['highlightBoxId:key:HighlightBox.id:'],
-  setHighlightBoxRange: [
-    'highlightBoxId:key:HighlightBox.id:',
-    'range:own::',
-    'range.start:column:HighlightBox.start:nonNull',
-    'range.finish:column:HighlightBox.finish:nonNull',
-    'range.topTaskGroupId:column:HighlightBox.topTaskGroupId:nonNull',
-    'range.bottomTaskGroupId:column:HighlightBox.bottomTaskGroupId:nonNull',
-  ],
-  setHighlightBoxStrokeColor: ['highlightBoxId:key:HighlightBox.id:', 'strokeColor:column:HighlightBox.strokeColor:'],
-  setHighlightBoxStrokeWidthPx: ['highlightBoxId:key:HighlightBox.id:', 'strokeWidthPx:column:HighlightBox.strokeWidthPx:'],
-  setHighlightBoxFillColor: ['highlightBoxId:key:HighlightBox.id:', 'fillColor:column:HighlightBox.fillColor:'],
-  setHighlightBoxFillTransparencyPercent: [
-    'highlightBoxId:key:HighlightBox.id:',
-    'fillTransparencyPercent:column:HighlightBox.fillTransparencyPercent:',
-  ],
+  editHighlightBox: ['highlightBoxId:key:HighlightBox.id:', 'set:own::optional', 'clear:own::optional'],
   bringHighlightBoxToFront: ['highlightBoxId:key:HighlightBox.id:'],
-  setStackDirection: ['stackDirection:column:stackDirection:'],
-  setVisibilitySetting: ['setting:own::', 'isVisible:own::'],
-  setFontSizeStep: ['fontSizeStep:column:fontSizeStep:'],
-  setThemeMonochrome: ['isThemeMonochrome:column:isThemeMonochrome:'],
-  setZoom: ['zoomX:column:zoomX:', 'zoomY:column:zoomY:'],
-  setScrollPosition: [
-    'scrollDate:column:scrollDate:',
-    'scrollTaskGroupId:column:scrollTaskGroupId:',
-    'scrollDateFraction:column:scrollDateFraction:',
-    'scrollTaskGroupFraction:column:scrollTaskGroupFraction:',
-  ],
-  setTaskGroupPanelWidthPx: ['taskGroupPanelWidthPx:column:taskGroupPanelWidthPx:'],
+  editDocumentSettings: ['set:own::optional', 'clear:own::optional'],
+  editTableWindow: ['tableWindow:own::', 'set:own::optional', 'clear:own::optional'],
   pinTaskGroup: ['taskGroupId:key:TaskGroup.id:'],
   unpinTaskGroup: ['taskGroupId:key:TaskGroup.id:'],
-  fitScheduleToScreen: [
-    'zoomX:column:zoomX:',
-    'zoomY:column:zoomY:',
-    'scrollDate:column:scrollDate:',
-    'scrollTaskGroupId:column:scrollTaskGroupId:',
-    'scrollDateFraction:column:scrollDateFraction:',
-    'scrollTaskGroupFraction:column:scrollTaskGroupFraction:',
-  ],
-  fitScheduleToScreenOnPage: [],
-  resetTaskGroupTreeStates: [],
-  moveTaskGroup: [
-    'taskGroupId:key:TaskGroup.id:',
-    'parentId:column:TaskGroup.parentId:',
-    'order:column:TaskGroup.order:',
-  ],
-  setDisplayScale: ['displayScale:column:displayScale:'],
-  setFitSpan: ['fitSpanStart:column:fitSpanStart:', 'fitSpanFinish:column:fitSpanFinish:'],
-  clearFitSpan: [],
-  setFitSpanFixed: ['isFitSpanFixed:column:isFitSpanFixed:', 'shownStart:own::', 'shownFinish:own::'],
-  setTaskGroupPanelWidthFixed: ['isTaskGroupPanelWidthFixed:column:isTaskGroupPanelWidthFixed:'],
-  setTableView: [
-    'table:own::',
-    'view:own::',
-    'view.visibility:own::',
-    'view.columnFilters:own::',
-    'view.sort:own::',
-  ],
-  setViewTimeZone: ['viewTimeZone:own::'],
-  setDisplayTimeZones: ['displayTimeZones:column:displayTimeZones:'],
-  setTimeOfDayVisible: ['isTimeOfDayVisible:column:isTimeOfDayVisible:'],
-  setTaskGroupTreeState: ['taskGroupId:key:TaskGroup.id:', 'treeState:column:TaskGroup.treeState:'],
-  setTaskGroupEditPermission: ['taskGroupId:key:TaskGroup.id:', 'editPermission:column:TaskGroup.editPermission:'],
-  setLevelZeroTreeState: ['levelZeroTreeState:column:levelZeroTreeState:'],
+  zoomToFit: [],
 } as const
 
 const { commands } = printedCommands()
@@ -291,27 +173,27 @@ const linesOf = (command: PrintedCommand): string[] => [
 ]
 
 interface Entities {
+  readonly ScheduleData: ScheduleData
   readonly Project: Project
   readonly Task: Task
-  readonly Dependency: Dependency
+  readonly PredecessorLink: PredecessorLink
   readonly TaskGroup: TaskGroup
-  readonly TaskGroupMember: TaskGroupMember
   readonly Calendar: Calendar
   readonly WeekDay: WeekDay
   readonly Exception: Exception
   readonly Resource: Resource
   readonly Assignment: Assignment
-  readonly TaskVisual: TaskVisual
+  readonly TaskStyle: TaskStyle
   readonly CommentBox: CommentBox
   readonly HighlightBox: HighlightBox
 }
 
 type Printed = typeof PRINTED_VALUES
-type Kind = DocumentCommand['kind']
-type CommandOf<K> = Extract<DocumentCommand, { readonly kind: K }>
+type Kind = DocumentCommand['type']
+type CommandOf<K> = Extract<DocumentCommand, { readonly type: K }>
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 
-type KeysOf<U> = U extends unknown ? Exclude<keyof U, 'kind'> : never
+type KeysOf<U> = U extends unknown ? Exclude<keyof U, 'type'> : never
 type OptionalKeysOf<U> = U extends unknown
   ? { [P in keyof U]-?: Record<never, never> extends Pick<U, P> ? P : never }[keyof U]
   : never
@@ -326,14 +208,20 @@ type OptionalTopName<L> = L extends `${string}:${string}:${string}:${infer F}`
     : never
   : never
 
+// Why: a beta column may sit below its entity (Task.grs.taskGroupId); an absent value is a missing property, never null.
+type ColumnAt<T, C> = C extends `${infer H}.${infer R}`
+  ? H extends keyof T
+    ? ColumnAt<NonNullable<T[H]>, R>
+    : `no column ${H}`
+  : C extends keyof T
+    ? NonNullable<T[C]>
+    : `no column ${C & string}`
 type ColumnType<W> = W extends `${infer E}.${infer C}`
   ? E extends keyof Entities
-    ? C extends keyof Entities[E]
-      ? Entities[E][C]
-      : `no column ${C}`
+    ? ColumnAt<Entities[E], C>
     : `no entity ${E}`
   : W extends keyof DocumentSettings
-    ? DocumentSettings[W]
+    ? NonNullable<DocumentSettings[W]>
     : `no setting ${W & string}`
 type Wanted<W, F> = F extends `${string}many${string}`
   ? readonly (F extends `${string}nonNull${string}` ? NonNullable<ColumnType<W>> : ColumnType<W>)[]
@@ -361,7 +249,7 @@ type ColumnMismatchOf<K, L> = L extends `${infer N}:${infer R}:${infer W}:${infe
 type ColumnMismatch = { [K in keyof Printed]: ColumnMismatchOf<K, Printed[K][number]> }[keyof Printed]
 
 describe('the constant these type checks read is table T-108 as printed', () => {
-  it('it names the 93 commands of the table, in its order', () => {
+  it('it names the 49 commands of the table, in its order', () => {
     expect(Object.keys(PRINTED_VALUES)).toEqual(commands.map((command) => command.name))
   })
 
@@ -370,7 +258,7 @@ describe('the constant these type checks read is table T-108 as printed', () => 
   })
 })
 
-describe('DocumentCommand is the union of the 93 commands of table T-108', () => {
+describe('DocumentCommand is the union of the 49 commands of table T-108', () => {
   it('the kinds are exactly the printed command names', () => {
     expectTypeOf<Kind>().toEqualTypeOf<keyof Printed>()
   })
@@ -385,22 +273,24 @@ describe('DocumentCommand is the union of the 93 commands of table T-108', () =>
   })
 
   it('the shapes are exported under the names the table gives, as the commands carry them', () => {
-    expectTypeOf<AnnotationAnchor>().toEqualTypeOf<FieldOf<CommandOf<'createCommentBox'>, 'anchor'>>()
-    expectTypeOf<HighlightRange>().toEqualTypeOf<FieldOf<CommandOf<'createHighlightBox'>, 'range'>>()
-    expectTypeOf<PasteLanding>().toEqualTypeOf<FieldOf<CommandOf<'pasteTasks'>, 'landing'>>()
-    expectTypeOf<PlanActualPlacement>().toEqualTypeOf<FieldOf<CommandOf<'setTaskProgressStatus'>, 'place'>>()
-    expectTypeOf<ProjectProfileFields>().toEqualTypeOf<FieldOf<CommandOf<'setProjectProfile'>, 'fields'>>()
-    expectTypeOf<TableView>().toEqualTypeOf<FieldOf<CommandOf<'setTableView'>, 'view'>>()
-    expectTypeOf<RememberedActual | null>().toEqualTypeOf<FieldOf<CommandOf<'cycleTaskPlanActualState'>, 'removedActual'>>()
-    expectTypeOf<keyof WorkingDayLag>().toEqualTypeOf<'lagWorkingDays'>()
-    expectTypeOf<keyof TypedLag>().toEqualTypeOf<'lagMinutes' | 'lagUnit'>()
+    expectTypeOf<AnnotationAnchor>().toEqualTypeOf<FieldOf<CommandOf<'createCommentBox'>, 'leaderTarget'>>()
+    expectTypeOf<AnnotationAnchor>().toEqualTypeOf<LeaderTarget>()
+    expectTypeOf<HighlightRange>().toEqualTypeOf<Pick<CommandOf<'createHighlightBox'>, keyof HighlightRange>>()
+    expectTypeOf<PasteLanding>().toEqualTypeOf<FieldOf<CommandOf<'pasteTasks'>, 'placement'>>()
+    expectTypeOf<ProgressStatusPlacement>().toEqualTypeOf<Omit<CommandOf<'setTaskProgressStatus'>, 'type' | 'taskUid'>>()
+    expectTypeOf<ProjectProfileFields>().toEqualTypeOf<FieldOf<CommandOf<'editProject'>, 'set'>>()
+    expectTypeOf<TableWindow>().toEqualTypeOf<FieldOf<CommandOf<'editTableWindow'>, 'set'>>()
+    expectTypeOf<RememberedActual>().toEqualTypeOf<FieldOf<CommandOf<'cycleTaskProgressStatus'>, 'removedActual'>>()
+    expectTypeOf<Lag>().toEqualTypeOf<FieldOf<CommandOf<'setDependencyLag'>, 'lag'>>()
+    expectTypeOf<keyof Extract<Lag, { type: 'workingDays' }>>().toEqualTypeOf<'type' | 'workingDays'>()
+    expectTypeOf<keyof Extract<Lag, { type: 'duration' }>>().toEqualTypeOf<'type' | 'minutes' | 'displayUnit'>()
   })
 
   it('the two lag shapes are the ones the table prints for CM-38', () => {
-    const lag = commands.find((command) => command.id === 'CM-38')
-    expect(lag?.choice?.shapes.map((shape) => [shape.name, shape.fields.map((field) => field.name)])).toEqual([
-      ['WorkingDayLag', ['lagWorkingDays']],
-      ['TypedLag', ['lagMinutes', 'lagUnit']],
+    const lag = commands.find((command) => command.id === 'CM-38')?.values.find((value) => value.name === 'lag')
+    expect(lag?.variants.map((variant) => [variant.tag, variant.fields.map((field) => field.name)])).toEqual([
+      ['workingDays', ['workingDays']],
+      ['duration', ['minutes', 'displayUnit']],
     ])
   })
 
@@ -418,15 +308,15 @@ describe('CM-76: the union holds it as not implemented, and a write of it is ref
 
   it('UnimplementedDocumentCommand is CM-76 setTaskGroupEditPermission, the one row the table marks as not implemented', () => {
     expectTypeOf<UnimplementedDocumentCommand['kind']>().toEqualTypeOf<'setTaskGroupEditPermission'>()
-    expect(commands.filter(isUnimplemented).map((command) => command.name)).toEqual(['setTaskGroupEditPermission'])
+    expect(commands.filter(isUnimplemented).map((command) => command.name)).toEqual(['editTaskGroup'])
   })
 
   it('editing the document with it refuses under table T-108 and leaves the document as it was', () => {
     const document = taskGroupDocument([{ id: GROUP, parentId: null }]) as unknown as Document
-    const command: DocumentCommand = { kind: 'setTaskGroupEditPermission', taskGroupId: GROUP, editPermission: null }
+    const command: DocumentCommand = { type: 'editTaskGroup', taskGroupId: GROUP, set: { allowedEditorGroupName: 'editors' } }
     const result = editDocument(document, command, LIMITS, 'row')
-    expect(JSON.stringify(result)).toContain('T-108')
-    expect(JSON.stringify(result)).toContain('setTaskGroupEditPermission')
-    expect(document.schedule.taskGroups[0]?.editPermission ?? null).toBeNull()
+    expect(JSON.stringify(result)).toContain('CM-107')
+    expect(JSON.stringify(result)).toContain('notImplemented')
+    expect(document.scheduleData.taskGroups?.[0]?.allowedEditorGroupName).toBeUndefined()
   })
 })

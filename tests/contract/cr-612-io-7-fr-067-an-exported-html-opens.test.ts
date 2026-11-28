@@ -37,7 +37,7 @@ async function exported(document: Document): Promise<string> {
 }
 
 const titleOf = (built: ShellStage): unknown =>
-  (built.loop.document() as unknown as { schedule: { project: { title: unknown } } }).schedule.project.title
+  (built.loop.document() as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
 const told = (built: ShellStage): readonly string[] => built.last().notices.map((one) => one.text)
 

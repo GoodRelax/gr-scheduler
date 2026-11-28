@@ -61,7 +61,8 @@ const SETTINGS = ((): DocumentSettings => {
   const heads = new Set(Object.keys(SETTINGS_DEFAULTS).map((key) => key.split('.')[0] as string))
   const built: Record<string, unknown> = {}
   for (const head of heads) built[head] = settingDefaultOf(head)
-  built['displayScale'] = DEFAULT_DISPLAY_SCALE
+  // Why: the beta key is a ratio, the spec row still states the percent (RN-025).
+  built['displayScaleRatio'] = DEFAULT_DISPLAY_SCALE / 100
   return built as unknown as DocumentSettings
 })()
 
@@ -92,7 +93,7 @@ const READINGS: ScreenViewReadings = {
 
 describe('T-109 (MUST): the App Header shows its entrances in the table order, groups as blocks (DFC-1653)', () => {
   const document = templateDocument()
-  const shown = appHeaderItemsFromDocument(document.schedule, SETTINGS, SESSION, READINGS).commands.map((one) => one.icon)
+  const shown = appHeaderItemsFromDocument(document.scheduleData, SETTINGS, SESSION, READINGS).commands.map((one) => one.icon)
   const expected = orderedByTheRule('App Header')
 
   it('the table holds entrances for the App Header to walk', () => {
@@ -110,7 +111,7 @@ describe('T-109 (MUST): the App Header shows its entrances in the table order, g
 
 describe('T-109 (MUST): the Command Palette shows its entrances in the same rule\'s order', () => {
   const document = templateDocument()
-  const palette = commandPaletteFromSession(SESSION, SETTINGS, emptySelection(), READINGS, document.schedule)
+  const palette = commandPaletteFromSession(SESSION, SETTINGS, emptySelection(), READINGS, document.scheduleData)
   const shown = (palette?.groups ?? []).flatMap((group) => group.commands.map((one) => one.icon))
   const expected = orderedByTheRule('Command Palette')
 

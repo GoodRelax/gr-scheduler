@@ -25,8 +25,8 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   geometryFromLayout,
@@ -166,16 +166,9 @@ const CM_54_ROW = '| CM-54 | `HighlightBox` | `setHighlightBoxRange` |'
 const CM_50_ROW = '| CM-50 | `CommentBox` | `setCommentBoxAnchor` |'
 const CM_51_ROW = '| CM-51 | `CommentBox` | `setCommentBoxBodyOffsetPx` |'
 
-const CM_54_COLUMNS = ['start', 'finish', 'topTaskGroupId', 'bottomTaskGroupId'] as const
-const CM_50_COLUMNS = [
-  'anchorDate',
-  'anchorTaskGroupId',
-  'anchorBandFraction',
-  'anchorTaskUid',
-  'anchorTaskFigure',
-  'anchorHighlightBoxId',
-  'anchorSnapPoint',
-] as const
+// Why: the beta carriers of CM-54, CM-50 and CM-51 write these keys (editHighlightBox, editCommentBox; RN-136, RN-137, RN-152).
+const CM_54_COLUMNS = ['firstDay', 'lastDay', 'firstTaskGroupId', 'lastTaskGroupId'] as const
+const CM_50_COLUMNS = ['leaderTarget'] as const
 const CM_51_COLUMNS = ['bodyOffsetPx'] as const
 
 const t206Default = (specTableRowId: string): string => {
@@ -237,18 +230,17 @@ const HIGHLIGHT_ID = '3b000000-0000-4000-8000-000000000001'
 const COMMENT_ID = '3c000000-0000-4000-8000-000000000001'
 
 const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
+// Why: a highlight box holds days (AT-117, AT-118; MAPPING R6), the date part of the alpha date-time.
+const dayOnly = (d: number): string => day(d).slice(0, 10)
 
 const PX_PER_DAY_AT_1X = 20 / DEFAULT_DISPLAY_RATIO
 const TRAVEL_DAYS = 3
 
 const group = (id: string, order: number, part: Record<string, unknown> = {}): Record<string, unknown> => ({
   id,
-  parentId: null,
   name: `task group ${id.slice(-2)}`,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
   ...part,
 })
 
@@ -257,22 +249,23 @@ const FLAT_TASK_GROUPS = [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_D
 const FOLDED_TASK_GROUPS = [
   group(TASK_GROUP_A, 0),
   group(TASK_GROUP_B, 1),
-  group(TASK_GROUP_C, 2, { treeState: 'collapsed' }),
-  group(TASK_GROUP_C1, 0, { parentId: TASK_GROUP_C }),
-  group(TASK_GROUP_C2, 1, { parentId: TASK_GROUP_C }),
+  // Why: the alpha C collapsed is each child of C hidden until a zoom in (JDG-3662, MAPPING TaskGroup/treeState).
+  group(TASK_GROUP_C, 2),
+  group(TASK_GROUP_C1, 0, { parentTaskGroupId: TASK_GROUP_C, showMode: 'hiddenUntilZoomIn' }),
+  group(TASK_GROUP_C2, 1, { parentTaskGroupId: TASK_GROUP_C, showMode: 'hiddenUntilZoomIn' }),
   group(TASK_GROUP_D, 3),
   group(TASK_GROUP_E, 4),
   group(TASK_GROUP_F, 5),
 ]
 
 interface HighlightRange {
-  readonly start: string
-  readonly finish: string
-  readonly topTaskGroupId: string
-  readonly bottomTaskGroupId: string
+  readonly firstDay: string
+  readonly lastDay: string
+  readonly firstTaskGroupId: string
+  readonly lastTaskGroupId: string
 }
 
-const DEFAULT_RANGE: HighlightRange = { start: day(6), finish: day(16), topTaskGroupId: TASK_GROUP_B, bottomTaskGroupId: TASK_GROUP_D }
+const DEFAULT_RANGE: HighlightRange = { firstDay: dayOnly(6), lastDay: dayOnly(16), firstTaskGroupId: TASK_GROUP_B, lastTaskGroupId: TASK_GROUP_D }
 
 interface Fixture {
   readonly taskGroups?: readonly Record<string, unknown>[]
@@ -282,57 +275,57 @@ interface Fixture {
 
 function fixtureDocument(fixture: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const scheduleData = template['scheduleData'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100 },
-      calendars: schedule['calendars'],
-      tasks: [],
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...(template['documentSettings'] as Record<string, unknown>),
+      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at:
+      // the alpha zoomX PX_PER_DAY_AT_1X / S-1 at the S-75 day of zoomX 1 (JDG-3292).
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      ...(fixture.pinned === undefined || fixture.pinned.length === 0 ? {} : { pinnedTaskGroupIds: [...fixture.pinned] }),
+    },
+    scheduleData: {
+      scheduleDataTimeZone: scheduleData['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: scheduleData['project'],
+      calendars: scheduleData['calendars'],
       taskGroups: structuredClone(fixture.taskGroups ?? FLAT_TASK_GROUPS),
-      taskGroupMembers: [],
-      taskVisuals: [],
+      // Why: the alpha null band fraction is the band center (LF-15), a 50 percent offset; the alpha null colors are the
+      // theme colors the beta writes out (MAPPING R7 and the CommentBox / HighlightBox rows).
       commentBoxes: [
         {
           id: COMMENT_ID,
-          leaderShapeKind: 'polyline',
           text: 'Note',
-          anchorDate: day(22),
-          anchorTaskGroupId: TASK_GROUP_F,
-          anchorBandFraction: null,
-          anchorTaskUid: null,
-          anchorTaskFigure: null,
-          anchorHighlightBoxId: null,
-          anchorSnapPoint: null,
+          style: {
+            fill: { color: { type: 'theme' }, opacityPercent: 100 },
+            stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+            font: { color: { type: 'theme' }, sizePx: 10 },
+          },
+          leaderTarget: { type: 'freePoint', dateTime: day(22), taskGroupId: TASK_GROUP_F, taskGroupTopOffsetPercent: 50 },
           bodyOffsetPx: { dx: 60, dy: -60 },
         },
       ],
       highlightBoxes: [
         {
           id: HIGHLIGHT_ID,
+          style: {
+            fill: { color: { type: 'theme' }, opacityPercent: 50 },
+            stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+          },
           ...(fixture.range ?? DEFAULT_RANGE),
-          strokeColor: null,
-          cornerRadiusPx: null,
         },
       ],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
-      pinnedTaskGroupIds: [...(fixture.pinned ?? [])],
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -442,7 +435,7 @@ const drawnTaskGroup = (loop: FrameLoop, taskGroupId: string): TaskGroupPlacemen
 const taskGroupsApart = (loop: FrameLoop, from: string, to: string): number => drawnTaskGroup(loop, to).y - drawnTaskGroup(loop, from).y
 
 const storedOf = (loop: FrameLoop, list: 'highlightBoxes' | 'commentBoxes', id: string): Record<string, unknown> => {
-  const boxes = (loop.document().schedule as unknown as Record<string, readonly Record<string, unknown>[]>)[list]
+  const boxes = (loop.document().scheduleData as unknown as Record<string, readonly Record<string, unknown>[]>)[list]
   const found = boxes?.find((one) => one['id'] === id)
   if (found === undefined) throw new Error(`the document has no ${list} entry ${id}`)
   return structuredClone(found)
@@ -469,7 +462,7 @@ const expectRange = (loop: FrameLoop, expected: { start: number; end: number; to
   const after = storedRange(loop)
   const dayZero = serialDay(day(1)) - 1
   expect(
-    `${serialDay(after['start']) - dayZero}..${serialDay(after['finish']) - dayZero} ${taskGroupLetter(after['topTaskGroupId'])}..${taskGroupLetter(after['bottomTaskGroupId'])}`,
+    `${serialDay(after['firstDay']) - dayZero}..${serialDay(after['lastDay']) - dayZero} ${taskGroupLetter(after['firstTaskGroupId'])}..${taskGroupLetter(after['lastTaskGroupId'])}`,
     what,
   ).toBe(`${expected.start}..${expected.end} ${taskGroupLetter(expected.top)}..${taskGroupLetter(expected.bottom)}`)
 }
@@ -484,15 +477,15 @@ interface Corner {
   readonly name: CornerName
   readonly at: (box: ScreenRect) => Point
   readonly inward: Point
-  readonly dateColumn: 'start' | 'finish'
+  readonly dateColumn: 'firstDay' | 'lastDay'
   readonly oppositeColumns: readonly string[]
 }
 
 const CORNERS: readonly Corner[] = [
-  { name: 'top-left', at: (b) => ({ x: b.x, y: b.y }), inward: { x: 1, y: 1 }, dateColumn: 'start', oppositeColumns: ['finish', 'bottomTaskGroupId'] },
-  { name: 'top-right', at: (b) => ({ x: b.x + b.width, y: b.y }), inward: { x: -1, y: 1 }, dateColumn: 'finish', oppositeColumns: ['start', 'bottomTaskGroupId'] },
-  { name: 'bottom-left', at: (b) => ({ x: b.x, y: b.y + b.height }), inward: { x: 1, y: -1 }, dateColumn: 'start', oppositeColumns: ['finish', 'topTaskGroupId'] },
-  { name: 'bottom-right', at: (b) => ({ x: b.x + b.width, y: b.y + b.height }), inward: { x: -1, y: -1 }, dateColumn: 'finish', oppositeColumns: ['start', 'topTaskGroupId'] },
+  { name: 'top-left', at: (b) => ({ x: b.x, y: b.y }), inward: { x: 1, y: 1 }, dateColumn: 'firstDay', oppositeColumns: ['lastDay', 'lastTaskGroupId'] },
+  { name: 'top-right', at: (b) => ({ x: b.x + b.width, y: b.y }), inward: { x: -1, y: 1 }, dateColumn: 'lastDay', oppositeColumns: ['firstDay', 'lastTaskGroupId'] },
+  { name: 'bottom-left', at: (b) => ({ x: b.x, y: b.y + b.height }), inward: { x: 1, y: -1 }, dateColumn: 'firstDay', oppositeColumns: ['lastDay', 'firstTaskGroupId'] },
+  { name: 'bottom-right', at: (b) => ({ x: b.x + b.width, y: b.y + b.height }), inward: { x: -1, y: -1 }, dateColumn: 'lastDay', oppositeColumns: ['firstDay', 'firstTaskGroupId'] },
 ]
 
 const cornerNamed = (name: CornerName): Corner => CORNERS.find((one) => one.name === name)!
@@ -528,7 +521,7 @@ const bandBottom = (loop: FrameLoop, taskGroupId: string): number => {
   return taskGroup.y + taskGroup.height
 }
 
-const START_OF = (range: HighlightRange): number => Number(range.start.slice(8, 10))
+const START_OF = (range: HighlightRange): number => Number(range.firstDay.slice(8, 10))
 
 function expectCornerResize(built: Stage, corner: Corner, press: Point): void {
   const before = storedOf(built.loop, 'highlightBoxes', HIGHLIGHT_ID)
@@ -554,12 +547,12 @@ function expectBodyMove(built: Stage, press: Point, what: string): void {
   for (const column of changedColumns(before, after)) {
     expect(CM_54_COLUMNS as readonly string[], `${what}: ${column} is not a column CM-54 writes`).toContain(column)
   }
-  expect(serialDay(after['start']), `${what}: start did not move`).toBeGreaterThan(serialDay(before['start']))
-  expect(serialDay(after['finish']) - serialDay(after['start']), `${what}: the span changed`).toBe(
-    serialDay(before['finish']) - serialDay(before['start']),
+  expect(serialDay(after['firstDay']), `${what}: firstDay did not move`).toBeGreaterThan(serialDay(before['firstDay']))
+  expect(serialDay(after['lastDay']) - serialDay(after['firstDay']), `${what}: the span changed`).toBe(
+    serialDay(before['lastDay']) - serialDay(before['firstDay']),
   )
-  expect(after['topTaskGroupId'], `${what}: topTaskGroupId moved`).toEqual(before['topTaskGroupId'])
-  expect(after['bottomTaskGroupId'], `${what}: bottomTaskGroupId moved`).toEqual(before['bottomTaskGroupId'])
+  expect(after['firstTaskGroupId'], `${what}: firstTaskGroupId moved`).toEqual(before['firstTaskGroupId'])
+  expect(after['lastTaskGroupId'], `${what}: lastTaskGroupId moved`).toEqual(before['lastTaskGroupId'])
 }
 
 // Why: the inside of a highlight box holds no grab margin since CR-430, so a
@@ -573,7 +566,7 @@ function expectInsidePassesThrough(built: Stage, press: Point, what: string): vo
 
 const drawnWidth = (range: HighlightRange): { readonly box: ScreenRect; readonly pxPerDay: number } => {
   const document = fixtureDocument({ range })
-  const schedule = document.schedule as Schedule
+  const schedule = document.scheduleData as ScheduleData
   const settings = document.documentSettings as DocumentSettings
   const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
@@ -686,7 +679,7 @@ describe('DFC-568 premises: the clauses and the fixture still read this way', ()
   })
 
   it('the folded fixture hides C1 and C2 from the screen, and the pinned fixture draws F above A', () => {
-    const folded = stage({ taskGroups: FOLDED_TASK_GROUPS, range: { ...DEFAULT_RANGE, topTaskGroupId: TASK_GROUP_A, bottomTaskGroupId: TASK_GROUP_B } })
+    const folded = stage({ taskGroups: FOLDED_TASK_GROUPS, range: { ...DEFAULT_RANGE, firstTaskGroupId: TASK_GROUP_A, lastTaskGroupId: TASK_GROUP_B } })
     const drawnIds = frameOf(folded.loop).layout.taskGroups.map((one) => one.taskGroupId)
     expect(drawnIds).not.toContain(TASK_GROUP_C1)
     expect(drawnIds).not.toContain(TASK_GROUP_C2)
@@ -789,7 +782,7 @@ describe('DFC-568 T-246 HB-2: a corner dragged past its opposite is swapped, not
     const ppd = pxPerDay(built.loop)
     dragTo(built, justInside(built.loop, 'bottom-right'), -(16 - 6 + 5) * ppd, -taskGroupsApart(built.loop, TASK_GROUP_A, TASK_GROUP_D))
     const after = storedRange(built.loop)
-    expect(serialDay(after['start'])).toBeLessThanOrEqual(serialDay(after['finish']))
+    expect(serialDay(after['firstDay'])).toBeLessThanOrEqual(serialDay(after['lastDay']))
     expectRange(built.loop, { start: 2, end: 6, top: TASK_GROUP_B, bottom: TASK_GROUP_B }, 'HB-2 both axes')
   })
 
@@ -811,7 +804,7 @@ describe('DFC-568 T-246 HB-3: the body moves vertically by drawn task groups', (
   })
 
   it(`${HB_3_FOLDED} -- two drawn task groups down across a folded group lands on C and D`, () => {
-    const built = stage({ taskGroups: FOLDED_TASK_GROUPS, range: { ...DEFAULT_RANGE, topTaskGroupId: TASK_GROUP_A, bottomTaskGroupId: TASK_GROUP_B } })
+    const built = stage({ taskGroups: FOLDED_TASK_GROUPS, range: { ...DEFAULT_RANGE, firstTaskGroupId: TASK_GROUP_A, lastTaskGroupId: TASK_GROUP_B } })
     const inTaskGroupB = drawnTaskGroup(built.loop, TASK_GROUP_B)
     const box = highlightRect(built.loop)
     dragTo(built, onTheLeftFrame(box, inTaskGroupB.y + inTaskGroupB.height / 2), 0, taskGroupsApart(built.loop, TASK_GROUP_B, TASK_GROUP_D))
@@ -942,7 +935,7 @@ describe('DFC-568 T-246 HB-5: a corner moved vertically takes the task group gap
 })
 
 describe('DFC-568 T-246 HB-6: a corner reaching or passing the opposite edge is read as the opposite corner', () => {
-  const EXAMPLE_RANGE: HighlightRange = { ...DEFAULT_RANGE, start: day(5), finish: day(7) }
+  const EXAMPLE_RANGE: HighlightRange = { ...DEFAULT_RANGE, firstDay: dayOnly(5), lastDay: dayOnly(7) }
 
   for (const [boundaryDay, start, end] of [[9, 5, 8], [8, 5, 7], [6, 5, 5], [5, 5, 5], [4, 4, 5], [3, 3, 5]] as const) {
     it(`${HB_6_EXAMPLE} -- the right corner released at the left boundary of day ${boundaryDay} gives ${start}..${end}`, () => {
@@ -991,15 +984,15 @@ describe('DFC-568 T-246 HB-6: a corner reaching or passing the opposite edge is 
 
 describe('DFC-568 FR-019: the box is drawn by whole day columns', () => {
   it(`${FR_019_WIDTH} -- start equal to finish is one day wide`, () => {
-    const drawn = drawnWidth({ ...DEFAULT_RANGE, start: day(10), finish: day(10) })
+    const drawn = drawnWidth({ ...DEFAULT_RANGE, firstDay: dayOnly(10), lastDay: dayOnly(10) })
     expect(drawn.pxPerDay).toBeGreaterThan(0)
     expect(Math.abs(drawn.box.width - drawn.pxPerDay)).toBeLessThanOrEqual(WIDTH_SLACK)
   })
 
   it(`${FR_019_WIDTH} -- one day apart is two days wide and starts at the same column`, () => {
-    const single = drawnWidth({ ...DEFAULT_RANGE, start: day(10), finish: day(10) })
-    const pair = drawnWidth({ ...DEFAULT_RANGE, start: day(10), finish: day(11) })
-    const next = drawnWidth({ ...DEFAULT_RANGE, start: day(11), finish: day(11) })
+    const single = drawnWidth({ ...DEFAULT_RANGE, firstDay: dayOnly(10), lastDay: dayOnly(10) })
+    const pair = drawnWidth({ ...DEFAULT_RANGE, firstDay: dayOnly(10), lastDay: dayOnly(11) })
+    const next = drawnWidth({ ...DEFAULT_RANGE, firstDay: dayOnly(11), lastDay: dayOnly(11) })
     expect(Math.abs(pair.box.width - 2 * pair.pxPerDay)).toBeLessThanOrEqual(WIDTH_SLACK)
     expect(Math.abs(pair.box.x - single.box.x)).toBeLessThanOrEqual(WIDTH_SLACK)
     expect(Math.abs(next.box.x - single.box.x - single.pxPerDay)).toBeLessThanOrEqual(WIDTH_SLACK)
@@ -1068,7 +1061,8 @@ const bandCenter = (loop: FrameLoop, taskGroupId: string): number => {
 const expectAnchor = (loop: FrameLoop, expected: { day: number; row: string }, what: string): void => {
   const stored = storedOf(loop, 'commentBoxes', COMMENT_ID)
   const dayZero = serialDay(day(1)) - 1
-  expect(`${serialDay(stored['anchorDate']) - dayZero} ${taskGroupLetter(stored['anchorTaskGroupId'])}`, what).toBe(
+  const target = stored['leaderTarget'] as Record<string, unknown>
+  expect(`${serialDay(target['dateTime']) - dayZero} ${taskGroupLetter(target['taskGroupId'])}`, what).toBe(
     `${expected.day} ${taskGroupLetter(expected.row)}`,
   )
 }
@@ -1127,9 +1121,9 @@ function createdAnchorAt(built: Stage, at: Point): Record<string, unknown> {
   const answer: TranslatedInput = commandFromInput(pointer('up', at), { ...base, pressed })
   const action = answer.action
   const writes = action !== null && action.kind === 'changeDocument' ? action.writes.flat() : []
-  const created = writes.filter((one) => one.kind === 'createCommentBox')
+  const created = writes.filter((one) => one.type === 'createCommentBox')
   expect(created, `AR-5 at (${at.x}, ${at.y}) created ${created.length} comment boxes`).toHaveLength(1)
-  return (created[0] as unknown as Record<string, unknown>)['anchor'] as Record<string, unknown>
+  return (created[0] as unknown as Record<string, unknown>)['leaderTarget'] as Record<string, unknown>
 }
 
 describe('DFC-568 JDG-72 premises: the anchor clauses read verbatim', () => {
@@ -1286,12 +1280,12 @@ describe('DFC-568 JDG-72: placing and moving read the same place for the same po
       const created = createdAnchorAt(placed, at)
       const moving = stage()
       moveAnchor(moving, DEAD_ON, at)
-      const stored = storedOf(moving.loop, 'commentBoxes', COMMENT_ID)
+      const stored = storedOf(moving.loop, 'commentBoxes', COMMENT_ID)['leaderTarget'] as Record<string, unknown>
       // Step: the created anchor and the moved anchor name the same day and task group
-      expect(`${String(created['date']).slice(0, 10)} ${taskGroupLetter(created['taskGroupId'])}`).toBe(
-        `${String(stored['anchorDate']).slice(0, 10)} ${taskGroupLetter(stored['anchorTaskGroupId'])}`,
+      expect(`${String(created['dateTime']).slice(0, 10)} ${taskGroupLetter(created['taskGroupId'])}`).toBe(
+        `${String(stored['dateTime']).slice(0, 10)} ${taskGroupLetter(stored['taskGroupId'])}`,
       )
-      expect(String(stored['anchorDate']).slice(0, 10)).toBe(day(25).slice(0, 10))
+      expect(String(stored['dateTime']).slice(0, 10)).toBe(day(25).slice(0, 10))
     })
   }
 })

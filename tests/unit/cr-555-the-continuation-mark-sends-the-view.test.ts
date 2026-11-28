@@ -12,14 +12,14 @@ import {
   type TranslatedInput,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { commandFromGrab } from '../../src/adapter/input-command-translator/item-grab'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { bare, specTable } from '../contract/spec-table'
+import { specTable } from '../contract/spec-table'
 
 const cellOf = (table: string, id: string, column: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -33,12 +33,6 @@ const numberIn = (cell: string): number => {
   const found = cell.replace(/`/g, '').match(/-?\d+(?:\.\d+)?/)
   if (found === null) throw new Error(`no number in ${cell}`)
   return Number(found[0])
-}
-
-const commandKindOf = (commandRow: string): string => {
-  const named = bare(cellOf('T-108', commandRow, '確定名'))
-  if (named === '') throw new Error(`table T-108 row ${commandRow} names no command`)
-  return named
 }
 
 const EL_10 = cellOf('T-303', 'EL-10', '規則')
@@ -84,8 +78,10 @@ const S_53 = numberIn(cellOf('T-201', 'S-53', '既定値'))
 const S_54 = numberIn(cellOf('T-201', 'S-54', '既定値'))
 const S_55 = numberIn(cellOf('T-201', 'S-55', '既定値'))
 
-const SET_ZOOM = commandKindOf('CM-65')
-const SET_SCROLL = commandKindOf('CM-66')
+// Why: CM-65 (setZoom) and CM-66 (setScrollPosition) are folded into editDocumentSettings (commands-map.md,
+// JDG-3267/JDG-3268): a zoom write sets dayWidthPx and verticalZoom, a scroll write sets scrollPosition.
+const SET_ZOOM = 'zoom'
+const SET_SCROLL = 'scroll'
 
 type Loose = Record<string, unknown>
 type Settings = Parameters<typeof layoutFromSchedule>[1]
@@ -129,34 +125,13 @@ const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400
 const HOME = iso(-7)
 const FAR = 400
 
+// Why: the beta Task (CR-851) holds no null and no empty list; its group and style sit in grs (set by scheduleOf).
 const taskOf = (uid: number, start: number, days: number, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
   start: iso(start),
   finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
 type GroupSpec = readonly [string, string | null]
@@ -178,43 +153,57 @@ interface Scene {
 
 const scheduleOf = (spec: SceneSpec): Schedule =>
   ({
-    project: { ...structuredClone(TEMPLATE.schedule.project), calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
-    tasks: spec.tasks.map(([task]) => task),
-    taskGroups: spec.groups.map(([id, parentId], order) => ({
-      id,
-      parentId,
-      order,
-      minHeightPx: null,
-      name: id,
-      derivedFromTaskUid: null,
-      treeState: 'auto',
-      editPermission: null,
-      color: null,
+    scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+    project: projectWithout(['calendarUid', 'statusDate', 'title']),
+    tasks: spec.tasks.map(([task, taskGroupId], siblingIndex) => ({
+      ...task,
+      siblingIndex,
+      grs: { style: blankTaskStyle(false), taskGroupId },
     })),
-    taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-    taskVisuals: spec.tasks.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-    taskOrigins: [],
-    baselineTasks: [],
+    taskGroups: spec.groups.map(([id, parentId], siblingIndex) => ({
+      id,
+      ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+      siblingIndex,
+      name: id,
+      showMode: 'automatic',
+    })),
   }) as unknown as Schedule
 
+const projectWithout = (keys: readonly string[]): Loose =>
+  Object.fromEntries(Object.entries(structuredClone(TEMPLATE.scheduleData.project) as Loose).filter(([key]) => !keys.includes(key)))
+
+// Why: a beta scroll position names a day and a task group both or neither (S-630, S-631); a scene that stored a
+// day alone stores it with the first unpinned task group at offset 0, the group already at the top of the picture.
+const placeAt = (leftEdgeDay: string, topEdgeTaskGroupId: string): Loose => ({
+  type: 'fixed',
+  leftEdgeDay,
+  leftEdgeDayOffsetPercent: 0,
+  topEdgeTaskGroupId,
+  topEdgeTaskGroupOffsetPercent: 0,
+})
+
+const firstUnpinnedOf = (spec: SceneSpec): string => {
+  const pinned = (spec.settings?.['pinnedTaskGroupIds'] ?? []) as readonly string[]
+  return spec.groups.map(([id]) => id).find((id) => !pinned.includes(id)) ?? spec.groups[0]![0]
+}
+
 const sceneOf = (spec: SceneSpec, override: Loose = {}): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: HOME, zoomX: 1, ...spec.settings, ...override }
+  const settings: Loose = {
+    ...structuredClone(TEMPLATE.documentSettings),
+    scrollPosition: placeAt(HOME, firstUnpinnedOf(spec)),
+    ...spec.settings,
+    ...override,
+  }
   const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule, settings as unknown as Settings, regions)
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, emptySelection(), null)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule,
-    documentSettings: settings,
+    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
+    documentSettings: settings,
+    scheduleData: schedule,
   }
   const context = {
     document,
@@ -293,19 +282,44 @@ const writesOf = (out: TranslatedInput): readonly Loose[] => {
   return (action.writes ?? []).flat()
 }
 
-const onlyOf = (writes: readonly Loose[], kind: string): Loose | undefined => {
-  const found = writes.filter((one) => one['kind'] === kind)
-  expect(found.length, `at most one ${kind} is written`).toBeLessThanOrEqual(1)
-  return found[0]
+// Why: the alpha CM-65 / CM-66 a write stands for, read off the keys its editDocumentSettings sets.
+const kindOf = (write: Loose): unknown => {
+  if (write['type'] !== 'editDocumentSettings') return write['type']
+  const set = (write['set'] ?? {}) as Loose
+  if ('scrollPosition' in set) return SET_SCROLL
+  if ('dayWidthPx' in set || 'verticalZoom' in set) return SET_ZOOM
+  return write['type']
 }
+
+const onlyOf = (writes: readonly Loose[], kind: string): Loose | undefined => {
+  const found = writes.filter((one) => kindOf(one) === kind)
+  expect(found.length, `at most one ${kind} is written`).toBeLessThanOrEqual(1)
+  const set = found[0]?.['set'] as Loose | undefined
+  return set === undefined ? undefined : viewOf(set)
+}
+
+// Why: the alpha names the cases read (zoomX, zoomY, scrollDate, scrollDateFraction, scrollTaskGroupId,
+// scrollTaskGroupFraction), read off the beta settings (dayWidthPx, verticalZoom, scrollPosition; renames.tsv).
+const viewOf = (settings: Loose): Loose => {
+  const zoom = (settings['verticalZoom'] ?? {}) as Loose
+  const place = (settings['scrollPosition'] ?? {}) as Loose
+  const fixed = place['type'] === 'fixed'
+  return {
+    zoomX: settings['dayWidthPx'],
+    zoomY: zoom['ratio'],
+    scrollDate: fixed ? place['leftEdgeDay'] : null,
+    scrollDateFraction: fixed ? (place['leftEdgeDayOffsetPercent'] as number) / 100 : 0,
+    scrollTaskGroupId: fixed ? place['topEdgeTaskGroupId'] : null,
+    scrollTaskGroupFraction: fixed ? (place['topEdgeTaskGroupOffsetPercent'] as number) / 100 : 0,
+  }
+}
+
+const heldOf = (scene: Scene): Loose => viewOf(scene.settings)
 
 // Why: the settings the view would hold after the writes, laid out again to see where the far end lands.
 const sceneAfter = (scene: Scene, writes: readonly Loose[]): Scene => {
   const next: Loose = {}
-  for (const write of writes) {
-    const { kind: _kind, ...fields } = write
-    Object.assign(next, fields)
-  }
+  for (const write of writes) Object.assign(next, (write['set'] ?? {}) as Loose)
   return sceneOf(scene.spec, { ...scene.settings, ...next })
 }
 
@@ -344,7 +358,7 @@ const offLeft = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 110, 5, [1]), 'b'],
     ],
-    settings: { scrollDate: iso(100) },
+    settings: { scrollPosition: placeAt(iso(100), 'a') },
   })
 
 const FILLERS = Array.from({ length: 60 }, (_one, at) => `f${at}`)
@@ -366,7 +380,7 @@ const underTheBand = (): Scene =>
       [taskOf(1, 0, 5), 'P'],
       [taskOf(2, 40, 5, [1]), 'a'],
     ],
-    settings: { pinnedTaskGroupIds: ['P'], scrollTaskGroupId: 'b' },
+    settings: { pinnedTaskGroupIds: ['P'], scrollPosition: placeAt(HOME, 'b') },
   })
 
 const DEEP_DEPTH = 3
@@ -377,7 +391,7 @@ const deep = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 20, 5, [1]), 'a11'],
     ],
-    settings: { zoomY: 0.4 },
+    settings: { verticalZoom: { ratio: 0.4 } },
   })
 
 const pinnedOffRight = (): Scene =>
@@ -483,8 +497,8 @@ describe(`EL-11 -- ${EL_11_SEND}`, () => {
     const writes = writesOf(clickOnce(scene, drawnDot!).out)
     const scroll = onlyOf(writes, SET_SCROLL)
     expect(scroll, EL_11_SEND).toBeDefined()
-    expect(scroll!['scrollTaskGroupId'], EL_12_PINNED).toBe(scene.settings['scrollTaskGroupId'])
-    expect(scroll!['scrollTaskGroupFraction'], EL_12_PINNED).toBe(scene.settings['scrollTaskGroupFraction'])
+    expect(scroll!['scrollTaskGroupId'], EL_12_PINNED).toBe(heldOf(scene)['scrollTaskGroupId'])
+    expect(scroll!['scrollTaskGroupFraction'], EL_12_PINNED).toBe(heldOf(scene)['scrollTaskGroupFraction'])
     const moved = placementOf(sceneAfter(scene, writes), 2)!
     expect(moved.x + moved.width / 2, EL_11_SEND).toBeCloseTo(scene.taskGroupArea.x + scene.taskGroupArea.width / 2, 2)
   })
@@ -517,8 +531,8 @@ describe(`EL-12 -- ${EL_12_SEND}`, () => {
       ).toBe(true)
       const scroll = onlyOf(writesOf(clickOnce(scene, markOf(scene, 1, 2)).out), SET_SCROLL)
       expect(scroll, 'premise: EL-12 sent the view down').toBeDefined()
-      expect(dayOf(scroll!['scrollDate']), EL_11_STAY).toBe(dayOf(scene.settings['scrollDate']))
-      expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(scene.settings['scrollDateFraction'])
+      expect(dayOf(scroll!['scrollDate']), EL_11_STAY).toBe(dayOf(heldOf(scene)['scrollDate']))
+      expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(heldOf(scene)['scrollDateFraction'])
     })
   }
 })
@@ -537,7 +551,7 @@ describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
     const zoom = onlyOf(writesOf(out), SET_ZOOM)
     expect(zoom, EL_10_DEPTH).toBeDefined()
     expect(zoom!['zoomY'] as number, EL_10_DEPTH).toBeCloseTo(thresholdOf(DEEP_DEPTH), 12)
-    expect(zoom!['zoomX'], EL_10_ZOOM_X).toBe(scene.settings['zoomX'])
+    expect(zoom!['zoomX'], EL_10_ZOOM_X).toBe(heldOf(scene)['zoomX'])
   })
 
   it('(iii) at the zoom written, the far end is drawn -- the threshold is reached, not approached', () => {
@@ -559,8 +573,8 @@ describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
     const scene = deep()
     const scroll = onlyOf(writesOf(clickOnce(scene, markOf(scene, 1, 2)).out), SET_SCROLL)
     expect(scroll, 'premise: EL-12 sent the view down').toBeDefined()
-    expect(dayOf(scroll!['scrollDate']), EL_11_STAY).toBe(dayOf(scene.settings['scrollDate']))
-    expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(scene.settings['scrollDateFraction'])
+    expect(dayOf(scroll!['scrollDate']), EL_11_STAY).toBe(dayOf(heldOf(scene)['scrollDate']))
+    expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(heldOf(scene)['scrollDateFraction'])
   })
 })
 
@@ -573,14 +587,14 @@ describe(`UN-8 / PE-12 -- the click writes the view only (${EL_10_UN_8})`, () =>
     const scene = make()
     const writes = writesOf(clickOnce(scene, markOf(scene, 1, 2)).out)
     expect(writes.length, MK_13_MARK).toBeGreaterThan(0)
-    expect(writes.map((one) => one['kind']).filter((kind) => kind !== SET_ZOOM && kind !== SET_SCROLL), EL_10_UN_8).toEqual([])
+    expect(writes.map(kindOf).filter((kind) => kind !== SET_ZOOM && kind !== SET_SCROLL), EL_10_UN_8).toEqual([])
   })
 
   it(`the first press and release on the mark already sends -- no second press: ${PE_12_MARK_SENDS}`, () => {
     const scene = offRight()
     const { press, out } = clickOn(scene, markOf(scene, 1, 2), 1)
     expect(press.hit?.grab, 'premise: the first press lands on GA-24').toBe('GA-24')
-    const kinds = writesOf(out).map((one) => one['kind'])
+    const kinds = writesOf(out).map(kindOf)
     expect(kinds, `${MK_13_MARK} / ${PE_12_MARK_SENDS}`).toContain(SET_SCROLL)
   })
 })

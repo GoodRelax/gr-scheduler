@@ -10,7 +10,7 @@ import type { HumanInput, PointerInput, PointerPhase } from '../../src/adapter/i
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import {
   leaderOf,
@@ -200,91 +200,103 @@ interface Fixture {
   readonly zoomFactor?: number
 }
 
+// Why: the beta CommentBox (CR-851): the anchor is a free-point leaderTarget (dateTime, taskGroupId, the band offset
+// 50 for the alpha null), the look is style.stroke / style.fill / style.font. A spec column written as the alpha
+// column reads as the converter writes it (tools/grs-json-converter/MAPPING.md, R7): a null color is the theme, a
+// null width S-374, a null transparency S-375, opacity is 100 - transparency, transparent fill is the theme at 0.
+const THEME = { type: 'theme' } as const
+const S_624 = t217('S-624')
+
+const colorOf = (color: string | null | undefined): Record<string, unknown> => {
+  if (color == null || color === 'transparent') return THEME
+  const custom = /^(#[0-9a-fA-F]{6})?\/(#[0-9a-fA-F]{6})?$/.exec(color)
+  if (custom !== null) {
+    return {
+      type: 'custom',
+      ...(custom[1] === undefined ? {} : { light: { hexColor: custom[1].toLowerCase() } }),
+      ...(custom[2] === undefined ? {} : { dark: { hexColor: custom[2].toLowerCase() } }),
+    }
+  }
+  return { type: 'palette', name: color }
+}
+
+const strokeOf = (strokeColor: string | null | undefined, strokeWidthPx: number | null | undefined): Record<string, unknown> => ({
+  color: colorOf(strokeColor),
+  opacityPercent: 100,
+  widthPx: strokeWidthPx ?? S_374.fallback,
+})
+
+const fillOf = (fillColor: string | null | undefined, fillTransparencyPercent: number | null | undefined): Record<string, unknown> =>
+  fillColor === 'transparent'
+    ? { color: THEME, opacityPercent: 0 }
+    : { color: colorOf(fillColor), opacityPercent: 100 - (fillTransparencyPercent ?? S_375.fallback) }
+
+const fontOf = (textColor: string | null | undefined): Record<string, unknown> => ({ color: colorOf(textColor), sizePx: S_624.fallback })
+
 const noteRecord = (spec: NoteSpec): Record<string, unknown> => ({
   id: spec.id ?? NOTE_ID,
-  leaderShapeKind: 'polyline',
   text: spec.text ?? 'Note',
-  anchorDate: day(spec.anchorDay ?? ANCHOR_DAY),
-  anchorTaskGroupId: ROW[spec.anchorTaskGroup ?? ANCHOR_TASK_GROUP],
-  anchorBandFraction: null,
-  anchorTaskUid: null,
-  anchorTaskFigure: null,
-  anchorHighlightBoxId: null,
-  anchorSnapPoint: null,
+  style: {
+    fill: fillOf(spec.fillColor, spec.fillTransparencyPercent),
+    stroke: strokeOf(spec.strokeColor, spec.strokeWidthPx),
+    font: fontOf(spec.textColor),
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    dateTime: day(spec.anchorDay ?? ANCHOR_DAY),
+    taskGroupId: ROW[spec.anchorTaskGroup ?? ANCHOR_TASK_GROUP],
+    taskGroupTopOffsetPercent: 50,
+  },
   bodyOffsetPx: { dx: spec.dx ?? 60, dy: spec.dy ?? -60 },
-  strokeColor: spec.strokeColor ?? null,
-  strokeWidthPx: spec.strokeWidthPx ?? null,
-  fillColor: spec.fillColor ?? null,
-  fillTransparencyPercent: spec.fillTransparencyPercent ?? null,
-  textColor: spec.textColor ?? null,
 })
 
 // Why: one plain Task per task group from day 2 to day 28, so every band has a drawn shape under the note.
 const taskOf = (uid: number): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
-  name: null,
+  siblingIndex: uid - 1,
   start: day(2),
   finish: day(28),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  grs: { style: blankTaskStyle(false), taskGroupId: ROW[LETTERS[uid - 1]!] },
 })
 
 function fixtureDocument(fixture: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   const withTasks = fixture.withTasks === true
+  const notes = (fixture.notes ?? [{}]).map(noteRecord)
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100 },
-      calendars: schedule['calendars'],
-      tasks: withTasks ? LETTERS.map((_, index) => taskOf(index + 1)) : [],
-      resources: [],
-      assignments: [],
-      taskGroups: LETTERS.map((letter, order) => ({
-        id: ROW[letter],
-        parentId: null,
-        name: `task group ${letter}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: withTasks ? LETTERS.map((letter, index) => ({ taskUid: index + 1, taskGroupId: ROW[letter] })) : [],
-      taskVisuals: [],
-      commentBoxes: (fixture.notes ?? [{}]).map(noteRecord),
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * (fixture.zoomFactor ?? 1),
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: ROW.A,
-      scrollTaskGroupFraction: 0,
-      pinnedTaskGroupIds: [],
+      // Why: the beta day width is drawn as stored (no display ratio, unlike alpha zoomX x S-1), so it is the drawn width.
+      dayWidthPx: PX_PER_DAY_AT_1X * DEFAULT_DISPLAY_RATIO * (fixture.zoomFactor ?? 1),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ROW.A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: schedule['project'],
+      calendars: schedule['calendars'],
+      ...(withTasks ? { tasks: LETTERS.map((_, index) => taskOf(index + 1)) } : {}),
+      taskGroups: LETTERS.map((letter, siblingIndex) => ({
+        id: ROW[letter],
+        name: `task group ${letter}`,
+        siblingIndex,
+        style: { color: THEME },
+      })),
+      ...(notes.length === 0 ? {} : { commentBoxes: notes }),
+    },
   } as unknown as Document
 }
 
@@ -376,7 +388,7 @@ const pxPerDay = (loop: FrameLoop): number => valuesOf(loop).layout.pxPerDay
 const hitAt = (loop: FrameLoop, at: Point): Hit | null => itemAtPointer(valuesOf(loop).geometry, at.x, at.y, grabSizesOf())
 
 const storedNote = (loop: FrameLoop, id: string = NOTE_ID): Record<string, unknown> => {
-  const found = (loop.document().schedule.commentBoxes as unknown as readonly Record<string, unknown>[]).find(
+  const found = (loop.document().scheduleData.commentBoxes as unknown as readonly Record<string, unknown>[]).find(
     (one) => one['id'] === id,
   )
   if (found === undefined) throw new Error(`the document has no comment box ${id}`)
@@ -384,8 +396,8 @@ const storedNote = (loop: FrameLoop, id: string = NOTE_ID): Record<string, unkno
 }
 
 const anchorText = (loop: FrameLoop): string => {
-  const stored = storedNote(loop)
-  return `${dayOf(stored['anchorDate'])} ${LETTER_OF[String(stored['anchorTaskGroupId'])] ?? String(stored['anchorTaskGroupId'])}`
+  const stored = storedNote(loop)['leaderTarget'] as Record<string, unknown>
+  return `${dayOf(stored['dateTime'])} ${LETTER_OF[String(stored['taskGroupId'])] ?? String(stored['taskGroupId'])}`
 }
 
 function drag(built: Stage, from: Point, dx: number, dy: number): void {
@@ -598,7 +610,9 @@ describe(`T-023d: ${BODY_OR_LEADER_MOVES_ALONE}`, () => {
     const by = pull(built.loop)
     drag(built, centerOf(before.body), by.x, by.y)
     const moved = storedNote(built.loop)
-    expect(moved['anchorDate'], 'the anchor moved').toEqual(stored['anchorDate'])
+    expect((moved['leaderTarget'] as Record<string, unknown>)['dateTime'], 'the anchor moved').toEqual(
+      (stored['leaderTarget'] as Record<string, unknown>)['dateTime'],
+    )
     expect(moved['bodyOffsetPx'], 'premise: the offset moved').not.toEqual(stored['bodyOffsetPx'])
     undo(built)
     expect(storedNote(built.loop), 'one undo left part of the move in place').toEqual(stored)
@@ -676,7 +690,9 @@ describe(`T-023d: ${ANCHOR_MOVES_ALONE}`, () => {
     const to = releaseOn(built.loop, 16, 'C')
     drag(built, before.anchor, to.x - before.anchor.x, to.y - before.anchor.y)
     const moved = storedNote(built.loop)
-    expect(moved['anchorTaskGroupId'], 'premise: the anchor moved').not.toEqual(stored['anchorTaskGroupId'])
+    expect((moved['leaderTarget'] as Record<string, unknown>)['taskGroupId'], 'premise: the anchor moved').not.toEqual(
+      (stored['leaderTarget'] as Record<string, unknown>)['taskGroupId'],
+    )
     expect(moved['bodyOffsetPx'], 'premise: the offset was rewritten to keep the box still').not.toEqual(stored['bodyOffsetPx'])
     undo(built)
     expect(storedNote(built.loop), 'one undo left part of the move in place').toEqual(stored)
@@ -709,8 +725,8 @@ describe(`T-221 LF-17: ${LEADER_ONE_CORNER}`, () => {
     strokeWidthPx: 1,
     fillOpacity: 1,
     strokeColor: null,
-    fillColor: null,
-    textColor: null,
+    fillColor: THEME,
+    textColor: THEME,
   })
 
   const CASES: readonly (readonly [string, Point, CornerName])[] = [
@@ -938,7 +954,8 @@ describe(`T-023d: ${BODY_DOES_NOT_PASS_THROUGH}`, () => {
   it('control: with no comment box, the same point answers as the task', () => {
     const built = stage({ withTasks: true, notes: [{ fillTransparencyPercent: 100, text: 'Note\nsecond line\nthird line' }] })
     const at = overlap(built.loop)
-    const bare = stageOf({ ...fixtureDocument({ withTasks: true }), schedule: { ...fixtureDocument({ withTasks: true }).schedule, commentBoxes: [] } } as Document)
+    const { commentBoxes: _none, ...withoutNotes } = fixtureDocument({ withTasks: true }).scheduleData
+    const bare = stageOf({ ...fixtureDocument({ withTasks: true }), scheduleData: withoutNotes } as Document)
     expect(hitAt(bare.loop, at)?.item.kind).toBe('task')
   })
 })
@@ -1032,9 +1049,9 @@ describe('FR-019: the five look columns AT-148 .. AT-152 as drawn', () => {
       expect(numberAttribute(bodyTag(svg), 'stroke-width')).toBe(one.width)
       expect(numberAttribute(leaderTags(svg)[0]?.text ?? '', 'stroke-width')).toBe(one.width)
       expect(numberAttribute(bodyTag(svg), 'fill-opacity')).toBeCloseTo(one.opacity, 6)
-      const stored = storedNote(built.loop)
-      expect(stored['strokeWidthPx'], 'the document was rewritten').toBe(one.spec.strokeWidthPx)
-      expect(stored['fillTransparencyPercent'], 'the document was rewritten').toBe(one.spec.fillTransparencyPercent)
+      const stored = storedNote(built.loop) as Record<string, any>
+      expect(stored['style']['stroke']['widthPx'], 'the document was rewritten').toBe(one.spec.strokeWidthPx)
+      expect(stored['style']['fill']['opacityPercent'], 'the document was rewritten').toBe(100 - one.spec.fillTransparencyPercent)
     }
   })
 })
@@ -1044,18 +1061,18 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
 
   const withoutColumns = (schemaVersion?: string): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
-    for (const note of document['schedule']['commentBoxes'] as Record<string, unknown>[]) {
+    for (const note of document['scheduleData']['commentBoxes'] as Record<string, unknown>[]) {
       for (const column of COLUMNS) delete note[column]
     }
-    if (schemaVersion !== undefined) document['schemaVersion'] = schemaVersion
+    if (schemaVersion !== undefined) document['schemaVersionUtc'] = schemaVersion
     return JSON.stringify(document)
   }
 
-  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20']] as const) {
+  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20T00:00:00Z']] as const) {
     it(`${WHATEVER_THE_VERSION} -- ${label}: the note opens with the five columns null, and ${SILENTLY}`, () => {
       const read = documentFromJson(withoutColumns(version))
       if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-      const note = (read.document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[])[0]!
+      const note = (read.document.scheduleData.commentBoxes as unknown as readonly Record<string, unknown>[])[0]!
       for (const column of COLUMNS) {
         expect(Object.prototype.hasOwnProperty.call(note, column), `${column} was not added`).toBe(true)
         expect(note[column], column).toBeNull()
@@ -1066,7 +1083,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
   }
 
   it(`${NULLS_DRAW_DEFAULTS} -- the note read without the columns draws the same picture as one holding five nulls`, () => {
-    const read = documentFromJson(withoutColumns('2026-08-20'))
+    const read = documentFromJson(withoutColumns('2026-08-20T00:00:00Z'))
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     const opened = bodyTag(stageOf(read.document).lastSvg())
     const nulls = bodyTag(stage().lastSvg())
@@ -1077,9 +1094,9 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     const document = fixtureDocument({ notes: [{ strokeWidthPx: S_374.high + 12, fillTransparencyPercent: S_375.high + 50 }] })
     const read = documentFromJson(JSON.stringify(document))
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-    const note = (read.document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[])[0]!
-    expect(note['strokeWidthPx']).toBe(S_374.high + 12)
-    expect(note['fillTransparencyPercent']).toBe(S_375.high + 50)
+    const note = (read.document.scheduleData.commentBoxes as unknown as readonly Record<string, any>[])[0]!
+    expect(note['style']['stroke']['widthPx']).toBe(S_374.high + 12)
+    expect(note['style']['fill']['opacityPercent']).toBe(100 - (S_375.high + 50))
   })
 })
 
@@ -1093,43 +1110,64 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     return result.refusals[0] as { command?: string; rule: string }
   }
 
-  const acceptedNote = (command: Command): Record<string, unknown> => {
+  // Why: CM-80 .. CM-84 are folded into editCommentBox (CM-109; commands-map.md, JDG-3267): the line, the fill and
+  // the text color are written as the beta style.stroke, style.fill and style.font, a transparency as 100 - opacity;
+  // a transparent line is a cleared stroke (MAPPING.md); a transparent text color has no beta value and is sent as
+  // the palette name the alpha command held.
+  const styleSet = (commentBoxId: string, style: Record<string, unknown>): Command =>
+    ({ type: 'editCommentBox', commentBoxId, set: { style } }) as never
+  const widthSet = (commentBoxId: string, strokeWidthPx: number | null): Command => styleSet(commentBoxId, { stroke: strokeOf(null, strokeWidthPx) })
+  const fillSet = (commentBoxId: string, fillColor: string | null, fillTransparencyPercent: number | null = null): Command =>
+    styleSet(commentBoxId, { fill: fillOf(fillColor, fillTransparencyPercent) })
+  const transparencySet = (commentBoxId: string, fillTransparencyPercent: number | null): Command => fillSet(commentBoxId, null, fillTransparencyPercent)
+  const strokeColorSet = (commentBoxId: string, strokeColor: string | null): Command =>
+    strokeColor === 'transparent'
+      ? ({ type: 'editCommentBox', commentBoxId, clear: ['/style/stroke'] } as never)
+      : styleSet(commentBoxId, { stroke: strokeOf(strokeColor, null) })
+  const textColorSet = (commentBoxId: string, textColor: string | null): Command =>
+    styleSet(commentBoxId, { font: { color: textColor === 'transparent' ? { type: 'palette', name: textColor } : colorOf(textColor) } })
+  const COLOR_SETS = { strokeColor: strokeColorSet, textColor: textColorSet } as const
+  const storedOf = (note: Record<string, any>, key: 'strokeColor' | 'textColor'): unknown =>
+    key === 'strokeColor' ? note['style']['stroke']['color'] : note['style']['font']['color']
+
+  const acceptedNote = (command: Command): Record<string, any> => {
     const result = editAnnotation(fixtureDocument(), command)
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    const found = (result.document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === NOTE_ID)
+    const found = (result.document.scheduleData.commentBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === NOTE_ID)
     if (found === undefined) throw new Error('the note is gone')
     return found
   }
 
   it('CM-81 places a width inside S-374, and null, and refuses one outside it or not whole', () => {
     for (const width of [S_374.low, S_374.high, null]) {
-      expect(acceptedNote({ kind: 'setCommentBoxStrokeWidthPx', commentBoxId: NOTE_ID, strokeWidthPx: width })['strokeWidthPx']).toBe(width)
+      expect(acceptedNote(widthSet(NOTE_ID, width))['style']['stroke']['widthPx']).toBe(width ?? S_374.fallback)
     }
     for (const width of [S_374.low - 1, S_374.high + 1, S_374.low + 0.5]) {
-      expect(refusalOf({ kind: 'setCommentBoxStrokeWidthPx', commentBoxId: NOTE_ID, strokeWidthPx: width }), `width ${width}`).toEqual(
-        expect.objectContaining({ command: 'CM-81', rule: 'S-374' }),
+      expect(refusalOf(widthSet(NOTE_ID, width)), `width ${width}`).toEqual(
+        expect.objectContaining({ command: 'CM-109', rule: 'S-374' }),
       )
     }
   })
 
   it('CM-83 places a transparency inside S-375, and null, and refuses one outside it or not whole', () => {
     for (const percent of [S_375.low, S_375.high, null]) {
-      expect(acceptedNote({ kind: 'setCommentBoxFillTransparencyPercent', commentBoxId: NOTE_ID, fillTransparencyPercent: percent })['fillTransparencyPercent']).toBe(percent)
+      expect(acceptedNote(transparencySet(NOTE_ID, percent))['style']['fill']['opacityPercent']).toBe(100 - (percent ?? S_375.fallback))
     }
+    // Why: the beta paint stores an opacity, judged by AT-151 (a whole percent 0..100) where alpha judged S-375.
     for (const percent of [S_375.low - 1, S_375.high + 1, 12.5]) {
-      expect(refusalOf({ kind: 'setCommentBoxFillTransparencyPercent', commentBoxId: NOTE_ID, fillTransparencyPercent: percent }), `percent ${percent}`).toEqual(
-        expect.objectContaining({ command: 'CM-83', rule: 'S-375' }),
+      expect(refusalOf(transparencySet(NOTE_ID, percent)), `percent ${percent}`).toEqual(
+        expect.objectContaining({ command: 'CM-109', rule: 'AT-151' }),
       )
     }
   })
 
   it(`CM-82 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
     for (const color of ['red', '#123456/', 'transparent', null]) {
-      expect(acceptedNote({ kind: 'setCommentBoxFillColor', commentBoxId: NOTE_ID, fillColor: color })['fillColor']).toBe(color)
+      expect(acceptedNote(fillSet(NOTE_ID, color))['style']['fill']).toEqual(fillOf(color, null))
     }
     for (const color of ['crimson', '#12345', '']) {
-      expect(refusalOf({ kind: 'setCommentBoxFillColor', commentBoxId: NOTE_ID, fillColor: color }), `color ${color}`).toEqual(
-        expect.objectContaining({ command: 'CM-82', rule: 'CV-1' }),
+      expect(refusalOf(fillSet(NOTE_ID, color)), `color ${color}`).toEqual(
+        expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
       )
     }
   })
@@ -1139,15 +1177,17 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     ['CM-84', 'setCommentBoxTextColor', 'textColor'],
   ] as const) {
     it(`${row} places a palette name, a custom color and null, refuses transparent (FR-019) and what is not a color (CV-1)`, () => {
+      const set = COLOR_SETS[key]
+      expect(kind, 'premise: the alpha command the row named').toMatch(/^setCommentBox/)
       for (const color of ['red', '#123456/', null]) {
-        expect(acceptedNote({ kind, commentBoxId: NOTE_ID, [key]: color } as Command)[key], `color ${String(color)}`).toBe(color)
+        expect(storedOf(acceptedNote(set(NOTE_ID, color)), key), `color ${String(color)}`).toEqual(colorOf(color))
       }
-      expect(refusalOf({ kind, commentBoxId: NOTE_ID, [key]: 'transparent' } as Command), 'transparent').toEqual(
-        expect.objectContaining({ command: row, rule: 'FR-019' }),
+      expect(refusalOf(set(NOTE_ID, 'transparent')), `transparent (${row})`).toEqual(
+        expect.objectContaining({ command: 'CM-109', rule: 'FR-019' }),
       )
       for (const color of ['crimson', '#12345', '']) {
-        expect(refusalOf({ kind, commentBoxId: NOTE_ID, [key]: color } as Command), `color ${color}`).toEqual(
-          expect.objectContaining({ command: row, rule: 'CV-1' }),
+        expect(refusalOf(set(NOTE_ID, color)), `color ${color} (${row})`).toEqual(
+          expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
         )
       }
     })
@@ -1156,24 +1196,42 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
   it('each of the five commands refuses a note that does not exist (AT-110)', () => {
     const missing = '3c000000-0000-4000-8000-0000000000ff'
     const commands: readonly (readonly [string, Command])[] = [
-      ['CM-80', { kind: 'setCommentBoxStrokeColor', commentBoxId: missing, strokeColor: 'red' }],
-      ['CM-81', { kind: 'setCommentBoxStrokeWidthPx', commentBoxId: missing, strokeWidthPx: 2 }],
-      ['CM-82', { kind: 'setCommentBoxFillColor', commentBoxId: missing, fillColor: 'red' }],
-      ['CM-83', { kind: 'setCommentBoxFillTransparencyPercent', commentBoxId: missing, fillTransparencyPercent: 2 }],
-      ['CM-84', { kind: 'setCommentBoxTextColor', commentBoxId: missing, textColor: 'red' }],
+      ['CM-80', strokeColorSet(missing, 'red')],
+      ['CM-81', widthSet(missing, 2)],
+      ['CM-82', fillSet(missing, 'red')],
+      ['CM-83', transparencySet(missing, 2)],
+      ['CM-84', textColorSet(missing, 'red')],
     ]
     for (const [row, command] of commands) {
-      expect(refusalOf(command), row).toEqual(expect.objectContaining({ command: row, rule: 'AT-110' }))
+      expect(refusalOf(command), row).toEqual(expect.objectContaining({ command: 'CM-109', rule: 'AT-110' }))
     }
   })
 
   it(`${PLACED_WITH_NULLS} -- createCommentBox leaves the five columns null`, () => {
-    const result = editAnnotation(fixtureDocument(), { kind: 'createCommentBox', commentBoxId: OTHER_NOTE_ID, anchor: { date: day(20), taskGroupId: ROW.E } })
+    const result = editAnnotation(fixtureDocument(), {
+      type: 'createCommentBox',
+      commentBoxId: OTHER_NOTE_ID,
+      leaderTarget: { type: 'freePoint', dateTime: day(20), taskGroupId: ROW.E, taskGroupTopOffsetPercent: 50 },
+    })
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    const made = (result.document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === OTHER_NOTE_ID)
+    const made = (result.document.scheduleData.commentBoxes as unknown as readonly Record<string, any>[]).find((one) => one['id'] === OTHER_NOTE_ID)
+    // Why: the beta box holds no null (MAPPING.md): each of the five alpha nulls is the value the converter writes for it.
+    const nulls: Readonly<Record<string, unknown>> = {
+      strokeColor: made?.['style']['stroke']['color'],
+      strokeWidthPx: made?.['style']['stroke']['widthPx'],
+      fillColor: made?.['style']['fill']['color'],
+      fillTransparencyPercent: made?.['style']['fill']['opacityPercent'],
+      textColor: made?.['style']['font']['color'],
+    }
+    const written: Readonly<Record<string, unknown>> = {
+      strokeColor: THEME,
+      strokeWidthPx: S_374.fallback,
+      fillColor: THEME,
+      fillTransparencyPercent: 100 - S_375.fallback,
+      textColor: THEME,
+    }
     for (const column of ['strokeColor', 'strokeWidthPx', 'fillColor', 'fillTransparencyPercent', 'textColor']) {
-      expect(Object.prototype.hasOwnProperty.call(made ?? {}, column), `${column} is missing`).toBe(true)
-      expect(made?.[column], column).toBeNull()
+      expect(nulls[column], column).toEqual(written[column])
     }
   })
 })

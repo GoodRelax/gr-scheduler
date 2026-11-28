@@ -60,7 +60,7 @@ function diagnose(document: Document): Report {
   if (typeof seam !== 'function') {
     throw new Error('SEAM-1: the Schedule entry (schedule.ts) publishes no diagnoseDelay')
   }
-  return seam(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 type Loose = Record<string, unknown>
@@ -160,14 +160,19 @@ function terminalDelaysOf(report: Report, uid: number): readonly number[] {
 const at = (day: number, hour: number): string =>
   `2026-04-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00`
 
+// Why: the beta PredecessorLink (CR-851): linkType is type (MSPDI values kept); no empty carry is written.
 const link = (uid: number, linkType: number): Loose => ({
   predecessorUid: uid,
-  linkType,
+  type: linkType,
   linkLag: 0,
   lagFormat: 7,
-  carry: {},
-  carryElements: [],
 })
+
+// Why: a beta task group id is a UUID (the codec reads these documents).
+const R0 = '61800000-0000-4000-8000-000000000000'
+const R1 = '61800000-0000-4000-8000-000000000001'
+
+const present = (key: string, value: unknown): Loose => (value === null || value === undefined ? {} : { [key]: value })
 
 const P = 100
 const A = 101
@@ -190,20 +195,21 @@ const latest = (values: readonly string[]): string => [...values].sort().reverse
 
 function documentOf(statusDate: string, children: readonly Child[]): Document {
   const raw = taskGroupDocument([
-    { id: 'r0', parentId: null },
-    { id: 'r1', parentId: 'r0' },
+    { id: R0, parentId: null },
+    { id: R1, parentId: R0 },
   ])
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
+  raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
   const started = children.flatMap((one) => (one.actualStart === undefined ? [] : [one.actualStart]))
   const allDone = children.every((one) => one.actualFinish !== undefined)
   const root = taskOf(P, {
     name: 'Program',
     start: earliest(children.map((one) => one.start)),
     finish: latest(children.map((one) => one.finish)),
-    actualStart: started.length > 0 ? earliest(started) : null,
-    actualFinish: allDone ? latest(children.map((one) => one.actualFinish as string)) : null,
+    ...present('actualStart', started.length > 0 ? earliest(started) : null),
+    ...present('actualFinish', allDone ? latest(children.map((one) => one.actualFinish as string)) : null),
     percentComplete: allDone ? 100 : 0,
+    grs: { taskGroupId: R0 },
   })
   const tasks = children.map((one) =>
     taskOf(one.uid, {
@@ -212,17 +218,14 @@ function documentOf(statusDate: string, children: readonly Child[]): Document {
       start: one.start,
       finish: one.finish,
       milestone: one.milestone === true,
-      actualStart: one.actualStart ?? null,
-      actualFinish: one.actualFinish ?? null,
+      ...present('actualStart', one.actualStart),
+      ...present('actualFinish', one.actualFinish),
       percentComplete: one.percentComplete ?? (one.actualFinish !== undefined ? 100 : 0),
-      dependencies: (one.after ?? []).map(([uid, type]) => link(uid, type)),
+      ...((one.after ?? []).length === 0 ? {} : { predecessorLinks: (one.after ?? []).map(([uid, type]) => link(uid, type)) }),
+      grs: { taskGroupId: R1 },
     }),
   )
-  raw.schedule.tasks = [root, ...tasks]
-  raw.schedule.taskGroupMembers = [
-    { taskUid: P, taskGroupId: 'r0' },
-    ...children.map((one) => ({ taskUid: one.uid, taskGroupId: 'r1' })),
-  ]
+  raw.scheduleData.tasks = [root, ...tasks]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document

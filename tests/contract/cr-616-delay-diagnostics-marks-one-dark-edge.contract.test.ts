@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   geometryFromLayout,
@@ -82,7 +82,7 @@ const DONE = 5
 const SUSPENDED = 6
 
 interface Stage {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
@@ -90,22 +90,32 @@ interface Stage {
 }
 
 function stageOf(monochrome: boolean): Stage {
-  const rows = [1, 2, 3, 4, 5, 6].map((uid) => ({ id: `g${uid}`, parentId: null }))
-  const raw = taskGroupDocument(rows, { isProgressMarkerVisible: true, themePreference: 'light', isThemeMonochrome: monochrome })
-  raw.schedule.project.statusDate = '2026-05-08T17:00:00'
+  // Why: a beta task group id is a UUID; the uid of the task the group holds spells it.
+  const groupIdOf = (uid: number): string => `${String(uid).padStart(8, '0')}-0000-4000-8000-000000000000`
+  const rows = [1, 2, 3, 4, 5, 6].map((uid) => ({ id: groupIdOf(uid), parentId: null }))
+  // Why: the beta settings hold the mark switch under scheduleCanvasElements and no theme preference (the light theme is
+  // the renderer's own default); each task names its task group in grs.
+  const template = taskGroupDocument([]).documentSettings as Record<string, any>
+  const raw = taskGroupDocument(rows, {
+    scheduleCanvasElements: { ...template['scheduleCanvasElements'], isProgressStatusMarkVisible: true },
+    isThemeMonochrome: monochrome,
+  })
+  raw.scheduleData.project.statusDate = '2026-05-08T17:00:00'
   const late = { start: '2026-04-06T08:00:00', finish: '2026-04-24T17:00:00' }
-  raw.schedule.tasks = [
-    taskOf(1, late),
-    taskOf(2, late),
-    taskOf(3, late),
-    taskOf(4, late),
-    taskOf(DONE, { ...late, actualStart: late.start, actualFinish: late.finish, percentComplete: 100 }),
-    taskOf(SUSPENDED, { ...late, finish: '2026-06-19T17:00:00', actualStart: late.start, percentComplete: 10, resumeValid: false }),
+  const inGroup = (uid: number, part: Record<string, unknown>): Record<string, unknown> =>
+    taskOf(uid, { ...part, grs: { taskGroupId: groupIdOf(uid) } })
+  raw.scheduleData.tasks = [
+    inGroup(1, late),
+    inGroup(2, late),
+    inGroup(3, late),
+    inGroup(4, late),
+    inGroup(DONE, { ...late, actualStart: late.start, actualFinish: late.finish, percentComplete: 100 }),
+    inGroup(SUSPENDED, { ...late, finish: '2026-06-19T17:00:00', actualStart: late.start, percentComplete: 10, resumeValid: false }),
   ]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the stage does not decode: ${JSON.stringify(decoded.faults)}`)
-  const schedule = decoded.document.schedule
-  const settings = decoded.document.documentSettings
+  const schedule = decoded.document.scheduleData
+  const settings = decoded.document.documentSettings ?? {}
   const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const shown = {

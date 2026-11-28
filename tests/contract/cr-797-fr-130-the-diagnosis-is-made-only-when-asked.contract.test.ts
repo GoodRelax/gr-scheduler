@@ -97,7 +97,10 @@ function seeded(): Document {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  return { ...made, documentSettings: { ...made.documentSettings, scrollDate: '2027-03-29T00:00:00' } } as Document
+  // Why: the alpha scrollDate is the beta fixed scrollPosition, its top at the first task group (RN-074, RN-077).
+  const topEdgeTaskGroupId = made.scheduleData.taskGroups?.[0]?.id ?? ''
+  const scrollPosition = { type: 'fixed', leftEdgeDay: '2027-03-29', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: 0 } as const
+  return { ...made, documentSettings: { ...made.documentSettings, scrollPosition } } as Document
 }
 
 const diagnosed = async (): Promise<WindowStage> => {
@@ -130,7 +133,7 @@ async function pullMarker(stage: WindowStage, uid: number, dx: number): Promise<
   await stage.key(pointerOf('up', x + dx, y) as never)
 }
 
-const taskText = (stage: WindowStage, uid: number): string => JSON.stringify(stage.loop.document().schedule.tasks.find((one) => one.uid === uid))
+const taskText = (stage: WindowStage, uid: number): string => JSON.stringify(stage.loop.document().scheduleData.tasks?.find((one) => one.uid === uid))
 
 interface ReportSeen {
   readonly shown: string
@@ -154,11 +157,11 @@ describe('FR-130 (a) -- an edit that touches no marker rebuilds nothing', () => 
     const moved = api.applyCommands({
       expectedStamp: api.readStamp(),
       commands: [
-        { kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') },
-        { kind: 'setTaskPlanDates', taskUid: PLAIN, start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09') },
+        { type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } },
+        { type: 'editTask', taskUid: PLAIN, set: { start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09') } },
       ] as never,
     })
-    expect(moved.ok, 'premise: the write is accepted').toBe(true)
+    expect(moved.isAccepted, 'premise: the write is accepted').toBe(true)
     expect(taskText(stage, LATE), 'premise: LATE was moved').not.toBe(lateBefore)
     await stage.key(pointerOf('move', 5, 5) as never)
     expect([SELF, LATE, PARENT].map((uid) => symbolOf(stage, uid)), 'the marks stay as diagnosed').toEqual(['DG-1', 'DG-2', 'DG-3'])
@@ -174,9 +177,9 @@ describe('FR-130 (a) -- an edit that touches no marker rebuilds nothing', () => 
     const api = agentApiOf(stage)
     const moved = api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') }] as never,
+      commands: [{ type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } }] as never,
     })
-    expect(moved.ok, 'premise: the write is accepted').toBe(true)
+    expect(moved.isAccepted, 'premise: the write is accepted').toBe(true)
     await stage.key(pointerOf('move', 5, 5) as never)
     expect([SELF, LATE, PARENT].map((uid) => symbolOf(stage, uid))).toEqual(['DG-1', 'DG-2', 'DG-3'])
   })
@@ -287,7 +290,7 @@ describe('FR-130 / RW-3 (e) -- IC-168 makes the diagnosis again with the window 
     const api = agentApiOf(stage)
     api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') }] as never,
+      commands: [{ type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } }] as never,
     })
     expect(symbolOf(stage, LATE), 'premise: nothing is made again by itself').toBe('DG-2')
     await stage.press('IC-168')
@@ -393,13 +396,13 @@ interface Report {
 }
 
 function contextOf(taskUid: number, report: Report | null | undefined, marks: readonly number[] = [A, B], grab = 'GA-18'): InputContext {
-  const settings = DOCUMENT.documentSettings
+  const settings = DOCUMENT.documentSettings ?? {}
   const regions = regionsFromScreen(ENV, settings)
-  const layout = layoutFromSchedule(DOCUMENT.schedule, settings, regions)
+  const layout = layoutFromSchedule(DOCUMENT.scheduleData, settings, regions)
   return {
     document: DOCUMENT,
     layout,
-    geometry: geometryFromLayout(DOCUMENT.schedule, settings, layout, regions, emptySelection(), null),
+    geometry: geometryFromLayout(DOCUMENT.scheduleData, settings, layout, regions, emptySelection(), null),
     regions,
     screen: emptyScreenSession.screen,
     selection: emptySelection(),

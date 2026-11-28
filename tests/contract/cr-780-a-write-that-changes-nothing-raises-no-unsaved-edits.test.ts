@@ -41,14 +41,15 @@ const documentOf = (): Document =>
     {},
     {
       highlightBoxes: [
+        // Why: the beta box (CR-851): whole days, an end at 00:00 keeping its own day (MAPPING R6); a null stroke is the
+        // theme line of 1 px and a null fill the theme at opacity 50; a null corner is no rounding (MAPPING HighlightBox rows).
         {
           id: HIGHLIGHT_ID,
-          start: '2026-04-06T00:00:00',
-          finish: '2026-04-16T00:00:00',
-          topTaskGroupId: 'g1',
-          bottomTaskGroupId: 'g2',
-          strokeColor: null,
-          cornerRadiusPx: null,
+          style: { fill: { color: { type: 'theme' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, widthPx: 1 } },
+          firstDay: '2026-04-06',
+          lastDay: '2026-04-16',
+          firstTaskGroupId: 'g1',
+          lastTaskGroupId: 'g2',
         },
       ],
     },
@@ -62,7 +63,7 @@ function apiOf(stage: ExportStage): AgentApi {
   return installAgentApi({
     ...stage.loop.agentApiSeams(),
     writerName: 'cr-780 tester',
-    schemaVersion: documentOf().schemaVersion,
+    schemaVersion: documentOf().schemaVersionUtc,
   } as never)
 }
 
@@ -70,7 +71,7 @@ const write = (api: AgentApi, commands: readonly unknown[]) =>
   api.applyCommands({ expectedStamp: api.readStamp(), commands: commands as never })
 
 const taskNameOf = (stage: ExportStage, uid: number): string => {
-  const found = (stage.loop.document().schedule.tasks as unknown as { uid: number; name: string }[]).find((one) => one.uid === uid)
+  const found = (stage.loop.document().scheduleData.tasks as unknown as { uid: number; name: string }[]).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`premise: task ${uid} exists`)
   return found.name
 }
@@ -144,7 +145,8 @@ describe(`(a) a field commit that retypes the held value -- ${CLAUSE_UNCHANGED_W
           { id: 'g2', parentId: null },
         ],
         {},
-        { tasks: [taskOf(1, LONG_PLAN), taskOf(2, LONG_PLAN)] },
+        // Why: a beta task names its task group itself (grs.taskGroupId, JDG-3614).
+        { tasks: [taskOf(1, { ...LONG_PLAN, grs: { taskGroupId: 'g1' } }), taskOf(2, { ...LONG_PLAN, grs: { taskGroupId: 'g2' } })] },
       ) as unknown as Document,
     )
 
@@ -219,8 +221,8 @@ describe(`(c) the Agent API write path -- ${CLAUSE_UNCHANGED_WRITE_RAISES_NOTHIN
   it('applyCommands setting a task name to the name it holds: accepted, no unsaved edits, QN-5 not raised', async () => {
     const stage = stageOf()
     const api = apiOf(stage)
-    const outcome = write(api, [{ kind: 'setTaskName', taskUid: 1, name: taskNameOf(stage, 1) }])
-    expect(outcome.ok, 'premise: the write is accepted').toBe(true)
+    const outcome = write(api, [{ type: 'editTask', taskUid: 1, set: { name: taskNameOf(stage, 1) } }])
+    expect(outcome.isAccepted, 'premise: the write is accepted').toBe(true)
     expect(stage.loop.hasUnsavedEdits()).toBe(false)
     expect(await newDocumentAsks(stage)).toBeNull()
   })
@@ -229,18 +231,18 @@ describe(`(c) the Agent API write path -- ${CLAUSE_UNCHANGED_WRITE_RAISES_NOTHIN
     const stage = stageOf()
     const api = apiOf(stage)
     const outcome = write(api, [
-      { kind: 'setTaskName', taskUid: 1, name: taskNameOf(stage, 1) },
-      { kind: 'setTaskName', taskUid: 2, name: taskNameOf(stage, 2) },
+      { type: 'editTask', taskUid: 1, set: { name: taskNameOf(stage, 1) } },
+      { type: 'editTask', taskUid: 2, set: { name: taskNameOf(stage, 2) } },
     ])
-    expect(outcome.ok, 'premise: the write is accepted').toBe(true)
+    expect(outcome.isAccepted, 'premise: the write is accepted').toBe(true)
     expect(stage.loop.hasUnsavedEdits()).toBe(false)
   })
 
   it('control: applyCommands setting a task name to a new name: unsaved edits, QN-5 raised', async () => {
     const stage = stageOf()
     const api = apiOf(stage)
-    const outcome = write(api, [{ kind: 'setTaskName', taskUid: 1, name: 'Renamed by the agent' }])
-    expect(outcome.ok, 'premise: the write is accepted').toBe(true)
+    const outcome = write(api, [{ type: 'editTask', taskUid: 1, set: { name: 'Renamed by the agent' } }])
+    expect(outcome.isAccepted, 'premise: the write is accepted').toBe(true)
     expect(taskNameOf(stage, 1)).toBe('Renamed by the agent')
     expect(stage.loop.hasUnsavedEdits()).toBe(true)
     expect(await newDocumentAsks(stage)).toBe('QN-5')
@@ -251,7 +253,7 @@ describe(`(c) the Agent API write path -- ${CLAUSE_UNCHANGED_WRITE_RAISES_NOTHIN
 const UNDO = { kind: 'key', key: 'Z', modifiers: { ctrl: true, shift: false, alt: false, meta: false } } as never
 
 const highlightFinish = (stage: ExportStage): string =>
-  (stage.loop.document().schedule.highlightBoxes as unknown as { finish: string }[])[0]?.finish ?? ''
+  (stage.loop.document().scheduleData.highlightBoxes as unknown as { lastDay: string }[] | undefined)?.[0]?.lastDay ?? ''
 
 async function pullHighlightOutward(stage: ExportStage): Promise<void> {
   const at = highlightCorner(stage)
@@ -265,11 +267,11 @@ async function pullHighlightOutward(stage: ExportStage): Promise<void> {
 describe('(d) undo after a write that changed nothing -- no undo step was added (FR-100)', () => {
   it('Ctrl+Z after an unchanged write has nothing to undo and leaves nothing unsaved', async () => {
     const stage = stageOf()
-    const before = JSON.stringify(stage.loop.document().schedule)
+    const before = JSON.stringify(stage.loop.document().scheduleData)
     const at = dividerOf(stage)
     await stage.dragDivider(TASK_GROUP_TITLE_DIVIDER, at.x, at.x, at.y)
     await stage.press(UNDO)
-    expect(JSON.stringify(stage.loop.document().schedule)).toBe(before)
+    expect(JSON.stringify(stage.loop.document().scheduleData)).toBe(before)
     expect(stage.loop.hasUnsavedEdits()).toBe(false)
   })
 

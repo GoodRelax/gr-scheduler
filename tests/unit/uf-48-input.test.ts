@@ -19,7 +19,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { dayOf, type CalendarDay, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, dayOf, type CalendarDay, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -72,82 +72,54 @@ const BETA = '22222222-2222-4222-8222-222222222222'
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits untyped template JSON */
 
 // Spec: SK-20, FR-046, PS-1
-// Why: statusDate null is a premise: a document already carrying one would drive the clearing
+// Why: no statusDate is a premise: a document already carrying one would drive the clearing
 // half of SK-20, not the writing of today these cases are about.
 function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
-  const task = (uid: number, start: string, finish: string, name: string): Task => ({
+  const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task => ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid,
     name,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   })
+  // Why: alpha treeState 'auto' is written as no showMode (absent = automatic; MAPPING.md, /$defs/TaskGroup/treeState).
   const row = (id: string, parentId: string | null, label: string) => ({
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: label,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
   })
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project: structuredClone(template.scheduleData.project),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
-        task(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One'),
-        task(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two'),
+        task(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One', ALPHA),
+        task(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two', BETA),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [row(ALPHA, null, 'Alpha'), row(BETA, ALPHA, 'Beta')],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: ALPHA },
-        { taskUid: 2, taskGroupId: BETA },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: structuredClone(template.documentSettings),
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   edit(draft)
+  // Why: beta writes no null: a project without a status date leaves the key out.
+  delete draft.scheduleData.project.statusDate
   return draft as unknown as Document
 }
 
-const projectOf = (document: Document): any => (document as any).schedule.project
+const projectOf = (document: Document): any => (document as any).scheduleData.project
 const stampOf = (document: Document): any => (document as any).documentStamp
 const taskOf = (document: Document, uid: number): any =>
-  (document as any).schedule.tasks.find((one: any) => one.uid === uid)
+  ((document as any).scheduleData.tasks ?? []).find((one: any) => one.uid === uid)
 
 // Spec: BO-1, FR-051
 // Why: FR-051 keeps the last two values out of the settings, since they differ per machine.
@@ -359,7 +331,7 @@ describe('the document these cases drive', () => {
 
   it('carries no base date line, so SK-20 drives the writing half of FR-046', () => {
     // Spec: FR-046, SK-20, CU-1
-    expect(projectOf(twoTaskGroupDocument()).statusDate).toBeNull()
+    expect(projectOf(twoTaskGroupDocument()).statusDate).toBeUndefined()
   })
 })
 
@@ -871,12 +843,12 @@ describe('FR-046 and SK-20 -- the day written into statusDate is the LOCAL calen
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
 
     loop.receiveInput(key('D', { ctrl: true, shift: true }))
-    expect(projectOf(loop.document()).statusDate).not.toBeNull()
+    expect(projectOf(loop.document()).statusDate).not.toBeUndefined()
 
     loop.receiveInput(key('D', { ctrl: true, shift: true }))
     pane.runAnimationFrames()
 
-    expect(projectOf(loop.document()).statusDate).toBeNull()
+    expect(projectOf(loop.document()).statusDate).toBeUndefined()
   })
 })
 
@@ -897,7 +869,8 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
 
     loop.receiveInput(key('D', { ctrl: true, shift: true }))
 
-    expect(stampOf(loop.document()).lastEditedBy).toBe(ED_1_WORD)
+    // Why: beta writes the editor as an object (JDG-3700); T-229's word is its type.
+    expect(stampOf(loop.document()).lastEditedBy).toEqual({ type: ED_1_WORD })
   })
 
   it('FR-063 (MUST): the instant is ISO 8601, UTC, to the second -- no milliseconds', () => {
@@ -909,23 +882,23 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
 
     const stamp = stampOf(loop.document())
     const toTheSecond = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
-    expect(stamp.scheduleUpdatedAt).toMatch(toTheSecond)
-    expect(stamp.settingsUpdatedAt).toMatch(toTheSecond)
+    expect(stamp.scheduleDataUpdatedAt).toMatch(toTheSecond)
+    expect(stamp.documentUpdatedAt).toMatch(toTheSecond)
     // Why: the instant is UTC, a different thing from the calendar day the same keystroke wrote
     // (FR-046).
-    expect(stamp.settingsUpdatedAt).toBe(INSTANT)
+    expect(stamp.documentUpdatedAt).toBe(INSTANT)
   })
 
   it('WS-5 / FR-063: a schedule-data write moves the schedule instant', () => {
     // Spec: WS-5, DR-2
     const pane = frozen()
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
-    const before = stampOf(loop.document()).scheduleUpdatedAt
+    const before = stampOf(loop.document()).scheduleDataUpdatedAt
 
     loop.receiveInput(key('D', { ctrl: true, shift: true }))
 
-    expect(stampOf(loop.document()).scheduleUpdatedAt).not.toBe(before)
-    expect(stampOf(loop.document()).scheduleUpdatedAt).toBe(INSTANT)
+    expect(stampOf(loop.document()).scheduleDataUpdatedAt).not.toBe(before)
+    expect(stampOf(loop.document()).scheduleDataUpdatedAt).toBe(INSTANT)
   })
 
   it('FR-063 (MUST NOT): a presentation-only write leaves the schedule instant where it was', () => {
@@ -937,7 +910,7 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
     loop.receiveInput(key('+', { shift: true }))
 
     const after = stampOf(loop.document())
-    expect(after.scheduleUpdatedAt).toBe(before.scheduleUpdatedAt)
+    expect(after.scheduleDataUpdatedAt).toBe(before.scheduleDataUpdatedAt)
   })
 
   it('FR-063 (MUST NOT): ... and a zoom alone moves neither the other instant nor the writer (CR-807)', () => {
@@ -950,8 +923,8 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
 
     const after = stampOf(loop.document())
     expect(loop.document().documentSettings).not.toEqual(twoTaskGroupDocument().documentSettings)
-    expect(after.settingsUpdatedAt).toBe(before.settingsUpdatedAt)
-    expect(after.lastEditedBy).toBe(before.lastEditedBy)
+    expect(after.documentUpdatedAt).toBe(before.documentUpdatedAt)
+    expect(after.lastEditedBy).toEqual(before.lastEditedBy)
   })
 })
 

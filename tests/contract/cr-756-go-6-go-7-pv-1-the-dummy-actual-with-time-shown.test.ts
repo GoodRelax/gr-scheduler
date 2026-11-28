@@ -61,7 +61,7 @@ const written = (task: Task): { readonly actualStart: string | null; readonly la
 const taskAfter = (document: Document, command: TaskCommand, uid: number): Task => {
   const result = editTask(document, command, 'fixture default task group name')
   if (!result.ok) throw new Error(`the command was refused: ${JSON.stringify(result.refusals)}`)
-  const found = result.document.schedule.tasks.find((one) => one.uid === uid)
+  const found = result.document.scheduleData.tasks?.find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`Task ${String(uid)} left the document`)
   return found
 }
@@ -75,16 +75,17 @@ const begun = (
 ): Task =>
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
-    { kind: 'beginTaskActual', taskUid: uid, grabbed, released: { start: released, finish: released }, snapMinutes },
+    { type: 'beginTaskActual', taskUid: uid, grabbedPoint: grabbed, releasedPlace: { start: released, finish: released }, snapMinutes },
     uid,
   )
 
 const pressed = (isTimeOfDayVisible: boolean, snapMinutes: number | undefined, uid: number = TIMED_UID): Task =>
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
+    // Why: no remembered actual is an absent removedActual (JDG-3309).
     snapMinutes === undefined
-      ? { kind: 'cycleTaskPlanActualState', taskUid: uid, remembered: null }
-      : { kind: 'cycleTaskPlanActualState', taskUid: uid, remembered: null, snapMinutes },
+      ? { type: 'cycleTaskProgressStatus', taskUid: uid }
+      : { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes },
     uid,
   )
 

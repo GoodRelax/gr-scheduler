@@ -64,9 +64,24 @@ function family(roots: number): TaskGroupSeed[] {
   return rows
 }
 
-const VIEWLESS = { scrollDate: null, scrollTaskGroupId: null, scrollTaskGroupFraction: 0, scrollDateFraction: 0, zoomX: 1, zoomY: 1 }
+// Why: alpha zoomX 1 is dayWidthPx 3.75 and zoomY 1 is verticalZoom.ratio 1 (converter); no view position is scrollPosition automatic.
+const VIEWLESS = { scrollPosition: { type: 'automatic' }, dayWidthPx: 3.75, verticalZoom: { ratio: 1 } }
+
+// Why: the view position the placed documents store: the first day and the head task group, both offsets 0.
+const PLACED_AT_G_0 = {
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-04-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: 'g-0',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+}
 
 const settingsOf = (built: ShellBench): Record<string, any> => built.loop.document().documentSettings as unknown as Record<string, any>
+
+// Why: S-77 / S-78 / S-176 live under scrollPosition in beta; absent reads as automatic (no view position).
+const placeOf = (built: ShellBench): Record<string, any> => (settingsOf(built)['scrollPosition'] ?? {}) as Record<string, any>
 
 interface Picture {
   readonly drawn: readonly string[]
@@ -109,9 +124,9 @@ const viewless = (): ShellBench => keep(shell(taskGroupDocument(family(40), VIEW
 describe('DFC-2410 -- MK-1: a plain wheel on a document with no view position scrolls and does not zoom', () => {
   it('premise: the document has no view position, and the whole-view picture shows fewer task groups than the stored zoom would', () => {
     const built = viewless()
-    expect(settingsOf(built)['scrollDate'], 'OP-10: a view position of null').toBeNull()
-    expect(settingsOf(built)['scrollTaskGroupId']).toBeNull()
-    const placed = keep(shell(taskGroupDocument(family(40), { ...VIEWLESS, scrollDate: '2026-04-01T00:00:00', scrollTaskGroupId: 'g-0' })))
+    expect(placeOf(built)['leftEdgeDay'], 'OP-10: a view position of null').toBeUndefined()
+    expect(placeOf(built)['topEdgeTaskGroupId']).toBeUndefined()
+    const placed = keep(shell(taskGroupDocument(family(40), { ...VIEWLESS, ...PLACED_AT_G_0 })))
     expect(pictureOf(built).drawn.length, 'FR-055 draws a shallower depth than the stored zoomY of 1 draws').toBeLessThan(
       pictureOf(placed).drawn.length,
     )
@@ -140,8 +155,8 @@ describe('DFC-2410 -- MK-1: a plain wheel on a document with no view position sc
   it(`${OP_10_CHOSEN} -- the turn is a chosen place, so the view position stops being null`, () => {
     const built = viewless()
     wheel(built, {}, SCROLL_DOWN)
-    expect(settingsOf(built)['scrollDate']).not.toBeNull()
-    expect(settingsOf(built)['scrollTaskGroupId']).not.toBeNull()
+    expect(placeOf(built)['leftEdgeDay']).not.toBeUndefined()
+    expect(placeOf(built)['topEdgeTaskGroupId']).not.toBeUndefined()
   })
 
   it(`${OP_10_CHOSEN} -- the zoom the picture was drawn at becomes the stored zoom (the frame seam unstoredZoom)`, () => {
@@ -151,36 +166,36 @@ describe('DFC-2410 -- MK-1: a plain wheel on a document with no view position sc
     const drawnAt = frame.unstoredZoom
     expect(drawnAt, 'premise: the whole-view zoom is told to the caller').not.toBeNull()
     wheel(built, {}, SCROLL_DOWN)
-    expect(settingsOf(built)['zoomX']).toBeCloseTo(drawnAt!.zoomX, 9)
-    expect(settingsOf(built)['zoomY']).toBeCloseTo(drawnAt!.zoomY, 9)
+    expect(settingsOf(built)['dayWidthPx']).toBeCloseTo(drawnAt!.dayWidthPx, 9)
+    expect(settingsOf(built)['verticalZoom']['ratio']).toBeCloseTo(drawnAt!.verticalZoom.ratio, 9)
     expect(built.loop.current()!.isPictureAtStoredZoom, 'the picture is now at the stored zoom').toBe(true)
   })
 
-  it('opening and closing is not a scroll: no treeState changes', () => {
+  it('opening and closing is not a scroll: no showMode changes', () => {
     const built = viewless()
-    const before = JSON.stringify(built.groups().map((one: any) => [one.id, one.treeState]))
+    const before = JSON.stringify(built.groups().map((one: any) => [one.id, one.showMode]))
     wheel(built, {}, SCROLL_DOWN)
-    expect(JSON.stringify(built.groups().map((one: any) => [one.id, one.treeState]))).toBe(before)
+    expect(JSON.stringify(built.groups().map((one: any) => [one.id, one.showMode]))).toBe(before)
   })
 
   it('the scroll moved forward: the top task group is no longer the first at the same offset', () => {
     const built = viewless()
     const ids = pictureOf(built).drawn
     wheel(built, {}, SCROLL_DOWN)
-    const settings = settingsOf(built)
-    const position = ids.indexOf(String(settings['scrollTaskGroupId'])) + Number(settings['scrollTaskGroupFraction'])
+    const place = placeOf(built)
+    const position = ids.indexOf(String(place['topEdgeTaskGroupId'])) + Number(place['topEdgeTaskGroupOffsetPercent']) / 100
     expect(position, 'the view moved down the list').toBeGreaterThan(0)
   })
 
   it('a document that HAS a view position keeps the zoom it stores through the same wheel (the control)', () => {
     const built = keep(
-      shell(taskGroupDocument(family(40), { ...VIEWLESS, scrollDate: '2026-04-01T00:00:00', scrollTaskGroupId: 'g-0', zoomX: 3, zoomY: 1 })),
+      shell(taskGroupDocument(family(40), { ...VIEWLESS, ...PLACED_AT_G_0, dayWidthPx: 11.25, verticalZoom: { ratio: 1 } })),
     )
     const before = pictureOf(built)
     wheel(built, {}, SCROLL_DOWN)
     const after = pictureOf(built)
-    expect(settingsOf(built)['zoomX']).toBe(3)
-    expect(settingsOf(built)['zoomY']).toBe(1)
+    expect(settingsOf(built)['dayWidthPx']).toBe(11.25)
+    expect(settingsOf(built)['verticalZoom']['ratio']).toBe(1)
     expect(after.drawn).toEqual(before.drawn)
     expect(after.band).toBeCloseTo(before.band, 9)
   })
@@ -201,18 +216,18 @@ describe('DFC-2410 -- MK-5: a sideways wheel on a document with no view position
     const built = viewless()
     const ids = pictureOf(built).drawn
     wheel(built, { ctrl: true, shift: true }, SCROLL_SIDEWAYS)
-    const settings = settingsOf(built)
-    expect(settings['scrollTaskGroupId'], 'S-78 points at a task group').not.toBeNull()
-    expect(ids, 'the task group is one that was drawn').toContain(String(settings['scrollTaskGroupId']))
-    expect(settings['scrollDate'], 'S-77 points at a day').not.toBeNull()
+    const place = placeOf(built)
+    expect(place['topEdgeTaskGroupId'], 'S-78 points at a task group').not.toBeUndefined()
+    expect(ids, 'the task group is one that was drawn').toContain(String(place['topEdgeTaskGroupId']))
+    expect(place['leftEdgeDay'], 'S-77 points at a day').not.toBeUndefined()
   })
 
   it('MK-5 moves no task group: the top one is the first drawn, with no offset', () => {
     const built = viewless()
     const first = pictureOf(built).drawn[0]
     wheel(built, { ctrl: true, shift: true }, SCROLL_SIDEWAYS)
-    expect(settingsOf(built)['scrollTaskGroupId']).toBe(first)
-    expect(Number(settingsOf(built)['scrollTaskGroupFraction'])).toBe(0)
+    expect(placeOf(built)['topEdgeTaskGroupId']).toBe(first)
+    expect(Number(placeOf(built)['topEdgeTaskGroupOffsetPercent'])).toBe(0)
   })
 
   it('the picture is the same after several more notches', () => {
@@ -277,54 +292,45 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
     tasks: Array.from({ length: 30 }, (_one, index) => [
       {
         uid: index + 1,
-        parentTaskUid: null,
-        wbsOrder: null,
         name: `t${String(index + 1)}`,
-        start: `2026-02-${String(2 + (index % 20)).padStart(2, '0')}`,
-        finish: `2026-02-${String(3 + (index % 20)).padStart(2, '0')}`,
-        milestone: null,
-        deadline: null,
-        notes: null,
-        calendarUid: null,
-        actualStart: null,
-        stop: null,
-        actualFinish: null,
-        resume: null,
-        resumeValid: null,
-        percentComplete: null,
-        fadeInDays: null,
-        fadeOutDays: null,
-        dependencies: [],
-        carry: {},
-        carryElements: [],
+        start: `2026-02-${String(2 + (index % 20)).padStart(2, '0')}T00:00:00`,
+        finish: `2026-02-${String(3 + (index % 20)).padStart(2, '0')}T00:00:00`,
+        siblingIndex: index,
       } as Loose,
       `root-${String(index)}`,
     ]),
   }
 
   const contextOf = (isPictureAtStoredZoom: boolean): InputContext => ({ ...sceneOf(null, undefined, false, SCENE).context, isPictureAtStoredZoom })
+  // Why: setZoom (CM-65) and setScrollPosition (CM-66) are folded into editDocumentSettings (CR-851 RN-191 / RN-161);
+  // a write is named by its command and the keys it sets, so the two stay told apart.
+  const SET_ZOOM = 'editDocumentSettings set dayWidthPx verticalZoom'
+  const SET_SCROLL_POSITION = 'editDocumentSettings set scrollPosition'
   const kindsOf = (answer: ReturnType<typeof panTo>): string[] => {
-    const action = answer.action as { readonly kind: string; readonly writes?: readonly (readonly { readonly kind: string }[])[] } | null
-    return (action?.writes ?? []).flat().map((one) => one.kind)
+    const action = answer.action as { readonly kind: string; readonly writes?: readonly (readonly Loose[])[] } | null
+    return (action?.writes ?? [])
+      .flat()
+      .map((one) => [String(one['type']), 'set', ...Object.keys((one['set'] ?? {}) as Loose).sort()].join(' '))
   }
 
   it(`${FR_051_POINTS} -- at the stored zoom the answer is setScrollPosition only`, () => {
-    expect(kindsOf(panTo(contextOf(true), 80, 60))).toEqual(['setScrollPosition'])
+    expect(kindsOf(panTo(contextOf(true), 80, 60))).toEqual([SET_SCROLL_POSITION])
   })
 
   it(`${OP_10_CHOSEN} -- off the stored zoom the answer is setZoom, then setScrollPosition`, () => {
-    expect(kindsOf(panTo(contextOf(false), 80, 60))).toEqual(['setZoom', 'setScrollPosition'])
+    expect(kindsOf(panTo(contextOf(false), 80, 60))).toEqual([SET_ZOOM, SET_SCROLL_POSITION])
   })
 
   it('the setZoom of the answer is the zoom the picture is drawn at (the document zoom would be the jump)', () => {
     const context = contextOf(false)
     const answer = panTo(context, 80, 60)
     const writes = ((answer.action as { writes: readonly (readonly Loose[])[] }).writes ?? []).flat()
-    const zoom = writes.find((one) => one['kind'] === 'setZoom')
-    expect(Number.isFinite(zoom?.['zoomX'])).toBe(true)
-    expect(Number.isFinite(zoom?.['zoomY'])).toBe(true)
-    expect(Number(zoom?.['zoomX'])).toBeGreaterThan(0)
-    expect(Number(zoom?.['zoomY'])).toBeGreaterThan(0)
+    const zoom = writes.find((one) => one['type'] === 'editDocumentSettings' && 'dayWidthPx' in ((one['set'] ?? {}) as Loose))?.['set'] as Loose | undefined
+    const ratio = (zoom?.['verticalZoom'] as Loose | undefined)?.['ratio']
+    expect(Number.isFinite(zoom?.['dayWidthPx'])).toBe(true)
+    expect(Number.isFinite(ratio)).toBe(true)
+    expect(Number(zoom?.['dayWidthPx'])).toBeGreaterThan(0)
+    expect(Number(ratio)).toBeGreaterThan(0)
   })
 
   describe('commandFromWheel, the same two answers (MK-1 and MK-5)', () => {
@@ -340,14 +346,14 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
       ['MK-1', {}, { x: 0, y: 200 }],
       ['MK-5', { ctrl: true, shift: true }, { x: 150, y: 0 }],
     ] as const)('%s: off the stored zoom, setZoom comes first and setScrollPosition last', (_row, modifiers, scrollPx) => {
-      expect(kindsOf(wheelOn(contextOf(false), modifiers, scrollPx))).toEqual(['setZoom', 'setScrollPosition'])
+      expect(kindsOf(wheelOn(contextOf(false), modifiers, scrollPx))).toEqual([SET_ZOOM, SET_SCROLL_POSITION])
     })
 
     it.each([
       ['MK-1', {}, { x: 0, y: 200 }],
       ['MK-5', { ctrl: true, shift: true }, { x: 150, y: 0 }],
     ] as const)('%s: at the stored zoom, only setScrollPosition', (_row, modifiers, scrollPx) => {
-      expect(kindsOf(wheelOn(contextOf(true), modifiers, scrollPx))).toEqual(['setScrollPosition'])
+      expect(kindsOf(wheelOn(contextOf(true), modifiers, scrollPx))).toEqual([SET_SCROLL_POSITION])
     })
   })
 })

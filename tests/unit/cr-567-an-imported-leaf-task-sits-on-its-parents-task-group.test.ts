@@ -170,27 +170,32 @@ function expectedTaskGroups(parents: ReadonlyMap<number, number | null>, maxDept
 }
 
 function taskGroupOfEachTask(document: Document): ReadonlyMap<number, number | null> {
-  const rows = new Map(document.schedule.taskGroups.map((each) => [each.id, each]))
+  const rows = new Map((document.scheduleData.taskGroups ?? []).map((each) => [each.id, each]))
   const found = new Map<number, number | null>()
-  for (const member of document.schedule.taskGroupMembers) {
-    found.set(member.taskUid, rows.get(member.taskGroupId)?.derivedFromTaskUid ?? null)
+  // Why: a beta Task names its task group in grs.taskGroupId (RN-092); derivedFromTaskUid is representativeTaskUid (RN-024).
+  for (const member of membersOf(document)) {
+    found.set(member.taskUid, rows.get(member.taskGroupId)?.representativeTaskUid ?? null)
   }
   return found
 }
 
+function membersOf(document: Document): readonly { readonly taskUid: number; readonly taskGroupId: string }[] {
+  return (document.scheduleData.tasks ?? []).map((each) => ({ taskUid: each.uid, taskGroupId: each.grs.taskGroupId }))
+}
+
 function rowIdMadeFrom(document: Document, uid: number): string {
-  const taskGroup = document.schedule.taskGroups.find((each) => each.derivedFromTaskUid === uid)
+  const taskGroup = (document.scheduleData.taskGroups ?? []).find((each) => each.representativeTaskUid === uid)
   if (taskGroup === undefined) throw new Error(`no task group was made from task ${uid}`)
   return taskGroup.id
 }
 
 function checkTaskGroups(document: Document, expected: Expected): void {
-  const owners = document.schedule.taskGroups.map((each) => each.derivedFromTaskUid)
+  const owners = (document.scheduleData.taskGroups ?? []).map((each) => each.representativeTaskUid)
   expect(new Set(owners), 'the Tasks task groups are made from').toEqual(new Set(expected.taskGroupOwners))
   expect(owners).toHaveLength(expected.taskGroupOwners.size)
   const actual = taskGroupOfEachTask(document)
   for (const [uid, owner] of expected.rowOf) expect(actual.get(uid), `the task group task ${uid} sits on`).toBe(owner)
-  expect(document.schedule.taskGroupMembers).toHaveLength(document.schedule.tasks.length)
+  expect(membersOf(document)).toHaveLength((document.scheduleData.tasks ?? []).length)
 }
 
 interface Hierarchy {
@@ -201,15 +206,15 @@ interface Hierarchy {
 
 function hierarchyAndDates(document: Document): ReadonlyMap<number, Hierarchy> {
   return new Map(
-    document.schedule.tasks.map((each) => [each.uid, { parent: each.parentTaskUid, start: each.start, finish: each.finish }]),
+    (document.scheduleData.tasks ?? []).map((each) => [each.uid, { parent: each.parentTaskUid ?? null, start: each.start, finish: each.finish }]),
   )
 }
 
 function siblingOrder(document: Document, parent: number | null): readonly number[] {
-  return document.schedule.tasks
-    .filter((each) => each.parentTaskUid === parent)
+  return (document.scheduleData.tasks ?? [])
+    .filter((each) => (each.parentTaskUid ?? null) === parent)
     .slice()
-    .sort((a, b) => (a.wbsOrder ?? 0) - (b.wbsOrder ?? 0))
+    .sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
     .map((each) => each.uid)
 }
 
@@ -226,23 +231,23 @@ function taskEdited(document: Document, command: Parameters<typeof editTask>[1])
 }
 
 function taskGroupMoves(document: Document, bar: { readonly uid: number; readonly toTaskGroupOf: number }): readonly [string, Document][] {
-  const rootTaskGroups = document.schedule.taskGroups
-    .filter((each) => each.parentId === null)
+  const rootTaskGroups = (document.scheduleData.taskGroups ?? [])
+    .filter((each) => each.parentTaskGroupId === undefined)
     .slice()
-    .sort((a, b) => a.order - b.order)
+    .sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
     .map((each) => each.id)
   // Why: moving a nested task group to the top is no longer here -- T-015a HM-12 gives its Task the root as parent task
   // (CR-706), so that move changes more than the sibling order.
   return [
-    ['reorderTaskGroupSiblings', groupEdited(document, { kind: 'reorderTaskGroupSiblings', parentId: null, orderedIds: [...rootTaskGroups].reverse() })],
-    ['moveTaskToTaskGroup', taskEdited(document, { kind: 'moveTaskToTaskGroup', taskUid: bar.uid, taskGroupId: rowIdMadeFrom(document, bar.toTaskGroupOf) })],
+    ['reorderTaskGroupSiblings', groupEdited(document, { type: 'reorderTaskGroupSiblings', orderedTaskGroupIds: [...rootTaskGroups].reverse() })],
+    ['moveTaskToTaskGroup', taskEdited(document, { type: 'moveTaskToTaskGroup', taskUid: bar.uid, taskGroupId: rowIdMadeFrom(document, bar.toTaskGroupOf) })],
   ]
 }
 
 function checkOnlySiblingOrderMoved(before: Document, after: Document, label: string): void {
-  expect(after.schedule.tasks, label).toHaveLength(before.schedule.tasks.length)
+  expect(after.scheduleData.tasks, label).toHaveLength((before.scheduleData.tasks ?? []).length)
   expect(hierarchyAndDates(after), `${label}: parent task, start and finish`).toEqual(hierarchyAndDates(before))
-  const parents = new Set(before.schedule.tasks.map((each) => each.parentTaskUid))
+  const parents = new Set((before.scheduleData.tasks ?? []).map((each) => each.parentTaskUid ?? null))
   for (const parent of parents) {
     expect(new Set(siblingOrder(after, parent)), `${label}: the children of ${parent}`).toEqual(
       new Set(siblingOrder(before, parent)),
@@ -264,13 +269,13 @@ describe('CR-567 -- FR-058 on an MSPDI document built in the test', () => {
 
   it(LEAF_CLAUSE, () => {
     for (const [leaf, parent] of [[3, 2], [4, 2], [5, 2], [7, 6], [8, 6], [9, 1]] as const) {
-      expect(document.schedule.taskGroups.some((each) => each.derivedFromTaskUid === leaf), `task ${leaf} makes no task group`).toBe(false)
+      expect((document.scheduleData.taskGroups ?? []).some((each) => each.representativeTaskUid === leaf), `task ${leaf} makes no task group`).toBe(false)
       expect(rows.get(leaf), `task ${leaf} sits on its parent's task group`).toBe(parent)
     }
   })
 
   it('puts the Tasks that share a parent on one task group', () => {
-    const rowIds = new Map(document.schedule.taskGroupMembers.map((each) => [each.taskUid, each.taskGroupId]))
+    const rowIds = new Map(membersOf(document).map((each) => [each.taskUid, each.taskGroupId]))
     expect(new Set([3, 4, 5].map((uid) => rowIds.get(uid))).size).toBe(1)
     expect(new Set([7, 8].map((uid) => rowIds.get(uid))).size).toBe(1)
   })
@@ -289,12 +294,12 @@ describe('CR-567 -- FR-058 on an MSPDI document built in the test', () => {
 
   it('makes task groups for exactly the Tasks with children and the Tasks with no parent', () => {
     checkTaskGroups(document, expectedTaskGroups(parentsInFile(tasksInFile(mspdiOf(TREE))), MAX_GROUP_DEPTH))
-    expect(document.schedule.taskGroups).toHaveLength(5)
+    expect(document.scheduleData.taskGroups).toHaveLength(5)
   })
 
   it('leaves every Task on exactly one task group (FR-058 MUST NOT, IV-6)', () => {
-    for (const task of document.schedule.tasks) {
-      const mine = document.schedule.taskGroupMembers.filter((each) => each.taskUid === task.uid)
+    for (const task of document.scheduleData.tasks ?? []) {
+      const mine = membersOf(document).filter((each) => each.taskUid === task.uid)
       expect(mine, `task ${task.uid}`).toHaveLength(1)
     }
   })
@@ -302,8 +307,8 @@ describe('CR-567 -- FR-058 on an MSPDI document built in the test', () => {
   it('keeps the parent task and the dates the file wrote (JDG-561)', () => {
     const parents = parentsInFile(tasksInFile(mspdiOf(TREE)))
     for (const line of TREE) {
-      const task = document.schedule.tasks.find((each) => each.uid === line.uid)
-      expect(task?.parentTaskUid, `task ${line.uid}`).toBe(parents.get(line.uid))
+      const task = (document.scheduleData.tasks ?? []).find((each) => each.uid === line.uid)
+      expect(task?.parentTaskUid ?? null, `task ${line.uid}`).toBe(parents.get(line.uid))
       expect(task?.start, `task ${line.uid}`).toBe(line.start)
       expect(task?.finish, `task ${line.uid}`).toBe(line.finish)
     }
@@ -346,12 +351,12 @@ describe('CR-567 -- FR-058 below and at the S-125 cap', () => {
 
   it('puts a leaf at the cap on its parent`s task group, not a task group of its own', () => {
     expect(rows.get(100 + MAX_GROUP_DEPTH)).toBe(MAX_GROUP_DEPTH - 1)
-    expect(document.schedule.taskGroups.some((each) => each.derivedFromTaskUid === 100 + MAX_GROUP_DEPTH)).toBe(false)
+    expect((document.scheduleData.taskGroups ?? []).some((each) => each.representativeTaskUid === 100 + MAX_GROUP_DEPTH)).toBe(false)
   })
 
   it('makes exactly the task groups FR-058 asks for', () => {
     checkTaskGroups(document, expectedTaskGroups(parentsInFile(tasksInFile(text)), MAX_GROUP_DEPTH))
-    expect(document.schedule.taskGroups).toHaveLength(MAX_GROUP_DEPTH)
+    expect(document.scheduleData.taskGroups).toHaveLength(MAX_GROUP_DEPTH)
   })
 })
 
@@ -367,35 +372,35 @@ describe('CR-567 -- FR-058 on sample-schedule/sample-large-erp-program.ja.xml', 
     expect(everyFileTask).toHaveLength(257)
     expect(everyFileTask.filter((each) => each.uid === 0 && each.level === 0)).toHaveLength(1)
     expect(fileTasks).toHaveLength(256)
-    expect(document.schedule.tasks).toHaveLength(256)
-    expect(document.schedule.tasks.some((each) => each.uid === 0)).toBe(false)
+    expect(document.scheduleData.tasks).toHaveLength(256)
+    expect((document.scheduleData.tasks ?? []).some((each) => each.uid === 0)).toBe(false)
   })
 
   it('makes 37 task groups, one per Task with children or with no parent (JDG-560, JDG-580)', () => {
     checkTaskGroups(document, expected)
-    expect(document.schedule.taskGroups).toHaveLength(37)
+    expect(document.scheduleData.taskGroups).toHaveLength(37)
   })
 
   it('gives the OutlineLevel 1 tasks of the file no parent task (MR-4)', () => {
     const topLevel = fileTasks.filter((each) => each.level === 1).map((each) => each.uid)
     expect(topLevel).toHaveLength(12)
     for (const uid of topLevel) {
-      expect(document.schedule.tasks.find((each) => each.uid === uid)?.parentTaskUid, `task ${uid}`).toBeNull()
+      expect((document.scheduleData.tasks ?? []).find((each) => each.uid === uid)?.parentTaskUid, `task ${uid}`).toBeUndefined()
     }
     expect(siblingOrder(document, null), 'the import alone keeps the file order').toEqual(topLevel)
   })
 
   it('puts more than one Task on a task group, up to the 19 CR-567 counted', () => {
     const perTaskGroup = new Map<string, number>()
-    for (const member of document.schedule.taskGroupMembers) perTaskGroup.set(member.taskGroupId, (perTaskGroup.get(member.taskGroupId) ?? 0) + 1)
+    for (const member of membersOf(document)) perTaskGroup.set(member.taskGroupId, (perTaskGroup.get(member.taskGroupId) ?? 0) + 1)
     expect(Math.max(...perTaskGroup.values())).toBe(19)
     expect([...perTaskGroup.values()].filter((count) => count > 1).length).toBeGreaterThan(0)
   })
 
   it('keeps every parent task and every date the file wrote (JDG-561)', () => {
     for (const task of fileTasks) {
-      const read = document.schedule.tasks.find((each) => each.uid === task.uid)
-      expect(read?.parentTaskUid, `task ${task.uid}`).toBe(parents.get(task.uid))
+      const read = (document.scheduleData.tasks ?? []).find((each) => each.uid === task.uid)
+      expect(read?.parentTaskUid ?? null, `task ${task.uid}`).toBe(parents.get(task.uid))
       expect(read?.start, `task ${task.uid}`).toBe(task.start)
       expect(read?.finish, `task ${task.uid}`).toBe(task.finish)
     }

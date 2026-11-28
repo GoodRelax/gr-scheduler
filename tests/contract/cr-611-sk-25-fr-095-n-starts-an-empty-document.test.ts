@@ -29,7 +29,7 @@ import { bare, specTable } from './spec-table'
 const SK_25 = keyOfRow('SK-25')
 const T_342 = specTable('T-342')
 const ERD = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'erd.json'), 'utf8')) as {
-  entities: { name: string; columns: { name: string; json: { null: boolean } }[] }[]
+  entities: { name: string; columns: { name: string; required: boolean }[] }[]
 }
 const BASE_DOCUMENT = JSON.parse(
   (
@@ -62,10 +62,10 @@ async function startAnew(built: ShellStage): Promise<void> {
 
 function livedIn(): Document {
   const draft = JSON.parse(JSON.stringify(here())) as Loose
-  draft['documentSettings']['zoomX'] = 3
+  draft['documentSettings']['dayWidthPx'] = 3
   draft['documentSettings']['isThemeMonochrome'] = true
   draft['documentStamp']['fileSavedAt'] = '2026-05-04T03:02:01Z'
-  draft['schedule']['project']['themeHue'] = 30
+  draft['documentSettings']['themeHue'] = 'orange'
   const read = documentFromJson(jsonFromDocument((draft) as never))
   if (!read.ok) throw new Error(`the lived-in document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
@@ -78,10 +78,17 @@ async function emptyDocument(): Promise<{ before: Loose; after: Loose }> {
   return { before, after: documentOf(built) }
 }
 
+// Why: the beta shape -- a column without a value is an absent key, so a column that took null is one not required.
 function nullableColumns(entity: string): readonly string[] {
   const found = ERD.entities.find((one) => one.name === entity)
   if (found === undefined) throw new Error(`erd.json has no entity ${entity}`)
-  return found.columns.filter((one) => one.json.null).map((one) => one.name)
+  return found.columns.filter((one) => !one.required).map((one) => one.name)
+}
+
+// Spec: T-206
+// Why: a beta settings row states a name, not a number, as its default (S-73 themeHue).
+function settingLiteral(id: string): string {
+  return String(settingRow(id)['default']?.['lit'] ?? '').replace(/^'|'$/g, '')
 }
 
 function rosterEntry(row: string): Loose {
@@ -131,7 +138,7 @@ describe('FR-095 (MUST) / SK-25 -- N asks first while an edit is unsaved', () =>
     expect(built.loop.hasUnsavedEdits(), 'precondition: the bench starts with unsaved edits').toBe(false)
     await built.key(SK_25)
     expect(built.last().confirmation, 'FR-095: N asked with nothing unsaved').toBeNull()
-    expect(documentOf(built)['schedule']['tasks'], 'FR-095: N did not start anew').toEqual([])
+    expect(documentOf(built)['scheduleData']['tasks'], 'FR-095: N did not start anew').toBeUndefined()
   })
 
   it('SK-25 / FR-095: N with an unsaved edit raises QN-5', async () => {
@@ -163,15 +170,15 @@ describe('FR-095 (MUST) / SK-25 -- N asks first while an edit is unsaved', () =>
     const built = await shellStage()
     await startAnew(built)
     const after = documentOf(built)
-    expect(after['schedule']['tasks'], 'BK-1: IC-98 did not start an empty document').toEqual([])
-    expect(after['schedule']['taskGroups']).toHaveLength(1)
+    expect(after['scheduleData']['tasks'], 'BK-1: IC-98 did not start an empty document').toBeUndefined()
+    expect(after['scheduleData']['taskGroups']).toHaveLength(1)
   })
 })
 
 describe('T-342 -- the empty document, after N and proceed', () => {
   it('BK-1: every schedule array but taskGroups and calendars is empty', async () => {
     const { after } = await emptyDocument()
-    for (const [key, value] of Object.entries(after['schedule'] as Loose)) {
+    for (const [key, value] of Object.entries(after['scheduleData'] as Loose)) {
       if (!Array.isArray(value) || key === 'taskGroups' || key === 'calendars') continue
       expect(value, `BK-1: schedule.${key} is not empty`).toEqual([])
     }
@@ -179,9 +186,9 @@ describe('T-342 -- the empty document, after N and proceed', () => {
 
   it('BK-2: exactly one task group, at the root, named by defaultNames taskGroup', async () => {
     const { after } = await emptyDocument()
-    const rows = after['schedule']['taskGroups'] as Loose[]
+    const rows = after['scheduleData']['taskGroups'] as Loose[]
     expect(rows).toHaveLength(1)
-    expect(rows[0]?.['parentId']).toBeNull()
+    expect(rows[0]?.['parentTaskGroupId']).toBeUndefined()
     const word = (SPEC_WORDS['defaultNames'] as Loose[]).find((one) => one['use'] === 'taskGroup')?.['text']['ja']
     expect(rows[0]?.['name']).toBe(word)
   })
@@ -189,41 +196,41 @@ describe('T-342 -- the empty document, after N and proceed', () => {
   it('BK-2: the row id is taken anew each time a document is started', async () => {
     const built = await shellStage()
     await startAnew(built)
-    const first = documentOf(built)['schedule']['taskGroups'][0]['id']
+    const first = documentOf(built)['scheduleData']['taskGroups'][0]['id']
     await startAnew(built)
-    const second = documentOf(built)['schedule']['taskGroups'][0]['id']
+    const second = documentOf(built)['scheduleData']['taskGroups'][0]['id']
     expect(second).not.toBe(first)
   })
 
   it('BK-3: one calendar, Monday to Friday per S-106, no exception per S-107, uid/name/ordinal of the FR-068 base', async () => {
     const { after } = await emptyDocument()
-    const calendars = after['schedule']['calendars'] as Loose[]
+    const calendars = after['scheduleData']['calendars'] as Loose[]
     expect(calendars).toHaveLength(1)
     const calendar = calendars[0] as Loose
-    const base = BASE_DOCUMENT['schedule']['calendars'][0] as Loose
-    expect([calendar['uid'], calendar['name'], calendar['ordinal']]).toEqual([base['uid'], base['name'], base['ordinal']])
+    const base = BASE_DOCUMENT['scheduleData']['calendars'][0] as Loose
+    expect([calendar['uid'], calendar['name']]).toEqual([base['uid'], base['name']])
     const working = (calendar['weekDays'] as Loose[])
       .filter((one) => one['dayWorking'] === true)
       .map((one) => one['dayType'])
       .sort()
     expect(working).toEqual(settingRow('S-106')['value']['days'])
-    expect((calendar['exceptions'] as Loose[]).map((one) => one['fromDate'])).toEqual(settingRow('S-107')['value']['days'])
+    expect(((calendar['exceptions'] ?? []) as Loose[]).map((one) => one['fromDate'])).toEqual(settingRow('S-107')['value']['days'])
   })
 
   it('BK-4: project columns that take null are null, calendarUid names the BK-3 calendar', async () => {
     const { after } = await emptyDocument()
-    const project = after['schedule']['project'] as Loose
+    const project = after['scheduleData']['project'] as Loose
     for (const column of nullableColumns('Project')) {
       if (column === 'calendarUid' || column === 'weekStartDay' || column === 'creationDate') continue
-      expect(project[column], `BK-4: project.${column}`).toBeNull()
+      expect(project[column], `BK-4: project.${column}`).toBeUndefined()
     }
-    expect(project['calendarUid']).toBe(after['schedule']['calendars'][0]['uid'])
+    expect(project['calendarUid']).toBe(after['scheduleData']['calendars'][0]['uid'])
   })
 
   // Why: CR-646 (JDG-1210) moved created out of the null columns: BK-4 writes the moment the document began (WT-9).
   it('BK-4 / WT-9: project.creationDate holds the moment the document began, zoneless and to the second', async () => {
     const { after } = await emptyDocument()
-    expect(after['schedule']['project']['creationDate']).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/)
+    expect(after['scheduleData']['project']['creationDate']).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/)
   })
 
   // Why: JDG-1184 settled reading B (CR-638 writes it into BK-4); reading A (null) was turned down.
@@ -231,20 +238,20 @@ describe('T-342 -- the empty document, after N and proceed', () => {
     const { after } = await emptyDocument()
     const days = settingRow('S-108')['value']['days'] as readonly number[]
     expect(days, 'precondition: S-108 names exactly one day').toHaveLength(1)
-    expect(after['schedule']['project']['weekStartDay'], 'JDG-1184: weekStartDay is not S-108').toBe(days[0])
+    expect(after['scheduleData']['project']['weekStartDay'], 'JDG-1184: weekStartDay is not S-108').toBe(days[0])
   })
 
   it('BK-4: the columns that do not take null hold S-73, S-71, 0, 1, grs and empty carries', async () => {
     const { after } = await emptyDocument()
-    const project = after['schedule']['project'] as Loose
-    expect(project['themeHue']).toBe(settingNumber('S-73'))
-    expect(project['importSequence']).toBe(settingNumber('S-71'))
-    expect(project['uidHighWaterMark']).toBe(0)
-    expect(project['outlineBase']).toBe(1)
-    expect(project['sourceFormat']).toBe('grs')
-    expect(project['carry']).toEqual({})
-    expect(project['carryElements']).toEqual([])
-    expect(project['title'], 'BK-4: the title is null (FR-035 shows Untitled)').toBeNull()
+    const scheduleData = after['scheduleData'] as Loose
+    const project = scheduleData['project'] as Loose
+    expect(after['documentSettings']['themeHue']).toBe(settingLiteral('S-73'))
+    expect(scheduleData['mspdiImportCount']).toBe(settingNumber('S-71'))
+    expect(scheduleData['highestIssuedUid']).toBe(0)
+    expect(scheduleData['importedTopTaskOutlineLevel']).toBe(1)
+    expect(scheduleData['sourceFormat']).toBe('grs')
+    expect(project['grs'], 'BK-4: the project carries no passthrough').toBeUndefined()
+    expect(project['title'], 'BK-4: the title is absent (FR-035 shows Untitled)').toBeUndefined()
   })
 
   it('BK-5: every view setting holds the T-202 / T-203 default', async () => {
@@ -258,16 +265,16 @@ describe('T-342 -- the empty document, after N and proceed', () => {
 
   it('BK-6: the template version, an empty changeLog, no fileSavedAt', async () => {
     const { after } = await emptyDocument()
-    expect(after['schemaVersion']).toBe((JSON.parse(TEMPLATE_TEXT) as Loose)['schemaVersion'])
-    expect(after['changeLog']).toEqual([])
-    expect(after['documentStamp']['fileSavedAt']).toBeNull()
+    expect(after['schemaVersionUtc']).toBe((JSON.parse(TEMPLATE_TEXT) as Loose)['schemaVersionUtc'])
+    expect(after['changeLogEntries']).toBeUndefined()
+    expect(after['documentStamp']['fileSavedAt']).toBeUndefined()
   })
 
   it('BK-6 / RD-7: the stamp is advanced -- written by ED-1 at a new moment', async () => {
     const { before, after } = await emptyDocument()
     const user = bare(specTable('T-229').rows.find((one) => one.id === 'ED-1')?.cells[1] ?? '')
-    expect(after['documentStamp']['lastEditedBy']).toBe(user)
-    expect(after['documentStamp']['scheduleUpdatedAt']).not.toBe(before['documentStamp']['scheduleUpdatedAt'])
+    expect(after['documentStamp']['lastEditedBy']['type']).toBe(user)
+    expect(after['documentStamp']['scheduleDataUpdatedAt']).not.toBe(before['documentStamp']['scheduleDataUpdatedAt'])
   })
 })
 

@@ -84,7 +84,14 @@ function seeded(): Document {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  return { ...made, documentSettings: { ...made.documentSettings, scrollDate: '2027-03-29T00:00:00' } } as Document
+  // Why: the alpha scrollDate alone is the beta fixed place; it keeps the stage's top edge, else the first task group's top.
+  const place = made.documentSettings?.scrollPosition
+  const top =
+    place?.type === 'fixed'
+      ? { topEdgeTaskGroupId: place.topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: place.topEdgeTaskGroupOffsetPercent }
+      : { topEdgeTaskGroupId: made.scheduleData.taskGroups?.[0]?.id ?? '', topEdgeTaskGroupOffsetPercent: 0 }
+  const scrollPosition = { type: 'fixed', leftEdgeDay: '2027-03-29', leftEdgeDayOffsetPercent: 0, ...top } as const
+  return { ...made, documentSettings: { ...made.documentSettings, scrollPosition } } as Document
 }
 
 const staged = async (): Promise<WindowStage> => windowStage(seeded())
@@ -128,7 +135,7 @@ async function drag(stage: WindowStage, from: readonly [number, number], to: rea
 }
 
 const taskOf = (stage: WindowStage, uid: number): Task => {
-  const found = stage.loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (stage.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`Task ${String(uid)} left the document`)
   return found
 }

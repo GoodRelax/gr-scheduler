@@ -13,6 +13,8 @@ afterEach(() => {
 })
 
 const NEWER_VERSION = '999.0'
+// Why: a beta task group id is a UUID ($defs/Uuid, CR-851); the alpha case named it g1.
+const G1 = '55200000-0000-4000-8000-000000000001'
 const REPLACE_ENTRANCE = 'IC-71'
 const PROCEED_KEY = 'Y'
 const NO_UNREADABLE_COLUMN_REASON = 'RS-63'
@@ -26,9 +28,9 @@ const takeOnChooser = (built: ShellBench, icon: string): void => {
 }
 
 const newerDocument = (): Record<string, any> => {
-  const document = taskGroupDocument([{ id: 'g1', parentId: null }])
-  document['schemaVersion'] = NEWER_VERSION
-  document['schedule'].project.title = 'A plan from a newer build'
+  const document = taskGroupDocument([{ id: G1, parentId: null }])
+  document['schemaVersionUtc'] = NEWER_VERSION
+  document['scheduleData'].project.title = 'A plan from a newer build'
   return document
 }
 
@@ -40,9 +42,9 @@ describe('FR-073 / FR-022 / AM-8 (DFC-552 3) -- a newer version handed to import
   ]
 
   it.each(shapes)('%s: not refused for its version, opened on the person\'s Replace, and RS-63 told', async (_name, shape) => {
-    const built = shell(taskGroupDocument([{ id: 'g1', parentId: null }]))
+    const built = shell(taskGroupDocument([{ id: G1, parentId: null }]))
     benches.push(built)
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-552', schemaVersion: TEMPLATE.schemaVersion } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-552', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
     let outcome: any = 'pending'
     void api.importDocument(shape(newerDocument()) as never).then((value) => {
       outcome = value
@@ -50,15 +52,15 @@ describe('FR-073 / FR-022 / AM-8 (DFC-552 3) -- a newer version handed to import
     await later()
     built.send(keyOf('x'))
     // Why: AG-12 (6) returns as soon as the person is asked, so the call is no longer pending here.
-    expect(outcome?.asked, 'FR-073 MUST NOT refuse a newer version; AG-12 (6) returns once the person is asked').toBe('U-61')
+    expect(outcome?.pendingQuestion, 'FR-073 MUST NOT refuse a newer version; AG-12 (6) returns once the person is asked').toBe('U-61')
     expect((built.last().openModal as { surface?: string } | null)?.surface, 'the document waits at the Open Chooser').toBe('Open Chooser')
     takeOnChooser(built, REPLACE_ENTRANCE)
     await later()
     built.send(keyOf(PROCEED_KEY))
     await later()
     built.send(keyOf('x'))
-    expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
-    expect(built.loop.document().schedule.project.title).toBe('A plan from a newer build')
+    expect(outcome.isAccepted, JSON.stringify(outcome)).toBe(true)
+    expect(built.loop.document().scheduleData.project?.title).toBe('A plan from a newer build')
     expect(
       built.last().notices.some((one: any) => String(one.dismissKey).includes(NO_UNREADABLE_COLUMN_REASON)),
       'FR-073: nothing unreadable, so it opens without asking and tells RS-63',

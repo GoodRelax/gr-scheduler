@@ -74,7 +74,7 @@ const cellOf = (row: string, heading: string): string => {
 afterEach(restoreAnimationFrames)
 
 // Spec: S-63
-const built = (): Stage => stage(benchDocument({ isProgressMarkerVisible: true }))
+const built = (): Stage => stage(benchDocument({ scheduleCanvasElements: { isProgressStatusMarkVisible: true } }))
 
 const scanOf = (one: Stage, uid: number): GrabScan => {
   const frame = frameOf(one.loop)
@@ -101,8 +101,8 @@ const lastActualDayOf = (one: Stage, uid: number): string | null => {
 }
 
 const rowIdOf = (one: Stage, uid: number): string | null => {
-  const found = one.loop.document().schedule.taskGroupMembers.find((member) => member.taskUid === uid)
-  return found === undefined ? null : found.taskGroupId
+  const found = (one.loop.document().scheduleData.tasks ?? []).find((task) => task.uid === uid)
+  return found === undefined ? null : found.grs.taskGroupId
 }
 
 describe('CR-430 -- the manuscript these cases are driven by', () => {
@@ -386,9 +386,9 @@ describe('PE-11 -- フェードの掴み点', () => {
     dragTo(one, handle, handle.x + frameOf(one.loop).pxPerDay * 3)
     const after = taskIn(one.loop, FADED_UID)
     expect(
-      [after.fadeInDays, after.fadeOutDays],
+      [after.grs.startSlopeCalendarDays, after.grs.finishSlopeCalendarDays],
       cellOf('PE-11', SIDEWAYS),
-    ).not.toEqual([before.fadeInDays, before.fadeOutDays])
+    ).not.toEqual([before.grs.startSlopeCalendarDays, before.grs.finishSlopeCalendarDays])
   })
 })
 
@@ -399,18 +399,18 @@ describe('PE-12 -- 依存線', () => {
     expect(line, 'premise: the bench draws one dependency').toBeDefined()
     const points = line!.points
     const middle = points[Math.floor(points.length / 2)]!
-    const before = JSON.stringify(one.loop.document().schedule.tasks)
+    const before = JSON.stringify(one.loop.document().scheduleData.tasks)
     dragTo(one, middle, middle.x + 60)
-    expect(JSON.stringify(one.loop.document().schedule.tasks), cellOf('PE-12', SIDEWAYS)).toBe(before)
+    expect(JSON.stringify(one.loop.document().scheduleData.tasks), cellOf('PE-12', SIDEWAYS)).toBe(before)
   })
 })
 
 describe('PE-13 -- 再開アイコン', () => {
   it(`PE-13 on release: ${cellOf('PE-13', ON_RELEASE)}`, () => {
     const one = built()
-    const before = JSON.stringify(one.loop.document().schedule)
+    const before = JSON.stringify(one.loop.document().scheduleData)
     pressAndRelease(one, at(one, PAUSED_UID, 'GA-20'))
-    expect(JSON.stringify(one.loop.document().schedule), cellOf('PE-13', ON_RELEASE)).toBe(before)
+    expect(JSON.stringify(one.loop.document().scheduleData), cellOf('PE-13', ON_RELEASE)).toBe(before)
   })
 
   it(`PE-13 sideways: ${cellOf('PE-13', SIDEWAYS)}`, () => {

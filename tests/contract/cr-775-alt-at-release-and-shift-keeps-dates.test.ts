@@ -19,6 +19,7 @@ import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-rendere
 import { colorOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { drawnSettingsOf, rulerFontSizePxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
@@ -47,7 +48,6 @@ const numberOf = (table: string, id: string, heading: string): number => {
 }
 
 // Why: every number below is read from the settings tables, never held here.
-const S_1 = numberOf('T-201', 'S-1', HEADING_DEFAULT_VALUE)
 const S_8 = numberOf('T-201', 'S-8', HEADING_DEFAULT_VALUE)
 const S_577 = numberOf('T-205', 'S-577', HEADING_DEFAULT)
 const S_578 = numberOf('T-205', 'S-578', HEADING_DEFAULT)
@@ -64,91 +64,91 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+// Why: the defaults are printed with dotted keys (settings.json); nested here into the stored shape.
+const DEFAULTS: Record<string, unknown> = (() => {
+  const out: Record<string, any> = {}
+  for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const parts = key.split('.')
+    let at = out
+    for (const part of parts.slice(0, -1)) at = at[part] ??= {}
+    at[parts[parts.length - 1]!] = structuredClone(value)
+  }
+  return out
+})()
 
-// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels:
-// a zoomX for a wanted judged width is judged * rulerFontSizePx / (S-1 * S-8).
-const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
+// Why: the beta document stores no ruler font: GRS derives it from the font size preset (JDG-3294); at the default
+// display scale ratio 1 the drawn size is the stored one.
+const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(DEFAULTS as DocumentSettings))
+
+// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and the drawn pxPerDay is dayWidthPx * ratio, so the
+// ratio cancels: a dayWidthPx for a wanted judged width is judged * rulerFontSizePx / S-8 (the beta stores the day
+// width itself, JDG-3292).
+const dayWidthFor = (judged: number): number => (judged * RULER_FONT) / S_8
 
 interface Scene {
   readonly start: string
   readonly finish: string
   readonly isTimeOfDayVisible: boolean
-  readonly zoomX: number
-  readonly scrollDate: string
-  readonly scrollDateFraction: number
+  readonly dayWidthPx: number
+  readonly leftEdgeDay: string
+  readonly leftEdgeDayOffsetPercent: number
 }
 
 function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const data = template['scheduleData'] as Record<string, unknown>
+  const settings = template['documentSettings'] as Record<string, unknown>
+  // Why: the beta Task (CR-851): absent values are left out (JDG-3309), its task group and style sit in grs (JDG-3614,
+  // JDG-3699); an alpha row of nulls in taskVisuals is the theme rectangle with a 1 px line (MAPPING TaskVisual rows).
   const source = {
     uid: SOURCE,
-    parentTaskUid: null,
-    wbsOrder: 1,
     name: SOURCE_NAME,
     start: scene.start,
     finish: scene.finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: 0,
+    grs: {
+      style: {
+        taskShape: 'rectangle',
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId: TASK_GROUP_A,
+    },
   }
+  const { statusDate: _statusDate, ...project } = data['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: {
-        ...(schedule['project'] as Record<string, unknown>),
-        startDate: '2026-10-12T08:00:00',
-        statusDate: null,
-        uidHighWaterMark: 100,
-      },
-      calendars: schedule['calendars'],
-      tasks: [source],
-      resources: [],
-      assignments: [],
-      taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
-        id,
-        parentId: null,
-        name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [{ taskUid: SOURCE, taskGroupId: TASK_GROUP_A }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
+      ...settings,
       isTimeOfDayVisible: scene.isTimeOfDayVisible,
       // Why: the progress marker (GA-18) of an unstarted task would cover the middle of a short body.
-      isProgressMarkerVisible: false,
-      zoomX: scene.zoomX,
-      scrollDate: scene.scrollDate,
-      scrollDateFraction: scene.scrollDateFraction,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
+      scheduleCanvasElements: { ...(settings['scheduleCanvasElements'] as Record<string, unknown>), isProgressStatusMarkVisible: false },
+      dayWidthPx: scene.dayWidthPx,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: scene.leftEdgeDay,
+        leftEdgeDayOffsetPercent: scene.leftEdgeDayOffsetPercent,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: data['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: { ...project, startDate: '2026-10-12T08:00:00' },
+      calendars: data['calendars'],
+      tasks: [source],
+      taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
+        id,
+        name: `task group ${order}`,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
+      })),
+    },
   } as unknown as Document
 }
 
@@ -157,15 +157,16 @@ const HOUR_TIER: Scene = {
   start: '2026-10-14T09:00:00',
   finish: '2026-10-14T12:00:00',
   isTimeOfDayVisible: true,
-  zoomX: zoomXFor((S_577 + S_578) / 2),
-  scrollDate: '2026-10-14',
-  scrollDateFraction: 0.25,
+  dayWidthPx: dayWidthFor((S_577 + S_578) / 2),
+  leftEdgeDay: '2026-10-14',
+  // Why: the fraction 0.25 of a day in percent (MAPPING scrollDateFraction, x 100).
+  leftEdgeDayOffsetPercent: 25,
 }
 
 // Why: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling S-55 by staying near S-578.
 const HALF_HOUR_TIER: Scene = {
   ...HOUR_TIER,
-  zoomX: zoomXFor(S_578 * 1.3),
+  dayWidthPx: dayWidthFor(S_578 * 1.3),
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -208,7 +209,7 @@ function stage(scene: Scene): Stage {
       drain()
     },
     selection: () => loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection,
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
@@ -302,7 +303,7 @@ const theCopy = (before: readonly Task[], after: readonly Task[]): Task => {
 }
 
 const groupOf = (built: Stage, uid: number): string | undefined =>
-  built.loop.document().schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId
+  (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)?.grs.taskGroupId
 
 const planOf = (one: Task) => ({ start: one.start, finish: one.finish })
 
@@ -363,7 +364,7 @@ function dragWith(
 }
 
 const hasKind = (writes: readonly DocumentCommand[], kind: string): boolean =>
-  writes.some((one) => (one as unknown as { kind: string }).kind === kind)
+  writes.some((one) => one.type === kind)
 
 // Why: the release is read through the translator with the press row the press gets -- no premise on which row that is.
 function writesOfDrag(
@@ -389,7 +390,7 @@ function writesOfDrag(
 }
 
 const settingsOf = (scene: Scene): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, zoomX: scene.zoomX }) as unknown as DocumentSettings
+  ({ ...DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, dayWidthPx: scene.dayWidthPx }) as unknown as DocumentSettings
 
 // Why: a pull of 2 h 20 min ends off a quarter hour: the 15-minute snap (11:15) differs from the raw pull (11:20).
 const PULL_DAYS = hours(2 + 20 / 60)
@@ -498,9 +499,9 @@ describe('CY-5 / CY-11 / MK-15 -- a Ctrl+Shift copy keeps the dates; Alt at rele
 
   it('CY-5 -- the Alt-at-release copy writes one pasteTasks with an amount of 0', () => {
     const writes = writesOfDrag(HOUR_TIER, PULL_DAYS, TASK_GROUP_B, CTRL_SHIFT, CTRL_SHIFT_ALT)
-    const pastes = writes.filter((one) => (one as unknown as { kind: string }).kind === 'pasteTasks')
+    const pastes = writes.filter((one) => one.type === 'pasteTasks')
     expect(pastes.length).toBe(1)
-    expect((pastes[0] as unknown as { landing: { shiftMinutes: number } }).landing.shiftMinutes).toBe(0)
+    expect((pastes[0] as unknown as { placement: { shiftMinutes: number } }).placement.shiftMinutes).toBe(0)
   })
 
   it('CY-11 -- Alt held at the release only (no task group change) copies nothing, as CY-9 says for amount 0', () => {

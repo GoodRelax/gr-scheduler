@@ -72,7 +72,9 @@ describe('OP-16 step 3 (MUST): the Open Chooser shows Untitled for a document wi
     const built = await shellStage({ dom: true })
     if (switchLanguage) await built.press(surfaceOfEntrance('IC-21'), 'IC-21')
     const document = there()
-    const untitled = { ...document, schedule: { ...document.schedule, project: { ...document.schedule.project, title: null } } }
+    const { title: _dropped, ...projectWithoutTitle } = document.scheduleData.project as NonNullable<typeof document.scheduleData.project>
+    void _dropped
+    const untitled = { ...document, scheduleData: { ...document.scheduleData, project: projectWithoutTitle } }
     await built.open(built.file('theirs.json', jsonBytes(untitled)))
     expect(built.last().openModal, 'premise: the open raised the chooser').not.toBeNull()
     return oneByRole(built.domRoot(), OPEN_CHOOSER()).textContent

@@ -215,7 +215,8 @@ function imported(text: string): Document {
 const roundTripped = (text: string): string => mspdiFromDocument(imported(text), LAST_SAVED_AT).text
 
 const baseOf = (document: Document): unknown =>
-  (document as any).schedule.project.outlineBase as unknown
+  // Why: Project.outlineBase became scheduleData.importedTopTaskOutlineLevel (CR-851, renames.tsv).
+  (document as any).scheduleData.importedTopTaskOutlineLevel as unknown
 
 
 describe('FR-021 -- the manuscript this file is driven by', () => {
@@ -314,7 +315,7 @@ describe('FR-021 (MUST) -- the outline base of the file that came in is kept', (
   it('is not a vacuous case: rounding the base to 1 does shift the four columns', () => {
     const honest = imported(fileOf(BASE_ZERO_ROWS))
     const rounded = structuredClone(honest) as any
-    rounded.schedule.project.outlineBase = 1
+    rounded.scheduleData.importedTopTaskOutlineLevel = 1
 
     const before = tasksOf(fileOf(BASE_ZERO_ROWS))
     const damaged = tasksOf(mspdiFromDocument(rounded as Document, LAST_SAVED_AT).text)

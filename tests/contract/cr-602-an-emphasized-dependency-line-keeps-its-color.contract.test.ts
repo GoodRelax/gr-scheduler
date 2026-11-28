@@ -9,7 +9,8 @@ import type { InputModifiers, PointerInput } from '../../src/adapter/input-comma
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith, type Selection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -152,6 +153,29 @@ type Schedule = Parameters<typeof layoutFromSchedule>[0]
 type Environment = Parameters<typeof regionsFromScreen>[0]
 type ViewerArgument = Parameters<typeof svgFromSchedule>[7]
 type ShapeKind = 'rectangle' | 'chevron' | 'milestone' | 'arrow' | 'endpointSpan'
+
+// Why: alpha's shapeKind in beta: a bar shape is taskShape with endpointSpan spelled dumbbell (RN-080, RN-108); a
+// milestone keeps the milestone shape of its kind (RN-112).
+const taskShapeOf = (shape: ShapeKind): 'rectangle' | 'chevron' | 'arrow' | 'dumbbell' =>
+  shape === 'endpointSpan' ? 'dumbbell' : shape === 'milestone' ? 'rectangle' : shape
+
+// Why: the T-202 keys name a nested setting with dots ('scheduleCanvasElements.isPlanBarVisible').
+const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [dotted, value] of Object.entries(flat)) {
+    const path = dotted.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      if (typeof at[step] !== 'object' || at[step] === null) at[step] = {}
+      at = at[step] as Record<string, unknown>
+    }
+    at[path[path.length - 1] as string] = value
+  }
+  return out
+}
+
+// Why: beta's S-234 is the ratio itself (displayScaleRatio, RN-025); the cases count the display scale in percent.
+const displayScaleRatioOf = (percent: number): number => percent / 100
 type Theme = 'light' | 'dark'
 
 interface Pt {
@@ -175,34 +199,19 @@ interface TaskWish {
   readonly actual?: readonly [number, number]
 }
 
+// Why: the beta shape: an absent value is no key (JDG-3309), links are predecessorLinks with type (RN-023, RN-058).
 const taskOf = (wish: TaskWish): Loose => ({
   uid: wish.uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${wish.uid}`,
   start: iso(wish.start),
   finish: iso(wish.start + wish.days),
-  milestone: wish.days === 0 ? true : null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: wish.actual === undefined ? null : iso(wish.actual[0]),
-  stop: null,
-  actualFinish: wish.actual === undefined ? null : iso(wish.actual[1]),
-  resume: null,
-  resumeValid: null,
-  percentComplete: wish.actual === undefined ? null : 100,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: (wish.links ?? []).map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
+  ...(wish.days === 0 ? { milestone: true } : {}),
+  ...(wish.actual === undefined
+    ? {}
+    : { actualStart: iso(wish.actual[0]), actualFinish: iso(wish.actual[1]), percentComplete: 100 }),
+  ...((wish.links ?? []).length === 0
+    ? {}
+    : { predecessorLinks: (wish.links ?? []).map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
 interface SceneWish {
@@ -229,32 +238,36 @@ const WITH_ACTUALS: readonly TaskWish[] = [
 const LINE_1_2 = selectionWith(emptySelection(), { kind: 'dependency', successorUid: 2, ordinal: 0 })
 
 const svgOf = (wish: SceneWish, picture: 'screen' | 'export' = 'screen', theme: Theme = 'light'): string => {
-  const tasks = (wish.tasks ?? PAIR).map(taskOf)
+  // Why: the beta shape (RN-070 scheduleData, RN-006 the task group on the task, RN-008 its style).
+  const tasks = (wish.tasks ?? PAIR).map(taskOf).map((task, at) => {
+    const isMilestone = task['milestone'] === true
+    const style = isMilestone
+      ? blankTaskStyle(true)
+      : { ...blankTaskStyle(false), taskShape: taskShapeOf(wish.shape ?? 'rectangle') }
+    return { ...task, grs: { style, taskGroupId: at === 0 ? 'a' : 'b' } }
+  })
+  const { statusDate: _statusDate, calendarUid: _calendarUid, title: _title, ...project } = structuredClone(
+    TEMPLATE.scheduleData.project,
+  )
   const schedule = {
-    project: { ...structuredClone(TEMPLATE.schedule.project), calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    project,
     tasks,
-    taskGroups: ['a', 'b'].map((id, order) => ({
-      id,
-      parentId: null,
-      order,
-      minHeightPx: null,
-      name: id,
-      derivedFromTaskUid: null,
-      treeState: 'auto',
-      editPermission: null,
-      color: null,
-    })),
-    taskGroupMembers: tasks.map((task, at) => ({ taskGroupId: at === 0 ? 'a' : 'b', taskUid: task['uid'] })),
-    taskVisuals: tasks.map((task) => ({ taskUid: task['uid'], shapeKind: wish.shape ?? 'rectangle' })),
-    taskOrigins: [],
-    baselineTasks: [],
+    taskGroups: ['a', 'b'].map((id, siblingIndex) => ({ id, siblingIndex, name: id, showMode: 'automatic' })),
   } as unknown as Schedule
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: iso(-7), zoomX: 1, ...wish.settings } as unknown as Settings
+  // Why: scrollDate / zoomX 1 are scrollPosition and dayWidthPx at the 1x day width (RN-074, RN-103).
+  const settings = nestedOf({
+    ...SETTINGS_DEFAULTS,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: iso(-7),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'a',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x,
+    ...wish.settings,
+  }) as unknown as Settings
   const selection = wish.selection ?? emptySelection()
   const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
@@ -501,7 +514,7 @@ describe(`S-447 -- ${S_447_PX}; ${DS_7_NOT_SCALED}`, () => {
 
   for (const [name, wish] of EMPHASES) {
     it(`${name} at display scale ${AT}: the line is S-18 x ratio + S-447 and the outline S-39 x ratio + S-447`, () => {
-      const svg = svgOf({ ...wish, settings: { [DISPLAY_SCALE]: AT } })
+      const svg = svgOf({ ...wish, settings: { [DISPLAY_SCALE]: displayScaleRatioOf(AT) } })
       expect(emphasizedLines(svg, AT).length, SL_8_WIDTH).toBe(1)
       const outlines = outlinesOf(svg)
       expect(outlines.length, 'premise: two outlines').toBe(2)
@@ -511,7 +524,7 @@ describe(`S-447 -- ${S_447_PX}; ${DS_7_NOT_SCALED}`, () => {
 
   it(`the addend is the same at display scale 100 and ${AT}; the plain line scales`, () => {
     const widthsAt = (scale: number): readonly number[] =>
-      inkedLines(svgOf({ selection: LINE_1_2, settings: { [DISPLAY_SCALE]: scale } })).map(widthOf)
+      inkedLines(svgOf({ selection: LINE_1_2, settings: { [DISPLAY_SCALE]: displayScaleRatioOf(scale) } })).map(widthOf)
     for (const scale of [100, AT]) {
       const widths = widthsAt(scale)
       expect(widths.length, 'premise: one line is drawn').toBe(1)
@@ -558,50 +571,35 @@ const MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: fals
 const pointerAt = (phase: PointerInput['phase'], x: number, y: number): PointerInput =>
   ({ kind: 'pointer', phase, button: 'left', x, y, modifiers: MODS, clickCount: 1 }) as unknown as PointerInput
 
-const shellDocument = (): Document =>
-  ({
+// Why: the beta shape; an empty list is no key (JDG-3309), scroll / zoomX 4 / zoomY are scrollPosition, dayWidthPx at
+// 4 times the 1x day width and verticalZoom.ratio (RN-074 .., RN-103, RN-104), and level zero has no show state (RN-057).
+const shellDocument = (): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 1000, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: [],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: 'cccccccc-0000-4000-8000-000000000001',
-          parentId: null,
-          name: 'Row1',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto',
-          editPermission: null,
-          color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      taskGroups: [{ id: 'cccccccc-0000-4000-8000-000000000001', name: 'Row1', siblingIndex: 0, showMode: 'automatic' }],
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      pinnedTaskGroupIds: [],
-      scrollDate: '2026-03-30',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: 'cccccccc-0000-4000-8000-000000000001',
-      scrollTaskGroupFraction: 0,
-      zoomX: 4,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-03-30',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: 'cccccccc-0000-4000-8000-000000000001',
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: 4 * SETTINGS_CONSTANTS.pxPerDayAt1x,
+      verticalZoom: { ratio: 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+  } as unknown as Document
+}
 
 // Spec: FR-082
 const IC_DUAL = 'IC-45'

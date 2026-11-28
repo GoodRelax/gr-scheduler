@@ -12,7 +12,7 @@ import {
   SETTINGS_CONSTANTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -57,7 +57,9 @@ const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en'] as DisplayLanguage[]
 
 const rect = (x: number, y: number, width: number, height: number): ScreenRect => ({ x, y, width, height })
 
-const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: 400 } as unknown as DocumentSettings
+const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: 400 } as unknown as DocumentSettings & {
+  readonly taskGroupPanelWidthPx: number
+}
 
 const REGIONS: ScreenRegions = (() => {
   const width = 1920
@@ -81,20 +83,13 @@ const REGIONS: ScreenRegions = (() => {
   }
 })()
 
+// Why: the beta shape -- an absent value is an absent key and an empty list is not written; the theme hue is a
+// document setting (the default of SETTINGS).
 const SCHEDULE = {
-  project: { title: 'a document', themeHue: 214, uidHighWaterMark: 0, minutesPerDay: null },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  project: { title: 'a document' },
+} as unknown as ScheduleData
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,

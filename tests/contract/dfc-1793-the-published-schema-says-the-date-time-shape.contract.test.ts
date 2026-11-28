@@ -93,9 +93,11 @@ describe('Chapter 6.2 (MUST): the pattern is the xsd:dateTime spelling, with fra
 
 describe('Chapter 6.2 (MUST NOT): the pattern is shown, not enforced, on the read path', () => {
   // Why: the schema says the shape; FR-023 reads the day, so a date-only scroll date is still opened.
+  // The beta keeps the scroll day as a Day (scrollPosition.leftEdgeDay, RN-074), so the date-time column of the case is
+  // the project start (a DateTime), and the task group id is a UUID as the beta Uuid spells it.
   it('a document whose scrollDate is a date alone still opens', () => {
-    const raw = taskGroupDocument([{ id: 'r1', parentId: null }])
-    raw['documentSettings'].scrollDate = '2026-04-01'
+    const raw = taskGroupDocument([{ id: 'dddddddd-0000-4000-8000-000000000001', parentId: null }])
+    raw['scheduleData'].project.startDate = '2026-04-01'
     expect(documentFromJson(JSON.stringify(raw)).ok).toBe(true)
   })
 })

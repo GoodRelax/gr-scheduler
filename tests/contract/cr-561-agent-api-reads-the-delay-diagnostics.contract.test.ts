@@ -52,28 +52,37 @@ type Loose = Record<string, unknown>
 const S = (day: number): string => `2026-04-${String(day).padStart(2, '0')}T08:00:00`
 const F = (day: number): string => `2026-04-${String(day).padStart(2, '0')}T17:00:00`
 
+// Why: the beta schema spells a task group id as a UUID (Uuid).
+const R0 = '00000000-0000-4000-8000-0000000000a0'
+const R1 = '00000000-0000-4000-8000-0000000000a1'
+
 function chainDocument(statusDate: string | null): Document {
   const raw = taskGroupDocument([
-    { id: 'r0', parentId: null },
-    { id: 'r1', parentId: 'r0' },
+    { id: R0, parentId: null },
+    { id: R1, parentId: R0 },
   ])
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = [
-    taskOf(100, { name: 'Program', start: S(6), finish: F(10), actualStart: S(6) }),
-    taskOf(101, { name: 'Design', parentTaskUid: 100, start: S(6), finish: F(8), actualStart: S(6), percentComplete: 40 }),
+  if (statusDate === null) delete raw.scheduleData.project.statusDate
+  else raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = [
+    taskOf(100, { name: 'Program', start: S(6), finish: F(10), actualStart: S(6), grs: { taskGroupId: R0 } }),
+    taskOf(101, {
+      name: 'Design',
+      parentTaskUid: 100,
+      start: S(6),
+      finish: F(8),
+      actualStart: S(6),
+      percentComplete: 40,
+      grs: { taskGroupId: R1 },
+    }),
     taskOf(102, {
       name: 'Build',
       parentTaskUid: 100,
       start: S(9),
       finish: F(10),
-      dependencies: [{ predecessorUid: 101, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }],
+      predecessorLinks: [{ predecessorUid: 101, type: 1, linkLag: 0, lagFormat: 7 }],
+      grs: { taskGroupId: R1 },
     }),
-  ]
-  raw.schedule.taskGroupMembers = [
-    { taskUid: 100, taskGroupId: 'r0' },
-    { taskUid: 101, taskGroupId: 'r1' },
-    { taskUid: 102, taskGroupId: 'r1' },
   ]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
@@ -86,10 +95,10 @@ const SCREEN: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 5
 const READ_AT = '2026-08-20T08:30:00Z'
 
 function frameOf(document: Document): FrameSnapshot {
-  const settings = document.documentSettings
+  const settings = document.documentSettings ?? {}
   const regions = regionsFromScreen(SCREEN, settings)
-  const layout = layoutFromSchedule(document.schedule, settings, regions)
-  const geometry = geometryFromLayout(document.schedule, settings, layout, regions, emptySelection(), null)
+  const layout = layoutFromSchedule(document.scheduleData, settings, regions)
+  const geometry = geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null)
   return { layout, geometry, regions }
 }
 
@@ -159,7 +168,7 @@ function bench(statusDate: string | null): Bench {
     shownTasks: undefined,
     appShell: undefined,
     writerName,
-    schemaVersion: String(state.document.schemaVersion),
+    schemaVersion: String(state.document.schemaVersionUtc),
   }
   return { api: installAgentApi(wiring), state }
 }
@@ -171,8 +180,8 @@ afterEach(() => {
 
 /** @purity semi-pure-mutable */
 function readDelayDiagnosticsOf(api: AgentApi): unknown {
-  const member = (api as unknown as { readDelayDiagnostics?: () => unknown }).readDelayDiagnostics
-  if (typeof member !== 'function') throw new Error('AM-19: the Agent API has no member readDelayDiagnostics')
+  const member = (api as unknown as { readDelayDiagnosis?: () => unknown }).readDelayDiagnosis
+  if (typeof member !== 'function') throw new Error('AM-19: the Agent API has no member readDelayDiagnosis')
   return member.call(api)
 }
 
@@ -180,7 +189,7 @@ function readDelayDiagnosticsOf(api: AgentApi): unknown {
 function diagnosed(document: Document): unknown {
   const seam = (scheduleEntry as unknown as { diagnoseDelay?: (d: Document, c: unknown) => unknown }).diagnoseDelay
   if (typeof seam !== 'function') throw new Error('S-1: the Schedule entry (schedule.ts) publishes no diagnoseDelay')
-  return seam(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 // Spec: DX-11, DX-12
@@ -257,10 +266,10 @@ describe(`AM-19 readDelayDiagnostics -- ${AM_19_NO_WRITE}`, () => {
     expect(one.state.selection).toBe(selection)
   })
 
-  it(`${FR_133_NO_S_63} -- S-63 (isProgressMarkerVisible) is not written`, () => {
+  it(`${FR_133_NO_S_63} -- S-63 (isProgressStatusMarkVisible) is not written`, () => {
     const one = bench(F(15))
-    const shown = one.state.document.documentSettings.isProgressMarkerVisible
+    const shown = one.state.document.documentSettings?.scheduleCanvasElements?.isProgressStatusMarkVisible
     readDelayDiagnosticsOf(one.api)
-    expect(one.state.document.documentSettings.isProgressMarkerVisible).toBe(shown)
+    expect(one.state.document.documentSettings?.scheduleCanvasElements?.isProgressStatusMarkVisible).toBe(shown)
   })
 })

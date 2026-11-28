@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import {
   dayOf,
   isWorkingDay,
@@ -62,7 +63,7 @@ const cellOf = (row: string, heading: string): string => {
 const S_129 = SETTINGS_CONSTANTS.actualInitialDuration
 const S_130 = SETTINGS_CONSTANTS.milestoneActualDuration
 
-const CALENDAR = workingCalendarOf(benchDocument().schedule)
+const CALENDAR = workingCalendarOf(benchDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -89,7 +90,13 @@ const floorDayAfter = (start: string): string => {
 afterEach(restoreAnimationFrames)
 
 // Spec: S-63
-const built = (): Stage => stage(benchDocument({ isProgressMarkerVisible: true }))
+// Why: the beta keeps the mark flag among the schedule canvas elements (RN-052); the others stay as the template has them.
+const built = (): Stage =>
+  stage(
+    benchDocument({
+      scheduleCanvasElements: { ...startupTemplate.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: true },
+    }),
+  )
 
 const scanOf = (one: Stage, uid: number): GrabScan => {
   const frame = frameOf(one.loop)
@@ -172,7 +179,7 @@ describe(`GO-6 -- ダミーの開始: ${cellOf('GO-6', PUTS)}`, () => {
     const one = built()
     dragTo(one, at(one, FRESH_UID, 'GA-5'), xOfDay(one.loop, april(15)))
     const task = taskIn(one.loop, FRESH_UID)
-    expect([task.actualStart === null, lastActualDayOf(one, FRESH_UID) === null], cellOf('GO-6', PUTS)).toEqual([
+    expect([task.actualStart === undefined, lastActualDayOf(one, FRESH_UID) === null], cellOf('GO-6', PUTS)).toEqual([
       false,
       false,
     ])

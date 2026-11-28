@@ -86,24 +86,19 @@ function emptyDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks: [],
-      resources: [],
-      assignments: [],
-      taskGroups: [],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      // Why: the fixture has no status date (the alpha fixture wrote it null; beta leaves it out).
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
+      calendars: template.scheduleData.calendars,
     },
     documentSettings: template.documentSettings,
     documentStamp: template.documentStamp,
-    changeLog: [],
   } as unknown as Document
 }
 

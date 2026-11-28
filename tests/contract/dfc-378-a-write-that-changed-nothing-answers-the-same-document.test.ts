@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  SETTINGS_BOUNDS,
   SETTINGS_CONSTANTS,
+  SETTINGS_DEFAULTS,
   SETTINGS_DERIVED,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
@@ -22,72 +24,51 @@ import {
   type ProjectCommand,
 } from '../../src/use-case/edit-document/edit-document'
 
+// Spec: S-75
+// Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
+
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
 // Spec: S-3
 const RULER_FONT_FACTOR = SETTINGS_DERIVED.rulerFontSizePx.times
-const RULER_LABEL_PAD = SETTINGS_CONSTANTS.rulerLabelPad
 const SIZE_M = SETTINGS_CONSTANTS.fontSizeStepSizes.M
+// Spec: T-206
+const DAY_WIDTH_MAX = Number(SETTINGS_BOUNDS['dayWidthPx']?.max)
 
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
-    schemaVersion: '1',
-    schedule: {
+    schemaVersionUtc: '1',
+    scheduleData: {
+      scheduleDataTimeZone: { utcOffset: '+00:00' },
+      highestIssuedUid: 9,
       project: {
         title: 'Three-Year Product Plan',
-        statusDate: '2026-03-02',
-        themeHue: 214,
-        startDate: null,
+        statusDate: '2026-03-02T00:00:00',
         name: 'a name',
-        subject: null,
-        category: null,
-        company: null,
-        manager: null,
-        author: null,
         revision: 1,
         weekStartDay: 1,
-        uidHighWaterMark: 9,
-        calendarUid: null,
-        defaultStartTime: null,
-        defaultFinishTime: null,
       },
-      calendars: [],
-      tasks: [],
-      resources: [],
-      assignments: [],
       taskGroups: [{ id: 'g1' }, { id: 'g2' }],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-      ...((part.schedule as Record<string, unknown>) ?? {}),
+      ...((part.scheduleData as Record<string, unknown>) ?? {}),
     },
     documentSettings: {
-      stackDirection: 'up',
-      fontSizeStep: 'M',
-      // Why: the pair agrees with fontSizeStep M (S-3 x its factor, S-2 = x3 + pad x3), so CM-62 on M changes nothing.
-      rulerFontSizePx: SIZE_M * RULER_FONT_FACTOR,
-      rulerHeightPx: SIZE_M * RULER_FONT_FACTOR * 3 + RULER_LABEL_PAD * 3,
+      themeHue: 'blue',
+      taskPlacementDirection: 'bottomToTop',
+      fontSizePreset: 'medium',
       taskGroupPanelWidthPx: 170,
-      pinnedTaskGroupIds: [],
-      zoomX: 1,
-      zoomY: 1,
-      scrollDate: null,
-      scrollTaskGroupId: null,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE,
+      verticalZoom: { ratio: 1 },
+      scrollPosition: { type: 'automatic' },
       isThemeMonochrome: false,
-      isDependencyVisible: true,
+      scheduleCanvasElements: { isDependencyLineVisible: true },
       ...((part.documentSettings as Record<string, unknown>) ?? {}),
     },
     documentStamp: {
-      scheduleUpdatedAt: '2026-08-17T00:00:00Z',
-      lastEditedBy: 'template',
-      settingsUpdatedAt: '2026-08-17T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
+      documentUpdatedAt: '2026-08-17T00:00:00Z',
+      lastEditedBy: { type: 'template' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
@@ -131,23 +112,23 @@ describe('EditProject (UF-17) -- CM-1 to CM-5 answer the same document when noth
   it('CM-1 setProjectTitle -- the row DFC-378 was measured on', () => {
     bothWays(
       project as never,
-      { kind: 'setProjectTitle', title: 'Three-Year Product Plan' },
-      { kind: 'setProjectTitle', title: 'Another Plan' },
+      { type: 'editProject', set: { title: 'Three-Year Product Plan' } },
+      { type: 'editProject', set: { title: 'Another Plan' } },
     )
   })
 
   it('CM-1 still REFUSES the empty string, which is a different answer again', () => {
     // Trap: a write path that checked the value before the refusal would
     // answer ok: true here instead of failing FR-035's MUST NOT.
-    const result = editProject(documentOf(), { kind: 'setProjectTitle', title: '' })
+    const result = editProject(documentOf(), { type: 'editProject', set: { title: '' } })
     expect(result.ok).toBe(false)
   })
 
   it('CM-2 setProjectProfile -- a bundle of columns that all say what they said', () => {
     bothWays(
       project as never,
-      { kind: 'setProjectProfile', fields: { name: 'a name', revision: 1, startDate: null } },
-      { kind: 'setProjectProfile', fields: { name: 'a name', revision: 2, startDate: null } },
+      { type: 'editProject', set: { name: 'a name', revision: 1 } },
+      { type: 'editProject', set: { name: 'a name', revision: 2 } },
     )
   })
 
@@ -156,12 +137,12 @@ describe('EditProject (UF-17) -- CM-1 to CM-5 answer the same document when noth
     // revision at 1 instead of writing the one field that moved.
     const document = documentOf()
     const result = editProject(document, {
-      kind: 'setProjectProfile',
-      fields: { name: 'a name', revision: 2 },
+      type: 'editProject',
+      set: { name: 'a name', revision: 2 },
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    const after = result.document.schedule.project as unknown as Record<string, unknown>
+    const after = result.document.scheduleData.project as unknown as Record<string, unknown>
     expect(after.revision).toBe(2)
     expect(after.name).toBe('a name')
     expect(after.title).toBe('Three-Year Product Plan')
@@ -170,30 +151,31 @@ describe('EditProject (UF-17) -- CM-1 to CM-5 answer the same document when noth
   it('CM-3 setStatusDate -- the day the line already stands on', () => {
     bothWays(
       project as never,
-      { kind: 'setStatusDate', statusDate: '2026-03-02' },
-      { kind: 'setStatusDate', statusDate: '2026-03-03' },
+      { type: 'editProject', set: { statusDate: '2026-03-02T00:00:00' } },
+      { type: 'editProject', set: { statusDate: '2026-03-03T00:00:00' } },
     )
   })
 
   it('CM-4 clearStatusDate -- erasing a line that is not there', () => {
     // Why: the two documents are swapped here -- the state where this command
     // already had its way is the one with no line, not the default fixture.
-    const empty = documentOf({ schedule: { project: { statusDate: null, themeHue: 214 } } })
-    const cleared = editProject(empty, { kind: 'clearStatusDate' })
+    const empty = documentOf({ scheduleData: { project: {} } })
+    const cleared = editProject(empty, { type: 'editProject', clear: ['/statusDate'] })
     expect(cleared.ok && cleared.document === empty).toBe(true)
     const standing = documentOf()
-    const erased = editProject(standing, { kind: 'clearStatusDate' })
+    const erased = editProject(standing, { type: 'editProject', clear: ['/statusDate'] })
     expect(erased.ok).toBe(true)
     if (!erased.ok) return
     expect(erased.document).not.toBe(standing)
-    expect(erased.document.schedule.project.statusDate).toBe(null)
+    expect(erased.document.scheduleData.project?.statusDate).toBeUndefined()
   })
 
   it('CM-5 setThemeHue -- the hue the document already carries', () => {
+    // Why: the theme hue is a named hue of the presentation group now (CM-111, S-73), no longer a project degree.
     bothWays(
-      project as never,
-      { kind: 'setThemeHue', themeHue: 214 },
-      { kind: 'setThemeHue', themeHue: 210 },
+      settings as never,
+      { type: 'editDocumentSettings', set: { themeHue: 'blue' } },
+      { type: 'editDocumentSettings', set: { themeHue: 'blueGreen' } },
     )
   })
 })
@@ -202,16 +184,16 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
   it('CM-56 setStackDirection', () => {
     bothWays(
       settings as never,
-      { kind: 'setStackDirection', stackDirection: 'up' },
-      { kind: 'setStackDirection', stackDirection: 'down' },
+      { type: 'editDocumentSettings', set: { taskPlacementDirection: 'bottomToTop' } },
+      { type: 'editDocumentSettings', set: { taskPlacementDirection: 'topToBottom' } },
     )
   })
 
   it('CM-58 setVisibilitySetting -- the key the command names, and no other', () => {
     bothWays(
       settings as never,
-      { kind: 'setVisibilitySetting', setting: 'isDependencyVisible', isVisible: true },
-      { kind: 'setVisibilitySetting', setting: 'isDependencyVisible', isVisible: false },
+      { type: 'editDocumentSettings', set: { scheduleCanvasElements: { isDependencyLineVisible: true } } },
+      { type: 'editDocumentSettings', set: { scheduleCanvasElements: { isDependencyLineVisible: false } } },
     )
   })
 
@@ -220,8 +202,8 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
     // drifted derived pair must be repaired -- tested as a whole, not one key.
     bothWays(
       settings as never,
-      { kind: 'setFontSizeStep', fontSizeStep: 'M' },
-      { kind: 'setFontSizeStep', fontSizeStep: 'L' },
+      { type: 'editDocumentSettings', set: { fontSizePreset: 'medium' } },
+      { type: 'editDocumentSettings', set: { fontSizePreset: 'large' } },
     )
   })
 
@@ -241,23 +223,24 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
   it('CM-64 setThemeMonochrome', () => {
     bothWays(
       settings as never,
-      { kind: 'setThemeMonochrome', isThemeMonochrome: false },
-      { kind: 'setThemeMonochrome', isThemeMonochrome: true },
+      { type: 'editDocumentSettings', set: { isThemeMonochrome: false } },
+      { type: 'editDocumentSettings', set: { isThemeMonochrome: true } },
     )
   })
 
   it('CM-65 setZoom -- compared AFTER the clamp, because the clamp is what is written', () => {
     bothWays(
       settings as never,
-      { kind: 'setZoom', zoomX: 1, zoomY: 1 },
-      { kind: 'setZoom', zoomX: 2, zoomY: 1 },
+      { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: 1 } } },
+      { type: 'editDocumentSettings', set: { dayWidthPx: 2 * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: 1 } } },
     )
     // Trap: an arm comparing the value it was handed, not the clamped result,
     // would answer a new document even though the clamp writes nothing.
-    const document = documentOf({ documentSettings: { zoomX: 64, zoomY: 1 } })
+    // Why: the clamp is table T-206's bound of dayWidthPx (S-75), so the document stands at that bound.
+    const document = documentOf({ documentSettings: { dayWidthPx: DAY_WIDTH_MAX, verticalZoom: { ratio: 1 } } })
     const result = editDocumentSettings(
       document,
-      { kind: 'setZoom', zoomX: 1000, zoomY: 1 },
+      { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_MAX * 2, verticalZoom: { ratio: 1 } } },
       LIMITS,
     )
     expect(result.ok && result.document === document).toBe(true)
@@ -266,19 +249,18 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
   it('CM-66 setScrollPosition -- the anchor pair and its two fractions', () => {
     bothWays(
       settings as never,
+      { type: 'editDocumentSettings', set: { scrollPosition: { type: 'automatic' } } },
       {
-        kind: 'setScrollPosition',
-        scrollDate: null,
-        scrollTaskGroupId: null,
-        scrollDateFraction: 0,
-        scrollTaskGroupFraction: 0,
-      },
-      {
-        kind: 'setScrollPosition',
-        scrollDate: '2026-03-02',
-        scrollTaskGroupId: 'g1',
-        scrollDateFraction: 0,
-        scrollTaskGroupFraction: 0,
+        type: 'editDocumentSettings',
+        set: {
+          scrollPosition: {
+            type: 'fixed',
+            leftEdgeDay: '2026-03-02',
+            leftEdgeDayOffsetPercent: 0,
+            topEdgeTaskGroupId: 'g1',
+            topEdgeTaskGroupOffsetPercent: 0,
+          },
+        },
       },
     )
   })
@@ -286,8 +268,8 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
   it('CM-67 setTaskGroupPanelWidthPx -- the width the document already stands at', () => {
     bothWays(
       settings as never,
-      { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 170 },
-      { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 171 },
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 170 } },
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 171 } },
     )
   })
 
@@ -296,7 +278,7 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
     // still applies no matter what the document already holds.
     const result = editDocumentSettings(
       documentOf(),
-      { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 0 },
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 0 } },
       LIMITS,
     )
     expect(result.ok).toBe(false)
@@ -306,22 +288,12 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
     bothWays(
       settings as never,
       {
-        kind: 'fitScheduleToScreen',
-        zoomX: 1,
-        zoomY: 1,
-        scrollDate: null,
-        scrollTaskGroupId: null,
-        scrollDateFraction: 0,
-        scrollTaskGroupFraction: 0,
+        type: 'editDocumentSettings',
+        set: { dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: 1 }, scrollPosition: { type: 'automatic' } },
       },
       {
-        kind: 'fitScheduleToScreen',
-        zoomX: 3,
-        zoomY: 1,
-        scrollDate: null,
-        scrollTaskGroupId: null,
-        scrollDateFraction: 0,
-        scrollTaskGroupFraction: 0,
+        type: 'editDocumentSettings',
+        set: { dayWidthPx: 3 * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: 1 }, scrollPosition: { type: 'automatic' } },
       },
     )
   })
@@ -333,22 +305,22 @@ describe('FR-063 -- what the write path reads off the reference the arms keep', 
     // green, or an arm that always answers the same document would pass this too.
     const document = documentOf()
     const plan = planOf(document, [
-      { kind: 'setProjectTitle', title: 'Three-Year Product Plan' } as DocumentCommand,
+      { type: 'editProject', set: { title: 'Three-Year Product Plan' } } as DocumentCommand,
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     expect(plan.hasUpdatedSchedule).toBe(false)
-    expect(plan.document.documentStamp.scheduleUpdatedAt).toBe('2026-08-17T00:00:00Z')
+    expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe('2026-08-17T00:00:00Z')
   })
 
   it('a CM-1 that DOES move the title still moves both', () => {
     const plan = planOf(documentOf(), [
-      { kind: 'setProjectTitle', title: 'Another Plan' } as DocumentCommand,
+      { type: 'editProject', set: { title: 'Another Plan' } } as DocumentCommand,
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     expect(plan.hasUpdatedSchedule).toBe(true)
-    expect(plan.document.documentStamp.scheduleUpdatedAt).toBe('2026-08-17T01:00:00Z')
+    expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe('2026-08-17T01:00:00Z')
   })
 
   it('a no-op on the presentation group leaves the schedule instant alone either way', () => {
@@ -356,12 +328,12 @@ describe('FR-063 -- what the write path reads off the reference the arms keep', 
     // adds is the DOCUMENT reference, which is what FR-020's trail reads.
     const document = documentOf()
     const plan = planOf(document, [
-      { kind: 'setThemeMonochrome', isThemeMonochrome: false } as DocumentCommand,
+      { type: 'editDocumentSettings', set: { isThemeMonochrome: false } } as DocumentCommand,
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     expect(plan.hasUpdatedSchedule).toBe(false)
-    expect(plan.document.schedule).toBe(document.schedule)
+    expect(plan.document.scheduleData).toBe(document.scheduleData)
     expect(plan.document.documentSettings).toBe(document.documentSettings)
   })
 })

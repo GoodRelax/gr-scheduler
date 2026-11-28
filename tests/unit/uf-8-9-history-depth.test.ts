@@ -106,8 +106,8 @@ const START = templateDocument()
 // for -- never .length, which counts characters, which the same clause forbids.
 const STEP_BYTES = Buffer.byteLength(jsonFromDocument(START), 'utf8')
 
-const FIRST_GROUP_ID = START.schedule.taskGroups[0]?.id ?? ''
-const FIRST_TASK_UID = START.schedule.tasks[0]?.uid ?? 0
+const FIRST_GROUP_ID = START.scheduleData.taskGroups[0]?.id ?? ''
+const FIRST_TASK_UID = START.scheduleData.tasks[0]?.uid ?? 0
 
 // Why: LY-5 keeps these outside the three inner layers, so they arrive as
 // arguments; the values are wide enough that no case below is refused by them.
@@ -199,8 +199,8 @@ const PAYLOAD: Readonly<Record<string, DocumentCommand>> = {
   setTaskGroupPanelWidthPx: { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 200 },
   // Spec: CM-91, WF-1
   setTaskGroupPanelWidthFixed: { kind: 'setTaskGroupPanelWidthFixed', isTaskGroupPanelWidthFixed: true },
-  pinTaskGroup: { kind: 'pinTaskGroup', taskGroupId: FIRST_GROUP_ID },
-  unpinTaskGroup: { kind: 'unpinTaskGroup', taskGroupId: FIRST_GROUP_ID },
+  pinTaskGroup: { type: 'pinTaskGroup', taskGroupId: FIRST_GROUP_ID },
+  unpinTaskGroup: { type: 'unpinTaskGroup', taskGroupId: FIRST_GROUP_ID },
 }
 
 describe('表 T-206 -- the two values FR-031 says the bounds are', () => {
@@ -260,7 +260,7 @@ describe('FR-031 / S-94 -- 段数の上限は、実際の書き込みを通し�
 
     const back = undoEdit(one.held)
     expect(back.undone).toBe(true)
-    const undoneTo = back.next.document.schedule.tasks.find((drawnText) => drawnText.uid === FIRST_TASK_UID)
+    const undoneTo = (back.next.document.scheduleData.tasks ?? []).find((drawnText) => drawnText.uid === FIRST_TASK_UID)
     expect(undoneTo?.name).toBe(`edit ${S_94 + 2}`)
   })
 })

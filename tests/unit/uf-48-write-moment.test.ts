@@ -22,7 +22,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type {
   BarGeometry,
   Point,
@@ -70,79 +70,52 @@ const TEMPLATE = JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as Record<strin
 const ALPHA = '11111111-1111-4111-8111-111111111111'
 const BETA = '22222222-2222-4222-8222-222222222222'
 
-// Why: statusDate is null so SK-20 drives FR-046's writing half; a document already holding a status
+// Why: statusDate is absent so SK-20 drives FR-046's writing half; a document already holding a status
 // date would drive the clearing half instead.
 function twoTaskGroupDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
-  const task = (uid: number, start: string, finish: string, name: string): Task => ({
+  const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task => ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid,
     name,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   })
+  // Why: alpha treeState 'auto' is written as no showMode (absent = automatic; MAPPING.md, /$defs/TaskGroup/treeState).
   const row = (id: string, parentId: string | null, label: string) => ({
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: label,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
   })
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project: structuredClone(template.scheduleData.project),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
-        task(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One'),
-        task(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two'),
+        task(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One', ALPHA),
+        task(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two', BETA),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [row(ALPHA, null, 'Alpha'), row(BETA, ALPHA, 'Beta')],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: ALPHA },
-        { taskUid: 2, taskGroupId: BETA },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: structuredClone(template.documentSettings),
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
+  // Why: beta writes no null: a project without a status date leaves the key out.
+  delete draft.scheduleData.project.statusDate
   return draft as unknown as Document
 }
 
-const projectOf = (document: Document): any => (document as any).schedule.project
-const statusDateOf = (loop: FrameLoop): string | null => projectOf(loop.document()).statusDate
+const projectOf = (document: Document): any => (document as any).scheduleData.project
+// Why: beta writes no null, so an absent status date is read as the null these cases name.
+const statusDateOf = (loop: FrameLoop): string | null => projectOf(loop.document()).statusDate ?? null
 
 const SCREEN: FrameEnvironment = {
   width: 1000,
@@ -306,7 +279,7 @@ describe('the premises these cases rest on', () => {
   })
 
   it('it carries no base date line, so SK-20 drives the WRITING half of FR-046', () => {
-    expect(projectOf(twoTaskGroupDocument()).statusDate).toBeNull()
+    expect(projectOf(twoTaskGroupDocument()).statusDate).toBeUndefined()
   })
 
   it('a plain press is in flight until it ends, which is what IN-4 / IN-4a report', () => {
@@ -588,17 +561,17 @@ const DEFAULT_OF = new Map(
 // Trap: watermarkVisible (S-144) must not join this list: it left T-202 for T-206, and a plain FR-049
 // toggle would walk past the password gate FR-020 puts on hiding the watermark.
 const EXPECTED_BOOLEAN_KEYS = [
-  'isPlanVisible',
-  'isActualVisible',
-  'isAssigneeVisible',
-  'isPercentCompleteVisible',
-  'isDependencyVisible',
-  'isProgressMarkerVisible',
-  'isProgressLineVisible',
-  'isDateGridLinesVisible',
-  'isGroupGridLinesVisible',
-  'isBaselineVisible',
-  'isPlanDatesVisible',
+  'scheduleCanvasElements.isPlanBarVisible',
+  'scheduleCanvasElements.isActualBarVisible',
+  'scheduleCanvasElements.isAssigneeLabelVisible',
+  'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'scheduleCanvasElements.isDependencyLineVisible',
+  'scheduleCanvasElements.isProgressStatusMarkVisible',
+  'scheduleCanvasElements.isProgressLineVisible',
+  'scheduleCanvasElements.isDateGridLinesVisible',
+  'scheduleCanvasElements.isTaskGroupGridLinesVisible',
+  'scheduleCanvasElements.isBaselineOutlineVisible',
+  'scheduleCanvasElements.isPlanDatesVisible',
   'isTimeOfDayVisible',
 ]
 
@@ -626,37 +599,37 @@ interface Entrance {
 }
 
 const ENTRANCES: readonly Entrance[] = [
-  { entry: 'IC-4', part: APP_HEADER, table: 'T-202', row: 'S-69', key: 'isBaselineVisible' },
-  { entry: 'IC-8', part: APP_HEADER, table: 'T-202', row: 'S-227', key: 'isPlanVisible' },
-  { entry: 'IC-9', part: APP_HEADER, table: 'T-202', row: 'S-228', key: 'isActualVisible' },
+  { entry: 'IC-4', part: APP_HEADER, table: 'T-202', row: 'S-69', key: 'scheduleCanvasElements.isBaselineOutlineVisible' },
+  { entry: 'IC-8', part: APP_HEADER, table: 'T-202', row: 'S-227', key: 'scheduleCanvasElements.isPlanBarVisible' },
+  { entry: 'IC-9', part: APP_HEADER, table: 'T-202', row: 'S-228', key: 'scheduleCanvasElements.isActualBarVisible' },
   { entry: 'IC-16', part: APP_HEADER, table: 'T-206', row: 'S-72', key: 'themePreference' },
   {
     entry: 'IC-39',
     part: COMMAND_PALETTE,
     table: 'T-202',
     row: 'S-64',
-    key: 'isProgressLineVisible',
+    key: 'scheduleCanvasElements.isProgressLineVisible',
   },
   {
     entry: 'IC-40',
     part: COMMAND_PALETTE,
     table: 'T-202',
     row: 'S-63',
-    key: 'isProgressMarkerVisible',
+    key: 'scheduleCanvasElements.isProgressStatusMarkVisible',
   },
   {
     entry: 'IC-42',
     part: COMMAND_PALETTE,
     table: 'T-202',
     row: 'S-67',
-    key: 'isDateGridLinesVisible',
+    key: 'scheduleCanvasElements.isDateGridLinesVisible',
   },
   {
     entry: 'IC-43',
     part: COMMAND_PALETTE,
     table: 'T-202',
     row: 'S-68',
-    key: 'isGroupGridLinesVisible',
+    key: 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
   },
   // Why: the retired IC-46 and IC-49 seats are left empty here, as the manuscript leaves them.
   { entry: 'IC-47', part: COMMAND_PALETTE, table: 'T-206', row: 'S-66', key: 'guideCursorMode' },
@@ -667,10 +640,10 @@ const THEME_ENTRY = 'IC-16'
 
 // Why: kept out of ENTRANCES so the press cases over the ten stay as they were.
 const PALETTE_SWITCHES_NOT_PRESSED: readonly Entrance[] = [
-  { entry: 'IC-79', part: COMMAND_PALETTE, table: 'T-202', row: 'S-60', key: 'isAssigneeVisible' },
-  { entry: 'IC-80', part: COMMAND_PALETTE, table: 'T-202', row: 'S-61', key: 'isPercentCompleteVisible' },
-  { entry: 'IC-81', part: COMMAND_PALETTE, table: 'T-202', row: 'S-62', key: 'isDependencyVisible' },
-  { entry: 'IC-103', part: COMMAND_PALETTE, table: 'T-202', row: 'S-232', key: 'isPlanDatesVisible' },
+  { entry: 'IC-79', part: COMMAND_PALETTE, table: 'T-202', row: 'S-60', key: 'scheduleCanvasElements.isAssigneeLabelVisible' },
+  { entry: 'IC-80', part: COMMAND_PALETTE, table: 'T-202', row: 'S-61', key: 'scheduleCanvasElements.isPercentCompleteLabelVisible' },
+  { entry: 'IC-81', part: COMMAND_PALETTE, table: 'T-202', row: 'S-62', key: 'scheduleCanvasElements.isDependencyLineVisible' },
+  { entry: 'IC-103', part: COMMAND_PALETTE, table: 'T-202', row: 'S-232', key: 'scheduleCanvasElements.isPlanDatesVisible' },
 ]
 
 const NAMED_IN_THE_SWITCH_COLUMN: readonly Entrance[] = [
@@ -686,12 +659,40 @@ const GUIDE_ENTRANCES = ENTRANCES.filter((one) => one.row === 'S-66').map((one) 
   value: enumeratedValues(rowOf('T-109', one.entry).by[T_109_SWITCH] ?? '')[0] ?? '',
 }))
 
+// Why: beta nests the display switches (scheduleCanvasElements), and table T-202 spells a nested key
+// with dots, so the cases read and write the settings as dotted leaf keys.
+/** @purity pure */
+function flatSettings(settings: Record<string, unknown>, prefix = ''): Record<string, unknown> {
+  const flat: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(settings)) {
+    const path = prefix + key
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      Object.assign(flat, flatSettings(value as Record<string, unknown>, `${path}.`))
+    } else {
+      flat[path] = value
+    }
+  }
+  return flat
+}
+
+/** @purity pure */
+function nestedSettings(flat: Record<string, unknown>): Record<string, unknown> {
+  const nested: Record<string, unknown> = {}
+  for (const [path, value] of Object.entries(flat)) {
+    const keys = path.split('.')
+    let at = nested
+    for (const key of keys.slice(0, -1)) at = (at[key] ??= {}) as Record<string, unknown>
+    at[keys[keys.length - 1] as string] = value
+  }
+  return nested
+}
+
 /** @purity pure */
 function documentWithSettings(overrides: Record<string, unknown>): Document {
   const draft = twoTaskGroupDocument() as any
   return {
     ...draft,
-    documentSettings: { ...draft.documentSettings, ...overrides },
+    documentSettings: nestedSettings({ ...flatSettings(draft.documentSettings), ...overrides }),
   } as unknown as Document
 }
 
@@ -699,8 +700,8 @@ function documentWithSettings(overrides: Record<string, unknown>): Document {
 // default would fail; FR-049's toggles are read off the document.
 const CONTRARY: Record<string, unknown> = {
   ...Object.fromEntries(BOOLEAN_KEYS.map((key) => [key, DEFAULT_OF.get(key) !== 'true'])),
-  stackDirection: 'down',
-  fontSizeStep: 'L',
+  taskPlacementDirection: 'topToBottom',
+  fontSizePreset: 'large',
 }
 
 interface Pane {
@@ -771,9 +772,10 @@ const guideAt = (run: Standing, value: string): void => {
 }
 
 const settingsOf = (loop: FrameLoop): any => (loop.document() as any).documentSettings
+const flatSettingsOf = (loop: FrameLoop): Record<string, unknown> => flatSettings(settingsOf(loop))
 
 const displayRowsExcept = (loop: FrameLoop, key: string): Record<string, unknown> => {
-  const settings = settingsOf(loop)
+  const settings = flatSettingsOf(loop)
   return Object.fromEntries(
     T_202_KEYS.filter((one) => one !== key).map((one) => [one, settings[one]]),
   )
@@ -781,7 +783,7 @@ const displayRowsExcept = (loop: FrameLoop, key: string): Record<string, unknown
 
 const settingsExcept = (loop: FrameLoop, key: string): Record<string, unknown> =>
   Object.fromEntries(
-    Object.entries(settingsOf(loop) as Record<string, unknown>).filter(([one]) => one !== key),
+    Object.entries(flatSettingsOf(loop)).filter(([one]) => one !== key),
   )
 
 describe('FR-018 -- holding a zoom entrance down', () => {
@@ -864,7 +866,7 @@ describe('FR-018 -- holding a zoom entrance down', () => {
   it('FR-018 (MUST): holding IC-13 steps after S-172, then at S-173, each step wakes a frame, release stops it', async () => {
     const held = await holding('IC-13', {})
     try {
-      const zoom = (): number => settingsOf(held.run.loop).zoomX as number
+      const zoom = (): number => settingsOf(held.run.loop).dayWidthPx as number
       const pressed = zoom()
       held.wait(msOf('S-172') - 1)
       held.run.frames.runAnimationFrames()
@@ -914,7 +916,7 @@ describe('FR-018 -- holding a zoom entrance down', () => {
 describe('the tables these ten entrances are driven by', () => {
   it('the four tables print the columns this file reads by position', () => {
     expect(specTable('T-202').headings.length).toBe(7)
-    expect(bare(cellAt('T-202', 'S-62', SETTING_KEY))).toBe('isDependencyVisible')
+    expect(bare(cellAt('T-202', 'S-62', SETTING_KEY))).toBe('scheduleCanvasElements.isDependencyLineVisible')
     expect(specTable('T-206').headings.length).toBe(4)
     expect(keyOfRow('T-206', 'S-72')).toBe('themePreference')
     // Why: a count misses one column inserted while another is dropped, so the positions read are pinned too.
@@ -1015,7 +1017,7 @@ describe('the tables these ten entrances are driven by', () => {
     // Why: a premise: a starting value equal to the default would stop telling a document value from one
     // the shell held itself.
     const run = standing(CONTRARY)
-    const settings = settingsOf(run.loop)
+    const settings = flatSettingsOf(run.loop)
     for (const key of BOOLEAN_KEYS) {
       expect(String(settings[key]), key).not.toBe(DEFAULT_OF.get(key))
     }
@@ -1077,7 +1079,7 @@ describe('IC-4 / IC-39 / IC-40 / IC-42 / IC-43 -- the boolean entrances flip the
   const standingToToggle = (entry: string, overrides: Record<string, unknown>): Standing => {
     if (entry !== 'IC-4') return standing(overrides)
     const draft = documentWithSettings(overrides) as any
-    const document = { ...draft, schedule: { ...draft.schedule, baselineTasks: HELD_BASELINE } } as unknown as Document
+    const document = { ...draft, scheduleData: { ...draft.scheduleData, baselineTasks: HELD_BASELINE } } as unknown as Document
     const frames = host()
     const screen = screenPane('ja', 'light')
     const loop = frameLoop(frames.surface, document, SCREEN, screen.wiring)
@@ -1088,12 +1090,12 @@ describe('IC-4 / IC-39 / IC-40 / IC-42 / IC-43 -- the boolean entrances flip the
     for (const from of [false, true]) {
       it(`${entrance.entry} turns ${entrance.key} to ${!from} when the document holds ${from}`, () => {
         const run = standingToToggle(entrance.entry, { ...CONTRARY, [entrance.key]: from })
-        expect(settingsOf(run.loop)[entrance.key], 'the premise').toBe(from)
+        expect(flatSettingsOf(run.loop)[entrance.key], 'the premise').toBe(from)
 
         takeEntry(run.loop, run.screen, entrance.part, entrance.entry)
 
         expect(
-          settingsOf(run.loop)[entrance.key],
+          flatSettingsOf(run.loop)[entrance.key],
           `table T-109 ${entrance.entry} shows and hides ${entrance.row}, read from the document`,
         ).toBe(!from)
         run.frames.runAnimationFrames()
@@ -1102,12 +1104,12 @@ describe('IC-4 / IC-39 / IC-40 / IC-42 / IC-43 -- the boolean entrances flip the
 
     it(`${entrance.entry} taken twice leaves ${entrance.key} where it began`, () => {
       const run = standing(CONTRARY)
-      const began = settingsOf(run.loop)[entrance.key]
+      const began = flatSettingsOf(run.loop)[entrance.key]
 
       takeEntry(run.loop, run.screen, entrance.part, entrance.entry)
       takeEntry(run.loop, run.screen, entrance.part, entrance.entry)
 
-      expect(settingsOf(run.loop)[entrance.key], 'a switch is its own inverse').toBe(began)
+      expect(flatSettingsOf(run.loop)[entrance.key], 'a switch is its own inverse').toBe(began)
       run.frames.runAnimationFrames()
     })
   }
@@ -1137,6 +1139,9 @@ const FONT_SIZE_STEPS: readonly string[] = specTable('T-215').rows.map((row) =>
   bare(row.cells[SETTING_KEY] ?? '').replace('fontSizeStepSizes.', ''),
 )
 const STACK_VALUES = enumeratedValues(cellAt('T-202', 'S-58', SETTING_TYPE))
+// Why: beta stores the preset name S-70 prints (small / medium / large), one per step of table T-215, in the same order.
+const FONT_SIZE_PRESETS = enumeratedValues(cellAt('T-202', 'S-70', SETTING_TYPE))
+const presetOf = (step: string): string => FONT_SIZE_PRESETS[FONT_SIZE_STEPS.indexOf(step)] ?? ''
 
 describe('IC-99 -- FR-039 (MUST) puts the font size on the Command Palette', () => {
   it('table T-109 places it there, and its 正 names CM-62', () => {
@@ -1148,15 +1153,15 @@ describe('IC-99 -- FR-039 (MUST) puts the font size on the Command Palette', () 
   for (const [index, from] of FONT_SIZE_STEPS.entries()) {
     const to = FONT_SIZE_STEPS[(index + 1) % FONT_SIZE_STEPS.length] as string
     it(`takes a document saved at ${from} to ${to}`, () => {
-      const run = standing({ ...CONTRARY, fontSizeStep: from })
-      expect(settingsOf(run.loop).fontSizeStep, 'the premise').toBe(from)
+      const run = standing({ ...CONTRARY, fontSizePreset: presetOf(from) })
+      expect(settingsOf(run.loop).fontSizePreset, 'the premise').toBe(presetOf(from))
 
       takeEntry(run.loop, run.screen, COMMAND_PALETTE, 'IC-99')
 
       expect(
-        settingsOf(run.loop).fontSizeStep,
+        settingsOf(run.loop).fontSizePreset,
         'IC-99 moves to the next step table T-215 prints, and wraps at the end',
-      ).toBe(to)
+      ).toBe(presetOf(to))
       run.frames.runAnimationFrames()
     })
   }
@@ -1193,12 +1198,12 @@ describe('IC-101 -- FR-003 (MUST) puts the stacking direction on the palette', (
   for (const [index, from] of STACK_VALUES.entries()) {
     const to = STACK_VALUES[1 - index] as string
     it(`takes a document saved as ${from} to ${to}`, () => {
-      const run = standing({ ...CONTRARY, stackDirection: from })
-      expect(settingsOf(run.loop).stackDirection, 'the premise').toBe(from)
+      const run = standing({ ...CONTRARY, taskPlacementDirection: from })
+      expect(settingsOf(run.loop).taskPlacementDirection, 'the premise').toBe(from)
 
       takeEntry(run.loop, run.screen, COMMAND_PALETTE, 'IC-101')
 
-      expect(settingsOf(run.loop).stackDirection, 'one entrance, two values').toBe(to)
+      expect(settingsOf(run.loop).taskPlacementDirection, 'one entrance, two values').toBe(to)
       run.frames.runAnimationFrames()
     })
   }
@@ -1206,27 +1211,29 @@ describe('IC-101 -- FR-003 (MUST) puts the stacking direction on the palette', (
 
 // Spec: FR-049, S-227, S-228
 describe('IC-8 / IC-9 -- each entrance flips its own row and leaves the other', () => {
-  const spelled: readonly (readonly [string, 'isPlanVisible' | 'isActualVisible'])[] = [
-    ['IC-8', 'isPlanVisible'],
-    ['IC-9', 'isActualVisible'],
+  const PLAN = 'scheduleCanvasElements.isPlanBarVisible'
+  const ACTUAL = 'scheduleCanvasElements.isActualBarVisible'
+  const spelled: readonly (readonly [string, typeof PLAN | typeof ACTUAL])[] = [
+    ['IC-8', PLAN],
+    ['IC-9', ACTUAL],
   ]
 
   for (const [entry, key] of spelled) {
     for (const from of [true, false]) {
       it(`${entry} takes ${key} from ${String(from)} to ${String(!from)}`, () => {
-        const other = key === 'isPlanVisible' ? 'isActualVisible' : 'isPlanVisible'
+        const other = key === PLAN ? ACTUAL : PLAN
         for (const otherFrom of [true, false]) {
           const run = standing({ ...CONTRARY, [key]: from, [other]: otherFrom })
-          expect(settingsOf(run.loop)[key], 'the premise').toBe(from)
+          expect(flatSettingsOf(run.loop)[key], 'the premise').toBe(from)
 
           takeEntry(run.loop, run.screen, APP_HEADER, entry)
 
           expect(
-            settingsOf(run.loop)[key],
+            flatSettingsOf(run.loop)[key],
             `table T-109 ${entry} flips its own row`,
           ).toBe(!from)
           expect(
-            settingsOf(run.loop)[other],
+            flatSettingsOf(run.loop)[other],
             `FR-049 (MUST NOT): ${entry} may not decide ${other}`,
           ).toBe(otherFrom)
           expect(
@@ -1242,12 +1249,16 @@ describe('IC-8 / IC-9 -- each entrance flips its own row and leaves the other', 
 
 describe('FR-049 -- both halves may be hidden (the ruling of 2026-09-07)', () => {
   it('IC-8 pressed while the actual is already hidden leaves neither drawn', () => {
-    const run = standing({ ...CONTRARY, isPlanVisible: true, isActualVisible: false })
+    const run = standing({
+      ...CONTRARY,
+      'scheduleCanvasElements.isPlanBarVisible': true,
+      'scheduleCanvasElements.isActualBarVisible': false,
+    })
 
     takeEntry(run.loop, run.screen, APP_HEADER, 'IC-8')
 
-    expect(settingsOf(run.loop).isPlanVisible).toBe(false)
-    expect(settingsOf(run.loop).isActualVisible).toBe(false)
+    expect(settingsOf(run.loop).scheduleCanvasElements.isPlanBarVisible).toBe(false)
+    expect(settingsOf(run.loop).scheduleCanvasElements.isActualBarVisible).toBe(false)
     expect(
       validateDocument(run.loop.document()).valid,
       'the document with neither half drawn is still one the schema admits',

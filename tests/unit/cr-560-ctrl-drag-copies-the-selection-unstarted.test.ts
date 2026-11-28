@@ -19,7 +19,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
@@ -155,28 +155,13 @@ const HALTED = 6
 
 const ACTUAL_DURATION = 'ActualDuration'
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
+// Why: the beta Task (CR-851) holds no null; the alpha carry map is grs.passthrough (MAPPING.md R9), and the task
+// group and style sit in grs too (fixtureDocument fills them from the member list).
+const task = (over: Readonly<Record<string, unknown>> & { readonly uid: number }): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
     name: `task ${over.uid}`,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: { [ACTUAL_DURATION]: 'PT16H0M0S' },
-    carryElements: [],
     ...over,
   }) as unknown as Task
 
@@ -188,15 +173,24 @@ const PX_PER_DAY_AT_1X = 20
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   const inProgress = { actualStart: '2026-04-06', stop: '2026-04-07', resumeValid: true, percentComplete: 20 }
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...(template['documentSettings'] as Record<string, unknown>),
+      // Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at.
+      dayWidthPx: PX_PER_DAY_AT_1X,
+    },
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: projectWithoutStatusDate(schedule['project'] as Record<string, unknown>),
       calendars: schedule['calendars'],
-      tasks: [
+      tasks: placed([
         task({ uid: ROOT, name: 'Root', start: '2026-04-06', finish: '2026-04-17', ...inProgress }),
         task({
           uid: CHILD,
@@ -242,50 +236,49 @@ function fixtureDocument(): Document {
           resumeValid: false,
           percentComplete: 50,
         }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: TASK_GROUPS.map((id, order) => ({
+      ]),
+      taskGroups: TASK_GROUPS.map((id, siblingIndex) => ({
         id,
-        parentId: null,
-        name: `row ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        name: `row ${siblingIndex}`,
+        siblingIndex,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [
-        { taskUid: ROOT, taskGroupId: TASK_GROUP_A },
-        { taskUid: PAUSED, taskGroupId: TASK_GROUP_B },
-        { taskUid: CHILD, taskGroupId: TASK_GROUP_C },
-        { taskUid: STONE, taskGroupId: TASK_GROUP_D },
-        { taskUid: OTHER, taskGroupId: TASK_GROUP_E },
-        { taskUid: HALTED, taskGroupId: TASK_GROUP_F },
-      ],
-      taskVisuals: [
-        {
-          taskUid: STONE,
-          shapeKind: 'milestone',
-          milestoneGlyph: 'diamond',
-          fillColor: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-        },
-      ],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
+}
+
+const GROUP_OF_TASK: Readonly<Record<number, string>> = {
+  [ROOT]: TASK_GROUP_A,
+  [PAUSED]: TASK_GROUP_B,
+  [CHILD]: TASK_GROUP_C,
+  [STONE]: TASK_GROUP_D,
+  [OTHER]: TASK_GROUP_E,
+  [HALTED]: TASK_GROUP_F,
+}
+
+// Why: the alpha taskGroupMembers / taskVisuals rows are each task's grs.taskGroupId and grs.style (RN-092, RN-094);
+// siblingIndex is the rank among the tasks of the same parent, the alpha wbsOrder order.
+function placed(tasks: readonly Task[]): readonly Task[] {
+  const ranks = new Map<unknown, number>()
+  return tasks.map((one) => {
+    const parent = (one as unknown as Record<string, unknown>)['parentTaskUid']
+    const rank = ranks.get(parent) ?? 0
+    ranks.set(parent, rank + 1)
+    return {
+      ...one,
+      siblingIndex: rank,
+      grs: {
+        style: blankTaskStyle(one.milestone === true),
+        taskGroupId: GROUP_OF_TASK[one.uid],
+        passthrough: { [ACTUAL_DURATION]: 'PT16H0M0S' },
+      },
+    } as unknown as Task
+  })
+}
+
+function projectWithoutStatusDate(project: Record<string, unknown>): Record<string, unknown> {
+  const { statusDate: _statusDate, ...rest } = project
+  return rest
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -349,7 +342,7 @@ function stage(): Stage {
     },
     shape: () => (shown.length === 0 ? null : (shown[shown.length - 1] as PointerShape | null)),
     selection: () => loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection,
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
@@ -441,7 +434,7 @@ function drag(built: Stage, from: Point, by: Point, modifiers: Partial<InputModi
 const taskRef = (uid: number) => ({ kind: 'task', uid })
 
 const groupOf = (document: Document, uid: number): string | undefined =>
-  document.schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId
+  (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.grs.taskGroupId
 
 const byName = (tasks: readonly Task[], name: string): readonly Task[] => tasks.filter((one) => one.name === name)
 
@@ -458,11 +451,12 @@ const copyNamed = (before: readonly Task[], after: readonly Task[], name: string
 
 const day = (value: string | null): string | null => (value === null ? null : value.slice(0, 10))
 
+// Why: a beta Task holds no null (JDG-3309): an alpha null actual is an absent one.
 const UNSTARTED = {
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
+  actualStart: undefined,
+  stop: undefined,
+  actualFinish: undefined,
+  resume: undefined,
   resumeValid: false,
   percentComplete: 0,
   hasActualDuration: false,
@@ -475,7 +469,7 @@ const actualsOf = (one: Task) => ({
   resume: one.resume,
   resumeValid: one.resumeValid,
   percentComplete: one.percentComplete,
-  hasActualDuration: Object.prototype.hasOwnProperty.call(one.carry, ACTUAL_DURATION),
+  hasActualDuration: Object.prototype.hasOwnProperty.call(one.grs.passthrough ?? {}, ACTUAL_DURATION),
 })
 
 const selectRoot = (built: Stage): void => {
@@ -604,12 +598,16 @@ describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFro
     expect(action?.kind).toBe('changeDocument')
     const writes = action.writes.flat()
     expect(writes).toHaveLength(1)
-    const paste = writes[0] as unknown as { kind: string; sourceUids: number[]; landing: { shiftMinutes: number; taskGroupIdOf: Record<number, string> } }
-    expect(paste.kind).toBe('pasteTasks')
-    expect(paste.sourceUids).toEqual([ROOT])
-    expect(paste.landing.shiftMinutes).toBe(3 * 1440)
-    expect(paste.landing.taskGroupIdOf[ROOT]).toBe(TASK_GROUP_B)
-    const copyUid = pastedUidsOf(built.loop.document().schedule, [ROOT]).get(ROOT)
+    const paste = writes[0] as unknown as {
+      type: string
+      sourceTaskUids: number[]
+      placement: { shiftMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
+    }
+    expect(paste.type).toBe('pasteTasks')
+    expect(paste.sourceTaskUids).toEqual([ROOT])
+    expect(paste.placement.shiftMinutes).toBe(3 * 1440)
+    expect(paste.placement.taskGroupIdBySourceTaskUid[ROOT]).toBe(TASK_GROUP_B)
+    const copyUid = pastedUidsOf(built.loop.document().scheduleData, [ROOT]).get(ROOT)
     expect(copyUid).toBeDefined()
     expect((action.picked as unknown as { items: unknown[] }).items).toEqual([taskRef(copyUid as number)])
 
@@ -618,15 +616,15 @@ describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFro
     expect(result.ok).toBe(true)
     if (!result.ok) return
     const after = result.document
-    const rootCopy = copyNamed(before.schedule.tasks, after.schedule.tasks, 'Root')
+    const rootCopy = copyNamed(before.scheduleData.tasks ?? [], after.scheduleData.tasks ?? [], 'Root')
     expect(rootCopy.uid).toBe(copyUid)
     expect(groupOf(after, rootCopy.uid), 'CY-6: the copy stands one drawn task group down').toBe(TASK_GROUP_B)
     expect(
-      newTasks(before.schedule.tasks, after.schedule.tasks).map((one) => one.name),
+      newTasks(before.scheduleData.tasks ?? [], after.scheduleData.tasks ?? []).map((one) => one.name),
       'CY-3: the WBS descendant that was not chosen is not copied (DU-1)',
     ).toEqual(['Root'])
     expect(day(rootCopy.start)).toBe('2026-04-09')
-    expect(after.schedule.tasks.filter((one) => before.schedule.tasks.some((old) => old.uid === one.uid))).toEqual(before.schedule.tasks)
+    expect((after.scheduleData.tasks ?? []).filter((one) => (before.scheduleData.tasks ?? []).some((old) => old.uid === one.uid))).toEqual(before.scheduleData.tasks ?? [])
   })
 
   it('CY-6: a copy that would leave the last task group stops the whole there', () => {
@@ -641,8 +639,8 @@ describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFro
     const result = editDocument(before, writes[0] as DocumentCommand, LIMITS, 'Task group')
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    const rootCopy = copyNamed(before.schedule.tasks, result.document.schedule.tasks, 'Root')
-    const childCopy = copyNamed(before.schedule.tasks, result.document.schedule.tasks, 'Child')
+    const rootCopy = copyNamed(before.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], 'Root')
+    const childCopy = copyNamed(before.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], 'Child')
     expect(groupOf(result.document, childCopy.uid), 'the descendant stops on the last task group').toBe(TASK_GROUP_F)
     expect(groupOf(result.document, rootCopy.uid), 'and the root stops the same task groups short').toBe(TASK_GROUP_D)
     expect(childCopy.parentTaskUid, 'DU-1: a chosen child is copied under its chosen parent`s copy').toBe(rootCopy.uid)
@@ -857,17 +855,17 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
   }
 
   it('the fixture holds every started state and a milestone (T-019a)', () => {
-    const tasks = fixtureDocument().schedule.tasks
-    for (const name of STATES) expect(byName(tasks, name)[0]?.actualStart, name).not.toBeNull()
+    const tasks = fixtureDocument().scheduleData.tasks ?? []
+    for (const name of STATES) expect(byName(tasks, name)[0]?.actualStart, name).toBeDefined()
     expect(byName(tasks, 'Stone')[0]?.milestone).toBe(true)
   })
 
   it('CM-8 paste (SK-5)', () => {
     const document = fixtureDocument()
-    const result = editDocument(document, { kind: 'pasteTasks', sourceUids: [ROOT, CHILD, STONE, PAUSED, HALTED] } as DocumentCommand, LIMITS, 'Task group')
+    const result = editDocument(document, { type: 'pasteTasks', sourceTaskUids: [ROOT, CHILD, STONE, PAUSED, HALTED] } as DocumentCommand, LIMITS, 'Task group')
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expectUnstarted(document.schedule.tasks, result.document.schedule.tasks, STATES)
+    expectUnstarted(document.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], STATES)
   })
 
   it('CM-8 paste through the shell (SK-4 then SK-5)', () => {
@@ -884,15 +882,15 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
       const document = fixtureDocument()
       const result = editDocument(
         document,
-        { kind: 'pasteTaskGroupSubtree', sourceTaskGroupId: row, parentId: null, newTaskGroupIds: { [row]: 'task-group-copy' } } as DocumentCommand,
+        { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: row, newTaskGroupIdBySourceTaskGroupId: { [row]: 'task-group-copy' } } as DocumentCommand,
         LIMITS,
         'Task group',
       )
       expect(result.ok ? 'isAccepted' : JSON.stringify(result.refusals), `task group ${row}`).toBe('isAccepted')
       if (!result.ok) continue
-      const copies = newTasks(document.schedule.tasks, result.document.schedule.tasks)
+      const copies = newTasks(document.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [])
       expect(copies.length, `task group ${row} copied a Task`).toBeGreaterThan(0)
-      expectUnstarted(document.schedule.tasks, result.document.schedule.tasks, copies.map((one) => one.name ?? ''))
+      expectUnstarted(document.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], copies.map((one) => one.name ?? ''))
     }
   })
 
@@ -901,16 +899,16 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
     const result = editDocument(
       document,
       {
-        kind: 'pasteTasks',
-        sourceUids: [ROOT, CHILD, STONE, PAUSED, HALTED],
-        landing: { shiftMinutes: 3 * 1440, taskGroupIdOf: { [ROOT]: TASK_GROUP_B, [CHILD]: TASK_GROUP_D, [STONE]: TASK_GROUP_E, [PAUSED]: TASK_GROUP_C, [HALTED]: TASK_GROUP_F } },
+        type: 'pasteTasks',
+        sourceTaskUids: [ROOT, CHILD, STONE, PAUSED, HALTED],
+        placement: { shiftMinutes: 3 * 1440, taskGroupIdBySourceTaskUid: { [ROOT]: TASK_GROUP_B, [CHILD]: TASK_GROUP_D, [STONE]: TASK_GROUP_E, [PAUSED]: TASK_GROUP_C, [HALTED]: TASK_GROUP_F } },
       } as DocumentCommand,
       LIMITS,
       'Task group',
     )
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expectUnstarted(document.schedule.tasks, result.document.schedule.tasks, STATES)
+    expectUnstarted(document.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], STATES)
   })
 
   it('the Ctrl drag through the shell', () => {

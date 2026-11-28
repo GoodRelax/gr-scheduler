@@ -195,7 +195,7 @@ function stage(): Stage {
     },
     notices: () => (views[views.length - 1]?.notices ?? []) as any,
     dependencyCount: () =>
-      loop.document().schedule.tasks.reduce((sum, one) => sum + one.dependencies.length, 0),
+      (loop.document().scheduleData.tasks ?? []).reduce((sum, one) => sum + (one.predecessorLinks ?? []).length, 0),
   }
 }
 

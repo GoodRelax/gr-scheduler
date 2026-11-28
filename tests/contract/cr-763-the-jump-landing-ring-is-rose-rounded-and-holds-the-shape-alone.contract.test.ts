@@ -166,45 +166,40 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
+const GROUP_IDS = Array.from({ length: 8 }, (_, at) => `g${String(at)}`)
+const TARGET = 4
+
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
 const HOME = iso(-7)
 const HALF_PIXEL = 0.5
 
+const at0 = (day: string): string => `${day}T00:00:00`
+
+// Why: an alpha row of nulls is a beta task without those properties; the look nobody chose is the theme (MAPPING.md).
+const UNCHOSEN_STYLE: Loose = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+}
+
 const taskOf = (uid: number, start: number, days: number, extra: Loose = {}): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
-  start: iso(start),
-  finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
+  start: at0(iso(start)),
+  finish: at0(iso(start + days)),
   ...extra,
+  grs: { style: UNCHOSEN_STYLE, taskGroupId: GROUP_IDS[uid - 1] },
 })
 
-const GROUP_IDS = Array.from({ length: 8 }, (_, at) => `g${String(at)}`)
-const TARGET = 4
 const RELATED = [3, 5] as const
 
 // Why: task 4 is finished (actual = plan), so it carries the PM-2 done marker; its name is long, so the name and the
 // marker do not fit inside a two-day bar and stand right of it (T-273 LP-2); an assignee with a percent hangs left (OC-2).
 const FINISHED: Loose = {
   name: 'A finished task whose name is far too long to fit inside its bar',
-  actualStart: iso(30),
-  actualFinish: iso(32),
+  actualStart: at0(iso(30)),
+  actualFinish: at0(iso(32)),
   percentComplete: 100,
 }
 
@@ -214,36 +209,21 @@ interface SceneSpec {
   readonly commentBoxes?: readonly Loose[]
 }
 
-const scheduleOf = (spec: SceneSpec): Loose => ({
-  project: {
-    ...structuredClone(TEMPLATE['schedule'].project),
-    calendarUid: null,
-    statusDate: null,
-    title: null,
-    themeHue: spec.hue ?? 214,
-  },
-  calendars: [],
-  resources: [{ ...(TEMPLATE['schedule'].resources[0] as Loose), uid: 1001, name: 'Analyst A' }],
-  assignments: [{ ...(TEMPLATE['schedule'].assignments[0] as Loose), uid: 2001, taskUid: TARGET, resourceUid: 1001 }],
-  highlightBoxes: [],
-  commentBoxes: spec.commentBoxes ?? [],
-  tasks: GROUP_IDS.map((_, at) => (at + 1 === TARGET ? taskOf(TARGET, 30, 2, FINISHED) : taskOf(at + 1, 20 + at * 3, 5))),
-  taskGroups: GROUP_IDS.map((id, order) => ({
-    id,
-    parentId: null,
-    order,
-    minHeightPx: null,
-    name: id,
-    derivedFromTaskUid: null,
-    treeState: 'auto',
-    editPermission: null,
-    color: null,
-  })),
-  taskGroupMembers: GROUP_IDS.map((taskGroupId, at) => ({ taskGroupId, taskUid: at + 1 })),
-  taskVisuals: GROUP_IDS.map((_, at) => ({ taskUid: at + 1, shapeKind: 'rectangle' })),
-  taskOrigins: [],
-  baselineTasks: [],
-})
+// Why: the theme hue left the project for documentSettings and became the name of a table T-305 row (JDG-3541).
+const HUE_NAME_OF: Readonly<Record<number, string>> = { 214: 'blue', 6: 'red', 140: 'green', 330: 'redPurple' }
+
+const scheduleOf = (spec: SceneSpec): Loose => {
+  const { calendarUid: _calendar, statusDate: _status, title: _title, ...project } = structuredClone(TEMPLATE['scheduleData'].project) as Loose
+  return {
+    scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+    project,
+    resources: [{ ...(TEMPLATE['scheduleData'].resources[0] as Loose), uid: 1001, name: 'Analyst A' }],
+    assignments: [{ ...(TEMPLATE['scheduleData'].assignments[0] as Loose), uid: 2001, taskUid: TARGET, resourceUid: 1001 }],
+    ...(spec.commentBoxes === undefined || spec.commentBoxes.length === 0 ? {} : { commentBoxes: spec.commentBoxes }),
+    tasks: GROUP_IDS.map((_, at) => (at + 1 === TARGET ? taskOf(TARGET, 30, 2, FINISHED) : taskOf(at + 1, 20 + at * 3, 5))),
+    taskGroups: GROUP_IDS.map((id, order) => ({ id, name: id, siblingIndex: order, style: { color: { type: 'theme' } } })),
+  }
+}
 
 interface Rect {
   readonly x: number
@@ -261,18 +241,41 @@ interface Scene {
   readonly selection: Selection
 }
 
+// Why: the alpha left edge at HOME with no top task group is the beta fixed place at the first task group's top.
 const BASE_SETTINGS: Loose = {
-  scrollDate: HOME,
-  zoomX: 1,
-  isProgressMarkerVisible: true,
-  isAssigneeVisible: true,
-  isPercentCompleteVisible: true,
-  isActualVisible: true,
-  isPlanVisible: true,
+  scrollPosition: { type: 'fixed', leftEdgeDay: HOME, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: 'g0', topEdgeTaskGroupOffsetPercent: 0 },
+  dayWidthPx: 3.75,
+  scheduleCanvasElements: {
+    isProgressStatusMarkVisible: true,
+    isAssigneeLabelVisible: true,
+    isPercentCompleteLabelVisible: true,
+    isActualBarVisible: true,
+    isPlanBarVisible: true,
+  },
 }
 
+// Why: SETTINGS_DEFAULTS holds the defaults by dotted key; the document holds them nested.
+const nestedOf = (dotted: Readonly<Record<string, unknown>>): Loose => {
+  const out: Loose = {}
+  for (const [key, value] of Object.entries(dotted)) {
+    const steps = key.split('.')
+    let at = out
+    for (const step of steps.slice(0, -1)) at = (at[step] ??= {}) as Loose
+    at[steps[steps.length - 1] as string] = value
+  }
+  return out
+}
+
+const isPlain = (value: unknown): value is Loose => value !== null && typeof value === 'object' && !Array.isArray(value)
+const merged = (...parts: readonly Loose[]): Loose =>
+  parts.reduce<Loose>((out, part) => {
+    const next: Loose = { ...out }
+    for (const [key, value] of Object.entries(part)) next[key] = isPlain(value) && isPlain(out[key]) ? merged(out[key], value) : value
+    return next
+  }, {})
+
 const sceneOf = (spec: SceneSpec = {}, selection: Selection = emptySelection()): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, ...BASE_SETTINGS, ...spec.settings }
+  const settings = merged(nestedOf(SETTINGS_DEFAULTS), BASE_SETTINGS, { themeHue: HUE_NAME_OF[spec.hue ?? 214] }, spec.settings ?? {})
   const regions = regionsFromScreen(ENVIRONMENT as never, settings as never)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule as never, settings as never, regions)
@@ -386,18 +389,17 @@ const expectRect = (drawn: Drawn, wanted: Rect, what: string): void => {
 
 const isFrame = (drawn: Drawn): boolean => drawn.fill === 'none' || drawn.fill === 'transparent'
 
-const commentBoxOf = (id: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
+// Why: the alpha nulls of a box read as the theme, a 1 px line, a full fill and 10 px text, the leader at mid band (MAPPING.md).
+const commentBoxOf = (id: string, taskGroupId: string, anchorDay: string): Loose => ({
   id,
-  leaderShapeKind: null,
   text: id,
-  anchorDate,
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: at0(anchorDay), taskGroupId, taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
 const WITH_BOX: SceneSpec = { commentBoxes: [commentBoxOf('box-dated', 'g6', iso(40))] }
@@ -409,7 +411,8 @@ const boxBodyOf = (scene: Scene, id: string): Rect => {
 }
 
 const THEMES = ['light', 'dark'] as const
-const HUES = [214, 0, 120, 335] as const
+// Why: a beta theme hue is a row of table T-305; these four rows stand where the alpha angles 214, 0, 120 and 335 stood.
+const HUES = [214, 6, 140, 330] as const
 const MONO: SceneSpec = { settings: { isThemeMonochrome: true } }
 
 // Why: monochrome splits the S-556 band in thirds; a third's middle stands 1/6 and 5/6 of the band out from its inner edge.
@@ -564,7 +567,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_NO_MARKER}`, () => {
 
 describe(`T-332 SJ-10 -- ${SJ_10_MONO}`, () => {
   for (const theme of THEMES) {
-    it.each([[214], [120]])(`${theme}, theme hue %i: two grey lines in the outer and inner thirds of the S-556 band`, (hue) => {
+    it.each([[214], [140]])(`${theme}, theme hue %i: two grey lines in the outer and inner thirds of the S-556 band`, (hue) => {
       const scene = sceneOf({ ...MONO, hue })
       const plan = planBoxOf(scene, TARGET)
       const rings = byRole(svgOf(scene, landedOn(TASK(TARGET)), theme), RING).map(drawnOf)

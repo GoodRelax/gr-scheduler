@@ -28,6 +28,7 @@ import {
 import * as documentStampModule from '../../src/entity/document-model/document-stamp/document-stamp'
 
 import {
+  blankTaskStyle,
   planActualState,
   type PlanActualState,
   type Task,
@@ -112,41 +113,42 @@ describe('EditHistory (PI-4)', () => {
 })
 
 describe('DocumentStamp (PI-3)', () => {
+  // Why: the beta stamp (CR-851, JDG-3712, JDG-3700): scheduleUpdatedAt -> scheduleDataUpdatedAt, settingsUpdatedAt ->
+  // documentUpdatedAt, the editor an object, and an absent fileSavedAt left out where alpha wrote null.
+  const AGENT = { type: 'agent', name: 'agent' } as const
   const stamp: DocumentStamp = {
-    scheduleUpdatedAt: '2026-08-17T00:00:00Z',
-    lastEditedBy: 'human',
-    settingsUpdatedAt: '2026-08-17T00:00:00Z',
-    fileSavedAt: null,
+    scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
+    lastEditedBy: { type: 'user' },
+    documentUpdatedAt: '2026-08-17T00:00:00Z',
   }
 
   it('FR-063 moves the schedule-data instant for a schedule-data write', () => {
     // Why: fileSavedAt (AT-140) is left out on purpose: an edit is not a write to a file, and FR-101 owns that field.
-    const next = advancedStamp(stamp, 'agent', '2026-08-17T00:01:00Z', { hasUpdatedSchedule: true })
+    const next = advancedStamp(stamp, AGENT, '2026-08-17T00:01:00Z', { isScheduleDataUpdated: true })
     expect(next).toEqual({
-      scheduleUpdatedAt: '2026-08-17T00:01:00Z',
-      lastEditedBy: 'agent',
-      settingsUpdatedAt: '2026-08-17T00:01:00Z',
-      fileSavedAt: null,
+      scheduleDataUpdatedAt: '2026-08-17T00:01:00Z',
+      lastEditedBy: AGENT,
+      documentUpdatedAt: '2026-08-17T00:01:00Z',
     })
   })
 
   it('FR-063 leaves the schedule instant alone for a presentation-only write, but not who and when', () => {
-    const next = advancedStamp(stamp, 'agent', '2026-08-17T00:01:00Z', { hasUpdatedSchedule: false })
-    expect(next.scheduleUpdatedAt).toBe('2026-08-17T00:00:00Z')
-    expect(next.lastEditedBy).toBe('agent')
-    expect(next.settingsUpdatedAt).toBe('2026-08-17T00:01:00Z')
+    const next = advancedStamp(stamp, AGENT, '2026-08-17T00:01:00Z', { isScheduleDataUpdated: false })
+    expect(next.scheduleDataUpdatedAt).toBe('2026-08-17T00:00:00Z')
+    expect(next.lastEditedBy).toEqual(AGENT)
+    expect(next.documentUpdatedAt).toBe('2026-08-17T00:01:00Z')
   })
 
   it('AG-2 compares all three, so a presentation-only write is still a mismatch', () => {
-    const after = advancedStamp(stamp, 'agent', '2026-08-17T00:01:00Z', { hasUpdatedSchedule: false })
+    const after = advancedStamp(stamp, AGENT, '2026-08-17T00:01:00Z', { isScheduleDataUpdated: false })
     expect(isStampMatched(stamp, stamp)).toBe(true)
     expect(isStampMatched(stamp, after)).toBe(false)
   })
 
   it('FR-063 answers only "the same one?", so an EARLIER stamp differs exactly as a later one does', () => {
     // Why: an undo restores an earlier stamp (FR-031), so a stamp that ran backwards must read as different.
-    const earlier: DocumentStamp = { ...stamp, scheduleUpdatedAt: '2026-08-16T00:00:00Z' }
-    const later: DocumentStamp = { ...stamp, scheduleUpdatedAt: '2026-08-18T00:00:00Z' }
+    const earlier: DocumentStamp = { ...stamp, scheduleDataUpdatedAt: '2026-08-16T00:00:00Z' }
+    const later: DocumentStamp = { ...stamp, scheduleDataUpdatedAt: '2026-08-18T00:00:00Z' }
     expect(isStampMatched(earlier, stamp)).toBe(false)
     expect(isStampMatched(later, stamp)).toBe(false)
     expect(isStampMatched(stamp, earlier)).toBe(false)
@@ -157,9 +159,9 @@ describe('DocumentStamp (PI-3)', () => {
 
   it('AG-2 rejects on any ONE of the three (MUST), including the settings instant alone', () => {
     for (const differing of [
-      { scheduleUpdatedAt: '2026-08-17T00:00:01Z' },
-      { lastEditedBy: 'agent' },
-      { settingsUpdatedAt: '2026-08-17T00:00:01Z' },
+      { scheduleDataUpdatedAt: '2026-08-17T00:00:01Z' },
+      { lastEditedBy: AGENT },
+      { documentUpdatedAt: '2026-08-17T00:00:01Z' },
     ] as const) {
       expect(isStampMatched({ ...stamp, ...differing }, stamp)).toBe(false)
     }
@@ -171,36 +173,20 @@ describe('DocumentStamp (PI-3)', () => {
   })
 })
 
+// Why: the beta Task (CR-851) leaves an absent value out where alpha wrote null; the plan dates the beta
+// schema asks for stay out too, as the alpha nulls had them, so each row holds only the columns it names.
 const emptyTask: Task = {
   uid: 1,
-  parentTaskUid: null,
-  wbsOrder: null,
-  name: null,
-  start: null,
-  finish: null,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
-}
+  grs: { style: blankTaskStyle(false), taskGroupId: '00000000-0000-4000-8000-000000000001' },
+} as unknown as Task
 
 const T019A: readonly {
   row: string
   task: Partial<Task>
   state: PlanActualState
 }[] = [
-  { row: 'PS-1', task: { actualStart: null }, state: 'notStarted' },
+  // Why: beta leaves the absent actual start out (CR-851), where alpha wrote null.
+  { row: 'PS-1', task: {}, state: 'notStarted' },
   {
     row: 'PS-2',
     task: { actualStart: '2026-08-01', actualFinish: '2026-08-05' },
@@ -261,48 +247,43 @@ import {
 const day = (year: number, month: number, d: number): CalendarDay => ({ year, month, day: d })
 
 // Spec: AT-73, S-106
-const weekDays: readonly WeekDay[] = [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({
-  ordinal: dayType,
+// Why: beta (CR-851) drops ordinal (the array order carries it, JDG-3611), the carry columns and the empty lists;
+// Exception.recurrenceKind is Exception.type.
+const weekDays: readonly WeekDay[] = ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) => ({
   dayType,
   dayWorking: dayType !== 1 && dayType !== 7,
-  workingTimes: [],
-  carry: {},
-  carryElements: [],
 }))
 
 const calendar: Calendar = {
   uid: 1,
   name: 'Standard',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
   weekDays,
-  exceptions: [],
 }
 
 const holiday: Exception = {
-  ordinal: 1,
   name: 'closed',
   fromDate: '2026-08-19T00:00:00',
   toDate: '2026-08-19T00:00:00',
   dayWorking: false,
-  recurrenceKind: 1,
-  workingTimes: [],
-  carry: {},
-  carryElements: [],
+  type: 1,
 }
 
 const plain: WorkingCalendar = { calendar, weekDays, exceptions: [] }
 const withHoliday: WorkingCalendar = { calendar, weekDays, exceptions: [holiday] }
 
 describe('Schedule (PI-1) -- one calendar for the document (FR-054)', () => {
+  // Why: beta leaves an absent calendarUid out (CR-851), so a null in a case is the absent column.
   const scheduleWith = (project: Record<string, unknown>, calendars: readonly Calendar[]) =>
-    ({ project, calendars, tasks: [] }) as unknown as Parameters<typeof workingCalendarOf>[0]
+    ({
+      project: Object.fromEntries(Object.entries(project).filter(([, value]) => value !== null)),
+      calendars,
+    }) as unknown as Parameters<typeof workingCalendarOf>[0]
 
-  const second: Calendar = { ...calendar, uid: 2, name: 'Night', ordinal: 5 }
-  const third: Calendar = { ...calendar, uid: 3, name: 'Derived', isBaseCalendar: false, ordinal: 1 }
+  // Why: beta has no Calendar.ordinal (CR-851, JDG-3611): the array order is the ordinal. Alpha ordinals were
+  // calendar 0, third 1, second 5.
+  const second: Calendar = { ...calendar, uid: 2, name: 'Night' }
+  const third: Calendar = { ...calendar, uid: 3, name: 'Derived', isBaseCalendar: false }
 
   it('takes what Project.calendarUid names, ahead of any base calendar', () => {
     const held = workingCalendarOf(scheduleWith({ calendarUid: 3 }, [calendar, second, third]))
@@ -311,7 +292,7 @@ describe('Schedule (PI-1) -- one calendar for the document (FR-054)', () => {
 
   it('falls to the lowest-ordinal base calendar when the project names none', () => {
     // Why: second has the lower uid of the two bases but the higher ordinal, so a uid order would pick it.
-    const held = workingCalendarOf(scheduleWith({ calendarUid: null }, [second, calendar, third]))
+    const held = workingCalendarOf(scheduleWith({ calendarUid: null }, [calendar, third, second]))
     expect(held.calendar.uid).toBe(1)
   })
 
@@ -488,6 +469,9 @@ import {
 import { documentViolations } from '../../src/entity/document-model/document/document'
 
 // Why: a clamp reads one key at a time, so the cases carry only the keys they are about.
+// Why: beta stores the day width itself (alpha zoomX -> dayWidthPx = 3.75 x zoomX, CR-851, JDG-3292), so the alpha
+// zoom figures are kept and multiplied by the width at zoom 1.
+const DAY_WIDTH_AT_ZOOM_ONE = 3.75
 const settingsOf = (part: Record<string, unknown>): DocumentSettings =>
   part as unknown as DocumentSettings
 
@@ -498,25 +482,27 @@ describe('DocumentSettings (PI-2)', () => {
   })
 
   it('pulls a value up to the lower bound and says it moved', () => {
-    const result = clampedSettings(settingsOf({ zoomX: 0.001 }))
-    expect(result.settings.zoomX).toBe(SETTINGS_CONSTANTS.zoomMin)
-    expect(result.clamped).toEqual([{ key: 'zoomX', was: 0.001, now: SETTINGS_CONSTANTS.zoomMin }])
+    const result = clampedSettings(settingsOf({ dayWidthPx: 0.001 * DAY_WIDTH_AT_ZOOM_ONE }))
+    expect(result.settings.dayWidthPx).toBe(SETTINGS_CONSTANTS.zoomMin * DAY_WIDTH_AT_ZOOM_ONE)
+    expect(result.clamped).toEqual([
+      { key: 'dayWidthPx', was: 0.001 * DAY_WIDTH_AT_ZOOM_ONE, now: SETTINGS_CONSTANTS.zoomMin * DAY_WIDTH_AT_ZOOM_ONE },
+    ])
   })
 
   it('pushes a value down to the upper bound', () => {
-    const result = clampedSettings(settingsOf({ zoomX: 999 }))
-    expect(result.settings.zoomX).toBe(SETTINGS_CONSTANTS.zoomMax)
+    const result = clampedSettings(settingsOf({ dayWidthPx: 999 * DAY_WIDTH_AT_ZOOM_ONE }))
+    expect(result.settings.dayWidthPx).toBe(SETTINGS_CONSTANTS.zoomMax * DAY_WIDTH_AT_ZOOM_ONE)
   })
 
   it('leaves a value that is already inside alone, and reports nothing', () => {
-    const result = clampedSettings(settingsOf({ zoomX: 6 }))
-    expect(result.settings.zoomX).toBe(6)
+    const result = clampedSettings(settingsOf({ dayWidthPx: 6 * DAY_WIDTH_AT_ZOOM_ONE }))
+    expect(result.settings.dayWidthPx).toBe(6 * DAY_WIDTH_AT_ZOOM_ONE)
     expect(result.clamped).toEqual([])
   })
 
   it('does not touch what is not a number', () => {
-    const result = clampedSettings(settingsOf({ stackDirection: 'up', zoomX: 6 }))
-    expect(result.settings.stackDirection).toBe('up')
+    const result = clampedSettings(settingsOf({ taskPlacementDirection: 'bottomToTop', dayWidthPx: 6 * DAY_WIDTH_AT_ZOOM_ONE }))
+    expect(result.settings.taskPlacementDirection).toBe('bottomToTop')
     expect(result.clamped).toEqual([])
   })
 })
@@ -545,7 +531,7 @@ const rungOf = (screen: ScreenValues, flags: Flags): ReturnType<typeof escapeTar
   const context = {
     screen,
     isTextEntryUnsettled: flags.isTextEntryUnsettled,
-    pressed: flags.gestureInFlight ? {} : null,
+    pressed: flags.dragInProgress ? {} : null,
     dualCursorFollowing: flags.dualCursorMode ? 'cursorA' : null,
     selection: { items: [] },
   } as unknown as InputContext
@@ -554,7 +540,7 @@ const rungOf = (screen: ScreenValues, flags: Flags): ReturnType<typeof escapeTar
 }
 
 describe('ScreenState (PI-36)', () => {
-  const quiet = { isTextEntryUnsettled: false, gestureInFlight: false, dualCursorMode: false }
+  const quiet = { isTextEntryUnsettled: false, dragInProgress: false, dualCursorMode: false }
 
   it('starts with the palette showing and nothing armed or open (S-99e to S-99g)', () => {
     const state = EMPTY
@@ -568,8 +554,8 @@ describe('ScreenState (PI-36)', () => {
     const armed = armedWith('dependencyArmed')
     const opened = withSurface(armed, 'help')
 
-    expect(rungOf(opened, { isTextEntryUnsettled: false, gestureInFlight: true, dualCursorMode: true })).toBe('surface')
-    expect(rungOf(armed, { isTextEntryUnsettled: false, gestureInFlight: true, dualCursorMode: true })).toBe('gesture')
+    expect(rungOf(opened, { isTextEntryUnsettled: false, dragInProgress: true, dualCursorMode: true })).toBe('surface')
+    expect(rungOf(armed, { isTextEntryUnsettled: false, dragInProgress: true, dualCursorMode: true })).toBe('gesture')
     expect(rungOf(armed, { ...quiet, dualCursorMode: true })).toBe('armed')
     expect(rungOf(EMPTY, { ...quiet, dualCursorMode: true }))
       .toBe('dualCursorMode')
@@ -597,11 +583,11 @@ describe('ScreenState (PI-36)', () => {
 // Why: S-99g makes a surface what Esc's first level closes and U-55 calls a Confirmation a surface,
 // so a standing question sits on that first level, ahead of the surface it was raised over.
 describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', () => {
-  const quiet = { isTextEntryUnsettled: false, gestureInFlight: false, dualCursorMode: false }
+  const quiet = { isTextEntryUnsettled: false, dragInProgress: false, dualCursorMode: false }
   const everything = {
     isTextEntryUnsettled: false,
     isConfirmationStanding: true,
-    gestureInFlight: true,
+    dragInProgress: true,
     dualCursorMode: true,
   }
   // Why: S-99g holds exactly one open surface, so this value never carries a second; the question is raised outside it.
@@ -613,7 +599,7 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
   })
 
   it('IN-4 (DFC-540 6): over an open surface a standing question is spent first, the surface only on the next press', () => {
-    expect(rungOf(loaded, { ...everything, gestureInFlight: false, dualCursorMode: false })).toBe('confirmation')
+    expect(rungOf(loaded, { ...everything, dragInProgress: false, dualCursorMode: false })).toBe('confirmation')
     expect(rungOf(loaded, { ...quiet, isConfirmationStanding: true })).toBe('confirmation')
     expect(rungOf(loaded, { ...quiet, isConfirmationStanding: false })).toBe('surface')
   })
@@ -627,7 +613,7 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
       const target = rungOf(state, context)
       walked.push(target)
       if (target === 'confirmation') context = { ...context, isConfirmationStanding: false }
-      else if (target === 'gesture') context = { ...context, gestureInFlight: false }
+      else if (target === 'gesture') context = { ...context, dragInProgress: false }
       else if (target === 'armed') state = stepped(state, { type: 'escapePressed', rung: 'armed' })
       else if (target === 'dualCursorMode') context = { ...context, dualCursorMode: false }
     }
@@ -645,7 +631,7 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
       rungOf(EMPTY, {
         isTextEntryUnsettled: false,
         isConfirmationStanding: true,
-        gestureInFlight: true,
+        dragInProgress: true,
         dualCursorMode: false,
       }),
     ).toBe('confirmation')
@@ -683,13 +669,15 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
 })
 
 describe('Document (PI-34) -- table T-052', () => {
+  // Why: the beta root keys (CR-851): schemaVersion -> schemaVersionUtc, schedule -> scheduleData, changeLog ->
+  // changeLogEntries.
   const sound = {
     $schema: 'any string',
-    schemaVersion: '1',
-    schedule: {},
+    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    scheduleData: {},
     documentSettings: {},
     documentStamp: {},
-    changeLog: [],
+    changeLogEntries: [],
   }
 
   // Spec: DR-1, DR-4
@@ -713,10 +701,11 @@ describe('Document (PI-34) -- table T-052', () => {
   })
 
   it('DR-4 catches a missing root key', () => {
-    const { changeLog: _dropped, ...without } = sound
+    // Why: beta leaves changeLogEntries optional (CR-851), so the key left out is a root key beta requires.
+    const { scheduleData: _dropped, ...without } = sound
     const found = documentViolations(without)
     expect(found.map((one) => one.row)).toEqual(['DR-4'])
-    expect(found[0]?.at).toBe('/changeLog')
+    expect(found[0]?.at).toBe('/scheduleData')
   })
 
   it('DR-5 catches the theme hue kept in the presentation group', () => {

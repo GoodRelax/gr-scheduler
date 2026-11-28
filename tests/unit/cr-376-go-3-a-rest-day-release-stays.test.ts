@@ -14,6 +14,7 @@ import type {
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  blankTaskStyle,
   dayOf,
   isWorkingDay,
   textOfDay,
@@ -31,7 +32,7 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -48,81 +49,60 @@ const dayPart = (value: string | null | undefined): string | null =>
 
 const S_91 = settingNumber('S-257')
 
-const task = (over: Record<string, unknown> & { readonly uid: number }): Task =>
-  ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
+const task = (over: Record<string, unknown> & { readonly uid: number; readonly taskGroupId: string }): Task => {
+  const { taskGroupId, ...rest } = over
+  return {
+    siblingIndex: over.uid - 1,
     start: day(6),
     finish: day(24),
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
-  }) as unknown as Task
+    ...rest,
+    grs: { style: blankTaskStyle(false), taskGroupId },
+  } as unknown as Task
+}
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks: [
-        task({ uid: RUNNING_UID, name: 'Running', actualStart: day(9), stop: day(14), resumeValid: true }),
-        task({ uid: FINISHED_UID, name: 'Finished', actualStart: day(9), actualFinish: day(14), resumeValid: false }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
-      taskGroupMembers: [
-        { taskUid: RUNNING_UID, taskGroupId: TASK_GROUP_A },
-        { taskUid: FINISHED_UID, taskGroupId: TASK_GROUP_B },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate: day(1),
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      // Why: the alpha zoomX 20 / S-1 at the S-75 day of zoomX 1 (JDG-3292).
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: day(1).slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template.documentStamp,
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks: [
+        task({ uid: RUNNING_UID, taskGroupId: TASK_GROUP_A, name: 'Running', actualStart: day(9), stop: day(14), resumeValid: true }),
+        task({ uid: FINISHED_UID, taskGroupId: TASK_GROUP_B, name: 'Finished', actualStart: day(9), actualFinish: day(14), resumeValid: false }),
+      ],
+      taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
+    },
   } as unknown as Document
 }
 
-const CALENDAR = workingCalendarOf(fixtureDocument().schedule)
+const CALENDAR = workingCalendarOf(fixtureDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -185,7 +165,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const taskIn = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -238,7 +218,7 @@ describe('GO-3: a rest day released as the last day stays that day (JDG-67)', ()
     const { released, before, after } = releasedOn(RUNNING_UID, '2026-04-18')
     expect(released).toBe('2026-04-18')
     expect(dayPart(after.stop)).toBe('2026-04-18')
-    expect(after.actualFinish).toBeNull()
+    expect(after.actualFinish).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
 
@@ -246,7 +226,7 @@ describe('GO-3: a rest day released as the last day stays that day (JDG-67)', ()
     const { released, before, after } = releasedOn(FINISHED_UID, '2026-04-11')
     expect(released).toBe('2026-04-11')
     expect(dayPart(after.actualFinish)).toBe('2026-04-11')
-    expect(after.stop).toBeNull()
+    expect(after.stop).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
 

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ColorField, PropertyControl } from '../../src/adapter/screen-renderer/screen-renderer'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { ItemRef } from '../../src/entity/document-model/selection/selection'
 import {
   GROUP_ID,
@@ -125,15 +126,18 @@ const NOTE = 'c1'
 const DOCUMENT = documentOf({
   tasks: [taskOf(PLAIN), taskOf(FILLED), taskOf(CUSTOM)],
   visuals: [
-    visualOf(PLAIN, { shapeKind: 'rectangle' }),
-    visualOf(FILLED, { shapeKind: 'rectangle', fillColor: 'red' }),
-    visualOf(CUSTOM, { shapeKind: 'rectangle', fillColor: `${CUSTOM_LIGHT}/#3a5f8a` }),
+    visualOf(PLAIN, { taskShape: 'rectangle' }),
+    visualOf(FILLED, { taskShape: 'rectangle', fill: { color: { type: 'palette', name: 'red' }, opacityPercent: 100 } }),
+    visualOf(CUSTOM, {
+      taskShape: 'rectangle',
+      fill: { color: { type: 'custom', light: { hexColor: CUSTOM_LIGHT }, dark: { hexColor: '#3a5f8a' } }, opacityPercent: 100 },
+    }),
   ],
   highlightBoxes: [highlightBoxOf(BOX)],
   commentBoxes: [commentBoxOf(NOTE)],
 })
 
-const THEME_HUE = DOCUMENT.schedule.project.themeHue ?? 0
+const THEME_HUE = themeHueDegreesOf(DOCUMENT.documentSettings ?? {})
 const t236Color = (id: string, column: string): string => {
   const cell = bare(t236Row(id).by[column] ?? '')
   return cell.replace('H', String(THEME_HUE))

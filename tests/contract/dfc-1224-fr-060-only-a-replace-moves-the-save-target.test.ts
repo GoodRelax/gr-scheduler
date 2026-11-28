@@ -93,15 +93,12 @@ const THERE_UID = 11
 
 const oneTaskGroupDocument = (title: string, rowId: string, uid: number): Document => {
   const draft = taskGroupDocument([{ id: rowId, parentId: null }])
-  draft.schedule.project.title = title
-  draft.schedule.tasks[0].uid = uid
-  draft.schedule.tasks[0].wbsOrder = uid
-  draft.schedule.tasks[0].name = `Task ${uid}`
-  draft.schedule.taskGroupMembers[0].taskUid = uid
-  draft.schedule.taskVisuals[0].taskUid = uid
-  // Why: with a row id held in scrollTaskGroupId on either side, IC-72 landed no
+  draft.scheduleData.project.title = title
+  draft.scheduleData.tasks[0].uid = uid
+  draft.scheduleData.tasks[0].name = `Task ${uid}`
+  // Why: with a row id held in scrollPosition.topEdgeTaskGroupId on either side, IC-72 landed no
   // task in this build; that is not the seam under test, so neither holds one.
-  draft.documentSettings.scrollTaskGroupId = null
+  draft.documentSettings.scrollPosition = { type: 'automatic' }
   return draft as unknown as Document
 }
 
@@ -110,7 +107,7 @@ const here = (): Document => oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1)
 const there = (): Document => oneTaskGroupDocument('There', THERE_TASK_GROUP, THERE_UID)
 
 const titleOf = (document: Document): unknown =>
-  (document as unknown as { schedule: { project: { title: unknown } } }).schedule.project.title
+  (document as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
 const UTF8 = new TextEncoder()
 const jsonBytes = (document: Document): Uint8Array => UTF8.encode(JSON.stringify(document))

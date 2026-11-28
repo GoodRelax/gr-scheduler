@@ -25,8 +25,9 @@ import { specTable } from '../contract/spec-table'
 import {
   installAgentApi,
   type AgentApi,
-  type AgentWriteOutcome,
+  type WriteOutcome as AgentWriteOutcome,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
+import { drawnSettingsOf, rulerFontSizePxOf, rulerHeightPxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { unwatchChanges } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { taskGroupDocument, shell, TEMPLATE } from './cr-541-stage'
 
@@ -62,30 +63,33 @@ const DEFAULT_SETTINGS: Record<string, unknown> = (() => {
 // only the keys the aggregates touch.
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
-    schemaVersion: '1',
-    schedule: {
-      project: { title: 'A', statusDate: null, themeHue: 214, startDate: null },
+    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    scheduleData: {
+      project: { title: 'A' },
       // Why: not an empty array -- table T-050 requires at least one
       // TaskGroup, and an empty fixture is not a document the spec admits.
-      taskGroups: [{ id: 'g0', parentId: null, name: 'task group 1', derivedFromTaskUid: null,
-                     order: 0, treeState: 'auto', color: null, minHeightPx: null }],
-      tasks: [],
-      ...((part.schedule as Record<string, unknown>) ?? {}),
+      taskGroups: [{ id: 'g0', name: 'task group 1', siblingIndex: 0 }],
+      ...((part.scheduleData as Record<string, unknown>) ?? {}),
     },
     documentSettings: {
       ...DEFAULT_SETTINGS,
       ...((part.documentSettings as Record<string, unknown>) ?? {}),
     },
     documentStamp: {
-      scheduleUpdatedAt: '2026-08-17T00:00:00Z',
-      lastEditedBy: 'user',
-      settingsUpdatedAt: '2026-08-17T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
+      lastEditedBy: { type: 'user' },
+      documentUpdatedAt: '2026-08-17T00:00:00Z',
     },
-    changeLog: [],
   }) as unknown as Document
 
 // Why: taskGroupAreaWidthWithoutPanels is what the caller reads off the frame's
 // ScreenRegions (CS-1) and hands over; the arithmetic is layoutEngine's.
+// Why: MAPPING RN-106 -- an alpha collapsed g1 is g1 automatic with its child hiddenUntilZoomIn.
+const COLLAPSED_G1 = [
+  { id: 'g1', showMode: 'automatic' },
+  { id: 'g1a', parentTaskGroupId: 'g1', showMode: 'hiddenUntilZoomIn' },
+]
+
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
@@ -122,10 +126,9 @@ describe('ApplyDocumentChange -- how big one undo step is (FR-031)', () => {
 
     const sizeOf = (title: string): number => {
       const document = documentOf({
-        schedule: { project: { title, statusDate: null, themeHue: 214, startDate: null },
-                    taskGroups: [], tasks: [] },
+        scheduleData: { project: { title }, taskGroups: [] },
       })
-      const plan = planOf(document, [{ kind: 'setProjectTitle', title: 'zz' }])
+      const plan = planOf(document, [{ type: 'editProject', set: { title: 'zz' } }])
       expect(plan.ok).toBe(true)
       if (!plan.ok) throw new Error('the plan was refused')
       expect(plan.history.done).toHaveLength(1)
@@ -140,22 +143,22 @@ describe('ApplyDocumentChange -- how big one undo step is (FR-031)', () => {
 describe('EditDocument (PI-9) -- the Project aggregate', () => {
   it('FR-035 refuses an empty document name but accepts null', () => {
     const document = documentOf()
-    const empty = editProject(document, { kind: 'setProjectTitle', title: '' })
+    const empty = editProject(document, { type: 'editProject', set: { title: '' } })
     expect(empty.ok).toBe(false)
     if (!empty.ok) expect(empty.refusals[0]!.rule).toBe('FR-035')
     // Why: null is a legitimate state -- FR-035 gives it the tab heading Untitled.
-    const cleared = editProject(document, { kind: 'setProjectTitle', title: null })
+    const cleared = editProject(document, { type: 'editProject', clear: ['/title'] })
     expect(cleared.ok).toBe(true)
   })
 
   it('T-224 writes the eight editable columns and cannot reach the document name', () => {
     const result = editProject(documentOf(), {
-      kind: 'setProjectProfile',
-      fields: { author: 'yamada', company: 'acme', revision: 7, startDate: '2026-01-01' },
+      type: 'editProject',
+      set: { author: 'yamada', company: 'acme', revision: 7, startDate: '2026-01-01' },
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    const project = result.document.schedule.project
+    const project = result.document.scheduleData.project!
     expect([project.author, project.company, project.revision]).toEqual(['yamada', 'acme', 7])
     // Why: PF-9 and title are absent from the field type, so CM-2
     // leaves the document name where FR-035 put it.
@@ -164,51 +167,54 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
 
   it('PF-8 refuses a startDate that is not a date', () => {
     const result = editProject(documentOf(), {
-      kind: 'setProjectProfile',
-      fields: { startDate: 'soon' },
+      type: 'editProject',
+      set: { startDate: 'soon' },
     })
     expect(result.ok).toBe(false)
   })
 
   it('FR-046 makes erasing the status line a null, with no separate flag', () => {
-    const set = editProject(documentOf(), { kind: 'setStatusDate', statusDate: '2026-06-01' })
-    expect(set.ok && set.document.schedule.project.statusDate).toBe('2026-06-01')
-    const cleared = editProject(documentOf(), { kind: 'clearStatusDate' })
-    expect(cleared.ok && cleared.document.schedule.project.statusDate).toBeNull()
+    const set = editProject(documentOf(), { type: 'editProject', set: { statusDate: '2026-06-01' } })
+    expect(set.ok && set.document.scheduleData.project?.statusDate).toBe('2026-06-01')
+    // Why: beta writes no null (JDG-3309); an erased status date is an absent key.
+    const cleared = editProject(documentOf(), { type: 'editProject', clear: ['/statusDate'] })
+    expect(cleared.ok && cleared.document.scheduleData.project?.statusDate).toBeUndefined()
   })
 
   it('S-73 holds the theme hue to 0..359', () => {
-    expect(editProject(documentOf(), { kind: 'setThemeHue', themeHue: 360 }).ok).toBe(false)
-    expect(editProject(documentOf(), { kind: 'setThemeHue', themeHue: 0 }).ok).toBe(true)
+    // Why: beta S-73 is a hue name of table T-305 on the document settings (CM-111), so a number is outside it.
+    expect(editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { themeHue: 360 as never } }, LIMITS).ok).toBe(false)
+    expect(editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { themeHue: 'red' } }, LIMITS).ok).toBe(true)
   })
 })
 
 describe('EditDocument (PI-9) -- the presentation aggregate', () => {
-  const settingsOf = (document: Document) => document.documentSettings
+  const settingsOf = (document: Document) => document.documentSettings!
 
   it('FR-016 clamps the zoom into what S-75 and S-76 allow rather than refusing', () => {
     const result = editDocumentSettings(
       documentOf(),
-      { kind: 'setZoom', zoomX: 1000, zoomY: 0.0001 },
+      { type: 'editDocumentSettings', set: { dayWidthPx: 1000 * 3.75, verticalZoom: { ratio: 0.0001 } } },
       LIMITS,
     )
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(settingsOf(result.document).zoomX).toBe(64)
-    expect(settingsOf(result.document).zoomY).toBe(0.02)
+    // Why: beta S-75/S-76 bound dayWidthPx to 0.075..900 and verticalZoom.ratio to 1..240 (table T-206).
+    expect(settingsOf(result.document).dayWidthPx).toBe(900)
+    expect(settingsOf(result.document).verticalZoom?.ratio).toBe(1)
   })
 
   it('FR-052 refuses a task group panel width that leaves the Task Group Area at or below zero', () => {
     const ok = editDocumentSettings(
       documentOf(),
-      { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 170 },
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 170 } },
       LIMITS,
     )
     expect(ok.ok).toBe(true)
     // Why: CM-67 writes the task group panel width alone; 982 drawn px wide leaves the Task Group Area at zero.
     const tooWide = editDocumentSettings(
       documentOf(),
-      { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 982 / DEFAULT_DISPLAY_RATIO },
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 982 / DEFAULT_DISPLAY_RATIO } },
       LIMITS,
     )
     expect(tooWide.ok).toBe(false)
@@ -220,7 +226,7 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     // is refused even though the Task Group Area would be at its widest.
     const flat = editDocumentSettings(
       documentOf(),
-      { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 0 },
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 0 } },
       LIMITS,
     )
     expect(flat.ok).toBe(false)
@@ -231,7 +237,7 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     // Why: S-127 is a constant (CR-572); the document holds as many pins as it allows.
     const held = Array.from({ length: SETTINGS_CONSTANTS.pinnedTaskGroupMax }, (_, at) => `g${at}`)
     const full = documentOf({ documentSettings: { pinnedTaskGroupIds: held } })
-    const result = editDocumentSettings(full, { kind: 'pinTaskGroup', taskGroupId: 'f' }, LIMITS)
+    const result = editDocumentSettings(full, { type: 'pinTaskGroup', taskGroupId: 'f' }, LIMITS)
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.refusals[0]!.rule).toBe('FR-098')
     // Why: the oldest pin is NOT pushed out to make room (MUST NOT).
@@ -245,11 +251,13 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     // Why: S-121..S-123 and S-136 are constants (CR-572); a document can no longer move them.
     const sizeL = SETTINGS_CONSTANTS.fontSizeStepSizes.L * RULER_FONT_FACTOR
     const pad = SETTINGS_CONSTANTS.rulerLabelPad
-    const result = editDocumentSettings(documentOf(), { kind: 'setFontSizeStep', fontSizeStep: 'L' }, LIMITS)
+    const result = editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { fontSizePreset: 'large' } }, LIMITS)
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(settingsOf(result.document).rulerFontSizePx).toBe(sizeL)
-    expect(settingsOf(result.document).rulerHeightPx).toBe(sizeL * 3 + pad * 3)
+    // Why: beta stores no ruler sizes (JDG-3294); they are derived when drawn, times the display ratio.
+    const drawn = drawnSettingsOf(settingsOf(result.document))
+    expect(rulerFontSizePxOf(drawn)).toBe(sizeL * DEFAULT_DISPLAY_RATIO)
+    expect(rulerHeightPxOf(drawn)).toBe((sizeL * 3 + pad * 3) * DEFAULT_DISPLAY_RATIO)
   })
 })
 
@@ -257,8 +265,8 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
   it('WS-1 turns away a writer that read a stamp that is not this one', () => {
     // Why: AG-2 requires a mismatch to refuse the write and return the current document.
     const document = documentOf()
-    const plan = planOf(document, [{ kind: 'clearStatusDate' }], {
-      expectedStamp: { ...document.documentStamp, scheduleUpdatedAt: '2026-08-17T00:00:02Z' },
+    const plan = planOf(document, [{ type: 'editProject', clear: ['/statusDate'] }], {
+      expectedStamp: { ...document.documentStamp!, scheduleDataUpdatedAt: '2026-08-17T00:00:02Z' },
     })
     expect(plan.ok).toBe(false)
     if (!plan.ok) expect(plan.refusal).toEqual({ step: 'WS-1', reason: 'staleStamp' })
@@ -269,13 +277,13 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     // NOT) forbids reading them as an order, so an earlier stamp is a mismatch too.
     const document = documentOf()
     for (const differing of [
-      { scheduleUpdatedAt: '2020-01-01T00:00:00Z' },
-      { lastEditedBy: 'someone else' },
-      { settingsUpdatedAt: '2020-01-01T00:00:00Z' },
-      { settingsUpdatedAt: '2030-01-01T00:00:00Z' },
+      { scheduleDataUpdatedAt: '2020-01-01T00:00:00Z' },
+      { lastEditedBy: { type: 'agent', name: 'someone else' } },
+      { documentUpdatedAt: '2020-01-01T00:00:00Z' },
+      { documentUpdatedAt: '2030-01-01T00:00:00Z' },
     ] as const) {
-      const plan = planOf(document, [{ kind: 'clearStatusDate' }], {
-        expectedStamp: { ...document.documentStamp, ...differing },
+      const plan = planOf(document, [{ type: 'editProject', clear: ['/statusDate'] }], {
+        expectedStamp: { ...document.documentStamp!, ...differing },
       })
       expect(plan.ok, JSON.stringify(differing)).toBe(false)
     }
@@ -283,35 +291,40 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
 
   it('WS-2 refuses mid-gesture, mid-edit and while notices are going out', () => {
     const document = documentOf()
-    for (const key of ['dragInProgress', 'inPlaceEditInProgress', 'noticeDeliveryInProgress'] as const) {
-      const plan = planOf(document, [{ kind: 'clearStatusDate' }], {
+    // Why: beta reasons carry the Agent API names (JDG-3781 RN-250, RN-254); the moment keeps its own keys.
+    for (const [key, reason] of [
+      ['gestureInFlight', 'dragInProgress'],
+      ['editingInPlace', 'inPlaceEditInProgress'],
+      ['deliveringNotices', 'noticeDeliveryInProgress'],
+    ] as const) {
+      const plan = planOf(document, [{ type: 'editProject', clear: ['/statusDate'] }], {
         moment: { ...CALM, [key]: true },
       })
       expect(plan.ok).toBe(false)
-      if (!plan.ok) expect(plan.refusal).toEqual({ step: 'WS-2', reason: key })
+      if (!plan.ok) expect(plan.refusal).toEqual({ step: 'WS-2', reason })
     }
   })
 
   it('WS-3 throws the whole bundle away when one command is refused', () => {
     const document = documentOf()
     const plan = planOf(document, [
-      { kind: 'setProjectTitle', title: 'B' },
-      { kind: 'setThemeHue', themeHue: 999 },
+      { type: 'editProject', set: { title: 'B' } },
+      { type: 'editDocumentSettings', set: { themeHue: 999 as never } },
     ])
     expect(plan.ok).toBe(false)
     // Why: AG-3 has nothing replaced, so the accepted first command is gone too.
-    expect(document.schedule.project.title).toBe('A')
+    expect(document.scheduleData.project?.title).toBe('A')
   })
 
   it('WS-4 records a step for an undoable command and none for UN-7 or UN-16', () => {
     const document = documentOf()
-    const undoable = planOf(document, [{ kind: 'setProjectTitle', title: 'B' }])
+    const undoable = planOf(document, [{ type: 'editProject', set: { title: 'B' } }])
     expect(undoable.ok && undoable.history.done).toHaveLength(1)
 
     for (const command of [
-      { kind: 'setVisibilitySetting', setting: 'isDependencyVisible', isVisible: false },
-      { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 210 },
-      { kind: 'setZoom', zoomX: 2, zoomY: 2 },
+      { type: 'editDocumentSettings', set: { scheduleCanvasElements: { isDependencyLineVisible: false } } },
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 210 } },
+      { type: 'editDocumentSettings', set: { dayWidthPx: 2 * 3.75, verticalZoom: { ratio: 2 } } },
     ] as const) {
       const plan = planOf(document, [command as DocumentCommand])
       expect(plan.ok && plan.history.done).toHaveLength(0)
@@ -320,22 +333,22 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
 
   it('WS-5 moves the schedule instant for the schedule group and not for the presentation group', () => {
     const document = documentOf()
-    const schedule = planOf(document, [{ kind: 'setProjectTitle', title: 'B' }])
+    const schedule = planOf(document, [{ type: 'editProject', set: { title: 'B' } }])
     expect(schedule.ok && schedule.hasUpdatedSchedule).toBe(true)
-    expect(schedule.ok && schedule.document.documentStamp.scheduleUpdatedAt).toBe(
+    expect(schedule.ok && schedule.document.documentStamp?.scheduleDataUpdatedAt).toBe(
       '2026-08-17T01:00:00Z',
     )
 
-    const presentation = planOf(document, [{ kind: 'setStackDirection', stackDirection: 'down' }])
+    const presentation = planOf(document, [{ type: 'editDocumentSettings', set: { taskPlacementDirection: 'topToBottom' } }])
     expect(presentation.ok && presentation.hasUpdatedSchedule).toBe(false)
     // Why: FR-063 (MUST NOT) forbids a presentation-only update from moving
     // the schedule-data group's instant.
-    expect(presentation.ok && presentation.document.documentStamp.scheduleUpdatedAt).toBe(
-      document.documentStamp.scheduleUpdatedAt,
+    expect(presentation.ok && presentation.document.documentStamp?.scheduleDataUpdatedAt).toBe(
+      document.documentStamp?.scheduleDataUpdatedAt,
     )
     // Why: FR-063 (MUST) replaces who wrote last and whichever group's
     // instant moved, either way.
-    expect(presentation.ok && presentation.document.documentStamp.settingsUpdatedAt).toBe(
+    expect(presentation.ok && presentation.document.documentStamp?.documentUpdatedAt).toBe(
       '2026-08-17T01:00:00Z',
     )
   })
@@ -347,29 +360,36 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     // Why: CM-71 places the whole-view zoom and scroll only -- the collapse
     // half of the press is CM-72's, so a collapsed task group stays collapsed here.
     const document = documentOf({
-      schedule: { taskGroups: [{ id: 'g1', treeState: 'collapsed' }] },
+      scheduleData: { taskGroups: COLLAPSED_G1 },
     })
+    // Why: beta folds CM-71 into editDocumentSettings (set dayWidthPx, verticalZoom.ratio, scrollPosition); zoomX 2 is 2 x 3.75 px a day.
     const plan = planOf(document, [
       {
-        kind: 'fitScheduleToScreen',
-        zoomX: 2,
-        zoomY: 2,
-        scrollDate: '2026-03-01',
-        scrollTaskGroupId: 'g1',
-        // Why: FR-080 has the anchors carry a fraction of their own extent
-        // too, and a whole-view fit lands top-left, so both fractions are 0.
-        scrollDateFraction: 0,
-        scrollTaskGroupFraction: 0,
+        type: 'editDocumentSettings',
+        set: {
+          dayWidthPx: 2 * 3.75,
+          verticalZoom: { ratio: 2 },
+          // Why: FR-080 has the anchors carry a fraction of their own extent
+          // too, and a whole-view fit lands top-left, so both fractions are 0.
+          scrollPosition: {
+            type: 'fixed',
+            leftEdgeDay: '2026-03-01',
+            leftEdgeDayOffsetPercent: 0,
+            topEdgeTaskGroupId: 'g1',
+            topEdgeTaskGroupOffsetPercent: 0,
+          },
+        },
       },
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
 
-    expect(plan.document.documentSettings.zoomX).toBe(2)
-    expect(plan.document.documentSettings.zoomY).toBe(2)
-    expect(plan.document.documentSettings.scrollDate).toBe('2026-03-01')
-    expect(plan.document.documentSettings.scrollTaskGroupId).toBe('g1')
-    expect(plan.document.schedule.taskGroups[0]!.treeState).toBe('collapsed')
+    expect(plan.document.documentSettings?.dayWidthPx).toBe(2 * 3.75)
+    expect(plan.document.documentSettings?.verticalZoom?.ratio).toBe(2)
+    const place = plan.document.documentSettings?.scrollPosition
+    expect(place?.type === 'fixed' && place.leftEdgeDay).toBe('2026-03-01')
+    expect(place?.type === 'fixed' && place.topEdgeTaskGroupId).toBe('g1')
+    expect(plan.document.scheduleData.taskGroups?.map((one) => one.showMode)).toEqual(['automatic', 'hiddenUntilZoomIn'])
 
     // Why: UN-8 files zoom/scroll/pan as out of scope, so WS-4 (MUST NOT)
     // must not push an undo step for it.
@@ -378,35 +398,37 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     // Why: FR-063 (MUST NOT) forbids a presentation-only update from moving
     // the schedule-data instant, and CM-71 touches nothing else.
     expect(plan.hasUpdatedSchedule).toBe(false)
-    expect(plan.document.documentStamp.scheduleUpdatedAt).toBe(
-      document.documentStamp.scheduleUpdatedAt,
+    expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe(
+      document.documentStamp?.scheduleDataUpdatedAt,
     )
     // Why: FR-063 (MUST NOT, CR-807): a write of T-027's excluded rows alone
     // moves neither the other instant nor who wrote last.
-    expect(plan.document.documentStamp.settingsUpdatedAt).toBe(document.documentStamp.settingsUpdatedAt)
-    expect(plan.document.documentStamp.lastEditedBy).toBe(document.documentStamp.lastEditedBy)
+    expect(plan.document.documentStamp?.documentUpdatedAt).toBe(document.documentStamp?.documentUpdatedAt)
+    expect(plan.document.documentStamp?.lastEditedBy).toBe(document.documentStamp?.lastEditedBy)
   })
 
   it('CM-72 over two collapsed task groups opens both in ONE step (UN-17) and moves the schedule instant, leaving the hidden state alone (HF-8)', () => {
+    // Why: MAPPING RN-105/RN-106 -- auto is automatic; collapsed is automatic with each child hiddenUntilZoomIn.
     const document = documentOf({
-      schedule: {
+      scheduleData: {
         taskGroups: [
-          { id: 'g1', treeState: 'collapsed' },
-          { id: 'g2', treeState: 'hidden' },
-          { id: 'g3', treeState: 'auto' },
+          { id: 'g1', showMode: 'automatic' },
+          { id: 'g2', showMode: 'hidden' },
+          { id: 'g3', showMode: 'automatic' },
+          { id: 'g1a', parentTaskGroupId: 'g1', showMode: 'hiddenUntilZoomIn' },
         ],
       },
     })
-    const plan = planOf(document, [{ kind: 'setTaskGroupShowModesToAutomaticExceptHidden' }])
+    const plan = planOf(document, [{ type: 'setTaskGroupShowModesToAutomaticExceptHidden' }])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
 
     // Why: the reset never leaves a task group collapsed (FR-024).
-    for (const group of plan.document.schedule.taskGroups) {
-      expect(group.treeState).not.toBe('collapsed')
+    for (const group of plan.document.scheduleData.taskGroups ?? []) {
+      expect(group.showMode).not.toBe('hiddenUntilZoomIn')
     }
     // Why: HF-8 discards the collapse only -- the hidden state stays.
-    expect(plan.document.schedule.taskGroups[1]!.treeState).toBe('hidden')
+    expect(plan.document.scheduleData.taskGroups?.[1]!.showMode).toBe('hidden')
 
     // Why: FR-031 folds one whole-view-display press into one step, so
     // opening two task groups must not cost two steps.
@@ -415,26 +437,21 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     // Why: UN-17 files this as in scope, and treeState is a schedule-data
     // column, so FR-063 (MUST) moves the schedule-data instant.
     expect(plan.hasUpdatedSchedule).toBe(true)
-    expect(plan.document.documentStamp.scheduleUpdatedAt).toBe('2026-08-17T01:00:00Z')
+    expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe('2026-08-17T01:00:00Z')
   })
 
   it('one press written CM-71 then CM-72 and undone once brings the collapse back while the new zoom stays (FR-031, UN-8 + UN-17)', () => {
     // Why: WS-4 pushes the document as it stood BEFORE the second write, so
     // undoing after both restores only the collapse, never the older zoom.
     const start = documentOf({
-      schedule: { taskGroups: [{ id: 'g1', treeState: 'collapsed' }] },
+      scheduleData: { taskGroups: COLLAPSED_G1 },
     })
 
     // Step: CM-71 -- place zoom and scroll (UN-8: no step)
     const first = planOf(start, [
       {
-        kind: 'fitScheduleToScreen',
-        zoomX: 4,
-        zoomY: 4,
-        scrollDate: null,
-        scrollTaskGroupId: null,
-        scrollDateFraction: 0,
-        scrollTaskGroupFraction: 0,
+        type: 'editDocumentSettings',
+        set: { dayWidthPx: 4 * 3.75, verticalZoom: { ratio: 4 }, scrollPosition: { type: 'automatic' } },
       },
     ])
     expect(first.ok).toBe(true)
@@ -442,7 +459,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     expect(first.history.done).toHaveLength(0)
 
     // Step: CM-72 -- expand all, as a second write against what step 1 left
-    const second = planOf(first.document, [{ kind: 'setTaskGroupShowModesToAutomaticExceptHidden' }], {
+    const second = planOf(first.document, [{ type: 'setTaskGroupShowModesToAutomaticExceptHidden' }], {
       history: first.history,
       updatedAt: '2026-08-17T02:00:00Z',
     })
@@ -452,16 +469,16 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     expect(second.history.done).toHaveLength(1)
     // Why: the pushed step carries the NEW zoom, not the old one -- the
     // assertion the MUST NOT on the write order lives or dies by.
-    expect(second.history.done[0]!.step.document.documentSettings.zoomX).toBe(4)
+    expect(second.history.done[0]!.step.document.documentSettings?.dayWidthPx).toBe(4 * 3.75)
 
     // Step: undo once
     const undone = undoEdit({ document: second.document, history: second.history })
     expect(undone.undone).toBe(true)
-    expect(undone.next.document.schedule.taskGroups[0]!.treeState).toBe('collapsed')
+    expect(undone.next.document.scheduleData.taskGroups?.map((one) => one.showMode)).toEqual(['automatic', 'hiddenUntilZoomIn'])
     // Why: UN-17 files the collapse as in scope but zoom/scroll stay out of
     // scope (UN-8), so the zoom stays where step 1 put it.
-    expect(undone.next.document.documentSettings.zoomX).toBe(4)
-    expect(undone.next.document.documentSettings.zoomY).toBe(4)
+    expect(undone.next.document.documentSettings?.dayWidthPx).toBe(4 * 3.75)
+    expect(undone.next.document.documentSettings?.verticalZoom?.ratio).toBe(4)
     expect(undone.next.history.done).toHaveLength(0)
   })
 
@@ -481,7 +498,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         seen.push('deliver')
         // Why: the subscriber must read the NEW document -- the whole
         // reason table T-067 fixes this order.
-        expect(given.schedule.project.title).toBe('B')
+        expect(given.scheduleData.project?.title).toBe('B')
         expect(held.document).toBe(given)
         // Why: AG-6 selects a live watcher by WS-5's judgment, and R2.7
         // carries that judgment to the audience rather than re-derive it.
@@ -492,7 +509,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
       {
         defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
         expectedStamp: document.documentStamp,
-        commands: [{ kind: 'setProjectTitle', title: 'B' }],
+        commands: [{ type: 'editProject', set: { title: 'B' } }],
         moment: CALM,
         historyLimits: HISTORY_LIMITS,
         settingsLimits: LIMITS,
@@ -516,8 +533,8 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     const outcome = applyDocumentChange(
       {
         defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
-        expectedStamp: { ...document.documentStamp, scheduleUpdatedAt: '2020-01-01T00:00:00Z' },
-        commands: [{ kind: 'setProjectTitle', title: 'B' }],
+        expectedStamp: { ...document.documentStamp!, scheduleDataUpdatedAt: '2020-01-01T00:00:00Z' },
+        commands: [{ type: 'editProject', set: { title: 'B' } }],
         moment: CALM,
         historyLimits: HISTORY_LIMITS,
         settingsLimits: LIMITS,
@@ -540,7 +557,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         ...built.loop.agentApiSeams(),
         writerName,
         '$schema': TEMPLATE['$schema'],
-        schemaVersion: TEMPLATE.schemaVersion,
+        schemaVersion: TEMPLATE.schemaVersionUtc,
       } as never)
     const outside = apiFor('use-case WS-2 writer')
     const inside = apiFor('use-case WS-2 subscriber')
@@ -551,33 +568,33 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         nested.push(
           inside.applyCommands({
             expectedStamp: inside.readStamp(),
-            commands: [{ kind: 'setProjectTitle', title: 'C' }],
+            commands: [{ type: 'editProject', set: { title: 'C' } }],
           }),
         )
       })
 
       const outcome = outside.applyCommands({
         expectedStamp: outside.readStamp(),
-        commands: [{ kind: 'setProjectTitle', title: 'B' }],
+        commands: [{ type: 'editProject', set: { title: 'B' } }],
       })
 
-      expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
+      expect(outcome.isAccepted, JSON.stringify(outcome)).toBe(true)
       expect(nested, 'premise: the subscriber was told and wrote back').toHaveLength(1)
       const inner = nested[0] as AgentWriteOutcome
-      expect(inner.ok).toBe(false)
-      if (!inner.ok) expect(inner.refusal.reason).toBe('noticeDeliveryInProgress')
+      expect(inner.isAccepted).toBe(false)
+      if (!inner.isAccepted) expect(inner.refusal.reason).toBe('noticeDeliveryInProgress')
       // Why: the nested write reached neither WS-6 nor WS-7, so the document
       // held is the outer write's.
-      expect(built.loop.document().schedule.project.title).toBe('B')
+      expect(built.loop.document().scheduleData.project?.title).toBe('B')
 
       // Why: the window closes when the delivery ends (table T-286), so one
       // refusal does not wedge the path shut.
       const after = inside.applyCommands({
         expectedStamp: inside.readStamp(),
-        commands: [{ kind: 'setProjectTitle', title: 'D' }],
+        commands: [{ type: 'editProject', set: { title: 'D' } }],
       })
-      expect(after.ok, JSON.stringify(after)).toBe(true)
-      expect(built.loop.document().schedule.project.title).toBe('D')
+      expect(after.isAccepted, JSON.stringify(after)).toBe(true)
+      expect(built.loop.document().scheduleData.project?.title).toBe('D')
     } finally {
       unwatchChanges(built.loop.agentApiSeams().changeWatchers, 'use-case WS-2 subscriber')
       built.restore()
@@ -597,7 +614,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
           expectedStamp: held.document.documentStamp,
-          commands: [{ kind: 'setProjectTitle', title }],
+          commands: [{ type: 'editProject', set: { title } }],
           moment: CALM,
           historyLimits: HISTORY_LIMITS,
           settingsLimits: LIMITS,

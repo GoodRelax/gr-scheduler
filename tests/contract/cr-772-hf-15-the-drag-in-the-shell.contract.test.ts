@@ -18,14 +18,14 @@ afterEach(() => {
 })
 
 const rootsOf = (built: Shell): readonly string[] =>
-  (built.loop.document().schedule.taskGroups as unknown as { id: string; parentId: string | null; order: number }[])
-    .filter((one) => one.parentId === null)
-    .sort((a, b) => a.order - b.order)
+  ((built.loop.document().scheduleData.taskGroups ?? []) as unknown as { id: string; parentTaskGroupId?: string; siblingIndex?: number }[])
+    .filter((one) => one.parentTaskGroupId === undefined)
+    .sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
     .map((one) => one.id)
 
 const scrollOf = (built: Shell): unknown => {
-  const settings = built.loop.document().documentSettings
-  return { id: settings.scrollTaskGroupId, offset: settings.scrollTaskGroupFraction }
+  const place = built.loop.document().documentSettings?.scrollPosition
+  return place?.type === 'fixed' ? { id: place.topEdgeTaskGroupId, offset: place.topEdgeTaskGroupOffsetPercent } : { id: undefined, offset: undefined }
 }
 
 const firstShown = (built: Shell): string | undefined => built.lastView().taskGroupPanel?.titles[0]?.taskGroupId

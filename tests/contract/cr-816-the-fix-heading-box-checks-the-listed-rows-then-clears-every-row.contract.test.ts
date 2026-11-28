@@ -15,14 +15,14 @@ import {
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnostics-report-table'
-import type { DelayFixRow } from '../../src/entity/document-model/schedule/delay-fixes'
+import type { FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'
 import { proposeDelayFixes } from '../../src/entity/document-model/schedule/schedule'
 import { NO_ROW_CHECKED, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { FINISH_OF, FS, START_OF, diagnosed, documentOf, type TaskSpec } from './cr-731-stage'
 
 const STATUS = '2027-05-31T17:00:00'
 const CHECK_MARK = '✓'
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 const LAYOUT = { canvas: { x: 0, y: 40, width: 1000, height: 600 }, textSizeStep: 0 }
 const SESSION = { screen: { screenLanguage: 'en' } } as unknown as ScreenSession
 
@@ -59,7 +59,7 @@ const SCENE = (): Document =>
 
 const DOCUMENT = SCENE()
 const REPORT = diagnosed(DOCUMENT)
-const SCHEDULE = DOCUMENT.schedule
+const SCHEDULE = DOCUMENT.scheduleData
 
 const OPENED: DelayDiagnosticsReportWindow = {
   ...OPENED_DELAY_DIAGNOSTICS_REPORT,
@@ -88,15 +88,15 @@ const checkOf = (window: DelayDiagnosticsReportWindow, key: string): DelayDiagno
 const CLEARED = press(OPENED, false)
 const CHECKED_ALL = press(CLEARED, true)
 
-const rowsIn = (window: DelayDiagnosticsReportWindow): readonly DelayFixRow[] => tablesOf(window).proposals
-const ofKind = (window: DelayDiagnosticsReportWindow, kind: DelayFixRow['fixKind']): DelayFixRow[] => rowsIn(window).filter((row) => row.fixKind === kind)
-const keyOf = (row: DelayFixRow): string => row.key
+const rowsIn = (window: DelayDiagnosticsReportWindow): readonly FixProposalRow[] => tablesOf(window).proposals
+const ofKind = (window: DelayDiagnosticsReportWindow, kind: FixProposalRow['fixKind']): FixProposalRow[] => rowsIn(window).filter((row) => row.fixKind === kind)
+const keyOf = (row: FixProposalRow): string => row.key
 const checkedKeysIn = (window: DelayDiagnosticsReportWindow): string[] => rowsIn(window).filter((row) => row.checked).map(keyOf)
 const footerNumberOf = (window: DelayDiagnosticsReportWindow): number => Number(/\d+/.exec(viewOf(window).fixFooter!.count)![0])
 const onCellsIn = (window: DelayDiagnosticsReportWindow): number => viewOf(window).rows.filter((row) => 'fix' in row && row.fix?.check === 'on').length
 const taskNamed = (uid: number): string => `Row${String(uid)}x`
 
-const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): DelayFixRow => {
+const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): FixProposalRow => {
   const found = rowsIn(window).filter((row) => row.taskUid === uid && row.causedBy === null && row.fixKind === 'choose' && row.choices.length === 1)
   expect(found, `one one-choice row on task ${String(uid)}`).toHaveLength(1)
   return found[0]!

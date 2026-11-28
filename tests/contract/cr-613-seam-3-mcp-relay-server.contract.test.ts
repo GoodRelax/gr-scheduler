@@ -239,8 +239,8 @@ class FakePage {
 const defaultAnswerer: Answerer = (call) => {
   const method = String(call['method'])
   if (method === 'agentApiVersionUtc') return { result: '1.0-fake' }
-  if (method === 'watchChanges') return { result: { hasReplacedEarlierWatch: false } }
-  return { result: { ok: true, stamp: 'stamp-1', value: { method, params: call['params'] } } }
+  if (method === 'watchChanges') return { result: { isEarlierWatchReplaced: false } }
+  return { result: { isAccepted: true, stamp: 'stamp-1', value: { method, params: call['params'] } } }
 }
 
 const sockets: Socket[] = []
@@ -654,7 +654,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
     expect(asked).toHaveLength(1)
     expect(asked[0]?.['jsonrpc']).toBe('2.0')
     expect(asked[0]?.['params']).toEqual({ word: 'kick-off' })
-    const expected = { ok: true, stamp: 'stamp-1', value: { method: 'readSearchRows', params: { word: 'kick-off' } } }
+    const expected = { isAccepted: true, stamp: 'stamp-1', value: { method: 'readSearchRows', params: { word: 'kick-off' } } }
     expect(result['structuredContent']).toEqual(expected)
     expect(result['content']).toEqual([{ type: 'text', text: JSON.stringify(expected) }])
     expect(result['isError'] ?? false).toBe(false)
@@ -667,14 +667,14 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
   })
 
   it('AG-9a: a refusal travels unchanged and is not an MCP error', async () => {
-    const refusal = { target: 'applyCommands', reason: 'RS-61', stamp: 'stamp-9', refusals: [{ target: 'task:2' }] }
+    const refusal = { refusedBy: 'page', member: 'applyCommands', reason: 'RS-61', stamp: 'stamp-9', commandRefusals: [{ target: 'task:2' }] }
     await connectPage((call) =>
       call['method'] === 'applyCommands'
-        ? { result: { ok: false, refusal } }
+        ? { result: { isAccepted: false, refusal } }
         : defaultAnswerer(call, undefined as unknown as FakePage),
     )
-    const result = await client.callTool('applyCommands', { request: { stamp: 'stamp-8', commands: [] } })
-    expect(result['structuredContent']).toEqual({ ok: false, refusal })
+    const result = await client.callTool('applyCommands', { request: { expectedStamp: 'stamp-8', commands: [] } })
+    expect(result['structuredContent']).toEqual({ isAccepted: false, refusal })
     expect(result['isError'] ?? false).toBe(false)
   })
 
@@ -682,7 +682,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
     const base64 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]).toString('base64')
     await connectPage((call) =>
       call['method'] === 'exportPng'
-        ? { result: { ok: true, value: base64 } }
+        ? { result: { isAccepted: true, value: base64 } }
         : defaultAnswerer(call, undefined as unknown as FakePage),
     )
     const result = await client.callTool('exportPng')
@@ -734,7 +734,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
     await until(() => (held === null ? undefined : held), 'the page to be asked for exportSvg')
     client.send({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: id, reason: 'test' } })
     await sleep(50)
-    page.send({ jsonrpc: '2.0', id: (held as unknown as Json)['id'], result: { ok: true, value: '<svg/>' } })
+    page.send({ jsonrpc: '2.0', id: (held as unknown as Json)['id'], result: { isAccepted: true, value: '<svg/>' } })
     await client.callTool('readStamp')
     expect(client.messages.filter((one) => one?.['id'] === id)).toEqual([])
   })
@@ -744,7 +744,7 @@ describe('SEAM-3 watchChanges: the relay subscribes once and queues (AG-12 (5), 
   it('AG-12 (5): the first call subscribes once with empty params; with waitMs and nothing queued it answers an empty list', async () => {
     const page = await connectPage()
     const started = Date.now()
-    const result = await client.callTool('watchChanges', { waitMs: 50 })
+    const result = await client.callTool('watchChanges', { waitMilliseconds: 50 })
     const took = Date.now() - started
     expect(noticesOf(result)).toEqual([])
     expect(took).toBeGreaterThanOrEqual(40)
@@ -763,7 +763,7 @@ describe('SEAM-3 watchChanges: the relay subscribes once and queues (AG-12 (5), 
     page.notice(second)
     await client.callTool('readStamp')
     const started = Date.now()
-    const result = await client.callTool('watchChanges', { waitMs: 1400 }, 1800)
+    const result = await client.callTool('watchChanges', { waitMilliseconds: 1400 }, 1800)
     expect(Date.now() - started).toBeLessThan(1000)
     expect(noticesOf(result)).toEqual([first, second])
     expect(page.callsOf('watchChanges')).toHaveLength(1)
@@ -783,7 +783,7 @@ describe('SEAM-3 watchChanges: the relay subscribes once and queues (AG-12 (5), 
     await client.callTool('watchChanges')
     const late = { kind: 'scheduleChanged', stamp: 'stamp-3' }
     setTimeout(() => page.notice(late), 30)
-    const result = await client.callTool('watchChanges', { waitMs: 400 })
+    const result = await client.callTool('watchChanges', { waitMilliseconds: 400 })
     expect(noticesOf(result)).toEqual([late])
   })
 

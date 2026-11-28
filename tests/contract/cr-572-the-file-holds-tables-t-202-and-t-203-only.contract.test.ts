@@ -60,7 +60,7 @@ const STORED_KEYS: readonly string[] = [...new Set(STORED_TABLES.flatMap((id) =>
 
 const NOT_STORED_KEYS: ReadonlySet<string> = new Set(NOT_STORED_TABLES.flatMap((id) => keysOfTable(id)))
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
 
 /** @purity pure */
 function templateCopy(): Record<string, unknown> {
@@ -149,8 +149,8 @@ describe('CR-572 item 2 -- no constant and no screen value is written', () => {
 describe('CR-572 item 11 -- the format version written is this build\'s', () => {
   it(`FR-024 「${THIS_BUILDS_VERSION}」: an older document is saved with the startup template's version`, () => {
     const older = templateCopy()
-    older['schemaVersion'] = `0${BUILT_VERSION.slice(1)}`
-    expect((older['schemaVersion'] as string) < BUILT_VERSION, 'the fixture is older than this build').toBe(true)
-    expect(savedFrom(JSON.stringify(older))['schemaVersion']).toBe(BUILT_VERSION)
+    older['schemaVersionUtc'] = `0${BUILT_VERSION.slice(1)}`
+    expect((older['schemaVersionUtc'] as string) < BUILT_VERSION, 'the fixture is older than this build').toBe(true)
+    expect(savedFrom(JSON.stringify(older))['schemaVersionUtc']).toBe(BUILT_VERSION)
   })
 })

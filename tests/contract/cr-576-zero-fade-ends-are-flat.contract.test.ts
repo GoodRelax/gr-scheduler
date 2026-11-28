@@ -9,13 +9,12 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type {
-  Calendar,
-  Schedule,
-  Task,
-  TaskGroup,
-  TaskGroupMember,
-  TaskVisual,
+import {
+  blankTaskStyle,
+  type Calendar,
+  type ScheduleData,
+  type Task,
+  type TaskGroup,
 } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, type Selection } from '../../src/entity/document-model/selection/selection'
 import {
@@ -95,19 +94,11 @@ const EVERY_DAY_WORKED = {
   uid: 1,
   name: 'every day worked',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
-  weekDays: [1, 2, 3, 4, 5, 6, 7].map((ordinal) => ({
-    ordinal,
-    dayType: ordinal,
-    dayWorking: true,
-    carry: {},
-    carryElements: [],
-  })),
-  exceptions: [],
+  weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: true })),
 } as unknown as Calendar
+
+// Why: the beta schema spells a task group id as a UUID.
+const G1 = '00000000-0000-4000-8000-000000000001'
 
 const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:00`
 
@@ -117,62 +108,32 @@ const FINISH = 24
 const IN_DAYS = 3
 const OUT_DAYS = 5
 
+// Why: null stands for an unset fade, which CR-851 writes by leaving startSlopeCalendarDays / finishSlopeCalendarDays out.
 type Fade = number | null
 
-const taskOf = (fadeInDays: Fade, fadeOutDays: Fade, withActual: boolean): Task =>
+const taskOf = (fadeInDays: Fade, fadeOutDays: Fade, withActual: boolean, shapeKind: string): Task =>
   ({
     uid: 1,
-    parentTaskUid: null,
-    wbsOrder: null,
-    name: null,
     start: day(START),
     finish: day(FINISH),
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: withActual ? day(START) : null,
-    stop: withActual ? day(14) : null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays,
-    fadeOutDays,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    ...(withActual ? { actualStart: day(START), stop: day(14) } : {}),
+    grs: {
+      ...(fadeInDays === null ? {} : { startSlopeCalendarDays: fadeInDays }),
+      ...(fadeOutDays === null ? {} : { finishSlopeCalendarDays: fadeOutDays }),
+      style: { ...blankTaskStyle(false), taskShape: shapeKind },
+      taskGroupId: G1,
+    },
   }) as unknown as Task
 
-const scheduleOf = (one: Task, shapeKind: string): Schedule =>
+const scheduleOf = (one: Task): ScheduleData =>
   ({
-    project: {
-      id: null, name: null, title: null, subject: null, category: null, company: null,
-      manager: null, author: null, creationDate: null, revision: null,
-      startDate: '2026-03-01T00:00:00', statusDate: null, minutesPerDay: null,
-      minutesPerWeek: null, daysPerMonth: null, weekStartDay: null,
-      calendarUid: EVERY_DAY_WORKED.uid, themeHue: 214, uidHighWaterMark: 1000,
-      importSequence: 0, carry: {}, carryElements: [],
-    },
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    highestIssuedUid: 1000,
+    project: { startDate: '2026-03-01T00:00:00', calendarUid: EVERY_DAY_WORKED.uid },
     calendars: [EVERY_DAY_WORKED],
     tasks: [one],
-    resources: [],
-    assignments: [],
-    taskGroups: [
-      {
-        id: 'g1', parentId: null, name: 'g1', derivedFromTaskUid: null, order: 0,
-        treeState: 'auto', color: null, minHeightPx: null,
-      } as unknown as TaskGroup,
-    ],
-    taskGroupMembers: [{ taskUid: 1, taskGroupId: 'g1' }] as unknown as readonly TaskGroupMember[],
-    taskVisuals: [
-      { taskUid: 1, shapeKind, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null } as unknown as TaskVisual,
-    ],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+    taskGroups: [{ id: G1, name: 'g1', siblingIndex: 0 } as unknown as TaskGroup],
+  }) as unknown as ScheduleData
 
 const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const SELECTED: Selection = { items: [{ kind: 'task', uid: 1 }], isOrdered: true }
@@ -183,8 +144,18 @@ interface Drawn {
 }
 
 function drawn(shapeKind: string, fadeIn: Fade, fadeOut: Fade, options: { actual?: boolean; selected?: boolean } = {}): Drawn {
-  const schedule = scheduleOf(taskOf(fadeIn, fadeOut, options.actual === true), shapeKind)
-  const settings = settingsOf({ zoomX: 3, scrollDate: day(1), stackDirection: 'down' })
+  const schedule = scheduleOf(taskOf(fadeIn, fadeOut, options.actual === true, shapeKind))
+  const settings = settingsOf({
+    dayWidthPx: 3,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-03-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: G1,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+  })
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = options.selected === true ? SELECTED : emptySelection()

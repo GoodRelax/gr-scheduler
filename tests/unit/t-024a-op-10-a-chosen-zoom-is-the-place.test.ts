@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type {
   HumanInput,
   InputModifiers,
@@ -104,76 +104,44 @@ const stored = (day: string): string => `${day}T00:00:00`
 const TASK_GROUP_ONE = '3a000000-0000-4000-8000-000000000001'
 const TASK_GROUP_TWO = '3a000000-0000-4000-8000-000000000002'
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: over.uid,
     ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
 })
 
 // Summary: the fixture holds two task groups, two Tasks and no stored place, so OP-10 draws every first frame.
 function fixtureDocument(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
+  const settings = structuredClone(template.documentSettings)
+  // Why: no stored place: a scrollPosition left out is the automatic place (S-77, S-78).
+  delete settings.scrollPosition
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100 },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [
-        task({ uid: 1, name: 'One', start: stored('2026-04-06'), finish: stored('2026-04-24') }),
-        task({ uid: 2, name: 'Two', start: stored('2026-04-10'), finish: stored('2026-05-29') }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [group(TASK_GROUP_ONE, 0, 'One'), group(TASK_GROUP_TWO, 1, 'Two')],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: TASK_GROUP_ONE },
-        { taskUid: 2, taskGroupId: TASK_GROUP_TWO },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      scrollDate: null,
-      scrollTaskGroupId: null,
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    documentSettings: settings,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: structuredClone(template.scheduleData.project),
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [
+        task({ uid: 1, name: 'One', start: stored('2026-04-06'), finish: stored('2026-04-24') }, TASK_GROUP_ONE),
+        task({ uid: 2, name: 'Two', start: stored('2026-04-10'), finish: stored('2026-05-29') }, TASK_GROUP_TWO),
+      ],
+      taskGroups: [group(TASK_GROUP_ONE, 0, 'One'), group(TASK_GROUP_TWO, 1, 'Two')],
+    },
   }
   edit(draft)
   return draft as unknown as Document
@@ -248,6 +216,16 @@ interface Booted {
   place(): { readonly scrollDate: unknown; readonly scrollTaskGroupId: unknown }
 }
 
+// Why: the place is S-77 / S-78 of scrollPosition; an automatic or absent scrollPosition stores no day and no
+// task group, which these cases read as null (the person has not chosen a place).
+function placeOf(settings: DocumentSettings): { readonly scrollDate: unknown; readonly scrollTaskGroupId: unknown } {
+  const position = (settings as unknown as { readonly scrollPosition?: Record<string, unknown> }).scrollPosition
+  return {
+    scrollDate: position?.['leftEdgeDay'] ?? null,
+    scrollTaskGroupId: position?.['topEdgeTaskGroupId'] ?? null,
+  }
+}
+
 function boot(document: Document = fixtureDocument()): Booted {
   const pen = host()
   const loop = frameLoop(pen.surface as any, document, SCREEN, screenPane())
@@ -273,11 +251,7 @@ function boot(document: Document = fixtureDocument()): Booted {
     idle: (turns = 8) => pen.runAnimationFrames(turns),
     picture,
     place: () => {
-      const settings = settingsOf(loop.document()) as unknown as Record<string, unknown>
-      return {
-        scrollDate: settings['scrollDate'],
-        scrollTaskGroupId: settings['scrollTaskGroupId'],
-      }
+      return placeOf(settingsOf(loop.document()))
     },
   }
 }
@@ -314,9 +288,9 @@ describe('表 T-024a OP-10 -- the manuscript this file is driven by', () => {
   it('drives a document that is a document, with no place stored', () => {
     const document = fixtureDocument()
     expect(validateDocument(document).valid).toBe(true)
-    const settings = settingsOf(document) as unknown as Record<string, unknown>
-    expect(settings['scrollDate']).toBeNull()
-    expect(settings['scrollTaskGroupId']).toBeNull()
+    const settings = placeOf(settingsOf(document))
+    expect(settings.scrollDate).toBeNull()
+    expect(settings.scrollTaskGroupId).toBeNull()
   })
 })
 
@@ -342,16 +316,16 @@ describe('OP-10 (MUST) -- what a person chose becomes the place', () => {
   // step; OP-10 fixes only that the zoom is taken from the fit's zoom, so the step is a floor here.
   it('IC-15: a press of the vertical-axis zoom-in writes at least one S-53 step up from the fit zoom, and keeps it', () => {
     const one = boot()
-    const scene = one.loop.exportScene() as unknown as { settings: { zoomY: number } } | null
+    const scene = one.loop.exportScene() as unknown as { settings: { verticalZoom: { ratio: number } } } | null
     if (scene === null) throw new Error('the loop had no scene to export')
-    const fitted = scene.settings.zoomY
+    const fitted = scene.settings.verticalZoom.ratio
     one.send(ALT_PLUS)
-    const chosen = (settingsOf(one.loop.document()) as unknown as { zoomY: number }).zoomY
+    const chosen = (settingsOf(one.loop.document()) as unknown as { verticalZoom: { ratio: number } }).verticalZoom.ratio
     expect(chosen, 'FR-055 / OP-10 / ZE-6: the step is taken from the zoom the fit chose').toBeGreaterThanOrEqual(
       fitted * ZOOM_STEP * (1 - Number.EPSILON),
     )
     one.idle()
-    expect((settingsOf(one.loop.document()) as unknown as { zoomY: number }).zoomY, 'OP-10 (MUST NOT): no later frame redoes the fit').toBe(chosen)
+    expect((settingsOf(one.loop.document()) as unknown as { verticalZoom: { ratio: number } }).verticalZoom.ratio, 'OP-10 (MUST NOT): no later frame redoes the fit').toBe(chosen)
   })
 
   it('IC-10: the fit is still reachable, and moves the picture back after a zoom', () => {

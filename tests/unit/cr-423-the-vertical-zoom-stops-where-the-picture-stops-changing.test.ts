@@ -19,6 +19,10 @@ import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/fram
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { selfAndDescendants, stage as fakeBrowser, wiringOf, type FakeElement } from '../fixtures/fake-browser'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
+
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -92,7 +96,6 @@ const S_4 = settingIn('T-201', 'S-4', '既定値')
 const S_5 = settingIn('T-201', 'S-5', '既定値')
 const S_6 = settingIn('T-201', 'S-6', '既定値')
 const S_7 = settingIn('T-201', 'S-7', '既定値')
-const S_8 = settingIn('T-201', 'S-8', '既定値')
 const S_13 = settingIn('T-201', 'S-13', '既定値')
 const S_36 = settingIn('T-201', 'S-36', '既定値')
 const S_38 = settingIn('T-201', 'S-38', '既定値')
@@ -208,80 +211,63 @@ const OPENED_BY = (treeState: NonNullable<RowSpec['treeState']>): readonly RowSp
 const EXPANDED = OPENED_BY('expanded')
 const TEMPORARILY_EXPANDED = OPENED_BY('temporarilyExpanded')
 
+// Why: the alpha tree state of G spoke about G's children; the beta show mode speaks about each group itself
+// (MAPPING TaskGroup/treeState, JDG-3662/3663): expanded and temporarilyExpanded on G show each child of G.
+const showModeOf = (rows: readonly RowSpec[], row: RowSpec): 'shown' | undefined => {
+  const parent = rows.find((one) => one.id === row.parentId)
+  return parent?.treeState === 'expanded' || parent?.treeState === 'temporarilyExpanded' ? 'shown' : undefined
+}
+
 // Spec: ZE-1, FR-094, FR-018, FR-016
+// Why: the alpha zoomY is the beta verticalZoom.ratio; a beta ratio is at least 1, so an alpha zoomY below 1
+// (the group level of detail) is ratio 1 with the depth left to GRS (MAPPING zoomY, JDG-3293, JDG-3697).
 function documentOf(rows: readonly RowSpec[], zoomY: number): Document {
-  const task = (uid: number) => ({
+  const task = (uid: number, taskGroupId: string) => ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `Task${uid}`,
     start: '2026-04-01T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
+    grs: { style: blankTaskStyle(false), taskGroupId },
   })
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: rows.map((_one, index) => task(index + 1)),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState ?? 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: rows.map((one, index) => ({ taskUid: index + 1, taskGroupId: one.id })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      basePlanHeight: S_4,
-      actualOfPlan: S_5,
-      actualMin: S_6,
-      fontOfActual: S_7,
-      fontMin: S_8,
-      shapeHeightOf: { ...structuredClone(TEMPLATE.documentSettings.shapeHeightOf), rectangle: S_13 },
-      taskGroupTitleFont: S_36,
-      taskGroupTitleTopScale: S_38,
-      groupLevelOfDetailBase: S_87,
-      groupLevelOfDetailRatio: S_88,
-      pinnedTaskGroupIds: [],
-      displayScale: DEFAULT_DISPLAY_SCALE,
-      scrollDate: '2026-04-01',
-      scrollTaskGroupId: A,
-      zoomX: 1,
-      zoomY,
-      levelZeroTreeState: 'auto',
+      displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE,
+      verticalZoom: { ratio: Math.max(zoomY, 1) },
     },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: rows.map((one, index) => task(index + 1, one.id)),
+      taskGroups: rows.map((one, index) => {
+        const showMode = one.treeState === 'hidden' ? 'hidden' : showModeOf(rows, one)
+        return {
+          id: one.id,
+          name: `Row${index + 1}`,
+          ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+          siblingIndex: rows.filter((other, at) => at < index && other.parentId === one.parentId).length,
+          style: { color: { type: 'theme' } },
+          ...(showMode === undefined ? {} : { showMode }),
+        }
+      }),
+    },
   } as unknown as Document
 }
 
@@ -404,8 +390,9 @@ function bench(document: Document): Bench {
         .filter((one) => one.getAttribute('data-scale-message') !== null && isShown(one))
         .map((one) => one.textContent.trim()),
     notices: () => views[views.length - 1]?.notices.length ?? 0,
-    zoomX: () => loop.document().documentSettings.zoomX as number,
-    zoomY: () => loop.document().documentSettings.zoomY as number,
+    // Why: the alpha zoomX is the beta dayWidthPx over the S-75 day of zoomX 1 (JDG-3292).
+    zoomX: () => (loop.document().documentSettings?.dayWidthPx ?? DAY_WIDTH_AT_ZOOM_ONE) / DAY_WIDTH_AT_ZOOM_ONE,
+    zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
     drawnTaskGroups: () => (loop.current()?.layout.taskGroups ?? []).map((one) => one.taskGroupId),
   }
 }
@@ -556,10 +543,10 @@ describe('ZE-1 -- a document with no depth-2 task group the threshold drops', ()
 
   it('with no temporarilyExpanded task group, a shrink writes no tree value and an enlarge never does', () => {
     const plain = bench(documentOf(EXPANDED, 1.2))
-    const before = JSON.stringify(plain.loop.document().schedule.taskGroups)
+    const before = JSON.stringify(plain.loop.document().scheduleData.taskGroups)
     plain.send(SK_16C)
     plain.send(SK_16A)
-    expect(JSON.stringify(plain.loop.document().schedule.taskGroups), FR_018_ONLY_T_328).toBe(before)
+    expect(JSON.stringify(plain.loop.document().scheduleData.taskGroups), FR_018_ONLY_T_328).toBe(before)
     const opened = bench(documentOf(TEMPORARILY_EXPANDED, 0.8))
     opened.send(SK_16A)
     expect(treeStateOf(opened, B), FR_018_ONLY_T_328).toBe('temporarilyExpanded')
@@ -573,7 +560,7 @@ describe('ZE-1 -- a document with no depth-2 task group the threshold drops', ()
 })
 
 function treeStateOf(built: Bench, id: string): unknown {
-  return (built.loop.document().schedule.taskGroups as readonly { id: string; treeState?: unknown }[]).find((one) => one.id === id)?.treeState
+  return (built.loop.document().scheduleData.taskGroups ?? []).find((one) => one.id === id)?.showMode
 }
 
 // Spec: FR-016, ZE-3
@@ -643,6 +630,8 @@ describe('ZE-5 -- the end message', () => {
 })
 
 const nextStep = (scale: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + 1]!
+// Why: the S-234 steps are ratios now (RN-025); the display scale message names the step as a percent.
+const percentOf = (ratio: number): number => Math.round(ratio * 100)
 
 describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale message', () => {
   it('⭐ 消えるとき・続けて押したとき・通知との違いは同表の `SE-3`〜`SE-5` のとおりとし、表示の倍率を示すメッセージと同じ 1 つのメッセージとして扱うこと（MUST） -- a display scale press while the end message stands rewrites the one message', () => {
@@ -650,13 +639,13 @@ describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale messag
     built.send(SK_16C)
     expect(built.messages(), 'premise: the end message stands').toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])
     built.send(SK_22)
-    expect(built.messages(), ZE_5_ONE_MESSAGE).toEqual([`${nextStep(DEFAULT_DISPLAY_SCALE)}%`])
+    expect(built.messages(), ZE_5_ONE_MESSAGE).toEqual([`${percentOf(nextStep(DEFAULT_DISPLAY_SCALE))}%`])
   })
 
   it('an end press while the display scale message stands rewrites it to the end message', () => {
     const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
     built.send(SK_22)
-    expect(built.messages(), 'premise: the display scale message stands').toEqual([`${nextStep(DEFAULT_DISPLAY_SCALE)}%`])
+    expect(built.messages(), 'premise: the display scale message stands').toEqual([`${percentOf(nextStep(DEFAULT_DISPLAY_SCALE))}%`])
     built.send(SK_16C)
     expect(built.messages(), ZE_5_ONE_MESSAGE).toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])
   })

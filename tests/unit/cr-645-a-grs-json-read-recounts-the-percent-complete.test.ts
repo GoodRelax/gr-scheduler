@@ -12,7 +12,7 @@ import type { ChosenFileWrite, FileReading, FileStore } from '../../src/adapter/
 import type { InputModifiers, KeyInput, PointerInput, PointerPhase } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { blankTaskVisual, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -49,57 +49,41 @@ function statementOfFr012(): string {
 const stored = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T08:00:00`
 const storedEnd = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T17:00:00`
 
+const ROW = '5c000000-0000-4000-8000-000000000645'
+
+// Why: the beta Task (CR-851): an absent value is left out (no null), the style and the task group sit in grs.
 const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid,
   name: `T${uid}`,
   start: stored(5),
   finish: storedEnd(12),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  grs: { style: blankTaskStyle(false), taskGroupId: ROW },
   ...part,
 })
 
-const ROW = '5c000000-0000-4000-8000-000000000645'
-
 const documentObject = (tasks: readonly Record<string, unknown>[]): Record<string, any> => {
   const template = structuredClone(TEMPLATE)
+  // Why: the project has no status date (the alpha stage wrote it null); the scroll names no group of the template.
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: template.scheduleData.sourceFormat,
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
       tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: ROW, parentId: null, name: 'A', derivedFromTaskUid: null, order: 0, treeState: 'auto', color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: ROW })),
-      taskVisuals: tasks.map((one) => blankTaskVisual(one['uid'] as number)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: ROW, name: 'A', siblingIndex: 0, style: { color: { type: 'theme' } } }],
     },
-    documentSettings: template.documentSettings,
+    documentSettings: { ...template.documentSettings, scrollPosition: { type: 'automatic' } },
     documentStamp: template.documentStamp,
-    changeLog: [],
   }
 }
 
@@ -122,17 +106,17 @@ const disagreeingText = (): string =>
   JSON.stringify(documentObject([UNSTARTED_WRITTEN_70, RUNNING_WRITTEN_0, POINT_FINISHED_WRITTEN_30, AGREEING]))
 
 const taskOf = (document: Document, uid: number): Task => {
-  const found = document.schedule.tasks.find((one) => one.uid === uid)
+  const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`no Task ${uid}`)
   return found
 }
 
-const greatest = (): string => TEMPLATE['schemaVersion'] as string
+const greatest = (): string => TEMPLATE['schemaVersionUtc'] as string
 
 // Why: the document a test opens over; built from the bundled template so it is accepted as is.
 function currentDocument(): Document {
-  const parsed = structuredClone(TEMPLATE) as { schedule: { project: Record<string, unknown> } }
-  parsed.schedule.project['sourceFormat'] ??= 'grs'
+  const parsed = structuredClone(TEMPLATE) as { scheduleData: Record<string, unknown> }
+  parsed.scheduleData['sourceFormat'] ??= 'grs'
   const read = documentFromJson(jsonFromDocument((parsed) as never), greatest())
   if (!read.ok) throw new Error('the bundled template was refused')
   return read.document
@@ -191,8 +175,8 @@ describe('FR-012: documentFromJson recounts percentComplete from the dates', () 
   })
 
   it('VC-5: after the recount a positive value without actualStart is left nowhere', () => {
-    const standing = read.document.schedule.tasks.filter(
-      (one) => (one.percentComplete ?? 0) > 0 && one.actualStart === null,
+    const standing = (read.document.scheduleData.tasks ?? []).filter(
+      (one) => (one.percentComplete ?? 0) > 0 && one.actualStart === undefined,
     )
     expect(standing).toEqual([])
   })

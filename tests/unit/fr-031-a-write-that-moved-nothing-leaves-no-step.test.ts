@@ -76,11 +76,13 @@ const MB_FACTOR = (() => {
   return Number.parseInt(said[1] ?? '', 10) * Number.parseInt(said[2] ?? '', 10)
 })()
 
-// Spec: T-108, CM-9
-const CM_9 = bare(rowOf('T-108', 'CM-9').by['確定名'] ?? '')
+// Why: CM-9 setTaskName folded into editTask set name, and CM-67 setTaskGroupPanelWidthPx into
+// editDocumentSettings set taskGroupPanelWidthPx (CR-851, commands-map.md).
+// Spec: T-108, CM-105
+const CM_105 = bare(rowOf('T-108', 'CM-105').by['確定名'] ?? '')
 
-// Spec: T-108, CM-67
-const CM_67 = bare(rowOf('T-108', 'CM-67').by['確定名'] ?? '')
+// Spec: T-108, CM-111
+const CM_111 = bare(rowOf('T-108', 'CM-111').by['確定名'] ?? '')
 
 const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
@@ -100,11 +102,11 @@ const STARTED_JSON = JSON.stringify(START)
 // Spec: FR-031
 const STEP_BYTES = Buffer.byteLength(STARTED_JSON, 'utf8')
 
-const FIRST_TASK_UID = START.schedule.tasks[0]?.uid ?? 0
-const FIRST_TASK_NAME = START.schedule.tasks[0]?.name ?? ''
+const FIRST_TASK_UID = (START.scheduleData.tasks ?? [])[0]?.uid ?? 0
+const FIRST_TASK_NAME = (START.scheduleData.tasks ?? [])[0]?.name ?? ''
 
-// Spec: T-108, CM-67
-const HELD_TASK_GROUP_TITLE_WIDTH = START.documentSettings.taskGroupPanelWidthPx
+// Spec: T-108, CM-111
+const HELD_TASK_GROUP_TITLE_WIDTH = START.documentSettings?.taskGroupPanelWidthPx ?? 0
 
 // Spec: T-060, LY-5
 const SETTINGS_LIMITS: SettingsLimits = {
@@ -178,13 +180,13 @@ function bench(limits: HistoryLimits = REAL_LIMITS): Bench {
 // Why: no counter here -- each caller names its own value at the call site;
 // Why: a shared counter masked a same-value repeat as new in this file's sibling.
 const nameTask = (name: string): DocumentCommand =>
-  ({ kind: CM_9, taskUid: FIRST_TASK_UID, name }) as unknown as DocumentCommand
+  ({ type: CM_105, taskUid: FIRST_TASK_UID, set: { name } }) as unknown as DocumentCommand
 
 // Spec: FR-052
 const setTaskGroupPanelWidthPx = (taskGroupTitle: number): DocumentCommand =>
   ({
-    kind: CM_67,
-    taskGroupPanelWidthPx: taskGroupTitle,
+    type: CM_111,
+    set: { taskGroupPanelWidthPx: taskGroupTitle },
   }) as unknown as DocumentCommand
 
 describe('FR-031 -- 書き込みが文書の値を 1 つも変えなかったとき', () => {
@@ -239,7 +241,7 @@ describe('FR-031 / 表 T-027 -- 種類と、値が動いたかの、四つの組
     one.write(setTaskGroupPanelWidthPx(HELD_TASK_GROUP_TITLE_WIDTH + 30))
 
     expect(one.json(), 'the 対象外 command really did move a value').not.toBe(before)
-    expect(one.held.document.documentSettings.taskGroupPanelWidthPx).toBe(
+    expect(one.held.document.documentSettings?.taskGroupPanelWidthPx).toBe(
       HELD_TASK_GROUP_TITLE_WIDTH + 30,
     )
     expect(one.depth()).toBe(0)

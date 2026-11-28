@@ -10,7 +10,8 @@ import type { ScreenSurface, ScreenView } from '../../src/adapter/screen-rendere
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -100,12 +101,29 @@ interface Seed {
   readonly part?: Record<string, unknown>
 }
 
-function documentOf(seeds: readonly Seed[], settings: Record<string, unknown> = {}, schedule: Record<string, unknown> = {}) {
-  const rows = seeds.map((_one, index) => ({ id: `g${index + 1}`, parentId: null }))
-  const document = taskGroupDocument(rows, { isProgressMarkerVisible: false, ...settings }, schedule)
-  document.schedule.tasks = seeds.map((one, index) =>
-    taskOf(index + 1, { name: one.name, start: `${one.start}T08:00:00`, finish: `${one.finish}T17:00:00`, ...one.part }),
-  )
+// Why: a task group id is a UUID (AT-51), so the documents the codec reads below pass.
+const taskGroupIdOf = (index: number): string => `5c000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
+
+// Why: `canvas` holds the shown-element flags, which the beta keeps under scheduleCanvasElements (S-63, S-232).
+function documentOf(
+  seeds: readonly Seed[],
+  canvas: Record<string, unknown> = {},
+  settings: Record<string, unknown> = {},
+  schedule: Record<string, unknown> = {},
+) {
+  const rows = seeds.map((_one, index) => ({ id: taskGroupIdOf(index), parentId: null }))
+  const scheduleCanvasElements = { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false, ...canvas }
+  const document = taskGroupDocument(rows, { scheduleCanvasElements, ...settings }, schedule)
+  document.scheduleData.tasks = seeds.map((one, index) => {
+    const { grs, ...part } = one.part ?? {}
+    return taskOf(index + 1, {
+      name: one.name,
+      start: `${one.start}T08:00:00`,
+      finish: `${one.finish}T17:00:00`,
+      ...part,
+      grs: { taskGroupId: taskGroupIdOf(index), ...(grs as Record<string, unknown> | undefined) },
+    })
+  })
   return document
 }
 
@@ -160,10 +178,19 @@ describe('ND-5 (table T-251) -- the year beside the plan dates', () => {
   it('ND-5: 年を下 2 桁に縮めない -- 2005 is written 2005, not 05', () => {
     // Spec: ND-5
     const built = bench(
-      documentOf([{ name: 'Alpha', start: '2005-12-29', finish: '2006-01-05' }], {
-        isPlanDatesVisible: true,
-        scrollDate: '2005-12-01',
-      }),
+      documentOf(
+        [{ name: 'Alpha', start: '2005-12-29', finish: '2006-01-05' }],
+        { isPlanDatesVisible: true },
+        {
+          scrollPosition: {
+            type: 'fixed',
+            leftEdgeDay: '2005-12-01',
+            leftEdgeDayOffsetPercent: 0,
+            topEdgeTaskGroupId: taskGroupIdOf(0),
+            topEdgeTaskGroupOffsetPercent: 0,
+          },
+        },
+      ),
     )
     expect(labelOf(built.loop, 1)).toBe('Alpha 2005/12/29 - 2006/1/5')
   })
@@ -234,9 +261,10 @@ function delayMark(): DelayMark {
   // Why: a task that should have finished before the status date and has no actual start is late (PM-4).
   const document = documentOf(
     [{ name: 'Alpha', start: '2026-04-06', finish: '2026-04-24' }],
-    { isProgressMarkerVisible: true, themePreference: 'light' },
+    { isProgressStatusMarkVisible: true },
+    { themePreference: 'light' },
   )
-  document.schedule.project.statusDate = '2026-05-08'
+  document.scheduleData.project.statusDate = '2026-05-08T00:00:00'
   const built = bench(document)
   const marker = built.loop.current()?.geometry.tasks.find((one) => one.taskUid === 1)?.marker
   expect(marker?.symbol, 'premise: the late task carries PM-4').toBe('PM-4')
@@ -323,13 +351,14 @@ interface Ends {
   readonly fadeOutPx: number
 }
 
+// Why: an unset fade is an absent key (AT-40 / AT-41 are optional); the style is a chevron with the default paint.
 function chevronEnds(fadeInDays: number | null, fadeOutDays: number | null): Ends {
-  const document = documentOf([
-    { name: 'Alpha', start: '2026-04-06', finish: '2026-05-29', part: { fadeInDays, fadeOutDays } },
-  ])
-  document.schedule.taskVisuals = [
-    { taskUid: 1, shapeKind: 'chevron', milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null },
-  ]
+  const grs = {
+    style: { ...blankTaskStyle(false), taskShape: 'chevron' },
+    ...(fadeInDays === null ? {} : { startSlopeCalendarDays: fadeInDays }),
+    ...(fadeOutDays === null ? {} : { finishSlopeCalendarDays: fadeOutDays }),
+  }
+  const document = documentOf([{ name: 'Alpha', start: '2026-04-06', finish: '2026-05-29', part: { grs } }])
   const built = bench(document)
   const plan = built.loop.current()?.geometry.tasks.find((one) => one.taskUid === 1)?.plan as
     | { form: string; points: readonly { x: number; y: number }[] }
@@ -390,13 +419,15 @@ describe('S-63 -- isProgressMarkerVisible defaults to true', () => {
     // Spec: S-63
     const row = verticalIn('T-202', 'S-63')
     const key = bare(row.by['キー'] ?? '')
-    expect(key).toBe('isProgressMarkerVisible')
+    expect(key).toBe('scheduleCanvasElements.isProgressStatusMarkVisible')
     expect(bare(row.by['既定'] ?? '')).toBe('true')
     expect((SETTINGS_DEFAULTS as unknown as Record<string, unknown>)[key]).toBe(true)
     const template = JSON.parse(
       readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
     ) as { documentSettings: Record<string, unknown> }
-    expect(template.documentSettings[key]).toBe(true)
+    // Why: the key is a dotted path into the nested documentSettings (S-63 under scheduleCanvasElements).
+    const held = key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], template.documentSettings)
+    expect(held).toBe(true)
   })
 })
 
@@ -412,17 +443,12 @@ const RETIRED: readonly { readonly entity: string; readonly column: string }[] =
 
 function oldDocumentText(): string {
   const document = documentOf([{ name: 'Alpha', start: '2026-04-06', finish: '2026-04-24' }])
-  const visual: Record<string, unknown> = {
-    taskUid: 1,
-    shapeKind: 'rectangle',
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }
+  // Why: the beta keeps a task's style in grs.style (RN-008), so the retired columns of TaskVisual stand there.
+  const visual: Record<string, unknown> = { ...blankTaskStyle(false) }
   // Why: the two values a saved document used to carry; any value is dropped before the schema runs.
   for (const one of RETIRED) visual[one.column] = one.column === 'nameAnchor' ? 'middleRight' : 'start'
-  document.schedule.taskVisuals = [visual]
+  const task = document.scheduleData.tasks[0]
+  document.scheduleData.tasks = [{ ...task, grs: { ...task.grs, style: visual } }]
   return JSON.stringify(document)
 }
 
@@ -444,7 +470,7 @@ describe('T-297 -- retired columns are dropped when read', () => {
     for (const one of RETIRED) {
       expect(decoded.unreadColumns.join(' '), `${T_297_SILENT}: ${one.column}`).not.toContain(one.column)
     }
-    const visual = decoded.document.schedule.taskVisuals[0] as unknown as Record<string, unknown>
+    const visual = decoded.document.scheduleData.tasks?.[0]?.grs.style as unknown as Record<string, unknown>
     for (const one of RETIRED) expect(Object.keys(visual)).not.toContain(one.column)
   })
 

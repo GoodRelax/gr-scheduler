@@ -98,7 +98,7 @@ describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 
     expect(found).toEqual([])
   })
 
-  it('applyCommands: request.commands.items is an object that requires kind, and kind is an enum of the T-108 names in table order', () => {
+  it('applyCommands: request.commands.items is an object that requires type, and type is an enum of the T-108 names in table order', () => {
     const applyCommands = tools.find((tool) => tool.name === 'applyCommands')
     const properties = applyCommands?.inputSchema['properties'] as Json | undefined
     const request = properties?.['request'] as Json | undefined
@@ -106,14 +106,15 @@ describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 
     expect(commands?.['type']).toBe('array')
     const items = commands?.['items'] as Json | undefined
     expect(items?.['type']).toBe('object')
-    expect(items?.['required']).toEqual(['kind'])
-    const kind = (items?.['properties'] as Json | undefined)?.['kind'] as Json | undefined
+    expect(items?.['required']).toEqual(['type'])
+    const kind = (items?.['properties'] as Json | undefined)?.['type'] as Json | undefined
     expect(kind?.['enum']).toEqual(commandNamesOfT108())
   })
 
   it('the T-108 name list that the test reads is long enough to mean something and has no repeat', () => {
     const names = commandNamesOfT108()
-    expect(names.length).toBeGreaterThan(50)
+    // Why: CR-851 folded the 93 alpha commands into the beta edit commands (JDG-3267), so the bound is under the beta count.
+    expect(names.length).toBeGreaterThan(40)
     expect(new Set(names).size).toBe(names.length)
   })
 
@@ -129,12 +130,16 @@ describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 
 describe('CR-796 s2 -- grs-commands.schema.json, the printed shape of every command (table T-108)', () => {
   const path = join(SPEC, '_source', 'grs-commands.schema.json')
 
+  // Why: CR-851 -- the beta values discriminate by `type` too (a Color, a scroll place), so a command branch is a
+  // member of the top-level oneOf (its $ref into $defs) whose properties.type is a const.
   const branchesOf = (node: unknown): Json[] => {
-    if (Array.isArray(node)) return node.flatMap(branchesOf)
     if (!isObject(node)) return []
-    const kind = (node['properties'] as Json | undefined)?.['kind']
-    const here = isObject(kind) && typeof kind['const'] === 'string' ? [node] : []
-    return [...here, ...Object.values(node).flatMap(branchesOf)]
+    const defs = (node['$defs'] ?? {}) as Json
+    return ((node['oneOf'] ?? []) as Json[]).flatMap((member) => {
+      const branch = defs[String(member['$ref'] ?? '').replace('#/$defs/', '')]
+      const kind = isObject(branch) ? (branch['properties'] as Json | undefined)?.['type'] : undefined
+      return isObject(branch) && isObject(kind) && typeof kind['const'] === 'string' ? [branch] : []
+    })
   }
 
   it('the file exists under docs/spec/_source and parses as a JSON object', () => {
@@ -142,9 +147,9 @@ describe('CR-796 s2 -- grs-commands.schema.json, the printed shape of every comm
     expect(isObject(parsed)).toBe(true)
   })
 
-  it('it has one branch per T-108 command, each with properties.kind.const equal to the confirmed name', () => {
+  it('it has one branch per T-108 command, each with properties.type.const equal to the confirmed name', () => {
     const consts = branchesOf(JSON.parse(readRepoFile(path, 'utf8'))).map(
-      (branch) => ((branch['properties'] as Json)['kind'] as Json)['const'],
+      (branch) => ((branch['properties'] as Json)['type'] as Json)['const'],
     )
     expect([...consts].sort()).toEqual([...commandNamesOfT108()].sort())
   })
@@ -264,12 +269,11 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Panel schedule filt
       document: {
         ...structuredClone(template),
         documentStamp: {
-          scheduleUpdatedAt: '2026-10-18T10:00:00Z',
+          scheduleDataUpdatedAt: '2026-10-18T10:00:00Z',
+          documentUpdatedAt: '2026-10-18T10:00:00Z',
           fileSavedAt: '2026-10-18T10:00:00Z',
-          lastEditedBy: 'a person at the keyboard',
-          settingsUpdatedAt: '2026-10-18T10:00:00Z',
+          lastEditedBy: { type: 'user', name: 'a person at the keyboard' },
         },
-        changeLog: [],
       } as unknown as Document,
       history: { done: [], undone: [] } as EditHistory<ChangeStep>,
     }
@@ -305,37 +309,39 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Panel schedule filt
       shownTasks: undefined,
       appShell: undefined,
       writerName: 'agent under test',
-      schemaVersion: String((template as unknown as Json)['schemaVersion']),
+      schemaVersion: String((template as unknown as Json)['schemaVersionUtc']),
     }
     return { wiring, read: () => state.document }
   }
 
+  // Why: CR-851 -- an absent window or value is the default (JDG-3309): the filter is off and nothing is checked.
   const searchPanelOf = (document: Document): Json =>
-    (((document as unknown as Json)['documentSettings'] as Json)['tableViews'] as Json)['searchPanel'] as Json
+    ((((document as unknown as Json)['documentSettings'] as Json | undefined)?.['tableWindows'] as Json | undefined)?.['searchWindow'] ?? {}) as Json
+  const isFilterOnIn = (document: Document): unknown => searchPanelOf(document)['isScheduleFilteredByChecks'] ?? false
 
   it('a non-empty list puts the filter on, then an empty list takes it off and keeps the display column', async () => {
     const { wiring, read } = build()
     const api = agentApiMembers(wiring)
-    expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(false)
+    expect(isFilterOnIn(read())).toBe(false)
 
     const on = (await api.showOnlyTasks([1, 2])) as unknown as Json
     expect(on['isAccepted'], JSON.stringify(on)).toBe(true)
-    expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(true)
+    expect(isFilterOnIn(read())).toBe(true)
     // Why: CR-798 -- the saved list is the checked tasks, so the named tasks are the ones held checked.
-    const checkedWhileOn = searchPanelOf(read())['shownTaskUids']
+    const checkedWhileOn = searchPanelOf(read())['checkedTaskUids']
     expect(checkedWhileOn).toEqual([1, 2])
 
     const off = (await api.showOnlyTasks([])) as unknown as Json
     expect(off['isAccepted'], JSON.stringify(off)).toBe(true)
-    expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(false)
-    expect(searchPanelOf(read())['shownTaskUids']).toEqual(checkedWhileOn)
+    expect(isFilterOnIn(read())).toBe(false)
+    expect(searchPanelOf(read())['checkedTaskUids']).toEqual(checkedWhileOn)
   })
 
   it('an empty list on a filter that is already off leaves it off', async () => {
     const { wiring, read } = build()
     const api = agentApiMembers(wiring)
     await api.showOnlyTasks([])
-    expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(false)
+    expect(isFilterOnIn(read())).toBe(false)
   })
 })
 

@@ -10,7 +10,7 @@ import {
   nextSearchPanelTextSizeStep,
   searchPanelFromSession,
 } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   focusSearchWordIn,
@@ -124,11 +124,12 @@ const DEFAULT_RATIO = { width: ratioOf('S-421'), height: ratioOf('S-422') }
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
-const TOP = 'task-group-top'
-const INNER = 'task-group-inner'
+// Why: the beta schema spells a task group id as a UUID.
+const TOP = '00000000-0000-4000-8000-0000000000a1'
+const INNER = '00000000-0000-4000-8000-0000000000a2'
 const TOP_NAME = 'Program'
 const INNER_NAME = 'Steering'
 const NAMED_UID = 101
@@ -138,48 +139,51 @@ const FIRST_ASSIGNEE = 'Aki Yamashita'
 const SECOND_ASSIGNEE = 'Naoko Ito'
 const COMMENT_LINES = ['first line', 'second line'] as const
 
-const task = (uid: number, name: string, start: string, finish: string): Loose => ({
-  ...firstOf('tasks'),
+// Why: CR-851 writes an absent value by leaving the key out, where alpha wrote null.
+const {
+  parentTaskUid: _parentTaskUid,
+  actualStart: _actualStart,
+  stop: _stop,
+  actualFinish: _actualFinish,
+  resume: _resume,
+  resumeValid: _resumeValid,
+  percentComplete: _percentComplete,
+  predecessorLinks: _predecessorLinks,
+  ...TEMPLATE_TASK
+} = firstOf('tasks')
+
+const task = (uid: number, name: string, start: string, finish: string, taskGroupId: string): Loose => ({
+  ...TEMPLATE_TASK,
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid,
   name,
   start,
   finish,
   milestone: false,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  dependencies: [],
+  grs: { ...(TEMPLATE_TASK['grs'] as Loose), taskGroupId },
 })
 
+// Why: alpha treeState 'expanded' on each row converts to its children shown (MAPPING.md, TaskGroup/treeState).
+const { showMode: _showMode, representativeTaskUid: _representative, ...TEMPLATE_GROUP } = firstOf('taskGroups')
 const row = (id: string, parentId: string | null, label: string): Loose => ({
-  ...firstOf('taskGroups'),
+  ...TEMPLATE_GROUP,
   id,
-  parentId,
-  order: 0,
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId, showMode: 'shown' }),
+  siblingIndex: 0,
   name: label,
-  derivedFromTaskUid: null,
-  treeState: 'expanded',
 })
 
 // Why: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make these tasks
 // late, so the fixture has no status date and SQ-5 writes a T-019a state (the CR-760 file holds the late ones).
+const { statusDate: _statusDate, ...PROJECT } = TEMPLATE.scheduleData['project'] as Loose
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
-  project: { ...(TEMPLATE.schedule['project'] as Loose), statusDate: null },
+  ...TEMPLATE.scheduleData,
+  project: PROJECT,
   tasks: [
-    task(NAMED_UID, NAMED, '2026-01-01T00:00:00', '2026-01-09T00:00:00'),
-    task(NAMELESS_UID, '', '2026-02-01T00:00:00', '2026-02-03T00:00:00'),
+    task(NAMED_UID, NAMED, '2026-01-01T00:00:00', '2026-01-09T00:00:00', INNER),
+    task(NAMELESS_UID, '', '2026-02-01T00:00:00', '2026-02-03T00:00:00', TOP),
   ],
   taskGroups: [row(TOP, null, TOP_NAME), row(INNER, TOP, INNER_NAME)],
-  taskGroupMembers: [
-    { taskUid: NAMED_UID, taskGroupId: INNER },
-    { taskUid: NAMELESS_UID, taskGroupId: TOP },
-  ],
   resources: [
     { ...firstOf('resources'), uid: 301, name: FIRST_ASSIGNEE },
     { ...firstOf('resources'), uid: 302, name: SECOND_ASSIGNEE },
@@ -189,25 +193,22 @@ const SCHEDULE = {
     { ...firstOf('assignments'), uid: 402, taskUid: NAMED_UID, resourceUid: 302 },
   ],
   commentBoxes: [
+    // Why: alpha null style columns convert to these values (tools/grs-json-converter/MAPPING.md, CommentBox rows).
     {
-      id: 'c-1',
-      leaderShapeKind: null,
+      id: '00000000-0000-4000-8000-0000000000c1',
       text: COMMENT_LINES.join('\n'),
-      anchorDate: '2026-05-02T00:00:00',
-      anchorTaskGroupId: INNER,
-      bodyOffsetPx: null,
-      strokeColor: null,
-      strokeWidthPx: null,
-      fillColor: null,
-      fillTransparencyPercent: null,
-      textColor: null,
+      style: {
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, widthPx: 1 },
+        font: { color: { type: 'theme' }, sizePx: 10 },
+      },
+      leaderTarget: { type: 'freePoint', dateTime: '2026-05-02T00:00:00', taskGroupId: INNER, taskGroupTopOffsetPercent: 50 },
+      bodyOffsetPx: { dx: 0, dy: 0 },
     },
   ],
-  taskVisuals: [],
   highlightBoxes: [],
-  taskOrigins: [],
   baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -222,7 +223,8 @@ function sessionIn(language: DisplayLanguage, ...events: readonly string[]): Scr
   } as unknown as ScreenSession
 }
 
-const EMPTY_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+// Why: a table window with nothing checked, filtered or sorted writes no key (CR-851: no empty arrays).
+const EMPTY_VIEW: TableView = NO_ROW_CHECKED
 
 function viewOf(session: ScreenSession, panel: Partial<SearchPanelSession> = {}): SearchPanelView {
   const view = searchPanelFromSession(session, { ...emptySearchPanelSession, ...panel }, EMPTY_VIEW, SCHEDULE, CANVAS)

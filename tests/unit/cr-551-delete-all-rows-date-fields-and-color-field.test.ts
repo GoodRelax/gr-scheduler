@@ -18,7 +18,8 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { NO_MODS, pointerOf, taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { blankTaskStyle, type Color, type TaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { NO_MODS, pointerOf, taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -165,18 +166,50 @@ interface TaskGroupSeed {
   readonly parentId: string | null
 }
 
-function documentWith(rows: readonly TaskGroupSeed[], names: readonly string[], visual: Record<string, unknown> | null = null) {
-  const document = taskGroupDocument(rows, { isProgressMarkerVisible: false })
-  document.schedule.tasks = rows.map((_one, index) =>
-    taskOf(index + 1, { name: names[index] ?? null, start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }),
+// Why: the beta color is an object (R7, JDG-3310): a palette name, a custom pair of sides, or the theme;
+// transparent is no paint at all, written here as 'none'.
+type LookColor = Color | 'none'
+interface Look {
+  readonly fill?: LookColor
+  readonly stroke?: LookColor
+}
+const palette = (name: string): Color => ({ type: 'palette', name }) as Color
+const custom = (light: string | null, dark: string | null = null): Color => ({
+  type: 'custom',
+  ...(light === null ? {} : { light: { hexColor: light } }),
+  ...(dark === null ? {} : { dark: { hexColor: dark } }),
+})
+
+// Why: a part named 'none' is left out; a color replaces the color of the blank part and keeps its other values.
+function styleWith(look: Look | null): TaskStyle {
+  const blank = blankTaskStyle(false)
+  if (look === null) return blank
+  const { fill, stroke, ...rest } = blank
+  const fillPart = look.fill === 'none' ? {} : { fill: look.fill === undefined ? fill : { ...fill, color: look.fill } }
+  const strokePart =
+    look.stroke === 'none' ? {} : { stroke: look.stroke === undefined ? stroke : { widthPx: 1, ...stroke, color: look.stroke } }
+  return { ...rest, ...fillPart, ...strokePart } as TaskStyle
+}
+
+// Why: the beta keeps the mark flag among the schedule canvas elements (RN-052); the others stay as the template has them.
+function documentWith(rows: readonly TaskGroupSeed[], names: readonly string[], look: Look | null = null) {
+  const document = taskGroupDocument(rows, {
+    scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
+  })
+  document.scheduleData.tasks = rows.map((one, index) =>
+    taskOf(index + 1, {
+      ...(names[index] === undefined ? {} : { name: names[index] }),
+      start: '2026-04-06T08:00:00',
+      finish: '2026-04-30T17:00:00',
+      grs: { style: index === 0 ? styleWith(look) : blankTaskStyle(false), taskGroupId: one.id },
+    }),
   )
-  if (visual !== null) {
-    document.schedule.taskVisuals = [
-      { taskUid: 1, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null, ...visual },
-    ]
-  }
   return document
 }
+
+// Why: the style of task 1, the one the panel shows.
+const styleOfTaskOne = (built: Bench): TaskStyle | undefined =>
+  (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === 1)?.grs.style
 
 // Spec: MK-13
 function panelOnTask(document: Record<string, unknown>): Bench {
@@ -254,26 +287,26 @@ describe('HF-20 / CD-6 / QN-10 -- the head deletes every task group', () => {
     const built = bench(documentWith(TASK_GROUPS, NAMES))
     built.press('Task Group Panel', 'IC-106')
     built.key(YES)
-    const schedule = built.loop.document().schedule
-    expect(schedule.tasks).toEqual([])
-    expect(schedule.taskGroups.length, CD_6_ONE_TASK_GROUP).toBe(1)
-    expect(schedule.taskGroups[0]?.parentId, 'the made task group is at depth L1').toBeNull()
+    const schedule = built.loop.document().scheduleData
+    expect(schedule.tasks, 'no task is left, so the list is not written (JDG-3309)').toBeUndefined()
+    expect(schedule.taskGroups?.length, CD_6_ONE_TASK_GROUP).toBe(1)
+    expect(schedule.taskGroups?.[0]?.parentTaskGroupId, 'the made task group is at depth L1').toBeUndefined()
     for (const id of TASK_GROUPS.map((one) => one.id)) {
-      expect(schedule.taskGroups.map((one) => one.id)).not.toContain(id)
+      expect((schedule.taskGroups ?? []).map((one) => one.id)).not.toContain(id)
     }
   })
 
   it('CD-6: 取り消し 1 回で戻る -- one undo brings every task group and task back', () => {
     // Spec: CD-6, SK-6
     const built = bench(documentWith(TASK_GROUPS, NAMES))
-    const before = built.loop.document().schedule
+    const before = built.loop.document().scheduleData
     built.press('Task Group Panel', 'IC-106')
     built.key(YES)
-    expect(built.loop.document().schedule.tasks, 'premise: the answer deleted every task').toEqual([])
+    expect(built.loop.document().scheduleData.tasks, 'premise: the answer deleted every task').toBeUndefined()
     built.press('App Header', 'IC-5')
-    const after = built.loop.document().schedule
-    expect(after.tasks.map((one) => one.name)).toEqual(before.tasks.map((one) => one.name))
-    expect(after.taskGroups.map((one) => one.id)).toEqual(before.taskGroups.map((one) => one.id))
+    const after = built.loop.document().scheduleData
+    expect((after.tasks ?? []).map((one) => one.name)).toEqual((before.tasks ?? []).map((one) => one.name))
+    expect((after.taskGroups ?? []).map((one) => one.id)).toEqual((before.taskGroups ?? []).map((one) => one.id))
   })
 })
 
@@ -330,7 +363,7 @@ describe('FR-006 -- the date fields', () => {
     it(`FR-006 E-28: ${key} while editing a date field empties it (欄の字をすべて消して空にする)`, () => {
       // Spec: FR-006
       const document = documentWith([{ id: 'g1', parentId: null }], ['Alpha'])
-      document.schedule.tasks[0] = { ...document.schedule.tasks[0], deadline: '2026-05-08T17:00:00' }
+      document.scheduleData.tasks[0] = { ...document.scheduleData.tasks[0], deadline: '2026-05-08T17:00:00' }
       const built = panelOnTask(document)
       const entry = pressInDate(built, 'PR-10', 'deadline', key, '2026-05-08')
       expect(entry.value).toBe('')
@@ -340,22 +373,22 @@ describe('FR-006 -- the date fields', () => {
   it('FR-006 E-41: それ以外の日付の欄なら null を書く -- deadline is written null', () => {
     // Spec: FR-006, T-016, PR-10
     const document = documentWith([{ id: 'g1', parentId: null }], ['Alpha'])
-    document.schedule.tasks[0] = { ...document.schedule.tasks[0], deadline: '2026-05-08T17:00:00' }
+    document.scheduleData.tasks[0] = { ...document.scheduleData.tasks[0], deadline: '2026-05-08T17:00:00' }
     const built = panelOnTask(document)
     pressInDate(built, 'PR-10', 'deadline', 'Delete', '2026-05-08')
     built.frame()
-    expect(built.loop.document().schedule.tasks[0]?.deadline).toBeNull()
+    expect(built.loop.document().scheduleData.tasks?.[0]?.deadline, 'an emptied column is left out (JDG-3309)').toBeUndefined()
   })
 
   for (const [column, row] of [['start', 'PR-3'], ['finish', 'PR-47']] as const) {
     it(`FR-006 E-41: ${column} の欄 (${row}) なら何も書かずに欄を元の値へ戻す`, () => {
       // Spec: FR-006, T-016, PR-3, PR-47
       const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
-      const before = built.loop.document().schedule.tasks[0]?.[column]
+      const before = built.loop.document().scheduleData.tasks?.[0]?.[column]
       const shownBefore = built.view().propertiesPanel?.fields.find((one) => one.row === row)?.text
       pressInDate(built, row, column, 'Delete', String(before).slice(0, 10))
       built.frame()
-      expect(built.loop.document().schedule.tasks[0]?.[column], '何も書かずに').toBe(before)
+      expect(built.loop.document().scheduleData.tasks?.[0]?.[column], '何も書かずに').toBe(before)
       expect(built.view().propertiesPanel?.fields.find((one) => one.row === row)?.text, '欄を元の値へ戻す').toBe(shownBefore)
     })
   }
@@ -518,7 +551,7 @@ describe('CV-9 -- the color field', () => {
   })
 
   it(`${CV_9_TWO_ROWS} -- the line holds the name, then the grid; no sides line is drawn`, () => {
-    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { fillColor: '#aabbcc/' }))
+    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { fill: custom('#aabbcc') }))
     const field = inField(built, TASK_FILL)[0] as FakeElement
     const name = built.view().propertiesPanel?.fields.find((one) => one.row === TASK_FILL)?.name ?? ''
     expect(field.children[0]?.textContent, 'the name is the first thing on the line').toBe(name)
@@ -562,9 +595,9 @@ describe('CV-9 -- the color field', () => {
 
   for (const [what, visual, row, chosen] of [
     ['null', null, TASK_FILL, 'theme'],
-    ['a palette name', { strokeColor: 'red' }, TASK_LINE, 'red'],
-    ['transparent', { fillColor: TRANSPARENT }, TASK_FILL, TRANSPARENT],
-    ['a custom color', { fillColor: '#aabbcc/#112233' }, TASK_FILL, 'custom'],
+    ['a palette name', { stroke: palette('red') }, TASK_LINE, 'red'],
+    ['transparent', { fill: 'none' }, TASK_FILL, TRANSPARENT],
+    ['a custom color', { fill: custom('#aabbcc', '#112233') }, TASK_FILL, 'custom'],
   ] as const) {
     it(`${CV_9_CHOSEN} -- a value of ${what} outlines the ${chosen} cell alone (S-530, S-531)`, () => {
       // Spec: CV-9, S-530, S-531
@@ -578,27 +611,27 @@ describe('CV-9 -- the color field', () => {
   }
 
   it('CV-9 control: pressing a named swatch in this harness writes that name (CV-1)', () => {
-    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { strokeColor: 'red' }))
+    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { stroke: palette('red') }))
     pressEntry(built, entranceOf(built, TASK_LINE, 'blue'))
     built.frame()
-    expect(built.loop.document().schedule.taskVisuals.find((one) => one.taskUid === 1)?.strokeColor).toBe('blue')
+    expect(styleOfTaskOne(built)?.stroke?.color).toEqual(palette('blue'))
   })
 
+  // Why: the alpha theme follower was null; the beta writes it as the theme color (R7).
   for (const [name, column, row, value] of [
-    ['a custom color', 'fillColor', TASK_FILL, '#aabbcc/#112233'],
-    ['a palette name', 'strokeColor', TASK_LINE, 'red'],
+    ['a custom color', 'fill', TASK_FILL, custom('#aabbcc', '#112233')],
+    ['a palette name', 'stroke', TASK_LINE, palette('red')],
   ] as const) {
     it(`CV-9 / CV-5 E-44: 押したらその欄の色をテーマ追随（null）へ戻す -- ${name} on ${column}, undone in one step`, () => {
       // Spec: CV-9, CV-5, SK-6
       const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { [column]: value }))
-      const visual = (): Record<string, unknown> =>
-        (built.loop.document().schedule.taskVisuals.find((one) => one.taskUid === 1) ?? {}) as Record<string, unknown>
-      expect(visual()[column], 'premise: the color is set').toBe(value)
+      const colorNow = (): Color | undefined => styleOfTaskOne(built)?.[column]?.color
+      expect(colorNow(), 'premise: the color is set').toEqual(value)
       pressEntry(built, entranceOf(built, row, 'theme'))
       built.frame()
-      expect(visual()[column] ?? null, CV_9_THEME).toBeNull()
+      expect(colorNow(), CV_9_THEME).toEqual({ type: 'theme' })
       built.press('App Header', 'IC-5')
-      expect(visual()[column], 'one undo brings the color back').toBe(value)
+      expect(colorNow(), 'one undo brings the color back').toEqual(value)
     })
   }
 
@@ -627,17 +660,20 @@ describe('CV-9 -- the color field', () => {
 
   it(`${CV_9_CUSTOM_VALUE} -- the light value, in upper-case hex, painted and named on the custom entrance`, () => {
     // Spec: CV-9, CV-2, CV-3
-    for (const stored of ['#aabbcc/#112233', '#aabbcc/']) {
-      const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { fillColor: stored }))
-      const custom = entranceOf(built, TASK_FILL, 'custom')
-      expect(tipOf(custom), stored).toBe(wordOf('customValue').replace('{value}', '#AABBCC'))
-      expect((styleMap(custom).get('background') ?? '').toLowerCase(), stored).toContain('#aabbcc')
+    for (const [what, stored] of [
+      ['#aabbcc/#112233', custom('#aabbcc', '#112233')],
+      ['#aabbcc/', custom('#aabbcc')],
+    ] as const) {
+      const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { fill: stored }))
+      const entrance = entranceOf(built, TASK_FILL, 'custom')
+      expect(tipOf(entrance), what).toBe(wordOf('customValue').replace('{value}', '#AABBCC'))
+      expect((styleMap(entrance).get('background') ?? '').toLowerCase(), what).toContain('#aabbcc')
     }
   })
 
   it('CV-9: a name swatch is named by its word, as a tooltip', () => {
     // Spec: CV-9, IN-3
-    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { strokeColor: 'red' }))
+    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { stroke: palette('red') }))
     expect(tipOf(entranceOf(built, TASK_LINE, 'red'))).toBe(colorWord('red'))
   })
 

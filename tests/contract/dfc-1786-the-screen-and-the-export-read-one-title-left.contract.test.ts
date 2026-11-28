@@ -87,14 +87,14 @@ const SETTINGS = ((): DocumentSettings => {
   const heads = new Set(Object.keys(SETTINGS_DEFAULTS).map((key) => key.split('.')[0] as string))
   const built: Record<string, unknown> = {}
   for (const head of heads) built[head] = settingDefaultOf(head)
-  built['displayScale'] = DEFAULT_DISPLAY_SCALE
+  built['displayScaleRatio'] = DEFAULT_DISPLAY_SCALE
   return built as unknown as DocumentSettings
 })()
 
 // Why: the items are built the way the application builds them from a document, not written out by hand.
 function builtItems(): AppHeaderItems {
   const document = templateDocument()
-  const schedule = { ...document.schedule, project: { ...document.schedule.project, title: TITLE } }
+  const schedule = { ...document.scheduleData, project: { ...document.scheduleData.project, title: TITLE } }
   return appHeaderItemsFromDocument(schedule, SETTINGS, SESSION, READINGS)
 }
 

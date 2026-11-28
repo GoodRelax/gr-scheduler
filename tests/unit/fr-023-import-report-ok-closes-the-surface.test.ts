@@ -25,7 +25,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
@@ -80,46 +80,15 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 
-const scheduleOf = (): Schedule =>
+// Why: the beta ScheduleData (CR-851): every null of the alpha rows is an absent key, and no empty list is written;
+// importSequence 0 is mspdiImportCount 0 and the hue (214, blue) lives in the settings.
+const scheduleOf = (): ScheduleData =>
   ({
-    project: {
-      id: null,
-      name: null,
-      title: null,
-      subject: null,
-      category: null,
-      company: null,
-      manager: null,
-      author: null,
-      creationDate: null,
-      revision: null,
-      startDate: null,
-      statusDate: null,
-      minutesPerDay: null,
-      minutesPerWeek: null,
-      daysPerMonth: null,
-      weekStartDay: null,
-      calendarUid: null,
-      defaultStartTime: null,
-      defaultFinishTime: null,
-      themeHue: 214,
-      uidHighWaterMark: 0,
-      importSequence: 0,
-      carry: {},
-      carryElements: [],
-    },
-    calendars: [],
-    tasks: [],
-    resources: [],
-    assignments: [],
-    taskGroups: [],
-    taskGroupMembers: [],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    mspdiImportCount: 0,
+    highestIssuedUid: 0,
+    project: {},
+  }) as unknown as ScheduleData
 
 const SCHEDULE = scheduleOf()
 
@@ -146,15 +115,14 @@ const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 
 const DOCUMENT: Document = {
-  schemaVersion: '2026-01-01',
-  schedule: SCHEDULE,
+  schemaVersionUtc: '2026-01-01T00:00:00Z',
+  scheduleData: SCHEDULE,
   documentSettings: SETTINGS,
   documentStamp: {
-    scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-    lastEditedBy: 'test',
-    settingsUpdatedAt: '2026-01-01T00:00:00Z',
+    scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+    lastEditedBy: { type: 'agent', name: 'test' },
+    documentUpdatedAt: '2026-01-01T00:00:00Z',
   },
-  changeLog: [],
 } as unknown as Document
 
 // Spec: FR-023, AT-27

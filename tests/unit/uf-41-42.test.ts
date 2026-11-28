@@ -671,13 +671,13 @@ describe('FR-028 / AG-8 -- failures come back as values, and nothing throws', ()
       const fault: FileStoreFault = { reason, what: `store: ${reason}` }
       await expect(
         openDocumentFile(storeThat({ reading: { ok: false, fault } }).store, 'chooser'),
-      ).resolves.toHaveProperty('isAccepted', false)
+      ).resolves.toHaveProperty('ok', false)
       await expect(
         saveDocumentFile(
           storeThat({ overwrite: { ok: false, fault } }).store,
           overwriteRequest('IO-2', { text: 'A' }),
         ),
-      ).resolves.toHaveProperty('isAccepted', false)
+      ).resolves.toHaveProperty('ok', false)
     }
     for (const row of NOT_UTF8) {
       await expect(
@@ -685,12 +685,12 @@ describe('FR-028 / AG-8 -- failures come back as values, and nothing throws', ()
           storeThat({ reading: readingOf(bytesOf(row.bytes), 'a') }).store,
           'chooser',
         ),
-      ).resolves.toHaveProperty('isAccepted', false)
+      ).resolves.toHaveProperty('ok', false)
     }
     for (const row of T_024_FILE_ROWS.filter((one) => !one.isSaved)) {
       await expect(
         saveDocumentFile(storeThat().store, overwriteRequest(row.form, { text: 'A' })),
-      ).resolves.toHaveProperty('isAccepted', false)
+      ).resolves.toHaveProperty('ok', false)
     }
   })
 })
@@ -1343,7 +1343,7 @@ describe('OP-11 of table T-024a -- several files handed over at once', () => {
       const result = await openDocumentFile(stand.store, 'drop')
 
       expect(result.ok, reason).toBe(false)
-      expect(Object.keys(result).sort(), reason).toEqual(['fault', 'isAccepted'])
+      expect(Object.keys(result).sort(), reason).toEqual(['fault', 'ok'])
     }
   })
 
@@ -1354,7 +1354,7 @@ describe('OP-11 of table T-024a -- several files handed over at once', () => {
 
     const result = await openDocumentFile(stand.store, 'drop')
 
-    expect(Object.keys(result).sort()).toEqual(['file', 'ignoredFileCount', 'isAccepted'])
+    expect(Object.keys(result).sort()).toEqual(['file', 'ignoredFileCount', 'ok'])
   })
 })
 
@@ -1377,7 +1377,7 @@ describe('FR-061 (MUST NOT) -- no identity leaves this component to become an au
     const result = await saveDocumentFile(stand.store, save.request)
 
     expect(result.ok).toBe(true)
-    expect(Object.keys(result).sort()).toEqual(['isAccepted', 'openedFile'])
+    expect(Object.keys(result).sort()).toEqual(['ok', 'openedFile'])
     expect(JSON.stringify(result)).not.toContain(String(THIS_DOCUMENT.projectId))
     expect(JSON.stringify(result)).not.toContain(String(THIS_DOCUMENT.projectName))
   })

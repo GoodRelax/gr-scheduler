@@ -27,12 +27,12 @@ const MOVE_DAYS = 14
 const DOCUMENT = ((): Document => {
   const built = documentOf({
     tasks: [taskOf(1, { start: '2026-04-06T08:00:00', finish: '2026-06-26T17:00:00' })],
-    highlightBoxes: [highlightBoxOf(HIGHLIGHT, { startDate: '2026-07-06T08:00:00', endDate: '2026-07-24T17:00:00' })],
+    highlightBoxes: [highlightBoxOf(HIGHLIGHT, { firstDay: '2026-07-06', lastDay: '2026-07-24' })],
   })
-  return { ...built, schedule: { ...built.schedule, project: { ...built.schedule.project, statusDate: '2026-08-05T17:00:00' } } }
+  return { ...built, scheduleData: { ...built.scheduleData, project: { ...built.scheduleData.project, statusDate: '2026-08-05T17:00:00' } } }
 })()
 
-const scheduleText = (stage: ExportStage): string => JSON.stringify(stage.loop.document().schedule)
+const scheduleText = (stage: ExportStage): string => JSON.stringify(stage.loop.document().scheduleData)
 
 interface Grab {
   readonly name: string

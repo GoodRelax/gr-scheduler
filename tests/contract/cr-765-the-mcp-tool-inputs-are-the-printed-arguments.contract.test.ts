@@ -141,9 +141,9 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
 
   it('a member without an argument, and the two properties, take an empty object', () => {
     const empty = members.filter((one) => one.arguments.length === 0)
-    expect(empty).toHaveLength(7)
+    expect(empty).toHaveLength(8)
     for (const member of empty) expect(toolNamed(member.name).inputSchema.properties, member.id).toEqual({})
-    expect(empty.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersionUtc', 'schemaVersion'])
+    expect(empty.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersionUtc', 'schemaVersionUtc'])
   })
 
   it('the members with an argument or an MCP-only key give their keys the types the rule derives', () => {
@@ -154,8 +154,8 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
     expect(typesOf('applyFixProposals')).toEqual(['object', 'array'])
     expect(typesOf('runDelayDiagnosis')).toEqual([])
     expect(typesOf('closeWindow')).toEqual(['string'])
-    expect(typesOf('readSearchRows')).toEqual(['string', 'string', 'number', 'number'])
-    expect(typesOf('readTableRows')).toEqual(['string', 'string', 'string', 'number', 'number'])
+    expect(typesOf('readSearchRows')).toEqual(['string', 'boolean', 'number', 'number'])
+    expect(typesOf('readTableRows')).toEqual(['string', 'string', 'boolean', 'number', 'number'])
     expect(typesOf('applyCommands')).toEqual(['object'])
     expect(typesOf('importDocument')).toEqual(['object'])
     expect(typesOf('undoEdit')).toEqual(['object'])
@@ -197,7 +197,7 @@ describe('AM-17 and AG-12 (5): watchChanges takes waitMs and not its receiver', 
 
 describe('mcp-tool-descriptions.json is what mcpToolList returns', () => {
   it('the file holds one entry per tool, with the same name, description and input properties', () => {
-    expect(FILE.tools).toHaveLength(27)
+    expect(FILE.tools).toHaveLength(28)
     expect(
       FILE.tools.map((tool) => ({ name: tool.name, description: tool.description, properties: tool.inputSchema.properties })),
     ).toEqual(

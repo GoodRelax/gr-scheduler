@@ -131,24 +131,24 @@ const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as Record<string, unknown>
 type Root = Record<string, unknown>
 type Group = Record<string, unknown>
 
-const templateSchedule = TEMPLATE['schedule'] as Group
+const templateSchedule = TEMPLATE['scheduleData'] as Group
 
 function rootOfSize(rows: number): Root {
   return {
     ...TEMPLATE,
-    schedule: Object.fromEntries(
-      Object.entries(templateSchedule).map(([key, value]) => [
-        key,
-        Array.isArray(value) ? value.slice(0, rows) : value,
-      ]),
+    scheduleData: Object.fromEntries(
+      // Why: an empty array is not written (beta R1), so a list cut to nothing is left out.
+      Object.entries(templateSchedule)
+        .map(([key, value]): [string, unknown] => [key, Array.isArray(value) ? value.slice(0, rows) : value])
+        .filter(([, value]) => !Array.isArray(value) || value.length > 0),
     ),
   }
 }
 
 function rootWithProjectName(base: Root, name: string): Root {
-  const schedule = base['schedule'] as Group
+  const schedule = base['scheduleData'] as Group
   const project = schedule['project'] as Group
-  return { ...base, schedule: { ...schedule, project: { ...project, name } } }
+  return { ...base, scheduleData: { ...schedule, project: { ...project, name } } }
 }
 
 function documentOf(root: Root): Document {
@@ -293,7 +293,7 @@ describe('the rosters these cases walk are the ones the tables state', () => {
 
   it('reads a bundled template that is a whole GRS JSON document (FR-027)', () => {
     expect(validateDocument(TEMPLATE).errors).toEqual([])
-    expect(String(TEMPLATE['schemaVersion'])).toMatch(FR_073_FORMAT)
+    expect(String(TEMPLATE['schemaVersionUtc'])).toMatch(FR_073_FORMAT)
     expect((templateSchedule['tasks'] as unknown[]).length).toBeGreaterThan(0)
   })
 })
@@ -398,7 +398,7 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
 
   it('writes the twelve DR-2 keys of the schedule-data group', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
-    const schedule = payload['schedule'] as Group
+    const schedule = payload['scheduleData'] as Group
     expect(Object.keys(schedule).sort()).toEqual([...T_052_DR2].sort())
   })
 
@@ -418,7 +418,7 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
 
   it('keeps a null column key and all, and every presentation value (FR-024)', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
-    const project = (payload['schedule'] as Group)['project'] as Group
+    const project = (payload['scheduleData'] as Group)['project'] as Group
     const templateProject = templateSchedule['project'] as Group
     const nullColumns = Object.keys(templateProject).filter((key) => templateProject[key] === null)
     expect(nullColumns.length, 'the template carries a null column').toBeGreaterThan(0)
@@ -436,8 +436,8 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     const html = await exported(PLAIN_SHELL, ID, SMALL)
     const container = onlyContainer(html, ID)
     const payload = JSON.parse(container.payload) as Root
-    expect(payload['schemaVersion']).toBe(TEMPLATE['schemaVersion'])
-    expect(String(payload['schemaVersion'])).toMatch(FR_073_FORMAT)
+    expect(payload['schemaVersionUtc']).toBe(TEMPLATE['schemaVersionUtc'])
+    expect(String(payload['schemaVersionUtc'])).toMatch(FR_073_FORMAT)
     // Why: two copies of one fact is the failure FR-073 is about -- a
     // build that cannot tell a broken document from an old one.
     expect(container.startTag.toLowerCase()).not.toContain('version')
@@ -477,7 +477,7 @@ describe('FR-067 -- the embedded content does not leak into the body (CN-8)', ()
     expect(container.payload.toLowerCase()).not.toContain('</script')
     expect(container.payload).not.toContain('<!--')
     const payload = JSON.parse(container.payload) as Root
-    const project = (payload['schedule'] as Group)['project'] as Group
+    const project = (payload['scheduleData'] as Group)['project'] as Group
     expect(project['name']).toBe('a </script> b <!-- c <script> d <')
   })
 
@@ -505,7 +505,7 @@ describe('FR-067 -- the embedded content does not leak into the body (CN-8)', ()
     // eslint-disable-next-line no-control-regex -- the case asserts that no raw control character survives
     expect(container.payload.replaceAll('\n', '')).not.toMatch(/[\u0000-\u001f]/)
     const payload = JSON.parse(container.payload) as Root
-    const project = (payload['schedule'] as Group)['project'] as Group
+    const project = (payload['scheduleData'] as Group)['project'] as Group
     expect(project['name']).toBe('a\u0000b\u0007c\u001fd\u007fe')
   })
 
@@ -514,7 +514,7 @@ describe('FR-067 -- the embedded content does not leak into the body (CN-8)', ()
     const name = '\u65e5\u7a0b \u2014 \u00dcnicode \u2713'
     const document = documentOf(rootWithProjectName(rootOfSize(2), name))
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, document), ID)
-    const project = (payload['schedule'] as Group)['project'] as Group
+    const project = (payload['scheduleData'] as Group)['project'] as Group
     expect(project['name']).toBe(name)
   })
 
@@ -818,7 +818,7 @@ describe('the round trip -- write the file, read the document back out of it', (
     expect(read.ok).toBe(true)
     if (!read.ok) return
     expect(read.document).toEqual(document)
-    expect(read.document.schedule.project.name).toBe(name)
+    expect(read.document.scheduleData.project.name).toBe(name)
   })
 
   it('settles after one turn -- exporting the document it read back gives the same file', async () => {

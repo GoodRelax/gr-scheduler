@@ -91,7 +91,7 @@ const TEMPLATE = JSON.parse(
 const templateDocument = (): Document => structuredClone(TEMPLATE) as unknown as Document
 
 const firstTaskUid = (document: Document): number => {
-  const uid = (document as unknown as { schedule: { tasks: { uid: number }[] } }).schedule.tasks[0]
+  const uid = (document as unknown as { scheduleData: { tasks: { uid: number }[] } }).scheduleData.tasks[0]
     ?.uid
   if (uid === undefined) throw new Error('FR-027 template carries no Task to edit')
   return uid
@@ -99,12 +99,12 @@ const firstTaskUid = (document: Document): number => {
 
 const titleOf = (document: Document): string =>
   String(
-    (document as unknown as { schedule: { project: { title: unknown } } }).schedule.project.title,
+    (document as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title,
   )
 
 const firstTaskName = (document: Document): string =>
   String(
-    (document as unknown as { schedule: { tasks: { name: unknown }[] } }).schedule.tasks[0]?.name,
+    (document as unknown as { scheduleData: { tasks: { name: unknown }[] } }).scheduleData.tasks[0]?.name,
   )
 
 const SCREEN: FrameEnvironment = {

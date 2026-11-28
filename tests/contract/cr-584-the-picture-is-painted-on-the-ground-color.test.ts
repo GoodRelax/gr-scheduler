@@ -112,12 +112,15 @@ const SETTINGS = ((): DocumentSettings => {
   const heads = new Set(Object.keys(SETTINGS_DEFAULTS).map((key) => key.split('.')[0] as string))
   const built: Record<string, unknown> = {}
   for (const head of heads) built[head] = settingDefaultOf(head)
-  built['displayScale'] = DEFAULT_DISPLAY_SCALE
+  built['displayScaleRatio'] = DEFAULT_DISPLAY_SCALE
   return built as unknown as DocumentSettings
 })()
 
 // Spec: FR-017, DS-1
-const AT_A_12PX_RULER: DocumentSettings = { ...SETTINGS, rulerFontSizePx: S_8 / DEFAULT_DISPLAY_RATIO }
+// Trap: beta stores no rulerFontSizePx (RN-068, derived from fontSizePreset); the key is kept as the alpha premise.
+const AT_A_12PX_RULER = { ...SETTINGS, rulerFontSizePx: S_8 / DEFAULT_DISPLAY_RATIO } as DocumentSettings & {
+  readonly rulerFontSizePx: number
+}
 
 const JUST_UNDER = 1 - 1e-9
 

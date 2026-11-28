@@ -34,7 +34,7 @@ import {
 import type { Document } from '../../src/entity/document-model/document/document'
 
 const statusDayOf = (document: Document): string | null =>
-  dayOf((document.schedule as unknown as { project: { statusDate: unknown } }).project.statusDate)
+  dayOf(document.scheduleData.project?.statusDate)
 
 const countIs = (stage: WindowStage, n: number): void => {
   expect(footerOf(stage).textContent).toContain(countText(n))

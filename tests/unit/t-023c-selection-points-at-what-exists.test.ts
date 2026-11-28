@@ -32,6 +32,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the cases read document fields no public type names */
 
@@ -88,125 +89,84 @@ const SUCCESSOR = 2
 // Why: a third Task, so that one may vanish without taking the dependency with it.
 const SPARE = 3
 
-const HIGHLIGHT = 'h1'
-const COMMENT = 'c1'
+// Why: UUIDs, as the beta schema writes every box id as one and a premise validates this document.
+const HIGHLIGHT = '33333333-3333-4333-8333-333333333333'
+const COMMENT = '44444444-4444-4444-8444-444444444444'
 
 const STATUS_DATE = '2026-05-01T00:00:00'
 
-// Why: every nullable column is spelled null, because one left undefined reads as set to
-// the generated schema, which a premise runs over this value.
+const THEME = { type: 'theme' } as const
+
+// Why: an absent value is not written (beta R1), so a premise that runs the generated schema over
+// this value reads every column it carries as set on purpose.
 function richDocument(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
-  const task = (uid: number, start: string, finish: string, name: string): Task =>
+  const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task =>
     ({
       uid,
-      parentTaskUid: null,
-      wbsOrder: uid,
       name,
       start,
       finish,
       milestone: false,
-      deadline: null,
-      notes: null,
-      calendarUid: null,
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
       percentComplete: 0,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-      carry: {},
-      carryElements: [],
+      siblingIndex: uid,
+      grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task
   const row = (id: string, label: string, order: number) => ({
     id,
-    parentId: null,
     name: label,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: order,
   })
-  const successor = task(SUCCESSOR, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two') as any
-  successor.dependencies = [
-    {
-      predecessorUid: PREDECESSOR,
-      linkType: 1,
-      linkLag: null,
-      lagFormat: null,
-      carry: {},
-      carryElements: [],
-    },
-  ]
+  const successor = task(SUCCESSOR, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two', BETA) as any
+  successor.predecessorLinks = [{ predecessorUid: PREDECESSOR, type: 1 }]
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
       project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
+        ...structuredClone(template.scheduleData.project),
         statusDate: STATUS_DATE,
       },
-      calendars: structuredClone(template.schedule.calendars),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
-        task(PREDECESSOR, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One'),
+        task(PREDECESSOR, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One', ALPHA),
         successor,
-        task(SPARE, '2026-06-01T00:00:00', '2026-06-05T00:00:00', 'Three'),
+        task(SPARE, '2026-06-01T00:00:00', '2026-06-05T00:00:00', 'Three', BETA),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [row(ALPHA, 'Alpha', 0), row(BETA, 'Beta', 1)],
-      taskGroupMembers: [
-        { taskUid: PREDECESSOR, taskGroupId: ALPHA },
-        { taskUid: SUCCESSOR, taskGroupId: BETA },
-        { taskUid: SPARE, taskGroupId: BETA },
-      ],
-      taskVisuals: [],
-      commentBoxes: [
-        {
-          id: COMMENT,
-          leaderShapeKind: null,
-          text: 'a note',
-          anchorDate: '2026-04-02T00:00:00',
-          anchorTaskGroupId: ALPHA,
-          anchorBandFraction: null,
-          anchorTaskUid: null,
-          anchorTaskFigure: null,
-          anchorHighlightBoxId: null,
-          anchorSnapPoint: null,
-          bodyOffsetPx: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-          fillColor: null,
-          fillTransparencyPercent: null,
-          textColor: null,
-          fontSizePx: null,
-        },
-      ],
       highlightBoxes: [
         {
           id: HIGHLIGHT,
-          start: '2026-04-01T00:00:00',
-          finish: '2026-04-10T00:00:00',
-          topTaskGroupId: ALPHA,
-          bottomTaskGroupId: ALPHA,
-          strokeColor: null,
-          cornerRadiusPx: null,
-          strokeWidthPx: null,
-          fillColor: null,
-          fillTransparencyPercent: null,
+          style: { fill: { color: THEME, opacityPercent: 50 }, stroke: { color: THEME, widthPx: 1 } },
+          firstDay: '2026-04-01',
+          lastDay: '2026-04-10',
+          firstTaskGroupId: ALPHA,
+          lastTaskGroupId: ALPHA,
         },
       ],
-      taskOrigins: [],
-      baselineTasks: [],
+      commentBoxes: [
+        {
+          id: COMMENT,
+          text: 'a note',
+          style: {
+            fill: { color: THEME, opacityPercent: 100 },
+            stroke: { color: THEME, widthPx: 1 },
+            font: { color: THEME, sizePx: 10 },
+          },
+          leaderTarget: {
+            type: 'freePoint',
+            dateTime: '2026-04-02T00:00:00',
+            taskGroupId: ALPHA,
+            taskGroupTopOffsetPercent: 50,
+          },
+          bodyOffsetPx: { dx: 0, dy: 0 },
+        },
+      ],
     },
-    documentSettings: structuredClone(template.documentSettings),
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   edit(draft)
   return draft as unknown as Document
@@ -216,48 +176,45 @@ function richDocument(edit: (draft: any) => void = () => {}): Document {
 // membership, since a member pointing at no Task is a document nobody may write.
 function documentWithout(kind: SelectableKind): Document {
   return richDocument((draft) => {
-    const schedule = draft.schedule
+    const schedule = draft.scheduleData
     switch (kind) {
       case 'task':
         schedule.tasks = schedule.tasks.filter((one: any) => one.uid !== SPARE)
-        schedule.taskGroupMembers = schedule.taskGroupMembers.filter(
-          (one: any) => one.taskUid !== SPARE,
-        )
         return
       case 'dependency':
-        for (const one of schedule.tasks) one.dependencies = []
+        for (const one of schedule.tasks) delete one.predecessorLinks
         return
       case 'highlightBox':
-        schedule.highlightBoxes = []
+        delete schedule.highlightBoxes
         return
       case 'commentBox':
-        schedule.commentBoxes = []
+        delete schedule.commentBoxes
         return
       case 'statusLine':
-        schedule.project.statusDate = null
+        delete schedule.project.statusDate
         return
     }
   })
 }
 
-// Summary: Whether one selected item is in the document, the status line existing exactly while statusDate is not null.
+// Summary: Whether one selected item is in the document, the status line existing exactly while statusDate is written.
 function itemExists(document: Document, item: ItemRef): boolean {
-  const schedule = (document as any).schedule
+  const schedule = (document as any).scheduleData
   switch (item.kind) {
     case 'task':
       return schedule.tasks.some((one: any) => one.uid === item.uid)
     case 'dependency': {
       const successor = schedule.tasks.find((one: any) => one.uid === item.successorUid)
-      return successor !== undefined && item.ordinal < successor.dependencies.length
+      return successor !== undefined && item.ordinal < (successor.predecessorLinks ?? []).length
     }
     case 'highlightBox':
-      return schedule.highlightBoxes.some((one: any) => one.id === item.id)
+      return (schedule.highlightBoxes ?? []).some((one: any) => one.id === item.id)
     case 'commentBox':
-      return schedule.commentBoxes.some((one: any) => one.id === item.id)
+      return (schedule.commentBoxes ?? []).some((one: any) => one.id === item.id)
     case 'statusLine':
-      return schedule.project.statusDate !== null
+      return schedule.project.statusDate !== undefined
     case 'parentTaskLink':
-      return schedule.tasks.some((one: any) => one.uid === item.childUid && one.parentTaskUid !== null)
+      return schedule.tasks.some((one: any) => one.uid === item.childUid && one.parentTaskUid !== undefined)
   }
 }
 
@@ -427,12 +384,12 @@ describe('the fixture, and the one door these cases select through', () => {
     const report = validateDocument(made)
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
-    const schedule = (made as any).schedule
+    const schedule = (made as any).scheduleData
     expect(schedule.tasks).toHaveLength(3)
-    expect(schedule.tasks[1].dependencies).toHaveLength(1)
+    expect(schedule.tasks[1].predecessorLinks).toHaveLength(1)
     expect(schedule.highlightBoxes).toHaveLength(1)
     expect(schedule.commentBoxes).toHaveLength(1)
-    expect(schedule.project.statusDate).not.toBeNull()
+    expect(schedule.project.statusDate).not.toBeUndefined()
   })
 
   it('SK-2: `Ctrl+A` puts one of every SL-1 kind into the selection', () => {
@@ -459,7 +416,7 @@ describe('表 T-023c の結び -- a thing that stops existing does not stay sele
   for (const one of SL_1_KINDS) {
     it(`SL-1 ${one.kind}: it falls out of the selection when the document loses it`, () => {
       // Why: the status line has no id in ItemRef, so a build that looked ids up in a list would
-      // keep it selected for ever; here it exists while statusDate is not null.
+      // keep it selected for ever; here it exists while statusDate is written.
       const built = withEverythingSelected()
       const before = holds(built.selection(), one.kind)
       expect(before.length, `${one.kind} was selected to begin with`).toBeGreaterThan(0)
@@ -495,22 +452,22 @@ describe('the invariant holds at every entrance this file can drive', () => {
     // Why: driven through the status line, whose existence is a column: SK-20 sets statusDate
     // (FR-046) and UN-13 makes that undoable, so Ctrl+Z takes the selected line away.
     const built = stage(richDocument((draft) => {
-      draft.schedule.project.statusDate = null
+      delete draft.scheduleData.project.statusDate
     }))
     built.send(STATUS_LINE_SWITCH())
     expect(
-      (built.document() as any).schedule.project.statusDate,
+      (built.document() as any).scheduleData.project.statusDate,
       'SK-20 put the line up',
-    ).not.toBeNull()
+    ).not.toBeUndefined()
 
     built.send(SELECT_ALL())
     expect(holds(built.selection(), 'statusLine').length, 'and it was selected').toBe(1)
 
     built.send(UNDO())
     expect(
-      (built.document() as any).schedule.project.statusDate,
+      (built.document() as any).scheduleData.project.statusDate,
       'the undo took the line away again',
-    ).toBeNull()
+    ).toBeUndefined()
     expect(holds(built.selection(), 'statusLine')).toEqual([])
     expect(ghostsIn(built.document(), built.selection())).toEqual([])
   })
@@ -521,14 +478,14 @@ describe('the invariant holds at every entrance this file can drive', () => {
     const built = withEverythingSelected()
     built.send(DELETE())
     built.send(UNDO())
-    const back = (built.document() as any).schedule
+    const back = (built.document() as any).scheduleData
     expect(back.tasks.length, 'the undo put the Tasks back').toBe(3)
 
     built.send(SELECT_ALL())
     expect(built.selection().items.length, 'and they could be selected again').toBeGreaterThan(0)
 
     built.send(REDO())
-    expect((built.document() as any).schedule.tasks, 'the redo took them away again').toEqual([])
+    expect((built.document() as any).scheduleData.tasks ?? [], 'the redo took them away again').toEqual([])
     expect(ghostsIn(built.document(), built.selection())).toEqual([])
   })
 
@@ -539,11 +496,10 @@ describe('the invariant holds at every entrance this file can drive', () => {
     expect(built.selection().items.length).toBeGreaterThan(0)
     built.replace(
       richDocument((draft) => {
-        draft.schedule.tasks = []
-        draft.schedule.taskGroupMembers = []
-        draft.schedule.commentBoxes = []
-        draft.schedule.highlightBoxes = []
-        draft.schedule.project.statusDate = null
+        delete draft.scheduleData.tasks
+        delete draft.scheduleData.commentBoxes
+        delete draft.scheduleData.highlightBoxes
+        delete draft.scheduleData.project.statusDate
       }),
     )
     expect(ghostsIn(built.document(), built.selection())).toEqual([])

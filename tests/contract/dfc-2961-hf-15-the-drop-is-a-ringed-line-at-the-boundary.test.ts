@@ -334,7 +334,7 @@ describe('HF-15 ② ③ -- at a boundary the held ground and the name copy stay'
     }
     const copy = bench.copy()
     expect(copy).not.toBeNull()
-    const name = (bench.built.loop.document().schedule.taskGroups as unknown as { id: string; name: string }[]).find((g) => g.id === 'E1')?.name ?? ''
+    const name = (bench.built.loop.document().scheduleData.taskGroups as unknown as { id: string; name: string }[]).find((g) => g.id === 'E1')?.name ?? ''
     expect((copy as FakeElement).textContent).toContain(name)
   })
 })

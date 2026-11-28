@@ -24,7 +24,7 @@ const SETTINGS = JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'),
 
 // Why: the schema may keep each branch inline under oneOf or under $defs keyed by the command name.
 function branchOf(name: string): Loose {
-  const inline = (SCHEMA['oneOf'] as readonly Loose[] | undefined)?.find((one) => one['properties']?.['kind']?.['const'] === name)
+  const inline = (SCHEMA['oneOf'] as readonly Loose[] | undefined)?.find((one) => one['properties']?.['type']?.['const'] === name)
   if (inline !== undefined) return inline
   const defined = SCHEMA['$defs']?.[name] as Loose | undefined
   if (defined !== undefined) return defined
@@ -55,14 +55,14 @@ function dependencyDocument(firstIsMilestone: boolean, secondIsMilestone: boolea
   return documentOf([span(1, { milestone: firstIsMilestone }), span(2, { milestone: secondIsMilestone })], { statusDate: BEFORE_ALL })
 }
 
-function linkTypeAfter(document: Document, predecessorEdge: 'start' | 'finish', successorEdge: 'start' | 'finish'): unknown {
-  const command = { kind: 'createDependency', predecessorUid: 1, successorUid: 2, predecessorEdge, successorEdge } as unknown as DocumentCommand
+function linkTypeAfter(document: Document, predecessorSide: 'start' | 'finish', successorSide: 'start' | 'finish'): unknown {
+  const command = { type: 'createDependency', predecessorUid: 1, successorUid: 2, predecessorSide, successorSide } as unknown as DocumentCommand
   const result = editDocument(document, command, LIMITS, 'row')
   if (!result.ok) throw new Error(`CM-36 was refused: ${JSON.stringify(result.refusals)}`)
-  const lines = taskIn(result.document, 2)['dependencies'] as readonly Loose[]
+  const lines = taskIn(result.document, 2)['predecessorLinks'] as readonly Loose[]
   const one = lines.find((line) => line['predecessorUid'] === 1)
   if (one === undefined) throw new Error('no dependency was made')
-  return one['linkType']
+  return one['type']
 }
 
 describe('CR-806 CM-36: the createDependency text says a milestone end makes the line FS', () => {
@@ -123,7 +123,7 @@ describe('CR-806 CM-39: the setCalendar text refuses an empty workingTimes and n
 describe('CR-806 CM-39 / IV-24: behaviour of setCalendar through editDocument', () => {
   const document = (): Document => documentOf([span(1)], { statusDate: BEFORE_ALL })
   const setCalendar = (workingTimes: readonly unknown[]) =>
-    editDocument(document(), { kind: 'replaceCalendarRules', workingTimes } as unknown as DocumentCommand, LIMITS, 'row')
+    editDocument(document(), { type: 'replaceCalendarRules', workingTimes } as unknown as DocumentCommand, LIMITS, 'row')
 
   it('refuses an empty workingTimes and names IV-24', () => {
     const result = setCalendar([])
@@ -133,7 +133,7 @@ describe('CR-806 CM-39 / IV-24: behaviour of setCalendar through editDocument', 
 
   it('accepts the two S-580 spans', () => {
     const spans = (findRow(SETTINGS, 'S-580')?.['value']?.['spans'] ?? []) as readonly (readonly string[])[]
-    const result = setCalendar(spans.map((pair, ordinal) => ({ ordinal, fromTime: pair[0], toTime: pair[1] })))
+    const result = setCalendar(spans.map((pair) => ({ fromTime: pair[0], toTime: pair[1] })))
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
     expect(result.ok).toBe(true)
   })

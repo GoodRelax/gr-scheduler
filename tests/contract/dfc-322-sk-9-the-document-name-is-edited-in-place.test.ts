@@ -10,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -70,7 +70,7 @@ const NESTED = {
   exportCanvas: { width: 1600, height: 900 },
   fontSizeStepSizes: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
-  shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
+  shapeHeightOf: { arrow: 0.5, chevron: 1, dumbbell: 0.5, milestone: 1.5, rectangle: 1 },
 }
 
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
@@ -79,48 +79,39 @@ const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
 const ROW_ID = 'r-alfa'
 
 const SETTINGS = settingsOf({
-  scrollDate: '2026-01-01',
-  scrollTaskGroupId: ROW_ID,
-  stackDirection: 'down',
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: ROW_ID,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
 })
 
 // Why: never the empty string, or the cases on an emptied name could not tell it from the start.
 const NAME_BEFORE = 'the name it started with'
 
+// Why: null is the alpha spelling of no title; the beta leaves the key out (JDG-3309).
 const scheduleWithTitle = (title: string | null): Schedule =>
   ({
-    project: {
-      calendarUid: null,
-      statusDate: null,
-      themeHue: 214,
-      title,
-      uidHighWaterMark: 0,
-      outlineBase: 1,
-    },
-    calendars: [],
-    tasks: [],
-    resources: [],
-    assignments: [],
-    taskGroups: [{ id: ROW_ID, parentId: null, label: 'task group', order: 0, minHeight: null }],
-    taskGroupMembers: [],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    importedTopTaskOutlineLevel: 1,
+    highestIssuedUid: 0,
+    project: title === null ? {} : { title },
+    taskGroups: [{ id: ROW_ID, name: 'task group', siblingIndex: 0 }],
   }) as unknown as Schedule
 
 const documentWithTitle = (title: string | null): Document =>
   ({
-    schemaVersion: '2026-01-01',
-    schedule: scheduleWithTitle(title),
+    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    scheduleData: scheduleWithTitle(title),
     documentSettings: SETTINGS,
     documentStamp: {
-      scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-      lastEditedBy: 'test',
-      settingsUpdatedAt: '2026-01-01T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+      documentUpdatedAt: '2026-01-01T00:00:00Z',
+      lastEditedBy: { type: 'agent', name: 'test' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const ENV: ScreenEnvironment = {
@@ -134,12 +125,12 @@ const ENV: ScreenEnvironment = {
 const REGIONS = regionsFromScreen(ENV, SETTINGS)
 
 const contextFor = (document: Document, part: Partial<InputContext> = {}): InputContext => {
-  const layout = layoutFromSchedule(document.schedule, SETTINGS, REGIONS)
+  const layout = layoutFromSchedule(document.scheduleData, SETTINGS, REGIONS)
   return {
     document,
     layout,
     geometry: geometryFromLayout(
-      document.schedule,
+      document.scheduleData,
       SETTINGS,
       layout,
       REGIONS,
@@ -197,7 +188,7 @@ const titleAfterCommitting = (text: string, from: string | null = NAME_BEFORE): 
     const result = editProject(document, command as never)
     if (result.ok) document = result.document
   }
-  return document.schedule.project.title
+  return document.scheduleData.project?.title ?? null
 }
 
 // Spec: FR-035, SK-9, IN-4, SK-19, IF-9, U-27
@@ -314,7 +305,7 @@ describe('IF-9 + FR-035 -- a settled name reaches Project.title', () => {
       commitOf('a new name'),
       contextFor(documentWithTitle(NAME_BEFORE)),
     )
-    expect(planned).toEqual([{ kind: 'setProjectTitle', title: 'a new name' }])
+    expect(planned).toEqual([{ type: 'editProject', set: { title: 'a new name' } }])
   })
 
   it('writes a name that differs from the one it started with -- not a no-op', () => {
@@ -338,9 +329,10 @@ describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
   })
 
   it('the aggregate refuses CM-1 with an empty title, naming FR-035', () => {
+    // Why: the alpha CM-1 setProjectTitle is folded into CM-104 editProject (RN-158).
     const refused = editProject(documentWithTitle(NAME_BEFORE), {
-      kind: 'setProjectTitle',
-      title: '',
+      type: 'editProject',
+      set: { title: '' },
     })
     expect(refused.ok).toBe(false)
     if (!refused.ok) expect(refused.refusals.map((one) => one.rule)).toContain('FR-035')
@@ -349,11 +341,12 @@ describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
   it('still accepts null, which FR-035 gives a meaning of its own', () => {
     // Why: null is a state the document may hold and only the empty string is forbidden;
     // this case holds that the two absences are not the same.
+    // Why: the beta clears a title by editProject clear '/title' (RN-158); a cleared title is absent, not null.
     const cleared = editProject(documentWithTitle(NAME_BEFORE), {
-      kind: 'setProjectTitle',
-      title: null,
+      type: 'editProject',
+      clear: ['/title'],
     })
     expect(cleared.ok).toBe(true)
-    if (cleared.ok) expect(cleared.document.schedule.project.title).toBeNull()
+    if (cleared.ok) expect(cleared.document.scheduleData.project?.title).toBeUndefined()
   })
 })

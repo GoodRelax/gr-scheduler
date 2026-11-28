@@ -19,7 +19,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -67,8 +67,11 @@ describe('CR-386 -- the manuscript these cases are driven by', () => {
   })
 })
 
-const PLAN_DATES_KEY = 'isPlanDatesVisible'
-const PLAN_VISIBLE_KEY = 'isPlanVisible'
+// Why: the beta keeps the shown-element flags under scheduleCanvasElements (S-232, S-227, S-62); a key here is
+// the dotted path table T-202 prints.
+const PLAN_DATES_KEY = 'scheduleCanvasElements.isPlanDatesVisible'
+const PLAN_VISIBLE_KEY = 'scheduleCanvasElements.isPlanBarVisible'
+const DEPENDENCY_KEY = 'scheduleCanvasElements.isDependencyLineVisible'
 const DATES_ENTRY = 'IC-103'
 const STATUS_DATE_ENTRY = 'IC-44'
 
@@ -147,77 +150,64 @@ const SAME_YEAR: readonly Planned[] = [ALPHA, BETA, GAMMA, NAMELESS, NARROW]
 // Why: an end is written at the day's close (WT-2, WT-4); a date alone or 00:00 is read by FR-054 as the day before (RV-1, RV-6).
 const endOf = (date: string): string => `${date}T17:00:00`
 
-const task = (one: Planned): Task =>
-  ({
-    uid: one.uid,
-    parentTaskUid: null,
-    wbsOrder: one.uid,
-    name: one.name === '' ? null : one.name,
-    start: one.start,
-    finish: endOf(one.finish),
-    milestone: one.milestone,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: one.actual === true ? one.start : null,
-    stop: one.actual === true ? endOf(one.finish) : null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-  }) as unknown as Task
+// Why: a date alone is that day's 00:00 (MAPPING R3).
+const atDayStart = (date: string): string => `${date}T00:00:00`
 
 const rowIdOf = (uid: number): string => `0000000${uid}-0000-4000-8000-00000000000${uid}`
 
+const task = (one: Planned): Task =>
+  ({
+    uid: one.uid,
+    ...(one.name === '' ? {} : { name: one.name }),
+    start: atDayStart(one.start),
+    finish: endOf(one.finish),
+    milestone: one.milestone,
+    ...(one.actual === true ? { actualStart: atDayStart(one.start), stop: endOf(one.finish) } : {}),
+    percentComplete: 0,
+    siblingIndex: one.uid - 1,
+    grs: { style: blankTaskStyle(one.milestone), taskGroupId: rowIdOf(one.uid) },
+  }) as unknown as Task
+
+// Summary: nested() expands dotted keys (scheduleCanvasElements.isPlanDatesVisible) into the nested DocumentSettings shape.
+const nested = (flat: Readonly<Record<string, unknown>>, into: Record<string, unknown> = {}): Record<string, unknown> => {
+  const out: Record<string, unknown> = { ...into }
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) {
+      out[key] = value
+      continue
+    }
+    const head = key.slice(0, dot)
+    out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  return out
+}
+
+// Why: S-1 is a constant (CR-572); the stored dayWidthPx (S-75) carries the day width this fixture draws at:
+// the alpha zoomX PX_PER_DAY_AT_1X / S-1 at the S-75 day of zoomX 1 (JDG-3292).
+const DAY_WIDTH = (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x)
+
 function fixtureDocument(planned: readonly Planned[], settings: Readonly<Record<string, unknown>>): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: template.documentStamp,
+    documentSettings: nested({ dayWidthPx: DAY_WIDTH, ...settings }, template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
       tasks: planned.map(task),
-      resources: [],
-      assignments: [],
       taskGroups: planned.map((one, order) => ({
         id: rowIdOf(one.uid),
-        parentId: null,
         name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto', color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: planned.map((one) => ({ taskUid: one.uid, taskGroupId: rowIdOf(one.uid) })),
-      taskVisuals: planned
-        .filter((one) => one.milestone)
-        .map((one) => ({
-          taskUid: one.uid,
-          shapeKind: 'milestone',
-          milestoneGlyph: 'diamond',
-          fillColor: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-        })),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-    documentSettings: {
-      ...template.documentSettings,
-      ...settings,
-      zoomX: (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * ((settings['zoomX'] as number | undefined) ?? 1),
-    },
-    documentStamp: template.documentStamp,
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -314,7 +304,7 @@ function stage(
 }
 
 const settingOf = (loop: FrameLoop, key: string): unknown =>
-  (loop.document().documentSettings as unknown as Record<string, unknown>)[key]
+  key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], loop.document().documentSettings)
 
 const pressDatesEntry = (built: Stage): void => {
   const at = { x: PALETTE_BOX.x + PALETTE_BOX.width / 2, y: PALETTE_BOX.y + PALETTE_BOX.height / 2 }
@@ -332,7 +322,7 @@ describe('T-109 IC-103 -- placed at the head of its group, left of IC-44', () =>
   })
 
   it('the palette the renderer describes puts IC-103 immediately left of IC-44 in one group', () => {
-    const settings = { ...SETTINGS_DEFAULTS } as unknown as DocumentSettings
+    const settings = nested(SETTINGS_DEFAULTS) as unknown as DocumentSettings
     const root: ScreenSession = {
       ...emptyScreenSession,
       screen: {
@@ -377,9 +367,9 @@ describe('the bench -- a palette toggle that already exists is switched by the s
       (one) => (one.by['切り替える設定値'] ?? '') === '`S-62`' && (one.by['面'] ?? '').includes('Command Palette'),
     )
     expect(row, 'table T-109 has a palette entry for S-62').toBeDefined()
-    const built = stage(SAME_YEAR, { isDependencyVisible: false }, row?.id ?? '')
+    const built = stage(SAME_YEAR, { [DEPENDENCY_KEY]: false }, row?.id ?? '')
     pressDatesEntry(built)
-    expect(settingOf(built.loop, 'isDependencyVisible'), `${row?.id} pressed once`).toBe(true)
+    expect(settingOf(built.loop, DEPENDENCY_KEY), `${row?.id} pressed once`).toBe(true)
   })
 })
 
@@ -447,11 +437,16 @@ describe(`FR-002 (MUST) -- ${FR_002_T_273_MEASURES_THE_DATES}`, () => {
   // Why: a view held by the document, not the FR-055 fit -- since S-332 the fit spreads these four weeks
   // over the Task Group Area, and at that zoom the name and its dates fit inside the three days together.
   const AT_THE_DEFAULT_STEP = {
-    displayScale: DEFAULT_DISPLAY_SCALE,
-    zoomX: 2,
-    zoomY: 1,
-    scrollDate: '2026-04-01',
-    scrollTaskGroupId: rowIdOf(ALPHA.uid),
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+    dayWidthPx: DAY_WIDTH * 2,
+    verticalZoom: { ratio: 1 },
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-04-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: rowIdOf(ALPHA.uid),
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
   }
 
   it('a name that fits inside its shape alone goes outside once the dates are added', () => {

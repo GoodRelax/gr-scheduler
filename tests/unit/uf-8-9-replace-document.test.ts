@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { DocumentStamp } from '../../src/entity/document-model/document-stamp/document-stamp'
+import type { DocumentStamp, Editor } from '../../src/entity/document-model/document-stamp/document-stamp'
 import {
   emptyHistory,
   historyWithStep,
@@ -15,18 +15,12 @@ import {
   type EditHistory,
   type HistoryLimits,
 } from '../../src/entity/document-model/edit-history/edit-history'
-import type {
-  Assignment,
-  Calendar,
-  CommentBox,
-  Project,
-  Resource,
-  Schedule,
-  Task,
-  TaskGroup,
-  TaskGroupMember,
-  TaskOrigin,
-  TaskVisual,
+import {
+  blankTaskStyle,
+  type Project,
+  type ScheduleData,
+  type Task,
+  type TaskGroup,
 } from '../../src/entity/document-model/schedule/schedule'
 import {
   replaceDocument,
@@ -79,156 +73,84 @@ const cellOf = (row: string, column: string): string => {
 
 const ROWS = T_230.rows.map((row) => row.id)
 
-/**
- * The rows whose behavior is driven below -- all of them.
- *
- * ⭐ RD-7 WAS THE ONE ROW THIS FILE COULD NOT DRIVE, until 2026-09-07. It
- * joined table T-230 that day with the same MUST over it as the other five --
- * 「呼び手は、自分がどの行かを名乗ること（MUST）」 -- while `ReplacementCall` was
- * still declared as RD-1 / RD-2 / RD-3 / RD-4 / RD-6, so a call naming it could
- * not be written in typed code at all and ended at run time in `TypeError:
- * Cannot read properties of undefined (reading 'isAccepted')`, with nothing swapped and
- * nothing delivered. The road landed the same day and section 12 drives it.
- *
- * ⛔ Do not quietly drop a row out of `ROWS`: the cell-reading cases are
- * exactly what would then stop noticing it.
- */
+// Trap: dropping a row out of ROWS silences the cell-reading cases that would notice it.
 const DRIVEN_ROWS = ROWS
 
-// Why: every nullable column of table T-058 is spelled null, because a column left
-// undefined reads as held to anything that asks.
-const projectOf = (part: Partial<Project> = {}): Project => ({
-  id: null,
-  name: null,
-  title: null,
-  subject: null,
-  category: null,
-  company: null,
-  manager: null,
-  author: null,
-  creationDate: null,
-  revision: null,
-  startDate: null,
-  statusDate: null,
-  minutesPerDay: null,
-  minutesPerWeek: null,
-  daysPerMonth: null,
-  weekStartDay: null,
-  calendarUid: null,
-  defaultStartTime: null,
-  defaultFinishTime: null,
-  themeHue: 214,
-  parentTaskProgressToleranceDays: 1,
-  uidHighWaterMark: 0,
-  importSequence: 0,
-  outlineBase: 1,
-  sourceFormat: 'grs',
-  scheduleDataTimeZone: 'UTC+00:00',
-  carry: {},
-  carryElements: [],
-  ...part,
-})
+// Why: beta writes no null (JDG-3309), so a column left out is absent on both sides alike.
+const projectOf = (part: Partial<Project> = {}): Project => ({ ...part })
 
+// Why: a task group id is a Uuid of the beta schema, so a codec or validator reading the fixture does not trip on it.
+const G1 = '00000000-0000-4000-8000-000000000001'
+
+// Why: beta Task requires start and finish (both days of the same plan here) and names its task group in grs.taskGroupId.
 const taskOf = (part: Partial<Task> & { readonly uid: number }): Task => ({
-  parentTaskUid: null,
-  wbsOrder: null,
-  name: null,
-  start: null,
-  finish: null,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  start: '2026-01-05T00:00:00',
+  finish: '2026-01-06T00:00:00',
+  milestone: false,
+  percentComplete: 0,
+  siblingIndex: part.uid,
   ...part,
+  grs: { style: blankTaskStyle(false), taskGroupId: G1 },
 })
 
 const groupOf = (part: Partial<TaskGroup> & { readonly id: string }): TaskGroup => ({
-  parentId: null,
-  name: null,
-  derivedFromTaskUid: null,
-  order: 0,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: 0,
   ...part,
-})
-
-const memberOf = (taskUid: number, taskGroupId: string): TaskGroupMember => ({
-  taskUid,
-  taskGroupId,
 })
 
 // Why: carried on both sides of every merge, so that an absent key is never mistaken for
 // the conflict MG-12 asks about.
 const SETTINGS_BASE = {
-  scrollDate: '2026-01-05',
-  scrollTaskGroupId: 'g1',
-  pinnedTaskGroupIds: [] as readonly string[],
-  taskGroupGap: 6,
-  stackDirection: 'up',
-  fontSizeStep: 'M',
-  fontSizeStepSizes: { S: 12, M: 14, L: 16 },
-  zoomX: 1,
-  zoomY: 1,
-  isBaselineVisible: true,
-  isDependencyVisible: true,
-  dependencyLagDefault: 0,
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-05',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: G1,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'bottomToTop',
+  fontSizePreset: 'medium',
+  dayWidthPx: 3.75,
+  verticalZoom: { ratio: 1 },
+  scheduleCanvasElements: { isBaselineOutlineVisible: true, isDependencyLineVisible: true },
 } as const
 
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
   ({ ...SETTINGS_BASE, ...part }) as unknown as DocumentSettings
 
-const scheduleOf = (part: Partial<Schedule> = {}): Schedule => ({
+// Why: beta R1 writes no empty list, so the lists a case does not fill are left out.
+const scheduleOf = (part: Partial<ScheduleData> = {}): ScheduleData => ({
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  sourceFormat: 'grs',
   project: projectOf(),
-  calendars: [] as readonly Calendar[],
-  tasks: [],
-  resources: [] as readonly Resource[],
-  assignments: [] as readonly Assignment[],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [] as readonly TaskVisual[],
-  commentBoxes: [] as readonly CommentBox[],
-  highlightBoxes: [],
-  taskOrigins: [] as readonly TaskOrigin[],
-  baselineTasks: [],
   ...part,
 })
+
+const THE_PERSON: Editor = { type: 'user', name: 'the person at the keyboard' }
+const SOMEBODY_ELSE: Editor = { type: 'agent', name: 'somebody else' }
+const THE_TEMPLATE: Editor = { type: 'template' }
 
 const stampOf = (part: Partial<DocumentStamp> = {}): DocumentStamp => ({
-  scheduleUpdatedAt: '2026-08-20T09:00:00Z',
-  lastEditedBy: 'the person at the keyboard',
-  settingsUpdatedAt: '2026-08-20T09:00:00Z',
-  fileSavedAt: null,
+  scheduleDataUpdatedAt: '2026-08-20T09:00:00Z',
+  lastEditedBy: THE_PERSON,
+  documentUpdatedAt: '2026-08-20T09:00:00Z',
   ...part,
 })
 
-// Why: IV-6 of table T-220 wants one TaskGroupMember per Task, so no fixture builds a task without one.
+// Why: IV-6 of table T-220 wants every Task in a task group, so no fixture builds a task outside g1 (grs.taskGroupId).
 const rowed = (
   tasks: readonly Task[],
   documentStamp: DocumentStamp = stampOf(),
   documentSettings: Record<string, unknown> = {},
 ): Document =>
   ({
-    schemaVersion: '1',
-    schedule: scheduleOf({
+    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    scheduleData: scheduleOf({
       tasks,
-      taskGroups: [groupOf({ id: 'g1', name: 'task group 1', order: 0 })],
-      taskGroupMembers: tasks.map((task) => memberOf(task.uid, 'g1')),
+      taskGroups: [groupOf({ id: G1, name: 'task group 1', siblingIndex: 0 })],
     }),
     documentSettings: settingsOf(documentSettings),
     documentStamp,
-    changeLog: [],
   }) as unknown as Document
 
 // Spec: FR-063
@@ -237,35 +159,37 @@ const NOW = '2026-08-20T09:00:00Z'
 const FROM_A_FILE = '2026-08-01T12:00:00Z'
 const WRITE_INSTANT = '2026-08-22T10:00:00Z'
 const WRITER = 'the case at the keyboard'
+// Why: a write names its writer as a string; the beta stamp carries it as an Editor (editorOf: an agent unless 'user').
+const WRITER_EDITOR: Editor = { type: 'agent', name: WRITER }
 
 const CURRENT = rowed([taskOf({ uid: 1, name: 'ours' })], stampOf())
 
 // Why: an earlier instant on purpose, so an undo restoring it tests equality, not order.
 const ONE_STEP_BACK = rowed(
   [taskOf({ uid: 1, name: 'as it was' })],
-  stampOf({ scheduleUpdatedAt: EARLIER, settingsUpdatedAt: EARLIER }),
+  stampOf({ scheduleDataUpdatedAt: EARLIER, documentUpdatedAt: EARLIER }),
 )
 
 // Why: only the settings group moved (CM-62), so this step back carries the same
-// scheduleUpdatedAt as CURRENT and an undo to it must count as not moved.
+// scheduleDataUpdatedAt as CURRENT and an undo to it must count as not moved.
 const ONE_STEP_BACK_SAME_SCHEDULE = rowed(
   [taskOf({ uid: 1, name: 'ours' })],
-  stampOf({ settingsUpdatedAt: EARLIER, lastEditedBy: 'somebody else' }),
-  { fontSizeStep: 'L' },
+  stampOf({ documentUpdatedAt: EARLIER, lastEditedBy: SOMEBODY_ELSE }),
+  { fontSizePreset: 'large' },
 )
 
 const OUT_OF_A_FILE = rowed(
   [taskOf({ uid: 9, name: 'from a file' })],
   stampOf({
-    scheduleUpdatedAt: FROM_A_FILE,
-    settingsUpdatedAt: FROM_A_FILE,
-    lastEditedBy: 'somebody else',
+    scheduleDataUpdatedAt: FROM_A_FILE,
+    documentUpdatedAt: FROM_A_FILE,
+    lastEditedBy: SOMEBODY_ELSE,
   }),
 )
 
 const SAME_SCHEDULE_STAMP = rowed(
   [taskOf({ uid: 9, name: 'a different schedule, the same 刻' })],
-  stampOf({ settingsUpdatedAt: FROM_A_FILE, lastEditedBy: 'somebody else' }),
+  stampOf({ documentUpdatedAt: FROM_A_FILE, lastEditedBy: SOMEBODY_ELSE }),
 )
 
 // Spec: RD-7, BT-4
@@ -274,15 +198,15 @@ const SAME_SCHEDULE_STAMP = rowed(
 const THE_BUNDLED_TEMPLATE = rowed(
   [taskOf({ uid: 7, name: 'the bundled template' })],
   stampOf({
-    scheduleUpdatedAt: FROM_A_FILE,
-    settingsUpdatedAt: FROM_A_FILE,
-    lastEditedBy: 'whoever wrote the template',
+    scheduleDataUpdatedAt: FROM_A_FILE,
+    documentUpdatedAt: FROM_A_FILE,
+    lastEditedBy: THE_TEMPLATE,
   }),
 )
 
 const TEMPLATE_SAME_SCHEDULE_STAMP = rowed(
   [taskOf({ uid: 7, name: 'the bundled template' })],
-  stampOf({ settingsUpdatedAt: FROM_A_FILE, lastEditedBy: 'whoever wrote the template' }),
+  stampOf({ documentUpdatedAt: FROM_A_FILE, lastEditedBy: THE_TEMPLATE }),
 )
 
 // Why: wide enough that neither bound of FR-031 binds; what the bounds do is not this file's case.
@@ -290,7 +214,7 @@ const GENEROUS: HistoryLimits = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1
 
 const oneStepOf = (
   document: Document,
-  commands: readonly string[] = ['setTaskName'],
+  commands: readonly string[] = ['editTask'],
 ): EditHistory<ChangeStep> =>
   historyWithStep(
     emptyHistory<ChangeStep>(),
@@ -306,7 +230,7 @@ const heldWithOneStep = (): HeldDocument => ({
 
 const heldWithOneSettingsStep = (): HeldDocument => ({
   document: CURRENT,
-  history: oneStepOf(ONE_STEP_BACK_SAME_SCHEDULE, ['setFontSizeStep']),
+  history: oneStepOf(ONE_STEP_BACK_SAME_SCHEDULE, ['editDocumentSettings']),
 })
 
 const CALM: WriteMoment = {
@@ -325,7 +249,7 @@ const answersOf = (part: Partial<MergeChoices> = {}): MergeChoices => ({
 
 // Spec: RD-3, UN-6
 const MERGE_CALL: ImportCall<'merge' | 'baseline'> = {
-  incoming: rowed([taskOf({ uid: 1, name: 'theirs' })], stampOf({ lastEditedBy: 'somebody else' })),
+  incoming: rowed([taskOf({ uid: 1, name: 'theirs' })], stampOf({ lastEditedBy: SOMEBODY_ELSE })),
   format: 'grsJson',
   choice: 'merge',
   // Why: OP-5 has already passed FR-023, and OP-8 finds nothing else open.
@@ -445,7 +369,7 @@ function driveOf(row: string, instants: Instants = 'differ'): RowDrive {
   const start = instants === 'differ' ? heldWithOneStep() : heldWithOneSettingsStep()
   const stepBack = instants === 'differ' ? ONE_STEP_BACK : ONE_STEP_BACK_SAME_SCHEDULE
   const brought = instants === 'differ' ? OUT_OF_A_FILE : SAME_SCHEDULE_STAMP
-  const outgoingScheduleUpdatedAt = start.document.documentStamp.scheduleUpdatedAt
+  const outgoingScheduleUpdatedAt = start.document.documentStamp!.scheduleDataUpdatedAt!
   switch (row) {
     case 'RD-1': {
       const answer = undoEdit(start)
@@ -455,7 +379,7 @@ function driveOf(row: string, instants: Instants = 'differ'): RowDrive {
         ws3Document: answer.next.document,
         ws3History: answer.next.history,
         outgoingScheduleUpdatedAt,
-        incomingScheduleUpdatedAt: stepBack.documentStamp.scheduleUpdatedAt,
+        incomingScheduleUpdatedAt: stepBack.documentStamp!.scheduleDataUpdatedAt!,
       }
     }
     case 'RD-2': {
@@ -469,8 +393,8 @@ function driveOf(row: string, instants: Instants = 'differ'): RowDrive {
         ws3History: answer.next.history,
         // Why: undo left the step's document current, and redo sends back the one this case
         // started from.
-        outgoingScheduleUpdatedAt: stepBack.documentStamp.scheduleUpdatedAt,
-        incomingScheduleUpdatedAt: CURRENT.documentStamp.scheduleUpdatedAt,
+        outgoingScheduleUpdatedAt: stepBack.documentStamp!.scheduleDataUpdatedAt!,
+        incomingScheduleUpdatedAt: CURRENT.documentStamp!.scheduleDataUpdatedAt!,
       }
     }
     case 'RD-3': {
@@ -502,7 +426,7 @@ function driveOf(row: string, instants: Instants = 'differ'): RowDrive {
         ws3Document: answer,
         ws3History: null,
         outgoingScheduleUpdatedAt,
-        incomingScheduleUpdatedAt: brought.documentStamp.scheduleUpdatedAt,
+        incomingScheduleUpdatedAt: brought.documentStamp!.scheduleDataUpdatedAt!,
       }
     }
     case 'RD-6':
@@ -512,7 +436,7 @@ function driveOf(row: string, instants: Instants = 'differ'): RowDrive {
         ws3Document: brought,
         ws3History: null,
         outgoingScheduleUpdatedAt,
-        incomingScheduleUpdatedAt: brought.documentStamp.scheduleUpdatedAt,
+        incomingScheduleUpdatedAt: brought.documentStamp!.scheduleDataUpdatedAt!,
       }
     case 'RD-7': {
       const template = instants === 'differ' ? THE_BUNDLED_TEMPLATE : TEMPLATE_SAME_SCHEDULE_STAMP
@@ -584,21 +508,21 @@ describe('表 T-230 -- the whole set of callers, before any of them is driven', 
 describe('WS-1 -- 照合するのは申告された刻印と現在の文書である', () => {
   it('GIVEN a caller that declares the CURRENT 刻印 WHEN it replaces THEN the replacement is accepted', () => {
     const one = bench(heldWithOneStep())
-    const outcome = one.run(driveOf('RD-6').call, { expectedStamp: CURRENT.documentStamp })
+    const outcome = one.run(driveOf('RD-6').call, { expectedStamp: CURRENT.documentStamp! })
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
   })
 
   const THREE_FIELDS: readonly (keyof DocumentStamp)[] = [
-    'scheduleUpdatedAt',
+    'scheduleDataUpdatedAt',
     'lastEditedBy',
-    'settingsUpdatedAt',
+    'documentUpdatedAt',
   ]
   for (const field of THREE_FIELDS) {
     it(`GIVEN a declared 刻印 differing only in \`${field}\` WHEN it replaces THEN WS-1 refuses and nothing is swapped`, () => {
       const one = bench(heldWithOneStep())
       const before = one.held()
       const outcome = one.run(driveOf('RD-6').call, {
-        expectedStamp: { ...CURRENT.documentStamp, [field]: 'not what the document says' },
+        expectedStamp: { ...CURRENT.documentStamp!, [field]: 'not what the document says' } as DocumentStamp,
       })
       expect(outcome.ok).toBe(false)
       if (!outcome.ok) {
@@ -624,7 +548,7 @@ describe('WS-1 -- 照合するのは申告された刻印と現在の文書で�
     const one = bench(heldWithOneStep())
     const outcome = one.run(
       { row: 'RD-6', document: OUT_OF_A_FILE },
-      { expectedStamp: CURRENT.documentStamp },
+      { expectedStamp: CURRENT.documentStamp! },
     )
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
     expect(accepted(outcome).document).toEqual(OUT_OF_A_FILE)
@@ -635,7 +559,7 @@ describe('WS-1 -- 照合するのは申告された刻印と現在の文書で�
     const one = bench(heldWithOneStep())
     const outcome = one.run(
       { row: 'RD-6', document: OUT_OF_A_FILE },
-      { expectedStamp: OUT_OF_A_FILE.documentStamp },
+      { expectedStamp: OUT_OF_A_FILE.documentStamp! },
     )
     expect(outcome.ok).toBe(false)
     if (!outcome.ok) expect(outcome.refusal.step).toBe('WS-1')
@@ -645,13 +569,14 @@ describe('WS-1 -- 照合するのは申告された刻印と現在の文書で�
 
 // Spec: WS-2, AG-9
 describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
-  const MOMENTS: readonly (keyof WriteMoment)[] = [
-    'dragInProgress',
-    'inPlaceEditInProgress',
-    'noticeDeliveryInProgress',
+  // Why: beta reasons carry the Agent API names (JDG-3781 RN-250, RN-254); the moment keeps its own keys.
+  const MOMENTS: readonly (readonly [keyof WriteMoment, string])[] = [
+    ['gestureInFlight', 'dragInProgress'],
+    ['editingInPlace', 'inPlaceEditInProgress'],
+    ['deliveringNotices', 'noticeDeliveryInProgress'],
   ]
 
-  for (const moment of MOMENTS) {
+  for (const [moment, reason] of MOMENTS) {
     it(`GIVEN \`${moment}\` at the moment of the call WHEN it replaces THEN WS-2 refuses, nothing is swapped and nothing is told`, () => {
       const one = bench(heldWithOneStep())
       const before = one.held()
@@ -659,7 +584,7 @@ describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
       expect(outcome.ok).toBe(false)
       if (!outcome.ok) {
         expect(outcome.refusal.step).toBe('WS-2')
-        expect(outcome.refusal.reason).toBe(moment)
+        expect(outcome.refusal.reason).toBe(reason)
       }
       expect(one.swapped).toEqual([])
       expect(one.delivered).toEqual([])
@@ -671,12 +596,12 @@ describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
   // Why: these two cases go through the shell; the delivery window is
   // changeDeliveryStateMachine.delivering, so only the shell's WS-7 can refuse.
   const SHELL_WATCHER = 'uf-8-9 WS-2 subscriber'
-  const LONG_AGO = { seenScheduleUpdatedAt: '2000-01-01T00:00:00Z' }
+  const LONG_AGO = { seenScheduleDataUpdatedAt: '2000-01-01T00:00:00Z' }
   const shellDocument = (rows: number): Document =>
     taskGroupDocument(
       Array.from({ length: rows }, (_one, index) => ({ id: `row-${index + 1}`, parentId: null })),
     ) as unknown as Document
-  const taskGroupsHeld = (bench: ShellBench): number => bench.loop.document().schedule.taskGroups.length
+  const taskGroupsHeld = (bench: ShellBench): number => (bench.loop.document().scheduleData.taskGroups ?? []).length
 
   it('GIVEN a subscriber inside WS-7 WHEN it writes back THEN it is refused -- 通知を配っているあいだの書き込みは拒否する', () => {
     // Why: the subscriber declares no moment, since it cannot know it; the shell does.
@@ -756,19 +681,19 @@ describe('表 T-230 の刻印の欄 -- 行ごとに', () => {
 
       if (cellOf(row, COL_STAMP) === '入ってきたまま') {
         expect(landed.documentStamp).toEqual(drive.ws3Document.documentStamp)
-        expect(landed.documentStamp.lastEditedBy).not.toBe(WRITER)
-        expect(landed.documentStamp.settingsUpdatedAt).not.toBe(WRITE_INSTANT)
-        expect(landed.documentStamp.scheduleUpdatedAt).not.toBe(WRITE_INSTANT)
+        expect(landed.documentStamp!.lastEditedBy).not.toEqual(WRITER_EDITOR)
+        expect(landed.documentStamp!.documentUpdatedAt).not.toBe(WRITE_INSTANT)
+        expect(landed.documentStamp!.scheduleDataUpdatedAt).not.toBe(WRITE_INSTANT)
       } else {
-        expect(landed.documentStamp.lastEditedBy).toBe(WRITER)
-        expect(landed.documentStamp.settingsUpdatedAt).toBe(WRITE_INSTANT)
+        expect(landed.documentStamp!.lastEditedBy).toEqual(WRITER_EDITOR)
+        expect(landed.documentStamp!.documentUpdatedAt).toBe(WRITE_INSTANT)
         // Why: the precondition is read from what WS-3 answered, not from the landed document,
         // which is the thing being judged.
         expect(
-          drive.ws3Document.schedule,
+          drive.ws3Document.scheduleData,
           'the merge this row drives is meant to change the 日程データの群',
-        ).not.toEqual(drive.start.document.schedule)
-        expect(landed.documentStamp.scheduleUpdatedAt).toBe(WRITE_INSTANT)
+        ).not.toEqual(drive.start.document.scheduleData)
+        expect(landed.documentStamp!.scheduleDataUpdatedAt).toBe(WRITE_INSTANT)
       }
     })
   }
@@ -816,7 +741,7 @@ describe('表 T-230 の取り消しの 1 段の欄 -- 行ごとに', () => {
 
     const back = undoEdit(one.held())
     expect(back.undone).toBe(true)
-    expect(back.next.document.schedule).toEqual(drive.start.document.schedule)
+    expect(back.next.document.scheduleData).toEqual(drive.start.document.scheduleData)
   })
 })
 
@@ -854,7 +779,7 @@ describe('表 T-230 の履歴の欄 -- 行ごとに', () => {
     expect(first.undone).toBe(true)
     const second = undoEdit(first.next)
     expect(second.undone, 'the 段 the history already held was thrown away').toBe(true)
-    expect(second.next.document.schedule).toEqual(ONE_STEP_BACK.schedule)
+    expect(second.next.document.scheduleData).toEqual(ONE_STEP_BACK.scheduleData)
   })
 
   for (const row of ['RD-4', 'RD-6']) {
@@ -896,9 +821,9 @@ describe('表 T-230 の `WS-3` の位置に立つもの -- 行ごとに', () => 
       const landed = accepted(one.run(drive.call)).document
 
       // Why: the stamp is left to the stamp-column cases; everything else must be what WS-3 answered.
-      expect(landed.schedule).toEqual(drive.ws3Document.schedule)
+      expect(landed.scheduleData).toEqual(drive.ws3Document.scheduleData)
       expect(landed.documentSettings).toEqual(drive.ws3Document.documentSettings)
-      expect(landed.schemaVersion).toBe(drive.ws3Document.schemaVersion)
+      expect(landed.schemaVersionUtc).toBe(drive.ws3Document.schemaVersionUtc)
     })
   }
 
@@ -914,8 +839,8 @@ describe('表 T-230 の `WS-3` の位置に立つもの -- 行ごとに', () => 
   it('GIVEN a document FR-023 would refuse WHEN RD-6 brings it THEN it still lands -- 入ってくる文書を検証し直してはならない', () => {
     // Why: RD-6 is the startup road (FR-062), whose document OP-5 and FR-023 already checked.
     const outOfRange = rowed(
-      [taskOf({ uid: 3, name: 'written long ago', start: '1801-05-04', finish: '1801-05-08' })],
-      stampOf({ scheduleUpdatedAt: FROM_A_FILE, settingsUpdatedAt: FROM_A_FILE }),
+      [taskOf({ uid: 3, name: 'written long ago', start: '1801-05-04T00:00:00', finish: '1801-05-08T00:00:00' })],
+      stampOf({ scheduleDataUpdatedAt: FROM_A_FILE, documentUpdatedAt: FROM_A_FILE }),
     )
     // Why: the bounds are the tool's constants (table T-214); the fixture only has to be one
     // FR-023 turns away, and the next line asserts that it is.
@@ -972,8 +897,8 @@ describe('WS-6 then WS-7 -- 差し替えの後に通知を配る', () => {
 
 describe('日程データの群が動いたか -- 出て行く文書と入ってくる文書の等値で導く', () => {
   it('GIVEN two different `scheduleUpdatedAt` WHEN the replacement lands THEN WS-7 is told the schedule moved', () => {
-    expect(OUT_OF_A_FILE.documentStamp.scheduleUpdatedAt).not.toBe(
-      CURRENT.documentStamp.scheduleUpdatedAt,
+    expect(OUT_OF_A_FILE.documentStamp!.scheduleDataUpdatedAt).not.toBe(
+      CURRENT.documentStamp!.scheduleDataUpdatedAt,
     )
     const one = bench(heldWithOneStep())
     const outcome = accepted(one.run({ row: 'RD-6', document: OUT_OF_A_FILE }))
@@ -984,8 +909,8 @@ describe('日程データの群が動いたか -- 出て行く文書と入って
   it('GIVEN two equal `scheduleUpdatedAt` WHEN the replacement lands THEN WS-7 is told it did not move, however different the rest is', () => {
     // Why: the judgement is the equality of scheduleUpdatedAt alone, not of the stamp,
     // because AG-6 must not fire on a write that moved only the settings group.
-    expect(SAME_SCHEDULE_STAMP.documentStamp.scheduleUpdatedAt).toBe(
-      CURRENT.documentStamp.scheduleUpdatedAt,
+    expect(SAME_SCHEDULE_STAMP.documentStamp!.scheduleDataUpdatedAt).toBe(
+      CURRENT.documentStamp!.scheduleDataUpdatedAt,
     )
     expect(SAME_SCHEDULE_STAMP.documentStamp).not.toEqual(CURRENT.documentStamp)
     const one = bench(heldWithOneStep())
@@ -996,7 +921,7 @@ describe('日程データの群が動いたか -- 出て行く文書と入って
 
   it('GIVEN an undo restoring an EARLIER 刻 WHEN it lands THEN it still counts as moved -- an equality, never an order', () => {
     const drive = driveOf('RD-1')
-    expect(drive.ws3Document.documentStamp.scheduleUpdatedAt).toBe(EARLIER)
+    expect(drive.ws3Document.documentStamp!.scheduleDataUpdatedAt).toBe(EARLIER)
     expect(EARLIER < NOW, 'the restored 刻 is the EARLIER of the two').toBe(true)
 
     const one = bench(drive.start)
@@ -1029,11 +954,11 @@ describe('日程データの群が動いたか -- 出て行く文書と入って
         const where = `${row} / ${instants}`
         const drive = driveOf(row, instants)
 
-        expect(drive.start.document.documentStamp.scheduleUpdatedAt, where).toBe(
+        expect(drive.start.document.documentStamp!.scheduleDataUpdatedAt, where).toBe(
           drive.outgoingScheduleUpdatedAt,
         )
         if (cellOf(row, COL_STAMP) === '入ってきたまま') {
-          expect(drive.ws3Document.documentStamp.scheduleUpdatedAt, where).toBe(
+          expect(drive.ws3Document.documentStamp!.scheduleDataUpdatedAt, where).toBe(
             drive.incomingScheduleUpdatedAt,
           )
         }
@@ -1100,10 +1025,10 @@ describe('表 T-230 RD-7 -- 扱いは `RD-4` と同じであり、選んだの�
     const drive = driveOf('RD-7')
     const one = bench(drive.start)
     const landed = accepted(one.run(drive.call)).document
-    expect(landed.documentStamp.lastEditedBy).toBe(WRITER)
-    expect(landed.documentStamp.settingsUpdatedAt).toBe(WRITE_INSTANT)
-    expect(landed.documentStamp.scheduleUpdatedAt).toBe(WRITE_INSTANT)
-    expect(landed.documentStamp.fileSavedAt).toBe(drive.ws3Document.documentStamp.fileSavedAt)
+    expect(landed.documentStamp!.lastEditedBy).toEqual(WRITER_EDITOR)
+    expect(landed.documentStamp!.documentUpdatedAt).toBe(WRITE_INSTANT)
+    expect(landed.documentStamp!.scheduleDataUpdatedAt).toBe(WRITE_INSTANT)
+    expect(landed.documentStamp!.fileSavedAt).toBe(drive.ws3Document.documentStamp!.fileSavedAt)
   })
 
   it('取り消しの 1 段: RD-7 (積まない) pushes none', () => {

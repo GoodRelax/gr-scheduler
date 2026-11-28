@@ -8,9 +8,15 @@ import { describe, expect, it } from 'vitest'
 import { exportSvg, type ExportScene } from '../../src/adapter/image-exporter/image-exporter'
 import type { ScreenView, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
 import { searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
-import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import {
+  SETTINGS_CONSTANTS,
+  SETTINGS_DEFAULTS,
+  taskGroupPanelWidthPxOf,
+  type DocumentSettings,
+  type DrawnSettings,
+} from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import { rulerHeightPxOf, type ScreenRect, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { searchTableElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
 import {
   advanceScreenSession,
@@ -106,13 +112,16 @@ describe('DFC-1353: the Document Title is drawn S-463 bold on the screen and in 
 
   it('FR-039 / EP-1 the Document Title in the exported picture has the S-463 weight', () => {
     const settings = SETTINGS_DEFAULTS as unknown as DocumentSettings
+    // Why: the beta settings hold no ruler height; it is derived from the font size preset (FR-039).
+    const panelWidthPx = taskGroupPanelWidthPxOf(settings)
+    const rulerHeightPx = rulerHeightPxOf({ ...SETTINGS_CONSTANTS, ...settings } as DrawnSettings)
     const regions: ScreenRegions = {
       appHeader: { x: 0, y: 0, width: 1000, height: 56 },
       scheduleCanvas: { x: 0, y: 56, width: 1000, height: 744 },
-      taskGroupPanel: { x: 0, y: 56, width: settings.taskGroupPanelWidthPx, height: 744 },
-      timeRuler: { x: settings.taskGroupPanelWidthPx, y: 56, width: 1000 - settings.taskGroupPanelWidthPx, height: settings.rulerHeightPx },
+      taskGroupPanel: { x: 0, y: 56, width: panelWidthPx, height: 744 },
+      timeRuler: { x: panelWidthPx, y: 56, width: 1000 - panelWidthPx, height: rulerHeightPx },
       propertiesPanel: { x: 1000, y: 56, width: 0, height: 744 },
-      taskGroupArea: { x: settings.taskGroupPanelWidthPx, y: 56 + settings.rulerHeightPx, width: 1000 - settings.taskGroupPanelWidthPx, height: 700 },
+      taskGroupArea: { x: panelWidthPx, y: 56 + rulerHeightPx, width: 1000 - panelWidthPx, height: 700 },
     }
     const scene = {
       svg: '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="11" r="3"/></svg>',
@@ -155,45 +164,39 @@ describe('DFC-1659: every other letter on the screen is S-529 (FR-039)', () => {
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
+
+// Why: the first template task without its actual, parent, links and origin; absent keys stand for the alpha nulls.
+const plainTaskOf = (): Loose => {
+  const { parentTaskUid: _parent, actualStart: _start, stop: _stop, actualFinish: _finish, resume: _resume, resumeValid: _valid,
+    percentComplete: _percent, predecessorLinks: _links, grs: _grs, ...rest } = firstOf('tasks')
+  return rest
+}
 
 const SEARCH_SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE.scheduleData,
   tasks: [1, 2, 3].map((uid) => ({
-    ...firstOf('tasks'),
+    ...plainTaskOf(),
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid - 1,
     name: `task ${uid}`,
     start: `2026-01-0${uid}T00:00:00`,
     finish: `2026-01-1${uid}T00:00:00`,
     milestone: false,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    dependencies: [],
+    grs: { style: blankTaskStyle(false), taskGroupId: 'task-group-top' },
   })),
-  taskGroups: [{ ...firstOf('taskGroups'), id: 'task-group-top', parentId: null, order: 0, name: 'Program', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: [1, 2, 3].map((uid) => ({ taskUid: uid, taskGroupId: 'task-group-top' })),
+  taskGroups: [{ ...firstOf('taskGroups'), id: 'task-group-top', siblingIndex: 0, name: 'Program' }],
   resources: [],
   assignments: [],
-  commentBoxes: [],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
 const searchViewOf = (): SearchPanelView => {
   const shown = advanceScreenSession(emptyScreenSession, { type: 'searchEntryPressed' } as unknown as SessionEvent).state
   const session = { ...shown, screen: { ...shown.screen, screenLanguage: 'ja', helpLanguage: 'ja' } } as unknown as ScreenSession
-  const view = searchPanelFromSession(session, emptySearchPanelSession, { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }, SEARCH_SCHEDULE, CANVAS)
+  const view = searchPanelFromSession(session, emptySearchPanelSession, NO_ROW_CHECKED, SEARCH_SCHEDULE, CANVAS)
   if (view === null) throw new Error('a shown search panel has a view')
   return view
 }

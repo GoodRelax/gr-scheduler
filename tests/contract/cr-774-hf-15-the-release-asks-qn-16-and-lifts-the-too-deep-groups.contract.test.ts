@@ -17,6 +17,7 @@ import {
   idsDeeperThan,
   landingAt,
   liftMovesAfter,
+  moveOf,
   releaseAt,
   shellOf,
   under,
@@ -51,8 +52,8 @@ describe('UF-97 -- a release past the limit returns the move and the lifts as on
     expect(bundles, 'the move and the lifts are ONE bundle, which is one undo step').toHaveLength(1)
     const bundle = bundles[0] ?? []
     const move = bundle[bundle.length - 1]
-    expect(move).toMatchObject({ kind: 'moveTaskGroup', taskGroupId: 'H', parentId: landing?.parentId })
-    expect(bundle.slice(0, -1).map((one) => [one.kind, one.taskGroupId])).toEqual([
+    expect(move).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'H', parentTaskGroupId: landing?.parentId })
+    expect(bundle.slice(0, -1).map((one) => [one.type, one.taskGroupId])).toEqual([
       ['moveTaskGroup', 'H4a'],
       ['moveTaskGroup', 'H4b'],
     ])
@@ -62,10 +63,7 @@ describe('UF-97 -- a release past the limit returns the move and the lifts as on
     const landing = landingAt('H', 1, under('P1'))
     expect(landing).not.toBeNull()
     const settled = landing as NonNullable<typeof landing>
-    const moveFirst = [
-      { kind: 'moveTaskGroup', taskGroupId: 'H', parentId: settled.parentId, order: settled.order },
-      ...liftMovesAfter('H', settled),
-    ]
+    const moveFirst = [moveOf('H', settled.parentId, settled.order), ...liftMovesAfter('H', settled)]
     const bundle = bundlesOf(releaseAt('H', 1, under('P1')))[0] ?? []
     // Why: by id: applyMoves appends a moved row, so the arrays differ in order while the tree is the same.
     const byId = (rows: ReturnType<typeof applyMoves>) => [...rows].sort((x, y) => x.id.localeCompare(y.id))
@@ -131,7 +129,7 @@ const CASES: readonly Case[] = [
 function afterTheBundle(held: string, above: string, steps: number): readonly TaskGroupRow[] {
   const landing = landingAt(held, steps, under(above))
   if (landing === null) throw new Error('premise: the gap has a landing')
-  const move = { kind: 'moveTaskGroup', taskGroupId: held, parentId: landing.parentId, order: landing.order }
+  const move = moveOf(held, landing.parentId, landing.order)
   return applyMoves(groupsOf(), [move, ...liftMovesAfter(held, landing)])
 }
 
@@ -148,7 +146,7 @@ describe('HF-15 -- the lift: group at limit - 1 becomes the parent, straight aft
     const landing = landingAt('H', 1, under('P1'))
     const lifts = liftMovesAfter('H', landing as NonNullable<typeof landing>)
     expect(lifts.length).toBeGreaterThan(0)
-    expect(lifts.every((one) => one.kind === 'moveTaskGroup')).toBe(true)
+    expect(lifts.every((one) => one.type === 'moveTaskGroup')).toBe(true)
   })
 
   it('a task group that does not go past the limit is not moved', () => {
@@ -171,13 +169,13 @@ describe('HF-15 / QN-16 -- let go past the limit, the screen asks before it writ
 
   it('while the group is carried to a gap past the limit, the cue says so; let go, QN-16 is up and nothing is written yet', () => {
     const built = shellOf()
-    const before = structuredClone(built.loop.document().schedule.taskGroups)
+    const before = structuredClone(built.loop.document().scheduleData.taskGroups)
     const to = carryUnder(built, 'S', 'P1', 1)
     const cue = built.lastView().taskGroupPanel?.dropCue as unknown as { isPastDepthCap?: boolean } | null | undefined
     expect(cue?.isPastDepthCap).toBe(true)
     built.release(to.x, to.y)
     expect(confirmationOf(built)?.question).toBe('QN-16')
-    expect(built.loop.document().schedule.taskGroups, 'nothing is written before the answer').toEqual(before)
+    expect(built.loop.document().scheduleData.taskGroups, 'nothing is written before the answer').toEqual(before)
     expect(built.loop.hasUnsavedEdits()).toBe(false)
   })
 
@@ -220,7 +218,7 @@ describe('HF-15 / QN-16 -- No (cancel) changes nothing and adds no undo step', (
 describe('HF-15 / QN-16 -- Yes (proceed) moves the group and lifts the too-deep ones, and one undo takes both back', () => {
   it('S put under P as its last child: P > S > S1 > S2 > {S3, S4}, the tasks stay where they were', () => {
     const built = shellOf()
-    const before = structuredClone(built.loop.document().schedule)
+    const before = structuredClone(built.loop.document().scheduleData)
     dragUnder(built, 'S', 'P1', 1)
     built.send(key(answerKey('proceed')))
     expect(confirmationOf(built)).toBeNull()
@@ -230,10 +228,12 @@ describe('HF-15 / QN-16 -- Yes (proceed) moves the group and lifts the too-deep 
     expect(childrenIn(after, 'S1')).toEqual(['S2'])
     expect(childrenIn(after, 'S2')).toEqual(['S3', 'S4'])
     expect(deepestIn(after)).toBe(S_125)
-    expect(built.loop.document().schedule.taskGroupMembers, 'a Task stays on the task group that carries it').toEqual(before.taskGroupMembers)
-    // Why: HM-9 (MUST) re-ranks wbsOrder by the task group tree on every move, so the Task is compared without it.
-    const withoutRank = (tasks: typeof before.tasks) => tasks.map(({ wbsOrder: _rank, ...rest }) => rest)
-    expect(withoutRank(built.loop.document().schedule.tasks)).toEqual(withoutRank(before.tasks))
+    // Why: the membership row is the task's own grs.taskGroupId in beta (JDG-3614).
+    const membersOf = (tasks: typeof before.tasks) => (tasks ?? []).map((one) => ({ taskUid: one.uid, taskGroupId: one.grs.taskGroupId }))
+    expect(membersOf(built.loop.document().scheduleData.tasks), 'a Task stays on the task group that carries it').toEqual(membersOf(before.tasks))
+    // Why: HM-9 (MUST) re-ranks siblingIndex by the task group tree on every move, so the Task is compared without it.
+    const withoutRank = (tasks: typeof before.tasks) => (tasks ?? []).map(({ siblingIndex: _rank, ...rest }) => rest)
+    expect(withoutRank(built.loop.document().scheduleData.tasks)).toEqual(withoutRank(before.tasks))
   })
 
   it('two task groups past the limit are lifted in tree order, the second after the first', () => {
@@ -258,11 +258,11 @@ describe('HF-15 / QN-16 -- Yes (proceed) moves the group and lifts the too-deep 
 
   it('one undo puts the moved group and the lifted ones back together; nothing is half undone', () => {
     const built = shellOf()
-    const before = structuredClone(built.loop.document().schedule.taskGroups)
+    const before = structuredClone(built.loop.document().scheduleData.taskGroups)
     dragUnder(built, 'H', 'P1', 2)
     built.send(key(answerKey('proceed')))
-    expect(built.loop.document().schedule.taskGroups).not.toEqual(before)
+    expect(built.loop.document().scheduleData.taskGroups).not.toEqual(before)
     built.send(key('Z', { ctrl: true }))
-    expect(built.loop.document().schedule.taskGroups).toEqual(before)
+    expect(built.loop.document().scheduleData.taskGroups).toEqual(before)
   })
 })

@@ -16,7 +16,7 @@ import {
   emptyScreenSession,
   type ScreenSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith } from '../../src/entity/document-model/selection/selection'
 import {
   NOT_STORED_HELP_SIZES,
@@ -113,11 +113,12 @@ const ERD_DETAIL = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', '
 const dependencyDocument = (linkType: number) =>
   taskGroupDocument([{ id: 'task-group-1', parentId: null }, { id: 'task-group-2', parentId: null }], {}, {
     tasks: [
-      taskOf(1),
+      taskOf(1, { grs: { taskGroupId: 'task-group-1' } }),
       taskOf(2, {
         start: '2026-04-13T08:00:00',
         finish: '2026-04-17T17:00:00',
-        dependencies: [{ predecessorUid: 1, linkType, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }],
+        predecessorLinks: [{ predecessorUid: 1, type: linkType }],
+        grs: { taskGroupId: 'task-group-2' },
       }),
     ],
   })
@@ -126,7 +127,7 @@ describe('FR-072 -- the document settings are read only in the panel, but for th
   const panel = () => {
     const document = taskGroupDocument([{ id: 'task-group-1', parentId: null }])
     return propertiesPanelFromSelection(
-      document.schedule as unknown as Schedule,
+      document.scheduleData as unknown as ScheduleData,
       document.documentSettings as never,
       emptySelection(),
       sessionShowing('documentSettings'),
@@ -158,14 +159,14 @@ describe('FR-072 -- the document settings are read only in the panel, but for th
     const hue = described!.fields.find((one) => one.row === THEME_HUE_FIELD)
     expect(hue?.isEditable, 'the excepted field is the one FR-041 places').toBe(true)
     expect(hue?.controls.map((one) => one.key), 'and it writes the theme hue').toEqual([
-      { holder: 'project', column: 'themeHue' },
+      { holder: 'documentSettings', column: 'themeHue' },
     ])
   })
 })
 
 describe('T-018 -- a dependency kind on the screen', () => {
-  it('premise: AT-46 is Dependency.linkType', () => {
-    expect(ERD_DETAIL).toContain('| AT-46 | `Dependency` | `linkType` |')
+  it('premise: AT-46 is PredecessorLink.type', () => {
+    expect(ERD_DETAIL).toContain('| AT-46 | `PredecessorLink` | `type` |')
   })
 
   it('premise: table T-018 gives the four abbreviations', () => {
@@ -176,7 +177,7 @@ describe('T-018 -- a dependency kind on the screen', () => {
   it.each(KINDS.map((one) => [one.abbreviation, one.linkType] as const))(`${Q17} -- %s (linkType %s)`, (abbreviation, linkType) => {
     const document = dependencyDocument(linkType)
     const described = propertiesPanelFromSelection(
-      document.schedule as unknown as Schedule,
+      document.scheduleData as unknown as ScheduleData,
       document.documentSettings as never,
       selectionWith(emptySelection(), { kind: 'dependency', successorUid: 2, ordinal: 0 }),
       sessionShowing('selection'),
@@ -189,7 +190,7 @@ describe('T-018 -- a dependency kind on the screen', () => {
   it.each(KINDS.map((one) => [one.abbreviation, one.linkType] as const))(`${Q18} -- %s (linkType %s)`, (_abbreviation, linkType) => {
     const document = dependencyDocument(linkType)
     const described = propertiesPanelFromSelection(
-      document.schedule as unknown as Schedule,
+      document.scheduleData as unknown as ScheduleData,
       document.documentSettings as never,
       selectionWith(emptySelection(), { kind: 'dependency', successorUid: 2, ordinal: 0 }),
       sessionShowing('selection'),

@@ -40,9 +40,9 @@ function template(): Document {
 }
 
 function firstDayCovered(document: Document): string {
-  const days = document.schedule.tasks
+  const days = (document.scheduleData.tasks ?? [])
     .flatMap((one) => [one.start, one.actualStart])
-    .filter((one): one is string => one !== null)
+    .filter((one): one is string => one !== undefined)
     .sort()
   const first = days[0]
   if (first === undefined) throw new Error('the startup template holds no dated Task')
@@ -113,6 +113,15 @@ function bench(document: Document, fromTemplate: boolean): Bench {
   }
 }
 
+type FixedPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { type: 'fixed' }>
+
+// Why: CR-851 holds the place in one scrollPosition object; a written place is the fixed kind (S-77, S-78, S-176, S-177).
+function placeOf(settings: DocumentSettings): FixedPlace {
+  const place = settings.scrollPosition
+  if (place?.type !== 'fixed') throw new Error(`the settings hold no fixed place: ${JSON.stringify(place)}`)
+  return place
+}
+
 function drawnNow(loop: FrameLoop) {
   const now = loop.current()
   if (now === null) throw new Error('the loop has drawn no frame')
@@ -156,15 +165,16 @@ describe(`表 T-024a OP-10 -- ${OP_10_WRITTEN}`, () => {
     const document = template()
     const regions = drawnNow(bench(document, true).loop).regions
     const shell = heldViewPlaceOf({ readEnvironment: () => SCREEN }, true)
-    const drawn = shell.viewSettingsOnce(document, document.documentSettings, regions).settings
-    const written = shell.documentToWrite(document).documentSettings as DocumentSettings
+    const drawn = placeOf(shell.viewSettingsOnce(document, document.documentSettings ?? {}, regions).settings)
+    const writtenSettings = shell.documentToWrite(document).documentSettings as DocumentSettings
+    const written = placeOf(writtenSettings)
 
-    expect(written.scrollDate).toBe(drawn.scrollDate)
-    expect(written.scrollDateFraction).toBe(drawn.scrollDateFraction)
-    expect(written.scrollTaskGroupFraction).toBe(0)
-    expect(written.scrollTaskGroupId).toBe(drawn.scrollTaskGroupId)
+    expect(written.leftEdgeDay).toBe(drawn.leftEdgeDay)
+    expect(written.leftEdgeDayOffsetPercent).toBe(drawn.leftEdgeDayOffsetPercent)
+    expect(written.topEdgeTaskGroupOffsetPercent).toBe(0)
+    expect(written.topEdgeTaskGroupId).toBe(drawn.topEdgeTaskGroupId)
 
-    const axis = timeAxisOf(written, regions)
+    const axis = timeAxisOf(writtenSettings, regions)
     const atMargin = dateAtX(axis, regions.taskGroupArea.x + STARTUP_MARGIN_PX)
     expect(atMargin).toEqual(dayOf(firstDayCovered(document)))
     expect(dateAtX(axis, regions.taskGroupArea.x)).not.toEqual(dayOf(firstDayCovered(document)))
@@ -172,7 +182,7 @@ describe(`表 T-024a OP-10 -- ${OP_10_WRITTEN}`, () => {
 
   it('the open document keeps its null place', () => {
     const document = template()
-    expect(document.documentSettings.scrollDate).toBeNull()
+    expect(document.documentSettings?.scrollPosition).toBeUndefined()
   })
 })
 

@@ -13,6 +13,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { RATIO, notStored, stored } from '../unit/cr-430-cross-section-scene'
 import { contextOf, documentOf, taskOf } from './cr-606-stage'
 import { bare, specTable, unbroken } from './spec-table'
@@ -38,7 +39,9 @@ const UN_7_ROW = '`FR-158` の「時刻を表示する」を含む'
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-const CM_97 = commandNameOf('CM-97')
+// Why: beta folds CM-97 setTimeOfDayVisible into CM-111 editDocumentSettings (RN-188); it is told by what it sets.
+const CM_111 = commandNameOf('CM-111')
+const CM_97 = `${CM_111} /isTimeOfDayVisible`
 
 const K_146 = 'K-146'
 const K_140 = 'K-140'
@@ -59,9 +62,13 @@ describe('the clauses these cases are built from still read as quoted', () => {
 
 // Why: two tasks on a screen narrow enough that the ceiling of the days is below the ceiling of the hours.
 const TASKS = [taskOf(1), taskOf(2, { start: '2026-05-04T08:00:00', finish: '2026-05-15T17:00:00' })]
+// Why: the alpha zoomX is written as 3.75 x zoomX in the beta dayWidthPx (MAPPING.md zoomX, RN-103); the cases keep zoomX numbers.
+const DAY_WIDTH_OF_ZOOM_X_1 = Number(SETTINGS_DEFAULTS['dayWidthPx'])
 const documentWith = (settings: Readonly<Record<string, unknown>>): Document => {
   const base = documentOf({ tasks: TASKS })
-  return { ...base, documentSettings: { ...base.documentSettings, ...settings } } as unknown as Document
+  const { zoomX, ...rest } = settings
+  const zoom = typeof zoomX === 'number' ? { dayWidthPx: zoomX * DAY_WIDTH_OF_ZOOM_X_1 } : {}
+  return { ...base, documentSettings: { ...base.documentSettings, ...rest, ...zoom } } as unknown as Document
 }
 
 async function settingsStage(document: Document, language: DisplayLanguage = 'ja'): Promise<ExportStage> {
@@ -86,10 +93,15 @@ async function commitOn(stage: ExportStage, commit: FieldCommit): Promise<void> 
   await stage.pointAt(1, 1)
 }
 
-const kindsOf = (commands: readonly unknown[]): string[] => commands.map((one) => String((one as { kind?: unknown }).kind))
+const kindsOf = (commands: readonly unknown[]): string[] =>
+  commands.map((one) => {
+    const command = one as { readonly type?: unknown; readonly set?: object }
+    if (command.type !== CM_111 || command.set === undefined) return String(command.type)
+    return [CM_111, ...Object.keys(command.set).map((key) => `/${key}`)].join(' ')
+  })
 
 const showsOf = (stage: ExportStage): unknown => (stage.loop.document().documentSettings as unknown as Record<string, unknown>)[SHOWS_TIME_OF_DAY]
-const zoomXOf = (stage: ExportStage): number => stage.loop.document().documentSettings.zoomX
+const zoomXOf = (stage: ExportStage): number => (stage.loop.document().documentSettings?.dayWidthPx ?? Number.NaN) / DAY_WIDTH_OF_ZOOM_X_1
 
 const dayCeilingOf = (stage: ExportStage): number => {
   const frame = stage.loop.current()

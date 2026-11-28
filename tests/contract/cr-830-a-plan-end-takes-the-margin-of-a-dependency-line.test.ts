@@ -9,7 +9,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   answersAtPointer,
@@ -73,32 +73,37 @@ interface Stage {
 
 const linkTo = (predecessorUid: number): unknown => ({
   predecessorUid,
-  linkType: 1,
-  lag: 0,
-  carry: {},
-  carryElements: [],
+  type: 1,
 })
 
-const stageOf = (tasks: readonly Task[], isTwoRows: boolean, zoomX: number): Stage => {
-  const base = scheduleOf({ tasks, shapeKind: 'rectangle' }) as unknown as Record<string, unknown>
+// Why: the third argument is the alpha zoomX; beta draws a day dayWidthPx wide, 3.75 px at the alpha zoom 1.
+const stageOf = (tasks: readonly Task[], isTwoRows: boolean, dayWidthRatio: number): Stage => {
+  const base = scheduleOf({ tasks, taskShape: 'rectangle' }) as unknown as Record<string, unknown>
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
   const schedule = (
     isTwoRows
       ? {
           ...base,
-          taskGroups: [g1, { ...g1, id: 'g2', name: 'g2', order: 1 }],
-          taskGroupMembers: tasks.map((one) => {
-            const uid = (one as unknown as { uid: number }).uid
-            return { taskUid: uid, taskGroupId: uid === 1 ? 'g1' : 'g2' }
-          }),
+          taskGroups: [g1, { ...g1, id: 'g2', name: 'g2', siblingIndex: 1 }],
+          tasks: (base['tasks'] as Record<string, unknown>[]).map((one) => ({
+            ...one,
+            grs: { ...(one['grs'] as Record<string, unknown>), taskGroupId: one['uid'] === 1 ? 'g1' : 'g2' },
+          })),
         }
       : base
-  ) as unknown as Schedule
+  ) as unknown as ScheduleData
+  // Why: the left edge stays on day 1 as the alpha scrollDate put it; beta holds the left edge only in a fixed scroll position.
   const settings = {
     ...SETTINGS_DEFAULTS,
-    zoomX,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 3.75 * dayWidthRatio,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
   } as unknown as DocumentSettings
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
@@ -177,7 +182,7 @@ const verticalRunNear = (path: readonly Pt[], x: number): readonly [Pt, Pt] => {
 
 // Why: the falling FS line -- the predecessor in row g1, the successor in row g2 a week later.
 const PREDECESSOR = taskOf({ uid: 1, start: day(2), finish: day(4) })
-const SUCCESSOR = taskOf({ uid: 2, start: day(12), finish: day(15), dependencies: [linkTo(1)] })
+const SUCCESSOR = taskOf({ uid: 2, start: day(12), finish: day(15), predecessorLinks: [linkTo(1)] })
 
 describe('CR-830 -- the spec text the cases rest on', () => {
   it('GA-19 states the off-shape exception and keeps the answer order', () => {
@@ -270,7 +275,7 @@ describe(`CR-830 -- GA-19 「${GA_19_OFF_SHAPE}${GA_19_DRAWN_ONLY}」`, () => {
 
 describe(`CR-830 -- GA-19 「${GA_19_SHORT_LINE}」 (RP-1)`, () => {
   const LEFT = taskOf({ uid: 1, start: day(2), finish: day(4) })
-  const RIGHT = taskOf({ uid: 2, start: day(6), finish: day(8), dependencies: [linkTo(1)] })
+  const RIGHT = taskOf({ uid: 2, start: day(6), finish: day(8), predecessorLinks: [linkTo(1)] })
 
   it('case 5: a short same-row line between two plan ends answers GA-19 on its drawn line', () => {
     const stage = stageOf([LEFT, RIGHT], false, 6)

@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { commandFromFieldCommit } from '../../src/adapter/input-command-translator/input-command-translator'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   DisplayLanguage,
   FieldCommit,
@@ -105,9 +106,12 @@ const S_531 = sizeOf('S-531')
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-const CM_67 = commandNameOf('CM-67')
-const CM_87 = commandNameOf('CM-87')
-const CM_91 = commandNameOf('CM-91')
+// Why: beta folds CM-67 (the width), CM-87 (the tolerance) and CM-91 (the width fix) into CM-111 editDocumentSettings
+// (RN-173, RN-156, RN-172; the tolerance moved to documentSettings.delayDiagnosisSettings, RN-064); each is told by what it sets.
+const CM_111 = commandNameOf('CM-111')
+const CM_67 = `${CM_111} /taskGroupPanelWidthPx`
+const CM_87 = `${CM_111} /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`
+const CM_91 = `${CM_111} /isTaskGroupPanelWidthFixed`
 
 const K_60 = 'K-60'
 const K_71 = 'K-71'
@@ -150,7 +154,22 @@ async function commitOn(stage: ExportStage, commit: FieldCommit): Promise<void> 
   await stage.pointAt(1, 1)
 }
 
-const kindsOf = (commands: readonly unknown[]): string[] => commands.map((one) => String((one as { kind?: unknown }).kind))
+const setPointersOf = (value: unknown, at: string): readonly string[] =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? Object.entries(value).flatMap(([key, inner]) => setPointersOf(inner, `${at}/${key}`))
+    : [at]
+
+const kindsOf = (commands: readonly unknown[]): string[] =>
+  commands.map((one) => {
+    const command = one as { readonly type?: unknown; readonly set?: object }
+    if (command.type !== CM_111 || command.set === undefined) return String(command.type)
+    return [CM_111, ...setPointersOf(command.set, '')].join(' ')
+  })
+
+const settingsOf = (stage: ExportStage) => stage.loop.document().documentSettings ?? {}
+
+// Why: the display scale is stored as a ratio in the beta (RN-025): the alpha 150 percent is 1.5.
+const SCALE_150 = '1.5'
 
 const dividersOf = (stage: ExportStage): string[] => stage.lastView().frame.dividers.map((one) => one.panel)
 
@@ -195,7 +214,7 @@ describe('FR-052 T-368 WF-1 / WF-2 -- the fix check and the width input', () => 
     const commit = commitOf(K_71, 'taskGroupPanelWidthPx', '260')
     expect(kindsOf(commandFromFieldCommit(commit, contextOf(withWidth(250.6, true))))).toEqual([CM_67])
     await commitOn(stage, commit)
-    expect(stage.loop.document().documentSettings.taskGroupPanelWidthPx).toBe(260)
+    expect(settingsOf(stage).taskGroupPanelWidthPx).toBe(260)
   })
 
   it(`${WF_2_UNFIXED} -- unfixed it shows the value and cannot be written; fixed it can`, async () => {
@@ -210,7 +229,7 @@ describe('FR-052 T-368 WF-1 / WF-2 -- the fix check and the width input', () => 
     expect(commandFromFieldCommit(commit, contextOf(withWidth(300, true)))).toEqual([])
     const stage = await settingsStage(withWidth(300, true))
     await commitOn(stage, commit)
-    expect(stage.loop.document().documentSettings.taskGroupPanelWidthPx).toBe(300)
+    expect(settingsOf(stage).taskGroupPanelWidthPx).toBe(300)
     expect(fieldOf(stage.lastView(), K_71).controls[0]?.text).toBe('300')
   })
 
@@ -232,7 +251,7 @@ describe('FR-052 T-368 WF-3 -- the drawn width read-out', () => {
   it(`${WF_3_FOLLOW} -- a display scale and a width change rewrite it on the next picture`, async () => {
     const stage = await settingsStage(withWidth(300, true))
     const before = fieldOf(stage.lastView(), WF_3).readout
-    await commitOn(stage, commitOf(K_125, 'displayScale', '150'))
+    await commitOn(stage, commitOf(K_125, 'displayScale', SCALE_150))
     const scaled = fieldOf(stage.lastView(), WF_3).readout
     expect(scaled).not.toBe(before)
     expect(scaled).toBe(readoutOf(drawnWidthOf(stage)))
@@ -256,10 +275,10 @@ describe('FR-052 T-368 WF-4 -- the boundary while the width is fixed', () => {
 
   it(`${WF_4_SCALE} -- S-79 stays, and the drawn width is the one the unfixed width draws`, async () => {
     const fixed = await settingsStage(withWidth(300, true))
-    await commitOn(fixed, commitOf(K_125, 'displayScale', '150'))
+    await commitOn(fixed, commitOf(K_125, 'displayScale', SCALE_150))
     const unfixed = await settingsStage(withWidth(300, false))
-    await commitOn(unfixed, commitOf(K_125, 'displayScale', '150'))
-    expect(fixed.loop.document().documentSettings.taskGroupPanelWidthPx).toBe(300)
+    await commitOn(unfixed, commitOf(K_125, 'displayScale', SCALE_150))
+    expect(settingsOf(fixed).taskGroupPanelWidthPx).toBe(300)
     expect(drawnWidthOf(fixed)).toBe(drawnWidthOf(unfixed))
   })
 })
@@ -316,10 +335,11 @@ describe('FR-072 T-369 -- the order and the names of the settings face', () => {
   it(`${FR_131_FIELD} -- a whole number of working days settles as one ${CM_87}`, async () => {
     const field = fieldOf((await settingsStage(DOCUMENT)).lastView(), K_140)
     expect(field.controls.map((one) => one.kind)).toEqual(['number'])
-    const commit = commitOf(K_140, 'parentTaskProgressToleranceDays', '3', 'project')
+    const commit = commitOf(K_140, 'parentTaskProgressToleranceDays', '3')
     const commands = commandFromFieldCommit(commit, contextOf(DOCUMENT))
     expect(kindsOf(commands)).toEqual([CM_87])
-    expect(Object.values(commands[0] as unknown as Record<string, unknown>)).toContain(3)
+    const set = (commands[0] as unknown as { readonly set?: { readonly delayDiagnosisSettings?: Record<string, unknown> } }).set
+    expect(Object.values(set?.delayDiagnosisSettings ?? {})).toContain(3)
   })
 
   it(`${FR_131_FIELD} -- T-369 FO-12: not on the panel of a chosen task`, () => {
@@ -351,9 +371,10 @@ function hueButtonsOf(view: ScreenView, hue: number): FakeElement[] {
 describe('FR-041 -- the chosen theme hue swatch is ringed', () => {
   it(`${FR_041_RING} -- the swatch equal to themeHue alone carries the S-530 outline at S-531`, async () => {
     const stage = await settingsStage(DOCUMENT)
-    const hue = stage.loop.document().schedule.project.themeHue
+    // Why: beta stores the theme hue as a name in documentSettings (S-73); the shell is wired with its degrees.
+    const hue = settingsOf(stage).themeHue ?? 'blue'
     const choiceValues = fieldOf(stage.lastView(), K_60).controls[0]?.choiceValues ?? []
-    const buttons = hueButtonsOf(stage.lastView(), hue)
+    const buttons = hueButtonsOf(stage.lastView(), themeHueDegreesOf({ themeHue: hue }))
     expect(buttons).toHaveLength(choiceValues.length)
     const ringed = buttons.map((one) => (styleMap(one).get('outline') ?? '') !== '')
     expect(ringed).toEqual(choiceValues.map((value) => value === String(hue)))

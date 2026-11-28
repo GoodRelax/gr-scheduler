@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -17,15 +17,11 @@ const TASKS = GROUPS.map((_, index) => taskOf({ uid: index + 1, name: `task ${in
 
 const BOX = {
   id: 'h1',
-  start: '2026-03-02',
-  finish: '2026-03-12',
-  topTaskGroupId: 'gb',
-  bottomTaskGroupId: 'gd',
-  strokeColor: null,
-  cornerRadiusPx: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
+  style: { fill: { color: { type: 'theme' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, widthPx: 1 } },
+  firstDay: '2026-03-02',
+  lastDay: '2026-03-12',
+  firstTaskGroupId: 'gb',
+  lastTaskGroupId: 'gd',
 }
 
 interface Frame {
@@ -43,19 +39,20 @@ const sceneWith = (hidden: readonly GroupId[], box: Readonly<Record<string, unkn
   const base = scheduleOf({ tasks: TASKS, highlightBoxes: [box] })
   const schedule = {
     ...base,
-    taskGroups: GROUPS.map((id, order) => ({
+    tasks: (base.tasks ?? []).map((one, index) => ({ ...one, grs: { ...one.grs, taskGroupId: GROUPS[index] } })),
+    taskGroups: GROUPS.map((id, siblingIndex) => ({
       id,
-      parentId: null,
       name: id,
-      derivedFromTaskUid: null,
-      order,
-      treeState: hidden.includes(id) ? 'hidden' : 'auto',
-      color: null,
-      minHeightPx: null,
+      siblingIndex,
+      ...(hidden.includes(id) ? { showMode: 'hidden' } : {}),
     })),
-    taskGroupMembers: TASKS.map((one, index) => ({ taskUid: (one as unknown as { uid: number }).uid, taskGroupId: GROUPS[index] })),
-  } as unknown as Schedule
-  const settings = { ...SETTINGS_DEFAULTS, zoomX: 8, scrollDate: day(1), stackDirection: 'down' } as unknown as Parameters<typeof layoutFromSchedule>[1]
+  } as unknown as ScheduleData
+  const settings = {
+    ...SETTINGS_DEFAULTS,
+    dayWidthPx: 3.75 * 8,
+    scrollPosition: { type: 'fixed', leftEdgeDay: day(1).slice(0, 10), leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: GROUPS[0], topEdgeTaskGroupOffsetPercent: 0 },
+    taskPlacementDirection: 'topToBottom',
+  } as unknown as Parameters<typeof layoutFromSchedule>[1]
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)

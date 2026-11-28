@@ -67,11 +67,18 @@ export interface PastCapLanding {
 }
 
 export interface MoveCommand {
-  readonly kind: string
+  readonly type: string
   readonly taskGroupId: string
-  readonly parentId: string | null
-  readonly order: number
+  readonly parentTaskGroupId?: string
+  readonly siblingIndex: number
 }
+
+// Why: the stage's own reading of a stored task group: no parent is null, the sibling index is the order (CR-851, JDG-3309).
+// Why: the beta CM-73 command a landing writes: a top landing stores no parent (JDG-3309).
+export const moveOf = (taskGroupId: string, parentId: string | null, order: number): MoveCommand =>
+  parentId === null
+    ? { type: 'moveTaskGroup', taskGroupId, siblingIndex: order }
+    : { type: 'moveTaskGroup', taskGroupId, parentTaskGroupId: parentId, siblingIndex: order }
 
 export interface TaskGroupRow {
   readonly id: string
@@ -97,7 +104,7 @@ const boxOf = (id: string): Box => {
 // Why: the boundary under a drawn row is the gap between it and the next drawn row.
 export const under = (id: string): number => boxOf(id).y + boxOf(id).height
 
-export const indentPx = (document: Document = documentOf()): number => S_37 * displayRatioOf(document.documentSettings)
+export const indentPx = (document: Document = documentOf()): number => S_37 * displayRatioOf(document.documentSettings ?? {})
 
 const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false }
 
@@ -124,6 +131,8 @@ function contextOf(press: PointerPress): InputContext {
   return {
     document: documentOf(),
     drawnTaskGroupBoxes: boxesOf(),
+    // Why: the beta landing reads a fold off the layout: a task group whose children are all unplaced is folded (JDG-3663).
+    layout: { taskGroups: boxesOf().map((one) => ({ taskGroupId: one.taskGroupId })) },
     regions: { taskGroupArea: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,
   } as unknown as InputContext
@@ -158,11 +167,16 @@ export interface ChangeAction {
 
 export const actionOf = (result: TranslatedInput): ChangeAction | null => result.action as unknown as ChangeAction | null
 
-// Why: empty when the release wrote nothing; the bundles are one undo step each.
-export const bundlesOf = (result: TranslatedInput): readonly (readonly MoveCommand[])[] => actionOf(result)?.writes ?? []
+// Why: empty when the release wrote nothing; the bundles are one undo step each. Only the moves are read: in beta a bundle
+// also carries the drop's show-mode write (showModeStateMachine taskGroupDropped, HF-15), which is not a move.
+export const bundlesOf = (result: TranslatedInput): readonly (readonly MoveCommand[])[] =>
+  (actionOf(result)?.writes ?? []).map((bundle) => bundle.filter((one) => one.type === 'moveTaskGroup'))
+
+const storedGroupsOf = (document: Document): readonly { id: string; parentTaskGroupId?: string; siblingIndex?: number }[] =>
+  (document.scheduleData.taskGroups ?? []) as readonly { id: string; parentTaskGroupId?: string; siblingIndex?: number }[]
 
 export const groupsOf = (document: Document = documentOf()): readonly TaskGroupRow[] =>
-  document.schedule.taskGroups as unknown as readonly TaskGroupRow[]
+  storedGroupsOf(document).map((one) => ({ id: one.id, parentId: one.parentTaskGroupId ?? null, order: one.siblingIndex ?? 0 }))
 
 type LiftMovesAfter = (taskGroups: readonly unknown[], heldGroupId: string, landing: unknown) => readonly MoveCommand[]
 
@@ -170,21 +184,22 @@ type LiftMovesAfter = (taskGroups: readonly unknown[], heldGroupId: string, land
 export function liftMovesAfter(heldId: string, landing: PastCapLanding): readonly MoveCommand[] {
   const found = (grab as unknown as { taskGroupLiftMovesAfter?: LiftMovesAfter }).taskGroupLiftMovesAfter
   if (found === undefined) throw new Error('premise: task-group-grab.ts exports taskGroupLiftMovesAfter (CR-774 section 5.1)')
-  return found(groupsOf(), heldId, landing)
+  return found(storedGroupsOf(documentOf()), heldId, landing)
 }
 
 // Why: the CM-73 reading of a move: order is the index among the new parent's children with the moved one taken out.
 export function applyMoves(groups: readonly TaskGroupRow[], commands: readonly MoveCommand[]): readonly TaskGroupRow[] {
   let now = groups.map((one) => ({ ...one }))
   for (const command of commands) {
-    if (command.kind !== 'moveTaskGroup') throw new Error(`premise: only moves are applied, got ${command.kind}`)
+    if (command.type !== 'moveTaskGroup') throw new Error(`premise: only moves are applied, got ${command.type}`)
+    const parentId = command.parentTaskGroupId ?? null
     const rest = now.filter((one) => one.id !== command.taskGroupId)
-    const kin = rest.filter((one) => one.parentId === command.parentId).sort((a, b) => a.order - b.order)
-    const at = Math.max(0, Math.min(kin.length, Math.trunc(command.order)))
-    kin.splice(at, 0, { id: command.taskGroupId, parentId: command.parentId, order: 0 })
+    const kin = rest.filter((one) => one.parentId === parentId).sort((a, b) => a.order - b.order)
+    const at = Math.max(0, Math.min(kin.length, Math.trunc(command.siblingIndex)))
+    kin.splice(at, 0, { id: command.taskGroupId, parentId, order: 0 })
     const placed = new Map(kin.map((one, rank) => [one.id, rank]))
-    now = [...rest, { id: command.taskGroupId, parentId: command.parentId, order: 0 }].map((one) =>
-      one.parentId === command.parentId ? { ...one, order: placed.get(one.id) ?? one.order } : one,
+    now = [...rest, { id: command.taskGroupId, parentId, order: 0 }].map((one) =>
+      one.parentId === parentId ? { ...one, order: placed.get(one.id) ?? one.order } : one,
     )
   }
   return now
@@ -209,7 +224,8 @@ export const idsDeeperThan = (groups: readonly TaskGroupRow[], limit: number): r
 
 // Why: the same tree through the frame loop, so the question and the answer are the real ones.
 export function shellOf(language: 'ja' | 'en' = 'ja'): Shell {
-  const open = ROWS.map((one) => ({ ...one, treeState: 'expanded' as const }))
+  // Why: alpha 'expanded' on every group shows each child: every group but a top one holds shown (MAPPING /$defs/TaskGroup/treeState).
+  const open = ROWS.map((one) => (one.parentId === null ? one : { ...one, showMode: 'shown' as const }))
   return shell(taskGroupDocument(open) as unknown as Document, language)
 }
 

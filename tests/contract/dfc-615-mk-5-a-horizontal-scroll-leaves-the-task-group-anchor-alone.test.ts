@@ -11,7 +11,7 @@ const MK_5_ROW = '| MK-5 | Ctrl ＋ Shift ＋ ホイール | 横スクロール 
 
 const TASK_GROUP_COUNT = 60
 const SEATED_TASK_GROUP = 'task-group-20'
-const SEATED_TASK_GROUP_PART = 0.3
+const SEATED_TASK_GROUP_PART_PERCENT = 30
 const NOTCHES = 12
 
 const benches: ShellBench[] = []
@@ -22,9 +22,27 @@ afterEach(() => {
 const rows = (): TaskGroupSeed[] =>
   Array.from({ length: TASK_GROUP_COUNT }, (_unused, index) => ({ id: `task-group-${index + 1}`, parentId: null }))
 
-const bench = (displayScale: number, zoomY: number): ShellBench => {
+// Why: the vertical zoom is a ratio of 1 or more with the depth GRS shows (JDG-3293, JDG-3697); the alpha zoomY below
+// 1 (a coarser level of detail) is a ratio of 1 that shows one level.
+const VERTICAL_ZOOMS = [
+  { name: 'ratio 1', verticalZoom: { ratio: 1 } },
+  { name: 'ratio 1, one level shown', verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },
+  { name: 'ratio 2.5', verticalZoom: { ratio: 2.5 } },
+] as const
+
+const bench = (displayScaleRatio: number, verticalZoom: Readonly<Record<string, number>>): ShellBench => {
   const built = shell(
-    taskGroupDocument(rows(), { displayScale, zoomY, scrollTaskGroupId: SEATED_TASK_GROUP, scrollTaskGroupFraction: SEATED_TASK_GROUP_PART }),
+    taskGroupDocument(rows(), {
+      displayScaleRatio,
+      verticalZoom,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: SEATED_TASK_GROUP,
+        topEdgeTaskGroupOffsetPercent: SEATED_TASK_GROUP_PART_PERCENT,
+      },
+    }),
   )
   benches.push(built)
   return built
@@ -43,7 +61,8 @@ const sidewaysWheel = (built: ShellBench, direction: 1 | -1): HumanInput => {
   }
 }
 
-const settingsOf = (built: ShellBench) => built.loop.document().documentSettings as unknown as Record<string, unknown>
+const scrollOf = (built: ShellBench) =>
+  (built.loop.document().documentSettings?.scrollPosition ?? {}) as unknown as Record<string, unknown>
 
 describe('DFC-615 premise -- the clause these cases press still stands', () => {
   it(MK_5_ROW, () => {
@@ -52,19 +71,19 @@ describe('DFC-615 premise -- the clause these cases press still stands', () => {
 })
 
 describe('T-023 MK-5 -- a sideways scroll leaves the task group anchor where it was', () => {
-  it.each(DISPLAY_SCALE_STEPS.flatMap((scale) => [1, 0.5, 2.5].map((zoomY) => [scale, zoomY] as const)))(
-    'display scale %d, zoomY %d: every notch moves the date and none moves the task group or the place inside it',
-    (scale, zoomY) => {
-      const built = bench(scale, zoomY)
-      const start = { ...settingsOf(built) }
+  it.each(DISPLAY_SCALE_STEPS.flatMap((scale) => VERTICAL_ZOOMS.map((zoom) => [scale, zoom.name, zoom.verticalZoom] as const)))(
+    'display scale %d, vertical zoom %s: every notch moves the date and none moves the task group or the place inside it',
+    (scale, _zoomName, verticalZoom) => {
+      const built = bench(scale, verticalZoom)
+      const start = { ...scrollOf(built) }
       const seen = new Set<unknown>()
       for (const direction of [1, -1] as const) {
         for (let notch = 0; notch < NOTCHES; notch++) {
           built.send(sidewaysWheel(built, direction))
-          const now = settingsOf(built)
-          expect(now['scrollTaskGroupId'], MK_5_ROW).toBe(start['scrollTaskGroupId'])
-          expect(now['scrollTaskGroupFraction'], MK_5_ROW).toBe(start['scrollTaskGroupFraction'])
-          seen.add(`${String(now['scrollDate'])}/${String(now['scrollDateFraction'])}`)
+          const now = scrollOf(built)
+          expect(now['topEdgeTaskGroupId'], MK_5_ROW).toBe(start['topEdgeTaskGroupId'])
+          expect(now['topEdgeTaskGroupOffsetPercent'], MK_5_ROW).toBe(start['topEdgeTaskGroupOffsetPercent'])
+          seen.add(`${String(now['leftEdgeDay'])}/${String(now['leftEdgeDayOffsetPercent'])}`)
         }
       }
       expect(seen.size, 'premise: the sideways scroll moved the view across').toBeGreaterThan(1)

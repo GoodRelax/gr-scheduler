@@ -30,7 +30,7 @@ const DOCUMENT = markerDocument()
 const STATUS_DAY = calendarDayOf(MARKER_STATUS_DATE)
 
 const taskOf = (uid: number): Task => {
-  const found = DOCUMENT.schedule.tasks.find((one) => one.uid === uid)
+  const found = DOCUMENT.scheduleData.tasks?.find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`premise: the document holds task ${uid}`)
   return found
 }

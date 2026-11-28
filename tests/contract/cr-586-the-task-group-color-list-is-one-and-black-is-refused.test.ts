@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   PropertyControl,
   ScreenViewReadings,
@@ -16,7 +17,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { COLUMN_SHAPES, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { COLUMN_SHAPES, type Color, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySelection,
   selectionWith,
@@ -115,34 +116,60 @@ const ROW_ID = 'g1'
 const oneTaskGroup = (): Document =>
   taskGroupDocument([{ id: ROW_ID, parentId: null }]) as unknown as Document
 
-const colorOf = (document: Document): string | null =>
-  document.schedule.taskGroups.find((one) => one.id === ROW_ID)?.color ?? null
+// Why: beta stores a task group color as style.color (RN-021), a Color (MAPPING R7): a palette name as
+// { type: palette, name } with dimGray / lightGray in camel case, '#light/#dark' as a custom color, and alpha's
+// transparent as no style at all (the beta leaves an absent style uncolored, JDG-3310).
+const BETA_PALETTE_NAME: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+const betaColorOf = (spelling: string): Color | undefined => {
+  if (spelling === TRANSPARENT) return undefined
+  const custom = /^(#[0-9a-fA-F]{6})\/(#[0-9a-fA-F]{6})$/.exec(spelling)
+  if (custom !== null) {
+    return {
+      type: 'custom',
+      light: { hexColor: (custom[1] as string).toLowerCase() },
+      dark: { hexColor: (custom[2] as string).toLowerCase() },
+    }
+  }
+  return { type: 'palette', name: (BETA_PALETTE_NAME[spelling] ?? spelling) as never }
+}
+
+const colorOf = (document: Document): Color | undefined =>
+  document.scheduleData.taskGroups?.find((one) => one.id === ROW_ID)?.style?.color
 
 // Spec: CM-30
+// Why: CM-30 setTaskGroupColor is folded into editTaskGroup (RN-168); transparent clears the style.
 const editWithSetTaskGroupColor = (color: string) => {
-  const command: TaskGroupCommand = { kind: 'setTaskGroupColor', taskGroupId: ROW_ID, color }
+  const beta = betaColorOf(color)
+  const command: TaskGroupCommand =
+    beta === undefined
+      ? { type: 'editTaskGroup', taskGroupId: ROW_ID, clear: ['/style'] }
+      : { type: 'editTaskGroup', taskGroupId: ROW_ID, set: { style: { color: beta } } }
   return editDocument(oneTaskGroup(), command, LIMITS, 'row')
 }
+
+// Spec: CM-107
+// Why: the row of editTaskGroup, which carries CM-30's color (RN-168).
+const EDIT_TASK_GROUP_ROW = 'CM-107'
 
 describe(`CM-30 setTaskGroupColor takes the one list (CV-9, CR-586 seam S-4)`, () => {
   it.each(TASK_GROUP_COLORS.map((name) => [name]))('every name the task group color field offers is accepted: %s', (name) => {
     const result = editWithSetTaskGroupColor(name)
     expect(result.ok, JSON.stringify(result)).toBe(true)
-    if (result.ok) expect(colorOf(result.document)).toBe(name)
+    if (result.ok) expect(colorOf(result.document)).toEqual(betaColorOf(name))
   })
 
   it.each(BANDLESS.map((name) => [name]))(`${CV_9_REFUSED} -- %s is refused with CM-30 / CV-9`, (name) => {
     const result = editWithSetTaskGroupColor(name)
     expect(result.ok, JSON.stringify(result)).toBe(false)
     if (result.ok) return
-    expect(result.refusals.some((one) => one.command === 'CM-30' && one.rule === 'CV-9'), JSON.stringify(result.refusals)).toBe(true)
+    expect(result.refusals.some((one) => one.command === EDIT_TASK_GROUP_ROW && one.rule === 'CV-9'), JSON.stringify(result.refusals)).toBe(true)
   })
 
   it(`${CV_2_TWO_VALUES} -- a custom color is still accepted`, () => {
     const custom = '#123456/#abcdef'
     const result = editWithSetTaskGroupColor(custom)
     expect(result.ok, JSON.stringify(result)).toBe(true)
-    if (result.ok) expect(colorOf(result.document)).toBe(custom)
+    if (result.ok) expect(colorOf(result.document)).toEqual(betaColorOf(custom))
   })
 
   it('a name that is neither on the list nor a custom color is refused', () => {
@@ -157,7 +184,10 @@ const TEMPLATE_TEXT = readRepoFile(
 
 function templateWithRowColor(color: string): string {
   const json = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
-  json['schedule']['taskGroups'][0]['color'] = color
+  const beta = betaColorOf(color)
+  const row = json['scheduleData']['taskGroups'][0]
+  if (beta === undefined) delete row['style']
+  else row['style'] = { color: beta }
   return JSON.stringify(json)
 }
 
@@ -167,7 +197,7 @@ describe(`GRS JSON read (CV-9, RS-25, CR-586 seam S-5)`, () => {
     expect(read.ok).toBe(false)
     if (read.ok) return
     expect(read.reason).toBe('RS-25')
-    expect(read.faults.some((one) => one.at.includes('taskGroups/0/color')), JSON.stringify(read.faults)).toBe(true)
+    expect(read.faults.some((one) => one.at.includes('taskGroups/0/style/color')), JSON.stringify(read.faults)).toBe(true)
   })
 
   it.each(TASK_GROUP_COLORS.map((name) => [name]))('control: a task group colored %s is read', (name) => {
@@ -195,25 +225,34 @@ const SETTINGS = nested(SETTINGS_DEFAULTS as Readonly<Record<string, unknown>>)
 const HIGHLIGHT_ID = 'h1'
 const COMMENT_ID = 'c1'
 
-const PANEL_SCHEDULE: Schedule = taskGroupDocument([{ id: ROW_ID, parentId: null }], {}, {
-  taskVisuals: [
-    { taskUid: 1, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null },
-  ],
+// Why: the alpha nulls written as beta's values for them (MAPPING: the theme colors, S-371 50, S-374 1, S-624 10,
+// S-600 offset 0, a free point at 50 percent of the band); the task keeps the blank style taskGroupDocument gives.
+const THEME: Color = { type: 'theme' }
+const PANEL_SCHEDULE: ScheduleData = taskGroupDocument([{ id: ROW_ID, parentId: null }], {}, {
   highlightBoxes: [
     {
-      id: HIGHLIGHT_ID, start: '2026-04-02T08:00:00', finish: '2026-04-20T17:00:00',
-      topTaskGroupId: ROW_ID, bottomTaskGroupId: ROW_ID, strokeColor: null, cornerRadiusPx: null,
-      strokeWidthPx: null, fillColor: null, fillTransparencyPercent: null,
+      id: HIGHLIGHT_ID,
+      style: { fill: { color: THEME, opacityPercent: 50 }, stroke: { color: THEME, widthPx: 1 } },
+      firstDay: '2026-04-02',
+      lastDay: '2026-04-20',
+      firstTaskGroupId: ROW_ID,
+      lastTaskGroupId: ROW_ID,
     },
   ],
   commentBoxes: [
     {
-      id: COMMENT_ID, leaderShapeKind: null, text: 'a note', anchorDate: '2026-04-08', anchorTaskGroupId: ROW_ID,
-      bodyOffsetPx: null, strokeColor: null, strokeWidthPx: null, fillColor: null,
-      fillTransparencyPercent: null, textColor: null,
+      id: COMMENT_ID,
+      text: 'a note',
+      style: {
+        fill: { color: THEME, opacityPercent: 100 },
+        stroke: { color: THEME, widthPx: 1 },
+        font: { color: THEME, sizePx: 10 },
+      },
+      leaderTarget: { type: 'freePoint', dateTime: '2026-04-08T00:00:00', taskGroupId: ROW_ID, taskGroupTopOffsetPercent: 50 },
+      bodyOffsetPx: { dx: 0, dy: 0 },
     },
   ],
-})['schedule'] as Schedule
+})['scheduleData'] as ScheduleData
 
 const READINGS = (taskGroupIds: readonly string[]): ScreenViewReadings => ({
   openedFileName: null,
@@ -226,7 +265,7 @@ const READINGS = (taskGroupIds: readonly string[]): ScreenViewReadings => ({
   commandPaletteAt: { x: 0, y: 0 },
   iconUnderPointer: null,
   themePreference: 'light',
-  themeHue: PANEL_SCHEDULE.project.themeHue ?? 0,
+  themeHue: themeHueDegreesOf(SETTINGS),
   selectedTaskGroupIds: [...taskGroupIds],
   selectedResourceUids: [],
   notices: [],
@@ -244,7 +283,7 @@ const sessionShowing = (selection: Selection, taskGroupIds: readonly string[]): 
 }) as ScreenSession
 
 const ENTITY_OF_HOLDER: Readonly<Record<string, keyof typeof COLUMN_SHAPES>> = {
-  taskVisual: 'TaskVisual',
+  taskVisual: 'TaskStyle',
   taskGroup: 'TaskGroup',
   highlightBox: 'HighlightBox',
   commentBox: 'CommentBox',

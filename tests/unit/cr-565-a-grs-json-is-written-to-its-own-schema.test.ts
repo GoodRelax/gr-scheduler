@@ -83,9 +83,9 @@ type Group = Record<string, unknown>
 
 // Why: this build states its own version through the bundled template (AM-2);
 // no table of the manuscript holds the value.
-const THIS_BUILD: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const THIS_BUILD: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
 const NEWER = `9${THIS_BUILD.slice(1)}`
-const OLDER = '2000-01-01'
+const OLDER = '2000-01-01T00:00:00Z'
 const UNKNOWN_KEY = 'keyFromALaterVersion'
 const UNKNOWN_COLUMN = 'aColumnNoBuildOfThisToolCanRead'
 // Why: a nested item the document held until CR-572 made it a tool constant (S-81); no stored item is nested now.
@@ -94,7 +94,7 @@ const RETIRED_NESTED_KEY = 'exportCanvas'
 const templateCopy = (): Group => structuredClone(startupTemplate) as unknown as Group
 const settingsOf = (root: Group): Group => root['documentSettings'] as Group
 const firstTaskOf = (root: Group): Group => {
-  const tasks = (root['schedule'] as { tasks: Group[] }).tasks
+  const tasks = (root['scheduleData'] as { tasks: Group[] }).tasks
   const first = tasks[0]
   if (first === undefined) throw new Error('the startup template holds no task')
   return first
@@ -102,7 +102,7 @@ const firstTaskOf = (root: Group): Group => {
 
 const handed = (version: string, change: (root: Group) => void = () => undefined): string => {
   const root = templateCopy()
-  root['schemaVersion'] = version
+  root['schemaVersionUtc'] = version
   change(root)
   return JSON.stringify(root)
 }
@@ -136,7 +136,7 @@ describe('FR-024 (MUST) -- what is written fits this build s own schema, at this
     ['an older document', OLDER],
   ])('%s, once written, carries this build s schemaVersion', (_name, version) => {
     const written = writtenOf(opened(handed(version)).document)
-    expect(written['schemaVersion'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
+    expect(written['schemaVersionUtc'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
     expect(validateDocument(written).errors, FR_024_FITS_THE_SCHEMA).toEqual([])
   })
 
@@ -146,7 +146,7 @@ describe('FR-024 (MUST) -- what is written fits this build s own schema, at this
       settings[UNKNOWN_KEY] = 7
       settings['exportPngScale'] = 2
       settings[RETIRED_NESTED_KEY] = { width: 1200, height: 800, laterWidth: 3 }
-      settings['displayScale'] = 'not a step'
+      settings['displayScaleRatio'] = 'not a step'
       firstTaskOf(root)[UNKNOWN_COLUMN] = 'from a later build'
     })
     const out = jsonFromDocument(opened(text).document)
@@ -161,7 +161,7 @@ describe('FR-024 (MUST) -- what is written fits this build s own schema, at this
 describe('OP-6 (MUST) -- documentSettings is read for what this build s schema knows', () => {
   it('an unknown key is dropped, not written back, and not told on a document that is not newer', () => {
     const read = opened(handed(THIS_BUILD, (root) => void (settingsOf(root)[UNKNOWN_KEY] = 7)))
-    expect(Object.hasOwn(read.document.documentSettings, UNKNOWN_KEY)).toBe(false)
+    expect(Object.hasOwn(read.document.documentSettings ?? {}, UNKNOWN_KEY)).toBe(false)
     expect(read.unreadColumns).toEqual([])
     expect(Object.hasOwn(settingsOf(writtenOf(read.document)), UNKNOWN_KEY), OP_6_DROPPED_NOT_WRITTEN_BACK).toBe(false)
   })
@@ -169,13 +169,13 @@ describe('OP-6 (MUST) -- documentSettings is read for what this build s schema k
   it('a wrong-typed item falls back to its default, and every other item is kept', () => {
     const read = opened(
       handed(THIS_BUILD, (root) => {
-        settingsOf(root)['displayScale'] = 'not a step'
-        settingsOf(root)['fontSizeStep'] = 'L'
+        settingsOf(root)['displayScaleRatio'] = 'not a step'
+        settingsOf(root)['fontSizePreset'] = 'large'
       }),
     )
     const settings = read.document.documentSettings as unknown as Group
-    expect(settings['displayScale']).toEqual(settingDefaultOf('displayScale'))
-    expect(settings['fontSizeStep']).toBe('L')
+    expect(settings['displayScaleRatio']).toEqual(settingDefaultOf('displayScaleRatio'))
+    expect(settings['fontSizePreset']).toBe('large')
     expect(read.unreadColumns, 'OP-6: not told on a document that is not newer').toEqual([])
   })
 
@@ -185,7 +185,7 @@ describe('OP-6 (MUST) -- documentSettings is read for what this build s schema k
         settingsOf(root)[RETIRED_NESTED_KEY] = { width: 1200, height: 800, laterWidth: 3 }
       }),
     )
-    expect(Object.hasOwn(read.document.documentSettings, RETIRED_NESTED_KEY)).toBe(false)
+    expect(Object.hasOwn(read.document.documentSettings ?? {}, RETIRED_NESTED_KEY)).toBe(false)
     expect(read.unreadColumns, 'OP-6: not told on a document that is not newer').toEqual([])
   })
 
@@ -193,11 +193,11 @@ describe('OP-6 (MUST) -- documentSettings is read for what this build s schema k
     const read = opened(
       handed(NEWER, (root) => {
         settingsOf(root)[UNKNOWN_KEY] = 7
-        settingsOf(root)['displayScale'] = 'not a step'
+        settingsOf(root)['displayScaleRatio'] = 'not a step'
       }),
     )
     expect(read.unreadColumns.some((one) => one.includes(UNKNOWN_KEY)), FR_073_NOT_DROPPED_UNLISTED).toBe(true)
-    expect(read.unreadColumns.some((one) => one.includes('displayScale')), FR_073_NOT_DROPPED_UNLISTED).toBe(true)
+    expect(read.unreadColumns.some((one) => one.includes('displayScaleRatio')), FR_073_NOT_DROPPED_UNLISTED).toBe(true)
   })
 
   it('no settings key refuses the document, however many are wrong at once (Chapter 6.1, MUST NOT)', () => {
@@ -386,9 +386,9 @@ const wordsOf = (row: string): { text: string; next: string } => {
 
 const HANDED_TITLE = 'Handed over'
 const titled = (root: Group): void => {
-  ;((root['schedule'] as Group)['project'] as Group)['title'] = HANDED_TITLE
+  ;((root['scheduleData'] as Group)['project'] as Group)['title'] = HANDED_TITLE
 }
-const titleOf = (document: Document): unknown => (document.schedule.project as unknown as Group)['title']
+const titleOf = (document: Document): unknown => (document.scheduleData.project as unknown as Group)['title']
 
 const toldOf = (view: ScreenView, row: string): Notice | undefined =>
   view.notices.find((one) => one.text === wordsOf(row).text)
@@ -436,7 +436,7 @@ describe('FR-073 through the shell -- a newer document opened and saved', () => 
     const bytes = run.saved[run.saved.length - 1]
     expect(bytes, 'SK-11 wrote nothing').toBeDefined()
     const written = JSON.parse(new TextDecoder().decode(bytes)) as Group
-    expect(written['schemaVersion'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
+    expect(written['schemaVersionUtc'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
     expect(validateDocument(written).errors, FR_024_FITS_THE_SCHEMA).toEqual([])
     expect(Object.hasOwn(settingsOf(written), UNKNOWN_KEY), FR_073_NOT_CARRIED).toBe(false)
   })

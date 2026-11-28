@@ -44,13 +44,14 @@ describe('CR-409 -- the manuscript these cases are driven by', () => {
 })
 
 describe('S-234 -- the steps and the default of table T-202', () => {
-  it('spells the ten steps 50 .. 200 in order, with 100 as the default', () => {
-    expect(DISPLAY_SCALE_STEPS).toEqual([50, 67, 75, 90, 100, 110, 125, 150, 175, 200])
-    expect(DEFAULT_DISPLAY_SCALE).toBe(100)
+  // Why: beta S-234 is displayScaleRatio, the ratio itself (RN-025: 50 .. 200 -> 0.5 .. 2).
+  it('spells the ten steps 0.5 .. 2 in order, with 1 as the default', () => {
+    expect(DISPLAY_SCALE_STEPS).toEqual([0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2])
+    expect(DEFAULT_DISPLAY_SCALE).toBe(1)
   })
 
   it('generates the default the table prints', () => {
-    expect(SETTINGS_DEFAULTS['displayScale']).toBe(DEFAULT_DISPLAY_SCALE)
+    expect(SETTINGS_DEFAULTS['displayScaleRatio']).toBe(DEFAULT_DISPLAY_SCALE)
   })
 
   it('holds S-236 at exactly 0.625, the 5/8 of CR-417 with no rounding', () => {
@@ -61,7 +62,7 @@ describe('S-234 -- the steps and the default of table T-202', () => {
     const schema = JSON.parse(
       readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8'),
     ) as { readonly properties: Record<string, { readonly properties?: Record<string, { readonly enum?: unknown }> }> }
-    expect(schema.properties['documentSettings']?.properties?.['displayScale']?.enum).toEqual([...DISPLAY_SCALE_STEPS])
+    expect(schema.properties['documentSettings']?.properties?.['displayScaleRatio']?.enum).toEqual([...DISPLAY_SCALE_STEPS])
   })
 })
 
@@ -77,11 +78,11 @@ const ENV: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 56, s
 describe('FR-039 (MUST) -- the drawn ratio', () => {
   it.each([
     [DEFAULT_DISPLAY_SCALE, 0.625],
-    [200, 1.25],
-    [50, 0.3125],
+    [2, 1.25],
+    [0.5, 0.3125],
   ])('answers %s -> %s', (scale, ratio) => {
     expect(displayRatioAt(scale), 'the manuscript alone').toBeCloseTo(ratio, 12)
-    const settings = { ...(TEMPLATE.documentSettings as object), displayScale: scale } as unknown as DocumentSettings
+    const settings = { ...(TEMPLATE.documentSettings as object), displayScaleRatio: scale } as unknown as DocumentSettings
     expect(displayRatioOf(settings), FR_039_THE_RATIO).toBeCloseTo(ratio, 12)
   })
 
@@ -92,9 +93,10 @@ describe('FR-039 (MUST) -- the drawn ratio', () => {
       if (tail === undefined) nested[head!] = value
       else nested[head!] = { ...((nested[head!] as object | undefined) ?? {}), [tail]: value }
     }
-    const settings = { ...nested, scrollDate: '2026-01-01', zoomX: 1 } as unknown as DocumentSettings
+    // Why: the alpha scrollDate alone (no task group) is an automatic scroll position; zoomX 1 is the S-75 day (JDG-3292).
+    const settings = { ...nested, scrollPosition: { type: 'automatic' }, dayWidthPx: SETTINGS_DEFAULTS['dayWidthPx'] } as unknown as DocumentSettings
     const layout = layoutFromSchedule(
-      TEMPLATE.schedule as Document['schedule'],
+      TEMPLATE.scheduleData as Document['scheduleData'],
       settings,
       regionsFromScreen({ ...ENV, propertyPanelWidth: 0 }, settings),
     )
@@ -104,21 +106,21 @@ describe('FR-039 (MUST) -- the drawn ratio', () => {
 })
 
 describe('FR-039 (MUST) -- a document opens at the step it stored', () => {
-  it.each([150, DEFAULT_DISPLAY_SCALE])('reads a stored %s as that step and draws it at S-234 / 100 x S-236', (stored) => {
-    const read = documentFromJson(textWith({ displayScale: stored }))
+  it.each([1.5, DEFAULT_DISPLAY_SCALE])('reads a stored %s as that step and draws it at S-234 x S-236', (stored) => {
+    const read = documentFromJson(textWith({ displayScaleRatio: stored }))
     if (!read.ok) throw new Error(`${FR_039_OPEN_AT_THE_STORED_STEP} -- refused: ${JSON.stringify(read.faults)}`)
-    expect(read.document.documentSettings.displayScale, FR_039_OPEN_AT_THE_STORED_STEP).toBe(stored)
-    expect(displayRatioOf(read.document.documentSettings), FR_039_THE_RATIO).toBeCloseTo(displayRatioAt(stored), 12)
+    expect(read.document.documentSettings?.displayScaleRatio, FR_039_OPEN_AT_THE_STORED_STEP).toBe(stored)
+    expect(displayRatioOf(read.document.documentSettings ?? {}), FR_039_THE_RATIO).toBeCloseTo(displayRatioAt(stored), 12)
   })
 })
 
 describe('FR-039 (MUST NOT) with OP-6 -- a value off the steps opens at the default, not at a near step', () => {
   // Why: OP-6 (CR-565) reads an enum miss as that key alone at its default; the trailing
   // clause of FR-039 still says refused with RS-25, reported as a spec mismatch, not pinned.
-  it.each([33, 66, 85])('reads a stored %s as the default step', (scale) => {
-    const read = documentFromJson(textWith({ displayScale: scale }))
+  it.each([0.33, 0.66, 0.85])('reads a stored %s as the default step', (scale) => {
+    const read = documentFromJson(textWith({ displayScaleRatio: scale }))
     if (!read.ok) throw new Error(`OP-6 -- ${scale} refused: ${JSON.stringify(read.faults)}`)
-    expect(read.document.documentSettings.displayScale, `${FR_039_NO_ROUNDING_TO_A_STEP} -- ${scale}`).toBe(
+    expect(read.document.documentSettings?.displayScaleRatio, `${FR_039_NO_ROUNDING_TO_A_STEP} -- ${scale}`).toBe(
       DEFAULT_DISPLAY_SCALE,
     )
   })
@@ -146,8 +148,7 @@ const headerAt = (scale: number): ScreenView => {
   }
   const document = {
     ...structuredClone(TEMPLATE),
-    documentSettings: { ...TEMPLATE.documentSettings, displayScale: scale },
-    changeLog: [],
+    documentSettings: { ...TEMPLATE.documentSettings, displayScaleRatio: scale },
   } as unknown as Document
   frameLoop({ showSvg: () => undefined } as never, document, ENV, { surface, language: 'ja' })
   for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {

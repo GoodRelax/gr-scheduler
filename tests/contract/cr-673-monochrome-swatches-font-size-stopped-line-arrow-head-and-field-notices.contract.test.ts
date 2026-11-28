@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   AppHeaderItems,
   PropertiesPanel,
@@ -17,8 +18,12 @@ import type {
   ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import {
+  SETTINGS_CONSTANTS,
+  SETTINGS_DEFAULTS,
+  type DocumentSettings,
+} from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { BarGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { frameLoop, type FrameEnvironment, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
@@ -88,8 +93,11 @@ const HUE_TURN = 360
 const SEXTANT = 30
 const WHEEL = 12
 
-// Spec: T-216
-const S_73_DEFAULT = Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? ''))
+// Spec: T-202
+// Why: S-73 holds a hue name since CR-851; the hue is the angle GRS holds for that name (table T-305).
+const S_73_DEFAULT = themeHueDegreesOf({
+  themeHue: bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/['`]/g, '') as NonNullable<DocumentSettings['themeHue']>,
+})
 
 // Spec: T-305
 const ROSTER = specTable('T-305').rows.map((row) => {
@@ -158,8 +166,8 @@ const READINGS_BASE = {
 }
 
 function settingsPanel(preference: Preference, monochrome: boolean): PropertiesPanel {
-  const schedule = { ...TEMPLATE_DOCUMENT.schedule, project: { ...TEMPLATE_DOCUMENT.schedule.project, themeHue: S_73_DEFAULT } }
-  const settings = { ...TEMPLATE_DOCUMENT.documentSettings, isThemeMonochrome: monochrome }
+  const schedule = TEMPLATE_DOCUMENT.scheduleData
+  const settings = { ...TEMPLATE_DOCUMENT.documentSettings, themeHue: SETTINGS_DEFAULTS['themeHue'], isThemeMonochrome: monochrome }
   const session = {
     ...emptyScreenSession,
     screen: {
@@ -324,7 +332,7 @@ const ACTUAL_START = '2026-04-06'
 const STOP_DAY = '2026-04-08'
 
 // Spec: PS-3, PS-4, T-019a
-const SHAPES = ['arrow', 'endpointSpan'] as const
+const SHAPES = ['arrow', 'dumbbell'] as const
 type Shape = (typeof SHAPES)[number]
 const STATES = ['PS-3', 'PS-4', 'PS-2'] as const
 type State = (typeof STATES)[number]
@@ -346,76 +354,48 @@ function taskFor(shape: Shape, state: State): Task {
   const uid = uidOf(shape, state)
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid,
     name: `${shape} ${state}`,
     start: '2026-04-06',
     finish: '2026-04-17',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...actualsFor(state),
+    grs: { style: { ...blankTaskStyle(false), taskShape: shape }, taskGroupId: taskGroupIdOf(uid) },
   } as unknown as Task
 }
 
+const taskGroupIdOf = (uid: number): string => `67300000-0000-4000-8000-${String(uid).padStart(12, '0')}`
+
+// Why: the alpha zoomX is dayWidthPx over its default (MAPPING.md: dayWidthPx = 3.75 x zoomX).
+const ALPHA_ZOOM_X_OF_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
+
 function suspendedDocument(): Document {
   const template = structuredClone(TEMPLATE_RAW)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   const tasks = SHAPES.flatMap((shape) => STATES.map((state) => taskFor(shape, state)))
-  const taskGroupIdOf = (uid: number): string => `67300000-0000-4000-8000-${String(uid).padStart(12, '0')}`
+  const { statusDate: _noStatusDate, ...project } = schedule['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project,
       calendars: schedule['calendars'],
       tasks,
-      resources: [],
-      assignments: [],
       taskGroups: tasks.map((one, order) => ({
         id: taskGroupIdOf(one.uid),
-        parentId: null,
         name: `row ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        showMode: 'automatic',
       })),
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: taskGroupIdOf(one.uid) })),
-      taskVisuals: SHAPES.flatMap((shape) =>
-        STATES.map((state) => ({
-          taskUid: uidOf(shape, state),
-          shapeKind: shape,
-          milestoneGlyph: null,
-          fillColor: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-        })),
-      ),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      dayWidthPx: (20 / SETTINGS_CONSTANTS.pxPerDayAt1x) * ALPHA_ZOOM_X_OF_ONE,
     },
     documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -470,9 +450,9 @@ describe(`CR-673 FR-109 "${FR_109_STOPPED}"`, () => {
       expect(bar.dots).toEqual([])
     })
 
-    it(`endpointSpan, ${state}: the actual line keeps the start dot, has no end dot, and runs flat to the stop day`, () => {
-      const bar = lineOf(lines, 'endpointSpan', state)
-      const finished = lineOf(lines, 'endpointSpan', 'PS-2')
+    it(`dumbbell, ${state}: the actual line keeps the start dot, has no end dot, and runs flat to the stop day`, () => {
+      const bar = lineOf(lines, 'dumbbell', state)
+      const finished = lineOf(lines, 'dumbbell', 'PS-2')
       expect(finished.dots.length, 'premise: the Task finished on the stop day draws two dots').toBe(2)
       expect(bar.head).toBeNull()
       expect(bar.dots.length, 'only the start dot').toBe(1)

@@ -37,13 +37,14 @@ describe('the clauses and the row these cases are built from still read as quote
 // Why: May 2027 has Monday the 3rd and Monday the 10th; the bundled calendar works Monday to Friday, 08:00-12:00 and 13:00-17:00.
 const may = (date: number, hhmm: string): string => `2027-05-${String(date).padStart(2, '0')}T${hhmm}:00`
 const UID = 300
+// Why: a beta task group id is a UUID (beta $defs/Uuid); alpha took any string.
+const ROW_ID = '24580000-0000-4000-8000-000000000000'
 
 function documentOf(statusDate: string, task: Record<string, unknown>): Document {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = [task]
-  raw.schedule.taskGroupMembers = [{ taskUid: UID, taskGroupId: 'r0' }]
+  const raw = taskGroupDocument([{ id: ROW_ID, parentId: null }])
+  raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = [{ ...task, grs: { ...(task['grs'] as Record<string, unknown>), taskGroupId: ROW_ID } }]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`premise: the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
@@ -60,8 +61,8 @@ const finishedAt = (actualFinish: string): Document =>
 
 const diagnose = (document: Document, threshold?: number): DelayDiagnosticsReport =>
   threshold === undefined
-    ? diagnoseDelay(document, workingCalendarOf(document.schedule))
-    : diagnoseDelay(document, workingCalendarOf(document.schedule), threshold)
+    ? diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+    : diagnoseDelay(document, workingCalendarOf(document.scheduleData), threshold)
 
 const pushOutOf = (report: DelayDiagnosticsReport): number | undefined =>
   [...report.bottlenecks, ...report.settledPushOuts].find((one) => one.uid === UID)?.pushOutMinutes

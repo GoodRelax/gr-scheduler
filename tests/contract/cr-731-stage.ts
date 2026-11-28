@@ -36,7 +36,7 @@ export const SETTINGS_SOURCE = JSON.parse(readRepoFile(join(SPEC, '_source', 'se
 export const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
-export const BUILT_VERSION: string = TEMPLATE['schemaVersion']
+export const BUILT_VERSION: string = TEMPLATE['schemaVersionUtc']
 
 
 declare global {
@@ -116,85 +116,88 @@ export const FINISH_OF = (day: string): string => at(day, '17:00:00')
 export const FS = 1
 
 function dependencyOf(predecessorUid: number, linkType: number, lag: number): Loose {
-  return { predecessorUid, linkType, linkLag: lag, lagFormat: 7, carry: {}, carryElements: [] }
+  return { predecessorUid, type: linkType, linkLag: lag, lagFormat: 7 }
 }
+
+const BETA_SOURCE_FORMAT: Readonly<Record<string, string>> = { grs: 'grs', pj12: 'mspdi12', pj15: 'mspdi15' }
+
+// Why: CR-851 -- the alpha task visual of nulls (MAPPING.md): a milestone takes the diamond, any other task the
+// rectangle, theme fill and theme line 1 px.
+function styleOf(isMilestone: boolean): Loose {
+  return {
+    ...(isMilestone ? { milestoneShape: 'diamond' } : { taskShape: 'rectangle' }),
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+  }
+}
+
+// Why: JDG-3309 -- an absent value is an absent key, never null.
+const present = (entries: Readonly<Record<string, unknown>>): Loose =>
+  Object.fromEntries(Object.entries(entries).filter(([, value]) => value !== undefined && value !== null))
 
 const taskGroupIdOf = (uid: number): string => `cccccccc-0000-4000-8000-${String(uid).padStart(12, '0')}`
 
 export function documentOf(tasks: readonly TaskSpec[], spec: DocumentSpec): Document {
   const seeds = tasks.map((one) => ({ id: taskGroupIdOf(one.uid), parentId: one.parent === undefined && one.derivedUnder === undefined ? null : taskGroupIdOf((one.parent ?? one.derivedUnder) as number) }))
-  const taskText = (one: TaskSpec): Loose => ({
-    uid: one.uid,
-    parentTaskUid: one.parent ?? null,
-    wbsOrder: one.uid,
-    name: one.name ?? `Task ${String(one.uid)}`,
-    start: one.start,
-    finish: one.finish,
-    milestone: one.milestone === true,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: one.actualStart ?? null,
-    stop: one.stop ?? null,
-    actualFinish: one.actualFinish ?? null,
-    resume: one.resume ?? null,
-    resumeValid: one.resumeValid ?? null,
-    percentComplete: one.percentComplete ?? 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: (one.after ?? []).map(([predecessor, linkType, lag]) => dependencyOf(predecessor, linkType, lag ?? 0)),
-    carry: {},
-    carryElements: [],
-  })
+  const taskText = (one: TaskSpec): Loose => {
+    const links = (one.after ?? []).map(([predecessor, linkType, lag]) => dependencyOf(predecessor, linkType, lag ?? 0))
+    return present({
+      uid: one.uid,
+      name: one.name ?? `Task ${String(one.uid)}`,
+      start: one.start,
+      finish: one.finish,
+      stop: one.stop,
+      resume: one.resume,
+      resumeValid: one.resumeValid,
+      milestone: one.milestone === true,
+      percentComplete: one.percentComplete ?? 0,
+      actualStart: one.actualStart,
+      actualFinish: one.actualFinish,
+      parentTaskUid: one.parent,
+      siblingIndex: one.uid,
+      grs: { style: styleOf(one.milestone === true), taskGroupId: taskGroupIdOf(one.uid) },
+      predecessorLinks: links.length === 0 ? undefined : links,
+    })
+  }
+  // Why: CR-851 -- alpha wrote every task group expanded, which speaks of its children (JDG-3663): each child task
+  // group is shown; the top-level ones (alpha levelZeroTreeState auto) hold no show mode.
   const raw: Loose = {
     $schema: TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: {
-        ...structuredClone(TEMPLATE['schedule'].project),
-        uidHighWaterMark: 1000,
-        statusDate: spec.statusDate,
-        ...(spec.sourceFormat === undefined ? {} : { sourceFormat: spec.sourceFormat }),
-      },
-      calendars: structuredClone(TEMPLATE['schedule'].calendars),
-      tasks: tasks.map(taskText),
-      resources: [],
-      assignments: [],
-      taskGroups: seeds.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: `row ${String(index + 1)}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'expanded',
-        editPermission: tasks[index]?.readOnly === true ? 'imported-plan' : null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: taskGroupIdOf(one.uid) })),
-      taskVisuals: tasks.map((one) => ({
-        taskUid: one.uid,
-        shapeKind: null,
-        milestoneGlyph: null,
-        fillColor: null,
-        strokeColor: null,
-        strokeWidthPx: null,
-      })),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),
-      scrollDate: '2027-05-01T00:00:00',
-      scrollTaskGroupId: seeds[0]?.id ?? null,
-      scrollTaskGroupFraction: 0,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      ...(seeds[0] === undefined
+        ? {}
+        : {
+            scrollPosition: {
+              type: 'fixed',
+              leftEdgeDay: '2027-05-01',
+              leftEdgeDayOffsetPercent: 0,
+              topEdgeTaskGroupId: seeds[0].id,
+              topEdgeTaskGroupOffsetPercent: 0,
+            },
+          }),
+      verticalZoom: { ratio: 1 },
     },
-    documentStamp: structuredClone(TEMPLATE['documentStamp']),
-    changeLog: [],
+    scheduleData: present({
+      scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+      sourceFormat: spec.sourceFormat === undefined ? undefined : (BETA_SOURCE_FORMAT[spec.sourceFormat] ?? spec.sourceFormat),
+      highestIssuedUid: 1000,
+      project: present({ ...structuredClone(TEMPLATE['scheduleData'].project), statusDate: spec.statusDate }),
+      calendars: structuredClone(TEMPLATE['scheduleData'].calendars),
+      tasks: tasks.map(taskText),
+      taskGroups: seeds.map((one, index) =>
+        present({
+          id: one.id,
+          name: `row ${String(index + 1)}`,
+          parentTaskGroupId: one.parentId,
+          siblingIndex: index,
+          showMode: one.parentId === null ? undefined : 'shown',
+          allowedEditorGroupName: tasks[index]?.readOnly === true ? 'imported-plan' : undefined,
+        }),
+      ),
+    }),
   }
   const opened = documentFromJson(JSON.stringify(raw), BUILT_VERSION)
   if (!opened.ok) throw new Error(`the bench document is refused: ${JSON.stringify(opened.faults)}`)
@@ -207,7 +210,7 @@ export const BEFORE_ALL = '2027-05-01T00:00:00'
 export function diagnosed(document: Document): any {
   const make = (scheduleEntry as unknown as { diagnoseDelay?: (d: Document, c: unknown) => unknown }).diagnoseDelay
   if (typeof make !== 'function') throw new Error('S-1: the Schedule entry (schedule.ts) publishes no diagnoseDelay')
-  return make(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return make(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 export function findingRowsOf(document: Document): string[] {
@@ -318,7 +321,7 @@ export function redone(held: Held): Held {
 export const stepsOf = (held: Held): number => held.history.done.length
 
 export function taskIn(document: Document, uid: number): Loose {
-  const found = (document.schedule.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
+  const found = ((document.scheduleData.tasks ?? []) as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
   if (found === undefined) throw new Error(`the document holds no task ${String(uid)}`)
   return found
 }

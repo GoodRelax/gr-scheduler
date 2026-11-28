@@ -200,7 +200,8 @@ describe('HF-15 -- the parent is the first row met going up, and the order follo
     expect(placedBy('B', releaseAt('B', 0, gap))).toMatchObject({ parentId: null, previous: 'C', next: 'D', depth: 1 })
     const inside = placedBy('B', releaseAt('B', 1, gap))
     expect(inside).toMatchObject({ parentId: 'C', previous: 'C1', next: null, depth: 2 })
-    expect(placementIn(inside.after, 'C').treeState).toBe('collapsed')
+    // Why: a folded C is its child holding hiddenUntilZoomIn (JDG-3663); it stays folded when that child keeps it.
+    expect(placementIn(inside.after, 'C1').showMode).toBe('hiddenUntilZoomIn')
   })
 
   it('task groups lifted to the panel head are not counted as gaps', () => {
@@ -220,7 +221,7 @@ describe('HF-15 -- the release writes once, or not at all', () => {
     const result = releaseAt('B', 0, under('C'))
     const writes = writesOf(result)
     expect(writes).toHaveLength(1)
-    expect(writes[0]).toMatchObject({ kind: 'moveTaskGroup', taskGroupId: 'B' })
+    expect(writes[0]).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'B' })
     const placed = placedBy('B', result)
     expect(placementIn(placed.after, 'B1')).toMatchObject({ parentId: 'B', depth: placed.depth + 1 })
   })
@@ -282,6 +283,6 @@ describe('HF-15 -- the panel is sent up and down from the edges, faster the near
   })
 
   it('the document the cases drive is the one the tree was built for', () => {
-    expect(documentOf().schedule.taskGroups).toHaveLength(15)
+    expect(documentOf().scheduleData.taskGroups).toHaveLength(15)
   })
 })

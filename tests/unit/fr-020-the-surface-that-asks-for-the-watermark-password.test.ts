@@ -15,7 +15,7 @@ import {
   emptyScreenSession,
   type ScreenSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
@@ -46,46 +46,16 @@ const RS_41 = 'RS-41'
 // Spec: FR-038
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
-const scheduleOf = (): Schedule =>
+// Why: the beta ScheduleData (CR-851): no null and no empty list is written; uidHighWaterMark is
+// highestIssuedUid, importSequence is mspdiImportCount, and the hue is a setting.
+const scheduleOf = (): ScheduleData =>
   ({
-    project: {
-      id: null,
-      name: null,
-      title: null,
-      subject: null,
-      category: null,
-      company: null,
-      manager: null,
-      author: null,
-      creationDate: null,
-      revision: null,
-      startDate: null,
-      statusDate: null,
-      minutesPerDay: null,
-      minutesPerWeek: null,
-      daysPerMonth: null,
-      weekStartDay: null,
-      calendarUid: null,
-      defaultStartTime: null,
-      defaultFinishTime: null,
-      themeHue: 214,
-      uidHighWaterMark: 0,
-      importSequence: 0,
-      carry: {},
-      carryElements: [],
-    },
-    calendars: [],
-    tasks: [],
-    resources: [],
-    assignments: [],
-    taskGroups: [],
-    taskGroupMembers: [],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    sourceFormat: 'grs',
+    mspdiImportCount: 0,
+    highestIssuedUid: 0,
+    project: {},
+  }) as unknown as ScheduleData
 
 const EMPTY_DOCUMENT = scheduleOf()
 
@@ -228,12 +198,18 @@ const HEADER: AppHeaderItems = {
   language: 'ja',
 } as unknown as AppHeaderItems
 
-const S_73 = specTable('T-216').rows.find((one) => one.id === 'S-73')
-if (S_73 === undefined) throw new Error('table T-216 no longer has row S-73')
+// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+
 
 const THEME: ScreenTheme = {
   preference: emptyScreenSession.screen.themePreference,
-  hue: Number(bare(S_73.by['既定'] ?? '')),
+  hue: S_73_HUE,
 }
 
 function drawnOn(language: DisplayLanguage): FakeElement {

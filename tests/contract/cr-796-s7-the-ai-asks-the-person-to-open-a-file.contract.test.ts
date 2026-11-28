@@ -35,12 +35,11 @@ const startingDocument = (): Document =>
   ({
     ...structuredClone(TEMPLATE),
     documentStamp: {
-      scheduleUpdatedAt: '2026-10-18T10:00:00Z',
+      scheduleDataUpdatedAt: '2026-10-18T10:00:00Z',
+      documentUpdatedAt: '2026-10-18T10:00:00Z',
       fileSavedAt: '2026-10-18T10:00:00Z',
-      lastEditedBy: 'a person at the keyboard',
-      settingsUpdatedAt: '2026-10-18T10:00:00Z',
+      lastEditedBy: { type: 'user' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const HISTORY_LIMITS = {
@@ -100,7 +99,7 @@ function benchWith(flags: Flags, hasAsker: boolean): Bench {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'agent under test',
-    schemaVersion: String((TEMPLATE as unknown as Json)['schemaVersion']),
+    schemaVersion: String((TEMPLATE as unknown as Json)['schemaVersionUtc']),
     ...(hasAsker
       ? {
           askToOpenFile: () => {
@@ -125,7 +124,7 @@ const lineOf = (id: string): string => MEMBERS.split(/\r?\n/).find((line) => lin
 
 // Spec: AM-29, QN-17, AV-15
 describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once', () => {
-  it('AG-12 (6) 問いを出したら答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと（MUST）: { ok: true, asked: "QN-17", stamp }', async () => {
+  it('AG-12 (6) 問いを出したら答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと（MUST）: { isAccepted: true, pendingQuestion: "QN-17", stamp }', async () => {
     const { api, asked } = benchWith({}, true)
     const stampBefore = api.readStamp()
     const outcome = await Promise.race([
@@ -133,7 +132,7 @@ describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once
       new Promise<'waited'>((resolve) => setTimeout(() => resolve('waited'), 500)),
     ])
     expect(outcome).not.toBe('waited')
-    expect(outcome).toEqual({ ok: true, asked: 'QN-17', stamp: stampBefore })
+    expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'QN-17', stamp: stampBefore })
     expect(asked.count).toBe(1)
   })
 
@@ -164,19 +163,19 @@ describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once
 
 // Spec: AM-29, AV-4
 describe('AM-29: a page with no way to ask refuses with notAvailable', () => {
-  it('AV-4: without askToOpenFile -> { ok: false, refusal: { reason: "notImplemented" } }', async () => {
+  it('AV-4: without askToOpenFile -> { isAccepted: false, refusal: { reason: "notImplemented" } }', async () => {
     const { api } = benchWith({}, false)
     const outcome = await requestOpenFile(api)
     expect(outcome['isAccepted']).toBe(false)
     expect(refusalOf(outcome)['reason']).toBe('notImplemented')
-    expect(outcome).not.toHaveProperty('asked')
+    expect(outcome).not.toHaveProperty('pendingQuestion')
   })
 })
 
 // Spec: AM-29, AV-4, AG-12
 describe('AM-29 / AV-4: while the person is busy the question is not put, and the refusal is a value', () => {
   const busy: readonly [string, Flags][] = [
-    ['questionAsked', { isQuestionAsked: true }],
+    ['questionInProgress', { isQuestionAsked: true }],
     ['dragInProgress', { isGestureInFlight: true }],
     ['inPlaceEditInProgress', { isEditingInPlace: true }],
   ]
@@ -186,7 +185,7 @@ describe('AM-29 / AV-4: while the person is busy the question is not put, and th
     const outcome = await requestOpenFile(api)
     expect(outcome['isAccepted']).toBe(false)
     expect(refusalOf(outcome)['reason']).toBe(reason)
-    expect(outcome).not.toHaveProperty('asked')
+    expect(outcome).not.toHaveProperty('pendingQuestion')
     expect(asked.count).toBe(0)
   })
 
@@ -195,7 +194,7 @@ describe('AM-29 / AV-4: while the person is busy the question is not put, and th
     const { api, asked } = benchWith(flags, true)
     expect((await requestOpenFile(api))['isAccepted']).toBe(false)
     flags.isQuestionAsked = false
-    expect(await requestOpenFile(api)).toMatchObject({ ok: true, asked: 'QN-17' })
+    expect(await requestOpenFile(api)).toMatchObject({ isAccepted: true, pendingQuestion: 'QN-17' })
     expect(asked.count).toBe(1)
   })
 })

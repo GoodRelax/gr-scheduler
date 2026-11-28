@@ -13,10 +13,9 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from './spec-table'
 
@@ -29,7 +28,7 @@ vi.mock('../../src/use-case/edit-document/edit-document', async (importOriginal)
   return {
     ...real,
     editDocument: (...given: Parameters<typeof real.editDocument>) => {
-      if (given[1].kind === 'createDependency') edited.taskCounts.push(given[0].schedule.tasks.length)
+      if (given[1].type === 'createDependency') edited.taskCounts.push(given[0].scheduleData.tasks?.length ?? 0)
       return real.editDocument(...given)
     },
   }
@@ -49,15 +48,20 @@ const DAYS_RIGHT_OF_B = 4
 // Spec: AT-46
 const FINISH_TO_START = 1
 
-const task = (uid: number, start: string, finish: string, dependencies: readonly unknown[] = []): Task =>
-  ({
-    uid, parentTaskUid: null, wbsOrder: uid, name: `T${uid}`, start, finish, milestone: false, deadline: null,
-    notes: null, calendarUid: null, actualStart: null, stop: null, actualFinish: null, resume: null,
-    resumeValid: null, percentComplete: 0, fadeInDays: null, fadeOutDays: null, dependencies, carry: {},
-    carryElements: [],
-  }) as unknown as Task
-
 const rowIdOf = (uid: number): string => `task-group-${uid}`
+
+// Why: each Task sits in a task group of its own; a Task with no predecessor holds no predecessorLinks key.
+const task = (uid: number, start: string, finish: string, predecessorLinks: Task['predecessorLinks'] = []): Task => ({
+  uid,
+  name: `T${uid}`,
+  start,
+  finish,
+  milestone: false,
+  percentComplete: 0,
+  siblingIndex: uid - 1,
+  grs: { style: blankTaskStyle(false), taskGroupId: rowIdOf(uid) },
+  ...(predecessorLinks.length === 0 ? {} : { predecessorLinks }),
+})
 
 // Why: the other Tasks sit below A and B and hold a dependency of their own,
 // so a whole-document edit would carry more than the pair and more than one line.
@@ -66,40 +70,34 @@ const fixtureDocument = (): Document => {
   const others = Array.from({ length: OTHER_TASKS }, (_one, at) => UID_B + 1 + at)
   const firstOther = others[0] as number
   const tasks = [
-    task(UID_A, '2026-04-06', '2026-04-10'),
-    task(UID_B, '2026-04-20', '2026-04-24'),
+    task(UID_A, '2026-04-06T00:00:00', '2026-04-10T00:00:00'),
+    task(UID_B, '2026-04-20T00:00:00', '2026-04-24T00:00:00'),
     ...others.map((uid) =>
-      task(uid, '2026-04-06', '2026-04-10', uid === firstOther + 1 ? [{ predecessorUid: firstOther, linkType: FINISH_TO_START, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }] : []),
+      task(uid, '2026-04-06T00:00:00', '2026-04-10T00:00:00', uid === firstOther + 1 ? [{ predecessorUid: firstOther, type: FINISH_TO_START }] : []),
     ),
   ]
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: tasks.map((one, order) => ({
-        id: rowIdOf(one.uid), parentId: null, name: `task group ${order}`, derivedFromTaskUid: null, order,
-        treeState: 'auto', color: null, minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: rowIdOf(one.uid) })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
-      zoomX: PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      isDependencyVisible: true,
-      isProgressLineVisible: false,
+      dayWidthPx: PX_PER_DAY,
+      scheduleCanvasElements: {
+        ...template.documentSettings.scheduleCanvasElements,
+        isDependencyLineVisible: true,
+        isProgressLineVisible: false,
+      },
     },
-    documentStamp: template.documentStamp,
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks,
+      taskGroups: tasks.map((one, order) => ({ id: rowIdOf(one.uid), name: `task group ${order}`, siblingIndex: order })),
+    },
   } as unknown as Document
 }
 
@@ -201,6 +199,6 @@ describe('DFC-975 / NFR-002, FR-009, PTD-3 -- a pulled dependency line is drawn 
   })
 
   it('premise: the document behind the draft holds more Tasks than the pair', () => {
-    expect(stage().loop.document().schedule.tasks.length).toBeGreaterThan(PAIR)
+    expect(stage().loop.document().scheduleData.tasks?.length).toBeGreaterThan(PAIR)
   })
 })

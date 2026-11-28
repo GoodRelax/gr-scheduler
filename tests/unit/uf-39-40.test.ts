@@ -28,13 +28,16 @@ import { colorOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
+  taskGroupPanelWidthPxOf,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type {
-  ScreenRect,
-  ScreenRegions,
+import {
+  drawnSettingsOf,
+  rulerHeightPxOf,
+  type ScreenRect,
+  type ScreenRegions,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { specTable } from '../contract/spec-table'
+import { bare, specTable } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale'
 import { taskGroupNameFont } from '../fixtures/task-group-name-font'
 
@@ -66,7 +69,7 @@ const DISPLAY_RATIO = displayRatioAt(DEFAULT_DISPLAY_SCALE)
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
   ({ ...SETTINGS_BASE, ...part }) as unknown as DocumentSettings
 
-const SETTINGS = settingsOf({ displayScale: DEFAULT_DISPLAY_SCALE })
+const SETTINGS = settingsOf({ displayScaleRatio: DEFAULT_DISPLAY_SCALE })
 
 // Spec: T-064
 // Why: the roster is read from the table at run time, so a case cannot go
@@ -98,11 +101,12 @@ const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 // Why: DR-5 keeps the hue on Project, outside DocumentSettings and
 // ScreenView, so a scene has to state it.
 const THEME_HUE = ((): number => {
-  const row = specTable('T-216').rows.find((one) => one.id === 'S-73')
-  if (row === undefined) throw new Error('table T-216 has no row S-73')
-  const found = /-?\d+(?:\.\d+)?/.exec((row.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))
-  const value = Number(found?.[0] ?? '')
-  if (!Number.isFinite(value)) throw new Error('table T-216 row S-73 states no number')
+  // Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by[DEFAULT_COLUMN] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  const value = Number(bare(angle))
+  if (!Number.isFinite(value)) throw new Error('table T-305 states no number for the S-73 default')
   return value
 })()
 
@@ -148,6 +152,9 @@ const regionsOf = (
   screen: MeasuredScreen = SCREEN,
   settings: DocumentSettings = SETTINGS,
 ): ScreenRegions => {
+  // Why: beta stores no ruler height (S-3 derives it from the font preset), and the panel width may be absent (its default fills in).
+  const panelWidthPx = taskGroupPanelWidthPxOf(settings)
+  const rulerHeightPx = rulerHeightPxOf(drawnSettingsOf(settings))
   const header: ScreenRect = { x: 0, y: 0, width: screen.width, height: screen.appHeaderHeight }
   const canvas: ScreenRect = {
     x: 0,
@@ -158,25 +165,25 @@ const regionsOf = (
   const taskGroupAreaWidth =
     canvas.width -
     SETTINGS_CONSTANTS.canvasPadding -
-    settings.taskGroupPanelWidthPx -
+    panelWidthPx -
     PROPERTIES_PANEL_WIDTH -
     screen.scrollbarThickness
   const taskGroupAreaHeight =
-    canvas.height - settings.rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
+    canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
   return {
     appHeader: header,
     scheduleCanvas: canvas,
     taskGroupPanel: {
       x: canvas.x,
       y: canvas.y,
-      width: settings.taskGroupPanelWidthPx,
+      width: panelWidthPx,
       height: canvas.height,
     },
     timeRuler: {
-      x: canvas.x + settings.taskGroupPanelWidthPx,
+      x: canvas.x + panelWidthPx,
       y: canvas.y,
       width: taskGroupAreaWidth,
-      height: settings.rulerHeightPx,
+      height: rulerHeightPx,
     },
     propertiesPanel: {
       x: canvas.x + canvas.width - PROPERTIES_PANEL_WIDTH,
@@ -185,8 +192,8 @@ const regionsOf = (
       height: canvas.height,
     },
     taskGroupArea: {
-      x: canvas.x + settings.taskGroupPanelWidthPx,
-      y: canvas.y + settings.rulerHeightPx,
+      x: canvas.x + panelWidthPx,
+      y: canvas.y + rulerHeightPx,
       width: taskGroupAreaWidth,
       height: taskGroupAreaHeight,
     },
@@ -611,12 +618,12 @@ const RATIO = SETTINGS_CONSTANTS.exportCanvas.width / SCREEN.width
 const GROWN_HEIGHT = Math.max(SETTINGS_CONSTANTS.exportCanvas.height, SCREEN.height * RATIO)
 
 const TALL_TASK_GROUPS: readonly TaskGroupTitle[] = [
-  rowOf('g1', 1, { x: 0, y: 100, width: SETTINGS.taskGroupPanelWidthPx, height: 100 }),
-  rowOf('g2', 2, { x: 0, y: 200, width: SETTINGS.taskGroupPanelWidthPx, height: 100 }),
-  rowOf('g3', 3, { x: 0, y: 300, width: SETTINGS.taskGroupPanelWidthPx, height: 100 }),
-  rowOf('g4', 1, { x: 0, y: 400, width: SETTINGS.taskGroupPanelWidthPx, height: 100 }),
-  rowOf('g5', 2, { x: 0, y: 500, width: SETTINGS.taskGroupPanelWidthPx, height: 100 }),
-  rowOf('g6', 2, { x: 0, y: 600, width: SETTINGS.taskGroupPanelWidthPx, height: 100 }),
+  rowOf('g1', 1, { x: 0, y: 100, width: taskGroupPanelWidthPxOf(SETTINGS), height: 100 }),
+  rowOf('g2', 2, { x: 0, y: 200, width: taskGroupPanelWidthPxOf(SETTINGS), height: 100 }),
+  rowOf('g3', 3, { x: 0, y: 300, width: taskGroupPanelWidthPxOf(SETTINGS), height: 100 }),
+  rowOf('g4', 1, { x: 0, y: 400, width: taskGroupPanelWidthPxOf(SETTINGS), height: 100 }),
+  rowOf('g5', 2, { x: 0, y: 500, width: taskGroupPanelWidthPxOf(SETTINGS), height: 100 }),
+  rowOf('g6', 2, { x: 0, y: 600, width: taskGroupPanelWidthPxOf(SETTINGS), height: 100 }),
 ]
 const DRAWN_ROW_IDS = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6']
 
@@ -932,7 +939,7 @@ describe('table T-076 EP-3 -- the Task Group Panel and its names', () => {
       near(num(drawn.attrs, 'height'), REGIONS.taskGroupPanel.height * RATIO),
     )
     expect(panel).toBeDefined()
-    expect(rectOf(panel as Drawn).width).toBeCloseTo(SETTINGS.taskGroupPanelWidthPx * RATIO, 1)
+    expect(rectOf(panel as Drawn).width).toBeCloseTo(taskGroupPanelWidthPxOf(SETTINGS) * RATIO, 1)
   })
 
   it('writes each name exactly as it arrived (FR-085 already cut it)', async () => {
@@ -942,7 +949,7 @@ describe('table T-076 EP-3 -- the Task Group Panel and its names', () => {
     const assembled = await exportedOf(
       sceneOf(
         viewOf([
-          rowOf('g1', 1, { x: 0, y: 100, width: SETTINGS.taskGroupPanelWidthPx, height: 40 }, cut),
+          rowOf('g1', 1, { x: 0, y: 100, width: taskGroupPanelWidthPxOf(SETTINGS), height: 40 }, cut),
         ]),
       ),
     )
@@ -1020,7 +1027,7 @@ describe('table T-076 EP-3 -- the Task Group Panel and its names', () => {
     const pinned = rowOf(
       'p1',
       1,
-      { x: 0, y: 110, width: SETTINGS.taskGroupPanelWidthPx, height: 40 },
+      { x: 0, y: 110, width: taskGroupPanelWidthPxOf(SETTINGS), height: 40 },
       'a pinned task group name',
     )
     const assembled = await exportedOf(
@@ -1045,7 +1052,7 @@ describe('FR-025 -- the frame the picture is written into', () => {
     const short = await exportedOf(
       sceneOf(
         viewOf(
-          [rowOf('s1', 1, { x: 0, y: 120, width: SETTINGS.taskGroupPanelWidthPx, height: 60 })],
+          [rowOf('s1', 1, { x: 0, y: 120, width: taskGroupPanelWidthPxOf(SETTINGS), height: 60 })],
           { frame: frameOf(shortRegions) },
         ),
         {},
@@ -1062,8 +1069,8 @@ describe('FR-025 -- the frame the picture is written into', () => {
     const shortScreen: MeasuredScreen = { ...SCREEN, height: 500 }
     const shortRegions = regionsOf(shortScreen)
     const rows = [
-      rowOf('s1', 1, { x: 0, y: 120, width: SETTINGS.taskGroupPanelWidthPx, height: 60 }),
-      rowOf('s2', 2, { x: 0, y: 180, width: SETTINGS.taskGroupPanelWidthPx, height: 60 }),
+      rowOf('s1', 1, { x: 0, y: 120, width: taskGroupPanelWidthPxOf(SETTINGS), height: 60 }),
+      rowOf('s2', 2, { x: 0, y: 180, width: taskGroupPanelWidthPxOf(SETTINGS), height: 60 }),
     ]
     const assembled = await exportedOf(
       sceneOf(viewOf(rows, { frame: frameOf(shortRegions) }), {}, shortRegions),
@@ -1209,7 +1216,7 @@ describe('table T-037 -- what the notice is composed from', () => {
     const result = await pngOf(rasterizer, TALL_SCENE)
     if (result.png.ok) return
     expect(Object.keys(result.png.fault).sort()).toEqual(['reason', 'what'])
-    expect(Object.keys(result.png).sort()).toEqual(['fault', 'isAccepted'])
+    expect(Object.keys(result.png).sort()).toEqual(['fault', 'ok'])
   })
 })
 
@@ -1224,7 +1231,7 @@ describe('boundaries', () => {
   it('answers for exactly one task group', async () => {
     const assembled = await exportedOf(
       sceneOf(
-        viewOf([rowOf('only', 1, { x: 0, y: 100, width: SETTINGS.taskGroupPanelWidthPx, height: 40 })]),
+        viewOf([rowOf('only', 1, { x: 0, y: 100, width: taskGroupPanelWidthPxOf(SETTINGS), height: 40 })]),
       ),
     )
     expect(assembled.texts.map((drawnText) => drawnText.content)).toContain('name of only')
@@ -1234,7 +1241,7 @@ describe('boundaries', () => {
     const assembled = await exportedOf(
       sceneOf(
         viewOf([
-          rowOf('n1', 1, { x: 0, y: 100, width: SETTINGS.taskGroupPanelWidthPx, height: 40 }, null),
+          rowOf('n1', 1, { x: 0, y: 100, width: taskGroupPanelWidthPxOf(SETTINGS), height: 40 }, null),
         ]),
       ),
     )
@@ -1276,7 +1283,7 @@ describe('boundaries', () => {
     const assembled = await exportedOf(
       sceneOf(
         viewOf(
-          [rowOf('w1', 1, { x: 0, y: 100, width: SETTINGS.taskGroupPanelWidthPx, height: 40 }, wild)],
+          [rowOf('w1', 1, { x: 0, y: 100, width: taskGroupPanelWidthPxOf(SETTINGS), height: 40 }, wild)],
           { appHeaderItems: { ...APP_HEADER_ITEMS, documentTitle: wild } },
         ),
       ),
@@ -1462,7 +1469,7 @@ describe('boundaries of the SVG route', () => {
   it('GIVEN exactly one task group WHEN exportSvg runs THEN its name is written', () => {
     const assembled = svgOnlyOf(
       sceneOf(
-        viewOf([rowOf('only', 1, { x: 0, y: 100, width: SETTINGS.taskGroupPanelWidthPx, height: 40 })]),
+        viewOf([rowOf('only', 1, { x: 0, y: 100, width: taskGroupPanelWidthPxOf(SETTINGS), height: 40 })]),
       ),
     )
     expect(assembled.texts.map((drawnText) => drawnText.content)).toContain('name of only')
@@ -1472,7 +1479,7 @@ describe('boundaries of the SVG route', () => {
     const assembled = svgOnlyOf(
       sceneOf(
         viewOf([
-          rowOf('n1', 1, { x: 0, y: 100, width: SETTINGS.taskGroupPanelWidthPx, height: 40 }, null),
+          rowOf('n1', 1, { x: 0, y: 100, width: taskGroupPanelWidthPxOf(SETTINGS), height: 40 }, null),
         ]),
       ),
     )

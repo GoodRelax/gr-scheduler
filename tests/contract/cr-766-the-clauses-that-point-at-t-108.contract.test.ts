@@ -25,7 +25,16 @@ const CM_39_WRITER_ALIGNS =
 const UF_16_ONLY_UNIT = '例外日の日付の時刻を揃えるのは本ユニットだけである（`_assets/tbl-document-commands.md` の `CM-39`）。'
 
 const FIVE_LOOK_COLUMNS = ['AT-148', 'AT-149', 'AT-150', 'AT-151', 'AT-152']
-const FIVE_LOOK_FIELDS = ['strokeColor', 'strokeWidthPx', 'fillColor', 'fillTransparencyPercent', 'textColor'] as const
+// Why: the beta home of each of the five alpha look columns, and the value an alpha null there is read as (tools/grs-json-converter/MAPPING.md).
+const FIVE_LOOK_FIELDS = [
+  ['style.stroke.color', { type: 'theme' }],
+  ['style.stroke.widthPx', 1],
+  ['style.fill.color', { type: 'theme' }],
+  ['style.fill.opacityPercent', 100],
+  ['style.font.color', { type: 'theme' }],
+] as const
+const valueAt = (from: unknown, path: string): unknown =>
+  path.split('.').reduce<unknown>((at, step) => (at as Record<string, unknown> | undefined)?.[step], from)
 
 const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
 const BOX = 'bbbbbbbb-0000-4000-8000-000000000001'
@@ -55,12 +64,16 @@ describe('FR-019 (MUST): a comment box is placed (CM-46) with its five look colu
   })
 
   it('a comment box placed by CM-46 holds null in all five columns', () => {
-    const command: DocumentCommand = { kind: 'createCommentBox', commentBoxId: BOX, anchor: { date: '2026-04-08T00:00:00', taskGroupId: GROUP } }
+    const command: DocumentCommand = {
+      type: 'createCommentBox',
+      commentBoxId: BOX,
+      leaderTarget: { type: 'freePoint', dateTime: '2026-04-08T00:00:00', taskGroupId: GROUP, taskGroupTopOffsetPercent: 50 },
+    }
     const result = editDocument(documentWithOneGroup(), command, LIMITS, 'row')
     if (!result.ok) throw new Error(`CM-46 was refused: ${JSON.stringify(result.refusals)}`)
-    const placed = result.document.schedule.commentBoxes.find((box) => box.id === BOX)
+    const placed = result.document.scheduleData.commentBoxes?.find((box) => box.id === BOX)
     expect(placed).toBeDefined()
-    for (const field of FIVE_LOOK_FIELDS) expect(placed?.[field], field).toBeNull()
+    for (const [field, unchosen] of FIVE_LOOK_FIELDS) expect(valueAt(placed, field), field).toEqual(unchosen)
   })
 })
 
@@ -85,20 +98,15 @@ describe('FR-057 (MUST): the side that writes CM-39 into the document sets the t
 
   it('an exception day added by CM-39 is written from WT-6 00:00:00 to WT-7 23:59:00, whatever times it came with', () => {
     const added = {
-      ordinal: 1,
       name: 'cr-766 added day',
       fromDate: '2026-05-01T12:34:00',
       toDate: '2026-05-01T12:34:00',
       dayWorking: false,
-      recurrenceKind: null,
-      workingTimes: [],
-      carry: {},
-      carryElements: [],
     }
-    const command = { kind: 'replaceCalendarRules', exceptions: [added] } as unknown as DocumentCommand
+    const command = { type: 'replaceCalendarRules', exceptions: [added] } as unknown as DocumentCommand
     const result = editDocument(documentWithOneGroup(), command, LIMITS, 'row')
     if (!result.ok) throw new Error(`CM-39 was refused: ${JSON.stringify(result.refusals)}`)
-    const written = result.document.schedule.calendars.flatMap((one) => one.exceptions).find((one) => one.name === added.name)
+    const written = (result.document.scheduleData.calendars ?? []).flatMap((one) => one.exceptions ?? []).find((one) => one.name === added.name)
     expect([written?.fromDate, written?.toDate]).toEqual(['2026-05-01T00:00:00', '2026-05-01T23:59:00'])
   })
 })

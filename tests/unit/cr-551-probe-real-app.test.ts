@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { HumanInput } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type TaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable } from '../contract/spec-table'
 import {
@@ -16,7 +17,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { NO_MODS, pointerOf, taskGroupDocument, SCREEN, taskOf } from './cr-541-stage'
+import { NO_MODS, pointerOf, taskGroupDocument, SCREEN, taskOf, TEMPLATE } from './cr-541-stage'
 
 interface ProbeBench {
   readonly loop: FrameLoop
@@ -125,11 +126,27 @@ const SEEDS = [
   { name: 'Zeta, the task whose name ends the picture', start: '2026-06-15', finish: '2026-07-03' },
 ]
 
+// Why: the beta keeps the mark flag among the schedule canvas elements (RN-052); the others stay as the template has them.
+const WITHOUT_THE_MARK = {
+  scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
+}
+
+// Why: an alpha zoomX Z is the beta day width Z x S-75 (JDG-3292).
+const dayWidthAt = (zoomX: number): number => zoomX * (SETTINGS_DEFAULTS['dayWidthPx'] as number)
+
+// Why: a document that stores no place holds the automatic scroll position (the alpha scrollDate and task group null).
+const NO_STORED_PLACE = { scrollPosition: { type: 'automatic' } }
+
 function seededDocument(settings: Record<string, unknown> = {}): Record<string, any> {
   const rows = SEEDS.map((_one, index) => ({ id: `g${index + 1}`, parentId: null }))
-  const document = taskGroupDocument(rows, { isProgressMarkerVisible: false, ...settings })
-  document.schedule.tasks = SEEDS.map((one, index) =>
-    taskOf(index + 1, { name: one.name, start: `${one.start}T08:00:00`, finish: `${one.finish}T17:00:00` }),
+  const document = taskGroupDocument(rows, { ...WITHOUT_THE_MARK, ...settings })
+  document.scheduleData.tasks = SEEDS.map((one, index) =>
+    taskOf(index + 1, {
+      name: one.name,
+      start: `${one.start}T08:00:00`,
+      finish: `${one.finish}T17:00:00`,
+      grs: { taskGroupId: rows[index]?.id },
+    }),
   )
   return document
 }
@@ -149,7 +166,7 @@ const marginsOf = (loop: FrameLoop): { left: number; right: number; width: numbe
 describe('A: FR-055 / S-332 -- the first fit after a template start leaves the margin on both sides', () => {
   it('the first press of IC-10 on a document that stores no place (the startup template) leaves S-332 each side', () => {
     // Spec: FR-055, S-332, OP-10
-    const built = started(seededDocument({ scrollDate: null, scrollTaskGroupId: null }), { fromTemplate: true })
+    const built = started(seededDocument(NO_STORED_PLACE), { fromTemplate: true })
     built.press('App Header', 'IC-10')
     const { left, right, width } = marginsOf(built.loop)
     expect(left, 'the left margin').toBeCloseTo(width * settingOf('S-332'), 0)
@@ -158,7 +175,7 @@ describe('A: FR-055 / S-332 -- the first fit after a template start leaves the m
 
   it('the same on a document without a stored place that did not come from the template', () => {
     // Spec: FR-055, S-332
-    const built = started(seededDocument({ scrollDate: null, scrollTaskGroupId: null, zoomX: 4 }))
+    const built = started(seededDocument({ ...NO_STORED_PLACE, dayWidthPx: dayWidthAt(4) }))
     built.press('App Header', 'IC-10')
     const { left, right, width } = marginsOf(built.loop)
     expect(left, 'the left margin').toBeCloseTo(width * settingOf('S-332'), 0)
@@ -175,7 +192,18 @@ const horizontalBarOf = (built: ProbeBench) => {
 describe('B: GR-21 -- while the grip is held, the view stays inside the whole held from the press', () => {
   it('the grip follows the pointer, and where it meets the lane end the view stops with it', () => {
     // Spec: GR-21, T-023d, FR-051
-    const built = started(seededDocument({ zoomX: 4, scrollDate: '2026-03-20', scrollTaskGroupId: 'g1' }))
+    const built = started(
+      seededDocument({
+        dayWidthPx: dayWidthAt(4),
+        scrollPosition: {
+          type: 'fixed',
+          leftEdgeDay: '2026-03-20',
+          leftEdgeDayOffsetPercent: 0,
+          topEdgeTaskGroupId: 'g1',
+          topEdgeTaskGroupOffsetPercent: 0,
+        },
+      }),
+    )
     const bar = horizontalBarOf(built)
     const at = { x: bar.thumb.x + bar.thumb.width / 2, y: bar.thumb.y + bar.thumb.height / 2 }
     built.aim(partOf('Scrollbars', null, { scrollbarAxis: 'horizontal' }))
@@ -209,7 +237,7 @@ describe('B (the vertical twin): GR-21 -- the vertical grip holds the same whole
   it('the vertical grip follows the pointer, and where it meets the lane end the view stops with it', () => {
     // Spec: GR-21, T-023d, FR-051
     const rows = Array.from({ length: 60 }, (_one, index) => ({ id: `g${index + 1}`, parentId: null }))
-    const built = started(taskGroupDocument(rows, { isProgressMarkerVisible: false, zoomY: 3 }))
+    const built = started(taskGroupDocument(rows, { ...WITHOUT_THE_MARK, verticalZoom: { ratio: 3 } }))
     const barOf = () => {
       const found = built.view().frame.scrollbars.find((one) => one.axis === 'vertical')
       if (found === undefined) throw new Error('SC-4 draws no vertical bar')
@@ -347,16 +375,18 @@ function raise(built: Stage, node: FakeElement, type: string, extra: Record<stri
 const PROPERTIES_PANEL = bare(specTable('T-103').rows.find((one) => one.id === 'U-25')?.by['確定名（英）'] ?? '')
 const panelRootOf = (bench: PanelBench): FakeElement => byRole(bench.built.root(), PROPERTIES_PANEL)[0] as FakeElement
 
-function taskPanel(task: Record<string, unknown> = {}, visual: Record<string, unknown> | null = null): PanelBench {
-  const document = taskGroupDocument([{ id: 'g1', parentId: null }], { isProgressMarkerVisible: false })
-  document.schedule.tasks = [
-    taskOf(1, { name: 'Alpha', start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00', ...task }),
+// Why: a look given replaces those parts of the blank style (the beta holds the style on the task, AT-209).
+function taskPanel(task: Record<string, unknown> = {}, look: Partial<TaskStyle> | null = null): PanelBench {
+  const document = taskGroupDocument([{ id: 'g1', parentId: null }], WITHOUT_THE_MARK)
+  document.scheduleData.tasks = [
+    taskOf(1, {
+      name: 'Alpha',
+      start: '2026-04-06T08:00:00',
+      finish: '2026-04-30T17:00:00',
+      ...task,
+      grs: { style: { ...blankTaskStyle(false), ...look }, taskGroupId: 'g1' },
+    }),
   ]
-  if (visual !== null) {
-    document.schedule.taskVisuals = [
-      { taskUid: 1, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null, ...visual },
-    ]
-  }
   const bench = panelBench(document)
   const placement = bench.loop.current()?.layout.placements.find((one) => one.taskUid === 1)
   if (placement === undefined) throw new Error('the task is not drawn')
@@ -427,20 +457,20 @@ describe('C: FR-006 -- an emptied date field commits with the events a browser r
       pressKeyIn(bench, entry, 'Delete')
       if (commit === 'Enter') pressKeyIn(bench, entry, 'Enter')
       else blurOut(bench, entry)
-      expect(bench.loop.document().schedule.tasks[0]?.deadline).toBeNull()
+      expect(bench.loop.document().scheduleData.tasks?.[0]?.deadline, 'an emptied column is left out (JDG-3309)').toBeUndefined()
     })
 
     it(`start emptied by Delete and settled by ${commit} writes nothing and shows the old value again`, () => {
       // Spec: FR-006, T-016, PR-3
       const bench = taskPanel()
-      const before = bench.loop.document().schedule.tasks[0]?.start
+      const before = bench.loop.document().scheduleData.tasks?.[0]?.start
       const entry = dateEntryOf(bench, 'PR-3', 0)
       const shownBefore = String(entry.value)
       focusIn(bench, entry)
       pressKeyIn(bench, entry, 'Delete')
       if (commit === 'Enter') pressKeyIn(bench, entry, 'Enter')
       else blurOut(bench, entry)
-      expect(bench.loop.document().schedule.tasks[0]?.start, 'writes nothing').toBe(before)
+      expect(bench.loop.document().scheduleData.tasks?.[0]?.start, 'writes nothing').toBe(before)
       expect(String(dateEntryOf(bench, 'PR-3', 0).value), 'the field shows the old value again').toBe(shownBefore)
     })
 
@@ -454,7 +484,7 @@ describe('C: FR-006 -- an emptied date field commits with the events a browser r
       raise(bench.built, entry, 'change')
       if (commit === 'Enter') pressKeyIn(bench, entry, 'Enter')
       else blurOut(bench, entry)
-      expect(String(bench.loop.document().schedule.tasks[0]?.deadline).slice(0, 10)).toBe('2026-11-20')
+      expect(String(bench.loop.document().scheduleData.tasks?.[0]?.deadline).slice(0, 10)).toBe('2026-11-20')
     })
   }
 })
@@ -482,9 +512,10 @@ describe('D: CV-9 / JDG-397 -- a press on a color swatch lands in the frame its 
     bench.sendHeld(pointerOf('up', at.x, at.y))
     raise(bench.built, swatch, 'click')
     bench.drain()
-    const visual = bench.loop.document().schedule.taskVisuals.find((one) => one.taskUid === 1)
-    const written = [visual?.fillColor, visual?.strokeColor]
-    expect(written, 'the document holds the chosen name').toContain(name)
+    // Why: the beta writes a chosen name as a palette color (R7).
+    const style = (bench.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === 1)?.grs.style
+    const written = [style?.fill?.color, style?.stroke?.color]
+    expect(written, 'the document holds the chosen name').toContainEqual({ type: 'palette', name })
     const undo = bench.view().appHeaderItems.commands.find((one) => one.icon === 'IC-5')
     expect(undo?.isEnabled, 'undo (IC-5) can be pressed').toBe(true)
     const shown = bench.view().propertiesPanel?.fields.map((one) => one.text) ?? []
@@ -496,7 +527,7 @@ describe('E: FR-051 E-14 -- the schedule is drawn only on the ground its task gr
   it('every layer of table T-020 sits inside one clip: the Task Group Area widened by canvasPadding to the vertical bar', () => {
     // Spec: FR-051, EP-5, T-020
     const rows = Array.from({ length: 40 }, (_one, index) => ({ id: `g${index + 1}`, parentId: null }))
-    const document = taskGroupDocument(rows, { isProgressMarkerVisible: false, zoomY: 2 })
+    const document = taskGroupDocument(rows, { ...WITHOUT_THE_MARK, verticalZoom: { ratio: 2 } })
     const built = started(document)
     const svg = built.svg()
     const frame = built.loop.current()

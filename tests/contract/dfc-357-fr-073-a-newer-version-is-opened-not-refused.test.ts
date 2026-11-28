@@ -6,7 +6,7 @@ import startupTemplate from '../../src/framework/single-html-shell/startup-templ
 
 // Why: read off the bundled startup template rather than typed here, so
 // moving the manuscript's version moves these cases with it.
-const GREATEST_KNOWN: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const GREATEST_KNOWN: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
 
 const COLUMN_FROM_THE_FUTURE = 'aColumnNoBuildOfThisToolCanRead'
 
@@ -20,8 +20,8 @@ function templateCopy(): Record<string, unknown> {
 
 function handed(version: string): string {
   const root = templateCopy()
-  root['schemaVersion'] = version
-  const schedule = root['schedule'] as { tasks: Record<string, unknown>[] }
+  root['schemaVersionUtc'] = version
+  const schedule = root['scheduleData'] as { tasks: Record<string, unknown>[] }
   const first = schedule.tasks[0]
   if (first === undefined) throw new Error('the startup template holds no task to plant on')
   first[COLUMN_FROM_THE_FUTURE] = 'carried, not dropped'
@@ -51,8 +51,8 @@ describe('DFC-357 / FR-073 -- a version newer than this build is opened, not ref
     const read = documentFromJson(handed(NEWER_THAN_KNOWN), GREATEST_KNOWN)
     expect(read.ok).toBe(true)
     if (!read.ok) return
-    const tasks = (read.document as unknown as { schedule: { tasks: Record<string, unknown>[] } })
-      .schedule.tasks
+    const tasks = (read.document as unknown as { scheduleData: { tasks: Record<string, unknown>[] } })
+      .scheduleData.tasks
     expect(tasks[0] !== undefined && Object.hasOwn(tasks[0], COLUMN_FROM_THE_FUTURE)).toBe(false)
   })
 
@@ -68,8 +68,8 @@ describe('DFC-357 / FR-073 -- a version newer than this build is opened, not ref
 
   it('still refuses a newer document whose fault is not an unknown key', () => {
     const root = templateCopy()
-    root['schemaVersion'] = NEWER_THAN_KNOWN
-    const schedule = root['schedule'] as { tasks: Record<string, unknown>[] }
+    root['schemaVersionUtc'] = NEWER_THAN_KNOWN
+    const schedule = root['scheduleData'] as { tasks: Record<string, unknown>[] }
     const first = schedule.tasks[0]
     if (first === undefined) throw new Error('the startup template holds no task to spoil')
     // Why: `uid` is an integer in every version of the shape, so a string

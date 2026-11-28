@@ -33,7 +33,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySelection,
   selectionOfAll,
@@ -282,11 +282,11 @@ const NESTED = {
 const SETTINGS: DocumentSettings = {
   ...SETTINGS_DEFAULTS,
   ...NESTED,
-  // Why: S-77 and S-78 pinned so that the day drawn at an x is the same every run.
-  scrollDate: '2026-01-01',
-  scrollTaskGroupId: null,
+  // Why: S-77 and S-78 pinned so that the day drawn at an x is the same every run. The beta scroll position pins a
+  // day only with a task group at the top (CR-851, JDG-3705); this scene has none, so it is the automatic one.
+  scrollPosition: { type: 'automatic' },
   // Why: S-58 pinned so every y reads from the top.
-  stackDirection: 'down',
+  taskPlacementDirection: 'topToBottom',
 } as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = {
@@ -299,37 +299,22 @@ const ENV: ScreenEnvironment = {
 
 // Why: no task group at all, so a press on empty ground points at no TaskGroup, the
 // case FR-001 answers by minting one.
+// Why: the beta ScheduleData (CR-851): no null and no empty list is written; the hue (214, blue) is a setting.
 const SCHEDULE = {
-  project: {
-    calendarUid: null,
-    statusDate: null,
-    themeHue: 214,
-    title: null,
-    uidHighWaterMark: 100,
-  },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 100,
+  project: {},
+} as unknown as ScheduleData
 
 const DOCUMENT = {
-  schemaVersion: '2026-01-01',
-  schedule: SCHEDULE,
+  schemaVersionUtc: '2026-01-01T00:00:00Z',
+  scheduleData: SCHEDULE,
   documentSettings: SETTINGS,
   documentStamp: {
-    scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-    lastEditedBy: 'test',
-    settingsUpdatedAt: '2026-01-01T00:00:00Z',
+    scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+    lastEditedBy: { type: 'agent', name: 'test' },
+    documentUpdatedAt: '2026-01-01T00:00:00Z',
   },
-  changeLog: [],
 } as unknown as Document
 
 const REGIONS = regionsFromScreen(ENV, SETTINGS)
@@ -451,7 +436,7 @@ const SOMETHING_SELECTED: Selection = selectionOfAll([{ kind: 'task', uid: 1 }])
 
 function creations(action: InputAction | null): readonly any[] {
   if (action === null || action.kind !== 'changeDocument') return []
-  return action.writes.flat().filter((one: any) => one.kind === 'createTask')
+  return action.writes.flat().filter((one: any) => one.type === 'createTask')
 }
 
 // Why: every arm is held as a child of the composite armed state; this reads the
@@ -527,7 +512,8 @@ describe('FR-001 / FR-083: a bar shape is made by a drag and by nothing else', (
     const drawn = gesture({ screen: armed, from: GROUND, to: FAR })
     const made = creations(drawn.action)
     expect(made.length, 'the drag planned no createTask').toBe(1)
-    expect(made[0].shapeKind).toBe(RECTANGLE_SPELLING)
+    // Why: the beta createTask names its bar shape in taskShape (CM-6, CR-851).
+    expect(made[0].taskShape).toBe(RECTANGLE_SPELLING)
     expect(made[0].start < made[0].finish, 'the span drawn was not carried').toBe(true)
   })
 
@@ -571,7 +557,8 @@ describe('FR-001: the milestone is exempt from the ruling, in both directions', 
     const pressed = gesture({ screen: armed, from: GROUND })
     const made = creations(pressed.action)
     expect(made.length, 'the milestone press planned no createTask').toBe(1)
-    expect(made[0].shapeKind).toBe(shapeSpelling('SH-5'))
+    // Why: the beta createTask makes a milestone by naming milestoneShape, not a shapeKind (CM-6, JDG-3311).
+    expect(Object.keys(made[0])).toContain('milestoneShape')
     expect(pressed.action?.kind).not.toBe('tellEntryHasNothingToDo')
   })
 
@@ -681,26 +668,19 @@ const TEMPLATE = JSON.parse(
 
 function emptyDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  // Why: the beta shape (CR-851): no null and no empty list is written, so the project has no statusDate key.
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks: [],
-      resources: [],
-      assignments: [],
-      taskGroups: [],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: template.documentSettings,
+    schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: template.documentStamp,
-    changeLog: [],
+    documentSettings: template.documentSettings,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+    },
   } as unknown as Document
 }
 
@@ -809,8 +789,8 @@ describe('FR-029 / table T-233: the press carries RS-53, which table T-233 does 
     built.pressEntry(MILESTONE)
     built.pressGround(GROUND.x, GROUND.y)
     expect(built.notices().length).toBe(0)
-    expect((built.loop.document().schedule as any).tasks.length).toBe(1)
-    expect((built.loop.document().schedule as any).tasks[0].milestone).toBe(true)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(1)
+    expect((built.loop.document().scheduleData as any).tasks[0].milestone).toBe(true)
   })
 })
 
@@ -832,7 +812,7 @@ describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54'
     const built = stage()
     built.pressEntry(MILESTONE)
     built.pressGround(GROUND.x, GROUND.y)
-    const tasks = (built.loop.document().schedule as any).tasks
+    const tasks = (built.loop.document().scheduleData as any).tasks
     expect(tasks.length).toBe(1)
     expect(tasks[0].milestone).toBe(true)
     expect(built.notices().length, 'the milestone press itself told nobody').toBe(0)
@@ -873,7 +853,7 @@ describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54'
     const built = stage()
     built.pressEntry(RECTANGLE)
     built.dragGround(GROUND, { x: GROUND.x + 240, y: GROUND.y })
-    const drawn = (built.loop.document().schedule as any).tasks
+    const drawn = (built.loop.document().scheduleData as any).tasks
     expect(drawn.length, 'the drag drew no bar-shaped task to select').toBe(1)
     expect(drawn[0].milestone).not.toBe(true)
     built.pressEntry(CHEVRON)
@@ -926,7 +906,7 @@ describe('table T-023a PTD-4: the held press draws what it would place', () => {
     near.movePointer({ x: GROUND.x + TRAVEL * 3, y: GROUND.y })
     const farWidth = near.picture().layout.placements[0].width
     expect(farWidth).toBeGreaterThan(nearWidth)
-    expect((near.loop.document().schedule as any).tasks.length).toBe(0)
+    expect(((near.loop.document().scheduleData as any).tasks ?? []).length).toBe(0)
   })
 
   it('⭐ 伸びる向きは、引いた向き: a leftward drag draws to the LEFT of the press', () => {
@@ -948,7 +928,7 @@ describe('table T-023a PTD-4: the held press draws what it would place', () => {
   it('⭐ the release then writes ONCE, and the picture is the document from there on', () => {
     const built = heldFor(RECTANGLE, TRAVEL)
     built.letGo({ x: GROUND.x + TRAVEL, y: GROUND.y })
-    expect((built.loop.document().schedule as any).tasks.length).toBe(1)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(1)
     expect(built.picture().layout.placements.length).toBe(1)
   })
 })
@@ -1021,7 +1001,7 @@ describe('FR-091: the created name is settled by ONE press', () => {
     built.holdTextEntry(true)
     built.pressKey('Enter')
     built.pressKey('Delete')
-    expect((built.loop.document().schedule as any).tasks.length).toBe(1)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(1)
   })
 
   it('⛔ THE CONTROL: without that Enter the selection stands and Delete takes it', () => {
@@ -1029,7 +1009,7 @@ describe('FR-091: the created name is settled by ONE press', () => {
     // nothing, would pass the case above.
     const built = drawnTask()
     built.pressKey('Delete')
-    expect((built.loop.document().schedule as any).tasks.length).toBe(0)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(0)
   })
 
   it('⛔ FR-091 (MUST NOT): the arming stands through that press', () => {
@@ -1045,6 +1025,6 @@ describe('FR-091: the created name is settled by ONE press', () => {
     built.pressKey('Enter')
     const lower = { x: GROUND.x, y: GROUND.y + 120 }
     built.dragGround(lower, { x: lower.x + TRAVEL, y: lower.y })
-    expect((built.loop.document().schedule as any).tasks.length).toBe(2)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(2)
   })
 })

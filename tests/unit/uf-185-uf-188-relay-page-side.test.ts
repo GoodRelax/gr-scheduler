@@ -38,7 +38,7 @@ const fakeApi = (): Fake => {
       calls.push({ member, args })
       if (member === 'watchChanges') {
         receivers.push(args[0] as (notice: unknown) => void)
-        return { hasReplacedEarlierWatch: false }
+        return { isEarlierWatchReplaced: false }
       }
       if (member === 'applyCommands') {
         return { accepted: false, refusal: { target: member, reason: 'RS-61', stamp: 'stamp-3', refusals: [] } }
@@ -193,10 +193,10 @@ describe('UF-188 openAgentApiRelayLink: answering the relay (design 3.2, 3.3)', 
       jsonrpc: '2.0',
       id: 7,
       method: 'readSearchRows',
-      params: { word: 'kick-off', filters: 'asShown', offset: 0, limit: 100 },
+      params: { word: 'kick-off', followScreenFiltersAndSort: true, offset: 0, limit: 100 },
     })
     await settle()
-    expect(fake.calls).toEqual([{ member: 'readSearchRows', args: ['kick-off', 'asShown', 0, 100] }])
+    expect(fake.calls).toEqual([{ member: 'readSearchRows', args: ['kick-off', true, 0, 100] }])
     expect(socket.sent.slice(1)).toEqual([
       {
         jsonrpc: '2.0',
@@ -204,7 +204,7 @@ describe('UF-188 openAgentApiRelayLink: answering the relay (design 3.2, 3.3)', 
         result: {
           ok: true,
           stamp: 'stamp-3',
-          value: { member: 'readSearchRows', args: ['kick-off', 'asShown', 0, 100] },
+          value: { member: 'readSearchRows', args: ['kick-off', true, 0, 100] },
         },
       },
     ])
@@ -240,7 +240,7 @@ describe('UF-188 openAgentApiRelayLink: answering the relay (design 3.2, 3.3)', 
     const { socket, fake } = openedWithKey()
     socket.deliver({ jsonrpc: '2.0', id: 4, method: 'watchChanges', params: {} })
     await settle()
-    expect(socket.sent[1]).toEqual({ jsonrpc: '2.0', id: 4, result: { hasReplacedEarlierWatch: false } })
+    expect(socket.sent[1]).toEqual({ jsonrpc: '2.0', id: 4, result: { isEarlierWatchReplaced: false } })
     const first = { kind: 'scheduleChanged', stamp: 'stamp-4' }
     const second = { kind: 'scheduleChanged', stamp: 'stamp-5' }
     fake.receivers[0]?.(first)

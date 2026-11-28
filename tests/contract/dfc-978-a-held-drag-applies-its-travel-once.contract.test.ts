@@ -13,10 +13,10 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, DEFAULT_CALENDAR_VALUES, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from './spec-table'
 
@@ -37,45 +37,47 @@ const SECOND_TRAVEL_DAYS = 2
 const PLAN_START = '2026-04-06'
 const PLAN_FINISH = '2026-04-14'
 
-const oneTaskDocument = (): Document =>
-  ({
+// Why: alpha wrote the plan days without a time, read at the working-day edge of each side (IMPS-767); a beta
+// DateTime holds that edge: S-482 on the start side, S-483 on the finish side.
+const oneTaskDocument = (): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: [
-        {
-          uid: TASK_UID, parentTaskUid: null, wbsOrder: 1, name: 'held', start: PLAN_START, finish: PLAN_FINISH,
-          milestone: false, deadline: null, notes: null, calendarUid: null, actualStart: null, stop: null,
-          actualFinish: null, resume: null, resumeValid: null, percentComplete: 0, fadeInDays: null,
-          fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
-        } as unknown as Task,
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: ROW_ID, parentId: null, name: 'task group', derivedFromTaskUid: null, order: 0,
-          treeState: 'auto', editPermission: null, color: null, minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: '2026-04-01T00:00:00',
-      scrollTaskGroupId: ROW_ID,
-      zoomX: PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ROW_ID,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      // Why: the alpha zoomX PX_PER_DAY / S-1 at the S-75 day of zoomX 1 (JDG-3292).
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x),
     },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: [
+        {
+          uid: TASK_UID,
+          name: 'held',
+          start: `${PLAN_START}T${DEFAULT_CALENDAR_VALUES['S-482']}`,
+          finish: `${PLAN_FINISH}T${DEFAULT_CALENDAR_VALUES['S-483']}`,
+          milestone: false,
+          percentComplete: 0,
+          siblingIndex: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
+        } as Task,
+      ],
+      taskGroups: [{ id: ROW_ID, name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+    },
+  } as unknown as Document
+}
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const PALETTE_BOX: ScreenRect = { x: 8, y: SCREEN.height - 56, width: 120, height: 48 }
@@ -176,14 +178,14 @@ describe('DFC-978 / T-023d, PTD-4, IN-1 -- every move of one held press draws fr
     const ends = planEnds(built.loop)
     const day = dayWidthOf(built.loop)
     const pressAt = { x: ends.right + DAYS_RIGHT_OF_THE_BAR * day, y: ends.y }
-    const held = built.loop.document().schedule.tasks.length
+    const held = (built.loop.document().scheduleData.tasks ?? []).length
     // Step: press on an empty place of the task group, then move one day and two days away from the press
     built.send(pointer('down', pressAt))
     built.send(pointer('move', { x: pressAt.x + FIRST_TRAVEL_DAYS * day, y: pressAt.y }))
     expect(drawnTaskCount(built.loop), 'premise: the first move draws the Task a release would make').toBe(held + 1)
     built.send(pointer('move', { x: pressAt.x + SECOND_TRAVEL_DAYS * day, y: pressAt.y }))
     expect(drawnTaskCount(built.loop), 'T-023d: the second move redraws that one Task').toBe(held + 1)
-    expect(built.loop.document().schedule.tasks.length, 'IN-1: nothing is written while held').toBe(held)
+    expect((built.loop.document().scheduleData.tasks ?? []).length, 'IN-1: nothing is written while held').toBe(held)
   })
 
   it('PTD-4 with AR-2: the held new Task ends at the day of the latest move', () => {

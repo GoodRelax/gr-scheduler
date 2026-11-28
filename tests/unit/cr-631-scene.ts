@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import type { InputContext, PointerInput, PointerPress } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { parentTaskResolutionsOf } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, parentTaskResolutionsOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, type Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import {
@@ -68,27 +68,18 @@ const TEMPLATE = JSON.parse(
 
 export const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
 
+// Why: a beta DateTime ($defs/DateTime) carries the time of day; the scene's days start at midnight.
+const dateTimeOf = (day: string): string => (day.length === 10 ? `${day}T00:00:00` : day)
+
+// Why: a beta Task (CR-851) leaves an absent value out (JDG-3309): a null parentTaskUid writes no key, and no siblingIndex
+// lists the task in array order (alpha wbsOrder null). scheduleOf adds grs (style and taskGroupId) from the scene.
 export const taskOf = (uid: number, from: number, to: number, parentTaskUid: number | null, milestone = false): Loose => ({
   uid,
-  parentTaskUid,
-  wbsOrder: null,
   name: `t${uid}`,
-  start: iso(from),
-  finish: iso(to),
-  milestone: milestone ? true : null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
+  start: dateTimeOf(iso(from)),
+  finish: dateTimeOf(iso(to)),
+  ...(milestone ? { milestone: true } : {}),
+  ...(parentTaskUid === null ? {} : { parentTaskUid }),
 })
 
 type GroupSpec = readonly [string, string | null]
@@ -118,34 +109,53 @@ export const FAMILY: SceneSpec = {
   ],
 }
 
+const THEME = { type: 'theme' } as const
+
+// Why: the template's project with no calendar (the built-in Monday-to-Friday) and no title; a null statusDate
+// writes no key (JDG-3309). The alpha themeHue 214 is the beta documentSettings.themeHue default, blue.
+const projectOf = (statusDate: string | null): Loose => {
+  const { calendarUid: _calendar, title: _title, ...rest } = structuredClone(TEMPLATE['scheduleData'].project) as Loose
+  return statusDate === null ? rest : { ...rest, statusDate: dateTimeOf(statusDate) }
+}
+
+// Why: the rank among the task groups of the same parent (beta siblingIndex, JDG-3622); the scene lists them in order.
+const siblingIndexOf = (groups: readonly GroupSpec[], at: number): number =>
+  groups.slice(0, at).filter(([, parentId]) => parentId === groups[at]![1]).length
+
+// Why: alpha treeState 'expanded' on every group showed each child group (beta showMode 'shown', JDG-3662); a top group
+// receives nothing from the root (absent = automatic). An alpha null color drew the theme band (style.color theme).
+const taskGroupOf = (groups: readonly GroupSpec[], at: number): Loose => {
+  const [id, parentId] = groups[at]!
+  return {
+    id,
+    name: id,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+    siblingIndex: siblingIndexOf(groups, at),
+    style: { color: THEME },
+    ...(parentId === null ? {} : { showMode: 'shown' }),
+  }
+}
+
+// Why: a beta Task names its task group in grs.taskGroupId and carries the blank style of its kind (CR-851; alpha
+// taskGroupMembers and taskVisuals). A grs the spec's task already holds is kept, under the scene's task group.
+const placedTaskOf = ([task, taskGroupId]: readonly [Loose, string]): Loose => ({
+  ...task,
+  grs: { style: blankTaskStyle(task['milestone'] === true), ...((task['grs'] as Loose | undefined) ?? {}), taskGroupId },
+})
+
 export const scheduleOf = (spec: SceneSpec, statusDate: string | null = null): Schedule =>
   ({
-    project: { ...structuredClone(TEMPLATE.schedule.project), calendarUid: null, statusDate, title: null, themeHue: 214 },
+    scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+    highestIssuedUid: TEMPLATE['scheduleData'].highestIssuedUid,
+    project: projectOf(statusDate),
     calendars: [],
+    tasks: spec.tasks.map(placedTaskOf),
     resources: [],
     assignments: [],
+    taskGroups: spec.groups.map((_group, at) => taskGroupOf(spec.groups, at)),
+    baselineTasks: [],
     highlightBoxes: [],
     commentBoxes: [],
-    tasks: spec.tasks.map(([task]) => task),
-    taskGroups: spec.groups.map(([id, parentId], order) => ({
-      id,
-      parentId,
-      order,
-      minHeightPx: null,
-      name: id,
-      derivedFromTaskUid: null,
-      treeState: 'expanded',
-      editPermission: null,
-      color: null,
-    })),
-    taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-    taskVisuals: spec.tasks.map(([task]) =>
-      task['milestone'] === true
-        ? { taskUid: task['uid'], shapeKind: 'milestone', milestoneGlyph: 'diamond' }
-        : { taskUid: task['uid'], shapeKind: 'rectangle' },
-    ),
-    taskOrigins: [],
-    baselineTasks: [],
   }) as unknown as Schedule
 
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
@@ -165,10 +175,34 @@ export interface FamiliesSpec {
 }
 
 export const familiesOf = (schedule: Schedule, spec: FamiliesSpec): ParentTaskFamilies => ({
-  resolutions: parentTaskResolutionsOf({ schedule } as unknown as Parameters<typeof parentTaskResolutionsOf>[0]),
+  resolutions: parentTaskResolutionsOf({ scheduleData: schedule } as unknown as Parameters<typeof parentTaskResolutionsOf>[0]),
   ownerUids: [...spec.ownerUids],
   pointedUid: spec.pointedUid ?? null,
   selectedLinkChildUids: new Set(spec.selectedLinkChildUids ?? []),
+})
+
+// Why: SETTINGS_DEFAULTS names a nested key by its dotted path ('verticalZoom.ratio'); a document holds it nested.
+const nestedSettingsOf = (flat: Readonly<Record<string, unknown>>): Loose => {
+  const out: Loose = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const [head = key, ...rest] = key.split('.')
+    out[head] = rest.length === 0 ? value : { ...((out[head] as Loose | undefined) ?? {}), [rest.join('.')]: value }
+  }
+  return out
+}
+
+// Why: alpha zoomX 4 is dayWidthPx 3.75 x 4 (JDG-3292). Alpha scrollDate iso(-3) with no task group stood at the top;
+// beta holds the day only in a fixed scrollPosition, so the top edge is the first task group at offset 0 (JDG-3705).
+const sceneSettingsOf = (spec: SceneSpec): Loose => ({
+  ...nestedSettingsOf(SETTINGS_DEFAULTS),
+  dayWidthPx: 15,
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: iso(-3),
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: spec.groups[0]?.[0] ?? '',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
 })
 
 export const sceneOf = (
@@ -177,7 +211,7 @@ export const sceneOf = (
   armed = false,
   spec: SceneSpec = FAMILY,
 ): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: iso(-3), zoomX: 4 }
+  const settings = sceneSettingsOf(spec)
   const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule, settings as unknown as Settings, regions)
@@ -185,11 +219,11 @@ export const sceneOf = (
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, selection, null, undefined, drawn)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule,
+    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: settings,
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
+    scheduleData: schedule,
+    changeLogEntries: [],
   } as unknown as Document
   const context = {
     document,

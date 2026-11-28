@@ -20,6 +20,13 @@ import type {
 } from '../../src/adapter/input-command-translator/input-source'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import {
+  displayRatioOf,
+  drawnSettingsOf,
+  rulerFontSizePxOf,
+  rulerHeightPxOf,
+} from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -64,7 +71,7 @@ const DC_7_TO_NULL = '消したときは `dualCursor` を `null` へ戻すこと
 const DC_6_NOT_IN_THE_DOCUMENT = '2 本の日付は画面の値であり（`_assets/tbl-settings.md` の 表 T-206 の `S-65`）、文書に入らない'
 const T_108_IS_EVERY_COMMAND = '本表は `applyDocumentChange` が受け取る命令の全数である'
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = startupTemplate.schemaVersionUtc
 const PREFERS_DARK = '(prefers-color-scheme: dark)'
 const GLOBAL = globalThis as any
 
@@ -111,6 +118,26 @@ const GUIDE_DEFAULT = /'([^']+)'/.exec(rowOf('T-206', 'S-66').by['既定'] ?? ''
 function perScale(id: string): Readonly<Record<string, number>> {
   const cell = rowOf('T-202', id).by['既定'] ?? ''
   return Object.fromEntries([...cell.matchAll(/([SML]) = (\d+)/g)].map((found) => [found[1], Number(found[2])]))
+}
+
+// Why: the document names the step by its preset (S-70); table T-215 names the same steps S / M / L.
+const STEP_OF_PRESET: Readonly<Record<string, string>> = { small: 'S', medium: 'M', large: 'L' }
+const PRESET_OF_STEP: Readonly<Record<string, string>> = { S: 'small', M: 'medium', L: 'large' }
+
+/** @purity pure */
+function stepOf(settings: Readonly<Record<string, unknown>>): string {
+  const step = STEP_OF_PRESET[String(settings['fontSizePreset'] ?? 'medium')]
+  if (step === undefined) throw new Error(`no step of T-215 for the preset ${String(settings['fontSizePreset'])}`)
+  return step
+}
+
+// Why: the ruler font and height are worked out from the preset (FR-039), so the document no longer holds them; the
+// drawn value over the drawn ratio is the value at display scale 1 that S-3 and S-2 state.
+/** @purity pure */
+function rulerAtScaleOne(settings: Readonly<Record<string, unknown>>): { readonly font: number; readonly height: number } {
+  const drawn = drawnSettingsOf(settings as unknown as DocumentSettings)
+  const ratio = displayRatioOf(drawn)
+  return { font: rulerFontSizePxOf(drawn) / ratio, height: rulerHeightPxOf(drawn) / ratio }
 }
 
 const SCALE_ORDER: readonly string[] = specTable('T-215').rows.map((row) => {
@@ -442,8 +469,8 @@ describe('CR-572 item 5 -- monochrome stays in the file (FR-041, UN-13)', () => 
     const before = stampOf(built.loop)
     built.press('IC-100')
     const after = stampOf(built.loop)
-    expect(after['settingsUpdatedAt']).not.toBe(before['settingsUpdatedAt'])
-    expect(after['scheduleUpdatedAt']).toBe(before['scheduleUpdatedAt'])
+    expect(after['documentUpdatedAt']).not.toBe(before['documentUpdatedAt'])
+    expect(after['scheduleDataUpdatedAt']).toBe(before['scheduleDataUpdatedAt'])
   })
 
   it('UN-13: it is an undo step', () => {
@@ -457,7 +484,7 @@ describe('CR-572 item 5 -- monochrome stays in the file (FR-041, UN-13)', () => 
     const built = bench()
     built.press('IC-100')
     const text = await built.save()
-    expect(reopened(text).documentSettings.isThemeMonochrome).toBe(true)
+    expect(reopened(text).documentSettings?.isThemeMonochrome).toBe(true)
     expect(settingsOf(bench(reopened(text)).loop)['isThemeMonochrome']).toBe(true)
   })
 })
@@ -549,46 +576,51 @@ describe('CR-572 item 7 -- the dual cursor dates are never in the file, and leav
 describe('CR-572 item 8 -- the font size stays in the file and the ruler follows it (FR-039)', () => {
   it(`FR-039 「${FR_039_FONT_REACHES_THE_RULER}」: IC-99 moves fontSizeStep to the next step of T-215, and S-3 / S-2 follow`, () => {
     const built = bench()
-    const from = settingsOf(built.loop)['fontSizeStep'] as string
+    const from = stepOf(settingsOf(built.loop))
     const next = SCALE_ORDER[(SCALE_ORDER.indexOf(from) + 1) % SCALE_ORDER.length] as string
     built.press('IC-99')
     const after = settingsOf(built.loop)
-    expect(after['fontSizeStep']).toBe(next)
-    expect(after['rulerFontSizePx']).toBe(perScale('S-3')[next])
-    expect(after['rulerHeightPx']).toBe(perScale('S-2')[next])
+    expect(after['fontSizePreset']).toBe(PRESET_OF_STEP[next])
+    expect(rulerAtScaleOne(after).font).toBeCloseTo(perScale('S-3')[next] ?? Number.NaN, 9)
+    expect(rulerAtScaleOne(after).height).toBeCloseTo(perScale('S-2')[next] ?? Number.NaN, 9)
   })
 
   it(`FR-039 「${FR_039_FONT_IS_AN_EDIT}」: an unsaved edit, an undo step (UN-13), and in the saved file`, async () => {
     const built = bench()
-    const from = settingsOf(built.loop)['fontSizeStep']
+    const from = settingsOf(built.loop)['fontSizePreset']
     built.press('IC-99')
     expect(built.loop.hasUnsavedEdits()).toBe(true)
     const moved = { ...settingsOf(built.loop) }
     const text = await built.save()
     const written = (JSON.parse(text) as { documentSettings: Record<string, unknown> }).documentSettings
-    expect([written['fontSizeStep'], written['rulerFontSizePx'], written['rulerHeightPx']]).toEqual([moved['fontSizeStep'], moved['rulerFontSizePx'], moved['rulerHeightPx']])
+    // Why: the ruler font and height are not stored (FR-039 works them out from the preset), so the preset alone is written.
+    expect([written['fontSizePreset']]).toEqual([moved['fontSizePreset']])
     built.send(UNDO)
-    expect(settingsOf(built.loop)['fontSizeStep']).toBe(from)
+    expect(settingsOf(built.loop)['fontSizePreset']).toBe(from)
   })
 })
 
-describe('CR-572 item 9 -- the Agent API sends CM-64 and none of the four retired commands (table T-108)', () => {
+// Why: the monochrome switch is written by the edit command of the settings (CM-111, set isThemeMonochrome).
+describe('CR-572 item 9 -- the Agent API sends CM-111 and none of the four retired commands (table T-108)', () => {
   const RETIRED = ['setGuideCursorMode', 'setDualCursor', 'clearDualCursor', 'setThemePreference']
 
   const agentOf = (built: Bench) =>
     installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'cr-572-tester', schemaVersion: BUILT_VERSION } as never)
 
-  it('premise: T-108 names setThemeMonochrome as CM-64 and does not name the four', () => {
+  it('premise: T-108 names editDocumentSettings as CM-111 and does not name the four', () => {
     const names = specTable('T-108').rows.map((row) => bare(row.by['確定名'] ?? ''))
-    expect(bare(rowOf('T-108', 'CM-64').by['確定名'] ?? '')).toBe('setThemeMonochrome')
+    expect(bare(rowOf('T-108', 'CM-111').by['確定名'] ?? '')).toBe('editDocumentSettings')
     expect(RETIRED.filter((name) => names.includes(name))).toEqual([])
   })
 
-  it('CM-64: an Agent can still switch monochrome, and it lands in the document', () => {
+  it('CM-111: an Agent can still switch monochrome, and it lands in the document', () => {
     const built = bench()
     const api = agentOf(built)
-    const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setThemeMonochrome', isThemeMonochrome: true } as never] })
-    expect(outcome.ok).toBe(true)
+    const outcome = api.applyCommands({
+      expectedStamp: api.readStamp(),
+      commands: [{ type: 'editDocumentSettings', set: { isThemeMonochrome: true } } as never],
+    })
+    expect(outcome.isAccepted).toBe(true)
     expect(settingsOf(built.loop)['isThemeMonochrome']).toBe(true)
   })
 
@@ -598,9 +630,9 @@ describe('CR-572 item 9 -- the Agent API sends CM-64 and none of the four retire
     const document = JSON.stringify(built.loop.document())
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind, themePreference: 'dark', guideCursorMode: 'crosshair', cursorADate: '2026-03-02', cursorBDate: '2026-03-04' } as never],
+      commands: [{ type: kind, themePreference: 'dark', guideCursorMode: 'crosshair', cursorADate: '2026-03-02', cursorBDate: '2026-03-04' } as never],
     })
-    expect(outcome.ok).toBe(false)
+    expect(outcome.isAccepted).toBe(false)
     expect(JSON.stringify(built.loop.document())).toBe(document)
     expect(keysAnywhere(JSON.stringify(built.loop.document()), VIEWER_KEYS)).toEqual([])
   })

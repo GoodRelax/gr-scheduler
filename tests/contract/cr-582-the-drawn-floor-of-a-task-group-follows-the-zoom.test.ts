@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupPlacesAtZoomY } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_236, displayRatioAt } from '../fixtures/display-scale'
@@ -66,7 +68,8 @@ const S_53 = setting('S-53')
 const S_76_DEFAULT = setting('S-76')
 
 // Spec: DS-13
-// Why: S-234 / 100 is the drawn ratio of FR-039 without its S-236.
+// Why: S-234 / 100 is the drawn ratio of FR-039 without its S-236. Beta stores S-234 as the ratio itself
+// (displayScaleRatio, RN-025), and displayRatioAt takes that ratio.
 const scaleOf = (displayScale: number): number => displayRatioAt(displayScale) / S_236
 
 // Spec: DS-13
@@ -82,29 +85,16 @@ const TEMPLATE = JSON.parse(
 const FLOORED = 'aaaaaaaa-0000-4000-8000-000000000001'
 const OTHER = 'aaaaaaaa-0000-4000-8000-000000000002'
 
-function taskOf(uid: number): Record<string, unknown> {
+function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid - 1,
     name: `Task${uid}`,
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }
 
@@ -112,40 +102,32 @@ function documentText(minHeight: number | null): string {
   const rows = [FLOORED, OTHER]
   return JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: rows.map((_one, index) => taskOf(index + 1)),
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(TEMPLATE.scheduleData.project)),
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: rows.map((id, index) => taskOf(index + 1, id)),
       taskGroups: rows.map((id, index) => ({
         id,
-        parentId: null,
         name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: id === FLOORED ? minHeight : null,
+        siblingIndex: index,
+        showMode: 'automatic',
+        ...(id === FLOORED && minHeight !== null ? { minHeightPx: minHeight } : {}),
       })),
-      taskGroupMembers: rows.map((id, index) => ({ taskUid: index + 1, taskGroupId: id })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: '2026-04-01',
-      scrollTaskGroupId: FLOORED,
-      scrollTaskGroupFraction: 0,
-      levelZeroTreeState: 'auto',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: FLOORED,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   })
 }
 
@@ -160,8 +142,8 @@ const ENV: ScreenEnvironment = { width: 1400, height: 4000, appHeaderHeight: 56,
 // Spec: LF-2, LF-3, MH-3
 // Why: the band height of the task group, without taskGroupGap.
 function bandOf(document: Document, displayScale: number, zoomY: number, taskGroupId = FLOORED): number {
-  const settings = { ...document.documentSettings, displayScale } as Document['documentSettings']
-  const taskGroups = taskGroupPlacesAtZoomY(document.schedule, settings, regionsFromScreen(ENV, settings), zoomY)
+  const settings = { ...document.documentSettings, displayScaleRatio: displayScale } as DocumentSettings
+  const taskGroups = taskGroupPlacesAtZoomY(document.scheduleData, settings, regionsFromScreen(ENV, settings), zoomY)
   const found = taskGroups.find((one) => one.taskGroupId === taskGroupId)
   if (found === undefined) throw new Error(`task group ${taskGroupId} is not placed at scale ${displayScale}, zoomY ${zoomY}`)
   return found.height
@@ -240,10 +222,11 @@ describe('FR-042 -- the stored value is the typed px, whatever the zoom', () => 
     const again = documentFromJson(text)
     expect(again.ok).toBe(true)
     if (!again.ok) return
-    const group = again.document.schedule.taskGroups.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
+    const group = again.document.scheduleData.taskGroups?.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
     expect(group['minHeightPx']).toBe(typed)
-    const written = (JSON.parse(text) as { schedule: { taskGroups: Record<string, unknown>[] } }).schedule.taskGroups
-    expect(written.every((one) => Object.hasOwn(one, 'minHeightPx'))).toBe(true)
+    const written = (JSON.parse(text) as { scheduleData: { taskGroups: Record<string, unknown>[] } }).scheduleData.taskGroups
+    // Why: beta writes an absent value by leaving the key out (JDG-3309), so only the floored task group holds the key.
+    expect(written.filter((one) => Object.hasOwn(one, 'minHeightPx')).map((one) => one['id'])).toEqual([FLOORED])
     expect(written.filter((one) => Object.hasOwn(one, 'height'))).toEqual([])
   })
 
@@ -251,7 +234,7 @@ describe('FR-042 -- the stored value is the typed px, whatever the zoom', () => 
     const typed = Math.ceil(contentBand(DEFAULT_DISPLAY_SCALE, S_76_DEFAULT)) * 2
     const document = documentOf(typed)
     for (const [displayScale, zoomY] of GRID) bandOf(document, displayScale, zoomY)
-    const group = document.schedule.taskGroups.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
+    const group = document.scheduleData.taskGroups?.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
     expect(group['minHeightPx']).toBe(typed)
   })
 })

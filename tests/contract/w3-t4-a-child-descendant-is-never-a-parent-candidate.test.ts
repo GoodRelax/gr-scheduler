@@ -29,28 +29,31 @@ function candidatesOf(document: Document, taskUid: number): readonly number[] {
   return seam(document, taskUid)
 }
 
+// Why: the codec reads task group ids as UUIDs (AT-51).
+const TOP = '00000000-0000-4000-8000-0000000000a1'
+const BELOW = '00000000-0000-4000-8000-0000000000a2'
+
 // Spec: IP-1, IP-4
 /** @purity pure */
 function familyDocument(descendantsAbove: boolean): Document {
   const draft = taskGroupDocument([
-    { id: 'top', parentId: null },
-    { id: 'below', parentId: 'top' },
+    { id: TOP, parentId: null },
+    { id: BELOW, parentId: TOP },
   ])
-  const schedule = draft['schedule']
-  const visual = schedule.taskVisuals[0]
+  const schedule = draft['scheduleData']
+  const above = new Set(descendantsAbove ? [ABOVE_ONE, ABOVE_TWO, GRANDCHILD, GREAT_GRANDCHILD] : [ABOVE_ONE, ABOVE_TWO])
+  const rowOf = (uid: number): string => (above.has(uid) ? TOP : BELOW)
+  const placed = (uid: number, part: Record<string, unknown>): Record<string, unknown> =>
+    taskOf(uid, { ...part, grs: { taskGroupId: rowOf(uid) } })
   const wide = { start: '2026-04-01T08:00:00', finish: '2026-04-30T17:00:00' }
   schedule.tasks = [
-    taskOf(ABOVE_ONE, wide),
-    taskOf(CHILD, { start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' }),
-    taskOf(ABOVE_TWO, wide),
-    taskOf(GRANDCHILD, { ...wide, parentTaskUid: CHILD }),
-    taskOf(GREAT_GRANDCHILD, { start: '2026-04-07T08:00:00', finish: '2026-04-08T17:00:00', parentTaskUid: GRANDCHILD }),
+    placed(ABOVE_ONE, wide),
+    placed(CHILD, { start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' }),
+    placed(ABOVE_TWO, wide),
+    placed(GRANDCHILD, { ...wide, parentTaskUid: CHILD, siblingIndex: 0 }),
+    placed(GREAT_GRANDCHILD, { start: '2026-04-07T08:00:00', finish: '2026-04-08T17:00:00', parentTaskUid: GRANDCHILD, siblingIndex: 0 }),
   ]
-  const above = new Set(descendantsAbove ? [ABOVE_ONE, ABOVE_TWO, GRANDCHILD, GREAT_GRANDCHILD] : [ABOVE_ONE, ABOVE_TWO])
-  const rowOf = (uid: number): string => (above.has(uid) ? 'top' : 'below')
-  schedule.taskGroupMembers = schedule.tasks.map((one: { uid: number }) => ({ taskUid: one.uid, taskGroupId: rowOf(one.uid) }))
-  schedule.taskVisuals = schedule.tasks.map((one: { uid: number }) => ({ ...visual, taskUid: one.uid }))
-  schedule.project.uidHighWaterMark = 100
+  schedule.highestIssuedUid = 100
   const read = documentFromJson(JSON.stringify(draft))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document

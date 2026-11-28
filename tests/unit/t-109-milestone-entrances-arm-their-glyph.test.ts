@@ -139,11 +139,11 @@ function documentWith(tasks: readonly unknown[], taskVisuals: readonly unknown[]
     schemaVersion: template.schemaVersion,
     schedule: {
       project: {
-        ...structuredClone(template.schedule.project),
+        ...structuredClone(template.scheduleData.project),
         uidHighWaterMark: 100,
         statusDate: null,
       },
-      calendars: structuredClone(template.schedule.calendars),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks,
       resources: [],
       assignments: [],
@@ -379,7 +379,7 @@ const armedEntrances = (pane: Pane): readonly string[] =>
     .filter((entry) => entry.isArmed)
     .map((entry) => entry.icon)
 
-const scheduleOf = (loop: FrameLoop): any => (loop.document() as any).schedule
+const scheduleOf = (loop: FrameLoop): any => (loop.document() as any).scheduleData
 
 const storedGlyphOf = (loop: FrameLoop, uid: number): string | null => {
   const visual = (scheduleOf(loop).taskVisuals as readonly any[]).find((one) => one.taskUid === uid)

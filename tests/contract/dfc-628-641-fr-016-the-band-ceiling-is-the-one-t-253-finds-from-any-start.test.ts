@@ -2,6 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { SETTINGS_BOUNDS } from '../../src/entity/document-model/document-settings/document-settings'
 import { settingNumber } from '../fixtures/setting-number'
 import { keyOf, REQUIREMENTS, taskGroupDocument, shell, taskOf, type ShellBench } from '../unit/cr-541-stage'
 
@@ -21,6 +22,10 @@ const ZOOM_MAX = settingNumber('S-55')
 const LADDER_STEP = settingNumber('S-238')
 const TOLERANCE = settingNumber('S-239')
 
+// Spec: S-76
+// Why: a stored beta ratio is 1 or more (verticalZoom.ratio minimum), so a zoom that starts from a document starts there or above.
+const STORED_RATIO_FLOOR = SETTINGS_BOUNDS['verticalZoom.ratio']?.min as number
+
 const STACKED_TASKS = 24
 const PRESS_LIMIT = 300
 // Why: two tolerances, since the answer and the zoom may each sit anywhere inside the last bracket T-253 leaves.
@@ -32,16 +37,13 @@ afterEach(() => {
 })
 
 function stackedTaskGroupBench(zoomY: number): ShellBench {
-  const tasks = Array.from({ length: STACKED_TASKS }, (_unused, index) => taskOf(index + 1))
-  const members = tasks.map((_unused, index) => ({ taskUid: index + 1, taskGroupId: 'task-group-1' }))
-  const built = shell(
-    taskGroupDocument([{ id: 'task-group-1', parentId: null }], { zoomY }, { tasks, taskGroupMembers: members, taskVisuals: [] }),
-  )
+  const tasks = Array.from({ length: STACKED_TASKS }, (_unused, index) => taskOf(index + 1, { grs: { taskGroupId: 'task-group-1' } }))
+  const built = shell(taskGroupDocument([{ id: 'task-group-1', parentId: null }], { verticalZoom: { ratio: zoomY } }, { tasks }))
   benches.push(built)
   return built
 }
 
-const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings.zoomY)
+const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings?.verticalZoom?.ratio)
 
 function frameOf(built: ShellBench) {
   const frame = built.loop.current()
@@ -128,16 +130,16 @@ describe('FR-016 / T-253 BC-3..BC-5 -- the vertical zoom ends at the ceiling the
   })
 
   it(`${FR_016_FIRST_REACH} -- zooming in from the lowest start ends at it`, () => {
-    expect(Math.abs(zoomedInToItsEnd(ZOOM_MIN) - ceiling), 'distance from the ceiling the table finds').toBeLessThanOrEqual(ANSWER_SLACK)
+    expect(Math.abs(zoomedInToItsEnd(STORED_RATIO_FLOOR) - ceiling), 'distance from the ceiling the table finds').toBeLessThanOrEqual(ANSWER_SLACK)
   })
 
-  it.each([0.05, 0.2, 0.5])(`${FR_016_ANY_START} -- starting at zoomY %d ends at the same place`, (start) => {
+  it.each([1, 1.1, 1.2])(`${FR_016_ANY_START} -- starting at ratio %d ends at the same place`, (start) => {
     expect(start, 'premise: the start is below the ceiling').toBeLessThan(ceiling)
     expect(Math.abs(zoomedInToItsEnd(start) - ceiling)).toBeLessThanOrEqual(ANSWER_SLACK)
   })
 
   it('one more press at the ceiling changes nothing', () => {
-    const built = stackedTaskGroupBench(ZOOM_MIN)
+    const built = stackedTaskGroupBench(STORED_RATIO_FLOOR)
     let previous = Number.NaN
     for (let press = 0; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
       previous = zoomYOf(built)
@@ -149,8 +151,7 @@ describe('FR-016 / T-253 BC-3..BC-5 -- the vertical zoom ends at the ceiling the
   })
 })
 
-const START_ZOOM_Y = 0.05
-const PERCENT = 100
+const START_ZOOM_Y = STORED_RATIO_FLOOR
 
 function flooredTaskGroupBench(minHeight: number): ShellBench {
   const document = taskGroupDocument(
@@ -158,9 +159,9 @@ function flooredTaskGroupBench(minHeight: number): ShellBench {
       { id: 'task-group-1', parentId: null },
       { id: 'task-group-2', parentId: null },
     ],
-    { zoomY: START_ZOOM_Y },
+    { verticalZoom: { ratio: START_ZOOM_Y } },
   )
-  document.schedule.taskGroups[0].minHeightPx = minHeight
+  document.scheduleData.taskGroups[0].minHeightPx = minHeight
   const built = shell(document)
   benches.push(built)
   return built
@@ -173,7 +174,7 @@ const flooredBandOf = (built: ShellBench): number =>
 function minHeightFillingTheAreaExactly(): number {
   const probe = flooredTaskGroupBench(1)
   const height = frameOf(probe).regions.taskGroupArea.height
-  const scale = Number(probe.loop.document().documentSettings.displayScale) / PERCENT
+  const scale = Number(probe.loop.document().documentSettings?.displayScaleRatio)
   const center = height / scale
   for (let nudge = -16; nudge <= 16; nudge++) {
     const candidate = center + nudge * Number.EPSILON * center

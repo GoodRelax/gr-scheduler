@@ -19,7 +19,8 @@ import { commandFromGrab } from '../../src/adapter/input-command-translator/item
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith, type Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -69,17 +70,46 @@ const colorOf = (id: string, column: string): string => cellOf('T-236', id, colu
 const LIGHT = (id: string): string => colorOf(id, '明るいテーマ')
 const DARK = (id: string): string => colorOf(id, '暗いテーマ')
 
-const commandKindOf = (commandRow: string): string => {
-  const named = bare(cellOf('T-108', commandRow, '確定名'))
-  if (named === '') throw new Error(`table T-108 row ${commandRow} names no command`)
-  return named
-}
-const SET_ZOOM = commandKindOf('CM-65')
-const SET_SCROLL = commandKindOf('CM-66')
-const SET_TREE_STATE = commandKindOf('CM-85')
-const SET_LEVEL_ZERO = commandKindOf('CM-86')
+// Why: beta folds CM-65 setZoom and CM-66 setScrollPosition into editDocumentSettings (RN-191, RN-161), and writes a
+// task group's show state with setTaskGroupShowMode (RN-099, RN-176); level zero has no show state (RN-057, JDG-3664).
+// The cases read each beta write as the alpha parts it carries (partsOf), so they keep their zoom / scroll / tree
+// reading. The scroll part is named with the alpha keys (RN-074 .. RN-077), percent as a fraction.
+const SET_ZOOM = 'zoom part of editDocumentSettings'
+const SET_SCROLL = 'scroll part of editDocumentSettings'
+const SET_TREE_STATE = 'setTaskGroupShowMode'
+const SET_LEVEL_ZERO = 'level zero (retired by JDG-3664)'
 const VIEW_KINDS: ReadonlySet<string> = new Set([SET_ZOOM, SET_SCROLL])
 const TREE_KINDS: ReadonlySet<string> = new Set([SET_TREE_STATE, SET_LEVEL_ZERO])
+const VIEW_SET_KEYS: ReadonlySet<string> = new Set(['dayWidthPx', 'verticalZoom', 'scrollPosition'])
+
+const alphaScrollOf = (position: Loose): Loose =>
+  position['type'] !== 'fixed'
+    ? { scrollPosition: position }
+    : {
+        scrollDate: position['leftEdgeDay'],
+        scrollDateFraction: Number(position['leftEdgeDayOffsetPercent']) / 100,
+        scrollTaskGroupId: position['topEdgeTaskGroupId'],
+        scrollTaskGroupFraction: Number(position['topEdgeTaskGroupOffsetPercent']) / 100,
+      }
+
+const partsOf = (write: Loose): readonly Loose[] => {
+  if (write['type'] === 'setTaskGroupShowMode') {
+    return [{ kind: SET_TREE_STATE, taskGroupId: write['taskGroupId'], treeState: write['showMode'] }]
+  }
+  if (write['type'] !== 'editDocumentSettings') return [{ kind: String(write['type']) }]
+  const set = (write['set'] ?? {}) as Loose
+  const parts: Loose[] = []
+  if (set['dayWidthPx'] !== undefined || set['verticalZoom'] !== undefined) {
+    parts.push({ kind: SET_ZOOM, betaSet: set, dayWidthPx: set['dayWidthPx'], verticalZoom: set['verticalZoom'] })
+  }
+  if (set['scrollPosition'] !== undefined) {
+    parts.push({ kind: SET_SCROLL, betaSet: set, ...alphaScrollOf(set['scrollPosition'] as Loose) })
+  }
+  if (Object.keys(set).some((key) => !VIEW_SET_KEYS.has(key)) || write['clear'] !== undefined) {
+    parts.push({ kind: 'editDocumentSettings (not the view)' })
+  }
+  return parts
+}
 
 const EL_6 = rowCells('T-303', 'EL-6')
 const EL_9 = rowCells('T-303', 'EL-9')
@@ -179,7 +209,8 @@ const T_280_OTHERS = '表に無い出来事は `landingMarkDisplayStateMachine` 
 const T_280_HIDDEN_FIRST = '`landingMarkDisplayStateMachine.hidden` —— 初期。'
 // Why: CR-767 drew the state diagrams from the manuscript (fig-sm-<machine>.svg), so the T-328
 // transition hidden --taskGroupRevealAsked--> expanded is read from the manuscript itself.
-const T_328_FIGURE = '[![treeStateMachine](fig-sm-treeStateMachine.svg)](fig-sm-treeStateMachine.svg)'
+// Why: JDG-3736 named the machine of beta's showMode (RN-099) showModeStateMachine; table T-328 draws it so.
+const T_328_FIGURE = '[![showModeStateMachine](fig-sm-showModeStateMachine.svg)](fig-sm-showModeStateMachine.svg)'
 type TreeBranch = { readonly to?: string }
 const TREE_MACHINE = (
   readStateMachineView() as {
@@ -191,7 +222,7 @@ const TREE_MACHINE = (
       }[]
     }[]
   }
-).regions.find((r) => r.region === 'taskGroupTree')?.machines.find((m) => m.name === 'treeStateMachine')
+).regions.find((r) => r.region === 'taskGroupTree')?.machines.find((m) => m.name === 'showModeStateMachine')
 const T_328_HIDDEN_OPENS: readonly TreeBranch[] = [TREE_MACHINE?.transitions['taskGroupRevealAsked']?.['hidden'] ?? []].flat()
 
 describe('CR-596 -- the manuscript these cases are driven by', () => {
@@ -258,7 +289,8 @@ describe('CR-596 -- the manuscript these cases are driven by', () => {
     for (const clause of [T_280_CLICKED, T_280_CLEARED, T_280_OTHERS, T_280_HIDDEN_FIRST, T_328_FIGURE]) {
       expect(STATE_MACHINES, clause).toContain(clause)
     }
-    expect(T_328_HIDDEN_OPENS.map((b) => b.to), 'T-328 hidden x taskGroupRevealAsked').toEqual(['expanded'])
+    // Why: beta's table T-328 opens a hidden reveal target to shown and a hidden ancestor of it to automatic.
+    expect(T_328_HIDDEN_OPENS.map((b) => b.to), 'T-328 hidden x taskGroupRevealAsked').toEqual(['shown', 'automatic'])
   })
 
   it(`the values: S-447 is a positive addend (${S_447_ADDS}); S-159 is a color in both themes`, () => {
@@ -281,10 +313,8 @@ const DRAG_PAST = T206('S-208') * 5
 const S_53 = T201('S-53')
 const S_54 = T201('S-54')
 const S_55 = T201('S-55')
-const S_87 = numberIn(cellOf('T-205', 'S-87', '既定'))
-const S_88 = numberIn(cellOf('T-205', 'S-88', '既定'))
-// Spec: FR-018, T-205
-const thresholdOf = (depth: number): number => S_87 * S_88 ** (depth - 2)
+// Why: the group LOD thresholds S-87 / S-88 against zoomY are retired for beta's automaticallyShownDepth (JDG-3665);
+// the cases read the depth (shownDepthOf).
 
 type Loose = Record<string, unknown>
 type Settings = Parameters<typeof layoutFromSchedule>[1]
@@ -292,6 +322,52 @@ type Schedule = Parameters<typeof layoutFromSchedule>[0]
 type Environment = Parameters<typeof regionsFromScreen>[0]
 type ViewerArgument = Parameters<typeof svgFromSchedule>[7]
 type TreeState = 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
+type ShowMode = 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
+
+// Why: the scenes seed alpha tree states; beta writes the showMode the converter gives each (RN-105, RN-106, RN-109,
+// RN-120): hidden stays hidden, a collapsed parent makes its child hiddenUntilZoomIn, an expanded or
+// temporarilyExpanded parent makes it shown, everything else is automatic.
+const showModeOf = (
+  own: TreeState | undefined,
+  parent: TreeState | undefined,
+): ShowMode => {
+  if (own === 'hidden') return 'hidden'
+  if (parent === 'collapsed') return 'hiddenUntilZoomIn'
+  if (parent === 'expanded' || parent === 'temporarilyExpanded') return 'shown'
+  return 'automatic'
+}
+
+// Why: SETTINGS_DEFAULTS names a nested setting with dots ('scheduleCanvasElements.isPlanBarVisible').
+const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [dotted, value] of Object.entries(flat)) {
+    const path = dotted.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      if (typeof at[step] !== 'object' || at[step] === null) at[step] = {}
+      at = at[step] as Record<string, unknown>
+    }
+    at[path[path.length - 1] as string] = value
+  }
+  return out
+}
+
+// Why: alpha's scrollDate (with fractions 0 and the first task group on top) is beta's fixed scrollPosition (RN-074 ..).
+const scrolledTo = (day: string, taskGroupId: string): Loose => ({
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: day,
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: taskGroupId,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+})
+
+// Why: alpha's zoomY below 1 drew depths by the group LOD (S-87, S-88); beta's ratio has the floor 1 (S-76) and the
+// depth drawn is verticalZoom.automaticallyShownDepth (JDG-3665, JDG-3666): zoomY 0.4 drew depth 2, the depth-3
+// threshold draws depth 3.
+const DEPTH_TWO_ZOOM: Loose = { verticalZoom: { ratio: 1, automaticallyShownDepth: 2 } }
+const DEPTH_THREE_ZOOM: Loose = { verticalZoom: { ratio: 1, automaticallyShownDepth: 3 } }
 
 interface Pt {
   readonly x: number
@@ -338,34 +414,13 @@ const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400
 const HOME = iso(-7)
 const FAR = 400
 
+// Why: the beta shape: an absent value is no key (JDG-3309), links are predecessorLinks with type (RN-023, RN-058).
 const taskOf = (uid: number, start: number, days: number, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
   start: iso(start),
   finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
 type GroupSpec = readonly [string, string | null, TreeState?]
@@ -389,31 +444,25 @@ interface Scene {
   readonly raw: { readonly layout: unknown; readonly regions: unknown; readonly geometry: unknown }
 }
 
-const scheduleOf = (spec: SceneSpec): Schedule =>
-  ({
-    project: { ...structuredClone(TEMPLATE.schedule.project), calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
-    tasks: spec.tasks.map(([task]) => task),
-    taskGroups: spec.groups.map(([id, parentId, treeState], order) => ({
+// Why: the beta shape (RN-070 scheduleData, RN-006 the task group on the task, RN-008 its style, RN-063 the parent).
+const scheduleOf = (spec: SceneSpec): Schedule => {
+  const { calendarUid: _calendarUid, statusDate: _statusDate, title: _title, ...project } = structuredClone(
+    TEMPLATE.scheduleData.project,
+  )
+  const stateOf = (id: string | null): TreeState | undefined => spec.groups.find(([one]) => one === id)?.[2]
+  return {
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    project,
+    tasks: spec.tasks.map(([task, taskGroupId]) => ({ ...task, grs: { style: blankTaskStyle(false), taskGroupId } })),
+    taskGroups: spec.groups.map(([id, parentId, treeState], siblingIndex) => ({
       id,
-      parentId,
-      order,
-      minHeightPx: null,
+      ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+      siblingIndex,
       name: id,
-      derivedFromTaskUid: null,
-      treeState: treeState ?? 'auto',
-      editPermission: null,
-      color: null,
+      showMode: showModeOf(treeState, stateOf(parentId)),
     })),
-    taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-    taskVisuals: spec.tasks.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+  } as unknown as Schedule
+}
 
 type LandingState =
   | { readonly kind: 'hidden' }
@@ -437,18 +486,27 @@ const landed = (predecessorUid: number, successorUid: number, landedTaskUid: num
 })
 
 const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = emptySelection(), landing: LandingState = HIDDEN): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: HOME, zoomX: 1, ...spec.settings, ...override }
+  // Why: alpha's scrollDate HOME and zoomX 1 are a fixed scrollPosition and dayWidthPx at the 1x day width (RN-103).
+  // Alpha named no task group on top (the top of the drawn tree); beta's fixed position names one, the first
+  // shallowest task group that is not hidden.
+  const top = spec.groups.find(([, parentId, treeState]) => parentId === null && treeState !== 'hidden')?.[0] ?? ''
+  const settings = nestedOf({
+    ...SETTINGS_DEFAULTS,
+    ...scrolledTo(HOME, top),
+    dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x,
+    ...spec.settings,
+    ...override,
+  })
   const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule, settings as unknown as Settings, regions)
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, selection, null)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule,
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    scheduleData: schedule,
     documentSettings: settings,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   }
   const context = {
     document,
@@ -541,7 +599,7 @@ const release = (scene: Scene, at: Pt, clickCount = 1, to: Pt = at): Released =>
 const groupsOf = (out: TranslatedInput): readonly (readonly Loose[])[] => {
   const action = out.action as unknown as { readonly kind?: string; readonly writes?: readonly (readonly Loose[])[] } | null
   if (action === null || action.kind !== 'changeDocument') return []
-  return (action.writes ?? []).filter((group) => group.length > 0)
+  return (action.writes ?? []).map((group) => group.flatMap(partsOf)).filter((group) => group.length > 0)
 }
 
 const writesOf = (out: TranslatedInput): readonly Loose[] => groupsOf(out).flat()
@@ -558,8 +616,7 @@ const sceneAfter = (scene: Scene, writes: readonly Loose[]): Scene => {
   const next: Loose = {}
   for (const write of writes) {
     if (!VIEW_KINDS.has(String(write['kind']))) continue
-    const { kind: _kind, ...fields } = write
-    Object.assign(next, fields)
+    Object.assign(next, write['betaSet'] as Loose)
   }
   return sceneOf(scene.spec, { ...scene.settings, ...next })
 }
@@ -613,7 +670,7 @@ const neitherSeen = (landing?: LandingState): Scene =>
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 1000, 5, [1]), 'a'],
       ],
-      settings: { scrollDate: iso(300) },
+      settings: scrolledTo(iso(300), 'a'),
     },
     {},
     emptySelection(),
@@ -688,7 +745,7 @@ const FOLDED_AND_LOD: SceneSpec = {
     [taskOf(1, 0, 5), 'a'],
     [taskOf(2, 20, 5, [1]), 'a111'],
   ],
-  settings: { zoomY: 0.4 },
+  settings: DEPTH_TWO_ZOOM,
 }
 
 // Spec: EL-2, EL-10
@@ -698,7 +755,7 @@ const DEEP: SceneSpec = {
     [taskOf(1, 0, 5), 'a'],
     [taskOf(2, 20, 5, [1]), 'a11'],
   ],
-  settings: { zoomY: 0.4 },
+  settings: DEPTH_TWO_ZOOM,
 }
 
 const treeWritesOf = (writes: readonly Loose[]): Readonly<Record<string, unknown>> => {
@@ -742,7 +799,7 @@ describe(`(a) PE-12 -- one still click on the mark: ${PE_12_SEND}`, () => {
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 110, 5, [1]), 'b'],
       ],
-      settings: { scrollDate: iso(100) },
+      settings: scrolledTo(iso(100), 'a'),
     })
     expect(lineOf(scene, 1, 2).continuation?.farUid, 'premise: the mark leads to Task 1').toBe(1)
     expect(landingOf(release(scene, markOf(scene, 1, 2)).out), EL_16_MARK).toEqual({
@@ -827,16 +884,14 @@ describe(`(a) EL-18 -- ${EL_18_NOTHING}`, () => {
 
 describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
   const cases = [
-    ['a folded task group (HR-1a)', FOLDED, 'a11', { a11: 'expanded', a1: 'expanded', a: 'expanded' }],
-    ['a hidden own task group (HR-6)', HIDDEN_OWN, 'b', { b: 'expanded', p: 'expanded' }],
-    [
-      'a hidden and a folded ancestor',
-      HIDDEN_AND_FOLDED,
-      'c',
-      { c: 'expanded', k: 'expanded', h: 'expanded', p: 'expanded' },
-    ],
-    ['a hidden task group at the shallowest level, no drawn ancestor (CR-598)', HIDDEN_AT_THE_TOP, 'b', { b: 'expanded' }],
-    ['a hidden first task group at the shallowest level (CR-598)', HIDDEN_FIRST_AT_THE_TOP, 'b', { b: 'expanded' }],
+    // Why: alpha opened the far task group and every ancestor to expanded; beta's table T-328 (taskGroupRevealAsked)
+    // writes the far task group shown and each hidden or hiddenUntilZoomIn ancestor automatic, and leaves an
+    // automatic ancestor as it is (JDG-3663, JDG-3670). A collapsed alpha parent is its child's hiddenUntilZoomIn.
+    ['a folded task group (HR-1a)', FOLDED, 'a11', { a11: 'shown' }],
+    ['a hidden own task group (HR-6)', HIDDEN_OWN, 'b', { b: 'shown' }],
+    ['a hidden and a folded ancestor', HIDDEN_AND_FOLDED, 'c', { c: 'shown', h: 'automatic' }],
+    ['a hidden task group at the shallowest level, no drawn ancestor (CR-598)', HIDDEN_AT_THE_TOP, 'b', { b: 'shown' }],
+    ['a hidden first task group at the shallowest level (CR-598)', HIDDEN_FIRST_AT_THE_TOP, 'b', { b: 'shown' }],
   ] as const
 
   for (const [name, spec, ownTaskGroup, opened] of cases) {
@@ -874,7 +929,8 @@ describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
       expect(scroll, EL_12_OPENED).toBeDefined()
       expect(scroll!['scrollTaskGroupId'], `${EL_12_HOW} (S-78 = the far Task's own task group)`).toBe(ownTaskGroup)
       expect(scroll!['scrollTaskGroupFraction'], `${EL_12_HOW} (S-176)`).toBe(0)
-      expect(dayOf(scroll!['scrollDate']), 'EL-11: Task 2 lies inside across, so the day stays').toBe(dayOf(scene.settings['scrollDate']))
+      const held = (scene.settings['scrollPosition'] ?? {}) as Loose
+      expect(dayOf(scroll!['scrollDate']), 'EL-11: Task 2 lies inside across, so the day stays').toBe(dayOf(held['leftEdgeDay']))
     })
 
     it(`${name}: the release marks the landing and empties the selection (${PE_12_SEND})`, () => {
@@ -887,10 +943,12 @@ describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
 
   it(`${EL_20_LOD}: folded and below the LOD -- the release opens and writes no zoom (${EL_10_FOLDED})`, () => {
     const scene = sceneOf(FOLDED_AND_LOD)
-    expect(zoomYOf(scene) < thresholdOf(4), 'premise: the LOD alone would hide depth 4 too').toBe(true)
+    // Why: beta's LOD is verticalZoom.automaticallyShownDepth (JDG-3665), not the ratio against S-87 / S-88.
+    expect(shownDepthOf(scene) < 4, 'premise: the LOD alone would hide depth 4 too').toBe(true)
     const writes = writesOf(release(scene, markOf(scene, 1, 2)).out)
     expect(onlyOf(writes, SET_ZOOM), EL_10_FOLDED).toBeUndefined()
-    expect(treeWritesOf(writes)['a1'], EL_21_OPEN).toBe('expanded')
+    // Why: beta keeps alpha's fold of a1 on its child a11 (hiddenUntilZoomIn), which the reveal writes automatic.
+    expect(treeWritesOf(writes)['a11'], EL_21_OPEN).toBe('automatic')
     expect(onlyOf(writes, SET_SCROLL)?.['scrollTaskGroupId'], EL_12_OPENED).toBe('a111')
   })
 
@@ -914,7 +972,7 @@ describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
   })
 })
 
-const zoomYOf = (scene: Scene): number => Number(scene.settings['zoomY'])
+const shownDepthOf = (scene: Scene): number => Number(((scene.settings['verticalZoom'] ?? {}) as Loose)['automaticallyShownDepth'])
 
 describe(`(b) EL-20 -- ${EL_20_STAND}`, () => {
   it('a folded end stands on the foot of the drawn task group a1, where Task 2 opens across', () => {
@@ -1308,13 +1366,14 @@ describe(`(c) EL-16 / SL-8 -- the end outlines: ${EL_16_ENDS}`, () => {
     const before = sceneOf(DEEP)
     expect(placementOf(before, 2), 'premise: the LOD hides Task 2').toBeUndefined()
     expect(outlinesOf(svgOf(before, 'screen', landed(1, 2, 2))).length, SL_8_UNDRAWN).toBe(1)
-    const after = sceneOf(DEEP, { zoomY: thresholdOf(3) })
+    const after = sceneOf(DEEP, DEPTH_THREE_ZOOM)
     expect(placementOf(after, 2), 'premise: the threshold of depth 3 draws Task 2').toBeDefined()
     expect(outlinedUids(svgOf(after, 'screen', landed(1, 2, 2)), [1, 2]), EL_16_EL_2).toEqual([1, 2])
   })
 
   it(`${S_447_PX}: at display scale 200 and zoomX 2 the added S-447 stays S-447 px`, () => {
-    const scene = bothSeen(LINE_1_2, HIDDEN, { displayScale: 200, zoomX: 2 })
+    // Why: display scale 200 / zoomX 2 are displayScaleRatio 2 (RN-025) and dayWidthPx at 2 times the 1x day width.
+    const scene = bothSeen(LINE_1_2, HIDDEN, { displayScaleRatio: 2, dayWidthPx: 2 * SETTINGS_CONSTANTS.pxPerDayAt1x })
     const svg = svgOf(scene)
     const outlines = outlinesOf(svg)
     expect(outlines.length, 'premise: two outlines').toBe(2)
@@ -1493,79 +1552,49 @@ interface ShellTaskGroup {
   readonly treeState?: TreeState
 }
 
+// Why: the beta shape: links are predecessorLinks with type (RN-023, RN-058), an absent value is no key (JDG-3309).
 const shellTask = (uid: number, start: string, finish: string, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid - 1,
   name: `Task${uid}`,
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
-  carryElements: [],
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
-const shellDocument = (rows: readonly ShellTaskGroup[], tasks: readonly (readonly [Loose, string])[]): Document =>
-  ({
+// Why: the beta shape (RN-070 scheduleData, RN-006, RN-008, RN-063); scroll and zoom are scrollPosition, dayWidthPx
+// at the 1x day width and verticalZoom.ratio (RN-074 .., RN-103, RN-104); level zero has no show state (RN-057).
+const shellDocument = (rows: readonly ShellTaskGroup[], tasks: readonly (readonly [Loose, string])[]): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  const stateOf = (id: string | null): TreeState | undefined => rows.find((one) => one.id === id)?.treeState
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 1000, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: tasks.map(([task]) => task),
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: tasks.map(([task, taskGroupId]) => ({ ...task, grs: { style: blankTaskStyle(false), taskGroupId } })),
       taskGroups: rows.map((one, index) => ({
         id: one.id,
-        parentId: one.parentId,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
         name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState ?? 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
+        showMode: showModeOf(one.treeState, stateOf(one.parentId)),
       })),
-      taskGroupMembers: tasks.map(([task, taskGroupId]) => ({ taskUid: task['uid'], taskGroupId })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      pinnedTaskGroupIds: [],
-      scrollDate: '2026-03-30',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: rows[0]!.id,
-      scrollTaskGroupFraction: 0,
-      zoomX: 1,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      ...scrolledTo('2026-03-30', rows[0]!.id),
+      dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x,
+      verticalZoom: { ratio: 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+  } as unknown as Document
+}
 
 // Spec: EL-4
 const SHELL_PLAIN = (): Document =>
@@ -1664,16 +1693,23 @@ const clickAt = (shell: Shell, at: Pt, clickCount = 1, button: PointerInput['but
 // Spec: EL-16
 const isLandingShown = (shell: Shell): boolean => emphasizedLines(shell.svg(), 'light', displayScaleOf(shell)).length > 0
 
-const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings.displayScale ?? 100)
+// Why: beta's displayScaleRatio is the ratio itself (RN-025); the case counts the display scale in percent.
+const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings?.displayScaleRatio ?? 1) * 100
 
 const emptyPlace = (shell: Shell): Pt => {
   const area = shell.taskGroupArea()
   return { x: area.x + area.width - 30, y: area.y + area.height - 30 }
 }
 
-const settingOf = (shell: Shell, key: string): unknown => (shell.loop.document().documentSettings as unknown as Loose)[key]
+// Why: the cases name the scroll by its alpha keys; beta holds them in scrollPosition (RN-074 .. RN-077).
+const settingOf = (shell: Shell, key: string): unknown => {
+  const settings = shell.loop.document().documentSettings as unknown as Loose
+  const position = alphaScrollOf((settings['scrollPosition'] ?? {}) as Loose)
+  return key in position ? position[key] : settings[key]
+}
+// Why: beta reads an absent showMode as its default automatic (the schema's default).
 const treeStatesOf = (shell: Shell): Readonly<Record<string, string>> =>
-  Object.fromEntries(shell.loop.document().schedule.taskGroups.map((one) => [one.id, String(one.treeState)]))
+  Object.fromEntries((shell.loop.document().scheduleData.taskGroups ?? []).map((one) => [one.id, one.showMode ?? 'automatic']))
 
 describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
   const landedShell = (): Shell => {
@@ -1759,8 +1795,10 @@ describe(`(e) the shell -- EL-21 / UN-14 / UN-8: ${EL_21_ONE_STEP}; ${EL_21_SEND
     ).toBe(false)
     clickAt(shell, shellMark(shell))
     const states = treeStatesOf(shell)
-    expect([states[TASK_GROUP_A], states[TASK_GROUP_B], states[TASK_GROUP_C]], EL_21_OPEN).toEqual(['expanded', 'expanded', 'expanded'])
-    expect(states[TASK_GROUP_Z], 'no other task group is touched').toBe('auto')
+    // Why: beta's T-328 reveal: alpha's collapsed B is C's hiddenUntilZoomIn, so C becomes shown and A and B, automatic,
+    // stay; alpha's untouched auto is beta's automatic (RN-105).
+    expect([states[TASK_GROUP_A], states[TASK_GROUP_B], states[TASK_GROUP_C]], EL_21_OPEN).toEqual(['automatic', 'automatic', 'shown'])
+    expect(states[TASK_GROUP_Z], 'no other task group is touched').toBe('automatic')
     expect(shell.loop.current()!.layout.placements.some((one) => one.taskUid === 2), EL_21_SEND).toBe(true)
     expect(settingOf(shell, 'scrollTaskGroupId'), EL_12_OPENED).toBe(TASK_GROUP_C)
     expect(isLandingShown(shell), EL_16_MARK).toBe(true)
@@ -1774,7 +1812,8 @@ describe(`(e) the shell -- EL-21 / UN-14 / UN-8: ${EL_21_ONE_STEP}; ${EL_21_SEND
       'premise: Task 2 is not drawn',
     ).toBe(false)
     clickAt(shell, shellMark(shell))
-    expect(treeStatesOf(shell)[TASK_GROUP_B], EL_21_OPEN).toBe('expanded')
+    // Why: beta's T-328 reveal writes the hidden far task group shown.
+    expect(treeStatesOf(shell)[TASK_GROUP_B], EL_21_OPEN).toBe('shown')
     expect(shell.loop.current()!.layout.placements.some((one) => one.taskUid === 2), EL_21_SEND).toBe(true)
     expect(settingOf(shell, 'scrollTaskGroupId'), EL_12_OPENED).toBe(TASK_GROUP_B)
     expect(isLandingShown(shell), EL_16_MARK).toBe(true)

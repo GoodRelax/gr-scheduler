@@ -6,7 +6,11 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
-import { blankTaskVisual, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
+import {
+  blankTaskStyle,
+  DEFAULT_CALENDAR_VALUES,
+  type Task,
+} from '../../src/entity/document-model/schedule/schedule'
 import {
   validateImportedDocument,
   type ImportCandidate,
@@ -53,87 +57,33 @@ describe('DFC-577 premise -- the clauses this test is built from', () => {
   })
 })
 
-const taskOf = (part: Partial<Task> & { readonly uid: number }): Task => ({
-  parentTaskUid: null,
-  wbsOrder: null,
-  name: null,
-  start: null,
-  finish: null,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+const TASK_GROUP_ID = '00000000-0000-4000-8000-000000000001'
+
+// Why: every beta Task names its task group and holds its style (AT-61, AT-209).
+const taskOf = (part: Omit<Task, 'grs'>): Task => ({
   ...part,
+  grs: { style: blankTaskStyle(part.milestone === true), taskGroupId: TASK_GROUP_ID },
 })
 
-const projectOf = (part: Partial<Project> = {}): Project => ({
-  id: null,
-  name: null,
-  title: 'A',
-  subject: null,
-  category: null,
-  company: null,
-  manager: null,
-  author: null,
-  creationDate: null,
-  revision: null,
-  startDate: null,
-  statusDate: null,
-  minutesPerDay: null,
-  minutesPerWeek: null,
-  daysPerMonth: null,
-  weekStartDay: null,
-  calendarUid: null,
-  defaultStartTime: null,
-  defaultFinishTime: null,
-  themeHue: 214,
-  parentTaskProgressToleranceDays: 1,
-  uidHighWaterMark: 0,
-  importSequence: 0,
-  outlineBase: 1,
-  sourceFormat: 'grs',
-  scheduleDataTimeZone: 'UTC+00:00',
-  carry: {},
-  carryElements: [],
-  ...part,
+const documentOf = (tasks: readonly Task[]): Document => ({
+  schemaVersionUtc: '2026-11-25T00:00:00Z',
+  documentStamp: {
+    scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
+    documentUpdatedAt: '2026-08-17T00:00:00Z',
+    lastEditedBy: { type: 'user' },
+  },
+  documentSettings: {},
+  scheduleData: {
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    sourceFormat: 'grs',
+    importedTopTaskOutlineLevel: 1,
+    mspdiImportCount: 0,
+    highestIssuedUid: 1,
+    project: { title: 'A' },
+    tasks,
+    taskGroups: [{ id: TASK_GROUP_ID, name: 'g1', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+  },
 })
-
-const documentOf = (tasks: readonly Task[]): Document =>
-  ({
-    schemaVersion: '1',
-    schedule: {
-      project: projectOf(),
-      calendars: [],
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [],
-      taskGroupMembers: [],
-      taskVisuals: tasks.map((one) => blankTaskVisual(one.uid)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: {},
-    documentStamp: {
-      scheduleUpdatedAt: '2026-08-17T00:00:00Z',
-      lastEditedBy: 'user',
-      settingsUpdatedAt: '2026-08-17T00:00:00Z',
-    },
-    changeLog: [],
-  }) as unknown as Document
 
 const SMALL = 1024
 
@@ -148,13 +98,25 @@ const verdictOf = (document: Document): ImportVerdict =>
 
 const refusalsOf = (verdict: ImportVerdict) => (verdict.ok ? [] : verdict.refusals)
 
-const IN_RANGE = { start: '2026-01-05', finish: '2026-01-09' } as const
+// Why: alpha wrote these days without a time, which FR-054 read at the working-day edge of their side (IMPS-767);
+// a beta DateTime holds the time, so each day is written at that edge: S-482 on a start side, S-483 on a finish side.
+const startSide = (day: string): string => `${day}T${DEFAULT_CALENDAR_VALUES['S-482']}`
+const finishSide = (day: string): string => `${day}T${DEFAULT_CALENDAR_VALUES['S-483']}`
+
+const IN_RANGE = { start: startSide('2026-01-05'), finish: finishSide('2026-01-09') } as const
 
 const runningUntil = (stop: string): Task =>
-  taskOf({ uid: 1, name: 't1', ...IN_RANGE, actualStart: '2026-01-05', stop, resumeValid: true })
+  taskOf({ uid: 1, name: 't1', ...IN_RANGE, actualStart: startSide('2026-01-05'), stop: finishSide(stop), resumeValid: true })
 
 const finishedOn = (actualFinish: string): Task =>
-  taskOf({ uid: 1, name: 't1', ...IN_RANGE, actualStart: '2026-01-05', actualFinish, resumeValid: false })
+  taskOf({
+    uid: 1,
+    name: 't1',
+    ...IN_RANGE,
+    actualStart: startSide('2026-01-05'),
+    actualFinish: finishSide(actualFinish),
+    resumeValid: false,
+  })
 
 describe('ValidateImportedDocument (UF-22) -- DFC-577, IV-21 on the import path', () => {
   it('IV-21 refuses a running Task whose stop falls on the worked Thursday before its Monday actualStart, a worked Friday between (CR-741: a date-only Friday stop reads as 17:00 and counts zero)', () => {

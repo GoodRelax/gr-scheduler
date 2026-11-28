@@ -251,9 +251,9 @@ function answererSilentOn(silent: readonly string[]): Answerer {
   return (call) => {
     const method = String(call['method'])
     if (silent.includes(method)) return null
-    if (method === 'watchChanges') return { result: { hasReplacedEarlierWatch: false } }
+    if (method === 'watchChanges') return { result: { isEarlierWatchReplaced: false } }
     if (method === 'agentApiVersionUtc') return { result: '1.0-fake' }
-    return { result: { ok: true, stamp: 'stamp-1', value: { method } } }
+    return { result: { isAccepted: true, stamp: 'stamp-1', value: { method } } }
   }
 }
 
@@ -277,7 +277,7 @@ afterEach(async () => {
 })
 
 describe('CR-796 AG-12 (6) / design 5: a call the page never answers is answered after callDeadlineMs', () => {
-  it('design 5: after the deadline the call gets a value, not an MCP error, with target "relay" and reason "relayTimedOut"', async () => {
+  it('design 5: after the deadline the call gets a value, not an MCP error, with refusedBy "relay" and reason "relayTimedOut"', async () => {
     const started = await startRelay({ callDeadlineMs: DEADLINE_MS })
     await connectPage(started, answererSilentOn(['readStamp']))
     const id = started.client.newId()
@@ -287,7 +287,7 @@ describe('CR-796 AG-12 (6) / design 5: a call the page never answers is answered
     const took = Date.now() - asked
     expect(answer).not.toHaveProperty('error')
     const result = answer['result'] as Json
-    expect(refusalOf(result)?.['target']).toBe('relay')
+    expect(refusalOf(result)?.['refusedBy']).toBe('relay')
     expect(reasonOf(result)).toBe('relayTimedOut')
     expect(took).toBeGreaterThanOrEqual(DEADLINE_MS - 30)
     expect(took).toBeLessThan(WAIT_MS)
@@ -320,7 +320,7 @@ describe('CR-796 AG-12 (6) / design 5: a call the page never answers is answered
     expect(reasonOf(first['result'] as Json)).toBe('relayTimedOut')
     const asked = page.callsOf('readStamp')[0]
     expect(asked).toBeDefined()
-    page.send({ jsonrpc: '2.0', id: asked?.['id'], result: { ok: true, stamp: 'too-late', value: {} } })
+    page.send({ jsonrpc: '2.0', id: asked?.['id'], result: { isAccepted: true, stamp: 'too-late', value: {} } })
     await sleep(150)
     expect(started.client.countOf(id)).toBe(1)
     const after = await started.client.callTool('readSelection')
@@ -331,7 +331,7 @@ describe('CR-796 AG-12 (6) / design 5: a call the page never answers is answered
     const started = await startRelay({ callDeadlineMs: 600 })
     await connectPage(started, (call, page) => {
       if (call['method'] !== 'readStamp') return answererSilentOn([])(call, page)
-      setTimeout(() => page.send({ jsonrpc: '2.0', id: call['id'], result: { ok: true, stamp: 'in-time', value: {} } }), 60)
+      setTimeout(() => page.send({ jsonrpc: '2.0', id: call['id'], result: { isAccepted: true, stamp: 'in-time', value: {} } }), 60)
       return null
     })
     const result = await started.client.callTool('readStamp')
@@ -364,8 +364,8 @@ describe('CR-796 AG-12 (2) / design 5: a link that drops mid-call is not a timeo
   })
 })
 
-describe('CR-796 design 3.3 / AM-17: watchChanges waits at most 40,000 ms, however large waitMs is', () => {
-  it('design 3.3: a waitMs far above 40,000 never sets a relay timer longer than 40,000', async () => {
+describe('CR-796 design 3.3 / AM-17: watchChanges waits at most 40,000 ms, however large waitMilliseconds is', () => {
+  it('design 3.3: a waitMilliseconds far above 40,000 never sets a relay timer longer than 40,000', async () => {
     const started = await startRelay({ callDeadlineMs: 5000 })
     await connectPage(started, answererSilentOn([]))
     const spy = vi.spyOn(globalThis, 'setTimeout')
@@ -374,7 +374,7 @@ describe('CR-796 design 3.3 / AM-17: watchChanges waits at most 40,000 ms, howev
       jsonrpc: '2.0',
       id,
       method: 'tools/call',
-      params: { name: 'watchChanges', arguments: { waitMs: 3_600_000 } },
+      params: { name: 'watchChanges', arguments: { waitMilliseconds: 3_600_000 } },
     })
     await sleep(300)
     const delays = spy.mock.calls.map((call) => Number(call[1])).filter((delay) => Number.isFinite(delay))
@@ -383,12 +383,12 @@ describe('CR-796 design 3.3 / AM-17: watchChanges waits at most 40,000 ms, howev
     expect(started.client.countOf(id)).toBe(0)
   })
 
-  it('design 3.3: a waitMs below the cap is used as given', async () => {
+  it('design 3.3: a waitMilliseconds below the cap is used as given', async () => {
     const started = await startRelay({ callDeadlineMs: 5000 })
     await connectPage(started, answererSilentOn([]))
     const spy = vi.spyOn(globalThis, 'setTimeout')
     const id = started.client.newId()
-    started.client.send({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'watchChanges', arguments: { waitMs: 1234 } } })
+    started.client.send({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'watchChanges', arguments: { waitMilliseconds: 1234 } } })
     await sleep(100)
     const delays = spy.mock.calls.map((call) => Number(call[1]))
     expect(delays).toContain(1234)

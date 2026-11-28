@@ -10,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySelection,
   selectionWith,
@@ -128,9 +128,15 @@ const ASSIGNEE_ROW = 'PR-16'
 const WORK = 1
 const MATERIAL = 0
 
-const S_73 = specTable('T-216').rows.find((row) => row.id === 'S-73')
-if (S_73 === undefined) throw new Error('table T-216 no longer has row S-73')
-const THEME_HUE = Number(bare(S_73.by['既定'] ?? ''))
+// Why: S-73 holds the hue's name now (table T-202, CR-851); the angle of that name is table T-305's (IMPS-170).
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+
+const THEME_HUE = S_73_HUE
 
 const SETTINGS = {
   ...SETTINGS_DEFAULTS,
@@ -138,58 +144,44 @@ const SETTINGS = {
   fontSizeStepSizes: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
   shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
-  scrollDate: '2026-01-01',
-  scrollTaskGroupId: 'g1',
-  stackDirection: 'down',
-  isAssigneeVisible: true,
-  isPercentCompleteVisible: false,
+  // Why: the beta keys of the alpha scroll, stack and visibility settings (CR-851).
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: 'g1',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
+  scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: false },
 } as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const ZOOM_STEP = 3
 const TODAY = '2026-03-01T00:00:00'
 
+// Why: the beta Task names its task group and holds its style itself (CR-851); a null of the alpha row is no key.
 const taskOf = (uid: number): Task =>
   ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: null,
     name: `t${uid}`,
     start: '2026-01-05',
     finish: '2026-02-05',
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { taskGroupId: `g${TASK_UIDS.indexOf(uid) + 1}`, style: blankTaskStyle(false) },
   }) as unknown as Task
 
-type Person = Schedule['resources'][number]
+type Person = NonNullable<ScheduleData['resources']>[number]
 
 const personOf = (uid: number, name: string, resourceKind: number = WORK): Person =>
   ({
     uid,
     name,
-    resourceKind,
+    type: resourceKind,
     isCostResource: false,
-    calendarUid: null,
-    carry: {},
-    carryElements: [],
   }) as unknown as Person
 
-const seat = (uid: number, taskUid: number, person: Person): Schedule['assignments'][number] =>
-  ({ uid, taskUid, resourceUid: person.uid, carry: {}, carryElements: [] }) as unknown as
-    Schedule['assignments'][number]
+const seat = (uid: number, taskUid: number, person: Person): NonNullable<ScheduleData['assignments']>[number] =>
+  ({ uid, taskUid, resourceUid: person.uid }) as unknown as NonNullable<ScheduleData['assignments']>[number]
 
 // Why: name order puts ALPHA first and uid order puts BRAVO first; the seat order differs per task below, so only
 // the assignment order (AS-13) passes every case.
@@ -219,14 +211,9 @@ const TASK_UIDS = [T_NONE, T_ONE, T_TWO, T_TWINS, T_MIXED, T_STOCK_ONLY, T_DOUBL
 const HIGH_WATER_MARK = 60
 
 const SCHEDULE = {
-  project: {
-    calendarUid: null,
-    statusDate: null,
-    themeHue: THEME_HUE,
-    title: null,
-    uidHighWaterMark: HIGH_WATER_MARK,
-  },
-  calendars: [],
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: HIGH_WATER_MARK,
+  project: {},
   tasks: TASK_UIDS.map(taskOf),
   resources: ROSTER,
   assignments: [
@@ -249,18 +236,10 @@ const SCHEDULE = {
   ],
   taskGroups: TASK_UIDS.map((_uid, index) => ({
     id: `g${index + 1}`,
-    parentId: null,
-    label: `row ${index + 1}`,
-    order: index,
-    minHeight: null,
+    name: `row ${index + 1}`,
+    siblingIndex: index,
   })),
-  taskGroupMembers: TASK_UIDS.map((taskUid, index) => ({ taskGroupId: `g${index + 1}`, taskUid })),
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const REGIONS = regionsFromScreen(ENV, SETTINGS)
 const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
@@ -268,15 +247,14 @@ const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySe
 
 const CONTEXT: InputContext = {
   document: {
-    schemaVersion: '2026-01-01',
-    schedule: SCHEDULE,
+    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    scheduleData: SCHEDULE,
     documentSettings: SETTINGS,
     documentStamp: {
-      scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-      lastEditedBy: 'test',
-      settingsUpdatedAt: '2026-01-01T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+      lastEditedBy: { type: 'agent', name: 'test' },
+      documentUpdatedAt: '2026-01-01T00:00:00Z',
     },
-    changeLog: [],
   } as unknown as Document,
   layout: LAYOUT,
   geometry: GEOMETRY,
@@ -367,13 +345,13 @@ type Shape = Readonly<Record<string, unknown>>
 
 const shapeOf = (command: DocumentCommand): Shape => {
   const record = command as unknown as Record<string, unknown>
-  if (record['kind'] === CM_40) return { kind: CM_40, name: record['name'] }
-  return { kind: record['kind'], taskUid: record['taskUid'], resourceUid: record['resourceUid'] }
+  if (record['type'] === CM_40) return { type: CM_40, name: record['name'] }
+  return { type: record['type'], taskUid: record['taskUid'], resourceUid: record['resourceUid'] }
 }
 
-const make = (name: string): Shape => ({ kind: CM_40, name })
-const seats = (taskUid: number, resourceUid: number): Shape => ({ kind: CM_44, taskUid, resourceUid })
-const releases = (taskUid: number, resourceUid: number): Shape => ({ kind: CM_45, taskUid, resourceUid })
+const make = (name: string): Shape => ({ type: CM_40, name })
+const seats = (taskUid: number, resourceUid: number): Shape => ({ type: CM_44, taskUid, resourceUid })
+const releases = (taskUid: number, resourceUid: number): Shape => ({ type: CM_45, taskUid, resourceUid })
 
 const committed = (
   taskUid: number,

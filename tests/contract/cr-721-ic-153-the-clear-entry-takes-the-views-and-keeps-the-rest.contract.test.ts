@@ -56,10 +56,19 @@ describe('CR-721 the manuscript these cases are driven by', () => {
 })
 
 // Why: a word, a column width, one checked row and the Schedule Filter on stand for what the clear must leave alone (CR-722 TV-2, CR-798).
-const KEPT_VISIBILITY = { shownTaskUids: [3], shownResourceUids: [], isUnassignedShown: false, isScheduleFilterApplied: true }
+// Why: the beta table window holds the Visibility values beside its filters (checkedTaskUids, isScheduleFilteredByChecks).
+const KEPT_VISIBILITY = { checkedTaskUids: [3], isScheduleFilteredByChecks: true }
 const KEPT: Pane = {
   panel: searchPanelWithColumnWidth({ ...TASK_PANEL.panel, word: 'al' }, 'SQ-1', 333),
-  view: { ...NO_VIEW, visibility: KEPT_VISIBILITY },
+  view: { ...NO_VIEW, ...KEPT_VISIBILITY },
+}
+
+const checkedTaskUidsOf = (view: Pane['view']): readonly number[] | undefined =>
+  (view as { readonly checkedTaskUids?: readonly number[] }).checkedTaskUids
+
+const visibilityOf = (view: Pane['view']): Record<string, unknown> => {
+  const held = view as Record<string, unknown>
+  return { checkedTaskUids: held['checkedTaskUids'], isScheduleFilteredByChecks: held['isScheduleFilteredByChecks'] }
 }
 
 // Why: CR-723 -- the clear answers the panel with its filter shut and the view with its filters and sort gone.
@@ -81,19 +90,19 @@ function statusLabelOf(pane: Pane): string {
 describe('FR-151 T-330 SV-1, T-109 IC-153 -- what the clear takes away', () => {
   it('an unchecked value, a sort and an open filter all go', () => {
     const before = filteredAndSorted()
-    expect(before.view.sort, 'premise: IC-123 set a sort').not.toBeNull()
+    expect(before.view.columnSort, 'premise: IC-123 set a sort').not.toBeUndefined()
     expect(viewOf({ ...before, panel: { ...before.panel, filters: { ...before.panel.filters, open: null } } }).columns.some((one) => one.isFiltered), 'premise: a value is unchecked').toBe(true)
     const after = cleared(before)
-    expect(after.view.columnFilters).toEqual([])
+    expect(after.view.columnFilters).toBeUndefined()
     expect(after.panel.filters.open).toBeNull()
-    expect(after.view.sort).toBeNull()
+    expect(after.view.columnSort).toBeUndefined()
   })
 
   it('a date bound goes too', () => {
     const there = opened('SQ-3', KEPT)
     const bounded = changed(there, { kind: 'bound', column: 'SQ-3', bound: 'since', day: '2026-04-02' })
     const after = cleared(bounded)
-    expect(after.view.columnFilters).toEqual([])
+    expect(after.view.columnFilters).toBeUndefined()
     expect(viewOf(after).rows.length).toBe(viewOf({ ...KEPT, panel: { ...KEPT.panel, word: 'al' } }).rows.length)
   })
 
@@ -101,7 +110,7 @@ describe('FR-151 T-330 SV-1, T-109 IC-153 -- what the clear takes away', () => {
     const tasks = withValueOff('SQ-5', statusLabelOf(TASK_PANEL), TASK_PANEL)
     const both: Pane = { ...tasks, panel: { ...tasks.panel, table: 'commentBoxes' as const } }
     const comments = withValueOff('SQ-7', valuesOf(opened('SQ-7', { ...both, panel: { ...both.panel, filters: { ...both.panel.filters, open: null } } })).values[0]?.label ?? '', both)
-    expect(comments.view.columnFilters.length, 'premise: two columns are filtered').toBe(2)
+    expect(comments.view.columnFilters?.length, 'premise: two columns are filtered').toBe(2)
     const after = cleared(comments)
     for (const table of [{ ...after, panel: { ...after.panel, table: 'tasks' as const } }, { ...after, panel: { ...after.panel, table: 'commentBoxes' as const } }]) {
       expect(viewOf(table).columns.some((one) => one.isFiltered), table.panel.table).toBe(false)
@@ -110,8 +119,8 @@ describe('FR-151 T-330 SV-1, T-109 IC-153 -- what the clear takes away', () => {
 
   it('the clear on a comment box table clears the sort as well', () => {
     const sorted = pressed(opened('SQ-7', COMMENT_PANEL), 'IC-124')
-    expect(sorted.view.sort, 'premise: IC-124 set a sort').not.toBeNull()
-    expect(cleared(sorted).view.sort).toBeNull()
+    expect(sorted.view.columnSort, 'premise: IC-124 set a sort').not.toBeUndefined()
+    expect(cleared(sorted).view.columnSort).toBeUndefined()
   })
 })
 
@@ -119,7 +128,7 @@ describe('FR-151 T-330 SV-1 -- what the clear keeps: the words, the Visibility v
   it('the word, the checked tasks, Show only checked and a dragged width are as they were', () => {
     const after = cleared(filteredAndSorted())
     expect(after.panel.word).toBe('al')
-    expect(after.view.visibility).toEqual(KEPT_VISIBILITY)
+    expect(visibilityOf(after.view)).toEqual(KEPT_VISIBILITY)
     expect(columnOf(viewOf(after), 'SQ-1').width).toBe(333)
     expect(after.panel.table).toBe('tasks')
   })
@@ -127,18 +136,18 @@ describe('FR-151 T-330 SV-1 -- what the clear keeps: the words, the Visibility v
   // Why: CR-800 -- the Visibility column holds no column filter and no IC-122; its heading box checks rows, and a checked row is a Visibility value, which the clear keeps.
   it('the rows the heading box of the Visibility column checked are Visibility values, so the clear keeps them', () => {
     const allChecked = changed(KEPT, { kind: 'shown', column: 'SQ-10', keys: TASK_UIDS, isShown: true, isHeading: true })
-    expect([...allChecked.view.visibility.shownTaskUids].sort((a, b) => a - b), 'premise: the heading box checked every task').toEqual([1, 2, 3])
-    expect(allChecked.view.columnFilters, 'premise: the heading box is no column filter').toEqual([])
+    expect([...(checkedTaskUidsOf(allChecked.view) ?? [])].sort((a, b) => a - b), 'premise: the heading box checked every task').toEqual([1, 2, 3])
+    expect(allChecked.view.columnFilters, 'premise: the heading box is no column filter').toBeUndefined()
     const after = cleared(allChecked)
-    expect(after.view.visibility).toEqual(allChecked.view.visibility)
+    expect(visibilityOf(after.view)).toEqual(visibilityOf(allChecked.view))
   })
 
   // Why: the heading box's second press clears every row (SQ-10); IC-153 afterwards keeps the cleared Visibility values as they are.
   it('the heading box clearing every row leaves nothing for IC-153 to take, and IC-153 does not check anything back', () => {
     const allChecked = changed(KEPT, { kind: 'shown', column: 'SQ-10', keys: TASK_UIDS, isShown: true, isHeading: true })
     const none = changed(allChecked, { kind: 'shown', column: 'SQ-10', keys: TASK_UIDS, isShown: false, isHeading: true })
-    expect(none.view.visibility.shownTaskUids, 'premise: the second press cleared every task').toEqual([])
-    expect(cleared(none).view.visibility).toEqual(none.view.visibility)
+    expect(checkedTaskUidsOf(none.view), 'premise: the second press cleared every task').toBeUndefined()
+    expect(visibilityOf(cleared(none).view)).toEqual(visibilityOf(none.view))
   })
 })
 
@@ -194,11 +203,11 @@ describe('FR-134 T-346 RW-2 -- the report window answers IC-153 the same way', (
     const marked = filtered()
     const wide: ReportPane = { ...marked, window: delayDiagnosticsReportWithColumnWidth(marked.window, 'DT-4', 421) }
     const sorted = reportAfter(reportAfter(wide, 'IC-122', 'DT-3'), 'IC-123', 'DT-3')
-    expect(sorted.view.sort, 'premise: a sort is set').not.toBeNull()
+    expect(sorted.view.columnSort, 'premise: a sort is set').not.toBeUndefined()
     const after = reportAfter(sorted, 'IC-153', null)
-    expect(after.view.columnFilters).toEqual([])
+    expect(after.view.columnFilters).toBeUndefined()
     expect(after.window.panel.filters.open).toBeNull()
-    expect(after.view.sort).toBeNull()
+    expect(after.view.columnSort).toBeUndefined()
     expect(after.window.panel.columnWidths['DT-4']).toBe(421)
     expect(reportViewOf(after).tableEntries.find((one) => one.icon === 'IC-153')?.isEnabled).toBe(false)
   })

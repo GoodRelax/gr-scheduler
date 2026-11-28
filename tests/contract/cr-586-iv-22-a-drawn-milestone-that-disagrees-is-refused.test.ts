@@ -20,7 +20,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { scheduleViolations, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { scheduleViolations } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -96,22 +96,32 @@ interface Picked {
   readonly index: number
 }
 
+// Why: beta keeps a task's shape in tasks[].grs.style (RN-008): milestoneShape for a milestone, taskShape otherwise.
 function visualShaped(json: Json, wantMilestone: boolean): Picked {
-  const visuals = json['schedule']['taskVisuals'] as Json[]
-  const index = visuals.findIndex(
-    (one) => one['shapeKind'] !== null && (one['shapeKind'] === 'milestone') === wantMilestone,
+  const tasks = json['scheduleData']['tasks'] as Json[]
+  const index = tasks.findIndex(
+    (one) => (one['grs']['style']['milestoneShape'] !== undefined) === wantMilestone,
   )
   if (index < 0) throw new Error(`premise: the template holds no visual with milestone shape = ${wantMilestone}`)
-  return { taskUid: visuals[index]?.['taskUid'] as number, index }
+  return { taskUid: tasks[index]?.['uid'] as number, index }
 }
 
+// Why: alpha's null milestone is the absent key in beta (JDG-3309).
 function withMilestone(json: Json, taskUid: number, milestone: boolean | null): Json {
-  const tasks = json['schedule']['tasks'] as Json[]
+  const tasks = json['scheduleData']['tasks'] as Json[]
   const task = tasks.find((one) => one['uid'] === taskUid)
   if (task === undefined) throw new Error(`premise: the template holds no task ${taskUid}`)
-  task['milestone'] = milestone
+  if (milestone === null) delete task['milestone']
+  else task['milestone'] = milestone
   return json
 }
+
+// Why: beta's GRS JSON schema already refuses a shape key of the wrong kind on reading, so a scene that breaks
+// IV-22 is handed to scheduleViolations as the in-memory document it would be (the model is the JSON shape).
+const unchecked = (json: Json): Document => json as unknown as Document
+
+// Spec: IV-22
+const styleAt = (index: number): string => `/scheduleData/tasks/${index}/grs/style`
 
 const DRAWN_MILESTONE = visualShaped(templateJson(), true)
 const DRAWN_BAR = visualShaped(templateJson(), false)
@@ -122,7 +132,7 @@ const shapeSaysMilestone = (): Json => withMilestone(templateJson(), DRAWN_MILES
 const taskSaysMilestone = (): Json => withMilestone(templateJson(), DRAWN_BAR.taskUid, true)
 
 const iv22In = (document: Document) =>
-  scheduleViolations(document.schedule as Schedule, document.documentSettings).filter(
+  scheduleViolations(document.scheduleData, document.documentSettings ?? {}).filter(
     (one) => one.row === 'IV-22',
   )
 
@@ -132,32 +142,33 @@ describe('T-220 IV-22 through scheduleViolations (CR-586 seam S-1)', () => {
   })
 
   it(`${IV_22_RULE} -- a visual drawn as 'milestone' over a Task whose milestone is false breaks it`, () => {
-    const found = iv22In(decoded(shapeSaysMilestone()))
+    const found = iv22In(unchecked(shapeSaysMilestone()))
     expect(found.length, JSON.stringify(found)).toBeGreaterThan(0)
     for (const one of found) expect(one.kind).toBe('combination')
-    expect(found.map((one) => one.at)).toContain(`/schedule/taskVisuals/${DRAWN_MILESTONE.index}`)
-    const named = found.find((one) => one.at === `/schedule/taskVisuals/${DRAWN_MILESTONE.index}`)
+    expect(found.map((one) => one.at)).toContain(styleAt(DRAWN_MILESTONE.index))
+    const named = found.find((one) => one.at === styleAt(DRAWN_MILESTONE.index))
     expect(named?.what ?? '').toContain(String(DRAWN_MILESTONE.taskUid))
   })
 
   it(`${IV_22_RULE} -- a visual drawn as a bar over a Task whose milestone is true breaks it`, () => {
-    const found = iv22In(decoded(taskSaysMilestone()))
-    expect(found.map((one) => one.at), JSON.stringify(found)).toContain(`/schedule/taskVisuals/${DRAWN_BAR.index}`)
+    const found = iv22In(unchecked(taskSaysMilestone()))
+    expect(found.map((one) => one.at), JSON.stringify(found)).toContain(styleAt(DRAWN_BAR.index))
     for (const one of found) expect(one.kind).toBe('combination')
   })
 
   it('a Task whose milestone is null counts as not true (IV-22 matches "is true"), so under a milestone shape it breaks', () => {
-    const found = iv22In(decoded(withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, null)))
-    expect(found.map((one) => one.at), JSON.stringify(found)).toContain(
-      `/schedule/taskVisuals/${DRAWN_MILESTONE.index}`,
-    )
+    const found = iv22In(unchecked(withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, null)))
+    expect(found.map((one) => one.at), JSON.stringify(found)).toContain(styleAt(DRAWN_MILESTONE.index))
   })
 
   it(`${IV_22_NULL_EXEMPT} -- a null shape over either milestone value breaks nothing`, () => {
     for (const milestone of [true, false]) {
       const json = withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, milestone)
-      json['schedule']['taskVisuals'][DRAWN_MILESTONE.index]['shapeKind'] = null
-      expect(iv22In(decoded(json)), `milestone ${milestone}`).toEqual([])
+      // Why: alpha's null shapeKind is a style holding neither shape key in beta.
+      const style = json['scheduleData']['tasks'][DRAWN_MILESTONE.index]['grs']['style']
+      delete style['milestoneShape']
+      delete style['taskShape']
+      expect(iv22In(unchecked(json)), `milestone ${milestone}`).toEqual([])
     }
   })
 })
@@ -322,7 +333,7 @@ async function open(json: Json): Promise<Opened> {
 }
 
 const milestoneOf = (loop: FrameLoop, taskUid: number): boolean | null =>
-  loop.document().schedule.tasks.find((task) => task.uid === taskUid)?.milestone ?? null
+  loop.document().scheduleData.tasks?.find((task) => task.uid === taskUid)?.milestone ?? null
 
 interface InvariantWords {
   readonly specTableRowId: string
@@ -349,10 +360,10 @@ const BLACK = bare(rowOf(specTable('T-294'), 'S-315').by['保存する綴り'] ?
 describe('the GRS JSON open path refuses IV-22 and a bandless task group color (CR-586 seam S-5, FR-076, T-233 closing)', () => {
   it('control: the same file with the one milestone value agreeing opens, through the chooser, and replaces', async () => {
     const json = withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, true)
-    json['schedule']['tasks'].find((one: Json) => one['uid'] === DRAWN_BAR.taskUid)['name'] = 'control marker'
+    json['scheduleData']['tasks'].find((one: Json) => one['uid'] === DRAWN_BAR.taskUid)['name'] = 'control marker'
     const { one, chooserShown } = await open(json)
     expect(chooserShown, 'OP-3: a file that passes FR-023 is asked about').toBe(true)
-    const marked = one.loop.document().schedule.tasks.find((task) => task.uid === DRAWN_BAR.taskUid)
+    const marked = one.loop.document().scheduleData.tasks?.find((task) => task.uid === DRAWN_BAR.taskUid)
     expect(marked?.name, 'the control file replaced the document').toBe('control marker')
   })
 
@@ -373,10 +384,11 @@ describe('the GRS JSON open path refuses IV-22 and a bandless task group color (
   it(`${CV_9_REFUSED} -- a task group colored with the bandless name is refused before OP-3 and the document is kept`, async () => {
     expect(rowOf(specTable('T-017b'), 'CV-9').cells.join(' ')).toContain(CV_9_REFUSED)
     const json = templateJson()
-    const heldColor = json['schedule']['taskGroups'][0]['color'] as string | null
-    json['schedule']['taskGroups'][0]['color'] = BLACK
+    // Why: beta keeps a task group color as style.color, a palette color as { type: palette, name } (RN-021, MAPPING R7).
+    const heldColor = (json['scheduleData']['taskGroups'][0]['style']?.['color'] ?? null) as Json | null
+    json['scheduleData']['taskGroups'][0]['style'] = { color: { type: 'palette', name: BLACK } }
     const { one, chooserShown } = await open(json)
     expect(chooserShown).toBe(false)
-    expect(one.loop.document().schedule.taskGroups[0]?.color ?? null).toBe(heldColor)
+    expect(one.loop.document().scheduleData.taskGroups?.[0]?.style?.color ?? null).toEqual(heldColor)
   })
 })

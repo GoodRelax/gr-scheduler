@@ -18,7 +18,7 @@ const DESCRIPTIONS = JSON.parse(
 ) as { tools: { name: string; inputSchema: Json }[] }
 const DOCUMENT_SCHEMA = JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')) as {
   $defs: Record<string, Json>
-  properties: { documentSettings: { properties: Record<string, Json> } }
+  properties: { documentSettings: { properties: Record<string, Json> }; scheduleData: Json }
 }
 const RELAY_DESIGN = unbroken(readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'design-mcp-relay.md'), 'utf8'))
 
@@ -47,20 +47,20 @@ const request = ((tool?.inputSchema['properties'] ?? {}) as Record<string, Json>
 const requestProperties = (request['properties'] ?? {}) as Record<string, Json>
 const items = (requestProperties['commands']?.['items'] ?? {}) as Json
 
-// Why: a command with a choice of shapes is one branch holding a oneOf of its ways; each way lists `kind` as `true`, so the
-// way is read as an alternative of its own with the branch's kind and words, in the order of the table (AM-7, CM-38).
+// Why: a command with a choice of shapes is one branch holding a oneOf of its ways; each way lists `type` as `true`, so the
+// way is read as an alternative of its own with the branch's type and words, in the order of the table (AM-7, CM-112).
 const alternatives = COMMANDS_SCHEMA.oneOf.flatMap((branch): Json[] => {
   const ways = branch['oneOf'] as Json[] | undefined
   if (ways === undefined) return [branch]
   return ways.map((way) => ({
     ...way,
     description: branch['description'],
-    properties: { ...(way['properties'] as Json), kind: (branch['properties'] as Json)['kind'] },
+    properties: { ...(way['properties'] as Json), type: (branch['properties'] as Json)['type'] },
   }))
 })
 
 const kindOf = (alternative: Json): string =>
-  String(((alternative['properties'] as Record<string, Json> | undefined)?.['kind'] ?? {})['const'] ?? '')
+  String(((alternative['properties'] as Record<string, Json> | undefined)?.['type'] ?? {})['const'] ?? '')
 const propertiesOf = (node: Json): Record<string, Json> => (node['properties'] ?? {}) as Record<string, Json>
 const alternativesOf = (name: string): Json[] => alternatives.filter((alternative) => kindOf(alternative) === name)
 
@@ -97,10 +97,13 @@ function essence(node: Json, withoutNull = false): Json {
   return out
 }
 
+// Why: a beta column may sit below its entity (Task.grs.taskGroupId), and ScheduleData is the root's group, not a $defs row.
 function columnSchema(writes: string): Json {
-  const [entity, column] = writes.split('.')
-  if (column === undefined) return SETTING_DEFS[writes] ?? {}
-  return propertiesOf(ENTITY_DEFS[entity ?? ''] ?? {})[column] ?? {}
+  const [entity = '', ...path] = writes.split('.')
+  if (path.length === 0) return SETTING_DEFS[writes] ?? {}
+  let node: Json = entity === 'ScheduleData' ? DOCUMENT_SCHEMA.properties.scheduleData : (ENTITY_DEFS[entity] ?? {})
+  for (const step of path) node = propertiesOf(resolved(node))[step] ?? {}
+  return node
 }
 
 const ajv = new Ajv2020({ allErrors: true, strict: false })
@@ -125,34 +128,34 @@ describe('AM-7: the request is the stamp and the bundle of commands', () => {
     expect(requestProperties['commands']?.['type']).toBe('array')
   })
 
-  it('a bundle item is an object that must carry a kind, and the kinds are the ones the commands resource holds', () => {
+  it('a bundle item is an object that must carry a type, and the types are the ones the commands resource holds', () => {
     expect(items['type']).toBe('object')
-    expect(items['required']).toEqual(['kind'])
+    expect(items['required']).toEqual(['type'])
     expect(items['oneOf']).toBeUndefined()
     expect(items['anyOf']).toBeUndefined()
-    const kind = (propertiesOf(items)['kind'] ?? {}) as Json
+    const kind = (propertiesOf(items)['type'] ?? {}) as Json
     expect(kind['type']).toBe('string')
     expect(kind['enum']).toEqual(COMMANDS_SCHEMA.oneOf.map(kindOf))
     expect(new Set(kind['enum'] as string[])).toEqual(new Set(alternatives.map(kindOf)))
   })
 
-  it('the resource holds 93 alternatives -- one branch per command, setDependencyLag twice once its choice is opened', () => {
-    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(93)
-    expect(alternatives).toHaveLength(94)
+  it('the resource holds 51 alternatives -- one branch per command, editTableWindow three times once its choice is opened', () => {
+    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(49)
+    expect(alternatives).toHaveLength(51)
   })
 })
 
 describe('one alternative per command the Agent API takes, in the order of table T-108', () => {
-  it('the kinds are the 93 command names of the table, setDependencyLag holding a choice of its two lag shapes', () => {
+  it('the types are the 49 command names of the table, editTableWindow holding a choice of its three windows', () => {
     const expected = offered.flatMap((command) => waysOf(command).map(() => command.name))
     expect(alternatives.map(kindOf)).toEqual(expected)
-    expect(offered).toHaveLength(93)
-    expect(alternativesOf('setDependencyLag')).toHaveLength(2)
+    expect(offered).toHaveLength(49)
+    expect(alternativesOf('editTableWindow')).toHaveLength(3)
     expect(COMMANDS_SCHEMA.oneOf.map(kindOf)).toEqual(offered.map((command) => command.name))
   })
 
   it.each(offered.map((command) => [command.id, command.name, command] as const))(
-    '%s %s: the kind is a const, the fields are the carried values, the required ones are those not optional, nothing else is taken',
+    '%s %s: the type is a const, the fields are the carried values, the required ones are those not optional, nothing else is taken',
     (_id, name, command) => {
       const ways = waysOf(command)
       const found = alternativesOf(name)
@@ -161,9 +164,9 @@ describe('one alternative per command the Agent API takes, in the order of table
         const alternative = found[at] ?? {}
         expect(alternative['type']).toBe('object')
         expect(alternative['additionalProperties']).toBe(false)
-        expect(propertiesOf(alternative)['kind']).toEqual({ const: name })
-        expect(Object.keys(propertiesOf(alternative))).toEqual(['kind', ...values.map((value) => value.name)])
-        expect(alternative['required']).toEqual(['kind', ...values.filter((value) => !value.optional).map((value) => value.name)])
+        expect(propertiesOf(alternative)['type']).toEqual({ const: name })
+        expect(Object.keys(propertiesOf(alternative))).toEqual(['type', ...values.map((value) => value.name)])
+        expect(alternative['required']).toEqual(['type', ...values.filter((value) => !value.optional).map((value) => value.name)])
       })
     },
   )
@@ -237,35 +240,35 @@ describe('a value that writes a document column takes that column\'s shape in th
 })
 
 describe('the published input refuses a command whose shape is off (schema level; the runtime refusal is DFC-2856)', () => {
-  const fadeIn = { kind: 'setTaskFadeInDays', taskUid: 12, fadeInDays: 3 }
+  const fadeIn = { type: 'editTask', taskUid: 12, set: { grs: { startSlopeCalendarDays: 3 } } }
 
   it('a well-formed bundle is accepted, by the tool input and by the commands resource', () => {
     expect(acceptsRequest({ expectedStamp: STAMP, commands: [fadeIn] }), JSON.stringify(acceptsRequest.errors)).toBe(true)
     expect(acceptsCommand(fadeIn), JSON.stringify(acceptsCommand.errors)).toBe(true)
   })
 
-  it('the tool input refuses an item without a kind or with a kind table T-108 does not hold', () => {
+  it('the tool input refuses an item without a type or with a type table T-108 does not hold', () => {
     expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ taskUid: 12 }] })).toBe(false)
-    expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ kind: 'setTaskFadeDays' }] })).toBe(false)
+    expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ type: 'setTaskFadeDays' }] })).toBe(false)
   })
 
   it.each([
-    ['fadeInDays given as a string', { ...fadeIn, fadeInDays: '3' }],
-    ['a misspelt field', { kind: 'setTaskFadeInDays', taskUid: 12, fadeInDay: 3 }],
-    ['a field left out', { kind: 'setTaskFadeInDays', taskUid: 12 }],
+    ['startSlopeCalendarDays given as a string', { ...fadeIn, set: { grs: { startSlopeCalendarDays: '3' } } }],
+    ['a misspelt field', { type: 'editTask', taskUid: 12, set: { grs: { startSlopeCalendarDay: 3 } } }],
+    ['a field left out', { type: 'editTask', set: { grs: { startSlopeCalendarDays: 3 } } }],
     ['an extra field', { ...fadeIn, days: 3 }],
-    ['a kind table T-108 does not hold', { kind: 'setTaskFadeDays', uid: 12, fadeInDays: 3 }],
-    ['both lag shapes at once', { kind: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lagWorkingDays: 1, lagMinutes: 60, lagUnit: 'h' }],
-    ['a lag unit outside d, h and m', { kind: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lagMinutes: 60, lagUnit: 'w' }],
-    ['a null start where the table says null is not taken', { kind: 'setTaskPlanDates', taskUid: 1, start: null, finish: '2026-04-08T17:00:00' }],
+    ['a type table T-108 does not hold', { type: 'setTaskFadeDays', uid: 12, fadeInDays: 3 }],
+    ['both lag shapes at once', { type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'workingDays', workingDays: 1, minutes: 60, displayUnit: 'hour' } }],
+    ['a lag unit outside day, hour and minute', { type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'duration', minutes: 60, displayUnit: 'week' } }],
+    ['a null start where the table says null is not taken', { type: 'editTask', taskUid: 1, set: { start: null, finish: '2026-04-08T17:00:00' } }],
   ])('%s is refused', (_label, command) => {
     // Why: the tool input holds no keys of a command (AG-12 (8)); the shape is refused by the resource's schema only.
     expect(acceptsCommand(command)).toBe(false)
   })
 
   it('either lag shape alone is accepted', () => {
-    expect(acceptsCommand({ kind: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lagWorkingDays: 1 })).toBe(true)
-    expect(acceptsCommand({ kind: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lagMinutes: 60, lagUnit: 'h' })).toBe(true)
+    expect(acceptsCommand({ type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'workingDays', workingDays: 1 } })).toBe(true)
+    expect(acceptsCommand({ type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'duration', minutes: 60, displayUnit: 'hour' } })).toBe(true)
   })
 
   it('a request without its stamp, or with commands that are no list, is refused', () => {

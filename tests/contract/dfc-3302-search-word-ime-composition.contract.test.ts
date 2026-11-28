@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   searchPanelPainter,
@@ -29,11 +29,12 @@ import { FakeElement, stage, type FakeEvent, type Stage } from '../fixtures/fake
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
+) as { readonly scheduleData: Loose }
+const { statusDate: _statusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
-  project: { ...(TEMPLATE.schedule['project'] as Loose), statusDate: null },
-} as unknown as Schedule
+  ...TEMPLATE.scheduleData,
+  project: TEMPLATE_PROJECT,
+} as unknown as ScheduleData
 
 // Why: the fake element has no parentElement, which the painter's filter listener climbs; a browser answers the parent node.
 Object.defineProperty(FakeElement.prototype, 'parentElement', {
@@ -43,7 +44,7 @@ Object.defineProperty(FakeElement.prototype, 'parentElement', {
 })
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 const SHOWN: ScreenSession = advanceScreenSession(emptyScreenSession, { type: 'searchEntryPressed' } as unknown as SessionEvent)
   .state
 

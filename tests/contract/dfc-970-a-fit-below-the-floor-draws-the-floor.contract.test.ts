@@ -50,9 +50,9 @@ describe('DFC-970 / FR-055, FR-094 -- the fitted zoomY may sit below the floor, 
   it(`IC-10 fits a flat schedule below the plan floor -- ${FR_094_ONE_FLOOR}`, () => {
     const fitted = keep(shell(taskGroupDocument(rows())))
     fitted.press('App Header', 'IC-10', null)
-    const zoomY = Number(fitted.loop.document().documentSettings.zoomY)
+    const zoomY = Number(fitted.loop.document().documentSettings?.verticalZoom?.ratio)
     expect(zoomY, 'premise: the fit landed below the FR-094 plan floor').toBeLessThan(PLAN_FLOOR_ZOOM_Y)
-    const atFloor = keep(shell(taskGroupDocument(rows(), { zoomY: PLAN_FLOOR_ZOOM_Y })))
+    const atFloor = keep(shell(taskGroupDocument(rows(), { verticalZoom: { ratio: PLAN_FLOOR_ZOOM_Y } })))
     expect(planHeightOfFirstTask(fitted.loop.current())).toBeCloseTo(
       planHeightOfFirstTask(atFloor.loop.current()),
       PX_DIGITS,

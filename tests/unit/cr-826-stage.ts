@@ -17,7 +17,12 @@ export const STATUS = F(5, 21)
 
 // Spec: AT-46
 export const FS = 1
-export const after = (uid: number): Loose => ({ predecessorUid: uid, linkType: FS, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] })
+export const after = (uid: number): Loose => ({ predecessorUid: uid, type: FS, linkLag: 0, lagFormat: 7 })
+
+// Why: a beta task group id is a UUID (CR-851, $defs/Uuid); the alpha stage named its rows r0, r1 and a0.
+export const R0 = '82600000-0000-4000-8000-000000000000'
+export const R1 = '82600000-0000-4000-8000-000000000001'
+export const A0 = '82600000-0000-4000-8000-0000000000a0'
 
 export interface Row {
   readonly id: string
@@ -30,29 +35,31 @@ export const WIDE_TOLERANCE = 30
 
 export function documentOf(rows: readonly Row[]): Document {
   const raw = taskGroupDocument(rows.map((row) => ({ id: row.id, parentId: row.parentId })))
-  raw.schedule.project.statusDate = STATUS
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.project['parentTaskProgressToleranceDays'] = WIDE_TOLERANCE
-  raw.schedule.tasks = rows.flatMap((row) => row.tasks)
-  raw.schedule.taskGroupMembers = rows.flatMap((row) => row.tasks.map((task) => ({ taskUid: task['uid'], taskGroupId: row.id })))
+  raw.scheduleData.project.statusDate = STATUS
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.documentSettings.delayDiagnosisSettings = { parentTaskProgressToleranceWorkingDays: WIDE_TOLERANCE }
+  // Why: a beta Task names its task group itself (grs.taskGroupId, CR-851).
+  raw.scheduleData.tasks = rows.flatMap((row) =>
+    row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: row.id } })),
+  )
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
 
 export function diagnose(document: Document): DelayDiagnosticsReport {
-  return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 export const drawn = (document: Document, report: DelayDiagnosticsReport): ReadonlyMap<number, string> =>
-  scheduleEntry.diagnosedMarkerRowsOf(report, document.schedule)
+  scheduleEntry.diagnosedMarkerRowsOf(report, document.scheduleData)
 export const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
   report.markerStates.find((one) => one.uid === uid)?.row
 export const dg1Count = (report: DelayDiagnosticsReport): number => report.markerStates.filter((one) => one.row === 'DG-1').length
 export const vcFindingsOf = (report: DelayDiagnosticsReport, uid: number): readonly string[] =>
   report.findings.filter((one) => one.uid === uid && one.row.startsWith('VC-')).map((one) => one.row)
 export const statusOf = (document: Document, report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  delayDiagnosticsReportRows(report, document.schedule).find((one) => one.taskUid === uid)?.status
+  delayDiagnosticsReportRows(report, document.scheduleData).find((one) => one.taskUid === uid)?.status
 
 export const CAUSE = 100
 export const DUE_BEFORE = 101
@@ -66,13 +73,13 @@ export const NOT_DUE_MILESTONE = 105
 export const dw1Document = (): Document =>
   documentOf([
     {
-      id: 'r0',
+      id: R0,
       parentId: null,
       tasks: [
         taskOf(CAUSE, { name: 'Cause', start: S(5, 3), finish: F(5, 5), actualFinish: F(5, 5) }),
-        taskOf(DUE_BEFORE, { name: 'Due before', start: S(5, 10), finish: F(5, 14), dependencies: [after(CAUSE)] }),
-        taskOf(DUE_ON_STATUS_DAY, { name: 'Due on the status day', start: S(5, 21), finish: F(5, 28), dependencies: [after(CAUSE)] }),
-        taskOf(NOT_DUE, { name: 'Not due', start: S(5, 24), finish: F(5, 28), dependencies: [after(CAUSE)] }),
+        taskOf(DUE_BEFORE, { name: 'Due before', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(CAUSE)] }),
+        taskOf(DUE_ON_STATUS_DAY, { name: 'Due on the status day', start: S(5, 21), finish: F(5, 28), predecessorLinks: [after(CAUSE)] }),
+        taskOf(NOT_DUE, { name: 'Not due', start: S(5, 24), finish: F(5, 28), predecessorLinks: [after(CAUSE)] }),
         taskOf(STARTED_EARLY, {
           name: 'Started early',
           start: S(6, 1),
@@ -81,9 +88,9 @@ export const dw1Document = (): Document =>
           stop: F(5, 18),
           percentComplete: 50,
           resumeValid: true,
-          dependencies: [after(CAUSE)],
+          predecessorLinks: [after(CAUSE)],
         }),
-        taskOf(NOT_DUE_MILESTONE, { name: 'Not due milestone', start: F(6, 1), finish: F(6, 1), milestone: true, dependencies: [after(CAUSE)] }),
+        taskOf(NOT_DUE_MILESTONE, { name: 'Not due milestone', start: F(6, 1), finish: F(6, 1), milestone: true, predecessorLinks: [after(CAUSE)] }),
       ],
     },
   ])
@@ -97,25 +104,26 @@ export const SUSPENDED_CHILD = 402
 export const parentDocument = (withCause: boolean): Document =>
   documentOf([
     {
-      id: 'a0',
+      id: A0,
       parentId: null,
       tasks: withCause ? [taskOf(ROOT_CAUSE, { name: 'Root cause', start: S(5, 3), finish: F(5, 5), actualFinish: F(5, 5) })] : [],
     },
     {
-      id: 'r0',
+      id: R0,
       parentId: null,
       tasks: [
         taskOf(NOT_DUE_PARENT, {
           name: 'Not due parent',
           start: S(6, 1),
           finish: F(6, 30),
-          dependencies: withCause ? [after(ROOT_CAUSE)] : [],
+          // Why: a beta list is never written empty (JDG-3616): no cause, no predecessorLinks.
+          ...(withCause ? { predecessorLinks: [after(ROOT_CAUSE)] } : {}),
         }),
       ],
     },
     {
-      id: 'r1',
-      parentId: 'r0',
+      id: R1,
+      parentId: R0,
       tasks: [
         taskOf(SUSPENDED_CHILD, {
           name: 'Suspended child',

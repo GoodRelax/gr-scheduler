@@ -13,17 +13,18 @@ import type {
   ScreenView,
   ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { colorOf, GROUP_GRID_LINE_WIDTH_PX } from '../../src/adapter/svg-renderer/svg-renderer'
+import { colorOf, GROUP_GRID_LINE_WIDTH_PX, themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
-import type {
-  ScreenRect,
-  ScreenRegions,
+import {
+  rulerHeightPxOf,
+  type ScreenRect,
+  type ScreenRegions,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   emptyScreenSession,
@@ -65,11 +66,12 @@ describe('CR-657 -- the manuscript these cases are driven by', () => {
 
 const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 
+// Why: S-73 holds a hue name since CR-851; the readings take the angle GRS holds for that name.
 const THEME_HUE = ((): number => {
-  const row = specTable('T-216').rows.find((one) => one.id === 'S-73')
-  const value = Number(/-?\d+(?:\.\d+)?/.exec((row?.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))?.[0])
-  if (!Number.isFinite(value)) throw new Error('table T-216 row S-73 states no hue')
-  return value
+  const row = specTable('T-202').rows.find((one) => one.id === 'S-73')
+  const name = /'([A-Za-z]+)'/.exec((row?.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))?.[1]
+  if (name === undefined) throw new Error('table T-202 row S-73 states no hue')
+  return themeHueDegreesOf({ themeHue: name as NonNullable<DocumentSettings['themeHue']> })
 })()
 
 const ROOT: ScreenSession = {
@@ -100,31 +102,19 @@ const READINGS: ScreenViewReadings = {
 const groupOf = (id: string, order: number): TaskGroup =>
   ({
     id,
-    parentId: null,
     name: `row ${id}`,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto',
-    color: null,
-    minHeightPx: null,
-  }) as unknown as TaskGroup
+    siblingIndex: order,
+    showMode: 'automatic',
+  }) as TaskGroup
 
 const IDS = ['g1', 'g2', 'g3'] as const
 
-const SCHEDULE: Schedule = {
-  project: { title: null, themeHue: THEME_HUE, uidHighWaterMark: 0 },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
+const SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  project: {},
   taskGroups: IDS.map((id, order) => groupOf(id, order)),
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+}
 
 const PANEL_WIDTH = 400
 
@@ -134,12 +124,15 @@ const BOXES: Readonly<Record<string, ScreenRect>> = {
   g3: { x: 0, y: 180, width: PANEL_WIDTH, height: 24 },
 }
 
-const settingsOf = (part: Record<string, unknown>): DocumentSettings =>
+const settingsOf = (isTaskGroupGridLinesVisible: boolean, part: Record<string, unknown> = {}): DocumentSettings =>
   ({
-    ...SETTINGS_DEFAULTS,
-    displayScale: DEFAULT_DISPLAY_SCALE,
+    ...nestedFrom(SETTINGS_DEFAULTS),
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
     taskGroupPanelWidthPx: PANEL_WIDTH,
-    pinnedTaskGroupIds: [],
+    scheduleCanvasElements: {
+      ...(nestedFrom(SETTINGS_DEFAULTS)['scheduleCanvasElements'] as object),
+      isTaskGroupGridLinesVisible,
+    },
     ...part,
   }) as unknown as DocumentSettings
 
@@ -160,7 +153,7 @@ const lineAtBottomOf = (panel: TaskGroupPanel, box: ScreenRect): ScreenRect | un
 
 
 describe('FR-042 (MUST) -- 「タスクグループパネル（`U-22`）のタスクグループの境にも引くこと」', () => {
-  const panel = panelOf(settingsOf({ isGroupGridLinesVisible: true }))
+  const panel = panelOf(settingsOf(true))
 
   it('draws one line at the bottom boundary of every task group the panel draws', () => {
     const titles = titlesOf(panel)
@@ -193,7 +186,7 @@ describe('FR-042 (MUST) -- 「タスクグループパネル（`U-22`）のタ�
 
 describe('T-202 S-68 false -- the panel carries no line', () => {
   it('draws no task-group-boundary line when isGroupGridLinesVisible is false', () => {
-    const panel = panelOf(settingsOf({ isGroupGridLinesVisible: false }))
+    const panel = panelOf(settingsOf(false))
     expect(titlesOf(panel).length, 'the task groups themselves are still drawn').toBe(IDS.length)
     expect(linesOf(panel)).toEqual([])
   })
@@ -203,7 +196,7 @@ describe('T-202 S-68 false -- the panel carries no line', () => {
 
 describe('FR-098 -- 「タスクグループ見出しの側の境目も同じ線で示す」', () => {
   it('draws the line under the last pinned task group, so the band boundary is shown on the panel side', () => {
-    const panel = panelOf(settingsOf({ isGroupGridLinesVisible: true, pinnedTaskGroupIds: ['g1', 'g2'] }))
+    const panel = panelOf(settingsOf(true, { pinnedTaskGroupIds: ['g1', 'g2'] }))
     const pinned = panel.pinnedTitles.map((one) => one.taskGroupId)
     expect(pinned, 'the fixture pins g1 and g2').toEqual(['g1', 'g2'])
     const lastPinned = panel.pinnedTitles[panel.pinnedTitles.length - 1] as TaskGroupTitle
@@ -218,14 +211,14 @@ describe('FR-098 -- 「タスクグループ見出しの側の境目も同じ線
   })
 
   it('draws no line at the pinned band boundary either when S-68 is false', () => {
-    const panel = panelOf(settingsOf({ isGroupGridLinesVisible: false, pinnedTaskGroupIds: ['g1', 'g2'] }))
+    const panel = panelOf(settingsOf(false, { pinnedTaskGroupIds: ['g1', 'g2'] }))
     expect(panel.pinnedTitles.length).toBe(2)
     expect(linesOf(panel)).toEqual([])
   })
 })
 
 
-const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+function nestedFrom(flat: Readonly<Record<string, unknown>>): Record<string, unknown> {
   const built: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(flat)) {
     const dot = key.indexOf('.')
@@ -245,18 +238,11 @@ const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unk
 // Why: a screen narrower than exportCanvas makes the ratio not 1, so an unscaled line cannot pass.
 const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 
-const exportSettingsOf = (visible: boolean): DocumentSettings =>
-  ({
-    ...nestedFrom(SETTINGS_DEFAULTS),
-    displayScale: DEFAULT_DISPLAY_SCALE,
-    taskGroupPanelWidthPx: PANEL_WIDTH,
-    pinnedTaskGroupIds: [],
-    isGroupGridLinesVisible: visible,
-  }) as unknown as DocumentSettings
+const exportSettingsOf = (visible: boolean): DocumentSettings => settingsOf(visible)
 
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
-  const rulerHeightPx = (SETTINGS_DEFAULTS as unknown as { rulerHeightPx: number }).rulerHeightPx
+  const rulerHeightPx = rulerHeightPxOf({ ...SETTINGS_CONSTANTS, ...exportSettingsOf(true) })
   const taskGroupAreaWidth = EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - PANEL_WIDTH
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
@@ -345,7 +331,7 @@ describe('T-076 EP-3 -- 「タスクグループの境のグループ罫線（`U
     const settings = exportSettingsOf(true)
     const panel = panelOf(settings)
     expect(linesOf(panel).length, 'the screen carries the lines this case scales').toBe(IDS.length)
-    const ink = colorOf('S-165', THEME_HUE, false, settings.isThemeMonochrome)
+    const ink = colorOf('S-165', THEME_HUE, false, settings.isThemeMonochrome ?? false)
     const rects = rectsOf(pictureOf(sceneOf(settings, panel)))
     for (const line of linesOf(panel)) {
       const want = { x: line.x * RATIO, y: line.y * RATIO, width: line.width * RATIO, height: line.height * RATIO }
@@ -363,7 +349,7 @@ describe('T-076 EP-3 -- 「タスクグループの境のグループ罫線（`U
 
   it('draws no panel-side line into the picture when S-68 is false', () => {
     const settings = exportSettingsOf(false)
-    const ink = colorOf('S-165', THEME_HUE, false, settings.isThemeMonochrome)
+    const ink = colorOf('S-165', THEME_HUE, false, settings.isThemeMonochrome ?? false)
     const rects = rectsOf(pictureOf(sceneOf(settings, panelOf(settings))))
     const thin = rects.filter(
       (one) => one.fill === ink && Math.abs(one.height - GROUP_GRID_LINE_WIDTH_PX * RATIO) < ROUNDING,

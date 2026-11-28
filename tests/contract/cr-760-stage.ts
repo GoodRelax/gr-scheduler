@@ -147,7 +147,7 @@ export interface DiagnosisRows {
 // the status date), read from the published diagnosedMarkerRowsOf (PI-1); every stays the report's DX-8.
 export function diagnosisRowsOf(document: Document): DiagnosisRows {
   const report = diagnosed(document) as { markerStates: { uid: number; row: string }[]; bottlenecks: { uid: number }[] }
-  const drawn = scheduleEntry.diagnosedMarkerRowsOf(report as never, document.schedule)
+  const drawn = scheduleEntry.diagnosedMarkerRowsOf(report as never, document.scheduleData)
   const byUid = new Map<number, Diagnosed>()
   for (const [uid, row] of drawn) byUid.set(uid, row)
   return { byUid, bottlenecks: report.bottlenecks.map((one) => one.uid), every: report.markerStates }
@@ -201,8 +201,13 @@ export function typeDocument(): Document {
     { statusDate: BEFORE_ALL },
   )
   // Why: documentOf writes milestone true or false only; AT-30 lets it be empty too, and Echo's is.
-  const tasks = made.schedule.tasks.map((one) => (one.uid === 5 ? { ...one, milestone: null } : one))
-  return { ...made, schedule: { ...made.schedule, tasks } } as Document
+  // Why: in beta an empty column is an absent key (JDG-3309).
+  const withoutMilestone = (one: scheduleEntry.Task): scheduleEntry.Task => {
+    const { milestone: _milestone, ...rest } = one
+    return rest
+  }
+  const tasks = (made.scheduleData.tasks ?? []).map((one) => (one.uid === 5 ? withoutMilestone(one) : one))
+  return { ...made, scheduleData: { ...made.scheduleData, tasks } }
 }
 
 export const typeTaskNamed = (name: string): TypeTask => {

@@ -142,37 +142,40 @@ const SATURDAY_OPEN = exceptionXml('Open Saturday', april(11, '00:00'), april(11
 
 describe('AT-158 / AT-159: WorkingTimes are read onto the weekday and the exception that holds them', () => {
   const document = readDocument(mspdiOf(TASKS, SATURDAY_OPEN))
-  const calendar = document.schedule.calendars[0]
+  const calendar = (document.scheduleData.calendars ?? [])[0]
 
   it('holds the spans of each weekday in the order the file wrote them, kept as written', () => {
     for (const [dayType, pairs] of WEEK_DAYS) {
-      const day = calendar?.weekDays.find((one) => one.dayType === dayType)
+      const day = calendar?.weekDays?.find((one) => one.dayType === dayType)
       expect(pairsOf(day?.workingTimes ?? []), `dayType ${dayType}`).toEqual(pairs ?? [])
     }
   })
 
   it('keeps five spans on a day and a span that ends at 00:00:00 as written', () => {
-    const thursday = calendar?.weekDays.find((one) => one.dayType === 5)
-    const friday = calendar?.weekDays.find((one) => one.dayType === 6)
+    const thursday = calendar?.weekDays?.find((one) => one.dayType === 5)
+    const friday = calendar?.weekDays?.find((one) => one.dayType === 6)
     expect(thursday?.workingTimes).toHaveLength(5)
     expect(pairsOf(friday?.workingTimes ?? [])).toEqual(NIGHT)
   })
 
+  // Why: beta has no ordinal (RN-061; the order is the array's); the alpha reading is kept and names the missing column.
   it('gives the spans of one day distinct ordinals that rise with the order', () => {
-    const ordinals = (calendar?.weekDays.find((one) => one.dayType === 3)?.workingTimes ?? []).map((one) => one.ordinal)
+    const ordinals = (calendar?.weekDays?.find((one) => one.dayType === 3)?.workingTimes ?? []).map(
+      (one) => (one as unknown as { readonly ordinal: number }).ordinal,
+    )
     expect(new Set(ordinals).size).toBe(3)
     expect([...ordinals]).toEqual([...ordinals].sort((a, b) => a - b))
   })
 
   it('holds the spans of a working exception day', () => {
-    const exception = calendar?.exceptions.find((one) => one.name === 'Open Saturday')
+    const exception = calendar?.exceptions?.find((one) => one.name === 'Open Saturday')
     expect(exception?.dayWorking).toBe(true)
     expect(pairsOf(exception?.workingTimes ?? [])).toEqual(SATURDAY_MORNING)
   })
 
   it('does not convert the clock of a span', () => {
-    const monday = calendar?.weekDays.find((one) => one.dayType === 2)
-    expect(monday?.workingTimes[0]?.fromTime).toBe('08:00:00')
+    const monday = calendar?.weekDays?.find((one) => one.dayType === 2)
+    expect(monday?.workingTimes?.[0]?.fromTime).toBe('08:00:00')
   })
 })
 
@@ -196,9 +199,9 @@ describe('AT-158 / AT-159: MSPDI writes back the spans it read, in the same orde
   })
 
   it('reads again as the same spans', () => {
-    const again = readDocument(written).schedule.calendars[0]
+    const again = (readDocument(written).scheduleData.calendars ?? [])[0]
     for (const [dayType, pairs] of WEEK_DAYS) {
-      expect(pairsOf(again?.weekDays.find((one) => one.dayType === dayType)?.workingTimes ?? []), `dayType ${dayType}`).toEqual(pairs ?? [])
+      expect(pairsOf(again?.weekDays?.find((one) => one.dayType === dayType)?.workingTimes ?? []), `dayType ${dayType}`).toEqual(pairs ?? [])
     }
   })
 })
@@ -209,7 +212,7 @@ function documentWith(
   project: Record<string, unknown> = {},
 ): Document {
   const object = documentObject({ tasks, project })
-  object['schedule']['calendars'] = [calendarRowOf(parts)]
+  object['scheduleData']['calendars'] = [calendarRowOf(parts)]
   return object as unknown as Document
 }
 
@@ -268,7 +271,7 @@ describe('FR-011: a file with an ActualStart and an ActualDuration but no Stop g
   const stopOf = (duration: string): string | null | undefined => {
     const extra = `<ActualStart>${april(8, '08:00')}</ActualStart><ActualDuration>${duration}</ActualDuration>`
     const document = readDocument(mspdiOf(taskXml(1, april(8, '08:00'), april(10, '17:00'), extra), '', STANDARD_WEEK))
-    return document.schedule.tasks.find((one) => one.uid === 1)?.stop
+    return (document.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.stop
   }
 
   it.each([
@@ -299,7 +302,7 @@ describe('FR-054: a length is read in minutes and is not rounded to a day on the
   })
 
   it('keeps the minutes of the start and the finish', () => {
-    const task = readDocument(text).schedule.tasks.find((one) => one.uid === 1)
+    const task = (readDocument(text).scheduleData.tasks ?? []).find((one) => one.uid === 1)
     expect(task?.start).toBe(april(8, '09:00'))
     expect(task?.finish).toBe(april(8, '11:30'))
   })
@@ -322,10 +325,10 @@ describe('AT-158 / AT-159 in GRS JSON: the spans are saved with the calendar and
     const read = documentFromJson(jsonFromDocument(held))
     expect(read.ok, JSON.stringify(read)).toBe(true)
     if (!read.ok) return
-    const calendar = read.document.schedule.calendars[0]
+    const calendar = (read.document.scheduleData.calendars ?? [])[0]
     for (const dayType of [2, 3, 4]) {
-      const before = held.schedule.calendars[0]?.weekDays.find((one) => one.dayType === dayType)
-      const after = calendar?.weekDays.find((one) => one.dayType === dayType)
+      const before = (held.scheduleData.calendars ?? [])[0]?.weekDays?.find((one) => one.dayType === dayType)
+      const after = calendar?.weekDays?.find((one) => one.dayType === dayType)
       expect(pairsOf(after?.workingTimes ?? []), `dayType ${dayType}`).toEqual(pairsOf(before?.workingTimes ?? []))
     }
   })
@@ -357,19 +360,19 @@ describe('FR-054: an end the file wrote at 00:00:00 is read as it is written, on
   const text = mspdiOf(taskXml(1, april(6, '08:00'), april(8, '00:00')), '', STANDARD_WEEK)
 
   it('keeps the finish as written', () => {
-    const task = readDocument(text).schedule.tasks.find((one) => one.uid === 1)
+    const task = (readDocument(text).scheduleData.tasks ?? []).find((one) => one.uid === 1)
     expect(task?.finish).toBe(april(8, '00:00'))
   })
 
   it('counts the plan as Monday and Tuesday and no minute of Wednesday', () => {
     const document = readDocument(text)
-    const task = document.schedule.tasks.find((one) => one.uid === 1)
+    const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === 1)
     if (task === undefined) throw new Error('premise: no task 1')
-    expect(plannedLengthMinutesOf(workingCalendarOf(document.schedule), task)).toBe(960)
+    expect(plannedLengthMinutesOf(workingCalendarOf(document.scheduleData), task)).toBe(960)
   })
 
   it('counts an actual that ends at 00:00:00 the same way', () => {
-    const within = workingCalendarOf(readDocument(text).schedule)
+    const within = workingCalendarOf(readDocument(text).scheduleData)
     expect(actualMinutesOf(within, instantOf(april(6, '08:00')) ?? 0, instantOf(april(8, '00:00')) ?? 0)).toBe(960)
   })
 })
@@ -392,20 +395,20 @@ describe('FR-012: reading GRS JSON counts the stored completion again from the i
   it('keeps the PercentComplete of an MSPDI file as it was written', () => {
     const extra = `<ActualStart>${april(8, '08:00')}</ActualStart><Stop>${april(8, '12:00')}</Stop><PercentComplete>10</PercentComplete>`
     const read = readDocument(mspdiOf(taskXml(1, april(8, '08:00'), april(8, '17:00'), extra), '', STANDARD_WEEK))
-    expect(read.schedule.tasks.find((one) => one.uid === 1)?.percentComplete).toBe(10)
+    expect((read.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.percentComplete).toBe(10)
   })
 
   it('stores the share of the plan the actual covers', () => {
     const read = documentFromJson(jsonFromDocument(stale))
     expect(read.ok, JSON.stringify(read)).toBe(true)
-    if (read.ok) expect(read.document.schedule.tasks.find((one) => one.uid === 1)?.percentComplete).toBe(50)
+    if (read.ok) expect((read.document.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.percentComplete).toBe(50)
   })
 })
 
 // Spec: AT-158, AT-159, CM-39, EX-1
 describe('CM-39 then MSPDI: the set an edit wrote is exported on the weekdays and the working exception that took it', () => {
   const edited = editCalendar(documentWith({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, [taskRow(1, {})]), {
-    kind: 'replaceCalendarRules',
+    type: 'replaceCalendarRules',
     workingTimes: spansOf(['07:00', '11:00'], ['12:00', '16:00']),
     exceptions: [exceptionOf(1, JAN_SATURDAY, JAN_SATURDAY, true)],
   })
@@ -436,7 +439,7 @@ describe('FR-073: a GRS JSON of the old shape is refused whole, not read onto em
   const without = (change: (parsed: Record<string, any>) => void, version?: string): string => {
     const parsed = JSON.parse(jsonFromDocument(held)) as Record<string, any>
     change(parsed)
-    if (version !== undefined) parsed['schemaVersion'] = version
+    if (version !== undefined) parsed['schemaVersionUtc'] = version
     return JSON.stringify(parsed)
   }
 
@@ -445,22 +448,23 @@ describe('FR-073: a GRS JSON of the old shape is refused whole, not read onto em
   })
 
   it('refuses a weekday that has no workingTimes column', () => {
-    expect(documentFromJson(without((parsed) => delete parsed['schedule'].calendars[0].weekDays[1].workingTimes)).ok).toBe(false)
+    expect(documentFromJson(without((parsed) => delete parsed['scheduleData'].calendars[0].weekDays[1].workingTimes)).ok).toBe(false)
   })
 
   it('refuses an exception that has no workingTimes column', () => {
     const withException = documentWith({ working: MONDAY_TO_FRIDAY_WITH_SPANS, exceptions: [exceptionOf(1, JAN_THURSDAY, JAN_THURSDAY, false)] }, [taskRow(1, {})])
     const parsed = JSON.parse(jsonFromDocument(withException)) as Record<string, any>
-    delete parsed['schedule'].calendars[0].exceptions[0].workingTimes
+    delete parsed['scheduleData'].calendars[0].exceptions[0].workingTimes
     expect(documentFromJson(JSON.stringify(parsed)).ok).toBe(false)
   })
 
+  // Why: beta holds the data time zone on scheduleData, not on the project (AT-157).
   it('refuses a project that has no scheduleDataTimeZone column', () => {
-    expect(documentFromJson(without((parsed) => delete parsed['schedule'].project.scheduleDataTimeZone)).ok).toBe(false)
+    expect(documentFromJson(without((parsed) => delete parsed['scheduleData'].scheduleDataTimeZone)).ok).toBe(false)
   })
 
   it('refuses the old shape under an older version too: nothing is converted', () => {
-    const text = without((parsed) => delete parsed['schedule'].calendars[0].weekDays[1].workingTimes, '2026-09-01T00:00:00Z')
+    const text = without((parsed) => delete parsed['scheduleData'].calendars[0].weekDays[1].workingTimes, '2026-09-01T00:00:00Z')
     expect(documentFromJson(text).ok).toBe(false)
   })
 })

@@ -79,7 +79,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isTextEntryUnsettled: false,
   isConfirmationStanding: false,
   isSurfaceOpen: false,
-  gestureInFlight: false,
+  dragInProgress: false,
   isSearchPanelStanding: false,
   isHelpStanding: false,
   isDelayDiagnosticsReportStanding: false,

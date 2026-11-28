@@ -47,10 +47,10 @@ describe('item 6 (undo) -- UN-21: what one approval mended comes back with one u
     const before = CHAIN()
     const mended = written(heldOf(before), bundleOf(CHAIN))
     const back = undone(mended)
-    expect(back.document.schedule).toEqual(before.schedule)
+    expect(back.document.scheduleData).toEqual(before.scheduleData)
     expect(back.document.documentSettings).toEqual(before.documentSettings)
     const again = redone(back)
-    expect(again.document.schedule).toEqual(mended.document.schedule)
+    expect(again.document.scheduleData).toEqual(mended.document.scheduleData)
   })
 
   it('the bundle writes no view of a table: the settings come out as they went in', () => {

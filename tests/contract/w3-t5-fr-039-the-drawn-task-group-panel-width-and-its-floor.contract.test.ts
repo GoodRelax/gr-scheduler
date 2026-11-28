@@ -58,10 +58,10 @@ function floorAt(ratio: number): number {
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 
 /** @purity pure */
-function settingsWith(panelWidth: number, displayScale: number): DocumentSettings {
+function settingsWith(panelWidth: number, displayScaleRatio: number): DocumentSettings {
   const read = documentFromJson(TEMPLATE_TEXT)
   if (!read.ok) throw new Error('the bundled template was refused')
-  return { ...read.document.documentSettings, [PANEL_WIDTH_KEY]: panelWidth, [DISPLAY_SCALE_KEY]: displayScale } as DocumentSettings
+  return { ...read.document.documentSettings, [PANEL_WIDTH_KEY]: panelWidth, [DISPLAY_SCALE_KEY]: displayScaleRatio } as DocumentSettings
 }
 
 // Why: wide enough that the Task Group Area bound of FR-052 never binds.
@@ -80,27 +80,27 @@ describe('W3-T5 -- the manuscript these cases are driven by', () => {
   })
 
   it('the keys are read from the settings tables', () => {
-    expect([PANEL_WIDTH_KEY, DISPLAY_SCALE_KEY]).toEqual(['taskGroupPanelWidthPx', 'displayScale'])
+    expect([PANEL_WIDTH_KEY, DISPLAY_SCALE_KEY]).toEqual(['taskGroupPanelWidthPx', 'displayScaleRatio'])
   })
 })
 
 describe(`FR-039 "${FR_039_LARGER_OF_THE_TWO}"`, () => {
-  // Why: each pair is (stored S-79, display scale); the first two fall under the floor, the last two clear it.
+  // Why: each pair is (stored S-79, display scale ratio, RN-025); the first two fall under the floor, the last two clear it.
   it.each([
-    [100, 50],
-    [100, 200],
-    [300, 100],
-    [300, 200],
-  ])('S-79 %d at display scale %d draws max(S-79 x ratio, floor)', (panelWidth, displayScale) => {
-    const settings = settingsWith(panelWidth, displayScale)
+    [100, 0.5],
+    [100, 2],
+    [300, 1],
+    [300, 2],
+  ])('S-79 %d at display scale %s draws max(S-79 x ratio, floor)', (panelWidth, displayScaleRatio) => {
+    const settings = settingsWith(panelWidth, displayScaleRatio)
     const ratio = displayRatioOf(settings)
     const expected = Math.max(panelWidth * ratio, floorAt(ratio))
     expect(regionsFromScreen(ENV, settings).taskGroupPanel.width, FR_039_LARGER_OF_THE_TWO).toBeCloseTo(expected, CLOSE)
   })
 
   it('premise: the cases above reach both sides of the floor', () => {
-    const under = settingsWith(100, 50)
-    const over = settingsWith(300, 100)
+    const under = settingsWith(100, 0.5)
+    const over = settingsWith(300, 1)
     expect(100 * displayRatioOf(under)).toBeLessThan(floorAt(displayRatioOf(under)))
     expect(300 * displayRatioOf(over)).toBeGreaterThan(floorAt(displayRatioOf(over)))
   })

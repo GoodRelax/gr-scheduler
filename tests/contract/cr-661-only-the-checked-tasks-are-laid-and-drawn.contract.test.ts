@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout, type ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ParentTaskFamilies } from '../../src/entity/layout-engine/schedule-geometry/parent-task-arrows'
@@ -66,91 +66,88 @@ const ALPHA = 1
 const BRAVO = 2
 const CHARLIE = 3
 
-const taskRow = (uid: number, name: string, from: number, to: number, part: Record<string, unknown> = {}): Record<string, unknown> => ({
+const taskRow = (
+  uid: number,
+  name: string,
+  from: number,
+  to: number,
+  taskGroupId: string,
+  part: Record<string, unknown> = {},
+): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid,
   name,
   start: day(from),
   finish: day(to),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
   ...part,
+  grs: { style: blankTaskStyle(false), taskGroupId },
 })
 
-const taskGroup = (id: string, parentId: string | null, label: string, order: number, treeState: string): Record<string, unknown> => ({
+const taskGroup = (id: string, parentId: string | null, label: string, order: number, showMode: string): Record<string, unknown> => ({
   id,
-  parentId,
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  showMode,
 })
 
-const FS = { predecessorUid: ALPHA, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }
+const FS = { predecessorUid: ALPHA, type: 1, linkLag: 0, lagFormat: 7 }
 
-function readDocument(parentState: string): Document {
+// Why: CR-851 retired the tree states; an alpha 'expanded' P is P automatic with its child C shown, an alpha
+// 'collapsed' P is P automatic with its child C hidden until a zoom-in (renames.tsv RN-109, RN-106).
+function readDocument(childShowMode: string): Document {
   const tasks = [
-    taskRow(ALPHA, 'Alpha', 5, 9),
-    taskRow(BRAVO, 'Bravo', 6, 8, { parentTaskUid: ALPHA }),
-    taskRow(CHARLIE, 'Charlie', 12, 14, { dependencies: [FS] }),
+    taskRow(ALPHA, 'Alpha', 5, 9, TASK_GROUP_C),
+    taskRow(BRAVO, 'Bravo', 6, 8, TASK_GROUP_C, { parentTaskUid: ALPHA }),
+    taskRow(CHARLIE, 'Charlie', 12, 14, TASK_GROUP_Q, { predecessorLinks: [FS] }),
   ]
+  const { statusDate: _noStatusDate, ...project } = TEMPLATE['scheduleData']['project']
   const text = JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: { ...TEMPLATE['schedule']['project'], uidHighWaterMark: 100, statusDate: null },
-      calendars: TEMPLATE['schedule']['calendars'],
+    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    scheduleData: {
+      scheduleDataTimeZone: TEMPLATE['scheduleData']['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project,
+      calendars: TEMPLATE['scheduleData']['calendars'],
       tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [taskGroup(TASK_GROUP_P, null, 'P', 0, parentState), taskGroup(TASK_GROUP_C, TASK_GROUP_P, 'C', 1, 'auto'), taskGroup(TASK_GROUP_Q, null, 'Q', 2, 'auto')],
-      taskGroupMembers: [
-        { taskUid: ALPHA, taskGroupId: TASK_GROUP_C },
-        { taskUid: BRAVO, taskGroupId: TASK_GROUP_C },
-        { taskUid: CHARLIE, taskGroupId: TASK_GROUP_Q },
+      taskGroups: [
+        taskGroup(TASK_GROUP_P, null, 'P', 0, 'automatic'),
+        taskGroup(TASK_GROUP_C, TASK_GROUP_P, 'C', 1, childShowMode),
+        taskGroup(TASK_GROUP_Q, null, 'Q', 2, 'automatic'),
       ],
-      taskVisuals: tasks.map((one) => blankTaskVisual(one['uid'] as number)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: { ...TEMPLATE['documentSettings'], scrollDate: day(1), scrollDateFraction: 0, zoomX: 6 },
+    documentSettings: {
+      ...TEMPLATE['documentSettings'],
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: day(1).slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_P,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: 6,
+    },
     documentStamp: TEMPLATE['documentStamp'],
-    changeLog: [],
   })
-  const read = documentFromJson(text, TEMPLATE['schemaVersion'] as string)
+  const read = documentFromJson(text, TEMPLATE['schemaVersionUtc'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
 
-const OPEN = readDocument('expanded')
-const FOLDED = readDocument('collapsed')
+const OPEN = readDocument('shown')
+const FOLDED = readDocument('hiddenUntilZoomIn')
 
 const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const settingsOf = (document: Document): DocumentSettings => document.documentSettings
+const settingsOf = (document: Document): DocumentSettings => document.documentSettings ?? {}
 
 const layoutOf = (document: Document, shown: readonly number[] | null): ScheduleLayout => {
   const settings = settingsOf(document)
   const regions = regionsFromScreen(ENV, settings)
-  return layoutFromSchedule(document.schedule, settings, regions, undefined, undefined, shown === null ? null : new Set(shown))
+  return layoutFromSchedule(document.scheduleData, settings, regions, undefined, undefined, shown === null ? null : new Set(shown))
 }
 
 // Why: Bravo states Alpha as its parent task; the family is drawn for Bravo as its owner (FR-135).
@@ -165,7 +162,7 @@ const geometryOf = (document: Document, shown: readonly number[] | null): Schedu
   const settings = settingsOf(document)
   const regions = regionsFromScreen(ENV, settings)
   const layout = layoutOf(document, shown)
-  return geometryFromLayout(document.schedule, settings, layout, regions, emptySelection(), null, undefined, FAMILIES)
+  return geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null, undefined, FAMILIES)
 }
 
 const rowOf = (layout: ScheduleLayout, id: string) => layout.taskGroups.find((one) => one.taskGroupId === id)
@@ -191,7 +188,7 @@ describe(`FR-003 (MUST): ${FR_003_LANES}`, () => {
 describe(`TD-8 (MUST NOT): ${TD_8_KEEPS_TREE_STATE}`, () => {
   it('a task group with no checked task at or below it is not drawn; the ancestor of a checked task is', () => {
     const ids = (shown: readonly number[]): string[] =>
-      drawnGroups(OPEN.schedule, OPEN.documentSettings, new Set(shown)).map((one) => one.id)
+      drawnGroups(OPEN.scheduleData, new Set(shown)).map((one) => one.id)
     expect(ids([CHARLIE])).toEqual([TASK_GROUP_Q])
     expect(ids([BRAVO])).toEqual([TASK_GROUP_P, TASK_GROUP_C])
   })
@@ -201,14 +198,14 @@ describe(`TD-8 (MUST NOT): ${TD_8_KEEPS_TREE_STATE}`, () => {
     layoutOf(OPEN, [CHARLIE])
     geometryOf(OPEN, [CHARLIE])
     expect(JSON.stringify(OPEN)).toBe(before)
-    expect(OPEN.schedule.taskGroups.map((one) => one.treeState)).toEqual(['expanded', 'auto', 'auto'])
+    expect(OPEN.scheduleData.taskGroups?.map((one) => one.showMode)).toEqual(['automatic', 'shown', 'automatic'])
   })
 
   it('a folded ancestor is not opened by the narrowing itself: the other rows of T-329 still apply', () => {
-    const ids = drawnGroups(FOLDED.schedule, FOLDED.documentSettings, new Set([ALPHA])).map((one) => one.id)
+    const ids = drawnGroups(FOLDED.scheduleData, new Set([ALPHA])).map((one) => one.id)
     expect(ids).toContain(TASK_GROUP_P)
     expect(ids).not.toContain(TASK_GROUP_C)
-    expect(FOLDED.schedule.taskGroups[0]?.treeState).toBe('collapsed')
+    expect(FOLDED.scheduleData.taskGroups?.[1]?.showMode).toBe('hiddenUntilZoomIn')
   })
 })
 

@@ -9,7 +9,8 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task, TaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   emptySelection,
   selectionWith,
@@ -62,7 +63,9 @@ const HELP_SURFACE = bare(onlyRowOf(LEGEND_ROW)[H_SURFACE] ?? '')
 const PANEL_SURFACE = 'Properties Panel'
 const PANEL_TASK_GROUPS = taskGroupsPlacedOn(PANEL_SURFACE)
 
-const THEME_HUE = Number(bare(specTable('T-216').rows.find((row) => row.id === 'S-73')?.by[H_DEFAULT] ?? ''))
+// Why: S-73 holds the name of the theme hue (table T-202); the readings carry the angle GRS gives that name.
+const THEME_HUE_NAME = bare(specTable('T-202').rows.find((row) => row.id === 'S-73')?.by[H_DEFAULT] ?? '').replace(/'/g, '')
+const THEME_HUE = themeHueDegreesOf({ themeHue: THEME_HUE_NAME as NonNullable<DocumentSettings['themeHue']> })
 const THEME: ScreenTheme = { preference: 'light', hue: THEME_HUE }
 
 const WORDS = JSON.parse(
@@ -120,39 +123,25 @@ const rootShowing = (showing: 'selection' | 'documentSettings'): ScreenSession =
 
 const THE_TASK = 1
 
+// Why: a beta task always names its task group and holds its dates (AT-61, AT-28, AT-29), so the one task stands in
+// one task group; nothing else of the alpha fixture (no calendar, no resource) is written.
+const THE_TASK_GROUP = '58700000-0000-4000-8000-000000000001'
+
 const ONE_TASK = {
-  project: {
-    id: null, name: null, title: null, subject: null, category: null, company: null,
-    manager: null, author: null, creationDate: null, revision: null,
-    startDate: null, statusDate: null, minutesPerDay: null, minutesPerWeek: null,
-    daysPerMonth: null, weekStartDay: null, calendarUid: null, themeHue: THEME_HUE,
-    uidHighWaterMark: THE_TASK, importSequence: 0, carry: {}, carryElements: [],
-  },
-  calendars: [],
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: THE_TASK,
+  project: {},
   tasks: [
     {
-      uid: THE_TASK, parentTaskUid: null, wbsOrder: null, name: 'a task', start: null, finish: null,
-      milestone: null, deadline: null, notes: null, calendarUid: null, actualStart: null,
-      actualDuration: null, actualFinish: null, resume: null, resumeValid: null,
-      percentComplete: null, fadeInDays: null, fadeOutDays: null, dependencies: [],
-      carry: {}, carryElements: [],
-    } as unknown as Task,
+      uid: THE_TASK,
+      name: 'a task',
+      start: '2026-04-06T08:00:00',
+      finish: '2026-04-10T17:00:00',
+      grs: { style: blankTaskStyle(false), taskGroupId: THE_TASK_GROUP },
+    } as Task,
   ],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [
-    {
-      taskUid: THE_TASK, shapeKind: null,
-      milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null,
-    } as unknown as TaskVisual,
-  ],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [{ id: THE_TASK_GROUP, name: 'a task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+} as ScheduleData
 
 const nested = (flat: Readonly<Record<string, unknown>>): DocumentSettings => {
   const out: Record<string, unknown> = {}

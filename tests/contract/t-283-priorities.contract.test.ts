@@ -268,7 +268,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
   isTextEntryUnsettled: false,
   isSurfaceOpen: false,
-  gestureInFlight: false,
+  dragInProgress: false,
   isSearchPanelStanding: false,
   isDelayDiagnosticsReportStanding: false,
   isResourceListStanding: false,
@@ -307,7 +307,7 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
 const EVERY_WORD: Record<EscapeTarget, true> = {
   notice: true,
   searchPanel: true,
-  delayDiagnosticsReport: true,
+  delayDiagnosisReport: true,
   resourceList: true,
   textEntry: true,
   confirmation: true,

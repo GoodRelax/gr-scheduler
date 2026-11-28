@@ -13,7 +13,7 @@ import {
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task, type TaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -89,64 +89,58 @@ const nestedDefaults = (): Record<string, unknown> => {
   return out
 }
 
-const settingsOf = (): DocumentSettings =>
-  ({
-    ...nestedDefaults(),
-    scrollDate: '2026-01-01',
-    displayScale: DEFAULT_DISPLAY_SCALE,
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-  }) as unknown as DocumentSettings
+const settingsOf = (): DocumentSettings => {
+  const defaults = nestedDefaults()
+  return {
+    ...defaults,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-01-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+    scheduleCanvasElements: {
+      ...((defaults['scheduleCanvasElements'] as Record<string, unknown> | undefined) ?? {}),
+      isAssigneeLabelVisible: true,
+      isPercentCompleteLabelVisible: true,
+    },
+  } as unknown as DocumentSettings
+}
 
 const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const taskOf = (uid: number, name: string, start: string, finish: string, milestone: boolean | null): Task =>
-  ({
-    uid,
-    name,
-    start,
-    finish,
-    milestone,
-    percentComplete: 30,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-  }) as unknown as Task
+// Why: each Task stands in a task group of its own (g1..g5) and takes the shape SHAPES names for it.
+const taskOf = (uid: number, name: string, start: string, finish: string, style: TaskStyle, milestone: boolean): Task => ({
+  uid,
+  name,
+  start,
+  finish,
+  ...(milestone ? { milestone: true } : {}),
+  percentComplete: 30,
+  grs: { style, taskGroupId: `g${uid}` },
+})
 
-const SHAPES = ['rectangle', 'chevron', 'arrow', 'endpointSpan', 'milestone'] as const
+const SHAPES = ['rectangle', 'chevron', 'arrow', 'dumbbell', 'milestone'] as const
 
-const SCHEDULE: Schedule = {
-  project: { calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-  calendars: [],
+const SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  project: {},
   resources: [{ uid: 50, name: 'Bob' }],
-  assignments: SHAPES.map((_shape, index) => ({ taskUid: index + 1, resourceUid: 50 })),
-  highlightBoxes: [],
-  commentBoxes: [],
+  assignments: SHAPES.map((_shape, index) => ({ uid: 100 + index, taskUid: index + 1, resourceUid: 50 })),
   tasks: SHAPES.map((shape, index) =>
     shape === 'milestone'
-      ? taskOf(index + 1, `name${index + 1}`, '2026-01-20', '2026-01-20', true)
-      : taskOf(index + 1, `name${index + 1}`, '2026-01-05', '2026-02-05', null),
+      ? taskOf(index + 1, `name${index + 1}`, '2026-01-20T00:00:00', '2026-01-20T00:00:00', blankTaskStyle(true), true)
+      : taskOf(index + 1, `name${index + 1}`, '2026-01-05T00:00:00', '2026-02-05T00:00:00', { ...blankTaskStyle(false), taskShape: shape }, false),
   ),
   taskGroups: SHAPES.map((_shape, index) => ({
     id: `g${index + 1}`,
-    parentId: null,
     name: `row${index + 1}`,
-    derivedFromTaskUid: null,
-    order: index,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: index,
+    style: { color: { type: 'theme' } },
   })),
-  taskGroupMembers: SHAPES.map((_shape, index) => ({ taskGroupId: `g${index + 1}`, taskUid: index + 1 })),
-  taskVisuals: SHAPES.map((shapeKind, index) => ({ taskUid: index + 1, shapeKind })),
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+}
 
 const pictureOf = (picture: SchedulePicture): string => {
   const settings = settingsOf()
@@ -270,8 +264,12 @@ const domDrawn = (): { readonly mount: FakeElement; readonly svg: string } => {
   }
   const document = {
     ...structuredClone(TEMPLATE),
-    schedule: { ...TEMPLATE.schedule, ...SCHEDULE, project: TEMPLATE.schedule.project, calendars: TEMPLATE.schedule.calendars },
-    changeLog: [],
+    scheduleData: {
+      ...TEMPLATE.scheduleData,
+      ...SCHEDULE,
+      project: TEMPLATE.scheduleData.project,
+      calendars: TEMPLATE.scheduleData.calendars,
+    },
   } as unknown as Document
   const loop = frameLoop(
     { showSvg: (drawn: string) => void (svg = drawn) } as never,

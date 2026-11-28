@@ -83,18 +83,24 @@ describe('CR-644 premise -- the clauses these cases quote still stand', () => {
 const FROM = 1
 const TO = 2
 
+// Why: the beta PredecessorLink (CR-851): linkType is type; an empty lag or format is left out (JDG-3309: no null).
 const linkOf = (lag: number | null, lagFormat: number | null): Record<string, unknown> => ({
   predecessorUid: FROM,
-  linkType: 1,
-  linkLag: lag,
-  lagFormat,
-  carry: {},
-  carryElements: [],
+  type: 1,
+  ...(lag === null ? {} : { linkLag: lag }),
+  ...(lagFormat === null ? {} : { lagFormat }),
 })
 
+// Why: an empty minutesPerDay is a project without the column.
+const projectWith = (project: Record<string, unknown> | undefined, minutesPerDay: number | null): Record<string, unknown> => {
+  const { minutesPerDay: _held, ...rest } = project ?? {}
+  return minutesPerDay === null ? rest : { ...rest, minutesPerDay }
+}
+
 function lineDocument(lag: number | null, lagFormat: number | null, minutesPerDay: number | null = null): Document {
-  const built = documentOf({ tasks: [panelTaskOf(FROM), panelTaskOf(TO, { dependencies: [linkOf(lag, lagFormat)] })] })
-  return { ...built, schedule: { ...built.schedule, project: { ...built.schedule.project, minutesPerDay } } }
+  const built = documentOf({ tasks: [panelTaskOf(FROM), panelTaskOf(TO, { predecessorLinks: [linkOf(lag, lagFormat)] })] })
+  const project = projectWith(built.scheduleData.project as Record<string, unknown> | undefined, minutesPerDay)
+  return { ...built, scheduleData: { ...built.scheduleData, project } } as Document
 }
 
 const LINE: ItemRef = { kind: 'dependency', successorUid: TO, ordinal: 0 }
@@ -138,22 +144,22 @@ describe(`FR-009 PR-42 -- ${FR_009_SHOWN_AND_TYPED}`, () => {
     expect(control).toBeDefined()
     const commands = commandsOf(document, { row: 'PR-42', key: control!.key, text: '3' })
     expect(commands).toHaveLength(1)
-    expect(recordOf(commands[0]!)['kind']).toBe('setDependencyLag')
-    expect(recordOf(commands[0]!)['lagWorkingDays']).toBe(3)
+    expect(recordOf(commands[0]!)['type']).toBe('setDependencyLag')
+    expect(recordOf(commands[0]!)['lag']).toEqual({ type: 'workingDays', workingDays: 3 })
   })
 })
 
 function lagOf(result: ReturnType<typeof editDependency>): Readonly<Record<string, unknown>> {
   if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-  const successor = result.document.schedule.tasks.find((one) => one.uid === TO)
-  const link = successor?.dependencies.find((one) => one.predecessorUid === FROM)
+  const successor = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === TO)
+  const link = successor?.predecessorLinks?.find((one) => one.predecessorUid === FROM)
   if (link === undefined) throw new Error('premise: the link is there')
   return { lag: link.linkLag, lagFormat: link.lagFormat }
 }
 
 describe(`FR-009 CM-38 -- ${FR_009_WRITTEN}`, () => {
   const setLag = (document: Document, lagWorkingDays: number) =>
-    editDependency(document, { kind: 'setDependencyLag', predecessorUid: FROM, successorUid: TO, lagWorkingDays })
+    editDependency(document, { type: 'setDependencyLag', predecessorUid: FROM, successorUid: TO, lag: { type: 'workingDays', workingDays: lagWorkingDays } })
 
   it('CM-38 two typed working days write 2 x S-128 x 10 and lagFormat 7 (minutesPerDay empty)', () => {
     expect(lagOf(setLag(lineDocument(0, null), 2))).toEqual({ lag: tenthsOfDays(2), lagFormat: WORKING_DAYS })
@@ -175,7 +181,7 @@ describe(`FR-009 CM-38 -- ${FR_009_WRITTEN}`, () => {
   it(`CM-36 ${FR_009_CREATED} -- a new link holds S-117 in tenths of a minute with lagFormat 7`, () => {
     const document = documentOf({ tasks: [panelTaskOf(FROM), panelTaskOf(TO)] })
     const result = editDependency(document, {
-      kind: 'createDependency', predecessorUid: FROM, successorUid: TO, predecessorEdge: 'finish', successorEdge: 'start',
+      type: 'createDependency', predecessorUid: FROM, successorUid: TO, predecessorSide: 'finish', successorSide: 'start',
     })
     expect(lagOf(result)).toEqual({ lag: 0, lagFormat: WORKING_DAYS })
   })
@@ -183,6 +189,7 @@ describe(`FR-009 CM-38 -- ${FR_009_WRITTEN}`, () => {
 
 const A = 101
 const B = 102
+const R0 = '64400000-0000-4000-8000-000000000000'
 
 interface Plan {
   readonly statusDate: string
@@ -198,34 +205,34 @@ interface Plan {
 const day = (date: number, hour: number): string => `2026-04-${String(date).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00`
 
 function planDocument(plan: Plan): Document {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.statusDate = plan.statusDate
-  raw.schedule.project.minutesPerDay = plan.minutesPerDay ?? null
-  raw.schedule.project.uidHighWaterMark = 1000
-  for (const calendar of raw.schedule.calendars) calendar.exceptions = []
+  // Why: a beta task group id is a UUID (the codec reads this document); no null and no empty list is written.
+  const raw = taskGroupDocument([{ id: R0, parentId: null }])
+  raw.scheduleData.project = projectWith({ ...raw.scheduleData.project, statusDate: plan.statusDate }, plan.minutesPerDay ?? null)
+  raw.scheduleData.highestIssuedUid = 1000
+  for (const calendar of raw.scheduleData.calendars) delete calendar.exceptions
   const isDone = plan.aActualFinish !== null
-  raw.schedule.tasks = [
+  raw.scheduleData.tasks = [
     taskOf(A, {
       start: day(6, 8),
       finish: plan.aFinish,
-      actualStart: isDone ? day(6, 8) : null,
-      actualFinish: plan.aActualFinish,
+      ...(isDone ? { actualStart: day(6, 8), actualFinish: plan.aActualFinish } : {}),
       percentComplete: isDone ? 100 : 0,
+      grs: { taskGroupId: R0 },
     }),
     taskOf(B, {
       start: plan.bStart,
       finish: day(10, 17),
-      dependencies: [{ ...linkOf(plan.lag, plan.lagFormat), predecessorUid: A }],
+      predecessorLinks: [{ ...linkOf(plan.lag, plan.lagFormat), predecessorUid: A }],
+      grs: { taskGroupId: R0 },
     }),
   ]
-  raw.schedule.taskGroupMembers = [A, B].map((taskUid) => ({ taskUid, taskGroupId: 'r0' }))
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
 
 const contradictionsOn = (document: Document): readonly string[] =>
-  diagnoseDelay(document, workingCalendarOf(document.schedule)).findings
+  diagnoseDelay(document, workingCalendarOf(document.scheduleData)).findings
     .filter((one) => one.row === 'VC-15' && one.uid === B).map((one) => one.row)
 
 // Why: the status date sits before both tasks, so no omission and no projected delay can arise.
@@ -267,7 +274,7 @@ const terminalDelayOfB = (lagFormat: number): number | undefined => {
     lag: tenthsOfDays(2),
     lagFormat,
   })
-  return diagnoseDelay(document, workingCalendarOf(document.schedule)).terminalPushOuts
+  return diagnoseDelay(document, workingCalendarOf(document.scheduleData)).terminalPushOuts
     // Why: the push-out is counted in working minutes (T-314); read back as working days of S-128 minutes.
     .map((one) => ({ ...one, days: one.terminalDelayMinutes / S_128 })).find((one) => one.uid === B)?.days
 }
@@ -297,7 +304,7 @@ describe('DFC-2465 FR-009 PR-42: a document that does not show the time of day s
   })
 
   it('premise: the document does not show the time of day', () => {
-    expect(lineDocument(0, WORKING_DAYS).documentSettings.isTimeOfDayVisible).toBe(false)
+    expect(lineDocument(0, WORKING_DAYS).documentSettings?.isTimeOfDayVisible).toBe(false)
   })
 
   it.each([

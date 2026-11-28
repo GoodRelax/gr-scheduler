@@ -21,7 +21,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task, type TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -218,88 +218,66 @@ const nested = (flat: Readonly<Record<string, unknown>>): Record<string, unknown
   return out
 }
 
-const SETTINGS = nested({ ...SETTINGS_DEFAULTS, scrollDate: '2026-01-01', scrollTaskGroupId: 'g1' }) as unknown as DocumentSettings
+// Why: the beta scroll position (CR-851): scrollDate and scrollTaskGroupId became scrollPosition.
+const SETTINGS = {
+  ...nested(SETTINGS_DEFAULTS),
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: 'g1',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+} as unknown as DocumentSettings
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const THE_TASK = 1
 
+// Why: the beta Task (CR-851): an absent value is left out, the task names its task group and holds its style.
 const taskOf = (part: Record<string, unknown>): Task =>
   ({
     uid: THE_TASK,
-    parentTaskUid: null,
-    wbsOrder: 1,
+    siblingIndex: 0,
     name: 'the one task',
     start: '2026-04-06',
     finish: '2026-04-24',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
     ...part,
   }) as unknown as Task
 
 const groupOf = (): TaskGroup =>
   ({
     id: 'g1',
-    parentId: null,
     name: 'row',
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
+    style: { color: { type: 'theme' } },
   }) as unknown as TaskGroup
 
-const scheduleWith = (task: Task): Schedule =>
+const scheduleWith = (task: Task): ScheduleData =>
   ({
-    project: {
-      title: 'A',
-      calendarUid: null,
-      statusDate: null,
-      startDate: null,
-      themeHue: 214,
-      uidHighWaterMark: 100,
-      importSequence: 0,
-      revision: 1,
-      carry: {},
-      carryElements: [],
-    },
-    calendars: [],
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    sourceFormat: 'grs',
+    mspdiImportCount: 0,
+    highestIssuedUid: 100,
+    project: { title: 'A', revision: 1 },
     tasks: [task],
-    resources: [],
-    assignments: [],
     taskGroups: [groupOf()],
-    taskGroupMembers: [{ taskUid: THE_TASK, taskGroupId: 'g1' }],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+  }) as unknown as ScheduleData
 
-const documentOf = (schedule: Schedule): Document =>
+const documentOf = (scheduleData: ScheduleData): Document =>
   ({
-    schemaVersion: '2026-01-01',
-    schedule,
-    documentSettings: SETTINGS,
+    schemaVersionUtc: '2026-01-01T00:00:00Z',
     documentStamp: {
-      scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-      lastEditedBy: 'test',
-      settingsUpdatedAt: '2026-01-01T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+      documentUpdatedAt: '2026-01-01T00:00:00Z',
+      lastEditedBy: { type: 'template' },
     },
-    changeLog: [],
+    documentSettings: SETTINGS,
+    scheduleData,
   }) as unknown as Document
 
-const contextFor = (schedule: Schedule): InputContext => {
+const contextFor = (schedule: ScheduleData): InputContext => {
   const regions = regionsFromScreen(ENV, SETTINGS)
   const layout = layoutFromSchedule(schedule, SETTINGS, regions)
   const geometry = geometryFromLayout(schedule, SETTINGS, layout, regions, emptySelection(), null)
@@ -342,7 +320,7 @@ function emptied(task: Task, row: string, column: string): Settled {
     accepted += 1
     document = result.document
   }
-  const after = (document.schedule.tasks as readonly Task[]).find((one) => one.uid === THE_TASK)
+  const after = (document.scheduleData.tasks as readonly Task[]).find((one) => one.uid === THE_TASK)
   return { commands, accepted, task: after as unknown as Record<string, unknown> }
 }
 
@@ -374,25 +352,29 @@ describe('an emptied date -- what the commit writes', () => {
   it('PR-10 deadline emptied becomes null', () => {
     const settled = emptied(DEADLINED, 'PR-10', 'deadline')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    expect(settled.task['deadline']).toBeNull()
+    // Why: beta leaves an absent date out (JDG-3309): the emptied key is gone, not null.
+    expect(settled.task['deadline']).toBeUndefined()
   })
 
   it('PR-4 actualStart emptied becomes null', () => {
     const settled = emptied(IN_PROGRESS, 'PR-4', 'actualStart')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    expect(settled.task['actualStart']).toBeNull()
+    // Why: beta leaves an absent date out (JDG-3309): the emptied key is gone, not null.
+    expect(settled.task['actualStart']).toBeUndefined()
   })
 
   it('PR-6 actualFinish emptied becomes null', () => {
     const settled = emptied(COMPLETED, 'PR-6', 'actualFinish')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    expect(settled.task['actualFinish']).toBeNull()
+    // Why: beta leaves an absent date out (JDG-3309): the emptied key is gone, not null.
+    expect(settled.task['actualFinish']).toBeUndefined()
   })
 
   it('PR-7 resume emptied becomes null, and resumeValid goes back to false (FR-044)', () => {
     const settled = emptied(RESUME_SET, 'PR-7', 'resume')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    expect(settled.task['resume']).toBeNull()
+    // Why: beta leaves an absent date out (JDG-3309): the emptied key is gone, not null.
+    expect(settled.task['resume']).toBeUndefined()
     expect(settled.task['resumeValid'], FR_044_CLEARING_RESUME).toBe(false)
   })
 })

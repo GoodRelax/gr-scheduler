@@ -83,15 +83,15 @@ function templateDocument(): Document {
 
 const START = templateDocument()
 
-const FIRST_GROUP_ID = START.schedule.taskGroups[0]?.id ?? ''
-const FIRST_TASK_UID = START.schedule.tasks[0]?.uid ?? 0
+const FIRST_GROUP_ID = START.scheduleData.taskGroups?.[0]?.id ?? ''
+const FIRST_TASK_UID = START.scheduleData.tasks?.[0]?.uid ?? 0
 
 const pinnedIn = (document: Document): readonly string[] =>
   ((document.documentSettings as unknown as Record<string, unknown>)[PINNED_KEY] ??
     []) as readonly string[]
 
 const firstTaskNameIn = (document: Document): string | null =>
-  document.schedule.tasks[0]?.name ?? null
+  document.scheduleData.tasks?.[0]?.name ?? null
 
 // Why: LY-5 keeps these outside the three inner layers, so they arrive as
 // arguments; taskGroupAreaWidthWithoutPanels is wide enough that FR-052 never binds.
@@ -194,15 +194,15 @@ function mustUndo(one: Bench, why: string): Document {
 }
 
 const pin = (taskGroupId: string): DocumentCommand =>
-  ({ kind: commandKindOf('CM-68'), taskGroupId }) as unknown as DocumentCommand
+  ({ type: commandKindOf('CM-68'), taskGroupId }) as unknown as DocumentCommand
 
 const unpin = (taskGroupId: string): DocumentCommand =>
-  ({ kind: commandKindOf('CM-69'), taskGroupId }) as unknown as DocumentCommand
+  ({ type: commandKindOf('CM-69'), taskGroupId }) as unknown as DocumentCommand
 
-// Why: the unrelated edit (CM-9) writes into the schedule-data group only,
-// so it cannot move S-126 -- every post-undo assertion is the history's alone.
+// Why: the unrelated edit (CM-105 editTask set name; the alpha CM-9 setTaskName is folded into it) writes into
+// the schedule-data group only, so it cannot move S-126 -- every post-undo assertion is the history's alone.
 const rename = (name: string): DocumentCommand =>
-  ({ kind: commandKindOf('CM-9'), taskUid: FIRST_TASK_UID, name }) as unknown as DocumentCommand
+  ({ type: commandKindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name } }) as unknown as DocumentCommand
 
 const NAME_BEFORE = firstTaskNameIn(START)
 const NAME_AFTER = 'RenamedWhileATaskGroupWasPinned'

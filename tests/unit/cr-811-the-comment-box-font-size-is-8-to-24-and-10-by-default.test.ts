@@ -9,7 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { HumanInput, PointerInput, PointerPhase } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { CommentGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
@@ -110,67 +110,58 @@ interface Fixture {
   readonly zoomFactor?: number
 }
 
+// Why: the beta CommentBox requires style.font.sizePx; an alpha null is written as the S-624 default, as the
+// converter (tools/grs-json-converter/MAPPING.md, CommentBox/fontSizePx) and CM-46 write it.
+const sizeOf = (spec: NoteSpec): number => spec.fontSizePx ?? DEFAULT
+
+// Why: an empty text is no key in the beta CommentBox (minLength 1).
 const noteRecord = (spec: NoteSpec): Record<string, unknown> => ({
   id: spec.id ?? NOTE_ID,
-  leaderShapeKind: 'polyline',
-  text: spec.text ?? 'Note',
-  anchorDate: day(10),
-  anchorTaskGroupId: ROW.E,
-  anchorBandFraction: null,
-  anchorTaskUid: null,
-  anchorTaskFigure: null,
-  anchorHighlightBoxId: null,
-  anchorSnapPoint: null,
+  ...((spec.text ?? 'Note') === '' ? {} : { text: spec.text ?? 'Note' }),
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: sizeOf(spec) },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: day(10), taskGroupId: ROW.E, taskGroupTopOffsetPercent: 50 },
   bodyOffsetPx: { dx: 60, dy: -60 },
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
-  fontSizePx: spec.fontSizePx ?? null,
 })
+
+const PRESET: Readonly<Record<Step, string>> = { S: 'small', M: 'medium', L: 'large' }
 
 function fixtureDocument(fixture: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
+  const zoomX = (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * (fixture.zoomFactor ?? 1)
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100 },
-      calendars: schedule['calendars'],
-      tasks: [],
-      resources: [],
-      assignments: [],
-      taskGroups: LETTERS.map((letter, order) => ({
-        id: ROW[letter],
-        parentId: null,
-        name: `task group ${letter}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: (fixture.notes ?? [{}]).map(noteRecord),
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      ...(fixture.step === undefined ? {} : { fontSizeStep: fixture.step }),
-      zoomX: (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * (fixture.zoomFactor ?? 1),
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: ROW.A,
-      scrollTaskGroupFraction: 0,
-      pinnedTaskGroupIds: [],
+      ...(fixture.step === undefined ? {} : { fontSizePreset: PRESET[fixture.step] }),
+      // Why: the converter writes the alpha zoomX as dayWidthPx = 3.75 x zoomX (MAPPING.md, zoomX).
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * zoomX,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ROW.A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: schedule['project'],
+      calendars: schedule['calendars'],
+      taskGroups: LETTERS.map((letter, order) => ({
+        id: ROW[letter],
+        name: `task group ${letter}`,
+        siblingIndex: order,
+      })),
+      commentBoxes: (fixture.notes ?? [{}]).map(noteRecord),
+    },
   } as unknown as Document
 }
 
@@ -253,10 +244,14 @@ const drawnNote = (loop: FrameLoop, id: string = NOTE_ID): CommentGeometry => {
 const centerOf = (box: ScreenRect): Point => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
 
 const storedNote = (document: Document, id: string = NOTE_ID): Record<string, unknown> => {
-  const found = (document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === id)
+  const found = (document.scheduleData.commentBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === id)
   if (found === undefined) throw new Error(`the document has no comment box ${id}`)
   return structuredClone(found)
 }
+
+// Why: the beta box holds its size at style.font.sizePx (AT-168 fontSizePx before CR-851).
+const storedSize = (document: Document, id: string = NOTE_ID): unknown =>
+  ((storedNote(document, id)['style'] as Record<string, any> | undefined)?.['font'] as Record<string, unknown> | undefined)?.['sizePx']
 
 const attributeOf = (tag: string, name: string): string | null => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? null
 
@@ -331,7 +326,7 @@ describe(`FR-097: ${RANGE_IS_S_624}`, () => {
     for (const [stored, drawn] of [[30, 24], [5, 8]] as const) {
       const built = stage({ notes: [{ fontSizePx: stored }] })
       expect(drawnNote(built.loop).fontSize, `stored ${stored}`).toBe(drawn)
-      expect(storedNote(built.loop.document())['fontSizePx'], 'the document was rewritten').toBe(stored)
+      expect(storedSize(built.loop.document()), 'the document was rewritten').toBe(stored)
     }
   })
 
@@ -400,59 +395,68 @@ describe(`T-108 CM-103: ${RANGE_IS_S_624.slice(0, 60)}...`, () => {
     return result.refusals[0] as { command?: string; rule: string }
   }
 
-  const acceptedNote = (command: Command): Record<string, unknown> => {
+  const acceptedSize = (command: Command): unknown => {
     const result = editAnnotation(fixtureDocument(), command)
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    return storedNote(result.document)
+    return storedSize(result.document)
   }
+
+  // Why: CM-103 setCommentBoxFontSizePx folded into CM-109 editCommentBox (studies/76-grs-json-beta-shape/commands-map.md).
+  const sizeCommand = (commentBoxId: string, sizePx: number): Command => ({ type: 'editCommentBox', commentBoxId, set: { style: { font: { sizePx } } } })
+  // Why: an alpha null went back to the default; the beta clear list of CM-109 does not name /style/font/sizePx.
+  const nullSizeCommand = (commentBoxId: string): Command => ({ type: 'editCommentBox', commentBoxId, clear: ['/style/font/sizePx'] }) as unknown as Command
 
   it('CM-103 places 8 and 24 (the bounds), a size in between, and null', () => {
     for (const size of [8, 24, 10, 14, 17, null]) {
-      expect(acceptedNote({ kind: 'setCommentBoxFontSizePx', commentBoxId: NOTE_ID, fontSizePx: size })['fontSizePx'], `size ${String(size)}`).toBe(size)
+      const command = size === null ? nullSizeCommand(NOTE_ID) : sizeCommand(NOTE_ID, size)
+      expect(acceptedSize(command), `size ${String(size)}`).toBe(size ?? DEFAULT)
     }
   })
 
   it('CM-103 refuses 7, 25 and 12.5 (outside 8..24 or not whole)', () => {
     for (const size of [7, 25, 12.5]) {
-      expect(refusalOf({ kind: 'setCommentBoxFontSizePx', commentBoxId: NOTE_ID, fontSizePx: size }), `size ${size}`).toEqual(
-        expect.objectContaining({ command: 'CM-103', rule: 'S-624' }),
+      expect(refusalOf(sizeCommand(NOTE_ID, size)), `size ${size}`).toEqual(
+        expect.objectContaining({ command: 'CM-109', rule: 'S-624' }),
       )
     }
   })
 
   it('CM-103 also refuses 0, a negative size and 100', () => {
     for (const size of [0, -12, 100]) {
-      expect(refusalOf({ kind: 'setCommentBoxFontSizePx', commentBoxId: NOTE_ID, fontSizePx: size }), `size ${size}`).not.toBeNull()
+      expect(refusalOf(sizeCommand(NOTE_ID, size)), `size ${size}`).not.toBeNull()
     }
   })
 
   it('a refusal leaves the document as it was', () => {
     const before = fixtureDocument()
-    const result = editAnnotation(before, { kind: 'setCommentBoxFontSizePx', commentBoxId: NOTE_ID, fontSizePx: 25 })
+    const result = editAnnotation(before, sizeCommand(NOTE_ID, 25))
     expect(result.ok).toBe(false)
-    expect(storedNote(before)['fontSizePx']).toBeNull()
+    expect(storedSize(before)).toBe(DEFAULT)
   })
 
   it('CM-103 refuses a note that does not exist (AT-110)', () => {
-    expect(refusalOf({ kind: 'setCommentBoxFontSizePx', commentBoxId: '3c000000-0000-4000-8000-0000000000ff', fontSizePx: 12 })).toEqual(
-      expect.objectContaining({ command: 'CM-103', rule: 'AT-110' }),
+    expect(refusalOf(sizeCommand('3c000000-0000-4000-8000-0000000000ff', 12))).toEqual(
+      expect.objectContaining({ command: 'CM-109', rule: 'AT-110' }),
     )
   })
 
   it('CM-103 writes the other box not at all', () => {
     const document = fixtureDocument({ notes: [{}, { id: OTHER_NOTE_ID }] })
-    const result = editAnnotation(document, { kind: 'setCommentBoxFontSizePx', commentBoxId: NOTE_ID, fontSizePx: 20 })
+    const result = editAnnotation(document, sizeCommand(NOTE_ID, 20))
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    expect(storedNote(result.document, NOTE_ID)['fontSizePx']).toBe(20)
-    expect(storedNote(result.document, OTHER_NOTE_ID)['fontSizePx']).toBeNull()
+    expect(storedSize(result.document, NOTE_ID)).toBe(20)
+    expect(storedSize(result.document, OTHER_NOTE_ID)).toBe(DEFAULT)
   })
 
   it(`${PLACED_WITH_NULLS} -- createCommentBox (CM-46) leaves fontSizePx null`, () => {
-    const result = editAnnotation(fixtureDocument(), { kind: 'createCommentBox', commentBoxId: OTHER_NOTE_ID, anchor: { date: day(20), taskGroupId: ROW.E } })
+    const result = editAnnotation(fixtureDocument(), {
+      type: 'createCommentBox',
+      commentBoxId: OTHER_NOTE_ID,
+      leaderTarget: { type: 'freePoint', dateTime: day(20), taskGroupId: ROW.E, taskGroupTopOffsetPercent: 50 },
+    })
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    const made = storedNote(result.document, OTHER_NOTE_ID)
-    expect(Object.prototype.hasOwnProperty.call(made, 'fontSizePx'), 'fontSizePx is missing').toBe(true)
-    expect(made['fontSizePx']).toBeNull()
+    // Why: the beta box requires style.font.sizePx; the alpha null is the S-624 default written out.
+    expect(storedSize(result.document, OTHER_NOTE_ID), 'style.font.sizePx is missing').toBe(DEFAULT)
   })
 
   it('a placed size is drawn at once: the box takes the new size and one undo (FR-031) brings the old one back', () => {
@@ -461,10 +465,10 @@ describe(`T-108 CM-103: ${RANGE_IS_S_624.slice(0, 60)}...`, () => {
     built.send(pointer('down', centerOf(note.body)))
     built.send(pointer('up', centerOf(note.body)))
     built.commitField({ row: 'PR-50', key: { holder: 'commentBox', id: NOTE_ID, column: 'fontSizePx' }, text: '20' })
-    expect(storedNote(built.loop.document())['fontSizePx'], 'premise: the commit wrote 20').toBe(20)
+    expect(storedSize(built.loop.document()), 'premise: the commit wrote 20').toBe(20)
     expect(drawnNote(built.loop).fontSize).toBe(20)
     undo(built)
-    expect(storedNote(built.loop.document())['fontSizePx'], 'one undo left the new size').toBe(14)
+    expect(storedSize(built.loop.document()), 'one undo left the new size').toBe(14)
     expect(drawnNote(built.loop).fontSize).toBe(14)
   })
 
@@ -476,7 +480,7 @@ describe(`T-108 CM-103: ${RANGE_IS_S_624.slice(0, 60)}...`, () => {
     built.commitField({ row: 'PR-50', key: { holder: 'commentBox', id: NOTE_ID, column: 'fontSizePx' }, text: '20' })
     expect(drawnNote(built.loop).fontSize, 'premise: 20 was drawn').toBe(20)
     undo(built)
-    expect(storedNote(built.loop.document())['fontSizePx']).toBeNull()
+    expect(storedSize(built.loop.document())).toBe(DEFAULT)
     expect(drawnNote(built.loop).fontSize).toBe(DEFAULT)
   })
 })
@@ -484,25 +488,24 @@ describe(`T-108 CM-103: ${RANGE_IS_S_624.slice(0, 60)}...`, () => {
 describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
   const withoutColumn = (schemaVersion?: string): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
-    for (const note of document['schedule']['commentBoxes'] as Record<string, unknown>[]) delete note['fontSizePx']
-    if (schemaVersion !== undefined) document['schemaVersion'] = schemaVersion
+    for (const note of document['scheduleData']['commentBoxes'] as Record<string, any>[]) delete note['style']['font']['sizePx']
+    if (schemaVersion !== undefined) document['schemaVersionUtc'] = schemaVersion
     return JSON.stringify(document)
   }
 
-  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20']] as const) {
+  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20T00:00:00Z']] as const) {
     it(`a comment box without fontSizePx opens with the column null (${label}), told as neither unread nor clamped`, () => {
       const read = documentFromJson(withoutColumn(version))
       if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-      const note = storedNote(read.document)
-      expect(Object.prototype.hasOwnProperty.call(note, 'fontSizePx'), 'fontSizePx was not added').toBe(true)
-      expect(note['fontSizePx']).toBeNull()
+      // Why: the alpha null column is the S-624 default in the beta box.
+      expect(storedSize(read.document), 'style.font.sizePx was not added').toBe(DEFAULT)
       expect(read.unreadColumns).toEqual([])
       expect(read.clampedCount).toBe(0)
     })
   }
 
   it(`${MISSING_COLUMN_DEFAULT_DIFFERS} -- a note read without the column draws like one holding null, at ${String(DEFAULT)} px even at step L`, () => {
-    const read = documentFromJson(withoutColumn('2026-08-20'))
+    const read = documentFromJson(withoutColumn('2026-08-20T00:00:00Z'))
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     // Why: the watermark carries the second each loop was built (FR-020); two loops built across a second differ (DFC-3467).
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -514,7 +517,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     }
     const large = documentFromJson(withoutColumn())
     if (!large.ok) throw new Error(`refused: ${JSON.stringify(large.faults)}`)
-    const withStepL = { ...large.document, documentSettings: { ...large.document.documentSettings, fontSizeStep: 'L' } } as unknown as Document
+    const withStepL = { ...large.document, documentSettings: { ...large.document.documentSettings, fontSizePreset: 'large' } } as unknown as Document
     expect(drawnNote(stageOf(withStepL).loop).fontSize).toBe(DEFAULT)
   })
 
@@ -522,15 +525,20 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     for (const size of [8, 24, 14, 30, 5]) {
       const read = documentFromJson(JSON.stringify(fixtureDocument({ notes: [{ fontSizePx: size }] })))
       if (!read.ok) throw new Error(`size ${size} refused: ${JSON.stringify(read.faults)}`)
-      expect(storedNote(read.document)['fontSizePx'], `size ${size}`).toBe(size)
+      expect(storedSize(read.document), `size ${size}`).toBe(size)
     }
   })
 })
 
 describe('T-016 PR-50 and FR-006: the Font Size row sits right after the body row in the comment box panel', () => {
   const NOTE = 'c1'
+  // Why: the beta box holds its size at style.font.sizePx; an alpha null is the S-624 default written out.
+  const betaBox = (fontSizePx: number | null): Record<string, unknown> => {
+    const { id: _id, ...beta } = noteRecord({ fontSizePx })
+    return commentBoxOf(NOTE, { ...beta, leaderTarget: { ...(beta['leaderTarget'] as object), taskGroupId: 'g1' } })
+  }
   const panelWith = (fontSizePx: number | null) =>
-    panelOf(documentOf({ tasks: [], commentBoxes: [commentBoxOf(NOTE, { fontSizePx })] }), { kind: 'commentBox', id: NOTE })
+    panelOf(documentOf({ tasks: [], commentBoxes: [betaBox(fontSizePx)] }), { kind: 'commentBox', id: NOTE })
 
   it('PR-50 is a CommentBox row on fontSizePx taking a number', () => {
     const item = itemOf('PR-50')
@@ -575,21 +583,24 @@ describe('T-016 PR-50 and FR-006: the Font Size row sits right after the body ro
   })
 
   it('the row does not appear for another holder: a task group panel has no PR-50', () => {
-    const rows = panelOf(documentOf({ tasks: [], commentBoxes: [commentBoxOf(NOTE, { fontSizePx: null })] }), null, ['g1']).fields.map((one) => one.row)
+    const rows = panelOf(documentOf({ tasks: [], commentBoxes: [betaBox(null)] }), null, ['g1']).fields.map((one) => one.row)
     expect(rows).not.toContain('PR-50')
   })
 
   it('a committed number writes setCommentBoxFontSizePx', () => {
-    const document = documentOf({ tasks: [], commentBoxes: [commentBoxOf(NOTE, { fontSizePx: 14 })] })
+    const document = documentOf({ tasks: [], commentBoxes: [betaBox(14)] })
     const key = { holder: 'commentBox', id: NOTE, column: 'fontSizePx' } as never
-    expect(commandsOf(document, { row: 'PR-50', key, text: '18' })).toEqual([{ kind: 'setCommentBoxFontSizePx', commentBoxId: NOTE, fontSizePx: 18 }])
+    expect(commandsOf(document, { row: 'PR-50', key, text: '18' })).toEqual([
+      { type: 'editCommentBox', commentBoxId: NOTE, set: { style: { font: { sizePx: 18 } } } },
+    ])
   })
 
   it(`${PR_50_EMPTY_IS_NULL} -- an emptied field writes setCommentBoxFontSizePx null, and the field then shows ${String(DEFAULT)} again`, () => {
-    const document = documentOf({ tasks: [], commentBoxes: [commentBoxOf(NOTE, { fontSizePx: 18 })] })
+    const document = documentOf({ tasks: [], commentBoxes: [betaBox(18)] })
     const key = { holder: 'commentBox', id: NOTE, column: 'fontSizePx' } as never
     const emptied = commandsOf(document, { row: 'PR-50', key, text: '' })
-    expect(emptied).toEqual([{ kind: 'setCommentBoxFontSizePx', commentBoxId: NOTE, fontSizePx: null }])
+    // Why: an alpha null went back to the default; the beta clear list of CM-109 does not name /style/font/sizePx.
+    expect(emptied).toEqual([{ type: 'editCommentBox', commentBoxId: NOTE, clear: ['/style/font/sizePx'] }])
     const applied = editAnnotation(document, emptied[0] as Parameters<typeof editAnnotation>[1])
     if (!applied.ok) throw new Error(`refused: ${JSON.stringify(applied.refusals)}`)
     expect(fieldOf(panelOf(applied.document, { kind: 'commentBox', id: NOTE }), 'PR-50').controls[0]!.text).toBe(String(DEFAULT))

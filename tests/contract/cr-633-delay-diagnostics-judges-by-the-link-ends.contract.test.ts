@@ -32,11 +32,9 @@ const F = (month: number, date: number): string => day(month, date, 17)
 
 const after = (uid: number, linkType: number): Loose => ({
   predecessorUid: uid,
-  linkType,
+  type: linkType,
   linkLag: 0,
   lagFormat: 7,
-  carry: {},
-  carryElements: [],
 })
 
 interface Row {
@@ -45,12 +43,18 @@ interface Row {
   readonly tasks: readonly Loose[]
 }
 
+// Why: the beta shape -- a task group id is a UUID (one per row, in row order) and each task names its task group in grs.
 function documentOf(statusDate: string, rows: readonly Row[]): Document {
-  const raw = taskGroupDocument(rows.map((row) => ({ id: row.id, parentId: row.parentId })))
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = rows.flatMap((row) => row.tasks)
-  raw.schedule.taskGroupMembers = rows.flatMap((row) => row.tasks.map((task) => ({ taskUid: task['uid'], taskGroupId: row.id })))
+  const idOf = new Map(rows.map((row, index) => [row.id, `${String(index + 1).padStart(8, '0')}-0000-4000-8000-000000000000`]))
+  const groupIdOf = (id: string): string => idOf.get(id) ?? id
+  const raw = taskGroupDocument(
+    rows.map((row) => ({ id: groupIdOf(row.id), parentId: row.parentId === null ? null : groupIdOf(row.parentId) })),
+  )
+  raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = rows.flatMap((row) =>
+    row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: groupIdOf(row.id) } })),
+  )
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
@@ -60,7 +64,7 @@ const flatOf = (statusDate: string, tasks: readonly Loose[]): Document =>
   documentOf(statusDate, [{ id: 'r0', parentId: null, tasks }])
 
 function diagnose(document: Document): DelayDiagnosticsReport {
-  return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
@@ -85,7 +89,7 @@ const STATUS = F(5, 21)
 const pairOf = (linkType: number, predecessor: Loose, successor: Loose): Document =>
   flatOf(STATUS, [
     taskOf(P, { name: 'Predecessor', start: S(5, 3), finish: F(5, 7), ...predecessor }),
-    taskOf(T, { name: 'Successor', start: S(5, 10), finish: F(5, 14), dependencies: [after(P, linkType)], ...successor }),
+    taskOf(T, { name: 'Successor', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(P, linkType)], ...successor }),
   ])
 const NOT_STARTED: Loose = {}
 const STARTED: Loose = { actualStart: S(5, 3), stop: F(5, 4), percentComplete: 40 }
@@ -157,8 +161,8 @@ describe('CR-633 T-312 VO-3 / T-315 DG-1 / DG-2 -- a predecessor whose missing f
         parentId: null,
         tasks: [
           taskOf(G, { name: 'Group', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
-          taskOf(T, { name: 'Started', start: S(5, 10), finish: F(5, 14), dependencies: [after(P, FS)], ...SUCCESSOR_STARTED }),
-          taskOf(Q, { name: 'Waiting', start: S(5, 10), finish: F(5, 12), dependencies: [after(P, FS)] }),
+          taskOf(T, { name: 'Started', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(P, FS)], ...SUCCESSOR_STARTED }),
+          taskOf(Q, { name: 'Waiting', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)] }),
         ],
       },
       {
@@ -193,7 +197,7 @@ describe('CR-633 T-312 VO-5 / FR-136 -- a milestone whose predecessors are all d
   const make = (milestone: Loose): Document =>
     flatOf(STATUS, [
       taskOf(P, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7), percentComplete: 100 }),
-      taskOf(M, { name: 'Gate', milestone: true, start: S(5, 10), finish: S(5, 10), dependencies: [after(P, FS)], ...milestone }),
+      taskOf(M, { name: 'Gate', milestone: true, start: S(5, 10), finish: S(5, 10), predecessorLinks: [after(P, FS)], ...milestone }),
     ])
 
   it('VO-5 names M and DG-1 paints it (not DG-4)', () => {
@@ -209,7 +213,9 @@ describe('CR-633 T-312 VO-5 / FR-136 -- a milestone whose predecessors are all d
   it('FR-136: the diagnosis does not write M\'s actualFinish', () => {
     const document = make({})
     diagnose(document)
-    expect(document.schedule.tasks.find((one) => one.uid === M)?.actualFinish).toBeNull()
+    const gate = document.scheduleData.tasks?.find((one) => one.uid === M)
+    expect(gate, 'premise: M is in the document').toBeDefined()
+    expect(gate?.actualFinish).toBeUndefined()
   })
 
   it('a milestone with a hand actualFinish has no VO-5 and is not DG-1', () => {
@@ -276,7 +282,7 @@ describe('CR-633 T-313 BD-2 -- which bounds hold a started task', () => {
   it('an FS bound later than actualStart is not used: the successor carries DQ-2 0', () => {
     const report = diagnose(flatOf(F(5, 12), [
       taskOf(P, { name: 'Late', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
-      taskOf(T, { name: 'Early', start: S(5, 10), finish: F(5, 12), dependencies: [after(P, FS)], actualStart: S(5, 10), percentComplete: 20 }),
+      taskOf(T, { name: 'Early', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)], actualStart: S(5, 10), percentComplete: 20 }),
     ]))
     const entry = report.bottlenecks.find((one) => one.uid === T)
     expect(inDays(entry?.inheritedDelayMinutes)).toBe(0)
@@ -287,7 +293,7 @@ describe('CR-633 T-313 BD-2 -- which bounds hold a started task', () => {
   it('an FS bound on or before actualStart is used: the wait of 1 day is the predecessor\'s (DQ-2 1)', () => {
     const report = diagnose(flatOf(F(5, 12), [
       taskOf(P, { name: 'Slow', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 10), percentComplete: 100 }),
-      taskOf(T, { name: 'Waited', start: S(5, 10), finish: F(5, 12), dependencies: [after(P, FS)], actualStart: S(5, 11), percentComplete: 20 }),
+      taskOf(T, { name: 'Waited', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)], actualStart: S(5, 11), percentComplete: 20 }),
     ]))
     expect(report.bottlenecks.find((one) => one.uid === T)?.inheritedDelayMinutes).toBe(MINUTES_PER_WORKING_DAY)
   })
@@ -295,7 +301,7 @@ describe('CR-633 T-313 BD-2 -- which bounds hold a started task', () => {
   it('an FF bound is used however early the successor started: the predecessor pushes 7 days', () => {
     const report = diagnose(flatOf(F(5, 12), [
       taskOf(P, { name: 'Lead', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
-      taskOf(T, { name: 'Trail', start: S(5, 3), finish: F(5, 7), dependencies: [after(P, FF)], actualStart: S(5, 3), percentComplete: 20 }),
+      taskOf(T, { name: 'Trail', start: S(5, 3), finish: F(5, 7), predecessorLinks: [after(P, FF)], actualStart: S(5, 3), percentComplete: 20 }),
     ]))
     expect(report.bottlenecks.find((one) => one.uid === P)?.pushOutMinutes).toBe(7 * MINUTES_PER_WORKING_DAY)
   })

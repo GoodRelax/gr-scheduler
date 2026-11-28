@@ -12,13 +12,13 @@ import {
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type {
-  Calendar,
-  Schedule,
-  Task,
-  TaskGroup,
-  TaskGroupMember,
-  TaskVisual,
+import {
+  blankTaskStyle,
+  type Calendar,
+  type ScheduleData,
+  type Task,
+  type TaskGroup,
+  type TaskStyle,
 } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -143,116 +143,66 @@ const EVERY_DAY_WORKED = {
   uid: 1,
   name: 'every day worked',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
   weekDays: [1, 2, 3, 4, 5, 6, 7].map((oneNode) => ({
-    ordinal: oneNode,
     dayType: oneNode,
     dayWorking: true,
-    carry: {},
-    carryElements: [],
   })),
-  exceptions: [],
 } as unknown as Calendar
 
+// Why: the beta Task (CR-851) leaves an absent value out; scheduleOf hands it grs (its style and its task group).
 const task = (over: Partial<Task> & { readonly uid: number }): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: null,
-    name: null,
-    start: null,
-    finish: null,
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...over,
   }) as unknown as Task
 
 const taskGroup = (id: string, order: number): TaskGroup =>
   ({
     id,
-    parentId: null,
     name: id,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
+    siblingIndex: order,
+    style: { color: { type: 'theme' } },
   }) as unknown as TaskGroup
 
-const taskVisual = (taskUid: number, shapeKind: string): TaskVisual =>
-  ({
-    taskUid,
-    shapeKind,
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-    ...(shapeKind === 'milestone' ? { milestoneGlyph: 'diamond' } : {}),
-  }) as unknown as TaskVisual
+// Why: beta folds the alpha TaskVisual into the Task's grs.style (CR-851): a milestone draws the diamond, any other
+// shape the rectangle, at the theme fill and line.
+interface TaskVisual {
+  readonly taskUid: number
+  readonly style: TaskStyle
+}
+
+const taskVisual = (taskUid: number, shapeKind: 'rectangle' | 'milestone'): TaskVisual => ({
+  taskUid,
+  style: blankTaskStyle(shapeKind === 'milestone'),
+})
 
 // Summary: scheduleOf draws tasks[i] on task group taskGroupIds[i], and the task groups come out sorted.
 const scheduleOf = (
   tasks: readonly Task[],
   taskGroupIds: readonly string[],
   visuals: readonly TaskVisual[],
-): Schedule => {
+): ScheduleData => {
   const ids = [...new Set(taskGroupIds)].sort()
+  // Why: beta (CR-851) names the task group and holds the style on the Task itself (grs), and leaves empty lists out;
+  // the theme hue is a document setting now (S-73), so the default stands.
   return {
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    sourceFormat: 'grs',
+    mspdiImportCount: 0,
+    highestIssuedUid: 1000,
     project: {
-      id: null,
-      name: null,
-      title: null,
-      subject: null,
-      category: null,
-      company: null,
-      manager: null,
-      author: null,
-      creationDate: null,
-      revision: null,
       startDate: '2026-03-01T00:00:00',
-      statusDate: null,
-      minutesPerDay: null,
-      minutesPerWeek: null,
-      daysPerMonth: null,
-      weekStartDay: null,
       calendarUid: EVERY_DAY_WORKED.uid,
-      defaultStartTime: null,
-      defaultFinishTime: null,
-      themeHue: 214,
-      uidHighWaterMark: 1000,
-      importSequence: 0,
-      carry: {},
-      carryElements: [],
     },
     calendars: [EVERY_DAY_WORKED],
-    tasks,
-    resources: [],
-    assignments: [],
+    tasks: tasks.map((one, i) => ({
+      ...one,
+      grs: {
+        style: visuals.find((visual) => visual.taskUid === one.uid)?.style ?? blankTaskStyle(one.milestone === true),
+        taskGroupId: taskGroupIds[i] ?? ids[0] ?? 'g1',
+      },
+    })),
     taskGroups: ids.map((id, i) => taskGroup(id, i)),
-    taskGroupMembers: tasks.map((one, i) => ({
-      taskUid: one.uid,
-      taskGroupId: taskGroupIds[i] ?? ids[0] ?? 'g1',
-    })) as unknown as readonly TaskGroupMember[],
-    taskVisuals: visuals,
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  } as unknown as Schedule
+  } as unknown as ScheduleData
 }
 
 // Spec: BO-1
@@ -294,16 +244,24 @@ interface Drawn {
 }
 
 // Spec: T-068, PI-19
-const draw = (schedule: Schedule, zoomX: number): Drawn => {
-  // Why: scrollDate (S-77) pins the left edge of the Task Group Area, so the two documents a case
-  // compares are drawn on the same axis.
+const draw = (schedule: ScheduleData, zoomX: number): Drawn => {
+  // Why: scrollPosition (S-77) pins the left edge of the Task Group Area, so the two documents a case
+  // compares are drawn on the same axis; beta pins a day only beside a top task group (JDG-3705).
+  // Why: beta dayWidthPx is the stored day width the display ratio S-234 multiplies (CR-851), so the
+  // stored value is the drawn width dayWidthAt asks for over that ratio.
   const settings = settingsOf({
-    zoomX,
-    zoomY: 1 / DEFAULT_DISPLAY_RATIO,
-    scrollDate: day(1),
-    stackDirection: 'down',
-    displayScale: DEFAULT_DISPLAY_SCALE,
-    isProgressMarkerVisible: true, // Spec: S-63
+    dayWidthPx: dayWidthAt(zoomX) / DEFAULT_DISPLAY_SCALE,
+    'verticalZoom.ratio': 1 / DEFAULT_DISPLAY_RATIO,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: [...(schedule.taskGroups ?? [])].sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))[0]?.id ?? 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+    'scheduleCanvasElements.isProgressStatusMarkVisible': true, // Spec: S-63
   })
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
@@ -324,7 +282,7 @@ const geometryOf = (drawn: Drawn, uid: number) => {
   return found
 }
 
-const notStartedSchedule = (): Schedule =>
+const notStartedSchedule = (): ScheduleData =>
   scheduleOf(
     [
       task({ uid: UNDER_TEST, start: day(5), finish: day(15) }),
@@ -335,7 +293,7 @@ const notStartedSchedule = (): Schedule =>
   )
 
 // Summary: startedSchedule is notStartedSchedule with the actual GA-5 would place, and nothing else changed.
-const startedSchedule = (): Schedule =>
+const startedSchedule = (): ScheduleData =>
   scheduleOf(
     [
       task({
@@ -355,7 +313,7 @@ const startedSchedule = (): Schedule =>
 // Spec: GA-1
 // Why: the rectangle beside the milestone is the ruler: its left edge is where the milestone's
 // day column begins, and nothing else hands a milestone's day a pixel.
-const milestoneSchedule = (): Schedule =>
+const milestoneSchedule = (): ScheduleData =>
   scheduleOf(
     [
       task({ uid: UNDER_TEST, start: day(5), finish: day(5), milestone: true }),
@@ -365,7 +323,7 @@ const milestoneSchedule = (): Schedule =>
     [taskVisual(UNDER_TEST, 'milestone'), taskVisual(2, 'rectangle')],
   )
 
-const startedMilestoneSchedule = (): Schedule =>
+const startedMilestoneSchedule = (): ScheduleData =>
   scheduleOf(
     [
       task({
@@ -1003,12 +961,12 @@ interface TwoPictures {
   readonly ratio: number
 }
 
-const shellPictures = (schedule: Schedule): TwoPictures => {
+const shellPictures = (schedule: ScheduleData): TwoPictures => {
   const base = structuredClone(startupTemplate) as unknown as Document
-  const settings = settingsOf({ stackDirection: 'down', isProgressMarkerVisible: true })
+  const settings = settingsOf({ taskPlacementDirection: 'topToBottom', 'scheduleCanvasElements.isProgressStatusMarkVisible': true })
   const document = {
     ...base,
-    schedule,
+    scheduleData: schedule,
     documentSettings: settings,
   } as unknown as Document
   const painted: string[] = []
@@ -1045,14 +1003,14 @@ const taskGeometryOf = (pictures: TwoPictures, uid: number) => {
 }
 
 // Spec: DM-1, FR-017, FR-055
-const dayWidthOf = (pictures: TwoPictures, schedule: Schedule, one: number, other: number): number => {
+const dayWidthOf = (pictures: TwoPictures, schedule: ScheduleData, one: number, other: number): number => {
   const gr9At = (uid: number): number => {
     const found = taskGeometryOf(pictures, uid).dummies.find((dummy) => dummy.grab === 'GA-5')
     if (found === undefined) throw new Error(`Task ${uid} has no GA-5`)
     return found.at.x
   }
   const startDayOf = (uid: number): number => {
-    const start = schedule.tasks.find((task) => task.uid === uid)?.start ?? null
+    const start = (schedule.tasks ?? []).find((task) => task.uid === uid)?.start ?? null
     if (start === null) throw new Error(`Task ${uid} has no plan start`)
     return Date.parse(`${start.slice(0, 10)}T00:00:00Z`) / 86_400_000
   }

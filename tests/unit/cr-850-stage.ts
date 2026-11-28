@@ -13,6 +13,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
 import { dualCursorReadoutOf, guideCursorLabelOf } from '../../src/adapter/screen-renderer/tooltips'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   PropertiesPanel,
   PropertyField,
@@ -21,8 +22,12 @@ import type {
   ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { instantOf, type Task } from '../../src/entity/document-model/schedule/schedule'
+import {
+  dayWidthPxOf,
+  SETTINGS_DEFAULTS,
+  type DocumentSettings,
+} from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, instantOf, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -31,6 +36,8 @@ import {
   regionsFromScreen,
   type ScreenEnvironment,
   type ScreenRect,
+  drawnSettingsOf,
+  rulerFontSizePxOf,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import {
@@ -77,10 +84,15 @@ export const DEFAULT_FINISH_TIME = ((): string => {
   return found[0]
 })()
 
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+// Why: the ruler font is derived from the font size preset now (JDG-3294): the drawn value at the defaults.
+const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf({}))
 
-// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels.
-export const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
+// Why: the scene keeps the zoom factor (zoomX = dayWidthPx / its default); the beta document stores the day width.
+const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
+
+// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = dayWidthPx * ratio (JDG-3292),
+// so the ratio cancels.
+export const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_8 * DAY_WIDTH_AT_ZOOM_ONE)
 
 export const TASK_GROUP_A = '85000000-0000-4000-8000-00000000000a'
 export const TASK_GROUP_B = '85000000-0000-4000-8000-00000000000b'
@@ -128,81 +140,66 @@ export const TIME_HIDDEN: Scene = { ...DAY_TIER_SHOWN, isTimeOfDayVisible: false
 
 export function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const scheduleData = template['scheduleData'] as Record<string, unknown>
+  const { statusDate: _templateStatusDate, ...project } = scheduleData['project'] as Record<string, unknown>
   const source = {
     uid: SOURCE,
-    parentTaskUid: null,
-    wbsOrder: 1,
     name: 'Source',
     start: scene.start,
     finish: scene.finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: 0,
+    grs: { style: blankTaskStyle(false), taskGroupId: TASK_GROUP_A },
   }
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: {
-        ...(schedule['project'] as Record<string, unknown>),
-        startDate: '2026-10-12T08:00:00',
-        statusDate: scene.statusDate,
-        defaultStartTime: null,
-        defaultFinishTime: null,
-        uidHighWaterMark: 100,
-      },
-      calendars: schedule['calendars'],
-      tasks: [source],
-      resources: [],
-      assignments: [],
-      taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
-        id,
-        parentId: null,
-        name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [{ taskUid: SOURCE, taskGroupId: TASK_GROUP_A }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
       isTimeOfDayVisible: scene.isTimeOfDayVisible,
-      // Why: the progress marker (GA-18) of an unstarted task would sit on the bar.
-      isProgressMarkerVisible: false,
-      zoomX: scene.zoomX,
-      scrollDate: scene.scrollDate,
-      scrollDateFraction: scene.scrollDateFraction,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: scene.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: scene.scrollDate,
+        leftEdgeDayOffsetPercent: scene.scrollDateFraction * 100,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      scheduleCanvasElements: {
+        ...((template['documentSettings'] as Record<string, unknown>)['scheduleCanvasElements'] as Record<string, unknown>),
+        // Why: the progress marker (GA-18) of an unstarted task would sit on the bar.
+        isProgressStatusMarkVisible: false,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: scheduleData['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: {
+        ...project,
+        startDate: '2026-10-12T08:00:00',
+        ...(scene.statusDate === null ? {} : { statusDate: scene.statusDate }),
+      },
+      calendars: scheduleData['calendars'],
+      tasks: [source],
+      taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
+        id,
+        name: `task group ${order}`,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
+      })),
+    },
   } as unknown as Document
 }
 
 export const settingsOf = (scene: Scene): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, zoomX: scene.zoomX }) as unknown as DocumentSettings
+  ({
+    ...SETTINGS_DEFAULTS,
+    isTimeOfDayVisible: scene.isTimeOfDayVisible,
+    dayWidthPx: scene.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
+  }) as unknown as DocumentSettings
 
 // Why: the frame loop and the session read the wall clock for today; it is pinned to a day of the scenes.
 export function pinClock(): void {
@@ -261,7 +258,7 @@ export function stage(scene: Scene): Stage {
       send(pointer('up', { x: 600, y: 20 }))
       aimed = null
     },
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
@@ -329,7 +326,7 @@ export const taskOf = (built: Stage, uid: number = SOURCE): Task => {
 }
 
 export const statusDateOf = (built: Stage): string | null =>
-  built.loop.document().schedule.project.statusDate as unknown as string | null
+  built.loop.document().scheduleData.project?.statusDate ?? null
 
 // Why: GA-2 is pressed on the right edge itself, so the pressed point and the grabbed end are the same x.
 export function planFinishGrab(built: Stage): Point {
@@ -385,7 +382,7 @@ export function settingsPanel(document: Document): PropertiesPanel {
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: document.schedule.project.themeHue,
+    themeHue: themeHueDegreesOf(document.documentSettings ?? {}),
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     propertiesShowing: 'documentSettings',
@@ -394,7 +391,7 @@ export function settingsPanel(document: Document): PropertiesPanel {
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   } as unknown as ScreenViewReadings
-  const panel = propertiesPanelFromSelection(document.schedule, document.documentSettings, emptySelection(), session, readings)
+  const panel = propertiesPanelFromSelection(document.scheduleData, document.documentSettings ?? {}, emptySelection(), session, readings)
   if (panel === null || panel.showing !== 'documentSettings') throw new Error('premise: the document settings panel is drawn')
   return panel
 }
@@ -435,7 +432,7 @@ export function cursorScene(scene: Scene) {
   const document = fixtureDocument(scene)
   const settings = document.documentSettings as DocumentSettings
   const regions = regionsFromScreen(CURSOR_SCREEN, settings)
-  const layout = layoutFromSchedule(document.schedule, settings, regions)
+  const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const axis = timeAxisOf(settings, regions)
   const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2
   const pointAt = (text: string): Point => ({ x: xOfInstant(axis, instantOf(text) as number), y: middleY })

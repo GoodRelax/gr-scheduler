@@ -25,64 +25,54 @@ const SJ_8_STILL_OPENS = 'もし飛ぶ先のタスクグループを画面に出
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Loose & { readonly schedule: Loose; readonly documentSettings: Loose }
-const templateTasks = TEMPLATE.schedule['tasks'] as readonly Loose[]
-const templateGroups = TEMPLATE.schedule['taskGroups'] as readonly Loose[]
+) as Loose & { readonly scheduleData: Loose; readonly documentSettings: Loose }
+const templateTasks = TEMPLATE.scheduleData['tasks'] as readonly Loose[]
+const templateGroups = TEMPLATE.scheduleData['taskGroups'] as readonly Loose[]
 
 const TASK_GROUP_A = 'task-group-a'
 const TASK_GROUP_B = 'task-group-b'
 const TARGET_UID = 301
 
-// Why: the view starts on task group B with both fractions off zero, so any write that moves the task group anchor shows.
-const START_SCROLL = { scrollDate: '2026-03-02', scrollTaskGroupId: TASK_GROUP_B, scrollDateFraction: 0.25, scrollTaskGroupFraction: 0.5 }
+// Why: the view starts on task group B with both offsets off zero, so any write that moves the task group anchor shows.
+const START_SCROLL = {
+  type: 'fixed',
+  leftEdgeDay: '2026-03-02',
+  leftEdgeDayOffsetPercent: 25,
+  topEdgeTaskGroupId: TASK_GROUP_B,
+  topEdgeTaskGroupOffsetPercent: 50,
+} as const
 
 function documentWithPinned(pinned: readonly string[]): Document {
+  const { parentTaskUid: _parent, actualStart: _start, stop: _stop, actualFinish: _finish, resume: _resume,
+    resumeValid: _valid, percentComplete: _percent, predecessorLinks: _links, grs, ...kept } = templateTasks[0] as Loose
   const task: Loose = {
-    ...(templateTasks[0] as Loose),
+    ...kept,
     uid: TARGET_UID,
-    parentTaskUid: null,
-    wbsOrder: 1,
+    siblingIndex: 0,
     name: 'target',
     start: '2026-05-01T00:00:00',
     finish: '2026-05-01T00:00:00',
     milestone: false,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    dependencies: [],
+    grs: { ...(grs as Loose), taskGroupId: TASK_GROUP_A },
   }
-  const groups = [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
-    ...(templateGroups[0] as Loose),
-    id,
-    parentId: null,
-    order,
-    name: id,
-    derivedFromTaskUid: null,
-    treeState: 'expanded',
-  }))
-  const schedule = {
-    ...TEMPLATE.schedule,
+  const groups = [TASK_GROUP_A, TASK_GROUP_B].map((id, siblingIndex) => {
+    const { parentTaskGroupId: _parentGroup, representativeTaskUid: _representative, ...group } = templateGroups[0] as Loose
+    // Why: shown, so no reveal is left to write and only the band decides whether the task group is drawn (SJ-8).
+    return { ...group, id, siblingIndex, name: id, showMode: 'shown' }
+  })
+  const { resources: _resources, assignments: _assignments, commentBoxes: _comments, highlightBoxes: _highlights,
+    baselineTasks: _baselines, ...scheduleKept } = TEMPLATE.scheduleData
+  const scheduleData = {
+    ...scheduleKept,
     tasks: [task],
     taskGroups: groups,
-    taskGroupMembers: [{ taskUid: TARGET_UID, taskGroupId: TASK_GROUP_A }],
-    commentBoxes: [],
-    resources: [],
-    assignments: [],
-    taskVisuals: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
   }
   const documentSettings = {
     ...TEMPLATE.documentSettings,
-    ...START_SCROLL,
-    levelZeroTreeState: 'auto',
+    scrollPosition: START_SCROLL,
     pinnedTaskGroupIds: pinned,
   }
-  return { ...TEMPLATE, schedule, documentSettings } as unknown as Document
+  return { ...TEMPLATE, scheduleData, documentSettings } as unknown as Document
 }
 
 const TO_TASK: SearchJumpTarget = { kind: 'task', taskUid: TARGET_UID }
@@ -126,9 +116,13 @@ describe(`T-332 SJ-7 -- ${SJ_7_PINNED_DRAWN} ${SJ_7_ROOM_IRRELEVANT}`, () => {
     const plan = searchJumpWrites(documentWithPinned([TASK_GROUP_A]), TO_TASK, hasRoom, PINNED_BAND_DRAWS_A)
     expect(scrollOf(plan), 'SJ-6 still moves the view across, so a scroll is written').not.toBeNull()
     expect(scrollOf(plan)).toMatchObject({
-      kind: 'setScrollPosition',
-      scrollTaskGroupId: START_SCROLL.scrollTaskGroupId,
-      scrollTaskGroupFraction: START_SCROLL.scrollTaskGroupFraction,
+      type: 'editDocumentSettings',
+      set: {
+        scrollPosition: {
+          topEdgeTaskGroupId: START_SCROLL.topEdgeTaskGroupId,
+          topEdgeTaskGroupOffsetPercent: START_SCROLL.topEdgeTaskGroupOffsetPercent,
+        },
+      },
     })
   })
 
@@ -152,8 +146,8 @@ describe(`T-332 SJ-8 -- ${SJ_8_NOT_DRAWN}`, () => {
   it(`a pinned task group the band does not draw still gets nothing but the writes of SJ-2 (${SJ_8_STILL_OPENS})`, () => {
     const plan = searchJumpWrites(documentWithPinned([TASK_GROUP_A]), TO_TASK, false, PINNED_BAND_DRAWS_NOTHING)
     expect(plan.scrollWrite).toBeNull()
-    for (const write of plan.treeStateWrites as unknown as readonly Loose[]) {
-      expect(['setTaskGroupShowMode', 'setLevelZeroTreeState']).toContain(write['kind'])
+    for (const write of plan.showModeWrites as unknown as readonly Loose[]) {
+      expect(['setTaskGroupShowMode']).toContain(write['type'])
     }
   })
 
