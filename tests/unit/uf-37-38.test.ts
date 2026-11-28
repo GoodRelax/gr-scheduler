@@ -390,16 +390,24 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     expect(readers).toEqual(['documentFromEmbeddedHtml'])
   })
 
-  it('writes table T-052 whole -- one case walks all six root keys, the address first (FR-024, DR-4)', async () => {
+  // Why: beta writes what is present and leaves an absent key and an empty list out (JDG-3309, converter R1), so
+  // the root written is the document's own present keys, the address first (verdict uf-37-38).
+  it('writes the root whole -- every present root key and no other, the address first (FR-024, DR-4)', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
-    expect(Object.keys(payload).sort()).toEqual([...T_052_ROOT].sort())
-    for (const key of T_052_ROOT) expect(payload, key).toHaveProperty(key)
+    const present = Object.keys(JSON.parse(jsonFromDocument(SMALL)) as Root)
+    expect(Object.keys(payload).sort()).toEqual([...present].sort())
+    expect(Object.keys(payload)[0], 'the address first').toBe('$schema')
+    for (const key of ['schemaVersionUtc', 'scheduleData', 'documentSettings', 'documentStamp']) expect(payload, key).toHaveProperty(key)
   })
 
-  it('writes the twelve DR-2 keys of the schedule-data group', async () => {
+  // Why: the same rule inside scheduleData: every present group key is written, and no empty list is (JDG-3309).
+  it('writes every present key of the schedule-data group, and no empty list', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
     const schedule = payload['scheduleData'] as Group
-    expect(Object.keys(schedule).sort()).toEqual([...T_052_DR2].sort())
+    const held = SMALL.scheduleData as unknown as Group
+    const present = Object.keys(held).filter((key) => held[key] !== undefined && !(Array.isArray(held[key]) && (held[key] as unknown[]).length === 0))
+    expect(Object.keys(schedule).sort()).toEqual(present.sort())
+    expect(Object.keys(schedule).filter((key) => Array.isArray(schedule[key]) && (schedule[key] as unknown[]).length === 0)).toEqual([])
   })
 
   it('embeds a payload the generated GRS JSON schema accepts', async () => {
@@ -416,16 +424,14 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     expect(payload).toEqual(JSON.parse(jsonFromDocument(SMALL)))
   })
 
-  it('keeps a null column key and all, and every presentation value (FR-024)', async () => {
+  // Why: beta writes no null (JDG-3309): every present project column is kept as it is, and none is written null.
+  it('keeps every present column as it is, writes no null, and every presentation value (FR-024)', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
     const project = (payload['scheduleData'] as Group)['project'] as Group
     const templateProject = templateSchedule['project'] as Group
-    const nullColumns = Object.keys(templateProject).filter((key) => templateProject[key] === null)
-    expect(nullColumns.length, 'the template carries a null column').toBeGreaterThan(0)
-    for (const key of nullColumns) {
-      expect(Object.hasOwn(project, key), `${key} keeps its key`).toBe(true)
-      expect(project[key], `${key} keeps its null`).toBeNull()
-    }
+    expect(Object.keys(templateProject).length, 'the template carries project columns').toBeGreaterThan(0)
+    for (const key of Object.keys(templateProject)) expect(project[key], `${key} keeps its value`).toEqual(templateProject[key])
+    expect(Object.keys(project).filter((key) => project[key] === null), 'a column written null').toEqual([])
     const settings = payload['documentSettings'] as Group
     expect(Object.keys(settings).sort()).toEqual(
       Object.keys(TEMPLATE['documentSettings'] as Group).sort(),
@@ -818,7 +824,7 @@ describe('the round trip -- write the file, read the document back out of it', (
     expect(read.ok).toBe(true)
     if (!read.ok) return
     expect(read.document).toEqual(document)
-    expect(read.document.scheduleData.project.name).toBe(name)
+    expect(read.document.scheduleData.project?.name).toBe(name)
   })
 
   it('settles after one turn -- exporting the document it read back gives the same file', async () => {

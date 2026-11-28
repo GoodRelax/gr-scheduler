@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { mcpToolList } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
-import { englishLinesOf, englishOf, keyMeaningEnglish, manuscriptMember } from './cr-796-manuscript-english'
+import { englishLinesOf, englishOf, keyMeaningEnglish, manuscriptCommands, manuscriptMember } from './cr-796-manuscript-english'
 import { printedMembers, type PrintedArgument, type PrintedMember } from './cr-765-printed-tables'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -47,6 +47,21 @@ const NUMBER_LIST = 'readonly number[]'
 const STRING_LIST = 'readonly string[]'
 const STRING_CHOICES = /^'[^']+'( \| '[^']+')+$/
 
+// Spec: AM-33, PN-12
+// Why: a named string-union type is printed as the string enum of its values, the type the schema gives it (seat
+// ruling on cr-765, fix-7); its values are the tableWindow value of editTableWindow in table T-108.
+const enumValueOf = (command: string, value: string): readonly string[] => {
+  const row = manuscriptCommands().find((one) => one.name === command) as
+    | { readonly values?: readonly { readonly name: string; readonly type?: string; readonly values?: readonly string[] }[] }
+    | undefined
+  const found = row?.values?.find((one) => one.name === value && one.type === 'enum')?.values
+  if (found === undefined) throw new Error(`premise: T-108 ${command} holds the enum value ${value}`)
+  return found
+}
+const NAMED_STRING_UNIONS: Readonly<Record<string, () => readonly string[]>> = {
+  TableWindowName: () => enumValueOf('editTableWindow', 'tableWindow'),
+}
+
 // Spec: AG-12
 // Why: the description of a key is the English (en) of the meaning in the manuscript; the printed table stays Japanese.
 const schemaOf = (member: PrintedMember, argument: PrintedArgument): Schema => {
@@ -64,6 +79,8 @@ const schemaOf = (member: PrintedMember, argument: PrintedArgument): Schema => {
   if (STRING_CHOICES.test(argument.typeText)) {
     return { type: 'string', enum: argument.typeText.split(' | ').map((one) => one.slice(1, -1)), description }
   }
+  const named = NAMED_STRING_UNIONS[argument.typeText]
+  if (named !== undefined) return { type: 'string', enum: [...named()], description }
   return { type: 'object', description }
 }
 

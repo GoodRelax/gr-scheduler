@@ -214,9 +214,8 @@ interface SceneSpec {
   readonly screenHeight?: number
 }
 
-// Why: CR-851 -- the beta box of the alpha box of nulls (MAPPING.md): theme colors, opacity 100, line 1, text 10,
-// a free point at the band's middle (50 percent), no body offset. An alpha box with no date has no beta form
-// (freePoint requires dateTime); the undated box leaves dateTime out.
+// Why: CR-851 -- the beta box of the alpha box of nulls (MAPPING.md): theme colors, opacity 100, line 1, text 10, a free
+// point at the band's middle (50 percent), no body offset; an undated box leaves dateTime out (freePoint requires it).
 const commentBoxOf = (id: string, taskGroupId: string, anchorDate: string | null): Loose => ({
   id,
   text: id,
@@ -858,21 +857,27 @@ const shellDocument = (
 
 const dayText = (offset: number): string => new Date(Date.UTC(2026, 3, 1) + offset * 86400000).toISOString().slice(0, 10)
 
-// Why: task N (1..20) is in group N, one every 4 days; a folded parent with 8 children stands between group 5 and group 6.
-const SHELL_LONG = (settings: Loose = {}): Document => {
+// Why: task N (1..22) is in group N, one every 4 days; a folded parent with 8 children stands after group `parentAfter`
+// (5 unless a case moves it).
+const SHELL_LONG = (settings: Loose = {}, parentAfter = 5): Document => {
   const groups: ShellGroup[] = [
-    ...GROUP_UUIDS.slice(0, 5).map((id): ShellGroup => ({ id, parentId: null })),
+    ...GROUP_UUIDS.slice(0, parentAfter).map((id): ShellGroup => ({ id, parentId: null })),
     { id: PARENT_UUID, parentId: null },
     ...Array.from({ length: 8 }, (_, at): ShellGroup => ({ id: CHILD_UUID(at), parentId: PARENT_UUID, showMode: 'hiddenUntilZoomIn' })),
-    ...GROUP_UUIDS.slice(5, 22).map((id): ShellGroup => ({ id, parentId: null })),
+    ...GROUP_UUIDS.slice(parentAfter, 22).map((id): ShellGroup => ({ id, parentId: null })),
   ]
+  const taskOf = (id: string, at: number) => [shellTask(at + 1, dayText(at * 4), dayText(at * 4 + 3)), id] as const
   const tasks: (readonly [Loose, string])[] = [
-    ...GROUP_UUIDS.slice(0, 5).map((id, at) => [shellTask(at + 1, dayText(at * 4), dayText(at * 4 + 3)), id] as const),
+    ...GROUP_UUIDS.slice(0, parentAfter).map((id, at) => taskOf(id, at)),
     [shellTask(50, dayText(60), dayText(64)), CHILD_UUID(5)] as const,
-    ...GROUP_UUIDS.slice(5, 22).map((id, at) => [shellTask(at + 6, dayText((at + 5) * 4), dayText((at + 5) * 4 + 3)), id] as const),
+    ...GROUP_UUIDS.slice(parentAfter, 22).map((id, at) => taskOf(id, at + parentAfter)),
   ]
   return shellDocument(groups, tasks, settings)
 }
+
+// Why: the SJ-2 reveal shows only the target's task group and its ancestors (the show-mode machine), so with the parent
+// after group 5 the target sits too high to come S-554 down and SJ-5 stops at the first group; after group 15 it can.
+const PARENT_LOW = 15
 
 interface Shell {
   readonly loop: FrameLoop
@@ -970,7 +975,7 @@ describe(`AM-16 focusTask -- ${SJ_9_STEPS}`, () => {
   })
 
   it(`${SJ_5_AFTER_REVEAL}: a task under a folded task group is revealed first and then put S-554 down`, () => {
-    const shell = shellOf(SHELL_LONG())
+    const shell = shellOf(SHELL_LONG({}, PARENT_LOW))
     expect(shell.placements().some((one) => one.taskUid === 50), 'premise: the folded task is not drawn').toBe(false)
     expect(focus(shell, 50).isAccepted).toBe(true)
     const middle = shellMiddle(shell, 50)

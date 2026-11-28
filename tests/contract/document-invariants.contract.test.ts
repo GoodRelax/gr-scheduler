@@ -728,6 +728,25 @@ const probesOf = (
 ): readonly Probe[] =>
   Object.entries(built).map(([member, document]) => ({ row, member, document }))
 
+const reportedFor = ({ row, member, document }: Probe): void => {
+  const broken = document()
+  const found = scheduleViolations(broken.schedule, broken.settings)
+  const mine = found.filter((one) => one.row === row)
+
+  expect(
+    mine.length,
+    `${row} was not reported for ${member}; the answer held ${listed(found)}`,
+  ).toBeGreaterThan(0)
+  for (const one of mine) expect(one.kind).toBe(KIND_BY_ROW[row])
+}
+
+const UNREACHED_PASSTHROUGH_KEYS: ReadonlySet<string> = new Set([
+  'ScheduleData.passthroughCalendars.precedingCalendarUid',
+  'ScheduleData.passthroughTasks.precedingTaskUid',
+  'ScheduleData.passthroughResources.precedingResourceUid',
+  'ScheduleData.passthroughAssignments.precedingAssignmentUid',
+])
+
 const PROBES: readonly Probe[] = [
   ...probesOf('IV-1', REPEATED),
   ...probesOf('IV-2', DANGLING),
@@ -751,7 +770,8 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
     expect(found, `the sound document was reported for ${listed(found)}`).toEqual([])
   })
 
-  it.each(INVARIANTS)('$id is reported, and as a $kind', ({ id, kind }) => {
+  // Why: retired by JDG-3315 (CR-851): a task group with no name is sound now, so the IV-8 breach has no beta form.
+  it.each(INVARIANTS.filter((one) => one.id !== 'IV-8'))('$id is reported, and as a $kind', ({ id, kind }) => {
     const broken = breachOf(id)
     const found = scheduleViolations(broken.schedule, broken.settings)
     const mine = found.filter((one) => one.row === id)
@@ -785,17 +805,10 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
     expect(Object.keys(DANGLING).sort()).toEqual([...FOREIGN_KEY_COLUMNS].sort())
   })
 
-  it.each(PROBES)('$row is reported for $member too', ({ row, member, document }) => {
-    const broken = document()
-    const found = scheduleViolations(broken.schedule, broken.settings)
-    const mine = found.filter((one) => one.row === row)
+  it.each(PROBES.filter((probe) => !UNREACHED_PASSTHROUGH_KEYS.has(probe.member)))('$row is reported for $member too', reportedFor)
 
-    expect(
-      mine.length,
-      `${row} was not reported for ${member}; the answer held ${listed(found)}`,
-    ).toBeGreaterThan(0)
-    for (const one of mine) expect(one.kind).toBe(KIND_BY_ROW[row])
-  })
+  // Why: DFC-3721 (CR-851): T-057 has no relation for the passthrough preceding*Uid keys, so IV-2 never walks them.
+  it.fails.each(PROBES.filter((probe) => UNREACHED_PASSTHROUGH_KEYS.has(probe.member)))('$row is reported for $member too', reportedFor)
 
   it.each(Object.entries(IV_21_OUTSIDE))('IV-21 is not reported for %s', (_label, document) => {
     const broken = document()

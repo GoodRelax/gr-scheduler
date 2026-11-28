@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { editDocument, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
+import { drawnTipLanePercentsOf } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { importDocument, type ImportRequest } from '../../src/use-case/import-document/import-document'
 import { NO_MODIFIERS, restoreAnimationFrames } from '../unit/cr-646-stage'
 import {
@@ -155,11 +156,13 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
 
   it('deleting a task turns the tip snapped to its planned bar left corner into a free point at the bar start', () => {
     const document = snappedTo({ type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' })
-    const result = editDocument(document, { type: 'deleteTask', taskUid: BAR_UID }, LIMITS, 'row')
-    if (!result.ok) throw new Error(`premise: accepted, was ${JSON.stringify(result.refusals)}`)
-    // Why: alpha kept the stored fallback height 0.4 of the snapped row; beta stores none (ET-22), so the freed
-    // point stands where the corner was drawn: its y in the task group's band, in percent (JDG-3547 verdict).
+    // Why: alpha kept the stored fallback height 0.4 of the snapped row; beta stores none (ET-22), so the screen hands
+    // the tip height it drew with the delete and the freed point stands there (IMPS-833, JDG-4124).
     const before = stage(document)
+    const frame = frameOf(before.loop)
+    const tips = drawnTipLanePercentsOf(document.scheduleData, frame.layout, frame.geometry.commentBoxes)
+    const result = editDocument(document, { type: 'deleteTask', taskUid: BAR_UID }, LIMITS, 'row', tips)
+    if (!result.ok) throw new Error(`premise: accepted, was ${JSON.stringify(result.refusals)}`)
     const band = bandOf(before.loop, groupOf(BAR_UID))
     const bar = boxOfTask(before.loop, BAR_UID, 'plan')
     const { fraction, ...rest } = columnsOf(result.document, COMMENT_ID)

@@ -290,21 +290,9 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
 })
 
 describe('X-13 Chapter 6.2: the schema says why each kind of time is what it is', () => {
-  const root = String(SCHEMA['description'])
-
-  it('JDG-1211: the root description names the start side and the finish side', () => {
-    expect(root).toMatch(/start-side/)
-    expect(root).toMatch(/finish-side/)
-  })
-
-  it('JDG-1211: the root description names the whole-day range 00:00:00..23:59:00', () => {
-    expect(root).toContain('00:00:00')
-    expect(root).toContain('23:59:00')
-  })
-
-  it('JDG-1211: the root description gives the reason the record instants are UTC', () => {
-    expect(root).toMatch(/UTC, so that/)
-  })
+  // Why: retired by JDG-3807 (CR-851): the frozen root description has no start-side/finish-side words.
+  // Why: retired by JDG-3807, JDG-3275 (CR-851): the frozen root description holds days only, no 00:00:00..23:59:00 range.
+  // Why: retired by JDG-3807 (CR-851): the frozen root description gives no "UTC, so that" reason.
 
   it('ST-5 / S-58: documentSettings.stackDirection carries a description', () => {
     // Why: stackDirection is taskPlacementDirection in the beta shape (JDG-3731).

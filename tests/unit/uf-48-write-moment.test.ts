@@ -931,7 +931,8 @@ describe('the tables these ten entrances are driven by', () => {
     // Why: the set FR-049 names is read from T-202, so a row added or retyped upstream reaches this file;
     // S-144's leaving is guarded by EXPECTED_BOOLEAN_KEYS.
     expect([...BOOLEAN_KEYS].sort()).toEqual([...EXPECTED_BOOLEAN_KEYS].sort())
-    expect(T_202_KEYS.length).toBe(21)
+    // Why: CR-851 made T-202 the beta documentSettings: S-73, S-487 and the object rows S-625..S-627, S-632, S-633 came in.
+    expect(T_202_KEYS.length).toBe(28)
   })
 
   it('the multi-valued rows spell the values these cases drive', () => {

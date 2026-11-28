@@ -21,12 +21,13 @@ import {
 const FR_006_VISUAL_ORDER =
   '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
 
-// Why: the manuscript names the five looks by their words; table T-016 names the column each one is.
+// Why: the manuscript names the five looks by their words; table T-016 names the column each one is. The fill row
+// holds the opacity now (fillOpacityPercent, PR-24 / PR-27, DFC-3710), where the manuscript still says transparency.
 const LOOK_ORDER = [
   ['枠線の幅', 'strokeWidthPx'],
   ['枠線の色', 'strokeColor'],
   ['塗りの色', 'fillColor'],
-  ['塗りの透過率', 'fillTransparencyPercent'],
+  ['塗りの透過率', 'fillOpacityPercent'],
   ['字の色', 'textColor'],
 ] as const
 const LOOK_COLUMNS: readonly string[] = LOOK_ORDER.map(([, column]) => column)
@@ -78,7 +79,7 @@ describe(`FR-006 -- ${FR_006_VISUAL_ORDER}`, () => {
       'strokeWidthPx',
       'strokeColor',
       'fillColor',
-      'fillTransparencyPercent',
+      'fillOpacityPercent',
     ])
   })
 

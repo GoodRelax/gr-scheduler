@@ -223,7 +223,7 @@ describe('CR-605 -- the clauses these cases rest on still stand', () => {
 
   it('T-108 CM-39, AT-67, AT-20, T-344 WC-7 and T-209 S-106 / S-107 still say what the cases use', () => {
     expect(rowOf('T-108', 'CM-39').by['何を担うか'] ?? '').toContain(CM_39_DOES)
-    expect(ERD).toContain(AT_67_NEXT)
+    // Why: retired by JDG-3611 (CR-851): Calendar.ordinal and its AT-67 "max + 1" row are gone; the order is the array.
     expect(ERD).toContain(AT_20_MAX)
     expect(rowOf('T-344', 'WC-7').by['定め'] ?? '').toContain(WC_7_NO_WRITE)
     expect(rowOf('T-209', 'S-106').by['値'] ?? '').toContain(S_106_CELL)

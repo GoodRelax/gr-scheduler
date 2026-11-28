@@ -100,10 +100,12 @@ const S_13 = settingIn('T-201', 'S-13', '既定値')
 const S_36 = settingIn('T-201', 'S-36', '既定値')
 const S_38 = settingIn('T-201', 'S-38', '既定値')
 const S_53 = settingIn('T-201', 'S-53', '既定値')
-const S_54 = settingIn('T-201', 'S-54', '既定値')
 // Spec: T-205
 const S_87 = settingIn('T-205', 'S-87', '既定')
 const S_88 = settingIn('T-205', 'S-88', '既定')
+// Spec: T-203, S-76, S-629
+const S_76_FLOOR = settingIn('T-203', 'S-76', '下限')
+const S_629_FLOOR = settingIn('T-203', 'S-629', '下限')
 // Spec: T-206
 const S_244 = settingIn('T-206', 'S-244', '既定')
 
@@ -209,7 +211,6 @@ const OPENED_BY = (treeState: NonNullable<RowSpec['treeState']>): readonly RowSp
   { id: Z, parentId: null },
 ]
 const EXPANDED = OPENED_BY('expanded')
-const TEMPORARILY_EXPANDED = OPENED_BY('temporarilyExpanded')
 
 // Why: the alpha tree state of G spoke about G's children; the beta show mode speaks about each group itself
 // (MAPPING TaskGroup/treeState, JDG-3662/3663): expanded and temporarilyExpanded on G show each child of G.
@@ -219,9 +220,9 @@ const showModeOf = (rows: readonly RowSpec[], row: RowSpec): 'shown' | undefined
 }
 
 // Spec: ZE-1, FR-094, FR-018, FR-016
-// Why: the alpha zoomY is the beta verticalZoom.ratio; a beta ratio is at least 1, so an alpha zoomY below 1
-// (the group level of detail) is ratio 1 with the depth left to GRS (MAPPING zoomY, JDG-3293, JDG-3697).
-function documentOf(rows: readonly RowSpec[], zoomY: number): Document {
+// Why: the alpha zoomY is the beta verticalZoom.ratio (1..240) and the alpha level of detail below 1 is the depth
+// (CR-851 5.1, JDG-3666); a scene with no depth leaves it to GRS, as the fit does (S-629).
+function documentOf(rows: readonly RowSpec[], ratio: number, depth?: number): Document {
   const task = (uid: number, taskGroupId: string) => ({
     uid,
     name: `Task${uid}`,
@@ -248,7 +249,7 @@ function documentOf(rows: readonly RowSpec[], zoomY: number): Document {
         topEdgeTaskGroupOffsetPercent: 0,
       },
       dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE,
-      verticalZoom: { ratio: Math.max(zoomY, 1) },
+      verticalZoom: { ratio, ...(depth === undefined ? {} : { automaticallyShownDepth: depth }) },
     },
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
@@ -328,6 +329,7 @@ interface Bench {
   notices(): number
   zoomX(): number
   zoomY(): number
+  depth(): number | undefined
   drawnTaskGroups(): readonly string[]
 }
 
@@ -393,6 +395,7 @@ function bench(document: Document): Bench {
     // Why: the alpha zoomX is the beta dayWidthPx over the S-75 day of zoomX 1 (JDG-3292).
     zoomX: () => (loop.document().documentSettings?.dayWidthPx ?? DAY_WIDTH_AT_ZOOM_ONE) / DAY_WIDTH_AT_ZOOM_ONE,
     zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
+    depth: () => loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth,
     drawnTaskGroups: () => (loop.current()?.layout.taskGroups ?? []).map((one) => one.taskGroupId),
   }
 }
@@ -415,39 +418,46 @@ const ZOOM_IN_INPUTS: readonly VerticalZoomInput[] = [
   ['IC-15', (built) => built.pressEntrance('IC-15')],
 ]
 
-const AT_THE_LOWER_END = 0.3
+// Why: CR-851 5.1 (JDG-3666): the lower end is the ratio floor 1 at the depth floor 1; the alpha plan floor (1)
+// lets go at 0.999875, under every beta ratio, so the scenes stand on the two floors instead.
+const AT_THE_LOWER_END = S_76_FLOOR
+const LOWEST_DEPTH = S_629_FLOOR
+const OFF_THE_END = 1.5
+const JUST_OFF_THE_END = 1.05
 
 describe('ZE-1 -- the scenes stand where the manuscript puts the ends', () => {
-  it('a depth-2 task group document at zoomY 0.3 draws what it draws at S-54, and its plan height stands on the floor', () => {
-    expect(AT_THE_LOWER_END * S_4, 'ZE-1 (1)').toBeLessThanOrEqual(S_6 / S_5)
-    const here = bench(documentOf(DEEP, AT_THE_LOWER_END))
-    const lowest = bench(documentOf(DEEP, S_54))
-    expect(here.drawnTaskGroups(), 'ZE-1 (2)').toEqual(lowest.drawnTaskGroups())
+  it('a depth-2 task group document at ratio 1, depth 1 stands on both floors, and FR-018 drops its depth-2 task group', () => {
+    expect(AT_THE_LOWER_END, 'CR-851 5.1: the ratio range starts at 1').toBe(1)
+    expect(LOWEST_DEPTH, 'JDG-3666: the depth range starts at 1').toBe(1)
+    const here = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
+    expect(here.drawnTaskGroups(), 'premise: FR-018 draws the depth-1 task groups only').toEqual([A, Z])
     expect(here.drawnTaskGroups(), 'premise: FR-018 drops the depth-2 task group').not.toContain(B)
   })
 
-  it('the same document at 0.33 still draws its depth-2 task group, so it is not at the end', () => {
-    const built = bench(documentOf(DEEP, 0.33))
+  it('the same document at ratio 1, depth 2 still draws its depth-2 task group, so it is not at the end', () => {
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, 2))
     expect(built.drawnTaskGroups()).toContain(B)
   })
 
-  it('control: off the end, each zoom-out input writes zoomY / S-53', () => {
+  it('control: off the end, each zoom-out input writes the ratio / S-53 and keeps the depth', () => {
     for (const [name, press] of ZOOM_OUT_INPUTS) {
-      const built = bench(documentOf(DEEP, 0.5))
+      const built = bench(documentOf(DEEP, OFF_THE_END, LOWEST_DEPTH))
       press(built)
-      expect(built.zoomY(), `${name} lowers zoomY by one S-53 step`).toBeCloseTo(0.5 / S_53, 12)
+      expect(built.zoomY(), `${name} lowers the ratio by one S-53 step`).toBeCloseTo(OFF_THE_END / S_53, 12)
+      expect(built.depth(), `${name} keeps the depth`).toBe(LOWEST_DEPTH)
     }
   })
 })
 
 describe('ZE-2 / ZE-4 -- at the lower end a zoom-out input writes nothing', () => {
   it.each(ZOOM_OUT_INPUTS)(
-    '端にあるときに縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたら、`zoomY` を書き換えてはならない（MUST NOT） -- %s at zoomY 0.3 with a depth-2 task group',
+    '端にあるときに縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたら、`zoomY` を書き換えてはならない（MUST NOT） -- %s at ratio 1, depth 1 with a depth-2 task group',
     (_name, press) => {
-      const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+      const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
       expect(built.loop.hasUnsavedEdits(), 'premise: a document just opened has no unsaved edit').toBe(false)
       press(built)
       expect(built.zoomY(), `${FR_016_BY_T_262} -- ${ZE_2_NO_WRITE_AT_THE_END}`).toBe(AT_THE_LOWER_END)
+      expect(built.depth(), ZE_2_NO_WRITE_AT_THE_END).toBe(LOWEST_DEPTH)
       expect(built.loop.hasUnsavedEdits(), ZE_4_NO_UNSAVED_EDIT).toBe(false)
     },
   )
@@ -455,7 +465,7 @@ describe('ZE-2 / ZE-4 -- at the lower end a zoom-out input writes nothing', () =
   it.each(ZOOM_OUT_INPUTS)(
     '`ZE-2` と `ZE-3` で書き換えないときは、未保存の編集を立ててはならない（MUST NOT） -- %s pressed five times, then undo takes nothing back',
     (_name, press) => {
-      const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+      const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
       const before = JSON.stringify(built.loop.document().documentSettings)
       for (let turn = 0; turn < 5; turn += 1) press(built)
       expect(built.loop.hasUnsavedEdits(), ZE_4_NO_UNSAVED_EDIT).toBe(false)
@@ -466,39 +476,41 @@ describe('ZE-2 / ZE-4 -- at the lower end a zoom-out input writes nothing', () =
   )
 
   it.each(ZOOM_OUT_INPUTS)(
-    '⭐ 端の外から縮める入力で端の中へ入るときは、`S-53` で刻んだ値（`S-76` の下限で止める）を書くこと（MUST） -- %s from 0.33 writes 0.33 / S-53, not the 0.32 edge, and the next input writes nothing',
+    '⭐ 端の外から縮める入力で端の中へ入るときは、`S-53` で刻んだ値（`S-76` の下限で止める）を書くこと（MUST） -- %s from ratio 1.05 writes the S-76 floor 1, not 1.05 / S-53, and the next input writes nothing',
     (_name, press) => {
-      const built = bench(documentOf(DEEP, 0.33))
+      expect(JUST_OFF_THE_END / S_53, 'premise: one S-53 step goes under the S-76 floor').toBeLessThan(S_76_FLOOR)
+      const built = bench(documentOf(DEEP, JUST_OFF_THE_END, LOWEST_DEPTH))
       press(built)
-      const entered = 0.33 / S_53
-      expect(built.zoomY(), ZE_2_ENTERING_WRITES_THE_STEP).toBeCloseTo(entered, 12)
-      expect(built.zoomY(), 'ZE-2: the value is not moved onto the S-87 threshold').not.toBeCloseTo(thresholdOf(2), 6)
-      expect(built.drawnTaskGroups(), 'FR-018: the depth-2 task group is no longer drawn').not.toContain(B)
+      expect(built.zoomY(), ZE_2_ENTERING_WRITES_THE_STEP).toBe(S_76_FLOOR)
+      expect(built.depth(), 'CR-851 5.1: a ratio step keeps the depth').toBe(LOWEST_DEPTH)
+      expect(built.drawnTaskGroups(), 'FR-018: the depth-2 task group is not drawn').not.toContain(B)
       const written = built.zoomY()
       press(built)
       expect(built.zoomY(), ZE_2_NO_WRITE_AT_THE_END).toBe(written)
+      expect(built.depth(), ZE_2_NO_WRITE_AT_THE_END).toBe(LOWEST_DEPTH)
     },
   )
 })
 
 describe('ZE-1 -- a document with no depth-2 task group the threshold drops', () => {
-  it('⭐ いまの `zoomY` が次の ① と ② をともに満たすとき、縦軸は縮める側の端にあるとすること（MUST） -- depth-1 task groups only, zoomY 0.9: SK-16c writes nothing', () => {
-    expect(0.9, 'premise: (1) holds at 0.9').toBeLessThanOrEqual(PLAN_FLOOR_LETS_GO_AT)
-    const built = bench(documentOf(FLAT, 0.9))
+  it('⭐ いまの `zoomY` が次の ① と ② をともに満たすとき、縦軸は縮める側の端にあるとすること（MUST） -- depth-1 task groups only, ratio 1, depth 3: SK-16c writes nothing', () => {
+    // Why: CR-851 5.1: a step to a depth that draws the same task groups is skipped; depths 2 and 1 draw what 3 draws.
+    const built = bench(documentOf(FLAT, AT_THE_LOWER_END, 3))
     built.send(SK_16C)
-    expect(built.zoomY(), ZE_1_THE_LOWER_END).toBe(0.9)
+    expect(built.zoomY(), ZE_1_THE_LOWER_END).toBe(AT_THE_LOWER_END)
+    expect(built.depth(), ZE_1_THE_LOWER_END).toBe(3)
     expect(built.loop.hasUnsavedEdits(), ZE_4_NO_UNSAVED_EDIT).toBe(false)
   })
 
-  it('from 1.2 it lowers by S-53 until the first step under the plan floor, and stops there', () => {
+  it('from 1.2 it lowers by S-53 down to the S-76 floor, and stops there', () => {
     let expected = 1.2
     const steps: number[] = []
-    while (expected > PLAN_FLOOR_LETS_GO_AT) {
-      expected /= S_53
+    while (expected > S_76_FLOOR) {
+      expected = Math.max(S_76_FLOOR, expected / S_53)
       steps.push(expected)
     }
     expect(steps.length, 'premise: 1.2 is off the end').toBeGreaterThan(0)
-    const built = bench(documentOf(FLAT, 1.2))
+    const built = bench(documentOf(FLAT, 1.2, LOWEST_DEPTH))
     for (const step of steps) {
       built.send(SK_16C)
       expect(built.zoomY(), ZE_2_ENTERING_WRITES_THE_STEP).toBeCloseTo(step, 12)
@@ -507,55 +519,36 @@ describe('ZE-1 -- a document with no depth-2 task group the threshold drops', ()
     expect(built.zoomY(), ZE_1_THE_LOWER_END).toBeCloseTo(expected, 12)
   })
 
-  it('a depth-2 task group expanded by hand (table T-328) at zoomY 0.5: a zoom-out writes nothing', () => {
-    const kept = bench(documentOf(EXPANDED, 0.5))
-    const lowest = bench(documentOf(EXPANDED, S_54))
-    expect(kept.drawnTaskGroups(), 'premise: ZE-1 (2), TD-6 / TD-7 draw the same task groups at S-54').toEqual(lowest.drawnTaskGroups())
+  // Why: the alpha expanded B shows its child C (beta C shown, JDG-3662/3663).
+  it('a depth-3 task group shown by hand (table T-328) at ratio 1, depth 1: a zoom-out writes nothing and leaves it shown', () => {
+    const kept = bench(documentOf(EXPANDED, AT_THE_LOWER_END, LOWEST_DEPTH))
     kept.send(SK_16C)
-    expect(kept.zoomY(), ZE_1_THE_LOWER_END).toBe(0.5)
+    expect(kept.zoomY(), ZE_1_THE_LOWER_END).toBe(AT_THE_LOWER_END)
+    expect(kept.depth(), ZE_1_THE_LOWER_END).toBe(LOWEST_DEPTH)
     expect(kept.loop.hasUnsavedEdits(), ZE_4_NO_UNSAVED_EDIT).toBe(false)
-    expect(treeStateOf(kept, B), 'T-328: a shrink leaves expanded alone').toBe('expanded')
+    expect(treeStateOf(kept, C), 'T-328: a shrink leaves shown alone').toBe('shown')
   })
 
-  it(`${FR_031_AT_THE_END_ONLY_THE_TREE} -- a temporarilyExpanded task group at the end: the zoom stays, the task group returns to auto, and one undo gives it back`, () => {
-    const opened = bench(documentOf(TEMPORARILY_EXPANDED, 0.5))
-    const lowest = bench(documentOf(TEMPORARILY_EXPANDED, S_54))
-    expect(opened.drawnTaskGroups(), 'premise: ZE-1 (2) holds with the value as it stands').toEqual(lowest.drawnTaskGroups())
-    opened.send(SK_16C)
-    expect(opened.zoomY(), ZE_2_NO_WRITE_AT_THE_END).toBe(0.5)
-    expect(treeStateOf(opened, B), FR_031_SHRINK_TWO_WRITES).toBe('auto')
-    expect(opened.loop.hasUnsavedEdits(), 'ZE-4: the tree write is outside ZE-4 and is an unsaved edit').toBe(true)
-    opened.send(SK_6)
-    expect(treeStateOf(opened, B), 'UN-14: the tree write is one step').toBe('temporarilyExpanded')
-    expect(opened.zoomY()).toBe(0.5)
-  })
+  // Why: retired by JDG-3663 (CR-851): no temporarilyExpanded and a zoom-out writes no show mode, so no tree write at the end.
 
-  it(`${FR_031_SHRINK_TWO_WRITES} -- off the end, the zoom is written, the task group returns to auto, and one undo gives back the task group only`, () => {
-    const opened = bench(documentOf(TEMPORARILY_EXPANDED, 1.2))
-    opened.send(SK_16C)
-    const shrunk = opened.zoomY()
-    expect(shrunk).toBeCloseTo(1.2 / S_53, 12)
-    expect(treeStateOf(opened, B)).toBe('auto')
-    opened.send(SK_6)
-    expect(treeStateOf(opened, B), 'UN-14').toBe('temporarilyExpanded')
-    expect(opened.zoomY(), UN_8_ZOOM_IS_NO_STEP).toBe(shrunk)
-  })
+  // Why: retired by JDG-3663 (CR-851): a zoom-out off the end writes the ratio only; no show mode write to undo.
 
-  it('with no temporarilyExpanded task group, a shrink writes no tree value and an enlarge never does', () => {
+  it('a shrink and an enlarge write no show mode on a task group shown by hand', () => {
     const plain = bench(documentOf(EXPANDED, 1.2))
     const before = JSON.stringify(plain.loop.document().scheduleData.taskGroups)
     plain.send(SK_16C)
     plain.send(SK_16A)
     expect(JSON.stringify(plain.loop.document().scheduleData.taskGroups), FR_018_ONLY_T_328).toBe(before)
-    const opened = bench(documentOf(TEMPORARILY_EXPANDED, 0.8))
+    const opened = bench(documentOf(EXPANDED, AT_THE_LOWER_END, LOWEST_DEPTH))
     opened.send(SK_16A)
-    expect(treeStateOf(opened, B), FR_018_ONLY_T_328).toBe('temporarilyExpanded')
+    expect(treeStateOf(opened, C), FR_018_ONLY_T_328).toBe('shown')
   })
 
-  it('control: the same task groups without the mark at 0.5 are off the end, and SK-16c writes', () => {
-    const plain = bench(documentOf(DEEP, 0.5))
+  it('control: the same task groups at ratio 1, depth 2 are off the end, and SK-16c writes depth 1', () => {
+    const plain = bench(documentOf(DEEP, AT_THE_LOWER_END, 2))
     plain.send(SK_16C)
-    expect(plain.zoomY()).toBeCloseTo(0.5 / S_53, 12)
+    expect(plain.zoomY()).toBe(AT_THE_LOWER_END)
+    expect(plain.depth()).toBe(LOWEST_DEPTH)
   })
 })
 
@@ -595,19 +588,19 @@ describe('ZE-3 / ZE-4 -- at the ceiling a zoom-in input writes nothing', () => {
 
 describe('ZE-5 -- the end message', () => {
   it.each(ZOOM_OUT_INPUTS)(
-    '`ZE-2` と `ZE-3` のときは、`FR-039` の 表 T-260 のメッセージを出すこと（MUST） -- %s at 0.3 shows one message with the minimum word',
+    '`ZE-2` と `ZE-3` のときは、`FR-039` の 表 T-260 のメッセージを出すこと（MUST） -- %s at ratio 1, depth 1 shows one message with the minimum word',
     (_name, press) => {
-      const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+      const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
       expect(built.messages(), 'premise: no message before a press').toEqual([])
       press(built)
       expect(built.messages(), `${ZE_5_THE_MESSAGE} -- ${ZE_5_ITS_TEXT}`).toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])
     },
   )
 
-  it('中身は、`zoomY` に 100 を掛けて小数点以下を四捨五入した数に `%` を付け、`ZE-2` では最小であることを示す語を、`ZE-3` では最大であることを示す語を添えたものとすること（MUST） -- 30% and 176% with the dictionary words', () => {
-    const low = bench(documentOf(DEEP, AT_THE_LOWER_END))
+  it('中身は、`zoomY` に 100 を掛けて小数点以下を四捨五入した数に `%` を付け、`ZE-2` では最小であることを示す語を、`ZE-3` では最大であることを示す語を添えたものとすること（MUST） -- 100% and 176% with the dictionary words', () => {
+    const low = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     low.send(SK_16C)
-    expect(low.messages(), ZE_5_ITS_TEXT).toEqual([`30%${MIN_WORD}`])
+    expect(low.messages(), ZE_5_ITS_TEXT).toEqual([`100%${MIN_WORD}`])
     const ceiling = ceilingReachedBySk16a()
     const high = bench(documentOf(FLAT, ceiling))
     high.send(SK_16A)
@@ -623,7 +616,7 @@ describe('ZE-5 -- the end message', () => {
   })
 
   it('shows no end message where the vertical axis is off the end and the press wrote zoomY', () => {
-    const built = bench(documentOf(DEEP, 0.5))
+    const built = bench(documentOf(DEEP, OFF_THE_END, LOWEST_DEPTH))
     built.send(SK_16C)
     expect(built.messages().filter((one) => one.includes(MIN_WORD) || one.includes(MAX_WORD))).toEqual([])
   })
@@ -635,7 +628,7 @@ const percentOf = (ratio: number): number => Math.round(ratio * 100)
 
 describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale message', () => {
   it('⭐ 消えるとき・続けて押したとき・通知との違いは同表の `SE-3`〜`SE-5` のとおりとし、表示の倍率を示すメッセージと同じ 1 つのメッセージとして扱うこと（MUST） -- a display scale press while the end message stands rewrites the one message', () => {
-    const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     built.send(SK_16C)
     expect(built.messages(), 'premise: the end message stands').toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])
     built.send(SK_22)
@@ -643,7 +636,7 @@ describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale messag
   })
 
   it('an end press while the display scale message stands rewrites it to the end message', () => {
-    const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     built.send(SK_22)
     expect(built.messages(), 'premise: the display scale message stands').toEqual([`${percentOf(nextStep(DEFAULT_DISPLAY_SCALE))}%`])
     built.send(SK_16C)
@@ -651,7 +644,7 @@ describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale messag
   })
 
   it('SE-3: the end message goes by itself after S-244', () => {
-    const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     built.send(SK_16C)
     built.wait(S_244 - 1)
     expect(built.messages(), ZE_5_ONE_MESSAGE).toHaveLength(1)
@@ -660,7 +653,7 @@ describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale messag
   })
 
   it('SE-4: presses at the end keep one message and count S-244 from the last press', () => {
-    const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     const half = Math.floor(S_244 / 2)
     built.send(SK_16C)
     built.wait(half)
@@ -677,7 +670,7 @@ describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale messag
 
 describe('ZE-5 / SE-5 -- the end message is not a notice', () => {
   it('adds nothing to the notices the screen view carries', () => {
-    const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     const before = built.notices()
     built.send(SK_16C)
     expect(built.messages(), 'premise: the message stands').toHaveLength(1)
@@ -685,14 +678,14 @@ describe('ZE-5 / SE-5 -- the end message is not a notice', () => {
   })
 
   it('is not taken away by Esc', () => {
-    const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     built.send(SK_16C)
     built.send(ESC)
     expect(built.messages(), ZE_5_ONE_MESSAGE).toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])
   })
 
   it('lets Esc dismiss a standing notice and leaves the end message', () => {
-    const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     built.loop.raiseStartupNotice('RS-25')
     built.wait(0)
     expect(built.notices(), 'premise: one notice stands').toBe(1)
@@ -704,12 +697,17 @@ describe('ZE-5 / SE-5 -- the end message is not a notice', () => {
 })
 
 describe('T-262 is not applied to MK-2', () => {
-  it('⚠️ 本表は `MK-2`（両軸のズーム）に当てない -- Ctrl + wheel at the vertical-axis lower end still writes zoomX, by the same factor as zoomY, and shows no message', () => {
-    const built = bench(documentOf(DEEP, AT_THE_LOWER_END))
+  it('⚠️ 本表は `MK-2`（両軸のズーム）に当てない -- Ctrl + wheel at the vertical-axis lower end still writes zoomX, its vertical half stays, and shows no message', () => {
+    const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     built.wheel({ ctrl: true }, OUT)
     expect(built.zoomX(), T_262_NOT_FOR_MK_2).not.toBe(1)
-    expect(built.zoomY() / AT_THE_LOWER_END, 'MK-2: both axes by the same factor').toBeCloseTo(built.zoomX(), 10)
+    // Why: CR-851 5.1: the vertical half of MK-2 is the vertical step, which has no step left at ratio 1, depth 1.
+    expect(built.zoomY(), 'MK-2: the vertical half takes the vertical step').toBe(AT_THE_LOWER_END)
+    expect(built.depth(), 'MK-2: the vertical half takes the vertical step').toBe(LOWEST_DEPTH)
     expect(built.messages(), T_262_NOT_FOR_MK_2).toEqual([])
+    const off = bench(documentOf(DEEP, OFF_THE_END, LOWEST_DEPTH))
+    off.wheel({ ctrl: true }, OUT)
+    expect(off.zoomY() / OFF_THE_END, 'MK-2: off the end both axes by the same factor').toBeCloseTo(off.zoomX(), 10)
   })
 })
 
@@ -720,7 +718,7 @@ describe('CR-423 section 9 -- returned questions', () => {
     const SE_5_NO_REASON =
       '⭐ 端の段で押して倍率が変わらなかった入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）には、`FR-029` の行えない理由の通知を出してはならない（MUST NOT）'
     expect(REQUIREMENTS).toContain(SE_5_NO_REASON)
-    const low = bench(documentOf(DEEP, AT_THE_LOWER_END))
+    const low = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     const lowBefore = low.notices()
     low.pressEntrance('IC-14')
     expect(low.messages(), ZE_5_THE_MESSAGE).toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])

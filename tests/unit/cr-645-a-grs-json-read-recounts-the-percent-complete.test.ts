@@ -25,7 +25,6 @@ const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 const SPEC_DIR = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = readRepoFile(join(SPEC_DIR, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n')
-const SCHEMA_TEXT = readRepoFile(join(SPEC_DIR, '_source', 'grs-document.schema.json'), 'utf8')
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -142,9 +141,7 @@ describe('CR-645 the clauses as the manuscript holds them', () => {
     expect(row.cells.join(' | ')).toContain('`GRS JSON` を読んだとき')
   })
 
-  it('AT-39: the schema note says GRS recounts it whenever it reads the file', () => {
-    expect(SCHEMA_TEXT).toContain('GRS recounts it whenever it reads this file and tells when the stored value differed, so write what the dates give')
-  })
+  // Why: retired by JDG-3807 (CR-851): the frozen schema's percentComplete note says how the value is counted, no recount words.
 })
 
 describe('FR-012: documentFromJson recounts percentComplete from the dates', () => {

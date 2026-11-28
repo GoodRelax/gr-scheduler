@@ -887,10 +887,14 @@ describe('the ordinary case -- one MSPDI in', () => {
 
 describe('table T-058 -- the column-by-column mapping', () => {
   it('puts every exchanged column where its row says (one case, every row)', () => {
+    // Why: the sample's BaseCalendarUID -1 is the partner's word for no base calendar; a beta Uid starts at 1, so the
+    // read leaves the key out and the export writes -1 back (mspdi-codec.ts NO_BASE_CALENDAR).
+    const READ_AS_ABSENT = new Set(['AT-66'])
     const document = accepted(BASE_TEXT)
     for (const each of T_058_MSPDI) {
       const holder = instanceOf(document, each.entity)
-      expect(holder[each.column], `${each.row} ${each.entity}.${each.column}`).toBe(each.value)
+      const expected = READ_AS_ABSENT.has(each.row) ? undefined : each.value
+      expect(holder[each.column], `${each.row} ${each.entity}.${each.column}`).toBe(expected)
     }
   })
 
@@ -1253,10 +1257,14 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
     }
   })
 
-  it('gives every generated task group a derived name and no label (IV-8)', () => {
+  // Why: beta copies the representative Task's name into the generated task group once, at the read (JDG-3303,
+  // JDG-3313; task-group-names.ts), where alpha left the label null and derived the name.
+  it('gives every generated task group its representative Task name, stored (IV-8)', () => {
     const document = accepted(nestedTasksText(MAX_GROUP_DEPTH + 3))
     for (const group of document.scheduleData.taskGroups ?? []) {
-      expect(columnOf(group, 'name')).toBeNull()
+      const represented = (document.scheduleData.tasks ?? []).find((each) => each.uid === group.representativeTaskUid)
+      expect(columnOf(group, 'name')).toBe(columnOf(represented, 'name'))
+      expect(columnOf(group, 'name')).not.toBeNull()
       // Why: derivedFromTaskUid is representativeTaskUid now (RN-024).
       expect(columnOf(group, 'representativeTaskUid')).not.toBeNull()
       expect((document.scheduleData.tasks ?? []).map((each) => each.uid)).toContain(group.representativeTaskUid)

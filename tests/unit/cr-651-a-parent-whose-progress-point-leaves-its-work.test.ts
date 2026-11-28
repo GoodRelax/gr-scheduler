@@ -572,15 +572,19 @@ describe('CR-651 AT-156 FR-073 -- the bundled documents carry the new column and
     expect(SETTINGS_DEFAULTS['delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 
+  // Why: the value moved from Project into documentSettings, where a bad setting does not refuse the document (OP-6,
+  // seat verdict cr-651 :583): a wrong type takes the default, an out-of-range value is pulled into the range (RS-51).
   it.each([
-    ['-1', -1],
-    ['1.5', 1.5],
-    ['null', null],
-  ] as const)('AT-156 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s is refused', (_name, value) => {
+    ['-1', -1, 'pulled up to the lower bound 0', 0],
+    ['1.5', 1.5, 'the S-487 default', S_487_DEFAULT],
+    ['null', null, 'the S-487 default', S_487_DEFAULT],
+  ] as const)('AT-156 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s opens with %s in its place', (_name, value, _what, expected) => {
     const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
     const held = raw.documentSettings.delayDiagnosisSettings
     held['parentTaskProgressToleranceWorkingDays'] = value
-    expect(documentFromJson(JSON.stringify(raw)).ok).toBe(false)
+    const read = documentFromJson(JSON.stringify(raw))
+    expect(read.ok).toBe(true)
+    if (read.ok) expect(toleranceOf(read.document)).toBe(expected)
   })
 
   it('AT-156 an MSPDI open keeps the current document value (as themeHue does)', () => {

@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
+import { drawnTipLanePercentsOf } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { DESIGN, ERD_DETAIL, REQUIREMENTS, restoreAnimationFrames } from '../unit/cr-646-stage'
 import {
@@ -37,7 +38,7 @@ const FR_019_SNAPPED = '② 吸着した対象の点 —— タスク（`AT-164`
 const FR_019_FOLLOW = '`GRS` は、② の線先を、描くたびに対象の図形から点を求めて描くこと。'
 const FR_019_DELETED =
   '`GRS` は、吸着した対象を消す命令（表 T-108 の `CM-7` ・ `CM-53`、タスクグループを消して共に消える対象）の中で、消す対象に吸着した線先を ① の自由点に書き換えること'
-const FR_019_DELETED_VALUES = '横は対象のその点の日時（文書の日付から求める）、タスクグループは対象のもの、帯の中の高さは吸着したときの値を保つ。'
+const FR_019_DELETED_VALUES = '横は対象のその点の日時（文書の日付から求める）、タスクグループは対象のもの、帯の中の高さは画面が離す時に線先を描いていた高さ（帯の上端からの百分率）とする。'
 const GR_14_SQUARE =
   '離した点から縦と横へそれぞれ `S-292` の正方形の中に、描いたタスクの図形かハイライトボックスの 8 点（`05-07-design.md` の 表 T-221 の `LF-15`）が在れば、`GRS` は、離した点にいちばん近い点へ線先を吸着させること。'
 const GR_14_FREE = '吸着する点が無いとき、`GRS` は、離した点そのものを自由点として持つこと'
@@ -197,14 +198,17 @@ describe('FR-019 ②: a snapped tip follows its target and the body keeps its sc
 describe('FR-019: deleting the target turns the tip into a free point in the same command', () => {
   it('FR-019 / CM-7: deleting the task clears AT-164 .. AT-167, writes the corner instant and keeps the task group and band height', () => {
     const document = documentWith([snappedToBar('topLeftCorner')])
-    const after = accepted(editDocument(document, { type: 'deleteTask', taskUid: BAR_UID } as never, LIMITS, 'row'))
+    // Why: the screen hands the tip height it drew with the delete (IMPS-833, JDG-4124); the use case runs no layout.
+    const before = stage(document)
+    const frame = frameOf(before.loop)
+    const tips = drawnTipLanePercentsOf(document.scheduleData, frame.layout, frame.geometry.commentBoxes)
+    const after = accepted(editDocument(document, { type: 'deleteTask', taskUid: BAR_UID } as never, LIMITS, 'row', tips))
     const row = after.scheduleData.commentBoxes![0]!.leaderTarget as unknown as Target
     expect(row).toMatchObject(FREE)
     expect(String(row['dateTime']).slice(0, 16)).toBe('2026-04-06T00:00')
     expect(row['taskGroupId']).toBe(groupOf(BAR_UID))
     // Why: a beta snapped target stores no band height (ET-22), so the freed point stands where the corner was drawn:
     // its y in the task group's band, in percent (seat verdict dfc-2911 CM-7 REWRITE, JDG-3547), not the alpha stored 20.
-    const before = stage(document)
     const band = bandOf(before.loop, groupOf(BAR_UID))
     const bar = boxOfTask(before.loop, BAR_UID, 'plan')
     expect(row['taskGroupTopOffsetPercent']).toBeCloseTo(((bar.y0 - band.y) / band.height) * 100, 1)
