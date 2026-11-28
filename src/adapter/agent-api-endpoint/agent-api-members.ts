@@ -1003,6 +1003,7 @@ function planAndApply(
       historyLimits: snapshot.historyLimits,
       settingsLimits: snapshot.settingsLimits,
       defaultTaskGroupName: snapshot.defaultTaskGroupName,
+      newTaskGroupId: globalThis.crypto.randomUUID(),
       editedBy: wiring.writerName,
       updatedAt: snapshot.readAt,
     },

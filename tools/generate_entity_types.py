@@ -4089,11 +4089,12 @@ TARGETS = [
      lambda _erd: annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
      ['docs/spec/_source/settings.json (table T-217)']),
     # CR-558 S-3 / CR-559 S-3: a `null` look column is drawn with table T-217's
-    # default, and a stored value outside the bounds is drawn clamped (FR-019).
-    # Resolved once here, in the geometry, so the renderer draws numbers only.
+    # default. Resolved once here, in the geometry, so the renderer draws
+    # numbers only. JDG-4120: no bounds here -- a file holding a value outside
+    # them is refused on open (RS-25), so the geometry never clamps.
     (os.path.join(LAYOUT, 'schedule-geometry', 'highlight-box.ts'),
      lambda _erd: not_stored_block('NOT_STORED_HIGHLIGHT_HANDLE_SIZES') + NEWLINE * 2
-     + annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
+     + annotation_defaults_block(),
      ['docs/spec/_source/settings.json (tables T-206 and T-217)']),
 ]
 

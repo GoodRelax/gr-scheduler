@@ -1245,12 +1245,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 479
+   "count": 481
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 912
+   "count": 910
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1788,7 +1788,7 @@
    "field": "ja",
    "token": "AT-147",
    "status": "retired",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/spec/_source/settings.json",

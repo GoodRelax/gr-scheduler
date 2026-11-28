@@ -21,15 +21,14 @@ function rightEdgeOfDay(layout: ScheduleLayout, day: CalendarDay): number {
   return xFromDay(layout, day) + layout.pxPerDay
 }
 
-type AnnotationNumberRow = keyof typeof NOT_STORED_ANNOTATION_BOUNDS
+type AnnotationNumberRow = 'S-132' | 'S-369' | 'S-374' | 'S-624'
 
 // Spec: T-217, FR-019, IMPS-836, IMPS-845, IMPS-1031
-// Why: a null column draws the table's default, and a stored value outside the bounds is drawn clamped while the
-// document keeps it -- refusing the document for one look value would lose every other value in it.
+// Why: a null column draws the table's default; never clamped -- a file holding a value outside the bounds is
+// refused on open (RS-25, JDG-4120), so the value held is the value drawn.
 /** @purity pure */
 export function drawnAnnotationNumber(held: number | null | undefined, row: AnnotationNumberRow): number {
-  const { min, max } = NOT_STORED_ANNOTATION_BOUNDS[row]
-  return Math.min(max, Math.max(min, held ?? NOT_STORED_ANNOTATION_SIZES[row]))
+  return held ?? NOT_STORED_ANNOTATION_SIZES[row]
 }
 
 const PERCENT = 100
@@ -37,8 +36,7 @@ const PERCENT = 100
 // Spec: AT-151, AT-237
 /** @purity pure */
 export function opacityOf(paint: Pick<Paint, 'opacityPercent'>): number {
-  const held = paint.opacityPercent ?? COLUMN_DEFAULTS.Paint.opacityPercent
-  return Math.min(PERCENT, Math.max(0, held)) / PERCENT
+  return (paint.opacityPercent ?? COLUMN_DEFAULTS.Paint.opacityPercent) / PERCENT
 }
 
 // Spec: HB-10, HB-11
@@ -160,22 +158,5 @@ const NOT_STORED_ANNOTATION_SIZES: {
   'S-375': 100,
   'S-600': 12,
   'S-624': 10,
-}
-
-// Spec: T-217, FR-006, FR-019
-const NOT_STORED_ANNOTATION_BOUNDS: {
-  readonly 'S-132': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
-  readonly 'S-369': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
-  readonly 'S-371': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
-  readonly 'S-374': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
-  readonly 'S-375': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
-  readonly 'S-624': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
-} = {
-  'S-132': { key: 'cornerRadiusPx', min: 0, max: 24, default: 4 },
-  'S-369': { key: 'HighlightBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-371': { key: 'HighlightBox.fillOpacityPercent', min: 0, max: 100, default: 50 },
-  'S-374': { key: 'CommentBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-375': { key: 'CommentBox.fillOpacityPercent', min: 0, max: 100, default: 100 },
-  'S-624': { key: 'CommentBox.fontSizePx', min: 8, max: 24, default: 10 },
 }
 // </generated>

@@ -48,6 +48,7 @@ export interface PlanInput {
   readonly historyLimits: HistoryLimits
   readonly settingsLimits: SettingsLimits
   readonly defaultTaskGroupName: string
+  readonly newTaskGroupId: string
   readonly editedBy: string
   readonly updatedAt: string
 }
@@ -165,14 +166,10 @@ function stepSizeBytes(document: Document): number {
   return utf8Length(JSON.stringify(document))
 }
 
-// Why: only CM-27 can leave no task group, and it carries no fresh id: the made one takes the last deleted id.
+// Why: only CM-27 can leave no task group; the made one takes the caller's fresh id, never the deleted one (JDG-4122).
 /** @purity pure */
-function freshRowIdOf(commands: readonly DocumentCommand[]): string | null {
-  let fresh: string | null = null
-  for (const command of commands) {
-    if (command.type === 'deleteTaskGroup') fresh = command.taskGroupId
-  }
-  return fresh
+function madeTaskGroupIdOf(commands: readonly DocumentCommand[], newTaskGroupId: string): string | null {
+  return commands.some((command) => command.type === 'deleteTaskGroup') ? newTaskGroupId : null
 }
 
 // Spec: T-050, FR-004, CM-27
@@ -255,7 +252,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
     return { ok: false, refusal: { step: 'WS-3', reason: 'refused', refusals } }
   }
 
-  const settled = documentHoldingOneTaskGroup(held, input.defaultTaskGroupName, freshRowIdOf(input.commands))
+  const settled = documentHoldingOneTaskGroup(held, input.defaultTaskGroupName, madeTaskGroupIdOf(input.commands, input.newTaskGroupId))
 
   // Trap: identity means nothing moved only while every edit-document arm returns the document it got.
   const recorded = input.commands.filter(isUndoable)

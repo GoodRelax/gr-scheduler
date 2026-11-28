@@ -216,6 +216,7 @@ function grabPointSquares(box: HighlightGeometry, ground: string, edge: string):
 
 // Spec: FR-019, AT-146, AT-147, ZO-14, IMPS-845, IMPS-846
 // Provisional: OPQ-12
+// Why: an opacity-0 fill is the beta form of the old transparent (JDG-3276), so it draws no rect at all.
 /** @purity pure */
 function highlightFillSvg(
   box: HighlightGeometry,
@@ -223,6 +224,7 @@ function highlightFillSvg(
   themed: (specTableRowId: string) => string,
   rounding: string,
 ): readonly string[] {
+  if (box.fillOpacity === 0) return []
   const fill = chosen(box.fillColor, 'fill') ?? themed('S-155')
   return [
     `<rect x="${rounded(box.box.x)}" y="${rounded(box.box.y)}"` +

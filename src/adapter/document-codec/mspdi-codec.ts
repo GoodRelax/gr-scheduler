@@ -325,6 +325,8 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
       faults: [mspdiFault('', `the root element is <${root.name}>, not <Project> (mspdi_pj12.xsd)`)],
     }
   }
+  const stray = straySummaryFaults(root)
+  if (stray.length > 0) return { ok: false, faults: stray }
   const run: ImportRun = { notices: [] }
   const scheduleData = scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData, run)
   return {
@@ -463,6 +465,23 @@ const PROJECT_SUMMARY_OUTLINE_LEVEL = 0
 function isProjectSummary(element: XmlElement): boolean {
   return integerColumn(element, 'UID') === PROJECT_SUMMARY_UID
     && integerColumn(element, 'OutlineLevel') === PROJECT_SUMMARY_OUTLINE_LEVEL
+}
+
+// Spec: MR-4
+// Why: UID 0 is the project summary's alone (OutlineLevel 0); a UID 0 task anywhere else cannot be a Task (a uid
+// starts at 1) and renumbering it would break the UID identity a merge rests on, so the import is refused.
+/** @purity pure */
+function straySummaryFaults(root: XmlElement): MspdiFault[] {
+  const faults: MspdiFault[] = []
+  let ordinal = 0
+  for (const element of childOf(root, 'Tasks')?.children ?? []) {
+    if (element.name !== 'Task') continue
+    ordinal += 1
+    if (integerColumn(element, 'UID') !== PROJECT_SUMMARY_UID || isTrue(element, 'IsNull') || isProjectSummary(element)) continue
+    const level = textColumn(element, 'OutlineLevel') ?? 'absent'
+    faults.push(mspdiFault(`/${PATHS.task}[${ordinal}]`, `a task with UID 0 at OutlineLevel ${level}: UID 0 is only the project summary task at OutlineLevel 0`))
+  }
+  return faults
 }
 
 type SummaryTarget = (element: XmlElement, column: string) => boolean

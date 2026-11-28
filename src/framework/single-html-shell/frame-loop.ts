@@ -3701,6 +3701,7 @@ export function frameLoop(
         historyLimits: HISTORY_LIMITS,
         settingsLimits,
         defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
+        newTaskGroupId: crypto.randomUUID(),
         editedBy: EDITED_BY_SCREEN,
         updatedAt: readInstantOfWrite(),
       },
