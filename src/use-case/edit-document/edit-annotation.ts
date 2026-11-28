@@ -404,10 +404,16 @@ function boxToFront<B extends Box>(document: Document, kind: BoxKind<B>, command
   return acceptedEdit(withBoxes(document, kind, [...boxes.filter((one) => one !== box), box]))
 }
 
+// Why: by CommentBox.id, the percent of its task's band the screen drew a task-snapped tip at (IMPS-833, JDG-4124).
+export type DrawnTipLanePercents = ReadonlyMap<CommentBox['id'], number>
+
+export const NO_DRAWN_TIPS: DrawnTipLanePercents = new Map()
+
 export interface ReleasedTargets {
   readonly taskUids: ReadonlySet<number>
   readonly highlightBoxIds: ReadonlySet<string>
   readonly isKeptTaskGroup: (taskGroupId: string) => boolean
+  readonly drawnTipLanePercents: DrawnTipLanePercents
 }
 
 type FreePoint = Extract<LeaderTarget, { readonly type: 'freePoint' }>
@@ -418,15 +424,17 @@ const LANE_TOP = 0
 const LANE_MIDDLE = 50
 const LANE_BOTTOM = 100
 
-// Spec: FR-019, LF-15
-// Why: the beta stores no height for a snapped anchor, so a task's anchor falls to the middle of the task's lane,
-// a box's top or bottom point to its own first or last lane's edge, and a box's middle point to its first lane.
+// Spec: FR-019, LF-15, IMPS-833
+// Why: the beta stores no snapped height: a task's anchor keeps the drawn one (else the lane middle), a box's top or
+// bottom point goes to its first or last lane's edge, and a box's middle point to its first lane.
 /** @purity pure */
-function lanePlaceOf(data: ScheduleData, target: LeaderTarget, released: ReleasedTargets): LanePlace | null {
+function lanePlaceOf(data: ScheduleData, comment: CommentBox, released: ReleasedTargets): LanePlace | null {
   const lists = listsOf(data)
+  const target = comment.leaderTarget
   if (target.type === 'task') {
     const task = lists.tasks.find((one) => one.uid === target.taskUid)
-    return task === undefined ? null : { taskGroupId: task.grs.taskGroupId, taskGroupTopOffsetPercent: LANE_MIDDLE }
+    const height = released.drawnTipLanePercents.get(comment.id) ?? LANE_MIDDLE
+    return task === undefined ? null : { taskGroupId: task.grs.taskGroupId, taskGroupTopOffsetPercent: height }
   }
   if (target.type !== 'highlightBox') return null
   const box = lists.highlightBoxes.find((one) => one.id === target.highlightBoxId)
@@ -454,7 +462,7 @@ export function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedT
   const next = boxes.map((box) => {
     if (!isReleased(box.leaderTarget, released)) return box
     const dateTime = commentBoxShownDateOf(data, box)
-    const place = lanePlaceOf(data, box.leaderTarget, released)
+    const place = lanePlaceOf(data, box, released)
     if (dateTime === null || place === null) return box
     isChanged = true
     return { ...box, leaderTarget: { type: 'freePoint', dateTime, ...place } as const }
@@ -465,6 +473,7 @@ export function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedT
 type AnnotationEdit<K extends AnnotationCommand['type']> = (
   document: Document,
   command: Extract<AnnotationCommand, { readonly type: K }>,
+  drawnTips: DrawnTipLanePercents,
 ) => EditResult
 
 // Spec: CM-46, S-600, LF-17
@@ -493,11 +502,11 @@ const highlightBoxCreated: AnnotationEdit<'createHighlightBox'> = (document, com
 }
 
 /** @purity pure */
-const highlightBoxDeleted: AnnotationEdit<'deleteHighlightBox'> = (document, command) => {
+const highlightBoxDeleted: AnnotationEdit<'deleteHighlightBox'> = (document, command, drawnTips) => {
   const boxes = boxesOf(document, HIGHLIGHT_BOXES)
   const box = boxes.find((one) => one.id === command.highlightBoxId)
   if (box === undefined) return missingBox('CM-53', HIGHLIGHT_BOXES, command.highlightBoxId)
-  const released = { taskUids: new Set<number>(), highlightBoxIds: new Set([box.id]), isKeptTaskGroup: () => true }
+  const released = { taskUids: new Set<number>(), highlightBoxIds: new Set([box.id]), isKeptTaskGroup: () => true, drawnTipLanePercents: drawnTips }
   return acceptedEdit(withScheduleData(document, {
     highlightBoxes: boxes.filter((one) => one !== box),
     commentBoxes: commentBoxesReleasedFrom(document.scheduleData, released),
@@ -517,9 +526,9 @@ const ANNOTATION_EDITS: { readonly [K in AnnotationCommand['type']]: AnnotationE
 
 // Spec: T-108, FR-019, IMPS-825, IMPS-828, CD-4, IMPS-845
 /** @purity pure */
-export function editAnnotation(document: Document, command: AnnotationCommand): EditResult {
-  const run = ANNOTATION_EDITS[command.type] as (held: Document, one: AnnotationCommand) => EditResult
-  return run(document, command)
+export function editAnnotation(document: Document, command: AnnotationCommand, drawnTips = NO_DRAWN_TIPS): EditResult {
+  const run = ANNOTATION_EDITS[command.type] as (held: Document, one: AnnotationCommand, tips: DrawnTipLanePercents) => EditResult
+  return run(document, command, drawnTips)
 }
 
 // <generated -- do not edit by hand>

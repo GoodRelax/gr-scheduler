@@ -171,6 +171,29 @@ export function freeAnchorPointOf(
   return point(xOfInstant(layout, instant), taskGroup.y + taskGroup.height * fraction)
 }
 
+// Spec: IMPS-833, FR-019
+// Why: the inverse of freeAnchorPointOf: where each task-snapped tip is drawn, in percent of its task's band, so a
+// delete frees the tip where the person saw it; the use case runs no layout (JDG-4124).
+/** @purity pure */
+export function drawnTipLanePercentsOf(
+  schedule: ScheduleData,
+  layout: ScheduleLayout,
+  comments: readonly CommentGeometry[],
+): ReadonlyMap<CommentBox['id'], number> {
+  const anchorOf = new Map(comments.map((one) => [one.id, one.anchor]))
+  const taskGroupOf = new Map((schedule.tasks ?? []).map((task) => [task.uid, task.grs.taskGroupId]))
+  const bandOf = new Map(layout.taskGroups.map((one) => [one.taskGroupId, one]))
+  const out = new Map<CommentBox['id'], number>()
+  for (const box of schedule.commentBoxes ?? []) {
+    if (box.leaderTarget.type !== 'task') continue
+    const anchor = anchorOf.get(box.id)
+    const band = bandOf.get(taskGroupOf.get(box.leaderTarget.taskUid) ?? '')
+    if (anchor === undefined || band === undefined || !(band.height > 0)) continue
+    out.set(box.id, Math.min(PERCENT, Math.max(0, ((anchor.y - band.y) / band.height) * PERCENT)))
+  }
+  return out
+}
+
 export interface AnchorSurroundings {
   readonly schedule: ScheduleData
   readonly layout: ScheduleLayout

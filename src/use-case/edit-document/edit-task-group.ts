@@ -9,7 +9,7 @@ import type { Assignment, CommentBox, ScheduleData, Task, TaskGroup } from '../.
 import { withPredecessorLinks, workingCalendarOf } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal, ScheduleDataParts } from './edit-document'
 import { edited, listsOf, refused, reject, settingsOf, withOptional, withScheduleData } from './edit-document'
-import { commentBoxesReleasedFrom } from './edit-annotation'
+import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
 import { documentWithTableWindowsKept } from './edit-document-settings'
 import { createTaskGroup } from './task-group-naming'
 import { editTaskGroupFields } from './task-group-look'
@@ -338,7 +338,7 @@ function isOnDoomedTaskGroup(box: CommentBox, doomed: ReadonlySet<string>): bool
 // Spec: CM-27, FR-032, AT-119, AT-120
 // Why: baselineTasks match by uid rather than by reference, and resources are kept.
 /** @purity pure */
-function scheduleDataPartsAfterDeletion(data: ScheduleData, doomed: DoomedRows): ScheduleDataParts {
+function scheduleDataPartsAfterDeletion(data: ScheduleData, doomed: DoomedRows, drawnTips: DrawnTipLanePercents): ScheduleDataParts {
   const lists = listsOf(data)
   const isDoomedBox = (one: { readonly firstTaskGroupId: string; readonly lastTaskGroupId: string }): boolean =>
     doomed.taskGroupIds.has(one.firstTaskGroupId) || doomed.taskGroupIds.has(one.lastTaskGroupId)
@@ -348,6 +348,7 @@ function scheduleDataPartsAfterDeletion(data: ScheduleData, doomed: DoomedRows):
     taskUids: doomed.taskUids,
     highlightBoxIds: doomedHighlightBoxIds,
     isKeptTaskGroup: (id) => !doomed.taskGroupIds.has(id),
+    drawnTipLanePercents: drawnTips,
   })
   return {
     taskGroups: taskGroupsReleasedFrom(keptTaskGroups, doomed.taskUids),
@@ -377,7 +378,7 @@ function withSettingsReleasedFrom(document: Document, doomed: ReadonlySet<string
 // Why: the Untitled task group that keeps the document holding one is made after the whole batch (document-change-plan.ts),
 // so a batch that deletes the last task group and makes another leaves no Untitled one beside it.
 /** @purity pure */
-function deleteTaskGroup(document: Document, command: TaskGroupCommandOf<'deleteTaskGroup'>): EditResult {
+function deleteTaskGroup(document: Document, command: TaskGroupCommandOf<'deleteTaskGroup'>, drawnTips: DrawnTipLanePercents): EditResult {
   const lists = listsOf(document.scheduleData)
   const subtree = subtreeOf(lists.taskGroups, command.taskGroupId)
   if (subtree === null) {
@@ -386,7 +387,7 @@ function deleteTaskGroup(document: Document, command: TaskGroupCommandOf<'delete
   const taskGroupIds = new Set(subtree.taskGroups.map((one) => one.id))
   const seeds = lists.tasks.filter((task) => taskGroupIds.has(task.grs.taskGroupId)).map((task) => task.uid)
   const doomed: DoomedRows = { taskGroupIds, taskUids: wbsSubtreesOf(lists.tasks, seeds) }
-  const released = withScheduleData(document, scheduleDataPartsAfterDeletion(document.scheduleData, doomed))
+  const released = withScheduleData(document, scheduleDataPartsAfterDeletion(document.scheduleData, doomed, drawnTips))
   return edited(documentWithTableWindowsKept(withSettingsReleasedFrom(released, taskGroupIds)))
 }
 
@@ -399,13 +400,14 @@ export function editTaskGroup(
   command: TaskGroupCommand,
   // Why: the router hands every aggregate the default name; no task group name is settled any more (JDG-3315).
   _defaultTaskGroupName: string,
+  drawnTips = NO_DRAWN_TIPS,
 ): EditResult {
   const byId = new Map(listsOf(document.scheduleData).taskGroups.map((one) => [one.id, one]))
   switch (command.type) {
     case 'createTaskGroup':
       return createTaskGroup(document, command, byId)
     case 'deleteTaskGroup':
-      return deleteTaskGroup(document, command)
+      return deleteTaskGroup(document, command, drawnTips)
     case 'pasteTaskGroupSubtree':
       return pasteTaskGroupSubtree(document, command, byId)
     case 'editTaskGroup':

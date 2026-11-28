@@ -235,23 +235,32 @@ function highlightFillSvg(
   ]
 }
 
+// Spec: FR-019, AT-121, AT-241
+// Why: a box whose style holds no stroke draws no outline (AT-241); its fill and grab points stay.
+/** @purity pure */
+function highlightFrameSvg(box: HighlightGeometry, stroke: string, rounding: string): readonly string[] {
+  if (box.strokeWidthPx === null) return []
+  return [
+    `<rect x="${rounded(box.box.x)}" y="${rounded(box.box.y)}"` +
+      ` width="${rounded(box.box.width)}" height="${rounded(box.box.height)}"` +
+      rounding +
+      ` fill="none" stroke="${stroke}"` +
+      ` stroke-width="${rounded(box.strokeWidthPx)}"${figureKey(`box-${box.id}`)}/>`,
+  ]
+}
+
 // Spec: FR-019, ZO-8, ZO-10, ZO-14, IMPS-1568, IMPS-844
 /** @purity pure */
 function highlightBoxSvg(
   box: HighlightGeometry,
   input: OverlaysInput,
   annotationColor: string,
-): { readonly fill: readonly string[]; readonly frame: string; readonly selection: readonly string[] } {
+): { readonly fill: readonly string[]; readonly frame: readonly string[]; readonly selection: readonly string[] } {
   const { chosen, themed, strokeOfBox } = input
   const stroke = chosen(strokeOfBox.get(box.id), 'outline') ?? annotationColor
   const radius = box.cornerRadiusPx
   const rounding = radius !== null && radius > 0 ? ` rx="${rounded(radius)}"` : ''
-  const frame =
-    `<rect x="${rounded(box.box.x)}" y="${rounded(box.box.y)}"` +
-    ` width="${rounded(box.box.width)}" height="${rounded(box.box.height)}"` +
-    rounding +
-    ` fill="none" stroke="${stroke}"` +
-    ` stroke-width="${rounded(box.strokeWidthPx)}"${figureKey(`box-${box.id}`)}/>`
+  const frame = highlightFrameSvg(box, stroke, rounding)
   const selection = [
     selectionFrameSvg(box.box, themed('S-151'), `box-${box.id}-frame`),
     ...grabPointSquares(box, themed('S-146'), themed('S-151')),
@@ -265,14 +274,14 @@ function highlightBoxSvg(
 /** @purity pure */
 function commentBoxSvg(box: CommentGeometry, input: OverlaysInput, annotationColor: string): readonly string[] {
   const { chosen, themed, settings } = input
-  // Why: a box with no stroke (null) draws no frame and no leader: undefined is the paint left out (CR-851).
-  const stroke = chosen(box.strokeColor ?? undefined, 'outline') ?? annotationColor
+  // Why: a box with no stroke (null) draws no frame and no leader (AT-148).
+  const stroke = box.strokeColor === null ? 'none' : (chosen(box.strokeColor, 'outline') ?? annotationColor)
   const fill = chosen(box.fillColor, 'fill') ?? themed('S-146')
   const ink = chosen(box.textColor, 'outline') ?? themed('S-147')
   const width = rounded(box.strokeWidthPx)
   const [from, to] = leaderOf(box) ?? []
   const parts: string[] = []
-  if (from !== undefined && to !== undefined) {
+  if (from !== undefined && to !== undefined && box.strokeColor !== null) {
     parts.push(
       `<line x1="${rounded(from.x)}" y1="${rounded(from.y)}" x2="${rounded(to.x)}" y2="${rounded(to.y)}"` +
         ` stroke="${stroke}" stroke-width="${width}"${figureKey(`comment-${box.id}-leader`)}/>`,
@@ -416,7 +425,7 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
   for (const box of geometry.highlightBoxes) {
     const drawn = highlightBoxSvg(box, input, annotationColor)
     fillParts.push(...drawn.fill)
-    linkParts.push(drawn.frame)
+    linkParts.push(...drawn.frame)
     if (selectedBoxes.has(box.id)) selectionParts.push(...drawn.selection)
   }
 

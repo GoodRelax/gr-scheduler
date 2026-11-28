@@ -1132,8 +1132,8 @@ function noteHitOf(
     if (grabPoint !== null) return highlightHit(box, grabPoint)
   }
   for (const box of highlights) {
-    // Why: HB-12 measures the reach from the drawn line's edge, so it starts at half the drawn width.
-    const half = box.strokeWidthPx / 2
+    // Why: HB-12 measures the reach from the drawn line's edge, so it starts at half the drawn width (0 with no line).
+    const half = (box.strokeWidthPx ?? 0) / 2
     if (isOnTheFrame(x, y, box.box, onShape ? half : half + sizes['S-293'])) {
       return highlightHit(box, { kind: 'body' })
     }

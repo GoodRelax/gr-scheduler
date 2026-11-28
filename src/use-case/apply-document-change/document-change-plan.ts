@@ -24,6 +24,7 @@ import {
   withOptional,
   withScheduleData,
   type DocumentCommand,
+  type DrawnTipLanePercents,
   type EditReport,
   type Refusal,
   type SettingsLimits,
@@ -51,6 +52,9 @@ export interface PlanInput {
   readonly newTaskGroupId: string
   readonly editedBy: string
   readonly updatedAt: string
+  // Spec: IMPS-833
+  // Why: optional: only the screen draws the tips; a writer without a picture frees a task-snapped tip at the lane middle.
+  readonly drawnTipLanePercents?: DrawnTipLanePercents
 }
 
 export type StampRefusal = { readonly step: 'WS-1'; readonly reason: 'staleStamp' }
@@ -227,7 +231,7 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
   for (const [commandIndex, command] of input.commands.entries()) {
-    const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName)
+    const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue

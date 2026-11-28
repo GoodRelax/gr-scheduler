@@ -30,7 +30,7 @@ import {
   setGroupsOf,
   withScheduleData,
 } from './edit-document'
-import { commentBoxesReleasedFrom } from './edit-annotation'
+import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
 import { documentWithTableWindowsKept } from './edit-document-settings'
 import { taskGroupsReleasedFrom, tasksRankedByTheTaskGroupTree, wbsSubtreesOf } from './edit-task-group'
 import { repriced } from './percent-complete'
@@ -273,7 +273,7 @@ function editTaskFields(
 // Spec: CM-7, FR-019, JDG-3315
 // Why: no IV-2 refusal (an earlier CM-7 of a select-all may take this subtree, AG-3); snapped tips go free (FR-031).
 /** @purity pure */
-function deleteTask(document: Document, uid: Task['uid']): EditResult {
+function deleteTask(document: Document, uid: Task['uid'], drawnTips: DrawnTipLanePercents): EditResult {
   const data = document.scheduleData
   const lists = listsOf(data)
   const doomed = wbsSubtreesOf(lists.tasks, [uid])
@@ -292,6 +292,7 @@ function deleteTask(document: Document, uid: Task['uid']): EditResult {
         taskUids: doomed,
         highlightBoxIds: new Set(),
         isKeptTaskGroup: () => true,
+        drawnTipLanePercents: drawnTips,
       }),
       assignments: lists.assignments.filter((one) => one.taskUid === undefined || !doomed.has(one.taskUid)),
       taskGroups: taskGroupsReleasedFrom(lists.taskGroups, doomed),
@@ -333,13 +334,13 @@ function editHeldTask(document: Document, command: HeldTaskCommand, task: Task, 
 
 // Spec: T-108, IV-2
 /** @purity pure */
-export function editTask(document: Document, command: TaskCommand, _defaultTaskGroupName: string): EditResult {
+export function editTask(document: Document, command: TaskCommand, _defaultTaskGroupName: string, drawnTips = NO_DRAWN_TIPS): EditResult {
   const within = workingCalendarOf(document.scheduleData)
   switch (command.type) {
     case 'createTask':
       return createTask(document, command, within)
     case 'deleteTask':
-      return deleteTask(document, command.taskUid)
+      return deleteTask(document, command.taskUid, drawnTips)
     case 'pasteTasks':
       return pasteTasks(document, command, within)
   }

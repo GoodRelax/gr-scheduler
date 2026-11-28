@@ -595,14 +595,15 @@ function showModesReset(schedule: ScheduleData): ScheduleData {
 }
 
 // Spec: FR-055, OP-10, IMPS-805
-// Why: with no stored date the fit has no origin day and places no left edge; any date measures alike.
+// Why: with no stored date the fit has no origin day and places no left edge; any date (with a top edge) measures alike.
 /** @purity pure */
 function datedSettings(context: InputContext): DocumentSettings {
   const settings = settingsOf(context.document)
   const held = heldScrollAnchorOf(settings)
   if (dayOf(held.scrollDate) !== null) return settings
-  const scrollDate = scrolledAnchor(context, 0, 0).scrollDate ?? context.today
-  return { ...settings, scrollPosition: scrollPositionOf({ ...held, scrollDate }) }
+  const at = scrolledAnchor(context, 0, 0)
+  const scrollTaskGroupId = held.scrollTaskGroupId ?? at.scrollTaskGroupId
+  return { ...settings, scrollPosition: scrollPositionOf({ ...held, scrollDate: at.scrollDate ?? context.today, scrollTaskGroupId }) }
 }
 
 // Trap: keep the discard out of fitZoom: viewSettings in view-place.ts shares it; HF-8 forbids it at startup.

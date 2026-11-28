@@ -42,7 +42,7 @@ export type { SearchJumpPlan, SearchJumpTarget, UnstoredZoom } from './search-ju
 export { confirmationOwedBy } from './deletion-confirmations'
 export type { DeletionQuestion } from './deletion-confirmations'
 export type { DependencyCommand, DependencyEdge } from './edit-dependency'
-export type { AnnotationCommand, AnnotationAnchor, HighlightRange } from './edit-annotation'
+export type { AnnotationCommand, AnnotationAnchor, DrawnTipLanePercents, HighlightRange } from './edit-annotation'
 export type { ResourceCommand } from './edit-resource'
 export type { CalendarCommand } from './edit-calendar'
 export type { ProjectCommand, ProjectProfileFields } from './edit-project'
@@ -70,7 +70,7 @@ export {
 import { editTask, type TaskCommand } from './edit-task'
 import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
 import { editDependency, type DependencyCommand } from './edit-dependency'
-import { editAnnotation, type AnnotationCommand } from './edit-annotation'
+import { editAnnotation, NO_DRAWN_TIPS, type AnnotationCommand, type DrawnTipLanePercents } from './edit-annotation'
 import { editResource, type ResourceCommand } from './edit-resource'
 import { editCalendar, type CalendarCommand } from './edit-calendar'
 import { editProject, type ProjectCommand } from './edit-project'
@@ -570,6 +570,7 @@ type AggregateEdit = (
   command: DocumentCommand,
   limits: SettingsLimits,
   defaultTaskGroupName: string,
+  drawnTips: DrawnTipLanePercents,
 ) => EditResult
 
 /** @purity pure */
@@ -585,17 +586,17 @@ function routes<K extends readonly string[]>(
 }
 
 const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
-  ...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName) =>
-    editTask(document, command as TaskCommand, defaultTaskGroupName),
+  ...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName, drawnTips) =>
+    editTask(document, command as TaskCommand, defaultTaskGroupName, drawnTips),
   ),
-  ...routes(COMMAND_KINDS_BY_UNION.TaskGroupCommand, (document, command, _limits, defaultTaskGroupName) =>
-    editTaskGroup(document, command as TaskGroupCommand, defaultTaskGroupName),
+  ...routes(COMMAND_KINDS_BY_UNION.TaskGroupCommand, (document, command, _limits, defaultTaskGroupName, drawnTips) =>
+    editTaskGroup(document, command as TaskGroupCommand, defaultTaskGroupName, drawnTips),
   ),
   ...routes(COMMAND_KINDS_BY_UNION.DependencyCommand, (document, command) =>
     editDependency(document, command as DependencyCommand),
   ),
-  ...routes(COMMAND_KINDS_BY_UNION.AnnotationCommand, (document, command) =>
-    editAnnotation(document, command as AnnotationCommand),
+  ...routes(COMMAND_KINDS_BY_UNION.AnnotationCommand, (document, command, _limits, _name, drawnTips) =>
+    editAnnotation(document, command as AnnotationCommand, drawnTips),
   ),
   ...routes(COMMAND_KINDS_BY_UNION.ResourceCommand, (document, command) =>
     editResource(document, command as ResourceCommand),
@@ -619,6 +620,8 @@ export function editDocument(
   command: DocumentCommand,
   limits: SettingsLimits,
   defaultTaskGroupName: string,
+  // Spec: IMPS-833
+  drawnTips: DrawnTipLanePercents = NO_DRAWN_TIPS,
 ): EditResult {
   const run = ROUTES.get(command.type)
   if (run === undefined) {
@@ -630,7 +633,7 @@ export function editDocument(
       },
     ])
   }
-  return withinUidCeiling(command, run(document, command, limits, defaultTaskGroupName))
+  return withinUidCeiling(command, run(document, command, limits, defaultTaskGroupName, drawnTips))
 }
 
 // Trap: the uid column's own bound (2147483647, JDG-3564); the fallback is never reached while that column holds a max.

@@ -67,6 +67,7 @@ import {
   taskSearchColumnHeadings,
 } from '../screen-renderer/screen-renderer'
 import { hasRoomBelowPinsIn } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { drawnTipLanePercentsOf } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { AgentSnapshot, SnapshotSource } from './snapshot-source'
 
 type CodecRefusalReason = Extract<DocumentCodec.JsonDecoding, { readonly ok: false }>['reason']
@@ -988,6 +989,15 @@ function historyStepThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, row
   return { isAccepted: true, stamp: stampHandedOut(stampOf(outcome.document), snapshot), isScheduleDataUpdated: outcome.hasUpdatedSchedule, createdUids: [] }
 }
 
+// Spec: IMPS-833
+// Why: the page draws the picture an agent's delete lands on, so a freed tip stays where the person sees it (JDG-4124).
+/** @purity pure */
+function drawnTipsOf(snapshot: AgentSnapshot): Pick<Parameters<typeof applyDocumentChange>[0], 'drawnTipLanePercents'> {
+  const frame = snapshot.frame
+  if (frame === null) return {}
+  return { drawnTipLanePercents: drawnTipLanePercentsOf(snapshot.document.scheduleData, frame.layout, frame.geometry.commentBoxes) }
+}
+
 /** @purity non-pure */
 function planAndApply(
   wiring: AgentApiWiring,
@@ -1006,6 +1016,7 @@ function planAndApply(
       newTaskGroupId: globalThis.crypto.randomUUID(),
       editedBy: wiring.writerName,
       updatedAt: snapshot.readAt,
+      ...drawnTipsOf(snapshot),
     },
     wiring.holder,
     wiring.audience,

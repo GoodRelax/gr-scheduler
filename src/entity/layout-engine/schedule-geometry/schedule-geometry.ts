@@ -59,7 +59,7 @@ import { progressLineOf } from './progress-line'
 import { baselineBarOf, isThinShape, taskGeometryOf, thinTierMiddle } from './task-figures'
 import { parentTaskGeometryOf, type ParentTaskFamilies, type ParentTaskGeometry } from './parent-task-arrows'
 
-export { anchorSnapsOf, commentAnchorPointOf, freeAnchorPointOf, leaderOf } from './comment-box'
+export { anchorSnapsOf, commentAnchorPointOf, drawnTipLanePercentsOf, freeAnchorPointOf, leaderOf } from './comment-box'
 export type { AnchorSnap, AnchorSnapPoint, AnchorTarget, AnchorTaskFigure } from './comment-box'
 export { arrowHeadOf, selectedLinksOf } from './dependency-route'
 export type { ParentTaskFamilies } from './parent-task-arrows'
@@ -211,7 +211,8 @@ export interface HighlightGeometry {
   readonly id: string
   readonly box: ScreenRect
   readonly cornerRadiusPx: number | null
-  readonly strokeWidthPx: number
+  // Why: null when the style holds no stroke, and the box draws no outline (AT-241).
+  readonly strokeWidthPx: number | null
   readonly fillColor: Color
   readonly fillOpacity: number
   readonly hasSideHandles: { readonly leftRight: boolean; readonly topBottom: boolean }

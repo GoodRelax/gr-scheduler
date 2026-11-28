@@ -45,6 +45,7 @@ import {
   type PointerWalk,
 } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
+  drawnTipLanePercentsOf,
   geometryFromLayout,
   type ScheduleGeometry,
   type ParentTaskFamilies,
@@ -3704,6 +3705,7 @@ export function frameLoop(
         newTaskGroupId: crypto.randomUUID(),
         editedBy: EDITED_BY_SCREEN,
         updatedAt: readInstantOfWrite(),
+        drawnTipLanePercents: drawnTipLanePercentsOf(documentBefore.scheduleData, frame.layout, frame.geometry.commentBoxes),
       },
       holder,
       audience,

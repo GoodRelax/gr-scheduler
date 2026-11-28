@@ -119,7 +119,7 @@ export function highlightGeometry(schedule: ScheduleData, layout: ScheduleLayout
       box: { x: x0, y, width, height },
       // Why: not defaulted to S-132: CM-52 gives that to a new box, and a box that states none draws none.
       cornerRadiusPx: box.style.cornerRadiusPx === undefined ? null : drawnAnnotationNumber(box.style.cornerRadiusPx, 'S-132'),
-      strokeWidthPx: drawnAnnotationNumber(box.style.stroke?.widthPx, 'S-369'),
+      strokeWidthPx: box.style.stroke === undefined ? null : drawnAnnotationNumber(box.style.stroke.widthPx, 'S-369'),
       fillColor: box.style.fill.color,
       fillOpacity: opacityOf(box.style.fill),
       hasSideHandles: sideHandlesOf(width, height),
