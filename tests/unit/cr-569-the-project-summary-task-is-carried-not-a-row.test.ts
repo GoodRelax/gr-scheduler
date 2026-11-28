@@ -265,11 +265,15 @@ describe('CR-569 -- MR-4 on an MS Project file built in the test', () => {
     expect(document.scheduleData.importedTopTaskOutlineLevel).toBe(1)
   })
 
-  it(`${MR_4_TWO_KEYS}: a UID 0 task at OutlineLevel 1 is still a Task`, () => {
+  // Why: a beta Task's uid is 1 or more (JDG-3564), so a UID 0 task at OutlineLevel 1 cannot be carried as a Task;
+  // the import is refused and the fault names that Task element (JDG-4121, MR-4).
+  it(`${MR_4_TWO_KEYS}: a UID 0 task at OutlineLevel 1 is refused, naming its Task element`, () => {
     const text = PROJECT_LIBRE_FILE.replace('<UID>4</UID>', '<UID>0</UID>')
-    const read = accepted(text)
-    expect((read.scheduleData.tasks ?? []).some((each) => each.uid === 0)).toBe(true)
-    expect(read.scheduleData.tasks).toHaveLength(4)
+    expect(text).not.toBe(PROJECT_LIBRE_FILE)
+    const read = documentFromMspdi(text, CURRENT)
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.faults.map((each) => each.at)).toContain('/Project/Tasks/Task[4]')
   })
 })
 

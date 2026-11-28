@@ -169,8 +169,11 @@ export function printedValueTypes(): PrintedValueTable {
 }
 
 export const namedTypesOf = (typeText: string): string[] =>
-  // Why: a quoted literal such as 'text' is a value, not a named type (AV-17)
-  (typeText.replace(/'[^']*'/g, '').match(/[A-Za-z_$][\w$]*/g) ?? []).filter((word) => !BUILT_IN_WORDS.has(word))
+  // Why: a quoted literal such as 'text' is a value, not a named type (AV-17), and so is the property key of an
+  // inline object type such as AV-3's documentFaults ({ readonly jsonPointer: string; ... }).
+  (typeText.replace(/'[^']*'/g, '').replace(/[A-Za-z_$][\w$]*\??\s*:/g, '').match(/[A-Za-z_$][\w$]*/g) ?? []).filter(
+    (word) => !BUILT_IN_WORDS.has(word),
+  )
 
 export const valueRowsPointedAt = (text: string): string[] =>
   [...text.matchAll(/`(AV-\d+)`/g)].map((found) => found[1] ?? '')

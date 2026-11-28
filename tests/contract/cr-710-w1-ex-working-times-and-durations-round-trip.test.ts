@@ -43,7 +43,8 @@ const CLAUSES = [
   '`start` から `finish` までの、文書の暦の稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。',
   '公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く',
   '`FR-011` が日時から数えた実績の長さ（分）。',
-  '時間帯（`WorkingTime` の並び、始まりの順）。',
+  // Why: the beta AT-158 (already in the spec) words the spans as the working spans of the day, with a default when absent.
+  '稼働の時間帯。workingTimes の無い稼働日では、GRS は 08:00-12:00 と 13:00-17:00 を使う',
 ]
 
 const STOP_FROM_DURATION =
@@ -159,12 +160,11 @@ describe('AT-158 / AT-159: WorkingTimes are read onto the weekday and the except
   })
 
   // Why: beta has no ordinal (RN-061; the order is the array's); the alpha reading is kept and names the missing column.
-  it('gives the spans of one day distinct ordinals that rise with the order', () => {
-    const ordinals = (calendar?.weekDays?.find((one) => one.dayType === 3)?.workingTimes ?? []).map(
-      (one) => (one as unknown as { readonly ordinal: number }).ordinal,
-    )
-    expect(new Set(ordinals).size).toBe(3)
-    expect([...ordinals]).toEqual([...ordinals].sort((a, b) => a - b))
+  // Why: a beta WorkingTime holds no ordinal; the order of the spans is the array order, which rises with the start (AT-158).
+  it('gives the spans of one day distinct places that rise with the order', () => {
+    const starts = (calendar?.weekDays?.find((one) => one.dayType === 3)?.workingTimes ?? []).map((one) => String(one.fromTime))
+    expect(new Set(starts).size).toBe(3)
+    expect([...starts]).toEqual([...starts].sort())
   })
 
   it('holds the spans of a working exception day', () => {
@@ -447,25 +447,22 @@ describe('FR-073: a GRS JSON of the old shape is refused whole, not read onto em
     expect(documentFromJson(jsonFromDocument(held)).ok).toBe(true)
   })
 
-  it('refuses a weekday that has no workingTimes column', () => {
-    expect(documentFromJson(without((parsed) => delete parsed['scheduleData'].calendars[0].weekDays[1].workingTimes)).ok).toBe(false)
-  })
-
-  it('refuses an exception that has no workingTimes column', () => {
-    const withException = documentWith({ working: MONDAY_TO_FRIDAY_WITH_SPANS, exceptions: [exceptionOf(1, JAN_THURSDAY, JAN_THURSDAY, false)] }, [taskRow(1, {})])
-    const parsed = JSON.parse(jsonFromDocument(withException)) as Record<string, any>
-    delete parsed['scheduleData'].calendars[0].exceptions[0].workingTimes
-    expect(documentFromJson(JSON.stringify(parsed)).ok).toBe(false)
-  })
+  // Why: retired by AT-158 / AT-159 (CR-851): workingTimes is optional; a working day without it uses 08:00-12:00 and 13:00-17:00.
 
   // Why: beta holds the data time zone on scheduleData, not on the project (AT-157).
   it('refuses a project that has no scheduleDataTimeZone column', () => {
     expect(documentFromJson(without((parsed) => delete parsed['scheduleData'].scheduleDataTimeZone)).ok).toBe(false)
   })
 
-  it('refuses the old shape under an older version too: nothing is converted', () => {
-    const text = without((parsed) => delete parsed['scheduleData'].calendars[0].weekDays[1].workingTimes, '2026-09-01T00:00:00Z')
-    expect(documentFromJson(text).ok).toBe(false)
+  // Why: GRS reads no version older than the one it knows (JDG-3306): an older schemaVersionUtc is refused whole as
+  // formatTooOld (RS-91) before any column is read, so nothing is converted.
+  it('refuses a document under an older version as too old (RS-91): nothing is converted', () => {
+    const known = String((JSON.parse(jsonFromDocument(held)) as Record<string, unknown>)['schemaVersionUtc'])
+    const older = '2026-09-01T00:00:00Z'
+    expect(older < known, `${older} is older than ${known}`).toBe(true)
+    const reading = documentFromJson(without(() => undefined, older), known)
+    expect(reading.ok).toBe(false)
+    if (!reading.ok) expect(reading.reason).toBe('RS-91')
   })
 })
 

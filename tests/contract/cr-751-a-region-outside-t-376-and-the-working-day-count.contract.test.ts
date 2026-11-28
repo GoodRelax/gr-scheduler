@@ -45,7 +45,8 @@ function offsetMinutesOf(cell: string): number {
 
 // Spec: FR-156
 // Why: CR-755 -- a region name (the old values) is outside the table now, as is a made-up or mis-spelt key.
-const OUTSIDE = ['Mars/Base', 'Asia/Tokyo', 'UTC', '', 'utc+09:00', ' UTC+09:00', 'UTC+9:00', '+09:00', 'UTC+09:00 dst']
+// Why: beta stores the offset "+09:00" itself (JDG-3644), so the bare offset is no longer outside.
+const OUTSIDE = ['Mars/Base', 'Asia/Tokyo', 'UTC', '', 'utc+09:00', ' UTC+09:00', 'UTC+9:00', 'UTC+09:00 dst']
 
 // Why: the beta document holds an offset where alpha held a T-376 key (RN-122: the UTC prefix is dropped); a daylight key
 // as the base is written with its daylight name type, which the base does not take (only a display clock names one).
@@ -144,7 +145,8 @@ describe('FR-156 / T-376: the roster the code holds is the table', () => {
     // Why: the stored S-574 is beta: sameAsScheduleData where alpha held null, a fixed offset where it held a key.
     expect(viewRegionOf('UTC+09:00', { type: 'sameAsScheduleData' })).toBe('UTC+09:00')
     expect(viewRegionOf('UTC+09:00', { type: 'fixed', ...baseOfKey('UTC+01:00') })).toBe('UTC+01:00')
-    for (const value of [...OUTSIDE, ...DAYLIGHT_KEYS]) {
+    // Why: retired by JDG-3645 (CR-851): the view base holds a standard offset only, so a daylight view base has no beta form.
+    for (const value of OUTSIDE) {
       expect(viewRegionOf('UTC+09:00', { type: 'fixed', ...baseOfKey(value) }), JSON.stringify(value)).toBe('UTC+09:00')
     }
   })
@@ -199,8 +201,7 @@ describe('FR-156 / OP-6: a view key outside T-376 does not refuse; after a repla
     ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: 'Mars/Base' }],
     ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: 'Asia/Tokyo' }],
     ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: '' }],
-    // Why: CR-755 (X-r) -- the view base takes a standard-time key only; a daylight key goes back to the default.
-    ['S-574', 'viewTimeZone', { type: 'fixed', ...baseOfKey('UTC-07:00 DST') }],
+    // Why: retired by JDG-3645 (CR-851): the daylight view base case goes; a daylight row is tested only in additionalTimeZones.
     ['S-575', 'additionalTimeZones', [clockOfKey('UTC+09:00'), { utcOffset: 'Mars/Base', zoneNameType: 'standard' }]],
     ['S-575', 'additionalTimeZones', [{ utcOffset: 'Asia/Tokyo', zoneNameType: 'standard' }]],
     ['S-575', 'additionalTimeZones', clockOfKey('UTC+09:00')],

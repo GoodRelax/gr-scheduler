@@ -5,7 +5,6 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/json-codec'
 import type { ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
@@ -15,7 +14,6 @@ import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedul
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
 const verticalIn = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -431,62 +429,4 @@ describe('S-63 -- isProgressMarkerVisible defaults to true', () => {
   })
 })
 
-
-const T_297_DROP_FIRST = '`GRS JSON` を読むとき、`GRS` は、スキーマを走らせる前に、表 T-297 の列を捨てること。'
-// Spec: IMPS-1308
-const T_297_SILENT = '`GRS` は、捨てた列を通知しないこと。`GRS` は、捨てた列を書き戻さないこと。'
-
-const RETIRED: readonly { readonly entity: string; readonly column: string }[] = specTable('T-297').rows.map((row) => ({
-  entity: bare(row.cells[0] ?? ''),
-  column: bare(row.cells[1] ?? ''),
-}))
-
-function oldDocumentText(): string {
-  const document = documentOf([{ name: 'Alpha', start: '2026-04-06', finish: '2026-04-24' }])
-  // Why: the beta keeps a task's style in grs.style (RN-008), so the retired columns of TaskVisual stand there.
-  const visual: Record<string, unknown> = { ...blankTaskStyle(false) }
-  // Why: the two values a saved document used to carry; any value is dropped before the schema runs.
-  for (const one of RETIRED) visual[one.column] = one.column === 'nameAnchor' ? 'middleRight' : 'start'
-  const task = document.scheduleData.tasks[0]
-  document.scheduleData.tasks = [{ ...task, grs: { ...task.grs, style: visual } }]
-  return JSON.stringify(document)
-}
-
-describe('T-297 -- retired columns are dropped when read', () => {
-  it('T-297 still says: スキーマを走らせる前に ... 捨てて読む / 通知してはならず、書き戻してもならない', () => {
-    expect(DESIGN).toContain(T_297_DROP_FIRST)
-    expect(DESIGN).toContain(T_297_SILENT)
-    expect(RETIRED).toEqual([
-      { entity: 'TaskVisual', column: 'nameAnchor' },
-      { entity: 'TaskVisual', column: 'nameAlign' },
-    ])
-  })
-
-  it('RK-1 / RK-2: a document with nameAnchor / nameAlign opens without error and without a notice', () => {
-    // Spec: T-297, RK-1, RK-2
-    const decoded = documentFromJson(oldDocumentText())
-    expect(decoded.ok, JSON.stringify(decoded.ok ? '' : decoded.faults)).toBe(true)
-    if (!decoded.ok) return
-    for (const one of RETIRED) {
-      expect(decoded.unreadColumns.join(' '), `${T_297_SILENT}: ${one.column}`).not.toContain(one.column)
-    }
-    const visual = decoded.document.scheduleData.tasks?.[0]?.grs.style as unknown as Record<string, unknown>
-    for (const one of RETIRED) expect(Object.keys(visual)).not.toContain(one.column)
-  })
-
-  it('RK-1 / RK-2: opening it raises no notice on the screen', () => {
-    // Spec: T-297
-    const decoded = documentFromJson(oldDocumentText())
-    if (!decoded.ok) throw new Error('premise: the document opens')
-    const built = bench(decoded.document as unknown as Record<string, unknown>)
-    expect(built.view().notices, T_297_SILENT).toEqual([])
-  })
-
-  it('RK-1 / RK-2: 書き戻してもならない -- saving does not write them back', () => {
-    // Spec: T-297
-    const decoded = documentFromJson(oldDocumentText())
-    if (!decoded.ok) throw new Error('premise: the document opens')
-    const written = jsonFromDocument(decoded.document)
-    for (const one of RETIRED) expect(written, T_297_SILENT).not.toContain(`"${one.column}"`)
-  })
-})
+// Why: retired by CR-851 X-b (CR-851): table T-297 and the old readers are deleted, so no retired column is dropped on read any more.

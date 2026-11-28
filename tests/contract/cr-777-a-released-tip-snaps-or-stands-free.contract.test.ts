@@ -48,7 +48,7 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
     return { built, corner }
   }
 
-  it('a release 3px from a bar corner writes the figure, the point and the free columns at that point', () => {
+  it('a release 3px from a bar corner writes the figure and the point, and no fallback point', () => {
     const { built, corner } = cornerOfBar()
     dragTip(built, { x: corner.at.x - 3, y: corner.at.y - 3 })
     const target = leaderOf(commentStored(built.loop))
@@ -56,12 +56,8 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
     expect(target['highlightBoxId']).toBeUndefined()
     expect(tipOf(built.loop).x).toBeCloseTo(corner.at.x, 3)
     expect(tipOf(built.loop).y).toBeCloseTo(corner.at.y, 3)
-    // Trap: the free columns at the snapped point have no beta home: a snapped leader names its target only (ET-22;
-    // MAPPING anchorDate: the fallback point of a box that stays snapped is dropped). Kept as written; a ruling is asked.
-    expect(target['taskGroupId']).toBe(groupOf(BAR_UID))
-    expect(String(target['dateTime']).slice(0, 16)).toBe('2026-04-06T00:00')
-    const band = bandOf(built.loop, groupOf(BAR_UID))
-    expect(band.y + (band.height * ((target['taskGroupTopOffsetPercent'] as number | undefined) ?? 50)) / 100).toBeCloseTo(corner.at.y, 0)
+    // Why: retired by JDG-3547 (CR-851): a task target holds no fallback point, so the free columns at the snapped point are not written.
+    for (const key of ['taskGroupId', 'dateTime', 'taskGroupTopOffsetPercent']) expect(target[key], key).toBeUndefined()
   })
 
   it('the box stays where it stood on the screen (CM-51), and one undo restores both columns sets', () => {

@@ -19,8 +19,6 @@ const NOTE_TH_1 = "`IMPS-170` —— `TH-1` は `_assets/tbl-settings.md` の `S
 
 // Why: CR-851 moved S-73 to table T-202, where it names the hue ('blue', ...); table T-305 alone holds the angles.
 const S_73 = specTable('T-202').rows.find((one) => one.id === 'S-73')
-const HUE_MIN = Number(bare(S_73?.by['下限'] ?? ''))
-const HUE_MAX = Number(bare(S_73?.by['上限'] ?? ''))
 
 interface RosterRow {
   readonly specTableRowId: string
@@ -68,17 +66,10 @@ describe('CR-557 -- the manuscript still says what these cases read', () => {
     expect(REQUIREMENTS).toContain(NOTE_TH_1)
   })
 
-  it('premise: S-73 states integer bounds', () => {
-    expect(Number.isInteger(HUE_MIN) && Number.isInteger(HUE_MAX)).toBe(true)
-  })
-
-  it('premise: table T-305 names TH-1 .. TH-n in order, each hue within S-73 bounds', () => {
+  // Why: retired by JDG-3541 (CR-851): S-73 is a hue name with no integer bounds; the angles live only in table T-305.
+  it('premise: table T-305 names TH-1 .. TH-n in order', () => {
     const rows = expectedRoster()
     expect(rows.map((one) => one.specTableRowId)).toEqual(rows.map((_, index) => `TH-${index + 1}`))
-    for (const one of rows) {
-      expect(one.hue).toBeGreaterThanOrEqual(HUE_MIN)
-      expect(one.hue).toBeLessThanOrEqual(HUE_MAX)
-    }
   })
 })
 
@@ -93,13 +84,10 @@ describe('CR-557 S-1 -- theme-hue-roster.json is table T-305', () => {
     expect(first?.name).toBe(s73Default())
   })
 
-  it('every hue is an integer within S-73 bounds and no hue repeats', () => {
+  // Why: retired by JDG-3541 (CR-851): the S-73 bounds part goes (S-73 names the hue); integer and no repeat stay.
+  it('every hue is an integer and no hue repeats', () => {
     const hues = readRoster().map((one) => one.hue)
-    for (const hue of hues) {
-      expect(Number.isInteger(hue)).toBe(true)
-      expect(hue).toBeGreaterThanOrEqual(HUE_MIN)
-      expect(hue).toBeLessThanOrEqual(HUE_MAX)
-    }
+    for (const hue of hues) expect(Number.isInteger(hue)).toBe(true)
     expect(new Set(hues).size).toBe(hues.length)
   })
 })

@@ -228,10 +228,5 @@ describe('DFC-418: the write path judges the figure (AG-5, FR-078)', () => {
     expect(out.ok).toBe(false)
   })
 
-  it('still clears the column, which is not an unknown word (AT-101)', () => {
-    const out = editTask(document(), {
-      kind: 'setTaskVisualMilestoneGlyph', taskUid: 1, milestoneGlyph: null,
-    } as never, DEFAULT_TASK_GROUP_NAME_FIXTURE)
-    expect(out.ok).toBe(true)
-  })
+  // Retired by JDG-3311 (CR-851): a milestone must hold milestoneShape (AT-101, SCH TaskStyle), so clearing it has no carrier.
 })

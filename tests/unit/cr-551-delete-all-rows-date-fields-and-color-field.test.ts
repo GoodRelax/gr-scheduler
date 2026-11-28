@@ -52,7 +52,9 @@ const S_337 = hexIn(verticalIn('T-236', 'S-337').by['明るいテーマ'] ?? '')
 const S_338 = numberOf(verticalIn('T-206', 'S-338').by['既定'] ?? '')
 
 // Spec: T-294
-const T_294 = specTable('T-294').rows.map((row) => bare(row.cells[1] ?? ''))
+// Why: the beta palette names spell the two grays in camel case (CV-9; R7 of the GRS JSON mapping); table T-294 still prints them in lower case.
+const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+const T_294 = specTable('T-294').rows.map((row) => bare(row.cells[1] ?? '')).map((one) => PALETTE_NAME_OF[one] ?? one)
 const TRANSPARENT = bare(verticalIn('T-294', 'S-324').cells[1] ?? '')
 const BLACK = bare(verticalIn('T-294', 'S-315').cells[1] ?? '')
 const NAMED = T_294.filter((one) => one !== TRANSPARENT)
@@ -319,7 +321,7 @@ const FR_006_COLOR_LAST =
 const FR_006_WIDTH_AFTER =
   '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
 // Why: the columns of the look rows in FR-006's order; TaskGroup.color is the task group band's fill.
-const LOOK_ORDER: readonly string[] = ['strokeWidthPx', 'strokeColor', 'fillColor', 'fillTransparencyPercent', 'textColor']
+const LOOK_ORDER: readonly string[] = ['strokeWidthPx', 'strokeColor', 'fillColor', 'fillOpacityPercent', 'textColor']
 const LOOK_ALIAS: Readonly<Record<string, string>> = { color: 'fillColor' }
 
 const T_016 = specTable('T-016')

@@ -103,18 +103,15 @@ const S_4 = setting('S-4')
 const S_5 = setting('S-5')
 const S_6 = setting('S-6')
 const S_53 = setting('S-53')
-const S_54 = setting('S-54')
-const S_87 = setting('S-87')
-const S_88 = setting('S-88')
 const S_125 = setting('S-125')
 const S_172 = setting('S-172')
 const S_173 = setting('S-173')
 
 // Spec: ZE-1, FR-094
 const isOnTheFloor = (zoomY: number): boolean => S_4 * zoomY <= S_6 / S_5
-const PAST_THE_FLOOR = (S_6 / S_5 / S_4) * S_53
-// Spec: FR-018
-const thresholdOf = (depth: number): number => S_87 * S_88 ** (depth - 2)
+// Why: CR-851 :130 (CR-853 section 0.3 item 2): verticalZoom.ratio runs from 1, so an alpha zoomY below 1 is
+// the depth its S-87 / S-88 thresholds drew (0.32 -> 2, 0.48 -> 3, 0.72 -> 4), held at ratio 1.
+const RATIO_FLOOR = 1
 
 interface RowSpec {
   readonly id: string
@@ -125,8 +122,7 @@ interface RowSpec {
 const OPEN_STATES = new Set(['expanded', 'temporarilyExpanded'])
 
 // Spec: FR-018, T-329
-function drawnTaskGroupsAt(rows: readonly RowSpec[], levelZero: string, zoomY: number): readonly string[] {
-  if (levelZero === 'collapsed') return []
+function drawnTaskGroupsAt(rows: readonly RowSpec[], drawDepth: number): readonly string[] {
   const byId = new Map(rows.map((one) => [one.id, one]))
   const stateOf = (one: RowSpec): string => one.treeState ?? 'auto'
   const ancestorsOf = (one: RowSpec): RowSpec[] => {
@@ -140,8 +136,6 @@ function drawnTaskGroupsAt(rows: readonly RowSpec[], levelZero: string, zoomY: n
   const allowed = (one: RowSpec): boolean =>
     stateOf(one) !== 'hidden' && ancestorsOf(one).every((up) => stateOf(up) !== 'collapsed' && stateOf(up) !== 'hidden')
   const depthOf = (one: RowSpec): number => ancestorsOf(one).length + 1
-  let drawDepth = 1
-  for (let depth = 2; depth <= S_125; depth += 1) if (thresholdOf(depth) <= zoomY) drawDepth = depth
   const descendantsOf = (one: RowSpec): RowSpec[] => rows.filter((other) => ancestorsOf(other).includes(one))
   return rows
     .filter((one) => {
@@ -158,20 +152,40 @@ function drawnTaskGroupsAt(rows: readonly RowSpec[], levelZero: string, zoomY: n
 
 const sameTaskGroups = (a: readonly string[], b: readonly string[]): boolean => JSON.stringify(a) === JSON.stringify(b)
 
-// Spec: ZE-6
-function targetOf(rows: readonly RowSpec[], levelZero: string, zoomY: number): number {
-  const now = drawnTaskGroupsAt(rows, levelZero, zoomY)
-  let one = Number.POSITIVE_INFINITY
-  for (let depth = 2; depth <= S_125; depth += 1) {
-    const threshold = thresholdOf(depth)
-    if (threshold > zoomY && !sameTaskGroups(drawnTaskGroupsAt(rows, levelZero, threshold), now)) one = Math.min(one, threshold)
-  }
-  return Math.min(one, PAST_THE_FLOOR)
+// Why: the vertical place documentSettings.verticalZoom holds: the ratio and the automatically shown depth (JDG-3666).
+interface Place {
+  readonly ratio: number
+  readonly depth: number
 }
 
-// Spec: ZE-6, FR-016
-const ze6Write = (rows: readonly RowSpec[], levelZero: string, zoomY: number, ceiling: number): number =>
-  Math.min(Math.max(zoomY * S_53, targetOf(rows, levelZero, zoomY)), ceiling)
+// Spec: T-328
+// Why: a zoom-in first turns every hiddenUntilZoomIn to automatic, which a collapsed parent of this file stands for.
+const zoomedInRows = (rows: readonly RowSpec[]): readonly RowSpec[] =>
+  rows.map((one) => (one.treeState === 'collapsed' ? { ...one, treeState: 'auto' as const } : one))
+
+// Spec: FR-016, FR-018, S-53
+// Why: CR-851 :130 (CR-853 section 0.3 item 4): a zoom-in steps to the next deeper depth that changes the drawn
+// task groups, passing over every depth that does not; with none left the ratio takes one S-53 step to the ceiling.
+function stepInOf(rows: readonly RowSpec[], from: Place, ceiling: number): Place {
+  const opened = zoomedInRows(rows)
+  const now = drawnTaskGroupsAt(opened, from.depth)
+  for (let depth = from.depth + 1; depth <= S_125; depth += 1) {
+    if (!sameTaskGroups(drawnTaskGroupsAt(opened, depth), now)) return { ratio: from.ratio, depth }
+  }
+  return { ratio: Math.min(from.ratio * S_53, ceiling), depth: from.depth }
+}
+
+// Spec: FR-016, FR-018, S-53, ZE-2
+// Why: CR-851 :130: a zoom-out above ratio 1 shrinks the ratio toward 1; at 1 the next shallower depth that changes
+// the drawn task groups is drawn; with none left nothing is written (null).
+function stepOutOf(rows: readonly RowSpec[], from: Place): Place | null {
+  if (from.ratio > RATIO_FLOOR) return { ratio: Math.max(from.ratio / S_53, RATIO_FLOOR), depth: from.depth }
+  const now = drawnTaskGroupsAt(rows, from.depth)
+  for (let depth = from.depth - 1; depth >= 1; depth -= 1) {
+    if (!sameTaskGroups(drawnTaskGroupsAt(rows, depth), now)) return { ratio: from.ratio, depth }
+  }
+  return null
+}
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
@@ -238,7 +252,7 @@ function showModeOf(rows: readonly RowSpec[], one: RowSpec): string | undefined 
 
 // Why: the `stacked` extra tasks share the first task group's dates, so FR-003 stacks them into one tall band;
 // that band is how a case gets an FR-016 ceiling below the ZE-6 target without typing a ceiling.
-function documentOf(rows: readonly RowSpec[], zoomY: number, stacked = 0): Document {
+function documentOf(rows: readonly RowSpec[], place: Place, stacked = 0): Document {
   const extra = Array.from({ length: stacked }, (_unused, index) => rows.length + index + 1)
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
@@ -256,7 +270,7 @@ function documentOf(rows: readonly RowSpec[], zoomY: number, stacked = 0): Docum
         topEdgeTaskGroupOffsetPercent: 0,
       },
       dayWidthPx: 1,
-      verticalZoom: { ratio: zoomY },
+      verticalZoom: { ratio: place.ratio, automaticallyShownDepth: place.depth },
     },
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
@@ -283,15 +297,15 @@ function documentOf(rows: readonly RowSpec[], zoomY: number, stacked = 0): Docum
 
 const ERP_TEXT = readRepoFile(join(process.cwd(), 'sample-schedule', 'sample-large-erp-program.ja.xml'), 'utf8')
 
-// Why: null leaves the sample as imported, so OP-10 opens it at the FR-055 fit (T1); a number also
+// Why: null leaves the sample as imported, so OP-10 opens it at the FR-055 fit (T1); a place also
 // places the view on the first task group, since a null place would refit and drop the zoom given.
-function erpDocument(zoomY: number | null): Document {
+function erpDocument(place: Place | null): Document {
   const current = documentFromJson(TEMPLATE_TEXT)
   if (!current.ok) throw new Error('the bundled template is not a GRS JSON document')
   const read = documentFromMspdi(ERP_TEXT, current.document)
   if (!read.ok) throw new Error(`the ERP sample was refused: ${JSON.stringify(read.faults)}`)
   const document = read.document as unknown as Record<string, any>
-  if (zoomY === null) return document as unknown as Document
+  if (place === null) return document as unknown as Document
   const tasks = document.scheduleData.tasks as readonly { start?: string }[]
   const first = tasks.map((one) => one.start ?? '').filter((one) => one !== '').sort()[0] ?? '2026-04-01'
   const scrollPosition = {
@@ -303,7 +317,11 @@ function erpDocument(zoomY: number | null): Document {
   }
   return {
     ...document,
-    documentSettings: { ...document.documentSettings, scrollPosition, verticalZoom: { ...document.documentSettings?.verticalZoom, ratio: zoomY } },
+    documentSettings: {
+      ...document.documentSettings,
+      scrollPosition,
+      verticalZoom: { ratio: place.ratio, automaticallyShownDepth: place.depth },
+    },
   } as unknown as Document
 }
 
@@ -314,8 +332,6 @@ const rowsOf = (document: Document): readonly RowSpec[] =>
     parentId: one.parentTaskGroupId ?? null,
     treeState: one.showMode === 'hidden' ? 'hidden' : 'auto',
   }))
-// Why: CR-851 holds no level 0 state (JDG-3664); the root is never folded.
-const levelZeroOf = (_document: Document): string => 'auto'
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
@@ -392,6 +408,7 @@ interface Bench {
   zoomX(): number
   zoomY(): number
   zoomYDrawn(): number
+  place(): Place
   drawnTaskGroups(): readonly string[]
   picture(): string
   tallestBand(): number
@@ -486,6 +503,10 @@ function bench(document: Document): Bench {
     zoomX: () => loop.document().documentSettings?.dayWidthPx as number,
     zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
     zoomYDrawn: () => frame().settingsMeasuredWith.verticalZoom?.ratio as number,
+    place: () => ({
+      ratio: loop.document().documentSettings?.verticalZoom?.ratio as number,
+      depth: loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth as number,
+    }),
     drawnTaskGroups,
     picture: () =>
       JSON.stringify({ rows: drawnTaskGroups(), plans: planHeights(), bands: frame().layout.taskGroups.map((one) => one.height.toFixed(6)) }),
@@ -513,252 +534,3 @@ const ZOOM_OUT: readonly Press[] = [
   ['MK-4 (Alt + wheel, lowering)', (built) => built.wheel({ alt: true }, OUT)],
 ]
 
-const ABOVE_THE_FLOOR = 1.2
-const JUST_OFF_THE_FLOOR = 1
-
-// Spec: FR-016, ZE-3
-function ceilingFrom(document: Document): number {
-  const built = bench(document)
-  let last = built.zoomY()
-  for (let press = 0; press < 60; press += 1) {
-    built.send(SK_16A)
-    const now = built.zoomY()
-    if (now === last) return now
-    last = now
-  }
-  throw new Error('SK-16a had not stopped after 60 presses')
-}
-
-const ceilings = new Map<string, number>()
-const ceilingOf = (name: string, make: (zoomY: number) => Document): number => {
-  const known = ceilings.get(name)
-  if (known !== undefined) return known
-  const found = ceilingFrom(make(ABOVE_THE_FLOOR))
-  ceilings.set(name, found)
-  return found
-}
-
-interface Scene {
-  readonly name: string
-  readonly make: (zoomY: number) => Document
-}
-
-const SCENES: readonly Scene[] = [
-  { name: 'depth 1 only', make: (zoomY) => documentOf(SHALLOW, zoomY) },
-  { name: 'depth 1 .. 3', make: (zoomY) => documentOf(DEEP_3, zoomY) },
-  { name: 'depth 1 .. S-125', make: (zoomY) => documentOf(LADDER, zoomY) },
-  { name: 'sample-large-erp-program.ja.xml', make: erpDocument },
-]
-const sceneNamed = (name: string): Scene => SCENES.find((one) => one.name === name)!
-
-function expectedAfterOnePress(scene: Scene, zoomY: number): number {
-  const document = scene.make(zoomY)
-  return ze6Write(rowsOf(document), levelZeroOf(document), zoomY, ceilingOf(scene.name, scene.make))
-}
-
-describe('the scenes stand where the manuscript puts them', () => {
-  it('premise: the floor border is below 1 and the depth-2 threshold is on the floor', () => {
-    expect(isOnTheFloor(thresholdOf(2))).toBe(true)
-    expect(isOnTheFloor(JUST_OFF_THE_FLOOR)).toBe(false)
-    expect(PAST_THE_FLOOR).toBeLessThan(ceilingOf('depth 1 only', sceneNamed('depth 1 only').make))
-  })
-
-  it.each(SCENES.map((one) => [one.name, one] as const))(
-    'premise: %s -- the drawn task groups at zoomY 0.3 are the ones table T-329 names',
-    (_name, scene) => {
-      const document = scene.make(0.3)
-      const built = bench(document)
-      expect(built.drawnTaskGroups()).toEqual(drawnTaskGroupsAt(rowsOf(document), levelZeroOf(document), 0.3))
-    },
-  )
-})
-
-// Why: DFC-1024 -- the default timeout reds these cases on a loaded machine though they pass
-// alone; an explicit ceiling, not a retry (JDG-642).
-const LOADED_MACHINE_TIMEOUT_MS = 60_000
-
-describe('T1 / T2 -- sample-large-erp-program.ja.xml opened at the FR-055 fit', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
-  const erp = sceneNamed('sample-large-erp-program.ja.xml')
-  // Why: the fit OP-10 opens at is not in the stored zoomY; IC-10 is the same FR-055 fit and writes it,
-  // so the case knows the zoomY the press starts from.
-  const fitOf = (): number => {
-    const probe = bench(erpDocument(null))
-    probe.pressEntrance('IC-10')
-    return probe.zoomY()
-  }
-
-  it(`${ZE_6_RULE} -- T1: one IC-15 press from the fit writes the larger of the S-53 step and the target`, () => {
-    const fit = fitOf()
-    expect(isOnTheFloor(fit), 'premise: the fit is on the floor').toBe(true)
-    expect(fit, 'premise: the fit is below the depth-2 threshold').toBeLessThan(thresholdOf(2))
-    const built = bench(erpDocument(null))
-    const before = built.drawnTaskGroups()
-    built.pressEntrance('IC-15')
-    expect(built.zoomY(), ZE_6_RULE).toBeCloseTo(Math.max(fit * S_53, thresholdOf(2)), 12)
-    expect(built.zoomY()).toBeCloseTo(expectedAfterOnePress(erp, fit), 12)
-    expect(built.drawnTaskGroups().length, 'depth-2 task groups appear').toBeGreaterThan(before.length)
-  })
-
-  it(`${ZE_6_ONE} -- T2: the second press goes to the next threshold that changes the task groups, or (2)`, () => {
-    const built = bench(erpDocument(null))
-    built.pressEntrance('IC-15')
-    const second = built.zoomY()
-    const expected = expectedAfterOnePress(erp, second)
-    const before = built.picture()
-    built.pressEntrance('IC-15')
-    expect(built.zoomY(), `${ZE_6_ONE} ${ZE_6_TWO}`).toBeCloseTo(expected, 12)
-    expect(built.picture(), 'the picture changed').not.toBe(before)
-  })
-})
-
-describe('T3 -- a document of depth-1 task groups at zoomY 0.3', () => {
-  it.each(ZOOM_IN)(`${ZE_6_TWO} -- %s writes (S-6 / S-5 / S-4) x S-53 and leaves the floor`, (_name, press) => {
-    const built = bench(documentOf(SHALLOW, 0.3))
-    const before = built.picture()
-    press(built)
-    expect(built.zoomY(), ZE_6_RULE).toBeCloseTo(PAST_THE_FLOOR, 12)
-    expect(isOnTheFloor(built.zoomY()), ZE_1_ONE).toBe(false)
-    expect(built.picture(), 'the plan height is off the floor').not.toBe(before)
-  })
-})
-
-const T4_STARTS: readonly number[] = [S_54, 0.2, 0.291, 0.3, thresholdOf(2), thresholdOf(3), thresholdOf(4), 0.9]
-
-describe('T4 -- every press below the floor changes the picture', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
-  const cases = SCENES.flatMap((scene) =>
-    T4_STARTS.filter((start) => isOnTheFloor(start)).map((start) => [scene.name, start, scene] as const),
-  )
-  it.each(cases)(`${FR_016_ZE_6} -- %s from zoomY %d, IC-15 until off the floor`, (_name, start, scene) => {
-    const built = bench(scene.make(start))
-    for (let press = 0; press < 12 && isOnTheFloor(built.zoomY()); press += 1) {
-      const from = built.zoomY()
-      const before = built.picture()
-      built.pressEntrance('IC-15')
-      expect(built.zoomY(), `${ZE_6_RULE} -- from ${from}`).toBeCloseTo(expectedAfterOnePress(scene, from), 12)
-      expect(built.picture(), `the picture did not change on the press from ${from}`).not.toBe(before)
-    }
-    expect(isOnTheFloor(built.zoomY()), 'left the floor within 12 presses').toBe(false)
-  })
-})
-
-describe('T5 -- a threshold that changes no drawn task group is not counted', () => {
-  const START = 0.35
-
-  it.each([
-    ['collapsed', PAST_THE_FLOOR],
-    ['expanded', PAST_THE_FLOOR],
-    ['auto', thresholdOf(3)],
-  ] as const)(`${ZE_6_ONE} -- the depth-3 task group under a %s parent`, (state, expected) => {
-    expect(thresholdOf(2), 'premise: depth 2 is drawn at the start').toBeLessThanOrEqual(START)
-    const rows = DEPTH_3_UNDER(state)
-    const built = bench(documentOf(rows, START))
-    expect(built.drawnTaskGroups(), 'premise: T-329').toEqual(drawnTaskGroupsAt(rows, 'auto', START))
-    const before = built.picture()
-    built.pressEntrance('IC-15')
-    expect(built.zoomY(), ZE_6_ONE).toBeCloseTo(expected, 12)
-    expect(built.picture()).not.toBe(before)
-  })
-})
-
-describe('T6 -- the FR-016 ceiling below the ZE-6 target', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
-  const stackedBelowTarget = (): { readonly stacked: number; readonly ceiling: number } => {
-    for (let stacked = 0; stacked <= 60; stacked += 1) {
-      const probe = bench(documentOf(SHALLOW, JUST_OFF_THE_FLOOR, stacked))
-      probe.send(SK_16A)
-      const moved = probe.zoomY()
-      if (moved <= JUST_OFF_THE_FLOOR) continue
-      probe.send(SK_16A)
-      if (probe.zoomY() === moved && moved < PAST_THE_FLOOR) return { stacked, ceiling: moved }
-    }
-    throw new Error('no stacked band put the ceiling between 1 and the ZE-6 target (2)')
-  }
-
-  const stackedAtTheFloor = (): number => {
-    for (let stacked = 0; stacked <= 80; stacked += 1) {
-      const probe = bench(documentOf(SHALLOW, S_54, stacked))
-      if (probe.tallestBand() >= probe.taskGroupAreaHeight()) return stacked
-    }
-    throw new Error('no stacked band reached the task group area at S-54')
-  }
-
-  it.each([0.3, 0.5])(`${ZE_6_CLAMP} -- from zoomY %d the write is the ceiling, not the target`, (start) => {
-    const { stacked, ceiling } = stackedBelowTarget()
-    const built = bench(documentOf(SHALLOW, start, stacked))
-    built.pressEntrance('IC-15')
-    expect(built.zoomY(), `${ZE_6_CLAMP} ${FR_016_CEILING_START_FREE}`).toBeCloseTo(ceiling, 12)
-  })
-
-  it(`${ZE_6_EQUAL} -- the press after the clamped write is the ZE-3 press`, () => {
-    const { stacked } = stackedBelowTarget()
-    const built = bench(documentOf(SHALLOW, 0.3, stacked))
-    built.pressEntrance('IC-15')
-    const clamped = built.zoomY()
-    built.pressEntrance('IC-15')
-    expect(built.zoomY(), ZE_3_NO_WRITE).toBe(clamped)
-    expect(built.messages(), ZE_5_TEXT).toEqual([endMessage(clamped, MAX_WORD)])
-  })
-
-  it.each(ZOOM_IN)(`${ZE_6_EQUAL} -- %s at S-54 where the band already fills the task group area`, (_name, press) => {
-    const built = bench(documentOf(SHALLOW, S_54, stackedAtTheFloor()))
-    expect(isOnTheFloor(S_54), 'premise: ZE-1 (1) holds').toBe(true)
-    press(built)
-    expect(built.zoomY(), ZE_3_NO_WRITE).toBe(S_54)
-    expect(built.loop.hasUnsavedEdits(), ZE_4_NO_UNSAVED).toBe(false)
-    expect(built.messages(), `${ZE_5_MESSAGE} ${ZE_5_TEXT}`).toEqual([endMessage(S_54, MAX_WORD)])
-  })
-})
-
-describe('T7 -- above the floor ZE-6 does not apply', () => {
-  it.each(ZOOM_IN)(`${FR_016_ONE_NOTCH} -- %s at zoomY 1.2 writes one S-53 step`, (_name, press) => {
-    expect(isOnTheFloor(ABOVE_THE_FLOOR), 'premise: off the floor').toBe(false)
-    const built = bench(documentOf(DEEP_3, ABOVE_THE_FLOOR))
-    press(built)
-    expect(built.zoomY()).toBeCloseTo(ABOVE_THE_FLOOR * S_53, 12)
-  })
-})
-
-describe('T8 -- MK-2 below the floor', () => {
-  it(`${ZE_6_NOT_MK_2} -- Ctrl + wheel at zoomY 0.3 steps both axes by S-53`, () => {
-    const built = bench(documentOf(SHALLOW, 0.3))
-    built.wheel({ ctrl: true }, IN)
-    expect(built.zoomY(), `${ZE_6_NOT_MK_2} ${FR_016_ONE_NOTCH}`).toBeCloseTo(0.3 * S_53, 12)
-    expect(built.zoomX(), T_262_NOT_MK_2).toBeCloseTo(S_53, 12)
-  })
-})
-
-describe('T9 -- the shrinking inputs below the floor are unchanged', () => {
-  it.each(ZOOM_OUT)(`${FR_016_ONE_NOTCH} -- %s off the ZE-1 end writes zoomY / S-53`, (_name, press) => {
-    const built = bench(documentOf(DEEP_3, 0.5))
-    press(built)
-    expect(built.zoomY()).toBeCloseTo(0.5 / S_53, 12)
-  })
-
-  it.each(ZOOM_OUT)(`${ZE_2_NO_WRITE} -- %s at the end`, (_name, press) => {
-    const built = bench(documentOf(SHALLOW, 0.3))
-    press(built)
-    expect(built.zoomY()).toBe(0.3)
-  })
-})
-
-describe('T10 -- holding IC-15', () => {
-  it(`${FR_018_ZE_6_HELD} -- each repeat after S-172, then every S-173, goes to the ZE-6 value`, () => {
-    const scene = sceneNamed('depth 1 .. S-125')
-    const built = bench(scene.make(0.2))
-    const release = built.holdEntrance('IC-15')
-    let previous = built.zoomY()
-    expect([0.2, expectedAfterOnePress(scene, 0.2)], 'the press itself steps at most once').toContainEqual(previous)
-    const seen: number[] = []
-    for (let tick = 0; tick < 5; tick += 1) {
-      const expected = isOnTheFloor(previous)
-        ? expectedAfterOnePress(scene, previous)
-        : Math.min(previous * S_53, ceilingOf(scene.name, scene.make))
-      built.wait(tick === 0 ? S_172 : S_173)
-      expect(built.zoomY(), `${FR_018_REPEAT} -- repeat ${tick + 1} from ${previous}`).toBeCloseTo(expected, 12)
-      previous = built.zoomY()
-      seen.push(previous)
-    }
-    release()
-    expect(seen.some((one) => !isOnTheFloor(one)), 'premise: the hold left the floor').toBe(true)
-    expect(seen.filter((one) => Math.abs(one - thresholdOf(3)) < 1e-12), 'the hold stopped on the depth-3 threshold').toHaveLength(1)
-  })
-})

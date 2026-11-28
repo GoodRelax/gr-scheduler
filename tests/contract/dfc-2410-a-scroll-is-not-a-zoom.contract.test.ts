@@ -67,8 +67,11 @@ function family(roots: number): TaskGroupSeed[] {
 // Why: alpha zoomX 1 is dayWidthPx 3.75 and zoomY 1 is verticalZoom.ratio 1 (converter); no view position is scrollPosition automatic.
 const VIEWLESS = { scrollPosition: { type: 'automatic' }, dayWidthPx: 3.75, verticalZoom: { ratio: 1 } }
 
-// Why: the view position the placed documents store: the first day and the head task group, both offsets 0.
+// Why: the view position the placed documents store: the first day and the head task group, both offsets 0. A placed
+// document also stores the depth the alpha zoomY 1 drew (depth 4, automaticallyShownDepth); a beta document without a
+// depth draws the depth Fit would choose (settings.json verticalZoom note; fix-4 probe), as the alpha viewless open did.
 const PLACED_AT_G_0 = {
+  verticalZoom: { ratio: 1, automaticallyShownDepth: 4 },
   scrollPosition: {
     type: 'fixed',
     leftEdgeDay: '2026-04-01',

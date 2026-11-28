@@ -16,6 +16,7 @@ import { planDocumentChange } from '../../src/use-case/apply-document-change/doc
 import { editDocumentSettings } from '../../src/use-case/edit-document/edit-document'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 
 type Loose = Record<string, unknown>
@@ -56,7 +57,7 @@ const S_487_KEY = (settingRow('S-487').key ?? '').replace(/`/g, '')
 
 // Spec: CM-87
 // Why: read when its case runs, so the file loads while T-108 is rewritten for the beta commands (CR-851).
-const cm87Name = (): string => bare(cellOf('T-108', 'CM-87', '確定名')).replace(/`/g, '')
+const cm111Name = (): string => bare(cellOf('T-108', 'CM-111', '確定名')).replace(/`/g, '')
 
 // Spec: FR-073
 // Why: CR-651 E-11 raised the version; CR-699 raised it again, so the bundled documents follow the manifest.
@@ -206,18 +207,23 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     ['T-311', 'VS-6', '観点', '外れは文書の暦（`FR-054`）の稼働時間の分で、親の点から外れた側の端の点まで数え'],
     ['T-022', 'PL-3', '頂点', 'もし `resume` < 基準日 の場合、`GRS` は、`resume` に頂点を打つこと。'],
     ['T-022', 'PL-4', '頂点', 'もし `start` < 基準日 の場合、`GRS` は、`start` に頂点を打つこと。'],
-    ['T-108', 'CM-87', '正', '`FR-131`'],
+    // Why: CM-87 is folded into editDocumentSettings (CM-111; commands-map.md, JDG-3267), which writes the tolerance.
+    ['T-108', 'CM-111', '正', '`FR-131`'],
   ] as const)('%s %s still says: %s', (table, id, heading, sentence) => {
     expect(cellOf(table, id, heading)).toContain(sentence)
   })
 
-  it('S-487 holds the key parentTaskProgressToleranceDays with an integer default of at least 0', () => {
-    expect(S_487_KEY).toBe('parentTaskProgressToleranceDays')
+  // Why: the beta key sits under documentSettings.delayDiagnosisSettings and counts working days (SCH; src and the
+  // startup template hold parentTaskProgressToleranceWorkingDays).
+  it('S-487 holds the key delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays with an integer default of at least 0', () => {
+    expect(S_487_KEY).toBe('delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays')
     expect(S_487_DEFAULT).toBeGreaterThanOrEqual(0)
   })
 
-  it('CM-87 is named setParentTaskProgressToleranceDays in T-108', () => {
-    expect(cm87Name()).toBe('setParentTaskProgressToleranceDays')
+  // Why: CM-87 is folded into editDocumentSettings (CM-111; commands-map.md, JDG-3267): the tolerance is one of its set pointers.
+  it('CM-87 (folded into CM-111) -- editDocumentSettings in T-108 sets /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays', () => {
+    expect(cm111Name()).toBe('editDocumentSettings')
+    expect(cellOf('T-108', 'CM-111', '運ぶ値')).toContain('`/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`')
   })
 })
 
@@ -554,16 +560,26 @@ describe('CR-651 AT-156 FR-073 -- the bundled documents carry the new column and
     if (read.ok) expect(toleranceOf(read.document)).toBe(6)
   })
 
+  // Why: the beta schema makes the key optional with default 1 (SCH delayDiagnosisSettings), so a missing key reads
+  // the default and the document opens.
+  it('AT-156 a GRS JSON without parentTaskProgressToleranceWorkingDays opens and reads the S-487 default', () => {
+    const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
+    delete raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']
+    const read = documentFromJson(JSON.stringify(raw))
+    expect(read.ok).toBe(true)
+    // Why: beta leaves an absent key absent (JDG-3309); the value GRS uses is the S-487 default it holds.
+    if (read.ok) expect(toleranceOf(read.document)).toBeUndefined()
+    expect(SETTINGS_DEFAULTS['delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
+  })
+
   it.each([
-    ['the key is missing', undefined],
     ['-1', -1],
     ['1.5', 1.5],
     ['null', null],
-  ] as const)('AT-156 a GRS JSON whose parentTaskProgressToleranceDays is %s is refused', (_name, value) => {
+  ] as const)('AT-156 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s is refused', (_name, value) => {
     const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
     const held = raw.documentSettings.delayDiagnosisSettings
-    if (value === undefined) delete held['parentTaskProgressToleranceWorkingDays']
-    else held['parentTaskProgressToleranceWorkingDays'] = value
+    held['parentTaskProgressToleranceWorkingDays'] = value
     expect(documentFromJson(JSON.stringify(raw)).ok).toBe(false)
   })
 

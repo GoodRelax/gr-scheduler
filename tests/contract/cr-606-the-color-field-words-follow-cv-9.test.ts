@@ -187,7 +187,10 @@ const NULL_ROWS: readonly (readonly [string, string, string])[] = [
 ]
 
 describe(`CV-9 (4) -- ${CV_9_TRANSPARENT_WORD}`, () => {
-  it.each(FIELDS.filter(([, , word]) => word !== null))('%s.%s: the transparent entry reads colorField.%s', (holder, column, word) => {
+  // Why: retired by JDG-3276 and JDG-3310 (CR-851): box fills are Paint, see-through only by opacity, so the
+  // highlightBox.fillColor and commentBox.fillColor cases of a transparent entry go.
+  const RETIRED_TRANSPARENT = ['highlightBox.fillColor', 'commentBox.fillColor']
+  it.each(FIELDS.filter(([holder, column, word]) => word !== null && !RETIRED_TRANSPARENT.includes(`${holder}.${column}`)))('%s.%s: the transparent entry reads colorField.%s', (holder, column, word) => {
     expect(colorOf(colorControlOf(holder, column)).transparentWord).toBe(colorWordOf(word as string))
   })
 

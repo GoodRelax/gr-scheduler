@@ -5,9 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
   SETTINGS_BOUNDS,
-  SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
-  SETTINGS_DERIVED,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import type {
@@ -31,8 +29,6 @@ const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
 // Spec: S-3
-const RULER_FONT_FACTOR = SETTINGS_DERIVED.rulerFontSizePx.times
-const SIZE_M = SETTINGS_CONSTANTS.fontSizeStepSizes.M
 // Spec: T-206
 const DAY_WIDTH_MAX = Number(SETTINGS_BOUNDS['dayWidthPx']?.max)
 
@@ -88,6 +84,8 @@ const planOf = (document: Document, commands: readonly DocumentCommand[]) =>
     settingsLimits: LIMITS,
     editedBy: 'agent',
     updatedAt: '2026-08-17T01:00:00Z',
+    // Why: a fixed id for the Untitled task group made after the last one is deleted (JDG-4122).
+    newTaskGroupId: 'd3780000-0000-4000-8000-000000000001',
   })
 
 const bothWays = (
@@ -207,18 +205,7 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
     )
   })
 
-  it('CM-62 still repairs a document whose derived pair drifted from the scale it names', () => {
-    // Trap: an arm comparing fontSizeStep alone would answer this document
-    // untouched and leave rulerFontSizePx at 99.
-    const drifted = documentOf({ documentSettings: { fontSizeStep: 'M', rulerFontSizePx: 99 } })
-    const result = editDocumentSettings(drifted, { kind: 'setFontSizeStep', fontSizeStep: 'M' }, LIMITS)
-    expect(result.ok).toBe(true)
-    if (!result.ok) return
-    expect(result.document).not.toBe(drifted)
-    expect(result.document.documentSettings.rulerFontSizePx, 'S-3: fontSizeStepSizes[fontSizeStep] x its factor').toBe(
-      SIZE_M * RULER_FONT_FACTOR,
-    )
-  })
+  // Retired by JDG-3294 (CR-851): the derived ruler pair (rulerFontSizePx, rulerHeightPx) is not stored in beta, so a drifted pair has no carrier (CMD:87).
 
   it('CM-64 setThemeMonochrome', () => {
     bothWays(

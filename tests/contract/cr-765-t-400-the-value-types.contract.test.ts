@@ -347,12 +347,11 @@ describe('every row of T-400 is used by a member, and every type a member names 
 describe('AV-4: the reasons a refusal carries, and what the relay returns of them', () => {
   const printed = quotedReasonsOf(valueRow('AV-4').fieldsCell)
 
-  it('fourteen quoted reasons, then the codec reasons of table T-233 and the invariant rows of table T-220', () => {
+  // Why: beta AV-4 lists every reason by name in one name space (JDG-3778, SRM:686-688); the T-233 / T-220 families are gone.
+  it('the quoted reasons are the whole list, one name space with no row-id family', () => {
     expect(printed).toEqual([...FIXED_REASONS])
     expect(new Set(printed).size).toBe(60)
     const rest = valueRow('AV-4').fieldsCell.split(/<br\s*\/?>/i).map((line) => line.trim())
-    expect(rest.some((line) => line.startsWith('`CodecRefusalReason`（表 T-233）'))).toBe(true)
-    expect(rest.some((line) => line.startsWith('`InvariantRow`（表 T-064 の `PI-9`）'))).toBe(true)
     expect(rest[0]).toContain('⛔ 1 つの値へ潰さない（`AG-9a`）')
   })
 
@@ -376,11 +375,12 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
     }
   })
 
-  it('the one reason the relay makes itself is pageNotConnected, which design 5 names and AV-4 does not list', () => {
+  // Why: beta AV-4 lists pageNotConnected as the relay's own reason (SRM:686-688).
+  it('the one reason the relay makes itself is pageNotConnected, which design 5 names and AV-4 lists', () => {
     const URL = 'http://127.0.0.1:50123/#abcdefABCDEF0123456789_-'
     const refusal = pageNotConnectedResult(URL).structuredContent?.['refusal'] as { reason: string; member: string; stamp?: unknown }
     expect(refusal.reason).toBe('pageNotConnected')
-    expect(printed).not.toContain(refusal.reason)
+    expect(printed).toContain(refusal.reason)
     expect(DESIGN).toContain('理由の区分は `pageNotConnected` とし、開く URL を添える')
     expect(DESIGN).toContain('ページが無いので現在の刻印は無く、刻印の欄は空とする')
     expect(refusal.stamp).toBeUndefined()

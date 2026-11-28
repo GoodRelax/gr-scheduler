@@ -73,8 +73,9 @@ const NO_TRANSPARENT_LINE_OR_TEXT = '`GRS` は、コメントボックスの線�
 // Spec: IMPS-856
 const FILL_MAY_BE_TRANSPARENT = '`GRS` は、塗りに透明を選ばせてもよい。'
 // Spec: IMPS-836
-const CLAMPED_NOT_REWRITTEN =
-  '`GRS` は、範囲へ寄せて描くこと。表 T-217 の数値の列が範囲の外の値を持つ文書を読んだとき、`GRS` は、文書を書き換えないこと。'
+// Why: the clamp on read is gone; an out-of-range document is refused on open (JDG-4120).
+const OUT_OF_RANGE_NOT_OPENED =
+  'もし 表 T-217 の数値の列（`AT-122` ・ `AT-145` ・ `AT-147` ・ `AT-149` ・ `AT-151`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
   '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-77` ・ `CM-79` ・ `CM-81` ・ `CM-83`）を拒むこと。'
 // Spec: LF-17
@@ -89,13 +90,10 @@ const MISSING_COLUMNS_READ_AS_NULL =
 const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
 
-const CM_ROWS = [
-  ['CM-80', 'setCommentBoxStrokeColor'],
-  ['CM-81', 'setCommentBoxStrokeWidthPx'],
-  ['CM-82', 'setCommentBoxFillColor'],
-  ['CM-83', 'setCommentBoxFillTransparencyPercent'],
-  ['CM-84', 'setCommentBoxTextColor'],
-] as const
+// Why: CM-80 .. CM-84 are folded into editCommentBox (CM-109; commands-map.md, JDG-3267): its set names the line,
+// the fill and the text color as /style/stroke, /style/fill and /style/font/color.
+const CM_109_ROW = ['CM-109', 'editCommentBox'] as const
+const CM_109_STYLE_POINTERS = ['/style/stroke', '/style/fill', '/style/font/color'] as const
 
 const cellOf = (table: string, row: string, heading: string): string => {
   const found = specTable(table).rows.find((one) => one.id === row)
@@ -192,6 +190,8 @@ interface NoteSpec {
   readonly fillColor?: string | null
   readonly fillTransparencyPercent?: number | null
   readonly textColor?: string | null
+  // Why: a beta note may hold no stroke at all (no outline, no leader line; SCH CommentBoxStyle).
+  readonly withoutStroke?: boolean
 }
 
 interface Fixture {
@@ -203,7 +203,7 @@ interface Fixture {
 // Why: the beta CommentBox (CR-851): the anchor is a free-point leaderTarget (dateTime, taskGroupId, the band offset
 // 50 for the alpha null), the look is style.stroke / style.fill / style.font. A spec column written as the alpha
 // column reads as the converter writes it (tools/grs-json-converter/MAPPING.md, R7): a null color is the theme, a
-// null width S-374, a null transparency S-375, opacity is 100 - transparency, transparent fill is the theme at 0.
+// null width S-374, a null transparency is the S-375 default opacity, any other opacity is 100 - transparency, transparent fill is the theme at 0.
 const THEME = { type: 'theme' } as const
 const S_624 = t217('S-624')
 
@@ -229,7 +229,7 @@ const strokeOf = (strokeColor: string | null | undefined, strokeWidthPx: number 
 const fillOf = (fillColor: string | null | undefined, fillTransparencyPercent: number | null | undefined): Record<string, unknown> =>
   fillColor === 'transparent'
     ? { color: THEME, opacityPercent: 0 }
-    : { color: colorOf(fillColor), opacityPercent: 100 - (fillTransparencyPercent ?? S_375.fallback) }
+    : { color: colorOf(fillColor), opacityPercent: fillTransparencyPercent == null ? S_375.fallback : 100 - fillTransparencyPercent }
 
 const fontOf = (textColor: string | null | undefined): Record<string, unknown> => ({ color: colorOf(textColor), sizePx: S_624.fallback })
 
@@ -238,7 +238,7 @@ const noteRecord = (spec: NoteSpec): Record<string, unknown> => ({
   text: spec.text ?? 'Note',
   style: {
     fill: fillOf(spec.fillColor, spec.fillTransparencyPercent),
-    stroke: strokeOf(spec.strokeColor, spec.strokeWidthPx),
+    ...(spec.withoutStroke === true ? {} : { stroke: strokeOf(spec.strokeColor, spec.strokeWidthPx) }),
     font: fontOf(spec.textColor),
   },
   leaderTarget: {
@@ -508,7 +508,7 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
       FILL_ONLY,
       NO_TRANSPARENT_LINE_OR_TEXT,
       FILL_MAY_BE_TRANSPARENT,
-      CLAMPED_NOT_REWRITTEN,
+      OUT_OF_RANGE_NOT_OPENED,
       OUT_OF_RANGE_REFUSED,
     ]) {
       expect(REQUIREMENTS, 'the requirements lost a clause').toContain(clause)
@@ -526,10 +526,11 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
     }
   })
 
-  it('T-108 holds CM-80 .. CM-84 on CommentBox, and T-206 / T-217 give every value one number', () => {
-    for (const [row, name] of CM_ROWS) {
-      expect(DOCUMENT_COMMANDS).toContain(`| ${row} | \`CommentBox\` | \`${name}\` |`)
-    }
+  it('T-108 holds CM-109 on CommentBox with the line, fill and text color pointers, and T-206 / T-217 give every value one number', () => {
+    const [row, name] = CM_109_ROW
+    expect(DOCUMENT_COMMANDS).toContain(`| ${row} | \`CommentBox\` | \`${name}\` |`)
+    const line = DOCUMENT_COMMANDS.split('\n').find((one) => one.startsWith(`| ${row} |`)) ?? ''
+    for (const pointer of CM_109_STYLE_POINTERS) expect(line, pointer).toContain(`\`${pointer}\``)
     for (const value of [S_291, S_292, S_376, S_174]) expect(value).toBeGreaterThan(0)
     expect(S_376, 'S-376 fits inside the S-292 reach').toBeLessThanOrEqual(2 * S_292)
     expect(S_374.low).toBeLessThanOrEqual(S_374.fallback)
@@ -970,7 +971,8 @@ describe('FR-019: the five look columns AT-148 .. AT-152 as drawn', () => {
     const leader = leaderTags(svg)[0]?.text ?? ''
     expect(numberAttribute(body, 'stroke-width')).toBe(S_374.fallback)
     expect(numberAttribute(leader, 'stroke-width')).toBe(S_374.fallback)
-    expect(numberAttribute(body, 'fill-opacity')).toBeCloseTo(1 - S_375.fallback / 100, 6)
+    // Why: S-375 is the default opacity now (fix-4, PR-27 fillOpacityPercent), not a transparency.
+    expect(numberAttribute(body, 'fill-opacity')).toBeCloseTo(S_375.fallback / 100, 6)
     expect(attributeOf(body, 'stroke') ?? '').toMatch(themeColorPattern('S-312'))
     expect(attributeOf(leader, 'stroke') ?? '').toMatch(themeColorPattern('S-312'))
     expect(attributeOf(body, 'fill') ?? '').toMatch(themeColorPattern('S-146'))
@@ -1038,20 +1040,19 @@ describe('FR-019: the five look columns AT-148 .. AT-152 as drawn', () => {
     }
   })
 
-  it(`${CLAMPED_NOT_REWRITTEN} -- out-of-range stored values are drawn at the nearer bound, and the document keeps them`, () => {
+  it(`${OUT_OF_RANGE_NOT_OPENED} -- out-of-range stored values above and below the bounds are refused on open`, () => {
     const cases = [
-      { spec: { strokeWidthPx: S_374.high + 12, fillTransparencyPercent: S_375.high + 50 }, width: S_374.high, opacity: 1 - S_375.high / 100 },
-      { spec: { strokeWidthPx: S_374.low - 1, fillTransparencyPercent: S_375.low - 10 }, width: S_374.low, opacity: 1 - S_375.low / 100 },
+      { strokeWidthPx: S_374.high + 12, fillTransparencyPercent: S_375.high + 50 },
+      { strokeWidthPx: S_374.low - 1, fillTransparencyPercent: S_375.low - 10 },
     ]
     for (const one of cases) {
-      const built = stage({ notes: [{ fillColor: 'red', ...one.spec }] })
-      const svg = built.lastSvg()
-      expect(numberAttribute(bodyTag(svg), 'stroke-width')).toBe(one.width)
-      expect(numberAttribute(leaderTags(svg)[0]?.text ?? '', 'stroke-width')).toBe(one.width)
-      expect(numberAttribute(bodyTag(svg), 'fill-opacity')).toBeCloseTo(one.opacity, 6)
-      const stored = storedNote(built.loop) as Record<string, any>
-      expect(stored['style']['stroke']['widthPx'], 'the document was rewritten').toBe(one.spec.strokeWidthPx)
-      expect(stored['style']['fill']['opacityPercent'], 'the document was rewritten').toBe(100 - one.spec.fillTransparencyPercent)
+      const read = documentFromJson(JSON.stringify(fixtureDocument({ notes: [{ fillColor: 'red', ...one }] })))
+      expect(read.ok, JSON.stringify(one)).toBe(false)
+      if (read.ok) continue
+      expect(read.reason).toBe('RS-25')
+      const at = read.faults.map((fault) => fault.at)
+      expect(at).toContain('/scheduleData/commentBoxes/0/style/stroke/widthPx')
+      expect(at).toContain('/scheduleData/commentBoxes/0/style/fill/opacityPercent')
     }
   })
 })
@@ -1068,19 +1069,34 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     return JSON.stringify(document)
   }
 
-  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20T00:00:00Z']] as const) {
-    it(`${WHATEVER_THE_VERSION} -- ${label}: the note opens with the five columns null, and ${SILENTLY}`, () => {
-      const read = documentFromJson(withoutColumns(version))
-      if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-      const note = (read.document.scheduleData.commentBoxes as unknown as readonly Record<string, unknown>[])[0]!
-      for (const column of COLUMNS) {
-        expect(Object.prototype.hasOwnProperty.call(note, column), `${column} was not added`).toBe(true)
-        expect(note[column], column).toBeNull()
-      }
-      expect(read.unreadColumns, 'the added columns were told as unread').toEqual([])
-      expect(read.clampedCount, 'the added columns were told as clamped').toBe(0)
-    })
+  // Why: the beta note requires style.fill and style.font and holds style.stroke only when it draws a line
+  // (JDG-3309; SCH CommentBoxStyle); a missing fill is refused, a missing stroke reads as no line. The
+  // older-version row went with JDG-3306.
+  const without = (key: 'fill' | 'stroke'): string => {
+    const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
+    for (const note of document['scheduleData']['commentBoxes'] as Record<string, any>[]) delete note['style'][key]
+    return JSON.stringify(document)
   }
+
+  it(`${WHATEVER_THE_VERSION} -- a note without its fill is refused (RS-25)`, () => {
+    const read = documentFromJson(without('fill'))
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(read.faults.map((fault) => fault.at).join(' ')).toContain('/scheduleData/commentBoxes/0/style')
+  })
+
+  it(`${WHATEVER_THE_VERSION} -- a note without its stroke opens with no line, and ${SILENTLY}`, () => {
+    const read = documentFromJson(without('stroke'))
+    if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
+    const note = (read.document.scheduleData.commentBoxes as unknown as readonly Record<string, any>[])[0]!
+    expect(Object.keys(note['style'])).not.toContain('stroke')
+    expect(read.unreadColumns, 'the missing stroke was told as unread').toEqual([])
+    expect(read.clampedCount, 'the missing stroke was told as clamped').toBe(0)
+    const svg = stage({ notes: [{ withoutStroke: true }] }).lastSvg()
+    expect(leaderTags(svg), 'a leader line was drawn').toEqual([])
+    expect(attributeOf(bodyTag(svg), 'stroke') ?? 'none', 'the body has an outline').toBe('none')
+  })
 
   it(`${NULLS_DRAW_DEFAULTS} -- the note read without the columns draws the same picture as one holding five nulls`, () => {
     const read = documentFromJson(withoutColumns('2026-08-20T00:00:00Z'))
@@ -1090,13 +1106,13 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     expect(opened).toBe(nulls)
   })
 
-  it(`${CLAMPED_NOT_REWRITTEN} -- an out-of-range stored value is read as it stands`, () => {
+  it(`${OUT_OF_RANGE_NOT_OPENED} -- an out-of-range stored value is refused, and no document comes back`, () => {
     const document = fixtureDocument({ notes: [{ strokeWidthPx: S_374.high + 12, fillTransparencyPercent: S_375.high + 50 }] })
     const read = documentFromJson(JSON.stringify(document))
-    if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-    const note = (read.document.scheduleData.commentBoxes as unknown as readonly Record<string, any>[])[0]!
-    expect(note['style']['stroke']['widthPx']).toBe(S_374.high + 12)
-    expect(note['style']['fill']['opacityPercent']).toBe(100 - (S_375.high + 50))
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(Object.keys(read)).not.toContain('document')
   })
 })
 
@@ -1151,7 +1167,7 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
 
   it('CM-83 places a transparency inside S-375, and null, and refuses one outside it or not whole', () => {
     for (const percent of [S_375.low, S_375.high, null]) {
-      expect(acceptedNote(transparencySet(NOTE_ID, percent))['style']['fill']['opacityPercent']).toBe(100 - (percent ?? S_375.fallback))
+      expect(acceptedNote(transparencySet(NOTE_ID, percent))['style']['fill']['opacityPercent']).toBe(percent === null ? S_375.fallback : 100 - percent)
     }
     // Why: the beta paint stores an opacity, judged by AT-151 (a whole percent 0..100) where alpha judged S-375.
     for (const percent of [S_375.low - 1, S_375.high + 1, 12.5]) {
@@ -1176,15 +1192,12 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     ['CM-80', 'setCommentBoxStrokeColor', 'strokeColor'],
     ['CM-84', 'setCommentBoxTextColor', 'textColor'],
   ] as const) {
-    it(`${row} places a palette name, a custom color and null, refuses transparent (FR-019) and what is not a color (CV-1)`, () => {
+    it(`${row} places a palette name, a custom color and null, and refuses what is not a color (CV-1)`, () => {
       const set = COLOR_SETS[key]
       expect(kind, 'premise: the alpha command the row named').toMatch(/^setCommentBox/)
       for (const color of ['red', '#123456/', null]) {
         expect(storedOf(acceptedNote(set(NOTE_ID, color)), key), `color ${String(color)}`).toEqual(colorOf(color))
       }
-      expect(refusalOf(set(NOTE_ID, 'transparent')), `transparent (${row})`).toEqual(
-        expect.objectContaining({ command: 'CM-109', rule: 'FR-019' }),
-      )
       for (const color of ['crimson', '#12345', '']) {
         expect(refusalOf(set(NOTE_ID, color)), `color ${color} (${row})`).toEqual(
           expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
@@ -1192,6 +1205,21 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
       }
     })
   }
+
+  // Why: retired by JDG-3807 (CR-851): the frozen schema lets editCommentBox clear /style/stroke (absent = no line),
+  // so the alpha CM-80 "refuses transparent" becomes: clearing the stroke is accepted and the note holds no line.
+  it('CM-80 (folded into CM-109): a transparent line clears /style/stroke, and the note holds no stroke', () => {
+    expect(refusalOf(strokeColorSet(NOTE_ID, 'transparent')), 'transparent (CM-80)').toBeNull()
+    expect(Object.keys(acceptedNote(strokeColorSet(NOTE_ID, 'transparent'))['style'])).not.toContain('stroke')
+  })
+
+  // Why: font.color is required and Color has no transparent (SCH CommentBoxStyle; JDG-3807), so the alpha FR-019
+  // refusal is now the color refusal the command gives.
+  it('CM-84 (folded into CM-109): a transparent text color is refused as not a color (CV-1)', () => {
+    expect(refusalOf(textColorSet(NOTE_ID, 'transparent')), 'transparent (CM-84)').toEqual(
+      expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
+    )
+  })
 
   it('each of the five commands refuses a note that does not exist (AT-110)', () => {
     const missing = '3c000000-0000-4000-8000-0000000000ff'
@@ -1227,7 +1255,7 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
       strokeColor: THEME,
       strokeWidthPx: S_374.fallback,
       fillColor: THEME,
-      fillTransparencyPercent: 100 - S_375.fallback,
+      fillTransparencyPercent: S_375.fallback,
       textColor: THEME,
     }
     for (const column of ['strokeColor', 'strokeWidthPx', 'fillColor', 'fillTransparencyPercent', 'textColor']) {

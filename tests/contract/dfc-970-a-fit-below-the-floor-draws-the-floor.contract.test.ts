@@ -50,9 +50,14 @@ describe('DFC-970 / FR-055, FR-094 -- the fitted zoomY may sit below the floor, 
   it(`IC-10 fits a flat schedule below the plan floor -- ${FR_094_ONE_FLOOR}`, () => {
     const fitted = keep(shell(taskGroupDocument(rows())))
     fitted.press('App Header', 'IC-10', null)
-    const zoomY = Number(fitted.loop.document().documentSettings?.verticalZoom?.ratio)
-    expect(zoomY, 'premise: the fit landed below the FR-094 plan floor').toBeLessThan(PLAN_FLOOR_ZOOM_Y)
-    const atFloor = keep(shell(taskGroupDocument(rows(), { verticalZoom: { ratio: PLAN_FLOOR_ZOOM_Y } })))
+    // Why: the beta ratio has the floor 1 (verticalZoom.ratio 1..240): a fit that would land below it writes ratio 1 and
+    // the deepest depth that fits, and this flat tree has depth 1 only (CR-851:133; seat verdict dfc-970 REWRITE).
+    // PLAN_FLOOR_ZOOM_Y sits below 1, so the plan floor of FR-094 is drawn by any beta ratio.
+    const zoom = fitted.loop.document().documentSettings?.verticalZoom
+    expect(PLAN_FLOOR_ZOOM_Y, 'premise: the FR-094 plan floor sits below the ratio floor').toBeLessThanOrEqual(1)
+    expect(zoom?.ratio, 'the fit below the floor writes ratio 1').toBe(1)
+    expect(zoom?.automaticallyShownDepth, 'the fit writes the depth it chose').toBe(1)
+    const atFloor = keep(shell(taskGroupDocument(rows(), { verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } })))
     expect(planHeightOfFirstTask(fitted.loop.current())).toBeCloseTo(
       planHeightOfFirstTask(atFloor.loop.current()),
       PX_DIGITS,

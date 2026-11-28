@@ -9,6 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/document-code
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   displayRatioOf,
+  displayScaleFractionOf,
   regionsFromScreen,
   type ScreenEnvironment,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -94,7 +95,9 @@ describe(`FR-039 "${FR_039_LARGER_OF_THE_TWO}"`, () => {
   ])('S-79 %d at display scale %s draws max(S-79 x ratio, floor)', (panelWidth, displayScaleRatio) => {
     const settings = settingsWith(panelWidth, displayScaleRatio)
     const ratio = displayRatioOf(settings)
-    const expected = Math.max(panelWidth * ratio, floorAt(ratio))
+    // Why: S-79 is screen px at display scale 1 once S-236 is folded into the constants (JDG-3277), so the stored width is
+    // drawn x the display scale alone (screen-regions.ts drawnTaskGroupPanelWidthPx); the floor keeps the drawn ratio.
+    const expected = Math.max(panelWidth * displayScaleFractionOf(settings), floorAt(ratio))
     expect(regionsFromScreen(ENV, settings).taskGroupPanel.width, FR_039_LARGER_OF_THE_TWO).toBeCloseTo(expected, CLOSE)
   })
 

@@ -69,11 +69,6 @@ const FR_018_DEPTH_ONE = '`FR-018` は深さ 1 を倍率で落とさない'
 
 const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
 
-const S_87 = numberIn(cellOf('T-205', 'S-87', '既定'))
-const S_88 = numberIn(cellOf('T-205', 'S-88', '既定'))
-// Spec: FR-018, T-205
-const thresholdOf = (depth: number): number => S_87 * S_88 ** (depth - 2)
-
 const S_53 = numberIn(cellOf('T-201', 'S-53', '既定値'))
 const S_54 = numberIn(cellOf('T-201', 'S-54', '既定値'))
 const S_55 = numberIn(cellOf('T-201', 'S-55', '既定値'))
@@ -307,6 +302,7 @@ const viewOf = (settings: Loose): Loose => {
   return {
     zoomX: settings['dayWidthPx'],
     zoomY: zoom['ratio'],
+    shownDepth: zoom['automaticallyShownDepth'],
     scrollDate: fixed ? place['leftEdgeDay'] : null,
     scrollDateFraction: fixed ? (place['leftEdgeDayOffsetPercent'] as number) / 100 : 0,
     scrollTaskGroupId: fixed ? place['topEdgeTaskGroupId'] : null,
@@ -391,7 +387,8 @@ const deep = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 20, 5, [1]), 'a11'],
     ],
-    settings: { verticalZoom: { ratio: 0.4 } },
+    // Why: beta ratio floor 1 (CR-851); the shown depth 1 is what the alpha ratio 0.4 meant here (only top-level groups drawn).
+    settings: { verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },
   })
 
 const pinnedOffRight = (): Scene =>
@@ -544,13 +541,15 @@ describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
     expect(lineOf(scene, 1, 2).continuation?.farUid).toBe(2)
   })
 
-  it(`(iii) zoomY becomes the threshold of depth ${DEEP_DEPTH}, zoomX stays (${EL_10_ZOOM_X})`, () => {
+  // Why: EL-10 writes the far end's depth as one vertical step and keeps the ratio (CR-851 section on the vertical zoom).
+  it(`(iii) the shown depth becomes ${DEEP_DEPTH} and the ratio stays, zoomX stays (${EL_10_ZOOM_X})`, () => {
     const scene = deep()
     const { press, out } = clickOnce(scene, markOf(scene, 1, 2))
     expect(press.hit?.grab, 'premise: the press lands on GA-24').toBe('GA-24')
     const zoom = onlyOf(writesOf(out), SET_ZOOM)
     expect(zoom, EL_10_DEPTH).toBeDefined()
-    expect(zoom!['zoomY'] as number, EL_10_DEPTH).toBeCloseTo(thresholdOf(DEEP_DEPTH), 12)
+    expect(zoom!['shownDepth'], EL_10_DEPTH).toBe(DEEP_DEPTH)
+    expect(zoom!['zoomY'], EL_10_DEPTH).toBe(heldOf(scene)['zoomY'])
     expect(zoom!['zoomX'], EL_10_ZOOM_X).toBe(heldOf(scene)['zoomX'])
   })
 

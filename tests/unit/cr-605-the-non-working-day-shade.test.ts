@@ -60,7 +60,8 @@ const OD_7_EXPORT = '画像の書き出し（`FR-025`）でも、画面と同じ
 // Spec: S-450
 const S_450_NO_HUE = '⛔ テーマ色に追随させない'
 // Spec: AT-82
-const AT_82_NONE = '`9` 繰り返しなし'
+// Why: the spec is beta already (AT-82 is Exception.type): type 9 is the one-off exception the days are counted by.
+const AT_82_NONE = 'GRS は一度きりの例外だけで稼働日を数える: type 9'
 
 const ruleOf = (id: string): string => rowOf('T-343', id).by['定め'] ?? ''
 

@@ -54,7 +54,12 @@ const FRAME_WORD = WORDS.properties.find((one) => one.specTableRowId === FRAME_R
 // Spec: T-294
 const TRANSPARENT = bare(verticalIn('T-294', 'S-324').cells[1] ?? '')
 const BLUE = bare(verticalIn('T-294', 'S-319').cells[1] ?? '')
-const NAMED = specTable('T-294').rows.map((row) => bare(row.cells[1] ?? '')).filter((one) => one !== TRANSPARENT)
+// Why: the beta palette names spell the two grays in camel case (CV-9; R7 of the GRS JSON mapping); table T-294 still prints them in lower case.
+const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+const NAMED = specTable('T-294')
+  .rows.map((row) => bare(row.cells[1] ?? ''))
+  .filter((one) => one !== TRANSPARENT)
+  .map((one) => PALETTE_NAME_OF[one] ?? one)
 const NO_LINE_WORD = wordOf('noLine')
 // Spec: CV-9, PR-22, T-236
 // Why: the frame's null draws S-312; its hue column says theme or default.

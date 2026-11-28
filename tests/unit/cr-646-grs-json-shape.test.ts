@@ -25,7 +25,6 @@ import {
   restoreAnimationFrames,
   stage,
   taskRow,
-  visualOf,
 } from './cr-646-stage'
 
 const VERSION_TABLE = readFileSync(join(process.cwd(), 'docs', 'development-rules', '10-versions.md'), 'utf8')
@@ -123,26 +122,21 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
     expect(rows).toContain('IV-23')
   })
 
-  // Why: Chapter 6.1 has scheduleViolations driven by table T-220, row by row, and nothing there lets one
-  // row stand in for another; IV-1 (duplicate key taskUid) and IV-23 ("exactly one") are both broken.
-  it('IV-23 / IV-1: a Task two TaskVisuals point at is told under both rows it breaks', () => {
-    const document = twoTasks()
-    document['scheduleData'].taskVisuals = [visualOf(1), visualOf(2), visualOf(2, { fillColor: 'red' })]
-    const typed = document as unknown as Document
-    const rows = scheduleViolations(typed.scheduleData, typed.documentSettings as DocumentSettings).map((one) => one.row)
-    expect(rows).toContain('IV-1')
-    expect(rows).toContain('IV-23')
-  })
+  // Why: retired by JDG-3614 (CR-851): the style lives inside the task, so two styles for one Task are unrepresentable.
 
   it('IV-23: a sound document answers no IV-23', () => {
     const typed = twoTasks() as unknown as Document
     expect(scheduleViolations(typed.scheduleData, typed.documentSettings as DocumentSettings).map((one) => one.row)).not.toContain('IV-23')
   })
 
-  // Why: IV-23 spans two arrays, so the schema shape (RS-25) cannot hold it; CP-13 makes ValidateImportedDocument
-  // (PI-13) the check the three import routes share, so the T-220 row is refused there, not in the codec.
-  it('IV-23 / CP-13: the codec opens a GRS JSON whose Task lacks a TaskVisual (no RS-25 shape fault)', () => {
-    expect(documentFromJson(textOf(missingOne()), KNOWN_VERSION).ok).toBe(true)
+  // Why: the beta Task requires grs.style (JDG-3309; the style lives inside the task, JDG-3614), so a styleless
+  // Task is a schema fault now: the codec refuses it with RS-25 before PI-13 is asked.
+  it('IV-23 / CP-13: the codec refuses a GRS JSON whose Task lacks its style (RS-25 shape fault)', () => {
+    const read = documentFromJson(textOf(missingOne()), KNOWN_VERSION)
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(read.faults.map((one) => one.at).join(' ')).toContain('/scheduleData/tasks/1/grs')
   })
 
   it('IV-23 / OP-5: opening a GRS JSON whose Task lacks a TaskVisual is refused by PI-13 with reason IV-23 (NT-1)', () => {
@@ -281,10 +275,13 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
     }
   })
 
-  it('ST-6 / AT-62 retired: a TaskGroupMember holds taskUid and taskGroupId only', () => {
-    const member = SCHEMA['$defs'].TaskGroupMember
-    expect(Object.keys(member.properties).sort()).toEqual(['taskGroupId', 'taskUid'])
-    expect(member.additionalProperties).toBe(false)
+  // Why: the beta Task names its task group itself (JDG-3614): taskGroupMembers[] is gone and tasks[].grs.taskGroupId
+  // is required, so ST-6 is read off the Task's grs object.
+  it('ST-6 / AT-62 retired: a Task names its task group in grs.taskGroupId, and no TaskGroupMember remains', () => {
+    expect(Object.keys(SCHEMA['$defs'])).not.toContain('TaskGroupMember')
+    const grs = SCHEMA['$defs'].Task.properties.grs
+    expect(Object.keys(grs.properties)).toContain('taskGroupId')
+    expect(grs.required).toContain('taskGroupId')
   })
 
   it('AT-11 retired: the Project of the schema has no lastSaved', () => {

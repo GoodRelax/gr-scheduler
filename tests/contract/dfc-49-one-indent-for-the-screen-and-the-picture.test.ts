@@ -79,9 +79,11 @@ const keyOf = (settings: DocumentSettings, key: string): number =>
   (Object.hasOwn(SETTINGS_CONSTANTS, key) ? SETTINGS_CONSTANTS : settings)[key as never] as number
 
 // Spec: FR-039, T-252
+// Why: the beta taskGroupPanelWidthPx is screen px at display scale 1, drawn x the display scale alone with no S-236
+// factor (fix-3: frame-drags.ts and screen-regions.ts drawnTaskGroupPanelWidthPx agree on it).
 const drawnPanelOf = (settings: DocumentSettings): number =>
   Math.max(
-    keyOf(settings, 'taskGroupPanelWidthPx') * DEFAULT_DISPLAY_RATIO,
+    keyOf(settings, 'taskGroupPanelWidthPx') * DEFAULT_DISPLAY_SCALE,
     keyOf(settings, 'taskGroupTitleIndent') * DEFAULT_DISPLAY_RATIO * keyOf(settings, 'maxGroupDepth') +
       S_138 * S_235 +
       26 * S_235 * 4,

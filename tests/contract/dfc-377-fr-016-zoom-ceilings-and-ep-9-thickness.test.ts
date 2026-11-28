@@ -13,6 +13,7 @@ import {
 import { blankTaskStyle, type ScheduleData, type Task, type TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupPlacesAtZoomY } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
+  displayScaleFractionOf,
   regionsFromScreen,
   type ScreenEnvironment,
   type ScreenRegions,
@@ -35,7 +36,6 @@ import {
 
 import { unbroken } from './spec-table'
 import { displayRatioAt } from '../fixtures/display-scale'
-import { displayScaleFractionOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 
 const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),

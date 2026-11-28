@@ -332,7 +332,7 @@ describe('FR-025 IX-5 -- past S-217 nothing is written (DFC-1143)', () => {
       svg.ok,
       'IX-4 (MUST) "stretch only as far as S-217"; IX-5 (MUST) "when it does not fit under S-217, write no image"',
     ).toBe(false)
-    if (!svg.ok) expect(svg.fault.reason, 'CP-21: refused, not a picture').toBe('imageTooTall')
+    if (!svg.ok) expect(svg.fault.reason, 'CP-21: refused, not a picture').toBe('tooTall')
 
     const watched = watchedRasterizer()
     const png = await exportPng(watched.rasterizer, scene)

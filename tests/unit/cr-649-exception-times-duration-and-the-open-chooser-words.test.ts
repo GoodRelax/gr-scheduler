@@ -165,9 +165,12 @@ describe('CM-39 / WT-6 / WT-7: the calendar edit stamps the times of the excepti
     expect([timeOf(kept?.fromDate), timeOf(kept?.toDate)]).toEqual(['08:00:00', '17:00:00'])
   })
 
-  it('CM-39 + WT-6: a row whose ordinal is new is an added row even when an old row held the same day', () => {
-    const renumbered = { ...IMPORTED_TASK_GROUP, ordinal: 7 }
-    const [written] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [renumbered])
+  // Why: the beta Exception holds no ordinal (JDG-3611): a row is matched by its array place, so the alpha "new
+  // ordinal" is a row at an array place the held list did not have.
+  it('CM-39 + WT-6: a row at a new array place is an added row even when an old row held the same day', () => {
+    const sameDay = { ...IMPORTED_TASK_GROUP }
+    const [kept, written] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [IMPORTED_TASK_GROUP, sameDay])
+    expect(kept?.fromDate, 'premise: the held row stays as imported').toBe(IMPORTED_TASK_GROUP.fromDate)
     expect(timeOf(written?.fromDate)).toBe(DAY_START)
   })
 

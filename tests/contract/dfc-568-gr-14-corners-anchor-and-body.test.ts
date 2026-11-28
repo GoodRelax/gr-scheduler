@@ -162,9 +162,11 @@ const FR_019_WIDTH =
   '`GRS` は、ハイライトボックスの横を日の列で囲み、箱の左端を `start` の日の列の左端、右端を `finish` の日の列の右端として描くこと。`GRS` は、`start` ＝ `finish` の箱を 1 日の幅で描くこと。'
 const FR_019_ZERO_WIDTH = '⚠️ **幅 0 で描くと、本体（表 T-023d の `GR-14`）を掴む所が消える**'
 
-const CM_54_ROW = '| CM-54 | `HighlightBox` | `setHighlightBoxRange` |'
-const CM_50_ROW = '| CM-50 | `CommentBox` | `setCommentBoxAnchor` |'
-const CM_51_ROW = '| CM-51 | `CommentBox` | `setCommentBoxBodyOffsetPx` |'
+// Why: CM-54 is folded into CM-110 editHighlightBox, CM-50 and CM-51 into CM-109 editCommentBox (JDG-3267, RN-152);
+// the beta rows are the ones quoted.
+const CM_54_ROW = '| CM-110 | `HighlightBox` | `editHighlightBox` |'
+const CM_50_ROW = '| CM-109 | `CommentBox` | `editCommentBox` |'
+const CM_51_ROW = '| CM-109 | `CommentBox` | `editCommentBox` |'
 
 // Why: the beta carriers of CM-54, CM-50 and CM-51 write these keys (editHighlightBox, editCommentBox; RN-136, RN-137, RN-152).
 const CM_54_COLUMNS = ['firstDay', 'lastDay', 'firstTaskGroupId', 'lastTaskGroupId'] as const
@@ -594,7 +596,9 @@ describe('DFC-568 premises: the clauses and the fixture still read this way', ()
     expect(DOCUMENT_COMMANDS).toContain(CM_54_ROW)
     expect(DOCUMENT_COMMANDS).toContain(CM_50_ROW)
     expect(DOCUMENT_COMMANDS).toContain(CM_51_ROW)
-    for (const [row, column] of [['AT-117', 'start'], ['AT-118', 'finish'], ['AT-119', 'topTaskGroupId'], ['AT-120', 'bottomTaskGroupId'], ['AT-113', 'anchorDate'], ['AT-114', 'anchorTaskGroupId'], ['AT-115', 'bodyOffsetPx']]) {
+    // Why: the beta columns (RN-036, RN-087 and the LeaderTarget fold, CR-851): the highlight box holds days and the
+    // first / last task group, the comment tip holds dateTime and taskGroupId in LeaderTarget.
+    for (const [row, column] of [['AT-117', 'firstDay'], ['AT-118', 'lastDay'], ['AT-119', 'firstTaskGroupId'], ['AT-120', 'lastTaskGroupId'], ['AT-113', 'dateTime'], ['AT-114', 'taskGroupId'], ['AT-115', 'bodyOffsetPx']]) {
       expect(ERD_DETAIL).toMatch(new RegExp(`\\| ${row} \\| \`\\w+\` \\| \`${column}\` \\|`))
     }
     expect(DESIGN).toContain(IV_19)

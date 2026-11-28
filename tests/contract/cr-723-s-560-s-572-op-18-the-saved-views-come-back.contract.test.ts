@@ -11,6 +11,7 @@ import {
   BRAVO,
   BUILT_VERSION,
   DEFAULT_VIEW,
+  IDLE,
   RESOURCE_VIEW,
   SATO,
   SEARCH_VIEW,
@@ -27,7 +28,6 @@ import {
   tableViewsText,
   view,
   viewsOf,
-  type ColumnFilter,
   type Loose,
 } from './cr-723-stage'
 
@@ -186,10 +186,13 @@ describe('OP-18 -- a uid that points at nothing and a column that is in no table
     expect(savedViews()['resourceListWindow']?.['checkedResourceUids']).toEqual([SATO])
   })
 
-  it('a column filter on a column that is in no table, or on the Visibility column, is dropped and the real one stays; a sort on such a column reads as no sort', () => {
-    const search = tableViewsIn(savedObjectOf(openedAsReplaced()))['searchWindow'] ?? {}
-    expect(((search['columnFilters'] ?? []) as Loose[]).map((one) => one['column'])).toEqual(['progressStatus'])
-    expect(search['columnSort']).toBeUndefined()
+  // Why: OP-6 -- a column of another table, or the Visibility column, is a fault inside tableWindows, and a nested
+  // fault in a settings key sets that one key back to its default: the key is dropped and the rest of the file opens.
+  it('a column filter or sort on a column of another table, or on the Visibility column, drops the tableWindows key; the rest opens', () => {
+    const document = openedAsReplaced()
+    expect(tableViewsIn(savedObjectOf(document)), 'OP-6: the tableWindows key is dropped').toEqual({})
+    expect((document.scheduleData.tasks ?? []).map((one) => one.name)).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'])
+    expect((document.scheduleData.resources ?? []).map((one) => one.uid)).toEqual([SATO, TANAKA, IDLE])
   })
 
   it('a sort on the Visibility column (SQ-10) reads as no sort (S-563)', () => {
@@ -202,13 +205,9 @@ describe('OP-18 -- a uid that points at nothing and a column that is in no table
     expect(search['columnSort']).toBeUndefined()
   })
 
-  it('tableViewOf reads the same kept values', () => {
-    const opened = { document: openedAsReplaced() }
-    const read = tableViewOf(opened.document.documentSettings, 'searchWindow')
-    expect(read.visibility.checkedTaskUids).toEqual([ALPHA])
-    expect(read.columnFilters.map((one: ColumnFilter) => one.column)).toEqual(['progressStatus'])
-    expect(read.columnSort).toBeNull()
-    expect(tableViewOf(opened.document.documentSettings, 'resourceListWindow').visibility.checkedResourceUids).toEqual([SATO])
+  it('tableViewOf reads every table of the dropped tableWindows key at its default view (OP-6)', () => {
+    const settings = openedAsReplaced().documentSettings
+    for (const table of TABLES) expect(tableViewOf(settings, table), table).toEqual(DEFAULT_VIEW)
   })
 
   it('the dropped values do not come back in the saved file', () => {

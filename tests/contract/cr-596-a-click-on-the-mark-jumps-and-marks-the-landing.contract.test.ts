@@ -735,7 +735,6 @@ const HIDDEN_BETWEEN_AT_THE_TOP: SceneSpec = {
 }
 
 const PINNED_KEY = bare(cellOf('T-203', 'S-126', 'キー'))
-const LEVEL_ZERO_KEY = bare(cellOf('T-203', 'S-418', 'キー'))
 
 // Spec: EL-20, S-126
 const HIDDEN_PINNED_AT_THE_TOP: SceneSpec = { ...HIDDEN_AT_THE_TOP, settings: { [PINNED_KEY]: ['b'] } }
@@ -1054,16 +1053,7 @@ describe(`(b) EL-20 -- ${EL_20_STAND}`, () => {
     })
   }
 
-  it(`${EL_20_LEVEL_ZERO} -- ${EL_6_NONE}`, () => {
-    const scene = sceneOf({ ...HIDDEN_AT_THE_TOP, settings: { [LEVEL_ZERO_KEY]: 'collapsed' } })
-    expect(scene.rows, 'premise: no task group is drawn (HR-2)').toEqual([])
-    const line = maybeLineOf(scene, 1, 2)
-    expect(line?.continuation ?? null, EL_20_LEVEL_ZERO).toBeNull()
-    expect(line?.drawnPoints ?? [], `${EL_20_LEVEL_ZERO} (${EL_6_NONE})`).toEqual([])
-    const svg = svgOf(scene)
-    expect(inkedLines(svg, 'light').length, EL_6_NONE).toBe(0)
-    expect(elementsOf(svg).filter((one) => one.tag === 'circle').length, EL_6_NONE).toBe(0)
-  })
+  // Why: retired by JDG-3664 item 1 (CR-851): the root holds no show value, so "level 0 folded" has no beta form.
 
   it('control: with the task group shown, the same line is drawn whole (EL-3)', () => {
     const scene = sceneOf({ ...HIDDEN_AT_THE_TOP, groups: [['a', null], ['b', null], ['z', null]] })

@@ -13,7 +13,6 @@ import {
 import { pointAnswering, scanGrabAreas, sizePx } from './cr-430-bench'
 import { frameOf, planBox, xOfDay } from './cr-430-stage'
 import {
-  DAY_END,
   DAY_START,
   S_482,
   S_483,
@@ -288,22 +287,24 @@ describe('X-1 WT-3 / WT-4 through the use case: the actual columns a command mak
 })
 
 describe('X-2 WT-6..WT-8: the whole-day columns an annotation or a scroll writes', () => {
-  it('WT-6: a highlight box placed (IC-36) starts at 00:00:00', () => {
+  // Why: retired by JDG-3275 (CR-851): a highlight box holds days only (firstDay / lastDay), so the 00:00:00 and
+  // 23:59:00 time parts of WT-6 / WT-7 go; the day each end lands on stays asserted.
+  it('WT-6: a highlight box placed (IC-36) starts on the day the drag started', () => {
     const built = stage(grsDocument())
     built.pressEntry('Command Palette', 'IC-36')
     built.drag(xOfDay(built.loop, april(20)), taskGroupY(built, BAR), xOfDay(built.loop, april(22)), taskGroupY(built, MILESTONE))
-    const boxes = built.loop.document().scheduleData.highlightBoxes
+    const boxes = built.loop.document().scheduleData.highlightBoxes ?? []
     expect(boxes.length, 'premise: the drag placed one highlight box').toBe(1)
-    expect(timeOf(boxes[0]?.start)).toBe(DAY_START)
+    expect(boxes[0]?.firstDay).toBe(april(20).slice(0, 10))
   })
 
-  it('WT-7: a highlight box placed (IC-36) ends at 23:59:00', () => {
+  it('WT-7: a highlight box placed (IC-36) ends on the day the drag ended', () => {
     const built = stage(grsDocument())
     built.pressEntry('Command Palette', 'IC-36')
     built.drag(xOfDay(built.loop, april(20)), taskGroupY(built, BAR), xOfDay(built.loop, april(22)), taskGroupY(built, MILESTONE))
-    const boxes = built.loop.document().scheduleData.highlightBoxes
+    const boxes = built.loop.document().scheduleData.highlightBoxes ?? []
     expect(boxes.length, 'premise: the drag placed one highlight box').toBe(1)
-    expect(timeOf(boxes[0]?.finish)).toBe(DAY_END)
+    expect(boxes[0]?.lastDay).toBe(april(22).slice(0, 10))
   })
 
   it('WT-8 / FR-019: a comment box placed (IC-35) carries the placed instant to the minute, not the day start', () => {
@@ -320,9 +321,15 @@ describe('X-2 WT-6..WT-8: the whole-day columns an annotation or a scroll writes
     expect(timeOf(placedAt), 'a mid-column press is not read as the day start').not.toBe(DAY_START)
   })
 
-  it('WT-8 / S-77: a horizontal scroll writes scrollDate at 00:00:00', () => {
+  // Why: the beta scroll place is a Day plus an offset into it (JDG-3705): the alpha day part "scrollDate at
+  // 00:00:00" (its fraction stood apart, as the offset does now) is leftEdgeDay written as a bare day.
+  it('WT-8 / S-77: a horizontal scroll writes leftEdgeDay as a whole day', () => {
     const built = stage(grsDocument(ownTimes))
-    const before = built.loop.document().documentSettings.scrollDate
+    const placeOf = (): { leftEdgeDay?: string; leftEdgeDayOffsetPercent?: number } => {
+      const place = built.loop.document().documentSettings?.scrollPosition as Record<string, unknown> | undefined
+      return place?.['type'] === 'fixed' ? (place as { leftEdgeDay?: string; leftEdgeDayOffsetPercent?: number }) : {}
+    }
+    const before = placeOf().leftEdgeDay
     built.send({
       kind: 'wheel',
       x: 700,
@@ -331,9 +338,10 @@ describe('X-2 WT-6..WT-8: the whole-day columns an annotation or a scroll writes
       notches: 3,
       scrollPx: { x: 300, y: 0 },
     })
-    const after = built.loop.document().documentSettings.scrollDate
-    expect(after?.slice(0, 10), 'premise: the scroll moved the day in view').not.toBe(before?.slice(0, 10))
-    expect(timeOf(after)).toBe(DAY_START)
+    const after = placeOf()
+    expect(after.leftEdgeDay, 'premise: the scroll moved the day in view').toBeDefined()
+    expect(after.leftEdgeDay, 'premise: the scroll moved the day in view').not.toBe(before)
+    expect(after.leftEdgeDay).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)
   })
 })
 
@@ -406,18 +414,5 @@ describe('X-4 FR-054: dates are compared by their day', () => {
     expect(after.scheduleData.commentBoxes).toEqual([{ ...before.scheduleData.commentBoxes?.[0], leaderTarget: moved }])
   })
 
-  it('FR-054 / CM-54: re-ranging a highlight box over the same days at other times changes nothing', () => {
-    const before = annotated()
-    const after = edited(before, {
-      kind: 'setHighlightBoxRange',
-      highlightBoxId: HIGHLIGHT_ID,
-      range: {
-        start: april(20, '08:00:00'),
-        finish: april(22, '17:00:00'),
-        topTaskGroupId: rowIdOf(0),
-        bottomTaskGroupId: rowIdOf(1),
-      },
-    })
-    expect(after.scheduleData.highlightBoxes).toEqual(before.scheduleData.highlightBoxes)
-  })
+  // Why: retired by JDG-3275 (CR-851): editHighlightBox sets days only, so "the same days at other times" cannot be sent.
 })

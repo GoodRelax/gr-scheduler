@@ -51,10 +51,13 @@ const NULL_FILL_IS_THE_THEME =
 const PLACED_UNFILLED = 'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りの色の列に 表 T-217 の `S-370`（透明）をコピーすること。'
 const OPACITY = '不透明度を 1 − `AT-147` ÷ 100 として塗ること（`AT-147` は透過率であり、0 は不透明、100 は透明）。'
 // Spec: IMPS-846
-const TRANSPARENT_IS_NOT_FILLED = '`GRS` は、塗りの色が透明の箱を塗らないこと。'
+// Why: the beta form of the alpha transparent fill is opacity 0 (JDG-3276), and IMPS-846 now says so.
+const ZERO_OPACITY_IS_NOT_FILLED = '`GRS` は、塗りの不透明度（`AT-147`）が 0 の箱を塗らないこと。'
 const FILL_AT_ZO_14 = '`GRS` は、塗りを `FR-110` の 表 T-020 の `ZO-14` に描くこと。'
 // Spec: IMPS-836
-const CLAMPED_NOT_REWRITTEN = '`GRS` は、範囲へ寄せて描くこと。表 T-217 の数値の列が範囲の外の値を持つ文書を読んだとき、`GRS` は、文書を書き換えないこと。'
+// Why: the clamp on read is gone; an out-of-range document is refused on open (JDG-4120).
+const OUT_OF_RANGE_NOT_OPENED =
+  'もし 表 T-217 の数値の列（`AT-122` ・ `AT-145` ・ `AT-147` ・ `AT-149` ・ `AT-151`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
   '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-77` ・ `CM-79` ・ `CM-81` ・ `CM-83`）を拒むこと。'
 const NO_TRANSPARENT_OUTLINE = '`GRS` は、ハイライトボックスの枠の線にも、タスクと同じく透明（線なし）を選ばせること。'
@@ -158,6 +161,8 @@ interface BoxSpec {
   readonly strokeWidthPx?: number | null
   readonly fillColor?: string | null
   readonly fillTransparencyPercent?: number | null
+  // Why: a beta box may hold no stroke at all (no outline); the alpha null width has no such form.
+  readonly withoutStroke?: boolean
 }
 
 interface Fixture {
@@ -168,8 +173,8 @@ interface Fixture {
 
 // Why: the beta HighlightBox (CR-851): days and task groups are firstDay / lastDay / firstTaskGroupId /
 // lastTaskGroupId, the look is style.stroke and style.fill. A spec column written as the alpha column reads as the
-// converter writes it (tools/grs-json-converter/MAPPING.md, R7): a null width is S-369, a null transparency S-371,
-// opacity is 100 - transparency, a null fill is the theme, transparent is the theme at opacity 0.
+// converter writes it (tools/grs-json-converter/MAPPING.md, R7): a null width is S-369, a null transparency is the S-371
+// default opacity, any other opacity is 100 - transparency, a null fill is the theme, transparent is the theme at opacity 0.
 const THEME = { type: 'theme' } as const
 
 const colorOf = (color: string): Record<string, unknown> => {
@@ -194,13 +199,16 @@ const strokeOf = (strokeWidthPx: number | null | undefined): Record<string, unkn
 const fillOf = (fillColor: string | null | undefined, fillTransparencyPercent: number | null | undefined): Record<string, unknown> =>
   fillColor === 'transparent'
     ? { color: THEME, opacityPercent: 0 }
-    : { color: fillColor == null ? THEME : colorOf(fillColor), opacityPercent: 100 - (fillTransparencyPercent ?? S_371.fallback) }
+    : { color: fillColor == null ? THEME : colorOf(fillColor), opacityPercent: fillTransparencyPercent == null ? S_371.fallback : 100 - fillTransparencyPercent }
 
 const dayOnly = (text: string): string => text.slice(0, 10)
 
 const boxRecord = (spec: BoxSpec): Record<string, unknown> => ({
   id: spec.id ?? BOX_ID,
-  style: { fill: fillOf(spec.fillColor, spec.fillTransparencyPercent), stroke: strokeOf(spec.strokeWidthPx) },
+  style: {
+    fill: fillOf(spec.fillColor, spec.fillTransparencyPercent),
+    ...(spec.withoutStroke === true ? {} : { stroke: strokeOf(spec.strokeWidthPx) }),
+  },
   firstDay: dayOnly(day(spec.start ?? 6)),
   lastDay: dayOnly(day(spec.end ?? 16)),
   firstTaskGroupId: ROW[spec.top ?? 'B'],
@@ -424,9 +432,9 @@ describe('CR-558 premises: the clauses these cases read, and the fixture they st
       NULL_FILL_IS_THE_THEME,
       PLACED_UNFILLED,
       OPACITY,
-      TRANSPARENT_IS_NOT_FILLED,
+      ZERO_OPACITY_IS_NOT_FILLED,
       FILL_AT_ZO_14,
-      CLAMPED_NOT_REWRITTEN,
+      OUT_OF_RANGE_NOT_OPENED,
       OUT_OF_RANGE_REFUSED,
       NO_TRANSPARENT_OUTLINE,
       NOT_BOTH_TRANSPARENT,
@@ -729,12 +737,14 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
     expect(paletteFills('blue')).toContain(attributeOf(fill.text, 'fill'))
   })
 
-  it(`${OPACITY} -- 0 is opaque and 100 draws opacity 0`, () => {
-    for (const [percent, opacity] of [[0, 1], [100, 0], [75, 0.25]] as const) {
+  // Why: transparency 100 is opacity 0, and an opacity-0 fill draws no fill rect (JDG-3276, IMPS-846).
+  it(`${OPACITY} -- 0 is opaque, 75 draws opacity 0.25, and 100 draws no fill; ${ZERO_OPACITY_IS_NOT_FILLED}`, () => {
+    for (const [percent, opacity] of [[0, 1], [75, 0.25]] as const) {
       const fill = tagsOf(drawnSvg({ fillColor: 'red', fillTransparencyPercent: percent }), FILL_FIGURE(BOX_ID))[0]
       expect(fill, `transparency ${percent}`).toBeDefined()
       expect(numberAttribute(fill!.text, 'fill-opacity'), `transparency ${percent}`).toBeCloseTo(opacity, 6)
     }
+    expect(tagsOf(drawnSvg({ fillColor: 'red', fillTransparencyPercent: 100 }), FILL_FIGURE(BOX_ID)), 'transparency 100').toEqual([])
   })
 
   it('a custom color is drawn with the value it holds (CV-3 / CV-6)', () => {
@@ -742,7 +752,7 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
     expect(attributeOf(fill?.text ?? '', 'fill')?.toLowerCase()).toBe('#123456')
   })
 
-  it(`${TRANSPARENT_IS_NOT_FILLED} -- transparent draws no fill`, () => {
+  it(`${ZERO_OPACITY_IS_NOT_FILLED} -- transparent (opacity 0) draws no fill`, () => {
     expect(tagsOf(drawnSvg({ fillColor: 'transparent', fillTransparencyPercent: 0 }), FILL_FIGURE(BOX_ID))).toEqual([])
   })
 
@@ -752,7 +762,7 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
 
   it(`${NULL_DRAWS_THE_DEFAULT} -- a null transparency draws S-371's default`, () => {
     const fill = tagsOf(drawnSvg({ fillColor: 'green', fillTransparencyPercent: null }), FILL_FIGURE(BOX_ID))[0]
-    expect(numberAttribute(fill?.text ?? '', 'fill-opacity')).toBeCloseTo(1 - S_371.fallback / 100, 6)
+    expect(numberAttribute(fill?.text ?? '', 'fill-opacity')).toBeCloseTo(S_371.fallback / 100, 6)
   })
 
   it(`the frame is drawn with the stroke width the column holds, and a null column draws S-369's default`, () => {
@@ -763,58 +773,58 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
     }
   })
 
-  it(`${CLAMPED_NOT_REWRITTEN} -- out-of-range stored values are drawn at the nearer bound, and the document keeps them`, () => {
+  it(`${OUT_OF_RANGE_NOT_OPENED} -- out-of-range stored values above and below the bounds are refused on open`, () => {
     const cases = [
-      { spec: { strokeWidthPx: S_369.high + 12, fillColor: 'red', fillTransparencyPercent: S_371.high + 50 }, width: S_369.high, opacity: 1 - S_371.high / 100 },
-      { spec: { strokeWidthPx: S_369.low - 1, fillColor: 'red', fillTransparencyPercent: S_371.low - 10 }, width: S_369.low, opacity: 1 - S_371.low / 100 },
+      { strokeWidthPx: S_369.high + 12, fillColor: 'red', fillTransparencyPercent: S_371.high + 50 },
+      { strokeWidthPx: S_369.low - 1, fillColor: 'red', fillTransparencyPercent: S_371.low - 10 },
     ]
     for (const one of cases) {
-      const built = stage({ boxes: [one.spec] })
-      const svg = built.lastSvg()
-      expect(numberAttribute(tagsOf(svg, FRAME_FIGURE(BOX_ID))[0]?.text ?? '', 'stroke-width')).toBe(one.width)
-      const fill = tagsOf(svg, FILL_FIGURE(BOX_ID))[0]
-      if (one.opacity > 0) expect(numberAttribute(fill?.text ?? '', 'fill-opacity')).toBeCloseTo(one.opacity, 6)
-      else expect(fill === undefined || numberAttribute(fill.text, 'fill-opacity') === 0, 'a fill drawn above opacity 0').toBe(true)
-      const stored = storedBox(built.loop) as Record<string, any>
-      expect(stored['style']['stroke']['widthPx'], 'the document was rewritten').toBe(one.spec.strokeWidthPx)
-      expect(stored['style']['fill']['opacityPercent'], 'the document was rewritten').toBe(100 - one.spec.fillTransparencyPercent)
+      const read = documentFromJson(JSON.stringify(fixtureDocument({ boxes: [one] })))
+      expect(read.ok, JSON.stringify(one)).toBe(false)
+      if (read.ok) continue
+      expect(read.reason).toBe('RS-25')
+      const at = read.faults.map((fault) => fault.at)
+      expect(at).toContain('/scheduleData/highlightBoxes/0/style/stroke/widthPx')
+      expect(at).toContain('/scheduleData/highlightBoxes/0/style/fill/opacityPercent')
     }
   })
 })
 
 describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
-  const COLUMNS = ['strokeWidthPx', 'fillColor', 'fillTransparencyPercent'] as const
-
-  const withoutColumns = (schemaVersion?: string): string => {
+  // Why: the beta box requires style.fill and holds style.stroke only when it draws an outline (JDG-3309); a
+  // missing fill is refused, a missing stroke reads as no outline. The older-version row went with JDG-3306.
+  const without = (key: 'fill' | 'stroke'): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
-    for (const box of document['scheduleData']['highlightBoxes'] as Record<string, unknown>[]) {
-      for (const column of COLUMNS) delete box[column]
-    }
-    if (schemaVersion !== undefined) document['schemaVersionUtc'] = schemaVersion
+    for (const box of document['scheduleData']['highlightBoxes'] as Record<string, any>[]) delete box['style'][key]
     return JSON.stringify(document)
   }
 
-  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20T00:00:00Z']] as const) {
-    it(`${WHATEVER_THE_VERSION} -- ${label}: the box opens with the three columns null, and ${SILENTLY}`, () => {
-      const read = documentFromJson(withoutColumns(version))
-      if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-      const box = (read.document.scheduleData.highlightBoxes as unknown as readonly Record<string, unknown>[])[0]!
-      for (const column of COLUMNS) {
-        expect(Object.prototype.hasOwnProperty.call(box, column), `${column} was not added`).toBe(true)
-        expect(box[column], column).toBeNull()
-      }
-      expect(read.unreadColumns, 'the added columns were told as unread').toEqual([])
-      expect(read.clampedCount, 'the added columns were told as clamped').toBe(0)
-    })
-  }
+  it(`${WHATEVER_THE_VERSION} -- a box without its fill is refused (RS-25)`, () => {
+    const read = documentFromJson(without('fill'))
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(read.faults.map((fault) => fault.at).join(' ')).toContain('/scheduleData/highlightBoxes/0/style')
+  })
 
-  it(`${CLAMPED_NOT_REWRITTEN} -- an out-of-range stored value is read as it stands`, () => {
-    const document = JSON.parse(JSON.stringify(fixtureDocument({ boxes: [{ strokeWidthPx: S_369.high + 12, fillTransparencyPercent: S_371.high + 50 }] })))
-    const read = documentFromJson(JSON.stringify(document))
+  it(`${WHATEVER_THE_VERSION} -- a box without its stroke opens with no outline, and ${SILENTLY}`, () => {
+    const read = documentFromJson(without('stroke'))
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     const box = (read.document.scheduleData.highlightBoxes as unknown as readonly Record<string, any>[])[0]!
-    expect(box['style']['stroke']['widthPx']).toBe(S_369.high + 12)
-    expect(box['style']['fill']['opacityPercent']).toBe(100 - (S_371.high + 50))
+    expect(Object.keys(box['style'])).not.toContain('stroke')
+    expect(read.unreadColumns, 'the missing stroke was told as unread').toEqual([])
+    expect(read.clampedCount, 'the missing stroke was told as clamped').toBe(0)
+    const svg = stage({ boxes: [{ withoutStroke: true }] }).lastSvg()
+    expect(tagsOf(svg, FRAME_FIGURE(BOX_ID)), 'an outline was drawn').toEqual([])
+  })
+
+  it(`${OUT_OF_RANGE_NOT_OPENED} -- an out-of-range stored value is refused, and no document comes back`, () => {
+    const document = fixtureDocument({ boxes: [{ strokeWidthPx: S_369.high + 12, fillTransparencyPercent: S_371.high + 50 }] })
+    const read = documentFromJson(JSON.stringify(document))
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(Object.keys(read)).not.toContain('document')
   })
 })
 
@@ -859,7 +869,7 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
 
   it('CM-79 places a transparency inside S-371, and null, and refuses one outside it or not whole', () => {
     for (const percent of [S_371.low, S_371.high, null]) {
-      expect(acceptedBox(transparencySet(BOX_ID, percent))['style']['fill']['opacityPercent']).toBe(100 - (percent ?? S_371.fallback))
+      expect(acceptedBox(transparencySet(BOX_ID, percent))['style']['fill']['opacityPercent']).toBe(percent === null ? S_371.fallback : 100 - percent)
     }
     // Why: the beta paint stores an opacity, judged by AT-151 (a whole percent 0..100) where alpha judged S-371.
     for (const percent of [S_371.low - 1, S_371.high + 1, 12.5]) {

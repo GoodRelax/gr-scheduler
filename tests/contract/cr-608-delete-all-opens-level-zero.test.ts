@@ -52,10 +52,8 @@ const REDO = rowOf('T-109', 'IC-6').id
 const FIT = rowOf('T-109', 'IC-10').id
 const APP_HEADER = bare(rowOf('T-109', 'IC-5').cells[0] ?? '')
 
-// Trap: the alpha tree states (auto, collapsed, expanded, temporarilyExpanded) and level zero's fold
-// (levelZeroTreeState) this file is written in are retired for beta's showMode and a root without a show state
-// (RN-099, RN-057, JDG-3662 .. JDG-3664); the cases keep the alpha values they assert, read against beta's showMode,
-// and the task groups they build carry the showMode the converter gives each state (RN-105, RN-106, RN-109).
+// Trap: the alpha tree states and level zero's fold are retired for beta's showMode (RN-099, JDG-3662 .. JDG-3664);
+// the seeds keep alpha states and carry the showMode the converter gives each one (RN-105, RN-106, RN-109).
 interface TreeSeed {
   readonly id: string
   readonly parentId: string | null
@@ -165,14 +163,13 @@ const TASK_GROUPS = betaSeeds([
 const statesOf = (groups: readonly TaskGroup[]) => groups.map((one) => ({ id: one.id, treeState: showModeIn(one) }))
 
 // Why: beta keeps no temporary value (JDG-3663), so the one task group delete-all leaves is the Untitled top task
-// group (JDG-3315) with a show mode that draws a top task group: shown, or automatic, which depth 1 always draws (JDG-3666).
-const BETA_ONE_DRAWN = 'JDG-3315 / JDG-3663: the one Untitled top task group is drawn'
-const DRAWING_TOP_MODES = ['shown', 'automatic']
+// group (JDG-3315), made with no show mode named: automatic (CM-26 / CM-28, JDG-3684), which depth 1 draws (JDG-3666).
+const BETA_ONE_DRAWN = 'JDG-3315 / JDG-3663 / JDG-3684: the one Untitled top task group is automatic and drawn'
 const isTheDrawnUntitled = (one: TaskGroup | undefined): boolean =>
   one !== undefined &&
   one.parentTaskGroupId === undefined &&
   one.name === TASK_GROUP_WORD &&
-  DRAWING_TOP_MODES.includes(showModeIn(one))
+  showModeIn(one) === 'automatic'
 
 describe(`CR-608 test 10 -- ${HF_20_OPENS}`, () => {
   // Why: retired by JDG-3664 item 1 (CR-851): the root holds no show value, so level zero's fold is gone from these cases.

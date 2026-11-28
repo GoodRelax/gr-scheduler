@@ -42,6 +42,9 @@ import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 // Spec: FR-039, T-252
 const DISPLAY_RATIO = displayRatioAt(DEFAULT_DISPLAY_SCALE)
+// Why: the default task outline is 1 px at scale 100, drawn x the display scale alone with no S-236 factor (JDG-3308,
+// JDG-3277; seat verdict schedule-drawing.sws REWRITE).
+const OUTLINE_PX = SETTINGS_CONSTANTS.planStroke * DEFAULT_DISPLAY_SCALE
 // Spec: S-75
 // Why: zoomX 1 was the S-1 x S-236 day (3.75 px); dayWidthPx holds 3.75 x zoomX (JDG-3292).
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
@@ -686,8 +689,8 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
             )
             // Step: a lane with no Task takes the rectangle; a drawn one reaches its border's outer edge.
             sum += onLane.length === 0
-              ? drawn.layout.rectangleHeight + SETTINGS_CONSTANTS.planStroke * DISPLAY_RATIO
-              : Math.max(...onLane.map((p) => p.height)) + SETTINGS_CONSTANTS.planStroke * DISPLAY_RATIO
+              ? drawn.layout.rectangleHeight + OUTLINE_PX
+              : Math.max(...onLane.map((p) => p.height)) + OUTLINE_PX
           }
           const gap = SETTINGS_CONSTANTS.stackGap * 2 + SETTINGS_CONSTANTS.dependencyWidth * DISPLAY_RATIO
           const lf2 = sum + gap * lanes
@@ -724,7 +727,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       const empty = taskGroupByIdOf(drawn, 'g2')
       expect(empty.stackCount).toBe(0)
       const gap = SETTINGS_CONSTANTS.stackGap * 2 + SETTINGS_CONSTANTS.dependencyWidth * DISPLAY_RATIO
-      const oneLane = drawn.layout.rectangleHeight + SETTINGS_CONSTANTS.planStroke * DISPLAY_RATIO + gap
+      const oneLane = drawn.layout.rectangleHeight + OUTLINE_PX + gap
       expect(empty.height, 'LF-2: an empty lane is the rectangle, plus one VG-2 gap').toBeCloseTo(oneLane, 6)
       expect(empty.height, 'the same band as the one-lane task group above it').toBeCloseTo(taskGroupByIdOf(drawn, 'g1').height, 6)
       expect(empty.height, 'HF-19 (MUST NOT): the lattice is not its floor').toBeLessThan(CONTROL_LATTICE)
@@ -791,7 +794,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
         drawn.layout.rectangleHeight,
       )
       // Step: LF-3's rectangle height reaches VG-5's drawn edge -- the border's outer rim, half a stroke each side.
-      const rectangleTall = drawn.layout.rectangleHeight + SETTINGS_CONSTANTS.planStroke * DISPLAY_RATIO
+      const rectangleTall = drawn.layout.rectangleHeight + OUTLINE_PX
       // Step: LF-2's own sum for the arrow's one lane: its lifted name (OC-10) and line, then one VG-2 gap.
       const taskGroup = taskGroupByIdOf(drawn, 'g1')
       const gap = SETTINGS_CONSTANTS.stackGap * 2 + SETTINGS_CONSTANTS.dependencyWidth * DISPLAY_RATIO
@@ -1012,7 +1015,7 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
         throw new Error('the predecessor draws no outlined plan')
       }
       const drawnBottom =
-        Math.max(...outline.points.map((point) => point.y)) + (SETTINGS_CONSTANTS.planStroke * DISPLAY_RATIO) / 2
+        Math.max(...outline.points.map((point) => point.y)) + OUTLINE_PX / 2
       const gap = SETTINGS_CONSTANTS.stackGap * 2 + SETTINGS_CONSTANTS.dependencyWidth * DISPLAY_RATIO
       expect(corridorOf(same), 'inside one lane').toBeCloseTo(drawnBottom + gap / 2, 6)
     },
