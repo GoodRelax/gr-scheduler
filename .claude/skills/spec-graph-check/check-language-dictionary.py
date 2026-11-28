@@ -61,11 +61,20 @@ EXEMPT = {
                  'became entities); a lowering. The `nullable` exemption '
                  'went with it: CR-851 replaced the column by the boolean '
                  '`required`, so it holds no string (its history is in git).'),
+        '/entities[]/columns[]/columns[]/type': (
+            15, 'the same CLASSIFICATION as /entities[]/columns[]/type, one '
+                'level down: the type and range cells of the nested columns '
+                'the frozen beta schema added (scheduleDataTimeZone, '
+                'lastMspdiImport, passthrough*, Task.grs, '
+                'CommentBox.bodyOffsetPx, ChangeLogEntry.changedBy, '
+                'CommentBoxStyle.font). Owner JDG-4123 (2026-11-28).'),
         '/container/boxes[]/rows[][]': (
-            7, 'the TYPE TOKEN cell of a plain attribute row -- the same '
+            8, 'the TYPE TOKEN cell of a plain attribute row -- the same '
                'classification the type column holds. The comment cell of the '
                'same row IS prose and is a dictionary, which is why this count '
-               'is 7 and not 12.'),
+               'is not 12. '
+               '⭐ 7->8 on 2026-11-28 (owner JDG-4123): CR-851 added one '
+               'more type token for a beta nested object column.'),
         '/container/boxes[]/entity_rows[][]': (
             9, 'the type token cell again. The comment cell of an entity row '
                'holds an entity NAME, which belongs to no language. '
