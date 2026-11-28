@@ -239,12 +239,10 @@ function calendarContentKey(calendar: Calendar): string {
 }
 
 // Spec: OP-6
+// Why: a key the defaults leave out (viewTimeZone, additionalTimeZones) is kept as read; only a missing key defaults.
 /** @purity pure */
 function restoredSettings(fromFile: DocumentSettings, defaults: DocumentSettings): DocumentSettings {
-  const read = fromFile as unknown as Readonly<Record<string, unknown>>
-  const restored = Object.entries(defaults).map(([key, fallback]): [string, unknown] =>
-    [key, Object.hasOwn(read, key) ? read[key] : fallback])
-  return Object.fromEntries(restored) as unknown as DocumentSettings
+  return { ...defaults, ...fromFile }
 }
 
 // Spec: OP-10, S-79

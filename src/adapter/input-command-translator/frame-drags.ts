@@ -4,7 +4,7 @@
 // @purity    pure
 
 import {
-  displayRatioOf,
+  displayScaleFractionOf,
   drawnSettingsOf,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
@@ -134,7 +134,7 @@ export function screenEventFromPanelDivider(
 /** @purity pure */
 function taskGroupPanelWidthAfterDrag(settings: DocumentSettings, traveled: number): number {
   const stored = settingOr(settings, 'taskGroupPanelWidthPx')
-  const ratio = displayRatioOf(settings)
+  const ratio = displayScaleFractionOf(settings)
   const drawnAtPress = settingOr(drawnSettingsOf(settings), 'taskGroupPanelWidthPx')
   const floor = settingOr(drawnSettingsOf({ ...settings, taskGroupPanelWidthPx: 0 }), 'taskGroupPanelWidthPx')
   const isWiderThanFloor = drawnAtPress + traveled > floor

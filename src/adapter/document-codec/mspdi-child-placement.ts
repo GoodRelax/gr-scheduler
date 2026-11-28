@@ -162,9 +162,10 @@ function inSchemaOrder(
   written.forEach((element, arrival) => {
     declared.push({ element, rank: rankOf(element), isWritten: true, arrival })
   })
-  // Why: at one rank GRS's own come first, then the carried ones of the same name.
+  // Why: at one rank the carried come first (MR-4: a held summary-task dependency before GRS's own;
+  // a written fade value follows the carried ones of its name).
   declared.sort((a, b) => a.rank - b.rank
-    || Number(b.isWritten) - Number(a.isWritten) || a.arrival - b.arrival)
+    || Number(a.isWritten) - Number(b.isWritten) || a.arrival - b.arrival)
   const undeclared = undeclaredByNeighbor(ranks, held, anchors)
   const ordered: XmlElement[] = []
   for (const one of declared) {

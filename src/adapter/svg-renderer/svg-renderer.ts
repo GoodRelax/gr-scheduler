@@ -32,7 +32,7 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { bandWidthOf, gridParts, rulerSvg, type GridInput } from './schedule-grid'
-import themeHueRoster from '../screen-renderer/theme-hue-roster.json'
+import themeHueRoster from './theme-hue-roster.json'
 import {
   guideCursorPointOf,
   jumpLandingRingParts,
@@ -734,6 +734,10 @@ function storedPaintsOf(schedule: ScheduleData): Pick<GridInput, 'colorOfGroup'>
     colorOfGroup: new Map((schedule.taskGroups ?? []).map((one) => [one.id, one.style?.color])),
   }
 }
+
+// Spec: S-73, T-305, JF-3
+// Why: the roster sits with its owner here; the property panel reads it through this name.
+export const THEME_HUE_ROSTER: typeof themeHueRoster = themeHueRoster
 
 // Spec: S-73, T-305
 /** @purity pure */

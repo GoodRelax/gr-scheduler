@@ -65,7 +65,7 @@ import type {
   PropertiesSubject,
   ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { colorOf, colorTextOf, inkOn, swatchOf, themeHueDegreesOf } from '../svg-renderer/svg-renderer'
+import { colorOf, colorTextOf, inkOn, swatchOf, THEME_HUE_ROSTER as themeHueRoster, themeHueDegreesOf } from '../svg-renderer/svg-renderer'
 import type {
   AssigneeCandidate,
   AssigneeCombo,
@@ -97,7 +97,6 @@ import {
 import displayWords from './display-words.json'
 import iconRoster from './icon-roster.json'
 import propertyItems from './property-items.json'
-import themeHueRoster from './theme-hue-roster.json'
 
 const PART_SEPARATOR = ' / '
 
@@ -552,10 +551,11 @@ function colorControlTextOf(value: unknown): string {
 
 const FULL_PERCENT = 100
 
-// Why: the panel shows transparency; the row holds opacity (absent: fully opaque).
+// Spec: PR-24, PR-27
+// Why: the panel shows the opacity the row holds, 100 = opaque (DFC-3710); an absent opacity is fully opaque.
 /** @purity pure */
-function transparencyOf(opacity: unknown): number {
-  return FULL_PERCENT - (typeof opacity === 'number' ? opacity : FULL_PERCENT)
+function shownOpacityOf(opacity: unknown): number {
+  return typeof opacity === 'number' ? opacity : FULL_PERCENT
 }
 
 /** @purity pure */
@@ -563,7 +563,7 @@ function panelValueOf(entity: PanelEntity, column: string, held: object): unknow
   const place = betaPlaceOf(entity, column)
   const value = place.path.reduce<unknown>((at, step) => (at instanceof Object ? (at as Record<string, unknown>)[step] : undefined), held)
   if (place.isColor === true) return colorControlTextOf(value)
-  return place.isTransparency === true ? transparencyOf(value) : value
+  return place.isTransparency === true ? shownOpacityOf(value) : value
 }
 
 /** @purity pure */
@@ -2204,7 +2204,16 @@ const PALETTE_NAMES: readonly string[] = (COLUMN_SHAPES.Color['name']?.choices ?
 
 const HEX_PAINT = /^#[0-9a-f]{6}$/
 
-const COLOR_NAME_WORDS = new Map(displayWords.colorNames.map((entry) => [entry.spelling, entry.text]))
+// Trap: table T-294's generated spellings are lower case (dimgray); the beta palette names are camel case (dimGray).
+/** @purity pure */
+function paletteNameOf(spelling: string): string {
+  return PALETTE_NAMES.find((name) => name.toLowerCase() === spelling) ?? spelling
+}
+
+// Spec: CV-9, T-294
+const PALETTE_ORDER: readonly string[] = displayWords.colorNames.map((entry) => paletteNameOf(entry.spelling))
+
+const COLOR_NAME_WORDS = new Map(displayWords.colorNames.map((entry) => [paletteNameOf(entry.spelling), entry.text]))
 
 const COLOR_FIELD_WORDS = new Map(displayWords.colorField.map((entry) => [entry.part, entry.text]))
 
@@ -2290,7 +2299,7 @@ function withColorField(control: PropertyControl, look: ColorLook): PropertyCont
   if (control.kind !== 'color' || form === undefined || offered === null) return control
   const stored = control.text === '' ? null : control.text
   const custom = stored !== null && HEX_PAINT.test(stored) ? stored : null
-  const order = displayWords.colorNames.map((entry) => entry.spelling)
+  const order = PALETTE_ORDER
   const names = order.filter((name) => offered.includes(name))
   const customWord = colorWord('custom', look.language)
   const nullRow = NULL_ROW_OF_FIELD[`${control.key.holder}.${control.key.column}`]

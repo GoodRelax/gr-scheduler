@@ -33,12 +33,12 @@ import spec_tables
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SETTINGS = os.path.join(ROOT, 'docs', 'spec', '_source', 'settings.json')
-OUT = os.path.join(ROOT, 'src', 'adapter', 'screen-renderer',
+OUT = os.path.join(ROOT, 'src', 'adapter', 'svg-renderer',
                    'theme-hue-roster.json')
 
 REL_REQUIREMENTS = 'docs/spec/01-04-requirements.md'
 REL_SETTINGS = 'docs/spec/_source/settings.json'
-REL_OUT = 'src/adapter/screen-renderer/theme-hue-roster.json'
+REL_OUT = 'src/adapter/svg-renderer/theme-hue-roster.json'
 REL_SELF = 'tools/generate_theme_hue_roster.py'
 
 HUE_TABLE = 'T-305'

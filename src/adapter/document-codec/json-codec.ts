@@ -116,7 +116,10 @@ function withSettingsReplaced(parsed: unknown, defaultsByKey: ReadonlyMap<string
   if (defaultsByKey.size === 0 || !isObject(parsed)) return parsed
   const settings = parsed[SETTINGS_GROUP]
   if (!isObject(settings)) return parsed
-  return { ...parsed, [SETTINGS_GROUP]: { ...settings, ...Object.fromEntries(defaultsByKey) } }
+  const replaced: Record<string, unknown> = { ...settings, ...Object.fromEntries(defaultsByKey) }
+  // Why: a key with no default (viewTimeZone, additionalTimeZones) is reset by leaving it out.
+  for (const [key, value] of defaultsByKey) if (value === undefined) delete replaced[key]
+  return { ...parsed, [SETTINGS_GROUP]: replaced }
 }
 
 interface SettingsReading {
@@ -149,8 +152,7 @@ function readSettingsFaults(parsed: unknown, faults: readonly JsonFault[]): Sett
       continue
     }
     if (segments.length === 2 && isMissingKeyFault(one)) continue
-    const fallback = settingDefaultOf(key)
-    if (fallback !== undefined) defaults.set(key, fallback)
+    defaults.set(key, settingDefaultOf(key))
   }
   return {
     shaped: withSettingsReplaced(shaped, defaults),

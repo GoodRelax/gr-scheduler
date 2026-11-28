@@ -27,7 +27,7 @@ import {
   type StandardUtcOffset,
   type TaskGroup,
 } from '../../entity/document-model/schedule/schedule'
-import { displayRatioOf } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { displayScaleFractionOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { EditResult, Refusal } from './edit-document'
 import {
   acceptedEdit,
@@ -456,12 +456,13 @@ const fitDayRangeRule: SettingsRule = (value) => {
 }
 
 // Spec: CM-111, FR-052, S-79
-// Trap: test as !(w > 0), not w <= 0 (NaN fails both); the limit is measured off the DRAWN regions.
+// Trap: test as !(w > 0), not w <= 0 (NaN fails both); the limit is measured off the DRAWN regions,
+// and the panel is drawn at the display scale alone (drawnSettingsOf), not the S-236 base.
 /** @purity pure */
 const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
   const width = value as number
   if (!(width > 0)) return reject('CM-111', 'FR-052', 'the task group panel must be wider than zero')
-  const taskGroupArea = limits.taskGroupAreaWidthWithoutPanels - width * displayRatioOf(settings)
+  const taskGroupArea = limits.taskGroupAreaWidthWithoutPanels - width * displayScaleFractionOf(settings)
   return taskGroupArea > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Area at or below zero')
 }
 

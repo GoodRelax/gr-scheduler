@@ -192,12 +192,11 @@ function strokeWith(stroke: Stroke | undefined, change: Partial<Stroke>): Stroke
   return { ...blank, ...stroke, ...change }
 }
 
-const FULL_OPACITY = 100
-
-// Why: the panel still shows a transparency (S-371, S-375); the stored paint holds its opacity, the rest to 100.
+// Spec: PR-24, PR-27
+// Why: the field shows and settles the opacity itself, 100 = opaque (DFC-3710); no flip on the way in.
 /** @purity pure */
-function paintWithTransparency(paint: Paint, transparencyPercent: number): Paint {
-  return { ...paint, opacityPercent: FULL_OPACITY - transparencyPercent }
+function paintWithOpacity(paint: Paint, opacityPercent: number): Paint {
+  return { ...paint, opacityPercent }
 }
 
 /** @purity pure */
@@ -495,7 +494,7 @@ function commandFromHighlightBoxColumn(
     case 'strokeWidthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
     case 'fillTransparencyPercent':
-      return number === undefined ? [] : [edit({ fill: paintWithTransparency(fill, number) })]
+      return number === undefined ? [] : [edit({ fill: paintWithOpacity(fill, number) })]
     default:
       return []
   }
@@ -551,7 +550,7 @@ function commandFromCommentBoxStyle(
     case 'strokeWidthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(style.stroke, { widthPx: number }) })]
     case 'fillTransparencyPercent':
-      return number === undefined ? [] : [edit({ fill: paintWithTransparency(style.fill, number) })]
+      return number === undefined ? [] : [edit({ fill: paintWithOpacity(style.fill, number) })]
     case 'fontSizePx':
       return number === undefined ? [] : [edit({ font: { sizePx: number } })]
     default:
