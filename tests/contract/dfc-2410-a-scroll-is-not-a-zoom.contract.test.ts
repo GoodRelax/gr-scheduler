@@ -67,9 +67,8 @@ function family(roots: number): TaskGroupSeed[] {
 // Why: alpha zoomX 1 is dayWidthPx 3.75 and zoomY 1 is verticalZoom.ratio 1 (converter); no view position is scrollPosition automatic.
 const VIEWLESS = { scrollPosition: { type: 'automatic' }, dayWidthPx: 3.75, verticalZoom: { ratio: 1 } }
 
-// Why: the view position the placed documents store: the first day and the head task group, both offsets 0. A placed
-// document also stores the depth the alpha zoomY 1 drew (depth 4, automaticallyShownDepth); a beta document without a
-// depth draws the depth Fit would choose (settings.json verticalZoom note; fix-4 probe), as the alpha viewless open did.
+// Why: placed documents store the first day and the head task group (offsets 0) and the depth alpha zoomY 1 drew (4);
+// a beta document without a depth draws the depth Fit would choose (settings.json verticalZoom note; fix-4 probe).
 const PLACED_AT_G_0 = {
   verticalZoom: { ratio: 1, automaticallyShownDepth: 4 },
   scrollPosition: {
@@ -243,34 +242,15 @@ describe('DFC-2410 -- MK-5: a sideways wheel on a document with no view position
   })
 })
 
-// Why: the record predates CR-769's stored-key names and the shell reads no old key, so it is
-// read under the new names (Project.startDate keeps its name; the record has no highlight box).
-const CR_769_KEYS: Readonly<Record<string, string>> = {
-  actualVisible: 'isActualVisible', assigneeVisible: 'isAssigneeVisible', baselineVisible: 'isBaselineVisible',
-  dateGridLinesVisible: 'isDateGridLinesVisible', dependencyVisible: 'isDependencyVisible',
-  groupGridLinesVisible: 'isGroupGridLinesVisible', percentCompleteVisible: 'isPercentCompleteVisible',
-  planDatesVisible: 'isPlanDatesVisible', planVisible: 'isPlanVisible', progressLineVisible: 'isProgressLineVisible',
-  progressMarkerVisible: 'isProgressMarkerVisible', fitSpanFixed: 'isFitSpanFixed',
-  taskGroupPanelWidthFixed: 'isTaskGroupPanelWidthFixed', themeMonochrome: 'isThemeMonochrome',
-  groupId: 'taskGroupId', scrollGroupId: 'scrollTaskGroupId', pinnedGroupIds: 'pinnedTaskGroupIds',
-  scheduleUpdatedUtc: 'scheduleUpdatedAt', settingsUpdatedUtc: 'settingsUpdatedAt', fileSavedUtc: 'fileSavedAt',
-  rulerHeight: 'rulerHeightPx', rulerFont: 'rulerFontSizePx', taskGroupPanelWidth: 'taskGroupPanelWidthPx',
-  importSeq: 'importSequence', label: 'name', minHeight: 'minHeightPx', lag: 'linkLag', created: 'creationDate',
-}
-
-/** @purity pure */
-const underTheNewKeys = (value: unknown): unknown => {
-  if (Array.isArray(value)) return value.map(underTheNewKeys)
-  if (value === null || typeof value !== 'object') return value
-  return Object.fromEntries(Object.entries(value).map(([key, one]) => [CR_769_KEYS[key] ?? key, underTheNewKeys(one)]))
-}
-
+// Why: the record (studies/38-project-progress, alpha 2026-10-09) was stepped by hand to the 2026-10-19 alpha shape
+// and converted once with tools/grs-json-converter/alpha-to-beta.mjs (CR-851); the beta copy is the fixture read here.
 describe('DFC-2410 -- the real progress table, which stores no view position', () => {
-  const PATH = join(process.cwd(), 'studies', '38-project-progress', 'gr-scheduler-progress-2026-10-10c.json')
-  const real = (): Record<string, any> => underTheNewKeys(JSON.parse(readFileSync(PATH, 'utf8'))) as Record<string, any>
+  const PATH = join(process.cwd(), 'tests', 'fixtures', 'dfc-2410-progress-2026-10-10c.beta.json')
+  const real = (): Record<string, any> => JSON.parse(readFileSync(PATH, 'utf8')) as Record<string, any>
 
-  it('premise: the file stores no scrollDate (OP-10)', () => {
-    expect(real().documentSettings.scrollDate).toBeNull()
+  it('premise: the file stores no view position (OP-10)', () => {
+    // Why: the alpha scrollDate null is the beta scrollPosition automatic (MAPPING scrollDate, RN-074).
+    expect(real().documentSettings.scrollPosition).toEqual({ type: 'automatic' })
   })
 
   it.each([

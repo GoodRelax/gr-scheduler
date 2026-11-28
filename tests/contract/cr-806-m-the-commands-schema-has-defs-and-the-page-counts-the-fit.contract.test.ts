@@ -69,11 +69,12 @@ describe('CM-102 is in table T-108 and its source with no values', () => {
     expect(((row?.['source'] as Json | undefined)?.['ja'] as string).includes('FR-055')).toBe(true)
   })
 
-  it('the English description says the page computes, leaves task groups folded and is refused before a first draw', () => {
+  it('the English description says the page computes, sets the show modes to automatic and is refused before a first draw', () => {
     const text = ENGLISH_LINES(SOURCE_ROW('CM-102')).join('\n')
     expect(text).toMatch(/page computes the zoom and the scroll position/)
-    expect(text).toMatch(/does not unfold the task groups/)
-    expect(text).toContain('setTaskGroupShowModesToAutomaticExceptHidden')
+    // Why: the fit sets shown and hiddenUntilZoomIn back to automatic and keeps hidden, as the button does (JDG-3691).
+    expect(text).toContain('sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`')
+    expect(text).toContain('a task group that is `hidden` stays hidden')
     expect(text).toMatch(/refused while the page has not drawn its screen/)
   })
 })
@@ -350,7 +351,8 @@ describe('AM-7 applyCommands replaces CM-102 with the page own CM-71 write', () 
     expect(applied(state, api, [FIT_ON_PAGE]).isAccepted).toBe(true)
 
     // Why: the beta vertical ratio has its own floor (verticalZoom.ratio, T-206 bounds), below which alpha read a group depth.
-    expect(settingsOf(state)['dayWidthPx']).toBe(SETTINGS_LIMITS.zoomMax * DAY_WIDTH_AT_ZOOM_ONE)
+    // Why: the write is clamped to the T-206 bound of dayWidthPx (S-75 max), not to the wired zoomMax (fix-7 item 7).
+    expect(settingsOf(state)['dayWidthPx']).toBe(SETTINGS_BOUNDS['dayWidthPx']?.max)
     expect(ratioOf(state)).toBe(SETTINGS_BOUNDS['verticalZoom.ratio']?.min)
   })
 

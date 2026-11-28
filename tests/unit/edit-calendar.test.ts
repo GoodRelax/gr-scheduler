@@ -13,6 +13,7 @@ import type {
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import { editCalendar, type CalendarCommand } from '../../src/use-case/edit-document/edit-calendar'
+import { calendarDraftOf } from '../../src/use-case/advance-screen-session/calendar-draft'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
@@ -44,9 +45,8 @@ const calendarOf = (part: Partial<Calendar> = {}): Calendar => ({
 const presentOf = (part: Record<string, unknown>): Record<string, unknown> =>
   Object.fromEntries(Object.entries(part).filter(([, value]) => value !== null))
 
-// Why: the beta document (CR-851): scheduleData, no empty lists, a theme hue in the settings (S-73), the
-// alpha presentation keys by their beta names (stackDirection up -> bottomToTop, zoomX 1 -> dayWidthPx 3.75,
-// zoomY -> verticalZoom.ratio, isDependencyVisible -> isDependencyLineVisible); the constants are no key.
+// Why: the beta document (CR-851): scheduleData, no empty lists, a theme hue in the settings (S-73), and the alpha
+// presentation keys by their beta names (bottomToTop, dayWidthPx 3.75, verticalZoom.ratio, isDependencyLineVisible).
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
     schemaVersionUtc: '2026-11-25T00:00:00Z',
@@ -176,13 +176,14 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     }
   })
 
-  it('AT-17 admits null for the week start, which S-108 answers where the ruler is drawn', () => {
-    // Why: AT-17 is nullable and T-209 covers an imported empty value, so an empty week start is a state;
-    // FR-054 has the ruler read S-108 then, so it is not filled in here.
-    const result = editCalendar(documentOf(), { type: 'replaceCalendarRules', weekStartDay: null })
+  // Why: beta AT-17 is optional, not nullable (frozen schema Project.weekStartDay): the edit leaves an absent week
+  // start absent, and the reader answers S-108 for it (Monday, 1 in AT-17's coding).
+  it('AT-17 admits an absent week start, which S-108 answers where the week is read', () => {
+    const result = editCalendar(documentOf({ project: { weekStartDay: null } }), { type: 'replaceCalendarRules', workingDayTypes: [3] })
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(result.document.scheduleData.project?.weekStartDay).toBeNull()
+    expect(result.document.scheduleData.project?.weekStartDay).toBeUndefined()
+    expect(calendarDraftOf(result.document.scheduleData).weekStartDay).toBe(1)
   })
 
   it('FR-088 keeps the two weekday codings apart -- AT-17 is 0..6, AT-73 is 1..7', () => {

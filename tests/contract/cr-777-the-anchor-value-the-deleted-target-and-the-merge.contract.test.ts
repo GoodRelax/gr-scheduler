@@ -16,6 +16,7 @@ import {
   OTHER_COMMENT_ID,
   SECOND_BAR_UID,
   april,
+  bandOf,
   boxOfTask,
   commentRow,
   documentWith,
@@ -66,14 +67,14 @@ describe('CM-46 / CM-50: the value AnnotationAnchor writes five more columns, a 
     ])
   })
 
-  it('a snapped anchor to a task writes the target, the figure, the point and the fraction', () => {
+  it('a snapped anchor to a task writes the target, the figure and the point, and no stored band height', () => {
     const made = create({ ...TASK_TARGET })
     if (!made.ok) throw new Error(`premise: accepted, was ${JSON.stringify(made.refusals)}`)
     const target = targetOf(made.document, COMMENT_ID)
-    // Trap: the alpha anchor carried a band fraction (0.4) beside its snap; a beta snapped target holds none (ET-22).
-    // Kept as written (0.4 is 40 percent); a ruling is asked.
+    // Why: the alpha anchor stored a band fraction (0.4) beside its snap; a beta snapped target holds no fallback
+    // place (ET-22, JDG-3547), so the height column is absent.
     expect([target['taskGroupTopOffsetPercent'], target['taskUid'], target['snapPart'], target['snapPoint'], target['highlightBoxId']]).toEqual([
-      40,
+      undefined,
       BAR_UID,
       'planBar',
       'topMiddle',
@@ -156,14 +157,18 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
     const document = snappedTo({ type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' })
     const result = editDocument(document, { type: 'deleteTask', taskUid: BAR_UID }, LIMITS, 'row')
     if (!result.ok) throw new Error(`premise: accepted, was ${JSON.stringify(result.refusals)}`)
-    // Trap: alpha kept the stored fallback height 0.4 of the snapped row; beta stores none (ET-22). Kept as written
-    // (0.4 is 40 percent); a ruling is asked.
-    expect(columnsOf(result.document, COMMENT_ID)).toEqual({
+    // Why: alpha kept the stored fallback height 0.4 of the snapped row; beta stores none (ET-22), so the freed
+    // point stands where the corner was drawn: its y in the task group's band, in percent (JDG-3547 verdict).
+    const before = stage(document)
+    const band = bandOf(before.loop, groupOf(BAR_UID))
+    const bar = boxOfTask(before.loop, BAR_UID, 'plan')
+    const { fraction, ...rest } = columnsOf(result.document, COMMENT_ID)
+    expect(rest).toEqual({
       date: '2026-04-06T00:00',
       group: groupOf(BAR_UID),
-      fraction: 40,
       target: NO_TARGET,
     })
+    expect(fraction).toBeCloseTo(((bar.y0 - band.y) / band.height) * 100, 1)
   })
 
   it('the actual bar left corner becomes the actual start instant', () => {
@@ -242,10 +247,9 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
 })
 
 describe(`FR-019: ${DELETE_REWRITES} -- the task group of the released tip`, () => {
-  // Why: the alpha row kept a stored band beside its snap and a task could sit on more than one task group; a beta
-  // snapped target holds no band (ET-22) and a task sits on exactly one (grs.taskGroupId, JDG-3614). The stored band
-  // and the extra membership have no beta home, so the row holds the snap alone and memberOf stays unread.
-  const snapped = (_storedBand: number, _memberOf: readonly number[] = []): Document =>
+  // Why: a beta snapped target holds no stored band (ET-22, JDG-3547) and a task sits on one task group (JDG-3614),
+  // so the row holds the snap alone and the freed tip stands at its current place.
+  const snapped = (): Document =>
     documentWith([commentRow({ leaderTarget: { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' } })])
 
   const groupAfter = (document: Document, command: DocumentCommand): unknown => {
@@ -255,40 +259,23 @@ describe(`FR-019: ${DELETE_REWRITES} -- the task group of the released tip`, () 
   }
 
   it('a stale stored band the task is not a member of is replaced by the task band', () => {
-    const document = snapped(3)
+    const document = snapped()
     expect(groupAfter(document, { type: 'deleteTask', taskUid: BAR_UID })).toBe(groupOf(BAR_UID))
   })
 
-  it('a stored band the task is still a member of is kept', () => {
-    // Trap: needs a second membership of Task 1 on the band of Task 3, which beta cannot hold; a ruling is asked.
-    const document = snapped(3, [3])
-    expect(groupAfter(document, { type: 'deleteTask', taskUid: BAR_UID })).toBe(groupOf(3))
-  })
-
-  it('deleting a task group frees a tip whose own band survives, and the tip keeps its box', () => {
-    // Trap: the surviving band is the alpha stored band of a snapped row and a second membership; neither has a beta
-    // home. Kept as written (fraction 0.4 is 40 percent); a ruling is asked.
-    const document = snapped(3, [3])
-    const result = editDocument(document, { type: 'deleteTaskGroup', taskGroupId: groupOf(BAR_UID) }, LIMITS, 'row')
-    if (!result.ok) throw new Error(`premise: accepted, was ${JSON.stringify(result.refusals)}`)
-    expect((result.document.scheduleData.tasks ?? []).some((one) => one.uid === BAR_UID), 'premise: the task went with its group').toBe(false)
-    const target = targetOf(result.document, COMMENT_ID)
-    expect([target['taskUid'], target['snapPart'], target['highlightBoxId'], target['snapPoint']]).toEqual([undefined, undefined, undefined, undefined])
-    expect(target['taskGroupId']).toBe(groupOf(3))
-    expect(target['taskGroupTopOffsetPercent']).toBe(40)
-    expect(String(target['dateTime']).slice(0, 16)).toBe('2026-04-06T00:00')
-  })
+  // Why: retired by JDG-3547 (CR-851): 'a stored band the task is still a member of is kept' needs a stored band.
+  // Why: retired by JDG-3547 (CR-851): 'deleting a task group frees a tip whose own band survives' needs one too.
 
   it('a tip whose own band is the deleted task group goes with it', () => {
-    const document = snapped(BAR_UID)
+    const document = snapped()
     const result = editDocument(document, { type: 'deleteTaskGroup', taskGroupId: groupOf(BAR_UID) }, LIMITS, 'row')
     if (!result.ok) throw new Error(`premise: accepted, was ${JSON.stringify(result.refusals)}`)
     expect((result.document.scheduleData.commentBoxes ?? []).some((one) => one.id === COMMENT_ID)).toBe(false)
   })
 
-  it('a tip snapped to a highlight box is freed when the box goes with a deleted task group', () => {
-    // Trap: alpha freed the tip to its stored band (Task 3's), which a beta snapped row does not hold (ET-22); both
-    // lanes of the box go with the deleted task group. Kept as written; a ruling is asked.
+  it('a tip snapped to a highlight box that goes with a deleted task group is freed into that band and goes with it', () => {
+    // Why: alpha freed the tip to its stored band (Task 3's); beta frees it at its current place (JDG-3547), which is
+    // inside the deleted task group, so the box goes with that group as a free tip on it does.
     const document = documentWith(
       [commentRow({ leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'topLeftCorner' } })],
       [highlightRow({ firstTaskGroupId: groupOf(BAR_UID), lastTaskGroupId: groupOf(BAR_UID) })],
@@ -296,8 +283,7 @@ describe(`FR-019: ${DELETE_REWRITES} -- the task group of the released tip`, () 
     const result = editDocument(document, { type: 'deleteTaskGroup', taskGroupId: groupOf(BAR_UID) }, LIMITS, 'row')
     if (!result.ok) throw new Error(`premise: accepted, was ${JSON.stringify(result.refusals)}`)
     expect(result.document.scheduleData.highlightBoxes ?? [], 'premise: the box went with its group').toHaveLength(0)
-    const target = targetOf(result.document, COMMENT_ID)
-    expect([target['highlightBoxId'] ?? null, target['snapPoint'] ?? null]).toEqual([null, null])
+    expect((result.document.scheduleData.commentBoxes ?? []).some((one) => one.id === COMMENT_ID)).toBe(false)
   })
 })
 
@@ -340,9 +326,9 @@ describe(`FR-019: ${MERGE_MAPS}`, () => {
     expect([target['snapPart'], target['snapPoint']]).toEqual(['planBar', 'topMiddle'])
   })
 
-  it('a tip that names a task the merge did not take becomes a free point, kept in the document', () => {
-    // Trap: the alpha row kept its free point (band of Task 1, 15 April noon) beside the snap to a task it does not
-    // hold; beta holds the snap alone (ET-22), so the fallback is not in the row. Kept as written; a ruling is asked.
+  it('a tip that names a task the merge did not take is told to the person', () => {
+    // Why: the alpha row kept a free point beside the snap; a beta snapped row holds no fallback (ET-22), so a
+    // missing target is told to the person (JDG-3547) as a dropped comment box reference.
     const incoming = documentWith([
       commentRow({
         id: OTHER_COMMENT_ID,
@@ -351,10 +337,7 @@ describe(`FR-019: ${MERGE_MAPS}`, () => {
     ])
     const outcome = importDocument(requestOf(incoming, 'allDifferent'))
     if (!outcome.ok) throw new Error(`premise: accepted, was ${JSON.stringify(outcome.refusal)}`)
-    const target = targetOf(outcome.document, OTHER_COMMENT_ID)
-    expect([target['taskUid'], target['snapPart'], target['highlightBoxId'], target['snapPoint']]).toEqual([undefined, undefined, undefined, undefined])
-    expect(target['taskGroupId']).toBe(groupOf(BAR_UID))
-    expect(target['dateTime']).toBe(april(15, '12:00:00'))
+    expect(outcome.report.droppedReferences).toContainEqual(expect.objectContaining({ what: 'commentBox', owner: OTHER_COMMENT_ID }))
   })
 
   it('a task taken as the same task keeps the UID the tip names', () => {

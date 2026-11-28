@@ -377,9 +377,8 @@ function storedTaskGroup(built: Stage, taskGroupId: string): TaskGroup {
 }
 
 // Spec: AT-153
-// Why: the alpha tree state of a task group, read from its beta carrier (CR-851; as alpha-to-beta.mjs maps it):
-// hidden is the group's own showMode hidden; collapsed is a group whose children all hold hiddenUntilZoomIn
-// (or hidden); anything else was auto. A group with no child has no carrier for collapsed.
+// Why: the alpha tree state read from its beta carrier (alpha-to-beta.mjs): hidden is the group's own showMode hidden;
+// collapsed is a group with children that all hold hiddenUntilZoomIn or hidden; anything else was auto.
 type TreeState = 'hidden' | 'collapsed' | 'auto'
 
 const childrenOf = (built: Stage, taskGroupId: string): readonly TaskGroup[] =>
@@ -569,7 +568,8 @@ describe('the manuscript still says what these cases read', () => {
       join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'),
       'utf8',
     ))
-    expect(detail).toContain('| AT-153 | `TaskGroup` | `treeState` |')
+    // Why: the ERD is beta already (CR-851, JDG-3662): AT-153 is TaskGroup.showMode (was treeState).
+    expect(detail).toContain('| AT-153 | `TaskGroup` | `showMode` |')
     expect(REQUIREMENTS).toContain('描かない向きへ働く値を、タスクグループ自身も描かない `hidden` と、タスクグループの配下を描かない `collapsed` の 2 つだけとすること')
     expect(says('T-203', 'S-418')).toContain('`levelZeroTreeState`')
     expect(says('T-203', 'S-418')).toContain('段 0（タスクグループパネルの頭）の木の状態')
@@ -613,30 +613,35 @@ describe('表 T-051 の結び -- the press writes the pressed task group, not it
     expect(isHiddenTaskGroup(built, BETA), 'HR-4 (MUST NOT): the fold hid the task group instead').toBe(false)
   })
 
-  it('⛔ MUST: HF-3 hides the task group it was pressed on and NOT its children (HR-6)', () => {
+  // Why: the beta showModeStateMachine (JDG-3663) hides the pressed group and its subtree (retractIntoParentPressed);
+  // the parent's HF-13 brings the pressed group alone back shown (expandOneLevelPressed), verdict t-015 HF-3.
+  it('⛔ MUST: HF-3 hides the task group it was pressed on and its subtree; the parent brings back that group alone (HR-6)', () => {
     const built = stage()
 
     built.press(HIDE, BETA)
 
-    expect(isHiddenTaskGroup(built, BETA), 'HR-6 (MUST): the pressed task group was not hidden').toBe(true)
-    expect(isHiddenTaskGroup(built, GAMMA), 'the child was hidden as well as the task group').toBe(false)
-    expect(isHiddenTaskGroup(built, DELTA), 'the grandchild was hidden as well as the task group').toBe(false)
-    // Why: HR-6 folds the hidden task group too; T-328 holds that as the one value hidden, which the
-    // parent's HF-13 turns into collapsed (oneLevelOpenPressed), so the task group comes back folded.
+    expect(storedTaskGroup(built, BETA).showMode, 'HR-6 (MUST): the pressed task group was not hidden').toBe('hidden')
+    expect(storedTaskGroup(built, GAMMA).showMode, 'the child was not hidden with the task group').toBe('hidden')
+    expect(storedTaskGroup(built, DELTA).showMode, 'the grandchild was not hidden with the task group').toBe('hidden')
     built.press(OPEN_ONE_LEVEL, ALPHA)
-    expect(treeOf(built, BETA), 'HR-6 (MUST): the hidden task group came back unfolded').toBe('collapsed')
+    expect(storedTaskGroup(built, BETA).showMode, 'HR-6 (MUST): the hidden task group did not come back').toBe('shown')
+    expect(storedTaskGroup(built, GAMMA).showMode, 'the child came back with it').toBe('hidden')
+    expect(storedTaskGroup(built, DELTA).showMode, 'the grandchild came back with it').toBe('hidden')
   })
 
   it('⛔ MUST: HF-3 folds every task group under the task group it hid (HR-6)', () => {
     // Why: the fold is the way back: HR-7 opens no fold below the direct
     // children, so the hidden task group returns alone, not its whole subtree.
+    // Why: in beta the way back below the hidden group is the hidden mode each group below holds (JDG-3663, verdict
+    // t-015 HF-3): the parent's HF-13 returns the pressed group alone, so nothing under it is drawn.
     const built = stage()
 
     built.press(HIDE, BETA)
 
-    expect(isFolded(built, GAMMA), 'the task group beneath the hidden one was left open').toBe(true)
-    expect(isFolded(built, DELTA), 'a task group two levels beneath was left open').toBe(true)
-    expect(isHiddenTaskGroup(built, GAMMA), 'the hide wrote hidden below the task group it hid').toBe(false)
+    expect(storedTaskGroup(built, GAMMA).showMode, 'the task group beneath the hidden one was left open').toBe('hidden')
+    expect(storedTaskGroup(built, DELTA).showMode, 'a task group two levels beneath was left open').toBe('hidden')
+    built.press(OPEN_ONE_LEVEL, ALPHA)
+    expect(drawnTaskGroups(built), 'a task group beneath came back with the hidden one').not.toContain('Gamma')
   })
 
   it('⛔ MUST: HF-13 unfolds the task group it was pressed on (HR-7)', () => {
@@ -680,14 +685,18 @@ describe('表 T-051 の結び -- the press writes the pressed task group, not it
   it('⭐ MUST: a fold writes the state of the whole subtree, so no shape is remembered (HR-1a)', () => {
     // Why: writing the descendants as well as the pressed task group is allowed;
     // otherwise HR-1a, HR-3 and HR-7 could not be obeyed.
+    // Why: beta collapseBelowPressed writes hiddenUntilZoomIn below the pressed group and leaves it as it was; a leaf
+    // has no fold of its own, so its own hiddenUntilZoomIn replaces isFolded(leaf) (verdict t-015 HR-1a).
+    const before = storedTaskGroup(stage(), ALPHA).showMode
     const built = stage()
 
     built.press(FOLD_BELOW, ALPHA)
 
     expect(isFolded(built, ALPHA), 'HR-4: the pressed task group was left open').toBe(true)
-    expect(isFolded(built, BETA), 'HR-1a (MUST): a descendant kept its open state').toBe(true)
-    expect(isFolded(built, GAMMA), 'HR-1a (MUST): a descendant kept its open state').toBe(true)
-    expect(isFolded(built, DELTA), 'HR-1a (MUST): a descendant kept its open state').toBe(true)
+    expect(storedTaskGroup(built, ALPHA).showMode, 'the pressed task group was written').toBe(before)
+    for (const below of [BETA, GAMMA, DELTA]) {
+      expect(storedTaskGroup(built, below).showMode, 'HR-1a (MUST): a descendant kept its open state').toBe('hiddenUntilZoomIn')
+    }
   })
 })
 
@@ -848,7 +857,7 @@ describe('表 T-051 の結び -- the head does at 段 0 what the paired control 
     built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
 
     expect(drawnTaskGroups(built), 'HR-2 (MUST NOT): the shallowest level was kept').toEqual([])
-    // Why: the root holds no show mode in beta (JDG-3664); 段 0 folded is every top-level task group
+    // Why: the root holds no show mode in beta (JDG-3664); level zero folded is every top-level task group
     // holding hiddenUntilZoomIn (as alpha-to-beta.mjs writes a collapsed levelZeroTreeState).
     expect(
       (built.loop.document().scheduleData.taskGroups ?? [])

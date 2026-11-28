@@ -35,7 +35,11 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
-import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { DEFAULT_DISPLAY_RATIO, DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+
+// Why: beta settles the dragged panel width over displayScaleRatio alone ("Px keys are CSS px, multiplied by this
+// ratio", frozen schema; JDG-3277 folds S-236 away; seat decision on fix-3 item 3), not over the S-236 drawn ratio.
+const PANEL_SETTLE_RATIO = DEFAULT_DISPLAY_SCALE
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
@@ -850,7 +854,7 @@ describe('FR-052: while the boundary is held the widths are DRAWN and not WRITTE
     expect(
       (frameOf(built.loop).settingsMeasuredWith as any).taskGroupPanelWidthPx,
       'the settings this frame was measured with are the ones it DREW: the drawn width over the drawn ratio (T-252)',
-    ).toBeCloseTo((was + 40) / DEFAULT_DISPLAY_RATIO, 6)
+    ).toBeCloseTo((was + 40) / PANEL_SETTLE_RATIO, 6)
   })
 
   it('settles the width on the release (IN-1)', () => {
@@ -867,7 +871,7 @@ describe('FR-052: while the boundary is held the widths are DRAWN and not WRITTE
     expect(
       storedPanelWidth(built.loop),
       'FR-052: 確定は 表 T-028 の IN-1 に従う -- T-252: 離した時点で描いた幅が本段の床より広ければ、描いた幅を描く比で割った値',
-    ).toBeCloseTo((was + 40) / DEFAULT_DISPLAY_RATIO, 6)
+    ).toBeCloseTo((was + 40) / PANEL_SETTLE_RATIO, 6)
     expect(drawnPanelWidth(built.loop)).toBeCloseTo(was + 40, 6)
   })
 
@@ -933,7 +937,7 @@ describe('FR-052: while the boundary is held the widths are DRAWN and not WRITTE
     built.send(pointer('up', at.x + 40, at.y))
     built.send(pointer('move', at.x + 90, at.y))
     built.send(pointer('move', at.x + 140, at.y))
-    expect(storedPanelWidth(built.loop)).toBeCloseTo((was + 40) / DEFAULT_DISPLAY_RATIO, 6)
+    expect(storedPanelWidth(built.loop)).toBeCloseTo((was + 40) / PANEL_SETTLE_RATIO, 6)
   })
 
   it('changes the OTHER panel from its own boundary (a screen value, CR-572)', () => {
@@ -1004,7 +1008,7 @@ describe('table T-027 UN-16: undoing an edit must not take the panel width back'
     expect(taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays).toBe(FADE_IN_DAYS + 3)
 
     const at = boundaryOf(built, 'taskGroupPanel')
-    const settled = (drawnPanelWidth(built.loop) + 40) / DEFAULT_DISPLAY_RATIO
+    const settled = (drawnPanelWidth(built.loop) + 40) / PANEL_SETTLE_RATIO
     built.send(pointer('down', at.x, at.y))
     built.send(pointer('move', at.x + 40, at.y))
     built.send(pointer('up', at.x + 40, at.y))

@@ -282,9 +282,15 @@ const NESTED = {
 const SETTINGS: DocumentSettings = {
   ...SETTINGS_DEFAULTS,
   ...NESTED,
-  // Why: S-77 and S-78 pinned so that the day drawn at an x is the same every run. The beta scroll position pins a
-  // day only with a task group at the top (CR-851, JDG-3705); this scene has none, so it is the automatic one.
-  scrollPosition: { type: 'automatic' },
+  // Why: S-77 and S-78 pinned so the day drawn at an x is the same every run; a beta fixed position needs a top task
+  // group (JDG-3705), so it names the one task group every document holds (T-050, IV-20).
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: 'task-group-the-scene-holds',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
   // Why: S-58 pinned so every y reads from the top.
   taskPlacementDirection: 'topToBottom',
 } as unknown as DocumentSettings
@@ -297,13 +303,14 @@ const ENV: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-// Why: no task group at all, so a press on empty ground points at no TaskGroup, the
-// case FR-001 answers by minting one.
+// Why: one task group only (a document always holds one, T-050), drawn at the top, so a press on the empty ground
+// below it points at no TaskGroup, the case FR-001 answers by minting one.
 // Why: the beta ScheduleData (CR-851): no null and no empty list is written; the hue (214, blue) is a setting.
 const SCHEDULE = {
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   highestIssuedUid: 100,
   project: {},
+  taskGroups: [{ id: 'task-group-the-scene-holds', name: 'A', siblingIndex: 0 }],
 } as unknown as ScheduleData
 
 const DOCUMENT = {
@@ -952,7 +959,10 @@ describe('table T-023a PTD-4 / 台帳 DFC-373: the draft is the ARMED shape', ()
     const drawn = built.picture().layout.placements
     expect(drawn.length).toBe(1)
     expect(drawn[0].shapeKind).not.toBe(RECTANGLE_SPELLING)
-    expect(drawn[0].shapeKind).toBe(shapeSpelling('SH-5'))
+    // Why: in beta T-012 SH-5 holds no taskShape spelling (an em dash): a milestone is Task.milestone with a
+    // milestoneShape (JDG-3311), and the layout names its placement 'milestone' (schedule-layout.ts ShapeKind).
+    expect(shapeSpelling('SH-5'), 'premise: SH-5 is no taskShape value').toBe('—')
+    expect(drawn[0].shapeKind).toBe('milestone')
   })
 
   it('⭐⭐ 形状を 2 か所に持たせない: what is DRAWN is what is PLACED, figure and all', () => {

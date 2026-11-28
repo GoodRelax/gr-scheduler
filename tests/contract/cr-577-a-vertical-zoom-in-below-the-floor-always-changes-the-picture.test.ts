@@ -238,10 +238,8 @@ function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
 }
 
 // Spec: FR-018
-// Why: a case still names its arrangement by the alpha tree state of a row, which spoke of the row's children;
-// CR-851 stores one show mode per task group instead, converted by the rule of tools/grs-json-converter/MAPPING.md
-// (/$defs/TaskGroup/treeState): a collapsed parent hides each child until the next zoom-in, an expanded one shows
-// each child, a hidden row is hidden, and auto writes nothing (automatic).
+// Why: a case names its arrangement by alpha tree states, converted per MAPPING.md /$defs/TaskGroup/treeState: a collapsed
+// parent's child is hiddenUntilZoomIn, an expanded one's shown, hidden stays hidden, auto writes nothing (automatic).
 function showModeOf(rows: readonly RowSpec[], one: RowSpec): string | undefined {
   if (one.treeState === 'hidden') return 'hidden'
   const parentState = rows.find((other) => other.id === one.parentId)?.treeState
@@ -534,3 +532,272 @@ const ZOOM_OUT: readonly Press[] = [
   ['MK-4 (Alt + wheel, lowering)', (built) => built.wheel({ alt: true }, OUT)],
 ]
 
+// Why: alpha's zoomY 1.2 drew every depth (above the S-87 / S-88 threshold of depth S-125).
+const ABOVE_THE_FLOOR: Place = { ratio: 1.2, depth: S_125 }
+const AT_THE_FLOOR = (depth: number): Place => ({ ratio: RATIO_FLOOR, depth })
+
+// Spec: FR-016, ZE-3
+function ceilingFrom(document: Document): number {
+  const built = bench(document)
+  let last = built.zoomY()
+  for (let press = 0; press < 60; press += 1) {
+    built.send(SK_16A)
+    const now = built.zoomY()
+    if (now === last) return now
+    last = now
+  }
+  throw new Error('SK-16a had not stopped after 60 presses')
+}
+
+const ceilings = new Map<string, number>()
+const ceilingOf = (name: string, make: (place: Place) => Document): number => {
+  const known = ceilings.get(name)
+  if (known !== undefined) return known
+  const found = ceilingFrom(make(ABOVE_THE_FLOOR))
+  ceilings.set(name, found)
+  return found
+}
+
+interface Scene {
+  readonly name: string
+  readonly make: (place: Place) => Document
+}
+
+const SCENES: readonly Scene[] = [
+  { name: 'depth 1 only', make: (place) => documentOf(SHALLOW, place) },
+  { name: 'depth 1 .. 3', make: (place) => documentOf(DEEP_3, place) },
+  { name: 'depth 1 .. S-125', make: (place) => documentOf(LADDER, place) },
+  { name: 'sample-large-erp-program.ja.xml', make: erpDocument },
+]
+const sceneNamed = (name: string): Scene => SCENES.find((one) => one.name === name)!
+
+function expectedAfterOnePress(scene: Scene, from: Place): Place {
+  return stepInOf(rowsOf(scene.make(from)), from, ceilingOf(scene.name, scene.make))
+}
+
+// Why: the ratio is a product of S-53 steps, so it is compared to 12 places; the depth is a whole number.
+function expectPlace(built: Bench, expected: Place, label: string): void {
+  const now = built.place()
+  expect(now.ratio, `${label} -- ratio`).toBeCloseTo(expected.ratio, 12)
+  expect(now.depth, `${label} -- depth`).toBe(expected.depth)
+}
+
+describe('the scenes stand where the manuscript puts them', () => {
+  // Why: retired by CR-851 :130 (CR-851): the depth-2 threshold on the floor is gone; the ratio stops at 1.
+  it('premise: ratio 1, the floor of verticalZoom.ratio, is off the FR-094 floor, and one S-53 step from it is below the ceiling', () => {
+    expect(isOnTheFloor(RATIO_FLOOR)).toBe(false)
+    expect(RATIO_FLOOR * S_53).toBeLessThan(ceilingOf('depth 1 only', sceneNamed('depth 1 only').make))
+  })
+
+  it.each(SCENES.map((one) => [one.name, one] as const))(
+    'premise: %s -- the drawn task groups at depth 1 (alpha zoomY 0.3) are the ones table T-329 names',
+    (_name, scene) => {
+      const document = scene.make(AT_THE_FLOOR(1))
+      const built = bench(document)
+      expect(built.drawnTaskGroups()).toEqual(drawnTaskGroupsAt(rowsOf(document), 1))
+    },
+  )
+})
+
+// Why: DFC-1024 -- the default timeout reds these cases on a loaded machine though they pass
+// alone; an explicit ceiling, not a retry (JDG-642).
+const LOADED_MACHINE_TIMEOUT_MS = 60_000
+
+describe('T1 / T2 -- sample-large-erp-program.ja.xml opened at the FR-055 fit', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+  const erp = sceneNamed('sample-large-erp-program.ja.xml')
+  // Why: the fit OP-10 opens at is not in the stored place; IC-10 is the same FR-055 fit and writes it,
+  // so the case knows the place the press starts from.
+  const fitOf = (): Place => {
+    const probe = bench(erpDocument(null))
+    probe.pressEntrance('IC-10')
+    return probe.place()
+  }
+
+  it(`${ZE_6_RULE} -- T1: one IC-15 press from the fit draws the next depth that changes the task groups`, () => {
+    const fit = fitOf()
+    const expected = stepInOf(rowsOf(erpDocument(null)), fit, ceilingOf(erp.name, erp.make))
+    expect(expected.depth, 'premise: a deeper depth changes the task groups of the fit').toBeGreaterThan(fit.depth)
+    const built = bench(erpDocument(null))
+    const before = built.drawnTaskGroups()
+    built.pressEntrance('IC-15')
+    expectPlace(built, expected, ZE_6_RULE)
+    expect(built.drawnTaskGroups().length, 'deeper task groups appear').toBeGreaterThan(before.length)
+  })
+
+  it(`${ZE_6_ONE} -- T2: the second press goes to the next depth that changes the task groups, or one S-53 step`, () => {
+    const built = bench(erpDocument(null))
+    built.pressEntrance('IC-15')
+    const second = built.place()
+    const expected = stepInOf(rowsOf(erpDocument(null)), second, ceilingOf(erp.name, erp.make))
+    const before = built.picture()
+    built.pressEntrance('IC-15')
+    expectPlace(built, expected, `${ZE_6_ONE} ${ZE_6_TWO}`)
+    expect(built.picture(), 'the picture changed').not.toBe(before)
+  })
+})
+
+describe('T3 -- a document of depth-1 task groups at ratio 1 (alpha zoomY 0.3)', () => {
+  it.each(ZOOM_IN)(`${ZE_6_TWO} -- %s passes over every depth, none changes the picture, and writes 1 x S-53`, (_name, press) => {
+    const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1)))
+    const before = built.picture()
+    press(built)
+    expectPlace(built, { ratio: RATIO_FLOOR * S_53, depth: 1 }, ZE_6_RULE)
+    expect(isOnTheFloor(built.zoomY()), ZE_1_ONE).toBe(false)
+    expect(built.picture(), 'the plan height grew').not.toBe(before)
+  })
+})
+
+// Why: retired by CR-851 :130 (CR-851): alpha's starts S-54 .. 0.3 meant depth 1 and the depth-4 threshold and 0.9
+// meant depth 4, so each depth starts once; a depth that draws what the one above it draws means no depth and goes.
+const T4_DEPTHS: readonly number[] = [1, 2, 3, 4]
+const meansADepth = (scene: Scene, depth: number): boolean => {
+  const rows = rowsOf(scene.make(AT_THE_FLOOR(depth)))
+  return depth === 1 || !sameTaskGroups(drawnTaskGroupsAt(rows, depth), drawnTaskGroupsAt(rows, depth - 1))
+}
+
+describe('T4 -- every press at ratio 1 changes the picture', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+  const cases = SCENES.flatMap((scene) =>
+    T4_DEPTHS.filter((depth) => meansADepth(scene, depth)).map((depth) => [scene.name, depth, scene] as const),
+  )
+  it.each(cases)(`${FR_016_ZE_6} -- %s from depth %d, IC-15 until the ratio leaves 1`, (_name, depth, scene) => {
+    const built = bench(scene.make(AT_THE_FLOOR(depth)))
+    for (let press = 0; press < 12 && built.zoomY() === RATIO_FLOOR; press += 1) {
+      const from = built.place()
+      const before = built.picture()
+      built.pressEntrance('IC-15')
+      expectPlace(built, expectedAfterOnePress(scene, from), `${ZE_6_RULE} -- from ${JSON.stringify(from)}`)
+      expect(built.picture(), `the picture did not change on the press from ${JSON.stringify(from)}`).not.toBe(before)
+    }
+    expect(built.zoomY(), 'the ratio left 1 within 12 presses').toBeGreaterThan(RATIO_FLOOR)
+  })
+})
+
+describe('T5 -- a depth that changes no drawn task group is passed over', () => {
+  // Why: alpha's START 0.35 drew depth 2; a collapsed parent's child is hiddenUntilZoomIn, which the press turns
+  // automatic first (T-328), so depth 3 draws it there as under an automatic parent.
+  const START = AT_THE_FLOOR(2)
+
+  it.each([
+    ['collapsed', AT_THE_FLOOR(3)],
+    ['expanded', { ratio: RATIO_FLOOR * S_53, depth: 2 }],
+    ['auto', AT_THE_FLOOR(3)],
+  ] as const)(`${ZE_6_ONE} -- the depth-3 task group under a %s parent`, (state, expected) => {
+    const rows = DEPTH_3_UNDER(state)
+    const built = bench(documentOf(rows, START))
+    expect(built.drawnTaskGroups(), 'premise: T-329').toEqual(drawnTaskGroupsAt(rows, START.depth))
+    const before = built.picture()
+    built.pressEntrance('IC-15')
+    expectPlace(built, expected, ZE_6_ONE)
+    expect(built.picture()).not.toBe(before)
+  })
+})
+
+describe('T6 -- the FR-016 ceiling below one S-53 step from ratio 1', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+  const stackedBelowTarget = (): { readonly stacked: number; readonly ceiling: number } => {
+    for (let stacked = 0; stacked <= 60; stacked += 1) {
+      const probe = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
+      probe.send(SK_16A)
+      const moved = probe.zoomY()
+      if (moved <= RATIO_FLOOR) continue
+      probe.send(SK_16A)
+      if (probe.zoomY() === moved && moved < RATIO_FLOOR * S_53) return { stacked, ceiling: moved }
+    }
+    throw new Error('no stacked band put the ceiling between 1 and 1 x S-53')
+  }
+
+  const stackedAtTheFloor = (): number => {
+    for (let stacked = 0; stacked <= 80; stacked += 1) {
+      const probe = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
+      if (probe.tallestBand() >= probe.taskGroupAreaHeight()) return stacked
+    }
+    throw new Error('no stacked band reached the task group area at ratio 1')
+  }
+
+  // Why: retired by CR-851 :130 (CR-851): alpha's starts 0.3 and 0.5 differ only by a ratio below 1; one start stays.
+  it(`${ZE_6_CLAMP} -- from ratio 1 the write is the ceiling, not 1 x S-53`, () => {
+    const { stacked, ceiling } = stackedBelowTarget()
+    const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
+    built.pressEntrance('IC-15')
+    expect(built.zoomY(), `${ZE_6_CLAMP} ${FR_016_CEILING_START_FREE}`).toBeCloseTo(ceiling, 12)
+  })
+
+  it(`${ZE_6_EQUAL} -- the press after the clamped write is the ZE-3 press`, () => {
+    const { stacked } = stackedBelowTarget()
+    const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
+    built.pressEntrance('IC-15')
+    const clamped = built.zoomY()
+    built.pressEntrance('IC-15')
+    expect(built.zoomY(), ZE_3_NO_WRITE).toBe(clamped)
+    expect(built.messages(), ZE_5_TEXT).toEqual([endMessage(clamped, MAX_WORD)])
+  })
+
+  // Why: alpha's S-54 start is ratio 1 here, the floor of the beta ratio (CR-851 :130).
+  it.each(ZOOM_IN)(`${ZE_6_EQUAL} -- %s at ratio 1 where the band already fills the task group area`, (_name, press) => {
+    const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stackedAtTheFloor()))
+    press(built)
+    expect(built.zoomY(), ZE_3_NO_WRITE).toBe(RATIO_FLOOR)
+    expect(built.loop.hasUnsavedEdits(), ZE_4_NO_UNSAVED).toBe(false)
+    expect(built.messages(), `${ZE_5_MESSAGE} ${ZE_5_TEXT}`).toEqual([endMessage(RATIO_FLOOR, MAX_WORD)])
+  })
+})
+
+describe('T7 -- above ratio 1 at the deepest depth one press is one S-53 step', () => {
+  it.each(ZOOM_IN)(`${FR_016_ONE_NOTCH} -- %s at ratio 1.2 writes one S-53 step`, (_name, press) => {
+    expect(isOnTheFloor(ABOVE_THE_FLOOR.ratio), 'premise: off the floor').toBe(false)
+    const built = bench(documentOf(DEEP_3, ABOVE_THE_FLOOR))
+    press(built)
+    expect(built.zoomY()).toBeCloseTo(ABOVE_THE_FLOOR.ratio * S_53, 12)
+  })
+})
+
+describe('T8 -- MK-2 at ratio 1', () => {
+  it(`${ZE_6_NOT_MK_2} -- Ctrl + wheel at ratio 1 steps both axes by S-53`, () => {
+    const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1)))
+    built.wheel({ ctrl: true }, IN)
+    expect(built.zoomY(), `${ZE_6_NOT_MK_2} ${FR_016_ONE_NOTCH}`).toBeCloseTo(RATIO_FLOOR * S_53, 12)
+    expect(built.zoomX(), T_262_NOT_MK_2).toBeCloseTo(S_53, 12)
+  })
+})
+
+describe('T9 -- the shrinking inputs at ratio 1', () => {
+  // Why: alpha's zoomY 0.5 drew depth 3; at ratio 1 a shrink draws the next shallower depth (CR-851 :130).
+  it.each(ZOOM_OUT)(`${FR_016_ONE_NOTCH} -- %s off the ZE-1 end draws one depth less`, (_name, press) => {
+    const from = AT_THE_FLOOR(3)
+    const built = bench(documentOf(DEEP_3, from))
+    const before = built.picture()
+    press(built)
+    expectPlace(built, stepOutOf(DEEP_3, from) ?? from, FR_016_ONE_NOTCH)
+    expect(built.place().depth).toBe(2)
+    expect(built.picture()).not.toBe(before)
+  })
+
+  it.each(ZOOM_OUT)(`${ZE_2_NO_WRITE} -- %s at the end`, (_name, press) => {
+    const from = AT_THE_FLOOR(1)
+    expect(stepOutOf(SHALLOW, from), 'premise: ratio 1 at depth 1 is the end').toBeNull()
+    const built = bench(documentOf(SHALLOW, from))
+    press(built)
+    expect(built.place()).toEqual(from)
+  })
+})
+
+describe('T10 -- holding IC-15', () => {
+  it(`${FR_018_ZE_6_HELD} -- each repeat after S-172, then every S-173, goes to the next place`, () => {
+    const scene = sceneNamed('depth 1 .. S-125')
+    const start = AT_THE_FLOOR(1)
+    const built = bench(scene.make(start))
+    const release = built.holdEntrance('IC-15')
+    let previous = built.place()
+    expect([start, expectedAfterOnePress(scene, start)], 'the press itself steps at most once').toContainEqual(previous)
+    const seen: Place[] = []
+    for (let tick = 0; tick < 5; tick += 1) {
+      const expected = expectedAfterOnePress(scene, previous)
+      built.wait(tick === 0 ? S_172 : S_173)
+      expectPlace(built, expected, `${FR_018_REPEAT} -- repeat ${tick + 1} from ${JSON.stringify(previous)}`)
+      previous = built.place()
+      seen.push(previous)
+    }
+    release()
+    expect(seen.some((one) => one.ratio > RATIO_FLOOR), 'premise: the hold went past the deepest depth').toBe(true)
+    expect(seen.filter((one) => one.depth === 3), 'the hold stood on depth 3 once').toHaveLength(1)
+  })
+})

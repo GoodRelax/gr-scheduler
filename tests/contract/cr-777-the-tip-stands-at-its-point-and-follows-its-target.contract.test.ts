@@ -258,27 +258,15 @@ describe(`FR-019: ${DRAW_TIME}`, () => {
     expect(commentDrawn(built.loop)).toBeNull()
   })
 
-  it(`${BROKEN_SET} -- a target without a figure and a point, and two targets at once`, () => {
-    // Trap: alpha drew a broken set at the row's own free columns; a beta snapped row holds no free point (ET-22),
-    // so the broken rows below have no fallback to stand at. Kept as written; a ruling is asked.
-    const free = stage(documentWith([commentRow()]))
-    const freeTip = tipOf(free.loop)
+  it(`${BROKEN_SET} -- a target without a figure and a point`, () => {
+    // Why: alpha drew a broken set at the row's own free columns; a beta snapped row holds no free point (ET-22,
+    // JDG-3547), so a target the frame cannot find draws no comment box, and the document still is not rewritten.
     const lone = stage(documentWith([commentRow({ leaderTarget: { type: 'task', taskUid: BAR_UID } })]))
-    expect(tipOf(lone.loop)).toEqual(freeTip)
+    expect(commentDrawn(lone.loop)).toBeNull()
     expect(leaderOf(commentStored(lone.loop))['taskUid'], 'the document was rewritten').toBe(BAR_UID)
-    const twice = stage(
-      documentWith(
-        [
-          commentRow({
-            leaderTarget: { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'topMiddle' },
-          }),
-        ],
-        [highlightRow()],
-      ),
-    )
-    expect(tipOf(twice.loop)).toEqual(freeTip)
-    expect(leaderOf(commentStored(twice.loop))['highlightBoxId'], 'the document was rewritten').toBe(HIGHLIGHT_ID)
   })
+
+  // Why: retired by JDG-3547 (CR-851): 'two targets at once' has no beta form; the leaderTarget type key picks one.
 })
 
 describe(`LF-15: ${GROUP_LINE} -- the tip of a snapped box is drawn from the figure each frame`, () => {

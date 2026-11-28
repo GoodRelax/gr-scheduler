@@ -444,7 +444,6 @@ describe('Schedule (PI-1) -- table T-021b', () => {
 
 import {
   clampedSettings,
-  SETTINGS_BOUNDS,
   SETTINGS_CONSTANTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
@@ -477,9 +476,7 @@ const settingsOf = (part: Record<string, unknown>): DocumentSettings =>
 
 // Spec: S-2, T-202, S-75, S-54, S-55
 describe('DocumentSettings (PI-2)', () => {
-  it('reads its bounds from the sources, not from a second copy', () => {
-    expect(SETTINGS_BOUNDS['rulerHeightPx']?.max).toBe(150)
-  })
+  // Why: retired by JDG-3294 (CR-851): the ruler keys left the document, so rulerHeightPx has no bound to read.
 
   it('pulls a value up to the lower bound and says it moved', () => {
     const result = clampedSettings(settingsOf({ dayWidthPx: 0.001 * DAY_WIDTH_AT_ZOOM_ONE }))
@@ -670,27 +667,25 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
 
 describe('Document (PI-34) -- table T-052', () => {
   // Why: the beta root keys (CR-851): schemaVersion -> schemaVersionUtc, schedule -> scheduleData, changeLog ->
-  // changeLogEntries.
+  // changeLogEntries. Beta never writes an empty changeLogEntries (minItems 1), so the sound root leaves it out.
   const sound = {
     $schema: 'any string',
     schemaVersionUtc: '2026-11-25T00:00:00Z',
     scheduleData: {},
     documentSettings: {},
     documentStamp: {},
-    changeLogEntries: [],
   }
 
   // Spec: DR-1, DR-4
-  it('holds the six keys DR-1 to DR-4 name, the address first', () => {
+  // Why: the beta root requires only schemaVersionUtc and scheduleData (frozen schema root `required`, JDG-3807);
+  // the other five beta root keys may be absent.
+  it('holds the two keys DR-4 requires, in the beta root order', () => {
     expect(documentViolations({}).filter((one) => one.row === 'DR-4').map((one) => one.at)).toEqual([
-      '/$schema',
-      '/schemaVersion',
-      '/schedule',
-      '/documentSettings',
-      '/documentStamp',
-      '/changeLog',
+      '/schemaVersionUtc',
+      '/scheduleData',
     ])
     expect(documentViolations(sound)).toEqual([])
+    expect(documentViolations({ schemaVersionUtc: sound.schemaVersionUtc, scheduleData: {} })).toEqual([])
   })
 
   it('DR-1 catches a value put straight onto the root', () => {
@@ -708,10 +703,7 @@ describe('Document (PI-34) -- table T-052', () => {
     expect(found[0]?.at).toBe('/scheduleData')
   })
 
-  it('DR-5 catches the theme hue kept in the presentation group', () => {
-    const found = documentViolations({ ...sound, documentSettings: { themeHue: 214 } })
-    expect(found.map((one) => one.row)).toEqual(['DR-5'])
-  })
+  // Why: retired by JDG-3713 (CR-851): themeHue belongs in documentSettings now, so DR-5 has nothing to catch there.
 
   it('DR-1 catches a root that is not an object at all', () => {
     expect(documentViolations(null).map((one) => one.row)).toEqual(['DR-1'])

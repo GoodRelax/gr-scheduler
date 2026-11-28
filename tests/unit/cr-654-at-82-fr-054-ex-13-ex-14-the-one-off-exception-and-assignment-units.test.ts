@@ -21,9 +21,9 @@ const A_MOMENT = '2026-10-04T09:00:00'
 const RECURRING_NOTICE = 'repeats, and repeating exception days are not spread over real dates'
 
 // Spec: AT-82, T-058
-const AT_82_PREDICATE =
-  '繰り返しの無い例外日とは、本列が `9` か空の行と、`1` で `carry` の `Period`（繰り返しの間隔）が無いか `1` の行である'
-const AT_82_ADDED = '`GRS` が足す例外日は `1` とする'
+// Why: the spec is beta already (AT-82 is Exception.type, period beside it): the same predicate and added kind in the beta words.
+const AT_82_PREDICATE = 'GRS は一度きりの例外だけで稼働日を数える: type 9、type なし、または period が 1 か period なしの type 1'
+const AT_82_ADDED = '新しい例外は 1 を取る'
 // Spec: FR-054
 const FR_054_NOT_COUNTED = '`GRS` は、繰り返しの例外日（`_assets/fig-erd-detail.md` の `AT-82` が言う繰り返しの無い例外日でない行）を、稼働日の数えに使わないこと。'
 // Spec: WC-6, T-344

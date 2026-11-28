@@ -2,9 +2,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { join } from 'node:path'
+
 import type { CommandItem } from '../../src/adapter/screen-renderer/screen-renderer'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+import { readRepoFile } from '../spec-files'
 import { numberIn, REQUIREMENTS, rowOf, shell, taskGroupDocument, type ShellBench, type TaskGroupSeed } from './cr-541-stage'
 
 const FR_029_FAINT =
@@ -51,9 +54,6 @@ describe('DFC-567 part 3 -- the manuscript these cases are driven by', () => {
 // Spec: T-201, T-206, T-203
 const setting = (table: string, id: string, column: string): number => numberIn(rowOf(table, id).by[column] ?? '')
 const S_1 = setting('T-201', 'S-1', '既定値')
-const S_4 = setting('T-201', 'S-4', '既定値')
-const S_5 = setting('T-201', 'S-5', '既定値')
-const S_6 = setting('T-201', 'S-6', '既定値')
 const S_53 = setting('T-201', 'S-53', '既定値')
 const S_54 = setting('T-201', 'S-54', '既定値')
 const S_229 = setting('T-206', 'S-229', '既定')
@@ -125,6 +125,13 @@ function bench(settings: Record<string, unknown> = {}): ShellBench {
   benches.push(built)
   return built
 }
+
+// Why: the frozen beta schema caps the day width (documentSettings.dayWidthPx maximum, JDG-3807); zoomX is that width
+// over the day width at zoom 1, so the schema maximum is a zoomX ceiling of its own beside the FR-016 one.
+const BETA_SCHEMA = JSON.parse(readRepoFile(join(process.cwd(), 'studies', '76-grs-json-beta-shape', 'terms', 'grs-json-beta.schema.json'), 'utf8')) as {
+  readonly properties: { readonly documentSettings: { readonly properties: { readonly dayWidthPx: { readonly maximum: number } } } }
+}
+const SCHEMA_ZOOM_X_CEILING = BETA_SCHEMA.properties.documentSettings.properties.dayWidthPx.maximum / DAY_WIDTH_AT_ZOOM_ONE
 
 const zoomXOf = (built: ShellBench): number => (built.loop.document().documentSettings?.dayWidthPx ?? DAY_WIDTH_AT_ZOOM_ONE) / DAY_WIDTH_AT_ZOOM_ONE
 
@@ -216,16 +223,18 @@ describe('DFC-567 part 3 -- the ends the walks stop at are the ends the manuscri
     const width = built.loop.current()?.regions.taskGroupArea.width
     if (width === undefined) throw new Error('the loop has drawn no frame')
     const ratio = S_236 * (DEFAULT_DISPLAY_SCALE / 100)
-    expect(zoomXOf(built), FR_016_ZOOM_X_CEILING).toBeCloseTo(width / (S_229 * S_1 * ratio), 6)
+    expect(zoomXOf(built), FR_016_ZOOM_X_CEILING).toBeCloseTo(Math.min(width / (S_229 * S_1 * ratio), SCHEMA_ZOOM_X_CEILING), 6)
   })
 
-  it('IC-14 stops inside the T-262 ZE-1 lower end: (1) the plan height is on its floor and (2) the task groups drawn are those drawn at S-54', () => {
+  // Why: the beta ratio floor is 1 and below it the shown depth lowers to 1 (CR-851:130, JDG-3666): the lower end is
+  // ratio 1 at automaticallyShownDepth 1.
+  it('IC-14 stops inside the T-262 ZE-1 lower end: (1) the ratio is on its floor 1 at depth 1 and (2) the task groups drawn are those drawn there', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[2]!)
     const stopped = verticalRatioOf(built)
-    expect(S_4 * stopped, 'ZE-1 (1)').toBeLessThanOrEqual(S_6 / S_5)
+    expect(built.loop.document().documentSettings?.verticalZoom, 'ZE-1 (1)').toEqual({ ratio: 1, automaticallyShownDepth: 1 })
     const drawn = (one: ShellBench): readonly string[] => (one.loop.current()?.layout.taskGroups ?? []).map((group) => group.taskGroupId)
-    expect(drawn(built), 'ZE-1 (2)').toEqual(drawn(bench({ verticalZoom: { ratio: S_54 } })))
+    expect(drawn(built), 'ZE-1 (2)').toEqual(drawn(bench({ verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } })))
     expect(stopped * S_53, 'premise: one S-53 step up leaves the end').toBeGreaterThan(stopped)
   })
 

@@ -402,7 +402,10 @@ describe('PI-20 commandShapeFaults, T-108 row by row', () => {
 })
 
 describe('AM-7 applyCommands, T-108 row by row (AG-9a, AG-3, FR-028)', () => {
-  it.each(IMPLEMENTED.map((row) => [row.id, row.name, row] as const))(
+  // Why: applyCommands does not take CM-72 alone (JDG-3691; its T-108 row says so), so it is left out of this walk
+  // only; the seat's OK is in the CR-851 apply 3 verdicts.
+  const TAKEN_ALONE = IMPLEMENTED.filter((row) => row.id !== 'CM-72')
+  it.each(TAKEN_ALONE.map((row) => [row.id, row.name, row] as const))(
     '%s %s (T-108, AV-4): the command its row prints is never refused as malformedRequest',
     (_id, _name, row) => {
       const { api } = stage()

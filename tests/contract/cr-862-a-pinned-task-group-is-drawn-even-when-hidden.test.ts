@@ -180,7 +180,7 @@ describe('CR-862 TD-2 / TD-3 -- a pinned task group is drawn when it or an ances
 })
 
 describe('CR-862 -- what still beats the pin, and what the pin still beats', () => {
-  // Retired by JDG-3664 (CR-851): the root holds no show mode, so a collapsed level zero (TD-1) has no beta carrier (CR-862:45).
+  // Why: retired by JDG-3664 (CR-851): the root holds no show mode, so a collapsed level zero (TD-1) has no beta carrier (CR-862:45).
   it.each([{}, { A: 'hidden' }, { P: 'hidden' }] as const)('TD-8: the schedule filter leaves out P and everything under it, so P is not drawn (%o)', (states) => {
     const shown = [TASK_OF['Y1']!]
     expect(named(drawnOf({ zoomY: 1, states, pinned: ['P'] }, shown)), 'CR-862 decision 4: TD-8 beats the pin').not.toContain('P')
@@ -249,15 +249,18 @@ describe('CR-862 decision 2 -- a press on P drawn only by its pin writes auto on
     readonly entry: string
     readonly own: Readonly<Record<string, TreeState>>
     readonly drawnAfter: readonly string[]
+    readonly undrawnAfter: readonly string[]
     readonly adds: boolean
   }[] = [
-    { row: 'HF-13', entry: OPEN_ONE_LEVEL, own: { K1: 'shown', K2: 'shown' }, drawnAfter: ['A', 'P', 'K1', 'K2'], adds: false },
-    { row: 'HF-2', entry: OPEN_ALL_BELOW, own: { K1: 'shown', K2: 'shown', K1a: 'shown' }, drawnAfter: ['A', 'P', 'K1', 'K2', 'K1a'], adds: false },
-    { row: 'HF-14', entry: ADD_CHILD, own: {}, drawnAfter: ['A', 'P', 'K1', 'K2'], adds: true },
+    { row: 'HF-13', entry: OPEN_ONE_LEVEL, own: { K1: 'shown', K2: 'shown' }, drawnAfter: ['A', 'P', 'K1', 'K2'], undrawnAfter: [], adds: false },
+    { row: 'HF-2', entry: OPEN_ALL_BELOW, own: { K1: 'shown', K2: 'shown', K1a: 'shown' }, drawnAfter: ['A', 'P', 'K1', 'K2', 'K1a'], undrawnAfter: [], adds: false },
+    // Why: childTaskGroupAddPressed leaves the siblings' show modes as they are (state machine; alpha TD-6 / TD-7
+    // retired, JDG-3664), so the automatic K1 / K2 at depth 4 stay undrawn at this depth-3 zoom.
+    { row: 'HF-14', entry: ADD_CHILD, own: {}, drawnAfter: ['A', 'P'], undrawnAfter: ['K1', 'K2'], adds: true },
   ]
   const cases = WAYS.flatMap((way) => PRESSES.map((press) => ({ ...way, ...press })))
 
-  it.each(cases)('$row on P with $name: the way is auto, P takes its T-328 value, and what the press opens is drawn', ({ way, entry, own, drawnAfter, adds, row }) => {
+  it.each(cases)('$row on P with $name: the way is auto, P takes its T-328 value, and what the press opens is drawn', ({ way, entry, own, drawnAfter, undrawnAfter, adds, row }) => {
     const bench = stageOf(documentOf({ zoomY: ZOOM, states: way, pinned: ['P'] }))
     const before = statesIn(bench)
     const beforeIds = bench.groups().map((one: Loose) => one.id as string)
@@ -277,6 +280,7 @@ describe('CR-862 decision 2 -- a press on P drawn only by its pin writes auto on
     expect(after, `CR-862 decision 2 / ${row}: the way up is written auto, the rest as T-328 says`).toEqual(expected)
     const drawn = drawnIn(bench)
     for (const name of drawnAfter) expect(named(drawn), `CR-862 decision 2 / ${row}: ${name} is drawn`).toContain(name)
+    for (const name of undrawnAfter) expect(named(drawn), `${row}: ${name} keeps its own show mode, undrawn`).not.toContain(name)
     for (const id of addedIds) expect(drawn, 'CR-862 decision 2 / HF-14: the added task group is drawn').toContain(id)
   })
 

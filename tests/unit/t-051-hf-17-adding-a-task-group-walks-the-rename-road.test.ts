@@ -395,8 +395,9 @@ describe('the manuscript still says what these cases read', () => {
       join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'),
       'utf8',
     ))
-    expect(at55).toContain('| AT-55 | `TaskGroup` | `order` |')
-    expect(at55).toContain('同じ親の下での並び')
+    // Why: the ERD is beta already (CR-851): AT-55 is TaskGroup.siblingIndex, the place among its siblings.
+    expect(at55).toContain('| AT-55 | `TaskGroup` | `siblingIndex` |')
+    expect(at55).toContain('兄弟の中で何番目か')
   })
 })
 

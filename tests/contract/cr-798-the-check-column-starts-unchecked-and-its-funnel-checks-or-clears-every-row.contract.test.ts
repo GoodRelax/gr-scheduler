@@ -33,7 +33,6 @@ import type { ResourceTableWindow, TaskTableWindow } from '../../src/entity/docu
 import type { DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { tableViewsOnTheirColumns } from '../../src/adapter/screen-renderer/screen-renderer'
 import { drawnTaskUidsOf, shownTasksHoldOf } from '../../src/framework/single-html-shell/shown-tasks-hold'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import {
@@ -108,9 +107,8 @@ describe('CR-798 the manuscript these cases are driven by', () => {
   })
 
   it('S-561 / S-565 / S-569 / S-570 name the saved keys and their defaults', () => {
-    // Why: S-561 / S-565 / S-569 / S-570 are retired (CR-851): the beta rows S-635 / S-636 / S-637 name the three
-    // windows and table T-372 their check fields; a beta row prints no default (an absent list checks nothing, an absent
-    // isUnassignedChecked is false), as the cr-723 verdict drives the new rows.
+    // Why: S-561 / S-565 / S-569 / S-570 are retired (CR-851): S-635 / S-636 / S-637 name the windows, T-372 the
+    // check fields; a beta row prints no default (absent checks nothing), as the cr-723 verdict drives the new rows.
     const row = (id: string): string => SETTINGS_BOOK.split('\n').find((line) => line.startsWith(`| ${id} |`)) ?? ''
     const field = (shape: string, key: string): string =>
       SETTINGS_BOOK.split('\n').find((line) => line.startsWith(`| \`${shape}\` | \`${key}\` |`)) ?? ''
@@ -805,9 +803,8 @@ describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_GREEN}`, () => {
 })
 
 describe(`FR-151 T-203 S-562 / OP-18 -- ${S_562_NONE.slice(0, 40)}`, () => {
-  // Why: a beta ColumnFilter names its column by a key, and the check columns (SQ-10, DT-8, RQ-1) have none, so a filter or a sort
-  // on the check column cannot be written (MAPPING /$defs/ColumnFilter/column: dropped as OP-18 drops it). The beta carrier of the
-  // same drop is a column the window does not hold: assignedTaskCount in the Search Panel, resourceName in the report, taskName in the list.
+  // Why: the check columns (SQ-10, DT-8, RQ-1) have no beta column key, so the carrier of a filter on one is a column
+  // the window does not hold: assignedTaskCount in the Search Panel, resourceName in the report, taskName in the list.
   const valuesOn = (column: string, hiddenValues: readonly string[], isBlankHidden = false): Loose =>
     hiddenValues.length === 0 ? { type: 'values', column, isBlankHidden } : { type: 'values', column, hiddenValues, isBlankHidden }
   const HELD: Record<string, Loose> = {
@@ -823,35 +820,35 @@ describe(`FR-151 T-203 S-562 / OP-18 -- ${S_562_NONE.slice(0, 40)}`, () => {
     },
   }
 
-  const keptOf = (): ReturnType<typeof tableViewsOnTheirColumns> =>
-    tableViewsOnTheirColumns(openedFrom(documentText({ tableWindows: HELD })).documentSettings?.tableWindows ?? {})
+  // Why: OP-6 -- a filter or a sort on a column the window does not hold is a fault inside tableWindows, and a
+  // nested fault in a settings key sets that key back to its default: the whole key goes and the rest opens.
+  const openedWith = (views: Record<string, Loose>): Document => openedFrom(documentText({ tableWindows: views }))
+  const TABLES: readonly TableName[] = ['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow']
 
-  it('SQ-10 / DT-8 / RQ-1: the filter on the check column is dropped, the filters on other columns stay', () => {
-    const kept = keptOf()
-    expect((kept.searchWindow?.columnFilters ?? []).map((one) => one.column)).toEqual(['taskName'])
-    expect(kept.delayDiagnosisReportWindow?.columnFilters ?? []).toEqual([])
-    expect((kept.resourceListWindow?.columnFilters ?? []).map((one) => one.column)).toEqual(['resourceName'])
+  const expectDropped = (document: Document): void => {
+    expect(document.documentSettings?.tableWindows, 'OP-6: the tableWindows key is dropped').toBeUndefined()
+    for (const table of TABLES) expect(startOf(table, document), table).toEqual(startOf(table))
+    expect((document.scheduleData.tasks ?? []).map((one) => one.uid)).toEqual([...ALL_TASKS])
+    expect((document.scheduleData.resources ?? []).map((one) => one.uid)).toEqual([...ALL_RESOURCES])
+  }
+
+  it('SQ-10 / DT-8 / RQ-1: a filter on a column the window does not hold drops the tableWindows key; the rest opens', () => {
+    expectDropped(openedWith(HELD))
   })
 
-  it('S-563: a sort on the check column is dropped too, and a sort on another column stays', () => {
+  it('S-563: a sort on a column the window does not hold drops the tableWindows key too; the rest opens', () => {
     const sortOn = (column: string): Loose => ({ column, direction: 'ascending' })
-    const views = {
-      ...HELD,
-      searchWindow: { ...(HELD['searchWindow'] as Loose), columnSort: sortOn('assignedTaskCount') },
-      resourceListWindow: { ...(HELD['resourceListWindow'] as Loose), columnSort: sortOn('assignedTaskCount') },
-    }
-    const kept = tableViewsOnTheirColumns(openedFrom(documentText({ tableWindows: views })).documentSettings?.tableWindows ?? {})
-    expect(kept.searchWindow?.columnSort).toBeUndefined()
-    expect(kept.resourceListWindow?.columnSort?.column).toBe('assignedTaskCount')
+    const views = { searchWindow: { checkedTaskUids: [ALPHA], columnSort: sortOn('assignedTaskCount') } }
+    expectDropped(openedWith(views))
   })
 
-  it('the checks held beside the dropped filter are read as they are', () => {
-    expect(keptOf().searchWindow?.checkedTaskUids).toEqual([ALPHA])
+  it('the checks held beside the faulty filter go with the dropped key', () => {
+    expect(startOf('searchWindow', openedWith(HELD)).checkedTaskUids ?? []).toEqual([])
   })
 
-  it('the dropped filter hides no row of the table that is drawn from it', () => {
-    const view: Visibility = { ...startOf('searchWindow'), columnFilters: keptOf().searchWindow?.columnFilters ?? [] }
-    expect(searchRowUids(searchViewOf(searchPane(view)))).toEqual([ALPHA, CHARLIE, DELTA, ECHO])
+  it('the dropped key hides no row of the table that is drawn from it', () => {
+    const view: Visibility = startOf('searchWindow', openedWith(HELD))
+    expect(searchRowUids(searchViewOf(searchPane(view)))).toEqual([ALPHA, BRAVO, CHARLIE, DELTA, ECHO])
   })
 })
 

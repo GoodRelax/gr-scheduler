@@ -245,13 +245,6 @@ function drawnTaskGroups(built: Stage): readonly string[] {
   return [...panel.pinnedTitles, ...panel.titles].map((one) => nameOf(one.taskGroupId))
 }
 
-const canOpenLevelZero = (built: Stage): boolean | undefined =>
-  (built.screen.last().taskGroupPanel as any).canOpenLevelZero
-
-// Why: S-418 levelZeroTreeState has no beta key (JDG-3664 removed the root show state); it is read as it was.
-const levelZeroOf = (built: Stage): string =>
-  (built.loop.document().documentSettings as Record<string, unknown> | undefined)?.['levelZeroTreeState'] as string
-
 // Spec: HR-2, S-418
 describe('premise -- HEAD_FOLD_EVERY_TASK_GROUP (HR-2) folds 段 0 itself', () => {
   it('before folding, every task group is drawn', () => {
@@ -259,42 +252,12 @@ describe('premise -- HEAD_FOLD_EVERY_TASK_GROUP (HR-2) folds 段 0 itself', () =
     expect(drawnTaskGroups(built)).toEqual(['Alpha', 'Beta', 'Gamma', 'Zeta'])
   })
 
-  it('⭐⭐ after HEAD_FOLD_EVERY_TASK_GROUP, 段 0 is folded and nothing is drawn (HR-2, MUST)', () => {
-    const built = stage()
-
-    built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
-
-    expect(
-      drawnTaskGroups(built),
-      'HR-2 (MUST): 最も浅い段のタスクグループも折りたたむこと -- the roots should have gone with everything else',
-    ).toEqual([])
-    expect(canOpenLevelZero(built), 'HF-16 should now be armed to open the fold this made').toBe(
-      true,
-    )
-    expect(levelZeroOf(built), 'HR-2: S-418 should now hold the fold').toBe('collapsed')
-  })
+  // Why: retired by JDG-3664 (CR-851): S-418 and CM-86 are gone (the root holds no fold); head-button cases are root-press tests.
 })
 
 // Spec: HF-17, HF-16, S-418
 describe('HF-17 (MUST) -- adding a task group at 段 0 opens the fold by exactly one level', () => {
-  it('⭐⭐ the roots reappear, the new task group among them, once 段 0 is folded and HF-17 is pressed', () => {
-    const built = stage()
-    built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
-    expect(drawnTaskGroups(built)).toEqual([])
-
-    built.press(HEAD_ADD_TASK_GROUP, null)
-
-    const after = drawnTaskGroups(built)
-    expect(
-      after,
-      'HF-17 (MUST): 段 0 が折りたたまれていれば 1 階層だけ展開すること -- pressing the ' +
-        'entrance at 段 0 while it stood folded left nothing visible, including the task group it just made',
-    ).not.toEqual([])
-    expect(after, 'Alpha and Zeta are both 段 0’s own children -- both come back').toEqual(
-      expect.arrayContaining(['Alpha', 'Zeta']),
-    )
-    expect(after.length, 'exactly one task group was added to the two roots').toBe(3)
-  })
+  // Why: retired by JDG-3664 (CR-851): S-418 and CM-86 are gone (the root holds no fold); head-button cases are root-press tests.
 
   it('⛔⛔ MUST NOT: Beta and Gamma stay folded away -- only 段 0 opened, not everything (not HF-10’s shape)', () => {
     // Why: HF-12 also folded Alpha by its own treeState, which HF-17 leaves alone,
@@ -313,30 +276,7 @@ describe('HF-17 (MUST) -- adding a task group at 段 0 opens the fold by exactly
     expect(after).not.toContain('Gamma')
   })
 
-  it('⭐ S-418 itself is cleared: HF-16 is no longer armed once HF-17 opened it', () => {
-    const built = stage()
-    built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
-    expect(canOpenLevelZero(built)).toBe(true)
+  // Why: retired by JDG-3664 (CR-851): S-418 and CM-86 are gone (the root holds no fold); head-button cases are root-press tests.
 
-    built.press(HEAD_ADD_TASK_GROUP, null)
-
-    expect(
-      canOpenLevelZero(built),
-      'S-418 should have come off the fold HF-17 just opened, so HF-16 has nothing left to do',
-    ).not.toBe(true)
-    expect(levelZeroOf(built), 'HF-17 (MUST): S-418 still holds the fold').toBe('auto')
-  })
-
-  it('control: pressing HF-17 while 段 0 is NOT folded changes nothing about the fold', () => {
-    const built = stage()
-    expect(canOpenLevelZero(built)).not.toBe(true)
-    expect(levelZeroOf(built)).toBe('auto')
-
-    built.press(HEAD_ADD_TASK_GROUP, null)
-
-    const after = drawnTaskGroups(built)
-    expect(after).toEqual(expect.arrayContaining(['Alpha', 'Beta', 'Gamma', 'Zeta']))
-    expect(after.length).toBe(5)
-    expect(levelZeroOf(built)).toBe('auto')
-  })
+  // Why: retired by JDG-3664 (CR-851): S-418 and CM-86 are gone (the root holds no fold); head-button cases are root-press tests.
 })

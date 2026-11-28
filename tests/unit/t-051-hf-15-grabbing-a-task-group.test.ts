@@ -545,6 +545,11 @@ describe('表 T-023d (MUST NOT) -- 掴んでいるあいだ値を文書へ書い
       (doc.scheduleData.tasks as any[]).map((one) => [one.uid, one.parentTaskUid])
     expect(parents(after), 'the release moved a parent task (HM-3)').toEqual(parents(before))
 
+    // Why: beta taskGroupDropped [isDroppedTaskGroup, isReparent] writes shown on the dropped group only (JDG-3682);
+    // so the dropped group's showMode is read on its own, and every other group keeps its showMode.
+    const groupOf = (doc: any, id: string) => (doc.scheduleData.taskGroups as any[]).find((one) => one.id === id)
+    expect(groupOf(after, A2).parentTaskGroupId, 'premise: the drop on B1 is a reparent').not.toBe(groupOf(before, A2).parentTaskGroupId)
+    expect(groupOf(after, A2).showMode, 'HF-15: a reparented task group is shown').toBe('shown')
     const shape = (doc: any) =>
       [...doc.scheduleData.taskGroups]
         .map((one: any) => ({
@@ -552,7 +557,7 @@ describe('表 T-023d (MUST NOT) -- 掴んでいるあいだ値を文書へ書い
           name: one.label,
           style: one.style,
           minHeightPx: one.minHeight,
-          showMode: one.showMode,
+          showMode: one.id === A2 ? 'read above' : one.showMode,
           representativeTaskUid: one.representativeTaskUid,
         }))
         .sort((a, b) => (a.id < b.id ? -1 : 1))
