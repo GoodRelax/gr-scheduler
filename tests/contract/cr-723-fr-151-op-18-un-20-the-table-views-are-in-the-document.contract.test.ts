@@ -1,4 +1,4 @@
-// CR-723 spec-only contract: the clauses and rows that put the tables' views into the GRS JSON (FR-151, OP-18, UN-20, CM-92, S-560 to S-572, T-372).
+// CR-723 spec-only contract: the clauses and rows that put the tables' views into the GRS JSON (FR-151, OP-18, UN-20, setTableView, T-372).
 
 import { describe, expect, it } from 'vitest'
 
@@ -143,7 +143,7 @@ describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidd
     expect(resource).toContain(CD_5_TAIL)
   })
 
-  // Why: CR-851 folded CM-92 setTableView into CM-112 editTableWindow (commands-map.tsv:113, JDG-3267); the
+  // Why: CR-851 folded setTableView into CM-112 editTableWindow (commands-map.tsv:113, JDG-3267); the
   // Why: landed T-108 row names the checked rows where alpha named the Visibility column values.
   it('CM-112 editTableWindow is the one command that replaces one table\'s view', () => {
     const row = specTable('T-108').rows.find((one) => one.id === 'CM-112')
@@ -161,7 +161,7 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
   const defaultOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['既定'] ?? '')
   const typeOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['型'] ?? '')
 
-  // Why: CR-851 retired S-560 .. S-572 into one T-203 row per window (S-635 .. S-637) whose type is a
+  // Why: CR-851 retired the 13 table-view rows into one T-203 row per window (S-635 .. S-637) whose type is a
   // Why: shape of table T-372, so each of the 13 keys is a field of that shape (JDG-3309).
   const WINDOW_ROWS: Readonly<Record<string, { readonly id: string; readonly shape: string }>> = {
     searchWindow: { id: 'S-635', shape: 'TaskTableWindow' },
@@ -183,7 +183,7 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
   }
   const pairOf = (row: readonly string[]): string => row.slice(0, 2).map((cell) => cell.replace(/`/g, '')).join('.')
 
-  // Why: the keys are the beta names (renames.tsv RN-022, RN-053, RN-054, RN-067, RN-078, RN-081..RN-083); the defaults are the rows' alpha defaults.
+  // Why: the keys are the beta names (renames.tsv); the defaults are the rows' alpha defaults.
   const EXPECTED: readonly { id: string; key: string; initial: string }[] = [
     { id: 'S-560', key: 'tableViews.searchWindow.isScheduleFilteredByChecks', initial: 'false' },
     { id: 'S-561', key: 'tableViews.searchWindow.checkedTaskUids', initial: '[]' },
@@ -220,7 +220,7 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
     expect(fromStage.sort()).toEqual(EXPECTED.map((one) => one.key).sort())
   })
 
-  // Why: the retired S-560 note now stands in table T-372 under TaskTableWindow.isScheduleFilteredByChecks (CR-851).
+  // Why: the retired schedule-filter note now stands in table T-372 under TaskTableWindow.isScheduleFilteredByChecks (CR-851).
   it('TaskTableWindow.isScheduleFilteredByChecks (was S-560) holds the reason, the minimized opening and the pointer to table T-206', () => {
     const row = t372Rows().find((one) => pairOf(one) === 'TaskTableWindow.isScheduleFilteredByChecks')
     const say = unbroken(row?.[3] ?? '')

@@ -103,7 +103,7 @@ interface GroupSpec {
   readonly treeState: 'auto' | 'collapsed'
 }
 
-// Why: the fixture states the alpha tree states; beta keeps a fold on the children (MAPPING RN-106: a collapsed
+// Why: the fixture states the alpha tree states; beta keeps a fold on the children (MAPPING: a collapsed
 // task group stays automatic and each child is hiddenUntilZoomIn), and auto is the absent automatic.
 function documentWith(groups: readonly GroupSpec[], zoomY: number): Document {
   const template = structuredClone(TEMPLATE) as any
@@ -419,7 +419,7 @@ describe('表 T-051 HF-14 half 2 (折りたたみ, MUST / MUST NOT): only the on
     const root = uuidOf(4)
     const pressed = uuidOf(5)
     const elsewhere = uuidOf(6)
-    // Why: a beta fold lives on the children (RN-106), so each folded group holds one child that carries it.
+    // Why: a beta fold lives on the children, so each folded group holds one child that carries it.
     const pressedKid = uuidOf(20)
     const elsewhereKid = uuidOf(21)
     const before = documentWith(
@@ -472,7 +472,7 @@ describe('表 T-051 HF-14: both obstacles together still end with the task group
   it('⛔⛔ a child raised under a folded parent past the tier opens the parent for now and keeps zoomY', () => {
     const root = uuidOf(7)
     const pressed = uuidOf(8)
-    // Why: a beta fold lives on the children (RN-106), so the folded parent holds one child that carries it.
+    // Why: a beta fold lives on the children, so the folded parent holds one child that carries it.
     const pressedKid = uuidOf(22)
     const before = documentWith(
       [

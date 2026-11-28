@@ -84,7 +84,7 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
 
 // Why: taskGroupAreaWidthWithoutPanels is what the caller reads off the frame's
 // ScreenRegions (CS-1) and hands over; the arithmetic is layoutEngine's.
-// Why: MAPPING RN-106 -- an alpha collapsed g1 is g1 automatic with its child hiddenUntilZoomIn.
+// Why: MAPPING -- an alpha collapsed g1 is g1 automatic with its child hiddenUntilZoomIn.
 const COLLAPSED_G1 = [
   { id: 'g1', showMode: 'automatic' },
   { id: 'g1a', parentTaskGroupId: 'g1', showMode: 'hiddenUntilZoomIn' },
@@ -161,7 +161,7 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
     if (!result.ok) return
     const project = result.document.scheduleData.project!
     expect([project.author, project.company, project.revision]).toEqual(['yamada', 'acme', 7])
-    // Why: PF-9 and title are absent from the field type, so CM-2
+    // Why: PF-9 and title are absent from the field type, so setProjectProfile
     // leaves the document name where FR-035 put it.
     expect(project.title).toBe('A')
   })
@@ -212,7 +212,7 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
       LIMITS,
     )
     expect(ok.ok).toBe(true)
-    // Why: CM-67 writes the task group panel width alone; 982 drawn px wide leaves the Task Group Area at zero.
+    // Why: setTaskGroupPanelWidthPx writes the task group panel width alone; 982 drawn px wide leaves the Task Group Area at zero.
     const tooWide = editDocumentSettings(
       documentOf(),
       { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 982 / DEFAULT_DISPLAY_RATIO } },
@@ -292,7 +292,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
 
   it('WS-2 refuses mid-gesture, mid-edit and while notices are going out', () => {
     const document = documentOf()
-    // Why: beta reasons carry the Agent API names (JDG-3781 RN-250, RN-254); the moment keeps its own keys.
+    // Why: beta reasons carry the Agent API names (JDG-3781); the moment keeps its own keys.
     for (const [key, reason] of [
       ['gestureInFlight', 'dragInProgress'],
       ['editingInPlace', 'inPlaceEditInProgress'],
@@ -355,15 +355,15 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
   })
 
   // Why: FR-031 splits one fit press into two ordered writes -- place
-  // zoom/scroll (CM-71, no step), then expand all (CM-72, one step).
+  // zoom/scroll (fitScheduleToScreen, no step), then expand all (CM-72, one step).
 
   it('CM-71 over a document with a collapsed task group places zoom and scroll only, pushing no step (UN-8) and leaving the schedule instant (FR-063)', () => {
-    // Why: CM-71 places the whole-view zoom and scroll only -- the collapse
+    // Why: fitScheduleToScreen places the whole-view zoom and scroll only -- the collapse
     // half of the press is CM-72's, so a collapsed task group stays collapsed here.
     const document = documentOf({
       scheduleData: { taskGroups: COLLAPSED_G1 },
     })
-    // Why: beta folds CM-71 into editDocumentSettings (set dayWidthPx, verticalZoom.ratio, scrollPosition); zoomX 2 is 2 x 3.75 px a day.
+    // Why: beta folds fitScheduleToScreen into editDocumentSettings (set dayWidthPx, verticalZoom.ratio, scrollPosition); zoomX 2 is 2 x 3.75 px a day.
     const plan = planOf(document, [
       {
         type: 'editDocumentSettings',
@@ -397,7 +397,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     expect(plan.history.done).toHaveLength(0)
 
     // Why: FR-063 (MUST NOT) forbids a presentation-only update from moving
-    // the schedule-data instant, and CM-71 touches nothing else.
+    // the schedule-data instant, and fitScheduleToScreen touches nothing else.
     expect(plan.hasUpdatedSchedule).toBe(false)
     expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe(
       document.documentStamp?.scheduleDataUpdatedAt,
@@ -409,7 +409,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
   })
 
   it('CM-72 over two collapsed task groups opens both in ONE step (UN-17) and moves the schedule instant, leaving the hidden state alone (HF-8)', () => {
-    // Why: MAPPING RN-105/RN-106 -- auto is automatic; collapsed is automatic with each child hiddenUntilZoomIn.
+    // Why: MAPPING -- auto is automatic; collapsed is automatic with each child hiddenUntilZoomIn.
     const document = documentOf({
       scheduleData: {
         taskGroups: [
@@ -448,7 +448,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
       scheduleData: { taskGroups: COLLAPSED_G1 },
     })
 
-    // Step: CM-71 -- place zoom and scroll (UN-8: no step)
+    // Step: fitScheduleToScreen -- place zoom and scroll (UN-8: no step)
     const first = planOf(start, [
       {
         type: 'editDocumentSettings',

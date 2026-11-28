@@ -801,7 +801,7 @@ describe('FR-029 / table T-233: the press carries RS-53, which table T-233 does 
   })
 })
 
-// Spec: FR-083, SP-2, CM-20, AG-3, RS-54
+// Spec: FR-083, SP-2, CM-106, AG-3, RS-54
 // Why: a milestone drawn and left selected, then the rectangle pressed, so SP-2
 // plans a shape change the selection cannot take; only the words are under test.
 function shapeRefusedOnTheSelection(language: DisplayLanguage = 'ja'): Stage {

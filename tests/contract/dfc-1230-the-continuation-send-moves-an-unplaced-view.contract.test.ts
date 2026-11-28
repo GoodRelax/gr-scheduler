@@ -81,7 +81,7 @@ const commandKindOf = (commandRow: string): string => {
   if (named === '') throw new Error(`table T-108 row ${commandRow} names no command`)
   return named
 }
-// Why: CM-65 (setZoom) and CM-66 (setScrollPosition) are folded into CM-111 (editDocumentSettings, CR-851 RN-161 / RN-191);
+// Why: setZoom and setScrollPosition are folded into CM-111 (editDocumentSettings, CR-851);
 // a zoom write sets dayWidthPx and verticalZoom, a scroll write sets scrollPosition.
 const EDIT_SETTINGS = commandKindOf('CM-111')
 const SET_ZOOM: readonly string[] = ['dayWidthPx', 'verticalZoom']
@@ -328,7 +328,7 @@ describe('DFC-1230 -- the manuscript these cases are driven by', () => {
     ] as const) {
       expect(flat(cell), clause).toContain(flat(clause))
     }
-    // Why: the alpha keys are renamed under scrollPosition in beta (RN-074, RN-077, RN-076).
+    // Why: the alpha keys are renamed under scrollPosition in beta.
     expect(S_77).toContain('`scrollPosition.leftEdgeDay`')
     expect(S_78).toContain('`scrollPosition.topEdgeTaskGroupId`')
     expect(S_176).toContain('`scrollPosition.topEdgeTaskGroupOffsetPercent`')

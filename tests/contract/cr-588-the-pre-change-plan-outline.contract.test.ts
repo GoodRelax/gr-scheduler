@@ -19,7 +19,7 @@ import { layoutFromSchedule, taskPlacement } from '../../src/entity/layout-engin
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { DISPLAY_SCALE_STEPS, DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 
-// Why: beta's S-234 is the ratio itself (displayScaleRatio, RN-025); a line is drawn at widthPx x displayScaleRatio
+// Why: beta's S-234 is the ratio itself (displayScaleRatio); a line is drawn at widthPx x displayScaleRatio
 // with no S-236 factor (JDG-3277, JDG-3308: the blank style's 1 px outline is 1 px at ratio 1).
 const drawnRatioAt = (ratio: number): number => ratio
 import {
@@ -175,8 +175,8 @@ const baselineOf = (wish: BaselineWish): unknown => ({
   milestone: wish.milestone ?? false,
 })
 
-// Why: beta keeps the task group of a task in tasks[].grs.taskGroupId (RN-006) and a fold in showMode (RN-099):
-// alpha's hidden is hidden, alpha's collapsed parent is an automatic parent whose child is hiddenUntilZoomIn (RN-106).
+// Why: beta keeps the task group of a task in tasks[].grs.taskGroupId and a fold in showMode:
+// alpha's hidden is hidden, alpha's collapsed parent is an automatic parent whose child is hiddenUntilZoomIn.
 const rowsOf = (base: Record<string, unknown>, rows: Rows): Record<string, unknown> => {
   if (rows === 'one') return base
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
@@ -211,9 +211,9 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
 
 const stageOf = (wish: StageWish): Stage => {
   const rows = wish.rows ?? 'one'
-  // Why: beta's scene names only a bar shape (taskShape, RN-080); alpha's shapeKind 'milestone' is the milestone's own
-  // shape, which a milestone task keeps (RN-112). The look lives in tasks[].grs.style (RN-008): the line width as
-  // stroke.widthPx (RN-090), the glyph as milestoneShape (RN-059).
+  // Why: beta's scene names only a bar shape (taskShape); alpha's shapeKind 'milestone' is the milestone's own
+  // shape, which a milestone task keeps. The look lives in tasks[].grs.style: the line width as
+  // stroke.widthPx, the glyph as milestoneShape.
   const taskShape = wish.shapeKind === undefined || wish.shapeKind === 'milestone' ? 'rectangle' : wish.shapeKind
   const base = scheduleOf({ tasks: wish.tasks, taskShape: taskShape as never }) as unknown as Record<string, unknown>
   const shaped = rowsOf(base, rows)
@@ -238,8 +238,8 @@ const stageOf = (wish: StageWish): Stage => {
     tasks: styledTasks,
     ...(wish.baselines.length === 0 ? {} : { baselineTasks: wish.baselines.map(baselineOf) }),
   } as unknown as ScheduleData
-  // Why: alpha's zoomX 8 / scrollDate / stackDirection 'down' are beta's dayWidthPx (RN-103), scrollPosition
-  // (RN-074) and taskPlacementDirection 'topToBottom' (RN-086, RN-107).
+  // Why: alpha's zoomX 8 / scrollDate / stackDirection 'down' are beta's dayWidthPx, scrollPosition
+  // and taskPlacementDirection 'topToBottom'.
   const settings = nestedOf({
     ...SETTINGS_DEFAULTS,
     dayWidthPx: 8 * SETTINGS_CONSTANTS.pxPerDayAt1x,

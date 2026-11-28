@@ -317,7 +317,7 @@ function stage(document: Document = fixtureDocument()): Stage {
 
 // Spec: FR-051, S-77, S-177, S-78, S-176
 const placeOf = (loop: FrameLoop): string => {
-  // Why: the beta keeps the place as documentSettings.scrollPosition (RN-074 to RN-077).
+  // Why: the beta keeps the place as documentSettings.scrollPosition.
   const place = (loop.document() as any).documentSettings.scrollPosition ?? {}
   return JSON.stringify([
     place.leftEdgeDay ?? null,

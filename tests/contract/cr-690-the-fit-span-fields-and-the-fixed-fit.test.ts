@@ -126,8 +126,8 @@ const S_332 = Number(bare(specTable('T-206').rows.find((one) => one.id === 'S-33
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-// Why: beta folds CM-88 (set the span), CM-89 (clear it) and CM-90 (fix it) into CM-111 editDocumentSettings
-// (RN-127, RN-147, RN-148): a set of /fitDayRange writes or fixes the span, a clear of it takes the span and the fix away.
+// Why: beta folds setFitSpan (set the span), clearFitSpan (clear it) and setFitSpanFixed (fix it) into CM-111 editDocumentSettings:
+// a set of /fitDayRange writes or fixes the span, a clear of it takes the span and the fix away.
 const CM_111 = commandNameOf('CM-111')
 const SPAN_SET = '/fitDayRange set'
 const SPAN_CLEARED = '/fitDayRange clear'
@@ -249,7 +249,7 @@ const slashed = (day: string): string => day.slice(0, 10).split('-').join('/')
 const readoutOf = (days: readonly [string, string], language: DisplayLanguage = 'ja'): string =>
   partWordOf(WORDS.fitSpanField, 'currentValue', language).replace('{start}', slashed(days[0])).replace('{finish}', slashed(days[1]))
 
-// Why: alpha zoomX, scrollDate and scrollDateFraction are the beta dayWidthPx and scrollPosition (RN-103, RN-074, RN-075).
+// Why: alpha zoomX, scrollDate and scrollDateFraction are the beta dayWidthPx and scrollPosition.
 const viewPlaceOf = (stage: ExportStage) => {
   const settings = settingsOf(stage)
   return { dayWidthPx: settings.dayWidthPx, scrollPosition: settings.scrollPosition }

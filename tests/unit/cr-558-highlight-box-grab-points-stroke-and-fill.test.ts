@@ -838,7 +838,7 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
     return result.refusals[0] as { command?: string; rule: string }
   }
 
-  // Why: CM-77 / CM-78 / CM-79 / CM-55 are folded into editHighlightBox (CM-110; commands-map.md, JDG-3267):
+  // Why: setHighlightBoxStrokeWidthPx / setHighlightBoxFillColor / setHighlightBoxFillTransparencyPercent / setHighlightBoxStrokeColor are folded into editHighlightBox (CM-110; commands-map.md, JDG-3267):
   // the width and the fill are written as the beta style.stroke and style.fill, a transparency as 100 - opacity,
   // a transparent outline as clearing the stroke (MAPPING.md).
   const widthSet = (highlightBoxId: string, strokeWidthPx: number | null): Parameters<typeof editAnnotation>[1] =>

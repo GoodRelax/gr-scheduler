@@ -74,7 +74,7 @@ const callApi = <T>(page: Page, body: string, arg?: unknown): Promise<T> =>
 const setSpan = async (page: Page, start: string | null, finish: string | null): Promise<void> => {
   const outcome = await callApi<{ ok: boolean }>(
     page,
-    // Why: a span reaches the picture only while it is fixed (CR-690, FX-2), so the same one write fixes it (CM-90).
+    // Why: a span reaches the picture only while it is fixed (CR-690, FX-2), so the same one write fixes it (setFitSpanFixed).
     'return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: "setFitSpan", fitSpanStart: arg[0], fitSpanFinish: arg[1] }, { kind: "setFitSpanFixed", isFitSpanFixed: true, shownStart: null, shownFinish: null }] })',
     [start === null ? null : start + 'T00:00:00', finish === null ? null : finish + 'T00:00:00'],
   )

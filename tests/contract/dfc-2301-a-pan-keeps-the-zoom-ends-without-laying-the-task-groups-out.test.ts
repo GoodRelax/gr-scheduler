@@ -57,7 +57,7 @@ async function pan(built: PaletteStage): Promise<void> {
 const oneStepAboveTheTimeFloor = (): Document => {
   const document = here()
   // Why: the stored place is the beta fixed scrollPosition, its top at the first task group and its left edge at the
-  // first task's start (a beta place needs both, RN-074, RN-077); the stored zoom is dayWidthPx, zoomX x the width at zoom 1.
+  // first task's start (a beta place needs both); the stored zoom is dayWidthPx, zoomX x the width at zoom 1.
   const topEdgeTaskGroupId = document.scheduleData.taskGroups?.[0]?.id ?? ''
   const leftEdgeDay = (document.scheduleData.tasks?.[0]?.start ?? '').slice(0, 10)
   const zoomX = NOT_STORED_ZOOM_BOUNDS['S-97'] * NOT_STORED_ZOOM_STEP['S-96']

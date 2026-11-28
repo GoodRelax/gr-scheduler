@@ -11,9 +11,9 @@ import { taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
 import { bare, bareAll, specTable, unbroken } from './spec-table'
 
 // Trap: the alpha tree states (auto, collapsed, expanded, temporarilyExpanded, hidden) this file is written in are
-// retired for beta's showMode (RN-099, JDG-3662 .. JDG-3664); the cases keep the alpha states they assert, read
+// retired for beta's showMode (JDG-3662 .. JDG-3664); the cases keep the alpha states they assert, read
 // against the beta showMode, and the task groups they build carry the showMode the converter gives each state
-// (RN-105, RN-106, RN-109, RN-120).
+//.
 type TreeState = string
 
 interface TreeSeed {
@@ -138,7 +138,7 @@ function stage(document: Record<string, unknown>): Stage {
     loop.receiveInput(input as never)
     run()
   }
-  // Why: the case reads a task group as alpha did: its parent (beta parentTaskGroupId, RN-063) and its state (beta
+  // Why: the case reads a task group as alpha did: its parent (beta parentTaskGroupId) and its state (beta
   // showMode, read as its default automatic when absent).
   const groups = (): Group[] =>
     (loop.document().scheduleData.taskGroups ?? []).map((one) => ({

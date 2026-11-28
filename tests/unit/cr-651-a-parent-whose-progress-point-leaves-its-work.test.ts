@@ -55,7 +55,7 @@ const S_487_DEFAULT = ((): number => {
 })()
 const S_487_KEY = (settingRow('S-487').key ?? '').replace(/`/g, '')
 
-// Spec: CM-87
+// Spec: CM-111
 // Why: read when its case runs, so the file loads while T-108 is rewritten for the beta commands (CR-851).
 const cm111Name = (): string => bare(cellOf('T-108', 'CM-111', '確定名')).replace(/`/g, '')
 
@@ -207,7 +207,7 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     ['T-311', 'VS-6', '観点', '外れは文書の暦（`FR-054`）の稼働時間の分で、親の点から外れた側の端の点まで数え'],
     ['T-022', 'PL-3', '頂点', 'もし `resume` < 基準日 の場合、`GRS` は、`resume` に頂点を打つこと。'],
     ['T-022', 'PL-4', '頂点', 'もし `start` < 基準日 の場合、`GRS` は、`start` に頂点を打つこと。'],
-    // Why: CM-87 is folded into editDocumentSettings (CM-111; commands-map.md, JDG-3267), which writes the tolerance.
+    // Why: setParentTaskProgressToleranceDays is folded into editDocumentSettings (CM-111; commands-map.md, JDG-3267), which writes the tolerance.
     ['T-108', 'CM-111', '正', '`FR-131`'],
   ] as const)('%s %s still says: %s', (table, id, heading, sentence) => {
     expect(cellOf(table, id, heading)).toContain(sentence)
@@ -220,7 +220,7 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     expect(S_487_DEFAULT).toBeGreaterThanOrEqual(0)
   })
 
-  // Why: CM-87 is folded into editDocumentSettings (CM-111; commands-map.md, JDG-3267): the tolerance is one of its set pointers.
+  // Why: setParentTaskProgressToleranceDays is folded into editDocumentSettings (CM-111; commands-map.md, JDG-3267): the tolerance is one of its set pointers.
   it('CM-87 (folded into CM-111) -- editDocumentSettings in T-108 sets /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays', () => {
     expect(cm111Name()).toBe('editDocumentSettings')
     expect(cellOf('T-108', 'CM-111', '運ぶ値')).toContain('`/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`')
@@ -605,7 +605,7 @@ const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 
-// Why: the beta carrier of the folded CM-87 (commands-map.md; the column moved to documentSettings, as
+// Why: the beta carrier of the folded setParentTaskProgressToleranceDays (commands-map.md; the column moved to documentSettings, as
 // field-commit.ts sends it).
 const cm87 = (parentTaskProgressToleranceWorkingDays: number): DocumentCommand =>
   ({ type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays } } }) as unknown as DocumentCommand

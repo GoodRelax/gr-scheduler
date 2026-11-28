@@ -55,7 +55,7 @@ const NOT_STORED_TABLES: readonly string[] = SETTINGS_TABLES.filter(
   (one) => one.caption.includes(NOT_STORED_MARK) || one.id === VIEWER_TABLE,
 ).map((one) => one.id)
 
-// Why: CR-723 -- the 13 rows S-560..S-572 each name `tableViews.<table>.<key>`; documentSettings holds the one key `tableViews`, so a key counts once.
+// Why: CR-723 -- the 13 alpha table-view rows each named `tableViews.<table>.<key>`; documentSettings holds the one key `tableViews`, so a key counts once.
 const STORED_KEYS: readonly string[] = [...new Set(STORED_TABLES.flatMap((id) => keysOfTable(id)))]
 
 const NOT_STORED_KEYS: ReadonlySet<string> = new Set(NOT_STORED_TABLES.flatMap((id) => keysOfTable(id)))

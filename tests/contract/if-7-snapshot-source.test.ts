@@ -159,10 +159,8 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
       replace: () => undefined,
     },
     audience: { deliver: () => undefined },
-    // ⚠️ IF-6 AND IF-8 ARE PRESENT AND ABSENT (台帳 DFC-356). `AgentApiWiring`
-    // requires both fields and lets either be `undefined`, which is the shape a
-    // loop that touches no picture runs in; this bench is one of those, so
-    // AM-14 and AM-15 answer `notImplemented`.
+    // Why: AgentApiWiring requires IF-6 and IF-8 but allows undefined, the shape of a loop that
+    // touches no picture, so AM-14 and AM-15 answer notImplemented.
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,

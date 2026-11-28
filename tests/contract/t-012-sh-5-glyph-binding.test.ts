@@ -49,7 +49,7 @@ const GLYPHS: readonly string[] = ((): readonly string[] => {
       }[]
     }[]
   }
-  // Why: beta (CR-851) folds TaskVisual into the task style; milestoneGlyph is TaskStyle.milestoneShape (RN-059),
+  // Why: beta (CR-851) folds TaskVisual into the task style; milestoneGlyph is TaskStyle.milestoneShape,
   // and the manuscript writes a column's values as the JSON Schema `enum` under `schema`.
   for (const entity of erd.entities) {
     if (entity.name !== 'TaskStyle') continue

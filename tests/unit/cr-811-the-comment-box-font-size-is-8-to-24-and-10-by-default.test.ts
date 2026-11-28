@@ -269,7 +269,7 @@ describe('CR-811 premises: the clauses these cases read, and the numbers they st
   })
 
   it('AT-168 is CommentBox.fontSizePx, an integer that takes null; CM-103 is setCommentBoxFontSizePx; S-624 is 8..24 with default 10; T-215 is S 12 / M 14 / L 16', () => {
-    // Why: the ERD is beta already (AT-168 is CommentBoxStyle.font.sizePx, required, 8..24), and CM-103 folded into
+    // Why: the ERD is beta already (AT-168 is CommentBoxStyle.font.sizePx, required, 8..24), and setCommentBoxFontSizePx folded into
     // CM-109 editCommentBox (studies/76-grs-json-beta-shape/commands-map.md).
     expect(ERD_DETAIL).toContain('| AT-168 | `CommentBoxStyle` | `font.sizePx` | 整数（8〜24） | 否 |')
     expect(DOCUMENT_COMMANDS).toContain('| CM-109 | `CommentBox` | `editCommentBox` |')
@@ -413,7 +413,7 @@ describe(`T-108 CM-103: ${RANGE_IS_S_624.slice(0, 60)}...`, () => {
     return storedSize(result.document)
   }
 
-  // Why: CM-103 setCommentBoxFontSizePx folded into CM-109 editCommentBox (studies/76-grs-json-beta-shape/commands-map.md).
+  // Why: setCommentBoxFontSizePx folded into CM-109 editCommentBox (studies/76-grs-json-beta-shape/commands-map.md).
   const sizeCommand = (commentBoxId: string, sizePx: number): Command => ({ type: 'editCommentBox', commentBoxId, set: { style: { font: { sizePx } } } })
   // Why: an alpha null went back to the default; the beta clear list of CM-109 does not name /style/font/sizePx.
   const nullSizeCommand = (commentBoxId: string): Command => ({ type: 'editCommentBox', commentBoxId, clear: ['/style/font/sizePx'] }) as unknown as Command

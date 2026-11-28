@@ -76,7 +76,7 @@ const MB_FACTOR = (() => {
   return Number.parseInt(said[1] ?? '', 10) * Number.parseInt(said[2] ?? '', 10)
 })()
 
-// Why: CM-9 setTaskName folded into editTask set name, and CM-67 setTaskGroupPanelWidthPx into
+// Why: setTaskName folded into editTask set name, and setTaskGroupPanelWidthPx into
 // editDocumentSettings set taskGroupPanelWidthPx (CR-851, commands-map.md).
 // Spec: T-108, CM-105
 const CM_105 = bare(rowOf('T-108', 'CM-105').by['確定名'] ?? '')

@@ -146,7 +146,7 @@ test(`FR-039: ${FONT_SIZE_STEP_FIELD}`, async ({ page }) => {
   await field.press('Enter')
   await settle(page)
   expect((await readDocument(page)).documentSettings['fontSizeStep']).toBe(chosen)
-  // Step: one CM-62 is one undo step (UN-13), so one undo gives the level back
+  // Step: one setFontSizeStep is one undo step (UN-13), so one undo gives the level back
   await page.mouse.click(VIEWPORT.width / 2, VIEWPORT.height / 2)
   await settle(page)
   await page.keyboard.press('Control+z')

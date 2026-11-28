@@ -40,7 +40,7 @@ const OPEN_EXPORT_CHOOSER = rowOf(specTable('T-109'), 'IC-2').id
 
 const SPAN_28 = { fitSpanStart: '2026-03-02T00:00:00', fitSpanFinish: '2026-03-29T00:00:00' }
 const SPAN_14 = { fitSpanStart: '2026-03-02T00:00:00', fitSpanFinish: '2026-03-15T00:00:00' }
-// Why: CM-90 fixes the span; it reaches the picture only while fixed (FX-2).
+// Why: setFitSpanFixed fixes the span; it reaches the picture only while fixed (FX-2).
 const FIX = { kind: 'setFitSpanFixed', isFitSpanFixed: true, shownStart: null, shownFinish: null }
 
 let browser: Browser | null = null

@@ -1,60 +1,4 @@
-// 表 T-019's closing note (MUST) -- what a Task exports in its LAST column while
-// nobody has edited its actuals, and what it exports once somebody has.
-//
-// ---------------------------------------------------------------------------
-// WHERE 表 T-218 PUTS THIS FILE
-// ---------------------------------------------------------------------------
-// `TS-6` of table T-218 (tests/unit/, Vitest; generated into
-// docs/spec/_assets/tbl-verification.md). ⛔ NOT tests/integration/: `TS-2` takes 「`SWS-xxx`」 for a parent and
-// Chapter 9 holds no `SW_SPEC_TEST` for the carry note, and this body owns
-// tests/ only -- it may not write a node into docs/spec to give itself one.
-// ⭐ The precedent is beside it: tests/unit/fr-021-the-outline-base-of-the-file-
-// comes-back.test.ts drives the same two codec signatures from tests/unit/ and
-// says at length why the one MSPDI node in Chapter 6.1 is not its node either.
-//
-// ---------------------------------------------------------------------------
-// ⛔ WRITTEN FROM docs/spec, AND WHAT WAS READ OF `src/` IS NAMED HERE
-// ---------------------------------------------------------------------------
-// (docs/development-rules/04-verification.md section 1: only the head, the
-// published types and the signatures.)
-//
-//   mspdi-codec.ts    `MSPDI_NAMESPACE`, `MspdiDecoding`, `MspdiEncoding`, and
-//                     the two signatures `documentFromMspdi(text, current)` and
-//                     `mspdiFromDocument(document, LAST_SAVED_AT)`
-//   edit-task.ts      the signature `editTask(document, command)`, the
-//                     `TaskCommand` union and `PlanActualPlacement`
-//   edit-document.ts  `EditResult`
-//   document.ts       `Document`
-// ⛔ NO FUNCTION BODY WAS READ. In particular nothing was read of how a carried
-// original is kept or dropped; every expectation below is the clause's.
-//
-// ---------------------------------------------------------------------------
-// THE ROWS THESE CASES REST ON
-// ---------------------------------------------------------------------------
-//   表 T-108      the three commands that EDIT THE ACTUALS, read at run time
-//                 rather than typed: `CM-13` `setTaskProgressStatus`（予実の 5
-//                 列を置く）, `CM-14` `beginTaskActual`（実績を置き始める）,
-//                 `CM-15` `cycleTaskPlanActualState`（予実の状態を巡らせる）.
-//                 ⭐ The controls are `CM-9` `setTaskName`（名称を変える）and
-//                 `CM-11` `setTaskPlanDates`（予定の開始・終了を置く）, which the
-//                 clause's 「人がそのタスクの実績を編集した」 does not reach.
-//   表 T-033 EX-2 the reason the clause gives: 「編集していないタスクの値を書き
-//                 換える」ことになる.
-//
-// ---------------------------------------------------------------------------
-// ⭐ EVERY CASE HAS A CONTROL THAT MUST MOVE
-// ---------------------------------------------------------------------------
-// A build that never dropped the original would pass every "keeps it" case and
-// fail every "drops it" one; a build that always dropped it would do the
-// reverse. ⛔ Neither half is asserted alone anywhere below -- the plan-side
-// edits run against the same fixture, in the same case, so a file that went
-// green by writing the computed value everywhere is caught by the control.
-//
-// ---------------------------------------------------------------------------
-// ⚠️ WHAT IS DELIBERATELY NOT ASSERTED
-// ---------------------------------------------------------------------------
-//   3. WHAT `FR-012`'s 完了率 does. The clause says it follows the same rule;
-//      that requirement has its own cases.
+// Contract tests: an imported ActualDuration is written back as carried until a person edits the task's actuals.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -90,7 +34,7 @@ const T_019_ONLY_WHEN_EDITED = '人が `Task` の実績を編集したとき、`
 const T_108: SpecTable = specTable('T-108')
 const T_059: SpecTable = specTable('T-059')
 
-// Why: the beta T-108 folds setTaskName (CM-9) and setTaskPlanDates (CM-11) into editTask (CM-105, RN-177, RN-181);
+// Why: the beta T-108 folds setTaskName and setTaskPlanDates into editTask (CM-105);
 // a control case names the row and the part of editTask it writes, as 'CM-105/name'.
 const rowIdOf = (caseKey: string): string => caseKey.split('/')[0] ?? caseKey
 

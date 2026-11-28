@@ -1,149 +1,4 @@
-// The closing rule of 表 T-023d that makes a HELD grab follow the pointer --
-// its ten rows, and the rows the paragraph after it exempts.
-//
-// All ten are driven here: nine through `FOLLOWERS`, and the tenth, GR-21, the
-// `Scrollbars` grip, through its own surface in block (e) at the foot of the file.
-//
-// The unit these arrive on is UF-48 `single-html-shell` (CP-25 of table T-062),
-// whose `frame-loop.ts` takes FT-1 of table T-078 -- 人の入力（ポインタとキー）
-// -- on `receiveInput`, answers what one frame computed on `current()` and what
-// the document says on `document()`.
-//
-// ⚠️ Chapter 9 does not admit `Unit` as a TEST_LEVEL, so these cases have no
-// node in the specification. Table T-218 of Chapter 7 gives them their place:
-// TS-6, tests/unit/.
-//
-// ---------------------------------------------------------------------------
-// ⛔ WRITTEN FROM docs/spec, AND WHAT WAS READ OF `src/` IS NAMED HERE
-// ---------------------------------------------------------------------------
-// (docs/development-rules/04-verification.md section 1: 読んでよいのは冒頭の
-// 宣言・公開する型・署名まで.)
-//
-// Exported declarations and head comments read, and nothing else:
-//   frame-loop.ts        `FrameEnvironment`, `FrameValues`, `FrameLoop`,
-//                        `ScreenWiring`, and the one signature
-//                        `frameLoop(surface, first, env, screen?, files?,
-//                        showPointerShape?)`
-//   schedule-geometry.ts `Point`, `BarGeometry`, `MarkerGeometry`,
-//                        `ResumeGeometry`, `TaskGeometry`, `CommentGeometry`,
-//                        `ScheduleGeometry`
-//   schedule-layout.ts   `TaskGroupPlacement`, `ScheduleLayout` (`pxPerDay`, `taskGroups`)
-//   screen-regions.ts    `ScreenRect`
-//   screen-renderer.ts   `ScreenView`, `ScreenFrame` and `Scrollbar` (`axis`,
-//                        `track`, `thumb`) -- read for GR-21 alone, because the
-//                        thumb is drawn in the view and not in `FrameValues`
-//   item-hit-area.ts     `Item`, `GrabArea`, `Hit` and the head comment
-//                        ⭐ `GrabArea` -- 「Which row of table T-023d claimed
-//                        the point」.
-//   schedule-entities.ts          the entity types this fixture writes out
-//   edit-task.ts /       the `kind` spellings of table T-108, to learn WHICH
-//   edit-document.ts     command could carry each release
-//
-// ⚠️ TWO LINES OF `frame-loop.ts` BODY WERE ALSO SEEN, and they are declared
-// here rather than claimed away: a grep for `GA-20` landed on two `Record`
-// literals near line 534 and line 585 in which the tree states, for itself,
-// that `GA-20` and `GR-14` have no release write. ⭐ THAT SET NO EXPECTED VALUE
-// BELOW. It told this file where the tree stands, which is what lets the two
-// ⛔ describes say WHY they are red instead of merely that they are; the
-// expected values themselves come from `FR-044`, from 表 T-023d's own 操作
-// column and from 表 T-108, all quoted where they are used.
-//
-// Not one number below is copied out of `src/`: every expected value is either
-// read out of the manuscript at run time (`specTable`, `closingRuleRows`), or
-// stated as a RELATION between two things the specification puts side by side
-// (the picture against the pointer, the picture against itself one move later,
-// the document before a drag against the document during one).
-//
-// ---------------------------------------------------------------------------
-// THE ROWS THESE CASES REST ON
-// ---------------------------------------------------------------------------
-//   T-023d  its third closing rule, the subject of this file:
-//           「`GA-1` / `GA-2` / `GA-3` / `GA-4` / `GA-20` / `GA-9` / `GR-14` /
-//           `GA-16` / `GR-16` / `GR-21` を掴んでいるあいだ、置くことになる姿を、ポインタに
-//           追従させて描いて示すこと（MUST）……⚠️ `GA-9` は縦にも追従すること
-//           （MUST）—— タスクグループの載せ替え（表 T-015a の `HM-3`）は縦の移動そのもの
-//           なので、縦を止めるとどのタスクグループへ載るのかが見えない。⚠️ 確定は 表 T-028 の
-//           `IN-1` に従う（離した時点）」
-//           ⭐ THE TEN ROW IDS ARE READ OUT OF THE MANUSCRIPT, NOT COPIED --
-//           see `closingRuleRows()`.
-//   T-023d  the write ban the closing now states ONCE for every following row,
-//           instead of once per following rule (DFC-466, 利用者の裁定 2026-09-11):
-//           「`GA-7` / `GA-8` / `GA-1` / `GA-2` / `GA-3` / `GA-4` / `GA-20` /
-//           `GA-9` / `GR-14` / `GA-16` / `GR-16` / `GR-21` を掴んでいるあいだ値を
-//           文書へ書いてはならない（MUST NOT）（`FR-031`）—— 追従は絵であって
-//           編集ではない。⚠️ `GA-7` / `GA-8` の日数も値である」
-//   T-023d  the paragraph after it: 「本表の 操作 の欄が「動かす」「変える」
-//           「ずらす」と述べる行は、上の 3 つの規則のいずれかで必ず追従する。
-//           ⛔ 追従しない行を残してはならない（MUST NOT）……⭐ 残る行が追従しない
-//           のは、掴んで動かすものではないからである —— `GA-18`（押して状態を
-//           巡らせる）、`GA-19`（選ぶ）、`GR-10` / `GR-11`（ダブルクリックだけを
-//           持つ）、`GR-19`（パレット自身が `FR-053` で追従する）」
-//   T-023d  「上の行ほど優先すること（MUST）」 -- which is why every press point
-//           below is taken from the picture and checked to be clear of the rows
-//           that outrank it (see the premises).
-//   T-023d GA-1 / GA-2   予定の開始点 / 終了点、予定バーの左端 / 右端、
-//           `start` を変える / `finish` を変える
-//   T-023d GA-3 / GA-4   実績の開始点 / 終了点、実績バーの左端 / 右端、
-//           `actualStart` を変える / `actualDuration` を変える
-//   T-023d GA-18          進捗マーカー、状態を巡らせる（`FR-013`）-- EXEMPT
-//   T-023d GA-20          再開アイコン、マーカーのさらに外側、`resume` を変える
-//           （`FR-044`）
-//   T-023d GA-9         予定バー本体、端点を除いた中間、予定の平行移動
-//           （`FR-011`）と、縦に動かしたときのタスクグループの載せ替え（表 T-015a の `HM-3`）
-//   T-023d GR-14         コメントボックス / ハイライトボックス、本体・アンカー・
-//           四隅、動かす / 大きさを変える
-//   T-023d GA-16         実績のマイルストーン、実績の図形の上、`actualStart` を
-//           動かす。「マイルストーンは実績バーを持たないので `GA-3` / `GA-4` /
-//           `GA-6` に当たらない」
-//   T-023d GR-16         基準日線、線の上、左右に動かして `statusDate` を変える
-//           （`FR-046`）
-//   T-023d GR-21         `Scrollbars` のつまみ, standing at the END of the
-//           priority order (2026-09-07). 場所:「帯の中の、いま見えている範囲を
-//           表す区間」, 操作:「掴めば表示位置を変える（規則は `FR-051`）」.
-//           Driven through its own surface in block (e) at the foot of this file.
-//   T-023d  ⛔「掴んだ端点を置いた所を、稼働日・稼働時間へ寄せてはならない（MUST NOT）」
-//   T-028 IN-1   「ポインタ操作は押した時点で実行せず、離した時点で確定すること」
-//   FR-031  「文書を変えるドラッグ 1 回を 1 段にまとめること（MUST）」
-//   FR-011  「タスクの本体をドラッグしたとき、予定の日付だけをずらし、実績の
-//           日付を変えてはならない（MUST NOT）。タスクグループをまたぐ移動では予定も実績も
-//           新しいタスクグループへ移るが、どちらの日付も変わらない（MUST NOT）」
-//   T-015a HM-3  「タスクバーを別のタスクグループへ移す操作では親タスクを変えてはならない
-//           （MUST NOT）—— タスクグループの移動と階層の移動は別の操作である」
-//   FR-044  「`Task` が中断しているあいだ、`GRS` は、作成者が再開予定日を画面上で
-//           置き、置いた後に動かせるようにすること」
-//   FR-046  基準日を動かす経路（`statusDate`）
-//   T-108   CM-3 `setStatusDate`, CM-11 `setTaskPlanDates`,
-//           CM-13 `setTaskProgressStatus`（予実の 5 列を置く、`resume` を含む）,
-//           CM-19 `moveTaskToTaskGroup`, CM-50 `setCommentBoxAnchor`,
-//           CM-51 `setCommentBoxBodyOffsetPx` -- so a command exists for every
-//           one of the nine releases. See the two ⛔ describes.
-//
-// ---------------------------------------------------------------------------
-// WHAT IS DELIBERATELY NOT ASSERTED
-// ---------------------------------------------------------------------------
-//   - `GA-7` / `GA-8` (the fade) and `GA-5` / `GA-6` / `GA-17` (the dummies).
-//     They are the OTHER two closing rules, and
-//     tests/unit/fr-052-t-023d-picture-while-held.test.ts already drives the
-//     fade pair. ⛔ Nothing here repeats a case of that file.
-//   - `GR-19`, the palette's grab band: `FR-053` has its own following rule and
-//     its own owner.
-//   - WHICH `DocumentCommand` a release plans. The release is read where it
-//     lands -- on `document()` -- because table T-108 is not this file's
-//     subject.
-//   - The 大きさを変える half of `GR-14`, and its HighlightBox. The row reads
-//     本体・アンカー・四隅, and no table gives the anchor or the corners a size
-//     or a grab allowance, so a case pressing one would be judged on a
-//     rectangle the specification does not fix. The BODY is what this file
-//     grabs, and 動かす is what it asserts.
-//   - Esc and the lost pointer (IN-1a / IN-4). The fade file already drives
-//     both on this same loop, and this file's subject is the following itself.
-//   - How far the DRAWN thing sits from the pointer in pixels. The rule says
-//     追従させて描く and 置くことになる姿, and 「置くことになる」 is a whole day
-//     (⛔ 稼働日へ寄せてはならない speaks of days, not pixels), so a case
-//     demanding pixel identity would fail a picture the specification permits.
-//     What is asserted instead is the relation: it moves the way the pointer
-//     moved, by about the travel, and it comes back exactly when the pointer
-//     comes back.
+// Unit tests: a held grab of table T-023d follows the pointer and settles on the release.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the cases read frame and document fields no public type names */
 
@@ -1117,24 +972,6 @@ describe('table T-028 IN-1: the release settles what the picture was showing', (
 
 // Spec: FR-044, IN-1, CM-13
 describe('table T-028 IN-1: GA-20 settles the resume date on the release', () => {
-  // ⛔ EXPECTED RED, AND NOT TO BE SOFTENED.
-  //
-  // What the specification says. FR-044 (STATEMENT): 「`Task` が中断している
-  // あいだ、`GRS` は、作成者が再開予定日を画面上で置き、置いた後に動かせるように
-  // すること」 -- 画面上で, and 動かせる, which is the word table T-023d GA-20
-  // uses in its 操作 column too: 「`resume` を変える（`FR-044`）」. The closing
-  // rule adds only WHEN it settles: 表 T-028 の `IN-1`, the release.
-  //
-  // What could carry it. CM-13 of table T-108, `setTaskProgressStatus`
-  // -- 「予実の 5 列を置く」 -- and `resume` is one of those five (P-6 of the
-  // glossary). So the command vocabulary has a road for this release; nothing
-  // in the specification exempts GA-20 from taking it.
-  //
-  // What the tree does instead: it exempts GA-20 from the release altogether
-  // (see the declaration at the head of this file). ⭐ THAT IS AN
-  // IMPLEMENTATION GAP, NOT A READING OF THE SPECIFICATION -- the paragraph
-  // after the table exempts rows BY NAME, and GA-20 is named in the rule that
-  // requires the following, not in the list of the five that do not follow.
   it('moves `resume` to the day the pointer left the icon on', () => {
     const built = stage()
     const before = dayOf(taskOf(built.loop, SUSPENDED_UID).resume)
@@ -1163,7 +1000,7 @@ describe('table T-028 IN-1: GA-20 settles the resume date on the release', () =>
   })
 })
 
-// Spec: GR-14, IN-1, FR-016, FR-019, CM-50, CM-51
+// Spec: GR-14, IN-1, FR-016, FR-019, CM-109
 describe('table T-028 IN-1: GR-14 settles the comment box on the release', () => {
   // Why: only the move is judged, because no table gives the anchor or the corners
   // a size, so a resize case would be judged on a rectangle nothing fixes.

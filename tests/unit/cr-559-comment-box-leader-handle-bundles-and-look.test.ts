@@ -90,7 +90,7 @@ const MISSING_COLUMNS_READ_AS_NULL =
 const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
 
-// Why: CM-80 .. CM-84 are folded into editCommentBox (CM-109; commands-map.md, JDG-3267): its set names the line,
+// Why: setCommentBoxStrokeColor .. setCommentBoxTextColor are folded into editCommentBox (CM-109; commands-map.md, JDG-3267): its set names the line,
 // the fill and the text color as /style/stroke, /style/fill and /style/font/color.
 const CM_109_ROW = ['CM-109', 'editCommentBox'] as const
 const CM_109_STYLE_POINTERS = ['/style/stroke', '/style/fill', '/style/font/color'] as const
@@ -583,7 +583,7 @@ describe(`T-023d: ${BODY_OR_LEADER_MOVES_ALONE}`, () => {
       const after = drawnNote(built.loop)
       expect(after.body.x, `${part}: the box did not move by the pull`).toBeCloseTo(before.body.x + by.x, 1)
       expect(after.body.y, `${part}: the box did not move by the pull`).toBeCloseTo(before.body.y + by.y, 1)
-      // Step: CM-51 alone holds the move, the offset grown by the pull
+      // Step: setCommentBoxBodyOffsetPx alone holds the move, the offset grown by the pull
       const offset = storedNote(built.loop)['bodyOffsetPx'] as { dx: number; dy: number }
       expect(offset.dx).toBeCloseTo(offsetBefore.dx + by.x, 1)
       expect(offset.dy).toBeCloseTo(offsetBefore.dy + by.y, 1)
@@ -1126,7 +1126,7 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     return result.refusals[0] as { command?: string; rule: string }
   }
 
-  // Why: CM-80 .. CM-84 are folded into editCommentBox (CM-109; commands-map.md, JDG-3267): the line, the fill and
+  // Why: setCommentBoxStrokeColor .. setCommentBoxTextColor are folded into editCommentBox (CM-109; commands-map.md, JDG-3267): the line, the fill and
   // the text color are written as the beta style.stroke, style.fill and style.font, a transparency as 100 - opacity;
   // a transparent line is a cleared stroke (MAPPING.md); a transparent text color has no beta value and is sent as
   // the palette name the alpha command held.
@@ -1207,7 +1207,7 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
   }
 
   // Why: retired by JDG-3807 (CR-851): the frozen schema lets editCommentBox clear /style/stroke (absent = no line),
-  // so the alpha CM-80 "refuses transparent" becomes: clearing the stroke is accepted and the note holds no line.
+  // so the alpha setCommentBoxStrokeColor "refuses transparent" becomes: clearing the stroke is accepted and the note holds no line.
   it('CM-80 (folded into CM-109): a transparent line clears /style/stroke, and the note holds no stroke', () => {
     expect(refusalOf(strokeColorSet(NOTE_ID, 'transparent')), 'transparent (CM-80)').toBeNull()
     expect(Object.keys(acceptedNote(strokeColorSet(NOTE_ID, 'transparent'))['style'])).not.toContain('stroke')

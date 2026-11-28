@@ -86,7 +86,7 @@ describe('W3-T5 -- the manuscript these cases are driven by', () => {
 })
 
 describe(`FR-039 "${FR_039_LARGER_OF_THE_TWO}"`, () => {
-  // Why: each pair is (stored S-79, display scale ratio, RN-025); the first two fall under the floor, the last two clear it.
+  // Why: each pair is (stored S-79, display scale ratio); the first two fall under the floor, the last two clear it.
   it.each([
     [100, 0.5],
     [100, 2],

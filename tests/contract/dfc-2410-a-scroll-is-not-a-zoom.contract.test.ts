@@ -249,7 +249,7 @@ describe('DFC-2410 -- the real progress table, which stores no view position', (
   const real = (): Record<string, any> => JSON.parse(readFileSync(PATH, 'utf8')) as Record<string, any>
 
   it('premise: the file stores no view position (OP-10)', () => {
-    // Why: the alpha scrollDate null is the beta scrollPosition automatic (MAPPING scrollDate, RN-074).
+    // Why: the alpha scrollDate null is the beta scrollPosition automatic (MAPPING scrollDate).
     expect(real().documentSettings.scrollPosition).toEqual({ type: 'automatic' })
   })
 
@@ -285,7 +285,7 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
   }
 
   const contextOf = (isPictureAtStoredZoom: boolean): InputContext => ({ ...sceneOf(null, undefined, false, SCENE).context, isPictureAtStoredZoom })
-  // Why: setZoom (CM-65) and setScrollPosition (CM-66) are folded into editDocumentSettings (CR-851 RN-191 / RN-161);
+  // Why: setZoom and setScrollPosition are folded into editDocumentSettings (CR-851);
   // a write is named by its command and the keys it sets, so the two stay told apart.
   const SET_ZOOM = 'editDocumentSettings set dayWidthPx verticalZoom'
   const SET_SCROLL_POSITION = 'editDocumentSettings set scrollPosition'

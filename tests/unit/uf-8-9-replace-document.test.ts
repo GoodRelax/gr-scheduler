@@ -170,7 +170,7 @@ const ONE_STEP_BACK = rowed(
   stampOf({ scheduleDataUpdatedAt: EARLIER, documentUpdatedAt: EARLIER }),
 )
 
-// Why: only the settings group moved (CM-62), so this step back carries the same
+// Why: only the settings group moved (setFontSizeStep), so this step back carries the same
 // scheduleDataUpdatedAt as CURRENT and an undo to it must count as not moved.
 const ONE_STEP_BACK_SAME_SCHEDULE = rowed(
   [taskOf({ uid: 1, name: 'ours' })],
@@ -569,7 +569,7 @@ describe('WS-1 -- 照合するのは申告された刻印と現在の文書で�
 
 // Spec: WS-2, AG-9
 describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
-  // Why: beta reasons carry the Agent API names (JDG-3781 RN-250, RN-254); the moment keeps its own keys.
+  // Why: beta reasons carry the Agent API names (JDG-3781); the moment keeps its own keys.
   const MOMENTS: readonly (readonly [keyof WriteMoment, string])[] = [
     ['gestureInFlight', 'dragInProgress'],
     ['editingInPlace', 'inPlaceEditInProgress'],

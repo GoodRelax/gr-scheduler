@@ -482,7 +482,7 @@ function slopeOf(task: object | undefined, prefers: RosterFrame['prefers']): unk
 }
 
 // Why: alpha carry (the scalars) and carryElements (the elements) are one grs.passthrough now, keyed by
-// element name (RN-017, RN-018).
+// element name.
 function passthroughOfHolder(holder: object): Readonly<Record<string, unknown>> {
   const grs = (holder as { readonly grs?: { readonly passthrough?: Record<string, unknown> } }).grs
   return grs?.passthrough ?? {}
@@ -836,7 +836,7 @@ describe('the ordinary case -- one MSPDI in', () => {
     expect(document.documentSettings).toEqual(CURRENT.documentSettings)
     expect(document.documentStamp).toEqual(CURRENT.documentStamp)
     expect(document.changeLogEntries).toEqual(CURRENT.changeLogEntries)
-    // Why: the theme hue is a document setting now, and the import count sits on scheduleData (RN-043).
+    // Why: the theme hue is a document setting now, and the import count sits on scheduleData.
     expect(document.documentSettings?.themeHue).toBe(CURRENT.documentSettings?.themeHue)
     expect(document.scheduleData.mspdiImportCount).toBe(CURRENT.scheduleData.mspdiImportCount)
   })
@@ -846,14 +846,14 @@ describe('the ordinary case -- one MSPDI in', () => {
     expect((CURRENT.scheduleData.tasks ?? []).length).toBeGreaterThan(2)
     expect(document.scheduleData.tasks).toHaveLength(2)
     // Spec: IV-23
-    // Why: an alpha TaskVisual of nulls is the blank grs.style of each Task now (RN-008, RN-094).
+    // Why: an alpha TaskVisual of nulls is the blank grs.style of each Task now.
     expect((document.scheduleData.tasks ?? []).map((each) => each.grs.style)).toEqual(
       (document.scheduleData.tasks ?? []).map((each) => blankTaskStyle(each.milestone === true)),
     )
     // Why: beta writes no empty list (R1); an absent list holds no row.
     expect(document.scheduleData.commentBoxes ?? []).toEqual([])
     expect(document.scheduleData.highlightBoxes ?? []).toEqual([])
-    // Why: a TaskOrigin is the grs.importOrigin of its Task now (RN-007).
+    // Why: a TaskOrigin is the grs.importOrigin of its Task now.
     expect((document.scheduleData.tasks ?? []).flatMap((each) => (each.grs.importOrigin === undefined ? [] : [each.grs.importOrigin]))).toEqual([])
     expect(document.scheduleData.baselineTasks ?? []).toEqual([])
   })
@@ -873,7 +873,7 @@ describe('the ordinary case -- one MSPDI in', () => {
     const document = accepted(empty)
     expect(document.scheduleData.tasks ?? []).toEqual([])
     expect(document.scheduleData.taskGroups ?? []).toEqual([])
-    // Why: a membership is the grs.taskGroupId of its Task now (RN-006).
+    // Why: a membership is the grs.taskGroupId of its Task now.
     expect((document.scheduleData.tasks ?? []).map((each) => each.grs.taskGroupId)).toEqual([])
     expect(validateDocument(JSON.parse(jsonFromDocument(document))).errors).toEqual([])
   })
@@ -1012,7 +1012,7 @@ describe('table T-053 -- the shape of the document', () => {
     expect(owner(instanceOf(document, 'Calendar'))).toContain('WorkWeeks')
     // Why: CR-710 reads WorkingTimes into AT-158 / AT-159, so it is no longer an uninterpreted element.
     const monday = (document.scheduleData.calendars ?? [])[0]?.weekDays?.find((each) => each.dayType === SAMPLE.mondayDayType)
-    // Why: a WorkingTime keeps its place by array position; the ordinal is gone (RN-061).
+    // Why: a WorkingTime keeps its place by array position; the ordinal is gone.
     expect(monday?.workingTimes).toEqual([{ fromTime: '08:00:00', toTime: '17:00:00' }])
     expect(owner(instanceOf(document, 'WeekDay'))).not.toContain('WorkingTimes')
     expect(owner(instanceOf(document, 'Exception'))).not.toContain('WorkingTimes')
@@ -1046,7 +1046,7 @@ describe('table T-053 -- the shape of the document', () => {
     expect(successor?.predecessorLinks).toHaveLength(1)
     const dependency = successor?.predecessorLinks?.[0]
     expect(dependency?.predecessorUid).toBe(SAMPLE.taskUid)
-    // Why: carry and carryElements are the link's grs.passthrough now; linkType is type (RN-058).
+    // Why: carry and carryElements are the link's grs.passthrough now; linkType is type.
     expect(Object.keys(dependency ?? {}).sort()).toEqual(
       ['grs', 'lagFormat', 'linkLag', 'type', 'predecessorUid'].sort(),
     )
@@ -1056,7 +1056,7 @@ describe('table T-053 -- the shape of the document', () => {
   it('DF-5: what GRS adds is its own grouping, not a borrowed partner slot', () => {
     const document = accepted(BASE_TEXT)
     expect((document.scheduleData.taskGroups ?? []).length).toBeGreaterThan(0)
-    // Why: a membership is the grs.taskGroupId of its Task now (RN-006).
+    // Why: a membership is the grs.taskGroupId of its Task now.
     expect((document.scheduleData.tasks ?? []).filter((each) => typeof each.grs.taskGroupId === 'string').length).toBeGreaterThan(0)
     const carried = carriedNames(instanceOf(document, 'Project'))
     expect(carried).not.toContain('TaskGroup')
@@ -1205,7 +1205,7 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
   it('leaves no Task off a task group, and puts each on exactly one (IV-6)', () => {
     for (const depth of [1, 2, MAX_GROUP_DEPTH, MAX_GROUP_DEPTH + 3]) {
       const document = accepted(nestedTasksText(depth))
-      // Why: a membership is the grs.taskGroupId of its Task now (RN-006); it must name one held task group.
+      // Why: a membership is the grs.taskGroupId of its Task now; it must name one held task group.
       const groups = document.scheduleData.taskGroups ?? []
       for (const task of document.scheduleData.tasks ?? []) {
         const mine = groups.filter((each) => each.id === task.grs.taskGroupId)
@@ -1265,7 +1265,7 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
       const represented = (document.scheduleData.tasks ?? []).find((each) => each.uid === group.representativeTaskUid)
       expect(columnOf(group, 'name')).toBe(columnOf(represented, 'name'))
       expect(columnOf(group, 'name')).not.toBeNull()
-      // Why: derivedFromTaskUid is representativeTaskUid now (RN-024).
+      // Why: derivedFromTaskUid is representativeTaskUid now.
       expect(columnOf(group, 'representativeTaskUid')).not.toBeNull()
       expect((document.scheduleData.tasks ?? []).map((each) => each.uid)).toContain(group.representativeTaskUid)
     }

@@ -71,7 +71,7 @@ const snapped = (tip: Record<string, unknown>, highlight: Record<string, unknown
     [highlightRow(highlight)],
   )
 
-// Why: plannedBar is planBar and milestone is milestoneMark in beta (RN-113, RN-117).
+// Why: plannedBar is planBar and milestone is milestoneMark in beta.
 const toBar = (point: string): Record<string, unknown> => ({
   leaderTarget: { type: 'task', taskUid: SECOND_BAR_UID, snapPart: 'planBar', snapPoint: point },
 })
@@ -135,7 +135,7 @@ const jumpOf = (document: Document): unknown => {
     string,
     unknown
   > | null
-  // Why: the beta scroll write is editDocumentSettings set scrollPosition (RN-074, RN-075).
+  // Why: the beta scroll write is editDocumentSettings set scrollPosition.
   const place = ((write?.['set'] as Record<string, unknown> | undefined)?.['scrollPosition'] ?? null) as Record<string, unknown> | null
   return place === null ? null : { leftEdgeDay: place['leftEdgeDay'], leftEdgeDayOffsetPercent: place['leftEdgeDayOffsetPercent'] }
 }

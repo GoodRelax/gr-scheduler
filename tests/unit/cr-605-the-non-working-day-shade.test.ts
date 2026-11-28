@@ -100,7 +100,7 @@ const t236 = (id: string, preference: 'light' | 'dark'): string =>
 type Tier = 'year' | 'yearMonth' | 'yearMonthWeek' | 'yearMonthDayWeekday'
 
 // Why: FR-017 compares pxPerDay against the threshold scaled by the ruler font over S-8; mid-band samples keep the tier unambiguous.
-// Why: the ruler font is no stored setting now (RN-068); it is derived from the medium step of the font sizes.
+// Why: the ruler font is no stored setting now; it is derived from the medium step of the font sizes.
 const RULER_FONT_PX = SETTINGS_CONSTANTS.fontSizeStepSizes['M'] * SETTINGS_DERIVED.rulerFontSizePx.times
 const PX_SCALE = (RULER_FONT_PX * RATIO) / SETTINGS_CONSTANTS.fontMin
 const PX_PER_DAY_OF: Readonly<Record<Tier, number>> = {
@@ -117,7 +117,7 @@ const ROUND = 0.011
 const on = (month: number, d: number): string =>
   `2026-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}T00:00:00`
 
-// Why: the beta Exception (CR-851): recurrenceKind is type (RN-065), a null kind is no type, the ordinal is the
+// Why: the beta Exception (CR-851): recurrenceKind is type, a null kind is no type, the ordinal is the
 // array order (JDG-3611).
 interface ExceptionRow {
   readonly name: string
@@ -168,7 +168,7 @@ const scheduleWith = (wish: Wish = {}): Schedule => {
     ],
   }) as unknown as Record<string, unknown>
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
-  // Why: task 2 names its group in grs.taskGroupId (RN-092).
+  // Why: task 2 names its group in grs.taskGroupId.
   const tasks = (base['tasks'] as Record<string, any>[]).map((one) =>
     one['uid'] === 2 ? { ...one, grs: { ...one['grs'], taskGroupId: 'g2' } } : one,
   )

@@ -60,7 +60,7 @@ const TASKS = [
 ]
 const UIDS = [1, 2, 3, 4] as const
 
-// Why: the beta TaskGroup: no nulls, order is siblingIndex (RN-060), a null color the theme color (MAPPING.md R7),
+// Why: the beta TaskGroup: no nulls, order is siblingIndex, a null color the theme color (MAPPING.md R7),
 // and the alpha 'auto' tree state the automatic show mode.
 const group = (id: string, order: number): unknown => ({
   id,
@@ -94,7 +94,7 @@ interface Scene {
 
 const sceneAt = (scroll: ScrollState): Scene => {
   const base = scheduleOf({ tasks: TASKS })
-  // Why: the alpha taskGroupMembers row is the task's own grs.taskGroupId in beta (RN-092).
+  // Why: the alpha taskGroupMembers row is the task's own grs.taskGroupId in beta.
   const schedule = {
     ...base,
     taskGroups: GROUPS.map((id, order) => group(id, order)),

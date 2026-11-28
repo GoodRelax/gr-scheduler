@@ -73,7 +73,7 @@ const S_53 = numberIn(cellOf('T-201', 'S-53', '既定値'))
 const S_54 = numberIn(cellOf('T-201', 'S-54', '既定値'))
 const S_55 = numberIn(cellOf('T-201', 'S-55', '既定値'))
 
-// Why: CM-65 (setZoom) and CM-66 (setScrollPosition) are folded into editDocumentSettings (commands-map.md,
+// Why: setZoom and setScrollPosition are folded into editDocumentSettings (commands-map.md,
 // JDG-3267/JDG-3268): a zoom write sets dayWidthPx and verticalZoom, a scroll write sets scrollPosition.
 const SET_ZOOM = 'zoom'
 const SET_SCROLL = 'scroll'
@@ -277,7 +277,7 @@ const writesOf = (out: TranslatedInput): readonly Loose[] => {
   return (action.writes ?? []).flat()
 }
 
-// Why: the alpha CM-65 / CM-66 a write stands for, read off the keys its editDocumentSettings sets.
+// Why: the alpha setZoom / setScrollPosition a write stands for, read off the keys its editDocumentSettings sets.
 const kindOf = (write: Loose): unknown => {
   if (write['type'] !== 'editDocumentSettings') return write['type']
   const set = (write['set'] ?? {}) as Loose

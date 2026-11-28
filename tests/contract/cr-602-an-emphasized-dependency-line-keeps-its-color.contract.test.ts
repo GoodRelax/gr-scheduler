@@ -157,8 +157,8 @@ type Environment = Parameters<typeof regionsFromScreen>[0]
 type ViewerArgument = Parameters<typeof svgFromSchedule>[7]
 type ShapeKind = 'rectangle' | 'chevron' | 'milestone' | 'arrow' | 'endpointSpan'
 
-// Why: alpha's shapeKind in beta: a bar shape is taskShape with endpointSpan spelled dumbbell (RN-080, RN-108); a
-// milestone keeps the milestone shape of its kind (RN-112).
+// Why: alpha's shapeKind in beta: a bar shape is taskShape with endpointSpan spelled dumbbell; a
+// milestone keeps the milestone shape of its kind.
 const taskShapeOf = (shape: ShapeKind): 'rectangle' | 'chevron' | 'arrow' | 'dumbbell' =>
   shape === 'endpointSpan' ? 'dumbbell' : shape === 'milestone' ? 'rectangle' : shape
 
@@ -177,7 +177,7 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
   return out
 }
 
-// Why: beta's S-234 is the ratio itself (displayScaleRatio, RN-025); the cases count the display scale in percent.
+// Why: beta's S-234 is the ratio itself (displayScaleRatio); the cases count the display scale in percent.
 const displayScaleRatioOf = (percent: number): number => percent / 100
 type Theme = 'light' | 'dark'
 
@@ -202,7 +202,7 @@ interface TaskWish {
   readonly actual?: readonly [number, number]
 }
 
-// Why: the beta shape: an absent value is no key (JDG-3309), links are predecessorLinks with type (RN-023, RN-058).
+// Why: the beta shape: an absent value is no key (JDG-3309), links are predecessorLinks with type.
 const taskOf = (wish: TaskWish): Loose => ({
   uid: wish.uid,
   name: `t${wish.uid}`,
@@ -241,7 +241,7 @@ const WITH_ACTUALS: readonly TaskWish[] = [
 const LINE_1_2 = selectionWith(emptySelection(), { kind: 'dependency', successorUid: 2, ordinal: 0 })
 
 const svgOf = (wish: SceneWish, picture: 'screen' | 'export' = 'screen', theme: Theme = 'light'): string => {
-  // Why: the beta shape (RN-070 scheduleData, RN-006 the task group on the task, RN-008 its style).
+  // Why: the beta shape (scheduleData the task group on the task its style).
   const tasks = (wish.tasks ?? PAIR).map(taskOf).map((task, at) => {
     const isMilestone = task['milestone'] === true
     const style = isMilestone
@@ -258,7 +258,7 @@ const svgOf = (wish: SceneWish, picture: 'screen' | 'export' = 'screen', theme: 
     tasks,
     taskGroups: ['a', 'b'].map((id, siblingIndex) => ({ id, siblingIndex, name: id, showMode: 'automatic' })),
   } as unknown as Schedule
-  // Why: scrollDate / zoomX 1 are scrollPosition and dayWidthPx at the 1x day width (RN-074, RN-103).
+  // Why: scrollDate / zoomX 1 are scrollPosition and dayWidthPx at the 1x day width.
   const settings = nestedOf({
     ...SETTINGS_DEFAULTS,
     scrollPosition: {
@@ -575,7 +575,7 @@ const pointerAt = (phase: PointerInput['phase'], x: number, y: number): PointerI
   ({ kind: 'pointer', phase, button: 'left', x, y, modifiers: MODS, clickCount: 1 }) as unknown as PointerInput
 
 // Why: the beta shape; an empty list is no key (JDG-3309), scroll / zoomX 4 / zoomY are scrollPosition, dayWidthPx at
-// 4 times the 1x day width and verticalZoom.ratio (RN-074 .., RN-103, RN-104), and level zero has no show state (RN-057).
+// 4 times the 1x day width and verticalZoom.ratio, and level zero has no show state.
 const shellDocument = (): Document => {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {

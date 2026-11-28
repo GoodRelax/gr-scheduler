@@ -106,8 +106,8 @@ const S_531 = sizeOf('S-531')
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-// Why: beta folds CM-67 (the width), CM-87 (the tolerance) and CM-91 (the width fix) into CM-111 editDocumentSettings
-// (RN-173, RN-156, RN-172; the tolerance moved to documentSettings.delayDiagnosisSettings, RN-064); each is told by what it sets.
+// Why: beta folds setTaskGroupPanelWidthPx (the width), setParentTaskProgressToleranceDays (the tolerance) and setTaskGroupPanelWidthFixed (the width fix) into CM-111 editDocumentSettings
+// (the tolerance moved to documentSettings.delayDiagnosisSettings); each is told by what it sets.
 const CM_111 = commandNameOf('CM-111')
 const CM_67 = `${CM_111} /taskGroupPanelWidthPx`
 const CM_87 = `${CM_111} /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`
@@ -168,7 +168,7 @@ const kindsOf = (commands: readonly unknown[]): string[] =>
 
 const settingsOf = (stage: ExportStage) => stage.loop.document().documentSettings ?? {}
 
-// Why: the display scale is stored as a ratio in the beta (RN-025): the alpha 150 percent is 1.5.
+// Why: the display scale is stored as a ratio in the beta: the alpha 150 percent is 1.5.
 const SCALE_150 = '1.5'
 
 const dividersOf = (stage: ExportStage): string[] => stage.lastView().frame.dividers.map((one) => one.panel)

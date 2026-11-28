@@ -238,7 +238,7 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     const workingAdded = exceptionOf(2, JAN_FRIDAY, JAN_FRIDAY, true)
     const restingAdded = exceptionOf(3, JAN_WEDNESDAY, JAN_WEDNESDAY, false)
     const after = applied(before, { workingTimes: NEW_SET, exceptions: [held, workingAdded, restingAdded] }).document
-    // Why: beta has no ordinal (RN-061); exceptionOf names each exception by the number it was given.
+    // Why: beta has no ordinal; exceptionOf names each exception by the number it was given.
     const exceptions = (after.scheduleData.calendars ?? [])[0]?.exceptions ?? []
     expect(pairsOf(exceptions.find((one) => one.name === workingAdded.name)?.workingTimes ?? [])).toEqual(NEW_PAIRS)
     expect(exceptions.find((one) => one.name === restingAdded.name)?.workingTimes ?? []).toEqual([])

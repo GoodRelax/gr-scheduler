@@ -75,7 +75,7 @@ const comment = (id: string, index = 0): Record<string, unknown> =>
     bodyOffsetPx: { dx: OFFSET.dx + index * STEP_PX, dy: OFFSET.dy },
   })
 // Why: on the milestone band before the milestone (13 April), so no task figure shares the frame lines.
-// Why: the beta day range is firstDay / lastDay (RN-087, RN-036); a null fill color is the theme color and a null
+// Why: the beta day range is firstDay / lastDay; a null fill color is the theme color and a null
 // transparency 50 percent opacity, a null stroke the theme color 1 px wide (MAPPING.md /$defs/HighlightBox).
 const highlight = (id: string, fillColor: string | null = null): Record<string, unknown> =>
   highlightRow({

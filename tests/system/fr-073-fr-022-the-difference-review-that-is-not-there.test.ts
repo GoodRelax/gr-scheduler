@@ -1,43 +1,4 @@
-// A document whose format version is newer than this build knows, and a merge
-// that cannot tell one master from another, end at ONE surface -- `U-61`
-// `Difference Review` of table T-103 -- and both must show what differs before
-// anyone is asked to choose. This file presses that surface on the shipped
-// build and measures whether it stands, whether it lists what could not be
-// read, and -- since CR-565 -- whether what could not be read is gone from the
-// document written out again, and the way to the latest version is a link.
-//
-// ⛔⛔ THIS FILE IS EXPECTED TO GO RED, and that is its purpose. Measured
-// 2026-09-05 on the shipped build: `[data-role]` names 21 parts and
-// `Difference Review` is not among them, and `AM-8` `importDocument` of table
-// T-107 -- the one road the specification gives a caller for import and merge
-// -- answers `notImplemented`. A red case here is an anchor that keeps ringing
-// until the clauses quoted below are built. ⛔ DO NOT LOWER AN EXPECTATION TO
-// MAKE IT GREEN.
-//
-// ⛔ WHAT WAS READ OF `src/`: nothing. Every handle used here is one the
-// neighboring System files already lean on (`[data-role]`, `[data-icon]`), and
-// the specification settles none of them -- `tests/system/live-app.ts` says so
-// of `DRAWN_SVG`. The published identifier `grSchedulerAgentApi` IS settled:
-// `_assets/tbl-glossary.md` names it above table T-107, and `AM-2` / `AM-3` /
-// `AM-8` / `AM-11` name the four members this file reads and writes through.
-//
-// ⭐ THE CLAUSES PINNED HERE ARE QUOTED VERBATIM, in Japanese, beside the
-// judgment that presses each one, with the row that carries it. Rule 03
-// section 5 bans TRANSLATING the manuscript into the tree; a quotation is not a
-// translation, and 164 of this project's 175 test files already carry the
-// manuscript's own words. A clause is quoted only where a judgment below
-// actually presses it.
-//
-// ⛔ NO `swsCase` IS DECLARED. Table T-219 row `TW-2` has Chapter 9's cases
-// generated from those declarations and hung from an `SWS-xxx` node of Chapter
-// 6.1, and none of today's nodes is about the difference review. The rows each
-// judgment leans on are named in prose instead, as
-// `tests/system/three-rows-read-from-the-spec-alone.test.ts` does.
-//
-// ⭐ ONE LAUNCH, ONE SWEEP. Every measurement below is taken in a single run of
-// the shipped build, and the cases only judge what was measured.
-// ⛔ The one case that can go red is the LAST in the file: a failure followed by
-// another case has been measured in this project to leave the run unfinished.
+// System tests: a newer-version document and an unclear merge both stand the Difference Review.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

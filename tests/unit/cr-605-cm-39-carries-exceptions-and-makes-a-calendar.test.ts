@@ -56,7 +56,7 @@ const S_107_CELL = '無し'
 // Spec: S-106, AT-73
 const S_106_WORKING: readonly number[] = [2, 3, 4, 5, 6]
 
-// Why: the beta Exception (CR-851): recurrenceKind is type (RN-065), carry is grs.passthrough (R9), the ordinal is
+// Why: the beta Exception (CR-851): recurrenceKind is type, carry is grs.passthrough (R9), the ordinal is
 // the array order (JDG-3611), and no column holds null.
 interface ExceptionRow {
   readonly name?: string

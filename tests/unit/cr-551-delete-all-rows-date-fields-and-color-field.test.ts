@@ -193,7 +193,7 @@ function styleWith(look: Look | null): TaskStyle {
   return { ...rest, ...fillPart, ...strokePart } as TaskStyle
 }
 
-// Why: the beta keeps the mark flag among the schedule canvas elements (RN-052); the others stay as the template has them.
+// Why: the beta keeps the mark flag among the schedule canvas elements; the others stay as the template has them.
 function documentWith(rows: readonly TaskGroupSeed[], names: readonly string[], look: Look | null = null) {
   const document = taskGroupDocument(rows, {
     scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },

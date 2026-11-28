@@ -74,7 +74,7 @@ const FAMILIES: readonly Family[] = [
       })),
       // Why: the eight carryElements rows are derived, but their numbers are
       // written on the owning entity, so a new relation cannot renumber them.
-      // Why: beta names the carried part Passthrough (carry -> passthrough, RN-017 / RN-018).
+      // Why: beta names the carried part Passthrough (carry -> passthrough).
       ...MANUSCRIPT.entities
         .filter((entity) => entity.carry_seat !== undefined)
         .map((entity) => ({

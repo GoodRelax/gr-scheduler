@@ -17,8 +17,8 @@ import { unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 
 // Trap: the alpha tree states (auto, collapsed, expanded, temporarilyExpanded, hidden) this file is written in are
-// retired for beta's showMode (RN-099, JDG-3662 .. JDG-3664); the cases keep the alpha states they assert, and the
-// task groups they build carry the beta showMode the converter gives each state (RN-105, RN-106, RN-109, RN-120).
+// retired for beta's showMode (JDG-3662 .. JDG-3664); the cases keep the alpha states they assert, and the
+// task groups they build carry the beta showMode the converter gives each state.
 type TreeState = string
 
 interface TreeSeed {
@@ -80,7 +80,7 @@ const REGION = ((): RawRegion => {
   return found
 })()
 const MACHINE = ((): RawRegion['machines'][number] => {
-  // Why: JDG-3736 renamed the machine of the beta showMode (RN-099) showModeStateMachine.
+  // Why: JDG-3736 renamed the machine of the beta showMode showModeStateMachine.
   const found = REGION.machines.find((one) => one.name === 'showModeStateMachine')
   if (found === undefined) throw new Error('region taskGroupTree has no showModeStateMachine')
   return found
@@ -319,7 +319,7 @@ describe(`CR-608 test 7 -- ${AT_153_DU_2}: ${DU_2_VALUE}`, () => {
       const read = documentFromMspdi(readRepoFile(join(process.cwd(), 'sample-schedule', file), 'utf8'), current.document)
       expect(read.ok).toBe(true)
       if (!read.ok) return
-      // Why: alpha's column default auto is beta's automatic (RN-105), which an absent showMode reads as.
+      // Why: alpha's column default auto is beta's automatic, which an absent showMode reads as.
       const states = new Set(groupsOf(read.document).map((one) => one.showMode ?? 'automatic'))
       expect(groupsOf(read.document).length, 'premise: the import made task groups').toBeGreaterThan(1)
       expect([...states], AT_153_DEFAULT).toEqual(['automatic'])

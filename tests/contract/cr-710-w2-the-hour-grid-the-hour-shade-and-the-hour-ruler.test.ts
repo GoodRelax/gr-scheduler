@@ -63,9 +63,9 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
 const DEFAULT_SETTINGS = nestedOf(SETTINGS_DEFAULTS) as DocumentSettings
 
 // Spec: S-8, DS-1, FR-017, T-205
-// Why: beta stores no ruler font size (RN-068); the drawn one of the default settings is the alpha stored one times RATIO.
+// Why: beta stores no ruler font size; the drawn one of the default settings is the alpha stored one times RATIO.
 const PX_SCALE = rulerFontSizePxOf(drawnSettingsOf(DEFAULT_SETTINGS)) / stored('S-8')
-// Why: the alpha zoomX of a width is written as 3.75 x zoomX in the beta (MAPPING.md zoomX, RN-103).
+// Why: the alpha zoomX of a width is written as 3.75 x zoomX in the beta (MAPPING.md zoomX).
 const DAY_WIDTH_OF_ZOOM_X_1 = Number(SETTINGS_DEFAULTS['dayWidthPx'])
 const thresholdOf = (id: string): number => Number(bare(rowOf('T-205', id).by['既定'] ?? ''))
 const S_577 = thresholdOf('S-577')

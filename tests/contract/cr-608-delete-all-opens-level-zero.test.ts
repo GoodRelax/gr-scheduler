@@ -52,8 +52,8 @@ const REDO = rowOf('T-109', 'IC-6').id
 const FIT = rowOf('T-109', 'IC-10').id
 const APP_HEADER = bare(rowOf('T-109', 'IC-5').cells[0] ?? '')
 
-// Trap: the alpha tree states and level zero's fold are retired for beta's showMode (RN-099, JDG-3662 .. JDG-3664);
-// the seeds keep alpha states and carry the showMode the converter gives each one (RN-105, RN-106, RN-109).
+// Trap: the alpha tree states and level zero's fold are retired for beta's showMode (JDG-3662 .. JDG-3664);
+// the seeds keep alpha states and carry the showMode the converter gives each one.
 interface TreeSeed {
   readonly id: string
   readonly parentId: string | null
@@ -215,7 +215,7 @@ function pictureOf(frame: FrameValues | null) {
 
 describe(`CR-608 test 9 (regression) -- ${CD_2_NULL}; OP-10: ${OP_10_FIT}`, () => {
   it('the picture after delete-all is the picture IC-10 (fit) gives the same document, and delete-all writes no zoom', () => {
-    // Why: zoomY 1 / zoomX 3 are verticalZoom.ratio 1 and dayWidthPx at 3 times the 1x day width (RN-104, RN-103).
+    // Why: zoomY 1 / zoomX 3 are verticalZoom.ratio 1 and dayWidthPx at 3 times the 1x day width.
     const control = bench(taskGroupDocument(TASK_GROUPS, { verticalZoom: { ratio: 1 }, dayWidthPx: 3 * SETTINGS_CONSTANTS.pxPerDayAt1x }))
     const stored = pictureOf(control.frame())
     control.press(APP_HEADER, FIT)
@@ -251,7 +251,7 @@ const DEFAULT_SETTINGS: Record<string, unknown> = (() => {
   return out
 })()
 
-// Why: the beta stamp names its times scheduleDataUpdatedAt / documentUpdatedAt (RN-072, RN-079), the editor as an
+// Why: the beta stamp names its times scheduleDataUpdatedAt / documentUpdatedAt, the editor as an
 // object (lastEditedBy { type: user }), and leaves an absent fileSavedAt out (JDG-3309).
 const STAMP: DocumentStamp = {
   scheduleDataUpdatedAt: '2026-10-01T00:00:00Z',
@@ -262,7 +262,7 @@ const STAMP: DocumentStamp = {
 const groupOf = (id: string, showMode: NonNullable<TaskGroup['showMode']>): TaskGroup =>
   ({ id, name: 'the only row', siblingIndex: 0, showMode }) as TaskGroup
 
-// Why: the beta shape (RN-070 scheduleData); alpha's empty lists and nulls are absent keys (JDG-3309).
+// Why: the beta shape (scheduleData); alpha's empty lists and nulls are absent keys (JDG-3309).
 const documentOf = (taskGroups: readonly TaskGroup[]): Document =>
   ({
     schemaVersionUtc: '2026-01-01T00:00:00Z',
@@ -276,7 +276,7 @@ const documentOf = (taskGroups: readonly TaskGroup[]): Document =>
   }) as unknown as Document
 
 const EMPTY_OF_TASK_GROUPS = documentOf([])
-// Why: alpha's auto is beta's automatic (RN-105).
+// Why: alpha's auto is beta's automatic.
 const ONE_TASK_GROUP = documentOf([groupOf('g1', 'automatic')])
 
 const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }

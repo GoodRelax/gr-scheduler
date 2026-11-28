@@ -221,7 +221,7 @@ describe('AM-30 readSchema on the commands hands a table of contents and single 
   })
 })
 
-// Spec: AM-7, CM-71, CM-102
+// Spec: AM-7, CM-111, CM-102
 interface State {
   document: Document
   history: EditHistory<ChangeStep>
@@ -293,7 +293,7 @@ const FIT_ON_PAGE = { type: 'zoomToFit' } as unknown as DocumentCommand
 const renameFirst = (state: State, name: string): DocumentCommand =>
   ({ type: 'editTask', taskUid: FIRST_TASK(state)['uid'], set: { name } }) as unknown as DocumentCommand
 
-// Why: the beta page fit is editDocumentSettings (RN-131): zoomX x 3.75 is dayWidthPx, zoomY the vertical ratio, the
+// Why: the beta page fit is editDocumentSettings: zoomX x 3.75 is dayWidthPx, zoomY the vertical ratio, the
 // alpha scroll keys the fixed scrollPosition with percents (MAPPING.md zoomX, zoomY, scrollDate, scrollDateFraction).
 const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
 // Why: a depth other than the startup template's stored 4 (TP-9), so the write is seen to land.
@@ -429,7 +429,7 @@ function inputContextOf(document: Document): InputContext {
 }
 
 describe('the published entry fitWrites counts the fit the page hands to the Agent API', () => {
-  // Why: the alpha fitScheduleToScreen (CM-71) is folded into editDocumentSettings (RN-131).
+  // Why: the alpha fitScheduleToScreen is folded into editDocumentSettings.
   it('its first write group is exactly one editDocumentSettings command', () => {
     const groups = fitWrites(inputContextOf(startDocument()))
 

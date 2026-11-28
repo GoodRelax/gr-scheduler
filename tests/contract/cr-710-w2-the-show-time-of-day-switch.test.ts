@@ -39,7 +39,7 @@ const UN_7_ROW = '`FR-158` の「時刻を表示する」を含む'
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-// Why: beta folds CM-97 setTimeOfDayVisible into CM-111 editDocumentSettings (RN-188); it is told by what it sets.
+// Why: beta folds setTimeOfDayVisible into CM-111 editDocumentSettings; it is told by what it sets.
 const CM_111 = commandNameOf('CM-111')
 const CM_97 = `${CM_111} /isTimeOfDayVisible`
 
@@ -62,7 +62,7 @@ describe('the clauses these cases are built from still read as quoted', () => {
 
 // Why: two tasks on a screen narrow enough that the ceiling of the days is below the ceiling of the hours.
 const TASKS = [taskOf(1), taskOf(2, { start: '2026-05-04T08:00:00', finish: '2026-05-15T17:00:00' })]
-// Why: the alpha zoomX is written as 3.75 x zoomX in the beta dayWidthPx (MAPPING.md zoomX, RN-103); the cases keep zoomX numbers.
+// Why: the alpha zoomX is written as 3.75 x zoomX in the beta dayWidthPx (MAPPING.md zoomX); the cases keep zoomX numbers.
 const DAY_WIDTH_OF_ZOOM_X_1 = Number(SETTINGS_DEFAULTS['dayWidthPx'])
 const documentWith = (settings: Readonly<Record<string, unknown>>): Document => {
   const base = documentOf({ tasks: TASKS })

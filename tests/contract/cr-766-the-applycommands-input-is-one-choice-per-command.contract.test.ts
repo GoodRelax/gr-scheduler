@@ -38,7 +38,7 @@ const REQUEST_IS_PRINTED = [
   '鍵ごとの説明は引数の欄の意味である。',
 ]
 
-// Why: the resource holds every row of table T-108 (CM-76 too -- the Agent API refuses it at run time, the resource does not hide it).
+// Why: the resource holds every row of table T-108 (setTaskGroupEditPermission too -- the Agent API refuses it at run time, the resource does not hide it).
 const { commands } = printedCommands()
 const offered = commands
 

@@ -1,96 +1,4 @@
-// Frame time is the INTERVAL between delivered frames -- not the time spent
-// inside the redraw callback -- and `NFR-002` / `NFR-003` are judged on that
-// interval. This file measures BOTH numbers for the same operation, shows they
-// are different numbers, and then puts the interval against the two gates. It
-// also presses the three writing-out roads (`FR-025` PNG, `FR-067` single
-// `.html`, `FR-021` MSPDI round trip) and the telling `FR-029` owes when a
-// format cannot be written yet.
-//
-// Place and tool come from table T-218 of Chapter 7 (`docs/spec/05-07-
-// design.md`), row `TS-4`: the systematic kind whose parent is `NFR-xxx` lives
-// in `tests/nfr/` and is driven by Playwright, and the performance gates of
-// table T-043 are run from here.
-//
-// ⛔⛔ THIS FILE IS EXPECTED TO GO RED, AND THAT IS ITS PURPOSE. Measured
-// 2026-09-05 on the shipped build in Edge 152.0.4191.66, renderer
-// `ANGLE (Intel, Intel(R) UHD Graphics ... D3D11)`, 1000 `Task`:
-//
-//   stretch             fps     frame time p95   inside the call p95
-//   MK-1 scroll         64.62   21.27ms          13.1ms   ⛔ input-bound
-//   MK-2 zoom           ~62     24.10ms          12.5ms   ⛔ input-bound
-//   MK-7 pan            ~66     24.30ms          12.3ms
-//   MK-6 range select   ~68     24.20ms           7.1ms
-//
-// `NFR-002` (60fps average) held everywhere; `NFR-003` (95th percentile within
-// 16.7ms) was broken in all four, and in the ones the harness was not limiting
-// those are the application's own numbers.
-//
-// ⭐⭐ AND `MK-6 range select` IS THE WHOLE OF THE T-043 PREAMBLE IN ONE ROW.
-// Measured in the same second: the time spent inside the redraw call had a 95th
-// percentile of 7.2ms, and the interval between delivered frames had one of
-// 24.2ms. ⛔ Judged on the time inside the call, `NFR-003` PASSES with room to
-// spare. Judged on the interval -- which is what frame time IS -- it FAILS by
-// half again. One operation, one run, two opposite verdicts: that is why the
-// preamble had to say which of the two the word means. And
-//
-// `AM-14` `exportPng`, `AM-15` `exportEmbeddedHtml`, `AM-12` `exportMspdi` and
-// `AM-8` `importDocument` all answered `notImplemented`. A red case here is an
-// anchor that keeps ringing until those are built.
-// ⛔ DO NOT LOWER AN EXPECTATION TO MAKE IT GREEN.
-//
-// ⭐⭐ AND THEY WERE BUILT. `DFC-356` (2026-09-07) wired `AM-14` / `AM-15` and
-// `DFC-357` (2026-09-07) wired `AM-8`; measured again 2026-09-10 on the shipped
-// build, none of the four answers `notImplemented` any more. ⛔ THREE OF THIS
-// FILE'S OWN JUDGMENTS WERE STALE AGAINST THAT, and each was measured before
-// being changed -- the change is in the harness, not in a bar:
-//   * `AM-15` answers `AgentExport<string>`, not a bare string, so a written
-//     2,036,280-character `.html` was reported as 「wrote no .html」.
-//   * the member sweep read `notImplemented` as a SUBSTRING of the whole answer,
-//     and `AM-15`'s answer is this application's own build, which contains that
-//     literal. So IO-7 was counted unwritable and `FR-029` then demanded `RS-40`
-//     for a format that writes -- the false reason `DFC-334` refuses to raise.
-//   * `AM-8` takes `ImportSource`; MSPDI text is none of its three shapes,
-//     and by `FR-022` (MUST, 2026-09-07) every call waits for a person on
-//     `U-61`. So an unattended round trip through it has no road at all.
-// ⚠️ THE TWO SCENES THAT NO LONGER OCCUR ARE PRINTED, NOT COUNTED -- see
-// `recorded` in the last case, which carries the clause each is judged by.
-//
-// ⛔ WHAT OF TABLE T-025 THIS RUN DOES NOT MEET, so that no number above is
-// mistaken for a gate value:
-//   * `MC-6` asks for the browser at full screen. A driven browser is given a
-//     viewport of `MC-6`'s size instead; full screen is not reproducible from a
-//     test, and `tests/system/live-app.ts` records the same limit.
-//   * A driven browser's frame clock is not the host display's. This run
-//     delivered frames faster than 60 a second in stretches, so the 16.7ms of
-//     `NFR-003` is being read against a clock the base environment does not
-//     necessarily have.
-//   * `MK-8` (dragging an item) is not driven at all -- finding a task bar in
-//     the drawing needs a handle the specification does not settle -- so `PG-8`
-//     of table T-043 gets no number from this file.
-//   * `MC-4` IS met when the host's browser uses the integrated part, and the
-//     renderer string is read and reported every run so that a run on anything
-//     else is visible rather than silent.
-//
-// ⛔ WHAT WAS READ OF `src/`: nothing. Every handle used here is one the
-// System files already lean on (`[data-role]`, `[data-icon]`, and
-// `tests/system/live-app.ts`'s `DRAWN_SVG`), and the specification settles
-// none of them. The published identifier `grSchedulerAgentApi` IS settled:
-// `_assets/tbl-glossary.md` names it above table T-107.
-//
-// ⭐ THE CLAUSES PINNED HERE ARE QUOTED VERBATIM, in Japanese, beside the
-// judgment that presses each one, with the row that carries it. Rule 03
-// section 5 bans TRANSLATING the manuscript into the tree; a quotation is not a
-// translation. A clause is quoted only where a judgment below actually
-// presses it.
-//
-// ⭐ ONE LAUNCH, ONE SWEEP. Every measurement below is taken in a single run of
-// the shipped build, and the cases only judge what was measured.
-// ⛔ The one case that can go red is the LAST in the file: a failure followed by
-// another case has been measured in this project to leave the run unfinished.
-//
-// ⚠️ WHY THE SHIPPED BUILD AND NOT THE DEV SERVER. `PG-2` / `PG-3` of table
-// T-043 are gates on the thing that is handed over, and `NFR-004` makes that
-// one `.html`. Run `npx vite build` first.
+// NFR tests: frame time is the interval between delivered frames, judged by NFR-002 and NFR-003.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -722,24 +630,8 @@ async function sweep(
       } catch (thrown) {
         answer = { threw: String(thrown) }
       }
-      // ⭐⭐ THE ANSWER IS AN ENVELOPE, AND THE REFUSAL IS READ OUT OF IT rather
-      // than looked for somewhere in the payload. `AgentExport<T>` --
-      // `{ ok: true, value }` or `{ ok: false, refusal }` -- is declared at
-      // `src/adapter/agent-api-endpoint/agent-api-members.ts:251`, and table
-      // T-107's own preamble is what puts the shape there rather than in the
-      // table, verbatim: 「引数・戻り値は `src/` の公開エントリが持ち、境界値は
-      // Chapter 6.1 が持つ。本表は名前と、何を担うかだけを持つ」.
-      //
-      // ⛔⛔ MEASURED 2026-09-10, AND IT IS WHY THIS IS NOT A SUBSTRING TEST ANY
-      // MORE. This line used to be `/notavailable/i` over the whole answer.
-      // `AM-15` hands back the application's own build with the document inside
-      // it, and that build carries the literal `notImplemented` -- one of
-      // `RefusalReason`'s rows; `dist/index.html` holds it. So a SUCCESSFUL
-      // 2,036,280-character answer read as `notImplemented`, IO-7 was counted a
-      // format this build cannot write, and the FR-029 judgment below then
-      // demanded RS-40 for a format that writes -- ⛔ the very false reason
-      // `DFC-334` refuses to raise (「5 形式とも書けるので、立てれば偽の理由に
-      // なる」).
+      // Why: the refusal is read out of the envelope, never as a substring: AM-15 returns the
+      // application's own build, which holds the literal notImplemented.
       const envelope = answer !== null && typeof answer === 'object' ? (answer as Bag) : null
       const refusal =
         envelope?.['isAccepted'] === false ? ((envelope['refusal'] ?? {}) as Bag) : undefined
@@ -1106,10 +998,8 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
           }
           const shown = String(JSON.stringify(answer) ?? '').slice(0, 200)
           answers.push(`${shape} -> ${shown}`)
-          // `WriteOutcome` says so in one field --
-          // `agent-api-members.ts:279` -- so the verdict is read, not matched.
-          // ⛔ The old test was `/…|false/i` over the whole answer, which an
-          // ACCEPTED outcome also matches through `"isScheduleDataUpdated":false`.
+          // Why: the verdict is read from the isAccepted field, never matched in the text, since an
+          // accepted outcome also holds isScheduleDataUpdated: false.
           const outcome = answer !== null && typeof answer === 'object' ? (answer as Bag) : null
           if (outcome?.['isAccepted'] === true) {
             imported = true
@@ -1158,16 +1048,7 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
   )
 }
 
-// ---------------------------------------------------------------------------
-// `FR-029` -- pressed, and told why it cannot be done
-// ---------------------------------------------------------------------------
-
-/**
- * Which formats of table T-024 this build cannot write yet, worked out from
- * which member of table T-107 answered `notImplemented` -- not from `src/`.
- *
- * @purity pure
- */
+/** @purity pure */
 function unwritableFormats(members: readonly MemberAnswer[]): string[] {
   const byMember: Record<string, string> = {
     [AM_12]: 'IO-1',
@@ -1474,27 +1355,8 @@ test('NFR-002 / NFR-003 / FR-025 / FR-067 / FR-021 / FR-029 -- the gates and the
   const notYet = reasonWords(REASON_NOT_YET)
   const fallback = reasonWords(REASON_FALLBACK)
   if (m.unwritable.length === 0) {
-    // ⭐⭐ NOTHING TO PRESS, AND THAT IS NOT A BROKEN CLAUSE. `FR-029`'s MUST is
-    // conditional in its first three words -- 「押されたときに限り、**行えない
-    // 理由**を通知の仕組みへ運ぶこと（MUST）」 -- and `RS-40` is 「この形式は、この
-    // ビルドではまだ書けない」. When every format of table T-024 writes, there
-    // is no 行えない理由 for this entrance to carry and the row has no occasion.
-    // ⛔ RAISING IT ANYWAY IS WHAT WOULD BREAK THE REQUIREMENT: `DFC-334`, verbatim:
-    // 「⛔⛔ `RS-40`（この形式はまだ書けない）を立ててはならない —— 5 形式とも
-    // 書けるので、立てれば偽の理由になる」.
-    // ⛔ SO THIS IS NOT AN EXPECTATION LOWERED. The expectation removed was that
-    // this build HAVE a format it cannot write, which no row of the
-    // specification asks for -- table T-024 lists all of them as 書出 formats,
-    // and `DFC-320` measured all five written (`GRS JSON` 895,422 / MSPDI 645,459
-    // / 単一 `.html` 2,034,321 / SVG 395,400 / PNG 269,097 bytes).
-    // ⚠️ `DFC-356` PREDICTED THIS INVERSION IN AS MANY WORDS: 「直すと同じ `it` の
-    // 別の条項が反転する —— `unwritableFormats` が…`notImplemented` から数えて
-    // いるので、本行を直すと `m.unwritable` が空になり」, and `DFC-356` ends
-    // 「`FR-029` を押せなかった」が立つ.
-    // ⚠️ RE-CUT 2026-09-10: the row's nested quotation used to sit far enough
-    // from the `DFC-356` that attributes it that check 42 read it as a citation
-    // of docs/spec, where no such sentence stands. The words are the ledger's. ⭐ `DFC-186` keeps `RS-40` for the next format that cannot be
-    // written; when one appears, this branch stops being taken on its own.
+    // Why: with every format writable RS-40 has no scene, and raising it would tell a false
+    // reason (DFC-334); the branch is recorded, not an expectation lowered.
     recorded.push(
       'FR-029 had no occasion: every format of table T-024 answered through the Agent API, so ' +
         'no format is one this build cannot write yet and RS-40 has no scene -- ' +

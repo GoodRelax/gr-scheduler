@@ -43,7 +43,7 @@ import { ALPHA, BRAVO, CHARLIE, DELTA, ECHO, IDLE, SATO, TANAKA, documentText } 
 import { specTable, unbroken } from './spec-table'
 
 type Loose = Record<string, unknown>
-// Why: the beta table window is flat -- its check columns sit beside columnFilters and columnSort (RN-078, RN-081, RN-082).
+// Why: the beta table window is flat -- its check columns sit beside columnFilters and columnSort.
 type TableName = 'searchWindow' | 'delayDiagnosisReportWindow' | 'resourceListWindow'
 type Visibility = TableView
 type Key = number | 'unassigned'

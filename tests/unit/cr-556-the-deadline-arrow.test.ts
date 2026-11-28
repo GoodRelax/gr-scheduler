@@ -352,8 +352,8 @@ const withTwoTaskGroups = (hiddenState: 'hidden' | 'collapsedParent'): Stage2 =>
     ],
   }) as unknown as Record<string, unknown>
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
-  // Why: beta showMode (RN-099, RN-106): an alpha collapsed parent is an automatic parent whose child is
-  // hiddenUntilZoomIn; task 2 names its group in grs.taskGroupId (RN-092).
+  // Why: beta showMode: an alpha collapsed parent is an automatic parent whose child is
+  // hiddenUntilZoomIn; task 2 names its group in grs.taskGroupId.
   const groups =
     hiddenState === 'hidden'
       ? [g1, { ...g1, id: 'g2', name: 'g2', siblingIndex: 1, showMode: 'hidden' }]

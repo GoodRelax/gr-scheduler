@@ -265,7 +265,7 @@ describe(`FO-14 -- ${FR_156_ASK_ONLY_OTHER}`, () => {
   })
 })
 
-// Spec: FR-156, CM-94, CM-95, UN-13
+// Spec: FR-156, CM-94, CM-111, UN-13
 describe(`FO-14 -- ${FR_156_ONLY_ON_ANSWER} / ${FR_156_ONE_UNDO}`, () => {
   it('choosing another zone writes nothing until an answer is pressed', async () => {
     const built = await chosen(benchOf(TASKS), 'UTC+09:00')
@@ -311,7 +311,7 @@ describe(`FO-14 -- ${FR_156_ONLY_ON_ANSWER} / ${FR_156_ONE_UNDO}`, () => {
   })
 })
 
-// Spec: FR-156, CM-94, CM-95, UN-13
+// Spec: FR-156, CM-94, CM-111, UN-13
 describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
   const bench = benchOf(TASKS, '-08:00', '+05:30')
 

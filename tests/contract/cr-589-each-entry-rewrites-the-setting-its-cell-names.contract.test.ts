@@ -143,7 +143,7 @@ const ROW_ID = '11111111-1111-4111-8111-111111111111'
 const HELD_BASELINE = [{ uid: 1, name: 'One', start: '2026-03-25', finish: '2026-04-03', milestone: false }]
 
 // Why: table T-202 names a nested setting by a dotted key ('scheduleCanvasElements.isPlanBarVisible', the beta
-// documentSettings groups, RN-044 ..); the case writes and reads the settings through those keys.
+// documentSettings groups); the case writes and reads the settings through those keys.
 const nestedOf = (flat: Readonly<Record<string, unknown>>, into: Record<string, unknown> = {}): Record<string, unknown> => {
   const out = structuredClone(into)
   for (const [dotted, value] of Object.entries(flat)) {
@@ -167,7 +167,7 @@ const flatOf = (nested: Readonly<Record<string, unknown>>, prefix = ''): Record<
   return out
 }
 
-// Why: the beta shape (RN-070 scheduleData, RN-006 the task group on the task, RN-008 its style); dates as the case held them.
+// Why: the beta shape (scheduleData the task group on the task its style); dates as the case held them.
 function documentWith(settings: Readonly<Record<string, unknown>>): Document {
   const template = structuredClone(TEMPLATE)
   const { statusDate: _statusDate, ...project } = template.scheduleData.project

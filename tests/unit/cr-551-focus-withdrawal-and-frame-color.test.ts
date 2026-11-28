@@ -386,7 +386,7 @@ describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
   })
 
   it('PR-22 / CM-55: a choice writes the box strokeColor, and one undo takes it back', () => {
-    // Spec: PR-22, CM-55, SK-6
+    // Spec: PR-22, CM-110, SK-6
     const built = panelOnHighlight()
     const stroke = (): unknown => (built.loop.document().scheduleData.highlightBoxes ?? []).find((one) => one.id === 'h1')?.style.stroke?.color
     expect(stroke(), 'premise: the frame follows the theme').toEqual({ type: 'theme' })

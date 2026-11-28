@@ -256,7 +256,7 @@ const GROUP_OF_TASK: Readonly<Record<number, string>> = {
   [HALTED]: TASK_GROUP_F,
 }
 
-// Why: the alpha taskGroupMembers / taskVisuals rows are each task's grs.taskGroupId and grs.style (RN-092, RN-094);
+// Why: the alpha taskGroupMembers / taskVisuals rows are each task's grs.taskGroupId and grs.style;
 // siblingIndex is the rank among the tasks of the same parent, the alpha wbsOrder order.
 function placed(tasks: readonly Task[]): readonly Task[] {
   const ranks = new Map<unknown, number>()

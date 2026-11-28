@@ -216,7 +216,7 @@ describe(`FR-019: ${DRAW_TIME}`, () => {
   it('moving the task writes no comment column and the redrawn tip stands on the moved bar', () => {
     const before = stage(documentWith([snapped()]))
     const document = before.loop.document()
-    // Why: CM-11 setTaskPlanDates is folded into editTask set.start / set.finish (JDG-3267).
+    // Why: setTaskPlanDates is folded into editTask set.start / set.finish (JDG-3267).
     const result = editDocument(
       document,
       { type: 'editTask', taskUid: BAR_UID, set: { start: april(12, '00:00:00'), finish: april(16, '17:00:00') } },

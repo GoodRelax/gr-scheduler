@@ -1,4 +1,4 @@
-// CR-722 spec-only contract: each table holds its own Visibility, first unchecked (TV-2, S-560, S-561, S-564, S-565, S-568, S-569), the eye IC-143 turns that table's Schedule Filter on and off (TV-5), turning off keeps the values (TV-8), and the report leads with DT-8.
+// CR-722 spec-only contract: each table holds its own Visibility, first unchecked (TV-2, T-372), the eye IC-143 turns that table's Schedule Filter on and off (TV-5), turning off keeps the values (TV-8), and the report leads with DT-8.
 
 import { describe, expect, it } from 'vitest'
 

@@ -492,10 +492,10 @@ const stageOf = (glyph: string, fillColor: Color | null = null): Stage => {
     }),
     taskOf({ uid: UNSTARTED_UID, start: day(UNSTARTED_DAY), finish: day(UNSTARTED_DAY), milestone: true }),
   ]
-  // Why: alpha's shapeKind 'milestone' is no wish in beta: a milestone task keeps the milestone shape of its kind (RN-112).
+  // Why: alpha's shapeKind 'milestone' is no wish in beta: a milestone task keeps the milestone shape of its kind.
   const base = scheduleOf({ tasks }) as unknown as Record<string, unknown>
-  // Why: beta keeps a task's look in tasks[].grs.style (RN-008), the glyph as milestoneShape (RN-059) and the
-  // fill color as a Color under fill (RN-034, MAPPING R7); null keeps the theme fill the scene gives.
+  // Why: beta keeps a task's look in tasks[].grs.style, the glyph as milestoneShape and the
+  // fill color as a Color under fill (MAPPING R7); null keeps the theme fill the scene gives.
   const schedule = {
     ...base,
     tasks: (base['tasks'] as Record<string, any>[]).map((one) => ({
@@ -513,7 +513,7 @@ const stageOf = (glyph: string, fillColor: Color | null = null): Stage => {
   const firstTaskGroupId = (schedule.taskGroups ?? [])[0]?.id ?? ''
   const settings = {
     ...SETTINGS_DEFAULTS,
-    // Why: alpha's zoomX 8 is beta's dayWidthPx at 8 times the 1x day width (RN-103).
+    // Why: alpha's zoomX 8 is beta's dayWidthPx at 8 times the 1x day width.
     dayWidthPx: 8 * SETTINGS_CONSTANTS.pxPerDayAt1x,
     scrollPosition: {
       type: 'fixed',

@@ -76,7 +76,7 @@ const highlightPointsOf = (built: Stage) => {
 }
 
 // Why: the beta leader target is one of three kinds (AT-223): a snapped one holds only its target and point,
-// so the alpha date, task group and band height of a snapped row have no beta place (RN-009 .. RN-015).
+// so the alpha date, task group and band height of a snapped row have no beta place.
 const snappedToBar = (point: (typeof SNAP_ORDER)[number]): Record<string, unknown> =>
   commentRow({
     bodyOffsetPx: OFFSET,
@@ -184,7 +184,7 @@ describe('FR-019 ②: a snapped tip follows its target and the body keeps its sc
       leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'topLeftCorner' },
     })
     const document = documentWith([comment], [highlightRow()])
-    // Why: the alpha setHighlightBoxRange is folded into editHighlightBox set (RN-152); the range ends are days (RN-036, RN-087).
+    // Why: the alpha setHighlightBoxRange is folded into editHighlightBox set; the range ends are days.
     const range = { firstDay: april(20, '00:00:00').slice(0, 10), lastDay: april(23, '23:59:00').slice(0, 10), firstTaskGroupId: groupOf(3), lastTaskGroupId: groupOf(4) }
     const moved = accepted(editDocument(document, { type: 'editHighlightBox', highlightBoxId: HIGHLIGHT_ID, set: range } as never, LIMITS, 'row'))
     expect(moved.scheduleData.commentBoxes).toEqual(document.scheduleData.commentBoxes)

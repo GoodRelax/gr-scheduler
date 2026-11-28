@@ -155,7 +155,7 @@ type TableName = 'resourceList' | 'delayDiagnosisReport'
 
 const WINDOW_OF: Readonly<Record<TableName, string>> = { resourceList: 'resourceListWindow', delayDiagnosisReport: 'delayDiagnosisReportWindow' }
 
-// Why: the saved view of one table (S-564..S-572) is written straight into documentSettings.tableWindows, in the T-372 shape.
+// Why: the saved view of one table (T-372) is written straight into documentSettings.tableWindows, in the T-372 shape.
 function withView(document: Document, table: TableName, view: Loose): Document {
   const settings = (document.documentSettings ?? {}) as unknown as Loose
   const windows = (settings['tableWindows'] ?? {}) as Loose
@@ -394,7 +394,7 @@ describe('AM-28 readTableRows(delayDiagnosisReport) -- the Delay Diagnostics Rep
   })
 })
 
-// Spec: AM-28, S-566, S-567, S-571, S-572, T-372
+// Spec: AM-28, T-372
 describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort) -- true applies the saved column filters and sort of the table; false does not', () => {
   const listKeys = (document: Document, filters?: boolean): Array<number | string> =>
     keysOf(readerOf(stateOf(document)).readTableRows('resourceList', '', filters))

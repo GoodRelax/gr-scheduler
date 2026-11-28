@@ -1,4 +1,4 @@
-// CR-586 spec-only cases: the task group color list is one generated list (CV-9), CM-30 and the GRS JSON read refuse the rest.
+// CR-586 spec-only cases: the task group color list is one generated list (CV-9), setTaskGroupColor and the GRS JSON read refuse the rest.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -154,7 +154,7 @@ const ROW_ID = 'g1'
 const oneTaskGroup = (): Document =>
   taskGroupDocument([{ id: ROW_ID, parentId: null }]) as unknown as Document
 
-// Why: beta stores a task group color as style.color (RN-021), a Color (MAPPING R7): a palette name as
+// Why: beta stores a task group color as style.color, a Color (MAPPING R7): a palette name as
 // { type: palette, name } with dimGray / lightGray in camel case, '#light/#dark' as a custom color, and alpha's
 // transparent as no style at all (the beta leaves an absent style uncolored, JDG-3310).
 const betaColorOf = (spelling: string): Color | undefined => {
@@ -173,8 +173,8 @@ const betaColorOf = (spelling: string): Color | undefined => {
 const colorOf = (document: Document): Color | undefined =>
   document.scheduleData.taskGroups?.find((one) => one.id === ROW_ID)?.style?.color
 
-// Spec: CM-30
-// Why: CM-30 setTaskGroupColor is folded into editTaskGroup (RN-168); transparent clears the style.
+// Spec: CM-107
+// Why: setTaskGroupColor is folded into editTaskGroup; transparent clears the style.
 const editWithSetTaskGroupColor = (color: string) => {
   const beta = betaColorOf(color)
   const command: TaskGroupCommand =
@@ -185,7 +185,7 @@ const editWithSetTaskGroupColor = (color: string) => {
 }
 
 // Spec: CM-107
-// Why: the row of editTaskGroup, which carries CM-30's color (RN-168).
+// Why: the row of editTaskGroup, which carries setTaskGroupColor's color.
 const EDIT_TASK_GROUP_ROW = 'CM-107'
 
 describe(`CM-30 setTaskGroupColor takes the one list (CV-9, CR-586 seam S-4)`, () => {

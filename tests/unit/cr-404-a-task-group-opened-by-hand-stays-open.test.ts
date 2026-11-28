@@ -736,7 +736,7 @@ describe('HF-3 / HF-11 / HF-12 -- [^], [^^] and head [^^] fold what is below', (
 })
 
 describe('HF-8 / FR-031 / UN-17 -- fit returns every value but hidden to automatic', () => {
-  // Why: retired by JDG-3691 (CR-851): CM-72 is a part of the one Fit command, so the alpha two writes with CM-72 / CM-86 are gone.
+  // Why: retired by JDG-3691 (CR-851): CM-72 is a part of the one Fit command, so the alpha two writes with CM-72 / setLevelZeroTreeState are gone.
 
   it(`${HF_8_BY_T_328} -- after F every value but hidden is automatic; one Ctrl+Z restores them while the zoom stays new`, () => {
     const built = stage(smallDocument({ depth: 4, shown: [C1, C2, Z1], hiddenUntilZoomIn: [B2a], hidden: [S1] }))

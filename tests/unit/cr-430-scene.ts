@@ -209,7 +209,7 @@ const downstreamTask = (milestone: boolean): Loose =>
   })
 
 // Why: the scene keeps its alpha-era shape names; beta stores them as grs.style.taskShape, with
-// endpointSpan renamed dumbbell (RN-108) and a milestone taking milestoneShape (RN-112).
+// endpointSpan renamed dumbbell and a milestone taking milestoneShape.
 export type ShapeKind = 'rectangle' | 'chevron' | 'arrow' | 'endpointSpan' | 'milestone'
 
 const styleOf = (shapeKind: ShapeKind): Loose => {

@@ -64,10 +64,10 @@ const threeTaskGroups = (editPermissionOnTaskGroupOne: boolean): Record<string, 
     { id: 'task-group-2', parentId: null },
     { id: 'task-group-3', parentId: null },
   ])
-  // Why: a beta task names its group in grs.taskGroupId (RN-092); Task N stands on task-group-N.
+  // Why: a beta task names its group in grs.taskGroupId; Task N stands on task-group-N.
   const taskName = (uid: number): Record<string, unknown> => ({ name: `T${uid}`, grs: { taskGroupId: `task-group-${uid}` } })
   document.scheduleData.tasks = [taskOf(1, taskName(1)), taskOf(2, taskName(2)), taskOf(3, taskName(3))]
-  // Why: editPermission is allowedEditorGroupName in beta (RN-029).
+  // Why: editPermission is allowedEditorGroupName in beta.
   if (editPermissionOnTaskGroupOne) document.scheduleData.taskGroups[0].allowedEditorGroupName = EDIT_PERMISSION_NAME
   return document
 }

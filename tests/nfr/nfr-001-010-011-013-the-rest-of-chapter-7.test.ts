@@ -35,18 +35,9 @@ const TARGET_TASKS = ((): number => {
   return n
 })()
 
-/**
- * `MC-9`, verbatim:
- *
- *   計算量の伸び方（`NFR-013`）を測る規模 | タスク数を `1×` / `2×` / `4×` /
- *   `8×` の 4 段階に変え、同じ操作を 1 段階ごとに 3 回測って中央値を採る
- *
- * ⭐ THE FOUR STEPS ARE REACHED BY GOING DOWN, not up. `MC-7` fixes the
- * bundled document at 1000 `Task`, and `AM-8` (`importDocument`) answers
- * `notImplemented` in this build -- measured, see the case below -- so a larger
- * document cannot be put in. Deleting down to an eighth gives the same four
- * steps with the same ratios: 125 / 250 / 500 / 1000.
- */
+// Spec: MC-9
+// Why: the four steps are reached by deleting down from MC-7's 1000 tasks, because AM-8 cannot import
+// a larger document in this build; the ratios stay 1, 2, 4 and 8.
 const SCALE_STEPS = [1, 2, 4, 8] as const
 const SCALE_RUNS = 3
 

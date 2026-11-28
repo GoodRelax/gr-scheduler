@@ -147,7 +147,7 @@ const HIGHLIGHT_BOX = {
   },
 }
 
-// Why: beta comment box (MAPPING.md): the leader shape is dropped (RN-056), the anchor is a free point leaderTarget,
+// Why: beta comment box (MAPPING.md): the leader shape is dropped, the anchor is a free point leaderTarget,
 // null colors -> theme, null font size -> 10 (S-624), null fill transparency -> opacity 100.
 const COMMENT_BOX = {
   id: 'c1',

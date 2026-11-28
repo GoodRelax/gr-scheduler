@@ -1,4 +1,4 @@
-// CR-557 seams S-3 and S-4: a pressed theme hue swatch issues CM-5 once, and one undo takes it back.
+// CR-557 seams S-3 and S-4: a pressed theme hue swatch issues setThemeHue once, and one undo takes it back.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -84,7 +84,7 @@ const ROSTER = specTable('T-305').rows.map((row) => ({
 const degreesOf = (hue: string): number => ROSTER.find((one) => one.hue === hue)?.degrees ?? Number.NaN
 
 // Spec: T-108
-// Why: CR-851 folded CM-5 into CM-111 editDocumentSettings (set.themeHue; commands-map.tsv CM-5).
+// Why: CR-851 folded setThemeHue into CM-111 editDocumentSettings (set.themeHue; commands-map.tsv setThemeHue).
 const CM_5 = bare(specTable('T-108').rows.find((one) => one.id === 'CM-111')?.by['確定名'] ?? '')
 const cm5Of = (hue: string): DocumentCommand => ({ type: CM_5, set: { themeHue: hue } }) as unknown as DocumentCommand
 

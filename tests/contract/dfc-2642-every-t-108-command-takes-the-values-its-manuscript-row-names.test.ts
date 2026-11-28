@@ -199,7 +199,7 @@ const valueOfColumnId = (id: string): unknown => (id.startsWith('S-') ? valueOfS
 const valueOfType = (value: ManuscriptValue): unknown => {
   const type = value.type ?? ''
   if (type === 'string') {
-    // Why: a typed string that also points at an enum column (CM-95 viewTimeZone, S-574) takes that column's value.
+    // Why: a typed string that also points at an enum column (viewTimeZone, S-574) takes that column's value.
     if (typeof value.column === 'string' && value.column.startsWith('S-') && SETTING_ROWS.get(value.column)?.json?.kind === 'enum') {
       return value.null === true ? null : STANDARD_ZONE
     }

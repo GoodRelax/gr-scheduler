@@ -69,7 +69,7 @@ const S_76_DEFAULT = setting('S-76')
 
 // Spec: DS-13
 // Why: S-234 / 100 is the drawn ratio of FR-039 without its S-236. Beta stores S-234 as the ratio itself
-// (displayScaleRatio, RN-025), and displayRatioAt takes that ratio.
+// (displayScaleRatio), and displayRatioAt takes that ratio.
 const scaleOf = (displayScale: number): number => displayRatioAt(displayScale) / S_236
 
 // Spec: DS-13

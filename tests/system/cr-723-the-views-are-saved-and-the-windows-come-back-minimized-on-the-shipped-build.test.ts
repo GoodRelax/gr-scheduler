@@ -1,4 +1,4 @@
-// CR-723 on the shipped build: the views are saved and come back (S-560 to S-572, OP-18, TV-12), a view change is an unsaved edit and one undo step (UN-20, TV-8), the Delay Diagnostics start (OP-18, S-445), and the Agent API reads and writes the views (AM-27).
+// CR-723 on the shipped build: the views are saved and come back (T-372, OP-18, TV-12), a view change is an unsaved edit and one undo step (UN-20, TV-8), the Delay Diagnostics start (OP-18, S-445), and the Agent API reads and writes the views (AM-27).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'

@@ -78,7 +78,7 @@ const T236_FOLLOWS_HUE = 3
 const FOLLOWS_THE_HUE = String.fromCharCode(0x25cb)
 
 // Why: the row writes its hue as a letter and the other two parts as
-// percentages, so only those two are taken; the hue comes from AT-19.
+// percentages, so only those two are taken; the hue comes from S-73.
 /** @purity pure */
 function ruleColorParts(dark: boolean): { saturation: number; lightness: number } {
   const said = cellOf(T236, 'S-149', dark ? T236_DARK : T236_LIGHT, T236_COLUMNS)
@@ -480,7 +480,7 @@ async function dividerLines(page: Page): Promise<Painted[]> {
 }
 
 // Why: goes red if the line's color is not S-149 at the document's own hue
-// (AT-19); resolved by the browser itself, so no rounding rule can disagree.
+// (S-73); resolved by the browser itself, so no rounding rule can disagree.
 test('S-149: the screen paints the Panel Divider line with the color table T-236 states', async ({
   baseURL,
 }) => {

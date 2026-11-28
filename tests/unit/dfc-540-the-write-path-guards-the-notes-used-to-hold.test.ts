@@ -1,4 +1,4 @@
-// DFC-540 (4) and (5): a no-op Resource or Dependency write answers the same document, and CM-11 is judged by IV-12 on the dates it writes.
+// DFC-540 (4) and (5): a no-op Resource or Dependency write answers the same document, and setTaskPlanDates is judged by IV-12 on the dates it writes.
 
 import { describe, expect, it } from 'vitest'
 
@@ -44,10 +44,10 @@ const BORIS = 42
 
 const dependencyLink = { predecessorUid: FROM, type: 1, linkLag: 0, lagFormat: 7 }
 
-// Why: CM-41 setResourceName folded into editResource set name (studies/76-grs-json-beta-shape/commands-map.md).
+// Why: setResourceName folded into editResource set name (studies/76-grs-json-beta-shape/commands-map.md).
 const nameCommand = (resourceUid: number, name: string): Record<string, unknown> => ({ type: 'editResource', resourceUid, set: { name } })
 
-// Why: CM-11 setTaskPlanDates folded into editTask set start / finish (commands-map.md).
+// Why: setTaskPlanDates folded into editTask set start / finish (commands-map.md).
 const planDatesCommand = (taskUid: number, start: string, finish: string): Record<string, unknown> => ({
   type: 'editTask',
   taskUid,

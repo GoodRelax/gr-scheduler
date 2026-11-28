@@ -38,7 +38,7 @@ export function jan(dayOfMonth: number, hhmm: string): string {
 }
 
 // Spec: AT-160, AT-161, AT-162
-// Why: beta keeps the order of working times by array place (RN-061); the first argument is kept for the callers.
+// Why: beta keeps the order of working times by array place; the first argument is kept for the callers.
 /** @purity pure */
 export function span(_ordinal: number, from: string, to: string): WorkingTime {
   return { fromTime: `${from}:00`, toTime: `${to}:00` }

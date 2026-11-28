@@ -1,4 +1,4 @@
-// CR-777 spec-only tests: the AnnotationAnchor value of CM-46 / CM-50, the rewrite on CM-7 / CM-53, and the merge mapping.
+// CR-777 spec-only tests: the AnnotationAnchor value of CM-46 / setCommentBoxAnchor, the rewrite on CM-7 / CM-53, and the merge mapping.
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -46,7 +46,7 @@ const base = (): Document => documentWith([commentRow({ id: OTHER_COMMENT_ID })]
 const create = (anchor: Anchor, document: Document = base()) =>
   editDocument(document, { type: 'createCommentBox', commentBoxId: COMMENT_ID, leaderTarget: anchor } as unknown as DocumentCommand, LIMITS, 'row')
 
-// Why: CM-50 setCommentBoxAnchor is folded into editCommentBox set.leaderTarget (JDG-3267).
+// Why: setCommentBoxAnchor is folded into editCommentBox set.leaderTarget (JDG-3267).
 const reanchor = (anchor: Anchor, document: Document = base()) =>
   editDocument(document, { type: 'editCommentBox', commentBoxId: OTHER_COMMENT_ID, set: { leaderTarget: anchor } } as unknown as DocumentCommand, LIMITS, 'row')
 

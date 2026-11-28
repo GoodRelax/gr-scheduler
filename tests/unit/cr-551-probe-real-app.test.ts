@@ -126,7 +126,7 @@ const SEEDS = [
   { name: 'Zeta, the task whose name ends the picture', start: '2026-06-15', finish: '2026-07-03' },
 ]
 
-// Why: the beta keeps the mark flag among the schedule canvas elements (RN-052); the others stay as the template has them.
+// Why: the beta keeps the mark flag among the schedule canvas elements; the others stay as the template has them.
 const WITHOUT_THE_MARK = {
   scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
 }

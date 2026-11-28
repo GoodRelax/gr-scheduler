@@ -173,7 +173,7 @@ const MOVED_BOX_FINISH = april(2).slice(0, 10)
 const MOVED_BOX_RIGHT = '2026-04-03T00:00'
 
 describe(`SQ-9 after the target moved -- ${FR_019_SHOWN_DATE}`, () => {
-  // Why: CM-11 setTaskPlanDates is folded into editTask set.start / set.finish (JDG-3267).
+  // Why: setTaskPlanDates is folded into editTask set.start / set.finish (JDG-3267).
   const movedTask = (point: SnapPoint): Document =>
     accepted(run(withTip(toTask(SECOND_BAR_UID, 'planBar', point)), {
       type: 'editTask',
@@ -198,7 +198,7 @@ describe(`SQ-9 after the target moved -- ${FR_019_SHOWN_DATE}`, () => {
   })
 
   it('a highlight box right point reads 0:00 of the day after its new finish day', () => {
-    // Why: CM-54 setHighlightBoxRange is folded into editHighlightBox set (JDG-3267).
+    // Why: setHighlightBoxRange is folded into editHighlightBox set (JDG-3267).
     const moved = accepted(run(withTip(toBox('rightMiddle')), {
       type: 'editHighlightBox',
       highlightBoxId: HIGHLIGHT_ID,

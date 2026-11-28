@@ -43,7 +43,7 @@ const AM_19_RETURNS_ANALYSIS = '正確な遅延の解析（信用できない値
 const AM_19_POINTS_AT_25 = '`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである'
 
 // Spec: T-107
-// Why: the beta names (renames.tsv RN-223..RN-303, cr851-contract-renames.tsv, agent-api-provisional-names.md PN-4).
+// Why: the beta names (renames.tsv cr851-contract-renames.tsv, agent-api-provisional-names.md PN-4).
 const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], string])[] = [
   ['AM-1', 'agentApiVersionUtc', [], 'string'],
   ['AM-2', 'schemaVersionUtc', [], 'string'],

@@ -1,4 +1,4 @@
-// CR-723 spec-only contract: a change of a table's view is one command (CM-92) and one undo step (UN-20), and deleting a task or a resource takes its checked-row value (CD-1, CD-5, TV-2).
+// CR-723 spec-only contract: a change of a table's view is one command (setTableView) and one undo step (UN-20), and deleting a task or a resource takes its checked-row value (CD-1, CD-5, TV-2).
 
 import { describe, expect, it } from 'vitest'
 

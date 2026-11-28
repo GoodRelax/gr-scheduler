@@ -97,7 +97,7 @@ function seeded(): Document {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  // Why: the alpha scrollDate is the beta fixed scrollPosition, its top at the first task group (RN-074, RN-077).
+  // Why: the alpha scrollDate is the beta fixed scrollPosition, its top at the first task group.
   const topEdgeTaskGroupId = made.scheduleData.taskGroups?.[0]?.id ?? ''
   const scrollPosition = { type: 'fixed', leftEdgeDay: '2027-03-29', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: 0 } as const
   return { ...made, documentSettings: { ...made.documentSettings, scrollPosition } } as Document

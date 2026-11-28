@@ -1,4 +1,4 @@
-// DFC-568: GR-14 splits by box kind; highlight boxes write CM-54 per T-246, comment boxes CM-50 with CM-51 in one bundle.
+// DFC-568: GR-14 splits by box kind; highlight boxes write setHighlightBoxRange per T-246, comment boxes setCommentBoxAnchor with setCommentBoxBodyOffsetPx in one bundle.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -66,7 +66,7 @@ const HIGHLIGHT_CM_54 =
 const HIGHLIGHT_COLUMNS =
   '`IMPS-1533` —— ハイライトボックスの位置と大きさを持つ列は囲む範囲の 4 列（`_assets/fig-erd-detail.md` の `AT-117` 〜 `AT-120`）だけであり、4 列を書く命令は 表 T-108 に `CM-54` 1 つしか無い。'
 const COMMENT_PARTS = '`GRS` は、コメントボックスに、本体・引出し線・線先を持たせること。'
-// Why: CR-559 rewrote the comment box clauses; CR-773 (JDG-2400): the body and the leader write CM-51 alone, the anchor writes CM-50 and CM-51 as one bundle.
+// Why: CR-559 rewrote the comment box clauses; CR-773 (JDG-2400): the body and the leader write setCommentBoxBodyOffsetPx alone, the anchor writes setCommentBoxAnchor and setCommentBoxBodyOffsetPx as one bundle.
 const COMMENT_BODY_MOVES_ALONE =
   '本体（本文の箱の全体）か引出し線（線から左右へ `_assets/tbl-settings.md` の 表 T-206 の `S-291`）を掴んで引いたとき、`GRS` は、本文の箱だけを引いた量だけ動かし、線先の日とタスクグループを今のままにすること。'
 const COMMENT_BODY_WRITES_CM_51 =
@@ -162,13 +162,13 @@ const FR_019_WIDTH =
   '`GRS` は、ハイライトボックスの横を日の列で囲み、箱の左端を `start` の日の列の左端、右端を `finish` の日の列の右端として描くこと。`GRS` は、`start` ＝ `finish` の箱を 1 日の幅で描くこと。'
 const FR_019_ZERO_WIDTH = '⚠️ **幅 0 で描くと、本体（表 T-023d の `GR-14`）を掴む所が消える**'
 
-// Why: CM-54 is folded into CM-110 editHighlightBox, CM-50 and CM-51 into CM-109 editCommentBox (JDG-3267, RN-152);
+// Why: setHighlightBoxRange is folded into CM-110 editHighlightBox, setCommentBoxAnchor and setCommentBoxBodyOffsetPx into CM-109 editCommentBox (JDG-3267);
 // the beta rows are the ones quoted.
 const CM_54_ROW = '| CM-110 | `HighlightBox` | `editHighlightBox` |'
 const CM_50_ROW = '| CM-109 | `CommentBox` | `editCommentBox` |'
 const CM_51_ROW = '| CM-109 | `CommentBox` | `editCommentBox` |'
 
-// Why: the beta carriers of CM-54, CM-50 and CM-51 write these keys (editHighlightBox, editCommentBox; RN-136, RN-137, RN-152).
+// Why: the beta carriers of setHighlightBoxRange, setCommentBoxAnchor and setCommentBoxBodyOffsetPx write these keys (editHighlightBox, editCommentBox).
 const CM_54_COLUMNS = ['firstDay', 'lastDay', 'firstTaskGroupId', 'lastTaskGroupId'] as const
 const CM_50_COLUMNS = ['leaderTarget'] as const
 const CM_51_COLUMNS = ['bodyOffsetPx'] as const
@@ -596,7 +596,7 @@ describe('DFC-568 premises: the clauses and the fixture still read this way', ()
     expect(DOCUMENT_COMMANDS).toContain(CM_54_ROW)
     expect(DOCUMENT_COMMANDS).toContain(CM_50_ROW)
     expect(DOCUMENT_COMMANDS).toContain(CM_51_ROW)
-    // Why: the beta columns (RN-036, RN-087 and the LeaderTarget fold, CR-851): the highlight box holds days and the
+    // Why: the beta columns (and the LeaderTarget fold, CR-851): the highlight box holds days and the
     // first / last task group, the comment tip holds dateTime and taskGroupId in LeaderTarget.
     for (const [row, column] of [['AT-117', 'firstDay'], ['AT-118', 'lastDay'], ['AT-119', 'firstTaskGroupId'], ['AT-120', 'lastTaskGroupId'], ['AT-113', 'dateTime'], ['AT-114', 'taskGroupId'], ['AT-115', 'bodyOffsetPx']]) {
       expect(ERD_DETAIL).toMatch(new RegExp(`\\| ${row} \\| \`\\w+\` \\| \`${column}\` \\|`))
@@ -1082,7 +1082,7 @@ function moveAnchor(
   return { before, after: storedOf(built.loop, 'commentBoxes', COMMENT_ID), body }
 }
 
-// Spec: T-023d, CM-50, CM-51
+// Spec: T-023d, CM-109
 function expectBundleKeepsTheBox(
   built: Stage,
   moved: { before: Record<string, unknown>; after: Record<string, unknown>; body: ScreenRect },

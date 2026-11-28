@@ -117,7 +117,7 @@ type Loose = Record<string, unknown>
 const stageOf = (wish: TaskWish, baseline: BaselineWish | null, over: Readonly<Record<string, unknown>> = {}): Stage => {
   const base = scheduleOf({ tasks: [wish.task], taskShape: wish.shapeKind as never }) as unknown as Loose
   const tasks = (base['tasks'] ?? []) as readonly Loose[]
-  // Why: the alpha taskVisuals row moved under tasks[].grs.style (RN-094); its milestoneGlyph is milestoneShape (RN-059), absent when null.
+  // Why: the alpha taskVisuals row moved under tasks[].grs.style; its milestoneGlyph is milestoneShape, absent when null.
   const withGlyph = (one: Loose): Loose => {
     if (wish.milestoneGlyph == null) return one
     const grs = (one['grs'] ?? {}) as Loose
@@ -131,8 +131,8 @@ const stageOf = (wish: TaskWish, baseline: BaselineWish | null, over: Readonly<R
       : { baselineTasks: [{ uid: 1, start: baseline.start, finish: baseline.finish, milestone: baseline.milestone ?? false }] }),
   } as unknown as ScheduleData
   const groupId = (((base['taskGroups'] ?? []) as readonly Loose[])[0]?.['id'] ?? '') as string
-  // Why: the alpha scrollDate day(1) with the top at the first task group is the beta fixed scrollPosition (RN-074, RN-077);
-  // stackDirection down is taskPlacementDirection topToBottom (RN-107), isBaselineVisible the canvas element (RN-046).
+  // Why: the alpha scrollDate day(1) with the top at the first task group is the beta fixed scrollPosition;
+  // stackDirection down is taskPlacementDirection topToBottom, isBaselineVisible the canvas element.
   const settings = {
     ...SETTINGS_DEFAULTS,
     dayWidthPx: 8 * DAY_WIDTH_AT_ZOOM_ONE,
@@ -311,7 +311,7 @@ describe('CR-860 -- the clauses these cases quote still stand', () => {
     expect(rowText('T-221', 'LF-7')).toContain(LF_7_HEAD)
     expect(rowText('T-221', 'LF-10')).toContain(LF_10_CENTER)
     const at101 = ERD_DETAIL.split(/\r?\n/).find((line) => line.startsWith('| AT-101 |')) ?? ''
-    // Why: TaskVisual.milestoneGlyph is TaskStyle.milestoneShape in beta (RN-059).
+    // Why: TaskVisual.milestoneGlyph is TaskStyle.milestoneShape in beta.
     expect(at101, 'AT-101 is milestoneShape').toContain('`milestoneShape`')
     expect(at101).toContain(AT_101_DEFAULT)
     expect(rowText('T-023d', 'GR-27')).toContain(GR_27_AREA)

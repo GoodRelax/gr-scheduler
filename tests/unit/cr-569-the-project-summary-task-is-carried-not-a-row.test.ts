@@ -158,7 +158,7 @@ function taskBlocks(text: string): readonly string[] {
   return blocksNamed(tasks, 'Task')
 }
 
-// Why: the alpha carryElements (CR-851 RN-018): a whole MSPDI list element GRS did not make an entity of is held in
+// Why: the alpha carryElements (CR-851): a whole MSPDI list element GRS did not make an entity of is held in
 // scheduleData.passthroughTasks / passthroughAssignments as its mspdiElement; a task's other unknown children sit in
 // its grs.passthrough, a repeating name as a list (MAPPING.md R9).
 type Mspdi = Readonly<Record<string, unknown>>
@@ -227,7 +227,7 @@ describe('CR-569 -- MR-4 on an MS Project file built in the test', () => {
   it(NOT_A_TASK, () => {
     expect((document.scheduleData.tasks ?? []).map((each) => each.uid).sort((a, b) => a - b)).toEqual([1, 2, 3, 4])
     expect((document.scheduleData.taskGroups ?? []).some((each) => each.representativeTaskUid === 0)).toBe(false)
-    // Why: a beta Task names its group itself (RN-092): no task 0 means no task 0 on a task group.
+    // Why: a beta Task names its group itself: no task 0 means no task 0 on a task group.
     expect((document.scheduleData.tasks ?? []).some((each) => each.uid === 0 && each.grs.taskGroupId !== undefined)).toBe(false)
   })
 

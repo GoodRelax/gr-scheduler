@@ -43,7 +43,7 @@ const NOT_RENAMED = new Set([
   'CM-46.commentBoxId',
   'CM-52.highlightBoxId',
   'CM-39.workingDayTypes',
-  // Why: CM-51's dx / dy and the AnnotationAnchor shape are gone in beta: CM-51 is folded into editCommentBox
+  // Why: setCommentBoxBodyOffsetPx's dx / dy and the AnnotationAnchor shape are gone in beta: setCommentBoxBodyOffsetPx is folded into editCommentBox
   // set.bodyOffsetPx (JDG-3267) and the anchor is the stored leaderTarget itself (ET-22), so no exception is left there.
 ])
 

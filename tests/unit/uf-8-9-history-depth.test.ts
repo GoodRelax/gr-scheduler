@@ -84,7 +84,7 @@ const UN_16_COMMANDS: readonly ExcludedCommand[] = specTable('T-108')
     requirement: ownersOf(row).filter((owner) => UN_16_REQUIREMENTS.includes(owner)).join(', '),
   }))
 
-// Why: CM-9 setTaskName folded into CM-105 editTask (studies/76-grs-json-beta-shape/commands-map.md).
+// Why: setTaskName folded into CM-105 editTask (studies/76-grs-json-beta-shape/commands-map.md).
 const CM_9 = bare(rowOf('T-108', 'CM-105').by['確定名'] ?? '')
 
 const TEMPLATE_PATH = join(
@@ -200,9 +200,9 @@ function writeNames(one: Bench, nth: number): void {
 
 // Why: each value differs from the bundled document's own, so a command
 // that changed nothing could not hide behind table T-027 for a different reason.
-// Why: CM-67 (the width) and CM-91 (its fix, WF-1) folded into CM-111 editDocumentSettings, so one payload sets both.
+// Why: setTaskGroupPanelWidthPx (the width) and setTaskGroupPanelWidthFixed (its fix, WF-1) folded into CM-111 editDocumentSettings, so one payload sets both.
 const PAYLOAD: Readonly<Record<string, DocumentCommand>> = {
-  // Spec: CM-91, WF-1
+  // Spec: CM-111, WF-1
   editDocumentSettings: { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 200, isTaskGroupPanelWidthFixed: true } } as unknown as DocumentCommand,
   pinTaskGroup: { type: 'pinTaskGroup', taskGroupId: FIRST_GROUP_ID },
   unpinTaskGroup: { type: 'unpinTaskGroup', taskGroupId: FIRST_GROUP_ID },
@@ -317,10 +317,10 @@ describe('FR-031 / 表 T-027 -- 対象と対象外を、同じ書き込みの経
     expect(one.depth()).toBe(1)
   })
 
-  // Why: CR-690 -- UN-16 also names the width's fix (table T-368), which CM-91 writes.
+  // Why: CR-690 -- UN-16 also names the width's fix (table T-368), which setTaskGroupPanelWidthFixed writes.
   it('UN-16 names one requirement, and table T-108 gives it the width and its fix', () => {
     expect(UN_16_REQUIREMENTS.sort()).toEqual(['FR-052'])
-    // Why: CM-67 and CM-91 folded into CM-111 editDocumentSettings (commands-map.md).
+    // Why: setTaskGroupPanelWidthPx and setTaskGroupPanelWidthFixed folded into CM-111 editDocumentSettings (commands-map.md).
     expect(UN_16_COMMANDS.map((oneCell) => oneCell.commandRow)).toEqual(['CM-111'])
   })
 

@@ -77,7 +77,7 @@ const SHORT = 'ab'
 const LONG = 'a name that is far too long to stand inside a narrow bar'
 const WIDE_ACTUAL = { actualStart: day(2), actualFinish: day(26), percentComplete: 60 }
 const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5), percentComplete: 20 }
-// Why: isProgressMarkerVisible is scheduleCanvasElements.isProgressStatusMarkVisible in beta (RN-052).
+// Why: isProgressMarkerVisible is scheduleCanvasElements.isProgressStatusMarkVisible in beta.
 const NO_MARKER = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 
 // Spec: S-63

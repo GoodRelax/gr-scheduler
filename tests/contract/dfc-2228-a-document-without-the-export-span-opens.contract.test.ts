@@ -17,7 +17,7 @@ const TEMPLATE_TEXT = readFileSync(
   'utf8',
 )
 const KNOWN_VERSION = (JSON.parse(TEMPLATE_TEXT) as Loose)['schemaVersionUtc'] as string
-// Why: the beta holds the export span as documentSettings.fitDayRange (RN-037, RN-038, RN-048); its two ends are its days.
+// Why: the beta holds the export span as documentSettings.fitDayRange; its two ends are its days.
 const SPAN_KEY = 'fitDayRange'
 const SPAN_ENDS = ['firstDay', 'lastDay'] as const
 

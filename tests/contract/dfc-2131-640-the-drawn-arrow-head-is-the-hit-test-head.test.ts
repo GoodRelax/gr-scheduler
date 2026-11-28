@@ -14,7 +14,7 @@ const LINKED = [
     name: 'second',
     start: day(10),
     finish: day(14),
-    // Why: beta predecessorLinks (RN-023, RN-058) write no null and no empty passthrough.
+    // Why: beta predecessorLinks write no null and no empty passthrough.
     predecessorLinks: [{ predecessorUid: PREDECESSOR, type: 1 }],
   }),
 ]

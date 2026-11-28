@@ -89,31 +89,8 @@ const T_107 = [
   { row: 'AM-17', name: 'watchChanges', isProperty: false },
 ] as const
 
-/**
- * The rows of table T-107 whose work has no entry to hand to yet, per the head
- * comment of `agent-api-members.ts`. FR-028 is what makes each one answer with
- * a value rather than throwing, so a walk of these is a walk of that MUST NOT.
- *
- * ⭐ AM-12 REMOVED (2026-09-05). It was here on the claim that DocumentCodec's
- * public entry (PI-20) published no `exportMspdi` seam. That claim was
- * re-measured on the shipping build and is false: `document-codec.ts:68`
- * publishes `mspdiFromDocument`, the Agent API and the person-driven road both
- * answer with the same 650,004-byte MSPDI text for the same document, and
- * `agent-api-members.ts` now wires AM-12 to it. The other five still have
- * nowhere to hand their work (AM-14 and AM-15: the seam does not reach this
- * component; AM-8, AM-9, AM-10: this component's own face has no way to carry
- * what the call takes) and are unchanged. See AM-12's own describe block below
- * for the claim that replaces this one.
- *
- * ⚠️ AM-14 AND AM-15 ARE WIRED IN `src/` SINCE 2026-09-07 (台帳 DFC-356), and
- * they are still on this roster for a reason that is now the BENCH's rather
- * than the component's: `wiring` below hands neither IF-6 nor IF-8, which is
- * the environment a loop touching no picture runs in, and both members answer
- * `notImplemented` for it. ⭐ So this walk still walks FR-028's MUST NOT -- an
- * absent seam is answered with a value -- and the two rows are exercised
- * against a REAL seam by the shipped-build probe instead.
- */
-// ⭐ AM-30 readSchema (CR-799): the relay answers it itself, so the page's surface has no such member (AG-12 (4)).
+// Why: AM-30 readSchema is answered by the relay itself, so the page's surface has no such
+// member (AG-12).
 const SURFACE_LACKS: readonly string[] = ['AM-30']
 const PROPERTY = 'プロパティ'
 const AM_25_RETURNS = '語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。'
@@ -152,7 +129,6 @@ const templateGroups = templateSchedule['taskGroups'] as readonly Loose[]
 
 const FIRST_UID = 101
 const SECOND_UID = 102
-/** A uid no task carries, for AM-16's `notFound`. */
 const ABSENT_UID = 999_999
 
 const FIRST_START = '2026-04-01T00:00:00'
@@ -371,10 +347,8 @@ function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
         }
       },
     },
-    // ⚠️ IF-6 AND IF-8 ARE PRESENT AND ABSENT (台帳 DFC-356). `AgentApiWiring`
-    // requires both fields and lets either be `undefined`, which is the shape a
-    // loop that touches no picture runs in; this bench is one of those, so
-    // AM-14 and AM-15 answer `notImplemented`.
+    // Why: AgentApiWiring requires IF-6 and IF-8 but allows undefined, the shape of a loop that
+    // touches no picture, so AM-14 and AM-15 answer notImplemented.
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
@@ -470,7 +444,7 @@ afterEach(() => {
 })
 
 const RENAME = { type: 'editProject', set: { title: 'a new document name' } } as const
-// Why: CM-1 refuses an empty document name (FR-035), which makes it the second half of an
+// Why: setProjectTitle refuses an empty document name (FR-035), which makes it the second half of an
 // AG-3 bundle that must be dropped whole.
 const BAD_RENAME = { type: 'editProject', set: { title: '' } } as const
 // Why: UN-13 keeps the theme in the presentation group, so FR-063 does not move the
@@ -896,7 +870,7 @@ describe('IF-7 -- every current value arrives over the seam (LY-5 of table T-060
         commands: [
           {
             type: 'editDocumentSettings',
-            // Why: the bound is drawn px and CM-67 writes a stored width, which FR-039 scales on the way in.
+            // Why: the bound is drawn px and setTaskGroupPanelWidthPx writes a stored width, which FR-039 scales on the way in.
             set: {
               taskGroupPanelWidthPx:
                 SETTINGS_LIMITS.taskGroupAreaWidthWithoutPanels / displayRatioOf(one.document.documentSettings ?? {}),
@@ -1359,12 +1333,8 @@ describe('FR-028 -- accepted or refused, always as a value', () => {
     for (const answer of answers) expect(isThenable(answer)).toBe(false)
   })
 
-  // ⭐ AND THE THREE THAT DO WAIT SETTLE RATHER THAN REJECT, which is the half of
-  // FR-028 that survives the widening: a rejected promise is an exception the
-  // caller has to catch, and AG-8 asks for the failure as a VALUE.
-  // ⚠️ AM-8 JOINED THEM ON 2026-09-07 (台帳 DFC-357) -- see the note above -- and it
-  // is judged on `isAccepted`: AG-9a's shape for a write is `WriteOutcome`, whose verdict key
-  // CR-769 spelled `isAccepted` like `ExportOutcome`'s.
+  // Why: a rejected promise is an exception the caller must catch, and AG-8 asks for the failure
+  // as a value; AM-8 is judged on isAccepted, the verdict key of WriteOutcome.
   it('AM-8, AM-14 and AM-15 answer a promise that SETTLES, never one that rejects', async () => {
     const one = bench()
     await expect(one.api.importDocument({ text: '{}' })).resolves.toHaveProperty('isAccepted')

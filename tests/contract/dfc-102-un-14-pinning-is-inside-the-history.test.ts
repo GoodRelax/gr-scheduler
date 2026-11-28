@@ -200,7 +200,7 @@ const pin = (taskGroupId: string): DocumentCommand =>
 const unpin = (taskGroupId: string): DocumentCommand =>
   ({ type: commandKindOf('CM-69'), taskGroupId }) as unknown as DocumentCommand
 
-// Why: the unrelated edit (CM-105 editTask set name; the alpha CM-9 setTaskName is folded into it) writes into
+// Why: the unrelated edit (CM-105 editTask set name; the alpha setTaskName is folded into it) writes into
 // the schedule-data group only, so it cannot move S-126 -- every post-undo assertion is the history's alone.
 const rename = (name: string): DocumentCommand =>
   ({ type: commandKindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name } }) as unknown as DocumentCommand
@@ -294,7 +294,7 @@ describe('FR-031 / 表 T-027 UN-14 -- an undo takes a pin back', () => {
   })
 
   it('⛔ the pin outlives the undo of a LATER edit, and the next undo takes it back', () => {
-    // Why: the step CM-9 pushed carries the document as it stood before that
+    // Why: the step setTaskName pushed carries the document as it stood before that
     // rename, and it was already pinned, so this undo hands the pin back.
     const one = bench()
     mustWrite(one, [pin(FIRST_GROUP_ID)], 'CM-68')

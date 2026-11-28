@@ -252,12 +252,12 @@ describe('premise -- HEAD_FOLD_EVERY_TASK_GROUP (HR-2) folds 段 0 itself', () =
     expect(drawnTaskGroups(built)).toEqual(['Alpha', 'Beta', 'Gamma', 'Zeta'])
   })
 
-  // Why: retired by JDG-3664 (CR-851): S-418 and CM-86 are gone (the root holds no fold); head-button cases are root-press tests.
+  // Why: retired by JDG-3664 (CR-851): S-418 and setLevelZeroTreeState are gone (the root holds no fold); head-button cases are root-press tests.
 })
 
 // Spec: HF-17, HF-16, S-418
 describe('HF-17 (MUST) -- adding a task group at 段 0 opens the fold by exactly one level', () => {
-  // Why: retired by JDG-3664 (CR-851): S-418 and CM-86 are gone (the root holds no fold); head-button cases are root-press tests.
+  // Why: retired by JDG-3664 (CR-851): S-418 and setLevelZeroTreeState are gone (the root holds no fold); head-button cases are root-press tests.
 
   it('⛔⛔ MUST NOT: Beta and Gamma stay folded away -- only 段 0 opened, not everything (not HF-10’s shape)', () => {
     // Why: HF-12 also folded Alpha by its own treeState, which HF-17 leaves alone,
@@ -276,7 +276,7 @@ describe('HF-17 (MUST) -- adding a task group at 段 0 opens the fold by exactly
     expect(after).not.toContain('Gamma')
   })
 
-  // Why: retired by JDG-3664 (CR-851): S-418 and CM-86 are gone (the root holds no fold); head-button cases are root-press tests.
+  // Why: retired by JDG-3664 (CR-851): S-418 and setLevelZeroTreeState are gone (the root holds no fold); head-button cases are root-press tests.
 
-  // Why: retired by JDG-3664 (CR-851): S-418 and CM-86 are gone (the root holds no fold); head-button cases are root-press tests.
+  // Why: retired by JDG-3664 (CR-851): S-418 and setLevelZeroTreeState are gone (the root holds no fold); head-button cases are root-press tests.
 })

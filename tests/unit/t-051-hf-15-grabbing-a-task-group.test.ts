@@ -155,7 +155,7 @@ function documentWith(part: Fixture = {}): Document {
       project,
       calendars: structuredClone(template.scheduleData.calendars),
       tasks: rows.map((one, at) => task(at + 1, one.id)),
-      // Why: a folded task group keeps its fold on its children in beta (MAPPING RN-106: the task group stays
+      // Why: a folded task group keeps its fold on its children in beta (MAPPING: the task group stays
       // automatic and each child is hiddenUntilZoomIn).
       taskGroups: rows.map((one) => ({
         id: one.id,

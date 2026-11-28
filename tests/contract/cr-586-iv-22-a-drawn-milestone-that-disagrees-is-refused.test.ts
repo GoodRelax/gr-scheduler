@@ -96,7 +96,7 @@ interface Picked {
   readonly index: number
 }
 
-// Why: beta keeps a task's shape in tasks[].grs.style (RN-008): milestoneShape for a milestone, taskShape otherwise.
+// Why: beta keeps a task's shape in tasks[].grs.style: milestoneShape for a milestone, taskShape otherwise.
 function visualShaped(json: Json, wantMilestone: boolean): Picked {
   const tasks = json['scheduleData']['tasks'] as Json[]
   const index = tasks.findIndex(
@@ -386,7 +386,7 @@ describe('the GRS JSON open path refuses IV-22 and a bandless task group color (
   it(`${CV_9_REFUSED} -- a task group colored with the bandless name is refused before OP-3 and the document is kept`, async () => {
     expect(rowOf(specTable('T-017b'), 'CV-9').cells.join(' ')).toContain(CV_9_REFUSED)
     const json = templateJson()
-    // Why: beta keeps a task group color as style.color, a palette color as { type: palette, name } (RN-021, MAPPING R7).
+    // Why: beta keeps a task group color as style.color, a palette color as { type: palette, name } (MAPPING R7).
     const heldColor = (json['scheduleData']['taskGroups'][0]['style']?.['color'] ?? null) as Json | null
     json['scheduleData']['taskGroups'][0]['style'] = { color: { type: 'palette', name: BLACK } }
     const { one, chooserShown } = await open(json)

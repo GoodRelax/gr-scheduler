@@ -623,7 +623,7 @@ describe('ZE-5 -- the end message', () => {
 })
 
 const nextStep = (scale: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + 1]!
-// Why: the S-234 steps are ratios now (RN-025); the display scale message names the step as a percent.
+// Why: the S-234 steps are ratios now; the display scale message names the step as a percent.
 const percentOf = (ratio: number): number => Math.round(ratio * 100)
 
 describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale message', () => {

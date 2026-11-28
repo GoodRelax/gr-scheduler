@@ -276,7 +276,7 @@ const KEYED_CASES: readonly OutsideCase[] = [
     before: [],
   },
   // Why: the alpha fit command that carried its zoom and place folded into editDocumentSettings
-  // (commands-map: fitScheduleToScreen CM-71 -> set dayWidthPx, verticalZoom ratio, scrollPosition).
+  // (commands-map: fitScheduleToScreen -> set dayWidthPx, verticalZoom ratio, scrollPosition).
   {
     undoRow: 'UN-8',
     commandRow: 'CM-111',
@@ -300,7 +300,7 @@ const KEYED_CASES: readonly OutsideCase[] = [
     before: [],
   },
   // Why: CR-572 took the dual cursor (S-65) and the properties panel width out of the document,
-  // so table T-027 no longer has a row for the dual cursor and CM-67 writes the task group panel width alone.
+  // so table T-027 no longer has a row for the dual cursor and setTaskGroupPanelWidthPx writes the task group panel width alone.
   {
     undoRow: 'UN-16',
     commandRow: 'CM-111',

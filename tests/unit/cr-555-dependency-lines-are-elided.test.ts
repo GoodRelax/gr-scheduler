@@ -41,7 +41,7 @@ const LIGHT = (id: string): string => cellOf('T-236', id, '明るいテーマ')
 const DARK = (id: string): string => cellOf('T-236', id, '暗いテーマ')
 
 // Spec: FR-039, T-252
-// Why: beta S-234 is displayScaleRatio, the ratio itself (RN-025), so it multiplies S-236 as it is.
+// Why: beta S-234 is displayScaleRatio, the ratio itself, so it multiplies S-236 as it is.
 const ratioAt = (displayScaleRatio: number): number => T206('S-236') * displayScaleRatio
 
 const R = ratioAt(1)

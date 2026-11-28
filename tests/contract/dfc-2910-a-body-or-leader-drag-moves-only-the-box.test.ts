@@ -1,4 +1,4 @@
-// DFC-2910 spec-only cases: pulling a comment box body or its leader line moves only the box (CM-51, new offset = offset at press + amount pulled) and leaves the tip columns alone; pulling the tip moves only the tip (table T-023d closing GR-14 paragraph, S-291).
+// DFC-2910 spec-only cases: pulling a comment box body or its leader line moves only the box (setCommentBoxBodyOffsetPx, new offset = offset at press + amount pulled) and leaves the tip columns alone; pulling the tip moves only the tip (table T-023d closing GR-14 paragraph, S-291).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

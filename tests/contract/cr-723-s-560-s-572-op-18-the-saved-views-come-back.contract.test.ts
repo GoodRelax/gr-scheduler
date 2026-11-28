@@ -1,4 +1,4 @@
-// CR-723 spec-only contract: the three tables' views survive save and open (S-560 to S-572, OP-18), fall back to the default, drop what points nowhere, and stay out of MSPDI.
+// CR-723 spec-only contract: the three tables' views survive save and open (T-372, OP-18), fall back to the default, drop what points nowhere, and stay out of MSPDI.
 
 import { describe, expect, it } from 'vitest'
 
@@ -120,7 +120,7 @@ describe('OP-18 -- a uid that points at nothing and a column that is in no table
   // Why: the beta column names are one enum for the three tables (T-372), so a column that is in no table cannot be written;
   // a column of another table stands for it, and the report's diagnosisReason for the Visibility column (SQ-10), which has no beta name.
   const NOWHERE = 'assignedTaskNames' as const
-  // Why: S-562 / S-563 -- the Visibility column (SQ-10) takes no column filter and no sort, so a held one is dropped on read.
+  // Why: the Visibility column (SQ-10) of a T-372 window takes no column filter and no sort, so a held one is dropped on read.
   const VISIBILITY_COLUMN = 'diagnosisReason' as const
 
   // Why: the frozen beta schema enumerates each window's columns, so a column of another table makes the whole

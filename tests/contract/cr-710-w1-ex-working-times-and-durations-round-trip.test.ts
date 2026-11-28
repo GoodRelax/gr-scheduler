@@ -159,7 +159,7 @@ describe('AT-158 / AT-159: WorkingTimes are read onto the weekday and the except
     expect(pairsOf(friday?.workingTimes ?? [])).toEqual(NIGHT)
   })
 
-  // Why: beta has no ordinal (RN-061; the order is the array's); the alpha reading is kept and names the missing column.
+  // Why: beta has no ordinal (the order is the array's); the alpha reading is kept and names the missing column.
   // Why: a beta WorkingTime holds no ordinal; the order of the spans is the array order, which rises with the start (AT-158).
   it('gives the spans of one day distinct places that rise with the order', () => {
     const starts = (calendar?.weekDays?.find((one) => one.dayType === 3)?.workingTimes ?? []).map((one) => String(one.fromTime))

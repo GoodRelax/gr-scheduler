@@ -26,7 +26,7 @@ const UF_16_ONLY_UNIT = '例外日の日付の時刻を揃えるのは本ユニ�
 
 // Why: the beta home of each of the five alpha look columns, the value an alpha null there is read as
 // (tools/grs-json-converter/MAPPING.md), and the T-058 row of the CommentBoxStyle property that holds it (beta folds
-// the five columns into stroke AT-148, fill AT-150 and font.color AT-152; AT-149 is retired, AT-151 is Paint.opacityPercent).
+// the five columns into stroke AT-148, fill AT-150 and font.color AT-152; the alpha width column is retired for AT-104, AT-151 is Paint.opacityPercent).
 const FIVE_LOOK_FIELDS = [
   ['style.stroke.color', { type: 'theme' }, 'AT-148'],
   ['style.stroke.widthPx', 1, 'AT-148'],

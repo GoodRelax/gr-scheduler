@@ -244,7 +244,7 @@ const checkedCommands = (rows: readonly FixRow[]): readonly Loose[] =>
 
 const choose = (row: KeyedRow, choice: Choice) => ({ key: row.key, checked: true, choice: choice.key, date: null })
 
-// Why: FA-15 names two commands, CM-11 for moving the successor and CM-37 for deleting the line; the choice that deletes
+// Why: FA-15 names two commands, setTaskPlanDates for moving the successor and CM-37 for deleting the line; the choice that deletes
 // the line is the one whose bundle holds the CM-37 command (deleteDependency, T-108). Its predecessor names the line.
 function deletingChoiceOf(document: Document, row: KeyedRow): { readonly choice: Choice; readonly predecessorUid: number } {
   const found: { choice: Choice; predecessorUid: number }[] = []

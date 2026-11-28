@@ -349,7 +349,7 @@ describe('CR-810 FA-25 -- one choose row per task group, the other Tasks of the 
     const choose = rows.find((one) => one.key === key)
     expect(choose?.checked).toBe(true)
     expect(choose?.chosen).toBe(choose?.choices[0]?.key)
-    // Why: the alpha setTaskParentTask is folded into editTask set parentTaskUid (RN-179).
+    // Why: the alpha setTaskParentTask is folded into editTask set parentTaskUid.
     const kinds = delayFixCommands(rows).map((one) => (one.type === 'editTask' && 'parentTaskUid' in one.set ? 'editTask set parentTaskUid' : one.type))
     expect(kinds.filter((one) => one === 'createTask')).toHaveLength(1)
     expect(kinds.filter((one) => one === 'editTask set parentTaskUid')).toHaveLength(3)

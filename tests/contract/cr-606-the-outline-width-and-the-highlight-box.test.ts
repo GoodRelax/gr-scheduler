@@ -194,7 +194,7 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
   return out
 }
 
-// Why: alpha zoomX 8, scrollDate day(1) and stackDirection down, in their beta keys (RN-103, RN-074, RN-086, RN-107).
+// Why: alpha zoomX 8, scrollDate day(1) and stackDirection down, in their beta keys.
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
   nestedOf({
     ...SETTINGS_DEFAULTS,

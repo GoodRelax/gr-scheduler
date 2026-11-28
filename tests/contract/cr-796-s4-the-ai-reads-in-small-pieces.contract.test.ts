@@ -399,7 +399,7 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
 
 const searchState = (searchPanel: Loose = {}): State => stateOf(searchedDocument(searchPanel))
 
-// Spec: AM-25, S-562, S-563, T-372
+// Spec: AM-25, T-372
 describe('AM-25 readSearchRows(word, followScreenFiltersAndSort) -- true applies the column filters and the sort of the search window; false does not', () => {
   it('no filter and no sort: true and false give the same rows in the default order (the start day)', () => {
     const reader = readerOf(searchState())

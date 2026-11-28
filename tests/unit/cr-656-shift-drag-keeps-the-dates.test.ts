@@ -211,7 +211,7 @@ const GROUP_OF_TASK: Readonly<Record<number, string>> = {
   [HALTED]: TASK_GROUP_F,
 }
 
-// Why: the alpha taskGroupMembers / taskVisuals rows are each task's grs.taskGroupId and grs.style (RN-092, RN-094);
+// Why: the alpha taskGroupMembers / taskVisuals rows are each task's grs.taskGroupId and grs.style;
 // siblingIndex is the rank among the tasks of the same parent, the alpha wbsOrder order.
 function placed(tasks: readonly Task[]): readonly Task[] {
   const ranks = new Map<unknown, number>()
@@ -386,7 +386,7 @@ function drag(
 
 const taskRef = (uid: number) => ({ kind: 'task', uid })
 
-// Why: a beta task names its task group in grs.taskGroupId (RN-092).
+// Why: a beta task names its task group in grs.taskGroupId.
 const groupOf = (document: Document, uid: number): string | undefined =>
   (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.grs.taskGroupId
 
@@ -503,7 +503,7 @@ function release(
   return { writes, selection: selectionFromInput(up, held) }
 }
 
-// Why: CM-11 setTaskPlanDates is folded into editTask set start / finish (commands-map.md, JDG-3267), so such a write
+// Why: setTaskPlanDates is folded into editTask set start / finish (commands-map.md, JDG-3267), so such a write
 // is named PLAN_DATES here; every other command is named by its beta type.
 const PLAN_DATES = 'editTask set start/finish'
 const kindsOf = (writes: readonly DocumentCommand[]): string[] =>

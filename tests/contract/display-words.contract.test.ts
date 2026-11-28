@@ -1147,7 +1147,7 @@ const THE_BOX = 'c1'
 const SCHEDULE_WITH_A_COMMENT_BOX = {
   ...SCHEDULE,
   // Why: the alpha box had no anchor and no offset (absent, MAPPING R1); its colors and size are the defaults a new box
-  // takes (CM-49: the theme color, S-624 for the font).
+  // takes (setCommentBoxLeaderShapeKind: the theme color, S-624 for the font).
   commentBoxes: [
     {
       id: THE_BOX,

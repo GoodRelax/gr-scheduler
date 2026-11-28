@@ -135,6 +135,10 @@ LISTS_OF_RETIRED = {('document-commands.json', 'retired')}
 # entity (property_items_json_to_md.py prints the same default); the two
 # MSPDI custom-field frames carry Task columns.
 COLUMN_ENTITY_DEFAULT = 'Task'
+# CR-851: the two frames carry the slope columns of Task.grs; the manuscript
+# writes the bare name (tools/generate_mspdi_custom_fields.py, EX-6 alias rule),
+# so the value resolves only under this path and nowhere else.
+COLUMN_PATH_OF_FILE = {'mspdi-custom-fields.json': 'grs.'}
 # A Task's drawing columns live on its TaskStyle (CR-851: Task.grs.style, which
 # replaced the TaskVisual row keyed `taskUid`), and the property panel shows
 # them as the task's own.
@@ -383,8 +387,9 @@ def _structured(defs, rel, name, doc, path, key, value, kind, families):
                    'ok' if target else 'unresolved')
     if kind == 'column':
         entity = _entity_at(doc, path)
-        ok = value in defs.columns.get(entity, ())
-        return Ref(rel, path, key, '%s.%s' % (entity, value), 'column',
+        column = COLUMN_PATH_OF_FILE.get(name, '') + value
+        ok = column in defs.columns.get(entity, ())
+        return Ref(rel, path, key, '%s.%s' % (entity, column), 'column',
                    SOURCE_DIR + '/erd.json' if ok else None,
                    'ok' if ok else 'unresolved')
     if kind in ('node', 'node?'):

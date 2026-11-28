@@ -50,7 +50,7 @@ const task = (over: Partial<Task> & { readonly uid: number }): Task =>
     ...over,
   }) as unknown as Task
 
-// Why: beta keeps a task's task group and look on the task (grs.taskGroupId, grs.style; RN-092, RN-094).
+// Why: beta keeps a task's task group and look on the task (grs.taskGroupId, grs.style).
 const TASKS = (rows: readonly string[]): readonly Task[] => [
   task({ uid: TIMED_UID, start: PLAN_START, finish: '2026-04-10T17:00:00', grs: { style: blankTaskStyle(false), taskGroupId: rows[0]! } }),
   task({

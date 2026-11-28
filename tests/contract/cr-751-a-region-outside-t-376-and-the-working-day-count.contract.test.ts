@@ -48,7 +48,7 @@ function offsetMinutesOf(cell: string): number {
 // Why: beta stores the offset "+09:00" itself (JDG-3644), so the bare offset is no longer outside.
 const OUTSIDE = ['Mars/Base', 'Asia/Tokyo', 'UTC', '', 'utc+09:00', ' UTC+09:00', 'UTC+9:00', 'UTC+09:00 dst']
 
-// Why: the beta document holds an offset where alpha held a T-376 key (RN-122: the UTC prefix is dropped); a daylight key
+// Why: the beta document holds an offset where alpha held a T-376 key (: the UTC prefix is dropped); a daylight key
 // as the base is written with its daylight name type, which the base does not take (only a display clock names one).
 const DAYLIGHT_SUFFIX = ' DST'
 const offsetOfKey = (key: string): string => key.replace(/^UTC/, '').replace(new RegExp(`${DAYLIGHT_SUFFIX}$`), '')

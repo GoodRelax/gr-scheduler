@@ -62,9 +62,9 @@ function documentOf(): Document {
 const DOCUMENT = documentOf()
 const FIRST_TASK_GROUP = DOCUMENT.scheduleData.taskGroups?.[0]?.id ?? ''
 
-// Why: beta folds setZoom (CM-65), setScrollPosition (CM-66) and fitScheduleToScreen (CM-71) into
-// editDocumentSettings (RN-191, RN-161, RN-131): zoomX is dayWidthPx at 1x times the zoom (RN-103), zoomY is
-// verticalZoom.ratio (RN-104), the scroll keys are scrollPosition (RN-074 .. RN-077).
+// Why: beta folds setZoom, setScrollPosition and fitScheduleToScreen into
+// editDocumentSettings: zoomX is dayWidthPx at 1x times the zoom, zoomY is
+// verticalZoom.ratio, the scroll keys are scrollPosition.
 const SCROLL_POSITION = {
   type: 'fixed',
   leftEdgeDay: '2026-03-02',
@@ -74,19 +74,19 @@ const SCROLL_POSITION = {
 } as const
 const ZOOMED = { dayWidthPx: 2 * SETTINGS_CONSTANTS.pxPerDayAt1x, verticalZoom: { ratio: 2 } }
 
-// Spec: CM-65, UN-8
+// Spec: CM-111, UN-8
 const ZOOM = { type: 'editDocumentSettings', set: ZOOMED } as unknown as DocumentCommand
-// Spec: CM-66, UN-8
+// Spec: CM-111, UN-8
 const SCROLL = { type: 'editDocumentSettings', set: { scrollPosition: SCROLL_POSITION } } as unknown as DocumentCommand
-// Spec: CM-71, UN-8
+// Spec: CM-111, UN-8
 const FIT = {
   type: 'editDocumentSettings',
   set: { ...ZOOMED, scrollPosition: SCROLL_POSITION },
 } as unknown as DocumentCommand
 
 // Why: not UN-8, each one a write a widened exemption might admit: the view group, UN-7, the document name.
-// Beta folds CM-64 setThemeMonochrome and CM-58 setVisibilitySetting into editDocumentSettings (RN-187, RN-190) and
-// CM-1 setProjectTitle into editProject (RN-158).
+// Beta folds setThemeMonochrome and setVisibilitySetting into editDocumentSettings and
+// setProjectTitle into editProject.
 const NOT_UN_8: readonly (readonly [string, DocumentCommand])[] = [
   // Spec: UN-13
   ['CM-64 (UN-13, the view group)', { type: 'editDocumentSettings', set: { isThemeMonochrome: true } } as unknown as DocumentCommand],

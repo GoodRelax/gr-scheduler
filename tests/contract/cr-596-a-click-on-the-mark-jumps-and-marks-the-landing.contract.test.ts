@@ -70,10 +70,10 @@ const colorOf = (id: string, column: string): string => cellOf('T-236', id, colu
 const LIGHT = (id: string): string => colorOf(id, '明るいテーマ')
 const DARK = (id: string): string => colorOf(id, '暗いテーマ')
 
-// Why: beta folds CM-65 setZoom and CM-66 setScrollPosition into editDocumentSettings (RN-191, RN-161), and writes a
-// task group's show state with setTaskGroupShowMode (RN-099, RN-176); level zero has no show state (RN-057, JDG-3664).
+// Why: beta folds setZoom and setScrollPosition into editDocumentSettings, and writes a
+// task group's show state with setTaskGroupShowMode; level zero has no show state (JDG-3664).
 // The cases read each beta write as the alpha parts it carries (partsOf), so they keep their zoom / scroll / tree
-// reading. The scroll part is named with the alpha keys (RN-074 .. RN-077), percent as a fraction.
+// reading. The scroll part is named with the alpha keys, percent as a fraction.
 const SET_ZOOM = 'zoom part of editDocumentSettings'
 const SET_SCROLL = 'scroll part of editDocumentSettings'
 const SET_TREE_STATE = 'setTaskGroupShowMode'
@@ -209,7 +209,7 @@ const T_280_OTHERS = '表に無い出来事は `landingMarkDisplayStateMachine` 
 const T_280_HIDDEN_FIRST = '`landingMarkDisplayStateMachine.hidden` —— 初期。'
 // Why: CR-767 drew the state diagrams from the manuscript (fig-sm-<machine>.svg), so the T-328
 // transition hidden --taskGroupRevealAsked--> expanded is read from the manuscript itself.
-// Why: JDG-3736 named the machine of beta's showMode (RN-099) showModeStateMachine; table T-328 draws it so.
+// Why: JDG-3736 named the machine of beta's showMode showModeStateMachine; table T-328 draws it so.
 const T_328_FIGURE = '[![showModeStateMachine](fig-sm-showModeStateMachine.svg)](fig-sm-showModeStateMachine.svg)'
 type TreeBranch = { readonly to?: string }
 const TREE_MACHINE = (
@@ -326,8 +326,8 @@ type ViewerArgument = Parameters<typeof svgFromSchedule>[7]
 type TreeState = 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
 type ShowMode = 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
 
-// Why: the scenes seed alpha tree states; beta writes the showMode the converter gives each (RN-105, RN-106, RN-109,
-// RN-120): hidden stays hidden, a collapsed parent makes its child hiddenUntilZoomIn, an expanded or
+// Why: the scenes seed alpha tree states; beta writes the showMode the converter gives each:
+// hidden stays hidden, a collapsed parent makes its child hiddenUntilZoomIn, an expanded or
 // temporarilyExpanded parent makes it shown, everything else is automatic.
 const showModeOf = (
   own: TreeState | undefined,
@@ -354,7 +354,7 @@ const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unkno
   return out
 }
 
-// Why: alpha's scrollDate (with fractions 0 and the first task group on top) is beta's fixed scrollPosition (RN-074 ..).
+// Why: alpha's scrollDate (with fractions 0 and the first task group on top) is beta's fixed scrollPosition.
 const scrolledTo = (day: string, taskGroupId: string): Loose => ({
   scrollPosition: {
     type: 'fixed',
@@ -416,7 +416,7 @@ const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400
 const HOME = iso(-7)
 const FAR = 400
 
-// Why: the beta shape: an absent value is no key (JDG-3309), links are predecessorLinks with type (RN-023, RN-058).
+// Why: the beta shape: an absent value is no key (JDG-3309), links are predecessorLinks with type.
 const taskOf = (uid: number, start: number, days: number, links: readonly number[] = []): Loose => ({
   uid,
   name: `t${uid}`,
@@ -446,7 +446,7 @@ interface Scene {
   readonly raw: { readonly layout: unknown; readonly regions: unknown; readonly geometry: unknown }
 }
 
-// Why: the beta shape (RN-070 scheduleData, RN-006 the task group on the task, RN-008 its style, RN-063 the parent).
+// Why: the beta shape (scheduleData the task group on the task its style the parent).
 const scheduleOf = (spec: SceneSpec): Schedule => {
   const { calendarUid: _calendarUid, statusDate: _statusDate, title: _title, ...project } = structuredClone(
     TEMPLATE.scheduleData.project,
@@ -488,7 +488,7 @@ const landed = (predecessorUid: number, successorUid: number, landedTaskUid: num
 })
 
 const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = emptySelection(), landing: LandingState = HIDDEN): Scene => {
-  // Why: alpha's scrollDate HOME and zoomX 1 are a fixed scrollPosition and dayWidthPx at the 1x day width (RN-103).
+  // Why: alpha's scrollDate HOME and zoomX 1 are a fixed scrollPosition and dayWidthPx at the 1x day width.
   // Alpha named no task group on top (the top of the drawn tree); beta's fixed position names one, the first
   // shallowest task group that is not hidden.
   const top = spec.groups.find(([, parentId, treeState]) => parentId === null && treeState !== 'hidden')?.[0] ?? ''
@@ -1364,7 +1364,7 @@ describe(`(c) EL-16 / SL-8 -- the end outlines: ${EL_16_ENDS}`, () => {
   })
 
   it(`${S_447_PX}: at display scale 200 and zoomX 2 the added S-447 stays S-447 px`, () => {
-    // Why: display scale 200 / zoomX 2 are displayScaleRatio 2 (RN-025) and dayWidthPx at 2 times the 1x day width.
+    // Why: display scale 200 / zoomX 2 are displayScaleRatio 2 and dayWidthPx at 2 times the 1x day width.
     const scene = bothSeen(LINE_1_2, HIDDEN, { displayScaleRatio: 2, dayWidthPx: 2 * SETTINGS_CONSTANTS.pxPerDayAt1x })
     const svg = svgOf(scene)
     const outlines = outlinesOf(svg)
@@ -1544,7 +1544,7 @@ interface ShellTaskGroup {
   readonly treeState?: TreeState
 }
 
-// Why: the beta shape: links are predecessorLinks with type (RN-023, RN-058), an absent value is no key (JDG-3309).
+// Why: the beta shape: links are predecessorLinks with type, an absent value is no key (JDG-3309).
 const shellTask = (uid: number, start: string, finish: string, links: readonly number[] = []): Loose => ({
   uid,
   siblingIndex: uid - 1,
@@ -1556,8 +1556,8 @@ const shellTask = (uid: number, start: string, finish: string, links: readonly n
   ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
-// Why: the beta shape (RN-070 scheduleData, RN-006, RN-008, RN-063); scroll and zoom are scrollPosition, dayWidthPx
-// at the 1x day width and verticalZoom.ratio (RN-074 .., RN-103, RN-104); level zero has no show state (RN-057).
+// Why: the beta shape (scheduleData); scroll and zoom are scrollPosition, dayWidthPx
+// at the 1x day width and verticalZoom.ratio; level zero has no show state.
 const shellDocument = (rows: readonly ShellTaskGroup[], tasks: readonly (readonly [Loose, string])[]): Document => {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   const stateOf = (id: string | null): TreeState | undefined => rows.find((one) => one.id === id)?.treeState
@@ -1685,7 +1685,7 @@ const clickAt = (shell: Shell, at: Pt, clickCount = 1, button: PointerInput['but
 // Spec: EL-16
 const isLandingShown = (shell: Shell): boolean => emphasizedLines(shell.svg(), 'light', displayScaleOf(shell)).length > 0
 
-// Why: beta's displayScaleRatio is the ratio itself (RN-025); the case counts the display scale in percent.
+// Why: beta's displayScaleRatio is the ratio itself; the case counts the display scale in percent.
 const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings?.displayScaleRatio ?? 1) * 100
 
 const emptyPlace = (shell: Shell): Pt => {
@@ -1693,7 +1693,7 @@ const emptyPlace = (shell: Shell): Pt => {
   return { x: area.x + area.width - 30, y: area.y + area.height - 30 }
 }
 
-// Why: the cases name the scroll by its alpha keys; beta holds them in scrollPosition (RN-074 .. RN-077).
+// Why: the cases name the scroll by its alpha keys; beta holds them in scrollPosition.
 const settingOf = (shell: Shell, key: string): unknown => {
   const settings = shell.loop.document().documentSettings as unknown as Loose
   const position = alphaScrollOf((settings['scrollPosition'] ?? {}) as Loose)
@@ -1788,7 +1788,7 @@ describe(`(e) the shell -- EL-21 / UN-14 / UN-8: ${EL_21_ONE_STEP}; ${EL_21_SEND
     clickAt(shell, shellMark(shell))
     const states = treeStatesOf(shell)
     // Why: beta's T-328 reveal: alpha's collapsed B is C's hiddenUntilZoomIn, so C becomes shown and A and B, automatic,
-    // stay; alpha's untouched auto is beta's automatic (RN-105).
+    // stay; alpha's untouched auto is beta's automatic.
     expect([states[TASK_GROUP_A], states[TASK_GROUP_B], states[TASK_GROUP_C]], EL_21_OPEN).toEqual(['automatic', 'automatic', 'shown'])
     expect(states[TASK_GROUP_Z], 'no other task group is touched').toBe('automatic')
     expect(shell.loop.current()!.layout.placements.some((one) => one.taskUid === 2), EL_21_SEND).toBe(true)

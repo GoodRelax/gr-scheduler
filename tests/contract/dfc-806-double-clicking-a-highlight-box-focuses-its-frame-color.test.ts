@@ -91,7 +91,7 @@ const strokeColorOf = (strokeColor: string | null): Record<string, unknown> =>
 
 function documentOf(strokeColor: string | null): Record<string, any> {
   const canvas = (TEMPLATE.documentSettings as Record<string, any>)['scheduleCanvasElements'] as Record<string, unknown>
-  // Why: isProgressMarkerVisible is scheduleCanvasElements.isProgressStatusMarkVisible in beta (RN-052).
+  // Why: isProgressMarkerVisible is scheduleCanvasElements.isProgressStatusMarkVisible in beta.
   const document = taskGroupDocument(TASK_GROUPS, { scheduleCanvasElements: { ...canvas, isProgressStatusMarkVisible: false } }, {
     highlightBoxes: [
       {
@@ -104,7 +104,7 @@ function documentOf(strokeColor: string | null): Record<string, any> {
     ],
     commentBoxes: [COMMENT],
   })
-  // Why: a beta task names its group in grs.taskGroupId (taskGroupMembers removed, RN-092).
+  // Why: a beta task names its group in grs.taskGroupId (taskGroupMembers removed).
   document.scheduleData.tasks = TASKED_TASK_GROUPS.map((one, index) =>
     taskOf(index + 1, {
       name: `Task${index + 1}`,

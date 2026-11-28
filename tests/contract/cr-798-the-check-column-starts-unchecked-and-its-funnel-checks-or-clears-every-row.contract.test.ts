@@ -1,4 +1,4 @@
-// CR-798 / CR-800 spec-only contract: every row of the three tables starts unchecked (TV-2, TV-9, TV-13, S-561, S-565, S-569, S-570), the Schedule Filter draws only the checked rows (TV-1, TV-2, TV-13), the eye is off only while nothing is checked and works with every row checked (TV-5), the check column holds a heading box and no funnel (SV-7, SQ-10, DT-8, RQ-1), the box checks the listed rows and then clears every row (SQ-10), the check column keeps no column filter (S-562) and a jump to an undrawn task checks its row (SJ-0).
+// CR-798 / CR-800 spec-only contract: every row of the three tables starts unchecked (TV-2, TV-9, TV-13, T-372), the Schedule Filter draws only the checked rows (TV-1, TV-2, TV-13), the eye is off only while nothing is checked and works with every row checked (TV-5), the check column holds a heading box and no funnel (SV-7, SQ-10, DT-8, RQ-1), the box checks the listed rows and then clears every row (SQ-10), the check column keeps no column filter (T-372) and a jump to an undrawn task checks its row (SJ-0).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -107,7 +107,7 @@ describe('CR-798 the manuscript these cases are driven by', () => {
   })
 
   it('S-561 / S-565 / S-569 / S-570 name the saved keys and their defaults', () => {
-    // Why: S-561 / S-565 / S-569 / S-570 are retired (CR-851): S-635 / S-636 / S-637 name the windows, T-372 the
+    // Why: the alpha check rows of T-203 are retired (CR-851): S-635 / S-636 / S-637 name the windows, T-372 the
     // check fields; a beta row prints no default (absent checks nothing), as the cr-723 verdict drives the new rows.
     const row = (id: string): string => SETTINGS_BOOK.split('\n').find((line) => line.startsWith(`| ${id} |`)) ?? ''
     const field = (shape: string, key: string): string =>

@@ -98,7 +98,7 @@ export function documentText(settingsPart: Loose = {}, scheduleData: unknown = s
   return JSON.stringify({ ...base, scheduleData, documentSettings: { ...settings, ...settingsPart } })
 }
 
-// Spec: S-560, S-561, S-562, S-563, S-564, S-565, S-566, S-567, S-568, S-569, S-570, S-571, S-572
+// Spec: T-372
 export const KEYS_OF: Readonly<Record<VisibilityTable, readonly string[]>> = {
   searchWindow: ['checkedTaskUids', 'columnFilters', 'columnSort', 'isScheduleFilteredByChecks'],
   delayDiagnosisReportWindow: ['checkedTaskUids', 'columnFilters', 'columnSort', 'isScheduleFilteredByChecks'],
@@ -204,7 +204,7 @@ export function tableViewsIn(saved: Loose): Record<string, Loose> {
 }
 
 // Spec: CM-112
-// Why: the beta carrier of CM-92's whole-view write (JDG-3267): editTableWindow sets every value the view holds and clears every list or sort it leaves empty.
+// Why: the beta carrier of setTableView's whole-view write (JDG-3267): editTableWindow sets every value the view holds and clears every list or sort it leaves empty.
 export function setTableView(table: VisibilityTable, one: TableView): DocumentCommand {
   const set = windowText(table, one)
   const lists = isTaskTable(table) ? ['checkedTaskUids', 'columnFilters', 'columnSort'] : ['checkedResourceUids', 'columnFilters', 'columnSort']

@@ -152,7 +152,7 @@ interface Reader {
 
 const CHANGE_WATCHERS = emptyChangeWatchers()
 const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
-// Why: beta stamp keys (RN-072, RN-079; fileSavedAt is not stored, JDG-3712; a person is {type: user}, JDG-3700).
+// Why: beta stamp keys (fileSavedAt is not stored, JDG-3712; a person is {type: user}, JDG-3700).
 const STAMP = {
   scheduleDataUpdatedAt: '2026-11-27T10:00:00Z',
   documentUpdatedAt: '2026-11-27T10:00:00Z',

@@ -90,7 +90,7 @@ const floorDayAfter = (start: string): string => {
 afterEach(restoreAnimationFrames)
 
 // Spec: S-63
-// Why: the beta keeps the mark flag among the schedule canvas elements (RN-052); the others stay as the template has them.
+// Why: the beta keeps the mark flag among the schedule canvas elements; the others stay as the template has them.
 const built = (): Stage =>
   stage(
     benchDocument({

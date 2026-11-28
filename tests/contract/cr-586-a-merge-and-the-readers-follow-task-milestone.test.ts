@@ -84,7 +84,7 @@ const paletteColorOf = (spelling: string | undefined): Json => ({
   name: BETA_PALETTE_NAME[spelling ?? ''] ?? spelling,
 })
 
-// Why: beta keeps the shape in taskShape (a non-milestone) or milestoneShape (a milestone), RN-080 / RN-059.
+// Why: beta keeps the shape in taskShape (a non-milestone) or milestoneShape (a milestone).
 const SHAPE_KEYS = ['taskShape', 'milestoneShape'] as const
 const withoutShape = (style: TaskStyle | undefined): Omit<TaskStyle, 'taskShape' | 'milestoneShape'> | undefined => {
   if (style === undefined) return undefined
@@ -207,7 +207,7 @@ function premiseNd2Separator(): void {
 }
 
 // Why: the alpha shapeKind of the scene; beta writes 'milestone' as a milestoneShape, a bar as a taskShape, null as the
-// blank style of the task's own kind (RN-080, RN-112).
+// blank style of the task's own kind.
 type SceneShape = 'milestone' | 'rectangle' | null
 
 const styleOf = (shape: SceneShape, milestone: boolean): TaskStyle => {

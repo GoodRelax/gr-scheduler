@@ -274,7 +274,7 @@ describe(`FO-14 -- ${FR_156_LIST}`, () => {
     // Why: the startup document shows its schedule data zone (S-574 absent or sameAsScheduleData), so the base field holds it.
     const view = (TEMPLATE.documentSettings as Loose)['viewTimeZone'] as Loose | undefined
     const offset = String(view?.['type'] === 'fixed' ? view['utcOffset'] : ((TEMPLATE.scheduleData as Loose)['scheduleDataTimeZone'] as Loose)['utcOffset'])
-    // Why: the beta offset drops the UTC prefix (RN-122); the T-376 key still prints it.
+    // Why: the beta offset drops the UTC prefix; the T-376 key still prints it.
     const base = `UTC${offset}`
     const [head, place] = timeZoneLinesOf(base, language)
     expect(zoneRowOfKey(base).id, 'premise: the startup base is a T-376 row').toMatch(/^ZN-\d+$/)

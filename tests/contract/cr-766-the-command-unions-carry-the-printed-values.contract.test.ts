@@ -304,7 +304,7 @@ describe('DocumentCommand is the union of the 49 commands of table T-108', () =>
   })
 })
 
-// Why: CM-76 setTaskGroupEditPermission folded into CM-107 editTaskGroup (allowedEditorGroupName); beta has no
+// Why: setTaskGroupEditPermission folded into CM-107 editTaskGroup (allowedEditorGroupName); beta has no
 // union of unimplemented commands, the row's carries cell names the property instead (CR-851).
 describe('CM-107: the table marks allowedEditorGroupName as not implemented, and a write of it is refused', () => {
   const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'

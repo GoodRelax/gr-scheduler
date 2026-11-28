@@ -180,9 +180,9 @@ const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: f
 // Why: SK-18 of table T-036 prints its key upper case, and so does this press.
 const PRESS_F: KeyInput = { kind: 'key', key: 'F', modifiers: NO_MODS }
 
-// Why: the answer FR-055 owes is read off the CM-71 write, since no row says which
+// Why: the answer FR-055 owes is read off the fitScheduleToScreen write, since no row says which
 // component holds the loop that runs table T-068 up to twice.
-// Why: beta folds CM-71 into editDocumentSettings (CR-851, JDG-3267): the fit is the one that sets the vertical zoom.
+// Why: beta folds fitScheduleToScreen into editDocumentSettings (CR-851, JDG-3267): the fit is the one that sets the vertical zoom.
 function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   const layout = layoutFromSchedule(SCHEDULE, settings, REGIONS)
   const context = {

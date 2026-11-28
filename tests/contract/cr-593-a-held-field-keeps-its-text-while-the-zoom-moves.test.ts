@@ -52,8 +52,8 @@ const BUILT_VERSION = TEMPLATE.schemaVersionUtc as string
 const A = 'cccccccc-0000-4000-8000-000000000001'
 const B = 'cccccccc-0000-4000-8000-000000000002'
 
-// Why: the beta shape (RN-070 scheduleData, RN-006 the task group on the task, RN-008 its style, JDG-3309 an absent
-// value is no key); scroll and zoomY are scrollPosition (RN-074 ..) and verticalZoom.ratio (RN-104).
+// Why: the beta shape (scheduleData the task group on the task its style, JDG-3309 an absent
+// value is no key); scroll and zoomY are scrollPosition and verticalZoom.ratio.
 function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
@@ -279,7 +279,7 @@ const HALF_TYPED: readonly (readonly [string, string])[] = [
 ]
 
 const settingsOf = (loop: FrameLoop): Record<string, unknown> => loop.document().documentSettings as unknown as Record<string, unknown>
-// Why: alpha's zoomY is beta's verticalZoom.ratio (RN-104), its four scroll keys beta's scrollPosition (RN-074 ..).
+// Why: alpha's zoomY is beta's verticalZoom.ratio, its four scroll keys beta's scrollPosition.
 const zoomYOf = (loop: FrameLoop): unknown => loop.document().documentSettings?.verticalZoom?.ratio
 const scrollOf = (loop: FrameLoop): string => JSON.stringify(settingsOf(loop)['scrollPosition'])
 
@@ -339,13 +339,13 @@ describe(`T-035 AG-9 "${AG_9_EDITING}" -- through the Agent API while a field is
     return outcome
   }
 
-  // Why: beta folds setZoom (CM-65) and setThemeMonochrome (CM-64) into editDocumentSettings (RN-191, RN-187) and
-  // setProjectTitle (CM-1) into editProject (RN-158); zoomX 1 is dayWidthPx at 1x (RN-103), zoomY 2 the ratio 2.
-  // Spec: CM-65, UN-8
+  // Why: beta folds setZoom and setThemeMonochrome into editDocumentSettings and
+  // setProjectTitle into editProject; zoomX 1 is dayWidthPx at 1x, zoomY 2 the ratio 2.
+  // Spec: CM-111, UN-8
   const ZOOM = { type: 'editDocumentSettings', set: { dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x, verticalZoom: { ratio: 2 } } }
-  // Spec: CM-64, UN-13
+  // Spec: CM-111, UN-13
   const MONOCHROME = { type: 'editDocumentSettings', set: { isThemeMonochrome: true } }
-  // Spec: CM-1, UN-13
+  // Spec: CM-104, UN-13
   const TITLE = { type: 'editProject', set: { title: 'CR-593 another title' } }
 
   it.each(HALF_TYPED)(`%s: [setZoom] is accepted and moves zoomY; "${MH_4_KEEP_INPUT}"`, (row, text) => {

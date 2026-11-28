@@ -315,7 +315,7 @@ describe('IF-9 + FR-035 -- a settled name reaches Project.title', () => {
   })
 })
 
-// Spec: FR-035, CM-1
+// Spec: FR-035, CM-104
 describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
   it('leaves the name it started with when the field is settled empty', () => {
     // Why: the whole path is asked, not one member: FR-035 forbids the result, whichever member refuses.
@@ -329,7 +329,7 @@ describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
   })
 
   it('the aggregate refuses CM-1 with an empty title, naming FR-035', () => {
-    // Why: the alpha CM-1 setProjectTitle is folded into CM-104 editProject (RN-158).
+    // Why: the alpha setProjectTitle is folded into CM-104 editProject.
     const refused = editProject(documentWithTitle(NAME_BEFORE), {
       type: 'editProject',
       set: { title: '' },
@@ -341,7 +341,7 @@ describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
   it('still accepts null, which FR-035 gives a meaning of its own', () => {
     // Why: null is a state the document may hold and only the empty string is forbidden;
     // this case holds that the two absences are not the same.
-    // Why: the beta clears a title by editProject clear '/title' (RN-158); a cleared title is absent, not null.
+    // Why: the beta clears a title by editProject clear '/title'; a cleared title is absent, not null.
     const cleared = editProject(documentWithTitle(NAME_BEFORE), {
       type: 'editProject',
       clear: ['/title'],

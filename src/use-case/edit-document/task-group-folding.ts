@@ -87,6 +87,7 @@ function ancestorsOf(taskGroupId: string | null | undefined, byId: ReadonlyMap<s
   return found
 }
 
+// Spec: T-328, HR-3
 /** @purity pure */
 function pressInputOf(taskGroups: readonly TaskGroup[], event: ShowModeEvent): PressInput {
   const byId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))

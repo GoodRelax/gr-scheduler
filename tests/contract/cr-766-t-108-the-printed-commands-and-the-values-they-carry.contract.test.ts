@@ -163,7 +163,7 @@ describe('a value that writes a document column points at that column', () => {
   })
 })
 
-// Why: CM-76 setTaskGroupEditPermission folded into CM-107 editTaskGroup (CR-851): the edit row lists the
+// Why: setTaskGroupEditPermission folded into CM-107 editTaskGroup (CR-851): the edit row lists the
 // allowedEditorGroupName column (AT-144) on its set line, and its carries cell says that property is not implemented.
 describe('CM-107 is printed with the editPermission column, and the table says it is not implemented', () => {
   const editPermission = commands.find((command) => command.id === 'CM-107')

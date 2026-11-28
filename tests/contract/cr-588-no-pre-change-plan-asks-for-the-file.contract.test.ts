@@ -74,7 +74,7 @@ const FR_015_TURNS_S_69_ON =
 const UN_18_ONE_STEP = '| UN-18 | 対象 | 重ねの取り込み（表 T-024a の `OP-9`、`FR-015`）。`GRS` は、重ねの取り込みを、取り込み 1 回ごとに 1 段とすること。'
 // Why: CR-710 names the time-of-day toggle of FR-158 in UN-7 (JDG-1975).
 const UN_7_TOGGLES_OUTSIDE = '| UN-7 | 対象外 | 表示の切り替え（各トグル。`FR-158` の「時刻を表示する」を含む） |'
-// Why: beta nests S-69 as scheduleCanvasElements.isBaselineOutlineVisible (RN-046); the table already reads so.
+// Why: beta nests S-69 as scheduleCanvasElements.isBaselineOutlineVisible; the table already reads so.
 const S_69_ROW = '| S-69 | `scheduleCanvasElements.isBaselineOutlineVisible` | 真偽 | `false` |'
 
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
@@ -184,8 +184,8 @@ const nestedDefaults = (): Record<string, unknown> => {
   return out
 }
 
-// Why: beta spells scrollDate / scrollTaskGroupId as scrollPosition (RN-074, RN-077), stackDirection 'down' as
-// taskPlacementDirection 'topToBottom' (RN-086, RN-107), and nests S-69 under scheduleCanvasElements (RN-046).
+// Why: beta spells scrollDate / scrollTaskGroupId as scrollPosition, stackDirection 'down' as
+// taskPlacementDirection 'topToBottom', and nests S-69 under scheduleCanvasElements.
 const settingsWith = (isBaselineVisible: boolean): DocumentSettings => {
   const defaults = nestedDefaults()
   return {
@@ -300,7 +300,7 @@ function pressIc4(document: Document): PressAnswer {
   for (const action of answered) {
     const writes = (action as Loose | null)?.['kind'] === 'changeDocument' ? ((action as Loose)['writes'] as unknown[][]).flat() : []
     // Why: beta writes S-69 with editDocumentSettings set { scheduleCanvasElements: { isBaselineOutlineVisible } }
-    // (RN-190: setVisibilitySetting is folded into editDocumentSettings).
+    // (: setVisibilitySetting is folded into editDocumentSettings).
     for (const write of writes as Loose[]) {
       const elements = (write['set'] as Loose | undefined)?.['scheduleCanvasElements'] as Loose | undefined
       if (elements !== undefined && S_69_KEY in elements) s69Writes.push(elements[S_69_KEY])
