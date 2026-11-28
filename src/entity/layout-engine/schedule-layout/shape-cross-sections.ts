@@ -4,6 +4,7 @@
 // @purity    pure
 
 import {
+  SETTINGS_CONSTANTS,
   verticalZoomRatioOf,
   type DocumentSettings,
   type DrawnSettings,
@@ -47,6 +48,14 @@ function reservedHeight(shapeKind: ShapeKind, settings: DrawnSettings): number {
 /** @purity pure */
 export function outlineWidthOf(stroke: Pick<Stroke, 'widthPx'> | undefined, settings: DrawnSettings): number {
   return stroke === undefined ? 0 : stroke.widthPx * displayScaleFractionOf(settings)
+}
+
+// Spec: BL-3, VG-5, S-39
+// Why: S-39 is the width of a plan outline that names none; like AT-104 it is CSS px at ratio 1 (JDG-3277), so it
+// takes the display scale alone, never the drawn planStroke (which carries S-236 too).
+/** @purity pure */
+export function unnamedOutlineWidthOf(settings: DrawnSettings): number {
+  return outlineWidthOf({ widthPx: SETTINGS_CONSTANTS.planStroke }, settings)
 }
 
 // Spec: VG-5, IMPS-1703

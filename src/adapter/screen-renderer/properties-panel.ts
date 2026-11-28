@@ -20,6 +20,7 @@ import {
   DaySpanTooWide,
   earliestPlanStartDayOf,
   isSearchWordFound,
+  isTaskGroupColor,
   lagWorkingDaysOf,
   minutesPerWorkingDayOf,
   NoWorkingDayReached,
@@ -474,6 +475,7 @@ interface BetaPlace {
   readonly isColor?: true
   readonly isClearable?: true
   readonly isOpacity?: true
+  readonly isTaskGroupColor?: true
 }
 
 type PlaceMarks = Omit<BetaPlace, 'shape' | 'column' | 'path'>
@@ -488,6 +490,7 @@ function placeAt(shape: ShapedEntity, column: string, path: readonly string[], m
 const COLOR: PlaceMarks = { isColor: true }
 const CLEARABLE_COLOR: PlaceMarks = { isColor: true, isClearable: true }
 const OPACITY: PlaceMarks = { isOpacity: true }
+const TASK_GROUP_COLOR: PlaceMarks = { ...CLEARABLE_COLOR, isTaskGroupColor: true }
 
 // Spec: T-016, T-056
 // Why: table T-016 still names the alpha columns; each panel name reads its beta place here (unlisted: same name).
@@ -504,7 +507,7 @@ const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, BetaP
   },
   TaskGroup: {
     editPermission: placeAt('TaskGroup', 'allowedEditorGroupName', ['allowedEditorGroupName']),
-    color: placeAt('TaskGroupStyle', 'color', ['style', 'color'], CLEARABLE_COLOR),
+    color: placeAt('TaskGroupStyle', 'color', ['style', 'color'], TASK_GROUP_COLOR),
   },
   CommentBox: {
     fontSizePx: placeAt('CommentBoxStyle', 'font.sizePx', ['style', 'font', 'sizePx']),
@@ -2190,7 +2193,8 @@ function colorChoicesOf(key: PropertyFieldKey): readonly string[] | null {
   if (entity === undefined) return null
   const place = betaPlaceOf(entity, key.column)
   if (place.isColor !== true) return null
-  return place.isClearable === true ? [...PALETTE_NAMES, TRANSPARENT] : PALETTE_NAMES
+  const names = place.isTaskGroupColor === true ? TASK_GROUP_PALETTE_NAMES : PALETTE_NAMES
+  return place.isClearable === true ? [...names, TRANSPARENT] : names
 }
 
 const COLOR_HOLDER_ENTITIES: Readonly<Partial<Record<PropertyFieldKey['holder'], PanelEntity>>> = {
@@ -2201,6 +2205,12 @@ const COLOR_HOLDER_ENTITIES: Readonly<Partial<Record<PropertyFieldKey['holder'],
 }
 
 const PALETTE_NAMES: readonly string[] = (COLUMN_SHAPES.Color['name']?.choices ?? []).map(String)
+
+// Spec: CV-9, AT-242
+// Why: the beta TaskGroupColor is Color less black; the entity's isTaskGroupColor holds that one list (no copy here).
+const TASK_GROUP_PALETTE_NAMES: readonly string[] = PALETTE_NAMES.filter((name) =>
+  isTaskGroupColor({ type: 'palette', name }),
+)
 
 const HEX_PAINT = /^#[0-9a-f]{6}$/
 

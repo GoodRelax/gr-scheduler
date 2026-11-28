@@ -21,6 +21,7 @@ import {
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   NOT_STORED_LABEL_SIZES,
+  unnamedOutlineWidthOf,
   type ScheduleLayout,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -588,7 +589,7 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
     if (placed !== undefined && isCulled(barBoxOf(placed), input)) continue
     const outline = chosen(visual?.stroke?.color, 'outline')
     // Why: the width the layout laid the task with (VG-5); a task it did not place draws S-39, as BL-3 does.
-    const outlineWidth = placed?.outlineWidth ?? settings.planStroke
+    const outlineWidth = placed?.outlineWidth ?? unnamedOutlineWidthOf(settings)
     const plan = paintOf(
       outline,
       chosen(visual?.fill?.color, 'fill'),
@@ -758,7 +759,7 @@ export function baselineOutlineParts(input: TaskFiguresInput, dash: readonly [nu
   const baselineParts: string[] = []
   const baselinePartsPinned: string[] = []
   const ink =
-    ` fill="none" stroke="${input.themed('S-443')}" stroke-width="${rounded(input.settings.planStroke)}"` +
+    ` fill="none" stroke="${input.themed('S-443')}" stroke-width="${rounded(unnamedOutlineWidthOf(input.settings))}"` +
     ` stroke-dasharray="${rounded(dash[0])} ${rounded(dash[1])}"`
   for (const outline of input.geometry.baselineOutlines) {
     if (isCulled(outline.box, input)) continue

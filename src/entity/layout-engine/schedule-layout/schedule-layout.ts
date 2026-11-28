@@ -90,6 +90,7 @@ export { MORE_ASSIGNEES_MARK, labeledAssigneeUidOf } from './assignee-label'
 export {
   markerDiameterOf,
   thinEndHalfHeightOf,
+  unnamedOutlineWidthOf,
   zoomYAtRectangleLabelFont,
 } from './shape-cross-sections'
 export { groupDepthLimit, groupDepthThresholdOf, keptInViewByShowMode } from './group-level-of-detail'
