@@ -274,13 +274,14 @@ describe('表 T-019 の注 -- the manuscript this file is driven by', () => {
   })
 
   it('表 T-108 still names the three commands that edit the actuals', () => {
-    expect(meaningOf('CM-13')).toContain('予実の 5 列を置く')
+    // Why: CR-851 reworded CM-13, CM-15 and CM-105 (editTask holds the name and the plan dates); the landed words are quoted.
+    expect(meaningOf('CM-13')).toContain('その状態が値を持つ実績の列を置く')
     expect(meaningOf('CM-14')).toContain('実績を置き始める')
-    expect(meaningOf('CM-15')).toContain('予実の状態を、表 T-021a の輪に沿って 1 つ進める')
+    expect(meaningOf('CM-15')).toContain('進捗の状態を、表 T-021a の輪に沿って 1 つ進める')
     // Why: the two controls must not be about the actuals; if either cell came to mention them, the
     // control cases below would stop being controls.
-    expect(meaningOf('CM-105')).toContain('名称を変える')
-    expect(meaningOf('CM-105')).toContain('予定の開始・終了を置く')
+    expect(meaningOf('CM-105')).toContain('タスクの名')
+    expect(meaningOf('CM-105')).toContain('予定の日時')
   })
 
   it('the fixture really does carry an `ActualDuration` no arithmetic on its own dates reaches', () => {

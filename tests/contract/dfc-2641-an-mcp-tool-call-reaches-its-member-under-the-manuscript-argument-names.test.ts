@@ -61,8 +61,9 @@ describe('DFC-2641 -- the specification these cases are driven by', () => {
     expect(RELAY_DESIGN).toContain(RELAY_ANSWERS_READ_SCHEMA)
   })
 
-  it('the manuscript holds the 27 members of T-107, and AM-30 is readSchema', () => {
-    expect(MEMBERS).toHaveLength(27)
+  // Why: T-107 gained AM-35 closePropertiesPanel, so the manuscript holds 28 members; each is walked row by row below.
+  it('the manuscript holds the 28 members of T-107, and AM-30 is readSchema', () => {
+    expect(MEMBERS).toHaveLength(28)
     expect(MEMBERS.find((member) => member.id === 'AM-30')?.name).toBe(RELAY_ANSWERED)
   })
 })

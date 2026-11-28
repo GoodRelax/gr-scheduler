@@ -74,7 +74,7 @@ describe('CR-631 -- the manuscript these cases are driven by', () => {
 type Resolutions = ReturnType<typeof parentTaskResolutionsOf>
 
 const resolutionsOf = (spec: SceneSpec = FAMILY): Resolutions =>
-  parentTaskResolutionsOf({ schedule: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
+  parentTaskResolutionsOf({ scheduleData: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
 
 describe('T-318 -- how a parent not written down is resolved', () => {
   it('IP-5: a task on a top task group with parentTaskUid null is a root, and asks for no candidates', () => {
@@ -86,7 +86,7 @@ describe('T-318 -- how a parent not written down is resolved', () => {
   it('IP-5: a root is not reported as VO-4, while an undecided child below still is', () => {
     const schedule = scheduleOf(FAMILY, iso(15))
     const report = diagnoseDelay(
-      { schedule } as unknown as Parameters<typeof diagnoseDelay>[0],
+      { scheduleData: schedule } as unknown as Parameters<typeof diagnoseDelay>[0],
       workingCalendarOf(schedule),
     )
     const vo4 = report.findings.filter((one) => one.row === 'VO-4').map((one) => one.uid)

@@ -440,6 +440,7 @@ function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
       applyDocumentChange(
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: state.document.documentStamp,
           commands,
           moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },

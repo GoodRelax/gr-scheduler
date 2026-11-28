@@ -283,7 +283,6 @@ const OUTSIDE = ['Asia/Tokyo', 'UTC', 'JST', 'UTC+9:00', 'UTC+09:00 dst', 'UTC+1
 
 // Spec: FR-156, T-376, S-574, S-575
 describe(`the GRS JSON schema -- ${FR_156_STANDARD_BASE}`, () => {
-  const project = (SCHEMA['$defs'] as Json)['Project']['properties']['scheduleDataTimeZone'] as Json
   const settings = SCHEMA['properties']['documentSettings']['properties'] as Json
   const defs = SCHEMA['$defs'] as Json
   const refOf = (node: Json): Json => defs[String(node['$ref']).replace('#/$defs/', '')] as Json
@@ -306,10 +305,13 @@ describe(`the GRS JSON schema -- ${FR_156_STANDARD_BASE}`, () => {
     expect(clockOffsets('daylight')).toEqual(ALL_KEYS.filter(isDaylightKey).map(offsetOfKey))
   })
 
-  it('the descriptions tell a schema-only writer: a standard-time key, no daylight saving by season, " DST" read all year', () => {
-    expect(String(project['description'])).toContain('standard-time key')
-    expect(String(project['description'])).toContain('Daylight saving is never applied by season')
-    expect(String(settings['displayTimeZones']['description'])).toContain('" DST"')
+  // Why: the frozen beta schema is the authority on these words (JDG-3807): $defs/StandardUtcOffset and the clock offset.
+  it('the descriptions tell a schema-only writer: a standard-time offset, no daylight saving by season, a clock offset read all year', () => {
+    expect(refOf(dataZone['properties']['utcOffset'])['description']).toBe('GRS uses the offset all year and never adds daylight saving time.')
+    expect(refOf(settings['viewTimeZone']['properties']['utcOffset'])['description']).toBe('GRS uses the offset all year and never adds daylight saving time.')
+    expect(settings['additionalTimeZones']['items']['properties']['utcOffset']['description']).toBe(
+      'The offset already includes any daylight saving time, and GRS uses the offset all year.',
+    )
   })
 
   it.each(STANDARD_KEYS.map((key) => [key]))('%s is valid as the schedule data zone and as the view base', (key) => {

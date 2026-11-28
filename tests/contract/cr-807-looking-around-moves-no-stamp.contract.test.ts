@@ -52,6 +52,7 @@ const cmd = (value: Record<string, unknown>): DocumentCommand => value as unknow
 function planOf(document: Document, commands: readonly DocumentCommand[], expectedStamp = document.documentStamp) {
   return planDocumentChange({
     defaultTaskGroupName: 'cr-807 default task group name',
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document,
     expectedStamp,
     commands,

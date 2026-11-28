@@ -183,6 +183,9 @@ const placedDocument = (): Document => {
   const first = held.scheduleData.taskGroups.find((one: any) => one.parentTaskGroupId === undefined && one.siblingIndex === 0)
   held.documentSettings = {
     ...held.documentSettings,
+    // Why: alpha zoomY 1 drew the template's task groups to depth 4, taller than the Task Group Area; a beta document
+    // with no depth draws depth 1 only, which fits and leaves the grip no room (fix-4 probe), so the depth is stored.
+    verticalZoom: { ratio: 1, automaticallyShownDepth: 4 },
     scrollPosition: {
       type: 'fixed',
       leftEdgeDay: String(held.scheduleData.project.startDate).slice(0, 10),

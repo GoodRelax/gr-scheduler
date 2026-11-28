@@ -43,6 +43,7 @@ const fresh = (): Held => ({ document: documentOf(), history: { done: [], undone
 function batch(held: Held, commands: readonly MoveCommand[]): ReturnType<typeof planDocumentChange> {
   return planDocumentChange({
     defaultTaskGroupName: 'Row',
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document: held.document,
     expectedStamp: held.document.documentStamp,
     commands: commands as unknown as readonly DocumentCommand[],

@@ -328,9 +328,10 @@ describe('DFC-1230 -- the manuscript these cases are driven by', () => {
     ] as const) {
       expect(flat(cell), clause).toContain(flat(clause))
     }
-    expect(S_77).toContain('`scrollDate`')
-    expect(S_78).toContain('`scrollTaskGroupId`')
-    expect(S_176).toContain('`scrollTaskGroupFraction`')
+    // Why: the alpha keys are renamed under scrollPosition in beta (RN-074, RN-077, RN-076).
+    expect(S_77).toContain('`scrollPosition.leftEdgeDay`')
+    expect(S_78).toContain('`scrollPosition.topEdgeTaskGroupId`')
+    expect(S_176).toContain('`scrollPosition.topEdgeTaskGroupOffsetPercent`')
   })
 
   it(`the startup template stores no place: ${OP_10_TEMPLATE_HAS_NO_PLACE}`, () => {

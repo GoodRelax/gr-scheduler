@@ -44,7 +44,15 @@ const DATE_TIME_COLUMNS = specTable('T-058')
   .map((one) => ({ id: one.id, entity: (one.by['エンティティ'] ?? '').replace(/`/g, '').trim(), column: (one.by['列'] ?? '').replace(/`/g, '').trim() }))
 
 // Why: the table also types its three setting keys as a date; S-77, S-518 and S-519 are the ones FR-024 names beside the columns.
-const SETTING_KEYS = ['scrollDate', 'fitSpanStart', 'fitSpanFinish']
+// In beta they are Days (JDG-3275, JDG-3705): scrollDate is scrollPosition.leftEdgeDay (RN-074), fitSpanStart / fitSpanFinish
+// are fitDayRange.firstDay / lastDay, and each points at $defs/Day (seat verdict dfc-1793 REWRITE).
+const SETTING_KEYS = [
+  ['scrollPosition', 'leftEdgeDay'],
+  ['fitDayRange', 'firstDay'],
+  ['fitDayRange', 'lastDay'],
+] as const
+const DAY_REF = '#/$defs/Day'
+const DAY_PATTERN = new RegExp((DEFINITIONS['Day'] as Loose)['pattern'] as string)
 
 const DATE_TIME_REF = '#/$defs/DateTime'
 const PATTERN = new RegExp((DEFINITIONS['DateTime'] as Loose)['pattern'] as string)
@@ -60,28 +68,32 @@ describe('Chapter 6.2 (MUST): a date-time column points at one definition that s
     expect(property?.['$ref']).toBe(DATE_TIME_REF)
   })
 
-  it.each(SETTING_KEYS)('the setting %s carries the same pattern as the definition', (key) => {
-    const property = SCHEMA['properties']['documentSettings']['properties'][key] as Loose
-    expect(property['pattern']).toBe((DEFINITIONS['DateTime'] as Loose)['pattern'])
+  it.each(SETTING_KEYS)('the setting %s.%s points at the one day definition, a date alone', (key, part) => {
+    const property = SCHEMA['properties']['documentSettings']['properties'][key]['properties'][part] as Loose
+    expect(property['$ref']).toBe(DAY_REF)
+    expect(DAY_PATTERN.test('2026-04-01')).toBe(true)
+    expect(DAY_PATTERN.test('2026-04-01T00:00:00')).toBe(false)
   })
 
-  it('the definition is a nullable string', () => {
-    expect((DEFINITIONS['DateTime'] as Loose)['type']).toEqual(['string', 'null'])
+  // Why: beta writes no null (JDG-3309); an absent date-time is a left-out key, so the definition is a plain string.
+  it('the definition is a string', () => {
+    expect((DEFINITIONS['DateTime'] as Loose)['type']).toEqual('string')
   })
 })
 
-describe('Chapter 6.2 (MUST): the pattern is the xsd:dateTime spelling, with fractional seconds and a zone allowed', () => {
-  it.each([
-    '2026-04-01T00:00:00',
-    '2026-04-01T08:30:15',
-    '2026-04-01T08:30:15.5',
-    '2026-04-01T08:30:15.123456',
-    '2026-04-01T08:30:15Z',
-    '2026-04-01T08:30:15+09:00',
-    '2026-04-01T08:30:15.25-05:00',
-  ])('%s is a date-time', (text) => {
+// Why: beta spells a date-time YYYY-MM-DDTHH:MM:SS only; a fraction of a second and a zone are not written (JDG-3261,
+// MAPPING R3), so the alpha spellings with them are no longer date-times.
+describe('Chapter 6.2 (MUST): the pattern is the xsd:dateTime spelling, to the second, with no fraction and no zone', () => {
+  it.each(['2026-04-01T00:00:00', '2026-04-01T08:30:15'])('%s is a date-time', (text) => {
     expect(PATTERN.test(text)).toBe(true)
   })
+
+  it.each(['2026-04-01T08:30:15.5', '2026-04-01T08:30:15.123456', '2026-04-01T08:30:15Z', '2026-04-01T08:30:15+09:00', '2026-04-01T08:30:15.25-05:00'])(
+    '%s is not a beta date-time (no fraction, no zone, JDG-3261)',
+    (text) => {
+      expect(PATTERN.test(text)).toBe(false)
+    },
+  )
 
   it.each(['2026-04-01', '2026/04/01', '2026-04-01 08:30:15', '2026-04-01T08:30', '08:30:15', ''])(
     '%j is not a date-time (a date alone is not written, FR-024)',

@@ -108,15 +108,18 @@ describe(`表 T-052 DR-4 -- ${DR_4_FIRST_KEY}`, () => {
     const written = JSON.parse(jsonFromDocument(templateDocument())) as Record<string, unknown>
     expect(Object.keys(written)[0]).toBe('$schema')
     expect(written['$schema']).toBe(S_540)
-    for (const key of ['schemaVersionUtc', 'documentStamp', 'changeLogEntries']) {
+    for (const key of ['schemaVersionUtc', 'documentStamp']) {
       expect(Object.keys(written), key).toContain(key)
     }
+    // Why: beta writes no empty array (JDG-3309) and changeLogEntries holds at least one entry (minItems 1).
+    expect(TEMPLATE_ROOT['changeLogEntries'], 'premise: the template holds no change log entry').toBeUndefined()
+    expect(Object.keys(written), 'changeLogEntries').not.toContain('changeLogEntries')
   })
 
-  it('DR-4 / RS-25: a document without "$schema" is refused with RS-25', () => {
+  // Why: the frozen beta schema requires only schemaVersionUtc and scheduleData (JDG-3807); the writer still writes "$schema" first (JDG-3714).
+  it('DR-4: a document without "$schema" opens', () => {
     const reading = opened(withoutKey(TEMPLATE_ROOT, '$schema'))
-    expect(reading.ok).toBe(false)
-    if (!reading.ok) expect(reading.reason).toBe('RS-25')
+    expect(reading.ok, JSON.stringify(reading.ok ? null : reading.faults)).toBe(true)
   })
 })
 
@@ -145,9 +148,11 @@ describe(`Chapter 6.2 -- ${CH_6_2_NOT_REFUSED_BY_VALUE}`, () => {
 })
 
 describe(`Chapter 6.2 -- ${CH_6_2_ROOT_ACCEPTS}`, () => {
-  it('the published root requires "$schema" and binds only its type, never a const', () => {
-    expect(PUBLISHED_SCHEMA['required']).toContain('$schema')
+  // Why: the frozen beta schema lists "$schema" as a property, typed string, with no const, and does not require it (JDG-3807).
+  it('the published root takes "$schema" as a string property, never a const, and does not require it', () => {
+    expect(PUBLISHED_SCHEMA['required']).not.toContain('$schema')
     const own = PUBLISHED_SCHEMA['properties']?.['$schema'] as Record<string, unknown> | undefined
+    expect(own, 'the root lists "$schema"').toBeDefined()
     expect(own?.['type']).toBe('string')
     expect(own !== undefined && 'const' in own).toBe(false)
   })
@@ -165,15 +170,19 @@ describe(`Chapter 6.2 -- ${CH_6_2_ID}`, () => {
 })
 
 describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
-  it('x-grsChanges is an array, and it is empty while S-541 is null', () => {
+  // Why: the ledger is written from CR-851 on (JDG-3262) while S-541 stays null; GRS does not read it, it refuses an
+  // older version as formatTooOld (spec-rows-map :648).
+  it('x-grsChanges is an array, and while S-541 is null it holds the CR-851 rows only', () => {
     expect(Array.isArray(PUBLISHED_SCHEMA['x-grsChanges'])).toBe(true)
     expect(S_541).toBe('null')
-    expect(PUBLISHED_SCHEMA['x-grsChanges']).toEqual([])
+    const rows = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
+    expect(rows.length, 'the CR-851 rows').toBeGreaterThan(0)
+    expect([...new Set(rows.map((one) => one.version))], 'every row is the CR-851 version').toEqual([KNOWN_VERSION])
   })
 
-  it(`FR-073 -- ${FR_073_NO_LEDGER_ROW_BEFORE_USE}`, () => {
+  it(`FR-073 -- the ledger source holds the same CR-851 rows while S-541 is null (JDG-3262)`, () => {
     expect(S_541).toBe('null')
-    expect(LEDGER_SOURCE['changes']).toEqual([])
+    expect(LEDGER_SOURCE['changes']).toEqual(PUBLISHED_SCHEMA['x-grsChanges'])
   })
 
   it(`Chapter 6.2 -- ${CH_6_2_NO_LEDGER_WRITTEN}`, () => {
@@ -210,11 +219,15 @@ describe(`FR-073 -- ${FR_073_NEWER_UNREADABLE}`, () => {
     else expect(reading.reason).toBe('RS-64')
   })
 
-  it('FR-073: the known version itself and one second before it are not newer', () => {
-    for (const version of [KNOWN_VERSION, secondsMoved(KNOWN_VERSION, -1)]) {
-      const reading = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: version })
-      expect(reading.ok, version).toBe(true)
-      if (reading.ok) expect(reading.formatVersion, version).not.toBe('newerThanKnown')
-    }
+  // Why: GRS reads no version older than the one it knows (JDG-3306): one second before is refused as formatTooOld
+  // (RS-91, whose notice carries the converter address S-638), never as newer.
+  it('FR-073: the known version itself opens and is not newer; one second before it is refused as too old, not as newer', () => {
+    const known = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: KNOWN_VERSION })
+    expect(known.ok, KNOWN_VERSION).toBe(true)
+    if (known.ok) expect(known.formatVersion, KNOWN_VERSION).not.toBe('newerThanKnown')
+    const before = secondsMoved(KNOWN_VERSION, -1)
+    const older = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: before })
+    expect(older.ok, before).toBe(false)
+    if (!older.ok) expect(older.reason, before).toBe('RS-91')
   })
 })

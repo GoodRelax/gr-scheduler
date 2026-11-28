@@ -340,17 +340,19 @@ interface InvariantWords {
   readonly text: { readonly ja: string; readonly en: string }
 }
 
-const IV_22_WORDS: string = (() => {
+// Why: CR-851 (JDG-3311) -- a milestone Task must hold milestoneShape and a bar must not (frozen schema Task.grs.style),
+// so the disagreeing file is a schema violation: the notice carries RS-25's words, not IV-22's.
+const RS_25_WORDS: string = (() => {
   const words = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-    invariants: InvariantWords[]
+    reasons: InvariantWords[]
   }
-  const found = words.invariants.find((one) => one.specTableRowId === 'IV-22')
-  if (found === undefined) throw new Error('premise: the dictionary holds no IV-22 entry (CR-586 E-05)')
+  const found = words.reasons.find((one) => one.specTableRowId === 'RS-25')
+  if (found === undefined) throw new Error('premise: the dictionary holds no RS-25 entry')
   return found.text.ja
 })()
 
 const refusalNoticeIn = (notices: readonly Notice[]): Notice | undefined =>
-  notices.find((one) => one.manner === 'NT-1' && one.text === IV_22_WORDS)
+  notices.find((one) => one.manner === 'NT-1' && one.text === RS_25_WORDS)
 
 // Spec: CV-9
 const CV_9_REFUSED =
@@ -371,7 +373,7 @@ describe('the GRS JSON open path refuses IV-22 and a bandless task group color (
     ['the shape says milestone and the Task says false', shapeSaysMilestone, DRAWN_MILESTONE.taskUid, true],
     ['the shape says bar and the Task says true', taskSaysMilestone, DRAWN_BAR.taskUid, false],
   ] as const)(
-    `${T_233_CLOSING} -- %s: refused before OP-3, the document is kept, an NT-1 notice carries IV-22`,
+    `${T_233_CLOSING} -- %s: refused before OP-3, the document is kept, an NT-1 notice carries RS-25`,
     async (_label, scene, taskUid, heldValue) => {
       const { one, chooserShown } = await open(scene())
       expect(chooserShown, 'OP-5: FR-023 runs before OP-3, so a refused file never reaches the chooser').toBe(false)

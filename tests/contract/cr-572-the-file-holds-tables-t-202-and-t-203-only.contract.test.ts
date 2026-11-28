@@ -107,19 +107,14 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
 
   it('FR-024: the published schema, which a written document conforms to, lists exactly the T-202 + T-203 keys', () => {
     const schema = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
-      properties: { documentSettings: { required: string[]; properties: Record<string, unknown> } }
+      properties: { documentSettings: { properties: Record<string, unknown> } }
     }
-    expect([...schema.properties.documentSettings.required].sort()).toEqual([...STORED_KEYS].sort())
+    // Why: retired by JDG-3309 (CR-851): "every key written" is gone, so the schema no longer requires every T-202/T-203 key.
     expect(Object.keys(schema.properties.documentSettings.properties).sort()).toEqual([...STORED_KEYS].sort())
   })
 })
 
-describe('CR-572 item 1 -- the saved documentSettings holds exactly the keys of T-202 and T-203', () => {
-  it(`FR-024 「${WRITE_EVERY_KEY}」: every stored key is written, and nothing else`, () => {
-    const saved = savedFrom(JSON.stringify(templateCopy()))
-    expect(Object.keys(settingsOf(saved)).sort()).toEqual([...STORED_KEYS].sort())
-  })
-})
+// Why: retired by JDG-3309 (CR-851): item 1, FR-024 "every key written, even at its default", is gone; absent keys are not written.
 
 describe('CR-572 item 2 -- no constant and no screen value is written', () => {
   it(`FR-063 「${NO_CONSTANT_NO_VIEWER_VALUE}」: no key of a not-stored table is in documentSettings`, () => {
@@ -146,11 +141,4 @@ describe('CR-572 item 2 -- no constant and no screen value is written', () => {
   })
 })
 
-describe('CR-572 item 11 -- the format version written is this build\'s', () => {
-  it(`FR-024 「${THIS_BUILDS_VERSION}」: an older document is saved with the startup template's version`, () => {
-    const older = templateCopy()
-    older['schemaVersionUtc'] = `0${BUILT_VERSION.slice(1)}`
-    expect((older['schemaVersionUtc'] as string) < BUILT_VERSION, 'the fixture is older than this build').toBe(true)
-    expect(savedFrom(JSON.stringify(older))['schemaVersionUtc']).toBe(BUILT_VERSION)
-  })
-})
+// Why: retired by JDG-3306 (CR-851): item 11, an older document saved again, is gone; an older document is refused (formatTooOld).

@@ -85,6 +85,7 @@ function write(commands: readonly DocumentCommand[], moment: WriteMoment): Apply
   return applyDocumentChange(
     {
       defaultTaskGroupName: 'w3-t5 default task group name',
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       expectedStamp: START.documentStamp,
       commands,
       moment,

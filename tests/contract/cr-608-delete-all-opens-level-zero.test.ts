@@ -110,7 +110,6 @@ interface Bench {
   press(part: string, entry: string): void
   key(key: string): void
   groups(): TaskGroup[]
-  levelZero(): unknown
   drawn(): string[]
   frame(): FrameValues | null
 }
@@ -147,7 +146,6 @@ function bench(document: Record<string, unknown>): Bench {
     },
     key: (key) => send({ kind: 'key', key, modifiers: { ...NO_MODS } }),
     groups: () => (loop.document().scheduleData.taskGroups ?? []) as TaskGroup[],
-    levelZero: () => (loop.document().documentSettings as unknown as Record<string, unknown>)['levelZeroTreeState'],
     drawn: () => (loop.current()?.layout.taskGroups ?? []).map((one) => one.taskGroupId),
     frame: () => loop.current(),
   }
@@ -166,43 +164,46 @@ const TASK_GROUPS = betaSeeds([
 
 const statesOf = (groups: readonly TaskGroup[]) => groups.map((one) => ({ id: one.id, treeState: showModeIn(one) }))
 
+// Why: beta keeps no temporary value (JDG-3663), so the one task group delete-all leaves is the Untitled top task
+// group (JDG-3315) with a show mode that draws a top task group: shown, or automatic, which depth 1 always draws (JDG-3666).
+const BETA_ONE_DRAWN = 'JDG-3315 / JDG-3663: the one Untitled top task group is drawn'
+const DRAWING_TOP_MODES = ['shown', 'automatic']
+const isTheDrawnUntitled = (one: TaskGroup | undefined): boolean =>
+  one !== undefined &&
+  one.parentTaskGroupId === undefined &&
+  one.name === TASK_GROUP_WORD &&
+  DRAWING_TOP_MODES.includes(showModeIn(one))
+
 describe(`CR-608 test 10 -- ${HF_20_OPENS}`, () => {
-  it('level zero opens, the one task group stands temporarilyExpanded and is drawn; one undo gives back the task groups and the fold', () => {
-    const built = bench(taskGroupDocument(TASK_GROUPS, { levelZeroTreeState: 'collapsed' }))
+  // Why: retired by JDG-3664 item 1 (CR-851): the root holds no show value, so level zero's fold is gone from these cases.
+  it('the one task group is the Untitled top task group and is drawn; one undo gives back the task groups', () => {
+    const built = bench(taskGroupDocument(TASK_GROUPS))
     const before = statesOf(built.groups())
-    expect(built.drawn(), 'premise: TD-1 draws no task group under a folded level zero').toEqual([])
 
     deleteEveryTaskGroup(built)
 
     // Why: beta writes no empty list (JDG-3309): no task is the absent key.
     expect(built.loop.document().scheduleData.tasks, 'premise: the answer deleted every task').toBeUndefined()
-    expect(built.levelZero(), HF_20_OPENS).toBe('auto')
     const taskGroups = built.groups()
     expect(taskGroups, 'table T-050: one task group is made').toHaveLength(1)
-    expect(taskGroups[0] === undefined ? undefined : showModeIn(taskGroups[0]), FR_032_VALUE).toBe('temporarilyExpanded')
+    expect(isTheDrawnUntitled(taskGroups[0]), BETA_ONE_DRAWN).toBe(true)
     expect(built.drawn(), 'the task group left behind can be read').toEqual([taskGroups[0]?.id])
 
     built.press(APP_HEADER, UNDO)
 
     expect(statesOf(built.groups()), HF_20_ONE_STEP).toEqual(before)
-    expect(built.levelZero(), HF_20_ONE_STEP).toBe('collapsed')
   })
 
-  it('control: with level zero open, delete-all leaves it open and still makes the one task group temporarilyExpanded', () => {
-    const built = bench(taskGroupDocument(TASK_GROUPS, { levelZeroTreeState: 'auto' }))
-    deleteEveryTaskGroup(built)
-    expect(built.levelZero()).toBe('auto')
-    expect(built.groups().map(showModeIn), FR_032_VALUE).toEqual(['temporarilyExpanded'])
-  })
+  // Why: retired by JDG-3664 item 1 (CR-851): the control "with level zero open" has no root value to hold open.
 
   it(`redo after the undo lands on the same step -- ${FR_032_ANY_ROAD}`, () => {
-    const built = bench(taskGroupDocument(TASK_GROUPS, { levelZeroTreeState: 'collapsed' }))
+    const built = bench(taskGroupDocument(TASK_GROUPS))
     deleteEveryTaskGroup(built)
     built.press(APP_HEADER, UNDO)
     expect(built.groups().length, 'premise: the undo gave the task groups back').toBe(TASK_GROUPS.length)
     built.press(APP_HEADER, REDO)
-    expect(built.groups().map(showModeIn), FR_032_VALUE).toEqual(['temporarilyExpanded'])
-    expect(built.levelZero(), HF_20_OPENS).toBe('auto')
+    expect(built.groups().map(isTheDrawnUntitled), BETA_ONE_DRAWN).toEqual([true])
+    expect(built.drawn(), BETA_ONE_DRAWN).toEqual(built.groups().map((one) => one.id))
   })
 })
 
@@ -315,12 +316,13 @@ function replaced(call: ReplacementCall, history: EditHistory<ChangeStep> = EMPT
 const EMPTY_STEP = [{ step: { document: EMPTY_OF_TASK_GROUPS, commands: ['setProjectTitle'] }, sizeBytes: 1 }] as never
 
 describe(`CR-608 test 11 -- ${FR_032_VALUE} -- ${FR_032_ANY_ROAD}`, () => {
-  it('deleting the last task group (CD-2) makes the one task group temporarilyExpanded', () => {
+  it('deleting the last task group (CD-2) makes the one Untitled top task group', () => {
     const plan = planDocumentChange({
       defaultTaskGroupName: TASK_GROUP_WORD,
+      // Why: the plan, not the command, carries the fresh id of the Untitled task group (JDG-4122).
+      newTaskGroupId: 'fresh-task-group',
       document: ONE_TASK_GROUP,
       expectedStamp: ONE_TASK_GROUP.documentStamp,
-      // Trap: beta's deleteTaskGroup carries no newTaskGroupId (T-108); the id the alpha case handed in has no carrier.
       commands: [{ type: 'deleteTaskGroup', taskGroupId: 'g1' }],
       moment: CALM,
       history: EMPTY_HISTORY,
@@ -331,17 +333,17 @@ describe(`CR-608 test 11 -- ${FR_032_VALUE} -- ${FR_032_ANY_ROAD}`, () => {
     })
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(showModeIn(theOneTaskGroup(plan.document)), FR_032_VALUE).toBe('temporarilyExpanded')
+    expect(isTheDrawnUntitled(theOneTaskGroup(plan.document)), BETA_ONE_DRAWN).toBe(true)
   })
 
   it('RD-2: a redo that lands on a document with no task group', () => {
     const document = replaced({ row: 'RD-2' }, { done: [], undone: EMPTY_STEP })
-    expect(showModeIn(theOneTaskGroup(document)), FR_032_ANY_ROAD).toBe('temporarilyExpanded')
+    expect(isTheDrawnUntitled(theOneTaskGroup(document)), FR_032_ANY_ROAD).toBe(true)
   })
 
   it('RD-1: an undo that lands on a document with no task group', () => {
     const document = replaced({ row: 'RD-1' }, { done: EMPTY_STEP, undone: [] })
-    expect(showModeIn(theOneTaskGroup(document)), FR_032_ANY_ROAD).toBe('temporarilyExpanded')
+    expect(isTheDrawnUntitled(theOneTaskGroup(document)), FR_032_ANY_ROAD).toBe(true)
   })
 
   it('RD-4: replacing the document with one that holds no task group (OP-3)', () => {
@@ -359,7 +361,7 @@ describe(`CR-608 test 11 -- ${FR_032_VALUE} -- ${FR_032_ANY_ROAD}`, () => {
         importSessionId: 'cr-608-import',
       },
     })
-    expect(showModeIn(theOneTaskGroup(document)), FR_032_ANY_ROAD).toBe('temporarilyExpanded')
+    expect(isTheDrawnUntitled(theOneTaskGroup(document)), FR_032_ANY_ROAD).toBe(true)
   })
 
   it.each(['RD-6', 'RD-7'] as const)('%s: a document brought with no task group', (row) => {
@@ -368,6 +370,6 @@ describe(`CR-608 test 11 -- ${FR_032_VALUE} -- ${FR_032_ANY_ROAD}`, () => {
         ? { row, document: EMPTY_OF_TASK_GROUPS }
         : { row, document: EMPTY_OF_TASK_GROUPS, editedBy: 'user', updatedAt: '2026-10-03T00:00:00Z' },
     )
-    expect(showModeIn(theOneTaskGroup(document)), FR_032_ANY_ROAD).toBe('temporarilyExpanded')
+    expect(isTheDrawnUntitled(theOneTaskGroup(document)), FR_032_ANY_ROAD).toBe(true)
   })
 })

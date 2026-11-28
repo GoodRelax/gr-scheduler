@@ -95,7 +95,8 @@ describe(`${says('ZO-2')} (PND-209)`, () => {
   it('T-020 ZO-2: the dummy of a Task with no actual is inside the ZO-2 group, not ZO-1', () => {
     const scene = sceneOf({
       tasks: [taskOf({ uid: 1, name: 'Solo', start: day(2), finish: day(6) })],
-      shapeKind: 'rectangle',
+      // Why: shapeKind is the beta taskShape (CR-851).
+      taskShape: 'rectangle',
     })
     const dummies = scene.taskOf(1).dummies
     expect(

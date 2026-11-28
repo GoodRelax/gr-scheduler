@@ -117,6 +117,7 @@ export function bench(start: Document): Bench {
       return applyDocumentChange(
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands,
           moment: CALM,

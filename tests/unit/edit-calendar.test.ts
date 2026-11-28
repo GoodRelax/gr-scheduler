@@ -311,6 +311,7 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     }
     const plan = planDocumentChange({
       defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       document,
       expectedStamp: document.documentStamp,
       commands: [command],
@@ -434,6 +435,7 @@ describe('FR-012 -- 暦を編集したときの完了率の数え直し (DFC-353
     const document = documentWithAPricedTask()
     const plan = planDocumentChange({
       defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       document,
       expectedStamp: document.documentStamp,
       commands: [
@@ -481,6 +483,7 @@ const documentWithADisagreeingFigure = (): Document =>
 const planOf = (document: Document, commands: readonly DocumentCommand[]) =>
   planDocumentChange({
     defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document,
     expectedStamp: document.documentStamp,
     commands,

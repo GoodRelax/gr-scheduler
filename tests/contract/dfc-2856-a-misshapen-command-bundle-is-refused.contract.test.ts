@@ -17,7 +17,8 @@ const PUBLISHED = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-published-ent
 
 // Spec: IMPS-1057
 const FR_028_NO_THROW = '`GRS` は、`Agent API` の呼び出しで例外を投げないこと。'
-const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方の形が違う（`FR-028`）"
+// Why: CR-851 reworded AV-4 (the call or the command does not fit the schema); the landed words are quoted.
+const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方・命令の形がスキーマに合わない（`FR-028`）"
 const AM_7 = '| AM-7 | 書く | `applyCommands` |'
 const PI_20_SHAPE = '`commandShapeFaults`'
 

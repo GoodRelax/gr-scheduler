@@ -138,6 +138,7 @@ const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 98
 const planOf = (document: Document, commands: readonly DocumentCommand[]): ChangePlan =>
   planDocumentChange({
     defaultTaskGroupName: DICTIONARY_ROW_WORD.text.en,
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f2',
     document,
     expectedStamp: document.documentStamp,
     commands,

@@ -311,14 +311,18 @@ describe('CR-860 -- the clauses these cases quote still stand', () => {
     expect(rowText('T-221', 'LF-7')).toContain(LF_7_HEAD)
     expect(rowText('T-221', 'LF-10')).toContain(LF_10_CENTER)
     const at101 = ERD_DETAIL.split(/\r?\n/).find((line) => line.startsWith('| AT-101 |')) ?? ''
-    expect(at101, 'AT-101 is milestoneGlyph').toContain('`milestoneGlyph`')
+    // Why: TaskVisual.milestoneGlyph is TaskStyle.milestoneShape in beta (RN-059).
+    expect(at101, 'AT-101 is milestoneShape').toContain('`milestoneShape`')
     expect(at101).toContain(AT_101_DEFAULT)
     expect(rowText('T-023d', 'GR-27')).toContain(GR_27_AREA)
     expect(rowText('T-267', 'HT-1')).toContain(HT_1_OUTSIDE)
   })
 
   it('the read values are what the cases need: the T-012 spellings, S-43 / S-44 / S-46, the star spelling', () => {
-    expect([RECTANGLE, CHEVRON, ARROW, MILESTONE]).toEqual(['rectangle', 'chevron', 'arrow', 'milestone'])
+    expect([RECTANGLE, CHEVRON, ARROW]).toEqual(['rectangle', 'chevron', 'arrow'])
+    // Why: a beta milestone holds no taskShape (AT-100 lists 4 values, for a task that is not a milestone); its mark is
+    // milestoneShape (AT-101), so SH-5 prints no value.
+    expect(MILESTONE).toBe('\u2014')
     for (const value of [S_43, S_44, S_46]) expect(Number.isFinite(value) && value > 0).toBe(true)
     expect(rowText('T-239', 'IMPS-1881')).toContain(STAR_SPELLING)
   })

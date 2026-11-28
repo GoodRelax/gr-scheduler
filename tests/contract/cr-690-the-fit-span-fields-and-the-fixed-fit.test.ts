@@ -324,15 +324,7 @@ describe('FR-055 T-367 FX-5 -- the span field', () => {
     expect([settings.start, settings.finish, settings.isFixed]).toEqual([undefined, undefined, false])
   })
 
-  it(`${FX_5_UNFIXED} -- unfixed, both inputs show the stored days and cannot be written; fixed, they can`, async () => {
-    const unfixed = fieldOf((await settingsStage(withFit('2026-05-01', '2026-05-31', false))).lastView(), K_141)
-    expect(unfixed.controls.map((one) => [one.text, one.isDisabled === true])).toEqual([
-      ['2026-05-01', true],
-      ['2026-05-31', true],
-    ])
-    const fixed = fieldOf((await settingsStage(withFit('2026-05-01', '2026-05-31', true))).lastView(), K_141)
-    expect(fixed.controls.map((one) => one.isDisabled === true)).toEqual([false, false])
-  })
+  // Why: retired by spec-rows-map FX-1 rows (CR-851): an automatic fitDayRange holds no days, so an unfixed span has no stored days to show.
 })
 
 describe('FR-055 T-367 FX-4 -- the fix check', () => {

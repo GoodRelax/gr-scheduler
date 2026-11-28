@@ -35,6 +35,7 @@ import {
 
 import { unbroken } from './spec-table'
 import { displayRatioAt } from '../fixtures/display-scale'
+import { displayScaleFractionOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 
 const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
@@ -304,8 +305,10 @@ describe('FR-016 (MUST) -- 「その倍率でのタスクグループの位置�
     expect(ZOOM_LOW).toBeGreaterThan(FLOOR_BINDS_BELOW)
     expect(ZOOM_HIGH).toBeGreaterThan(FLOOR_BINDS_BELOW)
     const ratio = displayRatioAt(LAYOUT_SETTINGS.displayScaleRatio ?? 1)
+    // Why: the default task outline is 1 px at scale 100, drawn x the display scale fraction only, with no S-236 factor
+    // (JDG-3308, JDG-3277; seat verdict dfc-377 REWRITE).
     const planDrawn = (zoomY: number): number =>
-      (settingNumber('basePlanHeight') * zoomY + settingNumber('planStroke')) * ratio
+      settingNumber('basePlanHeight') * zoomY * ratio + settingNumber('planStroke') * displayScaleFractionOf(LAYOUT_SETTINGS)
     expect(VG_2_GAP).toBeGreaterThan(0)
     for (const zoomY of [ZOOM_LOW, ZOOM_HIGH]) {
       expect(placesAt(zoomY)[0]!.height, `LF-2 at zoomY ${zoomY}`).toBeCloseTo(planDrawn(zoomY) + VG_2_GAP, 6)

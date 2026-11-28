@@ -43,7 +43,8 @@ const GR_14_SQUARE =
 const GR_14_FREE = '吸着する点が無いとき、`GRS` は、離した点そのものを自由点として持つこと'
 const LF_15_ORDER = '並びは左上・上・右上・右・右下・下・左下・左（`anchorSnapPoint` の値の順）。'
 const LF_15_FREE_Y = '縦は `anchorTaskGroupId` のタスクグループが描かれた帯'
-const AT_167_EIGHT = '線先が吸着した、対象の 8 点のどれか —— 四隅と 4 辺の中点（`LF-15`）'
+// Why: CR-851 reworded the AT-167 row (LeaderTarget.snapPoint); the landed words are quoted.
+const AT_167_EIGHT = '吸着する 8 点の 1 つ（task・highlightBox）'
 
 // Spec: T-206, S-292
 const S_292 = (() => {
@@ -201,7 +202,12 @@ describe('FR-019: deleting the target turns the tip into a free point in the sam
     expect(row).toMatchObject(FREE)
     expect(String(row['dateTime']).slice(0, 16)).toBe('2026-04-06T00:00')
     expect(row['taskGroupId']).toBe(groupOf(BAR_UID))
-    expect(row['taskGroupTopOffsetPercent']).toBe(20)
+    // Why: a beta snapped target stores no band height (ET-22), so the freed point stands where the corner was drawn:
+    // its y in the task group's band, in percent (seat verdict dfc-2911 CM-7 REWRITE, JDG-3547), not the alpha stored 20.
+    const before = stage(document)
+    const band = bandOf(before.loop, groupOf(BAR_UID))
+    const bar = boxOfTask(before.loop, BAR_UID, 'plan')
+    expect(row['taskGroupTopOffsetPercent']).toBeCloseTo(((bar.y0 - band.y) / band.height) * 100, 1)
   })
 
   it('FR-019 / CM-53: deleting the highlight box clears AT-166 and AT-167 and writes the corner instant', () => {

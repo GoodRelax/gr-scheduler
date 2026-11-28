@@ -102,6 +102,7 @@ const planOf = (
 ) =>
   planDocumentChange({
     defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document,
     expectedStamp: document.documentStamp,
     commands,
@@ -508,6 +509,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     const outcome = applyDocumentChange(
       {
         defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+        newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
         expectedStamp: document.documentStamp,
         commands: [{ type: 'editProject', set: { title: 'B' } }],
         moment: CALM,
@@ -533,6 +535,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     const outcome = applyDocumentChange(
       {
         defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+        newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
         expectedStamp: { ...document.documentStamp!, scheduleDataUpdatedAt: '2020-01-01T00:00:00Z' },
         commands: [{ type: 'editProject', set: { title: 'B' } }],
         moment: CALM,
@@ -613,6 +616,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
       applyDocumentChange(
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands: [{ type: 'editProject', set: { title } }],
           moment: CALM,

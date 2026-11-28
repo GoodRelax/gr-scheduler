@@ -701,7 +701,9 @@ describe('AM-30 readSchema notes -- the Comment boxes line', () => {
   it('the members table holds the line naming CommentBox.fontSizePx, 8 to 24 and null drawing 10', () => {
     const members = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
 
-    expect(members).toMatch(/Comment boxes\. CommentBox\.fontSizePx[^\n]*8 to 24[^\n]*null draws 10/)
+    // Why: CommentBox.fontSizePx is style.font.sizePx in beta and is required (SCH CommentBox style.font), so no null
+    // draws 10; the beta line names the set of /style/font/sizePx instead (seat verdict cr-811 REWRITE, JDG-3309).
+    expect(members).toMatch(/Comment boxes\.[^\n]*style\.font\.sizePx, 8 to 24 px[^\n]*set \/style\/font\/sizePx/)
   })
 
   it('the notes the relay answers hold the same line', async () => {
@@ -709,8 +711,8 @@ describe('AM-30 readSchema notes -- the Comment boxes line', () => {
 
     const text = JSON.stringify(await client.callTool('readSchema', { part: 'notes' }))
 
-    expect(text).toContain('CommentBox.fontSizePx')
+    expect(text).toContain('style.font.sizePx')
     expect(text).toMatch(/8 to 24/)
-    expect(text).toMatch(/null draws 10/)
+    expect(text).toMatch(/set \/style\/font\/sizePx/)
   })
 })

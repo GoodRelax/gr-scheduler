@@ -111,6 +111,7 @@ const DELIVERING: WriteMoment = { ...CALM, deliveringNotices: true }
 const planOf = (commands: readonly DocumentCommand[], moment: WriteMoment) =>
   planDocumentChange({
     defaultTaskGroupName: 'cr-593 default task group name',
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document: DOCUMENT,
     expectedStamp: DOCUMENT.documentStamp,
     commands,

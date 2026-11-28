@@ -180,12 +180,7 @@ describe('CR-862 TD-2 / TD-3 -- a pinned task group is drawn when it or an ances
 })
 
 describe('CR-862 -- what still beats the pin, and what the pin still beats', () => {
-  it.each([{}, { A: 'hidden' }, { P: 'hidden' }] as const)('TD-1: a collapsed level zero draws no task group, the pinned one included (%o)', (states) => {
-    // Why: the root holds no show mode (JDG-3664); a collapsed level zero is every top-level task group hiddenUntilZoomIn.
-    const folded: Record<string, TreeState> = { X: 'hiddenUntilZoomIn', Y: 'hiddenUntilZoomIn', ...states }
-    expect(drawnOf({ zoomY: 1, states: folded, pinned: ['P'] }), 'CR-862 TD-1 still beats the pin').toEqual([])
-  })
-
+  // Retired by JDG-3664 (CR-851): the root holds no show mode, so a collapsed level zero (TD-1) has no beta carrier (CR-862:45).
   it.each([{}, { A: 'hidden' }, { P: 'hidden' }] as const)('TD-8: the schedule filter leaves out P and everything under it, so P is not drawn (%o)', (states) => {
     const shown = [TASK_OF['Y1']!]
     expect(named(drawnOf({ zoomY: 1, states, pinned: ['P'] }, shown)), 'CR-862 decision 4: TD-8 beats the pin').not.toContain('P')

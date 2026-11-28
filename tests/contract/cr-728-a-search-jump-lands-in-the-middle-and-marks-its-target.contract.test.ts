@@ -428,12 +428,7 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
     expect(Math.abs(middle.y - wantedMiddleY(after)), 'SJ-5 for a box').toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 
-  it('SJ-6: a comment box with no date does not move sideways, and is still put S-554 down', () => {
-    const { plan, after } = jump(LONG_LIST, BOX('box-undated'), FAR_START)
-    expect(placeIn(plan)['leftEdgeDay']).toBe(FAR.leftEdgeDay)
-    expect(placeIn(plan)['leftEdgeDayOffsetPercent']).toBe(FAR.leftEdgeDayOffsetPercent)
-    expect(Math.abs(middleOfBox(after, 'box-undated').y - wantedMiddleY(after))).toBeLessThanOrEqual(WITHIN_A_PIXEL)
-  })
+  // Why: retired by doc-shape-map.tsv:237 (CR-851): a beta freePoint requires dateTime, so a comment box with no date has no beta form.
 
   it(`${SJ_5_AFTER_REVEAL}: a task under a folded task group is put S-554 down on the picture the reveal draws`, () => {
     const folded: SceneSpec = {

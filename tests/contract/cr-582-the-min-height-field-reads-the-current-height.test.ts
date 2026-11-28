@@ -151,7 +151,6 @@ function setting(id: string): number {
 }
 
 const S_53 = setting('S-53')
-const S_87 = setting('S-87')
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -159,6 +158,7 @@ const TEMPLATE = JSON.parse(
 
 const A = 'bbbbbbbb-0000-4000-8000-000000000001'
 const B = 'bbbbbbbb-0000-4000-8000-000000000002'
+const B_DEPTH = 2
 const C = 'bbbbbbbb-0000-4000-8000-000000000003'
 
 function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
@@ -312,6 +312,7 @@ interface Bench {
   view(): ScreenView
   band(taskGroupId: string): number | null
   zoomY(): number
+  shownDepth(): number | undefined
 }
 
 function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
@@ -389,6 +390,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
     view,
     band: (taskGroupId) => frame().layout.taskGroups.find((one) => one.taskGroupId === taskGroupId)?.height ?? null,
     zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
+    shownDepth: () => loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth,
   }
 }
 
@@ -664,7 +666,8 @@ describe(`T-338 MH-6 -- "${MH_6_WORD_ONLY}"`, () => {
     expect(numberAt, 'premise: the readout is drawn while B is drawn').toBeDefined()
 
     zoomUntil(built, OUT, false)
-    expect(built.zoomY(), 'premise: FR-018 took B out below the depth-2 threshold').toBeLessThan(S_87)
+    // Why: CR-851 (CR851:130, JDG-3666) -- at ratio 1 a zoom-out step lowers the shown depth; B stands at depth 2.
+    expect(built.shownDepth(), 'premise: FR-018 took B out below depth 2').toBeLessThan(B_DEPTH)
     const hidden = partWord('currentlyHidden', language)
     expect(describedField(built, MH_3).readout, MH_6_WORD_ONLY).toBe(hidden)
     const texts = drawnTexts(built, MH_3)

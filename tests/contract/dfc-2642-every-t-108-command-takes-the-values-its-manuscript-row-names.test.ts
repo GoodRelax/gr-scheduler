@@ -24,7 +24,8 @@ const T_108_COLUMN_RULES = '文書の列を書く値は、その列（表 T-058 
 const T_108_OPTIONAL_WORD = '省いてよい'
 const PI_20_SHAPE = '命令 1 つが 表 T-108 の形（種類・要る値・持てない値・値の型）に合うかを答える。'
 const PI_20_USE = '`applyCommands` が外れた束を表 T-035 の `AG-9a` の `malformedRequest` で断るのに使う（`FR-028`）'
-const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方の形が違う（`FR-028`）"
+// Why: CR-851 reworded AV-4 (the call or the command does not fit the schema); the landed words are quoted.
+const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方・命令の形がスキーマに合わない（`FR-028`）"
 const AG_3_ATOMIC = '途中で 1 つでも拒否されたら全部を元に戻し、半端に適用された文書を残さない'
 const UNIMPLEMENTED_WORD = '⚠️ まだ実装していない —— 受けても断る'
 

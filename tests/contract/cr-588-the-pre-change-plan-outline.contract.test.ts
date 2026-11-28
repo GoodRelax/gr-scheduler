@@ -17,10 +17,11 @@ import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, taskPlacement } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { DISPLAY_SCALE_STEPS, DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale'
+import { DISPLAY_SCALE_STEPS, DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 
-// Why: beta's S-234 is the ratio itself (displayScaleRatio, RN-025), and displayRatioAt takes that ratio.
-const drawnRatioAt = (ratio: number): number => displayRatioAt(ratio)
+// Why: beta's S-234 is the ratio itself (displayScaleRatio, RN-025); a line is drawn at widthPx x displayScaleRatio
+// with no S-236 factor (JDG-3277, JDG-3308: the blank style's 1 px outline is 1 px at ratio 1).
+const drawnRatioAt = (ratio: number): number => ratio
 import {
   SCREEN,
   bandOf,

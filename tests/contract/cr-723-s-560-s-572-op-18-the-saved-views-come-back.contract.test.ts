@@ -11,7 +11,6 @@ import {
   BRAVO,
   BUILT_VERSION,
   DEFAULT_VIEW,
-  KEYS_OF,
   RESOURCE_VIEW,
   SATO,
   SEARCH_VIEW,
@@ -50,25 +49,7 @@ function keysAnywhere(value: unknown, found: string[] = []): string[] {
 }
 
 describe('S-560 to S-572 / FR-024 -- every one of the 13 keys is written, at its default when nothing was set', () => {
-  it('a saved default document holds tableWindows with the three tables and exactly their keys', () => {
-    const saved = tableViewsIn(savedObjectOf(openedFrom(documentText())))
-    expect(Object.keys(saved).sort()).toEqual([...TABLES].sort())
-    for (const table of TABLES) expect(Object.keys(saved[table] ?? {}).sort(), table).toEqual([...KEYS_OF[table]])
-  })
-
-  it('every key reads its default: no eye, no checked row, no filter, no sort', () => {
-    const saved = tableViewsIn(savedObjectOf(openedFrom(documentText())))
-    for (const table of TABLES) {
-      const keys = saved[table] ?? {}
-      expect(keys['isScheduleFilteredByChecks'], table).toBe(false)
-      expect(keys['columnFilters'], table).toEqual([])
-      expect(keys['columnSort'], table).toBeNull()
-    }
-    expect(saved['searchWindow']?.['checkedTaskUids']).toEqual([])
-    expect(saved['delayDiagnosisReportWindow']?.['checkedTaskUids']).toEqual([])
-    expect(saved['resourceListWindow']?.['checkedResourceUids']).toEqual([])
-    expect(saved['resourceListWindow']?.['isUnassignedChecked']).toBe(false)
-  })
+  // Why: retired by JDG-3309 (CR-851): beta writes no key at its default and no empty list, so a default document writes no table key.
 
   it('tableViewOf reads the default view of each table from a default document', () => {
     const document = openedFrom(documentText())
@@ -142,6 +123,23 @@ describe('OP-18 -- a uid that points at nothing and a column that is in no table
   // Why: S-562 / S-563 -- the Visibility column (SQ-10) takes no column filter and no sort, so a held one is dropped on read.
   const VISIBILITY_COLUMN = 'diagnosisReason' as const
 
+  // Why: the frozen beta schema enumerates each window's columns, so a column of another table makes the whole
+  // tableWindows a schema fault; the uid cases are read from a file whose columns are the window's own.
+  const strangeUids = (): ReturnType<typeof documentFromJson> =>
+    documentFromJson(
+      documentText({
+        tableWindows: tableViewsText({
+          ...VIEWS_SAVED,
+          searchWindow: view({
+            visibility: checked({ checkedTaskUids: [ALPHA, GONE_TASK], isScheduleFilteredByChecks: true }),
+            columnFilters: [{ type: 'values', column: 'progressStatus', hiddenValues: ['finished'], isBlankHidden: false }],
+          }),
+          resourceListWindow: view({ visibility: checked({ checkedResourceUids: [SATO, GONE_RESOURCE] }) }),
+        }),
+      }),
+      BUILT_VERSION,
+    )
+
   const strange = (): ReturnType<typeof documentFromJson> =>
     documentFromJson(
       documentText({
@@ -167,7 +165,7 @@ describe('OP-18 -- a uid that points at nothing and a column that is in no table
   })
 
   const savedViews = (): Record<string, Loose> => {
-    const opened = strange()
+    const opened = strangeUids()
     if (!opened.ok) throw new Error('refused')
     return tableViewsIn(savedObjectOf(opened.document))
   }
@@ -245,12 +243,13 @@ describe('FR-024 / S-560 to S-572 -- the saved file conforms to the published sc
     const { join } = await import('node:path')
     const schema = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')) as {
       $defs: Record<string, { required?: string[]; properties?: Record<string, unknown> }>
-      properties: { documentSettings: { required: string[]; properties: Record<string, unknown> } }
+      properties: { documentSettings: { properties: Record<string, unknown> } }
     }
     expect(Object.keys(schema.$defs)).toEqual(expect.arrayContaining(['ColumnFilter', 'ColumnSort']))
     expect([...(schema.$defs['ColumnFilter']?.required ?? [])].sort()).toEqual(['column', 'type'])
     expect(Object.keys(schema.$defs['ColumnSort']?.properties ?? {}).sort()).toEqual(['column', 'direction'])
-    expect(schema.properties.documentSettings.required).toContain('tableWindows')
+    // Why: beta requires no documentSettings key (JDG-3309); the schema names tableWindows as a property.
+    expect(Object.keys(schema.properties.documentSettings.properties)).toContain('tableWindows')
   })
 
   it('a filter that still uses the screen-value date names (from, to) is not a ColumnFilter', () => {

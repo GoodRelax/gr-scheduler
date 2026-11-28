@@ -160,6 +160,8 @@ const CHECK_KEYS = ['checkedTaskUids', 'checkedResourceUids', 'isUnassignedCheck
 const fieldOf = (view: Visibility, key: string): unknown => (view as Loose)[key]
 const taskUidsOf = (view: Visibility): readonly number[] => (fieldOf(view, 'checkedTaskUids') as readonly number[] | undefined) ?? []
 const resourceUidsOf = (view: Visibility): readonly number[] => (fieldOf(view, 'checkedResourceUids') as readonly number[] | undefined) ?? []
+// Why: a beta view leaves out a false isUnassignedChecked, which reads as its schema default false (SCH ResourceTableWindow).
+const unassignedCheckedOf = (view: Visibility): unknown => fieldOf(view, 'isUnassignedChecked') ?? false
 // Why: the check columns of a view apart from the rest, as the alpha view held them in visibility.
 const checksAndRest = (view: Visibility): readonly [Loose, Loose] => {
   const checks: Loose = {}
@@ -499,7 +501,7 @@ describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
     const listed = LIST_PROBE.listed(NO_ROW_CHECKED, LIST_PROBE.narrowWord)
     expect(listed, 'premise: the word does not list the (Unassigned) row').not.toContain(UNASSIGNED)
     const stayed = derivedPress(LIST_PROBE, {}, LIST_PROBE.narrowWord)
-    expect(fieldOf(stayed, 'isUnassignedChecked')).toBe(false)
+    expect(unassignedCheckedOf(stayed)).toBe(false)
   })
 
   // Why: CR-801 -- the (Unassigned) row alone checked makes the box checked, so the press clears it though the word does not list it.
@@ -507,7 +509,7 @@ describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
     const part = { isUnassignedChecked: true }
     expect(LIST_PROBE.heading(viewWith(LIST_PROBE.base, part), LIST_PROBE.narrowWord)).toBe('checked')
     const cleared = derivedPress(LIST_PROBE, part, LIST_PROBE.narrowWord)
-    expect(fieldOf(cleared, 'isUnassignedChecked')).toBe(false)
+    expect(unassignedCheckedOf(cleared)).toBe(false)
   })
 
   it('RQ-1: the clearing press clears the (Unassigned) row, though the word does not list it', () => {
@@ -515,7 +517,7 @@ describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
     expect(listed, 'premise: the word does not list the (Unassigned) row').not.toContain(UNASSIGNED)
     const all = LIST_PROBE.visibilityOf(listed)
     const after = headingPress(LIST_PROBE, { ...all, isUnassignedChecked: true }, LIST_PROBE.narrowWord, false)
-    expect(fieldOf(after, 'isUnassignedChecked')).toBe(false)
+    expect(unassignedCheckedOf(after)).toBe(false)
     // Why: an empty list is not written in beta (MAPPING.md R1), so no list and an empty list both say no row is checked.
     expect(resourceUidsOf(after)).toEqual([])
   })

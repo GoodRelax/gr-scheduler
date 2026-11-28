@@ -14,17 +14,36 @@ const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-
 const SCHEMA_IS_GENERATED = '`GRS JSON` のスキーマは、原稿から起こす生成物とすること。'
 const TWO_MANUSCRIPTS = '`GRS JSON` のスキーマを起こす原稿は、日程データの群の `_source/erd.json` と、見せ方の群の `_source/settings.json` の 2 つとすること。'
 
+// Why: in the beta manuscript (CR-851) the root entity is the schema root, an inline entity is the root property
+// whose column names it as its `object`, and a value entity (Uid, Day, ...) has no columns.
 interface ErdEntity {
   readonly name: string
-  readonly columns: readonly { readonly name: string }[]
+  readonly root?: boolean
+  readonly inline?: boolean
+  readonly columns?: readonly { readonly name: string; readonly object?: string }[]
 }
 
-interface PublishedSchema {
-  readonly $defs: Readonly<Record<string, { readonly properties?: Readonly<Record<string, unknown>> }>>
+interface SchemaObject {
+  readonly properties?: Readonly<Record<string, SchemaObject>>
+}
+
+interface PublishedSchema extends SchemaObject {
+  readonly $defs: Readonly<Record<string, SchemaObject>>
 }
 
 const ERD = JSON.parse(readRepoFile(join(SOURCE, 'erd.json'), 'utf8')) as { readonly entities: readonly ErdEntity[] }
 const SCHEMA = JSON.parse(readRepoFile(join(SOURCE, 'grs-document.schema.json'), 'utf8')) as PublishedSchema
+
+const ROOT_ENTITY = ERD.entities.find((entity) => entity.root === true)
+
+const definitionOf = (entity: ErdEntity): SchemaObject | undefined => {
+  if (entity.root === true) return SCHEMA
+  if (entity.inline === true) {
+    const holder = (ROOT_ENTITY?.columns ?? []).find((column) => column.object === entity.name)
+    return holder === undefined ? undefined : SCHEMA.properties?.[holder.name]
+  }
+  return SCHEMA.$defs[entity.name]
+}
 
 describe('W3-T5 -- the manuscript these cases are driven by', () => {
   it.each([SCHEMA_IS_GENERATED, TWO_MANUSCRIPTS])('05-07 still says: %s', (clause) => {
@@ -46,9 +65,11 @@ describe(`05-07 "${SCHEMA_IS_GENERATED}"`, () => {
   it.each(ERD.entities.map((entity) => [entity.name, entity] as const))(
     'the schema holds %s with exactly the columns erd.json gives it, and no column of its own',
     (name, entity) => {
-      const properties = SCHEMA.$defs[name]?.properties
-      expect(properties, `the schema has no definition for ${name}`).toBeDefined()
-      expect(new Set(Object.keys(properties ?? {})), TWO_MANUSCRIPTS).toEqual(new Set(entity.columns.map((one) => one.name)))
+      const definition = definitionOf(entity)
+      expect(definition, `the schema has no definition for ${name}`).toBeDefined()
+      expect(new Set(Object.keys(definition?.properties ?? {})), TWO_MANUSCRIPTS).toEqual(
+        new Set((entity.columns ?? []).map((one) => one.name)),
+      )
     },
   )
 })

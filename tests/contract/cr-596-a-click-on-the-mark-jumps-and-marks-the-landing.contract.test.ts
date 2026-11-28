@@ -307,7 +307,9 @@ const LINE_WIDTH = (displayScale = 100): number => T201('S-18') * ratioAt(displa
 // Spec: SL-8, EL-16, S-447
 const EMPHASIZED_WIDTH = (displayScale = 100): number => LINE_WIDTH(displayScale) + T206('S-447')
 // Spec: SL-8, S-39, S-447
-const OUTLINE_WIDTH = (displayScale = 100): number => T201('S-39') * ratioAt(displayScale) + T206('S-447')
+// Why: beta draws a plan outline at its widthPx (the blank style's 1 px, S-39) x displayScaleRatio, with no S-236
+// factor (JDG-3277, JDG-3308).
+const OUTLINE_WIDTH = (displayScale = 100): number => (T201('S-39') * displayScale) / 100 + T206('S-447')
 const DRAG_PAST = T206('S-208') * 5
 
 const S_53 = T201('S-53')

@@ -25,6 +25,7 @@ const run = (document: Document, command: unknown) => editDocument(document, com
 const planOf = (document: Document, commands: readonly unknown[]) =>
   planDocumentChange({
     defaultTaskGroupName: TASK_GROUP_NAME,
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document,
     expectedStamp: document.documentStamp,
     commands: commands as readonly DocumentCommand[],

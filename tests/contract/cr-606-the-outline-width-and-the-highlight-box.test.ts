@@ -21,7 +21,6 @@ import { layoutFromSchedule, taskPlacement } from '../../src/entity/layout-engin
 // Why: outlineWidthOf is not on the ScheduleLayout entry (T-064 does not publish it, check 26b).
 import { outlineWidthOf } from '../../src/entity/layout-engine/schedule-layout/shape-cross-sections'
 import {
-  displayRatioOf,
   drawnSettingsOf,
   regionsFromScreen,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -106,11 +105,15 @@ const betaWidth = (width: number | null): number => width ?? ALPHA_NULL_WIDTH
 const THEME = { type: 'theme' } as const
 const strokeOfWidth = (width: number | null) => ({ color: THEME, opacityPercent: 100, widthPx: betaWidth(width) })
 
+// Why: beta draws a line at widthPx x displayScaleRatio, with no S-236 factor (JDG-3277, JDG-3308).
+const displayRatioOf = (settings: DocumentSettings): number => settings.displayScaleRatio ?? 1
+
 describe(`AT-104 -- ${CL_2_RANGE_AT_AT_104}`, () => {
   it('premise: AT-104 is strokeWidthPx, an integer column that takes null, 1..10', () => {
     expect(AT_104?.name).toBe('widthPx')
     expect(AT_104?.schema?.type).toBe('integer')
-    expect(AT_104?.json?.null).toBe(true)
+    // Why: CR-851 (JDG-3309) -- widthPx always holds a number; the alpha null (S-39) is written as 1 (MAPPING.md).
+    expect((AT_104 as { readonly required?: boolean } | undefined)?.required).toBe(true)
     expect([LOW, HIGH]).toEqual([1, 10])
   })
 

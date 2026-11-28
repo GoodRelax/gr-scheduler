@@ -156,6 +156,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-88': '0e1f8f1cef6b1cc1',
   'RS-89': 'afc4b6d7567c09ae',
   'RS-90': 'f6b4a054a668daef',
+  // Why: RS-91 (formatTooOld, CR-851) was read with its scene on 2026-11-28 by the CR-851 apply-3 sweep: the words tell it.
+  'RS-91': '56b6e3bd77b300f8',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

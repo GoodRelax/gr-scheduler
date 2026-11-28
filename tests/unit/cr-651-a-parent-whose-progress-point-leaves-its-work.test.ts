@@ -608,6 +608,7 @@ describe('CR-651 CM-87 FR-131 -- setParentTaskProgressToleranceDays', () => {
     const document = currentDocument()
     const plan = planDocumentChange({
       defaultTaskGroupName: 'fixture default task group name',
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       document,
       expectedStamp: document.documentStamp,
       commands: [cm87(5)],
@@ -631,6 +632,7 @@ describe('CR-651 CM-87 FR-131 -- setParentTaskProgressToleranceDays', () => {
     const document = currentDocument()
     const plan = planDocumentChange({
       defaultTaskGroupName: 'fixture default task group name',
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       document,
       expectedStamp: document.documentStamp,
       commands: [cm87(-1)],

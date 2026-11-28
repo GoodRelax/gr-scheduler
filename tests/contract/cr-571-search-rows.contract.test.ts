@@ -157,7 +157,8 @@ const D = (day: string): string => `${day}T00:00:00`
 // Why: R12 comes before R11 in the array but after it by AT-55 order, so array order cannot pass for tree order.
 const GROUPS = [
   group(R1, null, 0, '1. Program', null),
-  group(R12, R1, 1, null, 203),
+  // Why: beta copies a task group's name once when it is named and never derives it at read (JDG-3303, JDG-3313).
+  group(R12, R1, 1, 'Design', 203),
   group(R11, R1, 0, '1.5 Steering', null),
   group(R2, null, 1, '2. Review Delivery', null),
 ]
@@ -359,8 +360,8 @@ describe('T-331 -- the value column of each row, on one task and one comment box
     expect(taskRowOf(202).rowPath).toEqual(['2. Review Delivery'])
   })
 
-  it('SQ-6 reads a derived task group name the way AT-53 / AT-54 give it (the one taskGroupNameOf of PI-1)', () => {
-    // Step: R12 has no label and takes its name from task 203 (AT-54, FR-004 TC-12)
+  it('SQ-6 reads the STORED task group name the way AT-53 gives it (the one taskGroupNameOf of PI-1)', () => {
+    // Step: R12 holds the name copied from task 203 when it was named (JDG-3303, JDG-3313)
     expect(taskGroupNameOf(SCHEDULE, R12)).toBe('Design')
     expect(taskGroupNameOf(SCHEDULE, R11)).toBe('1.5 Steering')
     expect(taskRowOf(203).rowPath).toEqual(['1. Program', 'Design'])

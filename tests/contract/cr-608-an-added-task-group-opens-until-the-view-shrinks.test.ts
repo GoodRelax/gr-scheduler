@@ -6,7 +6,6 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/json-codec'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
 import { bare, bareAll, specTable, unbroken } from './spec-table'
@@ -71,10 +70,12 @@ const VERTICAL_ZOOM_SHRINK = rowOf('T-109', 'IC-14').id
 const UNDO = rowOf('T-109', 'IC-5').id
 const APP_HEADER = bare(rowOf('T-109', 'IC-5').cells[0] ?? '')
 
-const thresholdOf = (depth: number): number =>
-  SETTINGS_CONSTANTS.groupLevelOfDetailBase * SETTINGS_CONSTANTS.groupLevelOfDetailRatio ** (depth - 2)
-
-const ZOOM_DEPTH_TWO = thresholdOf(2)
+// Why: beta holds the drawn depth as verticalZoom.automaticallyShownDepth at ratio 1, not as a ratio below 1
+// (CR-851 :130, JDG-3666); the fixture's depth 2 was alpha zoomY groupLevelOfDetailBase.
+const DEPTH_TWO = 2
+// Why: beta keeps no temporary value; a new task group is shown and the rest is left as it was (JDG-3663, JDG-3664 item 2).
+const BETA_ADDED_SHOWN = 'JDG-3664 item 2: the added task group gets showMode shown'
+const BETA_OTHERS_UNTOUCHED = 'JDG-3664 item 2: the press writes no other task group'
 
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 afterEach(() => {
@@ -107,6 +108,8 @@ interface Stage {
   stateOf(id: string): TreeState | undefined
   zoomY(): number
   drawnZoomY(): number | undefined
+  shownDepth(): number | undefined
+  drawnShownDepth(): number | undefined
 }
 
 function stage(document: Record<string, unknown>): Stage {
@@ -164,6 +167,8 @@ function stage(document: Record<string, unknown>): Stage {
     stateOf: (id) => groups().find((one) => one.id === id)?.treeState,
     zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
     drawnZoomY: () => loop.current()?.settingsMeasuredWith.verticalZoom?.ratio,
+    shownDepth: () => loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth,
+    drawnShownDepth: () => loop.current()?.settingsMeasuredWith.verticalZoom?.automaticallyShownDepth,
   }
 }
 
@@ -190,8 +195,8 @@ function droppedTierDocument(pressedParent: TreeState = 'auto'): Record<string, 
     { id: Q, parentId: R },
     { id: QK, parentId: Q },
   ]
-  // Why: zoomY is verticalZoom.ratio (RN-104); taskGroupDocument scrolls to its first task group, R.
-  return taskGroupDocument(betaSeeds(rows), { verticalZoom: { ratio: ZOOM_DEPTH_TWO } })
+  // Why: taskGroupDocument scrolls to its first task group, R.
+  return taskGroupDocument(betaSeeds(rows), { verticalZoom: { ratio: 1, automaticallyShownDepth: DEPTH_TWO } })
 }
 
 describe('CR-608 -- the manuscript still says what these cases read', () => {
@@ -216,26 +221,31 @@ describe('CR-608 -- the manuscript still says what these cases read', () => {
 
   it('premise: at the fixture zoom the drawn tier stops at depth 2', () => {
     const built = stage(droppedTierDocument())
-    expect(built.drawnZoomY(), 'the picture is drawn at the stored zoom').toBe(ZOOM_DEPTH_TWO)
+    expect(built.drawnShownDepth(), 'the picture is drawn at the stored depth').toBe(DEPTH_TWO)
     expect(built.drawn().sort()).toEqual([P, Q, R].sort())
   })
 })
 
 describe(`CR-608 test 1 -- ${HF_14_DRAWS}`, () => {
-  it('the added task group and its siblings are drawn, the zoom does not change, and both task groups are temporarilyExpanded', () => {
+  it('the added task group is shown and drawn, the zoom does not change, and the press writes no other task group', () => {
     const built = stage(droppedTierDocument('auto'))
     const before = built.groups()
     const zoomBefore = built.zoomY()
+    const depthBefore = built.shownDepth()
 
     built.press(TASK_GROUP_PANEL, ADD_CHILD_TASK_GROUP, P)
 
     const added = addedTaskGroupOf(before, built.groups())
     expect(built.groups().find((one) => one.id === added)?.parentId, 'the added task group is a child of P').toBe(P)
-    expect(built.stateOf(added), HF_14_STANDS).toBe('temporarilyExpanded')
-    expect(built.stateOf(P), HF_14_STANDS).toBe('temporarilyExpanded')
+    expect(built.stateOf(added), BETA_ADDED_SHOWN).toBe('shown')
+    for (const one of before) expect(built.stateOf(one.id), `${BETA_OTHERS_UNTOUCHED} (${one.id})`).toBe(one.treeState)
     expect(built.zoomY(), HF_14_NO_ZOOM).toBe(zoomBefore)
     expect(built.drawnZoomY(), HF_14_NO_ZOOM).toBe(zoomBefore)
-    expect(built.drawn(), HF_14_DRAWS).toEqual(expect.arrayContaining([R, P, K1, K2, added, Q]))
+    expect(built.shownDepth(), HF_14_NO_ZOOM).toBe(depthBefore)
+    expect(built.drawnShownDepth(), HF_14_NO_ZOOM).toBe(depthBefore)
+    expect(built.drawn(), 'the added task group and its ancestors are drawn').toEqual(expect.arrayContaining([R, P, added, Q]))
+    expect(built.drawn(), `${BETA_OTHERS_UNTOUCHED}: the siblings keep the tier picture`).not.toContain(K1)
+    expect(built.drawn(), `${BETA_OTHERS_UNTOUCHED}: the siblings keep the tier picture`).not.toContain(K2)
     expect(built.drawn(), 'the unrelated branch keeps the tier picture').not.toContain(QK)
   })
 })
@@ -261,14 +271,10 @@ describe(`CR-608 tests 2 and 3 -- ${HF_14_ONE_PARENT}`, () => {
       { verticalZoom: { ratio: 1 } },
     )
 
-  const cases: readonly [TreeState, TreeState][] = [
-    ['collapsed', 'temporarilyExpanded'],
-    ['auto', 'temporarilyExpanded'],
-    ['expanded', 'expanded'],
-    ['temporarilyExpanded', 'temporarilyExpanded'],
-  ]
+  // Why: beta writes no value on the pressed parent (JDG-3664 item 2); each alpha parent state keeps the value it had.
+  const cases: readonly TreeState[] = ['collapsed', 'auto', 'expanded', 'temporarilyExpanded']
 
-  it.each(cases)('the pressed parent %s becomes %s; the ancestors and the folded task group elsewhere keep theirs', (from, to) => {
+  it.each(cases)('the pressed parent %s keeps its value; the ancestors and the folded task group elsewhere keep theirs', (from) => {
     const built = stage(documentWith(from))
     const before = built.groups()
     expect(built.drawn(), 'premise: the pressed task group is drawn').toContain(PP)
@@ -276,8 +282,8 @@ describe(`CR-608 tests 2 and 3 -- ${HF_14_ONE_PARENT}`, () => {
     built.press(TASK_GROUP_PANEL, ADD_CHILD_TASK_GROUP, PP)
 
     const added = addedTaskGroupOf(before, built.groups())
-    expect(built.stateOf(PP), `T-328 childTaskGroupAddPressed: ${from}`).toBe(to)
-    expect(built.stateOf(added), HF_14_STANDS).toBe('temporarilyExpanded')
+    expect(built.stateOf(PP), `${BETA_OTHERS_UNTOUCHED}: ${from}`).toBe(before.find((one) => one.id === PP)?.treeState)
+    expect(built.stateOf(added), BETA_ADDED_SHOWN).toBe('shown')
     for (const id of [A, B, PK, X, XK]) {
       expect(built.stateOf(id), `${HF_14_NO_ANCESTOR} (${id})`).toBe(before.find((one) => one.id === id)?.treeState)
     }
@@ -286,29 +292,30 @@ describe(`CR-608 tests 2 and 3 -- ${HF_14_ONE_PARENT}`, () => {
   })
 })
 
-describe(`CR-608 test 4 -- ${HF_14_TEMPORARY}`, () => {
-  it('one shrink returns the added task group and the pressed parent to auto, and the tier picture comes back', () => {
+// Why: beta keeps no temporary value and the vertical zoom writes no task group value (JDG-3663); the added
+// task group stays shown and drawn after a shrink (seat verdict on cr-608).
+const BETA_STAYS_SHOWN = 'JDG-3663: a shrink writes no task group value; the shown task group stays drawn'
+
+describe(`CR-608 test 4 -- ${BETA_STAYS_SHOWN}`, () => {
+  it('one shrink keeps the added task group shown and drawn, and the rest of the tier picture follows the depth', () => {
     const built = stage(droppedTierDocument('auto'))
     const before = built.groups()
     built.press(TASK_GROUP_PANEL, ADD_CHILD_TASK_GROUP, P)
     const added = addedTaskGroupOf(before, built.groups())
     expect(built.drawn(), 'premise: the added task group is drawn').toContain(added)
-    const zoomBefore = built.zoomY()
+    const values = built.groups()
+    const depthBefore = built.shownDepth() as number
 
     built.press(APP_HEADER, VERTICAL_ZOOM_SHRINK, null)
 
-    expect(built.zoomY(), 'premise: IC-14 shrank the vertical axis').toBeLessThan(zoomBefore)
-    expect(built.stateOf(added), HF_14_TEMPORARY).toBe('auto')
-    expect(built.stateOf(P), HF_14_TEMPORARY).toBe('auto')
-    expect(built.groups().filter((one) => one.treeState === 'temporarilyExpanded')).toEqual([])
-    expect(built.zoomY()).toBeLessThan(thresholdOf(3))
+    expect(built.shownDepth(), 'premise: IC-14 at ratio 1 lowered the depth (CR-851 :130)').toBeLessThan(depthBefore)
+    expect(built.groups(), BETA_STAYS_SHOWN).toEqual(values)
+    expect(built.stateOf(added), BETA_STAYS_SHOWN).toBe('shown')
     const drawn = built.drawn()
-    for (const id of [added, K1, K2, QK]) expect(drawn, 'back to the picture of the zoom').not.toContain(id)
-    const depthTwoDrawn = built.zoomY() >= thresholdOf(2)
-    expect(drawn, 'the depth-1 task group is always drawn').toContain(R)
-    for (const id of [P, Q]) {
-      expect(drawn.includes(id), `depth 2 at zoomY ${built.zoomY()} follows the tier`).toBe(depthTwoDrawn)
-    }
+    expect(drawn, BETA_STAYS_SHOWN).toContain(added)
+    expect(drawn, 'the path to the shown task group is drawn').toEqual(expect.arrayContaining([R, P]))
+    for (const id of [K1, K2, QK]) expect(drawn, 'back to the picture of the depth').not.toContain(id)
+    expect(drawn.includes(Q), `depth 2 at depth ${built.shownDepth()} follows the tier`).toBe((built.shownDepth() as number) >= 2)
   })
 })
 
@@ -320,7 +327,9 @@ describe(`CR-608 test 5 -- ${UN_14_ONE_STEP}`, () => {
 
     built.press(TASK_GROUP_PANEL, ADD_CHILD_TASK_GROUP, P)
     expect(built.groups().length, 'premise: a task group was added').toBe(before.length + 1)
-    expect(built.stateOf(P), 'premise: the parent was written').toBe('temporarilyExpanded')
+    expect(built.groups().filter((one) => one.treeState === 'shown').length, 'premise: the added task group is shown').toBeGreaterThan(
+      before.filter((one) => one.treeState === 'shown').length,
+    )
 
     built.press(APP_HEADER, UNDO, null)
 
@@ -329,8 +338,8 @@ describe(`CR-608 test 5 -- ${UN_14_ONE_STEP}`, () => {
   })
 })
 
-describe('CR-608 test 8 -- the added task group is saved temporarilyExpanded, and reopens that way', () => {
-  it('a JSON round trip keeps the added task group and the pressed parent temporarilyExpanded, and the reopened picture draws them', () => {
+describe('CR-608 test 8 -- the added task group is saved shown, and reopens that way', () => {
+  it('a JSON round trip keeps the added task group shown and the pressed parent as it was, and the reopened picture draws them', () => {
     const built = stage(droppedTierDocument('auto'))
     const before = built.groups()
     built.press(TASK_GROUP_PANEL, ADD_CHILD_TASK_GROUP, P)
@@ -340,10 +349,10 @@ describe('CR-608 test 8 -- the added task group is saved temporarilyExpanded, an
     expect(reopened.ok).toBe(true)
     if (!reopened.ok) return
     const groups = reopened.document.scheduleData.taskGroups ?? []
-    expect(groups.find((one) => one.id === added)?.showMode, HF_14_STANDS).toBe('temporarilyExpanded')
-    expect(groups.find((one) => one.id === P)?.showMode, HF_14_STANDS).toBe('temporarilyExpanded')
+    expect(groups.find((one) => one.id === added)?.showMode, BETA_ADDED_SHOWN).toBe('shown')
+    expect(groups.find((one) => one.id === P)?.showMode ?? 'automatic', BETA_OTHERS_UNTOUCHED).toBe(before.find((one) => one.id === P)?.treeState)
 
     const again = stage(reopened.document as unknown as Record<string, unknown>)
-    expect(again.drawn(), HF_14_DRAWS).toEqual(expect.arrayContaining([P, K1, K2, added]))
+    expect(again.drawn(), 'the reopened picture draws the added task group and its ancestors').toEqual(expect.arrayContaining([R, P, added]))
   })
 })

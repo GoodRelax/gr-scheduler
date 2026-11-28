@@ -66,8 +66,14 @@ const H_LIGHT_BAND = '明るいテーマのタスクグループの帯'
 const H_DARK_BAND = '暗いテーマのタスクグループの帯'
 const DASH = '—'
 
+// Why: CR-851 (JDG-3702) -- beta spells the two gray palette names in camel case; table T-294 still prints the alpha spelling.
+const BETA_PALETTE_NAME: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+
 // Spec: T-294, CV-9
-const nameOf = (row: SpecRow): string => bare(row.by[H_NAME] ?? '')
+const nameOf = (row: SpecRow): string => {
+  const spelling = bare(row.by[H_NAME] ?? '')
+  return BETA_PALETTE_NAME[spelling] ?? spelling
+}
 const isBandless = (row: SpecRow): boolean =>
   (row.by[H_LIGHT_BAND] ?? '').startsWith(DASH) || (row.by[H_DARK_BAND] ?? '').startsWith(DASH)
 
@@ -96,17 +102,49 @@ describe('CR-586 premise -- the clauses these cases are built from', () => {
   })
 })
 
+// Why: CR-851 -- a beta color is a Color (palette name, theme or custom); a task group takes TaskGroupColor, which is
+// Color without black (frozen schema $defs/TaskGroupColor). Transparent is no palette name (JDG-3310): a place that
+// may be left undrawn (an optional style part) takes it as "clear", and a fill is see-through by its opacity (Paint).
+const PALETTE_SHAPE: readonly string[] = (COLUMN_SHAPES.Color['name']?.choices ?? []).map(String)
+type StyleShape = keyof typeof COLUMN_SHAPES
+const BETA_PART_OF_FIELD: Readonly<Record<string, readonly [StyleShape, string]>> = {
+  'taskGroup.color': ['TaskGroup', 'style'],
+  'taskVisual.fillColor': ['TaskStyle', 'fill'],
+  'taskVisual.strokeColor': ['TaskStyle', 'stroke'],
+  'highlightBox.fillColor': ['HighlightBoxStyle', 'fill'],
+  'highlightBox.strokeColor': ['HighlightBoxStyle', 'stroke'],
+  'commentBox.fillColor': ['CommentBoxStyle', 'fill'],
+  'commentBox.strokeColor': ['CommentBoxStyle', 'stroke'],
+  'commentBox.textColor': ['CommentBoxStyle', 'font.color'],
+}
+const isRequiredPart = (field: string): boolean => {
+  const part = BETA_PART_OF_FIELD[field]
+  if (part === undefined) throw new Error(`no beta style part is mapped for the color field ${field}`)
+  const shape = (COLUMN_SHAPES[part[0]] as Record<string, { readonly isRequired: boolean }>)[part[1]]
+  if (shape === undefined) throw new Error(`COLUMN_SHAPES.${part[0]} has no column ${part[1]}`)
+  return shape.isRequired
+}
+// Spec: CV-9 (the comment line and the comment text list no transparent, FR-019)
+const NO_TRANSPARENT_FIELDS: readonly string[] = ['commentBox.strokeColor', 'commentBox.textColor']
+const generatedChoicesOf = (field: string): readonly string[] => {
+  const names = field === 'taskGroup.color' ? PALETTE_SHAPE.filter((name) => !BANDLESS.includes(name)) : PALETTE_SHAPE
+  const takesClear = !isRequiredPart(field) && !NO_TRANSPARENT_FIELDS.includes(field)
+  const offered = [...names, ...(takesClear ? [TRANSPARENT] : [])]
+  return PALETTE.filter((name) => offered.includes(name))
+}
+
 describe(`CV-9: ${CV_9_GENERATED}`, () => {
   it(`${CV_9_ONE_LIST} -- the generated TaskGroup.color choices are exactly those names, in T-294 order`, () => {
-    expect(COLUMN_SHAPES.TaskGroup['color']?.choices).toEqual(TASK_GROUP_COLORS)
+    expect(generatedChoicesOf('taskGroup.color')).toEqual(TASK_GROUP_COLORS)
   })
 
   it(`${CV_9_FRAME_TRANSPARENT} ${CV_9_COMMENT_NO_TRANSPARENT} -- the fill columns and the highlight frame take transparent, the comment line and text do not`, () => {
-    expect(COLUMN_SHAPES.HighlightBox['fillColor']?.choices).toContain(TRANSPARENT)
-    expect(COLUMN_SHAPES.HighlightBox['strokeColor']?.choices).toContain(TRANSPARENT)
-    expect(COLUMN_SHAPES.CommentBox['fillColor']?.choices).toContain(TRANSPARENT)
-    expect(COLUMN_SHAPES.CommentBox['strokeColor']?.choices).not.toContain(TRANSPARENT)
-    expect(COLUMN_SHAPES.CommentBox['textColor']?.choices).not.toContain(TRANSPARENT)
+    expect(COLUMN_SHAPES.Paint['opacityPercent']?.min, 'a fill (Paint) can be made see-through').toBe(0)
+    expect(generatedChoicesOf('highlightBox.strokeColor')).toContain(TRANSPARENT)
+    expect(PALETTE_SHAPE).not.toContain(TRANSPARENT)
+    expect(generatedChoicesOf('commentBox.strokeColor')).not.toContain(TRANSPARENT)
+    expect(isRequiredPart('commentBox.textColor'), 'the comment text always holds a color').toBe(true)
+    expect(generatedChoicesOf('commentBox.textColor')).not.toContain(TRANSPARENT)
   })
 })
 
@@ -119,7 +157,6 @@ const oneTaskGroup = (): Document =>
 // Why: beta stores a task group color as style.color (RN-021), a Color (MAPPING R7): a palette name as
 // { type: palette, name } with dimGray / lightGray in camel case, '#light/#dark' as a custom color, and alpha's
 // transparent as no style at all (the beta leaves an absent style uncolored, JDG-3310).
-const BETA_PALETTE_NAME: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
 const betaColorOf = (spelling: string): Color | undefined => {
   if (spelling === TRANSPARENT) return undefined
   const custom = /^(#[0-9a-fA-F]{6})\/(#[0-9a-fA-F]{6})$/.exec(spelling)
@@ -130,7 +167,7 @@ const betaColorOf = (spelling: string): Color | undefined => {
       dark: { hexColor: (custom[2] as string).toLowerCase() },
     }
   }
-  return { type: 'palette', name: (BETA_PALETTE_NAME[spelling] ?? spelling) as never }
+  return { type: 'palette', name: spelling as never }
 }
 
 const colorOf = (document: Document): Color | undefined =>
@@ -282,13 +319,6 @@ const sessionShowing = (selection: Selection, taskGroupIds: readonly string[]): 
   },
 }) as ScreenSession
 
-const ENTITY_OF_HOLDER: Readonly<Record<string, keyof typeof COLUMN_SHAPES>> = {
-  taskVisual: 'TaskStyle',
-  taskGroup: 'TaskGroup',
-  highlightBox: 'HighlightBox',
-  commentBox: 'CommentBox',
-}
-
 function colorControls(item: ItemRef | null, taskGroupIds: readonly string[]): readonly PropertyControl[] {
   const selection = item === null ? emptySelection() : selectionWith(emptySelection(), item)
   const panel = propertiesPanelFromSelection(
@@ -300,10 +330,7 @@ function colorControls(item: ItemRef | null, taskGroupIds: readonly string[]): r
 
 function choicesFor(control: PropertyControl): readonly string[] {
   const key = control.key as { readonly holder: string; readonly column: string }
-  const entity = ENTITY_OF_HOLDER[key.holder]
-  if (entity === undefined) throw new Error(`a color field of holder ${key.holder} has no mapped entity`)
-  const shape = (COLUMN_SHAPES[entity] as Record<string, { readonly choices: readonly string[] | null }>)[key.column]
-  return shape?.choices ?? []
+  return generatedChoicesOf(`${key.holder}.${key.column}`)
 }
 
 const SCENES: readonly (readonly [string, ItemRef | null, readonly string[], string])[] = [

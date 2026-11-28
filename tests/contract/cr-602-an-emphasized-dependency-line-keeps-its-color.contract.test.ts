@@ -132,6 +132,9 @@ const EMPHASIZED_WIDTH = (displayScale = 100): number => LINE_WIDTH(displayScale
 const PLAN_OUTLINE_WIDTH = (displayScale = 100): number => T201('S-39') * ratioAt(displayScale)
 // Spec: SL-8, S-447
 const OUTLINE_WIDTH = (displayScale = 100): number => PLAN_OUTLINE_WIDTH(displayScale) + T206('S-447')
+// Why: beta draws a plan outline at its widthPx (the blank style's 1 px, S-39) x displayScaleRatio, with no S-236
+// factor (JDG-3277, JDG-3308); the S-447 note above still works the alpha ratio out (spec text pending).
+const DRAWN_OUTLINE_WIDTH = (displayScale = 100): number => (T201('S-39') * displayScale) / 100 + T206('S-447')
 
 const PLAN_VISIBLE = keyOf('T-202', 'S-227')
 const DISPLAY_SCALE = keyOf('T-202', 'S-234')
@@ -441,7 +444,7 @@ describe(`SL-8 -- ${SL_8_ENDS}`, () => {
           const trace = traceOf(svg, body)
           expect(trace, SL_8_ENDS).toBeDefined()
           expect(['none', 'transparent'], `${SL_8_ENDS} (a line, not a fill)`).toContain(fillOf(trace!))
-          expect(Math.abs(widthOf(trace!) - OUTLINE_WIDTH()), SL_8_OUTLINE_INK).toBeLessThanOrEqual(SVG_EPS)
+          expect(Math.abs(widthOf(trace!) - DRAWN_OUTLINE_WIDTH()), SL_8_OUTLINE_INK).toBeLessThanOrEqual(SVG_EPS)
           expect(all.indexOf(trace!), `${SL_8_OUTLINE_INK} (図形の前)`).toBeGreaterThan(all.indexOf(body))
         }
       })
@@ -518,7 +521,7 @@ describe(`S-447 -- ${S_447_PX}; ${DS_7_NOT_SCALED}`, () => {
       expect(emphasizedLines(svg, AT).length, SL_8_WIDTH).toBe(1)
       const outlines = outlinesOf(svg)
       expect(outlines.length, 'premise: two outlines').toBe(2)
-      for (const one of outlines) expect(Math.abs(widthOf(one) - OUTLINE_WIDTH(AT)), S_447_PX).toBeLessThanOrEqual(SVG_EPS)
+      for (const one of outlines) expect(Math.abs(widthOf(one) - DRAWN_OUTLINE_WIDTH(AT)), S_447_PX).toBeLessThanOrEqual(SVG_EPS)
     })
   }
 

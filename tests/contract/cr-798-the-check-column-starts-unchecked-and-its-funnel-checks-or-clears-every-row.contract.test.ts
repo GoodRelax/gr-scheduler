@@ -108,13 +108,18 @@ describe('CR-798 the manuscript these cases are driven by', () => {
   })
 
   it('S-561 / S-565 / S-569 / S-570 name the saved keys and their defaults', () => {
+    // Why: S-561 / S-565 / S-569 / S-570 are retired (CR-851): the beta rows S-635 / S-636 / S-637 name the three
+    // windows and table T-372 their check fields; a beta row prints no default (an absent list checks nothing, an absent
+    // isUnassignedChecked is false), as the cr-723 verdict drives the new rows.
     const row = (id: string): string => SETTINGS_BOOK.split('\n').find((line) => line.startsWith(`| ${id} |`)) ?? ''
-    expect(row('S-561')).toContain('`tableViews.searchPanel.shownTaskUids`')
-    expect(row('S-561')).toContain('`[]`')
-    expect(row('S-565')).toContain('`tableViews.delayDiagnosticsReport.shownTaskUids`')
-    expect(row('S-569')).toContain('`tableViews.resourceList.shownResourceUids`')
-    expect(row('S-570')).toContain('`tableViews.resourceList.isUnassignedShown`')
-    expect(row('S-570')).toContain('`false`')
+    const field = (shape: string, key: string): string =>
+      SETTINGS_BOOK.split('\n').find((line) => line.startsWith(`| \`${shape}\` | \`${key}\` |`)) ?? ''
+    expect(row('S-635')).toContain('`tableWindows.searchWindow` | `TaskTableWindow` | — |')
+    expect(row('S-636')).toContain('`tableWindows.delayDiagnosisReportWindow` | `TaskTableWindow` | — |')
+    expect(row('S-637')).toContain('`tableWindows.resourceListWindow` | `ResourceTableWindow` | — |')
+    expect(field('TaskTableWindow', 'checkedTaskUids')).toContain('`Uid` の配列')
+    expect(field('ResourceTableWindow', 'checkedResourceUids')).toContain('`Uid` の配列')
+    expect(field('ResourceTableWindow', 'isUnassignedChecked')).toContain('真偽')
   })
 })
 

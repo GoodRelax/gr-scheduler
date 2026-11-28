@@ -199,6 +199,7 @@ describe('CR-796 slice 3 -- the printed tables stay Japanese', () => {
   })
 
   it('tbl-document-commands.md still holds its Japanese words', () => {
-    expect(readText('docs/spec/_assets/tbl-document-commands.md')).toContain('文書名を変える')
+    // Why: the alpha setDocumentName row is folded into CM-104 editProject (CR-851); its Japanese words name the title there.
+    expect(readText('docs/spec/_assets/tbl-document-commands.md')).toContain('文書の基本情報（文書名')
   })
 })

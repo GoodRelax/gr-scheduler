@@ -98,8 +98,52 @@ const visual = (taskUid: number, more: Obj = {}): Obj => ({
   taskUid, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null, ...more,
 })
 
+// Why: CR-851 rewrote src/framework/single-html-shell/empty-document.json as beta; the converter's input
+// is its alpha form, written here as it stood before the reshape (git 6951ac698~1).
+const alphaEmptyDocument = (): Obj => ({
+  $schema: 'https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json',
+  schemaVersion: '2026-10-19T00:35:37Z',
+  schedule: {
+    project: {
+      id: null, name: null, title: null, subject: null, category: null, company: null, manager: null, author: null,
+      creationDate: null, revision: null, startDate: null, statusDate: null, minutesPerDay: null, minutesPerWeek: null,
+      daysPerMonth: null, weekStartDay: 1, calendarUid: 1, defaultStartTime: null, defaultFinishTime: null, themeHue: 214,
+      parentTaskProgressToleranceDays: 1, uidHighWaterMark: 0, importSequence: 0, outlineBase: 1, carry: {},
+      carryElements: [], sourceFormat: 'grs', scheduleDataTimeZone: 'UTC+00:00',
+    },
+    calendars: [
+      {
+        uid: 1, name: 'Standard', isBaseCalendar: true, baseCalendarUid: null, ordinal: 0, carry: {}, carryElements: [],
+        weekDays: [0, 1, 2, 3, 4, 5, 6].map((ordinal) => ({
+          ordinal, dayType: ordinal + 1, dayWorking: ordinal >= 1 && ordinal <= 5, workingTimes: [], carry: {}, carryElements: [],
+        })),
+        exceptions: [],
+      },
+    ],
+    tasks: [], resources: [], assignments: [], taskGroups: [], taskGroupMembers: [], taskVisuals: [], commentBoxes: [],
+    highlightBoxes: [], taskOrigins: [], baselineTasks: [],
+  },
+  documentSettings: {
+    displayScale: 100, displayTimeZones: [], fitSpanFinish: null, fitSpanStart: null, fontSizeStep: 'M',
+    isActualVisible: true, isAssigneeVisible: false, isBaselineVisible: false, isDateGridLinesVisible: false,
+    isDependencyVisible: true, isFitSpanFixed: false, isGroupGridLinesVisible: true, isPercentCompleteVisible: false,
+    isPlanDatesVisible: false, isPlanVisible: true, isProgressLineVisible: false, isProgressMarkerVisible: true,
+    isTaskGroupPanelWidthFixed: false, isThemeMonochrome: false, isTimeOfDayVisible: false, levelZeroTreeState: 'auto',
+    pinnedTaskGroupIds: [], rulerFontSizePx: 21, rulerHeightPx: 69, scrollDate: null, scrollDateFraction: 0,
+    scrollTaskGroupFraction: 0, scrollTaskGroupId: null, stackDirection: 'up',
+    tableViews: {
+      delayDiagnosticsReport: { columnFilters: [], isScheduleFilterApplied: false, shownTaskUids: [], sort: null },
+      resourceList: { columnFilters: [], isScheduleFilterApplied: false, isUnassignedShown: false, shownResourceUids: [], sort: null },
+      searchPanel: { columnFilters: [], isScheduleFilterApplied: false, shownTaskUids: [], sort: null },
+    },
+    taskGroupPanelWidthPx: 300, viewTimeZone: null, zoomX: 1, zoomY: 1,
+  },
+  documentStamp: { scheduleUpdatedAt: '2026-08-20T00:00:00Z', lastEditedBy: 'template', settingsUpdatedAt: '2026-08-20T00:00:00Z', fileSavedAt: null },
+  changeLog: [],
+})
+
 const baseDocument = (): Obj => {
-  const doc = read('src/framework/single-html-shell/empty-document.json')
+  const doc = alphaEmptyDocument()
   doc.schedule.taskGroups = [alphaGroup(G1)]
   doc.schedule.tasks = [alphaTask(1)]
   doc.schedule.taskGroupMembers = [{ taskUid: 1, taskGroupId: G1 }]
@@ -110,18 +154,20 @@ const baseDocument = (): Obj => {
 const groupById = (beta: Obj, id: string): Obj => beta.scheduleData.taskGroups.find((g: Obj) => g.id === id)
 
 
+// Why: the shipped empty document is beta now (CR-851); its case converts the alpha copy above.
+const EMPTY_DOCUMENT = 'src/framework/single-html-shell/empty-document.json'
+
 describe('every alpha file the repository holds converts to a valid beta document', () => {
   const files = [
     ...readdirSync(join(ROOT, 'demo/server-sync/schedule-data')).filter((f) => f.endsWith('.json')).map((f) => `demo/server-sync/schedule-data/${f}`),
     ...readdirSync(join(ROOT, 'docs/about/samples')).filter((f) => f.endsWith('.json')).map((f) => `docs/about/samples/${f}`),
     'docs/guides/schedule-to-grs-json/grs-skeleton.json',
-    'src/framework/single-html-shell/empty-document.json',
-    'src/framework/single-html-shell/startup-template.json',
-    'tests/fixtures/measuring-document.json',
+    EMPTY_DOCUMENT,
+    // Retired by CR-851: the shipped file is beta now, and no alpha copy is kept in the tree
     'plan/gr-scheduler-plan.json',
   ]
   it.each(files)('%s', (file) => {
-    const alpha = read(file)
+    const alpha = file === EMPTY_DOCUMENT ? alphaEmptyDocument() : read(file)
     const { beta } = convert(alpha)
     expect(beta.scheduleData.tasks?.length ?? 0).toBe(alpha.schedule.tasks.length)
     expect(beta.scheduleData.taskGroups?.length ?? 0).toBe(alpha.schedule.taskGroups.length)

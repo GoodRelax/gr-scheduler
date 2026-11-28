@@ -119,14 +119,5 @@ describe('FR-073 / FR-024: a document saved with the tip columns opens and is wr
     expect(check.errors).toEqual([])
   })
 
-  it('FR-073: a document stamped with the older version but holding the tip columns is a readable version and opens', () => {
-    const reading = opened(VERSION_WITHOUT_TIP_COLUMNS)
-    expect(reading.formatVersion).not.toBe('newerThanKnown')
-    expect(reading.document.scheduleData.commentBoxes).toHaveLength(2)
-  })
-
-  it('FR-024: a document read at the older version is written at the build version, not the version it was read with', () => {
-    const written = JSON.parse(jsonFromDocument(opened(VERSION_WITHOUT_TIP_COLUMNS).document)) as Record<string, unknown>
-    expect(written['schemaVersionUtc']).toBe(SPEC_VERSION)
-  })
+  // Retired by JDG-3306 (CR-851): beta reads no older schemaVersionUtc (RS-91), so the two older-stamp cases (opens, rewritten) have no carrier; cr-699 keeps the formatTooOld assert.
 })

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable } from '../contract/spec-table'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { validateDocument } from '../fixtures/grs-document'
 
 type Loose = Record<string, any>
@@ -128,40 +129,33 @@ const SPANS: readonly (readonly [string, string])[] = [
 
 const LAST_DAY_OF_A_LONGER_DOCUMENT = '2027-09-30T17:00:00'
 
+// Why: the beta document (CR-851): each Task names its task group (grs.taskGroupId, JDG-3614), no null is written
+// (JDG-3309), and "no view place" is scrollPosition automatic (OP-10, JDG-3302).
 function documentWithNoViewPlace(lastFinish: string | null = null): Loose {
   const task = (uid: number, start: string, finish: string): Loose => ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `Task${uid}`,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
+    grs: { style: blankTaskStyle(false), taskGroupId: (GROUPS[uid - 1] as { readonly id: string }).id },
   })
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project) as Loose
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(TEMPLATE.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
+    documentSettings: {
+      ...structuredClone(TEMPLATE.documentSettings),
+      scrollPosition: { type: 'automatic' },
+    },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
       tasks: SPANS.map((span, index) =>
         task(
           index + 1,
@@ -169,35 +163,13 @@ function documentWithNoViewPlace(lastFinish: string | null = null): Loose {
           index === SPANS.length - 1 && lastFinish !== null ? lastFinish : (span[1] as string),
         ),
       ),
-      resources: [],
-      assignments: [],
       taskGroups: GROUPS.map((one, index) => ({
         id: one.id,
-        parentId: one.parentId,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
         name: `G${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto', editPermission: null,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
       })),
-      taskGroupMembers: GROUPS.map((one, index) => ({
-        taskUid: index + 1,
-        taskGroupId: one.id,
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: null,
-      scrollTaskGroupId: null,
-    },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   }
 }
 
@@ -254,12 +226,12 @@ interface Picture {
 }
 
 interface ViewPlace {
-  readonly zoomX: number
-  readonly zoomY: number
-  readonly scrollDate: string | null
-  readonly scrollTaskGroupId: string | null
-  readonly scrollDateFraction: number
-  readonly scrollTaskGroupFraction: number
+  readonly dayWidthPx: number
+  readonly verticalZoomRatio: number
+  readonly leftEdgeDay: string | null
+  readonly topEdgeTaskGroupId: string | null
+  readonly leftEdgeDayOffsetPercent: number
+  readonly topEdgeTaskGroupOffsetPercent: number
 }
 
 interface Bench {
@@ -280,13 +252,14 @@ interface Bench {
 const dayTextOf = (day: Loose | null): string =>
   day === null ? 'no day' : `${String(day.year)}-${String(day.month)}-${String(day.day)}`
 
+// Why: beta keys (MAPPING.md zoomX, zoomY, scrollDate, scrollTaskGroupId); an automatic place holds no day nor group.
 const viewPlaceOf = (settings: Loose): ViewPlace => ({
-  zoomX: settings.zoomX as number,
-  zoomY: settings.zoomY as number,
-  scrollDate: (settings.scrollDate ?? null) as string | null,
-  scrollTaskGroupId: (settings.scrollTaskGroupId ?? null) as string | null,
-  scrollDateFraction: settings.scrollDateFraction as number,
-  scrollTaskGroupFraction: settings.scrollTaskGroupFraction as number,
+  dayWidthPx: settings.dayWidthPx as number,
+  verticalZoomRatio: settings.verticalZoom?.ratio as number,
+  leftEdgeDay: (settings.scrollPosition?.leftEdgeDay ?? null) as string | null,
+  topEdgeTaskGroupId: (settings.scrollPosition?.topEdgeTaskGroupId ?? null) as string | null,
+  leftEdgeDayOffsetPercent: settings.scrollPosition?.leftEdgeDayOffsetPercent as number,
+  topEdgeTaskGroupOffsetPercent: settings.scrollPosition?.topEdgeTaskGroupOffsetPercent as number,
 })
 
 function bench(document: Loose, env: FrameEnvironment = SCREEN, pen: Pump = pump()): Bench {
@@ -342,7 +315,7 @@ function bench(document: Loose, env: FrameEnvironment = SCREEN, pen: Pump = pump
       return viewPlaceOf(scene.settings as Loose)
     },
     panelIsShown: () => ((views[views.length - 1] as Loose)?.propertiesPanel ?? null) !== null,
-    taskCount: () => ((loop.document() as Loose).schedule as Loose).tasks.length as number,
+    taskCount: () => ((loop.document() as Loose).scheduleData as Loose).tasks.length as number,
     press: (entrance) => press(entrance, 300, 20),
     drawATask: () => {
       press(RECTANGLE, 700, 20)
@@ -422,8 +395,7 @@ describe('表 T-024a の OP-10 -- 本ファイルを動かす条文', () => {
   it('本ファイルが読ませる文書は docs/spec のスキーマで妥当であり、表示位置を持たない', () => {
     const document = documentWithNoViewPlace()
     expect(validateDocument(document as never).errors).toEqual([])
-    expect((document.documentSettings as Loose).scrollDate).toBeNull()
-    expect((document.documentSettings as Loose).scrollTaskGroupId).toBeNull()
+    expect((document.documentSettings as Loose).scrollPosition).toEqual({ type: 'automatic' })
   })
 })
 
@@ -470,10 +442,10 @@ describe('OP-10 の答えは 1 度だけ求める -- 求め直す出来事が来
 
   it('答えを持つあいだ、文書の表示位置は `null` のままである', () => {
     const built = bench(documentWithNoViewPlace())
-    expect(built.storedViewPlace().scrollDate).toBeNull()
+    expect(built.storedViewPlace().leftEdgeDay).toBeNull()
     built.drawATask()
-    expect(built.storedViewPlace().scrollDate).toBeNull()
-    expect(built.storedViewPlace().scrollTaskGroupId).toBeNull()
+    expect(built.storedViewPlace().leftEdgeDay).toBeNull()
+    expect(built.storedViewPlace().topEdgeTaskGroupId).toBeNull()
   })
 })
 
@@ -517,7 +489,7 @@ describe('OP-10 の答えを取り直す出来事', () => {
       built.press(entrance)
       const chosen = built.picture()
       expect(chosen.pxPerDay, `${entrance} を押しても絵が動かない`).not.toBe(before.pxPerDay)
-      expect(built.storedViewPlace().scrollDate).not.toBeNull()
+      expect(built.storedViewPlace().leftEdgeDay).not.toBeNull()
       built.oneMoreFrame()
       expect(built.picture().pxPerDay, `${entrance} の次のフレームが上書きした`).toBe(
         chosen.pxPerDay,
@@ -530,24 +502,24 @@ describe('OP-10 の答えを取り直す出来事', () => {
   // step; OP-10 and FR-055 fix the zoom stepped from, so one step is the floor of what is written.
   it('人が縦軸の倍率を選んだとき -- 全体表示の倍率から S-53 で刻んだ値が文書へ着き、次のフレームがそれを上書きしない', () => {
     const built = bench(documentWithNoViewPlace())
-    const fitted = built.exportedViewPlace().zoomY
+    const fitted = built.exportedViewPlace().verticalZoomRatio
     built.press(WIDEN_THE_VERTICAL_AXIS)
     const chosen = built.storedViewPlace()
-    expect(chosen.zoomY, 'FR-055 / OP-10 / ZE-6: the step is taken from the zoom the fit chose').toBeGreaterThanOrEqual(
+    expect(chosen.verticalZoomRatio, 'FR-055 / OP-10 / ZE-6: the step is taken from the zoom the fit chose').toBeGreaterThanOrEqual(
       fitted * ZOOM_STEP * (1 - Number.EPSILON),
     )
-    expect(chosen.scrollDate, 'OP-10: the choice becomes the place').not.toBeNull()
+    expect(chosen.leftEdgeDay, 'OP-10: the choice becomes the place').not.toBeNull()
     built.oneMoreFrame()
-    expect(built.storedViewPlace().zoomY).toBe(chosen.zoomY)
+    expect(built.storedViewPlace().verticalZoomRatio).toBe(chosen.verticalZoomRatio)
   })
 
   it('人が全体表示を押したとき -- 選ばれた表示位置が文書へ着き、次のフレームが消さない', () => {
     const built = bench(documentWithNoViewPlace())
-    expect(built.storedViewPlace().scrollDate).toBeNull()
+    expect(built.storedViewPlace().leftEdgeDay).toBeNull()
     built.press(FIT)
     const chosen = built.storedViewPlace()
-    expect(chosen.scrollDate).not.toBeNull()
-    expect(chosen.scrollTaskGroupId).not.toBeNull()
+    expect(chosen.leftEdgeDay).not.toBeNull()
+    expect(chosen.topEdgeTaskGroupId).not.toBeNull()
     built.oneMoreFrame()
     expect(built.storedViewPlace()).toEqual(chosen)
   })
@@ -572,10 +544,10 @@ describe('FR-080 -- 書き出す絵は、画面が立っている答えで描く
   it('書き出す絵は OP-10 の答えの 6 つの値を持つ -- 文書が持つ `null` ではない', () => {
     const built = bench(documentWithNoViewPlace())
     const exported = built.exportedViewPlace()
-    expect(exported.scrollDate).not.toBeNull()
-    expect(exported.scrollTaskGroupId).not.toBeNull()
-    expect(exported.zoomX).not.toBe(built.storedViewPlace().zoomX)
-    expect(Number.isFinite(exported.scrollDateFraction)).toBe(true)
-    expect(Number.isFinite(exported.scrollTaskGroupFraction)).toBe(true)
+    expect(exported.leftEdgeDay).not.toBeNull()
+    expect(exported.topEdgeTaskGroupId).not.toBeNull()
+    expect(exported.dayWidthPx).not.toBe(built.storedViewPlace().dayWidthPx)
+    expect(Number.isFinite(exported.leftEdgeDayOffsetPercent)).toBe(true)
+    expect(Number.isFinite(exported.topEdgeTaskGroupOffsetPercent)).toBe(true)
   })
 })

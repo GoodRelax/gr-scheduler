@@ -288,6 +288,7 @@ export const heldOf = (document: Document): Held => ({ document, history: EMPTY_
 export function planned(held: Held, commands: readonly DocumentCommand[]): ReturnType<typeof planDocumentChange> {
   return planDocumentChange({
     defaultTaskGroupName: 'Row',
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document: held.document,
     expectedStamp: held.document.documentStamp,
     commands,

@@ -124,7 +124,7 @@ const lineOf = (id: string): string => MEMBERS.split(/\r?\n/).find((line) => lin
 
 // Spec: AM-29, QN-17, AV-15
 describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once', () => {
-  it('AG-12 (6) 問いを出したら答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと（MUST）: { isAccepted: true, pendingQuestion: "QN-17", stamp }', async () => {
+  it('AG-12 (6) 問いを出したら答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと（MUST）: { isAccepted: true, pendingQuestion: "aiOpenFileQuestion", stamp }', async () => {
     const { api, asked } = benchWith({}, true)
     const stampBefore = api.readStamp()
     const outcome = await Promise.race([
@@ -132,7 +132,9 @@ describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once
       new Promise<'waited'>((resolve) => setTimeout(() => resolve('waited'), 500)),
     ])
     expect(outcome).not.toBe('waited')
-    expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'QN-17', stamp: stampBefore })
+    // Why: the answer names the question by its unchanging English name, never the row id QN-17 (JDG-3285, JDG-3774);
+    // the glossary files QN-17 as aiOpenFileQuestion.
+    expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'aiOpenFileQuestion', stamp: stampBefore })
     expect(asked.count).toBe(1)
   })
 
@@ -194,7 +196,7 @@ describe('AM-29 / AV-4: while the person is busy the question is not put, and th
     const { api, asked } = benchWith(flags, true)
     expect((await requestOpenFile(api))['isAccepted']).toBe(false)
     flags.isQuestionAsked = false
-    expect(await requestOpenFile(api)).toMatchObject({ isAccepted: true, pendingQuestion: 'QN-17' })
+    expect(await requestOpenFile(api)).toMatchObject({ isAccepted: true, pendingQuestion: 'aiOpenFileQuestion' })
     expect(asked.count).toBe(1)
   })
 })
