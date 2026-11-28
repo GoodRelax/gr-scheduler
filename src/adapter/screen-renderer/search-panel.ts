@@ -1,4 +1,4 @@
-// File: ScreenRenderer: Builds the Search Panel description for one frame: title row, word field and the shown table.
+// File: ScreenRenderer: Builds the Search Window description for one frame: title row, word field and the shown table.
 // @unit      UF-180  (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -81,7 +81,7 @@ import {
 export { windowTitleEntriesOf }
 export type { EntryRefusal, SearchColumnView, SearchFilterChange, SearchFilterMenuView, SearchFilterValueView } from './table-window'
 
-const SEARCH_PANEL = 'Search Panel'
+const SEARCH_PANEL = 'Search Window'
 
 const TASKS_TABLE_ENTRY: IconId = 'IC-118'
 const COMMENT_BOXES_TABLE_ENTRY: IconId = 'IC-119'
@@ -338,7 +338,7 @@ function taskUidSetOf(schedule: ScheduleData): ReadonlySet<number> {
   return new Set((schedule.tasks ?? []).map((task) => task.uid))
 }
 
-// Spec: FR-151, T-330, S-442, SQ-5, S-635, TX-4, IMPS-1857, IMPS-1868, IMPS-1869
+// Spec: FR-151, T-330, S-442, SQ-5, S-635, TX-4, IMPS-1857, IMPS-1868, IMPS-1869, IMPS-1861
 // Why: view is the search table's view the document holds (tableViewOf), the panel the screen-only values.
 /** @purity pure */
 export function searchPanelFromSession(

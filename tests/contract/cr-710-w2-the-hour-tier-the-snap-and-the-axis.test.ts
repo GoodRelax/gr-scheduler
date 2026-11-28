@@ -107,6 +107,7 @@ describe('T-205: the new rows are 288 and 576 and sit in order after the day thr
 describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of day is shown', () => {
   const px = (threshold: number): number => threshold * PX_SCALE
 
+  // Spec: IMPS-701
   it.each([
     ['just under S-577', S_577 - 1, 'yearMonthDayWeekday'],
     ['just over S-577', S_577 + 1, 'dayHour'],
@@ -125,6 +126,7 @@ describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of 
     expect(rulerTierOf(px(threshold), withTime(false))).toBe('yearMonthDayWeekday')
   })
 
+  // Spec: IMPS-702
   it('goes finer, never coarser, as the day widens', () => {
     const order = ['year', 'yearMonth', 'yearMonthWeek', 'yearMonthDayWeekday', 'dayHour']
     let last = 0
@@ -136,6 +138,7 @@ describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of 
     expect(last).toBe(order.length - 1)
   })
 
+  // Spec: IMPS-1211, IMPS-706
   it('divides the width by the font the ruler is drawn with over S-8: a larger ruler font moves the boundary out', () => {
     // Why: beta has no stored ruler font; the larger font is the large preset, larger by L / M (S-70).
     const big = withTime(true, { fontSizePreset: 'large' })
@@ -295,7 +298,7 @@ describe('FR-158, TX-1, TX-2: the clock reads in 24 hours, the hour is not padde
 
   it('table T-375 keeps the general unpadded hour rule and names the tip (TX-2) as its one exception', () => {
     expect(REQUIREMENTS).toContain('⭐ 時刻は 24 時間制で、時を 0 で埋めず、分を 2 桁とする（`9:05`・`17:00`）')
-    expect(REQUIREMENTS).toContain('⚠️ ただし、ポインタを止めたときの説明（`TX-2`）だけは時も 2 桁に 0 で埋める（`09:05`）')
+    expect(REQUIREMENTS).toContain('⚠️ ただし、ポインターを止めたときの説明（`TX-2`）だけは時も 2 桁に 0 で埋める（`09:05`）')
   })
 })
 
@@ -303,6 +306,7 @@ describe('FR-016: the zoomX ceiling while the time of day is shown', () => {
   const S_579 = notStored('S-579')
   const S_1 = stored('S-1')
 
+  // Spec: IMPS-1464
   it('is 24 times the width of an hour at S-579, over S-1 as stored', () => {
     expect(S_579).toBe(60)
     const ceiling = zoomXCeiling({} as never, true)
@@ -315,7 +319,7 @@ describe('FR-016: the zoomX ceiling while the time of day is shown', () => {
     expect(stored('S-55')).toBe(240)
   })
 
-  it('does not depend on the Task Group Area: the ceiling of the days is another axis', () => {
+  it('does not depend on the Task Group Lanes: the ceiling of the days is another axis', () => {
     const narrow = { regions: { taskGroupArea: { width: 300 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
     const wide = { regions: { taskGroupArea: { width: 3000 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
     expect(zoomXCeiling(narrow, true)).toBe(zoomXCeiling(wide, true))

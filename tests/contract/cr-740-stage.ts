@@ -55,7 +55,7 @@ export const ALPHA_UID = 1
 // working start of its first day to the working end of its last (JDG-3342).
 const day = (d: number, time: string): string => `2026-04-${String(d).padStart(2, '0')}T${time}`
 
-// Why: no actual start, so the task is not started -- FR-043 draws its Actual Operation Dummy and
+// Why: no actual start, so the task is not started -- FR-043 draws its Actual Dummy and
 // T-023d GA-18 puts its progress marker outside the end grab, the two figures CA-1 (3) names.
 // Why: beta writes no null and no empty list, and the task names its task group in grs.taskGroupId.
 function notStartedTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {

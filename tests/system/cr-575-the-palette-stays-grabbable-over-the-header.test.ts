@@ -7,12 +7,12 @@ import { ERP_SAMPLE, REQUIREMENTS, openDocument, openStage, settle, type Stage }
 import { rowOf } from './sws-case'
 
 const FR_053_OVER_THE_HEADER = '`GRS` は、パレットを `App Header` の上へ運べるようにすること。'
-const FR_053_FOLLOWS_THE_POINTER = '掴み帯を握っている間、`GRS` はパレットをポインタに追従させること。'
-const FR_053_NEVER_OUT_OF_THE_WINDOW = '`GRS` は、掴み帯を閲覧環境の窓の外へ出さないこと。'
+const FR_053_FOLLOWS_THE_POINTER = 'グリップを握っている間、`GRS` はパレットをポインターに追従させること。'
+const FR_053_NEVER_OUT_OF_THE_WINDOW = '`GRS` は、グリップを閲覧環境の窓の外へ出さないこと。'
 const FR_053_WHAT_STAYS_IN =
   '`GRS` は、追従しているあいだも、離して角が決まるときも、窓の大きさが変わったときも、帯の上端と下端と、帯の右端の `IC-53` と `IC-75` を窓の中に置くこと。'
 const FR_053_MINIMIZED_SHOWS_THE_BAND_ONLY =
-  'パレットを最小化している間、`GRS` は、`S-206` の間の記録の入口を除き、掴み帯だけを出し、ほかは何も出さないこと。'
+  'パレットを最小化している間、`GRS` は、`S-206` の間の記録の入口を除き、グリップだけを出し、ほかは何も出さないこと。'
 const FR_152_FOLLOW_T_337 = '`GRS` は、コマンドパレットの前後を、`FR-152` の 表 T-337 に従わせること。'
 const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '`GRS` は、押下を、押下の点で最も手前に描いた UI パーツに受けさせること。'
 const T_337_NO_PART_STOPS_PRESSES_OUTSIDE = '`GRS` は、UI パーツに、UI パーツの外の押下を止めさせないこと'
@@ -233,6 +233,7 @@ test('CR-575 -- FR-053, FR-152, T-337 and IN-3 still say what these cases press,
 })
 
 test.describe('CR-575 item 2 -- the band is carried over the App Header and stays the front there (FR-053, T-337 UZ-5 over UZ-8)', () => {
+  // Spec: IMPS-1816
   test('FR-053 / T-337: over the header the band center shows the palette, and the band carries it back', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -252,6 +253,7 @@ test.describe('CR-575 item 2 -- the band is carried over the App Header and stay
     }
   })
 
+  // Spec: IMPS-1836
   test('FR-053 / IC-75: over the header IC-75 minimizes to the band alone, and the same entrance restores it in place', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -282,6 +284,7 @@ test.describe('CR-575 item 2 -- the band is carried over the App Header and stay
 })
 
 test.describe('CR-575 item 3 -- the palette over the open help is in front and armable (T-337 UZ-5 over UZ-7, JDG-661)', () => {
+  // Spec: IMPS-1750, IMPS-1803
   test('T-337: with the help open, an entrance of the palette carried over the help is the front and arms', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -329,6 +332,7 @@ test.describe('CR-575 item 4 -- the band never leaves the window (FR-053, JDG-66
     expect(insideWindow(read.minimize, read.window), `${FR_053_WHAT_STAYS_IN} ${when}: ${MINIMIZE} ${said(read.minimize)}`).toBe(true)
   }
 
+  // Spec: IMPS-1813
   test('FR-053: thrown past the top and the right edge, the band stays in while held and after release', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -352,6 +356,7 @@ test.describe('CR-575 item 4 -- the band never leaves the window (FR-053, JDG-66
     }
   })
 
+  // Spec: IMPS-1814
   test('FR-053: left at the bottom right corner, the band and its two marks stay in when the window shrinks', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)

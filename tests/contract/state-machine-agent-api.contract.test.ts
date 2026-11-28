@@ -224,6 +224,7 @@ describe('SD-3 (T-296): every cell of the table', () => {
       expect(effectsOf(result)).toEqual([STORE])
     })
 
+    // Spec: FR-365
     it('enabled x agentApiEntryPressed -> disabled / raiseNotice(RS-20) and the root cell storeAgentApiEnabling', () => {
       const result = step(withEnabling('enabled', base), PRESS)
       expect(agentOf(result.state)).toEqual({ [FIELD]: { kind: 'disabled' } })
@@ -335,7 +336,7 @@ describe('FR-065: one entrance enables and disables, remembered per browser', ()
     expect(enablingOf(step(once, loaded(false)).state)).toEqual({ kind: 'enabled' })
   })
 
-  it('**有効化はブラウザ（オリジン）ごとに記憶すること（MUST）', () => {
+  it('**有効化はブラウザー（オリジン）ごとに記憶すること（MUST）', () => {
     const on = step(emptyScreenSession, PRESS)
     const off = step(on.state, PRESS)
     expect(effectTypes(on)).toContain('storeAgentApiEnabling')

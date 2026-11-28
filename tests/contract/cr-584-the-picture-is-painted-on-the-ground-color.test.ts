@@ -122,6 +122,7 @@ const SETTINGS = ((): DocumentSettings => {
 })()
 
 describe('FR-017 with table T-205 -- S-83 and S-84 are the edges where the label fits (CR-584 T1, T2)', () => {
+  // Spec: IMPS-705
   it('the manuscript values reach the built constants (rule 04 section 2: change one value, a test goes red)', () => {
     expect(SETTINGS_CONSTANTS.rulerTierPxPerDayMonth, 'S-83 (MUST) "the thresholds are fixed values"').toBe(S_83)
     expect(SETTINGS_CONSTANTS.rulerTierPxPerDayWeek, 'S-84 (MUST) "the thresholds are fixed values"').toBe(S_84)
@@ -282,13 +283,13 @@ const TITLED: readonly Screen[] = [
   { width: 2560, height: 1440, appHeaderHeight: 48, why: 'a wider screen and band, ratio under 1' },
 ]
 
-describe('T-076 EP-1 -- the exported Document Title baseline sits S-225 x S-235 x S-33 below the band center (CR-584 T6)', () => {
+describe('T-076 EP-1 -- the exported Project Title baseline sits S-225 x S-235 x S-33 below the band center (CR-584 T6)', () => {
   it.each(TITLED)('$width x $height with a $appHeaderHeight px band ($why)', (screen) => {
     const scene = sceneOn(screen, 'light')
     const ratio = S_81_WIDTH / screen.width
     const band = scene.regions.appHeader
     const text = /<text\b((?:[^<>"]|"[^"]*")*)>([^<]*)<\/text>/.exec(pictureOrThrow(exportSvg(scene)).svg)
-    expect(text?.[2], 'EP-1 (MUST) "draw the band and the Document Title"').toBe(TITLE)
+    expect(text?.[2], 'EP-1 (MUST) "draw the band and the Project Title"').toBe(TITLE)
     const baseline = Number(attrsOf(text?.[1] ?? '')['y'])
     const wanted = (band.y + band.height / 2 + S_225 * S_235 * S_33) * ratio
 

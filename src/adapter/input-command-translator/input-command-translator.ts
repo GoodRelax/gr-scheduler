@@ -330,7 +330,7 @@ export const UNASSIGNED: TranslatedInput = { action: null, isBrowserDefaultStopp
 
 export const CONSUMED_ELSEWHERE: TranslatedInput = { action: null, isBrowserDefaultStopped: true }
 
-const DOCUMENT_TITLE_PART = 'Document Title'
+const DOCUMENT_TITLE_PART = 'Project Title'
 
 export type GrabTaskGroup = GrabArea
 
@@ -1058,7 +1058,7 @@ function commandFromItemPress(release: PointerInput, press: PointerPress, contex
   return commandFromGrab(release, press, context)
 }
 
-// Spec: T-023a, IN-1, IN-1a, MK-10, IMPS-1491, PTD-4a, DC-5
+// Spec: T-023a, IN-1, IN-1a, MK-10, IMPS-1491, PTD-4a, DC-5, IMPS-1624
 /** @purity pure */
 function pointerAssignment(input: PointerInput, context: InputContext): TranslatedInput {
   if (input.phase === 'down') {
@@ -1125,7 +1125,7 @@ export function isLandingMarkKeptBy(
   if (input.phase !== 'down' || input.clickCount >= 2) return true
   if (press === null) return false
   const on = press.on
-  // Trap: the Task Group Area test matches pointerAssignment; a PTD-1 press elsewhere pans nothing.
+  // Trap: the Task Group Lanes test matches pointerAssignment; a PTD-1 press elsewhere pans nothing.
   if (on === null) return press.pressRow === 'PTD-1' && regionAtPointer(regions, input.x, input.y) === 'taskGroupArea'
   if (on.scrollbarAxis !== undefined) return true
   return on.entry !== null && VIEW_SCALE_ENTRIES.includes(on.entry)
@@ -1163,7 +1163,7 @@ function panFollow(input: PointerInput, context: InputContext): TranslatedInput 
   return panTo(context, -by.dx, -by.dy)
 }
 
-// Spec: T-109, IN-1, FR-085, OP-15, MK-9, IMPS-1452, IMPS-1943, IMPS-1114, IMPS-1214, IMPS-152
+// Spec: T-109, IN-1, FR-085, OP-15, MK-9, IMPS-1452, IMPS-1943, IMPS-1114, IMPS-1214, IMPS-152, IMPS-177
 /** @purity pure */
 function commandFromEntry(
   release: PointerInput,

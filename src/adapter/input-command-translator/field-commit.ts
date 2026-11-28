@@ -918,7 +918,7 @@ function dataWallTextOf(text: string, column: string, context: InputContext): st
   return (DATE_COLUMNS.Task as readonly string[]).includes(column) ? typedDataWallTextOf(text, context) : text
 }
 
-// Spec: TX-3, FR-156, FR-046, IMPS-535
+// Spec: TX-3, FR-156, FR-046, IMPS-535, IMPS-1605
 /** @purity pure */
 function typedDataWallTextOf(text: string, context: InputContext): string {
   const settings = settingsOf(context.document)

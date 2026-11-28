@@ -47,9 +47,9 @@ const LP_THE_ASSIGNEE_LABEL =
   '担当と進捗は 1 枚の札にまとめ、右寄せで、描いている予定と実績のうち早いほうの開始から `S-302` だけ左に置くこと（MUST）。'
 const LP_THE_SEPARATOR = '担当と進捗の区切りは「 : 」（半角コロンの前後に空白 1 つ）とすること（MUST）。'
 const LP_THE_RESUME_ICON_IS_OUT_OF_THE_ROW =
-  '再開アイコンは本表の並びには入らない（MUST） —— 未定のアイコンも入らない。'
+  '再開マークは本表の並びには入らない（MUST） —— 未定のアイコンも入らない。'
 const LP_WHEN_IT_DOES_NOT_FIT_AND_THE_ICON_IS_REACHED =
-  '矩形で「入らない」とき、札（マーカーと名前）は `LP-2` の位置に置き、その並びが再開アイコンに届くときだけ、アイコンの掴む箱（表 T-266 の `GA-20`）の右端から `S-584` だけ右に並べること（MUST）。'
+  '矩形で「入らない」とき、札（マーカーと名前）は `LP-2` の位置に置き、その並びが再開マークに届くときだけ、アイコンの掴む箱（表 T-266 の `GA-20`）の右端から `S-584` だけ右に並べること（MUST）。'
 const LP_THE_MARKER_POSITION_IS_ITS_LEFT = '「マーカーの位置」はマーカーの左端である。'
 
 const SHORT = 'ab'
@@ -109,6 +109,7 @@ const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5), percentComple
 const NO_MARKER = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 
 describe(`T-273 LP-1 -- ${says('LP-1')}`, () => {
+  // Spec: IMPS-1683
   it('stands the marker left S-584 right of the start of the basis and the name S-32 right of it', () => {
     const scene = rectangle(WIDE_ACTUAL)
     const basis = basisOf(scene)
@@ -235,6 +236,7 @@ describe(`T-273 LP-8 -- ${says('LP-8')}`, () => {
 })
 
 describe('T-273 the closing rules of the table', () => {
+  // Spec: IMPS-1720, IMPS-1721
   it(LP_NEVER_THE_NAME_LEFT_OF_THE_MARKER, () => {
     const frames = Array.from({ length: 24 }, (_, index) => 25 - index).map((lastDay) =>
       rectangle({ actualStart: day(2), actualFinish: day(lastDay), percentComplete: 50 }, {}, LONG),
@@ -247,6 +249,7 @@ describe('T-273 the closing rules of the table', () => {
     }
   })
 
+  // Spec: IMPS-1714, IMPS-1715
   it(LP_THE_ASSIGNEE_LABEL, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(6), finish: day(28), ...WIDE_ACTUAL })],
@@ -262,6 +265,7 @@ describe('T-273 the closing rules of the table', () => {
     expect(label.right, LP_THE_ASSIGNEE_LABEL).toBeCloseTo(earliest - ASSIGNEE_GAP, 6)
   })
 
+  // Spec: IMPS-1713, IMPS-1719, IMPS-925, FR-340
   it(LP_THE_SEPARATOR, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(2), finish: day(28), ...WIDE_ACTUAL })],
@@ -272,6 +276,7 @@ describe('T-273 the closing rules of the table', () => {
     expect(scene.placedOf(1).outsideLabel, LP_THE_SEPARATOR).toContain(' : ')
   })
 
+  // Spec: IMPS-1730, IMPS-1734, IMPS-1735, OR-2
   it(`${LP_THE_RESUME_ICON_IS_OUT_OF_THE_ROW} ${LP_WHEN_IT_DOES_NOT_FIT_AND_THE_ICON_IS_REACHED}`, () => {
     const undecided = rectangle(
       { actualStart: day(2), stop: day(4), resumeValid: false, percentComplete: 20 },

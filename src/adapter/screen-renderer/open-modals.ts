@@ -36,16 +36,16 @@ import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 import license from './license.json'
 
-const HELP_MODAL = 'Help Modal'
+const HELP_MODAL = 'Help Window'
 
 const ICON_TABLE = 'T-109'
 
 const MAXIMIZE_ICON: IconId = 'IC-130'
 const RESTORE_ICON: IconId = 'IC-131'
 
-const EXPORT_CHOOSER = 'Export Chooser'
+const EXPORT_CHOOSER = 'Save As Dialog'
 
-const OPEN_CHOOSER = 'Open Chooser'
+const OPEN_CHOOSER = 'Open File Dialog'
 
 const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
 
@@ -156,7 +156,7 @@ const FORMAT_NAME_BY_TASK_GROUP = new Map(
   displayWords.exportFormats.map((entry) => [entry.specTableRowId, entry]),
 )
 
-// Spec: IMPS-1033, IMPS-1038, IMPS-1039
+// Spec: IMPS-1033, IMPS-1038, IMPS-1039, IMPS-1035
 /** @purity pure */
 function exportFormatChoices(
   language: DisplayLanguage,
@@ -172,7 +172,7 @@ const NO_WORDS = ''
 
 const FIT_SPAN_WORD = displayWords.exportChooser.find((entry) => entry.part === 'fitSpan')
 
-// Spec: FR-096, IX-12, FX-1, FX-8, IMPS-1045, IMPS-1046
+// Spec: FR-096, IX-12, FX-1, FX-8, IMPS-1045, IMPS-1046, IMPS-1047
 /** @purity pure */
 function fitSpanLineOf(settings: DocumentSettings, language: DisplayLanguage): string | null {
   const range = settings.fitDayRange
@@ -388,6 +388,7 @@ function commandItemFor(icon: IconId, language: DisplayLanguage): CommandItem {
   }
 }
 
+// Spec: IMPS-906
 /** @purity pure */
 function commandsOnSurface(surface: string, language: DisplayLanguage): readonly CommandItem[] {
   return iconRoster.icons
@@ -500,7 +501,7 @@ function holidaySettingsOrBare(frame: SurfaceFrame): OpenModal {
   return holidaySettingsOf(session, schedule, heading, commands, language)
 }
 
-// Spec: FR-029, FR-038, IMPS-901, WM-6, WM-7
+// Spec: FR-029, FR-038, IMPS-901, WM-6, WM-7, WM-4
 /** @purity pure */
 export function openModalFromSession(
   session: ScreenSession,

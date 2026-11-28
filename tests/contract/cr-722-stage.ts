@@ -123,7 +123,7 @@ export function wordOf(group: string, key: string, language: DisplayLanguage): s
 
 // Spec: TV-11
 export const SURFACE_OF: Readonly<Record<VisibilityTable, string>> = {
-  searchWindow: 'Search Panel',
-  delayDiagnosisReportWindow: 'Delay Diagnostics Report',
+  searchWindow: 'Search Window',
+  delayDiagnosisReportWindow: 'Delay Diagnosis Report',
   resourceListWindow: 'Resource List',
 }

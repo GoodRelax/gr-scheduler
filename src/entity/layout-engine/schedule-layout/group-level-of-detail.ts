@@ -27,7 +27,7 @@ export function keptInViewByShowMode(unfoldedTaskGroups: readonly TaskGroup[]): 
   return kept
 }
 
-// Spec: LC-2, FR-018, S-629, S-87, S-88, FR-055, IMPS-773, IMPS-775, IMPS-776, TD-4, IMPS-1977
+// Spec: LC-2, FR-018, S-629, S-87, S-88, FR-055, IMPS-773, IMPS-775, IMPS-776, TD-4, IMPS-1977, IMPS-811
 // Why: a stored automaticallyShownDepth is drawn as stored (closed range, depth <= it); the opening and the fit
 // store the one Zoom to Fit picks (view-place.ts, fitZoom).
 // Why: with none stored, the depth the ratio reaches by the S-87/S-88 thresholds stands in; the frame draws a chosen one.

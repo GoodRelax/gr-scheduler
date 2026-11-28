@@ -190,6 +190,7 @@ const stepAfter = (scale: number, by: number): number => DISPLAY_SCALE_STEPS[DIS
 const percentOf = (ratio: number): number => Math.round(ratio * 100)
 
 describe('SE-1 / SE-2 (MUST) -- one message with the value after the press', () => {
+  // Spec: IMPS-1234, IMPS-1244
   it.each([
     ['IC-105', 1],
     ['IC-104', -1],

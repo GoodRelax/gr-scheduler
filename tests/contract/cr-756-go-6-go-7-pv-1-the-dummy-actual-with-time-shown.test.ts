@@ -32,7 +32,7 @@ const GO_6_THE_FLOOR = '`S-585` の稼働時間を進めた瞬間が `FR-011` �
 const GO_7_THE_PLAN_START_INSTANT = '`actualStart` ＝ 予定の開始日（時刻を表示しているとき（`FR-158`）は予定の開始の瞬間 —— 表 T-240 の `DM-1` であり、日の既定の開始時刻へ丸めない）'
 const GO_8_THE_SAME_DAY = '`actualStart` ＝ 離した所、実績の最後の日 ＝ 同じ日（`S-130`）'
 const GO_9_RIGHT_OF_THE_DUMMY =
-  '進捗マーカーが未着手のダミーの右に立つとき、`GRS` は、`actualStart` ＝ 予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）、実績の最後の日 ＝ 離した所そのもの、と置くこと。'
+  '進捗ステータスマークが未着手のダミーの右に立つとき、`GRS` は、`actualStart` ＝ 予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）、実績の最後の日 ＝ 離した所そのもの、と置くこと。'
 const GO_9_LEFT_OF_THE_PLAN_START =
   '予定の開始より左で離したとき、`GRS` は、予定の開始に 表 T-240 の `DM-2` の長さの実績を置くこと（時刻を表示しているときは `GO-6` の時刻の段と同じ長さ）。'
 const PV_1_NOT_ROUNDED =
@@ -129,6 +129,7 @@ describe(`T-245 GO-6 (beginTaskActual, GA-5): ${GO_6_S_585_WORKING_MINUTES}`, ()
     expect(task.resumeValid, '⭐ 片端だけが決まった状態を作らないこと（MUST）').toBe(true)
   })
 
+  // Spec: IMPS-401
   it(`time shown on the day unit (SG-1): ${GO_6_THE_FLOOR}`, () => {
     const task = begun(true, 'barDummyStart', '2026-04-07T08:00:00', DAY_UNIT)
     expect(written(task), GO_6_THE_FLOOR).toEqual({ actualStart: '2026-04-07T08:00', last: '2026-04-07T17:00' })
@@ -224,6 +225,7 @@ describe('the screen: a dummy released or pressed with time of day shown (DFC-25
     })
   })
 
+  // Spec: IMPS-1602
   it(`day tier with time shown, GA-5 released at 03:00 on 04-07: ${FR_103_THE_NEAREST_DAY_EDGE}`, () => {
     const one = stageOf({ isTimeOfDayVisible: true, pxPerDay: DAY_TIER })
     dragFrom(one, halfOf(one, TIMED_UID, 'left'), xOfInstant(one, '2026-04-07T03:00:00'))

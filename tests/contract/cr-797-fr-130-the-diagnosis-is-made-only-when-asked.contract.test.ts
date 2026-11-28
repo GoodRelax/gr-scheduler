@@ -31,7 +31,7 @@ const FR_130_NEVER_BY_ITSELF = '診断を出している間、文書が変わっ
 const FR_130_ONLY_WHEN_ASKED = '`GRS` は、診断を、`IC-107`（窓を閉じたあと）と `IC-168` を押したときと、AI が `Agent API` の `AM-31`（`runDelayDiagnosis`）を呼んだときだけにやり直すこと。'
 const FR_130_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直し、やり直した結果をマーカーと一覧に出すこと。'
 const FR_130_OPERATED_DROPS =
-  '`GRS` は、進捗マーカーを押して状態を巡らせたか、引いて実績の終了を動かした `Task`（表 T-270 の `PE-8`・`PE-10`）を、次に診断するまで `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の印を描かずに、普段の状態の印で描くこと。'
+  '`GRS` は、進捗ステータスマークを押して状態を巡らせたか、引いて実績の終了を動かした `Task`（表 T-270 の `PE-8`・`PE-10`）を、次に診断するまで `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の印を描かずに、普段の状態の印で描くこと。'
 const FR_130_JUMP_KEEPS = '窓が開いている間、マーカーを押して行へ送るだけのとき（`FR-134` の 表 T-346 の `RW-19`）、`GRS` は、診断の印を外さないこと。'
 const FR_130_ONLY_END = '`GRS` は、`IC-40`（`FR-049`）を押したときにだけ、診断の表示を終えること（`RW-1`）。'
 const PE_8_DROPS = '押して巡らせても引いても、`GRS` は、マーカーのタスクの `DG-1` 〜 `DG-3` の印を次の診断まで外すこと（`FR-130`）。'
@@ -146,6 +146,7 @@ const currentUids = (stage: WindowStage): readonly number[] =>
   (reportOf(stage)?.rows ?? []).flatMap((row) => (row.isCurrent === true && row.target?.kind === 'task' ? [row.target.taskUid ?? -1] : []))
 
 describe('FR-130 (a) -- an edit that touches no marker rebuilds nothing', () => {
+  // Spec: IMPS-557
   it('moving other tasks through the Agent API leaves the DG marks and the report rows as diagnosed', async () => {
     const stage = await diagnosed()
     expect([SELF, LATE, PARENT].map((uid) => symbolOf(stage, uid)), 'premise').toEqual(['DG-1', 'DG-2', 'DG-3'])
@@ -217,6 +218,7 @@ describe('FR-130 / PE-8 (b) -- window closed: a pressed marker drops its own DG 
 })
 
 describe('FR-130 / RW-19 / PE-8 (c) -- window open: the jump keeps the mark, the cycling press drops it', () => {
+  // Spec: IMPS-561
   it('the first press jumps to the row (mark stays); the next press on the marked row cycles and drops the mark', async () => {
     const stage = await diagnosed()
     const before = taskText(stage, LATE)
@@ -267,6 +269,7 @@ const entryOf = (stage: WindowStage, icon: string): FakeElement | null =>
 const weightOf = (element: FakeElement | null): string => (element?.getAttribute('style') ?? '').replace(/\s+/g, '')
 
 describe('FR-130 / RW-3 (e) -- IC-168 makes the diagnosis again with the window kept open', () => {
+  // Spec: IMPS-555
   it('IC-168 alone brings back the mark that a press dropped, and the window is open all the while', async () => {
     const stage = await diagnosed()
     await stage.press('IC-107')

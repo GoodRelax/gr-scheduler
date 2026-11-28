@@ -93,7 +93,7 @@ function shapeChoiceRefusals(style: TaskStyle): readonly Refusal[] {
 // Spec: T-108, CM-106
 const EDIT_TASK_STYLE_GROUPS = setGroupsOf<EditTaskStyleSet>()()
 
-// Spec: CM-106, FR-083, FR-016, IMPS-1893, IMPS-135
+// Spec: CM-106, FR-083, FR-016, IMPS-1893, IMPS-135, FR-161
 /** @purity pure */
 export function editTaskStyle(document: Document, command: TaskCommandOf<'editTaskStyle'>, task: Task): EditResult {
   const written = editedRecord(task.grs.style, command, EDIT_TASK_STYLE_GROUPS, EDIT_TASK_STYLE_CLEARS)

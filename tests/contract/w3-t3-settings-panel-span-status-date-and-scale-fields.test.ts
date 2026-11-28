@@ -35,10 +35,10 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 // Why: CR-690 -- table T-369 holds the face's order; the fit span (K-141) stands under its fix (K-142, FO-9).
 const CLAUSE_SPAN_FIELD_PLACE = '| FO-10 | 全体表示時の期間 | 表 T-104 の `K-141` | 同表の `FX-5` |'
 const CLAUSE_STATUS_DATE_FIELD =
-  '`GRS` は、基準日を打つ欄を、文書の設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-8` の場所に置くこと。'
+  '`GRS` は、基準日を打つ欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-8` の場所に置くこと。'
 const CLAUSE_STATUS_DATE_NAME = '`GRS` は、基準日を打つ欄の名を、`FR-038` の辞書が 表 T-109 の `IC-44` に持つ語とすること。'
 const CLAUSE_SCALE_FIELD =
-  '`GRS` は、表示の倍率を選ぶ欄を、文書の設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-3` の場所に置くこと。 | FR-039 |\n| IMPS-1238 | 表示の倍率を選ぶ欄の段 | `GRS` は、表示の倍率を選ぶ欄に、`S-234` の型の欄の段を同じ順に並べて選ばせること。 | FR-039 |\n| IMPS-1239 | 表示の倍率を選んだとき | `GRS` は、表示の倍率を選ぶ欄で選んだ段で、表 T-108 の `CM-111`（`set` の `displayScaleRatio`）を 1 回発行すること。'
+  '`GRS` は、表示の倍率を選ぶ欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-3` の場所に置くこと。 | FR-039 |\n| IMPS-1238 | 表示の倍率を選ぶ欄の段 | `GRS` は、表示の倍率を選ぶ欄に、`S-234` の型の欄の段を同じ順に並べて選ばせること。 | FR-039 |\n| IMPS-1239 | 表示の倍率を選んだとき | `GRS` は、表示の倍率を選ぶ欄で選んだ段で、表 T-108 の `CM-111`（`set` の `displayScaleRatio`）を 1 回発行すること。'
 // Why: in table T-369 FO-9's fix, FO-7's read-out and FO-2's theme color stand right above these three.
 const K_SPAN_FIX = 'K-142'
 const DRAWN_WIDTH_READOUT = 'WF-3'
@@ -167,11 +167,13 @@ describe('FR-072 T-369 FO-10 -- the fit span field stands right below its fix (F
 })
 
 describe('FR-046 -- the status date field', () => {
+  // Spec: IMPS-530
   it(`"${CLAUSE_STATUS_DATE_FIELD}" -- it stands right below FO-7's current width`, () => {
     const panel = settingsPanel()
     expect(placeOf(panel, IC_44)).toBe(placeOf(panel, DRAWN_WIDTH_READOUT) + 1)
   })
 
+  // Spec: IMPS-531
   it(`"${CLAUSE_STATUS_DATE_FIELD}" -- a committed date issues ${CM_3} once`, () => {
     const field = oneFieldOf(settingsPanel(), IC_44)
     const date = '2027-07-01'
@@ -181,18 +183,21 @@ describe('FR-046 -- the status date field', () => {
     expect(JSON.stringify(commands)).toContain(date)
   })
 
+  // Spec: IMPS-532
   it(`"${CLAUSE_STATUS_DATE_FIELD}" -- an emptied field issues ${CM_4} once`, () => {
     const field = oneFieldOf(settingsPanel(), IC_44)
     const commands = commandFromFieldCommit(commit(field, ''), contextOf(TEMPLATE))
     expect(kindsOf(commands)).toEqual([CM_4])
   })
 
+  // Spec: IMPS-533
   it.each(['ja', 'en'] as const)(`"${CLAUSE_STATUS_DATE_NAME}" -- %s`, (language) => {
     expect(oneFieldOf(settingsPanel(language), IC_44).name).toBe(statusDateWordOf(language))
   })
 })
 
 describe('FR-039 -- the display scale field', () => {
+  // Spec: IMPS-1237
   it(`"${CLAUSE_SCALE_FIELD}" -- it stands right below FO-2's theme color field`, () => {
     const panel = settingsPanel()
     expect(placeOf(panel, K_SCALE)).toBe(placeOf(panel, K_THEME) + 1)

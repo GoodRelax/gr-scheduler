@@ -29,8 +29,8 @@ const REQUIREMENTS = unbroken(
 const FR_039_THE_TWO_KEYS = '`GRS` は、表示の倍率を 1 段ずつ上げ下げする割当を、表 T-036 の `SK-22`（上げる）と `SK-23`（下げる）にすること。'
 const T_036_PLAIN_CTRL_IS_THE_BROWSERS =
   '`GRS` は、`Shift` を伴わない `Ctrl` ＋ `+` / `-` / `0` をショートカットキーに割り当てないこと。'
-const MK_10_STOPS_ASSIGNED = '`GRS` は、ブラウザの既定動作を画面全体で止めること。'
-const MK_10_KEEPS_UNASSIGNED = '`GRS` は、割り当てていない組合せのブラウザの既定動作を止めないこと'
+const MK_10_STOPS_ASSIGNED = '`GRS` は、ブラウザーの既定動作を画面全体で止めること。'
+const MK_10_KEEPS_UNASSIGNED = '`GRS` は、割り当てていない組合せのブラウザーの既定動作を止めないこと'
 
 describe('CR-410 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -133,6 +133,7 @@ const viewOf = (after: Record<string, unknown>) => ({
 })
 
 describe('SK-22 / SK-23 -- Ctrl + Shift + [+] / [-] move the display scale one step of S-234', () => {
+  // Spec: IMPS-1236
   it('raises the default one step with SK-22, and stops the browser default (MK-10)', () => {
     const built = stage({ displayScaleRatio: DEFAULT_DISPLAY_SCALE })
     expect(built.press(key('+', CTRL_SHIFT)), MK_10_STOPS_ASSIGNED).toBe(true)
@@ -147,6 +148,7 @@ describe('SK-22 / SK-23 -- Ctrl + Shift + [+] / [-] move the display scale one s
 
   // Why: every step redraws the startup template at a new scale, so this one case outgrows the
   // Why: 5 s default on a loaded machine; the timeout is named here, not raised for the file (DFC-2312).
+  // Spec: IMPS-1232
   it('walks every step in the order table T-202 spells, up and then down', { timeout: WALK_TIMEOUT_MS }, () => {
     const built = stage({ displayScaleRatio: LOWEST })
     const up: number[] = [LOWEST]
@@ -163,6 +165,7 @@ describe('SK-22 / SK-23 -- Ctrl + Shift + [+] / [-] move the display scale one s
     expect(down).toEqual([...DISPLAY_SCALE_STEPS].reverse())
   })
 
+  // Spec: IMPS-1233
   it('changes nothing past either end, and does not wrap', () => {
     const top = stage({ displayScaleRatio: HIGHEST })
     top.press(key('+', CTRL_SHIFT))
@@ -184,6 +187,7 @@ describe('JDG-301 -- Ctrl + Shift + [0] is no longer assigned, so MK-10 leaves i
 })
 
 describe('MK-10 (MUST NOT) -- Ctrl + [+] / [-] / [0] without Shift are the browser zoom, and GRS takes none of them', () => {
+  // Spec: IMPS-1876
   it.each(['+', '-', '0'])('leaves the document alone and the browser default running for Ctrl + %s', (sign) => {
     const start = AWAY_VIEW
     const built = stage(start)

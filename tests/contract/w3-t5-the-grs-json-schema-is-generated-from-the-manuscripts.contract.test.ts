@@ -12,7 +12,7 @@ const SOURCE = join(process.cwd(), 'docs', 'spec', '_source')
 const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
 const SCHEMA_IS_GENERATED = '`GRS JSON` のスキーマは、原稿から起こす生成物とすること。'
-const TWO_MANUSCRIPTS = '`GRS JSON` のスキーマを起こす原稿は、日程データの群の `_source/erd.json` と、見せ方の群の `_source/settings.json` の 2 つとすること。'
+const TWO_MANUSCRIPTS = '`GRS JSON` のスキーマを起こす原稿は、スケジュールデータの群の `_source/erd.json` と、見せ方の群の `_source/settings.json` の 2 つとすること。'
 
 // Why: in the beta manuscript (CR-851) the root entity is the schema root, an inline entity is the root property
 // whose column names it as its `object`, and a value entity (Uid, Day, ...) has no columns.
@@ -52,6 +52,7 @@ describe('W3-T5 -- the manuscript these cases are driven by', () => {
 })
 
 describe(`05-07 "${SCHEMA_IS_GENERATED}"`, () => {
+  // Spec: IMPS-1365, IMPS-1391, IMPS-1344
   it('the published schema is byte for byte what its generator raises from the manuscripts', () => {
     const run = spawnSync('python', [join(SOURCE, 'erd_json_to_schema.py'), '--check'], {
       cwd: process.cwd(),
@@ -62,6 +63,7 @@ describe(`05-07 "${SCHEMA_IS_GENERATED}"`, () => {
     expect({ status: run.status, out: `${run.stdout}${run.stderr}`.trim() }, SCHEMA_IS_GENERATED).toMatchObject({ status: 0 })
   })
 
+  // Spec: IMPS-1361, IMPS-1393, IMPS-1345
   it.each(ERD.entities.map((entity) => [entity.name, entity] as const))(
     'the schema holds %s with exactly the columns erd.json gives it, and no column of its own',
     (name, entity) => {

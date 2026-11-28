@@ -21,9 +21,9 @@ const FR_130_RERUN_BY_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、
 const RW_1_OPEN_PRESS = '窓が開いている間（最小化（`IC-129`）を含む）、`IC-107` を押したとき、`GRS` は、`IC-52` と同じく窓だけを閉じること（`FR-130`）。'
 const RW_1_PRESSED_LOOK = '窓が開いている間（`_assets/tbl-settings.md` の 表 T-206 の `S-451`）、`GRS` は、`IC-107` を押されている見た目（表 T-237 の `EN-2`）で描くこと。'
 const RW_1_UNPRESSED_WITH_MARKS = '窓だけを閉じている間、`GRS` は、`IC-107` を押されていない見た目で描くこと。'
-const RW_1_ENDING = '`GRS` は、診断の表示を終える入口を、進捗マーカーの表示の切替 `IC-40`（`FR-049`）とすること。'
+const RW_1_ENDING = '`GRS` は、診断の表示を終える入口を、進捗ステータスマークの表示の切替 `IC-40`（`FR-049`）とすること。'
 const RW_1_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま診断をやり直すこと（`FR-130`）。'
-const RW_1_IC_168_KEEPS = '窓の `IC-168` を押したとき、`GRS` は、位置・大きさ・語・フィルタ・並べ替え・修正の記録を保つこと（`RW-8`・`RW-16`）。'
+const RW_1_IC_168_KEEPS = '窓の `IC-168` を押したとき、`GRS` は、位置・大きさ・語・フィルター・並べ替え・修正の記録を保つこと（`RW-8`・`RW-16`）。'
 const RW_3_HEAD = '`GRS` は、タイトルバーの下の 1 行に、左から、`IC-168`（再診断 —— 語の入口、語は `_assets/tbl-settings.md` の 表 T-206 の `S-623` の太さ、`RW-1`）・`IC-140`（`[.md]`）・`IC-108`（クリップボードへコピーする）・入力欄を置くこと。'
 const RW_3_EVERY_TABLE = '`GRS` は、`IC-168` を 3 つの表（`RW-11`）のどれを出しているときも置くこと。'
 
@@ -140,6 +140,7 @@ describe('CR-781 -- the clauses this file is driven by', () => {
 })
 
 describe(`FR-130 / RW-1 / IC-107 -- ${RW_1_OPEN_PRESS}`, () => {
+  // Spec: IMPS-545
   it('with the window never opened, a press runs the diagnosis, draws the marks and opens the window; IC-107 looks pressed', async () => {
     const stage = await staged()
     await stage.press('IC-107')
@@ -149,6 +150,7 @@ describe(`FR-130 / RW-1 / IC-107 -- ${RW_1_OPEN_PRESS}`, () => {
     expectPressed(stage, true, 'IC-107 while the window is open')
   })
 
+  // Spec: IMPS-551
   it('with the window open, a press closes the window alone: the marks stay and IC-107 is not pressed (RW-1)', async () => {
     const stage = await staged()
     await stage.press('IC-107')
@@ -187,6 +189,7 @@ describe(`FR-130 / RW-1 / IC-107 -- ${RW_1_OPEN_PRESS}`, () => {
     expectPressed(stage, true, 'IC-107 after the press that opened the window')
   })
 
+  // Spec: IMPS-552
   it('the result is the one of the document as it is now: a change made while the window was closed shows in the marks (FR-130)', async () => {
     const stage = await staged()
     await stage.press('IC-107')
@@ -247,6 +250,7 @@ describe(`RW-1 / IC-40 -- ${RW_1_ENDING}`, () => {
     expect(icons.slice(0, 3)).toEqual(['IC-168', 'IC-140', 'IC-108'])
   })
 
+  // Spec: IMPS-554
   it('pressing IC-40 ends the diagnosis: the window is gone, the marks are gone, IC-107 is not pressed', async () => {
     const stage = await staged()
     await stage.press('IC-107')

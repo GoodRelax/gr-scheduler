@@ -3991,7 +3991,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "日程データの群が動いた刻。動かす条件は `FR-063`。**監視（`AG-6`）が見るのはこれだけである**"
+      "ja": "スケジュールデータの群が動いた刻。動かす条件は `FR-063`。**監視（`AG-6`）が見るのはこれだけである**"
      },
      "schemaNote": {
       "en": "A change of documentSettings alone does not move this time."

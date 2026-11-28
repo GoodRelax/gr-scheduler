@@ -27,7 +27,7 @@ const T_369_FOLDABLE = '組の見出しを押したとき、`GRS` は、見出�
 const T_369_WORDS = '`GRS` は、読むだけの行の名を 表 T-380 の「名の語」とすること。'
 const T_369_NO_RAW =
   '`GRS` は、読むだけの行の値を保存の字のまま（例: `true`・`auto`・`0.8666666666666667`・`2026-03-29T00:00:00`）見せないこと。'
-const T_369_NO_CONTROL = '`GRS` は、読むだけの行に操作子を置かないこと。'
+const T_369_NO_CONTROL = '`GRS` は、読むだけの行に入力欄を置かないこと。'
 const T_369_FO_12 = '`GRS` は、日数の数の欄の右に単位の語を置くこと。'
 
 const SECTION = 'readOnlySettings'
@@ -315,17 +315,17 @@ describe('CR-754 premise -- the clauses and table T-380 these cases read', () =>
       'groupTableViews',
     ])
     expect([...new Set(T_380.map((one) => one.section).filter((one) => one !== null))]).toEqual([
-      'Search Panel',
+      'Search Window',
       'Resource List',
-      'Delay Diagnostics Report',
+      'Delay Diagnosis Report',
     ])
     expect(T_380.filter((one) => one.specTableRowId === 'RN-8').map((one) => one.key.split('.').pop())).toEqual(
       T_380.filter((one) => one.specTableRowId === 'RN-6').map((one) => one.key.split('.').pop()),
     )
   })
 
-  it('JDG-2103: the column filters read "列ごとのフィルタ"', () => {
-    expect(partWord(SECTION, 'columnFilters', 'ja')).toBe('列ごとのフィルタ')
+  it('JDG-2103: the column filters read "列ごとのフィルター"', () => {
+    expect(partWord(SECTION, 'columnFilters', 'ja')).toBe('列ごとのフィルター')
   })
 
   it('JDG-2234 / JDG-2240: the en words are Shown / Hidden, View, Shown Resources, and the eleven true-false rows read as the things', () => {
@@ -350,6 +350,7 @@ describe('CR-754 premise -- the clauses and table T-380 these cases read', () =>
 })
 
 describe(`T-369 -- ${T_369_AFTER_FO_16}`, () => {
+  // Spec: IMPS-106
   it.each(LANGUAGES)('%s: the read-only rows come after FO-16 and nothing else does', (language) => {
     const fields = panelOf(language).fields
     const shift = fields.findIndex((one) => one.name === iconLabel(TIME_SHIFT, language))
@@ -359,6 +360,7 @@ describe(`T-369 -- ${T_369_AFTER_FO_16}`, () => {
     expect(fields.slice(firstReadOnly).every((one) => one.readOnlyGroup !== undefined)).toBe(true)
   })
 
+  // Spec: IMPS-111, IMPS-115
   it.each(LANGUAGES)('%s: the rows stand in the groups and the order of T-380, every group and window named by the dictionary', (language) => {
     const drawn = readOnlyFieldsOf(panelOf(language)).map((one) => ({
       group: one.readOnlyGroup?.name,
@@ -387,6 +389,7 @@ describe(`T-369 -- ${T_369_AFTER_FO_16}`, () => {
 })
 
 describe(`T-369 -- ${T_369_WORDS}`, () => {
+  // Spec: IMPS-112
   it.each(LOOKS.flatMap(([name, settings]) => LANGUAGES.map((language) => [name, language, settings] as const)))(
     '%s, %s: every value is shown in the words of T-380',
     (_name, language, settings) => {
@@ -403,6 +406,7 @@ describe(`T-369 -- ${T_369_WORDS}`, () => {
 })
 
 describe(`T-369 -- ${T_369_NO_RAW}`, () => {
+  // Spec: IMPS-113
   it.each(LOOKS.flatMap(([name, settings]) => LANGUAGES.map((language) => [name, language, settings] as const)))(
     '%s, %s: no value is the stored text',
     (_name, language, settings) => {
@@ -433,6 +437,7 @@ describe(`T-369 -- ${T_369_NO_RAW}`, () => {
 })
 
 describe(`T-369 -- ${T_369_NO_CONTROL}`, () => {
+  // Spec: IMPS-114
   it.each(LANGUAGES)('%s: no read-only row carries a control or reads as editable', (language) => {
     for (const field of readOnlyFieldsOf(panelOf(language))) {
       expect(field.controls, field.name).toEqual([])
@@ -451,10 +456,12 @@ describe(`T-369 -- ${T_369_NO_CONTROL}`, () => {
 })
 
 describe(`T-369 -- ${T_369_HEADINGS}`, () => {
+  // Spec: IMPS-107
   it.each(LANGUAGES)('%s: the panel carries the heading word of readOnlySettings', (language) => {
     expect(panelOf(language).readOnlyHeading).toBe(partWord(SECTION, 'heading', language))
   })
 
+  // Spec: IMPS-108
   it.each(LANGUAGES)(`%s drawn: the heading line, then each group as an open box headed by its name -- ${T_369_FOLDABLE}`, (language) => {
     const drawn = drawnPanel(panelOf(language))
     const children = drawn.children
@@ -473,13 +480,14 @@ describe(`T-369 -- ${T_369_HEADINGS}`, () => {
     })
   })
 
+  // Spec: IMPS-116, IMPS-117
   it.each(LANGUAGES)('%s drawn: the table views group heads each window with its name and no row carries the window name', (language) => {
     const drawn = drawnPanel(panelOf(language))
     const box = drawn.children.find((one) => one.tagName === 'DETAILS' && one.textContent.startsWith(partWord(SECTION, 'groupTableViews', language)))
     expect(box, 'premise: the table views group is drawn').toBeDefined()
     const headings = selfAndDescendants(box as FakeElement).filter((one) => one.getAttribute('data-read-only-section') !== null)
     expect(headings.map((one) => one.textContent)).toEqual(
-      ['Search Panel', 'Resource List', 'Delay Diagnostics Report'].map((one) => surfaceHeading(one, language)),
+      ['Search Window', 'Resource List', 'Delay Diagnosis Report'].map((one) => surfaceHeading(one, language)),
     )
     const windowNames = headings.map((one) => one.textContent)
     for (const field of readOnlyFieldsOf(panelOf(language)).filter((one) => one.readOnlyGroup?.section !== undefined)) {
@@ -489,6 +497,7 @@ describe(`T-369 -- ${T_369_HEADINGS}`, () => {
 })
 
 describe(`T-369 FO-12 -- ${T_369_FO_12}`, () => {
+  // Spec: IMPS-576
   it.each(LANGUAGES)('%s: the unit is the dictionary word workingDaysUnit, and the name holds no unit', (language) => {
     const field = panelOf(language).fields.find((one) => one.name === settingLabel(DELAY_TOLERANCE, language))
     expect(field, 'premise: FO-12 is a field').toBeDefined()

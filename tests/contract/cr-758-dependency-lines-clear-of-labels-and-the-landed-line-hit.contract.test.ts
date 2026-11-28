@@ -443,6 +443,7 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
   const SCALES = [50, 100, 200] as const
   const plainTask = taskOf({ uid: 1, group: 'g', start: 0, finish: 5 })
 
+  // Spec: IMPS-487
   it.each(SCALES)('display scale %i: LP-1 / LP-2 / LP-5 / LP-7 put the marker left S-584 (drawn) off the bar edge', (scale) => {
     const drawnSettings = drawnSettingsOf(settingsOf({ displayScaleRatio: scale / 100 }))
     const ratio = displayRatioAt(scale / 100)
@@ -560,6 +561,7 @@ describe('CR-758 case 3 -- T-222 RP-2 / RP-3 route through the corridor with fou
     expect(shape.corridorY, `${RP(pattern)}: the corridor runs between the two lanes (LF-5)`).toBeLessThan(lower.y)
   })
 
+  // Spec: RT-1
   it('T-018 DP-1 / DP-2: every FS and SF route bends 0 or 4 times', () => {
     const layouts: readonly (readonly [string, string, number, number, number, number])[] = [
       ['a', 'b', 0, 5, 12, 18],
@@ -809,7 +811,7 @@ const longRunOf = (one: Scene): { readonly y: number; readonly x: number } => {
   const seenLeft = Math.max(shape.x1, one.area.x)
   const x = seenLeft + (shape.x2 - seenLeft) / 3
   expect(shape.x2 - x, 'premise: the press is far from the short line').toBeGreaterThan(50)
-  expect(x, 'premise: the press is inside the Task Group Area').toBeGreaterThan(one.area.x + 5)
+  expect(x, 'premise: the press is inside the Task Group Lanes').toBeGreaterThan(one.area.x + 5)
   return { y: shape.corridorY, x }
 }
 
@@ -914,6 +916,7 @@ describe('CR-758 case 9 -- FR-013 / T-266 GA-18: the S-584 gap between the bar e
   ] as const
 
   for (const { row, uid, before } of cases) {
+    // Spec: IMPS-488, IMPS-489
     it.each(SCALES)(`T-273 ${row}, display scale %i: a press in the middle of the gap answers the progress marker (GA-18), not the plan (GA-2 / GA-9 / GA-15)`, (scale) => {
       const one = sceneOf({ groups: SAMPLE_GROUPS, tasks: SAMPLE_TASKS, displayScale: scale, settings: SAMPLE_SETTINGS })
       const drawn = one.task(uid)
@@ -948,8 +951,8 @@ describe('CR-758 case 9 -- FR-013 / T-266 GA-18: the S-584 gap between the bar e
 describe('CR-758 clauses held verbatim (EL-19, FR-013, GA-18)', () => {
   const CLAUSES = [
     ['EL-19', '`GRS` は、印を付けた線の掴み代（`FR-104` の 表 T-266 の `GA-19`）を、描いた経路の全体と後続の入口の矢じりにすること'],
-    ['FR-013', '`GRS` は、基準の端と進捗マーカーのあいだの隙間（表 T-201 の `S-584`）を押したポインタに、予定の本体も予定の終了も掴ませないこと。'],
-    ['GA-18', '`GRS` は、左を、マーカーが離れて立つ端（表 T-273 の「マーカーの位置」の棒の端、再開アイコンの右に並ぶときはアイコンの掴む箱の右端）まで延ばすこと'],
+    ['FR-013', '`GRS` は、基準の端と進捗ステータスマークのあいだの隙間（表 T-201 の `S-584`）を押したポインターに、予定の本体も予定の終了も掴ませないこと。'],
+    ['GA-18', '`GRS` は、左を、マーカーが離れて立つ端（表 T-273 の「マーカーの位置」の棒の端、再開マークの右に並ぶときはアイコンの掴む箱の右端）まで延ばすこと'],
   ] as const
 
   it.each(CLAUSES)('%s: the clause stands in the requirements as the cases above read it', (_id, clause) => {

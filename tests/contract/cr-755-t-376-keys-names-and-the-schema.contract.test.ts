@@ -37,9 +37,9 @@ const FR_156_FIXED_OFFSET =
   '`GRS` は、タイムゾーンを 1 つの固定の UTC の差と 1 つの略称で決まるものとし、タイムゾーンの値を 表 T-376 の鍵とすること（利用者の判断）'
 const FR_156_NO_SEASON = '⛔ `GRS` は、夏時間を季節で自動に切り替えないこと'
 const FR_156_STANDARD_BASE =
-  '`GRS` は、日程データのタイムゾーン（`AT-157`）と見せる基準（`S-574`）を 表 T-376 の種が標準時の行だけから選ばせ、表示するタイムゾーン（`S-575`）を 表 T-376 のすべての行から選ばせること（利用者の判断）'
+  '`GRS` は、スケジュールデータのタイムゾーン（`AT-157`）と見せる基準（`S-574`）を 表 T-376 の種が標準時の行だけから選ばせ、表示するタイムゾーン（`S-575`）を 表 T-376 のすべての行から選ばせること（利用者の判断）'
 const FR_156_REFUSE =
-  'もし日程データのタイムゾーンが 表 T-376 の種が標準時の行の鍵でない `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと（利用者の判断）。'
+  'もしスケジュールデータのタイムゾーンが 表 T-376 の種が標準時の行の鍵でない `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと（利用者の判断）。'
 const FR_156_VIEW_RESET =
   'もし見せる基準（`S-574`）が標準時の行の鍵でないか、表示するタイムゾーン（`S-575`）に 表 T-376 の鍵でない値がある場合、`GRS` は文書を拒まず、鍵でない値を持つキーを既定へ戻すこと（`FR-087` の 表 T-024a の `OP-6`）。'
 // Why: CR-787 (JDG-2463) -- the name is two lines, zoneHead over the place; hours take two digits.
@@ -129,6 +129,7 @@ describe(`T-376 -- ${FR_156_FIXED_OFFSET}`, () => {
     }
   })
 
+  // Spec: ZN-30, ZN-31, ZN-32, ZN-34, ZN-36, ZN-37, ZN-38, ZN-39, ZN-40, ZN-41, ZN-42, ZN-43, ZN-44, ZN-45, ZN-46, ZN-48, ZN-49, ZN-50, ZN-51, ZN-52, ZN-53, ZN-54, ZN-55, ZN-56, ZN-58, ZN-59, ZN-60, ZN-63, ZN-64, ZN-65, ZN-66
   it('the roster the code holds is the table: row ID, key, offset, kind and abbreviation, in table order', () => {
     expect(TIME_ZONE_ROWS.map((row) => [row.specTableRowId, row.key, row.offsetMinutes, row.isDaylight, row.abbreviation])).toEqual(
       T_376_ROWS.map((row) => [row.id, row.key, row.offsetMinutes, row.isDaylight, row.abbreviation]),
@@ -158,6 +159,7 @@ describe(`FR-156 -- ${FR_156_NO_SEASON}`, () => {
     (ms) => ms / MS_PER_MINUTE,
   )
 
+  // Spec: IMPS-736
   it('the PDT row reads UTC-7 in January as in August, and the PST row reads UTC-8 in August as in January', () => {
     const pdt = zoneClockOf('UTC-07:00 DST')
     const pst = zoneClockOf('UTC-08:00')

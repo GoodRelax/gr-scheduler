@@ -551,7 +551,7 @@ erDiagram
 | AT-165 | `LeaderTarget` | `snapPart` | 列挙（3 値） | 可 | — | GRS | — | 吸着する図形の部分（task）。type が "task" のときだけ書く。マイルストーンでは "milestoneMark"、ほかのタスクでは "planBar" か "actualBar" |
 | AT-166 | `LeaderTarget` | `highlightBoxId` | 文字列（UUID） | 可 | FK | GRS | — | 箱（highlightBox） |
 | AT-167 | `LeaderTarget` | `snapPoint` | 列挙（8 値） | 可 | — | GRS | — | 吸着する 8 点の 1 つ（task・highlightBox） |
-| AT-127 | `DocumentStamp` | `scheduleDataUpdatedAt` | UTC の時刻 | 可 | — | GRS | — | 日程データの群が動いた刻。動かす条件は `FR-063`。**監視（`AG-6`）が見るのはこれだけである** |
+| AT-127 | `DocumentStamp` | `scheduleDataUpdatedAt` | UTC の時刻 | 可 | — | GRS | — | スケジュールデータの群が動いた刻。動かす条件は `FR-063`。**監視（`AG-6`）が見るのはこれだけである** |
 | AT-129 | `DocumentStamp` | `documentUpdatedAt` | UTC の時刻 | 可 | — | GRS | — | 文書が変わった時（UTC）。スケジュール文書の最後の変更。documentSettings の変更も含む |
 | AT-140 | `DocumentStamp` | `fileSavedAt` | UTC の時刻 | 可 | — | GRS | — | 保存した時（UTC。初めて保存するまでは無い）。最初の保存まで、このキーは無い |
 | AT-128 | `DocumentStamp` | `lastEditedBy` | `Editor` | 否 | — | GRS | — | 最後に編集した者（型 Editor） |

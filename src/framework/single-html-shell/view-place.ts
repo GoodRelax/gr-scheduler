@@ -44,7 +44,7 @@ function storedNamesAPlace(held: Document, stored: Pick<DocumentSettings, 'scrol
   return isPlaceNamed(held.scheduleData, place.leftEdgeDay, place.topEdgeTaskGroupId)
 }
 
-// Spec: OP-10
+// Spec: OP-10, IMPS-954
 /** @purity pure */
 function viewPlaceOf(settings: DocumentSettings): ViewPlace {
   const { dayWidthPx, verticalZoom, scrollPosition } = settings
@@ -104,7 +104,7 @@ function startupMarginPx(): number {
 }
 
 // Spec: OP-10, S-534, S-177
-// Why: the day under the Task Group Area's left edge and the share of a day into it, S-534 left of the first day.
+// Why: the day under the Task Group Lanes's left edge and the share of a day into it, S-534 left of the first day.
 /** @purity pure */
 function placeLeftOfFirstDay(
   firstDay: string,

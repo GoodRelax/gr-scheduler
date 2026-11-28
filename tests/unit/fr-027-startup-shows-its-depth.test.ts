@@ -106,7 +106,7 @@ const wbsDepth = (): number =>
   depthByParent(TASKS, (row) => row['uid'], (row) => row['parentTaskUid'])
 
 // Why: no case's answer is a figure of this window: FR-018 depths follow zoomY
-// alone, and the one Task Group Area case re-measures from these regions.
+// alone, and the one Task Group Lanes case re-measures from these regions.
 const SCREEN: ScreenEnvironment = {
   width: 1920,
   height: 1080,
@@ -292,7 +292,8 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
     expect(deepestDrawn(bootFrame.values.layout)).toBeGreaterThan(1)
   })
 
-  it('starts at the head of the task group tree, drawn from the top of the Task Group Area', () => {
+  // Spec: IMPS-1019
+  it('starts at the head of the task group tree, drawn from the top of the Task Group Lanes', () => {
     const first = bootFrame.values.layout.taskGroups[0]
     expect(first, 'the boot drew task groups at all').toBeDefined()
     expect(first?.taskGroupId).toBe(headOfTaskGroupTree())
@@ -301,12 +302,12 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
 
   it('⭐ puts a task group deeper than the first level into the FIRST SCREENFUL, not merely into the layout', () => {
     const drawn = bootFrame.values.layout
-    expect(drawn.contentHeight, 'TP-5 keeps this document taller than the Task Group Area').toBeGreaterThan(
+    expect(drawn.contentHeight, 'TP-5 keeps this document taller than the Task Group Lanes').toBeGreaterThan(
       REGIONS.taskGroupArea.height,
     )
 
     const seen = taskGroupsInFirstScreenful(drawn)
-    expect(seen.length, 'the Task Group Area is not empty').toBeGreaterThan(0)
+    expect(seen.length, 'the Task Group Lanes is not empty').toBeGreaterThan(0)
     expect(
       seen.reduce((deepest, taskGroup) => Math.max(deepest, taskGroup.depth), 0),
       'the first screenful is not seven roots',
@@ -362,7 +363,7 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
 
 // Spec: FR-055, OP-10
 describe('FR-055 -- one press still answers the first level on this document', () => {
-  it('has no second level to take: its drawing overruns the Task Group Area at its own rung', () => {
+  it('has no second level to take: its drawing overruns the Task Group Lanes at its own rung', () => {
     const rung = rungOf(2, SETTINGS)
     const drawn = layoutFromSchedule(SCHEDULE, withVerticalRatio(SETTINGS, rung), REGIONS)
 
@@ -382,7 +383,7 @@ describe('FR-055 -- one press still answers the first level on this document', (
 
     expect(deepestDrawn(drawn)).toBe(1)
     // Why: FR-055 allows a gap under the drawing, so the case says nothing of how
-    // much of the Task Group Area the answer uses.
+    // much of the Task Group Lanes the answer uses.
   })
 
   // Why: the fit is not asked to change: it answers FR-055 rightly on a template T-226 makes

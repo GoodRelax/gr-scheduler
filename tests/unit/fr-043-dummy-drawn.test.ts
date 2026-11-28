@@ -1,4 +1,4 @@
-// Unit tests: the Actual Operation Dummy (U-52) is drawn, DM-3 wide, and left out of the export.
+// Unit tests: the Actual Dummy (U-52) is drawn, DM-3 wide, and left out of the export.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -116,7 +116,7 @@ const NARROW_DAY_ZOOM = 0.5 / DEFAULT_DISPLAY_RATIO
 const WIDE_DAY_ZOOM = 8 / DEFAULT_DISPLAY_RATIO
 
 const DM_3_THE_WIDTH =
-  '`GRS` は、ダミーを描く幅を、ダミーを描くタスクの進捗マーカーの径に `_assets/tbl-settings.md` の 表 T-206 の `S-247` を掛けた幅と、表 T-206 の `S-180` の小さい方とすること。'
+  '`GRS` は、ダミーを描く幅を、ダミーを描くタスクの進捗ステータスマークの径に `_assets/tbl-settings.md` の 表 T-206 の `S-247` を掛けた幅と、表 T-206 の `S-180` の小さい方とすること。'
 const DM_3_NOT_CUT_BY_A_DAY =
   '`GRS` は、ダミーを描く幅の左端を `DM-1` の位置に揃えること。`GRS` は、印の幅を 1 日ぶんの幅で切らないこと。'
 
@@ -245,7 +245,7 @@ interface Drawn {
 
 // Spec: T-068, PI-19
 const draw = (schedule: ScheduleData, zoomX: number): Drawn => {
-  // Why: scrollPosition (S-77) pins the left edge of the Task Group Area, so the two documents a case
+  // Why: scrollPosition (S-77) pins the left edge of the Task Group Lanes, so the two documents a case
   // compares are drawn on the same axis; beta pins a day only beside a top task group (JDG-3705).
   // Why: beta dayWidthPx is the stored day width the display ratio S-234 multiplies (CR-851), so the
   // stored value is the drawn width dayWidthAt asks for over that ratio.
@@ -712,7 +712,7 @@ describe('the reader this file measures pictures with', () => {
 // Spec: FR-043, S-180
 // Why: no paint order is asserted, as no row of T-020 (ZO-1, ZO-1a, ZO-2, ZO-3, ZO-4, ZO-5) names
 // U-52; nor the drag preview of GA-21 and GA-22, as no picture here is handed a gesture.
-describe('FR-043 / table T-206 S-180 -- the Actual Operation Dummy is drawn', () => {
+describe('FR-043 / table T-206 S-180 -- the Actual Dummy is drawn', () => {
   it('S-180 is still the row that bounds the drawn width DM-3 gives, and S-247 the ratio to the marker', () => {
     // Why: a guard, not the claim: if a row moved, the cases after it would be the wrong ones rather
     // than a failure of the code.
@@ -812,6 +812,7 @@ describe('FR-043 / table T-206 S-180 -- the Actual Operation Dummy is drawn', ()
       }
     })
 
+    // Spec: IMPS-442
     it(`⛔ T-240 DM-1: the dummy ink starts in the plan start day's column, clear of GA-1, and stays in it where the day is wider than the mark, at ${days}`, () => {
       const fresh = draw(notStartedSchedule(), zoomX)
       const started = draw(startedSchedule(), zoomX)
@@ -834,6 +835,7 @@ describe('FR-043 / table T-206 S-180 -- the Actual Operation Dummy is drawn', ()
     })
   }
 
+  // Spec: IMPS-1708, IMPS-435
   it('S-180 governs the horizontal only: the dummy stands in the actual bar band', () => {
     // Spec: S-180, S-257, S-260
     // Why: the band is read off the twin's actual bar, the actual FR-043 places when GA-5 is
@@ -853,6 +855,7 @@ describe('FR-043 / table T-206 S-180 -- the Actual Operation Dummy is drawn', ()
     }
   })
 
+  // Spec: IMPS-491
   it('FR-013 (MUST) draws it faint, at S-131', () => {
     // Spec: FR-013, S-131
     const fresh = draw(notStartedSchedule(), NARROW_DAY_ZOOM)
@@ -889,6 +892,7 @@ describe('FR-043 / table T-206 S-180 -- the Actual Operation Dummy is drawn', ()
   for (const zoomX of [NARROW_DAY_ZOOM, WIDE_DAY_ZOOM]) {
     const days = `${onGrid(dayWidthAt(zoomX))}px/day`
 
+    // Spec: DM-7
     it(`GA-17 (MUST): a milestone not started draws one dummy, the same square as its own actual figure at ${days}`, () => {
       // Spec: FR-043, FR-104, GA-16, S-130
       // Why: a milestone has no actual bar, so its dummy box is a square the size of its own actual
@@ -904,6 +908,7 @@ describe('FR-043 / table T-206 S-180 -- the Actual Operation Dummy is drawn', ()
       expect(Math.abs(onGrid(box.y1 - box.y0) - onGrid(side)), 'GA-17 height').toBeLessThan(GRID * 1.5)
     })
 
+    // Spec: IMPS-444
     it(`GA-17 (MUST) is centered where the same-day actual milestone figure is centered at ${days}`, () => {
       const fresh = draw(milestoneSchedule(), zoomX)
       const started = draw(startedMilestoneSchedule(), zoomX)
@@ -937,6 +942,7 @@ describe('FR-043 / table T-206 S-180 -- the Actual Operation Dummy is drawn', ()
       expect(shapeOf(verticesOf(ink[0]!))).toBe(actualMilestoneShapeOf(started))
     })
 
+    // Spec: IMPS-445
     it(`FR-043 (MUST) draws GA-17's box where the same-day actual milestone figure stands at ${days}`, () => {
       const fresh = draw(milestoneSchedule(), zoomX)
       const started = draw(startedMilestoneSchedule(), zoomX)
@@ -1071,7 +1077,7 @@ describe('EP-14 of table T-076 -- an export draws no dummy, and moves nothing', 
     expect(onlyIn(pictures.screen, alsoMissingTheBar).some((one) => !isADummy(one))).toBe(true)
   })
 
-  it('EP-5 keeps the not-started Progress Marker in the export, at the screen x', () => {
+  it('EP-5 keeps the not-started Progress Status Mark in the export, at the screen x', () => {
     // Spec: EP-5, GA-18, U-5
     // Why: emptying dummies for the export would satisfy EP-14 and take the marker with it, as its
     // x hangs off GA-6; EP-5 draws the marker in the export, so it must survive.
@@ -1094,6 +1100,7 @@ describe('EP-14 of table T-076 -- an export draws no dummy, and moves nothing', 
     expect(atTheMarker(pictures.exportInner)).toEqual(atTheMarker(pictures.screen))
   })
 
+  // Spec: IMPS-957
   it('EP-14 leaves the room: the plan bar is written identically in both pictures', () => {
     // Spec: EP-14
     const pictures = shellPictures(notStartedSchedule())
@@ -1109,6 +1116,7 @@ describe('EP-14 of table T-076 -- an export draws no dummy, and moves nothing', 
     expect(sameBox(pictures.screen).length).toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-948
   it('WY-3 of table T-041: one ratio carries the screen picture into the export', () => {
     // Spec: WY-3, FR-080
     const pictures = shellPictures(notStartedSchedule())

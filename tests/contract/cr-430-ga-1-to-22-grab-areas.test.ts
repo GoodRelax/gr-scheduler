@@ -41,7 +41,7 @@ const T_266_NO_OTHER_ROW = '⛔ どの値も、ほかのタスクグループの
 const T_266_VALUES_LIVE_IN_T_206 =
   '値は `_assets/tbl-settings.md` の 表 T-206 が持ち、単位は画面の px である（マイルストーンの予定の幅だけが比である）。'
 const FR_104_EVERY_TARGET =
-  '`GRS` は、表示をどこまで縮小しても、描いているタスク・マイルストーン・進捗マーカー・依存線のそれぞれを、ポインタで指して操作できるようにすること（MUST）。'
+  '`GRS` は、表示をどこまで縮小しても、描いているタスク・マイルストーン・進捗ステータスマーク・依存線のそれぞれを、ポインターで指して操作できるようにすること（MUST）。'
 const FR_104_OWN_MARGIN = 'そのために、各操作対象に、他の対象に取られない掴み代を持たせること（MUST）。'
 const FR_104_INDEPENDENT =
   '⭐ 掴み代の値を対象ごとに独立させるのは、1 つの対象の掴みやすさを直したときに、ほかの対象の掴みやすさを変えないためである。'
@@ -58,7 +58,7 @@ const T_266_NO_DISPLAY_RATIO =
   '⚠️ 掴み代に表示の倍率の描く比を掛けないこと（MUST NOT） —— 規則は 表 T-252 の `DS-7` が持つ。'
 
 const T_303_MARK_IS_PART_OF_THE_LINE =
-  '⭐ 続きの印はその依存線の一部である —— 押して離せばその依存線を選び（表 T-270 の `PE-12`）、掴み代は `FR-104` の 表 T-266 の `GA-24`、応える順は `FR-105` の 表 T-268 が持つ。'
+  '⭐ 続きマークはその依存線の一部である —— 押して離せばその依存線を選び（表 T-270 の `PE-12`）、掴み代は `FR-104` の 表 T-266 の `GA-24`、応える順は `FR-105` の 表 T-268 が持つ。'
 
 // Why: the rows the table holds as it stands: CR-555 added GA-24, and the id before it was never
 // Why: written (CR-431 used it as its example of an id that does not exist).
@@ -86,7 +86,7 @@ const sceneKindOf = (shape: string): ShapeKind => {
 const RECTANGLE = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
 const ARROW = sceneOf('arrow', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
 const MILESTONE = sceneOf('milestone', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
-// Why: the same three Tasks drawn wider, so the line's successor lies wholly right of the Task Group Area
+// Why: the same three Tasks drawn wider, so the line's successor lies wholly right of the Task Group Lanes
 // Why: while its predecessor is still in it -- EL-4, a short line ending in the mark (EL-9).
 const ELIDED = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true }, dayWidthPx: 60 })
 
@@ -155,6 +155,7 @@ describe('table T-266 -- the manuscript shape the 23 rows and the 42 values make
 })
 
 describe('grabSizesOf -- the 42 values reach the hit test unchanged', () => {
+  // Spec: IMPS-1609
   it.each(grabSettingIds())(`carries %s at the default table T-206 prints: ${T_266_VALUES_LIVE_IN_T_206}`, (settingId) => {
     expect(sizeIn(RECTANGLE.sizes, settingId), `${settingId} is not a key of GrabSizes`).toBeDefined()
     expect(sizeIn(RECTANGLE.sizes, settingId), `${settingId}: ${T_266_VALUES_LIVE_IN_T_206}`).toBeCloseTo(
@@ -163,6 +164,7 @@ describe('grabSizesOf -- the 42 values reach the hit test unchanged', () => {
     )
   })
 
+  // Spec: IMPS-1611
   it(`keeps the display ratio off every one of them: ${T_266_NO_DISPLAY_RATIO}`, () => {
     const scaled = sceneOf('rectangle', { displayScaleRatio: 2 })
     for (const settingId of grabSettingIds()) {
@@ -180,6 +182,7 @@ describe(`table T-266 -- every row is reachable with a pointer: ${FR_104_EVERY_T
     expect(lines.some((one) => one.continuation !== null && one.continuation !== undefined)).toBe(true)
   })
 
+  // Spec: IMPS-1608
   it.each(EXPECTED_ROW_IDS)('%s answers somewhere over the shape it belongs to', (id) => {
     const kind = sceneKindOfRow(grabTaskGroup(id))
     expect([...answersOf(kind)].sort(), `${id} (${kind}): ${FR_104_OWN_MARGIN}`).toContain(id)
@@ -197,6 +200,7 @@ describe(`table T-266 -- one value moves one target and one direction: ${FR_104_
     return { owner, kind, scene, changes: changesUnder(scene, PROBES[kind]!, moved) }
   }
 
+  // Spec: IMPS-1610
   it.each(grabSettingIds())(`%s moves no other row of table T-266: ${T_266_NO_OTHER_ROW}`, (settingId) => {
     const { owner, changes } = sweepOf(settingId)
     const strangers = changes.filter((one) => one.before !== owner.id && one.after !== owner.id)
@@ -311,6 +315,7 @@ describe('GA-1 / GA-2 -- the plan ends of a rectangle', () => {
     expect(grabAt(RECTANGLE, plan.right + outerFinish + 2, plan.middleY)).not.toBe('GA-2')
   })
 
+  // Spec: IMPS-1619
   it(`keeps the plan ends from eating the body, S-251 and S-254 being 0: ${T_266_PLAN_INNER_ZERO}`, () => {
     expect(defaultOf('S-251'), T_266_PLAN_INNER_ZERO).toBe(0)
     expect(defaultOf('S-254'), T_266_PLAN_INNER_ZERO).toBe(0)
@@ -359,12 +364,14 @@ describe('GA-5 / GA-6 -- the dummy of a rectangle that has not started', () => {
     expect(dummies.length, 'the fixture drew no dummy, so this file cannot ask its question').toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-443, IMPS-447, IMPS-1615
   it(`takes the left half as GA-5 and the right half as GA-6: ${T_266_DUMMY_HALVES}`, () => {
     expect(ink, 'no dummy ink').not.toBeNull()
     expect(grabAt(RECTANGLE, ink!.left + ink!.width * 0.25, ink!.middleY), T_266_DUMMY_HALVES).toBe('GA-5')
     expect(grabAt(RECTANGLE, ink!.left + ink!.width * 0.75, ink!.middleY), T_266_DUMMY_HALVES).toBe('GA-6')
   })
 
+  // Spec: IMPS-1616
   it(`holds the dummy on its drawn mark and nothing wider: ${T_266_DUMMY_NOT_OUTSIDE}`, () => {
     expect(ink, 'no dummy ink').not.toBeNull()
     for (const x of [ink!.left - 2, ink!.right + 2]) {
@@ -373,6 +380,7 @@ describe('GA-5 / GA-6 -- the dummy of a rectangle that has not started', () => {
     }
   })
 
+  // Spec: IMPS-1613, IMPS-1614
   it(`keeps the dummy values apart from the actual values, equal by default: ${T_266_DUMMY_OWN_VALUES}`, () => {
     expect(grabTaskGroup('GA-5').settingIds, T_266_DUMMY_OWN_VALUES).toEqual(['S-262', 'S-263', 'S-264'])
     expect(grabTaskGroup('GA-3').settingIds, T_266_DUMMY_OWN_VALUES).toEqual(['S-256', 'S-257', 'S-258'])
@@ -537,7 +545,7 @@ describe('GA-20 -- the resume icon is grabbed on a box that does not shrink', ()
     const box = boxOfRect(shown!.box)
     const marker = markerOf(undecided.started)
     expect(marker, 'no marker was drawn').not.toBeNull()
-    expect(box.width, '箱はそのタスクの進捗マーカーの径であり').toBeCloseTo(marker!.radius * 2, 3)
+    expect(box.width, '箱はそのタスクの進捗ステータスマークの径であり').toBeCloseTo(marker!.radius * 2, 3)
   })
 })
 
@@ -548,6 +556,7 @@ describe('GA-21 / GA-22 -- the dummy of a line-only shape splits at the center o
     expect(dummies.length, 'the fixture drew no dummy on the line-only shape').toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-1617
   it(`takes the left half as GA-21 and the right half as GA-22: ${T_266_ARROW_DUMMY_SPLIT}`, () => {
     const ink = boxOfRect(dummies[0]!.ink)
     expect(grabAt(ARROW, ink.left + ink.width * 0.25, ink.middleY), T_266_ARROW_DUMMY_SPLIT).toBe('GA-21')

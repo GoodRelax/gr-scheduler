@@ -14,11 +14,11 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_006_FITS =
-  '`GRS` は、表 T-016 の `入力の型` が `選択` の操作子のうち、候補を文書の中の名から集めるもの（候補がスキーマの選択肢でないもの）に `IMPS-41` を当てず、操作子をパネルの幅の中に収めること'
-const FR_006_NO_OVERFLOW = '`GRS` は、候補を文書の中の名から集める選択の操作子をパネルの右へはみ出させないこと'
+  '`GRS` は、表 T-016 の `入力の型` が `選択` の入力欄のうち、候補を文書の中の名から集めるもの（候補がスキーマの選択肢でないもの）に `IMPS-41` を当てず、入力欄をパネルの幅の中に収めること'
+const FR_006_NO_OVERFLOW = '`GRS` は、候補を文書の中の名から集める選択の入力欄をパネルの右へはみ出させないこと'
 const FR_006_ELLIPSIS = '`GRS` は、候補を文書の中の名から集める選択の欄の幅に入り切らない名を、欄の中で後ろを省き、省いたことを「…」で示すこと'
 const FR_006_VALUE_KEPT = '`GRS` は、名を省くことで値を変えないこと'
-const FR_006_FLOOR = '`GRS` は、1 つの操作子に、値を出すのに要る幅（`FR-093` の概算に、操作子の字の大きさへ `_assets/tbl-settings.md` の 表 T-206 の `S-199` を掛けた幅を足した幅）より狭い幅を割らないこと'
+const FR_006_FLOOR = '`GRS` は、1 つの入力欄に、値を出すのに要る幅（`FR-093` の概算に、入力欄の字の大きさへ `_assets/tbl-settings.md` の 表 T-206 の `S-199` を掛けた幅を足した幅）より狭い幅を割らないこと'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
@@ -225,6 +225,7 @@ const CASES = [
 ] as const
 
 for (const { theme, locale } of CASES) {
+  // Spec: IMPS-62, IMPS-63, IMPS-65
   test(`FR-006 (MUST, MUST NOT), ${theme}, ${locale}: PR-15 and PR-16 stay inside the panel at S-602 and at S-248, cut with an ellipsis, value kept`, async () => {
     test.setTimeout(180_000)
     if (browser === null) throw new Error('the reference browser was not opened')

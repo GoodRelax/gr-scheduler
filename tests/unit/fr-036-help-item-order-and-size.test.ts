@@ -171,7 +171,7 @@ const entry = (patch: Partial<HelpItem> = {}): HelpItem => {
 
 const helpWith = (entries: readonly HelpItem[]): OpenModal =>
   ({
-    surface: 'Help Modal',
+    surface: 'Help Window',
     heading: 'HelpHeadingHere',
     commands: [command({ icon: CLOSE_ICON, label: 'CloseHelp' })],
     entries,
@@ -181,7 +181,7 @@ const helpWith = (entries: readonly HelpItem[]): OpenModal =>
     copyrightNotice: 'CopyrightNoticeHere',
     attributions: ['AttributionOne'],
     helpLegal: { licensedUnder: 'LicensedUnderHere', fullText: 'FullTextHere' },
-    // Why: blockNotes is a required member of the Help Modal view; these cases do not read it.
+    // Why: blockNotes is a required member of the Help Window view; these cases do not read it.
     blockNotes: [],
     area: { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } },
     downloadLink: { words: '', address: '' },
@@ -398,12 +398,13 @@ describe('the manuscript still says what these cases read', () => {
     expect(S_203).toBeGreaterThan(0)
     expect(S_203).toBeLessThan(1)
     expect(FONT_SIZE_STEP_SIZES.every((one) => one > 0)).toBe(true)
-    expect(U_30_HELP).toBe('Help Modal')
+    expect(U_30_HELP).toBe('Help Window')
   })
 })
 
 // Spec: FR-036, FR-038, FR-029, F-019, IC-102
 describe('FR-036 (MUST) -- glyph, then explanation, then assignment', () => {
+  // Spec: IMPS-1173
   it('⛔ MUST: an item carrying all three draws them in that order', () => {
     // Why: the seam sees only the order the nodes were put in; a part moved later by
     // CSS order would pass here, and no row settles that property.
@@ -487,6 +488,7 @@ describe('FR-036 (MUST) -- glyph, then explanation, then assignment', () => {
 
 // Spec: FR-036, S-203, S-197, NFR-007, T-215
 describe('FR-036 (MUST) -- the list’s text is S-203 of the base the host gives', () => {
+  // Spec: IMPS-1181
   it('computes to S-203 of the base, at every base a reader might set', () => {
     const { built, help } = drawn([entry({ keys: KEYS })])
     const explanation = theCellShowing(help, EXPLANATION)

@@ -169,7 +169,7 @@ function withOneLineDeleted(document: Document, command: DependencyCommandOf<'de
   return acceptedEdit(withTask(document, kept))
 }
 
-// Spec: IMPS-348, IMPS-349
+// Spec: IMPS-348, IMPS-349, IMPS-370
 /** @purity pure */
 function withLagSet(document: Document, command: DependencyCommandOf<'setDependencyLag'>): EditResult {
   const data = document.scheduleData

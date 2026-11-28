@@ -44,9 +44,9 @@ import { bare, specTable, unbroken, type SpecRow } from '../contract/spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_039_STARTS_FROM_THE_BROWSER =
-  '`GRS` が起動したとき、`GRS` は、ブラウザが伝える明暗（`prefers-color-scheme`）で描くこと。'
+  '`GRS` が起動したとき、`GRS` は、ブラウザーが伝える明暗（`prefers-color-scheme`）で描くこと。'
 const FR_039_REMEMBERED_NOWHERE =
-  '`GRS` は、押した明暗の切り替えを、ファイルにもブラウザの保管庫にも覚えないこと。'
+  '`GRS` は、押した明暗の切り替えを、ファイルにもブラウザーの保管庫にも覚えないこと。'
 const FR_039_FONT_REACHES_THE_RULER = '文字サイズが変わったとき、`GRS` は、目盛の文字と目盛の帯の高さを、変わった文字サイズに追随させること。'
 const FR_039_FONT_IS_AN_EDIT = '文字サイズか表示の倍率が変わったとき、`GRS` は、変わった結果を文書の編集として保存すること。'
 const FR_041_ONLY_TWO_ARE_SAVED =
@@ -54,13 +54,13 @@ const FR_041_ONLY_TWO_ARE_SAVED =
 // Why: CR-787 -- the width starts at the default of the kind shown; the settings face IC-17 shows is S-171.
 const FR_052_STARTS_AT_THE_KIND_DEFAULT =
   '`GRS` は、プロパティパネルの幅を、出している中身の種の既定の幅から始めること'
-const FR_052_SETTINGS_FACE_IS_S_171 = '文書の設定の面は `S-171`'
+const FR_052_SETTINGS_FACE_IS_S_171 = '文書設定の面は `S-171`'
 const FR_052_EVERY_START = '`GRS` が起動したとき、`GRS` は、プロパティパネルの幅を既定の幅から始めること。'
-const FR_052_WRITES_NOWHERE = '`GRS` は、プロパティパネルの幅を、文書にもブラウザの保管庫にも書かないこと。'
+const FR_052_WRITES_NOWHERE = '`GRS` は、プロパティパネルの幅を、文書にもブラウザーの保管庫にも書かないこと。'
 const FR_063_SETTINGS_STAMP_MOVES =
   '`GRS` は、見せ方の群だけを変えた更新でも、どちらの群であれ動いた刻と最後に書いた者を更新すること（例外は `FR-364`）。'
 // Spec: IMPS-1062
-const FR_063_SCHEDULE_STAMP_STAYS = '`GRS` は、見せ方の群だけを変える更新で、日程データの群の刻を動かさないこと。'
+const FR_063_SCHEDULE_STAMP_STAYS = '`GRS` は、見せ方の群だけを変える更新で、スケジュールデータの群の刻を動かさないこと。'
 // Spec: IMPS-1065
 const FR_063_NOT_IN_THE_LOOK =
   '`GRS` は、画面のどの操作も書き換えない値（道具の定数）と、見る人の画面の値（`_assets/tbl-settings.md` の 表 T-206）を、見せ方の群に入れないこと。'
@@ -393,6 +393,7 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
 })
 
 describe('CR-572 item 4 -- light and dark start from the browser (FR-039)', () => {
+  // Spec: IMPS-1205, IMPS-1206
   it.each([
     ['dark', 'dark'],
     ['light', 'light'],
@@ -425,6 +426,7 @@ describe('CR-572 item 4 -- switching light and dark touches nothing the document
     expect(JSON.stringify(built.loop.document())).toBe(document)
   })
 
+  // Spec: IMPS-1208
   it(`FR-039 「${FR_039_REMEMBERED_NOWHERE}」: nothing is written to the browser's storage`, () => {
     const built = bench()
     const before = storage.writes.length
@@ -444,6 +446,7 @@ describe('CR-572 item 4 -- switching light and dark touches nothing the document
     expect(built.loop.themePreference()).toBe(switched)
   })
 
+  // Spec: IMPS-1204, IMPS-145
   it('FR-039: the saved file does not carry it, and after a reload the browser decides again', async () => {
     browserPrefers('light')
     const built = bench()
@@ -464,6 +467,7 @@ describe('CR-572 item 5 -- monochrome stays in the file (FR-041, UN-13)', () => 
     expect(built.loop.hasUnsavedEdits()).toBe(true)
   })
 
+  // Spec: IMPS-947
   it(`FR-063 「${FR_063_SETTINGS_STAMP_MOVES}」 and 「${FR_063_SCHEDULE_STAMP_STAYS}」`, () => {
     const built = bench()
     const before = stampOf(built.loop)
@@ -480,6 +484,7 @@ describe('CR-572 item 5 -- monochrome stays in the file (FR-041, UN-13)', () => 
     expect(settingsOf(built.loop)['isThemeMonochrome']).toBe(false)
   })
 
+  // Spec: IMPS-153
   it('WY-1: a saved file reopens monochrome', async () => {
     const built = bench()
     built.press('IC-100')
@@ -510,6 +515,7 @@ describe('CR-572 item 6 -- the guide cursor and the property panel width are scr
     expect(reloaded.chosen('IC-48')).toBe(false)
   })
 
+  // Spec: IMPS-1792
   it(`FR-052 「${FR_052_STARTS_AT_THE_KIND_DEFAULT}」: a dragged width is not in the saved file, and a reload on the settings face starts at S-171`, async () => {
     const built = bench()
     built.press('IC-17')
@@ -525,6 +531,7 @@ describe('CR-572 item 6 -- the guide cursor and the property panel width are scr
     expect(reloaded.drawnPanelWidth()).toBeCloseTo(S_171, 6)
   })
 
+  // Spec: IMPS-1796
   it(`FR-052 「${FR_052_WRITES_NOWHERE}」: nothing reaches the browser's storage either`, () => {
     const built = bench()
     built.press('IC-17')
@@ -574,6 +581,7 @@ describe('CR-572 item 7 -- the dual cursor dates are never in the file, and leav
 })
 
 describe('CR-572 item 8 -- the font size stays in the file and the ruler follows it (FR-039)', () => {
+  // Spec: IMPS-1209, IMPS-1210
   it(`FR-039 「${FR_039_FONT_REACHES_THE_RULER}」: IC-99 moves fontSizeStep to the next step of T-215, and S-3 / S-2 follow`, () => {
     const built = bench()
     const from = stepOf(settingsOf(built.loop))
@@ -585,6 +593,7 @@ describe('CR-572 item 8 -- the font size stays in the file and the ruler follows
     expect(rulerAtScaleOne(after).height).toBeCloseTo(perScale('S-2')[next] ?? Number.NaN, 9)
   })
 
+  // Spec: IMPS-1203
   it(`FR-039 「${FR_039_FONT_IS_AN_EDIT}」: an unsaved edit, an undo step (UN-13), and in the saved file`, async () => {
     const built = bench()
     const from = settingsOf(built.loop)['fontSizePreset']
@@ -613,6 +622,7 @@ describe('CR-572 item 9 -- the Agent API sends CM-111 and none of the four retir
     expect(RETIRED.filter((name) => names.includes(name))).toEqual([])
   })
 
+  // Spec: IMPS-152
   it('CM-111: an Agent can still switch monochrome, and it lands in the document', () => {
     const built = bench()
     const api = agentOf(built)

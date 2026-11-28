@@ -33,7 +33,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 // Spec: FR-158, FR-016, FR-072, UN-7
 const FR_158_STORED = '`GRS` は、保存する値（`GRS JSON`・MSPDI）に、「時刻を表示する」の切り替えによらず時刻まで書くこと。'
 const FR_016_BACK = '時刻の表示を切ったとき、`zoomX` が日付の軸の上限（`IMPS-1462`）を超えていれば、`GRS` は `zoomX` を日付の軸の上限へ戻すこと。'
-const FR_072_ORDER = '`GRS` は、文書の設定の面の欄の並びと欄の名を 表 T-369 に従わせること。'
+const FR_072_ORDER = '`GRS` は、文書設定の面の欄の並びと欄の名を 表 T-369 に従わせること。'
 const FO_13_ROW = '| FO-13 | 時刻を表示する | 表 T-104 の `K-146` | `FR-158` |'
 const UN_7_ROW = '`FR-158` の「時刻を表示する」を含む'
 
@@ -119,6 +119,7 @@ describe('FR-158, FR-072 T-369 FO-13: the field of the switch', () => {
     expect(field.controls.map((one) => one.kind)).toEqual(['boolean'])
   })
 
+  // Spec: IMPS-719
   it('sits after FO-12 (K-140) in the order of table T-369', async () => {
     const rows = fieldsOf((await settingsStage(documentWith({}))).lastView()).map((one) => one.row)
     expect(rows).toContain(K_140)
@@ -173,6 +174,7 @@ describe('FR-016: turning the time off pulls a zoomX that is over the ceiling of
   const ZOOM_OVER_THE_DAYS = 200
   const ZOOM_UNDER_THE_DAYS = 2
 
+  // Spec: IMPS-1465
   it('a zoomX above the ceiling of the days goes back to that ceiling', async () => {
     const stage = await settingsStage(documentWith({ [SHOWS_TIME_OF_DAY]: true, zoomX: ZOOM_OVER_THE_DAYS }))
     const ceiling = dayCeilingOf(stage)

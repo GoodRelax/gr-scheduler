@@ -136,6 +136,7 @@ describe('Chapter 6.2: no description in the schema names a specification ID', (
     expect(descriptionsOf(SCHEMA, '', []).length).toBeGreaterThan(10)
   })
 
+  // Spec: IMPS-1372
   it('no description holds an ID of a registered prefix, a requirement or a table', () => {
     expect(found.map(([at, text]) => `${at}: ${text.match(SPEC_ID)?.[0]}`)).toEqual([])
   })

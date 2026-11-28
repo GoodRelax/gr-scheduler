@@ -65,15 +65,15 @@ const wordOf = (part: string, language: 'ja' | 'en'): string => {
 
 const QN_12_TWO = '答えは辞書の `parentTaskChoice` の 2 つの語の択であり、`Yes` / `No` ではない。'
 const QN_12_FIRST = '1 つ目の択は、`AR-7` を構えていれば「親タスクと子タスクの関係を定義するため子タスクを選択」、構えていなければ「タスクを選択」と短くする。'
-const QN_12_NEAR = '面はポインタの近くに立ち、`Esc` か面の外を押せば選ばずに閉じる（`PTL-14`）'
-const WL_POINTER = '`AR-7` を構えている間、`GRS` は、ポインタの形を日程表の描画領域の全体で 表 T-269 の `PK-17` とすること。'
+const QN_12_NEAR = '面はポインターの近くに立ち、`Esc` か面の外を押せば選ばずに閉じる（`PTL-14`）'
+const WL_POINTER = '`AR-7` を構えている間、`GRS` は、ポインターの形を `Schedule Canvas` の全体で 表 T-269 の `PK-17` とすること。'
 const FR_135_SCREEN_ONLY = '`GRS` は、家族の矢印と、`?`・候補の枠と番号を画面にだけ描き、書き出す絵（表 T-076）には描かないこと。'
 const FR_135_SELECTED = '`GRS` は、選んだ矢印を、依存線と同じく、矢印の太さに 表 T-206 の `S-447` を足した太さで描くこと（表 T-023c の `SL-8`）。'
 
 describe('CR-631 -- the manuscript these cases are driven by', () => {
   it('T-234 QN-12, T-351 PTL-13 / PTL-14 and the closing pointer rule still say it', () => {
     for (const clause of [QN_12_TWO, QN_12_FIRST, QN_12_NEAR]) expect(flat(rowText('T-234', 'QN-12')), clause).toContain(flat(clause))
-    expect(flat(rowText('T-351', 'PTL-13'))).toContain('`GRS` は、ポインタの近くに 表 T-234 の `QN-12` の 2 択を出すこと。')
+    expect(flat(rowText('T-351', 'PTL-13'))).toContain('`GRS` は、ポインターの近くに 表 T-234 の `QN-12` の 2 択を出すこと。')
     expect(flat(rowText('T-351', 'PTL-14'))).toContain('混ざる前の選択に戻す')
     for (const clause of [WL_POINTER, FR_135_SCREEN_ONLY, FR_135_SELECTED]) expect(REQUIREMENTS, clause).toContain(clause)
   })
@@ -302,6 +302,7 @@ describe('T-269 PK-17 / PK-18 -- the pointer over the arrows', () => {
     expect(String(pointerImageOf('PK-18' as never))).toBe('not-allowed')
   })
 
+  // Spec: IMPS-1427, IMPS-1428
   it('T-351: unarmed, a solid arrow shows PK-17 and a dashed one PK-18', () => {
     const scene = sceneOf({ ownerUids: [P, D] })
     const on = (childUid: number) => {
@@ -324,10 +325,12 @@ describe('FR-135 -- the arrows as drawn', () => {
   }
   const widthOf = (polyline: string): number => Number(polyline.match(/stroke-width="([^"]+)"/)?.[1])
 
+  // Spec: IMPS-1413
   it('FR-135 / T-076: a picture drawn without the operation state carries no arrow, no ? and no candidate', () => {
     expect(partsOf(sceneOf({ ownerUids: [P, D, E] }), false)).toEqual([])
   })
 
+  // Spec: IMPS-1410
   it('FR-135 / S-486 / S-398: on the screen the stated arrow is a solid S-398 line, the derived one dashed by S-486', () => {
     const parts = partsOf(sceneOf({ ownerUids: [P, D] }), true)
     const solid = polylineOf(parts, P)
@@ -339,12 +342,14 @@ describe('FR-135 -- the arrows as drawn', () => {
     expect(numbersIn(dash)).toEqual(numbersIn(cellOf('T-206', 'S-486', '既定')).slice(0, 2))
   })
 
+  // Spec: IMPS-1414
   it('FR-135 / SL-8: a selected arrow is drawn S-447 thicker than an unselected one', () => {
     const parts = partsOf(sceneOf({ ownerUids: [P], selectedLinkChildUids: [F] }, pick(link(F))), true)
     expect(arrowOf(sceneOf({ ownerUids: [P], selectedLinkChildUids: [F] }, pick(link(F))), F).isSelected).toBe(true)
     expect(widthOf(polylineOf(parts, F)) - widthOf(polylineOf(parts, C))).toBeCloseTo(numberIn(cellOf('T-206', 'S-447', '既定')), 3)
   })
 
+  // Spec: IMPS-1416
   it('FR-135 / VO-4 / S-389: an undecided child is marked with ? and its candidates are ringed and numbered in S-389', () => {
     const drawn = partsOf(sceneOf({ ownerUids: [E] }), true).join('')
     expect(drawn).toMatch(/fill="ink-S-389"[^>]*>\?<\/text>/)

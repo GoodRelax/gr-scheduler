@@ -23,7 +23,7 @@ import {
 // Spec: FR-006
 const FR_006_EMPTY_IS_AS_WIDE = '`GRS` は、値が空の日付の欄にも、`IMPS-44`・`IMPS-45` の幅を割ること。'
 const FR_006_NOT_THE_ESTIMATE = '`GRS` は、日付の欄の書式の字を `FR-093` の概算で測らないこと。'
-const FR_006_OTHER_DATE_FIELDS = '`GRS` は、`IMPS-44`・`IMPS-45` の日付と日時の要る幅を、`GRS` が描くほかの日付の欄 —— 休日の設定の例外日（`FR-088` の 表 T-344 の `WC-4`）・検索パネルの日付の絞り込み（`FR-151` の 表 T-330 の `SV-7`）・遅延診断の直す案の日付の候補（`FR-133` の 表 T-374 の `FM-8`） —— にも当てること。'
+const FR_006_OTHER_DATE_FIELDS = '`GRS` は、`IMPS-44`・`IMPS-45` の日付と日時の要る幅を、`GRS` が描くほかの日付の欄 —— 休日の設定の例外日（`FR-088` の 表 T-344 の `WC-4`）・検索ウィンドウの日付の絞り込み（`FR-151` の 表 T-330 の `SV-7`）・遅延診断の直す案の日付の候補（`FR-133` の 表 T-374 の `FM-8`） —— にも当てること。'
 const FR_006_DATE_ROOM =
   '`GRS` は、日付の欄の要る幅を、`FR-093` の概算によらず、画面に出ている欄の形で決めること。'
 const FR_006_ACTUAL_LENGTH = '`GRS` は、実績の長さの欄（表 T-016 の `PR-5`）の入力を、並ぶ日付の欄の入力と等しい幅（時刻を表示しているときは `S-590` の幅）にすること。'
@@ -129,6 +129,7 @@ describe(`FR-006 -- ${FR_006_DATE_ROOM}`, () => {
 })
 
 describe(`FR-006 -- ${FR_006_EMPTY_IS_AS_WIDE}`, () => {
+  // Spec: IMPS-46
   it.each(TASK_DATE_ROWS)('%s is as wide empty as filled, the time hidden and shown', (row) => {
     for (const settings of [HIDDEN_TIME, SHOWN_TIME]) {
       const empty = taskDateControl(taskPanel({ settings, tasks: EMPTIED_TASK }), row).widthInFontSizes
@@ -147,6 +148,7 @@ describe(`FR-006 -- ${FR_006_EMPTY_IS_AS_WIDE}`, () => {
 })
 
 describe(`FR-006 -- ${FR_006_NOT_THE_ESTIMATE}`, () => {
+  // Spec: IMPS-47
   it.each(TASK_DATE_ROWS)('%s, empty, is wider than the estimate of its format', (row) => {
     const control = taskDateControl(taskPanel({ settings: HIDDEN_TIME, tasks: EMPTIED_TASK }), row)
     expect(control.widthInFontSizes).toBeGreaterThan(ESTIMATE_OF_A_DATE)
@@ -154,6 +156,7 @@ describe(`FR-006 -- ${FR_006_NOT_THE_ESTIMATE}`, () => {
 })
 
 describe(`FR-006 -- ${FR_006_ACTUAL_LENGTH}`, () => {
+  // Spec: IMPS-53
   it('the time hidden: the actual length (PR-5) is as wide as the date fields beside it', () => {
     const panel = taskPanel({ settings: HIDDEN_TIME })
     const length = panel.fields.find((one) => one.row === ACTUAL_LENGTH_ROW)?.controls[0]
@@ -168,7 +171,7 @@ describe(`FR-006 -- ${FR_006_ACTUAL_LENGTH}`, () => {
 })
 
 describe(`FR-006 -- ${FR_006_OTHER_DATE_FIELDS}`, () => {
-  // Spec: FR-088, WC-4
+  // Spec: FR-088, WC-4, IMPS-48
   it('Holiday Settings: every exception date (WC-4) takes at least S-589', () => {
     const session = { ...emptyScreenSession } as unknown as ScreenSession
     const surface = holidaySettingsOf(session, TEMPLATE.scheduleData, '', [], 'ja')

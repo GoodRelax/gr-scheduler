@@ -131,7 +131,7 @@ function changedShowModesOf(taskGroups: readonly TaskGroup[], event: ShowModeEve
   return changed
 }
 
-// Spec: T-328, FR-018, UN-14, IMPS-778, HR-1a, TD-2, TD-3, FR-098
+// Spec: T-328, FR-018, UN-14, IMPS-778, HR-1a, TD-2, TD-3, FR-098, IMPS-1982, IMPS-1984
 /** @purity pure */
 export function showModeWritesFor(data: ScheduleData, event: ShowModeEvent): readonly DocumentCommand[] {
   return [...changedShowModesOf(listsOf(data).taskGroups, event)].map(

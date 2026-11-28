@@ -1,4 +1,4 @@
-// File: Schedule: the Delay Diagnostics fix proposals (table T-373), the bundle they issue and the log of what was fixed.
+// File: Schedule: the Delay Diagnosis fix proposals (table T-373), the bundle they issue and the log of what was fixed.
 // @unit      UF-201  (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
@@ -1117,6 +1117,7 @@ interface FixWay {
   readonly build: FixBuilder
 }
 
+// Spec: IMPS-667
 /** @purity pure */
 function contradictionWayOf(findingRow: string): FixWay | null {
   switch (findingRow) {
@@ -1418,7 +1419,7 @@ export function proposeDelayFixes(
   return [...settled, ...withheldChainsOf(settled, discovered)]
 }
 
-// Spec: FR-155, UN-21
+// Spec: FR-155, UN-21, IMPS-658
 /** @purity pure */
 export function delayFixCommands(rows: readonly FixProposalRow[]): readonly DelayFixCommand[] {
   return rows.filter(isIssued).sort((a, b) => a.applyOrder - b.applyOrder).flatMap((row) => row.commands)

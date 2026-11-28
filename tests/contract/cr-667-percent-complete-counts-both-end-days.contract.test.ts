@@ -32,7 +32,7 @@ const FR_012_ON_PLAN_IS_100 =
 const FR_011_ENDS_COUNT =
   '`GRS` は、端（`actualStart` か終わり）を持つ日が非稼働日であるとき、端を持つ日を稼働日の時間帯（`FR-088` の 表 T-344 の `WC-8` の 1 組）で稼働したものとして数えること。'
 const EP_9_S_149 =
-  ' | 操作子としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しと日程の境目が読めない。`Task Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと（MUST）'
+  ' | 操作の入口としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しと日程の境目が読めない。`Task Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと（MUST）'
 const EP_9_NOT_S_165 = '⚠️ 色はグループ罫線の `S-165` ではない'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
@@ -157,6 +157,7 @@ function readDocument(): Document {
 
 describe(`FR-012 (MUST): ${FR_012_PLAN_BY_FR_011}`, () => {
   const document = readDocument()
+  // Spec: IMPS-460, IMPS-461, IMPS-474, IMPS-485, IMPS-486
   it.each(CASES)('$name', ({ row, expected }) => {
     const task = document.scheduleData.tasks?.find((one) => one.uid === row['uid'])
     expect(task?.percentComplete).toBe(expected)
@@ -323,6 +324,7 @@ const ROUNDING_CASES: readonly Case[] = [
 describe('FR-012 (MUST): the percent complete is round(actual / plan x 100), neither floor nor ceil (DFC-682)', () => {
   const read = documentFromJson(documentText(ROUNDING_CASES.map((one) => one.row)), TEMPLATE['schemaVersionUtc'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
+  // Spec: IMPS-473
   it.each(ROUNDING_CASES)('$name', ({ row, expected }) => {
     expect(read.document.scheduleData.tasks?.find((one) => one.uid === row['uid'])?.percentComplete).toBe(expected)
   })

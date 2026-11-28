@@ -23,7 +23,7 @@ const FR_006_BREAK_AT_MARKS =
 const FR_006_LONG_PIECE = '1 つの区切りが項目名の欄より長いときに限り、`GRS` は、区切りの中で項目名を折ってもよい。'
 const FR_006_OTHER_DATE_FIELDS = '⭐ 本段の日付と日時の要る幅は、`GRS` が描くほかの日付の欄にも当てること（MUST）'
 const FR_072_CLOSE_ROW =
-  '`GRS` は、プロパティパネルが文書の設定と選択物のどちらを出していても、パネルの先頭に、閉じる入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-52`）だけの行を置くこと（表 T-369 の行の上）。 | FR-072 |\n| IMPS-91 | 閉じる入口の置き場 | `GRS` は、閉じる入口を、閉じる入口だけの行の右端に置くこと。'
+  '`GRS` は、プロパティパネルが文書設定と選択物のどちらを出していても、パネルの先頭に、閉じる入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-52`）だけの行を置くこと（表 T-369 の行の上）。 | FR-072 |\n| IMPS-91 | 閉じる入口の置き場 | `GRS` は、閉じる入口を、閉じる入口だけの行の右端に置くこと。'
 const T_369_FOLDABLE = '組の見出しを押したとき、`GRS` は、見出しの組を畳むこと。 | FR-072 |\n| IMPS-110 | 組の初めの状態 | `GRS` は、初めはどの組も開いて出すこと。'
 const S_171_RULE = '横にはみ出さず、どの項目名も 2 行以内に収まる最も小さい幅とする'
 
@@ -323,6 +323,7 @@ test('CR-754 the manuscript this file is driven by still reads this way', () => 
 
 for (const { language, locale } of LOCALES) {
   test.describe(`${language}: the settings face at its default width`, () => {
+    // Spec: IMPS-68, IMPS-70
     test(`S-171: ${FR_006_FITS_AT_DEFAULT}`, async () => {
       test.setTimeout(120_000)
       const opened = await openSettings(locale)
@@ -393,6 +394,7 @@ for (const { language, locale } of LOCALES) {
       }
     })
 
+    // Spec: IMPS-67
     test(`FR-006 narrowed to S-248: ${FR_006_SCROLL_NOT_SHRINK}`, async () => {
       test.setTimeout(120_000)
       const opened = await openSettings(locale)

@@ -154,6 +154,7 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
 
   const NO_TARGET = [undefined, undefined, undefined, undefined]
 
+  // Spec: IMPS-833
   it('deleting a task turns the tip snapped to its planned bar left corner into a free point at the bar start', () => {
     const document = snappedTo({ type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' })
     // Why: alpha kept the stored fallback height 0.4 of the snapped row; beta stores none (ET-22), so the screen hands
@@ -189,6 +190,7 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
     expect(rowOf(result.document, OTHER_COMMENT_ID)).toEqual(rowOf(document, OTHER_COMMENT_ID))
   })
 
+  // Spec: CD-4
   it('deleting a highlight box turns a top-row tip into a free point at its top task group, fraction 0', () => {
     const document = snappedTo({ type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'topLeftCorner' })
     const result = editDocument(document, { type: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID }, LIMITS, 'row')

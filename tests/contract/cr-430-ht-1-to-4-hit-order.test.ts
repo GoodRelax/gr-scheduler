@@ -40,7 +40,7 @@ const HT_2_VERTICAL_DISTANCE = '距離は、押した点から描いた形の端
 const HT_2_LINE_IS_NOT_A_TASK = '⚠️ 依存線はタスクではないので、本手順では落ちない'
 const HT_3_TYPE_ORDER = '表 T-268 に従うこと（MUST）。'
 const HT_3_MARKER_EXCEPTION =
-  '⭐ ただし進捗マーカーと再開アイコンの描いた箱の上では、実績の端の次にそれらが応え、ほかの種別（フェードの掴み点・依存線・予定の端・マイルストーンの予定・本体）はその後へ回ること（MUST）'
+  '⭐ ただし進捗ステータスマークと再開マークの描いた箱の上では、実績の端の次にそれらが応え、ほかの種別（フェードの掴み点・依存線・予定の端・マイルストーンの予定・本体）はその後へ回ること（MUST）'
 const HT_3_MARKER_LEFT_HALF =
   '実績の開始を応えさせること —— 実績の開始が応えるのは、表 T-268 がマーカーより実績の端を先に並べるからである'
 const HT_4_NEAREST_CENTER = '掴み代の中心までの直線の距離が近いほうが応えること（MUST）。'
@@ -80,6 +80,7 @@ describe('table T-267 -- the four steps the manuscript writes', () => {
 })
 
 describe(`HT-1 -- on a drawn shape only that Task answers: ${HT_1_OWN_TASK_ONLY}`, () => {
+  // Spec: IMPS-1621
   it('gives every point of a drawn plan bar to the Task that drew it', () => {
     const strangers = gridOver((STACKED.started as unknown as { plan: unknown }).plan)
       .map((at) => ({ at, seen: answerAt(STACKED, at.x, at.y) }))
@@ -198,6 +199,7 @@ describe(`HT-3 -- within one step the type order of table T-268 decides: ${HT_3_
     )
   })
 
+  // Spec: IMPS-1626
   it(`puts the fade grab point ahead of the plan end where the two overlap: ${HT_3_TYPE_ORDER}`, () => {
     const points = [...fadeHandlesOf(ROWS.started)].sort((a, b) => a.y - b.y)
     expect(points, 'premise: the selected Task has its two fade points').toHaveLength(2)
@@ -225,12 +227,14 @@ describe(`HT-4 -- among grabs of one type the nearer center answers: ${HT_4_NEAR
     expect(grabAt(ROWS, ink.middleX, ink.middleY), HT_4_TIE_GOES_LATER).toBe('GA-6')
   })
 
+  // Spec: IMPS-1742
   it(`does not read the painting order, which FR-110 decides: ${HT_4_NOT_PAINT_ORDER}`, () => {
     expect(cellOf('T-267', 'HT-4', '規則'), HT_4_NOT_PAINT_ORDER).toContain('FR-110')
   })
 })
 
 describe(`the steps stop as soon as one decides: ${T_267_STOPS_EARLY}`, () => {
+  // Spec: IMPS-1625
   it('HT-1 settles a point on a drawn shape although HT-2 would prefer the nearer neighbor', () => {
     const tall = sizesWith(STACKED.sizes, 'S-255', defaultOf('S-255') + 60)
     const own = boxOf((STACKED.unstarted as unknown as { plan: unknown }).plan)

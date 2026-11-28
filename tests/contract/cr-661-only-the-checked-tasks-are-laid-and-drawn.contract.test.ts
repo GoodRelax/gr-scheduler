@@ -31,7 +31,7 @@ const EL_20_FILTERED_END =
 const EL_20_TASK_GROUP_DRAWN = '載るタスクグループを描いていても、端を見えていない端とすること'
 const EL_20_NOT_DROPPED = '`GRS` は、立つ所が無いとして線を落とさないこと。'
 const FR_135_FILTERED_END =
-  'もし家族の矢印の片方の端のタスクが日程抽出（`FR-151` の 表 T-353 の `TV-3`）で描かれない場合、`GRS` は、依存線の見えていない端（表 T-303 の `EL-20`）と同じく、見えている側に短い線と続きの印を描くこと。'
+  'もし家族の矢印の片方の端のタスクが日程抽出（`FR-151` の 表 T-353 の `TV-3`）で描かれない場合、`GRS` は、依存線の見えていない端（表 T-303 の `EL-20`）と同じく、見えている側に短い線と続きマークを描くこと。'
 const FR_135_ONE_MANNER = '同じ「見えない端」の作法を 2 種の線で分けない。'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
@@ -172,6 +172,7 @@ describe(`FR-003 (MUST): ${FR_003_LANES}`, () => {
     expect(rowOf(layoutOf(OPEN, null), TASK_GROUP_C)?.stackCount).toBe(2)
   })
 
+  // Spec: ST-9
   it('with only Alpha checked, task group C stacks one lane and its height follows that count', () => {
     const whole = rowOf(layoutOf(OPEN, null), TASK_GROUP_C)
     const narrowed = rowOf(layoutOf(OPEN, [ALPHA, CHARLIE]), TASK_GROUP_C)
@@ -248,6 +249,7 @@ describe(`FR-135 (MUST): ${FR_135_FILTERED_END}`, () => {
     expect(arrowOf(geometryOf(OPEN, null))?.continuationDots ?? []).toEqual([])
   })
 
+  // Spec: IMPS-1408
   it.each([
     ['the parent Alpha is unchecked (the child Bravo is seen)', [BRAVO, CHARLIE]],
     ['the child Bravo is unchecked (the parent Alpha is seen)', [ALPHA, CHARLIE]],

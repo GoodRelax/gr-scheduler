@@ -190,6 +190,7 @@ const FITTING: readonly (Screen & { readonly why: string })[] = [
 ]
 
 describe('FR-025 IX-4 -- the exported height is the least whole pixel count that holds the picture (DFC-1143)', () => {
+  // Spec: IMPS-956, IMPS-959, IX-1
   it.each(FITTING)('exportSvg on $width x $height ($why)', (screen) => {
     const scene = sceneOn(screen)
     const raw = rawHeightOf(scene)
@@ -323,6 +324,7 @@ const REFUSED: readonly (Screen & { readonly why: string })[] = [
 ]
 
 describe('FR-025 IX-5 -- past S-217 nothing is written (DFC-1143)', () => {
+  // Spec: IX-2, IX-9
   it.each(REFUSED)('exportSvg and exportPng refuse $width x $height ($why)', async (screen) => {
     const scene = sceneOn(screen)
     expect(rawHeightOf(scene)).toBeGreaterThan(S_217_CAP)
@@ -348,9 +350,9 @@ interface DrawnTitle {
 
 const titleOf = (svg: string): DrawnTitle => {
   const text = /<text\b[^>]*>/.exec(svg)?.[0]
-  if (text === undefined) throw new Error('the export drew no <text> for the Document Title')
+  if (text === undefined) throw new Error('the export drew no <text> for the Project Title')
   const attr = (name: string): number => Number(new RegExp(`\\s${name}="([^"]*)"`).exec(text)?.[1] ?? NaN)
-  expect(svg.includes(`>${TITLE}</text>`), 'EP-1: the first <text> is the Document Title').toBe(true)
+  expect(svg.includes(`>${TITLE}</text>`), 'EP-1: the first <text> is the Project Title').toBe(true)
   return { y: attr('y'), fontSize: attr('font-size') }
 }
 
@@ -364,7 +366,7 @@ const TITLED: readonly Screen[] = [
   { width: 1600, height: 900, appHeaderHeight: 48 },
 ]
 
-describe('T-076 EP-1 -- the exported Document Title stands inside its band (DFC-1144)', () => {
+describe('T-076 EP-1 -- the exported Project Title stands inside its band (DFC-1144)', () => {
   it.each(TITLED)('on $width x $height with a $appHeaderHeight px band', (screen) => {
     const scene = sceneOn(screen)
     const ratio = ratioOf(scene)
@@ -377,7 +379,7 @@ describe('T-076 EP-1 -- the exported Document Title stands inside its band (DFC-
     ).toBeCloseTo(S_225 * S_235 * ratio, 1)
     expect(
       title.y - title.fontSize,
-      'EP-1 (MUST NOT) "the Document Title position must not move": the screen shows the title inside the band, so its em box above the baseline starts inside the picture (top >= 0)',
+      'EP-1 (MUST NOT) "the Project Title position must not move": the screen shows the title inside the band, so its em box above the baseline starts inside the picture (top >= 0)',
     ).toBeGreaterThanOrEqual(band.y * ratio - 0.01)
     expect(
       title.y,

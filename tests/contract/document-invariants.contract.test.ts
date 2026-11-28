@@ -770,6 +770,7 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
     expect(found, `the sound document was reported for ${listed(found)}`).toEqual([])
   })
 
+  // Spec: IMPS-1300
   // Why: retired by JDG-3315 (CR-851): a task group with no name is sound now, so the IV-8 breach has no beta form.
   it.each(INVARIANTS.filter((one) => one.id !== 'IV-8'))('$id is reported, and as a $kind', ({ id, kind }) => {
     const broken = breachOf(id)
@@ -805,6 +806,7 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
     expect(Object.keys(DANGLING).sort()).toEqual([...FOREIGN_KEY_COLUMNS].sort())
   })
 
+  // Spec: IMPS-841
   it.each(PROBES.filter((probe) => !UNREACHED_PASSTHROUGH_KEYS.has(probe.member)))('$row is reported for $member too', reportedFor)
 
   // Why: DFC-3721 (CR-851): T-057 has no relation for the passthrough preceding*Uid keys, so IV-2 never walks them.
@@ -824,6 +826,7 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
     expect(found.filter((one) => one.row === row), listed(found)).toEqual([])
   })
 
+  // Spec: IMPS-765
   it('IV-14 is not reported for a time with seconds: it reads truncated to the minute (DFC-2453, CR-741)', () => {
     const held = withSchedule({ tasks: [{ ...TASK_A, start: '2026-01-05T08:00:30' }, TASK_B] })
     const found = scheduleViolations(held.schedule, held.settings)

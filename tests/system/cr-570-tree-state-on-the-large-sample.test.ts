@@ -45,13 +45,13 @@ import {
 } from './cr-570-tree-state-stage'
 
 const HF_2_BY_T_328 =
-  '展開する操作子を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `allBelowOpenPressed` の行に従わせること'
-const HF_3_BY_T_328 = '親に格納する操作子を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `hidePressed` の行に従わせること'
+  '`Expand Below Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `allBelowOpenPressed` の行に従わせること'
+const HF_3_BY_T_328 = '`Retract Into Parent Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `hidePressed` の行に従わせること'
 const HF_8_BY_T_328 =
   '人が全体表示（`FR-055`）を求めたとき、`GRS` は、タスクグループと段 0 の値を `_assets/tbl-state-machines.md` の 表 T-328 の `fitPressed` の行と根の升に従って戻すこと'
-const HF_10_BY_T_328 = '`HF-10` の操作子を押したとき、`GRS` は、タスクグループと段 0 が取る値を 表 T-328 の `everyTaskGroupOpenPressed` の行と根の升に従わせること'
-const HF_11_BY_T_328 = '配下をすべて折りたたむ操作子を押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `allBelowFoldPressed` の行に従わせること'
-const HF_13_BY_T_328 = '1 階層だけ展開する操作子を押したとき、`GRS` は、押したタスクグループと格納した直下の子が取る値を 表 T-328 の `oneLevelOpenPressed` の行に従わせること'
+const HF_10_BY_T_328 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループと段 0 が取る値を 表 T-328 の `everyTaskGroupOpenPressed` の行と根の升に従わせること'
+const HF_11_BY_T_328 = '`Collapse Below Button` を押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `allBelowFoldPressed` の行に従わせること'
+const HF_13_BY_T_328 = '`Expand One Level Button` を押したとき、`GRS` は、押したタスクグループと格納した直下の子が取る値を 表 T-328 の `oneLevelOpenPressed` の行に従わせること'
 const FR_031_SHRINK_WRITES_TWICE = '縦軸を縮める入力が 1 回あったとき、`GRS` は、縮める側の端で倍率を書き換えないとき（`IMPS-223`）を除き、入力を 2 つの書き込みに分け'
 
 let browser: Browser | null = null
@@ -309,6 +309,7 @@ test.describe('CR-570 section 9 on sample-large-erp-program.ja.xml', () => {
 
   // Why: red if fit keeps a folded task group or level zero folded, un-hides a task group, or its undo is not
   // one step that restores the values and keeps the new zoom.
+  // Spec: IMPS-806
   test('claim 8: fit returns every value but hidden to auto and opens level zero; one undo restores them', async () => {
     const stage = await openTheSample()
     try {

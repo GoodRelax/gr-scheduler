@@ -17,9 +17,9 @@ import {
 } from './dfc-3000-help-stage'
 
 // Spec: IMPS-1085
-const FR_069_LINK = '`GRS` は、ライセンスと帰属表示のうち、著作権表示とライセンスの名だけを、ヘルプに常に見せること（全文と帰属表示を開く入口は `IMPS-1086`）。`GRS` は、著作権表示を、本ソフトウェアのリポジトリへのリンクとすること。'
+const FR_069_LINK = '`GRS` は、ライセンスと帰属表示のうち、著作権表示とライセンスの名だけを、ヘルプに常に見せること（全文と帰属表示を開く入口は `IMPS-1086`）。`GRS` は、著作権表示を、`GRS` のリポジトリへのリンクとすること。'
 const FR_069_NEW_TAB =
-  '人がヘルプの著作権表示を押したとき、`GRS` は、閲覧環境の新しいタブで、`_assets/tbl-settings.md` の 表 T-206 の `S-459`（本ソフトウェアのリポジトリの所）の頁を開くこと。'
+  '人がヘルプの著作権表示を押したとき、`GRS` は、閲覧環境の新しいタブで、`_assets/tbl-settings.md` の 表 T-206 の `S-459`（`GRS` のリポジトリの所）の頁を開くこと。'
 const FR_069_SAME_SPELLING = '`GRS` は、著作権表示を、ヘルプの言語によらず原文の綴りのまま出すこと。'
 const FR_036_INK =
   '`GRS` は、ヘルプのリンク（`IMPS-1145` の 2 つ、`IC-20` の項目に添えるリンク、`FR-069` の著作権表示）の字を、`_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で下線を引いて描くこと。'
@@ -45,6 +45,7 @@ describe('DFC-3002 -- the manuscript these cases are driven by', () => {
 })
 
 describe('DFC-3002 -- FR-069 the copyright link as drawn', () => {
+  // Spec: FR-369
   it.each(LANGUAGES)('%s: one link to S-459 whose words are the copyright notice, opening a new tab', (language) => {
     const { anchor } = copyrightOf(language)
     expect(anchor.textContent.trim()).toBe(helpOf(language).copyrightNotice.trim())

@@ -26,9 +26,9 @@ const says = (row: string): string =>
   `T-020 ${row} [${RANK}: ${cellOf('T-020', row, RANK)}] ${ELEMENT}: ${cellOf('T-020', row, ELEMENT)}`
 
 const FR_110_ONE_TABLE_DECIDES =
-  '`GRS` は、日程表に描くものの前後（どれが手前に見えるか）を 1 つの表で決めること（MUST）。'
+  '`GRS` は、`Schedule Canvas` に描くものの前後（どれが手前に見えるか）を 1 つの表で決めること（MUST）。'
 const FR_110_LABELS_IN_FRONT_OF_LINES =
-  '名称・担当と進捗・進捗マーカーは、イナズマ線を除く線と形より手前に描くこと（MUST）。'
+  '名称・担当と進捗・進捗ステータスマークは、イナズマ線を除く線と形より手前に描くこと（MUST）。'
 const FR_110_THE_THREE_IN_FRONT =
   '選択の枠・構えて引いている仮の依存線・範囲選択の矩形は、それよりさらに手前とすること（MUST）。'
 const ZO_THE_ACTUAL_NEVER_COVERS_THE_NAME = '**実績バーが名称ラベルを覆ってはならない（MUST NOT）。**'
@@ -197,6 +197,7 @@ describe('T-020 -- every row of the table is a drawn layer, in the order the tab
   })
 
   for (const row of ROWS) {
+    // Spec: IMPS-1739, IMPS-1744, IMPS-399
     it(`${says(row.id)} -- the layer is drawn, and every lower rank is drawn behind it`, () => {
       const order = drawnOrder()
       expect(order, says(row.id)).toContain(row.id)
@@ -212,6 +213,7 @@ describe('T-020 -- every row of the table is a drawn layer, in the order the tab
 })
 
 describe('T-020 -- the rules FR-110 states in words', () => {
+  // Spec: IMPS-1743
   it(ZO_THE_ACTUAL_NEVER_COVERS_THE_NAME, () => {
     const order = drawnOrder()
     expect(firstIndexOf(order, 'ZO-2'), ZO_THE_ACTUAL_NEVER_COVERS_THE_NAME).toBeGreaterThanOrEqual(0)
@@ -220,6 +222,7 @@ describe('T-020 -- the rules FR-110 states in words', () => {
     )
   })
 
+  // Spec: IMPS-1740
   it(FR_110_LABELS_IN_FRONT_OF_LINES, () => {
     const order = drawnOrder()
     for (const behind of ['ZO-1', 'ZO-2', 'ZO-4']) {
@@ -232,6 +235,7 @@ describe('T-020 -- the rules FR-110 states in words', () => {
     }
   })
 
+  // Spec: IMPS-1741
   it(FR_110_THE_THREE_IN_FRONT, () => {
     const order = drawnOrder()
     for (const front of ['ZO-10', 'ZO-11', 'ZO-6']) {

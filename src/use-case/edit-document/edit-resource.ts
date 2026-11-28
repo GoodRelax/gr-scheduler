@@ -165,7 +165,7 @@ const RESOURCE_EDITS: { readonly [K in ResourceCommand['type']]: ResourceEdit<K>
   deleteAssignment: assignmentDeleted,
 }
 
-// Spec: CM-40, CM-108, CM-42, CM-43, CM-44, CM-45, IMPS-193, IMPS-194, IMPS-196, IMPS-197, IMPS-198, IMPS-199, IMPS-200, IMPS-201, IMPS-267, IMPS-277
+// Spec: CM-40, CM-108, CM-42, CM-43, CM-44, CM-45, IMPS-193, IMPS-194, IMPS-196, IMPS-197, IMPS-198, IMPS-199, IMPS-200, IMPS-201, IMPS-267, IMPS-277, IMPS-283
 /** @purity pure */
 export function editResource(document: Document, command: ResourceCommand): EditResult {
   const run = RESOURCE_EDITS[command.type] as (held: Document, one: ResourceCommand) => EditResult

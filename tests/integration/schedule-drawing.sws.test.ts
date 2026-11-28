@@ -217,7 +217,7 @@ const scheduleOf = (
   taskGroups: groups,
 })
 
-// Why: the day the Task Group Area starts at, with the first task group at the top.
+// Why: the day the Task Group Lanes starts at, with the first task group at the top.
 const scrolledTo = (dayText: string, topTaskGroupId = 'g1') => ({
   type: 'fixed',
   leftEdgeDay: dayText.slice(0, 10),
@@ -265,7 +265,7 @@ const draw = (
     taskGroupId: taskGroupIds[i] ?? ids[0] ?? 'g1',
   }))
   const schedule = scheduleOf(tasks, groups, members, visuals, statusDate)
-  // Why: the scroll position (S-77) pins the left edge of the Task Group Area, so the axis is
+  // Why: the scroll position (S-77) pins the left edge of the Task Group Lanes, so the axis is
   // fixed and a case can state the x it expects.
   const settings = settingsOf({
     dayWidthPx: 10 * DAY_WIDTH_AT_ZOOM_ONE,
@@ -458,7 +458,7 @@ const ONE_TASK_SCHEDULE = scheduleOf(
   null,
 )
 
-// Why: a task group carrying nothing, so a vertical line in the Task Group Area can
+// Why: a task group carrying nothing, so a vertical line in the Task Group Lanes can
 // only be a grid line.
 const NO_TASK_SCHEDULE = scheduleOf([], [taskGroup('g1', 0)], [], [], null)
 
@@ -526,6 +526,7 @@ const TIER_SAMPLES: ReadonlyArray<readonly [RulerTier, RulerRow, number, string]
 // Why: LF-1 fixes an interval per row, seen only in the band the ruler draws, so ticks
 // are read out of the SVG and the expected set is built from the calendar.
 describe('SWS-1 -- decide the interval between two ticks (FR-017)', () => {
+  // Spec: IMPS-703
   it(
     swsCase({
       sws: 'SWS-1',
@@ -551,6 +552,7 @@ describe('SWS-1 -- decide the interval between two ticks (FR-017)', () => {
     },
   )
 
+  // Spec: IMPS-761
   it(
     swsCase({
       sws: 'SWS-1',
@@ -596,7 +598,7 @@ describe('SWS-1 -- decide the interval between two ticks (FR-017)', () => {
       covers: ['LF-1'],
       given: 'date grid lines turned on at the week step and at the day step',
       when: 'svgFromSchedule draws the frame',
-      then: 'the lines in the Task Group Area stand exactly where the finest row ticks',
+      then: 'the lines in the Task Group Lanes stand exactly where the finest row ticks',
     }),
     () => {
       // Why: the document carries no Task, so with S-67 on any vertical line in the Task
@@ -664,6 +666,7 @@ const bandDocuments = (): ReadonlyArray<readonly [string, Drawn]> => {
 }
 
 describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
+  // Spec: VG-1, VG-6, VG-7, IMPS-1902
   it(
     swsCase({
       sws: 'SWS-2',
@@ -756,7 +759,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       for (const [name, drawn] of bandDocuments()) {
         const taskGroups = drawn.layout.taskGroups
         expect(taskGroups.length, name).toBeGreaterThan(0)
-        expect(taskGroups[0]?.y, `${name}: the first task group starts at the Task Group Area`).toBeCloseTo(
+        expect(taskGroups[0]?.y, `${name}: the first task group starts at the Task Group Lanes`).toBeCloseTo(
           drawn.regions.taskGroupArea.y,
           6,
         )
@@ -773,6 +776,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
     },
   )
 
+  // Spec: IMPS-1682, IMPS-1685
   it(
     swsCase({
       sws: 'SWS-2',
@@ -805,6 +809,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
     },
   )
 
+  // Spec: IMPS-1334
   it(
     swsCase({
       sws: 'SWS-2',
@@ -847,10 +852,10 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       covers: ['LF-14'],
       given: 'four task groups, the third of them pinned (S-126 of table T-203)',
       when: 'layoutFromSchedule places them',
-      then: 'the pinned task group stands at the top of the Task Group Area and the rest close up one band and one taskGroupGap below it',
+      then: 'the pinned task group stands at the top of the Task Group Lanes and the rest close up one band and one taskGroupGap below it',
     }),
     () => {
-      mentions(T221, 'LF-14', 'taskGroupGap', 'LF-2', 'LF-3', 'Task Group Area')
+      mentions(T221, 'LF-14', 'taskGroupGap', 'LF-2', 'LF-3', 'Task Group Lanes')
       const rows = ['g1', 'g2', 'g3', 'g4']
       const drawn = draw(
         rows.map((_id, index) =>
@@ -862,7 +867,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       )
 
       const pinned = taskGroupByIdOf(drawn, 'g3')
-      expect(pinned.y, 'FR-098: the band stands at the top of the Task Group Area').toBeCloseTo(
+      expect(pinned.y, 'FR-098: the band stands at the top of the Task Group Lanes').toBeCloseTo(
         drawn.regions.taskGroupArea.y,
         6,
       )
@@ -923,6 +928,7 @@ const dependencyOf = (drawn: Drawn) => {
 }
 
 describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
+  // Spec: IMPS-315
   it(
     swsCase({
       sws: 'SWS-3',
@@ -1061,6 +1067,7 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
     },
   )
 
+  // Spec: IMPS-1326, IMPS-1335
   it(
     swsCase({
       sws: 'SWS-3',
@@ -1210,6 +1217,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
     },
   )
 
+  // Spec: IMPS-1688
   it(
     swsCase({
       sws: 'SWS-4',
@@ -1264,6 +1272,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
     },
   )
 
+  // Spec: IMPS-1694, IMPS-1696, IMPS-398
   it(
     swsCase({
       sws: 'SWS-4',
@@ -1437,6 +1446,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
     },
   )
 
+  // Spec: IMPS-1677
   it(
     swsCase({
       sws: 'SWS-4',
@@ -1474,6 +1484,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
     },
   )
 
+  // Spec: IMPS-1730, IMPS-458
   it(
     swsCase({
       sws: 'SWS-4',

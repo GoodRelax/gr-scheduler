@@ -90,7 +90,7 @@ describe('CR-656 -- the rows these cases are driven by', () => {
     expect(text).toContain('`Shift` を併用してクリックしたとき、`GRS` は、選択を 1 つずつ増減すること。')
     expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、選択の全部を動かすこと（表 T-023 の `MK-16`）。')
     expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、選択を増減せず、離した後も全部を選んだままとすること（`FR-107` の 表 T-270）。')
-    expect(text).toContain('端・フェードの掴み点・進捗マーカー・ダミー・再開アイコンを `Shift` を併用して引いたとき、`GRS` は、`SL-7a` のとおり選択を掴んだ 1 つに絞ること。')
+    expect(text).toContain('端・フェードの掴み点・進捗ステータスマーク・ダミー・再開マークを `Shift` を併用して引いたとき、`GRS` は、`SL-7a` のとおり選択を掴んだ 1 つに絞ること。')
   })
 
   it('T-270: a Shift-only body drag applies only the vertical part and reads Shift at the press', () => {
@@ -580,6 +580,7 @@ describe('MK-16 / T-270 / SL-4: a Shift-only body drag through the shell', () =>
     expect(day(after.start), 'PE-1: the plan moves without Shift').not.toBe(day(before.start))
   })
 
+  // Spec: IMPS-1654
   it('MK-16 / SL-4 / T-270: a Shift drag from an unselected task adds it and moves both to other task groups, dates kept', () => {
     const built = stage()
     selectRoot(built)
@@ -616,6 +617,7 @@ describe('MK-16 / T-270 / SL-4: a Shift-only body drag through the shell', () =>
 })
 
 describe('SL-4 / SL-7a: a Shift drag of an end narrows and resizes, as before', () => {
+  // Spec: IMPS-1652, IMPS-1656
   it('SL-7a: a Shift drag of the plan end of a selected task narrows to it and changes its finish', () => {
     const built = stage()
     selectRootAndOther(built)
@@ -715,6 +717,7 @@ describe('MK-12: Alt + drag has no assignment of its own', () => {
 })
 
 describe('CY-11 / T-270: Shift is read at the press', () => {
+  // Spec: IMPS-1655
   it('CY-11 / T-270: pressed with Shift, released without it -- the dates are kept (translator)', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), SHIFT, {})

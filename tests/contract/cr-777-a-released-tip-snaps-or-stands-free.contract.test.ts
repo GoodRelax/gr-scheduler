@@ -29,7 +29,7 @@ const FREE_ROW = groupOf(3)
 const READ_AT_RELEASE = '`LF-15`）が在れば、そのうち離した点にいちばん近い点へ吸着すること（MUST）'
 const FREE_POINT = '。⭐ 吸着する点が無いときは、離した点そのものを自由点として持つこと（MUST）'
 const NO_CENTERING = '①）。⛔ 日の列の中央にも、帯の縦の中央にも寄せてはならない（MUST NOT）'
-const SHOWN_WHILE_HELD = '点（吸着する点か、ポインタの点）に線先と引出し線と線先の印を描くこと（MUST）'
+const SHOWN_WHILE_HELD = '点（吸着する点か、ポインターの点）に線先と引出し線と線先の印を描くこと（MUST）'
 const READ_WHERE_LET_GO = 'も同じ掴み代で応えること（MUST）。⭐ 線先は離した位置で読むこと（MUST）'
 
 const minutesOf = (text: unknown): number => Date.parse(`${String(text).slice(0, 16)}:00Z`) / 60000
@@ -48,6 +48,7 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
     return { built, corner }
   }
 
+  // Spec: IMPS-1553
   it('a release 3px from a bar corner writes the figure and the point, and no fallback point', () => {
     const { built, corner } = cornerOfBar()
     dragTip(built, { x: corner.at.x - 3, y: corner.at.y - 3 })
@@ -73,6 +74,7 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
     expect(built.loop.document().scheduleData.commentBoxes).toEqual(before)
   })
 
+  // Spec: IMPS-1559
   it(`${SHOWN_WHILE_HELD} -- while it is held the tip is drawn on the point it would snap to`, () => {
     const { built, corner } = cornerOfBar()
     const tip = tipOf(built.loop)
@@ -92,6 +94,7 @@ describe(`GR-14: ${READ_AT_RELEASE}`, () => {
 })
 
 describe(`GR-14: ${FREE_POINT} / ${NO_CENTERING}`, () => {
+  // Spec: IMPS-1556
   it('a release away from every point writes the instant and the height of the release point', () => {
     const built = stage(documentWith([commentRow()]))
     const band = bandOf(built.loop, FREE_ROW)
@@ -109,6 +112,7 @@ describe(`GR-14: ${FREE_POINT} / ${NO_CENTERING}`, () => {
     expect(tipOf(built.loop).y).toBeCloseTo(to.y, 0)
   })
 
+  // Spec: IMPS-1557
   it('the point is not pulled to the middle of the day column or of the band', () => {
     const built = stage(documentWith([commentRow()]))
     const band = bandOf(built.loop, FREE_ROW)

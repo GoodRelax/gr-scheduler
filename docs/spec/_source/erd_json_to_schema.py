@@ -101,6 +101,7 @@ def load(path):
     return json.load(io.open(path, encoding='utf-8'), object_pairs_hook=OD)
 
 
+# Spec: IMPS-1387
 def change_ledger():
     """The ledger's elements, read from its one manuscript (CR-699)."""
     changes = load(CHANGES).get('changes')
@@ -142,6 +143,7 @@ def printed(text, where):
     return out
 
 
+# Spec: IMPS-1377
 def offsets(only, where):
     """The UTC offsets table T-376 lists, as GRS JSON spells them (JDG-3644)."""
     keep = {'standard': lambda r: not r['isDaylight'],
@@ -317,6 +319,7 @@ def constants(stored):
     return direct
 
 
+# Spec: IMPS-1378
 def constant_bound(cell, direct):
     """A bound field that names only constants, worked out; else None."""
     if not isinstance(cell, str):
@@ -414,6 +417,7 @@ def document_settings(settings, where):
     return root
 
 
+# Spec: IMPS-1363
 def shape_defs(settings, taken):
     """CR-723: one $defs entry per shape of settings.json's shape tables."""
     defs = OD()
@@ -475,6 +479,7 @@ def check_refs(schema):
     return found
 
 
+# Spec: IMPS-1383, IMPS-1385, IMPS-1393, IMPS-1367, IMPS-1375, IMPS-1381, IMPS-1344, IMPS-1345
 def build():
     erd = load(ERD)
     settings = load(SETTINGS)
@@ -512,6 +517,7 @@ def render(schema):
     return json.dumps(schema, ensure_ascii=False, indent=1) + '\n'
 
 
+# Spec: IMPS-1391
 def main():
     schema, problems = build()
     text = render(schema)

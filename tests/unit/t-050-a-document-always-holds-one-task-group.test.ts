@@ -202,6 +202,7 @@ describe('table T-050 -- deleting the last task group', () => {
     ).toHaveLength(0)
   })
 
+  // Spec: IMPS-266
   it('moves the schedule instant, because a TaskGroup is schedule-group data', () => {
     const plan = accepted(planOf(ONE_TASK_GROUP, [{ type: 'deleteTaskGroup', taskGroupId: 'g1' }]))
     expect(plan.hasUpdatedSchedule).toBe(true)

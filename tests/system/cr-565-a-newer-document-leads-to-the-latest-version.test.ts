@@ -116,7 +116,7 @@ test.beforeAll(async () => {
           noticeText: Array.from(document.querySelectorAll(`[data-role="${given.notices}"]`))
             .map((node) => (node.textContent ?? '').trim())
             .join(' | '),
-          title: document.querySelector('[data-role="Document Title"]')?.textContent ?? '',
+          title: document.querySelector('[data-role="Project Title"]')?.textContent ?? '',
         }
       },
       { address: DOWNLOAD_ADDRESS, seat: DOWNLOAD_URL_SEAT, words: [...RS_63_WORDS], notices: NOTIFICATION_AREA },
@@ -133,6 +133,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
+// Spec: IMPS-1010, IMPS-1011
 test('FR-073 -- a newer document with nothing unread tells RS-63, and its link opens S-350 in a new tab with no reference', () => {
   if (failed !== null) throw failed
   if (seen === null) throw new Error('the sweep did not run')

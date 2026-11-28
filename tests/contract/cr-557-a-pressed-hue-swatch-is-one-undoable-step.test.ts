@@ -59,7 +59,7 @@ const CLAUSE_ONE_CM_5 =
 const CLAUSE_UN_13 = '`GRS` は、`CM-5` の取り消しの段を 表 T-027 の `UN-13` に従わせること。'
 const CLAUSE_NO_STEP = '⛔ 書き込みが文書の値を 1 つも変えなかったときは、取り消しの段を残さないこと（MUST）'
 const CLAUSE_EXCEPTION =
-  '別の要求が設定を変える入口を文書の設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
+  '別の要求が設定を変える入口を文書設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
 
 const K_60 = 'K-60'
 const HUE_KEY = { holder: 'documentSettings', column: 'themeHue' } as const
@@ -362,6 +362,7 @@ describe('CR-557 S-4 -- pressing a swatch hands back the commit of its row', () 
 describe('CR-557 -- the press, the document and the history (CM-5, UN-13)', () => {
   const target = ROSTER.find((one) => one.hue !== S_73_DEFAULT)
 
+  // Spec: IMPS-156, IMPS-157
   it(`FR-041 "${CLAUSE_ONE_CM_5}" / "${CLAUSE_UN_13}" -- one press sets themeHue in one step, one undo returns it`, () => {
     if (target === undefined) throw new Error('premise: table T-305 has a row off the S-73 default')
     const built = drawn(START)

@@ -1,7 +1,7 @@
 // CR-731 spec-only clauses: the MUST and MUST NOT sentences of FR-155, T-373 and T-340, copied byte for byte from docs/spec
 
 export const FR_155_MACHINE_ROWS_APPLIED =
-  '`GRS` は、修正案を、修正のしかたが「機械」の行を 表 T-373 の結びの順で当て終えた後の姿で作ること。'
+  '`GRS` は、修正案を、修正方法が「機械」の行を 表 T-373 の結びの順で当て終えた後の姿で作ること。'
 
 export const FR_155_SAVE_THEN_ONE_BUNDLE =
   '作成者が `IC-157` ・ `IC-158` のどちらかを押したとき、`GRS` は、文書を書けたときだけ、チェックの入った行の直しを 1 つの束として発行すること。'
@@ -16,7 +16,7 @@ export const FR_155_LOG_ROWS_ADDED =
   '`GRS` が直したとき、`GRS` は、直した行を 表 T-374 の修正の記録の表に足すこと。'
 
 export const FR_155_NOTHING_IN_THE_DOCUMENT =
-  '`GRS` は、修正案・チェック・選んだ択・書き換えた日付・修正の記録と、修正案の表と修正の記録の表の列のフィルタと並べ替えを、文書に書かないこと。'
+  '`GRS` は、修正案・チェック・選んだ択・書き換えた日付・修正の記録と、修正案の表と修正の記録の表の列のフィルターと並べ替えを、文書に書かないこと。'
 
 export const FR_155_AGENT_API_ISSUES_WITHOUT_SAVING =
   'AI が `AM-32` を呼んだとき、`GRS` は、先に保存しないこと（利用者の裁定、CR-803）。'

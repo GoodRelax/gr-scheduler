@@ -25,13 +25,13 @@ const REQUIREMENTS = unbroken(
 )
 
 const FR_009_DRAFT_FOLLOWS =
-  '依存線を構えて端点を押してから離すまでの間、`GRS` は、ポインタの位置を入口とみなした仮の依存線を、ポインタに追従させて描くこと。'
+  '依存線を構えて端点を押してから離すまでの間、`GRS` は、ポインターの位置を入口とみなした仮の依存線を、ポインターに追従させて描くこと。'
 const FR_009_DRAFT_ENTERS_FROM_THE_LEFT =
-  'ポインタが結べる相手の上に無い間、`GRS` は、仮の線を、開始側から引き出したときも終了側から引き出したときも、線の終わりがポインタの左から水平に入り、矢じりの先がポインタに当たる形で描くこと。'
+  'ポインターが結べる相手の上に無い間、`GRS` は、仮の線を、開始側から引き出したときも終了側から引き出したときも、線の終わりがポインターの左から水平に入り、矢じりの先がポインターに当たる形で描くこと。'
 const FR_009_DRAFT_EXIT_AND_ROUTE =
-  '`GRS` は、`IMPS-331` の仮の線の出口と、出口からの走りと折れを、表 T-018 の出口のアンカーと 表 T-018a の経路に従わせること（入口だけをポインタの左に置く）。'
+  '`GRS` は、`IMPS-331` の仮の線の出口と、出口からの走りと折れを、表 T-018 の出口のアンカーと 表 T-018a の経路に従わせること（入口だけをポインターの左に置く）。'
 const FR_009_DRAFT_OVER_A_PARTNER =
-  'ポインタが結べる相手（タスクかマイルストーン）の上に在る間、`GRS` は、離したら作ることになる種別（`IMPS-320` の左半分 / 右半分）の 表 T-018 の入口のアンカーと 表 T-018a の経路で、仮の線を描くこと。'
+  'ポインターが結べる相手（タスクかマイルストーン）の上に在る間、`GRS` は、離したら作ることになる種別（`IMPS-320` の左半分 / 右半分）の 表 T-018 の入口のアンカーと 表 T-018a の経路で、仮の線を描くこと。'
 const FR_009_SELF_IS_NO_PARTNER = '`GRS` は、引き出したもの自身の上を、結べる相手に数えないこと。'
 const FR_009_NO_WRITE_WHILE_PULLING = '依存線を引いている間、`GRS` は、依存を文書へ書かないこと（`FR-031`）。'
 
@@ -64,7 +64,7 @@ const T_018 = specTable('T-018').rows.map((row) => ({
 const LEFT_EDGE_CELL = '左辺の中央'
 const RIGHT_EDGE_CELL = '右辺の中央'
 const START_WORD = '開始'
-const FINISH_WORD = '完了'
+const FINISH_WORD = '終了'
 
 const edgeOf = (cell: string): Edge => {
   if (cell === LEFT_EDGE_CELL) return 'left'
@@ -337,6 +337,7 @@ describe('the bench -- a released line is drawn where the frame says, before any
 
 describe(`FR-009 (MUST) -- over nothing: ${FR_009_DRAFT_ENTERS_FROM_THE_LEFT}`, () => {
   for (const from of ['start', 'finish'] as const) {
+    // Spec: IMPS-332
     it(`pulled from the ${from} side, the draft leaves T-018's exit and its arrow tip is the pointer, entered from the left`, () => {
       const built = stage()
       arm(built)
@@ -362,6 +363,7 @@ describe(`FR-009 (MUST) -- over nothing: ${FR_009_DRAFT_ENTERS_FROM_THE_LEFT}`, 
     })
   }
 
+  // Spec: IMPS-330
   it('follows the pointer: a second move moves the tip with it', () => {
     const built = stage()
     arm(built)
@@ -378,6 +380,7 @@ describe(`FR-009 (MUST) -- over nothing: ${FR_009_DRAFT_ENTERS_FROM_THE_LEFT}`, 
 describe(`FR-009 (MUST) -- over a partner: ${FR_009_DRAFT_OVER_A_PARTNER}`, () => {
   for (const from of ['start', 'finish'] as const) {
     for (const into of ['start', 'finish'] as const) {
+      // Spec: IMPS-333, IMPS-336, IMPS-1673
       it(`${from} side into the ${into} half of B: the draft ends on T-018's entry and matches the line release makes`, () => {
         const built = stage()
         arm(built)
@@ -403,6 +406,7 @@ describe(`FR-009 (MUST) -- over a partner: ${FR_009_DRAFT_OVER_A_PARTNER}`, () =
 })
 
 describe(`FR-009 (MUST) -- ${FR_009_SELF_IS_NO_PARTNER}`, () => {
+  // Spec: IMPS-334
   it('over the other half of the pulled task itself, the draft still ends at the pointer from its left', () => {
     const built = stage()
     arm(built)
@@ -418,6 +422,7 @@ describe(`FR-009 (MUST) -- ${FR_009_SELF_IS_NO_PARTNER}`, () => {
 })
 
 describe(`FR-009 (MUST NOT) -- ${FR_009_NO_WRITE_WHILE_PULLING}`, () => {
+  // Spec: IMPS-335
   it('holds the same dependencies through every move before the release', () => {
     const built = stage()
     arm(built)

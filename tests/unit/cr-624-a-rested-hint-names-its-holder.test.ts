@@ -94,6 +94,7 @@ describe('EZ-6 / T-023d -- the holder the hint walk found is the one the tooltip
     })
   }
 
+  // Spec: IMPS-1527
   it('GR-23 / TL-1: resting on the bar tells the task lines, the deadline line last', () => {
     const tips = tipsFor(restingOn({ hintHolderUnderPointer: { kind: 'task', taskUid: TASK.uid } }))
     const lines = tips[0]?.text.split('\n') ?? []
@@ -135,7 +136,7 @@ describe('IN-3 -- each anchor kind has a key of its own', () => {
       anchorKey({ kind: 'icon', icon: 'IC-58' }),
       anchorKey({ kind: 'icon', icon: 'IC-58', taskGroupId: 'g1' }),
       anchorKey({ kind: 'icon', icon: 'IC-58', taskGroupId: 'g2' }),
-      anchorKey({ kind: 'icon', icon: 'IC-58', surface: 'Help Modal' }),
+      anchorKey({ kind: 'icon', icon: 'IC-58', surface: 'Help Window' }),
     ]
     expect(new Set(keys).size).toBe(keys.length)
   })

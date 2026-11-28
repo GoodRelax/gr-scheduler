@@ -38,8 +38,8 @@ const openThroughIc1 = async (page: Page, name: string, text: string): Promise<v
     { name, text },
   )
   await press(page, 'IC-1')
-  if (await page.locator('[data-role="Open Chooser"]').count()) {
-    await page.click(icon('IC-71', '[data-role="Open Chooser"]'))
+  if (await page.locator('[data-role="Open File Dialog"]').count()) {
+    await page.click(icon('IC-71', '[data-role="Open File Dialog"]'))
     await settle(page)
   }
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
@@ -65,6 +65,7 @@ const REFUSED_SCENES: { scene: string; name: string; text: () => string }[] = [
 ]
 
 for (const { scene, name, text } of REFUSED_SCENES) {
+  // Spec: IMPS-933
   test(`SCN-38 ${NT_1_SAYS_WHY_IN_WORDS}: opening ${scene} through IC-1 tells RS-25 with its next step and the open document does not change @UC-010.RJ1`, async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)

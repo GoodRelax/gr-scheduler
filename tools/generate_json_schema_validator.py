@@ -287,6 +287,7 @@ def reduce_rule_keywords(node, at, run, relaxed, out):
                          'without if' % at)
 
 
+# Spec: IMPS-1317
 def reduce_node(node, at, run, relaxed=False):
     """One schema node, cut down to what the walker in grs-json-schema.ts obeys.
 

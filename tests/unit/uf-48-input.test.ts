@@ -275,8 +275,8 @@ const T_036_DRIVEN = [
 ] as const
 
 // Spec: MK-10
-const MK_10_CTRL_P = '`Ctrl+P`（印刷）まで奪うと、ブラウザの機能が使えなくなる'
-const MK_10_CTRL_F = '`GRS` は、表 T-036 の `SK-24` に割り当てた `Ctrl+F` のブラウザの既定動作も止めること。'
+const MK_10_CTRL_P = '`Ctrl+P`（印刷）まで奪うと、ブラウザーの機能が使えなくなる'
+const MK_10_CTRL_F = '`GRS` は、表 T-036 の `SK-24` に割り当てた `Ctrl+F` のブラウザーの既定動作も止めること。'
 
 const NOT_ASSIGNED = [
   { why: 'MK-10 names it: `Ctrl+P`（印刷）', input: () => key('P', { ctrl: true }) },
@@ -400,6 +400,7 @@ describe("FT-1 of table T-078 -- a person's input is what owes a frame", () => {
     expect(pane.frames()).toBe(before)
   })
 
+  // Spec: IMPS-857
   it('FR-048 (MUST NOT): a bare pointer move with no line following it draws nothing', () => {
     // Spec: FR-048
     // Why: the move is over the time ruler, which has no pointer operations, so nothing FR-048
@@ -432,6 +433,7 @@ describe('MK-10 of table T-023 -- the browser is stopped for what this tool assi
     }
   })
 
+  // Spec: IMPS-1624
   it("MK-10 (MUST NOT): a combination this tool assigns nothing keeps the browser's own", () => {
     // Spec: MK-10
     const pane = host()
@@ -706,6 +708,7 @@ describe('GR-19 of table T-023d -- a drag on the band moves the `Command Palette
     screen.drawAt({ part: U_26_PART, entry: T_109_GRAB_BAND, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null })
   }
 
+  // Spec: IMPS-1802, IMPS-1811
   it('FR-053 (MUST): the palette ends up the distance the pointer traveled away', () => {
     const pane = host()
     const screen = screenPane()
@@ -745,6 +748,7 @@ describe('GR-19 of table T-023d -- a drag on the band moves the `Command Palette
     expect(paletteCorner(screen)).toEqual({ x: before.x - 60 - 25, y: before.y + 40 + 15 })
   })
 
+  // Spec: IMPS-1812
   it('IN-1a (MUST): a pointer lost outside the window leaves the palette where it was', () => {
     // Spec: IN-1a, IN-1
     const pane = host()
@@ -818,6 +822,7 @@ describe('FR-046 and SK-20 -- the day written into statusDate is the LOCAL calen
   }
 
   for (const machine of [AHEAD, BEHIND]) {
+    // Spec: IMPS-523, IMPS-524
     it(`FR-046 (MUST NOT): on a machine in ${machine.zone} the line is dated the reader's day, not UTC's`, () => {
       // Spec: FR-046
       process.env.TZ = machine.zone
@@ -837,6 +842,7 @@ describe('FR-046 and SK-20 -- the day written into statusDate is the LOCAL calen
     })
   }
 
+  // Spec: IMPS-516
   it('SK-20: pressing it again clears the line, and FR-046 forbids a second flag for it', () => {
     // Spec: FR-046, SK-20
     const pane = host()
@@ -862,6 +868,7 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
     return host()
   }
 
+  // Spec: IMPS-1066
   it('ED-1 (MUST): a write made from the screen signs itself with table T-229’s word', () => {
     // Spec: ED-1
     const pane = frozen()
@@ -873,6 +880,7 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
     expect(stampOf(loop.document()).lastEditedBy).toEqual({ type: ED_1_WORD })
   })
 
+  // Spec: IMPS-1061
   it('FR-063 (MUST): the instant is ISO 8601, UTC, to the second -- no milliseconds', () => {
     // Spec: FR-063, AT-129
     const pane = frozen()
@@ -945,7 +953,7 @@ describe('the specification still says what these cases copy', () => {
 
   it('MK-10 still names Ctrl+P as one this tool must not take, and Ctrl+F as SK-24, so taken', () => {
     const mk10 = rowOf('T-023', 'MK-10').cells.join(' ')
-    expect(mk10).toContain('`GRS` は、割り当てていない組合せのブラウザの既定動作を止めないこと')
+    expect(mk10).toContain('`GRS` は、割り当てていない組合せのブラウザーの既定動作を止めないこと')
     expect(mk10).toContain(MK_10_CTRL_P)
     expect(mk10).toContain(MK_10_CTRL_F)
   })
@@ -968,7 +976,7 @@ describe('the specification still says what these cases copy', () => {
   it('FR-063 still spells both instants ISO 8601, UTC, to the second', () => {
     expect(REQUIREMENTS).toContain('`GRS` は、2 つの刻を、いずれも `ISO 8601`・UTC・秒までで書くこと')
     expect(REQUIREMENTS).toContain(
-      '`GRS` は、見せ方の群だけを変える更新で、日程データの群の刻を動かさないこと',
+      '`GRS` は、見せ方の群だけを変える更新で、スケジュールデータの群の刻を動かさないこと',
     )
   })
 
@@ -977,7 +985,7 @@ describe('the specification still says what these cases copy', () => {
     expect(in4).toContain('1 階層ぶん消費し')
     expect(in4).toContain('開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え')
     expect(rowOf('T-028', 'IN-4a').cells.join(' ')).toContain(
-      '消費する対象が 1 つも無いときは、必ずブラウザへ渡すこと（MUST）',
+      '消費する対象が 1 つも無いときは、必ずブラウザーへ渡すこと（MUST）',
     )
   })
 
@@ -986,7 +994,7 @@ describe('the specification still says what these cases copy', () => {
       'ドラッグを中断として終わらせること（MUST）',
     )
     expect(rowOf('T-028', 'IN-1').cells.join(' ')).toContain(
-      'ポインタが描画領域の外へ出たことを中断としてはならない（MUST NOT）',
+      'ポインターが描画領域の外へ出たことを中断としてはならない（MUST NOT）',
     )
   })
 
@@ -999,7 +1007,7 @@ describe('the specification still says what these cases copy', () => {
 
     const gr19 = t023d.rows[0]?.cells.join(' ') ?? ''
     expect(gr19).toContain(U_26_PART)
-    expect(gr19).toContain('掴み帯を掴んだとき、`GRS` はパレットを動かすこと（`FR-053`）。')
+    expect(gr19).toContain('グリップを掴んだとき、`GRS` はパレットを動かすこと（`FR-053`）。')
     expect(gr19).toContain('FR-053')
   })
 
@@ -1019,11 +1027,11 @@ describe('the specification still says what these cases copy', () => {
   it('CS-2 of table T-066 still freezes the gesture at the press', () => {
     const cs2 = rowOf('T-066', 'CS-2').cells.join(' ')
     expect(cs2).toContain('身振りを始めた時点の文書')
-    expect(cs2).toContain('ポインタを押した時点')
+    expect(cs2).toContain('ポインターを押した時点')
   })
 
   it('table T-078 still makes a person’s input FT-1, and BO-1 still holds the first frame back', () => {
-    expect(rowOf('T-078', 'FT-1').cells.join(' ')).toContain('人の入力（ポインタとキー）')
+    expect(rowOf('T-078', 'FT-1').cells.join(' ')).toContain('人の入力（ポインターとキー）')
     expect(rowOf('T-077', 'BO-1').cells.join(' ')).toContain('寸法が確定するまで 1 枚も描かない')
   })
 })

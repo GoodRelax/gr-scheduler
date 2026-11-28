@@ -105,6 +105,7 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
     expect(STORED_KEYS.filter((key) => NOT_STORED_KEYS.has(key))).toEqual([])
   })
 
+  // Spec: IMPS-1313
   it('FR-024: the published schema, which a written document conforms to, lists exactly the T-202 + T-203 keys', () => {
     const schema = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
       properties: { documentSettings: { properties: Record<string, unknown> } }

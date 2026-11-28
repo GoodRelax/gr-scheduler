@@ -693,7 +693,7 @@ interface LinksReading {
   readonly carried: readonly MspdiElement[]
 }
 
-// Spec: MR-4, IMPS-362, DF-4
+// Spec: MR-4, IMPS-362, DF-4, IMPS-345
 /** @purity pure */
 function linksOfTask(element: XmlElement, summaryTarget: SummaryTarget): LinksReading {
   const predecessorLinks: PredecessorLink[] = []
@@ -751,7 +751,7 @@ function withStopCountedFrom(task: Task): Task {
   return { ...task, grs: { ...task.grs, passthrough } }
 }
 
-// Spec: IMPS-756
+// Spec: IMPS-756, FR-303
 /** @purity pure */
 function minutesOfActualDuration(raw: string | null, at: string, run: ImportRun): number | null {
   if (raw === null || raw.trim() === '') return null

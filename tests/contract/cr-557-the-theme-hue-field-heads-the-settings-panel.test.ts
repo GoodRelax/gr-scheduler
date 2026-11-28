@@ -48,7 +48,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 
 // Why: CR-690 -- the place moved to table T-369 (FO-2, the first field under the GRS reset entrance FO-1).
 const CLAUSE_FIRST_FIELD =
-  '⭐ テーマ色を選ぶ入口は、文書の設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の欄とし、置き場は `FR-072` の 表 T-369 の `FO-2` とすること（MUST）'
+  '⭐ テーマ色を選ぶ入口は、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の欄とし、置き場は `FR-072` の 表 T-369 の `FO-2` とすること（MUST）'
 const CLAUSE_ROWS_IN_ORDER =
   '`GRS` は、テーマ色の欄に、表 T-305 の行を表 T-305 の順に、1 段に `_assets/tbl-settings.md` の 表 T-206 の `S-368` 個ずつ並べること。'
 const CLAUSE_SWATCH_PAINT =
@@ -60,9 +60,9 @@ const CLAUSE_NO_ROW =
   'もし文書の `themeHue` と等しい行が無い場合（例: `Agent API` やファイルが置いた値）、`GRS` は、どの見本も囲まないこと。'
 const CLAUSE_NO_ENTRANCES =
   '`GRS` は、テーマ色の欄に、カスタムカラーの入口・透明・テーマ追随へ戻す入口（表 T-017b の `CV-9` と `FR-007` の「戻す入口」）を並べないこと。'
-const CLAUSE_READ_ONLY = 'プロパティパネルが文書の設定を出している間、`GRS` は、`IMPS-100` の欄を除き、文書の設定の欄を読むだけの欄とすること。'
+const CLAUSE_READ_ONLY = 'プロパティパネルが文書設定を出している間、`GRS` は、`IMPS-100` の欄を除き、文書設定の欄を読むだけの欄とすること。'
 const CLAUSE_EXCEPTION =
-  '別の要求が設定を変える入口を文書の設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
+  '別の要求が設定を変える入口を文書設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
 
 const K_60 = 'K-60'
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
@@ -380,12 +380,14 @@ describe('CR-557 S-2 -- the first field of the document settings panel is K-60',
     expect(panel.fields.filter((one) => one.row === K_60)).toHaveLength(1)
   })
 
+  // Spec: IMPS-161
   it.each(LANGUAGES)(`FR-041 "${CLAUSE_NAME_AND_VALUE}" -- %s`, (language) => {
     const field = hueField(settingsPanel({ language }))
     expect(field.name).toBe(fieldNameOf(language))
     expect(field.isEditable).toBe(true)
   })
 
+  // Spec: IMPS-164
   it.each(ROSTER.map((one) => [one.specTableRowId, one.hue] as const))(
     `FR-041 "${CLAUSE_TOOLTIP}" -- the swatch holding themeHue %s's value carries its word when themeHue is %s`,
     (specTableRowId, hue) => {
@@ -405,6 +407,7 @@ describe('CR-557 S-2 -- the first field of the document settings panel is K-60',
     expect(control.choices).toEqual(ROSTER.map((one) => hueWordOf(one.specTableRowId, language)))
   })
 
+  // Spec: IMPS-166
   it(`FR-041 "${CLAUSE_NO_ROW}" -- themeHue ${HUE_OFF_THE_ROSTER} is shown as the number`, () => {
     const field = hueField(settingsPanel({ hue: HUE_OFF_THE_ROSTER }))
     expect(field.text).toBe(HUE_OFF_THE_ROSTER)
@@ -414,6 +417,7 @@ describe('CR-557 S-2 -- the first field of the document settings panel is K-60',
 
 describe('CR-557 S-2 -- each swatch is S-151 solved at its row hue (table T-236)', () => {
   for (const preference of PREFERENCES) {
+    // Spec: IMPS-158
     it(`FR-041 "${CLAUSE_SWATCH_PAINT}" -- ${preference}`, () => {
       const paints = paintsOf(hueControl(settingsPanel({ preference })))
       ROSTER.forEach((row, index) => {
@@ -441,6 +445,7 @@ describe('CR-557 S-2 -- nothing else enters the field, and every other setting i
     expect(control.color?.customWord ?? '').toBe('')
   })
 
+  // Spec: IMPS-572, IMPS-750, IMPS-98, IMPS-99
   it(`FR-072 "${CLAUSE_READ_ONLY}" / "${CLAUSE_EXCEPTION}"`, () => {
     // Why: table T-369 (CR-690) orders the fields under this one: FO-3 K-125, FO-4 K-85, FO-5 K-143, FO-6 K-71,
     // FO-7 (read-out), FO-8 IC-44, FO-9 K-142, FO-10 K-141, FO-11 (read-out and copy), FO-12 K-140, FO-13 to FO-16 (CR-710).
@@ -455,6 +460,7 @@ describe('CR-557 S-2 -- nothing else enters the field, and every other setting i
 })
 
 describe('CR-557 S-4 -- the drawn field: buttons in a grid of S-368 per line', () => {
+  // Spec: IMPS-155
   it(`FR-041 "${CLAUSE_ROWS_IN_ORDER}" -- one button per T-305 row, S-368 to a line`, () => {
     const buttons = buttonsOf(drawnHueField())
     expect(buttons).toHaveLength(ROSTER.length)
@@ -466,6 +472,7 @@ describe('CR-557 S-4 -- the drawn field: buttons in a grid of S-368 per line', (
     expect(columnsOfGrid(grid)).toBe(S_368)
   })
 
+  // Spec: IMPS-167
   it(`FR-041 "${CLAUSE_NO_ENTRANCES}" -- no color input, no transparent, no theme entrance is drawn`, () => {
     const field = drawnHueField()
     expect(field.filter((one) => one.tagName === 'INPUT' && one.getAttribute('type') === 'color')).toEqual([])
@@ -477,6 +484,7 @@ describe('CR-557 S-4 -- the drawn field: buttons in a grid of S-368 per line', (
     for (const word of entranceWords) expect(texts.filter((text) => text === word), word).toEqual([])
   })
 
+  // Spec: IMPS-165
   it(`FR-041 "${CLAUSE_NO_ROW}" -- themeHue ${HUE_OFF_THE_ROSTER}: no swatch is shown chosen`, () => {
     const standing = buttonsOf(drawnHueField()).map(isMarkedSelected)
     expect(standing, 'premise: at the S-73 default the TH-1 swatch alone is shown chosen').toEqual(

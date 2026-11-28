@@ -213,7 +213,7 @@ function olderFormatFaults(parsed: unknown, greatestKnownSchemaVersion: string |
   return [jsonFault(`/${VERSION_KEY}`, `is older than ${greatestKnownSchemaVersion}, the version this GRS reads`)]
 }
 
-// Spec: IMPS-943, DR-4
+// Spec: IMPS-943, DR-4, IMPS-1386
 /** @purity pure */
 function withOwnRootKeys(parsed: unknown, greatestKnownSchemaVersion: string | undefined): unknown {
   if (!isObject(parsed)) return parsed
@@ -223,7 +223,7 @@ function withOwnRootKeys(parsed: unknown, greatestKnownSchemaVersion: string | u
   return { ...addressless, [VERSION_KEY]: greatestKnownSchemaVersion }
 }
 
-// Spec: FR-023, FR-073, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007
+// Spec: FR-023, FR-073, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007, FR-302
 /** @purity pure */
 export function documentFromJson(
   text: string,

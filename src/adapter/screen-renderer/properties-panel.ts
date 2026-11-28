@@ -119,7 +119,7 @@ const SETTINGS_WORDS_BY_KEY = new Map(
 
 const NO_ENTRY_WORDS = ''
 
-// Spec: IMPS-12, IMPS-15, IMPS-16, PR-1
+// Spec: IMPS-12, IMPS-15, IMPS-16, PR-1, IMPS-1184
 // Why: a milestone's name row reads the row's own milestone word, any other row its label.
 /** @purity pure */
 function itemName(row: string, language: DisplayLanguage, isMilestone = false): string {
@@ -266,6 +266,7 @@ function heldByOf(row: string, appliesTo: AppliesTo): PropertyItem['heldBy'] {
 }
 
 // Trap: keep the roster's order, which is FR-006's printed order; never sort by row id.
+// Spec: IMPS-11, IMPS-20, IMPS-26, IMPS-6, IMPS-7, IMPS-9
 const PROPERTY_ITEMS: readonly PropertyItem[] = propertyItems.items.map((item) => {
   const appliesTo = item.appliesTo as AppliesTo
   return {
@@ -847,7 +848,7 @@ function textOfItem(
   }
 }
 
-// Spec: IMPS-1, IMPS-14
+// Spec: IMPS-1, IMPS-14, IMPS-2
 /** @purity pure */
 function taskFields(
   schedule: ScheduleData,
@@ -1093,7 +1094,7 @@ function subjectOf(selection: Selection): ItemRef | null {
   return lastPicked(selection)
 }
 
-// Spec: IMPS-19
+// Spec: IMPS-19, IMPS-10
 /** @purity pure */
 function fieldsOfItem(
   schedule: ScheduleData,
@@ -1168,7 +1169,7 @@ interface ObjectRows<Held extends object> {
   readonly rowOf?: (item: ItemRows) => string
 }
 
-// Spec: T-016, MK-13, FR-019, IMPS-1, IMPS-14
+// Spec: T-016, MK-13, FR-019, IMPS-1, IMPS-14, IMPS-8
 /** @purity pure */
 function objectFields<Held extends object>(
   rows: ObjectRows<Held>,
@@ -1346,7 +1347,7 @@ function themeHueOf(settings: DocumentSettings): ThemeHueName {
 
 const THEME_HUE_SWATCH_ROW = 'S-151'
 
-// Spec: IMPS-155, IMPS-158, IMPS-159, IMPS-161, IMPS-164, FO-2
+// Spec: IMPS-155, IMPS-158, IMPS-159, IMPS-161, IMPS-164, FO-2, IMPS-170
 // Why: the swatches gray with the rest under monochrome (JDG-1244 6): the author picks by the gray each hue becomes.
 /** @purity pure */
 function themeHueField(hue: ThemeHueName, dark: boolean, monochrome: boolean, language: DisplayLanguage): PropertyField {
@@ -2030,7 +2031,7 @@ const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
   },
   // Temporary: CR-851 behaviour: the ruler sizes left the document. Until: the ruler rows are settled.
   { group: 'groupRulerAndStack', rows: [...['rulerFontSizePx', 'rulerHeightPx'].map(shaped('pixels')), shaped('stack')('stackDirection')] },
-  { group: 'groupTableViews', section: 'Search Panel', rows: tableViewRows('searchPanel', 'searchWindow', SHOWN_TASKS, []) },
+  { group: 'groupTableViews', section: 'Search Window', rows: tableViewRows('searchPanel', 'searchWindow', SHOWN_TASKS, []) },
   {
     group: 'groupTableViews',
     section: iconRoster.uiPartNames['U-49'],
@@ -2038,7 +2039,7 @@ const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
       { key: 'isUnassignedShown', shape: 'visible', namePart: 'unassignedRow' },
     ]),
   },
-  { group: 'groupTableViews', section: 'Delay Diagnostics Report', rows: tableViewRows('delayDiagnosticsReport', 'delayDiagnosisReportWindow', SHOWN_TASKS, []) },
+  { group: 'groupTableViews', section: 'Delay Diagnosis Report', rows: tableViewRows('delayDiagnosticsReport', 'delayDiagnosisReportWindow', SHOWN_TASKS, []) },
 ]
 
 const PERCENT_SCALE = 100

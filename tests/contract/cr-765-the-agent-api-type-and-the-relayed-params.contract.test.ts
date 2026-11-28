@@ -55,6 +55,7 @@ type Stamp = NonNullable<Document['documentStamp']>
 const noNotice = (): void => undefined
 
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
+  // Spec: IMPS-1059
   it('agentApiVersion is the date-time the prose of T-107 gives and the manuscript declares (JDG-2741)', () => {
     expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-11-26T23:10:19Z')
     expect(MANUSCRIPT.version).toBe('2026-11-26T23:10:19Z')

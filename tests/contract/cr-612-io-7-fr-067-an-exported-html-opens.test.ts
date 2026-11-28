@@ -23,7 +23,7 @@ import { specTable } from './spec-table'
 const RS_67 = reasonWords('RS-67')
 
 const OPENS_ELSEWHERE = '`GRS` は、書き出した `.html` を、開く道（`FR-087`）でも読めるようにすること。'
-const HTML_HAS_NO_TARGET = '単一 `.html`（表 T-024 の `IO-7`）から置き換えで開いた文書も同じである'
+const HTML_HAS_NO_TARGET = '`GRS HTML`（表 T-024 の `IO-7`）から置き換えで開いた文書も同じである'
 
 const PLAIN_SHELL =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
@@ -58,6 +58,7 @@ describe('FR-067 (MUST) / OP-3 -- an exported .html is opened like any file', ()
     expect(told(built)).not.toContain(RS_67.text.ja)
   })
 
+  // Spec: IMPS-1074
   it('FR-067 / IC-71: a replace takes the embedded document', async () => {
     const built = await shellStage()
     await replaceWith(built, built.file('handed.html', UTF8.encode(await exported(there()))))
@@ -97,6 +98,7 @@ describe('FR-067 (MUST NOT) / RS-67 -- an .html GRS cannot open', () => {
     expect(titleOf(built)).toBe(before)
   })
 
+  // Spec: FR-366
   it('RS-67: an .html with two embedded documents is not opened and RS-67 is told', async () => {
     const built = await shellStage()
     const one = await exported(there())

@@ -257,6 +257,17 @@
    "count": 1
   },
   {
+   "from": "docs/spec/_source/mspdi-custom-fields.json",
+   "to": "docs/spec/_source/erd.json",
+   "family": "column names",
+   "fields": {
+    "alias": 2,
+    "prefers": 2
+   },
+   "prefixes": [],
+   "count": 4
+  },
+  {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
@@ -1194,6 +1205,11 @@
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
+   "to": "docs/spec/08-10-test.md",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/_source/agent-api-members.json",
    "count": 4
   },
@@ -1374,34 +1390,6 @@
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
    "token": "ScheduleDocument.schemaVersion",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/mspdi-custom-fields.json",
-   "field": "alias",
-   "token": "Task.finishSlopeCalendarDays",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/mspdi-custom-fields.json",
-   "field": "alias",
-   "token": "Task.startSlopeCalendarDays",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/mspdi-custom-fields.json",
-   "field": "prefers",
-   "token": "Task.finishSlopeCalendarDays",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/mspdi-custom-fields.json",
-   "field": "prefers",
-   "token": "Task.startSlopeCalendarDays",
    "status": "unresolved",
    "count": 1
   },
@@ -1901,6 +1889,9 @@
    "UT": 17,
    "WS": 7
   },
+  "docs/spec/08-10-test.md": {
+   "DPC": 35
+  },
   "docs/spec/A-appendix.md": {
    "OPQ": 27
   },
@@ -1922,7 +1913,7 @@
    "K": 132,
    "N": 15,
    "P": 22,
-   "U": 66,
+   "U": 65,
    "VK": 4,
    "X": 5
   },

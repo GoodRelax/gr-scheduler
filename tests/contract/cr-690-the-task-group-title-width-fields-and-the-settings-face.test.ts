@@ -47,18 +47,18 @@ const WF_3_VALUE =
   '`GRS` は、現在の幅の値を、辞書の `taskGroupPanelWidthField` の `currentValue` の語とし、`currentValue` の語の数を、いま描いているタスクグループパネルの幅（`FR-039` の 表 T-252 の後の段の、`S-79` に描く比を掛けた値と床の大きい方）を px の整数へ四捨五入した値にすること。'
 const WF_3_FOLLOW = '表示の倍率・幅・タスクグループの段が変わったとき、`GRS` は、現在の幅を次に描く絵で書き換えること（表 T-338 の `MH-4` と同じ）。'
 const WF_3_NOT_INPUT = '`GRS` は、現在の幅を、入力の形で描かないこと。'
-const WF_4_NO_BAND = '幅を固定している間、`GRS` は、タスクグループパネルの側の境界に、表 T-023d の `GR-22` の掴み帯を敷かないこと。'
+const WF_4_NO_BAND = '幅を固定している間、`GRS` は、タスクグループパネルの側の境界に、表 T-023d の `GR-22` のグリップを敷かないこと。'
 const WF_4_SCALE =
   '表示の倍率を変えたとき、`GRS` は、幅を固定していても、`S-79` を書き換えないこと。'
 const FR_052_T_368 =
   '`GRS` は、タスクグループパネルの幅の欄と、幅を固定しているあいだの境界を、表 T-368 に従わせること。'
-const FR_052_HIDDEN = 'プロパティパネルを出していない間（`S-99h`）、`GRS` は、プロパティパネルの境界に掴み帯を敷かないこと。'
-const FR_072_ORDER = '`GRS` は、文書の設定の面の欄の並びと欄の名を 表 T-369 に従わせること。'
+const FR_052_HIDDEN = 'プロパティパネルを出していない間（`S-99h`）、`GRS` は、プロパティパネルの境界にグリップを敷かないこと。'
+const FR_072_ORDER = '`GRS` は、文書設定の面の欄の並びと欄の名を 表 T-369 に従わせること。'
 const FR_072_NO_ANCHOR = '⛔ 本書は、欄を置く要求に、ほかの欄を錨にして置き場を言わせないこと'
 const FR_041_RING =
   '`GRS` は、文書の `themeHue` と等しい行の見本を、`_assets/tbl-settings.md` の 表 T-206 の `S-530` の太さの縁で、`S-531` だけ隔てて囲むこと。'
 const FR_131_FIELD =
-  '`GRS` は、許す日数の欄を、文書の設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-12` の場所に置くこと。'
+  '`GRS` は、許す日数の欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-12` の場所に置くこと。'
 
 const CLAUSES = [
   WF_1,
@@ -202,6 +202,7 @@ describe('FR-052 T-368 WF-1 / WF-2 -- the fix check and the width input', () => 
     expect(kindsOf(commandFromFieldCommit(fix, contextOf(DOCUMENT)))).toEqual([CM_91])
   })
 
+  // Spec: IMPS-1797
   it.each(['ja', 'en'] as const)(`${WF_2_NAME} -- %s`, async (language) => {
     const field = fieldOf((await settingsStage(DOCUMENT, language)).lastView(), K_71)
     expect([field.name, field.unit]).toEqual([settingsWordOf(K_71, language), partWordOf(WORDS.taskGroupPanelWidthField, 'unit', language)])
@@ -262,11 +263,13 @@ describe('FR-052 T-368 WF-3 -- the drawn width read-out', () => {
 })
 
 describe('FR-052 T-368 WF-4 -- the boundary while the width is fixed', () => {
+  // Spec: IMPS-1798
   it(`${FR_052_T_368} / ${WF_4_NO_BAND} -- no task group title band; the properties panel keeps its band`, async () => {
     expect(dividersOf(await settingsStage(withWidth(300, false)))).toEqual(['taskGroupPanel', 'propertiesPanel'])
     expect(dividersOf(await settingsStage(withWidth(300, true)))).toEqual(['propertiesPanel'])
   })
 
+  // Spec: IMPS-1799
   it(FR_052_HIDDEN, () => {
     const stage = exportStage(withWidth(300, false))
     expect(stage.lastView().propertiesPanel, 'premise: the properties panel is not shown').toBeNull()
@@ -315,6 +318,7 @@ const numberedOf = (row: string, name: string): readonly { readonly row: string;
 }
 
 describe('FR-072 T-369 -- the order and the names of the settings face', () => {
+  // Spec: IMPS-101, IMPS-104
   it.each(['ja', 'en'] as const)(`${FR_072_ORDER} -- %s`, async (language) => {
     const fields = (await settingsStage(DOCUMENT, language)).lastView().propertiesPanel?.fields ?? []
     const rows = FACE_ROWS.flatMap((row) => numberedOf(faceRowOf(row), faceNameOf(row, language)))
@@ -332,6 +336,7 @@ describe('FR-072 T-369 -- the order and the names of the settings face', () => {
     expect(/の欄の(下|上)に置|先頭の欄とすること/.test(REQUIREMENTS)).toBe(false)
   })
 
+  // Spec: IMPS-574
   it(`${FR_131_FIELD} -- a whole number of working days settles as one ${CM_87}`, async () => {
     const field = fieldOf((await settingsStage(DOCUMENT)).lastView(), K_140)
     expect(field.controls.map((one) => one.kind)).toEqual(['number'])
@@ -369,6 +374,7 @@ function hueButtonsOf(view: ScreenView, hue: number): FakeElement[] {
 }
 
 describe('FR-041 -- the chosen theme hue swatch is ringed', () => {
+  // Spec: IMPS-163
   it(`${FR_041_RING} -- the swatch equal to themeHue alone carries the S-530 outline at S-531`, async () => {
     const stage = await settingsStage(DOCUMENT)
     // Why: beta stores the theme hue as a name in documentSettings (S-73); the shell is wired with its degrees.
