@@ -12,7 +12,7 @@ import {
   listsOf,
   refusedEdit,
   reject,
-  setAndClearRefusal,
+  unwrittenEditRefusal,
   setGroupsOf,
   withScheduleData,
   isSameValue,
@@ -26,6 +26,7 @@ export interface EditResourceSet {
   readonly name?: NonNullable<Resource['name']>
 }
 export type EditResourceClear = '/name'
+export const EDIT_RESOURCE_CLEARS: readonly EditResourceClear[] = ['/name']
 
 // Spec: T-108
 export type ResourceCommand =
@@ -82,8 +83,8 @@ const resourceEdited: ResourceEdit<'editResource'> = (document, command) => {
   if (held === undefined) {
     return refusedEdit([reject('CM-108', 'FR-008', `no resource with uid ${command.resourceUid} is in the document`)])
   }
-  const written = editedRecord(held, command, RESOURCE_GROUPS)
-  if (!written.ok) return refusedEdit([setAndClearRefusal('CM-108', written.pointer)])
+  const written = editedRecord(held, command, RESOURCE_GROUPS, EDIT_RESOURCE_CLEARS)
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-108', written)])
   if (isSameValue(held, written.record)) return acceptedEdit(document)
   const next = resources.map((one) => (one === held ? written.record : one))
   return acceptedEdit(withScheduleData(document, { resources: next }))

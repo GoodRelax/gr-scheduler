@@ -26,7 +26,7 @@ import {
   listsOf,
   refusedEdit,
   reject,
-  setAndClearRefusal,
+  unwrittenEditRefusal,
   setGroupsOf,
   withScheduleData,
   isSameValue,
@@ -58,6 +58,12 @@ export interface EditCommentBoxSet {
   readonly hyperlink?: NonNullable<CommentBox['hyperlink']>
 }
 export type EditCommentBoxClear = '/text' | '/style/stroke' | '/hyperlinkAddress' | '/hyperlink'
+export const EDIT_COMMENT_BOX_CLEARS: readonly EditCommentBoxClear[] = [
+  '/text',
+  '/style/stroke',
+  '/hyperlinkAddress',
+  '/hyperlink',
+]
 
 // Spec: T-108, CM-110
 export interface EditHighlightBoxSet {
@@ -71,6 +77,7 @@ export interface EditHighlightBoxSet {
   }
 }
 export type EditHighlightBoxClear = '/style/stroke'
+export const EDIT_HIGHLIGHT_BOX_CLEARS: readonly EditHighlightBoxClear[] = ['/style/stroke']
 
 // Spec: T-108
 export type AnnotationCommand =
@@ -330,6 +337,7 @@ interface BoxKind<B> {
   readonly idRow: string
   readonly noun: string
   readonly groups: readonly string[]
+  readonly clears: readonly string[]
   readonly refusalsOf: (box: B, pointers: readonly string[], context: RuleContext) => readonly Refusal[]
 }
 
@@ -338,6 +346,7 @@ const COMMENT_BOXES: BoxKind<CommentBox> = {
   idRow: 'AT-110',
   noun: 'comment box',
   groups: COMMENT_BOX_GROUPS,
+  clears: EDIT_COMMENT_BOX_CLEARS,
   refusalsOf: (box, pointers, context) => ruleRefusals(COMMENT_BOX_RULES, box, pointers, context),
 }
 
@@ -346,6 +355,7 @@ const HIGHLIGHT_BOXES: BoxKind<HighlightBox> = {
   idRow: 'AT-116',
   noun: 'highlight box',
   groups: HIGHLIGHT_BOX_GROUPS,
+  clears: EDIT_HIGHLIGHT_BOX_CLEARS,
   refusalsOf: highlightBoxRefusals,
 }
 
@@ -385,8 +395,8 @@ function boxEdited<B extends Box>(document: Document, kind: BoxKind<B>, command:
   const boxes = boxesOf(document, kind)
   const held = boxes.find((one) => one.id === edit.id)
   if (held === undefined) return missingBox(command, kind, edit.id)
-  const written = editedRecord(held, edit, kind.groups)
-  if (!written.ok) return refusedEdit([setAndClearRefusal(command, written.pointer)])
+  const written = editedRecord(held, edit, kind.groups, kind.clears)
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal(command, written)])
   const refusals = kind.refusalsOf(written.record, written.setPointers, { command, data: document.scheduleData })
   if (refusals.length > 0) return refusedEdit(refusals)
   if (isSameValue(held, written.record)) return acceptedEdit(document)

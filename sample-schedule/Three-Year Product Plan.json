@@ -16,7 +16,8 @@
   "isTimeOfDayVisible": false,
   "dayWidthPx": 3.75,
   "verticalZoom": {
-   "ratio": 1
+   "ratio": 1,
+   "automaticallyShownDepth": 4
   },
   "taskGroupPanelWidthPx": 188,
   "isTaskGroupPanelWidthFixed": false,

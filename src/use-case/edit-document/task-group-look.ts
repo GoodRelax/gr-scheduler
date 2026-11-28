@@ -6,9 +6,9 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { isTaskGroupColor, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
-import { edited, editedRecord, hyperlinkRefusals, isSameValue, refused, reject, setAndClearRefusal, setGroupsOf } from './edit-document'
+import { edited, editedRecord, hyperlinkRefusals, isSameValue, refused, reject, unwrittenEditRefusal, setGroupsOf } from './edit-document'
 import type { EditTaskGroupSet, TaskGroupCommandOf } from './edit-task-group'
-import { withTaskGroup } from './edit-task-group'
+import { EDIT_TASK_GROUP_CLEARS, withTaskGroup } from './edit-task-group'
 
 // Spec: T-108, CM-107
 const GROUPS = setGroupsOf<EditTaskGroupSet>()()
@@ -53,8 +53,8 @@ export function editTaskGroupFields(
   if (isAllowedEditorGroupNameTouched(command)) {
     return refused([reject('CM-107', 'FR-111', 'allowedEditorGroupName is not implemented yet', 'notImplemented')])
   }
-  const result = editedRecord(taskGroup, command, GROUPS)
-  if (!result.ok) return refused([setAndClearRefusal('CM-107', result.pointer)])
+  const result = editedRecord(taskGroup, command, GROUPS, EDIT_TASK_GROUP_CLEARS)
+  if (!result.ok) return refused([unwrittenEditRefusal('CM-107', result)])
   const refusals = lookRefusalsOf(result.record)
   if (refusals.length > 0) return refused(refusals)
   if (isSameValue(result.record, taskGroup)) return edited(document)

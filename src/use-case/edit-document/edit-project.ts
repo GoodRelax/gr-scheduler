@@ -35,7 +35,7 @@ import {
   listsOf,
   refusedEdit,
   reject,
-  setAndClearRefusal,
+  unwrittenEditRefusal,
   setGroupsOf,
   withScheduleData,
   isSameValue,
@@ -67,6 +67,18 @@ export type EditProjectClear =
   | '/revision'
   | '/startDate'
   | '/statusDate'
+export const EDIT_PROJECT_CLEARS: readonly EditProjectClear[] = [
+  '/title',
+  '/name',
+  '/subject',
+  '/category',
+  '/company',
+  '/manager',
+  '/author',
+  '/revision',
+  '/startDate',
+  '/statusDate',
+]
 
 // Spec: T-108
 export type ProjectCommand =
@@ -116,8 +128,8 @@ function statusDateRefusal(project: Project): Refusal | null {
 /** @purity pure */
 function projectEdited(document: Document, command: Extract<ProjectCommand, { readonly type: 'editProject' }>): EditResult {
   const held = document.scheduleData.project ?? NO_PROJECT
-  const written = editedRecord(held, command, PROJECT_GROUPS)
-  if (!written.ok) return refusedEdit([setAndClearRefusal('CM-104', written.pointer)])
+  const written = editedRecord(held, command, PROJECT_GROUPS, EDIT_PROJECT_CLEARS)
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-104', written)])
   const refusals = written.setPointers.flatMap((pointer) => {
     const refusal = PROJECT_RULES[pointer]?.(written.record) ?? null
     return refusal === null ? [] : [refusal]

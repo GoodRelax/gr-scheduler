@@ -35,7 +35,7 @@ import {
   listsOf,
   refusedEdit,
   reject,
-  setAndClearRefusal,
+  unwrittenEditRefusal,
   setGroupsOf,
   settingsOf,
   withOptional,
@@ -89,6 +89,10 @@ export interface EditDocumentSettingsSet {
   }
 }
 export type EditDocumentSettingsClear = '/additionalTimeZones' | '/fitDayRange'
+export const EDIT_DOCUMENT_SETTINGS_CLEARS: readonly EditDocumentSettingsClear[] = [
+  '/additionalTimeZones',
+  '/fitDayRange',
+]
 
 // Spec: T-108, CM-112
 export interface EditTableWindowSearchWindowSet {
@@ -98,6 +102,11 @@ export interface EditTableWindowSearchWindowSet {
   readonly columnSort?: NonNullable<NonNullable<NonNullable<DocumentSettings['tableWindows']>['searchWindow']>['columnSort']>
 }
 export type EditTableWindowSearchWindowClear = '/checkedTaskUids' | '/columnFilters' | '/columnSort'
+export const EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS: readonly EditTableWindowSearchWindowClear[] = [
+  '/checkedTaskUids',
+  '/columnFilters',
+  '/columnSort',
+]
 
 // Spec: T-108, CM-112
 export interface EditTableWindowDelayDiagnosisReportWindowSet {
@@ -110,6 +119,11 @@ export type EditTableWindowDelayDiagnosisReportWindowClear =
   | '/checkedTaskUids'
   | '/columnFilters'
   | '/columnSort'
+export const EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS: readonly EditTableWindowDelayDiagnosisReportWindowClear[] = [
+  '/checkedTaskUids',
+  '/columnFilters',
+  '/columnSort',
+]
 
 // Spec: T-108, CM-112
 export interface EditTableWindowResourceListWindowSet {
@@ -120,6 +134,11 @@ export interface EditTableWindowResourceListWindowSet {
   readonly columnSort?: NonNullable<NonNullable<NonNullable<DocumentSettings['tableWindows']>['resourceListWindow']>['columnSort']>
 }
 export type EditTableWindowResourceListWindowClear = '/checkedResourceUids' | '/columnFilters' | '/columnSort'
+export const EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS: readonly EditTableWindowResourceListWindowClear[] = [
+  '/checkedResourceUids',
+  '/columnFilters',
+  '/columnSort',
+]
 
 // Spec: T-108
 export type DocumentSettingsCommand =
@@ -170,6 +189,12 @@ const TABLE_WINDOW_GROUPS: Readonly<Record<TableWindowName, readonly string[]>> 
   searchWindow: setGroupsOf<EditTableWindowSearchWindowSet>()(),
   delayDiagnosisReportWindow: setGroupsOf<EditTableWindowDelayDiagnosisReportWindowSet>()(),
   resourceListWindow: setGroupsOf<EditTableWindowResourceListWindowSet>()(),
+}
+
+const TABLE_WINDOW_CLEARS: Readonly<Record<TableWindowName, readonly string[]>> = {
+  searchWindow: EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS,
+  delayDiagnosisReportWindow: EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS,
+  resourceListWindow: EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS,
 }
 
 const TASK_WINDOW_KEYS: Readonly<Record<keyof TaskTableWindow, true>> = {
@@ -353,8 +378,8 @@ const tableWindowEdited: SettingsEdit<'editTableWindow'> = (document, command) =
   const name = command.tableWindow
   if (!Object.hasOwn(TABLE_WINDOW_RANKS, name)) return refusedEdit([reject('CM-112', 'FR-151', `not a table window: ${String(name)}`)])
   const settings = settingsOf(document)
-  const written = editedRecord(tableWindowOf(settings, name) as TableWindow, command, TABLE_WINDOW_GROUPS[name])
-  if (!written.ok) return refusedEdit([setAndClearRefusal('CM-112', written.pointer)])
+  const written = editedRecord(tableWindowOf(settings, name) as TableWindow, command, TABLE_WINDOW_GROUPS[name], TABLE_WINDOW_CLEARS[name])
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-112', written)])
   const fault = tableWindowFaultOf(name, written.record)
   if (fault !== null) return refusedEdit([reject('CM-112', 'FR-151', fault)])
   const window = withoutEmptyLists(written.record, written.setPointers)
@@ -502,7 +527,7 @@ function zoomClamped(settings: DocumentSettings, pointers: readonly string[]): D
   const moved = clampedSettings(settings).clamped.filter((one) => pointers.includes(ZOOM_KEYS[one.key] ?? ''))
   return moved.reduce((held, one) => {
     const set = one.key.split('.').reduceRight<unknown>((inner, key) => ({ [key]: inner }), one.now) as EditDocumentSettingsSet
-    const written = editedRecord(held, { set }, SETTINGS_GROUPS)
+    const written = editedRecord(held, { set }, SETTINGS_GROUPS, EDIT_DOCUMENT_SETTINGS_CLEARS)
     return written.ok ? written.record : held
   }, settings)
 }
@@ -511,8 +536,8 @@ function zoomClamped(settings: DocumentSettings, pointers: readonly string[]): D
 /** @purity pure */
 const settingsEdited: SettingsEdit<'editDocumentSettings'> = (document, command, limits) => {
   const held = settingsOf(document)
-  const written = editedRecord(held, command, SETTINGS_GROUPS)
-  if (!written.ok) return refusedEdit([setAndClearRefusal('CM-111', written.pointer)])
+  const written = editedRecord(held, command, SETTINGS_GROUPS, EDIT_DOCUMENT_SETTINGS_CLEARS)
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-111', written)])
   const context: SettingsContext = { settings: written.record, limits }
   const refusals = written.setPointers.flatMap((pointer) => {
     const refusal = SETTINGS_RULES[pointer]?.(leafOf(written.record, pointer), context) ?? null

@@ -13,8 +13,8 @@ import {
   type TaskStyle,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
-import { acceptedEdit, editedRecord, refusedEdit, reject, setAndClearRefusal, setGroupsOf } from './edit-document'
-import { isMilestone, withTask, type EditTaskStyleSet, type TaskCommandOf } from './edit-task'
+import { acceptedEdit, editedRecord, refusedEdit, reject, unwrittenEditRefusal, setGroupsOf } from './edit-document'
+import { EDIT_TASK_STYLE_CLEARS, isMilestone, withTask, type EditTaskStyleSet, type TaskCommandOf } from './edit-task'
 
 const NO_REFUSALS: readonly Refusal[] = []
 
@@ -96,8 +96,8 @@ const EDIT_TASK_STYLE_GROUPS = setGroupsOf<EditTaskStyleSet>()()
 // Spec: CM-106, FR-083, FR-016
 /** @purity pure */
 export function editTaskStyle(document: Document, command: TaskCommandOf<'editTaskStyle'>, task: Task): EditResult {
-  const written = editedRecord(task.grs.style, command, EDIT_TASK_STYLE_GROUPS)
-  if (!written.ok) return refusedEdit([setAndClearRefusal('CM-106', written.pointer)])
+  const written = editedRecord(task.grs.style, command, EDIT_TASK_STYLE_GROUPS, EDIT_TASK_STYLE_CLEARS)
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-106', written)])
   const faults = styleRefusals(task, written.record)
   if (faults.length > 0) return refusedEdit(faults)
   return acceptedEdit(withTask(document, { ...task, grs: { ...task.grs, style: written.record } }))

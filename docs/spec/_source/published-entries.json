@@ -5407,10 +5407,10 @@
      }
     },
     {
-     "name": "ruleOfPlanRefusal",
+     "name": "planRefusalMessage",
      "note": {
       "ja": [
-       "その拒否が破った規則の行"
+       "その拒否を AI エージェントに伝える文（仕様の行 ID を含まない）"
       ]
      }
     },

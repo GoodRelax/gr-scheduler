@@ -65,5 +65,5 @@
 | PI-51 | `UseCase` | `ExchangeWithWbsMaster` | `taskUidsWithAnUnusableDate`（使えない日付のために落とすタスク（`FR-023`））<br>／ `holdsWorkValues`（作業量の値を持つ文書か（表 T-033 の `EX-3`）） |
 | PI-52 | `UseCase` | `SaveAndShareDocument` | `documentStampedAt`（保存する文書に、書いた時刻の刻印（表 T-058 の `AT-140`）を押す） |
 | PI-53 | `UseCase` | `MergeSchedules` | `missingTaskNamesOf`（同じマスタの前回の取り込みから消えたタスクの名（表 T-032 の `MG-11`）） |
-| PI-54 | `UseCase` | `OperateThroughAgentApi` | `reasonOfPlanRefusal`（書き込みの経路の拒否を、表 T-400 の `AV-4` の理由へ写す）<br>／ `ruleOfPlanRefusal`（その拒否が破った規則の行）<br>／ `reasonOfStepRefusal`（取り消しとやり直しの拒否を、`AV-4` の理由へ写す）<br>／ `stepRefusalWhat`（その拒否を AI エージェントに伝える文） |
+| PI-54 | `UseCase` | `OperateThroughAgentApi` | `reasonOfPlanRefusal`（書き込みの経路の拒否を、表 T-400 の `AV-4` の理由へ写す）<br>／ `planRefusalMessage`（その拒否を AI エージェントに伝える文（仕様の行 ID を含まない））<br>／ `reasonOfStepRefusal`（取り消しとやり直しの拒否を、`AV-4` の理由へ写す）<br>／ `stepRefusalWhat`（その拒否を AI エージェントに伝える文） |
 | PI-55 | `UseCase` | `RunDelayDiagnostics` | `delayDiagnosisOf`（文書の暦で求めた遅延診断（`FR-130`）） |

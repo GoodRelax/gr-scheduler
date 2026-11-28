@@ -600,8 +600,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `editDocument` | entry | function | `src/use-case/edit-document/edit-document.ts#editDocument` | PI-9 | 表 T-108 の命令を集約へ振り分ける。 |
 | `editDocumentSettings` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#editDocumentSettings` | -- | function editDocumentSettings(document: Document, command: DocumentSettingsCommand, limits: SettingsLimits): EditResult |
 | `edited` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
-| `EditedRecord` | entry | type | `src/use-case/edit-document/edit-document.ts#EditedRecord` | -- | type EditedRecord<T> = \| { readonly ok: true; readonly record: T; readonly setPointers: readonly string[] } \| { readonly ok: false; readonly pointer: string ... |
-| `editedRecord` | entry | function | `src/use-case/edit-document/edit-document.ts#editedRecord` | -- | function editedRecord<T extends object, S extends object, C extends string>( held: T, edit: SetAndClear<S, C>, groups: readonly string[], ): EditedRecord<T> |
+| `EditedRecord` | entry | type | `src/use-case/edit-document/edit-document.ts#EditedRecord` | -- | type EditedRecord<T> = \| { readonly ok: true; readonly record: T; readonly setPointers: readonly string[] } \| { readonly ok: false; readonly pointer: string;... |
+| `editedRecord` | entry | function | `src/use-case/edit-document/edit-document.ts#editedRecord` | -- | function editedRecord<T extends object, S extends object, C extends string>( held: T, edit: SetAndClear<S, C>, groups: readonly string[], clears: readonly C[... |
 | `editProject` | entry | function | `src/use-case/edit-document/edit-project.ts#editProject` | -- | function editProject(document: Document, command: ProjectCommand): EditResult |
 | `EditReport` | entry | interface | `src/use-case/edit-document/edit-document.ts#EditReport` | PI-9 | 型。 |
 | `editResource` | entry | function | `src/use-case/edit-document/edit-resource.ts#editResource` | -- | function editResource(document: Document, command: ResourceCommand): EditResult |
@@ -637,7 +637,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SearchJumpTarget` | entry | type | `src/use-case/edit-document/search-jump.ts#SearchJumpTarget` | PI-9 | 型。 |
 | `searchJumpWrites` | entry | function | `src/use-case/edit-document/search-jump.ts#searchJumpWrites` | PI-9 | 検索の表の行を押して飛ぶときの書き込み —— タスクグループと祖先を展開し、表示を寄せる（`FR-151` の 表 T-332）。 |
 | `SetAndClear` | entry | interface | `src/use-case/edit-document/edit-document.ts#SetAndClear` | -- | interface SetAndClear<S, C extends string> |
-| `setAndClearRefusal` | entry | function | `src/use-case/edit-document/edit-document.ts#setAndClearRefusal` | -- | function setAndClearRefusal(command: string, pointer: string): Refusal |
 | `SetGroupPointer` | entry | type | `src/use-case/edit-document/edit-document.ts#SetGroupPointer` | -- | type SetGroupPointer<S> = |
 | `setGroupsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#setGroupsOf` | -- | function setGroupsOf<S>() |
 | `SettingsLimits` | entry | interface | `src/use-case/edit-document/edit-document-settings.ts#SettingsLimits` | PI-9 | 型。 |
@@ -656,6 +655,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskShape` | entry | type | `src/use-case/edit-document/edit-task.ts#TaskShape` | -- | type TaskShape = NonNullable<TaskStyle['taskShape']> |
 | `timeShiftPreviewOf` | entry | function | `src/use-case/edit-document/edit-project.ts#timeShiftPreviewOf` | PI-9 | タイムシフトの確認（`QN-14`）に出すもの（表 T-377 の `BS-3`）を、書き込む前に数える |
 | `UnstoredZoom` | entry | interface | `src/use-case/edit-document/search-jump.ts#UnstoredZoom` | -- | interface UnstoredZoom |
+| `UnwrittenEditFault` | entry | type | `src/use-case/edit-document/edit-document.ts#UnwrittenEditFault` | -- | type UnwrittenEditFault = 'fieldSetAndCleared' \| 'malformedRequest' |
+| `unwrittenEditRefusal` | entry | function | `src/use-case/edit-document/edit-document.ts#unwrittenEditRefusal` | -- | function unwrittenEditRefusal(command: string, unwritten: { readonly pointer: string; readonly fault: UnwrittenEditFault }): Refusal |
 | `VisibleElement` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#VisibleElement` | -- | type VisibleElement = \| 'scheduleCanvasElements.isBaselineOutlineVisible' \| 'scheduleCanvasElements.isPlanBarVisible' \| 'scheduleCanvasElements.isActualBarVi... |
 | `wbsSubtreesOf` | entry | function | `src/use-case/edit-document/edit-task-group.ts#wbsSubtreesOf` | PI-9 | `Task` の集合に、`WBS` の子孫をすべて足した集合 —— `CD-1`。 |
 | `WholeScheduleShiftCommand` | entry | type | `src/use-case/edit-document/whole-schedule-shift.ts#WholeScheduleShiftCommand` | -- | type WholeScheduleShiftCommand = \| { readonly type: 'shiftScheduleToStartDay'; readonly newStartDay: string } // </generated> const COMMAND_ROW = 'CM-99' |
@@ -663,6 +664,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withOptional` | entry | function | `src/use-case/edit-document/edit-document.ts#withOptional` | -- | function withOptional<T extends object, K extends keyof T>(row: T, key: K, value: T[K] \| undefined): T |
 | `withScheduleData` | entry | function | `src/use-case/edit-document/edit-document.ts#withScheduleData` | -- | function withScheduleData(document: Document, parts: ScheduleDataParts): Document |
 | `commentBoxesReleasedFrom` | file only | function | `src/use-case/edit-document/edit-annotation.ts#commentBoxesReleasedFrom` | -- | function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedTargets): readonly CommentBox[] |
+| `EDIT_COMMENT_BOX_CLEARS` | file only | const | `src/use-case/edit-document/edit-annotation.ts#EDIT_COMMENT_BOX_CLEARS` | -- | const EDIT_COMMENT_BOX_CLEARS: readonly EditCommentBoxClear[] = [ |
+| `EDIT_HIGHLIGHT_BOX_CLEARS` | file only | const | `src/use-case/edit-document/edit-annotation.ts#EDIT_HIGHLIGHT_BOX_CLEARS` | -- | const EDIT_HIGHLIGHT_BOX_CLEARS: readonly EditHighlightBoxClear[] = ['/style/stroke'] |
 | `EditCommentBoxClear` | file only | type | `src/use-case/edit-document/edit-annotation.ts#EditCommentBoxClear` | -- | type EditCommentBoxClear = '/text' \| '/style/stroke' \| '/hyperlinkAddress' \| '/hyperlink' |
 | `EditCommentBoxSet` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#EditCommentBoxSet` | -- | interface EditCommentBoxSet |
 | `EditHighlightBoxClear` | file only | type | `src/use-case/edit-document/edit-annotation.ts#EditHighlightBoxClear` | -- | type EditHighlightBoxClear = '/style/stroke' |
@@ -671,22 +674,29 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReleasedTargets` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#ReleasedTargets` | -- | interface ReleasedTargets |
 | `Lag` | file only | type | `src/use-case/edit-document/edit-dependency.ts#Lag` | -- | type Lag = \| { readonly type: 'workingDays'; readonly workingDays: number } \| { readonly type: 'duration'; readonly minutes: number; readonly displayUnit: 'd... |
 | `documentWithTableWindowsKept` | file only | function | `src/use-case/edit-document/edit-document-settings.ts#documentWithTableWindowsKept` | -- | function documentWithTableWindowsKept(document: Document): Document |
+| `EDIT_DOCUMENT_SETTINGS_CLEARS` | file only | const | `src/use-case/edit-document/edit-document-settings.ts#EDIT_DOCUMENT_SETTINGS_CLEARS` | -- | const EDIT_DOCUMENT_SETTINGS_CLEARS: readonly EditDocumentSettingsClear[] = [ |
+| `EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS` | file only | const | `src/use-case/edit-document/edit-document-settings.ts#EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS` | -- | const EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS: readonly EditTableWindowDelayDiagnosisReportWindowClear[] = [ |
+| `EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS` | file only | const | `src/use-case/edit-document/edit-document-settings.ts#EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS` | -- | const EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS: readonly EditTableWindowResourceListWindowClear[] = [ |
+| `EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS` | file only | const | `src/use-case/edit-document/edit-document-settings.ts#EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS` | -- | const EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS: readonly EditTableWindowSearchWindowClear[] = [ |
 | `EditDocumentSettingsClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditDocumentSettingsClear` | -- | type EditDocumentSettingsClear = '/additionalTimeZones' \| '/fitDayRange' |
 | `EditDocumentSettingsSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditDocumentSettingsSet` | -- | interface EditDocumentSettingsSet |
-| `EditTableWindowDelayDiagnosisReportWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowDelayDiagnosisReportWindowClear` | -- | type EditTableWindowDelayDiagnosisReportWindowClear = \| '/checkedTaskUids' \| '/columnFilters' \| '/columnSort' // Spec: T-108, CM-112 export interface EditTab... |
+| `EditTableWindowDelayDiagnosisReportWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowDelayDiagnosisReportWindowClear` | -- | type EditTableWindowDelayDiagnosisReportWindowClear = \| '/checkedTaskUids' \| '/columnFilters' \| '/columnSort' export const EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_... |
 | `EditTableWindowDelayDiagnosisReportWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowDelayDiagnosisReportWindowSet` | -- | interface EditTableWindowDelayDiagnosisReportWindowSet |
 | `EditTableWindowResourceListWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowResourceListWindowClear` | -- | type EditTableWindowResourceListWindowClear = '/checkedResourceUids' \| '/columnFilters' \| '/columnSort' |
 | `EditTableWindowResourceListWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowResourceListWindowSet` | -- | interface EditTableWindowResourceListWindowSet |
 | `EditTableWindowSearchWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowSearchWindowClear` | -- | type EditTableWindowSearchWindowClear = '/checkedTaskUids' \| '/columnFilters' \| '/columnSort' |
 | `EditTableWindowSearchWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowSearchWindowSet` | -- | interface EditTableWindowSearchWindowSet |
-| `EditProjectClear` | file only | type | `src/use-case/edit-document/edit-project.ts#EditProjectClear` | -- | type EditProjectClear = \| '/title' \| '/name' \| '/subject' \| '/category' \| '/company' \| '/manager' \| '/author' \| '/revision' \| '/startDate' \| '/statusDate' |
+| `EDIT_PROJECT_CLEARS` | file only | const | `src/use-case/edit-document/edit-project.ts#EDIT_PROJECT_CLEARS` | -- | const EDIT_PROJECT_CLEARS: readonly EditProjectClear[] = [ |
+| `EditProjectClear` | file only | type | `src/use-case/edit-document/edit-project.ts#EditProjectClear` | -- | type EditProjectClear = \| '/title' \| '/name' \| '/subject' \| '/category' \| '/company' \| '/manager' \| '/author' \| '/revision' \| '/startDate' \| '/statusDate' ex... |
 | `EditProjectSet` | file only | interface | `src/use-case/edit-document/edit-project.ts#EditProjectSet` | -- | interface EditProjectSet |
 | `isAcceptedDay` | file only | function | `src/use-case/edit-document/edit-project.ts#isAcceptedDay` | -- | function isAcceptedDay(day: CalendarDay): boolean |
 | `isInsideWorkingTime` | file only | function | `src/use-case/edit-document/edit-project.ts#isInsideWorkingTime` | -- | function isInsideWorkingTime(spansOf: SpansOfSerial, instant: number, side: 'start' \| 'finish'): boolean |
+| `EDIT_RESOURCE_CLEARS` | file only | const | `src/use-case/edit-document/edit-resource.ts#EDIT_RESOURCE_CLEARS` | -- | const EDIT_RESOURCE_CLEARS: readonly EditResourceClear[] = ['/name'] |
 | `EditResourceClear` | file only | type | `src/use-case/edit-document/edit-resource.ts#EditResourceClear` | -- | type EditResourceClear = '/name' |
 | `EditResourceSet` | file only | interface | `src/use-case/edit-document/edit-resource.ts#EditResourceSet` | -- | interface EditResourceSet |
 | `depthOf` | file only | function | `src/use-case/edit-document/edit-task-group.ts#depthOf` | -- | function depthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number |
-| `EditTaskGroupClear` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupClear` | -- | type EditTaskGroupClear = \| '/name' \| '/style' \| '/minHeightPx' \| '/allowedEditorGroupName' \| '/hyperlinkAddress' \| '/hyperlink' // Spec: T-108 export type T... |
+| `EDIT_TASK_GROUP_CLEARS` | file only | const | `src/use-case/edit-document/edit-task-group.ts#EDIT_TASK_GROUP_CLEARS` | -- | const EDIT_TASK_GROUP_CLEARS: readonly EditTaskGroupClear[] = [ |
+| `EditTaskGroupClear` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupClear` | -- | type EditTaskGroupClear = \| '/name' \| '/style' \| '/minHeightPx' \| '/allowedEditorGroupName' \| '/hyperlinkAddress' \| '/hyperlink' export const EDIT_TASK_GROUP... |
 | `EditTaskGroupSet` | file only | interface | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupSet` | -- | interface EditTaskGroupSet |
 | `PressedTarget` | file only | type | `src/use-case/edit-document/edit-task-group.ts#PressedTarget` | -- | type PressedTarget = \| { readonly type: 'root' } \| { readonly type: 'taskGroup'; readonly taskGroupId: NonNullable<TaskGroup['id']> } // Spec: T-108, CM-107 ... |
 | `Subtree` | file only | interface | `src/use-case/edit-document/edit-task-group.ts#Subtree` | -- | interface Subtree |
@@ -696,6 +706,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `tasksRankedByTheTaskGroupTree` | file only | function | `src/use-case/edit-document/task-group-order.ts#tasksRankedByTheTaskGroupTree` | -- | function tasksRankedByTheTaskGroupTree(data: ScheduleData): readonly Task[] |
 | `withTaskGroup` | file only | function | `src/use-case/edit-document/edit-task-group.ts#withTaskGroup` | -- | function withTaskGroup(document: Document, taskGroup: TaskGroup): Document |
 | `checkDay` | file only | function | `src/use-case/edit-document/edit-task.ts#checkDay` | -- | function checkDay(text: string): DayCheck |
+| `EDIT_TASK_CLEARS` | file only | const | `src/use-case/edit-document/edit-task.ts#EDIT_TASK_CLEARS` | -- | const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [ |
+| `EDIT_TASK_STYLE_CLEARS` | file only | const | `src/use-case/edit-document/edit-task.ts#EDIT_TASK_STYLE_CLEARS` | -- | const EDIT_TASK_STYLE_CLEARS: readonly EditTaskStyleClear[] = ['/fill', '/stroke'] |
 | `EditTaskClear` | file only | type | `src/use-case/edit-document/edit-task.ts#EditTaskClear` | -- | type EditTaskClear = \| '/name' \| '/notes' \| '/deadline' \| '/parentTaskUid' \| '/hyperlinkAddress' \| '/hyperlink' \| '/grs/startSlopeCalendarDays' \| '/grs/finis... |
 | `EditTaskSet` | file only | interface | `src/use-case/edit-document/edit-task.ts#EditTaskSet` | -- | interface EditTaskSet |
 | `EditTaskStyleClear` | file only | type | `src/use-case/edit-document/edit-task.ts#EditTaskStyleClear` | -- | type EditTaskStyleClear = '/fill' \| '/stroke' |
@@ -2362,9 +2374,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `planRefusalMessage` | entry | function | `src/use-case/operate-through-agent-api/operate-through-agent-api.ts#planRefusalMessage` | PI-54 | その拒否を AI エージェントに伝える文（仕様の行 ID を含まない） |
 | `reasonOfPlanRefusal` | entry | function | `src/use-case/operate-through-agent-api/operate-through-agent-api.ts#reasonOfPlanRefusal` | PI-54 | 書き込みの経路の拒否を、表 T-400 の `AV-4` の理由へ写す |
 | `reasonOfStepRefusal` | entry | function | `src/use-case/operate-through-agent-api/operate-through-agent-api.ts#reasonOfStepRefusal` | PI-54 | 取り消しとやり直しの拒否を、`AV-4` の理由へ写す |
-| `ruleOfPlanRefusal` | entry | function | `src/use-case/operate-through-agent-api/operate-through-agent-api.ts#ruleOfPlanRefusal` | PI-54 | その拒否が破った規則の行 |
 | `stepRefusalWhat` | entry | function | `src/use-case/operate-through-agent-api/operate-through-agent-api.ts#stepRefusalWhat` | PI-54 | その拒否を AI エージェントに伝える文 |
 | `WriteRefusalReason` | entry | type | `src/use-case/operate-through-agent-api/operate-through-agent-api.ts#WriteRefusalReason` | -- | type WriteRefusalReason = \| 'staleStamp' \| 'commandRefused' \| 'notOwnEdit' \| 'historyEmpty' \| 'dragInProgress' \| 'inPlaceEditInProgress' \| 'questionInProgres... |
 
@@ -2374,4 +2386,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `delayDiagnosisOf` | entry | function | `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
 
-Totals: 1212 name(s) leave through a public entry (550 of them published by table T-064), 892 more are exported by a file and not by its entry.
+Totals: 1213 name(s) leave through a public entry (550 of them published by table T-064), 903 more are exported by a file and not by its entry.

@@ -102,6 +102,7 @@ export interface RuleRefusal {
   readonly reasonCategory?:
     | 'bothEndsAreOneTask'
     | 'fieldSetAndCleared'
+    | 'malformedRequest'
     | 'notImplemented'
     | 'hyperlinkSchemeNotAllowed'
     | 'alreadyExists'
@@ -373,7 +374,11 @@ export interface SetAndClear<S, C extends string> {
 
 export type EditedRecord<T> =
   | { readonly ok: true; readonly record: T; readonly setPointers: readonly string[] }
-  | { readonly ok: false; readonly pointer: string }
+  | { readonly ok: false; readonly pointer: string; readonly fault: UnwrittenEditFault }
+
+// Spec: T-108, AV-4
+// Why: a pointer both set and cleared, or a clear the command's clear list does not name (the schema refuses it).
+export type UnwrittenEditFault = 'fieldSetAndCleared' | 'malformedRequest'
 
 // Spec: T-108
 /** @purity pure */
@@ -432,17 +437,20 @@ export function isSameValue(left: unknown, right: unknown): boolean {
 }
 
 // Spec: T-108, JDG-3267, JDG-3268
-// Why: the one applier of the nine edit commands; a pointer both set and cleared is refused.
+// Why: the one applier of the nine edit commands; a pointer both set and cleared, or one off the clear list, is refused.
 /** @purity pure */
 export function editedRecord<T extends object, S extends object, C extends string>(
   held: T,
   edit: SetAndClear<S, C>,
   groups: readonly string[],
+  clears: readonly C[],
 ): EditedRecord<T> {
   const setPointers = edit.set === undefined ? [] : leafPointersOf(edit.set, groups, '')
   const clear: readonly string[] = edit.clear ?? []
   const both = clear.find((pointer) => setPointers.includes(pointer))
-  if (both !== undefined) return { ok: false, pointer: both }
+  if (both !== undefined) return { ok: false, pointer: both, fault: 'fieldSetAndCleared' }
+  const unlisted = clear.find((pointer) => !(clears as readonly string[]).includes(pointer))
+  if (unlisted !== undefined) return { ok: false, pointer: unlisted, fault: 'malformedRequest' }
   let row = held as unknown as Record<string, unknown>
   for (const pointer of setPointers) {
     const keys = keysOfPointer(pointer)
@@ -459,10 +467,11 @@ function valueAt(value: object, keys: readonly string[]): unknown {
   return at
 }
 
-// Spec: T-108
+// Spec: T-108, AV-4
 /** @purity pure */
-export function setAndClearRefusal(command: string, pointer: string): Refusal {
-  return reject(command, 'T-108', `${pointer} is both set and cleared`, 'fieldSetAndCleared')
+export function unwrittenEditRefusal(command: string, unwritten: { readonly pointer: string; readonly fault: UnwrittenEditFault }): Refusal {
+  const what = unwritten.fault === 'fieldSetAndCleared' ? 'is both set and cleared' : 'is not a property this command clears'
+  return reject(command, 'T-108', `${unwritten.pointer} ${what}`, unwritten.fault)
 }
 
 const RUNNING_SCHEMES: readonly string[] = ['javascript:', 'vbscript:', 'data:']

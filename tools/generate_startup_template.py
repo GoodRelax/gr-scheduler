@@ -1142,6 +1142,38 @@ def settings_constants():
 CONSTANTS_READ = []
 
 
+def ladder_depth(ratio):
+    """TP-9: the deepest depth whose S-87/S-88 threshold the vertical ratio reaches (FR-018).
+
+    Why: the same ladder schedule-layout reads (group-level-of-detail.ts,
+    groupDepthLimit): threshold(d) = base x ratio^(d - 2), from depth 2 up to
+    the cap, and depth 1 is always drawn.
+
+    @purity semi-pure-mutable
+    """
+    base = constant('groupLevelOfDetailBase')
+    step = constant('groupLevelOfDetailRatio')
+    limit = 1
+    for depth in range(2, constant('maxGroupDepth') + 1):
+        if ratio >= base * step ** (depth - 2):
+            limit = depth
+    return limit
+
+
+def with_template_depth(settings):
+    """TP-9: the template stores the depth its first frame draws (PP-3).
+
+    Trap: without it the opening picks the depth as Zoom to Fit does (S-628), and
+    the first picture of 100 task groups is the top level alone, where the
+    alpha template drew depths 1 to 4 at the same ratio.
+
+    @purity semi-pure-mutable
+    """
+    zoom = dict(settings.get('verticalZoom', {}))
+    zoom['automaticallyShownDepth'] = ladder_depth(zoom.get('ratio', 1))
+    return dict(settings, verticalZoom=zoom)
+
+
 def constant(name):
     """One key of SETTINGS_CONSTANTS, refused rather than guessed when absent.
 
@@ -4583,7 +4615,7 @@ def build():
 
     @purity semi-pure-mutable
     """
-    settings = settings_defaults()
+    settings = with_template_depth(settings_defaults())
     built = Builder(settings)
     insist(len(built.rows) == WANTED_TASK_GROUPS,
            'TP-5: the tree holds %d task groups, and table T-226 asks for %d'

@@ -47,9 +47,9 @@ import {
 import * as NotifyChangeWatchers from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
 import {
+  planRefusalMessage,
   reasonOfPlanRefusal,
   reasonOfStepRefusal,
-  ruleOfPlanRefusal,
   stepRefusalWhat,
 } from '../../use-case/operate-through-agent-api/operate-through-agent-api'
 import * as DocumentCodec from '../document-codec/document-codec'
@@ -921,7 +921,7 @@ function writeThroughTheOnePath(
         member,
         reasonOfPlanRefusal(refusal),
         snapshot,
-        `${refusal.step} refused it; the rule is ${ruleOfPlanRefusal(refusal)}`,
+        planRefusalMessage(refusal),
         refusal.step === 'WS-3' ? commandRefusalsOf(refusal.refusals, batch) : [],
       ),
     }

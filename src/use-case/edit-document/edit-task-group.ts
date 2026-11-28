@@ -43,6 +43,14 @@ export type EditTaskGroupClear =
   | '/allowedEditorGroupName'
   | '/hyperlinkAddress'
   | '/hyperlink'
+export const EDIT_TASK_GROUP_CLEARS: readonly EditTaskGroupClear[] = [
+  '/name',
+  '/style',
+  '/minHeightPx',
+  '/allowedEditorGroupName',
+  '/hyperlinkAddress',
+  '/hyperlink',
+]
 
 // Spec: T-108
 export type TaskGroupCommand =

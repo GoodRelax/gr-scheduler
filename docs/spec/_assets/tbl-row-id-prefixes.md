@@ -84,7 +84,7 @@
 | `DC` | Dual Cursor | `Dual Cursor` の操作の条 | 仕様書 | `T-029a` | 9 |
 | `DEV` | Device | 配置図に載る機器（⛔ `D-` は台帳の欠陥の行と紛れるので使わない。<br>`words` は発明した語ではない） | 仕様書 | `T-007` | 6 |
 | `DF` | — | 文書の形の条 —— 交換相手の木をどう写し、解釈しない要素をどこへ置くか | 仕様書 | `T-053` | 5 |
-| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 1954 |
+| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 1955 |
 | `DG` | — | 遅延診断が進捗マーカーに与える状態 | 仕様書 | `T-315` | 4 |
 | `DI` | Document Identity | 同じ文書かどうかの見分け方と、上書きの確認の条 | 仕様書 | `T-227` | 6 |
 | `DL` | Delay | 遅れの量の数え方の場合分け | 仕様書 | `T-021b` | 3 |
@@ -231,7 +231,7 @@
 | `TH` | Theme Color (Hue) | 画面で選べるテーマ色 | 仕様書 | `T-305` | 10 |
 | `TL` | Tooltip Line | ポインタを止めたときの説明の行 | 仕様書 | `T-348` | 14 |
 | `TM` | — | 目盛の段が刷るもの | 仕様書 | `T-238` | 5 |
-| `TP` | Template | 初期テンプレートの中身 | 仕様書 | `T-226` | 8 |
+| `TP` | Template | 初期テンプレートの中身 | 仕様書 | `T-226` | 9 |
 | `TR` | Trade-off | 意図して払う代償と、その代わりに得るもの | 仕様書 | `T-073` | 3 |
 | `TS` | — | テストの系統 | 仕様書 | `T-218` | 6 |
 | `TV` | Task Visibility | 3 つの表（検索・遅延診断レポート・担当リスト）の表示の列のチェックで日程表に描くタスクを抽出する、日程抽出の規則 | 仕様書 | `T-353` | 13 |

@@ -26,7 +26,7 @@ import {
   listsOf,
   refusedEdit,
   reject,
-  setAndClearRefusal,
+  unwrittenEditRefusal,
   setGroupsOf,
   withScheduleData,
 } from './edit-document'
@@ -93,6 +93,16 @@ export type EditTaskClear =
   | '/hyperlink'
   | '/grs/startSlopeCalendarDays'
   | '/grs/finishSlopeCalendarDays'
+export const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
+  '/name',
+  '/notes',
+  '/deadline',
+  '/parentTaskUid',
+  '/hyperlinkAddress',
+  '/hyperlink',
+  '/grs/startSlopeCalendarDays',
+  '/grs/finishSlopeCalendarDays',
+]
 
 // Spec: T-108, CM-106
 export interface EditTaskStyleSet {
@@ -102,6 +112,7 @@ export interface EditTaskStyleSet {
   readonly stroke?: NonNullable<TaskStyle['stroke']>
 }
 export type EditTaskStyleClear = '/fill' | '/stroke'
+export const EDIT_TASK_STYLE_CLEARS: readonly EditTaskStyleClear[] = ['/fill', '/stroke']
 
 // Spec: T-108
 export type TaskCommand =
@@ -254,8 +265,8 @@ function editTaskFields(
   task: Task,
   within: WorkingCalendar,
 ): EditResult {
-  const written = editedRecord(task, command, EDIT_TASK_GROUPS)
-  if (!written.ok) return refusedEdit([setAndClearRefusal('CM-105', written.pointer)])
+  const written = editedRecord(task, command, EDIT_TASK_GROUPS, EDIT_TASK_CLEARS)
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-105', written)])
   const next = written.record
   const faults = [
     ...planDateRefusals('CM-105', next.start, next.finish),

@@ -409,8 +409,21 @@ def edit_type_lines(stem, row, obj, columns, schema):
     out += set_type_lines(root, pointer_tree(held), [], 1) + ['}']
     shown = 'export type %sClear = %s' % (stem, joined(literal(one) for one in clear) or 'never')
     if len(shown) <= LINE_WIDTH:
-        return out + [shown, '']
-    return out + ['export type %sClear =' % stem] + ['  | %s' % literal(one) for one in clear] + ['']
+        return out + [shown] + clear_list_lines(stem, clear) + ['']
+    return out + ['export type %sClear =' % stem] + ['  | %s' % literal(one) for one in clear] + clear_list_lines(stem, clear) + ['']
+
+
+def clear_list_lines(stem, clear):
+    """`<STEM>_CLEARS`: the clear pointers of one edit command as a value, for the refusal of any other.
+
+    @purity pure
+    """
+    name = '%s_CLEARS' % re.sub(r'(?<!^)(?=[A-Z])', '_', stem).upper()
+    head = 'export const %s: readonly %sClear[] = ' % (name, stem)
+    shown = head + '[%s]' % ', '.join(literal(one) for one in clear)
+    if len(shown) <= LINE_WIDTH:
+        return [shown]
+    return [head + '['] + ['  %s,' % literal(one) for one in clear] + [']']
 
 
 def shapes_used_by(rows, doc):
