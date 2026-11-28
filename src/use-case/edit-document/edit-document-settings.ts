@@ -89,7 +89,7 @@ export interface EditDocumentSettingsSet {
   }
 }
 export type EditDocumentSettingsClear = '/additionalTimeZones' | '/fitDayRange'
-export const EDIT_DOCUMENT_SETTINGS_CLEARS: readonly EditDocumentSettingsClear[] = [
+const EDIT_DOCUMENT_SETTINGS_CLEARS: readonly EditDocumentSettingsClear[] = [
   '/additionalTimeZones',
   '/fitDayRange',
 ]
@@ -102,7 +102,7 @@ export interface EditTableWindowSearchWindowSet {
   readonly columnSort?: NonNullable<NonNullable<NonNullable<DocumentSettings['tableWindows']>['searchWindow']>['columnSort']>
 }
 export type EditTableWindowSearchWindowClear = '/checkedTaskUids' | '/columnFilters' | '/columnSort'
-export const EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS: readonly EditTableWindowSearchWindowClear[] = [
+const EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS: readonly EditTableWindowSearchWindowClear[] = [
   '/checkedTaskUids',
   '/columnFilters',
   '/columnSort',
@@ -119,7 +119,7 @@ export type EditTableWindowDelayDiagnosisReportWindowClear =
   | '/checkedTaskUids'
   | '/columnFilters'
   | '/columnSort'
-export const EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS: readonly EditTableWindowDelayDiagnosisReportWindowClear[] = [
+const EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS: readonly EditTableWindowDelayDiagnosisReportWindowClear[] = [
   '/checkedTaskUids',
   '/columnFilters',
   '/columnSort',
@@ -134,7 +134,7 @@ export interface EditTableWindowResourceListWindowSet {
   readonly columnSort?: NonNullable<NonNullable<NonNullable<DocumentSettings['tableWindows']>['resourceListWindow']>['columnSort']>
 }
 export type EditTableWindowResourceListWindowClear = '/checkedResourceUids' | '/columnFilters' | '/columnSort'
-export const EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS: readonly EditTableWindowResourceListWindowClear[] = [
+const EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS: readonly EditTableWindowResourceListWindowClear[] = [
   '/checkedResourceUids',
   '/columnFilters',
   '/columnSort',
@@ -171,7 +171,7 @@ export type DocumentSettingsCommand =
 // </generated>
 
 // Spec: FR-151, T-372, S-634
-export type TableWindowName = Extract<DocumentSettingsCommand, { readonly type: 'editTableWindow' }>['tableWindow']
+export type TableWindowName = keyof NonNullable<DocumentSettings['tableWindows']>
 
 export type TableWindow = TaskTableWindow | ResourceTableWindow
 
@@ -197,14 +197,18 @@ const TABLE_WINDOW_CLEARS: Readonly<Record<TableWindowName, readonly string[]>> 
   resourceListWindow: EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS,
 }
 
-const TASK_WINDOW_KEYS: Readonly<Record<keyof TaskTableWindow, true>> = {
+type TaskTableWindowKey = keyof TaskTableWindow
+
+const TASK_WINDOW_KEYS: Readonly<Record<TaskTableWindowKey, true>> = {
   isScheduleFilteredByChecks: true,
   checkedTaskUids: true,
   columnFilters: true,
   columnSort: true,
 }
 
-const RESOURCE_WINDOW_KEYS: Readonly<Record<keyof ResourceTableWindow, true>> = {
+type ResourceTableWindowKey = keyof ResourceTableWindow
+
+const RESOURCE_WINDOW_KEYS: Readonly<Record<ResourceTableWindowKey, true>> = {
   isScheduleFilteredByChecks: true,
   isUnassignedChecked: true,
   checkedResourceUids: true,
@@ -407,14 +411,18 @@ function isOneOf(names: Readonly<Record<string, true>>): (value: unknown) => boo
   return (value) => typeof value === 'string' && Object.hasOwn(names, value)
 }
 
-const FONT_SIZE_PRESETS: Readonly<Record<NonNullable<DocumentSettings['fontSizePreset']>, true>> = { small: true, medium: true, large: true }
+type FontSizePreset = NonNullable<DocumentSettings['fontSizePreset']>
+
+const FONT_SIZE_PRESETS: Readonly<Record<FontSizePreset, true>> = { small: true, medium: true, large: true }
 
 const TASK_PLACEMENT_DIRECTIONS: Readonly<Record<NonNullable<DocumentSettings['taskPlacementDirection']>, true>> = {
   bottomToTop: true,
   topToBottom: true,
 }
 
-const THEME_HUES: Readonly<Record<NonNullable<DocumentSettings['themeHue']>, true>> = {
+type ThemeHue = NonNullable<DocumentSettings['themeHue']>
+
+const THEME_HUES: Readonly<Record<ThemeHue, true>> = {
   blue: true,
   blueGreen: true,
   green: true,

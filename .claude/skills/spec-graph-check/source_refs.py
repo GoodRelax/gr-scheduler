@@ -135,19 +135,24 @@ LISTS_OF_RETIRED = {('document-commands.json', 'retired')}
 # entity (property_items_json_to_md.py prints the same default); the two
 # MSPDI custom-field frames carry Task columns.
 COLUMN_ENTITY_DEFAULT = 'Task'
-# A Task's drawing columns live on its one TaskVisual row (keyed `taskUid`),
-# and the property panel shows them as the task's own.
-COLUMN_COMPANIONS = {'Task': ['TaskVisual']}
+# A Task's drawing columns live on its TaskStyle (CR-851: Task.grs.style, which
+# replaced the TaskVisual row keyed `taskUid`), and the property panel shows
+# them as the task's own.
+COLUMN_COMPANIONS = {'Task': ['TaskStyle']}
 
 # The entities a command of each union may write (document-commands.json
 # `union`). MEASURED 2026-10-17 on 585b29cc: every `column` of every row
 # lands in its union's set. A command writing another entity's column --
 # CM-26 pointed at AT-27 (Task) instead of AT-53 (TaskGroup) -- is red.
 UNION_ENTITIES = {
-    'ProjectCommand': {'Project'},
-    'TaskCommand': {'Task', 'TaskGroupMember', 'TaskVisual'},
+    # CR-851: setScheduleDataTimeZone writes ScheduleData.scheduleDataTimeZone.
+    'ProjectCommand': {'Project', 'ScheduleData'},
+    # CR-851: TaskGroupMember became Task.grs.taskGroupId and TaskVisual
+    # became Task.grs.style (TaskStyle).
+    'TaskCommand': {'Task', 'TaskStyle'},
     'TaskGroupCommand': {'TaskGroup'},
-    'DependencyCommand': {'Dependency'},
+    # CR-851: a dependency is the successor's PredecessorLink.
+    'DependencyCommand': {'PredecessorLink'},
     'CalendarCommand': {'Calendar', 'Exception', 'Project', 'WeekDay'},
     'ResourceCommand': {'Resource', 'Assignment'},
     'AnnotationCommand': {'CommentBox', 'HighlightBox'},

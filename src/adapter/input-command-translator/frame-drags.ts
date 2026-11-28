@@ -102,7 +102,7 @@ export function scrollbarFollow(input: PointerInput, context: InputContext): Tra
   return panTo(context, by.dx, by.dy)
 }
 
-// Spec: FR-052, CM-67, FR-100, T-290, IMPS-1800, IMPS-1245, IMPS-1246, IMPS-1247, IMPS-1248, IMPS-1249, IMPS-1250, IMPS-1785, IMPS-1784
+// Spec: FR-052, CM-111, FR-100, T-290, IMPS-1800, IMPS-1245, IMPS-1246, IMPS-1247, IMPS-1248, IMPS-1249, IMPS-1250, IMPS-1785, IMPS-1784
 /** @purity pure */
 export function commandFromPanelDivider(
   panel: NonNullable<ScreenPart['dividerPanel']>,

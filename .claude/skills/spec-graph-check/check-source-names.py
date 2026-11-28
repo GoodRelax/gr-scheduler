@@ -138,7 +138,9 @@ def pairs(defs):
         if rid.startswith('S-'):
             return settings_key.get(rid, NO_ROW).split('.')[-1]
         row = cells(defs, rid)                      # AT row: entity | column
-        return first_code(row[2]) if row and len(row) > 2 else NO_ROW
+        # CR-851: a nested column prints its dotted path (grs.taskGroupId);
+        # its name is the last segment, as for a dotted settings key above.
+        return first_code(row[2]).split('.')[-1] if row and len(row) > 2 else NO_ROW
 
     def walk(x, where):
         if isinstance(x, dict):

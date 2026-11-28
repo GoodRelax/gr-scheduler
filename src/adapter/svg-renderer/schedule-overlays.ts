@@ -214,7 +214,7 @@ function grabPointSquares(box: HighlightGeometry, ground: string, edge: string):
   )
 }
 
-// Spec: FR-019, AT-146, AT-147, ZO-14, IMPS-845, IMPS-846
+// Spec: FR-019, AT-146, AT-151, ZO-14, IMPS-845, IMPS-846
 // Provisional: OPQ-12
 // Why: an opacity-0 fill is the beta form of the old transparent (JDG-3276), so it draws no rect at all.
 /** @purity pure */

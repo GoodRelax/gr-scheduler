@@ -292,7 +292,7 @@ function commandFromMilestoneDay(task: Task, column: string, text: string, proje
   return [{ type: 'setTaskProgressStatus', taskUid: uid, ...place }]
 }
 
-// Spec: IMPS-4, PR-3, PR-47, CM-11
+// Spec: IMPS-4, PR-3, PR-47, CM-105
 /** @purity pure */
 function commandFromPlanDate(project: Project, task: Task, column: 'start' | 'finish', text: string): readonly DocumentCommand[] {
   const settled = settledDay(text, sideTextOf(project, task, column))
@@ -303,7 +303,7 @@ function commandFromPlanDate(project: Project, task: Task, column: 'start' | 'fi
 }
 
 // Spec: CM-105, AT-40, AT-41
-// Why: the panel's fade rows (alpha column names) write the slopes of grs (RN-031, RN-032); empty clears.
+// Why: the panel's fade rows (alpha column names) write the slopes of grs (fadeInDays / fadeOutDays renamed); empty clears.
 const SLOPE_OF_COLUMN: Readonly<Record<string, 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'>> = {
   fadeInDays: 'startSlopeCalendarDays',
   fadeOutDays: 'finishSlopeCalendarDays',
@@ -326,7 +326,7 @@ function slopeEditOf(uid: number, column: string, text: string): readonly Docume
     : [{ type: 'editTask', taskUid: uid, set: { grs: { [slope]: days } } }]
 }
 
-// Spec: IMPS-5, T-016, PR-3, CM-11, IMPS-1907, IMPS-1908, IMPS-1400
+// Spec: IMPS-5, T-016, PR-3, CM-105, IMPS-1907, IMPS-1908, IMPS-1400
 /** @purity pure */
 function commandFromTaskColumn(
   schedule: ScheduleData,
@@ -364,7 +364,7 @@ function commandFromTaskColumn(
 }
 
 // Spec: FR-007, CM-106, CV-4, CV-5, IMPS-120, IMPS-136
-// Why: an empty color field is the theme (the old reset, CM-23); each side is its own paint or stroke.
+// Why: an empty color field is the theme (the old reset, now CM-106); each side is its own paint or stroke.
 /** @purity pure */
 function commandsFromStyleColor(
   style: TaskStyle,
@@ -635,7 +635,7 @@ function commandFromParentTaskProgressTolerance(text: string): readonly Document
   ]
 }
 
-// Spec: FR-046, CM-3, CM-4, WT-4, TX-3, IMPS-531, IMPS-532, IMPS-535, IMPS-537, IMPS-538
+// Spec: FR-046, CM-104, WT-4, TX-3, IMPS-531, IMPS-532, IMPS-535, IMPS-537, IMPS-538
 /** @purity pure */
 function commandsFromStatusDate(text: string, context: InputContext): readonly DocumentCommand[] {
   const typed = typedDataWallTextOf(text, context)
@@ -690,9 +690,8 @@ function fixedFitDayRangeWrite(start: CalendarDay, finish: CalendarDay): Documen
   }
 }
 
-/** @purity pure */
 // Spec: CM-111, FX-4
-// Why: fixing keeps the span already stored, else the span drawn now (the old CM-90 shownStart / shownFinish).
+// Why: fixing keeps the span already stored, else the span drawn now (the old setFitSpanFixed shownStart / shownFinish).
 /** @purity pure */
 function commandsFromFitSpanFixed(text: string, context: InputContext): readonly DocumentCommand[] {
   if (!settledTruth(text)) return [{ type: 'editDocumentSettings', clear: ['/fitDayRange'] }]
@@ -708,7 +707,7 @@ function commandsFromShownSpanCopy(context: InputContext): readonly DocumentComm
 
 const TASK_GROUP_TITLE_WIDTH_FLOOR = SETTINGS_CONSTANTS.taskGroupTitleIndent * SETTINGS_CONSTANTS.maxGroupDepth
 
-// Spec: WF-2, CM-67
+// Spec: WF-2, CM-111
 // Why: a value below S-79's floor or not whole writes nothing, so the field goes back to the stored width.
 /** @purity pure */
 function commandsFromTaskGroupTitleWidth(text: string): readonly DocumentCommand[] {
@@ -763,7 +762,8 @@ function commandFromSteppedSetting(column: string, text: string): readonly Docum
   return fontSizePreset === undefined ? [] : [{ type: 'editDocumentSettings', set: { fontSizePreset } }]
 }
 
-const FONT_SIZE_PRESETS: readonly NonNullable<DocumentSettings['fontSizePreset']>[] = ['small', 'medium', 'large']
+// Why: in step order; nextFontSizeStep of input-command-translator.ts steps through it.
+export const FONT_SIZE_PRESETS: readonly NonNullable<DocumentSettings['fontSizePreset']>[] = ['small', 'medium', 'large']
 
 const UNASSIGN_TOKEN = '-'
 

@@ -235,7 +235,7 @@ function rangeTextOf(draft: CalendarDraft, index: number): string {
 }
 
 /** @purity pure */
-// Why: the beta Exception holds no ordinal (RN-061 family, CR-851); a refusal names the row by its place in the draft.
+// Why: the beta Exception holds no ordinal (ordinal removed, CR-851); a refusal names the row by its place in the draft.
 function exceptionByOrdinal(draft: CalendarDraft, ordinal: number): Exception | undefined {
   return draft.exceptions[ordinal]
 }

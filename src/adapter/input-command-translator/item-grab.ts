@@ -861,7 +861,7 @@ function grabPointRange(
   return { upper, lower, left, right }
 }
 
-// Spec: GR-14, CM-54, HB-1, HB-2, HB-3, HB-4, HB-5, HB-6, HB-7, IMPS-1533, IMPS-1563, IMPS-1570, IMPS-1571
+// Spec: GR-14, CM-110, HB-1, HB-2, HB-3, HB-4, HB-5, HB-6, HB-7, IMPS-1533, IMPS-1563, IMPS-1570, IMPS-1571
 /** @purity pure */
 function highlightBoxRangeWrite(
   context: InputContext,
@@ -877,7 +877,7 @@ function highlightBoxRangeWrite(
   const span = box === undefined ? null : highlightTaskGroupSpanOf(context, taskGroups, box)
   if (box === undefined || start === null || end === null || span === null) return CONSUMED_ELSEWHERE
   // Why: a highlight box holds a frame and eight grab points only; the anchor and the leader
-  // belong to a comment box, and CM-54 has no value to write for either.
+  // belong to a comment box, and CM-110 has no value to write for either.
   if (part.kind === 'anchor' || part.kind === 'leader') return CONSUMED_ELSEWHERE
 
   const { upperAt, lowerAt } = span

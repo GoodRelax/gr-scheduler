@@ -318,7 +318,7 @@ function rowViewOf(view: TableView, line: ResourceLine, language: DisplayLanguag
   return { key: line.key, cells: line.cells, isShown: isRowShown('resourceListWindow', view, line.key), chosenEntry }
 }
 
-// Spec: FR-099, T-370, T-371, RO-2, RO-3, RO-8, S-568, IMPS-278, IMPS-280
+// Spec: FR-099, T-370, T-371, RO-2, RO-3, RO-8, S-637, IMPS-278, IMPS-280
 /** @purity pure */
 export function resourceListFromWindow(
   session: ScreenSession,
@@ -385,7 +385,7 @@ function lineCellText(view: TableView, line: ResourceLine, column: string, langu
   return line.isChosen === null ? BLANK_SEARCH_VALUE : iconLabel(line.isChosen ? CHOSEN_ENTRY : UNCHOSEN_ENTRY, language)
 }
 
-// Spec: AM-28, AV-19, AV-20, RO-3, SV-7, SV-8, S-569, S-570, S-571, S-572
+// Spec: AM-28, AV-19, AV-20, RO-3, SV-7, SV-8, S-637, T-372
 // Why: the rows the window lists, in its order, each cell as the window prints it; no window state is read, so the
 // word and the choice are the caller's and isAsShown false drops the column filters and the sort.
 /** @purity pure */

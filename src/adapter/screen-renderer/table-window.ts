@@ -336,7 +336,7 @@ function heldViewOnColumns<V extends HeldTableWindow>(held: V | undefined, colum
   return next as V
 }
 
-// Spec: OP-18, T-372, S-562, S-566, S-571
+// Spec: OP-18, T-372, S-635, S-636, S-637
 // Why: a column filter or sort on a column its table does not hold is dropped silently, never refused; the same views back when none goes.
 /** @purity pure */
 export function tableViewsOnTheirColumns(views: HeldTableViews): HeldTableViews {

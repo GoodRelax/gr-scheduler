@@ -6,7 +6,6 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { ImportReport } from '../import-document/import-document'
-import { listsOf } from '../edit-document/edit-document'
 
 // Provisional: OPQ-26
 // Spec: UC-014, MG-11, MG-14, RS-73
@@ -14,5 +13,5 @@ import { listsOf } from '../edit-document/edit-document'
 export function missingTaskNamesOf(current: Document, report: ImportReport | null): readonly (string | null)[] {
   if (report === null) return []
   const missing = new Set(report.taskUidsMissingSinceLastImport)
-  return listsOf(current.scheduleData).tasks.filter((task) => missing.has(task.uid)).map((task) => task.name ?? null)
+  return (current.scheduleData.tasks ?? []).filter((task) => missing.has(task.uid)).map((task) => task.name ?? null)
 }

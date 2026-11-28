@@ -581,7 +581,7 @@ function controlKindOf(entity: PanelEntity, column: string): PropertyControlKind
   // Trap: keep these first: notes and dates are strings.
   if (place.isColor === true) return 'color'
   if (MULTILINE_COLUMNS.includes(column)) return 'multiline'
-  // Why: PR-5 has no column shape to read since AT-35 retired, and table T-016 still takes a number.
+  // Why: PR-5 has no column shape to read since Task.actualDuration left the schema, and table T-016 still takes a number.
   if (entity === 'Task' && column === ACTUAL_LENGTH_ITEM) return 'number'
   const dateRoster: Partial<Record<ShapedEntity, readonly string[]>> = DATE_COLUMNS
   if ((dateRoster[place.shape] ?? []).includes(place.column)) return 'date'
@@ -1386,7 +1386,7 @@ function parentTaskProgressToleranceOf(settings: DocumentSettings): number {
 const WORKING_DAYS_UNIT_PART = 'workingDaysUnit'
 
 // Spec: IMPS-573, IMPS-576
-// Why: no floor here: CM-87 alone refuses a value below S-487's bound and says so, so the range lives once.
+// Why: no floor here: CM-111 alone refuses a value below S-487's bound and says so, so the range lives once.
 /** @purity pure */
 function parentTaskProgressToleranceField(workingDays: number, language: DisplayLanguage): PropertyField {
   const column = PARENT_TASK_PROGRESS_TOLERANCE_KEY.column
@@ -1416,7 +1416,7 @@ function settingsControl(
   return { key, kind, text, choices: null, min: null, max: null, widthInFontSizes }
 }
 
-// Spec: FX-5, K-141, CM-88, CM-89, FO-10
+// Spec: FX-5, K-141, CM-111, FO-10
 // Why: one line, two date entrances, written only while the span is fixed; the read-only rows leave these keys out.
 /** @purity pure */
 function fitSpanField(settings: DocumentSettings, language: DisplayLanguage): PropertyField {
@@ -1454,7 +1454,7 @@ function checkValueOf(settings: DocumentSettings, column: CheckColumn): boolean 
   return settings[column] ?? settingDefaultOf<boolean>(column)
 }
 
-// Spec: FX-4, WF-1, K-142, K-143, CM-90, CM-91, FO-13, K-146, FO-5, FO-9
+// Spec: FX-4, WF-1, K-142, K-143, CM-111, FO-13, K-146, FO-5, FO-9
 /** @purity pure */
 function checkField(settings: DocumentSettings, column: CheckColumn, language: DisplayLanguage): PropertyField {
   const text = String(checkValueOf(settings, column))
@@ -1513,7 +1513,7 @@ function shownSpanField(settings: DocumentSettings, readings: ScreenViewReadings
   }
 }
 
-// Spec: WF-2, K-71, CM-67, S-79, IMPS-1797, IMPS-1798, FO-6
+// Spec: WF-2, K-71, CM-111, S-79, IMPS-1797, IMPS-1798, FO-6
 /** @purity pure */
 function taskGroupPanelWidthField(settings: DocumentSettings, language: DisplayLanguage): PropertyField {
   const column = 'taskGroupPanelWidthPx'
@@ -1555,7 +1555,7 @@ const STATUS_DATE_KEY = { holder: 'project', column: 'statusDate' } as const
 
 const STATUS_DATE_ENTRY: IconId = 'IC-44'
 
-// Spec: FR-046, IC-44, CM-3, CM-4, TX-3, IMPS-533, IMPS-534, IMPS-536, FO-8
+// Spec: FR-046, IC-44, CM-104, TX-3, IMPS-533, IMPS-534, IMPS-536, FO-8
 // Why: named by IC-44's own words (FR-046), so the field and the palette entry say the same thing.
 // With time of day shown it is a date-and-time entry like a Task's (TX-3), read on the finish side (WT-4).
 /** @purity pure */
@@ -1790,7 +1790,7 @@ function baseTimeZoneField(
   }
 }
 
-// Spec: FO-15, FR-156, K-145, CM-96, S-575, IMPS-735
+// Spec: FO-15, FR-156, K-145, CM-111, S-575, IMPS-735
 /** @purity pure */
 function displayTimeZonesFields(settings: DocumentSettings, language: DisplayLanguage): readonly PropertyField[] {
   const column = DISPLAY_TIME_ZONES_KEY.column

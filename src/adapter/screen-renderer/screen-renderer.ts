@@ -827,7 +827,7 @@ interface TableWindowSource {
   readonly canvas: ScreenRect
 }
 
-// Spec: RW-1, RW-5, S-451, S-564
+// Spec: RW-1, RW-5, S-451, S-636
 /** @purity pure */
 function delayDiagnosticsReportOf(session: ScreenSession, readings: ScreenViewReadings, source: TableWindowSource): DelayDiagnosticsReportView | null {
   const held = readings.delayDiagnosticsReport ?? null
@@ -848,7 +848,7 @@ function resourceListOf(session: ScreenSession, readings: ScreenViewReadings, so
   return resourceListFromWindow(session, readings.resourceList ?? null, view, source.schedule, readings.selectedResourceUids, layout)
 }
 
-// Spec: TV-1, TV-8, TV-11, TV-12, S-560, S-564, S-568
+// Spec: TV-1, TV-8, TV-11, TV-12, S-635, S-636, S-637
 /** @purity pure */
 function scheduleFilterBarIn(source: TableWindowSource, readings: ScreenViewReadings, language: DisplayLanguage): ScheduleFilterBarView | null {
   const schedule = source.schedule

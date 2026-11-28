@@ -172,7 +172,7 @@ function durationOfMinutes(minutes: number): string {
 }
 
 // Spec: MR-3, RS-60
-// Why: a name the schema lets repeat is no duplicate; only a second copy of a single leaf is dropped.
+// Why: a name the schema lets repeat is no duplicate; only a second occurrence of a single leaf is dropped.
 /** @purity pure */
 function duplicateLeafCount(root: XmlElement): number {
   let count = 0
@@ -1165,7 +1165,6 @@ function isGrsSourced(scheduleData: ScheduleData): boolean {
   return (scheduleData.sourceFormat ?? 'grs') === 'grs'
 }
 
-/** @purity pure */
 /** @purity pure */
 function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElement {
   const fade = writtenFadeValues(task, writing.frames)

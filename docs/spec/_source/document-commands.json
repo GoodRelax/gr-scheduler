@@ -48,10 +48,12 @@
     "形（`DependencyLag` など）を運ぶ値は、その形の欄を下に字下げして並べる。"
    ],
    [
-    "⭐ **`edit…` の命令（`editProject` ほか 9 つ）は 1 つの物のプロパティを書く** —— `set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（`JDG-3267`・`JDG-3268`・`JDG-3309`）。",
+    "⭐ **`edit…` の命令（`editProject` ほか 9 つ）は 1 つの物のプロパティを書く** —— `set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す。",
     "`set` と `clear` の項目は、編集する物の中の JSON Pointer（例 `/grs/startSlopeCalendarDays`）で、GRS JSON の β のキーと入れ子に従う（`grs-document.schema.json`）。",
-    "`set` か `clear` の少なくとも 1 つを持ち、同じプロパティを両方に書けば断る。どちらにも無いプロパティは触らない。",
-    "命令の判別子は `type` である（`JDG-3773`）。値が無いことはプロパティを書かないことで言い、`null` は使わない（`JDG-3309`）。"
+    "`set` か `clear` の少なくとも 1 つを持ち、同じプロパティを両方に書けば断る。",
+    "どちらにも無いプロパティは触らない。",
+    "命令の判別子は `type` である。",
+    "値が無いことはプロパティを書かないことで言い、`null` は使わない。"
    ]
   ]
  },
@@ -354,7 +356,9 @@
    "carries": {
     "ja": [
      "文書の基本情報（文書名・名・件名・分類・会社・管理者・作成者・版・開始日・基準日）を直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。",
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。",
      "基準日を消すと基準日線を描かない。"
     ],
     "en": [
@@ -633,8 +637,11 @@
    "carries": {
     "ja": [
      "タスクの名・備考・予定の日時・期限・傾斜・親・リンクを直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。",
-     "⭐ タスクグループには何も写さない。`start`・`finish` を動かすと `percentComplete` と持ち回りの値を作り直す。"
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。",
+     "⭐ タスクグループには何も写さない。",
+     "`start`・`finish` を動かすと `percentComplete` と持ち回りの値を作り直す。"
     ],
     "en": [
      "Edits the task `taskUid`: its name, notes, planned start and finish, deadline, start and finish slopes, parent task and hyperlink.",
@@ -717,7 +724,7 @@
    ],
    "carries": {
     "ja": [
-     "進捗の状態と、その状態が値を持つ実績の列を置く（表 T-019 の 1 行）。",
+     "進捗の状態と、その状態が値を持つ実績の列を置く（表 T-019 の行のどれか 1 つ）。",
      "状態が値を持たない列は消す。"
     ],
     "en": [
@@ -802,7 +809,7 @@
      "type": "RememberedActual",
      "optional": true,
      "meaning": {
-      "ja": "外して覚えた実績（`ScreenState` が渡す。覚えた実績が無ければ省く）"
+      "ja": "外して覚えた実績（`ScreenState` が渡し、覚えた実績が無ければ省く）"
      }
     },
     {
@@ -888,7 +895,9 @@
    "carries": {
     "ja": [
      "タスクの形・塗り・線を直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。",
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。",
      "`taskShape` はマイルストーンでないタスクだけ、`milestoneShape` はマイルストーンだけが持つ。"
     ],
     "en": [
@@ -941,7 +950,7 @@
      "column": "AT-153",
      "optional": true,
      "meaning": {
-      "ja": "省けば `automatic`（`JDG-3684`）"
+      "ja": "省けば `automatic`"
      }
     }
    ],
@@ -1022,7 +1031,7 @@
      "column": "AT-153",
      "optional": true,
      "meaning": {
-      "ja": "写しの根の値（省けば `automatic`、`JDG-3684`）"
+      "ja": "写しの根の値（省けば `automatic`）"
      }
     }
    ],
@@ -1075,11 +1084,14 @@
    "carries": {
     "ja": [
      "タスクグループの名・色・最小の高さ・編集できるグループ・リンクを直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。",
-     "名は表すタスクの名について行かない。⚠️ `allowedEditorGroupName` はまだ実装していない —— 書けば断る。"
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。",
+     "名は表すタスクの名について行かない。",
+     "⚠️ `allowedEditorGroupName` はまだ実装していない —— 書けば断る。"
     ],
     "en": [
-     "Edits the task group `taskGroupId`: its name, colour, minimum height, the group allowed to edit it, and its hyperlink.",
+     "Edits the task group `taskGroupId`: its name, color, minimum height, the group allowed to edit it, and its hyperlink.",
      "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
      "The name does not follow the name of the task it represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears it is refused."
     ]
@@ -1183,7 +1195,7 @@
    ],
    "carries": {
     "ja": [
-     "1 階層展開する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandOneLevelPressed` の升、`JDG-3672`）"
+     "1 階層展開する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandOneLevelPressed` の升）"
     ],
     "en": [
      "Does what pressing Expand One Level does: the child task groups of `pressedTarget` are shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.",
@@ -1229,7 +1241,7 @@
    ],
    "carries": {
     "ja": [
-     "配下を展開する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandBelowPressed` の升、`JDG-3672`）"
+     "配下を展開する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandBelowPressed` の升）"
     ],
     "en": [
      "Does what pressing Expand Below does: every task group below `pressedTarget` is shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.",
@@ -1275,7 +1287,7 @@
    ],
    "carries": {
     "ja": [
-     "配下を折りたたむ操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `collapseBelowPressed` の升、`JDG-3672`）"
+     "配下を折りたたむ操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `collapseBelowPressed` の升）"
     ],
     "en": [
      "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps its show mode.",
@@ -1321,7 +1333,7 @@
    ],
    "carries": {
     "ja": [
-     "親に格納する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `retractIntoParentPressed` の升、`JDG-3672`）",
+     "親に格納する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `retractIntoParentPressed` の升）",
      "根には親が無いので、根を押した物にする命令は断る"
     ],
     "en": [
@@ -1354,7 +1366,7 @@
    "carries": {
     "ja": [
      "`hidden` を除くすべてのタスクグループの表示の方法を `automatic` にする",
-     "全体表示（`CM-102`）の部品であり、`Agent API` の `applyCommands` は単独では受けない（`JDG-3691`）"
+     "全体表示（`CM-102`）の一部であり、`Agent API` の `applyCommands` は単独では受けない"
     ],
     "en": [
      "Sets the show mode of every task group to `automatic`, except task groups whose show mode is `hidden`.",
@@ -1395,7 +1407,7 @@
      "column": "AT-153",
      "optional": true,
      "meaning": {
-      "ja": "省けば今の値を保つ（`JDG-3684`）"
+      "ja": "省けば今の値を保つ"
      }
     }
    ],
@@ -1701,7 +1713,9 @@
    "carries": {
     "ja": [
      "担当の名を直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。"
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。"
     ],
     "en": [
      "Edits the resource `resourceUid`: its name.",
@@ -1918,7 +1932,9 @@
    "carries": {
     "ja": [
      "コメントボックスの本文・線先・本体の位置・塗り・線・字・リンクを直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。"
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。"
     ],
     "en": [
      "Edits the comment box `commentBoxId`: its text, leader target, body offset, fill, stroke, font and hyperlink.",
@@ -2054,7 +2070,9 @@
    "carries": {
     "ja": [
      "ハイライトボックスの日・タスクグループ・塗り・線を直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。"
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。"
     ],
     "en": [
      "Edits the highlight box `highlightBoxId`: its days, task groups, fill and stroke.",
@@ -2139,7 +2157,9 @@
    "carries": {
     "ja": [
      "文書の見せ方（表示倍率・字の大きさ・色・時差・ズーム・全体表示の期間・表示位置・描く要素・遅延診断の設定ほか）を直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。",
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。",
      "ピン止めは `pinTaskGroup` ／ `unpinTaskGroup`、表の見え方は `editTableWindow` が書く。"
     ],
     "en": [
@@ -2199,7 +2219,9 @@
    "carries": {
     "ja": [
      "表 1 つの見え方（日程抽出の入切・チェックを入れた行・列のフィルタ・並べ替え）を直す。",
-     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。両方に書いたプロパティは断る。どちらにも無いプロパティは触らない。",
+     "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
+     "両方に書いたプロパティは断る。",
+     "どちらにも無いプロパティは触らない。",
      "`checkedTaskUids` は検索ウィンドウと遅延診断レポートのウィンドウ、`checkedResourceUids`・`isUnassignedChecked` は担当リストのウィンドウだけが持つ。"
     ],
     "en": [
@@ -2283,7 +2305,7 @@
     "ja": [
      "画面の全体表示（`01-04-requirements.md` の `FR-055`）の倍率と表示位置を、ページが自分の画面の大きさで数えて置く（CR-806）",
      "数えるのは束の前に描いた画面である",
-     "全体表示のボタンと同じく、タスクグループの表示の方法も戻す —— `shown` と `hiddenUntilZoomIn` を `automatic` にし、`hidden` は残す（`JDG-3691`）",
+     "全体表示のボタンと同じく、タスクグループの表示の方法も戻す —— `shown` と `hiddenUntilZoomIn` を `automatic` にし、`hidden` は残す",
      "画面をまだ描いていないページと、画面を持たない呼び手は断る"
     ],
     "en": [

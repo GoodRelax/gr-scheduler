@@ -1221,7 +1221,7 @@
   },
   "editTaskGroup": {
    "type": "object",
-   "description": "Edits the task group `taskGroupId`: its name, colour, minimum height, the group allowed to edit it, and its hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nThe name does not follow the name of the task it represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears it is refused.",
+   "description": "Edits the task group `taskGroupId`: its name, color, minimum height, the group allowed to edit it, and its hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nThe name does not follow the name of the task it represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears it is refused.",
    "properties": {
     "type": {
      "const": "editTaskGroup"

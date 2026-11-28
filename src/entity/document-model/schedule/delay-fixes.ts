@@ -991,7 +991,7 @@ function linkActualDrafts(_context: FixContext, finding: DelayFinding): readonly
   return [draftOf({ other: predecessorUid, openField: field(finding.uid, column), related })]
 }
 
-// Spec: FA-20, VS-5, CM-3
+// Spec: FA-20, VS-5, CM-104
 /** @purity pure */
 function statusDateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
@@ -1065,7 +1065,7 @@ function orphansOfTaskGroup(context: FixContext, taskGroupId: string): readonly 
     .filter((task) => task.grs.taskGroupId === taskGroupId && task.parentTaskUid === undefined)
 }
 
-// Spec: FA-25, VO-4, CM-6, CM-18
+// Spec: FA-25, VO-4, CM-6, CM-105
 // Why: one row for each task group: only its task with the smallest uid offers it; the others keep their by-hand row.
 // Trap: the bare task group above is read from the finding, never the settled schedule, where a sibling's new parent hides it.
 /** @purity pure */

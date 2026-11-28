@@ -149,7 +149,17 @@ FILE_NAME_KEY                        書き出しのメンバが保存に受け�
 OVERWRITE_KEY                        上書きを許す MCP だけの鍵（`AM-11`〜`AM-15` の `overwrite`、`AG-12` の ⑨。同じ生成器。`CR-796`）
 SAVED_EXTENSION_OF                   書き出しのメンバごとに保存の名が終わる拡張子（`AM-11`〜`AM-15` の「何を担うか」の欄。同じ生成器。`CR-796`）
 COMMAND_KINDS_BY_UNION               命令の型ごとの命令の名（表 T-108 の行を型ごとに。`_source/document-commands.json` から `tools/generate_document_commands.py` が `edit-document.ts` に刷り、振り分けが読む。`CR-766`）
-PROJECT_PROFILE_FIELD_NAMES          基本情報を直す命令が運べる欄の名（表 T-108 の `ProjectProfileFields`。同じ生成器が `edit-project.ts` に刷る。`CR-766`）
+EDIT_TASK_CLEARS                     直す命令ごとに、消せる欄の指し先の並び（表 T-108 の消せる欄。同じ生成器が命令の型の隣に刷り、並びにない欄を消す命令を断るのに読む。`CR-851`）
+EDIT_TASK_STYLE_CLEARS               同じ（その命令の消せる欄）
+EDIT_TASK_GROUP_CLEARS               同じ（その命令の消せる欄）
+EDIT_HIGHLIGHT_BOX_CLEARS            同じ（その命令の消せる欄）
+EDIT_COMMENT_BOX_CLEARS              同じ（その命令の消せる欄）
+EDIT_RESOURCE_CLEARS                 同じ（その命令の消せる欄）
+EDIT_PROJECT_CLEARS                  同じ（その命令の消せる欄）
+EDIT_DOCUMENT_SETTINGS_CLEARS        同じ（その命令の消せる欄）
+EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS 同じ（その命令の消せる欄）
+EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS 同じ（その命令の消せる欄）
+EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS 同じ（その命令の消せる欄）
 LENGTH_LETTERS                       長さを綴る字（`TX-10`。表 T-108 の `TypedLag.lagUnit` の値。同じ生成器が `properties-panel.ts` に刷る —— `name-label.ts` には同じ値を型 `LengthLetter` として刷る。`CR-766`）
 SHAPE_OF_COMMAND_KIND                命令の種類ごとの形（表 T-108 の行ごとに、要る値・持てない値・値の型。同じ生成器が `grs-json-schema.ts` に刷り、`commandShapeFaults` が読む。`DFC-2856`）
 ROOT_KEYS                            文書の根の鍵の並び（`grs-document.schema.json` の根の `properties`。`DR-1`・`DR-4`、`CR-768`）

@@ -136,6 +136,7 @@ export type {
   PointerPhase,
   WheelInput,
 } from './input-source'
+import { FONT_SIZE_PRESETS } from './field-commit'
 export { commandFromFieldCommit } from './field-commit'
 export { diagnosisRowAskedOf, markerOperatedTaskUidOf, screenEventFromFieldCommit, screenEventFromInput } from './screen-state-input'
 export { selectionFromInput } from './selection-input'
@@ -888,12 +889,10 @@ export function guideCursorModeOfEntry(entry: string): PressedGuideCursor | null
 
 type FontSizeStep = NonNullable<DocumentSettings['fontSizePreset']>
 
-const FONT_SIZE_STEPS: readonly FontSizeStep[] = ['small', 'medium', 'large']
-
 /** @purity pure */
 function nextFontSizeStep(current: FontSizeStep): FontSizeStep {
-  const at = FONT_SIZE_STEPS.indexOf(current)
-  return FONT_SIZE_STEPS[(at + 1) % FONT_SIZE_STEPS.length] as FontSizeStep
+  const at = FONT_SIZE_PRESETS.indexOf(current)
+  return FONT_SIZE_PRESETS[(at + 1) % FONT_SIZE_PRESETS.length] as FontSizeStep
 }
 
 export type Armed = ArmModeArmedState

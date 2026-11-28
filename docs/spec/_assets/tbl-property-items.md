@@ -36,7 +36,7 @@
 | PR-16 | `assignee` | 選択 | `Task` | `both` | 編集できる。<br>入口と選び方は `FR-008` の表 T-225 が持つ。<br> ⚠️ **`Task` の列ではない** —— 実体は `Assignment` であり、表示する名は割当から導出する | `Assignment/ResourceUID`（`mspdi_pj12.xsd:3207`・`xsd:integer`）。<br>名は `Resource/Name` |
 | PR-3 | `start` | 日時 | `Task` | `task` | **予定**の開始日 | `Task/Start` |
 | PR-47 | `finish` | 日時 | `Task` | `task` | **予定**の終了日。<br>⭐ 開始日と別の行にする —— 1 行に 2 つの日付を並べると、名が 2 つの値を兼ね、狭いパネルで折り返す | `Task/Finish` |
-| PR-35 | `start` / `finish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの**予定**の日。<br>1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-11`） —— MSPDI のマイルストーンは開始と終了が同じ日である。<br>空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ | `Task/Start` `Task/Finish`（同じ日） |
+| PR-35 | `start` / `finish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの**予定**の日。<br>1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`） —— MSPDI のマイルストーンは開始と終了が同じ日である。<br>空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ | `Task/Start` `Task/Finish`（同じ日） |
 | PR-4 | `actualStart` | 日時 | `Task` | `task` |  | `Task/ActualStart` |
 | PR-6 | `actualFinish` | 日時 | `Task` | `task` | 完了したときだけ入る | `Task/ActualFinish` |
 | PR-36 | `actualStart` / `actualFinish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの実績の日。<br>1 つの入力で `actualStart` と `actualFinish` へ同じ日を書き、表 T-019 の `PA-5`（完了）に置く。<br>空にしたときは両方を空にして `PA-1`（未着手）に置く（どちらも 表 T-108 の `CM-13`） | `Task/ActualStart` `Task/ActualFinish`（同じ日） |
@@ -68,7 +68,7 @@
 | PR-46 | `textColor` | 色 | `CommentBox` | — | 本文の字の色。<br>`null` ＝ `FR-019` が名指す文字の色（`_assets/tbl-settings.md` の 表 T-236 の `S-147`）。<br>並びは `FR-006` の見た目の行の順 | 無い（`GRS JSON` のみ） |
 | PR-49 | `id` | 命令 | `HighlightBox` | — | [最前面に配置] —— 押すと、そのハイライトボックスをハイライトボックスの並びの最後へ移し（`CM-101`）、ほかのハイライトボックスより前に描く（表 T-020 の `ZO-8`・`ZO-14`）。<br>列は書き換えない | 無い（`GRS JSON` のみ） |
 | PR-23 | `strokeWidthPx` | 数値 | `HighlightBox` | — | 枠の線の太さ（px）。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-369` | 無い（`GRS JSON` のみ） |
-| PR-22 | `strokeColor` | 色 | `HighlightBox` | — | ハイライトボックスの枠の色（`CM-55`）。<br>`null` ＝ 注記の色 `S-312`（テーマ色に従わない —— 色の欄の語は既定の色）。<br>透明（線なし）も取るが、塗りと同時には取らない（`FR-019`、表 T-017b の `CV-9`） | 無い（`GRS JSON` のみ） |
+| PR-22 | `strokeColor` | 色 | `HighlightBox` | — | ハイライトボックスの枠の色（`CM-110`）。<br>`null` ＝ 注記の色 `S-312`（テーマ色に従わない —— 色の欄の語は既定の色）。<br>透明（線なし）も取るが、塗りと同時には取らない（`FR-019`、表 T-017b の `CV-9`） | 無い（`GRS JSON` のみ） |
 | PR-25 | `fillColor` | 色 | `HighlightBox` | — | 塗りの色。<br>`null` ＝ テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）。<br>置くときは同書の `S-370`（透明 ＝ 塗らない）をコピーする。<br>規則は `FR-019` | 無い（`GRS JSON` のみ） |
 | PR-24 | `fillOpacityPercent` | 数値 | `HighlightBox` | — | 塗りの不透明度。<br>100 は不透明、0 は透明。<br>既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371` | 無い（`GRS JSON` のみ） |
 | PR-41 | `linkType` | 文字（読み取り専用） | `Dependency` | — | **読み取り専用。<br>** 依存の種別（`_assets/fig-erd-detail.md` の `AT-46`）。<br>`FR-009` の 表 T-018 の `名` の欄の略号で示し、保存した数を出さない。<br>種別を変える命令は無い（表 T-108 の `CM-36` 〜 `CM-38`） | `PredecessorLink/Type` |

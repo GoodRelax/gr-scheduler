@@ -569,7 +569,7 @@ function summaryLineOf(summary: readonly DelayReportLine[], language: DisplayLan
   return `${date ?? ''}${word('afterStatusDate')}${rest.join(word('between'))}`
 }
 
-// Spec: FR-134, FR-155, T-346, RW-2, RW-11, S-564, IMPS-643
+// Spec: FR-134, FR-155, T-346, RW-2, RW-11, S-636, IMPS-643
 /** @purity pure */
 export function delayDiagnosticsReportFromWindow(
   session: ScreenSession,
@@ -595,7 +595,7 @@ export function delayDiagnosticsReportFromWindow(
   return { ...diagnosis, ...table, summary: [], glyphAt: null, showAt, showHeading, entryRefusals: [], rowRevealed: null, ...fixView }
 }
 
-// Spec: FR-134, T-346, RW-2, RW-3, RW-4, RW-9, S-564, IMPS-626, IMPS-627, IMPS-628
+// Spec: FR-134, T-346, RW-2, RW-3, RW-4, RW-9, S-636, IMPS-626, IMPS-627, IMPS-628
 /** @purity pure */
 function diagnosisReportViewOf(
   session: ScreenSession,
@@ -667,7 +667,7 @@ export function delayReportColumnHeadings(): readonly SearchColumnHeading[] {
   return columnHeadingsOf(DELAY_REPORT_COLUMNS, COLUMN_WORDS, (column) => REPORT_TABLE.dates[column] !== undefined)
 }
 
-// Spec: AM-28, AV-19, AV-20, DT-8, RW-3, SV-7, SV-8, S-565, S-566, S-567
+// Spec: AM-28, AV-19, AV-20, DT-8, RW-3, SV-7, SV-8, S-636, T-372
 // Why: no window state is read, so the word is the caller's; isAsShown false drops the column filters and the sort.
 /** @purity pure */
 export function delayReportTableRows(

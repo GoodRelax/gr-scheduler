@@ -58,7 +58,7 @@ export interface EditCommentBoxSet {
   readonly hyperlink?: NonNullable<CommentBox['hyperlink']>
 }
 export type EditCommentBoxClear = '/text' | '/style/stroke' | '/hyperlinkAddress' | '/hyperlink'
-export const EDIT_COMMENT_BOX_CLEARS: readonly EditCommentBoxClear[] = [
+const EDIT_COMMENT_BOX_CLEARS: readonly EditCommentBoxClear[] = [
   '/text',
   '/style/stroke',
   '/hyperlinkAddress',
@@ -77,7 +77,7 @@ export interface EditHighlightBoxSet {
   }
 }
 export type EditHighlightBoxClear = '/style/stroke'
-export const EDIT_HIGHLIGHT_BOX_CLEARS: readonly EditHighlightBoxClear[] = ['/style/stroke']
+const EDIT_HIGHLIGHT_BOX_CLEARS: readonly EditHighlightBoxClear[] = ['/style/stroke']
 
 // Spec: T-108
 export type AnnotationCommand =
@@ -229,7 +229,9 @@ const SNAP_POINTS: Readonly<Record<SnapPoint, true>> = {
 
 const SNAP_PARTS: Readonly<Record<SnapPart, true>> = { planBar: true, actualBar: true, milestoneMark: true }
 
-const LEADER_KEYS: Readonly<Record<LeaderTarget['type'], Readonly<Record<string, true>>>> = {
+type LeaderKind = LeaderTarget['type']
+
+const LEADER_KEYS: Readonly<Record<LeaderKind, Readonly<Record<string, true>>>> = {
   freePoint: { type: true, dateTime: true, taskGroupId: true, taskGroupTopOffsetPercent: true },
   task: { type: true, taskUid: true, snapPart: true, snapPoint: true },
   highlightBox: { type: true, highlightBoxId: true, snapPoint: true },
@@ -286,8 +288,6 @@ function isOffset(value: unknown): boolean {
   return [fieldOf(value, 'dx'), fieldOf(value, 'dy')].every((one) => typeof one === 'number' && Number.isFinite(one))
 }
 
-// Spec: CM-46, CM-109, IMPS-836, FR-097, IMPS-1025, IMPS-852
-// Why: the rules judge the row after the write, and only the leaves the command wrote.
 const COMMENT_BOX_RULES: Readonly<Partial<Record<string, BoxRule<CommentBox>>>> = {
   '/text': (box, { command }) => (box.text === '' ? [reject(command, 'AT-112', 'the text may not be empty; clear it instead')] : []),
   '/leaderTarget': (box, context) => leaderTargetRefusals(box.leaderTarget, context),
@@ -311,6 +311,13 @@ const HIGHLIGHT_BOX_RULES: Readonly<Partial<Record<string, BoxRule<HighlightBox>
 /** @purity pure */
 function ruleRefusals<B>(rules: Readonly<Partial<Record<string, BoxRule<B>>>>, box: B, pointers: readonly string[], context: RuleContext): readonly Refusal[] {
   return pointers.flatMap((pointer) => rules[pointer]?.(box, context) ?? [])
+}
+
+// Spec: CM-46, CM-109, IMPS-836, FR-097, IMPS-1025, IMPS-852
+// Why: the rules judge the row after the write, and only the leaves the command wrote.
+/** @purity pure */
+function commentBoxRefusals(box: CommentBox, pointers: readonly string[], context: RuleContext): readonly Refusal[] {
+  return ruleRefusals(COMMENT_BOX_RULES, box, pointers, context)
 }
 
 /** @purity pure */
@@ -347,7 +354,7 @@ const COMMENT_BOXES: BoxKind<CommentBox> = {
   noun: 'comment box',
   groups: COMMENT_BOX_GROUPS,
   clears: EDIT_COMMENT_BOX_CLEARS,
-  refusalsOf: (box, pointers, context) => ruleRefusals(COMMENT_BOX_RULES, box, pointers, context),
+  refusalsOf: commentBoxRefusals,
 }
 
 const HIGHLIGHT_BOXES: BoxKind<HighlightBox> = {

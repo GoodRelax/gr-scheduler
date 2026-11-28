@@ -228,13 +228,13 @@
    "to": "docs/spec/_source/erd.json",
    "family": "AT",
    "fields": {
-    "column": 38,
+    "column": 42,
     "key": 35
    },
    "prefixes": [
     "AT"
    ],
-   "count": 73
+   "count": 77
   },
   {
    "from": "docs/spec/_source/fig-mcp-relay.json",
@@ -1040,7 +1040,7 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 10
+   "count": 13
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1055,7 +1055,7 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 58
+   "count": 61
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -1110,7 +1110,7 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 10
+   "count": 12
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1150,7 +1150,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 24
+   "count": 31
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1175,7 +1175,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 103
+   "count": 109
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1260,12 +1260,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 11
+   "count": 10
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1371,80 +1371,10 @@
    "count": 2
   },
   {
-   "from": "docs/spec/_source/document-commands.json",
-   "field": "column",
-   "token": "AT-100",
-   "status": "wrong-entity",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/document-commands.json",
-   "field": "column",
-   "token": "AT-101",
-   "status": "wrong-entity",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/document-commands.json",
-   "field": "column",
-   "token": "AT-157",
-   "status": "wrong-entity",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/document-commands.json",
-   "field": "column",
-   "token": "AT-45",
-   "status": "wrong-entity",
-   "count": 1
-  },
-  {
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
    "token": "ScheduleDocument.schemaVersion",
    "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/icons.json",
-   "field": "ja",
-   "token": "CM-56",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/icons.json",
-   "field": "ja",
-   "token": "CM-62",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/icons.json",
-   "field": "ja",
-   "token": "CM-64",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/icons.json",
-   "field": "ja",
-   "token": "S-560",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/icons.json",
-   "field": "ja",
-   "token": "S-564",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/icons.json",
-   "field": "ja",
-   "token": "S-568",
-   "status": "retired",
    "count": 1
   },
   {
@@ -1658,20 +1588,6 @@
    "count": 1
   },
   {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "ja",
-   "token": "CM-11",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/property-items.json",
-   "field": "ja",
-   "token": "CM-55",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
    "from": "docs/spec/_source/published-entries.json",
    "field": "ja",
    "token": "AT-160",
@@ -1682,90 +1598,6 @@
    "from": "docs/spec/_source/published-entries.json",
    "field": "ja",
    "token": "AT-72",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "CM-11",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "CM-3",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "CM-50",
-   "status": "unresolved",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "CM-92",
-   "status": "unresolved",
-   "count": 2
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "CM-95",
-   "status": "unresolved",
-   "count": 2
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "S-560",
-   "status": "retired",
-   "count": 2
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "S-561",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "S-564",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "S-565",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "S-568",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "S-570",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/published-entries.json",
-   "field": "ja",
-   "token": "S-572",
    "status": "retired",
    "count": 1
   },
@@ -1795,20 +1627,6 @@
    "field": "ja",
    "token": "AT-149",
    "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/settings.json",
-   "field": "ja",
-   "token": "AT-156",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/settings.json",
-   "field": "ja",
-   "token": "CM-51",
-   "status": "unresolved",
    "count": 1
   },
   {
@@ -1844,28 +1662,21 @@
    "field": "ja",
    "token": "S-562",
    "status": "retired",
-   "count": 4
+   "count": 3
   },
   {
    "from": "docs/spec/_source/settings.json",
    "field": "ja",
    "token": "S-563",
    "status": "retired",
-   "count": 3
-  },
-  {
-   "from": "docs/spec/_source/settings.json",
-   "field": "ja",
-   "token": "S-564",
-   "status": "retired",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/spec/_source/settings.json",
    "field": "ja",
    "token": "S-568",
    "status": "retired",
-   "count": 2
+   "count": 1
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1893,7 +1704,7 @@
    "field": "ja",
    "token": "S-572",
    "status": "retired",
-   "count": 2
+   "count": 1
   }
  ],
  "definedRows": {

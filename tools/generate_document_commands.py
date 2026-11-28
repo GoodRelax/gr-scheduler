@@ -413,13 +413,18 @@ def edit_type_lines(stem, row, obj, columns, schema):
     return out + ['export type %sClear =' % stem] + ['  | %s' % literal(one) for one in clear] + clear_list_lines(stem, clear) + ['']
 
 
+# The clear lists another file of src/ imports; every other one is a plain `const` (JDG-139).
+CLEARS_READ_ELSEWHERE = frozenset(['EDIT_TASK_STYLE_CLEARS', 'EDIT_TASK_GROUP_CLEARS'])
+
+
 def clear_list_lines(stem, clear):
     """`<STEM>_CLEARS`: the clear pointers of one edit command as a value, for the refusal of any other.
 
     @purity pure
     """
     name = '%s_CLEARS' % re.sub(r'(?<!^)(?=[A-Z])', '_', stem).upper()
-    head = 'export const %s: readonly %sClear[] = ' % (name, stem)
+    keyword = 'export const' if name in CLEARS_READ_ELSEWHERE else 'const'
+    head = '%s %s: readonly %sClear[] = ' % (keyword, name, stem)
     shown = head + '[%s]' % ', '.join(literal(one) for one in clear)
     if len(shown) <= LINE_WIDTH:
         return [shown]

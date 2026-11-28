@@ -424,4 +424,29 @@ RETIRED = {'FR-050', 'T-030',
            'AT-130', 'AT-145', 'AT-147', 'AT-149', 'AT-156', 'AT-160',
            'ET-5', 'RL-6', 'RL-21',
            'S-560', 'S-561', 'S-562', 'S-563', 'S-564', 'S-565', 'S-566',
-           'S-567', 'S-568', 'S-569', 'S-570', 'S-571', 'S-572'}
+           'S-567', 'S-568', 'S-569', 'S-570', 'S-571', 'S-572',
+           # CR-851 again (JDG-3267 / JDG-3268: the commands that each wrote
+           # one field of one entity fold into one edit command per entity,
+           # with set / clear lists; studies/76-grs-json-beta-shape/
+           # commands-map.tsv holds the row by row map; themeHue and the tolerance
+           # moved to documentSettings). Table T-108 lost: CM-1..CM-4 (into CM-104
+           # editProject), CM-9..CM-12,
+           # CM-16 .. CM-18 (into CM-105 editTask), CM-20..CM-24 (into CM-106
+           # editTaskStyle), CM-29..CM-32 and CM-76 (into CM-107
+           # editTaskGroup), CM-41 (into CM-108 editResource), CM-48, CM-50,
+           # CM-51, CM-80..CM-84 and CM-103 (into CM-109 editCommentBox),
+           # CM-54, CM-55 and CM-77..CM-79 (into CM-110 editHighlightBox),
+           # CM-5, CM-56, CM-58, CM-62, CM-64..CM-67, CM-71, CM-74, CM-86, CM-87,
+           # CM-88..CM-91 and CM-95..CM-97 (into CM-111 editDocumentSettings)
+           # and CM-92 setTableView (into CM-112 editTableWindow). CM-49
+           # setCommentBoxLeaderShapeKind left with no successor: the leader
+           # shape column left (AT-111, RN-056, JDG-3301). The changelog,
+           # tests/ and the CR-851 records name them, so the seats stay burned.
+           'CM-1', 'CM-2', 'CM-3', 'CM-4', 'CM-5', 'CM-9', 'CM-10', 'CM-11',
+           'CM-12', 'CM-16', 'CM-17', 'CM-18', 'CM-20', 'CM-21', 'CM-22',
+           'CM-23', 'CM-24', 'CM-29', 'CM-30', 'CM-31', 'CM-32', 'CM-41',
+           'CM-48', 'CM-49', 'CM-50', 'CM-51', 'CM-54', 'CM-55', 'CM-56',
+           'CM-58', 'CM-62', 'CM-64', 'CM-65', 'CM-66', 'CM-67', 'CM-71',
+           'CM-74', 'CM-76', 'CM-77', 'CM-78', 'CM-79', 'CM-80', 'CM-81',
+           'CM-82', 'CM-83', 'CM-84', 'CM-86', 'CM-87', 'CM-88', 'CM-89',
+           'CM-90', 'CM-91', 'CM-92', 'CM-95', 'CM-96', 'CM-97', 'CM-103'}

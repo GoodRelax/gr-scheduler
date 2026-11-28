@@ -78,8 +78,8 @@ export interface ZoneClock {
   utcOf(wallMinute: number): number
 }
 
-// Spec: FR-156, RS-25, CM-94, CM-95, CM-96, IMPS-736
-// Why: a read (FR-156, RS-25) and an edit (CM-94..CM-96) refuse a value outside T-376; the fallback only keeps an
+// Spec: FR-156, RS-25, CM-94, CM-111, IMPS-736
+// Why: a read (FR-156, RS-25) and an edit (CM-94, CM-111) refuse a value outside T-376; the fallback only keeps an
 // unchecked screen draft from reading a clock of no offset at all.
 /** @purity pure */
 export function zoneClockOf(key: string): ZoneClock {

@@ -167,7 +167,7 @@ function commandItemFor(
   }
 }
 
-// Spec: TV-12, EN-8, IC-117, IC-107, S-560, S-564
+// Spec: TV-12, EN-8, IC-117, IC-107, S-635, S-636, T-372
 /** @purity pure */
 function scheduleFilterMarkOf(icon: IconId, settings: DocumentSettings): Pick<CommandItem, 'isScheduleFilterApplied'> {
   const isSearchFiltered = icon === SEARCH_ENTRY && isScheduleFilterAppliedIn(settings, 'searchWindow')

@@ -333,7 +333,7 @@
    "target": "layoutEngine",
    "arrow": "dependency",
    "label": "geometry only",
-   "description": "backed by 12 component edge(s): InputCommandTranslator -> ItemHitArea; SvgRenderer -> ScheduleGeometry; SvgRenderer -> ScheduleLayout; AgentApiEndpoint -> ScheduleLayout; SvgRenderer -> ScreenRegions; InputCommandTranslator -> ScheduleLayout; InputCommandTranslator -> ScreenRegions; ScreenRenderer -> ScreenRegions; ImageExporter -> ScreenRegions; InputCommandTranslator -> ScheduleGeometry; ScreenRenderer -> ScheduleLayout; SvgRenderer -> ItemHitArea"
+   "description": "backed by 13 component edge(s): InputCommandTranslator -> ItemHitArea; SvgRenderer -> ScheduleGeometry; SvgRenderer -> ScheduleLayout; AgentApiEndpoint -> ScheduleGeometry; AgentApiEndpoint -> ScheduleLayout; SvgRenderer -> ScreenRegions; InputCommandTranslator -> ScheduleLayout; InputCommandTranslator -> ScreenRegions; ScreenRenderer -> ScreenRegions; ImageExporter -> ScreenRegions; InputCommandTranslator -> ScheduleGeometry; ScreenRenderer -> ScheduleLayout; SvgRenderer -> ItemHitArea"
   },
   {
    "source": "adapter",
@@ -375,14 +375,14 @@
    "target": "documentModel",
    "arrow": "dependency",
    "label": "reads",
-   "description": "backed by 9 component edge(s): ScheduleLayout -> Schedule; ScheduleLayout -> DocumentSettings; ScheduleGeometry -> Schedule; ScheduleGeometry -> Selection; ScreenRegions -> DocumentSettings; ItemHitArea -> DocumentSettings; ItemHitArea -> Schedule; ItemHitArea -> Selection; ScheduleGeometry -> DocumentSettings"
+   "description": "backed by 10 component edge(s): ScheduleLayout -> Schedule; ScheduleLayout -> DocumentSettings; ScheduleGeometry -> Schedule; ScheduleGeometry -> Selection; ScreenRegions -> DocumentSettings; ScreenRegions -> Schedule; ItemHitArea -> DocumentSettings; ItemHitArea -> Schedule; ItemHitArea -> Selection; ScheduleGeometry -> DocumentSettings"
   },
   {
    "source": "usecase",
    "target": "documentModel",
    "arrow": "dependency",
    "label": "updates",
-   "description": "backed by 45 component edge(s): ApplyDocumentChange -> DocumentStamp; ApplyDocumentChange -> EditHistory; ChooseStartupDocument -> DocumentStamp; UndoEdit -> EditHistory; RedoEdit -> EditHistory; EditDocument -> Schedule; EditDocument -> DocumentSettings; ImportDocument -> Schedule; AdvanceScreenSession -> ScreenState; AdvanceScreenSession -> Selection; AdvanceScreenSession -> Schedule; AdvanceScreenSession -> DocumentSettings; ApplyDocumentChange -> Document; ApplyDocumentChange -> DocumentSettings; ApplyDocumentChange -> Schedule; ChooseStartupDocument -> Document; EditDocument -> Document; EditDocument -> ScreenState; ImportDocument -> Document; ImportDocument -> DocumentSettings; NotifyChangeWatchers -> Document; RedoEdit -> Document; UndoEdit -> Document; ValidateImportedDocument -> Document; ValidateImportedDocument -> DocumentSettings; ValidateImportedDocument -> Schedule; AnnotateSchedule -> Schedule; ArrangeTaskGroups -> Document; ArrangeTaskGroups -> Schedule; EditTaskProperties -> Document; ExchangeWithWbsMaster -> Document; ExchangeWithWbsMaster -> Schedule; FindDelays -> Schedule; LinkTasks -> Document; LinkTasks -> DocumentSettings; LinkTasks -> Schedule; LinkTasks -> Selection; MergeSchedules -> Document; PlaceTask -> Schedule; RecordActuals -> Document; RecordActuals -> Schedule; RunDelayDiagnostics -> Document; RunDelayDiagnostics -> Schedule; SaveAndShareDocument -> Document; ShowRange -> Schedule"
+   "description": "backed by 47 component edge(s): ApplyDocumentChange -> DocumentStamp; ApplyDocumentChange -> EditHistory; ChooseStartupDocument -> DocumentStamp; UndoEdit -> EditHistory; RedoEdit -> EditHistory; EditDocument -> Schedule; EditDocument -> DocumentSettings; ImportDocument -> Schedule; AdvanceScreenSession -> ScreenState; AdvanceScreenSession -> Selection; AdvanceScreenSession -> Schedule; AdvanceScreenSession -> DocumentSettings; ApplyDocumentChange -> Document; ApplyDocumentChange -> DocumentSettings; ApplyDocumentChange -> Schedule; ChooseStartupDocument -> Document; EditDocument -> Document; EditDocument -> ScreenState; ImportDocument -> Document; ImportDocument -> DocumentSettings; NotifyChangeWatchers -> DocumentStamp; NotifyChangeWatchers -> Document; RedoEdit -> Document; UndoEdit -> Document; ValidateImportedDocument -> Document; ValidateImportedDocument -> DocumentSettings; ValidateImportedDocument -> Schedule; AnnotateSchedule -> Schedule; ArrangeTaskGroups -> Document; ArrangeTaskGroups -> Schedule; EditTaskProperties -> Document; ExchangeWithWbsMaster -> Document; ExchangeWithWbsMaster -> Schedule; FindDelays -> Schedule; LinkTasks -> Document; LinkTasks -> DocumentSettings; LinkTasks -> Schedule; LinkTasks -> Selection; MergeSchedules -> Document; PlaceTask -> Schedule; RecordActuals -> DocumentSettings; RecordActuals -> Document; RecordActuals -> Schedule; RunDelayDiagnostics -> Document; RunDelayDiagnostics -> Schedule; SaveAndShareDocument -> Document; ShowRange -> Schedule"
   },
   {
    "source": "usecase",

@@ -263,7 +263,7 @@ function rowsOf(found: SearchRows, panel: SearchPanelSession, view: TableView, l
   }))
 }
 
-// Spec: SQ-10, TV-2, S-561
+// Spec: SQ-10, TV-2, S-635, T-372
 /** @purity pure */
 function shownTasksOf(view: TableView): ReadonlySet<number> {
   return new Set(shownRowKeysOf('searchWindow', view))
@@ -338,7 +338,7 @@ function taskUidSetOf(schedule: ScheduleData): ReadonlySet<number> {
   return new Set((schedule.tasks ?? []).map((task) => task.uid))
 }
 
-// Spec: FR-151, T-330, S-442, SQ-5, S-560, TX-4, IMPS-1857, IMPS-1868, IMPS-1869
+// Spec: FR-151, T-330, S-442, SQ-5, S-635, TX-4, IMPS-1857, IMPS-1868, IMPS-1869
 // Why: view is the search table's view the document holds (tableViewOf), the panel the screen-only values.
 /** @purity pure */
 export function searchPanelFromSession(
@@ -401,7 +401,7 @@ export function searchPanelWithColumnWidth(panel: SearchPanelSession, column: Se
 
 // Spec: SV-7, SV-8, T-109, SQ-5, UN-20
 // Why: every entry this answers changes the search table's view, so it answers the view after it
-// (written by the shell with setTableView, CM-92); null is an entry it does not answer.
+// (written by the shell with editTableWindow, CM-112); null is an entry it does not answer.
 /** @purity pure */
 export function searchPanelAfterFilterEntry(
   session: ScreenSession,
@@ -448,7 +448,7 @@ export function searchPanelWithFilterClosed(session: ScreenSession, panel: Searc
 }
 
 // Spec: SV-1, IC-153, UN-20
-// Why: the open filter shuts with the clear; the view after it is written with setTableView (CM-92).
+// Why: the open filter shuts with the clear; the view after it is written with editTableWindow (CM-112).
 /** @purity pure */
 export function searchPanelWithTableViewsCleared(
   panel: SearchPanelSession,

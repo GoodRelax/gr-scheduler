@@ -52,7 +52,7 @@ export function commandFromArmingEntry(entry: string, context: InputContext): Tr
   if (armed === null) return CONSUMED_ELSEWHERE
   if (context.selection.items.length === 0) return CONSUMED_ELSEWHERE
 
-  // Why: a mixed selection is not filtered; CM-20 refuses the crossing and AG-3 keeps the bundle
+  // Why: a mixed selection is not filtered; CM-106 refuses the crossing and AG-3 keeps the bundle
   // atomic, while filtering here would decide a question no row decides.
   const commands: DocumentCommand[] = []
   for (const one of context.selection.items) {
@@ -97,7 +97,7 @@ export function commandFromDependencyDrag(
 }
 
 // Spec: FR-135, PTL-5, PTL-6, PTL-7, PTL-8, PTL-9, IMPS-1400, IMPS-1417, IMPS-1419, IMPS-1420, IMPS-1424, IMPS-695
-// Why: one call holds every child's CM-18, so one refused child refuses them all and one undo step undoes them all.
+// Why: one call holds every child's CM-105 parentTaskUid, so one refused child refuses them all and one undo step undoes them all.
 /** @purity pure */
 export function commandFromParentTaskDrag(
   release: PointerInput,

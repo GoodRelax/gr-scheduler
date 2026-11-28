@@ -55,7 +55,7 @@ function withDisplayScaleShown(
   return { ...answer, displayScaleShown: { end } }
 }
 
-// Spec: FR-039, CM-74, SE-1, SE-5, IMPS-1234
+// Spec: FR-039, CM-111, SE-1, SE-5, IMPS-1234
 /** @purity pure */
 export function displayScaleStep(context: InputContext, towards: 1 | -1): TranslatedInput {
   const next = steppedDisplayScale(settingOr(settingsOf(context.document), 'displayScaleRatio'), towards)

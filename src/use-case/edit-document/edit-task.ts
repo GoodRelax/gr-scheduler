@@ -93,7 +93,7 @@ export type EditTaskClear =
   | '/hyperlink'
   | '/grs/startSlopeCalendarDays'
   | '/grs/finishSlopeCalendarDays'
-export const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
+const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/name',
   '/notes',
   '/deadline',

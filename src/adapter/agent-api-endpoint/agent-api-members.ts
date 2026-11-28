@@ -37,6 +37,7 @@ import {
   settingsOf,
   shownTasksRevealWrites,
   tableWindowEditOf,
+  TABLE_WINDOW_NAMES,
   tableWindowOf,
   commandRefusalOf,
   reasonOfInvariant,
@@ -1123,7 +1124,7 @@ function runDelayDiagnosisThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'runDelayDiagnosis', wiring.runDelayDiagnostics, 'the wiring carries no Delay Diagnosis window')
 }
 
-const CLOSABLE_TABLE_WINDOWS: readonly unknown[] = ['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow']
+const CLOSABLE_TABLE_WINDOWS: readonly unknown[] = TABLE_WINDOW_NAMES
 
 // Spec: AM-33, RW-1, IC-52
 /** @purity non-pure */

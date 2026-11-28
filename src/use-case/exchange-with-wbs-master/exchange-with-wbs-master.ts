@@ -6,7 +6,6 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { Task } from '../../entity/document-model/schedule/schedule'
-import { listsOf } from '../edit-document/edit-document'
 
 const WORK_COLUMN = 'Work'
 
@@ -47,5 +46,5 @@ export function taskUidsWithAnUnusableDate(
 // Spec: UC-010, EX-3
 /** @purity pure */
 export function holdsWorkValues(document: Document): boolean {
-  return listsOf(document.scheduleData).tasks.some((task) => task.grs.passthrough?.[WORK_COLUMN] !== undefined)
+  return (document.scheduleData.tasks ?? []).some((task) => task.grs.passthrough?.[WORK_COLUMN] !== undefined)
 }

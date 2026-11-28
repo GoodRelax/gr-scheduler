@@ -576,7 +576,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
 | `AnnotationAnchor` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationAnchor` | PI-9 | 型。 |
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
-| `baseChangeCommandOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseChangeCommandOf` | PI-9 | 選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-95`、または `CM-94` と `CM-95` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え） |
+| `baseChangeCommandOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseChangeCommandOf` | PI-9 | 選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え） |
 | `BaseChangeWay` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#BaseChangeWay` | -- | type BaseChangeWay = 'keepGlobalTime' \| 'keepLocalTime' |
 | `BaseTimeZones` | entry | interface | `src/use-case/edit-document/edit-document-settings.ts#BaseTimeZones` | -- | interface BaseTimeZones |
 | `baseTimeZonesAfterChange` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseTimeZonesAfterChange` | -- | function baseTimeZonesAfterChange(held: BaseTimeZones, chosenRegion: string, chosenWay: BaseChangeWay): BaseTimeZones |
@@ -647,7 +647,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TABLE_WINDOW_NAMES` | entry | const | `src/use-case/edit-document/edit-document-settings.ts#TABLE_WINDOW_NAMES` | -- | const TABLE_WINDOW_NAMES: readonly TableWindowName[] = (Object.keys(TABLE_WINDOW_RANKS) as TableWindowName[]).sort( |
 | `TableWindow` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#TableWindow` | -- | type TableWindow = TaskTableWindow \| ResourceTableWindow |
 | `tableWindowEditOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#tableWindowEditOf` | -- | function tableWindowEditOf(name: TableWindowName, held: TableWindow, next: TableWindow): DocumentSettingsCommand |
-| `TableWindowName` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#TableWindowName` | -- | type TableWindowName = Extract<DocumentSettingsCommand, { readonly type: 'editTableWindow' }>['tableWindow'] |
+| `TableWindowName` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#TableWindowName` | -- | type TableWindowName = keyof NonNullable<DocumentSettings['tableWindows']> |
 | `tableWindowOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#tableWindowOf` | -- | function tableWindowOf<N extends TableWindowName>(settings: DocumentSettings, name: N): NonNullable<TableWindows[N]> |
 | `tableWindowsKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#tableWindowsKeptIn` | -- | function tableWindowsKeptIn(settings: DocumentSettings, data: ScheduleData): DocumentSettings |
 | `TaskCommand` | entry | type | `src/use-case/edit-document/edit-task.ts#TaskCommand` | -- | type TaskCommand = \| |
@@ -664,8 +664,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withOptional` | entry | function | `src/use-case/edit-document/edit-document.ts#withOptional` | -- | function withOptional<T extends object, K extends keyof T>(row: T, key: K, value: T[K] \| undefined): T |
 | `withScheduleData` | entry | function | `src/use-case/edit-document/edit-document.ts#withScheduleData` | -- | function withScheduleData(document: Document, parts: ScheduleDataParts): Document |
 | `commentBoxesReleasedFrom` | file only | function | `src/use-case/edit-document/edit-annotation.ts#commentBoxesReleasedFrom` | -- | function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedTargets): readonly CommentBox[] |
-| `EDIT_COMMENT_BOX_CLEARS` | file only | const | `src/use-case/edit-document/edit-annotation.ts#EDIT_COMMENT_BOX_CLEARS` | -- | const EDIT_COMMENT_BOX_CLEARS: readonly EditCommentBoxClear[] = [ |
-| `EDIT_HIGHLIGHT_BOX_CLEARS` | file only | const | `src/use-case/edit-document/edit-annotation.ts#EDIT_HIGHLIGHT_BOX_CLEARS` | -- | const EDIT_HIGHLIGHT_BOX_CLEARS: readonly EditHighlightBoxClear[] = ['/style/stroke'] |
 | `EditCommentBoxClear` | file only | type | `src/use-case/edit-document/edit-annotation.ts#EditCommentBoxClear` | -- | type EditCommentBoxClear = '/text' \| '/style/stroke' \| '/hyperlinkAddress' \| '/hyperlink' |
 | `EditCommentBoxSet` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#EditCommentBoxSet` | -- | interface EditCommentBoxSet |
 | `EditHighlightBoxClear` | file only | type | `src/use-case/edit-document/edit-annotation.ts#EditHighlightBoxClear` | -- | type EditHighlightBoxClear = '/style/stroke' |
@@ -674,24 +672,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReleasedTargets` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#ReleasedTargets` | -- | interface ReleasedTargets |
 | `Lag` | file only | type | `src/use-case/edit-document/edit-dependency.ts#Lag` | -- | type Lag = \| { readonly type: 'workingDays'; readonly workingDays: number } \| { readonly type: 'duration'; readonly minutes: number; readonly displayUnit: 'd... |
 | `documentWithTableWindowsKept` | file only | function | `src/use-case/edit-document/edit-document-settings.ts#documentWithTableWindowsKept` | -- | function documentWithTableWindowsKept(document: Document): Document |
-| `EDIT_DOCUMENT_SETTINGS_CLEARS` | file only | const | `src/use-case/edit-document/edit-document-settings.ts#EDIT_DOCUMENT_SETTINGS_CLEARS` | -- | const EDIT_DOCUMENT_SETTINGS_CLEARS: readonly EditDocumentSettingsClear[] = [ |
-| `EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS` | file only | const | `src/use-case/edit-document/edit-document-settings.ts#EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS` | -- | const EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS: readonly EditTableWindowDelayDiagnosisReportWindowClear[] = [ |
-| `EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS` | file only | const | `src/use-case/edit-document/edit-document-settings.ts#EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS` | -- | const EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS: readonly EditTableWindowResourceListWindowClear[] = [ |
-| `EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS` | file only | const | `src/use-case/edit-document/edit-document-settings.ts#EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS` | -- | const EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS: readonly EditTableWindowSearchWindowClear[] = [ |
 | `EditDocumentSettingsClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditDocumentSettingsClear` | -- | type EditDocumentSettingsClear = '/additionalTimeZones' \| '/fitDayRange' |
 | `EditDocumentSettingsSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditDocumentSettingsSet` | -- | interface EditDocumentSettingsSet |
-| `EditTableWindowDelayDiagnosisReportWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowDelayDiagnosisReportWindowClear` | -- | type EditTableWindowDelayDiagnosisReportWindowClear = \| '/checkedTaskUids' \| '/columnFilters' \| '/columnSort' export const EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_... |
+| `EditTableWindowDelayDiagnosisReportWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowDelayDiagnosisReportWindowClear` | -- | type EditTableWindowDelayDiagnosisReportWindowClear = \| '/checkedTaskUids' \| '/columnFilters' \| '/columnSort' const EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_... |
 | `EditTableWindowDelayDiagnosisReportWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowDelayDiagnosisReportWindowSet` | -- | interface EditTableWindowDelayDiagnosisReportWindowSet |
 | `EditTableWindowResourceListWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowResourceListWindowClear` | -- | type EditTableWindowResourceListWindowClear = '/checkedResourceUids' \| '/columnFilters' \| '/columnSort' |
 | `EditTableWindowResourceListWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowResourceListWindowSet` | -- | interface EditTableWindowResourceListWindowSet |
 | `EditTableWindowSearchWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowSearchWindowClear` | -- | type EditTableWindowSearchWindowClear = '/checkedTaskUids' \| '/columnFilters' \| '/columnSort' |
 | `EditTableWindowSearchWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowSearchWindowSet` | -- | interface EditTableWindowSearchWindowSet |
-| `EDIT_PROJECT_CLEARS` | file only | const | `src/use-case/edit-document/edit-project.ts#EDIT_PROJECT_CLEARS` | -- | const EDIT_PROJECT_CLEARS: readonly EditProjectClear[] = [ |
-| `EditProjectClear` | file only | type | `src/use-case/edit-document/edit-project.ts#EditProjectClear` | -- | type EditProjectClear = \| '/title' \| '/name' \| '/subject' \| '/category' \| '/company' \| '/manager' \| '/author' \| '/revision' \| '/startDate' \| '/statusDate' ex... |
+| `EditProjectClear` | file only | type | `src/use-case/edit-document/edit-project.ts#EditProjectClear` | -- | type EditProjectClear = \| '/title' \| '/name' \| '/subject' \| '/category' \| '/company' \| '/manager' \| '/author' \| '/revision' \| '/startDate' \| '/statusDate' co... |
 | `EditProjectSet` | file only | interface | `src/use-case/edit-document/edit-project.ts#EditProjectSet` | -- | interface EditProjectSet |
 | `isAcceptedDay` | file only | function | `src/use-case/edit-document/edit-project.ts#isAcceptedDay` | -- | function isAcceptedDay(day: CalendarDay): boolean |
 | `isInsideWorkingTime` | file only | function | `src/use-case/edit-document/edit-project.ts#isInsideWorkingTime` | -- | function isInsideWorkingTime(spansOf: SpansOfSerial, instant: number, side: 'start' \| 'finish'): boolean |
-| `EDIT_RESOURCE_CLEARS` | file only | const | `src/use-case/edit-document/edit-resource.ts#EDIT_RESOURCE_CLEARS` | -- | const EDIT_RESOURCE_CLEARS: readonly EditResourceClear[] = ['/name'] |
 | `EditResourceClear` | file only | type | `src/use-case/edit-document/edit-resource.ts#EditResourceClear` | -- | type EditResourceClear = '/name' |
 | `EditResourceSet` | file only | interface | `src/use-case/edit-document/edit-resource.ts#EditResourceSet` | -- | interface EditResourceSet |
 | `depthOf` | file only | function | `src/use-case/edit-document/edit-task-group.ts#depthOf` | -- | function depthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number |
@@ -706,7 +698,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `tasksRankedByTheTaskGroupTree` | file only | function | `src/use-case/edit-document/task-group-order.ts#tasksRankedByTheTaskGroupTree` | -- | function tasksRankedByTheTaskGroupTree(data: ScheduleData): readonly Task[] |
 | `withTaskGroup` | file only | function | `src/use-case/edit-document/edit-task-group.ts#withTaskGroup` | -- | function withTaskGroup(document: Document, taskGroup: TaskGroup): Document |
 | `checkDay` | file only | function | `src/use-case/edit-document/edit-task.ts#checkDay` | -- | function checkDay(text: string): DayCheck |
-| `EDIT_TASK_CLEARS` | file only | const | `src/use-case/edit-document/edit-task.ts#EDIT_TASK_CLEARS` | -- | const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [ |
 | `EDIT_TASK_STYLE_CLEARS` | file only | const | `src/use-case/edit-document/edit-task.ts#EDIT_TASK_STYLE_CLEARS` | -- | const EDIT_TASK_STYLE_CLEARS: readonly EditTaskStyleClear[] = ['/fill', '/stroke'] |
 | `EditTaskClear` | file only | type | `src/use-case/edit-document/edit-task.ts#EditTaskClear` | -- | type EditTaskClear = \| '/name' \| '/notes' \| '/deadline' \| '/parentTaskUid' \| '/hyperlinkAddress' \| '/hyperlink' \| '/grs/startSlopeCalendarDays' \| '/grs/finis... |
 | `EditTaskSet` | file only | interface | `src/use-case/edit-document/edit-task.ts#EditTaskSet` | -- | interface EditTaskSet |
@@ -849,7 +840,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RelayedParams` | entry | interface | `src/adapter/agent-api-endpoint/relayed-call.ts#RelayedParams` | -- | interface RelayedParams |
 | `ShownTasksHolder` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ShownTasksHolder` | -- | interface ShownTasksHolder |
 | `SnapshotSource` | entry | interface | `src/adapter/agent-api-endpoint/snapshot-source.ts#SnapshotSource` | PI-17 | 表 T-065 |
-| `TableWindowName` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#TableWindowName` | -- | type TableWindowName = Extract<DocumentSettingsCommand, { readonly type: 'editTableWindow' }>['tableWindow'] |
+| `TableWindowName` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#TableWindowName` | -- | type TableWindowName = keyof NonNullable<DocumentSettings['tableWindows']> |
 | `WatchOutcome` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#WatchOutcome` | -- | interface WatchOutcome |
 | `WriteOutcome` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#WriteOutcome` | -- | type WriteOutcome = \| |
 | `WriteRequest` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#WriteRequest` | -- | interface WriteRequest |
@@ -989,6 +980,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `displayScaleStep` | file only | function | `src/adapter/input-command-translator/display-scale-steps.ts#displayScaleStep` | -- | function displayScaleStep(context: InputContext, towards: 1 \| -1): TranslatedInput |
 | `screenEventFromDualCursorEntry` | file only | function | `src/adapter/input-command-translator/dual-cursor-input.ts#screenEventFromDualCursorEntry` | -- | function screenEventFromDualCursorEntry(context: InputContext): ScreenValuesEvent |
 | `screenEventFromDualCursorPress` | file only | function | `src/adapter/input-command-translator/dual-cursor-input.ts#screenEventFromDualCursorPress` | -- | function screenEventFromDualCursorPress( press: PointerPress, context: InputContext, ): ScreenValuesEvent \| null |
+| `FONT_SIZE_PRESETS` | file only | const | `src/adapter/input-command-translator/field-commit.ts#FONT_SIZE_PRESETS` | -- | const FONT_SIZE_PRESETS: readonly NonNullable<DocumentSettings['fontSizePreset']>[] = ['small', 'medium', 'large'] |
 | `commandFromPanelDivider` | file only | function | `src/adapter/input-command-translator/frame-drags.ts#commandFromPanelDivider` | -- | function commandFromPanelDivider( panel: NonNullable<ScreenPart['dividerPanel']>, release: PointerInput, press: PointerPress, context: InputContext, ): Trans... |
 | `commandFromScrollbar` | file only | function | `src/adapter/input-command-translator/frame-drags.ts#commandFromScrollbar` | -- | function commandFromScrollbar( axis: ScrollbarAxis, release: PointerInput, press: PointerPress, context: InputContext, ): TranslatedInput |
 | `paletteFollow` | file only | function | `src/adapter/input-command-translator/frame-drags.ts#paletteFollow` | -- | function paletteFollow(input: PointerInput, context: InputContext): TranslatedInput |
@@ -2386,4 +2378,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `delayDiagnosisOf` | entry | function | `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
 
-Totals: 1213 name(s) leave through a public entry (550 of them published by table T-064), 903 more are exported by a file and not by its entry.
+Totals: 1213 name(s) leave through a public entry (550 of them published by table T-064), 895 more are exported by a file and not by its entry.

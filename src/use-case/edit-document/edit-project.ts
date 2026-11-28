@@ -67,7 +67,7 @@ export type EditProjectClear =
   | '/revision'
   | '/startDate'
   | '/statusDate'
-export const EDIT_PROJECT_CLEARS: readonly EditProjectClear[] = [
+const EDIT_PROJECT_CLEARS: readonly EditProjectClear[] = [
   '/title',
   '/name',
   '/subject',
