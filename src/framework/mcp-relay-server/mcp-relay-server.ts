@@ -815,9 +815,15 @@ function recordAt(value: unknown, key: string): Record<string, unknown> {
   return isPlainRecord(held) ? held : {}
 }
 
+// Spec: IMPS-1387, FR-073
+// Why: the beta schema holds no const for its version; the ledger is appended oldest first, so the last row's
+// version is the version of the shape.
 /** @purity pure */
 function schemaVersionUtcOf(options: McpRelayOptions): unknown {
-  return recordAt(recordAt(parsedJsonOf(options.documentSchema), 'properties'), 'schemaVersionUtc')['const'] ?? null
+  const schema = parsedJsonOf(options.documentSchema)
+  const ledger = isPlainRecord(schema) ? schema['x-grsChanges'] : undefined
+  const last: unknown = Array.isArray(ledger) ? ledger.at(-1) : undefined
+  return isPlainRecord(last) ? (last['version'] ?? null) : null
 }
 
 // Why: the page the relay serves is built with these schemas, so the version printed here is the page's (CR-802).

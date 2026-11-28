@@ -1109,7 +1109,23 @@ def shape_check_node(node, at):
     if 'oneOf' in node:
         out['alternatives'] = [shape_check_node(one, '%s/oneOf/%d' % (at, index))
                                for index, one in enumerate(node['oneOf'])]
+    if is_required_choice(node.get('anyOf')):
+        if 'alternatives' in out:
+            stop('%s of a command schema holds both oneOf and a required anyOf' % at)
+        # DFC-2856: an edit command carries `set` or `clear` (JDG-3267); this one anyOf is
+        # a value it must carry, not a rule between keys, so the walker judges it.
+        out['alternatives'] = [collections.OrderedDict([('required', list(one['required']))])
+                               for one in node['anyOf']]
     return out
+
+
+def is_required_choice(alternatives):
+    """True for an anyOf whose every member only names keys to carry (`set` or `clear`).
+
+    @purity pure
+    """
+    return isinstance(alternatives, list) and len(alternatives) > 0 and all(
+        isinstance(one, dict) and list(one) == ['required'] for one in alternatives)
 
 
 def shape_check_region(doc, columns, schema):

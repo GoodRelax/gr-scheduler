@@ -162,6 +162,24 @@ function settledColor(text: string, previous: Color | undefined, dark: boolean):
   return isStoredColor(palette) ? palette : undefined
 }
 
+const TRANSPARENT_NAME = 'transparent'
+
+// Spec: CV-5, CV-9, IV-9, FR-023
+// Why: beta stores no transparent color (CR-851): a transparent fill or line is its key left out, so a field that
+// offers transparent hands its clear here; a field that does not (cleared null) reads the text as a color.
+/** @purity pure */
+function colorCommandsOf(
+  text: string,
+  previous: Color | undefined,
+  dark: boolean,
+  written: (color: Color) => DocumentCommand,
+  cleared: DocumentCommand | null,
+): readonly DocumentCommand[] {
+  if (cleared !== null && settledText(text) === TRANSPARENT_NAME) return [cleared]
+  const color = settledColor(text, previous, dark)
+  return color === undefined ? [] : [written(color)]
+}
+
 /** @purity pure */
 function paintWithColor(paint: Paint | undefined, color: Color): Paint {
   return { ...paint, color }
@@ -356,11 +374,11 @@ function commandsFromStyleColor(
   text: string,
   dark: boolean,
 ): readonly DocumentCommand[] {
-  const chosen = settledColor(text, (isStroke ? style.stroke : style.fill)?.color, dark)
-  if (chosen === undefined) return []
-  return isStroke
-    ? [{ type: 'editTaskStyle', taskUid: uid, set: { stroke: strokeWith(style.stroke, { color: chosen }) } }]
-    : [{ type: 'editTaskStyle', taskUid: uid, set: { fill: paintWithColor(style.fill, chosen) } }]
+  const written = (color: Color): DocumentCommand => isStroke
+    ? { type: 'editTaskStyle', taskUid: uid, set: { stroke: strokeWith(style.stroke, { color }) } }
+    : { type: 'editTaskStyle', taskUid: uid, set: { fill: paintWithColor(style.fill, color) } }
+  const cleared: DocumentCommand = { type: 'editTaskStyle', taskUid: uid, clear: [isStroke ? '/stroke' : '/fill'] }
+  return colorCommandsOf(text, (isStroke ? style.stroke : style.fill)?.color, dark, written, cleared)
 }
 
 // Spec: FR-007, FR-078, FR-002, CM-106
@@ -412,10 +430,12 @@ function commandFromGroupColumn(
           : { type: 'editTaskGroup', taskGroupId, set: { name } },
       ]
     }
-    case 'color': {
-      const color = settledColor(text, group.style?.color, dark)
-      return color === undefined ? [] : [{ type: 'editTaskGroup', taskGroupId, set: { style: { color } } }]
-    }
+    case 'color':
+      return colorCommandsOf(text, group.style?.color, dark, (color) => ({ type: 'editTaskGroup', taskGroupId, set: { style: { color } } }), {
+        type: 'editTaskGroup',
+        taskGroupId,
+        clear: ['/style'],
+      })
     case 'minHeightPx': {
       const minHeightPx = settledNumber(text)
       if (minHeightPx === undefined) return []
@@ -464,14 +484,14 @@ function commandFromHighlightBoxColumn(
   switch (column) {
     case 'id':
       return [{ type: 'bringHighlightBoxToFront', highlightBoxId: id }]
-    case 'strokeColor': {
-      const color = settledColor(text, stroke?.color, dark)
-      return color === undefined ? [] : [edit({ stroke: strokeWith(stroke, { color }) })]
-    }
-    case 'fillColor': {
-      const color = settledColor(text, fill.color, dark)
-      return color === undefined ? [] : [edit({ fill: paintWithColor(fill, color) })]
-    }
+    case 'strokeColor':
+      return colorCommandsOf(text, stroke?.color, dark, (color) => edit({ stroke: strokeWith(stroke, { color }) }), {
+        type: 'editHighlightBox',
+        highlightBoxId: id,
+        clear: ['/style/stroke'],
+      })
+    case 'fillColor':
+      return colorCommandsOf(text, fill.color, dark, (color) => edit({ fill: paintWithColor(fill, color) }), null)
     case 'strokeWidthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
     case 'fillTransparencyPercent':
@@ -522,18 +542,12 @@ function commandFromCommentBoxStyle(
 ): readonly DocumentCommand[] {
   const { text, number, dark } = typed
   switch (column) {
-    case 'strokeColor': {
-      const color = settledColor(text, style.stroke?.color, dark)
-      return color === undefined ? [] : [edit({ stroke: strokeWith(style.stroke, { color }) })]
-    }
-    case 'fillColor': {
-      const color = settledColor(text, style.fill.color, dark)
-      return color === undefined ? [] : [edit({ fill: paintWithColor(style.fill, color) })]
-    }
-    case 'textColor': {
-      const color = settledColor(text, style.font.color, dark)
-      return color === undefined ? [] : [edit({ font: { color } })]
-    }
+    case 'strokeColor':
+      return colorCommandsOf(text, style.stroke?.color, dark, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
+    case 'fillColor':
+      return colorCommandsOf(text, style.fill.color, dark, (color) => edit({ fill: paintWithColor(style.fill, color) }), null)
+    case 'textColor':
+      return colorCommandsOf(text, style.font.color, dark, (color) => edit({ font: { color } }), null)
     case 'strokeWidthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(style.stroke, { widthPx: number }) })]
     case 'fillTransparencyPercent':
@@ -633,13 +647,14 @@ function commandsFromStatusDate(text: string, context: InputContext): readonly D
   return [{ type: 'editProject', set: { statusDate: date } }, ...statusLineCentered(context, date)]
 }
 
-// Spec: FR-035, CM-104, FR-046
+// Spec: FR-035, CM-104, FR-046, IMPS-312
+// Why: an emptied name is handed on as the empty string, which CM-104 refuses (IMPS-312), so the name it started
+// with stays and the refusal is told; clearing the key would accept the empty field as "no name".
 /** @purity pure */
 function commandFromProjectColumn(column: string, text: string, context: InputContext): readonly DocumentCommand[] {
   if (column === 'statusDate') return commandsFromStatusDate(text, context)
   if (column !== 'title') return []
-  const title = settledText(text)
-  return [title === null ? { type: 'editProject', clear: ['/title'] } : { type: 'editProject', set: { title } }]
+  return [{ type: 'editProject', set: { title: settledText(text) ?? '' } }]
 }
 
 type FitSpanColumn = 'fitSpanStart' | 'fitSpanFinish'

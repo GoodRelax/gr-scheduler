@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { COLUMN_SHAPES, type Color, type ColorSide } from './schedule-entities'
+import { COLUMN_SHAPES, type Color, type ColorSide, type TaskGroupColor } from './schedule-entities'
 
 // Spec: AT-233, AT-235, AT-236
 export type CustomColor = Extract<Color, { readonly type: 'custom' }>
@@ -52,6 +52,17 @@ export function isStoredColor(value: unknown): value is Color {
   if (!keys.every((key) => key === 'type' || key === 'light' || key === 'dark')) return false
   if (!('light' in color) && !('dark' in color)) return false
   return (!('light' in color) || isColorSide(color['light'])) && (!('dark' in color) || isColorSide(color['dark']))
+}
+
+// Spec: ET-35, AT-242, CV-9
+// Why: the beta schema's TaskGroupColor is Color less black (its allOf "not"); the column table carries Color's
+// names only, so the one name a task group refuses is held here.
+const NAMES_NO_TASK_GROUP_TAKES: readonly unknown[] = ['black']
+
+// Spec: ET-35, AT-242, CV-9
+/** @purity pure */
+export function isTaskGroupColor(value: unknown): value is TaskGroupColor {
+  return isStoredColor(value) && !(value.type === 'palette' && NAMES_NO_TASK_GROUP_TAKES.includes(value.name))
 }
 
 // Spec: CV-4, AT-232

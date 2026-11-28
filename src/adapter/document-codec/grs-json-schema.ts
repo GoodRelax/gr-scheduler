@@ -2141,6 +2141,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         },
       },
     },
+    alternatives: [
+      {
+        required: ['set'],
+      },
+      {
+        required: ['clear'],
+      },
+    ],
   },
   setScheduleDataTimeZone: {
     type: ['object'],
@@ -2321,6 +2329,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         },
       },
     },
+    alternatives: [
+      {
+        required: ['set'],
+      },
+      {
+        required: ['clear'],
+      },
+    ],
   },
   setTaskProgressStatus: {
     type: ['object'],
@@ -2574,6 +2590,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         },
       },
     },
+    alternatives: [
+      {
+        required: ['set'],
+      },
+      {
+        required: ['clear'],
+      },
+    ],
   },
   createTaskGroup: {
     type: ['object'],
@@ -2732,6 +2756,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         },
       },
     },
+    alternatives: [
+      {
+        required: ['set'],
+      },
+      {
+        required: ['clear'],
+      },
+    ],
   },
   reorderTaskGroupSiblings: {
     type: ['object'],
@@ -3187,6 +3219,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         },
       },
     },
+    alternatives: [
+      {
+        required: ['set'],
+      },
+      {
+        required: ['clear'],
+      },
+    ],
   },
   deleteResources: {
     type: ['object'],
@@ -3553,6 +3593,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         },
       },
     },
+    alternatives: [
+      {
+        required: ['set'],
+      },
+      {
+        required: ['clear'],
+      },
+    ],
   },
   bringCommentBoxToFront: {
     type: ['object'],
@@ -3756,6 +3804,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         },
       },
     },
+    alternatives: [
+      {
+        required: ['set'],
+      },
+      {
+        required: ['clear'],
+      },
+    ],
   },
   bringHighlightBoxToFront: {
     type: ['object'],
@@ -3954,6 +4010,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         },
       },
     },
+    alternatives: [
+      {
+        required: ['set'],
+      },
+      {
+        required: ['clear'],
+      },
+    ],
   },
   editTableWindow: {
     alternatives: [
@@ -4038,6 +4102,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
             },
           },
         },
+        alternatives: [
+          {
+            required: ['set'],
+          },
+          {
+            required: ['clear'],
+          },
+        ],
       },
       {
         type: ['object'],
@@ -4120,6 +4192,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
             },
           },
         },
+        alternatives: [
+          {
+            required: ['set'],
+          },
+          {
+            required: ['clear'],
+          },
+        ],
       },
       {
         type: ['object'],
@@ -4205,6 +4285,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
             },
           },
         },
+        alternatives: [
+          {
+            required: ['set'],
+          },
+          {
+            required: ['clear'],
+          },
+        ],
       },
     ],
   },

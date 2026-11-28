@@ -56,7 +56,7 @@ export type StampRefusal = { readonly step: 'WS-1'; readonly reason: 'staleStamp
 
 export type MomentRefusal = {
   readonly step: 'WS-2'
-  readonly reason: 'gestureInFlight' | 'editingInPlace' | 'questionAsked' | 'deliveringNotices'
+  readonly reason: 'dragInProgress' | 'inPlaceEditInProgress' | 'questionInProgress' | 'noticeDeliveryInProgress'
 }
 
 export type PlanRefusal =
@@ -214,11 +214,11 @@ function isViewOnly(commands: readonly DocumentCommand[]): boolean {
 // Spec: AG-9, WS-2, NT-7, RS-74
 /** @purity pure */
 function refusalOfMoment(moment: WriteMoment, commands: readonly DocumentCommand[] = []): MomentRefusal | null {
-  if (moment.gestureInFlight) return { step: 'WS-2', reason: 'gestureInFlight' }
+  if (moment.gestureInFlight) return { step: 'WS-2', reason: 'dragInProgress' }
   const isViewOnlyWrite = isViewOnly(commands)
-  if (moment.editingInPlace && !isViewOnlyWrite) return { step: 'WS-2', reason: 'editingInPlace' }
-  if (moment.questionAsked && !isViewOnlyWrite) return { step: 'WS-2', reason: 'questionAsked' }
-  if (moment.deliveringNotices) return { step: 'WS-2', reason: 'deliveringNotices' }
+  if (moment.editingInPlace && !isViewOnlyWrite) return { step: 'WS-2', reason: 'inPlaceEditInProgress' }
+  if (moment.questionAsked && !isViewOnlyWrite) return { step: 'WS-2', reason: 'questionInProgress' }
+  if (moment.deliveringNotices) return { step: 'WS-2', reason: 'noticeDeliveryInProgress' }
   return null
 }
 

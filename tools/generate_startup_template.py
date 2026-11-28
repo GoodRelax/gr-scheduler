@@ -4725,7 +4725,37 @@ def beta_of(alpha, settings):
     beta = told['beta']
     shape = json.load(io.open(SCHEMA, encoding='utf-8'))['properties']['documentSettings']
     beta['documentSettings'] = ordered_like(settings, shape)
+    tasks = beta.get('scheduleData', {}).get('tasks')
+    if tasks:
+        beta['scheduleData']['tasks'] = tasks_depth_first(tasks)
     return beta
+
+
+def tasks_depth_first(tasks):
+    """The tasks in the order GRS writes them: the WBS tree depth first, siblings by siblingIndex.
+
+    ⭐ JDG-3714 O-6. The converter keeps the alpha order (uid), and GRS writes the
+    tree order (json-codec.ts scheduleDataInWritingOrder), so without this the
+    template would not reopen as the document its own write holds (IO-7, BT-1).
+
+    @purity pure
+    """
+    children = {}
+    for task in tasks:
+        children.setdefault(task.get('parentTaskUid'), []).append(task)
+    for kin in children.values():
+        kin.sort(key=lambda task: task.get('siblingIndex', sys.maxsize))
+    out, seen = [], set()
+    stack = list(reversed(children.get(None, [])))
+    while stack:
+        task = stack.pop()
+        if task['uid'] in seen:
+            continue
+        seen.add(task['uid'])
+        out.append(task)
+        stack.extend(child for child in reversed(children.get(task['uid'], []))
+                     if child['uid'] not in seen)
+    return out + [task for task in tasks if task['uid'] not in seen]
 
 
 def ordered_like(value, shape):

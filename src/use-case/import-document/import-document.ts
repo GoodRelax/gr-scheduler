@@ -303,7 +303,7 @@ export function importDocument(request: ImportRequest): ImportOutcome {
     return refuse({
       reason: 'notValidated',
       rule: 'OP-5',
-      what: "FR-023's validation has not passed; nothing may be applied, not even in part",
+      what: 'the file has not passed its check yet; nothing may be applied, not even in part',
     })
   }
 
@@ -568,10 +568,10 @@ function highWaterOf(current: ScheduleData, incoming: ScheduleData): number {
 /** @purity pure */
 function canceledImport(answers: MergeChoices): ImportOutcome | null {
   if (answers.mapping !== null && answers.mapping.kind === 'cancelImport') {
-    return refuse({ reason: 'importCanceled', rule: 'MG-6', what: 'MM-4: the person stopped the import' })
+    return refuse({ reason: 'importCanceled', rule: 'MG-6', what: 'the person stopped the import when asked how to match the tasks' })
   }
   if (answers.profileConflict === 'cancelImport' || answers.settingsConflict === 'cancelImport') {
-    return refuse({ reason: 'importCanceled', rule: 'MG-6', what: 'MG-4: the person stopped the import' })
+    return refuse({ reason: 'importCanceled', rule: 'MG-6', what: 'the person stopped the import when asked about the conflicting values' })
   }
   return null
 }
@@ -616,7 +616,7 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
     return refuse({
       reason: 'mappingNotChosen',
       rule: 'FR-022',
-      what: 'table T-032a has to be answered before these tasks can be merged',
+      what: 'how to match these tasks has to be answered before they can be merged',
       candidates,
     })
   }
@@ -629,7 +629,7 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
     return refuse({
       reason: 'candidateNotDecided',
       rule: 'MM-3',
-      what: 'MM-3 was chosen and these candidates have neither an answer nor the rest answer',
+      what: 'one by one was chosen and these candidates have neither their own answer nor the answer for the rest',
       candidates: resolution.undecided,
     })
   }
@@ -639,7 +639,7 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
     return refuse({
       reason: 'profileConflictNotChosen',
       rule: 'MG-4',
-      what: 'the project profile conflicts and MG-4 has not been answered',
+      what: 'the project profile conflicts and which side to keep has not been answered',
       rows: profileRows,
     })
   }
@@ -652,7 +652,7 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
     return refuse({
       reason: 'settingsConflictNotChosen',
       rule: 'MG-12',
-      what: 'documentSettings conflicts; MG-12 is answered for the whole group at once',
+      what: 'documentSettings conflicts; which side to keep is answered for the whole group at once',
       keys: settingsKeys,
     })
   }

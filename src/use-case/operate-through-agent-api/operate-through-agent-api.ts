@@ -16,16 +16,6 @@ export type WriteRefusalReason =
   | 'questionInProgress'
   | 'noticeDeliveryInProgress'
 
-type BusyReason = Extract<PlanRefusal, { readonly step: 'WS-2' }>['reason']
-
-// Temporary: the write path still names the busy moments by their alpha words. Until: it takes RN-250..267.
-const REASON_OF_BUSY: Readonly<Record<BusyReason, WriteRefusalReason>> = {
-  gestureInFlight: 'dragInProgress',
-  editingInPlace: 'inPlaceEditInProgress',
-  questionAsked: 'questionInProgress',
-  deliveringNotices: 'noticeDeliveryInProgress',
-}
-
 // Provisional: OPQ-26
 // Spec: UC-012, AV-4, WS-1, WS-2, WS-3
 /** @purity pure */
@@ -34,7 +24,7 @@ export function reasonOfPlanRefusal(refusal: PlanRefusal): WriteRefusalReason {
     case 'WS-1':
       return 'staleStamp'
     case 'WS-2':
-      return REASON_OF_BUSY[refusal.reason]
+      return refusal.reason
     case 'WS-3':
       return 'commandRefused'
   }
@@ -48,7 +38,7 @@ export function ruleOfPlanRefusal(refusal: PlanRefusal): string {
     case 'WS-1':
       return 'AG-2'
     case 'WS-2':
-      return refusal.reason === 'deliveringNotices' ? 'Chapter 5.5' : 'AG-9'
+      return refusal.reason === 'noticeDeliveryInProgress' ? 'Chapter 5.5' : 'AG-9'
     case 'WS-3':
       return 'AG-3'
   }

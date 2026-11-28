@@ -510,7 +510,8 @@ const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, BetaP
   CommentBox: {
     fontSizePx: placeAt('CommentBoxStyle', 'font.sizePx', ['style', 'font', 'sizePx']),
     strokeWidthPx: placeAt('Stroke', 'widthPx', ['style', 'stroke', 'widthPx']),
-    strokeColor: placeAt('Stroke', 'color', ['style', 'stroke', 'color'], CLEARABLE_COLOR),
+    // Why: CV-9 offers no transparent on the comment box line (FR-019), though the beta stroke may be left out.
+    strokeColor: placeAt('Stroke', 'color', ['style', 'stroke', 'color'], COLOR),
     fillColor: placeAt('Paint', 'color', ['style', 'fill', 'color'], COLOR),
     fillTransparencyPercent: placeAt('Paint', 'opacityPercent', ['style', 'fill', 'opacityPercent'], TRANSPARENCY),
     textColor: placeAt('CommentBoxStyle', 'font.color', ['style', 'font', 'color'], COLOR),

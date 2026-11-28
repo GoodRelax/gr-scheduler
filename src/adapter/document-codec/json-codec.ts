@@ -240,7 +240,7 @@ export function documentFromJson(
   if (older.length > 0) return refusal(older, OLDER_FORMAT_REFUSAL_REASON)
   const formatVersion = formatVersionReading(declaredVersionOf(parsed), greatestKnownSchemaVersion)
 
-  const own = withOwnRootKeys(parsed, greatestKnownSchemaVersion)
+  const own = withHalfFitDayRangePaired(withOwnRootKeys(parsed, greatestKnownSchemaVersion))
   const faults: JsonFault[] = []
   collectSchemaFaults(own, faults)
   const isNewer = formatVersion === 'newerThanKnown'
@@ -280,6 +280,20 @@ function pairedFitDayRange(settings: DocumentSettings): DocumentSettings {
   if (range?.type !== 'fixed' || range.firstDay === undefined || range.lastDay === undefined) return settings
   if (range.lastDay >= range.firstDay) return settings
   return { ...settings, fitDayRange: { ...range, lastDay: range.firstDay } }
+}
+
+// Spec: FX-1, OP-6
+// Why: FX-1 copies the one dated end of a read span to the other; done before the schema walk, or the missing
+// end would set the whole key back to its default (OP-6) and lose the day the document holds.
+/** @purity pure */
+function withHalfFitDayRangePaired(parsed: unknown): unknown {
+  const settings = isObject(parsed) ? parsed[SETTINGS_GROUP] : undefined
+  const range = isObject(settings) ? settings['fitDayRange'] : undefined
+  if (!isObject(parsed) || !isObject(settings) || !isObject(range) || range['type'] !== 'fixed') return parsed
+  const [first, last] = [range['firstDay'], range['lastDay']]
+  if ((first === undefined) === (last === undefined)) return parsed
+  const paired = { ...range, firstDay: first ?? last, lastDay: last ?? first }
+  return { ...parsed, [SETTINGS_GROUP]: { ...settings, fitDayRange: paired } }
 }
 
 interface SettingsSettling {

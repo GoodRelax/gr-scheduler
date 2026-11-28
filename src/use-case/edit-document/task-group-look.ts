@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import { isStoredColor, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { isTaskGroupColor, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { edited, editedRecord, hyperlinkRefusals, isSameValue, refused, reject, setAndClearRefusal, setGroupsOf } from './edit-document'
 import type { EditTaskGroupSet, TaskGroupCommandOf } from './edit-task-group'
@@ -28,8 +28,8 @@ function isAllowedEditorGroupNameTouched(command: TaskGroupCommandOf<'editTaskGr
 function lookRefusalsOf(taskGroup: TaskGroup): readonly Refusal[] {
   const refusals: Refusal[] = []
   const color = taskGroup.style?.color
-  if (taskGroup.style !== undefined && !isStoredColor(color)) {
-    refusals.push(reject('CM-107', 'CV-9', 'style.color is not a theme, palette or custom color'))
+  if (taskGroup.style !== undefined && !isTaskGroupColor(color)) {
+    refusals.push(reject('CM-107', 'CV-9', 'style.color is not a theme, palette or custom color a task group takes'))
   }
   const height = taskGroup.minHeightPx
   if (height !== undefined && (!Number.isInteger(height) || height < 1)) {

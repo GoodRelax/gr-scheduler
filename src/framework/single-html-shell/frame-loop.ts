@@ -867,10 +867,10 @@ const NOTICE_REASON_OF_WRITE_REFUSAL: Readonly<
   Record<PlanRefusal['reason'] | ReplacementRefusal['reason'], NoticeReason | null>
 > = {
   staleStamp: 'RS-6',
-  gestureInFlight: 'RS-7',
-  editingInPlace: 'RS-8',
-  questionAsked: 'RS-27',
-  deliveringNotices: 'RS-9',
+  dragInProgress: 'RS-7',
+  inPlaceEditInProgress: 'RS-8',
+  questionInProgress: 'RS-27',
+  noticeDeliveryInProgress: 'RS-9',
   refused: 'RS-10',
   importRefused: null,
   // Why: only the Agent API names a writer on RD-1 / RD-2 (AM-9, AM-10); its refusal goes back to the caller.

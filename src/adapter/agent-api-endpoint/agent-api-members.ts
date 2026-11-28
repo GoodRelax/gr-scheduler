@@ -1065,7 +1065,10 @@ async function importHandedDocument(
   return Promise.race([asked, settled])
 }
 
-const OPEN_FILE_QUESTION = 'QN-17'
+// Spec: AV-15, QN-17
+// Why: the answer names the question by its unchanging English name, never a row id (JDG-3285); the glossary
+// files QN-17 under this name.
+const OPEN_FILE_QUESTION = 'aiOpenFileQuestion'
 
 // Spec: AM-29, AG-12, FR-087, AG-6
 /** @purity non-pure */
