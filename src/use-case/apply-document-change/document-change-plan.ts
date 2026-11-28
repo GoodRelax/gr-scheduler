@@ -115,7 +115,7 @@ function writesOnly(command: EditSettingsCommand, keys: readonly SettingsKey[]):
   return isOnlyZoomOutsideHistory && setKeys.every((key) => keys.includes(key)) && command.clear === undefined
 }
 
-// Spec: T-027, AG-10
+// Spec: T-027, AG-10, IMPS-205, IMPS-218, UN-1, UN-2, UN-4, UN-6a, UN-15, UN-17, IMPS-1403, IMPS-157, IMPS-724
 // Trap: change with KEYS_OUTSIDE_HISTORY; FR-031's zoomToFit (no step) and CM-72 (a step) stay apart (UN-8).
 /** @purity pure */
 function isUndoable(command: DocumentCommand): boolean {
@@ -176,7 +176,7 @@ function madeTaskGroupIdOf(commands: readonly DocumentCommand[], newTaskGroupId:
   return commands.some((command) => command.type === 'deleteTaskGroup') ? newTaskGroupId : null
 }
 
-// Spec: T-050, FR-004, CM-27
+// Spec: T-050, FR-004, CM-27, BK-2
 // Trap: a non-empty document must come back as the same reference; WS-6 replaces one reference.
 /** @purity pure */
 function documentHoldingOneTaskGroup(

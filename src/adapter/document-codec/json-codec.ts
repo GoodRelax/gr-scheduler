@@ -213,7 +213,7 @@ function olderFormatFaults(parsed: unknown, greatestKnownSchemaVersion: string |
   return [jsonFault(`/${VERSION_KEY}`, `is older than ${greatestKnownSchemaVersion}, the version this GRS reads`)]
 }
 
-// Spec: FR-024, DR-4
+// Spec: IMPS-943, DR-4
 /** @purity pure */
 function withOwnRootKeys(parsed: unknown, greatestKnownSchemaVersion: string | undefined): unknown {
   if (!isObject(parsed)) return parsed
@@ -314,7 +314,7 @@ function settledSettings(settings: DocumentSettings | undefined, scheduleData: S
     : { settings: clamp.settings, clampedCount: clamp.clamped.length }
 }
 
-// Spec: FR-012, OP-6, RS-51, RS-52
+// Spec: FR-012, OP-6, RS-51, RS-52, IMPS-468
 /** @purity pure */
 function settledReading(
   read: Document,

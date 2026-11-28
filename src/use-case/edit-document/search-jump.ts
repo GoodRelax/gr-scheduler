@@ -236,7 +236,7 @@ function isSamePlace(a: StoredViewPlace, b: StoredViewPlace): boolean {
     && a.topEdgeTaskGroupId === b.topEdgeTaskGroupId && a.topEdgeTaskGroupFraction === b.topEdgeTaskGroupFraction
 }
 
-// Spec: SJ-5, SJ-6, SJ-7, S-630
+// Spec: SJ-5, SJ-6, SJ-7, S-630, IMPS-1856
 /** @purity pure */
 function scrollWriteTo(document: Document, place: JumpPlace, reach: SearchJumpReach): SettingsEdit | null {
   const settings = settingsOf(document)

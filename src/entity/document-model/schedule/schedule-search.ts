@@ -237,7 +237,7 @@ function rankedCommentBox(
   return { row, rank: rankOf(taskGroupId), at: instantOf(shown), key: box.id }
 }
 
-// Spec: FR-019, SQ-9, SJ-6, AT-218
+// Spec: FR-019, SQ-9, SJ-6, AT-218, IMPS-835
 // Why: the one reading of the instant a tip stands at, read by the search row, the jump and the release; a snapped
 // box holds no free point (AT-223), so a target that is gone gives no instant.
 /** @purity pure */

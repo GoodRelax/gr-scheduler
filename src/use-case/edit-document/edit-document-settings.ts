@@ -372,7 +372,7 @@ type SettingsEdit<K extends DocumentSettingsCommand['type']> = (
   limits: SettingsLimits,
 ) => EditResult
 
-// Spec: CM-112, FR-151, UN-20
+// Spec: CM-112, FR-151, UN-20, IMPS-636, IMPS-1863, IMPS-1864
 /** @purity pure */
 const tableWindowEdited: SettingsEdit<'editTableWindow'> = (document, command) => {
   const name = command.tableWindow
@@ -434,6 +434,7 @@ function isStandardOffset(value: unknown): boolean {
   return typeof value === 'string' && isStandardTimeZoneKey(standardTimeZoneKeyOf(value as StandardUtcOffset))
 }
 
+// Spec: IMPS-737
 /** @purity pure */
 function isViewTimeZone(value: unknown): boolean {
   if (fieldOf(value, 'type') === 'sameAsScheduleData') return Object.keys(value as object).length === 1
@@ -480,7 +481,7 @@ const fitDayRangeRule: SettingsRule = (value) => {
   return compareDays(last, first) < 0 ? reject('CM-111', 'FX-1', 'the fit day range finishes before it starts') : null
 }
 
-// Spec: CM-111, FR-052, S-79
+// Spec: CM-111, S-79, IMPS-1780, IMPS-1781, IMPS-1782, IMPS-1783
 // Trap: test as !(w > 0), not w <= 0 (NaN fails both); the limit is measured off the DRAWN regions,
 // and the panel is drawn at the display scale alone (drawnSettingsOf), not the S-236 base.
 /** @purity pure */
@@ -520,7 +521,7 @@ function leafOf(row: object, pointer: string): unknown {
 
 const ZOOM_KEYS: Readonly<Record<string, string>> = { dayWidthPx: '/dayWidthPx', 'verticalZoom.ratio': '/verticalZoom/ratio' }
 
-// Spec: FR-016, S-75, S-76, IV-16
+// Spec: FR-016, S-75, S-76, IV-16, IMPS-1458
 // Why: a written zoom is clamped into the bounds of table T-206 (the entity's), never refused: a wheel past an end stops there.
 /** @purity pure */
 function zoomClamped(settings: DocumentSettings, pointers: readonly string[]): DocumentSettings {
@@ -608,7 +609,7 @@ function offsetOfKey(key: string): StandardUtcOffset {
   return utcOffsetOfKey(key) ?? (key as StandardUtcOffset)
 }
 
-// Spec: FR-156, FO-14, CM-94, CM-111, UN-13
+// Spec: FR-156, FO-14, CM-94, CM-111, UN-13, IMPS-744
 // Why: one list written at once, so one undo takes it back (UN-13); held.viewTimeZone is the stored S-574.
 /** @purity pure */
 export function baseChangeCommandOf(

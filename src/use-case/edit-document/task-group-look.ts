@@ -38,7 +38,7 @@ function lookRefusalsOf(taskGroup: TaskGroup): readonly Refusal[] {
   return [...refusals, ...hyperlinkRefusals('CM-107', taskGroup.hyperlinkAddress)]
 }
 
-// Spec: CM-107, FR-035, FR-004, FR-111
+// Spec: CM-107, FR-035, FR-004, FR-111, IMPS-135
 // Why: a height below the stacks is a floor, not refused; the name never follows the representative task's name.
 /** @purity pure */
 export function editTaskGroupFields(

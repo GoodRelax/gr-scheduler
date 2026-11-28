@@ -1163,7 +1163,7 @@ function onBaseTimeZoneChosen(values: ScreenValues, event: EventOf<'baseTimeZone
   return moved(values, { baseTimeZoneDraftState: { kind: 'drafted', chosenRegion: event.chosenRegion } })
 }
 
-// Spec: T-280, FR-156, FO-14, CM-94, CM-111
+// Spec: T-280, FR-156, FO-14, CM-94, CM-111, IMPS-743
 /** @purity pure */
 function onBaseChangeEntryPressed(values: ScreenValues, event: EventOf<'baseChangeEntryPressed'>): ScreenStep {
   const held = values.baseTimeZoneDraftState

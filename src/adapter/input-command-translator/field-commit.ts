@@ -363,7 +363,7 @@ function commandFromTaskColumn(
   }
 }
 
-// Spec: FR-007, CM-106, CV-4, CV-5
+// Spec: FR-007, CM-106, CV-4, CV-5, IMPS-120, IMPS-136
 // Why: an empty color field is the theme (the old reset, CM-23); each side is its own paint or stroke.
 /** @purity pure */
 function commandsFromStyleColor(
@@ -380,7 +380,6 @@ function commandsFromStyleColor(
   return colorCommandsOf(text, (isStroke ? style.stroke : style.fill)?.color, dark, written, cleared)
 }
 
-// Spec: FR-007, FR-078, FR-002, CM-106
 /** @purity pure */
 function commandFromVisualColumn(
   task: Task,
@@ -411,7 +410,7 @@ function commandFromVisualColumn(
   }
 }
 
-// Spec: FR-042, AT-53, CM-107
+// Spec: CM-107, IMPS-176
 /** @purity pure */
 function commandFromGroupColumn(
   group: TaskGroup,
@@ -463,7 +462,7 @@ function minHeightTextOf(text: string, taskGroupId: string, context: InputContex
   return String(Math.round(placed.height / displayScaleFractionOf(settingsOf(context.document))))
 }
 
-// Spec: PR-22, PR-23, PR-24, PR-25, CM-110
+// Spec: IMPS-844
 // Why: an unreadable or empty number writes nothing: the beta box holds its paint and stroke whole (CR-851).
 /** @purity pure */
 function commandFromHighlightBoxColumn(
@@ -500,7 +499,7 @@ function commandFromHighlightBoxColumn(
   }
 }
 
-// Spec: PR-21, PR-26, PR-27, PR-28, PR-50, CM-109
+// Spec: IMPS-852
 // Why: dispatched by column: one field per column, and PR-28's three colors must not land in the text (S-7).
 /** @purity pure */
 function commandFromCommentBoxColumn(
@@ -619,14 +618,14 @@ const THEME_HUE_NAMES: Readonly<Record<ThemeHueName, true>> = {
   indigo: true,
 }
 
-// Spec: FR-041, CM-111, S-73
+// Spec: IMPS-156
 /** @purity pure */
 function commandFromThemeHue(text: string): readonly DocumentCommand[] {
   if (!Object.prototype.hasOwnProperty.call(THEME_HUE_NAMES, text)) return []
   return [{ type: 'editDocumentSettings', set: { themeHue: text as ThemeHueName } }]
 }
 
-// Spec: FR-131, CM-111
+// Spec: IMPS-573, IMPS-574
 /** @purity pure */
 function commandFromParentTaskProgressTolerance(text: string): readonly DocumentCommand[] {
   const workingDays = settledNumber(text)
@@ -646,7 +645,7 @@ function commandsFromStatusDate(text: string, context: InputContext): readonly D
   return [{ type: 'editProject', set: { statusDate: date } }, ...statusLineCentered(context, date)]
 }
 
-// Spec: FR-035, CM-104, FR-046, IMPS-312
+// Spec: IMPS-312
 // Why: an emptied name is handed on as the empty string, which CM-104 refuses (IMPS-312), so the name it started
 // with stays and the refusal is told; clearing the key would accept the empty field as "no name".
 /** @purity pure */
@@ -718,7 +717,7 @@ function commandsFromTaskGroupTitleWidth(text: string): readonly DocumentCommand
   return [{ type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: width } }]
 }
 
-// Spec: FO-13, CM-111, FR-016, FR-158
+// Spec: FO-13, CM-111, FR-016, FR-158, IMPS-1465
 /** @purity pure */
 function commandsFromShowsTimeOfDay(text: string, context: InputContext): readonly DocumentCommand[] {
   const isTimeOfDayVisible = settledTruth(text)

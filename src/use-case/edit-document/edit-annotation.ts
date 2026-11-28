@@ -268,7 +268,7 @@ function snapTargetRefusals(target: Readonly<Record<string, unknown>>, { command
   ]
 }
 
-// Spec: FR-019, ET-22, AT-223
+// Spec: IMPS-831, ET-22, AT-223
 // Why: judged at run time, not left to the type; the Agent API hands commands over as data (AG-5).
 /** @purity pure */
 function leaderTargetRefusals(value: unknown, context: RuleContext): readonly Refusal[] {
@@ -286,7 +286,7 @@ function isOffset(value: unknown): boolean {
   return [fieldOf(value, 'dx'), fieldOf(value, 'dy')].every((one) => typeof one === 'number' && Number.isFinite(one))
 }
 
-// Spec: CM-46, CM-109, FR-019, FR-097
+// Spec: CM-46, CM-109, IMPS-836, FR-097, IMPS-1025, IMPS-852
 // Why: the rules judge the row after the write, and only the leaves the command wrote.
 const COMMENT_BOX_RULES: Readonly<Partial<Record<string, BoxRule<CommentBox>>>> = {
   '/text': (box, { command }) => (box.text === '' ? [reject(command, 'AT-112', 'the text may not be empty; clear it instead')] : []),
@@ -318,7 +318,7 @@ function isInvisible(paint: Paint | undefined): boolean {
   return paint === undefined || (paint.opacityPercent ?? FULL_OPACITY) === 0
 }
 
-// Spec: IV-9, FR-019, FR-007, AT-118
+// Spec: IV-9, FR-019, FR-007, AT-118, IMPS-848, IMPS-123
 // Why: the row's own two rules, judged on the whole row whatever leaf was written.
 /** @purity pure */
 function highlightBoxRefusals(box: HighlightBox, pointers: readonly string[], context: RuleContext): readonly Refusal[] {
@@ -403,7 +403,7 @@ function boxEdited<B extends Box>(document: Document, kind: BoxKind<B>, command:
   return acceptedEdit(withBoxes(document, kind, boxes.map((one) => (one === held ? written.record : one))))
 }
 
-// Spec: FR-019, CM-100, CM-101, ZO-8, ZO-9
+// Spec: FR-019, CM-100, CM-101, ZO-8, ZO-9, IMPS-834
 // Why: the array order is the drawing order (later in front), so the box moves to the end; already last is no edit.
 /** @purity pure */
 function boxToFront<B extends Box>(document: Document, kind: BoxKind<B>, command: string, id: string): EditResult {
@@ -434,7 +434,7 @@ const LANE_TOP = 0
 const LANE_MIDDLE = 50
 const LANE_BOTTOM = 100
 
-// Spec: FR-019, LF-15, IMPS-833
+// Spec: LF-15, IMPS-833
 // Why: the beta stores no snapped height: a task's anchor keeps the drawn one (else the lane middle), a box's top or
 // bottom point goes to its first or last lane's edge, and a box's middle point to its first lane.
 /** @purity pure */
@@ -462,7 +462,7 @@ function isReleased(target: LeaderTarget, released: ReleasedTargets): boolean {
   return target.type === 'highlightBox' && released.highlightBoxIds.has(target.highlightBoxId)
 }
 
-// Spec: FR-019, CM-7, CM-53
+// Spec: FR-019, CM-7, CM-53, IMPS-833
 // Why: released inside the deleting command, so one undo brings back the target and the anchor together (FR-031);
 // read on the schedule data before the delete, while the target is still there to say where it stood.
 /** @purity pure */

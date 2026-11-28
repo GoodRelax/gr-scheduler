@@ -193,7 +193,7 @@ function tableWindowWritesOf(settings: DocumentSettings, table: VisibilityTable,
   return 'set' in edit || 'clear' in edit ? [edit] : []
 }
 
-// Spec: CM-112, UN-20, TV-6
+// Spec: CM-112, UN-20, TV-6, IMPS-1864, IMPS-1865
 /** @purity pure */
 function tableViewWrites(document: Document, held: TableViewsHeld, changes: TableViewChanges): readonly DocumentCommand[] {
   const tables = VISIBILITY_TABLES.filter((table) => !isSameView(changes[table] ?? held[table], held[table]))
@@ -325,7 +325,7 @@ function openSearchPanelMinimized(hands: FrameLoopHands, windows: HeldTableWindo
   if (panel.table !== 'tasks') windows.holdSearchPanel({ ...panel, table: 'tasks' })
 }
 
-// Spec: OP-18, TV-8, TV-12, WB-2, FR-130, S-445, S-636
+// Spec: OP-18, TV-8, TV-12, WB-2, FR-130, S-445, S-636, IMPS-1866
 // Why: the report's table is narrowed by the diagnosis, so its filter coming on starts the diagnosis (OP-18).
 /** @purity non-pure */
 function openTableWindowMinimized(
@@ -383,7 +383,7 @@ type Diagnosis = { readonly readReportTaskUids: () => ReadonlySet<number> | null
 
 type CreatedTasks = ReturnType<typeof createdTasksKeeper>
 
-// Spec: CM-112, UN-20, TV-6, TV-8, SJ-0
+// Spec: CM-112, UN-20, TV-6, TV-8, SJ-0, IMPS-1863
 /** @purity non-pure */
 function tableViewWriterOf(hands: FrameLoopHands, windows: HeldTableWindows, views: () => TableViewsHeld, judged: { readonly diagnosis: Diagnosis; readonly created: CreatedTasks }) {
   /** @purity non-pure */

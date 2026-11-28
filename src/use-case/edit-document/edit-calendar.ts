@@ -202,7 +202,7 @@ function writtenDayText(
   return day === null ? incomingText : textOfSide(day)
 }
 
-// Spec: FR-088, CM-39, AT-20, AT-18
+// Spec: IMPS-733
 // Why: the T-209 default is no row of the document, so the first edit makes one and points the project at it.
 /** @purity pure */
 function withMadeCalendar(held: CalendarParts, reworked: Calendar): CalendarParts {

@@ -204,7 +204,7 @@ export function setTaskGroupShowMode(
   return edited(withTaskGroup(document, { ...taskGroup, showMode: command.showMode }))
 }
 
-// Spec: CM-72, HF-8, T-328, FR-055
+// Spec: CM-72, HF-8, T-328, FR-055, IMPS-806
 /** @purity pure */
 export function setTaskGroupShowModesToAutomaticExceptHidden(document: Document): EditResult {
   return editedByTheCellsOf(document, { type: 'fitPressed' })

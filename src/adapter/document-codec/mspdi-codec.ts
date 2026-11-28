@@ -83,7 +83,6 @@ export const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007'
 // Why: XML reserves names that begin with xml, so the key never meets a carried element of the Project.
 const CARRIED_NAMESPACE = 'xmlns'
 
-// Spec: FR-011, IMPS-423
 // Why: '#' is in no XML name, so the key never meets a carried element; its value is the ActualDuration the
 // stop was counted from, and the stop stays unwritten only while that original is still carried unchanged.
 const STOP_COUNTED_FROM = '#StopCountedFrom'
@@ -110,6 +109,7 @@ export function notice(at: string, what: string): MspdiNotice {
   return { at, what }
 }
 
+// Spec: MR-1
 /** @purity pure */
 export function childOf(element: XmlElement, name: string): XmlElement | null {
   return element.children.find((child) => child.name === name) ?? null
@@ -452,6 +452,7 @@ function highestUidRead(scheduleData: ScheduleData, held: number): number {
   return Math.max(held, ...rows.map((row) => row.uid), ...carried.map(uidOfCarried))
 }
 
+// Spec: IMPS-876
 /** @purity pure */
 function projectFromRoot(root: XmlElement, namespace: string | null): Project {
   const columns = readColumns(root, 'Project', PROJECT_COLUMNS)
@@ -597,7 +598,7 @@ interface TaskTree {
   readonly uids: number[]
 }
 
-// Spec: DF-3, FR-021, MR-4, FR-058
+// Spec: DF-3, FR-021, MR-4, FR-058, IMPS-874, IMPS-914, IMPS-1975, IMPS-1976
 /** @purity pure */
 function tasksFromRoot(root: XmlElement, run: ImportRun): TasksReading {
   const collection = childOf(root, 'Tasks')
@@ -692,7 +693,7 @@ interface LinksReading {
   readonly carried: readonly MspdiElement[]
 }
 
-// Spec: MR-4
+// Spec: MR-4, IMPS-362, DF-4
 /** @purity pure */
 function linksOfTask(element: XmlElement, summaryTarget: SummaryTarget): LinksReading {
   const predecessorLinks: PredecessorLink[] = []
@@ -838,7 +839,7 @@ const NO_BASE_CALENDAR = -1
 
 const WORKING_TIMES_MAX = 5
 
-// Spec: AT-158, AT-159, AT-160
+// Spec: IMPS-759
 // Why: an empty WorkingTimes is carried as it came; consuming it would drop the element from the round trip.
 /** @purity pure */
 function workingTimesOf(day: XmlElement, path: string): readonly WorkingTime[] | null {
@@ -992,7 +993,7 @@ function collection(name: string, rows: readonly XmlElement[]): PlacedChild {
   return { element: { name, text: '', children: rows } }
 }
 
-// Spec: FR-021, DV-12, DV-1, EX-8
+// Spec: IMPS-876, DV-12, DV-1, EX-8
 /** @purity pure */
 function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string, run: ExportRun): readonly XmlElement[] {
   const project = scheduleData.project ?? {}
@@ -1183,7 +1184,7 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElemen
   return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, writtenTaskPassthrough(fade.passthrough, writing)) }
 }
 
-// Spec: FR-011, IMPS-423
+// Spec: IMPS-410, IMPS-422, IMPS-423
 /** @purity pure */
 function writtenTaskColumns(task: Task): PlacedChild[] {
   const countedFrom = task.grs.passthrough?.[STOP_COUNTED_FROM]

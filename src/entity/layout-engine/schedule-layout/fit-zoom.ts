@@ -21,7 +21,6 @@ import { layoutFromSchedule, type ScheduleLayout } from './schedule-layout'
 import { zoomYAtPlanHeightFloor } from './shape-cross-sections'
 import { dateAtX, xFromDay } from './time-axis'
 
-// Spec: FR-055, OP-10, S-75, S-76, S-629, S-630
 export interface FitToScreen {
   readonly dayWidthPx: number
   readonly verticalZoomRatio: number

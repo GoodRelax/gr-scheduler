@@ -317,7 +317,6 @@ function placedFadeOf(task: Task, fade: { readonly fadeIn: number; readonly fade
   }
 }
 
-// Spec: AT-30, AT-100
 // Why: the milestone flag decides the kind (AT-100 holds a shape for a span only); a span without one is a rectangle.
 /** @purity pure */
 function shapeKindOf(task: Task): ShapeKind {
@@ -484,7 +483,6 @@ function lastTaskGroupReserveOf(
   return Math.max(0, lattice - last.height)
 }
 
-// Spec: T-068, AT-61
 /** @purity pure */
 function membersByGroupOf(schedule: ScheduleData): ReadonlyMap<string, readonly Task[]> {
   const membersByGroup = new Map<string, Task[]>()

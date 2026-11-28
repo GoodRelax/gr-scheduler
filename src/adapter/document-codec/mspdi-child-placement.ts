@@ -56,7 +56,7 @@ function heldOfElement(element: XmlElement, path: string, consumed: ReadonlySet<
   return held
 }
 
-// Spec: AT-22, FR-021
+// Spec: AT-22, FR-021, DF-2, IMPS-878
 /** @purity pure */
 export function passthroughOf(element: XmlElement, path: string, consumed: readonly string[]): Passthrough | undefined {
   const held = heldOfElement(element, path, new Set(consumed))

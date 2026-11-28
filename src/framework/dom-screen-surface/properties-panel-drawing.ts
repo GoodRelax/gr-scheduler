@@ -1122,7 +1122,7 @@ function linkTailElements(host: Document, control: PropertyControl): readonly HT
   return tail
 }
 
-// Spec: PTL-15, PTL-16, PTL-17, PR-37, PR-38, CM-105, SQ-1, S-503, FR-006
+// Spec: PTL-15, PTL-16, PTL-17, PR-37, PR-38, CM-105, SQ-1, S-503, FR-006, IMPS-1418
 /** @purity non-pure */
 function linkFieldElements(host: Document, row: string, control: PropertyControl, link: NonNullable<PropertyControl['link']>): readonly HTMLElement[] {
   const name = made(host, 'span', propertyLinkStyle())

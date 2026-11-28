@@ -500,7 +500,7 @@ function verticalRatioWithinBounds(context: InputContext, value: number): number
   return Math.max(VERTICAL_ZOOM_RATIO_FLOOR, Math.min(context.zoomMax, value))
 }
 
-// Spec: IMPS-1589
+// Spec: IMPS-1589, IMPS-1458
 /** @purity pure */
 function dayHeldStill(
   context: InputContext,

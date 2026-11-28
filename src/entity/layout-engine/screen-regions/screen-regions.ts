@@ -151,7 +151,6 @@ export function taskGroupControlLatticeHeightPx(): number {
   return entranceOuterHeightPx() * NOT_STORED_CHROME_SCALE['S-235'] * TASK_GROUP_CONTROL_LATTICE_RANKS
 }
 
-// Spec: FR-039, T-252, S-79
 /** @purity pure */
 function drawnTaskGroupPanelWidthPx(settings: DocumentSettings, ratio: number): number {
   const indents = SETTINGS_CONSTANTS.taskGroupTitleIndent * ratio * SETTINGS_CONSTANTS.maxGroupDepth

@@ -18,7 +18,6 @@ export interface TimeZoneRow {
 // Why: generated from the table (tools/generate_time_zone_roster.py), in the order the choosers offer it.
 export const TIME_ZONE_ROWS: readonly TimeZoneRow[] = timeZoneRoster
 
-// Spec: FR-156, T-376, S-574, AT-157, AT-176
 // Why: the 27 standard-time keys are the table's spelling of the generated offsets; one list, never a second one.
 export type StandardTimeZoneKey = `UTC${StandardUtcOffset}`
 

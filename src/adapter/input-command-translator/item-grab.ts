@@ -623,7 +623,7 @@ function freePointOf(box: CommentBox): FreePoint | null {
   return box.leaderTarget.type === 'freePoint' ? box.leaderTarget : null
 }
 
-// Spec: FR-019
+// Spec: IMPS-830
 // Why: a free point with no readable date stands at the document's start date, as commentGeometry draws it.
 /** @purity pure */
 function stoodDayOf(context: InputContext, free: FreePoint): CalendarDay | null {
@@ -931,7 +931,7 @@ function highlightTaskGroupSpanOf(
   return { upperAt: Math.min(topAt, bottomAt), lowerAt: Math.max(topAt, bottomAt) }
 }
 
-// Spec: CM-110, FR-019, WT-10
+// Spec: CM-110, FR-019, WT-10, IMPS-1533
 // Trap: normalize here, not in edit-annotation.ts: CM-110 checks no direction, so a reversed pair would be stored as dragged.
 /** @purity pure */
 function highlightRangeWrite(
@@ -956,7 +956,7 @@ function highlightRangeWrite(
   }
 }
 
-// Spec: GR-14, CM-109
+// Spec: GR-14, CM-109, IMPS-1538, IMPS-1539
 // Why: the body and the leader move the text box alone, so the comment keeps pointing at its task.
 /** @purity pure */
 function commentBoxMoveWrite(
@@ -977,7 +977,7 @@ function commentBoxMoveWrite(
   ])
 }
 
-// Spec: GR-14, CM-109, RS-44
+// Spec: GR-14, CM-109, RS-44, IMPS-1540, IMPS-1541, IMPS-1542, IMPS-1543
 // Why: the leader and the body offset in one edit, one undo (FR-031): the leader alone would carry the box with it.
 /** @purity pure */
 function commentAnchorMoveWrite(

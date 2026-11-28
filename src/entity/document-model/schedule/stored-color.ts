@@ -5,7 +5,6 @@
 
 import { COLUMN_SHAPES, type Color, type ColorSide, type TaskGroupColor } from './schedule-entities'
 
-// Spec: AT-233, AT-235, AT-236
 export type CustomColor = Extract<Color, { readonly type: 'custom' }>
 
 // Spec: AT-233, AT-234
@@ -17,10 +16,9 @@ export const THEME_COLOR: Color = { type: 'theme' }
 
 const SIDE_HEX = /^#[0-9a-fA-F]{6}$/
 
-// Spec: CV-1, AT-234
 const PALETTE_NAMES: readonly unknown[] = COLUMN_SHAPES.Color['name']?.choices ?? []
 
-// Spec: CV-3, AT-235, AT-236, AT-232
+// Spec: CV-3, AT-235, AT-236, AT-232, IMPS-122
 // Why: the drawn side of a custom color; a side the color lacks reads the other side, as CV-3 says.
 // Temporary: the derived dark side of DFC-3394 (hue kept, lightness inverted) is the drawing side's; here a lacking
 // side still reads the other side's value. Until: DFC-3394 lands its rule.
@@ -40,7 +38,7 @@ function isColorSide(value: unknown): value is ColorSide {
   return !('isCalculatedFromOppositeColorScheme' in side) || side['isCalculatedFromOppositeColorScheme'] === true
 }
 
-// Spec: CV-1, CV-2, AT-233
+// Spec: CV-1, CV-2, AT-233, IMPS-125
 /** @purity pure */
 export function isStoredColor(value: unknown): value is Color {
   if (value === null || typeof value !== 'object') return false
@@ -65,7 +63,7 @@ export function isTaskGroupColor(value: unknown): value is TaskGroupColor {
   return isStoredColor(value) && !(value.type === 'palette' && NAMES_NO_TASK_GROUP_TAKES.includes(value.name))
 }
 
-// Spec: CV-4, AT-232
+// Spec: CV-4, AT-232, IMPS-121
 // Why: null when chosen is not one #rrggbb, i.e. not a pick from the custom entrance. The other side is kept only
 // when a person chose it (no isCalculatedFromOppositeColorScheme): a calculated side follows the new pick instead.
 /** @purity pure */

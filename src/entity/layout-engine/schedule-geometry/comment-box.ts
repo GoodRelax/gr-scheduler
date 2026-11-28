@@ -202,7 +202,7 @@ export interface AnchorSurroundings {
 
 const PERCENT = 100
 
-// Spec: LF-15, FR-019, NG-7, AT-218
+// Spec: LF-15, FR-019, NG-7, AT-218, IMPS-832
 // Why: the one formula for where a tip stands, read by the drawing and the drag; an undrawn target answers null.
 /** @purity pure */
 export function commentAnchorPointOf(around: AnchorSurroundings, box: CommentBox): Point | null {

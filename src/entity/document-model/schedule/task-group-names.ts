@@ -5,7 +5,7 @@
 
 import type { ScheduleData, TaskGroup } from './schedule-entities'
 
-// Spec: AT-53
+// Spec: IMPS-915
 // Why: an absent name is an empty title; the name never follows the representative task's name (JDG-3315).
 /** @purity pure */
 function nameOfTaskGroup(taskGroup: TaskGroup): string {

@@ -121,7 +121,6 @@ function pinToggled(context: InputContext, taskGroupId: string): TranslatedInput
   return changed([isPinned ? { type: 'unpinTaskGroup', taskGroupId } : { type: 'pinTaskGroup', taskGroupId }])
 }
 
-// Spec: CM-27, T-050
 /** @purity pure */
 function taskGroupDeleted(_context: InputContext, taskGroupId: string): TranslatedInput {
   return changed([{ type: 'deleteTaskGroup', taskGroupId: taskGroupId }])

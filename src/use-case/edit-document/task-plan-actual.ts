@@ -351,7 +351,7 @@ function placedLastDayText(data: ScheduleData, task: Task, within: WorkingCalend
   return { ok: true, text: textOfFinishSide(settled.lastDay, projectOf(data)) }
 }
 
-// Spec: CM-13, FR-010, FR-103
+// Spec: CM-13, FR-010, FR-103, IMPS-387, IMPS-406
 /** @purity pure */
 export function setTaskProgressStatus(
   document: Document,

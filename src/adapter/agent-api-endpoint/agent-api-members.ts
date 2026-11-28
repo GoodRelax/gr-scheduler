@@ -1117,6 +1117,7 @@ function screenActionThrough(wiring: AgentApiWiring, member: keyof AgentApi, act
   return unchangedOutcomeOf(snapshot)
 }
 
+// Spec: IMPS-557, IMPS-558, IMPS-559
 /** @purity non-pure */
 function runDelayDiagnosisThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'runDelayDiagnosis', wiring.runDelayDiagnostics, 'the wiring carries no Delay Diagnosis window')

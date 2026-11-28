@@ -311,7 +311,6 @@ type HeldWindowName = keyof HeldTableViews
 
 type HeldTableWindow = NonNullable<HeldTableViews[HeldWindowName]>
 
-// Spec: OP-18, T-372, JF-1
 const COLUMNS_OF_TABLE: { readonly [T in HeldWindowName]: ReadonlySet<string> } = {
   searchWindow: new Set([
     'progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish',

@@ -281,7 +281,7 @@ function editTaskFields(
   return acceptedEdit(withTask(document, settled))
 }
 
-// Spec: CM-7, FR-019, JDG-3315
+// Spec: IMPS-833, CM-7, IMPS-233, IMPS-240, IMPS-242
 // Why: no IV-2 refusal (an earlier CM-7 of a select-all may take this subtree, AG-3); snapped tips go free (FR-031).
 /** @purity pure */
 function deleteTask(document: Document, uid: Task['uid'], drawnTips: DrawnTipLanePercents): EditResult {
@@ -343,7 +343,7 @@ function editHeldTask(document: Document, command: HeldTaskCommand, task: Task, 
   }
 }
 
-// Spec: T-108, IV-2
+// Spec: T-108, IV-2, HM-10, HM-2, HM-3, IMPS-1402, IMPS-1421, IMPS-427, IMPS-428
 /** @purity pure */
 export function editTask(document: Document, command: TaskCommand, _defaultTaskGroupName: string, drawnTips = NO_DRAWN_TIPS): EditResult {
   const within = workingCalendarOf(document.scheduleData)

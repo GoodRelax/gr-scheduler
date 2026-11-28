@@ -24,7 +24,7 @@ function parentRefusalOf(
   return reject('CM-26', 'FR-085', `the parent is already at the deepest depth allowed (${SETTINGS_CONSTANTS.maxGroupDepth})`)
 }
 
-// Spec: CM-26, FR-085, AT-55, AT-54
+// Spec: CM-26, FR-085, AT-55, AT-54, IMPS-1952, IMPS-1953, IMPS-1954, IMPS-915
 // Why: a task group may hold neither a name nor a representative task (JDG-3315: no name is forced); the
 // show mode is the command's (absent: automatic, JDG-3684).
 /** @purity pure */

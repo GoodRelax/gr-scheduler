@@ -139,7 +139,7 @@ function withLinesDeleted(document: Document, command: DependencyCommandOf<'dele
   return acceptedEdit(withTask(document, withPredecessorLinks(successor, kept)))
 }
 
-// Spec: CM-37, CM-93, CM-38, FR-009, AT-47
+// Spec: CM-37, CM-93, CM-38, FR-009, AT-47, IMPS-337, IMPS-343, IMPS-347, IMPS-358, CD-3
 /** @purity pure */
 export function editDependency(document: Document, command: DependencyCommand): EditResult {
   switch (command.type) {

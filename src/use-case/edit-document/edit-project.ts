@@ -100,7 +100,7 @@ const PROJECT_GROUPS = setGroupsOf<EditProjectSet>()()
 
 const NO_PROJECT: Project = {}
 
-// Spec: CM-104, CM-94, CM-98
+// Spec: CM-104, CM-94, CM-98, IMPS-312
 /** @purity pure */
 export function editProject(document: Document, command: ProjectCommand): EditResult {
   if (command.type === 'editProject') return projectEdited(document, command)

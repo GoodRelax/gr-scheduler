@@ -58,7 +58,7 @@ function strokeWidthRefusals(stroke: Stroke | undefined): readonly Refusal[] {
   return [reject('CM-106', 'AT-104', `the outline width must be a whole number from ${low} to ${high}, not ${width}`)]
 }
 
-// Spec: CM-106, FR-083, IV-22, IV-9
+// Spec: CM-106, FR-083, IV-22, IV-9, IMPS-123
 // Why: only the shape of the other kind is refused; a style that holds no shape draws the default of its kind.
 /** @purity pure */
 function styleRefusals(task: Task, style: TaskStyle): readonly Refusal[] {
@@ -93,7 +93,7 @@ function shapeChoiceRefusals(style: TaskStyle): readonly Refusal[] {
 // Spec: T-108, CM-106
 const EDIT_TASK_STYLE_GROUPS = setGroupsOf<EditTaskStyleSet>()()
 
-// Spec: CM-106, FR-083, FR-016
+// Spec: CM-106, FR-083, FR-016, IMPS-1893, IMPS-135
 /** @purity pure */
 export function editTaskStyle(document: Document, command: TaskCommandOf<'editTaskStyle'>, task: Task): EditResult {
   const written = editedRecord(task.grs.style, command, EDIT_TASK_STYLE_GROUPS, EDIT_TASK_STYLE_CLEARS)

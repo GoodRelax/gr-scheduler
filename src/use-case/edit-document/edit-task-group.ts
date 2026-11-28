@@ -399,7 +399,7 @@ function deleteTaskGroup(document: Document, command: TaskGroupCommandOf<'delete
   return edited(documentWithTableWindowsKept(withSettingsReleasedFrom(released, taskGroupIds)))
 }
 
-// Spec: CM-26, CM-27, CM-28, CM-107, CM-35, CM-85, CM-113, CM-114, CM-115, CM-116, CM-72, CM-73
+// Spec: CM-26, CM-27, CM-28, CM-107, CM-35, CM-85, CM-113, CM-114, CM-115, CM-116, CM-72, CM-73, IMPS-233, IMPS-242, IMPS-243, IMPS-245
 // Trap: a command that changes nothing returns the same document object; a write is detected
 // by the scheduleData reference.
 /** @purity pure */

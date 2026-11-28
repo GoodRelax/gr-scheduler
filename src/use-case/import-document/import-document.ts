@@ -356,7 +356,7 @@ function baselineTaskOf(task: Task): BaselineTask {
   }
 }
 
-// Spec: OP-9, FR-015, S-46
+// Spec: OP-9, FR-015, S-46, IMPS-1447, IMPS-1448, IMPS-1451, IMPS-1453, IMPS-1455, IMPS-1456, IMPS-1457, UN-18
 /** @purity pure */
 function baselinedDocument(request: ImportRequest): ImportOutcome {
   const currentTaskUids = new Set((request.current.scheduleData.tasks ?? NO_ROWS).map((task) => task.uid))
@@ -762,7 +762,7 @@ interface TaskUidMapping {
 
 // Spec: T-032, MG-2, MG-3
 // Why: resolved before writing, since a dependency or parent task may point at a later task.
-// STOP: spec does not decide two incoming tasks landing on one current task. Looked in T-032, MG-2, MG-3 (PND-487)
+// Provisional: OPQ-10
 /** @purity pure */
 function mergedTaskUids(input: MergeInput, incoming: MergeLists, tally: MergeTally): TaskUidMapping {
   const mergedUidOf = new Map<number, number>()
@@ -892,7 +892,7 @@ function mergedAssignments(
   return assignments
 }
 
-// Spec: FR-019, RL-33, IV-2
+// Spec: IMPS-833, RL-33, IV-2
 // Why: the leader follows its task's renumbered uid; a leader whose task group, task or highlight box the merge
 // does not hold has no place left, so the box is dropped with its reference (beta holds no fallback point).
 /** @purity pure */
@@ -981,7 +981,7 @@ function untouchedTaskReport(
   return { onlyInCurrent, missingSinceLastImport }
 }
 
-// Spec: T-032, MG-5, MG-8, MG-13
+// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, IMPS-902
 /** @purity pure */
 function builtMerge(input: MergeInput): ImportOutcome {
   const { request, answers } = input

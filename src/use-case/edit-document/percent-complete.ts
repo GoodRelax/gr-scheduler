@@ -29,7 +29,6 @@ export function repriced(within: WorkingCalendar, task: Task): Task {
   return repricedBy(workingTimeCounterOf(within), task)
 }
 
-// Spec: FR-012, JDG-3309
 /** @purity pure */
 function repricedBy(count: WorkingTimeCounter, task: Task): Task {
   const percentComplete = percentCompleteOf(count, task)

@@ -55,7 +55,7 @@ export const DAILY_RECURRENCE_KIND = 1
 const NO_RECURRENCE_KIND = 9
 const ONE_DAY_PERIOD = 1
 
-// Spec: AT-82, AT-204, FR-054
+// Spec: AT-82, AT-204, FR-054, IMPS-758
 /** @purity pure */
 export function isNonRecurringException(exception: Pick<Exception, 'type' | 'period'>): boolean {
   const kind = exception.type

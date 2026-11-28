@@ -1303,7 +1303,7 @@ function lookToggleOf(entry: string, settings: DocumentSettings): DocumentComman
   return { type: 'editDocumentSettings', set: { taskPlacementDirection: isUpNow ? 'topToBottom' : 'bottomToTop' } }
 }
 
-// Spec: FR-049, CM-111
+// Spec: IMPS-861, IMPS-865
 /** @purity pure */
 function commandFromVisibleElement(element: VisibleElement, context: InputContext): TranslatedInput {
   // Trap: read the document, not the drawn entry: a skipped paint leaves it stale and stuck.
