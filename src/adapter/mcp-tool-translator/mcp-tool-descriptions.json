@@ -484,7 +484,12 @@
     "type": "object",
     "properties": {
      "tableWindow": {
-      "type": "object",
+      "type": "string",
+      "enum": [
+       "searchWindow",
+       "delayDiagnosisReportWindow",
+       "resourceListWindow"
+      ],
       "description": "The window to close: the Delay Diagnosis Report window (delayDiagnosisReportWindow)"
      }
     }

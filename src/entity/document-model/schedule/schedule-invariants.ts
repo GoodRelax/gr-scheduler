@@ -251,6 +251,13 @@ interface DocumentRows {
 const ROWS_OF_ENTITY: ReadonlyMap<string, EntityRows> =
   new Map(ENTITY_ROWS.map((one) => [one.entity, one]))
 
+// Spec: IV-23
+// Why: a Task holding no style is the breach of IV-23, named there; reading it elsewhere would throw first.
+/** @purity pure */
+function heldStyleOf(task: Task): Task['grs']['style'] | undefined {
+  return rowOf((task as unknown as Readonly<Record<string, unknown>>)['grs'])?.['style'] as Task['grs']['style'] | undefined
+}
+
 /** @purity pure */
 function rowOf(held: unknown): Readonly<Record<string, unknown>> | null {
   if (held === null || typeof held !== 'object' || Array.isArray(held)) return null
@@ -543,8 +550,7 @@ const INVARIANTS: readonly Invariant[] = [
       const found: Breach[] = []
       // Why: a task style draws no fill or line when the key is absent (AT-102, AT-103).
       for (const [index, task] of tasksOf(schedule).entries()) {
-        // Why: a Task holding no style is the breach of IV-23, named there; reading it here would throw first.
-        const style = rowOf((task as unknown as Readonly<Record<string, unknown>>)['grs'])?.['style'] as typeof task.grs.style | undefined
+        const style = heldStyleOf(task)
         if (style !== undefined && style.fill === undefined && style.stroke === undefined) {
           found.push({
             at: `/scheduleData/tasks/${index}/grs/style`,
@@ -783,7 +789,8 @@ const INVARIANTS: readonly Invariant[] = [
       const found: Breach[] = []
       for (const [index, task] of tasksOf(schedule).entries()) {
         const milestone = task.milestone === true
-        const wrong = milestone ? task.grs.style.taskShape : task.grs.style.milestoneShape
+        const style = heldStyleOf(task)
+        const wrong = milestone ? style?.taskShape : style?.milestoneShape
         if (wrong === undefined) continue
         found.push({
           at: `/scheduleData/tasks/${index}/grs/style`,

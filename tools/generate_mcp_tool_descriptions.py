@@ -161,7 +161,8 @@ def build():
             'name': member['name'],
             'description': description,
             'inputSchema': generate_document_commands.with_command_shapes(
-                generate_agent_api.mcp_input_schema(member), member, doc),
+                generate_document_commands.with_named_string_unions(
+                    generate_agent_api.mcp_input_schema(member), member), member, doc),
         })
     names = [one['name'] for one in tools]
     if len(names) != len(set(names)):

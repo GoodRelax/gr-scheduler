@@ -140,6 +140,10 @@ LINE_WIDTH = 110
 WRITE_REQUEST_TYPE = 'WriteRequest'
 COMMAND_LIST_TYPE = 'readonly DocumentCommand[]'
 STAMP_TYPE = 'DocumentStamp'
+# A named Agent API argument type that is a union of string values held by a value of one command here,
+# as src defines it (TableWindowName = the tableWindow of editTableWindow, edit-document-settings.ts).
+# The MCP input prints it as the string enum of those values, not as an object (design-mcp-relay.md 3.1).
+NAMED_STRING_UNIONS = {'TableWindowName': ('editTableWindow', 'tableWindow')}
 DROPPED_SCHEMA_KEYS = ('description', 'default', '$comment', 'title', 'examples')
 # The second MCP resource of the relay (AG-12 (8), design-mcp-relay.md 3.1).
 REL_COMMANDS_SCHEMA = 'docs/spec/_source/grs-commands.schema.json'
@@ -965,6 +969,39 @@ def kind_item_schema(doc):
                                  for row in doc['rows']]
     kind = {'type': 'string', 'enum': [row['name'] for row in doc['rows']], 'description': '\n'.join(told)}
     return {'type': 'object', 'properties': {DISCRIMINATOR: kind}, 'required': [DISCRIMINATOR]}
+
+
+def named_string_values(type_name, doc):
+    """The values of a named string union of NAMED_STRING_UNIONS, read from its command value.
+
+    @purity pure
+    """
+    command, value = NAMED_STRING_UNIONS[type_name]
+    for row in doc['rows']:
+        if row['name'] != command:
+            continue
+        for one in row.get('values', []):
+            if one['name'] == value and one.get('type') == 'enum':
+                return list(one['values'])
+    stop('%s: the command %s holds no enum value %s' % (type_name, command, value))
+
+
+def with_named_string_unions(input_schema, member):
+    """The MCP input of one Agent API member, with each argument of a named string union type
+    printed as the string enum of its values (design-mcp-relay.md 3.1 means object types by a named type).
+
+    @purity semi-pure-mutable
+    """
+    named = [one for one in member.get('mcpOnlyKeys', member['arguments']) if one['type'] in NAMED_STRING_UNIONS]
+    if not named:
+        return input_schema
+    doc, _columns = load()
+    out = copy.deepcopy(input_schema)
+    for one in named:
+        node = out['properties'][one['name']]
+        node.update({'type': 'string', 'enum': named_string_values(one['type'], doc)})
+        out['properties'][one['name']] = {key: node[key] for key in ('type', 'enum', 'description') if key in node}
+    return out
 
 
 def with_command_shapes(input_schema, member, agent_doc):

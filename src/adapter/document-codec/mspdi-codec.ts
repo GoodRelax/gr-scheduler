@@ -83,6 +83,11 @@ export const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007'
 // Why: XML reserves names that begin with xml, so the key never meets a carried element of the Project.
 const CARRIED_NAMESPACE = 'xmlns'
 
+// Spec: FR-011, IMPS-423
+// Why: '#' is in no XML name, so the key never meets a carried element; its value is the ActualDuration the
+// stop was counted from, and the stop stays unwritten only while that original is still carried unchanged.
+const STOP_COUNTED_FROM = '#StopCountedFrom'
+
 // Why: element paths, not names; the table keys by path because one name changes shape with its parent.
 export const PATHS = {
   project: 'Project',
@@ -733,9 +738,16 @@ function withStopsFromActualDurations(scheduleData: ScheduleData, run: ImportRun
   const tasks = scheduleData.tasks.map((task) => {
     if (task.stop !== undefined) return task
     const stop = stopCountedFrom(task, within, run)
-    return stop === undefined ? task : { ...task, stop }
+    return stop === undefined ? task : withStopCountedFrom({ ...task, stop })
   })
   return { ...scheduleData, tasks }
+}
+
+// Spec: IMPS-423
+/** @purity pure */
+function withStopCountedFrom(task: Task): Task {
+  const passthrough = { ...task.grs.passthrough, [STOP_COUNTED_FROM]: task.grs.passthrough?.['ActualDuration'] ?? '' }
+  return { ...task, grs: { ...task.grs, passthrough } }
 }
 
 // Spec: IMPS-756
@@ -1157,7 +1169,7 @@ function isGrsSourced(scheduleData: ScheduleData): boolean {
 function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElement {
   const fade = writtenFadeValues(task, writing.frames)
   const named: PlacedChild[] = [
-    ...writtenColumns(task, TASK_COLUMNS),
+    ...writtenTaskColumns(task),
     // Why: ID, OutlineNumber, OutlineLevel and Summary are values of the order and the tree, not of the task (EX-2).
     leaf('ID', String(index + writing.base)),
     ...optionalLeaf('OutlineNumber', writing.numbers.get(task.uid)),
@@ -1168,11 +1180,23 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElemen
     ...fade.appended,
     ...writtenConstraintOfGrs(task, writing),
   ]
-  const carried = fade.passthrough
-  const passthrough = isGrsSourced(writing.scheduleData) && carried !== undefined
-    ? withoutKeys(carried, CONSTRAINT_LEAVES)
-    : carried
-  return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, passthrough) }
+  return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, writtenTaskPassthrough(fade.passthrough, writing)) }
+}
+
+// Spec: FR-011, IMPS-423
+/** @purity pure */
+function writtenTaskColumns(task: Task): PlacedChild[] {
+  const countedFrom = task.grs.passthrough?.[STOP_COUNTED_FROM]
+  const isStopCounted = countedFrom !== undefined && countedFrom === (task.grs.passthrough?.['ActualDuration'] ?? '')
+  return writtenColumns(task, isStopCounted ? TASK_COLUMNS.filter(([column]) => column !== 'stop') : TASK_COLUMNS)
+}
+
+// Spec: IMPS-1976, IMPS-423
+/** @purity pure */
+function writtenTaskPassthrough(carried: Passthrough | undefined, writing: TaskWriting): Passthrough | undefined {
+  if (carried === undefined) return undefined
+  const leaves = isGrsSourced(writing.scheduleData) ? [...CONSTRAINT_LEAVES, STOP_COUNTED_FROM] : [STOP_COUNTED_FROM]
+  return withoutKeys(carried, leaves)
 }
 
 const MUST_START_ON = '2'

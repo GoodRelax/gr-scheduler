@@ -70,7 +70,24 @@ function styleRefusals(task: Task, style: TaskStyle): readonly Refusal[] {
   if (style.fill === undefined && style.stroke === undefined) {
     faults.push(reject('CM-106', 'IV-9', 'a task may not be drawn with neither a fill nor a stroke'))
   }
-  return [...faults, ...strokeWidthRefusals(style.stroke)]
+  return [...faults, ...shapeChoiceRefusals(style), ...strokeWidthRefusals(style.stroke)]
+}
+
+// Spec: CM-106, AT-100, AT-101, SH-5, AG-5
+// Why: judged at run time, not left to the type; the Agent API hands commands over as data (AG-5).
+// The rosters are the columns' own generated choices, never a second copy.
+/** @purity pure */
+function shapeChoiceRefusals(style: TaskStyle): readonly Refusal[] {
+  const faults: Refusal[] = []
+  const taskShapes = COLUMN_SHAPES.TaskStyle.taskShape?.choices ?? []
+  if (style.taskShape !== undefined && !taskShapes.includes(style.taskShape)) {
+    faults.push(reject('CM-106', 'AT-100', `the task shape is not one of ${taskShapes.join(', ')}`))
+  }
+  const milestoneShapes = COLUMN_SHAPES.TaskStyle.milestoneShape?.choices ?? []
+  if (style.milestoneShape !== undefined && !milestoneShapes.includes(style.milestoneShape)) {
+    faults.push(reject('CM-106', 'AT-101', 'the milestone figure is not one of those table T-012 SH-5 names'))
+  }
+  return faults
 }
 
 // Spec: T-108, CM-106

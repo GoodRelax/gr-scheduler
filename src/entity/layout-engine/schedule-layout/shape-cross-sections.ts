@@ -64,11 +64,13 @@ export function drawnEdgeOverhangOf(shapeKind: ShapeKind, outlineWidth: number):
   return isLaidBelow(shapeKind) ? 0 : outlineWidth / 2
 }
 
+// Spec: VG-5, LF-2, LF-3, S-39
+// Why: a lane with no outline named (an empty lane, the rectangle floor) is laid at the S-39 width (unnamedOutlineWidthOf).
 /** @purity pure */
 export function drawnExtentOf(
   shapeKind: ShapeKind,
   settings: DrawnSettings,
-  outlineWidth: number = settings.planStroke,
+  outlineWidth: number = unnamedOutlineWidthOf(settings),
 ): number {
   return reservedHeight(shapeKind, settings) + drawnEdgeOverhangOf(shapeKind, outlineWidth) * 2
 }
