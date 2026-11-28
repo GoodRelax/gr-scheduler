@@ -17,6 +17,29 @@ const saveAs = async (page: Page, format: 'IO-2' | 'IO-3' | 'IO-4'): Promise<{ n
 
 const exportSvg = (page: Page): Promise<string> => page.evaluate(() => (window as any).grSchedulerAgentApi.exportSvg().value)
 
+// Spec: PTD-3, PTD-4
+// Why: a press that hits an item acts on it (PTD-3); only empty ground creates (PTD-4), so the stretch is measured off
+// the drawing: no item figure or text within a grab margin of the line, inside the Task Group Lanes.
+const emptyStretch = (page: Page, length: number): Promise<{ from: { x: number; y: number }; to: { x: number; y: number } }> =>
+  page.evaluate((asked: { length: number; margin: number }) => {
+    const svg = document.querySelector('[data-role="Schedule Canvas"] svg')
+    const ruler = svg?.querySelector('[data-figure="ruler-ground"]')?.getBoundingClientRect()
+    if (svg === null || svg === undefined || ruler === undefined) throw new Error('no drawing with a ruler ground')
+    const lanesBottom = svg.getBoundingClientRect().bottom
+    const items = Array.from(svg.querySelectorAll('[data-figure], text'))
+      .filter((one) => one.tagName === 'text' || /^(task-\d|box-|comment-|dep-)/.test(one.getAttribute('data-figure') ?? ''))
+      .map((one) => one.getBoundingClientRect())
+      .filter((box) => box.width > 0 || box.height > 0)
+    const isClear = (x: number, y: number): boolean =>
+      items.every((box) => y < box.top - asked.margin || y > box.bottom + asked.margin || x + asked.length < box.left - asked.margin || x > box.right + asked.margin)
+    for (let y = ruler.bottom + 3 * asked.margin; y < lanesBottom - 3 * asked.margin; y += 10) {
+      for (let x = ruler.left + 3 * asked.margin; x + asked.length < ruler.right - 3 * asked.margin; x += 20) {
+        if (isClear(x, y)) return { from: { x, y }, to: { x: x + asked.length, y } }
+      }
+    }
+    throw new Error('the drawing has no empty stretch of ' + String(asked.length) + 'px')
+  }, { length, margin: 24 })
+
 // Spec: T-231
 const normalizedSvg = (svg: string): string => svg.replace(STAMP, 'STAMP').replace(/-?\d+\.\d+/g, (n) => Number(n).toFixed(2)).replace(/>\s+</g, '><')
 
@@ -83,7 +106,8 @@ test('SCN-40 SCN-42 SCN-43 UC-011 save the document and hand it out (FR-096, FR-
 
   await test.step('SCN-43 UC-011.OK: starting anew asks first, then shows the empty document (FR-095, OP-4, T-342 BK-1 BK-2)', async () => {
     await press(page, 'IC-23')
-    await drag(page, { x: 1500, y: 1000 }, { x: 1700, y: 1000 })
+    const stretch = await emptyStretch(page, 200)
+    await drag(page, stretch.from, stretch.to)
     await page.keyboard.type('Unsaved work')
     await page.keyboard.press('Enter')
     await press(page, 'IC-23')

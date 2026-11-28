@@ -89,7 +89,7 @@ const PROMPT = JSON.parse(
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schemaVersion: string; readonly documentSettings: unknown }
+) as { readonly schemaVersionUtc: string; readonly documentSettings: unknown }
 
 const SCHEMA_TEXT = JSON.stringify(
   JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')),
@@ -134,7 +134,7 @@ const FENCE = '```'
 /** @purity non-pure */
 function expectedCopy(language: Language): string {
   return (
-    `${manuscriptOf(language)}\n\nschemaVersion: ${TEMPLATE.schemaVersion}` +
+    `${manuscriptOf(language)}\n\nschemaVersion: ${TEMPLATE.schemaVersionUtc}` +
     `\n\n${FENCE}json\n${PROMPT.emptyDocument}\n${FENCE}\n`
   )
 }
@@ -261,22 +261,23 @@ test.describe('CR-562 -- the clauses and the generated seam these cases are driv
     expect(PROMPT.en).toBe(manuscriptOf('en'))
     expect(PROMPT.ja, 'premise: the two manuscripts differ').not.toBe(PROMPT.en)
     expect(PROMPT.schema).toBe(SCHEMA_TEXT)
-    expect(PROMPT.schemaVersion).toBe(TEMPLATE.schemaVersion)
+    expect(PROMPT.schemaVersion).toBe(TEMPLATE.schemaVersionUtc)
     expect(PROMPT.emptyDocument).toBe(JSON.stringify(JSON.parse(PROMPT.emptyDocument)))
   })
 
   // Spec: IMPS-1082
   test(FR_068_BASE, () => {
     const base = JSON.parse(PROMPT.emptyDocument) as {
-      schemaVersion: string
-      schedule: { tasks: unknown[] }
+      schemaVersionUtc: string
+      scheduleData: { tasks?: unknown[] }
       documentSettings: unknown
     }
     const report = validateDocument(base)
     expect(report.errors).toEqual([])
-    expect(base.schemaVersion).toBe(TEMPLATE.schemaVersion)
+    expect(base.schemaVersionUtc).toBe(TEMPLATE.schemaVersionUtc)
     expect(base.documentSettings).toEqual(TEMPLATE.documentSettings)
-    expect(base.scheduleData.tasks).toEqual([])
+    // Why: beta omits an empty array (the schema's tasks has minItems 1).
+    expect(base.scheduleData.tasks ?? []).toEqual([])
   })
 })
 
@@ -346,12 +347,12 @@ test.describe(`IC-115 -- ${FR_068_NO_SURFACE}`, () => {
       await openDocument(stage.page, 'base.json', PROMPT.emptyDocument)
       const held = await stage.page.evaluate(() => {
         const api = (globalThis as unknown as { grSchedulerAgentApi: { readDocument(): unknown } }).grSchedulerAgentApi
-        return api.readDocument() as { schemaVersion: string; schedule: { tasks: unknown[]; taskGroups: { id: string }[] } }
+        return api.readDocument() as { schemaVersionUtc: string; scheduleData: { tasks?: unknown[]; taskGroups?: { id: string }[] } }
       })
-      const base = JSON.parse(PROMPT.emptyDocument) as { schedule: { taskGroups: { id: string }[] } }
-      expect(held.scheduleData.tasks).toEqual([])
-      expect(held.scheduleData.taskGroups.map((row) => row.id)).toEqual(base.scheduleData.taskGroups.map((row) => row.id))
-      expect(held.schemaVersion).toBe(TEMPLATE.schemaVersion)
+      const base = JSON.parse(PROMPT.emptyDocument) as { scheduleData: { taskGroups?: { id: string }[] } }
+      expect(held.scheduleData.tasks ?? []).toEqual([])
+      expect((held.scheduleData.taskGroups ?? []).map((row) => row.id)).toEqual((base.scheduleData.taskGroups ?? []).map((row) => row.id))
+      expect(held.schemaVersionUtc).toBe(TEMPLATE.schemaVersionUtc)
     } finally {
       await stage.close()
     }

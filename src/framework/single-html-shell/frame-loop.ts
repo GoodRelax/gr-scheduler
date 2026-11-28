@@ -21,6 +21,7 @@ import {
   type HistoryLimits,
 } from '../../entity/document-model/edit-history/edit-history'
 import {
+  dateTextOf,
   delayDiagnosticsReportRows,
   diagnosedMarkerRowsOf,
   scheduleViolations,
@@ -1465,7 +1466,7 @@ function spanExportViewOf(
       stored,
     )
   const reach = regionsAt(SETTINGS_CONSTANTS.exportCanvasHeightCap)
-  const top = { leftEdgeDay: textOfDay(span.start), topEdgeTaskGroupId: firstRowIdOf(document) ?? '' }
+  const top = { leftEdgeDay: dateTextOf(span.start), topEdgeTaskGroupId: firstRowIdOf(document) ?? '' }
   const settings: DocumentSettings = {
     ...stored,
     dayWidthPx: reach.taskGroupArea.width / days / displayScaleFractionOf(stored),

@@ -168,7 +168,7 @@ def empty_document():
 
     @purity semi-pure-mutable
     """
-    settings = startup.settings_defaults()
+    settings = startup.with_template_depth(startup.settings_defaults())
     # CR-851: assembled in the alpha shape the startup generator builds in,
     # then turned into beta GRS JSON by the same converter it uses.
     alpha = {

@@ -79,7 +79,6 @@ test('SX-1 / HS-1 / HS-2 / HS-3: a GRS JSON written through IC-2 names the file,
 test('HS-8: the two lines do not count toward the App Header height and stay inside it at the default 16px ground', async ({ page }) => {
   await launch(page)
   const before = (await savedFiles(page)).length
-  // Step: SK-11 names the file in every build, so both lines hold text before the header is measured
   await page.keyboard.press('Control+s')
   await expect.poll(async () => (await savedFiles(page)).length).toBe(before + 1)
   await settle(page)
@@ -97,7 +96,7 @@ test('SK-25 / FR-095 / T-342: N with nothing unsaved asks nothing and leaves the
   await settle(page)
   await expect(page.locator('[data-role="Confirmation"]'), 'FR-095: N asked with nothing unsaved').toHaveCount(0)
   const document = await readDocument(page)
-  expect(document.scheduleData.tasks).toEqual([])
+  expect(document.scheduleData.tasks ?? []).toEqual([])
   expect(document.scheduleData.taskGroups).toHaveLength(1)
 })
 
@@ -161,5 +160,5 @@ test('FR-067 / RS-67 / BT-4: an exported .html holding two embedded documents te
   expect([RS_67?.text.en, RS_67?.text.ja].some((words) => words !== undefined && told.includes(words)), 'FR-067: RS-67 was not told at start-up').toBe(true)
   await enableAgentApi(page)
   const document = await readDocument(page)
-  expect(document.scheduleData.tasks, 'BT-4: the exported .html did not fall to the empty document').toEqual([])
+  expect(document.scheduleData.tasks ?? [], 'BT-4: the exported .html did not fall to the empty document').toEqual([])
 })

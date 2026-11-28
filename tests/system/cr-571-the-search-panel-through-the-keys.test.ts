@@ -70,8 +70,8 @@ async function exportedSvg(page: Page): Promise<string> {
   return page.evaluate(async () => {
     const api = (window as unknown as { grSchedulerAgentApi?: { exportSvg(): unknown } }).grSchedulerAgentApi
     if (api === undefined) throw new Error('FR-065: the Agent API is not installed')
-    const answer = (await api.exportSvg()) as { ok: boolean; value?: unknown }
-    if (!answer.ok) throw new Error('AM-13 refused')
+    const answer = (await api.exportSvg()) as { isAccepted: boolean; value?: unknown }
+    if (!answer.isAccepted) throw new Error('AM-13 refused')
     return String(answer.value)
   })
 }

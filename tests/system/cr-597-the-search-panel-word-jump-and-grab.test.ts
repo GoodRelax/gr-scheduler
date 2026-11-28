@@ -118,32 +118,25 @@ async function openErpSampleWithCommentBox(page: Page): Promise<number> {
   const uid = await firstTaskUid(page, TASK_WORD)
   const text = await page.evaluate(
     async (asked: { id: string; word: string; uid: number }) => {
-      const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): Promise<{ ok: boolean; value: string }> } })
+      const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): { isAccepted: boolean; value?: string } } })
         .grSchedulerAgentApi
-      const exported = await api.exportJson()
-      if (!exported.ok) throw new Error('AM-11 refused')
+      const exported = api.exportJson()
+      if (!exported.isAccepted || exported.value === undefined) throw new Error('AM-11 refused')
       const held = JSON.parse(exported.value) as {
-        schedule: { commentBoxes: unknown[]; taskGroupMembers: { taskUid: number; taskGroupId: string }[] }
+        scheduleData: { commentBoxes?: unknown[]; tasks: { uid: number; grs: { taskGroupId: string } }[] }
       }
-      const row = held.scheduleData.taskGroupMembers.find((one) => one.taskUid === asked.uid)?.taskGroupId ?? null
-      held.scheduleData.commentBoxes.push({
-        id: asked.id,
-        leaderShapeKind: null,
-        text: asked.word,
-        anchorDate: '2026-06-01',
-        anchorTaskGroupId: row,
-        anchorBandFraction: null,
-        anchorTaskUid: null,
-        anchorTaskFigure: null,
-        anchorHighlightBoxId: null,
-        anchorSnapPoint: null,
-        bodyOffsetPx: null,
-        strokeColor: null,
-        strokeWidthPx: null,
-        fillColor: null,
-        fillTransparencyPercent: null,
-        textColor: null,
-      })
+      const row = held.scheduleData.tasks.find((one) => one.uid === asked.uid)?.grs.taskGroupId
+      if (row === undefined) throw new Error(`task ${String(asked.uid)} stands on no task group`)
+      held.scheduleData.commentBoxes = [
+        ...(held.scheduleData.commentBoxes ?? []),
+        {
+          id: asked.id,
+          text: asked.word,
+          style: { fill: { color: { type: 'theme' }, opacityPercent: 100 }, font: { color: { type: 'theme' }, sizePx: 10 } },
+          leaderTarget: { type: 'freePoint', dateTime: '2026-06-01T00:00:00', taskGroupId: row, taskGroupTopOffsetPercent: 50 },
+          bodyOffsetPx: { dx: 0, dy: 0 },
+        },
+      ]
       return JSON.stringify(held)
     },
     { id: COMMENT_BOX_ID, word: COMMENT_BOX_WORD, uid },
@@ -176,8 +169,8 @@ async function searchRows(page: Page, word: string): Promise<{ readonly tasks: n
 async function groupOfTask(page: Page, uid: number): Promise<string> {
   const found = await page.evaluate((asked: number) => {
     const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): unknown } }).grSchedulerAgentApi
-    const held = api.readDocument() as { schedule: { taskGroupMembers: { taskUid: number; taskGroupId: string }[] } }
-    return held.scheduleData.taskGroupMembers.find((one) => one.taskUid === asked)?.taskGroupId ?? null
+    const held = api.readDocument() as { scheduleData: { tasks: { uid: number; grs: { taskGroupId: string } }[] } }
+    return held.scheduleData.tasks.find((one) => one.uid === asked)?.grs.taskGroupId ?? null
   }, uid)
   if (found === null) throw new Error(`task ${String(uid)} stands on no task group`)
   return found
@@ -195,9 +188,19 @@ function taskGroupAndAncestors(reading: TreeReading, id: string): readonly strin
   return chain
 }
 
+// Spec: SJ-2
+/** @purity pure */
+function expectRevealed(reading: TreeReading, id: string): void {
+  const [target, ...ancestors] = taskGroupAndAncestors(reading, id)
+  expect(reading.rows.find((r) => r.id === target)?.showMode, `SJ-2: task group ${target ?? ''} after the jump`).toBe('shown')
+  for (const above of ancestors) {
+    expect(['shown', 'automatic'], `SJ-2: ancestor ${above} after the jump`).toContain(reading.rows.find((r) => r.id === above)?.showMode)
+  }
+}
+
 /** @purity pure */
 function statesOf(reading: TreeReading): string {
-  return JSON.stringify({ levelZero: reading.levelZero, rows: reading.rows.map((row) => [row.id, row.treeState]) })
+  return JSON.stringify(reading.rows.map((row) => [row.id, row.showMode]))
 }
 
 /** @purity semi-pure-mutable */
@@ -411,13 +414,13 @@ test.describe(`SV-5 -- ${SV_5_EACH}${SV_5_NO_ENTER}`, () => {
       const accepted = await one.page.evaluate((asked: number) => {
         const api = (
           window as unknown as {
-            grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): { ok: boolean } }
+            grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): { isAccepted: boolean } }
           }
         ).grSchedulerAgentApi
         return api.applyCommands({
           expectedStamp: api.readStamp(),
-          commands: [{ kind: 'setTaskName', taskUid: asked, name: 'Renamed while the search word is typed' }],
-        }).ok
+          commands: [{ type: 'editTask', taskUid: asked, set: { name: 'Renamed while the search word is typed' } }],
+        }).isAccepted
       }, uid)
       expect(accepted).toBe(true)
     } finally {
@@ -437,15 +440,11 @@ test.describe(`SJ-1 -- ${SJ_1_WHERE}${SJ_1_OTHERS}`, () => {
       if (uid === undefined) throw new Error(`the task table holds no row for ${TASK_WORD}`)
       const row = await groupOfTask(one.page, uid)
       const folded = await readTree(one.page)
-      expect(taskGroupAndAncestors(folded, row).map((id) => folded.rows.find((r) => r.id === id)?.treeState)).not.toContain('expanded')
+      expect(folded.rows.find((r) => r.id === row)?.showMode, 'premise: the target task group is not shown').not.toBe('shown')
 
       await pressAt(one.page, await cellCenter(one.page, 'SQ-1', 0))
 
-      const opened = await readTree(one.page)
-      for (const id of taskGroupAndAncestors(opened, row)) {
-        expect(opened.rows.find((r) => r.id === id)?.treeState, `task group ${id} after the jump`).toBe('expanded')
-      }
-      expect(opened.levelZero, SJ_2_LEVEL_ZERO).not.toBe('collapsed')
+      await expectRevealed(await readTree(one.page), row)
       expect(JSON.parse(await selection(one.page))).toMatchObject({ items: [{ kind: 'task', uid }] })
       expect((await boxOf(one.page, PROPERTIES_PANEL))?.width ?? 0, SJ_4_PANEL_KEPT).toBe(0)
     } finally {
@@ -503,10 +502,7 @@ test.describe(`SJ-1 -- ${SJ_1_WHERE}${SJ_1_OTHERS}`, () => {
 
       await pressAt(one.page, await cellCenter(one.page, 'SQ-7', 0))
 
-      const opened = await readTree(one.page)
-      for (const id of taskGroupAndAncestors(opened, row)) {
-        expect(opened.rows.find((r) => r.id === id)?.treeState, `task group ${id} after the jump`).toBe('expanded')
-      }
+      await expectRevealed(await readTree(one.page), row)
       const chosen = JSON.parse(await selection(one.page)) as { items: unknown[] }
       expect(chosen.items).toHaveLength(1)
       expect(JSON.stringify(chosen.items[0])).toContain(COMMENT_BOX_ID)

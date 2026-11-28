@@ -689,7 +689,6 @@ async function dividerColorsOnBothSides(
   page: Page,
   names: { readonly read: string; readonly picture: string; readonly divider: string; readonly canvas: string },
 ): Promise<DividerReading> {
-  // Why: beta themeHue is a name (S-73); its angle lives only in table T-305 (JDG-3541).
   const hues = Object.fromEntries(specTable('T-305').rows.map((row) => [(row.by['名'] ?? '').replace(/[`']/g, ''), Number(row.by['色相'])]))
   return page.evaluate((asked: { read: string; picture: string; divider: string; canvas: string; hues: Record<string, number> }) => {
     const empty = { hue: null, ratio: 0, pairs: [], unmatched: [] }
@@ -1341,14 +1340,8 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
         `the rectangles read ${tallFonts.map((font) => font.toFixed(2)).join(', ')}px ` +
         `(「形状によらず矩形で測ること（MUST）」)`,
     ).toBeLessThan(NAME_PX_TOLERANCE)
-    // Why: compared against the opening, not against zero. FR-016's own measured
-    // Why: note records that a task group's cut-ness is constant over a zoomY sweep, and
-    // Why: the drawing bears that out: availableLabelWidthPx and taskGroupTitleFontPxOf
-    // Why: read the panel width, the indent and the depth, never zoomY. MEASURED
-    // Why: 2026-09-16 on this document: no task group name is cut at the opening or at
-    // Why: the ceiling, so demanding one demands a property of the document. What
-    // Why: a build that stopped when the mark cleared would show is FEWER cut
-    // Why: names at the ceiling than at the opening, and that is what is refused.
+    // Why: compared against the opening, not zero: a task group cut-ness is constant over a zoomY sweep (FR-016).
+    // Why: a build that stopped when the mark cleared would show FEWER cut names at the ceiling; that is refused.
     expect(
       tall.filter((band) => band.isCut).length,
       `FR-016 (MUST NOT): 「切られた名前の印を、この上限の信号にしてはならない（MUST NOT）」. ` +
@@ -1409,11 +1402,8 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
         `${tallArea.toFixed(2)}px), so the two readings are one reading`,
     ).toBeLessThan(tallArea)
 
-    // Why: the text ceiling does not read the window, so only a window short
-    // Why: enough for the band ceiling to be the smaller one can show the band
-    // Why: ceiling at work; the band ceiling follows the display ratio (FR-016, DS-1) and the text
-    // Why: ceiling does not, so which one is smaller depends on S-236 and the window height, and the
-    // Why: height is measured again whenever S-236 moves (LOW_WINDOW_HEIGHT).
+    // Why: only a window short enough for the band ceiling to be the smaller one shows it at work;
+    // Why: that depends on S-236 and the window height (LOW_WINDOW_HEIGHT), measured again when S-236 moves.
     // Spec: FR-016, T-025, MC-6
     await app.page.setViewportSize({ width: 1920, height: LOW_WINDOW_HEIGHT })
     await readSettledDrawnSvg(app.page)
@@ -1505,11 +1495,14 @@ test('DFC-366: one notch of the vertical-axis zoom leaves the task group under t
       `the task group the pointer was over (${held.id}) is no longer drawn after one notch`,
     ).not.toBeUndefined()
     if (sameTaskGroup === undefined) return
+    // Why: a zoom-in notch steps the depth first while a deeper depth draws more, then the ratio
+    // (CR-853 section 0.3 item 4, JDG-3675); the template opens above its deepest depth, so new task groups draw.
+    const drawnBefore = new Set(before.map((band) => band.id))
     expect(
-      sameTaskGroup.height,
-      `one notch of MK-4 left the band ${held.height.toFixed(1)}px tall, so nothing was zoomed ` +
+      after.filter((band) => !drawnBefore.has(band.id)).length,
+      'one notch of MK-4 drew no task group the screen did not draw before, so the depth did not step ' +
         'and holding the task group still proves nothing',
-    ).not.toBe(held.height)
+    ).toBeGreaterThan(0)
     const into = (at - held.y) / held.height
     const nowAt = sameTaskGroup.y + into * sameTaskGroup.height
     expect(

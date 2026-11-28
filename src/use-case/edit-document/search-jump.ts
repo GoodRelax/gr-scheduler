@@ -11,7 +11,7 @@ import {
   type StoredViewPlace,
 } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
-import { commentBoxShownDateOf, dayFromSerial, dayOf, serial, textOfDay } from '../../entity/document-model/schedule/schedule'
+import { commentBoxShownDateOf, dateTextOf, dayFromSerial, dayOf, serial } from '../../entity/document-model/schedule/schedule'
 import {
   dateAtX,
   landedShapeBoxOf,
@@ -89,7 +89,9 @@ function placeOf(data: ScheduleData, target: SearchJumpTarget): JumpPlace | null
   const box = lists.commentBoxes.find((one) => one.id === target.commentBoxId)
   if (box === undefined) return null
   const leader = box.leaderTarget
-  const taskGroupId = leader.type === 'freePoint' ? leader.taskGroupId : null
+  // Why: AT-114 keeps the band of the snapped point; a beta task leader names only the task, so its task group stands in.
+  const snappedTask = leader.type === 'task' ? lists.tasks.find((one) => one.uid === leader.taskUid) : undefined
+  const taskGroupId = leader.type === 'freePoint' ? leader.taskGroupId : snappedTask?.grs.taskGroupId ?? null
   return { taskGroupId: heldTaskGroup(taskGroupId), date: commentBoxShownDateOf(data, box) }
 }
 
@@ -213,7 +215,7 @@ function acrossOf(held: StoredViewPlace, date: string | null, reach: SearchJumpR
     : reach.leftReachPx + inset
   const left = serial(day) - leftPx / reach.pxPerDay
   const leftDay = Math.floor(left)
-  return { leftEdgeDay: textOfDay(dayFromSerial(leftDay)), leftEdgeDayFraction: left - leftDay }
+  return { leftEdgeDay: dateTextOf(dayFromSerial(leftDay)), leftEdgeDayFraction: left - leftDay }
 }
 
 // Spec: SJ-5, S-554, S-176, FR-098
@@ -230,6 +232,17 @@ function downOf(row: string, reach: SearchJumpReach): DownPlace {
   return { topEdgeTaskGroupId: anchor.scrollTaskGroupId, topEdgeTaskGroupFraction: anchor.scrollTaskGroupFraction }
 }
 
+// Spec: SJ-6, SJ-7, S-630
+// Trap: a place names both edges or none (S-630), so an across-only jump from an unplaced view keeps the drawn top edge.
+/** @purity pure */
+function heldOrDrawnTopOf(held: StoredViewPlace, reach: SearchJumpReach): DownPlace {
+  const landing = reach.landing
+  const first = landing?.scrollingTaskGroups[0]
+  if (held.topEdgeTaskGroupId !== null || landing === null || first === undefined) return held
+  const anchor = taskGroupAnchorIn(landing.scrollingTaskGroups, landing.roomTop, { scrollTaskGroupId: first.taskGroupId, scrollTaskGroupFraction: 0 })
+  return { topEdgeTaskGroupId: anchor.scrollTaskGroupId, topEdgeTaskGroupFraction: anchor.scrollTaskGroupFraction }
+}
+
 /** @purity pure */
 function isSamePlace(a: StoredViewPlace, b: StoredViewPlace): boolean {
   return a.leftEdgeDay === b.leftEdgeDay && a.leftEdgeDayFraction === b.leftEdgeDayFraction
@@ -243,7 +256,7 @@ function scrollWriteTo(document: Document, place: JumpPlace, reach: SearchJumpRe
   const held = storedViewPlaceOf(settings)
   const isPinned = place.taskGroupId !== null && pinnedTaskGroupIdsOf(settings).includes(place.taskGroupId)
   const row = isPinned ? null : place.taskGroupId
-  const down: DownPlace = row === null ? held : downOf(row, reach)
+  const down: DownPlace = row === null ? heldOrDrawnTopOf(held, reach) : downOf(row, reach)
   const next: StoredViewPlace = {
     ...acrossOf(held, place.date, reach),
     topEdgeTaskGroupId: down.topEdgeTaskGroupId,

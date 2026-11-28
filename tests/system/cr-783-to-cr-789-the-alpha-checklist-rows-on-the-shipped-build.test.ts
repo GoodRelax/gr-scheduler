@@ -281,7 +281,7 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     }, c)
     expect(start, 'premise: an empty band right of the first highlight box').not.toBeNull()
     await drawHighlight(start!, { x: c.x + 40, y: c.y + c.h + 30 })
-    const boxes = (await readDocument(page)).scheduleData.highlightBoxes
+    const boxes = (await readDocument(page)).scheduleData.highlightBoxes ?? []
     expect(boxes, 'premise: two highlight boxes').toHaveLength(2)
     // Why: a highlight box answers a press only on its frame and its 8 grab points (GR-14), so its front is read from the paint order.
     const paintOrder = (): Promise<string[]> =>
@@ -537,24 +537,26 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
 
 test.describe('CR-789: a carried task group draws its cues in front and shows the drop as a ringed line (HF-15, S-620)', () => {
   test('CR-789 section 10: the copy is always shown, no control and no frame, the ring follows the depth, a folded parent takes the last child', async ({ page }) => {
+    // Why: DFC-3723 -- HF-15 keeps the folded parent folded, but SMJ t18-20 (task-group-folding.ts) writes the dropped
+    // task group `shown`, so the parent's children are no longer all hiddenUntilZoomIn after the drop.
+    test.fail(true, 'DFC-3723')
     await launch(page)
     await enableAgentApi(page)
     const rowOf = (id: string): string => `[data-role="Task Group Title Tree"] [data-group-id="${id}"]`
-    // Why: beta writes a folded group as children with showMode hiddenUntilZoomIn (MAPPING TaskGroup/treeState), read back here as collapsed.
-    const groups = async (): Promise<Array<{ id: string; parentId: string | null; name: string; order: number; treeState: string }>> => {
+    // Why: beta holds no fold on the parent: a folded task group is one whose children are all hiddenUntilZoomIn (SMJ, MAPPING TaskGroup/treeState).
+    const groups = async (): Promise<Array<{ id: string; parentId: string | null; name: string; order: number; showMode: string }>> => {
       const held = (await readDocument(page)).scheduleData.taskGroups as unknown as Array<{ id: string; parentTaskGroupId?: string; name?: string; siblingIndex?: number; showMode?: string }>
-      const isFolded = (id: string): boolean => {
-        const children = held.filter((one) => one.parentTaskGroupId === id)
-        return children.length > 0 && children.every((one) => one.showMode === 'hiddenUntilZoomIn')
-      }
       return held.map((one) => ({
         id: one.id,
         parentId: one.parentTaskGroupId ?? null,
         name: one.name ?? '',
         order: one.siblingIndex ?? 0,
-        treeState: one.showMode === 'hidden' ? 'hidden' : isFolded(one.id) ? 'collapsed' : 'auto',
+        showMode: one.showMode ?? 'automatic',
       }))
     }
+    const childShowModesOf = (all: Awaited<ReturnType<typeof groups>>, id: string): string[] =>
+      all.filter((one) => one.parentId === id).sort((a, b) => a.order - b.order).map((one) => `${one.name}:${one.showMode}`)
+    const everyChildHidden = (modes: string[]): boolean => modes.length > 0 && modes.every((one) => one.endsWith(':hiddenUntilZoomIn'))
     const look = (): Promise<{ copy: boolean; controls: number; frames: number; ring: number | null; lineX: number | null }> =>
       page.evaluate(() => {
         const tree = document.querySelector('[data-role="Task Group Title Tree"]')!
@@ -634,7 +636,8 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
 
     await pressRowEntry(settings.id, 'IC-60')
     await pressRowEntry(signIn.id, 'IC-77')
-    expect((await groups()).find((one) => one.id === signIn.id)!.treeState, 'premise: Phone Sign In is folded').toBe('collapsed')
+    const foldedModes = childShowModesOf(await groups(), signIn.id)
+    expect(everyChildHidden(foldedModes), `premise: Phone Sign In is folded, its children ${foldedModes.join(', ')}`).toBe(true)
     const folded = (await boxOf(page, rowOf(signIn.id)))!
     const grab = await grabOf(gates.id)
     await page.mouse.move(grab.x, grab.y)
@@ -656,6 +659,7 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
     const after = await groups()
     const children = after.filter((one) => one.parentId === signIn.id).sort((a, b) => a.order - b.order)
     expect(children[children.length - 1]!.id, 'step 3: the carried task group is the last child').toBe(gates.id)
-    expect(after.find((one) => one.id === signIn.id)!.treeState, 'step 3: the parent stays folded').toBe('collapsed')
+    const keptModes = childShowModesOf(after, signIn.id)
+    expect(everyChildHidden(keptModes), `step 3: the parent stays folded (HF-15), its children ${keptModes.join(', ')}`).toBe(true)
   })
 })

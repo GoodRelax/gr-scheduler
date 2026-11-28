@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
-import { UNDO, keyOf, openDocument, openStage, pressEntrance, readTree, saveDocument, settle, stateOf, type Stage } from './cr-570-tree-state-stage'
+import { UNDO, keyOf, openDocument, openStage, pressEntrance, readTree, saveDocument, settle, showModeOf, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -51,7 +51,6 @@ const PANEL = roleOf('U-64')
 const REPORT = roleOf('U-66')
 const BAND = roleOf('U-67')
 const CANVAS = roleOf('U-32')
-// Why: the canvas element spans the window; the ruler's ground is drawn at the top of the region the band moves down.
 const RULER = '[data-figure="ruler-ground"]'
 const ENTER = rowOf(specTable('T-109'), 'IC-143').id
 const MINIMIZE = rowOf(specTable('T-109'), 'IC-129').id
@@ -65,13 +64,12 @@ const BAND_HEIGHT = settingPx('S-497')
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; schemaVersion: string; schedule: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+) as { $schema: string; schemaVersionUtc: string; scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 // Why: January 2026; Sato carries Alpha (task group C under the folded task group P) and Charlie (task group Q); Tanaka carries Bravo and
 // Delta; Alpha -> Delta is a link whose far end the narrowing hides while its task group Q stays drawn for Charlie.
 const day = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T00:00:00`
-// Why: the Command Palette opens over the left of the canvas; the view starts two weeks early so the bars lie clear of it.
-const CLEAR_OF_THE_PALETTE = '2025-12-20T00:00:00'
+const CLEAR_OF_THE_PALETTE = '2025-12-20'
 const TASK_GROUP_P = '5c000000-0000-4000-8000-000000006620'
 const TASK_GROUP_C = '5c000000-0000-4000-8000-000000006621'
 const TASK_GROUP_Q = '5c000000-0000-4000-8000-000000006622'
@@ -83,76 +81,61 @@ const CHARLIE = 3
 const DELTA = 4
 const NAMES: Readonly<Record<number, string>> = { [ALPHA]: 'Alpha', [BRAVO]: 'Bravo', [CHARLIE]: 'Charlie', [DELTA]: 'Delta' }
 
-const taskRow = (uid: number, from: number, to: number, dependencies: readonly unknown[] = []): Record<string, unknown> => ({
+const TASK_STYLE = (TEMPLATE.scheduleData['tasks'] as { grs: { style: unknown } }[])[0]?.grs.style
+const taskRow = (uid: number, from: number, to: number, taskGroupId: string, predecessorLinks: readonly unknown[] = []): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
   name: NAMES[uid],
   start: day(from),
   finish: day(to),
-  milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies,
-  carry: {},
-  carryElements: [],
+  siblingIndex: uid,
+  grs: { style: TASK_STYLE, taskGroupId },
+  ...(predecessorLinks.length === 0 ? {} : { predecessorLinks }),
 })
 
-// Why: TV-6 opens nothing on entering, so a case that needs Alpha drawn opens task group P in the document itself.
+// Why: TV-6 opens nothing on entering, so a case that needs Alpha drawn shows task group C in the document itself;
+// the alpha fold of P is, in beta, hiddenUntilZoomIn on its child C (JDG-3663).
 type FoldOfP = 'collapsed' | 'expanded'
 
 /** @purity pure */
 function fixture(foldOfP: FoldOfP): string {
-  const group = TEMPLATE.scheduleData['taskGroups'][0] as Record<string, unknown>
-  const resource = TEMPLATE.scheduleData['resources'][0] as Record<string, unknown>
-  const link = { predecessorUid: ALPHA, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }
-  const tasks = [taskRow(ALPHA, 5, 9), taskRow(BRAVO, 6, 8), taskRow(CHARLIE, 12, 14), taskRow(DELTA, 13, 16, [link])]
+  const link = { predecessorUid: ALPHA, type: 1 }
+  const tasks = [
+    taskRow(ALPHA, 5, 9, TASK_GROUP_C),
+    taskRow(BRAVO, 6, 8, TASK_GROUP_C),
+    taskRow(CHARLIE, 12, 14, TASK_GROUP_Q),
+    taskRow(DELTA, 13, 16, TASK_GROUP_Q, [link]),
+  ]
+  const style = { color: { type: 'theme' } }
   const built = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: TEMPLATE.documentStamp,
+    documentSettings: {
+      ...TEMPLATE.documentSettings,
+      dayWidthPx: 6,
+      scrollPosition: { type: 'fixed', leftEdgeDay: CLEAR_OF_THE_PALETTE, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: TASK_GROUP_P, topEdgeTaskGroupOffsetPercent: 0 },
+    },
+    scheduleData: {
       ...TEMPLATE.scheduleData,
-      project: { ...TEMPLATE.scheduleData['project'], statusDate: '2026-01-20T17:00:00', uidHighWaterMark: 3000 },
+      highestIssuedUid: 3000,
+      project: { ...(TEMPLATE.scheduleData['project'] as Record<string, unknown>), statusDate: '2026-01-20T17:00:00' },
       tasks,
       resources: [
-        { ...resource, uid: 2001, name: SATO },
-        { ...resource, uid: 2002, name: TANAKA },
+        { uid: 2001, name: SATO, type: 1, isCostResource: false },
+        { uid: 2002, name: TANAKA, type: 1, isCostResource: false },
       ],
       assignments: [
-        { uid: 2101, taskUid: ALPHA, resourceUid: 2001, carry: {}, carryElements: [] },
-        { uid: 2102, taskUid: BRAVO, resourceUid: 2002, carry: {}, carryElements: [] },
-        { uid: 2103, taskUid: CHARLIE, resourceUid: 2001, carry: {}, carryElements: [] },
-        { uid: 2104, taskUid: DELTA, resourceUid: 2002, carry: {}, carryElements: [] },
+        { uid: 2101, taskUid: ALPHA, resourceUid: 2001 },
+        { uid: 2102, taskUid: BRAVO, resourceUid: 2002 },
+        { uid: 2103, taskUid: CHARLIE, resourceUid: 2001 },
+        { uid: 2104, taskUid: DELTA, resourceUid: 2002 },
       ],
       taskGroups: [
-        { ...group, id: TASK_GROUP_P, parentId: null, name: 'Row P', order: 0, treeState: foldOfP, minHeightPx: null },
-        { ...group, id: TASK_GROUP_C, parentId: TASK_GROUP_P, name: 'Row C', order: 1, treeState: 'auto', minHeightPx: null },
-        { ...group, id: TASK_GROUP_Q, parentId: null, name: 'Row Q', order: 2, treeState: 'auto', minHeightPx: null },
+        { id: TASK_GROUP_P, name: 'Row P', siblingIndex: 0, style },
+        { id: TASK_GROUP_C, name: 'Row C', parentTaskGroupId: TASK_GROUP_P, siblingIndex: 0, style, showMode: foldOfP === 'collapsed' ? 'hiddenUntilZoomIn' : 'shown' },
+        { id: TASK_GROUP_Q, name: 'Row Q', siblingIndex: 1, style },
       ],
-      taskGroupMembers: [
-        { taskUid: ALPHA, taskGroupId: TASK_GROUP_C },
-        { taskUid: BRAVO, taskGroupId: TASK_GROUP_C },
-        { taskUid: CHARLIE, taskGroupId: TASK_GROUP_Q },
-        { taskUid: DELTA, taskGroupId: TASK_GROUP_Q },
-      ],
-      taskVisuals: tasks.map((one) => ({ taskUid: one['uid'], shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null })),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: { ...TEMPLATE.documentSettings, zoomX: 6, scrollDate: CLEAR_OF_THE_PALETTE, scrollDateFraction: 0, scrollTaskGroupId: TASK_GROUP_P, scrollTaskGroupFraction: 0 },
-    documentStamp: TEMPLATE.documentStamp,
-    changeLog: [],
   }
   const checked = validateDocument(built)
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
@@ -168,16 +151,15 @@ interface Shown {
 /** @purity semi-pure-mutable */
 async function readShown(page: Page): Promise<Shown> {
   const shown = await page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { readShownTasks(): { drawnTaskUids: number[] | null; filteringTables: string[] } } }).grSchedulerAgentApi
-    return api.readShownTasks()
+    const api = (window as unknown as { grSchedulerAgentApi: { readDrawnTasks(): { drawnTaskUids?: number[]; filteringTableWindows: string[] } } }).grSchedulerAgentApi
+    return api.readDrawnTasks()
   })
-  return { drawnTaskUids: shown.drawnTaskUids === null ? null : [...shown.drawnTaskUids].sort((a, b) => a - b), filteringTables: [...shown.filteringTables] }
+  return { drawnTaskUids: shown.drawnTaskUids === undefined ? null : [...shown.drawnTaskUids].sort((a, b) => a - b), filteringTables: [...shown.filteringTableWindows] }
 }
 
-const NARROWED = { drawnTaskUids: [ALPHA, CHARLIE], filteringTables: ['searchPanel'] }
+const NARROWED = { drawnTaskUids: [ALPHA, CHARLIE], filteringTables: ['searchWindow'] }
 const NOT_NARROWED = { drawnTaskUids: null, filteringTables: [] }
 
-// Why: every task figure is keyed task-<uid>-... (the drawing's own keys), so the drawn tasks are read off the keys.
 /** @purity semi-pure-mutable */
 async function drawnTaskUids(page: Page): Promise<number[]> {
   const keys = await page.evaluate(() => Array.from(document.querySelectorAll('[data-figure^="task-"]')).map((one) => one.getAttribute('data-figure') ?? ''))
@@ -272,7 +254,7 @@ test.describe('FR-151 / T-353 on the shipped build', () => {
       await press(page, `${PANEL} [data-icon="${ENTER}"]`)
       expect(await readShown(page)).toEqual(NARROWED)
       // Spec: TV-6
-      expect(stateOf(await readTree(page), TASK_GROUP_P), 'entering leaves the folded task group above Alpha folded').toBe('collapsed')
+      expect(showModeOf(await readTree(page), TASK_GROUP_C), 'entering leaves the folded task group above Alpha folded').toBe('hiddenUntilZoomIn')
       // Spec: TV-1, TV-3
       const drawn = await drawnTaskUids(page)
       expect(drawn).toContain(CHARLIE)
@@ -313,13 +295,15 @@ test.describe('FR-151 / T-353 on the shipped build', () => {
       const { page } = stage
       const savedBefore = JSON.parse(await saveDocument(page)) as Record<string, any>
       await enter(page)
-      expect(stateOf(await readTree(page), TASK_GROUP_P), 'TV-6: entering opens nothing').toBe('collapsed')
+      expect(showModeOf(await readTree(page), TASK_GROUP_C), 'TV-6: entering opens nothing').toBe('hiddenUntilZoomIn')
       const savedDuring = JSON.parse(await saveDocument(page)) as Record<string, any>
       expect(savedDuring['scheduleData']).toEqual(savedBefore['scheduleData'])
-      expect(savedBefore['documentSettings']['tableViews']['searchPanel']).toMatchObject({ isScheduleFilterApplied: false, shownTaskUids: [] })
-      expect(savedDuring['documentSettings']['tableViews']['searchPanel']).toMatchObject({ isScheduleFilterApplied: true, shownTaskUids: [ALPHA, CHARLIE] })
+      const searchWindowOf = (saved: Record<string, any>): Record<string, unknown> => saved['documentSettings']?.['tableWindows']?.['searchWindow'] ?? {}
+      expect(searchWindowOf(savedBefore)['isScheduleFilteredByChecks'] ?? false).toBe(false)
+      expect(searchWindowOf(savedBefore)['checkedTaskUids'] ?? []).toEqual([])
+      expect(searchWindowOf(savedDuring)).toMatchObject({ isScheduleFilteredByChecks: true, checkedTaskUids: [ALPHA, CHARLIE] })
       expect(await pressEntrance(page, UNDO), 'IC-5 is on the screen').toBe(true)
-      expect(stateOf(await readTree(page), TASK_GROUP_P), `${FR_151_ONE_STEP} -- the undo of the eye opens nothing either`).toBe('collapsed')
+      expect(showModeOf(await readTree(page), TASK_GROUP_C), `${FR_151_ONE_STEP} -- the undo of the eye opens nothing either`).toBe('hiddenUntilZoomIn')
       expect(await readShown(page), 'UN-20: one undo took back the eye, the rows stay checked').toEqual(NOT_NARROWED)
       expect(await bandText(page)).toBeNull()
     } finally {
@@ -354,7 +338,7 @@ test.describe('FR-151 / T-353 on the shipped build', () => {
       const { page } = stage
       await enter(page)
       await press(page, `${PANEL} [data-search-task="${BRAVO}"]`)
-      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, BRAVO, CHARLIE], filteringTables: ['searchPanel'] })
+      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, BRAVO, CHARLIE], filteringTables: ['searchWindow'] })
       expect(await drawnTaskUids(page)).toContain(BRAVO)
     } finally {
       await stage.close()
@@ -369,7 +353,7 @@ test.describe('FR-151 / T-353 on the shipped build', () => {
       const dot = `circle[data-figure="dep-${ALPHA}-${DELTA}"]`
       expect(await boxOf(page, dot), 'the link to the unchecked Delta ends in the continuation mark (EL-20)').not.toBeNull()
       await press(page, dot)
-      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, CHARLIE, DELTA], filteringTables: ['searchPanel'] })
+      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, CHARLIE, DELTA], filteringTables: ['searchWindow'] })
       expect(await drawnTaskUids(page)).toContain(DELTA)
     } finally {
       await stage.close()

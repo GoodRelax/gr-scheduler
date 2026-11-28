@@ -199,8 +199,11 @@ async function expectLandedOnTheChosen(page: Page): Promise<void> {
   const read = await readingOf(page, uid!)
   expect(read.plan, 'the target is drawn').not.toBeNull()
   const scroll = (await readDocumentOf(page)).documentSettings.scrollPosition as { topEdgeTaskGroupId?: string; topEdgeTaskGroupOffsetPercent?: number } | undefined
-  const groups = (await readDocumentOf(page)).scheduleData.taskGroups as { id: string; parentTaskGroupId?: string; siblingIndex?: number }[]
-  const first = groups.filter((one) => one.parentTaskGroupId === undefined).sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))[0]
+  const groups = (await readDocumentOf(page)).scheduleData.taskGroups as { id: string; parentTaskGroupId?: string; siblingIndex?: number; showMode?: string }[]
+  // Why: SJ-5 stops at the first DRAWN task group; a hidden root and all below it are not drawn (TD-1, AT-153), as after HF-12 (SMJ t11).
+  const isDrawnRoot = (one: { parentTaskGroupId?: string; showMode?: string }): boolean =>
+    one.parentTaskGroupId === undefined && one.showMode !== 'hidden' && one.showMode !== 'hiddenUntilZoomIn'
+  const first = groups.filter(isDrawnRoot).sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))[0]
   await expectLanded(page, uid!, {
     isWide: read.plan!.right - read.plan!.x > read.areaWidth - 2 * S_428,
     isFirstRows: scroll?.topEdgeTaskGroupOffsetPercent === 0 && scroll.topEdgeTaskGroupId === first?.id,

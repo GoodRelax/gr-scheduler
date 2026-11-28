@@ -5,7 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { automaticallyShownDepthOf, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { calendarDaysBetween, dayOf, textOfDay } from '../../entity/document-model/schedule/schedule'
+import { calendarDaysBetween, dateTextOf, dayOf } from '../../entity/document-model/schedule/schedule'
 import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
@@ -115,7 +115,7 @@ function placeLeftOfFirstDay(
   const first = dayOf(firstDay)
   const atFirstDay: ScrollPlace = {
     type: 'fixed',
-    leftEdgeDay: first === null ? firstDay : textOfDay(first),
+    leftEdgeDay: first === null ? firstDay : dateTextOf(first),
     leftEdgeDayOffsetPercent: 0,
     topEdgeTaskGroupId,
     topEdgeTaskGroupOffsetPercent: 0,
@@ -125,7 +125,7 @@ function placeLeftOfFirstDay(
   if (first === null || edge === null) return atFirstDay
   const offset = calendarDaysBetween(edge, first) - startupMarginPx() / axis.pxPerDay
   const leftEdgeDayOffsetPercent = offset > 0 && offset < 1 ? offset * PERCENT_PER_WHOLE : 0
-  return { ...atFirstDay, leftEdgeDay: textOfDay(edge), leftEdgeDayOffsetPercent }
+  return { ...atFirstDay, leftEdgeDay: dateTextOf(edge), leftEdgeDayOffsetPercent }
 }
 
 // Spec: OP-10, FR-024
@@ -186,7 +186,7 @@ function pinnedPlaceOf(held: Document, stored: DocumentSettings, runDay: string)
   const parsed = dayOf(day)
   return {
     type: 'fixed',
-    leftEdgeDay: parsed === null ? day : textOfDay(parsed),
+    leftEdgeDay: parsed === null ? day : dateTextOf(parsed),
     leftEdgeDayOffsetPercent: 0,
     topEdgeTaskGroupId: firstRowIdOf(held) ?? storedPlace?.topEdgeTaskGroupId ?? '',
     topEdgeTaskGroupOffsetPercent: 0,
