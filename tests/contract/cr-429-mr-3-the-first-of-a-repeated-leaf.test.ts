@@ -82,14 +82,14 @@ describe('MR-3 -- the first of a repeated leaf is taken, and the rest are counte
 
   it('MR-3: a Task name given twice is read as the first, and one leaf is counted', () => {
     const read = accepted(mspdiText(NAME_TWICE))
-    expect(read.document.schedule.tasks.find((each) => each.uid === 2)?.name).toBe('Piers')
+    expect((read.document.scheduleData.tasks ?? []).find((each) => each.uid === 2)?.name).toBe('Piers')
     expect(read.duplicateLeaves).toBe(1)
   })
 
   it('MR-3: the second name need not follow the first -- the first in the file is still the one taken', () => {
     const far = withTask(pj12Fixture(), 2, (children) => [...children, leaf('Name', 'Piers at the end')])
     const read = accepted(mspdiText(far))
-    expect(read.document.schedule.tasks.find((each) => each.uid === 2)?.name).toBe('Piers')
+    expect((read.document.scheduleData.tasks ?? []).find((each) => each.uid === 2)?.name).toBe('Piers')
     expect(read.duplicateLeaves).toBe(1)
   })
 
@@ -123,7 +123,7 @@ describe('MR-3 -- the first of a repeated leaf is taken, and the rest are counte
       insertedAfter(children, 'Title', leaf('Title', 'Another plan')),
     )
     const read = accepted(mspdiText(twice))
-    expect(read.document.schedule.project.title).toBe('Bridge program plan')
+    expect(read.document.scheduleData.project?.title).toBe('Bridge program plan')
     expect(read.duplicateLeaves).toBe(1)
   })
 

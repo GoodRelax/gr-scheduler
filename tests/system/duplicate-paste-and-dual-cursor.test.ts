@@ -365,29 +365,30 @@ async function readShot(page: Page): Promise<DocShot> {
       const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): unknown } })
         .grSchedulerAgentApi
       const held = api.readDocument() as {
-        schedule: {
-          tasks: { uid: number; name: string | null; parentTaskUid: number | null }[]
-          taskGroups: { id: string; parentId: string | null; name: string | null }[]
-          taskGroupMembers: { taskUid: number; taskGroupId: string }[]
+        scheduleData: {
+          tasks?: { uid: number; name?: string; parentTaskUid?: number; grs: { taskGroupId: string } }[]
+          taskGroups?: { id: string; parentTaskGroupId?: string; name?: string }[]
         }
       }
+      // Why: beta omits an absent value (JDG-3309) and keeps the task group of a task on the task itself.
+      const tasks = held.scheduleData.tasks ?? []
       const names: Record<string, string> = {}
-      for (const task of held.schedule.tasks) names[String(task.uid)] = task.name ?? ''
+      for (const task of tasks) names[String(task.uid)] = task.name ?? ''
       return {
-        taskUids: held.schedule.tasks.map((one) => one.uid),
-        tasks: held.schedule.tasks.map((one) => ({
+        taskUids: tasks.map((one) => one.uid),
+        tasks: tasks.map((one) => ({
           uid: one.uid,
-          parentTaskUid: one.parentTaskUid,
+          parentTaskUid: one.parentTaskUid ?? null,
         })),
         names,
-        groups: held.schedule.taskGroups.map((one) => ({
+        groups: (held.scheduleData.taskGroups ?? []).map((one) => ({
           id: one.id,
-          parentId: one.parentId,
-          label: one.name,
+          parentId: one.parentTaskGroupId ?? null,
+          label: one.name ?? null,
         })),
-        members: held.schedule.taskGroupMembers.map((one) => ({
-          taskUid: one.taskUid,
-          taskGroupId: one.taskGroupId,
+        members: tasks.map((one) => ({
+          taskUid: one.uid,
+          taskGroupId: one.grs.taskGroupId,
         })),
       }
     },

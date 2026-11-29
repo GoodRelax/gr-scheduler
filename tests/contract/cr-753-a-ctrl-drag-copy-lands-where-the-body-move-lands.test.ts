@@ -17,7 +17,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DERIVED, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
@@ -139,91 +139,81 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+const RULER_FONT = SETTINGS_CONSTANTS.fontSizeStepSizes.M * SETTINGS_DERIVED.rulerFontSizePx.times
 
 // Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels:
 // a zoomX for a wanted judged width is judged * rulerFontSizePx / (S-1 * S-8).
 const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
 
+const DAY_WIDTH_PX_PER_ZOOM = 3.75
+const dayWidthPxOf = (zoomX: number): number => DAY_WIDTH_PX_PER_ZOOM * zoomX
+
 interface Scene {
   readonly start: string
   readonly finish: string
   readonly isTimeOfDayVisible: boolean
-  readonly zoomX: number
-  readonly scrollDate: string
-  readonly scrollDateFraction: number
+  readonly dayWidthPx: number
+  readonly leftEdgeDay: string
+  readonly leftEdgeDayOffsetPercent: number
 }
 
 function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const data = template['scheduleData'] as Record<string, unknown>
+  const theme = { type: 'theme' }
   const source = {
     uid: SOURCE,
-    parentTaskUid: null,
-    wbsOrder: 1,
     name: SOURCE_NAME,
     start: scene.start,
     finish: scene.finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: 0,
+    grs: {
+      style: {
+        taskShape: 'rectangle',
+        fill: { color: theme, opacityPercent: 100 },
+        stroke: { color: theme, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId: TASK_GROUP_A,
+    },
   }
+  const settings = template['documentSettings'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: {
-        ...(schedule['project'] as Record<string, unknown>),
-        startDate: '2026-10-12T08:00:00',
-        statusDate: null,
-        uidHighWaterMark: 100,
-      },
-      calendars: schedule['calendars'],
-      tasks: [source],
-      resources: [],
-      assignments: [],
-      taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
-        id,
-        parentId: null,
-        name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [{ taskUid: SOURCE, taskGroupId: TASK_GROUP_A }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
+      ...settings,
       isTimeOfDayVisible: scene.isTimeOfDayVisible,
       // Why: the progress marker (GA-18) of an unstarted task would cover the middle of a short body.
-      isProgressMarkerVisible: false,
-      zoomX: scene.zoomX,
-      scrollDate: scene.scrollDate,
-      scrollDateFraction: scene.scrollDateFraction,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
+      scheduleCanvasElements: { ...(settings['scheduleCanvasElements'] as Record<string, unknown>), isProgressStatusMarkVisible: false },
+      dayWidthPx: scene.dayWidthPx,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: scene.leftEdgeDay,
+        leftEdgeDayOffsetPercent: scene.leftEdgeDayOffsetPercent,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: data['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: {
+        ...(data['project'] as Record<string, unknown>),
+        startDate: '2026-10-12T08:00:00',
+        statusDate: undefined,
+      },
+      calendars: data['calendars'],
+      tasks: [source],
+      taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
+        id,
+        name: `task group ${order}`,
+        siblingIndex: order,
+        style: { color: theme },
+      })),
+    },
   } as unknown as Document
 }
 
@@ -232,9 +222,9 @@ const DAY_SNAP_TIME_SHOWN: Scene = {
   start: '2026-10-14T06:00:00',
   finish: '2026-10-14T10:00:00',
   isTimeOfDayVisible: true,
-  zoomX: zoomXFor((S_85 + S_577) * 0.6),
-  scrollDate: '2026-10-14',
-  scrollDateFraction: 0,
+  dayWidthPx: dayWidthPxOf(zoomXFor((S_85 + S_577) * 0.6)),
+  leftEdgeDay: '2026-10-14',
+  leftEdgeDayOffsetPercent: 0,
 }
 
 // Why: SG-1 with the time hidden -- the FR-016 day ceiling is area / (S-229 * S-1 * ratio); a third of it is safe.
@@ -242,9 +232,9 @@ const DAY_SNAP_TIME_HIDDEN: Scene = {
   start: '2026-10-12T06:00:00',
   finish: '2026-10-12T10:00:00',
   isTimeOfDayVisible: false,
-  zoomX: 1100 / (S_229 * S_1) / 2,
-  scrollDate: '2026-10-11',
-  scrollDateFraction: 0,
+  dayWidthPx: dayWidthPxOf(1100 / (S_229 * S_1) / 2),
+  leftEdgeDay: '2026-10-11',
+  leftEdgeDayOffsetPercent: 0,
 }
 
 // Why: SG-2 on the hour tier -- judged between S-577 and S-578.
@@ -252,15 +242,15 @@ const HOUR_TIER: Scene = {
   start: '2026-10-14T09:00:00',
   finish: '2026-10-14T12:00:00',
   isTimeOfDayVisible: true,
-  zoomX: zoomXFor((S_577 + S_578) / 2),
-  scrollDate: '2026-10-14',
-  scrollDateFraction: 0.25,
+  dayWidthPx: dayWidthPxOf(zoomXFor((S_577 + S_578) / 2)),
+  leftEdgeDay: '2026-10-14',
+  leftEdgeDayOffsetPercent: 25,
 }
 
 // Why: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling S-55 by staying near S-578.
 const HALF_HOUR_TIER: Scene = {
   ...HOUR_TIER,
-  zoomX: zoomXFor(S_578 * 1.3),
+  dayWidthPx: dayWidthPxOf(zoomXFor(S_578 * 1.3)),
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -303,7 +293,7 @@ function stage(scene: Scene): Stage {
       drain()
     },
     selection: () => loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection,
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
@@ -407,7 +397,7 @@ const theCopy = (before: readonly Task[], after: readonly Task[]): Task => {
 }
 
 const groupOf = (built: Stage, uid: number): string | undefined =>
-  built.loop.document().schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId
+  built.loop.document().scheduleData.tasks?.find((one) => one.uid === uid)?.grs.taskGroupId
 
 const day = (value: string | null): string | null => (value === null ? null : value.slice(0, 10))
 const clock = (value: string | null): string | null => (value === null ? null : value.slice(11, 19))
@@ -475,16 +465,15 @@ function writesOfRelease(scene: Scene, days: number, modifiers: Partial<InputMod
 
 interface Landing {
   readonly shiftMinutes: number
-  readonly taskGroupIdOf: Readonly<Record<number, string>>
+  readonly taskGroupIdBySourceTaskUid: Readonly<Record<number, string>>
 }
 
 const landingOf = (writes: readonly DocumentCommand[]): Landing => {
-  expect(writes.map((one) => (one as unknown as { kind: string }).kind), 'S1: one pasteTasks').toEqual(['pasteTasks'])
-  return (writes[0] as unknown as { landing: Landing }).landing
+  expect(writes.map((one) => one.type), 'S1: one pasteTasks').toEqual(['pasteTasks'])
+  return (writes[0] as unknown as { placement: Landing }).placement
 }
 
-const settingsOf = (scene: Scene): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, zoomX: scene.zoomX }) as unknown as DocumentSettings
+const settingsOf = (scene: Scene): DocumentSettings => ({ isTimeOfDayVisible: scene.isTimeOfDayVisible, dayWidthPx: scene.dayWidthPx })
 
 describe('premise: each scene sits on the T-378 row it is named after', () => {
   it.each([
@@ -519,10 +508,10 @@ describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the co
     const copy = theCopy(before, after)
     expect(groupOf(built, copy.uid), 'CY-6: 0 task groups pulled, the copy sits in the source task group').toBe(TASK_GROUP_A)
     expect({ actualStart: copy.actualStart, stop: copy.stop, actualFinish: copy.actualFinish, resume: copy.resume }).toEqual({
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
+      actualStart: undefined,
+      stop: undefined,
+      actualFinish: undefined,
+      resume: undefined,
     })
   })
 
@@ -550,7 +539,7 @@ describe('case 2 -- CY-9 (2): a Ctrl drag of 0.2 day snaps back to the same day 
 
   it('S1: the release writes no pasteTasks', () => {
     const writes = writesOfRelease(DAY_SNAP_TIME_SHOWN, 0.2, CTRL)
-    expect(writes.map((one) => (one as unknown as { kind: string }).kind)).not.toContain('pasteTasks')
+    expect(writes.map((one) => one.type)).not.toContain('pasteTasks')
   })
 })
 
@@ -615,7 +604,7 @@ describe('case 5 -- CY-5: Ctrl + Shift copies with an amount of 0 whatever the p
   it('S1: shiftMinutes is 0 and the task group is B', () => {
     const landing = landingOf(writesOfRelease(DAY_SNAP_TIME_SHOWN, 2.6, CTRL_SHIFT, TASK_GROUP_B))
     expect(landing.shiftMinutes).toBe(0)
-    expect(landing.taskGroupIdOf[SOURCE]).toBe(TASK_GROUP_B)
+    expect(landing.taskGroupIdBySourceTaskUid[SOURCE]).toBe(TASK_GROUP_B)
   })
 
   // Why: SPEC-READ -- with Shift the CY-5 amount is 0, so a pull across only (0 task groups) is CY-9 (2).

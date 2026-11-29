@@ -631,11 +631,11 @@ async function sweep(
         answer = { threw: String(thrown) }
       }
       // Why: the refusal is read out of the envelope, never as a substring: AM-15 returns the
-      // application's own build, which holds the literal notAvailable.
+      // application's own build, which holds the literal notImplemented.
       const envelope = answer !== null && typeof answer === 'object' ? (answer as Bag) : null
       const refusal =
-        envelope?.['ok'] === false ? ((envelope['refusal'] ?? {}) as Bag) : undefined
-      const payload = envelope?.['ok'] === true ? envelope['value'] : answer
+        envelope?.['isAccepted'] === false ? ((envelope['refusal'] ?? {}) as Bag) : undefined
+      const payload = envelope?.['isAccepted'] === true ? envelope['value'] : answer
       const shown = typeof payload === 'string' ? payload : JSON.stringify(payload)
       out.push({
         member: name,
@@ -662,8 +662,8 @@ async function sweep(
     const fn = api[name]
     if (typeof fn !== 'function') return -1
     try {
-      const doc = (await (fn as () => unknown).call(api)) as { schedule?: { tasks?: unknown } }
-      return Array.isArray(doc?.schedule?.tasks) ? (doc.schedule.tasks as unknown[]).length : -1
+      const doc = (await (fn as () => unknown).call(api)) as { scheduleData?: { tasks?: unknown } }
+      return Array.isArray(doc?.scheduleData?.tasks) ? (doc.scheduleData.tasks as unknown[]).length : -1
     } catch {
       return -1
     }
@@ -854,7 +854,7 @@ async function measureEmbeddedHtml(
       // face of the member reads.
       if (typeof value === 'string') return { text: value, note: '' }
       const bag = value !== null && typeof value === 'object' ? (value as Bag) : null
-      const held = bag?.['ok'] === true ? bag['value'] : undefined
+      const held = bag?.['isAccepted'] === true ? bag['value'] : undefined
       if (typeof held === 'string') return { text: held, note: '' }
       return { text: '', note: String(JSON.stringify(value) ?? '').slice(0, 300) }
     } catch (thrown) {
@@ -892,8 +892,8 @@ async function measureEmbeddedHtml(
       const api = (window as unknown as Record<string, Bag | undefined>).grSchedulerAgentApi ?? {}
       const fn = api[member]
       if (typeof fn !== 'function') return -1
-      const doc = (await (fn as () => unknown).call(api)) as { schedule?: { tasks?: unknown } }
-      return Array.isArray(doc?.schedule?.tasks) ? (doc.schedule.tasks as unknown[]).length : -1
+      const doc = (await (fn as () => unknown).call(api)) as { scheduleData?: { tasks?: unknown } }
+      return Array.isArray(doc?.scheduleData?.tasks) ? (doc.scheduleData.tasks as unknown[]).length : -1
     }, AM_3)
     return {
       embeddedHtmlLength: html.text.length,
@@ -998,10 +998,8 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
           }
           const shown = String(JSON.stringify(answer) ?? '').slice(0, 200)
           answers.push(`${shape} -> ${shown}`)
-          // Why: the verdict is read from the ok field, never matched in the text, since an
-          // accepted outcome also holds hasUpdatedSchedule: false.
           const outcome = answer !== null && typeof answer === 'object' ? (answer as Bag) : null
-          if (outcome?.['ok'] === true) {
+          if (outcome?.['isAccepted'] === true) {
             imported = true
             break
           }
@@ -1019,7 +1017,7 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
           written = { threw: String(thrown) }
         }
         const wrapper = written !== null && typeof written === 'object' ? (written as Bag) : null
-        const carried = typeof written === 'string' ? written : wrapper?.['ok'] === true ? wrapper['value'] : undefined
+        const carried = typeof written === 'string' ? written : wrapper?.['isAccepted'] === true ? wrapper['value'] : undefined
         if (typeof carried === 'string') {
           const before = canonical(given)
           const after = canonical(carried)

@@ -14,7 +14,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { PAINT, anchorKey } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
@@ -26,11 +26,7 @@ const TASK = {
   name: 'a named task',
   start: '2026-04-01T08:00:00',
   finish: '2026-04-08T17:00:00',
-  milestone: null,
   deadline: '2026-04-20T17:00:00',
-  actualStart: null,
-  actualFinish: null,
-  percentComplete: null,
 } as unknown as Task
 
 const BASELINE = { uid: 7, name: 'the name before', start: '2026-03-30T08:00:00', finish: '2026-04-06T17:00:00', milestone: false }
@@ -168,7 +164,8 @@ describe('TL-3 -- the outline tip is drawn in S-148', () => {
 
 describe('CU-3 / DC-9 -- the guide label stands down in the frame an EZ-6 tip shows', () => {
   it('the label is there with no tip, and absent while the task tip stands', () => {
-    const settings = nested({ ...SETTINGS_DEFAULTS, scrollDate: '2026-03-25' }) as unknown as DocumentSettings
+    const scrollPosition = { type: 'fixed', leftEdgeDay: '2026-03-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: 'g1', topEdgeTaskGroupOffsetPercent: 0 }
+    const settings = { ...nested(SETTINGS_DEFAULTS), scrollPosition } as unknown as DocumentSettings
     const regions = regionsFromScreen(
       { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 },
       settings,

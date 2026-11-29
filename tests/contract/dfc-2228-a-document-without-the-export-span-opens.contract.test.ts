@@ -16,8 +16,9 @@ const TEMPLATE_TEXT = readFileSync(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
-const KNOWN_VERSION = (JSON.parse(TEMPLATE_TEXT) as Loose)['schemaVersion'] as string
-const SPAN_KEYS = ['fitSpanStart', 'fitSpanFinish'] as const
+const KNOWN_VERSION = (JSON.parse(TEMPLATE_TEXT) as Loose)['schemaVersionUtc'] as string
+const SPAN_KEY = 'fitDayRange'
+const SPAN_ENDS = ['firstDay', 'lastDay'] as const
 
 const TEMPLATE = ((): Document => {
   const read = documentFromJson(TEMPLATE_TEXT, KNOWN_VERSION)
@@ -28,7 +29,7 @@ const TEMPLATE = ((): Document => {
 function withoutSpanKeys(text: string): string {
   const root = JSON.parse(text) as Loose
   const settings = { ...(root['documentSettings'] as Loose) }
-  for (const key of SPAN_KEYS) delete settings[key]
+  delete settings[SPAN_KEY]
   return JSON.stringify({ ...root, documentSettings: settings })
 }
 
@@ -43,7 +44,7 @@ function replacedBy(incoming: Document): Document {
     anotherOpenInProgress: false,
     unsavedEditsDiscardConfirmed: true,
     merge: null,
-    defaultSettings: TEMPLATE.documentSettings,
+    defaultSettings: TEMPLATE.documentSettings as DocumentSettings,
     importSessionId: 'dfc-2228',
   }
   const outcome = importDocument(request)
@@ -51,8 +52,9 @@ function replacedBy(incoming: Document): Document {
   return outcome.document
 }
 
-function spanOf(settings: DocumentSettings): readonly unknown[] {
-  return SPAN_KEYS.map((key) => (settings as unknown as Loose)[key])
+function spanOf(settings: DocumentSettings | undefined): readonly unknown[] {
+  const range = ((settings ?? {}) as unknown as Loose)[SPAN_KEY] as Loose | undefined
+  return SPAN_ENDS.map((key) => range?.[key])
 }
 
 describe('DFC-2228: OP-6 fills a missing export span key with its default null (S-518, S-519)', () => {
@@ -61,17 +63,17 @@ describe('DFC-2228: OP-6 fills a missing export span key with its default null (
     expect(read.ok).toBe(true)
     if (!read.ok) return
     expect(read.clampedCount).toBe(0)
-    expect(spanOf(replacedBy(read.document).documentSettings)).toEqual([null, null])
+    expect(spanOf(replacedBy(read.document).documentSettings)).toEqual([undefined, undefined])
   })
 
   it('a document with only the start dated reads the missing finish as null and pairs it (FX-1)', () => {
     const root = JSON.parse(withoutSpanKeys(TEMPLATE_TEXT)) as Loose
-    const settings = { ...(root['documentSettings'] as Loose), fitSpanStart: '2026-03-02T00:00:00' }
+    const settings = { ...(root['documentSettings'] as Loose), fitDayRange: { type: 'fixed', firstDay: '2026-03-02' } }
     const read = documentFromJson(JSON.stringify({ ...root, documentSettings: settings }), KNOWN_VERSION)
     expect(read.ok).toBe(true)
     if (!read.ok) return
     const [start, finish] = spanOf(read.document.documentSettings)
-    expect(start).toBe('2026-03-02T00:00:00')
+    expect(start).toBe('2026-03-02')
     expect(String(finish).slice(0, 10)).toBe('2026-03-02')
   })
 
@@ -79,6 +81,6 @@ describe('DFC-2228: OP-6 fills a missing export span key with its default null (
     const read = documentFromJson(TEMPLATE_TEXT, KNOWN_VERSION)
     expect(read.ok ? [] : read.faults).toEqual([])
     if (!read.ok) return
-    expect(spanOf(replacedBy(read.document).documentSettings)).toEqual([null, null])
+    expect(spanOf(replacedBy(read.document).documentSettings)).toEqual([undefined, undefined])
   })
 })

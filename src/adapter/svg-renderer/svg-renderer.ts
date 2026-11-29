@@ -4,12 +4,18 @@
 // @purity    pure
 // @publishes table T-064 row PI-19
 
-import { SETTINGS_CONSTANTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import {
+  SETTINGS_CONSTANTS,
+  SETTINGS_DEFAULTS,
+  type DocumentSettings,
+} from '../../entity/document-model/document-settings/document-settings'
 import {
   DEFAULT_CALENDAR_VALUES,
-  customColorOf,
+  PRINTED_TIME_ZONE,
   customSideOf,
-  type Schedule,
+  standardTimeZoneKeyOf,
+  type Color,
+  type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import type { ItemRef, Selection } from '../../entity/document-model/selection/selection'
 import type { Hit } from '../../entity/layout-engine/item-hit-area/item-hit-area'
@@ -26,6 +32,7 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { bandWidthOf, gridParts, rulerSvg, type GridInput } from './schedule-grid'
+import themeHueRoster from './theme-hue-roster.json'
 import {
   guideCursorPointOf,
   jumpLandingRingParts,
@@ -414,9 +421,22 @@ function themedColors(hue: number, dark: boolean, monochrome: boolean): (specTab
 
 export type ColorForm = keyof PaletteForms
 
-export type ChosenColor = (stored: string | null, form: ColorForm) => string | null
+export type ChosenColor = (stored: Color | undefined, form: ColorForm) => string | null
 
 const NOT_DRAWN = 'none'
+
+// Spec: CV-1, CV-3, AT-233
+/** @purity pure */
+export function colorTextOf(color: Color | undefined, dark: boolean): string | null {
+  if (color === undefined) return TRANSPARENT_SPELLING
+  if (color.type === 'theme') return null
+  if (color.type === 'palette') return color.name
+  return customSideOf(color, dark)
+}
+
+const TRANSPARENT_SPELLING = 'transparent'
+
+const CUSTOM_SIDE = /^#[0-9a-f]{6}$/
 
 const HSL_CELL = /^hsl\(\s*\S+\s+([\d.]+)%\s+([\d.]+)%\s*\)$/
 
@@ -579,17 +599,18 @@ function drawnChoice(
   monochrome: boolean,
   themed: (specTableRowId: string) => string,
 ): string | null {
+  // Why: the generator keys the palette by the stored beta name (dimGray), so the name is looked up as it is.
+  // Trap: only a custom side is folded to lower case; folding a name too would also draw a spelling the schema refuses.
   const named = COLOR_NAME_VALUES[stored]
+  const spelling = stored.toLowerCase()
   if (named !== undefined) {
     const cell = (dark ? named.dark : named.light)[form]
     if (cell === null) return NOT_DRAWN
     if (cell === false) return null
     return typeof cell === 'string' ? cell : themed(cell.sameAs)
   }
-  const custom = customColorOf(stored)
-  if (custom === null) return null
-  const side = customSideOf(custom, dark)
-  return form === 'actual' ? actualOfCustom(side, dark, monochrome) : side
+  if (!CUSTOM_SIDE.test(spelling)) return null
+  return form === 'actual' ? actualOfCustom(spelling, dark, monochrome) : spelling
 }
 
 // Spec: CV-6, CV-7, FR-041, IMPS-126
@@ -701,11 +722,43 @@ function pictureSizeOf(regions: ScreenRegions): { readonly width: number; readon
   }
 }
 
+type ThemeHueName = NonNullable<DocumentSettings['themeHue']>
+
+/** @purity pure */
+function storedPaintsOf(schedule: ScheduleData): Pick<GridInput, 'colorOfGroup'> & {
+  readonly visualOf: ReadonlyMap<number, NonNullable<ScheduleData['tasks']>[number]['grs']['style']>
+  readonly strokeOfBox: ReadonlyMap<string, Color | undefined>
+} {
+  return {
+    visualOf: new Map((schedule.tasks ?? []).map((one) => [one.uid, one.grs.style])),
+    strokeOfBox: new Map((schedule.highlightBoxes ?? []).map((one) => [one.id, one.style.stroke?.color])),
+    colorOfGroup: new Map((schedule.taskGroups ?? []).map((one) => [one.id, one.style?.color])),
+  }
+}
+
+// Spec: S-73, T-305, JF-3
+// Why: the roster sits with its owner here; the property panel reads it through this name.
+export const THEME_HUE_ROSTER: typeof themeHueRoster = themeHueRoster
+
+// Spec: S-73, T-305
+/** @purity pure */
+export function themeHueDegreesOf(settings: Pick<DocumentSettings, 'themeHue'>): number {
+  const name = settings.themeHue ?? (SETTINGS_DEFAULTS['themeHue'] as ThemeHueName)
+  return themeHueRoster.find((one) => one.name === name)?.hue ?? themeHueRoster[0]?.hue ?? 0
+}
+
+// Trap: read through ?.: views built from a partial schedule carry no time zone.
+/** @purity pure */
+export function dataRegionOf(schedule: ScheduleData): string {
+  const offset = schedule.scheduleDataTimeZone?.utcOffset
+  return offset === undefined ? PRINTED_TIME_ZONE : standardTimeZoneKeyOf(offset)
+}
+
 // Spec: FR-080, T-020, T-076, FR-105, BL-3, IMPS-1450, IMPS-1412, IMPS-1622, IMPS-1623, IMPS-1739, IMPS-1740, IMPS-1741, IMPS-1743, IMPS-1744, ZO-1, ZO-11, ZO-12, ZO-1a, ZO-4, ZO-7, EP-6, GD-7, IMPS-1446
 // Trap: snapshot-source.ts reads Parameters<typeof svgFromSchedule>[3] and [4] by position; insert no parameter ahead of regions.
 /** @purity pure */
 export function svgFromSchedule(
-  schedule: Schedule,
+  schedule: ScheduleData,
   storedSettings: DocumentSettings,
   layout: ScheduleLayout,
   geometry: ScheduleGeometry,
@@ -722,15 +775,13 @@ export function svgFromSchedule(
   tentativeLink: ScheduleGeometry['dependencies'][number] | null = null,
 ): string {
   const settings = drawnSettingsOf(storedSettings)
-  const hue = schedule.project.themeHue
-  const monochrome = settings.isThemeMonochrome
+  const hue = themeHueDegreesOf(settings)
+  const monochrome = settings.isThemeMonochrome === true
   const dark = viewer.themePreference === 'dark'
   const themed = themedColors(hue, dark, monochrome)
-  const chosen: ChosenColor = (stored, form) => chosenColorOf(stored, form, dark, monochrome, themed)
+  const chosen: ChosenColor = (stored, form) => chosenColorOf(colorTextOf(stored, dark), form, dark, monochrome, themed)
   const placedOf = new Map(layout.placements.map((one) => [one.taskUid, one]))
-  const visualOf = new Map(schedule.taskVisuals.map((one) => [one.taskUid, one]))
-  const strokeOfBox = new Map(schedule.highlightBoxes.map((one) => [one.id, one.strokeColor]))
-  const colorOfGroup = new Map(schedule.taskGroups.map((one) => [one.id, one.color]))
+  const { visualOf, strokeOfBox, colorOfGroup } = storedPaintsOf(schedule)
   // Trap: gate every operation mark on drawsOperationState, or it leaks into an export (EP-12, DC-8).
   const drawsOperationState = picture === 'screen'
   const marks: readonly ItemRef[] = drawsOperationState ? selection.items : []
@@ -797,7 +848,7 @@ export function svgFromSchedule(
   const { width, height } = pictureSizeOf(regions)
   const arrowId = `grs-dependency-arrow-${pictureId(
     `${rounded(width)}x${rounded(height)}|${geometry.tasks.length}` +
-      `|${geometry.dependencies.length}|${selected.size}|${schedule.project.title ?? ''}`,
+      `|${geometry.dependencies.length}|${selected.size}|${schedule.project?.title ?? ''}`,
   )}`
   const dependencyHaloMaskId = `grs-dependency-halo-mask-${pictureId(
     `${rounded(width)}x${rounded(height)}|${figures.haloCuts.length}`,
@@ -898,12 +949,12 @@ export function svgFromSchedule(
       layout,
       settings,
       regions.timeRuler,
-      schedule.project.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108'],
+      schedule.project?.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108'],
       themed('S-146'),
       themed('S-147'),
       themed('S-149'),
       weekdayWords,
-      schedule.project.scheduleDataTimeZone,
+      dataRegionOf(schedule),
     ),
   ]
 
@@ -911,7 +962,7 @@ export function svgFromSchedule(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${rounded(width)}"` +
     ` height="${rounded(height)}" viewBox="0 0 ${rounded(width)} ${rounded(height)}"` +
     (drawsOperationState ? ` style="${NO_TEXT_SELECTION_STYLE}"` : '') +
-    ` role="img" aria-label="${escaped(schedule.project.title ?? '')}">` +
+    ` role="img" aria-label="${escaped(schedule.project?.title ?? '')}">` +
     parts.join('') +
     '</svg>'
   )
@@ -921,7 +972,7 @@ export function svgFromSchedule(
 // Why: the size, viewBox and clip box of the picture beneath, under its own clip id (one document); never exported (FR-080).
 /** @purity pure */
 export function marqueeOverlaySvg(
-  schedule: Schedule,
+  _schedule: ScheduleData,
   storedSettings: DocumentSettings,
   regions: ScreenRegions,
   viewer: ViewerValues,
@@ -930,7 +981,7 @@ export function marqueeOverlaySvg(
   if (marquee === null) return ''
   const settings = drawnSettingsOf(storedSettings)
   const dark = viewer.themePreference === 'dark'
-  const themed = themedColors(schedule.project.themeHue, dark, settings.isThemeMonochrome)
+  const themed = themedColors(themeHueDegreesOf(settings), dark, settings.isThemeMonochrome === true)
   const { width, height } = pictureSizeOf(regions)
   const frame = zoLayer('ZO-6', [selectionFrameSvg(marquee, themed('S-151'), 'marquee')])
   return (
@@ -945,6 +996,7 @@ export function marqueeOverlaySvg(
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (tables T-206, T-207, T-236 and T-294)
+//   docs/spec/_source/grs-document.schema.json (Color.name, the stored palette names)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-206
 export const NOT_STORED_SELECTION_SIZES: {
@@ -1181,12 +1233,12 @@ const COLOR_NAME_VALUES: {
     light: { fill: '#000000', outline: '#000000', actual: { sameAs: 'S-157' }, band: false },
     dark: { fill: '#ffffff', outline: '#ffffff', actual: { sameAs: 'S-157' }, band: false },
   },
-  dimgray: {
+  dimGray: {
     specTableRowId: 'S-316',
     light: { fill: '#575757', outline: '#383838', actual: { sameAs: 'S-157' }, band: '#e0e0e0' },
     dark: { fill: '#a3a3a3', outline: '#cccccc', actual: { sameAs: 'S-157' }, band: '#474747' },
   },
-  lightgray: {
+  lightGray: {
     specTableRowId: 'S-317',
     light: { fill: '#cccccc', outline: '#757575', actual: '#575757', band: '#f5f5f5' },
     dark: { fill: '#424242', outline: '#a8a8a8', actual: '#a3a3a3', band: '#333333' },

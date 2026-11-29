@@ -5,7 +5,7 @@
 // @publishes table T-064 row PI-44
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { DeletionQuestion } from '../edit-document/edit-document'
+import { listsOf, type DeletionQuestion } from '../edit-document/edit-document'
 
 const UNASSIGNMENT_QUESTION: DeletionQuestion['question'] = 'QN-3'
 
@@ -16,27 +16,27 @@ export function confirmationOwedByResourceDeletion(
   uids: readonly number[],
   held: Document,
 ): DeletionQuestion | null {
-  const schedule = held.schedule
+  const lists = listsOf(held.scheduleData)
   const going = new Set(uids)
   const reached: number[] = []
   const seen = new Set<number>()
   let isFreeingAny = false
-  for (const assignment of schedule.assignments) {
+  for (const assignment of lists.assignments) {
     const resourceUid = assignment.resourceUid
-    if (resourceUid === null || !going.has(resourceUid)) continue
+    if (resourceUid === undefined || !going.has(resourceUid)) continue
     isFreeingAny = true
     const taskUid = assignment.taskUid
-    if (taskUid === null || seen.has(taskUid)) continue
+    if (taskUid === undefined || seen.has(taskUid)) continue
     seen.add(taskUid)
     reached.push(taskUid)
   }
   if (!isFreeingAny) return null
-  const taskOfUid = new Map(schedule.tasks.map((one) => [one.uid, one]))
+  const taskOfUid = new Map(lists.tasks.map((one) => [one.uid, one]))
   const items: DeletionQuestion['items'][number][] = []
   for (const taskUid of reached) {
     const task = taskOfUid.get(taskUid)
     if (task === undefined) continue
-    items.push({ name: task.name, isShownOnAnotherTaskGroup: false })
+    items.push({ name: task.name ?? null, isShownOnAnotherTaskGroup: false })
   }
   return { question: UNASSIGNMENT_QUESTION, items }
 }

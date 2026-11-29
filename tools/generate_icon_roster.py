@@ -74,7 +74,7 @@ SURFACE_TABLE = 'T-103'
 SHAPE_TABLE = 'T-012'
 
 # The two rows of table T-023b that stand against MORE THAN ONE entrance, and
-# the columns of `TaskVisual` whose spellings tell those entrances apart.
+# the columns of `TaskStyle` (a task's `grs.style`) whose spellings tell those entrances apart.
 # ⛔ AR-4, AR-5 and AR-6 are absent on purpose: each stands against exactly one
 # row of table T-109, so there is nothing to tell apart and `armsShape` is null.
 # ⭐ SH-5 is named because its cell is where the eight milestone marks are
@@ -82,9 +82,9 @@ SHAPE_TABLE = 'T-012'
 # itself, so no row id of theirs is written down.
 TASK_SHAPE_ARM = 'AR-2'
 MILESTONE_SHAPE_ARM = 'AR-3'
-SHAPE_ENTITY = 'TaskVisual'
-SHAPE_COLUMN = 'shapeKind'
-GLYPH_COLUMN = 'milestoneGlyph'
+SHAPE_ENTITY = 'TaskStyle'
+SHAPE_COLUMN = 'taskShape'
+GLYPH_COLUMN = 'milestoneShape'
 MILESTONE_SHAPE_ROW = 'SH-5'
 
 CODE_SPAN = re.compile(r'`([^`]+)`')
@@ -245,7 +245,7 @@ def settled_spellings(entity, column):
         for cell in entry.get('columns', []):
             if cell.get('name') != column:
                 continue
-            values = cell.get('json', {}).get('values')
+            values = cell.get('schema', {}).get('enum')
             if not values:
                 sys.exit('generate_icon_roster: %s.%s of %s settles no list of '
                          'values' % (entity, column, REL_ERD))
@@ -258,9 +258,12 @@ def shape_rows(lines):
     """The rows of table T-012, by row ID, with their spelling resolved.
 
     ⭐ The spelling is the table's own 値 column, which writes it as a quoted
-    `code` span. ⛔ It is checked against `TaskVisual.shapeKind` rather than
-    trusted: the manuscript states the five in two places, and a roster built
+    `code` span. ⛔ It is checked against `TaskStyle.taskShape` rather than
+    trusted: the manuscript states the four in two places, and a roster built
     on the half that had drifted would arm a shape the model cannot hold.
+    ⭐ SH-5, the milestone, has no `taskShape` spelling in the beta GRS JSON (a
+    milestone takes `milestoneShape` instead), so its value cell is the em dash
+    and only its marks are read (see `glyph_by_mark`).
     """
     # @purity semi-pure-mutable
     rows = [row.cells
@@ -268,6 +271,9 @@ def shape_rows(lines):
     settled = settled_spellings(SHAPE_ENTITY, SHAPE_COLUMN)
     found = {}
     for row in rows:
+        if row[0] == MILESTONE_SHAPE_ROW:
+            found[row[0]] = (row[1], None)
+            continue
         spelled = [name.strip("'") for name in code_spans(row[2])]
         if len(spelled) != 1:
             sys.exit('generate_icon_roster: %s of table %s writes its value as '
@@ -279,10 +285,11 @@ def shape_rows(lines):
                      % (row[0], SHAPE_TABLE, spelled[0], REL_ERD, SHAPE_ENTITY,
                         SHAPE_COLUMN))
         found[row[0]] = (row[1], spelled[0])
-    if len(found) != len(settled):
-        sys.exit('generate_icon_roster: table %s holds %d row(s) and %s settles '
-                 '%d spelling(s) for %s.%s'
-                 % (SHAPE_TABLE, len(found), REL_ERD, len(settled),
+    bars = len(found) - (1 if MILESTONE_SHAPE_ROW in found else 0)
+    if bars != len(settled):
+        sys.exit('generate_icon_roster: table %s holds %d bar row(s) and %s '
+                 'settles %d spelling(s) for %s.%s'
+                 % (SHAPE_TABLE, bars, REL_ERD, len(settled),
                     SHAPE_ENTITY, SHAPE_COLUMN))
     return found
 
@@ -327,9 +334,9 @@ def fill_arms_shape(icons, lines):
     once, and FR-053 (MUST) asks for THE armed entrance to be told from the ones
     that are not.
     ⭐ WHERE EACH HALF COMES FROM. An AR-2 entry names its row of table T-012 in
-    the entry column, and that row settles the `shapeKind` spelling; an AR-3
+    the entry column, and that row settles the `taskShape` spelling; an AR-3
     entry prints one of the eight marks SH-5 lists, and `glyph_by_mark` says how
-    a mark reaches a `milestoneGlyph` spelling. ⛔ Nothing is minted here: both
+    a mark reaches a `milestoneShape` spelling. ⛔ Nothing is minted here: both
     ends of both joins stand in the manuscript.
     """
     # @purity semi-pure-mutable

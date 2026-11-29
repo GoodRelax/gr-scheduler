@@ -23,7 +23,7 @@ import {
   made,
 } from './dom-screen-surface'
 import type { TextEntryControl } from './field-editing'
-import { CONTROL_KEYS, CONTROL_PICKS, SETTLED_AS_ONE_ATTRIBUTE, TYPED_CONTROLS, TYPED_ROWS } from './field-editing'
+import { CONTROL_KEYS, CONTROL_PICKS, isEnterTyped, SETTLED_AS_ONE_ATTRIBUTE, TYPED_CONTROLS, TYPED_ROWS } from './field-editing'
 
 // Spec: IMPS-30
 /** @purity pure */
@@ -936,8 +936,7 @@ function assigneeHeadElement(
 // Spec: AS-5, AS-8, SV-4
 /** @purity non-pure */
 function onAssigneeFilterKey(event: Event, combo: AssigneeComboOf, check: (uid: number) => void): void {
-  const key = event as Partial<KeyboardEvent>
-  if (key.key !== HOST_ENTER || key.isComposing === true) return
+  if (!isEnterTyped(event)) return
   event.preventDefault()
   event.stopPropagation()
   const typed = openAssigneeList.typed.trim()
@@ -1122,7 +1121,7 @@ function linkTailElements(host: Document, control: PropertyControl): readonly HT
   return tail
 }
 
-// Spec: PTL-15, PTL-16, PTL-17, PR-37, PR-38, CM-18, SQ-1, S-503, FR-006, IMPS-1418
+// Spec: PTL-15, PTL-16, PTL-17, PR-37, PR-38, CM-105, SQ-1, S-503, FR-006, IMPS-1418
 /** @purity non-pure */
 function linkFieldElements(host: Document, row: string, control: PropertyControl, link: NonNullable<PropertyControl['link']>): readonly HTMLElement[] {
   const name = made(host, 'span', propertyLinkStyle())

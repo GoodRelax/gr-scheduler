@@ -13,6 +13,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { PropertiesPanel, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
 
@@ -66,35 +67,29 @@ const ROW_ID = '11111111-1111-4111-8111-111111111111'
 const TASK_UID = 1
 
 function oneTaskDocument(): Document {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      ...structuredClone(TEMPLATE.schedule),
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      sourceFormat: TEMPLATE.scheduleData.sourceFormat,
+      importedTopTaskOutlineLevel: TEMPLATE.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: TEMPLATE.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
       tasks: [
         {
-          uid: TASK_UID, parentTaskUid: null, wbsOrder: 1, name: 'Held', start: '2026-04-06', finish: '2026-04-20',
-          milestone: false, deadline: null, notes: null, calendarUid: null, actualStart: null, stop: null,
-          actualFinish: null, resume: null, resumeValid: null, percentComplete: 0, fadeInDays: null,
-          fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
+          uid: TASK_UID, siblingIndex: 0, name: 'Held', start: '2026-04-06', finish: '2026-04-20',
+          milestone: false, percentComplete: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: ROW_ID, parentId: null, name: 'Alpha', derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, showMode: 'automatic' }],
     },
     documentSettings: structuredClone(TEMPLATE.documentSettings),
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 

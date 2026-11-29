@@ -30,6 +30,7 @@ import {
   type ScreenTheme,
 } from '../dom-screen-surface/dom-screen-surface'
 import { domSvgSurface } from '../dom-svg-surface/dom-svg-surface'
+import { themeHueDegreesOf } from '../../adapter/svg-renderer/svg-renderer'
 import {
   fileSystemAccessFileStore,
   type DropEvent,
@@ -511,11 +512,11 @@ function boot(): void {
 
   /** @purity semi-pure-mutable */
   function heldTheme(): ScreenTheme {
-    const held = loop === null ? themeDocument : loop.document()
+    const held = (loop === null ? themeDocument : loop.document()).documentSettings
     return {
       preference: loop === null ? startupTheme : loop.themePreference(),
-      hue: held.schedule.project.themeHue,
-      monochrome: held.documentSettings.isThemeMonochrome,
+      hue: themeHueDegreesOf(held ?? {}),
+      monochrome: held?.isThemeMonochrome === true,
     }
   }
 

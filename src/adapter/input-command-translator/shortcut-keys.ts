@@ -142,35 +142,35 @@ export function isViewScaleKey(input: KeyInput): boolean {
 // Spec: SK-3, SL-1, FR-046, IMPS-1400, IMPS-1417, IMPS-1419, PTL-11
 /** @purity pure */
 function deleteCommandsFor(context: InputContext): readonly DocumentCommand[] {
-  const schedule = context.document.schedule
+  const schedule = context.document.scheduleData
   const commands: DocumentCommand[] = []
   for (const one of context.selection.items) {
     switch (one.kind) {
       case 'task':
-        commands.push({ kind: 'deleteTask', taskUid: one.uid })
+        commands.push({ type: 'deleteTask', taskUid: one.uid })
         break
       case 'dependency': {
         const successor = taskByUid(schedule, one.successorUid)
-        const edge = successor === null ? undefined : successor.dependencies[one.ordinal]
+        const edge = successor === null ? undefined : successor.predecessorLinks?.[one.ordinal]
         if (edge === undefined) break
         commands.push({
-          kind: 'deleteDependency',
+          type: 'deleteDependency',
           predecessorUid: edge.predecessorUid,
           successorUid: one.successorUid,
         })
         break
       }
       case 'highlightBox':
-        commands.push({ kind: 'deleteHighlightBox', highlightBoxId: one.id })
+        commands.push({ type: 'deleteHighlightBox', highlightBoxId: one.id })
         break
       case 'commentBox':
-        commands.push({ kind: 'deleteCommentBox', commentBoxId: one.id })
+        commands.push({ type: 'deleteCommentBox', commentBoxId: one.id })
         break
       case 'statusLine':
-        commands.push({ kind: 'clearStatusDate' })
+        commands.push({ type: 'editProject', clear: ['/statusDate'] })
         break
       case 'parentTaskLink':
-        commands.push({ kind: 'setTaskParentTask', taskUid: one.childUid, parentTaskUid: null })
+        commands.push({ type: 'editTask', taskUid: one.childUid, clear: ['/parentTaskUid'] })
         break
     }
   }

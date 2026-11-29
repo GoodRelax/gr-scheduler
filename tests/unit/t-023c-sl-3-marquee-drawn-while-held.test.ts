@@ -34,7 +34,7 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 
 function rowOf(tableId: string, specTableRowId: string): Readonly<Record<string, string>> {
   const found = specTable(tableId).rows.find((one) => one.id === specTableRowId)
@@ -107,82 +107,54 @@ const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:
 
 const PX_PER_DAY_AT_1X = 20
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: over.uid,
     ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        // Why: no status date: the CU-1 line runs the height of the Task Group Lanes and
-        // would cross every drag below.
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      // Why: the Task has a name so the ZO-5 label is in the picture; it is the
-      // frontmost thing ZO-6 must stand in front of.
-      tasks: [task({ uid: ALPHA_UID, name: ALPHA_NAME, start: day(8), finish: day(16) })],
-      resources: [],
-      assignments: [],
-      taskGroups: TASK_GROUPS.map((id, i) => group(id, i, `R${i + 1}`)),
-      taskGroupMembers: [{ taskUid: ALPHA_UID, taskGroupId: ALPHA_TASK_GROUP }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: S-1 is a constant; the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      // Why: S-1 is a constant; the stored day width (S-75) carries the day width this fixture draws at.
+      dayWidthPx: PX_PER_DAY_AT_1X,
       // Why: pinned so every y below reads from the top of a band.
-      stackDirection: 'down',
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: TASK_GROUPS[0],
-      scrollTaskGroupFraction: 0,
+      taskPlacementDirection: 'topToBottom',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUPS[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      // Why: the Task has a name so the ZO-5 label is in the picture; it is the
+      // frontmost thing ZO-6 must stand in front of.
+      tasks: [task({ uid: ALPHA_UID, name: ALPHA_NAME, start: day(8), finish: day(16) }, ALPHA_TASK_GROUP)],
+      taskGroups: TASK_GROUPS.map((id, i) => group(id, i, `R${i + 1}`)),
+    },
   }
   return draft as unknown as Document
 }

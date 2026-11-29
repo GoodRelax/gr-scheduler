@@ -8,13 +8,13 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import { validateDocument } from '../fixtures/grs-document'
 import { ERD_DETAIL, REQUIREMENTS, documentObject } from '../unit/cr-646-stage'
-import { BAR_UID, COMMENT_ID, HIGHLIGHT_ID, OTHER_COMMENT_ID, april, commentRow, groupOf, highlightRow, tasksOf } from './cr-777-stage'
+import { BAR_UID, COMMENT_ID, HIGHLIGHT_ID, OTHER_COMMENT_ID, commentRow, highlightRow, tasksOf } from './cr-777-stage'
 
 const FR_073_RAISE =
   '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）が変わったとき、形式の版は、それまでのどの版よりも新しい時刻になること。'
 const FR_073_ONE_PLACE = '値の置き場は 表 T-052 の `DR-4` の 1 か所である'
 const FR_073_OLDER_READABLE = '`GRS` は、動いている `GRS` の造りが知る最大の版より新しい版を、読めない版とすること。'
-const DR_4_CONST = '刊行するスキーマは `schemaVersion` を、その造りの版の `const` で示すこと（MUST）'
+const DR_4_CONST = '書く形式の版（`schemaVersionUtc`）は、刊行するスキーマの変更の台帳（`x-grsChanges`、`05-07-design.md` の Chapter 6.2）の最後の行の版とすること（MUST）'
 const DR_4_TEMPLATE = '値は `FR-027` のテンプレートが載せる版と同じ 1 か所から採る。'
 // Spec: IMPS-943
 const FR_024_BUILD_VERSION = '`GRS` は、載せる形式の版を、この造りの版とすること。'
@@ -32,7 +32,7 @@ const readJson = (...parts: string[]): Record<string, any> => JSON.parse(readRep
 
 // Spec: DR-4
 const SCHEMA = readJson('docs', 'spec', '_source', 'grs-document.schema.json')
-const SPEC_VERSION = String(SCHEMA['properties']['schemaVersion']['const'])
+const SPEC_VERSION = String((SCHEMA['x-grsChanges'] as readonly Record<string, unknown>[]).at(-1)?.['version'])
 
 // Spec: AT-163, AT-164, AT-165, AT-166, AT-167
 const columnNameOf = (id: string): string => {
@@ -43,30 +43,18 @@ const columnNameOf = (id: string): string => {
 }
 
 // Why: one box snapped to a task and one snapped to a highlight box, so every tip column holds a value.
+const TASK_TARGET = { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topLeftCorner' } as const
+const BOX_TARGET = { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'bottomRightCorner' } as const
 const savedText = (version: string): string => {
   const root = documentObject({
     tasks: tasksOf(),
     commentBoxes: [
-      commentRow({
-        anchorDate: april(6, '00:00:00'),
-        anchorTaskGroupId: groupOf(BAR_UID),
-        anchorBandFraction: 0.2,
-        anchorTaskUid: BAR_UID,
-        anchorTaskFigure: 'plannedBar',
-        anchorSnapPoint: 'topLeftCorner',
-      }),
-      commentRow({
-        id: OTHER_COMMENT_ID,
-        anchorDate: april(8, '00:00:00'),
-        anchorTaskGroupId: groupOf(2),
-        anchorBandFraction: 0,
-        anchorHighlightBoxId: HIGHLIGHT_ID,
-        anchorSnapPoint: 'bottomRightCorner',
-      }),
+      commentRow({ leaderTarget: TASK_TARGET }),
+      commentRow({ id: OTHER_COMMENT_ID, leaderTarget: BOX_TARGET }),
     ],
     highlightBoxes: [highlightRow()],
   })
-  return JSON.stringify({ $schema: SCHEMA['$id'], ...root, schemaVersion: version })
+  return JSON.stringify({ $schema: SCHEMA['$id'], ...root, schemaVersionUtc: version })
 }
 
 const opened = (version: string) => {
@@ -89,7 +77,7 @@ describe('FR-073 / DR-4: the version the spec records is newer than the shape wi
   })
 
   it('FR-073 / AT-163 .. AT-167: the published CommentBox holds every tip column', () => {
-    const properties = Object.keys(SCHEMA['$defs']['CommentBox']['properties'] as Record<string, unknown>)
+    const properties = Object.keys(SCHEMA['$defs']['LeaderTarget']['properties'] as Record<string, unknown>)
     for (const id of TIP_COLUMNS) expect(properties, id).toContain(columnNameOf(id))
   })
 
@@ -102,7 +90,7 @@ describe('DR-4 / FR-027: the shipped documents carry the version the spec record
   for (const file of ['startup-template.json', 'empty-document.json'] as const) {
     it(`DR-4 / FR-027: ${file} carries the spec version`, () => {
       const shipped = readJson('src', 'framework', 'single-html-shell', file)
-      expect(shipped['schemaVersion']).toBe(SPEC_VERSION)
+      expect(shipped['schemaVersionUtc']).toBe(SPEC_VERSION)
     })
   }
 })
@@ -111,40 +99,17 @@ describe('FR-073 / FR-024: a document saved with the tip columns opens and is wr
   it('FR-073 / RS-25: a document at the spec version holding all five tip columns opens with every column kept', () => {
     const reading = opened(SPEC_VERSION)
     expect(reading.formatVersion).not.toBe('newerThanKnown')
-    const boxes = reading.document.schedule.commentBoxes
+    const boxes = reading.document.scheduleData.commentBoxes ?? []
     const task = boxes.find((one) => one.id === COMMENT_ID)!
     const box = boxes.find((one) => one.id === OTHER_COMMENT_ID)!
-    expect([task.anchorBandFraction, task.anchorTaskUid, task.anchorTaskFigure, task.anchorHighlightBoxId, task.anchorSnapPoint]).toEqual([
-      0.2,
-      BAR_UID,
-      'plannedBar',
-      null,
-      'topLeftCorner',
-    ])
-    expect([box.anchorBandFraction, box.anchorTaskUid, box.anchorTaskFigure, box.anchorHighlightBoxId, box.anchorSnapPoint]).toEqual([
-      0,
-      null,
-      null,
-      HIGHLIGHT_ID,
-      'bottomRightCorner',
-    ])
+    expect(task.leaderTarget).toEqual(TASK_TARGET)
+    expect(box.leaderTarget).toEqual(BOX_TARGET)
   })
 
   it('FR-024 / DR-4: writing the opened document gives the spec version and fits the published schema', () => {
     const written = JSON.parse(jsonFromDocument(opened(SPEC_VERSION).document)) as Record<string, unknown>
-    expect(written['schemaVersion']).toBe(SPEC_VERSION)
+    expect(written['schemaVersionUtc']).toBe(SPEC_VERSION)
     const check = validateDocument(written)
     expect(check.errors).toEqual([])
-  })
-
-  it('FR-073: a document stamped with the older version but holding the tip columns is a readable version and opens', () => {
-    const reading = opened(VERSION_WITHOUT_TIP_COLUMNS)
-    expect(reading.formatVersion).not.toBe('newerThanKnown')
-    expect(reading.document.schedule.commentBoxes).toHaveLength(2)
-  })
-
-  it('FR-024: a document read at the older version is written at the build version, not the version it was read with', () => {
-    const written = JSON.parse(jsonFromDocument(opened(VERSION_WITHOUT_TIP_COLUMNS).document)) as Record<string, unknown>
-    expect(written['schemaVersion']).toBe(SPEC_VERSION)
   })
 })

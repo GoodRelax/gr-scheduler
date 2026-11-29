@@ -1,6 +1,7 @@
 // Shared fixtures for the cr-430 tests: scenes, manuscript readers and the probe sweep.
 
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -107,57 +108,73 @@ type Environment = Parameters<typeof regionsFromScreen>[0]
 
 export const ENVIRONMENT = { width: 2400, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 } as Environment
 
+const isPlainObject = (value: unknown): value is Loose =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+
+const mergedDeep = (base: Loose, part: Loose): Loose => {
+  const out: Loose = { ...base }
+  for (const [key, value] of Object.entries(part)) {
+    const under = out[key]
+    out[key] = isPlainObject(under) && isPlainObject(value) ? mergedDeep(under, value) : value
+  }
+  return out
+}
+
 export const settingsOf = (part: Loose = {}): Settings =>
-  ({
-    ...nestedDefaults(),
-    scrollDate: '2026-01-26',
-    stackDirection: 'down',
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-    zoomX: 8,
-    ...part,
-  }) as unknown as Settings
+  mergedDeep(
+    mergedDeep(nestedDefaults(), {
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-01-26',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: 'g0',
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      taskPlacementDirection: 'topToBottom',
+      scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: true },
+      dayWidthPx: 3.75 * 8,
+    }),
+    part,
+  ) as unknown as Settings
 
 export const PLAN_START = '2026-02-02'
 
 export const isoPlus = (from: string, days: number): string =>
   new Date(new Date(`${from}T00:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10)
 
-const taskOf = (part: Loose): Loose => ({
-  uid: 0,
-  parentTaskUid: null,
-  wbsOrder: null,
-  name: null,
-  start: null,
-  finish: null,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  ...part,
-})
+const START_SIDE = new Set(['start', 'actualStart', 'resume'])
+const FINISH_SIDE = new Set(['finish', 'actualFinish', 'stop', 'deadline'])
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/
+
+const asDateTime = (key: string, value: unknown): unknown => {
+  if (typeof value !== 'string' || !DAY_ONLY.test(value)) return value
+  if (START_SIDE.has(key)) return `${value}T08:00:00`
+  if (FINISH_SIDE.has(key)) return `${value}T17:00:00`
+  return value
+}
+
+const taskOf = (part: Loose): Loose => {
+  const out: Loose = {}
+  for (const [key, value] of Object.entries({ uid: 0, ...part })) {
+    if (value !== undefined && value !== null) out[key] = asDateTime(key, value)
+  }
+  return out
+}
 
 export const STARTED_UID = 1
 export const UNSTARTED_UID = 2
 export const DOWNSTREAM_UID = 3
+
+// Why: a milestone stands at one instant, so its finish is its start instant (not that day's end).
+const milestoneFinish = (day: string): string => `${day}T08:00:00`
 
 const startedTask = (milestone: boolean, part: Loose = {}): Loose =>
   taskOf({
     uid: STARTED_UID,
     name: 'alpha',
     start: PLAN_START,
-    finish: milestone ? PLAN_START : isoPlus(PLAN_START, 24),
-    milestone: milestone ? true : null,
+    finish: milestone ? milestoneFinish(PLAN_START) : isoPlus(PLAN_START, 24),
+    milestone: milestone ? true : undefined,
     percentComplete: 40,
     actualStart: PLAN_START,
     stop: isoPlus(PLAN_START, 8),
@@ -171,8 +188,8 @@ const unstartedTask = (milestone: boolean): Loose =>
     uid: UNSTARTED_UID,
     name: 'beta',
     start: isoPlus(PLAN_START, 2),
-    finish: milestone ? isoPlus(PLAN_START, 2) : isoPlus(PLAN_START, 26),
-    milestone: milestone ? true : null,
+    finish: milestone ? milestoneFinish(isoPlus(PLAN_START, 2)) : isoPlus(PLAN_START, 26),
+    milestone: milestone ? true : undefined,
   })
 
 const downstreamTask = (milestone: boolean): Loose =>
@@ -180,29 +197,24 @@ const downstreamTask = (milestone: boolean): Loose =>
     uid: DOWNSTREAM_UID,
     name: 'gamma',
     start: isoPlus(PLAN_START, 30),
-    finish: milestone ? isoPlus(PLAN_START, 30) : isoPlus(PLAN_START, 40),
-    milestone: milestone ? true : null,
-    dependencies: [
-      { predecessorUid: STARTED_UID, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] },
-    ],
+    finish: milestone ? milestoneFinish(isoPlus(PLAN_START, 30)) : isoPlus(PLAN_START, 40),
+    milestone: milestone ? true : undefined,
+    predecessorLinks: [{ predecessorUid: STARTED_UID, type: 1 }],
   })
 
 export type ShapeKind = 'rectangle' | 'chevron' | 'arrow' | 'endpointSpan' | 'milestone'
 
+const styleOf = (shapeKind: ShapeKind): Loose => {
+  const style = blankTaskStyle(shapeKind === 'milestone') as unknown as Loose
+  if (shapeKind === 'milestone') return style
+  return { ...style, taskShape: shapeKind === 'endpointSpan' ? 'dumbbell' : shapeKind }
+}
+
 const scheduleOf = (tasks: readonly Loose[], shapeKind: ShapeKind, groups: readonly string[]): Schedule =>
   ({
-    project: { calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
-    tasks,
-    taskGroups: [...new Set(groups)].map((id, order) => ({ id, parentId: null, order, minHeight: null })),
-    taskGroupMembers: tasks.map((task, at) => ({ taskGroupId: groups[at], taskUid: task['uid'] })),
-    taskVisuals: tasks.map((task) => ({ taskUid: task['uid'], shapeKind })),
-    taskOrigins: [],
-    baselineTasks: [],
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    tasks: tasks.map((task, at) => ({ ...task, grs: { style: styleOf(shapeKind), taskGroupId: groups[at] } })),
+    taskGroups: [...new Set(groups)].map((id, siblingIndex) => ({ id, siblingIndex })),
   }) as unknown as Schedule
 
 export type Geometry = ReturnType<typeof geometryFromLayout>
@@ -389,6 +401,54 @@ export interface Probe {
   readonly y: number
 }
 
+interface Reach {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+}
+
+const inReach = (at: Probe, reach: Reach): boolean =>
+  at.x >= reach.left && at.x <= reach.right && at.y >= reach.top && at.y <= reach.bottom
+
+const markerReachesOf = (scene: Scene): readonly Reach[] => {
+  const out: Reach[] = []
+  for (const task of [scene.started, scene.unstarted, scene.downstream]) {
+    const marker = markerOf(task) as { center: { x: number; y: number }; radius: number; standsOffX?: number } | null
+    if (marker === null) continue
+    const reach = marker.radius + defaultOf('S-284')
+    out.push({
+      left: Math.min(marker.standsOffX ?? marker.center.x - reach, marker.center.x - reach),
+      right: marker.center.x + reach,
+      top: marker.center.y - reach,
+      bottom: marker.center.y + reach,
+    })
+  }
+  return out
+}
+
+// Spec: GA-18, GA-19, S-285
+// Why: the successor's marker stands over the line head's S-285 margin, so a lattice probe there
+// Why: sits in both grabs; it moves onto the head's tip row, where only the head margin answers.
+const offContestedHead = (scene: Scene): ((at: Probe) => Probe) => {
+  const markers = markerReachesOf(scene)
+  const margin = defaultOf('S-285')
+  const lines = scene.geometry.dependencies as unknown as readonly { readonly head?: readonly Probe[] }[]
+  const heads = lines
+    .map((line) => line.head ?? [])
+    .filter((head) => head.length > 0)
+    .map((head) => {
+      const box = boxOfPoints(head)
+      const reach = { left: box.left - margin, right: box.right + margin, top: box.top - margin, bottom: box.bottom + margin }
+      return { reach, tipY: head[0]!.y }
+    })
+  return (at) => {
+    if (!markers.some((reach) => inReach(at, reach))) return at
+    const head = heads.find((one) => inReach(at, one.reach))
+    return head === undefined ? at : { x: at.x, y: head.tipY }
+  }
+}
+
 export const probesOf = (scene: Scene): readonly Probe[] => {
   const boxes: Box[] = []
   for (const task of [scene.started, scene.unstarted, scene.downstream]) {
@@ -401,9 +461,10 @@ export const probesOf = (scene: Scene): readonly Probe[] => {
   const right = Math.max(...boxes.map((one) => one.right)) + PROBE_MARGIN
   const top = Math.min(...boxes.map((one) => one.top)) - PROBE_MARGIN
   const bottom = Math.max(...boxes.map((one) => one.bottom)) + PROBE_MARGIN
+  const placed = offContestedHead(scene)
   const out: Probe[] = []
   for (let y = top; y <= bottom; y += PROBE_STEP) {
-    for (let x = left; x <= right; x += PROBE_STEP) out.push({ x, y })
+    for (let x = left; x <= right; x += PROBE_STEP) out.push(placed({ x, y }))
   }
   // Why: a dummy's grab can be thinner than PROBE_STEP once CR-553 shrank the band, so the grid
   // also runs one row of probes through the middle of every drawn dummy.

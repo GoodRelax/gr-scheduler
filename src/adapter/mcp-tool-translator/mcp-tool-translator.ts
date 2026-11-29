@@ -91,7 +91,7 @@ function structuredContentOf(result: unknown): Record<string, unknown> | undefin
 function pngDataOf(member: string, result: unknown): string | null {
   const exported = member === EXPORT_PNG ? structuredContentOf(result) : undefined
   if (exported === undefined) return null
-  return exported['ok'] === true && typeof exported['value'] === 'string' ? exported['value'] : null
+  return exported['isAccepted'] === true && typeof exported['value'] === 'string' ? exported['value'] : null
 }
 
 // Spec: AG-9a, AG-12
@@ -113,10 +113,11 @@ export function mcpToolResultOf(member: string, answer: RelayedAnswer): McpToolR
 }
 
 // Why: the relay has no page to ask, so its refusals carry no stamp; no refusal carries a document (AG-2, AV-3).
+// Trap: the member rides in extra ({ member }); a caller that leaves it out sends an empty member name.
 /** @purity pure */
-export function relayRefusalResult(reason: string, what: string, extra: Record<string, unknown> = {}): McpToolResult {
-  const refusal = { target: 'relay', reason, stamp: null, refusals: [], what, ...extra }
-  const structuredContent = { ok: false, refusal }
+export function relayRefusalResult(reason: string, message: string, extra: Record<string, unknown> = {}): McpToolResult {
+  const refusal = { refusedBy: 'relay', member: '', reason, message, ...extra }
+  const structuredContent = { isAccepted: false, refusal }
   return { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent }
 }
 
@@ -131,15 +132,15 @@ function filledText(text: string, slots: Readonly<Record<string, string>>): stri
 
 // Spec: AG-12
 /** @purity pure */
-export function pageNotConnectedResult(pageUrl: string): McpToolResult {
-  const what = filledText(toolDescriptions.relayRefusals.pageNotConnected, { pageUrl })
-  return relayRefusalResult('pageNotConnected', what, { pageUrl })
+export function pageNotConnectedResult(pageUrl: string, member = ''): McpToolResult {
+  const message = filledText(toolDescriptions.relayRefusals.pageNotConnected, { pageUrl })
+  return relayRefusalResult('pageNotConnected', message, { member, pageUrl })
 }
 
 // Spec: AG-12
 /** @purity pure */
 export function relayTimedOutResult(member: string, deadlineMs: number): McpToolResult {
   const seconds = String(deadlineMs / MS_PER_SECOND)
-  const what = filledText(toolDescriptions.relayRefusals.relayTimedOut, { member, seconds })
-  return relayRefusalResult('relayTimedOut', what)
+  const message = filledText(toolDescriptions.relayRefusals.relayTimedOut, { member, seconds })
+  return relayRefusalResult('relayTimedOut', message, { member, waitedSeconds: deadlineMs / MS_PER_SECOND })
 }

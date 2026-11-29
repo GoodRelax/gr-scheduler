@@ -124,41 +124,34 @@ const CHILD_TASK = 2
 // Summary: Filler Tasks, numbered from here, stand on the parent task group only to bring it near the valve.
 const FIRST_FILLER = 100
 
-function task(uid: number, parentUid: number | null): Record<string, unknown> {
+function task(uid: number, parentUid: number | null, siblingIndex: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
-    parentTaskUid: parentUid,
-    wbsOrder: uid,
+    ...(parentUid === null ? {} : { parentTaskUid: parentUid }),
+    siblingIndex,
     name: `Task ${uid}`,
     start: '2026-04-01T00:00:00',
     finish: '2026-04-10T00:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: {
+      style: {
+        taskShape: 'rectangle',
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId,
+    },
   }
 }
 
-function group(id: string, parentId: string | null, order: number): Record<string, unknown> {
+function group(id: string, parentId: string | null, siblingIndex: number): Record<string, unknown> {
   return {
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: id === PARENT_TASK_GROUP ? 'Parent row' : 'Child row',
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
+    siblingIndex,
+    style: { color: { type: 'theme' } },
   }
 }
 
@@ -169,34 +162,27 @@ function documentOfTwoTaskGroups(fillers = 0): Document {
   const template = structuredClone(TEMPLATE) as any
   const settings = { ...structuredClone(template.documentSettings) }
   const filled = Array.from({ length: fillers }, (_, index) => FIRST_FILLER + index)
+  const { resources: _resources, assignments: _assignments, ...scheduleData } = template.scheduleData
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        title: 'A document to copy from',
-        uidHighWaterMark: 1000,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [task(PARENT_TASK, null), task(CHILD_TASK, PARENT_TASK), ...filled.map((uid) => task(uid, null))],
-      resources: [],
-      assignments: [],
-      taskGroups: [group(PARENT_TASK_GROUP, null, 0), group(CHILD_TASK_GROUP, PARENT_TASK_GROUP, 0)],
-      taskGroupMembers: [
-        { taskUid: PARENT_TASK, taskGroupId: PARENT_TASK_GROUP },
-        { taskUid: CHILD_TASK, taskGroupId: CHILD_TASK_GROUP },
-        ...filled.map((uid) => ({ taskUid: uid, taskGroupId: PARENT_TASK_GROUP })),
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: settings,
+    schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    documentSettings: settings,
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 1000,
+      project: {
+        ...structuredClone(template.scheduleData.project),
+        title: 'A document to copy from',
+      },
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [
+        task(PARENT_TASK, null, 0, PARENT_TASK_GROUP),
+        task(CHILD_TASK, PARENT_TASK, 0, CHILD_TASK_GROUP),
+        ...filled.map((uid, index) => task(uid, null, index + 1, PARENT_TASK_GROUP)),
+      ],
+      taskGroups: [group(PARENT_TASK_GROUP, null, 0), group(CHILD_TASK_GROUP, PARENT_TASK_GROUP, 0)],
+    },
   } as unknown as Document
 }
 
@@ -299,7 +285,7 @@ function stage(document: Document, env: FrameEnvironment = SCREEN): Stage {
     loop.receiveInput(input)
     pen.runAnimationFrames()
   }
-  const schedule = (): any => (loop.document() as any).schedule
+  const schedule = (): any => (loop.document() as any).scheduleData
   const middleOfTheBar = (uid: number): { readonly x: number; readonly y: number } => {
     const values = loop.current()
     if (values === null) throw new Error('the loop has run no frame, so it has drawn no bar')
@@ -345,8 +331,8 @@ function stage(document: Document, env: FrameEnvironment = SCREEN): Stage {
     taskUids: () => schedule().tasks.map((one: any) => one.uid),
     taskGroupIds: () => schedule().taskGroups.map((one: any) => one.id),
     taskGroupOfTask: (uid) =>
-      schedule().taskGroupMembers.find((one: any) => one.taskUid === uid)?.taskGroupId,
-    taskOriginCount: () => schedule().taskOrigins.length,
+      schedule().tasks.find((one: any) => one.uid === uid)?.grs?.taskGroupId,
+    taskOriginCount: () => schedule().tasks.filter((one: any) => one.grs?.importOrigin !== undefined).length,
     notices: () => screen.last().notices,
     documentText: () => JSON.stringify(loop.document()),
   }

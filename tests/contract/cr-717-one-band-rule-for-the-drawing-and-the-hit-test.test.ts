@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { dependencyLinkParts, linkKeyOf } from '../../src/adapter/svg-renderer/schedule-task-figures'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   answersAtPointer,
@@ -30,28 +30,33 @@ const SCROLLING_GROUP = 'gs'
 
 // Why: the successor starts a year to the right, so only the predecessor's end is seen and the line is drawn as EL-4.
 const TASKS = [
-  taskOf({ uid: PINNED_UID, name: 'pinned', start: day(2), finish: day(6) }),
+  taskOf({ uid: PINNED_UID, name: 'pinned', start: day(2), finish: day(6), grs: { taskGroupId: PINNED_GROUP } }),
   taskOf({
     uid: FAR_UID,
     name: 'far',
     start: '2027-03-02T00:00:00',
     finish: '2027-03-06T00:00:00',
-    dependencies: [{ predecessorUid: PINNED_UID, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }],
+    predecessorLinks: [{ predecessorUid: PINNED_UID, type: 1 }],
+    grs: { taskGroupId: SCROLLING_GROUP },
   }),
 ]
 
-const GROUP_OF: Readonly<Record<number, string>> = { [PINNED_UID]: PINNED_GROUP, [FAR_UID]: SCROLLING_GROUP }
-
 const group = (id: string, order: number): unknown => ({
   id,
-  parentId: null,
   name: id,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto',
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  showMode: 'automatic',
 })
+
+const nestedDefaults = (): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const [head, tail] = key.split('.') as [string, string | undefined]
+    if (tail === undefined) out[head] = value
+    else out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [tail]: value }
+  }
+  return out
+}
 
 interface Pt {
   readonly x: number
@@ -63,19 +68,19 @@ const build = () => {
   const schedule = {
     ...base,
     taskGroups: [group(PINNED_GROUP, 0), group(SCROLLING_GROUP, 1)],
-    taskGroupMembers: TASKS.map((one) => {
-      const uid = (one as unknown as { uid: number }).uid
-      return { taskUid: uid, taskGroupId: GROUP_OF[uid] }
-    }),
-  } as unknown as Schedule
+  } as unknown as ScheduleData
   const settings = {
-    ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    ...nestedDefaults(),
+    dayWidthPx: 8 * (SETTINGS_DEFAULTS['dayWidthPx'] as number),
+    taskPlacementDirection: 'topToBottom',
     pinnedTaskGroupIds: [PINNED_GROUP],
-    scrollTaskGroupId: SCROLLING_GROUP,
-    scrollTaskGroupFraction: 0,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: SCROLLING_GROUP,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
   } as unknown as Parameters<typeof layoutFromSchedule>[1]
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)

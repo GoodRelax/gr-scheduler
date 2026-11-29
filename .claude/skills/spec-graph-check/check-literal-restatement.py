@@ -28,7 +28,11 @@ Jaccard index |H & G| / |H | G| is at least 0.7.
 WHAT IT EXEMPTS, because the compiler already refuses the drift: a KEYS set
 whose statement keys a `Record<X, ..>` or a mapped type `[K in X]` over a
 generated union X (or a hand alias that only re-says one, such as
-`type TreeState = TaskGroup['treeState']`), a KEYS set typed as a
+`type TreeState = TaskGroup['treeState']`; the narrowing generics
+`Extract` / `Exclude` / `Pick` / `Omit` read as their first argument, and a
+generated or derived generic alias as itself -- `Extract<Lag, { readonly type:
+'duration' }>['displayUnit']` and `TaskCommandOf<'x'>['f']` are derived, while
+`Gen | 'extra'` is not; seat ruling, CR-851 apply 4), a KEYS set typed as a
 generated interface (`const DEFAULT_CALENDAR: Calendar = {`), and a KEYS set
 that `satisfies` a hand generic mapped type over its parameter, given a
 generated union (`} satisfies GuardJudgments<ScreenValuesGuardName>`, where
@@ -142,6 +146,12 @@ ALIAS = re.compile(r'^(?:export\s+)?type\s+([A-Za-z_$][\w$]*)\s*=\s*(.*?);?\s*$'
 ALIAS_WRAPPERS = frozenset(['typeof', 'keyof', 'number', 'readonly', 'NonNullable',
                             'Readonly', 'ReadonlyArray', 'Parameters'])
 SOURCE_LINE = re.compile(r'\bdocs/\S+')
+# Generics that only narrow their first argument: the members left are still
+# generated ones, so the compiler holds a Record over them as it holds one
+# over the union itself.
+NARROWING = frozenset(['Extract', 'Exclude', 'Pick', 'Omit'])
+GENERIC_ALIAS = re.compile(r'^(?:export\s+)?type\s+([A-Za-z_$][\w$]*)\s*<(.*?)>\s*=\s*(.*?);?\s*$')
+INDEXER = re.compile(r"\[\s*(['\"])[^'\"]*\1\s*\]")
 
 
 # ---------------------------------------------------------------------------
@@ -627,11 +637,74 @@ def judgment_lines(rel, text, problems):
     return out
 
 
+def type_arguments(text, open_at):
+    """(arguments, end) of the `<...>` opening at open_at, split at top level."""
+    depth, args, start = 0, [], open_at + 1
+    for at in range(open_at, len(text)):
+        ch = text[at]
+        if ch in '<({[':
+            depth += 1
+        elif ch in ')}]' or (ch == '>' and text[at - 1] != '='):
+            depth -= 1
+            if depth == 0:
+                args.append(text[start:at].strip())
+                return args, at + 1
+        elif ch == ',' and depth == 1:
+            args.append(text[start:at].strip())
+            start = at + 1
+    return None, len(text)
+
+
+def narrowed(expr, gen_names):
+    """The type expression with its narrowing taken out.
+
+    `['k']` indexers go; `Extract<A, F>` (and the other NARROWING generics)
+    becomes A; a generated or derived generic `G<args>` becomes G, its
+    arguments being the filters it applies. What is left must be generated
+    names under ALIAS_WRAPPERS for the set to count as derived.
+    """
+    out = expr
+    while True:
+        out = INDEXER.sub('', out)
+        found = None
+        for match in re.finditer(r'([A-Za-z_$][\w$]*)\s*<', out):
+            if match.group(1) in NARROWING or match.group(1) in gen_names:
+                found = match
+                break
+        if found is None:
+            return out
+        args, end = type_arguments(out, found.end() - 1)
+        if not args:
+            return out
+        kept = args[0] if found.group(1) in NARROWING else found.group(1)
+        out = out[:found.start()] + '(' + kept + ')' + out[end:]
+
+
+def is_derived(expr, gen_names):
+    """Whether a type expression only re-says generated names."""
+    bare = narrowed(expr, gen_names)
+    if re.search(r"['\"]", bare):
+        return False
+    words = [w for w in WORD.findall(bare) if w not in ALIAS_WRAPPERS]
+    return bool(words) and all(w in gen_names for w in words)
+
+
+def record_keys(head):
+    """The key type written as the first argument of each `Record<` in head."""
+    out = []
+    for match in re.finditer(r'\bRecord\s*<', head):
+        args, _end = type_arguments(head, match.end() - 1)
+        if args:
+            out.append(re.sub(r'^readonly\s+', '', args[0]))
+    return out
+
+
 def collect(files, fence_problems=None):
     """(hand sets, generated pool, generated type names, hand mapped generics)."""
     fence_problems = [] if fence_problems is None else fence_problems
     hand, pool, gen_names = [], [], set()
     aliases = {}
+    generic_aliases = {}
     mapped_generics = set()
     for rel in sorted(files):
         text = files[rel]
@@ -657,6 +730,11 @@ def collect(files, fence_problems=None):
             found = ALIAS.match(line)
             if found:
                 aliases[found.group(1)] = found.group(2)
+            found = GENERIC_ALIAS.match(line)
+            if found:
+                params = [w for w in WORD.findall(found.group(2))
+                          if w not in ('extends', 'keyof', 'typeof', 'string', 'number')]
+                generic_aliases[found.group(1)] = (params, found.group(3))
             found = MAPPED_GENERIC.match(line)
             if found:
                 mapped_generics.add(found.group(1))
@@ -693,11 +771,11 @@ def collect(files, fence_problems=None):
     while changed:
         changed = False
         for alias, rhs in aliases.items():
-            if alias in gen_names:
-                continue
-            bare = re.sub(r"\[\s*(['\"])[^'\"]*\1\s*\]", '', rhs)
-            words = [w for w in WORD.findall(bare) if w not in ALIAS_WRAPPERS]
-            if words and all(w in gen_names for w in words) and not re.search(r"['\"]", bare):
+            if alias not in gen_names and is_derived(rhs, gen_names):
+                gen_names.add(alias)
+                changed = True
+        for alias, (params, rhs) in generic_aliases.items():
+            if alias not in gen_names and is_derived(rhs, gen_names | set(params)):
                 gen_names.add(alias)
                 changed = True
     return hand, merge_repeats(pool), gen_names, mapped_generics
@@ -761,6 +839,9 @@ def guard_of(h, gen_names, mapped_generics=frozenset()):
             over = found.group(1).split('.')[-1]
             if over in gen_names:
                 return '%s over %s' % (label, over)
+    for over in record_keys(h['head']):
+        if is_derived(over, gen_names):
+            return 'Record over %s' % over
     found = ANNOTATION.match(h['head'].strip())
     if found and found.group(1).split('.')[-1] in gen_names:
         return 'typed as %s' % found.group(1)
@@ -984,6 +1065,33 @@ const PRICE_OF = {
 } satisfies Bag<FruitId>
 '''
 
+SELF_TEST_NARROWED = u'''\
+import type { FruitId } from '../gen/fruit'
+
+type Of<K extends FruitId> = Extract<FruitId, K>
+type Kept = Of<FruitId>
+
+const PRICE_OF: Readonly<Record<Exclude<Kept, 'kiwi'>, number>> = {
+  apple: 1,
+  pear: 2,
+  plum: 3,
+  fig: 4,
+}
+'''
+
+SELF_TEST_WIDENED = u'''\
+import type { FruitId } from '../gen/fruit'
+
+type Wider = FruitId | 'kiwi'
+
+const PRICE_OF: Readonly<Record<Wider, number>> = {
+  apple: 1,
+  pear: 2,
+  plum: 3,
+  fig: 4,
+}
+'''
+
 SELF_TEST_HELD = u'''\
 FRUITS | array | generated FruitId union
 why: restates FruitId (docs/spec/_source/settings.json) -- self-test record.
@@ -1052,6 +1160,11 @@ def self_test():
         self_test_case('case 2d (satisfies a generic that maps over nothing)',
                        dict(clean, **{'src/app/price.ts': SELF_TEST_SATISFIED_LOOSE}), '',
                        'PRICE_OF | keys | generated FruitId union'),
+        self_test_case('case 2e (a Record over Exclude of a derived generic alias)',
+                       dict(clean, **{'src/app/price.ts': SELF_TEST_NARROWED}), '', None),
+        self_test_case('case 2f (a Record over the generated union widened by a literal)',
+                       dict(clean, **{'src/app/price.ts': SELF_TEST_WIDENED}), '',
+                       'PRICE_OF | keys | generated FruitId union'),
         self_test_case('case 3 (the planted restatement, held)', planted,
                        SELF_TEST_HELD, None),
         self_test_case('case 4 (the held record moved to another file)', moved,
@@ -1073,7 +1186,7 @@ def self_test():
         say('FAIL     check 69 self-test: %s' % failure)
     if failures:
         return 1
-    say('OK       check 69 self-test: 7 break(s) went red (2 of them generated fences '
+    say('OK       check 69 self-test: 8 break(s) went red (2 of them generated fences '
         'that prove nothing) and the clean, guarded, satisfied, held, moved and '
         'proven-judgment trees held in memory are green')
     return 0

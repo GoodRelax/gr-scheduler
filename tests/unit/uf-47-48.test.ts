@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  blankTaskStyle,
   compareDays,
   dayOf,
   planActualState,
@@ -34,8 +35,7 @@ import {
 import { validateDocument } from '../fixtures/grs-document'
 // Why: borrowed from the contract kind, as it reads a table from the .md at run time, so T-230's columns cannot fall behind.
 import { specTable } from '../contract/spec-table'
-import { displayRatioAt } from '../fixtures/display-scale'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { storedViewPlaceOf } from '../../src/entity/document-model/document-settings/document-settings'
 
 // Why: BT-4 (FR-027) is the one document whose values the specification decided, so the cases build on it
 // rather than invent a second idea of what a document looks like.
@@ -62,75 +62,47 @@ const LATE_ACTUAL_LAST_DAY = '2026-05-15T00:00:00'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits a cloned template and the host fakes browser globals */
 
-// Why: IV-1, IV-2, IV-6, IV-8 and IV-10 hold by construction and validateDocument keeps the shape honest; the calendar
-// (IV-7, IV-17), project and settings come from the template, whose two premises the cases at the head pin.
+// Why: IV-1, IV-2, IV-6 and IV-10 hold by construction; the calendar (IV-7, IV-17), project and settings come from the template the head cases pin.
 function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
   // Trap: every Task column is named here; spreading the template's Task instead once grew an unseen actual bar that shrank
   // the fit (FR-055, OC-5), and the schema's additionalProperties false catches a dropped or stray column.
-  const task = (uid: number, start: string, finish: string, name: string): Task => ({
+  const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task => ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid,
     name,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   })
   const row = (id: string, parentId: string | null, label: string) => ({
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: label,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
   })
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100 },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [task(1, FIRST_START, '2026-04-10T00:00:00', 'One'), task(2, '2026-04-06T00:00:00', '2026-04-20T00:00:00', 'Two')],
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project: structuredClone(template.scheduleData.project),
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [task(1, FIRST_START, '2026-04-10T00:00:00', 'One', ALPHA), task(2, '2026-04-06T00:00:00', '2026-04-20T00:00:00', 'Two', BETA)],
       taskGroups: [row(ALPHA, null, 'Alpha'), row(BETA, ALPHA, 'Beta')],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: ALPHA },
-        { taskUid: 2, taskGroupId: BETA },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: structuredClone(template.documentSettings),
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   edit(draft)
   return draft as unknown as Document
 }
 
 const settingsOf = (document: Document): any => (document as any).documentSettings
-const rowsOf = (document: Document): any[] => (document as any).schedule.taskGroups
+const rowsOf = (document: Document): any[] => (document as any).scheduleData.taskGroups
 
 const T_230 = specTable('T-230')
 
@@ -196,8 +168,8 @@ const SK_20 = keyOf('SK-20')
 const SK_6 = keyOf('SK-6')
 
 const stateOf = (loop: FrameLoop) => ({
-  title: (loop.document() as any).schedule.project.title as string | null,
-  statusDate: (loop.document() as any).schedule.project.statusDate as string | null,
+  title: (loop.document() as any).scheduleData.project.title as string | null,
+  statusDate: (loop.document() as any).scheduleData.project.statusDate as string | null,
 })
 
 // Why: BO-1 settles these before a frame loop exists; FR-051 keeps the last two out of the settings as they differ
@@ -286,7 +258,7 @@ const day = (text: string): CalendarDay => {
   return parsed
 }
 
-// Spec: BT-4, FR-027, FR-062, IV-1, IV-2, IV-6, IV-7, IV-8, IV-10, IV-17, OP-10
+// Spec: BT-4, FR-027, FR-062, IV-1, IV-2, IV-6, IV-7, IV-10, IV-17, OP-10
 // Why: UF-47 boots against window the moment it is imported, so nothing here imports it; UF-48 receives the
 // startup winner as its first argument, so BO-2 is out of reach from this file.
 describe('the document these cases drive', () => {
@@ -299,19 +271,19 @@ describe('the document these cases drive', () => {
   it('carries no actual: every Task is PS-1 of table T-019a', () => {
     // Why: a premise: FR-055 fits the drawn extent and OC-5 counts an actual outside its plan, so an actual nobody
     // asked for moves the zoom every case below stands on.
-    for (const task of (twoTaskGroupDocument() as any).schedule.tasks) {
+    for (const task of (twoTaskGroupDocument() as any).scheduleData.tasks) {
       expect(planActualState(task)).toBe('notStarted')
-      expect(task.actualStart).toBeNull()
-      expect(task.stop).toBeNull()
-      expect(task.actualFinish).toBeNull()
+      expect(task.actualStart).toBeUndefined()
+      expect(task.stop).toBeUndefined()
+      expect(task.actualFinish).toBeUndefined()
     }
   })
 
   it('stores no place: the OP-10 cases below really drive the null side', () => {
     // Why: OP-10 branches on whether S-77 and S-78 are null, so a template that filled either would send the OP-10 cases down the other branch.
     const settings = settingsOf(twoTaskGroupDocument())
-    expect(settings.scrollDate).toBeNull()
-    expect(settings.scrollTaskGroupId).toBeNull()
+    expect(storedViewPlaceOf(settings).leftEdgeDay).toBeNull()
+    expect(storedViewPlaceOf(settings).topEdgeTaskGroupId).toBeNull()
   })
 })
 
@@ -383,8 +355,8 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
     // Why: the sibling cases drive plan-only Tasks, and a fit on plans alone still puts every plan bar on screen;
     // what leaves the screen is the actual, so the fit must count the part of it sticking out (OC-5).
     const late = twoTaskGroupDocument((draft) => {
-      draft.schedule.tasks[0].actualStart = LATE_ACTUAL_START
-      draft.schedule.tasks[0].stop = LATE_ACTUAL_LAST_DAY
+      draft.scheduleData.tasks[0].actualStart = LATE_ACTUAL_START
+      draft.scheduleData.tasks[0].stop = LATE_ACTUAL_LAST_DAY
     })
     expect(validateDocument(late).valid).toBe(true)
 
@@ -418,18 +390,23 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
     const pane = host()
     const loop = frameLoop(pane.surface, document, SCREEN)
 
-    expect(settingsOf(loop.document()).scrollDate).toBeNull()
-    expect(settingsOf(loop.document()).scrollTaskGroupId).toBeNull()
-    expect(settingsOf(loop.document()).zoomX).toBe(settingsOf(document).zoomX)
-    expect(settingsOf(loop.document()).zoomY).toBe(settingsOf(document).zoomY)
+    expect(storedViewPlaceOf(settingsOf(loop.document())).leftEdgeDay).toBeNull()
+    expect(storedViewPlaceOf(settingsOf(loop.document())).topEdgeTaskGroupId).toBeNull()
+    expect(settingsOf(loop.document()).dayWidthPx).toBe(settingsOf(document).dayWidthPx)
+    expect(settingsOf(loop.document()).verticalZoom?.ratio).toBe(settingsOf(document).verticalZoom?.ratio)
   })
 
   it('holds when scrollTaskGroupId names a task group that is gone, even though scrollDate holds a day', () => {
     // Why: IV-3 does not keep the stored place pointing at a live task group, so this state is reachable in a valid
     // document; CD-2 makes it on purpose when a task group is deleted.
     const stale = twoTaskGroupDocument((draft) => {
-      draft.documentSettings.scrollDate = '2026-04-05T00:00:00'
-      draft.documentSettings.scrollTaskGroupId = GONE
+      draft.documentSettings.scrollPosition = {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-05',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: GONE,
+        topEdgeTaskGroupOffsetPercent: 0,
+      }
     })
     expect(validateDocument(stale).valid).toBe(true)
 
@@ -445,8 +422,13 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
   it('does not hold when the stored place is good: that day and that zoom are kept', () => {
     // Why: S-77 and S-78 are what FR-051 writes, and WY-1 wants the same JSON back looking the same, so a chosen place is used as it stands.
     const placed = twoTaskGroupDocument((draft) => {
-      draft.documentSettings.scrollDate = '2026-04-05T00:00:00'
-      draft.documentSettings.scrollTaskGroupId = ALPHA
+      draft.documentSettings.scrollPosition = {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-05',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ALPHA,
+        topEdgeTaskGroupOffsetPercent: 0,
+      }
     })
     const pane = host()
     const values = frameLoop(pane.surface, placed, SCREEN).current()!
@@ -456,9 +438,7 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
       values.layout.pxPerDay,
       'FR-039 の 表 T-252 の DS-4: 描く 1 日の幅は S-1 x zoomX に描く比を掛けた値',
     ).toBe(
-      SETTINGS_CONSTANTS.pxPerDayAt1x *
-        settingsOf(placed).zoomX *
-        displayRatioAt(settingsOf(placed).displayScale),
+      settingsOf(placed).dayWidthPx * settingsOf(placed).displayScaleRatio,
     )
   })
 })
@@ -467,7 +447,7 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
 describe('HF-8 of table T-051 -- what boot must not do', () => {
   const collapsed = () =>
     twoTaskGroupDocument((draft) => {
-      draft.schedule.taskGroups[0].treeState = 'collapsed'
+      draft.scheduleData.taskGroups[1].showMode = 'hiddenUntilZoomIn'
     })
 
   it('keeps the collapse the person saved', () => {
@@ -477,7 +457,10 @@ describe('HF-8 of table T-051 -- what boot must not do', () => {
     const pane = host()
     const loop = frameLoop(pane.surface, document, SCREEN)
 
-    expect(rowsOf(loop.document()).map((oneRect) => oneRect.treeState)).toEqual(['collapsed', 'auto'])
+    expect(rowsOf(loop.document()).map((oneRect) => oneRect.showMode ?? 'automatic')).toEqual([
+      'automatic',
+      'hiddenUntilZoomIn',
+    ])
   })
 
   it('and draws the picture that collapse means -- the task group under it stays undrawn', () => {
@@ -515,7 +498,7 @@ describe('table T-078 -- the whole of what may wake a frame', () => {
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
     const before = pane.frames()
     const next = twoTaskGroupDocument((draft) => {
-      draft.schedule.tasks[1].finish = '2026-05-29T00:00:00'
+      draft.scheduleData.tasks[1].finish = '2026-05-29T00:00:00'
     })
 
     loop.holdDocument(RESTORED(next))
@@ -602,7 +585,7 @@ describe('ADR-001 and table T-071 -- computed once at the head of a frame', () =
     loop.holdDocument(
       RESTORED(
         twoTaskGroupDocument((draft) => {
-          draft.schedule.tasks[0].name = 'Renamed'
+          draft.scheduleData.tasks[0].name = 'Renamed'
         }),
       ),
     )
@@ -658,17 +641,16 @@ const titlesOf = (view: ScreenView) => [
 // the twenty-day document fits too close to S-85 for the tier to be certain.
 const shortDocument = () =>
   twoTaskGroupDocument((draft) => {
-    draft.schedule.tasks[0].start = FIRST_START
-    draft.schedule.tasks[0].finish = '2026-04-03T00:00:00'
-    draft.schedule.tasks[1].start = '2026-04-02T00:00:00'
-    draft.schedule.tasks[1].finish = '2026-04-08T00:00:00'
+    draft.scheduleData.tasks[0].start = FIRST_START
+    draft.scheduleData.tasks[0].finish = '2026-04-03T00:00:00'
+    draft.scheduleData.tasks[1].start = '2026-04-02T00:00:00'
+    draft.scheduleData.tasks[1].finish = '2026-04-08T00:00:00'
   })
 
 const emptyDocument = () =>
   twoTaskGroupDocument((draft) => {
-    draft.schedule.tasks = []
-    draft.schedule.taskGroups = []
-    draft.schedule.taskGroupMembers = []
+    delete draft.scheduleData.tasks
+    delete draft.scheduleData.taskGroups
   })
 
 // Spec: IF-9, MN-8, BO-5, NFR-010, NFR-011
@@ -724,7 +706,7 @@ describe('IF-9 of table T-065 -- the frame draws on a second surface', () => {
     loop.holdDocument(
       RESTORED(
         twoTaskGroupDocument((draft) => {
-          draft.schedule.tasks[0].name = 'Renamed'
+          draft.scheduleData.tasks[0].name = 'Renamed'
         }),
       ),
     )
@@ -831,7 +813,7 @@ describe('SC-1 of table T-031 -- the panel follows the body, sideways it does no
     const loop = frameLoop(
       pane.surface,
       twoTaskGroupDocument((draft) => {
-        draft.schedule.taskGroups[0].treeState = 'collapsed'
+        draft.scheduleData.taskGroups[1].showMode = 'hiddenUntilZoomIn'
       }),
       SCREEN,
       screen.wiring,
@@ -844,8 +826,13 @@ describe('SC-1 of table T-031 -- the panel follows the body, sideways it does no
   it('GIVEN the body standing at a different day THEN the titles have not moved sideways', () => {
     // Why: the stored place puts one body on 2026-04-05 and OP-10's fit decides the other, so the two frames look at different days.
     const scrolled = twoTaskGroupDocument((draft) => {
-      draft.documentSettings.scrollDate = '2026-04-05T00:00:00'
-      draft.documentSettings.scrollTaskGroupId = ALPHA
+      draft.documentSettings.scrollPosition = {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-05',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ALPHA,
+        topEdgeTaskGroupOffsetPercent: 0,
+      }
     })
     expect(validateDocument(scrolled).valid).toBe(true)
 
@@ -878,27 +865,24 @@ describe('SC-1 of table T-031 -- the panel and the body hold the SAME task group
   const manyTaskGroups = (anchorAt: number): Document =>
     twoTaskGroupDocument((draft) => {
       const taskGroups: unknown[] = []
-      const members: unknown[] = []
-      const tasks = [...draft.schedule.tasks]
+      const tasks: unknown[] = []
+      const first = draft.scheduleData.tasks[0]
+      const rowId = (index: number): string => `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`
       // Why: 48, not 24: the 24px lattice lets 24 task groups fit the Task Group Lanes whole, and nothing would be clipped.
       for (let index = 0; index < 48; index += 1) {
-        const id = `row-${index}`
-        taskGroups.push({
-          id,
-          parentId: null,
-          name: `Row ${index}`,
-          derivedFromTaskUid: null,
-          order: index,
-          treeState: 'auto', editPermission: null,
-          color: null,
-          minHeightPx: null,
-        })
-        members.push({ taskUid: 1, taskGroupId: id })
+        const id = rowId(index)
+        taskGroups.push({ id, name: `Row ${index}`, siblingIndex: index })
+        tasks.push({ ...first, uid: index + 1, siblingIndex: index + 1, grs: { ...first.grs, taskGroupId: id } })
       }
-      draft.schedule.tasks = tasks.slice(0, 1)
-      draft.schedule.taskGroups = taskGroups
-      draft.schedule.taskGroupMembers = members
-      draft.documentSettings.scrollTaskGroupId = `row-${anchorAt}`
+      draft.scheduleData.tasks = tasks
+      draft.scheduleData.taskGroups = taskGroups
+      draft.documentSettings.scrollPosition = {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: rowId(anchorAt),
+        topEdgeTaskGroupOffsetPercent: 0,
+      }
     })
 
   it('GIVEN the stack is anchored below its top THEN some task groups really do fall outside the Task Group Lanes', () => {
@@ -1142,7 +1126,7 @@ describe('FR-038 -- the display language is the environment, not the document', 
 describe('NFR-011 and FT-2 -- the description is whole, and it describes THIS document', () => {
   const named = (title: string) =>
     twoTaskGroupDocument((draft) => {
-      draft.schedule.project.title = title
+      draft.scheduleData.project.title = title
     })
 
   it('NFR-011: GIVEN the first frame THEN no member of the description is missing', () => {
@@ -1191,7 +1175,7 @@ describe('NFR-011 and FT-2 -- the description is whole, and it describes THIS do
 describe('表 T-230 -- the row the caller names settles the history, the stamp and the undo step', () => {
   const titled = (title: string) =>
     twoTaskGroupDocument((draft) => {
-      draft.schedule.project.title = title
+      draft.scheduleData.project.title = title
     })
 
   // Summary: writeOneStep presses SK-20 and refuses to go on if it left no step behind.
@@ -1282,13 +1266,12 @@ describe('表 T-230 -- the row the caller names settles the history, the stamp a
         expect(cellOf(row, COL_STAMP), `表 T-230 ${row} の刻印`).toBe('入ってきたまま')
 
         const stamp = {
-          scheduleUpdatedAt: '2026-01-02T03:04:05Z',
-          settingsUpdatedAt: '2026-01-02T03:04:05Z',
-          lastEditedBy: 'whoever wrote the file',
-          fileSavedAt: null,
+          scheduleDataUpdatedAt: '2026-01-02T03:04:05Z',
+          documentUpdatedAt: '2026-01-02T03:04:05Z',
+          lastEditedBy: { type: 'agent', name: 'whoever wrote the file' },
         }
         const brought = twoTaskGroupDocument((draft) => {
-          draft.schedule.project.title = 'Brought'
+          draft.scheduleData.project.title = 'Brought'
           draft.documentStamp = { ...stamp }
         })
         expect(validateDocument(brought).valid).toBe(true)

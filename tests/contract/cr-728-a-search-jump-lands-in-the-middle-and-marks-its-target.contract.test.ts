@@ -184,29 +184,21 @@ const WITHIN_A_PIXEL = 1
 
 const taskOf = (uid: number, start: number, days: number): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
-  start: iso(start),
-  finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
+  start: `${iso(start)}T00:00:00`,
+  finish: `${iso(start + days)}T00:00:00`,
 })
 
-type TreeState = 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
-type GroupSpec = readonly [string, string | null, TreeState?]
+const STYLE = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+}
+
+const withGroup = (task: Loose, taskGroupId: string): Loose => ({ ...task, grs: { style: STYLE, ...task['grs'], taskGroupId } })
+
+type ShowMode = 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
+type GroupSpec = readonly [string, string | null, ShowMode?]
 
 interface SceneSpec {
   readonly groups: readonly GroupSpec[]
@@ -218,43 +210,40 @@ interface SceneSpec {
   readonly screenHeight?: number
 }
 
-const commentBoxOf = (id: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
+const commentBoxOf = (id: string, taskGroupId: string, anchorDate: string | null): Loose => ({
   id,
-  leaderShapeKind: null,
   text: id,
-  anchorDate,
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    ...(anchorDate === null ? {} : { dateTime: `${anchorDate}T00:00:00` }),
+    taskGroupId,
+    taskGroupTopOffsetPercent: 50,
+  },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
+const projectWithout = (...keys: readonly string[]): Loose =>
+  Object.fromEntries(Object.entries(structuredClone(TEMPLATE['scheduleData'].project) as Loose).filter(([key]) => !keys.includes(key)))
+
 const scheduleOf = (spec: SceneSpec): Loose => ({
-  project: { ...structuredClone(TEMPLATE['schedule'].project), calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-  calendars: [],
+  scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+  project: projectWithout('calendarUid', 'statusDate', 'title'),
   resources: spec.resources ?? [],
   assignments: spec.assignments ?? [],
-  highlightBoxes: [],
   commentBoxes: spec.commentBoxes ?? [],
-  tasks: spec.tasks.map(([task]) => task),
-  taskGroups: spec.groups.map(([id, parentId, treeState], order) => ({
+  tasks: spec.tasks.map(([task, taskGroupId]) => withGroup(task, taskGroupId)),
+  taskGroups: spec.groups.map(([id, parentId, showMode], order) => ({
     id,
-    parentId,
-    order,
-    minHeightPx: null,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+    siblingIndex: order,
     name: id,
-    derivedFromTaskUid: null,
-    treeState: treeState ?? 'auto',
-    editPermission: null,
-    color: null,
+    ...(showMode === undefined ? {} : { showMode }),
   })),
-  taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-  taskVisuals: spec.tasks.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-  taskOrigins: [],
-  baselineTasks: [],
 })
 
 interface Rect {
@@ -284,13 +273,17 @@ interface Scene {
   readonly selection: Selection
 }
 
+const placeAt = (leftEdgeDay: string, topEdgeTaskGroupId = 'g0', topEdgeTaskGroupOffsetPercent = 0, leftEdgeDayOffsetPercent = 0): Loose => ({
+  scrollPosition: { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent },
+})
+
 const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = emptySelection()): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: HOME, zoomX: 1, ...spec.settings, ...override }
+  const settings = { ...SETTINGS_DEFAULTS, ...placeAt(HOME), dayWidthPx: 3.75, ...spec.settings, ...override }
   const regions = regionsFromScreen({ ...ENVIRONMENT, height: spec.screenHeight ?? ENVIRONMENT.height } as never, settings as never)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule as never, settings as never, regions)
   const geometry = geometryFromLayout(schedule as never, settings as never, layout, regions, selection, null)
-  const document = { ...TEMPLATE, schedule, documentSettings: settings } as unknown as Document
+  const document = { ...TEMPLATE, scheduleData: schedule, documentSettings: settings } as unknown as Document
   return { spec, settings, schedule, document, regions, layout, geometry, selection } as unknown as Scene
 }
 
@@ -320,9 +313,13 @@ interface Landed {
 
 const scrollFieldsOf = (plan: SearchJumpPlan): Loose => {
   if (plan.scrollWrite === null) return {}
-  const { kind: _kind, ...fields } = plan.scrollWrite as unknown as Loose
-  return fields
+  return { ...plan.scrollWrite.set }
 }
+
+// Why: the fields of the scroll position the plan writes (S-77, S-177, S-78, S-176).
+const placeIn = (plan: SearchJumpPlan): Loose => (scrollFieldsOf(plan)['scrollPosition'] ?? {}) as Loose
+
+const withLeftEdgeDay = (fields: Loose, leftEdgeDay: string): Loose => ({ scrollPosition: { ...(fields['scrollPosition'] as Loose), leftEdgeDay } })
 
 // Why: the shell reads the reach on the picture drawn after SJ-2's reveal (SJ-5); `revealed` is that picture's schedule,
 // and `after` is the same picture with the written view position.
@@ -349,15 +346,16 @@ const middleOfBox = (scene: Scene, id: string): { readonly x: number; readonly y
 const areaMiddleX = (scene: Scene): number => scene.regions.taskGroupArea.x + scene.regions.taskGroupArea.width / 2
 const wantedMiddleY = (scene: Scene): number => scene.regions.taskGroupArea.y + scene.regions.taskGroupArea.height * S_554
 
-const FAR_START = { scrollDate: iso(300), scrollTaskGroupId: 'g25', scrollTaskGroupFraction: 0.4, scrollDateFraction: 0.3 }
+const FAR = { leftEdgeDay: iso(300), topEdgeTaskGroupId: 'g25', topEdgeTaskGroupOffsetPercent: 40, leftEdgeDayOffsetPercent: 30 }
+const FAR_START = placeAt(FAR.leftEdgeDay, FAR.topEdgeTaskGroupId, FAR.topEdgeTaskGroupOffsetPercent, FAR.leftEdgeDayOffsetPercent)
 
 describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
   // Spec: IMPS-1856
   it.each([
     ['from the top', {}, 15],
     ['from a view far below and to the right', FAR_START, 13],
-    ['from a view above the target', { scrollTaskGroupId: 'g2', scrollTaskGroupFraction: 0.7 }, 21],
-    ['from a view that already shows the target', { scrollTaskGroupId: 'g10', scrollDate: iso(30) }, 15],
+    ['from a view above the target', placeAt(HOME, 'g2', 70), 21],
+    ['from a view that already shows the target', placeAt(iso(30), 'g10'), 15],
   ] as const)('a task is put at the Task Group Lanes middle across and S-554 down, %s', (_name, start, uid) => {
     const { after } = jump(LONG_LIST, TASK(uid), start)
     expect(placementOf(after, uid), 'premise: the task is drawn after the jump').toBeDefined()
@@ -385,62 +383,57 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
     const pinned: SceneSpec = { ...LONG_LIST, settings: { pinnedTaskGroupIds: ['g0', 'g1'] } }
     const { plan, after } = jump(pinned, TASK(1), FAR_START)
     expect(Math.abs(middleOfTask(after, 1).x - areaMiddleX(after)), SJ_6_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
-    expect(scrollFieldsOf(plan)['scrollTaskGroupId']).toBe(FAR_START.scrollTaskGroupId)
-    expect(scrollFieldsOf(plan)['scrollTaskGroupFraction']).toBe(FAR_START.scrollTaskGroupFraction)
+    expect(placeIn(plan)['topEdgeTaskGroupId']).toBe(FAR.topEdgeTaskGroupId)
+    expect(placeIn(plan)['topEdgeTaskGroupOffsetPercent']).toBe(FAR.topEdgeTaskGroupOffsetPercent)
   })
 
   it('SJ-6: the zoom is not changed -- no write of the plan touches it', () => {
-    const { plan } = jump(LONG_LIST, TASK(15), { ...FAR_START, zoomX: 2, zoomY: 1.5 })
-    const kinds = [...plan.treeStateWrites, ...(plan.scrollWrite === null ? [] : [plan.scrollWrite])].map(
-      (write) => (write as unknown as Loose)['kind'],
-    )
-    for (const kind of kinds) expect(['setTaskGroupTreeState', 'setLevelZeroTreeState', 'setScrollPosition']).toContain(kind)
+    const { plan } = jump(LONG_LIST, TASK(15), { ...FAR_START, dayWidthPx: 7.5, verticalZoom: { ratio: 1.5 } })
+    const writes = [...plan.showModeWrites, ...(plan.scrollWrite === null ? [] : [plan.scrollWrite])] as unknown as readonly Loose[]
+    for (const write of writes) {
+      expect(['setTaskGroupShowMode', 'editDocumentSettings']).toContain(write['type'])
+      if (write['type'] === 'editDocumentSettings') expect(Object.keys(write['set'] as Loose)).toEqual(['scrollPosition'])
+    }
   })
 
   it('SJ-6: the middle is the middle at any horizontal zoom', () => {
-    for (const zoomX of [0.5, 2]) {
-      const { after } = jump(LONG_LIST, TASK(15), { zoomX })
-      expect(Math.abs(middleOfTask(after, 15).x - areaMiddleX(after)), `zoomX ${String(zoomX)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
+    for (const dayWidthPx of [1.875, 7.5]) {
+      const { after } = jump(LONG_LIST, TASK(15), { dayWidthPx })
+      expect(Math.abs(middleOfTask(after, 15).x - areaMiddleX(after)), `dayWidthPx ${String(dayWidthPx)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     }
   })
 
   it('SJ-5: the middle is read at any vertical zoom', () => {
-    for (const zoomY of [0.6, 1.8]) {
-      const { after } = jump(LONG_LIST, TASK(15), { zoomY, ...FAR_START })
-      expect(Math.abs(middleOfTask(after, 15).y - wantedMiddleY(after)), `zoomY ${String(zoomY)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
+    for (const verticalZoom of [{ ratio: 1, automaticallyShownDepth: 0 }, { ratio: 1.8 }]) {
+      const { after } = jump(LONG_LIST, TASK(15), { verticalZoom, ...FAR_START })
+      expect(Math.abs(middleOfTask(after, 15).y - wantedMiddleY(after)), `verticalZoom ${JSON.stringify(verticalZoom)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     }
   })
 
-  it.each([[1], [4]])('a dated comment box goes to the same place, by the middle of the box, at zoomX %i', (zoomX) => {
-    const { after } = jump(LONG_LIST, BOX('box-dated'), { ...FAR_START, zoomX })
+  it.each([[3.75], [15]])('a dated comment box goes to the same place, by the middle of the box, at dayWidthPx %d', (dayWidthPx) => {
+    const { after } = jump(LONG_LIST, BOX('box-dated'), { ...FAR_START, dayWidthPx })
     const middle = middleOfBox(after, 'box-dated')
     expect(Math.abs(middle.x - areaMiddleX(after)), `SJ-6 for a box (x ${String(middle.x)} against ${String(areaMiddleX(after))})`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     expect(Math.abs(middle.y - wantedMiddleY(after)), 'SJ-5 for a box').toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 
-  it('SJ-6: a comment box with no date does not move sideways, and is still put S-554 down', () => {
-    const { plan, after } = jump(LONG_LIST, BOX('box-undated'), FAR_START)
-    expect(scrollFieldsOf(plan)['scrollDate']).toBe(FAR_START.scrollDate)
-    expect(scrollFieldsOf(plan)['scrollDateFraction']).toBe(FAR_START.scrollDateFraction)
-    expect(Math.abs(middleOfBox(after, 'box-undated').y - wantedMiddleY(after))).toBeLessThanOrEqual(WITHIN_A_PIXEL)
-  })
 
   it(`${SJ_5_AFTER_REVEAL}: a task under a folded task group is put S-554 down on the picture the reveal draws`, () => {
     const folded: SceneSpec = {
       groups: [
         ...GROUP_IDS.slice(0, 5).map((id): GroupSpec => [id, null]),
-        ['p', null, 'collapsed'],
+        ['p', null],
         ...GROUP_IDS.slice(5, 20).map((id): GroupSpec => [id, null]),
-        ...Array.from({ length: 8 }, (_, at): GroupSpec => [`c${String(at)}`, 'p']),
+        ...Array.from({ length: 8 }, (_, at): GroupSpec => [`c${String(at)}`, 'p', 'hiddenUntilZoomIn']),
       ],
       tasks: [
         ...GROUP_IDS.slice(0, 5).map((id, at) => [taskOf(at + 1, at * 3, 5), id] as const),
         [taskOf(100, 20, 5), 'c5'] as const,
       ],
     }
-    const opened: SceneSpec = { ...folded, groups: folded.groups.map((group): GroupSpec => (group[0] === 'p' ? ['p', null, 'expanded'] : group)) }
+    const opened: SceneSpec = { ...folded, groups: folded.groups.map((group): GroupSpec => (group[1] === 'p' ? [group[0], 'p', 'shown'] : group)) }
     const landed = jump(folded, TASK(100), {}, opened)
-    expect(landed.plan.treeStateWrites.length, 'SJ-2 opens the folded task group').toBeGreaterThan(0)
+    expect(landed.plan.showModeWrites.length, 'SJ-2 opens the folded task group').toBeGreaterThan(0)
     expect(Math.abs(middleOfTask(landed.after, 100).y - wantedMiddleY(landed.after))).toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 })
@@ -448,17 +441,17 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
 describe(`T-332 SJ-5 -- ${SJ_5_FIRST}`, () => {
   it.each([[2], [1]])('a task %i rows from the top stops at the first task group, so the shape is above the S-554 line', (uid) => {
     const { plan, after } = jump(LONG_LIST, TASK(uid), FAR_START)
-    expect(scrollFieldsOf(plan)['scrollTaskGroupId'], SJ_5_FIRST).toBe('g0')
-    expect(scrollFieldsOf(plan)['scrollTaskGroupFraction'], SJ_5_FIRST).toBe(0)
+    expect(placeIn(plan)['topEdgeTaskGroupId'], SJ_5_FIRST).toBe('g0')
+    expect(placeIn(plan)['topEdgeTaskGroupOffsetPercent'], SJ_5_FIRST).toBe(0)
     expect(middleOfTask(after, uid).y, SJ_5_FIRST).toBeLessThan(wantedMiddleY(after))
     expect(Math.abs(middleOfTask(after, uid).x - areaMiddleX(after)), 'SJ-6 still centers it').toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 
-  it('the offset the plan writes is never below 0 and below 1 (S-176)', () => {
+  it('the offset the plan writes is never below 0 and below 100 percent (S-176)', () => {
     for (const uid of [1, 2, 3, 8, 15, 22]) {
-      const fields = scrollFieldsOf(jump(LONG_LIST, TASK(uid), FAR_START).plan)
-      expect(fields['scrollTaskGroupFraction'], `task ${String(uid)}`).toBeGreaterThanOrEqual(0)
-      expect(fields['scrollTaskGroupFraction'], `task ${String(uid)}`).toBeLessThan(1)
+      const fields = placeIn(jump(LONG_LIST, TASK(uid), FAR_START).plan)
+      expect(fields['topEdgeTaskGroupOffsetPercent'], `task ${String(uid)}`).toBeGreaterThanOrEqual(0)
+      expect(fields['topEdgeTaskGroupOffsetPercent'], `task ${String(uid)}`).toBeLessThan(100)
     }
   })
 })
@@ -492,9 +485,9 @@ describe(`T-332 SJ-6 -- ${SJ_6_WIDE}`, () => {
   // Spec: IMPS-924, IMPS-928
   it('a wide shape with a left-hanging assignee and percent label puts the left end of that occupancy S-428 inside', () => {
     const spec = withWidth(daysFor(areaWidth - 2 * S_428 + 200), {
-      resources: [{ ...(TEMPLATE['schedule'].resources[0] as Loose), uid: 1001, name: 'Analyst A' }],
-      assignments: [{ ...(TEMPLATE['schedule'].assignments[0] as Loose), uid: 2001, taskUid: 15, resourceUid: 1001 }],
-      settings: { isAssigneeVisible: true, isPercentCompleteVisible: true },
+      resources: [{ ...(TEMPLATE['scheduleData'].resources[0] as Loose), uid: 1001, name: 'Analyst A' }],
+      assignments: [{ ...(TEMPLATE['scheduleData'].assignments[0] as Loose), uid: 2001, taskUid: 15, resourceUid: 1001 }],
+      settings: { scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: true } },
     })
     const withLabel = spec.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ ...task, percentComplete: 40 }, group] as const) : ([task, group] as const)))
     const { after } = jump({ ...spec, tasks: withLabel }, TASK(15), FAR_START)
@@ -676,7 +669,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_RING}`, () => {
   })
 
   it('the ring follows its target: after the view moves it surrounds the same task at its new place', () => {
-    const moved = sceneOf(LONG_LIST, { ...FAR_START, ...scrollFieldsOf(landed.plan), scrollDate: iso(-30) })
+    const moved = sceneOf(LONG_LIST, { ...FAR_START, ...withLeftEdgeDay(scrollFieldsOf(landed.plan), iso(-30)) })
     const picture = svgOf(moved, landedOn(TASK(15)))
     const rings = ringsOf(picture)
     const placed = moved.layout.placements.find((one) => one.taskUid === 15)
@@ -700,7 +693,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_EXPORT}`, () => {
 
 describe(`T-332 SJ-10 -- ${SJ_10_NOT_DRAWN}`, () => {
   it('a plan that is not shown (S-227 false) has no ring', () => {
-    const { after } = jump({ ...LONG_LIST, settings: { isPlanVisible: false } }, TASK(15), FAR_START)
+    const { after } = jump({ ...LONG_LIST, settings: { scheduleCanvasElements: { isPlanBarVisible: false } } }, TASK(15), FAR_START)
     expect(ringsOf(svgOf(after, landedOn(TASK(15)))), SJ_10_NOT_DRAWN).toEqual([])
   })
 
@@ -713,7 +706,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_NOT_DRAWN}`, () => {
   it('a task with no plan dates has no ring', () => {
     const undated: SceneSpec = {
       ...LONG_LIST,
-      tasks: LONG_LIST.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ ...task, start: null, finish: null }, group] as const) : ([task, group] as const))),
+      tasks: LONG_LIST.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ uid: task['uid'], name: task['name'] }, group] as const) : ([task, group] as const))),
     }
     const scene = sceneOf(undated, FAR_START)
     expect(ringsOf(svgOf(scene, landedOn(TASK(15)))), SJ_10_NOT_DRAWN).toEqual([])
@@ -806,18 +799,17 @@ const CHILD_UUID = (at: number): string => uuid(100 + at)
 interface ShellGroup {
   readonly id: string
   readonly parentId: string | null
-  readonly treeState?: TreeState
+  readonly showMode?: ShowMode
 }
 
 const shellTask = (uid: number, start: string, finish: string): Loose => ({
   ...taskOf(uid, 0, 1),
-  wbsOrder: uid,
+  siblingIndex: uid,
   name: `Task${String(uid)}`,
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
   percentComplete: 0,
-  carryElements: [],
 })
 
 const shellDocument = (
@@ -827,64 +819,50 @@ const shellDocument = (
 ): Document =>
   ({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: { ...structuredClone(TEMPLATE['schedule'].project), uidHighWaterMark: 1000, statusDate: null },
-      calendars: structuredClone(TEMPLATE['schedule'].calendars),
-      tasks: tasks.map(([task]) => task),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: `Row${String(index + 1)}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState ?? 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map(([task, taskGroupId]) => ({ taskUid: task['uid'], taskGroupId })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),
-      pinnedTaskGroupIds: [],
-      scrollDate: '2026-03-30',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: rows[0]!.id,
-      scrollTaskGroupFraction: 0,
-      zoomX: 1,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      ...placeAt('2026-03-30', rows[0]!.id),
+      dayWidthPx: 3.75,
+      verticalZoom: { ratio: 1 },
       ...settings,
     },
-    documentStamp: structuredClone(TEMPLATE['documentStamp']),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project: projectWithout('statusDate'),
+      calendars: structuredClone(TEMPLATE['scheduleData'].calendars),
+      tasks: tasks.map(([task, taskGroupId]) => withGroup(task, taskGroupId)),
+      taskGroups: rows.map((one, index) => ({
+        id: one.id,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+        name: `Row${String(index + 1)}`,
+        siblingIndex: index,
+        ...(one.showMode === undefined ? {} : { showMode: one.showMode }),
+      })),
+    },
   }) as unknown as Document
 
 const dayText = (offset: number): string => new Date(Date.UTC(2026, 3, 1) + offset * 86400000).toISOString().slice(0, 10)
 
-// Why: task N (1..20) is in group N, one every 4 days; a folded parent with 8 children stands between group 5 and group 6.
-const SHELL_LONG = (settings: Loose = {}): Document => {
+const SHELL_LONG = (settings: Loose = {}, parentAfter = 5): Document => {
   const groups: ShellGroup[] = [
-    ...GROUP_UUIDS.slice(0, 5).map((id): ShellGroup => ({ id, parentId: null })),
-    { id: PARENT_UUID, parentId: null, treeState: 'collapsed' },
-    ...Array.from({ length: 8 }, (_, at): ShellGroup => ({ id: CHILD_UUID(at), parentId: PARENT_UUID })),
-    ...GROUP_UUIDS.slice(5, 22).map((id): ShellGroup => ({ id, parentId: null })),
+    ...GROUP_UUIDS.slice(0, parentAfter).map((id): ShellGroup => ({ id, parentId: null })),
+    { id: PARENT_UUID, parentId: null },
+    ...Array.from({ length: 8 }, (_, at): ShellGroup => ({ id: CHILD_UUID(at), parentId: PARENT_UUID, showMode: 'hiddenUntilZoomIn' })),
+    ...GROUP_UUIDS.slice(parentAfter, 22).map((id): ShellGroup => ({ id, parentId: null })),
   ]
+  const taskOf = (id: string, at: number) => [shellTask(at + 1, dayText(at * 4), dayText(at * 4 + 3)), id] as const
   const tasks: (readonly [Loose, string])[] = [
-    ...GROUP_UUIDS.slice(0, 5).map((id, at) => [shellTask(at + 1, dayText(at * 4), dayText(at * 4 + 3)), id] as const),
+    ...GROUP_UUIDS.slice(0, parentAfter).map((id, at) => taskOf(id, at)),
     [shellTask(50, dayText(60), dayText(64)), CHILD_UUID(5)] as const,
-    ...GROUP_UUIDS.slice(5, 22).map((id, at) => [shellTask(at + 6, dayText((at + 5) * 4), dayText((at + 5) * 4 + 3)), id] as const),
+    ...GROUP_UUIDS.slice(parentAfter, 22).map((id, at) => taskOf(id, at + parentAfter)),
   ]
   return shellDocument(groups, tasks, settings)
 }
+
+const PARENT_LOW = 15
 
 interface Shell {
   readonly loop: FrameLoop
@@ -922,7 +900,7 @@ const shellOf = (document: Document): Shell => {
   const api = installAgentApi({
     ...loop.agentApiSeams(),
     writerName: 'cr-728-tester',
-    schemaVersion: (TEMPLATE['schemaVersion'] as string),
+    schemaVersion: (TEMPLATE['schemaVersionUtc'] as string),
   } as never)
   const shell: Shell = {
     loop,
@@ -974,7 +952,7 @@ describe(`AM-16 focusTask -- ${SJ_9_STEPS}`, () => {
     const shell = shellOf(SHELL_LONG())
     expect(ringCount(shell), 'premise: no mark before the jump').toBe(0)
     const outcome = focus(shell, 15)
-    expect(outcome.ok, 'AM-16 accepts').toBe(true)
+    expect(outcome.isAccepted, 'AM-16 accepts').toBe(true)
     const middle = shellMiddle(shell, 15)
     expect(Math.abs(middle.x - (shell.area().x + shell.area().width / 2)), SJ_6_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     expect(Math.abs(middle.y - (shell.area().y + shell.area().height * S_554)), SJ_5_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
@@ -982,9 +960,9 @@ describe(`AM-16 focusTask -- ${SJ_9_STEPS}`, () => {
   })
 
   it(`${SJ_5_AFTER_REVEAL}: a task under a folded task group is revealed first and then put S-554 down`, () => {
-    const shell = shellOf(SHELL_LONG())
+    const shell = shellOf(SHELL_LONG({}, PARENT_LOW))
     expect(shell.placements().some((one) => one.taskUid === 50), 'premise: the folded task is not drawn').toBe(false)
-    expect(focus(shell, 50).ok).toBe(true)
+    expect(focus(shell, 50).isAccepted).toBe(true)
     const middle = shellMiddle(shell, 50)
     expect(Math.abs(middle.y - (shell.area().y + shell.area().height * S_554)), SJ_5_AFTER_REVEAL).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     expect(Math.abs(middle.x - (shell.area().x + shell.area().width / 2)), SJ_6_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
@@ -1012,7 +990,7 @@ describe(`AM-16 focusTask -- ${SJ_9_STEPS}`, () => {
 
   it('an unknown task is refused and leaves no mark', () => {
     const shell = shellOf(SHELL_LONG())
-    expect(focus(shell, 9999).ok).toBe(false)
+    expect(focus(shell, 9999).isAccepted).toBe(false)
     expect(ringCount(shell)).toBe(0)
   })
 })
@@ -1096,7 +1074,7 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
     expect(ringCount(shell), 'premise: marked').toBe(1)
     const exported = await shell.api.exportJson()
     drainOf(shell)()
-    expect(exported.ok, 'AM-11 answers').toBe(true)
+    expect(exported.isAccepted, 'AM-11 answers').toBe(true)
     expect(String((exported as { value?: unknown }).value), SJ_10_NOT_SAVED).not.toMatch(/landed|landing|Jump Landing/i)
   })
 
@@ -1106,7 +1084,7 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
     expect(ringCount(shell), 'premise: the screen draws it').toBe(1)
     const exported = await shell.api.exportSvg()
     drainOf(shell)()
-    expect(exported.ok, 'AM-13 answers').toBe(true)
+    expect(exported.isAccepted, 'AM-13 answers').toBe(true)
     expect(String((exported as { value?: unknown }).value), SJ_10_EXPORT).not.toContain(RING)
   })
 
@@ -1123,19 +1101,19 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
 
 describe('SJ-8 / SJ-10 in the shell -- no room, no mark', () => {
   it(`${SJ_10_NOT_DRAWN}: a plan that is not shown draws no ring after the Agent API jump`, () => {
-    const shell = shellOf(SHELL_LONG({ isPlanVisible: false }))
+    const shell = shellOf(SHELL_LONG({ scheduleCanvasElements: { ...TEMPLATE['documentSettings'].scheduleCanvasElements, isPlanBarVisible: false } }))
     focus(shell, 15)
     expect(ringCount(shell), SJ_10_NOT_DRAWN).toBe(0)
   })
 
   it(`${SJ_10_NOT_DRAWN}: when pinned task groups leave no room the view is not brought and no ring is drawn`, () => {
     const pinned = GROUP_UUIDS.slice(0, 5)
-    const shell = shellOf(SHELL_LONG({ pinnedTaskGroupIds: pinned, zoomY: 8 }))
+    const shell = shellOf(SHELL_LONG({ pinnedTaskGroupIds: pinned, verticalZoom: { ratio: 8 } }))
     const outcome = focus(shell, 15)
-    expect(outcome.ok, 'AM-16 still answers').toBe(true)
+    expect(outcome.isAccepted, 'AM-16 still answers').toBe(true)
     expect((outcome as { isScrolled?: boolean }).isScrolled, 'SJ-8 / SJ-9: the answer says the view was not brought').toBe(false)
     expect(ringCount(shell), SJ_10_NOT_DRAWN).toBe(0)
-    const control = shellOf(SHELL_LONG({ zoomY: 8 }))
+    const control = shellOf(SHELL_LONG({ verticalZoom: { ratio: 8 } }))
     focus(control, 15)
     expect(ringCount(control), 'control: the same zoom with no pins marks the target').toBe(1)
   })

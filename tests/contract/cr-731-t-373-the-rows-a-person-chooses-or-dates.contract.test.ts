@@ -110,7 +110,7 @@ describe('FA-3 -- two lines between the same two tasks', () => {
     expect(row.fixRow).toBe('FA-3')
     expect(row.fixKind).toBe('automatic')
     const next = written(heldOf(before), commandsOf(machineRows(rows))).document
-    expect((taskIn(next, 2)['dependencies'] as unknown[]).length).toBe(1)
+    expect((taskIn(next, 2)['predecessorLinks'] as unknown[]).length).toBe(1)
     expect(findingRowsOf(next)).not.toContain('VC-3')
   })
 

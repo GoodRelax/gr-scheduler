@@ -130,7 +130,7 @@ const isShown = (one: FakeElement): boolean =>
   !/display\s*:\s*none/.test(one.getAttribute('style') ?? '') &&
   one.textContent.trim() !== ''
 
-const bench = (displayScale: number): Bench => {
+const bench = (displayScaleRatio: number): Bench => {
   const waiting: ((time: number) => void)[] = []
   ;(globalThis as Record<string, unknown>)['requestAnimationFrame'] = (callback: (time: number) => void): number =>
     waiting.push(callback)
@@ -153,8 +153,7 @@ const bench = (displayScale: number): Bench => {
   }
   const document = {
     ...structuredClone(TEMPLATE),
-    documentSettings: { ...TEMPLATE.documentSettings, displayScale },
-    changeLog: [],
+    documentSettings: { ...TEMPLATE.documentSettings, displayScaleRatio },
   } as unknown as Document
   const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   drain()
@@ -180,13 +179,14 @@ const bench = (displayScale: number): Bench => {
         .filter((one) => one.getAttribute('data-scale-message') !== null && isShown(one))
         .map((one) => one.textContent.trim()),
     notices: () => views[views.length - 1]?.notices.length ?? 0,
-    scale: () => loop.document().documentSettings.displayScale as number,
+    scale: () => loop.document().documentSettings?.displayScaleRatio as number,
   }
 }
 
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const stepAfter = (scale: number, by: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + by]!
+const percentOf = (ratio: number): number => Math.round(ratio * 100)
 
 describe('SE-1 / SE-2 (MUST) -- one message with the value after the press', () => {
   // Spec: IMPS-1234, IMPS-1244
@@ -198,7 +198,7 @@ describe('SE-1 / SE-2 (MUST) -- one message with the value after the press', () 
     expect(built.messages(), 'premise: no message before a press').toEqual([])
     built.pressEntrance(icon)
     expect(built.scale(), 'premise: the entrance moved the scale').toBe(stepAfter(DEFAULT_DISPLAY_SCALE, by))
-    expect(built.messages(), `${SE_1_EVERY_PRESS} -- ${SE_2_THE_PERCENTAGE}`).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, by)}%`])
+    expect(built.messages(), `${SE_1_EVERY_PRESS} -- ${SE_2_THE_PERCENTAGE}`).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, by))}%`])
   })
 
   it.each([
@@ -207,7 +207,7 @@ describe('SE-1 / SE-2 (MUST) -- one message with the value after the press', () 
   ] as const)('shows it for %s', (_name, input, by) => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
     built.press(input)
-    expect(built.messages(), `${SE_1_EVERY_PRESS} -- ${SE_2_THE_PERCENTAGE}`).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, by)}%`])
+    expect(built.messages(), `${SE_1_EVERY_PRESS} -- ${SE_2_THE_PERCENTAGE}`).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, by))}%`])
   })
 
   it('shows nothing for Ctrl + Shift + 0, which JDG-301 took out of table T-036', () => {
@@ -228,7 +228,7 @@ describe('SE-1 / SE-2 (MUST) -- at an end the press changes nothing, and the mes
     expect(built.scale()).toBe(HIGHEST)
     const shown = built.messages()
     expect(shown, SE_1_EVEN_UNCHANGED).toHaveLength(1)
-    expect(shown[0]!.startsWith(`${HIGHEST}%`), `${SE_2_THE_END_WORD} -- ${shown[0]}`).toBe(true)
+    expect(shown[0]!.startsWith(`${percentOf(HIGHEST)}%`), `${SE_2_THE_END_WORD} -- ${shown[0]}`).toBe(true)
     expect(shown[0], SE_2_THE_END_WORD).toContain('最大')
   })
 
@@ -242,14 +242,14 @@ describe('SE-1 / SE-2 (MUST) -- at an end the press changes nothing, and the mes
     expect(built.scale()).toBe(LOWEST)
     const shown = built.messages()
     expect(shown, SE_1_EVEN_UNCHANGED).toHaveLength(1)
-    expect(shown[0]!.startsWith(`${LOWEST}%`), `${SE_2_THE_END_WORD} -- ${shown[0]}`).toBe(true)
+    expect(shown[0]!.startsWith(`${percentOf(LOWEST)}%`), `${SE_2_THE_END_WORD} -- ${shown[0]}`).toBe(true)
     expect(shown[0], SE_2_THE_END_WORD).toContain('最小')
   })
 
   it('adds no end word to a press that did change the scale', () => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
     built.press(SK_22)
-    expect(built.messages()).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, 1)}%`])
+    expect(built.messages()).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
   })
 })
 
@@ -274,9 +274,9 @@ describe('SE-4 (MUST) -- a press while it stands rewrites it and restarts S-244'
     built.wait(half)
     built.pressEntrance('IC-105')
     const last = stepAfter(DEFAULT_DISPLAY_SCALE, 3)
-    expect(built.messages(), `${SE_4_NEVER_STACKED} -- ${SE_4_REWRITE_AND_RESTART}`).toEqual([`${last}%`])
+    expect(built.messages(), `${SE_4_NEVER_STACKED} -- ${SE_4_REWRITE_AND_RESTART}`).toEqual([`${percentOf(last)}%`])
     built.wait(S_244 - 1)
-    expect(built.messages(), SE_4_REWRITE_AND_RESTART).toEqual([`${last}%`])
+    expect(built.messages(), SE_4_REWRITE_AND_RESTART).toEqual([`${percentOf(last)}%`])
     built.wait(1)
     expect(built.messages(), SE_3_IT_GOES_BY_ITSELF).toEqual([])
   })
@@ -295,7 +295,7 @@ describe('SE-5 (MUST NOT) -- the message is not a notice', () => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
     built.press(SK_22)
     built.press(key(sign))
-    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, 1)}%`])
+    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
   })
 
   it('lets Esc dismiss a standing notice and leaves the message', () => {
@@ -306,6 +306,6 @@ describe('SE-5 (MUST NOT) -- the message is not a notice', () => {
     built.press(SK_22)
     built.press(key('Esc'))
     expect(built.notices(), 'Esc takes the notice (SK-19 / IN-4)').toBe(0)
-    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, 1)}%`])
+    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
   })
 })

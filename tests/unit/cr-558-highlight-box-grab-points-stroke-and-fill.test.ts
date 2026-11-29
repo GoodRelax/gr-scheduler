@@ -9,7 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { PointerInput, PointerPhase } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -22,7 +22,6 @@ import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
-const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8').replace(/\r\n/g, '\n'))
 
 // Spec: T-023d
 const EIGHT_THEN_FRAME = '`GRS` は、表 T-246 の `HB-8` 〜 `HB-11` の 8 つの掴み点を先に、`HB-12` の枠を後に応えさせること。'
@@ -36,7 +35,7 @@ const POINTS_AT_ZO_10 = '`GRS` は、掴み点の重ね順を `FR-110` の 表 T
 const UNDRAWN_STILL_ANSWER =
   '`GRS` は、描いていない掴み点も応えさせること。'
 const FRAME_ON_A_SHAPE =
-  '描いた形の上では、`GRS` は、枠を描いた線そのもの（線の中心から、描いた太さ `AT-145` の半分）でだけ応えさせること。'
+  '描いた形の上では、`GRS` は、枠を描いた線そのもの（線の中心から、描いた太さ `AT-104` の半分）でだけ応えさせること。'
 const POINTS_ON_A_SHAPE = '`GRS` は、掴み点を、描いた形の上でも同じ掴み代で応えさせること。'
 const INSIDE_PASSES_THROUGH =
   '`GRS` は、囲んだ内側を掴み代にせず、内側の押下を下のタスクへ素通しにすること。'
@@ -45,25 +44,23 @@ const FR_106_HIGHLIGHT =
   '`GRS` は、ハイライトボックスの掴み代（表 T-023d の `GR-14`）では、表 T-246 の `HB-8` 〜 `HB-12` が名指す形にすること。'
 // Spec: FR-019
 // Why: the fill's null is no longer T-217's default but the theme color (CR-606 E-31).
-const NULL_DRAWS_THE_DEFAULT = '線の太さと透過率の列が `null` のとき、`GRS` は、表 T-217 の同じ列の既定で描くこと。'
+const NULL_DRAWS_THE_DEFAULT = '線（`stroke`）の鍵が無いとき、`GRS` は、枠を描かないこと。'
 const NULL_FILL_IS_THE_THEME =
-  '塗りの色の列が `null` のとき、`GRS` は、テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）で塗ること。'
-const PLACED_UNFILLED = 'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りの色の列に 表 T-217 の `S-370`（透明）をコピーすること。'
-const OPACITY = '不透明度を 1 − `AT-147` ÷ 100 として塗ること（`AT-147` は透過率であり、0 は不透明、100 は透明）。'
+  '塗りの色の `type` が `theme` のとき、`GRS` は、テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）で塗ること。'
+const PLACED_UNFILLED = 'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りに 表 T-217 の `S-370`（透明 —— テーマの色を不透明度 0 で）を置くこと。'
+const OPACITY = '不透明度を `AT-151` ÷ 100 として塗ること（`AT-151` は不透明度であり、100 は不透明、0 は透明）。'
 // Spec: IMPS-846
-const TRANSPARENT_IS_NOT_FILLED = '`GRS` は、塗りの色が透明の箱を塗らないこと。'
+const ZERO_OPACITY_IS_NOT_FILLED = '`GRS` は、塗りの不透明度（`AT-151`）が 0 の箱を塗らないこと。'
 const FILL_AT_ZO_14 = '`GRS` は、塗りを `FR-110` の 表 T-020 の `ZO-14` に描くこと。'
 // Spec: IMPS-836
-const CLAMPED_NOT_REWRITTEN = '`GRS` は、範囲へ寄せて描くこと。表 T-217 の数値の列が範囲の外の値を持つ文書を読んだとき、`GRS` は、文書を書き換えないこと。'
+const OUT_OF_RANGE_NOT_OPENED =
+  'もし 表 T-217 の数値の列（`AT-122` ・ `AT-151` ・ `AT-239` ・ `AT-104` ・ `AT-168`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
-  '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-77` ・ `CM-79` ・ `CM-81` ・ `CM-83`）を拒むこと。'
+  '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-109` ・ `CM-110`）を拒むこと。'
 const NO_TRANSPARENT_OUTLINE = '`GRS` は、ハイライトボックスの枠の線にも、タスクと同じく透明（線なし）を選ばせること。'
 // Spec: IMPS-848
 const NOT_BOTH_TRANSPARENT = '`GRS` は、塗りと枠の線を同時に透明にすることを許さないこと。'
 const FILL_MAY_BE_TRANSPARENT = '`GRS` は、塗りに透明を選ばせてもよい'
-// Why: 05-07-design reads a GRS JSON document this way before the schema runs.
-const MISSING_COLUMNS_READ_AS_NULL =
-  '`GRS JSON` を読むとき、`GRS` は、スキーマを走らせる前に、`_assets/fig-erd-detail.md` の `AT-145` ・ `AT-146` ・ `AT-147` の列を持たない `HighlightBox` の項と、`AT-148` 〜 `AT-152` と `AT-168` の列を持たない `CommentBox` の項に、欠けている列を `null` として足すこと。'
 // Spec: IMPS-1309
 const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
@@ -158,6 +155,7 @@ interface BoxSpec {
   readonly strokeWidthPx?: number | null
   readonly fillColor?: string | null
   readonly fillTransparencyPercent?: number | null
+  readonly withoutStroke?: boolean
 }
 
 interface Fixture {
@@ -166,84 +164,90 @@ interface Fixture {
   readonly zoomFactor?: number
 }
 
+const THEME = { type: 'theme' } as const
+
+const colorOf = (color: string): Record<string, unknown> => {
+  if (color === 'transparent') return THEME
+  const custom = /^(#[0-9a-fA-F]{6})?\/(#[0-9a-fA-F]{6})?$/.exec(color)
+  if (custom !== null) {
+    return {
+      type: 'custom',
+      ...(custom[1] === undefined ? {} : { light: { hexColor: custom[1].toLowerCase() } }),
+      ...(custom[2] === undefined ? {} : { dark: { hexColor: custom[2].toLowerCase() } }),
+    }
+  }
+  return { type: 'palette', name: color }
+}
+
+const strokeOf = (strokeWidthPx: number | null | undefined): Record<string, unknown> => ({
+  color: THEME,
+  opacityPercent: 100,
+  widthPx: strokeWidthPx ?? S_369.fallback,
+})
+
+const fillOf = (fillColor: string | null | undefined, fillTransparencyPercent: number | null | undefined): Record<string, unknown> =>
+  fillColor === 'transparent'
+    ? { color: THEME, opacityPercent: 0 }
+    : { color: fillColor == null ? THEME : colorOf(fillColor), opacityPercent: fillTransparencyPercent == null ? S_371.fallback : 100 - fillTransparencyPercent }
+
+const dayOnly = (text: string): string => text.slice(0, 10)
+
 const boxRecord = (spec: BoxSpec): Record<string, unknown> => ({
   id: spec.id ?? BOX_ID,
-  start: day(spec.start ?? 6),
-  finish: day(spec.end ?? 16),
-  topTaskGroupId: ROW[spec.top ?? 'B'],
-  bottomTaskGroupId: ROW[spec.bottom ?? 'D'],
-  strokeColor: null,
-  cornerRadiusPx: null,
-  strokeWidthPx: spec.strokeWidthPx === undefined ? null : spec.strokeWidthPx,
-  fillColor: spec.fillColor === undefined ? null : spec.fillColor,
-  fillTransparencyPercent: spec.fillTransparencyPercent === undefined ? null : spec.fillTransparencyPercent,
+  style: {
+    fill: fillOf(spec.fillColor, spec.fillTransparencyPercent),
+    ...(spec.withoutStroke === true ? {} : { stroke: strokeOf(spec.strokeWidthPx) }),
+  },
+  firstDay: dayOnly(day(spec.start ?? 6)),
+  lastDay: dayOnly(day(spec.end ?? 16)),
+  firstTaskGroupId: ROW[spec.top ?? 'B'],
+  lastTaskGroupId: ROW[spec.bottom ?? 'D'],
 })
 
 // Why: a plain Task in task group B from day 2 to day 12, so the left frame line of the default box crosses its bar.
 const TASK = {
   uid: TASK_UID,
-  parentTaskUid: null,
-  wbsOrder: 1,
-  name: null,
+  siblingIndex: 0,
   start: day(2),
   finish: day(12),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  grs: { style: blankTaskStyle(false), taskGroupId: ROW.B },
 }
 
 function fixtureDocument(fixture: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100 },
-      calendars: schedule['calendars'],
-      tasks: fixture.withTask === true ? [structuredClone(TASK)] : [],
-      resources: [],
-      assignments: [],
-      taskGroups: LETTERS.map((letter, order) => ({
-        id: ROW[letter],
-        parentId: null,
-        name: `task group ${letter}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: fixture.withTask === true ? [{ taskUid: TASK_UID, taskGroupId: ROW.B }] : [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: (fixture.boxes ?? [{}]).map(boxRecord),
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * (fixture.zoomFactor ?? 1),
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: ROW.A,
-      scrollTaskGroupFraction: 0,
-      pinnedTaskGroupIds: [],
+      dayWidthPx: PX_PER_DAY_AT_1X * DEFAULT_DISPLAY_RATIO * (fixture.zoomFactor ?? 1),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ROW.A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: schedule['project'],
+      calendars: schedule['calendars'],
+      ...(fixture.withTask === true ? { tasks: [structuredClone(TASK)] } : {}),
+      taskGroups: LETTERS.map((letter, siblingIndex) => ({
+        id: ROW[letter],
+        name: `task group ${letter}`,
+        siblingIndex,
+        style: { color: THEME },
+      })),
+      highlightBoxes: (fixture.boxes ?? [{}]).map(boxRecord),
+    },
   } as unknown as Document
 }
 
@@ -349,7 +353,7 @@ const grabPoint = (name: PointName): GrabPoint => GRAB_POINTS.find((one) => one.
 const onTheFrame = (box: ScreenRect): Point => ({ x: box.x + box.width / 4, y: box.y })
 
 const storedBox = (loop: FrameLoop, id: string = BOX_ID): Record<string, unknown> => {
-  const found = (loop.document().schedule.highlightBoxes as unknown as readonly Record<string, unknown>[]).find(
+  const found = (loop.document().scheduleData.highlightBoxes as unknown as readonly Record<string, unknown>[]).find(
     (one) => one['id'] === id,
   )
   if (found === undefined) throw new Error(`the document has no highlight box ${id}`)
@@ -359,7 +363,7 @@ const storedBox = (loop: FrameLoop, id: string = BOX_ID): Record<string, unknown
 const rangeText = (loop: FrameLoop): string => {
   const stored = storedBox(loop)
   const dayOf = (value: unknown): number => Number(String(value).slice(8, 10))
-  return `${dayOf(stored['start'])}..${dayOf(stored['finish'])} ${LETTER_OF[String(stored['topTaskGroupId'])]}..${LETTER_OF[String(stored['bottomTaskGroupId'])]}`
+  return `${dayOf(stored['firstDay'])}..${dayOf(stored['lastDay'])} ${LETTER_OF[String(stored['firstTaskGroupId'])]}..${LETTER_OF[String(stored['lastTaskGroupId'])]}`
 }
 
 function drag(built: Stage, from: Point, dx: number, dy: number): void {
@@ -416,9 +420,9 @@ describe('CR-558 premises: the clauses these cases read, and the fixture they st
       NULL_FILL_IS_THE_THEME,
       PLACED_UNFILLED,
       OPACITY,
-      TRANSPARENT_IS_NOT_FILLED,
+      ZERO_OPACITY_IS_NOT_FILLED,
       FILL_AT_ZO_14,
-      CLAMPED_NOT_REWRITTEN,
+      OUT_OF_RANGE_NOT_OPENED,
       OUT_OF_RANGE_REFUSED,
       NO_TRANSPARENT_OUTLINE,
       NOT_BOTH_TRANSPARENT,
@@ -426,9 +430,7 @@ describe('CR-558 premises: the clauses these cases read, and the fixture they st
     ]) {
       expect(REQUIREMENTS, 'the requirements lost a clause').toContain(clause)
     }
-    for (const clause of [MISSING_COLUMNS_READ_AS_NULL, WHATEVER_THE_VERSION, SILENTLY]) {
-      expect(DESIGN, 'the design lost a clause').toContain(clause)
-    }
+    // Why: retired by JDG-3306 (CR-851): the beta GRS opens no alpha file, so IMPS-1309 (missing look columns read as null) left.
   })
 
   it('T-206 and T-217 give every value these cases use one number, and S-370 names transparent', () => {
@@ -728,12 +730,13 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
     expect(paletteFills('blue')).toContain(attributeOf(fill.text, 'fill'))
   })
 
-  it(`${OPACITY} -- 0 is opaque and 100 draws opacity 0`, () => {
-    for (const [percent, opacity] of [[0, 1], [100, 0], [75, 0.25]] as const) {
+  it(`${OPACITY} -- 0 is opaque, 75 draws opacity 0.25, and 100 draws no fill; ${ZERO_OPACITY_IS_NOT_FILLED}`, () => {
+    for (const [percent, opacity] of [[0, 1], [75, 0.25]] as const) {
       const fill = tagsOf(drawnSvg({ fillColor: 'red', fillTransparencyPercent: percent }), FILL_FIGURE(BOX_ID))[0]
       expect(fill, `transparency ${percent}`).toBeDefined()
       expect(numberAttribute(fill!.text, 'fill-opacity'), `transparency ${percent}`).toBeCloseTo(opacity, 6)
     }
+    expect(tagsOf(drawnSvg({ fillColor: 'red', fillTransparencyPercent: 100 }), FILL_FIGURE(BOX_ID)), 'transparency 100').toEqual([])
   })
 
   it('a custom color is drawn with the value it holds (CV-3 / CV-6)', () => {
@@ -741,7 +744,7 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
     expect(attributeOf(fill?.text ?? '', 'fill')?.toLowerCase()).toBe('#123456')
   })
 
-  it(`${TRANSPARENT_IS_NOT_FILLED} -- transparent draws no fill`, () => {
+  it(`${ZERO_OPACITY_IS_NOT_FILLED} -- transparent (opacity 0) draws no fill`, () => {
     expect(tagsOf(drawnSvg({ fillColor: 'transparent', fillTransparencyPercent: 0 }), FILL_FIGURE(BOX_ID))).toEqual([])
   })
 
@@ -751,7 +754,7 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
 
   it(`${NULL_DRAWS_THE_DEFAULT} -- a null transparency draws S-371's default`, () => {
     const fill = tagsOf(drawnSvg({ fillColor: 'green', fillTransparencyPercent: null }), FILL_FIGURE(BOX_ID))[0]
-    expect(numberAttribute(fill?.text ?? '', 'fill-opacity')).toBeCloseTo(1 - S_371.fallback / 100, 6)
+    expect(numberAttribute(fill?.text ?? '', 'fill-opacity')).toBeCloseTo(S_371.fallback / 100, 6)
   })
 
   it(`the frame is drawn with the stroke width the column holds, and a null column draws S-369's default`, () => {
@@ -762,62 +765,60 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
     }
   })
 
-  it(`${CLAMPED_NOT_REWRITTEN} -- out-of-range stored values are drawn at the nearer bound, and the document keeps them`, () => {
+  it(`${OUT_OF_RANGE_NOT_OPENED} -- out-of-range stored values above and below the bounds are refused on open`, () => {
     const cases = [
-      { spec: { strokeWidthPx: S_369.high + 12, fillColor: 'red', fillTransparencyPercent: S_371.high + 50 }, width: S_369.high, opacity: 1 - S_371.high / 100 },
-      { spec: { strokeWidthPx: S_369.low - 1, fillColor: 'red', fillTransparencyPercent: S_371.low - 10 }, width: S_369.low, opacity: 1 - S_371.low / 100 },
+      { strokeWidthPx: S_369.high + 12, fillColor: 'red', fillTransparencyPercent: S_371.high + 50 },
+      { strokeWidthPx: S_369.low - 1, fillColor: 'red', fillTransparencyPercent: S_371.low - 10 },
     ]
     for (const one of cases) {
-      const built = stage({ boxes: [one.spec] })
-      const svg = built.lastSvg()
-      expect(numberAttribute(tagsOf(svg, FRAME_FIGURE(BOX_ID))[0]?.text ?? '', 'stroke-width')).toBe(one.width)
-      const fill = tagsOf(svg, FILL_FIGURE(BOX_ID))[0]
-      if (one.opacity > 0) expect(numberAttribute(fill?.text ?? '', 'fill-opacity')).toBeCloseTo(one.opacity, 6)
-      else expect(fill === undefined || numberAttribute(fill.text, 'fill-opacity') === 0, 'a fill drawn above opacity 0').toBe(true)
-      const stored = storedBox(built.loop)
-      expect(stored['strokeWidthPx'], 'the document was rewritten').toBe(one.spec.strokeWidthPx)
-      expect(stored['fillTransparencyPercent'], 'the document was rewritten').toBe(one.spec.fillTransparencyPercent)
+      const read = documentFromJson(JSON.stringify(fixtureDocument({ boxes: [one] })))
+      expect(read.ok, JSON.stringify(one)).toBe(false)
+      if (read.ok) continue
+      expect(read.reason).toBe('RS-25')
+      const at = read.faults.map((fault) => fault.at)
+      expect(at).toContain('/scheduleData/highlightBoxes/0/style/stroke/widthPx')
+      expect(at).toContain('/scheduleData/highlightBoxes/0/style/fill/opacityPercent')
     }
   })
 })
 
-describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
-  const COLUMNS = ['strokeWidthPx', 'fillColor', 'fillTransparencyPercent'] as const
-
-  const withoutColumns = (schemaVersion?: string): string => {
+describe('GRS JSON read: a highlight box missing a look key gets nothing added, and the schema alone judges it (RS-25)', () => {
+  const without = (key: 'fill' | 'stroke'): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
-    for (const box of document['schedule']['highlightBoxes'] as Record<string, unknown>[]) {
-      for (const column of COLUMNS) delete box[column]
-    }
-    if (schemaVersion !== undefined) document['schemaVersion'] = schemaVersion
+    for (const box of document['scheduleData']['highlightBoxes'] as Record<string, any>[]) delete box['style'][key]
     return JSON.stringify(document)
   }
 
-  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20']] as const) {
-    it(`${WHATEVER_THE_VERSION} -- ${label}: the box opens with the three columns null, and ${SILENTLY}`, () => {
-      const read = documentFromJson(withoutColumns(version))
-      if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-      const box = (read.document.schedule.highlightBoxes as unknown as readonly Record<string, unknown>[])[0]!
-      for (const column of COLUMNS) {
-        expect(Object.prototype.hasOwnProperty.call(box, column), `${column} was not added`).toBe(true)
-        expect(box[column], column).toBeNull()
-      }
-      expect(read.unreadColumns, 'the added columns were told as unread').toEqual([])
-      expect(read.clampedCount, 'the added columns were told as clamped').toBe(0)
-    })
-  }
+  it(`${WHATEVER_THE_VERSION} -- a box without its fill is refused (RS-25)`, () => {
+    const read = documentFromJson(without('fill'))
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(read.faults.map((fault) => fault.at).join(' ')).toContain('/scheduleData/highlightBoxes/0/style')
+  })
 
-  it(`${CLAMPED_NOT_REWRITTEN} -- an out-of-range stored value is read as it stands`, () => {
-    const document = JSON.parse(JSON.stringify(fixtureDocument({ boxes: [{ strokeWidthPx: S_369.high + 12, fillTransparencyPercent: S_371.high + 50 }] })))
-    const read = documentFromJson(JSON.stringify(document))
+  it(`${WHATEVER_THE_VERSION} -- a box without its stroke opens with no outline (IMPS-845), and ${SILENTLY}`, () => {
+    const read = documentFromJson(without('stroke'))
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-    const box = (read.document.schedule.highlightBoxes as unknown as readonly Record<string, unknown>[])[0]!
-    expect(box['strokeWidthPx']).toBe(S_369.high + 12)
-    expect(box['fillTransparencyPercent']).toBe(S_371.high + 50)
+    const box = (read.document.scheduleData.highlightBoxes as unknown as readonly Record<string, any>[])[0]!
+    expect(Object.keys(box['style'])).not.toContain('stroke')
+    expect(read.unreadColumns, 'the missing stroke was told as unread').toEqual([])
+    expect(read.clampedCount, 'the missing stroke was told as clamped').toBe(0)
+    const svg = stage({ boxes: [{ withoutStroke: true }] }).lastSvg()
+    expect(tagsOf(svg, FRAME_FIGURE(BOX_ID)), 'an outline was drawn').toEqual([])
+  })
+
+  it(`${OUT_OF_RANGE_NOT_OPENED} -- an out-of-range stored value is refused, and no document comes back`, () => {
+    const document = fixtureDocument({ boxes: [{ strokeWidthPx: S_369.high + 12, fillTransparencyPercent: S_371.high + 50 }] })
+    const read = documentFromJson(JSON.stringify(document))
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(Object.keys(read)).not.toContain('document')
   })
 })
 
-describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
+describe(`T-108 CM-110: ${OUT_OF_RANGE_REFUSED}`, () => {
   const document = (): Document => fixtureDocument()
 
   const refusalOf = (command: Parameters<typeof editAnnotation>[1]): { command?: string; rule: string } | null => {
@@ -827,81 +828,91 @@ describe(`T-108 CM-77 .. CM-79: ${OUT_OF_RANGE_REFUSED}`, () => {
     return result.refusals[0] as { command?: string; rule: string }
   }
 
-  const acceptedBox = (command: Parameters<typeof editAnnotation>[1]): Record<string, unknown> => {
+  const widthSet = (highlightBoxId: string, strokeWidthPx: number | null): Parameters<typeof editAnnotation>[1] =>
+    ({ type: 'editHighlightBox', highlightBoxId, set: { style: { stroke: strokeOf(strokeWidthPx) } } }) as never
+  const fillSet = (highlightBoxId: string, fillColor: string | null, fillTransparencyPercent: number | null = null): Parameters<typeof editAnnotation>[1] =>
+    ({ type: 'editHighlightBox', highlightBoxId, set: { style: { fill: fillOf(fillColor, fillTransparencyPercent) } } }) as never
+  const transparencySet = (highlightBoxId: string, fillTransparencyPercent: number | null): Parameters<typeof editAnnotation>[1] =>
+    fillSet(highlightBoxId, null, fillTransparencyPercent)
+
+  const acceptedBox = (command: Parameters<typeof editAnnotation>[1]): Record<string, any> => {
     const result = editAnnotation(document(), command)
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    const found = (result.document.schedule.highlightBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === BOX_ID)
+    const found = (result.document.scheduleData.highlightBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === BOX_ID)
     if (found === undefined) throw new Error('the box is gone')
     return found
   }
 
   // Spec: IMPS-29
-  it('CM-77 places a width inside S-369, and null, and refuses one outside it or not whole', () => {
+  it('CM-110 places a width inside S-369, and null, and refuses one outside it or not whole', () => {
     for (const width of [S_369.low, S_369.high, null]) {
-      expect(acceptedBox({ kind: 'setHighlightBoxStrokeWidthPx', highlightBoxId: BOX_ID, strokeWidthPx: width })['strokeWidthPx']).toBe(width)
+      expect(acceptedBox(widthSet(BOX_ID, width))['style']['stroke']['widthPx']).toBe(width ?? S_369.fallback)
     }
     for (const width of [S_369.low - 1, S_369.high + 1, S_369.low + 0.5]) {
-      expect(refusalOf({ kind: 'setHighlightBoxStrokeWidthPx', highlightBoxId: BOX_ID, strokeWidthPx: width }), `width ${width}`).toEqual(
-        expect.objectContaining({ command: 'CM-77', rule: 'S-369' }),
+      expect(refusalOf(widthSet(BOX_ID, width)), `width ${width}`).toEqual(
+        expect.objectContaining({ command: 'CM-110', rule: 'S-369' }),
       )
     }
   })
 
-  it('CM-79 places a transparency inside S-371, and null, and refuses one outside it or not whole', () => {
+  it('CM-110 places a transparency inside S-371, and null, and refuses one outside it or not whole', () => {
     for (const percent of [S_371.low, S_371.high, null]) {
-      expect(acceptedBox({ kind: 'setHighlightBoxFillTransparencyPercent', highlightBoxId: BOX_ID, fillTransparencyPercent: percent })['fillTransparencyPercent']).toBe(percent)
+      expect(acceptedBox(transparencySet(BOX_ID, percent))['style']['fill']['opacityPercent']).toBe(percent === null ? S_371.fallback : 100 - percent)
     }
     for (const percent of [S_371.low - 1, S_371.high + 1, 12.5]) {
-      expect(refusalOf({ kind: 'setHighlightBoxFillTransparencyPercent', highlightBoxId: BOX_ID, fillTransparencyPercent: percent }), `percent ${percent}`).toEqual(
-        expect.objectContaining({ command: 'CM-79', rule: 'S-371' }),
+      expect(refusalOf(transparencySet(BOX_ID, percent)), `percent ${percent}`).toEqual(
+        expect.objectContaining({ command: 'CM-110', rule: 'AT-151' }),
       )
     }
   })
 
-  it(`CM-78 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
+  it(`CM-110 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
     for (const color of ['red', '#123456/', 'transparent', null]) {
-      expect(acceptedBox({ kind: 'setHighlightBoxFillColor', highlightBoxId: BOX_ID, fillColor: color })['fillColor']).toBe(color)
+      expect(acceptedBox(fillSet(BOX_ID, color))['style']['fill']).toEqual(fillOf(color, null))
     }
     for (const color of ['crimson', '#12345', '']) {
-      expect(refusalOf({ kind: 'setHighlightBoxFillColor', highlightBoxId: BOX_ID, fillColor: color }), `color ${color}`).toEqual(
-        expect.objectContaining({ command: 'CM-78', rule: 'CV-1' }),
+      expect(refusalOf(fillSet(BOX_ID, color)), `color ${color}`).toEqual(
+        expect.objectContaining({ command: 'CM-110', rule: 'CV-1' }),
       )
     }
   })
 
   it('each of the three commands refuses a box that does not exist (AT-116)', () => {
     const missing = '3b000000-0000-4000-8000-0000000000ff'
-    expect(refusalOf({ kind: 'setHighlightBoxStrokeWidthPx', highlightBoxId: missing, strokeWidthPx: 2 })).toEqual(expect.objectContaining({ command: 'CM-77', rule: 'AT-116' }))
-    expect(refusalOf({ kind: 'setHighlightBoxFillColor', highlightBoxId: missing, fillColor: 'red' })).toEqual(expect.objectContaining({ command: 'CM-78', rule: 'AT-116' }))
-    expect(refusalOf({ kind: 'setHighlightBoxFillTransparencyPercent', highlightBoxId: missing, fillTransparencyPercent: 2 })).toEqual(expect.objectContaining({ command: 'CM-79', rule: 'AT-116' }))
+    expect(refusalOf(widthSet(missing, 2))).toEqual(expect.objectContaining({ command: 'CM-110', rule: 'AT-116' }))
+    expect(refusalOf(fillSet(missing, 'red'))).toEqual(expect.objectContaining({ command: 'CM-110', rule: 'AT-116' }))
+    expect(refusalOf(transparencySet(missing, 2))).toEqual(expect.objectContaining({ command: 'CM-110', rule: 'AT-116' }))
   })
 
-  it(`${NO_TRANSPARENT_OUTLINE} -- CM-55 takes a transparent outline`, () => {
-    expect(editAnnotation(document(), { kind: 'setHighlightBoxStrokeColor', highlightBoxId: BOX_ID, strokeColor: 'transparent' }).ok).toBe(true)
+  it(`${NO_TRANSPARENT_OUTLINE} -- CM-110 takes a transparent outline`, () => {
+    expect(editAnnotation(document(), { type: 'editHighlightBox', highlightBoxId: BOX_ID, clear: ['/style/stroke'] }).ok).toBe(true)
   })
 
   it('placing the value a column already holds leaves the box as it was', () => {
     const before = storedBox(stage().loop)
-    for (const command of [
-      { kind: 'setHighlightBoxStrokeWidthPx', highlightBoxId: BOX_ID, strokeWidthPx: null },
-      { kind: 'setHighlightBoxFillColor', highlightBoxId: BOX_ID, fillColor: null },
-      { kind: 'setHighlightBoxFillTransparencyPercent', highlightBoxId: BOX_ID, fillTransparencyPercent: null },
+    for (const [name, command] of [
+      ['strokeWidthPx', widthSet(BOX_ID, null)],
+      ['fillColor', fillSet(BOX_ID, null)],
+      ['fillTransparencyPercent', transparencySet(BOX_ID, null)],
     ] as const) {
-      expect(acceptedBox(command), command.kind).toEqual(before)
+      expect(acceptedBox(command), name).toEqual(before)
     }
   })
 
   it(`${PLACED_UNFILLED} -- createHighlightBox leaves width and transparency null and copies S-370 to the fill`, () => {
     const result = editAnnotation(document(), {
-      kind: 'createHighlightBox',
+      type: 'createHighlightBox',
       highlightBoxId: OTHER_ID,
-      range: { start: day(20), finish: day(22), topTaskGroupId: ROW.E, bottomTaskGroupId: ROW.F },
+      firstDay: dayOnly(day(20)),
+      lastDay: dayOnly(day(22)),
+      firstTaskGroupId: ROW.E,
+      lastTaskGroupId: ROW.F,
     })
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    const made = (result.document.schedule.highlightBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === OTHER_ID)
-    expect(made?.['strokeWidthPx']).toBeNull()
-    expect(made?.['fillColor']).toBe(S_370_FALLBACK)
-    expect(made?.['fillTransparencyPercent']).toBeNull()
+    const made = (result.document.scheduleData.highlightBoxes as unknown as readonly Record<string, any>[]).find((one) => one['id'] === OTHER_ID)
+    expect(made?.['style']['stroke']['widthPx']).toBe(S_369.fallback)
+    expect(made?.['style']['fill']).toEqual(fillOf(S_370_FALLBACK, null))
+    expect(made?.['style']['fill']['opacityPercent']).toBe(0)
   })
 })
 

@@ -99,12 +99,11 @@ const COUNTED = () =>
   documentOf({
     exceptions: [{ from: '2029-03-06', to: '2029-03-06', working: true, spans: [['09:00', '12:00']] }],
     tasks: [
-      { uid: 7, name: 'Spare', start: null, finish: null },
       { uid: 1, name: 'Kickoff', start: '2028-04-04T08:00:00', finish: '2028-04-04T17:00:00' },
       { uid: 2, name: 'Design', start: '2028-04-05T08:00:00', finish: '2028-04-06T17:00:00' },
       { uid: 3, name: 'Review', start: '2028-04-10T08:00:00', finish: '2028-04-10T17:00:00', deadline: '2028-04-08T17:00:00' },
     ],
-    highlights: [{ id: 'sunday', start: '2028-04-09T00:00:00', end: '2028-04-09T23:59:00' }],
+    highlights: [{ id: '75700000-0000-4000-8000-0000000000d1', start: '2028-04-09T00:00:00', end: '2028-04-09T23:59:00' }],
   })
 
 const previewOf = (typed: string): WholeScheduleShiftPreview => {
@@ -209,9 +208,9 @@ describe(`UF-207 -- ${UF_207_ONE_MAPPING}`, () => {
     const before = COUNTED()
     const preview = previewOf(typed)
     const after = written(heldOf(before), [shiftTo(typed)]).document
-    const changed = before.schedule.tasks.filter((task, index) => JSON.stringify(task) !== JSON.stringify(after.schedule.tasks[index]))
+    const changed = (before.scheduleData.tasks ?? []).filter((task, index) => JSON.stringify(task) !== JSON.stringify(after.scheduleData.tasks?.[index]))
     expect(preview.taskCount).toBe(changed.length)
-    const kickoff = after.schedule.tasks.find((task) => task.name === 'Kickoff')
+    const kickoff = after.scheduleData.tasks?.find((task) => task.name === 'Kickoff')
     expect(preview.example?.after.replace(/\//g, '-').slice(0, 10)).toBe(String(kickoff?.start).slice(0, 10))
     expect(preview.newStart).toBe(String(kickoff?.start).slice(0, 10))
   })

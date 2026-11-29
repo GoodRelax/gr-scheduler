@@ -13,7 +13,7 @@ const CLAUSES: readonly (readonly [string, string])[] = [
   ["FR-011", "`GRS` は、実績の長さを文書の列に持たないこと。"],
   ["FR-011", "`GRS` は、交換相手から取り込むとき、`ActualFinish` を `actualFinish` へ置くこと。"],
   ["FR-011", "`GRS` は、交換相手から取り込むとき、`Stop` を `stop` へ置くこと。"],
-  ["FR-011", "`actualDuration` を持ち `stop` を持たない以前の版の `GRS JSON` を開くとき、`GRS` は、`IMPS-420` と同じ読みで `stop` を置いて開くこと。"],
+  // Why: retired by JDG-3306 (CR-851): the beta GRS opens no alpha file, so IMPS-424 (actualDuration read as stop) left.
   ["FR-011", "`GRS` は、実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、実績を 480 分（1d）とし、0 日としないこと（`IMPS-412` の数え方、既定の時間帯の暦）。"],
   ["FR-012", "`GRS` は、完了率を人に直接入力させないこと。"],
   ["FR-012", "`GRS` は、予定の期間が 0 の `Task` で割り算を行わないこと。"],

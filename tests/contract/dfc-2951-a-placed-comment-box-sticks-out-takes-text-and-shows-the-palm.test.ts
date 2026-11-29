@@ -71,7 +71,10 @@ const PIXEL = 0.5
 // Why: a stored box on the band of Task 4, right of every task, so its body lies inside the Task Group Lanes and over no figure.
 const OLD_TEXT = 'Note of the box pressed before'
 const lowBox = (): Record<string, unknown> =>
-  commentRow({ anchorTaskGroupId: groupOf(4), anchorDate: april(24, '00:00:00'), text: OLD_TEXT })
+  commentRow({
+    leaderTarget: { type: 'freePoint', dateTime: april(24, '00:00:00'), taskGroupId: groupOf(4), taskGroupTopOffsetPercent: 50 },
+    text: OLD_TEXT,
+  })
 
 const freePointOf = (built: { loop: Parameters<typeof frameOf>[0] }): Point => {
   const band = bandOf(built.loop, FREE_GROUP)
@@ -101,7 +104,7 @@ async function placedOn(document: Document): Promise<{ built: WindowStage; at: P
 }
 
 const placedBoxOf = (built: WindowStage): CommentGeometry => {
-  const boxes = built.loop.document().schedule.commentBoxes
+  const boxes = (built.loop.document().scheduleData.commentBoxes ?? [])
   if (boxes.length !== 1) throw new Error(`premise: one comment box placed, found ${boxes.length}`)
   const drawn = commentDrawn(built.loop, boxes[0]!.id)
   if (drawn === null) throw new Error('premise: the placed box is drawn')
@@ -131,7 +134,7 @@ describe('DFC-2951 premise -- the spec still says what these cases check', () =>
 describe('FR-019 / CM-46 / S-600 -- the armed press (AR-5) stores the body offset { dx: S-600, dy: -S-600 }', () => {
   it('the placed box holds bodyOffsetPx = { dx: S-600, dy: -S-600 }, not null and not zero', async () => {
     const { built } = await placedOn(documentWith([]))
-    const stored = built.loop.document().schedule.commentBoxes
+    const stored = (built.loop.document().scheduleData.commentBoxes ?? [])
     expect(stored).toHaveLength(1)
     expect(stored[0]!.bodyOffsetPx).toEqual({ dx: S_600, dy: -S_600 })
   })
@@ -196,7 +199,7 @@ describe(`FR-019 / AR-5: ${FR_019_SELECT_AND_FOCUS}`, () => {
     await built.press('IC-35')
     await pointAt(built, 'down', at.x, at.y)
     await pointAt(built, 'up', at.x, at.y)
-    const boxes = built.loop.document().schedule.commentBoxes
+    const boxes = (built.loop.document().scheduleData.commentBoxes ?? [])
     expect(boxes).toHaveLength(2)
     const panel = built.last().propertiesPanel
     expect(panel?.showing).toBe('selection')

@@ -13,7 +13,7 @@ const FR_018_DEEPER_TASK_GROUPS_BY_ZOOM = 'グループ'
 
 const ROOT = 'task-group-root'
 const DEEP = 'task-group-deep'
-const START_ZOOM_Y = 0.02
+const START_VERTICAL_ZOOM = { ratio: 1, automaticallyShownDepth: 1 }
 const PRESS_LIMIT = 200
 const STACKED_TASKS = 36
 const ROOT_TASK_UID = 100
@@ -33,22 +33,19 @@ const frameOf = (built: ShellBench): FrameValues => {
 
 // Spec: T-253
 const deepTaskGroupBench = (): ShellBench => {
-  const stacked = Array.from({ length: STACKED_TASKS }, (_unused, index) => taskOf(index + 1))
-  const tasks = [...stacked, taskOf(ROOT_TASK_UID)]
-  const members = [
-    ...stacked.map((one) => ({ taskUid: one['uid'], taskGroupId: DEEP })),
-    { taskUid: ROOT_TASK_UID, taskGroupId: ROOT },
-  ]
+  const stacked = Array.from({ length: STACKED_TASKS }, (_unused, index) => taskOf(index + 1, { grs: { taskGroupId: DEEP } }))
+  const tasks = [...stacked, taskOf(ROOT_TASK_UID, { grs: { taskGroupId: ROOT } })]
   const rows = [
     { id: ROOT, parentId: null },
     { id: DEEP, parentId: ROOT },
   ]
-  const built = shell(taskGroupDocument(rows, { zoomY: START_ZOOM_Y }, { tasks, taskGroupMembers: members, taskVisuals: [] }))
+  const built = shell(taskGroupDocument(rows, { verticalZoom: START_VERTICAL_ZOOM }, { tasks }))
   benches.push(built)
   return built
 }
 
-const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings.zoomY)
+const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings?.verticalZoom?.ratio)
+const zoomPlaceOf = (built: ShellBench): string => JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? null)
 const tallestBandOf = (built: ShellBench): number => Math.max(...frameOf(built).layout.taskGroups.map((taskGroup) => taskGroup.height))
 const isDrawn = (built: ShellBench, taskGroupId: string): boolean =>
   frameOf(built).layout.taskGroups.some((taskGroup) => taskGroup.taskGroupId === taskGroupId)
@@ -56,10 +53,10 @@ const isDrawn = (built: ShellBench, taskGroupId: string): boolean =>
 // Spec: SK-16a
 const stopsUpToTheEnd = (built: ShellBench): { readonly zoomY: number; readonly band: number }[] => {
   const stops = [{ zoomY: zoomYOf(built), band: tallestBandOf(built) }]
-  for (let press = 0, previous = Number.NaN; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
-    previous = zoomYOf(built)
+  for (let press = 0, previous = ''; press < PRESS_LIMIT && zoomPlaceOf(built) !== previous; press++) {
+    previous = zoomPlaceOf(built)
     built.send(keyOf('+', { alt: true }))
-    if (zoomYOf(built) !== previous) stops.push({ zoomY: zoomYOf(built), band: tallestBandOf(built) })
+    if (zoomPlaceOf(built) !== previous) stops.push({ zoomY: zoomYOf(built), band: tallestBandOf(built) })
   }
   return stops
 }

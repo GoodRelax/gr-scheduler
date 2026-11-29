@@ -17,7 +17,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -39,53 +39,49 @@ const TASK_GROUP_E = '2912a000-0000-4000-8000-000000000005'
 const TASK_GROUP_F = '2912a000-0000-4000-8000-000000000006'
 const HIGHLIGHT_ID = '2912b000-0000-4000-8000-000000000001'
 
-const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
+const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}`
 
 const PX_PER_DAY_AT_1X = 20 / DEFAULT_DISPLAY_RATIO
 
 // Why: a box over days 6..16 and task groups B..D, drawn on a six-group screen so every move has room on each side.
-const RANGE = { start: day(6), finish: day(16), topTaskGroupId: TASK_GROUP_B, bottomTaskGroupId: TASK_GROUP_D }
+const RANGE = { firstDay: day(6), lastDay: day(16), firstTaskGroupId: TASK_GROUP_B, lastTaskGroupId: TASK_GROUP_D }
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const { tasks: _tasks, resources: _resources, assignments: _assignments, taskGroups: _taskGroups, ...scheduleData } =
+    template['scheduleData'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100 },
-      calendars: schedule['calendars'],
-      tasks: [],
-      resources: [],
-      assignments: [],
-      taskGroups: [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_D, TASK_GROUP_E, TASK_GROUP_F].map((id, order) => ({
-        id,
-        parentId: null,
-        name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [{ id: HIGHLIGHT_ID, ...RANGE, strokeColor: null, cornerRadiusPx: null }],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
-      pinnedTaskGroupIds: [],
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 100,
+      taskGroups: [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_D, TASK_GROUP_E, TASK_GROUP_F].map((id, order) => ({
+        id,
+        name: `task group ${order}`,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
+      })),
+      highlightBoxes: [
+        {
+          id: HIGHLIGHT_ID,
+          style: { fill: { color: { type: 'theme' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, widthPx: 1 } },
+          ...RANGE,
+        },
+      ],
+    },
   } as unknown as Document
 }
 
@@ -181,7 +177,7 @@ const writtenBy = (action: unknown): Written => {
   if (one === null || one === undefined) return { kinds: [], commands: [], actionKind: null }
   const commands = one.kind === 'changeDocument' && one.writes !== undefined ? one.writes.flat() : []
   const records = commands as unknown as readonly Record<string, unknown>[]
-  return { kinds: records.map((each) => String(each['kind'])), commands: records, actionKind: one.kind ?? null }
+  return { kinds: records.map((each) => String(each['type'])), commands: records, actionKind: one.kind ?? null }
 }
 
 // Why: the press is built the way the shell builds it -- the hit under the point and the press row it gets -- with no premise on which row that is.
@@ -206,7 +202,7 @@ function expectNoWrite(result: { readonly moves: readonly Written[]; readonly re
     expect(move.kinds, `${what}: a move wrote to the document`).toEqual([])
   }
   expect(result.release.actionKind, `${what}: the release raised a document change (FR-100)`).not.toBe('changeDocument')
-  expect(result.release.kinds, `${what}: the release wrote setHighlightBoxRange`).not.toContain('setHighlightBoxRange')
+  expect(result.release.kinds, `${what}: the release wrote editHighlightBox`).not.toContain('editHighlightBox')
   expect(result.release.kinds, `${what}: the release wrote a command`).toEqual([])
 }
 
@@ -318,28 +314,28 @@ describe('FR-100 / GR-14 -- a grab point released on the boundary it already sta
   })
 })
 
-describe('GR-14 controls -- a drag that does change the range still writes setHighlightBoxRange', () => {
+describe('GR-14 controls -- a drag that does change the range still writes editHighlightBox', () => {
   it('HB-3 -- (d) a body drag across one task group top writes the range one task group down', () => {
     const loop = drawnLoop()
     const press = onLeftFrameIn(loop, TASK_GROUP_B, 0.3)
     const end = { x: press.x, y: band(loop, TASK_GROUP_C).y + 0.3 * band(loop, TASK_GROUP_C).height }
     const result = dragThrough(loop, press, [{ x: press.x, y: (press.y + end.y) / 2 }, end])
-    expect(result.release.kinds, 'the release wrote setHighlightBoxRange').toContain('setHighlightBoxRange')
-    const write = result.release.commands.find((one) => one['kind'] === 'setHighlightBoxRange') as Record<string, unknown>
+    expect(result.release.kinds, 'the release wrote editHighlightBox').toContain('editHighlightBox')
+    const write = result.release.commands.find((one) => one['type'] === 'editHighlightBox') as Record<string, unknown>
     const text = JSON.stringify(write)
     expect(text, 'the top edge moved to C').toContain(TASK_GROUP_C)
     expect(text, 'the bottom edge moved to E').toContain(TASK_GROUP_E)
     expect(text, 'the old top edge B is gone').not.toContain(TASK_GROUP_B)
   })
 
-  it('HB-4 -- (e) a corner dragged one day outward writes setHighlightBoxRange', () => {
+  it('HB-4 -- (e) a corner dragged one day outward writes editHighlightBox', () => {
     const loop = drawnLoop()
     const box = highlightRect(loop)
     const press = { x: box.x + box.width, y: box.y }
     const end = { x: press.x + pxPerDay(loop), y: press.y }
     const result = dragThrough(loop, press, [{ x: press.x + pxPerDay(loop) / 2, y: press.y }, end])
-    expect(result.release.kinds, 'the release wrote setHighlightBoxRange').toContain('setHighlightBoxRange')
-    const write = result.release.commands.find((one) => one['kind'] === 'setHighlightBoxRange') as Record<string, unknown>
+    expect(result.release.kinds, 'the release wrote editHighlightBox').toContain('editHighlightBox')
+    const write = result.release.commands.find((one) => one['type'] === 'editHighlightBox') as Record<string, unknown>
     expect(JSON.stringify(write), 'finish moved one day later, to 17').toContain('2026-04-17')
   })
 })

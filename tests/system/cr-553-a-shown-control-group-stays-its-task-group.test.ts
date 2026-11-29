@@ -6,12 +6,12 @@ import { join } from 'node:path'
 import { specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { shortIdOf, taskGroupIdOf } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
 // Spec: DR-4, S-540
-// Why: the Agent API's read holds no "$schema" (it stands in the written text only), so the template gives it.
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as { $schema: string }
@@ -79,47 +79,40 @@ async function documentWithTaskGroups(baseURL: string, roots: number, offset: nu
     if (at === null) throw new Error(`the entrance ${AGENT_API_ENTRANCE} is not drawn`)
     await pressAt(page, at)
     await page.waitForTimeout(600)
-    return await page.evaluate((asked: { count: number; offset: number; schemaAddress: string }) => {
+    return await page.evaluate((asked: { count: number; offset: number; schemaAddress: string; ids: readonly { root: string; child: string }[] }) => {
       type Bag = Record<string, unknown>
-      const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(includeCarry?: boolean): unknown } }).grSchedulerAgentApi
+      const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(includePassthrough?: boolean): unknown } }).grSchedulerAgentApi
       if (api === undefined) throw new Error('the Agent API did not open')
-      // Why: AM-3 leaves the MSPDI carry out unless asked, and this fixture is re-opened as a whole document.
-      const held = api.readDocument(true) as { schedule: Bag & { project: Bag; tasks: Bag[]; taskGroups: Bag[] }; documentSettings: Bag }
-      const task0 = held.schedule.tasks[0] ?? {}
-      const group0 = held.schedule.taskGroups[0] ?? {}
+      const held = api.readDocument(true) as { scheduleData: Bag & { tasks?: Bag[] }; documentSettings: Bag }
+      const taskStyle = ((held.scheduleData.tasks ?? [])[0]?.['grs'] as Bag | undefined)?.['style']
+      const style = { color: { type: 'theme' } }
       const groups: Bag[] = []
       const tasks: Bag[] = []
-      const members: Bag[] = []
       let uid = 1
       for (let index = 0; index < asked.count; index += 1) {
-        groups.push({ ...group0, id: `r${index}`, parentId: null, order: index, name: `Row ${index}`, treeState: 'collapsed', minHeightPx: null })
-        groups.push({ ...group0, id: `r${index}c`, parentId: `r${index}`, order: 0, name: `Child ${index}`, treeState: 'auto', minHeightPx: null })
-        for (const taskGroupId of [`r${index}`, `r${index}c`]) {
-          const over: Bag = {
-            uid, name: `T${uid}`, start: '2026-01-05T08:00:00', finish: '2026-01-20T17:00:00', dependencies: [],
-            actualStart: null, actualFinish: null, actualDuration: null, stop: null, percentComplete: null,
-            resume: null, resumeValid: true, parentTaskUid: null, milestone: false,
-          }
-          tasks.push({ ...task0, ...Object.fromEntries(Object.entries(over).filter(([key]) => key in task0)) })
-          members.push({ taskGroupId, taskUid: uid })
+        const ids = asked.ids[index] ?? { root: '', child: '' }
+        groups.push({ id: ids.root, name: `Row ${index}`, siblingIndex: index, style })
+        groups.push({ id: ids.child, name: `Child ${index}`, parentTaskGroupId: ids.root, siblingIndex: 0, style, showMode: 'hiddenUntilZoomIn' })
+        for (const taskGroupId of [ids.root, ids.child]) {
+          tasks.push({ uid, name: `T${uid}`, start: '2026-01-05T08:00:00', finish: '2026-01-20T17:00:00', grs: { style: taskStyle, taskGroupId } })
           uid += 1
         }
       }
+      const { resources: _r, assignments: _a, highlightBoxes: _h, commentBoxes: _c, baselineTasks: _b, passthroughTasks: _pt, passthroughResources: _pr, passthroughAssignments: _pa, ...scheduleData } = held.scheduleData
+      const { pinnedTaskGroupIds: _p, ...documentSettings } = held.documentSettings
       return JSON.stringify({
         '$schema': asked.schemaAddress,
         ...held,
-        schedule: {
-          ...held.schedule,
-          project: { ...held.schedule.project, uidHighWaterMark: uid + 1 },
-          tasks, taskGroups: groups, taskGroupMembers: members, taskVisuals: [], highlightBoxes: [], commentBoxes: [],
-          resources: [], assignments: [], taskOrigins: [], baselineTasks: [],
-        },
+        scheduleData: { ...scheduleData, highestIssuedUid: uid + 1, tasks, taskGroups: groups },
         documentSettings: {
-          ...held.documentSettings, displayScale: 100, zoomY: 1, zoomX: 1, pinnedTaskGroupIds: [],
-          scrollTaskGroupId: 'r0', scrollTaskGroupFraction: asked.offset, scrollDate: '2026-01-01T00:00:00', scrollDateFraction: 0,
+          ...documentSettings,
+          displayScaleRatio: 1,
+          verticalZoom: { ratio: 1, automaticallyShownDepth: 5 },
+          dayWidthPx: 1,
+          scrollPosition: { type: 'fixed', leftEdgeDay: '2026-01-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: asked.ids[0]?.root ?? '', topEdgeTaskGroupOffsetPercent: asked.offset * 100 },
         },
       })
-    }, { count: roots, offset, schemaAddress: TEMPLATE['$schema'] })
+    }, { count: roots, offset, schemaAddress: TEMPLATE['$schema'], ids: Array.from({ length: roots }, (_, index) => ({ root: taskGroupIdOf(`r${index}`), child: taskGroupIdOf(`r${index}c`) })) })
   } finally {
     await context.close()
   }
@@ -178,7 +171,7 @@ interface DrawnTaskGroup {
 
 /** @purity semi-pure-mutable */
 async function drawnTaskGroups(page: Page): Promise<DrawnTaskGroup[]> {
-  return page.evaluate(
+  const rows = await page.evaluate(
     (asked: { row: string; grid: string; icon: string }) =>
       Array.from(document.querySelectorAll(asked.row)).map((row) => {
         const boxOf = (element: Element | null | undefined) => {
@@ -197,6 +190,7 @@ async function drawnTaskGroups(page: Page): Promise<DrawnTaskGroup[]> {
       }),
     { row: ROW, grid: GRID, icon: OPEN_ONE_TIER },
   )
+  return rows.map((row) => ({ ...row, id: shortIdOf(row.id) }))
 }
 
 /** @purity semi-pure-mutable */
@@ -226,7 +220,7 @@ async function nameSpotOf(page: Page, id: string): Promise<{ x: number; y: numbe
       }
       return null
     },
-    { id, row: ROW },
+    { id: taskGroupIdOf(id), row: ROW },
   )
   if (spot === null) throw new Error(`the name of task group ${id} is nowhere on top`)
   return spot
@@ -234,11 +228,12 @@ async function nameSpotOf(page: Page, id: string): Promise<{ x: number; y: numbe
 
 /** @purity semi-pure-mutable */
 async function ownerAt(page: Page, at: { x: number; y: number }): Promise<string | null> {
-  return page.evaluate(
+  const owner = await page.evaluate(
     (asked: { x: number; y: number; row: string }) =>
       document.elementFromPoint(asked.x, asked.y)?.closest(asked.row)?.getAttribute('data-group-id') ?? null,
     { ...at, row: ROW },
   )
+  return owner === null ? null : shortIdOf(owner)
 }
 
 test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was drawn for', () => {
@@ -264,7 +259,6 @@ test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was 
       const taskGroupBottom = first.box.y + first.box.height
       expect(entrance.y + entrance.height, `the premise: ${OPEN_ONE_TIER} in the lower rank reaches over r1`).toBeGreaterThan(taskGroupBottom + 1)
 
-      // Step: along the group to the part of the lower rank that lies over r1's band, then press there.
       const middle = { x: entrance.x + entrance.width / 2, y: entrance.y + entrance.height / 2 }
       const overNext = { x: middle.x, y: (taskGroupBottom + entrance.y + entrance.height) / 2 }
       await page.mouse.move(middle.x, middle.y, { steps: 8 })
@@ -316,8 +310,6 @@ interface TaskGroupArea {
 }
 
 // Spec: FR-051, GR-21
-// Why: Scrollbars take their room from the Task Group Lanes (FR-051), so the vertical one spans exactly the
-// Task Group Lanes's height, and the horizontal one starts where nothing of the schedule may be drawn.
 /** @purity semi-pure-mutable */
 async function taskGroupAreaOf(page: Page): Promise<TaskGroupArea> {
   return page.evaluate((selector: string) => {

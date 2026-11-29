@@ -47,27 +47,27 @@ test('SCN-29 SCN-30 SCN-31 SCN-33 UC-008 tell by annotations (FR-019, T-023b AR-
     await settle(page)
     await page.keyboard.press('Escape')
     await settle(page)
-    const boxes = (await readDocument(page)).schedule.commentBoxes
+    const boxes = (await readDocument(page)).scheduleData.commentBoxes ?? []
     expect(boxes).toHaveLength(1)
     commentId = boxes[0]!.id
-    expect(Math.abs(dayNumber(boxes[0]!.anchorDate) - axis.dayOf(ANCHOR.x))).toBeLessThanOrEqual(1)
+    expect(Math.abs(dayNumber(boxes[0]!.leaderTarget.dateTime) - axis.dayOf(ANCHOR.x))).toBeLessThanOrEqual(1)
   })
 
   await test.step('SCN-29 UC-008.OK: the anchor is a date and a row id, only the body offset is in screen pixels, and a drag of the body moves the body alone (FR-019, T-023d, JDG-2400)', async () => {
-    const before = (await readDocument(page)).schedule.commentBoxes[0]!
+    const before = (await readDocument(page)).scheduleData.commentBoxes?.[0]!
     const body = (await figureBox(page, 'comment-' + commentId))!
     await drag(page, { x: body.x + body.w / 2, y: body.y + body.h / 2 }, { x: body.x + body.w / 2 + OFFSET.dx, y: body.y + body.h / 2 + OFFSET.dy }, [], DROP_STEPS)
-    const box = (await readDocument(page)).schedule.commentBoxes[0]!
+    const box = (await readDocument(page)).scheduleData.commentBoxes?.[0]!
     const moved = (await figureBox(page, 'comment-' + commentId))!
     expect(Math.abs(moved.x - body.x - OFFSET.dx)).toBeLessThanOrEqual(1)
     expect(Math.abs(moved.y - body.y - OFFSET.dy)).toBeLessThanOrEqual(1)
-    expect(box.anchorDate).toBe(before.anchorDate)
-    expect(box.anchorTaskGroupId).toBe(before.anchorTaskGroupId)
+    expect(box.leaderTarget.dateTime).toBe(before.leaderTarget.dateTime)
+    expect(box.leaderTarget.taskGroupId).toBe(before.leaderTarget.taskGroupId)
     expect(Number.isFinite(box.bodyOffsetPx.dx) && Number.isFinite(box.bodyOffsetPx.dy)).toBe(true)
     await press(page, 'IC-13')
-    expect((await readDocument(page)).schedule.commentBoxes[0]!.bodyOffsetPx).toEqual(box.bodyOffsetPx)
+    expect((await readDocument(page)).scheduleData.commentBoxes?.[0]!.bodyOffsetPx).toEqual(box.bodyOffsetPx)
     await press(page, 'IC-12')
-    anchorTaskGroup = box.anchorTaskGroupId
+    anchorTaskGroup = box.leaderTarget.taskGroupId
   })
 
   await test.step('SCN-30 UC-008.OK: the body text is typed and drawn inside the box (FR-097, MK-13, PR-21)', async () => {
@@ -78,7 +78,7 @@ test('SCN-29 SCN-30 SCN-31 SCN-33 UC-008 tell by annotations (FR-019, T-023b AR-
     await page.keyboard.type('Check with vendor')
     await page.keyboard.press('Enter')
     await settle(page)
-    expect((await readDocument(page)).schedule.commentBoxes[0]!.text).toBe('Check with vendor')
+    expect((await readDocument(page)).scheduleData.commentBoxes?.[0]!.text).toBe('Check with vendor')
     await expect(page.locator('[data-figure="comment-' + commentId + '-line-0"]')).toHaveText('Check with vendor')
     const frame = (await figureBox(page, 'comment-' + commentId))!
     const text = (await figureBox(page, 'comment-' + commentId + '-line-0'))!
@@ -94,24 +94,24 @@ test('SCN-29 SCN-30 SCN-31 SCN-33 UC-008 tell by annotations (FR-019, T-023b AR-
     await press(page, 'IC-36')
     await drag(page, RANGE_FROM, RANGE_TO, [], DROP_STEPS)
     await page.keyboard.press('Escape')
-    const boxes = (await readDocument(page)).schedule.highlightBoxes
+    const boxes = (await readDocument(page)).scheduleData.highlightBoxes ?? []
     expect(boxes).toHaveLength(1)
     highlightId = boxes[0]!.id
   })
 
   await test.step('SCN-29 UC-008.OK: the range is kept as dates and task groups, and the corner radius does not follow the zoom (FR-019, T-217)', async () => {
     const axis = await dayAxis(page)
-    const box = (await readDocument(page)).schedule.highlightBoxes[0]!
-    expect(Math.abs(dayNumber(box.start) - axis.dayOf(RANGE_FROM.x))).toBeLessThanOrEqual(1)
-    expect(Math.abs(dayNumber(box.finish) - axis.dayOf(RANGE_TO.x))).toBeLessThanOrEqual(1)
-    expect([box.topTaskGroupId, box.bottomTaskGroupId]).toEqual(rows)
-    expect(await cornerRadius(page, highlightId)).toBe(box.cornerRadiusPx)
+    const box = (await readDocument(page)).scheduleData.highlightBoxes?.[0]!
+    expect(Math.abs(dayNumber(box.firstDay) - axis.dayOf(RANGE_FROM.x))).toBeLessThanOrEqual(1)
+    expect(Math.abs(dayNumber(box.lastDay) - axis.dayOf(RANGE_TO.x))).toBeLessThanOrEqual(1)
+    expect([box.firstTaskGroupId, box.lastTaskGroupId]).toEqual(rows)
+    expect(await cornerRadius(page, highlightId)).toBe(box.style.cornerRadiusPx ?? 0)
   })
 
   // Why: measured while the box is drawn; extension 2a later hides the pointed task group, which in the
   // template is an ancestor of the range task groups, so the box is no longer drawn after it (DFC-2132).
   await test.step('SCN-29 UC-008.OK over zoom: the corner radius stays the same when the zoom changes (T-217)', async () => {
-    const radius = (await readDocument(page)).schedule.highlightBoxes[0]!.cornerRadiusPx
+    const radius = (await readDocument(page)).scheduleData.highlightBoxes?.[0]!.style.cornerRadiusPx ?? 0
     await press(page, 'IC-13')
     await press(page, 'IC-15')
     await expect(page.locator('[data-figure="box-' + highlightId + '"]')).toHaveCount(1)
@@ -121,9 +121,9 @@ test('SCN-29 SCN-30 SCN-31 SCN-33 UC-008 tell by annotations (FR-019, T-023b AR-
   })
 
   await test.step('SCN-33 UC-008.OK: when a task group inside the range is hidden, only the task groups still shown are surrounded (FR-019)', async () => {
-    const box = (await readDocument(page)).schedule.highlightBoxes[0]!
+    const box = (await readDocument(page)).scheduleData.highlightBoxes?.[0]!
     const before = (await figureBox(page, 'box-' + highlightId))!
-    await pressRowControl(page, box.bottomTaskGroupId, 'IC-59')
+    await pressRowControl(page, box.lastTaskGroupId, 'IC-59')
     const after = (await figureBox(page, 'box-' + highlightId))!
     expect.soft(after.h).toBeLessThan(before.h)
   })

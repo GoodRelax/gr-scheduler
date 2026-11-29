@@ -33,18 +33,18 @@ async function statusLineX(page: Page): Promise<number> {
 /** @purity non-pure */
 async function expectGrabbedOrCreated(page: Page, from: number, isOnTheLine: boolean, what: string): Promise<void> {
   const before = await readDocument(page)
-  expect(before.schedule.tasks, 'premise: IC-106 left no task').toHaveLength(0)
+  expect(before.scheduleData.tasks ?? [], 'premise: IC-106 left no task').toHaveLength(0)
   const axis = await dayAxis(page)
   await drag(page, { x: from, y: TASK_GROUP_Y }, { x: from + PULL_PX, y: TASK_GROUP_Y })
   const after = await readDocument(page)
   if (isOnTheLine) {
-    expect(after.schedule.tasks, `${what}: the line is hit, so the existing one wins and nothing is created (T-023b)`).toHaveLength(0)
-    const moved = after.schedule.project.statusDate as string
-    expect(moved, `${what}: GR-16 moves the status date`).not.toBe(before.schedule.project.statusDate)
+    expect(after.scheduleData.tasks ?? [], `${what}: the line is hit, so the existing one wins and nothing is created (T-023b)`).toHaveLength(0)
+    const moved = after.scheduleData.project.statusDate as string
+    expect(moved, `${what}: GR-16 moves the status date`).not.toBe(before.scheduleData.project.statusDate)
     expect(Math.abs(dayNumber(moved) - axis.dayOf(from + PULL_PX)), `${what}: GR-16 puts the status date on the day released on (FR-046)`).toBeLessThanOrEqual(1)
   } else {
-    expect(after.schedule.tasks, `${what}: nothing is hit, so the armed shape is created (PTD-4, FR-001)`).toHaveLength(1)
-    expect(after.schedule.project.statusDate, `${what}: the status date stays`).toBe(before.schedule.project.statusDate)
+    expect(after.scheduleData.tasks ?? [], `${what}: nothing is hit, so the armed shape is created (PTD-4, FR-001)`).toHaveLength(1)
+    expect(after.scheduleData.project.statusDate, `${what}: the status date stays`).toBe(before.scheduleData.project.statusDate)
   }
   await page.context().close()
 }

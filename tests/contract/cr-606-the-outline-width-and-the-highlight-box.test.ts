@@ -6,13 +6,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
-import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
+import { svgFromSchedule, themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -20,7 +21,6 @@ import { layoutFromSchedule, taskPlacement } from '../../src/entity/layout-engin
 // Why: outlineWidthOf is not on the ScheduleLayout entry (T-064 does not publish it, check 26b).
 import { outlineWidthOf } from '../../src/entity/layout-engine/schedule-layout/shape-cross-sections'
 import {
-  displayRatioOf,
   drawnSettingsOf,
   regionsFromScreen,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -33,7 +33,7 @@ import { bare, specTable, unbroken } from './spec-table'
 // Spec: CL-2, AT-104, VG-5, BL-3
 const CL_2_RANGE_AT_AT_104 = '受ける下限と上限は列の定義（`AT-104`）に書く。'
 const CL_2_NULL_IS_S_39 = '線の太さが `null` のとき、`GRS` は、`_assets/tbl-settings.md` の 表 T-201 の `S-39` の太さで線を描くこと。'
-const AT_104_BOTH_OUTLINES = '予定バーと実績バーの縁の両方をこの太さで描く。'
+const AT_104_WIDTH = '太さ。横と縦のズームは、この太さを変えない'
 const VG_5_OUTER_EDGE =
   '枠線（その形の枠線の太さの列 `AT-104` の値、`null` のときは `S-39` に、描く比を掛けた太さ）は形の端を中心に引くので、その半分が形の外へ出る。'
 const BL_3_KEEPS_S_39 =
@@ -43,12 +43,12 @@ const FR_019_NO_LINE = '`GRS` は、ハイライトボックスの枠の線に�
 // Spec: IMPS-848
 const FR_019_NOT_BOTH = '`GRS` は、塗りと枠の線を同時に透明にすることを許さないこと。'
 const FR_019_NULL_FILL =
-  '塗りの色の列が `null` のとき、`GRS` は、テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）で塗ること。'
-const FR_019_NULL_DEFAULTS = '線の太さと透過率の列が `null` のとき、`GRS` は、表 T-217 の同じ列の既定で描くこと。'
+  '塗りの色の `type` が `theme` のとき、`GRS` は、テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）で塗ること。'
+const FR_019_NULL_DEFAULTS = '線（`stroke`）の鍵が無いとき、`GRS` は、枠を描かないこと。'
 const FR_019_PLACED_UNFILLED =
-  'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りの色の列に 表 T-217 の `S-370`（透明）をコピーすること。'
+  'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りに 表 T-217 の `S-370`（透明 —— テーマの色を不透明度 0 で）を置くこと。'
 const HB_12_SAME_BAND = '枠の線が透明（線なし）でも、`GRS` は、掴み代を同じ所に同じ幅で置くこと。'
-const IV_9_BOTH_ENTITIES = '`TaskVisual` と `HighlightBox` のそれぞれで、`fillColor` と `strokeColor` が同時に透明でないこと'
+const IV_9_BOTH_ENTITIES = '`Task` の `grs.style` が `fill` と `stroke` の両方を欠かないこと、および `HighlightBox` が `style.stroke` を欠いたまま `style.fill.opacityPercent` を 0 にしないこと'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const ERD_DETAIL = unbroken(readRepoFile(join(SPEC, '_assets', 'fig-erd-detail.md'), 'utf8').replace(/\r\n/g, '\n'))
@@ -74,8 +74,8 @@ describe('CR-606 premise -- the clauses these cases quote still stand', () => {
     },
   )
 
-  it('AT-104 says the width is drawn on both outlines; IV-9 is read from 05-07-design', () => {
-    expect(ERD_DETAIL).toContain(AT_104_BOTH_OUTLINES)
+  it('AT-104 says the width is not changed by either zoom; IV-9 is read from 05-07-design', () => {
+    expect(ERD_DETAIL).toContain(AT_104_WIDTH)
     expect(DESIGN).toContain(IV_9_BOTH_ENTITIES)
   })
 })
@@ -84,42 +84,55 @@ interface ErdColumn {
   readonly seat: number
   readonly name: string
   readonly json?: { readonly kind?: string; readonly min?: number; readonly max?: number; readonly null?: boolean }
+  readonly schema?: { readonly type?: string; readonly minimum?: number; readonly maximum?: number }
 }
 const ERD = JSON.parse(readRepoFile(join(SPEC, '_source', 'erd.json'), 'utf8')) as {
   readonly entities: readonly { readonly columns?: readonly ErdColumn[] }[]
 }
 const AT_104 = ERD.entities.flatMap((one) => one.columns ?? []).find((one) => one.seat === 104)
-const LOW = AT_104?.json?.min ?? Number.NaN
-const HIGH = AT_104?.json?.max ?? Number.NaN
+const LOW = AT_104?.schema?.minimum ?? Number.NaN
+const HIGH = AT_104?.schema?.maximum ?? Number.NaN
 const S_39 = stored('S-39')
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 const TASK = 1
 
+const ALPHA_NULL_WIDTH = 1
+const betaWidth = (width: number | null): number => width ?? ALPHA_NULL_WIDTH
+const THEME = { type: 'theme' } as const
+const strokeOfWidth = (width: number | null) => ({ color: THEME, opacityPercent: 100, widthPx: betaWidth(width) })
+
+const displayRatioOf = (settings: DocumentSettings): number => settings.displayScaleRatio ?? 1
+
 describe(`AT-104 -- ${CL_2_RANGE_AT_AT_104}`, () => {
   it('premise: AT-104 is strokeWidthPx, an integer column that takes null, 1..10', () => {
-    expect(AT_104?.name).toBe('strokeWidthPx')
-    expect(AT_104?.json?.kind).toBe('integer')
-    expect(AT_104?.json?.null).toBe(true)
+    expect(AT_104?.name).toBe('widthPx')
+    expect(AT_104?.schema?.type).toBe('integer')
+    expect((AT_104 as { readonly required?: boolean } | undefined)?.required).toBe(true)
     expect([LOW, HIGH]).toEqual([1, 10])
   })
 
   const plain = (): Document =>
-    documentOf({ tasks: [taskOf(TASK)], visuals: [visualOf(TASK, { shapeKind: 'rectangle' })] })
+    documentOf({ tasks: [taskOf(TASK)], visuals: [visualOf(TASK, { taskShape: 'rectangle' })] })
 
   const setWidth = (strokeWidthPx: number | null): EditResult =>
-    editDocument(plain(), { kind: 'setTaskVisualStrokeWidthPx', taskUid: TASK, strokeWidthPx } as DocumentCommand, LIMITS, 'row')
+    editDocument(
+      plain(),
+      { type: 'editTaskStyle', taskUid: TASK, set: { stroke: strokeOfWidth(strokeWidthPx) } } as DocumentCommand,
+      LIMITS,
+      'row',
+    )
 
   const storedWidth = (result: EditResult): unknown =>
-    result.ok ? result.document.schedule.taskVisuals.find((one) => one.taskUid === TASK)?.strokeWidthPx : 'refused'
+    result.ok ? (result.document.scheduleData.tasks ?? []).find((one) => one.uid === TASK)?.grs.style.stroke?.widthPx : 'refused'
 
-  it.each([[LOW], [2], [HIGH - 1], [HIGH], [null]])('CM-24 setTaskVisualStrokeWidthPx places %s', (value) => {
+  it.each([[LOW], [2], [HIGH - 1], [HIGH], [null]])('CM-106 editTaskStyle places %s', (value) => {
     const result = setWidth(value)
     expect(result.ok, JSON.stringify(result)).toBe(true)
-    expect(storedWidth(result)).toBe(value)
+    expect(storedWidth(result)).toBe(betaWidth(value))
   })
 
-  it.each([[LOW - 1], [HIGH + 1], [2.5], [-3]])('CM-24 refuses %s, outside the integers 1..10', (value) => {
+  it.each([[LOW - 1], [HIGH + 1], [2.5], [-3]])('CM-106 refuses %s, outside the integers 1..10', (value) => {
     expect(setWidth(value).ok).toBe(false)
   })
 
@@ -127,17 +140,19 @@ describe(`AT-104 -- ${CL_2_RANGE_AT_AT_104}`, () => {
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   )
-  const templateWith = (visual: Record<string, unknown>): string => {
+  const templateWith = (width: number | null, look: Record<string, unknown> = {}): string => {
     const json = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
-    const visuals = json['schedule']['taskVisuals'] as Record<string, unknown>[]
-    if (visuals.length === 0) throw new Error('premise: the startup template holds a TaskVisual')
-    visuals[0] = { ...visuals[0], ...visual }
+    const tasks = json['scheduleData']['tasks'] as Record<string, any>[]
+    const first = tasks[0]
+    if (first === undefined) throw new Error('premise: the startup template holds a task with a style')
+    const style = first['grs']['style'] as Record<string, unknown>
+    first['grs']['style'] = { ...style, stroke: { ...(style['stroke'] as object), widthPx: betaWidth(width) }, ...look }
     return JSON.stringify(json)
   }
 
   it('the GRS JSON read takes a width inside the range', () => {
     for (const width of [LOW, HIGH, null]) {
-      const read = documentFromJson(templateWith({ strokeWidthPx: width }))
+      const read = documentFromJson(templateWith(width))
       expect(read.ok, `width ${String(width)}`).toBe(true)
     }
   })
@@ -145,35 +160,58 @@ describe(`AT-104 -- ${CL_2_RANGE_AT_AT_104}`, () => {
   // Spec: IMPS-1306, IMPS-1307
   it('the GRS JSON read refuses a width outside the range (the schema the column definition makes)', () => {
     for (const width of [LOW - 1, HIGH + 1]) {
-      expect(documentFromJson(templateWith({ strokeWidthPx: width })).ok, `width ${width}`).toBe(false)
+      expect(documentFromJson(templateWith(width)).ok, `width ${width}`).toBe(false)
     }
   })
 
   it('an old lineWeight is never converted into a width (JDG-864: no old-format reading)', () => {
-    const read = documentFromJson(templateWith({ strokeWidthPx: null, lineWeight: 'thick' }))
+    const read = documentFromJson(templateWith(null, { lineWeight: 'thick' }))
     if (!read.ok) return
-    const visual = read.document.schedule.taskVisuals[0] as unknown as Record<string, unknown>
-    expect(visual['strokeWidthPx']).toBeNull()
+    const visual = (read.document.scheduleData.tasks ?? [])[0]?.grs.style as unknown as Record<string, unknown>
+    expect((visual['stroke'] as Record<string, unknown>)['widthPx']).toBe(ALPHA_NULL_WIDTH)
     expect('lineWeight' in visual).toBe(false)
   })
 })
 
+const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) {
+      out[key] = value
+      continue
+    }
+    const head = key.slice(0, dot)
+    out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  return out
+}
+
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
-  ({
+  nestedOf({
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 8 * SETTINGS_CONSTANTS.pxPerDayAt1x,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
     ...part,
   }) as unknown as DocumentSettings
 
 const withWidths = (schedule: Schedule, widths: Readonly<Record<number, number | null>>): Schedule =>
   ({
     ...schedule,
-    taskVisuals: schedule.taskVisuals.map((one) => {
-      const { lineWeight: _dropped, ...rest } = one as unknown as Record<string, unknown>
-      return { ...rest, strokeWidthPx: widths[one.taskUid] ?? null }
-    }),
+    tasks: (schedule.tasks ?? []).map((one) => ({
+      ...one,
+      grs: {
+        ...one.grs,
+        style: { ...one.grs.style, stroke: { ...strokeOfWidth(null), ...one.grs.style.stroke, widthPx: betaWidth(widths[one.uid] ?? null) } },
+      },
+    })),
   }) as unknown as Schedule
 
 interface Drawn {
@@ -259,20 +297,20 @@ const PLAN_AND_ACTUAL = sceneTaskOf({
   percentComplete: 100,
 })
 
-describe(`CL-2 / AT-104 -- ${AT_104_BOTH_OUTLINES}`, () => {
+describe(`CL-2 / AT-104 -- ${AT_104_WIDTH}`, () => {
   const settings = settingsOf()
   const ratio = displayRatioOf(settings)
 
   it(`outlineWidthOf: null draws S-39 times the drawn ratio (${CL_2_NULL_IS_S_39})`, () => {
-    expect(outlineWidthOf(null, drawnSettingsOf(settings))).toBeCloseTo(S_39 * ratio, 9)
+    expect(outlineWidthOf(strokeOfWidth(null), drawnSettingsOf(settings))).toBeCloseTo(S_39 * ratio, 9)
   })
 
   it.each([[1], [3], [10]])('outlineWidthOf: %s px draws that width times the drawn ratio (VG-5)', (width) => {
-    expect(outlineWidthOf(width, drawnSettingsOf(settings))).toBeCloseTo(width * ratio, 9)
+    expect(outlineWidthOf(strokeOfWidth(width), drawnSettingsOf(settings))).toBeCloseTo(width * ratio, 9)
   })
 
   it.each([[null], [1], [4], [10]])('width %s: the plan and the actual outline are both drawn at it', (width) => {
-    const schedule = withWidths(scheduleOf({ tasks: [PLAN_AND_ACTUAL], shapeKind: 'rectangle' }), { [TASK]: width })
+    const schedule = withWidths(scheduleOf({ tasks: [PLAN_AND_ACTUAL], taskShape: 'rectangle' }), { [TASK]: width })
     const { svg } = drawn(schedule, settings)
     const expected = (width ?? S_39) * ratio
     for (const part of ['plan', 'actual']) {
@@ -291,7 +329,7 @@ describe(`VG-5 -- ${VG_5_OUTER_EDGE}`, () => {
       sceneTaskOf({ uid: TASK, start: day(4), finish: day(12) }),
       sceneTaskOf({ uid: BELOW, start: day(4), finish: day(12) }),
     ]
-    const schedule = withWidths(scheduleOf({ tasks, shapeKind: 'rectangle' }), { [TASK]: width, [BELOW]: width })
+    const schedule = withWidths(scheduleOf({ tasks, taskShape: 'rectangle' }), { [TASK]: width, [BELOW]: width })
     const { layout } = drawn(schedule)
     const one = taskPlacement(layout, TASK)
     const two = taskPlacement(layout, BELOW)
@@ -313,10 +351,10 @@ describe(`BL-3 -- ${BL_3_KEEPS_S_39}`, () => {
   it('a task drawn at 6 px keeps its pre-change outline at S-39', () => {
     const settings = settingsOf({ [baselineKey]: true })
     const schedule = {
-      ...withWidths(scheduleOf({ tasks: [sceneTaskOf({ uid: TASK, start: day(4), finish: day(10) })], shapeKind: 'rectangle' }), {
+      ...withWidths(scheduleOf({ tasks: [sceneTaskOf({ uid: TASK, start: day(4), finish: day(10) })], taskShape: 'rectangle' }), {
         [TASK]: 6,
       }),
-      baselineTasks: [{ uid: TASK, name: null, start: day(6), finish: day(14), milestone: false }],
+      baselineTasks: [{ uid: TASK, start: day(6), finish: day(14), milestone: false }],
     } as unknown as Schedule
     const { svg } = drawn(schedule, settings)
     const ratio = displayRatioOf(settings)
@@ -335,8 +373,25 @@ describe(`BL-3 -- ${BL_3_KEEPS_S_39}`, () => {
 const BOX = 'h1'
 const TRANSPARENT = 'transparent'
 
-const boxDocument = (part: Record<string, unknown>): Document =>
-  documentOf({ tasks: [taskOf(TASK)], highlightBoxes: [highlightBoxOf(BOX, part)] })
+type AlphaBoxColors = {
+  readonly fillColor?: string | null | undefined
+  readonly strokeColor?: string | null | undefined
+  readonly strokeWidthPx?: number
+}
+const betaColorOf = (name: string | null | undefined) =>
+  name === null || name === undefined || name === TRANSPARENT ? THEME : { type: 'palette', name }
+const boxStyleOf = (alpha: AlphaBoxColors): Record<string, unknown> => ({
+  fill: { color: betaColorOf(alpha.fillColor), opacityPercent: alpha.fillColor === TRANSPARENT ? 0 : 50 },
+  ...(alpha.strokeColor === TRANSPARENT
+    ? {}
+    : { stroke: { color: betaColorOf(alpha.strokeColor), widthPx: alpha.strokeWidthPx ?? 1 } }),
+})
+const boxPartOf = (alpha: AlphaBoxColors): Record<string, unknown> => ({ style: boxStyleOf(alpha) })
+const NO_LINE = { clear: ['/style/stroke'] } as const
+const TRANSPARENT_FILL = { set: { style: { fill: { color: THEME, opacityPercent: 0 } } } } as const
+
+const boxDocument = (part: AlphaBoxColors): Document =>
+  documentOf({ tasks: [taskOf(TASK)], highlightBoxes: [highlightBoxOf(BOX, boxPartOf(part))] })
 
 const run = (document: Document, command: Record<string, unknown>): EditResult =>
   editDocument(document, command as unknown as DocumentCommand, LIMITS, 'row')
@@ -345,45 +400,45 @@ const isIv9 = (result: EditResult): boolean => !result.ok && result.refusals.som
 
 describe(`FR-019 -- ${FR_019_NO_LINE}`, () => {
   // Spec: IMPS-136
-  it('CM-55 places a transparent outline on a filled box', () => {
-    const result = run(boxDocument({ fillColor: 'red' }), { kind: 'setHighlightBoxStrokeColor', highlightBoxId: BOX, strokeColor: TRANSPARENT })
+  it('CM-110 places a transparent outline on a filled box', () => {
+    const result = run(boxDocument({ fillColor: 'red' }), { type: 'editHighlightBox', highlightBoxId: BOX, ...NO_LINE })
     expect(result.ok, JSON.stringify(result)).toBe(true)
-    if (result.ok) expect(result.document.schedule.highlightBoxes[0]?.strokeColor).toBe(TRANSPARENT)
+    if (result.ok) expect((result.document.scheduleData.highlightBoxes ?? [])[0]?.style.stroke).toBeUndefined()
   })
 
-  it('CM-55 places a transparent outline on a box whose fill is null (the theme color, not transparent)', () => {
-    expect(run(boxDocument({ fillColor: null }), { kind: 'setHighlightBoxStrokeColor', highlightBoxId: BOX, strokeColor: TRANSPARENT }).ok).toBe(true)
+  it('CM-110 places a transparent outline on a box whose fill is null (the theme color, not transparent)', () => {
+    expect(run(boxDocument({ fillColor: null }), { type: 'editHighlightBox', highlightBoxId: BOX, ...NO_LINE }).ok).toBe(true)
   })
 })
 
 describe(`FR-019 / IV-9 -- ${FR_019_NOT_BOTH}`, () => {
   // Spec: IMPS-123
-  it('CM-55: a transparent outline on a transparent fill is refused by IV-9', () => {
+  it('CM-110: a transparent outline on a transparent fill is refused by IV-9', () => {
     const result = run(boxDocument({ fillColor: TRANSPARENT }), {
-      kind: 'setHighlightBoxStrokeColor',
+      type: 'editHighlightBox',
       highlightBoxId: BOX,
-      strokeColor: TRANSPARENT,
+      ...NO_LINE,
     })
     expect(isIv9(result), JSON.stringify(result)).toBe(true)
   })
 
-  it('CM-78: a transparent fill under a transparent outline is refused by IV-9', () => {
+  it('CM-110: a transparent fill under a transparent outline is refused by IV-9', () => {
     const result = run(boxDocument({ strokeColor: TRANSPARENT, fillColor: 'red' }), {
-      kind: 'setHighlightBoxFillColor',
+      type: 'editHighlightBox',
       highlightBoxId: BOX,
-      fillColor: TRANSPARENT,
+      ...TRANSPARENT_FILL,
     })
     expect(isIv9(result), JSON.stringify(result)).toBe(true)
   })
 
   it('control: a transparent fill under a colored outline is accepted', () => {
-    expect(run(boxDocument({ strokeColor: 'red' }), { kind: 'setHighlightBoxFillColor', highlightBoxId: BOX, fillColor: TRANSPARENT }).ok).toBe(true)
+    expect(run(boxDocument({ strokeColor: 'red' }), { type: 'editHighlightBox', highlightBoxId: BOX, ...TRANSPARENT_FILL }).ok).toBe(true)
   })
 
   // Spec: IMPS-123
   it('IV-9 still refuses both transparent on a TaskVisual', () => {
-    const document = documentOf({ tasks: [taskOf(TASK)], visuals: [visualOf(TASK, { shapeKind: 'rectangle' })] })
-    const result = run(document, { kind: 'setTaskVisualColors', taskUid: TASK, fillColor: TRANSPARENT, strokeColor: TRANSPARENT })
+    const document = documentOf({ tasks: [taskOf(TASK)], visuals: [visualOf(TASK, { taskShape: 'rectangle' })] })
+    const result = run(document, { type: 'editTaskStyle', taskUid: TASK, clear: ['/fill', '/stroke'] })
     expect(result.ok).toBe(false)
   })
 })
@@ -393,26 +448,30 @@ describe(`FR-019 -- ${FR_019_PLACED_UNFILLED}`, () => {
     const s370 = /'([^']*)'/.exec(specTable('T-217').rows.find((one) => one.id === 'S-370')?.by['既定'] ?? '')?.[1]
     expect(s370).toBe(TRANSPARENT)
     const result = run(documentOf({ tasks: [taskOf(TASK)] }), {
-      kind: 'createHighlightBox',
+      type: 'createHighlightBox',
       highlightBoxId: 'h-new',
-      range: { start: '2026-04-06', finish: '2026-04-09', topTaskGroupId: 'g1', bottomTaskGroupId: 'g1' },
+      firstDay: '2026-04-06',
+      lastDay: '2026-04-09',
+      firstTaskGroupId: 'g1',
+      lastTaskGroupId: 'g1',
     })
     expect(result.ok, JSON.stringify(result)).toBe(true)
-    if (result.ok) expect(result.document.schedule.highlightBoxes.find((one) => one.id === 'h-new')?.fillColor).toBe(s370)
+    const stored = result.ok ? (result.document.scheduleData.highlightBoxes ?? []).find((one) => one.id === 'h-new')?.style.fill : undefined
+    if (result.ok) expect(stored).toEqual(boxStyleOf({ fillColor: s370 })['fill'])
   })
 })
 
 describe(`FR-019 -- ${FR_019_NULL_FILL}`, () => {
-  const hue = scheduleOf({ tasks: [] }).project.themeHue ?? 0
+  const hue = themeHueDegreesOf(settingsOf())
   const s155 = bare(specTable('T-236').rows.find((one) => one.id === 'S-155')?.by['明るいテーマ'] ?? '').replace('H', String(hue))
   const s371 = Number(/\d+/.exec(specTable('T-217').rows.find((one) => one.id === 'S-371')?.by['既定'] ?? '')?.[0])
 
-  const boxSvg = (part: Record<string, unknown>): string =>
+  const boxSvg = (part: AlphaBoxColors): string =>
     drawn(
       scheduleOf({
         tasks: [sceneTaskOf({ uid: TASK, start: day(4), finish: day(10) })],
-        shapeKind: 'rectangle',
-        highlightBoxes: [{ ...highlightBoxOf(BOX, part), startDate: day(3), endDate: day(12) }],
+        taskShape: 'rectangle',
+        highlightBoxes: [{ ...highlightBoxOf(BOX, boxPartOf(part)), firstDay: day(3).slice(0, 10), lastDay: day(12).slice(0, 10) }],
       }),
     ).svg
 
@@ -437,9 +496,12 @@ describe(`FR-019 -- ${FR_019_NULL_FILL}`, () => {
 
 describe(`HB-12 -- ${HB_12_SAME_BAND}`, () => {
   const geometryOf = (strokeColor: string | null) => {
+    const part = boxPartOf({ strokeColor: 'red', fillColor: 'red', strokeWidthPx: 3 })
+    const style = part['style'] as { readonly stroke: Record<string, unknown> }
+    const look = strokeColor === TRANSPARENT ? { style: { ...style, stroke: { ...style.stroke, opacityPercent: 0 } } } : part
     const schedule = scheduleOf({
       tasks: [],
-      highlightBoxes: [{ ...highlightBoxOf(BOX, { strokeColor, fillColor: 'red', strokeWidthPx: 3 }), startDate: day(3), endDate: day(12) }],
+      highlightBoxes: [{ ...highlightBoxOf(BOX, look), firstDay: day(3).slice(0, 10), lastDay: day(12).slice(0, 10) }],
     })
     return drawn(schedule).geometry
   }

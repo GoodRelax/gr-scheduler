@@ -23,7 +23,7 @@ import type {
   Tooltip,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptyScreenSession,
   type ScreenSession,
@@ -101,7 +101,7 @@ const LADDER_AS_PRINTED = [
 const QUIET: EscapeContext = {
   isTextEntryUnsettled: false,
   isSurfaceOpen: false,
-  gestureInFlight: false,
+  dragInProgress: false,
   isArmed: false,
   dualCursorMode: false,
 }
@@ -273,7 +273,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
       },
       {
         rung: 'gesture',
-        context: contextOf({ gestureInFlight: true, isTooltipStanding: true }),
+        context: contextOf({ dragInProgress: true, isTooltipStanding: true }),
       },
       {
         rung: 'armed',
@@ -312,7 +312,7 @@ const contextWithSelection = (
   part: Partial<InputContext> = {},
 ): InputContext =>
   ({
-    document: { schedule: { tasks: [], commentBoxes: [], highlightBoxes: [] } },
+    document: { scheduleData: { tasks: [], commentBoxes: [], highlightBoxes: [] } },
     layout: { rows: [], pxPerDay: 0 },
     geometry: { items: [] },
     regions: {},
@@ -428,7 +428,7 @@ const hitOn = (grab: string): Hit =>
 const releaseOn = (grab: string, clicks: number): TranslatedInput => {
   const at = pointerAt('down', clicks)
   const context = {
-    document: { schedule: { tasks: [], commentBoxes: [], highlightBoxes: [] } } as never,
+    document: { scheduleData: { tasks: [], commentBoxes: [], highlightBoxes: [] } } as never,
     layout: { rows: [], pxPerDay: 0 } as never,
     geometry: { items: [] } as never,
     regions: {} as never,

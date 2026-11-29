@@ -11,5 +11,9 @@ import type { Document } from '../../entity/document-model/document/document'
 // Why: only the bytes carry the stamp; the held document keeps the one it was opened with (HS-11).
 /** @purity pure */
 export function documentStampedAt(document: Document, savedAt: string | null): Document {
-  return { ...document, documentStamp: { ...document.documentStamp, fileSavedAt: savedAt } }
+  // Trap: a document with no stamp has no editor to stamp it with, so it is written as it is.
+  if (document.documentStamp === undefined) return document
+  const { fileSavedAt, ...unsaved } = document.documentStamp
+  void fileSavedAt
+  return { ...document, documentStamp: savedAt === null ? unsaved : { ...unsaved, fileSavedAt: savedAt } }
 }

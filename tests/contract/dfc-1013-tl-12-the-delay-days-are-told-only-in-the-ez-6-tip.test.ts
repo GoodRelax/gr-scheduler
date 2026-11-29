@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { ScreenView, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { diagnoseDelay, workingCalendarOf, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { diagnoseDelay, workingCalendarOf, type ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
@@ -72,7 +72,7 @@ const scheduleWith = (statusDate: string | null): Schedule => scheduleOf({ tasks
 
 // Spec: DX-10
 const diagnosedDaysOf = (schedule: Schedule, uid: number): number | undefined =>
-  diagnoseDelay({ schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === uid)?.days
+  diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === uid)?.days
 
 const sessionIn = (language: Language): ScreenSession => ({
   ...emptyScreenSession,
@@ -203,7 +203,7 @@ describe('DFC-1013 -- FR-047 (MUST NOT) the picture holds no days of delay', () 
     const document = {
       ...JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')),
     } as Record<string, unknown>
-    const withTasks = { ...document, schedule: { ...(document['schedule'] as object), ...schedule } }
+    const withTasks = { ...document, scheduleData: { ...(document['scheduleData'] as object), ...schedule } }
     frameLoop({ showSvg: (svg: string) => pictures.push(svg) } as never, withTasks as never, SCREEN, {
       surface: surface as never,
       language: 'ja',

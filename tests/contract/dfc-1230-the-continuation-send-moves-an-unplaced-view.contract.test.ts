@@ -61,7 +61,7 @@ const S_176 = rowCells('T-203', 'S-176')
 
 const EL_11_STAY = '続きマークを押して離したとき、印の先の端の予定の形が `Task Group Lanes` の横の範囲に入っていなければ、`GRS` は、倍率を変えずに、予定の形の横の中点が `Task Group Lanes` の横の中点に来るよう、表示位置を横に送ること（入っていれば横に送らない）。'
 const EL_12_SEND =
-  '続きマークを押して離したとき、印の先の端が `EL-1` の縦の範囲（端のタスクグループを描く場所）に入っていないか、`EL-10` で縦の倍率を変えたか、`EL-21` でタスクグループを展開したなら、`GRS` は、端のタスクグループが帯の下の残りの上端に来るよう、表示位置を縦に送ること（入っているときは縦に送らない）'
+  '続きマークを押して離したとき、印の先の端が `EL-1` の縦の範囲（端のタスクグループを描く場所）に入っていないか、`EL-10` で自動で出す深さを変えたか、`EL-21` でタスクグループを展開したなら、`GRS` は、端のタスクグループが帯の下の残りの上端に来るよう、表示位置を縦に送ること（入っているときは縦に送らない）'
 const EL_12_HOW = '`_assets/tbl-settings.md` の 表 T-203 の `S-78` を端のタスクグループに、`S-176` を 0 にする'
 const EL_16_MARK = '続きマークを押して離したとき、`GRS` は、印の先の端の `Task` と、押した印の依存線（`EL-13` が応えた線）に、送った先の印を付けること。'
 const PE_12_SEND = '続きマークを押して離したとき、`GRS` は、線を選ばず、選択を空にしたうえで `FR-009` の 表 T-303 の `EL-10` 〜 `EL-12` に従って印の先へ送り'
@@ -70,7 +70,7 @@ const OP_10_NOT_REDONE = '選んだ時点で「人がまだ場所を決めてい
 const OP_10_TEMPLATE_HAS_NO_PLACE = '同梱のテンプレートは誰も一度も開いたことがないので必ず表示位置を持たず'
 const OP_10_TEMPLATE_PLACE = 'そのときは、その文書が覆う最初の日と、タスクグループの木の先頭から描くこと（MUST）'
 const OP_10_FIRST_DAY = '「その文書が覆う最初の日」とは、その文書の `Task` が持つ `start` と `actualStart` のうち最も早い日のことである（MUST）'
-const S_77_NULL = '`null` は「人がまだ場所を決めていない」を表す'
+const S_77_NULL = "`type`（`S-631`）の `'automatic'` は「人がまだ場所を決めていない」を表す"
 
 const S_53 = numberIn(cellOf('T-201', 'S-53', '既定値'))
 const S_54 = numberIn(cellOf('T-201', 'S-54', '既定値'))
@@ -81,8 +81,9 @@ const commandKindOf = (commandRow: string): string => {
   if (named === '') throw new Error(`table T-108 row ${commandRow} names no command`)
   return named
 }
-const SET_ZOOM = commandKindOf('CM-65')
-const SET_SCROLL = commandKindOf('CM-66')
+const EDIT_SETTINGS = commandKindOf('CM-111')
+const SET_ZOOM: readonly string[] = ['dayWidthPx', 'verticalZoom']
+const SET_SCROLL: readonly string[] = ['scrollPosition']
 
 type Loose = Record<string, unknown>
 type Settings = Parameters<typeof layoutFromSchedule>[1]
@@ -131,34 +132,18 @@ const TEMPLATE_SETTINGS: Loose = { ...SETTINGS_DEFAULTS, ...TEMPLATE.documentSet
 
 const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
 
+const RECTANGLE_STYLE = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+}
+
 const taskOf = (uid: number, start: number, days: number, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
-  start: iso(start),
-  finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
+  start: `${iso(start)}T00:00:00`,
+  finish: `${iso(start + days)}T00:00:00`,
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
 // Why: Task 1 on the head task group starts the first day covered (OP-10); Task 2 lies below 60 task groups, inside across.
@@ -173,39 +158,26 @@ const HEAD_TASK_GROUP = 'a'
 const FAR_TASK_GROUP = 'z'
 const FIRST_DAY = iso(0)
 
+const { calendarUid: _calendarUid, statusDate: _statusDate, title: _title, ...TEMPLATE_PROJECT } = structuredClone(TEMPLATE.scheduleData.project) as Loose
+
 const SCHEDULE = {
-  project: { ...structuredClone(TEMPLATE.schedule.project), calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-  calendars: [],
-  resources: [],
-  assignments: [],
-  highlightBoxes: [],
-  commentBoxes: [],
-  tasks: TASKS.map(([task]) => task),
-  taskGroups: GROUPS.map((id, order) => ({
-    id,
-    parentId: null,
-    order,
-    minHeightPx: null,
-    name: id,
-    derivedFromTaskUid: null,
-    treeState: 'auto',
-    editPermission: null,
-    color: null,
+  scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+  project: TEMPLATE_PROJECT,
+  tasks: TASKS.map(([task, taskGroupId], siblingIndex) => ({
+    ...task,
+    siblingIndex,
+    grs: { style: structuredClone(RECTANGLE_STYLE), taskGroupId },
   })),
-  taskGroupMembers: TASKS.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-  taskVisuals: TASKS.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-  taskOrigins: [],
-  baselineTasks: [],
+  taskGroups: GROUPS.map((id, siblingIndex) => ({ id, name: id, siblingIndex, style: { color: { type: 'theme' } } })),
 } as unknown as Schedule
 
 const documentOf = (settings: Loose): Document =>
   ({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: SCHEDULE,
-    documentSettings: settings,
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
+    documentSettings: settings,
+    scheduleData: SCHEDULE,
   }) as unknown as Document
 
 const REGIONS: Regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, TEMPLATE_SETTINGS as unknown as Settings)
@@ -256,7 +228,17 @@ const sceneOf = (stored: Loose, drawn: Loose): Scene => {
 }
 
 // Spec: OP-10
-const TEMPLATE_PLACE: Loose = { scrollDate: FIRST_DAY, scrollDateFraction: 0, scrollTaskGroupId: HEAD_TASK_GROUP, scrollTaskGroupFraction: 0 }
+const TEMPLATE_PLACE: Loose = {
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: FIRST_DAY,
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: HEAD_TASK_GROUP,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+}
+
+const placeIn = (settings: Loose): Loose => (settings['scrollPosition'] ?? {}) as Loose
 
 // Why: the template stores nothing, yet its picture is drawn at OP-10's place.
 const unplaced = (): Scene => sceneOf(TEMPLATE_SETTINGS, { ...TEMPLATE_SETTINGS, ...TEMPLATE_PLACE })
@@ -307,19 +289,21 @@ const writesOf = (out: TranslatedInput): readonly Loose[] => {
   return (action.writes ?? []).flat()
 }
 
-const onlyOf = (writes: readonly Loose[], kind: string): Loose | undefined => {
-  const found = writes.filter((one) => one['kind'] === kind)
-  expect(found.length, `at most one ${kind} is written`).toBeLessThanOrEqual(1)
+const setOf = (write: Loose): Loose => (write['set'] ?? {}) as Loose
+
+const onlyOf = (writes: readonly Loose[], setKeys: readonly string[]): Loose | undefined => {
+  const found = writes.filter((one) => one['type'] === EDIT_SETTINGS && setKeys.some((key) => key in setOf(one)))
+  expect(found.length, `at most one ${EDIT_SETTINGS} of ${setKeys.join(' / ')} is written`).toBeLessThanOrEqual(1)
   return found[0]
 }
+
+// Why: the place a scroll write stores (CM-111 set.scrollPosition).
+const placeWritten = (write: Loose): Loose => placeIn(setOf(write))
 
 // Why: the stored settings after the writes land in the document.
 const storedAfter = (stored: Loose, writes: readonly Loose[]): Loose => {
   const next: Loose = { ...stored }
-  for (const write of writes) {
-    const { kind: _kind, ...fields } = write
-    Object.assign(next, fields)
-  }
+  for (const write of writes) Object.assign(next, setOf(write))
   return next
 }
 
@@ -340,14 +324,14 @@ describe('DFC-1230 -- the manuscript these cases are driven by', () => {
     ] as const) {
       expect(flat(cell), clause).toContain(flat(clause))
     }
-    expect(S_77).toContain('`scrollDate`')
-    expect(S_78).toContain('`scrollTaskGroupId`')
-    expect(S_176).toContain('`scrollTaskGroupFraction`')
+    expect(S_77).toContain('`scrollPosition.leftEdgeDay`')
+    expect(S_78).toContain('`scrollPosition.topEdgeTaskGroupId`')
+    expect(S_176).toContain('`scrollPosition.topEdgeTaskGroupOffsetPercent`')
   })
 
   it(`the startup template stores no place: ${OP_10_TEMPLATE_HAS_NO_PLACE}`, () => {
-    expect(TEMPLATE_SETTINGS['scrollDate'], OP_10_TEMPLATE_HAS_NO_PLACE).toBeNull()
-    expect(TEMPLATE_SETTINGS['scrollTaskGroupId'], OP_10_TEMPLATE_HAS_NO_PLACE).toBeNull()
+    expect(placeIn(TEMPLATE_SETTINGS)['leftEdgeDay'], OP_10_TEMPLATE_HAS_NO_PLACE).toBeUndefined()
+    expect(placeIn(TEMPLATE_SETTINGS)['topEdgeTaskGroupId'], OP_10_TEMPLATE_HAS_NO_PLACE).toBeUndefined()
   })
 })
 
@@ -375,25 +359,25 @@ describe(`(a) translator -- EL-12: ${EL_12_SEND}`, () => {
       expect(onlyOf(writes, SET_ZOOM), 'the far end is drawn, so EL-10 does not apply').toBeUndefined()
       const scroll = onlyOf(writes, SET_SCROLL)
       expect(scroll, EL_12_SEND).toBeDefined()
-      expect(scroll!['scrollTaskGroupId'], `${EL_12_HOW} (S-78)`).toBe(FAR_TASK_GROUP)
-      expect(scroll!['scrollTaskGroupFraction'], `${EL_12_HOW} (S-176)`).toBe(0)
+      expect(placeWritten(scroll!)['topEdgeTaskGroupId'], `${EL_12_HOW} (S-78)`).toBe(FAR_TASK_GROUP)
+      expect(placeWritten(scroll!)['topEdgeTaskGroupOffsetPercent'], `${EL_12_HOW} (S-176)`).toBe(0)
     })
 
     it(`${name}: the write names a whole place, not a null day -- ${OP_10_CHOICE}`, () => {
       const scroll = onlyOf(writesOf(stillClickOn(make()).out), SET_SCROLL)
       expect(scroll, EL_12_SEND).toBeDefined()
-      expect(scroll!['scrollDate'], `${OP_10_CHOICE} / ${S_77_NULL}`).not.toBeNull()
-      expect(scroll!['scrollDate'], OP_10_CHOICE).toBeDefined()
+      expect(placeWritten(scroll!)['leftEdgeDay'], `${OP_10_CHOICE} / ${S_77_NULL}`).not.toBeNull()
+      expect(placeWritten(scroll!)['leftEdgeDay'], OP_10_CHOICE).toBeDefined()
     })
 
     it(`${name}: the far end is inside across, so the view keeps the day it is drawn from (${EL_11_STAY})`, () => {
       const scene = make()
       const scroll = onlyOf(writesOf(stillClickOn(scene).out), SET_SCROLL)
       expect(scroll, 'premise: EL-12 sent the view down').toBeDefined()
-      expect(dayOf(scroll!['scrollDate']), `${EL_11_STAY}; drawn from ${OP_10_TEMPLATE_PLACE}`).toBe(
-        dayOf(scene.drawn['scrollDate']),
+      expect(dayOf(placeWritten(scroll!)['leftEdgeDay']), `${EL_11_STAY}; drawn from ${OP_10_TEMPLATE_PLACE}`).toBe(
+        dayOf(placeIn(scene.drawn)['leftEdgeDay']),
       )
-      expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(scene.drawn['scrollDateFraction'])
+      expect(placeWritten(scroll!)['leftEdgeDayOffsetPercent'], EL_11_STAY).toBe(placeIn(scene.drawn)['leftEdgeDayOffsetPercent'])
     })
   }
 })
@@ -408,7 +392,7 @@ describe(`(b) shell view place -- ${OP_10_CHOICE}`, () => {
     const drawnFirst = dateAtX(timeAxisOf(view.settings, REGIONS), REGIONS.taskGroupArea.x + margin)
     const drawnText = drawnFirst === null ? null : new Date(Date.UTC(drawnFirst.year, drawnFirst.month - 1, drawnFirst.day)).toISOString()
     expect(dayOf(drawnText), OP_10_FIRST_DAY).toBe(FIRST_DAY)
-    expect(view.settings.scrollTaskGroupId, OP_10_TEMPLATE_PLACE).toBe(HEAD_TASK_GROUP)
+    expect(placeIn(view.settings as unknown as Loose)['topEdgeTaskGroupId'], OP_10_TEMPLATE_PLACE).toBe(HEAD_TASK_GROUP)
   })
 
   for (const [name, make] of [
@@ -421,9 +405,9 @@ describe(`(b) shell view place -- ${OP_10_CHOICE}`, () => {
       shell.viewSettingsOnce(documentOf(scene.stored), scene.stored as unknown as DocumentSettings, REGIONS)
       const stored = storedAfter(scene.stored, writesOf(stillClickOn(scene).out))
       const view = shell.viewSettingsOnce(documentOf(stored), stored as unknown as DocumentSettings, REGIONS)
-      expect(view.settings.scrollTaskGroupId, `${OP_10_CHOICE}; ${EL_12_HOW} (S-78)`).toBe(FAR_TASK_GROUP)
-      expect(view.settings.scrollTaskGroupFraction, `${EL_12_HOW} (S-176)`).toBe(0)
-      expect(dayOf(view.settings.scrollDate), `${EL_11_STAY}`).toBe(dayOf(scene.drawn['scrollDate']))
+      expect(placeIn(view.settings as unknown as Loose)['topEdgeTaskGroupId'], `${OP_10_CHOICE}; ${EL_12_HOW} (S-78)`).toBe(FAR_TASK_GROUP)
+      expect(placeIn(view.settings as unknown as Loose)['topEdgeTaskGroupOffsetPercent'], `${EL_12_HOW} (S-176)`).toBe(0)
+      expect(dayOf(placeIn(view.settings as unknown as Loose)['leftEdgeDay']), `${EL_11_STAY}`).toBe(dayOf(placeIn(scene.drawn)['leftEdgeDay']))
     })
 
     it(`${name}: the next frame, with nothing pressed, keeps it (${OP_10_NOT_REDONE})`, () => {
@@ -433,7 +417,7 @@ describe(`(b) shell view place -- ${OP_10_CHOICE}`, () => {
       const stored = storedAfter(scene.stored, writesOf(stillClickOn(scene).out))
       shell.viewSettingsOnce(documentOf(stored), stored as unknown as DocumentSettings, REGIONS)
       const again = shell.viewSettingsOnce(documentOf(stored), stored as unknown as DocumentSettings, REGIONS)
-      expect(again.settings.scrollTaskGroupId, OP_10_NOT_REDONE).toBe(FAR_TASK_GROUP)
+      expect(placeIn(again.settings as unknown as Loose)['topEdgeTaskGroupId'], OP_10_NOT_REDONE).toBe(FAR_TASK_GROUP)
     })
   }
 })

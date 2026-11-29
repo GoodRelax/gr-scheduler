@@ -4,7 +4,7 @@
  "$comment": [
   "HAND-WRITTEN CONTRACT -- EDIT THIS FILE.",
   "Validates _source/erd.json, which is the single source of truth. It is not generated from anything and nothing is generated from it: it exists so that a manuscript missing a bound, a type or a language is refused instead of quietly producing a wrong artifact.",
-  "A column added or changed here obeys OKPN and OMPV (R2) and Null Trap (R3) of docs/development-rules/07-review-standards.md: one kind of value per name, one meaning per value, and an absent value is an omitted key, not null. The nullable field below predates the rule; check 90 holds the columns that still take null on its baseline."
+  "A column added or changed here obeys OKPN and OMPV (R2) and Null Trap (R3) of docs/development-rules/07-review-standards.md: one kind of value per name, one meaning per value, and an absent value is an omitted key, not null. CR-851 (the beta shape): a column says whether it is `required` and carries its value schema as plain JSON Schema (`schema`); the alpha fields `nullable` and `json` (a private type language) are gone."
  ],
  "title": "gr-scheduler data model source",
  "description": "The single source for the data-model figure and its explanation tables. A generator turns this into a StrictDoc markdown document; the prose that explains the tables lives in the specification body, never here.",
@@ -87,6 +87,7 @@
      "type": "object",
      "required": [
       "label",
+      "child",
       "multiplicity",
       "meaning"
      ],
@@ -95,8 +96,22 @@
       "label": {
        "$ref": "#/$defs/prose"
       },
+      "child": {
+       "type": "string",
+       "pattern": "^[A-Z][A-Za-z0-9]*$",
+       "description": "The entity (or type) each carry owner points at: Passthrough since CR-851, the value of grs.passthrough."
+      },
       "multiplicity": {
-       "type": "string"
+       "enum": [
+        "0..1 ─ 0..1",
+        "0..1 ─ 1",
+        "1 ─ 1",
+        "1 ─ 0..1",
+        "1 ─ 0..n",
+        "0..n ─ 1",
+        "0..n ─ 0..1",
+        "0..n ─ 0..n"
+       ]
       },
       "meaning": {
        "$ref": "#/$defs/prose"
@@ -113,7 +128,9 @@
       "none",
       "default_note",
       "type_detail_separator",
-      "key_separator"
+      "key_separator",
+      "omit_no",
+      "omit_yes"
      ],
      "additionalProperties": false,
      "properties": {
@@ -137,6 +154,14 @@
       },
       "key_separator": {
        "$ref": "#/$defs/prose"
+      },
+      "omit_no": {
+       "$ref": "#/$defs/prose",
+       "description": "The omission cell of table T-058 for a required column (CR-851)."
+      },
+      "omit_yes": {
+       "$ref": "#/$defs/prose",
+       "description": "The omission cell of table T-058 for a column that may be left out (CR-851)."
       }
      }
     }
@@ -145,7 +170,7 @@
  },
  "$defs": {
   "prose": {
-   "description": "PROSE the specification prints, held as a language dictionary. ⚠️ Adding English must be a fill-in, not a rewrite, so every printed sentence sits behind a language key from the start -- the manuscript itself belongs to no language. ⛔ NOT every Japanese string: \"type\" and \"nullable\" hold Japanese too and are NOT prose. They are a classification whose Japanese wording is a display decision, so wrapping them would burn 「可」 into the manuscript; the generator must print the classification per language instead. The same shape settings.json uses.",
+   "description": "PROSE the specification prints, held as a language dictionary. ⚠️ Adding English must be a fill-in, not a rewrite, so every printed sentence sits behind a language key from the start -- the manuscript itself belongs to no language. ⛔ NOT every Japanese string: \"type\" holds Japanese too and are NOT prose. They are a classification whose Japanese wording is a display decision, so wrapping them would burn 「可」 into the manuscript; the generator must print the classification per language instead. The same shape settings.json uses.",
    "type": "object",
    "required": [
     "ja"
@@ -157,9 +182,20 @@
      "minLength": 1
     },
     "en": {
-     "type": "string",
-     "minLength": 1,
-     "description": "Optional, and nothing reads it yet. It is allowed so that adding an edition is a FILL-IN and not a contract change: the entity \"description\" is the one place where English is already printed, so that one requires both."
+     "description": "Optional. English the GRS JSON schema prints. A list of strings is one text of several lines, joined with a line break (the root description). It is allowed elsewhere so that adding an edition is a FILL-IN and not a contract change.",
+     "oneOf": [
+      {
+       "type": "string",
+       "minLength": 1
+      },
+      {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
     }
    }
   },
@@ -295,8 +331,7 @@
     "name",
     "description",
     "export",
-    "carry",
-    "columns"
+    "carry"
    ],
    "additionalProperties": false,
    "properties": {
@@ -308,24 +343,26 @@
     "name": {
      "type": "string",
      "pattern": "^[A-Za-z][A-Za-z0-9]*$",
-     "description": "Identifier as it appears in the figure. Upper camel case for an entity, lower camel case for the two document stamps."
+     "description": "Identifier as it appears in the figure and as the $defs name of the generated schema. Upper camel case."
+    },
+    "kind": {
+     "enum": [
+      "entity",
+      "type"
+     ],
+     "description": "\"type\": a shared value type of the generated schema (Uid, Color, TaskStyle ...) rather than an entity of the data model. It is printed in table T-056 like an entity, needs no place in figure F-010, and is drawn in figure F-011 only when it has columns. Absent: an entity."
+    },
+    "root": {
+     "const": true,
+     "description": "The one entity that IS the document: its columns are the root keys, its schema's title is the schema's title and its description the schema's description. Not a $defs entry."
+    },
+    "inline": {
+     "const": true,
+     "description": "Not a $defs entry: the one column that names it with `object` holds its object in place (scheduleData)."
     },
     "description": {
-     "description": "What the entity is. ⚠️ A language dictionary: the Japanese specification prints \"ja\" in table T-056, and the GRS JSON schema -- which belongs to no language because machines and exchange partners read it -- prints \"en\".",
-     "type": "object",
-     "required": [
-      "ja",
-      "en"
-     ],
-     "additionalProperties": false,
-     "properties": {
-      "ja": {
-       "type": "string"
-      },
-      "en": {
-       "type": "string"
-      }
-     }
+     "description": "What the entity is. ⚠️ A language dictionary: the Japanese specification prints \"ja\" in table T-056, and the GRS JSON schema -- which belongs to no language because machines and exchange partners read it -- prints \"en\" as the description of the definition. No \"en\": the definition has no description.",
+     "$ref": "#/$defs/prose"
     },
     "export": {
      "type": "boolean",
@@ -346,11 +383,15 @@
     },
     "columns": {
      "type": "array",
-     "description": "ORDER IS LOAD BEARING: the column table numbers its rows across all entities in this order.",
+     "description": "ORDER IS LOAD BEARING: it is the property order of the generated schema (JDG-3423), and the column table numbers its rows across all entities in this order. Absent on a type that has no properties.",
      "minItems": 1,
      "items": {
       "$ref": "#/$defs/column"
      }
+    },
+    "schema": {
+     "type": "object",
+     "description": "The definition's own JSON Schema keywords besides properties, required and description: `type`, `additionalProperties`, the variant rules (`allOf` of if/then), or, for a type without columns, its whole value schema. Verbatim JSON Schema; `{{S-n}}` in a string is printed from that settings row and `enumFrom` names the table an enum is read from (see erd_json_to_schema.py)."
     }
    }
   },
@@ -360,12 +401,11 @@
     "seat",
     "name",
     "type",
-    "nullable",
+    "required",
     "key",
     "origin",
     "exchange",
-    "meaning",
-    "json"
+    "meaning"
    ],
    "additionalProperties": false,
    "properties": {
@@ -376,22 +416,17 @@
     },
     "name": {
      "type": "string",
-     "pattern": "^[a-z][A-Za-z0-9]*$",
-     "description": "Lower camel case."
+     "pattern": "^\\$?[a-z][A-Za-z0-9]*$",
+     "description": "Lower camel case, as the JSON spells the key ($schema is the one key with a leading dollar)."
     },
     "type": {
      "type": "string",
      "minLength": 1,
      "description": "Written for a reader, not for a compiler. A parenthetical part carries the range, the number of values or the unit: '整数（0〜359）'. The figure can only hold one word, so the generator moves the parenthetical next to the origin."
     },
-    "nullable": {
-     "type": "string",
-     "pattern": "^(可|否)(（.+）)?$",
-     "description": "Whether the column may be absent, and what absence means: '可（`null` = 根）'."
-    },
-    "json": {
-     "$ref": "#/$defs/jsonType",
-     "description": "The machine-readable form of \"type\" and \"nullable\". It carries what a JSON Schema generator needs and nothing else: the two prose fields stay the ones a reader reads. A range written in \"type\" appears here as min/max; a rule stated elsewhere in the specification does not."
+    "required": {
+     "type": "boolean",
+     "description": "Whether the key must be written. An optional key is OMITTED when it has no value: GRS JSON never writes null or [] (the beta shape). Printed in the 省略 cell of table T-058."
     },
     "key": {
      "enum": [
@@ -433,142 +468,46 @@
       }
      },
      "description": "Optional. The column's description in the generated GRS JSON schema, written for one who has only that schema and writes a document with it: a summary and the reason, never what the name and the structure already say, and no specification ID, which that reader cannot look up (Chapter 6.2). English only, because the schema belongs to no language. Not \"meaning\": that one is printed for a reader of the specification. Absent on most columns, on purpose -- a column whose name and type say enough gets no description."
-    }
-   }
-  },
-  "jsonType": {
-   "type": "object",
-   "required": [
-    "kind",
-    "null"
-   ],
-   "additionalProperties": false,
-   "description": "A column type a generator can read. \"enum\" carries \"values\" once the specification has decided the spellings, and \"valuesUndecided\" until it has -- a generator must not invent members, so an undecided enum widens to a plain string and gets reported.",
-   "properties": {
-    "kind": {
-     "enum": [
-      "integer",
-      "number",
-      "string",
-      "boolean",
-      "enum",
-      "map",
-      "array",
-      "object",
-      "color"
-     ],
-     "description": "\"color\" is a color an author chose (table T-017b of 01-04): a name of table T-294 (settings.json), or a custom color spelled <light>/<dark>, each #rrggbb or empty and never both empty. The spellings are read from table T-294 by the generator, so they are not repeated here."
     },
-    "min": {
-     "type": "integer"
+    "schema": {
+     "type": "object",
+     "description": "The value schema of the key, as plain JSON Schema without its description (that is schemaNote). For a key with `columns` it holds the object's own keywords (type, additionalProperties, variant rules), or the array's keywords with the item object's own keywords under items."
     },
-    "max": {
-     "type": "integer"
-    },
-    "maxLength": {
-     "type": "integer",
-     "minimum": 1
-    },
-    "format": {
-     "enum": [
-      "uuid",
-      "iso8601Seconds"
-     ],
-     "description": "A spelling the specification pins by itself. A date taken from the exchange partner keeps the format it arrived in (EX-4), so it carries no format here."
-    },
-    "isDate": {
-     "const": true,
-     "description": "This column is one table T-058 gives a date or a datetime type. ⚠️ NOT a format: EX-4 keeps whatever spelling the value arrived in, and this says nothing about that. It exists because IV-14 reaches these columns as a set without naming them, so without a marker the roster gets copied by hand and goes stale (F-3)."
-    },
-    "isTime": {
-     "const": true,
-     "description": "This column is one table T-058 gives a time-of-day type (xsd:time, Project.defaultStartTime / defaultFinishTime). The schema generator points it at one definition whose pattern is the lexical form of xsd:time, and unlike a date's pattern the reading path enforces it: the column sits on the one Project, so no row can be dropped instead (Chapter 6.1)."
-    },
-    "values": {
+    "columns": {
      "type": "array",
      "minItems": 1,
-     "uniqueItems": true,
      "items": {
-      "type": "string"
-     }
+      "$ref": "#/$defs/column"
+     },
+     "description": "The keys of a nested object (grs, style, lastMspdiImport ...) or of the objects of an array, in order. Each is a column with a seat of its own, printed in table T-058 with a dotted name."
     },
-    "valuesUndecided": {
+    "settings": {
      "const": true,
-     "description": "The specification names the number of members but not their spellings."
+     "description": "The value is the documentSettings object settings.json describes (its documentSettings section). Only the root column documentSettings says this."
     },
-    "valuesFrom": {
-     "const": "T-376",
-     "description": "CR-751, CR-755: the enum's members are the keys of the rows of this table of 01-04 (the time zone keys of T-376), read by the generator that already reads the table, so they are not copied here. Never together with \"values\"."
-    },
-    "valuesOnly": {
-     "const": "standard",
-     "description": "CR-755: only the keys of the rows whose kind is standard time (FR-156: the base time zone may not be a daylight-time row). Only together with \"valuesFrom\"."
-    },
-    "maxItemsFrom": {
+    "object": {
      "type": "string",
-     "pattern": "^S-[0-9]+[a-z]?$",
-     "description": "CR-751: an array column's longest length is this settings row's machine value (settings.json). The schema prints it as maxItems, a promise to the writer; the reading path judges the length by an invariant instead."
-    },
-    "default": {
-     "type": [
-      "string",
-      "integer",
-      "number",
-      "boolean"
-     ],
-     "description": "The value the specification uses when the column is absent. ⛔ Only where the specification HAS decided one -- a generator must not invent a default, and a column without this key has none. ⚠️ It is a machine value and belongs to no language, which is why it sits here rather than in the prose of \"meaning\": the number or spelling is the same in every edition, and holding it twice would let the two disagree. An enum default must be one of \"values\"; erd_json_to_md.py checks that, because a schema cannot say it."
-    },
-    "defaultFrom": {
-     "type": "string",
-     "pattern": "^S-[0-9]+[a-z]?$",
-     "description": "The settings row (settings.json) whose machine default is this column's default, for a column whose value is decided there and not here. The generator reads the row, so the number is held once. Never together with \"default\"."
-    },
-    "of": {
-     "$ref": "#/$defs/jsonTypeElement"
-    },
-    "fields": {
-     "type": "object",
-     "minProperties": 1,
-     "additionalProperties": {
-      "$ref": "#/$defs/jsonTypeElement"
-     }
-    },
-    "transparent": {
-     "const": false,
-     "description": "Only with kind \"color\": this column may not hold the transparent name (FR-019 forbids it for a highlight box). Absent means it may."
-    },
-    "band": {
-     "const": true,
-     "description": "Only with kind \"color\": this column is drawn as a task group band (CV-6 of table T-017b), so it takes only the names of table T-294 whose task-group-band cells are not a dash. Black (S-315) holds a dash there, and CV-9 leaves it off the task group color field. The generators read the dash from table T-294, so the refused names are not repeated here. Absent means the column takes every name."
-    },
-    "null": {
-     "type": "boolean",
-     "description": "Must agree with the \"nullable\" prose: 可 is true, 否 is false."
+     "pattern": "^[A-Z][A-Za-z0-9]*$",
+     "description": "The value is the object of this inline entity, held in place."
     }
-   }
-  },
-  "jsonTypeElement": {
-   "type": "object",
-   "required": [
-    "kind"
-   ],
-   "additionalProperties": false,
-   "description": "The element type of a map, an array or an object field. It has no \"null\" of its own: only a column can be null.",
-   "properties": {
-    "kind": {
-     "enum": [
-      "integer",
-      "number",
-      "string",
-      "boolean",
-      "ref"
+   },
+   "oneOf": [
+    {
+     "required": [
+      "schema"
      ]
     },
-    "entity": {
-     "type": "string",
-     "description": "Required when kind is \"ref\": the entity this element repeats."
+    {
+     "required": [
+      "settings"
+     ]
+    },
+    {
+     "required": [
+      "object"
+     ]
     }
-   }
+   ]
   },
   "relation": {
    "type": "object",
@@ -620,15 +559,15 @@
       "string",
       "null"
      ],
-     "pattern": "^[A-Za-z][A-Za-z0-9]*$",
-     "description": "The column on `parent` that holds the reference, or null when the relation holds no column at all -- nesting, or a correspondence that is not a reference. IV-2 of table T-220 walks this. When null, `noReference` says why."
+     "pattern": "^[A-Za-z][A-Za-z0-9.]*$",
+     "description": "The column on `parent` that holds the reference, or null when the relation holds no column at all -- nesting, or a correspondence that is not a reference. IV-2 of table T-220 walks this. When null, `noReference` says why. A nested column is named by its dotted path (grs.taskGroupId)."
     },
     "toColumn": {
      "type": [
       "string",
       "null"
      ],
-     "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+     "pattern": "^[A-Za-z][A-Za-z0-9.]*$",
      "description": "The column on `child` the reference lands on -- its primary key. Null exactly when `fromColumn` is null."
     },
     "noReference": {
@@ -759,7 +698,7 @@
     "entity": {
      "type": "string",
      "pattern": "^[A-Za-z][A-Za-z0-9]*$",
-     "description": "This whole box IS one entity; its rows are that entity's columns, in order."
+     "description": "This box stands for one entity. Without `rows` or `entity_rows` its rows are that entity's columns, in order, with `labels`; with `entity_rows` it only says which entity it stands for (scheduleData)."
     },
     "labels": {
      "type": "array",

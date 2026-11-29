@@ -38,10 +38,10 @@ const EXPORT_CHOOSER = `[data-role="${bare(rowOf(specTable('T-103'), 'U-54').cel
 const PALETTE_COMMANDS = `[data-role="${bare(rowOf(specTable('T-103'), 'U-26').cells[0] ?? '')}"]`
 const OPEN_EXPORT_CHOOSER = rowOf(specTable('T-109'), 'IC-2').id
 
-const SPAN_28 = { fitSpanStart: '2026-03-02T00:00:00', fitSpanFinish: '2026-03-29T00:00:00' }
-const SPAN_14 = { fitSpanStart: '2026-03-02T00:00:00', fitSpanFinish: '2026-03-15T00:00:00' }
-// Why: CM-90 fixes the span; it reaches the picture only while fixed (FX-2).
-const FIX = { kind: 'setFitSpanFixed', isFitSpanFixed: true, shownStart: null, shownFinish: null }
+const SPAN_28 = { type: 'fixed', firstDay: '2026-03-02', lastDay: '2026-03-29' }
+const SPAN_14 = { type: 'fixed', firstDay: '2026-03-02', lastDay: '2026-03-15' }
+// Why: a fixed fitDayRange is the span; it reaches the picture only while fixed (FX-2).
+const fixedSpan = (span: typeof SPAN_28): unknown => ({ type: 'editDocumentSettings', set: { fitDayRange: span } })
 
 let browser: Browser | null = null
 
@@ -65,7 +65,7 @@ async function stageWith(rows: number, settings: Readonly<Record<string, unknown
 /** @purity semi-pure-mutable */
 async function pictureOf(page: Page): Promise<string> {
   const answer = await exportSvgOf(page)
-  expect(answer.ok, 'AM-13 answers a picture').toBe(true)
+  expect(answer.isAccepted, 'AM-13 answers a picture').toBe(true)
   return String(answer.value)
 }
 
@@ -134,7 +134,7 @@ test.describe('FR-025 the export span picture on the shipped build', () => {
     try {
       const without = await pictureOf(opened.page)
       expect(textYOf(without, 'Row 80'), 'premise: with no span, a task group below the screen is not in the picture (IX-4)').toBeNull()
-      await applyCommandsOf(opened.page, [{ kind: 'setFitSpan', ...SPAN_28 }, FIX])
+      await applyCommandsOf(opened.page, [fixedSpan(SPAN_28)])
       await settle(opened.page)
       const withSpan = await pictureOf(opened.page)
       const missing = Array.from({ length: 80 }, (_one, index) => `Row ${String(index + 1).padStart(2, '0')}`).filter(
@@ -149,13 +149,13 @@ test.describe('FR-025 the export span picture on the shipped build', () => {
   })
 
   test(`IX-14 (MUST): ${IX_14_ZOOM_ONE.slice(-40)} -- the screen zoomed to 2 leaves the picture's task group pitch at the zoom-1 pitch`, async () => {
-    const opened = await stageWith(30, { ...SPAN_28, isFitSpanFixed: true })
+    const opened = await stageWith(30, { fitDayRange: SPAN_28 })
     try {
       const pitchAtOne = await screenTaskGroupPitch(opened.page)
       const first = await pictureOf(opened.page)
       const pictured = (textYOf(first, 'Row 02') ?? NaN) - (textYOf(first, 'Row 01') ?? NaN)
       expect(pictured).toBeCloseTo(pitchAtOne, 1)
-      await applyCommandsOf(opened.page, [{ kind: 'setZoom', zoomX: 1, zoomY: 2 }])
+      await applyCommandsOf(opened.page, [{ type: 'editDocumentSettings', set: { dayWidthPx: 3.75, verticalZoom: { ratio: 2 } } }])
       await settle(opened.page)
       const pitchAtTwo = await screenTaskGroupPitch(opened.page)
       expect(pitchAtTwo, 'premise: the screen task groups grew with the zoom').toBeGreaterThan(pitchAtOne * 1.5)
@@ -168,7 +168,7 @@ test.describe('FR-025 the export span picture on the shipped build', () => {
   })
 
   test(`IX-12 (MUST): ${IX_12.slice(-40)} -- the day width is the Task Group Lanes over the span's days, whatever the window`, async () => {
-    const opened = await stageWith(12, { ...SPAN_28, isFitSpanFixed: true })
+    const opened = await stageWith(12, { fitDayRange: SPAN_28 })
     try {
       const at28 = await pictureOf(opened.page)
       const bar28 = planOf(at28, 1)
@@ -178,7 +178,7 @@ test.describe('FR-025 the export span picture on the shipped build', () => {
       await opened.page.setViewportSize({ width: 1280, height: 720 })
       await settle(opened.page)
       expect(sameness(await pictureOf(opened.page)), 'IX-12: the window size does not move the picture').toBe(sameness(at28))
-      await applyCommandsOf(opened.page, [{ kind: 'setFitSpan', ...SPAN_14 }, FIX])
+      await applyCommandsOf(opened.page, [fixedSpan(SPAN_14)])
       await settle(opened.page)
       const at14 = await pictureOf(opened.page)
       const bar14 = planOf(at14, 1)
@@ -191,14 +191,14 @@ test.describe('FR-025 the export span picture on the shipped build', () => {
   })
 
   test(`IX-15 (MUST NOT): ${IX_15_NO_FIT.slice(-40)} -- more task groups grow the height, never shrink the task groups, days or type`, async () => {
-    const few = await stageWith(20, { ...SPAN_28, isFitSpanFixed: true })
+    const few = await stageWith(20, { fitDayRange: SPAN_28 })
     let fewPicture = ''
     try {
       fewPicture = await pictureOf(few.page)
     } finally {
       await few.close()
     }
-    const many = await stageWith(80, { ...SPAN_28, isFitSpanFixed: true })
+    const many = await stageWith(80, { fitDayRange: SPAN_28 })
     try {
       const manyPicture = await pictureOf(many.page)
       expect(heightOf(manyPicture), 'premise: the 80-row picture is taller').toBeGreaterThan(heightOf(fewPicture))
@@ -212,17 +212,17 @@ test.describe('FR-025 the export span picture on the shipped build', () => {
       await many.close()
     }
     const taskGroupsPastTheCap = Math.ceil(S_217 / 10)
-    const tall = await stageWith(taskGroupsPastTheCap, { ...SPAN_28, isFitSpanFixed: true })
+    const tall = await stageWith(taskGroupsPastTheCap, { fitDayRange: SPAN_28 })
     try {
       const answer = await exportSvgOf(tall.page)
-      expect(answer.ok, `IX-5: ${taskGroupsPastTheCap} task groups do not fit under S-217 (${S_217}px), and are refused rather than squeezed`).toBe(false)
+      expect(answer.isAccepted, `IX-5: ${taskGroupsPastTheCap} task groups do not fit under S-217 (${S_217}px), and are refused rather than squeezed`).toBe(false)
     } finally {
       await tall.close()
     }
   })
 
   test(`IX-16 (MUST): ${IX_16.slice(-30)} -- the span picture draws what EP-1 / EP-3 / EP-5 draw and leaves EP-11 out`, async () => {
-    const opened = await stageWith(12, { ...SPAN_28, isFitSpanFixed: true })
+    const opened = await stageWith(12, { fitDayRange: SPAN_28 })
     try {
       const paletteWords = await opened.page.evaluate((selector: string) => {
         const found = document.querySelector(selector)
@@ -261,7 +261,7 @@ test.describe('FR-096 the Save As Dialog on the shipped build', () => {
   }
 
   test(`SCN-45 FR-096 (MUST): ${FR_096_SPAN.slice(-40)} -- the span line reads 2026/03/02 - 2026/03/29 and is gone with the span @UC-017.OK`, async () => {
-    const opened = await stageWith(4, { ...SPAN_28, isFitSpanFixed: true })
+    const opened = await stageWith(4, { fitDayRange: SPAN_28 })
     try {
       expect(await pressEntrance(opened.page, OPEN_EXPORT_CHOOSER), 'IC-2 opens the Save As Dialog').toBe(true)
       const shown = await chooserOf(opened.page)
@@ -269,7 +269,7 @@ test.describe('FR-096 the Save As Dialog on the shipped build', () => {
       expect(said, 'FX-8: the year, the month and the day, zero-filled').toContain(shown.line)
       await opened.page.keyboard.press('Escape')
       await settle(opened.page)
-      await applyCommandsOf(opened.page, [{ kind: 'clearFitSpan' }])
+      await applyCommandsOf(opened.page, [{ type: 'editDocumentSettings', set: { fitDayRange: { type: 'automatic' } } }])
       await settle(opened.page)
       expect(await pressEntrance(opened.page, OPEN_EXPORT_CHOOSER)).toBe(true)
       expect((await chooserOf(opened.page)).line, 'no span, no line').toBeNull()

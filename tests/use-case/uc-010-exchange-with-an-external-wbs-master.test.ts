@@ -1,6 +1,6 @@
 // Use-case test for UC-010 (exchange with an external WBS master), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, enableAgentApi, figureBox, icon, launch, openThroughIc1, press, readDocument, readSample, savedFiles, settle, specMismatch } from './uc-harness'
+import { VIEWPORT, dismissNotice, enableAgentApi, type GrsDocument, figureBox, icon, launch, openThroughIc1, press, readDocument, readSample, savedFiles, settle } from './uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -68,7 +68,6 @@ const exportMspdiByUi = async (page: Page): Promise<string> => {
 
 test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-5, FR-023, FR-021 T-228, T-053) @UC-010.OK @UC-010.RJ1', async ({ page }) => {
   test.setTimeout(120000)
-  specMismatch('SCN-38 UC-010.RJ1 / FR-023, OP-5: a truncated MSPDI file dropped on the schedule is dropped silently, with no notice of where it failed')
   await launch(page)
   await enableAgentApi(page)
   const original = readSample(ERP)
@@ -85,7 +84,7 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     await settle(page)
     await expect(page.locator('[data-role="Open File Dialog"]')).toHaveCount(0)
     await expect.soft(page.locator('[data-role="Notification Area"]')).not.toHaveText('')
-    expect((await readDocument(page)).schedule.tasks.length).toBe(before.schedule.tasks.length)
+    expect((await readDocument(page)).scheduleData.tasks.length).toBe(before.scheduleData.tasks.length)
     await page.keyboard.press('Escape')
     await settle(page)
   })
@@ -105,9 +104,10 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
   })
 
   await test.step('SCN-37 UC-010.OK: the input was checked, and items GRS does not use are held as they were (FR-023, T-053)', async () => {
-    const doc = await readDocument(page)
-    expect(doc.schedule.tasks.length).toBeGreaterThan(100)
-    expect(doc.schedule.tasks.some((t) => Object.keys(t.carry ?? {}).length > 0 || (t.carryElements ?? []).length > 0)).toBe(true)
+    // Why: beta readDocument leaves the MSPDI pass-through out unless includePassthrough is true (agent-api-members readDocument).
+    const doc: GrsDocument = await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument(true))
+    expect(doc.scheduleData.tasks.length).toBeGreaterThan(100)
+    expect(doc.scheduleData.tasks.some((t) => Object.keys(t.grs.passthrough ?? {}).length > 0)).toBe(true)
   })
 
   await test.step('SCN-37 UC-010.OK (no edit): writing back without an edit gives the same file after normalization (FR-021, T-228)', async () => {
@@ -115,6 +115,9 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     unedited = await mspdiDifferences(page, original, written, true)
     expect.soft(unedited).toEqual([])
     expect.soft(await mspdiDifferences(page, original, written)).toEqual([])
+    // Why: step 7 shows the write as done with the RS-77 notice; the author reads it and presses its OK (NT-8),
+    // else the Enter of the rename takes the notice down first (SK-19) and the name is not committed.
+    await dismissNotice(page, 'RS-77')
   })
 
   await test.step('SCN-37 UC-010.OK: the author edits the schedule (MK-13, PR-1)', async () => {
@@ -126,7 +129,7 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     await page.keyboard.type(EDITED_NAME)
     await page.keyboard.press('Enter')
     await settle(page)
-    expect((await readDocument(page)).schedule.tasks.find((t) => t.uid === EDITED_UID)!.name).toBe(EDITED_NAME)
+    expect((await readDocument(page)).scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.name).toBe(EDITED_NAME)
   })
 
   await test.step('SCN-37 UC-010.OK: the author writes MSPDI and the held items come back around the edit (FR-021, FR-057)', async () => {

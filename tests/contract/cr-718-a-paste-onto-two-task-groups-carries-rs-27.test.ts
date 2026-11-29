@@ -53,7 +53,7 @@ function threeTaskGroups(): Record<string, any> {
     { id: 'task-group-2', parentId: null },
     { id: 'task-group-3', parentId: null },
   ])
-  document.schedule.tasks = [1, 2, 3].map((uid) => taskOf(uid, { name: `T${uid}` }))
+  document.scheduleData.tasks = [1, 2, 3].map((uid) => taskOf(uid, { name: `T${uid}`, grs: { taskGroupId: `task-group-${uid}` } }))
   return document
 }
 
@@ -132,9 +132,9 @@ describe('FR-033 -- a paste while two task groups are chosen is refused, carries
 describe('controls -- one task group chosen, the paste goes through and raises no RS-27', () => {
   it(`${SAME_TASK_GROUP} -- one chosen task group`, () => {
     const bench = copiedThenTaskGroupsChosen(['task-group-2'])
-    const before = (bench.loop.document() as any).schedule.tasks.length
+    const before = (bench.loop.document() as any).scheduleData.tasks.length
     bench.send(PASTE)
-    expect((bench.loop.document() as any).schedule.tasks.length, 'one copy was made').toBe(before + 1)
+    expect((bench.loop.document() as any).scheduleData.tasks.length, 'one copy was made').toBe(before + 1)
     expect(seen.raised).not.toContain('RS-27')
     expect(bench.notices()).toEqual([])
   })

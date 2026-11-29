@@ -2,7 +2,7 @@
  "$schema": "../../development-rules/manuscript-schemas/state-machines.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
-  "The unsaved screen and session values as state machines (ADR-002 of Chapter 5.6), plus the task group tree (TaskGroup.treeState), the one saved value this file holds (SD-5 of table T-250). The keys are the state transition table keys of the NDD review standard, appendix A.6 'List of JSON Keys': `stateMachines[]`, one machine per orthogonal concern, each with `name`, `states` (state names, without `initial`), `transitions[]` and `unhandled[]`. Every key the project adds starts with `x`: per region (`xRegions[]`) the events it receives (defined once), the values its root carries and its guards; at the top `xGuardLanguage` and `xPriorities`; per machine its region (`xRegion`) and the facts of each state (`xStates`: the values it carries, its evidence, and an `entry` and an `exit` effect, run as UML runs them: exit, the transition's effect, entry; a transition to itself runs neither); per transition `xEffectArgument`, `xEvidence` and `xNote`. Inside the value of a project key the keys carry no `x`. What the manuscript holds and does not hold is table T-250 of docs/spec/05-07-design.md; the form of the machine is table T-249. state_machine_source.py is the one reader: it checks the shape the standard asks for and hands every generator the same region view.",
+  "The unsaved screen and session values as state machines (ADR-002 of Chapter 5.6), plus the task group tree (TaskGroup.showMode, the alpha TaskGroup.treeState), the one saved value this file holds (SD-5 of table T-250). The keys are the state transition table keys of the NDD review standard, appendix A.6 'List of JSON Keys': `stateMachines[]`, one machine per orthogonal concern, each with `name`, `states` (state names, without `initial`), `transitions[]` and `unhandled[]`. Every key the project adds starts with `x`: per region (`xRegions[]`) the events it receives (defined once), the values its root carries and its guards; at the top `xGuardLanguage` and `xPriorities`; per machine its region (`xRegion`) and the facts of each state (`xStates`: the values it carries, its evidence, and an `entry` and an `exit` effect, run as UML runs them: exit, the transition's effect, entry; a transition to itself runs neither); per transition `xEffectArgument`, `xEvidence` and `xNote`. Inside the value of a project key the keys carry no `x`. What the manuscript holds and does not hold is table T-250 of docs/spec/05-07-design.md; the form of the machine is table T-249. state_machine_source.py is the one reader: it checks the shape the standard asks for and hands every generator the same region view.",
   "NAMES, NOT NUMBERS (JDG-286, R4.4 of docs/development-rules/07-review-standards.md). A machine -- the definition -- is a noun phrase of what it tracks plus `StateMachine`, unique across every region (armModeStateMachine); the code holds its CURRENT state in a field and type named the same noun phrase plus `State` (armModeState, ArmModeState). A state reads 'the machine is now <state>': a past participle or adjective (taskShapeArmed, hidden, idle) or a present participle with its object (delivering, placingCursorA), never a bare noun; its id is machine.state (paletteDisplayStateMachine.shown.expanded). An event is subject plus past tense, defined once per region, id region/key (screen/armEntryPressed). A transition is named by its machine, source state and trigger.",
   "A TRANSITION IS {source, target, trigger, guard?, effect?, xEffectArgument?, xEvidence, xNote?}; two or more with the same source and trigger are told apart by their guards. A transition from `initial` is the initial transition (source and target only): its target is the initial state at its level. A composite every transition enters by naming a child (armModeStateMachine.armed) has no initial child. The parent of a state is its name without the last word. EVERY PAIR OF A LEAF STATE AND AN EVENT THE MACHINE NAMES IS ANSWERED ONCE: by a transition from the leaf or from one of its composites (a transition on a composite answers for every state below it), or by an `unhandled[]` entry {source, trigger, handling} whose `handling` is `ignore` (the machine does not change and keeps the same reference, SD-3) or `error` (the pair must not occur). `target` equal to `source` is a transition to itself. A guard term is the name of a guard in the region's `guards` -- {name, condition, evidence, note?}, defined once per region, every one named by some transition or root cell -- or {in: <state id>} of ANOTHER machine of the region. `target` may be {name}: a value the event carries, standing for any top-level kind of the machine but its initial one; parent.{name} stands for any kind of that composite state but its initial one.",
   "Generated FROM this file: _assets/tbl-state-machines.md (state_machines_json_to_md.py) -- per region the event definitions, the root's values and, per machine, its state diagram, its state transition table and its states; and, in the generated region of the unit each region names (`unit`; tools/generate_state_machine_types.py), the discriminated unions, the initial values, the guard names and, compiled from each guard's condition, one judgment per guard (SD-3; the unit writes by hand only the named functions of `xGuardLanguage` a condition calls, under the same names). The transition-table constant is printed only where code reads it -- the unit itself or another file (JDG-139; the generator's TRANSITIONS_READ) -- today task-group-folding.ts alone (TREE_STATE_TRANSITIONS, table T-328); CR-573 removed the tests that were the only readers of the others. A region that holds documentData (SD-5) gets only its events, its guard names and judgments and, where it is read, its transition-table constant; each of its judgments takes one input -- the task group the cell decides (null in a root cell), the values the event carries and the named functions -- so the transition function looks a cell's guard up by name; and its state keys must be the enum values of the erd.json column it names, in the same order.",
@@ -138,7 +138,7 @@
      "RO-1"
     ],
     "note": {
-     "ja": "1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosticsReport` ・ `resourceList`"
+     "ja": "1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList`"
     }
    },
    {
@@ -518,19 +518,6 @@
     ]
    },
    {
-    "name": "childTaskGroups",
-    "parameters": [
-     "taskGroupId"
-    ],
-    "meaning": {
-     "ja": "親（`parentId`）がその `id` のタスクグループである、直下の子のタスクグループの並び"
-    },
-    "evidence": [
-     "HR-7",
-     "TD-6"
-    ]
-   },
-   {
     "name": "noticeDisplay",
     "parameters": [
      "reason"
@@ -554,18 +541,6 @@
     "evidence": [
      "NT-8",
      "NT-2"
-    ]
-   },
-   {
-    "name": "setting",
-    "parameters": [
-     "row"
-    ],
-    "meaning": {
-     "ja": "設定の行（`_assets/tbl-settings.md` の `S-` 行）の、いま文書が持つ値"
-    },
-    "evidence": [
-     "S-418"
     ]
    },
    {
@@ -3834,7 +3809,7 @@
     "ja": "タスクグループの木"
    },
    "unit": "src/use-case/edit-document/task-group-folding.ts",
-   "typeStem": "TreeState",
+   "typeStem": "ShowMode",
    "holds": "documentData",
    "column": "AT-153",
    "table": {
@@ -3852,163 +3827,87 @@
    "root": {
     "carries": [],
     "evidence": [
-     "AT-153",
-     "S-418"
+     "AT-153"
     ],
-    "transitions": {
-     "everyTaskGroupFoldPressed": {
-      "effect": "writeLevelZeroCollapsed",
-      "evidence": [
-       "HR-2",
-       "HF-12",
-       "S-418"
-      ],
-      "note": {
-       "ja": "段 0 を折りたたむ（`S-418` を `'collapsed'` に）。タスクグループの値と同じ束に入れる"
-      }
-     },
-     "everyTaskGroupOpenPressed": {
-      "guard": [
-       {
-        "name": "isLevelZeroCollapsed"
-       }
-      ],
-      "effect": "writeLevelZeroAuto",
-      "evidence": [
-       "HF-10",
-       "HR-1",
-       "S-418"
-      ],
-      "note": {
-       "ja": "段 0 を展開する（`S-418` を `'auto'` に）。タスクグループの値と同じ束に入れる"
-      }
-     },
-     "topLevelOpenPressed": {
-      "guard": [
-       {
-        "name": "isLevelZeroCollapsed"
-       }
-      ],
-      "effect": "writeLevelZeroAuto",
-      "evidence": [
-       "HF-16",
-       "HR-2",
-       "S-418"
-      ],
-      "note": {
-       "ja": "同上"
-      }
-     },
-     "childTaskGroupAddPressed": {
-      "guard": [
-       {
-        "name": "isLevelZeroCollapsed"
-       }
-      ],
-      "effect": "writeLevelZeroAuto",
-      "evidence": [
-       "HF-17",
-       "S-418"
-      ],
-      "note": {
-       "ja": "同上。1 階層だけ展開し、タスクグループの値は変えない（`HF-17`）"
-      }
-     },
-     "fitPressed": {
-      "guard": [
-       {
-        "name": "isLevelZeroCollapsed"
-       }
-      ],
-      "effect": "writeLevelZeroAuto",
-      "evidence": [
-       "FR-055",
-       "HF-8",
-       "S-418"
-      ],
-      "note": {
-       "ja": "同上"
-      }
-     },
-     "everyTaskGroupDeletePressed": {
-      "guard": [
-       {
-        "name": "isLevelZeroCollapsed"
-       }
-      ],
-      "effect": "writeLevelZeroAuto",
-      "evidence": [
-       "HF-20",
-       "S-418"
-      ],
-      "note": {
-       "ja": "同上。消す書き込みと同じ束に入れる（`HF-20`）"
-      }
-     },
-     "taskGroupRevealAsked": {
-      "guard": [
-       {
-        "name": "isLevelZeroCollapsed"
-       }
-      ],
-      "effect": "writeLevelZeroAuto",
-      "evidence": [
-       "SJ-2",
-       "S-418"
-      ],
-      "note": {
-       "ja": "段 0 を展開する（`S-418` を `'auto'` に）。タスクグループの値と同じ束に入れる"
-      }
-     }
-    }
+    "transitions": {}
    },
    "events": [
     {
-     "key": "oneLevelOpenPressed",
+     "key": "expandOneLevelPressed",
      "source": {
       "kind": "input",
       "rows": [
        "IC-90",
+       "IC-92",
        "HF-13",
+       "HF-16",
        "HR-7"
       ],
       "note": {
-       "ja": "タスクグループの 1 階層展開ボタンを押した。押しが何かを行うときだけ（`FR-029`）"
+       "ja": "∨ 1 階層展開ボタンを押した（帯は `IC-90`、パネルの頭は `IC-92` で根を押したもの）。押しが何かを行うときだけ（`FR-029`）"
       }
      },
      "carries": [
       {
-       "name": "pressedRowId",
+       "name": "pressedTarget",
        "note": {
-        "ja": "押したタスクグループの id"
+        "ja": "押した物。帯のボタンでは `{ \"type\": \"taskGroup\", \"taskGroupId\": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ \"type\": \"root\" }`（根を `null` で表さない）"
        }
       }
      ]
     },
     {
-     "key": "allBelowOpenPressed",
+     "key": "expandBelowPressed",
      "source": {
       "kind": "input",
       "rows": [
        "IC-58",
+       "IC-74",
        "HF-2",
-       "HR-3"
+       "HF-10",
+       "HR-3",
+       "HR-1"
       ],
       "note": {
-       "ja": "タスクグループの配下展開ボタンを押した。押しが何かを行うときだけ"
+       "ja": "∨∨ 配下展開ボタンを押した（帯は `IC-58`、パネルの頭は `IC-74` で根を押したもの）。押しが何かを行うときだけ"
       }
      },
      "carries": [
       {
-       "name": "pressedRowId",
+       "name": "pressedTarget",
        "note": {
-        "ja": "押したタスクグループの id"
+        "ja": "押した物。帯のボタンでは `{ \"type\": \"taskGroup\", \"taskGroupId\": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ \"type\": \"root\" }`（根を `null` で表さない）"
        }
       }
      ]
     },
     {
-     "key": "hidePressed",
+     "key": "collapseBelowPressed",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-77",
+       "IC-78",
+       "HF-11",
+       "HF-12",
+       "HR-4",
+       "HR-2"
+      ],
+      "note": {
+       "ja": "∧∧ 配下折りたたみボタンを押した（帯は `IC-77`、パネルの頭は `IC-78` で根を押したもの）。押しが何かを行うときだけ"
+      }
+     },
+     "carries": [
+      {
+       "name": "pressedTarget",
+       "note": {
+        "ja": "押した物。帯のボタンでは `{ \"type\": \"taskGroup\", \"taskGroupId\": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ \"type\": \"root\" }`（根を `null` で表さない）"
+       }
+      }
+     ]
+    },
+    {
+     "key": "retractIntoParentPressed",
      "source": {
       "kind": "input",
       "rows": [
@@ -4017,83 +3916,17 @@
        "HR-6"
       ],
       "note": {
-       "ja": "タスクグループの親に格納ボタンを押した"
+       "ja": "∧ 親に格納ボタンを押した。根には無いので、押した物はいつもタスクグループ"
       }
      },
      "carries": [
       {
-       "name": "pressedRowId",
+       "name": "pressedTarget",
        "note": {
-        "ja": "押したタスクグループの id"
+        "ja": "押した物。帯のボタンでは `{ \"type\": \"taskGroup\", \"taskGroupId\": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ \"type\": \"root\" }`（根を `null` で表さない）"
        }
       }
      ]
-    },
-    {
-     "key": "allBelowFoldPressed",
-     "source": {
-      "kind": "input",
-      "rows": [
-       "IC-77",
-       "HF-11",
-       "HR-4"
-      ],
-      "note": {
-       "ja": "タスクグループの配下折りたたみボタンを押した。押しが何かを行うときだけ"
-      }
-     },
-     "carries": [
-      {
-       "name": "pressedRowId",
-       "note": {
-        "ja": "押したタスクグループの id"
-       }
-      }
-     ]
-    },
-    {
-     "key": "everyTaskGroupOpenPressed",
-     "source": {
-      "kind": "input",
-      "rows": [
-       "IC-74",
-       "HF-10",
-       "HR-1"
-      ],
-      "note": {
-       "ja": "頭のすべて展開するボタンを押した。押しが何かを行うときだけ"
-      }
-     },
-     "carries": []
-    },
-    {
-     "key": "everyTaskGroupFoldPressed",
-     "source": {
-      "kind": "input",
-      "rows": [
-       "IC-78",
-       "HF-12",
-       "HR-2"
-      ],
-      "note": {
-       "ja": "頭のすべて折りたたむボタンを押した。押しが何かを行うときだけ"
-      }
-     },
-     "carries": []
-    },
-    {
-     "key": "topLevelOpenPressed",
-     "source": {
-      "kind": "input",
-      "rows": [
-       "IC-92",
-       "HF-16"
-      ],
-      "note": {
-       "ja": "頭の最も浅い段を 1 階層展開するボタンを押した。押しが何かを行うときだけ"
-      }
-     },
-     "carries": []
     },
     {
      "key": "childTaskGroupAddPressed",
@@ -4101,20 +3934,47 @@
       "kind": "input",
       "rows": [
        "IC-91",
-       "HF-14",
-       "HR-8",
        "IC-93",
-       "HF-17"
+       "HF-14",
+       "HF-17",
+       "HR-8"
       ],
       "note": {
-       "ja": "タスクグループの配下に足すボタンか、頭の最も浅い段へ足すボタンを押した"
+       "ja": "タスクグループの配下に足すボタン（`IC-91`）か、パネルの頭の足すボタン（`IC-93`、根を押したもの）を押した。足したタスクグループ自身の値（`shown`）は、立てる書き込み（`CM-26`）が持つ"
       }
      },
      "carries": [
       {
-       "name": "pressedRowId",
+       "name": "pressedTarget",
        "note": {
-        "ja": "押したタスクグループの id。頭のボタン（`IC-93`）では段 0 を押したので、どのタスクグループでもない。値は `null` とする"
+        "ja": "押した物。帯のボタンでは `{ \"type\": \"taskGroup\", \"taskGroupId\": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ \"type\": \"root\" }`（根を `null` で表さない）"
+       }
+      }
+     ]
+    },
+    {
+     "key": "taskGroupDropped",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "HF-15",
+       "CM-73"
+      ],
+      "note": {
+       "ja": "タスクグループを掴んで離し、親か並びを変えた（`HF-15`）"
+      }
+     },
+     "carries": [
+      {
+       "name": "taskGroupId",
+       "note": {
+        "ja": "落としたタスクグループの id"
+       }
+      },
+      {
+       "name": "isReparent",
+       "note": {
+        "ja": "親が変わったか（並びだけを変えたときは偽）"
        }
       }
      ]
@@ -4130,38 +3990,24 @@
        "HF-8"
       ],
       "note": {
-       "ja": "全体表示を求めた"
+       "ja": "全体表示を求めた。深さ（`automaticallyShownDepth`）と縦の比は、値を戻した後の木で全体表示が選ぶ"
       }
      },
      "carries": []
     },
     {
-     "key": "everyTaskGroupDeletePressed",
-     "source": {
-      "kind": "input",
-      "rows": [
-       "IC-106",
-       "HF-20"
-      ],
-      "note": {
-       "ja": "頭のすべてのタスクグループを消すボタンを押し、問い（`QN-10`）に消すと答えた"
-      }
-     },
-     "carries": []
-    },
-    {
-     "key": "verticalZoomShrinkPressed",
+     "key": "verticalZoomInRequested",
      "source": {
       "kind": "input",
       "rows": [
        "MK-2",
        "MK-4",
-       "IC-14",
-       "SK-16c",
-       "ZE-2"
+       "IC-15",
+       "SK-16a",
+       "ZE-3"
       ],
       "note": {
-       "ja": "縦軸を縮める入力。縮める側の端で倍率を書き換えないとき（`ZE-2`）も送る。拡げる入力・日付の軸のズーム・`Agent API` の `setZoom` では送らない"
+       "ja": "縦軸を拡げる入力。拡げる側の端で倍率を書き換えないとき（`ZE-3`）も送る。縮める入力・日付の軸だけのズーム・`Agent API` の `setZoom` では送らない"
       }
      },
      "carries": []
@@ -4177,12 +4023,12 @@
        "TV-6"
       ],
       "note": {
-       "ja": "検索ウィンドウの表の行を押して飛ぶ（`SJ-1`）か、`Agent API` の `focusTask`（`AM-16`）が飛ぶか、依存線の続きマークを押して折りたたんだタスクグループか格納したタスクグループの配下の端へ送る（`EL-21`）か、日程抽出しているあいだに表の行を「非表示」から「表示」にする（`FR-151` の 表 T-353 の `TV-6`）。⭐ 日程抽出することでは展開しない（同行）"
+       "ja": "検索ウィンドウの表の行を押して飛ぶ（`SJ-1`）か、`Agent API` の `focusTask`（`AM-16`）が飛ぶか、依存線の続きマークを押して隠れた配下の端へ送る（`EL-21`）か、日程抽出しているあいだに表の行を「非表示」から「表示」にする（`FR-151` の 表 T-353 の `TV-6`）。⭐ 日程抽出することでは見せない（同行）。⭐ 飛ぶ先がピン止めのため描かれていれば、この出来事を起こさない"
       }
      },
      "carries": [
       {
-       "name": "revealedRowId",
+       "name": "revealTargetId",
        "note": {
         "ja": "飛ぶ先のタスクグループの id"
        }
@@ -4192,63 +4038,70 @@
    ],
    "guards": [
     {
-     "name": "isBelowPressedTaskGroup",
-     "condition": "event.pressedRowId in ancestors(taskGroup.id)",
+     "name": "isAtOrBelowPressedTaskGroup",
+     "condition": "event.pressedTarget.type == 'taskGroup' && (taskGroup.id == event.pressedTarget.taskGroupId || event.pressedTarget.taskGroupId in ancestors(taskGroup.id))",
+     "evidence": [
+      "HR-6",
+      "HF-3"
+     ]
+    },
+    {
+     "name": "isBelowPressedTarget",
+     "condition": "event.pressedTarget.type == 'root' || event.pressedTarget.type == 'taskGroup' && event.pressedTarget.taskGroupId in ancestors(taskGroup.id)",
      "evidence": [
       "HR-3",
       "HR-4",
-      "HR-6",
+      "HF-10",
+      "HF-12",
       "HR-1a"
      ]
     },
     {
-     "name": "isChildOfPressedTaskGroup",
-     "condition": "event.pressedRowId != null && taskGroup.parentId == event.pressedRowId",
+     "name": "isChildOfPressedTarget",
+     "condition": "event.pressedTarget.type == 'root' && taskGroup.parentTaskGroupId == null || event.pressedTarget.type == 'taskGroup' && taskGroup.parentTaskGroupId == event.pressedTarget.taskGroupId",
      "evidence": [
       "HR-7",
-      "HF-13"
+      "HF-13",
+      "HF-16"
      ]
     },
     {
-     "name": "isLeafTaskGroup",
-     "condition": "childTaskGroups(taskGroup.id).length == 0",
+     "name": "isOnPathToPressedTaskGroup",
+     "condition": "event.pressedTarget.type == 'taskGroup' && (taskGroup.id == event.pressedTarget.taskGroupId || taskGroup.id in ancestors(event.pressedTarget.taskGroupId))",
      "evidence": [
-      "TD-6",
-      "HR-3"
+      "TD-2",
+      "TD-3",
+      "FR-098",
+      "HF-13",
+      "HF-14"
      ]
     },
     {
-     "name": "isLevelZeroCollapsed",
-     "condition": "setting('S-418') == 'collapsed'",
+     "name": "isDroppedTaskGroup",
+     "condition": "taskGroup.id == event.taskGroupId",
      "evidence": [
-      "S-418",
-      "HR-2"
+      "HF-15"
      ]
     },
     {
-     "name": "isPressedTaskGroup",
-     "condition": "taskGroup.id == event.pressedRowId",
+     "name": "isReparent",
+     "condition": "event.isReparent == true",
      "evidence": [
-      "HR-3",
-      "HR-4",
-      "HR-6",
-      "HR-7",
-      "HR-8"
+      "HF-15"
      ]
     },
     {
-     "name": "isRevealedTaskGroupOrAncestor",
-     "condition": "taskGroup.id == event.revealedRowId || taskGroup.id in ancestors(event.revealedRowId)",
+     "name": "isRevealTarget",
+     "condition": "taskGroup.id == event.revealTargetId",
      "evidence": [
       "SJ-2"
      ]
     },
     {
-     "name": "isTopLevelTaskGroup",
-     "condition": "taskGroup.parentId == null",
+     "name": "isAncestorOfRevealTarget",
+     "condition": "taskGroup.id in ancestors(event.revealTargetId)",
      "evidence": [
-      "HF-16",
-      "HR-7"
+      "SJ-2"
      ]
     }
    ]
@@ -6365,11 +6218,11 @@
      "xEvidence": [
       "FO-14",
       "CM-94",
-      "CM-95",
+      "CM-111",
       "FR-156"
      ],
      "xNote": {
-      "ja": "`keepGlobalTime` は `CM-95` を、`keepLocalTime` は `CM-94` と `CM-95`（`null`）を、1 回の書き込みで出す。確認を取らない"
+      "ja": "`keepGlobalTime` は `CM-111`（`editDocumentSettings`、見せる基準を変える）を、`keepLocalTime` は `CM-94` と `CM-111`（見せる基準をスケジュールデータのタイムゾーンへ戻す）を、1 回の書き込みで出す。確認を取らない"
      }
     },
     {
@@ -10310,274 +10163,280 @@
    ]
   },
   {
-   "name": "treeStateMachine",
+   "name": "showModeStateMachine",
    "xRegion": "taskGroupTree",
    "states": [
-    "auto",
-    "collapsed",
-    "expanded",
-    "temporarilyExpanded",
-    "hidden"
+    "shown",
+    "hidden",
+    "automatic",
+    "hiddenUntilZoomIn"
    ],
    "xStates": {
-    "auto": {
+    "shown": {
      "carries": [],
      "evidence": [
       "AT-153",
-      "FR-018"
-     ]
-    },
-    "collapsed": {
-     "carries": [],
-     "evidence": [
-      "HR-4",
-      "HR-1a"
-     ]
-    },
-    "expanded": {
-     "carries": [],
-     "evidence": [
-      "HR-7",
-      "FR-018"
-     ]
-    },
-    "temporarilyExpanded": {
-     "carries": [],
-     "evidence": [
-      "HR-3",
-      "HR-1",
-      "FR-018",
-      "AT-153",
-      "HF-14"
+      "HF-13"
      ]
     },
     "hidden": {
      "carries": [],
      "evidence": [
+      "AT-153",
+      "HF-3",
       "HR-6"
+     ]
+    },
+    "automatic": {
+     "carries": [],
+     "evidence": [
+      "AT-153",
+      "FR-018"
+     ]
+    },
+    "hiddenUntilZoomIn": {
+     "carries": [],
+     "evidence": [
+      "AT-153",
+      "HF-11",
+      "HR-4"
      ]
     }
    },
    "transitions": [
     {
      "source": "initial",
-     "target": "temporarilyExpanded"
+     "target": "automatic"
     },
     {
-     "source": "auto",
-     "target": "expanded",
-     "trigger": "oneLevelOpenPressed",
+     "source": "hidden",
+     "target": "shown",
+     "trigger": "expandOneLevelPressed",
      "guard": [
       {
-       "name": "isPressedTaskGroup"
+       "name": "isChildOfPressedTarget"
       }
      ],
      "xEvidence": [
       "HF-13",
-      "HR-7"
-     ]
+      "HR-7",
+      "HF-16"
+     ],
+     "xNote": {
+      "ja": "押した物の子を出す。頭の ∨ では最上位のタスクグループが当たる"
+     }
     },
     {
-     "source": "collapsed",
-     "target": "expanded",
-     "trigger": "oneLevelOpenPressed",
+     "source": "hidden",
+     "target": "automatic",
+     "trigger": "expandOneLevelPressed",
      "guard": [
       {
-       "name": "isPressedTaskGroup"
+       "name": "isOnPathToPressedTaskGroup"
+      }
+     ],
+     "xEvidence": [
+      "TD-2",
+      "TD-3",
+      "FR-098",
+      "HF-13"
+     ],
+     "xNote": {
+      "ja": "押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段"
+     }
+    },
+    {
+     "source": "automatic",
+     "target": "shown",
+     "trigger": "expandOneLevelPressed",
+     "guard": [
+      {
+       "name": "isChildOfPressedTarget"
       }
      ],
      "xEvidence": [
       "HF-13",
-      "HR-7"
+      "HR-7",
+      "HF-16"
      ]
     },
     {
-     "source": "temporarilyExpanded",
-     "target": "expanded",
-     "trigger": "oneLevelOpenPressed",
+     "source": "hiddenUntilZoomIn",
+     "target": "shown",
+     "trigger": "expandOneLevelPressed",
      "guard": [
       {
-       "name": "isPressedTaskGroup"
+       "name": "isChildOfPressedTarget"
       }
      ],
      "xEvidence": [
       "HF-13",
-      "HR-7"
+      "HR-7",
+      "HF-16"
      ]
+    },
+    {
+     "source": "hiddenUntilZoomIn",
+     "target": "automatic",
+     "trigger": "expandOneLevelPressed",
+     "guard": [
+      {
+       "name": "isOnPathToPressedTaskGroup"
+      }
+     ],
+     "xEvidence": [
+      "TD-2",
+      "TD-3",
+      "FR-098",
+      "HF-13"
+     ],
+     "xNote": {
+      "ja": "押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段"
+     }
     },
     {
      "source": "hidden",
-     "target": "collapsed",
-     "trigger": "oneLevelOpenPressed",
+     "target": "shown",
+     "trigger": "expandBelowPressed",
      "guard": [
       {
-       "name": "isChildOfPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-13",
-      "HR-6"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "temporarilyExpanded",
-     "trigger": "allBelowOpenPressed",
-     "guard": [
-      {
-       "name": "isPressedTaskGroup"
+       "name": "isBelowPressedTarget"
       }
      ],
      "xEvidence": [
       "HF-2",
       "HR-3",
-      "FR-018"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "temporarilyExpanded",
-     "trigger": "allBelowOpenPressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      },
-      {
-       "name": "isLeafTaskGroup",
-       "not": true
-      }
+      "HF-10"
      ],
-     "xEvidence": [
-      "HF-2",
-      "HR-3",
-      "FR-018"
-     ]
-    },
-    {
-     "source": "collapsed",
-     "target": "temporarilyExpanded",
-     "trigger": "allBelowOpenPressed",
-     "guard": [
-      {
-       "name": "isPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-2",
-      "HR-3",
-      "FR-018"
-     ]
-    },
-    {
-     "source": "collapsed",
-     "target": "temporarilyExpanded",
-     "trigger": "allBelowOpenPressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      },
-      {
-       "name": "isLeafTaskGroup",
-       "not": true
-      }
-     ],
-     "xEvidence": [
-      "HF-2",
-      "HR-3",
-      "FR-018"
-     ]
-    },
-    {
-     "source": "collapsed",
-     "target": "auto",
-     "trigger": "allBelowOpenPressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      },
-      {
-       "name": "isLeafTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-2",
-      "HR-3",
-      "TD-6"
-     ]
+     "xNote": {
+      "ja": "押した物の配下をすべて出す。頭の ∨∨ ではすべてのタスクグループが当たる"
+     }
     },
     {
      "source": "hidden",
-     "target": "temporarilyExpanded",
-     "trigger": "allBelowOpenPressed",
+     "target": "automatic",
+     "trigger": "expandBelowPressed",
      "guard": [
       {
-       "name": "isBelowPressedTaskGroup"
-      },
+       "name": "isOnPathToPressedTaskGroup"
+      }
+     ],
+     "xEvidence": [
+      "TD-2",
+      "TD-3",
+      "FR-098",
+      "HF-2"
+     ],
+     "xNote": {
+      "ja": "押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段"
+     }
+    },
+    {
+     "source": "automatic",
+     "target": "shown",
+     "trigger": "expandBelowPressed",
+     "guard": [
       {
-       "name": "isLeafTaskGroup",
-       "not": true
+       "name": "isBelowPressedTarget"
       }
      ],
      "xEvidence": [
       "HF-2",
       "HR-3",
-      "FR-018"
+      "HF-10"
      ]
     },
     {
-     "source": "hidden",
-     "target": "auto",
-     "trigger": "allBelowOpenPressed",
+     "source": "hiddenUntilZoomIn",
+     "target": "shown",
+     "trigger": "expandBelowPressed",
      "guard": [
       {
-       "name": "isBelowPressedTaskGroup"
-      },
-      {
-       "name": "isLeafTaskGroup"
+       "name": "isBelowPressedTarget"
       }
      ],
      "xEvidence": [
       "HF-2",
       "HR-3",
-      "TD-6"
+      "HF-10"
      ]
     },
     {
-     "source": "auto",
+     "source": "hiddenUntilZoomIn",
+     "target": "automatic",
+     "trigger": "expandBelowPressed",
+     "guard": [
+      {
+       "name": "isOnPathToPressedTaskGroup"
+      }
+     ],
+     "xEvidence": [
+      "TD-2",
+      "TD-3",
+      "FR-098",
+      "HF-2"
+     ],
+     "xNote": {
+      "ja": "押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段"
+     }
+    },
+    {
+     "source": "shown",
+     "target": "hiddenUntilZoomIn",
+     "trigger": "collapseBelowPressed",
+     "guard": [
+      {
+       "name": "isBelowPressedTarget"
+      }
+     ],
+     "xEvidence": [
+      "HF-11",
+      "HR-4",
+      "HF-12"
+     ],
+     "xNote": {
+      "ja": "押した物の配下を、次の縦のズームインまで隠す。`hidden` の帯には触れない。頭の ∧∧ では最上位も含めすべてが当たる"
+     }
+    },
+    {
+     "source": "automatic",
+     "target": "hiddenUntilZoomIn",
+     "trigger": "collapseBelowPressed",
+     "guard": [
+      {
+       "name": "isBelowPressedTarget"
+      }
+     ],
+     "xEvidence": [
+      "HF-11",
+      "HR-4",
+      "HF-12"
+     ]
+    },
+    {
+     "source": "shown",
      "target": "hidden",
-     "trigger": "hidePressed",
+     "trigger": "retractIntoParentPressed",
      "guard": [
       {
-       "name": "isPressedTaskGroup"
+       "name": "isAtOrBelowPressedTaskGroup"
       }
      ],
      "xEvidence": [
       "HF-3",
       "HR-6"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "collapsed",
-     "trigger": "hidePressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      }
      ],
-     "xEvidence": [
-      "HF-3",
-      "HR-6",
-      "HR-1a"
-     ]
+     "xNote": {
+      "ja": "押したタスクグループと配下をしまう。縦のズームでも全体表示でも戻らない"
+     }
     },
     {
-     "source": "collapsed",
+     "source": "automatic",
      "target": "hidden",
-     "trigger": "hidePressed",
+     "trigger": "retractIntoParentPressed",
      "guard": [
       {
-       "name": "isPressedTaskGroup"
+       "name": "isAtOrBelowPressedTaskGroup"
       }
      ],
      "xEvidence": [
@@ -10586,386 +10445,207 @@
      ]
     },
     {
-     "source": "expanded",
+     "source": "hiddenUntilZoomIn",
      "target": "hidden",
-     "trigger": "hidePressed",
+     "trigger": "retractIntoParentPressed",
      "guard": [
       {
-       "name": "isPressedTaskGroup"
+       "name": "isAtOrBelowPressedTaskGroup"
       }
      ],
      "xEvidence": [
       "HF-3",
       "HR-6"
-     ]
-    },
-    {
-     "source": "expanded",
-     "target": "collapsed",
-     "trigger": "hidePressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-3",
-      "HR-6",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "temporarilyExpanded",
-     "target": "hidden",
-     "trigger": "hidePressed",
-     "guard": [
-      {
-       "name": "isPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-3",
-      "HR-6"
-     ]
-    },
-    {
-     "source": "temporarilyExpanded",
-     "target": "collapsed",
-     "trigger": "hidePressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-3",
-      "HR-6",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "collapsed",
-     "trigger": "allBelowFoldPressed",
-     "guard": [
-      {
-       "name": "isPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-11",
-      "HR-4",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "collapsed",
-     "trigger": "allBelowFoldPressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-11",
-      "HR-4",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "expanded",
-     "target": "collapsed",
-     "trigger": "allBelowFoldPressed",
-     "guard": [
-      {
-       "name": "isPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-11",
-      "HR-4",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "expanded",
-     "target": "collapsed",
-     "trigger": "allBelowFoldPressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-11",
-      "HR-4",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "temporarilyExpanded",
-     "target": "collapsed",
-     "trigger": "allBelowFoldPressed",
-     "guard": [
-      {
-       "name": "isPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-11",
-      "HR-4",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "temporarilyExpanded",
-     "target": "collapsed",
-     "trigger": "allBelowFoldPressed",
-     "guard": [
-      {
-       "name": "isBelowPressedTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-11",
-      "HR-4",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "temporarilyExpanded",
-     "trigger": "everyTaskGroupOpenPressed",
-     "guard": [
-      {
-       "name": "isLeafTaskGroup",
-       "not": true
-      }
-     ],
-     "xEvidence": [
-      "HF-10",
-      "HR-1",
-      "FR-018"
-     ]
-    },
-    {
-     "source": "collapsed",
-     "target": "temporarilyExpanded",
-     "trigger": "everyTaskGroupOpenPressed",
-     "guard": [
-      {
-       "name": "isLeafTaskGroup",
-       "not": true
-      }
-     ],
-     "xEvidence": [
-      "HF-10",
-      "HR-1",
-      "FR-018"
-     ]
-    },
-    {
-     "source": "collapsed",
-     "target": "auto",
-     "trigger": "everyTaskGroupOpenPressed",
-     "guard": [
-      {
-       "name": "isLeafTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-10",
-      "HR-1",
-      "TD-6"
      ]
     },
     {
      "source": "hidden",
-     "target": "temporarilyExpanded",
-     "trigger": "everyTaskGroupOpenPressed",
-     "guard": [
-      {
-       "name": "isLeafTaskGroup",
-       "not": true
-      }
-     ],
-     "xEvidence": [
-      "HF-10",
-      "HR-1",
-      "FR-018"
-     ]
-    },
-    {
-     "source": "hidden",
-     "target": "auto",
-     "trigger": "everyTaskGroupOpenPressed",
-     "guard": [
-      {
-       "name": "isLeafTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-10",
-      "HR-1",
-      "TD-6"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "collapsed",
-     "trigger": "everyTaskGroupFoldPressed",
-     "xEvidence": [
-      "HF-12",
-      "HR-2",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "expanded",
-     "target": "collapsed",
-     "trigger": "everyTaskGroupFoldPressed",
-     "xEvidence": [
-      "HF-12",
-      "HR-2",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "temporarilyExpanded",
-     "target": "collapsed",
-     "trigger": "everyTaskGroupFoldPressed",
-     "xEvidence": [
-      "HF-12",
-      "HR-2",
-      "HR-1a"
-     ]
-    },
-    {
-     "source": "hidden",
-     "target": "collapsed",
-     "trigger": "topLevelOpenPressed",
-     "guard": [
-      {
-       "name": "isTopLevelTaskGroup"
-      }
-     ],
-     "xEvidence": [
-      "HF-16",
-      "HR-6"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "temporarilyExpanded",
+     "target": "automatic",
      "trigger": "childTaskGroupAddPressed",
      "guard": [
       {
-       "name": "isPressedTaskGroup"
+       "name": "isOnPathToPressedTaskGroup"
       }
      ],
      "xEvidence": [
-      "HF-14",
-      "HR-8"
-     ]
+      "TD-2",
+      "TD-3",
+      "FR-098",
+      "HF-14"
+     ],
+     "xNote": {
+      "ja": "押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段"
+     }
     },
     {
-     "source": "collapsed",
-     "target": "temporarilyExpanded",
+     "source": "hiddenUntilZoomIn",
+     "target": "automatic",
      "trigger": "childTaskGroupAddPressed",
      "guard": [
       {
-       "name": "isPressedTaskGroup"
+       "name": "isOnPathToPressedTaskGroup"
       }
      ],
      "xEvidence": [
-      "HF-14",
-      "HR-8"
-     ]
-    },
-    {
-     "source": "collapsed",
-     "target": "auto",
-     "trigger": "fitPressed",
-     "xEvidence": [
-      "FR-055",
-      "HF-8"
-     ]
-    },
-    {
-     "source": "expanded",
-     "target": "auto",
-     "trigger": "fitPressed",
-     "xEvidence": [
-      "FR-055",
-      "HF-8"
-     ]
-    },
-    {
-     "source": "temporarilyExpanded",
-     "target": "auto",
-     "trigger": "fitPressed",
-     "xEvidence": [
-      "FR-055",
-      "HF-8"
-     ]
-    },
-    {
-     "source": "temporarilyExpanded",
-     "target": "auto",
-     "trigger": "verticalZoomShrinkPressed",
-     "xEvidence": [
-      "FR-018",
-      "FR-031",
-      "ZE-2"
-     ]
-    },
-    {
-     "source": "auto",
-     "target": "expanded",
-     "trigger": "taskGroupRevealAsked",
-     "guard": [
-      {
-       "name": "isRevealedTaskGroupOrAncestor"
-      }
+      "TD-2",
+      "TD-3",
+      "FR-098",
+      "HF-14"
      ],
-     "xEvidence": [
-      "SJ-2"
-     ]
-    },
-    {
-     "source": "collapsed",
-     "target": "expanded",
-     "trigger": "taskGroupRevealAsked",
-     "guard": [
-      {
-       "name": "isRevealedTaskGroupOrAncestor"
-      }
-     ],
-     "xEvidence": [
-      "SJ-2"
-     ]
-    },
-    {
-     "source": "temporarilyExpanded",
-     "target": "expanded",
-     "trigger": "taskGroupRevealAsked",
-     "guard": [
-      {
-       "name": "isRevealedTaskGroupOrAncestor"
-      }
-     ],
-     "xEvidence": [
-      "SJ-2"
-     ]
+     "xNote": {
+      "ja": "押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ取り消しの 1 段"
+     }
     },
     {
      "source": "hidden",
-     "target": "expanded",
+     "target": "shown",
+     "trigger": "taskGroupDropped",
+     "guard": [
+      {
+       "name": "isDroppedTaskGroup"
+      },
+      {
+       "name": "isReparent"
+      }
+     ],
+     "xEvidence": [
+      "HF-15"
+     ],
+     "xNote": {
+      "ja": "別の親へ落としたタスクグループは見える。兄弟と配下は値を保つ。並びだけを変えたときは値を変えない"
+     }
+    },
+    {
+     "source": "automatic",
+     "target": "shown",
+     "trigger": "taskGroupDropped",
+     "guard": [
+      {
+       "name": "isDroppedTaskGroup"
+      },
+      {
+       "name": "isReparent"
+      }
+     ],
+     "xEvidence": [
+      "HF-15"
+     ]
+    },
+    {
+     "source": "hiddenUntilZoomIn",
+     "target": "shown",
+     "trigger": "taskGroupDropped",
+     "guard": [
+      {
+       "name": "isDroppedTaskGroup"
+      },
+      {
+       "name": "isReparent"
+      }
+     ],
+     "xEvidence": [
+      "HF-15"
+     ]
+    },
+    {
+     "source": "shown",
+     "target": "automatic",
+     "trigger": "fitPressed",
+     "xEvidence": [
+      "FR-055",
+      "HF-8"
+     ],
+     "xNote": {
+      "ja": "全体表示は `shown` と `hiddenUntilZoomIn` を `automatic` へ戻し、`hidden` は残す"
+     }
+    },
+    {
+     "source": "hiddenUntilZoomIn",
+     "target": "automatic",
+     "trigger": "fitPressed",
+     "xEvidence": [
+      "FR-055",
+      "HF-8"
+     ]
+    },
+    {
+     "source": "hiddenUntilZoomIn",
+     "target": "automatic",
+     "trigger": "verticalZoomInRequested",
+     "xEvidence": [
+      "MK-4",
+      "IC-15",
+      "ZE-3"
+     ],
+     "xNote": {
+      "ja": "縦を拡げる入力で溶ける。範囲の端でも変わる。値が変われば取り消しの 1 段"
+     }
+    },
+    {
+     "source": "hidden",
+     "target": "shown",
      "trigger": "taskGroupRevealAsked",
      "guard": [
       {
-       "name": "isRevealedTaskGroupOrAncestor"
+       "name": "isRevealTarget"
+      }
+     ],
+     "xEvidence": [
+      "SJ-2"
+     ],
+     "xNote": {
+      "ja": "飛ぶ先のタスクグループを出す"
+     }
+    },
+    {
+     "source": "hidden",
+     "target": "automatic",
+     "trigger": "taskGroupRevealAsked",
+     "guard": [
+      {
+       "name": "isAncestorOfRevealTarget"
+      }
+     ],
+     "xEvidence": [
+      "SJ-2"
+     ],
+     "xNote": {
+      "ja": "飛ぶ先の道（祖先）の隠しを戻す。道の `automatic`・`shown` と兄弟には触れない"
+     }
+    },
+    {
+     "source": "automatic",
+     "target": "shown",
+     "trigger": "taskGroupRevealAsked",
+     "guard": [
+      {
+       "name": "isRevealTarget"
+      }
+     ],
+     "xEvidence": [
+      "SJ-2"
+     ]
+    },
+    {
+     "source": "hiddenUntilZoomIn",
+     "target": "shown",
+     "trigger": "taskGroupRevealAsked",
+     "guard": [
+      {
+       "name": "isRevealTarget"
+      }
+     ],
+     "xEvidence": [
+      "SJ-2"
+     ]
+    },
+    {
+     "source": "hiddenUntilZoomIn",
+     "target": "automatic",
+     "trigger": "taskGroupRevealAsked",
+     "guard": [
+      {
+       "name": "isAncestorOfRevealTarget"
       }
      ],
      "xEvidence": [
@@ -10975,93 +10655,43 @@
    ],
    "unhandled": [
     {
-     "source": "expanded",
-     "trigger": "oneLevelOpenPressed",
+     "source": "shown",
+     "trigger": "expandOneLevelPressed",
      "handling": "ignore"
     },
     {
-     "source": "expanded",
-     "trigger": "allBelowOpenPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "temporarilyExpanded",
-     "trigger": "allBelowOpenPressed",
+     "source": "shown",
+     "trigger": "expandBelowPressed",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "hidePressed",
+     "trigger": "collapseBelowPressed",
      "handling": "ignore"
     },
     {
-     "source": "collapsed",
-     "trigger": "allBelowFoldPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "hidden",
-     "trigger": "allBelowFoldPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "expanded",
-     "trigger": "everyTaskGroupOpenPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "temporarilyExpanded",
-     "trigger": "everyTaskGroupOpenPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "collapsed",
-     "trigger": "everyTaskGroupFoldPressed",
+     "source": "hiddenUntilZoomIn",
+     "trigger": "collapseBelowPressed",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "everyTaskGroupFoldPressed",
+     "trigger": "retractIntoParentPressed",
      "handling": "ignore"
     },
     {
-     "source": "auto",
-     "trigger": "topLevelOpenPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "collapsed",
-     "trigger": "topLevelOpenPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "expanded",
-     "trigger": "topLevelOpenPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "temporarilyExpanded",
-     "trigger": "topLevelOpenPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "expanded",
+     "source": "shown",
      "trigger": "childTaskGroupAddPressed",
      "handling": "ignore"
     },
     {
-     "source": "temporarilyExpanded",
+     "source": "automatic",
      "trigger": "childTaskGroupAddPressed",
      "handling": "ignore"
     },
     {
-     "source": "hidden",
-     "trigger": "childTaskGroupAddPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "auto",
-     "trigger": "fitPressed",
+     "source": "shown",
+     "trigger": "taskGroupDropped",
      "handling": "ignore"
     },
     {
@@ -11070,27 +10700,27 @@
      "handling": "ignore"
     },
     {
-     "source": "auto",
-     "trigger": "verticalZoomShrinkPressed",
+     "source": "automatic",
+     "trigger": "fitPressed",
      "handling": "ignore"
     },
     {
-     "source": "collapsed",
-     "trigger": "verticalZoomShrinkPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "expanded",
-     "trigger": "verticalZoomShrinkPressed",
+     "source": "shown",
+     "trigger": "verticalZoomInRequested",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "verticalZoomShrinkPressed",
+     "trigger": "verticalZoomInRequested",
      "handling": "ignore"
     },
     {
-     "source": "expanded",
+     "source": "automatic",
+     "trigger": "verticalZoomInRequested",
+     "handling": "ignore"
+    },
+    {
+     "source": "shown",
      "trigger": "taskGroupRevealAsked",
      "handling": "ignore"
     }

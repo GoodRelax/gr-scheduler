@@ -149,7 +149,17 @@ FILE_NAME_KEY                        書き出しのメンバが保存に受け�
 OVERWRITE_KEY                        上書きを許す MCP だけの鍵（`AM-11`〜`AM-15` の `overwrite`、`AG-12` の ⑨。同じ生成器。`CR-796`）
 SAVED_EXTENSION_OF                   書き出しのメンバごとに保存の名が終わる拡張子（`AM-11`〜`AM-15` の「何を担うか」の欄。同じ生成器。`CR-796`）
 COMMAND_KINDS_BY_UNION               命令の型ごとの命令の名（表 T-108 の行を型ごとに。`_source/document-commands.json` から `tools/generate_document_commands.py` が `edit-document.ts` に刷り、振り分けが読む。`CR-766`）
-PROJECT_PROFILE_FIELD_NAMES          基本情報を直す命令が運べる欄の名（表 T-108 の `ProjectProfileFields`。同じ生成器が `edit-project.ts` に刷る。`CR-766`）
+EDIT_TASK_CLEARS                     直す命令ごとに、消せる欄の指し先の並び（表 T-108 の消せる欄。同じ生成器が命令の型の隣に刷り、並びにない欄を消す命令を断るのに読む。`CR-851`）
+EDIT_TASK_STYLE_CLEARS               同じ（その命令の消せる欄）
+EDIT_TASK_GROUP_CLEARS               同じ（その命令の消せる欄）
+EDIT_HIGHLIGHT_BOX_CLEARS            同じ（その命令の消せる欄）
+EDIT_COMMENT_BOX_CLEARS              同じ（その命令の消せる欄）
+EDIT_RESOURCE_CLEARS                 同じ（その命令の消せる欄）
+EDIT_PROJECT_CLEARS                  同じ（その命令の消せる欄）
+EDIT_DOCUMENT_SETTINGS_CLEARS        同じ（その命令の消せる欄）
+EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS 同じ（その命令の消せる欄）
+EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS 同じ（その命令の消せる欄）
+EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS 同じ（その命令の消せる欄）
 LENGTH_LETTERS                       長さを綴る字（`TX-10`。表 T-108 の `TypedLag.lagUnit` の値。同じ生成器が `properties-panel.ts` に刷る —— `name-label.ts` には同じ値を型 `LengthLetter` として刷る。`CR-766`）
 SHAPE_OF_COMMAND_KIND                命令の種類ごとの形（表 T-108 の行ごとに、要る値・持てない値・値の型。同じ生成器が `grs-json-schema.ts` に刷り、`commandShapeFaults` が読む。`DFC-2856`）
 ROOT_KEYS                            文書の根の鍵の並び（`grs-document.schema.json` の根の `properties`。`DR-1`・`DR-4`、`CR-768`）
@@ -169,8 +179,8 @@ SETTINGS_BOUNDS                      その下限・上限
 SETTINGS_DEFAULTS                    見せ方の群の既定値
 SETTINGS_DERIVED                     他の鍵の式で書かれた既定値（⭐ 答えではなく式そのものを刷る）
 SHAPE_FIELDS_MATCH                   命令が運ぶ形のうち、ほかのコンポーネントが手で宣言する型（`RememberedActual`）の欄の名を 表 T-108 の原稿と型で照らす印（`_source/document-commands.json` から `tools/generate_document_commands.py` が `edit-document/` の和のユニットに刷る。`CR-766`）
-TREE_STATE_GUARDS                    タスクグループの木のガードごとの判定（表 T-328 の領域のガードの一覧の式から組む。判定はどれも 1 つの入力を受ける。`tools/generate_state_machine_types.py` が刷る。`CR-768` の C 部の後）
-TREE_STATE_TRANSITIONS               タスクグループの木の状態遷移表の升を 1 つずつ並べたもの（表 T-328。`tools/generate_state_machine_types.py` が `task-group-folding.ts` に刷る）
+SHOW_MODE_GUARDS                     タスクグループの木のガードごとの判定（表 T-328 の領域のガードの一覧の式から組む。判定はどれも 1 つの入力を受ける。`tools/generate_state_machine_types.py` が刷る。`CR-768` の C 部の後）
+SHOW_MODE_TRANSITIONS                タスクグループの木の状態遷移表の升を 1 つずつ並べたもの（表 T-328。`tools/generate_state_machine_types.py` が `task-group-folding.ts` に刷る）
 VISIBLE_ELEMENT_BY_ENTRY             表示の切り替えの入口が反転する 表 T-202 の真偽の鍵（表 T-109 の `切り替える設定値`。`FR-049`、`CR-589`）。写しは 3 つ —— 翻訳係・`Command Palette`・`App Header`
 GUIDE_CURSOR_MODE_BY_ENTRY           ガイドカーソルの入口が書く `S-66` の値（同じ欄。`FR-048`、`CR-589`）。写しは 2 つ —— 翻訳係・`Command Palette`
 WATERMARK_UNLOCK_DIGEST              既定の透かし解除パスワードの SHA-256（表 T-207 の `S-101`）

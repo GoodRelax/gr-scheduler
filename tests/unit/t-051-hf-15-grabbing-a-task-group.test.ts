@@ -21,7 +21,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -128,69 +128,41 @@ function documentWith(part: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE) as any
   const rows = part.rows ?? TASK_GROUPS
   const folded = new Set(part.folded ?? [GAMMA])
-  const task = (uid: number): Task =>
+  const task = (uid: number, taskGroupId: string): Task =>
     ({
       uid,
-      parentTaskUid: null,
-      wbsOrder: uid,
       name: `T${uid}`,
       start: '2026-04-06T00:00:00',
       finish: '2026-04-10T00:00:00',
       milestone: false,
-      deadline: null,
-      notes: null,
-      calendarUid: null,
-      actualStart: null,
-      actualDuration: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
       percentComplete: 0,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-      carry: {},
-      carryElements: [],
+      siblingIndex: uid,
+      grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 500,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: rows.map((_row, at) => task(at + 1)),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((one) => ({
-        id: one.id,
-        parentId: one.parent,
-        name: nameOf(one.id),
-        derivedFromTaskUid: null,
-        order: one.order,
-        treeState: folded.has(one.id) ? 'collapsed' : 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: rows.map((one, at) => ({
-        taskUid: at + 1,
-        taskGroupId: one.id,
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
       ...(part.pinned === undefined ? {} : { pinnedTaskGroupIds: [...part.pinned] }),
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 500,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: rows.map((one, at) => task(at + 1, one.id)),
+      taskGroups: rows.map((one) => ({
+        id: one.id,
+        ...(one.parent === null ? {} : { parentTaskGroupId: one.parent }),
+        name: nameOf(one.id),
+        siblingIndex: one.order,
+        ...(one.parent !== null && folded.has(one.parent) ? { showMode: 'hiddenUntilZoomIn' } : {}),
+      })),
+    },
   } as unknown as Document
 }
 
@@ -352,8 +324,13 @@ interface Row {
   readonly order: number
 }
 
+// Why: read back in the fixture's words: parentTaskGroupId (absent at depth 1) and siblingIndex.
 const rowsOf = (loop: FrameLoop): readonly Row[] =>
-  (loop.document().schedule as any).taskGroups as readonly Row[]
+  (loop.document().scheduleData.taskGroups ?? []).map((one) => ({
+    id: one.id,
+    parentId: one.parentTaskGroupId ?? null,
+    order: one.siblingIndex ?? 0,
+  }))
 
 function storedTaskGroup(loop: FrameLoop, taskGroupId: string): Row {
   const found = rowsOf(loop).find((one) => one.id === taskGroupId)
@@ -533,29 +510,29 @@ describe('表 T-023d (MUST NOT) -- 掴んでいるあいだ値を文書へ書い
     built.send(pointer('up', at.x, at.y + downToB1))
 
     const after = built.loop.document() as any
-    expect(after.schedule.taskGroups, 'the release settled nothing').not.toEqual(
-      before.schedule.taskGroups,
+    expect(after.scheduleData.taskGroups, 'the release settled nothing').not.toEqual(
+      before.scheduleData.taskGroups,
     )
 
     // Why: tasks is lifted out only so HM-9's one field can be read alone; every other task
     // field is compared below.
-    const { taskGroups: _movedBefore, tasks: _tasksBefore, ...restBefore } = before.schedule
-    const { taskGroups: _movedAfter, tasks: _tasksAfter, ...restAfter } = after.schedule
+    const { taskGroups: _movedBefore, tasks: _tasksBefore, ...restBefore } = before.scheduleData
+    const { taskGroups: _movedAfter, tasks: _tasksAfter, ...restAfter } = after.scheduleData
     expect(
       restAfter,
       'the release wrote outside `schedule.taskGroups` and `Task.wbsOrder`',
     ).toEqual(restBefore)
     expect(after.documentSettings).toEqual(before.documentSettings)
-    expect(after.schemaVersion).toEqual(before.schemaVersion)
+    expect(after.schemaVersionUtc).toEqual(before.schemaVersionUtc)
 
     const ranks = (doc: any) =>
-      (doc.schedule.tasks as any[]).map((one) => [one.uid, one.wbsOrder])
+      (doc.scheduleData.tasks as any[]).map((one) => [one.uid, one.siblingIndex])
     expect(ranks(after), 'the release did not carry the new order into `Task.wbsOrder`').not.toEqual(
       ranks(before),
     )
 
     const exceptTheRank = (doc: any) =>
-      (doc.schedule.tasks as any[]).map(({ wbsOrder: _rank, ...rest }) => rest)
+      (doc.scheduleData.tasks as any[]).map(({ siblingIndex: _rank, ...rest }) => rest)
     expect(exceptTheRank(after), 'the release wrote a task field other than `wbsOrder`').toEqual(
       exceptTheRank(before),
     )
@@ -563,18 +540,21 @@ describe('表 T-023d (MUST NOT) -- 掴んでいるあいだ値を文書へ書い
     // Why: the parent is checked on its own, so a later widening of the field list cannot let
     // it slip through.
     const parents = (doc: any) =>
-      (doc.schedule.tasks as any[]).map((one) => [one.uid, one.parentTaskUid])
+      (doc.scheduleData.tasks as any[]).map((one) => [one.uid, one.parentTaskUid])
     expect(parents(after), 'the release moved a parent task (HM-3)').toEqual(parents(before))
 
+    const groupOf = (doc: any, id: string) => (doc.scheduleData.taskGroups as any[]).find((one) => one.id === id)
+    expect(groupOf(after, A2).parentTaskGroupId, 'premise: the drop on B1 is a reparent').not.toBe(groupOf(before, A2).parentTaskGroupId)
+    expect(groupOf(after, A2).showMode, 'HF-15: a reparented task group is shown').toBe('shown')
     const shape = (doc: any) =>
-      [...doc.schedule.taskGroups]
+      [...doc.scheduleData.taskGroups]
         .map((one: any) => ({
           id: one.id,
           name: one.label,
-          color: one.color,
+          style: one.style,
           minHeightPx: one.minHeight,
-          treeState: one.treeState,
-          derivedFromTaskUid: one.derivedFromTaskUid,
+          showMode: one.id === A2 ? 'read above' : one.showMode,
+          representativeTaskUid: one.representativeTaskUid,
         }))
         .sort((a, b) => (a.id < b.id ? -1 : 1))
     expect(shape(after), 'the move rebuilt a task group instead of updating its parent').toEqual(

@@ -50,12 +50,12 @@
 | `A` | — | 単独で使ってはならない曖昧な日本語の語 | 仕様書 | `T-006b` | 16 |
 | `AC` | Actor | `GRS` を使う人と、外から使う外部システム | 仕様書 | `T-010` | 4 |
 | `AG` | Agent API | `Agent API` が満たす規約の条 | 仕様書 | `T-035` | 12 |
-| `AM` | Agent API Member | `Agent API` が公開するメンバ 1 つ | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-107` | 27 |
+| `AM` | Agent API Member | `Agent API` が公開するメンバ 1 つ | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-107` | 28 |
 | `AN` | Analysis | 要問を導く、今の道具と日程の扱われ方の観察（ANMS v0.36 の 1.3） | 仕様書 | `T-402` | 3 |
 | `AR` | Armed shape | パレットで選んでいる構えの種別 | 仕様書 | `T-023b` | 7 |
 | `AS` | — | 担当を割り当てる入口と規則の条 | 仕様書 | `T-225` | 12 |
-| `AT` | Attribute | エンティティの列 1 つと、その型・交換相手の対応 | 仕様書 | `T-058` | 160 |
-| `AV` | Agent API Value | `Agent API` のメンバが受け渡す値の型 1 つと、その欄（表 T-400） | 仕様書 | `T-400` | 19 |
+| `AT` | Attribute | エンティティの列 1 つと、その型・交換相手の対応 | 仕様書 | `T-058` | 209 |
+| `AV` | Agent API Value | `Agent API` のメンバが受け渡す値の型 1 つと、その欄（表 T-400） | 仕様書 | `T-400` | 20 |
 | `BC` | Band Ceiling | 縦軸の上限（帯の側）を探す手順の段 | 仕様書 | `T-253` | 5 |
 | `BD` | Bottleneck Detection | ボトルネック検出の手順の段 | 仕様書 | `T-313` | 4 |
 | `BF` | Browser Function | ヘルプに載せる、GRS の割当ではないブラウザーの機能 | 仕様書 | `T-255` | 2 |
@@ -71,7 +71,7 @@
 | `CH` | Challenge | `GRS` が解く課題 | 仕様書 | `T-054` | 11 |
 | `CHN` | Channel | 機器と機器のあいだのデータの経路と、その信頼境界（⛔ `R-` は利用者の裁定の行と紛れるので使わない。<br>`RT` が既に「依存線の経路が満たす規則」、`RP` が「その分岐」であり、「経路」は仕様書のなかで既に別のものに使われているので、`RTE-` は選ばなかった） | 仕様書 | `T-008` | 14 |
 | `CL` | — | パレットが持つ色と線の太さの区分 | 仕様書 | `T-017` | 2 |
-| `CM` | Command | 文書を変える命令（`DocumentCommand`）1 つ | 仕様書 | `T-108` | 93 |
+| `CM` | Command | 文書を変える命令（`DocumentCommand`）1 つ | 仕様書 | `T-108` | 49 |
 | `CN` | Constraint | 製品が従う制約事項 | 仕様書 | `T-003` | 9 |
 | `CP` | Component | 設計上のコンポーネント 1 つ | 仕様書 | `T-062` | 51 |
 | `CR` | Change Request | 変更要求 1 通。<br>本体は `change-request/` の 1 ファイルであり、台帳の行はそれを引いて巡ごとの結果を記録したものである | 台帳 | `docs/development-records/history/W4-adapter.md` ／ `docs/development-records/history/W5-framework.md` | 10 |
@@ -85,7 +85,7 @@
 | `DC` | Dual Cursor | `Dual Cursor` の操作の条 | 仕様書 | `T-029a` | 9 |
 | `DEV` | Device | 配置図に載る機器（⛔ `D-` は台帳の欠陥の行と紛れるので使わない。<br>`words` は発明した語ではない） | 仕様書 | `T-007` | 6 |
 | `DF` | — | 文書の形の条 —— 交換相手の木をどう写し、解釈しない要素をどこへ置くか | 仕様書 | `T-053` | 5 |
-| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 1984 |
+| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 1992 |
 | `DG` | — | 遅延診断が進捗ステータスマークに与える状態 | 仕様書 | `T-315` | 4 |
 | `DI` | Document Identity | 同じ文書かどうかの見分け方と、上書きの確認の条 | 仕様書 | `T-227` | 6 |
 | `DL` | Delay | 遅れの量の数え方の場合分け | 仕様書 | `T-021b` | 3 |
@@ -106,7 +106,7 @@
 | `EL` | Elision | 端点が見えていない依存線の描き方 | 仕様書 | `T-303` | 21 |
 | `EN` | — | 入口を塗って示す状態 | 仕様書 | `T-237` | 8 |
 | `EP` | Export Part | 書き出す絵に描く UI パーツと、描かない UI パーツ | 仕様書 | `T-076` | 24 |
-| `ET` | Entity | エンティティ 1 つ | 仕様書 | `T-056` | 19 |
+| `ET` | Entity | エンティティ 1 つ | 仕様書 | `T-056` | 40 |
 | `EX` | Export | 書き出しの規約の条 | 仕様書 | `T-033` | 16 |
 | `EZ` | Easy | マニュアルを読まずに使えるようにする手立て | 仕様書 | `T-040` | 12 |
 | `FA` | — | 遅延診断の観点ごとの修正方法（表 T-373） | 仕様書 | `T-373` | 26 |
@@ -140,11 +140,11 @@
 | `IP` | — | 明記されていない親タスクの導き方 | 仕様書 | `T-318` | 5 |
 | `IR` | Interaction Record | 人の操作と画面の描画の記録に、描いたフレームごとに書く画面の状態 | 仕様書 | `T-263` | 4 |
 | `ISS` | Issue | 目的を果たすために答えを出す価値のある、本質的な問い（ANMS v0.36 の 1.4） | 仕様書 | `T-403` | 1 |
-| `IV` | Invariant | 文書が満たす不変条件 | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-220` | 23 |
+| `IV` | Invariant | 文書が満たす不変条件 | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-220` | 22 |
 | `IX` | Image eXport | 画像の書き出しの規則の条 | 仕様書 | `T-241` | 16 |
-| `JDG` | Judgment | 利用者の裁定（⛔ `R-` はデータの経路と紛れるので使わない。<br>`RL` が「実体のあいだの関係」であり `RLG-` は 1 字違い、`RUL-` は「規則」と紛れるので選ばなかった） | 台帳 | `docs/development-records/rulings.md` | 2434 |
+| `JDG` | Judgment | 利用者の裁定（⛔ `R-` はデータの経路と紛れるので使わない。<br>`RL` が「実体のあいだの関係」であり `RLG-` は 1 字違い、`RUL-` は「規則」と紛れるので選ばなかった） | 台帳 | `docs/development-records/rulings.md` | 2439 |
 | `JF` | — | `src/` の `.json` の置き場 | 仕様書 | `T-248` | 4 |
-| `K` | Key | 設定値のキー 1 つ | 仕様書 | `T-104` | 132 |
+| `K` | Key | 設定値のキー 1 つ | 仕様書 | `T-104` | 129 |
 | `L` | Level of Detail | 表示量の増減（LOD）の種別 | 仕様書 | `T-005a` | 2 |
 | `LC` | Layout Calculation | レイアウトを求める計算の段 | 仕様書 | `T-068` | 11 |
 | `LF` | Layout Formula | レイアウトの算式の条 | 仕様書 | `T-221` | 18 |
@@ -199,13 +199,13 @@
 | `RF` | Reference | ラベルが付く基準（実績 ／ ダミー ／ 予定） | 仕様書 | `T-272` | 2 |
 | `RG` | RunG | 領域をまたぐ優先順の段（同じ入力を奪い合うステートマシンの、どの段が先に消費するか） | 仕様書 | `T-283` | 16 |
 | `RK` | Retired Key | 仕様が落とし、読むときに捨てる列 | 仕様書 | `T-297` | 2 |
-| `RL` | Relation | エンティティのあいだの関係 1 本 | 仕様書 | `T-057` | 34 |
+| `RL` | Relation | エンティティのあいだの関係 1 本 | 仕様書 | `T-057` | 33 |
 | `RN` | Read-oNly settings | 文書設定の面の読むだけの行の組（表 T-380） | 仕様書 | `T-380` | 8 |
 | `RO` | — | 担当リストのウィンドウ（検索ウィンドウとの違い） | 仕様書 | `T-370` | 10 |
 | `RP` | — | 依存線の経路の分岐 | 仕様書 | `T-222` | 8 |
 | `RQ` | — | 担当リストの表の列 | 仕様書 | `T-371` | 5 |
 | `RR` | — | 休日の設定の一覧の字の大きさ・スクロール・罫線・閉じる入口 | 仕様書 | `T-257` | 6 |
-| `RS` | — | 通知が運ぶ理由 | 仕様書 | `T-233` | 81 |
+| `RS` | — | 通知が運ぶ理由 | 仕様書 | `T-233` | 82 |
 | `RT` | — | 依存線の経路が満たす規則 | 仕様書 | `T-018a` | 7 |
 | `RV` | — | 描くときに求める値（文書は持たず、描くたびに導く） | 仕様書 | `T-069` | 6 |
 | `RVF` | Review Finding | レビューの報告に載る指摘 1 件（重大度・対応・期限・承認した人を持つ。<br>レビュー基準書の付録 A.1。<br>不具合は `DFC` の行を指す） | レビュー | `docs/review/b14-whole-spec-review-2026-11-28.md` | 121 |
@@ -234,7 +234,7 @@
 | `TH` | Theme Color (Hue) | 画面で選べるテーマ色 | 仕様書 | `T-305` | 10 |
 | `TL` | Tooltip Line | ポインターを止めたときの説明の行 | 仕様書 | `T-348` | 14 |
 | `TM` | — | 目盛の段が刷るもの | 仕様書 | `T-238` | 5 |
-| `TP` | Template | 初期テンプレートの中身 | 仕様書 | `T-226` | 8 |
+| `TP` | Template | 初期テンプレートの中身 | 仕様書 | `T-226` | 9 |
 | `TR` | Trade-off | 意図して払う代償と、その代わりに得るもの | 仕様書 | `T-073` | 3 |
 | `TS` | — | テストの系統 | 仕様書 | `T-218` | 6 |
 | `TV` | Task Visibility | 3 つの表（検索・遅延診断レポート・担当リスト）の表示の列のチェックでタスクグループレーンズに描くタスクを抽出する、日程抽出の規則 | 仕様書 | `T-353` | 13 |

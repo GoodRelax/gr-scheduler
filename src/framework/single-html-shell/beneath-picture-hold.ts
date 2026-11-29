@@ -4,7 +4,7 @@
 // @purity    non-pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -20,7 +20,7 @@ import { isSameRecord, isSameScreenRegions } from './frame-loop'
 type BeneathPictureInputs = Parameters<typeof svgFromSchedule>
 
 interface BeneathPictureKey {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly layout: ScheduleLayout
   readonly geometry: ScheduleGeometry
   readonly selection: Selection

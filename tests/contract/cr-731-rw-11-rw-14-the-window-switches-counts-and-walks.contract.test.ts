@@ -239,9 +239,9 @@ const withReportChecked = (document: Document, taskUids: readonly number[]): Doc
   ...document,
   documentSettings: {
     ...document.documentSettings,
-    tableViews: {
-      ...document.documentSettings.tableViews,
-      delayDiagnosticsReport: { ...document.documentSettings.tableViews.delayDiagnosticsReport, shownTaskUids: taskUids },
+    tableWindows: {
+      ...document.documentSettings?.tableWindows,
+      delayDiagnosisReportWindow: { ...document.documentSettings?.tableWindows?.delayDiagnosisReportWindow, checkedTaskUids: taskUids },
     },
   },
 })

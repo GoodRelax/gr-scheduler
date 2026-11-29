@@ -282,12 +282,32 @@ async function readDocumentShot(page: Page): Promise<DocShot | null> {
     const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(): unknown } })
       .grSchedulerAgentApi
     if (api === undefined) return null
-    const schedule = (api.readDocument() as { schedule: Record<string, unknown> }).schedule
+    // Why: read back into the alpha-shaped shot; beta omits absent values (JDG-3309) and keeps a task's group on the task.
+    const schedule = (api.readDocument() as { scheduleData: Record<string, any> }).scheduleData
+    const tasks = (schedule['tasks'] ?? []) as Record<string, any>[]
     return {
-      groups: schedule.taskGroups,
-      tasks: schedule.tasks,
-      boxes: schedule.highlightBoxes,
-      members: schedule.taskGroupMembers,
+      groups: ((schedule['taskGroups'] ?? []) as Record<string, any>[]).map((one) => ({
+        id: one['id'],
+        parentId: one['parentTaskGroupId'] ?? null,
+        order: one['siblingIndex'] ?? 0,
+        name: one['name'] ?? null,
+        derivedFromTaskUid: one['representativeTaskUid'] ?? null,
+      })),
+      tasks: tasks.map((one) => ({
+        uid: one['uid'],
+        parentTaskUid: one['parentTaskUid'] ?? null,
+        wbsOrder: one['siblingIndex'] ?? null,
+        start: one['start'] ?? null,
+        finish: one['finish'] ?? null,
+      })),
+      boxes: ((schedule['highlightBoxes'] ?? []) as Record<string, any>[]).map((one) => ({
+        id: one['id'],
+        start: one['firstDay'] ?? null,
+        finish: one['lastDay'] ?? null,
+        topTaskGroupId: one['firstTaskGroupId'] ?? null,
+        bottomTaskGroupId: one['lastTaskGroupId'] ?? null,
+      })),
+      members: tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: one['grs']?.['taskGroupId'] })),
     } as unknown as DocShot
   })
 }

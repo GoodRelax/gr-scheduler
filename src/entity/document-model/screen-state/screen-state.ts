@@ -4,17 +4,19 @@
 // @purity    pure
 // @publishes table T-064 row PI-36
 
-import type { TableViews } from '../document-settings/document-settings'
 
+// Why: the actual a step took off a task (cycleTaskProgressStatus.removedActual); an absent key is a column the task did not hold.
 export interface RememberedActual {
-  readonly actualStart: string | null
-  readonly actualFinish: string | null
-  readonly stop: string | null
-  readonly carriedActualDuration: string | null
+  readonly actualStart?: string
+  readonly actualFinish?: string
+  readonly stop?: string
+  readonly passthroughActualDuration?: string
 }
 
 // Why: the words of escapePressed.rung that RG-16 names: the three table windows (T-353) and the help.
-export type WindowName = keyof TableViews | 'helpModal'
+// Trap: these are the screen's words (state-machines.json), not the tableWindows keys of the document
+// (searchWindow, delayDiagnosisReportWindow, resourceListWindow); the screen words move when that manuscript does.
+export type WindowName = 'searchPanel' | 'delayDiagnosisReport' | 'resourceList' | 'helpModal'
 
 export type EscapeTarget =
   | 'notice'
@@ -49,7 +51,7 @@ export interface EscapeContext extends WindowStanding {
   readonly isNoticeStanding?: boolean
   readonly isTextEntryUnsettled: boolean
   readonly isSurfaceOpen: boolean
-  readonly gestureInFlight: boolean
+  readonly dragInProgress: boolean
   readonly isFocusInPropertiesPanel?: boolean
   readonly isArmed: boolean
   readonly isSelectionStanding?: boolean
@@ -66,8 +68,8 @@ export interface EscapeContext extends WindowStanding {
 function windowsFrontToBack(standing: WindowStanding): readonly WindowName[] {
   const reportAndSearch: readonly WindowName[] =
     standing.isDelayDiagnosticsReportInFront === true
-      ? ['delayDiagnosticsReport', 'searchPanel']
-      : ['searchPanel', 'delayDiagnosticsReport']
+      ? ['delayDiagnosisReport', 'searchPanel']
+      : ['searchPanel', 'delayDiagnosisReport']
   const sharedLayer: readonly WindowName[] =
     standing.isResourceListInFront === true ? ['resourceList', ...reportAndSearch] : [...reportAndSearch, 'resourceList']
   return [...sharedLayer, 'helpModal']
@@ -80,7 +82,7 @@ function isWindowStanding(standing: WindowStanding, window: WindowName): boolean
       return standing.isSearchPanelStanding === true
     case 'helpModal':
       return standing.isHelpStanding === true
-    case 'delayDiagnosticsReport':
+    case 'delayDiagnosisReport':
       return standing.isDelayDiagnosticsReportStanding === true
     case 'resourceList':
       return standing.isResourceListStanding === true
@@ -103,7 +105,7 @@ export function escapeTarget(context: EscapeContext): EscapeTarget | null {
   if (context.isTextEntryUnsettled) return 'textEntry'
   if (context.isConfirmationStanding === true) return 'confirmation'
   if (context.isSurfaceOpen) return 'surface'
-  if (context.gestureInFlight) return 'gesture'
+  if (context.dragInProgress) return 'gesture'
   // Why: IN-4 -- while the focus is in the properties panel, the panel rung takes this Esc first.
   const window = context.isFocusInPropertiesPanel === true ? null : windowClosedByEscape(context)
   if (window !== null) return window

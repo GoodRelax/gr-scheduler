@@ -11,7 +11,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { specTable, unbroken } from './spec-table'
 
 const DR_4_FIRST_KEY =
-  '`$schema` / `schemaVersion` / `documentStamp` / `changeLog` の 4 つを置き、`$schema` を文書の先頭の鍵とすること（MUST）'
+  '`$schema` / `schemaVersionUtc` / `buildVersionUtc` / `documentStamp` / `changeLogEntries` の 5 つを置き、`$schema` を文書の先頭の鍵とすること（MUST）'
 // Spec: IMPS-1012
 const FR_073_FORM = '`GRS` は、形式の版を RFC 3339 の UTC の `YYYY-MM-DDTHH:MM:SSZ` の書式で書くこと。'
 const FR_073_NO_FRACTION = '`GRS` は、形式の版に、小数秒と `Z` 以外の帯を書かないこと。'
@@ -20,7 +20,7 @@ const FR_073_NEWER_UNREADABLE = '`GRS` は、動いている `GRS` の造りが�
 // Why: CR-822 (JDG-2985) keeps the promise in FR-073; when the version is raised is docs/development-rules/10-versions.md.
 const FR_073_RAISE_TO_INSTANT = '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）が変わったとき、形式の版は、それまでのどの版よりも新しい時刻になること。'
 // Spec: IMPS-1015
-const FR_073_NO_LEDGER_ROW_BEFORE_USE = '`S-541` が `null` の間、どの変更も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）に行を足さないこと。'
+const FR_073_NO_LEDGER_ROW_BEFORE_USE = '`S-541` が `null` の間も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始め、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足すこと —— `S-541` が `null` の間、`GRS` は台帳の行で古い形の文書を読み替えない（1 文目）。'
 const CH_6_2_ID = '刊行するスキーマの `$id` は、`_assets/tbl-settings.md` の 表 T-206 の `S-540` の所とすること。'
 // Spec: IMPS-1384
 const CH_6_2_WRITTEN_FIRST =
@@ -54,7 +54,7 @@ const S_540 = settingDefault('S-540')
 const S_541 = settingDefault('S-541')
 
 // Why: FR-027's template carries the version this build knows; DR-4 names it as the one place.
-const KNOWN_VERSION = String(TEMPLATE_ROOT['schemaVersion'])
+const KNOWN_VERSION = String(TEMPLATE_ROOT['schemaVersionUtc'])
 const INSTANT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 function opened(root: Record<string, unknown>): ReturnType<typeof documentFromJson> {
@@ -109,15 +109,16 @@ describe(`表 T-052 DR-4 -- ${DR_4_FIRST_KEY}`, () => {
     const written = JSON.parse(jsonFromDocument(templateDocument())) as Record<string, unknown>
     expect(Object.keys(written)[0]).toBe('$schema')
     expect(written['$schema']).toBe(S_540)
-    for (const key of ['schemaVersion', 'documentStamp', 'changeLog']) {
+    for (const key of ['schemaVersionUtc', 'documentStamp']) {
       expect(Object.keys(written), key).toContain(key)
     }
+    expect(TEMPLATE_ROOT['changeLogEntries'], 'premise: the template holds no change log entry').toBeUndefined()
+    expect(Object.keys(written), 'changeLogEntries').not.toContain('changeLogEntries')
   })
 
-  it('DR-4 / RS-25: a document without "$schema" is refused with RS-25', () => {
+  it('DR-4: a document without "$schema" opens', () => {
     const reading = opened(withoutKey(TEMPLATE_ROOT, '$schema'))
-    expect(reading.ok).toBe(false)
-    if (!reading.ok) expect(reading.reason).toBe('RS-25')
+    expect(reading.ok, JSON.stringify(reading.ok ? null : reading.faults)).toBe(true)
   })
 })
 
@@ -148,9 +149,10 @@ describe(`Chapter 6.2 -- ${CH_6_2_NOT_REFUSED_BY_VALUE}`, () => {
 
 describe(`Chapter 6.2 -- ${CH_6_2_ROOT_ACCEPTS}`, () => {
   // Spec: IMPS-1385
-  it('the published root requires "$schema" and binds only its type, never a const', () => {
-    expect(PUBLISHED_SCHEMA['required']).toContain('$schema')
+  it('the published root takes "$schema" as a string property, never a const, and does not require it', () => {
+    expect(PUBLISHED_SCHEMA['required']).not.toContain('$schema')
     const own = PUBLISHED_SCHEMA['properties']?.['$schema'] as Record<string, unknown> | undefined
+    expect(own, 'the root lists "$schema"').toBeDefined()
     expect(own?.['type']).toBe('string')
     expect(own !== undefined && 'const' in own).toBe(false)
   })
@@ -170,15 +172,17 @@ describe(`Chapter 6.2 -- ${CH_6_2_ID}`, () => {
 
 describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
   // Spec: IMPS-1390
-  it('x-grsChanges is an array, and it is empty while S-541 is null', () => {
+  it('x-grsChanges is an array, and while S-541 is null it holds the CR-851 rows only', () => {
     expect(Array.isArray(PUBLISHED_SCHEMA['x-grsChanges'])).toBe(true)
     expect(S_541).toBe('null')
-    expect(PUBLISHED_SCHEMA['x-grsChanges']).toEqual([])
+    const rows = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
+    expect(rows.length, 'the CR-851 rows').toBeGreaterThan(0)
+    expect([...new Set(rows.map((one) => one.version))], 'every row is the CR-851 version').toEqual([KNOWN_VERSION])
   })
 
-  it(`FR-073 -- ${FR_073_NO_LEDGER_ROW_BEFORE_USE}`, () => {
+  it(`FR-073 -- the ledger source holds the same CR-851 rows while S-541 is null (JDG-3262)`, () => {
     expect(S_541).toBe('null')
-    expect(LEDGER_SOURCE['changes']).toEqual([])
+    expect(LEDGER_SOURCE['changes']).toEqual(PUBLISHED_SCHEMA['x-grsChanges'])
   })
 
   // Spec: IMPS-1388
@@ -191,14 +195,15 @@ describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
 describe(`FR-073 -- ${FR_073_FORM}`, () => {
   it(`FR-073 -- ${FR_073_NO_FRACTION}`, () => {
     const written = JSON.parse(jsonFromDocument(templateDocument())) as Record<string, unknown>
-    const version = String(written['schemaVersion'])
+    const version = String(written['schemaVersionUtc'])
     expect(version).toMatch(INSTANT_FORM)
     expect(version.length).toBe(20)
     expect(secondsMoved(version, 0)).toBe(version)
   })
 
   it(`FR-073 -- ${FR_073_RAISE_TO_INSTANT}`, () => {
-    const published = String(PUBLISHED_SCHEMA['properties']?.['schemaVersion']?.['const'])
+    const changes = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
+    const published = String(changes[changes.length - 1]?.version)
     expect(published).toBe(KNOWN_VERSION)
     expect(published).toMatch(INSTANT_FORM)
   })
@@ -209,16 +214,18 @@ describe(`FR-073 -- ${FR_073_NEWER_UNREADABLE}`, () => {
   it(`FR-073 -- ${FR_073_STRING_ORDER}: one second after the known version is newer`, () => {
     const later = secondsMoved(KNOWN_VERSION, 1)
     expect(later > KNOWN_VERSION).toBe(true)
-    const reading = opened({ ...TEMPLATE_ROOT, schemaVersion: later })
+    const reading = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: later })
     if (reading.ok) expect(reading.formatVersion).toBe('newerThanKnown')
     else expect(reading.reason).toBe('RS-64')
   })
 
-  it('FR-073: the known version itself and one second before it are not newer', () => {
-    for (const version of [KNOWN_VERSION, secondsMoved(KNOWN_VERSION, -1)]) {
-      const reading = opened({ ...TEMPLATE_ROOT, schemaVersion: version })
-      expect(reading.ok, version).toBe(true)
-      if (reading.ok) expect(reading.formatVersion, version).not.toBe('newerThanKnown')
-    }
+  it('FR-073: the known version itself opens and is not newer; one second before it is refused as too old, not as newer', () => {
+    const known = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: KNOWN_VERSION })
+    expect(known.ok, KNOWN_VERSION).toBe(true)
+    if (known.ok) expect(known.formatVersion, KNOWN_VERSION).not.toBe('newerThanKnown')
+    const before = secondsMoved(KNOWN_VERSION, -1)
+    const older = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: before })
+    expect(older.ok, before).toBe(false)
+    if (!older.ok) expect(older.reason, before).toBe('RS-91')
   })
 })

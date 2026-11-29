@@ -126,40 +126,30 @@ interface StoredRow {
 
 function threeTaskGroupDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
-  const row = (id: string, parentId: string | null, label: string, order: number): StoredRow => ({
+  const row = (id: string, parentId: string | null, label: string, order: number) => ({
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: label,
-    order,
+    siblingIndex: order,
   })
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { ...row(ALPHA, null, ALPHA_NAME, 0), derivedFromTaskUid: null, treeState: 'auto', color: null, minHeightPx: null },
-        { ...row(ALPHA_CHILD, ALPHA, ALPHA_CHILD_NAME, 0), derivedFromTaskUid: null, treeState: 'auto', color: null, minHeightPx: null },
-        { ...row(BETA, null, BETA_NAME, 1), derivedFromTaskUid: null, treeState: 'auto', color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: structuredClone(template.documentSettings),
+    schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      taskGroups: [
+        row(ALPHA, null, ALPHA_NAME, 0),
+        row(ALPHA_CHILD, ALPHA, ALPHA_CHILD_NAME, 0),
+        row(BETA, null, BETA_NAME, 1),
+      ],
+    },
   } as unknown as Document
 }
 
@@ -304,7 +294,14 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
       aimAtNothing()
     },
     panel: () => screen.last().propertiesPanel,
-    rows: () => (loop.document().schedule as any).taskGroups as readonly StoredRow[],
+    // Why: read back in the fixture's words: parentTaskGroupId (absent at depth 1) and siblingIndex.
+    rows: () =>
+      (loop.document().scheduleData.taskGroups ?? []).map((one) => ({
+        id: one.id,
+        parentId: one.parentTaskGroupId ?? null,
+        name: one.name ?? null,
+        order: one.siblingIndex ?? 0,
+      })),
   }
 }
 
@@ -398,8 +395,8 @@ describe('the manuscript still says what these cases read', () => {
       join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'),
       'utf8',
     ))
-    expect(at55).toContain('| AT-55 | `TaskGroup` | `order` |')
-    expect(at55).toContain('同じ親の下での並び')
+    expect(at55).toContain('| AT-55 | `TaskGroup` | `siblingIndex` |')
+    expect(at55).toContain('兄弟の中で何番目か')
   })
 })
 

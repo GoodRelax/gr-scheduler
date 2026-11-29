@@ -268,7 +268,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
   isTextEntryUnsettled: false,
   isSurfaceOpen: false,
-  gestureInFlight: false,
+  dragInProgress: false,
   isSearchPanelStanding: false,
   isDelayDiagnosticsReportStanding: false,
   isResourceListStanding: false,
@@ -290,9 +290,9 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
   ['RG-2', 'textEntry', 'isTextEntryUnsettled'],
   ['RG-3', 'confirmation', 'isConfirmationStanding'],
   ['RG-3', 'surface', 'isSurfaceOpen'],
-  ['RG-4', 'gesture', 'gestureInFlight'],
+  ['RG-4', 'gesture', 'dragInProgress'],
   ['RG-16', 'searchPanel', 'isSearchPanelStanding'],
-  ['RG-16', 'delayDiagnosticsReport', 'isDelayDiagnosticsReportStanding'],
+  ['RG-16', 'delayDiagnosisReport', 'isDelayDiagnosticsReportStanding'],
   ['RG-16', 'resourceList', 'isResourceListStanding'],
   ['RG-16', 'helpModal', 'isHelpStanding'],
   ['RG-14', 'propertiesPanel', 'isPropertiesPanelOpen'],
@@ -307,7 +307,7 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
 const EVERY_WORD: Record<EscapeTarget, true> = {
   notice: true,
   searchPanel: true,
-  delayDiagnosticsReport: true,
+  delayDiagnosisReport: true,
   resourceList: true,
   textEntry: true,
   confirmation: true,
@@ -392,7 +392,7 @@ describe(`RG-16, one window per Esc -- IN-4 (MUST): ${IN_4_ONE_WINDOW}`, () => {
     expect(REQUIREMENTS).toContain(IN_4_PANEL_FOCUS_FIRST)
   })
 
-  it.each(['delayDiagnosticsReport', 'helpModal'] as const)('the focused %s closes before the front-most window', (window) => {
+  it.each(['delayDiagnosisReport', 'helpModal'] as const)('the focused %s closes before the front-most window', (window) => {
     expect(escapeTarget({ ...everyWindow, focusedWindow: window })).toBe(window)
   })
 
@@ -401,7 +401,7 @@ describe(`RG-16, one window per Esc -- IN-4 (MUST): ${IN_4_ONE_WINDOW}`, () => {
   })
 
   it('RW-5: the report window opened after the search panel is in front of it', () => {
-    expect(escapeTarget({ ...everyWindow, isDelayDiagnosticsReportInFront: true })).toBe('delayDiagnosticsReport')
+    expect(escapeTarget({ ...everyWindow, isDelayDiagnosticsReportInFront: true })).toBe('delayDiagnosisReport')
     expect(escapeTarget({ ...everyWindow, isDelayDiagnosticsReportInFront: false })).toBe('searchPanel')
   })
 

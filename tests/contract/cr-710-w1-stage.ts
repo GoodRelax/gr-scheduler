@@ -37,10 +37,10 @@ export function jan(dayOfMonth: number, hhmm: string): string {
   return `2026-01-${String(dayOfMonth).padStart(2, '0')}T${hhmm}:00`
 }
 
-// Spec: AT-160, AT-161, AT-162
+// Spec: AT-161, AT-162
 /** @purity pure */
-export function span(ordinal: number, from: string, to: string): WorkingTime {
-  return { ordinal, fromTime: `${from}:00`, toTime: `${to}:00` }
+export function span(_ordinal: number, from: string, to: string): WorkingTime {
+  return { fromTime: `${from}:00`, toTime: `${to}:00` }
 }
 
 /** @purity pure */
@@ -52,17 +52,21 @@ export function spansOf(...pairs: readonly (readonly [string, string])[]): reado
 export const MORNING_AND_AFTERNOON = spansOf(['08:00', '12:00'], ['13:00', '17:00'])
 
 /** @purity pure */
-export function pairsOf(workingTimes: readonly WorkingTime[]): readonly (readonly [string | null, string | null])[] {
+export function pairsOf(workingTimes: readonly WorkingTime[]): readonly (readonly [string | undefined, string | undefined])[] {
   return workingTimes.map((one) => [one.fromTime, one.toTime] as const)
 }
 
-// Spec: AT-72, AT-73, AT-74, AT-158
+// Spec: AT-73, AT-74, AT-158
 /** @purity pure */
 export function weekDayOf(dayType: number, working: boolean, workingTimes: readonly WorkingTime[] = []): WeekDay {
-  return { ordinal: dayType, dayType, dayWorking: working, workingTimes, carry: {}, carryElements: [] }
+  return {
+    dayType: dayType as WeekDay['dayType'],
+    dayWorking: working,
+    ...(workingTimes.length === 0 ? {} : { workingTimes }),
+  }
 }
 
-// Spec: AT-77, AT-82, AT-159
+// Spec: AT-82, AT-159
 /** @purity pure */
 export function exceptionOf(
   ordinal: number,
@@ -72,15 +76,12 @@ export function exceptionOf(
   workingTimes: readonly WorkingTime[] = [],
 ): Exception {
   return {
-    ordinal,
     name: `exception ${ordinal}`,
     fromDate: jan(fromDay, '00:00'),
     toDate: jan(toDay, '23:59'),
     dayWorking: working,
-    recurrenceKind: 9,
-    workingTimes,
-    carry: {},
-    carryElements: [],
+    type: 9,
+    ...(workingTimes.length === 0 ? {} : { workingTimes }),
   }
 }
 
@@ -118,16 +119,13 @@ export function weekDaysOf(working: WorkingByDayType): readonly WeekDay[] {
 
 /** @purity pure */
 export function calendarRowOf(parts: CalendarParts = {}): Calendar {
+  const exceptions = parts.exceptions ?? []
   return {
     uid: 1,
     name: 'Standard',
     isBaseCalendar: true,
-    baseCalendarUid: null,
-    ordinal: 1,
-    carry: {},
-    carryElements: [],
     weekDays: weekDaysOf(parts.working ?? MONDAY_TO_FRIDAY),
-    exceptions: parts.exceptions ?? [],
+    ...(exceptions.length === 0 ? {} : { exceptions }),
   }
 }
 
@@ -136,8 +134,8 @@ export function workingCalendarOver(parts: CalendarParts = {}): WorkingCalendar 
   const calendar = calendarRowOf(parts)
   return {
     calendar,
-    weekDays: calendar.weekDays,
-    exceptions: calendar.exceptions,
+    weekDays: calendar.weekDays ?? [],
+    exceptions: calendar.exceptions ?? [],
     weekStartDay: parts.weekStartDay === undefined ? WEEK_STARTS_MONDAY : parts.weekStartDay,
   }
 }

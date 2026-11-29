@@ -7,16 +7,17 @@ import type {
   DocumentSettings,
   DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { PRINTED_TIME_ZONE, taskGroupNameOf, type Schedule, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { PRINTED_TIME_ZONE, standardTimeZoneKeyOf, taskGroupNameOf, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
   drawnSettingsOf,
+  rulerFontSizePxOf,
   type ScreenRect,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   groupDepthLimit,
-  keptInViewByTreeState,
+  keptInViewByShowMode,
   rulerTierOf,
   timeAxisOf,
   type ScheduleLayout,
@@ -32,6 +33,7 @@ import type {
   TaskGroupPanel,
   ScreenViewReadings,
 } from './screen-renderer'
+import { isCanvasElementShown, settingDefaultOf } from './screen-renderer'
 
 interface PanelIndex extends OpenArming {
   readonly groupsById: ReadonlyMap<string, TaskGroup>
@@ -39,8 +41,9 @@ interface PanelIndex extends OpenArming {
   readonly boxByTaskGroupId: ReadonlyMap<string, ScreenRect>
   readonly foldedTaskGroupCountByTaskGroupId: ReadonlyMap<string, number>
   readonly foldedTaskGroupCountAtLevelZero: number
+  readonly taskGroupIdsHoldingAPersonsHide: ReadonlySet<string>
   readonly rootGroups: readonly TaskGroup[]
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
 }
 
 type IndexCore = Omit<PanelIndex, keyof OpenArming>
@@ -49,6 +52,7 @@ interface OpenArming {
   readonly taskGroupIdsWithAnUnplacedTaskGroupBelow: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToOpen: ReadonlySet<string>
   readonly isAnyTaskGroupUnplaced: boolean
+  readonly isATopTaskGroupUnplaced: boolean
 }
 
 const TRUNCATION_MARK = '\u2026'
@@ -80,7 +84,7 @@ function availableLabelWidthPx(depth: number, settings: DrawnSettings): number {
     NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES['S-138'] * NOT_STORED_CHROME_SCALE['S-235'] +
     NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES['S-218']
   const available =
-    settings.taskGroupPanelWidthPx -
+    (settings.taskGroupPanelWidthPx ?? settingDefaultOf<number>('taskGroupPanelWidthPx')) -
     depth * settings.taskGroupTitleIndent -
     roomForControlsPx -
     roomForGrabStripPx
@@ -125,12 +129,12 @@ function taskGroupDepth(
   settings: DrawnSettings,
 ): number {
   let depth = 1
-  let parentId = group.parentId
-  while (parentId !== null && depth < settings.maxGroupDepth) {
+  let parentId = group.parentTaskGroupId
+  while (parentId !== undefined && depth < settings.maxGroupDepth) {
     const parent = groupsById.get(parentId)
     if (parent === undefined) return depth
     depth += 1
-    parentId = parent.parentId
+    parentId = parent.parentTaskGroupId
   }
   return depth
 }
@@ -162,7 +166,7 @@ function heldTaskGroupIdsOf(grabbed: GrabbedTaskGroup | null, groupsById: Readon
   if (grabbed === null) return held
   for (const group of groupsById.values()) {
     const climbed = new Set<string>()
-    for (let at: string | null = group.id; at !== null && !climbed.has(at); at = groupsById.get(at)?.parentId ?? null) {
+    for (let at: string | undefined = group.id; at !== undefined && !climbed.has(at); at = groupsById.get(at)?.parentTaskGroupId) {
       climbed.add(at)
       if (at === grabbed.taskGroupId) held.add(group.id)
     }
@@ -175,7 +179,7 @@ function heldTaskGroupIdsOf(grabbed: GrabbedTaskGroup | null, groupsById: Readon
 function grabCuesOf(
   grabbed: GrabbedTaskGroup | null,
   pointer: ScreenViewReadings['pointer'],
-  schedule: Schedule,
+  schedule: ScheduleData,
 ): Pick<TaskGroupPanel, 'dropCue' | 'grabCopy'> {
   if (grabbed === null) return { dropCue: null, grabCopy: null }
   const landing = grabbed.landing
@@ -221,6 +225,7 @@ function taskGroupTitleOf(
     isPinned,
     isSelected: chosenTaskGroupIds.has(group.id),
     foldedTaskGroupCount: index.foldedTaskGroupCountByTaskGroupId.get(group.id) ?? 0,
+    holdsAPersonsHideBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
     isHeld,
   }
 }
@@ -234,79 +239,72 @@ function placedRowIdsOf(readings: ScreenViewReadings): ReadonlySet<string> {
 }
 
 // Spec: HF-2, HF-10, HF-13, RS-28, RS-30, RS-31, T-329
-// Trap: task-group-tree-entrances.ts arms IC-58, IC-74 and IC-90 by these same tests
-// (isOpenAllBelowArmed, isEveryTaskGroupOpenArmed, isOpenOneLevelArmed); change both together.
-// Why: a child drawn only because of a temporarilyExpanded task group still counts for the one-level open
+// Trap: task-group-tree-entrances.ts arms IC-58, IC-74, IC-90 and IC-92 by these same tests (isOpenAllBelowArmed,
+// isEveryTaskGroupOpenArmed, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
+// Why: a child counts for the one-level open unless it is drawn by the depth, a pin or a shown task group's path
 // (decision 5 of CR-570). Every task group TD-6 / TD-7 keeps is placed, so the placed task groups are enough.
 /** @purity pure */
 function openArmingOf(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DrawnSettings,
   readings: ScreenViewReadings,
 ): OpenArming {
   const placed = placedRowIdsOf(readings)
-  const groupsById = new Map(schedule.taskGroups.map((group) => [group.id, group]))
+  const { taskGroups, groupsById } = taskGroupsIndexedOf(schedule)
   const taskGroupIdsWithAnUnplacedTaskGroupBelow = new Set<string>()
-  for (const group of schedule.taskGroups) {
+  for (const group of taskGroups) {
     if (placed.has(group.id)) continue
     // Trap: climbed guards a parentId ring; without it the climb never returns.
     const climbed = new Set<string>()
-    for (let at = group.parentId; at !== null && !climbed.has(at);) {
+    for (let at = group.parentTaskGroupId; at !== undefined && !climbed.has(at);) {
       climbed.add(at)
       taskGroupIdsWithAnUnplacedTaskGroupBelow.add(at)
-      at = groupsById.get(at)?.parentId ?? null
+      at = groupsById.get(at)?.parentTaskGroupId
     }
   }
 
   const depthLimit = groupDepthLimit(settings)
-  const pinned = new Set(settings.pinnedTaskGroupIds)
+  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
   const placedGroups = [...placed].flatMap((id) => groupsById.get(id) ?? [])
-  const keptByExpanded = keptInViewByTreeState(placedGroups, 'expandedOnly')
+  const keptByExpanded = keptInViewByShowMode(placedGroups)
   const taskGroupIdsWithAChildToOpen = new Set<string>()
-  for (const child of schedule.taskGroups) {
-    if (child.parentId === null) continue
+  for (const child of taskGroups) {
+    if (child.parentTaskGroupId === undefined) continue
     const isDrawnWithoutTemporary =
       placed.has(child.id) &&
       (taskGroupDepth(child, groupsById, settings) <= depthLimit ||
         pinned.has(child.id) ||
         keptByExpanded.has(child.id))
-    if (!isDrawnWithoutTemporary) taskGroupIdsWithAChildToOpen.add(child.parentId)
+    if (!isDrawnWithoutTemporary) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
   }
 
   return {
     taskGroupIdsWithAnUnplacedTaskGroupBelow,
     taskGroupIdsWithAChildToOpen,
-    isAnyTaskGroupUnplaced: schedule.taskGroups.some((group) => !placed.has(group.id)),
+    isAnyTaskGroupUnplaced: taskGroups.some((group) => !placed.has(group.id)),
+    isATopTaskGroupUnplaced: taskGroups.some((group) => group.parentTaskGroupId === undefined && !placed.has(group.id)),
   }
 }
 
 /** @purity pure */
 function panelIndexWithArmingOf(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DrawnSettings,
   readings: ScreenViewReadings,
-  isLevelZeroCollapsed: boolean,
 ): PanelIndex {
   return {
-    ...panelIndexOf(schedule, readings, isLevelZeroCollapsed, drawnPinIdsOf(settings, readings)),
+    ...panelIndexOf(schedule, readings, placedRowIdsOf(readings)),
     ...openArmingOf(schedule, settings, readings),
   }
 }
 
-// Spec: FR-098, TD-2, TD-3
-/** @purity pure */
-function drawnPinIdsOf(settings: DrawnSettings, readings: ScreenViewReadings): ReadonlySet<string> {
-  const placed = placedRowIdsOf(readings)
-  return new Set(settings.pinnedTaskGroupIds.filter((taskGroupId) => placed.has(taskGroupId)))
-}
-
 // Trap: visited guards a parentId ring; without it the walk never returns.
 /** @purity pure */
-function deepestFirstOf(childrenByParentId: ReadonlyMap<string | null, readonly TaskGroup[]>): readonly TaskGroup[] {
+function deepestFirstOf(childrenByParentId: ReadonlyMap<string | undefined, readonly TaskGroup[]>): readonly TaskGroup[] {
   const orderedDeepestFirst: TaskGroup[] = []
   const visited = new Set<string>()
   /** @purity pure */
-  const walkDeepestFirst = (parentId: string | null): void => {
+  const walkDeepestFirst = (parentId: string | undefined): void => {
     for (const child of childrenByParentId.get(parentId) ?? []) {
       if (visited.has(child.id)) continue
       visited.add(child.id)
@@ -314,62 +312,81 @@ function deepestFirstOf(childrenByParentId: ReadonlyMap<string | null, readonly 
       orderedDeepestFirst.push(child)
     }
   }
-  walkDeepestFirst(null)
+  walkDeepestFirst(undefined)
   return orderedDeepestFirst
 }
 
-// Spec: HF-12, HF-13, FR-098
-// Why: a drawn pin adds no count, so a fold above it counts only the task groups out of view (CR-862).
+type FoldedCounts = Pick<
+  IndexCore,
+  'foldedTaskGroupCountByTaskGroupId' | 'foldedTaskGroupCountAtLevelZero' | 'taskGroupIdsHoldingAPersonsHide'
+>
+
+// Spec: HF-12, HF-13, HF-18, FR-098
+// Why: the count is every task group below not drawn, by a person's hide or by the depth (JDG-3692); a drawn pin adds
+// none (CR-862). The caution band: one below is not drawn, and it or one on its way down is hidden by a person.
 /** @purity pure */
 function foldedCountsOf(
-  childrenByParentId: ReadonlyMap<string | null, readonly TaskGroup[]>,
-  drawnPinIds: ReadonlySet<string>,
-  isLevelZeroCollapsed: boolean,
-): Pick<IndexCore, 'foldedTaskGroupCountByTaskGroupId' | 'foldedTaskGroupCountAtLevelZero'> {
+  childrenByParentId: ReadonlyMap<string | undefined, readonly TaskGroup[]>,
+  placed: ReadonlySet<string>,
+): FoldedCounts {
   const foldedTaskGroupCountByTaskGroupId = new Map<string, number>()
-  const subtreeSizeByTaskGroupId = new Map<string, number>()
+  const taskGroupIdsHoldingAPersonsHide = new Set<string>()
+  /** @purity pure */
+  const unplacedAtOrBelow = (child: TaskGroup): number =>
+    (placed.has(child.id) ? 0 : 1) + (foldedTaskGroupCountByTaskGroupId.get(child.id) ?? 0)
+  /** @purity pure */
+  const holdsAPersonsHide = (child: TaskGroup): boolean =>
+    (isFoldedChild(child) && unplacedAtOrBelow(child) > 0) || taskGroupIdsHoldingAPersonsHide.has(child.id)
+  /** @purity pure */
+  const unplacedBelow = (children: readonly TaskGroup[]): number =>
+    children.reduce((count, child) => count + unplacedAtOrBelow(child), 0)
   for (const group of deepestFirstOf(childrenByParentId)) {
-    let subtreeSize = drawnPinIds.has(group.id) ? 0 : 1
-    let folded = 0
-    for (const child of childrenByParentId.get(group.id) ?? []) {
-      const childSubtree = subtreeSizeByTaskGroupId.get(child.id) ?? 1
-      subtreeSize += childSubtree
-      folded +=
-        group.treeState === 'collapsed' || child.treeState === 'hidden'
-          ? childSubtree
-          : (foldedTaskGroupCountByTaskGroupId.get(child.id) ?? 0)
-    }
-    subtreeSizeByTaskGroupId.set(group.id, subtreeSize)
-    foldedTaskGroupCountByTaskGroupId.set(group.id, folded)
+    const children = childrenByParentId.get(group.id) ?? []
+    foldedTaskGroupCountByTaskGroupId.set(group.id, unplacedBelow(children))
+    if (children.some(holdsAPersonsHide)) taskGroupIdsHoldingAPersonsHide.add(group.id)
   }
-
-  let foldedTaskGroupCountAtLevelZero = 0
-  for (const root of childrenByParentId.get(null) ?? []) {
-    const subtreeSize = subtreeSizeByTaskGroupId.get(root.id) ?? 1
-    foldedTaskGroupCountAtLevelZero +=
-      isLevelZeroCollapsed || root.treeState === 'hidden'
-        ? subtreeSize
-        : (foldedTaskGroupCountByTaskGroupId.get(root.id) ?? 0)
-  }
-  return { foldedTaskGroupCountByTaskGroupId, foldedTaskGroupCountAtLevelZero }
+  const foldedTaskGroupCountAtLevelZero = unplacedBelow(childrenByParentId.get(undefined) ?? [])
+  return { foldedTaskGroupCountByTaskGroupId, foldedTaskGroupCountAtLevelZero, taskGroupIdsHoldingAPersonsHide }
 }
 
 // Spec: HF-12, HF-13, HF-18
 /** @purity pure */
-function panelIndexOf(
-  schedule: Schedule,
-  readings: ScreenViewReadings,
-  isLevelZeroCollapsed: boolean,
-  drawnPinIds: ReadonlySet<string>,
-): IndexCore {
-  const groupsById = new Map<string, TaskGroup>()
-  const childrenByParentId = new Map<string | null, TaskGroup[]>()
-  for (const group of schedule.taskGroups) {
-    groupsById.set(group.id, group)
-    const siblings = childrenByParentId.get(group.parentId)
-    if (siblings === undefined) childrenByParentId.set(group.parentId, [group])
+function childrenByParentIdOf(taskGroups: readonly TaskGroup[]): ReadonlyMap<string | undefined, readonly TaskGroup[]> {
+  const childrenByParentId = new Map<string | undefined, TaskGroup[]>()
+  for (const group of taskGroups) {
+    const siblings = childrenByParentId.get(group.parentTaskGroupId)
+    if (siblings === undefined) childrenByParentId.set(group.parentTaskGroupId, [group])
     else siblings.push(group)
   }
+  return childrenByParentId
+}
+
+// Spec: HF-18, AT-153
+// Why: a person's hide (Retract Into Parent) or fold (Collapse Below) of the child; the root is no task group and
+// holds no value.
+/** @purity pure */
+function isFoldedChild(child: TaskGroup): boolean {
+  return child.showMode === 'hiddenUntilZoomIn' || child.showMode === 'hidden'
+}
+
+// Spec: HF-12, HF-13, HF-18
+/** @purity pure */
+function taskGroupsIndexedOf(schedule: ScheduleData): {
+  readonly taskGroups: readonly TaskGroup[]
+  readonly groupsById: ReadonlyMap<string, TaskGroup>
+} {
+  const taskGroups = schedule.taskGroups ?? []
+  return { taskGroups, groupsById: new Map(taskGroups.map((group) => [group.id, group])) }
+}
+
+/** @purity pure */
+function panelIndexOf(
+  schedule: ScheduleData,
+  readings: ScreenViewReadings,
+  placed: ReadonlySet<string>,
+): IndexCore {
+  const { taskGroups, groupsById } = taskGroupsIndexedOf(schedule)
+  const childrenByParentId = childrenByParentIdOf(taskGroups)
 
   const boxByTaskGroupId = new Map<string, ScreenRect>()
   for (const placed of readings.taskGroupBoxes) {
@@ -378,25 +395,18 @@ function panelIndexOf(
   }
 
   const taskGroupIdsWithDrawnChildren = new Set<string>()
-  for (const group of schedule.taskGroups) {
-    if (group.parentId === null) continue
+  for (const group of taskGroups) {
+    if (group.parentTaskGroupId === undefined) continue
     if (!boxByTaskGroupId.has(group.id)) continue
-    taskGroupIdsWithDrawnChildren.add(group.parentId)
+    taskGroupIdsWithDrawnChildren.add(group.parentTaskGroupId)
   }
 
-  const rootGroups = childrenByParentId.get(null) ?? []
-  const { foldedTaskGroupCountByTaskGroupId, foldedTaskGroupCountAtLevelZero } = foldedCountsOf(
-    childrenByParentId,
-    drawnPinIds,
-    isLevelZeroCollapsed,
-  )
-
+  const rootGroups = childrenByParentId.get(undefined) ?? []
   return {
     groupsById,
     taskGroupIdsWithDrawnChildren,
     boxByTaskGroupId,
-    foldedTaskGroupCountByTaskGroupId,
-    foldedTaskGroupCountAtLevelZero,
+    ...foldedCountsOf(childrenByParentId, placed),
     rootGroups,
     schedule,
   }
@@ -410,7 +420,7 @@ function groupGridLinesOf(
   index: PanelIndex,
   settings: DrawnSettings,
 ): readonly ScreenRect[] {
-  if (!settings.isGroupGridLinesVisible) return []
+  if (!isCanvasElementShown(settings, 'scheduleCanvasElements.isTaskGroupGridLinesVisible')) return []
   const placedBoxes = described.flatMap((title) => index.boxByTaskGroupId.get(title.taskGroupId) ?? [])
   return placedBoxes.map((box) => ({
     x: box.x,
@@ -420,19 +430,23 @@ function groupGridLinesOf(
   }))
 }
 
+/** @purity pure */
+function pinnedIdsOf(settings: DrawnSettings): ReadonlySet<string> {
+  return new Set(settings.pinnedTaskGroupIds ?? [])
+}
+
 // Spec: FR-085, FR-098
 /** @purity pure */
 export function taskGroupPanelFromSchedule(
-  schedule: Schedule,
+  schedule: ScheduleData,
   storedSettings: DocumentSettings,
   _selection: Selection,
   _session: ScreenSession,
   readings: ScreenViewReadings,
 ): TaskGroupPanel {
   const settings = drawnSettingsOf(storedSettings)
-  const isLevelZeroCollapsed = settings.levelZeroTreeState === 'collapsed'
-  const index = panelIndexWithArmingOf(schedule, settings, readings, isLevelZeroCollapsed)
-  const pinnedTaskGroupIds = new Set(settings.pinnedTaskGroupIds)
+  const index = panelIndexWithArmingOf(schedule, settings, readings)
+  const pinnedTaskGroupIds = pinnedIdsOf(settings)
   const chosenTaskGroupIds: ReadonlySet<string> = new Set(readings.selectedTaskGroupIds)
   const grabbed = readings.taskGroupGrabbedAt ?? null
   const heldIds = heldTaskGroupIdsOf(grabbed, index.groupsById)
@@ -455,7 +469,8 @@ export function taskGroupPanelFromSchedule(
     titles.push(taskGroupTitleOf(group, placed.box, false, index, settings, chosenTaskGroupIds, heldIds.has(group.id)))
   }
 
-  if (pinnedTitles.length === 0 && titles.length === 0 && !isLevelZeroCollapsed) {
+  // Why: a head Collapse Below leaves every top-level task group folded and none drawn; the head still answers.
+  if (pinnedTitles.length === 0 && titles.length === 0 && !index.rootGroups.some(isFoldedChild)) {
     return { pinnedTitles, titles }
   }
 
@@ -464,11 +479,8 @@ export function taskGroupPanelFromSchedule(
     titles,
     groupGridLines: groupGridLinesOf([...pinnedTitles, ...titles], index, settings),
     canOpenEveryTaskGroup: index.isAnyTaskGroupUnplaced,
-    canCloseEveryTaskGroup:
-      !isLevelZeroCollapsed && index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id)),
-    canOpenLevelZero: isLevelZeroCollapsed
-      ? index.rootGroups.length > 0
-      : index.rootGroups.some((taskGroup) => taskGroup.treeState === 'hidden'),
+    canCloseEveryTaskGroup: index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id)),
+    canOpenLevelZero: index.isATopTaskGroupUnplaced,
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }
@@ -480,22 +492,23 @@ export function taskGroupPanelFromSchedule(
 /** @purity pure */
 export function rulerAbbreviationsOf(
   regions: ScreenRegions,
-  schedule: Schedule,
+  schedule: ScheduleData,
   storedSettings: DocumentSettings,
   language: DisplayLanguage,
 ): readonly RulerAbbreviation[] {
   const settings = drawnSettingsOf(storedSettings)
-  if (!settings.isTimeOfDayVisible) return []
+  if (settings.isTimeOfDayVisible !== true) return []
   const panel = regions.taskGroupPanel
   const tier = rulerTierOf(timeAxisOf(storedSettings, regions).pxPerDay, storedSettings)
   // Trap: read through ?.: views built from a partial schedule carry no project.
-  const dataRegion = schedule.project?.scheduleDataTimeZone ?? PRINTED_TIME_ZONE
+  const offset = schedule.scheduleDataTimeZone?.utcOffset
+  const dataRegion = offset === undefined ? PRINTED_TIME_ZONE : standardTimeZoneKeyOf(offset)
   const width = Math.max(0, panel.width - NOT_STORED_TASK_GROUP_CONTROL_SIZES['S-313'])
   return rulerClockRowsOf(tier, settings, regions.timeRuler, dataRegion).map((row) => ({
     text: timeZoneAbbreviationOf(row.zoneKey, language),
     box: { x: panel.x, y: row.top, width, height: row.height },
     baseline: row.baseline,
-    fontPx: settings.rulerFontSizePx,
+    fontPx: rulerFontSizePxOf(settings),
   }))
 }
 

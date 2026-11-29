@@ -28,7 +28,7 @@ const IN_4_BOTH_SELECTIONS =
 
 type Loose = Record<string, unknown>
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = startupTemplate.schemaVersionUtc
 
 /** @purity pure */
 function templateDocument(): Document {
@@ -38,8 +38,8 @@ function templateDocument(): Document {
 }
 
 const DOCUMENT = templateDocument()
-const ROW_IDS = DOCUMENT.schedule.taskGroups.slice(0, 2).map((one) => one.id)
-const FIRST_TASK = { kind: 'task', uid: DOCUMENT.schedule.tasks[0]?.uid ?? 0 } as const
+const ROW_IDS = (DOCUMENT.scheduleData.taskGroups ?? []).slice(0, 2).map((one) => one.id)
+const FIRST_TASK = { kind: 'task', uid: DOCUMENT.scheduleData.tasks?.[0]?.uid ?? 0 } as const
 
 /** @purity pure */
 function selectionRegionOf(session: ScreenSession): Loose {

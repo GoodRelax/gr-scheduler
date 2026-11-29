@@ -5,16 +5,15 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/json-codec'
 import type { ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
 const verticalIn = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -100,12 +99,27 @@ interface Seed {
   readonly part?: Record<string, unknown>
 }
 
-function documentOf(seeds: readonly Seed[], settings: Record<string, unknown> = {}, schedule: Record<string, unknown> = {}) {
-  const rows = seeds.map((_one, index) => ({ id: `g${index + 1}`, parentId: null }))
-  const document = taskGroupDocument(rows, { isProgressMarkerVisible: false, ...settings }, schedule)
-  document.schedule.tasks = seeds.map((one, index) =>
-    taskOf(index + 1, { name: one.name, start: `${one.start}T08:00:00`, finish: `${one.finish}T17:00:00`, ...one.part }),
-  )
+const taskGroupIdOf = (index: number): string => `5c000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
+
+function documentOf(
+  seeds: readonly Seed[],
+  canvas: Record<string, unknown> = {},
+  settings: Record<string, unknown> = {},
+  schedule: Record<string, unknown> = {},
+) {
+  const rows = seeds.map((_one, index) => ({ id: taskGroupIdOf(index), parentId: null }))
+  const scheduleCanvasElements = { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false, ...canvas }
+  const document = taskGroupDocument(rows, { scheduleCanvasElements, ...settings }, schedule)
+  document.scheduleData.tasks = seeds.map((one, index) => {
+    const { grs, ...part } = one.part ?? {}
+    return taskOf(index + 1, {
+      name: one.name,
+      start: `${one.start}T08:00:00`,
+      finish: `${one.finish}T17:00:00`,
+      ...part,
+      grs: { taskGroupId: taskGroupIdOf(index), ...(grs as Record<string, unknown> | undefined) },
+    })
+  })
   return document
 }
 
@@ -160,10 +174,19 @@ describe('ND-5 (table T-251) -- the year beside the plan dates', () => {
   it('ND-5: 年を下 2 桁に縮めない -- 2005 is written 2005, not 05', () => {
     // Spec: ND-5
     const built = bench(
-      documentOf([{ name: 'Alpha', start: '2005-12-29', finish: '2006-01-05' }], {
-        isPlanDatesVisible: true,
-        scrollDate: '2005-12-01',
-      }),
+      documentOf(
+        [{ name: 'Alpha', start: '2005-12-29', finish: '2006-01-05' }],
+        { isPlanDatesVisible: true },
+        {
+          scrollPosition: {
+            type: 'fixed',
+            leftEdgeDay: '2005-12-01',
+            leftEdgeDayOffsetPercent: 0,
+            topEdgeTaskGroupId: taskGroupIdOf(0),
+            topEdgeTaskGroupOffsetPercent: 0,
+          },
+        },
+      ),
     )
     expect(labelOf(built.loop, 1)).toBe('Alpha 2005/12/29 - 2006/1/5')
   })
@@ -235,9 +258,10 @@ function delayMark(): DelayMark {
   // Why: a task that should have finished before the status date and has no actual start is late (PM-4).
   const document = documentOf(
     [{ name: 'Alpha', start: '2026-04-06', finish: '2026-04-24' }],
-    { isProgressMarkerVisible: true, themePreference: 'light' },
+    { isProgressStatusMarkVisible: true },
+    { themePreference: 'light' },
   )
-  document.schedule.project.statusDate = '2026-05-08'
+  document.scheduleData.project.statusDate = '2026-05-08T00:00:00'
   const built = bench(document)
   const marker = built.loop.current()?.geometry.tasks.find((one) => one.taskUid === 1)?.marker
   expect(marker?.symbol, 'premise: the late task carries PM-4').toBe('PM-4')
@@ -327,13 +351,14 @@ interface Ends {
   readonly fadeOutPx: number
 }
 
+// Why: an unset fade is an absent key (AT-40 / AT-41 are optional); the style is a chevron with the default paint.
 function chevronEnds(fadeInDays: number | null, fadeOutDays: number | null): Ends {
-  const document = documentOf([
-    { name: 'Alpha', start: '2026-04-06', finish: '2026-05-29', part: { fadeInDays, fadeOutDays } },
-  ])
-  document.schedule.taskVisuals = [
-    { taskUid: 1, shapeKind: 'chevron', milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null },
-  ]
+  const grs = {
+    style: { ...blankTaskStyle(false), taskShape: 'chevron' },
+    ...(fadeInDays === null ? {} : { startSlopeCalendarDays: fadeInDays }),
+    ...(fadeOutDays === null ? {} : { finishSlopeCalendarDays: fadeOutDays }),
+  }
+  const document = documentOf([{ name: 'Alpha', start: '2026-04-06', finish: '2026-05-29', part: { grs } }])
   const built = bench(document)
   const plan = built.loop.current()?.geometry.tasks.find((one) => one.taskUid === 1)?.plan as
     | { form: string; points: readonly { x: number; y: number }[] }
@@ -394,78 +419,14 @@ describe('S-63 -- isProgressMarkerVisible defaults to true', () => {
     // Spec: S-63
     const row = verticalIn('T-202', 'S-63')
     const key = bare(row.by['キー'] ?? '')
-    expect(key).toBe('isProgressMarkerVisible')
+    expect(key).toBe('scheduleCanvasElements.isProgressStatusMarkVisible')
     expect(bare(row.by['既定'] ?? '')).toBe('true')
     expect((SETTINGS_DEFAULTS as unknown as Record<string, unknown>)[key]).toBe(true)
     const template = JSON.parse(
       readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
     ) as { documentSettings: Record<string, unknown> }
-    expect(template.documentSettings[key]).toBe(true)
+    const held = key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], template.documentSettings)
+    expect(held).toBe(true)
   })
 })
 
-
-const T_297_DROP_FIRST = '`GRS JSON` を読むとき、`GRS` は、スキーマを走らせる前に、表 T-297 の列を捨てること。'
-// Spec: IMPS-1308
-const T_297_SILENT = '`GRS` は、捨てた列を通知しないこと。`GRS` は、捨てた列を書き戻さないこと。'
-
-const RETIRED: readonly { readonly entity: string; readonly column: string }[] = specTable('T-297').rows.map((row) => ({
-  entity: bare(row.cells[0] ?? ''),
-  column: bare(row.cells[1] ?? ''),
-}))
-
-function oldDocumentText(): string {
-  const document = documentOf([{ name: 'Alpha', start: '2026-04-06', finish: '2026-04-24' }])
-  const visual: Record<string, unknown> = {
-    taskUid: 1,
-    shapeKind: 'rectangle',
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }
-  // Why: the two values a saved document used to carry; any value is dropped before the schema runs.
-  for (const one of RETIRED) visual[one.column] = one.column === 'nameAnchor' ? 'middleRight' : 'start'
-  document.schedule.taskVisuals = [visual]
-  return JSON.stringify(document)
-}
-
-describe('T-297 -- retired columns are dropped when read', () => {
-  it('T-297 still says: スキーマを走らせる前に ... 捨てて読む / 通知してはならず、書き戻してもならない', () => {
-    expect(DESIGN).toContain(T_297_DROP_FIRST)
-    expect(DESIGN).toContain(T_297_SILENT)
-    expect(RETIRED).toEqual([
-      { entity: 'TaskVisual', column: 'nameAnchor' },
-      { entity: 'TaskVisual', column: 'nameAlign' },
-    ])
-  })
-
-  // Spec: IMPS-1925
-  it('RK-1 / RK-2: a document with nameAnchor / nameAlign opens without error and without a notice', () => {
-    // Spec: T-297, RK-1, RK-2
-    const decoded = documentFromJson(oldDocumentText())
-    expect(decoded.ok, JSON.stringify(decoded.ok ? '' : decoded.faults)).toBe(true)
-    if (!decoded.ok) return
-    for (const one of RETIRED) {
-      expect(decoded.unreadColumns.join(' '), `${T_297_SILENT}: ${one.column}`).not.toContain(one.column)
-    }
-    const visual = decoded.document.schedule.taskVisuals[0] as unknown as Record<string, unknown>
-    for (const one of RETIRED) expect(Object.keys(visual)).not.toContain(one.column)
-  })
-
-  it('RK-1 / RK-2: opening it raises no notice on the screen', () => {
-    // Spec: T-297
-    const decoded = documentFromJson(oldDocumentText())
-    if (!decoded.ok) throw new Error('premise: the document opens')
-    const built = bench(decoded.document as unknown as Record<string, unknown>)
-    expect(built.view().notices, T_297_SILENT).toEqual([])
-  })
-
-  it('RK-1 / RK-2: 書き戻してもならない -- saving does not write them back', () => {
-    // Spec: T-297
-    const decoded = documentFromJson(oldDocumentText())
-    if (!decoded.ok) throw new Error('premise: the document opens')
-    const written = jsonFromDocument(decoded.document)
-    for (const one of RETIRED) expect(written, T_297_SILENT).not.toContain(`"${one.column}"`)
-  })
-})

@@ -41,14 +41,25 @@
 ARMED_BY_ENTRY | keys | icon-roster.json $.icons[arms].specTableRowId
 why: restates the IC rows of table T-109 that carry an arm (icon-roster.json); keyed by Record<string, ...>, so a new arming icon compiles and arms nothing.
 
-FONT_SIZE_STEPS | array | generated DocumentSettings.fontSizeStep union
-why: restates the fontSizeStep values of docs/spec/_source/settings.json (DocumentSettings.fontSizeStep); typed FontSizeStep, so a removed step fails to compile but a new one is never reached.
+FONT_SIZE_PRESETS | array | generated DocumentSettings union
+why: restates the fontSizePreset values of docs/spec/_source/settings.json (DocumentSettings.fontSizePreset) in step order (field-commit.ts, also read by nextFontSizeStep); typed against fontSizePreset, so a removed preset fails to compile but a new one is never reached. Re-keyed from FONT_SIZE_STEP
+
+# Added 2026-11-28 by CR-851 apply 4 under JDG-4135 (owner: a temporary rise is allowed, to be paid after the CR-851 landing by another seat).
+PRESET_STEP | values | generated SETTINGS_CONSTANTS.fontSizeStepSizes keys
+why: restates the S/M/L steps of settings.json fontSizeStepSizes as the values of the preset map (screen-regions.ts); keyof checks the keys, no manuscript holds the preset -> step pairing (the S-70 note predates CR-851).
+
+REASON_OF_INVARIANT | keys | generated InvariantRow union
+why: restates the IV rows of notice-reasons.json (T-233, T-234) as a Temporary Record<string> of IV -> reason (edit-document.ts); the generated InvariantRow lives in another component, and no manuscript holds the pairs.
+
+STORED_COLUMN_OF_ROW | values | generated ColumnFilter.column union
+why: restates the ColumnFilter.column names of settings.json as the stored name of each table row (search-table-filters.ts); settings.json holds the name list only, not the row -> stored-name pairs.S of input-command-translator.ts (CR-851 renamed fontSizeStep to fontSizePreset; the copy there is folded into this one).
 
 # --- coincidental (2; CR-770 paid 1 on 2026-10-15) -----------------------
 
-CALENDAR_CONSUMED | array | mspdi-child-order.json $.parents.Project/Calendars/Calendar.children
-why: coincidental: the 6 Calendar children the MSPDI codec reads, a chosen subset of the XSD child order (8), not a copy of it.
 
 COLOR_FORM_OF_COLUMN | values | generated COLOR_NAME_VALUES.*.* keys
 why: coincidental: maps the color columns to the form each is drawn in; the forms are its values, typed against ColorForm, not a list of the forms.
+
+ColumnKind | union | mcp-tool-descriptions.json $.tools[].inputSchema.properties{}.type
+why: coincidental: JSON type names of a column in the frozen generated grs-json-schema.ts (JDG-3807); it shares 3 names with the MCP input types by chance. Held under JDG-4135 (2026-11-28, CR-851 apply 4).
 

@@ -1,72 +1,89 @@
-// File: DocumentCodec, MSPDI half: builds the task groups and memberships from the WBS tree of the imported tasks.
+// File: DocumentCodec, MSPDI half: builds the task groups from the WBS tree of the imported tasks and names each task's group.
 // @unit      UF-156  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-import type { Task, TaskGroup, TaskGroupMember } from '../../entity/document-model/schedule/schedule'
+import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
 
-interface ImportedTaskGroups {
-  readonly taskGroups: readonly TaskGroup[]
-  readonly taskGroupMembers: readonly TaskGroupMember[]
+export interface WbsRow {
+  readonly uid: number
+  readonly name?: string
+  readonly parentTaskUid?: number
 }
+
+export interface ImportedTaskGroups {
+  readonly taskGroups: readonly TaskGroup[]
+  readonly taskGroupIdOfTask: ReadonlyMap<number, string>
+}
+
+const NAME_MAX_LENGTH = 512
 
 // Spec: FR-058, IMPS-911, IMPS-912, IMPS-913
 /** @purity pure */
-export function taskGroupsFromTasks(tasks: readonly Task[], maxGroupDepth: number): ImportedTaskGroups {
+export function taskGroupsFromTasks(rows: readonly WbsRow[], maxGroupDepth: number): ImportedTaskGroups {
   const depths = new Map<number, number>()
-  const taskGroups: TaskGroup[] = []
-  const taskGroupMembers: TaskGroupMember[] = []
-  const taskGroupOfTask = new Map<number, string>()
   const parentUids = new Set<number>()
-  for (const task of tasks) if (task.parentTaskUid !== null) parentUids.add(task.parentTaskUid)
-
-  for (const task of tasks) {
-    const parentDepth = task.parentTaskUid === null ? 0 : depths.get(task.parentTaskUid) ?? 0
-    const depth = parentDepth + 1
-    depths.set(task.uid, depth)
+  for (const row of rows) if (row.parentTaskUid !== undefined) parentUids.add(row.parentTaskUid)
+  const ownGroupOfTask = new Map<number, string>()
+  const taskGroups: TaskGroup[] = []
+  const siblingCounts = new Map<string, number>()
+  for (const row of rows) {
+    const depth = (row.parentTaskUid === undefined ? 0 : depths.get(row.parentTaskUid) ?? 0) + 1
+    depths.set(row.uid, depth)
     if (depth > maxGroupDepth) continue
-    if (task.parentTaskUid !== null && !parentUids.has(task.uid)) continue
-    const parentTaskGroup = task.parentTaskUid === null ? null : taskGroupOfTask.get(task.parentTaskUid) ?? null
-    const id = rowIdOfTask(task.uid)
-    taskGroupOfTask.set(task.uid, id)
-    taskGroups.push({
-      id,
-      parentId: parentTaskGroup,
-      name: null,
-      derivedFromTaskUid: task.uid,
-      order: task.wbsOrder ?? 0,
-      treeState: 'auto',
-      editPermission: null,
-      color: null,
-      minHeightPx: null,
-    })
+    if (row.parentTaskUid !== undefined && !parentUids.has(row.uid)) continue
+    const parentId = row.parentTaskUid === undefined ? undefined : ownGroupOfTask.get(row.parentTaskUid)
+    const id = rowIdOfTask(row.uid)
+    ownGroupOfTask.set(row.uid, id)
+    const siblingIndex = siblingCounts.get(parentId ?? '') ?? 0
+    siblingCounts.set(parentId ?? '', siblingIndex + 1)
+    taskGroups.push(taskGroupOfRow(row, id, parentId, siblingIndex))
   }
+  return { taskGroups, taskGroupIdOfTask: taskGroupIdsOf(rows, ownGroupOfTask) }
+}
 
-  for (const task of tasks) {
-    const own = taskGroupOfTask.get(task.uid)
-    const taskGroupId = own ?? deepestAncestorTaskGroup(task, tasks, taskGroupOfTask)
-    if (taskGroupId === null) continue
-    taskGroupMembers.push({ taskUid: task.uid, taskGroupId })
+// Spec: FR-058
+// Why: the name is copied at this import only; a later rename of the task does not follow it.
+/** @purity pure */
+function taskGroupOfRow(row: WbsRow, id: string, parentId: string | undefined, siblingIndex: number): TaskGroup {
+  const name = row.name
+  const isNameKept = name !== undefined && name !== '' && [...name].length <= NAME_MAX_LENGTH
+  return {
+    id,
+    ...(isNameKept ? { name } : {}),
+    ...(parentId === undefined ? {} : { parentTaskGroupId: parentId }),
+    siblingIndex,
+    representativeTaskUid: row.uid,
   }
-  return { taskGroups, taskGroupMembers }
+}
+
+// Why: a task outside every group's subtree (a parent ring) falls back to a group id of its own uid.
+/** @purity pure */
+function taskGroupIdsOf(rows: readonly WbsRow[], ownGroupOfTask: ReadonlyMap<number, string>): ReadonlyMap<number, string> {
+  const parentOf = new Map(rows.map((row) => [row.uid, row.parentTaskUid]))
+  const ids = new Map<number, string>()
+  for (const row of rows) {
+    ids.set(row.uid, ownGroupOfTask.get(row.uid) ?? deepestAncestorTaskGroup(row, parentOf, ownGroupOfTask)
+      ?? rowIdOfTask(row.uid))
+  }
+  return ids
 }
 
 // Spec: IMPS-911
 /** @purity pure */
 function deepestAncestorTaskGroup(
-  task: Task,
-  tasks: readonly Task[],
-  taskGroupOfTask: ReadonlyMap<number, string>,
-): string | null {
-  let at: number | null = task.parentTaskUid
+  row: WbsRow,
+  parentOf: ReadonlyMap<number, number | undefined>,
+  ownGroupOfTask: ReadonlyMap<number, string>,
+): string | undefined {
+  let at = row.parentTaskUid
   // Trap: bounded by the task count, since a parentTaskUid ring is refused only after this runs.
-  for (let steps = 0; steps < tasks.length && at !== null; steps += 1) {
-    const row = taskGroupOfTask.get(at)
-    if (row !== undefined) return row
-    const parent: Task | undefined = tasks.find((one) => one.uid === at)
-    at = parent === undefined ? null : parent.parentTaskUid
+  for (let steps = 0; steps < parentOf.size && at !== undefined; steps += 1) {
+    const id = ownGroupOfTask.get(at)
+    if (id !== undefined) return id
+    at = parentOf.get(at)
   }
-  return null
+  return undefined
 }
 
 // Why: derived from the task UID, since a pure function may not mint a random UUID; importing twice gives the same ids.

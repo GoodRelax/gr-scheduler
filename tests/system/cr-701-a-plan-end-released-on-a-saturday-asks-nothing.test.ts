@@ -29,60 +29,50 @@ const CONFIRMATION = `[data-role="${bare(rowOf(specTable('T-103'), 'U-55').cells
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; schemaVersion: string; schedule: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+) as { $schema: string; schemaVersionUtc: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 // Why: January 2026 runs Mon 5 .. Fri 9, Sat 10; the template calendar works Mon-Fri and has no January exception.
 const day = (dayOfMonth: number, time = '08:00:00'): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T${time}`
 const ROW = '5c000000-0000-4000-8000-000000006680'
 // Why: the Command Palette opens over the left of the canvas; the view starts two weeks early so the bar lies clear of it.
-const CLEAR_OF_THE_PALETTE = '2025-12-20T00:00:00'
+const CLEAR_OF_THE_PALETTE = '2025-12-20'
+const THEME = { type: 'theme' }
 
 /** @purity pure */
 function fixture(): string {
+  const project = Object.fromEntries(Object.entries(TEMPLATE.scheduleData['project']).filter(([key]) => key !== 'statusDate'))
   const built = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      ...TEMPLATE.schedule,
-      project: { ...TEMPLATE.schedule['project'], statusDate: null, uidHighWaterMark: 100 },
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: TEMPLATE.documentStamp,
+    documentSettings: {
+      ...TEMPLATE.documentSettings,
+      dayWidthPx: 22.5,
+      scrollPosition: { type: 'fixed', leftEdgeDay: CLEAR_OF_THE_PALETTE, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: ROW, topEdgeTaskGroupOffsetPercent: 0 },
+    },
+    scheduleData: {
+      scheduleDataTimeZone: TEMPLATE.scheduleData['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      calendars: TEMPLATE.scheduleData['calendars'],
+      project,
+      highestIssuedUid: 100,
       tasks: [
         {
           uid: 1,
-          parentTaskUid: null,
-          wbsOrder: 1,
           name: 'Alpha',
           start: day(5),
           finish: day(7, '17:00:00'),
           milestone: false,
-          deadline: null,
-          notes: null,
-          calendarUid: null,
-          actualStart: null,
-          actualFinish: null,
-          stop: null,
-          resume: null,
-          resumeValid: null,
           percentComplete: 0,
-          fadeInDays: null,
-          fadeOutDays: null,
-          dependencies: [],
-          carry: {},
-          carryElements: [],
+          siblingIndex: 0,
+          grs: {
+            style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },
+            taskGroupId: ROW,
+          },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [{ ...TEMPLATE.schedule['taskGroups'][0], id: ROW, parentId: null, name: 'Row A', order: 0, treeState: 'auto', minHeightPx: null }],
-      taskGroupMembers: [{ taskUid: 1, taskGroupId: ROW }],
-      taskVisuals: [{ taskUid: 1, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null }],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: ROW, name: 'Row A', siblingIndex: 0, style: { color: THEME } }],
     },
-    documentSettings: { ...TEMPLATE.documentSettings, zoomX: 6, scrollDate: CLEAR_OF_THE_PALETTE, scrollDateFraction: 0, scrollTaskGroupId: ROW, scrollTaskGroupFraction: 0 },
-    documentStamp: TEMPLATE.documentStamp,
-    changeLog: [],
   }
   const checked = validateDocument(built)
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
@@ -101,8 +91,8 @@ async function readHeld(page: Page): Promise<Held> {
     const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): any } }).grSchedulerAgentApi
     const held = api.readDocument()
     return {
-      finish: String(held.schedule.tasks[0].finish).slice(0, 10),
-      exceptions: JSON.stringify(held.schedule.calendars.map((one: { exceptions: unknown }) => one.exceptions)),
+      finish: String(held.scheduleData.tasks[0].finish).slice(0, 10),
+      exceptions: JSON.stringify(held.scheduleData.calendars.map((one: { exceptions: unknown }) => one.exceptions)),
       stamp: held.documentStamp,
     }
   })

@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskVisual } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -16,7 +15,7 @@ import { searchJumpWrites } from '../../src/use-case/edit-document/edit-document
 import { SCREEN, shell, taskGroupDocument, taskOf, type ShellBench, type TaskGroupSeed } from '../unit/cr-541-stage'
 import { specTable } from './spec-table'
 
-type TreeState = 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
+type TreeState = 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
 type Loose = Record<string, any>
 
 const CR_862 = readFileSync(
@@ -76,20 +75,30 @@ interface Arranged {
   readonly zoomY: number
   readonly states?: Readonly<Record<string, TreeState>>
   readonly pinned?: readonly string[]
-  readonly levelZero?: 'auto' | 'collapsed'
 }
 
 const seedsOf = (arranged: Arranged): TaskGroupSeed[] =>
-  TREE.map((one) => ({ ...one, treeState: arranged.states?.[NAMES[one.id]!] ?? 'auto' }))
+  TREE.map((one) => {
+    const showMode = arranged.states?.[NAMES[one.id]!]
+    return showMode === undefined ? { ...one } : { ...one, showMode }
+  })
+
+// Spec: S-87, S-88, FR-018
+const depthAt = (zoomY: number): number => {
+  let limit = 1
+  for (let depth = 2; depth <= SETTINGS_CONSTANTS.maxGroupDepth; depth++) if (zoomY >= thresholdOf(depth)) limit = depth
+  return limit
+}
+const verticalZoomOf = (zoomY: number): Loose =>
+  zoomY >= 1 ? { ratio: zoomY } : { ratio: 1, automaticallyShownDepth: depthAt(zoomY) }
 
 function documentOf(arranged: Arranged, schedule: Loose = {}): Loose {
+  const pinned = (arranged.pinned ?? []).map((name) => ID_OF[name]!)
   return taskGroupDocument(
     seedsOf(arranged),
     {
-      zoomY: arranged.zoomY,
-      scrollTaskGroupId: X,
-      levelZeroTreeState: arranged.levelZero ?? 'auto',
-      [PINNED_KEY]: (arranged.pinned ?? []).map((name) => ID_OF[name]!),
+      verticalZoom: verticalZoomOf(arranged.zoomY),
+      ...(pinned.length === 0 ? {} : { [PINNED_KEY]: pinned }),
     },
     schedule,
   )
@@ -99,7 +108,7 @@ const ENVIRONMENT = { ...SCREEN, propertyPanelWidth: 0 }
 
 function layoutOfDocument(doc: Loose, shown: readonly number[] | null = null): ScheduleLayout {
   const regions = regionsFromScreen(ENVIRONMENT as never, doc.documentSettings)
-  return layoutFromSchedule(doc.schedule, doc.documentSettings, regions, undefined, undefined, shown === null ? null : new Set(shown))
+  return layoutFromSchedule(doc.scheduleData, doc.documentSettings, regions, undefined, undefined, shown === null ? null : new Set(shown))
 }
 
 const drawnOf = (arranged: Arranged, shown: readonly number[] | null = null): string[] =>
@@ -116,7 +125,7 @@ const stageOf = (doc: Loose): ShellBench => {
 }
 const drawnIn = (bench: ShellBench): string[] => (bench.loop.current()?.layout.taskGroups ?? []).map((one) => one.taskGroupId)
 const statesIn = (bench: ShellBench): Record<string, string> =>
-  Object.fromEntries(bench.groups().map((one: Loose) => [NAMES[one.id] ?? one.id, one.treeState]))
+  Object.fromEntries(bench.groups().map((one: Loose) => [NAMES[one.id] ?? one.id, one.showMode ?? 'automatic']))
 
 describe('CR-862 -- the manuscript these cases are driven by', () => {
   it('CR-862 names the rulings it applies and the rows it changes', () => {
@@ -127,7 +136,7 @@ describe('CR-862 -- the manuscript these cases are driven by', () => {
 
   it('table T-329 still holds TD-1 .. TD-8, and FR-018 owns each row', () => {
     expect(specTable('T-329').rows.map((one) => one.id), 'T-329').toEqual(['TD-1', 'TD-2', 'TD-3', 'TD-4', 'TD-5', 'TD-6', 'TD-7', 'TD-8'])
-    expect(cellsOf('T-329', 'TD-1'), 'TD-1 reads S-418').toContain('S-418')
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so TD-1 no longer reads its row.
     expect(cellsOf('T-329', 'TD-5'), 'TD-5 is the pin (FR-098)').toContain('FR-098')
   })
 
@@ -153,10 +162,10 @@ describe('CR-862 TD-2 / TD-3 -- a pinned task group is drawn when it or an ances
     { name: 'TD-2: P itself is hidden', states: { P: 'hidden' }, drawn: ['A', 'P', 'X', 'Y', 'Y1'] },
     { name: 'TD-3: the parent A is hidden', states: { A: 'hidden' }, drawn: ['P', 'X', 'Y', 'Y1'] },
     { name: 'TD-3: the grandparent X is hidden', states: { X: 'hidden' }, drawn: ['P', 'Y', 'Y1'] },
-    { name: 'TD-3: the parent A is collapsed (JDG-3811)', states: { A: 'collapsed' }, drawn: ['A', 'P', 'X', 'Y', 'Y1'] },
-    { name: 'TD-3: the grandparent X is collapsed (JDG-3811)', states: { X: 'collapsed' }, drawn: ['P', 'X', 'Y', 'Y1'] },
+    { name: 'TD-3: the parent A is collapsed (JDG-3811)', states: { P: 'hiddenUntilZoomIn' }, drawn: ['A', 'P', 'X', 'Y', 'Y1'] },
+    { name: 'TD-3: the grandparent X is collapsed (JDG-3811)', states: { A: 'hiddenUntilZoomIn' }, drawn: ['P', 'X', 'Y', 'Y1'] },
     { name: 'TD-2 and TD-3: P and A are both hidden', states: { A: 'hidden', P: 'hidden' }, drawn: ['P', 'X', 'Y', 'Y1'] },
-    { name: 'TD-3: A is hidden and P is expanded -- its children still are not drawn', states: { A: 'hidden', P: 'expanded' }, drawn: ['P', 'X', 'Y', 'Y1'] },
+    { name: 'TD-3: A is hidden and P is expanded -- its children still are not drawn', states: { A: 'hidden', K1: 'shown', K2: 'shown' }, drawn: ['P', 'X', 'Y', 'Y1'] },
   ]
 
   // Spec: IMPS-779
@@ -170,10 +179,6 @@ describe('CR-862 TD-2 / TD-3 -- a pinned task group is drawn when it or an ances
 })
 
 describe('CR-862 -- what still beats the pin, and what the pin still beats', () => {
-  it.each([{}, { A: 'hidden' }, { P: 'hidden' }] as const)('TD-1: a collapsed level zero draws no task group, the pinned one included (%o)', (states) => {
-    expect(drawnOf({ zoomY: 1, states, pinned: ['P'], levelZero: 'collapsed' }), 'CR-862 TD-1 still beats the pin').toEqual([])
-  })
-
   it.each([{}, { A: 'hidden' }, { P: 'hidden' }] as const)('TD-8: the schedule filter leaves out P and everything under it, so P is not drawn (%o)', (states) => {
     const shown = [TASK_OF['Y1']!]
     expect(named(drawnOf({ zoomY: 1, states, pinned: ['P'] }, shown)), 'CR-862 decision 4: TD-8 beats the pin').not.toContain('P')
@@ -191,7 +196,7 @@ describe('CR-862 -- what still beats the pin, and what the pin still beats', () 
     expect(named(drawnOf({ zoomY, states: { A: 'hidden' }, pinned: ['P'] })), 'CR-862 TD-5 still beats the zoom drop').toContain('P')
   })
 
-  it.each([{ A: 'hidden' }, { P: 'hidden' }, { A: 'collapsed' }, { X: 'collapsed' }] as const)(
+  it.each([{ A: 'hidden' }, { P: 'hidden' }, { P: 'hiddenUntilZoomIn' }, { A: 'hiddenUntilZoomIn' }] as const)(
     'monotonic: with the values fixed (%o), lowering zoomY never draws more task groups, and P stays drawn',
     (states) => {
       let before = Number.POSITIVE_INFINITY
@@ -210,7 +215,7 @@ describe('CR-862 section 5 -- the presses of the Gherkin scenarios, through the 
     const bench = stageOf(documentOf({ zoomY: 1, pinned: ['P'] }))
     expect(named(drawnIn(bench)), 'premise: A is drawn').toContain('A')
     bench.press(TASK_GROUP_PANEL, HIDE, A)
-    expect(statesIn(bench)['A'], 'premise: T-328 hidePressed wrote hidden on A').toBe('hidden')
+    expect(statesIn(bench)['A'], 'premise: T-328 retractIntoParentPressed wrote hidden on A').toBe('hidden')
     const drawn = named(drawnIn(bench))
     expect(drawn, 'CR-862 TD-3: A is not drawn').not.toContain('A')
     expect(drawn, 'CR-862 TD-3: the pinned P is drawn').toContain('P')
@@ -220,10 +225,10 @@ describe('CR-862 section 5 -- the presses of the Gherkin scenarios, through the 
   it('HF-11 on the ancestor X: P keeps the value T-328 writes and is drawn; unpinned, it is not drawn', () => {
     const bench = stageOf(documentOf({ zoomY: 1, pinned: ['P'] }))
     bench.press(TASK_GROUP_PANEL, FOLD_BELOW, X)
-    expect(statesIn(bench)['P'], 'T-328 allBelowFoldPressed: P below X is collapsed').toBe('collapsed')
+    expect(statesIn(bench)['P'], 'T-328 collapseBelowPressed: P below X is hiddenUntilZoomIn').toBe('hiddenUntilZoomIn')
     expect(named(drawnIn(bench)), 'CR-862 TD-3 (JDG-3811): P is drawn under the collapsed X').toContain('P')
     const unpinned = structuredClone(bench.loop.document()) as Loose
-    unpinned.documentSettings[PINNED_KEY] = []
+    delete unpinned.documentSettings[PINNED_KEY]
     expect(named(layoutOfDocument(unpinned).taskGroups.map((one) => one.taskGroupId)), 'CR-862: unpinned, the fold wins').not.toContain('P')
   })
 })
@@ -233,25 +238,26 @@ describe('CR-862 decision 2 -- a press on P drawn only by its pin writes auto on
   const ZOOM = 0.6
   const WAYS: readonly { readonly name: string; readonly way: Readonly<Record<string, TreeState>> }[] = [
     { name: 'A hidden', way: { A: 'hidden' } },
-    { name: 'A collapsed', way: { A: 'collapsed' } },
-    { name: 'X hidden and A collapsed', way: { X: 'hidden', A: 'collapsed' } },
+    { name: 'A collapsed', way: { P: 'hiddenUntilZoomIn' } },
+    { name: 'X hidden and A collapsed', way: { X: 'hidden', P: 'hiddenUntilZoomIn' } },
   ]
   // Spec: T-328, HF-13, HF-2, HF-14
-  // Why: the own values are the T-328 rows on an auto P with auto children.
+  // Why: the own values are the T-328 rows on an automatic P with automatic children.
   const PRESSES: readonly {
     readonly row: string
     readonly entry: string
     readonly own: Readonly<Record<string, TreeState>>
     readonly drawnAfter: readonly string[]
+    readonly undrawnAfter: readonly string[]
     readonly adds: boolean
   }[] = [
-    { row: 'HF-13', entry: OPEN_ONE_LEVEL, own: { P: 'expanded' }, drawnAfter: ['A', 'P', 'K1', 'K2'], adds: false },
-    { row: 'HF-2', entry: OPEN_ALL_BELOW, own: { P: 'temporarilyExpanded', K1: 'temporarilyExpanded' }, drawnAfter: ['A', 'P', 'K1', 'K2', 'K1a'], adds: false },
-    { row: 'HF-14', entry: ADD_CHILD, own: { P: 'temporarilyExpanded' }, drawnAfter: ['A', 'P', 'K1', 'K2'], adds: true },
+    { row: 'HF-13', entry: OPEN_ONE_LEVEL, own: { K1: 'shown', K2: 'shown' }, drawnAfter: ['A', 'P', 'K1', 'K2'], undrawnAfter: [], adds: false },
+    { row: 'HF-2', entry: OPEN_ALL_BELOW, own: { K1: 'shown', K2: 'shown', K1a: 'shown' }, drawnAfter: ['A', 'P', 'K1', 'K2', 'K1a'], undrawnAfter: [], adds: false },
+    { row: 'HF-14', entry: ADD_CHILD, own: {}, drawnAfter: ['A', 'P'], undrawnAfter: ['K1', 'K2'], adds: true },
   ]
   const cases = WAYS.flatMap((way) => PRESSES.map((press) => ({ ...way, ...press })))
 
-  it.each(cases)('$row on P with $name: the way is auto, P takes its T-328 value, and what the press opens is drawn', ({ way, entry, own, drawnAfter, adds, row }) => {
+  it.each(cases)('$row on P with $name: the way is auto, P takes its T-328 value, and what the press opens is drawn', ({ way, entry, own, drawnAfter, undrawnAfter, adds, row }) => {
     const bench = stageOf(documentOf({ zoomY: ZOOM, states: way, pinned: ['P'] }))
     const before = statesIn(bench)
     const beforeIds = bench.groups().map((one: Loose) => one.id as string)
@@ -261,16 +267,17 @@ describe('CR-862 decision 2 -- a press on P drawn only by its pin writes auto on
     bench.press(TASK_GROUP_PANEL, entry, P)
 
     const after = statesIn(bench)
-    const expected: Record<string, string> = { ...before, ...Object.fromEntries(Object.keys(way).map((name) => [name, 'auto'])), ...own }
+    const expected: Record<string, string> = { ...before, ...Object.fromEntries(Object.keys(way).map((name) => [name, 'automatic'])), ...own }
     const addedIds = bench.groups().map((one: Loose) => one.id as string).filter((id: string) => !beforeIds.includes(id))
     expect(addedIds.length, `${row}: the press adds ${adds ? 'one task group' : 'nothing'}`).toBe(adds ? 1 : 0)
     for (const id of addedIds) {
-      expect(after[id], 'HF-14: the added task group stands temporarilyExpanded').toBe('temporarilyExpanded')
-      expected[id] = 'temporarilyExpanded'
+      expect(after[id], 'HF-14: the added task group stands shown (CM-26)').toBe('shown')
+      expected[id] = 'shown'
     }
     expect(after, `CR-862 decision 2 / ${row}: the way up is written auto, the rest as T-328 says`).toEqual(expected)
     const drawn = drawnIn(bench)
     for (const name of drawnAfter) expect(named(drawn), `CR-862 decision 2 / ${row}: ${name} is drawn`).toContain(name)
+    for (const name of undrawnAfter) expect(named(drawn), `${row}: ${name} keeps its own show mode, undrawn`).not.toContain(name)
     for (const id of addedIds) expect(drawn, 'CR-862 decision 2 / HF-14: the added task group is drawn').toContain(id)
   })
 
@@ -289,12 +296,12 @@ describe('CR-862 decision 3 -- P\'s own hide still writes its values as today', 
     const bench = stageOf(documentOf({ zoomY: 1, states: { A: 'hidden' }, pinned: ['P'] }))
     const before = statesIn(bench)
     bench.press(TASK_GROUP_PANEL, HIDE, P)
-    expect(statesIn(bench), 'CR-862 decision 3 / T-328 hidePressed: no way write').toEqual({
+    expect(statesIn(bench), 'CR-862 decision 3 / T-328 retractIntoParentPressed: no way write').toEqual({
       ...before,
       P: 'hidden',
-      K1: 'collapsed',
-      K1a: 'collapsed',
-      K2: 'collapsed',
+      K1: 'hidden',
+      K1a: 'hidden',
+      K2: 'hidden',
     })
     const drawn = named(drawnIn(bench))
     expect(drawn, 'CR-862 TD-2: P is drawn by its pin').toContain('P')
@@ -308,35 +315,31 @@ describe('CR-862 section 4 (EL-20 row) -- a dependency end in a drawn pinned tas
       { zoomY: 1, states, pinned },
       {
         tasks: [
-          taskOf(1),
+          taskOf(1, { grs: { taskGroupId: Y } }),
           taskOf(2, {
             start: '2026-04-13T08:00:00',
             finish: '2026-04-17T17:00:00',
-            dependencies: [{ predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }],
+            predecessorLinks: [{ predecessorUid: 1, type: 1 }],
+            grs: { taskGroupId: P },
           }),
         ],
-        taskGroupMembers: [
-          { taskUid: 1, taskGroupId: Y },
-          { taskUid: 2, taskGroupId: P },
-        ],
-        taskVisuals: [blankTaskVisual(1), blankTaskVisual(2)],
       },
     )
   const scene = (doc: Loose) => {
     const regions = regionsFromScreen(ENVIRONMENT as never, doc.documentSettings)
-    const layout = layoutFromSchedule(doc.schedule, doc.documentSettings, regions)
-    const geometry = geometryFromLayout(doc.schedule, doc.documentSettings, layout, regions, emptySelection(), null)
+    const layout = layoutFromSchedule(doc.scheduleData, doc.documentSettings, regions)
+    const geometry = geometryFromLayout(doc.scheduleData, doc.documentSettings, layout, regions, emptySelection(), null)
     const line = (geometry.dependencies as unknown as readonly Loose[]).find((one) => one.predecessorUid === 1 && one.successorUid === 2)
     return { placed: layout.placements.some((one) => one.taskUid === 2), line }
   }
 
-  it.each([{ A: 'hidden' }, { P: 'hidden' }, { A: 'collapsed' }] as const)('%o: unpinned, Task 2 is not drawn and its end is an EL-20 end (premise)', (states) => {
+  it.each([{ A: 'hidden' }, { P: 'hidden' }, { P: 'hiddenUntilZoomIn' }] as const)('%o: unpinned, Task 2 is not drawn and its end is an EL-20 end (premise)', (states) => {
     const { placed, line } = scene(dependent([], states))
     expect(placed, 'premise: Task 2 is not drawn').toBe(false)
     expect(line?.continuation?.farUid, 'premise EL-20: the line carries a mark leading to Task 2').toBe(2)
   })
 
-  it.each([{ A: 'hidden' }, { P: 'hidden' }, { A: 'collapsed' }] as const)('%o: pinned, Task 2 is drawn and the line carries no EL-20 mark to it', (states) => {
+  it.each([{ A: 'hidden' }, { P: 'hidden' }, { P: 'hiddenUntilZoomIn' }] as const)('%o: pinned, Task 2 is drawn and the line carries no EL-20 mark to it', (states) => {
     const { placed, line } = scene(dependent(['P'], states))
     expect(placed, 'CR-862 TD-2 / TD-3: Task 2 in the drawn pinned task group is drawn').toBe(true)
     expect(line, 'CR-862: the line is laid').toBeDefined()
@@ -352,7 +355,7 @@ describe('CR-862 / JDG-3692 -- the folded count leaves out a pinned task group d
     return title.foldedTaskGroupCount ?? 0
   }
 
-  it.each([{ A: 'hidden' }, { A: 'collapsed' }] as const)('%o: X counts one task group less when P is pinned', (states) => {
+  it.each([{ A: 'hidden' }, { P: 'hiddenUntilZoomIn' }] as const)('%o: X counts one task group less when P is pinned', (states) => {
     const without = countOf(stageOf(documentOf({ zoomY: 1, states })), X)
     const pinned = countOf(stageOf(documentOf({ zoomY: 1, states, pinned: ['P'] })), X)
     expect(without, 'premise HF-18: X counts the task groups folded under it').toBeGreaterThan(0)
@@ -368,16 +371,16 @@ describe('CR-862 decision 5 -- a search jump to a target inside a drawn pinned t
     return searchJumpWrites(doc as unknown as Document, TARGET, true, reach)
   }
 
-  it.each([{ A: 'hidden' }, { P: 'hidden' }, { A: 'collapsed' }, { X: 'hidden', A: 'collapsed' }] as const)(
+  it.each([{ A: 'hidden' }, { P: 'hidden' }, { P: 'hiddenUntilZoomIn' }, { X: 'hidden', P: 'hiddenUntilZoomIn' }] as const)(
     '%o: P is drawn by its pin, so the jump writes no tree state',
     (states) => {
       expect(named(drawnOf({ zoomY: 1, states, pinned: ['P'] })), 'premise CR-862: P is drawn').toContain('P')
-      expect(planOf({ zoomY: 1, states, pinned: ['P'] }).treeStateWrites, 'CR-862 decision 5 / SJ-2').toEqual([])
+      expect(planOf({ zoomY: 1, states, pinned: ['P'] }).showModeWrites, 'CR-862 decision 5 / SJ-2').toEqual([])
     },
   )
 
   it('control: unpinned under a hidden A, the jump writes the way open (SJ-2)', () => {
-    const writes = planOf({ zoomY: 1, states: { A: 'hidden' } }).treeStateWrites as unknown as readonly Loose[]
+    const writes = planOf({ zoomY: 1, states: { A: 'hidden' } }).showModeWrites as unknown as readonly Loose[]
     expect(writes.some((one) => one['taskGroupId'] === A), 'SJ-2: the hidden A is written').toBe(true)
   })
 })

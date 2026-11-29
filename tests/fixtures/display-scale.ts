@@ -34,8 +34,8 @@ export const DEFAULT_DISPLAY_SCALE = numberIn(bare(rowOf('T-202', 'S-234').by[DE
 
 // Spec: FR-039
 /** @purity pure */
-export function displayRatioAt(displayScale: number): number {
-  return (displayScale / 100) * S_236
+export function displayRatioAt(displayScaleRatio: number): number {
+  return displayScaleRatio * S_236
 }
 
 // Spec: FR-039

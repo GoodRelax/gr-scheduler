@@ -73,19 +73,24 @@ const CHANNEL_MAX = 255
 const HUE_TURN = 360
 const SEXTANT = 30
 const WHEEL = 12
-const HUE_OFF_THE_ROSTER = 200
+const HUE_OFF_THE_ROSTER = 'notOnTheRoster'
 
-// Spec: T-216
-const S_73_DEFAULT = Number(bare(specTable('T-216').rows.find((one) => one.id === 'S-73')?.by['既定'] ?? ''))
+const unquoted = (cell: string): string => bare(cell).replace(/'/g, '')
+
+// Spec: T-202
+const S_73_DEFAULT = unquoted(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['既定'] ?? '')
 
 // Spec: T-206
 const S_368 = Number(bare(specTable('T-206').rows.find((one) => one.id === 'S-368')?.by['既定'] ?? ''))
 
 // Spec: T-305
-const ROSTER = specTable('T-305').rows.map((row) => {
-  const cell = row.by['色相'] ?? ''
-  return { specTableRowId: row.id, hue: cell.includes('S-73') ? S_73_DEFAULT : Number(bare(cell)) }
-})
+const ROSTER = specTable('T-305').rows.map((row) => ({
+  specTableRowId: row.id,
+  hue: unquoted(row.by['名'] ?? ''),
+  degrees: Number(bare(row.by['色相'] ?? '')),
+}))
+const degreesOf = (hue: string): number =>
+  ROSTER.find((one) => one.hue === hue)?.degrees ?? ROSTER.find((one) => one.hue === S_73_DEFAULT)?.degrees ?? Number.NaN
 
 // Spec: T-104
 const fieldNameOf = (language: DisplayLanguage): string =>
@@ -179,7 +184,7 @@ function templateDocument(): Document {
 const TEMPLATE = templateDocument()
 
 interface Look {
-  readonly hue: number
+  readonly hue: string
   readonly language: DisplayLanguage
   readonly preference: Preference
   readonly monochrome: boolean
@@ -189,8 +194,8 @@ const PLAIN: Look = { hue: S_73_DEFAULT, language: 'ja', preference: 'light', mo
 
 function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
   const { hue, language, preference, monochrome } = { ...PLAIN, ...look }
-  const schedule = { ...TEMPLATE.schedule, project: { ...TEMPLATE.schedule.project, themeHue: hue } }
-  const settings = { ...TEMPLATE.documentSettings, isThemeMonochrome: monochrome }
+  const schedule = TEMPLATE.scheduleData
+  const settings = { ...TEMPLATE.documentSettings, themeHue: hue, isThemeMonochrome: monochrome }
   const session: ScreenSession = {
     ...emptyScreenSession,
     screen: {
@@ -212,7 +217,7 @@ function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: preference,
-    themeHue: hue,
+    themeHue: degreesOf(hue),
     isMilestoneListOpen: false,
     isPaletteMinimized: false,
     dualCursorFollowing: null,
@@ -277,7 +282,7 @@ const HEADER_HEIGHT = { 'App Header': 37 }
 
 function drawnHueField(look: Partial<Look> = {}): FakeElement[] {
   const { hue, preference } = { ...PLAIN, ...look }
-  const theme: ScreenTheme = { preference, hue }
+  const theme: ScreenTheme = { preference, hue: degreesOf(hue) }
   const built = wire(theme, HEADER_HEIGHT)
   surfaceOf(built).showScreenView({ ...EMPTY_VIEW, propertiesPanel: settingsPanel(look) })
   const panel = oneByRole(built.root(), U_25)
@@ -343,7 +348,7 @@ describe('CR-557 -- the manuscript still says what these cases read', () => {
   it.each([
     CLAUSE_FIRST_FIELD,
     CLAUSE_ROWS_IN_ORDER,
-    'テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-5` を 1 回発行すること。',
+    'テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-111`（`set` の `themeHue`）を 1 回発行すること。',
     CLAUSE_SWATCH_PAINT,
     CLAUSE_NAME_AND_VALUE,
     '`GRS` は、テーマ色の欄を見本の段だけとして、見本の外に行の語を書かないこと。',
@@ -394,16 +399,16 @@ describe('CR-557 S-2 -- the first field of the document settings panel is K-60',
 
   it.each(LANGUAGES)(`FR-041 "${CLAUSE_ROWS_IN_ORDER}" -- choices and values in T-305 order, %s`, (language) => {
     const control = hueControl(settingsPanel({ language }))
-    expect(control.key).toEqual({ holder: 'project', column: 'themeHue' })
-    expect(control.choiceValues).toEqual(ROSTER.map((one) => String(one.hue)))
+    expect(control.key).toEqual({ holder: 'documentSettings', column: 'themeHue' })
+    expect(control.choiceValues).toEqual(ROSTER.map((one) => one.hue))
     expect(control.choices).toEqual(ROSTER.map((one) => hueWordOf(one.specTableRowId, language)))
   })
 
   // Spec: IMPS-166
   it(`FR-041 "${CLAUSE_NO_ROW}" -- themeHue ${HUE_OFF_THE_ROSTER} is shown as the number`, () => {
     const field = hueField(settingsPanel({ hue: HUE_OFF_THE_ROSTER }))
-    expect(field.text).toBe(String(HUE_OFF_THE_ROSTER))
-    expect(hueControl(settingsPanel({ hue: HUE_OFF_THE_ROSTER })).choiceValues).toEqual(ROSTER.map((one) => String(one.hue)))
+    expect(field.text).toBe(HUE_OFF_THE_ROSTER)
+    expect(hueControl(settingsPanel({ hue: HUE_OFF_THE_ROSTER })).choiceValues).toEqual(ROSTER.map((one) => one.hue))
   })
 })
 
@@ -414,7 +419,7 @@ describe('CR-557 S-2 -- each swatch is S-151 solved at its row hue (table T-236)
       const paints = paintsOf(hueControl(settingsPanel({ preference })))
       ROSTER.forEach((row, index) => {
         const drawn = rgbOfPaint(paints[index] ?? '')
-        const wanted = expectedPaintOf(row.hue, preference, row.specTableRowId)
+        const wanted = expectedPaintOf(row.degrees, preference, row.specTableRowId)
         expect(drawn !== null && sameRgb(drawn, wanted), `${row.specTableRowId} (${preference}): ${paints[index]} vs rgb(${wanted.map(Math.round).join(',')})`).toBe(true)
       })
     })
@@ -431,7 +436,7 @@ describe('CR-557 S-2 -- each swatch is S-151 solved at its row hue (table T-236)
 describe('CR-557 S-2 -- nothing else enters the field, and every other setting is read only', () => {
   it(`FR-041 "${CLAUSE_NO_ENTRANCES}" -- the control offers the roster and nothing else`, () => {
     const control = hueControl(settingsPanel())
-    expect(control.choiceValues).toEqual(ROSTER.map((one) => String(one.hue)))
+    expect(control.choiceValues).toEqual(ROSTER.map((one) => one.hue))
     expect(control.choices).toHaveLength(ROSTER.length)
     expect(control.color?.theme).toBeUndefined()
     expect(control.color?.customWord ?? '').toBe('')

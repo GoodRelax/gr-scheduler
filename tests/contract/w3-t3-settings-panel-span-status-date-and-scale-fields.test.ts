@@ -17,6 +17,7 @@ import type {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   emptyScreenSession,
   type ScreenSession,
@@ -37,7 +38,7 @@ const CLAUSE_STATUS_DATE_FIELD =
   '`GRS` は、基準日を打つ欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-8` の場所に置くこと。'
 const CLAUSE_STATUS_DATE_NAME = '`GRS` は、基準日を打つ欄の名を、`FR-038` の辞書が 表 T-109 の `IC-44` に持つ語とすること。'
 const CLAUSE_SCALE_FIELD =
-  '`GRS` は、表示の倍率を選ぶ欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-3` の場所に置くこと。 | FR-039 |\n| IMPS-1238 | 表示の倍率を選ぶ欄の段 | `GRS` は、表示の倍率を選ぶ欄に、`S-234` の型の欄の段を同じ順に並べて選ばせること。 | FR-039 |\n| IMPS-1239 | 表示の倍率を選んだとき | `GRS` は、表示の倍率を選ぶ欄で選んだ段で、表 T-108 の `CM-74` を 1 回発行すること。'
+  '`GRS` は、表示の倍率を選ぶ欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-3` の場所に置くこと。 | FR-039 |\n| IMPS-1238 | 表示の倍率を選ぶ欄の段 | `GRS` は、表示の倍率を選ぶ欄に、`S-234` の型の欄の段を同じ順に並べて選ばせること。 | FR-039 |\n| IMPS-1239 | 表示の倍率を選んだとき | `GRS` は、表示の倍率を選ぶ欄で選んだ段で、表 T-108 の `CM-111`（`set` の `displayScaleRatio`）を 1 回発行すること。'
 // Why: in table T-369 FO-9's fix, FO-7's read-out and FO-2's theme color stand right above these three.
 const K_SPAN_FIX = 'K-142'
 const DRAWN_WIDTH_READOUT = 'WF-3'
@@ -49,16 +50,16 @@ const keyRowOf = (key: string): string => {
   if (row === undefined) throw new Error(`table T-104 has no row for the key ${key}`)
   return row.id
 }
-const K_TOLERANCE = keyRowOf('parentTaskProgressToleranceDays')
+const K_TOLERANCE = keyRowOf('parentTaskProgressToleranceWorkingDays')
 const K_SPAN = keyRowOf('fitSpanStart')
 const K_SCALE = keyRowOf('displayScale')
 const IC_44 = 'IC-44'
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-const CM_3 = commandNameOf('CM-3')
-const CM_4 = commandNameOf('CM-4')
-const CM_74 = commandNameOf('CM-74')
+const CM_3 = `${commandNameOf('CM-104')} set statusDate`
+const CM_4 = `${commandNameOf('CM-104')} clear /statusDate`
+const CM_74 = `${commandNameOf('CM-111')} set displayScaleRatio`
 
 // Spec: S-234
 const S_234_STEPS = bareAll(specTable('T-202').rows.find((one) => one.id === 'S-234')?.cells[1] ?? '')
@@ -95,7 +96,7 @@ function settingsPanel(language: DisplayLanguage = 'ja', document: Document = TE
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: document.schedule.project.themeHue,
+    themeHue: themeHueDegreesOf(document.documentSettings ?? {}),
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     propertiesShowing: 'documentSettings',
@@ -104,7 +105,7 @@ function settingsPanel(language: DisplayLanguage = 'ja', document: Document = TE
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   } as unknown as ScreenViewReadings
-  const panel = propertiesPanelFromSelection(document.schedule, document.documentSettings, emptySelection(), session, readings)
+  const panel = propertiesPanelFromSelection(document.scheduleData, document.documentSettings ?? {}, emptySelection(), session, readings)
   if (panel === null || panel.showing !== 'documentSettings') throw new Error('premise: the document settings panel is drawn')
   return panel
 }
@@ -129,15 +130,20 @@ const commit = (field: PropertyField, text: string): FieldCommit => {
   return { row: field.row, key: control.key, text } as FieldCommit
 }
 
+// Why: an edit command is named with the columns it sets or clears, so the folded commands stay apart.
 const kindsOf = (commands: readonly unknown[]): string[] =>
-  commands.map((one) => String((one as { readonly kind?: unknown }).kind))
+  commands.map((one) => {
+    const { type, set, clear } = one as { readonly type?: unknown; readonly set?: object; readonly clear?: readonly string[] }
+    const parts = [String(type), ...(set === undefined ? [] : [`set ${Object.keys(set).join(',')}`])]
+    return [...parts, ...(clear === undefined ? [] : [`clear ${clear.join(',')}`])].join(' ')
+  })
 
 describe('W3-T3 -- the manuscript still says what these cases read', () => {
   it.each([
     CLAUSE_SPAN_FIELD_PLACE,
     CLAUSE_STATUS_DATE_FIELD,
-    '基準日を打つ欄で日付を確定したとき、`GRS` は、表 T-108 の `CM-3` を 1 回発行すること。',
-    '基準日を打つ欄を空にして確定したとき、`GRS` は、表 T-108 の `CM-4` を 1 回発行すること。',
+    '基準日を打つ欄で日付を確定したとき、`GRS` は、表 T-108 の `CM-104`（`set` の `statusDate`）を 1 回発行すること。',
+    '基準日を打つ欄を空にして確定したとき、`GRS` は、表 T-108 の `CM-104`（`clear` の `statusDate`）を 1 回発行すること。',
     CLAUSE_STATUS_DATE_NAME,
     CLAUSE_SCALE_FIELD,
   ])('%s', (clause) => {
@@ -204,6 +210,6 @@ describe('FR-039 -- the display scale field', () => {
     const field = oneFieldOf(settingsPanel(), K_SCALE)
     const commands = commandFromFieldCommit(commit(field, step), contextOf(TEMPLATE))
     expect(kindsOf(commands)).toEqual([CM_74])
-    expect(Object.values(commands[0] as unknown as Record<string, unknown>)).toContain(Number(step))
+    expect(Object.values((commands[0] as unknown as { readonly set: Record<string, unknown> }).set)).toContain(Number(step))
   })
 })

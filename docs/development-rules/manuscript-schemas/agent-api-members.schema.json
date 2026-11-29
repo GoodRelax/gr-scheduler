@@ -12,7 +12,7 @@
  "type": "object",
  "required": [
   "version",
-  "kinds",
+  "memberTypes",
   "mcpOnlyLabel",
   "mcpInstructions",
   "schemaNotes",
@@ -159,7 +159,7 @@
     "id",
     "group",
     "name",
-    "kind",
+    "memberType",
     "purity",
     "arguments",
     "returns",
@@ -178,7 +178,7 @@
     "name": {
      "$ref": "#/$defs/identifier"
     },
-    "kind": {
+    "memberType": {
      "enum": [
       "property",
       "method"
@@ -239,7 +239,11 @@
     "meaning": {
      "$ref": "#/$defs/prose"
     },
-    "kind": {
+    "optional": {
+     "description": "The field may be absent (CR-851, JDG-3309: a value that is not there is a property left out, never null); the meaning says when it is written.",
+     "const": true
+    },
+    "memberType": {
      "description": "A method of the value (called with no argument); absent for a plain field.",
      "const": "method"
     },
@@ -435,7 +439,7 @@
    "type": "string",
    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
   },
-  "kinds": {
+  "memberTypes": {
    "description": "The printed word of each member kind (the part-of-speech half of the 品詞と純粋性 column).",
    "type": "object",
    "required": [

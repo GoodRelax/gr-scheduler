@@ -7,9 +7,9 @@ import { rowOf } from './sws-case'
 const REPORT = `[data-role="${bare(rowOf(specTable('T-103'), 'U-66').cells[0] ?? '')}"]`
 const DIAGNOSE = rowOf(specTable('T-109'), 'IC-107').id
 
-type WindowName = 'delayDiagnosticsReport' | 'propertiesPanel'
+type WindowName = 'delayDiagnosisReportWindow' | 'propertiesPanel'
 interface Outcome {
-  readonly ok: boolean
+  readonly isAccepted: boolean
   readonly refusal?: { readonly reason: string }
 }
 
@@ -35,8 +35,8 @@ async function opened(): Promise<Stage> {
 /** @purity non-pure */
 async function runDiagnostics(page: Page): Promise<Outcome> {
   const outcome = await page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { runDelayDiagnostics(): unknown } }).grSchedulerAgentApi
-    return api.runDelayDiagnostics()
+    const api = (window as unknown as { grSchedulerAgentApi: { runDelayDiagnosis(): unknown } }).grSchedulerAgentApi
+    return api.runDelayDiagnosis()
   })
   await settle(page)
   return outcome as Outcome
@@ -45,8 +45,9 @@ async function runDiagnostics(page: Page): Promise<Outcome> {
 /** @purity non-pure */
 async function closeWindow(page: Page, which: WindowName): Promise<Outcome> {
   const outcome = await page.evaluate((name) => {
-    const api = (window as unknown as { grSchedulerAgentApi: { closeWindow(which: string): unknown } }).grSchedulerAgentApi
-    return api.closeWindow(name)
+    const api = (window as unknown as { grSchedulerAgentApi: { closeWindow(which: string): unknown; closePropertiesPanel(): unknown } }).grSchedulerAgentApi
+    // Why: beta closes the Properties Panel through its own member (AM-35); AM-33 takes table windows only.
+    return name === 'propertiesPanel' ? api.closePropertiesPanel() : api.closeWindow(name)
   }, which)
   await settle(page)
   return outcome as Outcome
@@ -60,7 +61,7 @@ async function isDiagnosePressed(page: Page): Promise<boolean> {
 test.describe('CR-803 -- the Agent API runs and closes the report window on the shipped build', () => {
   test.setTimeout(120_000)
 
-  test('AM-31: runDelayDiagnostics opens the report window as IC-107 does, and IC-107 stands pressed', async () => {
+  test('AM-31: runDelayDiagnosis opens the report window as IC-107 does, and IC-107 stands pressed', async () => {
     const stage = await opened()
     try {
       const page = stage.page
@@ -69,7 +70,7 @@ test.describe('CR-803 -- the Agent API runs and closes the report window on the 
 
       const outcome = await runDiagnostics(page)
 
-      expect(outcome.ok).toBe(true)
+      expect(outcome.isAccepted).toBe(true)
       await expect(page.locator(REPORT)).toHaveCount(1)
       expect(await isDiagnosePressed(page), 'IC-107 stands pressed while the window is open').toBe(true)
     } finally {
@@ -85,7 +86,7 @@ test.describe('CR-803 -- the Agent API runs and closes the report window on the 
 
       const outcome = await runDiagnostics(page)
 
-      expect(outcome.ok).toBe(true)
+      expect(outcome.isAccepted).toBe(true)
       await expect(page.locator(REPORT)).toHaveCount(1)
       expect(await isDiagnosePressed(page)).toBe(true)
     } finally {
@@ -93,16 +94,16 @@ test.describe('CR-803 -- the Agent API runs and closes the report window on the 
     }
   })
 
-  test('AM-33: closeWindow delayDiagnosticsReport closes the window alone and IC-107 is no longer pressed', async () => {
+  test('AM-33: closeWindow delayDiagnosisReportWindow closes the window alone and IC-107 is no longer pressed', async () => {
     const stage = await opened()
     try {
       const page = stage.page
       await runDiagnostics(page)
       await expect(page.locator(REPORT)).toHaveCount(1)
 
-      const outcome = await closeWindow(page, 'delayDiagnosticsReport')
+      const outcome = await closeWindow(page, 'delayDiagnosisReportWindow')
 
-      expect(outcome.ok).toBe(true)
+      expect(outcome.isAccepted).toBe(true)
       await expect(page.locator(REPORT)).toHaveCount(0)
       expect(await isDiagnosePressed(page), 'IC-107 is not pressed once the window is closed').toBe(false)
     } finally {
@@ -115,11 +116,11 @@ test.describe('CR-803 -- the Agent API runs and closes the report window on the 
     try {
       const page = stage.page
 
-      const report = await closeWindow(page, 'delayDiagnosticsReport')
+      const report = await closeWindow(page, 'delayDiagnosisReportWindow')
       const panel = await closeWindow(page, 'propertiesPanel')
 
-      expect(report.ok).toBe(true)
-      expect(panel.ok).toBe(true)
+      expect(report.isAccepted).toBe(true)
+      expect(panel.isAccepted).toBe(true)
       await expect(page.locator(REPORT)).toHaveCount(0)
     } finally {
       await stage.close()
@@ -133,7 +134,7 @@ test.describe('CR-803 -- the Agent API runs and closes the report window on the 
 
       const outcome = await closeWindow(page, 'searchPanel' as WindowName)
 
-      expect(outcome.ok).toBe(false)
+      expect(outcome.isAccepted).toBe(false)
       expect(outcome.refusal?.reason).toBe('malformedRequest')
     } finally {
       await stage.close()

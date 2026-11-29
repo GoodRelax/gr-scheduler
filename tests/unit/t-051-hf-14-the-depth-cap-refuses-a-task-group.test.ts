@@ -124,39 +124,29 @@ const ONE_ABOVE_THE_CAP = linkAt(MAX_GROUP_DEPTH - 1)
 
 function chainDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
+  // Why: the template stores its own depth 4 (TP-9), which would leave the link at the cap undrawn; without
+  // Why: it the opening picks the depth as the fit does, as the template did before TP-9.
+  const settings = structuredClone(template.documentSettings)
+  if (settings.verticalZoom !== undefined) delete settings.verticalZoom.automaticallyShownDepth
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [],
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: settings,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
       taskGroups: CHAIN.map((one, index) => ({
         id: one.id,
-        parentId: index === 0 ? null : (CHAIN[index - 1] as (typeof CHAIN)[number]).id,
+        ...(index === 0 ? {} : { parentTaskGroupId: (CHAIN[index - 1] as (typeof CHAIN)[number]).id }),
         name: `depth ${one.depth}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
       })),
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: structuredClone(template.documentSettings),
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -297,7 +287,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
 }
 
 const taskGroupCount = (built: Stage): number =>
-  ((built.loop.document().schedule as any).taskGroups as readonly unknown[]).length
+  ((built.loop.document().scheduleData as any).taskGroups as readonly unknown[]).length
 
 describe('the manuscript still says what these cases read', () => {
   it('⭐ was really driven by the manuscript, and not by a hollow read of it', () => {

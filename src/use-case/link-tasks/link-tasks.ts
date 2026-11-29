@@ -33,6 +33,14 @@ export interface TentativeDependencyRules {
 
 type TaskPlacement = ScheduleLayout['placements'][number]
 
+// Why: the pair is drawn with the one tentative line alone; an empty list is no key at all (minItems 1).
+/** @purity pure */
+function withoutPredecessorLinks(task: Task): Task {
+  const { predecessorLinks, ...rest } = task
+  void predecessorLinks
+  return rest
+}
+
 interface SuccessorEnd {
   readonly task: Task
   readonly placed: TaskPlacement
@@ -46,7 +54,7 @@ function successorEndAt(picture: TentativeDependencyPicture, from: DependencyEnd
                         fromPlaced: TaskPlacement, at: Point): SuccessorEnd {
   const { document, layout, geometry } = picture
   const into = dependencyEndAtPointer(geometry, at.x, at.y, null)
-  const intoTask = into === null || into.taskUid === from.taskUid ? null : taskByUid(document.schedule, into.taskUid)
+  const intoTask = into === null || into.taskUid === from.taskUid ? null : taskByUid(document.scheduleData, into.taskUid)
   const intoPlaced =
     intoTask === null ? undefined : layout.placements.find((one) => one.taskUid === intoTask.uid)
   if (into !== null && intoTask !== null && intoPlaced !== undefined) {
@@ -70,26 +78,26 @@ export function tentativeDependencyLine(
   rules: TentativeDependencyRules,
 ): ScheduleGeometry['dependencies'][number] | null {
   const { document, settings, layout, regions } = picture
-  const schedule = document.schedule
+  const schedule = document.scheduleData
   const fromTask = taskByUid(schedule, from.taskUid)
   const fromPlaced = layout.placements.find((one) => one.taskUid === from.taskUid)
   if (fromTask === null || fromPlaced === undefined) return null
   const successor = successorEndAt(picture, from, fromTask, fromPlaced, at)
   const pair: Document = {
     ...document,
-    schedule: {
+    scheduleData: {
       ...schedule,
-      tasks: [{ ...fromTask, dependencies: [] }, { ...successor.task, dependencies: [] }],
+      tasks: [withoutPredecessorLinks(fromTask), withoutPredecessorLinks(successor.task)],
     },
   }
   const made = editDocument(
     pair,
     {
-      kind: 'createDependency',
+      type: 'createDependency',
       predecessorUid: fromTask.uid,
       successorUid: successor.task.uid,
-      predecessorEdge: from.edge,
-      successorEdge: successor.edge,
+      predecessorSide: from.edge,
+      successorSide: successor.edge,
     },
     rules.settingsLimits,
     rules.defaultTaskGroupName,
@@ -97,8 +105,8 @@ export function tentativeDependencyLine(
   if (!made.ok) return null
   // Why: FR-009 asks for the line with no exception for IC-81's toggle, so the copy draws it whatever the toggle says.
   const drawn = geometryFromLayout(
-    { ...made.document.schedule, highlightBoxes: [], commentBoxes: [] },
-    { ...settings, isDependencyVisible: true },
+    { ...made.document.scheduleData, highlightBoxes: [], commentBoxes: [] },
+    { ...settings, scheduleCanvasElements: { ...settings.scheduleCanvasElements, isDependencyLineVisible: true } },
     { ...layout, placements: [fromPlaced, successor.placed] },
     regions,
     emptySelection(),

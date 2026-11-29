@@ -35,7 +35,7 @@ const WH_7_NOT_EXCEPTIONS = '⛔ ただし `Exception.fromDate`・`toDate`（暦
 const WH_8_KEPT = '暦（`Calendar`・`WeekDay`・`Exception`・時間帯）、`Project.creationDate`（`WT-9`）、量（`Dependency.linkLag`・フェードの日数・進捗）'
 const WH_9_NOTHING = '何も書かず、取り消しの段も残さない'
 const WH_10_IV_14 = '何も書かずに `05-07-design.md` の 表 T-220 の `IV-14` を運ぶ'
-const CM_99_NAME = 'shiftScheduleToStartDate'
+const CM_99_NAME = 'shiftScheduleToStartDay'
 
 describe('FR-159 / T-379 / UN-13 / CM-99 -- the manuscript still says what these cases press', () => {
   it.each([FR_159_ONE_WRITE, FR_159_NOT_THE_CALENDAR, UN_13_NAMES_IT])('%s', (clause) => {
@@ -54,11 +54,11 @@ describe('FR-159 / T-379 / UN-13 / CM-99 -- the manuscript still says what these
     expect(whRow(row)).toContain(clause)
   })
 
-  it(`CM-99 is the command ${CM_99_NAME} of group Project, carrying newStartDate`, () => {
+  it(`CM-99 is the command ${CM_99_NAME} of group Project, carrying newStartDay (JDG-3781)`, () => {
     const row = specTable('T-108').rows.find((one) => one.id === 'CM-99')
     expect(row, 'table T-108 holds CM-99').toBeDefined()
     expect(unbroken(row?.cells.join(' | ') ?? '')).toContain(CM_99_NAME)
-    expect(unbroken(row?.cells.join(' | ') ?? '')).toContain('`newStartDate`')
+    expect(unbroken(row?.cells.join(' | ') ?? '')).toContain('`newStartDay`')
   })
 })
 
@@ -68,7 +68,7 @@ const SHIFTED = (): { readonly before: Document; readonly after: Document; reado
   return { before, after: held.document, steps: stepsOf(held) }
 }
 
-const projectOf = (document: Document): Loose => document.schedule.project as unknown as Loose
+const projectOf = (document: Document): Loose => document.scheduleData.project as unknown as Loose
 const settingsOf = (document: Document): Loose => document.documentSettings as unknown as Loose
 const oneOf = (rows: unknown, what: string): Loose => {
   const list = rows as readonly Loose[]
@@ -101,25 +101,25 @@ describe('WH-4 / WH-5 / WH-7 -- every column WH-7 names moves by the worked exam
   })
 
   it('the BaselineTask start and finish', () => {
-    const baseline = oneOf(after.schedule.baselineTasks, 'baseline task')
+    const baseline = oneOf(after.scheduleData.baselineTasks, 'baseline task')
     expect([baseline['start'], baseline['finish']]).toEqual(['2029-03-06T08:00:00', '2029-03-12T17:00:00'])
   })
 
   it(`the weekend highlight box becomes the one Friday 2029-03-30 (WH-5: a whole-day range over non-working days only)`, () => {
-    const box = oneOf(after.schedule.highlightBoxes, 'highlight box')
-    expect([box['start'], box['finish']]).toEqual(['2029-03-30T00:00:00', '2029-03-30T23:59:00'])
+    const box = oneOf(after.scheduleData.highlightBoxes, 'highlight box')
+    expect([box['firstDay'], box['lastDay']]).toEqual(['2029-03-30', '2029-03-30'])
   })
 
   it('CommentBox.anchorDate (rank -2)', () => {
-    expect(oneOf(after.schedule.commentBoxes, 'comment box')['anchorDate']).toBe('2029-03-01T00:00:00')
+    expect(oneOf(after.scheduleData.commentBoxes, 'comment box')['leaderTarget']['dateTime']).toBe('2029-03-01T00:00:00')
   })
 
   it('the settings S-518 fitSpanStart, S-519 fitSpanFinish and S-77 scrollDate', () => {
     const settings = settingsOf(after)
-    expect([settings['fitSpanStart'], settings['fitSpanFinish'], settings['scrollDate']]).toEqual([
-      '2029-03-05T00:00:00',
-      '2029-04-03T23:59:00',
-      '2029-03-09T00:00:00',
+    expect([settings['fitDayRange']?.['firstDay'], settings['fitDayRange']?.['lastDay'], settings['scrollPosition']?.['leftEdgeDay']]).toEqual([
+      '2029-03-05',
+      '2029-04-03',
+      '2029-03-09',
     ])
   })
 })
@@ -150,7 +150,7 @@ describe(`WH-8 / FR-159 -- ${FR_159_NOT_THE_CALENDAR}`, () => {
 
   // Spec: IMPS-753
   it(`${WH_7_NOT_EXCEPTIONS} -- the calendars come out exactly as they went in`, () => {
-    expect(after.schedule.calendars).toEqual(before.schedule.calendars)
+    expect(after.scheduleData.calendars).toEqual(before.scheduleData.calendars)
   })
 
   it('Project.creationDate is not moved', () => {
@@ -160,16 +160,16 @@ describe(`WH-8 / FR-159 -- ${FR_159_NOT_THE_CALENDAR}`, () => {
   it('the amounts stay: Dependency.linkLag, the fade days and the progress', () => {
     const was = taskIn(before, TASK_B)
     const now = taskIn(after, TASK_B)
-    expect(now['dependencies']).toEqual(was['dependencies'])
-    expect([now['fadeInDays'], now['fadeOutDays']]).toEqual([2, 3])
+    expect(now['predecessorLinks']).toEqual(was['predecessorLinks'])
+    expect([now['grs']['startSlopeCalendarDays'], now['grs']['finishSlopeCalendarDays']]).toEqual([2, 3])
     expect(now['percentComplete']).toBe(was['percentComplete'])
     expect(taskIn(after, TASK_A)['percentComplete'], 'premise: Task A holds progress').toBe(100)
   })
 
   it('names, rows and the number of everything stay; only dates differ', () => {
-    expect(after.schedule.tasks.map((one) => one.name)).toEqual(before.schedule.tasks.map((one) => one.name))
-    expect(after.schedule.taskGroups).toEqual(before.schedule.taskGroups)
-    expect(after.schedule.taskGroupMembers).toEqual(before.schedule.taskGroupMembers)
+    expect(after.scheduleData.tasks?.map((one) => one.name)).toEqual(before.scheduleData.tasks?.map((one) => one.name))
+    expect(after.scheduleData.taskGroups).toEqual(before.scheduleData.taskGroups)
+    expect(after.scheduleData.tasks?.map((one) => one.grs.taskGroupId)).toEqual(before.scheduleData.tasks?.map((one) => one.grs.taskGroupId))
   })
 })
 
@@ -183,10 +183,10 @@ describe(`UN-13 -- ${FR_159_ONE_WRITE}`, () => {
     const before = WORKED()
     const moved = written(heldOf(before), [shiftTo(NEW_START)])
     const back = undone(moved)
-    expect(back.document.schedule).toEqual(before.schedule)
+    expect(back.document.scheduleData).toEqual(before.scheduleData)
     expect(back.document.documentSettings).toEqual(before.documentSettings)
     const again = redone(back)
-    expect(again.document.schedule).toEqual(moved.document.schedule)
+    expect(again.document.scheduleData).toEqual(moved.document.scheduleData)
     expect(again.document.documentSettings).toEqual(moved.document.documentSettings)
   })
 })
@@ -198,7 +198,7 @@ function expectNothingWritten(before: Document, plan: ReturnType<typeof planned>
     return
   }
   expect(plan.history.done, 'no undo step is left').toHaveLength(0)
-  expect(plan.document.schedule).toEqual(before.schedule)
+  expect(plan.document.scheduleData).toEqual(before.scheduleData)
   expect(plan.document.documentSettings).toEqual(before.documentSettings)
 }
 

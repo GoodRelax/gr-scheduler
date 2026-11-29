@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
-import { textOfDay, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, textOfDay, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -70,45 +70,24 @@ const EARLIEST_ACTUAL_START = '2026-04-03'
 const NOT_COUNTED = '2026-01-05'
 
 // Why: not 1x, since a return to 1x says nothing on a document already at 1x, as the
-// template is; the figures are this file's own.
+// template is; the figures are this file's own (STORED_ZOOM_X is the stored day width in px, S-75).
 const STORED_ZOOM_X = 3
 const STORED_ZOOM_Y = 2
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: over.uid,
     ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
 })
 
 // Why: IV-6, IV-2 and IV-10 hold by construction; the fixture case runs validateDocument, so
@@ -117,12 +96,16 @@ function documentOf(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100 },
-      calendars: structuredClone(template.schedule.calendars),
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: structuredClone(template.scheduleData.project),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
-        task({ uid: 1, name: 'One', start: stored(EARLIEST_START), finish: stored('2026-04-24') }),
+        task({ uid: 1, name: 'One', start: stored(EARLIEST_START), finish: stored('2026-04-24') }, TASK_GROUP_ONE),
         task({
           uid: 2,
           name: 'Two',
@@ -132,24 +115,10 @@ function documentOf(edit: (draft: any) => void = () => {}): Document {
           // Why: the last day of 5 working days counted from 2026-04-03 (FR-011).
           stop: stored('2026-04-09'),
           percentComplete: 20,
-        }),
+        }, TASK_GROUP_TWO),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [group(TASK_GROUP_ONE, 0, 'One'), group(TASK_GROUP_TWO, 1, 'Two')],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: TASK_GROUP_ONE },
-        { taskUid: 2, taskGroupId: TASK_GROUP_TWO },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: structuredClone(template.documentSettings),
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   edit(draft)
   return draft as unknown as Document
@@ -278,15 +247,15 @@ describe('the fixture these cases stand on', () => {
     // Why: a template that stored a place would send every case below down another branch
     // without changing a line of them.
     const settings = (documentOf() as any).documentSettings
-    expect(settings.scrollDate).toBeNull()
-    expect(settings.scrollTaskGroupId).toBeNull()
+    expect(settings.scrollPosition?.leftEdgeDay).toBeUndefined()
+    expect(settings.scrollPosition?.topEdgeTaskGroupId).toBeUndefined()
   })
 
   it('carries an `actualStart` earlier than every `start`, which is what makes the two columns tell apart', () => {
-    const tasks = (documentOf() as any).schedule.tasks as Task[]
+    const tasks = (documentOf() as any).scheduleData.tasks as Task[]
     const starts = tasks.map((one) => dayPart(one.start as string))
     const actuals = tasks.flatMap((one) =>
-      one.actualStart === null ? [] : [dayPart(one.actualStart)],
+      one.actualStart === undefined ? [] : [dayPart(one.actualStart)],
     )
     expect(actuals).toContain(EARLIEST_ACTUAL_START)
     expect(starts.every((one) => one > EARLIEST_ACTUAL_START)).toBe(true)
@@ -301,9 +270,9 @@ describe('OP-10 -- which days 「その文書が覆う最初の日」 counts', (
 
   it('takes the earliest `start` when no actual begins earlier', () => {
     const noActuals = documentOf((draft) => {
-      for (const one of draft.schedule.tasks) {
-        one.actualStart = null
-        one.stop = null
+      for (const one of draft.scheduleData.tasks) {
+        delete one.actualStart
+        delete one.stop
         one.percentComplete = 0
       }
     })
@@ -315,13 +284,21 @@ describe('OP-10 -- which days 「その文書が覆う最初の日」 counts', (
 describe('OP-10 -- the days it MUST NOT count', () => {
   it('does not count a `CommentBox` anchorDate (MUST NOT)', () => {
     const withNote = documentOf((draft) => {
-      draft.schedule.commentBoxes.push({
+      ;(draft.scheduleData.commentBoxes ??= []).push({
         id: '3b000000-0000-4000-8000-000000000001',
-        leaderShapeKind: 'polyline',
         text: 'Note',
-        anchorDate: stored(NOT_COUNTED),
-        anchorTaskGroupId: TASK_GROUP_ONE,
-        bodyOffsetPx: null,
+        style: {
+          fill: { color: { type: 'theme' }, opacityPercent: 100 },
+          stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+          font: { color: { type: 'theme' }, sizePx: 10 },
+        },
+        leaderTarget: {
+          type: 'freePoint',
+          dateTime: stored(NOT_COUNTED),
+          taskGroupId: TASK_GROUP_ONE,
+          taskGroupTopOffsetPercent: 50,
+        },
+        bodyOffsetPx: { dx: 0, dy: 0 },
       })
     })
     expect(originOfBoot(withNote)).toBe(EARLIEST_ACTUAL_START)
@@ -329,14 +306,16 @@ describe('OP-10 -- the days it MUST NOT count', () => {
 
   it('does not count a `HighlightBox` startDate (MUST NOT)', () => {
     const withBox = documentOf((draft) => {
-      draft.schedule.highlightBoxes.push({
+      ;(draft.scheduleData.highlightBoxes ??= []).push({
         id: '3c000000-0000-4000-8000-000000000001',
-        start: stored(NOT_COUNTED),
-        finish: stored('2026-01-20'),
-        topTaskGroupId: TASK_GROUP_ONE,
-        bottomTaskGroupId: TASK_GROUP_TWO,
-        strokeColor: null,
-        cornerRadiusPx: null,
+        style: {
+          fill: { color: { type: 'theme' }, opacityPercent: 50 },
+          stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+        },
+        firstDay: NOT_COUNTED,
+        lastDay: '2026-01-20',
+        firstTaskGroupId: TASK_GROUP_ONE,
+        lastTaskGroupId: TASK_GROUP_TWO,
       })
     })
     expect(originOfBoot(withBox)).toBe(EARLIEST_ACTUAL_START)
@@ -344,19 +323,16 @@ describe('OP-10 -- the days it MUST NOT count', () => {
 
   it('does not count a calendar `Exception.fromDate` (MUST NOT)', () => {
     const withException = documentOf((draft) => {
-      const calendar = draft.schedule.calendars[0]
+      const calendar = draft.scheduleData.calendars[0]
       calendar.exceptions = [
         {
-          ordinal: calendar.exceptions.length,
           name: 'A day the whole company is away',
           fromDate: stored(NOT_COUNTED),
           toDate: stored(NOT_COUNTED),
           dayWorking: false,
-          recurrenceKind: 1,
-          carry: {},
-          carryElements: [],
+          type: 1,
         },
-        ...calendar.exceptions,
+        ...(calendar.exceptions ?? []),
       ]
     })
     expect(originOfBoot(withException)).toBe(EARLIEST_ACTUAL_START)
@@ -366,14 +342,14 @@ describe('OP-10 -- the days it MUST NOT count', () => {
     // Why: a deadline already past is an ordinary document, and the one Task date column
     // that can stand before start.
     const withDeadline = documentOf((draft) => {
-      draft.schedule.tasks[0].deadline = stored(NOT_COUNTED)
+      draft.scheduleData.tasks[0].deadline = stored(NOT_COUNTED)
     })
     expect(originOfBoot(withDeadline)).toBe(EARLIEST_ACTUAL_START)
   })
 
   it('does not count `Project.startDate` -- the definition counts what a `Task` holds', () => {
     const withProjectStart = documentOf((draft) => {
-      draft.schedule.project.startDate = stored(NOT_COUNTED)
+      draft.scheduleData.project.startDate = stored(NOT_COUNTED)
     })
     expect(originOfBoot(withProjectStart)).toBe(EARLIEST_ACTUAL_START)
   })
@@ -384,25 +360,23 @@ describe('OP-10 -- a document that holds no `Task`', () => {
   // Why: used only by the back-to-the-head case, a relation that needs no ruling on what is drawn.
   const emptyOfTasks = (): Document =>
     documentOf((draft) => {
-      draft.schedule.tasks = []
-      draft.schedule.taskGroupMembers = []
+      delete draft.scheduleData.tasks
       // Why: a stored zoom that is not 1x, so a return to 1x would show.
-      draft.documentSettings.zoomX = STORED_ZOOM_X
-      draft.documentSettings.zoomY = STORED_ZOOM_Y
+      draft.documentSettings.dayWidthPx = STORED_ZOOM_X
+      draft.documentSettings.verticalZoom = { ratio: STORED_ZOOM_Y }
     })
 
   // Why: the task groups go too: table T-038 lists only Task parts, and no row settles
   // whether bands with no Task count as drawn.
   const nothingDrawn = (): Document =>
     documentOf((draft) => {
-      draft.schedule.tasks = []
-      draft.schedule.taskGroupMembers = []
-      draft.schedule.taskGroups = []
+      delete draft.scheduleData.tasks
+      delete draft.scheduleData.taskGroups
       // Why: the Status Line goes too (FR-046), so nothing is drawn; Project.startDate stays,
       // as the last case asks whether it may decide the place.
-      draft.schedule.project.statusDate = null
-      draft.documentSettings.zoomX = STORED_ZOOM_X
-      draft.documentSettings.zoomY = STORED_ZOOM_Y
+      delete draft.scheduleData.project.statusDate
+      draft.documentSettings.dayWidthPx = STORED_ZOOM_X
+      draft.documentSettings.verticalZoom = { ratio: STORED_ZOOM_Y }
     })
 
   it('is a `GRS JSON` document, so the cases below are about the row and not the shape', () => {
@@ -441,11 +415,11 @@ describe('OP-10 -- a document that holds no `Task`', () => {
   it('takes FR-055 zoom for a document with nothing drawn: 倍率を等倍に戻し (MUST)', () => {
     const drawn = frameOfBoot(nothingDrawn(), true)
     const settings = (nothingDrawn() as any).documentSettings
-    expect(settings.zoomX, 'the fixture really stored a zoom that is not 等倍').toBe(STORED_ZOOM_X)
+    expect(settings.dayWidthPx, 'the fixture really stored a zoom that is not 等倍').toBe(STORED_ZOOM_X)
     expect(
       drawn.pxPerDay,
       '等倍に戻した 1 日の幅に、FR-039 の 表 T-252 の DS-4 が描く比を掛ける',
-    ).toBe(SETTINGS_CONSTANTS.pxPerDayAt1x * displayRatioAt(settings.displayScale))
+    ).toBe(SETTINGS_CONSTANTS.pxPerDayAt1x * displayRatioAt(settings.displayScaleRatio))
   })
 
   // Spec: FR-051, HF-8
@@ -463,17 +437,17 @@ describe('OP-10 -- a document that holds no `Task`', () => {
     )
     pen.runAnimationFrames()
     const held = (loop.document() as any).documentSettings
-    expect(held.zoomX).toBe(STORED_ZOOM_X)
-    expect(held.zoomY).toBe(STORED_ZOOM_Y)
-    expect(held.scrollDate).toBeNull()
-    expect(held.scrollTaskGroupId).toBeNull()
+    expect(held.dayWidthPx).toBe(STORED_ZOOM_X)
+    expect(held.verticalZoom.ratio).toBe(STORED_ZOOM_Y)
+    expect(held.scrollPosition?.leftEdgeDay).toBeUndefined()
+    expect(held.scrollPosition?.topEdgeTaskGroupId).toBeUndefined()
   })
 
   // Spec: OP-10, FR-055, PF-8
-  it('takes FR-055 place too: 表示位置を `scrollDate` に合わせる, and `null` may only become 実行日', () => {
+  it('takes FR-055 place too: 表示位置を `scrollPosition.leftEdgeDay` に合わせる, and a missing one may only become 実行日', () => {
     // Why: the run day is sampled either side of the boot, so a boot across midnight passes
     // without the case accepting one further day.
-    // Why: only the null side of scrollDate is driven; whether its day survives a place OP-10
+    // Why: only the missing side of leftEdgeDay is driven; whether its day survives a place OP-10
     // has called unusable is settled nowhere.
     const before = runDayOf(new Date())
     const origin = frameOfBoot(nothingDrawn(), true).origin

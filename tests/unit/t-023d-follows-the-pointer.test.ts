@@ -34,7 +34,7 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
@@ -147,8 +147,8 @@ const BOX_ID = '2b000000-0000-4000-8000-000000000001'
 
 const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
 
-const dayOf = (stored: string | null): string => {
-  if (stored === null) throw new Error('the column this case reads holds nothing')
+const dayOf = (stored: string | null | undefined): string => {
+  if (stored === null || stored === undefined) throw new Error('the column this case reads holds nothing')
   return stored.slice(0, 10)
 }
 
@@ -171,56 +171,47 @@ const BOX_ANCHOR = day(6)
 // Why: the drawn day width is set wide so that one day spans enough pixels to press and to measure.
 const PX_PER_DAY_AT_1X = 20
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: over.uid,
     ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: {
+      ...structuredClone(template.documentSettings),
+      // Why: S-1 is a constant; the stored day width (S-75) carries the day width this fixture draws at.
+      dayWidthPx: PX_PER_DAY_AT_1X,
+      scheduleCanvasElements: {
+        ...structuredClone(template.documentSettings.scheduleCanvasElements),
+        isProgressStatusMarkVisible: true, // Spec: S-63
+      },
+    },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
       project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
+        ...structuredClone(template.scheduleData.project),
         // Why: GR-16 needs a status line to grab, and CU-1 draws one only while
         // Project.statusDate holds a value.
         statusDate: STATUS_DATE,
       },
-      calendars: structuredClone(template.schedule.calendars),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
         // Why: actualStart is later than start and the actual end inside the plan end, because the
         // table prefers GA-1 / GA-2 to GA-3 / GA-4 and coinciding ends would hide the actual pair.
@@ -232,7 +223,7 @@ function fixtureDocument(): Document {
           actualStart: PLAIN_ACTUAL_START,
           stop: PLAIN_ACTUAL_LAST_DAY,
           percentComplete: 25,
-        }),
+        }, TASK_GROUP_A),
         // Why: the milestone's actual stands on another day so the plan and actual figures do not overlap.
         task({
           uid: MILESTONE_UID,
@@ -242,7 +233,7 @@ function fixtureDocument(): Document {
           milestone: true,
           actualStart: MILESTONE_ACTUAL_START,
           stop: MILESTONE_ACTUAL_START,
-        }),
+        }, TASK_GROUP_C),
         // Why: suspended with a resume date is the only state that draws the resume icon GA-20 grabs.
         task({
           uid: SUSPENDED_UID,
@@ -251,14 +242,11 @@ function fixtureDocument(): Document {
           finish: SUSPENDED_FINISH,
           actualStart: SUSPENDED_ACTUAL_START,
           stop: day(8),
-          actualFinish: null,
           resume: SUSPENDED_RESUME,
           resumeValid: true,
           percentComplete: 15,
-        }),
+        }, TASK_GROUP_D),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [
         group(TASK_GROUP_A, 0, 'A'),
         // Why: empty on purpose, so GA-9's vertical drag has a task group to land on and the
@@ -270,60 +258,44 @@ function fixtureDocument(): Document {
         // point GR-16's line is pressed at.
         group(TASK_GROUP_E, 4, 'E'),
       ],
-      taskGroupMembers: [
-        { taskUid: PLAIN_UID, taskGroupId: TASK_GROUP_A },
-        { taskUid: MILESTONE_UID, taskGroupId: TASK_GROUP_C },
-        { taskUid: SUSPENDED_UID, taskGroupId: TASK_GROUP_D },
-      ],
-      taskVisuals: [],
       commentBoxes: [
         {
           id: BOX_ID,
-          leaderShapeKind: 'polyline',
           text: 'Note',
-          anchorDate: BOX_ANCHOR,
-          anchorTaskGroupId: TASK_GROUP_E,
-          bodyOffsetPx: null,
+          style: {
+            fill: { color: { type: 'theme' }, opacityPercent: 100 },
+            stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+            font: { color: { type: 'theme' }, sizePx: 10 },
+          },
+          leaderTarget: { type: 'freePoint', dateTime: BOX_ANCHOR, taskGroupId: TASK_GROUP_E, taskGroupTopOffsetPercent: 50 },
+          bodyOffsetPx: { dx: 0, dy: 0 },
         },
       ],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      // Why: S-1 is a constant; the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      isProgressMarkerVisible: true, // Spec: S-63
-    },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   return draft as unknown as Document
 }
 
 const taskOf = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
 
 const memberGroupOf = (loop: FrameLoop, uid: number): string => {
-  const found = (loop.document().schedule as any).taskGroupMembers.find(
-    (one: any) => one.taskUid === uid,
-  )
+  const found = taskOf(loop, uid).grs.taskGroupId
   if (found === undefined) throw new Error(`Task ${uid} is on no task group`)
-  return found.taskGroupId as string
+  return found
 }
 
 const storedBoxOf = (loop: FrameLoop): any => {
-  const found = (loop.document().schedule as any).commentBoxes.find((one: any) => one.id === BOX_ID)
+  const found = (loop.document().scheduleData as any).commentBoxes.find((one: any) => one.id === BOX_ID)
   if (found === undefined) throw new Error('the document has no comment box')
   return found
 }
 
-const statusDateOf = (loop: FrameLoop): string | null =>
-  (loop.document().schedule as any).project.statusDate
+const statusDateOf = (loop: FrameLoop): string | undefined =>
+  (loop.document().scheduleData as any).project.statusDate
 
 const SCREEN: FrameEnvironment = {
   width: 1200,
@@ -1029,7 +1001,7 @@ describe('table T-028 IN-1: GA-20 settles the resume date on the release', () =>
   })
 })
 
-// Spec: GR-14, IN-1, FR-016, FR-019, CM-50, CM-51
+// Spec: GR-14, IN-1, FR-016, FR-019, CM-109
 describe('table T-028 IN-1: GR-14 settles the comment box on the release', () => {
   // Why: only the move is judged, because no table gives the anchor or the corners
   // a size, so a resize case would be judged on a rectangle nothing fixes.
@@ -1046,7 +1018,7 @@ describe('table T-028 IN-1: GR-14 settles the comment box on the release', () =>
     // Why: either the anchor or the offset may carry the move, so the case asserts the box
     // moved and does not choose between the two.
     const moved =
-      after.anchorDate !== before.anchorDate ||
+      after.leaderTarget.dateTime !== before.leaderTarget.dateTime ||
       JSON.stringify(after.bodyOffsetPx) !== JSON.stringify(before.bodyOffsetPx)
     expect(
       moved,
@@ -1115,29 +1087,23 @@ const overflowTaskGroupId = (n: number): string => `2a000000-0000-4000-8000-${St
 // S-97 zoom floor overflows the width; the forty extra groups overflow the height.
 function wideFixtureDocument(): Document {
   const draft = fixtureDocument() as unknown as {
-    schedule: {
+    scheduleData: {
       tasks: Task[]
       taskGroups: unknown[]
-      taskGroupMembers: { taskUid: number; taskGroupId: string }[]
     }
   }
   const overflowGroup = overflowTaskGroupId(900)
-  draft.schedule.taskGroups.push(group(overflowGroup, 900, 'Overflow'))
-  draft.schedule.taskGroupMembers.push({
-    taskUid: OVERFLOW_UID,
-    taskGroupId: overflowGroup,
-  })
-  draft.schedule.tasks.push(
+  draft.scheduleData.taskGroups.push(group(overflowGroup, 900, 'Overflow'))
+  draft.scheduleData.tasks.push(
     task({
       uid: OVERFLOW_UID,
       name: 'Overflow',
       start: '2026-04-01T00:00:00',
-      // Why: sixty years, since S-1 is the constant 6: thirty no longer outgrow the Task Group Lanes at the S-97 floor.
       finish: '2086-04-01T00:00:00',
-    }),
+    }, overflowGroup),
   )
   for (let extra = 0; extra < 40; extra += 1) {
-    draft.schedule.taskGroups.push(group(overflowTaskGroupId(901 + extra), 901 + extra, `Filler ${extra}`))
+    draft.scheduleData.taskGroups.push(group(overflowTaskGroupId(901 + extra), 901 + extra, `Filler ${extra}`))
   }
   return draft as unknown as Document
 }
@@ -1285,9 +1251,9 @@ describe('table T-023d GR-21: the schedule follows the pointer while its grip is
       built.send(pointer('up', to.x, to.y))
       const after = built.loop.document().documentSettings
       expect(
-        axis === 'vertical' ? after.scrollTaskGroupId : after.scrollDate,
+        axis === 'vertical' ? (after as any)?.scrollPosition?.topEdgeTaskGroupId : (after as any)?.scrollPosition?.leftEdgeDay,
         `table T-023d GR-21: 掴めば表示位置を変える（規則は FR-051） -- the ${axis} release settled nothing`,
-      ).not.toBe(axis === 'vertical' ? before.scrollTaskGroupId : before.scrollDate)
+      ).not.toBe(axis === 'vertical' ? (before as any)?.scrollPosition?.topEdgeTaskGroupId : (before as any)?.scrollPosition?.leftEdgeDay)
     })
   }
 })

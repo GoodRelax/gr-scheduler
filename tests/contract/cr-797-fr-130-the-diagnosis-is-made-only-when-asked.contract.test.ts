@@ -28,7 +28,7 @@ import { agentApiOf, windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
 const FR_130_NEVER_BY_ITSELF = '診断を出している間、文書が変わったとき、`GRS` は、診断を自分からやり直さないこと（マーカーと一覧は、`IMPS-560` の `Task` を除き、診断した時の結果のまま残る）。'
-const FR_130_ONLY_WHEN_ASKED = '`GRS` は、診断を、`IC-107`（窓を閉じたあと）と `IC-168` を押したときと、AI が `Agent API` の `AM-31`（`runDelayDiagnostics`）を呼んだときだけにやり直すこと。'
+const FR_130_ONLY_WHEN_ASKED = '`GRS` は、診断を、`IC-107`（窓を閉じたあと）と `IC-168` を押したときと、AI が `Agent API` の `AM-31`（`runDelayDiagnosis`）を呼んだときだけにやり直すこと。'
 const FR_130_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直し、やり直した結果をマーカーと一覧に出すこと。'
 const FR_130_OPERATED_DROPS =
   '`GRS` は、進捗ステータスマークを押して状態を巡らせたか、引いて実績の終了を動かした `Task`（表 T-270 の `PE-8`・`PE-10`）を、次に診断するまで `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の印を描かずに、普段の状態の印で描くこと。'
@@ -97,7 +97,9 @@ function seeded(): Document {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  return { ...made, documentSettings: { ...made.documentSettings, scrollDate: '2027-03-29T00:00:00' } } as Document
+  const topEdgeTaskGroupId = made.scheduleData.taskGroups?.[0]?.id ?? ''
+  const scrollPosition = { type: 'fixed', leftEdgeDay: '2027-03-29', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: 0 } as const
+  return { ...made, documentSettings: { ...made.documentSettings, scrollPosition } } as Document
 }
 
 const diagnosed = async (): Promise<WindowStage> => {
@@ -130,7 +132,7 @@ async function pullMarker(stage: WindowStage, uid: number, dx: number): Promise<
   await stage.key(pointerOf('up', x + dx, y) as never)
 }
 
-const taskText = (stage: WindowStage, uid: number): string => JSON.stringify(stage.loop.document().schedule.tasks.find((one) => one.uid === uid))
+const taskText = (stage: WindowStage, uid: number): string => JSON.stringify(stage.loop.document().scheduleData.tasks?.find((one) => one.uid === uid))
 
 interface ReportSeen {
   readonly shown: string
@@ -155,11 +157,11 @@ describe('FR-130 (a) -- an edit that touches no marker rebuilds nothing', () => 
     const moved = api.applyCommands({
       expectedStamp: api.readStamp(),
       commands: [
-        { kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') },
-        { kind: 'setTaskPlanDates', taskUid: PLAIN, start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09') },
+        { type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } },
+        { type: 'editTask', taskUid: PLAIN, set: { start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09') } },
       ] as never,
     })
-    expect(moved.ok, 'premise: the write is accepted').toBe(true)
+    expect(moved.isAccepted, 'premise: the write is accepted').toBe(true)
     expect(taskText(stage, LATE), 'premise: LATE was moved').not.toBe(lateBefore)
     await stage.key(pointerOf('move', 5, 5) as never)
     expect([SELF, LATE, PARENT].map((uid) => symbolOf(stage, uid)), 'the marks stay as diagnosed').toEqual(['DG-1', 'DG-2', 'DG-3'])
@@ -175,9 +177,9 @@ describe('FR-130 (a) -- an edit that touches no marker rebuilds nothing', () => 
     const api = agentApiOf(stage)
     const moved = api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') }] as never,
+      commands: [{ type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } }] as never,
     })
-    expect(moved.ok, 'premise: the write is accepted').toBe(true)
+    expect(moved.isAccepted, 'premise: the write is accepted').toBe(true)
     await stage.key(pointerOf('move', 5, 5) as never)
     expect([SELF, LATE, PARENT].map((uid) => symbolOf(stage, uid))).toEqual(['DG-1', 'DG-2', 'DG-3'])
   })
@@ -290,7 +292,7 @@ describe('FR-130 / RW-3 (e) -- IC-168 makes the diagnosis again with the window 
     const api = agentApiOf(stage)
     api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') }] as never,
+      commands: [{ type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } }] as never,
     })
     expect(symbolOf(stage, LATE), 'premise: nothing is made again by itself').toBe('DG-2')
     await stage.press('IC-168')
@@ -396,13 +398,13 @@ interface Report {
 }
 
 function contextOf(taskUid: number, report: Report | null | undefined, marks: readonly number[] = [A, B], grab = 'GA-18'): InputContext {
-  const settings = DOCUMENT.documentSettings
+  const settings = DOCUMENT.documentSettings ?? {}
   const regions = regionsFromScreen(ENV, settings)
-  const layout = layoutFromSchedule(DOCUMENT.schedule, settings, regions)
+  const layout = layoutFromSchedule(DOCUMENT.scheduleData, settings, regions)
   return {
     document: DOCUMENT,
     layout,
-    geometry: geometryFromLayout(DOCUMENT.schedule, settings, layout, regions, emptySelection(), null),
+    geometry: geometryFromLayout(DOCUMENT.scheduleData, settings, layout, regions, emptySelection(), null),
     regions,
     screen: emptyScreenSession.screen,
     selection: emptySelection(),

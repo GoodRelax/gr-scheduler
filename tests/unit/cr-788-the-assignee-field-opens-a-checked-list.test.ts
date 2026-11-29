@@ -285,7 +285,7 @@ describe('AS-5 -- one press writes once, and the list stays open', () => {
     view.pointerDown(row)
     const commit = view.commit()
     expect(commit?.key).toEqual({ holder: 'assignment', taskUid: TWO_SEATED, resourceUid: null, column: 'resourceUid' })
-    expect(commandsOf(DOCUMENT, commit as FieldCommit).map((one) => (one as unknown as Record<string, unknown>)['kind'])).toEqual(['createAssignment'])
+    expect(commandsOf(DOCUMENT, commit as FieldCommit).map((one) => (one as unknown as Record<string, unknown>)['type'])).toEqual(['createAssignment'])
     expect(view.list(), 'the list stays open').not.toBeNull()
     expect(view.filter().value).toBe('bra')
   })
@@ -296,7 +296,7 @@ describe('AS-5 -- one press writes once, and the list stays open', () => {
     const row = view.personRows().find((one) => one.getAttribute('data-assignee-person') === String(ALPHA.uid)) as FakeElement
     view.pointerDown(row)
     const commands = commandsOf(DOCUMENT, view.commit() as FieldCommit).map((one) => one as unknown as Record<string, unknown>)
-    expect(commands.map((one) => [one['kind'], one['resourceUid']])).toEqual([['deleteAssignment', ALPHA.uid]])
+    expect(commands.map((one) => [one['type'], one['resourceUid']])).toEqual([['deleteAssignment', ALPHA.uid]])
   })
 
   it('AS-7: pressing the add item makes the person and seats them', () => {
@@ -304,7 +304,7 @@ describe('AS-5 -- one press writes once, and the list stays open', () => {
     view.click(view.shown())
     view.type('Nobody')
     view.pointerDown(view.addRows()[0] as FakeElement)
-    const kinds = commandsOf(DOCUMENT, view.commit() as FieldCommit).map((one) => (one as unknown as Record<string, unknown>)['kind'])
+    const kinds = commandsOf(DOCUMENT, view.commit() as FieldCommit).map((one) => (one as unknown as Record<string, unknown>)['type'])
     expect(kinds).toEqual(['createResource', 'createAssignment'])
   })
 
@@ -340,7 +340,7 @@ describe('AS-5 -- Enter in the filter', () => {
     view.type('Bravo')
     view.key('Enter')
     const commands = commandsOf(DOCUMENT, view.commit() as FieldCommit).map((one) => one as unknown as Record<string, unknown>)
-    expect(commands.map((one) => [one['kind'], one['resourceUid']])).toEqual([['createAssignment', BRAVO.uid]])
+    expect(commands.map((one) => [one['type'], one['resourceUid']])).toEqual([['createAssignment', BRAVO.uid]])
   })
 
   it('AS-8: Enter on the twins name seats the smaller uid', () => {

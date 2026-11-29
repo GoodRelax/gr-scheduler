@@ -271,8 +271,10 @@ describe(`FO-14 -- ${FR_156_LIST}`, () => {
 
   it.each(LANGUAGES)('FR-156 (MUST), %s: the closed field shows the chosen zone on its two lines and no list', (language) => {
     const { shown, list } = drawn(language)
-    // Why: the startup document shows its schedule data zone (S-574 null), so the base field holds it.
-    const base = String((TEMPLATE.documentSettings as Loose)['viewTimeZone'] ?? (TEMPLATE.schedule.project as Loose)['scheduleDataTimeZone'])
+    // Why: the startup document shows its schedule data zone (S-574 absent or sameAsScheduleData), so the base field holds it.
+    const view = (TEMPLATE.documentSettings as Loose)['viewTimeZone'] as Loose | undefined
+    const offset = String(view?.['type'] === 'fixed' ? view['utcOffset'] : ((TEMPLATE.scheduleData as Loose)['scheduleDataTimeZone'] as Loose)['utcOffset'])
+    const base = `UTC${offset}`
     const [head, place] = timeZoneLinesOf(base, language)
     expect(zoneRowOfKey(base).id, 'premise: the startup base is a T-376 row').toMatch(/^ZN-\d+$/)
     expect(shown.textContent).toContain(head)
@@ -338,24 +340,33 @@ describe(`FO-14 -- ${FR_156_LIST}`, () => {
 
 // Spec: T-380, RN-3, T-369
 describe(`T-380 RN-3 -- ${RN_3_JOINED}`, () => {
-  const groupName = (TEMPLATE.schedule.taskGroups as readonly Loose[]).find((one) => one['id'] === FIRST_GROUP_ID)?.['name'] as string
+  const groupName = (TEMPLATE.scheduleData.taskGroups as readonly Loose[]).find((one) => one['id'] === FIRST_GROUP_ID)?.['name'] as string
   const readOnly = (language: DisplayLanguage, settings: Loose): readonly PropertyField[] =>
     settingsPanel({ language, settings }).fields.filter((one) => one.readOnlyGroup !== undefined)
+  const placed = (part: { day?: string; dayPercent?: number; groupId?: string; groupPercent?: number }): Loose => ({
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: part.day ?? '2026-04-01',
+      leftEdgeDayOffsetPercent: part.dayPercent ?? 0,
+      topEdgeTaskGroupId: part.groupId ?? FIRST_GROUP_ID,
+      topEdgeTaskGroupOffsetPercent: part.groupPercent ?? 0,
+    },
+  })
 
   it.each(LANGUAGES)('RN-3, %s: the left edge row (K-69) is named viewLeftEdge and reads yyyy/mm/dd hh:mm', (language) => {
-    const fields = readOnly(language, { scrollDate: '2026-04-01T00:00:00', scrollDateFraction: 1 / 3 })
+    const fields = readOnly(language, placed({ day: '2026-04-01', dayPercent: 100 / 3 }))
     const left = fields.find((one) => one.row === 'K-69')
     expect(left?.name).toBe(partWord(SECTION, 'viewLeftEdge', language))
     expect(left?.text).toBe('2026/04/01 08:00')
   })
 
   it('RN-3: the hour of the left edge takes two digits', () => {
-    const left = readOnly('ja', { scrollDate: '2026-12-31T00:00:00', scrollDateFraction: 0.25 }).find((one) => one.row === 'K-69')
+    const left = readOnly('ja', placed({ day: '2026-12-31', dayPercent: 25 })).find((one) => one.row === 'K-69')
     expect(left?.text).toBe('2026/12/31 06:00')
   })
 
   it.each(LANGUAGES)('RN-3, %s: the top edge row (K-70) is named viewTopEdge and reads groupFromTop with the name and the percent', (language) => {
-    const fields = readOnly(language, { scrollTaskGroupId: FIRST_GROUP_ID, scrollTaskGroupFraction: 0.25 })
+    const fields = readOnly(language, placed({ groupId: FIRST_GROUP_ID, groupPercent: 25 }))
     const top = fields.find((one) => one.row === 'K-70')
     expect(top?.name).toBe(partWord(SECTION, 'viewTopEdge', language))
     const percent = partWord(SECTION, 'percent', language).replace('{n}', '25')
@@ -363,20 +374,20 @@ describe(`T-380 RN-3 -- ${RN_3_JOINED}`, () => {
   })
 
   it('RN-3: 0% is written in the same shape (no topZero word)', () => {
-    const top = readOnly('ja', { scrollTaskGroupId: FIRST_GROUP_ID, scrollTaskGroupFraction: 0 }).find((one) => one.row === 'K-70')
+    const top = readOnly('ja', placed({ groupId: FIRST_GROUP_ID, groupPercent: 0 })).find((one) => one.row === 'K-70')
     expect(top?.text).toBe(partWord(SECTION, 'groupFromTop', 'ja').replace('{name}', groupName).replace('{percent}', '0%'))
   })
 
   it.each(LANGUAGES)('RN-3, %s: no view place reads notSet and notSetFromTop; an id not in the document reads notSetFromTop', (language) => {
-    const fields = readOnly(language, { scrollDate: null, scrollTaskGroupId: null })
+    const fields = readOnly(language, { scrollPosition: { type: 'automatic' } })
     expect(fields.find((one) => one.row === 'K-69')?.text).toBe(partWord(SECTION, 'notSet', language))
     expect(fields.find((one) => one.row === 'K-70')?.text).toBe(partWord(SECTION, 'notSetFromTop', language))
-    const stray = readOnly(language, { scrollTaskGroupId: '00000000-0000-4000-8000-00000000dead', scrollTaskGroupFraction: 0.5 })
+    const stray = readOnly(language, placed({ groupId: '00000000-0000-4000-8000-00000000dead', groupPercent: 50 }))
     expect(stray.find((one) => one.row === 'K-70')?.text).toBe(partWord(SECTION, 'notSetFromTop', language))
   })
 
   it.each(LANGUAGES)('RN-3, %s: the day offset (K-121) and the group offset (K-120) are not rows of their own', (language) => {
-    const rows = readOnly(language, { scrollDate: '2026-04-01T00:00:00', scrollDateFraction: 0.5, scrollTaskGroupId: FIRST_GROUP_ID, scrollTaskGroupFraction: 0.5 }).map(
+    const rows = readOnly(language, placed({ day: '2026-04-01', dayPercent: 50, groupId: FIRST_GROUP_ID, groupPercent: 50 })).map(
       (one) => one.row,
     )
     expect(rows).toContain('K-69')
@@ -413,7 +424,7 @@ describe(`FR-159 -- ${FR_159_FIRST_START}`, () => {
   })
 
   it.each(LANGUAGES)('WH-1, %s: the FO-17 row reads the word with the earliest Task start of the document as yyyy/mm/dd', (language) => {
-    const starts = (TEMPLATE.schedule.tasks as readonly Loose[]).map((one) => String(one['start'] ?? '')).filter((one) => /^\d{4}-\d{2}-\d{2}/.test(one))
+    const starts = (TEMPLATE.scheduleData.tasks as readonly Loose[]).map((one) => String(one['start'] ?? '')).filter((one) => /^\d{4}-\d{2}-\d{2}/.test(one))
     const earliest = [...starts].sort()[0] ?? ''
     expect(earliest, 'premise: the startup document holds a Task with a start').not.toBe('')
     const readout = settingsPanel({ language }).fields.find((one) => one.row === 'FO-17')?.readout ?? ''

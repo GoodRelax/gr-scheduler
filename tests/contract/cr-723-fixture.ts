@@ -17,11 +17,14 @@ export const GROUP = '5c000000-0000-4000-8000-000000007230'
 
 // Why: the system cases scroll to a day clear of the palette so every figure is on the screen.
 export const SCROLLED_CLEAR_OF_THE_PALETTE: Loose = {
-  zoomX: 6,
-  scrollDate: '2025-12-20T00:00:00',
-  scrollDateFraction: 0,
-  scrollTaskGroupId: GROUP,
-  scrollTaskGroupFraction: 0,
+  dayWidthPx: 22.5,
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2025-12-20',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: GROUP,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
 }
 
 const TASK_DAYS: readonly (readonly [number, string, string])[] = [
@@ -38,34 +41,23 @@ export function templateCopy(): Loose {
   return JSON.parse(readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as Loose
 }
 
-// Why: Sato carries Alpha and Charlie, Tanaka Bravo and Delta, Echo nobody, and Idle carries no task; every field the schema asks for is present.
+const THEME = { type: 'theme' }
+
 /** @purity semi-pure-mutable */
 export function scheduleFixture(): Loose {
-  const schedule = templateCopy()['schedule'] as Loose
-  const group = (schedule['taskGroups'] as Loose[])[0] as Loose
-  const resource = (schedule['resources'] as Loose[])[0] as Loose
-  const tasks = TASK_DAYS.map(([uid, from, to]) => ({
+  const scheduleData = templateCopy()['scheduleData'] as Loose
+  const tasks = TASK_DAYS.map(([uid, from, to], at) => ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: NAMES[uid],
     start: `${from}T00:00:00`,
     finish: `${to}T00:00:00`,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualFinish: null,
-    stop: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: at,
+    grs: {
+      style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },
+      taskGroupId: GROUP,
+    },
   }))
   const pairs: readonly (readonly [number, number])[] = [
     [ALPHA, SATO],
@@ -74,24 +66,24 @@ export function scheduleFixture(): Loose {
     [DELTA, TANAKA],
   ]
   return {
-    ...schedule,
-    project: { ...(schedule['project'] as Loose), statusDate: '2026-01-20T17:00:00', uidHighWaterMark: 3000 },
+    ...scheduleData,
+    highestIssuedUid: 3000,
+    project: { ...(scheduleData['project'] as Loose), statusDate: '2026-01-20T17:00:00' },
     tasks,
-    resources: [SATO, TANAKA, IDLE].map((uid) => ({ ...resource, uid, name: uid === SATO ? 'Sato Hanako' : uid === TANAKA ? 'Tanaka Jiro' : 'Idle Ken' })),
-    assignments: pairs.map(([taskUid, resourceUid], at) => ({ uid: 2101 + at, taskUid, resourceUid, carry: {}, carryElements: [] })),
-    taskGroups: [{ ...group, id: GROUP, parentId: null, name: 'Row', order: 0, treeState: 'expanded', minHeightPx: null }],
-    taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: GROUP })),
-    taskVisuals: tasks.map((one) => ({ taskUid: one.uid, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null })),
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
+    resources: [SATO, TANAKA, IDLE].map((uid) => ({
+      uid,
+      name: uid === SATO ? 'Sato Hanako' : uid === TANAKA ? 'Tanaka Jiro' : 'Idle Ken',
+      type: 1,
+      isCostResource: false,
+    })),
+    assignments: pairs.map(([taskUid, resourceUid], at) => ({ uid: 2101 + at, taskUid, resourceUid })),
+    taskGroups: [{ id: GROUP, name: 'Row', siblingIndex: 0, style: { color: THEME } }],
   }
 }
 
 /** @purity semi-pure-mutable */
-export function documentText(settingsPart: Loose = {}, schedule: unknown = scheduleFixture()): string {
+export function documentText(settingsPart: Loose = {}, scheduleData: unknown = scheduleFixture()): string {
   const base = templateCopy()
   const settings = base['documentSettings'] as Loose
-  return JSON.stringify({ ...base, schedule, documentSettings: { ...settings, ...settingsPart } })
+  return JSON.stringify({ ...base, scheduleData, documentSettings: { ...settings, ...settingsPart } })
 }

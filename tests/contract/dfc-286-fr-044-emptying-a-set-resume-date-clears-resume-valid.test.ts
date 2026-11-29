@@ -22,7 +22,8 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task, type TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   emptySelection,
   selectionWith,
@@ -103,11 +104,16 @@ const nested = (flat: Readonly<Record<string, unknown>>): Record<string, unknown
 
 const SETTINGS = nested({
   ...SETTINGS_DEFAULTS,
-  scrollDate: '2026-01-01',
-  scrollTaskGroupId: 'g1',
+  'scrollPosition.type': 'fixed',
+  'scrollPosition.leftEdgeDay': '2026-01-01',
+  'scrollPosition.leftEdgeDayOffsetPercent': 0,
+  'scrollPosition.topEdgeTaskGroupId': 'g1',
+  'scrollPosition.topEdgeTaskGroupOffsetPercent': 0,
 }) as unknown as DocumentSettings
 
-const THEME_HUE = Number(bare(rowOf(specTable('T-216'), 'S-73').by['既定'] ?? ''))
+const THEME_HUE = themeHueDegreesOf({
+  themeHue: bare(rowOf(specTable('T-202'), 'S-73').by['既定'] ?? '').replace(/'/g, '') as NonNullable<DocumentSettings['themeHue']>,
+})
 
 const ENV: ScreenEnvironment = {
   width: 1000,
@@ -122,82 +128,49 @@ const TODAY = '2026-03-01T00:00:00'
 
 const THE_TASK = 1
 
-// Trap: spell out every nullable column; one left undefined reads as set.
 const taskOf = (part: Record<string, unknown>): Task =>
   ({
     uid: THE_TASK,
-    parentTaskUid: null,
-    wbsOrder: 1,
+    siblingIndex: 0,
     name: 'the one task',
     start: '2026-04-06',
     finish: '2026-04-24',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
     ...part,
   }) as unknown as Task
 
 const groupOf = (): TaskGroup =>
   ({
     id: 'g1',
-    parentId: null,
     name: 'row',
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
   }) as unknown as TaskGroup
 
-const scheduleWith = (task: Task): Schedule =>
+const scheduleWith = (task: Task): ScheduleData =>
   ({
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    highestIssuedUid: 100,
+    mspdiImportCount: 0,
     project: {
       title: 'A',
-      calendarUid: null,
-      statusDate: null,
-      startDate: null,
-      themeHue: THEME_HUE,
-      uidHighWaterMark: 100,
-      importSequence: 0,
       revision: 1,
-      carry: {},
-      carryElements: [],
     },
-    calendars: [],
     tasks: [task],
-    resources: [],
-    assignments: [],
     taskGroups: [groupOf()],
-    taskGroupMembers: [{ taskUid: THE_TASK, taskGroupId: 'g1' }],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+  }) as unknown as ScheduleData
 
-const documentOf = (schedule: Schedule): Document =>
+const documentOf = (schedule: ScheduleData): Document =>
   ({
-    schemaVersion: '2026-01-01',
-    schedule,
+    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    scheduleData: schedule,
     documentSettings: SETTINGS,
     documentStamp: {
-      scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-      lastEditedBy: 'test',
-      settingsUpdatedAt: '2026-01-01T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+      lastEditedBy: { type: 'user', name: 'test' },
+      documentUpdatedAt: '2026-01-01T00:00:00Z',
     },
-    changeLog: [],
   }) as unknown as Document
 
 const READINGS: ScreenViewReadings = {
@@ -243,14 +216,14 @@ const A_LATER_RESUME_DAY = '2026-06-15'
 const PA_3 = (): Task => taskOf({ ...STARTED, resume: THE_RESUME_DAY, resumeValid: true })
 
 // Spec: PA-4
-const PA_4 = (): Task => taskOf({ ...STARTED, resume: null, resumeValid: false })
+const PA_4 = (): Task => taskOf({ ...STARTED, resumeValid: false })
 
 // Spec: PA-2
 // Why: the control: it has nothing to erase, so a build that wrote false for every empty
 // commit would suspend it.
-const PA_2 = (): Task => taskOf({ ...STARTED, resume: null, resumeValid: true })
+const PA_2 = (): Task => taskOf({ ...STARTED, resumeValid: true })
 
-const contextFor = (schedule: Schedule): InputContext => {
+const contextFor = (schedule: ScheduleData): InputContext => {
   const regions = regionsFromScreen(ENV, SETTINGS)
   const layout = layoutFromSchedule(schedule, SETTINGS, regions)
   const geometry: ScheduleGeometry = geometryFromLayout(
@@ -282,7 +255,7 @@ const contextFor = (schedule: Schedule): InputContext => {
   } as unknown as InputContext
 }
 
-const panelOf = (schedule: Schedule): PropertiesPanel | null =>
+const panelOf = (schedule: ScheduleData): PropertiesPanel | null =>
   propertiesPanelFromSelection(
     schedule,
     SETTINGS,
@@ -291,7 +264,7 @@ const panelOf = (schedule: Schedule): PropertiesPanel | null =>
     READINGS,
   )
 
-const fieldFor = (schedule: Schedule, row: string): PropertyField | null =>
+const fieldFor = (schedule: ScheduleData, row: string): PropertyField | null =>
   panelOf(schedule)?.fields.find((field) => field.row === row) ?? null
 
 // Spec: T-016, PR-7
@@ -328,7 +301,7 @@ function afterSettling(task: Task, text: string): Document {
 }
 
 const theTask = (document: Document): Record<string, unknown> =>
-  (document as any).schedule.tasks.find((one: any) => one.uid === THE_TASK) as Record<
+  (document as any).scheduleData.tasks.find((one: any) => one.uid === THE_TASK) as Record<
     string,
     unknown
   >
@@ -417,7 +390,7 @@ describe('FR-044 (MUST) -- erasing a resume date that was put', () => {
     const after = theTask(afterSettling(PA_3(), ''))
 
     // Why: the state, not the column, is what the failure FR-044 names (falling to PS-5) is about.
-    expect(after[RESUME_COLUMN], '表 T-019 `PA-4` gives `resume` 空').toBeNull()
+    expect(after[RESUME_COLUMN], '表 T-019 `PA-4` gives `resume` 空').toBeUndefined()
     expect(stateOf(after), 'the suspension came undone from erasing a date alone').toBe(
       stateNameOf('PA-4'),
     )
@@ -474,7 +447,7 @@ describe('FR-044 -- a task that had no resume date is not suspended by an empty 
     const after = theTask(afterSettling(PA_4(), ''))
 
     expect(after[RESUME_VALID_COLUMN]).toBe(false)
-    expect(after[RESUME_COLUMN]).toBeNull()
+    expect(after[RESUME_COLUMN]).toBeUndefined()
     expect(stateOf(after)).toBe(stateNameOf('PA-4'))
   })
 

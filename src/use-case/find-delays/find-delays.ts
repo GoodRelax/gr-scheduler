@@ -9,14 +9,14 @@ import {
   isDelayed,
   workingCalendarOf,
   type CalendarDay,
-  type Schedule,
+  type ScheduleData,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 
 // Provisional: OPQ-26
 // Spec: UC-006, FR-047
 /** @purity pure */
-export function lateWorkingDaysOf(task: Task, schedule: Schedule, statusDate: CalendarDay | null): number | null {
+export function lateWorkingDaysOf(task: Task, schedule: ScheduleData, statusDate: CalendarDay | null): number | null {
   if (!isDelayed(task, statusDate)) return null
   return delayWorkingDays(workingCalendarOf(schedule), task, statusDate)
 }

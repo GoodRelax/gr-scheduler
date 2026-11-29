@@ -8,13 +8,18 @@ const FONT_SIZE_OF = { S: 'S-121', M: 'S-122', L: 'S-123' } as const
 
 const floorOf = (_scale: keyof typeof FONT_SIZE_OF): number => Number(cellOf('T-217', 'S-624', '既定').replace(/[^\d.]/g, ''))
 
+const PRESET_OF = { S: 'small', M: 'medium', L: 'large' } as const
+
 const box = (text: string | null) => ({
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
-  text,
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
-  bodyOffsetPx: null,
+  ...(text === null ? {} : { text }),
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
 interface Body {
@@ -26,7 +31,7 @@ const bodyOf = (text: string | null, fontSizeStep: keyof typeof FONT_SIZE_OF): B
   const scene = sceneOf({
     tasks: [taskOf({ uid: 1, name: 'only', start: day(2), finish: day(8) })],
     commentBoxes: [box(text)],
-    settings: { fontSizeStep },
+    settings: { fontSizePreset: PRESET_OF[fontSizeStep] },
   })
   const found = (scene.geometry as unknown as { commentBoxes: readonly { body: Body }[] }).commentBoxes[0]
   if (found === undefined) throw new Error('the comment box was not drawn')

@@ -6,9 +6,9 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const TASK = 16
 const PANEL = '[data-role="Properties Panel"] '
-const visualOf = (doc: GrsDocument) => doc.schedule.taskVisuals.find((v) => v.taskUid === TASK) ?? {}
-const taskOf = (doc: GrsDocument) => doc.schedule.tasks.find((t) => t.uid === TASK)!
-const assigneesOf = (doc: GrsDocument) => doc.schedule.assignments.filter((a) => a.taskUid === TASK).map((a) => a.resourceUid)
+const visualOf = (doc: GrsDocument) => doc.scheduleData.tasks.find((t) => t.uid === TASK)?.grs.style ?? {}
+const taskOf = (doc: GrsDocument) => doc.scheduleData.tasks.find((t) => t.uid === TASK)!
+const assigneesOf = (doc: GrsDocument) => (doc.scheduleData.assignments ?? []).filter((a) => a.taskUid === TASK).map((a) => a.resourceUid)
 const commit = async (page: Page): Promise<void> => {
   await page.keyboard.press('Tab')
   await settle(page)
@@ -45,14 +45,14 @@ test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, F
     await commit(page)
     expect(taskOf(await readDocument(page)).start.slice(0, 10)).toBe('2026-05-01')
     await press(page, 'IC-24')
-    expect(visualOf(await readDocument(page)).shapeKind).toBe('chevron')
+    expect(visualOf(await readDocument(page)).taskShape).toBe('chevron')
     await page.click(PANEL + '[data-color-palette="PR-39"] >> nth=0 >> [data-color-choice="red"]')
     await settle(page)
-    expect(visualOf(await readDocument(page)).strokeColor).toBe('red')
+    expect(visualOf(await readDocument(page)).stroke?.color).toEqual({ type: 'palette', name: 'red' })
     await page.fill(PANEL + 'input[data-field-row="PR-40"]', '3')
     await commit(page)
-    expect(visualOf(await readDocument(page)).strokeWidthPx).toBe(3)
-    const other = before.schedule.resources.find((r) => !assigneesOf(before).includes(r.uid))!
+    expect(visualOf(await readDocument(page)).stroke?.widthPx).toBe(3)
+    const other = before.scheduleData.resources!.find((r) => !assigneesOf(before).includes(r.uid))!
     const seated = assigneesOf(before)
     // Step: the field opens its checked list (AS-5); checking a person seats them (AS-12)
     await page.click(PANEL + '[data-assignee-field="PR-16"] > button >> nth=0')
@@ -69,12 +69,12 @@ test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, F
 
   await test.step('SCN-9 UC-003.OK: the drawing follows and the assignee and percent labels obey the display settings (FR-049, FR-090, S-60, S-61)', async () => {
     const doc = await readDocument(page)
-    const resource = doc.schedule.resources.find((r) => assigneesOf(doc).includes(r.uid))!
+    const resource = doc.scheduleData.resources!.find((r) => assigneesOf(doc).includes(r.uid))!
     const plan = (await figureBox(page, 'task-' + TASK + '-plan'))!
     expect(plan.w).toBeGreaterThan(0)
     const tag = page.locator('[data-figure="task-' + TASK + '-oc2-label"]')
-    if (!doc.documentSettings.isAssigneeVisible) await press(page, 'IC-79')
-    if (doc.documentSettings.isPercentCompleteVisible) await press(page, 'IC-80')
+    if (!doc.documentSettings.scheduleCanvasElements.isAssigneeLabelVisible) await press(page, 'IC-79')
+    if (doc.documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible) await press(page, 'IC-80')
     await expect(tag).toHaveText(resource.name)
     await press(page, 'IC-80')
     await expect(tag).toHaveText(resource.name + ' : ' + String(taskOf(doc).percentComplete) + '%')
@@ -89,7 +89,7 @@ test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, F
     const before = (await readDocument(page)).documentSettings
     await press(page, 'IC-42')
     const after = (await readDocument(page)).documentSettings
-    expect(after.isDateGridLinesVisible).toBe(!before.isDateGridLinesVisible)
+    expect(after.scheduleCanvasElements.isDateGridLinesVisible).toBe(!before.scheduleCanvasElements.isDateGridLinesVisible)
     // Why: FR-039 keeps the light/dark theme (S-72, table T-206) out of the document,
     // so IC-16 repaints the screen and leaves every saved setting as it was.
     const ground = await page.locator('[data-figure="ruler-ground"]').getAttribute('fill')
@@ -103,7 +103,7 @@ test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, F
   await test.step('SCN-9 UC-003.OK: the schedule is drawn again as set (FR-089, FR-039)', async () => {
     const settings = (await readDocument(page)).documentSettings
     const gridLines = await page.locator('[data-figure^="date-grid-"]').count()
-    expect(gridLines > 0).toBe(settings.isDateGridLinesVisible)
+    expect(gridLines > 0).toBe(settings.scheduleCanvasElements.isDateGridLinesVisible)
     const ground = await page.locator('[data-figure="ruler-ground"]').getAttribute('fill')
     await press(page, 'IC-16')
     expect(await page.locator('[data-figure="ruler-ground"]').getAttribute('fill')).not.toBe(ground)
@@ -119,7 +119,8 @@ test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, F
     await page.click(PANEL + '[data-color-palette="PR-12"] >> nth=0 >> [data-color-choice="transparent"]')
     await settle(page)
     const visual = visualOf(await readDocument(page))
-    expect(visual.strokeColor === 'transparent' && visual.fillColor === 'transparent').toBe(false)
+    // Why: beta writes a transparent side as no fill / no stroke (MAPPING R7, convertTaskStyle).
+    expect(visual.stroke === undefined && visual.fill === undefined).toBe(false)
     await expect(page.locator('[data-role="Notification Area"]')).not.toHaveText('')
   })
 

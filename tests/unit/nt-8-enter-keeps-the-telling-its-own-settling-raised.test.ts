@@ -163,7 +163,7 @@ function firstTask(document: Document): {
   start: string | null
   finish: string | null
 } {
-  const task = document.schedule.tasks[0]
+  const task = document.scheduleData.tasks?.[0]
   if (task === undefined) throw new Error('the bundled template holds no Task')
   return { uid: task.uid, start: task.start, finish: task.finish }
 }
@@ -227,7 +227,7 @@ describe('NT-8 / SK-19: the dismissal is reckoned at the moment the key arrived'
     // been shown, so the one standing before is the one put away.
     const document = templateDocument()
     const task = firstTask(document)
-    expect(task.start, 'the bundled template gives its first Task a start').not.toBeNull()
+    expect(task.start, 'the bundled template gives its first Task a start').not.toBeUndefined()
     const one = loopWith(document)
 
     one.settle(finishBeforeStart(task.uid, task.start as string), POINTER_MOVE)

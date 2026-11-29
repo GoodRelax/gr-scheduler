@@ -4,15 +4,16 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { Assignment, Schedule, Task, WorkingCalendar } from '../../entity/document-model/schedule/schedule'
+import type { Assignment, ScheduleData, Task, WorkingCalendar } from '../../entity/document-model/schedule/schedule'
 import {
   plannedInstantsOf,
   taskByUid,
   textOfInstant,
+  withPredecessorLinks,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult } from './edit-document'
-import { edited, refused, reject } from './edit-document'
-import { withSchedule, type PasteLanding, type TaskCommand } from './edit-task'
+import { acceptedEdit, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
+import type { PasteLanding, TaskCommandOf } from './edit-task'
 import { wbsSubtreesOf } from './edit-task-group'
 import { nearestDerivedTaskUid } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
@@ -20,112 +21,103 @@ import { pastedCopyOf } from './task-plan-actual'
 // Spec: CM-8, FR-033, DU-1, IMPS-295
 // Why: the one owner of the copies' UIDs, so the shell picks the copies (T-308 CY-8) without a second count.
 /** @purity pure */
-export function pastedUidsOf(schedule: Schedule, sourceUids: readonly number[]): ReadonlyMap<number, number> {
+export function pastedUidsOf(data: ScheduleData, sourceUids: readonly number[]): ReadonlyMap<number, number> {
   const chosen = new Set(sourceUids)
-  let mark = schedule.project.uidHighWaterMark
-  const remap = new Map<number, number>()
-  for (const one of schedule.tasks) if (chosen.has(one.uid)) remap.set(one.uid, ++mark)
-  return remap
+  let mark = data.highestIssuedUid ?? 0
+  const uidOf = new Map<number, number>()
+  for (const one of listsOf(data).tasks) if (chosen.has(one.uid)) uidOf.set(one.uid, ++mark)
+  return uidOf
 }
 
 // Spec: CY-5, FR-054
-// Why: both instants move by the same minutes, so the copy keeps the source's time of day and length; a dateless copy stays dateless.
+// Why: both instants move by the same minutes, so the copy keeps the source's time of day and length.
 /** @purity pure */
-function shiftedPlan(task: Task, landing: PasteLanding | undefined, within: WorkingCalendar): Task {
+function shiftedPlan(task: Task, placement: PasteLanding | undefined, within: WorkingCalendar): Task {
   const plan = plannedInstantsOf(within, task)
-  if (landing === undefined || landing.shiftMinutes === 0 || plan === null) return task
-  const minutes = landing.shiftMinutes
+  if (placement === undefined || placement.shiftMinutes === 0 || plan === null) return task
+  const minutes = placement.shiftMinutes
   return { ...task, start: textOfInstant(plan[0] + minutes), finish: textOfInstant(plan[1] + minutes) }
 }
 
-// Spec: CM-8, CM-28, DU-1, IMPS-291, IMPS-292, IMPS-294
+// Spec: CM-8, CM-28, DU-1, FR-033, IMPS-291, IMPS-292, IMPS-294
+// Why: a copy is a Task GRS adds, not one the partner sent, so it carries no importOrigin (FR-033).
 /** @purity pure */
-export function copiedTask(one: Task, chosen: ReadonlySet<number>, remap: ReadonlyMap<number, number>): Task {
-  return {
-    ...one,
-    uid: remap.get(one.uid) as number,
-    parentTaskUid: one.parentTaskUid === null ? null : (remap.get(one.parentTaskUid) ?? null),
-    dependencies: one.dependencies
-      .filter((link) => chosen.has(link.predecessorUid))
-      .map((link) => ({ ...link, predecessorUid: remap.get(link.predecessorUid) as number })),
-  }
+export function copiedTask(task: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>): Task {
+  const { importOrigin: _notCopied, ...grs } = task.grs
+  const parent = task.parentTaskUid === undefined ? undefined : uidOf.get(task.parentTaskUid)
+  const links = (task.predecessorLinks ?? [])
+    .filter((link) => chosen.has(link.predecessorUid))
+    .map((link) => ({ ...link, predecessorUid: uidOf.get(link.predecessorUid) as number }))
+  const copy: Task = { ...task, uid: uidOf.get(task.uid) as number, grs }
+  return withPredecessorLinks(withOptional(copy, 'parentTaskUid', parent), links)
 }
 
 // Spec: DU-1, HM-12, FR-058, IMPS-294
+// Why: a copy whose parent was not copied takes the Task the nearest task group above its landing stands for.
 /** @purity pure */
 export function withInferredCopyParents(
-  after: Schedule,
+  after: ScheduleData,
   sources: readonly Task[],
-  copies: readonly Task[],
-  remap: ReadonlyMap<number, number>,
-): Task[] {
-  const byId = new Map(after.taskGroups.map((one) => [one.id, one]))
-  const landingOf = new Map<number, string>()
-  for (const one of after.taskGroupMembers) if (!landingOf.has(one.taskUid)) landingOf.set(one.taskUid, one.taskGroupId)
-  const copyUids = new Set(copies.map((one) => one.uid))
-  const settled = [...copies]
+  paired: readonly Task[],
+  uidOf: ReadonlyMap<number, number>,
+): readonly Task[] {
+  const byId = new Map(listsOf(after).taskGroups.map((one) => [one.id, one]))
+  const copyUids = new Set(paired.map((one) => one.uid))
+  const settled = [...paired]
   sources.forEach((source, at) => {
-    if (source.parentTaskUid !== null && remap.has(source.parentTaskUid)) return
+    if (source.parentTaskUid !== undefined && uidOf.has(source.parentTaskUid)) return
     const copy = settled[at] as Task
-    const landedOn = landingOf.get(copy.uid)
-    const landing = landedOn === undefined ? null : (byId.get(landedOn) ?? null)
-    const own = landing?.derivedFromTaskUid === copy.uid || landing?.derivedFromTaskUid === source.uid
-    const above = landing === null || landing.parentId === null ? null : (byId.get(landing.parentId) ?? null)
+    const landing = byId.get(copy.grs.taskGroupId) ?? null
+    const own = landing?.representativeTaskUid === copy.uid || landing?.representativeTaskUid === source.uid
+    const parentId = landing?.parentTaskGroupId
+    const above = parentId === undefined ? null : (byId.get(parentId) ?? null)
     const start = own ? above : landing
     const below = (uid: number): boolean => copyUids.has(uid) && wbsSubtreesOf(settled, [copy.uid]).has(uid)
-    settled[at] = { ...copy, parentTaskUid: nearestDerivedTaskUid(after, byId, start, below) }
+    settled[at] = withOptional(copy, 'parentTaskUid', nearestDerivedTaskUid(after, byId, start, below))
   })
   return settled
+}
+
+// Spec: CM-8, CY-6
+/** @purity pure */
+function landedCopyOf(source: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>,
+                      placement: PasteLanding | undefined, within: WorkingCalendar): Task {
+  const copy = shiftedPlan(copiedTask(source, chosen, uidOf), placement, within)
+  const taskGroupId = placement?.taskGroupIdBySourceTaskUid[source.uid] ?? source.grs.taskGroupId
+  return { ...copy, grs: { ...copy.grs, taskGroupId } }
 }
 
 // Spec: CM-8, FR-033, IMPS-286, IMPS-293, IMPS-296, IMPS-297
 /** @purity pure */
 export function pasteTasks(
   document: Document,
-  command: Extract<TaskCommand, { readonly kind: 'pasteTasks' }>,
+  command: TaskCommandOf<'pasteTasks'>,
   within: WorkingCalendar,
 ): EditResult {
-  const schedule = document.schedule
-  const missing = command.sourceUids.filter((uid) => taskByUid(schedule, uid) === null)
-  if (command.sourceUids.length === 0 || missing.length > 0) {
-    return refused([reject('CM-8', 'IV-2', `no Task with uid ${missing.join(', ') || '(none given)'}`)])
+  const data = document.scheduleData
+  const lists = listsOf(data)
+  const missing = command.sourceTaskUids.filter((uid) => taskByUid(data, uid) === null)
+  if (command.sourceTaskUids.length === 0 || missing.length > 0) {
+    return refusedEdit([reject('CM-8', 'IV-2', `no Task with uid ${missing.join(', ') || '(none given)'}`)])
   }
-  const chosen: ReadonlySet<number> = new Set(command.sourceUids)
+  const chosen: ReadonlySet<number> = new Set(command.sourceTaskUids)
+  const uidOf = pastedUidsOf(data, command.sourceTaskUids)
+  let mark = (data.highestIssuedUid ?? 0) + uidOf.size
 
-  const remap = pastedUidsOf(schedule, command.sourceUids)
-  let mark = schedule.project.uidHighWaterMark + remap.size
-  const landing = command.landing
-
-  const sources = schedule.tasks.filter((one) => chosen.has(one.uid))
+  const sources = lists.tasks.filter((one) => chosen.has(one.uid))
   const paired = sources.map((one) =>
-    pastedCopyOf(shiftedPlan(copiedTask(one, chosen, remap), landing, within), schedule, within))
+    pastedCopyOf(landedCopyOf(one, chosen, uidOf, command.placement, within), data, within))
+  const assignmentCopies: Assignment[] = lists.assignments
+    .filter((one) => one.taskUid !== undefined && chosen.has(one.taskUid))
+    .map((one) => ({ ...one, uid: ++mark, taskUid: uidOf.get(one.taskUid as number) as number }))
 
-  const visualCopies = schedule.taskVisuals
-    .filter((one) => chosen.has(one.taskUid))
-    .map((one) => ({ ...one, taskUid: remap.get(one.taskUid) as number }))
-  const memberCopies = schedule.taskGroupMembers
-    .filter((one) => chosen.has(one.taskUid))
-    .map((one) => ({
-      ...one,
-      taskUid: remap.get(one.taskUid) as number,
-      taskGroupId: landing?.taskGroupIdOf[one.taskUid] ?? one.taskGroupId,
-    }))
-  const assignmentCopies: Assignment[] = schedule.assignments
-    .filter((one) => one.taskUid !== null && chosen.has(one.taskUid))
-    .map((one) => ({ ...one, uid: ++mark, taskUid: remap.get(one.taskUid as number) as number }))
-
-  const taskGroupMembers = [...schedule.taskGroupMembers, ...memberCopies]
-  const after = { ...schedule, tasks: [...schedule.tasks, ...paired], taskGroupMembers }
-  const copies = withInferredCopyParents(after, sources, paired, remap)
-
-  return edited(
-    withSchedule(document, {
-      ...schedule,
-      project: { ...schedule.project, uidHighWaterMark: mark },
-      tasks: [...schedule.tasks, ...copies],
-      taskVisuals: [...schedule.taskVisuals, ...visualCopies],
-      taskGroupMembers,
-      assignments: [...schedule.assignments, ...assignmentCopies],
+  const after: ScheduleData = { ...data, tasks: [...lists.tasks, ...paired] }
+  const copies = withInferredCopyParents(after, sources, paired, uidOf)
+  return acceptedEdit(
+    withScheduleData(document, {
+      highestIssuedUid: mark,
+      tasks: [...lists.tasks, ...copies],
+      assignments: [...lists.assignments, ...assignmentCopies],
     }),
   )
 }

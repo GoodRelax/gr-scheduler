@@ -32,12 +32,11 @@ const startingDocument = (): Document =>
   ({
     ...structuredClone(TEMPLATE),
     documentStamp: {
-      scheduleUpdatedAt: '2026-10-18T10:00:00Z',
+      scheduleDataUpdatedAt: '2026-10-18T10:00:00Z',
+      documentUpdatedAt: '2026-10-18T10:00:00Z',
       fileSavedAt: '2026-10-18T10:00:00Z',
-      lastEditedBy: 'a person at the keyboard',
-      settingsUpdatedAt: '2026-10-18T10:00:00Z',
+      lastEditedBy: { type: 'user', name: 'a person at the keyboard' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const HISTORY_LIMITS = {
@@ -86,7 +85,7 @@ function wiringWith(takeInDocument: TakeIn): AgentApiWiring {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'agent under test',
-    schemaVersion: String((TEMPLATE as unknown as Json)['schemaVersion']),
+    schemaVersion: String((TEMPLATE as unknown as Json)['schemaVersionUtc']),
   }
 }
 
@@ -96,7 +95,7 @@ const road = (body: Asking): TakeIn => body as unknown as TakeIn
 
 describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road asks a person (AV-15)', () => {
   // Spec: IMPS-904, IMPS-905
-  it('AM-8: a road that asks and has not settled -> { ok: true, asked: "U-61", stamp } without waiting for the road', async () => {
+  it('AM-8: a road that asks and has not settled -> { isAccepted: true, pendingQuestion: "U-61", stamp } without waiting for the road', async () => {
     let finish: (landing: unknown) => void = () => undefined
     const api = agentApiMembers(
       wiringWith(
@@ -115,7 +114,7 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
       new Promise<'waited'>((resolve) => setTimeout(() => resolve('waited'), 500)),
     ])
     expect(outcome).not.toBe('waited')
-    expect(outcome).toEqual({ ok: true, asked: 'U-61', stamp: stampBefore })
+    expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'U-61', stamp: stampBefore })
     finish(true)
   })
 
@@ -134,9 +133,9 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
       api.importDocument(startingDocument()),
       new Promise((resolve) => setTimeout(() => resolve({ waited: true }), 500)),
     ])) as Json
-    expect(outcome['ok']).toBe(true)
+    expect(outcome['isAccepted']).toBe(true)
     expect(outcome).not.toHaveProperty('refusal')
-    expect(outcome).not.toHaveProperty('hasUpdatedSchedule')
+    expect(outcome).not.toHaveProperty('isScheduleDataUpdated')
   })
 
   it('AM-8: the road settling after it asked changes nothing already answered, and does not throw', async () => {
@@ -158,23 +157,23 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
     ])
     finish(true)
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(outcome).toMatchObject({ ok: true, asked: 'U-61' })
+    expect(outcome).toMatchObject({ isAccepted: true, pendingQuestion: 'U-61' })
   })
 
-  it('AM-8: a road that settles without asking -> the old AgentWriteOutcome, no "asked"', async () => {
+  it('AM-8: a road that settles without asking -> the old WriteOutcome, no "pendingQuestion"', async () => {
     const api = agentApiMembers(wiringWith(road(async () => true)))
     const outcome = (await api.importDocument(startingDocument())) as unknown as Json
-    expect(outcome['ok']).toBe(true)
-    expect(outcome).not.toHaveProperty('asked')
-    expect(outcome).toHaveProperty('hasUpdatedSchedule')
+    expect(outcome['isAccepted']).toBe(true)
+    expect(outcome).not.toHaveProperty('pendingQuestion')
+    expect(outcome).toHaveProperty('isScheduleDataUpdated')
   })
 
-  it('AM-8: a road that settles with a refusal without asking -> { ok: false, refusal }, no "asked"', async () => {
+  it('AM-8: a road that settles with a refusal without asking -> { isAccepted: false, refusal }, no "pendingQuestion"', async () => {
     const landing = { landed: false, refusals: [] }
     const api = agentApiMembers(wiringWith(road(async () => landing)))
     const outcome = (await api.importDocument(startingDocument())) as unknown as Json
-    expect(outcome).not.toHaveProperty('asked')
-    expect(outcome['ok']).toBe(false)
+    expect(outcome).not.toHaveProperty('pendingQuestion')
+    expect(outcome['isAccepted']).toBe(false)
     expect(outcome).toHaveProperty('refusal')
   })
 
@@ -199,11 +198,11 @@ describe('CR-796 relayTimedOutResult(member, deadlineMs): the pure answer for a 
   const textOf = (result: unknown): string =>
     ((result as { content: { type: string; text: string }[] }).content[0] as { text: string }).text
 
-  it('design 5: it is a value (not an MCP error) whose refusal has target "relay" and reason "relayTimedOut"', () => {
+  it('design 5: it is a value (not an MCP error) whose refusal has refusedBy "relay" and reason "relayTimedOut"', () => {
     const result = relayTimedOutResult('importDocument', 45000)
     expect(result).not.toHaveProperty('isError', true)
-    expect(structuredOf(result)['ok']).toBe(false)
-    expect(refusalOf(result)['target']).toBe('relay')
+    expect(structuredOf(result)['isAccepted']).toBe(false)
+    expect(refusalOf(result)['refusedBy']).toBe('relay')
     expect(refusalOf(result)['reason']).toBe('relayTimedOut')
   })
 
@@ -360,7 +359,7 @@ describe('CR-796 spec text: RS-90 and AG-12 (6)', () => {
     const table = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
     const lineOf = (id: string): string => table.split(/\r?\n/).find((line) => line.startsWith(`| ${id} |`)) ?? ''
     expect(lineOf('AM-8')).toContain('AV-15')
-    expect(lineOf('AV-15')).toContain('AgentImportOutcome')
+    expect(lineOf('AV-15')).toContain('ImportOutcome')
   })
 })
 

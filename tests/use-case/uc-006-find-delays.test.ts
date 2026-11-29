@@ -20,11 +20,11 @@ type Kind = 'late-running' | 'late-waiting' | 'running' | 'waiting' | 'other'
 const kindOf = (task: Record<string, any>, statusDay: number): Kind => {
   const day = (iso: string | null) => (iso ? Date.parse(iso.slice(0, 10) + 'T00:00:00Z') : NaN)
   if (task.milestone) return 'other'
-  if (task.actualStart === null) return day(task.start) < statusDay ? 'late-waiting' : 'waiting'
-  if (task.actualFinish !== null || task.resumeValid === false || task.resume !== null) return 'other'
+  if (task.actualStart == null) return day(task.start) < statusDay ? 'late-waiting' : 'waiting'
+  if (task.actualFinish != null || task.resumeValid === false || task.resume != null) return 'other'
   return day(task.finish) < statusDay ? 'late-running' : 'running'
 }
-const statusDayOf = (doc: GrsDocument): number => Date.parse(String(doc.schedule.project['statusDate']).slice(0, 10) + 'T00:00:00Z')
+const statusDayOf = (doc: GrsDocument): number => Date.parse(String(doc.scheduleData.project['statusDate']).slice(0, 10) + 'T00:00:00Z')
 
 // Spec: IMPS-517
 test('SCN-22 SCN-24 SCN-25 UC-006 find delays (FR-046, FR-014 T-022, FR-013 PM-4 T-021b, FR-047, FR-015 OP-9) @UC-006.OK', async ({ page }) => {
@@ -43,7 +43,7 @@ test('SCN-22 SCN-24 SCN-25 UC-006 find delays (FR-046, FR-014 T-022, FR-013 PM-4
   })
 
   await test.step('SCN-24 UC-006.OK: one unbroken progress line runs from the top to the bottom with vertices off the status line (FR-014, T-022)', async () => {
-    if (!(await readDocument(page)).documentSettings.isProgressLineVisible) await press(page, 'IC-39')
+    if (!(await readDocument(page)).documentSettings.scheduleCanvasElements.isProgressLineVisible) await press(page, 'IC-39')
     const lines = page.locator('[data-figure="progress-line"]')
     await expect(lines).toHaveCount(1)
     const points = ((await lines.getAttribute('points')) ?? '').trim().split(/\s+/).map((p) => p.split(',').map(Number))
@@ -55,12 +55,12 @@ test('SCN-22 SCN-24 SCN-25 UC-006 find delays (FR-046, FR-014 T-022, FR-013 PM-4
   })
 
   await test.step('SCN-22 UC-006.OK: late tasks carry the delay mark, not-started ones included (FR-013 PM-4, T-021b DL-1 DL-2)', async () => {
-    if (!(await readDocument(page)).documentSettings.isProgressMarkerVisible) await press(page, 'IC-40')
+    if (!(await readDocument(page)).documentSettings.scheduleCanvasElements.isProgressStatusMarkVisible) await press(page, 'IC-40')
     const doc = await readDocument(page)
     const statusDay = statusDayOf(doc)
     const shapes = await markerShapes(page)
     const byKind: Record<Kind, Set<string>> = { 'late-running': new Set(), 'late-waiting': new Set(), running: new Set(), waiting: new Set(), other: new Set() }
-    for (const task of doc.schedule.tasks) {
+    for (const task of doc.scheduleData.tasks) {
       const shape = shapes[String(task.uid)]
       if (shape) byKind[kindOf(task, statusDay)].add(shape)
     }
@@ -79,9 +79,9 @@ test('SCN-22 SCN-24 SCN-25 UC-006 find delays (FR-046, FR-014 T-022, FR-013 PM-4
     // Why: a dropped file opens as a replace (OP-19), so the overlay opens through IC-1.
     await openThroughIc1(page, ERP, readSample(ERP), 'IC-73')
     const doc = await readDocument(page)
-    expect((doc.schedule['baselineTasks'] as unknown[]).length).toBeGreaterThan(0)
-    if (!doc.documentSettings.isBaselineVisible) await press(page, 'IC-4')
-    expect((await readDocument(page)).documentSettings.isBaselineVisible).toBe(true)
+    expect((doc.scheduleData['baselineTasks'] as unknown[]).length).toBeGreaterThan(0)
+    if (!doc.documentSettings.scheduleCanvasElements.isBaselineOutlineVisible) await press(page, 'IC-4')
+    expect((await readDocument(page)).documentSettings.scheduleCanvasElements.isBaselineOutlineVisible).toBe(true)
     expect.soft(await page.locator('[data-figure]').count()).toBeGreaterThan(before)
   })
 })

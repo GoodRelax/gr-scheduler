@@ -43,6 +43,7 @@ const fresh = (): Held => ({ document: documentOf(), history: { done: [], undone
 function batch(held: Held, commands: readonly MoveCommand[]): ReturnType<typeof planDocumentChange> {
   return planDocumentChange({
     defaultTaskGroupName: 'Row',
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document: held.document,
     expectedStamp: held.document.documentStamp,
     commands: commands as unknown as readonly DocumentCommand[],
@@ -56,11 +57,14 @@ function batch(held: Held, commands: readonly MoveCommand[]): ReturnType<typeof 
 }
 
 const move = (taskGroupId: string, parentId: string | null, order: number): MoveCommand => ({
-  kind: 'moveTaskGroup',
+  type: 'moveTaskGroup',
   taskGroupId,
-  parentId,
-  order,
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+  siblingIndex: order,
 })
+
+const membersOf = (document: Document): readonly (readonly [number, string])[] =>
+  (document.scheduleData.tasks ?? []).map((task) => [task.uid, task.grs.taskGroupId] as const)
 
 // Why: S > S1 > S2 > S3 > S4 is five deep. Put under P (as the last child, after P1) it sits one level lower, so S4 would be at depth 6.
 const MOVE_S_UNDER_P = move('S', 'P', 1)
@@ -142,9 +146,9 @@ describe('QN-16 / HF-15 -- the Yes batch lifts first and moves last, so every co
     const bundle = releasedBundle()
     expect(bundle.length).toBeGreaterThan(1)
     const last = bundle[bundle.length - 1]
-    expect(last).toMatchObject({ kind: 'moveTaskGroup', taskGroupId: 'H', parentId: 'P' })
+    expect(last).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'H', parentTaskGroupId: 'P' })
     const lifts = bundle.slice(0, -1)
-    expect(lifts.map((one) => [one.kind, one.taskGroupId])).toEqual([
+    expect(lifts.map((one) => [one.type, one.taskGroupId])).toEqual([
       ['moveTaskGroup', 'H4a'],
       ['moveTaskGroup', 'H4b'],
     ])
@@ -202,24 +206,24 @@ describe('QN-16 / HF-15 -- the Yes batch applied as one batch', () => {
 
   it('a Task stays on the task group that carries it, lifted or not (HM-3)', () => {
     const held = fresh()
-    const before = structuredClone(held.document.schedule.taskGroupMembers)
+    const before = structuredClone(membersOf(held.document))
     const plan = batch(held, releasedBundle())
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(plan.document.schedule.taskGroupMembers).toEqual(before)
+    expect(membersOf(plan.document)).toEqual(before)
   })
 
   it('one batch is one undo step, and that one undo restores the document before the batch', () => {
     const held = fresh()
-    const before = structuredClone(held.document.schedule.taskGroups)
+    const before = structuredClone(held.document.scheduleData.taskGroups)
     const plan = batch(held, releasedBundle())
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     expect(plan.history.done.length - held.history.done.length, 'the history gains exactly one step').toBe(1)
-    expect(plan.document.schedule.taskGroups).not.toEqual(before)
+    expect(plan.document.scheduleData.taskGroups).not.toEqual(before)
     const outcome = undoEdit({ document: plan.document, history: plan.history })
     expect(outcome.undone).toBe(true)
-    expect(outcome.next.document.schedule.taskGroups).toEqual(before)
+    expect(outcome.next.document.scheduleData.taskGroups).toEqual(before)
     expect(outcome.next.history.done).toHaveLength(0)
   })
 

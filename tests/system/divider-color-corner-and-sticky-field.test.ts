@@ -78,7 +78,7 @@ const T236_FOLLOWS_HUE = 3
 const FOLLOWS_THE_HUE = String.fromCharCode(0x25cb)
 
 // Why: the row writes its hue as a letter and the other two parts as
-// percentages, so only those two are taken; the hue comes from AT-19.
+// percentages, so only those two are taken; the hue comes from S-73.
 /** @purity pure */
 function ruleColorParts(dark: boolean): { saturation: number; lightness: number } {
   const said = cellOf(T236, 'S-149', dark ? T236_DARK : T236_LIGHT, T236_COLUMNS)
@@ -480,7 +480,7 @@ async function dividerLines(page: Page): Promise<Painted[]> {
 }
 
 // Why: goes red if the line's color is not S-149 at the document's own hue
-// (AT-19); resolved by the browser itself, so no rounding rule can disagree.
+// (S-73); resolved by the browser itself, so no rounding rule can disagree.
 test('S-149: the screen paints the Panel Divider line with the color table T-236 states', async ({
   baseURL,
 }) => {
@@ -488,20 +488,22 @@ test('S-149: the screen paints the Panel Divider line with the color table T-236
   expect(
     RULE_COLOR_FOLLOWS_THE_HUE,
     'table T-236 row S-149 still says its color follows the document hue, which is what makes ' +
-      "the document's own AT-19 the right hue to resolve it at",
+      "the document's own themeHue (S-73) the right hue to resolve it at",
   ).toBe(true)
 
   const opened = await openTheApp(baseURL)
   const page = opened.page
   try {
     await openTheAgentApi(page)
-    const document_ = await page.evaluate((member: string) => {
+    // Why: beta themeHue is a name (S-73); its angle lives only in table T-305 (JDG-3541).
+    const hues = Object.fromEntries(specTable('T-305').rows.map((row) => [(row.by['名'] ?? '').replace(/[`']/g, ''), Number(row.by['色相'])]))
+    const document_ = await page.evaluate(({ member, hues }: { member: string; hues: Record<string, number> }) => {
       const api = (window as unknown as Record<string, Record<string, unknown> | undefined>)
         .grSchedulerAgentApi
       const read = api?.[member]
       if (typeof read !== 'function') return null
       const doc = (read as () => unknown).call(api) as {
-        schedule?: { project?: { themeHue?: unknown } }
+        documentSettings?: { themeHue?: unknown }
       }
       // Why: S-72 is not in the document (FR-039); a start paints the browser's
       // color scheme, light when unread, and this case never presses IC-16.
@@ -512,10 +514,10 @@ test('S-149: the screen paints the Panel Divider line with the color table T-236
         dark = false
       }
       return {
-        hue: doc.schedule?.project?.themeHue,
+        hue: typeof doc.documentSettings?.themeHue === 'string' ? hues[doc.documentSettings.themeHue] : undefined,
         preference: dark ? 'dark' : 'light',
       }
-    }, AM_3)
+    }, { member: AM_3, hues })
 
     expect(
       typeof document_?.hue,

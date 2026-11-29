@@ -150,9 +150,10 @@ describe('IV-10: a plan is reversed when the finish is earlier than the start as
     expect(isPlanReversed(WITHIN, { start, finish })).toBe(reversed)
   })
 
+  type Ends = Parameters<typeof isPlanReversed>[1]
   it('is not reversed while either end is missing', () => {
-    expect(isPlanReversed(WITHIN, { start: null, finish: '2026-01-07T08:00:00' })).toBe(false)
-    expect(isPlanReversed(WITHIN, { start: '2026-01-07T08:00:00', finish: null })).toBe(false)
-    expect(isPlanReversed(WITHIN, { start: null, finish: null })).toBe(false)
+    expect(isPlanReversed(WITHIN, { finish: '2026-01-07T08:00:00' } as unknown as Ends)).toBe(false)
+    expect(isPlanReversed(WITHIN, { start: '2026-01-07T08:00:00' } as unknown as Ends)).toBe(false)
+    expect(isPlanReversed(WITHIN, {} as unknown as Ends)).toBe(false)
   })
 })

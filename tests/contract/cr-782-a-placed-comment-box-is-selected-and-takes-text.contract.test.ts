@@ -26,7 +26,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { editDocument, NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import { NO_MODIFIERS, restoreAnimationFrames } from '../unit/cr-646-stage'
-import { april, bandOf, columnLeft, COMMENT_ID, commentDrawn, commentRow, documentWith, frameOf, groupOf, LIMITS } from './cr-777-stage'
+import { april, bandOf, columnLeft, COMMENT_ID, commentDrawn, commentRow, documentWith, frameOf, freePoint, groupOf, LIMITS } from './cr-777-stage'
 import { specTable, unbroken } from './spec-table'
 
 afterEach(restoreAnimationFrames)
@@ -105,7 +105,7 @@ describe(`AR-5: ${PLACED_IS_SELECTED_AND_FOCUSED} -- the press hands the placed 
     const action = answer.action
     if (action === null || action.kind !== 'changeDocument') throw new Error('premise: the press changed the document')
     const writes = action.writes.flat()
-    const placed = writes.filter((one) => one.kind === 'createCommentBox')
+    const placed = writes.filter((one) => one.type === 'createCommentBox')
     expect(placed, 'one comment box is placed').toHaveLength(1)
     const placedId = (placed[0] as unknown as Loose)['commentBoxId']
     expect(placedId).toBe('comment-box-minted-outside')
@@ -220,7 +220,7 @@ describe(`FR-019 through the shell: ${PLACED_IS_SELECTED_AND_FOCUSED}`, () => {
   }
 
   it('premise: the press placed one comment box', () => {
-    expect(placed().loop.document().schedule.commentBoxes).toHaveLength(1)
+    expect(placed().loop.document().scheduleData.commentBoxes).toHaveLength(1)
   })
 
   it('the properties panel is up, shows the selection, and draws the body field', () => {
@@ -256,12 +256,12 @@ describe(`FR-019: ${PLACED_OFFSET_CLAUSE}`, () => {
   it('CM-46 writes bodyOffsetPx as { dx: S-600, dy: -S-600 }', () => {
     const made = editDocument(
       documentWith([]),
-      { kind: 'createCommentBox', commentBoxId: COMMENT_ID, anchor: { date: april(15, '12:00:00'), taskGroupId: FREE_ROW } },
+      { type: 'createCommentBox', commentBoxId: COMMENT_ID, leaderTarget: freePoint(april(15, '12:00:00'), FREE_ROW) as never },
       LIMITS,
       'row',
     )
     if (!made.ok) throw new Error(`premise: accepted, was ${JSON.stringify(made.refusals)}`)
-    const placed = made.document.schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
+    const placed = (made.document.scheduleData.commentBoxes ?? []).find((one) => one.id === COMMENT_ID)
     expect(placed?.bodyOffsetPx).toEqual({ dx: S_600, dy: -S_600 })
   })
 
@@ -270,7 +270,7 @@ describe(`FR-019: ${PLACED_OFFSET_CLAUSE}`, () => {
     built.pressEntry('Command Palette', 'IC-35')
     const at = freePointOf(built.loop)
     built.click(at.x, at.y)
-    expect(built.loop.document().schedule.commentBoxes[0]?.bodyOffsetPx).toEqual({ dx: S_600, dy: -S_600 })
+    expect(built.loop.document().scheduleData.commentBoxes?.[0]?.bodyOffsetPx).toEqual({ dx: S_600, dy: -S_600 })
   })
 })
 
@@ -281,7 +281,7 @@ describe('FR-019 with LF-17: right after placing, the tip and the leader stand o
     built.pressEntry('Command Palette', 'IC-35')
     const at = freePointOf(built.loop)
     built.click(at.x, at.y)
-    const box = commentDrawn(built.loop, built.loop.document().schedule.commentBoxes[0]?.id)
+    const box = commentDrawn(built.loop, built.loop.document().scheduleData.commentBoxes?.[0]?.id)
     if (box === null) throw new Error('premise: the placed box is drawn')
     return box
   }

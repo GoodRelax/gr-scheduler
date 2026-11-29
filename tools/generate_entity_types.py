@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """Write the TypeScript types of the schedule group from erd.json.
 
-The columns of the document already exist in machine-readable form -- the same
-"json" key that check 17 turns into the `GRS JSON` schema. Writing them a
-second time by hand would be 138 chances to drift from it, so they are
-generated into the units that Chapter 5.3 says own them:
+The columns of the document already exist in machine-readable form -- the
+"schema" key (plain JSON Schema) and the "required" flag of each column, which
+check 17 turns into the `GRS JSON` schema. Writing them a second time by hand
+would be one chance per column to drift from it, so they are generated into the
+units that Chapter 5.3 says own them (CR-851: the beta shape, one printer):
 
-  src/entity/document-model/schedule/schedule-entities.ts  the 18 entity types
-                                                           and the Schedule group
+  src/entity/document-model/schedule/schedule-entities.ts  the schedule data, its
+                                                           row entities and the
+                                                           shared types (DR-2)
   src/entity/document-model/document-stamp/…               the stamp and the log
+  src/entity/document-model/document/document.ts          the root (DR-1)
   src/entity/document-model/document-settings/…            the presentation group
 
 The presentation group is read from grs-document.schema.json rather than from
@@ -27,11 +30,13 @@ outside it is left alone, exactly as tools/generate_unit_tree.py does.
 Run with PYTHONIOENCODING=utf-8.
 """
 import collections
+import copy
 import io
 import json
 import os
 import re
 import sys
+import textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -65,75 +70,396 @@ CLOSE = '// </generated>'
 # silently appended to. Matching this while OPEN is absent is an error.
 STALE = '// <generated from '
 
-# The stamp and the change log are the document's own record, not part of the
-# schedule group (table T-052 DR-4), so they belong to DocumentStamp.
-STAMP_ENTITIES = ('documentStamp', 'changeLog')
+# The stamp, its editor and the change log are the document's own record, not
+# part of the schedule group (table T-052 DR-4), so they belong to DocumentStamp.
+# The beta manuscript names each entity by its TypeScript name (CR-851), so the
+# old mapping from the collection name to the type name is gone.
+STAMP_ENTITIES = ('DocumentStamp', 'Editor', 'ChangeLogEntry')
 
-# The TypeScript name of each. Written as a MAPPING and not as a conditional:
-# a conditional that names one entity turns every OTHER name into the second
-# type, so a rename in the manuscript emitted the same interface twice and
-# only `tsc` said so (CR-205 renamed `revisionStamp` to `documentStamp`).
-# ⚠️ `changeLog` is a collection in the document and one entry in the type,
-# which is why the two names are not simply capitalized.
-TS_NAME_OF_STAMP_ENTITY = {
-    'documentStamp': 'DocumentStamp',
-    'changeLog': 'ChangeLogEntry',
-}
+# The root of the document (DR-1) belongs to Document (CP-34); every other
+# entity and shared type of erd.json belongs to Schedule (CP-1, DR-2).
+ROOT_ENTITY = 'ScheduleDocument'
 
 say = lambda m: sys.stdout.write(m + '\n')
 
 
-def ts_type(spec, name):
-    """The TypeScript type of one column, from its machine-readable form."""
-    kind = spec['kind']
-    if kind in ('integer', 'number'):
-        base = 'number'
-    elif kind == 'boolean':
-        base = 'boolean'
-    elif kind in ('string', 'color'):
-        # 'color' is stored text (table T-017b of 01-04); the parser is in the entity.
-        base = 'string'
-    elif kind == 'enum':
-        base = (' | '.join("'%s'" % v for v in spec['values'])
-                if 'values' in spec else 'string')
-    elif kind == 'map':
-        base = 'Readonly<Record<string, %s>>' % ts_element(spec['of'])
-    elif kind == 'array':
-        base = 'readonly %s[]' % ts_element(spec['of'])
-    elif kind == 'object':
-        inner = ', '.join('readonly %s: %s' % (f, ts_element(spec['fields'][f]))
-                          for f in sorted(spec['fields']))
-        base = '{ %s }' % inner
+# ---- JSON Schema to TypeScript (CR-851) ---------------------------------------
+#
+# The beta manuscript states the value of every column as plain JSON Schema (the
+# `schema` key of erd.json, and of each settings row), so the four units are
+# printed by ONE printer from JSON Schema. Absent means not written (JDG-3309):
+# a key the schema does not require is an optional property, never `| null` --
+# exactOptionalPropertyTypes in tsconfig.json holds the code to exactly that.
+# A rule TypeScript cannot hold is left to the validator (grs-json-schema.ts),
+# and the printer says so in the type rather than dropping it unseen.
+
+DEFS_PREFIX = '#/$defs/'
+TS_SCALAR = {'integer': 'number', 'number': 'number', 'string': 'string',
+             'boolean': 'boolean'}
+IDENTIFIER = re.compile(r'[A-Za-z_$][A-Za-z0-9_$]*\Z')
+# Past this width a union is printed one member to a line.
+TS_UNION_WIDTH = 96
+
+# NOTE: the object rules the printer does not turn into a union, one reason each.
+# Any other rule it cannot read stops the run, so no rule leaves the types in
+# silence (the same safety generate_json_schema_validator.py keeps).
+RULES_LEFT_TO_THE_VALIDATOR = {
+    'Task': 'the milestone rule reaches into grs.style; the type keeps '
+            'taskShape and milestoneShape both optional',
+}
+
+
+def ts_key(key):
+    return key if IDENTIFIER.match(key) else "'%s'" % key
+
+
+def ts_value_literal(value):
+    """A JSON value as a TypeScript literal type."""
+    if isinstance(value, bool):
+        return 'true' if value else 'false'
+    if isinstance(value, str):
+        return "'%s'" % value.replace('\\', '\\\\').replace("'", "\\'")
+    if isinstance(value, (int, float)):
+        return repr(value)
+    raise SystemExit('generate_entity_types: %r is no literal type' % (value,))
+
+
+def ts_union_of(parts, pad):
+    """Members joined by `|`, on one line while it fits, else one to a line."""
+    one = ' | '.join(parts)
+    if '\n' not in one and len(pad) + len(one) <= TS_UNION_WIDTH:
+        return one
+    return ''.join('\n%s  | %s' % (pad, part) for part in parts)
+
+
+def pointed_node(ref):
+    """The node a local `$ref` points at, inside the generated schema."""
+    if not ref.startswith(DEFS_PREFIX):
+        raise SystemExit('generate_entity_types: %r is not a local $defs '
+                         'pointer' % ref)
+    node = shape_definitions()
+    for step in ref[len(DEFS_PREFIX):].split('/'):
+        if step not in node:
+            raise SystemExit('generate_entity_types: %r points at nothing' % ref)
+        node = node[step]
+    return node
+
+
+def ts_reference(ref, pad):
+    """A `$ref`: the named type, or the type of the property it points into.
+
+    A pointer into a required property of a named type reads as that type's
+    member (`ColumnFilter['column']`), which says where the choices live; a
+    pointer into an optional one would carry `undefined` along, so the target
+    is printed instead (`ShapeStyle/properties/fill` is `Paint`).
+    """
+    pointed_node(ref)
+    steps = ref[len(DEFS_PREFIX):].split('/')
+    if len(steps) == 1:
+        return steps[0]
+    if len(steps) == 3 and steps[1] == 'properties':
+        owner = shape_definitions()[steps[0]]
+        if steps[2] in owner.get('required', ()):
+            return "%s['%s']" % (steps[0], steps[2])
+    return ts_of(pointed_node(ref), pad)
+
+
+def ts_narrowed(node, pad):
+    """allOf of one `$ref` and overlays that only narrow it: the referenced type.
+
+    TaskGroupColor refuses black and each table window narrows its column
+    names; TypeScript keeps the wider type and the validator judges the rest.
+    """
+    first, overlays = node['allOf'][0], node['allOf'][1:]
+    if set(first) != {'$ref'} or any(set(one) - {'properties'} for one in overlays):
+        raise SystemExit('generate_entity_types: an allOf that is not a '
+                         'reference narrowed by properties: %s'
+                         % json.dumps(node)[:160])
+    return ts_reference(first['$ref'], pad)
+
+
+def ts_array(items, pad):
+    inner = ts_of(items, pad)
+    if inner.startswith('\n'):
+        return 'ReadonlyArray<%s\n%s>' % (inner, pad)
+    if '\n' in inner or ' | ' in inner:
+        return 'ReadonlyArray<%s>' % inner
+    return 'readonly %s[]' % inner
+
+
+def ts_of(node, pad):
+    """The TypeScript type of one JSON Schema node.
+
+    `pad` is the indent of the line the type starts on; a type that spans lines
+    indents from it. A key that starts with `_` is this printer's own note.
+    """
+    if node is False:
+        return 'never'
+    if '_ts' in node:
+        return node['_ts']
+    if '$ref' in node:
+        return ts_reference(node['$ref'], pad)
+    if 'allOf' in node and 'properties' not in node:
+        return ts_narrowed(node, pad)
+    if 'anyOf' in node and 'properties' not in node:
+        return ts_union_of([ts_of(one, pad + '  ') for one in node['anyOf']], pad)
+    if 'const' in node:
+        return ts_value_literal(node['const'])
+    if 'enum' in node:
+        return ts_union_of([ts_value_literal(one) for one in node['enum']], pad)
+    kind = node.get('type')
+    if kind == 'object':
+        return ts_object(node, pad)
+    if kind == 'array':
+        return ts_array(node['items'], pad)
+    if kind in TS_SCALAR:
+        return TS_SCALAR[kind]
+    raise SystemExit('generate_entity_types: no TypeScript for %s'
+                     % json.dumps(node)[:160])
+
+
+def ts_members(properties, required, pad, notes=()):
+    """An object type: one member per property, its seat above it."""
+    lines = ['{']
+    for note in notes:
+        lines.extend('%s  // %s' % (pad, piece)
+                     for piece in textwrap.wrap(note, 96 - len(pad), subsequent_indent='  '))
+    for name, child in properties.items():
+        if child is False:
+            continue
+        if '_seat' in child:
+            lines.append('%s  /** AT-%d */' % (pad, child['_seat']))
+        text = ts_of(child, pad + '  ')
+        lines.append('%s  readonly %s%s:%s%s'
+                     % (pad, ts_key(name), '' if name in required else '?',
+                        '' if text.startswith('\n') else ' ', text))
+    lines.append(pad + '}')
+    return '\n'.join(lines)
+
+
+def ts_object(node, pad):
+    properties = node.get('properties')
+    if properties is None:
+        extra = node.get('additionalProperties')
+        if not isinstance(extra, dict):
+            raise SystemExit('generate_entity_types: an object with neither '
+                             'properties nor a value shape: %s'
+                             % json.dumps(node)[:160])
+        return '{ readonly [key: string]: %s }' % ts_of(extra, pad)
+    variants = object_variants(node)
+    if variants is not None:
+        return ts_union_of([ts_members(props, required, pad + '    ', notes)
+                         for props, required, notes in variants], pad)
+    notes = []
+    if 'allOf' in node or 'anyOf' in node:
+        reason = RULES_LEFT_TO_THE_VALIDATOR.get(node.get('_name'))
+        if reason is None:
+            raise SystemExit(
+                'generate_entity_types: %s holds a rule the printer neither turns '
+                'into a union nor lists in RULES_LEFT_TO_THE_VALIDATOR: %s'
+                % (node.get('_name', 'an object'), json.dumps(node.get('allOf'))[:200]))
+        notes.append('Trap: ' + reason + ' -- the validator judges the rule.')
+    return ts_members(properties, node.get('required', ()), pad, notes)
+
+
+def discriminated_rules(node):
+    """(column, [(constant, then)]) when every rule is "if column is X then",
+    else None: the variant form TypeScript can hold as a union."""
+    column, cases = None, []
+    for rule in node.get('allOf', ()):
+        test = rule.get('if', {})
+        named = test.get('properties', {})
+        if set(rule) != {'if', 'then'} or set(test) != {'properties'} or len(named) != 1:
+            return None
+        (key, pin), = named.items()
+        if set(pin) != {'const'} or column not in (None, key):
+            return None
+        column = key
+        cases.append((pin['const'], rule['then']))
+    return (column, cases) if column is not None else None
+
+
+def object_variants(node):
+    """The variants of an object discriminated on one required enum column."""
+    found = discriminated_rules(node)
+    if found is None:
+        return None
+    column, cases = found
+    choices = node['properties'].get(column, {}).get('enum')
+    if column not in node.get('required', ()) or choices is None:
+        return None
+    then_of = dict((json.dumps(value), then) for value, then in cases)
+    return [one_variant(node, column, value, then_of.get(json.dumps(value), {}))
+            for value in choices]
+
+
+def one_variant(node, column, value, then):
+    """(properties, required, notes) of the variant whose column is `value`."""
+    unknown = set(then) - {'required', 'properties', 'anyOf'}
+    if unknown:
+        raise SystemExit('generate_entity_types: a variant rule uses %s, which '
+                         'the printer does not read' % sorted(unknown))
+    properties = collections.OrderedDict(node['properties'])
+    seat = properties[column].get('_seat')
+    properties[column] = {'const': value} if seat is None else {'const': value, '_seat': seat}
+    required = list(node.get('required', ())) + list(then.get('required', ()))
+    for key, child in then.get('properties', {}).items():
+        if child is False:
+            properties[key] = False
+        elif isinstance(child, dict) and set(child) == {'enum'}:
+            narrowed = dict(child)
+            if '_seat' in properties[key]:
+                narrowed['_seat'] = properties[key]['_seat']
+            properties[key] = narrowed
+        else:
+            raise SystemExit('generate_entity_types: a variant rule gives %s the '
+                             'schema %s, which the printer does not read'
+                             % (key, json.dumps(child)))
+    notes = []
+    if 'anyOf' in then:
+        wanted = [one.get('required') for one in then['anyOf']]
+        if any(not one or set(alt) != {'required'} for one, alt in zip(wanted, then['anyOf'])):
+            raise SystemExit('generate_entity_types: a variant anyOf that is not '
+                             'a choice of required keys')
+        notes.append('Trap: the schema also wants one of %s; the type leaves '
+                     'them optional.' % ', '.join(k for one in wanted for k in one))
+    return properties, required, notes
+
+
+# ---- erd.json read as JSON Schema ---------------------------------------------
+
+def column_node(column):
+    """One column of erd.json as a JSON Schema node carrying its seat."""
+    if column.get('settings'):
+        node = {'_ts': 'DocumentSettings'}
+    elif 'object' in column:
+        node = {'_ts': column['object']}
     else:
-        raise SystemExit('unknown kind %r on %s' % (kind, name))
-    return base + (' | null' if spec.get('null') else '')
+        node = copy.deepcopy(column['schema'])
+    if 'columns' in column:
+        target = node if node.get('type') == 'object' else node['items']
+        target['properties'] = collections.OrderedDict(
+            (inner['name'], column_node(inner)) for inner in column['columns'])
+        wanted = [inner['name'] for inner in column['columns'] if inner['required']]
+        if wanted:
+            target['required'] = wanted
+    node['_seat'] = column['seat']
+    return node
 
 
-def ts_element(spec):
-    kind = spec['kind']
-    if kind == 'ref':
-        return spec['entity']
-    return {'integer': 'number', 'number': 'number',
-            'string': 'string', 'boolean': 'boolean'}[kind]
+def entity_node(entity):
+    """One entity or shared type of erd.json as a JSON Schema node."""
+    node = copy.deepcopy(entity['schema'])
+    node['_name'] = entity['name']
+    columns = entity.get('columns')
+    if columns:
+        node['properties'] = collections.OrderedDict(
+            (column['name'], column_node(column)) for column in columns)
+        wanted = [column['name'] for column in columns if column['required']]
+        if wanted:
+            node['required'] = wanted
+    return node
 
 
 # Spec: IMPS-80
-def entity_block(entity, row_id):
-    """One entity, documented by pointing at its rows rather than copying them.
+def named_type_block(name, node, row_id):
+    """`export interface` for a plain object, `export type` for anything else."""
+    text = ts_of(node, '')
+    head = '/** %s of table T-056. */\n' % row_id if row_id else ''
+    if text.startswith('{') and not text.startswith('{ readonly ['):
+        return '%sexport interface %s %s' % (head, name, text)
+    return '%sexport type %s =%s%s' % (head, name,
+                                        '' if text.startswith('\n') else ' ', text)
+
+
+def entity_block(entity):
+    """One entity of erd.json, documented by pointing at its rows.
 
     Chapter 1.12 tells the specification not to write out the text it points at.
     The same reason applies here, and adds two of its own: a row ID cannot fall
     out of step with the row it names, and the tree stays ASCII.
     """
-    lines = ['/** %s of table T-056. */' % row_id,
-             'export interface %s {' % entity['name']]
-    for column in entity['columns']:
-        lines.append('  /** AT-%d */' % column['seat'])
-        lines.append('  readonly %s: %s' % (column['name'],
-                                            ts_type(column['json'], column['name'])))
-    lines.append('}')
-    return '\n'.join(lines)
+    return named_type_block(entity['name'], entity_node(entity),
+                            'ET-%d' % entity['seat'])
 
+
+TS_NAME = re.compile(r'\b[A-Z][A-Za-z0-9]*\b')
+
+
+def local_scalar_aliases(erd, body, owned, imported):
+    """Scalar shared types a unit names but does not own, printed once more.
+
+    Not imported: Schedule imports DocumentSettings (time-zone.ts), so
+    DocumentSettings may not import Schedule (LR-3), and DocumentStamp imports
+    no component at all. A scalar such as `Uuid` is one $defs row printed into
+    each unit that names it -- the bargain the settings constants already keep.
+    An object type cannot be copied that way and stops the run.
+    """
+    by_name = dict((e['name'], e) for e in erd['entities'])
+    named = sorted(set(TS_NAME.findall(body)) & set(by_name) - set(owned) - set(imported))
+    out = []
+    for name in named:
+        entity = by_name[name]
+        if entity.get('columns') or entity['schema'].get('type') in ('object', 'array'):
+            raise SystemExit('generate_entity_types: a unit names %s, an object '
+                             'type it neither owns nor imports' % name)
+        out.append(named_type_block(name, entity_node(entity),
+                                    'ET-%d' % entity['seat']).replace('export type', 'type', 1))
+    if not out:
+        return body
+    note = ('// Why: the same $defs rows Schedule prints, printed here again;\n'
+            '// a scalar is not imported across components.')
+    return body + '\n\n' + note + '\n' + '\n\n'.join(out)
+
+
+def entities_of(erd):
+    return collections.OrderedDict((e['name'], e) for e in erd['entities'])
+
+
+def schedule_names(erd):
+    """The names Schedule prints: every entity and shared type but the root
+    (Document's) and the stamp group (DocumentStamp's)."""
+    return [e['name'] for e in erd['entities']
+            if e['name'] != ROOT_ENTITY and e['name'] not in STAMP_ENTITIES]
+
+
+def row_entities(erd):
+    """The entities whose values are rows IV-1 and IV-2 judge.
+
+    Not the shared types (`kind: "type"`), not the root, not the schedule
+    data that holds the collections (`inline`), and not the stamp group.
+    """
+    return [e for e in erd['entities']
+            if e.get('kind', 'entity') == 'entity' and not e.get('root')
+            and not e.get('inline') and e['name'] not in STAMP_ENTITIES]
+
+
+def flat_columns(columns, prefix=''):
+    """(dotted name, column) of every column, the nested ones included.
+
+    A nested object (`grs`, `style` ...) is part of its row, so its columns
+    are named by their dotted path -- `grs.taskGroupId` is how relation 5 of
+    table T-057 names its column too. The columns of an array of inline
+    objects (`passthroughTasks`) are named the same way, for each element.
+    """
+    for column in columns:
+        name = prefix + column['name']
+        yield name, column
+        if 'columns' in column:
+            for inner in flat_columns(column['columns'], name + '.'):
+                yield inner
+
+
+def referenced_definition(node):
+    """The $defs name a column's schema is, or holds an array of, else None."""
+    for one in (node, node.get('items', {})):
+        ref = one.get('$ref', '') if isinstance(one, dict) else ''
+        if ref.startswith(DEFS_PREFIX) and '/' not in ref[len(DEFS_PREFIX):]:
+            return ref[len(DEFS_PREFIX):], one is not node
+    return None
+
+
+DATE_DEFINITIONS = ('DateTime', 'Day')
 
 DATE_COLUMNS_NOTE = [
     '// Spec: T-058, IV-14',
@@ -144,16 +470,29 @@ DATE_COLUMNS_NOTE = [
 def date_columns_block(erd):
     """The date roster, typed per entity so a wrong name fails to compile.
 
-    `keyof Project & string` is what the hand-written lists used; keeping it
-    means the generated roster is checked the same way, not merely trusted.
+    A date column is one whose schema is `DateTime` or `Day`. Only the
+    columns of a row itself: a date nested in an inline object would need a
+    dotted name `keyof` cannot check, so one stops the run instead.
+    `ColumnOf` reaches every variant of a union, which `keyof` alone does not.
     """
-    holders = [(e['name'], [c['name'] for c in e['columns']
-                            if c['json'].get('isDate')])
-               for e in erd['entities']]
-    holders = [(name, cols) for name, cols in holders if cols]
-    out = list(DATE_COLUMNS_NOTE)
+    holders = []
+    for entity in erd['entities']:
+        got = []
+        for name, column in flat_columns(entity.get('columns', [])):
+            found = referenced_definition(column.get('schema', {}))
+            if found is None or found[0] not in DATE_DEFINITIONS or found[1]:
+                continue
+            if '.' in name:
+                raise SystemExit('generate_entity_types: %s.%s is a nested date '
+                                 'column, which DATE_COLUMNS cannot name'
+                                 % (entity['name'], name))
+            got.append(name)
+        if got:
+            holders.append((entity['name'], got))
+    out = ['type ColumnOf<T> = T extends unknown ? keyof T & string : never', '']
+    out.extend(DATE_COLUMNS_NOTE)
     for name, _cols in holders:
-        out.append('  readonly %s: readonly (keyof %s & string)[]' % (name, name))
+        out.append('  readonly %s: readonly ColumnOf<%s>[]' % (name, name))
     out.append('} = {')
     for name, cols in holders:
         out.append('  %s: [%s],' % (name, ', '.join("'%s'" % c for c in cols)))
@@ -161,30 +500,18 @@ def date_columns_block(erd):
     return '\n'.join(out)
 
 
-# ⭐ THE ENTITIES THE PROPERTIES PANEL EDITS, and no others. The paragraph
-# under table T-016 (MUST NOT) forbids the choices, the numeric bounds and the
-# date columns to be written into that table on the ground that
-# grs-document.schema.json and DATE_COLUMNS already hold them -- so the panel
-# has to DERIVE them, and nothing carried the manuscript's enumerations and
-# bounds into src/ at all. ⛔ Six entities and not all eighteen: FR-006's table
-# T-016 is the `Task` roster (with `TaskVisual` for the drawn columns), FR-042
-# adds a task group's color and min height (`TaskGroup`), FR-009 adds the dependency
-# line, PR-21 of table T-016 (対象 `CommentBox`) adds the comment box, and
-# PR-22 (対象 `HighlightBox`, JDG-408) adds a highlight box's outline color. A
-# roster of every entity would state a shape for columns no surface offers.
-#
-# ⚠️ `HighlightBox` CAME IN WITH PR-22, NOT WITH DFC-314. What is broken there
-# is the DEFAULT of S-132 (table T-217), and erd.json states no default, no
-# minimum and no maximum for `HighlightBox.cornerRadiusPx` -- so nothing this
-# constant carries reaches it. That road is the settings one
-# (NOT_STORED_TARGETS), not this one.
-#
-# ⚠️ READ FROM erd.json AND NOT FROM grs-document.schema.json, although the
-# paragraph names the schema. That file is ITSELF generated from erd.json by
-# erd_json_to_schema.py, so erd.json is the manuscript -- and naming a third
-# source in schedule-entities.ts's banner would push its "Rebuild:" line out of
-# the window check 27 reads a banner in.
-SHAPED_ENTITIES = ['Task', 'TaskVisual', 'TaskGroup', 'Dependency', 'CommentBox', 'HighlightBox']
+# THE ENTITIES AND TYPES THE PROPERTIES PANEL EDITS, and no others. The
+# paragraph under table T-016 (MUST NOT) forbids the choices, the numeric bounds
+# and the date columns to be written into that table on the ground that the
+# schema and DATE_COLUMNS already hold them -- so the panel DERIVES them from
+# here. The beta shape (CR-851) moved a task's look into `grs.style`
+# (`TaskStyle`), a box's look into its own style type and every color into
+# `Color`, so those types are rostered beside the rows that hold them. A roster
+# of every entity would state a shape for columns no surface offers.
+SHAPED_ENTITIES = ['Task', 'TaskGroup', 'PredecessorLink', 'CommentBox',
+                   'HighlightBox', 'LeaderTarget', 'TaskStyle', 'TaskGroupStyle',
+                   'HighlightBoxStyle', 'CommentBoxStyle', 'Paint', 'Stroke',
+                   'Color', 'ColorSide']
 
 COLUMN_SHAPES_NOTE = [
     '// Spec: T-058, T-016',
@@ -192,52 +519,50 @@ COLUMN_SHAPES_NOTE = [
 ]
 
 
-def column_shape(node):
-    """One column's accepted shape, read off the 型 column of table T-058.
+def resolved_value_node(node):
+    """A column's schema with scalar references followed, for its kind.
 
-    A 'color' column's choices are the palette names of table T-294 (CR-548);
-    a custom color is accepted beside them (CV-2 of table T-017b).
+    The column's own keywords win over the definition's, which is how a
+    column narrows a shared type.
     """
-    values = node.get('values')
-    if node.get('kind') == 'color':
-        # CR-586: a column flagged "band" (AT-58) drops the names whose row
-        # band is a dash in table T-294 (black, S-315; CV-9).
-        refused = bandless_spellings() if node.get('band') else []
-        values = [n for n in palette_spellings()
-                  if (node.get('transparent', True) or n != 'transparent')
-                  and n not in refused]
-    return (node.get('kind'), values, node.get('min'),
-            node.get('max'), bool(node.get('null')))
+    merged = dict((k, v) for k, v in node.items() if k != '$ref')
+    ref = node.get('$ref')
+    while ref is not None:
+        target = pointed_node(ref)
+        if 'allOf' in target and 'properties' not in target:
+            target = target['allOf'][0]
+        for key, value in target.items():
+            if key != '$ref':
+                merged.setdefault(key, value)
+        ref = target.get('$ref')
+    return merged
 
 
-def bandless_spellings():
-    """The stored spellings of table T-294 whose row band is a dash.
-
-    The dash is read by is_palette_dash, the one reading palette_cell uses
-    too. ⚠️ docs/spec/_source/erd_json_to_schema.py's bandless_color_names
-    reads it the same way for the schema; a change to one is a change to both.
-    """
-    doc = json.load(io.open(SETTINGS, encoding='utf-8'))
-    for block in doc['blocks']:
-        if block.get('id') == 'T-294':
-            return [row['key'].strip('`') for row in block['rows']
-                    if any(is_palette_dash(row.get(field))
-                           for field in ('lightBand', 'darkBand'))]
-    raise SystemExit('settings.json holds no table T-294')
+def column_shape(column):
+    """One column's accepted shape, read off its JSON Schema (table T-058)."""
+    node = resolved_value_node(column.get('schema', {}))
+    if 'const' in node:
+        choices = [node['const']]
+    else:
+        choices = node.get('enum')
+    return (node.get('type', 'object'), choices, node.get('minimum'),
+            node.get('maximum'), bool(column['required']))
 
 
-def palette_spellings():
-    """The stored spellings of table T-294, in row order."""
-    doc = json.load(io.open(SETTINGS, encoding='utf-8'))
-    for block in doc['blocks']:
-        if block.get('id') == 'T-294':
-            return [row['key'].strip('`') for row in block['rows']]
-    raise SystemExit('settings.json holds no table T-294')
+def column_shape_line(name, column):
+    kind, choices, low, high, required = column_shape(column)
+    return ("    %s: { kind: '%s', choices: %s, min: %s, max: %s, isRequired: %s },"
+            % (ts_key(name), kind,
+               ('[%s]' % ', '.join(ts_value_literal(c) for c in choices))
+               if choices is not None else 'null',
+               'null' if low is None else low,
+               'null' if high is None else high,
+               'true' if required else 'false'))
 
 
 def column_shapes_block(erd):
-    """The accepted shape of every column of the edited entities."""
-    by_name = dict((e['name'], e) for e in erd['entities'])
+    """The accepted shape of every column of the edited entities and types."""
+    by_name = entities_of(erd)
     out = list(COLUMN_SHAPES_NOTE)
     for name in SHAPED_ENTITIES:
         if name not in by_name:
@@ -248,16 +573,8 @@ def column_shapes_block(erd):
     out.append('} = {')
     for name in SHAPED_ENTITIES:
         out.append('  %s: {' % name)
-        for column in by_name[name]['columns']:
-            kind, choices, low, high, nullable = column_shape(column['json'])
-            out.append(
-                "    %s: { kind: '%s', choices: %s, min: %s, max: %s, isNullable: %s },"
-                % (column['name'], kind,
-                   ('[%s]' % ', '.join("'%s'" % c for c in choices))
-                   if choices is not None else 'null',
-                   'null' if low is None else low,
-                   'null' if high is None else high,
-                   'true' if nullable else 'false'))
+        out.extend(column_shape_line(column_name, column) for column_name, column
+                   in flat_columns(by_name[name]['columns']))
         out.append('  },')
     out.append('}')
     return '\n'.join(COLUMN_SHAPE_TYPE) + '\n\n' + '\n'.join(out)
@@ -267,10 +584,10 @@ COLUMN_SHAPE_TYPE = [
     '// Spec: T-058',
     'export interface ColumnShape {',
     '  readonly kind: string',
-    '  readonly choices: readonly string[] | null',
+    '  readonly choices: readonly (string | number | boolean)[] | null',
     '  readonly min: number | null',
     '  readonly max: number | null',
-    '  readonly isNullable: boolean',
+    '  readonly isRequired: boolean',
     '}',
 ]
 
@@ -284,7 +601,7 @@ KEY_MARK_IS_PRIMARY = {'': False, 'PK': True, 'FK': False, 'PK/FK': True}
 KEY_MARK_IS_FOREIGN = {'': False, 'PK': False, 'FK': True, 'PK/FK': True}
 
 
-def key_marks(erd):
+def key_marks(entities):
     """Which columns the key column of table T-058 makes a key, by entity.
 
     ⛔ An unknown mark is an error, not a shrug: IV-1 and IV-2 reach their
@@ -292,19 +609,19 @@ def key_marks(erd):
     missing from it.
     """
     primary, foreign = {}, {}
-    for entity in erd['entities']:
+    for entity in entities:
         got_primary, got_foreign = [], []
-        for column in entity['columns']:
+        for name, column in flat_columns(entity.get('columns', [])):
             mark = column.get('key', '')
             if mark not in KEY_MARK_IS_PRIMARY:
                 raise SystemExit(
                     'erd.json marks %s.%s with %r, which this generator does '
                     'not know. Add it to KEY_MARK_IS_PRIMARY and '
-                    'KEY_MARK_IS_FOREIGN.' % (entity['name'], column['name'], mark))
+                    'KEY_MARK_IS_FOREIGN.' % (entity['name'], name, mark))
             if KEY_MARK_IS_PRIMARY[mark]:
-                got_primary.append(column['name'])
+                got_primary.append(name)
             if KEY_MARK_IS_FOREIGN[mark]:
-                got_foreign.append(column['name'])
+                got_foreign.append(name)
         primary[entity['name']] = got_primary
         foreign[entity['name']] = got_foreign
     return primary, foreign
@@ -338,8 +655,8 @@ def reference_targets(erd):
     return out
 
 
-def foreign_key_block_rows(erd, foreign, primary):
-    """One (entity, column, child, toColumn) per foreign key, cross-checked.
+def foreign_key_block_rows(erd, entities, foreign, primary):
+    """One (column, child, toColumn) per foreign key of each row entity.
 
     ⭐ Two independent halves of the manuscript have to agree: the key column
     of table T-058 says WHICH columns hold a reference, and the relations of
@@ -348,10 +665,10 @@ def foreign_key_block_rows(erd, foreign, primary):
     walk never reaches.
     """
     targets = reference_targets(erd)
-    columns = {e['name']: set(c['name'] for c in e['columns'])
-               for e in erd['entities']}
+    columns = dict((e['name'], set(n for n, _c in flat_columns(e.get('columns', []))))
+                   for e in erd['entities'])
     out = {}
-    for entity in erd['entities']:
+    for entity in entities:
         got = []
         for column in foreign[entity['name']]:
             seat = (entity['name'], column)
@@ -365,7 +682,7 @@ def foreign_key_block_rows(erd, foreign, primary):
                 raise SystemExit(
                     'erd.json lands %s.%s on %s.%s, which is not a column of '
                     'that entity' % (entity['name'], column, child, to_column))
-            if to_column not in primary[child]:
+            if to_column not in primary.get(child, ()):
                 raise SystemExit(
                     'erd.json lands %s.%s on %s.%s, which the key column of '
                     'table T-058 does not make a primary key'
@@ -380,19 +697,34 @@ def foreign_key_block_rows(erd, foreign, primary):
     return out
 
 
-def nested_rows(entity):
+def unrelated_marks(erd):
+    """Keys marked on a column of an entity that holds no rows of its own.
+
+    Warning: the schedule data's pass-through lists mark the uid they follow `FK`, and
+    no relation of table T-057 lands it, so IV-2 cannot judge it. Printed as a
+    trap in the roster rather than dropped (CR-851).
+    """
+    rows = set(e['name'] for e in row_entities(erd))
+    others = [e for e in erd['entities'] if e['name'] not in rows]
+    _primary, foreign = key_marks(others)
+    return ['%s.%s' % (name, column) for name, columns in foreign.items()
+            for column in columns]
+
+
+def nested_rows(entity, rows):
     """The columns of one row that hold rows of another entity.
 
-    ⭐ Read off the same "json" key the interfaces above are written from: a
-    column holding an array of a named entity IS where those rows sit. IV-1
+    Read off the same schema the interfaces above are printed from: a column
+    holding one row entity, or an array of them, IS where those rows sit. IV-1
     judges each such array on its own and IV-2 looks a reference up across all
-    of them, and neither can reach a row it cannot walk to.
+    of them, and neither can reach a row it cannot walk to. A nested object
+    (`grs.importOrigin`) is named by its dotted path.
     """
     got = []
-    for column in entity['columns']:
-        spec = column['json']
-        if spec.get('kind') == 'array' and spec.get('of', {}).get('kind') == 'ref':
-            got.append((column['name'], spec['of']['entity']))
+    for name, column in flat_columns(entity.get('columns', [])):
+        found = referenced_definition(column.get('schema', {}))
+        if found is not None and found[0] in rows:
+            got.append((name, found[0], found[1]))
     return got
 
 
@@ -406,8 +738,7 @@ def holds_many(shape):
 
     ⚠️ A Japanese literal, and the one exception rule 03 section 5 names: the
     shape column of the container is written in Japanese and something has to
-    read it. It is read HERE and nowhere else, so the word sits in one place --
-    the `Schedule` interface and the roster below both ask this.
+    read it. It is read HERE and nowhere else, so the word sits in one place.
     """
     return shape == '配列'
 
@@ -423,60 +754,72 @@ def ts_array_field(name, members, indent=4):
             + ['%s],' % pad])
 
 
+ENTITY_ROWS_TYPES = [
+    '// Spec: T-057',
+    'export interface ForeignKeyColumn {',
+    '  readonly fromColumn: string',
+    '  readonly child: string',
+    '  readonly toColumn: string',
+    '}',
+    '',
+    'export interface NestedRows {',
+    '  readonly column: string',
+    '  readonly entity: string',
+    '  readonly hasManyRows: boolean',
+    '}',
+    '',
+    '// Spec: T-056, T-058',
+    'export interface EntityRows {',
+    '  readonly entity: string',
+    '  readonly scheduleKey: string | null',
+    '  readonly hasManyRows: boolean',
+    '  readonly primaryKey: readonly string[]',
+    '  readonly foreignKeys: readonly ForeignKeyColumn[]',
+    '  readonly nested: readonly NestedRows[]',
+    '}',
+    '',
+]
+
+
+def entity_rows_entry(entity, seat_of, primary, references, rows):
+    name = entity['name']
+    key, many = seat_of.get(name, (None, False))
+    out = ['  {',
+           "    entity: '%s'," % name,
+           '    scheduleKey: %s,' % (("'%s'" % key) if key else 'null'),
+           '    hasManyRows: %s,' % ('true' if many else 'false'),
+           '    primaryKey: [%s],' % ', '.join("'%s'" % c for c in primary[name])]
+    out.extend(ts_array_field(
+        'foreignKeys',
+        ["{ fromColumn: '%s', child: '%s', toColumn: '%s' }" % one
+         for one in references[name]]))
+    out.extend(ts_array_field(
+        'nested',
+        ["{ column: '%s', entity: '%s', hasManyRows: %s }"
+         % (column, child, 'true' if many_rows else 'false')
+         for column, child, many_rows in nested_rows(entity, rows)]))
+    out.append('  },')
+    return out
+
+
 def entity_rows_block(erd):
     """The roster IV-1 and IV-2 are driven by."""
-    primary, foreign = key_marks(erd)
-    references = foreign_key_block_rows(erd, foreign, primary)
-    box = [b for b in erd['container']['boxes'] if b['id'] == 'schedule'][0]
-    seat_of = {}
-    for shape, key, entity in box['entity_rows']:
-        seat_of[entity] = (key, holds_many(shape))
-
-    out = [
-        '// Spec: T-057',
-        'export interface ForeignKeyColumn {',
-        '  readonly fromColumn: string',
-        '  readonly child: string',
-        '  readonly toColumn: string',
-        '}',
-        '',
-        'export interface NestedRows {',
-        '  readonly column: string',
-        '  readonly entity: string',
-        '}',
-        '',
-        '// Spec: T-056, T-058',
-        'export interface EntityRows {',
-        '  readonly entity: string',
-        '  readonly scheduleKey: string | null',
-        '  readonly hasManyRows: boolean',
-        '  readonly primaryKey: readonly string[]',
-        '  readonly foreignKeys: readonly ForeignKeyColumn[]',
-        '  readonly nested: readonly NestedRows[]',
-        '}',
-        '',
-    ] + list(ENTITY_ROWS_NOTE) + ['export const ENTITY_ROWS: readonly EntityRows[] = [']
-
-    for entity in erd['entities']:
-        name = entity['name']
-        if name in STAMP_ENTITIES:
-            continue
-        key, many = seat_of.get(name, (None, False))
-        out.append('  {')
-        out.append("    entity: '%s'," % name)
-        out.append('    scheduleKey: %s,' % (("'%s'" % key) if key else 'null'))
-        out.append('    hasManyRows: %s,' % ('true' if many else 'false'))
-        out.append('    primaryKey: [%s],'
-                   % ', '.join("'%s'" % c for c in primary[name]))
-        out.extend(ts_array_field(
-            'foreignKeys',
-            ["{ fromColumn: '%s', child: '%s', toColumn: '%s' }" % one
-             for one in references[name]]))
-        out.extend(ts_array_field(
-            'nested',
-            ["{ column: '%s', entity: '%s' }" % one
-             for one in nested_rows(entity)]))
-        out.append('  },')
+    entities = row_entities(erd)
+    rows = set(e['name'] for e in entities)
+    primary, foreign = key_marks(entities)
+    references = foreign_key_block_rows(erd, entities, foreign, primary)
+    box = [b for b in erd['container']['boxes'] if b['id'] == 'scheduleData'][0]
+    seat_of = dict((entity, (key, holds_many(shape)))
+                   for shape, key, entity in box['entity_rows'])
+    out = list(ENTITY_ROWS_TYPES) + list(ENTITY_ROWS_NOTE)
+    unrelated = unrelated_marks(erd)
+    if unrelated:
+        out.append('// Trap: no relation of table T-057 lands these marked keys, so IV-2')
+        out.append('// judges none of them:')
+        out.extend('//   %s' % one for one in unrelated)
+    out.append('export const ENTITY_ROWS: readonly EntityRows[] = [')
+    for entity in entities:
+        out.extend(entity_rows_entry(entity, seat_of, primary, references, rows))
     out.append(']')
     return '\n'.join(out)
 
@@ -487,12 +830,31 @@ COLUMN_DEFAULTS_NOTE = [
 ]
 
 
+def column_defaults(erd):
+    """(owner, [(column, default)]) of every Schedule type that states one.
+
+    A default on a nested column stops the run: `NonNullable<T['k']>` names
+    one level, and a dotted key would type as nothing.
+    """
+    holders = []
+    for name in schedule_names(erd):
+        entity = entities_of(erd)[name]
+        got = []
+        for column_name, column in flat_columns(entity.get('columns', [])):
+            if 'default' not in column.get('schema', {}):
+                continue
+            if '.' in column_name:
+                raise SystemExit('generate_entity_types: %s.%s states a default '
+                                 'on a nested column' % (name, column_name))
+            got.append((column_name, column['schema']['default']))
+        if got:
+            holders.append((name, got))
+    return holders
+
+
 def column_defaults_block(erd):
     """The decided defaults, typed from the interfaces above."""
-    holders = [(e['name'], [(c['name'], c['json']['default'])
-                            for c in e['columns'] if 'default' in c['json']])
-               for e in erd['entities']]
-    holders = [(name, cols) for name, cols in holders if cols]
+    holders = column_defaults(erd)
     if not holders:
         return ''
     out = list(COLUMN_DEFAULTS_NOTE)
@@ -504,45 +866,18 @@ def column_defaults_block(erd):
         out.append('  }')
     out.append('} = {')
     for name, cols in holders:
-        pairs = ', '.join('%s: %s' % (column, ts_literal(value))
+        pairs = ', '.join('%s: %s' % (column, ts_value_literal(value))
                           for column, value in cols)
         out.append('  %s: { %s },' % (name, pairs))
     out.append('}')
     return '\n'.join(out)
 
 
-def ts_literal(value):
-    if isinstance(value, bool):
-        return 'true' if value else 'false'
-    if isinstance(value, str):
-        return "'%s'" % value
-    return str(value)
-
-
-def numbering(erd):
-    """The ET- row of every entity, as the manuscript seated it.
-
-    ⛔ Not counted from the position any more. A seat is given once and never
-    moves, so a column added above an entity no longer renames every row below
-    it -- the hazard the appendix records twice (0.19 and 0.46).
-    """
-    return {entity['name']: ('ET-%d' % entity['seat'], )
-            for entity in erd['entities']}
-
-
+# Spec: DR-2
 def schedule_block(erd):
-    """The 18 entity types, then the group that holds them (table T-052 DR-2)."""
-    seats = numbering(erd)
-    order = [e for e in erd['entities'] if e['name'] not in STAMP_ENTITIES]
-    out = [entity_block(e, *seats[e['name']]) for e in order]
-
-    box = [b for b in erd['container']['boxes'] if b['id'] == 'schedule'][0]
-    keys = []
-    for shape, key, entity in box['entity_rows']:
-        keys.append('  readonly %s: %s' % (key, ('readonly %s[]' % entity)
-                                           if holds_many(shape) else entity))
-    out.append('// Spec: DR-2\n'
-               'export interface Schedule {\n%s\n}' % '\n'.join(keys))
+    """The schedule data, its row entities and the shared types (DR-2)."""
+    by_name = entities_of(erd)
+    out = [entity_block(by_name[name]) for name in schedule_names(erd)]
     out.append(date_columns_block(erd))
     out.append(column_shapes_block(erd))
     out.append(entity_rows_block(erd))
@@ -554,14 +889,21 @@ def schedule_block(erd):
 
 
 def stamp_block(erd):
-    by = {e['name']: e for e in erd['entities']}
-    seats = numbering(erd)
-    blocks = []
-    for name in STAMP_ENTITIES:
-        renamed = dict(by[name])
-        renamed['name'] = TS_NAME_OF_STAMP_ENTITY[name]
-        blocks.append(entity_block(renamed, *seats[name]))
-    return '\n\n'.join(blocks)
+    """The stamp, its editor and the change log entry (DR-4)."""
+    by_name = entities_of(erd)
+    body = '\n\n'.join(entity_block(by_name[name]) for name in STAMP_ENTITIES)
+    return local_scalar_aliases(erd, body, STAMP_ENTITIES, ())
+
+
+# What document.ts imports by hand for the root interface: the three groups.
+ROOT_IMPORTS = ('ScheduleData', 'DocumentSettings', 'DocumentStamp', 'ChangeLogEntry')
+
+
+def root_block(erd):
+    """The root interface (DR-1), then the root keys in the schema's order."""
+    body = entity_block(entities_of(erd)[ROOT_ENTITY])
+    body = local_scalar_aliases(erd, body, (ROOT_ENTITY,), ROOT_IMPORTS)
+    return body + NEWLINE * 2 + root_keys_block()
 
 
 def shape_definitions():
@@ -576,103 +918,30 @@ def shape_definitions():
 SHAPE_DEFINITIONS = collections.OrderedDict()
 
 
-def referenced_type(node):
-    """The TypeScript name of a `$ref` node, with `| null` when its definition admits null."""
-    name = node['$ref'].rsplit('/', 1)[-1]
-    kinds = shape_definitions()[name].get('type')
-    return name + (' | null' if isinstance(kinds, list) and 'null' in kinds else '')
+def defs_named_in(node, found):
+    """Every $defs name a node points at, followed through the named ones."""
+    for ref in re.findall(r'"#/\$defs/(\w+)', json.dumps(node)):
+        if ref not in found:
+            found.append(ref)
+            defs_named_in(shape_definitions()[ref], found)
+    return found
 
 
-def shape_field_type(node):
-    """One field of a table T-372 shape, as a TypeScript type (CR-723)."""
-    if '$ref' in node:
-        target = shape_definitions()[node['$ref'].rsplit('/', 1)[-1]]
-        if 'properties' in target:
-            return referenced_type(node)
-        node = target                         # DateTime: a nullable string
-    if 'enum' in node:
-        return ' | '.join('null' if m is None else "'%s'" % m for m in node['enum'])
-    kinds = node['type'] if isinstance(node['type'], list) else [node['type']]
-    if kinds == ['array']:
-        return 'readonly %s[]' % TS_OF[node['items']['type']]
-    return ' | '.join('null' if k == 'null' else TS_OF[k] for k in kinds)
+def settings_types_block(erd, node):
+    """The presentation group and the shapes of table T-372 it points at (CR-723).
 
-
-def shape_interfaces_block(node):
-    """An interface per shape the presentation group points at (table T-372, CR-723)."""
-    named = sorted(set(re.findall(r'"#/\$defs/(\w+)"', json.dumps(node))))
-    out = []
-    for name in named:
-        shape = shape_definitions()[name]
-        if 'properties' not in shape:
-            continue                          # DateTime: not a shape of T-372
-        lines = ['// Spec: T-372', 'export interface %s {' % name]
-        lines.extend('  readonly %s: %s' % (field, shape_field_type(child))
-                     for field, child in shape['properties'].items())
-        out.append('\n'.join(lines + ['}']))
-    return out
-
-
-def settings_property(name, node, indent):
-    """One documentSettings key, from the schema the two sources produced."""
-    pad = '  ' * indent
-    if '$ref' in node:
-        return ['%s  readonly %s: %s' % (pad, name, referenced_type(node))]
-    if 'enum' in node:
-        members = [m for m in node['enum'] if m is not None]
-        kind = ' | '.join(("'%s'" % m) if isinstance(m, str) else str(m) for m in members)
-        if any(m is None for m in node['enum']):
-            kind += ' | null'
-        return ['%s  readonly %s: %s' % (pad, name, kind)]
-    if 'oneOf' in node:
-        body = [b for b in node['oneOf'] if b.get('type') != 'null']
-        inner = settings_object(body[0], indent + 1)
-        return ['%s  readonly %s:' % (pad, name)] + inner[:-1] + ['%s  } | null' % pad]
-    kinds = node.get('type')
-    if kinds is None:
-        # A key whose own row does not say what it holds; the schema records
-        # that rather than guessing, and so does the type.
-        return ['%s  /** the source does not say what this holds */' % pad,
-                '%s  readonly %s: unknown' % (pad, name)]
-    # ⛔ THE SHAPE IS READ BEFORE THE TYPE LIST. A node may state its kind as a
-    # list AND still carry `properties`, and then the list is not a union of
-    # names -- it says "this shape, or null". Reading the names alone printed
-    # the bare `object` below and threw the fields away.
-    # ⚠️ S-65 is the one key written that way (its `json` block gives cursorADate and
-    # cursorBDate and sets `null`), and DC-7 is what the `| null` is for: clearing the
-    # two cursors puts the key back to null. ⛔ Losing either half is a defect:
-    # without the fields nothing can read the dates, without the null DC-7
-    # cannot be expressed.
-    names = kinds if isinstance(kinds, list) else [kinds]
-    if 'object' in names and 'properties' in node:
-        out = ['%s  readonly %s: {' % (pad, name)]
-        for key, child in node['properties'].items():
-            out.extend(settings_property(key, child, indent + 1))
-        beside = ['null' if k == 'null' else TS_OF[k]
-                  for k in names if k != 'object']
-        out.append('%s  }%s' % (pad, ''.join(' | ' + k for k in beside)))
-        return out
-    if isinstance(kinds, list):
-        base = ' | '.join('null' if k == 'null' else TS_OF[k] for k in kinds)
-        return ['%s  readonly %s: %s' % (pad, name, base)]
-    if kinds == 'array':
-        items = node['items']
-        element = (referenced_type(items) if '$ref' in items
-                   else TS_OF[items.get('type', 'string')])
-        return ['%s  readonly %s: readonly %s[]' % (pad, name, element)]
-    return ['%s  readonly %s: %s' % (pad, name, TS_OF[kinds])]
-
-
-TS_OF = {'integer': 'number', 'number': 'number', 'string': 'string',
-         'boolean': 'boolean', 'object': 'object'}
-
-
-def settings_object(node, indent):
-    lines = ['{']
-    for name, child in node['properties'].items():
-        lines.extend(settings_property(name, child, indent))
-    lines.append('}')
-    return lines
+    The group is read from grs-document.schema.json, which check 17 keeps in
+    step with settings.json and erd.json. A shape settings.json states (table
+    T-372) is printed here; a scalar of erd.json is printed again by
+    local_scalar_aliases, since Schedule imports this unit.
+    """
+    owned = set(e['name'] for e in erd['entities'])
+    body = ['// Spec: DR-3, FR-063\nexport interface DocumentSettings '
+            + ts_of(node, '')]
+    shapes = [name for name in defs_named_in(node, []) if name not in owned]
+    for name in shapes:
+        body.append('// Spec: T-372\n' + named_type_block(name, shape_definitions()[name], None))
+    return local_scalar_aliases(erd, '\n\n'.join(body), shapes, ())
 
 
 def bounds_of(node, prefix, found):
@@ -683,6 +952,21 @@ def bounds_of(node, prefix, found):
             bounds_of(child, path, found)
         elif 'minimum' in child or 'maximum' in child:
             found.append((path, child.get('minimum'), child.get('maximum')))
+    return found
+
+
+def open_bounds_of(node, prefix, found):
+    """Every open bound the schema states, by dotted key (CR-851).
+
+    S-176 and S-177 state their open maximum in prose the manuscript cell does
+    not carry as a machine value; the schema states it as exclusiveMaximum.
+    """
+    for name, child in node.get('properties', {}).items():
+        path = ('%s.%s' % (prefix, name)) if prefix else name
+        if 'properties' in child:
+            open_bounds_of(child, path, found)
+        elif 'exclusiveMinimum' in child or 'exclusiveMaximum' in child:
+            found[path] = (child.get('exclusiveMinimum'), child.get('exclusiveMaximum'))
     return found
 
 
@@ -1802,7 +2086,9 @@ NOT_STORED_TARGETS = {
     # FR-073 (MUST NOT) forbids copying it into a word; the words carry
     # {downloadUrl} and notices.ts, which fills every reason word, puts this
     # row there. not_stored_cell reads the whole-cell code span as the value.
-    'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350'], READ_WHERE_IT_STANDS),
+    # CR-851: S-638, the converter's place on that page, fills {converterUrl}
+    # of RS-91 (JDG-3306, JDG-3307) in the same unit for the same reason.
+    'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350', 'S-638'], READ_WHERE_IT_STANDS),
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
@@ -2268,12 +2554,32 @@ def palette_cell(cell, row_id, field):
                      % (row_id, field))
 
 
+def beta_palette_name_of(spellings):
+    """Each T-294 key's stored name: the frozen schema's Color.name entry.
+
+    ⭐ The beta palette spells dimGray / lightGray where table T-294's key
+    column spells dimgray / lightgray, so the two are matched here, ONCE and
+    case-blind, and the renderer looks the stored name up as it is. ⚠️ A key
+    with no schema name (transparent: the clear entrance, never stored) keeps
+    its own spelling; a schema name with no T-294 row stops the generator.
+    """
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    names = schema['$defs']['Color']['properties']['name']['enum']
+    by_folded = dict((name.lower(), name) for name in names)
+    unmatched = set(names) - set(by_folded.get(one.lower()) for one in spellings)
+    if unmatched:
+        raise SystemExit('table T-294 has no row for the palette name(s) %s'
+                         % ', '.join(sorted(unmatched)))
+    return dict((one, by_folded.get(one.lower(), one)) for one in spellings)
+
+
 def palette_block():
-    """COLOR_NAME_VALUES: table T-294 keyed by the stored spelling."""
+    """COLOR_NAME_VALUES: table T-294 keyed by the stored (beta) name."""
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     block = [b for b in doc['blocks'] if b.get('id') == 'T-294']
     if not block:
         raise SystemExit('settings.json holds no table T-294')
+    stored = beta_palette_name_of([row['key'].strip('`') for row in block[0]['rows']])
     out = ['// Spec: T-294, T-017b',
            'type PaletteCell = string | null | false | { readonly sameAs: string }',
            'interface PaletteForms {',
@@ -2290,7 +2596,7 @@ def palette_block():
            '  }',
            '} = {']
     for row in block[0]['rows']:
-        key = row['key'].strip('`')
+        key = stored[row['key'].strip('`')]
         out.append("  %s: {" % key)
         out.append("    specTableRowId: '%s'," % row['id'])
         for side in ('light', 'dark'):
@@ -3031,21 +3337,19 @@ def constants_block(stored, literals):
     return '\n'.join(CONSTANTS_NOTE + kinds + rows + ['}', ''] + drawn)
 
 
-def settings_block(_erd):
+def settings_block(erd):
     schema = json.load(io.open(SCHEMA, encoding='utf-8'),
                        object_pairs_hook=collections.OrderedDict)
     node = schema['properties']['documentSettings']
 
-    head = '// Spec: DR-3, FR-063'
-    body = [head + '\nexport interface DocumentSettings '
-            + '\n'.join(settings_object(node, 0))]
-    body.extend(shape_interfaces_block(node))
+    body = [settings_types_block(erd, node)]
 
     manuscript = settings_manuscript()
 
     stored = set(flat_keys(node, ''))
     schema_bounds = dict((path, (low, high))
                          for path, low, high in bounds_of(node, '', []))
+    schema_open = open_bounds_of(node, '', {})
     # The defaults, for every stored key the schema names. A key the schema
     # holds but the manuscript cannot state a machine value for is reported
     # rather than guessed -- those are the rows stage 3b promotes.
@@ -3096,8 +3400,10 @@ def settings_block(_erd):
         # disagreement but would attach one row's OPEN bound or expression to
         # another row's key.
         said = manuscript.get(path)
-        for edge, want, closed, opened in (('min', low, 'min', 'exclusiveMin'),
-                                           ('max', high, 'max', 'exclusiveMax')):
+        open_low, open_high = schema_open.get(path, (None, None))
+        for edge, want, closed, opened, stated in (
+                ('min', low, 'min', 'exclusiveMin', open_low),
+                ('max', high, 'max', 'exclusiveMax', open_high)):
             cell = said[edge] if said is not None else None
             open_bound = isinstance(cell, dict) and cell.get('exclusive') is True
             if open_bound and want is not None:
@@ -3107,6 +3413,8 @@ def settings_block(_erd):
                     % (path, said['row'], edge))
             if open_bound:
                 parts.append('%s: %s' % (opened, cell['num']))
+            elif stated is not None:
+                parts.append('%s: %s' % (opened, stated))
             elif want is not None:
                 closed_at[edge] = (len(parts), want)
                 parts.append('%s: %s' % (closed, want))
@@ -3332,9 +3640,10 @@ TARGETS = [
     (os.path.join(MODEL, 'document-stamp', 'document-stamp.ts'), stamp_block,
      ['docs/spec/_source/erd.json']),
     # CR-768: the root keys DR-1 and DR-4 hold a document to.
-    (os.path.join(MODEL, 'document', 'document.ts'),
-     lambda _erd: root_keys_block(),
-     ['docs/spec/_source/grs-document.schema.json (itself generated from erd.json and settings.json)']),
+    # CR-851: and the root's own type, the entity erd.json marks `root`.
+    (os.path.join(MODEL, 'document', 'document.ts'), root_block,
+     ['docs/spec/_source/erd.json',
+      'docs/spec/_source/grs-document.schema.json (itself generated from erd.json and settings.json)']),
     (os.path.join(MODEL, 'document-settings', 'document-settings.ts'), settings_block,
      ['docs/spec/_source/settings.json',
       'docs/spec/_source/erd.json',
@@ -3711,7 +4020,8 @@ TARGETS = [
      # ⛔ Not in the shell beside WATERMARK_UNLOCK_DIGEST -- that one is
      # compared against an answer the shell hashes, and these are drawn.
      + NEWLINE * 2 + watermark_block('WATERMARK_MARKS'),
-     ['docs/spec/_source/settings.json (tables T-206, T-207, T-236 and T-294)']),
+     ['docs/spec/_source/settings.json (tables T-206, T-207, T-236 and T-294)',
+      'docs/spec/_source/grs-document.schema.json (Color.name, the stored palette names)']),
     # ⭐ DFC-276: the two numbers EP-1 writes the `Project Title` with, in the
     # one unit that assembles a picture that goes out. ⛔ Do not derive them
     # here as fractions of the band's own height (PND-52): EP-1 (MUST NOT)
@@ -3803,11 +4113,12 @@ TARGETS = [
      lambda _erd: annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
      ['docs/spec/_source/settings.json (table T-217)']),
     # CR-558 S-3 / CR-559 S-3: a `null` look column is drawn with table T-217's
-    # default, and a stored value outside the bounds is drawn clamped (FR-019).
-    # Resolved once here, in the geometry, so the renderer draws numbers only.
+    # default. Resolved once here, in the geometry, so the renderer draws
+    # numbers only. JDG-4120: no bounds here -- a file holding a value outside
+    # them is refused on open (RS-25), so the geometry never clamps.
     (os.path.join(LAYOUT, 'schedule-geometry', 'highlight-box.ts'),
      lambda _erd: not_stored_block('NOT_STORED_HIGHLIGHT_HANDLE_SIZES') + NEWLINE * 2
-     + annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
+     + annotation_defaults_block(),
      ['docs/spec/_source/settings.json (tables T-206 and T-217)']),
 ]
 

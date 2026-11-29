@@ -49,8 +49,8 @@ const taskRowOf = (column: string): string =>
   specTable('T-016').rows.find(
     (row) => bare(row.by['対象'] ?? '') === 'Task' && (row.by['列（`GRS JSON`）'] ?? '').includes(`\`${column}\``),
   )?.id ?? ''
-const LINE_ROW = taskRowOf('strokeColor')
-const FILL_ROW = taskRowOf('fillColor')
+const LINE_ROW = taskRowOf('grs.style.stroke.color')
+const FILL_ROW = taskRowOf('grs.style.fill.color')
 const PROPERTIES_PANEL = bare(verticalIn('T-103', 'U-25').by['確定名（英）'] ?? '')
 
 const GLOBAL = globalThis as unknown as Record<string, unknown>
@@ -124,21 +124,33 @@ function bench(document: Record<string, unknown>, side: Side): Bench {
 
 // Why: one task per palette name, each drawn in that name for its fill and its line, so the drawing itself
 // says what each name is painted as; task 1 carries the color the field shows.
+const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+
+/** @purity pure */
+function paletteStyleOf(name: string): Record<string, unknown> {
+  const color = { type: 'palette', name: PALETTE_NAME_OF[name] ?? name }
+  return { taskShape: 'rectangle', fill: { color, opacityPercent: 100 }, stroke: { color, opacityPercent: 100, widthPx: 1 } }
+}
+
+// Why: `first` replaces parts of task 1's style; a part given as undefined is left out (no fill, or no line).
 function documentOf(mono: boolean, first: Record<string, unknown> = {}) {
   const rows = NAMED.map((_name, index) => ({ id: `g${index + 1}`, parentId: null }))
-  const document = taskGroupDocument(rows, { isProgressMarkerVisible: false, [MONO_KEY]: mono })
-  document.schedule.tasks = NAMED.map((_name, index) =>
-    taskOf(index + 1, { name: `T${index + 1}`, start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }),
-  )
-  document.schedule.taskVisuals = NAMED.map((name, index) => ({
-    taskUid: index + 1,
-    shapeKind: null,
-    milestoneGlyph: null,
-    fillColor: name,
-    strokeColor: name,
-    strokeWidthPx: null,
-    ...(index === 0 ? first : {}),
-  }))
+  const document = taskGroupDocument(rows, { [MONO_KEY]: mono })
+  document.documentSettings.scheduleCanvasElements = {
+    ...document.documentSettings.scheduleCanvasElements,
+    isProgressStatusMarkVisible: false,
+  }
+  document.scheduleData.tasks = NAMED.map((name, index) => {
+    const style = Object.fromEntries(
+      Object.entries({ ...paletteStyleOf(name), ...(index === 0 ? first : {}) }).filter(([, value]) => value !== undefined),
+    )
+    return taskOf(index + 1, {
+      name: `T${index + 1}`,
+      start: '2026-04-06T08:00:00',
+      finish: '2026-04-30T17:00:00',
+      grs: { style, taskGroupId: `g${index + 1}` },
+    })
+  })
   return document
 }
 
@@ -220,7 +232,7 @@ function namesPaintedAsDrawn(built: Bench): string[] {
       [line, 'stroke'],
       [fill, 'fill'],
     ] as const) {
-      const swatch = grid.children.find((one) => one.getAttribute('data-color-choice') === name)
+      const swatch = grid.children.find((one) => one.getAttribute('data-color-choice') === (PALETTE_NAME_OF[name] ?? name))
       const drawn = drawnPaint(built, index + 1, paint)
       if (swatch === undefined || !sameColor(groundOf(swatch), drawn)) {
         wrong.push(`${paint} ${name}: swatch ${swatch === undefined ? '(none)' : groundOf(swatch)} vs drawn ${drawn}`)
@@ -253,7 +265,7 @@ describe('CV-9 E-48 -- the color field in monochrome', () => {
   for (const side of ['light', 'dark'] as const) {
     it(`CV-9 / CV-7: with S-74 on, the theme entrance of an unset fill is the drawing's monochrome value (${side})`, () => {
       // Spec: CV-9, CV-7, S-74
-      const built = panelOnTask(documentOf(true, { fillColor: null }), side)
+      const built = panelOnTask(documentOf(true, { fill: { color: { type: 'theme' }, opacityPercent: 100 } }), side)
       const theme = groundOf(cellOf(built, FILL_ROW, 'data-color-theme-entry'))
       expect(isGray(theme), theme).toBe(true)
       expect(sameColor(theme, drawnPaint(built, 1, 'fill')), `${theme} vs ${drawnPaint(built, 1, 'fill')}`).toBe(true)
@@ -268,7 +280,7 @@ describe('CV-9 E-48 -- the color field in monochrome', () => {
 
   it('CV-9: with S-74 on, a custom color keeps its uppercase hex in the custom entrance tooltip while its swatch turns gray', () => {
     // Spec: CV-9, CV-7
-    const built = panelOnTask(documentOf(true, { fillColor: '#c0504d/' }), 'light')
+    const built = panelOnTask(documentOf(true, { fill: { color: { type: 'custom', light: { hexColor: '#c0504d' } }, opacityPercent: 100 } }), 'light')
     const custom = cellOf(built, FILL_ROW, 'data-color-custom-entry')
     expect(custom.getAttribute('title') ?? '').toContain('#C0504D')
     expect(isGray(groundOf(custom)), groundOf(custom)).toBe(true)
@@ -279,7 +291,7 @@ describe('CV-9 E-48 -- the color field in monochrome', () => {
     // Spec: CV-9, S-74, IC-100
     const built = panelOnTask(documentOf(true), 'light')
     built.press('App Header', 'IC-100')
-    expect(built.loop.document().documentSettings[MONO_KEY as 'isThemeMonochrome'], 'premise: IC-100 turned S-74 off').toBe(false)
+    expect(built.loop.document().documentSettings?.[MONO_KEY as 'isThemeMonochrome'], 'premise: IC-100 turned S-74 off').toBe(false)
     expect(isGray(drawnPaint(built, NAMED.indexOf(RED) + 1, 'fill')), 'premise: the drawing is in color').toBe(false)
     expect(namesPaintedAsDrawn(built)).toEqual([])
   })
@@ -287,7 +299,7 @@ describe('CV-9 E-48 -- the color field in monochrome', () => {
   it(`CV-9: ${CV_9_KEPT} -- the transparent entrance is the same checkerboard with S-74 on as off`, () => {
     // Spec: CV-9
     const style = (mono: boolean): string[] => {
-      const built = panelOnTask(documentOf(mono, { strokeColor: TRANSPARENT }), 'light')
+      const built = panelOnTask(documentOf(mono, { stroke: undefined }), 'light')
       return [LINE_ROW, FILL_ROW].map((row) => styleMap(cellOf(built, row, 'data-color-choice', TRANSPARENT)).get('background') ?? '')
     }
     const off = style(false)

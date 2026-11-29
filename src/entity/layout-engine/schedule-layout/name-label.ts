@@ -3,14 +3,14 @@
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
+import { isTimeOfDayVisibleOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   dayOfInstant,
   MINUTES_PER_CALENDAR_DAY,
   startSideOf,
   type CalendarDay,
   type DateTimeSide,
-  type Schedule,
+  type ScheduleData,
   type Task,
 } from '../../document-model/schedule/schedule'
 import { labelWidth } from './label-width'
@@ -43,9 +43,9 @@ function truncate(text: string, limit: number): string {
 // Trap: every Task of the document, never the drawn range or today: a scroll would reflow the lanes (FR-002).
 // Why: only day() is read, so TL-10 asks with dayOf and no working calendar (R2.22).
 /** @purity pure */
-export function isPlanSpanningYears(schedule: Schedule, reader: Pick<DayReader, 'day'>): boolean {
+export function isPlanSpanningYears(schedule: ScheduleData, reader: Pick<DayReader, 'day'>): boolean {
   let year: number | null = null
-  for (const task of schedule.tasks) {
+  for (const task of schedule.tasks ?? []) {
     for (const text of [task.start, task.finish]) {
       const day = reader.day(text)
       if (day === null) continue
@@ -79,15 +79,18 @@ export function clockTextOf(instant: number): string {
 }
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/document-commands.json (table T-108, TypedLag.lagUnit).
+// From docs/spec/_source/document-commands.json (table T-108, Lag.displayUnit).
 // Spec: T-108, TX-10
-type LengthLetter = 'd' | 'h' | 'm'
+type LengthLetter = 'day' | 'hour' | 'minute'
 // </generated>
 
 // Why: the minutes in one of each letter, in the order a length is spelled.
-const MINUTES_IN_LETTER: Readonly<Record<LengthLetter, number | 'workingDay'>> = { d: 'workingDay', h: MINUTES_PER_HOUR, m: 1 }
+const MINUTES_IN_LETTER: Readonly<Record<LengthLetter, number | 'workingDay'>> = { day: 'workingDay', hour: MINUTES_PER_HOUR, minute: 1 }
 
-const ZERO_LENGTH_LETTER: LengthLetter = 'h'
+const LETTER_OF_UNIT: Readonly<Record<LengthLetter, string>> = { day: 'd', hour: 'h', minute: 'm' }
+
+// Spec: T-375, TX-10
+const ZERO_LENGTH_LETTER: LengthLetter = 'hour'
 
 // Spec: T-375, TX-10, TX-2, TX-3, TX-6, TX-8
 // Why: one spelling of a length; d is minutesPerDay minutes (FR-054), the letters are the same in every language.
@@ -95,13 +98,14 @@ const ZERO_LENGTH_LETTER: LengthLetter = 'h'
 export function lengthTextOf(minutes: number, minutesPerDay: number): string {
   let rest = Math.round(Math.abs(minutes))
   const parts: string[] = []
-  for (const [letter, inLetter] of Object.entries(MINUTES_IN_LETTER)) {
+  for (const unit of Object.keys(MINUTES_IN_LETTER) as LengthLetter[]) {
+    const inLetter = MINUTES_IN_LETTER[unit]
     const size = inLetter === 'workingDay' ? minutesPerDay : inLetter
     const count = size > 0 ? Math.floor(rest / size) : 0
     rest -= count * size
-    if (count > 0) parts.push(`${count}${letter}`)
+    if (count > 0) parts.push(`${count}${LETTER_OF_UNIT[unit]}`)
   }
-  if (parts.length === 0) return `0${ZERO_LENGTH_LETTER}`
+  if (parts.length === 0) return `0${LETTER_OF_UNIT[ZERO_LENGTH_LETTER]}`
   return `${minutes < 0 ? '-' : ''}${parts.join(' ')}`
 }
 
@@ -137,7 +141,7 @@ interface NameLabel {
 export function nameLabelOf(task: Task, reader: DayReader, datesWithYear: boolean | null,
                      settings: DrawnSettings): NameLabel {
   const name = truncate(task.name ?? '', settings.truncateUnits)
-  const dates = datesWithYear === null ? '' : planDatesOf(task, reader, datesWithYear, settings.isTimeOfDayVisible)
+  const dates = datesWithYear === null ? '' : planDatesOf(task, reader, datesWithYear, isTimeOfDayVisibleOf(settings))
   if (dates === '') return { name, labelDates: '' }
   return { name, labelDates: name === '' ? dates : ` ${dates}` }
 }

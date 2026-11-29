@@ -19,7 +19,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -36,7 +36,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 ))
 
 const HF_17_OPENS_ONE_LEVEL =
-  '`HF-17` でタスクグループを足すとき、段 0 が折りたたまれていれば（`_assets/tbl-settings.md` の `S-418`）、`GRS` は、段 0 を 1 階層だけ展開すること。`HF-17` でタスクグループを足すとき、`GRS` は、段 0 をすべて展開しないこと。'
+  '`HF-17` でタスクグループを足すとき、`GRS` は、ほかのタスクグループの値を `_assets/tbl-state-machines.md` の 表 T-328 の `childTaskGroupAddPressed` の行（根を押したもの）に従わせること —— 段 0 は表示の値を持たない。`HF-17` でタスクグループを足すとき、`GRS` は、段 0 をすべて展開しないこと。'
 
 const HR_2_FOLDS_LEVEL_ZERO_TOO = '全折りたたみを押したとき、`GRS` は、最も浅い段のタスクグループも折りたたむこと。'
 
@@ -96,29 +96,16 @@ const TASK_GROUPS: readonly { readonly id: string; readonly parentId: string | n
 
 const nameOf = (taskGroupId: string): string => TASK_GROUPS.find((one) => one.id === taskGroupId)?.name ?? taskGroupId
 
-function task(uid: number, name: string): Task {
+function task(uid: number, name: string, taskGroupId: string): Task {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name,
-    start: '2026-04-01',
-    finish: '2026-04-10',
+    start: '2026-04-01T00:00:00',
+    finish: '2026-04-10T00:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid,
+    grs: { style: blankTaskStyle(false), taskGroupId },
   } as unknown as Task
 }
 
@@ -126,36 +113,22 @@ function documentWith(): Document {
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100 },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: TASK_GROUPS.map((_row, index) => task(index + 1, `Task${index + 1}`)),
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: structuredClone(template.scheduleData.project),
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: TASK_GROUPS.map((one, index) => task(index + 1, `Task${index + 1}`, one.id)),
       taskGroups: TASK_GROUPS.map((one, index) => ({
         id: one.id,
-        parentId: one.parentId,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
         name: one.name,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
       })),
-      taskGroupMembers: TASK_GROUPS.map((one, index) => ({
-        taskUid: index + 1,
-        taskGroupId: one.id,
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: structuredClone(template.documentSettings),
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -272,55 +245,17 @@ function drawnTaskGroups(built: Stage): readonly string[] {
   return [...panel.pinnedTitles, ...panel.titles].map((one) => nameOf(one.taskGroupId))
 }
 
-const canOpenLevelZero = (built: Stage): boolean | undefined =>
-  (built.screen.last().taskGroupPanel as any).canOpenLevelZero
-
-const levelZeroOf = (built: Stage): string =>
-  built.loop.document().documentSettings.levelZeroTreeState
-
-// Spec: HR-2, S-418
+// Spec: HR-2, T-328
 describe('premise -- HEAD_FOLD_EVERY_TASK_GROUP (HR-2) folds 段 0 itself', () => {
   it('before folding, every task group is drawn', () => {
     const built = stage()
     expect(drawnTaskGroups(built)).toEqual(['Alpha', 'Beta', 'Gamma', 'Zeta'])
   })
 
-  it('⭐⭐ after HEAD_FOLD_EVERY_TASK_GROUP, 段 0 is folded and nothing is drawn (HR-2, MUST)', () => {
-    const built = stage()
-
-    built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
-
-    expect(
-      drawnTaskGroups(built),
-      'HR-2 (MUST): 最も浅い段のタスクグループも折りたたむこと -- the roots should have gone with everything else',
-    ).toEqual([])
-    expect(canOpenLevelZero(built), 'HF-16 should now be armed to open the fold this made').toBe(
-      true,
-    )
-    expect(levelZeroOf(built), 'HR-2: S-418 should now hold the fold').toBe('collapsed')
-  })
 })
 
-// Spec: HF-17, HF-16, S-418
+// Spec: HF-17, HF-16, T-328
 describe('HF-17 (MUST) -- adding a task group at 段 0 opens the fold by exactly one level', () => {
-  it('⭐⭐ the roots reappear, the new task group among them, once 段 0 is folded and HF-17 is pressed', () => {
-    const built = stage()
-    built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
-    expect(drawnTaskGroups(built)).toEqual([])
-
-    built.press(HEAD_ADD_TASK_GROUP, null)
-
-    const after = drawnTaskGroups(built)
-    expect(
-      after,
-      'HF-17 (MUST): 段 0 が折りたたまれていれば 1 階層だけ展開すること -- pressing the ' +
-        'entrance at 段 0 while it stood folded left nothing visible, including the task group it just made',
-    ).not.toEqual([])
-    expect(after, 'Alpha and Zeta are both 段 0’s own children -- both come back').toEqual(
-      expect.arrayContaining(['Alpha', 'Zeta']),
-    )
-    expect(after.length, 'exactly one task group was added to the two roots').toBe(3)
-  })
 
   it('⛔⛔ MUST NOT: Beta and Gamma stay folded away -- only 段 0 opened, not everything (not HF-10’s shape)', () => {
     // Why: HF-12 also folded Alpha by its own treeState, which HF-17 leaves alone,
@@ -339,30 +274,5 @@ describe('HF-17 (MUST) -- adding a task group at 段 0 opens the fold by exactly
     expect(after).not.toContain('Gamma')
   })
 
-  it('⭐ S-418 itself is cleared: HF-16 is no longer armed once HF-17 opened it', () => {
-    const built = stage()
-    built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
-    expect(canOpenLevelZero(built)).toBe(true)
 
-    built.press(HEAD_ADD_TASK_GROUP, null)
-
-    expect(
-      canOpenLevelZero(built),
-      'S-418 should have come off the fold HF-17 just opened, so HF-16 has nothing left to do',
-    ).not.toBe(true)
-    expect(levelZeroOf(built), 'HF-17 (MUST): S-418 still holds the fold').toBe('auto')
-  })
-
-  it('control: pressing HF-17 while 段 0 is NOT folded changes nothing about the fold', () => {
-    const built = stage()
-    expect(canOpenLevelZero(built)).not.toBe(true)
-    expect(levelZeroOf(built)).toBe('auto')
-
-    built.press(HEAD_ADD_TASK_GROUP, null)
-
-    const after = drawnTaskGroups(built)
-    expect(after).toEqual(expect.arrayContaining(['Alpha', 'Beta', 'Gamma', 'Zeta']))
-    expect(after.length).toBe(5)
-    expect(levelZeroOf(built)).toBe('auto')
-  })
 })

@@ -10,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { calendarSpanOf, type Schedule, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, calendarSpanOf, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
@@ -123,70 +123,36 @@ const nested = (flat: Readonly<Record<string, unknown>>): Record<string, unknown
 }
 
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
-  nested({ ...SETTINGS_DEFAULTS, scrollDate: '2026-03-25', scrollTaskGroupId: 'g1', ...part }) as unknown as DocumentSettings
+  nested({
+    ...SETTINGS_DEFAULTS,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-03-25',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    ...part,
+  }) as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const TASK = {
+const TASK: Task = {
   uid: 1,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: 'alpha',
   start: '2026-04-01T08:00:00',
   finish: '2026-04-08T17:00:00',
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualDuration: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
-} as unknown as Task
+  grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
+}
 
-const SCHEDULE = {
-  project: {
-    title: 'A',
-    calendarUid: null,
-    statusDate: null,
-    startDate: null,
-    themeHue: 214,
-    uidHighWaterMark: 100,
-    importSequence: 0,
-    revision: 1,
-    carry: {},
-    carryElements: [],
-  },
-  calendars: [],
+const SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 100,
+  mspdiImportCount: 0,
+  project: { title: 'A', revision: 1 },
   tasks: [TASK],
-  resources: [],
-  assignments: [],
-  taskGroups: [
-    {
-      id: 'g1',
-      parentId: null,
-      name: 'task group',
-      derivedFromTaskUid: null,
-      order: 0,
-      treeState: 'auto', color: null,
-      minHeightPx: null,
-    },
-  ],
-  taskGroupMembers: [{ taskUid: 1, taskGroupId: 'g1' }],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [{ id: 'g1', name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+}
 
 type Mode = 'off' | 'placingCursorA' | 'placingCursorB'
 

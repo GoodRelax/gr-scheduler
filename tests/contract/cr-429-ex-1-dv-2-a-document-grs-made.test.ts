@@ -26,8 +26,8 @@ describe('EX-1 and DV-2 -- a document GRS made', () => {
   })
 
   it('the document the cases start from was made by GRS, not read from MSPDI', () => {
-    expect(currentDocument().schedule.project.sourceFormat).toBe('grs')
-    expect(currentDocument().schedule.project.carry['SaveVersion']).toBeUndefined()
+    expect(currentDocument().scheduleData.sourceFormat).toBe('grs')
+    expect(currentDocument().scheduleData.project?.grs?.passthrough['SaveVersion']).toBeUndefined()
   })
 
   it('EX-1: goes out valid against pj12, with no pj15-only element', () => {
@@ -42,11 +42,11 @@ describe('EX-1 and DV-2 -- a document GRS made', () => {
 
   it('EX-1: still valid against pj12 after a task is drawn and another is moved', () => {
     const start = currentDocument()
-    const group = start.schedule.taskGroups[0]
-    const first = start.schedule.tasks[0]
+    const group = start.scheduleData.taskGroups?.[0]
+    const first = start.scheduleData.tasks?.[0]
     if (group === undefined || first === undefined) throw new Error('the template has no task group or no task')
-    const drawn = edited(start, { kind: 'createTask', shapeKind: 'rectangle', start: day(13), finish: day(17), taskGroupId: group.id })
-    const moved = edited(drawn, { kind: 'setTaskPlanDates', taskUid: first.uid, start: day(7), finish: day(14) })
+    const drawn = edited(start, { type: 'createTask', taskShape: 'rectangle', start: day(13), finish: day(17), taskGroupId: group.id })
+    const moved = edited(drawn, { type: 'editTask', taskUid: first.uid, set: { start: day(7), finish: day(14) } })
     expect(schemaFaults(writtenText(moved), 'pj12')).toEqual([])
   })
 })

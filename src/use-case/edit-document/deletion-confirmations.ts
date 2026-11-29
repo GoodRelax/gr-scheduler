@@ -5,6 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentCommand } from './edit-document'
+import { listsOf } from './edit-document'
 import { subtreeOf, wbsSubtreesOf } from './edit-task-group'
 
 // Why: the question and the names only; the shell that raises it adds the manner (NT-7).
@@ -34,36 +35,34 @@ function deletionOwedBy(
   commands: readonly DocumentCommand[],
   asked: DeletionQuestion['question'] | undefined,
 ): DeletionQuestion | null {
-  const schedule = held.schedule
+  const lists = listsOf(held.scheduleData)
   const lostTaskGroups = new Set<string>()
   const seeds = new Set<number>()
   let owed = false
   for (const command of commands) {
-    if (command.kind === 'deleteTaskGroup') {
-      const rows = subtreeOf(schedule.taskGroups, command.taskGroupId)
+    if (command.type === 'deleteTaskGroup') {
+      const rows = subtreeOf(lists.taskGroups, command.taskGroupId)
       if (rows === null) continue
       for (const one of rows.taskGroups) lostTaskGroups.add(one.id)
       owed = true
       continue
     }
-    if (command.kind !== 'deleteTask') continue
-    if (!schedule.tasks.some((one) => one.parentTaskUid === command.taskUid)) continue
+    if (command.type !== 'deleteTask') continue
+    if (!lists.tasks.some((one) => one.parentTaskUid === command.taskUid)) continue
     seeds.add(command.taskUid)
     owed = true
   }
   if (!owed) return null
-  for (const member of schedule.taskGroupMembers) {
-    if (lostTaskGroups.has(member.taskGroupId)) seeds.add(member.taskUid)
+  for (const task of lists.tasks) {
+    if (lostTaskGroups.has(task.grs.taskGroupId)) seeds.add(task.uid)
   }
-  const lostTasks = wbsSubtreesOf(schedule.tasks, seeds)
-  const taskGroupOfTask = new Map(schedule.taskGroupMembers.map((one) => [one.taskUid, one.taskGroupId]))
+  const lostTasks = wbsSubtreesOf(lists.tasks, seeds)
   const items: DeletionQuestion['items'][number][] = []
-  for (const task of schedule.tasks) {
+  for (const task of lists.tasks) {
     if (!lostTasks.has(task.uid)) continue
-    const drawnOn = taskGroupOfTask.get(task.uid)
     items.push({
-      name: task.name,
-      isShownOnAnotherTaskGroup: drawnOn !== undefined && lostTaskGroups.size > 0 && !lostTaskGroups.has(drawnOn),
+      name: task.name ?? null,
+      isShownOnAnotherTaskGroup: lostTaskGroups.size > 0 && !lostTaskGroups.has(task.grs.taskGroupId),
     })
   }
   const question: DeletionQuestion['question'] = asked ?? (lostTaskGroups.size > 0 ? 'QN-1' : 'QN-2')

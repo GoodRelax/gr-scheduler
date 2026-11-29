@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { mcpToolList } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
-import { englishLinesOf, englishOf, keyMeaningEnglish, manuscriptMember } from './cr-796-manuscript-english'
+import { englishLinesOf, englishOf, keyMeaningEnglish, manuscriptCommands, manuscriptMember } from './cr-796-manuscript-english'
 import { printedMembers, type PrintedArgument, type PrintedMember } from './cr-765-printed-tables'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -19,14 +19,14 @@ const settled = (text: string): string => text.replace(/\s+/g, ' ')
 const DESIGN = settled(readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'))
 
 const RULE_OF_TYPES =
-  "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、名の付いた型はオブジェクト。"
+  "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。"
 const RULE_OF_MEANINGS = '鍵ごとの説明は引数の欄の意味である。'
 const RULE_KEYS_ARE_ARGUMENT_NAMES = '1 つのオブジェクトとし、鍵はそのメンバの引数の名とする'
 const RULE_NOT_BY_HAND =
   '道具の入力の形はその原稿から刷り、手で書かない'
 const RULE_DESCRIPTION_FROM_TABLE = '道具の説明は同表の「何を担うか」の欄の英語（原稿の `en`）から刷り、手で書かない'
-const RULE_EMPTY_OBJECT = '引数を持たないメンバとプロパティ（`agentApiVersion` ・ `schemaVersion`）は空のオブジェクトを受ける'
-const RULE_WAIT_KEY = '`watchChanges` だけは受け手の代わりに待つ長さ `waitMs` を受ける（`AG-12` の ⑤）'
+const RULE_EMPTY_OBJECT = '引数を持たないメンバとプロパティ（`agentApiVersionUtc` ・ `schemaVersion`）は空のオブジェクトを受ける'
+const RULE_WAIT_KEY = '`watchChanges` だけは受け手の代わりに待つ長さ `waitMilliseconds` を受ける（`AG-12` の ⑤）'
 const RULE_WAIT_IS_AM_17 = '表 T-107 の `AM-17` の MCP だけの鍵である'
 
 interface Schema {
@@ -47,6 +47,19 @@ const NUMBER_LIST = 'readonly number[]'
 const STRING_LIST = 'readonly string[]'
 const STRING_CHOICES = /^'[^']+'( \| '[^']+')+$/
 
+// Spec: AM-33, PN-12
+const enumValueOf = (command: string, value: string): readonly string[] => {
+  const row = manuscriptCommands().find((one) => one.name === command) as
+    | { readonly values?: readonly { readonly name: string; readonly type?: string; readonly values?: readonly string[] }[] }
+    | undefined
+  const found = row?.values?.find((one) => one.name === value && one.type === 'enum')?.values
+  if (found === undefined) throw new Error(`premise: T-108 ${command} holds the enum value ${value}`)
+  return found
+}
+const NAMED_STRING_UNIONS: Readonly<Record<string, () => readonly string[]>> = {
+  TableWindowName: () => enumValueOf('editTableWindow', 'tableWindow'),
+}
+
 // Spec: AG-12
 // Why: the description of a key is the English (en) of the meaning in the manuscript; the printed table stays Japanese.
 const schemaOf = (member: PrintedMember, argument: PrintedArgument): Schema => {
@@ -64,6 +77,8 @@ const schemaOf = (member: PrintedMember, argument: PrintedArgument): Schema => {
   if (STRING_CHOICES.test(argument.typeText)) {
     return { type: 'string', enum: argument.typeText.split(' | ').map((one) => one.slice(1, -1)), description }
   }
+  const named = NAMED_STRING_UNIONS[argument.typeText]
+  if (named !== undefined) return { type: 'string', enum: [...named()], description }
   return { type: 'object', description }
 }
 
@@ -141,21 +156,21 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
 
   it('a member without an argument, and the two properties, take an empty object', () => {
     const empty = members.filter((one) => one.arguments.length === 0)
-    expect(empty).toHaveLength(7)
+    expect(empty).toHaveLength(8)
     for (const member of empty) expect(toolNamed(member.name).inputSchema.properties, member.id).toEqual({})
-    expect(empty.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersion', 'schemaVersion'])
+    expect(empty.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersionUtc', 'schemaVersionUtc'])
   })
 
   it('the members with an argument or an MCP-only key give their keys the types the rule derives', () => {
     const typesOf = (name: string): unknown[] =>
       Object.values(toolNamed(name).inputSchema.properties as Readonly<Record<string, Schema>>).map((schema) => schema.type)
     expect(typesOf('readDocument')).toEqual(['boolean', 'array', 'array'])
-    expect(typesOf('readDelayDiagnostics')).toEqual(['array', 'number'])
-    expect(typesOf('issueDelayFixes')).toEqual(['object', 'array'])
-    expect(typesOf('runDelayDiagnostics')).toEqual([])
+    expect(typesOf('readDelayDiagnosis')).toEqual(['array', 'number'])
+    expect(typesOf('applyFixProposals')).toEqual(['object', 'array'])
+    expect(typesOf('runDelayDiagnosis')).toEqual([])
     expect(typesOf('closeWindow')).toEqual(['string'])
-    expect(typesOf('readSearchRows')).toEqual(['string', 'string', 'number', 'number'])
-    expect(typesOf('readTableRows')).toEqual(['string', 'string', 'string', 'number', 'number'])
+    expect(typesOf('readSearchRows')).toEqual(['string', 'boolean', 'number', 'number'])
+    expect(typesOf('readTableRows')).toEqual(['string', 'string', 'boolean', 'number', 'number'])
     expect(typesOf('applyCommands')).toEqual(['object'])
     expect(typesOf('importDocument')).toEqual(['object'])
     expect(typesOf('undoEdit')).toEqual(['object'])
@@ -184,10 +199,10 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
 describe('AM-17 and AG-12 (5): watchChanges takes waitMs and not its receiver', () => {
   it('the only key is waitMs, a number whose description says milliseconds and what an expired wait answers', () => {
     const properties = toolNamed('watchChanges').inputSchema.properties as Readonly<Record<string, Schema>>
-    expect(Object.keys(properties)).toEqual(['waitMs'])
-    expect(properties['waitMs']?.type).toBe('number')
+    expect(Object.keys(properties)).toEqual(['waitMilliseconds'])
+    expect(properties['waitMilliseconds']?.type).toBe('number')
     // Why: the milliseconds and the answer of an expired wait are said in the English of the manuscript
-    expect(properties['waitMs']?.description).toBe(keyMeaningEnglish('watchChanges', 'waitMs'))
+    expect(properties['waitMilliseconds']?.description).toBe(keyMeaningEnglish('watchChanges', 'waitMilliseconds'))
   })
 
   it('the receiver the TypeScript signature takes never reaches an MCP tool', () => {
@@ -197,7 +212,7 @@ describe('AM-17 and AG-12 (5): watchChanges takes waitMs and not its receiver', 
 
 describe('mcp-tool-descriptions.json is what mcpToolList returns', () => {
   it('the file holds one entry per tool, with the same name, description and input properties', () => {
-    expect(FILE.tools).toHaveLength(27)
+    expect(FILE.tools).toHaveLength(28)
     expect(
       FILE.tools.map((tool) => ({ name: tool.name, description: tool.description, properties: tool.inputSchema.properties })),
     ).toEqual(
@@ -224,13 +239,13 @@ describe('AM-19 and AM-25: the sentences that divide the delay analysis reach th
     const lines = englishLinesOf(manuscriptMember('readSearchRows').carries)
     expect(lines.length).toBeGreaterThan(0)
     expect(description).toContain(lines[lines.length - 1])
-    expect(description).toContain('readDelayDiagnostics')
+    expect(description).toContain('readDelayDiagnosis')
   })
 
   it('readDelayDiagnostics tells an AI that it returns the analysis and that the search status is only a comparison with the base date', () => {
-    const description = toolNamed('readDelayDiagnostics').description
+    const description = toolNamed('readDelayDiagnosis').description
     // Why: the English lines of both tools -- this one returns the analysis, the search status only compares dates
-    const own = englishLinesOf(manuscriptMember('readDelayDiagnostics').carries)
+    const own = englishLinesOf(manuscriptMember('readDelayDiagnosis').carries)
     expect(own.length).toBeGreaterThan(0)
     expect(description).toContain(own[own.length - 1])
     const search = englishLinesOf(manuscriptMember('readSearchRows').carries)

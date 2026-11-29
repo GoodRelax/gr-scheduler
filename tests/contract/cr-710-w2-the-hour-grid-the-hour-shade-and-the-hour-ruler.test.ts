@@ -11,12 +11,16 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { instantOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, xOfInstant, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
-import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import {
+  drawnSettingsOf,
+  regionsFromScreen,
+  rulerFontSizePxOf,
+} from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { RATIO, SCREEN, cellOf, rowOf, scheduleOf, stored, taskOf } from '../unit/cr-430-cross-section-scene'
 import { MONDAY_TO_FRIDAY_WITH_SPANS, calendarRowOf } from './cr-710-w1-stage'
 import { bare, unbroken } from './spec-table'
@@ -42,8 +46,24 @@ describe('the clauses these cases are built from still read as quoted', () => {
   })
 })
 
+const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) {
+      out[key] = value
+      continue
+    }
+    const head = key.slice(0, dot)
+    out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  return out
+}
+const DEFAULT_SETTINGS = nestedOf(SETTINGS_DEFAULTS) as DocumentSettings
+
 // Spec: S-8, DS-1, FR-017, T-205
-const PX_SCALE = ((SETTINGS_DEFAULTS['rulerFontSizePx'] as number) * RATIO) / stored('S-8')
+const PX_SCALE = rulerFontSizePxOf(drawnSettingsOf(DEFAULT_SETTINGS)) / stored('S-8')
+const DAY_WIDTH_OF_ZOOM_X_1 = Number(SETTINGS_DEFAULTS['dayWidthPx'])
 const thresholdOf = (id: string): number => Number(bare(rowOf('T-205', id).by['既定'] ?? ''))
 const S_577 = thresholdOf('S-577')
 const S_578 = thresholdOf('S-578')
@@ -69,11 +89,17 @@ interface Frame {
 
 function frameOf(threshold: number, shows: boolean, grid = true, scrollDay = MONDAY): Frame {
   const settings = {
-    ...SETTINGS_DEFAULTS,
-    isDateGridLinesVisible: grid,
-    zoomX: (threshold * PX_SCALE) / (SETTINGS_CONSTANTS.pxPerDayAt1x * RATIO),
-    scrollDate: `${scrollDay}T00:00:00`,
-    stackDirection: 'down',
+    ...DEFAULT_SETTINGS,
+    scheduleCanvasElements: { ...DEFAULT_SETTINGS.scheduleCanvasElements, isDateGridLinesVisible: grid },
+    dayWidthPx: ((threshold * PX_SCALE) / (SETTINGS_CONSTANTS.pxPerDayAt1x * RATIO)) * DAY_WIDTH_OF_ZOOM_X_1,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: scrollDay,
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
     isTimeOfDayVisible: shows,
   } as unknown as DocumentSettings
   const base = scheduleOf({

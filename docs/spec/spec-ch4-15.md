@@ -39,7 +39,7 @@
 | IMPS-1012 | 形式の版の書式と判別 | `GRS` は、形式の版を UTC の秒までの時刻とすること。<br>`GRS` は、形式の版を RFC 3339 の UTC の `YYYY-MM-DDTHH:MM:SSZ` の書式で書くこと。<br>`GRS` は、形式の版に、小数秒と `Z` 以外の帯を書かないこと。<br>`GRS` は、版の判別を文字列の大小で行うこと。 | FR-073 |
 | IMPS-1013 | 版に互換性を表させない | `GRS` は、形式の版に、壊れる変更かどうかを表させないこと。 | FR-073 |
 | IMPS-1014 | 形が変わったときの版 | 文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）が変わったとき、形式の版は、それまでのどの版よりも新しい時刻になること。 | FR-073 |
-| IMPS-1015 | 公式運用の前 | `_assets/tbl-settings.md` の 表 T-206 の `S-541` が `null` の間（公式運用の前）、`GRS` は、版を上げても古い形の文書を読み替えないこと —— スケジュールデータの群が合わない文書は、`IMPS-1007` のとおり版によらず文書ごと拒み、`05-07-design.md` の 表 T-297 に行を足さない。<br>`S-541` が `null` の間、どの変更も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）に行を足さないこと。 | FR-073 |
+| IMPS-1015 | 公式運用の前 | `_assets/tbl-settings.md` の 表 T-206 の `S-541` が `null` の間（公式運用の前）、`GRS` は、版を上げても古い形の文書を読み替えないこと —— スケジュールデータの群が合わない文書は、`IMPS-1007` のとおり版によらず文書ごと拒み、`05-07-design.md` の 表 T-297 に行を足さない。<br>`S-541` が `null` の間も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始め、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足すこと —— `S-541` が `null` の間、`GRS` は台帳の行で古い形の文書を読み替えない（1 文目）。 | FR-073 |
 | IMPS-1016 | 公式運用の後 | `S-541` が `null` でない間（公式運用の後）、版を上げる変更は、変えた列ごとに、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）へ 1 行を足すこと。<br>`S-541` が `null` でない間、`GRS` は、上げた版より古い版の文書を、台帳のうち文書の版より新しい行を古い順に当てて読むこと。 | FR-073 |
 
 **ORIGIN**: UC-018.OK
@@ -141,9 +141,10 @@
 **出すのは、いつの文書かを読む人が知るためである。**
 
 ⛔ **除外した列には、それぞれ別の持ち主がいる** —— `title` は文書名（`FR-035`。  
-`IMPS-1017` が除く列である）、`statusDate` は基準日（`FR-046`）、`minutesPerDay` と `minutesPerWeek` と `daysPerMonth` と `weekStartDay` と `calendarUid` は暦（`FR-054` / `FR-088`）、`themeHue` はテーマ色（`FR-041`）である。  
-`id` と `uidHighWaterMark` と `importSequence` は `GRS` が持つ値であり、`carry` と `carryElements` は解釈しない器である（表 T-053）。  
-`outlineBase`（`AT-139`）は取り込んだファイルの段の起点であり、`FR-021` の往復無損失が持つ。  
+`IMPS-1017` が除く列である）、`statusDate` は基準日（`FR-046`）、`minutesPerDay` と `minutesPerWeek` と `daysPerMonth` と `weekStartDay` と `calendarUid` と `defaultStartTime` と `defaultFinishTime` は暦（`FR-054` / `FR-088`）である。  
+`uid`（`AT-1`）はプロジェクトの識別子であり、`grs.passthrough`（`AT-22`）は解釈しない器である（表 T-053）。  
+`Project` の外にある値も、基本情報の面には出さない —— `themeHue` は `documentSettings` のテーマ色（`FR-041`）であり、`highestIssuedUid`（`AT-20`）と `mspdiImportCount`（`AT-21`）は `scheduleData` の `GRS` が持つ値である。  
+`importedTopTaskOutlineLevel`（`AT-139`）は取り込んだファイルの段の起点であり、`FR-021` の往復無損失が持つ。  
 `sourceFormat`（`AT-143`）は文書の元の形式であり、書き出すときの見分け方として 表 T-033 の `EX-11` が持つ。
 
 ⚠️ `revision` は交換相手の保存回数であり、刻印の 2 つの刻とは別物である（正は 表 T-058 の該当行）。
@@ -201,6 +202,7 @@
 | TP-6 | タスクの数 | **1000** —— 表 T-025 の `MC-7` が定める目標規模と同じ数である | FR-027 |
 | TP-7 | 1 タスクグループあたりのタスク | **均一にしてはならない（MUST NOT）** —— 1 タスクグループに 1 本しか載らない絵は、表 T-001 の `PLM-3` が挙げた現状そのものである | FR-027 |
 | TP-8 | タスクグループの深さと WBS の深さ | **同じ 5 段に揃える。<br>** ⚠️ **仕様が 2 本の軸を分けていることは変わらない**（5.4）—— 揃っているのはこの文書の作り方であって、規則ではない | FR-027 |
+| TP-9 | 最初の絵の深さ | **縦のズームに、表示する深さ `automaticallyShownDepth`（`S-629`）を保存すること（MUST）** —— 値は、保存した倍率（`S-628` の `ratio`）で `S-87`・`S-88` の閾値が届く最も深い深さとする（値をここに書かない）。<br>⭐ 開いた最初の絵を、α の版が同じ倍率で描いた深さのままにする（`PP-3`）。<br>⛔ 書かなければ、開く時に「全体表示」と同じように深さを選び（`S-628`）、この文書の最初の絵は最上位だけになる | FR-027 |
 
 ⭐ **本テンプレートは、性能を測る文書でも、`GL-002`（1 画面に収まる）を判定する文書でもない** —— 測る文書は表 T-025 の `MC-10`、判定の規模は同表の `MC-7`（`FR-055`）が持つ。
 
@@ -226,8 +228,8 @@
 | IMPS-1027 | 本文の箱の大きさ | `GRS` は、本文の箱の大きさを本文に合わせること。<br>`GRS` は、箱の幅を `FR-093` の概算で求めること。<br>`GRS` は、文字の実寸を測らないこと。<br>`GRS` は、折り返す単位数を `_assets/tbl-settings.md` の 表 T-201 の `S-182` に、箱の内側の余白を同表の `S-181` に従わせること。 | FR-097 |
 | IMPS-1028 | 本文の改行 | `GRS` は、本文が持つ改行を、そのまま行の切れ目とすること。 | FR-097 |
 | IMPS-1029 | 箱の大きさの下限 | `GRS` は、本文が空、または `null` のときも、箱の幅と高さのどちらも、箱の文字の大きさ（`IMPS-1030`）を下回らせないこと。<br>`GRS` は、本文を持つ箱の大きさを `FR-093` の概算のままとすること。<br>`GRS` は、下限を全部の箱に掛けないこと。<br>`GRS` は、下限を「全角 1 文字ぶん」（`FR-093` の全角 1 文字）としないこと。 | FR-097 |
-| IMPS-1030 | 箱の文字の大きさ | `GRS` は、箱の文字の大きさを、箱の `CommentBox.fontSizePx`（`_assets/fig-erd-detail.md` の `AT-168`）が `null` でなければ `fontSizePx` の値（px）とし、`null` なら `_assets/tbl-settings.md` の 表 T-217 の `S-624` の既定とすること。<br>`GRS` は、1 行の高さを、文字の大きさに等しいものとして数えること。 | FR-097 |
-| IMPS-1031 | 文字の大きさの範囲 | `GRS` は、`AT-168` の範囲を、`_assets/tbl-settings.md` の 表 T-217 の `S-624` とすること。<br>`GRS` は、範囲の外の値を置く命令（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-103`）を拒むこと。<br>`GRS` は、読んだ値を範囲へ寄せて描くこと（`FR-019` の太さと同じ規則）。 | FR-097 |
+| IMPS-1030 | 箱の文字の大きさ | `GRS` は、箱の文字の大きさを、箱の `CommentBox.style.font.sizePx`（`_assets/fig-erd-detail.md` の `AT-168`）が `null` でなければ `sizePx` の値（px）とし、`null` なら `_assets/tbl-settings.md` の 表 T-217 の `S-624` の既定とすること。<br>`GRS` は、1 行の高さを、文字の大きさに等しいものとして数えること。 | FR-097 |
+| IMPS-1031 | 文字の大きさの範囲 | `GRS` は、`AT-168` の範囲を、`_assets/tbl-settings.md` の 表 T-217 の `S-624` とすること。<br>`GRS` は、範囲の外の値を置く命令（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-109`）を拒むこと。<br>`GRS` は、読んだ値を範囲へ寄せて描くこと（`FR-019` の太さと同じ規則）。 | FR-097 |
 | IMPS-1032 | 可読の下限 | `GRS` は、コメントボックスの文字の大きさに、`FR-077` の可読の下限を当てないこと。 | FR-097 |
 
 **ORIGIN**: UC-008.OK
@@ -427,9 +429,9 @@
 | BK-1 | スケジュールデータの群（`DR-2`）の配列のうち、`BK-2` と `BK-3` を除くすべて | 空。<br>`Task` が 1 つも無いので、`Task` の列である依存と親タスクと子タスクも無い | FR-095 |
 | BK-2 | タスクグループ（`taskGroups`） | 1 つ —— 表 T-050 の直下の規則が、タスクグループが 0 の文書に作る 1 つのタスクグループである。<br>名前・深さ・id の採り方はその規則が持ち、id は新しく始めるたびに新しく採る | FR-095 |
 | BK-3 | 暦（`calendars`） | 1 つ —— 稼働する曜日は `_assets/tbl-settings.md` の 表 T-209 の `S-106`、例外日は同表の `S-107` とする。<br>`uid`・名前・出現順は `FR-068` の土台の文書の暦と同じとする | FR-095 |
-| BK-4 | `project` | `null` を取れる列（`_assets/fig-erd-detail.md` の 表 T-058）は `null` とし、`calendarUid` と `weekStartDay` と `creationDate` の 3 つだけはそうしない —— `calendarUid` は `BK-3` の暦を指す（`FR-054`）。<br>`creationDate` には、新しく始めたその瞬間を書く（表 T-350 の `WT-9`）。<br>⚠️ `defaultStartTime` ／ `defaultFinishTime` は `null` のままとする —— 書く時刻は 表 T-209 の `S-482` ／ `S-483` が決め、書き出した MSPDI を開く交換相手は自分の既定を使う。<br>`weekStartDay` は `_assets/tbl-settings.md` の 表 T-209 の `S-108`（月曜 ＝ `1`）とする —— 暦（`BK-3`）と同じく既定で埋める。<br>空のまま書き出すと、交換相手のツールが自分の既定で読み、`GRS` の画面の週の始まりと食い違う。<br>`null` を取れない列は、`themeHue` を `_assets/tbl-settings.md` の 表 T-216 の `S-73`、`importSequence` を同表の `S-71`、`uidHighWaterMark` を `0`、`outlineBase` を `1`（`FR-021`）、`sourceFormat` を `grs`、`scheduleDataTimeZone` を新しく始めたその PC の標準時の行の鍵（`FR-156` —— 刷った空の文書は 表 T-376 の `ZN-47` の `UTC+00:00` を持ち、新しく始めたときに書き換える）とし、`carry` と `carryElements` は空とする。<br>⚠️ `title` も `null` である —— タブの見出しは `FR-035` の `Untitled` になる | FR-095 |
+| BK-4 | `project` | `null` を取れる列（`_assets/fig-erd-detail.md` の 表 T-058）は `null` とし、`calendarUid` と `weekStartDay` と `creationDate` の 3 つだけはそうしない —— `calendarUid` は `BK-3` の暦を指す（`FR-054`）。<br>`creationDate` には、新しく始めたその瞬間を書く（表 T-350 の `WT-9`）。<br>⚠️ `defaultStartTime` ／ `defaultFinishTime` は `null` のままとする —— 書く時刻は 表 T-209 の `S-482` ／ `S-483` が決め、書き出した MSPDI を開く交換相手は自分の既定を使う。<br>`weekStartDay` は `_assets/tbl-settings.md` の 表 T-209 の `S-108`（月曜 ＝ `1`）とする —— 暦（`BK-3`）と同じく既定で埋める。<br>空のまま書き出すと、交換相手のツールが自分の既定で読み、`GRS` の画面の週の始まりと食い違う。<br>`null` を取れない列は、`themeHue` を `_assets/tbl-settings.md` の 表 T-202 の `S-73`、`importSequence` を同表の `S-71`、`uidHighWaterMark` を `0`、`outlineBase` を `1`（`FR-021`）、`sourceFormat` を `grs`、`scheduleDataTimeZone` を新しく始めたその PC の標準時の行の鍵（`FR-156` —— 刷った空の文書は 表 T-376 の `ZN-47` の `UTC+00:00` を持ち、新しく始めたときに書き換える）とし、`carry` と `carryElements` は空とする。<br>⚠️ `title` も `null` である —— タブの見出しは `FR-035` の `Untitled` になる | FR-095 |
 | BK-5 | 見せ方の群（`DR-3`） | `_assets/tbl-settings.md` の 表 T-202 と 表 T-203 の既定。<br>表示位置が `null` なので、倍率と表示位置は 表 T-024a の `OP-10` の冒頭（`FR-055` の全体表示）が決める。<br>⚠️ 同じ文書の 表 T-206 の値（保存しないもの）は変えない —— 文書の値ではない | FR-095 |
-| BK-6 | 文書刻印（`DR-4`） | `schemaVersion` は `FR-027` のテンプレートと同じ版、`changeLog` は空、`documentStamp.fileSavedAt` は空とする（まだファイルへ書いていない）。<br>ほかの刻と書き手は、差し替えが進める（`05-07-design.md` の 表 T-230 の `RD-7`） | FR-095 |
+| BK-6 | 文書刻印（`DR-4`） | `schemaVersionUtc` は `FR-027` のテンプレートと同じ版とし、`changeLogEntries` と `documentStamp.fileSavedAt` は書かない（まだファイルへ書いていない —— 空の配列も書かない）。<br>ほかの刻と書き手は、差し替えが進める（`05-07-design.md` の 表 T-230 の `RD-7`） | FR-095 |
 
 > ⚠️ **本表の 6 行が空の文書の全数である** —— 行は 表 T-052 が文書のルートに置く 3 つの群に沿い、スケジュールデータの群は `BK-1` 〜 `BK-4` に分けてある。
 
@@ -733,7 +735,7 @@ UC-013 で文書に残す「変更の理由」も、どの版に対する理由�
 | IMPS-1076 | AI に返させる形 | `GRS` は、AI に返させる形を、表 T-024 の `GRS JSON` そのものとすること。<br>`GRS` は、プロンプトのために新しい交換形式を鋳ないこと。<br>`GRS` は、AI から返った文書を、表 T-024a の `OP-2` の「開く」1 つから受けること。 | FR-068 |
 | IMPS-1077 | 開いている文書のコピー | `GRS` は、開いている文書を AI のためにコピーする道を持たないこと。 | FR-068 |
 | IMPS-1078 | プロンプトの原稿 | `GRS` は、コピーした瞬間の画面の言語（`FR-038` の `S-99`、`screenLanguage`）の原稿から、プロンプトを作ること。<br>`GRS` は、原稿を言語ごとに 1 つ持つこと。<br>`GRS` は、原稿を `05-07-design.md` の 6.2 が定める置き場に置くこと。<br>`GRS` は、原稿を `FR-038` の辞書に置かないこと。 | FR-068 |
-| IMPS-1079 | プロンプトの組み立て | `GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。<br>`GRS` は、(3) を空白を除いた 1 行の JSON にすること。<br>`GRS` は、(3) を `json` の囲みに入れること。<br>`GRS` は、コピーするプロンプトに、`GRS JSON` のスキーマを入れないこと。 | FR-068 |
+| IMPS-1079 | プロンプトの組み立て | `GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersionUtc` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。<br>`GRS` は、(3) を空白を除いた 1 行の JSON にすること。<br>`GRS` は、(3) を `json` の囲みに入れること。<br>`GRS` は、コピーするプロンプトに、`GRS JSON` のスキーマを入れないこと。 | FR-068 |
 | IMPS-1080 | スキーマのファイルの名と中身 | `GRS` は、ダウンロードに渡すスキーマのファイルの名を `grs-document.schema.json` に固定すること。<br>`GRS` は、ファイルの中身を、スキーマを空白を除いた 1 行の JSON にしたものとすること。 | FR-367 |
 | IMPS-1081 | 原稿が名指すファイル | プロンプトの原稿は、スキーマのファイルを日程の原本と一緒に AI へ渡すよう言うこと。<br>プロンプトの原稿は、スキーマのファイルの名を名指すこと。 | FR-068 |
 | IMPS-1082 | 土台の文書 | `GRS` は、土台の文書を、初期テンプレートと同じ版と同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。<br>`GRS` は、土台の文書を、初期テンプレートと同じ生成器で同じ回に起こすこと。 | FR-068 |

@@ -15,7 +15,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
@@ -57,9 +57,9 @@ const TEMPLATE = JSON.parse(
 ) as Record<string, any>
 
 // Why: a Monday-to-Friday calendar and nothing else, so every count below is the weekdays alone.
-const MON_TO_FRI_CALENDARS = (TEMPLATE['schedule']['calendars'] as Record<string, unknown>[]).map((one) => ({
+const MON_TO_FRI_CALENDARS = (TEMPLATE['scheduleData']['calendars'] as Record<string, unknown>[]).map((one) => ({
   ...one,
-  exceptions: [],
+  exceptions: undefined,
 }))
 
 // Why: January 2026 runs Mon 5, Tue 6, Wed 7, Thu 8, Fri 9, Sat 10, Sun 11, Mon 12.
@@ -67,29 +67,18 @@ const MON_TO_FRI_CALENDARS = (TEMPLATE['schedule']['calendars'] as Record<string
 const day = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T08:00:00`
 const dayEnd = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T17:00:00`
 
+const TASK_GROUP = '5c000000-0000-4000-8000-000000000667'
+
 const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid,
   name: `T${uid}`,
   start: day(5),
   finish: dayEnd(6),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
   ...part,
+  grs: { style: blankTaskStyle(part['milestone'] === true), taskGroupId: TASK_GROUP },
 })
 
 const finished = (from: number, to: number): Record<string, unknown> => ({
@@ -143,35 +132,25 @@ const CASES: readonly Case[] = [
   },
 ]
 
-const TASK_GROUP = '5c000000-0000-4000-8000-000000000667'
 
 const documentText = (tasks: readonly Record<string, unknown>[]): string =>
   JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: { ...TEMPLATE['schedule']['project'], uidHighWaterMark: 100, statusDate: null },
+    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    scheduleData: {
+      scheduleDataTimeZone: TEMPLATE['scheduleData']['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: { ...TEMPLATE['scheduleData']['project'], statusDate: undefined },
       calendars: MON_TO_FRI_CALENDARS,
       tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: TASK_GROUP, parentId: null, name: 'A', derivedFromTaskUid: null, order: 0, treeState: 'auto', color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: TASK_GROUP })),
-      taskVisuals: tasks.map((one) => blankTaskVisual(one['uid'] as number)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: TASK_GROUP, name: 'A', siblingIndex: 0, showMode: 'automatic' }],
     },
     documentSettings: TEMPLATE['documentSettings'],
     documentStamp: TEMPLATE['documentStamp'],
-    changeLog: [],
   })
 
 function readDocument(): Document {
-  const read = documentFromJson(documentText(CASES.map((one) => one.row)), TEMPLATE['schemaVersion'] as string)
+  const read = documentFromJson(documentText(CASES.map((one) => one.row)), TEMPLATE['schemaVersionUtc'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
@@ -180,7 +159,7 @@ describe(`FR-012 (MUST): ${FR_012_PLAN_BY_FR_011}`, () => {
   const document = readDocument()
   // Spec: IMPS-460, IMPS-461, IMPS-474, IMPS-485, IMPS-486
   it.each(CASES)('$name', ({ row, expected }) => {
-    const task = document.schedule.tasks.find((one) => one.uid === row['uid'])
+    const task = document.scheduleData.tasks?.find((one) => one.uid === row['uid'])
     expect(task?.percentComplete).toBe(expected)
   })
 })
@@ -343,10 +322,10 @@ const ROUNDING_CASES: readonly Case[] = [
 ]
 
 describe('FR-012 (MUST): the percent complete is round(actual / plan x 100), neither floor nor ceil (DFC-682)', () => {
-  const read = documentFromJson(documentText(ROUNDING_CASES.map((one) => one.row)), TEMPLATE['schemaVersion'] as string)
+  const read = documentFromJson(documentText(ROUNDING_CASES.map((one) => one.row)), TEMPLATE['schemaVersionUtc'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   // Spec: IMPS-473
   it.each(ROUNDING_CASES)('$name', ({ row, expected }) => {
-    expect(read.document.schedule.tasks.find((one) => one.uid === row['uid'])?.percentComplete).toBe(expected)
+    expect(read.document.scheduleData.tasks?.find((one) => one.uid === row['uid'])?.percentComplete).toBe(expected)
   })
 })

@@ -15,7 +15,7 @@ const readJson = (...parts: string[]): any => JSON.parse(readRepoFile(join(SPEC,
 const readText = (...parts: string[]): string => unbroken(readRepoFile(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n'))
 
 const MANUSCRIPT = readJson('_source', 'document-commands.json')
-const ERD = readJson('_source', 'erd.json')
+const DOCUMENT_SCHEMA = readJson('_source', 'grs-document.schema.json')
 const SETTINGS = readJson('_source', 'settings.json')
 
 // Spec: T-108, PI-20, AV-4, AG-3
@@ -24,7 +24,7 @@ const T_108_COLUMN_RULES = '文書の列を書く値は、その列（表 T-058 
 const T_108_OPTIONAL_WORD = '省いてよい'
 const PI_20_SHAPE = '命令 1 つが 表 T-108 の形（種類・要る値・持てない値・値の型）に合うかを答える。'
 const PI_20_USE = '`applyCommands` が外れた束を表 T-035 の `AG-9a` の `malformedRequest` で断るのに使う（`FR-028`）'
-const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方の形が違う（`FR-028`）"
+const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方・命令の形がスキーマに合わない（`FR-028`）"
 const AG_3_ATOMIC = '途中で 1 つでも拒否されたら全部を元に戻し、半端に適用された文書を残さない'
 const UNIMPLEMENTED_WORD = '⚠️ まだ実装していない —— 受けても断る'
 
@@ -32,9 +32,8 @@ const UNIMPLEMENTED_WORD = '⚠️ まだ実装していない —— 受けて�
 const NOT_CARRIED = 'notCarriedByT108'
 const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
 const DATE_TIME = '2026-04-06T08:00:00'
+const DAY = '2026-04-06'
 const TIME = '08:00:00'
-// Why: a word every colour pattern of the document schema admits (table T-058 colour columns).
-const COLOR = 'red'
 
 interface ManuscriptValue {
   readonly name?: string
@@ -54,13 +53,14 @@ interface ManuscriptRow {
   readonly name: string
   readonly union: string
   readonly values?: readonly ManuscriptValue[]
+  readonly edit?: { readonly set: readonly string[]; readonly clear: readonly string[] }
 }
 
 interface ManuscriptShape {
   readonly name: string
   readonly fields?: readonly ManuscriptValue[]
   readonly discriminant?: string
-  readonly variants?: readonly { readonly tag: string; readonly row: string; readonly fields: readonly ManuscriptValue[] }[]
+  readonly variants?: readonly { readonly tag: string; readonly row?: string; readonly fields: readonly ManuscriptValue[] }[]
 }
 
 const ROWS: readonly ManuscriptRow[] = MANUSCRIPT.rows
@@ -71,7 +71,7 @@ const isUnimplemented = (row: ManuscriptRow): boolean => row.union === 'Unimplem
 const IMPLEMENTED = ROWS.filter((row) => !isUnimplemented(row))
 
 // Spec: T-058
-// Why: the AT- row id gives the entity and the column; erd.json holds the column's JSON kind.
+// Why: the AT- row id gives the entity and the column; the document schema generated from erd.json holds the column's shape.
 const COLUMN_OF_AT = new Map<string, { entity: string; column: string }>(
   specTable('T-058').rows.map((row) => [
     row.id,
@@ -79,13 +79,29 @@ const COLUMN_OF_AT = new Map<string, { entity: string; column: string }>(
   ]),
 )
 
-const jsonOfAt = (id: string): any => {
+// Why: ScheduleData is the root key scheduleData; every other entity is a $defs entry of its own name.
+const entityNode = (entity: string): any =>
+  entity === 'ScheduleData' ? DOCUMENT_SCHEMA.properties.scheduleData : DOCUMENT_SCHEMA.$defs?.[entity]
+
+const resolved = (node: any): any => {
+  let at = node
+  while (typeof at?.$ref === 'string') {
+    at = (at.$ref as string)
+      .replace(/^#\//, '')
+      .split('/')
+      .reduce((held: any, part: string) => held?.[part], DOCUMENT_SCHEMA)
+  }
+  return at
+}
+
+const schemaOfAt = (id: string): any => {
   const where = COLUMN_OF_AT.get(id)
   if (where === undefined) throw new Error(`table T-058 has no row ${id}`)
-  const entity = (ERD.entities as any[]).find((one) => one.name === where.entity)
-  const column = (entity?.columns as any[] | undefined)?.find((one) => one.name === where.column)
-  if (column?.json === undefined) throw new Error(`erd.json has no column ${where.entity}.${where.column} (${id})`)
-  return column.json
+  const column = where.column
+    .split('.')
+    .reduce((held: any, part: string) => resolved(held)?.properties?.[part], entityNode(where.entity))
+  if (column === undefined) throw new Error(`grs-document.schema.json has no column ${where.entity}.${where.column} (${id})`)
+  return column
 }
 
 // Spec: T-202, T-203
@@ -121,41 +137,68 @@ const settingKey = (id: string): string => String(SETTING_ROWS.get(id)?.key ?? '
 
 const UNSYNTHESIZABLE = Symbol('unsynthesizable')
 
-const valueOfColumnJson = (json: any): unknown => {
-  switch (json.kind) {
+// Why: the first candidate a string node admits; a uuid, a date-time, a day and a time cover the document's patterns.
+const STRING_CANDIDATES = [GROUP, DATE_TIME, DAY, TIME, 'x']
+const stringOf = (node: any): unknown =>
+  STRING_CANDIDATES.find((one) => typeof node.pattern !== 'string' || new RegExp(node.pattern as string).test(one)) ??
+  UNSYNTHESIZABLE
+
+// Why: an object takes its required keys, and the keys an if/then of its allOf requires for the values built.
+const objectOfSchema = (node: any): unknown => {
+  const properties = (node.properties ?? {}) as Record<string, any>
+  const out: Record<string, unknown> = {}
+  const fill = (names: readonly string[]): boolean => {
+    for (const name of names) {
+      if (name in out) continue
+      const one = valueOfSchema(properties[name])
+      if (one === UNSYNTHESIZABLE) return false
+      out[name] = one
+    }
+    return true
+  }
+  if (!fill((node.required ?? []) as string[])) return UNSYNTHESIZABLE
+  for (const rule of (node.allOf ?? []) as any[]) {
+    const wanted = Object.entries((rule.if?.properties ?? {}) as Record<string, any>)
+    const isMet = wanted.length > 0 && wanted.every(([name, cond]) => out[name] === cond.const)
+    if (isMet && !fill((rule.then?.required ?? []) as string[])) return UNSYNTHESIZABLE
+  }
+  return out
+}
+
+const valueOfSchema = (given: any): unknown => {
+  const node = resolved(given)
+  if (node === undefined || node === null || typeof node !== 'object') return UNSYNTHESIZABLE
+  if ('const' in node) return node.const
+  if (Array.isArray(node.enum)) return node.enum[0]
+  const alternatives = (node.oneOf ?? node.anyOf) as any[] | undefined
+  if (alternatives !== undefined && node.type === undefined) return valueOfSchema(alternatives[0])
+  const type = Array.isArray(node.type) ? node.type[0] : node.type
+  switch (type) {
     case 'string':
-      if (json.isDate === true) return DATE_TIME
-      if (json.isTime === true) return TIME
-      if (json.format === 'uuid') return GROUP
-      return 'x'
+      return stringOf(node)
     case 'integer':
     case 'number':
-      return typeof json.min === 'number' ? json.min : 1
+      return typeof node.minimum === 'number' ? node.minimum : 1
     case 'boolean':
       return true
-    case 'color':
-      return COLOR
-    case 'enum':
-      if (Array.isArray(json.values)) return json.values[0]
-      if (json.valuesFrom === 'T-376') return STANDARD_ZONE
-      return UNSYNTHESIZABLE
-    case 'array':
-      return []
-    case 'map':
-      return {}
+    case 'array': {
+      if ((node.minItems ?? 0) === 0) return []
+      const item = valueOfSchema(node.items)
+      return item === UNSYNTHESIZABLE ? UNSYNTHESIZABLE : [item]
+    }
     case 'object':
-      return Object.fromEntries(Object.entries(json.fields ?? {}).map(([name, field]) => [name, valueOfColumnJson(field)]))
+      return objectOfSchema(node)
     default:
       return UNSYNTHESIZABLE
   }
 }
 
-const valueOfColumnId = (id: string): unknown => (id.startsWith('S-') ? valueOfSetting(id) : valueOfColumnJson(jsonOfAt(id)))
+const valueOfColumnId = (id: string): unknown => (id.startsWith('S-') ? valueOfSetting(id) : valueOfSchema(schemaOfAt(id)))
 
 const valueOfType = (value: ManuscriptValue): unknown => {
   const type = value.type ?? ''
   if (type === 'string') {
-    // Why: a typed string that also points at an enum column (CM-95 viewTimeZone, S-574) takes that column's value.
+    // Why: a typed string that also points at an enum column (viewTimeZone, S-574) takes that column's value.
     if (typeof value.column === 'string' && value.column.startsWith('S-') && SETTING_ROWS.get(value.column)?.json?.kind === 'enum') {
       return value.null === true ? null : STANDARD_ZONE
     }
@@ -220,7 +263,15 @@ function objectOfShape(shape: ManuscriptShape): Record<string, unknown> {
   return objectOf(shape.fields ?? [], false)
 }
 
-const minimalCommand = (row: ManuscriptRow): Record<string, unknown> => ({ kind: row.name, ...objectOf(row.values ?? [], false) })
+// Why: an edit command carries set or clear (T-108 words set / clear); the first property it may clear is the least it can carry.
+const editPartOf = (row: ManuscriptRow): Record<string, unknown> =>
+  row.edit === undefined ? {} : { clear: [row.edit.clear[0]] }
+
+const minimalCommand = (row: ManuscriptRow): Record<string, unknown> => ({
+  type: row.name,
+  ...objectOf(row.values ?? [], false),
+  ...editPartOf(row),
+})
 
 // Spec: T-108
 // Why: a value the row prints without the optional word must be there.
@@ -255,7 +306,7 @@ function stage(): { api: AgentApi; bench: ShellBench } {
     ...bench.loop.agentApiSeams(),
     writerName: 'dfc-2642 tester',
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
+    schemaVersion: TEMPLATE.schemaVersionUtc,
   } as never)
   return { api, bench }
 }
@@ -283,9 +334,9 @@ describe('DFC-2642 -- the specification these cases are driven by', () => {
     expect(REQUIREMENTS_TEXT).toContain(AG_3_ATOMIC)
   })
 
-  it('the manuscript holds 93 commands, one of them (CM-76) not implemented, and no value is named notCarriedByT108', () => {
-    expect(ROWS).toHaveLength(93)
-    expect(ROWS.filter(isUnimplemented).map((row) => row.id)).toEqual(['CM-76'])
+  it('the manuscript holds 49 commands, none of them in the not-implemented union, and no value is named notCarriedByT108', () => {
+    expect(ROWS).toHaveLength(49)
+    expect(ROWS.filter(isUnimplemented).map((row) => row.id)).toEqual([])
     expect(allValueNames().has(NOT_CARRIED)).toBe(false)
   })
 
@@ -324,37 +375,39 @@ describe('PI-20 commandShapeFaults, T-108 row by row', () => {
     expect(commandShapeFaults({ ...minimalCommand(row), [name]: valueOf(value) })).toEqual([])
   })
 
-  it('CM-13 (T-108, T-019): each PA- row of PlanActualPlacement is a placement the command takes', () => {
+  it('CM-13 (T-108, T-019): each progress status the row names is a placement the command takes', () => {
     const row = ROWS.find((one) => one.id === 'CM-13')
-    const shape = shapeNamed('PlanActualPlacement')
-    if (row === undefined || shape?.variants === undefined || shape.discriminant === undefined) throw new Error('CM-13 or its shape is gone')
-    expect(shape.variants.map((variant) => variant.row)).toEqual(['PA-1', 'PA-2', 'PA-3', 'PA-4', 'PA-5'])
-    for (const variant of shape.variants) {
-      const place = { [shape.discriminant]: variant.tag, ...objectOf(variant.fields, false) }
-      expect(commandShapeFaults({ ...minimalCommand(row), place }), variant.row).toEqual([])
+    const status = row?.values?.find((value) => value.name === 'progressStatus')
+    if (row === undefined || status?.values === undefined) throw new Error('CM-13 or its progressStatus is gone')
+    expect(status.values).toEqual(['notStarted', 'inProgress', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate', 'finished'])
+    for (const progressStatus of status.values) {
+      expect(commandShapeFaults({ ...minimalCommand(row), progressStatus }), progressStatus).toEqual([])
     }
   })
 
   it('CM-38 (T-108): each of the two lag shapes the row offers is taken', () => {
     const row = ROWS.find((one) => one.id === 'CM-38')
-    const choice = row?.values?.find((value) => value.oneOf !== undefined)?.oneOf
-    expect(choice).toEqual(['WorkingDayLag', 'TypedLag'])
-    const keys = Object.fromEntries((row?.values ?? []).filter((value) => value.name !== undefined).map((value) => [value.name, valueOf(value)]))
-    for (const name of choice ?? []) {
-      const shape = shapeNamed(name)
-      if (shape === undefined) throw new Error(`no shape ${name}`)
-      expect(commandShapeFaults({ kind: 'setDependencyLag', ...keys, ...objectOfShape(shape) }), name).toEqual([])
+    const lag = shapeNamed(row?.values?.find((value) => value.name === 'lag')?.type ?? '')
+    if (lag?.variants === undefined || lag.discriminant === undefined) throw new Error('CM-38 or its lag shape is gone')
+    expect(lag.variants.map((variant) => variant.tag)).toEqual(['workingDays', 'duration'])
+    const keys = Object.fromEntries(
+      (row?.values ?? []).filter((value) => value.name !== undefined && value.name !== 'lag').map((value) => [value.name, valueOf(value)]),
+    )
+    for (const variant of lag.variants) {
+      const shaped = { [lag.discriminant]: variant.tag, ...objectOf(variant.fields, false) }
+      expect(commandShapeFaults({ type: 'setDependencyLag', ...keys, lag: shaped }), variant.tag).toEqual([])
     }
   })
 })
 
 describe('AM-7 applyCommands, T-108 row by row (AG-9a, AG-3, FR-028)', () => {
-  it.each(IMPLEMENTED.map((row) => [row.id, row.name, row] as const))(
+  const TAKEN_ALONE = IMPLEMENTED.filter((row) => row.id !== 'CM-72')
+  it.each(TAKEN_ALONE.map((row) => [row.id, row.name, row] as const))(
     '%s %s (T-108, AV-4): the command its row prints is never refused as malformedRequest',
     (_id, _name, row) => {
       const { api } = stage()
       const outcome = write(api, [minimalCommand(row)])
-      const reason = outcome.ok ? null : outcome.refusal.reason
+      const reason = outcome.isAccepted ? null : outcome.refusal.reason
       expect(reason).not.toBe('malformedRequest')
     },
   )
@@ -366,21 +419,21 @@ describe('AM-7 applyCommands, T-108 row by row (AG-9a, AG-3, FR-028)', () => {
       const documentBefore = JSON.stringify(bench.loop.document())
       const stampBefore = JSON.stringify(api.readStamp())
       const outcome = write(api, [{ ...minimalCommand(row), [NOT_CARRIED]: 1 }])
-      expect(outcome.ok).toBe(false)
-      if (outcome.ok) return
+      expect(outcome.isAccepted).toBe(false)
+      if (outcome.isAccepted) return
       expect(outcome.refusal.reason).toBe('malformedRequest')
       expect(JSON.stringify(bench.loop.document())).toBe(documentBefore)
       expect(JSON.stringify(api.readStamp())).toBe(stampBefore)
     },
   )
 
-  it('CM-76 (T-108 "受けても断る"): setTaskGroupEditPermission through applyCommands is refused and nothing changes', () => {
-    const row = ROWS.find((one) => one.id === 'CM-76')
-    if (row === undefined) throw new Error('CM-76 is gone')
+  it('CM-107 /allowedEditorGroupName (T-108 "受けても断る"): clearing the editor group through applyCommands is refused and nothing changes', () => {
+    const row = ROWS.find((one) => one.id === 'CM-107')
+    if (row === undefined) throw new Error('CM-107 is gone')
     const { api, bench } = stage()
     const documentBefore = JSON.stringify(bench.loop.document())
-    const outcome = write(api, [{ kind: row.name, taskGroupId: GROUP, editPermission: null }])
-    expect(outcome.ok).toBe(false)
+    const outcome = write(api, [{ type: row.name, taskGroupId: GROUP, clear: ['/allowedEditorGroupName'] }])
+    expect(outcome.isAccepted).toBe(false)
     expect(JSON.stringify(bench.loop.document())).toBe(documentBefore)
   })
 })

@@ -19,7 +19,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -118,7 +118,7 @@ interface Fixture {
   readonly folded?: readonly string[]
   // Why: S-227 and S-228 are independent, so neither IC-8 nor IC-9 is ever spent
   // and both appear only among the armed entrances.
-  readonly planActual?: { readonly isPlanVisible: boolean; readonly isActualVisible: boolean }
+  readonly planActual?: { readonly isPlanBarVisible: boolean; readonly isActualBarVisible: boolean }
 }
 
 // Why: three deep, since T-051 counts the change in drawn task groups: folding
@@ -126,80 +126,59 @@ interface Fixture {
 function documentWith(part: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE) as any
   const folded = new Set(part.folded ?? [])
-  const task = (uid: number, start: string, finish: string, name: string): Task =>
+  const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task =>
     ({
       uid,
-      parentTaskUid: null,
-      wbsOrder: uid,
+      siblingIndex: uid,
       name,
       start,
       finish,
       milestone: false,
-      deadline: null,
-      notes: null,
-      calendarUid: null,
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
       percentComplete: 0,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-      carry: {},
-      carryElements: [],
+      grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task
   const row = (id: string, parentId: string | null, label: string, order: number) => ({
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: label,
-    derivedFromTaskUid: null,
-    order,
-    treeState: folded.has(id) ? 'collapsed' : 'auto',
-    editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: order,
+    ...(parentId !== null && folded.has(parentId) ? { showMode: 'hiddenUntilZoomIn' } : {}),
+    style: { color: { type: 'theme' } },
   })
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
-        task(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One'),
-        task(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two'),
-        task(3, '2026-06-01T00:00:00', '2026-06-12T00:00:00', 'Three'),
+        task(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One', ALPHA),
+        task(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two', BETA),
+        task(3, '2026-06-01T00:00:00', '2026-06-12T00:00:00', 'Three', GAMMA),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [
         row(ALPHA, null, 'Alpha', 0),
         row(BETA, ALPHA, 'Beta', 0),
         row(GAMMA, BETA, 'Gamma', 0),
       ],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: ALPHA },
-        { taskUid: 2, taskGroupId: BETA },
-        { taskUid: 3, taskGroupId: GAMMA },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      ...(part.planActual === undefined ? {} : part.planActual),
+      ...(part.planActual === undefined
+        ? {}
+        : {
+            scheduleCanvasElements: {
+              ...structuredClone(template.documentSettings.scheduleCanvasElements),
+              ...part.planActual,
+            },
+          }),
     },
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -341,8 +320,7 @@ interface Spent {
   readonly fixture: Fixture
   readonly onTaskGroup: string | null
   readonly because: string
-  // Why: primed by a press, not a fixture, since the level-zero fold (S-418) is a
-  // document setting reached here through the entrance that writes it.
+  // Why: primed by a press, not a fixture: the head's fold (T-328) is a document value its entrance writes.
   readonly primedBy?: readonly { readonly entry: string; readonly onTaskGroup: string | null }[]
 }
 
@@ -606,13 +584,13 @@ describe('FR-029 -- the telling belongs to an entrance that is spent, and to no 
       },
       {
         icon: 'IC-8',
-        fixture: { planActual: { isPlanVisible: true, isActualVisible: true } },
+        fixture: { planActual: { isPlanBarVisible: true, isActualBarVisible: true } },
         onTaskGroup: null,
         because: 'the plan is showing, so hiding it changes the picture',
       },
       {
         icon: 'IC-9',
-        fixture: { planActual: { isPlanVisible: false, isActualVisible: true } },
+        fixture: { planActual: { isPlanBarVisible: false, isActualBarVisible: true } },
         onTaskGroup: null,
         because:
           'the actual is showing, so hiding it changes the picture -- and the plan'

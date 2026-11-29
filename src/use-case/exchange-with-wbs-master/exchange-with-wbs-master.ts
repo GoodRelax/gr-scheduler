@@ -11,7 +11,7 @@ const WORK_COLUMN = 'Work'
 
 const UNUSABLE_DATE_RULES: ReadonlySet<string> = new Set(['IV-14'])
 
-const TASK_REFUSAL_PREFIX = '/schedule/tasks/'
+const TASK_REFUSAL_PREFIX = '/scheduleData/tasks/'
 
 /** @purity pure */
 function taskIndexOfRefusal(at: string): number | null {
@@ -46,5 +46,5 @@ export function taskUidsWithAnUnusableDate(
 // Spec: UC-010, EX-3
 /** @purity pure */
 export function holdsWorkValues(document: Document): boolean {
-  return document.schedule.tasks.some((task) => task.carry[WORK_COLUMN] !== undefined)
+  return (document.scheduleData.tasks ?? []).some((task) => task.grs.passthrough?.[WORK_COLUMN] !== undefined)
 }

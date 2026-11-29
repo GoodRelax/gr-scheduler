@@ -36,7 +36,7 @@ const OP_6_TELLS_NOTHING_WHEN_KNOWN =
   '形式の版がこの造りの知る最大の版を超えない文書では、捨てたことも既定値に戻したことも告げない'
 const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったら、そのアイコンの説明を出すこと（MUST）'
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
 
 /** @purity pure */
 function msOfRow(table: string, id: string): number {
@@ -170,22 +170,22 @@ describe('CR-572 item 3 -- an old file opens and the carried keys are dropped (O
 
 describe('CR-572 item 3 -- the delay in effect is S-124, not the 1000 the file carried (DFC-995)', () => {
   it(`EZ-2 「${EZ_2_WAIT}」: resting S-124 + 1 ms on an icon of the opened document shows its explanation`, () => {
-    const settings = opened().document.documentSettings
-    expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS + 1), opened().document.schedule).length).toBe(1)
+    const settings = opened().document.documentSettings ?? {}
+    expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS + 1), opened().document.scheduleData).length).toBe(1)
   })
 
   it('EZ-2: a settings object still carrying the stale 1000 does not delay the explanation either', () => {
     const stale = { ...opened().document.documentSettings, ...CARRIED_OVER } as unknown as DocumentSettings
-    expect(tooltipsFromScreenView(VIEW, stale, SESSION, restingOnTheIcon(S_124_MS + 1), opened().document.schedule).length).toBe(1)
+    expect(tooltipsFromScreenView(VIEW, stale, SESSION, restingOnTheIcon(S_124_MS + 1), opened().document.scheduleData).length).toBe(1)
   })
 
   it('control: resting less than S-124 shows nothing', () => {
-    const settings = opened().document.documentSettings
-    expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS - 1), opened().document.schedule)).toEqual([])
+    const settings = opened().document.documentSettings ?? {}
+    expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS - 1), opened().document.scheduleData)).toEqual([])
   })
 
   it('the drawn view carries S-124 and the constant basePlanHeight whatever the stored object carries', () => {
-    const clean = opened().document.documentSettings
+    const clean = opened().document.documentSettings ?? {}
     const stale = { ...clean, ...CARRIED_OVER } as unknown as DocumentSettings
     expect(drawnSettingsOf(stale).iconHintDelayMs).toBe(S_124_MS)
     expect(drawnSettingsOf(clean).iconHintDelayMs).toBe(S_124_MS)

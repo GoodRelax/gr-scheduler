@@ -59,7 +59,7 @@ function panelFor(heldId: string | null, landing: Landing): TaskGroupPanel {
     ...READINGS,
     taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
   } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
 const heldIdsOf = (panel: TaskGroupPanel): readonly string[] =>

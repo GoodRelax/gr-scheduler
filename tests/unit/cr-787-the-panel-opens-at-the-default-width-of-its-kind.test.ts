@@ -11,7 +11,7 @@ import type { Selection } from '../../src/entity/document-model/selection/select
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { SCREEN, taskGroupDocument, taskOf } from './cr-541-stage'
+import { SCREEN, TEMPLATE, taskGroupDocument, taskOf } from './cr-541-stage'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -117,22 +117,32 @@ const TASK_GROUPS = [
   { id: 'g6', parentId: null },
 ]
 const HIGHLIGHT = {
-  id: 'h1', start: '2026-04-02T08:00:00', finish: '2026-04-28T17:00:00', topTaskGroupId: 'g4', bottomTaskGroupId: 'g5',
-  strokeColor: null, cornerRadiusPx: null,
+  id: 'h1', firstDay: '2026-04-02', lastDay: '2026-04-28', firstTaskGroupId: 'g4', lastTaskGroupId: 'g5',
+  style: { fill: { color: { type: 'theme' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } },
 }
-const COMMENT = { id: 'c1', leaderShapeKind: null, text: 'a body', anchorDate: '2026-04-20', anchorTaskGroupId: 'g6', bodyOffsetPx: null }
-const LINK = { predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }
+const COMMENT = {
+  id: 'c1', text: 'a body',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-04-20T00:00:00', taskGroupId: 'g6', taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
+}
+const LINK = { predecessorUid: 1, type: 1 }
 
 function documentOf(): Record<string, any> {
-  const document = taskGroupDocument(TASK_GROUPS, { isProgressMarkerVisible: false }, {
-    taskGroupMembers: [1, 2, 3].map((uid) => ({ taskUid: uid, taskGroupId: `g${String(uid)}` })),
+  const document = taskGroupDocument(TASK_GROUPS, {
+    scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
+  }, {
     highlightBoxes: [HIGHLIGHT],
     commentBoxes: [COMMENT],
   })
-  document.schedule.tasks = [
-    taskOf(1, { start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' }),
-    taskOf(2, { start: '2026-04-20T08:00:00', finish: '2026-04-24T17:00:00', dependencies: [LINK] }),
-    taskOf(3, { start: '2026-04-06T08:00:00', finish: '2026-04-24T17:00:00' }),
+  document.scheduleData.tasks = [
+    taskOf(1, { start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00', grs: { taskGroupId: 'g1' } }),
+    taskOf(2, { start: '2026-04-20T08:00:00', finish: '2026-04-24T17:00:00', predecessorLinks: [LINK], grs: { taskGroupId: 'g2' } }),
+    taskOf(3, { start: '2026-04-06T08:00:00', finish: '2026-04-24T17:00:00', grs: { taskGroupId: 'g3' } }),
   ]
   return document
 }

@@ -34,7 +34,7 @@ const SAVED_AT = '2026-10-07T09:00:00'
 const ROSTER = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'mspdi-custom-fields.json'), 'utf8')) as {
   readonly frames: readonly { readonly name: string; readonly fieldId: number; readonly prefers: string; readonly alias: string }[]
 }
-const FADE_IN_FRAME = ROSTER.frames.find((one) => one.prefers === 'fadeInDays')
+const FADE_IN_FRAME = ROSTER.frames.find((one) => one.prefers === 'startSlopeCalendarDays')
 const TEXT1_FIELD = 188743731
 const FADE_TASK = 2
 const FADE_DAYS = 3
@@ -70,7 +70,7 @@ describe('the clauses are the specification words', () => {
 describe('EX-15: a document GRS made writes the pj12 namespace', () => {
   it(EX_15_GRS_MADE, () => {
     const document = templateDocument()
-    expect(document.schedule.project.sourceFormat, 'precondition: the template is not an MSPDI import').toBe('grs')
+    expect(document.scheduleData.sourceFormat, 'precondition: the template is not an MSPDI import').toBe('grs')
     expect(written(document).uri).toBe(PJ12_NAMESPACE)
   })
 })
@@ -80,9 +80,9 @@ describe('FR-021: a Task imported without Stop is written without Stop while its
 
   it(NO_STOP_UNTIL_EDITED, () => {
     const document = read(withTaskLeaves(pj12Fixture(), 2, actualWithoutStop))
-    const task = document.schedule.tasks.find((one) => one.uid === 2)
-    expect(task?.actualStart, 'precondition: the actual start was read').not.toBeNull()
-    expect(task?.stop, 'precondition: FR-021 places stop from ActualDuration').not.toBeNull()
+    const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === 2)
+    expect(task?.actualStart, 'precondition: the actual start was read').not.toBeUndefined()
+    expect(task?.stop, 'precondition: FR-021 places stop from ActualDuration').not.toBeUndefined()
     const out = taskIn(written(document), 2)
     expect(childrenNamed(out, 'Stop'), 'a Stop was added to a task whose actual nobody edited').toHaveLength(0)
     expect(textAt(out, 'ActualStart')).toBe(day(6))
@@ -92,7 +92,7 @@ describe('FR-021: a Task imported without Stop is written without Stop while its
 describe('EX-16: an imported fade value goes back to where it was read', () => {
   // Why: the fade value is put BEFORE the Text1 value, so moving it behind the carried ExtendedAttribute changes the order.
   const fixture = (): Spec => {
-    if (FADE_IN_FRAME === undefined) throw new Error('the roster names no fadeInDays frame')
+    if (FADE_IN_FRAME === undefined) throw new Error('the roster names no startSlopeCalendarDays frame')
     const definition = node('ExtendedAttribute', leaf('FieldID', FADE_IN_FRAME.fieldId), leaf('FieldName', 'Number1'), leaf('Alias', FADE_IN_FRAME.alias))
     const fade = node('ExtendedAttribute', leaf('FieldID', FADE_IN_FRAME.fieldId), leaf('Value', FADE_DAYS))
     const withFade = withTask(pj12Fixture(), FADE_TASK, (children) => {
@@ -112,16 +112,17 @@ describe('EX-16: an imported fade value goes back to where it was read', () => {
 
   it(EX_16_MARKER, () => {
     const document = read(fixture())
-    const task = document.schedule.tasks.find((one) => one.uid === FADE_TASK)
+    const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === FADE_TASK)
     // Why: the clause binds only a value EX-6 recognized; an unrecognized one is carried whole (DF-2), and then no marker is due.
-    const recognized = task?.fadeInDays === FADE_DAYS
-    const kept = (task?.carryElements ?? []).filter((one) => one.name === 'ExtendedAttribute')
+    const recognized = task?.grs.startSlopeCalendarDays === FADE_DAYS
+    const held = task?.grs.passthrough?.['ExtendedAttribute']
+    const kept = (held === undefined ? [] : Array.isArray(held) ? held : [held]) as readonly Readonly<Record<string, unknown>>[]
     if (recognized) {
-      const markers = kept.filter((one) => !('Value' in one.fields))
+      const markers = kept.filter((one) => !('Value' in one))
       expect(markers, 'the interpreted fade value left no marker without Value').toHaveLength(1)
-      expect(markers[0]?.fields['FieldID']).toBe(String(FADE_IN_FRAME?.fieldId))
+      expect(markers[0]?.['FieldID']).toBe(String(FADE_IN_FRAME?.fieldId))
     } else {
-      expect(kept.some((one) => one.fields['FieldID'] === String(FADE_IN_FRAME?.fieldId) && one.fields['Value'] === String(FADE_DAYS))).toBe(true)
+      expect(kept.some((one) => one['FieldID'] === String(FADE_IN_FRAME?.fieldId) && one['Value'] === String(FADE_DAYS))).toBe(true)
     }
   })
 })

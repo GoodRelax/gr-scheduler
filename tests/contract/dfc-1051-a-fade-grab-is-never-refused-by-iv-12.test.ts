@@ -39,8 +39,12 @@ const KEPT_END_DAYS = 4
 
 const documentWith = (fadeInDays: number, fadeOutDays: number): ReturnType<typeof benchDocument> => {
   const document = benchDocument({ isProgressMarkerVisible: true })
-  const faded = document.schedule.tasks.find((one) => one.uid === FADED_UID) as Task
-  Object.assign(faded, { start: april(6), finish: april(16), fadeInDays, fadeOutDays })
+  const faded = (document.scheduleData.tasks ?? []).find((one) => one.uid === FADED_UID) as Task
+  Object.assign(faded, {
+    start: april(6),
+    finish: april(16),
+    grs: { ...faded.grs, startSlopeCalendarDays: fadeInDays, finishSlopeCalendarDays: fadeOutDays },
+  })
   return document
 }
 
@@ -51,7 +55,7 @@ const handleAt = (one: Stage, grabArea: string): Point => {
 
 const fadesOf = (one: Stage): { fadeIn: number; fadeOut: number } => {
   const task = taskIn(one.loop, FADED_UID)
-  return { fadeIn: task.fadeInDays ?? 0, fadeOut: task.fadeOutDays ?? 0 }
+  return { fadeIn: task.grs?.startSlopeCalendarDays ?? 0, fadeOut: task.grs?.finishSlopeCalendarDays ?? 0 }
 }
 
 function selectedTask(document: ReturnType<typeof benchDocument>): Stage {

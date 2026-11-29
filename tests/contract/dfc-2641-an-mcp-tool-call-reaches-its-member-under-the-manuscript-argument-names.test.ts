@@ -16,7 +16,7 @@ const RELAY_DESIGN = unbroken(readRepoFile(join(SPEC, '_assets', 'design-mcp-rel
 // Spec: AG-12, T-107
 const INPUT_KEYS_ARE_ARGUMENTS = '1 つのオブジェクトとし、鍵はそのメンバの引数の名とする。'
 const ARGUMENTS_HELD_BY_T_107 = '引数の名・型・意味は 表 T-107 の引数の欄が持ち（`tbl-agent-api-members.md`）、道具の入力の形はその原稿から刷り、手で書かない。'
-const WAIT_KEY_ONLY = '⚠️ `watchChanges` だけは受け手の代わりに待つ長さ `waitMs` を受ける（`AG-12` の ⑤）'
+const WAIT_KEY_ONLY = '⚠️ `watchChanges` だけは受け手の代わりに待つ長さ `waitMilliseconds` を受ける（`AG-12` の ⑤）'
 const RELAY_ANSWERS_READ_SCHEMA = '⚠️ `readSchema`（`AM-30`）だけは取次が自分で答える（`AG-12` の ④）'
 
 interface ManuscriptKey {
@@ -61,8 +61,9 @@ describe('DFC-2641 -- the specification these cases are driven by', () => {
     expect(RELAY_DESIGN).toContain(RELAY_ANSWERS_READ_SCHEMA)
   })
 
-  it('the manuscript holds the 27 members of T-107, and AM-30 is readSchema', () => {
-    expect(MEMBERS).toHaveLength(27)
+  // Why: T-107 gained AM-35 closePropertiesPanel, so the manuscript holds 28 members; each is walked row by row below.
+  it('the manuscript holds the 28 members of T-107, and AM-30 is readSchema', () => {
+    expect(MEMBERS).toHaveLength(28)
     expect(MEMBERS.find((member) => member.id === 'AM-30')?.name).toBe(RELAY_ANSWERED)
   })
 })

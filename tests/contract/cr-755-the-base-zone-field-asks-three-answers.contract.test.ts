@@ -105,19 +105,20 @@ const DONT_CONVERT = { holder: 'baseTimeZoneDraft', column: 'keepLocalTime' } as
 const CANCEL = { holder: 'baseTimeZoneDraft', column: 'cancel' } as const
 const UNDO = keyOf('SK-6')
 
-// Why: the first task holds no start, so the first task WITH a start is the second, not the earliest (the third).
 const TASKS: readonly TaskSpec[] = [
-  { uid: 1, name: 'Unplanned', start: null, finish: null },
   { uid: 2, name: 'Kickoff', start: '2028-04-01T08:00:00', finish: '2028-04-01T17:00:00' },
   { uid: 3, name: 'Earlier', start: '2028-03-01T08:00:00', finish: '2028-03-01T17:00:00' },
 ]
 
-function benchOf(tasks: readonly TaskSpec[], data = 'UTC-08:00', view: string | null = null): Document {
+const SAME_AS_DATA = { type: 'sameAsScheduleData' } as const
+const fixedView = (utcOffset: string): { readonly type: 'fixed'; readonly utcOffset: string } => ({ type: 'fixed', utcOffset })
+
+function benchOf(tasks: readonly TaskSpec[], data = '-08:00', view: string | null = null): Document {
   const built = documentOf({ tasks })
   return {
     ...built,
-    schedule: { ...built.schedule, project: { ...built.schedule.project, scheduleDataTimeZone: data } },
-    documentSettings: { ...built.documentSettings, viewTimeZone: view },
+    scheduleData: { ...built.scheduleData, scheduleDataTimeZone: { utcOffset: data } },
+    documentSettings: { ...built.documentSettings, viewTimeZone: view === null ? SAME_AS_DATA : fixedView(view) },
   } as unknown as Document
 }
 
@@ -137,9 +138,9 @@ const chooserOf = (field: PropertyField): PropertyControl => {
 const linesUnder = (field: PropertyField): readonly string[] =>
   field.controls.filter((one) => one.kind !== 'choice').flatMap((one) => (one.press ?? one.words ?? '').split('\n'))
 
-const zonesOf = (built: ShiftStage): readonly [string, string | null] => {
+const zonesOf = (built: ShiftStage): readonly [string, unknown] => {
   const document = built.loop.document()
-  return [document.schedule.project.scheduleDataTimeZone, document.documentSettings.viewTimeZone]
+  return [document.scheduleData.scheduleDataTimeZone.utcOffset, document.documentSettings?.viewTimeZone]
 }
 
 async function chosen(document: Document, key: string, language: DisplayLanguage = 'ja'): Promise<ShiftStage> {
@@ -179,7 +180,7 @@ describe(`FO-14 -- ${FR_156_FIELD}`, () => {
 
   it('the chooser shows the shown base: the schedule data zone while S-574 is empty, else S-574', async () => {
     expect(chooserOf(fieldOf(await shiftStage(benchOf(TASKS)), BASE_ROW)).text).toBe('UTC-08:00')
-    expect(chooserOf(fieldOf(await shiftStage(benchOf(TASKS, 'UTC-08:00', 'UTC+05:30')), BASE_ROW)).text).toBe('UTC+05:30')
+    expect(chooserOf(fieldOf(await shiftStage(benchOf(TASKS, '-08:00', '+05:30')), BASE_ROW)).text).toBe('UTC+05:30')
   })
 })
 
@@ -188,7 +189,7 @@ describe(`FO-14 -- ${FR_156_ASK_ONLY_OTHER}`, () => {
   it('choosing the shown base again asks nothing and writes nothing', async () => {
     const built = await chosen(benchOf(TASKS), 'UTC-08:00')
     expect(fieldOf(built, BASE_ROW).controls).toHaveLength(1)
-    expect(zonesOf(built)).toEqual(['UTC-08:00', null])
+    expect(zonesOf(built)).toEqual(['-08:00', SAME_AS_DATA])
   })
 
   it(`ja: choosing UTC+09:00 shows the question line, the three answers one per line, and ${FR_156_BEFORE_AFTER}`, async () => {
@@ -233,12 +234,12 @@ describe(`FO-14 -- ${FR_156_ASK_ONLY_OTHER}`, () => {
   })
 
   it(`${FR_156_NO_START} -- no task with a start: the question and the three answers only`, async () => {
-    const field = fieldOf(await chosen(benchOf([{ uid: 1, start: null, finish: null }]), 'UTC+09:00'), BASE_ROW)
+    const field = fieldOf(await chosen(benchOf([]), 'UTC+09:00'), BASE_ROW)
     expect(linesUnder(field)).toEqual(['スケジュールデータの時刻:', '換算して適用する', '換算しない', 'キャンセル'])
   })
 
   it('a view base set (S-574 = UTC+05:30): the before lines read IST, the after lines the chosen zone', async () => {
-    const field = fieldOf(await chosen(benchOf(TASKS, 'UTC-08:00', 'UTC+05:30'), 'UTC+09:00'), BASE_ROW)
+    const field = fieldOf(await chosen(benchOf(TASKS, '-08:00', '+05:30'), 'UTC+09:00'), BASE_ROW)
     expect(linesUnder(field)).toEqual([
       'スケジュールデータの時刻:',
       '換算して適用する',
@@ -257,15 +258,15 @@ describe(`FO-14 -- ${FR_156_ASK_ONLY_OTHER}`, () => {
     expect(linesUnder(fieldOf(built, BASE_ROW))).toContain('変更後: 4/1 21:30 IST')
     await built.commitField(BASE_ROW, CHOSEN, 'UTC-08:00')
     expect(fieldOf(built, BASE_ROW).controls).toHaveLength(1)
-    expect(zonesOf(built)).toEqual(['UTC-08:00', null])
+    expect(zonesOf(built)).toEqual(['-08:00', SAME_AS_DATA])
   })
 })
 
-// Spec: FR-156, CM-94, CM-95, UN-13
+// Spec: FR-156, CM-94, CM-111, UN-13
 describe(`FO-14 -- ${FR_156_ONLY_ON_ANSWER} / ${FR_156_ONE_UNDO}`, () => {
   it('choosing another zone writes nothing until an answer is pressed', async () => {
     const built = await chosen(benchOf(TASKS), 'UTC+09:00')
-    expect(zonesOf(built)).toEqual(['UTC-08:00', null])
+    expect(zonesOf(built)).toEqual(['-08:00', SAME_AS_DATA])
   })
 
   // Spec: IMPS-744
@@ -273,44 +274,44 @@ describe(`FO-14 -- ${FR_156_ONLY_ON_ANSWER} / ${FR_156_ONE_UNDO}`, () => {
     const built = await chosen(benchOf(TASKS), 'UTC+09:00')
     await built.commitField(BASE_ROW, APPLY, '')
     expect(built.lastView().confirmation).toBeNull()
-    expect(zonesOf(built)).toEqual(['UTC-08:00', 'UTC+09:00'])
+    expect(zonesOf(built)).toEqual(['-08:00', fixedView('+09:00')])
     const field = fieldOf(built, BASE_ROW)
     expect(field.controls).toHaveLength(1)
     expect(chooserOf(field).text).toBe('UTC+09:00')
     await built.press(UNDO)
-    expect(zonesOf(built)).toEqual(['UTC-08:00', null])
+    expect(zonesOf(built)).toEqual(['-08:00', SAME_AS_DATA])
   })
 
   it(`Don't Convert: AT-157 becomes the chosen zone and S-574 null in one write; the field shows it; one undo takes both back`, async () => {
-    const built = await chosen(benchOf(TASKS, 'UTC-08:00', 'UTC+05:30'), 'UTC+09:00')
+    const built = await chosen(benchOf(TASKS, '-08:00', '+05:30'), 'UTC+09:00')
     await built.commitField(BASE_ROW, DONT_CONVERT, '')
     expect(built.lastView().confirmation).toBeNull()
-    expect(zonesOf(built)).toEqual(['UTC+09:00', null])
+    expect(zonesOf(built)).toEqual(['+09:00', SAME_AS_DATA])
     expect(chooserOf(fieldOf(built, BASE_ROW)).text).toBe('UTC+09:00')
     await built.press(UNDO)
-    expect(zonesOf(built)).toEqual(['UTC-08:00', 'UTC+05:30'])
+    expect(zonesOf(built)).toEqual(['-08:00', fixedView('+05:30')])
   })
 
   it("Don't Convert keeps the stored numbers: the task start text is the same, read in the new zone", async () => {
     const built = await chosen(benchOf(TASKS), 'UTC+09:00')
-    const before = built.loop.document().schedule.tasks.map((one) => one.start)
+    const before = built.loop.document().scheduleData.tasks?.map((one) => one.start)
     await built.commitField(BASE_ROW, DONT_CONVERT, '')
-    expect(built.loop.document().schedule.tasks.map((one) => one.start)).toEqual(before)
+    expect(built.loop.document().scheduleData.tasks?.map((one) => one.start)).toEqual(before)
   })
 
   it(`Cancel: ${FR_156_CANCEL} -- nothing written, the answers go, the field shows the base again`, async () => {
     const built = await chosen(benchOf(TASKS), 'UTC+09:00')
     await built.commitField(BASE_ROW, CANCEL, '')
-    expect(zonesOf(built)).toEqual(['UTC-08:00', null])
+    expect(zonesOf(built)).toEqual(['-08:00', SAME_AS_DATA])
     const field = fieldOf(built, BASE_ROW)
     expect(field.controls).toHaveLength(1)
     expect(chooserOf(field).text).toBe('UTC-08:00')
   })
 })
 
-// Spec: FR-156, CM-94, CM-95, UN-13
+// Spec: FR-156, CM-94, CM-111, UN-13
 describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
-  const bench = benchOf(TASKS, 'UTC-08:00', 'UTC+05:30')
+  const bench = benchOf(TASKS, '-08:00', '+05:30')
 
   it("baseTimeZonesAfterChange: Convert and Apply moves S-574 only; Don't Convert moves AT-157 and empties S-574", () => {
     const held = { scheduleDataTimeZone: 'UTC-08:00', viewTimeZone: 'UTC+05:30' }
@@ -319,15 +320,15 @@ describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
   })
 
   it.each([
-    ['keepGlobalTime', ['UTC-08:00', 'UTC+09:00']],
-    ['keepLocalTime', ['UTC+09:00', null]],
+    ['keepGlobalTime', ['-08:00', fixedView('+09:00')]],
+    ['keepLocalTime', ['+09:00', SAME_AS_DATA]],
   ] as const)('%s: the commands write in one step, and one undo restores both zones', (way, after) => {
     const commands = baseChangeCommandsOf({ chosenRegion: 'UTC+09:00', chosenWay: way }, bench) as readonly DocumentCommand[]
     const once = written(heldOf(bench), commands)
-    expect([once.document.schedule.project.scheduleDataTimeZone, once.document.documentSettings.viewTimeZone]).toEqual(after)
+    expect([once.document.scheduleData.scheduleDataTimeZone.utcOffset, once.document.documentSettings?.viewTimeZone]).toEqual(after)
     expect(once.history.done).toHaveLength(1)
     const back = undone(once)
-    expect([back.document.schedule.project.scheduleDataTimeZone, back.document.documentSettings.viewTimeZone]).toEqual(['UTC-08:00', 'UTC+05:30'])
+    expect([back.document.scheduleData.scheduleDataTimeZone.utcOffset, back.document.documentSettings?.viewTimeZone]).toEqual(['-08:00', fixedView('+05:30')])
   })
 
   it('baseChangeCommandOf returns a list (one write), and a daylight key as the schedule data zone is refused by the edit', () => {
@@ -373,6 +374,6 @@ describe(`FO-15 -- ${FR_156_DISPLAY_ROWS}`, () => {
     const index = chooser.choiceLines?.findIndex((lines) => lines[0] === pdt[0] && lines[1] === pdt[1]) ?? -1
     expect(index).toBeGreaterThan(0)
     await built.commitField('K-145:1', chooser.key, chooser.choiceValues?.[index] ?? '')
-    expect(built.loop.document().documentSettings.displayTimeZones).toEqual(['UTC-07:00 DST'])
+    expect(built.loop.document().documentSettings?.additionalTimeZones).toEqual([{ utcOffset: '-07:00', zoneNameType: 'daylight' }])
   })
 })

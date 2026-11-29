@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Calendar, WeekDay } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Calendar, type WeekDay } from '../../src/entity/document-model/schedule/schedule'
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import type {
   ChangeStep,
@@ -12,7 +12,8 @@ import type {
   WriteMoment,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
-import { editCalendar } from '../../src/use-case/edit-document/edit-calendar'
+import { editCalendar, type CalendarCommand } from '../../src/use-case/edit-document/edit-calendar'
+import { calendarDraftOf } from '../../src/use-case/advance-screen-session/calendar-draft'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
@@ -21,92 +22,57 @@ const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 const DAY_TYPES = [1, 2, 3, 4, 5, 6, 7] as const
 
 // Why: S-106's five weekdays in AT-73's coding, whose first code is Sunday, so Monday..Friday are 2..6.
-const S_106_WORKING: readonly number[] = [2, 3, 4, 5, 6]
+const S_106_WORKING: readonly WeekDay['dayType'][] = [2, 3, 4, 5, 6]
 
 // Trap: an absent dayWorking reads as not set, which is a different row of the table from false.
-const weekDaysOf = (working: readonly number[]): readonly WeekDay[] =>
-  DAY_TYPES.map((dayType, ordinal) => ({
-    ordinal,
+const weekDaysOf = (working: readonly WeekDay['dayType'][]): readonly WeekDay[] =>
+  DAY_TYPES.map((dayType) => ({
     dayType,
     dayWorking: working.includes(dayType),
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
   }))
 
 const calendarOf = (part: Partial<Calendar> = {}): Calendar => ({
   uid: 1,
   name: 'Standard',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
   weekDays: weekDaysOf(S_106_WORKING),
-  exceptions: [],
   ...part,
 })
 
-// Trap: weekStartDay and calendarUid are spelled on every fixture; AT-17 and AT-18 are nullable, and
-// leaving one undefined reads as set.
+const presentOf = (part: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(part).filter(([, value]) => value !== null))
+
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
-    schemaVersion: '1',
-    schedule: {
-      project: {
+    schemaVersionUtc: '2026-11-29T06:07:34Z',
+    scheduleData: {
+      scheduleDataTimeZone: { utcOffset: '+00:00' },
+      sourceFormat: 'grs',
+      project: presentOf({
         title: 'A',
-        statusDate: null,
-        startDate: null,
-        themeHue: 214,
-        minutesPerDay: null,
         weekStartDay: 1, // Why: S-108's Monday in AT-17's coding, whose first code is Sunday.
-        calendarUid: null,
-        defaultStartTime: null,
-        defaultFinishTime: null,
-        carry: {},
-        carryElements: [],
         ...((part.project as Record<string, unknown>) ?? {}),
-      },
+      }),
       calendars: (part.calendars as readonly Calendar[]) ?? [calendarOf()],
-      tasks: (part.tasks as readonly unknown[]) ?? [],
-      resources: (part.resources as readonly unknown[]) ?? [],
-      assignments: [],
-      taskGroups: [],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      ...(part.tasks === undefined ? {} : { tasks: part.tasks }),
+      ...(part.resources === undefined ? {} : { resources: part.resources }),
     },
     // Trap: every presentation key is carried though this aggregate reads none: planDocumentChange clamps
     // settings, and one missing key turns a comparison into NaN.
     documentSettings: {
-      stackDirection: 'up',
-      planActualDisplay: 'both',
-      guideCursorMode: 'none',
-      dualCursor: null,
-      fontSizeStep: 'M',
-      fontSizeStepSizes: { S: 12, M: 14, L: 16 },
-      rulerFontSizePx: 14,
-      rulerHeightPx: 48,
-      canvasPadding: 10,
+      taskPlacementDirection: 'bottomToTop',
+      scheduleCanvasElements: { isPlanBarVisible: true, isActualBarVisible: true, isDependencyLineVisible: true },
+      fontSizePreset: 'medium',
       taskGroupPanelWidthPx: 170,
-      propertyPanelWidth: 280,
-      pinnedTaskGroupIds: [],
-      pinnedTaskGroupMax: 5,
-      zoomX: 1,
-      zoomY: 1,
-      scrollDate: null,
-      scrollTaskGroupId: null,
-      isDependencyVisible: true,
+      dayWidthPx: 3.75,
+      verticalZoom: { ratio: 1 },
+      scrollPosition: { type: 'automatic' },
     },
     documentStamp: {
-      scheduleUpdatedAt: '2026-08-17T00:00:00Z',
-      lastEditedBy: 'user',
-      settingsUpdatedAt: '2026-08-17T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
+      documentUpdatedAt: '2026-08-17T00:00:00Z',
+      lastEditedBy: { type: 'user' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
@@ -115,42 +81,25 @@ const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
 const workingOf = (document: Document, uid: number): readonly number[] =>
-  document.schedule.calendars
+  (document.scheduleData.calendars ?? [])
     .filter((one) => one.uid === uid)
-    .flatMap((one) => one.weekDays)
+    .flatMap((one) => one.weekDays ?? [])
     .filter((weekDay) => weekDay.dayWorking === true)
     .map((weekDay) => weekDay.dayType as number)
 
 const calendarWithUid = (document: Document, uid: number): Calendar =>
-  document.schedule.calendars.find((one) => one.uid === uid) as Calendar
+  (document.scheduleData.calendars ?? []).find((one) => one.uid === uid) as Calendar
 
 const taskOf = (part: Record<string, unknown>): unknown => ({
   uid: 0,
-  parentTaskUid: null,
-  wbsOrder: 0,
+  siblingIndex: 0,
   name: 'a task',
-  start: null,
-  finish: null,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  grs: { style: blankTaskStyle(false), taskGroupId: '00000000-0000-4000-8000-000000000001' },
   ...part,
 })
 
 const percentOf = (document: Document, uid: number): number | null =>
-  document.schedule.tasks.find((one) => one.uid === uid)?.percentComplete ?? null
+  (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.percentComplete ?? null
 
 // Spec: UF-16, CM-39, AG-9a, FR-088, FR-054, S-106, S-108, IV-17, AT-17, AT-73, UN-13
 // Why: the exception-day half of FR-088 is not tested: CalendarCommand has no field for it, and no rule
@@ -160,29 +109,29 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     // Why: what this unit owes the one-write MUST is one new Document carrying both halves, never one.
     const document = documentOf()
     const result = editCalendar(document, {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [2, 3, 4, 5, 6, 7],
       weekStartDay: 0,
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(workingOf(result.document, 1)).toEqual([2, 3, 4, 5, 6, 7])
-    expect(result.document.schedule.project.weekStartDay).toBe(0)
+    expect(result.document.scheduleData.project?.weekStartDay).toBe(0)
     // Why: the document handed in is not the one that moved, so no intermediate state can be read.
     expect(workingOf(document, 1)).toEqual(S_106_WORKING)
-    expect(document.schedule.project.weekStartDay).toBe(1)
+    expect(document.scheduleData.project?.weekStartDay).toBe(1)
   })
 
   it('S-106 is a set of weekdays, and the ones the command omits stop working', () => {
     const saturdayToo = documentOf({ calendars: [calendarOf({ weekDays: weekDaysOf([1, 7]) })] })
     const result = editCalendar(saturdayToo, {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: S_106_WORKING,
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     const byDayType = new Map(
-      calendarWithUid(result.document, 1).weekDays.map((weekDay) => [
+      (calendarWithUid(result.document, 1).weekDays ?? []).map((weekDay) => [
         weekDay.dayType,
         weekDay.dayWorking,
       ]),
@@ -196,7 +145,7 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     // Why: an imported calendar can arrive with no WeekDay row; an edit that quietly did nothing would
     // leave IV-17 broken while reporting success.
     const bare = documentOf({ calendars: [calendarOf({ weekDays: [] })] })
-    const result = editCalendar(bare, { kind: 'setCalendar', workingDayTypes: [2, 3] })
+    const result = editCalendar(bare, { type: 'replaceCalendarRules', workingDayTypes: [2, 3] })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect([...workingOf(result.document, 1)].sort()).toEqual([2, 3])
@@ -206,46 +155,46 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     // Why: FR-088 folds the parts into one command so a combined edit commits once, not so every edit
     // carries every part.
     const document = documentOf()
-    const weekStartOnly = editCalendar(document, { kind: 'setCalendar', weekStartDay: 4 })
+    const weekStartOnly = editCalendar(document, { type: 'replaceCalendarRules', weekStartDay: 4 })
     expect(weekStartOnly.ok).toBe(true)
     if (weekStartOnly.ok) {
-      expect(weekStartOnly.document.schedule.project.weekStartDay).toBe(4)
+      expect(weekStartOnly.document.scheduleData.project?.weekStartDay).toBe(4)
       expect(workingOf(weekStartOnly.document, 1)).toEqual(S_106_WORKING)
     }
-    const daysOnly = editCalendar(document, { kind: 'setCalendar', workingDayTypes: [3] })
+    const daysOnly = editCalendar(document, { type: 'replaceCalendarRules', workingDayTypes: [3] })
     expect(daysOnly.ok).toBe(true)
     if (daysOnly.ok) {
       expect(workingOf(daysOnly.document, 1)).toEqual([3])
-      expect(daysOnly.document.schedule.project.weekStartDay).toBe(1)
+      expect(daysOnly.document.scheduleData.project?.weekStartDay).toBe(1)
     }
   })
 
-  it('AT-17 admits null for the week start, which S-108 answers where the ruler is drawn', () => {
-    // Why: AT-17 is nullable and T-209 covers an imported empty value, so an empty week start is a state;
-    // FR-054 has the ruler read S-108 then, so it is not filled in here.
-    const result = editCalendar(documentOf(), { kind: 'setCalendar', weekStartDay: null })
+  it('AT-17 admits an absent week start, which S-108 answers where the week is read', () => {
+    const result = editCalendar(documentOf({ project: { weekStartDay: null } }), { type: 'replaceCalendarRules', workingDayTypes: [3] })
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(result.document.schedule.project.weekStartDay).toBeNull()
+    expect(result.document.scheduleData.project?.weekStartDay).toBeUndefined()
+    expect(calendarDraftOf(result.document.scheduleData).weekStartDay).toBe(1)
   })
 
   it('FR-088 keeps the two weekday codings apart -- AT-17 is 0..6, AT-73 is 1..7', () => {
     // Why: 0 is a week start and never a dayType, 7 a dayType and never a week start, so a unit that
     // converted or cross-validated the codings cannot answer all four as the two rows do.
-    expect(editCalendar(documentOf(), { kind: 'setCalendar', weekStartDay: 0 }).ok).toBe(true)
-    expect(editCalendar(documentOf(), { kind: 'setCalendar', weekStartDay: 7 }).ok).toBe(false)
+    expect(editCalendar(documentOf(), { type: 'replaceCalendarRules', weekStartDay: 0 }).ok).toBe(true)
+    // Why: the out-of-range codes are cast past the generated CalendarCommand type, since the case is the refusal.
+    expect(editCalendar(documentOf(), { type: 'replaceCalendarRules', weekStartDay: 7 } as unknown as CalendarCommand).ok).toBe(false)
     expect(
-      editCalendar(documentOf(), { kind: 'setCalendar', workingDayTypes: [7] }).ok,
+      editCalendar(documentOf(), { type: 'replaceCalendarRules', workingDayTypes: [7] }).ok,
     ).toBe(true)
     expect(
-      editCalendar(documentOf(), { kind: 'setCalendar', workingDayTypes: [0, 2] }).ok,
+      editCalendar(documentOf(), { type: 'replaceCalendarRules', workingDayTypes: [0, 2] } as unknown as CalendarCommand).ok,
     ).toBe(false)
   })
 
   // Spec: IMPS-723, FR-300
   it('FR-088 refuses a calendar that works no weekday at all, and resets nothing', () => {
     const document = documentOf()
-    const result = editCalendar(document, { kind: 'setCalendar', workingDayTypes: [] })
+    const result = editCalendar(document, { type: 'replaceCalendarRules', workingDayTypes: [] })
     expect(result.ok).toBe(false)
     if (!result.ok) {
       expect(result.refusals[0]!.rule).toBe('FR-088')
@@ -258,24 +207,24 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     // Why: the two halves are one command, the same all-or-nothing FR-088 hands to WS-3.
     const document = documentOf()
     const result = editCalendar(document, {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [],
       weekStartDay: 5,
     })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.refusals[0]!.rule).toBe('FR-088')
-    expect(document.schedule.project.weekStartDay).toBe(1)
+    expect(document.scheduleData.project?.weekStartDay).toBe(1)
   })
 
   it('FR-054 edits the calendar `Project.calendarUid` names, and no other', () => {
     const document = documentOf({
       project: { weekStartDay: 1, calendarUid: 7 },
       calendars: [
-        calendarOf({ uid: 4, ordinal: 0, weekDays: weekDaysOf(S_106_WORKING) }),
-        calendarOf({ uid: 7, ordinal: 1, weekDays: weekDaysOf(S_106_WORKING) }),
+        calendarOf({ uid: 4, weekDays: weekDaysOf(S_106_WORKING) }),
+        calendarOf({ uid: 7, weekDays: weekDaysOf(S_106_WORKING) }),
       ],
     })
-    const result = editCalendar(document, { kind: 'setCalendar', workingDayTypes: [1, 7] })
+    const result = editCalendar(document, { type: 'replaceCalendarRules', workingDayTypes: [1, 7] })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(workingOf(result.document, 7)).toEqual([1, 7])
@@ -287,13 +236,13 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     // Why: the decoy is a non-base calendar with the smallest ordinal of all; it wins only if
     // isBaseCalendar is skipped.
     const calendars = [
-      calendarOf({ uid: 1, ordinal: 0, isBaseCalendar: false }),
-      calendarOf({ uid: 2, ordinal: 5, isBaseCalendar: true }),
-      calendarOf({ uid: 3, ordinal: 2, isBaseCalendar: true }),
+      calendarOf({ uid: 1, isBaseCalendar: false }),
+      calendarOf({ uid: 3, isBaseCalendar: true }),
+      calendarOf({ uid: 2, isBaseCalendar: true }),
     ]
     for (const calendarUid of [null, 999]) {
       const document = documentOf({ project: { weekStartDay: 1, calendarUid }, calendars })
-      const result = editCalendar(document, { kind: 'setCalendar', workingDayTypes: [1] })
+      const result = editCalendar(document, { type: 'replaceCalendarRules', workingDayTypes: [1] })
       expect(result.ok).toBe(true)
       if (!result.ok) return
       expect(workingOf(result.document, 3)).toEqual([1])
@@ -309,13 +258,13 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     const document = documentOf({
       project: { weekStartDay: 1, calendarUid: null },
       calendars: [
-        calendarOf({ uid: 8, ordinal: 0, isBaseCalendar: false }),
-        calendarOf({ uid: 9, ordinal: 5, isBaseCalendar: true }),
+        calendarOf({ uid: 8, isBaseCalendar: false }),
+        calendarOf({ uid: 9, isBaseCalendar: true }),
       ],
-      tasks: [{ uid: 1, name: 'T', calendarUid: 8, start: null, finish: null }],
+      tasks: [taskOf({ uid: 1, name: 'T', calendarUid: 8 })],
       resources: [{ uid: 1, name: 'R', calendarUid: 8 }],
     })
-    const result = editCalendar(document, { kind: 'setCalendar', workingDayTypes: [2] })
+    const result = editCalendar(document, { type: 'replaceCalendarRules', workingDayTypes: [2] })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(workingOf(result.document, 9)).toEqual([2])
@@ -327,19 +276,16 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     // including the recurring ones FR-054 does not expand and the carry columns (AT-83).
     const exceptions = [
       {
-        ordinal: 0,
         name: 'shutdown',
         fromDate: '2026-08-13T00:00:00',
         toDate: '2026-08-15T00:00:00',
         dayWorking: false,
-        recurrenceKind: 1,
-        workingTimes: [],
-        carry: { EnteredByOccurrences: '0' },
-        carryElements: [],
+        type: 1 as const,
+        grs: { passthrough: { EnteredByOccurrences: '0' } },
       },
     ]
     const document = documentOf({ calendars: [calendarOf({ exceptions })] })
-    const result = editCalendar(document, { kind: 'setCalendar', workingDayTypes: [2, 3] })
+    const result = editCalendar(document, { type: 'replaceCalendarRules', workingDayTypes: [2, 3] })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(calendarWithUid(result.document, 1).exceptions).toEqual(exceptions)
@@ -350,12 +296,13 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     // data group, for which WS-5 of T-067 moves documentStamp.scheduleUpdatedAt.
     const document = documentOf()
     const command: DocumentCommand = {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [2, 3, 4, 5, 6, 7],
       weekStartDay: 0,
     }
     const plan = planDocumentChange({
       defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       document,
       expectedStamp: document.documentStamp,
       commands: [command],
@@ -371,7 +318,7 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     expect(plan.history.done).toHaveLength(1)
     expect(plan.hasUpdatedSchedule).toBe(true)
     expect(workingOf(plan.document, 1)).toEqual([2, 3, 4, 5, 6, 7])
-    expect(plan.document.schedule.project.weekStartDay).toBe(0)
+    expect(plan.document.scheduleData.project?.weekStartDay).toBe(0)
   })
 })
 
@@ -384,7 +331,7 @@ const WORKED_LAST_DAY = '2026-09-09T17:00:00'
 
 const PERCENT_UNDER_MON_TO_FRI = 50
 // Why: AT-73's first code is Sunday, so Saturday is 7.
-const SATURDAY = 7
+const SATURDAY = 7 as const
 const PERCENT_WITH_SATURDAY = 43
 
 const documentWithAPricedTask = (): Document =>
@@ -415,7 +362,7 @@ describe('FR-012 -- 暦を編集したときの完了率の数え直し (DFC-353
     )
 
     const result = editCalendar(document, {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [...S_106_WORKING, SATURDAY],
     })
     expect(result.ok).toBe(true)
@@ -428,7 +375,7 @@ describe('FR-012 -- 暦を編集したときの完了率の数え直し (DFC-353
     )
     expect(percentOf(result.document, 10)).toBe(PERCENT_WITH_SATURDAY)
     // Why: the dates are asserted unmoved, because the figure must go stale without any edit to the task.
-    const moved = result.document.schedule.tasks.find((one) => one.uid === 10)
+    const moved = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === 10)
     expect(moved?.start).toBe(PLAN_START)
     expect(moved?.finish).toBe(PLAN_FINISH)
     expect(moved?.actualStart).toBe(PLAN_START)
@@ -437,7 +384,7 @@ describe('FR-012 -- 暦を編集したときの完了率の数え直し (DFC-353
 
   it('GIVEN the same edit WHEN it is accepted THEN the report names the `Task`s whose value CHANGED, and only those', () => {
     const result = editCalendar(documentWithAPricedTask(), {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [...S_106_WORKING, SATURDAY],
     })
     expect(result.ok).toBe(true)
@@ -464,7 +411,7 @@ describe('FR-012 -- 暦を編集したときの完了率の数え直し (DFC-353
       ],
     })
     const result = editCalendar(document, {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [...S_106_WORKING, SATURDAY],
     })
     expect(result.ok).toBe(true)
@@ -481,10 +428,11 @@ describe('FR-012 -- 暦を編集したときの完了率の数え直し (DFC-353
     const document = documentWithAPricedTask()
     const plan = planDocumentChange({
       defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       document,
       expectedStamp: document.documentStamp,
       commands: [
-        { kind: 'setCalendar', workingDayTypes: [...S_106_WORKING, SATURDAY] } as DocumentCommand,
+        { type: 'replaceCalendarRules', workingDayTypes: [...S_106_WORKING, SATURDAY] } as DocumentCommand,
       ],
       moment: CALM,
       history: EMPTY_HISTORY,
@@ -528,6 +476,7 @@ const documentWithADisagreeingFigure = (): Document =>
 const planOf = (document: Document, commands: readonly DocumentCommand[]) =>
   planDocumentChange({
     defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document,
     expectedStamp: document.documentStamp,
     commands,
@@ -544,23 +493,21 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
     // Why: the week start is no input to working days (FR-054, AT-17), so this write is neither of FR-012's
     // occasions; a build that re-counted on every write would repair the figure and name uid 10.
     const document = documentWithADisagreeingFigure()
-    const result = editCalendar(document, { kind: 'setCalendar', weekStartDay: 4 })
+    const result = editCalendar(document, { type: 'replaceCalendarRules', weekStartDay: 4 })
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(result.document.schedule.project.weekStartDay, 'the half that DID move').toBe(4)
+    expect(result.document.scheduleData.project?.weekStartDay, 'the half that DID move').toBe(4)
     expect(percentOf(result.document, 10)).toBe(99)
     expect(result.report.recountedTaskUids).toEqual([])
   })
 
   it('ⓐ GIVEN a write that is not a calendar edit at all WHEN it lands THEN nothing is counted again', () => {
-    // Why: the recount is keyed to the occasion; setTaskName moves no input of the formula, so a build
-    // that re-counted on every write repairs the stored 99 and reports [10].
     const plan = planOf(documentWithADisagreeingFigure(), [
-      { kind: 'setTaskName', taskUid: 10, name: 'renamed' } as DocumentCommand,
+      { type: 'editTask', taskUid: 10, set: { name: 'renamed' } } as DocumentCommand,
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(plan.document.schedule.tasks[0]?.name).toBe('renamed')
+    expect(plan.document.scheduleData.tasks?.[0]?.name).toBe('renamed')
     expect(percentOf(plan.document, 10)).toBe(99)
     expect(plan.report.recountedTaskUids).toEqual([])
   })
@@ -569,7 +516,7 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
     // Why: the schedule instant (FR-063) is read off the schedule reference, so an unconditional rebuild
     // would move it for a write that changed nothing.
     const once = editCalendar(documentWithAPricedTask(), {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [...S_106_WORKING, SATURDAY],
     })
     expect(once.ok).toBe(true)
@@ -577,7 +524,7 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
     expect(percentOf(once.document, 10)).toBe(PERCENT_WITH_SATURDAY)
 
     const twice = editCalendar(once.document, {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [...S_106_WORKING, SATURDAY],
     })
     expect(twice.ok).toBe(true)
@@ -592,7 +539,7 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
     // back one half only, and the paired assertions and the history length catch it.
     const document = documentWithAPricedTask()
     const plan = planOf(document, [
-      { kind: 'setCalendar', workingDayTypes: [...S_106_WORKING, SATURDAY] } as DocumentCommand,
+      { type: 'replaceCalendarRules', workingDayTypes: [...S_106_WORKING, SATURDAY] } as DocumentCommand,
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
@@ -639,7 +586,7 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
       ],
     })
     const result = editCalendar(document, {
-      kind: 'setCalendar',
+      type: 'replaceCalendarRules',
       workingDayTypes: [...S_106_WORKING, SATURDAY],
     })
     expect(result.ok).toBe(true)

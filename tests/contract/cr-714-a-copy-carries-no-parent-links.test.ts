@@ -18,7 +18,7 @@ const INFERRED =
 const OWN_TASK_GROUP =
   'もしコピーを載せたタスクグループの導出元がコピー自身かコピー元である場合、`GRS` は、`DU-1` のたどりを、コピーを載せたタスクグループの親のタスクグループから始めること。'
 const DERIVED_TASK_GROUP =
-  '導出元を持つタスクグループを導出元の `Task` と一緒にコピーしたとき、`GRS` は、コピーのタスクグループの導出元を、導出元の `Task` のコピーにすること。'
+  '代表のタスク（`representativeTaskUid`）を持つタスクグループを代表の `Task` と一緒にコピーしたとき、`GRS` は、コピーのタスクグループの代表のタスクを、代表の `Task` のコピーにすること。'
 
 const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
 const TEMPLATE_TEXT = readRepoFile(
@@ -33,8 +33,8 @@ describe('T-223 DU-1 / DU-2 -- the clauses this file is driven by still stand', 
     INFERRED,
     OWN_TASK_GROUP,
     DERIVED_TASK_GROUP,
-    '導出元を持つタスクグループを、導出元の `Task` をコピーせずにコピーしたとき、`GRS` は、コピーのタスクグループ名を、表 T-389 の `IMPS-237`・`IMPS-241` と同じ作法で確定させること。',
-    '導出元を持つタスクグループを、導出元の `Task` をコピーせずにコピーしたとき、`GRS` は、コピーのタスクグループの導出元を空にすること。',
+    '`GRS` は、コピーのタスクグループ名を、複製元の名前のまま写すこと（名前の無いタスクグループは名前の無いまま、表 T-389 の `IMPS-237`・`IMPS-241` と同じ作法）。',
+    '代表のタスクを持つタスクグループを、代表の `Task` をコピーせずにコピーしたとき、`GRS` は、コピーのタスクグループの `representativeTaskUid` を書かないこと。',
   ])('%s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
@@ -57,54 +57,51 @@ const G_M = 'task-group-m'
 function baseDocument(): Document {
   const read = documentFromJson(TEMPLATE_TEXT)
   if (!read.ok) throw new Error('the bundled template is not a GRS JSON document')
-  const sample = read.document.schedule.tasks[0] as Task
+  const sample = read.document.scheduleData.tasks?.[0] as Task
+  const ridesOn = new Map<number, string>([[Q, G_Q], [P, G_P], [C, G_P], [X, G_X], [Y, G_X], [D, G_X]])
+  // Why: a figure task holds no record and no links; the template's first task holds both.
+  const { actualStart: _a, stop: _s, actualFinish: _f, resume: _r, resumeValid: _v, predecessorLinks: _l, parentTaskUid: _p, ...bare } =
+    sample
   const task = (uid: number, parentTaskUid: number | null, name: string): Task => ({
-    ...sample,
+    ...bare,
     uid,
-    parentTaskUid,
-    wbsOrder: uid,
+    ...(parentTaskUid === null ? {} : { parentTaskUid }),
+    siblingIndex: uid,
     name,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    dependencies: [],
+    grs: { style: sample.grs.style, taskGroupId: ridesOn.get(uid) as string },
   })
-  const sampleTaskGroup = read.document.schedule.taskGroups[0] as TaskGroup
-  const row = (id: string, parentId: string | null, derivedFromTaskUid: number | null, order: number): TaskGroup => ({
-    ...sampleTaskGroup,
-    id,
-    parentId,
-    name: derivedFromTaskUid === null ? 'Phase 2' : null,
-    derivedFromTaskUid,
-    order,
-  })
-  const ridesOn: [number, string][] = [[Q, G_Q], [P, G_P], [C, G_P], [X, G_X], [Y, G_X], [D, G_X]]
+  const sampleTaskGroup = read.document.scheduleData.taskGroups?.[0] as TaskGroup
+  const NAMES = new Map<number, string>([[Q, 'Design'], [P, 'Screens'], [X, 'Build'], [D, 'Database']])
+  const row = (id: string, parentId: string | null, derivedFromTaskUid: number | null, order: number): TaskGroup => {
+    const { name: _name, parentTaskGroupId: _parent, representativeTaskUid: _represented, ...kept } = sampleTaskGroup
+    return {
+      ...kept,
+      id,
+      ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+      ...(derivedFromTaskUid === null
+        ? { name: 'Phase 2' }
+        : { name: NAMES.get(derivedFromTaskUid) as string, representativeTaskUid: derivedFromTaskUid }),
+      siblingIndex: order,
+    }
+  }
+  const { assignments: _noAssignments, ...scheduleData } = read.document.scheduleData
   return {
     ...read.document,
-    schedule: {
-      ...read.document.schedule,
-      project: { ...read.document.schedule.project, uidHighWaterMark: 100 },
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 100,
       tasks: [task(Q, null, 'Design'), task(P, Q, 'Screens'), task(C, P, 'Login screen'), task(X, null, 'Build'),
         task(Y, X, 'Backend'), task(D, X, 'Database')],
-      assignments: [],
       taskGroups: [row(G_Q, null, Q, 0), row(G_P, G_Q, P, 0), row(G_X, null, X, 1), row(G_D, null, D, 2),
         row(G_M, null, null, 3)],
-      taskGroupMembers: ridesOn.map(([taskUid, taskGroupId]) => ({ taskUid, taskGroupId })),
-      taskVisuals: [],
-      taskOrigins: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      baselineTasks: [],
     },
   }
 }
 
 function pasted(document: Document, sourceUids: number[], taskGroupIdOf: Record<number, string> = {}): Document {
-  const landing = { shiftMinutes: 0, taskGroupIdOf }
-  const result = editTask(document, { kind: 'pasteTasks', sourceUids, landing }, DEFAULT_TASK_GROUP_NAME)
+  const placement = { shiftMinutes: 0, taskGroupIdBySourceTaskUid: taskGroupIdOf }
+  const result = editTask(document, { type: 'pasteTasks', sourceTaskUids: sourceUids, placement }, DEFAULT_TASK_GROUP_NAME)
   if (!result.ok) throw new Error(`the paste was refused: ${JSON.stringify(result.refusals)}`)
   return result.document
 }
@@ -116,16 +113,16 @@ function grouped(document: Document, command: TaskGroupCommand): Document {
 }
 
 const parentOf = (document: Document, uid: number): number | null | undefined =>
-  document.schedule.tasks.find((one) => one.uid === uid)?.parentTaskUid
+  document.scheduleData.tasks?.find((one) => one.uid === uid)?.parentTaskUid
 const madeIn = (before: Document, after: Document): Task[] =>
-  after.schedule.tasks.filter((one) => !before.schedule.tasks.some((old) => old.uid === one.uid))
+  (after.scheduleData.tasks ?? []).filter((one) => !(before.scheduleData.tasks ?? []).some((old) => old.uid === one.uid))
 const copyNamed = (before: Document, after: Document, name: string): Task => {
   const found = madeIn(before, after).find((one) => one.name === name)
   if (found === undefined) throw new Error(`no copy of ${name}`)
   return found
 }
 const taskGroupNamed = (document: Document, id: string): TaskGroup => {
-  const found = document.schedule.taskGroups.find((one) => one.id === id)
+  const found = document.scheduleData.taskGroups?.find((one) => one.id === id)
   if (found === undefined) throw new Error(`no task group ${id}`)
   return found
 }
@@ -156,7 +153,7 @@ describe('DU-1 INFERRED: a copy whose parent is not copied takes its parent from
 
   it('dropped on a hand-made task group at the top -> no derived task group on the way up, so the root', () => {
     const before = baseDocument()
-    expect(copyNamed(before, pasted(before, [C], { [C]: G_M }), 'Login screen').parentTaskUid).toBeNull()
+    expect(copyNamed(before, pasted(before, [C], { [C]: G_M }), 'Login screen').parentTaskUid).toBeUndefined()
   })
 
   it('a root Task (no parent at all) dropped on P\'s task group -> P', () => {
@@ -167,7 +164,7 @@ describe('DU-1 INFERRED: a copy whose parent is not copied takes its parent from
   it('no original Task changes its parent', () => {
     const before = baseDocument()
     const after = pasted(before, [C, X], { [C]: G_X, [X]: G_P })
-    for (const one of before.schedule.tasks) expect(parentOf(after, one.uid), `Task ${one.uid}`).toBe(one.parentTaskUid)
+    for (const one of before.scheduleData.tasks ?? []) expect(parentOf(after, one.uid), `Task ${one.uid}`).toBe(one.parentTaskUid)
   })
 })
 
@@ -177,27 +174,27 @@ describe('DU-2 DERIVED_TASK_GROUP: a copied derived task group follows its Task\
 
   it('task group P copied under X: the copy task group derives from the copy of P, whose parent is inferred as X', () => {
     const before = baseDocument()
-    const after = grouped(before, { kind: 'pasteTaskGroupSubtree', sourceTaskGroupId: G_P, parentId: G_X, newTaskGroupIds: { [G_P]: NEW_P } })
+    const after = grouped(before, { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: G_P, parentTaskGroupId: G_X, newTaskGroupIdBySourceTaskGroupId: { [G_P]: NEW_P } })
     const copyOfP = copyNamed(before, after, 'Screens')
-    expect(taskGroupNamed(after, NEW_P).derivedFromTaskUid).toBe(copyOfP.uid)
+    expect(taskGroupNamed(after, NEW_P).representativeTaskUid).toBe(copyOfP.uid)
     expect(copyOfP.parentTaskUid, 'inferred from X\'s task group, above the copy\'s own task group').toBe(X)
     expect(copyNamed(before, after, 'Login screen').parentTaskUid, 'PAIRED inside the copied task group').toBe(copyOfP.uid)
   })
 
   it('task group D copied without D (D rides on X\'s task group) -> the copy keeps the name and derives from nothing', () => {
     const before = baseDocument()
-    const after = grouped(before, { kind: 'pasteTaskGroupSubtree', sourceTaskGroupId: G_D, parentId: null, newTaskGroupIds: { [G_D]: NEW_D } })
-    expect(taskGroupNamed(after, NEW_D).derivedFromTaskUid).toBeNull()
+    const after = grouped(before, { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: G_D, newTaskGroupIdBySourceTaskGroupId: { [G_D]: NEW_D } })
+    expect(taskGroupNamed(after, NEW_D).representativeTaskUid).toBeUndefined()
     expect(taskGroupNamed(after, NEW_D).name).toBe('Database')
   })
 
   it('DFC-2270: moving either copy task group never changes an original Task\'s parent', () => {
     const before = baseDocument()
-    let after = grouped(before, { kind: 'pasteTaskGroupSubtree', sourceTaskGroupId: G_P, parentId: G_X, newTaskGroupIds: { [G_P]: NEW_P } })
-    after = grouped(after, { kind: 'pasteTaskGroupSubtree', sourceTaskGroupId: G_D, parentId: null, newTaskGroupIds: { [G_D]: NEW_D } })
-    after = grouped(after, { kind: 'moveTaskGroup', taskGroupId: NEW_P, parentId: G_M, order: 0 })
-    after = grouped(after, { kind: 'moveTaskGroup', taskGroupId: NEW_D, parentId: G_P, order: 0 })
-    for (const one of before.schedule.tasks) expect(parentOf(after, one.uid), `Task ${one.uid}`).toBe(one.parentTaskUid)
-    expect(copyNamed(before, after, 'Screens').parentTaskUid, 'the copy of P followed its task group to the top').toBeNull()
+    let after = grouped(before, { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: G_P, parentTaskGroupId: G_X, newTaskGroupIdBySourceTaskGroupId: { [G_P]: NEW_P } })
+    after = grouped(after, { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: G_D, newTaskGroupIdBySourceTaskGroupId: { [G_D]: NEW_D } })
+    after = grouped(after, { type: 'moveTaskGroup', taskGroupId: NEW_P, parentTaskGroupId: G_M, siblingIndex: 0 })
+    after = grouped(after, { type: 'moveTaskGroup', taskGroupId: NEW_D, parentTaskGroupId: G_P, siblingIndex: 0 })
+    for (const one of before.scheduleData.tasks ?? []) expect(parentOf(after, one.uid), `Task ${one.uid}`).toBe(one.parentTaskUid)
+    expect(copyNamed(before, after, 'Screens').parentTaskUid, 'the copy of P followed its task group to the top').toBeUndefined()
   })
 })

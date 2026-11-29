@@ -83,12 +83,12 @@ const sceneKindOf = (shape: string): ShapeKind => {
 }
 
 // Spec: S-63
-const RECTANGLE = sceneOf('rectangle', { isProgressMarkerVisible: true })
-const ARROW = sceneOf('arrow', { isProgressMarkerVisible: true })
-const MILESTONE = sceneOf('milestone', { isProgressMarkerVisible: true })
+const RECTANGLE = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+const ARROW = sceneOf('arrow', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+const MILESTONE = sceneOf('milestone', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
 // Why: the same three Tasks drawn wider, so the line's successor lies wholly right of the Task Group Lanes
 // Why: while its predecessor is still in it -- EL-4, a short line ending in the mark (EL-9).
-const ELIDED = sceneOf('rectangle', { isProgressMarkerVisible: true, zoomX: 16 })
+const ELIDED = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true }, dayWidthPx: 60 })
 
 const sceneFor = (kind: SceneKind): Scene =>
   kind === 'arrow' ? ARROW : kind === 'milestone' ? MILESTONE : kind === 'elided' ? ELIDED : RECTANGLE
@@ -166,7 +166,7 @@ describe('grabSizesOf -- the 42 values reach the hit test unchanged', () => {
 
   // Spec: IMPS-1611
   it(`keeps the display ratio off every one of them: ${T_266_NO_DISPLAY_RATIO}`, () => {
-    const scaled = sceneOf('rectangle', { displayScale: 200 })
+    const scaled = sceneOf('rectangle', { displayScaleRatio: 2 })
     for (const settingId of grabSettingIds()) {
       expect(sizeIn(scaled.sizes, settingId), `${settingId}: ${T_266_NO_DISPLAY_RATIO}`).toBeCloseTo(
         defaultOf(settingId),
@@ -346,7 +346,7 @@ describe('GA-3 / GA-4 -- the actual ends of a rectangle', () => {
   })
 
   it(`never lets the two ends swap on a short actual: ${T_266_ACTUAL_HALF_CAP}`, () => {
-    const short = sceneOf('rectangle', { zoomX: 0.5 })
+    const short = sceneOf('rectangle', { dayWidthPx: 1.875 })
     const bar = boxOf(actualOf(short.started))
     expect(bar.width, 'premise: the actual is narrower than twice the inner margin').toBeLessThan(
       2 * Math.min(defaultOf('S-257'), defaultOf('S-260')),
@@ -539,7 +539,7 @@ describe('GA-20 -- the resume icon is grabbed on a box that does not shrink', ()
   })
 
   it('keeps the box when the resume date is undecided, although the icon is drawn smaller', () => {
-    const undecided = sceneOf('rectangle', { isProgressMarkerVisible: true })
+    const undecided = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
     const shown = resumeOf(undecided.started)
     expect(shown, 'no resume icon was drawn').not.toBeNull()
     const box = boxOfRect(shown!.box)

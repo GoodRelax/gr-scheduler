@@ -163,7 +163,7 @@ const unchecked = (document: Document, uid: number): Document => applied(documen
 const listed = (...people: readonly { readonly uid: number }[]): string => people.map((one) => String(one.uid)).join(ASSIGNEE_LIST_SEPARATOR)
 
 const orderOf = (document: Document): readonly number[] =>
-  document.schedule.assignments.filter((one) => one.taskUid === TASK).map((one) => one.resourceUid as number)
+  (document.scheduleData.assignments ?? []).filter((one) => one.taskUid === TASK).map((one) => one.resourceUid as number)
 
 const fieldWordOf = (document: Document): string => fieldOf(panelOf(document, taskItem(TASK)), ASSIGNEE_ROW).controls[0]?.assignee?.fieldWord ?? ''
 
@@ -174,7 +174,7 @@ describe(`AS-13 -- ${AS_13_ORDER_KEPT}`, () => {
     const twice = checked(once, ALPHA.uid)
     expect(orderOf(twice)).toEqual([BRAVO.uid, CHARLIE.uid, ALPHA.uid])
     expect(fieldWordOf(twice)).toBe(`Bravo${MORE_ASSIGNEES_MARK}`)
-    expect(labeledAssigneeUidOf(twice.schedule, TASK)).toBe(BRAVO.uid)
+    expect(labeledAssigneeUidOf(twice.scheduleData, TASK)).toBe(BRAVO.uid)
   })
 
   it('AS-3 / AS-13: unchecking removes that person only and keeps the rest in their order', () => {
@@ -199,7 +199,7 @@ describe(`AS-13 -- ${AS_13_ORDER_KEPT}`, () => {
   it('AS-5 / T-225: IC-125 seats the listed unseated people at the tail in the list order, in one bundle', () => {
     const start = startOf()
     const commands = commandsOf(start, commit(null, listed(ALPHA, BRAVO, CHARLIE), 'all'))
-    expect(commands.map((one) => (one as unknown as Record<string, unknown>)['kind'])).toEqual(['createAssignment', 'createAssignment'])
+    expect(commands.map((one) => (one as unknown as Record<string, unknown>)['type'])).toEqual(['createAssignment', 'createAssignment'])
     expect(orderOf(applied(start, commands))).toEqual([BRAVO.uid, ALPHA.uid, CHARLIE.uid])
   })
 
@@ -215,8 +215,8 @@ describe(`AS-13 -- ${AS_13_ORDER_KEPT}`, () => {
 function currentDocument(): Document {
   const parsed = JSON.parse(
     readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-  ) as { schedule: { project: Record<string, unknown> } }
-  parsed.schedule.project['sourceFormat'] ??= 'grs'
+  ) as { scheduleData: Record<string, unknown> }
+  parsed.scheduleData['sourceFormat'] ??= 'grs'
   const read = documentFromJson(JSON.stringify(parsed))
   if (!read.ok) throw new Error('the bundled template was refused')
   return read.document
@@ -227,15 +227,14 @@ describe(`AS-13 -- ${AS_13_MSPDI}`, () => {
 
   /** @purity pure */
   function withOrder(document: Document, taskUid: number, people: readonly number[]): Document {
-    const others = document.schedule.assignments.filter((one) => one.taskUid !== taskUid)
-    const mark = document.schedule.project.uidHighWaterMark
-    // Why: the first seat takes the higher uid, so the written order differs from the uid order.
-    const seats = people.map((resourceUid, at) => ({ uid: mark + people.length - at, taskUid, resourceUid, carry: {}, carryElements: [] }))
+    const others = (document.scheduleData.assignments ?? []).filter((one) => one.taskUid !== taskUid)
+    const mark = document.scheduleData.highestIssuedUid ?? 0
+    const seats = people.map((resourceUid, at) => ({ uid: mark + people.length - at, taskUid, resourceUid }))
     return {
       ...document,
-      schedule: {
-        ...document.schedule,
-        project: { ...document.schedule.project, uidHighWaterMark: mark + people.length },
+      scheduleData: {
+        ...document.scheduleData,
+        highestIssuedUid: mark + people.length,
         assignments: [...others, ...seats],
       },
     } as unknown as Document
@@ -243,15 +242,15 @@ describe(`AS-13 -- ${AS_13_MSPDI}`, () => {
 
   it('a task whose seats are written high uid first reads back in the same order, so the primary does not move', () => {
     const base = currentDocument()
-    const people = base.schedule.resources.slice(0, 3).map((one) => one.uid)
+    const people = (base.scheduleData.resources ?? []).slice(0, 3).map((one) => one.uid)
     expect(people, 'premise: the startup document holds three resources').toHaveLength(3)
-    const taskUid = base.schedule.tasks[0]?.uid as number
+    const taskUid = base.scheduleData.tasks?.[0]?.uid as number
     const ordered = withOrder(base, taskUid, [people[2] as number, people[0] as number, people[1] as number])
     const text = mspdiFromDocument(ordered, LAST_SAVED).text
     const read = documentFromMspdi(text, base)
     expect(read.ok).toBe(true)
     if (!read.ok) return
-    const back = read.document.schedule.assignments.filter((one) => one.taskUid === taskUid).map((one) => one.resourceUid)
+    const back = (read.document.scheduleData.assignments ?? []).filter((one) => one.taskUid === taskUid).map((one) => one.resourceUid)
     expect(back).toEqual([people[2], people[0], people[1]])
   })
 })

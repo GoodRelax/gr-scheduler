@@ -6,7 +6,7 @@ import { validateDocument } from '../fixtures/grs-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
-import { taskGroupsDocument } from './w3-t1-stage'
+import { rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
 const numberIn = (cell: string): number => Number(cell.replace(/`/g, '').match(/-?\d+(?:\.\d+)?/)?.[0])
 const T206 = (id: string): number => numberIn(unbroken(rowOf(specTable('T-206'), id).by['既定'] ?? ''))
@@ -87,7 +87,14 @@ async function openWith(settings: Readonly<Record<string, unknown>>): Promise<Op
   await page.goto('/')
   await readSettledDrawnSvg(page)
   expect(await pressEntrance(page, AGENT_API), 'FR-065: the Agent API entrance is on the screen').toBe(true)
-  const text = taskGroupsDocument({ rows: 40, settings: { zoomX: 6, scrollDate: '2026-02-25T00:00:00', ...settings } })
+  const text = taskGroupsDocument({
+    rows: 40,
+    settings: {
+      dayWidthPx: 22.5,
+      scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 },
+      ...settings,
+    },
+  })
   expect(validateDocument(JSON.parse(text)).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-763-ripple.json', text)
   return { page, close: async () => context.close() }

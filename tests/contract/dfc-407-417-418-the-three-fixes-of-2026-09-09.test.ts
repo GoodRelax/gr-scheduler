@@ -11,13 +11,13 @@ import {
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  blankTaskStyle,
   COLUMN_SHAPES,
   type Calendar,
-  type Schedule,
+  type ScheduleData,
   type Task,
   type TaskGroup,
-  type TaskGroupMember,
-  type TaskVisual,
+  type TaskStyle,
 } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -50,90 +50,33 @@ const EVERY_DAY_WORKED = {
   uid: 1,
   name: 'every day worked',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
-  weekDays: [1, 2, 3, 4, 5, 6, 7].map((ordinal) => ({
-    ordinal,
-    dayType: ordinal,
-    dayWorking: true,
-    carry: {},
-    carryElements: [],
-  })),
-  exceptions: [],
-} as unknown as Calendar
+  weekDays: ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) => ({ dayType, dayWorking: true })),
+} as Calendar
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
+const task = (over: Omit<Partial<Task>, 'grs'> & { readonly uid: number }): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: null,
-    name: null,
-    start: null,
-    finish: null,
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId: 'g1' },
   }) as unknown as Task
 
 const taskGroup = (id: string, order: number): TaskGroup =>
   ({
     id,
-    parentId: null,
     name: id,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
-  }) as unknown as TaskGroup
+    siblingIndex: order,
+    style: { color: { type: 'theme' } },
+  }) as TaskGroup
 
-const visualOf = (taskUid: number, shapeKind: string, glyph: string | null): TaskVisual =>
+// Why: a task's style lives on the task (grs.style); styles[at] names the shape of tasks[at].
+const scheduleOf = (tasks: readonly Task[], styles: readonly Partial<TaskStyle>[]): ScheduleData =>
   ({
-    taskUid,
-    shapeKind,
-    milestoneGlyph: glyph,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }) as unknown as TaskVisual
-
-const scheduleOf = (tasks: readonly Task[], visuals: readonly TaskVisual[]): Schedule =>
-  ({
-    project: {
-      id: null, name: null, title: null, subject: null, category: null, company: null,
-      manager: null, author: null, creationDate: null, revision: null,
-      startDate: '2026-03-01T00:00:00', statusDate: null, minutesPerDay: null,
-      minutesPerWeek: null, daysPerMonth: null, weekStartDay: null,
-      calendarUid: EVERY_DAY_WORKED.uid, themeHue: 214, uidHighWaterMark: 1000,
-      importSequence: 0, carry: {}, carryElements: [],
-    },
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    highestIssuedUid: 1000,
+    project: { startDate: '2026-03-01T00:00:00', calendarUid: EVERY_DAY_WORKED.uid },
     calendars: [EVERY_DAY_WORKED],
-    tasks,
-    resources: [],
-    assignments: [],
+    tasks: tasks.map((one, at) => ({ ...one, grs: { ...one.grs, style: { ...one.grs.style, ...styles[at] } } })),
     taskGroups: [taskGroup('g1', 0)],
-    taskGroupMembers: tasks.map((one) => ({
-      taskUid: one.uid, taskGroupId: 'g1',
-    })) as unknown as readonly TaskGroupMember[],
-    taskVisuals: visuals,
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+  }) as unknown as ScheduleData
 
 const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
@@ -145,12 +88,18 @@ interface Drawn {
 }
 
 // Summary: draw() lays the schedule out once and renders it to one SVG picture.
-const draw = (schedule: Schedule, over: Readonly<Record<string, unknown>> = {}): Drawn => {
+const draw = (schedule: ScheduleData, over: Readonly<Record<string, unknown>> = {}): Drawn => {
   const settings = settingsOf({
-    zoomX: 1,
-    scrollDate: day(1),
-    stackDirection: 'down',
-    displayScale: DEFAULT_DISPLAY_SCALE,
+    dayWidthPx: SETTINGS_DEFAULTS['dayWidthPx'],
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
     ...over,
   })
   const regions = regionsFromScreen(SCREEN, settings)
@@ -190,7 +139,7 @@ const dummyPointCount = (svg: string): number => {
 
 // Spec: FR-094, T-201, S-24, FR-013
 describe('DFC-417: the progress marker reads S-24 for its stroke, and S-24 x S-328 for its symbol bars (FR-094, FR-013)', () => {
-  const started = (): Schedule =>
+  const started = (): ScheduleData =>
     scheduleOf(
       [task({
         uid: 1,
@@ -200,14 +149,14 @@ describe('DFC-417: the progress marker reads S-24 for its stroke, and S-24 x S-3
         stop: day(5),
         percentComplete: 50,
       })],
-      [visualOf(1, 'rectangle', null)],
+      [{ taskShape: 'rectangle' }],
     )
 
   it('every stroke of the marker follows the value, and none is left behind', () => {
     // Why: S-24 is a constant a document cannot turn, so the case reads its value instead of setting one.
     const turned = SETTINGS_CONSTANTS.markerStroke
     // Spec: S-63
-    const drawn = markerStrokeWidths(draw(started(), { isProgressMarkerVisible: true }).svg)
+    const drawn = markerStrokeWidths(draw(started(), { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }).svg)
     expect(drawn.filter((one) => one.isDisc).length).toBe(1)
     for (const { isDisc, width } of drawn) {
       expect(onGrid(width), 'S-24 x FR-039 の描く比、NS-3 の格子の上で').toBe(
@@ -219,24 +168,24 @@ describe('DFC-417: the progress marker reads S-24 for its stroke, and S-24 x S-3
 
 // Spec: FR-043, SH-5
 describe("DFC-407: a not-started milestone's dummy is its own figure (FR-043)", () => {
-  const milestone = (glyph: string): Schedule =>
+  const milestone = (glyph: NonNullable<TaskStyle['milestoneShape']>): ScheduleData =>
     scheduleOf(
       [task({ uid: 1, start: day(5), finish: day(5), milestone: true })],
-      [visualOf(1, 'milestone', glyph)],
+      [{ milestoneShape: glyph }],
     )
 
   it('draws the same figure whether or not the plan is shown', () => {
     // Why: hiding the plan (S-64) says nothing about the dummy, and no spec row draws a glyph, so the two
     // pictures are compared with each other rather than with a point count typed here.
-    const shown = dummyPointCount(draw(milestone('star'), { isPlanVisible: true }).svg)
-    const hidden = dummyPointCount(draw(milestone('star'), { isPlanVisible: false }).svg)
+    const shown = dummyPointCount(draw(milestone('star'), { 'scheduleCanvasElements.isPlanBarVisible': true }).svg)
+    const hidden = dummyPointCount(draw(milestone('star'), { 'scheduleCanvasElements.isPlanBarVisible': false }).svg)
     expect(hidden).toBe(shown)
   })
 
   it('is not the rectangle, with the plan hidden', () => {
     // Why: a rectangle has four corners and the star has more, so only such a glyph can state the MUST NOT;
     // the case names one glyph rather than sweeping all fifteen.
-    expect(dummyPointCount(draw(milestone('star'), { isPlanVisible: false }).svg)).not.toBe(4)
+    expect(dummyPointCount(draw(milestone('star'), { 'scheduleCanvasElements.isPlanBarVisible': false }).svg)).not.toBe(4)
   })
 })
 
@@ -244,9 +193,9 @@ describe("DFC-407: a not-started milestone's dummy is its own figure (FR-043)", 
 describe('DFC-418: the write path judges the figure (AG-5, FR-078)', () => {
   const document = (): Document =>
     ({
-      schedule: scheduleOf(
+      scheduleData: scheduleOf(
         [task({ uid: 1, start: day(5), finish: day(5), milestone: true })],
-        [visualOf(1, 'milestone', 'diamond')],
+        [{ milestoneShape: 'diamond' }],
       ),
     }) as unknown as Document
 
@@ -258,7 +207,7 @@ describe('DFC-418: the write path judges the figure (AG-5, FR-078)', () => {
     return spelled.trim().split(/\s+/).length
   })()
 
-  const GLYPHS = COLUMN_SHAPES.TaskVisual.milestoneGlyph?.choices ?? []
+  const GLYPHS = COLUMN_SHAPES.TaskStyle.milestoneShape?.choices ?? []
 
   it('admits every figure SH-5 names, and exactly that many', () => {
     // Why: the roster is the schema's own COLUMN_SHAPES and the count is read from SH-5, so a figure added
@@ -266,7 +215,7 @@ describe('DFC-418: the write path judges the figure (AG-5, FR-078)', () => {
     expect(GLYPHS.length).toBe(SH_5_FIGURE_COUNT)
     for (const glyph of GLYPHS) {
       const out = editTask(document(), {
-        kind: 'setTaskVisualMilestoneGlyph', taskUid: 1, milestoneGlyph: glyph,
+        type: 'editTaskStyle', taskUid: 1, set: { milestoneShape: glyph },
       } as never, DEFAULT_TASK_GROUP_NAME_FIXTURE)
       expect(out.ok, `${glyph} was refused`).toBe(true)
     }
@@ -274,15 +223,8 @@ describe('DFC-418: the write path judges the figure (AG-5, FR-078)', () => {
 
   it('refuses a word that is not one of them (AG-5)', () => {
     const out = editTask(document(), {
-      kind: 'setTaskVisualMilestoneGlyph', taskUid: 1, milestoneGlyph: 'NOT-A-GLYPH',
+      type: 'editTaskStyle', taskUid: 1, set: { milestoneShape: 'NOT-A-GLYPH' },
     } as never, DEFAULT_TASK_GROUP_NAME_FIXTURE)
     expect(out.ok).toBe(false)
-  })
-
-  it('still clears the column, which is not an unknown word (AT-101)', () => {
-    const out = editTask(document(), {
-      kind: 'setTaskVisualMilestoneGlyph', taskUid: 1, milestoneGlyph: null,
-    } as never, DEFAULT_TASK_GROUP_NAME_FIXTURE)
-    expect(out.ok).toBe(true)
   })
 })

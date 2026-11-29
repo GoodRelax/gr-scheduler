@@ -66,9 +66,10 @@ function factorUpTo(node: FakeElement, top: FakeElement): number | null {
   return factor
 }
 
-const openedWithStamp = (stamp: string | null): unknown => {
+const openedWithStamp = (stamp: string | undefined): unknown => {
   const document = JSON.parse(JSON.stringify(there())) as Record<string, any>
-  document['documentStamp']['fileSavedAt'] = stamp
+  if (stamp === undefined) delete document['documentStamp']['fileSavedAt']
+  else document['documentStamp']['fileSavedAt'] = stamp
   return document
 }
 
@@ -162,7 +163,7 @@ describe('HS-6 -- after a replace-open, before any write to that file', () => {
 
   it('HS-6 -> HS-5: an opened document whose AT-140 is empty shows the never-saved words and no size', async () => {
     const built = await shellStage({ dom: true })
-    await replaceWith(built, built.file('theirs.json', jsonBytes(openedWithStamp(null))))
+    await replaceWith(built, built.file('theirs.json', jsonBytes(openedWithStamp(undefined))))
     await built.repaint()
     expect(built.last().appHeaderItems.openedFileName).toBe('theirs.json')
     expect(built.last().appHeaderItems.fileSavedAt).toBeNull()

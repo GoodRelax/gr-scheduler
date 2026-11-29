@@ -14,7 +14,7 @@ import {
   searchPanelWithFilterOpened,
   type SearchFilterChange,
 } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { escapeTarget, type EscapeContext } from '../../src/entity/document-model/screen-state/screen-state'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
@@ -130,8 +130,8 @@ const CHECK_COLUMN = 'SQ-10'
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
 const D = (day: string): string => `${day}T00:00:00`
 // Why: T-331 writes a date "as yyyy/mm/dd (2026/01/01)", so a nameless row is told apart by its start cell.
@@ -144,17 +144,16 @@ type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resum
 
 // Why: T-019a -- PS-1 no actualStart, PS-2 actualFinish, PS-3 resumeValid false, PS-4 resume, PS-5 otherwise.
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
-  notStarted: { actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null },
-  inProgress: { actualStart: D('2026-03-30'), stop: null, actualFinish: null, resume: null, resumeValid: null },
-  finished: { actualStart: D('2026-03-30'), stop: null, actualFinish: D('2026-04-08'), resume: null, resumeValid: null },
+  notStarted: {},
+  inProgress: { actualStart: D('2026-03-30') },
+  finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
   resumePlanned: {
     actualStart: D('2026-03-30'),
     stop: D('2026-04-02'),
-    actualFinish: null,
     resume: D('2026-05-01'),
     resumeValid: true,
   },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: null, resumeValid: false },
+  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
 }
 
 interface TaskSpec {
@@ -205,43 +204,49 @@ const ASSIGNED: readonly (readonly [number, number])[] = [
 ]
 const HIDDEN_NOTE = 'zzhiddennote'
 
-const taskOf = (spec: TaskSpec): Loose => ({
-  ...firstOf('tasks'),
+const PLAIN_TASK_STYLE = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+}
+
+// Trap: task 7 keeps no start and no finish although the beta Task requires both (a premise outside the beta shape).
+const taskOf = (spec: TaskSpec, siblingIndex: number): Loose => ({
   uid: spec.uid,
-  parentTaskUid: null,
-  wbsOrder: spec.uid,
-  name: spec.name,
-  start: spec.start === null ? null : D(spec.start),
-  finish: spec.start === null ? null : D(spec.start),
+  ...(spec.name === '' ? {} : { name: spec.name }),
+  ...(spec.start === null ? {} : { start: D(spec.start), finish: D(spec.start) }),
   milestone: false,
-  percentComplete: null,
-  dependencies: [],
-  notes: spec.uid === 2 ? HIDDEN_NOTE : null,
   ...STATE_FIELDS[spec.state],
+  ...(spec.uid === 2 ? { notes: HIDDEN_NOTE } : {}),
+  siblingIndex,
+  grs: { style: structuredClone(PLAIN_TASK_STYLE), taskGroupId: spec.group },
 })
 
 const groupOf = (id: string, parentId: string | null, order: number, label: string): Loose => ({
-  ...firstOf('taskGroups'),
   id,
-  parentId,
-  order,
   name: label,
-  derivedFromTaskUid: null,
-  treeState: 'expanded',
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
+  ...(parentId === null ? {} : { showMode: 'shown' }),
 })
 
+// Trap: c-3 keeps no leader date although the beta free point requires one (a premise outside the beta shape).
 const commentOf = (id: string, text: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
   id,
-  leaderShapeKind: null,
   text,
-  anchorDate: anchorDate === null ? null : D(anchorDate),
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    ...(anchorDate === null ? {} : { dateTime: D(anchorDate) }),
+    taskGroupId: anchorTaskGroupId,
+    taskGroupTopOffsetPercent: 50,
+  },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
 // Why: the default order (SV-8) is c-1 (Steering), c-2 (Review), c-3 (Archive).
@@ -250,17 +255,19 @@ const COMMENT_TEXT: Readonly<Record<string, string>> = { 'c-1': 'PM note', 'c-2'
 
 // Why: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make these April
 // tasks late, so the fixture has none and every row shows its T-019a state (the CR-760 file holds the late ones).
+const {
+  tasks: _templateTasks,
+  taskGroups: _templateTaskGroups,
+  resources: _templateResources,
+  assignments: _templateAssignments,
+  ...TEMPLATE_HEAD
+} = TEMPLATE.scheduleData
+const { statusDate: _statusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
+
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
-  project: { ...(TEMPLATE.schedule['project'] as Loose), statusDate: null },
+  ...TEMPLATE_HEAD,
+  project: TEMPLATE_PROJECT,
   tasks: TASKS.map(taskOf),
-  taskGroups: [
-    groupOf(G_PROGRAM, null, 0, PROGRAM),
-    groupOf(G_STEERING, G_PROGRAM, 0, STEERING),
-    groupOf(G_REVIEW, null, 1, REVIEW),
-    groupOf(G_ARCHIVE, null, 2, ARCHIVE),
-  ],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: one.group })),
   resources: PEOPLE.map(([uid, name]) => ({ ...firstOf('resources'), uid, name })),
   assignments: ASSIGNED.map(([taskUid, resourceUid], at) => ({
     ...firstOf('assignments'),
@@ -268,16 +275,18 @@ const SCHEDULE = {
     taskUid,
     resourceUid,
   })),
+  taskGroups: [
+    groupOf(G_PROGRAM, null, 0, PROGRAM),
+    groupOf(G_STEERING, G_PROGRAM, 0, STEERING),
+    groupOf(G_REVIEW, null, 1, REVIEW),
+    groupOf(G_ARCHIVE, null, 2, ARCHIVE),
+  ],
   commentBoxes: [
     commentOf('c-1', COMMENT_TEXT['c-1'] ?? '', G_STEERING, '2026-05-02'),
     commentOf('c-2', COMMENT_TEXT['c-2'] ?? '', G_REVIEW, '2026-04-01'),
     commentOf('c-3', COMMENT_TEXT['c-3'] ?? '', G_ARCHIVE, null),
   ],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -296,7 +305,7 @@ function sessionIn(language: DisplayLanguage, ...events: readonly string[]): Scr
 const JA = sessionIn('ja')
 // Why: CR-723 -- the column filters and the sort are the search table's view the document holds (FR-151); the panel
 // keeps only the screen's values, so a case carries the two together as one pane and threads it through the steps.
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 
 interface Pane {
   readonly panel: SearchPanelSession
@@ -677,13 +686,13 @@ describe('T-330 SV-7 / T-109 -- IC-125 shows every value, IC-126 hides every val
 describe('T-330 SV-8 -- IC-123 / IC-124 sort by one column, blanks last, ties in the default order', () => {
   it('SV-8 IC-123: sorts the table by the open column, ascending; ties keep the default order, a blank date last', () => {
     const panel = pressed(opened('SQ-3'), 'IC-123')
-    expect(panel.view.sort).toEqual({ column: 'SQ-3', direction: 'ascending' })
+    expect(panel.view.columnSort).toEqual({ column: 'start', direction: 'ascending' })
     expect(uidsOf(panel)).toEqual([1, 3, 2, 5, 6, 4, 7])
   })
 
   it('SV-8 IC-124: sorts the table by the open column, descending; ties keep the default order, a blank date last', () => {
     const panel = pressed(opened('SQ-3'), 'IC-124')
-    expect(panel.view.sort).toEqual({ column: 'SQ-3', direction: 'descending' })
+    expect(panel.view.columnSort).toEqual({ column: 'start', direction: 'descending' })
     expect(uidsOf(panel)).toEqual([4, 6, 2, 5, 3, 1, 7])
   })
 
@@ -703,7 +712,7 @@ describe('T-330 SV-8 -- IC-123 / IC-124 sort by one column, blanks last, ties in
   it('SV-8: one sort column -- a new sort replaces the old one, and its ties fall back to the default order', () => {
     const byName = pressed(opened('SQ-1'), 'IC-124')
     const byState = pressed(opened('SQ-5', byName), 'IC-123')
-    expect(byState.view.sort).toEqual({ column: 'SQ-5', direction: 'ascending' })
+    expect(byState.view.columnSort).toEqual({ column: 'progressStatus', direction: 'ascending' })
     expect(uidsOf(byState), 'not started ties are 2, 6, 7 by default, not 7, 2, 6 by the old name sort').toEqual([
       2, 6, 7, 1, 3, 4, 5,
     ])
@@ -766,7 +775,7 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
     ({
       isTextEntryUnsettled: false,
       isSurfaceOpen: false,
-      gestureInFlight: false,
+      dragInProgress: false,
       isArmed: false,
       dualCursorMode: false,
       isSearchPanelStanding: false,
@@ -783,7 +792,7 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
     expect(escapeTarget(below)).toBe('searchPanel')
     expect(escapeTarget(context({ isSearchPanelStanding: true, isTextEntryUnsettled: true }))).toBe('textEntry')
     expect(escapeTarget(context({ isSearchPanelStanding: true, isSurfaceOpen: true }))).toBe('surface')
-    expect(escapeTarget(context({ isSearchPanelStanding: true, gestureInFlight: true }))).toBe('gesture')
+    expect(escapeTarget(context({ isSearchPanelStanding: true, dragInProgress: true }))).toBe('gesture')
   })
 
   it('IN-4: with no panel standing, Esc does not go to the search panel step', () => {

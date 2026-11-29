@@ -36,7 +36,7 @@ test('SCN-14 SCN-16 UC-004 show dependencies between tasks (FR-009 T-018 DP-1 DP
   await makeTask(page, 900, 1050, 'B')
   await makeTask(page, 1200, 1350, 'C')
   await press(page, 'IC-23')
-  const [a, b, c] = (await readDocument(page)).schedule.tasks.map((t) => t.uid as number)
+  const [a, b, c] = (await readDocument(page)).scheduleData.tasks.map((t) => t.uid as number)
   const boxOf = async (uid: number): Promise<Box> => (await figureBox(page, 'task-' + uid + '-plan'))!
 
   await test.step('SCN-14 UC-004.OK: arm the dependency line in the palette (IC-61, T-023b AR-4)', async () => {
@@ -50,10 +50,10 @@ test('SCN-14 SCN-16 UC-004 show dependencies between tasks (FR-009 T-018 DP-1 DP
 
   await test.step('SCN-14 UC-004.OK: the kind comes from the two sides and the lag is the default (T-018 DP-1, T-213)', async () => {
     const doc = await readDocument(page)
-    const links = doc.schedule.tasks.find((t) => t.uid === b)!.dependencies
+    const links = doc.scheduleData.tasks.find((t) => t.uid === b)!.predecessorLinks ?? []
     expect(links).toHaveLength(1)
     expect(links[0].predecessorUid).toBe(a)
-    expect(links[0].linkType).toBe(1)
+    expect(links[0].type).toBe(1)
     // Why: the default lag is a constant of the tool (T-213), which a file never carries.
     expect(links[0].linkLag).toBe(SETTINGS_CONSTANTS.dependencyLagDefault)
     expect(Object.keys(doc.documentSettings)).not.toContain('dependencyLagDefault')
@@ -68,9 +68,9 @@ test('SCN-14 SCN-16 UC-004 show dependencies between tasks (FR-009 T-018 DP-1 DP
     expect(Math.abs(route.at(-1)![0]! - to.x)).toBeLessThan(2)
     await expect(page.locator(icon('IC-61'))).toHaveAttribute('data-armed', 'true')
     await drag(page, half(await boxOf(b!), 'right'), half(await boxOf(c!), 'right'))
-    const links = (await readDocument(page)).schedule.tasks.find((t) => t.uid === c)!.dependencies
+    const links = (await readDocument(page)).scheduleData.tasks.find((t) => t.uid === c)!.predecessorLinks ?? []
     expect(links).toHaveLength(1)
-    expect(links[0].linkType).toBe(0)
+    expect(links[0].type).toBe(0)
     const sameSide = await pointsOf(page, 'dep-' + b + '-' + c)
     const target = await boxOf(c!)
     expect(Math.abs(sameSide.at(-1)![0]! - (target.x + target.w))).toBeLessThan(2)
@@ -86,7 +86,7 @@ test('SCN-14 SCN-16 UC-004 show dependencies between tasks (FR-009 T-018 DP-1 DP
     await page.mouse.up()
     await settle(page)
     const doc = await readDocument(page)
-    expect(doc.schedule.tasks.reduce((n, t) => n + t.dependencies.length, 0)).toBe(2)
+    expect(doc.scheduleData.tasks.reduce((n, t) => n + (t.predecessorLinks ?? []).length, 0)).toBe(2)
     await expect(page.locator(icon('IC-61'))).toHaveAttribute('data-armed', 'true')
   })
 
@@ -108,9 +108,9 @@ test('SCN-14 SCN-16 UC-004 show dependencies between tasks (FR-009 T-018 DP-1 DP
     await page.fill(PANEL + 'input[data-field-row="PR-42"]', '2')
     await page.keyboard.press('Tab')
     await settle(page)
-    const links = (await readDocument(page)).schedule.tasks.find((t) => t.uid === b)!.dependencies
+    const links = (await readDocument(page)).scheduleData.tasks.find((t) => t.uid === b)!.predecessorLinks ?? []
     expect(links[0].linkLag).not.toBe(0)
-    expect(links[0].linkType).toBe(1)
+    expect(links[0].type).toBe(1)
   })
 
   await test.step('SCN-14 UC-004.OK: the route is drawn again from the same anchors (T-018a)', async () => {

@@ -1668,9 +1668,9 @@ test('DFC-91: the weekday tier of the ruler is ticked exactly where the day tier
   ).toBeLessThanOrEqual(2)
 })
 
-// Spec: FR-055, HF-8, T-068, T-328, IMPS-808
-// Why: fitPressed returns every collapsed task group to auto (table T-328), so the first task group reads
-// as before the fold; the task groups landed on must fit, or the drawing is already at depth 1.
+// Spec: FR-055, HF-8, T-068, T-328, IMPS-808, IMPS-221
+// Why: fitPressed writes every shown / hiddenUntilZoomIn task group back to automatic (SMJ, IMPS-221 (2)), read off
+// the document: the panel cannot tell a kept fold from the depth the fit picks; the landed task groups must fit.
 // Trap: how many runs table T-068 took is not published by the build, so only its two
 // outcomes are pressed here; FR-055 does not promise a fit, hence the depth-1 escape.
 test('DFC-24: a fit throws away what a person folded, and the task groups it lands on fit', async () => {
@@ -1682,6 +1682,9 @@ test('DFC-24: a fit throws away what a person folded, and the task groups it lan
 
   const foldAll = entranceBy(T109_SOURCE, 'HF-11')
   const fit = entranceBy(T109_SOURCE, 'FR-055')
+  // Why: the show modes are read through the Agent API (FR-065); a file:// page opens no relay, and the case turns it off again.
+  const agentApi = rowOf(specTable('T-109'), 'IC-20').id
+  expect(await pressEntrance(page, agentApi), `${agentApi} is not on the screen`).toBe(true)
 
   const firstTaskGroup = async (): Promise<{ said: string; nameX: number; nameY: number; top: number } | null> =>
     page.evaluate(() => {
@@ -1696,6 +1699,14 @@ test('DFC-24: a fit throws away what a person folded, and the task groups it lan
         nameY: box.y + box.height / 2,
         top: box.top,
       }
+    })
+
+  const foldedShowModes = async (): Promise<string[]> =>
+    page.evaluate(() => {
+      const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { scheduleData: { taskGroups?: { id: string; showMode?: string }[] } } } }).grSchedulerAgentApi
+      return (api.readDocument().scheduleData.taskGroups ?? [])
+        .filter((one) => one.showMode === 'shown' || one.showMode === 'hiddenUntilZoomIn')
+        .map((one) => `${one.id}:${String(one.showMode)}`)
     })
 
   const before = await firstTaskGroup()
@@ -1732,18 +1743,21 @@ test('DFC-24: a fit throws away what a person folded, and the task groups it lan
       'case cannot tell afterwards whether the fold was thrown away',
   ).not.toBe(before.said)
 
+  expect(await foldedShowModes(), 'the fold wrote no hiddenUntilZoomIn, so the fit has nothing to throw away').not.toEqual([])
+
   expect(await pressEntrance(page, fit), `${fit} is not on the screen`).toBe(true)
   await readSettledDrawnSvg(page)
 
   const after = await firstTaskGroup()
   expect(after, 'the first task group went off the screen when the whole was fitted').not.toBeNull()
   if (after === null) return
+  const afterFit = await foldedShowModes()
   expect(
-    after.said,
-    `after a fit the task group still reads ${JSON.stringify(after.said)} and not ` +
-      `${JSON.stringify(before.said)}; the first run of table T-068 throws every fold a person made ` +
-      'away, and FR-055 gives the reason -- a fold left standing shrinks what "the whole" means',
-  ).toBe(before.said)
+    afterFit,
+    `after a fit ${afterFit.length} task groups still hold a fold (${afterFit.slice(0, 4).join(', ')}); ` +
+      'fitPressed writes shown and hiddenUntilZoomIn back to automatic (IMPS-221 (2)), and FR-055 gives the ' +
+      'reason -- a fold left standing shrinks what "the whole" means',
+  ).toEqual([])
 
   const landed = await page.evaluate((canvas: string) => {
     const svg = document.querySelector(canvas)
@@ -1765,6 +1779,7 @@ test('DFC-24: a fit throws away what a person folded, and the task groups it lan
       `y=${Math.round(landed.floor)}, at depth ${landed.deepest}; FR-055 has the deepest depth that ` +
       'fits taken, and only depth 1 may be left over the edge',
   ).toBe(true)
+  expect(await pressEntrance(page, agentApi), `${agentApi} is not on the screen to turn off`).toBe(true)
 })
 
 // Why: these cases run on fresh pages of another context: a page's clock and dialogue are fixed

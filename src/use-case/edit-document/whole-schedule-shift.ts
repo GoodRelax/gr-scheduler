@@ -21,21 +21,24 @@ import {
   workingCalendarOf,
   workingDayShiftOf,
   workingSpansReader,
+  type BaselineTask,
   type CalendarDay,
+  type CommentBox,
   type DateTimeSide,
   type Task,
   type WorkingDayShift,
 } from '../../entity/document-model/schedule/schedule'
+import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { Document } from '../../entity/document-model/document/document'
 import type { EditResult, Refusal } from './edit-document'
-import { edited, refused, reject } from './edit-document'
-import { isAcceptedDay, isInsideWorkingTime } from './edit-project'
+import { acceptedEdit, listsOf, refusedEdit, reject, withScheduleData } from './edit-document'
+import { isAcceptedDay, isInsideWorkingTime, projectSideOf } from './edit-project'
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, WholeScheduleShiftCommand).
 // Spec: T-108
 export type WholeScheduleShiftCommand =
-  | { readonly kind: 'shiftScheduleToStartDate'; readonly newStartDate: string }
+  | { readonly type: 'shiftScheduleToStartDay'; readonly newStartDay: string }
 // </generated>
 
 const COMMAND_ROW = 'CM-99'
@@ -43,8 +46,10 @@ const COMMAND_ROW = 'CM-99'
 const TASK_COLUMNS = DATE_COLUMNS.Task as readonly (keyof Task & string)[]
 const BASELINE_COLUMNS = ['start', 'finish'] as const
 const HIGHLIGHT_COLUMNS = DATE_COLUMNS.HighlightBox
-const COMMENT_COLUMNS = DATE_COLUMNS.CommentBox
-const SETTINGS_COLUMNS = ['scrollDate', 'fitSpanStart', 'fitSpanFinish'] as const
+const LEADER_COLUMNS = DATE_COLUMNS.LeaderTarget as readonly string[]
+const PROJECT_COLUMNS = ['startDate', 'statusDate'] as const
+const SCROLL_COLUMNS = ['leftEdgeDay'] as const
+const FIT_COLUMNS = ['firstDay', 'lastDay'] as const
 
 const DATE_PART = /^(\s*)\d{4}-\d{2}-\d{2}/
 const DATE_PART_LENGTH = 10
@@ -58,8 +63,8 @@ interface MovedText {
 // Spec: WH-6, FR-054
 // Why: a finish at 00:00 is the end of the day before, so that day moves and the text names the day after it.
 /** @purity pure */
-function movedText(text: string | null, side: DateTimeSide, shift: WorkingDayShift): MovedText | null {
-  if (text === null || instantOf(text) === null) return null
+function movedText(text: string | undefined, side: DateTimeSide, shift: WorkingDayShift): MovedText | null {
+  if (text === undefined || instantOf(text) === null) return null
   const written = dayOf(text)
   const read = side === 'finish' ? finishSideDayOf(text) : written
   if (written === null || read === null) return null
@@ -69,7 +74,7 @@ function movedText(text: string | null, side: DateTimeSide, shift: WorkingDayShi
 }
 
 interface ShiftPass {
-  readonly move: (text: string | null, side: DateTimeSide, what: string) => string | null
+  readonly move: (text: string | undefined, side: DateTimeSide, what: string) => string | undefined
   readonly pulledCount: () => number
   readonly outside: () => readonly string[]
 }
@@ -102,7 +107,7 @@ function movedRow<TRow extends object>(
 ): TRow {
   let held = row
   for (const column of columns) {
-    const text = row[column] as unknown as string | null
+    const text = row[column] as unknown as string | undefined
     const moved = pass.move(text, sideOf(column), `${what} ${column}`)
     if (moved !== text) held = { ...held, [column]: moved }
   }
@@ -112,41 +117,53 @@ function movedRow<TRow extends object>(
 // Why: a whole-day range and a single day (WT-6 to WT-8) are read as the day written.
 const AS_DAY = (): DateTimeSide => 'start'
 
+/** @purity pure */
+function movedCommentBox(box: CommentBox, pass: ShiftPass): CommentBox {
+  const columns = LEADER_COLUMNS as readonly (keyof CommentBox['leaderTarget'] & string)[]
+  const leaderTarget = movedRow(box.leaderTarget, columns, AS_DAY, pass, `commentBox ${box.id}`)
+  return leaderTarget === box.leaderTarget ? box : { ...box, leaderTarget }
+}
+
+// Spec: WH-7, S-77, S-518, S-519
+// Why: only a fixed place and a fixed fit range hold days; an automatic one has none to move.
+/** @purity pure */
+function movedSettings(settings: DocumentSettings, pass: ShiftPass): DocumentSettings {
+  const { scrollPosition, fitDayRange } = settings
+  const place = scrollPosition?.type === 'fixed' ? movedRow(scrollPosition, SCROLL_COLUMNS, AS_DAY, pass, 'settings scrollPosition') : undefined
+  const range = fitDayRange?.type === 'fixed' ? movedRow(fitDayRange, FIT_COLUMNS, AS_DAY, pass, 'settings fitDayRange') : undefined
+  const moved = { ...settings, ...(place === undefined ? {} : { scrollPosition: place }) }
+  return range === undefined ? moved : { ...moved, fitDayRange: range }
+}
+
 // Spec: WH-7, WH-8
 /** @purity pure */
 function movedDocument(document: Document, pass: ShiftPass): Document {
-  const schedule = document.schedule
-  const project = schedule.project
-  const onTaskSide = (row: Task | Document['schedule']['baselineTasks'][number]) => (column: string) => sideOfTaskColumn(row, column)
-  return {
-    ...document,
-    schedule: {
-      ...schedule,
-      project: {
-        ...project,
-        startDate: pass.move(project.startDate, 'start', 'project startDate'),
-        statusDate: pass.move(project.statusDate, 'finish', 'project statusDate'),
-      },
-      tasks: schedule.tasks.map((task) => movedRow(task, TASK_COLUMNS, onTaskSide(task), pass, `task ${task.uid}`)),
-      baselineTasks: schedule.baselineTasks.map((one) => movedRow(one, BASELINE_COLUMNS, onTaskSide(one), pass, `baseline ${one.uid}`)),
-      highlightBoxes: schedule.highlightBoxes.map((box) => movedRow(box, HIGHLIGHT_COLUMNS, AS_DAY, pass, `highlightBox ${box.id}`)),
-      commentBoxes: schedule.commentBoxes.map((box) => movedRow(box, COMMENT_COLUMNS, AS_DAY, pass, `commentBox ${box.id}`)),
-    },
-    documentSettings: movedRow(document.documentSettings, SETTINGS_COLUMNS, AS_DAY, pass, 'settings'),
-  }
+  const data = document.scheduleData
+  const lists = listsOf(data)
+  const onTaskSide = (row: Task | BaselineTask) => (column: string) => sideOfTaskColumn(row, column)
+  const project = data.project === undefined ? {} : { project: movedRow(data.project, PROJECT_COLUMNS, projectSideOf, pass, 'project') }
+  const moved = withScheduleData(document, {
+    ...project,
+    tasks: lists.tasks.map((task) => movedRow(task, TASK_COLUMNS, onTaskSide(task), pass, `task ${task.uid}`)),
+    baselineTasks: lists.baselineTasks.map((one) => movedRow(one, BASELINE_COLUMNS, onTaskSide(one), pass, `baseline ${one.uid}`)),
+    highlightBoxes: lists.highlightBoxes.map((box) => movedRow(box, HIGHLIGHT_COLUMNS, AS_DAY, pass, `highlightBox ${box.id}`)),
+    commentBoxes: lists.commentBoxes.map((box) => movedCommentBox(box, pass)),
+  })
+  const settings = document.documentSettings
+  return settings === undefined ? moved : { ...moved, documentSettings: movedSettings(settings, pass) }
 }
 
 type ShiftPlan = { readonly shift: WorkingDayShift | null; readonly currentStart: CalendarDay | null } | { readonly refusal: Refusal }
 
 // Spec: WH-1, WH-2, WH-3, WH-9
 /** @purity pure */
-function shiftPlanOf(document: Document, newStartDate: string): ShiftPlan {
-  const newStart = dayOf(newStartDate)
-  if (newStart === null) return { refusal: reject(COMMAND_ROW, 'FR-159', `not a date: ${newStartDate}`) }
-  if (!isAcceptedDay(newStart)) return { refusal: reject(COMMAND_ROW, 'IV-14', `the new start date leaves the accepted days (table T-214): ${newStartDate}`) }
-  const currentStart = earliestPlanStartDayOf(document.schedule.tasks)
+function shiftPlanOf(document: Document, newStartDay: string): ShiftPlan {
+  const newStart = dayOf(newStartDay)
+  if (newStart === null) return { refusal: reject(COMMAND_ROW, 'FR-159', `not a date: ${newStartDay}`) }
+  if (!isAcceptedDay(newStart)) return { refusal: reject(COMMAND_ROW, 'IV-14', `the new start day leaves the accepted days: ${newStartDay}`) }
+  const currentStart = earliestPlanStartDayOf(listsOf(document.scheduleData).tasks)
   if (currentStart === null) return { shift: null, currentStart }
-  const shift = workingDayShiftOf(workingCalendarOf(document.schedule), currentStart, newStart)
+  const shift = workingDayShiftOf(workingCalendarOf(document.scheduleData), currentStart, newStart)
   return { shift: shift.workingDays === 0 ? null : shift, currentStart }
 }
 
@@ -163,16 +180,16 @@ function walkRefusalOf(error: unknown): Refusal {
 /** @purity pure */
 export function wholeScheduleShifted(document: Document, command: WholeScheduleShiftCommand): EditResult {
   try {
-    const plan = shiftPlanOf(document, command.newStartDate)
-    if ('refusal' in plan) return refused([plan.refusal])
-    if (plan.shift === null) return edited(document)
+    const plan = shiftPlanOf(document, command.newStartDay)
+    if ('refusal' in plan) return refusedEdit([plan.refusal])
+    if (plan.shift === null) return acceptedEdit(document)
     const pass = shiftPassOf(plan.shift)
     const moved = movedDocument(document, pass)
     const outside = pass.outside()
-    if (outside.length > 0) return refused([reject(COMMAND_ROW, 'IV-14', `the shift leaves the accepted days (table T-214): ${outside.join(', ')}`)])
-    return edited(moved)
+    if (outside.length > 0) return refusedEdit([reject(COMMAND_ROW, 'IV-14', `the shift leaves the accepted days: ${outside.join(', ')}`)])
+    return acceptedEdit(moved)
   } catch (error) {
-    return refused([walkRefusalOf(error)])
+    return refusedEdit([walkRefusalOf(error)])
   }
 }
 
@@ -184,10 +201,10 @@ function dayKeyOf(day: CalendarDay): string {
 // Spec: WH-11, BS-3
 /** @purity pure */
 function outsideTaskCountOf(document: Document, moved: Document): number {
-  const within = workingCalendarOf(document.schedule)
+  const within = workingCalendarOf(document.scheduleData)
   const spansOf = workingSpansReader(within)
   const onSide = instantOnSideReader(within)
-  return moved.schedule.tasks.filter((task) => {
+  return listsOf(moved.scheduleData).tasks.filter((task) => {
     const start = onSide(task.start, startSideOf(task))
     const finish = onSide(task.finish, 'finish')
     return (start !== null && !isInsideWorkingTime(spansOf, start, 'start')) || (finish !== null && !isInsideWorkingTime(spansOf, finish, 'finish'))
@@ -200,29 +217,30 @@ function shiftExampleOf(tasks: readonly Task[], shift: WorkingDayShift) {
   const task = tasks.find((one) => instantOf(one.start) !== null)
   const day = task === undefined ? null : earliestPlanStartDayOf([task])
   if (task === undefined || day === null) return null
-  return { name: task.name, before: dayKeyOf(day), after: dayKeyOf(shift.moveDay(day).day) }
+  return { name: task.name ?? '', before: dayKeyOf(day), after: dayKeyOf(shift.moveDay(day).day) }
 }
 
 // Spec: WH-11, QN-15, FR-159, IMPS-751
 // Why: what the question shows before the write; null when the Apply button would move nothing (WH-12).
 /** @purity pure */
-export function wholeScheduleShiftPreviewOf(document: Document, newStartDate: string) {
+export function wholeScheduleShiftPreviewOf(document: Document, newStartDay: string) {
   try {
-    const plan = shiftPlanOf(document, newStartDate)
+    const plan = shiftPlanOf(document, newStartDay)
     if ('refusal' in plan || plan.shift === null || plan.currentStart === null) return null
     const shift = plan.shift
     const pass = shiftPassOf(shift)
     const moved = movedDocument(document, pass)
+    const heldTasks = listsOf(document.scheduleData).tasks
     return {
       currentStart: dayKeyOf(plan.currentStart),
-      typedStart: newStartDate,
+      typedStart: newStartDay,
       newStart: dayKeyOf(shift.toZero),
       isNewStartNonWorking: shift.isNewStartNonWorking,
       workingDays: shift.workingDays,
-      taskCount: moved.schedule.tasks.filter((task, at) => task !== document.schedule.tasks[at]).length,
+      taskCount: listsOf(moved.scheduleData).tasks.filter((task, at) => task !== heldTasks[at]).length,
       pulledCount: pass.pulledCount(),
       outsideCount: outsideTaskCountOf(document, moved),
-      example: shiftExampleOf(document.schedule.tasks, shift),
+      example: shiftExampleOf(heldTasks, shift),
     }
   } catch (error) {
     walkRefusalOf(error)

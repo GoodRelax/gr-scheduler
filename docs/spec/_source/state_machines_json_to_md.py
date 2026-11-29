@@ -734,7 +734,7 @@ def entity_of_column(seat_id):
 def enum_of_column(seat_id):
     """The enum values of the erd.json column whose seat is `AT-<n>`, or None."""
     column = entity_of_column(seat_id)[1]
-    return None if column is None else column.get('json', {}).get('values')
+    return None if column is None else column.get('schema', {}).get('enum')
 
 
 def document_data_problems(region):

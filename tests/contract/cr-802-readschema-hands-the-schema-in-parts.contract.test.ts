@@ -14,10 +14,11 @@ const REAL_COMMANDS_SCHEMA = readRepoFile('docs/spec/_source/grs-commands.schema
 
 const SMALL_DOCUMENT = JSON.stringify({
   title: 'small document',
+  'x-grsChanges': [{ version: '2099-01-01T00:00:00Z' }],
   properties: {
-    schemaVersion: { type: 'string', const: '2099-01-01T00:00:00Z' },
-    schedule: { type: 'object' },
-    settings: { type: 'object' },
+    schemaVersionUtc: { type: 'string' },
+    scheduleData: { type: 'object' },
+    documentSettings: { type: 'object' },
   },
   $defs: {
     Task: {
@@ -282,7 +283,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('agentApiVersionUtc')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -344,7 +345,7 @@ function notesInSpec(): string {
 const defNamesOf = (text: string): string[] => Object.keys(((JSON.parse(text) as Json)['$defs'] ?? {}) as Json)
 
 const versionOf = (text: string): unknown =>
-  (((JSON.parse(text) as Json)['properties'] as Json)['schemaVersion'] as Json)['const']
+  (((JSON.parse(text) as Json)['x-grsChanges'] as Json[] | undefined) ?? []).at(-1)?.['version']
 
 describe('AM-30 readSchema without defs or full is a table of contents', () => {
   it.each([
@@ -352,11 +353,11 @@ describe('AM-30 readSchema without defs or full is a table of contents', () => {
     ['commands', REAL_COMMANDS_SCHEMA],
   ])('which %s lists the version, the top-level keys and one line per definition, far shorter than the schema', async (which, schema) => {
     const { client } = await startRelay()
-    const text = await textOf(client, { which })
+    const text = await textOf(client, { part: which })
     const toc = JSON.parse(text) as Json
     const parsed = JSON.parse(schema) as Json
-    expect(toc['which']).toBe(which)
-    expect(toc['schemaVersion']).toBe(versionOf(REAL_DOCUMENT_SCHEMA))
+    expect(toc['part']).toBe(which)
+    expect(toc['schemaVersionUtc']).toBe(versionOf(REAL_DOCUMENT_SCHEMA))
     expect(toc['topLevelKeys']).toEqual(Object.keys((parsed['properties'] ?? {}) as Json))
     const defs = toc['defs'] as Json[]
     expect(defs.map((one) => one['name'])).toEqual(defNamesOf(schema))
@@ -366,27 +367,27 @@ describe('AM-30 readSchema without defs or full is a table of contents', () => {
 
   it('the document table of contents names the version and definitions of the document schema resource', async () => {
     const { client } = await startRelay()
-    const toc = await jsonOf(client, { which: 'document' })
+    const toc = await jsonOf(client, { part: 'document' })
     const resource = await readResource(client, SCHEMA_URI)
-    expect(toc['schemaVersion']).toBe(versionOf(resource))
+    expect(toc['schemaVersionUtc']).toBe(versionOf(resource))
     expect((toc['defs'] as Json[]).map((one) => one['name'])).toEqual(defNamesOf(resource))
     expect((toc['defs'] as Json[]).length).toBeGreaterThan(0)
   })
 
   it('a schema with definitions lists them in order', async () => {
     const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT, commandsSchema: SMALL_COMMANDS })
-    const document = await jsonOf(client, { which: 'document' })
-    expect(document['schemaVersion']).toBe('2099-01-01T00:00:00Z')
-    expect(document['topLevelKeys']).toEqual(['schemaVersion', 'schedule', 'settings'])
+    const document = await jsonOf(client, { part: 'document' })
+    expect(document['schemaVersionUtc']).toBe('2099-01-01T00:00:00Z')
+    expect(document['topLevelKeys']).toEqual(['schemaVersionUtc', 'scheduleData', 'documentSettings'])
     expect((document['defs'] as Json[]).map((one) => one['name'])).toEqual(['Task', 'Dependency', 'Resource', 'Calendar'])
-    const commands = await jsonOf(client, { which: 'commands' })
+    const commands = await jsonOf(client, { part: 'commands' })
     expect((commands['defs'] as Json[]).map((one) => one['name'])).toEqual(['AddTask', 'NewTask', 'RemoveTask'])
   })
 
   it('works while a page is connected and never asks the page', async () => {
     const started = await startRelay()
     const page = await connectPage(started, () => ({ result: '1.0-fake' }))
-    const toc = await jsonOf(started.client, { which: 'document' })
+    const toc = await jsonOf(started.client, { part: 'document' })
     expect(Array.isArray(toc['defs'])).toBe(true)
     expect(page.callsOf('readSchema')).toHaveLength(0)
   })
@@ -395,39 +396,39 @@ describe('AM-30 readSchema without defs or full is a table of contents', () => {
 describe('AM-30 readSchema with defs hands only those definitions', () => {
   it('Task and Dependency of the document schema are deep-equal to the resource entries', async () => {
     const { client } = await startRelay()
-    const answer = await jsonOf(client, { which: 'document', defs: ['Task', 'Dependency'] })
+    const answer = await jsonOf(client, { part: 'document', defs: ['Task', 'PredecessorLink'] })
     const resource = JSON.parse(await readResource(client, SCHEMA_URI)) as Json
     const all = resource['$defs'] as Json
-    expect(Object.keys(answer['defs'] as Json).sort()).toEqual(['Dependency', 'Task'])
+    expect(Object.keys(answer['defs'] as Json).sort()).toEqual(['PredecessorLink', 'Task'])
     expect((answer['defs'] as Json)['Task']).toEqual(all['Task'])
-    expect((answer['defs'] as Json)['Dependency']).toEqual(all['Dependency'])
+    expect((answer['defs'] as Json)['PredecessorLink']).toEqual(all['PredecessorLink'])
     expect(answer['unknown']).toEqual([])
     const refersTo = answer['refersTo'] as string[]
     expect(refersTo).not.toContain('Task')
-    expect(refersTo).not.toContain('Dependency')
+    expect(refersTo).not.toContain('PredecessorLink')
     for (const name of refersTo) expect(Object.keys(all)).toContain(name)
   })
 
   it('refersTo lists the other definitions that the picked ones point at', async () => {
     const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT, commandsSchema: SMALL_COMMANDS })
-    const answer = await jsonOf(client, { which: 'document', defs: ['Task', 'Dependency'] })
+    const answer = await jsonOf(client, { part: 'document', defs: ['Task', 'Dependency'] })
     expect((answer['refersTo'] as string[]).slice().sort()).toEqual(['Calendar', 'Resource'])
     expect(answer['unknown']).toEqual([])
-    const commands = await jsonOf(client, { which: 'commands', defs: ['AddTask'] })
+    const commands = await jsonOf(client, { part: 'commands', defs: ['AddTask'] })
     expect(commands['refersTo']).toEqual(['NewTask'])
     expect(Object.keys(commands['defs'] as Json)).toEqual(['AddTask'])
   })
 
   it('names that are not definitions come back as unknown', async () => {
     const { client } = await startRelay()
-    const answer = await jsonOf(client, { which: 'document', defs: ['Task', 'NoSuch'] })
+    const answer = await jsonOf(client, { part: 'document', defs: ['Task', 'NoSuch'] })
     expect(answer['unknown']).toEqual(['NoSuch'])
     expect(Object.keys(answer['defs'] as Json)).toEqual(['Task'])
   })
 
   it('works with no page connected and for the commands schema', async () => {
     const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT, commandsSchema: SMALL_COMMANDS })
-    const answer = await jsonOf(client, { which: 'commands', defs: ['RemoveTask', 'Missing'] })
+    const answer = await jsonOf(client, { part: 'commands', defs: ['RemoveTask', 'Missing'] })
     expect(answer['unknown']).toEqual(['Missing'])
     expect(Object.keys(answer['defs'] as Json)).toEqual(['RemoveTask'])
   })
@@ -439,19 +440,19 @@ describe('AM-30 readSchema with full true hands the whole text', () => {
     ['commands', COMMANDS_URI],
   ])('which %s with full true is the same text as resources/read', async (which, uri) => {
     const { client } = await startRelay()
-    const text = await textOf(client, { which, full: true })
+    const text = await textOf(client, { part: which, returnWholeSchema: true })
     expect(text).toBe(await readResource(client, uri))
   })
 
   it('full true wins over defs', async () => {
     const { client } = await startRelay()
-    const text = await textOf(client, { which: 'document', defs: ['Task'], full: true })
+    const text = await textOf(client, { part: 'document', defs: ['Task'], returnWholeSchema: true })
     expect(text).toBe(await readResource(client, SCHEMA_URI))
   })
 
   it('full false is a table of contents', async () => {
     const { client } = await startRelay()
-    const toc = await jsonOf(client, { which: 'document', full: false })
+    const toc = await jsonOf(client, { part: 'document', returnWholeSchema: false })
     expect(Array.isArray(toc['defs'])).toBe(true)
     expect(toc['topLevelKeys']).toBeDefined()
   })
@@ -460,35 +461,35 @@ describe('AM-30 readSchema with full true hands the whole text', () => {
 describe('AM-30 readSchema with which notes hands the short notes', () => {
   it('is the text printed in the table of agent members, ASCII only, with no row id', async () => {
     const { client } = await startRelay()
-    const text = await textOf(client, { which: 'notes' })
+    const text = await textOf(client, { part: 'notes' })
     expect(text).toBe(notesInSpec())
     expect(text).toMatch(/^[\x09\x0a\x0d\x20-\x7e]+$/)
     expect(text).not.toMatch(/\b[A-Z]{1,4}-\d+[a-z]?\b/)
     expect(text).toContain('linkLag')
-    expect(text).toContain('uidHighWaterMark')
+    expect(text).toContain('highestIssuedUid')
     expect(text).toContain('scheduleDataTimeZone')
   })
 
   it('works while a page is connected without asking the page', async () => {
     const started = await startRelay()
     const page = await connectPage(started, () => ({ result: '1.0-fake' }))
-    expect(await textOf(started.client, { which: 'notes' })).toBe(notesInSpec())
+    expect(await textOf(started.client, { part: 'notes' })).toBe(notesInSpec())
     expect(page.callsOf('readSchema')).toHaveLength(0)
   })
 })
 
 describe('AM-30 readSchema refuses a malformed request as a value', () => {
   it.each([
-    [{ which: 'other' }],
+    [{ part: 'other' }],
     [{}],
-    [{ which: 7 }],
-    [{ which: 'toString' }],
-    [{ which: 'document', defs: 'Task' }],
-    [{ which: 'document', defs: [1] }],
-    [{ which: 'commands', defs: ['Task', 2] }],
-    [{ which: 'document', full: 'yes' }],
-    [{ which: 'document', full: 1 }],
-    [{ which: 'notes', full: 'true' }],
+    [{ part: 7 }],
+    [{ part: 'toString' }],
+    [{ part: 'document', defs: 'Task' }],
+    [{ part: 'document', defs: [1] }],
+    [{ part: 'commands', defs: ['Task', 2] }],
+    [{ part: 'document', returnWholeSchema: 'yes' }],
+    [{ part: 'document', returnWholeSchema: 1 }],
+    [{ part: 'notes', returnWholeSchema: 'true' }],
   ])('%j answers malformedRequest', async (args) => {
     const { client } = await startRelay()
     const result = await client.callTool('readSchema', args as Json)
@@ -520,10 +521,10 @@ describe('AG-12 the initialize instructions and the tool list point at the parts
     const tool = tools.find((one) => one['name'] === 'readSchema')
     const input = tool?.['inputSchema'] as Json
     const properties = input['properties'] as Record<string, Json>
-    expect(Object.keys(properties).sort()).toEqual(['defs', 'full', 'which'])
-    expect([...(properties['which']?.['enum'] as string[])].sort()).toEqual(['commands', 'document', 'notes'])
+    expect(Object.keys(properties).sort()).toEqual(['defs', 'part', 'returnWholeSchema'])
+    expect([...(properties['part']?.['enum'] as string[])].sort()).toEqual(['commands', 'document', 'notes'])
     expect(properties['defs']?.['type']).toBe('array')
     expect((properties['defs']?.['items'] as Json)['type']).toBe('string')
-    expect(properties['full']?.['type']).toBe('boolean')
+    expect(properties['returnWholeSchema']?.['type']).toBe('boolean')
   })
 })

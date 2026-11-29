@@ -22,7 +22,7 @@ import {
   type CalendarDay,
   type DateTimeSide,
   type InstantOnSide,
-  type Schedule,
+  type ScheduleData,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 import {
@@ -189,34 +189,36 @@ function hintDayText(at: HintDay, context: HintContext, language: DisplayLanguag
 }
 
 /** @purity pure */
-function hintDayOf(text: string | null, side: DateTimeSide): HintDay | null {
+function hintDayOf(stored: string | null | undefined, side: DateTimeSide): HintDay | null {
+  const text = stored ?? null
   const day = dayOf(text)
-  return day === null ? null : { day, text, side }
+  return day === null || text === null ? null : { day, text, side }
 }
 
 type HintTimes = Pick<DocumentSettings, 'isTimeOfDayVisible' | 'viewTimeZone'>
 
-const NO_HINT_TIMES: HintTimes = { isTimeOfDayVisible: false, viewTimeZone: null }
+const NO_HINT_TIMES: HintTimes = { isTimeOfDayVisible: false }
 
 const NO_HINT_CONTEXT: HintContext = { assigneeNames: [], shown: null }
 
 // Spec: TL-7, FR-059
 // Why: asked of labeledAssigneeUidOf one name at a time, so FR-059's filter and order stay in ScheduleLayout alone.
 /** @purity pure */
-function assigneeNamesOf(schedule: Schedule, taskUid: number): readonly string[] {
+function assigneeNamesOf(schedule: ScheduleData, taskUid: number): readonly string[] {
   const names: string[] = []
   let left = schedule
   for (let next = labeledAssigneeUidOf(left, taskUid); next !== null; next = labeledAssigneeUidOf(left, taskUid)) {
     const named = next
-    names.push(left.resources.find((one) => one.uid === named)?.name ?? '')
-    left = { ...left, resources: left.resources.filter((one) => one.uid !== named) }
+    const resources = left.resources ?? []
+    names.push(resources.find((one) => one.uid === named)?.name ?? '')
+    left = { ...left, resources: resources.filter((one) => one.uid !== named) }
   }
   return names
 }
 
 // Spec: TL-7, TL-10
 /** @purity pure */
-function hintContextOf(schedule: Schedule | null, taskUid: number, times: HintTimes = NO_HINT_TIMES): HintContext {
+function hintContextOf(schedule: ScheduleData | null, taskUid: number, times: HintTimes = NO_HINT_TIMES): HintContext {
   if (schedule === null) return NO_HINT_CONTEXT
   const shown = times.isTimeOfDayVisible ? shownInstantReader(schedule, times.viewTimeZone) : null
   return { assigneeNames: assigneeNamesOf(schedule, taskUid), shown }
@@ -358,7 +360,7 @@ function actualRow(task: Task, context: HintContext, language: DisplayLanguage):
 // Spec: TL-8, FR-090, SQ-5
 /** @purity pure */
 function percentRow(task: Task, stateWord: string, language: DisplayLanguage): TooltipRow | null {
-  if (task.percentComplete === null || task.actualStart === null) return null
+  if (task.percentComplete === undefined || task.actualStart === undefined) return null
   const value = `${task.percentComplete}${PERCENT_SIGN}${STATE_OPEN}${stateWord}${STATE_CLOSE}`
   return labeledRow(columnWord(PROGRESS_LINE_ROW, language), value)
 }
@@ -396,7 +398,7 @@ const WORKING_DAYS_WORDS = displayWords.propertyField.find((entry) => entry.part
 // Spec: TL-12, FR-047, DX-10, DG-4, IMPS-541
 // Why: DX-10's count under DG-4's word, so the tip and the report never differ on one delay.
 /** @purity pure */
-function lateRow(task: Task, schedule: Schedule, statusDate: CalendarDay | null, language: DisplayLanguage): TooltipRow | null {
+function lateRow(task: Task, schedule: ScheduleData, statusDate: CalendarDay | null, language: DisplayLanguage): TooltipRow | null {
   const days = lateWorkingDaysOf(task, schedule, statusDate)
   if (days === null) return null
   const unit = WORKING_DAYS_WORDS?.[language] ?? WORKING_DAYS_UNIT_PART
@@ -427,7 +429,7 @@ function taskHintRows(
 
 // Spec: TL-2, DA-6
 /** @purity pure */
-export function deadlineHint(task: Task, schedule: Schedule | null, language: DisplayLanguage, times = NO_HINT_TIMES): string | null {
+export function deadlineHint(task: Task, schedule: ScheduleData | null, language: DisplayLanguage, times = NO_HINT_TIMES): string | null {
   const context = hintContextOf(schedule, task.uid, times)
   const marked = deadlineDayText(task, context, language)
   if (marked === null) return null
@@ -437,7 +439,7 @@ export function deadlineHint(task: Task, schedule: Schedule | null, language: Di
 
 // Spec: TL-3
 /** @purity pure */
-export function baselineHint(baseline: BaselineTask, schedule: Schedule | null, language: DisplayLanguage, times = NO_HINT_TIMES): string {
+export function baselineHint(baseline: BaselineTask, schedule: ScheduleData | null, language: DisplayLanguage, times = NO_HINT_TIMES): string {
   const context = hintContextOf(schedule, baseline.uid, times)
   const name = baseline.name ?? ''
   const plan = planRow(baseline, context, language)
@@ -472,9 +474,9 @@ function surfaceAnchorOf(readings: ScreenViewReadings): { readonly surface?: str
 // Why: IC-143 sits in the three table windows; the refusal is the one of the window under the pointer.
 /** @purity pure */
 function entryRefusalUnderPointer(shown: Omit<ScreenView, 'tooltips'>, readings: ScreenViewReadings, icon: IconId): string | null {
-  const underPointer = readings.tableWindowUnderPointer ?? (readings.isPointerOnSearchPanel === true ? 'searchPanel' : null)
+  const underPointer = readings.tableWindowUnderPointer ?? (readings.isPointerOnSearchPanel === true ? 'searchWindow' : null)
   if (underPointer === null) return null
-  const view = underPointer === 'searchPanel' ? shown.searchPanel : underPointer === 'resourceList' ? shown.resourceList : shown.delayDiagnosticsReport
+  const view = underPointer === 'searchWindow' ? shown.searchPanel : underPointer === 'resourceListWindow' ? shown.resourceList : shown.delayDiagnosticsReport
   return view?.entryRefusals?.find((one) => one.icon === icon)?.reason ?? null
 }
 
@@ -519,13 +521,13 @@ function textOnly(text: string | null): HintShown | null {
 /** @purity pure */
 function hintShownOf(
   holder: HintHolder,
-  schedule: Schedule,
+  schedule: ScheduleData,
   language: DisplayLanguage,
   times: HintTimes,
   diagnosed: ScreenViewReadings['diagnosedMarkers'],
 ): HintShown | null {
   if (holder.kind === 'baseline') {
-    const baseline = schedule.baselineTasks.find((one) => one.uid === holder.taskUid)
+    const baseline = (schedule.baselineTasks ?? []).find((one) => one.uid === holder.taskUid)
     return baseline === undefined ? null : textOnly(baselineHint(baseline, schedule, language, times))
   }
   const task = taskByUid(schedule, holder.taskUid)
@@ -544,7 +546,7 @@ function hintShownOf(
 function taskTooltipOf(
   session: ScreenSession,
   readings: ScreenViewReadings,
-  schedule: Schedule,
+  schedule: ScheduleData,
   times: HintTimes,
 ): Tooltip | null {
   const pointer = readings.pointer
@@ -564,7 +566,7 @@ export function tooltipsFromScreenView(
   settings: DocumentSettings,
   session: ScreenSession,
   readings: ScreenViewReadings,
-  schedule: Schedule,
+  schedule: ScheduleData,
 ): readonly Tooltip[] {
   if (session.screen.tooltipDisplayState.kind === 'dismissed') return []
 
@@ -685,7 +687,7 @@ export function dualCursorReadoutOf(
   const { cursorADate, cursorBDate } = readoutInstants(regions, settings, session, pointer.x)
   const toView = cursorViewOf(settings, dataRegion)
   const { left, right } = inDateOrder(toView(cursorADate), toView(cursorBDate))
-  const inTime = settings.isTimeOfDayVisible
+  const inTime = settings.isTimeOfDayVisible === true
   return {
     lines: [
       readoutWord('left', language).replace('{date}', () => readoutDate(left, inTime, language)),
@@ -717,5 +719,5 @@ export function guideCursorLabelOf(
   const instant = cursorInstantAtX(axis, pointer.x, settings)
   const shown = cursorViewOf(settings, dataRegion)(instant)
   if (shown === null) return null
-  return { text: cursorInstantText(shown, settings.isTimeOfDayVisible, displayLanguageOf(session)), at: pointer }
+  return { text: cursorInstantText(shown, settings.isTimeOfDayVisible === true, displayLanguageOf(session)), at: pointer }
 }

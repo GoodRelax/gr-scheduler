@@ -16,6 +16,8 @@ import type {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { helpModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
 import { keysWords } from '../../src/adapter/screen-renderer/tooltips'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   emptyScreenSession,
   type ScreenSession,
@@ -243,7 +245,9 @@ describe('CR-405 -- the premises read from the manuscript', () => {
   })
 })
 
-const THEME_HUE = Number(bare(rowOf(specTable('T-216'), 'S-73').by[H_DEFAULT] ?? ''))
+// Why: S-73 holds the name of the theme hue (table T-202); the theme carries the angle GRS gives that name.
+const THEME_HUE_NAME = bare(rowOf(specTable('T-202'), 'S-73').by[H_DEFAULT] ?? '').replace(/'/g, '')
+const THEME_HUE = themeHueDegreesOf({ themeHue: THEME_HUE_NAME as NonNullable<DocumentSettings['themeHue']> })
 
 const rootOf = (language: DisplayLanguage): ScreenSession => ({
   ...emptyScreenSession,

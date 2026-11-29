@@ -195,7 +195,7 @@ const base = (): Document => asDocument({ tasks: [taskRow(1), taskRow(2)] })
 const run = (command: DocumentCommand): EditResult => editDocument(base(), command, LIMITS, 'Task group')
 
 const iv14RowsAfter = (document: Document): readonly string[] =>
-  scheduleViolations(document.schedule, document.documentSettings as DocumentSettings)
+  scheduleViolations(document.scheduleData, document.documentSettings as DocumentSettings)
     .filter((one) => one.row === 'IV-14')
     .map((one) => `${one.at}: ${one.what}`)
 
@@ -205,30 +205,40 @@ interface CommandCase {
 }
 
 const CASES: readonly CommandCase[] = [
-  { name: 'setStatusDate', at: (when) => ({ kind: 'setStatusDate', statusDate: when }) },
+  { name: 'setStatusDate', at: (when) => ({ type: 'editProject', set: { statusDate: when } }) },
   {
     name: 'createCommentBox (anchor.date)',
-    at: (when) => ({ kind: 'createCommentBox', commentBoxId: COMMENT_BOX_ID, anchor: { date: when, taskGroupId: rowIdOf(0) } }),
+    at: (when) => ({
+      type: 'createCommentBox',
+      commentBoxId: COMMENT_BOX_ID,
+      leaderTarget: { type: 'freePoint', dateTime: when, taskGroupId: rowIdOf(0), taskGroupTopOffsetPercent: 50 },
+    }),
   },
   {
     name: 'createHighlightBox (range.start)',
     at: (when) => ({
-      kind: 'createHighlightBox',
+      type: 'createHighlightBox',
       highlightBoxId: HIGHLIGHT_BOX_ID,
-      range: { start: when, finish: april(20, '00:00:00'), topTaskGroupId: rowIdOf(0), bottomTaskGroupId: rowIdOf(1) },
+      firstDay: when.slice(0, 10),
+      lastDay: april(20, '00:00:00').slice(0, 10),
+      firstTaskGroupId: rowIdOf(0),
+      lastTaskGroupId: rowIdOf(1),
     }),
   },
   {
     name: 'createHighlightBox (range.finish)',
     at: (when) => ({
-      kind: 'createHighlightBox',
+      type: 'createHighlightBox',
       highlightBoxId: HIGHLIGHT_BOX_ID,
-      range: { start: april(1, '00:00:00'), finish: when, topTaskGroupId: rowIdOf(0), bottomTaskGroupId: rowIdOf(1) },
+      firstDay: april(1, '00:00:00').slice(0, 10),
+      lastDay: when.slice(0, 10),
+      firstTaskGroupId: rowIdOf(0),
+      lastTaskGroupId: rowIdOf(1),
     }),
   },
-  { name: 'setTaskPlanDates (start)', at: (when) => ({ kind: 'setTaskPlanDates', taskUid: 1, start: when, finish: april(10, S_483) }) },
-  { name: 'setTaskPlanDates (finish)', at: (when) => ({ kind: 'setTaskPlanDates', taskUid: 1, start: april(6, S_482), finish: when }) },
-  { name: 'setTaskDeadline', at: (when) => ({ kind: 'setTaskDeadline', taskUid: 1, deadline: when }) },
+  { name: 'setTaskPlanDates (start)', at: (when) => ({ type: 'editTask', taskUid: 1, set: { start: when, finish: april(10, S_483) } }) },
+  { name: 'setTaskPlanDates (finish)', at: (when) => ({ type: 'editTask', taskUid: 1, set: { start: april(6, S_482), finish: when } }) },
+  { name: 'setTaskDeadline', at: (when) => ({ type: 'editTask', taskUid: 1, set: { deadline: when } }) },
 ]
 
 // Why: the plan-date cases need finish >= start (IV-10), so each case writes only the side it names;

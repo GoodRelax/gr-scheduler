@@ -12,7 +12,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
@@ -31,7 +31,7 @@ const TL_13_PARTS =
   '⭐ 日を書く行（`TL-5`・`TL-6`・`TL-9`）の値は、さらに部分（始めの日・その曜日・その時刻・`-`・終わりの日・その曜日・その時刻）ごとに列に置き、同じ部分は行をまたいで同じ位置から書くこと（MUST）'
 
 const SETTINGS = SETTINGS_DEFAULTS as unknown as DocumentSettings
-const TIME_SHOWN = { ...SETTINGS_DEFAULTS, isTimeOfDayVisible: true, viewTimeZone: null } as unknown as DocumentSettings
+const TIME_SHOWN = { ...SETTINGS_DEFAULTS, isTimeOfDayVisible: true, viewTimeZone: { type: 'sameAsScheduleData' } } as unknown as DocumentSettings
 const THE_UID = 3
 
 type Weekday = 'Thu' | 'Fri' | 'Sat'
@@ -70,7 +70,7 @@ const readings = {
 
 const tipOf = (task: Readonly<Record<string, unknown>>, language: Language, settings: DocumentSettings = SETTINGS): Tooltip => {
   const shown = { frame: { scrollbars: [] } } as unknown as Omit<ScreenView, 'tooltips'>
-  const schedule: Schedule = scheduleOf({ tasks: [taskOf({ uid: THE_UID, name: 'a named task', ...task })] })
+  const schedule: ScheduleData = scheduleOf({ tasks: [taskOf({ uid: THE_UID, name: 'a named task', ...task })] })
   const tip = tooltipsFromScreenView(shown, settings, sessionIn(language), readings, schedule).find(
     (one) => one.anchor.kind === 'task',
   )

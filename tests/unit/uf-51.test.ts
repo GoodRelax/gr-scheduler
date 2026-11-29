@@ -1372,7 +1372,7 @@ describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', ()
         browser({ opens: { rejectsWith: dismissal() }, saves: 'noApi' }).environment,
       )
       const reading = await store.readFileToOpen('chooser')
-      return reading.ok ? { reason: 'ok', what: '' } : reading.fault
+      return reading.ok ? { reason: 'isAccepted', what: '' } : reading.fault
     },
     permissionLost: async () => {
       const { store } = await opened({
@@ -1380,21 +1380,21 @@ describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', ()
         createWritableFails: { rejectsWith: denial() },
       })
       const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
-      return writing.ok ? { reason: 'ok', what: '' } : writing.fault
+      return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault
     },
     noOpenedFile: async () => {
       const store = fileSystemAccessFileStore(
         browser({ opens: 'noApi', saves: 'noApi' }).environment,
       )
       const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
-      return writing.ok ? { reason: 'ok', what: '' } : writing.fault
+      return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault
     },
     unavailable: async () => {
       const store = fileSystemAccessFileStore(
         browser({ opens: 'noApi', saves: 'noApi' }).environment,
       )
       const reading = await store.readFileToOpen('chooser')
-      return reading.ok ? { reason: 'ok', what: '' } : reading.fault
+      return reading.ok ? { reason: 'isAccepted', what: '' } : reading.fault
     },
   }
 

@@ -33,17 +33,23 @@ const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find(
 
 const ENTER: HumanInput = { kind: 'key', key: 'Enter', modifiers: { ctrl: false, shift: false, alt: false, meta: false } }
 
+const TASK_GROUP_A = '7a000000-0000-4000-8000-00000000000a'
+const TASK_GROUP_B = '7a000000-0000-4000-8000-00000000000b'
+const TASK_GROUP_C = '7a000000-0000-4000-8000-00000000000c'
+
 const TASK_GROUPS = [
-  { id: 'task-group-a', parentId: null },
-  { id: 'task-group-b', parentId: null },
-  { id: 'task-group-c', parentId: null },
+  { id: TASK_GROUP_A, parentId: null },
+  { id: TASK_GROUP_B, parentId: null },
+  { id: TASK_GROUP_C, parentId: null },
 ]
 
 // Why: a long plan, so the body center stands clear of the progress marker and dummy that answer first (T-266).
 const LONG_PLAN = { start: '2026-04-06T08:00:00', finish: '2026-06-26T17:00:00' }
 
 const documentWithTaskGroups = (): Document =>
-  taskGroupDocument(TASK_GROUPS, {}, { tasks: TASK_GROUPS.map((_one, index) => taskOf(index + 1, LONG_PLAN)) }) as unknown as Document
+  taskGroupDocument(TASK_GROUPS, {}, {
+    tasks: TASK_GROUPS.map((one, index) => taskOf(index + 1, { ...LONG_PLAN, grs: { taskGroupId: one.id } })),
+  }) as unknown as Document
 
 const pickedItems = (stage: ExportStage): readonly unknown[] =>
   stage.loop.agentApiSeams().source.readSnapshot().selection.items
@@ -67,9 +73,9 @@ describe('SK-19 -- Enter, once nothing else is left to it, clears both selection
   it(`"${CLAUSE_BOTH_CLEARED}"`, async () => {
     const stage = exportStage(documentWithTaskGroups())
     await clickTask(stage, 1)
-    await stage.pressRow(TASK_GROUP_PANEL, null, 'task-group-b')
+    await stage.pressRow(TASK_GROUP_PANEL, null, TASK_GROUP_B)
     expect(pickedItems(stage), 'premise: a task is picked').toHaveLength(1)
-    expect(chosenTaskGroups(stage), 'premise: a task group is chosen').toEqual(['task-group-b'])
+    expect(chosenTaskGroups(stage), 'premise: a task group is chosen').toEqual([TASK_GROUP_B])
     for (let turn = 0; turn < 3 && stage.lastView().propertiesPanel !== null; turn += 1) await stage.press(ENTER)
     expect(stage.lastView().propertiesPanel, 'premise: Enter took the panel down first').toBeNull()
     expect(pickedItems(stage).length + chosenTaskGroups(stage).length, 'premise: both are still picked').toBe(2)
@@ -92,7 +98,7 @@ describe('FR-091 -- one Enter closes and clears only for a name just created', (
     await stage.press({ kind: 'key', key: 'x', modifiers: { ctrl: false, shift: false, alt: false, meta: false } })
     stage.commitNext({ row: nameField?.row ?? '', key: control?.key, text: 'renamed later' } as unknown as FieldCommit)
     await stage.press(ENTER)
-    const renamed = stage.loop.document().schedule.tasks.find((one) => one.uid === 2)
+    const renamed = (stage.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === 2)
     expect(renamed?.name, 'premise: Enter settled the name').toBe('renamed later')
     expect(pickedItems(stage)).toEqual([{ kind: 'task', uid: 2 }])
   })
@@ -102,22 +108,22 @@ describe('FR-085 -- a task group selection points only at task groups the docume
   it(`"${CLAUSE_TASK_GROUPS_IN_THE_DOCUMENT}" -- a chosen task group taken away by a write and given back by undo comes back unchosen`, async () => {
     const document = documentWithTaskGroups()
     const stage = exportStage(document)
-    await stage.pressRow(TASK_GROUP_PANEL, null, 'task-group-b')
-    expect(chosenTaskGroups(stage), 'premise: the task group is chosen').toEqual(['task-group-b'])
+    await stage.pressRow(TASK_GROUP_PANEL, null, TASK_GROUP_B)
+    expect(chosenTaskGroups(stage), 'premise: the task group is chosen').toEqual([TASK_GROUP_B])
     const api = installAgentApi({
       ...stage.loop.agentApiSeams(),
       writerName: 'w3-t3-tester',
-      schemaVersion: document.schemaVersion,
+      schemaVersion: document.schemaVersionUtc,
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind: commandNameOf('CM-27'), taskGroupId: 'task-group-b', newTaskGroupId: 'task-group-fresh' }] as never,
+      commands: [{ type: commandNameOf('CM-27'), taskGroupId: TASK_GROUP_B }] as never,
     })
     await stage.pointAt(1, 1)
-    expect(outcome.ok, 'premise: the write took the task group away').toBe(true)
-    expect(stage.loop.document().schedule.taskGroups.some((one) => one.id === 'task-group-b')).toBe(false)
+    expect(outcome.isAccepted, 'premise: the write took the task group away').toBe(true)
+    expect((stage.loop.document().scheduleData.taskGroups ?? []).some((one) => one.id === TASK_GROUP_B)).toBe(false)
     await stage.take('IC-5')
-    expect(stage.loop.document().schedule.taskGroups.some((one) => one.id === 'task-group-b'), 'premise: undo gave the task group back').toBe(true)
+    expect((stage.loop.document().scheduleData.taskGroups ?? []).some((one) => one.id === TASK_GROUP_B), 'premise: undo gave the task group back').toBe(true)
     expect(chosenTaskGroups(stage)).toEqual([])
   })
 })

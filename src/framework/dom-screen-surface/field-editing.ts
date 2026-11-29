@@ -61,6 +61,18 @@ function isChorded(key: Partial<KeyboardEvent>): boolean {
 }
 
 /** @purity pure */
+export function isEnterTyped(event: Event): boolean {
+  const key = event as Partial<KeyboardEvent>
+  return key.key === HOST_ENTER && key.isComposing !== true
+}
+
+/** @purity pure */
+function isPlainEnter(event: Event): boolean {
+  const key = event as Partial<KeyboardEvent>
+  return isEnterTyped(event) && !isChorded(key) && key.shiftKey !== true
+}
+
+/** @purity pure */
 function isUnchordedDeleteKey(key: Partial<KeyboardEvent>): boolean {
   return HOST_DELETE_KEYS.has(key.key) && !isChorded(key)
 }
@@ -300,6 +312,12 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   /** @purity non-pure */
   function releaseTakenBackText(held: TextEntryControl): void {
     if (heldTextControl !== held || !isHeldTextTakenBack) return
+    letGoOfHeldText(held)
+  }
+  // Trap: blur before clearing heldTextControl: onFieldChange drops the repeated change only
+  // while heldTextControl names the control, or one value is written twice.
+  /** @purity non-pure */
+  function letGoOfHeldText(held: TextEntryControl): void {
     if (typeof held.blur === 'function') held.blur()
     holdText(null)
     heldTextValueAtFocus = ''
@@ -371,24 +389,14 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   /** @purity non-pure */
   listen('keydown', (event: Event) => {
     const held = heldTextControl
-    if (held === null) return
-    const key = event as Partial<KeyboardEvent>
-    if (key.key !== HOST_ENTER || key.isComposing === true) return
-    if (key.ctrlKey === true || key.altKey === true) return
-    if (key.metaKey === true || key.shiftKey === true) return
+    if (held === null || !isPlainEnter(event)) return
     if (isPressTakenByStandingNotice(HOST_ENTER)) return
     const commit = fieldCommitOf(event.target)
     if (commit === null) return
     if (jointRow.holds(held)) fieldCommit = jointRow.settle() ?? fieldCommit
     else if (commit.text !== heldTextValueAtFocus) fieldCommit = commit
     heldTextValueAtFocus = commit.text
-    // Trap: blur before clearing heldTextControl: onFieldChange drops the repeated change only
-    // while heldTextControl names the control, or one value is written twice.
-    if (typeof held.blur === 'function') held.blur()
-    holdText(null)
-    heldTextValueAtFocus = ''
-    isFieldHeld = false
-    isHeldTextTakenBack = false
+    letGoOfHeldText(held)
   })
 
   // Why: on the host, not the root or readScreenPartAt: the schedule is outside this tree,
@@ -428,10 +436,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
 
     if (textEntryControlOf(pressedOn) !== null) return
 
-    if (typeof held.blur === 'function') held.blur()
-    holdText(null)
-    heldTextValueAtFocus = ''
-    isFieldHeld = false
+    letGoOfHeldText(held)
   }
 
   let documentTitleEntry: TextEntryControl | null = null
@@ -540,11 +545,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
       closeDocumentTitleField()
     })
     field.addEventListener('keydown', (event: Event) => {
-      if (!isStanding()) return
-      const key = event as Partial<KeyboardEvent>
-      if (key.key !== HOST_ENTER || key.isComposing === true) return
-      if (key.ctrlKey === true || key.altKey === true) return
-      if (key.metaKey === true || key.shiftKey === true) return
+      if (!isStanding() || !isPlainEnter(event)) return
       if (isPressTakenByStandingNotice(HOST_ENTER)) return
       settleDocumentTitle()
       closeDocumentTitleField()

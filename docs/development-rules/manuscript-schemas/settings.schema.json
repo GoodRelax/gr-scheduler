@@ -85,6 +85,52 @@
     }
    }
   },
+  "documentSettings": {
+   "description": "CR-851: the stored keys of documentSettings, in the order GRS writes them (JDG-3715). Each entry of `keys` is the id of a row that carries `schema`; a dotted key nests under the row of its parent, listed before it. erd_json_to_schema.py prints the object from these rows alone -- no table decides by its membership what is stored.",
+   "type": "object",
+   "required": [
+    "title",
+    "description",
+    "keys"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "$comment": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The title the schema prints on documentSettings."
+    },
+    "description": {
+     "type": "object",
+     "required": [
+      "en"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "en": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "The description the schema prints on documentSettings, in English."
+    },
+    "keys": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^S-[0-9]+[a-z]?$"
+     }
+    }
+   }
+  },
   "blocks": {
    "type": "array",
    "minItems": 1,
@@ -453,7 +499,7 @@
    }
   },
   "shape": {
-   "description": "CR-723: the shapes a stored settings value takes when it holds fields (a column filter, a sort), printed as one numbered table. ⭐ A shape is held ONCE here and every settings row whose value takes it names it from its own `json` ({\"kind\": \"ref\", \"entity\": NAME}); erd_json_to_schema.py turns each shape into one $defs entry, so three tables that share a shape do not hold three copies of it. Its rows carry no row ID: a field is named by its shape and its name (`ColumnFilter.column`), the way an erd.json column is.",
+   "description": "CR-723: the shapes a stored settings value takes when it holds fields (a column filter, a sort), printed as one numbered table. ⭐ A shape is held ONCE here and every schema that takes it names it with $ref #/$defs/NAME; erd_json_to_schema.py turns each shape into one $defs entry, so three tables that share a shape do not hold three copies of it. Its rows carry no row ID: a field is named by its shape and its name (`ColumnFilter.column`), the way an erd.json column is.",
    "type": "object",
    "required": [
     "kind",
@@ -511,12 +557,20 @@
     "blank_before_header": {
      "type": "string"
     },
-    "nullable": {
-     "description": "The shapes whose value may also be null (a sort that sorts nothing). The definition admits null, as $defs/DateTime does, because the reading walker resolves a reference and stops: a property cannot add null beside one.",
-     "type": "array",
-     "items": {
-      "type": "string",
-      "pattern": "^[A-Z][A-Za-z]*$"
+    "shapes": {
+     "description": "CR-851: each shape's own JSON Schema keywords besides its properties and required list (type, additionalProperties, the variant rules), by shape name.",
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "schema"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "schema": {
+        "type": "object"
+       }
+      }
      }
     },
     "fields": {
@@ -529,7 +583,8 @@
        "name",
        "type",
        "note",
-       "json"
+       "required",
+       "schema"
       ],
       "additionalProperties": false,
       "properties": {
@@ -549,9 +604,27 @@
        "note": {
         "$ref": "#/$defs/cell"
        },
-       "json": {
-        "description": "The field's machine type, in the shape erd.json gives an entity column.",
-        "type": "object"
+       "schemaNote": {
+        "type": "object",
+        "required": [
+         "en"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "en": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "description": "The description the schema prints on this field, in English (Chapter 6.2)."
+       },
+       "required": {
+        "type": "boolean",
+        "description": "CR-851: whether the key must be written inside the object that holds it. An optional key is omitted when it has no value; GRS JSON never writes null or []."
+       },
+       "schema": {
+        "type": "object",
+        "description": "The value schema of the field, as plain JSON Schema without its description."
        }
       }
      }
@@ -714,13 +787,15 @@
         "$ref": "#/$defs/cell"
        },
        "json": {
-        "description": "The machine type, in the same shape erd.json gives an entity column. Stated only for a row whose printed 型 cell is written for a person and cannot be machine-read.",
+        "description": "The machine type in the alpha mini-language, kept only for the rows that are not documentSettings keys and that tools/generate_entity_types.py still reads. erd_json_to_schema.py reads `schema` instead (CR-851).",
         "type": "object"
        },
        "schemaNote": {
         "description": "The description the GRS JSON schema prints on this documentSettings key, in the same shape and under the same rule as erd.json's column schemaNote: a summary and the reason only, English, no specification ID (Chapter 6.2). Absent on most rows, on purpose.",
         "type": "object",
-        "required": ["en"],
+        "required": [
+         "en"
+        ],
         "additionalProperties": false,
         "properties": {
          "en": {
@@ -728,6 +803,14 @@
           "minLength": 1
          }
         }
+       },
+       "required": {
+        "type": "boolean",
+        "description": "CR-851: whether the key must be written inside the object that holds it. An optional key is omitted when it has no value; GRS JSON never writes null or []."
+       },
+       "schema": {
+        "type": "object",
+        "description": "CR-851: the value schema of this documentSettings key, as plain JSON Schema without its description (that is schemaNote), its default (the default cell) and the bounds its bound cells state (erd_json_to_schema.py fills them from the cells and stops when the two disagree). An object key whose keys are rows of their own holds only its own keywords (type, additionalProperties, variant rules). `enumFrom` names table T-376 as the source of an enum."
        }
       }
      }

@@ -52,7 +52,7 @@ export const AM_25_STATUS =
   '⭐ ステータス（`SQ-5`）は、遅延診断を出していないときの値（`PM-4` か 表 T-019a の状態）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。'
 export const AM_25_NO_DIAGNOSIS =
   '⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。'
-export const AM_25_POINTS_TO = '正確な遅延の解析には遅延診断（`readDelayDiagnostics`、`AM-19`）が要る'
+export const AM_25_POINTS_TO = '正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る'
 export const AM_19_EXACT = '正確な遅延の解析（信用できない値・ボトルネック・ボトルネック経路）はこの命令が返す。'
 export const AM_19_SEARCH_ONLY = '`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである'
 

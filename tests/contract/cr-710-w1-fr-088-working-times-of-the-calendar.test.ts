@@ -168,18 +168,18 @@ describe('IV-24: workingTimesBreach says nothing for a sound day and something f
 
 function documentOver(parts: CalendarParts, project: Record<string, unknown> = {}, tasks: readonly Record<string, unknown>[] = []): Document {
   const object = documentObject({ tasks, project: { weekStartDay: 1, ...project } })
-  object['schedule']['calendars'] = [calendarRowOf(parts)]
+  object['scheduleData']['calendars'] = [calendarRowOf(parts)]
   return object as unknown as Document
 }
 
 function applied(document: Document, command: { workingTimes?: readonly WorkingTime[]; workingDayTypes?: readonly number[]; exceptions?: readonly ReturnType<typeof exceptionOf>[] }) {
-  const result = editCalendar(document, { kind: 'setCalendar', ...command })
+  const result = editCalendar(document, { type: 'replaceCalendarRules', ...command } as Parameters<typeof editCalendar>[1])
   if (!result.ok) throw new Error(`premise: CM-39 was refused: ${JSON.stringify(result.refusals)}`)
   return result
 }
 
 function weekDayIn(document: Document, dayType: number) {
-  const found = document.schedule.calendars[0]?.weekDays.find((one) => one.dayType === dayType)
+  const found = (document.scheduleData.calendars ?? [])[0]?.weekDays?.find((one) => one.dayType === dayType)
   if (found === undefined) throw new Error(`the calendar lost weekday ${dayType}`)
   return found
 }
@@ -193,14 +193,14 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS })
     const after = applied(before, { workingTimes: NEW_SET }).document
     for (const dayType of [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY]) {
-      expect(pairsOf(weekDayIn(after, dayType).workingTimes), `dayType ${dayType}`).toEqual(NEW_PAIRS)
+      expect(pairsOf(weekDayIn(after, dayType).workingTimes ?? []), `dayType ${dayType}`).toEqual(NEW_PAIRS)
     }
   })
 
   it('writes it to a working weekday that held no spans', () => {
     const after = applied(documentOver({ working: MONDAY_TO_FRIDAY }), { workingTimes: NEW_SET }).document
     for (const dayType of [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY]) {
-      expect(pairsOf(weekDayIn(after, dayType).workingTimes), `dayType ${dayType}`).toEqual(NEW_PAIRS)
+      expect(pairsOf(weekDayIn(after, dayType).workingTimes ?? []), `dayType ${dayType}`).toEqual(NEW_PAIRS)
     }
   })
 
@@ -208,16 +208,16 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
   it('keeps the spans of a weekday that holds another set', () => {
     const before = documentOver({ working: { ...MONDAY_TO_FRIDAY_WITH_SPANS, [WEDNESDAY]: FULL_DAY } })
     const after = applied(before, { workingTimes: NEW_SET }).document
-    expect(pairsOf(weekDayIn(after, WEDNESDAY).workingTimes)).toEqual([['09:00:00', '18:00:00']])
-    expect(pairsOf(weekDayIn(after, MONDAY).workingTimes)).toEqual(NEW_PAIRS)
-    expect(pairsOf(weekDayIn(after, FRIDAY).workingTimes)).toEqual(NEW_PAIRS)
+    expect(pairsOf(weekDayIn(after, WEDNESDAY).workingTimes ?? [])).toEqual([['09:00:00', '18:00:00']])
+    expect(pairsOf(weekDayIn(after, MONDAY).workingTimes ?? [])).toEqual(NEW_PAIRS)
+    expect(pairsOf(weekDayIn(after, FRIDAY).workingTimes ?? [])).toEqual(NEW_PAIRS)
   })
 
   it('leaves a weekday that does not work without spans and without work', () => {
     const after = applied(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { workingTimes: NEW_SET }).document
     for (const dayType of [SATURDAY, SUNDAY]) {
       expect(weekDayIn(after, dayType).dayWorking).toBe(false)
-      expect(weekDayIn(after, dayType).workingTimes).toEqual([])
+      expect(weekDayIn(after, dayType).workingTimes).toBeUndefined()
     }
   })
 
@@ -228,8 +228,8 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
       workingTimes: NEW_SET,
     }).document
     expect(weekDayIn(after, SATURDAY).dayWorking).toBe(true)
-    expect(pairsOf(weekDayIn(after, SATURDAY).workingTimes)).toEqual(NEW_PAIRS)
-    expect(pairsOf(weekDayIn(after, MONDAY).workingTimes)).toEqual(NEW_PAIRS)
+    expect(pairsOf(weekDayIn(after, SATURDAY).workingTimes ?? [])).toEqual(NEW_PAIRS)
+    expect(pairsOf(weekDayIn(after, MONDAY).workingTimes ?? [])).toEqual(NEW_PAIRS)
   })
 
   it('writes it to an exception day the command adds as a working day, and not to a resting one', () => {
@@ -238,35 +238,35 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     const workingAdded = exceptionOf(2, JAN_FRIDAY, JAN_FRIDAY, true)
     const restingAdded = exceptionOf(3, JAN_WEDNESDAY, JAN_WEDNESDAY, false)
     const after = applied(before, { workingTimes: NEW_SET, exceptions: [held, workingAdded, restingAdded] }).document
-    const exceptions = after.schedule.calendars[0]?.exceptions ?? []
-    expect(pairsOf(exceptions.find((one) => one.ordinal === 2)?.workingTimes ?? [])).toEqual(NEW_PAIRS)
-    expect(exceptions.find((one) => one.ordinal === 3)?.workingTimes ?? []).toEqual([])
+    const exceptions = (after.scheduleData.calendars ?? [])[0]?.exceptions ?? []
+    expect(pairsOf(exceptions.find((one) => one.name === workingAdded.name)?.workingTimes ?? [])).toEqual(NEW_PAIRS)
+    expect(exceptions.find((one) => one.name === restingAdded.name)?.workingTimes ?? []).toEqual([])
   })
 
   it('keeps the spans of a working exception day that holds its own', () => {
     const own = exceptionOf(1, JAN_FRIDAY, JAN_FRIDAY, true, spansOf(['10:00', '12:00']))
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS, exceptions: [own] })
     const after = applied(before, { workingTimes: NEW_SET, exceptions: [own] }).document
-    const kept = after.schedule.calendars[0]?.exceptions.find((one) => one.ordinal === 1)
+    const kept = (after.scheduleData.calendars ?? [])[0]?.exceptions?.find((one) => one.name === own.name)
     expect(pairsOf(kept?.workingTimes ?? [])).toEqual([['10:00:00', '12:00:00']])
   })
 
   it('makes the calendar first when the document has none, and writes the set to its working weekdays', () => {
     const object = documentObject({ tasks: [taskRow(1, {})], project: { calendarUid: null } })
-    object['schedule']['calendars'] = []
+    delete object['scheduleData']['calendars']
     const after = applied(object as unknown as Document, { workingTimes: NEW_SET }).document
-    const calendar = after.schedule.calendars[0]
-    expect(after.schedule.calendars).toHaveLength(1)
-    expect(after.schedule.project.calendarUid).toBe(calendar?.uid)
+    const calendar = (after.scheduleData.calendars ?? [])[0]
+    expect(after.scheduleData.calendars).toHaveLength(1)
+    expect(after.scheduleData.project?.calendarUid).toBe(calendar?.uid)
     const working = (calendar?.weekDays ?? []).filter((one) => one.dayWorking === true)
     expect(working.map((one) => one.dayType).sort()).toEqual([MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY])
-    for (const one of working) expect(pairsOf(one.workingTimes), `dayType ${one.dayType}`).toEqual(NEW_PAIRS)
+    for (const one of working) expect(pairsOf(one.workingTimes ?? []), `dayType ${one.dayType}`).toEqual(NEW_PAIRS)
   })
 
   it('changes nothing when the set written is the set every working weekday already holds', () => {
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS })
     const after = applied(before, { workingTimes: MORNING_AND_AFTERNOON }).document
-    expect(after.schedule.calendars).toEqual(before.schedule.calendars)
+    expect(after.scheduleData.calendars).toEqual(before.scheduleData.calendars)
   })
 
   it.each([
@@ -275,7 +275,7 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     ['one span that ends at 24:00', spansOf(['16:00', '00:00'])],
     ['one span', spansOf(['08:00', '17:00'])],
   ])('takes %s', (_name, workingTimes) => {
-    expect(editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'setCalendar', workingTimes }).ok).toBe(true)
+    expect(editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { type: 'replaceCalendarRules', workingTimes }).ok).toBe(true)
   })
 
   it.each([
@@ -284,18 +284,18 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
     ['a span as long as no time', spansOf(['08:00', '08:00'])],
     ['two spans that overlap', spansOf(['08:00', '13:00'], ['12:00', '17:00'])],
   ])('refuses %s by IV-24 and changes nothing', (_name, workingTimes) => {
-    const result = editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'setCalendar', workingTimes })
+    const result = editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { type: 'replaceCalendarRules', workingTimes })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.refusals.map((one) => one.rule)).toContain('IV-24')
   })
 
   it('refuses a calendar that would work no weekday at all, and tells which tasks it recounted when it works', () => {
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS })
-    expect(editCalendar(before, { kind: 'setCalendar', workingDayTypes: [] }).ok).toBe(false)
+    expect(editCalendar(before, { type: 'replaceCalendarRules', workingDayTypes: [] }).ok).toBe(false)
   })
 
   it('refuses a set with no span: one working set is 1 to 5 spans', () => {
-    const result = editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { kind: 'setCalendar', workingTimes: [] })
+    const result = editCalendar(documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }), { type: 'replaceCalendarRules', workingTimes: [] })
     expect(result.ok).toBe(false)
   })
 })
@@ -309,7 +309,7 @@ describe('FR-012: a calendar edit counts the stored completion again from the in
     const progressed = task(1, { actualStart: jan(JAN_WEDNESDAY, '08:00'), stop: jan(JAN_THURSDAY, '17:00'), percentComplete: 67 })
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, {}, [progressed])
     const result = applied(before, { exceptions: [exceptionOf(1, JAN_THURSDAY, JAN_THURSDAY, false)] })
-    const found = result.document.schedule.tasks.find((one) => one.uid === 1)
+    const found = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === 1)
     expect(found?.percentComplete).toBe(100)
     expect(result.report.recountedTaskUids).toContain(1)
   })
@@ -319,8 +319,8 @@ describe('FR-012: a calendar edit counts the stored completion again from the in
     const third = task(2, { finish: jan(JAN_WEDNESDAY, '15:00'), actualStart: jan(JAN_WEDNESDAY, '08:00'), stop: jan(JAN_WEDNESDAY, '10:00'), percentComplete: 10 })
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, {}, [longer, third])
     const after = applied(before, { exceptions: [exceptionOf(1, A_FAR_FRIDAY, A_FAR_FRIDAY, false)] }).document
-    expect(after.schedule.tasks.find((one) => one.uid === 1)?.percentComplete).toBe(200)
-    expect(after.schedule.tasks.find((one) => one.uid === 2)?.percentComplete).toBe(33)
+    expect((after.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.percentComplete).toBe(200)
+    expect((after.scheduleData.tasks ?? []).find((one) => one.uid === 2)?.percentComplete).toBe(33)
   })
 
   // Spec: IMPS-922
@@ -330,13 +330,14 @@ describe('FR-012: a calendar edit counts the stored completion again from the in
     const waiting = task(2, { ...empty, percentComplete: 40 })
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, {}, [finished, waiting])
     const after = applied(before, { exceptions: [exceptionOf(1, A_FAR_FRIDAY, A_FAR_FRIDAY, false)] }).document
-    expect(after.schedule.tasks.find((one) => one.uid === 1)?.percentComplete).toBe(100)
-    expect(after.schedule.tasks.find((one) => one.uid === 2)?.percentComplete).toBe(0)
+    expect((after.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.percentComplete).toBe(100)
+    expect((after.scheduleData.tasks ?? []).find((one) => one.uid === 2)?.percentComplete).toBe(0)
   })
 })
 
 function projectOf(minutesPerDay: number | null): Project {
-  return { ...asDocument().schedule.project, minutesPerDay }
+  const { minutesPerDay: _held, ...project } = asDocument().scheduleData.project ?? {}
+  return minutesPerDay === null ? project : { ...project, minutesPerDay }
 }
 
 // Spec: RS-89, S-128
@@ -357,7 +358,7 @@ describe('RS-89: isWorkingTimeSetUnlikeDay compares the sum of a set with the mi
 // Spec: RS-89, FR-054
 describe('RS-89: isWorkingDayUnlikeMinutesPerDay finds a working day whose spans do not sum to the day', () => {
   const scheduleOver = (working: WorkingByDayType, minutesPerDay: number | null, exceptions: CalendarParts['exceptions'] = []) =>
-    documentOver({ working, exceptions }, { minutesPerDay }).schedule
+    documentOver({ working, exceptions }, { minutesPerDay }).scheduleData
 
   it.each([
     ['a calendar with no spans, read as S-580, against the day of S-128', MONDAY_TO_FRIDAY, null, false],
@@ -372,9 +373,9 @@ describe('RS-89: isWorkingDayUnlikeMinutesPerDay finds a working day whose spans
   it('does not count a weekday that does not work, whatever spans it holds', () => {
     const working = { ...MONDAY_TO_FRIDAY_WITH_SPANS }
     const schedule = scheduleOver(working, null)
-    const calendar = schedule.calendars[0]
+    const calendar = (schedule.calendars ?? [])[0]
     if (calendar === undefined) throw new Error('premise: no calendar')
-    const resting = calendar.weekDays.map((one) => (one.dayType === SATURDAY ? { ...one, workingTimes: spansOf(['09:00', '12:00']) } : one))
+    const resting = (calendar.weekDays ?? []).map((one) => (one.dayType === SATURDAY ? { ...one, workingTimes: spansOf(['09:00', '12:00']) } : one))
     expect(isWorkingDayUnlikeMinutesPerDay({ ...schedule, calendars: [{ ...calendar, weekDays: resting }] })).toBe(false)
   })
 

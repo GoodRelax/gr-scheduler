@@ -323,7 +323,7 @@ describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI imp
   it('RS-60: an MSPDI Task with one repeated Name leaf raises the notice with count 1', async () => {
     const { loop, screen } = await replacedWithMspdi(ONE_REPEAT_TEXT)
 
-    const task = loop.document().schedule.tasks.find((each) => each.uid === 2)
+    const task = (loop.document().scheduleData.tasks ?? []).find((each) => each.uid === 2)
     expect(task?.name).toBe('Piers')
 
     expect(rs60NoticeIn(screen.last().notices), 'CR-712: RS-60 is an Import Report line').toBeUndefined()

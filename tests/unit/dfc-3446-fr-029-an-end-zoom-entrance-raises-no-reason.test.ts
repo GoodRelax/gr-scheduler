@@ -73,18 +73,18 @@ afterEach(() => {
 })
 
 function bench(): ShellBench {
-  const built = shell(taskGroupDocument(DEEP, { zoomX: 1, zoomY: 1, displayScale: DEFAULT_DISPLAY_SCALE }))
+  const built = shell(taskGroupDocument(DEEP, { dayWidthPx: 3.75, verticalZoom: { ratio: 1 }, displayScaleRatio: DEFAULT_DISPLAY_SCALE }))
   benches.push(built)
   return built
 }
 
-const zoomY = (built: ShellBench): number => built.loop.document().documentSettings.zoomY as number
+const zoomY = (built: ShellBench): string => JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? {})
 const press = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 const isEnabled = (built: ShellBench, icon: string): boolean | undefined =>
   built.last().appHeaderItems.commands.find((one) => one.icon === icon)?.isEnabled
 
 // Why: the end is reached by pressing the entrance itself, so the scene stands where ZE-2 / ZE-3 put it for this window.
-function pressToEnd(built: ShellBench, icon: string): number {
+function pressToEnd(built: ShellBench, icon: string): string {
   for (let turn = 0; turn < 60; turn += 1) {
     const before = zoomY(built)
     press(built, icon)

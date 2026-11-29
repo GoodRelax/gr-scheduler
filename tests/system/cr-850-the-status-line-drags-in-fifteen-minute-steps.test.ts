@@ -8,7 +8,7 @@ import { validateDocument } from '../fixtures/grs-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
-import { taskGroupsDocument } from './w3-t1-stage'
+import { rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -20,7 +20,7 @@ const FR_046_AT_INSTANT =
 const AGENT_API = rowOf(specTable('T-109'), 'IC-20').id
 const STATUS_LINE = '[data-figure="status-line"]'
 const SNAP_MINUTES = 15
-// Why: zoomX 100 is well over S-577 (hour tier) and S-578 (half-hour grid); the drawn px per minute is measured, not assumed.
+// Why: zoom 100 (dayWidthPx 375) is well over S-577 (hour tier) and S-578 (half-hour grid); the drawn px per minute is measured, not assumed.
 const HOUR_TIER_ZOOM = 100
 const START_STATUS = '2026-02-25T12:00:00'
 const PINNED_NOW = new Date('2026-02-25T09:00:00')
@@ -69,10 +69,10 @@ async function openAtHourTier(): Promise<Opened> {
   const built = JSON.parse(
     taskGroupsDocument({
       rows: 2,
-      settings: { zoomX: HOUR_TIER_ZOOM, scrollDate: '2026-02-25T06:00:00', isTimeOfDayVisible: true },
+      settings: { dayWidthPx: HOUR_TIER_ZOOM * 3.75, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 }, isTimeOfDayVisible: true },
     }),
   )
-  built.schedule.project.statusDate = START_STATUS
+  built.scheduleData.project.statusDate = START_STATUS
   expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-850-status-line.json', JSON.stringify(built))
   return { page, close: async () => context.close() }
@@ -82,7 +82,7 @@ async function openAtHourTier(): Promise<Opened> {
 async function readStatusDate(page: Page): Promise<string> {
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): any } }).grSchedulerAgentApi
-    return String(api.readDocument().schedule.project.statusDate)
+    return String(api.readDocument().scheduleData.project.statusDate)
   })
 }
 
@@ -91,7 +91,7 @@ async function setStatusDate(page: Page, statusDate: string): Promise<void> {
   await page.evaluate((asked: string) => {
     const api = (window as unknown as { grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): unknown } })
       .grSchedulerAgentApi
-    api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setStatusDate', statusDate: asked }] })
+    api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { statusDate: asked } }] })
   }, statusDate)
   await readSettledDrawnSvg(page)
 }

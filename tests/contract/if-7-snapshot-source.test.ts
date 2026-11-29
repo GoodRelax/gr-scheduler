@@ -9,14 +9,14 @@ import {
   installAgentApi,
   type AgentApi,
   type AgentApiWiring,
-  type AgentExport,
+  type ExportOutcome,
   type AgentSnapshot,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { NOT_STORED_LIMITS } from '../../src/entity/document-model/edit-history/edit-history'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -137,7 +137,7 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
           frame === null
             ? 0
             : frame.regions.taskGroupArea.width +
-              document.documentSettings.taskGroupPanelWidthPx +
+              (document.documentSettings?.taskGroupPanelWidthPx ?? (SETTINGS_DEFAULTS['taskGroupPanelWidthPx'] as number)) +
               frame.regions.propertiesPanel.width,
       },
       readAt: '2026-08-20T08:30:00Z',
@@ -160,20 +160,20 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
     },
     audience: { deliver: () => undefined },
     // Why: AgentApiWiring requires IF-6 and IF-8 but allows undefined, the shape of a loop that
-    // touches no picture, so AM-14 and AM-15 answer notAvailable.
+    // touches no picture, so AM-14 and AM-15 answer notImplemented.
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'the contract test for IF-7',
-    schemaVersion: (startupTemplate as { readonly schemaVersion: string }).schemaVersion,
+    schemaVersion: startupTemplate.schemaVersionUtc,
   }
 
   return { api: installAgentApi(wiring), shell: over, reads: () => reads, last: () => last }
 }
 
-function exported<TValue>(answer: AgentExport<TValue>): TValue {
-  if (!answer.ok) throw new Error(`expected a value, was refused: ${JSON.stringify(answer.refusal)}`)
+function exported<TValue>(answer: ExportOutcome<TValue>): TValue {
+  if (!answer.isAccepted) throw new Error(`expected a value, was refused: ${JSON.stringify(answer.refusal)}`)
   return answer.value
 }
 
@@ -289,9 +289,9 @@ describe('IF-7 -- one reading, and nothing fetched after it (R7.4, CS-3 of table
 
     const answer = endpointWithoutScene(over).api.exportSvg()
 
-    expect(answer.ok).toBe(false)
-    if (answer.ok) return
-    expect(answer.refusal.target).toBe('AM-13')
+    expect(answer.isAccepted).toBe(false)
+    if (answer.isAccepted) return
+    expect(answer.refusal.member).toBe('exportSvg')
   })
 })
 
@@ -329,9 +329,9 @@ describe('IF-7 -- before BO-1 has settled a size (NFR-011)', () => {
   it('AM-13 refuses as a value naming its own row (FR-028, AG-9a of table T-035)', () => {
     const answer = endpoint(shell(NO_WINDOW)).api.exportSvg()
 
-    expect(answer.ok).toBe(false)
-    if (answer.ok) return
-    expect(answer.refusal.target).toBe('AM-13')
-    expect(Object.keys(answer).sort()).toEqual(['ok', 'refusal'])
+    expect(answer.isAccepted).toBe(false)
+    if (answer.isAccepted) return
+    expect(answer.refusal.member).toBe('exportSvg')
+    expect(Object.keys(answer).sort()).toEqual(['isAccepted', 'refusal'])
   })
 })

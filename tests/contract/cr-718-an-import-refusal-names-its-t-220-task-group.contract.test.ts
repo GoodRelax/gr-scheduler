@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
-import { blankTaskVisual, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   validateImportedDocument,
   type ImportCandidate,
@@ -53,86 +53,38 @@ const IMPORT_MIN_DATE = ((): string => {
 
 const BEFORE_MIN_DATE = `${Number(IMPORT_MIN_DATE.slice(0, 4)) - 1}-12-31`
 
-const taskOf = (part: Partial<Task> & { readonly uid: number }): Task => ({
-  parentTaskUid: null,
-  wbsOrder: null,
-  name: null,
-  start: null,
-  finish: null,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
-  ...part,
-})
+const GROUP = '11111111-0000-4000-8000-000000000001'
+
+const taskOf = (part: Partial<Task> & { readonly uid: number }): Task =>
+  ({
+    grs: { style: blankTaskStyle(part.milestone === true), taskGroupId: GROUP },
+    ...part,
+  }) as Task
 
 const projectOf = (part: Partial<Project> = {}): Project => ({
-  id: null,
-  name: null,
   title: 'A',
-  subject: null,
-  category: null,
-  company: null,
-  manager: null,
-  author: null,
-  creationDate: null,
-  revision: null,
-  startDate: null,
-  statusDate: null,
-  minutesPerDay: null,
-  minutesPerWeek: null,
-  daysPerMonth: null,
-  weekStartDay: null,
-  calendarUid: null,
-  defaultStartTime: null,
-  defaultFinishTime: null,
-  themeHue: 214,
-  parentTaskProgressToleranceDays: 1,
-  uidHighWaterMark: 0,
-  importSequence: 0,
-  outlineBase: 1,
-  sourceFormat: 'grs',
-  scheduleDataTimeZone: 'UTC+00:00',
-  carry: {},
-  carryElements: [],
   ...part,
 })
 
 const documentOf = (tasks: readonly Task[], project: Project = projectOf()): Document =>
   ({
-    schemaVersion: '1',
-    schedule: {
+    schemaVersionUtc: '2026-11-29T06:07:34Z',
+    scheduleData: {
+      scheduleDataTimeZone: { utcOffset: '+00:00' },
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: 1,
+      mspdiImportCount: 0,
+      highestIssuedUid: 0,
       project,
-      calendars: [],
       tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [],
-      taskGroupMembers: [],
-      taskVisuals: tasks.map((one) => blankTaskVisual(one.uid)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: GROUP, siblingIndex: 0 }],
     },
-    documentSettings: {},
+    documentSettings: { themeHue: 'blue', delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: 1 } },
     documentStamp: {
-      scheduleUpdatedAt: '2026-08-17T00:00:00Z',
-      lastEditedBy: 'user',
-      settingsUpdatedAt: '2026-08-17T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
+      documentUpdatedAt: '2026-08-17T00:00:00Z',
+      lastEditedBy: { type: 'user' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const SMALL = 1024
@@ -142,12 +94,12 @@ const verdictOf = (document: Document): ImportVerdict =>
 
 const rulesOf = (verdict: ImportVerdict): readonly string[] => (verdict.ok ? [] : verdict.refusals.map((one) => one.rule))
 
-const IN_RANGE = { start: '2026-01-05', finish: '2026-01-09' } as const
+const IN_RANGE = { start: '2026-01-05T08:00:00', finish: '2026-01-09T17:00:00' } as const
 
 describe('IV-10 -- a Task that finishes before it starts is refused under IV-10', () => {
   // Spec: IMPS-481, IMPS-483
   it(`${AN_IMPORT_REFUSAL_CARRIES_ITS_T_220_ROW} -- finish before start`, () => {
-    const verdict = verdictOf(documentOf([taskOf({ uid: 1, name: 't1', start: '2026-01-09', finish: '2026-01-05' })]))
+    const verdict = verdictOf(documentOf([taskOf({ uid: 1, name: 't1', start: '2026-01-09T08:00:00', finish: '2026-01-05T17:00:00' })]))
     expect(verdict.ok).toBe(false)
     const rules = rulesOf(verdict)
     expect(rules, JSON.stringify(rules)).toContain('IV-10')
@@ -157,7 +109,7 @@ describe('IV-10 -- a Task that finishes before it starts is refused under IV-10'
   })
 
   it('a control: finish on the start day is accepted', () => {
-    expect(verdictOf(documentOf([taskOf({ uid: 1, name: 't1', start: '2026-01-05', finish: '2026-01-05' })]))).toEqual({ ok: true })
+    expect(verdictOf(documentOf([taskOf({ uid: 1, name: 't1', start: '2026-01-05T08:00:00', finish: '2026-01-05T17:00:00' })]))).toEqual({ ok: true })
   })
 })
 
@@ -173,7 +125,7 @@ describe(`IV-14 -- a date before importMinDate (${IMPORT_MIN_DATE}) is refused u
   })
 
   it('a Task date before importMinDate is refused under IV-14 as well', () => {
-    const verdict = verdictOf(documentOf([taskOf({ uid: 1, name: 't1', start: BEFORE_MIN_DATE, finish: '2026-01-09' })]))
+    const verdict = verdictOf(documentOf([taskOf({ uid: 1, name: 't1', start: `${BEFORE_MIN_DATE}T08:00:00`, finish: '2026-01-09T17:00:00' })]))
     expect(rulesOf(verdict)).toContain('IV-14')
     expect(rulesOf(verdict)).not.toContain('S-119')
   })
@@ -191,7 +143,7 @@ describe('FR-076 (CR-719) -- a Task with no start is refused under the T-233 row
     expect(REQUIREMENTS).toContain(AN_UNOWNED_IMPORT_REFUSAL_CARRIES_ITS_T_233_ROW)
     const owner = specTable('T-233').rows.find((one) => (one.by['正'] ?? '').trim() === '`FR-012`')
     expect(owner, 'table T-233 has a row whose 正 is FR-012').toBeDefined()
-    const rules = rulesOf(verdictOf(documentOf([taskOf({ uid: 1, name: 't1', finish: '2026-01-09' })])))
+    const rules = rulesOf(verdictOf(documentOf([taskOf({ uid: 1, name: 't1', finish: '2026-01-09T17:00:00' })])))
     expect(rules, JSON.stringify(rules)).toContain(owner?.id)
     expect(rules).not.toContain('FR-012')
     expect(rules).not.toContain('RS-15')

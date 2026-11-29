@@ -22,3 +22,4 @@
 | PN-11 | 24 | 遅延診断の答えの観点のキー・観点の名 27・ほかのキーと択の語 | BGQA7 の問 24 の表の推しの名 | 表の「もう 1 つの案」 |
 | PN-12 | 25 | 席が方針で決めた名（BGQA7 の問 25 の表） | 表のとおり | 持ち主が直す行 |
 | PN-13 | 26 | 型 `Refusal`（前の名 `AgentRefusal`）・`CommandRefusal`（前の名 `Refusal`） | 今のまま | `RequestRefusal` ／ 前の名に戻す |
+| PN-14 | - | 帯のボタンの命令 `expandOneLevel`・`expandBelow`・`collapseBelow`・`retractIntoParent`（`CM-113`〜`CM-116`）と引数 `pressedTarget`（形 `PressedTarget`、判別子 `type`: `root`・`taskGroup`） | 今のまま。持ち主が決めた名（`JDG-3672`）で、Agent API の全体の見直しのときに方針と合うかを確かめる。形の名 `PressedTarget` だけは作業者の名 | 見直しで決める |

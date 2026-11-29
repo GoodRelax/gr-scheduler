@@ -10,7 +10,7 @@ import type { HumanInput, PointerInput, PointerPhase } from '../../src/adapter/i
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import {
   leaderOf,
@@ -34,7 +34,7 @@ const DOCUMENT_COMMANDS = readRepoFile(join(SPEC, '_assets', 'tbl-document-comma
 const BODY_OR_LEADER_MOVES_ALONE =
   '本体（本文の箱の全体）か引出し線（線から左右へ `_assets/tbl-settings.md` の 表 T-206 の `S-291`）を掴んで引いたとき、`GRS` は、本文の箱だけを引いた量だけ動かし、線先の日とタスクグループを今のままにすること。'
 const ONE_BUNDLE =
-  '`GRS` は、`IMPS-1538` の動きを、`_assets/tbl-document-commands.md` の 表 T-108 の `CM-51`（ずれ）だけで書くこと（`CM-50`（線先）は書かない）。'
+  '`GRS` は、`IMPS-1538` の動きを、`_assets/tbl-document-commands.md` の 表 T-108 の `CM-109` の `bodyOffsetPx`（ずれ）だけで書くこと（`leaderTarget`（線先）は書かない）。'
 const BODY_NO_TASK_GROUP =
   '線先を引いて離した位置の下に描かれたタスクグループが無いとき、`GRS` は、本文の箱と線先のどちらも動かさず、表 T-233 の `RS-44` を運ぶこと。'
 const ANCHOR_MOVES_ALONE =
@@ -58,25 +58,25 @@ const LEADER_ONE_CORNER =
   '`GRS` は、留めた点と、本文の箱の 4 隅のうち `05-07-design.md` の 表 T-221 の `LF-17` が選ぶ 1 隅とを、1 本の線で結んで引出しを描くこと。'
 // Spec: IMPS-853
 const NULLS_DRAW_DEFAULTS =
-  '太さと透過率の列が `null` のとき、`GRS` は、`IMPS-845` の 1 文目と同じく、表 T-217 の同じ列の既定で描くこと。色の 3 列が `null` のとき、`GRS` は、線を注記の色（`_assets/tbl-settings.md` の 表 T-236 の `S-312`）、塗りを地の色（表 T-236 の `S-146`）、字を文字の色（表 T-236 の `S-147`）で描くこと。字の大きさの列（`AT-168`）が `null` のとき、`GRS` は、表 T-217 の `S-624` の既定で描くこと。'
-const PLACED_WITH_NULLS = 'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、6 列を `null` とすること。'
+  '線（`AT-148`）の鍵が無いとき、`GRS` は、枠も引出し線も描かないこと。色の `type` が `theme` のとき、`GRS` は、線を注記の色（`_assets/tbl-settings.md` の 表 T-236 の `S-312`）、塗りを地の色（表 T-236 の `S-146`）、字を文字の色（表 T-236 の `S-147`）で描くこと。`GRS` は、字の大きさの既定を文書の文字サイズ（表 T-215）に従わせないこと。'
+const PLACED_WITH_NULLS = 'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、3 つの色をテーマの色とし、線の太さを 表 T-217 の `S-374`、塗りの不透明度を `S-375`、字の大きさ（`AT-168`）を `S-624` の既定とすること。'
 const ONE_COLOR_ONE_WIDTH = '`GRS` は、枠と引出し線を 1 つの色と 1 つの太さで描くこと。'
 // Spec: IMPS-854
 const WIDTH_NOT_SCALED = '`GRS` は、線の太さに倍率を掛けないこと。'
 const FILL_RULE =
-  '`GRS` は、本文の箱の中を、`CommentBox.fillColor`（`AT-150`）の色の塗りの値で、不透明度を 1 − `AT-151` ÷ 100 として塗ること'
+  '`GRS` は、本文の箱の中を、`CommentBox.fillColor`（`AT-150`）の色の塗りの値で、不透明度を `AT-151` ÷ 100 として塗ること'
 const STROKE_RULE = '`GRS` は、本文の箱の枠と引出し線を、`CommentBox.strokeColor`（`AT-148`）の色の縁の値で描くこと'
 const TEXT_RULE = '`GRS` は、本文の字を、`CommentBox.textColor`（`AT-152`）の色の縁の値で描くこと'
 // Spec: IMPS-855
-const FILL_ONLY = '`GRS` は、透過率を塗りにだけ掛け、枠・引出し線・字には掛けないこと。'
+const FILL_ONLY = '`GRS` は、塗りの不透明度（`AT-151`）を塗りにだけ掛け、枠・引出し線・字には掛けないこと。'
 const NO_TRANSPARENT_LINE_OR_TEXT = '`GRS` は、コメントボックスの線の色と字の色に透明を選ばせないこと。'
 // Spec: IMPS-856
 const FILL_MAY_BE_TRANSPARENT = '`GRS` は、塗りに透明を選ばせてもよい。'
 // Spec: IMPS-836
-const CLAMPED_NOT_REWRITTEN =
-  '`GRS` は、範囲へ寄せて描くこと。表 T-217 の数値の列が範囲の外の値を持つ文書を読んだとき、`GRS` は、文書を書き換えないこと。'
+const OUT_OF_RANGE_NOT_OPENED =
+  'もし 表 T-217 の数値の列（`AT-122` ・ `AT-151` ・ `AT-239` ・ `AT-104` ・ `AT-168`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
-  '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-77` ・ `CM-79` ・ `CM-81` ・ `CM-83`）を拒むこと。'
+  '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-109` ・ `CM-110`）を拒むこと。'
 // Spec: LF-17
 const LF_17_SIDE = '横は、留めた点（`LF-15`）が本文の箱の横の中点より右に在れば右、そうでなければ左の隅とする。'
 const LF_17_UPDOWN = '縦は、留めた点が箱の縦の中点より上に在れば上、そうでなければ下の隅とする。'
@@ -89,13 +89,8 @@ const MISSING_COLUMNS_READ_AS_NULL =
 const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
 
-const CM_ROWS = [
-  ['CM-80', 'setCommentBoxStrokeColor'],
-  ['CM-81', 'setCommentBoxStrokeWidthPx'],
-  ['CM-82', 'setCommentBoxFillColor'],
-  ['CM-83', 'setCommentBoxFillTransparencyPercent'],
-  ['CM-84', 'setCommentBoxTextColor'],
-] as const
+const CM_109_ROW = ['CM-109', 'editCommentBox'] as const
+const CM_109_STYLE_POINTERS = ['/style/stroke', '/style/fill', '/style/font/color'] as const
 
 const cellOf = (table: string, row: string, heading: string): string => {
   const found = specTable(table).rows.find((one) => one.id === row)
@@ -192,6 +187,7 @@ interface NoteSpec {
   readonly fillColor?: string | null
   readonly fillTransparencyPercent?: number | null
   readonly textColor?: string | null
+  readonly withoutStroke?: boolean
 }
 
 interface Fixture {
@@ -200,91 +196,98 @@ interface Fixture {
   readonly zoomFactor?: number
 }
 
+const THEME = { type: 'theme' } as const
+const S_624 = t217('S-624')
+
+const colorOf = (color: string | null | undefined): Record<string, unknown> => {
+  if (color == null || color === 'transparent') return THEME
+  const custom = /^(#[0-9a-fA-F]{6})?\/(#[0-9a-fA-F]{6})?$/.exec(color)
+  if (custom !== null) {
+    return {
+      type: 'custom',
+      ...(custom[1] === undefined ? {} : { light: { hexColor: custom[1].toLowerCase() } }),
+      ...(custom[2] === undefined ? {} : { dark: { hexColor: custom[2].toLowerCase() } }),
+    }
+  }
+  return { type: 'palette', name: color }
+}
+
+const strokeOf = (strokeColor: string | null | undefined, strokeWidthPx: number | null | undefined): Record<string, unknown> => ({
+  color: colorOf(strokeColor),
+  opacityPercent: 100,
+  widthPx: strokeWidthPx ?? S_374.fallback,
+})
+
+const fillOf = (fillColor: string | null | undefined, fillTransparencyPercent: number | null | undefined): Record<string, unknown> =>
+  fillColor === 'transparent'
+    ? { color: THEME, opacityPercent: 0 }
+    : { color: colorOf(fillColor), opacityPercent: fillTransparencyPercent == null ? S_375.fallback : 100 - fillTransparencyPercent }
+
+const fontOf = (textColor: string | null | undefined): Record<string, unknown> => ({ color: colorOf(textColor), sizePx: S_624.fallback })
+
 const noteRecord = (spec: NoteSpec): Record<string, unknown> => ({
   id: spec.id ?? NOTE_ID,
-  leaderShapeKind: 'polyline',
   text: spec.text ?? 'Note',
-  anchorDate: day(spec.anchorDay ?? ANCHOR_DAY),
-  anchorTaskGroupId: ROW[spec.anchorTaskGroup ?? ANCHOR_TASK_GROUP],
-  anchorBandFraction: null,
-  anchorTaskUid: null,
-  anchorTaskFigure: null,
-  anchorHighlightBoxId: null,
-  anchorSnapPoint: null,
+  style: {
+    fill: fillOf(spec.fillColor, spec.fillTransparencyPercent),
+    ...(spec.withoutStroke === true ? {} : { stroke: strokeOf(spec.strokeColor, spec.strokeWidthPx) }),
+    font: fontOf(spec.textColor),
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    dateTime: day(spec.anchorDay ?? ANCHOR_DAY),
+    taskGroupId: ROW[spec.anchorTaskGroup ?? ANCHOR_TASK_GROUP],
+    taskGroupTopOffsetPercent: 50,
+  },
   bodyOffsetPx: { dx: spec.dx ?? 60, dy: spec.dy ?? -60 },
-  strokeColor: spec.strokeColor ?? null,
-  strokeWidthPx: spec.strokeWidthPx ?? null,
-  fillColor: spec.fillColor ?? null,
-  fillTransparencyPercent: spec.fillTransparencyPercent ?? null,
-  textColor: spec.textColor ?? null,
 })
 
 // Why: one plain Task per task group from day 2 to day 28, so every band has a drawn shape under the note.
 const taskOf = (uid: number): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
-  name: null,
+  siblingIndex: uid - 1,
   start: day(2),
   finish: day(28),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  grs: { style: blankTaskStyle(false), taskGroupId: ROW[LETTERS[uid - 1]!] },
 })
 
 function fixtureDocument(fixture: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   const withTasks = fixture.withTasks === true
+  const notes = (fixture.notes ?? [{}]).map(noteRecord)
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100 },
-      calendars: schedule['calendars'],
-      tasks: withTasks ? LETTERS.map((_, index) => taskOf(index + 1)) : [],
-      resources: [],
-      assignments: [],
-      taskGroups: LETTERS.map((letter, order) => ({
-        id: ROW[letter],
-        parentId: null,
-        name: `task group ${letter}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: withTasks ? LETTERS.map((letter, index) => ({ taskUid: index + 1, taskGroupId: ROW[letter] })) : [],
-      taskVisuals: [],
-      commentBoxes: (fixture.notes ?? [{}]).map(noteRecord),
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * (fixture.zoomFactor ?? 1),
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: ROW.A,
-      scrollTaskGroupFraction: 0,
-      pinnedTaskGroupIds: [],
+      dayWidthPx: PX_PER_DAY_AT_1X * DEFAULT_DISPLAY_RATIO * (fixture.zoomFactor ?? 1),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ROW.A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: schedule['project'],
+      calendars: schedule['calendars'],
+      ...(withTasks ? { tasks: LETTERS.map((_, index) => taskOf(index + 1)) } : {}),
+      taskGroups: LETTERS.map((letter, siblingIndex) => ({
+        id: ROW[letter],
+        name: `task group ${letter}`,
+        siblingIndex,
+        style: { color: THEME },
+      })),
+      ...(notes.length === 0 ? {} : { commentBoxes: notes }),
+    },
   } as unknown as Document
 }
 
@@ -376,7 +379,7 @@ const pxPerDay = (loop: FrameLoop): number => valuesOf(loop).layout.pxPerDay
 const hitAt = (loop: FrameLoop, at: Point): Hit | null => itemAtPointer(valuesOf(loop).geometry, at.x, at.y, grabSizesOf())
 
 const storedNote = (loop: FrameLoop, id: string = NOTE_ID): Record<string, unknown> => {
-  const found = (loop.document().schedule.commentBoxes as unknown as readonly Record<string, unknown>[]).find(
+  const found = (loop.document().scheduleData.commentBoxes as unknown as readonly Record<string, unknown>[]).find(
     (one) => one['id'] === id,
   )
   if (found === undefined) throw new Error(`the document has no comment box ${id}`)
@@ -384,8 +387,8 @@ const storedNote = (loop: FrameLoop, id: string = NOTE_ID): Record<string, unkno
 }
 
 const anchorText = (loop: FrameLoop): string => {
-  const stored = storedNote(loop)
-  return `${dayOf(stored['anchorDate'])} ${LETTER_OF[String(stored['anchorTaskGroupId'])] ?? String(stored['anchorTaskGroupId'])}`
+  const stored = storedNote(loop)['leaderTarget'] as Record<string, unknown>
+  return `${dayOf(stored['dateTime'])} ${LETTER_OF[String(stored['taskGroupId'])] ?? String(stored['taskGroupId'])}`
 }
 
 function drag(built: Stage, from: Point, dx: number, dy: number): void {
@@ -475,7 +478,7 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
       ONE_BUNDLE,
       BODY_NO_TASK_GROUP,
       ANCHOR_MOVES_ALONE,
-      '`GRS` は、`IMPS-1540` の動きを、`CM-50` で線先を、`CM-51` で置き直した線先を描く点から押したときの本文の箱の左下隅までのずれを、1 つの束にして書くこと。',
+      '`GRS` は、`IMPS-1540` の動きを、1 つの `CM-109` で、線先を `set` の `/leaderTarget` に、置き直した線先を描く点から押したときの本文の箱の左下隅までのずれを `/bodyOffsetPx` に書くこと。',
       ONE_UNDO,
       HANDLE_WHILE_SELECTED,
       HANDLE_SHAPE,
@@ -494,9 +497,8 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
       STROKE_RULE,
       TEXT_RULE,
       FILL_ONLY,
-      NO_TRANSPARENT_LINE_OR_TEXT,
-      FILL_MAY_BE_TRANSPARENT,
-      CLAMPED_NOT_REWRITTEN,
+      // Why: retired by JDG-3276 (CR-851): a color holds no transparent, so IMPS-856 (both sentences) left.
+      OUT_OF_RANGE_NOT_OPENED,
       OUT_OF_RANGE_REFUSED,
     ]) {
       expect(REQUIREMENTS, 'the requirements lost a clause').toContain(clause)
@@ -509,15 +511,14 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
     for (const clause of [LF_17_SIDE, LF_17_UPDOWN, LF_17_TIE, LF_17_INSIDE, LF_17_HANDLE_INSIDE]) {
       expect(lf17[0], 'LF-17 lost a clause').toContain(clause)
     }
-    for (const clause of [MISSING_COLUMNS_READ_AS_NULL, WHATEVER_THE_VERSION, SILENTLY]) {
-      expect(DESIGN, 'the design lost a clause').toContain(clause)
-    }
+    // Why: retired by JDG-3306 (CR-851): the beta GRS opens no alpha file, so IMPS-1309 (missing look columns read as null) left.
   })
 
-  it('T-108 holds CM-80 .. CM-84 on CommentBox, and T-206 / T-217 give every value one number', () => {
-    for (const [row, name] of CM_ROWS) {
-      expect(DOCUMENT_COMMANDS).toContain(`| ${row} | \`CommentBox\` | \`${name}\` |`)
-    }
+  it('T-108 holds CM-109 on CommentBox with the line, fill and text color pointers, and T-206 / T-217 give every value one number', () => {
+    const [row, name] = CM_109_ROW
+    expect(DOCUMENT_COMMANDS).toContain(`| ${row} | \`CommentBox\` | \`${name}\` |`)
+    const line = DOCUMENT_COMMANDS.split('\n').find((one) => one.startsWith(`| ${row} |`)) ?? ''
+    for (const pointer of CM_109_STYLE_POINTERS) expect(line, pointer).toContain(`\`${pointer}\``)
     for (const value of [S_291, S_292, S_376, S_174]) expect(value).toBeGreaterThan(0)
     expect(S_376, 'S-376 fits inside the S-292 reach').toBeLessThanOrEqual(2 * S_292)
     expect(S_374.low).toBeLessThanOrEqual(S_374.fallback)
@@ -571,7 +572,7 @@ describe(`T-023d: ${BODY_OR_LEADER_MOVES_ALONE}`, () => {
       const after = drawnNote(built.loop)
       expect(after.body.x, `${part}: the box did not move by the pull`).toBeCloseTo(before.body.x + by.x, 1)
       expect(after.body.y, `${part}: the box did not move by the pull`).toBeCloseTo(before.body.y + by.y, 1)
-      // Step: CM-51 alone holds the move, the offset grown by the pull
+      // Step: setCommentBoxBodyOffsetPx alone holds the move, the offset grown by the pull
       const offset = storedNote(built.loop)['bodyOffsetPx'] as { dx: number; dy: number }
       expect(offset.dx).toBeCloseTo(offsetBefore.dx + by.x, 1)
       expect(offset.dy).toBeCloseTo(offsetBefore.dy + by.y, 1)
@@ -599,7 +600,9 @@ describe(`T-023d: ${BODY_OR_LEADER_MOVES_ALONE}`, () => {
     const by = pull(built.loop)
     drag(built, centerOf(before.body), by.x, by.y)
     const moved = storedNote(built.loop)
-    expect(moved['anchorDate'], 'the anchor moved').toEqual(stored['anchorDate'])
+    expect((moved['leaderTarget'] as Record<string, unknown>)['dateTime'], 'the anchor moved').toEqual(
+      (stored['leaderTarget'] as Record<string, unknown>)['dateTime'],
+    )
     expect(moved['bodyOffsetPx'], 'premise: the offset moved').not.toEqual(stored['bodyOffsetPx'])
     undo(built)
     expect(storedNote(built.loop), 'one undo left part of the move in place').toEqual(stored)
@@ -679,7 +682,9 @@ describe(`T-023d: ${ANCHOR_MOVES_ALONE}`, () => {
     const to = releaseOn(built.loop, 16, 'C')
     drag(built, before.anchor, to.x - before.anchor.x, to.y - before.anchor.y)
     const moved = storedNote(built.loop)
-    expect(moved['anchorTaskGroupId'], 'premise: the anchor moved').not.toEqual(stored['anchorTaskGroupId'])
+    expect((moved['leaderTarget'] as Record<string, unknown>)['taskGroupId'], 'premise: the anchor moved').not.toEqual(
+      (stored['leaderTarget'] as Record<string, unknown>)['taskGroupId'],
+    )
     expect(moved['bodyOffsetPx'], 'premise: the offset was rewritten to keep the box still').not.toEqual(stored['bodyOffsetPx'])
     undo(built)
     expect(storedNote(built.loop), 'one undo left part of the move in place').toEqual(stored)
@@ -712,8 +717,8 @@ describe(`T-221 LF-17: ${LEADER_ONE_CORNER}`, () => {
     strokeWidthPx: 1,
     fillOpacity: 1,
     strokeColor: null,
-    fillColor: null,
-    textColor: null,
+    fillColor: THEME,
+    textColor: THEME,
   })
 
   const CASES: readonly (readonly [string, Point, CornerName])[] = [
@@ -948,7 +953,8 @@ describe(`T-023d: ${BODY_DOES_NOT_PASS_THROUGH}`, () => {
   it('control: with no comment box, the same point answers as the task', () => {
     const built = stage({ withTasks: true, notes: [{ fillTransparencyPercent: 100, text: 'Note\nsecond line\nthird line' }] })
     const at = overlap(built.loop)
-    const bare = stageOf({ ...fixtureDocument({ withTasks: true }), schedule: { ...fixtureDocument({ withTasks: true }).schedule, commentBoxes: [] } } as Document)
+    const { commentBoxes: _none, ...withoutNotes } = fixtureDocument({ withTasks: true }).scheduleData
+    const bare = stageOf({ ...fixtureDocument({ withTasks: true }), scheduleData: withoutNotes } as Document)
     expect(hitAt(bare.loop, at)?.item.kind).toBe('task')
   })
 })
@@ -964,7 +970,8 @@ describe('FR-019: the five look columns AT-148 .. AT-152 as drawn', () => {
     const leader = leaderTags(svg)[0]?.text ?? ''
     expect(numberAttribute(body, 'stroke-width')).toBe(S_374.fallback)
     expect(numberAttribute(leader, 'stroke-width')).toBe(S_374.fallback)
-    expect(numberAttribute(body, 'fill-opacity')).toBeCloseTo(1 - S_375.fallback / 100, 6)
+    // Why: S-375 is the default opacity now (fix-4, PR-27 fillOpacityPercent), not a transparency.
+    expect(numberAttribute(body, 'fill-opacity')).toBeCloseTo(S_375.fallback / 100, 6)
     expect(attributeOf(body, 'stroke') ?? '').toMatch(themeColorPattern('S-312'))
     expect(attributeOf(leader, 'stroke') ?? '').toMatch(themeColorPattern('S-312'))
     expect(attributeOf(body, 'fill') ?? '').toMatch(themeColorPattern('S-146'))
@@ -1033,20 +1040,19 @@ describe('FR-019: the five look columns AT-148 .. AT-152 as drawn', () => {
     }
   })
 
-  it(`${CLAMPED_NOT_REWRITTEN} -- out-of-range stored values are drawn at the nearer bound, and the document keeps them`, () => {
+  it(`${OUT_OF_RANGE_NOT_OPENED} -- out-of-range stored values above and below the bounds are refused on open`, () => {
     const cases = [
-      { spec: { strokeWidthPx: S_374.high + 12, fillTransparencyPercent: S_375.high + 50 }, width: S_374.high, opacity: 1 - S_375.high / 100 },
-      { spec: { strokeWidthPx: S_374.low - 1, fillTransparencyPercent: S_375.low - 10 }, width: S_374.low, opacity: 1 - S_375.low / 100 },
+      { strokeWidthPx: S_374.high + 12, fillTransparencyPercent: S_375.high + 50 },
+      { strokeWidthPx: S_374.low - 1, fillTransparencyPercent: S_375.low - 10 },
     ]
     for (const one of cases) {
-      const built = stage({ notes: [{ fillColor: 'red', ...one.spec }] })
-      const svg = built.lastSvg()
-      expect(numberAttribute(bodyTag(svg), 'stroke-width')).toBe(one.width)
-      expect(numberAttribute(leaderTags(svg)[0]?.text ?? '', 'stroke-width')).toBe(one.width)
-      expect(numberAttribute(bodyTag(svg), 'fill-opacity')).toBeCloseTo(one.opacity, 6)
-      const stored = storedNote(built.loop)
-      expect(stored['strokeWidthPx'], 'the document was rewritten').toBe(one.spec.strokeWidthPx)
-      expect(stored['fillTransparencyPercent'], 'the document was rewritten').toBe(one.spec.fillTransparencyPercent)
+      const read = documentFromJson(JSON.stringify(fixtureDocument({ notes: [{ fillColor: 'red', ...one }] })))
+      expect(read.ok, JSON.stringify(one)).toBe(false)
+      if (read.ok) continue
+      expect(read.reason).toBe('RS-25')
+      const at = read.faults.map((fault) => fault.at)
+      expect(at).toContain('/scheduleData/commentBoxes/0/style/stroke/widthPx')
+      expect(at).toContain('/scheduleData/commentBoxes/0/style/fill/opacityPercent')
     }
   })
 })
@@ -1056,46 +1062,58 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
 
   const withoutColumns = (schemaVersion?: string): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
-    for (const note of document['schedule']['commentBoxes'] as Record<string, unknown>[]) {
+    for (const note of document['scheduleData']['commentBoxes'] as Record<string, unknown>[]) {
       for (const column of COLUMNS) delete note[column]
     }
-    if (schemaVersion !== undefined) document['schemaVersion'] = schemaVersion
+    if (schemaVersion !== undefined) document['schemaVersionUtc'] = schemaVersion
     return JSON.stringify(document)
   }
 
-  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20']] as const) {
-    it(`${WHATEVER_THE_VERSION} -- ${label}: the note opens with the five columns null, and ${SILENTLY}`, () => {
-      const read = documentFromJson(withoutColumns(version))
-      if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-      const note = (read.document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[])[0]!
-      for (const column of COLUMNS) {
-        expect(Object.prototype.hasOwnProperty.call(note, column), `${column} was not added`).toBe(true)
-        expect(note[column], column).toBeNull()
-      }
-      expect(read.unreadColumns, 'the added columns were told as unread').toEqual([])
-      expect(read.clampedCount, 'the added columns were told as clamped').toBe(0)
-    })
+  const without = (key: 'fill' | 'stroke'): string => {
+    const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
+    for (const note of document['scheduleData']['commentBoxes'] as Record<string, any>[]) delete note['style'][key]
+    return JSON.stringify(document)
   }
 
+  it(`${WHATEVER_THE_VERSION} -- a note without its fill is refused (RS-25)`, () => {
+    const read = documentFromJson(without('fill'))
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(read.faults.map((fault) => fault.at).join(' ')).toContain('/scheduleData/commentBoxes/0/style')
+  })
+
+  it(`${WHATEVER_THE_VERSION} -- a note without its stroke opens with no line, and ${SILENTLY}`, () => {
+    const read = documentFromJson(without('stroke'))
+    if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
+    const note = (read.document.scheduleData.commentBoxes as unknown as readonly Record<string, any>[])[0]!
+    expect(Object.keys(note['style'])).not.toContain('stroke')
+    expect(read.unreadColumns, 'the missing stroke was told as unread').toEqual([])
+    expect(read.clampedCount, 'the missing stroke was told as clamped').toBe(0)
+    const svg = stage({ notes: [{ withoutStroke: true }] }).lastSvg()
+    expect(leaderTags(svg), 'a leader line was drawn').toEqual([])
+    expect(attributeOf(bodyTag(svg), 'stroke') ?? 'none', 'the body has an outline').toBe('none')
+  })
+
   it(`${NULLS_DRAW_DEFAULTS} -- the note read without the columns draws the same picture as one holding five nulls`, () => {
-    const read = documentFromJson(withoutColumns('2026-08-20'))
+    const read = documentFromJson(withoutColumns('2026-08-20T00:00:00Z'))
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     const opened = bodyTag(stageOf(read.document).lastSvg())
     const nulls = bodyTag(stage().lastSvg())
     expect(opened).toBe(nulls)
   })
 
-  it(`${CLAMPED_NOT_REWRITTEN} -- an out-of-range stored value is read as it stands`, () => {
+  it(`${OUT_OF_RANGE_NOT_OPENED} -- an out-of-range stored value is refused, and no document comes back`, () => {
     const document = fixtureDocument({ notes: [{ strokeWidthPx: S_374.high + 12, fillTransparencyPercent: S_375.high + 50 }] })
     const read = documentFromJson(JSON.stringify(document))
-    if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-    const note = (read.document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[])[0]!
-    expect(note['strokeWidthPx']).toBe(S_374.high + 12)
-    expect(note['fillTransparencyPercent']).toBe(S_375.high + 50)
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(Object.keys(read)).not.toContain('document')
   })
 })
 
-describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR_TEXT}`, () => {
+describe(`T-108 CM-109: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR_TEXT}`, () => {
   type Command = Parameters<typeof editAnnotation>[1]
 
   const refusalOf = (command: Command): { command?: string; rule: string } | null => {
@@ -1105,87 +1123,130 @@ describe(`T-108 CM-80 .. CM-84: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR
     return result.refusals[0] as { command?: string; rule: string }
   }
 
-  const acceptedNote = (command: Command): Record<string, unknown> => {
+  const styleSet = (commentBoxId: string, style: Record<string, unknown>): Command =>
+    ({ type: 'editCommentBox', commentBoxId, set: { style } }) as never
+  const widthSet = (commentBoxId: string, strokeWidthPx: number | null): Command => styleSet(commentBoxId, { stroke: strokeOf(null, strokeWidthPx) })
+  const fillSet = (commentBoxId: string, fillColor: string | null, fillTransparencyPercent: number | null = null): Command =>
+    styleSet(commentBoxId, { fill: fillOf(fillColor, fillTransparencyPercent) })
+  const transparencySet = (commentBoxId: string, fillTransparencyPercent: number | null): Command => fillSet(commentBoxId, null, fillTransparencyPercent)
+  const strokeColorSet = (commentBoxId: string, strokeColor: string | null): Command =>
+    strokeColor === 'transparent'
+      ? ({ type: 'editCommentBox', commentBoxId, clear: ['/style/stroke'] } as never)
+      : styleSet(commentBoxId, { stroke: strokeOf(strokeColor, null) })
+  const textColorSet = (commentBoxId: string, textColor: string | null): Command =>
+    styleSet(commentBoxId, { font: { color: textColor === 'transparent' ? { type: 'palette', name: textColor } : colorOf(textColor) } })
+  const COLOR_SETS = { strokeColor: strokeColorSet, textColor: textColorSet } as const
+  const storedOf = (note: Record<string, any>, key: 'strokeColor' | 'textColor'): unknown =>
+    key === 'strokeColor' ? note['style']['stroke']['color'] : note['style']['font']['color']
+
+  const acceptedNote = (command: Command): Record<string, any> => {
     const result = editAnnotation(fixtureDocument(), command)
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    const found = (result.document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === NOTE_ID)
+    const found = (result.document.scheduleData.commentBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === NOTE_ID)
     if (found === undefined) throw new Error('the note is gone')
     return found
   }
 
-  it('CM-81 places a width inside S-374, and null, and refuses one outside it or not whole', () => {
+  it('CM-109 places a width inside S-374, and null, and refuses one outside it or not whole', () => {
     for (const width of [S_374.low, S_374.high, null]) {
-      expect(acceptedNote({ kind: 'setCommentBoxStrokeWidthPx', commentBoxId: NOTE_ID, strokeWidthPx: width })['strokeWidthPx']).toBe(width)
+      expect(acceptedNote(widthSet(NOTE_ID, width))['style']['stroke']['widthPx']).toBe(width ?? S_374.fallback)
     }
     for (const width of [S_374.low - 1, S_374.high + 1, S_374.low + 0.5]) {
-      expect(refusalOf({ kind: 'setCommentBoxStrokeWidthPx', commentBoxId: NOTE_ID, strokeWidthPx: width }), `width ${width}`).toEqual(
-        expect.objectContaining({ command: 'CM-81', rule: 'S-374' }),
+      expect(refusalOf(widthSet(NOTE_ID, width)), `width ${width}`).toEqual(
+        expect.objectContaining({ command: 'CM-109', rule: 'S-374' }),
       )
     }
   })
 
-  it('CM-83 places a transparency inside S-375, and null, and refuses one outside it or not whole', () => {
+  it('CM-109 places a transparency inside S-375, and null, and refuses one outside it or not whole', () => {
     for (const percent of [S_375.low, S_375.high, null]) {
-      expect(acceptedNote({ kind: 'setCommentBoxFillTransparencyPercent', commentBoxId: NOTE_ID, fillTransparencyPercent: percent })['fillTransparencyPercent']).toBe(percent)
+      expect(acceptedNote(transparencySet(NOTE_ID, percent))['style']['fill']['opacityPercent']).toBe(percent === null ? S_375.fallback : 100 - percent)
     }
     for (const percent of [S_375.low - 1, S_375.high + 1, 12.5]) {
-      expect(refusalOf({ kind: 'setCommentBoxFillTransparencyPercent', commentBoxId: NOTE_ID, fillTransparencyPercent: percent }), `percent ${percent}`).toEqual(
-        expect.objectContaining({ command: 'CM-83', rule: 'S-375' }),
+      expect(refusalOf(transparencySet(NOTE_ID, percent)), `percent ${percent}`).toEqual(
+        expect.objectContaining({ command: 'CM-109', rule: 'AT-151' }),
       )
     }
   })
 
-  it(`CM-82 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
+  it(`CM-109 places a palette name, a custom color, transparent and null (${FILL_MAY_BE_TRANSPARENT}), and refuses what is not a color (CV-1)`, () => {
     for (const color of ['red', '#123456/', 'transparent', null]) {
-      expect(acceptedNote({ kind: 'setCommentBoxFillColor', commentBoxId: NOTE_ID, fillColor: color })['fillColor']).toBe(color)
+      expect(acceptedNote(fillSet(NOTE_ID, color))['style']['fill']).toEqual(fillOf(color, null))
     }
     for (const color of ['crimson', '#12345', '']) {
-      expect(refusalOf({ kind: 'setCommentBoxFillColor', commentBoxId: NOTE_ID, fillColor: color }), `color ${color}`).toEqual(
-        expect.objectContaining({ command: 'CM-82', rule: 'CV-1' }),
+      expect(refusalOf(fillSet(NOTE_ID, color)), `color ${color}`).toEqual(
+        expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
       )
     }
   })
 
   for (const [row, kind, key] of [
-    ['CM-80', 'setCommentBoxStrokeColor', 'strokeColor'],
-    ['CM-84', 'setCommentBoxTextColor', 'textColor'],
+    ['CM-109 line color', 'setCommentBoxStrokeColor', 'strokeColor'],
+    ['CM-109 text color', 'setCommentBoxTextColor', 'textColor'],
   ] as const) {
-    it(`${row} places a palette name, a custom color and null, refuses transparent (FR-019) and what is not a color (CV-1)`, () => {
+    it(`${row} places a palette name, a custom color and null, and refuses what is not a color (CV-1)`, () => {
+      const set = COLOR_SETS[key]
+      expect(kind, 'premise: the alpha command the row named').toMatch(/^setCommentBox/)
       for (const color of ['red', '#123456/', null]) {
-        expect(acceptedNote({ kind, commentBoxId: NOTE_ID, [key]: color } as Command)[key], `color ${String(color)}`).toBe(color)
+        expect(storedOf(acceptedNote(set(NOTE_ID, color)), key), `color ${String(color)}`).toEqual(colorOf(color))
       }
-      expect(refusalOf({ kind, commentBoxId: NOTE_ID, [key]: 'transparent' } as Command), 'transparent').toEqual(
-        expect.objectContaining({ command: row, rule: 'FR-019' }),
-      )
       for (const color of ['crimson', '#12345', '']) {
-        expect(refusalOf({ kind, commentBoxId: NOTE_ID, [key]: color } as Command), `color ${color}`).toEqual(
-          expect.objectContaining({ command: row, rule: 'CV-1' }),
+        expect(refusalOf(set(NOTE_ID, color)), `color ${color} (${row})`).toEqual(
+          expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
         )
       }
     })
   }
 
-  it('each of the five commands refuses a note that does not exist (AT-110)', () => {
+  it('the stroke color set (folded into CM-109 by JDG-3267): a transparent line clears /style/stroke, and the note holds no stroke', () => {
+    expect(refusalOf(strokeColorSet(NOTE_ID, 'transparent')), 'transparent (CM-109)').toBeNull()
+    expect(Object.keys(acceptedNote(strokeColorSet(NOTE_ID, 'transparent'))['style'])).not.toContain('stroke')
+  })
+
+  it('the text color set (folded into CM-109 by JDG-3267): a transparent text color is refused as not a color (CV-1)', () => {
+    expect(refusalOf(textColorSet(NOTE_ID, 'transparent')), 'transparent (CM-109)').toEqual(
+      expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
+    )
+  })
+
+  it('each of the five CM-109 edits refuses a note that does not exist (AT-110)', () => {
     const missing = '3c000000-0000-4000-8000-0000000000ff'
     const commands: readonly (readonly [string, Command])[] = [
-      ['CM-80', { kind: 'setCommentBoxStrokeColor', commentBoxId: missing, strokeColor: 'red' }],
-      ['CM-81', { kind: 'setCommentBoxStrokeWidthPx', commentBoxId: missing, strokeWidthPx: 2 }],
-      ['CM-82', { kind: 'setCommentBoxFillColor', commentBoxId: missing, fillColor: 'red' }],
-      ['CM-83', { kind: 'setCommentBoxFillTransparencyPercent', commentBoxId: missing, fillTransparencyPercent: 2 }],
-      ['CM-84', { kind: 'setCommentBoxTextColor', commentBoxId: missing, textColor: 'red' }],
+      ['line color', strokeColorSet(missing, 'red')],
+      ['line width', widthSet(missing, 2)],
+      ['fill color', fillSet(missing, 'red')],
+      ['fill transparency', transparencySet(missing, 2)],
+      ['text color', textColorSet(missing, 'red')],
     ]
     for (const [row, command] of commands) {
-      expect(refusalOf(command), row).toEqual(expect.objectContaining({ command: row, rule: 'AT-110' }))
+      expect(refusalOf(command), row).toEqual(expect.objectContaining({ command: 'CM-109', rule: 'AT-110' }))
     }
   })
 
   it(`${PLACED_WITH_NULLS} -- createCommentBox leaves the five columns null`, () => {
-    const result = editAnnotation(fixtureDocument(), { kind: 'createCommentBox', commentBoxId: OTHER_NOTE_ID, anchor: { date: day(20), taskGroupId: ROW.E } })
+    const result = editAnnotation(fixtureDocument(), {
+      type: 'createCommentBox',
+      commentBoxId: OTHER_NOTE_ID,
+      leaderTarget: { type: 'freePoint', dateTime: day(20), taskGroupId: ROW.E, taskGroupTopOffsetPercent: 50 },
+    })
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-    const made = (result.document.schedule.commentBoxes as unknown as readonly Record<string, unknown>[]).find((one) => one['id'] === OTHER_NOTE_ID)
+    const made = (result.document.scheduleData.commentBoxes as unknown as readonly Record<string, any>[]).find((one) => one['id'] === OTHER_NOTE_ID)
+    const nulls: Readonly<Record<string, unknown>> = {
+      strokeColor: made?.['style']['stroke']['color'],
+      strokeWidthPx: made?.['style']['stroke']['widthPx'],
+      fillColor: made?.['style']['fill']['color'],
+      fillTransparencyPercent: made?.['style']['fill']['opacityPercent'],
+      textColor: made?.['style']['font']['color'],
+    }
+    const written: Readonly<Record<string, unknown>> = {
+      strokeColor: THEME,
+      strokeWidthPx: S_374.fallback,
+      fillColor: THEME,
+      fillTransparencyPercent: S_375.fallback,
+      textColor: THEME,
+    }
     for (const column of ['strokeColor', 'strokeWidthPx', 'fillColor', 'fillTransparencyPercent', 'textColor']) {
-      expect(Object.prototype.hasOwnProperty.call(made ?? {}, column), `${column} is missing`).toBe(true)
-      expect(made?.[column], column).toBeNull()
+      expect(nulls[column], column).toEqual(written[column])
     }
   })
 })

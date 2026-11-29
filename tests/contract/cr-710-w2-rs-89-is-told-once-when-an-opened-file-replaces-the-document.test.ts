@@ -16,7 +16,7 @@ import type {
 import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
-import { documentOf, taskOf, visualOf } from './cr-606-stage'
+import { GROUP_ID, documentOf, taskOf, visualOf } from './cr-606-stage'
 import {
   FRIDAY,
   MONDAY,
@@ -184,19 +184,20 @@ async function openFile(stage: Stage, text: string): Promise<void> {
 }
 
 // Why: a document whose one calendar holds Monday to Friday with the given spans, and a given minutesPerDay (null reads as S-128, 480).
+const FILE_GROUP_ID = '7c2d9e41-5a3b-4f60-8d17-2e9b0c4a6f53'
 function fileText(spans: WorkingByDayType, minutesPerDay: number | null): string {
   const base = currentDocument() as unknown as Record<string, unknown>
-  const schedule = base['schedule'] as Record<string, unknown>
+  const schedule = base['scheduleData'] as Record<string, unknown>
   const project = schedule['project'] as Record<string, unknown>
   const document = {
     ...base,
-    schedule: {
+    scheduleData: {
       ...schedule,
-      project: { ...project, calendarUid: 1, minutesPerDay },
+      project: { ...project, calendarUid: 1, ...(minutesPerDay === null ? {} : { minutesPerDay }) },
       calendars: [calendarRowOf({ working: spans })],
     },
   } as unknown as Document
-  return jsonFromDocument(document)
+  return jsonFromDocument(document).split(`"${GROUP_ID}"`).join(`"${FILE_GROUP_ID}"`)
 }
 
 const everyWeekday = (spanList: ReturnType<typeof spansOf>): WorkingByDayType => ({
@@ -252,7 +253,7 @@ describe('FR-054, RS-89: an opened file whose working day does not add up to the
   it('premise: the file replaced the document', async () => {
     const stage = stageOf(currentDocument())
     await openFile(stage, fileText(MORNING_ONLY, null))
-    const calendar = stage.loop.document().schedule.calendars[0]
-    expect(calendar?.weekDays.find((one) => one.dayType === MONDAY)?.workingTimes).toHaveLength(1)
+    const calendar = (stage.loop.document().scheduleData.calendars ?? [])[0]
+    expect(calendar?.weekDays?.find((one) => one.dayType === MONDAY)?.workingTimes).toHaveLength(1)
   })
 })

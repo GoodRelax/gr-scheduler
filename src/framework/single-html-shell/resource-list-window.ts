@@ -3,10 +3,10 @@
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
 import { confirmationOwedByResourceDeletion } from '../../use-case/edit-task-properties/edit-task-properties'
-import type { FileFlowOwedAction, TableView, VisibilityTable } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { FileFlowOwedAction, TableView } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   resourceListAfterEntry,
   type DisplayLanguage,
@@ -33,7 +33,7 @@ const TEXT_SIZE_ENTRY: IconId = 'IC-127'
 export type ResourceListWindow = TableWindowState
 
 interface ResourceListRows {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly language: DisplayLanguage
   readonly chosenResourceUids: readonly number[]
 }
@@ -54,12 +54,12 @@ type HeldResourceList = Pick<HeldTableWindows, 'resourceList' | 'holdResourceLis
   readonly reopenedResourceList: () => ResourceListWindow
 }
 
-// Spec: RO-1, TV-8, UN-20, CM-92
-// Why: closing a table's window lets its Schedule Filter go as an edit, so an undo puts it back (TV-8).
+// Spec: RO-1, TV-8, UN-20, CM-112
+// Why: closing a table's window lets its Schedule Filter go as an edit, so an undo puts it back (TV-8); null: none was on.
 /** @purity pure */
-export function scheduleFilterLetGoOf(table: VisibilityTable, view: TableView): Extract<DocumentCommand, { readonly kind: 'setTableView' }> | null {
-  if (!view.visibility.isScheduleFilterApplied) return null
-  return { kind: 'setTableView', table, view: { ...view, visibility: { ...view.visibility, isScheduleFilterApplied: false } } }
+export function scheduleFilterLetGoOf(view: TableView): TableView | null {
+  if (view.isScheduleFilteredByChecks !== true) return null
+  return { ...view, isScheduleFilteredByChecks: false }
 }
 
 // Spec: RO-1, WB-6, S-546, IMPS-282
@@ -107,8 +107,8 @@ export function answerTableWindowEntry(
     return true
   }
   const window = windows.resourceList()
-  const held = surface === RESOURCE_LIST_SURFACE && window !== null ? { ...rows, window, view: shownTasks.views().resourceList } : null
-  const outlets = { holdWindow: windows.holdResourceList, writeView: (view: TableView) => shownTasks.writeViews({ resourceList: view }, rows.frame) }
+  const held = surface === RESOURCE_LIST_SURFACE && window !== null ? { ...rows, window, view: shownTasks.views().resourceListWindow } : null
+  const outlets = { holdWindow: windows.holdResourceList, writeView: (view: TableView) => shownTasks.writeViews({ resourceListWindow: view }, rows.frame) }
   if (answerResourceListEntry(entry, pressed.filterColumn, held, outlets, pressed.listed)) return true
   const isOtherTableWindow = surface === RESOURCE_LIST_SURFACE || surface === DELAY_DIAGNOSTICS_REPORT_SURFACE
   if (!isOtherTableWindow || entry === TEXT_SIZE_ENTRY) return null
@@ -123,7 +123,7 @@ function answerResourceDeletion(hands: FrameLoopHands, frame: FrameValues): bool
     hands.raiseNotice(NOTHING_TO_DO_REASON, null)
     return true
   }
-  const writes: readonly DocumentCommand[] = [{ kind: 'deleteResources', resourceUids: chosen }]
+  const writes: readonly DocumentCommand[] = [{ type: 'deleteResources', resourceUids: chosen }]
   const owedQuestion = confirmationOwedByResourceDeletion(chosen, hands.readHeld().document)
   if (owedQuestion === null || isQuestionAskedIn(hands.readSession())) {
     hands.writeDocument(writes, frame)

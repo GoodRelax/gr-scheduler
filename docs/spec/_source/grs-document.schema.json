@@ -1,815 +1,1585 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
- "$comment": "Generated from docs/spec/_source/erd.json (the schedule group) and docs/spec/_assets/tbl-settings.md with docs/spec/_source/settings.json (the presentation group); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of this format: one element per changed column, oldest first, each with version, kind (added, removed, renamed, converted, refused), entity and column, plus default (added), to (renamed) or rule (converted). It tells how the latest GRS reads a document of an older version. It stays empty until GRS goes into official use.",
+ "$comment": "Generated from docs/spec/_source/erd.json (the root, the schedule data and the shared types) and docs/spec/_source/settings.json (documentSettings and the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of this format: one element per changed column, oldest first, each with version, kind (added, removed, renamed, converted, refused), entity and column, plus default (added), to (renamed) or rule (converted). It tells how the latest GRS reads a document of an older version. It stays empty until GRS goes into official use.",
  "title": "GRS JSON document",
- "description": "A GRS schedule document. `$schema` is where the latest version of this schema lives (the same as this schema's $id), written first so that whoever holds only the document can reach it; a reader never refuses a document over its value. `schedule` is the data; `documentSettings` is how it is drawn when opened; `documentStamp` and `changeLog` record when, by whom and why it changed. Every key is written, null included, so that \"the source had no value\" and \"the value is 0\" are never confused. What comes from MS Project XML (MSPDI) keeps its names and codes, so that a round trip loses nothing. Times come in two kinds, for two reasons. Schedule date-times (start, finish, deadline, statusDate, calendar exceptions, comment and highlight boxes) are wall-clock times without a zone, exactly as MS Project writes them, so that they round-trip unchanged; project.scheduleDataTimeZone says whose wall clock they are. They are read as instants to the minute (seconds are cut) and never shifted by an offset. Write each one with its time: a date without a time is read as the start of that day's first working span on a start-side column and the end of its last span on a finish-side column, which is seldom what was meant. A finish-side value is the instant the work ends; a milestone's start and finish are the same instant. A whole-day range (calendar exceptions, boxes) runs from 00:00:00 to 23:59:00. Record instants (documentStamp, changeLog) are UTC, so that every reader sees them in their own local time. A null color or width follows the theme. A custom color gives the light-theme and the dark-theme value (\"#light/#dark\"; an empty side is drawn with the other), because a readable dark color cannot be derived from a light one.",
- "x-grsChanges": [],
- "type": "object",
- "required": [
-  "$schema",
-  "schemaVersion",
-  "schedule",
-  "documentSettings",
-  "documentStamp",
-  "changeLog"
+ "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that this GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nA key inside an MSPDI object (project, calendars, tasks, resources, assignments and their parts) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of that object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nPassthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.\nActual dates are the authoritative source of task progress. GRS decides from the actual dates of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from those dates when GRS opens a GRS JSON file.\nDelay Diagnostics: GRS never stores Delay Diagnostics results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nThe shape of GRS JSON:\n$schema           Address of this schema\nschemaVersionUtc  Version of the shape\nbuildVersionUtc   GRS build that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+ "x-grsChanges": [
+  {
+   "version": "2026-11-29T06:07:34Z",
+   "kind": "refused",
+   "entity": "ScheduleDocument",
+   "column": "schemaVersionUtc"
+  }
  ],
- "additionalProperties": false,
+ "type": "object",
  "properties": {
   "$schema": {
+   "description": "The address of the latest GRS schema; every document holds the same address.",
+   "title": "Address of this schema",
    "type": "string",
-   "description": "The address of the latest version of this schema, the same as its $id. Written as the first key of the document; any string is read."
+   "examples": [
+    "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json"
+   ]
   },
-  "schemaVersion": {
-   "type": "string",
-   "const": "2026-10-19T00:35:37Z"
+  "schemaVersionUtc": {
+   "description": "The UTC time when the shape of GRS JSON, meaning the keys and the rules, last changed.",
+   "title": "Version of the shape",
+   "$ref": "#/$defs/UtcInstant"
   },
-  "schedule": {
+  "buildVersionUtc": {
+   "description": "This value serves debugging only; schemaVersionUtc tells whether GRS can read the file.",
+   "title": "GRS build that wrote the file",
+   "$ref": "#/$defs/UtcInstant"
+  },
+  "documentStamp": {
+   "title": "Last change, last save and last editor",
+   "$ref": "#/$defs/DocumentStamp"
+  },
+  "documentSettings": {
+   "title": "How GRS shows the schedule on opening",
    "type": "object",
-   "description": "The data: what is exported to MS Project, and what GRS adds to draw it.",
-   "required": [
-    "project",
-    "calendars",
-    "tasks",
-    "resources",
-    "assignments",
-    "taskGroups",
-    "taskGroupMembers",
-    "taskVisuals",
-    "commentBoxes",
-    "highlightBoxes",
-    "taskOrigins",
-    "baselineTasks"
-   ],
-   "additionalProperties": false,
+   "description": "GRS writes the keys from the widest effect to the narrowest.",
    "properties": {
+    "displayScaleRatio": {
+     "description": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by this ratio when drawing, and saves those values unscaled.",
+     "type": "number",
+     "enum": [
+      0.5,
+      0.67,
+      0.75,
+      0.9,
+      1,
+      1.1,
+      1.25,
+      1.5,
+      1.75,
+      2
+     ],
+     "default": 1
+    },
+    "fontSizePreset": {
+     "description": "GRS holds the pixel size of each step, and displayScaleRatio scales that size.",
+     "type": "string",
+     "enum": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "default": "medium"
+    },
+    "isThemeMonochrome": {
+     "description": "This value changes only the drawing; the colors saved in the Schedule Document stay the same.",
+     "type": "boolean",
+     "default": false
+    },
+    "themeHue": {
+     "description": "GRS holds the hue angle of each name.",
+     "type": "string",
+     "enum": [
+      "blue",
+      "blueGreen",
+      "green",
+      "yellowGreen",
+      "yellow",
+      "orange",
+      "red",
+      "redPurple",
+      "purple",
+      "indigo"
+     ],
+     "default": "blue"
+    },
+    "viewTimeZone": {
+     "type": "object",
+     "description": "The Display Base Time Zone: the time zone in which GRS shows date-times on the Schedule Canvas and the Time Ruler.",
+     "properties": {
+      "type": {
+       "description": "\"sameAsScheduleData\": GRS shows date-times in the time zone of scheduleData.scheduleDataTimeZone and follows that time zone when the time zone changes.",
+       "type": "string",
+       "enum": [
+        "sameAsScheduleData",
+        "fixed"
+       ]
+      },
+      "utcOffset": {
+       "$ref": "#/$defs/StandardUtcOffset"
+      }
+     },
+     "additionalProperties": false,
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "type": {
+          "const": "sameAsScheduleData"
+         }
+        }
+       },
+       "then": {
+        "properties": {
+         "utcOffset": false
+        }
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "type": {
+          "const": "fixed"
+         }
+        }
+       },
+       "then": {
+        "required": [
+         "utcOffset"
+        ]
+       }
+      }
+     ],
+     "required": [
+      "type"
+     ]
+    },
+    "additionalTimeZones": {
+     "description": "While GRS shows times of day, each clock adds a row under the Time Ruler.",
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 4,
+     "items": {
+      "type": "object",
+      "properties": {
+       "utcOffset": {
+        "type": "string",
+        "description": "The offset already includes any daylight saving time, and GRS uses the offset all year.",
+        "pattern": "^[+-]\\d{2}:\\d{2}$"
+       },
+       "zoneNameType": {
+        "type": "string",
+        "description": "Which name of the zone GRS shows for this clock: the standard-time name or the daylight-time name. This value does not change the offset.",
+        "enum": [
+         "standard",
+         "daylight"
+        ]
+       }
+      },
+      "required": [
+       "utcOffset",
+       "zoneNameType"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+       {
+        "if": {
+         "properties": {
+          "zoneNameType": {
+           "const": "standard"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "utcOffset": {
+           "enum": [
+            "-12:00",
+            "-11:00",
+            "-10:00",
+            "-09:00",
+            "-08:00",
+            "-07:00",
+            "-06:00",
+            "-05:00",
+            "-04:00",
+            "-03:00",
+            "-02:00",
+            "-01:00",
+            "+00:00",
+            "+01:00",
+            "+02:00",
+            "+03:00",
+            "+04:00",
+            "+05:00",
+            "+05:30",
+            "+06:00",
+            "+07:00",
+            "+08:00",
+            "+09:00",
+            "+10:00",
+            "+11:00",
+            "+12:00",
+            "+13:00"
+           ]
+          }
+         }
+        }
+       },
+       {
+        "if": {
+         "properties": {
+          "zoneNameType": {
+           "const": "daylight"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "utcOffset": {
+           "enum": [
+            "-08:00",
+            "-07:00",
+            "-06:00",
+            "-05:00",
+            "-04:00",
+            "-03:00",
+            "+00:00",
+            "+01:00",
+            "+02:00",
+            "+03:00",
+            "+11:00",
+            "+13:00"
+           ]
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "isTimeOfDayVisible": {
+     "type": "boolean",
+     "default": false
+    },
+    "dayWidthPx": {
+     "description": "The Day Width (the horizontal zoom): the width of one calendar day on the Time Ruler.",
+     "type": "number",
+     "default": 3.75,
+     "minimum": 0.075,
+     "maximum": 900
+    },
+    "fitDayRange": {
+     "type": "object",
+     "description": "The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show.",
+     "properties": {
+      "type": {
+       "description": "\"fixed\": the Fit Span runs from firstDay to lastDay with no margin. \"automatic\": the Fit Span covers everything that GRS draws, plus a margin that GRS fixes and does not save.",
+       "type": "string",
+       "enum": [
+        "fixed",
+        "automatic"
+       ]
+      },
+      "firstDay": {
+       "description": "Write this key only when type is \"fixed\". The first day of the Fit Span, as a day in the Display Base Time Zone.",
+       "$ref": "#/$defs/Day"
+      },
+      "lastDay": {
+       "$ref": "#/$defs/Day"
+      }
+     },
+     "additionalProperties": false,
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "type": {
+          "const": "fixed"
+         }
+        }
+       },
+       "then": {
+        "required": [
+         "firstDay",
+         "lastDay"
+        ]
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "type": {
+          "const": "automatic"
+         }
+        }
+       },
+       "then": {
+        "properties": {
+         "firstDay": false,
+         "lastDay": false
+        }
+       }
+      }
+     ],
+     "required": [
+      "type"
+     ]
+    },
+    "verticalZoom": {
+     "type": "object",
+     "description": "When this key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses that value as Zoom to Fit does.",
+     "properties": {
+      "ratio": {
+       "description": "The vertical size of the Task Graphics as a ratio to the default size.",
+       "type": "number",
+       "default": 1,
+       "minimum": 1,
+       "maximum": 240
+      },
+      "automaticallyShownDepth": {
+       "description": "The depth to which GRS shows task groups with showMode \"automatic\".",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 5
+      }
+     },
+     "additionalProperties": false
+    },
+    "taskGroupPanelWidthPx": {
+     "type": "number",
+     "default": 188,
+     "minimum": 50
+    },
+    "isTaskGroupPanelWidthFixed": {
+     "description": "true: taskGroupPanelWidthPx sets the width of the Task Group Panel and the Panel Divider stays fixed; false: a drag of the Panel Divider changes taskGroupPanelWidthPx.",
+     "type": "boolean",
+     "default": false
+    },
+    "pinnedTaskGroupIds": {
+     "description": "The ids of the Pinned Task Groups.",
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Uuid"
+     },
+     "minItems": 1,
+     "maxItems": 5
+    },
+    "taskPlacementDirection": {
+     "description": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups.",
+     "type": "string",
+     "enum": [
+      "bottomToTop",
+      "topToBottom"
+     ],
+     "default": "bottomToTop"
+    },
+    "scrollPosition": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "description": "\"automatic\": nobody has chosen a place, so GRS chooses one on opening; this value does not mean today or the status date.",
+       "type": "string",
+       "enum": [
+        "automatic",
+        "fixed"
+       ]
+      },
+      "leftEdgeDay": {
+       "description": "Write this key only when type is \"fixed\". The day at the left edge of the view, as a day in the time zone of scheduleData.scheduleDataTimeZone.",
+       "$ref": "#/$defs/Day"
+      },
+      "leftEdgeDayOffsetPercent": {
+       "description": "Only when type is \"fixed\". How far the left edge lies to the right of the start of leftEdgeDay, in percent of one day.",
+       "type": "number",
+       "exclusiveMaximum": 100,
+       "minimum": 0
+      },
+      "topEdgeTaskGroupId": {
+       "description": "Write this key only when type is \"fixed\". The id of the task group at the top edge of the view. When that task group no longer exists, GRS treats the scroll position as \"automatic\".",
+       "$ref": "#/$defs/Uuid"
+      },
+      "topEdgeTaskGroupOffsetPercent": {
+       "description": "Only when type is \"fixed\". How far the top edge lies below the top of that task group, not of the screen, in percent of the lane height plus the gap below.",
+       "type": "number",
+       "exclusiveMaximum": 100,
+       "minimum": 0
+      }
+     },
+     "additionalProperties": false,
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "type": {
+          "const": "automatic"
+         }
+        }
+       },
+       "then": {
+        "properties": {
+         "leftEdgeDay": false,
+         "leftEdgeDayOffsetPercent": false,
+         "topEdgeTaskGroupId": false,
+         "topEdgeTaskGroupOffsetPercent": false
+        }
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "type": {
+          "const": "fixed"
+         }
+        }
+       },
+       "then": {
+        "required": [
+         "leftEdgeDay",
+         "leftEdgeDayOffsetPercent",
+         "topEdgeTaskGroupId",
+         "topEdgeTaskGroupOffsetPercent"
+        ]
+       }
+      }
+     ],
+     "required": [
+      "type"
+     ]
+    },
+    "scheduleCanvasElements": {
+     "type": "object",
+     "description": "GRS writes the keys in this order: bars, labels, lines.",
+     "properties": {
+      "isPlanBarVisible": {
+       "type": "boolean",
+       "default": true
+      },
+      "isActualBarVisible": {
+       "type": "boolean",
+       "default": true
+      },
+      "isBaselineOutlineVisible": {
+       "type": "boolean",
+       "default": false
+      },
+      "isAssigneeLabelVisible": {
+       "type": "boolean",
+       "default": false
+      },
+      "isPercentCompleteLabelVisible": {
+       "type": "boolean",
+       "default": false
+      },
+      "isProgressStatusMarkVisible": {
+       "description": "When this value is true, GRS draws the Resume Marks and the Progress Status Marks.",
+       "type": "boolean",
+       "default": true
+      },
+      "isPlanDatesVisible": {
+       "description": "GRS draws the planned start and finish dates to the right of each Name Label when this value is true.",
+       "type": "boolean",
+       "default": false
+      },
+      "isDependencyLineVisible": {
+       "type": "boolean",
+       "default": true
+      },
+      "isProgressLineVisible": {
+       "description": "GRS draws the Progress Line when this value is true.",
+       "type": "boolean",
+       "default": false
+      },
+      "isDateGridLinesVisible": {
+       "type": "boolean",
+       "default": false
+      },
+      "isTaskGroupGridLinesVisible": {
+       "type": "boolean",
+       "default": true
+      }
+     },
+     "additionalProperties": false
+    },
+    "delayDiagnosisSettings": {
+     "type": "object",
+     "properties": {
+      "parentTaskProgressToleranceWorkingDays": {
+       "description": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnostics marks the parent doubtful.",
+       "type": "integer",
+       "default": 1,
+       "minimum": 0
+      }
+     },
+     "additionalProperties": false
+    },
+    "tableWindows": {
+     "type": "object",
+     "description": "The checks, column filters and sort of the tables in the Search Window, the Delay Diagnostics Report Window and the Resource List Window, but no window positions.",
+     "properties": {
+      "searchWindow": {
+       "description": "The table settings of the Search Window, which shows the task table or the Comment Box table, one at a time. columnFilters holds the filters of both tables, told apart by column; columnSort holds one sort, on a column of either table. The checks belong to the task table only.",
+       "allOf": [
+        {
+         "$ref": "#/$defs/TaskTableWindow"
+        },
+        {
+         "properties": {
+          "columnFilters": {
+           "items": {
+            "properties": {
+             "column": {
+              "enum": [
+               "progressStatus",
+               "percentComplete",
+               "taskType",
+               "taskName",
+               "resourceNames",
+               "start",
+               "finish",
+               "actualStart",
+               "actualFinish",
+               "taskGroupPath",
+               "text",
+               "taskGroupName",
+               "leaderTargetDay"
+              ]
+             }
+            }
+           }
+          },
+          "columnSort": {
+           "properties": {
+            "column": {
+             "enum": [
+              "progressStatus",
+              "percentComplete",
+              "taskType",
+              "taskName",
+              "resourceNames",
+              "start",
+              "finish",
+              "actualStart",
+              "actualFinish",
+              "taskGroupPath",
+              "text",
+              "taskGroupName",
+              "leaderTargetDay"
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      "delayDiagnosisReportWindow": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/TaskTableWindow"
+        },
+        {
+         "properties": {
+          "columnFilters": {
+           "items": {
+            "properties": {
+             "column": {
+              "enum": [
+               "percentComplete",
+               "taskType",
+               "taskName",
+               "resourceNames",
+               "diagnosisStatus",
+               "planDates",
+               "actualDates",
+               "diagnosisReason"
+              ]
+             }
+            }
+           }
+          },
+          "columnSort": {
+           "properties": {
+            "column": {
+             "enum": [
+              "percentComplete",
+              "taskType",
+              "taskName",
+              "resourceNames",
+              "diagnosisStatus",
+              "planDates",
+              "actualDates",
+              "diagnosisReason"
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      "resourceListWindow": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/ResourceTableWindow"
+        },
+        {
+         "properties": {
+          "columnFilters": {
+           "items": {
+            "properties": {
+             "column": {
+              "enum": [
+               "resourceSelectionStatus",
+               "resourceName",
+               "assignedTaskCount",
+               "assignedTaskNames"
+              ]
+             }
+            }
+           }
+          },
+          "columnSort": {
+           "properties": {
+            "column": {
+             "enum": [
+              "resourceSelectionStatus",
+              "resourceName",
+              "assignedTaskCount",
+              "assignedTaskNames"
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  },
+  "scheduleData": {
+   "title": "Schedule data",
+   "type": "object",
+   "properties": {
+    "scheduleDataTimeZone": {
+     "description": "GRS does not write this zone to MSPDI.",
+     "type": "object",
+     "properties": {
+      "utcOffset": {
+       "$ref": "#/$defs/StandardUtcOffset"
+      }
+     },
+     "required": [
+      "utcOffset"
+     ],
+     "additionalProperties": false
+    },
+    "sourceFormat": {
+     "type": "string",
+     "enum": [
+      "grs",
+      "mspdi12",
+      "mspdi15"
+     ]
+    },
+    "importedTopTaskOutlineLevel": {
+     "description": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives this OutlineLevel to the top WBS tasks when writing MSPDI.",
+     "type": "integer",
+     "minimum": 0,
+     "default": 1
+    },
+    "mspdiImportCount": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    },
+    "lastMspdiImport": {
+     "description": "People and AI agents read this object; GRS compares mspdiImportCount instead.",
+     "type": "object",
+     "properties": {
+      "importedAt": {
+       "$ref": "#/$defs/UtcInstant"
+      },
+      "fileName": {
+       "description": "GRS writes the file name only, never the folder, so that the file keeps no personal path.",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255
+      }
+     },
+     "required": [
+      "importedAt",
+      "fileName"
+     ],
+     "additionalProperties": false
+    },
+    "highestIssuedUid": {
+     "description": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening.",
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2147483647
+    },
     "project": {
+     "description": "scheduleData.project holds only the values for the whole project: the MSPDI lists (calendars, tasks, resources, assignments) sit beside project in scheduleData, not inside project as in MSPDI.",
      "$ref": "#/$defs/Project"
     },
     "calendars": {
+     "description": "GRS keeps the calendars other than the one that project.calendarUid names only to write them back to MSPDI.",
      "type": "array",
+     "minItems": 1,
      "items": {
       "$ref": "#/$defs/Calendar"
      }
     },
-    "tasks": {
+    "passthroughCalendars": {
      "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "precedingCalendarUid": {
+        "description": "The uid of the nearest calendar in calendars[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+        "$ref": "#/$defs/Uid"
+       },
+       "mspdiElement": {
+        "$ref": "#/$defs/MspdiElement"
+       }
+      },
+      "required": [
+       "mspdiElement"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "tasks": {
+     "description": "The tasks of the schedule: each item is one task or one milestone. Its place in the WBS comes from parentTaskUid and siblingIndex, not from the order of this list.",
+     "type": "array",
+     "minItems": 1,
      "items": {
       "$ref": "#/$defs/Task"
      }
     },
-    "resources": {
+    "passthroughTasks": {
+     "description": "The whole MSPDI Task elements outside tasks[], such as the project summary task.",
      "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "precedingTaskUid": {
+        "description": "The uid of the nearest task in tasks[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+        "$ref": "#/$defs/Uid"
+       },
+       "mspdiElement": {
+        "$ref": "#/$defs/MspdiElement"
+       }
+      },
+      "required": [
+       "mspdiElement"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "resources": {
+     "description": "GRS lists the resources in the Resource List Window and shows the resources of each task in the Assignee Label.",
+     "type": "array",
+     "minItems": 1,
      "items": {
       "$ref": "#/$defs/Resource"
      }
     },
+    "passthroughResources": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "precedingResourceUid": {
+        "description": "The uid of the nearest resource in resources[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+        "$ref": "#/$defs/Uid"
+       },
+       "mspdiElement": {
+        "$ref": "#/$defs/MspdiElement"
+       }
+      },
+      "required": [
+       "mspdiElement"
+      ],
+      "additionalProperties": false
+     }
+    },
     "assignments": {
      "type": "array",
+     "minItems": 1,
      "items": {
       "$ref": "#/$defs/Assignment"
      }
     },
-    "taskGroups": {
+    "passthroughAssignments": {
      "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "precedingAssignmentUid": {
+        "description": "The uid of the nearest assignment in assignments[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+        "$ref": "#/$defs/Uid"
+       },
+       "mspdiElement": {
+        "$ref": "#/$defs/MspdiElement"
+       }
+      },
+      "required": [
+       "mspdiElement"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "taskGroups": {
+     "description": "The task groups. A task group is one row of the chart, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a tree of their own, apart from the parent and child tasks of the WBS; this list holds them depth first.",
+     "type": "array",
+     "minItems": 1,
      "items": {
       "$ref": "#/$defs/TaskGroup"
      }
     },
-    "taskGroupMembers": {
+    "baselineTasks": {
+     "description": "The baseline, a saved copy of earlier task dates. Baseline tasks hold no shape: each Baseline Outline takes the shape of the current task with the same uid.",
      "type": "array",
+     "minItems": 1,
      "items": {
-      "$ref": "#/$defs/TaskGroupMember"
-     }
-    },
-    "taskVisuals": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/TaskVisual"
-     }
-    },
-    "commentBoxes": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CommentBox"
+      "$ref": "#/$defs/BaselineTask"
      }
     },
     "highlightBoxes": {
+     "description": "The Highlight Boxes: rectangles in the Task Group Lanes that mark a range of days over a range of task groups.",
      "type": "array",
+     "minItems": 1,
      "items": {
       "$ref": "#/$defs/HighlightBox"
      }
     },
-    "taskOrigins": {
+    "commentBoxes": {
+     "description": "The Comment Boxes in the Task Group Lanes. The Leader Line of each Comment Box points at a task, a Highlight Box or a free point.",
      "type": "array",
+     "minItems": 1,
      "items": {
-      "$ref": "#/$defs/TaskOrigin"
-     }
-    },
-    "baselineTasks": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/BaselineTask"
+      "$ref": "#/$defs/CommentBox"
      }
     }
-   }
-  },
-  "documentSettings": {
-   "type": "object",
-   "description": "How the document is drawn when opened. Every key is written even at its default, so that a later change of a default never changes this picture.",
+   },
    "required": [
-    "displayScale",
-    "displayTimeZones",
-    "fitSpanFinish",
-    "fitSpanStart",
-    "fontSizeStep",
-    "isActualVisible",
-    "isAssigneeVisible",
-    "isBaselineVisible",
-    "isDateGridLinesVisible",
-    "isDependencyVisible",
-    "isFitSpanFixed",
-    "isGroupGridLinesVisible",
-    "isPercentCompleteVisible",
-    "isPlanDatesVisible",
-    "isPlanVisible",
-    "isProgressLineVisible",
-    "isProgressMarkerVisible",
-    "isTaskGroupPanelWidthFixed",
-    "isThemeMonochrome",
-    "isTimeOfDayVisible",
-    "levelZeroTreeState",
-    "pinnedTaskGroupIds",
-    "rulerFontSizePx",
-    "rulerHeightPx",
-    "scrollDate",
-    "scrollDateFraction",
-    "scrollTaskGroupFraction",
-    "scrollTaskGroupId",
-    "stackDirection",
-    "tableViews",
-    "taskGroupPanelWidthPx",
-    "viewTimeZone",
-    "zoomX",
-    "zoomY"
+    "scheduleDataTimeZone"
    ],
-   "additionalProperties": false,
-   "properties": {
-    "displayScale": {
-     "enum": [
-      50,
-      67,
-      75,
-      90,
-      100,
-      110,
-      125,
-      150,
-      175,
-      200
-     ],
-     "default": 100
-    },
-    "displayTimeZones": {
-     "description": "Up to four extra clocks shown under the time ruler. A key ending in \" DST\" is a daylight-time zone read at that offset all year.",
-     "type": "array",
-     "items": {
-      "enum": [
-       "UTC-12:00",
-       "UTC-11:00",
-       "UTC-10:00",
-       "UTC-09:00",
-       "UTC-08:00",
-       "UTC-08:00 DST",
-       "UTC-07:00",
-       "UTC-07:00 DST",
-       "UTC-06:00",
-       "UTC-06:00 DST",
-       "UTC-05:00",
-       "UTC-05:00 DST",
-       "UTC-04:00",
-       "UTC-04:00 DST",
-       "UTC-03:00",
-       "UTC-03:00 DST",
-       "UTC-02:00",
-       "UTC-01:00",
-       "UTC+00:00",
-       "UTC+00:00 DST",
-       "UTC+01:00",
-       "UTC+01:00 DST",
-       "UTC+02:00",
-       "UTC+02:00 DST",
-       "UTC+03:00",
-       "UTC+03:00 DST",
-       "UTC+04:00",
-       "UTC+05:00",
-       "UTC+05:30",
-       "UTC+06:00",
-       "UTC+07:00",
-       "UTC+08:00",
-       "UTC+09:00",
-       "UTC+10:00",
-       "UTC+11:00",
-       "UTC+11:00 DST",
-       "UTC+12:00",
-       "UTC+13:00",
-       "UTC+13:00 DST"
-      ]
-     },
-     "maxItems": 4,
-     "default": []
-    },
-    "fitSpanFinish": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^-?\\d{4,}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$",
-     "default": null
-    },
-    "fitSpanStart": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^-?\\d{4,}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$",
-     "default": null
-    },
-    "fontSizeStep": {
-     "enum": [
-      "S",
-      "M",
-      "L"
-     ],
-     "default": "M"
-    },
-    "isActualVisible": {
-     "type": "boolean",
-     "default": true
-    },
-    "isAssigneeVisible": {
-     "type": "boolean",
-     "default": false
-    },
-    "isBaselineVisible": {
-     "type": "boolean",
-     "default": false
-    },
-    "isDateGridLinesVisible": {
-     "type": "boolean",
-     "default": false
-    },
-    "isDependencyVisible": {
-     "type": "boolean",
-     "default": true
-    },
-    "isFitSpanFixed": {
-     "description": "When true, Fit and picture export show fitSpanStart..fitSpanFinish (the finish day's column included) instead of the whole schedule; opening the document does not move the view.",
-     "type": "boolean",
-     "default": false
-    },
-    "isGroupGridLinesVisible": {
-     "type": "boolean",
-     "default": true
-    },
-    "isPercentCompleteVisible": {
-     "type": "boolean",
-     "default": false
-    },
-    "isPlanDatesVisible": {
-     "type": "boolean",
-     "default": false
-    },
-    "isPlanVisible": {
-     "type": "boolean",
-     "default": true
-    },
-    "isProgressLineVisible": {
-     "type": "boolean",
-     "default": false
-    },
-    "isProgressMarkerVisible": {
-     "type": "boolean",
-     "default": true
-    },
-    "isTaskGroupPanelWidthFixed": {
-     "type": "boolean",
-     "default": false
-    },
-    "isThemeMonochrome": {
-     "type": "boolean",
-     "default": false
-    },
-    "isTimeOfDayVisible": {
-     "description": "Only how the chart is shown; the stored date-times always keep their time.",
-     "type": "boolean",
-     "default": false
-    },
-    "levelZeroTreeState": {
-     "enum": [
-      "auto",
-      "collapsed"
-     ],
-     "default": "auto"
-    },
-    "pinnedTaskGroupIds": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "format": "uuid"
-     },
-     "default": []
-    },
-    "rulerFontSizePx": {
-     "type": "number",
-     "default": 21,
-     "minimum": 12
-    },
-    "rulerHeightPx": {
-     "type": "number",
-     "maximum": 150,
-     "default": 69
-    },
-    "scrollDate": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^-?\\d{4,}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$",
-     "default": null
-    },
-    "scrollDateFraction": {
-     "type": "number",
-     "default": 0
-    },
-    "scrollTaskGroupFraction": {
-     "type": "number",
-     "default": 0
-    },
-    "scrollTaskGroupId": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "format": "uuid",
-     "default": null
-    },
-    "stackDirection": {
-     "description": "up stacks a task group's tasks so that the chart climbs to a goal at the upper right; down stacks them so that it descends to a goal at the lower right.",
-     "enum": [
-      "up",
-      "down"
-     ],
-     "default": "up"
-    },
-    "tableViews": {
-     "type": "object",
-     "required": [
-      "delayDiagnosticsReport",
-      "resourceList",
-      "searchPanel"
-     ],
-     "additionalProperties": false,
-     "properties": {
-      "delayDiagnosticsReport": {
-       "type": "object",
-       "required": [
-        "columnFilters",
-        "isScheduleFilterApplied",
-        "shownTaskUids",
-        "sort"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "columnFilters": {
-         "type": "array",
-         "items": {
-          "$ref": "#/$defs/ColumnFilter"
-         },
-         "default": []
-        },
-        "isScheduleFilterApplied": {
-         "type": "boolean",
-         "default": false
-        },
-        "shownTaskUids": {
-         "type": "array",
-         "items": {
-          "type": "integer"
-         },
-         "default": []
-        },
-        "sort": {
-         "$ref": "#/$defs/ColumnSort",
-         "default": null
-        }
-       }
-      },
-      "resourceList": {
-       "type": "object",
-       "required": [
-        "columnFilters",
-        "isScheduleFilterApplied",
-        "isUnassignedShown",
-        "shownResourceUids",
-        "sort"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "columnFilters": {
-         "type": "array",
-         "items": {
-          "$ref": "#/$defs/ColumnFilter"
-         },
-         "default": []
-        },
-        "isScheduleFilterApplied": {
-         "type": "boolean",
-         "default": false
-        },
-        "isUnassignedShown": {
-         "type": "boolean",
-         "default": false
-        },
-        "shownResourceUids": {
-         "type": "array",
-         "items": {
-          "type": "integer"
-         },
-         "default": []
-        },
-        "sort": {
-         "$ref": "#/$defs/ColumnSort",
-         "default": null
-        }
-       }
-      },
-      "searchPanel": {
-       "type": "object",
-       "required": [
-        "columnFilters",
-        "isScheduleFilterApplied",
-        "shownTaskUids",
-        "sort"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "columnFilters": {
-         "type": "array",
-         "items": {
-          "$ref": "#/$defs/ColumnFilter"
-         },
-         "default": []
-        },
-        "isScheduleFilterApplied": {
-         "type": "boolean",
-         "default": false
-        },
-        "shownTaskUids": {
-         "type": "array",
-         "items": {
-          "type": "integer"
-         },
-         "default": []
-        },
-        "sort": {
-         "$ref": "#/$defs/ColumnSort",
-         "default": null
-        }
-       }
-      }
-     }
-    },
-    "taskGroupPanelWidthPx": {
-     "type": "number",
-     "default": 300,
-     "minimum": 80
-    },
-    "viewTimeZone": {
-     "enum": [
-      "UTC-12:00",
-      "UTC-11:00",
-      "UTC-10:00",
-      "UTC-09:00",
-      "UTC-08:00",
-      "UTC-07:00",
-      "UTC-06:00",
-      "UTC-05:00",
-      "UTC-04:00",
-      "UTC-03:00",
-      "UTC-02:00",
-      "UTC-01:00",
-      "UTC+00:00",
-      "UTC+01:00",
-      "UTC+02:00",
-      "UTC+03:00",
-      "UTC+04:00",
-      "UTC+05:00",
-      "UTC+05:30",
-      "UTC+06:00",
-      "UTC+07:00",
-      "UTC+08:00",
-      "UTC+09:00",
-      "UTC+10:00",
-      "UTC+11:00",
-      "UTC+12:00",
-      "UTC+13:00",
-      null
-     ],
-     "default": null
-    },
-    "zoomX": {
-     "type": "number",
-     "default": 1,
-     "minimum": 0.02,
-     "maximum": 240
-    },
-    "zoomY": {
-     "type": "number",
-     "default": 1,
-     "minimum": 0.02,
-     "maximum": 240
-    }
-   }
+   "additionalProperties": false
   },
-  "documentStamp": {
-   "$ref": "#/$defs/documentStamp"
-  },
-  "changeLog": {
+  "changeLogEntries": {
+   "description": "The Change Log: notes that people or an AI write about changes to the Schedule Document, oldest first.",
+   "title": "Notes on changes",
    "type": "array",
+   "minItems": 1,
    "items": {
-    "$ref": "#/$defs/changeLog"
+    "$ref": "#/$defs/ChangeLogEntry"
    }
   }
  },
+ "required": [
+  "schemaVersionUtc",
+  "scheduleData"
+ ],
+ "additionalProperties": false,
  "$defs": {
   "Project": {
    "type": "object",
-   "description": "The project's own particulars, and the calendar defaults that apply to the whole document.",
-   "required": [
-    "id",
-    "name",
-    "title",
-    "subject",
-    "category",
-    "company",
-    "manager",
-    "author",
-    "creationDate",
-    "revision",
-    "startDate",
-    "statusDate",
-    "minutesPerDay",
-    "minutesPerWeek",
-    "daysPerMonth",
-    "weekStartDay",
-    "calendarUid",
-    "defaultStartTime",
-    "defaultFinishTime",
-    "themeHue",
-    "parentTaskProgressToleranceDays",
-    "uidHighWaterMark",
-    "importSequence",
-    "carry",
-    "carryElements",
-    "outlineBase",
-    "sourceFormat",
-    "scheduleDataTimeZone"
-   ],
-   "additionalProperties": false,
+   "description": "GRS writes the keys in the order of the MSPDI schema, and the GRS part comes last under grs.",
    "properties": {
-    "id": {
-     "type": [
-      "string",
-      "null"
-     ],
+    "uid": {
+     "description": "The identifier of the project, the same as MSPDI Project UID, written as a string. Tasks, resources, assignments and calendars, which also exist in MSPDI, take an integer uid; the objects that only GRS defines (task groups, Highlight Boxes, Comment Boxes) take an id, which is a UUID.",
+     "type": "string",
      "maxLength": 16
     },
     "name": {
-     "description": "The project name of the MS Project exchange format (Project/Name), carried to and from it. GRS does not show it; the name shown on screen is title.",
-     "type": [
-      "string",
-      "null"
-     ]
+     "type": "string",
+     "maxLength": 255
     },
     "title": {
-     "description": "The document title: the name shown on screen at the top of the page, and the default name of an exported file. Read it to tell which document is open.",
-     "type": [
-      "string",
-      "null"
-     ]
+     "description": "The title of the project, which GRS shows as the Project Title.",
+     "type": "string",
+     "maxLength": 512
     },
     "subject": {
-     "type": [
-      "string",
-      "null"
-     ]
+     "type": "string",
+     "maxLength": 512
     },
     "category": {
-     "type": [
-      "string",
-      "null"
-     ]
+     "type": "string",
+     "maxLength": 512
     },
     "company": {
-     "type": [
-      "string",
-      "null"
-     ]
+     "type": "string",
+     "maxLength": 512
     },
     "manager": {
-     "type": [
-      "string",
-      "null"
-     ]
+     "type": "string",
+     "maxLength": 512
     },
     "author": {
-     "type": [
-      "string",
-      "null"
-     ]
+     "type": "string",
+     "maxLength": 512
     },
     "creationDate": {
-     "description": "MS Project's CreationDate: a local date-time like the schedule dates; GRS writes it when it makes a new document and keeps an imported one.",
+     "description": "GRS writes the moment of creation when GRS makes a new Schedule Document.",
      "$ref": "#/$defs/DateTime"
     },
     "revision": {
-     "type": [
-      "integer",
-      "null"
-     ]
+     "type": "integer"
     },
     "startDate": {
      "$ref": "#/$defs/DateTime"
     },
-    "statusDate": {
-     "description": "MS Project's StatusDate: progress is reported as of this day, and the status line and the progress line are drawn on its day, so its time of day does not move them.",
-     "$ref": "#/$defs/DateTime"
-    },
-    "minutesPerDay": {
-     "description": "The length of 1d in durations and lags, in minutes (480 when null). Keep it equal to the working minutes of every working day, one-off working exception days included (a day with no spans of its own counts the default spans): when one differs, GRS tells so each time the document opens, because 1d would no longer be a working day.",
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "minutesPerWeek": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "daysPerMonth": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "weekStartDay": {
-     "description": "MS Project's numbering: 0 Sunday ... 6 Saturday (one less than WeekDay.dayType).",
-     "type": [
-      "integer",
-      "null"
-     ],
-     "minimum": 0,
-     "maximum": 6
-    },
     "calendarUid": {
-     "type": [
-      "integer",
-      "null"
-     ]
+     "description": "When this key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
+     "$ref": "#/$defs/Uid"
     },
     "defaultStartTime": {
-     "description": "MS Project's DefaultStartTime: the time GRS writes on start-side dates; 08:00:00 when the file has none.",
+     "description": "GRS gives this time of day to a start that GRS sets by the day, and uses 08:00:00 when the key is absent.",
      "$ref": "#/$defs/Time"
     },
     "defaultFinishTime": {
-     "description": "MS Project's DefaultFinishTime: the time GRS writes on finish-side dates; 17:00:00 when the file has none.",
+     "description": "GRS gives this time of day to a finish that GRS sets by the day and to a milestone start, and uses 17:00:00 when the key is absent.",
      "$ref": "#/$defs/Time"
     },
-    "themeHue": {
-     "description": "The hue that tasks and task groups without a color of their own are drawn in. It belongs to the project, not to the reader, so it is here and not in documentSettings.",
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 359,
-     "default": 214
+    "minutesPerDay": {
+     "description": "GRS uses 480 when the key is absent, and warns on opening when the working times of a day total otherwise.",
+     "type": "integer"
     },
-    "parentTaskProgressToleranceDays": {
-     "description": "How many working days a parent task's progress point may lie outside the progress points of the work below it before Delay Diagnosis asks whether an update is missing. It belongs to the project (how often progress is collected), not to the reader, so it is here and not in documentSettings.",
+    "minutesPerWeek": {
+     "type": "integer"
+    },
+    "daysPerMonth": {
+     "type": "integer"
+    },
+    "weekStartDay": {
+     "description": "The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on this day.",
      "type": "integer",
-     "minimum": 0,
+     "enum": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
      "default": 1
     },
-    "uidHighWaterMark": {
-     "description": "One counter for the uids of tasks, resources, assignments and calendars; uids are never reused, so new ones are taken above it.",
-     "type": "integer"
+    "statusDate": {
+     "description": "GRS draws the Status Line at this date-time and runs Delay Diagnostics for this date. Without statusDate, GRS draws no Status Line and Delay Diagnostics does not run.",
+     "$ref": "#/$defs/DateTime"
     },
-    "importSequence": {
-     "type": "integer"
+    "grs": {
+     "type": "object",
+     "properties": {
+      "passthrough": {
+       "$ref": "#/$defs/Passthrough"
+      }
+     },
+     "required": [
+      "passthrough"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  },
+  "Calendar": {
+   "type": "object",
+   "properties": {
+    "uid": {
+     "$ref": "#/$defs/Uid"
     },
-    "carry": {
-     "$ref": "#/$defs/Carry"
+    "name": {
+     "type": "string",
+     "maxLength": 512
     },
-    "carryElements": {
+    "isBaseCalendar": {
+     "type": "boolean",
+     "default": false
+    },
+    "baseCalendarUid": {
+     "description": "GRS writes this value back but does not inherit: GRS counts only the days that this calendar lists.",
+     "$ref": "#/$defs/Uid"
+    },
+    "grs": {
+     "type": "object",
+     "properties": {
+      "passthrough": {
+       "$ref": "#/$defs/Passthrough"
+      }
+     },
+     "required": [
+      "passthrough"
+     ],
+     "additionalProperties": false
+    },
+    "weekDays": {
      "type": "array",
+     "minItems": 1,
      "items": {
-      "$ref": "#/$defs/CarryElement"
+      "$ref": "#/$defs/WeekDay"
      }
     },
-    "outlineBase": {
-     "type": "integer",
-     "default": 1
-    },
-    "sourceFormat": {
-     "enum": [
-      "grs",
-      "pj12",
-      "pj15"
-     ]
-    },
-    "scheduleDataTimeZone": {
-     "description": "The fixed UTC offset whose wall clock the schedule date-times are, as a standard-time key such as UTC+09:00. Daylight saving is never applied by season. Not written to MS Project, which has no place for it.",
-     "enum": [
-      "UTC-12:00",
-      "UTC-11:00",
-      "UTC-10:00",
-      "UTC-09:00",
-      "UTC-08:00",
-      "UTC-07:00",
-      "UTC-06:00",
-      "UTC-05:00",
-      "UTC-04:00",
-      "UTC-03:00",
-      "UTC-02:00",
-      "UTC-01:00",
-      "UTC+00:00",
-      "UTC+01:00",
-      "UTC+02:00",
-      "UTC+03:00",
-      "UTC+04:00",
-      "UTC+05:00",
-      "UTC+05:30",
-      "UTC+06:00",
-      "UTC+07:00",
-      "UTC+08:00",
-      "UTC+09:00",
-      "UTC+10:00",
-      "UTC+11:00",
-      "UTC+12:00",
-      "UTC+13:00"
-     ]
+    "exceptions": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/Exception"
+     }
     }
-   }
+   },
+   "required": [
+    "uid"
+   ],
+   "additionalProperties": false
+  },
+  "WeekDay": {
+   "type": "object",
+   "properties": {
+    "dayType": {
+     "type": "integer",
+     "enum": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "dayWorking": {
+     "type": "boolean",
+     "default": false
+    },
+    "grs": {
+     "type": "object",
+     "properties": {
+      "passthrough": {
+       "$ref": "#/$defs/Passthrough"
+      }
+     },
+     "required": [
+      "passthrough"
+     ],
+     "additionalProperties": false
+    },
+    "workingTimes": {
+     "description": "On a working day without workingTimes, GRS uses 08:00-12:00 and 13:00-17:00. On a non-working day, GRS keeps workingTimes for MSPDI and counts no working time.",
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 5,
+     "items": {
+      "$ref": "#/$defs/WorkingTime"
+     }
+    }
+   },
+   "required": [
+    "dayType"
+   ],
+   "additionalProperties": false
+  },
+  "Exception": {
+   "type": "object",
+   "description": "GRS keeps an exception without fromDate or toDate for MSPDI and leaves it out of the count.",
+   "properties": {
+    "name": {
+     "type": "string",
+     "maxLength": 512
+    },
+    "fromDate": {
+     "description": "GRS reads only the date, and GRS writes T00:00:00 when GRS sets the date.",
+     "$ref": "#/$defs/DateTime"
+    },
+    "toDate": {
+     "description": "GRS reads only the date, so T00:00:00 still counts the whole day; GRS writes T23:59:00.",
+     "$ref": "#/$defs/DateTime"
+    },
+    "dayWorking": {
+     "type": "boolean",
+     "default": false
+    },
+    "type": {
+     "description": "GRS counts working days only with a one-off exception: type 9, no type, or type 1 with period 1 or no period. A new exception takes 1.",
+     "type": "integer",
+     "enum": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    },
+    "period": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "grs": {
+     "type": "object",
+     "properties": {
+      "passthrough": {
+       "$ref": "#/$defs/Passthrough"
+      }
+     },
+     "required": [
+      "passthrough"
+     ],
+     "additionalProperties": false
+    },
+    "workingTimes": {
+     "description": "On a working exception, these spans replace the spans of the day of the week; a working exception without workingTimes uses 08:00-12:00 and 13:00-17:00. On a non-working exception, GRS keeps workingTimes for MSPDI and counts no working time.",
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 5,
+     "items": {
+      "$ref": "#/$defs/WorkingTime"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "WorkingTime": {
+   "type": "object",
+   "description": "GRS refuses overlapping spans in one day and spans that do not start before they end (a toTime of 00:00:00 counts as 24:00); touching spans are fine.",
+   "properties": {
+    "fromTime": {
+     "$ref": "#/$defs/Time"
+    },
+    "toTime": {
+     "description": "00:00:00 means 24:00, the end of the day.",
+     "$ref": "#/$defs/Time"
+    }
+   },
+   "additionalProperties": false
   },
   "Task": {
    "type": "object",
-   "description": "One task: its plan, and its actual given by dates.",
-   "required": [
-    "uid",
-    "parentTaskUid",
-    "wbsOrder",
-    "name",
-    "start",
-    "finish",
-    "milestone",
-    "deadline",
-    "notes",
-    "calendarUid",
-    "actualStart",
-    "stop",
-    "actualFinish",
-    "resume",
-    "resumeValid",
-    "percentComplete",
-    "fadeInDays",
-    "fadeOutDays",
-    "dependencies",
-    "carry",
-    "carryElements"
-   ],
-   "additionalProperties": false,
+   "description": "GRS decides the progress status by these checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date; resume present, suspended with a resume date; otherwise in progress.",
    "properties": {
     "uid": {
-     "type": "integer"
-    },
-    "parentTaskUid": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "wbsOrder": {
-     "type": [
-      "integer",
-      "null"
-     ]
+     "$ref": "#/$defs/Uid"
     },
     "name": {
-     "type": [
-      "string",
-      "null"
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "start": {
+     "$ref": "#/$defs/DateTime"
+    },
+    "finish": {
+     "description": "A milestone has the same start and finish.",
+     "$ref": "#/$defs/DateTime"
+    },
+    "stop": {
+     "description": "GRS removes stop when GRS finishes the task; actualFinish then holds the end.",
+     "$ref": "#/$defs/DateTime"
+    },
+    "resume": {
+     "$ref": "#/$defs/DateTime"
+    },
+    "resumeValid": {
+     "description": "Only a written false marks a suspension with no resume date. GRS writes true with each resume date.",
+     "type": "boolean"
+    },
+    "milestone": {
+     "type": "boolean",
+     "default": false
+    },
+    "percentComplete": {
+     "description": "Actual working time (actualStart to actualFinish or stop) over planned working time, times 100, rounded, uncapped. Without planned working time, the value is 100 after actualFinish, else 0. A task with actualStart and neither actualFinish nor stop counts 0 actual working time.",
+     "type": "integer",
+     "minimum": 0
+    },
+    "actualStart": {
+     "$ref": "#/$defs/DateTime"
+    },
+    "actualFinish": {
+     "description": "A percentComplete of 100 does not mean finished.",
+     "$ref": "#/$defs/DateTime"
+    },
+    "calendarUid": {
+     "description": "GRS keeps this value only to write it back to MSPDI.",
+     "$ref": "#/$defs/Uid"
+    },
+    "deadline": {
+     "$ref": "#/$defs/DateTime"
+    },
+    "hyperlink": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "hyperlinkAddress": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65535
+    },
+    "parentTaskUid": {
+     "$ref": "#/$defs/Uid"
+    },
+    "siblingIndex": {
+     "description": "GRS writes 0, 1, 2 without gaps, reads the smallest first, and keeps array order on ties; siblings without siblingIndex follow, in array order.",
+     "type": "integer",
+     "minimum": 0
+    },
+    "grs": {
+     "type": "object",
+     "properties": {
+      "startSlopeCalendarDays": {
+       "description": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
+       "type": "integer",
+       "minimum": 0
+      },
+      "finishSlopeCalendarDays": {
+       "description": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
+       "type": "integer",
+       "minimum": 0
+      },
+      "style": {
+       "$ref": "#/$defs/TaskStyle"
+      },
+      "taskGroupId": {
+       "$ref": "#/$defs/Uuid"
+      },
+      "importOrigin": {
+       "description": "A task made in GRS has no importOrigin.",
+       "$ref": "#/$defs/ImportOrigin"
+      },
+      "passthrough": {
+       "description": "The MSPDI values of this task that GRS does not use; GRS keeps them to write them back to MSPDI.",
+       "$ref": "#/$defs/Passthrough"
+      }
+     },
+     "required": [
+      "style",
+      "taskGroupId"
+     ],
+     "additionalProperties": false
+    },
+    "predecessorLinks": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/PredecessorLink"
+     }
+    }
+   },
+   "required": [
+    "uid",
+    "start",
+    "finish",
+    "grs"
+   ],
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "milestone": {
+        "const": true
+       }
+      },
+      "required": [
+       "milestone"
+      ]
+     },
+     "then": {
+      "properties": {
+       "grs": {
+        "properties": {
+         "style": {
+          "required": [
+           "milestoneShape"
+          ],
+          "properties": {
+           "taskShape": false
+          }
+         }
+        }
+       }
+      }
+     },
+     "else": {
+      "properties": {
+       "grs": {
+        "properties": {
+         "style": {
+          "required": [
+           "taskShape"
+          ],
+          "properties": {
+           "milestoneShape": false
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "PredecessorLink": {
+   "type": "object",
+   "properties": {
+    "predecessorUid": {
+     "$ref": "#/$defs/Uid"
+    },
+    "type": {
+     "type": "integer",
+     "enum": [
+      0,
+      1,
+      2,
+      3
      ]
+    },
+    "linkLag": {
+     "description": "The lag in tenths of a minute, whatever lagFormat says: 4800 is 480 minutes, one working day when project.minutesPerDay is 480.",
+     "type": "integer"
+    },
+    "lagFormat": {
+     "description": "The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code as it is.",
+     "type": "integer",
+     "enum": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      19,
+      20,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      51,
+      52
+     ]
+    },
+    "grs": {
+     "type": "object",
+     "properties": {
+      "passthrough": {
+       "$ref": "#/$defs/Passthrough"
+      }
+     },
+     "required": [
+      "passthrough"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "predecessorUid",
+    "type"
+   ],
+   "additionalProperties": false
+  },
+  "ImportOrigin": {
+   "type": "object",
+   "description": "Which MSPDI file and task an imported task came from.",
+   "properties": {
+    "sourceProjectUid": {
+     "type": "string",
+     "maxLength": 16
+    },
+    "sourceTaskUid": {
+     "description": "The value can differ from uid, because GRS may give the imported task a new uid.",
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2147483647
+    },
+    "importSessionId": {
+     "description": "This id stands in for sourceProjectUid when the MSPDI file had no Project UID.",
+     "$ref": "#/$defs/Uuid"
+    },
+    "mspdiImportCountWhenLastIncluded": {
+     "description": "A copy of scheduleData.mspdiImportCount at the last import whose file contained this task. A value below the current count means that the latest import left this task out.",
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "sourceTaskUid",
+    "importSessionId",
+    "mspdiImportCountWhenLastIncluded"
+   ],
+   "additionalProperties": false
+  },
+  "Resource": {
+   "type": "object",
+   "properties": {
+    "uid": {
+     "$ref": "#/$defs/Uid"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 512
+    },
+    "type": {
+     "description": "Every resource has the same keys, whatever the code.",
+     "type": "integer",
+     "enum": [
+      0,
+      1
+     ]
+    },
+    "isCostResource": {
+     "type": "boolean",
+     "default": false
+    },
+    "calendarUid": {
+     "description": "GRS keeps this value only to write it back to MSPDI.",
+     "$ref": "#/$defs/Uid"
+    },
+    "grs": {
+     "type": "object",
+     "properties": {
+      "passthrough": {
+       "$ref": "#/$defs/Passthrough"
+      }
+     },
+     "required": [
+      "passthrough"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "uid"
+   ],
+   "additionalProperties": false
+  },
+  "Assignment": {
+   "type": "object",
+   "properties": {
+    "uid": {
+     "$ref": "#/$defs/Uid"
+    },
+    "taskUid": {
+     "$ref": "#/$defs/Uid"
+    },
+    "resourceUid": {
+     "$ref": "#/$defs/Uid"
+    },
+    "grs": {
+     "type": "object",
+     "properties": {
+      "passthrough": {
+       "$ref": "#/$defs/Passthrough"
+      }
+     },
+     "required": [
+      "passthrough"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "uid"
+   ],
+   "additionalProperties": false
+  },
+  "TaskGroup": {
+   "type": "object",
+   "description": "A task group: one Task Group Lane and one row of the Task Group Panel.",
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "name": {
+     "description": "When the key is absent, GRS shows an empty title.",
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "parentTaskGroupId": {
+     "description": "When the key is absent, the task group is a top-level task group (depth 1).",
+     "$ref": "#/$defs/Uuid"
+    },
+    "siblingIndex": {
+     "description": "GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order.",
+     "type": "integer",
+     "minimum": 0
+    },
+    "style": {
+     "description": "When style is absent, GRS leaves the Task Group Lane uncolored.",
+     "$ref": "#/$defs/TaskGroupStyle"
+    },
+    "minHeightPx": {
+     "description": "Vertical zoom leaves this minimum unchanged.",
+     "type": "integer",
+     "minimum": 1
+    },
+    "representativeTaskUid": {
+     "description": "The uid of the WBS task that this task group stands for.",
+     "$ref": "#/$defs/Uid"
+    },
+    "hyperlinkAddress": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "hyperlink": {
+     "description": "The title of the task group link, not the address.",
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "showMode": {
+     "description": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
+     "type": "string",
+     "enum": [
+      "shown",
+      "hidden",
+      "automatic",
+      "hiddenUntilZoomIn"
+     ],
+     "default": "automatic"
+    },
+    "allowedEditorGroupName": {
+     "description": "The name of the group of people allowed to edit the tasks in this task group. GRS treats those tasks as read-only for every person and AI agent, because GRS alone holds no group of its own.",
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "BaselineTask": {
+   "type": "object",
+   "properties": {
+    "uid": {
+     "$ref": "#/$defs/Uid"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
     },
     "start": {
      "$ref": "#/$defs/DateTime"
@@ -818,548 +1588,674 @@
      "$ref": "#/$defs/DateTime"
     },
     "milestone": {
-     "description": "The fact, exported to MS Project; TaskVisual.shapeKind only draws it and must agree with it.",
-     "type": [
-      "boolean",
-      "null"
-     ]
-    },
-    "deadline": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "notes": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "calendarUid": {
-     "description": "Kept only for the MS Project round trip; working days are counted with the one calendar project.calendarUid names.",
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "actualStart": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "stop": {
-     "description": "MS Project's Stop, kept under its name for the round trip: the instant the actual has reached while the task is unfinished; null once actualFinish is set.",
-     "$ref": "#/$defs/DateTime"
-    },
-    "actualFinish": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "resume": {
-     "description": "MS Project's Resume: the day the rest of an interrupted task is planned to restart.",
-     "$ref": "#/$defs/DateTime"
-    },
-    "resumeValid": {
-     "description": "MS Project's ResumeValid: false means interrupted with no restart day decided.",
-     "type": [
-      "boolean",
-      "null"
-     ]
-    },
-    "percentComplete": {
-     "description": "Follows from the dates: round(actual length / planned length x 100), both in working minutes of the document calendar; the actual runs from actualStart to actualFinish, or to stop while unfinished, so statusDate does not move it. With no planned length (a milestone) it is 100 once actualFinish is set and 0 before. GRS recounts it whenever it reads this file and tells when the stored value differed, so write what the dates give. Not capped at 100, because an overrun reports more.",
-     "type": [
-      "integer",
-      "null"
-     ],
-     "minimum": 0
-    },
-    "fadeInDays": {
-     "description": "Days at the start of the bar, inside start..finish, drawn slanted to say the start is not yet firm; a fact about the task, so it travels to MS Project rather than living in TaskVisual.",
-     "type": [
-      "integer",
-      "null"
-     ],
-     "minimum": 0
-    },
-    "fadeOutDays": {
-     "description": "As fadeInDays, for the finish.",
-     "type": [
-      "integer",
-      "null"
-     ],
-     "minimum": 0
-    },
-    "dependencies": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/Dependency"
-     }
-    },
-    "carry": {
-     "$ref": "#/$defs/Carry"
-    },
-    "carryElements": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CarryElement"
-     }
+     "type": "boolean",
+     "default": false
     }
-   }
-  },
-  "Dependency": {
-   "type": "object",
-   "description": "One dependency, nested under the task that follows it, as MS Project nests it.",
+   },
    "required": [
-    "predecessorUid",
-    "linkType",
-    "linkLag",
-    "lagFormat",
-    "carry",
-    "carryElements"
+    "uid",
+    "start",
+    "finish"
    ],
-   "additionalProperties": false,
-   "properties": {
-    "predecessorUid": {
-     "type": "integer"
-    },
-    "linkType": {
-     "description": "MS Project's codes: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 3
-    },
-    "linkLag": {
-     "description": "MS Project's LinkLag: tenths of a minute whatever lagFormat says; a working day (lagFormat 7) is project.minutesPerDay minutes, or 480 when that is null.",
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "lagFormat": {
-     "description": "MS Project's LagFormat: the unit the lag is shown in. 7 (working days), 5 (hours) and 3 (minutes) are the ones GRS reads, and GRS writes the unit the lag was typed in; any other is kept but not counted.",
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "carry": {
-     "$ref": "#/$defs/Carry"
-    },
-    "carryElements": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CarryElement"
-     }
-    }
-   }
+   "additionalProperties": false
   },
-  "TaskGroup": {
+  "HighlightBox": {
    "type": "object",
-   "description": "A task group on screen. Task groups are kept apart from the WBS (Task.parentTaskUid) so that several tasks can share one task group; task groups are not exported to MS Project.",
-   "required": [
-    "id",
-    "parentId",
-    "name",
-    "derivedFromTaskUid",
-    "order",
-    "treeState",
-    "editPermission",
-    "color",
-    "minHeightPx"
-   ],
-   "additionalProperties": false,
    "properties": {
     "id": {
-     "type": "string",
-     "format": "uuid"
+     "$ref": "#/$defs/Uuid"
     },
-    "parentId": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "format": "uuid"
+    "style": {
+     "$ref": "#/$defs/HighlightBoxStyle"
     },
-    "name": {
-     "type": [
-      "string",
-      "null"
-     ]
+    "firstDay": {
+     "description": "The first day that the Highlight Box covers, as a day in the time zone of scheduleData.scheduleDataTimeZone.",
+     "$ref": "#/$defs/Day"
     },
-    "derivedFromTaskUid": {
-     "type": [
-      "integer",
-      "null"
-     ]
+    "lastDay": {
+     "$ref": "#/$defs/Day"
     },
-    "order": {
-     "type": "integer"
+    "firstTaskGroupId": {
+     "description": "The box covers every task group through lastTaskGroupId in task group tree order, both ends included.",
+     "$ref": "#/$defs/Uuid"
     },
-    "treeState": {
-     "description": "Saved, like every task group state, so that reopening shows what was saved.",
-     "enum": [
-      "auto",
-      "collapsed",
-      "expanded",
-      "temporarilyExpanded",
-      "hidden"
-     ],
-     "default": "auto"
-    },
-    "editPermission": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "color": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^(?:white|dimgray|lightgray|red|blue|yellow|green|orange|purple|transparent|#[0-9a-fA-F]{6}/(?:#[0-9a-fA-F]{6})?|/#[0-9a-fA-F]{6})$"
-    },
-    "minHeightPx": {
-     "type": [
-      "integer",
-      "null"
-     ]
+    "lastTaskGroupId": {
+     "$ref": "#/$defs/Uuid"
     }
-   }
-  },
-  "TaskGroupMember": {
-   "type": "object",
-   "description": "Which task group a task sits on; every task sits on exactly one task group. No lane is stored: GRS stacks a task group's tasks itself, in the direction documentSettings.stackDirection names.",
+   },
    "required": [
-    "taskUid",
-    "taskGroupId"
+    "id",
+    "style",
+    "firstDay",
+    "lastDay",
+    "firstTaskGroupId",
+    "lastTaskGroupId"
    ],
-   "additionalProperties": false,
+   "additionalProperties": false
+  },
+  "CommentBox": {
+   "type": "object",
+   "description": "One Comment Box: a text box with a Leader Line, whose end (the Leader Anchor) stands at a free point, a task or a Highlight Box.",
    "properties": {
-    "taskUid": {
-     "type": "integer"
+    "id": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65535
+    },
+    "style": {
+     "$ref": "#/$defs/CommentBoxStyle"
+    },
+    "leaderTarget": {
+     "description": "When the file names a target that the Schedule Data lacks, GRS draws no Leader Line.",
+     "$ref": "#/$defs/LeaderTarget"
+    },
+    "bodyOffsetPx": {
+     "description": "The offset from the Leader Anchor to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged.",
+     "type": "object",
+     "properties": {
+      "dx": {
+       "type": "number"
+      },
+      "dy": {
+       "description": "A positive value moves the box down.",
+       "type": "number"
+      }
+     },
+     "required": [
+      "dx",
+      "dy"
+     ],
+     "additionalProperties": false
+    },
+    "hyperlinkAddress": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "hyperlink": {
+     "description": "The title of the Comment Box link, not the address.",
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    }
+   },
+   "required": [
+    "id",
+    "style",
+    "leaderTarget",
+    "bodyOffsetPx"
+   ],
+   "additionalProperties": false
+  },
+  "LeaderTarget": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string",
+     "enum": [
+      "freePoint",
+      "task",
+      "highlightBox"
+     ]
+    },
+    "dateTime": {
+     "$ref": "#/$defs/DateTime"
     },
     "taskGroupId": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "taskGroupTopOffsetPercent": {
+     "description": "Only when type is \"freePoint\". How far the Leader Anchor lies below the top edge of that Task Group Lane, in percent of the lane height.",
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "taskUid": {
+     "$ref": "#/$defs/Uid"
+    },
+    "snapPart": {
+     "description": "Only when type is \"task\". \"milestoneMark\" on a milestone, \"planBar\" or \"actualBar\" on other tasks.",
      "type": "string",
-     "format": "uuid"
+     "enum": [
+      "planBar",
+      "actualBar",
+      "milestoneMark"
+     ]
+    },
+    "highlightBoxId": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "snapPoint": {
+     "type": "string",
+     "enum": [
+      "topLeftCorner",
+      "topMiddle",
+      "topRightCorner",
+      "rightMiddle",
+      "bottomRightCorner",
+      "bottomMiddle",
+      "bottomLeftCorner",
+      "leftMiddle"
+     ]
     }
-   }
-  },
-  "Calendar": {
-   "type": "object",
-   "description": "One calendar. Decides which days are worked and which are not.",
+   },
    "required": [
-    "uid",
-    "name",
-    "isBaseCalendar",
-    "baseCalendarUid",
-    "ordinal",
-    "carry",
-    "carryElements",
-    "weekDays",
-    "exceptions"
+    "type"
    ],
    "additionalProperties": false,
-   "properties": {
-    "uid": {
-     "type": "integer"
-    },
-    "name": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "isBaseCalendar": {
-     "type": [
-      "boolean",
-      "null"
-     ]
-    },
-    "baseCalendarUid": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "ordinal": {
-     "type": "integer"
-    },
-    "carry": {
-     "$ref": "#/$defs/Carry"
-    },
-    "carryElements": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CarryElement"
-     }
-    },
-    "weekDays": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/WeekDay"
-     }
-    },
-    "exceptions": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/Exception"
-     }
-    }
-   }
-  },
-  "WeekDay": {
-   "type": "object",
-   "description": "Whether one day of the week is worked.",
-   "required": [
-    "ordinal",
-    "dayType",
-    "dayWorking",
-    "workingTimes",
-    "carry",
-    "carryElements"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "ordinal": {
-     "type": "integer"
-    },
-    "dayType": {
-     "description": "MS Project's numbering: 1 Sunday ... 7 Saturday (one more than Project.weekStartDay).",
-     "type": [
-      "integer",
-      "null"
-     ],
-     "minimum": 1,
-     "maximum": 7
-    },
-    "dayWorking": {
-     "type": [
-      "boolean",
-      "null"
-     ]
-    },
-    "workingTimes": {
-     "description": "Empty on a working day means the default spans 08:00-12:00, 13:00-17:00.",
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/WorkingTime"
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "freePoint"
+       }
+      }
      },
-     "maxItems": 5
-    },
-    "carry": {
-     "$ref": "#/$defs/Carry"
-    },
-    "carryElements": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CarryElement"
+     "then": {
+      "required": [
+       "dateTime",
+       "taskGroupId",
+       "taskGroupTopOffsetPercent"
+      ],
+      "properties": {
+       "taskUid": false,
+       "snapPart": false,
+       "highlightBoxId": false,
+       "snapPoint": false
+      }
      }
-    }
-   }
-  },
-  "Exception": {
-   "type": "object",
-   "description": "An exception to a calendar's week, possibly recurring.",
-   "required": [
-    "ordinal",
-    "name",
-    "fromDate",
-    "toDate",
-    "dayWorking",
-    "recurrenceKind",
-    "workingTimes",
-    "carry",
-    "carryElements"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "ordinal": {
-     "type": "integer"
     },
-    "name": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "fromDate": {
-     "description": "For a one-off exception (see recurrenceKind) fromDate..toDate is the real range of days, written 00:00:00 and 23:59:00, and its workingTimes replace that day's spans; for a recurring one it is MS Project's start of the recurrence, not a range of real days.",
-     "$ref": "#/$defs/DateTime"
-    },
-    "toDate": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "dayWorking": {
-     "type": [
-      "boolean",
-      "null"
-     ]
-    },
-    "recurrenceKind": {
-     "description": "MS Project's Exception/Type: 1 daily, 2 yearly by day of the month, 3 yearly by position, 4 monthly by day of the month, 5 monthly by position, 6 weekly, 7 by day count, 8 by weekday count, 9 none. A row is a one-off (non-recurring) exception when this is 9 or null, or 1 with no carry.Period or a Period of 1; any other row repeats and is not counted as days off. Write 1 for an exception you add.",
-     "type": [
-      "integer",
-      "null"
-     ],
-     "minimum": 1,
-     "maximum": 9
-    },
-    "workingTimes": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/WorkingTime"
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "task"
+       }
+      }
      },
-     "maxItems": 5
+     "then": {
+      "required": [
+       "taskUid",
+       "snapPart",
+       "snapPoint"
+      ],
+      "properties": {
+       "dateTime": false,
+       "taskGroupId": false,
+       "taskGroupTopOffsetPercent": false,
+       "highlightBoxId": false
+      }
+     }
     },
-    "carry": {
-     "$ref": "#/$defs/Carry"
-    },
-    "carryElements": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CarryElement"
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "highlightBox"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "highlightBoxId",
+       "snapPoint"
+      ],
+      "properties": {
+       "dateTime": false,
+       "taskGroupId": false,
+       "taskGroupTopOffsetPercent": false,
+       "taskUid": false,
+       "snapPart": false
+      }
      }
     }
-   }
+   ]
   },
-  "WorkingTime": {
+  "DocumentStamp": {
    "type": "object",
-   "description": "One working span of a weekday or an exception day. The spans of one day start before they end and do not overlap; a span that ends at 12:00 and one that starts at 12:00 only touch, which is fine.",
-   "required": [
-    "ordinal",
-    "fromTime",
-    "toTime"
-   ],
-   "additionalProperties": false,
    "properties": {
-    "ordinal": {
-     "type": "integer"
+    "scheduleDataUpdatedAt": {
+     "description": "A change of documentSettings alone does not move this time.",
+     "$ref": "#/$defs/UtcInstant"
     },
-    "fromTime": {
-     "$ref": "#/$defs/Time"
+    "documentUpdatedAt": {
+     "description": "The last change of the Schedule Document, documentSettings included.",
+     "$ref": "#/$defs/UtcInstant"
     },
-    "toTime": {
-     "description": "00:00:00 here is the end of the day (24:00), as MS Project writes it.",
-     "$ref": "#/$defs/Time"
+    "fileSavedAt": {
+     "description": "The key is absent until the first save.",
+     "$ref": "#/$defs/UtcInstant"
+    },
+    "lastEditedBy": {
+     "$ref": "#/$defs/Editor"
     }
-   }
-  },
-  "Resource": {
-   "type": "object",
-   "description": "One person to assign work to, or one resource.",
+   },
    "required": [
-    "uid",
-    "name",
-    "resourceKind",
-    "isCostResource",
-    "calendarUid",
-    "carry",
-    "carryElements"
+    "lastEditedBy"
    ],
-   "additionalProperties": false,
+   "additionalProperties": false
+  },
+  "Editor": {
+   "type": "object",
    "properties": {
-    "uid": {
-     "type": "integer"
+    "type": {
+     "description": "\"template\": nobody has edited yet, so the Schedule Document is still the template that comes with GRS.",
+     "type": "string",
+     "enum": [
+      "user",
+      "template",
+      "agent"
+     ]
     },
     "name": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "resourceKind": {
-     "description": "MS Project's Type: 0 material, 1 work, 2 cost.",
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "isCostResource": {
-     "type": [
-      "boolean",
-      "null"
-     ]
-    },
-    "calendarUid": {
-     "description": "As Task.calendarUid.",
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "carry": {
-     "$ref": "#/$defs/Carry"
-    },
-    "carryElements": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CarryElement"
-     }
+     "description": "The name of the editor: for \"agent\", the name that the AI reports; for \"user\", the name of the person, only when GRS knows the name.",
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
     }
-   }
-  },
-  "Assignment": {
-   "type": "object",
-   "description": "Which person is on which task.",
+   },
    "required": [
-    "uid",
-    "taskUid",
-    "resourceUid",
-    "carry",
-    "carryElements"
+    "type"
    ],
    "additionalProperties": false,
-   "properties": {
-    "uid": {
-     "type": "integer"
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "template"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "name": false
+      }
+     }
     },
-    "taskUid": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "resourceUid": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "carry": {
-     "$ref": "#/$defs/Carry"
-    },
-    "carryElements": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CarryElement"
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "agent"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "name"
+      ]
      }
     }
+   ]
+  },
+  "ChangeLogEntry": {
+   "type": "object",
+   "properties": {
+    "changedAt": {
+     "description": "GRS fills in the time when GRS adds the entry; a person may change the time later.",
+     "$ref": "#/$defs/UtcInstant"
+    },
+    "changedBy": {
+     "type": "object",
+     "properties": {
+      "editorType": {
+       "description": "GRS fills in the value.",
+       "type": "string",
+       "enum": [
+        "user",
+        "agent"
+       ]
+      },
+      "name": {
+       "description": "The name of the editor: the name that a person typed, or the name that an AI reported.",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 512
+      }
+     },
+     "required": [
+      "editorType"
+     ],
+     "additionalProperties": false
+    },
+    "affectedArea": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "changeDescription": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65535
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65535
+    },
+    "remarks": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65535
+    }
+   },
+   "required": [
+    "changedAt"
+   ],
+   "additionalProperties": false
+  },
+  "Uid": {
+   "description": "The identifier of a task, a resource, an assignment or a calendar, unique within one array, the same as MSPDI UID, whether the entity came from MSPDI or GRS made the entity; GRS never reuses a uid.",
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 2147483647
+  },
+  "Uuid": {
+   "description": "GRS uses a UUID as the id of an object that only GRS defines, so that objects made apart never share an id; GRS writes the UUID in lower case.",
+   "type": "string",
+   "format": "uuid",
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  },
+  "Day": {
+   "description": "A date without a time of day, in the time zone that each key names where that matters. A range of days (firstDay to lastDay) includes both ends.",
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "Time": {
+   "description": "A time of day from 00:00:00 to 23:59:59.",
+   "type": "string",
+   "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+  },
+  "DateTime": {
+   "description": "A local date and time in scheduleData.scheduleDataTimeZone with no offset, as MSPDI writes a date-time. GRS reads the value to the minute and ignores the seconds.",
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+  },
+  "UtcInstant": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+  },
+  "StandardUtcOffset": {
+   "description": "GRS uses the offset all year and never adds daylight saving time.",
+   "type": "string",
+   "enum": [
+    "-12:00",
+    "-11:00",
+    "-10:00",
+    "-09:00",
+    "-08:00",
+    "-07:00",
+    "-06:00",
+    "-05:00",
+    "-04:00",
+    "-03:00",
+    "-02:00",
+    "-01:00",
+    "+00:00",
+    "+01:00",
+    "+02:00",
+    "+03:00",
+    "+04:00",
+    "+05:00",
+    "+05:30",
+    "+06:00",
+    "+07:00",
+    "+08:00",
+    "+09:00",
+    "+10:00",
+    "+11:00",
+    "+12:00",
+    "+13:00"
+   ]
+  },
+  "MspdiValue": {
+   "description": "One MSPDI value: a string that keeps the MSPDI text as written for a text-only element (a boolean stays \"0\" or \"1\", a number stays as spelled), an array for a repeatable element (even with one item), or an object keyed by child element names.",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/MspdiValue"
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/MspdiValue"
+     }
+    }
+   ]
+  },
+  "Passthrough": {
+   "description": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes them back to MSPDI.",
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "$ref": "#/$defs/MspdiValue"
    }
   },
-  "TaskVisual": {
+  "MspdiElement": {
+   "description": "One whole MSPDI element that GRS does not hold as an entity, keyed by child element names.",
    "type": "object",
-   "description": "How a task is drawn: its shape and its colors; every task has exactly one, so that no other way of drawing a task is needed.",
+   "minProperties": 1,
+   "additionalProperties": {
+    "$ref": "#/$defs/MspdiValue"
+   }
+  },
+  "ColorSide": {
+   "type": "object",
+   "properties": {
+    "hexColor": {
+     "type": "string",
+     "pattern": "^#[0-9a-f]{6}$"
+    },
+    "isCalculatedFromOppositeColorScheme": {
+     "description": "A mark on a side that GRS calculated from the opposite side, as a record of origin and not a switch.",
+     "type": "boolean",
+     "const": true
+    }
+   },
    "required": [
-    "taskUid",
-    "shapeKind",
-    "milestoneGlyph",
-    "fillColor",
-    "strokeColor",
-    "strokeWidthPx"
+    "hexColor"
+   ],
+   "additionalProperties": false
+  },
+  "Color": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "description": "\"theme\": GRS takes the theme color for the place that holds this color, in the hue of documentSettings.themeHue. With \"custom\", GRS calculates a side that light or dark lacks from the other side.",
+     "type": "string",
+     "enum": [
+      "theme",
+      "palette",
+      "custom"
+     ]
+    },
+    "name": {
+     "description": "Only when type is \"palette\". Each name says how the color looks in the light theme; in the dark theme GRS keeps the hue and inverts the lightness.",
+     "type": "string",
+     "enum": [
+      "white",
+      "black",
+      "dimGray",
+      "lightGray",
+      "red",
+      "blue",
+      "yellow",
+      "green",
+      "orange",
+      "purple"
+     ]
+    },
+    "light": {
+     "$ref": "#/$defs/ColorSide"
+    },
+    "dark": {
+     "$ref": "#/$defs/ColorSide"
+    }
+   },
+   "required": [
+    "type"
    ],
    "additionalProperties": false,
-   "properties": {
-    "taskUid": {
-     "type": "integer"
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "theme"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "name": false,
+       "light": false,
+       "dark": false
+      }
+     }
     },
-    "shapeKind": {
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "palette"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "name"
+      ],
+      "properties": {
+       "light": false,
+       "dark": false
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "custom"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "name": false
+      },
+      "anyOf": [
+       {
+        "required": [
+         "light"
+        ]
+       },
+       {
+        "required": [
+         "dark"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "TaskGroupColor": {
+   "allOf": [
+    {
+     "$ref": "#/$defs/Color"
+    },
+    {
+     "properties": {
+      "name": {
+       "not": {
+        "const": "black"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "Paint": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "$ref": "#/$defs/Color"
+    },
+    "opacityPercent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100,
+     "default": 100
+    }
+   },
+   "required": [
+    "color"
+   ],
+   "additionalProperties": false
+  },
+  "Stroke": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "$ref": "#/$defs/Color"
+    },
+    "opacityPercent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100,
+     "default": 100
+    },
+    "widthPx": {
+     "description": "Horizontal and vertical zoom leave this width unchanged.",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10
+    }
+   },
+   "required": [
+    "color",
+    "widthPx"
+   ],
+   "additionalProperties": false
+  },
+  "ShapeStyle": {
+   "type": "object",
+   "properties": {
+    "fill": {
+     "$ref": "#/$defs/Paint"
+    },
+    "stroke": {
+     "description": "When the key is absent, GRS draws no outline.",
+     "$ref": "#/$defs/Stroke"
+    }
+   },
+   "additionalProperties": false
+  },
+  "TaskStyle": {
+   "type": "object",
+   "properties": {
+    "taskShape": {
+     "description": "The shape of the Plan Bar and the Actual Bar of a task that is not a milestone. \"dumbbell\": a thin line with a dot at each end.",
+     "type": "string",
      "enum": [
       "rectangle",
       "chevron",
       "arrow",
-      "endpointSpan",
-      "milestone",
-      null
+      "dumbbell"
      ]
     },
-    "milestoneGlyph": {
+    "milestoneShape": {
+     "type": "string",
      "enum": [
       "circle",
       "hexagon",
@@ -1373,498 +2269,272 @@
       "box",
       "floppyDisk",
       "cylinder",
-      "person",
-      "smile",
-      "beerMug",
-      null
-     ],
-     "default": "diamond"
+      "meetingPeople",
+      "smilingFace",
+      "beerMug"
+     ]
     },
-    "fillColor": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^(?:white|black|dimgray|lightgray|red|blue|yellow|green|orange|purple|transparent|#[0-9a-fA-F]{6}/(?:#[0-9a-fA-F]{6})?|/#[0-9a-fA-F]{6})$"
+    "fill": {
+     "description": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill.",
+     "$ref": "#/$defs/ShapeStyle/properties/fill"
     },
-    "strokeColor": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^(?:white|black|dimgray|lightgray|red|blue|yellow|green|orange|purple|transparent|#[0-9a-fA-F]{6}/(?:#[0-9a-fA-F]{6})?|/#[0-9a-fA-F]{6})$"
-    },
-    "strokeWidthPx": {
-     "type": [
-      "integer",
-      "null"
-     ],
-     "minimum": 1,
-     "maximum": 10
+    "stroke": {
+     "description": "The outline of the Plan Bar and the Actual Bar, or of the Milestone Mark for a milestone.",
+     "$ref": "#/$defs/ShapeStyle/properties/stroke"
     }
-   }
+   },
+   "additionalProperties": false
   },
-  "TaskOrigin": {
+  "TaskGroupStyle": {
    "type": "object",
-   "description": "Where an imported task came from, so that importing the same file again updates the task instead of adding a copy.",
-   "required": [
-    "taskUid",
-    "sourceProjectId",
-    "sourceUid",
-    "lastSeenImportSequence",
-    "importSessionId"
-   ],
-   "additionalProperties": false,
    "properties": {
-    "taskUid": {
-     "type": "integer"
-    },
-    "sourceProjectId": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "sourceUid": {
-     "type": "integer"
-    },
-    "lastSeenImportSequence": {
-     "type": "integer"
-    },
-    "importSessionId": {
-     "type": [
-      "string",
-      "null"
-     ]
+    "color": {
+     "$ref": "#/$defs/TaskGroupColor"
     }
-   }
-  },
-  "CommentBox": {
-   "type": "object",
-   "description": "One comment box. Its tip stands at a free point (an instant, a task group and a height within its band) or at one of eight points of the task or highlight box it snapped to.",
+   },
    "required": [
-    "id",
-    "leaderShapeKind",
-    "text",
-    "anchorDate",
-    "anchorTaskGroupId",
-    "bodyOffsetPx",
-    "anchorBandFraction",
-    "anchorTaskUid",
-    "anchorTaskFigure",
-    "anchorHighlightBoxId",
-    "anchorSnapPoint",
-    "strokeColor",
-    "strokeWidthPx",
-    "fillColor",
-    "fillTransparencyPercent",
-    "textColor",
-    "fontSizePx"
+    "color"
    ],
-   "additionalProperties": false,
-   "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid"
-    },
-    "leaderShapeKind": {
-     "enum": [
-      "calloutBox",
-      "polyline",
-      null
-     ]
-    },
-    "text": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "anchorDate": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "anchorTaskGroupId": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "format": "uuid"
-    },
-    "bodyOffsetPx": {
-     "type": [
-      "object",
-      "null"
-     ],
-     "required": [
-      "dx",
-      "dy"
-     ],
-     "additionalProperties": false,
-     "properties": {
-      "dx": {
-       "type": "number"
-      },
-      "dy": {
-       "type": "number"
-      }
-     }
-    },
-    "anchorBandFraction": {
-     "type": [
-      "number",
-      "null"
-     ],
-     "minimum": 0,
-     "maximum": 1
-    },
-    "anchorTaskUid": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "anchorTaskFigure": {
-     "enum": [
-      "plannedBar",
-      "actualBar",
-      "milestone",
-      null
-     ]
-    },
-    "anchorHighlightBoxId": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "format": "uuid"
-    },
-    "anchorSnapPoint": {
-     "enum": [
-      "topLeftCorner",
-      "topMiddle",
-      "topRightCorner",
-      "rightMiddle",
-      "bottomRightCorner",
-      "bottomMiddle",
-      "bottomLeftCorner",
-      "leftMiddle",
-      null
-     ]
-    },
-    "strokeColor": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^(?:white|black|dimgray|lightgray|red|blue|yellow|green|orange|purple|#[0-9a-fA-F]{6}/(?:#[0-9a-fA-F]{6})?|/#[0-9a-fA-F]{6})$"
-    },
-    "strokeWidthPx": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "fillColor": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^(?:white|black|dimgray|lightgray|red|blue|yellow|green|orange|purple|transparent|#[0-9a-fA-F]{6}/(?:#[0-9a-fA-F]{6})?|/#[0-9a-fA-F]{6})$"
-    },
-    "fillTransparencyPercent": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    },
-    "textColor": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^(?:white|black|dimgray|lightgray|red|blue|yellow|green|orange|purple|#[0-9a-fA-F]{6}/(?:#[0-9a-fA-F]{6})?|/#[0-9a-fA-F]{6})$"
-    },
-    "fontSizePx": {
-     "type": [
-      "integer",
-      "null"
-     ]
-    }
-   }
+   "additionalProperties": false
   },
-  "HighlightBox": {
+  "HighlightBoxStyle": {
    "type": "object",
-   "description": "One highlight box. Encloses a range of dates and task groups.",
-   "required": [
-    "id",
-    "start",
-    "finish",
-    "topTaskGroupId",
-    "bottomTaskGroupId",
-    "strokeColor",
-    "cornerRadiusPx",
-    "strokeWidthPx",
-    "fillColor",
-    "fillTransparencyPercent"
-   ],
-   "additionalProperties": false,
    "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid"
-    },
-    "start": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "finish": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "topTaskGroupId": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "format": "uuid"
-    },
-    "bottomTaskGroupId": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "format": "uuid"
-    },
-    "strokeColor": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^(?:white|black|dimgray|lightgray|red|blue|yellow|green|orange|purple|transparent|#[0-9a-fA-F]{6}/(?:#[0-9a-fA-F]{6})?|/#[0-9a-fA-F]{6})$"
-    },
     "cornerRadiusPx": {
-     "type": [
-      "number",
-      "null"
-     ]
+     "type": "number",
+     "minimum": 0,
+     "maximum": 24,
+     "default": 0
     },
-    "strokeWidthPx": {
-     "type": [
-      "integer",
-      "null"
-     ]
+    "fill": {
+     "$ref": "#/$defs/ShapeStyle/properties/fill"
     },
-    "fillColor": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^(?:white|black|dimgray|lightgray|red|blue|yellow|green|orange|purple|transparent|#[0-9a-fA-F]{6}/(?:#[0-9a-fA-F]{6})?|/#[0-9a-fA-F]{6})$"
-    },
-    "fillTransparencyPercent": {
-     "type": [
-      "integer",
-      "null"
-     ]
+    "stroke": {
+     "$ref": "#/$defs/ShapeStyle/properties/stroke"
     }
-   }
-  },
-  "CarryElement": {
-   "type": "object",
-   "description": "One element of an imported MS Project file that GRS does not interpret, kept as it arrived so that it is written back unchanged.",
+   },
    "required": [
-    "ordinal",
-    "name",
-    "fields",
-    "children"
+    "fill"
    ],
-   "additionalProperties": false,
+   "additionalProperties": false
+  },
+  "CommentBoxStyle": {
+   "type": "object",
    "properties": {
-    "ordinal": {
-     "type": "integer"
+    "fill": {
+     "$ref": "#/$defs/ShapeStyle/properties/fill"
     },
-    "name": {
-     "type": "string"
+    "stroke": {
+     "description": "When the key is absent, GRS draws no outline and no Leader Line.",
+     "$ref": "#/$defs/ShapeStyle/properties/stroke"
     },
-    "fields": {
+    "font": {
      "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     }
-    },
-    "children": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/CarryElement"
-     }
-    }
-   }
-  },
-  "documentStamp": {
-   "type": "object",
-   "description": "When the document last changed and was saved, and who wrote it last. These instants live outside schedule and documentSettings so that writing them never moves either group's clock.",
-   "required": [
-    "scheduleUpdatedAt",
-    "lastEditedBy",
-    "settingsUpdatedAt",
-    "fileSavedAt"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "scheduleUpdatedAt": {
-     "type": "string",
-     "format": "date-time",
-     "$comment": "ISO 8601, UTC, to the second."
-    },
-    "lastEditedBy": {
-     "type": "string"
-    },
-    "settingsUpdatedAt": {
-     "type": "string",
-     "format": "date-time",
-     "$comment": "ISO 8601, UTC, to the second."
-    },
-    "fileSavedAt": {
-     "description": "When this document was last written to its file. It lives in documentStamp, not in schedule.project, so that a save does not move scheduleUpdatedAt; it is UTC so that each reader sees it in their own local time. MS Project's LastSaved is not stored but made from the moment of export, so that the save time is held once and a save never counts as a schedule change.",
-     "type": [
-      "string",
-      "null"
+     "properties": {
+      "color": {
+       "$ref": "#/$defs/Color"
+      },
+      "sizePx": {
+       "description": "Horizontal and vertical zoom leave this size unchanged.",
+       "type": "integer",
+       "minimum": 8,
+       "maximum": 24
+      }
+     },
+     "required": [
+      "color",
+      "sizePx"
      ],
-     "format": "date-time",
-     "$comment": "ISO 8601, UTC, to the second."
+     "additionalProperties": false
     }
-   }
-  },
-  "changeLog": {
-   "type": "object",
-   "description": "Why a change was made; the conversation that led to it is not stored.",
+   },
    "required": [
-    "ordinal",
-    "editedBy",
-    "explanation",
-    "changedAt"
+    "fill",
+    "font"
    ],
-   "additionalProperties": false,
-   "properties": {
-    "ordinal": {
-     "type": "integer"
-    },
-    "editedBy": {
-     "type": "string"
-    },
-    "explanation": {
-     "type": "string"
-    },
-    "changedAt": {
-     "type": "string",
-     "format": "date-time",
-     "$comment": "ISO 8601, UTC, to the second."
-    }
-   }
-  },
-  "BaselineTask": {
-   "type": "object",
-   "description": "One task of an earlier plan, matched to the current task by uid and drawn only as an outline over it.",
-   "required": [
-    "uid",
-    "name",
-    "start",
-    "finish",
-    "milestone"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "uid": {
-     "type": "integer"
-    },
-    "name": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "start": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "finish": {
-     "$ref": "#/$defs/DateTime"
-    },
-    "milestone": {
-     "type": [
-      "boolean",
-      "null"
-     ]
-    }
-   }
-  },
-  "Carry": {
-   "type": "object",
-   "description": "Values of an imported MS Project element that GRS does not interpret, kept to write them back unchanged; {} when nothing was imported.",
-   "additionalProperties": {
-    "type": "string"
-   }
-  },
-  "DateTime": {
-   "description": "A wall-clock date-time in project.scheduleDataTimeZone, to the minute. Write no offset: GRS never converts one, and keeps an imported spelling only for the MS Project round trip.",
-   "type": [
-    "string",
-    "null"
-   ],
-   "pattern": "^-?\\d{4,}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$"
-  },
-  "Time": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "pattern": "^\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$"
+   "additionalProperties": false
   },
   "ColumnFilter": {
    "type": "object",
-   "required": [
-    "column",
-    "hiddenValues",
-    "fromDate",
-    "toDate"
-   ],
-   "additionalProperties": false,
    "properties": {
+    "type": {
+     "description": "An absent firstDay or lastDay leaves that end open.",
+     "type": "string",
+     "enum": [
+      "values",
+      "dateRange"
+     ]
+    },
     "column": {
-     "type": "string"
+     "description": "The same name means the same content in every table. Search Window, task table: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\" (the path from the top level). Search Window, Comment Box table: \"text\", \"taskGroupName\" (the task group of the Leader Anchor), \"leaderTargetDay\" (the day of the Leader Anchor).",
+     "type": "string",
+     "enum": [
+      "progressStatus",
+      "percentComplete",
+      "taskType",
+      "taskName",
+      "resourceNames",
+      "start",
+      "finish",
+      "actualStart",
+      "actualFinish",
+      "taskGroupPath",
+      "text",
+      "taskGroupName",
+      "leaderTargetDay",
+      "diagnosisStatus",
+      "planDates",
+      "actualDates",
+      "diagnosisReason",
+      "resourceSelectionStatus",
+      "resourceName",
+      "assignedTaskCount",
+      "assignedTaskNames"
+     ]
     },
     "hiddenValues": {
+     "description": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnostics results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\".",
      "type": "array",
+     "minItems": 1,
      "items": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65535
      }
     },
-    "fromDate": {
-     "$ref": "#/$defs/DateTime"
+    "isBlankHidden": {
+     "type": "boolean"
     },
-    "toDate": {
-     "$ref": "#/$defs/DateTime"
+    "firstDay": {
+     "description": "Only when type is \"dateRange\". The first day that the filter keeps, as a day in the time zone of scheduleData.scheduleDataTimeZone.",
+     "$ref": "#/$defs/Day"
+    },
+    "lastDay": {
+     "$ref": "#/$defs/Day"
     }
-   }
-  },
-  "ColumnSort": {
-   "type": [
-    "object",
-    "null"
-   ],
+   },
    "required": [
-    "column",
-    "direction"
+    "type",
+    "column"
    ],
    "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "values"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "isBlankHidden"
+      ],
+      "properties": {
+       "firstDay": false,
+       "lastDay": false
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "dateRange"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "hiddenValues": false,
+       "isBlankHidden": false
+      }
+     }
+    }
+   ]
+  },
+  "ColumnSort": {
+   "type": "object",
    "properties": {
     "column": {
-     "type": "string"
+     "$ref": "#/$defs/ColumnFilter/properties/column"
     },
     "direction": {
+     "type": "string",
      "enum": [
       "ascending",
       "descending"
      ]
     }
-   }
+   },
+   "required": [
+    "column",
+    "direction"
+   ],
+   "additionalProperties": false
+  },
+  "TaskTableWindow": {
+   "type": "object",
+   "properties": {
+    "isScheduleFilteredByChecks": {
+     "description": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in this table.",
+     "type": "boolean",
+     "default": false
+    },
+    "checkedTaskUids": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/Uid"
+     }
+    },
+    "columnFilters": {
+     "description": "The column filters of this table, one for each filtered column.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/ColumnFilter"
+     }
+    },
+    "columnSort": {
+     "$ref": "#/$defs/ColumnSort"
+    }
+   },
+   "additionalProperties": false
+  },
+  "ResourceTableWindow": {
+   "type": "object",
+   "properties": {
+    "isScheduleFilteredByChecks": {
+     "description": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks of checked resources, plus unassigned tasks when isUnassignedChecked is true.",
+     "type": "boolean",
+     "default": false
+    },
+    "isUnassignedChecked": {
+     "type": "boolean",
+     "default": false
+    },
+    "checkedResourceUids": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/Uid"
+     }
+    },
+    "columnFilters": {
+     "description": "The column filters of this table, one for each filtered column.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/ColumnFilter"
+     }
+    },
+    "columnSort": {
+     "$ref": "#/$defs/ColumnSort"
+    }
+   },
+   "additionalProperties": false
   }
  }
 }

@@ -7,9 +7,11 @@ import { describe, expect, it } from 'vitest'
 
 import { zoomXCeiling } from '../../src/adapter/input-command-translator/zoom-and-fit'
 import {
+  SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
+import { drawnSettingsOf, rulerFontSizePxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { instantOf, textOfInstant } from '../../src/entity/document-model/schedule/schedule'
 import {
   clockTextOf,
@@ -55,8 +57,22 @@ describe('the clauses these cases are built from still read as quoted', () => {
 })
 
 // Spec: S-8, DS-1, FR-017
-// Why: FR-017 compares pxPerDay with the threshold after dividing by (the font the ruler is drawn with / S-8); the stored font is drawn at the display ratio.
-const PX_SCALE = ((SETTINGS_DEFAULTS['rulerFontSizePx'] as number) * RATIO) / stored('S-8')
+const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) {
+      out[key] = value
+      continue
+    }
+    const head = key.slice(0, dot)
+    out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  return out
+}
+const DEFAULT_SETTINGS = nestedOf(SETTINGS_DEFAULTS) as DocumentSettings
+
+const PX_SCALE = rulerFontSizePxOf(drawnSettingsOf(DEFAULT_SETTINGS)) / stored('S-8')
 
 // Spec: T-205
 const thresholdOf = (id: string): number => Number(bare(rowOf('T-205', id).by['既定'] ?? ''))
@@ -67,7 +83,7 @@ const S_577 = thresholdOf('S-577')
 const S_578 = thresholdOf('S-578')
 
 const withTime = (shows: boolean, over: Readonly<Record<string, unknown>> = {}): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: shows, ...over }) as unknown as DocumentSettings
+  ({ ...DEFAULT_SETTINGS, isTimeOfDayVisible: shows, ...over }) as unknown as DocumentSettings
 
 describe('T-205: the new rows are 288 and 576 and sit in order after the day threshold', () => {
   it('S-577 is 288 (12 px per hour times 24) and S-578 is 576 (24 px per hour times 24)', () => {
@@ -121,9 +137,10 @@ describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of 
 
   // Spec: IMPS-1211, IMPS-706
   it('divides the width by the font the ruler is drawn with over S-8: a larger ruler font moves the boundary out', () => {
-    const big = withTime(true, { rulerFontSizePx: (SETTINGS_DEFAULTS['rulerFontSizePx'] as number) * 2 })
+    const big = withTime(true, { fontSizePreset: 'large' })
+    const { M, L } = SETTINGS_CONSTANTS.fontSizeStepSizes
     expect(rulerTierOf(px(S_577 + 1), big)).toBe('yearMonthDayWeekday')
-    expect(rulerTierOf(px((S_577 + 1) * 2), big)).toBe('dayHour')
+    expect(rulerTierOf(px((S_577 + 1) * (L / M)), big)).toBe('dayHour')
   })
 })
 
@@ -299,13 +316,13 @@ describe('FR-016: the zoomX ceiling while the time of day is shown', () => {
   })
 
   it('does not depend on the Task Group Lanes: the ceiling of the days is another axis', () => {
-    const narrow = { regions: { taskGroupArea: { width: 300 } }, document: { documentSettings: SETTINGS_DEFAULTS } } as never
-    const wide = { regions: { taskGroupArea: { width: 3000 } }, document: { documentSettings: SETTINGS_DEFAULTS } } as never
+    const narrow = { regions: { taskGroupArea: { width: 300 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
+    const wide = { regions: { taskGroupArea: { width: 3000 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
     expect(zoomXCeiling(narrow, true)).toBe(zoomXCeiling(wide, true))
   })
 
   it('stays under the ceiling of the days as the days widen, so the day ceiling is the one that is lower for a narrow area', () => {
-    const area = { regions: { taskGroupArea: { width: 600 } }, document: { documentSettings: SETTINGS_DEFAULTS } } as never
+    const area = { regions: { taskGroupArea: { width: 600 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
     const days = zoomXCeiling(area, false)
     expect(days).not.toBeNull()
     expect(days as number).toBeCloseTo(600 / (notStored('S-229') * S_1 * RATIO), 9)

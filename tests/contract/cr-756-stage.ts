@@ -4,10 +4,8 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { DummyGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
 import { drawnTask, frameOf, planBox, stage, type Stage } from '../unit/cr-430-stage'
 import { specTable, unbroken } from './spec-table'
 
@@ -45,34 +43,25 @@ const RULER_START = '2026-04-06T08:00:00'
 
 const task = (over: Partial<Task> & { readonly uid: number }): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
     name: `task ${String(over.uid)}`,
-    start: null,
-    finish: null,
-    milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    siblingIndex: over.uid,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...over,
   }) as unknown as Task
 
-const TASKS = (): readonly Task[] => [
-  task({ uid: TIMED_UID, start: PLAN_START, finish: '2026-04-10T17:00:00' }),
-  task({ uid: TIMED_MILESTONE_UID, start: MILESTONE_AT, finish: MILESTONE_AT, milestone: true }),
-  task({ uid: RULER_UID, start: RULER_START, finish: '2026-04-10T17:00:00' }),
+const TASKS = (rows: readonly string[]): readonly Task[] => [
+  task({ uid: TIMED_UID, start: PLAN_START, finish: '2026-04-10T17:00:00', grs: { style: blankTaskStyle(false), taskGroupId: rows[0]! } }),
+  task({
+    uid: TIMED_MILESTONE_UID,
+    start: MILESTONE_AT,
+    finish: MILESTONE_AT,
+    milestone: true,
+    grs: { style: blankTaskStyle(true), taskGroupId: rows[1]! },
+  }),
+  task({ uid: RULER_UID, start: RULER_START, finish: '2026-04-10T17:00:00', grs: { style: blankTaskStyle(false), taskGroupId: rows[2]! } }),
 ]
+
+const UIDS = [TIMED_UID, TIMED_MILESTONE_UID, RULER_UID] as const
 
 // Spec: S-580, FR-054, FR-158
 export function documentOf(options: {
@@ -81,49 +70,44 @@ export function documentOf(options: {
   readonly scrollDate?: string
 }): Document {
   const template = structuredClone(TEMPLATE)
-  const tasks = TASKS()
-  const rows = tasks.map((one) => `75600000-0000-4000-8000-${String(one.uid).padStart(12, '0')}`)
+  const rows = UIDS.map((uid) => `75600000-0000-4000-8000-${String(uid).padStart(12, '0')}`)
+  const tasks = TASKS(rows)
+  const settings = template['documentSettings'] as Loose
+  const { statusDate: _statusDate, ...project } = template['scheduleData'].project as Loose
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...template['schedule'].project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template['schedule'].calendars,
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((id, order) => ({
-        id,
-        parentId: null,
-        name: `row ${String(order)}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map((one, index) => ({ taskUid: one.uid, taskGroupId: rows[index] })),
-      taskVisuals: [{ taskUid: TIMED_MILESTONE_UID, shapeKind: 'milestone' }],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: {
-      ...template['documentSettings'],
-      isTimeOfDayVisible: options.isTimeOfDayVisible,
-      isProgressMarkerVisible: true, // Spec: S-63
-      isActualVisible: true, // Spec: S-228
-      scrollDate: options.scrollDate ?? '2026-04-06T00:00:00',
-      scrollTaskGroupId: rows[0],
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
-      // Why: FR-017 and FR-039 -- the drawn day width is S-1 times zoomX times the drawn ratio, so pxPerDay is the drawn one.
-      zoomX: options.pxPerDay / (SETTINGS_CONSTANTS.pxPerDayAt1x * DEFAULT_DISPLAY_RATIO),
-    },
+    schemaVersionUtc: template['schemaVersionUtc'],
     documentStamp: template['documentStamp'],
-    changeLog: [],
+    documentSettings: {
+      ...settings,
+      isTimeOfDayVisible: options.isTimeOfDayVisible,
+      scheduleCanvasElements: {
+        ...settings['scheduleCanvasElements'],
+        isProgressStatusMarkVisible: true, // Spec: S-63
+        isActualBarVisible: true, // Spec: S-228
+      },
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: (options.scrollDate ?? '2026-04-06').slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: rows[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: options.pxPerDay / (settings['displayScaleRatio'] as number),
+    },
+    scheduleData: {
+      scheduleDataTimeZone: template['scheduleData'].scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template['scheduleData'].calendars,
+      tasks,
+      taskGroups: rows.map((id, siblingIndex) => ({
+        id,
+        name: `row ${String(siblingIndex)}`,
+        siblingIndex,
+        showMode: 'automatic',
+      })),
+    },
   } as unknown as Document
 }
 

@@ -9,13 +9,16 @@ export interface CalendarDay {
   readonly day: number
 }
 
+// Spec: AT-28, AT-29
+export type StoredText = string | null | undefined
+
 // Trap: the day is the lexical date part; converting through a time zone moves it by one on some machines.
 const DATE_HEAD = /^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/
 
 // Spec: FR-054, EX-2
 /** @purity pure */
-export function dayOf(text: string | null): CalendarDay | null {
-  if (text === null) return null
+export function dayOf(text: StoredText): CalendarDay | null {
+  if (text === null || text === undefined) return null
   const hit = DATE_HEAD.exec(text.trim())
   if (hit === null) return null
   const [year, month, day] = [Number(hit[1]), Number(hit[2]), Number(hit[3])]
@@ -47,7 +50,7 @@ function minuteOfTimeText(text: string): number | null {
 
 // Spec: FR-054, IV-14, IMPS-764, IMPS-766
 /** @purity pure */
-export function instantOf(text: string | null): number | null {
+export function instantOf(text: StoredText): number | null {
   const read = dayWithTimeOf(dayOf(text), text)
   return read === null ? null : serial(read.day) * MINUTES_PER_CALENDAR_DAY + (read.minute ?? 0)
 }
@@ -58,8 +61,8 @@ interface DayWithTime {
 }
 
 /** @purity pure */
-function dayWithTimeOf(day: CalendarDay | null, text: string | null): DayWithTime | null {
-  if (day === null || text === null) return null
+function dayWithTimeOf(day: CalendarDay | null, text: StoredText): DayWithTime | null {
+  if (day === null || text === null || text === undefined) return null
   const tail = DATE_TIME_SPLIT.exec(text.trim())?.[1]
   if (tail === undefined) return { day, minute: undefined }
   const minute = minuteOfTimeText(tail)
@@ -78,14 +81,14 @@ export function dayOfInstant(instant: number): CalendarDay {
 
 // Why: an end at 00:00 closes the day before; parsed once, as the layout reads it for every Task (DFC-2471).
 /** @purity pure */
-export function finishSideDayOf(text: string | null): CalendarDay | null {
+export function finishSideDayOf(text: StoredText): CalendarDay | null {
   return finishSideDayFrom(dayOf(text), text)
 }
 
 // Spec: IMPS-766, IMPS-767
 // Why: a reader that already holds dayOf(text) passes it, so the date part is not parsed twice (DFC-2471).
 /** @purity pure */
-export function finishSideDayFrom(day: CalendarDay | null, text: string | null): CalendarDay | null {
+export function finishSideDayFrom(day: CalendarDay | null, text: StoredText): CalendarDay | null {
   const read = dayWithTimeOf(day, text)
   if (read === null || read.minute === undefined) return read?.day ?? null
   return dayFromSerial(serial(read.day) - (read.minute > 0 ? 0 : 1))
@@ -93,8 +96,8 @@ export function finishSideDayFrom(day: CalendarDay | null, text: string | null):
 
 // Spec: RV-1, RV-6, BL-2, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721
 /** @purity pure */
-export function edgeInstantOf(text: string | null, side: 'start' | 'finish', instantAt: () => number | null,
-                              isTimeOfDayVisible: boolean, dayAt: (text: string | null) => CalendarDay | null): number | null {
+export function edgeInstantOf(text: StoredText, side: 'start' | 'finish', instantAt: () => number | null,
+                              isTimeOfDayVisible: boolean, dayAt: (text: StoredText) => CalendarDay | null): number | null {
   if (isTimeOfDayVisible) return instantAt()
   if (side === 'start') {
     const day = dayAt(text)
@@ -116,7 +119,7 @@ export const DAY_START_TIME = '00:00:00'
 export const DAY_END_TIME = '23:59:00'
 
 /** @purity pure */
-function dateTextOf(day: CalendarDay): string {
+export function dateTextOf(day: CalendarDay): string {
   const pad = (n: number, width: number): string => String(n).padStart(width, '0')
   return `${pad(day.year, 4)}-${pad(day.month, 2)}-${pad(day.day, 2)}`
 }
@@ -152,10 +155,10 @@ export function compareDays(a: CalendarDay, b: CalendarDay): number {
 }
 
 /** @purity pure */
-export function isSameDay(left: string | null, right: string | null): boolean {
+export function isSameDay(left: StoredText, right: StoredText): boolean {
   const leftDay = dayOf(left)
   const rightDay = dayOf(right)
-  if (leftDay === null || rightDay === null) return left === right
+  if (leftDay === null || rightDay === null) return (left ?? null) === (right ?? null)
   return compareDays(leftDay, rightDay) === 0
 }
 

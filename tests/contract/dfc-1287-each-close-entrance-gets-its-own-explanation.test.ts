@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { ScreenPart, ScreenSurface, ScreenView, ScreenViewReadings, Tooltip } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import { SETTINGS_DEFAULTS, SETTINGS_CONSTANTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { anchorKey } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -91,7 +91,7 @@ const SESSION: ScreenSession = {
   ...emptyScreenSession,
   screen: { ...emptyScreenSession.screen, screenLanguage: 'ja', helpLanguage: 'ja' },
 }
-const EMPTY_SCHEDULE = { tasks: [], resources: [], assignments: [], baselineTasks: [] } as unknown as Schedule
+const EMPTY_SCHEDULE = { tasks: [], resources: [], assignments: [], baselineTasks: [] } as unknown as ScheduleData
 
 // Why: a rested pointer on an icon: the dwell is past the wait, the pointer is somewhere, and the icon is the close entrance.
 const resting = (isOnHelp: boolean): ScreenViewReadings =>

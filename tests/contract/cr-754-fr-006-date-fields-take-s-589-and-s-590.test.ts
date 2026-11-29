@@ -47,7 +47,7 @@ const HIDDEN_TIME = { isTimeOfDayVisible: false }
 
 // Why: the first task of the startup document with its empty date columns filled, to compare a full field with an empty one.
 const FILLED_TASK = { [FIRST_TASK_UID]: { actualFinish: '2026-05-01T17:00:00', resume: '2026-05-10T08:00:00', deadline: '2026-06-01T17:00:00' } }
-const EMPTIED_TASK = { [FIRST_TASK_UID]: { actualStart: null, actualFinish: null, resume: null, deadline: null } }
+const EMPTIED_TASK = { [FIRST_TASK_UID]: { actualStart: undefined, actualFinish: undefined, resume: undefined, deadline: undefined } }
 
 /** @purity pure */
 const roomOf = (control: PropertyControl): number => (control.isDateTime === true ? DATE_TIME_ROOM : DATE_ROOM)
@@ -140,9 +140,9 @@ describe(`FR-006 -- ${FR_006_EMPTY_IS_AS_WIDE}`, () => {
   it('the two fit span dates (K-141) are as wide empty as filled', () => {
     const widthsOf = (settings: Record<string, unknown>): readonly number[] =>
       dateControlsOf(settingsPanel({ settings })).filter(({ field }) => field.row === 'K-141').map(({ control }) => control.widthInFontSizes)
-    const empty = widthsOf({ fitSpanStart: null, fitSpanFinish: null })
+    const empty = widthsOf({ fitDayRange: { type: 'automatic' } })
     expect(empty).toHaveLength(2)
-    expect(widthsOf({ fitSpanStart: '2026-04-01T00:00:00', fitSpanFinish: '2027-03-31T00:00:00' })).toEqual(empty)
+    expect(widthsOf({ fitDayRange: { type: 'fixed', firstDay: '2026-04-01', lastDay: '2027-03-31' } })).toEqual(empty)
   })
 })
 
@@ -173,7 +173,7 @@ describe(`FR-006 -- ${FR_006_OTHER_DATE_FIELDS}`, () => {
   // Spec: FR-088, WC-4, IMPS-48
   it('Holiday Settings: every exception date (WC-4) takes at least S-589', () => {
     const session = { ...emptyScreenSession } as unknown as ScreenSession
-    const surface = holidaySettingsOf(session, TEMPLATE.schedule, '', [], 'ja')
+    const surface = holidaySettingsOf(session, TEMPLATE.scheduleData, '', [], 'ja')
     const cells = surface.holidaySettings.exceptions.flatMap((line) => [line.from, line.to]).filter((one) => one !== null)
     expect(cells.length, 'premise: the startup calendar holds exception rows').toBeGreaterThan(0)
     for (const cell of cells) {

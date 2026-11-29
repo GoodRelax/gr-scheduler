@@ -14,19 +14,20 @@ import {
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type {
   AgentApi,
-  AgentChangeReceiver,
-  AgentDelayDiagnostics,
-  AgentExport,
-  AgentFocusOutcome,
-  AgentImportSource,
-  AgentRefusal,
-  AgentRefusalReason,
-  AgentShownTasks,
-  AgentWatch,
-  AgentWriteOutcome,
-  AgentImportOutcome,
-  AgentSearchPage,
-  AgentWriteRequest,
+  ChangeReceiver,
+  DelayDiagnosisReport,
+  ExportOutcome,
+  FocusOutcome,
+  ImportSource,
+  Refusal,
+  RefusalReason,
+  DrawnTasks,
+  WatchOutcome,
+  WriteOutcome,
+  ImportOutcome,
+  SearchWindowPage,
+  WriteRequest,
+  TableWindowName,
 } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import type { RelayedParams } from '../../src/adapter/agent-api-endpoint/relayed-call'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -49,21 +50,21 @@ const MANUSCRIPT = JSON.parse(
 
 const PRINTED = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8'))
 
-type Stamp = Document['documentStamp']
+type Stamp = NonNullable<Document['documentStamp']>
 
 const noNotice = (): void => undefined
 
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
   it('agentApiVersion is the date-time the prose of T-107 gives and the manuscript declares (JDG-2741)', () => {
-    expect(installAgentApi(stubbedWiring).agentApiVersion).toBe('2026-10-19T01:15:00Z')
-    expect(MANUSCRIPT.version).toBe('2026-10-19T01:15:00Z')
+    expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-11-29T06:07:34Z')
+    expect(MANUSCRIPT.version).toBe('2026-11-29T06:07:34Z')
     expect(MANUSCRIPT.version).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
-    expect(PRINTED).toContain('いまの版は `2026-10-19T01:15:00Z` である（`AM-1` が返す値）')
+    expect(PRINTED).toContain('いまの版は `2026-11-29T06:07:34Z` である（`AM-1` が返す値）')
   })
 
   it('schemaVersion is the format version the page was wired with (AM-2)', () => {
-    expect(installAgentApi(stubbedWiring).schemaVersion).toBe(SCHEMA_VERSION_HELD)
+    expect(installAgentApi(stubbedWiring).schemaVersionUtc).toBe(SCHEMA_VERSION_HELD)
   })
 })
 
@@ -87,21 +88,21 @@ describe('the AgentApi value has exactly the 22 members of T-107 the page holds 
 })
 
 describe('the AgentApi type, member by member (T-107)', () => {
-  it('has 26 members and the published AgentApi is the same type', () => {
+  it('has 28 members and the published AgentApi is the same type', () => {
     expectTypeOf<keyof AgentApi>().toEqualTypeOf<
-      | 'agentApiVersion'
-      | 'schemaVersion'
+      | 'agentApiVersionUtc'
+      | 'schemaVersionUtc'
       | 'readDocument'
       | 'readStamp'
       | 'readSelection'
       | 'readSearchRows'
       | 'readTableRows'
-      | 'readShownTasks'
-      | 'readDelayDiagnostics'
+      | 'readDrawnTasks'
+      | 'readDelayDiagnosis'
       | 'applyCommands'
       | 'importDocument'
       | 'requestOpenFile'
-      | 'issueDelayFixes'
+      | 'applyFixProposals'
       | 'undoEdit'
       | 'redoEdit'
       | 'exportJson'
@@ -112,63 +113,86 @@ describe('the AgentApi type, member by member (T-107)', () => {
       | 'exportFixLogTsv'
       | 'focusTask'
       | 'showOnlyTasks'
-      | 'runDelayDiagnostics'
+      | 'runDelayDiagnosis'
       | 'closeWindow'
+      | 'closePropertiesPanel'
       | 'watchChanges'
     >()
     expectTypeOf<PublishedAgentApi>().toEqualTypeOf<AgentApi>()
   })
 
   it('the two properties are a number and a string', () => {
-    expectTypeOf<AgentApi['agentApiVersion']>().toEqualTypeOf<string>()
-    expectTypeOf<AgentApi['schemaVersion']>().toEqualTypeOf<string>()
+    expectTypeOf<AgentApi['agentApiVersionUtc']>().toEqualTypeOf<string>()
+    expectTypeOf<AgentApi['schemaVersionUtc']>().toEqualTypeOf<string>()
   })
 
   it('the readers return what the return column names', () => {
     expectTypeOf<ReturnType<AgentApi['readDocument']>>().toEqualTypeOf<Document>()
     expectTypeOf<ReturnType<AgentApi['readStamp']>>().toEqualTypeOf<Stamp>()
     expectTypeOf<ReturnType<AgentApi['readSelection']>>().toEqualTypeOf<Selection>()
-    expectTypeOf<ReturnType<AgentApi['readSearchRows']>>().toEqualTypeOf<AgentSearchPage>()
-    expectTypeOf<ReturnType<AgentApi['readShownTasks']>>().toEqualTypeOf<AgentShownTasks>()
-    expectTypeOf<ReturnType<AgentApi['readDelayDiagnostics']>>().toEqualTypeOf<AgentDelayDiagnostics>()
+    expectTypeOf<ReturnType<AgentApi['readSearchRows']>>().toEqualTypeOf<SearchWindowPage>()
+    expectTypeOf<ReturnType<AgentApi['readDrawnTasks']>>().toEqualTypeOf<DrawnTasks>()
+    expectTypeOf<ReturnType<AgentApi['readDelayDiagnosis']>>().toEqualTypeOf<DelayDiagnosisReport>()
     // Spec: AM-3, AM-25
     expectTypeOf<Parameters<AgentApi['readDocument']>>().toEqualTypeOf<
-      [includeCarry: boolean, taskUids: readonly number[], parts: readonly string[]]
+      [includePassthrough: boolean, taskUids: readonly number[], parts: readonly string[]]
     >()
     expectTypeOf<Parameters<AgentApi['readSearchRows']>>().toEqualTypeOf<
-      [word: string, filters: 'asShown' | 'none', offset: number, limit: number]
+      [word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number]
     >()
   })
 
   it('the writers take and return what the argument and return columns name', () => {
-    expectTypeOf<Parameters<AgentApi['applyCommands']>>().toEqualTypeOf<[request: AgentWriteRequest]>()
-    expectTypeOf<ReturnType<AgentApi['applyCommands']>>().toEqualTypeOf<AgentWriteOutcome>()
-    expectTypeOf<Parameters<AgentApi['importDocument']>>().toEqualTypeOf<[source: AgentImportSource]>()
-    expectTypeOf<ReturnType<AgentApi['importDocument']>>().toEqualTypeOf<Promise<AgentImportOutcome>>()
-    expectTypeOf<ReturnType<AgentApi['undoEdit']>>().toEqualTypeOf<AgentWriteOutcome>()
-    expectTypeOf<ReturnType<AgentApi['redoEdit']>>().toEqualTypeOf<AgentWriteOutcome>()
+    expectTypeOf<Parameters<AgentApi['applyCommands']>>().toEqualTypeOf<[request: WriteRequest]>()
+    expectTypeOf<ReturnType<AgentApi['applyCommands']>>().toEqualTypeOf<WriteOutcome>()
+    expectTypeOf<Parameters<AgentApi['importDocument']>>().toEqualTypeOf<[source: ImportSource]>()
+    expectTypeOf<ReturnType<AgentApi['importDocument']>>().toEqualTypeOf<Promise<ImportOutcome>>()
+    expectTypeOf<ReturnType<AgentApi['undoEdit']>>().toEqualTypeOf<WriteOutcome>()
+    expectTypeOf<ReturnType<AgentApi['redoEdit']>>().toEqualTypeOf<WriteOutcome>()
     expectTypeOf<Parameters<AgentApi['focusTask']>>().toEqualTypeOf<[taskUid: number]>()
-    expectTypeOf<ReturnType<AgentApi['focusTask']>>().toEqualTypeOf<AgentFocusOutcome>()
+    expectTypeOf<ReturnType<AgentApi['focusTask']>>().toEqualTypeOf<FocusOutcome>()
     expectTypeOf<Parameters<AgentApi['showOnlyTasks']>>().toEqualTypeOf<[taskUids: readonly number[]]>()
-    expectTypeOf<ReturnType<AgentApi['showOnlyTasks']>>().toEqualTypeOf<AgentWriteOutcome>()
+    expectTypeOf<ReturnType<AgentApi['showOnlyTasks']>>().toEqualTypeOf<WriteOutcome>()
   })
 
   it('the exporters return a value or a refusal; the two that wait return a promise of it', () => {
-    expectTypeOf<ReturnType<AgentApi['exportJson']>>().toEqualTypeOf<AgentExport<string>>()
-    expectTypeOf<ReturnType<AgentApi['exportMspdi']>>().toEqualTypeOf<AgentExport<string>>()
-    expectTypeOf<ReturnType<AgentApi['exportSvg']>>().toEqualTypeOf<AgentExport<string>>()
-    expectTypeOf<ReturnType<AgentApi['exportPng']>>().toEqualTypeOf<Promise<AgentExport<Uint8Array>>>()
-    expectTypeOf<ReturnType<AgentApi['exportEmbeddedHtml']>>().toEqualTypeOf<Promise<AgentExport<string>>>()
+    expectTypeOf<ReturnType<AgentApi['exportJson']>>().toEqualTypeOf<ExportOutcome<string>>()
+    expectTypeOf<ReturnType<AgentApi['exportMspdi']>>().toEqualTypeOf<ExportOutcome<string>>()
+    expectTypeOf<ReturnType<AgentApi['exportSvg']>>().toEqualTypeOf<ExportOutcome<string>>()
+    expectTypeOf<ReturnType<AgentApi['exportPng']>>().toEqualTypeOf<Promise<ExportOutcome<Uint8Array>>>()
+    expectTypeOf<ReturnType<AgentApi['exportEmbeddedHtml']>>().toEqualTypeOf<Promise<ExportOutcome<string>>>()
   })
 
   it('watching takes a receiver and returns a watch', () => {
-    expectTypeOf<Parameters<AgentApi['watchChanges']>>().toEqualTypeOf<[receive: AgentChangeReceiver]>()
-    expectTypeOf<ReturnType<AgentApi['watchChanges']>>().toEqualTypeOf<AgentWatch>()
+    expectTypeOf<Parameters<AgentApi['watchChanges']>>().toEqualTypeOf<[receive: ChangeReceiver]>()
+    expectTypeOf<ReturnType<AgentApi['watchChanges']>>().toEqualTypeOf<WatchOutcome>()
   })
 
   it('a refusal carries the five fields of AV-3 (no document) and its reason is the type of AV-4', () => {
-    expectTypeOf<keyof AgentRefusal>().toEqualTypeOf<'target' | 'reason' | 'stamp' | 'refusals' | 'message'>()
-    expectTypeOf<AgentRefusal['reason']>().toEqualTypeOf<AgentRefusalReason>()
+    expectTypeOf<keyof Refusal>().toEqualTypeOf<
+      | 'refusedBy'
+      | 'member'
+      | 'reason'
+      | 'message'
+      | 'stamp'
+      | 'commandRefusals'
+      | 'documentFaults'
+      | 'pageUrl'
+      | 'waitedSeconds'
+      | 'fileName'
+      | 'existingFilePath'
+      | 'saveFolder'
+      | 'sentName'
+      | 'replacementName'
+      | 'converterUrl'
+      | 'knownSchemaVersionUtc'
+      | 'missingTaskUids'
+      | 'cause'
+      | 'jsonPointer'
+      | 'min'
+      | 'max'
+    >()
+    expectTypeOf<Refusal['reason']>().toEqualTypeOf<RefusalReason>()
   })
 })
 
@@ -179,29 +203,30 @@ describe('RelayedParams: what the relay carries to each member is the argument c
 
   it('each entry holds the named arguments of its member', () => {
     expectTypeOf<RelayedParams['readDocument']>().toEqualTypeOf<{
-      includeCarry: boolean
+      includePassthrough: boolean
       taskUids: readonly number[]
       parts: readonly string[]
     }>()
     expectTypeOf<RelayedParams['readSearchRows']>().toEqualTypeOf<{
       word: string
-      filters: 'asShown' | 'none'
+      followScreenFiltersAndSort: boolean
       offset: number
       limit: number
     }>()
-    expectTypeOf<RelayedParams['applyCommands']>().toEqualTypeOf<{ request: AgentWriteRequest }>()
-    expectTypeOf<RelayedParams['importDocument']>().toEqualTypeOf<{ source: AgentImportSource }>()
+    expectTypeOf<RelayedParams['applyCommands']>().toEqualTypeOf<{ request: WriteRequest }>()
+    expectTypeOf<RelayedParams['importDocument']>().toEqualTypeOf<{ source: ImportSource }>()
     expectTypeOf<RelayedParams['focusTask']>().toEqualTypeOf<{ taskUid: number }>()
     expectTypeOf<RelayedParams['showOnlyTasks']>().toEqualTypeOf<{ taskUids: readonly number[] }>()
-    expectTypeOf<RelayedParams['readDelayDiagnostics']>().toEqualTypeOf<{ parts: readonly string[]; limit: number }>()
-    expectTypeOf<RelayedParams['issueDelayFixes']>().toEqualTypeOf<{ expectedStamp: Stamp; fixKeys: readonly string[] }>()
-    expectTypeOf<RelayedParams['runDelayDiagnostics']>().toEqualTypeOf<{}>()
-    expectTypeOf<RelayedParams['closeWindow']>().toEqualTypeOf<{ which: 'delayDiagnosticsReport' | 'propertiesPanel' }>()
+    expectTypeOf<RelayedParams['readDelayDiagnosis']>().toEqualTypeOf<{ parts: readonly string[]; limit: number }>()
+    expectTypeOf<RelayedParams['applyFixProposals']>().toEqualTypeOf<{ expectedStamp: Stamp; fixProposalKeys: readonly string[] }>()
+    expectTypeOf<RelayedParams['runDelayDiagnosis']>().toEqualTypeOf<{}>()
+    expectTypeOf<RelayedParams['closeWindow']>().toEqualTypeOf<{ tableWindow: TableWindowName }>()
+    expectTypeOf<RelayedParams['closePropertiesPanel']>().toEqualTypeOf<{}>()
   })
 
-  it('watchChanges carries nothing -- the relay reads waitMs itself and the page supplies the receiver', () => {
+  it('watchChanges carries nothing -- the relay reads waitMilliseconds itself and the page supplies the receiver', () => {
     expectTypeOf<RelayedParams['watchChanges']>().toEqualTypeOf<{}>()
-    expectTypeOf<RelayedParams['agentApiVersion']>().toEqualTypeOf<{}>()
+    expectTypeOf<RelayedParams['agentApiVersionUtc']>().toEqualTypeOf<{}>()
   })
 })
 
@@ -231,15 +256,15 @@ describe('answerRelayedCall hands the named params to the member in the order th
   it('a property comes back as its value, and watchChanges is given a receiver of the page\'s own', async () => {
     const received: unknown[] = []
     const fake = {
-      agentApiVersion: 4,
+      agentApiVersionUtc: 4,
       watchChanges: (receive: unknown): unknown => {
         received.push(receive)
-        return { hasReplacedEarlierWatch: false, stopWatching: () => true }
+        return { isEarlierWatchReplaced: false, stopWatching: () => true }
       },
     } as unknown as AgentApi
-    expect(await answerRelayedCall(fake, { member: 'agentApiVersion', params: {} }, noNotice)).toEqual({ result: 4 })
+    expect(await answerRelayedCall(fake, { member: 'agentApiVersionUtc', params: {} }, noNotice)).toEqual({ result: 4 })
     expect(await answerRelayedCall(fake, { member: 'watchChanges', params: {} }, noNotice)).toEqual({
-      result: { hasReplacedEarlierWatch: false },
+      result: { isEarlierWatchReplaced: false },
     })
     expect(received).toHaveLength(1)
     expect(typeof received[0]).toBe('function')

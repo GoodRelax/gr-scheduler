@@ -9,25 +9,14 @@
 #
 # -- the user kept these names on purpose (JDG-2691) --
 screen | K-77 | isDependencyVisible | Dependency Lines | JDG-2691: the dependency is the thing; the line is how it is drawn (JDG-2241)
-screen | PR-17 | milestoneGlyph | Milestone Shape | JDG-2691: keeps it apart from shapeKind's value milestone (JDG-1628 set only the screen word)
 screen | K-144 | viewTimeZone | Project Base Time Zone | JDG-2691: the user chose the name (JDG-1784); the base field writes viewTimeZone and Project.scheduleDataTimeZone both
-screen | K-138 | levelZeroTreeState | Top-Level Tree State | JDG-2691: the ja screen word says level 0 too; it names how levels are counted, like outlineBase
 #
 # -- ruled for renaming; CR-792 deletes the line when it lands --
-screen | K-121 | scrollDateFraction | Left Edge Time | JDG-2681: a fraction of a day past scrollDate, the ratio the screen shows as a time; Fraction says ratio as anchorBandFraction does
-screen | K-120 | scrollTaskGroupFraction | Top Task Group Position | JDG-2681: a fraction of the task group past scrollTaskGroupId, the ratio the screen shows as a position; Fraction says ratio as anchorBandFraction does
+screen | K-121 | leftEdgeDayOffsetPercent | Left Edge Time | JDG-3807: the frozen beta key; the percent of a day past leftEdgeDay, which the screen shows as a time
+screen | K-120 | topEdgeTaskGroupOffsetPercent | Top Task Group Position | JDG-3807: the frozen beta key; the percent of the task group past topEdgeTaskGroupId, which the screen shows as a position
 #
 # -- the shape of a value, not a name choice --
-value | shape AnnotationAnchor | date | anchorDate | the shape IS the comment box's anchor; its fields drop the anchor prefix of the CommentBox columns they are written into
-value | shape AnnotationAnchor | taskGroupId | anchorTaskGroupId | the shape IS the comment box's anchor; its fields drop the anchor prefix of the CommentBox columns they are written into
-value | shape AnnotationAnchor | bandFraction | anchorBandFraction | the shape IS the comment box's anchor; its fields drop the anchor prefix of the CommentBox columns they are written into
-value | shape AnnotationAnchor | taskUid | anchorTaskUid | the shape IS the comment box's anchor; its fields drop the anchor prefix of the CommentBox columns they are written into
-value | shape AnnotationAnchor | taskFigure | anchorTaskFigure | the shape IS the comment box's anchor; its fields drop the anchor prefix of the CommentBox columns they are written into
-value | shape AnnotationAnchor | highlightBoxId | anchorHighlightBoxId | the shape IS the comment box's anchor; its fields drop the anchor prefix of the CommentBox columns they are written into
-value | shape AnnotationAnchor | snapPoint | anchorSnapPoint | the shape IS the comment box's anchor; its fields drop the anchor prefix of the CommentBox columns they are written into
 value | CM-39 | workingDayTypes | dayType | JDG-2725: a list of the dayType values that count as working days, not the column itself
-value | CM-51 | dx | bodyOffsetPx | the horizontal part of the offset bodyOffsetPx holds
-value | CM-51 | dy | bodyOffsetPx | the vertical part of the offset bodyOffsetPx holds
 value | CM-46 | commentBoxId | id | JDG-2685: every comment box command names its box commentBoxId, the one that makes the box too; it writes the column id
 value | CM-52 | highlightBoxId | id | JDG-2685: every highlight box command names its box highlightBoxId, the one that makes the box too; it writes the column id
 screen | PR-35 | start | Planned Date | one field edits the planned start and finish together under one word
@@ -44,13 +33,8 @@ screen | K-76 | isPercentCompleteVisible | Percent Complete Label | JDG-2725: th
 #
 # -- asked one by one on 2026-10-17 and kept (JDG-2720..2722) --
 screen | K-60 | themeHue | Theme Color | JDG-2720: the value is a hue angle 0-359, not a color code; the screen word changed, the identifier stays (JDG-922 #15, JDG-966)
-screen | K-69 | scrollDate | Left Edge Date | JDG-2721: a scroll position (where the view was), one family with scrollDateFraction (JDG-2681); the glossary key rule names it
-screen | K-70 | scrollTaskGroupId | Top Task Group | JDG-2722: a scroll position in the taskGroupId form of JDG-2246; topTaskGroupId is already HighlightBox's column
+screen | K-69 | leftEdgeDay | Left Edge Date | JDG-3807: the frozen beta key; Day is the schema shape of a day, Date the screen word
 screen | K-78 | isProgressMarkerVisible | Progress Status Mark | JDG-3742: the screen word is settled; the key becomes isProgressStatusMarkVisible in the GRS JSON beta, applied by CR-851
 screen | K-83 | isGroupGridLinesVisible | Task Group Grid Lines | JDG-3745: the screen word is settled; the key becomes isTaskGroupGridLinesVisible in the GRS JSON beta, applied by CR-851
-screen | PR-24 | fillTransparencyPercent | Fill Opacity (%) | JDG-3526: the screen word is settled; the key becomes fill.opacityPercent in the GRS JSON beta, applied by CR-851
-screen | PR-27 | fillTransparencyPercent | Fill Opacity (%) | JDG-3526: the screen word is settled; the key becomes fill.opacityPercent in the GRS JSON beta, applied by CR-851
-screen | PR-14 | fadeInDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; the key becomes grs.startSlopeCalendarDays in the GRS JSON beta, applied by CR-851
-screen | PR-14 | fadeOutDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; the key becomes grs.finishSlopeCalendarDays in the GRS JSON beta, applied by CR-851
-screen | PR-33 | editPermission | Allowed Editor Group | JDG-3838: the screen word is settled; the key becomes allowedEditorGroupName in the GRS JSON beta, applied by CR-851
-screen | PR-46 | textColor | Font Color | JDG-3838: the screen word is settled; the key becomes style.font.color in the GRS JSON beta, applied by CR-851
+screen | PR-14 | grs.startSlopeCalendarDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; one field edits both slopes, and the beta key counts calendar days (CR-851)
+screen | PR-14 | grs.finishSlopeCalendarDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; one field edits both slopes, and the beta key counts calendar days (CR-851)

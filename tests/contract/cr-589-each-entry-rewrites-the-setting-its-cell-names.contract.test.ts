@@ -12,6 +12,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken, type SpecRow } from './spec-table'
 
@@ -141,64 +142,57 @@ const ROW_ID = '11111111-1111-4111-8111-111111111111'
 // Why: with no pre-change plan IC-4 asks for the file instead (OP-15), so every document here holds one.
 const HELD_BASELINE = [{ uid: 1, name: 'One', start: '2026-03-25', finish: '2026-04-03', milestone: false }]
 
+const nestedOf = (flat: Readonly<Record<string, unknown>>, into: Record<string, unknown> = {}): Record<string, unknown> => {
+  const out = structuredClone(into)
+  for (const [dotted, value] of Object.entries(flat)) {
+    const path = dotted.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      if (typeof at[step] !== 'object' || at[step] === null) at[step] = {}
+      at = at[step] as Record<string, unknown>
+    }
+    at[path[path.length - 1] as string] = value
+  }
+  return out
+}
+
+const flatOf = (nested: Readonly<Record<string, unknown>>, prefix = ''): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(nested)) {
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) Object.assign(out, flatOf(value as Record<string, unknown>, `${prefix}${key}.`))
+    else out[`${prefix}${key}`] = value
+  }
+  return out
+}
+
 function documentWith(settings: Readonly<Record<string, unknown>>): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
       tasks: [
         {
           uid: 1,
-          parentTaskUid: null,
-          wbsOrder: 1,
+          siblingIndex: 0,
           name: 'One',
           start: '2026-04-01',
           finish: '2026-04-10',
           milestone: false,
-          deadline: null,
-          notes: null,
-          calendarUid: null,
-          actualStart: null,
-          stop: null,
-          actualFinish: null,
-          resume: null,
-          resumeValid: null,
           percentComplete: 0,
-          fadeInDays: null,
-          fadeOutDays: null,
-          dependencies: [],
-          carry: {},
-          carryElements: [],
+          grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: ROW_ID,
-          parentId: null,
-          name: 'Alpha',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto',
-          editPermission: null,
-          color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: 1, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
+      taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, showMode: 'automatic' }],
       baselineTasks: HELD_BASELINE,
     },
-    documentSettings: { ...template.documentSettings, ...settings },
+    documentSettings: nestedOf(settings, template.documentSettings),
     documentStamp: template.documentStamp,
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -278,7 +272,7 @@ function stage(settings: Readonly<Record<string, unknown>>): Stage {
 }
 
 const settingsOf = (loop: FrameLoop): Record<string, unknown> =>
-  loop.document().documentSettings as unknown as Record<string, unknown>
+  flatOf(loop.document().documentSettings as unknown as Record<string, unknown>)
 
 const without = (settings: Record<string, unknown>, key: string): Record<string, unknown> =>
   Object.fromEntries(Object.entries(settings).filter(([one]) => one !== key))

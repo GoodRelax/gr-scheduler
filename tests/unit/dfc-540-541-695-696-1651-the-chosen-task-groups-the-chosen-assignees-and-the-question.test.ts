@@ -99,9 +99,9 @@ describe('CD-5 / FR-099 (DFC-540 7) -- the roster counts what an assignment poin
 
   it('a Task that is not in the document is not listed, a Task without a name is listed as null', () => {
     const unnamed = taskGroupDocument([{ id: 'g1', parentId: null }, { id: 'g2', parentId: null }])
-    unnamed.schedule.tasks[1].name = null
-    unnamed.schedule.resources = [person(41, 'Anna'), person(42, 'Boris')]
-    unnamed.schedule.assignments = [seat(91, 1, 41), seat(92, 77, 41), seat(93, 2, 42)]
+    unnamed.scheduleData.tasks[1].name = null
+    unnamed.scheduleData.resources = [person(41, 'Anna'), person(42, 'Boris')]
+    unnamed.scheduleData.assignments = [seat(91, 1, 41), seat(92, 77, 41), seat(93, 2, 42)]
     const built = shell(unnamed)
     benches.push(built)
     take(built, 'Command Palette', 'IC-62')
@@ -158,15 +158,15 @@ describe('FR-085 (DFC-696) -- a task group that left the document is no longer c
     const built = benchOf()
     take(built, TASK_GROUP_PANEL, null, 'g1')
     expect(chosenTaskGroups(built), 'premise').toEqual(['g1'])
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-696', schemaVersion: TEMPLATE.schemaVersion } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-696', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
     const written = (command: unknown): any => api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] } as never)
-    expect(written({ kind: 'deleteTaskGroup', taskGroupId: 'g1', newTaskGroupId: 'g-replacement' }).ok, 'premise: the task group was deleted').toBe(true)
+    expect(written({ type: 'deleteTaskGroup', taskGroupId: 'g1' }).isAccepted, 'premise: the task group was deleted').toBe(true)
     built.send(keyOf('x'))
     expect(built.last().taskGroupPanel.titles.some((one) => one.taskGroupId === 'g1'), 'premise: the task group is gone').toBe(false)
     expect(chosenTaskGroups(built), 'FR-085 MUST: the task group left the choice with the document').toEqual([])
-    const again = written({ kind: 'createTaskGroup', id: 'g1', parentId: null, name: 'again', derivedFromTaskUid: null, order: 9 })
+    const again = written({ type: 'createTaskGroup', id: 'g1', name: 'again', siblingIndex: 9 })
     built.send(keyOf('x'))
-    expect(again.ok, JSON.stringify(again)).toBe(true)
+    expect(again.isAccepted, JSON.stringify(again)).toBe(true)
     expect(built.last().taskGroupPanel.titles.some((one) => one.taskGroupId === 'g1'), 'premise: a task group with that id is back').toBe(true)
     expect(chosenTaskGroups(built), 'a stale id would choose the new task group').toEqual([])
   })

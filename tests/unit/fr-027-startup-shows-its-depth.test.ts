@@ -5,9 +5,9 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { specTable } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { dayOf, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { dayOf, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
@@ -32,7 +32,6 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { displayRatioAt } from '../fixtures/display-scale'
 import { settingNumber } from '../fixtures/setting-number'
 
 const TEMPLATE_PATH = join(
@@ -51,7 +50,7 @@ const template = (): Document =>
 
 const TEMPLATE = template()
 const SETTINGS = TEMPLATE.documentSettings as DocumentSettings
-const SCHEDULE = TEMPLATE.schedule as Schedule
+const SCHEDULE = TEMPLATE.scheduleData as ScheduleData
 
 const GROUPS = (SCHEDULE as unknown as Loose)['taskGroups'] as readonly Loose[]
 const TASKS = (SCHEDULE as unknown as Loose)['tasks'] as readonly Loose[]
@@ -101,7 +100,7 @@ function depthByParent(
 }
 
 const taskGroupForestDepth = (): number =>
-  depthByParent(GROUPS, (row) => row['id'], (row) => row['parentId'])
+  depthByParent(GROUPS, (row) => row['id'], (row) => row['parentTaskGroupId'])
 
 const wbsDepth = (): number =>
   depthByParent(TASKS, (row) => row['uid'], (row) => row['parentTaskUid'])
@@ -163,10 +162,10 @@ const firstDayCovered = (): string => {
 // Why: not GROUPS[0]: the artifact's array order is no row of any table; LC-9's
 // tree order reaches the root with the lowest order first (AT-55).
 const headOfTaskGroupTree = (): unknown => {
-  const roots = GROUPS.filter((row) => row['parentId'] === null || row['parentId'] === undefined)
+  const roots = GROUPS.filter((row) => row['parentTaskGroupId'] === null || row['parentTaskGroupId'] === undefined)
   expect(roots.length, 'TP-4 makes the top level a forest, so it has at least one root').toBeGreaterThan(0)
   const first = roots.reduce((earliest, one) =>
-    (one['order'] as number) < (earliest['order'] as number) ? one : earliest,
+    (one['siblingIndex'] as number) < (earliest['siblingIndex'] as number) ? one : earliest,
   )
   return first['id']
 }
@@ -181,7 +180,7 @@ const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: f
 // Why: SK-18 of table T-036 prints its key upper case, and so does this press.
 const PRESS_F: KeyInput = { kind: 'key', key: 'F', modifiers: NO_MODS }
 
-// Why: the answer FR-055 owes is read off the CM-71 write, since no row says which
+// Why: the answer FR-055 owes is read off the fitScheduleToScreen write, since no row says which
 // component holds the loop that runs table T-068 up to twice.
 function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   const layout = layoutFromSchedule(SCHEDULE, settings, REGIONS)
@@ -209,10 +208,18 @@ function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   }
   const writes = (action.writes as readonly (readonly DocumentCommand[])[])
     .flat()
-    .filter((one) => one.kind === 'fitScheduleToScreen')
-  expect(writes, 'exactly one CM-71 per press (FR-031)').toHaveLength(1)
-  return writes[0] as unknown as Record<string, unknown>
+    .filter((one) => one.type === 'editDocumentSettings' && 'verticalZoom' in (one.set ?? {}))
+  expect(writes, 'exactly one CM-111 per press (FR-031)').toHaveLength(1)
+  return (writes[0] as unknown as { readonly set: Record<string, unknown> }).set
 }
+
+const withVerticalRatio = (settings: DocumentSettings, ratio: number): DocumentSettings => ({
+  ...settings,
+  verticalZoom: { ratio },
+})
+
+const fixedPlaceOf = (settings: DocumentSettings) =>
+  settings.scrollPosition?.type === 'fixed' ? settings.scrollPosition : undefined
 
 // Why: bisection, not S-87's expression: only where the rung stands matters, and
 // S-88 above one keeps the ladder monotone in zoomY.
@@ -220,11 +227,11 @@ function fitWrite(settings: DocumentSettings): Record<string, unknown> {
 function rungOf(depth: number, settings: DocumentSettings): number {
   let below = NOT_STORED_ZOOM_BOUNDS['S-97']
   let above = NOT_STORED_ZOOM_BOUNDS['S-98']
-  expect(groupDepthLimit(drawnSettingsOf({ ...settings, zoomY: above })), 'S-98 must admit the depth').toBeGreaterThanOrEqual(depth)
-  expect(groupDepthLimit(drawnSettingsOf({ ...settings, zoomY: below })), 'S-97 must not').toBeLessThan(depth)
+  expect(groupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, above))), 'S-98 must admit the depth').toBeGreaterThanOrEqual(depth)
+  expect(groupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, below))), 'S-97 must not').toBeLessThan(depth)
   for (let step = 0; step < 60; step++) {
     const middle = (below + above) / 2
-    if (groupDepthLimit(drawnSettingsOf({ ...settings, zoomY: middle })) >= depth) above = middle
+    if (groupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, middle))) >= depth) above = middle
     else below = middle
   }
   return above
@@ -246,30 +253,30 @@ describe('TP-8 of table T-226 -- the shipped template on both axes', () => {
   it('really does hang most Tasks off a parent task, so the second axis is not one level wearing five', () => {
     // Why: five Tasks in one chain and 995 roots would pass the case above; TP-8 means
     // the document is built on the axis.
-    const parented = TASKS.filter((task) => task['parentTaskUid'] !== null).length
+    const parented = TASKS.filter((task) => task['parentTaskUid'] !== undefined).length
     expect(parented).toBeGreaterThan(TASKS.length - parented)
   })
 
   it('ships nothing collapsed and nothing hidden, so what is undrawn is FR-018 doing it', () => {
     // Why: HR-1a takes a collapsed task group's children out and HR-6 a hidden branch,
     // so either would remove task groups the level of detail never touched.
-    expect(GROUPS.filter((row) => row['treeState'] === 'collapsed')).toHaveLength(0)
-    expect(GROUPS.filter((row) => row['treeState'] === 'hidden')).toHaveLength(0)
+    expect(GROUPS.filter((row) => row['showMode'] === 'hiddenUntilZoomIn')).toHaveLength(0)
+    expect(GROUPS.filter((row) => row['showMode'] === 'hidden')).toHaveLength(0)
   })
 })
 
 // Spec: OP-10, S-77, S-78
 describe('OP-10 (MUST NOT) -- the template carries no place of its own', () => {
   it('ships no day, because OP-10 forbids giving it one', () => {
-    expect(SETTINGS.scrollDate).toBeNull()
+    expect(fixedPlaceOf(SETTINGS)?.leftEdgeDay).toBeUndefined()
   })
 
   it('ships no row id either, for the same MUST NOT', () => {
-    expect(SETTINGS.scrollTaskGroupId).toBeNull()
+    expect(fixedPlaceOf(SETTINGS)?.topEdgeTaskGroupId).toBeUndefined()
   })
 
   it('so both halves of OP-10 condition are met, and only the BT-4 exclusion keeps the fit off', () => {
-    expect(SETTINGS.scrollDate === null || SETTINGS.scrollTaskGroupId === null).toBe(true)
+    expect(fixedPlaceOf(SETTINGS)?.leftEdgeDay === undefined || fixedPlaceOf(SETTINGS)?.topEdgeTaskGroupId === undefined).toBe(true)
   })
 })
 
@@ -305,7 +312,7 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
     // Why: measured on the task groups a person sees, so a tree order that holds only
     // far down the document fails.
     const seen = taskGroupsInFirstScreenful(bootFrame.values.layout)
-    const parentOf = new Map(GROUPS.map((row) => [row['id'], row['parentId']]))
+    const parentOf = new Map(GROUPS.map((row) => [row['id'], row['parentTaskGroupId']]))
     const pairs = seen.filter(
       (taskGroup, index) => index > 0 && parentOf.get(taskGroup.taskGroupId) === seen[index - 1]?.taskGroupId,
     )
@@ -331,18 +338,18 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
     expect(
       bootFrame.values.layout.pxPerDay,
       'FR-039 の 表 T-252 の DS-4: S-1 x S-75 に、その文書の表示の倍率の描く比を掛けた幅',
-    ).toBe(SETTINGS_CONSTANTS.pxPerDayAt1x * SETTINGS.zoomX * displayRatioAt(SETTINGS.displayScale))
+    ).toBe((SETTINGS.dayWidthPx ?? Number.NaN) * (SETTINGS.displayScaleRatio ?? Number.NaN))
   })
 
   // Spec: HF-8, OP-10
   it('HF-8 (MUST NOT): boot discards nothing -- the shipped settings still say what they said', () => {
     const held = bootFrame.held.documentSettings as DocumentSettings
-    expect(held.scrollDate).toBe(SETTINGS.scrollDate)
-    expect(held.scrollTaskGroupId).toBe(SETTINGS.scrollTaskGroupId)
-    expect(held.zoomX).toBe(SETTINGS.zoomX)
-    expect(held.zoomY).toBe(SETTINGS.zoomY)
+    expect(fixedPlaceOf(held)?.leftEdgeDay).toBe(fixedPlaceOf(SETTINGS)?.leftEdgeDay)
+    expect(fixedPlaceOf(held)?.topEdgeTaskGroupId).toBe(fixedPlaceOf(SETTINGS)?.topEdgeTaskGroupId)
+    expect(held.dayWidthPx).toBe(SETTINGS.dayWidthPx)
+    expect(held.verticalZoom?.ratio).toBe(SETTINGS.verticalZoom?.ratio)
     expect(
-      (bootFrame.held.schedule as unknown as Loose)['taskGroups'] as readonly Loose[],
+      (bootFrame.held.scheduleData as unknown as Loose)['taskGroups'] as readonly Loose[],
     ).toEqual(GROUPS)
   })
 })
@@ -351,7 +358,7 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
 describe('FR-055 -- one press still answers the first level on this document', () => {
   it('has no second level to take: its drawing overruns the Task Group Lanes at its own rung', () => {
     const rung = rungOf(2, SETTINGS)
-    const drawn = layoutFromSchedule(SCHEDULE, { ...SETTINGS, zoomY: rung }, REGIONS)
+    const drawn = layoutFromSchedule(SCHEDULE, withVerticalRatio(SETTINGS, rung), REGIONS)
 
     expect(deepestDrawn(drawn), 'the rung really does open the second level').toBe(2)
     expect(drawn.contentHeight).toBeGreaterThan(REGIONS.taskGroupArea.height)
@@ -363,7 +370,7 @@ describe('FR-055 -- one press still answers the first level on this document', (
     const write = fitWrite(SETTINGS)
     const drawn = layoutFromSchedule(
       SCHEDULE,
-      { ...SETTINGS, zoomY: write['zoomY'] as number },
+      { ...SETTINGS, verticalZoom: write['verticalZoom'] as NonNullable<DocumentSettings['verticalZoom']> },
       REGIONS,
     )
 
@@ -378,7 +385,7 @@ describe('FR-055 -- one press still answers the first level on this document', (
     const write = fitWrite(SETTINGS)
     const afterFit = layoutFromSchedule(
       SCHEDULE,
-      { ...SETTINGS, zoomY: write['zoomY'] as number },
+      { ...SETTINGS, verticalZoom: write['verticalZoom'] as NonNullable<DocumentSettings['verticalZoom']> },
       REGIONS,
     )
     expect(deepestDrawn(afterFit)).toBeLessThan(deepestDrawn(bootFrame.values.layout))

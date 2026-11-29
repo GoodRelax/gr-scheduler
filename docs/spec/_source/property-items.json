@@ -103,7 +103,7 @@
    "oneInput": true,
    "shownFor": "milestone",
    "note": {
-    "ja": "マイルストーンの**予定**の日。1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-11`） —— MSPDI のマイルストーンは開始と終了が同じ日である。空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ"
+    "ja": "マイルストーンの**予定**の日。1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`） —— MSPDI のマイルストーンは開始と終了が同じ日である。空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ"
    },
    "mspdi": {
     "ja": "`Task/Start` `Task/Finish`（同じ日）"
@@ -243,7 +243,7 @@
   {
    "id": "PR-17",
    "columns": [
-    "milestoneGlyph"
+    "grs.style.milestoneShape"
    ],
    "inputKinds": [
     "選択"
@@ -259,8 +259,8 @@
   {
    "id": "PR-14",
    "columns": [
-    "fadeInDays",
-    "fadeOutDays"
+    "grs.startSlopeCalendarDays",
+    "grs.finishSlopeCalendarDays"
    ],
    "inputKinds": [
     "数値",
@@ -343,7 +343,7 @@
   {
    "id": "PR-40",
    "columns": [
-    "strokeWidthPx"
+    "grs.style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -359,7 +359,7 @@
   {
    "id": "PR-39",
    "columns": [
-    "strokeColor"
+    "grs.style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -375,7 +375,7 @@
   {
    "id": "PR-12",
    "columns": [
-    "fillColor"
+    "grs.style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -423,14 +423,14 @@
   {
    "id": "PR-33",
    "columns": [
-    "editPermission"
+    "allowedEditorGroupName"
    ],
    "inputKinds": [
     "文字"
    ],
    "appliesTo": "TaskGroup",
    "note": {
-    "ja": "タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。空の欄は `null` ＝ 誰でも編集できる。⭐ **人だけが入れ・消せる項目である** —— `editPermission` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。規則は `FR-111` の 表 T-275 の `GP-1` が持つ"
+    "ja": "タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。空の欄は `null` ＝ 誰でも編集できる。⭐ **人だけが入れ・消せる項目である** —— `allowedEditorGroupName` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。規則は `FR-111` の 表 T-275 の `GP-1` が持つ"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -439,7 +439,7 @@
   {
    "id": "PR-19",
    "columns": [
-    "color"
+    "style.color"
    ],
    "inputKinds": [
     "色"
@@ -471,7 +471,7 @@
   {
    "id": "PR-50",
    "columns": [
-    "fontSizePx"
+    "style.font.sizePx"
    ],
    "inputKinds": [
     "数値"
@@ -503,7 +503,7 @@
   {
    "id": "PR-26",
    "columns": [
-    "strokeWidthPx"
+    "style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -519,7 +519,7 @@
   {
    "id": "PR-28",
    "columns": [
-    "strokeColor"
+    "style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -535,7 +535,7 @@
   {
    "id": "PR-45",
    "columns": [
-    "fillColor"
+    "style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -551,14 +551,14 @@
   {
    "id": "PR-27",
    "columns": [
-    "fillTransparencyPercent"
+    "style.fill.opacityPercent"
    ],
    "inputKinds": [
     "数値"
    ],
    "appliesTo": "CommentBox",
    "note": {
-    "ja": "本文の箱の塗りの透過率。0 は不透明、100 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-375`"
+    "ja": "本文の箱の塗りの不透明度。100 は不透明、0 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-375`"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -567,7 +567,7 @@
   {
    "id": "PR-46",
    "columns": [
-    "textColor"
+    "style.font.color"
    ],
    "inputKinds": [
     "色"
@@ -599,7 +599,7 @@
   {
    "id": "PR-23",
    "columns": [
-    "strokeWidthPx"
+    "style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -615,14 +615,14 @@
   {
    "id": "PR-22",
    "columns": [
-    "strokeColor"
+    "style.stroke.color"
    ],
    "inputKinds": [
     "色"
    ],
    "appliesTo": "HighlightBox",
    "note": {
-    "ja": "ハイライトボックスの枠の色（`CM-55`）。`null` ＝ 注記の色 `S-312`（テーマ色に従わない —— 色の欄の語は既定の色）。透明（線なし）も取るが、塗りと同時には取らない（`FR-019`、表 T-017b の `CV-9`）"
+    "ja": "ハイライトボックスの枠の色（`CM-110`）。`null` ＝ 注記の色 `S-312`（テーマ色に従わない —— 色の欄の語は既定の色）。透明（線なし）も取るが、塗りと同時には取らない（`FR-019`、表 T-017b の `CV-9`）"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -631,7 +631,7 @@
   {
    "id": "PR-25",
    "columns": [
-    "fillColor"
+    "style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -647,14 +647,14 @@
   {
    "id": "PR-24",
    "columns": [
-    "fillTransparencyPercent"
+    "style.fill.opacityPercent"
    ],
    "inputKinds": [
     "数値"
    ],
    "appliesTo": "HighlightBox",
    "note": {
-    "ja": "塗りの透過率。0 は不透明、100 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371`"
+    "ja": "塗りの不透明度。100 は不透明、0 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371`"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -663,13 +663,13 @@
   {
    "id": "PR-41",
    "columns": [
-    "linkType"
+    "type"
    ],
    "inputKinds": [
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "note": {
     "ja": "**読み取り専用。** 依存の種別（`_assets/fig-erd-detail.md` の `AT-46`）。`FR-009` の 表 T-018 の `名` の欄の略号で示し、保存した数を出さない。種別を変える命令は無い（表 T-108 の `CM-36` 〜 `CM-38`）"
    },
@@ -685,7 +685,7 @@
    "inputKinds": [
     "数値"
    ],
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "note": {
     "ja": "ラグ（`_assets/fig-erd-detail.md` の `AT-47`）。見せて打たせる単位は `_assets/tbl-settings.md` の 表 T-213 の `S-118` であり、保存した 0.1 分との換算と、稼働日でない形式の見せ方は `FR-009` が持つ。依存線の行のうち編集できるのは本行だけである（`FR-009`、表 T-108 の `CM-38`）"
    },
@@ -702,7 +702,7 @@
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "note": {
     "ja": "**読み取り専用。** 先行タスク（`_assets/fig-erd-detail.md` の `AT-45`）。`FR-038` の辞書の形（名と `uid`）で示す"
    },
@@ -719,7 +719,7 @@
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "note": {
     "ja": "**読み取り専用。** 文書の列ではない —— 依存を入れ子で持つ後続タスク（`_assets/fig-erd-detail.md` の `ET-3`）。`FR-038` の辞書の形（名と `uid`）で示す"
    },

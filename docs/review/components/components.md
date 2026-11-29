@@ -105,6 +105,7 @@
 | dependency | AgentApiEndpoint | DocumentCodec | exchange formats | gets JSON, MSPDI and the single .html |  |
 | dependency | AgentApiEndpoint | SvgRenderer | picture arguments | names what the frame hands over, through PI-19's own signature (AG-4) |  |
 | dependency | AgentApiEndpoint | ImageExporter | image out | gets the raster image, handing over the document's theme color with the request |  |
+| dependency | AgentApiEndpoint | ScheduleGeometry | drawn tip lanes | reads where the comment box tips are drawn, to hand them with an applied change |  |
 | dependency | AgentApiEndpoint | ScheduleLayout | where a task sits | asks where a task sits, to focus it |  |
 | dependency | AgentApiEndpoint | Schedule | search rows | asks the schedule for the rows a search word finds, for readSearchRows (AM-25) |  |
 | dependency | AgentApiEndpoint | ScreenRenderer | search table filter + columns | applies the Search Window task table's own column filters and sort and reads its column words, so readSearchRows returns the rows the person sees (AM-25); the column words live only in ScreenRenderer's display words (JF-1) |  |
@@ -136,6 +137,7 @@
 | dependency | SingleHtmlShell | ScreenRegions | regions once per frame | computes the frame's screen rectangles once, before the layout (ADR-001) |  |
 | dependency | SingleHtmlShell | ItemHitArea | item under pointer | asks which item is under the pointer for its shape (IN-2), and where a dependency line being drawn starts (FR-009) |  |
 | dependency | ScreenRegions | DocumentSettings | panel widths | reads the saved task group panel width (S-79); the property panel width is a screen value handed in by the caller (S-171) |  |
+| dependency | ScreenRegions | Schedule | zone keys | names each additional time zone of the ruler by the schedule's own zone key |  |
 | dependency | InputCommandTranslator | ScreenRegions | region under pointer | asks which region the pointer is in |  |
 | dependency | InputCommandTranslator | ScreenState | Esc rung + remembered actual | reads the Esc rung and the remembered-actual type the screen values carry |  |
 | dependency | InputCommandTranslator | ScreenRenderer | entry under pointer | asks which UI part and which entry a point on the screen is on (IF-9), and the size a depth-1 task group name is written at (FR-016) |  |
@@ -172,6 +174,7 @@
 | dependency | ItemHitArea | ScheduleLayout | laid-out task groups | reads which task groups the layout left out |  |
 | dependency | ItemHitArea | ScreenRegions | rectangle type | reads the rectangle type a hit is tested inside |  |
 | dependency | ItemHitArea | Selection | selection type | narrows the selection to what is drawn |  |
+| dependency | NotifyChangeWatchers | DocumentStamp | stamp and editor | reads the stamp a change notice carries and who made the edit |  |
 | dependency | NotifyChangeWatchers | Document | document type | reads the document root type a change notice carries |  |
 | dependency | RedoEdit | Document | document type | reads the document root type a step forward returns |  |
 | dependency | RedoEdit | UndoEdit | one step | reads the step and held-document types stepping back defines |  |
@@ -241,6 +244,7 @@
 | dependency | OperateThroughAgentApi | ApplyDocumentChange | calls | OperateThroughAgentApi calls what ApplyDocumentChange publishes |  |
 | dependency | PlaceTask | Schedule | calls | PlaceTask calls what Schedule publishes |  |
 | dependency | PlaceTask | ScheduleLayout | calls | PlaceTask calls what ScheduleLayout publishes |  |
+| dependency | RecordActuals | DocumentSettings | time of day shown | asks whether the time of day is shown, to compare whole days or instants |  |
 | dependency | RecordActuals | Document | calls | RecordActuals calls what Document publishes |  |
 | dependency | RecordActuals | Schedule | calls | RecordActuals calls what Schedule publishes |  |
 | dependency | RunDelayDiagnostics | Document | calls | RunDelayDiagnostics calls what Document publishes |  |

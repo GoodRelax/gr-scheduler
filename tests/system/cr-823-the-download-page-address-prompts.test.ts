@@ -19,7 +19,7 @@ const DESIGN_RESTART =
 const DESIGN_NOT_A_STEP = '起動し直すことは手順の 1 段にしない'
 const DESIGN_ASK_TABS =
   'AI に開く所を尋ねる段は、デスクトップのアプリの Chat タブと Code タブのどちらでもよいと書き、開く所はタブごとに別であり、AI と作業するタブで尋ねた所を開くと書く'
-const DESIGN_ASK_NAMES = '尋ねる文は、呼ぶ道具の名（`agentApiVersion`、`tbl-agent-api-members.md` の 表 T-107）と、答えの欄の名（`pageUrl`、5 節）を言う'
+const DESIGN_ASK_NAMES = '尋ねる文は、呼ぶ道具の名（`agentApiVersionUtc`、`tbl-agent-api-members.md` の 表 T-107）と、答えの欄の名（`pageUrl`、5 節）を言う'
 const DESIGN_COPY = 'AI へ送る文には、押すと文を丸ごと写すボタンを添える。'
 const DESIGN_TROUBLE = 'うまくいかないときの手当て。'
 const DESIGN_TROUBLE_FIRST = '先頭に、AI が所を答えないときに AI へ送る頼み文を置き、写すボタンを添える。'
@@ -29,7 +29,7 @@ const DESIGN_REASON = '理由の区分は `pageNotConnected` とし、開く URL
 const DESIGN_LISTEN = '待ち受けるのは `127.0.0.1` だけであり'
 const DESIGN_SWITCH = '右上に `English` と `日本語` の 2 つ並びのボタンを置いて、選んでいる方を塗りつぶす。'
 const DESIGN_SCREEN_WORDS = '頁は 1 つの AI のアプリを名指し、その作り手のいまの画面の語（拡張機能をインストールする設定の道筋）で手順を書く。'
-const MEMBERS_VERSION = '| AM-1 | 版 | `agentApiVersion` |'
+const MEMBERS_VERSION = '| AM-1 | 版 | `agentApiVersionUtc` |'
 
 const backticked = (clause: string): string[] => [...clause.matchAll(/`([^`]+)`/g)].map((found) => found[1] ?? '')
 const [AGENT_API_VERSION = '', , PAGE_URL_FIELD = ''] = backticked(DESIGN_ASK_NAMES)

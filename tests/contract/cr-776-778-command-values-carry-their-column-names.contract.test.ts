@@ -20,9 +20,13 @@ const MACHINES = readStateMachineView()
 
 // Spec: T-058
 const AT_NAMES = new Map<string, string>()
-for (const entity of ERD.entities) {
-  for (const column of entity.columns ?? []) AT_NAMES.set(`AT-${column.seat}`, column.name)
+const collectColumns = (columns: readonly any[]): void => {
+  for (const column of columns) {
+    AT_NAMES.set(`AT-${column.seat}`, column.name)
+    collectColumns(column.columns ?? [])
+  }
 }
+for (const entity of ERD.entities) collectColumns(entity.columns ?? [])
 
 // Spec: T-202
 const S_NAMES = new Map<string, string>()
@@ -38,15 +42,6 @@ const NOT_RENAMED = new Set([
   'CM-46.commentBoxId',
   'CM-52.highlightBoxId',
   'CM-39.workingDayTypes',
-  'CM-51.dx',
-  'CM-51.dy',
-  'AnnotationAnchor.date',
-  'AnnotationAnchor.taskGroupId',
-  'AnnotationAnchor.bandFraction',
-  'AnnotationAnchor.taskUid',
-  'AnnotationAnchor.taskFigure',
-  'AnnotationAnchor.highlightBoxId',
-  'AnnotationAnchor.snapPoint',
 ])
 
 interface CommandValue {
@@ -72,7 +67,7 @@ describe('CR-776 -- the manuscript: a value that writes one column carries that 
   const oneColumn = values.filter((v) => typeof v.column === 'string')
 
   it('the manuscripts are read: every single-column value points at a row the sources hold', () => {
-    expect(oneColumn.length).toBeGreaterThan(100)
+    expect(oneColumn.length).toBeGreaterThanOrEqual(40)
     for (const value of oneColumn) {
       expect(columnNameOf(value.column as string), `${value.where}.${value.name} points at ${String(value.column)}`).toBeDefined()
     }
@@ -103,31 +98,36 @@ describe('CR-776 -- the manuscript: a value that writes one column carries that 
 
   it('CR-776 section 2: the 19 renamed values carry their new names and point at the named column', () => {
     const renamed: [string, string, string, string][] = [
-      ['CM-3', 'date', 'statusDate', 'AT-13'],
-      ['CM-5', 'hue', 'themeHue', 'AT-19'],
-      ['CM-16', 'days', 'fadeInDays', 'AT-40'],
-      ['CM-17', 'days', 'fadeOutDays', 'AT-41'],
-      ['CM-18', 'parentUid', 'parentTaskUid', 'AT-25'],
-      ['CM-21', 'glyph', 'milestoneGlyph', 'AT-101'],
+      ['CM-104', 'date', 'statusDate', 'AT-13'],
+      ['CM-111', 'hue', 'themeHue', 'S-73'],
+      ['CM-105', 'days', 'startSlopeCalendarDays', 'AT-40'],
+      ['CM-105', 'days', 'finishSlopeCalendarDays', 'AT-41'],
+      ['CM-105', 'parentUid', 'parentTaskUid', 'AT-25'],
+      ['CM-106', 'glyph', 'milestoneShape', 'AT-101'],
       ['CM-26', 'label', 'name', 'AT-53'],
-      ['CM-29', 'label', 'name', 'AT-53'],
-      ['CM-32', 'minHeight', 'minHeightPx', 'AT-59'],
-      ['CM-56', 'direction', 'stackDirection', 'S-58'],
-      ['CM-62', 'scale', 'fontSizeStep', 'S-70'],
-      ['CM-64', 'monochrome', 'isThemeMonochrome', 'S-74'],
-      ['CM-74', 'scale', 'displayScale', 'S-234'],
-      ['CM-87', 'workingDays', 'parentTaskProgressToleranceDays', 'AT-156'],
+      ['CM-107', 'label', 'name', 'AT-53'],
+      ['CM-107', 'minHeight', 'minHeightPx', 'AT-59'],
+      ['CM-111', 'direction', 'taskPlacementDirection', 'S-58'],
+      ['CM-111', 'scale', 'fontSizePreset', 'S-70'],
+      ['CM-111', 'monochrome', 'isThemeMonochrome', 'S-74'],
+      ['CM-111', 'scale', 'displayScaleRatio', 'S-234'],
+      ['CM-111', 'workingDays', 'parentTaskProgressToleranceWorkingDays', 'S-487'],
       ['CM-94', 'timeZone', 'scheduleDataTimeZone', 'AT-157'],
-      ['CM-95', 'timeZone', 'viewTimeZone', 'S-574'],
-      ['CM-96', 'timeZones', 'displayTimeZones', 'S-575'],
-      ['HighlightRange', 'startDate', 'start', 'AT-117'],
-      ['HighlightRange', 'endDate', 'finish', 'AT-118'],
+      ['CM-111', 'timeZone', 'viewTimeZone', 'S-574'],
+      ['CM-111', 'timeZones', 'additionalTimeZones', 'S-575'],
+      ['CM-52', 'startDate', 'firstDay', 'AT-117'],
+      ['CM-52', 'endDate', 'lastDay', 'AT-118'],
     ]
+    const setKeysOf = (where: string): readonly string[] =>
+      ((COMMANDS.rows.find((row: any) => row.id === where)?.edit?.set ?? []) as readonly string[]).map((pointer) => pointer.split('/').pop() as string)
     for (const [where, oldName, newName, column] of renamed) {
-      const names = values.filter((v) => v.where === where).map((v) => v.name)
+      const names = [...values.filter((v) => v.where === where).map((v) => v.name), ...setKeysOf(where)]
       expect(names, `${where} carries ${newName}`).toContain(newName)
       expect(names, `${where} no longer carries ${oldName}`).not.toContain(oldName)
-      expect(values.find((v) => v.where === where && v.name === newName)?.column, `${where}.${newName}`).toBe(column)
+      const value = values.find((v) => v.where === where && v.name === newName)
+      // Why: an edit command's set key is the column name itself, so its column is checked by the name it writes.
+      if (value === undefined) expect(columnNameOf(column), `${where}.${newName}`).toBe(newName)
+      else expect(value.column, `${where}.${newName}`).toBe(column)
     }
   })
 })
@@ -142,15 +142,15 @@ function stage(): { api: AgentApi; bench: ShellBench } {
     { id: 'g1', parentId: null },
     { id: 'g2', parentId: null },
   ])
-  const tasks = document.schedule.tasks as Record<string, unknown>[]
-  document.schedule.tasks = [tasks[0], taskOf(2)]
+  const tasks = document.scheduleData.tasks as Record<string, unknown>[]
+  document.scheduleData.tasks = [tasks[0], taskOf(2, { grs: { taskGroupId: 'g2' } })]
   const bench = shell(document)
   benches.push(bench)
   const api = installAgentApi({
     ...bench.loop.agentApiSeams(),
     writerName: 'cr-776 tester',
     $schema: TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
+    schemaVersion: TEMPLATE.schemaVersionUtc,
   } as never)
   return { api, bench }
 }
@@ -159,33 +159,37 @@ const write = (api: AgentApi, commands: readonly unknown[]) =>
   api.applyCommands({ expectedStamp: api.readStamp(), commands: commands as never })
 
 const documentOf = (bench: ShellBench): any => bench.loop.document()
-const groupName = (bench: ShellBench): unknown => documentOf(bench).schedule.taskGroups.find((g: any) => g.id === 'g1').name
-const fadeIn = (bench: ShellBench): unknown => documentOf(bench).schedule.tasks.find((t: any) => t.uid === 1).fadeInDays
+const groupName = (bench: ShellBench): unknown => documentOf(bench).scheduleData.taskGroups.find((g: any) => g.id === 'g1').name
+const fadeIn = (bench: ShellBench): unknown => documentOf(bench).scheduleData.tasks.find((t: any) => t.uid === 1).grs.startSlopeCalendarDays
 
 interface Sample {
   readonly title: string
-  readonly kind: string
+  readonly type: string
   readonly target: Record<string, unknown>
   readonly newName: string
   readonly oldName: string
   readonly value: unknown
   readonly read: (bench: ShellBench) => unknown
+  readonly setOf?: (name: string, value: unknown) => Record<string, unknown>
 }
 
+const setWith = (sample: Sample, name: string): Record<string, unknown> =>
+  (sample.setOf ?? ((key: string, value: unknown) => ({ [key]: value })))(name, sample.value)
+
 const SAMPLES: Sample[] = [
-  { title: 'setTaskGroupName (name, was label) -> AT-53', kind: 'setTaskGroupName', target: { taskGroupId: 'g1' }, newName: 'name', oldName: 'label', value: 'Renamed group', read: groupName },
-  { title: 'setStatusDate (statusDate, was date) -> AT-13', kind: 'setStatusDate', target: {}, newName: 'statusDate', oldName: 'date', value: '2026-04-08T00:00:00', read: (b) => documentOf(b).schedule.project.statusDate },
-  { title: 'setThemeHue (themeHue, was hue) -> AT-19', kind: 'setThemeHue', target: {}, newName: 'themeHue', oldName: 'hue', value: 123, read: (b) => documentOf(b).schedule.project.themeHue },
-  { title: 'setTaskFadeInDays (fadeInDays, was days) -> AT-40', kind: 'setTaskFadeInDays', target: { taskUid: 1 }, newName: 'fadeInDays', oldName: 'days', value: 2, read: fadeIn },
-  { title: 'setDisplayScale (displayScale, was scale) -> S-234', kind: 'setDisplayScale', target: {}, newName: 'displayScale', oldName: 'scale', value: 125, read: (b) => documentOf(b).documentSettings.displayScale },
+  { title: 'editTaskGroup set.name (was setTaskGroupName label) -> AT-53', type: 'editTaskGroup', target: { taskGroupId: 'g1' }, newName: 'name', oldName: 'label', value: 'Renamed group', read: groupName },
+  { title: 'editProject set.statusDate (was setStatusDate date) -> AT-13', type: 'editProject', target: {}, newName: 'statusDate', oldName: 'date', value: '2026-04-08T00:00:00', read: (b) => documentOf(b).scheduleData.project.statusDate },
+  { title: 'editDocumentSettings set.themeHue (was setThemeHue hue) -> S-73', type: 'editDocumentSettings', target: {}, newName: 'themeHue', oldName: 'hue', value: 'green', read: (b) => documentOf(b).documentSettings.themeHue },
+  { title: 'editTask set.grs.startSlopeCalendarDays (was setTaskFadeInDays days) -> AT-40', type: 'editTask', target: { taskUid: 1 }, newName: 'startSlopeCalendarDays', oldName: 'days', value: 2, read: fadeIn, setOf: (key, value) => ({ grs: { [key]: value } }) },
+  { title: 'editDocumentSettings set.displayScaleRatio (was setDisplayScale scale) -> S-234', type: 'editDocumentSettings', target: {}, newName: 'displayScaleRatio', oldName: 'scale', value: 1.25, read: (b) => documentOf(b).documentSettings.displayScaleRatio },
 ]
 
 describe('CR-776 -- applyCommands (AM-7): the new name is accepted and lands, the old name is refused', () => {
   it.each(SAMPLES)('$title: the new name is accepted and the column holds the value', (sample) => {
     const { api, bench } = stage()
     expect(sample.read(bench), 'the sample value differs from the starting one').not.toEqual(sample.value)
-    const outcome = write(api, [{ kind: sample.kind, ...sample.target, [sample.newName]: sample.value }])
-    expect(outcome.ok).toBe(true)
+    const outcome = write(api, [{ type: sample.type, ...sample.target, set: setWith(sample, sample.newName) }])
+    expect(outcome.isAccepted).toBe(true)
     expect(sample.read(bench)).toEqual(sample.value)
   })
 
@@ -193,9 +197,9 @@ describe('CR-776 -- applyCommands (AM-7): the new name is accepted and lands, th
     const { api, bench } = stage()
     const documentBefore = JSON.stringify(documentOf(bench))
     const stampBefore = JSON.stringify(api.readStamp())
-    const outcome = write(api, [{ kind: sample.kind, ...sample.target, [sample.oldName]: sample.value }])
-    expect(outcome.ok).toBe(false)
-    if (outcome.ok) return
+    const outcome = write(api, [{ type: sample.type, ...sample.target, set: setWith(sample, sample.oldName) }])
+    expect(outcome.isAccepted).toBe(false)
+    if (outcome.isAccepted) return
     expect(outcome.refusal.reason).toBe('malformedRequest')
     expect(JSON.stringify(documentOf(bench))).toBe(documentBefore)
     expect(JSON.stringify(api.readStamp())).toBe(stampBefore)
@@ -204,9 +208,9 @@ describe('CR-776 -- applyCommands (AM-7): the new name is accepted and lands, th
   it('both names at once are refused too (the old name is a value the command does not carry)', () => {
     const { api, bench } = stage()
     const documentBefore = JSON.stringify(documentOf(bench))
-    const outcome = write(api, [{ kind: 'setTaskGroupName', taskGroupId: 'g1', name: 'New', label: 'Old' }])
-    expect(outcome.ok).toBe(false)
-    if (outcome.ok) return
+    const outcome = write(api, [{ type: 'editTaskGroup', taskGroupId: 'g1', set: { name: 'New', label: 'Old' } }])
+    expect(outcome.isAccepted).toBe(false)
+    if (outcome.isAccepted) return
     expect(outcome.refusal.reason).toBe('malformedRequest')
     expect(JSON.stringify(documentOf(bench))).toBe(documentBefore)
   })

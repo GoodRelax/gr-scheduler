@@ -38,7 +38,7 @@ test('SCN-39 SCN-53 SCN-55 SCN-56 UC-014 merge several schedules into one (FR-02
   await enableAgentApi(page)
   await openByDrop(page, ERP, readSample(ERP))
   await press(page, 'IC-7')
-  const originalName = (await readDocument(page)).schedule.tasks.find((t) => t.uid === EDITED_UID)!.name
+  const originalName = (await readDocument(page)).scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.name
   const plan = (await figureBox(page, 'task-' + EDITED_UID + '-plan'))!
   await page.mouse.dblclick(plan.x + Math.min(plan.w / 2, 20), plan.y + plan.h / 2)
   await settle(page)
@@ -47,7 +47,7 @@ test('SCN-39 SCN-53 SCN-55 SCN-56 UC-014 merge several schedules into one (FR-02
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
   await settle(page)
-  const taskCount = (await readDocument(page)).schedule.tasks.length
+  const taskCount = (await readDocument(page)).scheduleData.tasks.length
 
   await test.step('SCN-53 UC-014.OK: the author opens a file and picks merge, not replace (OP-3, IC-72)', async () => {
     await mergeByDrop(page)
@@ -67,28 +67,27 @@ test('SCN-39 SCN-53 SCN-55 SCN-56 UC-014 merge several schedules into one (FR-02
 
   await test.step('SCN-53 UC-014.OK: the origin is recorded, the file is added in, and what happened is told (FR-056, T-032)', async () => {
     const doc = await readDocument(page)
-    expect(doc.schedule.tasks.length).toBe(taskCount)
-    expect(doc.schedule.tasks.find((t) => t.uid === EDITED_UID)!.name).toBe(originalName)
-    const origins = doc.schedule['taskOrigins'] as Array<Record<string, unknown>>
-    expect(origins.find((o) => o['taskUid'] === EDITED_UID)?.['sourceUid']).toBe(EDITED_UID)
+    expect(doc.scheduleData.tasks.length).toBe(taskCount)
+    expect(doc.scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.name).toBe(originalName)
+    expect(doc.scheduleData.tasks.find((t) => t.uid === EDITED_UID)?.grs.importOrigin?.sourceTaskUid).toBe(EDITED_UID)
     await expect.soft(page.locator('[data-role="Import Report"]')).not.toHaveText('')
   })
 
   await test.step('SCN-56 UC-014.OK: stopping the import leaves the document exactly as before (IC-97, MM-4)', async () => {
     await page.keyboard.press('Escape')
-    const before = JSON.stringify((await readDocument(page)).schedule)
+    const before = JSON.stringify((await readDocument(page)).scheduleData)
     await mergeByDrop(page)
     await answerReview(page, 'IC-97')
-    expect(JSON.stringify((await readDocument(page)).schedule)).toBe(before)
+    expect(JSON.stringify((await readDocument(page)).scheduleData)).toBe(before)
   })
 
   await test.step('SCN-55 UC-014.OK: tasks kept apart last time are not copied again when they arrive again (IC-96, MM-2)', async () => {
     await mergeByDrop(page)
     await answerReview(page, 'IC-96')
-    const apart = (await readDocument(page)).schedule.tasks.length
+    const apart = (await readDocument(page)).scheduleData.tasks.length
     expect(apart).toBeGreaterThan(taskCount)
     await mergeByDrop(page)
     if (await page.locator(REVIEW).count()) await answerReview(page, 'IC-95')
-    expect((await readDocument(page)).schedule.tasks.length).toBe(apart)
+    expect((await readDocument(page)).scheduleData.tasks.length).toBe(apart)
   })
 })
