@@ -11,7 +11,7 @@
   "vite.config.ts",
   "package-lock.json"
  ],
-  "grsRelayBuiltAt": "2026-11-29T14:05:07Z",
+  "grsRelayBuiltAt": "2026-11-29T15:12:54Z",
  "grsRelayInputs": [
   "src",
   "dist/index.html",

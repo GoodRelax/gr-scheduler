@@ -38,3 +38,4 @@ screen | K-78 | isProgressMarkerVisible | Progress Status Mark | JDG-3742: the s
 screen | K-83 | isGroupGridLinesVisible | Task Group Grid Lines | JDG-3745: the screen word is settled; the key becomes isTaskGroupGridLinesVisible in the GRS JSON beta, applied by CR-851
 screen | PR-14 | grs.startSlopeCalendarDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; one field edits both slopes, and the beta key counts calendar days (CR-851)
 screen | PR-14 | grs.finishSlopeCalendarDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; one field edits both slopes, and the beta key counts calendar days (CR-851)
+screen | K-73 | stackDirection | Task Placement Direction | JDG-3913: the screen word is settled; the GRS JSON beta key is taskPlacementDirection (RN-5 of table T-104)

@@ -387,7 +387,7 @@
    ],
    "carries": {
     "ja": [
-     "日程データのタイムゾーンを付け替える（換算しない —— 保存の数字は変えず、見せる基準を戻す `editDocumentSettings`（`CM-111` の `/viewTimeZone`）と 1 回の書き込みにする）"
+     "スケジュールデータのタイムゾーンを付け替える（換算しない —— 保存の数字は変えず、見せる基準を戻す `editDocumentSettings`（`CM-111` の `/viewTimeZone`）と 1 回の書き込みにする）"
     ],
     "en": [
      "Switches the time zone of the schedule data to `scheduleDataTimeZone` without converting: the stored numbers stay the same and only the zone they are read in changes.",
@@ -728,7 +728,7 @@
      "状態が値を持たない列は消す。"
     ],
     "en": [
-     "Puts the task `taskUid` into one progress status and writes the actual dates that status needs.",
+     "Puts the task `taskUid` into one progress status and writes the actual date-times that status needs.",
      "`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed."
     ]
    },
@@ -1014,7 +1014,7 @@
      "column": "AT-52",
      "optional": true,
      "meaning": {
-      "ja": "写しの根を載せる親（省けば最上位）"
+      "ja": "コピーの根を載せる親（省けば最上位）"
      }
     },
     {
@@ -1023,7 +1023,7 @@
      "keyType": "string",
      "valueType": "string",
      "meaning": {
-      "ja": "複製元の `TaskGroup.id` から、その写しの `id` へ"
+      "ja": "複製元の `TaskGroup.id` から、そのコピーの `id` へ"
      }
     },
     {
@@ -1031,7 +1031,7 @@
      "column": "AT-153",
      "optional": true,
      "meaning": {
-      "ja": "写しの根の値（省けば `automatic`）"
+      "ja": "コピーの根の値（省けば `automatic`）"
      }
     }
    ],
@@ -2218,7 +2218,7 @@
    },
    "carries": {
     "ja": [
-     "表 1 つの見え方（日程抽出の入切・チェックを入れた行・列のフィルタ・並べ替え）を直す。",
+     "表 1 つの見え方（日程抽出の入切・チェックを入れた行・列のフィルター・並べ替え）を直す。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",

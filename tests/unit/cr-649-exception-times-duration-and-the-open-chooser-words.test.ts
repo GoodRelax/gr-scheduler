@@ -1,4 +1,4 @@
-// CR-649: CM-39 stamps exception-day times, DV-8 counts the finish day, the Open File Dialog takes its new words.
+// CR-649: CM-39 stamps exception-day times, DV-8 counts the finish day, the Open As Dialog takes its new words.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -237,7 +237,7 @@ describe('DV-8 / EX-12: Task/Duration counts the finish day', () => {
   })
 })
 
-describe('JDG-1164 / JDG-1223: the Open File Dialog (U-56) heading and the three descriptions (IC-71 to IC-73)', () => {
+describe('JDG-1164 / JDG-1223: the Open As Dialog (U-56) heading and the three descriptions (IC-71 to IC-73)', () => {
   const MANUSCRIPT = JSON.parse(
     readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
   ) as Record<string, any>
@@ -247,7 +247,7 @@ describe('JDG-1164 / JDG-1223: the Open File Dialog (U-56) heading and the three
 
   /** @purity pure */
   function headingOf(words: Record<string, any>): unknown {
-    const surface = (words['surfaces'] as Record<string, any>[]).find((one) => one['name'] === 'Open File Dialog')
+    const surface = (words['surfaces'] as Record<string, any>[]).find((one) => one['name'] === 'Open As Dialog')
     return surface?.['heading']
   }
 
@@ -260,8 +260,8 @@ describe('JDG-1164 / JDG-1223: the Open File Dialog (U-56) heading and the three
     return entry?.['hint']
   }
 
-  it('U-56: the heading is ja 「ファイルを開く」 / en "Open File"', () => {
-    expect(headingOf(MANUSCRIPT)).toEqual({ ja: 'ファイルを開く', en: 'Open File' })
+  it('U-56: the heading is ja 「開き方を選ぶ」 / en "Open As"', () => {
+    expect(headingOf(MANUSCRIPT)).toEqual({ ja: '開き方を選ぶ', en: 'Open As' })
   })
 
   it('IC-71 / IC-72 / IC-73: the descriptions are the three sentences of JDG-1164', () => {

@@ -697,7 +697,7 @@
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "積む向きを選ぶ（`S-58`。<br>2 値排他）。<br>⭐ **押すたびにもう一方の向きへ移る** —— `IC-16`（`S-72`）と同じ形であり、値が 2 つしか無いので巡りは往復になる",
+   "entryTo": "タスク配置方向を選ぶ（`S-58`。<br>2 値排他）。<br>⭐ **押すたびにもう一方の向きへ移る** —— `IC-16`（`S-72`）と同じ形であり、値が 2 つしか無いので巡りは往復になる",
    "authority": "`FR-003`（表 T-108 の `CM-111`）",
    "arms": null,
    "armsShape": null
@@ -774,7 +774,7 @@
     "Help Window",
     "Resource List",
     "Save As Dialog",
-    "Open File Dialog",
+    "Open As Dialog",
     "Properties Panel",
     "Search Window",
     "Delay Diagnosis Report",
@@ -1423,7 +1423,7 @@
   {
    "specTableRowId": "IC-71",
    "surfaces": [
-    "Open File Dialog"
+    "Open As Dialog"
    ],
    "group": null,
    "entryTo": "読んだ内容で現在の文書を置き換える",
@@ -1434,7 +1434,7 @@
   {
    "specTableRowId": "IC-72",
    "surfaces": [
-    "Open File Dialog"
+    "Open As Dialog"
    ],
    "group": null,
    "entryTo": "読んだ内容を現在の文書へ合流させる",
@@ -1445,7 +1445,7 @@
   {
    "specTableRowId": "IC-73",
    "surfaces": [
-    "Open File Dialog"
+    "Open As Dialog"
    ],
    "group": null,
    "entryTo": "読んだ内容を変更前の予定として重ねる",
@@ -1614,7 +1614,7 @@
   "U-53": "Tooltip",
   "U-54": "Save As Dialog",
   "U-55": "Confirmation",
-  "U-56": "Open File Dialog",
+  "U-56": "Open As Dialog",
   "U-58": "Opened File Name",
   "U-59": "File Saved At",
   "U-60": "Watermark Unlock",
