@@ -1,6 +1,6 @@
 key	enNow	jaNow	enNew	jaNew	basis
 taskResumeField	Resume	再開予定日	Resume Date	再開予定日	JDG-3838
-taskFadeInOutDaysField	Fade In/Out Days	フェード日数 前/後	Start/Finish Slope (days)	開始/終了の傾き（日）	JDG-3838
+taskFadeInOutDaysField	Fade In/Out Days	フェード日数 前/後	Start/Finish Slope (days)	開始/終了のスロープ（日）	JDG-3838 JDG-3913
 taskOutlineWidthField	Outline Width	枠線幅	Stroke Width	線の太さ	JDG-3838
 taskOutlineColorField	Outline Color	枠線色	Stroke Color	線の色	JDG-3838
 taskGroupEditPermissionField	Edit Permission	編集権限	Allowed Editor Group	編集できるグループ	JDG-3838
@@ -16,3 +16,17 @@ searchWindowBodyColumn	Body	本文	Text	本文	JDG-3839
 resourceListWindowSelectedColumn	Selected	選択	Selection Status	選択状態	JDG-3839
 resourceListWindowTaskCountColumn	Task Count	担当タスク数	Assigned Task Count	担当タスク数	JDG-3839
 fixTablesFixTypeColumn	Fix Type	修正のしかた	Fix Type	修正方法	JDG-3839
+fadeRamp	Fade Ramp	フェード斜面	Slope	スロープ	JDG-3913
+leaderAnchorGraphic	Leader Anchor	線先	Leader Target	線先	JDG-3913
+fadeHandle	Fade Handle	フェードハンドル	Slope Handle	スロープハンドル	JDG-3913
+leaderAnchorHandle	Leader Anchor Handle	線先ハンドル	Leader Target Handle	線先ハンドル	JDG-3913
+stackDirectionIcon	Stack Direction	日程が重複するタスクを積む向き	Task Placement Direction	タスク配置方向	JDG-3913
+singleVerticalIcon	Single Vertical	縦 1 本	Single Vertical Line	縦 1 本	JDG-3913
+adoptAllRecommendedIcon	Adopt All Recommended	推奨案をすべて採用する	Check All Recommended	推奨案をすべてチェック	JDG-3913
+rulerHeightPx	Ruler Height	目盛の帯の高さ	Time Ruler Height	タイムルーラーの高さ	JDG-3913
+rulerFontSizePx	Ruler Font Size	目盛の文字	Time Ruler Font Size	タイムルーラーの文字サイズ	JDG-3913
+delay	Late	遅れ	Delayed	遅れ	JDG-3913
+item	Item	アイテム	Selectable Object	選択対象	JDG-3913
+dismissNotification	dismissNotification	dismissNotification	notificationDismissed	notificationDismissed	JDG-3913
+openFileDialog	Open File Dialog	ファイルオープンダイアログ	Open As Dialog	開き方の選択ダイアログ	JDG-3914
+display-words surfaces "Open File Dialog" heading	Open File	ファイルを開く	Open As	開き方を選ぶ	JDG-3914
