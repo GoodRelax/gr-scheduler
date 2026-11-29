@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 498 | 6611 | 10 | 3 | 12 | 7 |
+| `contract` | TS-5 | VT-2 | 499 | 6613 | 10 | 3 | 12 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 106 | 665 | 0 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 203 | 4170 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 14 | 17 | 0 | 0 | 0 | 0 |
-| **all** | | | 827 | 11556 | 11 | 4 | 14 | 9 |
+| **all** | | | 828 | 11558 | 11 | 4 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -678,6 +678,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-377-fr-016-zoom-ceilings-and-ep-9-thickness.test.ts` | 8 | FR-016, FR-018, FR-029, FR-039, FR-052, FR-094 | - | T-064, T-076 | DS-10, EP-9, LF-3, PI-5, S-4, S-81, U-18, VG-2, VG-3, VG-4 | - | - | - | - |
 | `tests/contract/dfc-3772-op-12-the-extension-ignores-case.contract.test.ts` | 7 | - | - | T-024 | IO-1, IO-2, IO-7, OP-12 | - | - | - | - |
 | `tests/contract/dfc-378-a-write-that-changed-nothing-answers-the-same-document.test.ts` | 19 | FR-020, FR-035, FR-039, FR-052, FR-063 | - | T-206 | CM-104, CM-111, S-3, S-75, UF-17 | - | - | - | - |
+| `tests/contract/dfc-3820-the-focused-report-window-is-named-for-the-esc-rung.contract.test.ts` | 2 | - | - | - | IN-4, RG-16, U-66 | - | - | - | - |
 | `tests/contract/dfc-405-gr-21-the-grip-is-a-fraction-of-its-lane.test.ts` | 6 | - | - | T-206 | GR-21, S-205 | - | - | - | - |
 | `tests/contract/dfc-406-d-411-the-reason-a-refused-write-carries.test.ts` | 8 | FR-009 | - | T-016, T-037, T-233 | AG-9a, IV-2, NT-1, NT-3a, NT-8, RS-10, RS-55, RS-56, RS-58, RS-82, SK-19, UF-48 | - | - | - | - |
 | `tests/contract/dfc-407-417-418-the-three-fixes-of-2026-09-09.test.ts` | 5 | FR-013, FR-039, FR-043, FR-078, FR-094 | - | T-012, T-108, T-201, T-231, T-252 | AG-5, NS-3, S-24, S-63, S-64, S-328, SH-5 | - | - | - | - |
