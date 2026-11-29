@@ -11,7 +11,7 @@
 > **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`。
 
 本書は表の行 ID の接頭辞の全数である。  
-`1.9 Notation` がここを指す。
+`1.12 Notation` がここを指す。
 
 ⭐ **`接頭辞` `元の語` `何を指すか` `持ち主` と、行を定義する場所 1 つ（キー `section`）は原稿（`_source/row-id-prefixes.json`）が持つ。  
 `定義する表` の全部と `行数` は生成のたびに文書の木を歩いて数える。**  
@@ -51,6 +51,7 @@
 | `AC` | Actor | `GRS` を使う人と、外から使う外部システム | 仕様書 | `T-010` | 4 |
 | `AG` | Agent API | `Agent API` が満たす規約の条 | 仕様書 | `T-035` | 12 |
 | `AM` | Agent API Member | `Agent API` が公開するメンバ 1 つ | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-107` | 27 |
+| `AN` | Analysis | 要問を導く、今の道具と日程の扱われ方の観察（ANMS v0.36 の 1.3） | 仕様書 | `T-402` | 3 |
 | `AR` | Armed shape | パレットで選んでいる構えの種別 | 仕様書 | `T-023b` | 7 |
 | `AS` | — | 担当を割り当てる入口と規則の条 | 仕様書 | `T-225` | 12 |
 | `AT` | Attribute | エンティティの列 1 つと、その型・交換相手の対応 | 仕様書 | `T-058` | 160 |
@@ -67,7 +68,7 @@
 | `CA` | Cache | キャッシュについての取り決めの条 | 仕様書 | `T-071` | 4 |
 | `CD` | Cascade Delete | あるものを消したときに一緒に消えるものの条 | 仕様書 | `T-050` | 6 |
 | `CF` | Color Fit | テーマ色を色相ごとに解く段 | 仕様書 | `T-366` | 6 |
-| `CH` | Challenge | `GRS` が解く課題 | 仕様書 | `T-054` | 7 |
+| `CH` | Challenge | `GRS` が解く課題 | 仕様書 | `T-054` | 11 |
 | `CHN` | Channel | 機器と機器のあいだのデータの経路と、その信頼境界（⛔ `R-` は利用者の裁定の行と紛れるので使わない。<br>`RT` が既に「依存線の経路が満たす規則」、`RP` が「その分岐」であり、「経路」は仕様書のなかで既に別のものに使われているので、`RTE-` は選ばなかった） | 仕様書 | `T-008` | 14 |
 | `CL` | — | パレットが持つ色と線の太さの区分 | 仕様書 | `T-017` | 2 |
 | `CM` | Command | 文書を変える命令（`DocumentCommand`）1 つ | 仕様書 | `T-108` | 93 |
@@ -84,7 +85,7 @@
 | `DC` | Dual Cursor | `Dual Cursor` の操作の条 | 仕様書 | `T-029a` | 9 |
 | `DEV` | Device | 配置図に載る機器（⛔ `D-` は台帳の欠陥の行と紛れるので使わない。<br>`words` は発明した語ではない） | 仕様書 | `T-007` | 6 |
 | `DF` | — | 文書の形の条 —— 交換相手の木をどう写し、解釈しない要素をどこへ置くか | 仕様書 | `T-053` | 5 |
-| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 1974 |
+| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 1984 |
 | `DG` | — | 遅延診断が進捗ステータスマークに与える状態 | 仕様書 | `T-315` | 4 |
 | `DI` | Document Identity | 同じ文書かどうかの見分け方と、上書きの確認の条 | 仕様書 | `T-227` | 6 |
 | `DL` | Delay | 遅れの量の数え方の場合分け | 仕様書 | `T-021b` | 3 |
@@ -138,9 +139,10 @@
 | `IO` | Input / Output | 読み書きする入出力の形式 | 仕様書 | `T-024` | 10 |
 | `IP` | — | 明記されていない親タスクの導き方 | 仕様書 | `T-318` | 5 |
 | `IR` | Interaction Record | 人の操作と画面の描画の記録に、描いたフレームごとに書く画面の状態 | 仕様書 | `T-263` | 4 |
+| `ISS` | Issue | 目的を果たすために答えを出す価値のある、本質的な問い（ANMS v0.36 の 1.4） | 仕様書 | `T-403` | 1 |
 | `IV` | Invariant | 文書が満たす不変条件 | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-220` | 23 |
 | `IX` | Image eXport | 画像の書き出しの規則の条 | 仕様書 | `T-241` | 16 |
-| `JDG` | Judgment | 利用者の裁定（⛔ `R-` はデータの経路と紛れるので使わない。<br>`RL` が「実体のあいだの関係」であり `RLG-` は 1 字違い、`RUL-` は「規則」と紛れるので選ばなかった） | 台帳 | `docs/development-records/rulings.md` | 2411 |
+| `JDG` | Judgment | 利用者の裁定（⛔ `R-` はデータの経路と紛れるので使わない。<br>`RL` が「実体のあいだの関係」であり `RLG-` は 1 字違い、`RUL-` は「規則」と紛れるので選ばなかった） | 台帳 | `docs/development-records/rulings.md` | 2429 |
 | `JF` | — | `src/` の `.json` の置き場 | 仕様書 | `T-248` | 4 |
 | `K` | Key | 設定値のキー 1 つ | 仕様書 | `T-104` | 132 |
 | `L` | Level of Detail | 表示量の増減（LOD）の種別 | 仕様書 | `T-005a` | 2 |
@@ -206,7 +208,7 @@
 | `RS` | — | 通知が運ぶ理由 | 仕様書 | `T-233` | 81 |
 | `RT` | — | 依存線の経路が満たす規則 | 仕様書 | `T-018a` | 7 |
 | `RV` | — | 描くときに求める値（文書は持たず、描くたびに導く） | 仕様書 | `T-069` | 6 |
-| `RVF` | Review Finding | レビューの報告に載る指摘 1 件（重大度・対応・期限・承認した人を持つ。<br>レビュー基準書の付録 A.1。<br>不具合は `DFC` の行を指す） | レビュー | `docs/review/b14-whole-spec-review-2026-11-28.md` | 96 |
+| `RVF` | Review Finding | レビューの報告に載る指摘 1 件（重大度・対応・期限・承認した人を持つ。<br>レビュー基準書の付録 A.1。<br>不具合は `DFC` の行を指す） | レビュー | `docs/review/b14-whole-spec-review-2026-11-28.md` | 121 |
 | `RW` | — | 遅延診断レポートの窓が検索ウィンドウと違う所 | 仕様書 | `T-346` | 20 |
 | `S` | Setting | 設定値 1 つ。<br>一連の通し番号を主題ごとに複数の表へ割っているだけであり、同じ綴りが別のものを指しているのではない | 仕様書 | `T-201` ／ `T-202` ／ `T-203` ／ `T-216` ／ `T-204` ／ `T-205` ／ `T-206` ／ `T-333` ／ `T-207` ／ `T-236` ／ `T-294` ／ `T-212` ／ `T-211` ／ `T-213` ／ `T-214` ／ `T-215` ／ `T-210` ／ `T-209` ／ `T-208` ／ `T-217` | 523 |
 | `SC` | Scroll | 何がスクロールし、何がしないか | 仕様書 | `T-031` | 6 |
@@ -247,7 +249,7 @@
 | `UT` | — | ユニットを割った理由 | 仕様書 | `T-063` | 17 |
 | `UW` | User Wording | 利用者が画面の外で読む文の語 1 つ —— 日英の使う語と避ける語（副。<br>画面の語は用語集が正） | 規則 | `docs/development-rules/user-wording.md` | 16 |
 | `UZ` | UI Z-Order | 画面の UI パーツの重ね順（前面から背面へ）の段 | 仕様書 | `T-337` | 12 |
-| `V` | — | ユースケースと、前プロジェクトの要望との対応 | 仕様書 | `T-011` | 17 |
+| `V` | — | ユースケースと、前プロジェクトの要望との対応 | 仕様書 | `T-011` | 24 |
 | `VC` | Validation Contradiction | 進捗妥当性検査の矛盾の観点 | 仕様書 | `T-310` | 15 |
 | `VG` | Vertical Gap | 上下に積んだタスクの形と形の縦の隙間 | 仕様書 | `T-259` | 7 |
 | `VK` | — | 価値のことば —— 目標が述べる状態を 1 語で指すことば | 仕様書 | `T-106` | 4 |
@@ -259,6 +261,7 @@
 | `WC` | Working Calendar | 休日の設定の欄と入口（表 T-344） | 仕様書 | `T-344` | 10 |
 | `WF` | Width Field | タスクグループパネルの幅の欄と、固定のあいだの境界の規則（表 T-368） | 仕様書 | `T-368` | 4 |
 | `PTL` | Parent Task Link | 親タスクを結ぶ・外す・辿る手の 1 行（表 T-351） | 仕様書 | `T-351` | 17 |
+| `PUR` | Purpose | 本プロジェクトが取り組む理由（ANMS v0.36 の 1.2） | 仕様書 | `T-401` | 3 |
 | `WH` | WHole schedule shift | 全体日程シフトの移し方（表 T-379） | 仕様書 | `T-379` | 12 |
 | `WM` | Watermark | 透かしの規則の条 | 仕様書 | `T-242` | 14 |
 | `WP` | Wipe | GRS リセットが消すか残すかを決める 1 つのもの（表 T-345） | 仕様書 | `T-345` | 9 |
