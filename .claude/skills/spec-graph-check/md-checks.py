@@ -201,7 +201,7 @@ for rel, lines in lines_by_file.items():
 
 # ---------------------------------------------------------------- check 15
 
-# Figures obey the same seat-number rule as tables (1.9): a reference must
+# Figures obey the same seat-number rule as tables (1.12): a reference must
 # resolve, and one number must be defined exactly once. Check 5 only ever
 # looked at tables, so figures were unguarded.
 figures = {}

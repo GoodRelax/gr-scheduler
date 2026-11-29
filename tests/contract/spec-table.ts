@@ -134,7 +134,7 @@ function readSpecTable(id: string): SpecTable {
     if (headings.length === 0) {
       throw new Error(
         `table ${id} in ${file}: no markdown row under the caption is headed ` +
-          `${JSON.stringify(ROW_ID_HEADING)}, the first column Chapter 1.9 requires (:274)`,
+          `${JSON.stringify(ROW_ID_HEADING)}, the first column Chapter 1.12 requires (:274)`,
       )
     }
     if (rows.length === 0) {

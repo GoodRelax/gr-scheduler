@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Check 57 -- a decision table covers its conditions and never overlaps.
 
-⛔ WHY THIS EXISTS. The rule is written at the end of section 1.9 (Notation)
+⛔ WHY THIS EXISTS. The rule is written at the end of section 1.12 (Notation)
 of docs/spec/01-04-requirements.md, verbatim:
 
     **条件の列と結論の列で組んだ表（決定表）は、条件の取りうる値をすべて覆い、
@@ -270,7 +270,7 @@ def main(argv):
     if rule_at is None:
         say(u'FAIL     the rule this check enforces is GONE from %s: no line '
             u'holds 「%s」. ⛔ Either restore it at the end of '
-            u'section 1.9 or delete this check -- a guard that cannot find its '
+            u'section 1.12 or delete this check -- a guard that cannot find its '
             u'rule must not pass.' % (rel, ANCHOR))
         return 1
 

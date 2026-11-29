@@ -1,7 +1,7 @@
 {
  "$comment": [
   "GENERATED -- do not edit by hand. Your change is overwritten by the next rebuild.",
-  "Written by docs/spec/_source/source_relations.py from the references the JSON manuscripts of `docs/spec/_source/` hold (read by .claude/skills/spec-graph-check/source_refs.py).",
+  "Written by docs/spec/_source/source_relations.py from the references the JSON manuscripts of `docs/spec/_source/` and the hand-written Markdown of `docs/spec/` hold (read by .claude/skills/spec-graph-check/source_refs.py).",
   "Rebuild: npm run gen:relations"
  ],
  "manuscripts": [
@@ -1268,7 +1268,7 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 186
+   "count": 189
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1499,6 +1499,7 @@
    "A": 16,
    "AC": 4,
    "AG": 12,
+   "AN": 3,
    "AR": 7,
    "AS": 12,
    "BC": 5,
@@ -1511,7 +1512,7 @@
    "BT": 3,
    "CD": 6,
    "CF": 6,
-   "CH": 7,
+   "CH": 11,
    "CHN": 14,
    "CL": 2,
    "CN": 9,
@@ -1568,6 +1569,7 @@
    "IO": 10,
    "IP": 5,
    "IR": 4,
+   "ISS": 1,
    "IX": 16,
    "L": 2,
    "LM": 25,
@@ -1597,6 +1599,7 @@
    "PS": 5,
    "PTD": 7,
    "PTL": 17,
+   "PUR": 3,
    "PV": 5,
    "RC": 7,
    "RF": 2,
@@ -1630,7 +1633,7 @@
    "TY": 9,
    "UN": 21,
    "UZ": 12,
-   "V": 17,
+   "V": 24,
    "VC": 15,
    "VG": 7,
    "VO": 5,
