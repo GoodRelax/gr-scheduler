@@ -67,20 +67,28 @@ const OFFSET = { dx: 60, dy: -60 }
 const STEP_PX = 12
 
 const comment = (id: string, index = 0): Record<string, unknown> =>
-  commentRow({ id, text: `Box ${id.slice(-1)}`, anchorDate: FREE_DATE, anchorTaskGroupId: groupOf(SECOND_BAR_UID), bodyOffsetPx: { dx: OFFSET.dx + index * STEP_PX, dy: OFFSET.dy } })
+  commentRow({
+    id,
+    text: `Box ${id.slice(-1)}`,
+    leaderTarget: { type: 'freePoint', dateTime: FREE_DATE, taskGroupId: groupOf(SECOND_BAR_UID), taskGroupTopOffsetPercent: 50 },
+    bodyOffsetPx: { dx: OFFSET.dx + index * STEP_PX, dy: OFFSET.dy },
+  })
 // Why: on the milestone band before the milestone (13 April), so no task figure shares the frame lines.
 const highlight = (id: string, fillColor: string | null = null): Record<string, unknown> =>
   highlightRow({
     id,
-    start: april(2, '00:00:00'),
-    finish: april(5, '23:59:00'),
-    topTaskGroupId: groupOf(MILESTONE_UID),
-    bottomTaskGroupId: groupOf(MILESTONE_UID),
-    fillColor,
+    firstDay: april(2, '00:00:00').slice(0, 10),
+    lastDay: april(5, '23:59:00').slice(0, 10),
+    firstTaskGroupId: groupOf(MILESTONE_UID),
+    lastTaskGroupId: groupOf(MILESTONE_UID),
+    style: {
+      fill: { color: fillColor === null ? { type: 'theme' } : { type: 'palette', name: fillColor }, opacityPercent: 50 },
+      stroke: { color: { type: 'theme' }, widthPx: 1 },
+    },
   })
 
-const commentIds = (document: Document): readonly string[] => document.schedule.commentBoxes.map((one) => one.id)
-const highlightIds = (document: Document): readonly string[] => document.schedule.highlightBoxes.map((one) => one.id)
+const commentIds = (document: Document): readonly string[] => (document.scheduleData.commentBoxes ?? []).map((one) => one.id)
+const highlightIds = (document: Document): readonly string[] => (document.scheduleData.highlightBoxes ?? []).map((one) => one.id)
 
 const hitAt = (geometry: ScheduleGeometry, x: number, y: number): Item | null => itemAtPointer(geometry, x, y, grabSizesOf())?.item ?? null
 
@@ -200,11 +208,11 @@ describe(`CM-100 / CM-101 (T-108) -- ${FR_019_FRONT}`, () => {
   ])(`${CM_100} on %s moves only that box to the end, keeps the others in order, and rewrites no column`, (id, expected) => {
     const held = bench(start())
     const before = structuredClone(held.document())
-    const outcome = held.write([{ kind: CM_100, commentBoxId: id } as never])
+    const outcome = held.write([{ type: CM_100, commentBoxId: id } as never])
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
     expect(commentIds(held.document())).toEqual(expected)
-    for (const box of before.schedule.commentBoxes) {
-      expect(held.document().schedule.commentBoxes.find((one) => one.id === box.id)).toEqual(box)
+    for (const box of before.scheduleData.commentBoxes ?? []) {
+      expect(held.document().scheduleData.commentBoxes?.find((one) => one.id === box.id)).toEqual(box)
     }
     expect(highlightIds(held.document()), 'the other kind keeps its order').toEqual([H1, H2, H3])
   })
@@ -215,18 +223,18 @@ describe(`CM-100 / CM-101 (T-108) -- ${FR_019_FRONT}`, () => {
   ])(`${CM_101} on %s moves only that box to the end, keeps the others in order, and rewrites no column`, (id, expected) => {
     const held = bench(start())
     const before = structuredClone(held.document())
-    const outcome = held.write([{ kind: CM_101, highlightBoxId: id } as never])
+    const outcome = held.write([{ type: CM_101, highlightBoxId: id } as never])
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
     expect(highlightIds(held.document())).toEqual(expected)
-    for (const box of before.schedule.highlightBoxes) {
-      expect(held.document().schedule.highlightBoxes.find((one) => one.id === box.id)).toEqual(box)
+    for (const box of before.scheduleData.highlightBoxes ?? []) {
+      expect(held.document().scheduleData.highlightBoxes?.find((one) => one.id === box.id)).toEqual(box)
     }
     expect(commentIds(held.document()), 'the other kind keeps its order').toEqual([A, B, C])
   })
 
   it.each([
-    [CM_100, { kind: CM_100, commentBoxId: A }, commentIds, [A, B, C]],
-    [CM_101, { kind: CM_101, highlightBoxId: H1 }, highlightIds, [H1, H2, H3]],
+    [CM_100, { type: CM_100, commentBoxId: A }, commentIds, [A, B, C]],
+    [CM_101, { type: CM_101, highlightBoxId: H1 }, highlightIds, [H1, H2, H3]],
   ] as const)('%s leaves one undo step, and one undo (FR-031) restores the order', (_name, command, idsOf, original) => {
     const held = bench(start())
     const depth = held.depth()
@@ -236,8 +244,8 @@ describe(`CM-100 / CM-101 (T-108) -- ${FR_019_FRONT}`, () => {
   })
 
   it.each([
-    [CM_100, { kind: CM_100, commentBoxId: C }, commentIds, [A, B, C]],
-    [CM_101, { kind: CM_101, highlightBoxId: H3 }, highlightIds, [H1, H2, H3]],
+    [CM_100, { type: CM_100, commentBoxId: C }, commentIds, [A, B, C]],
+    [CM_101, { type: CM_101, highlightBoxId: H3 }, highlightIds, [H1, H2, H3]],
   ] as const)(`%s on the box already last changes nothing and leaves no undo step (${FR_031_NO_STEP})`, (_name, command, idsOf, original) => {
     const held = bench(start())
     const depth = held.depth()
@@ -259,12 +267,12 @@ describe(`PR-48 / PR-49 (T-016) -- ${PR_48_CELL}`, () => {
 
   it(`pressing PR-48 of the selected back comment box makes ${CM_100} for it`, () => {
     const field = fieldOf(panelOf(start(), { kind: 'commentBox', id: A }, 'en'), 'PR-48')
-    expect(commandsOf(start(), pressOf(field, pressControlOf(field)))).toEqual([{ kind: CM_100, commentBoxId: A }])
+    expect(commandsOf(start(), pressOf(field, pressControlOf(field)))).toEqual([{ type: CM_100, commentBoxId: A }])
   })
 
   it(`pressing PR-49 of the selected back highlight box makes ${CM_101} for it`, () => {
     const field = fieldOf(panelOf(start(), { kind: 'highlightBox', id: H1 }, 'en'), 'PR-49')
-    expect(commandsOf(start(), pressOf(field, pressControlOf(field)))).toEqual([{ kind: CM_101, highlightBoxId: H1 }])
+    expect(commandsOf(start(), pressOf(field, pressControlOf(field)))).toEqual([{ type: CM_101, highlightBoxId: H1 }])
   })
 })
 

@@ -474,22 +474,22 @@ function taskGroupTitleElement(host: Document, title: TaskGroupTitle, isPinned: 
   )
   row.append(pin)
 
+  markFoldedBelow(host, row, title)
+  return row
+}
+
+// Spec: HF-18, S-213, S-153
+// Why: the count mark counts every task group below that is not drawn; the caution band on the left edge is drawn
+// only for a person's hide below (JDG-3692), so a task group cut by the depth alone gets the count and no band.
+/** @purity non-pure */
+function markFoldedBelow(host: Document, row: HTMLElement, title: TaskGroupTitle): void {
   const foldedTaskGroups = title.foldedTaskGroupCount ?? 0
   if (foldedTaskGroups > 0) {
-    row.append(
-      foldedTaskGroupCountElement(
-        host,
-        foldedTaskGroups,
-        taskGroupControlRight(TASK_GROUP_CONTROL_STEPS.pin),
-      ),
-    )
-    row.setAttribute(
-      'style',
-      (row.getAttribute('style') ?? '') +
-        `box-shadow:inset ${taskGroupBandPx()}px 0 0 0 ${PAINT.caution};`,
-    )
+    row.append(foldedTaskGroupCountElement(host, foldedTaskGroups, taskGroupControlRight(TASK_GROUP_CONTROL_STEPS.pin)))
   }
-  return row
+  if (title.holdsAPersonsHideBelow === true) {
+    row.setAttribute('style', (row.getAttribute('style') ?? '') + `box-shadow:inset ${taskGroupBandPx()}px 0 0 0 ${PAINT.caution};`)
+  }
 }
 
 /** @purity non-pure */

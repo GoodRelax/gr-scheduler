@@ -29,9 +29,13 @@ const T_245_NO_NEW_REFUSALS = '`GRS` は、`FR-103` のために新しい拒み�
 afterEach(restoreAnimationFrames)
 
 const withoutStop = (): Document => {
-  const document = benchDocument({ isProgressMarkerVisible: true }) // Spec: S-63
-  const tasks = document.schedule.tasks.map((one) => (one.uid === PAUSED_UID ? { ...one, stop: null } : one))
-  return { ...document, schedule: { ...document.schedule, tasks } }
+  const document = benchDocument({ scheduleCanvasElements: { isProgressStatusMarkVisible: true } }) // Spec: S-63
+  const tasks = (document.scheduleData.tasks ?? []).map((one) => {
+    if (one.uid !== PAUSED_UID) return one
+    const { stop: _stop, ...rest } = one
+    return rest
+  })
+  return { ...document, scheduleData: { ...document.scheduleData, tasks } }
 }
 
 const resumeIconOf = (one: Stage) => {
@@ -48,7 +52,7 @@ describe('PND-318 premises: the clauses this case is driven by', () => {
   })
 
   it('control: with a stop day the same GA-20 release writes resume', () => {
-    const one = stage(benchDocument({ isProgressMarkerVisible: true }))
+    const one = stage(benchDocument({ scheduleCanvasElements: { isProgressStatusMarkVisible: true } }))
     dragTo(one, resumeIconOf(one), xOfDay(one.loop, april(22)))
     expect(dayPart(taskIn(one.loop, PAUSED_UID).resume)).toBe('2026-04-22')
   })
@@ -58,12 +62,12 @@ describe('PND-318 -- GA-20 on a suspended Task that has no stop day', () => {
   it('GA-20 release on a suspended Task with actualStart but no stop leaves the document unchanged', () => {
     const one = stage(withoutStop())
     const paused = taskIn(one.loop, PAUSED_UID)
-    if (paused.actualStart === null || paused.stop !== null) {
+    if (paused.actualStart === undefined || paused.stop !== undefined) {
       throw new Error('premise: the Task must hold actualStart and no stop')
     }
     const press = resumeIconOf(one)
-    const before = JSON.stringify(one.loop.document().schedule)
+    const before = JSON.stringify(one.loop.document().scheduleData)
     dragTo(one, press, xOfDay(one.loop, april(22)))
-    expect(JSON.stringify(one.loop.document().schedule), 'GO-10 has no stop day to read from').toBe(before)
+    expect(JSON.stringify(one.loop.document().scheduleData), 'GO-10 has no stop day to read from').toBe(before)
   })
 })

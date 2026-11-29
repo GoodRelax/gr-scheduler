@@ -64,7 +64,7 @@ const LONG_NAME = `HEAD-${'a-file-name-that-keeps-going-'.repeat(8)}TAIL.json`
 /** @purity pure */
 function longTitledDocument(): string {
   const root = structuredClone(TEMPLATE)
-  ;((root['schedule'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = LONG_TITLE
+  ;((root['scheduleData'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = LONG_TITLE
   return JSON.stringify(root)
 }
 

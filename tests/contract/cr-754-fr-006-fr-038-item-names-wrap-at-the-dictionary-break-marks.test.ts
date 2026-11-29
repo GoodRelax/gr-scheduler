@@ -154,7 +154,7 @@ describe(`FR-006 -- ${FR_006_BREAK_AT_MARKS}`, () => {
     }
   })
 
-  it('premise: a marked piece holds a space (K-138 "段 0 の"), so the case above can catch a break inside a piece', () => {
+  it('premise: a marked piece holds a space, so the case above can catch a break inside a piece', () => {
     const pieces = SETTINGS_FIELDS('ja').flatMap((one) => one.nameBreakSegments ?? [])
     expect(pieces.some((one) => one.includes(SPACE))).toBe(true)
   })

@@ -340,7 +340,7 @@ describe('IN-4, T-283 RG-14 (PI-36): escapeTarget gives propertiesPanel when onl
   const NOTHING: EscapeContext = {
     isTextEntryUnsettled: false,
     isSurfaceOpen: false,
-    gestureInFlight: false,
+    dragInProgress: false,
     isArmed: false,
     dualCursorMode: false,
   }
@@ -400,9 +400,9 @@ describe('5.5, T-285 RA-2: every region\'s guard list is printed as the generate
     expect([...(union as string[])].sort()).toEqual([...guards].sort())
   })
 
-  it('the manuscript defines 65 guards across the regions, isRungPropertiesPanel among them', () => {
+  it('the manuscript defines 66 guards across the regions, isRungPropertiesPanel among them', () => {
     const all = MANUSCRIPT.regions.flatMap((r) => (r.guards ?? []).map((g) => g.name))
-    expect(all).toHaveLength(65)
+    expect(all).toHaveLength(66)
     expect(all).toContain('isRungPropertiesPanel')
   })
 })

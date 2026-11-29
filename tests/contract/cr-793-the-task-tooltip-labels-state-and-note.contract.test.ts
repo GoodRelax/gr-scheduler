@@ -13,7 +13,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { diagnoseDelay, workingCalendarOf, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { diagnoseDelay, workingCalendarOf, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -135,7 +135,7 @@ interface Wish {
 const BASE_TASK = { uid: THE_UID, name: 'a named task', start: day(2), finish: day(8) }
 const IN_PROGRESS = { actualStart: day(2), percentComplete: 50 }
 
-const scheduleFor = (wish: Wish): Schedule => {
+const scheduleFor = (wish: Wish): ScheduleData => {
   const task = taskOf({ ...BASE_TASK, ...wish.task })
   const base = scheduleOf({ tasks: [task], statusDate: wish.statusDate ?? null })
   const names = wish.assignees ?? []
@@ -144,20 +144,15 @@ const scheduleFor = (wish: Wish): Schedule => {
     resources: names.map((name, index) => ({
       uid: 10 + index,
       name,
-      resourceKind: 1,
+      type: 1,
       isCostResource: false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
     })),
     assignments: names.map((_name, index) => ({
       uid: 100 + index,
       taskUid: THE_UID,
       resourceUid: 10 + index,
-      carry: {},
-      carryElements: [],
     })),
-  } as unknown as Schedule
+  } as unknown as ScheduleData
 }
 
 const tipOf = (wish: Wish, language: Language): Tooltip => {
@@ -181,7 +176,7 @@ const progressLineOf = (wish: Wish, language: Language): string | undefined =>
 // Spec: DX-10
 const lateDaysOf = (wish: Wish): number | undefined => {
   const schedule = scheduleFor(wish)
-  return diagnoseDelay({ schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === THE_UID)?.days
+  return diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === THE_UID)?.days
 }
 
 
@@ -294,8 +289,8 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
     })
 
     it(`TL-8: the progress line is still absent for a task not started or without a percent (${language})`, () => {
-      expect(progressLineOf({ task: { actualStart: null, percentComplete: 30 } }, language)).toBeUndefined()
-      expect(progressLineOf({ task: { actualStart: day(2), percentComplete: null } }, language)).toBeUndefined()
+      expect(progressLineOf({ task: { percentComplete: 30 } }, language)).toBeUndefined()
+      expect(progressLineOf({ task: { actualStart: day(2) } }, language)).toBeUndefined()
     })
   }
 
@@ -317,7 +312,7 @@ describe('CR-793 TL-9 -- the deadline line inside the task tip is labelled', () 
   }
 
   it('TL-9: with no deadline there is no deadline line', () => {
-    const lines = linesOf({ task: { ...IN_PROGRESS, deadline: null } }, 'ja')
+    const lines = linesOf({ task: { ...IN_PROGRESS } }, 'ja')
     expect(lines.some((one) => one.startsWith(`${DEADLINE_WORD('ja')}`))).toBe(false)
   })
 })
@@ -373,8 +368,8 @@ describe('CR-793 TL-14 -- the note line', () => {
     expect(cr.indexOf('two')).toBe(cr.indexOf('one') + 1)
   })
 
-  it.each([[null], [''], ['   '], ['\r\n \n']])('TL-14 「%j」: a null, empty or blank note gives no line at all', (notes) => {
-    const without = linesOf({ task: { ...IN_PROGRESS, notes: null } }, 'ja')
+  it.each([[undefined], [''], ['   '], ['\r\n \n']])('TL-14 「%j」: an absent, empty or blank note gives no line at all', (notes) => {
+    const without = linesOf({ task: { ...IN_PROGRESS } }, 'ja')
     const lines = linesOf({ task: { ...IN_PROGRESS, notes } }, 'ja')
     expect(lines, 'the tip is the tip without notes, no empty line left').toEqual(without)
     expect(lines.every((one) => one.trim() !== '')).toBe(true)
@@ -382,7 +377,7 @@ describe('CR-793 TL-14 -- the note line', () => {
 
   it('TL-14: with no progress line (not started) the note stands after the assignee line and before the deadline', () => {
     const lines = linesOf(
-      { task: { actualStart: null, percentComplete: null, notes: 'a note', deadline: day(20) }, assignees: ['Ada'] },
+      { task: { notes: 'a note', deadline: day(20) }, assignees: ['Ada'] },
       'en',
     )
     expect(lines.some((one) => one.startsWith(`${PROGRESS_WORD('en')}: `))).toBe(false)

@@ -21,10 +21,17 @@ const STAMPED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/
 
 /** @purity pure */
 function projectWith(part: Record<string, unknown>): Project {
-  return { ...documentObject().schedule.project, ...part } as unknown as Project
+  return { ...documentObject().scheduleData.project, ...part } as unknown as Project
 }
 
-const EMPTY_DEFAULTS = projectWith({ defaultStartTime: null, defaultFinishTime: null })
+/** @purity pure */
+function projectWithout(keys: readonly string[]): Project {
+  const project: Record<string, unknown> = { ...documentObject().scheduleData.project }
+  for (const key of keys) delete project[key]
+  return project as unknown as Project
+}
+
+const EMPTY_DEFAULTS = projectWithout(['defaultStartTime', 'defaultFinishTime'])
 const OWN_DEFAULTS = projectWith({ defaultStartTime: '09:00:00', defaultFinishTime: '18:30:00' })
 
 /** @purity pure */

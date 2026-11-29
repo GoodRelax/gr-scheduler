@@ -91,7 +91,7 @@ function diagnose(document: Document): Report {
   if (typeof seam !== 'function') {
     throw new Error('S-1: the Schedule entry (schedule.ts) publishes no diagnoseDelay')
   }
-  return seam(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 type Loose = Record<string, unknown>
@@ -221,11 +221,9 @@ const FS = 1
 const SS = 3
 const after = (uid: number, linkType = FS): Loose => ({
   predecessorUid: uid,
-  linkType,
+  type: linkType,
   linkLag: 0,
   lagFormat: 7,
-  carry: {},
-  carryElements: [],
 })
 
 interface Row {
@@ -234,24 +232,31 @@ interface Row {
   readonly tasks: readonly Loose[]
 }
 
+const uuidOfRow = (id: string): string =>
+  `00000000-0000-4000-8000-${[...id].map((one) => one.charCodeAt(0).toString(16)).join('').padStart(12, '0')}`
+
 function documentOf(statusDate: string | null, rows: readonly Row[], keepsWrittenPercent = false): Document {
-  const raw = taskGroupDocument(rows.map((row) => ({ id: row.id, parentId: row.parentId })))
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = rows.flatMap((row) => row.tasks)
-  raw.schedule.taskGroupMembers = rows.flatMap((row) =>
-    row.tasks.map((task) => ({ taskUid: task['uid'], taskGroupId: row.id })),
+  const raw = taskGroupDocument(
+    rows.map((row) => ({ id: uuidOfRow(row.id), parentId: row.parentId === null ? null : uuidOfRow(row.parentId) })),
+  )
+  if (statusDate === null) delete raw.scheduleData.project.statusDate
+  else raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = rows.flatMap((row) =>
+    row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: uuidOfRow(row.id) } })),
   )
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   if (!keepsWrittenPercent) return decoded.document
   // Why: a GRS JSON read recounts percentComplete (FR-012); VC-5 stands on a value an MSPDI import keeps (FR-021).
-  const written = new Map(raw.schedule.tasks.map((task: Loose) => [task['uid'], task['percentComplete']]))
-  const tasks = decoded.document.schedule.tasks.map((task) => ({
+  const written = new Map(raw.scheduleData.tasks.map((task: Loose) => [task['uid'], task['percentComplete']]))
+  const tasks = (decoded.document.scheduleData.tasks ?? []).map((task) => ({
     ...task,
-    percentComplete: (written.get(task.uid) as number | null | undefined) ?? task.percentComplete,
+    ...(((written.get(task.uid) as number | undefined) ?? task.percentComplete) === undefined
+      ? {}
+      : { percentComplete: (written.get(task.uid) as number | undefined) ?? task.percentComplete }),
   }))
-  return { ...decoded.document, schedule: { ...decoded.document.schedule, tasks } }
+  return { ...decoded.document, scheduleData: { ...decoded.document.scheduleData, tasks } }
 }
 
 const STATUS = F(15)
@@ -278,7 +283,7 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
       parentId: 'r0',
       tasks: [
         taskOf(A, { name: 'Design', parentTaskUid: P, start: S(6), finish: F(8), actualStart: S(6), percentComplete: 40 }),
-        taskOf(B, { name: 'Build', parentTaskUid: P, start: S(9), finish: F(13), dependencies: [after(A)] }),
+        taskOf(B, { name: 'Build', parentTaskUid: P, start: S(9), finish: F(13), predecessorLinks: [after(A)] }),
       ],
     },
     {
@@ -301,7 +306,7 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
           finish: F(13),
           actualStart: S(13),
           percentComplete: 30,
-          dependencies: [after(A2)],
+          predecessorLinks: [after(A2)],
         }),
       ],
     },
@@ -320,8 +325,8 @@ const TRUST = (statusDate: string | null): Document =>
       parentId: 'r0',
       tasks: [
         taskOf(C, { name: 'Contract', parentTaskUid: R, start: S(6), finish: F(8), percentComplete: 50 }),
-        taskOf(D, { name: 'Delivery', parentTaskUid: R, start: S(9), finish: F(10), dependencies: [after(C)] }),
-        taskOf(E, { name: 'Acceptance', parentTaskUid: R, start: S(13), finish: F(14), dependencies: [after(D)] }),
+        taskOf(D, { name: 'Delivery', parentTaskUid: R, start: S(9), finish: F(10), predecessorLinks: [after(C)] }),
+        taskOf(E, { name: 'Acceptance', parentTaskUid: R, start: S(13), finish: F(14), predecessorLinks: [after(D)] }),
         taskOf(FF, {
           name: 'Fitting',
           parentTaskUid: R,
@@ -344,7 +349,7 @@ const DOUBT = documentOf(STATUS, [
     id: 'r1',
     parentId: 'r0',
     tasks: [
-      taskOf(L, { name: 'Listing', parentTaskUid: K, start: S(6), finish: F(10), dependencies: [after(K, SS)] }),
+      taskOf(L, { name: 'Listing', parentTaskUid: K, start: S(6), finish: F(10), predecessorLinks: [after(K, SS)] }),
       taskOf(M, { name: 'Mockup', parentTaskUid: K, start: S(6), finish: F(8) }),
     ],
   },
@@ -365,7 +370,7 @@ const DERIVED = documentOf(STATUS, [
     id: 'r1b',
     parentId: 'r0',
     // Why: Z starts the morning after Y's finish (VC-15 by instants, CR-710), so Y's 7 days (BD-1, CR-633) reach Z's end whole.
-    tasks: [taskOf(Z, { name: 'Zoning', parentTaskUid: W, start: S(9), finish: F(13), dependencies: [after(Y)] })],
+    tasks: [taskOf(Z, { name: 'Zoning', parentTaskUid: W, start: S(9), finish: F(13), predecessorLinks: [after(Y)] })],
   },
   {
     id: 'r2',
@@ -478,7 +483,7 @@ const markOf = (report: Report, uid: number): string | undefined => marksOf(repo
 const PAINTED = ['DG-1', 'DG-2', 'DG-3']
 
 const taskIn = (document: Document, uid: number): Loose => {
-  const found = (document.schedule.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
+  const found = (document.scheduleData.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
   if (found === undefined) throw new Error(`no task ${uid}`)
   return found
 }
@@ -523,9 +528,9 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
 
   it('every schedule below decodes (the fixtures, not the seam)', () => {
     for (const one of [CHAIN_TASK_GROUPS(STATUS), TRUST(STATUS), DOUBT, DERIVED, TWO_CANDIDATES, NO_CANDIDATE]) {
-      expect(one.schedule.tasks.length).toBeGreaterThan(0)
+      expect((one.scheduleData.tasks ?? []).length).toBeGreaterThan(0)
     }
-    for (const one of [LONE_MILESTONE, ACHIEVED, EARLY_GATE]) expect(one.schedule.tasks.length).toBeGreaterThan(0)
+    for (const one of [LONE_MILESTONE, ACHIEVED, EARLY_GATE]) expect((one.scheduleData.tasks ?? []).length).toBeGreaterThan(0)
   })
 })
 
@@ -546,7 +551,7 @@ describe(`FR-130 -- ${FR_130_NO_STATUS}`, () => {
 
   it('DX-2: the report carries the status date it diagnosed at', () => {
     const document = CHAIN_TASK_GROUPS(STATUS)
-    const statusDate = document.schedule.project.statusDate
+    const statusDate = document.scheduleData.project?.statusDate
     expect(leavesOf(diagnose(document))).toContainEqual(statusDate)
   })
 })
@@ -574,14 +579,14 @@ describe(`FR-130 -- ${FR_130_NO_WRITE}`, () => {
   })
 
   // Spec: IMPS-693
-  it(`${FR_135_NOT_WRITTEN} -- Y keeps parentTaskUid null`, () => {
+  it(`${FR_135_NOT_WRITTEN} -- Y keeps parentTaskUid absent`, () => {
     diagnose(DERIVED)
-    expect(taskIn(DERIVED, Y)['parentTaskUid']).toBeNull()
+    expect(taskIn(DERIVED, Y)['parentTaskUid']).toBeUndefined()
   })
 
-  it(`${FR_136_NO_WRITE} -- M1 keeps actualFinish null`, () => {
+  it(`${FR_136_NO_WRITE} -- M1 keeps actualFinish absent`, () => {
     diagnose(ACHIEVED)
-    expect(taskIn(ACHIEVED, M1)['actualFinish']).toBeNull()
+    expect(taskIn(ACHIEVED, M1)['actualFinish']).toBeUndefined()
   })
 })
 

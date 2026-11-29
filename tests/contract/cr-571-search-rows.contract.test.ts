@@ -10,7 +10,7 @@ import {
   taskGroupNameOf,
   searchRowsOf,
   type CommentBoxSearchRow,
-  type Schedule,
+  type ScheduleData,
   type TaskSearchRow,
 } from '../../src/entity/document-model/schedule/schedule'
 import { isSearchWordFound } from '../../src/entity/document-model/schedule/schedule-search'
@@ -75,47 +75,54 @@ const T_331_FIELDS: Readonly<Record<string, { readonly table: 'タスク' | 'コ
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Record<string, unknown> }
+) as { readonly scheduleData: Record<string, unknown> }
 type Loose = Record<string, unknown>
-const templateTasks = TEMPLATE.schedule['tasks'] as readonly Loose[]
-const templateGroups = TEMPLATE.schedule['taskGroups'] as readonly Loose[]
-const templateResources = TEMPLATE.schedule['resources'] as readonly Loose[]
-const templateAssignments = TEMPLATE.schedule['assignments'] as readonly Loose[]
+const templateTasks = TEMPLATE.scheduleData['tasks'] as readonly Loose[]
+const templateGroups = TEMPLATE.scheduleData['taskGroups'] as readonly Loose[]
+const templateResources = TEMPLATE.scheduleData['resources'] as readonly Loose[]
+const templateAssignments = TEMPLATE.scheduleData['assignments'] as readonly Loose[]
 
-const R1 = 'task-group-1'
-const R11 = 'task-group-1-1'
-const R12 = 'task-group-1-2'
-const R2 = 'task-group-2'
+const R1 = '00000000-0000-4000-8000-000000000010'
+const R11 = '00000000-0000-4000-8000-000000000011'
+const R12 = '00000000-0000-4000-8000-000000000012'
+const R2 = '00000000-0000-4000-8000-000000000020'
 
+const { name: _groupName, showMode: _showMode, representativeTaskUid: _representative, ...TEMPLATE_GROUP } = templateGroups[0] as Loose
 const group = (id: string, parentId: string | null, order: number, label: string | null, derivedFromTaskUid: number | null): Loose => ({
-  ...(templateGroups[0] as Loose),
+  ...TEMPLATE_GROUP,
   id,
-  parentId,
-  order,
-  name: label,
-  derivedFromTaskUid,
-  treeState: 'auto',
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+  siblingIndex: order,
+  ...(label === null ? {} : { name: label }),
+  ...(derivedFromTaskUid === null ? {} : { representativeTaskUid: derivedFromTaskUid }),
 })
 
-const task = (uid: number, name: string | null, start: string, finish: string, extra: Loose = {}): Loose => ({
-  ...(templateTasks[0] as Loose),
-  uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
-  name,
-  start,
-  finish,
-  milestone: false,
-  notes: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  dependencies: [],
-  ...extra,
-})
+const {
+  parentTaskUid: _parentTaskUid,
+  notes: _notes,
+  actualStart: _actualStart,
+  stop: _stop,
+  actualFinish: _actualFinish,
+  resume: _resume,
+  resumeValid: _resumeValid,
+  percentComplete: _percentComplete,
+  predecessorLinks: _predecessorLinks,
+  ...TEMPLATE_TASK
+} = templateTasks[0] as Loose
+
+const task = (uid: number, name: string | null, start: string, finish: string, extra: Loose = {}): Loose => {
+  const { name: _name, ...base } = TEMPLATE_TASK
+  return {
+    ...base,
+    uid,
+    siblingIndex: uid,
+    ...(name === null ? {} : { name }),
+    start,
+    finish,
+    milestone: false,
+    ...extra,
+  }
+}
 
 const resource = (uid: number, name: string): Loose => ({ ...(templateResources[0] as Loose), uid, name })
 const assignment = (uid: number, taskUid: number, resourceUid: number): Loose => ({
@@ -127,16 +134,19 @@ const assignment = (uid: number, taskUid: number, resourceUid: number): Loose =>
 
 const commentBox = (id: string, text: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
   id,
-  leaderShapeKind: null,
   text,
-  anchorDate,
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    ...(anchorDate === null ? {} : { dateTime: anchorDate }),
+    taskGroupId: anchorTaskGroupId,
+    taskGroupTopOffsetPercent: 50,
+  },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
 const D = (day: string): string => `${day}T00:00:00`
@@ -144,12 +154,22 @@ const D = (day: string): string => `${day}T00:00:00`
 // Why: R12 comes before R11 in the array but after it by AT-55 order, so array order cannot pass for tree order.
 const GROUPS = [
   group(R1, null, 0, '1. Program', null),
-  group(R12, R1, 1, null, 203),
+  group(R12, R1, 1, 'Design', 203),
   group(R11, R1, 0, '1.5 Steering', null),
   group(R2, null, 1, '2. Review Delivery', null),
 ]
 
-const TASKS = [
+const MEMBERS: Readonly<Record<number, string>> = {
+  201: R11,
+  202: R2,
+  203: R12,
+  204: R2,
+  205: R1,
+  206: R1,
+  207: R11,
+}
+
+const TASKS: readonly Loose[] = [
   task(201, 'PM レビュー', D('2026-05-01'), D('2026-05-10'), { actualStart: D('2026-05-01') }),
   task(202, null, D('2026-04-01'), D('2026-04-03')),
   task(203, 'Design', D('2026-04-01'), D('2026-04-20')),
@@ -157,17 +177,7 @@ const TASKS = [
   task(205, 'Budget', D('2026-04-10'), D('2026-04-12'), { notes: 'PM review of the steering budget' }),
   task(206, 'Scope', D('2026-04-05'), D('2026-04-06'), { actualStart: D('2026-04-05'), actualFinish: D('2026-04-06') }),
   task(207, 'Charter', D('2026-05-01'), D('2026-05-02')),
-]
-
-const MEMBERS = [
-  { taskUid: 201, taskGroupId: R11 },
-  { taskUid: 202, taskGroupId: R2 },
-  { taskUid: 203, taskGroupId: R12 },
-  { taskUid: 204, taskGroupId: R2 },
-  { taskUid: 205, taskGroupId: R1 },
-  { taskUid: 206, taskGroupId: R1 },
-  { taskUid: 207, taskGroupId: R11 },
-]
+].map((one: Loose) => ({ ...one, grs: { ...(one['grs'] as Loose), taskGroupId: MEMBERS[one['uid'] as number] } }))
 
 // Why: resource 302 is assigned before 301, the reverse of both uid and reading order, so
 // SQ-2's assignment order is the only rule that gives it.
@@ -182,18 +192,15 @@ const COMMENT_BOXES = [
 ]
 
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE.scheduleData,
   tasks: TASKS,
   taskGroups: GROUPS,
-  taskGroupMembers: MEMBERS,
   resources: RESOURCES,
   assignments: ASSIGNMENTS,
   commentBoxes: COMMENT_BOXES,
-  taskVisuals: [],
   highlightBoxes: [],
-  taskOrigins: [],
   baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const uidsOf = (rows: readonly TaskSearchRow[]): readonly number[] => rows.map((row) => Number(row.taskUid))
 const idsOf = (rows: readonly CommentBoxSearchRow[]): readonly string[] => rows.map((row) => String(row.commentBoxId))
@@ -350,8 +357,8 @@ describe('T-331 -- the value column of each row, on one task and one comment box
     expect(taskRowOf(202).rowPath).toEqual(['2. Review Delivery'])
   })
 
-  it('SQ-6 reads a derived task group name the way AT-53 / AT-54 give it (the one taskGroupNameOf of PI-1)', () => {
-    // Step: R12 has no label and takes its name from task 203 (AT-54, FR-004 TC-12)
+  it('SQ-6 reads the STORED task group name the way AT-53 gives it (the one taskGroupNameOf of PI-1)', () => {
+    // Step: R12 holds the name copied from task 203 when it was named (JDG-3303, JDG-3313)
     expect(taskGroupNameOf(SCHEDULE, R12)).toBe('Design')
     expect(taskGroupNameOf(SCHEDULE, R11)).toBe('1.5 Steering')
     expect(taskRowOf(203).rowPath).toEqual(['1. Program', 'Design'])

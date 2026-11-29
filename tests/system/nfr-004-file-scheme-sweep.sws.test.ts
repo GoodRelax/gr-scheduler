@@ -661,7 +661,8 @@ async function zoomStroke(
 // Spec: FR-039, S-234, T-260, SE-2, SE-4
 const DISPLAY_SCALE_STEPS: readonly number[] = (() => {
   const row = specTable('T-202').rows.find((one) => one.id === 'S-234')
-  const steps = (row?.cells[1] ?? '').match(/\d+/g)?.map(Number) ?? []
+  // Why: beta S-234 lists ratios (displayScaleRatio, 1 = 100%); the T-260 message shows percent.
+  const steps = (row?.cells[1] ?? '').match(/\d+(?:\.\d+)?/g)?.map((ratio) => Math.round(Number(ratio) * 100)) ?? []
   if (steps.length < 2) throw new Error('table T-202 row S-234 lists no display scale steps to read')
   return steps
 })()
@@ -1009,14 +1010,14 @@ let placedCommentBoxTip: Spot | null = null
 
 function fixableDocumentText(): string {
   const base = JSON.parse(taskGroupsDocument({ rows: 2, parentTaskOf: {} })) as {
-    schedule: { project: { statusDate: string | null }; tasks: Record<string, unknown>[] }
+    scheduleData: { project: { statusDate: string | null }; tasks: Record<string, unknown>[] }
   }
-  base.schedule.project.statusDate = '2027-05-31T17:00:00'
+  base.scheduleData.project.statusDate = '2027-05-31T17:00:00'
   const dates: Record<number, readonly [string, string, string?]> = {
     1: ['2027-05-10', '2027-05-14'],
     2: ['2027-05-17', '2027-05-21', '2027-05-28'],
   }
-  for (const task of base.schedule.tasks) {
+  for (const task of base.scheduleData.tasks) {
     const given = dates[task['uid'] as number]
     if (given === undefined) continue
     task['start'] = `${given[0]}T08:00:00`
@@ -1025,8 +1026,7 @@ function fixableDocumentText(): string {
       task['actualStart'] = `${given[2]}T08:00:00`
       task['percentComplete'] = 30
     }
-    task['dependencies'] =
-      task['uid'] === 2 ? [{ predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }] : []
+    if (task['uid'] === 2) task['predecessorLinks'] = [{ predecessorUid: 1, type: 1 }]
   }
   return JSON.stringify(base)
 }
@@ -1704,8 +1704,8 @@ const PROBES: readonly Probe[] = [
       const uid = await taskUidAt(p, g.barBody)
       const pxPerDay = await p.evaluate(
         (asked: { uid: number; width: number; dayMs: number }) => {
-          const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { schedule: { tasks: { uid: number; start: string; finish: string }[] } } } }).grSchedulerAgentApi
-          const task = api.readDocument().schedule.tasks.find((one) => one.uid === asked.uid)
+          const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { scheduleData: { tasks: { uid: number; start: string; finish: string }[] } } } }).grSchedulerAgentApi
+          const task = api.readDocument().scheduleData.tasks.find((one) => one.uid === asked.uid)
           if (task === undefined) return null
           const days = (Date.parse(`${task.finish}Z`) - Date.parse(`${task.start}Z`)) / asked.dayMs
           return days > 0 ? asked.width / days : null
@@ -1718,16 +1718,16 @@ const PROBES: readonly Probe[] = [
         async (asked: { uid: number; days: number; dayMs: number }) => {
           const api = (window as unknown as {
             grSchedulerAgentApi: {
-              readDocument(): { schedule: { tasks: { uid: number; finish: string }[] } }
+              readDocument(): { scheduleData: { tasks: { uid: number; finish: string }[] } }
               readStamp(): unknown
-              applyCommands(request: unknown): Promise<{ ok: boolean }>
+              applyCommands(request: unknown): Promise<{ isAccepted: boolean }>
             }
           }).grSchedulerAgentApi
-          const task = api.readDocument().schedule.tasks.find((one) => one.uid === asked.uid)
+          const task = api.readDocument().scheduleData.tasks.find((one) => one.uid === asked.uid)
           if (task === undefined) return false
           const deadline = new Date(Date.parse(`${task.finish}Z`) + asked.days * asked.dayMs).toISOString().slice(0, 19)
-          const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTaskDeadline', taskUid: asked.uid, deadline }] })
-          return answer.ok
+          const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: asked.uid, set: { deadline } }] })
+          return answer.isAccepted
         },
         { uid, days: pastFinishDays, dayMs: DAY_MS },
       )
@@ -1760,9 +1760,9 @@ const PROBES: readonly Probe[] = [
         const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): unknown } }).grSchedulerAgentApi
         const exported = api.exportJson() as { value?: unknown } | string
         const text = typeof exported === 'string' ? exported : String(exported.value ?? '')
-        const exportedDocument = JSON.parse(text) as { schedule: { tasks: { start: string | null; finish: string | null }[] } }
+        const exportedDocument = JSON.parse(text) as { scheduleData: { tasks: { start: string | null; finish: string | null }[] } }
         let count = 0
-        for (const task of exportedDocument.schedule.tasks) {
+        for (const task of exportedDocument.scheduleData.tasks) {
           if (task.start === null || task.finish === null) continue
           const start = Date.parse(`${task.start}Z`)
           const finish = Date.parse(`${task.finish}Z`)
@@ -1888,12 +1888,12 @@ const PROBES: readonly Probe[] = [
       await openAgentApi(p)
       const accepted = await p.evaluate(async () => {
         const api = (window as unknown as {
-          grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): Promise<{ ok: boolean }> }
+          grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): Promise<{ isAccepted: boolean }> }
         }).grSchedulerAgentApi
-        const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTimeOfDayVisible', isTimeOfDayVisible: true }] })
-        return answer.ok
+        const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editDocumentSettings', set: { isTimeOfDayVisible: true } }] })
+        return answer.isAccepted
       })
-      if (!accepted) throw new Error('MK-17: the Agent API refused to show the time of day (CM-97)')
+      if (!accepted) throw new Error('MK-17: the Agent API refused to show the time of day (CM-111)')
       await settled(p)
       await selectBar(p, await geometryOf(p))
     },
@@ -1902,9 +1902,9 @@ const PROBES: readonly Probe[] = [
       const finishOf = (): Promise<string | null> =>
         p.evaluate((wanted: number) => {
           const api = (window as unknown as {
-            grSchedulerAgentApi: { readDocument(): { schedule: { tasks: { uid: number; finish: string | null }[] } } }
+            grSchedulerAgentApi: { readDocument(): { scheduleData: { tasks: { uid: number; finish: string | null }[] } } }
           }).grSchedulerAgentApi
-          return api.readDocument().schedule.tasks.find((one) => one.uid === wanted)?.finish ?? null
+          return api.readDocument().scheduleData.tasks.find((one) => one.uid === wanted)?.finish ?? null
         }, uid)
       const before = await finishOf()
       await p.keyboard.down('Alt')

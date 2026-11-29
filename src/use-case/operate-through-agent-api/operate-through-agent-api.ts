@@ -9,8 +9,12 @@ import type { PlanRefusal, ReplacementRefusal } from '../apply-document-change/a
 export type WriteRefusalReason =
   | 'staleStamp'
   | 'commandRefused'
-  | 'notOwnStep'
-  | Extract<PlanRefusal, { readonly step: 'WS-2' }>['reason']
+  | 'notOwnEdit'
+  | 'historyEmpty'
+  | 'dragInProgress'
+  | 'inPlaceEditInProgress'
+  | 'questionInProgress'
+  | 'noticeDeliveryInProgress'
 
 // Provisional: OPQ-26
 // Spec: UC-012, AV-4, WS-1, WS-2, WS-3
@@ -26,34 +30,41 @@ export function reasonOfPlanRefusal(refusal: PlanRefusal): WriteRefusalReason {
   }
 }
 
-// Provisional: OPQ-26
-// Spec: UC-012, AG-2, AG-3, AG-9
+// Spec: AV-4, AG-9
+const MOMENT_REFUSAL_MESSAGES: Readonly<Record<Extract<PlanRefusal, { readonly step: 'WS-2' }>['reason'], string>> = {
+  dragInProgress: 'A person is dragging on the page; try again shortly.',
+  inPlaceEditInProgress: 'A person has not finished typing in place on the page; try again shortly.',
+  questionInProgress: 'The page is asking the person a question; try again shortly.',
+  noticeDeliveryInProgress: 'The page is handing out the notices of a change; try again shortly.',
+}
+
+// Spec: UC-012, AG-2, AG-3, AG-9, AV-3, JDG-3285
+// Why: the message is read by the agent, so it names no row of the specification.
 /** @purity pure */
-export function ruleOfPlanRefusal(refusal: PlanRefusal): string {
+export function planRefusalMessage(refusal: PlanRefusal): string {
   switch (refusal.step) {
     case 'WS-1':
-      return 'AG-2'
+      return 'The stamp you passed is not the current one; read again and retry.'
     case 'WS-2':
-      return refusal.reason === 'deliveringNotices' ? 'Chapter 5.5' : 'AG-9'
+      return MOMENT_REFUSAL_MESSAGES[refusal.reason]
     case 'WS-3':
-      return 'AG-3'
+      return 'The batch was not applied: a command of it was refused (commandRefusals names it).'
   }
 }
 
 // Provisional: OPQ-26
 // Spec: UC-012, AV-4, AG-10
-// Why: commandRefused for an empty side of the history: AV-4 has no reason of its own, and notAvailable means a missing component.
 /** @purity pure */
 export function reasonOfStepRefusal(refusal: ReplacementRefusal): WriteRefusalReason {
   if (refusal.step !== 'WS-3') return reasonOfPlanRefusal(refusal)
-  return refusal.reason === 'notOwnStep' ? 'notOwnStep' : 'commandRefused'
+  return refusal.reason === 'notOwnStep' ? 'notOwnEdit' : 'historyEmpty'
 }
 
 // Provisional: OPQ-26
-// Spec: UC-012, AG-10, FR-031
+// Spec: UC-012, AG-10, FR-031, AV-3, JDG-3285
 /** @purity pure */
 export function stepRefusalWhat(refusal: ReplacementRefusal): string {
-  if (refusal.step !== 'WS-3') return `${refusal.step} refused it; the rule is ${ruleOfPlanRefusal(refusal)}`
-  if (refusal.reason === 'notOwnStep') return 'AG-10: the step was written by another writer, not by you'
-  return 'FR-031: the history holds no step to move'
+  if (refusal.step !== 'WS-3') return planRefusalMessage(refusal)
+  if (refusal.reason === 'notOwnStep') return 'The step was written by another writer, not by you.'
+  return 'The history holds no step to move.'
 }

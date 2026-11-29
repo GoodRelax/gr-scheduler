@@ -850,12 +850,12 @@
   {
    "specTableRowId": "IC-59",
    "label": {
-    "ja": "親に格納",
+    "ja": "親へしまう",
     "en": "Retract Into Parent"
    },
    "hint": {
-    "ja": "このタスクグループ自身を親に格納する",
-    "en": "Retract this task group itself into its parent"
+    "ja": "このタスクグループを配下ごと親へしまう。[∨] を押すと、再び表示する。",
+    "en": "Retract this task group into its parent. Press [∨] to show the task group again."
    }
   },
   {
@@ -1426,8 +1426,8 @@
     "en": "Expand Below"
    },
    "hint": {
-    "ja": "折りたたんだタスクグループをすべて展開する",
-    "en": "Expand every task group that was collapsed"
+    "ja": "すべてのタスクグループを展開する。",
+    "en": "Expand every task group."
    }
   },
   {
@@ -1437,8 +1437,8 @@
     "en": "Collapse Below"
    },
    "hint": {
-    "ja": "すべてのタスクグループを折りたたむ",
-    "en": "Collapse every task group"
+    "ja": "すべてのタスクグループを折りたたむ。縦にズームインすると戻る。",
+    "en": "Collapse every task group. Zoom in vertically to show them again."
    }
   },
   {
@@ -1448,8 +1448,8 @@
     "en": "Expand One Level"
    },
    "hint": {
-    "ja": "最も浅い段のタスクグループだけを戻す。その配下は折りたたんだままにする",
-    "en": "Bring back only the shallowest task groups, leaving what is under them collapsed"
+    "ja": "最上位のタスクグループを展開する。",
+    "en": "Expand the top-level task groups."
    }
   },
   {
@@ -1853,20 +1853,6 @@
    }
   },
   {
-   "specTableRowId": "K-2",
-   "label": {
-    "ja": "目盛の|帯の|高さ",
-    "en": "Ruler Height"
-   }
-  },
-  {
-   "specTableRowId": "K-3",
-   "label": {
-    "ja": "目盛の文字",
-    "en": "Ruler Font Size"
-   }
-  },
-  {
    "specTableRowId": "K-112",
    "label": {
     "ja": "目盛ラベルどうしの隙間（横）",
@@ -1975,7 +1961,7 @@
    "specTableRowId": "K-16",
    "label": {
     "ja": "ダンベル",
-    "en": "shapeHeightOf.endpointSpan"
+    "en": "shapeHeightOf.dumbbell"
    }
   },
   {
@@ -2742,13 +2728,6 @@
    }
   },
   {
-   "specTableRowId": "K-138",
-   "label": {
-    "ja": "段 0 の|木の|状態",
-    "en": "Top-Level Tree State"
-   }
-  },
-  {
    "specTableRowId": "K-140",
    "label": {
     "ja": "遅延診断時に|親タスクの|進捗の|疑義を|許す|日数",
@@ -3361,6 +3340,17 @@
    }
   },
   {
+   "specTableRowId": "RS-91",
+   "text": {
+    "ja": "この文書は古い形式（α 版）で書かれており、この版では開けません",
+    "en": "This document is in an older (alpha) format, and this version cannot open it."
+   },
+   "nextStep": {
+    "ja": "変換の HTML を {converterUrl} からダウンロードし、文書を変換してから開いてください",
+    "en": "Download the converter from {converterUrl}, convert the document, then open the converted file."
+   }
+  },
+  {
    "specTableRowId": "RS-49",
    "text": {
     "ja": "担当の名前を変えました。この担当が付いているタスクの表示が変わります",
@@ -3951,17 +3941,6 @@
    "text": {
     "ja": "暦が 1 つも無いので、このファイルは開けません",
     "en": "The file has no calendar, so it cannot be opened."
-   },
-   "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
-   }
-  },
-  {
-   "specTableRowId": "IV-8",
-   "text": {
-    "ja": "名前の無いタスクグループがあるので、このファイルは開けません",
-    "en": "A task group has no name, so this file cannot be opened."
    },
    "nextStep": {
     "ja": "書き出したときのファイルをそのまま開いてください",
@@ -4778,14 +4757,14 @@
    }
   },
   {
-   "spelling": "dimgray",
+   "spelling": "dimGray",
    "text": {
     "ja": "濃い灰色",
     "en": "Dark gray"
    }
   },
   {
-   "spelling": "lightgray",
+   "spelling": "lightGray",
    "text": {
     "ja": "薄い灰色",
     "en": "Light gray"
@@ -5624,8 +5603,8 @@
   {
    "part": "groupRulerAndStack",
    "text": {
-    "ja": "目盛と積む向き",
-    "en": "Ruler and Stack Direction"
+    "ja": "積む向き",
+    "en": "Stack Direction"
    }
   },
   {
@@ -5748,20 +5727,6 @@
    }
   },
   {
-   "part": "expandedAuto",
-   "text": {
-    "ja": "開く（自動）",
-    "en": "Expanded (auto)"
-   }
-  },
-  {
-   "part": "collapsed",
-   "text": {
-    "ja": "畳む",
-    "en": "Collapsed"
-   }
-  },
-  {
    "part": "notSet",
    "text": {
     "ja": "決めていない",
@@ -5829,13 +5794,6 @@
    "text": {
     "ja": "なし",
     "en": "None"
-   }
-  },
-  {
-   "part": "pixels",
-   "text": {
-    "ja": "{n} px",
-    "en": "{n} px"
    }
   },
   {

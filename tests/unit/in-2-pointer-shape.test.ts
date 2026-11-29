@@ -21,7 +21,7 @@ import type {
   ScreenSurface,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task, TaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type {
   BarGeometry,
   Point,
@@ -36,7 +36,6 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((row) => row.id === id)
@@ -114,67 +113,48 @@ const NEW_STONE_DAY = '2026-04-28'
 // Why: wide, so a day is legible to the probes.
 const PX_PER_DAY_AT_1X = 20
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
-  ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
-    milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
-  }) as unknown as Task
-
 // Spec: SH-5
-const milestoneVisual = (taskUid: number): TaskVisual =>
-  ({
-    taskUid,
-    shapeKind: 'milestone',
-    milestoneGlyph: 'diamond',
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }) as unknown as TaskVisual
+const task = (over: Partial<Task> & { readonly uid: number; readonly taskGroupId: string }): Task => {
+  const { taskGroupId, ...rest } = over
+  return {
+    siblingIndex: over.uid,
+    milestone: false,
+    percentComplete: 0,
+    ...rest,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
+  } as unknown as Task
+}
 
 const taskGroupOfSchedule = (id: string, order: number) => ({
   id,
-  parentId: null,
   name: `row ${order}`,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: {
+      ...structuredClone(template.documentSettings),
+      dayWidthPx: PX_PER_DAY_AT_1X,
+    },
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
         task({
           uid: BAR_UID,
+          taskGroupId: BAR_TASK_GROUP,
           start: BAR_START,
           finish: BAR_FINISH,
           actualStart: BAR_ACTUAL_START,
@@ -183,6 +163,7 @@ function fixtureDocument(): Document {
         }),
         task({
           uid: STONE_UID,
+          taskGroupId: STONE_TASK_GROUP,
           start: STONE_DAY,
           finish: STONE_DAY,
           milestone: true,
@@ -191,36 +172,18 @@ function fixtureDocument(): Document {
         }),
         task({
           uid: NEW_STONE_UID,
+          taskGroupId: NEW_STONE_TASK_GROUP,
           start: NEW_STONE_DAY,
           finish: NEW_STONE_DAY,
           milestone: true,
         }),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [
         taskGroupOfSchedule(BAR_TASK_GROUP, 0),
         taskGroupOfSchedule(STONE_TASK_GROUP, 1),
         taskGroupOfSchedule(NEW_STONE_TASK_GROUP, 2),
       ],
-      taskGroupMembers: [
-        { taskUid: BAR_UID, taskGroupId: BAR_TASK_GROUP },
-        { taskUid: STONE_UID, taskGroupId: STONE_TASK_GROUP },
-        { taskUid: NEW_STONE_UID, taskGroupId: NEW_STONE_TASK_GROUP },
-      ],
-      taskVisuals: [milestoneVisual(STONE_UID), milestoneVisual(NEW_STONE_UID)],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      // Why: S-1 is a constant; the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   return draft as unknown as Document
 }

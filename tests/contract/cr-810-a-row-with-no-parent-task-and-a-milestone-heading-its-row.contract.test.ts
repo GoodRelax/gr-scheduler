@@ -11,7 +11,7 @@ import {
   workingCalendarOf,
   type DelayDiagnosticsReport,
   type DelayFixCheck,
-  type DelayFixRow,
+  type FixProposalRow as DelayFixRow,
 } from '../../src/entity/document-model/schedule/schedule'
 import { editDocument, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import type { SettingsLimits } from '../../src/use-case/edit-document/edit-document-settings'
@@ -39,91 +39,75 @@ interface TaskSpec {
 
 const idOfGroupAt = (index: number): string => `dddddddd-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
 
-// Why: a bench document whose task groups are named by the test, several tasks per group, with every parentTaskUid null (nothing is written by hand).
 function documentOf(groups: readonly GroupSpec[], tasks: readonly TaskSpec[]): Document {
   const idOf = (key: string): string => {
     const at = groups.findIndex((one) => one.key === key)
     if (at < 0) throw new Error(`no group ${key}`)
     return idOfGroupAt(at)
   }
+  const byUid = [...tasks].sort((a, b) => a.uid - b.uid)
   const taskText = (one: TaskSpec): Loose => ({
     uid: one.uid,
-    parentTaskUid: null,
-    wbsOrder: one.uid,
+    siblingIndex: byUid.indexOf(one),
     name: one.name ?? `Task ${String(one.uid)}`,
     start: `${one.start}T08:00:00`,
     finish: one.milestone === true ? `${one.start}T08:00:00` : `${one.finish}T17:00:00`,
     milestone: one.milestone === true,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: {
+      style: {
+        ...(one.milestone === true ? { milestoneShape: 'diamond' } : { taskShape: 'rectangle' }),
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId: idOf(one.group),
+    },
   })
+  const siblingIndexOf = (one: GroupSpec): number => groups.filter((other) => other.parent === one.parent).indexOf(one)
   const raw: Loose = {
     $schema: TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: {
-        ...structuredClone(TEMPLATE['schedule'].project),
-        uidHighWaterMark: 1000,
-        statusDate: STATUS_DATE_BEFORE_ALL,
-      },
-      calendars: structuredClone(TEMPLATE['schedule'].calendars),
-      tasks: tasks.map(taskText),
-      resources: [],
-      assignments: [],
-      taskGroups: groups.map((one, index) => ({
-        id: idOfGroupAt(index),
-        parentId: one.parent === null ? null : idOf(one.parent),
-        name: one.name,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'expanded',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: idOf(one.group) })),
-      taskVisuals: tasks.map((one) => ({
-        taskUid: one.uid,
-        shapeKind: null,
-        milestoneGlyph: null,
-        fillColor: null,
-        strokeColor: null,
-        strokeWidthPx: null,
-      })),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),
-      scrollDate: '2027-05-01T00:00:00',
-      scrollTaskGroupId: idOfGroupAt(0),
-      scrollTaskGroupFraction: 0,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      verticalZoom: { ratio: 1 },
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2027-05-01',
+        topEdgeTaskGroupId: idOfGroupAt(0),
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: structuredClone(TEMPLATE['documentStamp']),
-    changeLog: [],
+    scheduleData: {
+      ...structuredClone(TEMPLATE['scheduleData']),
+      highestIssuedUid: 1000,
+      project: {
+        ...structuredClone(TEMPLATE['scheduleData'].project),
+        statusDate: STATUS_DATE_BEFORE_ALL,
+      },
+      calendars: structuredClone(TEMPLATE['scheduleData'].calendars),
+      tasks: tasks.map(taskText),
+      resources: undefined,
+      assignments: undefined,
+      taskGroups: groups.map((one, index) => ({
+        id: idOfGroupAt(index),
+        ...(one.parent === null ? {} : { parentTaskGroupId: idOf(one.parent) }),
+        ...(one.name === null ? {} : { name: one.name }),
+        siblingIndex: siblingIndexOf(one),
+        style: { color: { type: 'theme' } },
+        ...(one.parent === null ? {} : { showMode: 'shown' }),
+      })),
+      commentBoxes: undefined,
+      highlightBoxes: undefined,
+      baselineTasks: undefined,
+    },
   }
   const opened = documentFromJson(JSON.stringify(raw), BUILT_VERSION)
   if (!opened.ok) throw new Error(`the bench document is refused: ${JSON.stringify(opened.faults)}`)
   return opened.document
 }
 
-const diagnose = (document: Document): DelayDiagnosticsReport => diagnoseDelay(document, workingCalendarOf(document.schedule))
+const diagnose = (document: Document): DelayDiagnosticsReport => diagnoseDelay(document, workingCalendarOf(document.scheduleData))
 
 const proposalsOf = (document: Document, checks: readonly DelayFixCheck[] = []): readonly DelayFixRow[] =>
   proposeDelayFixes(document, diagnose(document), checks)
@@ -145,16 +129,16 @@ function applyAll(document: Document, commands: readonly unknown[]): Document {
 }
 
 const taskOf = (document: Document, uid: number): Loose => {
-  const found = (document.schedule.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
+  const found = (document.scheduleData.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
   if (found === undefined) throw new Error(`the document holds no task ${String(uid)}`)
   return found
 }
 
 const dayPart = (value: unknown): string => String(value).slice(0, 10)
-const highWaterMarkOf = (document: Document): number => (document.schedule.project as unknown as Loose)['uidHighWaterMark'] as number
+const highWaterMarkOf = (document: Document): number => document.scheduleData.highestIssuedUid as number
 
 const groupIdDrawing = (document: Document, uid: number): string | undefined =>
-  (document.schedule.taskGroupMembers as unknown as readonly Loose[]).find((one) => one['taskUid'] === uid)?.['taskGroupId'] as string | undefined
+  document.scheduleData.tasks?.find((one) => one.uid === uid)?.grs.taskGroupId
 
 
 describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not a wall', () => {
@@ -353,7 +337,7 @@ describe('CR-810 FA-25 -- one choose row per task group, the other Tasks of the 
     const choose = fixRowsOf(rows, 'FA-25').find((one) => one.fixKind === 'choose')
     expect(choose?.checked).toBe(false)
     expect(choose?.isCheckable).toBe(true)
-    expect(delayFixCommands(rows).filter((one) => one.kind === 'createTask')).toEqual([])
+    expect(delayFixCommands(rows).filter((one) => one.type === 'createTask')).toEqual([])
   })
 
   it('FM-1: checking the one-choice row takes its one choice and issues the bundle', () => {
@@ -363,9 +347,9 @@ describe('CR-810 FA-25 -- one choose row per task group, the other Tasks of the 
     const choose = rows.find((one) => one.key === key)
     expect(choose?.checked).toBe(true)
     expect(choose?.chosen).toBe(choose?.choices[0]?.key)
-    const kinds = delayFixCommands(rows).map((one) => one.kind)
+    const kinds = delayFixCommands(rows).map((one) => (one.type === 'editTask' && 'parentTaskUid' in one.set ? 'editTask set parentTaskUid' : one.type))
     expect(kinds.filter((one) => one === 'createTask')).toHaveLength(1)
-    expect(kinds.filter((one) => one === 'setTaskParentTask')).toHaveLength(3)
+    expect(kinds.filter((one) => one === 'editTask set parentTaskUid')).toHaveLength(3)
   })
 
   it('FA-25: a byHand row of the same task group cannot be checked into a bundle', () => {
@@ -395,16 +379,16 @@ describe('CR-810 FA-25 -- applying the bundle makes the parent Task and joins th
     return delayFixCommands(proposalsOf(document, keys))
   }
 
-  it('CM-6 / CM-9 / CM-18: one new Task, uid = previous high-water mark + 1, drawn on the group one up, named as the row, spanning the row', () => {
+  it('CM-6 / CM-105: one new Task, uid = previous high-water mark + 1, drawn on the group one up, named as the row, spanning the row', () => {
     const document = documentOf(GROUPS, TASKS)
     const before = highWaterMarkOf(document)
     const after = applyAll(document, bundleOf(document))
-    const created = after.schedule.tasks.filter((one) => !document.schedule.tasks.some((old) => old.uid === one.uid))
+    const created = (after.scheduleData.tasks ?? []).filter((one) => !(document.scheduleData.tasks ?? []).some((old) => old.uid === one.uid))
     expect(created).toHaveLength(1)
     const made = created[0] as unknown as Loose
     expect(made['uid']).toBe(before + 1)
     expect(made['name']).toBe('Phase A')
-    expect(made['milestone']).toBe(false)
+    expect(made['milestone'] ?? false).toBe(false)
     expect(dayPart(made['start'])).toBe('2027-05-10')
     expect(dayPart(made['finish'])).toBe('2027-05-19')
     expect(groupIdDrawing(after, before + 1)).toBe(idOfGroupAt(0))
@@ -415,7 +399,7 @@ describe('CR-810 FA-25 -- applying the bundle makes the parent Task and joins th
     const newUid = highWaterMarkOf(document) + 1
     const after = applyAll(document, bundleOf(document))
     for (const uid of [11, 12, 13]) expect(taskOf(after, uid)['parentTaskUid'], `task ${String(uid)}`).toBe(newUid)
-    expect(taskOf(after, newUid)['parentTaskUid']).toBeNull()
+    expect(taskOf(after, newUid)['parentTaskUid']).toBeUndefined()
   })
 
   it('VO-4: diagnosing again shows no VO-4 for the Tasks of the row', () => {
@@ -463,10 +447,10 @@ describe('CR-810 FA-25 -- two rows in one bundle', () => {
       .map((one) => ({ key: one.key, checked: true, choice: null, date: null }))
     expect(checks).toHaveLength(2)
     const commands = delayFixCommands(proposalsOf(document, checks))
-    expect(commands.filter((one) => one.kind === 'createTask')).toHaveLength(2)
+    expect(commands.filter((one) => one.type === 'createTask')).toHaveLength(2)
     const after = applyAll(document, commands)
-    const created = after.schedule.tasks
-      .filter((one) => !document.schedule.tasks.some((old) => old.uid === one.uid))
+    const created = (after.scheduleData.tasks ?? [])
+      .filter((one) => !(document.scheduleData.tasks ?? []).some((old) => old.uid === one.uid))
       .map((one) => one as unknown as Loose)
       .sort((a, b) => (a['uid'] as number) - (b['uid'] as number))
     expect(created.map((one) => one['uid'])).toEqual([before + 1, before + 2])
@@ -494,7 +478,7 @@ describe('CR-810 FA-25 -- two rows in one bundle', () => {
     const after = applyAll(document, commands)
     expect(taskOf(after, 21)['parentTaskUid']).toBe(highWaterMarkOf(document) + 1)
     expect(taskOf(after, 22)['parentTaskUid']).toBe(highWaterMarkOf(document) + 1)
-    expect(taskOf(after, 11)['parentTaskUid']).toBeNull()
-    expect(taskOf(after, 12)['parentTaskUid']).toBeNull()
+    expect(taskOf(after, 11)['parentTaskUid']).toBeUndefined()
+    expect(taskOf(after, 12)['parentTaskUid']).toBeUndefined()
   })
 })

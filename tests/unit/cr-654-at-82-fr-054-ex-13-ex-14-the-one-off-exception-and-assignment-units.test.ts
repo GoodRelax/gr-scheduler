@@ -21,9 +21,8 @@ const A_MOMENT = '2026-10-04T09:00:00'
 const RECURRING_NOTICE = 'repeats, and repeating exception days are not spread over real dates'
 
 // Spec: AT-82, T-058
-const AT_82_PREDICATE =
-  '繰り返しの無い例外日とは、本列が `9` か空の行と、`1` で `carry` の `Period`（繰り返しの間隔）が無いか `1` の行である'
-const AT_82_ADDED = '`GRS` が足す例外日は `1` とする'
+const AT_82_PREDICATE = 'GRS は一度きりの例外だけで稼働日を数える: type 9、type なし、または period が 1 か period なしの type 1'
+const AT_82_ADDED = '新しい例外は 1 を取る'
 // Spec: FR-054
 const FR_054_NOT_COUNTED = '`GRS` は、例外日のうち、繰り返しの無い例外日（`_assets/fig-erd-detail.md` の `AT-82`）だけを稼働日の数えに使うこと。'
 // Spec: WC-6, T-344
@@ -43,15 +42,11 @@ function cellsOf(table: string, id: string): string {
 /** @purity pure */
 function exceptionRow(part: Partial<Exception>): Exception {
   return {
-    ordinal: 0,
     name: 'x',
     fromDate: '2026-04-20T00:00:00',
     toDate: '2026-04-20T23:59:00',
     dayWorking: false,
-    recurrenceKind: DAILY_RECURRENCE_KIND,
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
+    type: DAILY_RECURRENCE_KIND,
     ...part,
   }
 }
@@ -59,8 +54,8 @@ function exceptionRow(part: Partial<Exception>): Exception {
 /** @purity pure */
 function documentHolding(exceptions: readonly Exception[], assignments: readonly Record<string, unknown>[] = []): Document {
   const object = documentObject()
-  object['schedule']['calendars'][0]['exceptions'] = exceptions
-  object['schedule']['assignments'] = assignments
+  object['scheduleData']['calendars'][0]['exceptions'] = exceptions
+  if (assignments.length > 0) object['scheduleData']['assignments'] = assignments
   return object as unknown as Document
 }
 
@@ -108,15 +103,18 @@ describe('CR-654 the manuscript as these cases read it', () => {
 
 describe('AT-82: isNonRecurringException', () => {
   it.each([
-    ['kind 9 is a one-off', { recurrenceKind: 9 }, true],
-    ['an empty kind is a one-off', { recurrenceKind: null }, true],
-    ['kind 1 with no Period is a one-off', { recurrenceKind: 1 }, true],
-    ['kind 1 with Period 1 is a one-off', { recurrenceKind: 1, carry: { Period: '1' } }, true],
-    ['kind 1 with Period 2 repeats', { recurrenceKind: 1, carry: { Period: '2' } }, false],
-    ['kind 2 (yearly) repeats', { recurrenceKind: 2 }, false],
-    ['kind 6 (weekly) repeats', { recurrenceKind: 6 }, false],
+    ['kind 9 is a one-off', { type: 9 }, true],
+    ['an empty kind is a one-off', { type: undefined }, true],
+    ['kind 1 with no Period is a one-off', { type: 1 }, true],
+    ['kind 1 with Period 1 is a one-off', { type: 1, period: 1 }, true],
+    ['kind 1 with Period 2 repeats', { type: 1, period: 2 }, false],
+    ['kind 2 (yearly) repeats', { type: 2 }, false],
+    ['kind 6 (weekly) repeats', { type: 6 }, false],
   ] as const)('AT-82: %s', (_label, part, expected) => {
-    expect(isNonRecurringException(exceptionRow(part))).toBe(expected)
+    const { type, ...rest } = part as Partial<Exception>
+    const row = exceptionRow(rest)
+    const { type: _defaultType, ...untyped } = row
+    expect(isNonRecurringException(type === undefined ? untyped : { ...row, type })).toBe(expected)
   })
 })
 
@@ -144,13 +142,13 @@ describe('FR-054 / DFC-1964: a recurring exception is not counted as days off', 
   const tuesday = { year: 2010, month: 6, day: 15 }
 
   it('FR-054: a yearly exception over 2007..2026 leaves a Tuesday in that range working', () => {
-    const yearly = exceptionRow({ recurrenceKind: 2, fromDate: '2007-01-01T00:00:00', toDate: '2026-01-01T23:59:00' })
-    expect(isWorkingDay(workingCalendarOf(documentHolding([yearly]).schedule), tuesday)).toBe(true)
+    const yearly = exceptionRow({ type: 2, fromDate: '2007-01-01T00:00:00', toDate: '2026-01-01T23:59:00' })
+    expect(isWorkingDay(workingCalendarOf(documentHolding([yearly]).scheduleData), tuesday)).toBe(true)
   })
 
   it('FR-054: the same range as a non-recurring exception makes that Tuesday a day off', () => {
     const once = exceptionRow({ fromDate: '2007-01-01T00:00:00', toDate: '2026-01-01T23:59:00' })
-    expect(isWorkingDay(workingCalendarOf(documentHolding([once]).schedule), tuesday)).toBe(false)
+    expect(isWorkingDay(workingCalendarOf(documentHolding([once]).scheduleData), tuesday)).toBe(false)
   })
 })
 
@@ -167,28 +165,28 @@ describe('EX-13 / DFC-1960: an added exception goes out in the official one-off 
   })
 
   it('EX-13: a carried Occurrences and EnteredByOccurrences go back as read', () => {
-    const carried = exceptionRow({ carry: { Occurrences: '2', EnteredByOccurrences: '1' } })
+    const carried = exceptionRow({ grs: { passthrough: { Occurrences: '2', EnteredByOccurrences: '1' } } })
     const [written] = writtenElements(documentHolding([carried]), 'Exception')
     expect(elementTexts(written ?? '', 'Occurrences')).toEqual(['2'])
     expect(elementTexts(written ?? '', 'EnteredByOccurrences')).toEqual(['1'])
   })
 
   it('EX-13: a kind 9 row goes back as 9 and gains nothing', () => {
-    const [written] = writtenElements(documentHolding([exceptionRow({ recurrenceKind: 9 })]), 'Exception')
+    const [written] = writtenElements(documentHolding([exceptionRow({ type: 9 })]), 'Exception')
     expect(elementTexts(written ?? '', 'Type')).toEqual(['9'])
     expect(elementTexts(written ?? '', 'Occurrences')).toEqual([])
     expect(elementTexts(written ?? '', 'EnteredByOccurrences')).toEqual([])
   })
 
   it('EX-13: a recurring kind 1 row (Period 2) gains nothing', () => {
-    const [written] = writtenElements(documentHolding([exceptionRow({ carry: { Period: '2' } })]), 'Exception')
+    const [written] = writtenElements(documentHolding([exceptionRow({ period: 2 })]), 'Exception')
     expect(elementTexts(written ?? '', 'Occurrences')).toEqual([])
   })
 })
 
 describe('EX-14 / DFC-1962: an assignment goes out with Units', () => {
   const assignment = (carry: Record<string, string>): Record<string, unknown> => ({
-    uid: 1, taskUid: null, resourceUid: null, carry, carryElements: [],
+    uid: 1, ...(Object.keys(carry).length === 0 ? {} : { grs: { passthrough: carry } }),
   })
 
   it('EX-14: an assignment with no Units in its carry writes Units 1', () => {

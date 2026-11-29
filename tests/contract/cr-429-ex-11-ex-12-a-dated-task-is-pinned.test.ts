@@ -85,21 +85,21 @@ function readPj12(): Document {
 }
 
 function firstTaskGroupId(document: Document): string {
-  const group = document.schedule.taskGroups[0]
+  const group = document.scheduleData.taskGroups?.[0]
   if (group === undefined) throw new Error('the document has no task group to draw into')
   return group.id
 }
 
 function created(document: Document, from: number, to: number): { readonly document: Document; readonly uid: number } {
-  const before = new Set(document.schedule.tasks.map((each) => each.uid))
+  const before = new Set((document.scheduleData.tasks ?? []).map((each) => each.uid))
   const after = edited(document, {
-    kind: 'createTask',
-    shapeKind: 'rectangle',
+    type: 'createTask',
+    taskShape: 'rectangle',
     start: day(from),
     finish: day(to),
     taskGroupId: firstTaskGroupId(document),
   })
-  const added = after.schedule.tasks.find((each) => !before.has(each.uid))
+  const added = (after.scheduleData.tasks ?? []).find((each) => !before.has(each.uid))
   if (added === undefined) throw new Error('createTask added no task')
   return { document: after, uid: added.uid }
 }
@@ -174,7 +174,7 @@ function writtenTaskOf(document: Document, uid: number): XmlNode {
 
 describe('EX-11 and EX-12 -- a document read from MSPDI, one task given new dates', () => {
   const move = (document: Document): Document =>
-    edited(document, { kind: 'setTaskPlanDates', taskUid: 2, start: day(7), finish: day(14) })
+    edited(document, { type: 'editTask', taskUid: 2, set: { start: day(7), finish: day(14) } })
 
   it('EX-11: the moved task goes out with ConstraintType 2 and ConstraintDate on its new Start', () => {
     const task = writtenTaskOf(move(readPj12()), 2)
@@ -207,7 +207,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task given new date
   })
 
   it('EX-11: renaming a task is not setting its dates -- its constraint goes back as it came', () => {
-    const renamed = edited(readPj12(), { kind: 'setTaskName', taskUid: 2, name: 'Piers, renamed' })
+    const renamed = edited(readPj12(), { type: 'editTask', taskUid: 2, set: { name: 'Piers, renamed' } })
     const task = writtenTaskOf(renamed, 2)
     expect(textAt(task, 'ConstraintType')).toBe('0')
     expect(textAt(task, 'ConstraintDate')).toBeNull()
@@ -254,8 +254,8 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task drawn into it'
 })
 
 function copyUidOf(before: Document, after: Document): number {
-  const held = new Set(before.schedule.tasks.map((each) => each.uid))
-  const copy = after.schedule.tasks.find((each) => !held.has(each.uid))
+  const held = new Set((before.scheduleData.tasks ?? []).map((each) => each.uid))
+  const copy = (after.scheduleData.tasks ?? []).find((each) => !held.has(each.uid))
   if (copy === undefined) throw new Error('pasteTasks added no task')
   return copy.uid
 }
@@ -264,7 +264,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it
   it('EX-11, EX-12, FR-033: the copy is a task GRS added -- pinned to its Start, with a Duration from its dates', () => {
     const input = mspdiText(withTaskLeaves(pj12Fixture(), 3, [leaf('Duration', hours(1))]))
     const document = accepted(input).document
-    const pasted = edited(document, { kind: 'pasteTasks', sourceUids: [3] })
+    const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [3] })
     const task = writtenTaskOf(pasted, copyUidOf(document, pasted))
     const drawn = created(readPj12(), 13, 24)
     expect(textAt(task, 'ConstraintType')).toBe(START_ON)
@@ -283,7 +283,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it
       leaf('FinishSlack', 0),
     ]))
     const document = accepted(input).document
-    const pasted = edited(document, { kind: 'pasteTasks', sourceUids: [3] })
+    const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [3] })
     const task = writtenTaskOf(pasted, copyUidOf(document, pasted))
     expect(slacksOf(task)).toEqual([])
     expect(textAt(task, 'ManualStart')).toBe(textAt(task, 'Start'))
@@ -307,7 +307,7 @@ describe('EX-12 -- the manual fields of a pj15 task follow its new dates', () =>
 
   const moved = (): XmlNode => {
     const document = accepted(pj15WithManualFields()).document
-    return writtenTaskOf(edited(document, { kind: 'setTaskPlanDates', taskUid: 2, start: day(7), finish: day(14) }), 2)
+    return writtenTaskOf(edited(document, { type: 'editTask', taskUid: 2, set: { start: day(7), finish: day(14) } }), 2)
   }
 
   it('EX-12, EX-4: ManualStart and ManualFinish are made again from the new dates, spelled as they arrived', () => {
@@ -329,7 +329,7 @@ describe('EX-12 -- the manual fields of a pj15 task follow its new dates', () =>
 
   it('EX-1: the pj15 file with one task moved is valid against pj15', () => {
     const document = accepted(pj15WithManualFields()).document
-    const text = writtenText(edited(document, { kind: 'setTaskPlanDates', taskUid: 2, start: day(7), finish: day(14) }))
+    const text = writtenText(edited(document, { type: 'editTask', taskUid: 2, set: { start: day(7), finish: day(14) } }))
     expect(schemaFaults(text, 'pj15')).toEqual([])
   })
 })

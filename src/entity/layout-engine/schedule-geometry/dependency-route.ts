@@ -4,9 +4,9 @@
 // @purity    pure
 
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../document-model/schedule/schedule'
 import type { Selection } from '../../document-model/selection/selection'
-import type { ScheduleLayout, TaskPlacement } from '../schedule-layout/schedule-layout'
+import { unnamedOutlineWidthOf, type ScheduleLayout, type TaskPlacement } from '../schedule-layout/schedule-layout'
 import { displayRatioOf } from '../screen-regions/screen-regions'
 import {
   point,
@@ -51,8 +51,8 @@ function sameSide(linkType: number): boolean {
 // Trap: shape-cross-sections.ts lays the tier by the same overhang (drawnEdgeOverhangOf); change both together.
 /** @purity pure */
 function drawnOverhangOf(placed: TaskPlacement, settings: DrawnSettings): number {
-  const isLine = placed.shapeKind === 'arrow' || placed.shapeKind === 'endpointSpan'
-  return isLine ? 0 : (placed.outlineWidth ?? settings.planStroke) / 2
+  const isLine = placed.shapeKind === 'arrow' || placed.shapeKind === 'dumbbell'
+  return isLine ? 0 : (placed.outlineWidth ?? unnamedOutlineWidthOf(settings)) / 2
 }
 
 // Spec: FR-009, EL-1, IMPS-372, IMPS-373
@@ -211,15 +211,15 @@ function routeOf(from: Anchored, to: Anchored, linkType: number, settings: Drawn
 
 // Spec: SL-8, FR-009
 /** @purity pure */
-export function selectedLinksOf(schedule: Schedule, selection: Selection): ReadonlySet<string> {
+export function selectedLinksOf(schedule: ScheduleData, selection: Selection): ReadonlySet<string> {
   const picked = new Set<string>()
   for (const item of selection.items) {
     if (item.kind === 'dependency') picked.add(`${item.successorUid}#${item.ordinal}`)
   }
   const out = new Set<string>()
   if (picked.size === 0) return out
-  for (const successor of schedule.tasks) {
-    for (const [ordinal, link] of successor.dependencies.entries()) {
+  for (const successor of schedule.tasks ?? []) {
+    for (const [ordinal, link] of (successor.predecessorLinks ?? []).entries()) {
       if (picked.has(`${successor.uid}#${ordinal}`)) out.add(`${link.predecessorUid}>${successor.uid}`)
     }
   }
@@ -385,7 +385,7 @@ export function routedDependency(inputs: GeometryInputs, predecessor: SightedEnd
 // Spec: FR-009, RT-4a
 /** @purity pure */
 export function hasPlanDates(task: Task): boolean {
-  return task.start !== null && task.finish !== null
+  return typeof task.start === 'string' && typeof task.finish === 'string'
 }
 
 // Spec: RT-4a, FR-009

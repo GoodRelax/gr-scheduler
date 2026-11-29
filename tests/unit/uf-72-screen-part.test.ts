@@ -777,11 +777,16 @@ function stage(layout: Map<string, ScreenRect>): Stage {
 
 // Why: neither value is typed: S-72 arrives with the screen values and S-73 is read
 // from T-216; no case reads a color back, so the default is a neutral choice.
-const S_73 = specTable('T-216').rows.find((row) => row.id === 'S-73')
-if (S_73 === undefined) throw new Error('table T-216 no longer has row S-73')
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+
 const THEME: ScreenTheme = {
   preference: emptyScreenSession.screen.themePreference,
-  hue: Number(bare(S_73.by['既定'] ?? '')),
+  hue: S_73_HUE,
 }
 
 function wiringOf(built: Stage): ScreenSurfaceWiring {
@@ -4070,7 +4075,7 @@ describe('表 T-051 HF-18 (MUST) -- the count of what a task group holds folded 
     const hf18 = (specTable('T-051').rows.find((one) => one.id === 'HF-18')?.cells ?? []).join(' ')
 
     expect(hf18).toContain(T_051_HF18_THE_COUNT)
-    expect(hf18).toContain('配下に折りたたみ込んでいるタスクグループがあるとき、`GRS` は、折りたたみ込んでいるタスクグループ自身にも印を付けること。')
+    expect(hf18).toContain('配下に人が隠したタスクグループ（描いておらず、自分か途中の祖先の `showMode` が `hidden` か `hiddenUntilZoomIn`）があるとき、`GRS` は、そのタスクグループ自身にも印を付けること。')
     expect(hf18).toContain('`GRS` は、数を置く先をタスクグループの右端とすること。')
     expect(hf18).toContain('`GRS` は、数の前に、折りたたみ込みを表す印を 1 つ置くこと。')
     expect(hf18).toContain('`GRS` は、左の辺の帯の色を 表 T-236 の `S-153` とすること。')

@@ -87,39 +87,36 @@ const TEMPLATE = JSON.parse(
 const HERE_TASK_GROUP = '11111111-1111-4111-8111-111111111111'
 const THERE_TASK_GROUP = '22222222-2222-4222-8222-222222222222'
 
+const PLAIN_TASK_STYLE = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+}
+
 function documentWith(title: string, rowId: string, uids: readonly number[]): Document {
   const template = structuredClone(TEMPLATE) as Record<string, any>
+  const scheduleData = template['scheduleData']
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...structuredClone(template['schedule'].project), title, uidHighWaterMark: 100 },
-      calendars: structuredClone(template['schedule'].calendars),
-      tasks: uids.map((uid) => ({
-        uid, parentTaskUid: null, wbsOrder: uid, name: `Task ${uid}`,
-        start: '2026-04-01', finish: '2026-04-10', milestone: false, deadline: null,
-        notes: null, calendarUid: null, actualStart: null, stop: null, actualFinish: null,
-        resume: null, resumeValid: null, percentComplete: 0, fadeInDays: null,
-        fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
-      })),
-      resources: [],
-      assignments: [],
-      taskGroups: [{
-        id: rowId, parentId: null, name: title, derivedFromTaskUid: null, order: 0,
-        treeState: 'auto', editPermission: null, color: null, minHeightPx: null,
-      }],
-      taskGroupMembers: uids.map((uid) => ({ taskUid: uid, taskGroupId: rowId })),
-      taskVisuals: uids.map((uid) => ({
-        taskUid: uid, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null,
-      })),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: structuredClone(template['documentSettings']),
+    schemaVersionUtc: template['schemaVersionUtc'],
     documentStamp: structuredClone(template['documentStamp']),
-    changeLog: [],
+    documentSettings: structuredClone(template['documentSettings']),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(scheduleData.scheduleDataTimeZone),
+      sourceFormat: scheduleData.sourceFormat,
+      importedTopTaskOutlineLevel: scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project: { ...structuredClone(scheduleData.project), title },
+      calendars: structuredClone(scheduleData.calendars),
+      tasks: uids.map((uid, index) => ({
+        uid, name: `Task ${uid}`,
+        start: '2026-04-01T00:00:00', finish: '2026-04-10T00:00:00', milestone: false,
+        percentComplete: 0, siblingIndex: index,
+        grs: { style: structuredClone(PLAIN_TASK_STYLE), taskGroupId: rowId },
+      })),
+      taskGroups: [{ id: rowId, name: title, siblingIndex: 0, style: { color: { type: 'theme' } } }],
+    },
   } as unknown as Document
 }
 
@@ -284,7 +281,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
     const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(there()))
     const { built, saveTo } = await savedThenChosen(chosen)
     await built.take(OPEN_CHOOSER, 'IC-72')
-    expect(built.loop.document().schedule.tasks.length, 'the merge never landed').toBeGreaterThan(2)
+    expect((built.loop.document().scheduleData.tasks ?? []).length, 'the merge never landed').toBeGreaterThan(2)
 
     await built.press(SK_11)
 
@@ -296,7 +293,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
     const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(overlapping()))
     const { built, saveTo } = await savedThenChosen(chosen)
     await built.take(OPEN_CHOOSER, 'IC-73')
-    expect(built.loop.document().schedule.baselineTasks.length, 'the overlay never landed').toBeGreaterThan(0)
+    expect((built.loop.document().scheduleData.baselineTasks ?? []).length, 'the overlay never landed').toBeGreaterThan(0)
 
     await built.press(SK_11)
 
@@ -345,7 +342,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
     const { built, saveTo } = await savedThenChosen(chosen)
     await built.take(OPEN_CHOOSER, 'IC-71')
     if (built.confirmation() !== null) await built.take(CONFIRMATION, null, PROCEED_ANSWER)
-    expect(built.loop.document().schedule.project.title, 'the replace never landed').toBe('There')
+    expect(built.loop.document().scheduleData.project?.title, 'the replace never landed').toBe('There')
 
     await built.press(SK_11)
 
@@ -358,7 +355,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
     const { built, saveTo } = await savedThenChosen(chosen)
     await built.take(OPEN_CHOOSER, 'IC-71')
     if (built.confirmation() !== null) await built.take(CONFIRMATION, null, PROCEED_ANSWER)
-    expect(built.loop.document().schedule.project.title, 'the replace never landed').toBe('There')
+    expect(built.loop.document().scheduleData.project?.title, 'the replace never landed').toBe('There')
 
     await built.press(SK_11)
 

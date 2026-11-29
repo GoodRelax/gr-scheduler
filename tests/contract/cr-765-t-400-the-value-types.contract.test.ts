@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
-import type { AgentRefusalReason } from '../../src/adapter/agent-api-endpoint/agent-api-members'
+import type { RefusalReason } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import {
   mcpToolResultOf,
   pageNotConnectedResult,
@@ -37,98 +37,173 @@ const DESIGN = readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'
 
 // Spec: T-400
 const EXPECTED_TYPES = [
-  ['AV-1', 'AgentWriteRequest'],
-  ['AV-2', 'AgentWriteOutcome'],
-  ['AV-3', 'AgentRefusal'],
-  ['AV-4', 'AgentRefusalReason'],
-  ['AV-5', 'AgentExport'],
-  ['AV-6', 'AgentFocusOutcome'],
-  ['AV-7', 'AgentImportSource'],
-  ['AV-8', 'AgentShownTasks'],
-  ['AV-9', 'AgentDelayDiagnostics'],
-  ['AV-10', 'AgentChangeReceiver'],
-  ['AV-11', 'AgentWatch'],
+  ['AV-1', 'WriteRequest'],
+  ['AV-2', 'WriteOutcome'],
+  ['AV-3', 'Refusal'],
+  ['AV-4', 'RefusalReason'],
+  ['AV-5', 'ExportOutcome'],
+  ['AV-6', 'FocusOutcome'],
+  ['AV-7', 'ImportSource'],
+  ['AV-8', 'DrawnTasks'],
+  ['AV-9', 'DelayDiagnosisReport'],
+  ['AV-10', 'ChangeReceiver'],
+  ['AV-11', 'WatchOutcome'],
   ['AV-14', 'ChangeNotice'],
-  ['AV-15', 'AgentImportOutcome'],
-  ['AV-16', 'AgentSearchPage'],
-  ['AV-17', 'AgentTableColumn'],
-  ['AV-18', 'AgentTableRows'],
-  ['AV-19', 'AgentTableRow'],
-  ['AV-20', 'AgentTableCell'],
-  ['AV-21', 'AgentSavedFile'],
+  ['AV-15', 'ImportOutcome'],
+  ['AV-16', 'SearchWindowPage'],
+  ['AV-17', 'TableColumn'],
+  ['AV-18', 'TableRowsOutcome'],
+  ['AV-19', 'TableRow'],
+  ['AV-20', 'TableCell'],
+  ['AV-21', 'SavedFile'],
+  ['AV-22', 'CommandRefusal'],
 ] as const
 
 // Spec: T-400
 const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> = {
   'AV-1': [['expectedStamp', 'commands']],
   'AV-2': [
-    ['ok', 'stamp', 'hasUpdatedSchedule', 'createdUids'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'stamp', 'isScheduleDataUpdated', 'createdUids'],
+    ['isAccepted', 'refusal'],
   ],
   // Why: a refusal never carries the document (see AV-3, AG-2)
-  'AV-3': [['target', 'reason', 'stamp', 'refusals', 'message']],
+  'AV-3': [
+    [
+      'refusedBy',
+      'member',
+      'reason',
+      'message',
+      'stamp',
+      'commandRefusals',
+      'documentFaults',
+      'pageUrl',
+      'waitedSeconds',
+      'fileName',
+      'existingFilePath',
+      'saveFolder',
+      'sentName',
+      'replacementName',
+      'converterUrl',
+      'knownSchemaVersionUtc',
+      'missingTaskUids',
+      'cause',
+      'jsonPointer',
+      'min',
+      'max',
+    ],
+  ],
   'AV-4': [],
   'AV-5': [
-    ['ok', 'value'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'value'],
+    ['isAccepted', 'refusal'],
   ],
   'AV-6': [
-    ['ok', 'stamp', 'hasUpdatedSchedule', 'isScrolled'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'stamp', 'isScheduleDataUpdated', 'isScrolled'],
+    ['isAccepted', 'refusal'],
   ],
   'AV-7': [['document'], ['text']],
-  'AV-8': [['drawnTaskUids', 'filteringTables']],
+  'AV-8': [['drawnTaskUids', 'filteringTableWindows']],
   'AV-9': [['fixProposals', 'fixLog']],
   'AV-10': [['notice']],
-  'AV-11': [['hasReplacedEarlierWatch', 'stopWatching']],
+  'AV-11': [['isEarlierWatchReplaced', 'stopWatching']],
   // Why: a notice carries the stamp, not the document (see AV-14, AG-6)
-  'AV-14': [['watcher', 'stamp', 'mark']],
+  'AV-14': [['watcher', 'stamp']],
   // Spec: AV-15
   'AV-15': [
-    ['ok', 'stamp', 'hasUpdatedSchedule'],
-    ['ok', 'asked', 'stamp'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'stamp', 'isScheduleDataUpdated'],
+    ['isAccepted', 'pendingQuestion', 'stamp'],
+    ['isAccepted', 'refusal'],
   ],
   // Spec: AV-16, AV-17
-  'AV-16': [['taskRows', 'commentBoxRows', 'columns', 'taskTotal', 'offset', 'nextOffset']],
-  'AV-17': [['id', 'ja', 'en', 'kind']],
+  'AV-16': [['taskRows', 'commentBoxRows', 'columns', 'taskRowCount', 'offset', 'nextOffset']],
+  'AV-17': [['key', 'ja', 'en', 'valueType']],
   // Spec: AV-18, AV-19, AV-20
   'AV-18': [
-    ['ok', 'table', 'columns', 'rows', 'total', 'offset', 'nextOffset'],
-    ['ok', 'refusal'],
+    ['isAccepted', 'table', 'columns', 'rows', 'rowCount', 'offset', 'nextOffset'],
+    ['isAccepted', 'refusal'],
   ],
   'AV-19': [['key', 'cells']],
   'AV-20': [['column', 'text']],
   // Spec: AV-21
-  'AV-21': [['ok', 'savedTo', 'bytes', 'backedUpTo']],
+  'AV-21': [['isAccepted', 'savedFilePath', 'bytes', 'backupFilePath']],
+  // Spec: AV-22
+  'AV-22': [['commandIndex', 'commandType', 'jsonPointer', 'reason', 'message', 'sentName', 'replacementName', 'min', 'max']],
 }
 
 // Spec: AV-4
 const FIXED_REASONS = [
   'staleStamp',
-  'notOwnStep',
-  'gestureInFlight',
-  'editingInPlace',
-  'questionAsked',
-  'deliveringNotices',
+  'notOwnEdit',
+  'dragInProgress',
+  'inPlaceEditInProgress',
+  'questionInProgress',
+  'noticeDeliveryInProgress',
   'commandRefused',
-  'unknownTask',
+  'notFound',
   'notDrawnYet',
-  'tooTall',
+  'imageTooTall',
   'rasterFailed',
   'embeddedHtmlFailed',
-  'notAvailable',
+  'notImplemented',
   'malformedRequest',
-] as const satisfies readonly AgentRefusalReason[]
+  'historyEmpty',
+  'fixProposalsEmpty',
+  'importNotApplied',
+  'schemaViolation',
+  'formatTooNew',
+  'formatTooOld',
+  'documentInvalid',
+  'retiredName',
+  'pageNotConnected',
+  'relayTimedOut',
+  'badFileName',
+  'fileExists',
+  'saveFolderUnavailable',
+  'duplicateKey',
+  'danglingReference',
+  'taskParentCycle',
+  'taskGroupTreeTooDeep',
+  'noCalendar',
+  'fillAndStrokeBothInvisible',
+  'finishBeforeStart',
+  'lastDayBeforeFirstDay',
+  'slopeWithoutFinish',
+  'slopeLongerThanTask',
+  'unusableDate',
+  'importOriginCountAhead',
+  'outOfRange',
+  'calendarWithoutWorkingDay',
+  'taskGroupParentCycle',
+  'lastTaskGroupBeforeFirst',
+  'noTaskGroup',
+  'milestoneShapeMismatch',
+  'invalidWorkingTimes',
+  'fileTooLarge',
+  'tooManyTasks',
+  'taskTreeTooDeep',
+  'taskWithoutDates',
+  'notFound',
+  'alreadyExists',
+  'hyperlinkSchemeNotAllowed',
+  'siblingListMismatch',
+  'pinLimitReached',
+  'uidLimitReached',
+  'newTaskGroupIdMissing',
+  'selfDependency',
+  'alreadyStarted',
+  'unknownCommand',
+  'notImplemented',
+  'fieldSetAndCleared',
+] as const satisfies readonly RefusalReason[]
 
 const A_STAMP = { fileSavedAt: 'stamp-9' }
 
 const refusalOf = (reason: string): Record<string, unknown> => ({
-  target: 'AM-7',
+  refusedBy: 'page',
+  member: 'applyCommands',
   reason,
+  message: 'refused',
   stamp: A_STAMP,
-  refusals: [],
-  what: 'refused',
 })
 
 const inClosure = (): Set<string> => {
@@ -146,23 +221,23 @@ const inClosure = (): Set<string> => {
   return seen
 }
 
-describe('T-400 is printed beside T-107 with nineteen rows, AV-1 to AV-11 and AV-14 to AV-21 (CR-796)', () => {
+describe('T-400 is printed beside T-107 with twenty rows, AV-1 to AV-11 and AV-14 to AV-22 (CR-796)', () => {
   it('the shared table reader finds it in tbl-agent-api-members.md; the columns are row id, type name, fields, source', () => {
     expect(specTable('T-400').file).toBe(join('_assets', 'tbl-agent-api-members.md'))
     expect(headings).toEqual([...T_400_HEADINGS])
     expect(caption).toContain('表 T-400 — `Agent API` が受け渡す値の型')
   })
 
-  it('the rows are AV-1 to AV-11 and AV-14 to AV-21 in order, each a distinct type name', () => {
+  it('the rows are AV-1 to AV-11 and AV-14 to AV-22 in order, each a distinct type name', () => {
     expect(values.map((one) => [one.id, one.bareName])).toEqual(EXPECTED_TYPES.map((one) => [...one]))
-    expect(new Set(values.map((one) => one.bareName)).size).toBe(19)
-    expect(valueRow('AV-5').typeName).toBe('AgentExport<TValue>')
+    expect(new Set(values.map((one) => one.bareName)).size).toBe(20)
+    expect(valueRow('AV-5').typeName).toBe('ExportOutcome<TValue>')
   })
 
-  it('the prefix AV is registered for table T-400 with its 19 rows', () => {
+  it('the prefix AV is registered for table T-400 with its 20 rows', () => {
     const registered = PREFIXES.split('\n').find((line) => line.startsWith('| `AV` |')) ?? ''
     expect(registered).toContain('`T-400`')
-    expect(registered.trim().endsWith('| 19 |')).toBe(true)
+    expect(registered.trim().endsWith('| 20 |')).toBe(true)
   })
 
   it('AV-14 is declared by another component and printed here with the field names of this table', () => {
@@ -179,7 +254,7 @@ describe('T-400 fields, row by row', () => {
 
 describe('every row of T-400 is used by a member, and every type a member names is a row of T-400', () => {
   // Why: AV-21 is the one value no member's type names; only the relay answers it (see AV-21)
-  it('the rows a member reaches, directly or through the rows it points at, are all nineteen but AV-21, which only the relay answers', () => {
+  it('the rows a member reaches, directly or through the rows it points at, are all twenty but AV-21, which only the relay answers', () => {
     expect([...inClosure()].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))).toEqual(
       values.map((one) => one.id).filter((id) => id !== 'AV-21'),
     )
@@ -246,7 +321,6 @@ describe('every row of T-400 is used by a member, and every type a member names 
   it('every type a row of T-400 writes is another row, or points at its publishing row, or at a table that exists', () => {
     const published = specTable('T-064').rows
     const bare = new Set(values.map((one) => one.bareName))
-    let resolvedByTable = 0
     for (const value of values) {
       const parameters = /<(.*)>$/.exec(value.typeName)?.[1]?.split(',') ?? []
       for (const line of typedLinesOf(value.fieldsCell)) {
@@ -261,32 +335,29 @@ describe('every row of T-400 is used by a member, and every type a member names 
           const table = line.pointsAt.find((id) => /^T-\d+[a-z]?$/.test(id))
           expect(table, `${value.id} writes ${type} and points at nothing`).toBeDefined()
           expect(specTable(table ?? '').rows.length, `${value.id} points at ${table}`).toBeGreaterThan(0)
-          resolvedByTable += 1
         }
       }
     }
-    expect(resolvedByTable).toBeGreaterThan(0)
+    // Why: retired by CR-851 (fix-7): TableWindowName, the one type resolved by a table, now resolves by PI-9.
   })
 })
 
 describe('AV-4: the reasons a refusal carries, and what the relay returns of them', () => {
   const printed = quotedReasonsOf(valueRow('AV-4').fieldsCell)
 
-  it('fourteen quoted reasons, then the codec reasons of table T-233 and the invariant rows of table T-220', () => {
+  it('the quoted reasons are the whole list, one name space with no row-id family', () => {
     expect(printed).toEqual([...FIXED_REASONS])
-    expect(new Set(printed).size).toBe(14)
+    expect(new Set(printed).size).toBe(60)
     const rest = valueRow('AV-4').fieldsCell.split(/<br\s*\/?>/i).map((line) => line.trim())
-    expect(rest.some((line) => line.startsWith('`CodecRefusalReason`（表 T-233）'))).toBe(true)
-    expect(rest.some((line) => line.startsWith('`InvariantRow`（表 T-064 の `PI-9`）'))).toBe(true)
     expect(rest[0]).toContain('⛔ 1 つの値へ潰さない（`AG-9a`）')
   })
 
   it('the type holds those fourteen and the two other families, and nothing else', () => {
-    expectTypeOf<Exclude<AgentRefusalReason, `IV-${number}` | `RS-${number}`>>().toEqualTypeOf<(typeof FIXED_REASONS)[number]>()
+    expectTypeOf<Exclude<RefusalReason, `IV-${number}` | `RS-${number}`>>().toEqualTypeOf<(typeof FIXED_REASONS)[number]>()
   })
 
   it.each(FIXED_REASONS.map((reason) => [reason] as const))('%s: the relay hands a page refusal on with the reason unchanged and as a value', (reason) => {
-    const result = { ok: false, refusal: refusalOf(reason) }
+    const result = { isAccepted: false, refusal: refusalOf(reason) }
     const answered = mcpToolResultOf('applyCommands', { result })
     expect(answered.isError ?? false).toBe(false)
     expect(answered.structuredContent).toEqual(result)
@@ -294,20 +365,20 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
   })
 
   it('the reasons a table T-233 row id or a table T-220 row id gives pass through the same way', () => {
-    for (const reason of ['RS-61', 'RS-62', 'IV-2']) {
-      const result = { ok: false, refusal: refusalOf(reason) }
+    for (const reason of ['schemaViolation', 'formatTooNew', 'danglingReference']) {
+      const result = { isAccepted: false, refusal: refusalOf(reason) }
       const answered = mcpToolResultOf('exportJson', { result })
       expect((answered.structuredContent?.['refusal'] as { reason: string }).reason).toBe(reason)
     }
   })
 
-  it('the one reason the relay makes itself is pageNotConnected, which design 5 names and AV-4 does not list', () => {
+  it('the one reason the relay makes itself is pageNotConnected, which design 5 names and AV-4 lists', () => {
     const URL = 'http://127.0.0.1:50123/#abcdefABCDEF0123456789_-'
-    const refusal = pageNotConnectedResult(URL).structuredContent?.['refusal'] as { reason: string; target: string; stamp: unknown }
+    const refusal = pageNotConnectedResult(URL).structuredContent?.['refusal'] as { reason: string; member: string; stamp?: unknown }
     expect(refusal.reason).toBe('pageNotConnected')
-    expect(printed).not.toContain(refusal.reason)
+    expect(printed).toContain(refusal.reason)
     expect(DESIGN).toContain('理由の区分は `pageNotConnected` とし、開く URL を添える')
     expect(DESIGN).toContain('ページが無いので現在の刻印は無く、刻印の欄は空とする')
-    expect(refusal.stamp).toBeNull()
+    expect(refusal.stamp).toBeUndefined()
   })
 })

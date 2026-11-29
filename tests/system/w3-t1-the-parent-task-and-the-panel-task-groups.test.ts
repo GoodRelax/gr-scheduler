@@ -3,12 +3,11 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
-import { colorOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { openDocument, openStage, pressEntrance, reasonWords, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
-import { applyCommandsOf, readDocumentOf, taskGroupsDocument } from './w3-t1-stage'
+import { applyCommandsOf, colorsOnDevServer, readDocumentOf, rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -20,7 +19,7 @@ const FR_006_LOOK_LAST =
   '`GRS` は、見た目の行（表 T-016 の入力の型に `色` を含む行と、塗りの透過率・枠線の幅の行）を、対象ごとの行の並びの末尾に置くこと。'
 // Why: CR-690 -- the old span row retired; the field rule is FX-5 of table T-367 (one settle, written only while fixed).
 const IX_17_FIELD =
-  '`GRS` は、2 つの入力を 1 つの欄として確定すること。作成者が 2 つの入力に日付を持たせて確定したとき、`GRS` は、確定した値で 表 T-108 の `CM-88` を 1 回発行すること（`FX-1`）。作成者が片方か 2 つともを空にして確定したとき、`GRS` は、同表の `CM-89` を 1 回発行すること（`FX-1`）'
+  '`GRS` は、2 つの入力を 1 つの欄として確定すること。作成者が 2 つの入力に日付を持たせて確定したとき、`GRS` は、確定した値で 表 T-108 の `CM-111`（`set` の `fitDayRange`）を 1 回発行すること（`FX-1`）。作成者が片方か 2 つともを空にして確定したとき、`GRS` は、同表の `CM-111`（`clear` の `fitDayRange`）を 1 回発行すること（`FX-1`）'
 
 const PROPERTIES = `[data-role="${bare(rowOf(specTable('T-103'), 'U-25').cells[0] ?? '')}"]`
 const NOTIFICATION_AREA = `[data-role="${bare(rowOf(specTable('T-103'), 'U-57').cells[0] ?? '')}"]`
@@ -40,11 +39,23 @@ const SPAN_LABELS = (() => {
 // Spec: T-016
 const LOOK_ROWS_OF_A_TASK = specTable('T-016')
   .rows.filter((row) => bare(row.by['対象'] ?? '') === 'Task')
-  .filter((row) => (row.by['入力の型'] ?? '').includes('色') || /fillTransparencyPercent|strokeWidthPx/.test(row.by['列（`GRS JSON`）'] ?? ''))
+  .filter((row) => (row.by['入力の型'] ?? '').includes('色') || /fill\.opacityPercent|stroke\.widthPx/.test(row.by['列（`GRS JSON`）'] ?? ''))
   .map((row) => row.id)
 
 // Why: task 2 hangs under task 1; task 4 is a milestone; March 2026 starts on a Monday.
-const DOCUMENT = (): string => taskGroupsDocument({ rows: 4, parentTaskOf: { 2: 1 }, milestoneUids: [4], settings: { zoomX: 6, scrollDate: '2026-02-25T00:00:00' } })
+// Why: beta themeHue is a name (S-73); TH-5 'yellow' (50, table T-305) stands for the old angle 52.
+const NEW_HUE_NAME = (rowOf(specTable('T-305'), 'TH-5').by['名'] ?? '').replace(/[`']/g, '')
+const NEW_HUE = Number(rowOf(specTable('T-305'), 'TH-5').by['色相'] ?? NaN)
+const DOCUMENT = (): string =>
+  taskGroupsDocument({
+    rows: 4,
+    parentTaskOf: { 2: 1 },
+    milestoneUids: [4],
+    settings: {
+      dayWidthPx: 22.5,
+      scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 },
+    },
+  })
 
 let browser: Browser | null = null
 
@@ -85,7 +96,7 @@ async function openPanelOf(page: Page, uid: number): Promise<void> {
 /** @purity semi-pure-mutable */
 async function parentOf(page: Page, uid: number): Promise<number | null> {
   const held = await readDocumentOf(page)
-  return (held.schedule.tasks as { uid: number; parentTaskUid: number | null }[]).find((one) => one.uid === uid)?.parentTaskUid ?? null
+  return (held.scheduleData.tasks as { uid: number; parentTaskUid?: number }[]).find((one) => one.uid === uid)?.parentTaskUid ?? null
 }
 
 /** @purity non-pure */
@@ -153,10 +164,10 @@ test.describe(`FR-135 (MUST): ${FR_135_FIELD.slice(-40)}`, () => {
       expect(field?.ink, 'the S-503 ink').toBe(await inkOf(opened.page, LINK_INK))
       expect(field?.line).toContain('underline')
       expect(field?.cross, 'a cross on the right').toBe(true)
-      // Why: SJ-2 opens the target's task groups (treeState) as part of the jump; PTL-16 forbids any other write.
+      // Why: SJ-2 opens the target's task groups (showMode) as part of the jump; PTL-16 forbids any other write.
       const written = async (): Promise<string> => {
-        const held = (await readDocumentOf(opened.page)).schedule
-        return JSON.stringify({ ...held, taskGroups: (held.taskGroups as Record<string, unknown>[]).map((one) => ({ ...one, treeState: null })) })
+        const held = (await readDocumentOf(opened.page)).scheduleData
+        return JSON.stringify({ ...held, taskGroups: (held.taskGroups as Record<string, unknown>[]).map((one) => ({ ...one, showMode: undefined })) })
       }
       const before = await written()
       await opened.page.click(`${PROPERTIES} [data-field-row="PR-15"] [data-link-task-uid]`)
@@ -220,9 +231,9 @@ test.describe(`FR-135 (MUST): ${FR_135_HANDS.slice(-40)}`, () => {
       await opened.page.mouse.click(child.x, child.y)
       await settle(opened.page)
       expect(await pressEntrance(opened.page, ARM_PARENT_TASK)).toBe(true)
-      const before = JSON.stringify((await readDocumentOf(opened.page)).schedule)
+      const before = JSON.stringify((await readDocumentOf(opened.page)).scheduleData)
       await dragBar(opened.page, 3, 4)
-      expect(JSON.stringify((await readDocumentOf(opened.page)).schedule), 'nothing is written').toBe(before)
+      expect(JSON.stringify((await readDocumentOf(opened.page)).scheduleData), 'nothing is written').toBe(before)
       const told = await opened.page.evaluate((selector: string) => document.querySelector(selector)?.textContent ?? '', NOTIFICATION_AREA)
       expect(reasonWords('RS-69').some((words) => told.includes(words)), `RS-69 is told; the area said: ${told}`).toBe(true)
     } finally {
@@ -249,19 +260,26 @@ test.describe(`FR-075 (MUST): ${FR_075_COLORS.slice(-40)}`, () => {
       await openPanelOf(opened.page, 2)
       const light = await handles()
       expect(light.length, 'premise: the chosen task shows its grab points (S-111)').toBeGreaterThan(0)
-      for (const one of light) expect(one).toEqual({ fill: colorOf('S-527', 214, false, false), stroke: colorOf('S-528', 214, false, false) })
+      const [lightFill, lightStroke, darkPlan, darkFill, darkStroke] = await colorsOnDevServer(browser as Browser, [
+        ['S-527', 214, false, false],
+        ['S-528', 214, false, false],
+        ['S-156', NEW_HUE, true, false],
+        ['S-527', NEW_HUE, true, false],
+        ['S-528', NEW_HUE, true, false],
+      ])
+      for (const one of light) expect(one).toEqual({ fill: lightFill, stroke: lightStroke })
       // Why: an open panel holds an unsettled field, and AG-9 refuses a write then; close it first.
       await opened.page.keyboard.press('Escape')
       await opened.page.keyboard.press('Escape')
       await settle(opened.page)
-      expect((await applyCommandsOf(opened.page, [{ kind: 'setThemeHue', themeHue: 52 }])).ok, 'premise: the hue is written').toBe(true)
+      expect((await applyCommandsOf(opened.page, [{ type: 'editDocumentSettings', set: { themeHue: NEW_HUE_NAME } }])).isAccepted, 'premise: the hue is written').toBe(true)
       expect(await pressEntrance(opened.page, THEME_TOGGLE)).toBe(true)
       await openPanelOf(opened.page, 2)
       const plan = await opened.page.evaluate(() => document.querySelector('[data-role="Schedule Canvas"] svg [data-figure="task-1-plan"]')?.getAttribute('stroke') ?? '')
-      expect(plan, 'premise: the plan bars already follow the dark theme and the new hue').toBe(colorOf('S-156', 52, true, false))
+      expect(plan, 'premise: the plan bars already follow the dark theme and the new hue').toBe(darkPlan)
       const dark = await handles()
       expect(dark.length).toBeGreaterThan(0)
-      for (const one of dark) expect(one).toEqual({ fill: colorOf('S-527', 52, true, false), stroke: colorOf('S-528', 52, true, false) })
+      for (const one of dark) expect(one).toEqual({ fill: darkFill, stroke: darkStroke })
     } finally {
       await opened.close()
     }
@@ -313,11 +331,11 @@ test.describe(`FX-5 (MUST): ${IX_17_FIELD.slice(-40)}`, () => {
       await spanInputs.nth(1).press('Enter')
       await settle(opened.page)
       const set = (await readDocumentOf(opened.page)).documentSettings
-      expect([String(set.fitSpanStart).slice(0, 10), String(set.fitSpanFinish).slice(0, 10)]).toEqual(['2026-03-02', '2026-03-29'])
+      expect([String(set.fitDayRange?.firstDay), String(set.fitDayRange?.lastDay)]).toEqual(['2026-03-02', '2026-03-29'])
       await opened.page.keyboard.press('Control+z')
       await settle(opened.page)
       const undone = (await readDocumentOf(opened.page)).documentSettings
-      expect([undone.fitSpanStart, undone.fitSpanFinish], 'one undo: the span was one CM-88').toEqual([fixed.fitSpanStart, fixed.fitSpanFinish])
+      expect([undone.fitDayRange?.firstDay, undone.fitDayRange?.lastDay], 'one undo: the span was one CM-111').toEqual([fixed.fitDayRange?.firstDay, fixed.fitDayRange?.lastDay])
     } finally {
       await opened.close()
     }

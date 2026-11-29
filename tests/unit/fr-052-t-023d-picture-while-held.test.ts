@@ -22,7 +22,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type {
   BarGeometry,
   Point,
@@ -35,8 +35,9 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
-import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { DEFAULT_DISPLAY_RATIO, DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+
+const PANEL_SETTLE_RATIO = DEFAULT_DISPLAY_SCALE
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
@@ -121,82 +122,52 @@ const TASK_GROUP_PANEL_WIDTH_ON_THE_FLOOR =
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   const task = (
     uid: number,
     start: string,
     finish: string,
     name: string,
-    fadeInDays: number | null,
-    fadeOutDays: number | null,
-  ): Task => ({
-    uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
-    name,
-    start,
-    // Why: an end is written at the day's close (WT-2); a date alone is read by FR-054 as the day before (RV-6).
-    finish: `${finish}T17:00:00`,
-    milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: 0,
-    fadeInDays,
-    fadeOutDays,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-  })
+    startSlopeCalendarDays: number,
+    finishSlopeCalendarDays: number,
+  ): Task =>
+    ({
+      uid,
+      name,
+      start,
+      // Why: an end is written at the day's close (WT-2); a date alone is read by FR-054 as the day before (RV-6).
+      finish: `${finish}T17:00:00`,
+      milestone: false,
+      percentComplete: 0,
+      siblingIndex: 0,
+      grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID, startSlopeCalendarDays, finishSlopeCalendarDays },
+    }) as unknown as Task
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [task(FADED_UID, FADE_START, FADE_FINISH, 'Faded', FADE_IN_DAYS, FADE_OUT_DAYS)],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: ROW_ID,
-          parentId: null,
-          name: 'Alpha',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: FADED_UID, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      dayWidthPx: PX_PER_DAY_AT_1X,
       taskGroupPanelWidthPx: TASK_GROUP_PANEL_WIDTH_ON_THE_FLOOR,
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [task(FADED_UID, FADE_START, FADE_FINISH, 'Faded', FADE_IN_DAYS, FADE_OUT_DAYS)],
+      taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+    },
   }
   return draft as unknown as Document
 }
 
 const taskOf = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -393,7 +364,7 @@ function pxPerDay(loop: FrameLoop): number {
   const one = by.get(1) as Point
   const four = by.get(4) as Point
   const task = taskOf(loop, FADED_UID)
-  const days = task.fadeInDays ?? 0
+  const days = task.grs.startSlopeCalendarDays ?? 0
   expect(days, 'the fixture Task must carry a fade for this scale to exist').toBeGreaterThan(0)
   return (four.x - one.x) / days
 }
@@ -461,9 +432,9 @@ describe('the fixture draws what the fade rows are about', () => {
   it('gives the Task two DIFFERENT non-zero fades, so FD-4 does not collapse the points', () => {
     const built = stage()
     const task = taskOf(built.loop, FADED_UID)
-    expect(task.fadeInDays).toBeGreaterThan(0)
-    expect(task.fadeOutDays).toBeGreaterThan(0)
-    expect(task.fadeInDays).not.toBe(task.fadeOutDays)
+    expect(task.grs.startSlopeCalendarDays).toBeGreaterThan(0)
+    expect(task.grs.finishSlopeCalendarDays).toBeGreaterThan(0)
+    expect(task.grs.startSlopeCalendarDays).not.toBe(task.grs.finishSlopeCalendarDays)
   })
 
   it('draws no grab point until the Task is selected (FR-075, MUST)', () => {
@@ -521,7 +492,7 @@ describe('table T-266: GA-7 sits on 点 4 and GA-8 on 点 2 of table T-012a', ()
     const inOffset = at(4).x - at(1).x
     const outOffset = at(3).x - at(2).x
     expect(inOffset / outOffset).toBeCloseTo(
-      (task.fadeInDays as number) / (task.fadeOutDays as number),
+      (task.grs.startSlopeCalendarDays as number) / (task.grs.finishSlopeCalendarDays as number),
       6,
     )
   })
@@ -586,10 +557,10 @@ describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', (
 
   it('leaves `fadeInDays` in the document untouched while the button is down (MUST NOT)', () => {
     const built = withFadeHandles()
-    const before = taskOf(built.loop, FADED_UID).fadeInDays
+    const before = taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays
     dragGrabPoint(built, 0, 3)
     expect(
-      taskOf(built.loop, FADED_UID).fadeInDays,
+      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
       'T-023d: ⛔ 掴んでいるあいだ日数を文書へ書いてはならない（MUST NOT）（FR-031）',
     ).toBe(before)
   })
@@ -621,7 +592,7 @@ describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', (
 
   it('carries GA-8 the same way (its own half of the closing rule)', () => {
     const built = withFadeHandles()
-    const before = taskOf(built.loop, FADED_UID).fadeOutDays
+    const before = taskOf(built.loop, FADED_UID).grs.finishSlopeCalendarDays
     const wasAt = fadeHandlesOf(built.loop)[1] as Point
     // Why: leftwards, because point 2 is end minus fadeOut: a longer fade out
     // carries this grab point towards the start.
@@ -632,7 +603,7 @@ describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', (
       6,
     )
     expect(now.x).toBeLessThan(wasAt.x)
-    expect(taskOf(built.loop, FADED_UID).fadeOutDays).toBe(before)
+    expect(taskOf(built.loop, FADED_UID).grs.finishSlopeCalendarDays).toBe(before)
   })
 })
 
@@ -646,7 +617,7 @@ describe('table T-028 IN-1: the fade is settled on the release', () => {
     built.send(pointer('move', to.x, to.y))
     built.send(pointer('up', to.x, to.y))
     expect(
-      taskOf(built.loop, FADED_UID).fadeInDays,
+      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
       'T-023d: `GA-7` は `start` からの日数 …… 1 日単位に四捨五入する',
     ).toBe(FADE_IN_DAYS + 3)
   })
@@ -663,7 +634,7 @@ describe('table T-028 IN-1: the fade is settled on the release', () => {
     const one = by.get(1) as Point
     const four = by.get(4) as Point
     expect((four.x - one.x) / scale).toBeCloseTo(
-      taskOf(built.loop, FADED_UID).fadeInDays as number,
+      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays as number,
       6,
     )
   })
@@ -696,7 +667,7 @@ describe('table T-028 IN-1: the fade is settled on the release', () => {
       built.send(pointer('down', from.x, from.y))
       built.send(pointer('move', at, from.y))
       built.send(pointer('up', at, from.y))
-      return taskOf(built.loop, FADED_UID).fadeInDays as number
+      return taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays as number
     }
 
     const justBefore = settledFrom(-A_SLIVER_OF_A_DAY)
@@ -725,11 +696,11 @@ describe('FR-031: one whole drag is ONE undo step', () => {
       built.send(pointer('move', insideTheDay(from.x, days, scale), from.y))
     }
     built.send(pointer('up', insideTheDay(from.x, 4, scale), from.y))
-    expect(taskOf(built.loop, FADED_UID).fadeInDays).toBe(FADE_IN_DAYS + 4)
+    expect(taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays).toBe(FADE_IN_DAYS + 4)
 
     built.send(UNDO())
     expect(
-      taskOf(built.loop, FADED_UID).fadeInDays,
+      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
       'FR-031: 文書を変えるドラッグ 1 回を 1 段にまとめること（MUST）',
     ).toBe(FADE_IN_DAYS)
   })
@@ -746,7 +717,7 @@ describe('FR-031: one whole drag is ONE undo step', () => {
     built.send(UNDO())
     built.send(UNDO())
     expect(
-      taskOf(built.loop, FADED_UID).fadeInDays,
+      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
       'FR-031: 押してから離すまでの途中経過を段に刻むと、1 本のバーを動かしただけで履歴が数十段埋まる',
     ).toBe(FADE_IN_DAYS)
   })
@@ -790,7 +761,7 @@ describe('table T-028 IN-1a: a lost pointer abandons the fade drag', () => {
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', insideTheDay(from.x, 2, scale), from.y))
     built.send(pointer('up', insideTheDay(from.x, 2, scale), from.y))
-    expect(taskOf(built.loop, FADED_UID).fadeInDays).toBe(FADE_IN_DAYS + 2)
+    expect(taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays).toBe(FADE_IN_DAYS + 2)
   })
 })
 
@@ -881,7 +852,7 @@ describe('FR-052: while the boundary is held the widths are DRAWN and not WRITTE
     expect(
       (frameOf(built.loop).settingsMeasuredWith as any).taskGroupPanelWidthPx,
       'the settings this frame was measured with are the ones it DREW: the drawn width over the drawn ratio (T-252)',
-    ).toBeCloseTo((was + 40) / DEFAULT_DISPLAY_RATIO, 6)
+    ).toBeCloseTo((was + 40) / PANEL_SETTLE_RATIO, 6)
   })
 
   // Spec: IMPS-1800
@@ -899,7 +870,7 @@ describe('FR-052: while the boundary is held the widths are DRAWN and not WRITTE
     expect(
       storedPanelWidth(built.loop),
       'FR-052: 確定は 表 T-028 の IN-1 に従う -- T-252: 離した時点で描いた幅が本段の床より広ければ、描いた幅を描く比で割った値',
-    ).toBeCloseTo((was + 40) / DEFAULT_DISPLAY_RATIO, 6)
+    ).toBeCloseTo((was + 40) / PANEL_SETTLE_RATIO, 6)
     expect(drawnPanelWidth(built.loop)).toBeCloseTo(was + 40, 6)
   })
 
@@ -965,7 +936,7 @@ describe('FR-052: while the boundary is held the widths are DRAWN and not WRITTE
     built.send(pointer('up', at.x + 40, at.y))
     built.send(pointer('move', at.x + 90, at.y))
     built.send(pointer('move', at.x + 140, at.y))
-    expect(storedPanelWidth(built.loop)).toBeCloseTo((was + 40) / DEFAULT_DISPLAY_RATIO, 6)
+    expect(storedPanelWidth(built.loop)).toBeCloseTo((was + 40) / PANEL_SETTLE_RATIO, 6)
   })
 
   it('changes the OTHER panel from its own boundary (a screen value, CR-572)', () => {
@@ -1033,10 +1004,10 @@ describe('table T-027 UN-16: undoing an edit must not take the panel width back'
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', from.x + 3 * scale, from.y))
     built.send(pointer('up', from.x + 3 * scale, from.y))
-    expect(taskOf(built.loop, FADED_UID).fadeInDays).toBe(FADE_IN_DAYS + 3)
+    expect(taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays).toBe(FADE_IN_DAYS + 3)
 
     const at = boundaryOf(built, 'taskGroupPanel')
-    const settled = (drawnPanelWidth(built.loop) + 40) / DEFAULT_DISPLAY_RATIO
+    const settled = (drawnPanelWidth(built.loop) + 40) / PANEL_SETTLE_RATIO
     built.send(pointer('down', at.x, at.y))
     built.send(pointer('move', at.x + 40, at.y))
     built.send(pointer('up', at.x + 40, at.y))
@@ -1050,7 +1021,7 @@ describe('table T-027 UN-16: undoing an edit must not take the panel width back'
       'T-027 UN-16: 対象外 …… パネル幅（`FR-052`）…… ⚠️ 保存することと戻せることは別である',
     ).toBeCloseTo(settled, 6)
     expect.soft(
-      taskOf(built.loop, FADED_UID).fadeInDays,
+      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
       'UN-3 IS a target, so this is the half of the undo that must happen',
     ).toBe(FADE_IN_DAYS)
   })
@@ -1070,7 +1041,7 @@ describe('FD-6 and IV-12: the fade a release writes is cut to the Task', () => {
     built.send(pointer('move', far, from.y))
     built.send(pointer('up', far, from.y))
     expect(
-      taskOf(built.loop, FADED_UID).fadeInDays as number,
+      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays as number,
       'FD-6: `fadeIn` を `[0, 期間]` に丸めた後……本表の「期間」は暦日で数えること（MUST）',
       // Why: the weaker reading of the span on purpose: FD-6 does not say whether it
       // counts the finishing day.
@@ -1087,7 +1058,7 @@ describe('FD-6 and IV-12: the fade a release writes is cut to the Task', () => {
     built.send(pointer('up', far, from.y))
     const task = taskOf(built.loop, FADED_UID)
     expect(
-      (task.fadeInDays ?? 0) + (task.fadeOutDays ?? 0),
+      (task.grs.startSlopeCalendarDays ?? 0) + (task.grs.finishSlopeCalendarDays ?? 0),
       'IV-12: `fadeInDays` と `fadeOutDays` の和が、その `Task` の期間を超えないこと',
     ).toBeLessThanOrEqual(CALENDAR_DAYS + 1)
   })

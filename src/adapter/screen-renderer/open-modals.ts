@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   NOTICE_DISPLAY_OF_REASON,
   type ScreenSession,
@@ -175,10 +175,11 @@ const FIT_SPAN_WORD = displayWords.exportChooser.find((entry) => entry.part === 
 // Spec: FR-096, IX-12, FX-1, FX-8, IMPS-1045, IMPS-1046, IMPS-1047
 /** @purity pure */
 function fitSpanLineOf(settings: DocumentSettings, language: DisplayLanguage): string | null {
-  if (fixedFitSpanOf(settings) === null || FIT_SPAN_WORD === undefined) return null
+  const range = settings.fitDayRange
+  if (fixedFitSpanOf(settings) === null || FIT_SPAN_WORD === undefined || range?.type !== 'fixed') return null
   return FIT_SPAN_WORD.text[language]
-    .replace('{start}', dateText(settings.fitSpanStart))
-    .replace('{finish}', dateText(settings.fitSpanFinish))
+    .replace('{start}', dateText(range.firstDay))
+    .replace('{finish}', dateText(range.lastDay))
 }
 
 const HEADINGS_BY_SURFACE = new Map(displayWords.surfaces.map((entry) => [entry.name, entry]))
@@ -486,7 +487,7 @@ export function helpModalFromSession(session: ScreenSession, area: HelpWindowAre
 
 interface SurfaceFrame {
   readonly session: ScreenSession
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly surface: string
   readonly heading: string
   readonly commands: readonly CommandItem[]
@@ -504,7 +505,7 @@ function holidaySettingsOrBare(frame: SurfaceFrame): OpenModal {
 /** @purity pure */
 export function openModalFromSession(
   session: ScreenSession,
-  schedule: Schedule,
+  schedule: ScheduleData,
   readings: ScreenViewReadings,
   settings: DocumentSettings,
 ): OpenModal | null {

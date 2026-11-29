@@ -5,25 +5,33 @@
 
 import {
   SETTINGS_CONSTANTS,
+  dayWidthPxOf,
+  pinnedTaskGroupIdsOf,
+  scrollPositionOf,
+  storedViewPlaceOf,
+  withDayWidthPx,
+  withVerticalZoomRatio,
   type DocumentSettings,
-  type DrawnSettings,
+  type StoredViewPlace,
 } from '../../document-model/document-settings/document-settings'
-import { textOfDayStart, type CalendarDay, type Schedule } from '../../document-model/schedule/schedule'
+import { dateTextOf, type CalendarDay, type ScheduleData } from '../../document-model/schedule/schedule'
 import { drawnSettingsOf, type ScreenRegions } from '../screen-regions/screen-regions'
 import { drawnGroups } from './drawn-task-groups'
-import { groupDepthThresholdOf } from './group-level-of-detail'
 import { layoutFromSchedule, type ScheduleLayout } from './schedule-layout'
 import { zoomYAtPlanHeightFloor } from './shape-cross-sections'
 import { dateAtX, xFromDay } from './time-axis'
 
 export interface FitToScreen {
-  readonly zoomX: number
-  readonly zoomY: number
-  readonly scrollDate: string | null
-  readonly scrollDateFraction: number
-  readonly scrollTaskGroupId: string | null
-  readonly floorZoomY: number
+  readonly dayWidthPx: number
+  readonly verticalZoomRatio: number
+  readonly automaticallyShownDepth: number
+  readonly scrollPosition: NonNullable<DocumentSettings['scrollPosition']>
+  readonly floorVerticalZoomRatio: number
 }
+
+// Trap: the solve runs in multiples of this day width (the zoom of 1), so NotStoredZoom keeps its S-75 bounds
+// as ratios; a bound in px would land the fit 3.75 times off.
+const UNIT_DAY_WIDTH_PX = dayWidthPxOf({})
 
 export interface NotStoredZoom {
   readonly step: number
@@ -31,16 +39,12 @@ export interface NotStoredZoom {
   readonly max: number
 }
 
-/** @purity pure */
-function landingZoomY(depth: number, settings: DrawnSettings, step: number): number {
-  if (depth <= 1) return groupDepthThresholdOf(2, settings) / step
-  return groupDepthThresholdOf(depth, settings)
-}
+const FIT_VERTICAL_ZOOM_RATIO = 1
 
 /** @purity pure */
-function deepestDrawnDepth(schedule: Schedule, settings: DocumentSettings, shownTaskUids: ReadonlySet<number> | null): number {
+function deepestDrawnDepth(schedule: ScheduleData, settings: DocumentSettings, shownTaskUids: ReadonlySet<number> | null): number {
   let deepest = 0
-  for (const row of drawnGroups(schedule, { ...settings, levelZeroTreeState: 'auto' }, shownTaskUids)) {
+  for (const row of drawnGroups(schedule, shownTaskUids, new Set(pinnedTaskGroupIdsOf(settings)))) {
     if (row.depth > deepest) deepest = row.depth
   }
   return Math.min(deepest, SETTINGS_CONSTANTS.maxGroupDepth)
@@ -133,14 +137,13 @@ function widthFittedRun(
 /** @purity pure */
 function landedFit(
   deepestFitting: number,
-  landingAt: (depth: number) => number,
   solveAt: (depth: number, zoomY: number) => FitRun,
   fits: (run: ScheduleLayout) => boolean,
-): { readonly zoomY: number; readonly fitted: FitRun } {
+): { readonly zoomY: number; readonly depth: number; readonly fitted: FitRun } {
   for (let depth = deepestFitting; ; depth--) {
-    const zoomY = landingAt(depth)
+    const zoomY = FIT_VERTICAL_ZOOM_RATIO
     const fitted = solveAt(depth, zoomY)
-    if (depth <= 1 || fits(fitted.run)) return { zoomY, fitted }
+    if (depth <= 1 || fits(fitted.run)) return { zoomY, depth, fitted }
   }
 }
 
@@ -158,11 +161,48 @@ function fittedLeftEdge(
   return { day, offset: into > 0 && into < 1 ? into : 0 }
 }
 
+/** @purity pure */
+function fitOfEmpty(stored: StoredViewPlace, deepest: number, floorZoomY: number): FitToScreen {
+  return {
+    dayWidthPx: UNIT_DAY_WIDTH_PX,
+    verticalZoomRatio: 1,
+    automaticallyShownDepth: Math.max(1, deepest),
+    scrollPosition: scrollPositionOf({ ...stored, leftEdgeDayFraction: 0 }),
+    floorVerticalZoomRatio: floorZoomY,
+  }
+}
+
+/** @purity pure */
+function fitOfLanded(
+  landed: { readonly zoomY: number; readonly depth: number; readonly fitted: FitRun },
+  margin: number,
+  stored: StoredViewPlace,
+  floorZoomY: number,
+): FitToScreen {
+  const chosen = landed.fitted.run
+  const left = fittedLeftEdge(chosen, margin)
+  const topEdgeTaskGroupId =
+    chosen.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.taskGroupId ?? stored.topEdgeTaskGroupId
+  return {
+    dayWidthPx: landed.fitted.zoomX * UNIT_DAY_WIDTH_PX,
+    verticalZoomRatio: landed.zoomY,
+    automaticallyShownDepth: landed.depth,
+    scrollPosition: scrollPositionOf({
+      leftEdgeDay: left === null ? stored.leftEdgeDay : dateTextOf(left.day),
+      leftEdgeDayFraction: left === null ? 0 : left.offset,
+      topEdgeTaskGroupId,
+      topEdgeTaskGroupFraction: 0,
+    }),
+    floorVerticalZoomRatio: floorZoomY,
+  }
+}
+
 // Spec: FR-055, S-332, TV-1, WT-8, IMPS-805, IMPS-807, IMPS-809
 // Temporary: spec clamps both axes to S-75/S-76 (FR-016); here only zoomX is (DFC-726). Until: DFC-726 is fixed.
+// Why: the fit picks automaticallyShownDepth (the deepest that fits, S-629) and answers it beside the ratio.
 /** @purity pure */
 export function fitZoom(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   regions: ScreenRegions,
   zoom: NotStoredZoom,
@@ -174,13 +214,14 @@ export function fitZoom(
   const deepest = deepestDrawnDepth(schedule, settings, shownTaskUids)
   const runAt = (zoomX: number, zoomY: number, cap: number): ScheduleLayout =>
     layoutFromSchedule(
-      schedule, { ...settings, zoomX, zoomY }, regions, cap, taskGroupControlsHeightPx, shownTaskUids,
+      schedule, withVerticalZoomRatio(withDayWidthPx(settings, zoomX * UNIT_DAY_WIDTH_PX), zoomY), regions, cap,
+      taskGroupControlsHeightPx, shownTaskUids,
     )
 
   const atUnity = runAt(1, floorZoomY, deepest)
+  const stored = storedViewPlaceOf(settings)
   if (atUnity.taskGroups.length === 0 && atUnity.stackSafetyCapReached === null) {
-    const { scrollDate, scrollTaskGroupId } = settings
-    return { zoomX: 1, zoomY: 1, scrollDate, scrollDateFraction: 0, scrollTaskGroupId, floorZoomY }
+    return fitOfEmpty(stored, deepest, floorZoomY)
   }
   const margin = regions.taskGroupArea.width * NOT_STORED_FIT_MARGIN['S-332']
   const room = regions.taskGroupArea.width - FIT_MARGIN_SIDES * margin
@@ -188,22 +229,11 @@ export function fitZoom(
   const fits = (run: ScheduleLayout): boolean => fitsTaskGroupArea(run, regions)
   const landed = landedFit(
     deepestFittingDepth(deepest, (cap) => runAt(from, floorZoomY, cap), fits),
-    (depth) => landingZoomY(depth, drawn, zoom.step),
     (depth, zoomY) =>
       widthFittedRun((zoomX) => runAt(zoomX, Math.max(zoomY, floorZoomY), depth), from, room, zoom),
     fits,
   )
-  const chosen = landed.fitted.run
-  const left = fittedLeftEdge(chosen, margin)
-  return {
-    zoomX: landed.fitted.zoomX,
-    zoomY: landed.zoomY,
-    scrollDate: left === null ? settings.scrollDate : textOfDayStart(left.day),
-    scrollDateFraction: left === null ? 0 : left.offset,
-    scrollTaskGroupId:
-      chosen.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.taskGroupId ?? settings.scrollTaskGroupId,
-    floorZoomY,
-  }
+  return fitOfLanded(landed, margin, stored, floorZoomY)
 }
 
 // <generated -- do not edit by hand>

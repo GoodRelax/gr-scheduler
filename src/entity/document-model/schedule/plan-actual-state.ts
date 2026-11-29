@@ -16,10 +16,10 @@ export type PlanActualState =
 // Spec: T-019a, IMPS-390, IMPS-391, IMPS-392, IMPS-565, IMPS-454, IMPS-389
 /** @purity pure */
 export function planActualState(task: Task): PlanActualState {
-  if (task.actualStart === null) return 'notStarted'
-  if (task.actualFinish !== null) return 'finished'
+  if (task.actualStart === undefined) return 'notStarted'
+  if (task.actualFinish !== undefined) return 'finished'
   if (task.resumeValid === false) return 'suspendedResumeUnknown'
-  if (task.resume !== null) return 'suspendedResumePlanned'
+  if (task.resume !== undefined) return 'suspendedResumePlanned'
   return 'inProgress'
 }
 
@@ -29,7 +29,7 @@ export function planActualState(task: Task): PlanActualState {
 /** @purity pure */
 export function progressPointDayOf(task: Task, statusDate: CalendarDay): CalendarDay | null {
   /** @purity pure */
-  const before = (text: string | null): CalendarDay | null => {
+  const before = (text: string | undefined): CalendarDay | null => {
     const day = dayOf(text)
     return day === null || compareDays(day, statusDate) >= 0 ? null : day
   }

@@ -4,16 +4,16 @@
 // @purity    pure
 // @publishes table T-064 row PI-48
 
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 
 // Provisional: OPQ-26
 // Spec: UC-007, OP-10
 /** @purity pure */
 export function isPlaceNamed(
-  schedule: Schedule,
+  schedule: ScheduleData,
   scrollDate: string | null,
   scrollTaskGroupId: string | null,
 ): boolean {
   if (scrollDate === null) return false
-  return schedule.taskGroups.some((one) => one.id === scrollTaskGroupId)
+  return (schedule.taskGroups ?? []).some((one) => one.id === scrollTaskGroupId)
 }

@@ -182,15 +182,23 @@ def mcp_input_schema(member):
 
 def field_lines(one, indent):
     """@purity pure"""
-    if one.get('kind') == 'method':
+    if one.get('memberType') == 'method':
         return ['%s/** @purity %s */' % (indent, one['purity']),
                 '%s%s(): %s' % (indent, one['name'], one['type'])]
-    return ['%sreadonly %s: %s' % (indent, one['name'], one['type'])]
+    return ['%sreadonly %s: %s' % (indent, field_name(one), one['type'])]
+
+
+def field_name(one):
+    """A field's name, with `?` when it may be absent (CR-851: absent, never null).
+
+    @purity pure
+    """
+    return one['name'] + ('?' if one.get('optional') else '')
 
 
 def inline_object(fields):
     """@purity pure"""
-    return '{ %s }' % '; '.join('readonly %s: %s' % (one['name'], one['type'])
+    return '{ %s }' % '; '.join('readonly %s: %s' % (field_name(one), one['type'])
                                 for one in fields)
 
 
@@ -222,7 +230,7 @@ def value_declaration(row):
                 out.append(shown)
                 continue
             out.append('  | {')
-            out += ['      readonly %s: %s' % (field['name'], field['type'])
+            out += ['      readonly %s: %s' % (field_name(field), field['type'])
                     for field in one['fields']]
             out.append('    }')
     return out
@@ -253,7 +261,7 @@ def held_fields(rows):
 
 def member_signature(member):
     """@purity pure"""
-    if member['kind'] == 'property':
+    if member['memberType'] == 'property':
         return ['  readonly %s: %s' % (member['name'], member['returns'])]
     args = ', '.join('%s: %s' % (one['name'], one['type']) for one in member['arguments'])
     return ['  /** @purity %s */' % member['purity'],

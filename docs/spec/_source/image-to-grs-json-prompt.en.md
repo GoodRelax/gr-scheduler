@@ -1,5 +1,5 @@
 <!-- SINGLE SOURCE OF TRUTH -- EDIT THIS FILE. The English prompt of FR-068 (turn a schedule image into GRS JSON); this first line is not part of the prompt. Generated from it: src/adapter/screen-renderer/image-to-grs-json-prompt.json. Copied BY HAND, not generated (DFC-1796): the prompt block of docs/guides/schedule-to-grs-json/prompt-en.md, which names the attached files grs-skeleton.json and grs-document.schema.json where this text names the downloaded schema file grs-document.schema.json and the appended json block -- carry every other change there too. Rebuild: npm run gen -->
-You are an expert at reading and converting schedules. Read the attached schedule (images, slides or spreadsheets) and write one "GRS JSON" document that the Gantt chart tool GRS can open. Match not only the dates but also the colors, gradients, shapes, fades and horizontal lines of the original as closely as you can.
+You are an expert at reading and converting schedules. Read the attached schedule (images, slides or spreadsheets) and write one "GRS JSON" document that the Gantt chart tool GRS can open. Match not only the dates but also the colors, gradients, shapes, slanted ends and horizontal lines of the original as closely as you can.
 
 # Attachments
 - The original schedule: [file names; list all of them]
@@ -11,75 +11,80 @@ You are an expert at reading and converting schedules. Read the attached schedul
 - Days off: [e.g. Saturdays and Sundays; if left blank, keep the base document's calendar (Monday to Friday are working days)]
 - How to split task groups: [e.g. one task group per heading at the left edge / one task group per person; if blank, follow the original's layout]
 - Color mode: [palette / free; if blank, palette]
-  - palette: pick the closest of these 11 names: "white" "black" "dimgray" (dark gray) "lightgray" (light gray) "red" "blue" "yellow" "green" "orange" "purple" "transparent". The colors can be chosen again inside GRS later
-  - free: "#rrggbb/" colors are allowed as well as the 11 names (write the light-theme color only and leave the part after / empty). Closer to the original, but the color is not one of GRS's choices
+  - palette: a color is {"type": "palette", "name": N}, where N is the closest of these 10 names: "white" "black" "dimGray" (dark gray) "lightGray" (light gray) "red" "blue" "yellow" "green" "orange" "purple". The colors can be chosen again inside GRS later
+  - free: besides the palette colors, a color may be {"type": "custom", "light": {"hexColor": "#rrggbb"} } (lowercase hex, the light-theme color only; GRS calculates the dark side). Closer to the original, but the color is not one of GRS's choices
 
 # How to build it
-1. Copy the base document whole and change only the following. Leave every other value (documentSettings, calendars, schemaVersion and so on) unchanged.
-   - schedule.project: name / title / startDate / statusDate / themeHue / uidHighWaterMark
-   - schedule.tasks / taskGroups / taskGroupMembers / taskVisuals
-   - schedule.resources / assignments, only when people can be read from the original
-   - documentStamp.lastEditedBy (leaving "ai-conversion" is fine)
+1. Copy the base document whole and change only the following. Leave every other value (calendars, schemaVersionUtc and so on) unchanged.
+   - scheduleData.project: name / title / startDate / statusDate
+   - scheduleData.highestIssuedUid: remove it (GRS takes the highest uid of the document on opening)
+   - scheduleData.tasks / taskGroups
+   - scheduleData.resources / assignments, only when people can be read from the original
+   - documentSettings.themeHue
+   - documentStamp.lastEditedBy (leaving {"type": "agent", "name": "ai-conversion"} is fine)
 2. Schema rules
-   - Every object has all of the schema's required keys and no key the schema does not list (additionalProperties is false). When there is no value, use null (only for keys whose type allows null).
-   - carry is {} and carryElements is [] (in tasks, dependencies, resources, assignments, calendars and project).
-   - Dates and date-times are strings shaped "YYYY-MM-DDTHH:MM:SS" (no zone), always written with their time. When the original shows only the day, the time follows the column's side: a start-side date (start, actualStart, resume, project.startDate) takes project.defaultStartTime ({{S-482}} when that is null), a finish-side date (finish, actualFinish, stop, deadline, project.statusDate) takes project.defaultFinishTime ({{S-483}} when that is null). A milestone takes the finish-side time for both start and finish, so that the two are the same instant. A calendar exception's fromDate is 00:00:00 and its toDate 23:59:00. Only documentStamp uses "YYYY-MM-DDTHH:MM:SSZ".
+   - Every object has all of the schema's required keys and no key the schema does not list (additionalProperties is false).
+   - Leave out a key that has no value. Never write null, and never write an empty list [].
+   - Dates and date-times are strings shaped "YYYY-MM-DDTHH:MM:SS" (no zone), always written with their time. When the original shows only the day, the time follows the key's side: a start-side date (start, actualStart, resume, project.startDate) takes project.defaultStartTime ({{S-482}} when it is absent), a finish-side date (finish, actualFinish, stop, deadline, project.statusDate) takes project.defaultFinishTime ({{S-483}} when it is absent). A milestone takes the finish-side time for both start and finish, so that the two are the same instant. A calendar exception's fromDate is 00:00:00 and its toDate 23:59:00. Only documentStamp uses "YYYY-MM-DDTHH:MM:SSZ".
    - Dates lie between 1984-01-01 and 2149-12-31.
-3. Task groups (taskGroups)
-   - Make one TaskGroup for each heading row of the original. id is a lowercase UUID (e.g. "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01"), unique within the document.
-   - Put the heading's text in name. derivedFromTaskUid is null.
-   - For nested headings, set parentId to the parent's id.
-   - order is the position from the top among task groups with the same parent (from 0). treeState is "auto": a still image cannot show whether a task group was left collapsed, expanded or hidden inside the app, so always write "auto" here (GRS's other four values — "collapsed" stops drawing everything below the task group, "expanded" keeps one level of children open, "temporarilyExpanded" keeps all children open until the next zoom-out, and "hidden" stops drawing the task group itself — describe states a person set inside GRS, not something a still image can show). editPermission is null (anyone may edit the task group) and minHeightPx is null.
-   - color is the task group band (background) color of the original, chosen by the color mode, except that a task group cannot be "black". null if the band has no color.
-   - Always have at least one TaskGroup.
+3. Task groups (scheduleData.taskGroups)
+   - Make one task group for each heading row of the original. id is a lowercase UUID (e.g. "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01"), unique within the document.
+   - Put the heading's text in name.
+   - For nested headings, set parentTaskGroupId to the parent's id. A top-level task group has no parentTaskGroupId.
+   - siblingIndex is the position from the top among task groups with the same parent (from 0).
+   - Leave out showMode. A still image cannot show what a person chose to show or hide inside GRS, and a task group without showMode is "automatic": GRS decides what to show.
+   - style is {"color": the color of the original's task group band (background), chosen by the color mode}, except that a task group cannot be "black". Leave out style when the band has no color of its own.
+   - Always have at least one task group.
 4. Keep horizontal lines (important)
    - Within one task group, GRS stacks tasks automatically, earliest start first, into the topmost lane where they do not overlap. So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To prevent this:
    - Inside a heading row of the original, when two or more tasks or milestones sit in one horizontal line at the same height, treat them as one line. Their shapes may differ (a bar and a ◇ at the same height form one line together).
-   - For each line, create a child task group one level below the heading task group (a TaskGroup whose parentId is the heading task group's id), and put every item of the line in that child task group. Put only that line's items in the child task group.
-   - Give the child task groups order 0, 1, 2 … from the line that is highest in the original.
-   - The child task group's name is a short summary of the items in that line: up to 3 words if the original is in English (e.g. "Approvals", "Design reviews"), up to 2 words if it is in Japanese (e.g. 「承認」, 「設計レビュー」). derivedFromTaskUid is null.
+   - For each line, create a child task group one level below the heading task group (a task group whose parentTaskGroupId is the heading task group's id), and put every item of the line in that child task group. Put only that line's items in the child task group.
+   - Give the child task groups siblingIndex 0, 1, 2 … from the line that is highest in the original.
+   - The child task group's name is a short summary of the items in that line: up to 3 words if the original is in English (e.g. "Approvals", "Design reviews"), up to 2 words if it is in Japanese (e.g. 「承認」, 「設計レビュー」).
    - When the heading task group holds nothing but that line, do not create a child task group; put the items in the heading task group itself.
-   - Keep task group depth (the root task group counts as 1) at 3 or less. GRS does not draw task groups of depth 4 or more at the default vertical zoom. When a child task group would be at depth 4, do not nest it; place it as a task group of the same depth right below the heading task group, and say so under "Estimates".
-5. Tasks (tasks)
+   - Keep task group depth (a top-level task group counts as 1) at 3 or less. GRS does not draw task groups of depth 4 or more at the default vertical zoom. When a child task group would be at depth 4, do not nest it; place it as a task group of the same depth right below the heading task group, and say so under "Estimates".
+5. Tasks (scheduleData.tasks)
    - uid is an integer counted from 1, unique.
    - name is the name attached to the bar or symbol in the original. When it cannot be read, estimate a close wording and list it under "Estimates".
    - start and finish are the planned start and finish dates. When a bar's end is slanted or fading, use the outer end including that part. finish must not be before start.
-   - For a milestone (a one-day mark such as ◇ ▼ ★), set milestone to true and start and finish to the same day. Otherwise false.
-   - Set parentTaskUid to the parent's uid only when the original clearly draws parent and child (a summary bar and its child bars). Otherwise null. wbsOrder is the position among siblings (from 0). Never make a cycle.
+   - For a milestone (a one-day mark such as ◇ ▼ ★), set milestone to true and start and finish to the same day. Otherwise leave out milestone.
+   - Set parentTaskUid to the parent's uid only when the original clearly draws parent and child (a summary bar and its child bars). Otherwise leave it out. siblingIndex is the position among tasks with the same parent (from 0). Never make a cycle.
    - When actuals are drawn (a bar separate from the plan, a filled part, a done mark and so on):
-     - Done: dates in actualStart and actualFinish, stop is null, percentComplete is 100.
-     - In progress: dates in actualStart and stop (the last day the actual has reached), actualFinish is null, percentComplete as read (null if unreadable).
-     - Not started, or no actuals drawn: actualStart, stop and actualFinish are null, percentComplete is null.
+     - Done: dates in actualStart and actualFinish, percentComplete is 100.
+     - In progress: dates in actualStart and stop (the last day the actual has reached), percentComplete as read (left out if unreadable).
+     - Not started, or no actuals drawn: leave out actualStart, stop, actualFinish and percentComplete.
      - The last day of the actual must not be before actualStart.
-   - resume is null and resumeValid is null. deadline, notes and calendarUid are null.
-   - For a dependency (an arrow joining two tasks), add {"predecessorUid": uid of the earlier task, "linkType": 1, "linkLag": 0, "lagFormat": 7, "carry": {}, "carryElements": []} to the later task's dependencies. linkType is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, {{S-128}} when that is null: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × {{S-128}} × 10 when project.minutesPerDay is null). With no arrows, [].
-6. Fades, and gradients that fade out (fadeInDays / fadeOutDays)
-   - A fade in GRS slants the end of a planned bar (it marks dates that are not yet firm). Start side only gives a trapezoid with a slanted left edge, finish side only a trapezoid with a slanted right edge, both a parallelogram.
-   - When an end of a bar in the original is slanted, tapered, or its color fades out through a gradient into the background or transparency, put the horizontal length of that part in calendar days into fadeInDays for the start side and fadeOutDays for the finish side. null for a side without one.
-   - Only tasks shaped "rectangle" or "chevron" may have fades. Arrows, endpoint spans and milestones never do (null).
-   - fadeInDays and fadeOutDays are 0 or more, and together do not exceed the calendar days of finish − start. A task with a fade has a finish. GRS refuses to open a document that breaks this.
-   - Actual bars have no fades. Do not read slants or fading on actuals.
-7. Which task group holds each task (taskGroupMembers)
-   - Every task is pointed at by exactly one {"taskUid": uid, "taskGroupId": row id}. Write no lane within the task group (GRS stacks a task group's tasks itself). Choose the task group in which the original draws the bar (including the child task groups made in step 4).
-8. Shapes and colors (taskVisuals)
-   - Put exactly one for every task.
-   - shapeKind:
+   - Leave out resume, resumeValid, deadline, notes and calendarUid.
+   - For a dependency (an arrow joining two tasks), add {"predecessorUid": uid of the earlier task, "type": 1, "linkLag": 0, "lagFormat": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, {{S-128}} when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × {{S-128}} × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.
+   - Every task has grs, which holds the task's task group (step 7), its style (step 8) and its slopes (step 6).
+6. Slanted ends, and gradients that fade out (grs.startSlopeCalendarDays / grs.finishSlopeCalendarDays)
+   - A slope in GRS slants the end of a planned bar (it marks dates that are not yet firm). Start side only gives a trapezoid with a slanted left edge, finish side only a trapezoid with a slanted right edge, both a parallelogram.
+   - When an end of a bar in the original is slanted, tapered, or its color fades out through a gradient into the background or transparency, put the horizontal length of that part in calendar days into grs.startSlopeCalendarDays for the start side and grs.finishSlopeCalendarDays for the finish side. Leave out the key of a side without one.
+   - Only tasks whose grs.style.taskShape is "rectangle" or "chevron" may have slopes. Arrows, dumbbells and milestones never do.
+   - The two slopes are 0 or more, and together do not exceed the calendar days of finish − start. A task with a slope has a finish. GRS refuses to open a document that breaks this.
+   - Actual bars have no slopes. Do not read slants or fading on actuals.
+7. Which task group holds each task (grs.taskGroupId)
+   - Every task names exactly one task group in grs.taskGroupId. Write no lane within the task group (GRS stacks a task group's tasks itself). Choose the task group in which the original draws the bar (including the child task groups made in step 4).
+8. Shapes and colors (grs.style)
+   - Every task has grs.style.
+   - A task that is not a milestone has taskShape:
      - A rectangular bar (including bars with slanted or fading ends): "rectangle"
      - A chevron (>===>): "chevron"
      - A thin arrow (--->): "arrow"
-     - A line with dots at both ends (*----*): "endpointSpan"
-     - A symbol (milestone): "milestone". Set milestoneGlyph to the closest of "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "person" / "smile" / "beerMug". For any other shape, milestoneGlyph is null.
-   - Choose fillColor (the fill) and strokeColor (the outline) from the original's colors by the color mode. A bar with no fill (outline only) gets fillColor "transparent"; a bar with no outline gets strokeColor "transparent". Never make both "transparent".
+     - A line with dots at both ends (*----*): "dumbbell"
+   - A milestone has no taskShape. Its milestoneShape is the closest of "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug". For any other symbol, leave out milestoneShape.
+   - fill is {"color": the fill color} and stroke is {"color": the outline color, "widthPx": the outline thickness}, both chosen from the original's colors by the color mode. A bar with no fill (outline only) has no fill; a bar with no outline has no stroke. Never leave out both.
    - Match color gradients to the original:
-     - A gradient that fades into the background or transparency: use the strong end's color as the fill, and express the fading part as a fade from step 6.
+     - A gradient that fades into the background or transparency: use the strong end's color as the fill, and express the fading part as a slope from step 6.
      - A gradient between two colors: use the color covering more of the bar as the fill (the middle color if it is half and half), and list it under "Could not match".
-   - Leave the bar color used most in the original as null, and instead set project.themeHue to that color's hue (an integer 0 to 359: red 0, yellow 60, green 120, blue about 210, purple about 280). A null color is drawn in the color made from themeHue, and actual bars and marks follow it. If the original is nearly colorless, leave themeHue at 214.
-   - strokeWidthPx is the outline thickness compared within the original, as an integer from 1 to 10 (px). When you see three weights, thin / medium / thick, write 1 / 2 / 3. null when no difference is visible.
-   - Shape of one entry: {"taskUid": uid, "shapeKind": value above, "milestoneGlyph": value above or null, "fillColor": color or null, "strokeColor": color or null, "strokeWidthPx": weight or null}
+   - For the bar color used most in the original, write {"type": "theme"} instead of a palette color, and set documentSettings.themeHue to the closest of these 10 hue names: "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo". A theme color is drawn in the theme hue, and actual bars and marks follow it. If the original is nearly colorless, leave themeHue at "blue".
+   - widthPx is the outline thickness compared within the original, as an integer from 1 to 10 (px). When you see three weights, thin / medium / thick, write 1 / 2 / 3. 1 when no difference is visible.
+   - Shape of one style: {"taskShape": value above, "fill": {"color": color}, "stroke": {"color": color, "widthPx": weight} } (a milestone: milestoneShape in place of taskShape)
 9. People (only when readable)
-   - resources gets {"uid": integer, "name": person's name, "resourceKind": 1, "isCostResource": false, "calendarUid": null, "carry": {}, "carryElements": []}, and assignments gets {"uid": integer, "taskUid": uid, "resourceUid": the person's uid, "carry": {}, "carryElements": []}. These uids may be counted from 1 separately from tasks.
+   - scheduleData.resources gets {"uid": integer, "name": person's name, "type": 1, "isCostResource": false}, and scheduleData.assignments gets {"uid": integer, "taskUid": uid, "resourceUid": the person's uid}. These uids may be counted from 1 separately from tasks.
 10. project
-   - name and title are the schedule's title, startDate is the earliest planned start, statusDate is the day of the original's "today" line (null if none). themeHue as in step 8. uidHighWaterMark is the largest uid used in tasks, resources and assignments.
+   - scheduleData.project: name and title are the schedule's title, startDate is the earliest planned start, statusDate is the day of the original's "today" line (left out if none).
+   - documentSettings.themeHue as in step 8.
 
 # Rules for reading images
 - Read dates from the time scale and round to whole days. When the scale shows only months or weeks, estimate days in proportion from the position of the bar ends.
@@ -94,11 +99,11 @@ You are an expert at reading and converting schedules. Read the attached schedul
 3. The finished GRS JSON in one code block. Output all of it, with no ellipsis (...).
 4. Before output, check the following yourself and write the result of each on one line.
    - uids in tasks, resources and assignments, and ids in taskGroups, are each unique
-   - Every task appears exactly once in taskGroupMembers and exactly once in taskVisuals
-   - Every predecessorUid, assignments' taskUid / resourceUid, taskGroupMembers' taskGroupId and taskGroups' parentId exists
-   - Every TaskGroup has a name
-   - No task has finish before start. Milestones have the same start and finish
-   - Tasks with fades are rectangle or chevron, have a finish, and fadeInDays plus fadeOutDays does not exceed the span in calendar days
-   - Items that sat in one horizontal line at the same height (even with different shapes) are in one task group that holds only them (except a heading task group that holds nothing but that line). Child task group labels are at most 3 words in English and 2 words in Japanese. Task group depth is 3 or less
-   - Colors use only the values the color mode allows, and no entry has both fillColor and strokeColor "transparent"
-   - No key the schema does not list was added
+   - Every task has grs.taskGroupId and grs.style
+   - Every predecessorUid, grs.taskGroupId, parentTaskUid, parentTaskGroupId and assignments' taskUid / resourceUid exists
+   - Every task group has a name
+   - No task has finish before start. Milestones have the same start and finish, and a milestoneShape or none, never a taskShape
+   - Tasks with slopes are rectangle or chevron, have a finish, and the two slopes together do not exceed the span in calendar days
+   - Items that sat in one horizontal line at the same height (even with different shapes) are in one task group that holds only them (except a heading task group that holds nothing but that line). Child task group names are at most 3 words in English and 2 words in Japanese. Task group depth is 3 or less
+   - Colors use only the forms the color mode allows, and no style leaves out both fill and stroke
+   - No key the schema does not list was added, and no null or [] was written

@@ -42,7 +42,7 @@ const PV_1_THE_STOP =
 const FR_103_THE_NEAREST_DAY_EDGE =
   '時刻を表示している間（`FR-158`）、寄せの単位が日のとき、`GRS` は、寄せた日を、離した位置に最も近い日の境（`00:00`）を `FR-054` の側で読んだ日とすること —— 開始の側は境で始まる日、終了の側は境で終わる日である。'
 const FR_011_THE_EARLIEST_INSTANT =
-  '`IMPS-420`・`IMPS-424` で `stop` を置くとき、もし同じ稼働時間に当たる瞬間が 2 つ以上ある場合（時間帯の終わりと、次の時間帯の始まり）、`GRS` は、最も早い瞬間に置くこと —— 08:00 から 240 分は 12:00、480 分は同じ日の 17:00 であり、13:00 や次の稼働日の 08:00 ではない。'
+  '`IMPS-420` で `stop` を置くとき、もし同じ稼働時間に当たる瞬間が 2 つ以上ある場合（時間帯の終わりと、次の時間帯の始まり）、`GRS` は、最も早い瞬間に置くこと —— 08:00 から 240 分は 12:00、480 分は同じ日の 17:00 であり、13:00 や次の稼働日の 08:00 ではない。'
 
 const cellOf = (table: string, id: string, heading: string): string =>
   specTable(table).rows.find((one) => one.id === id)?.by[heading] ?? ''
@@ -61,7 +61,7 @@ const written = (task: Task): { readonly actualStart: string | null; readonly la
 const taskAfter = (document: Document, command: TaskCommand, uid: number): Task => {
   const result = editTask(document, command, 'fixture default task group name')
   if (!result.ok) throw new Error(`the command was refused: ${JSON.stringify(result.refusals)}`)
-  const found = result.document.schedule.tasks.find((one) => one.uid === uid)
+  const found = result.document.scheduleData.tasks?.find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`Task ${String(uid)} left the document`)
   return found
 }
@@ -75,7 +75,7 @@ const begun = (
 ): Task =>
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
-    { kind: 'beginTaskActual', taskUid: uid, grabbed, released: { start: released, finish: released }, snapMinutes },
+    { type: 'beginTaskActual', taskUid: uid, grabbedPoint: grabbed, releasedPlace: { start: released, finish: released }, snapMinutes },
     uid,
   )
 
@@ -83,8 +83,8 @@ const pressed = (isTimeOfDayVisible: boolean, snapMinutes: number | undefined, u
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
     snapMinutes === undefined
-      ? { kind: 'cycleTaskPlanActualState', taskUid: uid, remembered: null }
-      : { kind: 'cycleTaskPlanActualState', taskUid: uid, remembered: null, snapMinutes },
+      ? { type: 'cycleTaskProgressStatus', taskUid: uid }
+      : { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes },
     uid,
   )
 

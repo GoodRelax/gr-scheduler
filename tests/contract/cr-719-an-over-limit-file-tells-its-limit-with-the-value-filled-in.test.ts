@@ -1,4 +1,4 @@
-// CR-719 spec-only cases: opening a file past a limit tells RS-78 to RS-81 in the dictionary's words, the limit filled in, no brace left, and the open document unchanged (FR-076, FR-023).
+// CR-719 spec-only cases: opening a file past a limit tells RS-78 to RS-80 in the dictionary's words, the limit filled in, no brace left, and the open document unchanged (FR-076, FR-023).
 
 import { describe, expect, it } from 'vitest'
 
@@ -53,14 +53,8 @@ const BEYOND = [
     row: 'RS-80',
     file: (): string =>
       grsJsonOf(LIMITS.depth + 1, (task, index) => {
-        task['parentTaskUid'] = index === 0 ? null : index
-      }),
-  },
-  {
-    row: 'RS-81',
-    file: (): string =>
-      grsJsonOf(2, (task, index) => {
-        if (index === 1) task['start'] = null
+        if (index === 0) delete task['parentTaskUid']
+        else task['parentTaskUid'] = index
       }),
   },
 ] as const

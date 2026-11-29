@@ -10,10 +10,10 @@ import {
   installAgentApi,
   type AgentApi,
   type AgentApiWiring,
-  type AgentExport,
   type AgentSnapshot,
-  type AgentWriteOutcome,
+  type ExportOutcome,
   type FrameSnapshot,
+  type WriteOutcome,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import {
   documentFromJson,
@@ -60,19 +60,19 @@ const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 // Spec: T-107
 const T_107 = [
-  { row: 'AM-1', name: 'agentApiVersion', isProperty: true },
-  { row: 'AM-2', name: 'schemaVersion', isProperty: true },
+  { row: 'AM-1', name: 'agentApiVersionUtc', isProperty: true },
+  { row: 'AM-2', name: 'schemaVersionUtc', isProperty: true },
   { row: 'AM-3', name: 'readDocument', isProperty: false },
   { row: 'AM-4', name: 'readStamp', isProperty: false },
   { row: 'AM-5', name: 'readSelection', isProperty: false },
   { row: 'AM-25', name: 'readSearchRows', isProperty: false },
   { row: 'AM-28', name: 'readTableRows', isProperty: false },
-  { row: 'AM-26', name: 'readShownTasks', isProperty: false },
-  { row: 'AM-19', name: 'readDelayDiagnostics', isProperty: false },
+  { row: 'AM-26', name: 'readDrawnTasks', isProperty: false },
+  { row: 'AM-19', name: 'readDelayDiagnosis', isProperty: false },
   { row: 'AM-7', name: 'applyCommands', isProperty: false },
   { row: 'AM-8', name: 'importDocument', isProperty: false },
   { row: 'AM-29', name: 'requestOpenFile', isProperty: false },
-  { row: 'AM-32', name: 'issueDelayFixes', isProperty: false },
+  { row: 'AM-32', name: 'applyFixProposals', isProperty: false },
   { row: 'AM-9', name: 'undoEdit', isProperty: false },
   { row: 'AM-10', name: 'redoEdit', isProperty: false },
   { row: 'AM-11', name: 'exportJson', isProperty: false },
@@ -83,8 +83,9 @@ const T_107 = [
   { row: 'AM-34', name: 'exportFixLogTsv', isProperty: false },
   { row: 'AM-16', name: 'focusTask', isProperty: false },
   { row: 'AM-27', name: 'showOnlyTasks', isProperty: false },
-  { row: 'AM-31', name: 'runDelayDiagnostics', isProperty: false },
+  { row: 'AM-31', name: 'runDelayDiagnosis', isProperty: false },
   { row: 'AM-33', name: 'closeWindow', isProperty: false },
+  { row: 'AM-35', name: 'closePropertiesPanel', isProperty: false },
   { row: 'AM-17', name: 'watchChanges', isProperty: false },
 ] as const
 
@@ -99,13 +100,13 @@ const T_035_UNWIRED = ['AM-8', 'AM-9', 'AM-10', 'AM-14', 'AM-15'] as const
 // Spec: WS-1, AG-2
 // Why: the values are only something other than what the document holds.
 const T_067_WS1 = [
-  { field: 'scheduleUpdatedAt', differs: { scheduleUpdatedAt: '2026-08-19T11:00:00Z' } },
-  { field: 'lastEditedBy', differs: { lastEditedBy: 'somebody else entirely' } },
-  { field: 'settingsUpdatedAt', differs: { settingsUpdatedAt: '2026-08-19T11:00:00Z' } },
+  { field: 'scheduleDataUpdatedAt', differs: { scheduleDataUpdatedAt: '2026-08-19T11:00:00Z' } },
+  { field: 'lastEditedBy', differs: { lastEditedBy: { type: 'user', name: 'somebody else entirely' } } },
+  { field: 'documentUpdatedAt', differs: { documentUpdatedAt: '2026-08-19T11:00:00Z' } },
   // Why: FR-063 never reads a stamp as an order: an undo restores an earlier one (FR-031), so
   // older is not harmless.
-  { field: 'scheduleUpdatedAt, earlier', differs: { scheduleUpdatedAt: '1999-01-01T00:00:00Z' } },
-  { field: 'settingsUpdatedAt, earlier', differs: { settingsUpdatedAt: '1999-01-01T00:00:00Z' } },
+  { field: 'scheduleDataUpdatedAt, earlier', differs: { scheduleDataUpdatedAt: '1999-01-01T00:00:00Z' } },
+  { field: 'documentUpdatedAt, earlier', differs: { documentUpdatedAt: '1999-01-01T00:00:00Z' } },
 ] as const
 
 // Spec: BT-4, FR-027
@@ -122,7 +123,7 @@ const TEMPLATE = JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as Record<strin
 
 type Loose = Record<string, unknown>
 
-const templateSchedule = TEMPLATE['schedule'] as Loose
+const templateSchedule = TEMPLATE['scheduleData'] as Loose
 const templateTasks = templateSchedule['tasks'] as readonly Loose[]
 const templateGroups = templateSchedule['taskGroups'] as readonly Loose[]
 
@@ -133,82 +134,63 @@ const ABSENT_UID = 999_999
 const FIRST_START = '2026-04-01T00:00:00'
 const SECOND_START = '2026-05-01T00:00:00'
 
-const taskOf = (uid: number, start: string, finish: string): Loose => ({
-  ...(templateTasks[0] as Loose),
+const taskOf = (uid: number, siblingIndex: number, taskGroupId: string, start: string, finish: string): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
   name: `task ${uid}`,
   start,
   finish,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
+  milestone: false,
   // Why: what the dates give an unstarted Task; a GRS JSON read recounts any other value (FR-012).
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
+  siblingIndex,
+  grs: { style: ((templateTasks[0] as Loose)['grs'] as Loose)['style'], taskGroupId },
 })
 
-const FIRST_GROUP: Loose = { ...(templateGroups[0] as Loose), parentId: null, order: 0 }
-const SECOND_GROUP: Loose = { ...(templateGroups[1] as Loose), parentId: null, order: 1 }
+// Why: both groups are roots here; the template's second group sits under its first, so its parent is left out.
+const FIRST_GROUP: Loose = { ...(templateGroups[0] as Loose), siblingIndex: 0 }
+const SECOND_GROUP: Loose = {
+  ...Object.fromEntries(Object.entries(templateGroups[1] as Loose).filter(([key]) => key !== 'parentTaskGroupId')),
+  siblingIndex: 1,
+}
 const FIRST_GROUP_ID = FIRST_GROUP['id'] as string
 const SECOND_GROUP_ID = SECOND_GROUP['id'] as string
 
 const SMALL_SCHEDULE: Loose = {
-  ...templateSchedule,
+  ...Object.fromEntries(Object.entries(templateSchedule).filter(([key]) => key !== 'resources' && key !== 'assignments')),
   tasks: [
-    taskOf(FIRST_UID, FIRST_START, '2026-04-10T00:00:00'),
-    taskOf(SECOND_UID, SECOND_START, '2026-05-20T00:00:00'),
+    taskOf(FIRST_UID, 0, FIRST_GROUP_ID, FIRST_START, '2026-04-10T00:00:00'),
+    taskOf(SECOND_UID, 1, SECOND_GROUP_ID, SECOND_START, '2026-05-20T00:00:00'),
   ],
   taskGroups: [FIRST_GROUP, SECOND_GROUP],
-  taskGroupMembers: [
-    { taskUid: FIRST_UID, taskGroupId: FIRST_GROUP_ID },
-    { taskUid: SECOND_UID, taskGroupId: SECOND_GROUP_ID },
-  ],
-  taskVisuals: [],
-  resources: [],
-  assignments: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
 }
 
 const STARTING_STAMP = {
-  scheduleUpdatedAt: '2026-08-19T10:00:00Z',
-  lastEditedBy: 'a person at the keyboard',
-  settingsUpdatedAt: '2026-08-19T10:00:00Z',
-  fileSavedAt: null,
+  scheduleDataUpdatedAt: '2026-08-19T10:00:00Z',
+  lastEditedBy: { type: 'user', name: 'a person at the keyboard' },
+  documentUpdatedAt: '2026-08-19T10:00:00Z',
+  fileSavedAt: '2026-08-19T09:00:00Z',
 } as const
 
-const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `treeState` の値を 1 つも変えないものを、取り消しの段に積まないこと。'
+const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、取り消しの段に積まないこと。'
 
 const OPEN_SCHEDULE: Loose = {
   ...SMALL_SCHEDULE,
   taskGroups: [
-    { ...FIRST_GROUP, treeState: 'expanded' },
-    { ...SECOND_GROUP, treeState: 'expanded' },
+    { ...FIRST_GROUP, showMode: 'shown' },
+    { ...SECOND_GROUP, showMode: 'shown' },
   ],
 }
 
-const EMPTY_SCHEDULE: Loose = {
-  ...SMALL_SCHEDULE,
-  tasks: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-}
+const EMPTY_SCHEDULE: Loose = Object.fromEntries(
+  Object.entries(SMALL_SCHEDULE).filter(([key]) => key !== 'tasks' && key !== 'taskGroups'),
+)
 
 // Why: the document a read hands over holds no "$schema"; the writer adds it (DR-4).
 const startingDocument = (): Document =>
   ({
     ...Object.fromEntries(Object.entries(TEMPLATE).filter(([key]) => key !== '$schema')),
-    schedule: SMALL_SCHEDULE,
+    scheduleData: SMALL_SCHEDULE,
     documentStamp: { ...STARTING_STAMP },
-    changeLog: [],
   }) as unknown as Document
 
 // Why: LY-5 keeps these values outside the three inner layers, so each arrives through IF-7
@@ -239,11 +221,19 @@ const READ_AT = '2026-08-20T08:30:00Z'
 
 // Spec: ADR-001
 function frameOf(document: Document): FrameSnapshot {
-  const settings = document.documentSettings
+  const settings = document.documentSettings ?? {}
   const regions = regionsFromScreen(SCREEN, settings)
-  const layout = layoutFromSchedule(document.schedule, settings, regions)
-  const geometry = geometryFromLayout(document.schedule, settings, layout, regions, emptySelection(), null)
+  const layout = layoutFromSchedule(document.scheduleData, settings, regions)
+  const geometry = geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null)
   return { layout, geometry, regions }
+}
+
+function placeOf(document: Document): { readonly scrollDate: unknown; readonly scrollTaskGroupId: unknown } {
+  const position = document.documentSettings?.scrollPosition
+  return {
+    scrollDate: position?.type === 'fixed' ? position.leftEdgeDay : null,
+    scrollTaskGroupId: position?.type === 'fixed' ? position.topEdgeTaskGroupId : null,
+  }
 }
 
 // Why: asked of the real shell, so FR-080's closed panels are decided in one place; built per
@@ -282,8 +272,8 @@ const openBenches: Bench[] = []
 function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
   benchCount += 1
   const writerName = `agent under test ${benchCount}`
-  const schemaVersion = TEMPLATE['schemaVersion'] as string
-  const document = { ...startingDocument(), schedule } as unknown as Document
+  const schemaVersion = TEMPLATE['schemaVersionUtc'] as string
+  const document = { ...startingDocument(), scheduleData: schedule } as unknown as Document
 
   const state = {
     snapshotReads: 0,
@@ -352,7 +342,7 @@ function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
       },
     },
     // Why: AgentApiWiring requires IF-6 and IF-8 but allows undefined, the shape of a loop that
-    // touches no picture, so AM-14 and AM-15 answer notAvailable.
+    // touches no picture, so AM-14 and AM-15 answer notImplemented.
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
@@ -418,6 +408,7 @@ function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
       applyDocumentChange(
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: state.document.documentStamp,
           commands,
           moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
@@ -446,32 +437,32 @@ afterEach(() => {
   openBenches.length = 0
 })
 
-const RENAME = { kind: 'setProjectTitle', title: 'a new document name' } as const
-// Why: CM-1 refuses an empty document name (FR-035), which makes it the second half of an
+const RENAME = { type: 'editProject', set: { title: 'a new document name' } } as const
+// Why: setProjectTitle refuses an empty document name (FR-035), which makes it the second half of an
 // AG-3 bundle that must be dropped whole.
-const BAD_RENAME = { kind: 'setProjectTitle', title: '' } as const
+const BAD_RENAME = { type: 'editProject', set: { title: '' } } as const
 // Why: UN-13 keeps the theme in the presentation group, so FR-063 does not move the
 // schedule-data instant for it.
-const RECOLOR = { kind: 'setThemeMonochrome', isThemeMonochrome: true } as const
+const RECOLOR = { type: 'editDocumentSettings', set: { isThemeMonochrome: true } } as const
 
-function accepted<TOutcome extends { readonly ok: boolean }>(
+function accepted<TOutcome extends { readonly isAccepted: boolean }>(
   outcome: TOutcome,
-): Extract<TOutcome, { ok: true }> {
-  if (!outcome.ok) {
+): Extract<TOutcome, { isAccepted: true }> {
+  if (!outcome.isAccepted) {
     throw new Error(`expected acceptance, was refused: ${JSON.stringify((outcome as { refusal?: unknown }).refusal)}`)
   }
-  return outcome as Extract<TOutcome, { ok: true }>
+  return outcome as Extract<TOutcome, { isAccepted: true }>
 }
 
-function refused<TOutcome extends { readonly ok: boolean }>(
+function refused<TOutcome extends { readonly isAccepted: boolean }>(
   outcome: TOutcome,
-): Extract<TOutcome, { ok: false }> {
-  if (outcome.ok) throw new Error('expected a refusal, was accepted')
-  return outcome as Extract<TOutcome, { ok: false }>
+): Extract<TOutcome, { isAccepted: false }> {
+  if (outcome.isAccepted) throw new Error('expected a refusal, was accepted')
+  return outcome as Extract<TOutcome, { isAccepted: false }>
 }
 
-function exported<TValue>(answer: AgentExport<TValue>): TValue {
-  if (!answer.ok) throw new Error(`expected a value, was refused: ${JSON.stringify(answer.refusal)}`)
+function exported<TValue>(answer: ExportOutcome<TValue>): TValue {
+  if (!answer.isAccepted) throw new Error(`expected a value, was refused: ${JSON.stringify(answer.refusal)}`)
   return answer.value
 }
 
@@ -497,12 +488,12 @@ function sharesNothingWith(answer: unknown, held: unknown): boolean {
 
 // Spec: T-107
 function callEveryMember(api: AgentApi): void {
-  void api.agentApiVersion
-  void api.schemaVersion
+  void api.agentApiVersionUtc
+  void api.schemaVersionUtc
   api.readDocument(false, [], [])
   api.readStamp()
   api.readSelection()
-  api.readSearchRows('', 'asShown', 0, 100)
+  api.readSearchRows('', true, 0, 100)
   api.applyCommands({ expectedStamp: api.readStamp(), commands: [RENAME] })
   api.importDocument({ text: '{}' })
   api.undoEdit(api.readStamp())
@@ -592,26 +583,26 @@ describe('table T-107 -- the roster', () => {
 
 describe('AM-1 / AM-2 -- the two versions', () => {
   it('AM-1 answers a value a caller can compare before it goes on (AG-1)', () => {
-    const version = bench().api.agentApiVersion
+    const version = bench().api.agentApiVersionUtc
     expect(version).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
   })
 
   it('AM-1 is the date-time of JDG-2741 -- the tripwire rule 06 asks PND-60 to leave behind', () => {
     // Why: no table states the starting value, so this case is the tripwire that falls over when
     // the pending decision is settled the other way.
-    expect(bench().api.agentApiVersion).toBe('2026-10-19T01:15:00Z')
+    expect(bench().api.agentApiVersionUtc).toBe('2026-11-29T06:07:34Z')
   })
 
   it("AM-2 answers the build's version, not the open document's (T-107 AM-2)", () => {
     const one = bench()
-    expect(one.api.schemaVersion).toBe(one.schemaVersion)
+    expect(one.api.schemaVersionUtc).toBe(one.schemaVersion)
   })
 
   it("AM-2 keeps answering the build's version after the document is replaced", () => {
     const one = bench()
-    one.document = { ...one.document, schemaVersion: '1970-01-01' } as Document
-    expect(one.api.schemaVersion).toBe(one.schemaVersion)
-    expect(one.api.readDocument(false, [], []).schemaVersion).toBe('1970-01-01')
+    one.document = { ...one.document, schemaVersionUtc: '1970-01-01T00:00:00Z' } as Document
+    expect(one.api.schemaVersionUtc).toBe(one.schemaVersion)
+    expect(one.api.readDocument(false, [], []).schemaVersionUtc).toBe('1970-01-01T00:00:00Z')
   })
 })
 
@@ -632,15 +623,15 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
   it('AM-3: writing to what was handed over does not change the application (AG-4)', () => {
     const one = bench()
     const read = one.api.readDocument(false, [], []) as unknown as Loose
-    const titleBefore = (one.document.schedule as unknown as Loose)['project']
+    const titleBefore = (one.document.scheduleData as unknown as Loose)['project']
 
     // Why: AG-4 states the outcome, not the mechanism: in a module a frozen value throws on write,
     // so the throw is the freeze working; the row cares about the line after it.
     expect(() => {
-      read['schemaVersion'] = 'tampered'
+      read['schemaVersionUtc'] = 'tampered'
     }).toThrow()
-    expect((one.document.schedule as unknown as Loose)['project']).toBe(titleBefore)
-    expect(one.document.schemaVersion).not.toBe('tampered')
+    expect((one.document.scheduleData as unknown as Loose)['project']).toBe(titleBefore)
+    expect(one.document.schemaVersionUtc).not.toBe('tampered')
   })
 
   it('AM-4 answers a frozen copy of the stamp, with the four fields DR-4 names', () => {
@@ -652,10 +643,10 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     expect(Object.isFrozen(stamp)).toBe(true)
     // Spec: AT-140, DR-4
     expect([...Object.keys(stamp)].sort()).toEqual([
+      'documentUpdatedAt',
       'fileSavedAt',
       'lastEditedBy',
-      'scheduleUpdatedAt',
-      'settingsUpdatedAt',
+      'scheduleDataUpdatedAt',
     ])
   })
 
@@ -688,7 +679,7 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     accepted(one.api.applyCommands({ expectedStamp: before, commands: [RENAME] }))
 
     expect(one.api.readStamp()).not.toEqual(before)
-    expect(one.api.readDocument(false, [], []).schedule.project.title).toBe(RENAME.title)
+    expect(one.api.readDocument(false, [], []).scheduleData.project?.title).toBe(RENAME.set.title)
   })
 
   it('a read is answered mid-gesture, because CS-2 froze the document at pointer-down', () => {
@@ -697,7 +688,7 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     one.isEditingInPlace = true
 
     expect(() => one.api.readDocument(false, [], [])).not.toThrow()
-    expect(one.api.readDocument(false, [], []).schemaVersion).toBe(one.document.schemaVersion)
+    expect(one.api.readDocument(false, [], []).schemaVersionUtc).toBe(one.document.schemaVersionUtc)
     expect(one.api.readStamp()).toEqual(one.document.documentStamp)
   })
 })
@@ -710,7 +701,7 @@ describe('AM-7 applyCommands -- the ordinary case', () => {
     )
 
     expect(outcome.stamp).toEqual(one.document.documentStamp)
-    expect(one.document.schedule.project.title).toBe(RENAME.title)
+    expect(one.document.scheduleData.project?.title).toBe(RENAME.set.title)
   })
 
   it('moves the schedule-data instant for a schedule-data change and says so (FR-063)', () => {
@@ -719,8 +710,8 @@ describe('AM-7 applyCommands -- the ordinary case', () => {
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RENAME] }),
     )
 
-    expect(outcome.hasUpdatedSchedule).toBe(true)
-    expect(outcome.stamp.scheduleUpdatedAt).toBe(READ_AT)
+    expect(outcome.isScheduleDataUpdated).toBe(true)
+    expect(outcome.stamp.scheduleDataUpdatedAt).toBe(READ_AT)
   })
 
   it('does NOT move the schedule instant for a presentation-group change (FR-063 MUST NOT)', () => {
@@ -729,8 +720,8 @@ describe('AM-7 applyCommands -- the ordinary case', () => {
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RECOLOR] }),
     )
 
-    expect(outcome.hasUpdatedSchedule).toBe(false)
-    expect(outcome.stamp.scheduleUpdatedAt).toBe(STARTING_STAMP.scheduleUpdatedAt)
+    expect(outcome.isScheduleDataUpdated).toBe(false)
+    expect(outcome.stamp.scheduleDataUpdatedAt).toBe(STARTING_STAMP.scheduleDataUpdatedAt)
   })
 
   it('refreshes who wrote and when even when the schedule instant did not move (FR-063 MUST)', () => {
@@ -739,15 +730,15 @@ describe('AM-7 applyCommands -- the ordinary case', () => {
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RECOLOR] }),
     )
 
-    expect(outcome.stamp.lastEditedBy).toBe(one.writerName)
-    expect(outcome.stamp.settingsUpdatedAt).toBe(READ_AT)
-    expect(outcome.stamp.settingsUpdatedAt).not.toBe(STARTING_STAMP.settingsUpdatedAt)
+    expect(outcome.stamp.lastEditedBy).toEqual({ type: 'agent', name: one.writerName })
+    expect(outcome.stamp.documentUpdatedAt).toBe(READ_AT)
+    expect(outcome.stamp.documentUpdatedAt).not.toBe(STARTING_STAMP.documentUpdatedAt)
   })
 
   it('records the write under the name AM-17 subscribes with (AG-6 needs one name)', () => {
     const one = bench()
     accepted(one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RENAME] }))
-    expect(one.document.documentStamp.lastEditedBy).toBe(one.writerName)
+    expect(one.document.documentStamp?.lastEditedBy).toEqual({ type: 'agent', name: one.writerName })
   })
 
   it('is one step of the undo history, however many commands the bundle held (FR-031)', () => {
@@ -755,7 +746,7 @@ describe('AM-7 applyCommands -- the ordinary case', () => {
     accepted(
       one.api.applyCommands({
         expectedStamp: one.api.readStamp(),
-        commands: [RENAME, { kind: 'setStatusDate', statusDate: '2026-08-20T00:00:00' }],
+        commands: [RENAME, { type: 'editProject', set: { statusDate: '2026-08-20T00:00:00' } }],
       }),
     )
 
@@ -766,8 +757,8 @@ describe('AM-7 applyCommands -- the ordinary case', () => {
     const one = bench()
     const outcome = one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [] })
 
-    expect(typeof outcome.ok).toBe('boolean')
-    expect(one.document.documentStamp.scheduleUpdatedAt).toBe(STARTING_STAMP.scheduleUpdatedAt)
+    expect(typeof outcome.isAccepted).toBe('boolean')
+    expect(one.document.documentStamp?.scheduleDataUpdatedAt).toBe(STARTING_STAMP.scheduleDataUpdatedAt)
   })
 })
 
@@ -780,13 +771,13 @@ describe('AM-7 applyCommands -- AG-2, the optimistic lock', () => {
       const outcome = refused(one.api.applyCommands({ expectedStamp: stale, commands: [RENAME] }))
 
       expect(outcome.refusal.reason, row.field).toBe('staleStamp')
-      expect(one.document.schedule.project.title, row.field).not.toBe(RENAME.title)
+      expect(one.document.scheduleData.project?.title, row.field).not.toBe(RENAME.set.title)
     }
   })
 
   it('answers a stale write with the current stamp and NO document (AG-2, MUST NOT)', () => {
     const one = bench()
-    const stale = { ...one.api.readStamp(), scheduleUpdatedAt: '1999-01-01T00:00:00Z' }
+    const stale = { ...one.api.readStamp(), scheduleDataUpdatedAt: '1999-01-01T00:00:00Z' }
     const outcome = refused(one.api.applyCommands({ expectedStamp: stale, commands: [RENAME] }))
 
     // Why: a staleStamp refusal carries only the stamp (see AG-2, AV-3)
@@ -796,13 +787,13 @@ describe('AM-7 applyCommands -- AG-2, the optimistic lock', () => {
 
   it('carries the whole current stamp, so the caller can retry from the answer (AG-2)', () => {
     const one = bench()
-    const stale = { ...one.api.readStamp(), scheduleUpdatedAt: '1999-01-01T00:00:00Z' }
+    const stale = { ...one.api.readStamp(), scheduleDataUpdatedAt: '1999-01-01T00:00:00Z' }
     const first = refused(one.api.applyCommands({ expectedStamp: stale, commands: [RENAME] }))
 
     const retry = accepted(
-      one.api.applyCommands({ expectedStamp: first.refusal.stamp, commands: [RENAME] }),
+      one.api.applyCommands({ expectedStamp: first.refusal.stamp as NonNullable<typeof first.refusal.stamp>, commands: [RENAME] }),
     )
-    expect(retry.hasUpdatedSchedule).toBe(true)
+    expect(retry.isScheduleDataUpdated).toBe(true)
   })
 })
 
@@ -814,13 +805,13 @@ describe('AM-7 applyCommands -- AG-3, one refusal drops the bundle', () => {
     const outcome = refused(
       one.api.applyCommands({
         expectedStamp: one.api.readStamp(),
-        commands: [{ kind: 'setStatusDate', statusDate: '2026-08-20T00:00:00' }, BAD_RENAME],
+        commands: [{ type: 'editProject', set: { statusDate: '2026-08-20T00:00:00' } }, BAD_RENAME],
       }),
     )
 
     expect(outcome.refusal.reason).toBe('commandRefused')
     expect(one.document).toBe(before)
-    expect(one.document.schedule.project.statusDate).toBe(before.schedule.project.statusDate)
+    expect(one.document.scheduleData.project?.statusDate).toBe(before.scheduleData.project?.statusDate)
   })
 
   it('leaves no undo step behind when the bundle was dropped (WS-3 before WS-4)', () => {
@@ -838,7 +829,7 @@ describe('AM-7 applyCommands -- AG-9, a person is part way through something', (
     const outcome = refused(
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RENAME] }),
     )
-    expect(outcome.refusal.reason).toBe('gestureInFlight')
+    expect(outcome.refusal.reason).toBe('dragInProgress')
   })
 
   it('is turned away while an in-place edit is unsettled, under its own reason (WS-2)', () => {
@@ -848,7 +839,7 @@ describe('AM-7 applyCommands -- AG-9, a person is part way through something', (
     const outcome = refused(
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RENAME] }),
     )
-    expect(outcome.refusal.reason).toBe('editingInPlace')
+    expect(outcome.refusal.reason).toBe('inPlaceEditInProgress')
   })
 
   it('accepts again once the gesture has ended (IN-1a is why the flag must be able to fall)', () => {
@@ -872,17 +863,20 @@ describe('IF-7 -- every current value arrives over the seam (LY-5 of table T-060
         expectedStamp: one.api.readStamp(),
         commands: [
           {
-            kind: 'setTaskGroupPanelWidthPx',
-            // Why: the bound is drawn px and CM-67 writes a stored width, which FR-039 scales on the way in.
-            taskGroupPanelWidthPx:
-              SETTINGS_LIMITS.taskGroupAreaWidthWithoutPanels / displayRatioOf(one.document.documentSettings),
+            type: 'editDocumentSettings',
+            // Why: the bound is drawn px and setTaskGroupPanelWidthPx writes a stored width, which FR-039 scales on the way in.
+            set: {
+              taskGroupPanelWidthPx:
+                SETTINGS_LIMITS.taskGroupAreaWidthWithoutPanels / displayRatioOf(one.document.documentSettings ?? {}),
+            },
           },
         ],
       }),
     )
 
     expect(refusal.reason).toBe('commandRefused')
-    expect(refusal.refusals.map((each) => each.rule)).toContain('FR-052')
+    // Why: the rule row stays inside GRS; an agent reads FR-052 as the reason outOfRange (AV-22, refusal-reasons-map.tsv).
+    expect((refusal.commandRefusals ?? []).map((each) => each.reason)).toContain('outOfRange')
   })
 
   it('hands the write path the history bound it was given (S-94)', () => {
@@ -893,7 +887,7 @@ describe('IF-7 -- every current value arrives over the seam (LY-5 of table T-060
     accepted(
       one.api.applyCommands({
         expectedStamp: one.api.readStamp(),
-        commands: [{ kind: 'setStatusDate', statusDate: '2026-08-20T00:00:00' }],
+        commands: [{ type: 'editProject', set: { statusDate: '2026-08-20T00:00:00' } }],
       }),
     )
 
@@ -915,7 +909,7 @@ describe('IF-7 -- every current value arrives over the seam (LY-5 of table T-060
 describe('Chapter 5.5 -- a write attempted while notices are going out', () => {
   it('is turned away as a value, not as a throw, and says which step refused it', () => {
     const one = bench()
-    let fromInside: AgentWriteOutcome | null = null
+    let fromInside: WriteOutcome | null = null
     one.api.watchChanges(() => {
       fromInside = one.api.applyCommands({
         expectedStamp: one.api.readStamp(),
@@ -926,9 +920,9 @@ describe('Chapter 5.5 -- a write attempted while notices are going out', () => {
     one.writeAsPerson([RENAME], 'a person at the keyboard')
 
     expect(fromInside).not.toBeNull()
-    const outcome = refused(fromInside as unknown as AgentWriteOutcome)
-    expect(outcome.refusal.reason).toBe('deliveringNotices')
-    expect(outcome.refusal.target).toBe('AM-7')
+    const outcome = refused(fromInside as unknown as WriteOutcome)
+    expect(outcome.refusal.reason).toBe('noticeDeliveryInProgress')
+    expect(outcome.refusal.member).toBe('applyCommands')
   })
 })
 
@@ -940,7 +934,7 @@ describe('AG-9a / NT-1 -- what a refusal carries', () => {
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RENAME] }),
     )
 
-    expect(refusal.target).toBe('AM-7')
+    expect(refusal.member).toBe('applyCommands')
     expect(typeof refusal.reason).toBe('string')
     // Spec: AG-9a, UC-012
     // Why: AG-9a still words the third field as a version FR-063 no longer has; the whole current
@@ -965,13 +959,11 @@ describe('AG-9a / NT-1 -- what a refusal carries', () => {
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [BAD_RENAME] }),
     )
 
-    expect(refusal.refusals.length).toBeGreaterThan(0)
-    for (const each of refusal.refusals) {
-      // Why: a refusal that names a row ID can be traced back to table T-108 and to the requirement
-      // that owns the rule.
-      expect(each.command).toMatch(/^CM-\d+$/)
-      expect(each.rule.length).toBeGreaterThan(0)
-      expect(each.what.length).toBeGreaterThan(0)
+    expect((refusal.commandRefusals ?? []).length).toBeGreaterThan(0)
+    for (const each of refusal.commandRefusals ?? []) {
+      expect(each.commandType).toBe(BAD_RENAME.type)
+      expect(each.reason.length).toBeGreaterThan(0)
+      expect(each.message.length).toBeGreaterThan(0)
     }
   })
 
@@ -982,20 +974,20 @@ describe('AG-9a / NT-1 -- what a refusal carries', () => {
       one.api.applyCommands({ expectedStamp: one.api.readStamp(), commands: [RENAME] }),
     )
 
-    expect(refusal.refusals).toEqual([])
+    expect(refusal.commandRefusals ?? []).toEqual([])
   })
 })
 
 describe('AM-16 focusTask -- the view, not the schedule', () => {
   it('writes the two rows table T-107 names for it, S-77 and S-78', () => {
     const one = bench()
-    expect(one.document.documentSettings.scrollDate).toBeNull()
-    expect(one.document.documentSettings.scrollTaskGroupId).toBeNull()
+    expect(placeOf(one.document).scrollDate).toBeNull()
+    expect(placeOf(one.document).scrollTaskGroupId).toBeNull()
 
     accepted(one.api.focusTask(FIRST_UID))
 
-    expect(one.document.documentSettings.scrollDate).not.toBeNull()
-    expect(one.document.documentSettings.scrollTaskGroupId).not.toBeNull()
+    expect(placeOf(one.document).scrollDate).not.toBeNull()
+    expect(placeOf(one.document).scrollTaskGroupId).not.toBeNull()
   })
 
 
@@ -1005,8 +997,8 @@ describe('AM-16 focusTask -- the view, not the schedule', () => {
     const one = bench()
     accepted(one.api.focusTask(FIRST_UID))
 
-    const written = one.document.documentSettings.scrollTaskGroupId
-    expect(one.document.schedule.taskGroups.map((group) => group.id)).toContain(written)
+    const written = placeOf(one.document).scrollTaskGroupId
+    expect((one.document.scheduleData.taskGroups ?? []).map((group) => group.id)).toContain(written)
   })
 
   it(`leaves no undo step when no task group opens: SJ-2 ${SJ_2_NO_STEP}, and UN-8 keeps scrolling out`, () => {
@@ -1020,26 +1012,26 @@ describe('AM-16 focusTask -- the view, not the schedule', () => {
     const one = bench(true, OPEN_SCHEDULE)
     const outcome = accepted(one.api.focusTask(FIRST_UID))
 
-    expect(outcome.hasUpdatedSchedule).toBe(false)
-    expect(outcome.stamp.scheduleUpdatedAt).toBe(STARTING_STAMP.scheduleUpdatedAt)
-    expect(outcome.stamp.lastEditedBy).toBe(STARTING_STAMP.lastEditedBy)
-    expect(outcome.stamp.settingsUpdatedAt).toBe(STARTING_STAMP.settingsUpdatedAt)
+    expect(outcome.isScheduleDataUpdated).toBe(false)
+    expect(outcome.stamp.scheduleDataUpdatedAt).toBe(STARTING_STAMP.scheduleDataUpdatedAt)
+    expect(outcome.stamp.lastEditedBy).toEqual(STARTING_STAMP.lastEditedBy)
+    expect(outcome.stamp.documentUpdatedAt).toBe(STARTING_STAMP.documentUpdatedAt)
   })
 
   it('refuses a uid no task carries, as a value, naming its own row (FR-028 / AG-9a)', () => {
     const one = bench()
     const { refusal } = refused(one.api.focusTask(ABSENT_UID))
 
-    expect(refusal.target).toBe('AM-16')
-    expect(refusal.reason).toBe('unknownTask')
-    expect(one.document.documentSettings.scrollDate).toBeNull()
+    expect(refusal.member).toBe('focusTask')
+    expect(refusal.reason).toBe('notFound')
+    expect(placeOf(one.document).scrollDate).toBeNull()
   })
 
   it('refuses before a frame has settled the dimensions (BO-1 / NFR-011)', () => {
     const one = bench(false)
     const { refusal } = refused(one.api.focusTask(FIRST_UID))
 
-    expect(refusal.target).toBe('AM-16')
+    expect(refusal.member).toBe('focusTask')
     expect(refusal.reason).toBe('notDrawnYet')
   })
 
@@ -1048,7 +1040,7 @@ describe('AM-16 focusTask -- the view, not the schedule', () => {
     one.isGestureInFlight = true
     const { refusal } = refused(one.api.focusTask(FIRST_UID))
 
-    expect(refusal.reason).toBe('gestureInFlight')
+    expect(refusal.reason).toBe('dragInProgress')
   })
 })
 
@@ -1074,7 +1066,7 @@ describe('AM-11 exportJson -- AG-7 and the round trip', () => {
     const read = documentFromJson(exported(one.api.exportJson()))
 
     expect(read.ok).toBe(true)
-    if (read.ok) expect(read.document.schedule.project.title).toBe(RENAME.title)
+    if (read.ok) expect(read.document.scheduleData.project?.title).toBe(RENAME.set.title)
   })
 })
 
@@ -1083,8 +1075,8 @@ describe('AM-12 exportMspdi -- wired 2026-09-05, no longer a refusal (AG-7, FR-0
     const one = bench()
     const answer = one.api.exportMspdi()
 
-    expect(answer.ok).toBe(true)
-    if (answer.ok) expect(typeof answer.value).toBe('string')
+    expect(answer.isAccepted).toBe(true)
+    if (answer.isAccepted) expect(typeof answer.value).toBe('string')
   })
 
   it('adds no rule of its own: the value is exactly what mspdiFromDocument answers for the same document', () => {
@@ -1104,9 +1096,9 @@ describe('AM-13 exportSvg -- the picture as a value', () => {
   it('refuses as a value before a frame has settled (BO-1, NFR-011, FR-028)', () => {
     const answer = bench(false).api.exportSvg()
 
-    expect(answer.ok).toBe(false)
-    if (!answer.ok) {
-      expect(answer.refusal.target).toBe('AM-13')
+    expect(answer.isAccepted).toBe(false)
+    if (!answer.isAccepted) {
+      expect(answer.refusal.member).toBe('exportSvg')
       expect(answer.refusal.reason).toBe('notDrawnYet')
     }
   })
@@ -1118,10 +1110,10 @@ describe('AM-13 exportSvg -- the picture as a value', () => {
     one.isGestureInFlight = true
 
     const answer = one.api.exportSvg()
-    expect(typeof answer.ok).toBe('boolean')
-    if (!answer.ok) {
+    expect(typeof answer.isAccepted).toBe('boolean')
+    if (!answer.isAccepted) {
       // Spec: AG-9a
-      expect(answer.refusal.target).toBe('AM-13')
+      expect(answer.refusal.member).toBe('exportSvg')
       expect(typeof answer.refusal.reason).toBe('string')
       expect(answer.refusal.stamp).toEqual(one.document.documentStamp)
     }
@@ -1133,27 +1125,27 @@ describe('the five rows with nowhere to hand the work -- FR-028 and AG-8', () =>
   // answers that value, so one shape walks all five rows.
   const callOf: Record<
     string,
-    (api: AgentApi) => Promise<{ readonly target: string } | null>
+    (api: AgentApi) => Promise<{ readonly member: string } | null>
   > = {
     'AM-8': async (api) => {
       const answer = await api.importDocument({ text: '{}' })
-      return answer.ok ? null : answer.refusal
+      return answer.isAccepted ? null : answer.refusal
     },
     'AM-9': async (api) => {
       const answer = api.undoEdit(api.readStamp())
-      return answer.ok ? null : answer.refusal
+      return answer.isAccepted ? null : answer.refusal
     },
     'AM-10': async (api) => {
       const answer = api.redoEdit(api.readStamp())
-      return answer.ok ? null : answer.refusal
+      return answer.isAccepted ? null : answer.refusal
     },
     'AM-14': async (api) => {
       const answer = await api.exportPng()
-      return answer.ok ? null : answer.refusal
+      return answer.isAccepted ? null : answer.refusal
     },
     'AM-15': async (api) => {
       const answer = await api.exportEmbeddedHtml()
-      return answer.ok ? null : answer.refusal
+      return answer.isAccepted ? null : answer.refusal
     },
   }
 
@@ -1164,7 +1156,7 @@ describe('the five rows with nowhere to hand the work -- FR-028 and AG-8', () =>
       expect(call, row).toBeDefined()
       const refusal = call === undefined ? null : await call(api)
       expect(refusal, `${row} answered as if it had done the work`).not.toBeNull()
-      expect(refusal?.target, row).toBe(row)
+      expect(refusal?.member, row).toBe(T_107.find((one) => one.row === row)?.name)
     }
   })
 
@@ -1186,7 +1178,7 @@ describe('AM-17 watchChanges -- AG-6', () => {
     expect(one.notices).toHaveLength(1)
     // Why: the notice carries the stamp; the caller reads again what it needs (see AV-14, AG-6)
     expect(one.notices[0]?.stamp).toEqual(one.api.readStamp())
-    expect(one.api.readDocument(false, [], []).schedule.project.title).toBe(RENAME.title)
+    expect(one.api.readDocument(false, [], []).scheduleData.project?.title).toBe(RENAME.set.title)
   })
 
   it('is NOT woken by its own write (AG-6, MUST NOT)', () => {
@@ -1206,7 +1198,7 @@ describe('AM-17 watchChanges -- AG-6', () => {
 
     one.api.watchChanges((notice) => one.notices.push(notice))
     expect(one.notices).toEqual([])
-    one.writeAsPerson([{ kind: 'setProjectTitle', title: 'said after' }], 'a person at the keyboard')
+    one.writeAsPerson([{ type: 'editProject', set: { title: 'said after' } }], 'a person at the keyboard')
 
     expect(one.notices).toHaveLength(1)
   })
@@ -1223,8 +1215,8 @@ describe('AM-17 watchChanges -- AG-6', () => {
 
   it('says when a second subscription replaced the first under the one AG-6 identity', () => {
     const one = bench()
-    expect(one.api.watchChanges(() => undefined).hasReplacedEarlierWatch).toBe(false)
-    expect(one.api.watchChanges(() => undefined).hasReplacedEarlierWatch).toBe(true)
+    expect(one.api.watchChanges(() => undefined).isEarlierWatchReplaced).toBe(false)
+    expect(one.api.watchChanges(() => undefined).isEarlierWatchReplaced).toBe(true)
   })
 })
 
@@ -1236,7 +1228,7 @@ describe('the boundaries -- empty, one, and the bound itself', () => {
   it('AM-3 and AM-11 still answer for an empty schedule, and still round trip (FR-021)', () => {
     const one = bench(true, EMPTY_SCHEDULE)
 
-    expect(one.api.readDocument(false, [], []).schedule.tasks).toEqual([])
+    expect(one.api.readDocument(false, [], []).scheduleData.tasks ?? []).toEqual([])
     const read = documentFromJson(exported(one.api.exportJson()))
     expect(read.ok, JSON.stringify(read.ok ? [] : read.faults)).toBe(true)
     if (read.ok) expect(read.document).toEqual(one.api.readDocument(true, [], []))
@@ -1245,8 +1237,8 @@ describe('the boundaries -- empty, one, and the bound itself', () => {
   it('AM-16 refuses over an empty schedule, because no uid names a task there', () => {
     const { refusal } = refused(bench(true, EMPTY_SCHEDULE).api.focusTask(FIRST_UID))
 
-    expect(refusal.target).toBe('AM-16')
-    expect(refusal.reason).toBe('unknownTask')
+    expect(refusal.member).toBe('focusTask')
+    expect(refusal.reason).toBe('notFound')
   })
 
   it('AM-7 takes a bundle of one and a bundle of many as one step each (FR-031)', () => {
@@ -1256,9 +1248,9 @@ describe('the boundaries -- empty, one, and the bound itself', () => {
       one.api.applyCommands({
         expectedStamp: one.api.readStamp(),
         commands: [
-          { kind: 'setStatusDate', statusDate: '2026-08-20T00:00:00' },
-          { kind: 'setThemeHue', themeHue: 200 },
-          { kind: 'setProjectTitle', title: 'a third name' },
+          { type: 'editProject', set: { statusDate: '2026-08-20T00:00:00' } },
+          { type: 'editDocumentSettings', set: { themeHue: 'blueGreen' } },
+          { type: 'editProject', set: { title: 'a third name' } },
         ],
       }),
     )
@@ -1281,13 +1273,13 @@ describe('the boundaries -- empty, one, and the bound itself', () => {
     const outcome = accepted(
       one.api.applyCommands({
         expectedStamp: one.api.readStamp(),
-        commands: [{ kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 200 }],
+        commands: [{ type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 200 } }],
       }),
     )
 
-    expect(outcome.hasUpdatedSchedule).toBe(false)
+    expect(outcome.isScheduleDataUpdated).toBe(false)
     expect(one.history.done).toHaveLength(0)
-    expect(one.document.documentSettings.taskGroupPanelWidthPx).toBe(200)
+    expect(one.document.documentSettings?.taskGroupPanelWidthPx).toBe(200)
   })
 })
 
@@ -1334,12 +1326,12 @@ describe('FR-028 -- accepted or refused, always as a value', () => {
   })
 
   // Why: a rejected promise is an exception the caller must catch, and AG-8 asks for the failure
-  // as a value; AM-8 is judged on ok, the verdict key of AgentWriteOutcome.
+  // as a value; AM-8 is judged on isAccepted, the verdict key of WriteOutcome.
   it('AM-8, AM-14 and AM-15 answer a promise that SETTLES, never one that rejects', async () => {
     const one = bench()
-    await expect(one.api.importDocument({ text: '{}' })).resolves.toHaveProperty('ok')
-    await expect(one.api.exportPng()).resolves.toHaveProperty('ok')
-    await expect(one.api.exportEmbeddedHtml()).resolves.toHaveProperty('ok')
+    await expect(one.api.importDocument({ text: '{}' })).resolves.toHaveProperty('isAccepted')
+    await expect(one.api.exportPng()).resolves.toHaveProperty('isAccepted')
+    await expect(one.api.exportEmbeddedHtml()).resolves.toHaveProperty('isAccepted')
   })
 
   it('a subscriber that throws does not turn an accepted write into an exception', () => {
@@ -1407,8 +1399,8 @@ describe('AM-13 exportSvg -- the picture is the EXPORT (IO-3 of table T-024, S-8
     const one = bench(true, EMPTY_SCHEDULE)
     const answer = one.api.exportSvg()
 
-    expect(answer.ok).toBe(true)
-    if (!answer.ok) return
+    expect(answer.isAccepted).toBe(true)
+    if (!answer.isAccepted) return
     const canvas = SETTINGS_CONSTANTS.exportCanvas
     // Spec: FR-025, S-217
     const size = rootSizeOf(answer.value)
@@ -1422,9 +1414,9 @@ describe('AM-13 exportSvg -- the picture is the EXPORT (IO-3 of table T-024, S-8
     // both be answered by one shape.
     const answer = bench(false).api.exportSvg()
 
-    expect(answer.ok).toBe(false)
-    if (answer.ok) return
-    expect(answer.refusal.target).toBe('AM-13')
-    expect(Object.keys(answer).sort()).toEqual(['ok', 'refusal'])
+    expect(answer.isAccepted).toBe(false)
+    if (answer.isAccepted) return
+    expect(answer.refusal.member).toBe('exportSvg')
+    expect(Object.keys(answer).sort()).toEqual(['isAccepted', 'refusal'])
   })
 })

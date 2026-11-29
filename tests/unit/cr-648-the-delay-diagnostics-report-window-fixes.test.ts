@@ -15,7 +15,7 @@ import {
   DELAY_REPORT_STATUSES,
   delayDiagnosticsReportRows,
   type DelayDiagnosticsReport,
-  type Schedule,
+  type ScheduleData as Schedule,
 } from '../../src/entity/document-model/schedule/schedule'
 import {
   NO_ROW_CHECKED,
@@ -46,8 +46,6 @@ const task = (uid: number, name: string, start: string, extra: Record<string, un
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
 })
@@ -60,9 +58,7 @@ const SCHEDULE = {
     task(4, 'Delta', '2026-01-01'),
   ],
   // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
-  project: { minutesPerDay: null },
-  resources: [],
-  assignments: [],
+  project: {},
 } as unknown as Schedule
 
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
@@ -91,7 +87,7 @@ const REPORT: DelayDiagnosticsReport = {
 }
 
 // Why: CR-723 -- the table's view is the document's and is handed in beside the window; none is set here.
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 

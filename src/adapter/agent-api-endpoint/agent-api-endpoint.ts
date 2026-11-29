@@ -9,17 +9,18 @@ export type { AgentSnapshot, FrameSnapshot, SnapshotSource } from './snapshot-so
 export type {
   AgentApi,
   AgentApiWiring,
-  AgentChangeReceiver,
-  AgentExport,
-  AgentFocusOutcome,
-  AgentImportSource,
-  AgentRefusal,
-  AgentRefusalReason,
-  AgentShownTasks,
-  AgentWatch,
-  AgentWriteOutcome,
-  AgentWriteRequest,
+  ChangeReceiver,
+  DrawnTasks,
+  ExportOutcome,
+  FocusOutcome,
+  ImportSource,
+  Refusal,
+  RefusalReason,
   ShownTasksHolder,
+  TableWindowName,
+  WatchOutcome,
+  WriteOutcome,
+  WriteRequest,
 } from './agent-api-members'
 
 export { answerRelayedCall, type RelayedAnswer, type RelayedCall, type RelayedParams } from './relayed-call'

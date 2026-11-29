@@ -13,5 +13,5 @@ import type { ImportReport } from '../import-document/import-document'
 export function missingTaskNamesOf(current: Document, report: ImportReport | null): readonly (string | null)[] {
   if (report === null) return []
   const missing = new Set(report.taskUidsMissingSinceLastImport)
-  return current.schedule.tasks.filter((task) => missing.has(task.uid)).map((task) => task.name)
+  return (current.scheduleData.tasks ?? []).filter((task) => missing.has(task.uid)).map((task) => task.name ?? null)
 }

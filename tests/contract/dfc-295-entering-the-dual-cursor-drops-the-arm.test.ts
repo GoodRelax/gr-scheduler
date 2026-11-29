@@ -10,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { type DualCursorSide } from '../../src/entity/document-model/screen-state/screen-state'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -74,32 +74,24 @@ const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
 const ROW_ID = 'r-alfa'
 
 const SETTINGS = settingsOf({
-  scrollDate: '2026-01-01',
-  scrollTaskGroupId: ROW_ID,
-  stackDirection: 'down',
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: ROW_ID,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
+  themeHue: 'blue',
 })
 
 const SCHEDULE = {
-  project: {
-    calendarUid: null,
-    statusDate: null,
-    themeHue: 214,
-    title: null,
-    uidHighWaterMark: 0,
-    outlineBase: 1,
-  },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [{ id: ROW_ID, parentId: null, label: 'task group', order: 0, minHeight: null }],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  importedTopTaskOutlineLevel: 1,
+  project: {},
+  taskGroups: [{ id: ROW_ID, label: 'task group', siblingIndex: 0, minHeight: null }],
+} as unknown as ScheduleData
 
 const ENV: ScreenEnvironment = {
   width: 1000,
@@ -114,15 +106,14 @@ const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 
 const DOCUMENT = {
-  schemaVersion: '2026-01-01',
-  schedule: SCHEDULE,
+  schemaVersionUtc: '2026-01-01T00:00:00Z',
+  scheduleData: SCHEDULE,
   documentSettings: SETTINGS,
   documentStamp: {
-    scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-    lastEditedBy: 'test',
-    settingsUpdatedAt: '2026-01-01T00:00:00Z',
+    scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+    lastEditedBy: { type: 'user', name: 'test' },
+    documentUpdatedAt: '2026-01-01T00:00:00Z',
   },
-  changeLog: [],
 } as unknown as Document
 
 const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }

@@ -4,7 +4,7 @@
 // @purity    pure
 // @publishes table T-064 row PI-1
 
-import type { Schedule, Task, TaskVisual } from './schedule-entities'
+import type { PredecessorLink, ScheduleData, Task, TaskStyle } from './schedule-entities'
 
 export {
   COLUMN_DEFAULTS,
@@ -16,23 +16,41 @@ export type {
   Assignment,
   BaselineTask,
   Calendar,
-  CarryElement,
+  Color,
+  ColorSide,
   ColumnShape,
   CommentBox,
-  Dependency,
+  CommentBoxStyle,
+  DateTime,
+  Day,
   EntityRows,
   Exception,
   ForeignKeyColumn,
   HighlightBox,
+  HighlightBoxStyle,
+  ImportOrigin,
+  LeaderTarget,
+  MspdiElement,
+  MspdiValue,
   NestedRows,
+  Paint,
+  Passthrough,
+  PredecessorLink,
   Project,
   Resource,
-  Schedule,
+  ScheduleData,
+  ShapeStyle,
+  StandardUtcOffset,
+  Stroke,
   Task,
   TaskGroup,
-  TaskGroupMember,
-  TaskOrigin,
-  TaskVisual,
+  TaskGroupColor,
+  TaskGroupStyle,
+  TaskStyle,
+  Time,
+  Uid,
+  UtcInstant,
+  Uuid,
   WeekDay,
   WorkingTime,
 } from './schedule-entities'
@@ -42,6 +60,7 @@ export {
   calendarDaysBetween,
   calendarSpanOf,
   compareDays,
+  dateTextOf,
   dayFromSerial,
   dayOf,
   dayOfInstant,
@@ -59,7 +78,7 @@ export {
   textOfDayStart,
   textOfInstant,
 } from './calendar-day'
-export type { CalendarDay, CalendarSpan } from './calendar-day'
+export type { CalendarDay, CalendarSpan, StoredText } from './calendar-day'
 export {
   actualEndOf,
   actualInstantsOf,
@@ -87,6 +106,8 @@ export {
   plannedDurationMinutesOf,
   plannedInstantsOf,
   plannedLengthMinutesOf,
+  projectOf,
+  scheduleDataZoneKeyOf,
   isPlanReversed,
   reversedActualMinutesOf,
   shownInstantReader,
@@ -124,6 +145,9 @@ export {
   isTimeZoneKey,
   PRINTED_TIME_ZONE,
   standardTimeZoneKeyForSystem,
+  standardTimeZoneKeyOf,
+  timeZoneKeyOf,
+  utcOffsetOfKey,
   TIME_ZONE_ROWS,
   timeZoneRowOf,
   viewRegionOf,
@@ -156,11 +180,11 @@ export type {
   DelayFixChoiceWord,
   DelayFixCommand,
   DelayFixLink,
-  DelayFixLogRow,
+  FixLogRow,
   DelayFixOpenField,
   DelayFixPlacement,
   DelayFixRefusal,
-  DelayFixRow,
+  FixProposalRow,
   DelayFixKind,
   DelayFixValue,
 } from './delay-fixes'
@@ -176,23 +200,25 @@ export type {
   DelayReportTextRow,
   DelayReportWords,
 } from './delay-diagnostics-report-table'
-export {
-  customColorChosen,
-  customColorOf,
-  customSideOf,
-  isStoredColor,
-  TRANSPARENT,
-} from './stored-color'
-export type { CustomColor } from './stored-color'
-export { scheduleViolations } from './schedule-invariants'
+export { customColorChosen, customSideOf, isStoredColor, isTaskGroupColor, THEME_COLOR } from './stored-color'
+export type { CustomColor, PaletteColor } from './stored-color'
+export { bySiblingIndex, scheduleViolations } from './schedule-invariants'
 export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
-export { commentBoxShownDateOf, isSearchWordFound, searchRowsOf } from './schedule-search'
+export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'
 export type { CommentBoxSearchRow, SearchRows, TaskSearchRow } from './schedule-search'
 
 /** @purity pure */
-export function taskByUid(schedule: Schedule, uid: number): Task | null {
-  return schedule.tasks.find((task) => task.uid === uid) ?? null
+export function taskByUid(schedule: ScheduleData, uid: number): Task | null {
+  return (schedule.tasks ?? []).find((task) => task.uid === uid) ?? null
+}
+
+// Spec: AT-42
+// Why: the schema holds no empty predecessorLinks (minItems 1), so the last line out takes the key with it.
+/** @purity pure */
+export function withPredecessorLinks(task: Task, links: readonly PredecessorLink[]): Task {
+  const { predecessorLinks: _dropped, ...rest } = task
+  return links.length === 0 ? rest : { ...rest, predecessorLinks: links }
 }
 
 // Spec: CM-93, AT-42
@@ -200,23 +226,19 @@ export function taskByUid(schedule: Schedule, uid: number): Task | null {
 // of another predecessor's line does not move it.
 /** @purity pure */
 export function withoutDependencyAt(task: Task, predecessorUid: number, order: number): Task | null {
-  const places = task.dependencies.flatMap((one, at) => (one.predecessorUid === predecessorUid ? [at] : []))
+  const links = task.predecessorLinks ?? []
+  const places = links.flatMap((one, at) => (one.predecessorUid === predecessorUid ? [at] : []))
   const place = places[order]
   if (place === undefined) return null
-  return { ...task, dependencies: task.dependencies.filter((_, at) => at !== place) }
+  return withPredecessorLinks(task, links.filter((_, at) => at !== place))
 }
 
-// Spec: IV-23, AT-97
-// Why: a Task whose color and shape nobody chose still holds its one TaskVisual, so no reader needs
-// a second way to draw a Task without one.
+// Spec: AT-209, AT-100, AT-101, AT-102, AT-103
+// Why: a Task whose color and shape nobody chose still holds its style, so no reader needs a second way to draw a
+// Task without one: the theme fill and line at full opacity, a 1 px line, and the default shape of its kind.
 /** @purity pure */
-export function blankTaskVisual(taskUid: number): TaskVisual {
-  return {
-    taskUid,
-    shapeKind: null,
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }
+export function blankTaskStyle(isMilestone: boolean): TaskStyle {
+  const fill = { color: { type: 'theme' }, opacityPercent: 100 } as const
+  const stroke = { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } as const
+  return isMilestone ? { milestoneShape: 'diamond', fill, stroke } : { taskShape: 'rectangle', fill, stroke }
 }

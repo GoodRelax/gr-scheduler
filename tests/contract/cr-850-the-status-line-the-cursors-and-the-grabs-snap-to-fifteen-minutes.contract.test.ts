@@ -149,7 +149,7 @@ function typed(document: Document, text: string): unknown {
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (result.ok) current = result.document
   }
-  return current.schedule.project.statusDate
+  return current.scheduleData.project?.statusDate
 }
 
 describe(`FR-046: ${FR_046_FIELD_FORM}`, () => {

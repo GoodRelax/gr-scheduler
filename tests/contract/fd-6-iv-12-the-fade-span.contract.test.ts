@@ -16,8 +16,9 @@ import {
   scheduleViolations,
   workingCalendarOf,
   workingDaysBetween,
+  blankTaskStyle,
   type Calendar,
-  type Schedule,
+  type ScheduleData,
   type Task,
   type WeekDay,
 } from '../../src/entity/document-model/schedule/schedule'
@@ -55,11 +56,18 @@ const WORKING_DAYS = '稼働日'
 const settingsOf = (part: Record<string, unknown>): DocumentSettings =>
   ({ ...SETTINGS_DEFAULTS, ...part }) as unknown as DocumentSettings
 
+const GROUP_ID = '00000000-0000-4000-8000-000000000001'
+
+// Why: the ruler is sized from the font size preset now (FR-039), so the document names no ruler height.
 const SETTINGS = settingsOf({
-  rulerHeightPx: 48,
-  rulerFontSizePx: 12,
-  scrollDate: '2026-01-01',
-  stackDirection: 'down',
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: GROUP_ID,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
 })
 
 const ENV: ScreenEnvironment = {
@@ -78,116 +86,41 @@ const FINISH = '2026-01-26T17:00:00'
 
 // Why: AT-73 codes dayType 1..7 from Sunday, and S-106 works Monday to Friday, so the
 // calendar has non-working days for the task to span.
-const WEEK_DAYS: readonly WeekDay[] = [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({
-  ordinal: dayType,
+const WEEK_DAYS: readonly WeekDay[] = ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) => ({
   dayType,
   dayWorking: dayType !== 1 && dayType !== 7,
-  workingTimes: [],
-  carry: {},
-  carryElements: [],
 }))
 
 const CALENDAR: Calendar = {
   uid: 1,
   name: 'Standard',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 1,
-  carry: {},
-  carryElements: [],
   weekDays: WEEK_DAYS,
-  exceptions: [],
 }
 
-const GROUP_ID = '00000000-0000-4000-8000-000000000001'
+const taskWith = (fadeIn: number, fadeOut: number): Task => ({
+  uid: 1,
+  name: 'alpha',
+  start: START,
+  finish: FINISH,
+  siblingIndex: 0,
+  grs: {
+    startSlopeCalendarDays: fadeIn,
+    finishSlopeCalendarDays: fadeOut,
+    style: { ...blankTaskStyle(false), taskShape: 'rectangle' },
+    taskGroupId: GROUP_ID,
+  },
+})
 
-const taskWith = (fadeIn: number, fadeOut: number): Task =>
-  ({
-    uid: 1,
-    parentTaskUid: null,
-    wbsOrder: 1,
-    name: 'alpha',
-    start: START,
-    finish: FINISH,
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays: fadeIn,
-    fadeOutDays: fadeOut,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-  }) as unknown as Task
-
-const documentWith = (fadeIn: number, fadeOut: number): Schedule =>
-  ({
-    project: {
-      id: null,
-      name: null,
-      title: null,
-      subject: null,
-      category: null,
-      company: null,
-      manager: null,
-      author: null,
-      creationDate: null,
-      revision: null,
-      startDate: null,
-      statusDate: null,
-      minutesPerDay: null,
-      minutesPerWeek: null,
-      daysPerMonth: null,
-      weekStartDay: null,
-      calendarUid: CALENDAR.uid,
-      defaultStartTime: null,
-      defaultFinishTime: null,
-      themeHue: 0,
-      uidHighWaterMark: 400,
-      importSequence: 3,
-      carry: {},
-      carryElements: [],
-    },
-    calendars: [CALENDAR],
-    tasks: [taskWith(fadeIn, fadeOut)],
-    resources: [],
-    assignments: [],
-    taskGroups: [
-      {
-        id: GROUP_ID,
-        parentId: null,
-        name: 'task group one',
-        derivedFromTaskUid: null,
-        order: 1,
-        treeState: 'auto', color: null,
-        minHeightPx: null,
-      },
-    ],
-    // Why: IV-6 asks for exactly one of these per Task.
-    taskGroupMembers: [{ taskUid: 1, taskGroupId: GROUP_ID }],
-    // Why: FD-5 of table T-012a gives the fade to SH-1 and SH-2 only, so the shape is named
-    // rather than left to a default.
-    taskVisuals: [
-      {
-        taskUid: 1,
-        shapeKind: 'rectangle',
-        milestoneGlyph: null,
-        fillColor: null,
-        strokeColor: null,
-        strokeWidthPx: null,
-      },
-    ],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+const documentWith = (fadeIn: number, fadeOut: number): ScheduleData => ({
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  mspdiImportCount: 3,
+  highestIssuedUid: 400,
+  project: { calendarUid: CALENDAR.uid },
+  calendars: [CALENDAR],
+  tasks: [taskWith(fadeIn, fadeOut)],
+  taskGroups: [{ id: GROUP_ID, name: 'task group one', siblingIndex: 1 }],
+})
 
 const breaksIv12 = (fadeIn: number, fadeOut: number): boolean =>
   scheduleViolations(documentWith(fadeIn, fadeOut), SETTINGS).some((one) => one.row === 'IV-12')

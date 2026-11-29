@@ -44,10 +44,13 @@ const PROGRESS_LINE_VISIBLE = cellOf('T-202', 'S-64', 'キー')
 
 const COMMENT_BOX = {
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
   text: 'a note',
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10T00:00:00', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
   bodyOffsetPx: { dx: 40, dy: -30 },
 }
 
@@ -68,16 +71,16 @@ const SCENE: SceneWish = {
       finish: day(20),
       actualStart: day(6),
       percentComplete: 60,
-      dependencies: [{ predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }],
+      predecessorLinks: [{ predecessorUid: 1, type: 1 }],
     }),
   ],
   assignedTaskUids: [1, 2],
   commentBoxes: [COMMENT_BOX],
   statusDate: day(14),
   settings: {
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-    isProgressMarkerVisible: true, // Spec: S-63
+    'scheduleCanvasElements.isAssigneeLabelVisible': true,
+    'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
+    'scheduleCanvasElements.isProgressStatusMarkVisible': true, // Spec: S-63
     [PROGRESS_LINE_VISIBLE]: true,
   },
 }

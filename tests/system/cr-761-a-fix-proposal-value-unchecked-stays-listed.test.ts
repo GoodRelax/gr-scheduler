@@ -35,9 +35,9 @@ test.afterAll(async () => {
 /** @purity pure */
 function proposingDocument(): string {
   const base = JSON.parse(taskGroupsDocument({ rows: 5, parentTaskOf: { 2: 1, 3: 1 } })) as {
-    schedule: { project: { statusDate: string | null }; tasks: Record<string, unknown>[] }
+    scheduleData: { project: { statusDate?: string }; tasks: Record<string, unknown>[] }
   }
-  base.schedule.project.statusDate = '2027-05-01T00:00:00'
+  base.scheduleData.project.statusDate = '2027-05-01T00:00:00'
   const dated: Record<number, readonly [string, string, string | null]> = {
     1: ['2027-05-10', '2027-05-21', null],
     2: ['2027-05-10', '2027-05-14', null],
@@ -45,7 +45,7 @@ function proposingDocument(): string {
     4: ['2027-04-05', '2027-04-09', '2027-04-05'],
     5: ['2027-04-12', '2027-04-16', '2027-04-14'],
   }
-  for (const task of base.schedule.tasks) {
+  for (const task of base.scheduleData.tasks) {
     const uid = task['uid'] as number
     const [start, finish, actualStart] = dated[uid] ?? ['2027-05-10', '2027-05-10', null]
     task['start'] = `${start}T08:00:00`
@@ -54,7 +54,7 @@ function proposingDocument(): string {
       task['actualStart'] = `${actualStart}T08:00:00`
       task['percentComplete'] = 30
     }
-    task['dependencies'] = uid === 5 ? [{ predecessorUid: 4, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }] : []
+    if (uid === 5) task['predecessorLinks'] = [{ predecessorUid: 4, type: 1 }]
   }
   return JSON.stringify(base)
 }

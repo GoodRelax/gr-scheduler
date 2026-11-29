@@ -13,8 +13,7 @@ import type {
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { SvgSurface } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -39,8 +38,8 @@ export function surfaceOfEntrance(entry: string): string {
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersion: unknown
-  readonly schedule: { readonly project: object; readonly calendars: unknown }
+  readonly schemaVersionUtc: unknown
+  readonly scheduleData: { readonly scheduleDataTimeZone: unknown; readonly project: object; readonly calendars: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
 }
@@ -52,75 +51,55 @@ const TEMPLATE = JSON.parse(
 export const GROUPS = [1, 2, 3, 4, 5, 6].map((n) => `4a000000-0000-4000-8000-00000000000${n}`)
 export const ALPHA_UID = 1
 
-const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
+const day = (d: number, time: string): string => `2026-04-${String(d).padStart(2, '0')}T${time}`
 
 // Why: no actual start, so the task is not started -- FR-043 draws its Actual Dummy and
 // T-023d GA-18 puts its progress marker outside the end grab, the two figures CA-1 (3) names.
-function notStartedTask(uid: number, name: string, start: number, finish: number): Task {
+function notStartedTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name,
-    start: day(start),
-    finish: day(finish),
+    start: day(start, '08:00:00'),
+    finish: day(finish, '17:00:00'),
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
+    grs: { style: blankTaskStyle(false), taskGroupId },
   } as unknown as Task
 }
 
 export function stageDocument(): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project as Record<string, unknown>
   return {
     $schema: template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [notStartedTask(ALPHA_UID, 'Alpha', 8, 16)],
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: template.documentStamp,
+    documentSettings: {
+      ...template.documentSettings,
+      dayWidthPx: 20,
+      taskPlacementDirection: 'topToBottom',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: GROUPS[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+    },
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks: [notStartedTask(ALPHA_UID, 'Alpha', 8, 16, GROUPS[2] as string)],
       taskGroups: GROUPS.map((id, order) => ({
         id,
-        parentId: null,
         name: `R${order + 1}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [{ taskUid: ALPHA_UID, taskGroupId: GROUPS[2] }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      stackDirection: 'down',
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: GROUPS[0],
-      scrollTaskGroupFraction: 0,
-    },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 

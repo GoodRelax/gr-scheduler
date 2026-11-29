@@ -89,11 +89,20 @@ function templateDocument(): Document {
 
 const START = templateDocument()
 
-const FIRST_GROUP_ID = START.schedule.taskGroups[0]?.id ?? ''
-const FIRST_TASK_UID = START.schedule.tasks[0]?.uid ?? 0
+const FIRST_GROUP_ID = (START.scheduleData.taskGroups ?? [])[0]?.id ?? ''
+const FIRST_TASK_UID = (START.scheduleData.tasks ?? [])[0]?.uid ?? 0
 
 const settingOf = (document: Document, key: string): unknown =>
-  (document.documentSettings as unknown as Record<string, unknown>)[key]
+  key
+    .split('.')
+    .reduce<unknown>(
+      (inside, part) => (inside as Record<string, unknown> | undefined)?.[part],
+      document.documentSettings,
+    )
+
+// Summary: the `set` of an editDocumentSettings that writes one value at a dotted settings path.
+const setAt = (key: string, value: unknown): Record<string, unknown> =>
+  key.split('.').reduceRight<unknown>((inner, part) => ({ [part]: inner }), value) as Record<string, unknown>
 
 const settingsOf = (document: Document): string => JSON.stringify(document.documentSettings)
 
@@ -144,6 +153,7 @@ function bench(): Bench {
       return applyDocumentChange(
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands,
           moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
@@ -190,8 +200,8 @@ function mustUndo(one: Bench, why: string): Document {
 function writeUnrelatedEdit(one: Bench, name: string): void {
   mustWrite(
     one,
-    [{ kind: commandKindOf('CM-9'), taskUid: FIRST_TASK_UID, name } as unknown as DocumentCommand],
-    `CM-9 ${JSON.stringify(name)}`,
+    [{ type: commandKindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name } } as unknown as DocumentCommand],
+    `CM-105 ${JSON.stringify(name)}`,
   )
 }
 
@@ -210,14 +220,13 @@ const UN_7_CASES: readonly OutsideCase[] = T_202_BOOLEAN_ROWS.map((row) => {
   const wanted = !(settingOf(START, row.key) as boolean)
   return {
     undoRow: 'UN-7',
-    commandRow: 'CM-58',
+    commandRow: 'CM-111',
     settingRows: [row.id],
     keys: [row.key],
     expected: [wanted],
     command: {
-      kind: commandKindOf('CM-58'),
-      setting: row.key,
-      isVisible: wanted,
+      type: commandKindOf('CM-111'),
+      set: setAt(row.key, wanted),
     } as unknown as DocumentCommand,
     before: [],
   }
@@ -226,56 +235,77 @@ const UN_7_CASES: readonly OutsideCase[] = T_202_BOOLEAN_ROWS.map((row) => {
 const KEYED_CASES: readonly OutsideCase[] = [
   {
     undoRow: 'UN-8',
-    commandRow: 'CM-65',
+    commandRow: 'CM-111',
     settingRows: ['S-75', 'S-76'],
-    keys: ['zoomX', 'zoomY'],
-    expected: [3, 3],
-    command: { kind: commandKindOf('CM-65'), zoomX: 3, zoomY: 3 } as unknown as DocumentCommand,
-    before: [],
-  },
-  {
-    undoRow: 'UN-8',
-    commandRow: 'CM-66',
-    settingRows: ['S-77', 'S-78', 'S-176', 'S-177'],
-    keys: ['scrollDate', 'scrollTaskGroupId', 'scrollDateFraction', 'scrollTaskGroupFraction'],
-    expected: ['2026-05-01', FIRST_GROUP_ID, 0, 0],
+    keys: ['dayWidthPx', 'verticalZoom.ratio'],
+    expected: [11.25, 3],
     command: {
-      kind: commandKindOf('CM-66'),
-      scrollDate: '2026-05-01',
-      scrollTaskGroupId: FIRST_GROUP_ID,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      type: commandKindOf('CM-111'),
+      set: { dayWidthPx: 11.25, verticalZoom: { ratio: 3 } },
     } as unknown as DocumentCommand,
     before: [],
   },
   {
     undoRow: 'UN-8',
-    commandRow: 'CM-71',
-    settingRows: ['S-75', 'S-76', 'S-77', 'S-78'],
-    keys: ['zoomX', 'zoomY', 'scrollDate', 'scrollTaskGroupId'],
-    expected: [4, 4, '2026-06-01', FIRST_GROUP_ID],
+    commandRow: 'CM-111',
+    settingRows: ['S-630'],
+    keys: ['scrollPosition'],
+    expected: [
+      {
+        type: 'fixed',
+        leftEdgeDay: '2026-05-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: FIRST_GROUP_ID,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+    ],
     command: {
-      kind: commandKindOf('CM-71'),
-      zoomX: 4,
-      zoomY: 4,
-      scrollDate: '2026-06-01',
-      scrollTaskGroupId: FIRST_GROUP_ID,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      type: commandKindOf('CM-111'),
+      set: {
+        scrollPosition: {
+          type: 'fixed',
+          leftEdgeDay: '2026-05-01',
+          leftEdgeDayOffsetPercent: 0,
+          topEdgeTaskGroupId: FIRST_GROUP_ID,
+          topEdgeTaskGroupOffsetPercent: 0,
+        },
+      },
+    } as unknown as DocumentCommand,
+    before: [],
+  },
+  {
+    undoRow: 'UN-8',
+    commandRow: 'CM-111',
+    settingRows: ['S-75', 'S-76', 'S-630'],
+    keys: ['dayWidthPx', 'verticalZoom.ratio', 'scrollPosition.leftEdgeDay', 'scrollPosition.topEdgeTaskGroupId'],
+    expected: [15, 4, '2026-06-01', FIRST_GROUP_ID],
+    command: {
+      type: commandKindOf('CM-111'),
+      set: {
+        dayWidthPx: 15,
+        verticalZoom: { ratio: 4 },
+        scrollPosition: {
+          type: 'fixed',
+          leftEdgeDay: '2026-06-01',
+          leftEdgeDayOffsetPercent: 0,
+          topEdgeTaskGroupId: FIRST_GROUP_ID,
+          topEdgeTaskGroupOffsetPercent: 0,
+        },
+      },
     } as unknown as DocumentCommand,
     before: [],
   },
   // Why: CR-572 took the dual cursor (S-65) and the properties panel width out of the document,
-  // so table T-027 no longer has a row for the dual cursor and CM-67 writes the task group panel width alone.
+  // so table T-027 no longer has a row for the dual cursor and setTaskGroupPanelWidthPx writes the task group panel width alone.
   {
     undoRow: 'UN-16',
-    commandRow: 'CM-67',
+    commandRow: 'CM-111',
     settingRows: ['S-79'],
     keys: ['taskGroupPanelWidthPx'],
     expected: [200],
     command: {
-      kind: commandKindOf('CM-67'),
-      taskGroupPanelWidthPx: 200,
+      type: commandKindOf('CM-111'),
+      set: { taskGroupPanelWidthPx: 200 },
     } as unknown as DocumentCommand,
     before: [],
   },
@@ -300,13 +330,13 @@ describe('表 T-027 -- the 対象外 half, and this file covering all of it', ()
   })
 
   it('UN-7 covers exactly the 真偽 rows of 表 T-202, and the other rows are left to UN-13', () => {
-    // Why: CR-572 moved S-65 and S-66 to table T-206 and the ruler rows S-2 and S-3 in beside S-70.
+    // Why: CR-572 moved S-65 and S-66 to table T-206; CR-851 (JDG-3294) moved the derived ruler rows S-2 and S-3 to table T-201.
     // Why: CR-677 added the export span S-518 / S-519 (dates); UN-13 names it (FR-055, FX-1).
     expect(T_202_BOOLEAN_ROWS.length).toBeGreaterThan(0)
     expect(UN_7_CASES).toHaveLength(T_202_BOOLEAN_ROWS.length)
     // Why: CR-710 added the two time zone rows S-574 / S-575 to UN-13 (FR-156); S-576 is a boolean row (UN-7).
     expect([...T_202_OTHER_ROWS].sort()).toEqual(
-      ['S-2', 'S-234', 'S-3', 'S-518', 'S-519', 'S-574', 'S-575', 'S-58', 'S-70'],
+      ['S-234', 'S-487', 'S-518', 'S-519', 'S-574', 'S-575', 'S-58', 'S-625', 'S-626', 'S-627', 'S-632', 'S-633', 'S-70', 'S-73'],
     )
   })
 })
@@ -370,9 +400,9 @@ describe('FR-031 -- 対象外 の値は、無関係な編集の取り消しで�
       const after = mustUndo(run, name)
 
       expect(
-        after.schedule.tasks.find((task) => task.uid === FIRST_TASK_UID)?.name,
+        (after.scheduleData.tasks ?? []).find((task) => task.uid === FIRST_TASK_UID)?.name,
         `${name}: UN-3 is 対象 and must have been rewound`,
-      ).toBe(START.schedule.tasks.find((task) => task.uid === FIRST_TASK_UID)?.name)
+      ).toBe((START.scheduleData.tasks ?? []).find((task) => task.uid === FIRST_TASK_UID)?.name)
 
       one.keys.forEach((key, at) => {
         expect(
@@ -392,9 +422,9 @@ describe('FR-031 -- 対象外 の値は、無関係な編集の取り消しで�
     const beforeUndo = settingsOf(run.held.document)
     const after = mustUndo(run, 'the UN-3 edit')
     expect(
-      after.schedule.tasks.find((task) => task.uid === FIRST_TASK_UID)?.name,
+      (after.scheduleData.tasks ?? []).find((task) => task.uid === FIRST_TASK_UID)?.name,
       'UN-3 is 対象 and must have been rewound',
-    ).toBe(START.schedule.tasks.find((task) => task.uid === FIRST_TASK_UID)?.name)
+    ).toBe((START.scheduleData.tasks ?? []).find((task) => task.uid === FIRST_TASK_UID)?.name)
     expect(settingsOf(after)).toBe(beforeUndo)
   })
 })
@@ -410,28 +440,28 @@ interface InsideCase {
 
 const UN_13_CASES: readonly InsideCase[] = [
   {
-    commandRow: 'CM-56',
+    commandRow: 'CM-111',
     settingRow: 'S-58',
-    key: 'stackDirection',
-    wanted: 'down',
-    command: { kind: commandKindOf('CM-56'), stackDirection: 'down' } as unknown as DocumentCommand,
+    key: 'taskPlacementDirection',
+    wanted: 'topToBottom',
+    command: { type: commandKindOf('CM-111'), set: { taskPlacementDirection: 'topToBottom' } } as unknown as DocumentCommand,
   },
   {
-    commandRow: 'CM-62',
+    commandRow: 'CM-111',
     settingRow: 'S-70',
-    key: 'fontSizeStep',
-    wanted: 'L',
-    command: { kind: commandKindOf('CM-62'), fontSizeStep: 'L' } as unknown as DocumentCommand,
+    key: 'fontSizePreset',
+    wanted: 'large',
+    command: { type: commandKindOf('CM-111'), set: { fontSizePreset: 'large' } } as unknown as DocumentCommand,
   },
   {
-    commandRow: 'CM-74',
+    commandRow: 'CM-111',
     settingRow: 'S-234',
-    key: 'displayScale',
-    // Why: 150, not 100: CR-409 made 100 the template's own step, and the case must change something.
-    wanted: 150,
+    key: 'displayScaleRatio',
+    // Why: 1.5, not 1: CR-409 made 1 (100 percent) the template's own step, and the case must change something.
+    wanted: 1.5,
     command: {
-      kind: commandKindOf('CM-74'),
-      displayScale: 150,
+      type: commandKindOf('CM-111'),
+      set: { displayScaleRatio: 1.5 },
     } as unknown as DocumentCommand,
   },
 ]
@@ -465,7 +495,7 @@ describe('表 T-027 UN-9 / UN-10 / UN-11 -- outside the document, not merely out
     for (const word of ['選択', '表示言語', '構え']) {
       expect(duties.filter((duty) => duty.includes(word)), word).toHaveLength(0)
     }
-    const owners = specTable('T-108').rows.map((row) => bare(row.by['正'] ?? ''))
+    const owners = specTable('T-108').rows.flatMap((row) => bareAll(row.by['正'] ?? ''))
     expect(owners).not.toContain('FR-038')
   })
 

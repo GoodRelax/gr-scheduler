@@ -266,12 +266,12 @@ const lineKey = (taskUid: number, resourceUid: number | null): PropertyFieldKey 
 type Shape = Readonly<Record<string, unknown>>
 const shapeOf = (command: DocumentCommand): Shape => {
   const record = recordOf(command)
-  if (record['kind'] === 'createResource') return { kind: 'createResource', name: record['name'] }
-  return { kind: record['kind'], taskUid: record['taskUid'], resourceUid: record['resourceUid'] }
+  if (record['type'] === 'createResource') return { type: 'createResource', name: record['name'] }
+  return { type: record['type'], taskUid: record['taskUid'], resourceUid: record['resourceUid'] }
 }
-const seats = (taskUid: number, resourceUid: number): Shape => ({ kind: 'createAssignment', taskUid, resourceUid })
-const releases = (taskUid: number, resourceUid: number): Shape => ({ kind: 'deleteAssignment', taskUid, resourceUid })
-const makes = (name: string): Shape => ({ kind: 'createResource', name })
+const seats = (taskUid: number, resourceUid: number): Shape => ({ type: 'createAssignment', taskUid, resourceUid })
+const releases = (taskUid: number, resourceUid: number): Shape => ({ type: 'deleteAssignment', taskUid, resourceUid })
+const makes = (name: string): Shape => ({ type: 'createResource', name })
 
 const committed = (
   taskUid: number,
@@ -286,7 +286,7 @@ const committed = (
   return commandsOf(DOCUMENT, commit).map(shapeOf)
 }
 
-const kindsOf = (shapes: readonly Shape[]): readonly unknown[] => shapes.map((one) => one['kind'])
+const kindsOf = (shapes: readonly Shape[]): readonly unknown[] => shapes.map((one) => one['type'])
 
 describe(`AS-5 -- ${AS_5_ONE_PRESS}`, () => {
   it('a person checked on an unseated task seats that person', () => {

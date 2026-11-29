@@ -24,8 +24,10 @@ import {
   documentWith,
   eightPointsOf,
   frameOf,
+  freePoint,
   groupOf,
   highlightRow,
+  leaderOf,
   snapsOf,
   snapsOfFigure,
   stage,
@@ -36,6 +38,9 @@ import {
 afterEach(restoreAnimationFrames)
 
 const FREE_ROW = groupOf(3)
+
+// Why: a free leader target at a given instant on Task 3's band (the stage's default band), the height 50 percent.
+const freeAt = (dateTime: string): Record<string, unknown> => ({ leaderTarget: freePoint(dateTime, FREE_ROW) })
 const GROUP_LINE = '線先は離した位置で読むこと'
 const TWO_KINDS = 'トボックスの線先（留めた点）は、次の 2 つのどちらかとして持つこと（MUST）'
 const DRAW_TIME = 'る所である。⭐ ② の線先は、描くたびに対象の図形から点を求めること（MUST）'
@@ -45,7 +50,7 @@ const NEAREST = '`LF-15`）が在れば、そのうち離した点にいちば�
 
 describe(`FR-019 / LF-15: ${TWO_KINDS} -- the free point`, () => {
   it('a 12:00 instant stands in the middle of its day column, and a null fraction is the middle of the band', () => {
-    const built = stage(documentWith([commentRow({ anchorDate: april(15, '12:00:00') })]))
+    const built = stage(documentWith([commentRow(freeAt(april(15, '12:00:00')))]))
     const tip = tipOf(built.loop)
     const band = bandOf(built.loop, FREE_ROW)
     expect(tip.x).toBeCloseTo(columnLeft(built.loop, april(15)) + frameOf(built.loop).layout.pxPerDay / 2, 1)
@@ -55,8 +60,8 @@ describe(`FR-019 / LF-15: ${TWO_KINDS} -- the free point`, () => {
   it('00:00 stands at the left edge of the column and 18:00 three quarters across it', () => {
     const built = stage(
       documentWith([
-        commentRow({ anchorDate: april(15, '00:00:00') }),
-        commentRow({ id: OTHER_COMMENT_ID, anchorDate: april(16, '18:00:00') }),
+        commentRow(freeAt(april(15, '00:00:00'))),
+        commentRow({ id: OTHER_COMMENT_ID, ...freeAt(april(16, '18:00:00')) }),
       ]),
     )
     const perDay = frameOf(built.loop).layout.pxPerDay
@@ -66,15 +71,15 @@ describe(`FR-019 / LF-15: ${TWO_KINDS} -- the free point`, () => {
 
   it('the height is the band top plus the band height times the fraction: 0, a quarter and 1', () => {
     for (const fraction of [0, 0.25, 1]) {
-      const built = stage(documentWith([commentRow({ anchorBandFraction: fraction })]))
+      const built = stage(documentWith([commentRow({ leaderTarget: freePoint(april(15, '12:00:00'), FREE_ROW, fraction * 100) })]))
       const band = bandOf(built.loop, FREE_ROW)
       expect(tipOf(built.loop).y, `fraction ${fraction}`).toBeCloseTo(band.y + band.height * fraction, 3)
     }
   })
 
   it('the point follows the minute: 12:00 and 12:30 of the same day differ by half an hour of the column', () => {
-    const noon = stage(documentWith([commentRow({ anchorDate: april(15, '12:00:00') })]))
-    const half = stage(documentWith([commentRow({ anchorDate: april(15, '12:30:00') })]))
+    const noon = stage(documentWith([commentRow(freeAt(april(15, '12:00:00')))]))
+    const half = stage(documentWith([commentRow(freeAt(april(15, '12:30:00')))]))
     const perDay = frameOf(noon.loop).layout.pxPerDay
     expect(tipOf(half.loop).x - tipOf(noon.loop).x).toBeCloseTo(perDay / 48, 2)
   })
@@ -87,7 +92,7 @@ describe('FR-019 / LF-15: the eight points of a drawn figure', () => {
 
   it('a bar offers its bounding box corners and side middles, in the order topLeft to left (AT-167)', () => {
     for (const [uid, figure, name] of [
-      [BAR_UID, 'plannedBar', 'plan'],
+      [BAR_UID, 'planBar', 'plan'],
       [BAR_UID, 'actualBar', 'actual'],
     ] as const) {
       const snaps = snapsOfFigure(built.loop, uid, figure)
@@ -101,7 +106,7 @@ describe('FR-019 / LF-15: the eight points of a drawn figure', () => {
   })
 
   it('a milestone corner stands halfway between the two side middles next to it, so it lies on the drawn shape', () => {
-    const snaps = snapsOfFigure(built.loop, MILESTONE_UID, 'milestone')
+    const snaps = snapsOfFigure(built.loop, MILESTONE_UID, 'milestoneMark')
     const expected = eightPointsOf(boxOfTask(built.loop, MILESTONE_UID, 'milestoneFigure'), true)
     expect(snaps.map((one) => one.target.snapPoint)).toEqual([...SNAP_ORDER])
     snaps.forEach((one, index) => {
@@ -140,7 +145,7 @@ describe(`GR-14 / S-292: ${NEAREST} -- anchorSnapAt`, () => {
   const built = stage(documentWith([], [highlightRow()]))
   const reach = grabSizesOf()['S-292']
   const { geometry } = frameOf(built.loop)
-  const topLeft = snapsOfFigure(built.loop, BAR_UID, 'plannedBar')[0]!
+  const topLeft = snapsOfFigure(built.loop, BAR_UID, 'planBar')[0]!
 
   it('the reach is the 6px of S-292', () => {
     expect(reach).toBe(6)
@@ -170,7 +175,7 @@ describe(`GR-14 / S-292: ${NEAREST} -- anchorSnapAt`, () => {
       box: { x: 100, y: 100, width: 8, height: 40 },
       cornerRadiusPx: null,
       strokeWidthPx: 1,
-      fillColor: null,
+      fillColor: { type: 'theme' },
       fillOpacity: 1,
       hasSideHandles: { leftRight: true, topBottom: true },
     }
@@ -186,7 +191,7 @@ describe(`GR-14 / S-292: ${NEAREST} -- anchorSnapAt`, () => {
       box: { x: topLeft.at.x, y: topLeft.at.y, width: 40, height: 20 },
       cornerRadiusPx: null,
       strokeWidthPx: 1,
-      fillColor: null,
+      fillColor: { type: 'theme' },
       fillOpacity: 1,
       hasSideHandles: { leftRight: true, topBottom: true },
     }
@@ -199,13 +204,7 @@ describe(`GR-14 / S-292: ${NEAREST} -- anchorSnapAt`, () => {
 
 describe(`FR-019: ${DRAW_TIME}`, () => {
   const snapped = (part: Record<string, unknown> = {}): Record<string, unknown> =>
-    commentRow({
-      anchorTaskGroupId: groupOf(BAR_UID),
-      anchorTaskUid: BAR_UID,
-      anchorTaskFigure: 'plannedBar',
-      anchorSnapPoint: 'topMiddle',
-      ...part,
-    })
+    commentRow({ leaderTarget: { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topMiddle', ...part } })
 
   it('the tip stands on the named point of the named figure', () => {
     const built = stage(documentWith([snapped()]))
@@ -220,12 +219,12 @@ describe(`FR-019: ${DRAW_TIME}`, () => {
     const document = before.loop.document()
     const result = editDocument(
       document,
-      { kind: 'setTaskPlanDates', taskUid: BAR_UID, start: april(12, '00:00:00'), finish: april(16, '17:00:00') },
+      { type: 'editTask', taskUid: BAR_UID, set: { start: april(12, '00:00:00'), finish: april(16, '17:00:00') } },
       LIMITS,
       'row',
     )
     if (!result.ok) throw new Error(`premise: the move is accepted, was ${JSON.stringify(result.refusals)}`)
-    expect(result.document.schedule.commentBoxes).toEqual(document.schedule.commentBoxes)
+    expect(result.document.scheduleData.commentBoxes).toEqual(document.scheduleData.commentBoxes)
     const after = stage(result.document)
     const box = boxOfTask(after.loop, BAR_UID, 'plan')
     expect(box.x0, 'premise: the bar moved right').toBeGreaterThan(boxOfTask(before.loop, BAR_UID, 'plan').x0)
@@ -235,7 +234,7 @@ describe(`FR-019: ${DRAW_TIME}`, () => {
 
   it('a tip snapped to a highlight box stands on that box and follows it', () => {
     const built = stage(
-      documentWith([commentRow({ anchorHighlightBoxId: HIGHLIGHT_ID, anchorSnapPoint: 'bottomRightCorner' })], [highlightRow()]),
+      documentWith([commentRow({ leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'bottomRightCorner' } })], [highlightRow()]),
     )
     const box = frameOf(built.loop).geometry.highlightBoxes.find((one) => one.id === HIGHLIGHT_ID)!.box
     expect(tipOf(built.loop).x).toBeCloseTo(box.x + box.width, 3)
@@ -243,59 +242,38 @@ describe(`FR-019: ${DRAW_TIME}`, () => {
   })
 
   it(`${NOT_DRAWN} -- an actual bar that is hidden`, () => {
-    const built = stage(documentWith([snapped({ anchorTaskFigure: 'actualBar' })], [], { isActualVisible: false }))
+    const canvas = documentWith([]).documentSettings?.scheduleCanvasElements ?? {}
+    const built = stage(documentWith([snapped({ snapPart: 'actualBar' })], [], { scheduleCanvasElements: { ...canvas, isActualBarVisible: false } }))
     expect(taskDrawn(built.loop, BAR_UID)?.actual ?? null, 'premise: the actual bar is not drawn').toBeNull()
-    expect(commentStored(built.loop).anchorTaskUid, 'the document was rewritten').toBe(BAR_UID)
+    expect(leaderOf(commentStored(built.loop))['taskUid'], 'the document was rewritten').toBe(BAR_UID)
     expect(commentDrawn(built.loop)).toBeNull()
   })
 
   it(`${NOT_DRAWN} -- a task the frame does not draw`, () => {
-    const hidden = documentWith([snapped({ anchorTaskUid: SECOND_BAR_UID, anchorTaskGroupId: groupOf(SECOND_BAR_UID) })])
-    const group = hidden.schedule.taskGroups.find((one) => one.id === groupOf(SECOND_BAR_UID))!
-    ;(group as { treeState: string }).treeState = 'hidden'
+    const hidden = documentWith([snapped({ taskUid: SECOND_BAR_UID })])
+    const group = (hidden.scheduleData.taskGroups ?? []).find((one) => one.id === groupOf(SECOND_BAR_UID))!
+    ;(group as { showMode?: string }).showMode = 'hidden'
     const built = stage(hidden)
     expect(taskDrawn(built.loop, SECOND_BAR_UID), 'premise: the task is not drawn').toBeNull()
     expect(commentDrawn(built.loop)).toBeNull()
   })
 
-  it(`${BROKEN_SET} -- a target without a figure and a point, and two targets at once`, () => {
-    const free = stage(documentWith([commentRow()]))
-    const freeTip = tipOf(free.loop)
-    const lone = stage(documentWith([commentRow({ anchorTaskUid: BAR_UID })]))
-    expect(tipOf(lone.loop)).toEqual(freeTip)
-    expect(commentStored(lone.loop).anchorTaskUid, 'the document was rewritten').toBe(BAR_UID)
-    const twice = stage(
-      documentWith(
-        [
-          commentRow({
-            anchorTaskUid: BAR_UID,
-            anchorTaskFigure: 'plannedBar',
-            anchorHighlightBoxId: HIGHLIGHT_ID,
-            anchorSnapPoint: 'topMiddle',
-          }),
-        ],
-        [highlightRow()],
-      ),
-    )
-    expect(tipOf(twice.loop)).toEqual(freeTip)
-    expect(commentStored(twice.loop).anchorHighlightBoxId, 'the document was rewritten').toBe(HIGHLIGHT_ID)
+  it(`${BROKEN_SET} -- a target without a figure and a point`, () => {
+    const lone = stage(documentWith([commentRow({ leaderTarget: { type: 'task', taskUid: BAR_UID } })]))
+    expect(commentDrawn(lone.loop)).toBeNull()
+    expect(leaderOf(commentStored(lone.loop))['taskUid'], 'the document was rewritten').toBe(BAR_UID)
   })
+
 })
 
 describe(`LF-15: ${GROUP_LINE} -- the tip of a snapped box is drawn from the figure each frame`, () => {
   it('the free columns of a snapped box are not what is drawn', () => {
     const built = stage(
       documentWith([
-        commentRow({
-          anchorDate: april(28, '00:00:00'),
-          anchorTaskGroupId: FREE_ROW,
-          anchorTaskUid: MILESTONE_UID,
-          anchorTaskFigure: 'milestone',
-          anchorSnapPoint: 'leftMiddle',
-        }),
+        commentRow({ leaderTarget: { type: 'task', taskUid: MILESTONE_UID, snapPart: 'milestoneMark', snapPoint: 'leftMiddle' } }),
       ]),
     )
-    const snap = snapsOfFigure(built.loop, MILESTONE_UID, 'milestone').find((one) => one.target.snapPoint === 'leftMiddle')!
+    const snap = snapsOfFigure(built.loop, MILESTONE_UID, 'milestoneMark').find((one) => one.target.snapPoint === 'leftMiddle')!
     expect(tipOf(built.loop).x).toBeCloseTo(snap.at.x, 3)
     expect(tipOf(built.loop).y).toBeCloseTo(snap.at.y, 3)
   })

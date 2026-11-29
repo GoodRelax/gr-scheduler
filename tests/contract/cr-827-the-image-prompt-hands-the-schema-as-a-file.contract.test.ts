@@ -20,11 +20,11 @@ const DESIGN = unbroken(read(SPEC, '05-07-design.md'))
 const FR_068_STATEMENT =
   '**STATEMENT**: 作成者が求めたとき、`GRS` は、日程の画像から `GRS JSON` を AI に作らせるプロンプトを、クリップボードへコピーすること。'
 const FR_068_THREE_PARTS =
-  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
+  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersionUtc` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
 // Spec: IMPS-1079
 const FR_068_ONE_FENCE = '`GRS` は、(3) を空白を除いた 1 行の JSON にすること。`GRS` は、(3) を `json` の囲みに入れること。'
 const FR_068_NO_SCHEMA =
-  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
+  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersionUtc` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
 const FR_068_DOWNLOAD =
   '作成者が 表 T-109 の `IC-115` を押したとき、`GRS` は、同じ押下で、`GRS JSON` のスキーマ（`05-07-design.md` の 6.2 が起こす `_source/grs-document.schema.json`）を 表 T-024 の `IO-10` のファイルとして、保存の選択面（`FR-096`）を開かずに、閲覧環境のダウンロードに渡すこと。'
 // Spec: IMPS-1080
@@ -53,7 +53,7 @@ const METASCHEMA = 'https://json-schema.org/draft/2020-12/schema'
 
 const SCHEMA_ONE_LINE = JSON.stringify(JSON.parse(read(SPEC, '_source', SCHEMA_FILE_NAME)))
 const TEMPLATE = JSON.parse(read(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json')) as {
-  readonly schemaVersion: string
+  readonly schemaVersionUtc: string
   readonly documentSettings: unknown
 }
 
@@ -145,16 +145,16 @@ describe(`CR-827 -- ${FR_068_THREE_PARTS}`, () => {
     expect(text.startsWith(firstLine), 'part (1) is the screen language manuscript').toBe(true)
     expect(text).toContain(SCHEMA_FILE_NAME)
     expect(text.split(JSON_FENCE)).toHaveLength(2)
-    const versionAt = text.indexOf(`\n\nschemaVersion: ${TEMPLATE.schemaVersion}\n\n${JSON_FENCE}`)
+    const versionAt = text.indexOf(`\n\nschemaVersion: ${TEMPLATE.schemaVersionUtc}\n\n${JSON_FENCE}`)
     expect(versionAt, 'part (2) follows part (1) and precedes part (3), each after a blank line').toBeGreaterThan(0)
     const fenced = text.slice(text.indexOf(JSON_FENCE) + JSON_FENCE.length)
     const body = fenced.slice(0, fenced.indexOf(`\n${FENCE}`))
     expect(fenced.slice(body.length).trimEnd(), 'the fence closes the prompt').toBe(`\n${FENCE}`)
     expect(body, FR_068_ONE_FENCE).toBe(JSON.stringify(JSON.parse(body)))
-    const base = JSON.parse(body) as { schemaVersion: string; documentSettings: unknown; schedule: { tasks: unknown[] } }
-    expect(base.schemaVersion).toBe(TEMPLATE.schemaVersion)
+    const base = JSON.parse(body) as { schemaVersionUtc: string; documentSettings: unknown; scheduleData: { tasks?: unknown[] } }
+    expect(base.schemaVersionUtc).toBe(TEMPLATE.schemaVersionUtc)
     expect(base.documentSettings).toEqual(TEMPLATE.documentSettings)
-    expect(base.schedule.tasks).toEqual([])
+    expect(base.scheduleData.tasks ?? []).toEqual([])
   })
 
   it.each(LANGUAGES)(`%s: ${FR_068_NO_SCHEMA}`, async (language) => {

@@ -1,4 +1,4 @@
-// CR-557 seams S-3 and S-4: a pressed theme hue swatch issues CM-5 once, and one undo takes it back.
+// CR-557 seams S-3 and S-4: a pressed theme hue swatch issues setThemeHue once, and one undo takes it back.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -55,30 +55,36 @@ import { bare, specTable, unbroken } from './spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const CLAUSE_ONE_CM_5 =
-  'テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-5` を 1 回発行すること。'
-const CLAUSE_UN_13 = '`GRS` は、`CM-5` の取り消しの段を 表 T-027 の `UN-13` に従わせること。'
+  'テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-111`（`set` の `themeHue`）を 1 回発行すること。'
+const CLAUSE_UN_13 = '`GRS` は、`CM-111`（`set` の `themeHue`）の取り消しの段を 表 T-027 の `UN-13` に従わせること。'
 const CLAUSE_NO_STEP = '書き込みが文書の値を 1 つも変えなかったとき、`GRS` は、取り消しの段を残さないこと'
 const CLAUSE_EXCEPTION =
   '別の要求が設定を変える入口を文書設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
 
 const K_60 = 'K-60'
-const HUE_KEY = { holder: 'project', column: 'themeHue' } as const
+const HUE_KEY = { holder: 'documentSettings', column: 'themeHue' } as const
 const INSIDE = '対象'
 
-// Spec: T-216
-const S_73 = specTable('T-216').rows.find((one) => one.id === 'S-73')
-const S_73_DEFAULT = Number(bare(S_73?.by['既定'] ?? ''))
-const HUE_MIN = Number(bare(S_73?.by['下限'] ?? ''))
-const HUE_MAX = Number(bare(S_73?.by['上限'] ?? ''))
+const unquoted = (cell: string): string => bare(cell).replace(/'/g, '')
+
+// Spec: T-202
+const S_73 = specTable('T-202').rows.find((one) => one.id === 'S-73')
+const S_73_DEFAULT = unquoted(S_73?.by['既定'] ?? '')
+const S_73_NAMES = [...(S_73?.by['型'] ?? '').matchAll(/'([A-Za-z]+)'/g)].map((found) => found[1] ?? '')
+const HUE_MIN = S_73_NAMES[0] ?? ''
+const HUE_MAX = S_73_NAMES[S_73_NAMES.length - 1] ?? ''
 
 // Spec: T-305
-const ROSTER = specTable('T-305').rows.map((row) => {
-  const cell = row.by['色相'] ?? ''
-  return { specTableRowId: row.id, hue: cell.includes('S-73') ? S_73_DEFAULT : Number(bare(cell)) }
-})
+const ROSTER = specTable('T-305').rows.map((row) => ({
+  specTableRowId: row.id,
+  hue: unquoted(row.by['名'] ?? ''),
+  degrees: Number(bare(row.by['色相'] ?? '')),
+}))
+const degreesOf = (hue: string): number => ROSTER.find((one) => one.hue === hue)?.degrees ?? Number.NaN
 
 // Spec: T-108
-const CM_5 = bare(specTable('T-108').rows.find((one) => one.id === 'CM-5')?.by['確定名'] ?? '')
+const CM_5 = bare(specTable('T-108').rows.find((one) => one.id === 'CM-111')?.by['確定名'] ?? '')
+const cm5Of = (hue: string): DocumentCommand => ({ type: CM_5, set: { themeHue: hue } }) as unknown as DocumentCommand
 
 // Spec: T-027
 const UN_13_CLASS = bare(specTable('T-027').rows.find((one) => one.id === 'UN-13')?.by['区分'] ?? '')
@@ -91,14 +97,14 @@ function templateDocument(): Document {
   return read.document
 }
 
-const withHue = (document: Document, hue: number): Document => ({
+const withHue = (document: Document, hue: string): Document => ({
   ...document,
-  schedule: { ...document.schedule, project: { ...document.schedule.project, themeHue: hue } },
+  documentSettings: { ...document.documentSettings, themeHue: hue as never },
 })
 
 const START = withHue(templateDocument(), S_73_DEFAULT)
 
-const hueOf = (document: Document): number => document.schedule.project.themeHue
+const hueOf = (document: Document): string => document.documentSettings?.themeHue ?? ''
 
 const contextOf = (document: Document): InputContext =>
   ({ document, screen: { ...emptyScreenSession.screen, themePreference: 'light' }, selection: emptySelection() }) as unknown as InputContext
@@ -148,6 +154,7 @@ function bench(document: Document = START): Bench {
       return applyDocumentChange(
         {
           defaultTaskGroupName: 'fixture default task group name',
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands,
           moment: CALM,
@@ -220,7 +227,7 @@ function settingsPanel(document: Document): PropertiesPanel {
   } as unknown as ScreenSession
   const readings = {
     themePreference: 'light',
-    themeHue: hueOf(document),
+    themeHue: degreesOf(hueOf(document)),
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     propertiesSubject: null,
@@ -229,8 +236,8 @@ function settingsPanel(document: Document): PropertiesPanel {
     taskGroupBoxes: [],
   } as unknown as ScreenViewReadings
   const panel = propertiesPanelFromSelection(
-    document.schedule,
-    document.documentSettings,
+    document.scheduleData,
+    document.documentSettings ?? {},
     emptySelection(),
     session,
     readings,
@@ -240,7 +247,7 @@ function settingsPanel(document: Document): PropertiesPanel {
 }
 
 function drawn(document: Document): Stage {
-  const built = wire({ preference: 'light', hue: hueOf(document) }, { 'App Header': 37 })
+  const built = wire({ preference: 'light', hue: degreesOf(hueOf(document)) }, { 'App Header': 37 })
   surfaceOf(built).showScreenView({ ...EMPTY_VIEW, propertiesPanel: settingsPanel(document) })
   return built
 }
@@ -306,27 +313,27 @@ describe('CR-557 -- the manuscript still says what these cases read', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  it('premise: table T-108 names CM-5 and table T-027 files UN-13 as undoable', () => {
+  it('premise: table T-108 names CM-111 and table T-027 files UN-13 as undoable', () => {
     expect(CM_5).not.toBe('')
     expect(UN_13_CLASS).toBe(INSIDE)
   })
 })
 
-describe('CR-557 S-3 -- the committed hue translates to CM-5 alone', () => {
+describe('CR-557 S-3 -- the committed hue translates to CM-111 alone', () => {
   it.each(ROSTER.map((one) => [one.specTableRowId, one.hue] as const))(
     `FR-041 "${CLAUSE_ONE_CM_5}" -- %s (hue %s)`,
     (_rowId, hue) => {
-      expect(translate(String(hue))).toEqual([{ kind: CM_5, themeHue: hue }])
+      expect(translate(hue)).toEqual([cm5Of(hue)])
     },
   )
 
   it('the S-73 bounds themselves translate', () => {
-    expect(translate(String(HUE_MIN))).toEqual([{ kind: CM_5, themeHue: HUE_MIN }])
-    expect(translate(String(HUE_MAX))).toEqual([{ kind: CM_5, themeHue: HUE_MAX }])
+    expect(translate(HUE_MIN)).toEqual([cm5Of(HUE_MIN)])
+    expect(translate(HUE_MAX)).toEqual([cm5Of(HUE_MAX)])
   })
 
-  it.each([String(HUE_MIN - 1), String(HUE_MAX + 1), '12.5', 'abc', ''])(
-    'a text outside the integers of S-73 translates to nothing: %j',
+  it.each([String(degreesOf(HUE_MIN)), String(degreesOf(HUE_MAX)), '12.5', 'abc', ''])(
+    'a text outside the names of S-73 translates to nothing: %j',
     (text) => {
       expect(translate(text)).toEqual([])
     },
@@ -343,12 +350,12 @@ describe('CR-557 S-4 -- pressing a swatch hands back the commit of its row', () 
       expect(commit, `${row.specTableRowId}: nothing was handed back`).not.toBeNull()
       expect(commit?.row).toBe(K_60)
       expect(commit?.key).toEqual(HUE_KEY)
-      expect(commit?.text).toBe(String(row.hue))
+      expect(commit?.text).toBe(row.hue)
     })
   })
 })
 
-describe('CR-557 -- the press, the document and the history (CM-5, UN-13)', () => {
+describe('CR-557 -- the press, the document and the history (CM-111, UN-13)', () => {
   const target = ROSTER.find((one) => one.hue !== S_73_DEFAULT)
 
   // Spec: IMPS-156, IMPS-157
@@ -361,7 +368,7 @@ describe('CR-557 -- the press, the document and the history (CM-5, UN-13)', () =
     if (commit === null) return
     const one = bench()
     const commands = commandFromFieldCommit(commit, contextOf(one.held.document))
-    expect(commands).toEqual([{ kind: CM_5, themeHue: target.hue }])
+    expect(commands).toEqual([cm5Of(target.hue)])
     expect(one.write(commands).ok).toBe(true)
     expect(hueOf(one.held.document)).toBe(target.hue)
     expect(one.depth()).toBe(1)
@@ -386,8 +393,8 @@ describe('CR-557 -- the press, the document and the history (CM-5, UN-13)', () =
   it(`FR-031 T-027 "${CLAUSE_NO_STEP}" -- a second press of the same swatch adds no second step`, () => {
     if (target === undefined) throw new Error('premise: table T-305 has a row off the S-73 default')
     const one = bench()
-    expect(one.write(translate(String(target.hue), one.held.document)).ok).toBe(true)
-    expect(one.write(translate(String(target.hue), one.held.document)).ok).toBe(true)
+    expect(one.write(translate(target.hue, one.held.document)).ok).toBe(true)
+    expect(one.write(translate(target.hue, one.held.document)).ok).toBe(true)
     expect(one.depth()).toBe(1)
     expect(hueOf(one.undo())).toBe(S_73_DEFAULT)
   })

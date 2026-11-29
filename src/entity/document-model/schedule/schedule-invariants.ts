@@ -6,6 +6,7 @@
 import {
   SETTINGS_BOUNDS,
   SETTINGS_CONSTANTS,
+  pinnedTaskGroupIdsOf,
   type DocumentSettings,
   type SettingsBoundToken,
 } from '../document-settings/document-settings'
@@ -14,11 +15,17 @@ import {
   DATE_COLUMNS,
   ENTITY_ROWS,
   type EntityRows,
-  type Schedule,
+  type ScheduleData,
+  type Task,
   type TaskGroup,
 } from './schedule-entities'
-import { TRANSPARENT } from './stored-color'
-import { isPlanReversed, reversedActualMinutesOf, workingCalendarOf, workingTimesBreach } from './working-calendar'
+import {
+  isPlanReversed,
+  projectOf,
+  reversedActualMinutesOf,
+  workingCalendarOf,
+  workingTimesBreach,
+} from './working-calendar'
 
 export type InvariantKind =
   | 'unique'
@@ -34,10 +41,38 @@ export interface ScheduleViolation {
   readonly what: string
 }
 
-// Why: two groups, not a Document, whose component imports this one and would close a cycle.
+// Why: two groups, not a ScheduleDocument, whose component imports this one and would close a cycle.
 interface DocumentUnderTest {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
+}
+
+// Why: every list of the schedule data may be left out; a reader reads an absent one as empty.
+const NO_ROWS: readonly never[] = []
+
+/** @purity pure */
+function tasksOf(schedule: ScheduleData): readonly Task[] {
+  return schedule.tasks ?? NO_ROWS
+}
+
+/** @purity pure */
+function highlightBoxesOf(schedule: ScheduleData): NonNullable<ScheduleData['highlightBoxes']> {
+  return schedule.highlightBoxes ?? NO_ROWS
+}
+
+/** @purity pure */
+function calendarsOf(schedule: ScheduleData): NonNullable<ScheduleData['calendars']> {
+  return schedule.calendars ?? NO_ROWS
+}
+
+/** @purity pure */
+function grsRowOf(task: Task): Readonly<Record<string, unknown>> | null {
+  return rowOf((task as unknown as Readonly<Record<string, unknown>>)['grs'])
+}
+
+/** @purity pure */
+function taskGroupsOf(schedule: ScheduleData): readonly TaskGroup[] {
+  return schedule.taskGroups ?? NO_ROWS
 }
 
 interface Breach {
@@ -63,20 +98,16 @@ interface Nesting<TKey> {
   readonly rings: readonly (readonly TKey[])[]
 }
 
-// Spec: IV-6, IV-23, IMPS-916
+// Spec: IV-6, IV-23, AT-61, AT-209, IMPS-916
+// Why: each Task holds its one task group and its one style under grs, so the count is one unless the key is
+// missing from a document nobody validated yet.
 /** @purity pure */
-function tasksNotNamedOnce(
-  schedule: Schedule,
-  naming: readonly { readonly taskUid: number }[],
-  entity: string,
-): readonly Breach[] {
-  const namedBy = new Map<number, number>()
-  for (const row of naming) namedBy.set(row.taskUid, (namedBy.get(row.taskUid) ?? 0) + 1)
+function tasksLackingGrsKey(schedule: ScheduleData, key: 'taskGroupId' | 'style'): readonly Breach[] {
   const found: Breach[] = []
-  for (const [index, task] of schedule.tasks.entries()) {
-    const count = namedBy.get(task.uid) ?? 0
-    if (count !== 1) {
-      found.push({ at: `/schedule/tasks/${index}`, what: `Task uid ${task.uid} is named by ${count} ${entity} rows` })
+  for (const [index, task] of tasksOf(schedule).entries()) {
+    const grs = grsRowOf(task)
+    if (grs === null || grs[key] === undefined) {
+      found.push({ at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} holds no grs.${key}` })
     }
   }
   return found
@@ -153,12 +184,13 @@ export function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<str
   const childrenOf = new Map<string | null, TaskGroup[]>()
   const holds = new Set(groups.map((group) => group.id))
   for (const group of groups) {
-    const parent = group.parentId !== null && holds.has(group.parentId) ? group.parentId : null
+    const parentId = group.parentTaskGroupId
+    const parent = parentId !== undefined && holds.has(parentId) ? parentId : null
     const siblings = childrenOf.get(parent)
     if (siblings === undefined) childrenOf.set(parent, [group])
     else siblings.push(group)
   }
-  for (const siblings of childrenOf.values()) siblings.sort((a, b) => a.order - b.order)
+  for (const siblings of childrenOf.values()) siblings.sort(bySiblingIndex)
 
   const rankById = new Map<string, number>()
   /** @purity pure */
@@ -172,6 +204,16 @@ export function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<str
   walk(null)
   for (const group of groups) if (!rankById.has(group.id)) rankById.set(group.id, rankById.size)
   return rankById
+}
+
+// Spec: AT-55, LC-9
+// Why: siblings stand by siblingIndex; a group without one comes after those with one, in array order (the sort
+// is stable).
+/** @purity pure */
+export function bySiblingIndex(a: Pick<TaskGroup, 'siblingIndex'>, b: Pick<TaskGroup, 'siblingIndex'>): number {
+  const left = a.siblingIndex ?? Number.MAX_SAFE_INTEGER
+  const right = b.siblingIndex ?? Number.MAX_SAFE_INTEGER
+  return left - right
 }
 
 // Spec: IV-14
@@ -224,10 +266,29 @@ interface DocumentRows {
 const ROWS_OF_ENTITY: ReadonlyMap<string, EntityRows> =
   new Map(ENTITY_ROWS.map((one) => [one.entity, one]))
 
+// Spec: IV-23
+// Why: a Task holding no style is the breach of IV-23, named there; reading it elsewhere would throw first.
+/** @purity pure */
+function heldStyleOf(task: Task): Task['grs']['style'] | undefined {
+  return grsRowOf(task)?.['style'] as Task['grs']['style'] | undefined
+}
+
 /** @purity pure */
 function rowOf(held: unknown): Readonly<Record<string, unknown>> | null {
   if (held === null || typeof held !== 'object' || Array.isArray(held)) return null
   return held as Readonly<Record<string, unknown>>
+}
+
+// Why: a column of ENTITY_ROWS may name a key inside an object (grs.taskGroupId, grs.importOrigin).
+/** @purity pure */
+function reachColumn(held: Readonly<Record<string, unknown>>, column: string): unknown {
+  let at: unknown = held
+  for (const step of column.split('.')) {
+    const bag = rowOf(at)
+    if (bag === null) return undefined
+    at = bag[step]
+  }
+  return at
 }
 
 /** @purity pure */
@@ -242,14 +303,14 @@ function rowsIn(held: unknown, entity: string, at: string): readonly DocumentRow
 }
 
 /** @purity pure */
-function documentRowsOf(schedule: Schedule): DocumentRows {
+function documentRowsOf(schedule: ScheduleData): DocumentRows {
   const arrays: RowArray[] = []
   const all: DocumentRow[] = []
   const group = schedule as unknown as Readonly<Record<string, unknown>>
 
   for (const entry of ENTITY_ROWS) {
     if (entry.scheduleKey === null) continue
-    const at = `/schedule/${entry.scheduleKey}`
+    const at = `/scheduleData/${entry.scheduleKey}`
     if (entry.hasManyRows) {
       const rows = rowsIn(group[entry.scheduleKey], entry.entity, at)
       if (rows === null) continue
@@ -266,8 +327,14 @@ function documentRowsOf(schedule: Schedule): DocumentRows {
     const row = all[cursor]
     if (row === undefined) continue
     for (const nest of ROWS_OF_ENTITY.get(row.entity)?.nested ?? []) {
-      const at = `${row.at}/${nest.column}`
-      const rows = rowsIn(row.held[nest.column], nest.entity, at)
+      const at = `${row.at}/${nest.column.split('.').join('/')}`
+      const held = reachColumn(row.held, nest.column)
+      if (!nest.hasManyRows) {
+        const bag = rowOf(held)
+        if (bag !== null) all.push({ entity: nest.entity, at, held: bag })
+        continue
+      }
+      const rows = rowsIn(held, nest.entity, at)
       if (rows === null) continue
       arrays.push({ entity: nest.entity, at, rows })
       for (const one of rows) all.push(one)
@@ -361,18 +428,18 @@ const INVARIANTS: readonly Invariant[] = [
       }
       for (const row of rows.all) {
         for (const column of landedOn.get(row.entity) ?? []) {
-          landings.get(`${row.entity}/${column}`)?.add(row.held[column])
+          landings.get(`${row.entity}/${column}`)?.add(reachColumn(row.held, column))
         }
       }
 
       const found: Breach[] = []
       for (const row of rows.all) {
         for (const key of ROWS_OF_ENTITY.get(row.entity)?.foreignKeys ?? []) {
-          const value = row.held[key.fromColumn]
+          const value = reachColumn(row.held, key.fromColumn)
           if (value === null || value === undefined) continue
           if (landings.get(`${key.child}/${key.toColumn}`)?.has(value) === true) continue
           found.push({
-            at: `${row.at}/${key.fromColumn}`,
+            at: `${row.at}/${key.fromColumn.split('.').join('/')}`,
             what: `no ${key.child} of this document holds ${key.toColumn} `
               + `${JSON.stringify(value)}`,
           })
@@ -386,9 +453,9 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'reference',
     /** @purity pure */
     find: ({ schedule, settings }) => {
-      const rows = new Set(schedule.taskGroups.map((one) => one.id))
+      const rows = new Set(taskGroupsOf(schedule).map((one) => one.id))
       const found: Breach[] = []
-      for (const [index, id] of settings.pinnedTaskGroupIds.entries()) {
+      for (const [index, id] of pinnedTaskGroupIdsOf(settings).entries()) {
         if (!rows.has(id)) {
           found.push({
             at: `/documentSettings/pinnedTaskGroupIds/${index}`,
@@ -405,12 +472,12 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const nesting = nestingOf(
-        schedule.tasks,
+        tasksOf(schedule),
         (task) => task.uid,
-        (task) => task.parentTaskUid,
+        (task) => task.parentTaskUid ?? null,
       )
       return nesting.rings.map((ring) => ({
-        at: '/schedule/tasks',
+        at: '/scheduleData/tasks',
         what: `parentTaskUid closes a ring over Task uids ${ring.join(', ')}`,
       }))
     },
@@ -421,16 +488,16 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const nesting = nestingOf(
-        schedule.taskGroups,
+        taskGroupsOf(schedule),
         (group) => group.id,
-        (group) => group.parentId,
+        (group) => group.parentTaskGroupId ?? null,
       )
       const found: Breach[] = []
-      for (const [index, group] of schedule.taskGroups.entries()) {
+      for (const [index, group] of taskGroupsOf(schedule).entries()) {
         const depth = nesting.depthByKey.get(group.id)
         if (depth !== undefined && depth > SETTINGS_CONSTANTS.maxGroupDepth) {
           found.push({
-            at: `/schedule/taskGroups/${index}`,
+            at: `/scheduleData/taskGroups/${index}`,
             what: `task group ${group.id} sits at depth ${depth}, past maxGroupDepth `
               + `(${SETTINGS_CONSTANTS.maxGroupDepth})`,
           })
@@ -443,21 +510,21 @@ const INVARIANTS: readonly Invariant[] = [
     row: 'IV-6',
     kind: 'structure',
     /** @purity pure */
-    find: ({ schedule }) => tasksNotNamedOnce(schedule, schedule.taskGroupMembers, 'TaskGroupMember'),
+    find: ({ schedule }) => tasksLackingGrsKey(schedule, 'taskGroupId'),
   },
   {
     row: 'IV-23',
     kind: 'structure',
     /** @purity pure */
-    find: ({ schedule }) => tasksNotNamedOnce(schedule, schedule.taskVisuals, 'TaskVisual'),
+    find: ({ schedule }) => tasksLackingGrsKey(schedule, 'style'),
   },
   {
     row: 'IV-7',
     kind: 'structure',
     /** @purity pure */
     find: ({ schedule }) => {
-      if (schedule.calendars.length > 0) return NONE
-      return [{ at: '/schedule/calendars', what: 'the document holds no Calendar' }]
+      if (calendarsOf(schedule).length > 0) return NONE
+      return [{ at: '/scheduleData/calendars', what: 'the document holds no Calendar' }]
     },
   },
   {
@@ -465,8 +532,8 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'structure',
     /** @purity pure */
     find: ({ schedule }) => {
-      if (schedule.taskGroups.length > 0) return NONE
-      return [{ at: '/schedule/taskGroups', what: 'the document holds no TaskGroup' }]
+      if (taskGroupsOf(schedule).length > 0) return NONE
+      return [{ at: '/scheduleData/taskGroups', what: 'the document holds no TaskGroup' }]
     },
   },
   {
@@ -477,26 +544,9 @@ const INVARIANTS: readonly Invariant[] = [
       const within = workingCalendarOf(schedule)
       if (within.weekDays.some((one) => one.dayWorking === true)) return NONE
       return [{
-        at: '/schedule/calendars',
+        at: '/scheduleData/calendars',
         what: `the resolved calendar ${within.calendar.uid} works no weekday`,
       }]
-    },
-  },
-  {
-    row: 'IV-8',
-    kind: 'combination',
-    /** @purity pure */
-    find: ({ schedule }) => {
-      const found: Breach[] = []
-      for (const [index, group] of schedule.taskGroups.entries()) {
-        if (group.name === null && group.derivedFromTaskUid === null) {
-          found.push({
-            at: `/schedule/taskGroups/${index}`,
-            what: `task group ${group.id} has neither a label nor a Task to take its name from`,
-          })
-        }
-      }
-      return found
     },
   },
   {
@@ -505,19 +555,22 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const found: Breach[] = []
-      for (const [index, visual] of schedule.taskVisuals.entries()) {
-        if (visual.fillColor === TRANSPARENT && visual.strokeColor === TRANSPARENT) {
+      // Why: a task style draws no fill or line when the key is absent (AT-102, AT-103).
+      for (const [index, task] of tasksOf(schedule).entries()) {
+        const style = heldStyleOf(task)
+        if (style !== undefined && style.fill === undefined && style.stroke === undefined) {
           found.push({
-            at: `/schedule/taskVisuals/${index}`,
-            what: `Task uid ${visual.taskUid} is drawn with nothing at all`,
+            at: `/scheduleData/tasks/${index}/grs/style`,
+            what: `Task uid ${task.uid} is drawn with nothing at all`,
           })
         }
       }
-      // Why: a highlight box is held to the same pair since its outline takes transparent (FR-019).
-      for (const [index, box] of schedule.highlightBoxes.entries()) {
-        if (box.fillColor === TRANSPARENT && box.strokeColor === TRANSPARENT) {
+      // Why: a highlight box is held to the same pair since its outline may be left out (FR-019); its fill always
+      // holds a color, so an unseen fill is one of opacity 0 (AT-146, AT-151).
+      for (const [index, box] of highlightBoxesOf(schedule).entries()) {
+        if (box.style.fill.opacityPercent === 0 && box.style.stroke === undefined) {
           found.push({
-            at: `/schedule/highlightBoxes/${index}`,
+            at: `/scheduleData/highlightBoxes/${index}/style`,
             what: `highlight box ${box.id} is drawn with nothing at all`,
           })
         }
@@ -532,10 +585,10 @@ const INVARIANTS: readonly Invariant[] = [
     find: ({ schedule }) => {
       const found: Breach[] = []
       const within = workingCalendarOf(schedule)
-      for (const [index, task] of schedule.tasks.entries()) {
+      for (const [index, task] of tasksOf(schedule).entries()) {
         if (isPlanReversed(within, task)) {
           found.push({
-            at: `/schedule/tasks/${index}`,
+            at: `/scheduleData/tasks/${index}`,
             what: `Task uid ${task.uid} finishes before it starts`,
           })
         }
@@ -549,11 +602,12 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const found: Breach[] = []
-      for (const [index, task] of schedule.tasks.entries()) {
-        const faded = task.fadeInDays !== null || task.fadeOutDays !== null
-        if (faded && task.finish === null) {
+      for (const [index, task] of tasksOf(schedule).entries()) {
+        const faded = task.grs.startSlopeCalendarDays !== undefined || task.grs.finishSlopeCalendarDays !== undefined
+        // Why: finish is required (AT-29); the row still judges a document nobody validated yet.
+        if (faded && typeof task.finish !== 'string') {
           found.push({
-            at: `/schedule/tasks/${index}`,
+            at: `/scheduleData/tasks/${index}`,
             what: `Task uid ${task.uid} fades but has no finish`,
           })
         }
@@ -567,16 +621,17 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const found: Breach[] = []
-      for (const [index, task] of schedule.tasks.entries()) {
-        if (task.fadeInDays === null && task.fadeOutDays === null) continue
-        const fade = (task.fadeInDays ?? 0) + (task.fadeOutDays ?? 0)
+      for (const [index, task] of tasksOf(schedule).entries()) {
+        const { startSlopeCalendarDays, finishSlopeCalendarDays } = task.grs
+        if (startSlopeCalendarDays === undefined && finishSlopeCalendarDays === undefined) continue
+        const fade = (startSlopeCalendarDays ?? 0) + (finishSlopeCalendarDays ?? 0)
         const start = dayOf(task.start)
         const finish = dayOf(task.finish)
         if (start === null || finish === null) continue
         const span = serial(finish) - serial(start)
         if (fade > span) {
           found.push({
-            at: `/schedule/tasks/${index}`,
+            at: `/scheduleData/tasks/${index}`,
             what: `Task uid ${task.uid} fades ${fade} days over a span of ${span}`,
           })
         }
@@ -597,32 +652,33 @@ const INVARIANTS: readonly Invariant[] = [
       const found: Breach[] = []
 
       found.push(...dateBreaches(
-        schedule.project, DATE_COLUMNS.Project, '/schedule/project', accepted))
-      for (const [index, task] of schedule.tasks.entries()) {
+        projectOf(schedule), DATE_COLUMNS.Project, '/scheduleData/project', accepted))
+      for (const [index, task] of tasksOf(schedule).entries()) {
         found.push(...dateBreaches(
-          task, DATE_COLUMNS.Task, `/schedule/tasks/${index}`, accepted))
+          task, DATE_COLUMNS.Task, `/scheduleData/tasks/${index}`, accepted))
       }
-      for (const [calendarIndex, calendar] of schedule.calendars.entries()) {
-        for (const [index, exception] of calendar.exceptions.entries()) {
+      for (const [calendarIndex, calendar] of calendarsOf(schedule).entries()) {
+        for (const [index, exception] of (calendar.exceptions ?? NO_ROWS).entries()) {
           found.push(...dateBreaches(
             exception,
             DATE_COLUMNS.Exception,
-            `/schedule/calendars/${calendarIndex}/exceptions/${index}`,
+            `/scheduleData/calendars/${calendarIndex}/exceptions/${index}`,
             accepted,
           ))
         }
       }
-      for (const [index, box] of schedule.commentBoxes.entries()) {
+      for (const [index, box] of (schedule.commentBoxes ?? NO_ROWS).entries()) {
         found.push(...dateBreaches(
-          box, DATE_COLUMNS.CommentBox, `/schedule/commentBoxes/${index}`, accepted))
+          box.leaderTarget as Readonly<Record<string, unknown>>, DATE_COLUMNS.LeaderTarget,
+          `/scheduleData/commentBoxes/${index}/leaderTarget`, accepted))
       }
-      for (const [index, box] of schedule.highlightBoxes.entries()) {
+      for (const [index, box] of highlightBoxesOf(schedule).entries()) {
         found.push(...dateBreaches(
-          box, DATE_COLUMNS.HighlightBox, `/schedule/highlightBoxes/${index}`, accepted))
+          box, DATE_COLUMNS.HighlightBox, `/scheduleData/highlightBoxes/${index}`, accepted))
       }
-      for (const [index, baseline] of schedule.baselineTasks.entries()) {
+      for (const [index, baseline] of (schedule.baselineTasks ?? NO_ROWS).entries()) {
         found.push(...dateBreaches(
-          baseline, DATE_COLUMNS.BaselineTask, `/schedule/baselineTasks/${index}`, accepted))
+          baseline, DATE_COLUMNS.BaselineTask, `/scheduleData/baselineTasks/${index}`, accepted))
       }
       return found
     },
@@ -632,14 +688,15 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'range',
     /** @purity pure */
     find: ({ schedule }) => {
-      const ceiling = schedule.project.importSequence
+      const ceiling = schedule.mspdiImportCount ?? 0
       const found: Breach[] = []
-      for (const [index, origin] of schedule.taskOrigins.entries()) {
-        if (origin.lastSeenImportSequence > ceiling) {
+      for (const [index, task] of tasksOf(schedule).entries()) {
+        const origin = task.grs.importOrigin
+        if (origin !== undefined && origin.mspdiImportCountWhenLastIncluded > ceiling) {
           found.push({
-            at: `/schedule/taskOrigins/${index}`,
-            what: `Task uid ${origin.taskUid} was last seen at import `
-              + `${origin.lastSeenImportSequence}, past the project's ${ceiling}`,
+            at: `/scheduleData/tasks/${index}/grs/importOrigin`,
+            what: `Task uid ${task.uid} was last included at import `
+              + `${origin.mspdiImportCountWhenLastIncluded}, past the document's ${ceiling}`,
           })
         }
       }
@@ -678,18 +735,18 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const found: Breach[] = []
-      const rankById = taskGroupRankById(schedule.taskGroups)
-      for (const [index, box] of schedule.highlightBoxes.entries()) {
-        const at = `/schedule/highlightBoxes/${index}`
-        const from = dayOf(box.start)
-        const to = dayOf(box.finish)
+      const rankById = taskGroupRankById(taskGroupsOf(schedule))
+      for (const [index, box] of highlightBoxesOf(schedule).entries()) {
+        const at = `/scheduleData/highlightBoxes/${index}`
+        const from = dayOf(box.firstDay)
+        const to = dayOf(box.lastDay)
         if (from !== null && to !== null && compareDays(to, from) < 0) {
           found.push({ at, what: `HighlightBox ${box.id} ends before it starts` })
         }
-        const top = box.topTaskGroupId === null ? undefined : rankById.get(box.topTaskGroupId)
-        const bottom = box.bottomTaskGroupId === null ? undefined : rankById.get(box.bottomTaskGroupId)
+        const top = rankById.get(box.firstTaskGroupId)
+        const bottom = rankById.get(box.lastTaskGroupId)
         if (top !== undefined && bottom !== undefined && top > bottom) {
-          found.push({ at, what: `HighlightBox ${box.id} has its top task group below its bottom task group` })
+          found.push({ at, what: `HighlightBox ${box.id} has its first task group below its last task group` })
         }
       }
       return found
@@ -701,13 +758,13 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const nesting = nestingOf(
-        schedule.taskGroups,
+        taskGroupsOf(schedule),
         (group) => group.id,
-        (group) => group.parentId,
+        (group) => group.parentTaskGroupId ?? null,
       )
       return nesting.rings.map((ring) => ({
-        at: '/schedule/taskGroups',
-        what: `parentId closes a ring over TaskGroup ids ${ring.join(', ')}`,
+        at: '/scheduleData/taskGroups',
+        what: `parentTaskGroupId closes a ring over TaskGroup ids ${ring.join(', ')}`,
       }))
     },
   },
@@ -718,11 +775,11 @@ const INVARIANTS: readonly Invariant[] = [
     find: ({ schedule }) => {
       const found: Breach[] = []
       const within = workingCalendarOf(schedule)
-      for (const [index, task] of schedule.tasks.entries()) {
+      for (const [index, task] of tasksOf(schedule).entries()) {
         const length = reversedActualMinutesOf(within, task)
         if (length !== null && length < 0) {
           found.push({
-            at: `/schedule/tasks/${index}`,
+            at: `/scheduleData/tasks/${index}`,
             what: `Task uid ${task.uid} has an actual of ${length} worked minutes, ending before it starts`,
           })
         }
@@ -735,15 +792,16 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'combination',
     /** @purity pure */
     find: ({ schedule }) => {
+      // Why: a milestone takes a milestone shape and no task shape, any other Task the reverse (AT-100, AT-101).
       const found: Breach[] = []
-      const milestoneOf = new Map(schedule.tasks.map((task) => [task.uid, task.milestone === true]))
-      for (const [index, visual] of schedule.taskVisuals.entries()) {
-        const milestone = milestoneOf.get(visual.taskUid)
-        if (visual.shapeKind === null || milestone === undefined) continue
-        if ((visual.shapeKind === 'milestone') === milestone) continue
+      for (const [index, task] of tasksOf(schedule).entries()) {
+        const milestone = task.milestone === true
+        const style = heldStyleOf(task)
+        const wrong = milestone ? style?.taskShape : style?.milestoneShape
+        if (wrong === undefined) continue
         found.push({
-          at: `/schedule/taskVisuals/${index}`,
-          what: `Task uid ${visual.taskUid} is drawn as ${visual.shapeKind} while its milestone is ${milestone}`,
+          at: `/scheduleData/tasks/${index}/grs/style`,
+          what: `Task uid ${task.uid} is drawn as ${wrong} while its milestone is ${milestone}`,
         })
       }
       return found
@@ -755,11 +813,15 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const found: Breach[] = []
-      for (const [calendarIndex, calendar] of schedule.calendars.entries()) {
-        const at = `/schedule/calendars/${calendarIndex}`
+      for (const [calendarIndex, calendar] of calendarsOf(schedule).entries()) {
+        const at = `/scheduleData/calendars/${calendarIndex}`
         const days = [
-          ...calendar.weekDays.map((one, index) => ({ at: `${at}/weekDays/${index}`, times: one.workingTimes })),
-          ...calendar.exceptions.map((one, index) => ({ at: `${at}/exceptions/${index}`, times: one.workingTimes })),
+          ...(calendar.weekDays ?? NO_ROWS).map((one, index) => ({
+            at: `${at}/weekDays/${index}`, times: one.workingTimes ?? NO_ROWS,
+          })),
+          ...(calendar.exceptions ?? NO_ROWS).map((one, index) => ({
+            at: `${at}/exceptions/${index}`, times: one.workingTimes ?? NO_ROWS,
+          })),
         ]
         for (const day of days) {
           const what = workingTimesBreach(day.times, SETTINGS_CONSTANTS.workingTimesPerDayMax)
@@ -771,11 +833,11 @@ const INVARIANTS: readonly Invariant[] = [
   },
 ]
 
-// Spec: T-220, IMPS-1300, IV-11, IV-15, IV-20, IV-3, IV-7, IV-8, IMPS-841, IMPS-723
+// Spec: T-220, IMPS-1300, IV-11, IV-15, IV-20, IV-3, IV-7, IMPS-841, IMPS-723
 // Why: `rows` lets a caller that refuses one row judge only it, without walking rows that count working days.
 /** @purity pure */
 export function scheduleViolations(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   rows?: readonly string[],
 ): readonly ScheduleViolation[] {

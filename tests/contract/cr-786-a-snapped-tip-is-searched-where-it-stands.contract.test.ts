@@ -12,10 +12,13 @@ import {
   SECOND_BAR_UID,
   SNAP_ORDER,
   april,
+  FREE_UID,
   commentRow,
   documentWith,
+  freePoint,
   groupOf,
   highlightRow,
+  leaderOf,
   taskOfDocument,
 } from './cr-777-stage'
 import { FR_019_SHOWN_DATE, REQUIREMENTS, accepted, run } from './cr-786-stage'
@@ -23,7 +26,6 @@ import { specTable, unbroken } from './spec-table'
 
 type SnapPoint = (typeof SNAP_ORDER)[number]
 
-// Why: the stored free point is a copy taken long before the target moved: a reading of it shows here.
 const STALE = april(28, '00:00:00')
 const MINUTE_TEXT = 16
 const MS_PER_MINUTE = 60_000
@@ -39,8 +41,8 @@ const RIGHT_POINTS: readonly SnapPoint[] = ['topRightCorner', 'rightMiddle', 'bo
 
 // Spec: FR-019, AT-118
 // Why: the box is drawn from the start day's column to the right edge of the finish day's column.
-const BOX_START = april(8, '00:00:00')
-const BOX_FINISH = april(11, '23:59:00')
+const BOX_START = april(8).slice(0, 10)
+const BOX_FINISH = april(11).slice(0, 10)
 const BOX_LEFT = '2026-04-08T00:00'
 const BOX_RIGHT = '2026-04-12T00:00'
 const BOX_MIDDLE = '2026-04-10T00:00'
@@ -50,37 +52,41 @@ const minutesOf = (text: string): number => Date.parse(`${text.slice(0, MINUTE_T
 const midpointOf = (left: string, right: string): number => (minutesOf(left) + minutesOf(right)) / 2
 
 const toTask = (uid: number, figure: string, point: SnapPoint): Record<string, unknown> => ({
-  anchorTaskGroupId: groupOf(uid),
-  anchorTaskUid: uid,
-  anchorTaskFigure: figure,
-  anchorSnapPoint: point,
+  type: 'task',
+  taskUid: uid,
+  snapPart: figure,
+  snapPoint: point,
 })
 const toBox = (point: SnapPoint): Record<string, unknown> => ({
-  anchorTaskGroupId: groupOf(MILESTONE_UID),
-  anchorHighlightBoxId: HIGHLIGHT_ID,
-  anchorSnapPoint: point,
+  type: 'highlightBox',
+  highlightBoxId: HIGHLIGHT_ID,
+  snapPoint: point,
 })
 
-const withTip = (tip: Record<string, unknown>): Document =>
-  documentWith([commentRow({ anchorDate: STALE, ...tip })], [highlightRow({ start: BOX_START, finish: BOX_FINISH })])
+// Why: no tip is a free tip at STALE on Task 3's band (the stage's default band).
+const withTip = (tip: Record<string, unknown> | null): Document =>
+  documentWith(
+    [commentRow({ leaderTarget: tip ?? freePoint(STALE, groupOf(FREE_UID)) })],
+    [highlightRow({ firstDay: BOX_START, lastDay: BOX_FINISH })],
+  )
 
 const boxOf = (document: Document): CommentBox => {
-  const found = document.schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
+  const found = (document.scheduleData.commentBoxes ?? []).find((one) => one.id === COMMENT_ID)
   if (found === undefined) throw new Error('premise: the comment box is in the document')
   return found
 }
 
 const searchedDate = (document: Document): string | null => {
-  const row = searchRowsOf(document.schedule, ALL_ROWS).commentBoxRows.find((one) => one.commentBoxId === COMMENT_ID)
+  const row = searchRowsOf(document.scheduleData, ALL_ROWS).commentBoxRows.find((one) => one.commentBoxId === COMMENT_ID)
   if (row === undefined) throw new Error('premise: the comment box has a search row')
   return minuteOf(row.anchorDate)
 }
 
-const shownDate = (document: Document): string | null => minuteOf(commentBoxShownDateOf(document.schedule, boxOf(document)))
+const shownDate = (document: Document): string | null => minuteOf(commentBoxShownDateOf(document.scheduleData, boxOf(document)))
 
 // Why: FR-019 says the shown date is found the way the delete command writes the freed point; this is that write.
 const freedDate = (document: Document, deletion: Record<string, unknown>): string | null =>
-  minuteOf(boxOf(accepted(run(document, deletion))).anchorDate)
+  minuteOf(leaderOf(boxOf(accepted(run(document, deletion))))['dateTime'] as string | undefined)
 
 const cellOf = (table: string, id: string): string =>
   unbroken((specTable(table).rows.find((one) => one.id === id)?.cells ?? []).join(' '))
@@ -95,13 +101,15 @@ describe('CR-786 premise -- FR-019, SQ-9 and SJ-6 hold the clauses these cases q
 
 describe(`SQ-9 -- a tip not snapped reads its own anchorDate (AT-113)`, () => {
   it('a free tip: the search row and commentBoxShownDateOf read the stored date', () => {
-    const document = withTip({})
+    const document = withTip(null)
     expect(searchedDate(document)).toBe(minuteOf(STALE))
     expect(shownDate(document)).toBe(minuteOf(STALE))
   })
 
   it('a free tip with no date reads null', () => {
-    const document = withTip({ anchorDate: null })
+    // Trap: a beta free point always holds its dateTime (ET-22, AT-113 required); this row cannot be written in beta.
+    // Kept as written; a ruling is asked.
+    const document = withTip({ type: 'freePoint', taskGroupId: groupOf(FREE_UID), taskGroupTopOffsetPercent: 50 })
     expect(searchedDate(document)).toBeNull()
     expect(shownDate(document)).toBeNull()
   })
@@ -110,35 +118,35 @@ describe(`SQ-9 -- a tip not snapped reads its own anchorDate (AT-113)`, () => {
 describe(`SQ-9 -- ${FR_019_SHOWN_DATE}`, () => {
   // Spec: IMPS-835
   it.each(SNAP_ORDER)('planned bar %s: the search row reads the date the delete command would write', (point) => {
-    const document = withTip(toTask(SECOND_BAR_UID, 'plannedBar', point))
-    const expected = freedDate(document, { kind: 'deleteTask', taskUid: SECOND_BAR_UID })
+    const document = withTip(toTask(SECOND_BAR_UID, 'planBar', point))
+    const expected = freedDate(document, { type: 'deleteTask', taskUid: SECOND_BAR_UID })
     expect(searchedDate(document)).toBe(expected)
     expect(shownDate(document)).toBe(expected)
   })
 
   it.each(SNAP_ORDER)('milestone %s: the search row reads the date the delete command would write', (point) => {
-    const document = withTip(toTask(MILESTONE_UID, 'milestone', point))
-    expect(searchedDate(document)).toBe(freedDate(document, { kind: 'deleteTask', taskUid: MILESTONE_UID }))
+    const document = withTip(toTask(MILESTONE_UID, 'milestoneMark', point))
+    expect(searchedDate(document)).toBe(freedDate(document, { type: 'deleteTask', taskUid: MILESTONE_UID }))
   })
 
   it.each(SNAP_ORDER)('highlight box %s: the search row reads the date the delete command would write', (point) => {
     const document = withTip(toBox(point))
-    expect(searchedDate(document)).toBe(freedDate(document, { kind: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID }))
+    expect(searchedDate(document)).toBe(freedDate(document, { type: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID }))
   })
 
   it.each(LEFT_POINTS)('planned bar %s reads the planned start, not the stale stored copy', (point) => {
-    const document = withTip(toTask(SECOND_BAR_UID, 'plannedBar', point))
+    const document = withTip(toTask(SECOND_BAR_UID, 'planBar', point))
     expect(searchedDate(document)).toBe(minuteOf(taskOfDocument(document, SECOND_BAR_UID).start))
   })
 
   it('planned bar: the right points read one date, later than the left; the middle points read their midpoint', () => {
-    const left = searchedDate(withTip(toTask(SECOND_BAR_UID, 'plannedBar', 'leftMiddle'))) as string
-    const rights = RIGHT_POINTS.map((point) => searchedDate(withTip(toTask(SECOND_BAR_UID, 'plannedBar', point))))
+    const left = searchedDate(withTip(toTask(SECOND_BAR_UID, 'planBar', 'leftMiddle'))) as string
+    const rights = RIGHT_POINTS.map((point) => searchedDate(withTip(toTask(SECOND_BAR_UID, 'planBar', point))))
     const right = rights[0] as string
     expect(new Set(rights).size).toBe(1)
     expect(minutesOf(right)).toBeGreaterThan(minutesOf(left))
     for (const point of MIDDLE_POINTS) {
-      expect(minutesOf(searchedDate(withTip(toTask(SECOND_BAR_UID, 'plannedBar', point))) as string)).toBe(midpointOf(left, right))
+      expect(minutesOf(searchedDate(withTip(toTask(SECOND_BAR_UID, 'planBar', point))) as string)).toBe(midpointOf(left, right))
     }
   })
 
@@ -159,21 +167,21 @@ const SECOND_BAR_START_DAY = 16
 const SECOND_BAR_FINISH_DAY = 20
 const MOVED_START = april(SECOND_BAR_START_DAY + SHIFT_DAYS, '00:00:00')
 const MOVED_FINISH = april(SECOND_BAR_FINISH_DAY + SHIFT_DAYS, '17:00:00')
-const MOVED_BOX_START = april(1, '00:00:00')
-const MOVED_BOX_FINISH = april(2, '23:59:00')
+const MOVED_BOX_START = april(1).slice(0, 10)
+const MOVED_BOX_FINISH = april(2).slice(0, 10)
 const MOVED_BOX_RIGHT = '2026-04-03T00:00'
 
 describe(`SQ-9 after the target moved -- ${FR_019_SHOWN_DATE}`, () => {
   const movedTask = (point: SnapPoint): Document =>
-    accepted(run(withTip(toTask(SECOND_BAR_UID, 'plannedBar', point)), {
-      kind: 'setTaskPlanDates',
+    accepted(run(withTip(toTask(SECOND_BAR_UID, 'planBar', point)), {
+      type: 'editTask',
       taskUid: SECOND_BAR_UID,
-      start: MOVED_START,
-      finish: MOVED_FINISH,
+      set: { start: MOVED_START, finish: MOVED_FINISH },
     }))
 
   it('the move leaves the stored copy alone (premise: the tip follows by reading, not by writing)', () => {
-    expect(boxOf(movedTask('topLeftCorner')).anchorDate).toBe(STALE)
+    // Why: the stored row of a snapped tip is its target alone (ET-22); the move leaves it as it was.
+    expect(leaderOf(boxOf(movedTask('topLeftCorner')))).toEqual(toTask(SECOND_BAR_UID, 'planBar', 'topLeftCorner'))
   })
 
   it.each(LEFT_POINTS)('planned bar %s reads the moved start', (point) => {
@@ -182,16 +190,16 @@ describe(`SQ-9 after the target moved -- ${FR_019_SHOWN_DATE}`, () => {
   })
 
   it.each(SNAP_ORDER)('planned bar %s moves by the same days as the task', (point) => {
-    const before = searchedDate(withTip(toTask(SECOND_BAR_UID, 'plannedBar', point))) as string
+    const before = searchedDate(withTip(toTask(SECOND_BAR_UID, 'planBar', point))) as string
     const after = searchedDate(movedTask(point)) as string
     expect(minutesOf(after) - minutesOf(before)).toBe(SHIFT_DAYS * MINUTES_PER_DAY)
   })
 
   it('a highlight box right point reads 0:00 of the day after its new finish day', () => {
     const moved = accepted(run(withTip(toBox('rightMiddle')), {
-      kind: 'setHighlightBoxRange',
+      type: 'editHighlightBox',
       highlightBoxId: HIGHLIGHT_ID,
-      range: { start: MOVED_BOX_START, finish: MOVED_BOX_FINISH, topTaskGroupId: groupOf(MILESTONE_UID), bottomTaskGroupId: groupOf(MILESTONE_UID) },
+      set: { firstDay: MOVED_BOX_START, lastDay: MOVED_BOX_FINISH, firstTaskGroupId: groupOf(MILESTONE_UID), lastTaskGroupId: groupOf(MILESTONE_UID) },
     }))
     expect(searchedDate(moved)).toBe(MOVED_BOX_RIGHT)
   })
@@ -204,20 +212,21 @@ const NO_REACH: SearchJumpReach = { pxPerDay: 10, leftReachPx: 0, drawnTaskGroup
 const TO_BOX = { kind: 'commentBox', commentBoxId: COMMENT_ID } as const
 
 const sideways = (document: Document): unknown => {
-  const write = searchJumpWrites(document, TO_BOX, true, NO_REACH).scrollWrite as unknown as Record<string, unknown> | null
-  return write === null ? null : { scrollDate: write['scrollDate'], scrollDateFraction: write['scrollDateFraction'] }
+  const write = searchJumpWrites(document, TO_BOX, true, NO_REACH).scrollWrite
+  const place = (write?.set?.scrollPosition ?? null) as Record<string, unknown> | null
+  return place === null ? null : { leftEdgeDay: place['leftEdgeDay'], leftEdgeDayOffsetPercent: place['leftEdgeDayOffsetPercent'] }
 }
 
-const freeAt = (date: string | null): Document => withTip({ anchorTaskGroupId: groupOf(SECOND_BAR_UID), anchorDate: date })
+const freeAt = (date: string): Document => withTip(freePoint(date, groupOf(SECOND_BAR_UID)))
 
 describe(`SJ-6 -- ${SJ_6_CELL}`, () => {
   it('premise: a free tip at the stale date and one at the shown date jump to different places', () => {
-    const snapped = withTip(toTask(SECOND_BAR_UID, 'plannedBar', 'leftMiddle'))
+    const snapped = withTip(toTask(SECOND_BAR_UID, 'planBar', 'leftMiddle'))
     expect(sideways(freeAt(STALE))).not.toEqual(sideways(freeAt(`${shownDate(snapped)}:00`)))
   })
 
   it.each(SNAP_ORDER)('a tip snapped to the planned bar at %s jumps where a free tip at its shown date jumps', (point) => {
-    const snapped = withTip(toTask(SECOND_BAR_UID, 'plannedBar', point))
+    const snapped = withTip(toTask(SECOND_BAR_UID, 'planBar', point))
     expect(sideways(snapped)).toEqual(sideways(freeAt(`${searchedDate(snapped)}:00`)))
   })
 
@@ -227,11 +236,10 @@ describe(`SJ-6 -- ${SJ_6_CELL}`, () => {
   })
 
   it('after the task moved, the jump follows the moved bar', () => {
-    const snapped = accepted(run(withTip(toTask(SECOND_BAR_UID, 'plannedBar', 'topLeftCorner')), {
-      kind: 'setTaskPlanDates',
+    const snapped = accepted(run(withTip(toTask(SECOND_BAR_UID, 'planBar', 'topLeftCorner')), {
+      type: 'editTask',
       taskUid: SECOND_BAR_UID,
-      start: MOVED_START,
-      finish: MOVED_FINISH,
+      set: { start: MOVED_START, finish: MOVED_FINISH },
     }))
     expect(sideways(snapped)).toEqual(sideways(freeAt(`${minuteOf(taskOfDocument(snapped, SECOND_BAR_UID).start)}:00`)))
   })

@@ -1,4 +1,5 @@
-65
+64
+# LOWERED 65 -> 64 on 2026-11-29 under JDG-520: CR-851 apply 4 spec pass (spec-I) moved src/ and tests/ off the rows CR-851 retired or renumbered; measured 64 (39 retired, 25 undefined).
 # LOWERED 66 -> 65 on 2026-11-27 under JDG-520: the merge of B11a (1) and B11b (14) on develop e7614edf0; measured 65 (40 retired, 25 undefined).
 # LOWERED 80 -> 79 on 2026-11-27 under JDG-520: B11a dropped a src Spec line citing a retired ID (54 retired, 25 undefined); measured 79.
 # LOWERED 80 -> 66 on 2026-11-27 under JDG-520: B11b judged the comments of tests/ (comments only, the code lexer-identical) and dropped comment mentions of retired or undefined IDs; measured on e053fb30a plus this commit.

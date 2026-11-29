@@ -27,11 +27,11 @@ const ONLY_CHOSEN_COPIED =
   '`GRS` は、選ばれていない `Task` を複製するかどうかと、コピーの親タスクを、表 T-223 の `DU-1` に従わせること。'
 const PARENT_FROM_THE_TASK_GROUP =
   'コピー元の親をコピーしないとき（コピー元が親を持たないときを含む）、`GRS` は、コピーの親タスクを、コピーを載せたタスクグループから推定すること —— コピーを載せたタスクグループからタスクグループの木を根の側へたどり、最初に出会う導出元を持つタスクグループの `Task` を親とし、無ければ根（親なし）とする（表 T-015a の `HM-12` と同じたどり）。'
-const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `editPermission` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
+const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 const NO_SAME_UID = '`GRS` は、複製した `Task` に、複製元と同じ `UID` を使わないこと。'
 // Spec: CM-8
 const CM_8_DOES = '選んだ `Task` を複製する —— 運ばない子孫タスクはコピーしない（`01-04-requirements.md` の 表 T-223 の `DU-1`）。'
-const CM_8_SOURCES = '`sourceUids`: 鍵の並び（`Task.uid`、`AT-24`） —— 複製元の `Task`（1 つ以上）'
+const CM_8_SOURCES = '`sourceTaskUids`: 鍵の並び（`Task.uid`、`AT-24`） —— 複製元の `Task`（1 つ以上）'
 const COPY_TAKEN_ROW =
   '| `selection/copyTaken` | 入力（コピーできる選び方のときだけ呼び手が送る。コピーできないときは `RS-27` で断り、出来事を作らない）: `SK-4` ・ `FR-033` | `copiedForPaste` | 根 |'
 const CR_541_ROW_8 = '| 8 | Q16 で行と `Task` が両方選ばれたとき | いまの振る舞い（行を写す）のまま。何も書かない | そのまま |'
@@ -149,16 +149,22 @@ const wbsDocument = (): Record<string, unknown> =>
     {},
     {
       tasks: [
-        taskOf(P, { name: 'P', start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' }),
-        taskOf(A, { name: 'A', parentTaskUid: P, start: '2026-04-13T08:00:00', finish: '2026-04-17T17:00:00' }),
-        taskOf(A1, { name: 'A1', parentTaskUid: A, start: '2026-04-20T08:00:00', finish: '2026-04-24T17:00:00' }),
-        taskOf(B, { name: 'B', start: '2026-04-27T08:00:00', finish: '2026-05-01T17:00:00' }),
-      ],
-      taskGroupMembers: [
-        { taskUid: P, taskGroupId: 'task-group-1' },
-        { taskUid: A, taskGroupId: 'task-group-2' },
-        { taskUid: A1, taskGroupId: 'task-group-3' },
-        { taskUid: B, taskGroupId: 'task-group-1' },
+        taskOf(P, { name: 'P', start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00', grs: { taskGroupId: 'task-group-1' } }),
+        taskOf(A, {
+          name: 'A',
+          parentTaskUid: P,
+          start: '2026-04-13T08:00:00',
+          finish: '2026-04-17T17:00:00',
+          grs: { taskGroupId: 'task-group-2' },
+        }),
+        taskOf(A1, {
+          name: 'A1',
+          parentTaskUid: A,
+          start: '2026-04-20T08:00:00',
+          finish: '2026-04-24T17:00:00',
+          grs: { taskGroupId: 'task-group-3' },
+        }),
+        taskOf(B, { name: 'B', start: '2026-04-27T08:00:00', finish: '2026-05-01T17:00:00', grs: { taskGroupId: 'task-group-1' } }),
       ],
     },
   )
@@ -185,7 +191,7 @@ function staged(): Staged {
     const ys = drawn.plan.points.map((one: any) => one.y)
     return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
   }
-  const schedule = (): any => (bench.loop.document() as any).schedule
+  const schedule = (): any => (bench.loop.document() as any).scheduleData
   return {
     bench,
     // Spec: SL-2, SL-4
@@ -196,7 +202,7 @@ function staged(): Staged {
       })
     },
     tasks: () => schedule().tasks,
-    taskGroupOfTask: (uid) => schedule().taskGroupMembers.find((one: any) => one.taskUid === uid)?.taskGroupId,
+    taskGroupOfTask: (uid) => schedule().tasks.find((one: any) => one.uid === uid)?.grs?.taskGroupId,
   }
 }
 
@@ -221,8 +227,8 @@ describe('FR-033 through the shell -- Ctrl+C then Ctrl+V on several picked Tasks
 
   it('FR-033 PARENT_FROM_THE_TASK_GROUP: no task group here derives from a Task, so each copy whose parent is not copied is a root', () => {
     const { byName } = copyThenPaste([A1, B])
-    expect(byName.get('A1')?.parentTaskUid, 'A1 copy does not carry the link to A').toBeNull()
-    expect(byName.get('B')?.parentTaskUid, 'B copy is at the top').toBeNull()
+    expect(Object.hasOwn(byName.get('A1'), 'parentTaskUid'), 'A1 copy does not carry the link to A').toBe(false)
+    expect(Object.hasOwn(byName.get('B'), 'parentTaskUid'), 'B copy is at the top').toBe(false)
   })
 
   it('FR-033 NO_SAME_UID: no copy wears a source UID', () => {
@@ -238,7 +244,7 @@ describe('FR-033 through the shell -- Ctrl+C then Ctrl+V on several picked Tasks
   it('FR-033 ONLY_CHOSEN_COPIED: descendant picked FIRST, then its ancestor -> the subtree once', () => {
     const { made, byName } = copyThenPaste([A1, A])
     expect(made.map((one) => one.name).sort()).toEqual(['A', 'A1'])
-    expect(byName.get('A')?.parentTaskUid, 'P is not copied and task-group-2 derives from no Task: the root').toBeNull()
+    expect(Object.hasOwn(byName.get('A'), 'parentTaskUid'), 'P is not copied and task-group-2 derives from no Task: the root').toBe(false)
     expect(byName.get('A1')?.parentTaskUid, 'inside the subtree the parent is the copy').toBe(byName.get('A')?.uid)
   })
 

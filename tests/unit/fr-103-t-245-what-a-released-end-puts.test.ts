@@ -18,6 +18,7 @@ import {
   dayOf,
   isWorkingDay,
   textOfDay,
+  blankTaskStyle,
   workingCalendarOf,
   type CalendarDay,
   type Task,
@@ -108,41 +109,24 @@ const S_91 = settingNumber('S-257')
 
 const PX_PER_DAY_AT_1X = 20
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(
+  over: Partial<Omit<Task, 'grs'>> & { readonly uid: number; readonly grs?: Partial<Task['grs']> },
+): Task {
+  const { grs, ...rest } = over
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+    siblingIndex: over.uid,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
+    ...rest,
+    grs: { style: blankTaskStyle(over.milestone === true), ...grs },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function documentWith(
@@ -153,39 +137,30 @@ function documentWith(
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks,
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: tasks.map((one, index) => ({ ...one, grs: { ...one.grs, taskGroupId: rows[index] } })),
       taskGroups: rows.map((id, index) => group(id, index, String.fromCharCode(65 + index))),
-      taskGroupMembers: tasks.map((one, index) => ({
-        taskUid: one.uid,
-        taskGroupId: rows[index],
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate,
-      scrollTaskGroupId: rows[0],
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: PX_PER_DAY_AT_1X,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: scrollDate.slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: rows[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -217,8 +192,7 @@ const aprilDocument = (): Document =>
         name: 'Gamma',
         start: day(6),
         finish: endOfDay(24),
-        fadeInDays: 5,
-        fadeOutDays: 5,
+        grs: { startSlopeCalendarDays: 5, finishSlopeCalendarDays: 5 },
       }),
     ],
     [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C],
@@ -240,7 +214,7 @@ const edgeDocument = (): Document =>
     '2149-12-01T00:00:00',
   )
 
-const CALENDAR = workingCalendarOf(aprilDocument().schedule)
+const CALENDAR = workingCalendarOf(aprilDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -340,7 +314,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const taskOf = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -544,8 +518,8 @@ describe('table T-245 GO-2 -- the plan end', () => {
     const after = taskOf(built.loop, FADED_UID)
     expect(after.finish, 'IV-12 refuses the finish').toBe(before.finish)
     expect(after.start).toBe(before.start)
-    expect(after.fadeInDays).toBe(before.fadeInDays)
-    expect(after.fadeOutDays).toBe(before.fadeOutDays)
+    expect(after.grs.startSlopeCalendarDays).toBe(before.grs.startSlopeCalendarDays)
+    expect(after.grs.finishSlopeCalendarDays).toBe(before.grs.finishSlopeCalendarDays)
   })
 
   it('GO-2 near the last accepted day, inside table T-214: `finish` ＝ 離した日そのもの', () => {
@@ -637,7 +611,7 @@ describe('table T-245 GO-3 -- the actual end', () => {
 
   it('GO-3: `actualFinish` を持たないときは `stop` に置き, `actualFinish` stays empty', () => {
     const { after } = actualEndReleasedAt(5)
-    expect(after.actualFinish).toBeNull()
+    expect(after.actualFinish).toBeUndefined()
   })
 })
 

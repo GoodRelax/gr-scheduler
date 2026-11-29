@@ -2,8 +2,8 @@
 
 import { expect, test } from '@playwright/test'
 
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_DEFAULTS, displayScaleRatioOf, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout, type ScheduleGeometry, type TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -106,68 +106,62 @@ const nestedDefaults = (): Record<string, unknown> => {
   return out
 }
 
-const settingsOf = (turn: Turn): DocumentSettings =>
-  ({
-    ...nestedDefaults(),
-    scrollDate: '2026-04-01',
-    scrollTaskGroupId: ROW_ID,
-    scrollDateFraction: 0,
-    scrollTaskGroupFraction: 0,
-    stackDirection: 'down',
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-    isPlanVisible: turn.isPlanVisible,
-    isActualVisible: turn.isActualVisible,
-    isProgressMarkerVisible: turn.isProgressMarkerVisible,
-    zoomX: turn.zoomX,
-  }) as unknown as DocumentSettings
+const settingsOf = (turn: Turn): DocumentSettings => {
+  const defaults = nestedDefaults()
+  return {
+    ...defaults,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-04-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: ROW_ID,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    scheduleCanvasElements: {
+      ...(defaults['scheduleCanvasElements'] as Record<string, unknown>),
+      isAssigneeLabelVisible: true,
+      isPercentCompleteLabelVisible: true,
+      isPlanBarVisible: turn.isPlanVisible,
+      isActualBarVisible: turn.isActualVisible,
+      isProgressStatusMarkVisible: turn.isProgressMarkerVisible,
+    },
+    dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * turn.zoomX,
+  } as unknown as DocumentSettings
+}
+
+// Why: a milestone takes the milestone shape of its kind; the dummy turn is a rectangle with no actual (absent keys).
+const styleOf = (turn: Turn): Task['grs']['style'] =>
+  turn.shape === 'milestone' ? blankTaskStyle(true) : { ...blankTaskStyle(false), taskShape: turn.shape === 'arrow' ? 'arrow' : 'rectangle' }
 
 const taskOf = (turn: Turn): Task => {
   const milestone = turn.shape === 'milestone'
   const actual =
     turn.shape === 'dummy'
-      ? { actualStart: null, stop: null, resumeValid: null }
+      ? {}
       : turn.actualIsEarly
         ? { actualStart: '2026-04-02T00:00:00', stop: milestone ? '2026-04-02T17:00:00' : '2026-04-12T17:00:00', resumeValid: true }
         : { actualStart: '2026-04-10T00:00:00', stop: milestone ? '2026-04-10T17:00:00' : '2026-04-28T17:00:00', resumeValid: true }
   return {
     uid: TASK_UID,
-    parentTaskUid: null,
-    wbsOrder: 1,
+    siblingIndex: 0,
     name: turn.fits ? SHORT_NAME : LONG_NAME,
     start: PLAN_START,
     finish: milestone ? PLAN_START : PLAN_FINISH,
     milestone,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualFinish: null,
-    resume: null,
     percentComplete: 40,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: styleOf(turn), taskGroupId: ROW_ID },
     ...actual,
   } as unknown as Task
 }
 
-const scheduleOf = (turn: Turn): Schedule =>
+const scheduleOf = (turn: Turn): ScheduleData =>
   ({
-    project: { calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    project: {},
     tasks: [taskOf(turn)],
-    taskGroups: [{ id: ROW_ID, parentId: null, order: 0, minHeightPx: null }],
-    taskGroupMembers: [{ taskGroupId: ROW_ID, taskUid: TASK_UID }],
-    taskVisuals: [{ taskUid: TASK_UID, shapeKind: turn.shape === 'dummy' ? 'rectangle' : turn.shape }],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+    taskGroups: [{ id: ROW_ID, siblingIndex: 0, style: { color: { type: 'theme' } } }],
+  }) as unknown as ScheduleData
 
 interface Scene {
   readonly turn: Turn
@@ -396,7 +390,7 @@ test('control: a turn that hides everything leaves no grab area allowed', () => 
 // Spec: FR-018, S-49, S-54, IMPS-770
 test('FR-018: no turn leaves its Task undrawn, at either end of the zoom', () => {
   const low = scenes().filter((scene) => scene.turn.zoomX === ZOOM_ENDS[0] && scene.turn.shape === 'rectangle')
-  const floor = (drawingDefault('S-49') * sizePx('S-236') * Number(SETTINGS_DEFAULTS['displayScale'])) / 100
+  const floor = drawingDefault('S-49') * sizePx('S-236') * displayScaleRatioOf(SETTINGS_DEFAULTS)
   const widths = low.map((scene) => barBox(scene.drawn?.plan ?? null)).map((box) => (box === null ? Infinity : box.x1 - box.x0))
   const narrowest = Math.min(...widths)
   expect(

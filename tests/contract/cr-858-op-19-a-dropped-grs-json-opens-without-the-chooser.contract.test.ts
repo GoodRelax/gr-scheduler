@@ -36,7 +36,7 @@ const PLAIN_SHELL =
   '<script type="module">boot()</script></body></html>\n'
 
 const titleOf = (built: ShellStage): unknown =>
-  (built.loop.document() as unknown as { schedule: { project: { title: unknown } } }).schedule.project.title
+  (built.loop.document() as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
 async function htmlOf(document: Document): Promise<string> {
   const made = await exportEmbeddedHtml(shellAppSource(PLAIN_SHELL), document)
@@ -48,23 +48,22 @@ async function makeUnsaved(built: ShellStage): Promise<void> {
   const api = installAgentApi({
     ...built.loop.agentApiSeams(),
     writerName: 'cr-858-tester',
-    schemaVersion: TEMPLATE.schemaVersion as string,
+    schemaVersion: TEMPLATE.schemaVersionUtc as string,
   } as never)
   const outcome = api.applyCommands({
     expectedStamp: api.readStamp(),
     commands: [
       {
-        kind: 'createTaskGroup',
+        type: 'createTaskGroup',
         id: 'a8580000-0000-4000-8000-000000000001',
-        parentId: HERE_TASK_GROUP,
+        parentTaskGroupId: HERE_TASK_GROUP,
         name: 'From the tester',
-        derivedFromTaskUid: null,
-        order: 99,
+        siblingIndex: 99,
       },
     ] as never,
   })
   await settle()
-  expect(outcome.ok, 'premise: the edit landed').toBe(true)
+  expect(outcome.isAccepted, 'premise: the edit landed').toBe(true)
   expect(built.loop.hasUnsavedEdits(), 'premise: the edit is unsaved').toBe(true)
 }
 

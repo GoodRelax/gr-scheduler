@@ -20,12 +20,30 @@ const SETTINGS = SCHEMA['properties']['documentSettings']['properties'] as Json
 const T376 = specTable('T-376')
 const REGIONS: readonly string[] = T376.rows.map((row) => bare(row.by['鍵'] ?? ''))
 const STANDARD_KEYS: readonly string[] = T376.rows.filter((row) => row.by['種'] === '標準時').map((row) => bare(row.by['鍵'] ?? ''))
+const STANDARD_OFFSETS: readonly string[] = STANDARD_KEYS.map((key) => key.replace(/^UTC/, ''))
+const DAYLIGHT_OFFSETS: readonly string[] = T376.rows
+  .filter((row) => row.by['種'] === '夏時間')
+  .map((row) => bare(row.by['鍵'] ?? '').replace(/^UTC/, '').replace(/ DST$/, ''))
+
+// Why: a schema node may be a local $ref, so the case reads the def it points at.
+const resolved = (node: Json | undefined): Json | undefined =>
+  typeof node?.['$ref'] === 'string' ? (DEFS[String(node['$ref']).split('/').pop() as string] as Json) : node
+
+const SCHEDULE_DATA_ZONE = resolved(SCHEMA['properties']['scheduleData']['properties']['scheduleDataTimeZone']['properties']['utcOffset']) as Json
+
+// Why: a clock's offsets are enumerated per zoneNameType, in the if/then branches of the item.
+function clockOffsets(zoneNameType: 'standard' | 'daylight'): Json {
+  const branches = (SETTINGS['additionalTimeZones']?.['items']?.['allOf'] ?? []) as Json[]
+  const found = branches.find((one) => one['if']?.['properties']?.['zoneNameType']?.['const'] === zoneNameType)
+  return (found?.['then']?.['properties']?.['utcOffset'] ?? {}) as Json
+}
 
 // Spec: FR-156, S-574, S-575
 const REGION_KEYS: readonly (readonly [string, Json, readonly string[]])[] = [
-  ['Project.scheduleDataTimeZone', DEFS['Project']['properties']['scheduleDataTimeZone'], STANDARD_KEYS],
-  ['documentSettings.viewTimeZone', SETTINGS['viewTimeZone'], STANDARD_KEYS],
-  ['documentSettings.displayTimeZones items', SETTINGS['displayTimeZones']['items'], REGIONS],
+  ['scheduleData.scheduleDataTimeZone.utcOffset', SCHEDULE_DATA_ZONE, STANDARD_OFFSETS],
+  ['documentSettings.viewTimeZone.utcOffset', resolved(SETTINGS['viewTimeZone']?.['properties']?.['utcOffset']) ?? {}, STANDARD_OFFSETS],
+  ['documentSettings.additionalTimeZones items (standard)', clockOffsets('standard'), STANDARD_OFFSETS],
+  ['documentSettings.additionalTimeZones items (daylight)', clockOffsets('daylight'), DAYLIGHT_OFFSETS],
 ]
 
 const PREFIX_SOURCE = JSON.parse(readRepoFile(join(SOURCE, 'row-id-prefixes.json'), 'utf8')) as Json
@@ -69,23 +87,12 @@ describe('JDG-2039 / Chapter 6.2: the region keys enumerate the T-376 regions in
     expect(values.filter((one) => one !== null)).toEqual(keys)
   })
 
-  it('Project.scheduleDataTimeZone takes no null (FR-156: a value outside T-376 is refused)', () => {
-    const node = DEFS['Project']['properties']['scheduleDataTimeZone']
+  it('scheduleData.scheduleDataTimeZone takes no null (FR-156: a value outside T-376 is refused)', () => {
+    const node = SCHEDULE_DATA_ZONE
     expect(node['enum']).not.toContain(null)
     expect([node['type']].flat()).not.toContain('null')
   })
 
-  it('documentSettings.viewTimeZone also takes null (S-574: a region or null), defaulting to null', () => {
-    expect(SETTINGS['viewTimeZone']['enum']).toContain(null)
-    expect(SETTINGS['viewTimeZone']['default']).toBe(null)
-  })
-
-  // Spec: IMPS-1376
-  it('documentSettings.displayTimeZones is an array of at most 4 regions, defaulting to [] (S-575: 0 to 4)', () => {
-    expect(SETTINGS['displayTimeZones']['type']).toBe('array')
-    expect(SETTINGS['displayTimeZones']['maxItems']).toBe(4)
-    expect(SETTINGS['displayTimeZones']['default']).toEqual([])
-  })
 
   it('the $comment no longer lists viewTimeZone among the keys left unconstrained (Chapter 6.2: the generated file says what it widened)', () => {
     expect(String(SCHEMA['$comment'])).not.toMatch(/unconstrained[^.]*viewTimeZone/)
@@ -113,13 +120,6 @@ describe('Chapter 6.2: the root description states the minute-level reading, not
     expect(root).not.toMatch(/last day \([^)]*\) is included/i)
   })
 
-  // Spec: IMPS-1375
-  it('it names the schedule data time zone, minute reading, no offset shift, and UTC for record instants (Chapter 6.2: says why the kinds of time differ)', () => {
-    expect(root).toContain('scheduleDataTimeZone')
-    expect(root).toMatch(/minute/i)
-    expect(root).toMatch(/offset/i)
-    expect(root).toMatch(/UTC/)
-  })
 })
 
 describe('Chapter 6.2: no description in the schema names a specification ID', () => {

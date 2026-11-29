@@ -1,18 +1,18 @@
-// Contract test: table T-250 SD-3 -- the task-group-tree manuscript (T-328) against treeStateWritesFor.
+// Contract test: table T-250 SD-3 -- the task-group-tree manuscript (T-328) against showModeWritesFor.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import type { Schedule, TaskGroup } from '../../src/entity/document-model/schedule/schedule-entities'
-import { treeStateWritesFor, type TreeStateEvent } from '../../src/use-case/edit-document/task-group-folding'
+import type { ScheduleData, TaskGroup } from '../../src/entity/document-model/schedule/schedule-entities'
+import { showModeWritesFor, type ShowModeEvent } from '../../src/use-case/edit-document/task-group-folding'
 import { treeFunctions } from './guard-functions'
 import { termHolds } from './guard-language'
 import { specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 
-type TreeState = TaskGroup['treeState']
+type TreeState = NonNullable<TaskGroup['showMode']>
 type Guard = { readonly name: string; readonly not?: boolean }
 type Branch = { readonly to: TreeState; readonly guard?: readonly Guard[] }
 type Cell = Branch | readonly Branch[]
@@ -31,8 +31,8 @@ type RawRegion = {
 const MANUSCRIPT = readStateMachineView() as { readonly regions: readonly RawRegion[] }
 const REGION = MANUSCRIPT.regions.find((r) => r.region === 'taskGroupTree')
 if (REGION === undefined) throw new Error('state-machines.json has no region "taskGroupTree"')
-const MACHINE = REGION.machines.find((m) => m.name === 'treeStateMachine')
-if (MACHINE === undefined) throw new Error('region taskGroupTree has no treeStateMachine')
+const MACHINE = REGION.machines.find((m) => m.name === 'showModeStateMachine')
+if (MACHINE === undefined) throw new Error('region taskGroupTree has no showModeStateMachine')
 
 const STATES = MACHINE.states.map((s) => s.key as TreeState)
 const EVENTS = REGION.events
@@ -42,13 +42,13 @@ const FOLDING_UNIT = readRepoFile(
   join(process.cwd(), 'src', 'use-case', 'edit-document', 'task-group-folding.ts'),
   'utf8',
 ).replace(/\r\n/g, '\n')
-const PRINTED_TABLE = /^const TREE_STATE_TRANSITIONS: readonly TreeStateTransition\[\] = \[\n([\s\S]*?)^\]$/m
+const PRINTED_TABLE = /^const SHOW_MODE_TRANSITIONS: readonly ShowModeTransition\[\] = \[\n([\s\S]*?)^\]$/m
 const PRINTED_ROW = /^ {4}state: '([^']*)',\n {4}event: '([^']*)',\n {4}guard: [^\n]*\n {4}to: '([^']*)',$/gm
 
 // Spec: T-328
 const printedTransitions = (): readonly { readonly state: string; readonly event: string; readonly to: string }[] => {
   const table = PRINTED_TABLE.exec(FOLDING_UNIT)?.[1]
-  if (table === undefined) throw new Error('task-group-folding.ts prints no unexported TREE_STATE_TRANSITIONS')
+  if (table === undefined) throw new Error('task-group-folding.ts prints no unexported SHOW_MODE_TRANSITIONS')
   return [...table.matchAll(PRINTED_ROW)].map(([, state, event, to]) => ({
     state: state ?? '',
     event: event ?? '',
@@ -60,63 +60,68 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: IMPS-778
 const FR_018_BY_T_328 =
-  '`GRS` は、`treeState` の値を書き換える入口と先の値を、段 0 の折りたたみ（`_assets/tbl-settings.md` の 表 T-203 の `S-418`）を含めて、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること。'
-const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `treeState` の値を書き換えないこと。'
+  '`GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。'
+const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 const FR_018_BY_T_329 =
-  '`GRS` は、タスクグループの木の状態（`_assets/fig-erd-detail.md` の `AT-153`、`TaskGroup.treeState`）によって、本要求の対象から外すタスクグループを 表 T-329 に従って決めること。'
+  '`GRS` は、タスクグループの表示の方法（`_assets/fig-erd-detail.md` の `AT-153`、`TaskGroup.showMode`）によって、本要求の対象から外すタスクグループを 表 T-329 に従って決めること。'
 
 // Spec: T-328
 // Why: one tree reaches every guard of the table: an ancestor of the pressed task group, the pressed task group,
 // a child that has children, a deeper task group that has children, a leaf below, a leaf child, others.
-const TREE: readonly { readonly id: string; readonly parentId: string | null }[] = [
-  { id: 'R', parentId: null },
-  { id: 'P', parentId: 'R' },
-  { id: 'C', parentId: 'P' },
-  { id: 'G', parentId: 'C' },
-  { id: 'GG', parentId: 'G' },
-  { id: 'L', parentId: 'P' },
-  { id: 'S', parentId: 'R' },
-  { id: 'A', parentId: null },
+const TREE: readonly { readonly id: string; readonly parentId: string | null; readonly parentTaskGroupId: string | null }[] = [
+  { id: 'R', parentId: null, parentTaskGroupId: null },
+  { id: 'P', parentId: 'R', parentTaskGroupId: 'R' },
+  { id: 'C', parentId: 'P', parentTaskGroupId: 'P' },
+  { id: 'G', parentId: 'C', parentTaskGroupId: 'C' },
+  { id: 'GG', parentId: 'G', parentTaskGroupId: 'G' },
+  { id: 'L', parentId: 'P', parentTaskGroupId: 'P' },
+  { id: 'S', parentId: 'R', parentTaskGroupId: 'R' },
+  { id: 'A', parentId: null, parentTaskGroupId: null },
 ]
 const PRESSED = 'P'
 // Why: (T-332 SJ-2) G has three ancestors (C, P, R), a child (GG), and task groups beside it (L, S, A) -- every
 // relation isRevealedTaskGroupOrAncestor has to tell apart.
 const REVEALED = 'G'
 const SJ_2_OPENS =
-  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）と、飛ぶ先のタスクグループの祖先のすべての `treeState` を `expanded` にすること。'
+  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にすること。`GRS` は、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。'
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Schedule }
+) as { readonly scheduleData: ScheduleData }
 const TEMPLATE_GROUP: TaskGroup = ((): TaskGroup => {
-  const first = TEMPLATE.schedule.taskGroups[0]
+  const first = TEMPLATE.scheduleData.taskGroups?.[0]
   if (first === undefined) throw new Error('the startup template holds no task group')
   return first
 })()
 
+// Why: an absent showMode is automatic (AT-153), so a task group left automatic is written without the key.
 /** @purity pure */
-function scheduleWith(states: Readonly<Record<string, TreeState>>): Schedule {
-  const taskGroups: TaskGroup[] = TREE.map((row, order) => ({
-    ...TEMPLATE_GROUP,
-    id: row.id,
-    parentId: row.parentId,
-    name: row.id,
-    order,
-    treeState: states[row.id] ?? 'auto',
-  }))
-  return { ...TEMPLATE.schedule, taskGroups, taskGroupMembers: [], tasks: [] }
+function scheduleWith(states: Readonly<Record<string, TreeState>>): ScheduleData {
+  const taskGroups: TaskGroup[] = TREE.map((row, order) => {
+    const { parentTaskGroupId: _parent, showMode: _showMode, ...template } = TEMPLATE_GROUP
+    const showMode = states[row.id] ?? 'automatic'
+    return {
+      ...template,
+      id: row.id,
+      ...(row.parentId === null ? {} : { parentTaskGroupId: row.parentId }),
+      name: row.id,
+      siblingIndex: order,
+      ...(showMode === 'automatic' ? {} : { showMode }),
+    }
+  })
+  const { tasks: _tasks, ...data } = TEMPLATE.scheduleData
+  return { ...data, taskGroups }
 }
 
-// Spec: T-328, S-418
+// Spec: T-328
 // Why: the tree's named functions read TREE; the machine cells name no setting, so none is given.
 const TREE_FUNCTIONS = treeFunctions(TREE, {})
 
 // Why: a guard the table names and the manuscript condition cannot read fails loudly instead of passing as true.
 /** @purity pure */
-function guardTrue(guard: Guard, id: string, pressed: string | null, revealed: string | null): boolean {
+function guardTrue(guard: Guard, id: string, event: ShowModeEvent): boolean {
   const row = TREE.find((one) => one.id === id)
   if (row === undefined) throw new Error(`no task group ${id}`)
-  const event = { ...(pressed === null ? {} : { pressedRowId: pressed }), ...(revealed === null ? {} : { revealedRowId: revealed }) }
   return termHolds({ region: 'taskGroupTree', values: {}, event, taskGroup: row, functions: TREE_FUNCTIONS }, guard)
 }
 
@@ -132,11 +137,10 @@ function manuscriptAnswer(
   event: string,
   from: TreeState,
   id: string,
-  pressed: string | null,
-  revealed: string | null,
+  carried: ShowModeEvent,
 ): TreeState | null {
   const taken = branchesOf(MACHINE?.transitions[event]?.[from]).filter((b) =>
-    (b.guard ?? []).every((g) => guardTrue(g, id, pressed, revealed)),
+    (b.guard ?? []).every((g) => guardTrue(g, id, carried)),
   )
   if (taken.length > 1) throw new Error(`table T-328 gives ${id} in ${from} on ${event} ${taken.length} branches`)
   const to = taken[0]?.to ?? null
@@ -144,49 +148,47 @@ function manuscriptAnswer(
 }
 
 /** @purity pure */
-function eventOf(key: string): TreeStateEvent {
+function eventOf(key: string): ShowModeEvent {
   const carries = EVENTS.find((e) => e.key === key)?.carries ?? []
-  const withTaskGroup = carries.some((c) => c.name === 'pressedRowId')
-  const withRevealed = carries.some((c) => c.name === 'revealedRowId')
+  const has = (name: string): boolean => carries.some((c) => c.name === name)
   return {
     type: key,
-    ...(withTaskGroup ? { pressedRowId: PRESSED } : {}),
-    ...(withRevealed ? { revealedRowId: REVEALED } : {}),
-  } as unknown as TreeStateEvent
+    ...(has('pressedTarget') ? { pressedTarget: { type: 'taskGroup', taskGroupId: PRESSED } } : {}),
+    ...(has('taskGroupId') ? { taskGroupId: PRESSED } : {}),
+    ...(has('isReparent') ? { isReparent: true } : {}),
+    ...(has('revealTargetId') ? { revealTargetId: REVEALED } : {}),
+  } as unknown as ShowModeEvent
 }
 
 type Written = { readonly id: string; readonly to: string }
 
 /** @purity pure */
-function writesOf(schedule: Schedule, event: TreeStateEvent): Written[] {
-  return treeStateWritesFor(schedule, event)
+function writesOf(schedule: ScheduleData, event: ShowModeEvent): Written[] {
+  return showModeWritesFor(schedule, event)
     .map((command) => {
-      const loose = command as unknown as { kind: string; taskGroupId?: string; treeState?: string }
-      expect(loose.kind, 'CM-85: every write is setTaskGroupTreeState').toBe('setTaskGroupTreeState')
-      return { id: String(loose.taskGroupId), to: String(loose.treeState) }
+      const loose = command as unknown as { type: string; taskGroupId?: string; showMode?: string }
+      expect(loose.type, 'CM-85: every write is setTaskGroupShowMode').toBe('setTaskGroupShowMode')
+      return { id: String(loose.taskGroupId), to: String(loose.showMode) }
     })
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 
 describe('table T-328 -- the manuscript this contract walks', () => {
-  it('the taskGroupTree region holds the five values of AT-153, starts a new task group temporarilyExpanded, and names its twelve events', () => {
-    expect(STATES).toEqual(['auto', 'collapsed', 'expanded', 'temporarilyExpanded', 'hidden'])
-    expect(MACHINE.states.filter((s) => s.initial).map((s) => s.key)).toEqual(['temporarilyExpanded'])
+  it('the taskGroupTree region holds the four values of AT-153, starts a new task group automatic, and names its nine events', () => {
+    expect(STATES).toEqual(['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn'])
+    expect(MACHINE.states.filter((s) => s.initial).map((s) => s.key)).toEqual(['automatic'])
     expect(EVENTS.map((e) => e.key)).toEqual([
-      'oneLevelOpenPressed',
-      'allBelowOpenPressed',
-      'hidePressed',
-      'allBelowFoldPressed',
-      'everyTaskGroupOpenPressed',
-      'everyTaskGroupFoldPressed',
-      'topLevelOpenPressed',
+      'expandOneLevelPressed',
+      'expandBelowPressed',
+      'collapseBelowPressed',
+      'retractIntoParentPressed',
       'childTaskGroupAddPressed',
+      'taskGroupDropped',
       'fitPressed',
-      'everyTaskGroupDeletePressed',
-      'verticalZoomShrinkPressed',
+      'verticalZoomInRequested',
       'taskGroupRevealAsked',
     ])
-    expect(EVENTS.find((e) => e.key === 'taskGroupRevealAsked')?.carries.map((c) => c.name)).toEqual(['revealedRowId'])
+    expect(EVENTS.find((e) => e.key === 'taskGroupRevealAsked')?.carries.map((c) => c.name)).toEqual(['revealTargetId'])
     expect(specTable('T-329').rows.map((row) => row.id)).toEqual(['TD-1', 'TD-2', 'TD-3', 'TD-4', 'TD-5', 'TD-6', 'TD-7', 'TD-8'])
   })
 
@@ -196,12 +198,12 @@ describe('table T-328 -- the manuscript this contract walks', () => {
     expect(REQUIREMENTS).toContain(FR_018_BY_T_329)
   })
 
-  it('the generated TREE_STATE_TRANSITIONS carries one row per branch of the machine cells', () => {
+  it('the generated SHOW_MODE_TRANSITIONS carries one row per branch of the machine cells', () => {
     const branchCount = Object.values(MACHINE.transitions).reduce(
       (sum, row) => sum + Object.values(row).reduce((inner, cell) => inner + branchesOf(cell).length, 0),
       0,
     )
-    const machineRows = printedTransitions().filter((row) => row.state.startsWith('treeStateMachine.'))
+    const machineRows = printedTransitions().filter((row) => row.state.startsWith('showModeStateMachine.'))
     expect(machineRows).toHaveLength(branchCount)
     for (const row of machineRows) {
       const from = row.state.split('.')[1] as TreeState
@@ -217,15 +219,13 @@ describe('SD-3: every event x every value x every task group relation equals tab
     for (const from of STATES) {
       it(`${event.key} from ${from}`, () => {
         const pressed = eventOf(event.key)
-        const pressedId = 'pressedRowId' in pressed ? PRESSED : null
-        const revealedId = 'revealedRowId' in pressed ? REVEALED : null
         for (const row of TREE) {
-          // Step: only this task group holds the value under test; every other task group is auto
+          // Step: only this task group holds the value under test; every other task group is automatic
           const schedule = scheduleWith({ [row.id]: from })
           const expected: Written[] = []
           for (const other of TREE) {
-            const value = other.id === row.id ? from : 'auto'
-            const to = manuscriptAnswer(event.key, value, other.id, pressedId, revealedId)
+            const value = other.id === row.id ? from : 'automatic'
+            const to = manuscriptAnswer(event.key, value, other.id, pressed)
             if (to !== null) expected.push({ id: other.id, to })
           }
           expected.sort((a, b) => a.id.localeCompare(b.id))
@@ -238,17 +238,26 @@ describe('SD-3: every event x every value x every task group relation equals tab
 })
 
 describe('SD-3: a cell the table leaves empty writes nothing (the same reference)', () => {
-  it('a vertical-zoom shrink with no temporarilyExpanded task group writes nothing (FR-031, ZE-2)', () => {
-    const schedule = scheduleWith({ P: 'expanded', C: 'collapsed', G: 'hidden' })
-    expect(writesOf(schedule, eventOf('verticalZoomShrinkPressed'))).toEqual([])
+  // Spec: IMPS-222, ZE-2
+  // Why: IMPS-222 -- table T-328 has no vertical zoom-out event; its one zoom event names none of the ZE-2
+  // zoom-out inputs (IC-14, SK-16c), so only the zoom-in moves the hiddenUntilZoomIn task group below.
+  it('a vertical zoom-out sends no event of the table, so it writes no show mode (FR-031, IMPS-222, ZE-2)', () => {
+    const zoomEvents = EVENTS.filter((e) => /zoom/i.test(e.key))
+    expect(zoomEvents.map((e) => e.key)).toEqual(['verticalZoomInRequested'])
+    const sourceRows = (zoomEvents[0] as { readonly source?: { readonly rows?: readonly string[] } } | undefined)
+      ?.source?.rows ?? []
+    expect(sourceRows).not.toContain('IC-14')
+    expect(sourceRows).not.toContain('SK-16c')
+    const schedule = scheduleWith({ P: 'shown', C: 'hiddenUntilZoomIn', G: 'hidden' })
+    expect(writesOf(schedule, eventOf('verticalZoomInRequested'))).toEqual([{ id: 'C', to: 'automatic' }])
   })
 
-  it('fit leaves a hidden task group hidden and an auto task group alone (HF-8)', () => {
-    const schedule = scheduleWith({ P: 'hidden', C: 'temporarilyExpanded', G: 'expanded', S: 'collapsed' })
+  it('fit leaves a hidden task group hidden and an automatic task group alone (HF-8)', () => {
+    const schedule = scheduleWith({ P: 'hidden', C: 'shown', G: 'shown', S: 'hiddenUntilZoomIn' })
     expect(writesOf(schedule, eventOf('fitPressed'))).toEqual([
-      { id: 'C', to: 'auto' },
-      { id: 'G', to: 'auto' },
-      { id: 'S', to: 'auto' },
+      { id: 'C', to: 'automatic' },
+      { id: 'G', to: 'automatic' },
+      { id: 'S', to: 'automatic' },
     ])
   })
 })
@@ -260,17 +269,16 @@ describe(`table T-332 SJ-2 -- ${SJ_2_OPENS}`, () => {
   })
 
   it('opens the task group jumped to and every ancestor, a hidden one included, and nothing else', () => {
-    const schedule = scheduleWith({ R: 'collapsed', P: 'hidden', C: 'temporarilyExpanded', G: 'auto', GG: 'collapsed', S: 'collapsed' })
+    const schedule = scheduleWith({ R: 'hiddenUntilZoomIn', P: 'hidden', C: 'shown', G: 'automatic', GG: 'hiddenUntilZoomIn', S: 'hiddenUntilZoomIn' })
     expect(writesOf(schedule, eventOf('taskGroupRevealAsked'))).toEqual([
-      { id: 'C', to: 'expanded' },
-      { id: 'G', to: 'expanded' },
-      { id: 'P', to: 'expanded' },
-      { id: 'R', to: 'expanded' },
+      { id: 'G', to: 'shown' },
+      { id: 'P', to: 'automatic' },
+      { id: 'R', to: 'automatic' },
     ])
   })
 
-  it('writes nothing when the task group and every ancestor are already expanded (SJ-2: 1 つも変わらなければ段を積まない)', () => {
-    const schedule = scheduleWith({ R: 'expanded', P: 'expanded', C: 'expanded', G: 'expanded' })
+  it('writes nothing when the task group is already shown and no ancestor hides it (SJ-2: 1 つも変わらなければ段を積まない)', () => {
+    const schedule = scheduleWith({ R: 'automatic', P: 'shown', C: 'automatic', G: 'shown' })
     expect(writesOf(schedule, eventOf('taskGroupRevealAsked'))).toEqual([])
   })
 })

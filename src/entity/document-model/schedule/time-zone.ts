@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import type { DocumentSettings } from '../document-settings/document-settings'
+import type { StandardUtcOffset } from './schedule-entities'
 import timeZoneRoster from './time-zone-roster.json' with { type: 'json' }
 
 // Why: abbreviation is null on the one row nobody uses as a clock (UTC-12:00); the screen then prints offsetName.
@@ -18,8 +18,31 @@ export interface TimeZoneRow {
 // Why: generated from the table (tools/generate_time_zone_roster.py), in the order the choosers offer it.
 export const TIME_ZONE_ROWS: readonly TimeZoneRow[] = timeZoneRoster
 
-// Why: the 27 standard-time keys come generated from table T-376 on the view-base row; one spelling, never a second list.
-export type StandardTimeZoneKey = NonNullable<DocumentSettings['viewTimeZone']>
+// Why: the 27 standard-time keys are the table's spelling of the generated offsets; one list, never a second one.
+export type StandardTimeZoneKey = `UTC${StandardUtcOffset}`
+
+// Why: the roster keys a zone 'UTC+09:00' or 'UTC+09:00 DST'; the document stores the offset and the name kind apart.
+const KEY_PREFIX = 'UTC'
+const DAYLIGHT_KEY_SUFFIX = ' DST'
+
+// Spec: T-376, AT-176
+/** @purity pure */
+export function standardTimeZoneKeyOf(utcOffset: StandardUtcOffset): StandardTimeZoneKey {
+  return `${KEY_PREFIX}${utcOffset}`
+}
+
+// Spec: T-376, S-575
+/** @purity pure */
+export function timeZoneKeyOf(zone: { readonly utcOffset: string; readonly zoneNameType: 'standard' | 'daylight' }): string {
+  return `${KEY_PREFIX}${zone.utcOffset}${zone.zoneNameType === 'daylight' ? DAYLIGHT_KEY_SUFFIX : ''}`
+}
+
+// Spec: T-376, AT-176
+// Why: null for a key that is no standard-time row: the stored offset carries no daylight zone.
+/** @purity pure */
+export function utcOffsetOfKey(key: string): StandardUtcOffset | null {
+  return isStandardTimeZoneKey(key) ? (key.slice(KEY_PREFIX.length) as StandardUtcOffset) : null
+}
 
 // Why: the zone a printed document carries (BK-4), and the clock an unknown key falls to.
 export const PRINTED_TIME_ZONE: StandardTimeZoneKey = 'UTC+00:00'
@@ -55,8 +78,8 @@ export interface ZoneClock {
   utcOf(wallMinute: number): number
 }
 
-// Spec: FR-156, RS-25, CM-94, CM-95, CM-96, IMPS-736
-// Why: a read (FR-156, RS-25) and an edit (CM-94..CM-96) refuse a value outside T-376; the fallback only keeps an
+// Spec: FR-156, RS-25, CM-94, CM-111, IMPS-736
+// Why: a read (FR-156, RS-25) and an edit (CM-94, CM-111) refuse a value outside T-376; the fallback only keeps an
 // unchecked screen draft from reading a clock of no offset at all.
 /** @purity pure */
 export function zoneClockOf(key: string): ZoneClock {
@@ -85,11 +108,15 @@ export function dataWallOfViewWall(data: ZoneClock, view: ZoneClock, viewWallMin
 }
 
 // Spec: FR-156, S-574, AT-157, OP-6, IMPS-734, IMPS-738
-// Why: an empty view base is the schedule data's own zone (FR-156), so the two readers never disagree on it; a
-// daylight-time key is no base (OP-6 puts the default back on read), so it falls to the schedule data's zone too.
+// Why: sameAsScheduleData, none, or an offset that is no standard-time row (OP-6) is the schedule data's own zone,
+// so the two readers never disagree on it.
 /** @purity pure */
 export function viewRegionOf(scheduleDataTimeZone: string, viewTimeZone: unknown): string {
-  return isStandardTimeZoneKey(viewTimeZone) ? viewTimeZone : scheduleDataTimeZone
+  if (viewTimeZone === null || typeof viewTimeZone !== 'object') return scheduleDataTimeZone
+  const view = viewTimeZone as { readonly type?: unknown; readonly utcOffset?: unknown }
+  if (view.type !== 'fixed' || typeof view.utcOffset !== 'string') return scheduleDataTimeZone
+  const key = `${KEY_PREFIX}${view.utcOffset}`
+  return isStandardTimeZoneKey(key) ? key : scheduleDataTimeZone
 }
 
 // Why: two readings of the system offset, on January 1 and July 1: daylight saving only ever adds to the offset,

@@ -18,8 +18,8 @@ const REQUIREMENTS = unbroken(READ('docs', 'spec', '01-04-requirements.md'))
 // Why: each clause is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
 const CHAPTER_6_2_ONE_DEFINITION =
   '起こしたスキーマで、日時の列は 1 つの日時の定義を指すこと。日時の定義は、形を `xsd:dateTime` の字面の `pattern` で言うこと。'
-const CHAPTER_6_2_SCROLL_DATE = '`_assets/tbl-settings.md` の `S-77`（`scrollDate`）も同じ `pattern` を持つ。'
-const CHAPTER_6_2_NOT_IN_THE_READ = '⚠️ 日時の `pattern` と `schemaVersion` の `const` は、どちらも読む路の照合には載せない（Chapter 6.1 の `IMPS-1317`）。'
+const CHAPTER_6_2_SCROLL_DATE = '`_assets/tbl-settings.md` の `S-77`（`scrollPosition.leftEdgeDay`）は、日時ではなく日付（`Day`）の定義を指す。'
+const CHAPTER_6_2_NOT_IN_THE_READ = '⚠️ 日時の `pattern` は読む路の照合に載せず、形式の版の新旧も照合では判じない（Chapter 6.1 の `IMPS-1317`）。'
 const FR_024_ALWAYS_DATE_TIME = '`GRS` は、日時の列を、日付だけで書かず、いつも日時の形で書くこと'
 
 describe('DFC-1793 the manuscripts these cases are driven by', () => {
@@ -44,7 +44,14 @@ const DATE_TIME_COLUMNS = specTable('T-058')
   .map((one) => ({ id: one.id, entity: (one.by['エンティティ'] ?? '').replace(/`/g, '').trim(), column: (one.by['列'] ?? '').replace(/`/g, '').trim() }))
 
 // Why: the table also types its three setting keys as a date; S-77, S-518 and S-519 are the ones FR-024 names beside the columns.
-const SETTING_KEYS = ['scrollDate', 'fitSpanStart', 'fitSpanFinish']
+// In beta they are Days (JDG-3275, JDG-3705): scrollPosition.leftEdgeDay and fitDayRange.firstDay / lastDay, each at $defs/Day.
+const SETTING_KEYS = [
+  ['scrollPosition', 'leftEdgeDay'],
+  ['fitDayRange', 'firstDay'],
+  ['fitDayRange', 'lastDay'],
+] as const
+const DAY_REF = '#/$defs/Day'
+const DAY_PATTERN = new RegExp((DEFINITIONS['Day'] as Loose)['pattern'] as string)
 
 const DATE_TIME_REF = '#/$defs/DateTime'
 const PATTERN = new RegExp((DEFINITIONS['DateTime'] as Loose)['pattern'] as string)
@@ -60,28 +67,29 @@ describe('Chapter 6.2 (MUST): a date-time column points at one definition that s
     expect(property?.['$ref']).toBe(DATE_TIME_REF)
   })
 
-  it.each(SETTING_KEYS)('the setting %s carries the same pattern as the definition', (key) => {
-    const property = SCHEMA['properties']['documentSettings']['properties'][key] as Loose
-    expect(property['pattern']).toBe((DEFINITIONS['DateTime'] as Loose)['pattern'])
+  it.each(SETTING_KEYS)('the setting %s.%s points at the one day definition, a date alone', (key, part) => {
+    const property = SCHEMA['properties']['documentSettings']['properties'][key]['properties'][part] as Loose
+    expect(property['$ref']).toBe(DAY_REF)
+    expect(DAY_PATTERN.test('2026-04-01')).toBe(true)
+    expect(DAY_PATTERN.test('2026-04-01T00:00:00')).toBe(false)
   })
 
-  it('the definition is a nullable string', () => {
-    expect((DEFINITIONS['DateTime'] as Loose)['type']).toEqual(['string', 'null'])
+  it('the definition is a string', () => {
+    expect((DEFINITIONS['DateTime'] as Loose)['type']).toEqual('string')
   })
 })
 
-describe('Chapter 6.2 (MUST): the pattern is the xsd:dateTime spelling, with fractional seconds and a zone allowed', () => {
-  it.each([
-    '2026-04-01T00:00:00',
-    '2026-04-01T08:30:15',
-    '2026-04-01T08:30:15.5',
-    '2026-04-01T08:30:15.123456',
-    '2026-04-01T08:30:15Z',
-    '2026-04-01T08:30:15+09:00',
-    '2026-04-01T08:30:15.25-05:00',
-  ])('%s is a date-time', (text) => {
+describe('Chapter 6.2 (MUST): the pattern is the xsd:dateTime spelling, to the second, with no fraction and no zone', () => {
+  it.each(['2026-04-01T00:00:00', '2026-04-01T08:30:15'])('%s is a date-time', (text) => {
     expect(PATTERN.test(text)).toBe(true)
   })
+
+  it.each(['2026-04-01T08:30:15.5', '2026-04-01T08:30:15.123456', '2026-04-01T08:30:15Z', '2026-04-01T08:30:15+09:00', '2026-04-01T08:30:15.25-05:00'])(
+    '%s is not a beta date-time (no fraction, no zone, JDG-3261)',
+    (text) => {
+      expect(PATTERN.test(text)).toBe(false)
+    },
+  )
 
   it.each(['2026-04-01', '2026/04/01', '2026-04-01 08:30:15', '2026-04-01T08:30', '08:30:15', ''])(
     '%j is not a date-time (a date alone is not written, FR-024)',
@@ -93,9 +101,10 @@ describe('Chapter 6.2 (MUST): the pattern is the xsd:dateTime spelling, with fra
 
 describe('Chapter 6.2 (MUST NOT): the pattern is shown, not enforced, on the read path', () => {
   // Why: the schema says the shape; FR-023 reads the day, so a date-only scroll date is still opened.
+  // The beta keeps the scroll day as a Day (scrollPosition.leftEdgeDay).
   it('a document whose scrollDate is a date alone still opens', () => {
-    const raw = taskGroupDocument([{ id: 'r1', parentId: null }])
-    raw['documentSettings'].scrollDate = '2026-04-01'
+    const raw = taskGroupDocument([{ id: 'dddddddd-0000-4000-8000-000000000001', parentId: null }])
+    raw['scheduleData'].project.startDate = '2026-04-01'
     expect(documentFromJson(JSON.stringify(raw)).ok).toBe(true)
   })
 })

@@ -18,7 +18,7 @@ import {
   delayDiagnosticsReportMarkdown,
   delayDiagnosticsReportRows,
   type DelayDiagnosticsReport,
-  type Schedule,
+  type ScheduleData as Schedule,
 } from '../../src/entity/document-model/schedule/schedule'
 import {
   NO_ROW_CHECKED,
@@ -35,8 +35,6 @@ const task = (uid: number, name: string, start: string, extra: Record<string, un
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
 })
@@ -52,7 +50,7 @@ const SCHEDULE = {
     task(7, 'Golf', '2026-05-01'),
   ],
   // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
-  project: { minutesPerDay: null },
+  project: {},
   resources: [{ uid: 10, name: 'Ann' }],
   assignments: [{ uid: 100, taskUid: 2, resourceUid: 10 }],
 } as unknown as Schedule
@@ -89,7 +87,7 @@ const CANVAS = { x: 0, y: 40, width: 1000, height: 600 }
 
 // Why: CR-723 -- the table's view (Visibility column, Schedule Filter, column filters, sort) is the document's, so it is
 // handed in beside the window and the steps that change it answer it back.
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const viewOf = (window: DelayDiagnosticsReportWindow, view: TableView = NO_VIEW) =>
   delayDiagnosticsReportFromWindow(SESSION, window, view, REPORT, SCHEDULE, { canvas: CANVAS, textSizeStep: 1 })
@@ -213,7 +211,7 @@ describe('T-346 / T-335 -- the window entries (WB-2, WB-3, WB-5, SV-7, SV-8, SV-
     const opened = after(OPENED_DELAY_DIAGNOSTICS_REPORT, 'IC-122', 'DT-4') as { window: DelayDiagnosticsReportWindow; view: TableView }
     expect(opened.window.panel.filters.open).toBe('DT-4')
     const sorted = after(opened.window, 'IC-124', null, opened.view) as { window: DelayDiagnosticsReportWindow; view: TableView }
-    expect(sorted.view.sort).toEqual({ column: 'DT-4', direction: 'descending' })
+    expect(sorted.view.columnSort).toEqual({ column: 'taskName', direction: 'descending' })
     expect(viewOf(sorted.window, sorted.view)?.rows.map((one) => one.cells[REPORT_ORDER.indexOf('DT-4')])).toEqual(['Foxtrot|Pipe', 'Echo', 'Delta', 'Charlie', 'Bravo', 'Alpha'])
     expect(delayDiagnosticsReportWithFilterClosed(sorted.window, sorted.view)?.panel.filters.open).toBeNull()
     expect(delayDiagnosticsReportWithFilterClosed(OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW)).toBeNull()

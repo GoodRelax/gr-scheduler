@@ -13,12 +13,12 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   FADED_UID,
   FRESH_MILESTONE_UID,
@@ -71,68 +71,44 @@ const BAR_UID = 1
 const barTask = (): Task =>
   ({
     uid: BAR_UID,
-    parentTaskUid: null,
-    wbsOrder: 1,
-    name: null,
-    start: '2026-04-06',
-    finish: '2026-04-24',
+    siblingIndex: 0,
+    start: '2026-04-06T00:00:00',
+    finish: '2026-04-24T00:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: '2026-04-08',
-    stop: '2026-04-14',
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    actualStart: '2026-04-08T00:00:00',
+    stop: '2026-04-14T00:00:00',
     percentComplete: 40,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-  }) as unknown as Task
+    grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
+  }) as Task
 
-const documentAt = (displayScale: number): Document =>
-  ({
+const documentAt = (displayScaleRatio: number): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: [barTask()],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: 'g1',
-          parentId: null,
-          name: 'task group',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', editPermission: null,
-          color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: BAR_UID, taskGroupId: 'g1' }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      displayScale,
-      scrollDate: '2026-04-01T00:00:00',
-      scrollTaskGroupId: 'g1',
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      displayScaleRatio,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: 'g1',
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
     },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: [barTask()],
+      taskGroups: [{ id: 'g1', name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+    },
+  } as unknown as Document
+}
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']

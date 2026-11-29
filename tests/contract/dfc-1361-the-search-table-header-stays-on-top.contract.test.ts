@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
 import { searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { searchTableElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
 import {
@@ -56,60 +56,55 @@ const FONT_PX = T_333.find((row) => row.id === S_429_ROW)?.px ?? Number.NaN
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
 const TOP = 'task-group-top'
 const TASK_COUNT = 8
 const COMMENT_COUNT = 5
 
-const task = (uid: number): Loose => ({
-  ...firstOf('tasks'),
-  uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
-  name: `task ${uid}`,
-  start: `2026-01-${String(uid).padStart(2, '0')}T00:00:00`,
-  finish: `2026-01-${String(uid + 5).padStart(2, '0')}T00:00:00`,
-  milestone: false,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  dependencies: [],
-})
+const task = (uid: number): Loose => {
+  const { parentTaskUid: _parent, actualStart: _start, stop: _stop, actualFinish: _finish, resume: _resume,
+    resumeValid: _valid, percentComplete: _percent, predecessorLinks: _links, grs, ...kept } = firstOf('tasks')
+  return {
+    ...kept,
+    uid,
+    siblingIndex: uid - 1,
+    name: `task ${uid}`,
+    start: `2026-01-${String(uid).padStart(2, '0')}T00:00:00`,
+    finish: `2026-01-${String(uid + 5).padStart(2, '0')}T00:00:00`,
+    milestone: false,
+    grs: { ...(grs as Loose), taskGroupId: TOP },
+  }
+}
 
 const comment = (at: number): Loose => ({
   id: `c-${at}`,
-  leaderShapeKind: null,
   text: `comment ${at}`,
-  anchorDate: `2026-03-${String(at).padStart(2, '0')}T00:00:00`,
-  anchorTaskGroupId: TOP,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    dateTime: `2026-03-${String(at).padStart(2, '0')}T00:00:00`,
+    taskGroupId: TOP,
+    taskGroupTopOffsetPercent: 50,
+  },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
 const UIDS = Array.from({ length: TASK_COUNT }, (_unused, at) => at + 1)
 
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE.scheduleData,
   tasks: UIDS.map(task),
-  taskGroups: [{ ...firstOf('taskGroups'), id: TOP, parentId: null, order: 0, name: 'Program', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: UIDS.map((uid) => ({ taskUid: uid, taskGroupId: TOP })),
+  taskGroups: [{ ...firstOf('taskGroups'), id: TOP, siblingIndex: 0, name: 'Program' }],
   resources: [{ ...firstOf('resources'), uid: 301, name: 'Aki Yamashita' }],
   assignments: UIDS.map((uid) => ({ ...firstOf('assignments'), uid: 400 + uid, taskUid: uid, resourceUid: 301 })),
   commentBoxes: Array.from({ length: COMMENT_COUNT }, (_unused, at) => comment(at + 1)),
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -119,7 +114,7 @@ function shownSession(): ScreenSession {
 }
 
 function viewOf(panel: Partial<SearchPanelSession>): SearchPanelView {
-  const view = searchPanelFromSession(shownSession(), { ...emptySearchPanelSession, ...panel }, { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }, SCHEDULE, CANVAS)
+  const view = searchPanelFromSession(shownSession(), { ...emptySearchPanelSession, ...panel }, NO_ROW_CHECKED, SCHEDULE, CANVAS)
   if (view === null) throw new Error('premise: a shown panel has a view')
   return view
 }

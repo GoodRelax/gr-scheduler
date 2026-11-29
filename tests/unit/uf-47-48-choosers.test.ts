@@ -34,7 +34,7 @@ import type {
   Rasterizer,
 } from '../../src/adapter/image-exporter/image-exporter'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { blankTaskVisual, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -267,29 +267,16 @@ const THERE_TASK_GROUP = '22222222-2222-4222-8222-222222222222'
 // Why: no actual at all (PS-1), as FR-055 fits the drawn extent and an actual nobody asked
 // for moves the zoom every case here stands on.
 /** @purity pure */
-function task(uid: number, start: string, finish: string, name: string): Task {
+function task(uid: number, start: string, finish: string, name: string, taskGroupId: string): Task {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid,
     name,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }
 
@@ -297,13 +284,8 @@ function task(uid: number, start: string, finish: string, name: string): Task {
 function taskGroup(id: string, label: string): Record<string, unknown> {
   return {
     id,
-    parentId: null,
     name: label,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
   }
 }
 
@@ -319,29 +301,21 @@ function documentWith(
   const template = structuredClone(TEMPLATE) as any
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        title,
-        uidHighWaterMark: 100,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: uids.map((uid) => task(uid, '2026-04-01T00:00:00', '2026-04-10T00:00:00', `Task ${uid}`)),
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project: { ...structuredClone(template.scheduleData.project), title },
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: uids.map((uid) =>
+        task(uid, '2026-04-01T00:00:00', '2026-04-10T00:00:00', `Task ${uid}`, rowId),
+      ),
       taskGroups: [taskGroup(rowId, taskGroupLabel)],
-      taskGroupMembers: uids.map((uid) => ({ taskUid: uid, taskGroupId: rowId })),
-      taskVisuals: uids.map(blankTaskVisual),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: structuredClone(template.documentSettings),
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
+  if (title === null) delete draft.scheduleData.project.title
   return draft as unknown as Document
 }
 
@@ -357,16 +331,16 @@ const overlapping = (): Document =>
   documentWith('There', THERE_TASK_GROUP, 'There', [HERE_AND_THERE, 12])
 
 const uidsOf = (document: Document): number[] =>
-  (document as any).schedule.tasks.map((one: Task) => one.uid).sort((a: number, b: number) => a - b)
+  ((document as any).scheduleData.tasks ?? []).map((one: Task) => one.uid).sort((a: number, b: number) => a - b)
 
 const titleOf = (document: Document): string | null =>
-  (document as any).schedule.project.title as string | null
+  ((document as any).scheduleData.project.title ?? null) as string | null
 
 const baselineCountOf = (document: Document): number =>
-  ((document as any).schedule.baselineTasks as unknown[]).length
+  (((document as any).scheduleData.baselineTasks ?? []) as unknown[]).length
 
 const baselineUidsOf = (document: Document): number[] =>
-  ((document as any).schedule.baselineTasks as { uid: number }[])
+  (((document as any).scheduleData.baselineTasks ?? []) as { uid: number }[])
     .map((one) => one.uid)
     .sort((a, b) => a - b)
 
@@ -608,7 +582,7 @@ describe('the documents these cases drive', () => {
     // and either would put a second question in the way of the one these cases are about.
     expect(uidsOf(here()).filter((uid) => uidsOf(there()).includes(uid))).toEqual([])
     const profile = (document: Document): Record<string, unknown> => {
-      const project = { ...((document as any).schedule.project as Record<string, unknown>) }
+      const project = { ...((document as any).scheduleData.project as Record<string, unknown>) }
       delete project['title']
       delete project['uidHighWaterMark']
       return project
@@ -961,7 +935,7 @@ function answerKeyFor(answer: string): KeyInput {
 const SK_7 = keyOf('SK-7')
 
 const statusDateOf = (document: Document): string | null =>
-  ((document as any).schedule.project as { statusDate: string | null }).statusDate
+  ((document as any).scheduleData.project as { statusDate: string | null }).statusDate
 
 /** @purity non-pure */
 async function standAtTheQuestion(): Promise<{
@@ -1185,8 +1159,11 @@ describe('CS-4 -- what the screen does while the person is being waited on', () 
     expect(uidsOf(loop.document())).toEqual([1, 2])
     expect(baselineUidsOf(loop.document())).toEqual([HERE_AND_THERE])
     // Why: FR-015 (MUST) sets S-69 of table T-202 true when an overlay is read -- so the landing turns
-    // isBaselineVisible on and keeps every other value written in the wait.
-    expect((loop.document() as any).documentSettings).toEqual({ ...written, isBaselineVisible: true })
+    // scheduleCanvasElements.isBaselineOutlineVisible on and keeps every other value written in the wait.
+    expect((loop.document() as any).documentSettings).toEqual({
+      ...written,
+      scheduleCanvasElements: { ...written.scheduleCanvasElements, isBaselineOutlineVisible: true },
+    })
   })
 })
 
@@ -2032,7 +2009,7 @@ describe('table T-024 / FR-096 -- the three picture forms are written', () => {
     expect(text, 'BT-1 reads the document out of this container').toContain(
       '<script type="application/json" id="embedded-document">',
     )
-    expect(text, 'FR-024: the document inside it is GRS JSON').toContain('"schemaVersion"')
+    expect(text, 'FR-024: the document inside it is GRS JSON').toContain('"schemaVersionUtc"')
     expect(written[0]?.extension).toBe('.html')
   })
 

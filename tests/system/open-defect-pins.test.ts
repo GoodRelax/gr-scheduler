@@ -73,8 +73,8 @@ const S_247 = settingOf('T-206', 'S-247', DEFAULT_COLUMN)
 const MARK_WIDTH_PX = Math.min(S_22 * DEFAULT_DISPLAY_RATIO * S_247, S_180)
 // Spec: S-180, DS-1, DS-8
 const MARK_HEIGHT_PX = S_4 * DEFAULT_DISPLAY_RATIO * S_76 * S_5
-// Spec: S-1, DS-4
-const DAY_WIDTH_PX = settingOf('T-201', 'S-1', DEFAULT_VALUE_COLUMN) * DEFAULT_DISPLAY_RATIO * S_75
+// Spec: S-75, DS-4
+const DAY_WIDTH_PX = DEFAULT_DISPLAY_RATIO * S_75
 
 let browser: Browser | null = null
 

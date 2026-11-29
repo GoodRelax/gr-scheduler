@@ -45,11 +45,11 @@ const CONFIRMATION = '[data-role="Confirmation"]'
 const EMBEDDED = /(<script[^>]*id="embedded-document"[^>]*>)([\s\S]*?)(<\/script>)/
 
 const SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
-  readonly properties: { readonly documentSettings: { readonly properties: { readonly zoomX: { readonly maximum: number } } } }
+  readonly properties: { readonly documentSettings: { readonly properties: { readonly dayWidthPx: { readonly maximum: number } } } }
 }
 
-// Why: above the schema maximum of documentSettings.zoomX (S-55, raised by CR-710), so the reader brings it back in range (RS-51).
-const OUT_OF_RANGE_ZOOM = SCHEMA.properties.documentSettings.properties.zoomX.maximum * 2
+// Why: above the schema maximum of documentSettings.dayWidthPx (S-75), so the reader brings it back in range (RS-51).
+const OUT_OF_RANGE_ZOOM = SCHEMA.properties.documentSettings.properties.dayWidthPx.maximum * 2
 
 /** @purity pure */
 function reasonWords(specTableRowId: string): readonly string[] {
@@ -90,7 +90,7 @@ async function waitForWords(page: Page, selector: string, words: readonly string
 /** @purity pure */
 function clampedDocument(): string {
   const built = JSON.parse(taskGroupsDocument({ rows: 2 })) as { documentSettings: Record<string, unknown> }
-  built.documentSettings['zoomX'] = OUT_OF_RANGE_ZOOM
+  built.documentSettings['dayWidthPx'] = OUT_OF_RANGE_ZOOM
   return JSON.stringify(built)
 }
 
@@ -122,11 +122,11 @@ async function writeOutHtml(page: Page): Promise<string> {
 /** @purity non-pure */
 async function editOneTask(page: Page): Promise<void> {
   await enableAgentApi(page)
-  const uid = (await readDocument(page)).schedule.tasks[0]?.['uid'] as number | undefined
+  const uid = (await readDocument(page)).scheduleData.tasks[0]?.['uid'] as number | undefined
   expect(uid, 'premise: the opened document has a task to rename').toBeDefined()
   const accepted = await page.evaluate((taskUid: number) => {
     const api = (window as any).grSchedulerAgentApi
-    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTaskName', taskUid: taskUid, name: 'Changed here' }] }).ok
+    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: taskUid, set: { name: 'Changed here' } }] }).isAccepted
   }, uid!)
   expect(accepted, 'premise: the rename was accepted').toBe(true)
   await settle(page)
@@ -178,7 +178,7 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
     const found = EMBEDDED.exec(written)
     expect(found, 'premise: the written .html embeds its document').not.toBeNull()
     const embedded = JSON.parse(found![2]!) as { documentSettings: Record<string, unknown> }
-    embedded.documentSettings['zoomX'] = OUT_OF_RANGE_ZOOM
+    embedded.documentSettings['dayWidthPx'] = OUT_OF_RANGE_ZOOM
     const handed = written.replace(EMBEDDED, `$1${JSON.stringify(embedded).replace(/</g, '\\u003c')}$3`)
     const path = test.info().outputPath('cr-712-handed.html')
     writeFileSync(path, handed)
@@ -201,7 +201,7 @@ test.describe(`MG-10 (MUST): ${MG_10_ALWAYS_ON_U_61}`, () => {
     await openByDrop(page, 'cr-712-current.json', taskGroupsDocument({ rows: 3 }))
     const renamed = await page.evaluate(() => {
       const api = (window as any).grSchedulerAgentApi
-      return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTaskName', taskUid: 2, name: 'Changed here' }] }).ok
+      return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: 2, set: { name: 'Changed here' } }] }).isAccepted
     })
     expect(renamed, 'premise: task 2 differs from the incoming file').toBe(true)
     // Why: a dropped GRS JSON opens as a replace (OP-19), so the merge opens through IC-1.
@@ -237,7 +237,8 @@ test.describe(`FR-095 (MUST): ${FR_095_ASK_ONLY_WITH_EDITS}`, () => {
     await enableAgentApi(page)
     await press(page, 'IC-98')
     await expect(page.locator(CONFIRMATION), 'no question stands').toHaveCount(0)
-    expect((await readDocument(page)).schedule.tasks, 'the empty document of table T-342').toEqual([])
+    // Why: beta writes no empty array (JDG-3616), so the empty document holds no tasks key.
+    expect((await readDocument(page)).scheduleData.tasks ?? [], 'the empty document of table T-342').toEqual([])
   })
 
   test('with an unsaved edit, IC-98 asks QN-5 first', async ({ page }) => {

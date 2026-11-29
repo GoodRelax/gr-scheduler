@@ -457,11 +457,15 @@ function stage(heightsByRole: Record<string, number> = {}): Stage {
 
 // Why: no case reads a color back; readTheme is a required member of ScreenSurfaceWiring,
 // so the cases need a theme to build the surface at all, not a particular one.
-const S_73 = specTable('T-216').rows.find((row) => row.id === 'S-73')
-if (S_73 === undefined) throw new Error('table T-216 no longer has row S-73')
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
 const THEME: ScreenTheme = {
   preference: emptyScreenSession.screen.themePreference,
-  hue: Number(bare(S_73.by['既定'] ?? '')),
+  hue: S_73_HUE,
 }
 
 function wiringOf(built: Stage): ScreenSurfaceWiring {
@@ -860,7 +864,7 @@ const EDITABLE_FIELDS: readonly PropertyField[] = [
     isEditable: true,
     controls: [
       controlOf({
-        key: { holder: 'taskVisual', uid: 1, column: 'milestoneGlyph' },
+        key: { holder: 'taskVisual', uid: 1, column: 'grs.style.milestoneShape' },
         kind: 'choice',
         text: 'GlyphChoiceOne',
         choices: ['GlyphChoiceOne', 'GlyphChoiceTwo'],
@@ -874,7 +878,7 @@ const EDITABLE_FIELDS: readonly PropertyField[] = [
     isEditable: true,
     controls: [
       controlOf({
-        key: { holder: 'taskVisual', uid: 1, column: 'strokeColor' },
+        key: { holder: 'taskVisual', uid: 1, column: 'grs.style.stroke.color' },
         kind: 'color',
         text: 'ColorTextHere',
       }),

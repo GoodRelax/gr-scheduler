@@ -17,7 +17,7 @@ const day = (text: string) => {
   return found
 }
 
-const WORKED_CALENDAR = workingCalendarOf(WORKED().schedule)
+const WORKED_CALENDAR = workingCalendarOf(WORKED().scheduleData)
 const shiftOf = (current: string, next: string) => workingDayShiftOf(WORKED_CALENDAR, day(current), day(next))
 const planOf = (start: string | null, milestone = false): Task => ({ start, milestone }) as unknown as Task
 
@@ -69,9 +69,9 @@ describe('WH-1 -- the current start is the earliest readable Task.start', () => 
       tasks: [{ uid: 1, start: '2028-04-04T08:00:00', finish: '2028-04-07T17:00:00', actualStart: '2028-03-01T08:00:00' }],
       startDate: '2028-03-02T08:00:00',
       baselines: [{ uid: 1, start: '2028-03-03T08:00:00', finish: '2028-03-07T17:00:00' }],
-      highlights: [{ id: 'early', start: '2028-03-06T00:00:00', end: '2028-03-06T23:59:00' }],
+      highlights: [{ id: '75700000-0000-4000-8000-0000000000e1', start: '2028-03-06T00:00:00', end: '2028-03-06T23:59:00' }],
     })
-    expect(earliestPlanStartDayOf(document.schedule.tasks)).toEqual(day('2028-04-04'))
+    expect(earliestPlanStartDayOf(document.scheduleData.tasks ?? [])).toEqual(day('2028-04-04'))
   })
 })
 
@@ -169,7 +169,7 @@ describe('FR-054 / WH-3 -- the one calendar of the document; a recurring excepti
       tasks: [{ uid: 1, start: '2028-04-04T08:00:00', finish: '2028-04-07T17:00:00' }],
       exceptions: [{ ...HOLIDAY_2029_03_20, recurrenceKind: 2 }],
     })
-    const shift = workingDayShiftOf(workingCalendarOf(recurring.schedule), day('2028-04-04'), day('2029-03-05'))
+    const shift = workingDayShiftOf(workingCalendarOf(recurring.scheduleData), day('2028-04-04'), day('2029-03-05'))
     // Why: rank 11 is 2029-03-20 itself when the recurring row is passed over, and 2029-03-21 when it were counted.
     expect(shift.moveDay(day('2028-04-19')).day).toEqual(day('2029-03-20'))
   })

@@ -11,7 +11,7 @@ import {
   REQUIREMENTS,
   TASK_GROUP_HIDE,
   TASK_GROUP_OPEN_ONE_LEVEL,
-  SHALLOW_ZOOM,
+  SHALLOW_VERTICAL_ZOOM,
   documentOf,
   drawnRowIds,
   isTaskGroupEntranceArmed,
@@ -19,7 +19,8 @@ import {
   openStage,
   readTree,
   settle,
-  stateOf,
+  showModeOf,
+  taskGroupIdOf,
   type Stage,
 } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -263,8 +264,8 @@ async function openTheSample(): Promise<Stage> {
 async function openTheShallowTree(): Promise<Stage> {
   if (browser === null) throw new Error('the reference browser was not opened')
   const stage = await openStage(browser)
-  await openDocument(stage.page, 'arranged.json', documentOf({ zoomY: SHALLOW_ZOOM }))
-  expect((await readTree(stage.page)).zoomY, 'premise: the file zoom is kept').toBe(SHALLOW_ZOOM)
+  await openDocument(stage.page, 'arranged.json', documentOf({ verticalZoom: SHALLOW_VERTICAL_ZOOM }))
+  expect((await readTree(stage.page)).verticalZoom, 'premise: the file zoom is kept').toEqual(SHALLOW_VERTICAL_ZOOM)
   return stage
 }
 
@@ -291,7 +292,7 @@ test.describe('CR-653 (a) -- the description of a task group control covers the 
       const row = 'T1'
       expect(await drawnRowIds(page), 'premise: the children of T1 are not drawn yet').not.toContain('T1a')
       expect(await isTaskGroupEntranceArmed(page, row, TASK_GROUP_OPEN_ONE_LEVEL), `premise: ${TASK_GROUP_OPEN_ONE_LEVEL} has a level to open`).toBe(true)
-      const scope = `[data-group-id="${row}"]`
+      const scope = `[data-group-id="${taskGroupIdOf(row)}"]`
       const hide = await rectIn(page, scope, TASK_GROUP_HIDE)
       const below = await rectIn(page, scope, TASK_GROUP_OPEN_ONE_LEVEL)
 
@@ -310,7 +311,7 @@ test.describe('CR-653 (a) -- the description of a task group control covers the 
       // Step: straight down from the hinted control onto the covered one, and press at once
       await pressHere(page, at)
       expect(await drawnRowIds(page), `${UZ_2_PASSES_THE_PRESS} -- ${TASK_GROUP_OPEN_ONE_LEVEL} did not open a level`).toContain('T1a')
-      expect(stateOf(await readTree(page), row), `${UZ_2_PASSES_THE_PRESS} -- the press went to ${TASK_GROUP_HIDE}`).not.toBe('hidden')
+      expect(showModeOf(await readTree(page), row), `${UZ_2_PASSES_THE_PRESS} -- the press went to ${TASK_GROUP_HIDE}`).not.toBe('hidden')
     } finally {
       await stage.close()
     }

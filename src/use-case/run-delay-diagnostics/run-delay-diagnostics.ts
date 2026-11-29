@@ -15,5 +15,5 @@ import {
 // Spec: UC-015, FR-130
 /** @purity pure */
 export function delayDiagnosisOf(document: Document): DelayDiagnosticsReport {
-  return diagnoseDelay(document, workingCalendarOf(document.schedule))
+  return diagnoseDelay(document, workingCalendarOf(document.scheduleData))
 }

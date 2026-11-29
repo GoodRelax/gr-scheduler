@@ -3,7 +3,7 @@
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
+import { pinnedTaskGroupIdsOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import type { ScreenRect, ScreenRegions } from '../screen-regions/screen-regions'
 import type { TaskGroupPlacement, ScheduleLayout, TaskPlacement } from './schedule-layout'
 
@@ -24,7 +24,7 @@ export function pinnedBandOf(
   const placedById = new Map(taskGroupPlacements.map((taskGroup) => [taskGroup.taskGroupId, taskGroup] as const))
   const banded: TaskGroupPlacement[] = []
   const seen = new Set<string>()
-  for (const taskGroupId of settings.pinnedTaskGroupIds) {
+  for (const taskGroupId of pinnedTaskGroupIdsOf(settings)) {
     if (seen.has(taskGroupId)) continue
     const taskGroup = placedById.get(taskGroupId)
     if (taskGroup === undefined) continue

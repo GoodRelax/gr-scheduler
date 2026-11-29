@@ -5,6 +5,8 @@
 
 import {
   SETTINGS_CONSTANTS,
+  isCanvasElementVisible,
+  isTimeOfDayVisibleOf,
   type DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import {
@@ -21,8 +23,10 @@ import {
   viewWallOfDataWall,
   zoneClockOf,
   type CalendarDay,
+  type Color,
   type Exception,
-  type Schedule,
+  type ScheduleData,
+  type TaskGroup,
   type WeekDay,
   type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
@@ -37,6 +41,7 @@ import {
   type ScheduleLayout,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
+  rulerFontSizePxOf,
   rulerZoneRowHeightOf,
   rulerZoneRowsOf,
   type ScreenRect,
@@ -44,6 +49,7 @@ import {
 import {
   GROUP_GRID_LINE_WIDTH_PX,
   NOT_STORED_RULER_WEEKDAY_SIZES,
+  dataRegionOf,
   escaped,
   figureKey,
   rounded,
@@ -52,7 +58,7 @@ import {
 } from './svg-renderer'
 
 export interface GridInput {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DrawnSettings
   readonly layout: ScheduleLayout
   readonly area: ScreenRect
@@ -61,10 +67,7 @@ export interface GridInput {
   readonly monochrome: boolean
   readonly themed: (specTableRowId: string) => string
   readonly chosen: ChosenColor
-  readonly colorOfGroup: ReadonlyMap<
-    Schedule['taskGroups'][number]['id'],
-    Schedule['taskGroups'][number]['color']
-  >
+  readonly colorOfGroup: ReadonlyMap<TaskGroup['id'], Color | undefined>
 }
 
 export interface GridParts {
@@ -102,7 +105,7 @@ const WIDEST_HOUR_LABEL_STRIDE = 3
 // Why: a two-digit hour label and its gap, the width S-83's note derives its threshold from.
 /** @purity pure */
 function hourStrideOf(pxPerDay: number, settings: DrawnSettings): number {
-  const room = labelWidth('00', settings.rulerFontSizePx, settings) + settings.rulerLabelGap
+  const room = labelWidth('00', rulerFontSizePxOf(settings), settings) + settings.rulerLabelGap
   const pxPerHour = pxPerDay / HOURS_PER_DAY
   return HOUR_LABEL_STRIDES.find((stride) => stride * pxPerHour >= room) ?? WIDEST_HOUR_LABEL_STRIDE
 }
@@ -110,7 +113,7 @@ function hourStrideOf(pxPerDay: number, settings: DrawnSettings): number {
 // Spec: FR-017, TM-5, S-578, IMPS-713
 /** @purity pure */
 function isHalfHourGridShown(pxPerDay: number, settings: DrawnSettings): boolean {
-  return settings.isTimeOfDayVisible && thresholdPxPerDayOf(pxPerDay, settings) >= SETTINGS_CONSTANTS.halfHourGridPxPerDay
+  return isTimeOfDayVisibleOf(settings) && thresholdPxPerDayOf(pxPerDay, settings) >= SETTINGS_CONSTANTS.halfHourGridPxPerDay
 }
 
 const MS_PER_DAY = 86400000
@@ -165,7 +168,7 @@ function rulerAxisOf(layout: ScheduleLayout, region: string, dataRegion: string,
 // Spec: IMPS-734
 /** @purity pure */
 function viewAxisOf(layout: ScheduleLayout, settings: DrawnSettings, dataRegion: string): RulerAxis {
-  return rulerAxisOf(layout, viewRegionOf(dataRegion, settings.viewTimeZone), dataRegion, settings.isTimeOfDayVisible)
+  return rulerAxisOf(layout, viewRegionOf(dataRegion, settings.viewTimeZone), dataRegion, isTimeOfDayVisibleOf(settings))
 }
 
 /** @purity pure */
@@ -262,7 +265,7 @@ function hourRowSvg(
 /** @purity pure */
 function rowLabelSvg(x: number, row: RulerRowBox, settings: DrawnSettings, ink: string, key: string, label: string): string {
   return (
-    `<text x="${rounded(x)}" y="${rounded(row.baseline)}" font-size="${rounded(settings.rulerFontSizePx)}"` +
+    `<text x="${rounded(x)}" y="${rounded(row.baseline)}" font-size="${rounded(rulerFontSizePxOf(settings))}"` +
     `${typefaceAttribute()} fill="${ink}" xml:space="preserve"${figureKey(key)}>${escaped(label)}</text>`
   )
 }
@@ -274,7 +277,7 @@ const WIDEST_ZONE_DATE = '12/31'
 // Why: off the hour tier a zone's row prints the zone's own midnight as m/d, as often as the label fits.
 /** @purity pure */
 function zoneDateRowSvg(axis: RulerAxis, layout: ScheduleLayout, settings: DrawnSettings, row: RulerRowBox, look: RulerInk, keyHead: string): readonly string[] {
-  const room = labelWidth(WIDEST_ZONE_DATE, settings.rulerFontSizePx, settings) + settings.rulerLabelGap
+  const room = labelWidth(WIDEST_ZONE_DATE, rulerFontSizePxOf(settings), settings) + settings.rulerLabelGap
   const stride = Math.max(1, Math.ceil(room / Math.max(0.001, layout.pxPerDay)))
   const out: string[] = []
   for (let serial = Math.floor(serialOf(dayAtX(axis, row.left)) / stride) * stride; ; serial += stride) {
@@ -302,7 +305,7 @@ export interface RulerClockRow {
 
 /** @purity pure */
 function rulerBaselineOf(top: number, settings: DrawnSettings): number {
-  return top + settings.rulerLabelPad + settings.rulerFontSizePx - settings.rulerLabelBottomPad
+  return top + settings.rulerLabelPad + rulerFontSizePxOf(settings) - settings.rulerLabelBottomPad
 }
 
 // Spec: IMPS-714, IMPS-735
@@ -390,8 +393,8 @@ function rulerLabelSvg(
   const label = rulerLabelOf(row, day, weekdayWords)
   const fontSize =
     row === 'weekday'
-      ? settings.rulerFontSizePx * NOT_STORED_RULER_WEEKDAY_SIZES['S-219']
-      : settings.rulerFontSizePx
+      ? rulerFontSizePxOf(settings) * NOT_STORED_RULER_WEEKDAY_SIZES['S-219']
+      : rulerFontSizePxOf(settings)
   const left = rulerLabelLeftOf(tickX, nextTickX, label, fontSize, bandLeft, settings)
   if (left === null) return null
   return (
@@ -480,13 +483,13 @@ export function bandWidthOf(input: Pick<GridInput, 'area' | 'settings'>): number
   return input.area.width + input.settings.canvasPadding
 }
 
-const EVERY_WEEKDAY_WORKS: readonly WeekDay[] = [1, 2, 3, 4, 5, 6, 7].map((dayType, ordinal) =>
-  weekDayOf(ordinal, dayType, true))
+const EVERY_WEEKDAY_DAY_TYPES: readonly WeekDay['dayType'][] = [1, 2, 3, 4, 5, 6, 7]
+const EVERY_WEEKDAY_WORKS: readonly WeekDay[] = EVERY_WEEKDAY_DAY_TYPES.map((dayType) => weekDayOf(dayType, true))
 
 // Spec: OD-1, OD-2
 // Why: weekdays that all work leave only the days an Exception made non-working.
 /** @purity pure */
-function shadedCalendarOf(schedule: Schedule, tier: ScheduleLayout['tier']): WorkingCalendar | null {
+function shadedCalendarOf(schedule: ScheduleData, tier: ScheduleLayout['tier']): WorkingCalendar | null {
   if (tier === 'year') return null
   const within = workingCalendarOf(schedule)
   const exceptions = within.exceptions.filter(isNonRecurringException)
@@ -659,14 +662,14 @@ function hourGridParts(input: GridInput, axis: RulerAxis): readonly string[] {
 /** @purity pure */
 function dateGridParts(input: GridInput): readonly string[] {
   const { schedule, settings, layout, area, themed } = input
-  if (!settings.isDateGridLinesVisible || layout.originDay === null) return []
-  const axis = viewAxisOf(layout, settings, schedule.project.scheduleDataTimeZone)
+  if (!isCanvasElementVisible(settings, 'isDateGridLinesVisible') || layout.originDay === null) return []
+  const axis = viewAxisOf(layout, settings, dataRegionOf(schedule))
   const gridFrom = dayAtX(axis, area.x)
   if (layout.tier === 'dayHour') return hourGridParts(input, axis)
   const finest = ROWS_OF_TIER[layout.tier][ROWS_OF_TIER[layout.tier].length - 1]
   const gridCap = Math.ceil(area.width / Math.max(0.001, layout.pxPerDay)) + 1
   const stride = tickStrideOf(layout, settings)
-  const weekStart = schedule.project.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108']
+  const weekStart = schedule.project?.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108']
   const out: string[] = []
   for (const day of ticksOfRow(
     finest ?? 'year',
@@ -699,14 +702,14 @@ export function gridParts(input: GridInput): GridParts {
     const top = Math.max(taskGroup.y, taskGroup.isPinned === true ? area.y : scrollTop)
     const bottom = Math.min(taskGroup.y + taskGroup.height, areaBottom)
     if (bottom <= top) continue
-    const band = chosen(colorOfGroup.get(taskGroup.taskGroupId) ?? null, 'band') ?? themed(bandTaskGroupOf(taskGroup.depth, position))
+    const band = chosen(colorOfGroup.get(taskGroup.taskGroupId), 'band') ?? themed(bandTaskGroupOf(taskGroup.depth, position))
     const taskGroupKey = `task-group-${taskGroup.taskGroupId}`
     bandParts.push(
       `<rect x="${rounded(area.x)}" y="${rounded(top)}"` +
         ` width="${rounded(bandWidthOf(input))}" height="${rounded(bottom - top)}"` +
         ` fill="${band}"${figureKey(`${taskGroupKey}-band`)}/>`,
     )
-    if (!settings.isGroupGridLinesVisible) continue
+    if (!isCanvasElementVisible(settings, 'isTaskGroupGridLinesVisible')) continue
     ruleParts.push(
       `<line x1="${rounded(area.x)}" y1="${rounded(bottom)}"` +
         ` x2="${rounded(area.x + bandWidthOf(input))}" y2="${rounded(bottom)}"` +

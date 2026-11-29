@@ -129,10 +129,10 @@ describe('on the tree: the units, the printed table and the MCP input all match 
     expect(ran.out).toContain('OK')
   })
 
-  it('the printer of table T-108 exits 0 on --check and counts 93 commands', () => {
+  it('the printer of table T-108 exits 0 on --check and counts 49 commands', () => {
     const ran = check(ROOT, TABLE_PRINTER)
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(ran.out).toContain('93 command(s)')
+    expect(ran.out).toContain('49 command(s)')
   })
 
   it('generate_mcp_tool_descriptions.py --check exits 0', () => {
@@ -142,24 +142,24 @@ describe('on the tree: the units, the printed table and the MCP input all match 
 })
 
 describe('the seams: load_valid, command_schemas and with_command_shapes', () => {
-  it('load_valid() reads the manuscript of the tree as valid, 93 rows', () => {
+  it('load_valid() reads the manuscript of the tree as valid, 49 rows', () => {
     const ran = seam(ROOT, 'doc, columns = printer.load_valid()\nprint(len(doc["rows"]) if doc else columns)')
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(ran.out.trim()).toBe('93')
+    expect(ran.out.trim()).toBe('49')
   })
 
-  it('command_schemas() gives 93 alternatives: every command but CM-76, setDependencyLag twice', () => {
+  it('command_schemas() gives 51 alternatives: every command, editTableWindow three times', () => {
     const ran = seam(
       ROOT,
       [
         'doc, columns = printer.load_valid()',
         'schema = generator.document_schema()',
-        'kinds = [one["properties"]["kind"]["const"] for one in generator.command_schemas(doc, columns, schema)]',
-        'print(json.dumps([len(kinds), kinds.count("setDependencyLag"), "setTaskGroupEditPermission" in kinds]))',
+        'kinds = [one["properties"]["type"]["const"] for one in generator.command_schemas(doc, columns, schema)]',
+        'print(json.dumps([len(kinds), kinds.count("editTableWindow"), "setTaskGroupEditPermission" in kinds]))',
       ].join('\n'),
     )
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(JSON.parse(ran.out.trim())).toEqual([93, 2, false])
+    expect(JSON.parse(ran.out.trim())).toEqual([51, 3, false])
   })
 
   it('with_command_shapes() leaves the input of a member that takes no write request as it was', () => {
@@ -185,10 +185,10 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
     }
   })
 
-  it('renaming the fadeInDays value of CM-16 to days leaves TaskCommand drifted, and no other unit', () => {
+  it('renaming the taskGroupId value of CM-19 to days leaves TaskCommand drifted, and no other unit', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').name = 'days'
+      valueOf(manuscript, 'CM-19', 'taskGroupId').name = 'days'
     })
     const ran = check(copy, GENERATOR)
     expect(ran.status).toBe(1)
@@ -199,7 +199,7 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   it('the same rename leaves the printed table T-108 drifted', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').name = 'days'
+      valueOf(manuscript, 'CM-19', 'taskGroupId').name = 'days'
     })
     const ran = check(copy, TABLE_PRINTER)
     expect(ran.status).toBe(1)
@@ -211,7 +211,7 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   it('the same rename no longer reaches the MCP tool descriptions but leaves grs-commands.schema.json drifted', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').name = 'days'
+      valueOf(manuscript, 'CM-19', 'taskGroupId').name = 'days'
     })
     expect(check(copy, DESCRIPTION_GENERATOR).status).toBe(0)
     const ran = check(copy, GENERATOR)
@@ -219,12 +219,12 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
     expect(ran.out).toContain('grs-commands.schema.json')
   })
 
-  it('renaming the kind of a command leaves the MCP tool descriptions drifted, the kind enum being in them', () => {
+  it('renaming the type of a command leaves the MCP tool descriptions drifted, the type enum being in them', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      const row = manuscript.rows.find((one) => one.id === 'CM-16')
-      if (row === undefined) throw new Error('the manuscript has no CM-16')
-      row.name = 'setTaskFadeInDaysRenamed'
+      const row = manuscript.rows.find((one) => one.id === 'CM-19')
+      if (row === undefined) throw new Error('the manuscript has no CM-19')
+      row.name = 'moveTaskToTaskGroupRenamed'
     })
     const ran = check(copy, DESCRIPTION_GENERATOR)
     expect(ran.status).toBe(1)
@@ -234,12 +234,18 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   it('the generator writes the rename into TaskCommand, and its check is green again', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').name = 'days'
+      valueOf(manuscript, 'CM-19', 'taskGroupId').name = 'days'
     })
     const wrote = python(copy, [join(copy, GENERATOR)])
     expect(wrote, wrote.out).toMatchObject({ status: 0 })
     const unit = readRepoFile(join(copy, TASK_UNIT), 'utf8')
-    expect(unit).toContain("readonly kind: 'setTaskFadeInDays'; readonly taskUid: Task['uid']; readonly days: Task['fadeInDays']")
+    expect(unit).toContain(
+      [
+        "      readonly type: 'moveTaskToTaskGroup'",
+        "      readonly taskUid: NonNullable<Task['uid']>",
+        "      readonly days: NonNullable<NonNullable<Task['grs']>['taskGroupId']>",
+      ].join('\n'),
+    )
     expect(check(copy, GENERATOR).status).toBe(0)
   })
 
@@ -249,7 +255,7 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   ])('a value that points at %s is refused by load_valid, and nothing is printed from it', (_label, row) => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').column = row
+      valueOf(manuscript, 'CM-19', 'taskGroupId').column = row
     })
     const loaded = seam(copy, 'doc, found = printer.load_valid()\nprint(doc is None)\nprint("\\n".join(found or []))')
     expect(loaded, loaded.out).toMatchObject({ status: 0 })
@@ -263,19 +269,19 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   it('a row the manuscript holds from the Agent API drops out of the MCP alternatives', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      const row = manuscript.rows.find((one) => one.id === 'CM-9')
-      if (row === undefined) throw new Error('the manuscript has no CM-9')
+      const row = manuscript.rows.find((one) => one.id === 'CM-7')
+      if (row === undefined) throw new Error('the manuscript has no CM-7')
       row.agent = false
     })
     const ran = seam(
       copy,
       [
         'doc, columns = printer.load_valid()',
-        'kinds = [one["properties"]["kind"]["const"] for one in generator.command_schemas(doc, columns, generator.document_schema())]',
-        'print(json.dumps([len(kinds), "setTaskName" in kinds]))',
+        'kinds = [one["properties"]["type"]["const"] for one in generator.command_schemas(doc, columns, generator.document_schema())]',
+        'print(json.dumps([len(kinds), "deleteTask" in kinds]))',
       ].join('\n'),
     )
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(JSON.parse(ran.out.trim())).toEqual([92, false])
+    expect(JSON.parse(ran.out.trim())).toEqual([50, false])
   })
 })

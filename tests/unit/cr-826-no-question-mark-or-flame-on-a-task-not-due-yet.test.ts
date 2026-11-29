@@ -6,9 +6,12 @@ import type { Document } from '../../src/entity/document-model/document/document
 import type { DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { REQUIREMENTS, taskOf } from './cr-541-stage'
 import {
+  A0,
   F,
   NOT_DUE,
   NOT_DUE_PARENT,
+  R0,
+  R1,
   ROOT_CAUSE,
   S,
   SUSPENDED_CHILD,
@@ -56,7 +59,7 @@ const MILESTONE_DAY: ReadonlyMap<number, string> = new Map([
 const dw3Document = (milestone: number): Document =>
   documentOf([
     {
-      id: 'r0',
+      id: R0,
       parentId: null,
       tasks: [
         taskOf(LONG, { name: 'Long', start: S(5, 3), finish: F(6, 30) }),
@@ -102,14 +105,14 @@ const ABSORBER = 311
 // LATE is late (PM-4) but ABSORBER, starting 06-28, takes the delay, so no push: DG-4.
 const dueDocument = (): Document =>
   documentOf([
-    { id: 'r0', parentId: null, tasks: [taskOf(PARENT, { name: 'Parent', start: S(5, 3), finish: F(6, 30) })] },
-    { id: 'r1', parentId: 'r0', tasks: [taskOf(CHILD, { name: 'Child', start: S(5, 3), finish: F(5, 14) })] },
+    { id: R0, parentId: null, tasks: [taskOf(PARENT, { name: 'Parent', start: S(5, 3), finish: F(6, 30) })] },
+    { id: R1, parentId: R0, tasks: [taskOf(CHILD, { name: 'Child', start: S(5, 3), finish: F(5, 14) })] },
     {
-      id: 'a0',
+      id: A0,
       parentId: null,
       tasks: [
         taskOf(LATE, { name: 'Late', start: S(5, 3), finish: F(5, 7) }),
-        taskOf(ABSORBER, { name: 'Absorber', start: S(6, 28), finish: F(6, 30), dependencies: [after(LATE)] }),
+        taskOf(ABSORBER, { name: 'Absorber', start: S(6, 28), finish: F(6, 30), predecessorLinks: [after(LATE)] }),
       ],
     },
   ])

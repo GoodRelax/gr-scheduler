@@ -155,12 +155,12 @@
    "to": "docs/spec/05-07-design.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 22
+    "specTableRowId": 21
    },
    "prefixes": [
     "IV"
    ],
-   "count": 22
+   "count": 21
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -180,12 +180,12 @@
    "to": "docs/spec/_source/glossary.json",
    "family": "K",
    "fields": {
-    "specTableRowId": 132
+    "specTableRowId": 129
    },
    "prefixes": [
     "K"
    ],
-   "count": 132
+   "count": 129
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -204,12 +204,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 76
+    "specTableRowId": 77
    },
    "prefixes": [
     "RS"
    ],
-   "count": 76
+   "count": 77
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -225,66 +225,16 @@
   },
   {
    "from": "docs/spec/_source/document-commands.json",
-   "to": "docs/spec/01-04-requirements.md",
-   "family": "rows",
-   "fields": {
-    "row": 5
-   },
-   "prefixes": [
-    "PA"
-   ],
-   "count": 5
-  },
-  {
-   "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/_source/erd.json",
    "family": "AT",
    "fields": {
-    "column": 93,
-    "key": 61
+    "column": 42,
+    "key": 35
    },
    "prefixes": [
     "AT"
    ],
-   "count": 154
-  },
-  {
-   "from": "docs/spec/_source/document-commands.json",
-   "to": "docs/spec/_source/settings.json",
-   "family": "S",
-   "fields": {
-    "column": 38,
-    "valuesOf": 11
-   },
-   "prefixes": [
-    "S"
-   ],
-   "count": 49
-  },
-  {
-   "from": "docs/spec/_source/erd.json",
-   "to": "docs/spec/01-04-requirements.md",
-   "family": "rows",
-   "fields": {
-    "valuesFrom": 1
-   },
-   "prefixes": [
-    "T"
-   ],
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/erd.json",
-   "to": "docs/spec/_source/settings.json",
-   "family": "S",
-   "fields": {
-    "defaultFrom": 2,
-    "maxItemsFrom": 2
-   },
-   "prefixes": [
-    "S"
-   ],
-   "count": 4
+   "count": 77
   },
   {
    "from": "docs/spec/_source/fig-mcp-relay.json",
@@ -295,6 +245,26 @@
    },
    "prefixes": [],
    "count": 4
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "to": "docs/spec/_source/erd.json",
+   "family": "column names",
+   "fields": {
+    "column": 1
+   },
+   "prefixes": [],
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "to": "docs/spec/_source/erd.json",
+   "family": "entity names",
+   "fields": {
+    "entity": 1
+   },
+   "prefixes": [],
+   "count": 1
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -312,12 +282,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 82
+    "manner": 83
    },
    "prefixes": [
     "NT"
    ],
-   "count": 82
+   "count": 83
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -362,39 +332,27 @@
    "count": 51
   },
   {
-   "from": "docs/spec/_source/settings.json",
-   "to": "docs/spec/01-04-requirements.md",
-   "family": "rows",
-   "fields": {
-    "valuesFrom": 2
-   },
-   "prefixes": [
-    "T"
-   ],
-   "count": 2
-  },
-  {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 106,
+    "evidence": 104,
     "rows": 90,
-    "xEvidence": 179
+    "xEvidence": 174
    },
    "prefixes": [
     "FR"
    ],
-   "count": 375
+   "count": 368
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 257,
+    "evidence": 244,
     "rows": 195,
-    "xEvidence": 361
+    "xEvidence": 327
    },
    "prefixes": [
     "AG",
@@ -444,7 +402,7 @@
     "WM",
     "ZE"
    ],
-   "count": 813
+   "count": 766
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -485,13 +443,13 @@
    "to": "docs/spec/_source/document-commands.json",
    "family": "CM",
    "fields": {
-    "rows": 2,
+    "rows": 3,
     "xEvidence": 5
    },
    "prefixes": [
     "CM"
    ],
-   "count": 7
+   "count": 8
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -499,13 +457,13 @@
    "family": "AT",
    "fields": {
     "column": 1,
-    "evidence": 3,
+    "evidence": 5,
     "rows": 6
    },
    "prefixes": [
     "AT"
    ],
-   "count": 10
+   "count": 12
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -513,8 +471,8 @@
    "family": "IC",
    "fields": {
     "evidence": 23,
-    "rows": 80,
-    "xEvidence": 31
+    "rows": 79,
+    "xEvidence": 32
    },
    "prefixes": [
     "IC"
@@ -584,14 +542,14 @@
    "to": "docs/spec/_source/settings.json",
    "family": "S",
    "fields": {
-    "evidence": 59,
+    "evidence": 49,
     "rows": 7,
     "xEvidence": 19
    },
    "prefixes": [
     "S"
    ],
-   "count": 85
+   "count": 75
   }
  ],
  "prose": [
@@ -627,28 +585,18 @@
   },
   {
    "from": "docs/development-rules/manuscript-schemas/erd.schema.json",
-   "to": "docs/spec UIDs",
+   "to": "docs/spec/01-04-requirements.md",
    "count": 2
   },
   {
    "from": "docs/development-rules/manuscript-schemas/erd.schema.json",
-   "to": "docs/spec/01-04-requirements.md",
-   "count": 10
-  },
-  {
-   "from": "docs/development-rules/manuscript-schemas/erd.schema.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 3
+   "count": 2
   },
   {
    "from": "docs/development-rules/manuscript-schemas/erd.schema.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 8
-  },
-  {
-   "from": "docs/development-rules/manuscript-schemas/erd.schema.json",
-   "to": "docs/spec/_source/settings.json",
-   "count": 5
+   "count": 11
   },
   {
    "from": "docs/development-rules/manuscript-schemas/glossary-tables.schema.json",
@@ -777,6 +725,11 @@
   },
   {
    "from": "docs/development-rules/manuscript-schemas/settings.schema.json",
+   "to": "docs/spec/01-04-requirements.md",
+   "count": 1
+  },
+  {
+   "from": "docs/development-rules/manuscript-schemas/settings.schema.json",
    "to": "docs/spec/_source/erd.json",
    "count": 2
   },
@@ -818,17 +771,17 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 223
+   "count": 222
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 13
+   "count": 11
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 8
+   "count": 9
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -838,17 +791,17 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 7
+   "count": 4
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/published-entries.json",
-   "count": 22
+   "count": 20
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 7
+   "count": 4
   },
   {
    "from": "docs/spec/_source/components.json",
@@ -878,7 +831,7 @@
   {
    "from": "docs/spec/_source/components.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 3
+   "count": 1
   },
   {
    "from": "docs/spec/_source/components.json",
@@ -933,12 +886,12 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec UIDs",
-   "count": 107
+   "count": 77
   },
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 46
+   "count": 49
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -948,12 +901,12 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 4
+   "count": 2
   },
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 12
+   "count": 11
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -963,52 +916,37 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 19
+   "count": 13
   },
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/_source/state-machines.json",
-   "count": 3
+   "count": 10
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec UIDs",
-   "count": 98
+   "count": 88
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 75
+   "count": 24
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 19
-  },
-  {
-   "from": "docs/spec/_source/erd.json",
-   "to": "docs/spec/_source/document-commands.json",
-   "count": 5
+   "count": 4
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 2
-  },
-  {
-   "from": "docs/spec/_source/erd.json",
-   "to": "docs/spec/_source/property-items.json",
    "count": 1
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 53
-  },
-  {
-   "from": "docs/spec/_source/erd.json",
-   "to": "docs/spec/_source/state-machines.json",
-   "count": 1
+   "count": 8
   },
   {
    "from": "docs/spec/_source/fig-mcp-relay.json",
@@ -1153,7 +1091,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 65
+   "count": 66
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1178,7 +1116,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 14
+   "count": 15
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1213,37 +1151,37 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 213
+   "count": 217
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 725
+   "count": 741
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 88
+   "count": 86
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 28
+   "count": 33
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 31
+   "count": 33
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 24
+   "count": 64
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 51
+   "count": 52
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1258,7 +1196,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 110
+   "count": 118
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1333,12 +1271,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 481
+   "count": 480
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 920
+   "count": 900
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1363,7 +1301,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 6
+   "count": 8
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1373,17 +1311,17 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/state-machines.json",
-   "count": 2
+   "count": 1
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
-   "count": 15
+   "count": 21
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 86
+   "count": 97
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1398,7 +1336,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 9
+   "count": 10
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1408,12 +1346,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 51
+   "count": 58
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 24
+   "count": 23
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1423,7 +1361,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 21
+   "count": 17
   },
   {
    "from": "docs/spec/_source/verification.json",
@@ -1452,9 +1390,30 @@
    "count": 1
   },
   {
+   "from": "docs/spec/_source/components.json",
+   "field": "description",
+   "token": "AT-19",
+   "status": "retired",
+   "count": 2
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "field": "xSpecTableRowId",
+   "token": "K-2",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "field": "xSpecTableRowId",
+   "token": "K-3",
+   "status": "retired",
+   "count": 1
+  },
+  {
    "from": "docs/spec/_source/property-items.json",
    "field": "columns",
-   "token": "Dependency.successorUid",
+   "token": "PredecessorLink.successorUid",
    "status": "unresolved",
    "count": 1
   },
@@ -1480,6 +1439,34 @@
    "count": 1
   },
   {
+   "from": "docs/spec/_source/published-entries.json",
+   "field": "ja",
+   "token": "AT-160",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/published-entries.json",
+   "field": "ja",
+   "token": "AT-72",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "AT-126",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "AT-147",
+   "status": "retired",
+   "count": 1
+  },
+  {
    "from": "docs/spec/_source/settings.json",
    "field": "ja",
    "token": "S-440",
@@ -1490,6 +1477,69 @@
    "from": "docs/spec/_source/settings.json",
    "field": "ja",
    "token": "S-441",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-560",
+   "status": "retired",
+   "count": 5
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-561",
+   "status": "retired",
+   "count": 2
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-562",
+   "status": "retired",
+   "count": 3
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-563",
+   "status": "retired",
+   "count": 2
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-568",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-569",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-570",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-571",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/settings.json",
+   "field": "ja",
+   "token": "S-572",
    "status": "retired",
    "count": 1
   }
@@ -1628,7 +1678,7 @@
    "TH": 10,
    "TL": 14,
    "TM": 5,
-   "TP": 8,
+   "TP": 9,
    "TV": 13,
    "TX": 12,
    "TY": 9,
@@ -1662,7 +1712,7 @@
    "EG": 8,
    "FT": 5,
    "IF": 8,
-   "IV": 23,
+   "IV": 22,
    "JF": 4,
    "LC": 11,
    "LF": 18,
@@ -1700,21 +1750,21 @@
    "OPQ": 27
   },
   "docs/spec/_source/agent-api-members.json": {
-   "AM": 27,
-   "AV": 19
+   "AM": 28,
+   "AV": 20
   },
   "docs/spec/_source/document-commands.json": {
-   "CM": 93
+   "CM": 49
   },
   "docs/spec/_source/erd.json": {
-   "AT": 160,
+   "AT": 209,
    "DV": 14,
-   "ET": 19,
-   "RL": 34
+   "ET": 40,
+   "RL": 33
   },
   "docs/spec/_source/glossary.json": {
    "IC": 138,
-   "K": 132,
+   "K": 129,
    "N": 15,
    "P": 22,
    "U": 65,
@@ -1723,7 +1773,7 @@
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 14,
-   "RS": 81
+   "RS": 82
   },
   "docs/spec/_source/property-items.json": {
    "PR": 44

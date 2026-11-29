@@ -30,9 +30,9 @@ async function openSmallSample(page: Page): Promise<void> {
 /** @purity non-pure */
 async function openTaskPanel(page: Page): Promise<void> {
   const uid = await page.evaluate(() => {
-    const schedule = (window as any).grSchedulerAgentApi.readDocument().schedule
+    const schedule = (window as any).grSchedulerAgentApi.readDocument().scheduleData
     const leaf = schedule.tasks.find(
-      (one: any) => !one.milestone && !schedule.tasks.some((child: any) => child.parentTaskUid === one.uid) && schedule.assignments.some((seat: any) => seat.taskUid === one.uid),
+      (one: any) => !one.milestone && !schedule.tasks.some((child: any) => child.parentTaskUid === one.uid) && (schedule.assignments ?? []).some((seat: any) => seat.taskUid === one.uid),
     )
     ;(window as any).grSchedulerAgentApi.focusTask(leaf.uid)
     return leaf.uid as number
@@ -45,7 +45,7 @@ async function openTaskPanel(page: Page): Promise<void> {
 
 /** @purity non-pure */
 async function zoomOf(page: Page): Promise<unknown> {
-  return (await readDocument(page)).documentSettings['zoomX']
+  return (await readDocument(page)).documentSettings['dayWidthPx']
 }
 
 // Why: '+' and '_' are typed with Shift on a US keyboard -- the same keystrokes as SK-16 and SK-16b.
@@ -98,7 +98,7 @@ test.describe('IN-5a, IN-6: the reds this sweep found, now fixed', () => {
     await filter.click()
     await page.keyboard.type('Tony', { delay: 400 })
     await expect(filter).toHaveValue('Tony')
-    expect((await readDocument(page)).schedule.tasks.length, 'the open document stays').toBe(45)
+    expect((await readDocument(page)).scheduleData.tasks.length, 'the open document stays').toBe(45)
   })
 
   test('DFC-3102: + and _ typed into an entry go into it and the time axis does not zoom (SK-16, SK-16b)', async ({ page }) => {

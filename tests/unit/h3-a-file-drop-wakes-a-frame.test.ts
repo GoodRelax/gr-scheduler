@@ -73,7 +73,7 @@ const THERE_UID = 11
 
 const here = (): Document => {
   const draft = taskGroupDocument([{ id: HERE_TASK_GROUP, parentId: null }])
-  draft.schedule.project.title = 'Here'
+  draft.scheduleData.project.title = 'Here'
   return draft as unknown as Document
 }
 
@@ -81,11 +81,8 @@ const here = (): Document => {
 // is the only question the drop can raise.
 const there = (): Document => {
   const draft = taskGroupDocument([{ id: THERE_TASK_GROUP, parentId: null }])
-  draft.schedule.project.title = 'There'
-  draft.schedule.tasks[0].uid = THERE_UID
-  draft.schedule.tasks[0].wbsOrder = THERE_UID
-  draft.schedule.taskGroupMembers[0].taskUid = THERE_UID
-  draft.schedule.taskVisuals[0].taskUid = THERE_UID
+  draft.scheduleData.project.title = 'There'
+  draft.scheduleData.tasks[0].uid = THERE_UID
   return draft as unknown as Document
 }
 

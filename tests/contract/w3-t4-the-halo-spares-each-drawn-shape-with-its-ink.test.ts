@@ -20,38 +20,41 @@ const FS = 1
 
 const link = (predecessorUid: number): Record<string, unknown> => ({
   predecessorUid,
-  linkType: FS,
+  type: FS,
   linkLag: 0,
   lagFormat: 7,
-  carry: {},
-  carryElements: [],
 })
+
+const groupIdOf = (index: number): string => `00000000-0000-4000-8000-00000000000${String(index)}`
 
 // Spec: HT-1
 // Why: a plain bar, a linked bar, a started bar with an actual, and a milestone, so every shape family is drawn.
 /** @purity pure */
 function shapesDocument(): Document {
-  const draft = taskGroupDocument([
-    { id: 'g1', parentId: null },
-    { id: 'g2', parentId: null },
-    { id: 'g3', parentId: null },
-    { id: 'g4', parentId: null },
-  ])
-  draft['schedule'].project.statusDate = '2026-04-08T17:00:00'
-  draft['schedule'].tasks[0] = taskOf(1, { start: '2026-04-06T08:00:00', finish: '2026-04-08T17:00:00' })
-  draft['schedule'].tasks[1] = taskOf(2, { start: '2026-04-09T08:00:00', finish: '2026-04-14T17:00:00', dependencies: [link(1)] })
-  draft['schedule'].tasks[2] = taskOf(3, {
+  const draft = taskGroupDocument([1, 2, 3, 4].map((index) => ({ id: groupIdOf(index), parentId: null })))
+  const inGroup = (index: number) => ({ grs: { taskGroupId: groupIdOf(index) } })
+  draft['scheduleData'].project.statusDate = '2026-04-08T17:00:00'
+  draft['scheduleData'].tasks[0] = taskOf(1, { start: '2026-04-06T08:00:00', finish: '2026-04-08T17:00:00', ...inGroup(1) })
+  draft['scheduleData'].tasks[1] = taskOf(2, {
+    start: '2026-04-09T08:00:00',
+    finish: '2026-04-14T17:00:00',
+    predecessorLinks: [link(1)],
+    ...inGroup(2),
+  })
+  draft['scheduleData'].tasks[2] = taskOf(3, {
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     actualStart: '2026-04-06T08:00:00',
     percentComplete: 40,
-    dependencies: [link(1)],
+    predecessorLinks: [link(1)],
+    ...inGroup(3),
   })
-  draft['schedule'].tasks[3] = taskOf(4, {
+  draft['scheduleData'].tasks[3] = taskOf(4, {
     start: '2026-04-15T08:00:00',
     finish: '2026-04-15T08:00:00',
     milestone: true,
-    dependencies: [link(2)],
+    predecessorLinks: [link(2)],
+    ...inGroup(4),
   })
   const read = documentFromJson(JSON.stringify(draft))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)

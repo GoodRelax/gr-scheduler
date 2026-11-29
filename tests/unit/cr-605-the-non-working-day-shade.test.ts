@@ -9,6 +9,7 @@ import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
+  SETTINGS_DERIVED,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import {
@@ -16,7 +17,7 @@ import {
   workingCalendarOf,
   workingDaysBetween,
   type CalendarDay,
-  type Schedule,
+  type ScheduleData as Schedule,
 } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -27,7 +28,7 @@ import {
   type ScheduleLayout,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { bare, unbroken } from '../contract/spec-table'
+import { bare, specTable, unbroken } from '../contract/spec-table'
 import { RATIO, SCREEN, cellOf, rowOf, scheduleOf, taskOf } from './cr-430-cross-section-scene'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -59,7 +60,7 @@ const OD_7_EXPORT = '画像を書き出すとき（`FR-025`）も、`GRS` は、
 // Spec: S-450
 const S_450_NO_HUE = '⛔ テーマ色に追随させない'
 // Spec: AT-82
-const AT_82_NONE = '`9` 繰り返しなし'
+const AT_82_NONE = 'GRS は一度きりの例外だけで稼働日を数える: type 9'
 
 const ruleOf = (id: string): string => rowOf('T-343', id).by['定め'] ?? ''
 
@@ -74,7 +75,21 @@ const GRID_KEY = cellOf('T-202', 'S-67', 'キー')
 const PINNED_KEY = cellOf('T-203', 'S-126', 'キー')
 
 // Spec: T-236, T-216
-const THEME_HUE = Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? ''))
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+
+const OTHER_HUE_NAME = ((): string => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['既定'] ?? '')
+  const other = specTable('T-305').rows.map((one) => bare(one.by['名'] ?? '')).find((one) => one !== '' && one !== name)
+  if (other === undefined) throw new Error('table T-305 names no second hue')
+  return other
+})()
+
+const THEME_HUE = S_73_HUE
 const normalColor = (text: string): string => text.replace(/\s+/g, '').toLowerCase()
 const t236 = (id: string, preference: 'light' | 'dark'): string =>
   normalColor(bare(rowOf('T-236', id).by[preference === 'dark' ? '暗いテーマ' : '明るいテーマ'] ?? '').replace('H', String(THEME_HUE)))
@@ -82,7 +97,9 @@ const t236 = (id: string, preference: 'light' | 'dark'): string =>
 type Tier = 'year' | 'yearMonth' | 'yearMonthWeek' | 'yearMonthDayWeekday'
 
 // Why: FR-017 compares pxPerDay against the threshold scaled by the ruler font over S-8; mid-band samples keep the tier unambiguous.
-const PX_SCALE = ((SETTINGS_DEFAULTS['rulerFontSizePx'] as number) * RATIO) / SETTINGS_CONSTANTS.fontMin
+// Why: the ruler font is no stored setting now; it is derived from the medium step of the font sizes.
+const RULER_FONT_PX = SETTINGS_CONSTANTS.fontSizeStepSizes['M'] * SETTINGS_DERIVED.rulerFontSizePx.times
+const PX_SCALE = (RULER_FONT_PX * RATIO) / SETTINGS_CONSTANTS.fontMin
 const PX_PER_DAY_OF: Readonly<Record<Tier, number>> = {
   year: S_83 * 0.3 * PX_SCALE,
   yearMonth: Math.sqrt(S_83 * S_84) * PX_SCALE,
@@ -98,14 +115,11 @@ const on = (month: number, d: number): string =>
   `2026-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}T00:00:00`
 
 interface ExceptionRow {
-  readonly ordinal: number
   readonly name: string
   readonly fromDate: string
   readonly toDate: string
   readonly dayWorking: boolean
-  readonly recurrenceKind: number | null
-  readonly carry: Readonly<Record<string, string>>
-  readonly carryElements: readonly unknown[]
+  readonly type?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 }
 
 const exceptionOf = (
@@ -113,8 +127,8 @@ const exceptionOf = (
   from: string,
   to: string,
   dayWorking: boolean,
-  recurrenceKind: number | null,
-): ExceptionRow => ({ ordinal, name: `x${ordinal}`, fromDate: from, toDate: to, dayWorking, recurrenceKind, carry: {}, carryElements: [] })
+  recurrenceKind: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | null,
+): ExceptionRow => ({ name: `x${ordinal}`, fromDate: from, toDate: to, dayWorking, ...(recurrenceKind === null ? {} : { type: recurrenceKind }) })
 
 // Why: 2026-03-01 is a Sunday, so 03-10..12 are Tue..Thu, 03-14 a Saturday, 03-21/22 a weekend and 03-23 a Monday.
 const SHUTDOWN = exceptionOf(0, on(3, 10), on(3, 12), false, 9)
@@ -131,24 +145,13 @@ const calendarOf = (exceptions: readonly ExceptionRow[], working: readonly numbe
   uid: 1,
   name: 'weekend off',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
-  weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({
-    ordinal: dayType - 1,
-    dayType,
-    dayWorking: working.includes(dayType),
-    carry: {},
-    carryElements: [],
-  })),
-  exceptions,
+  weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: working.includes(dayType) })),
+  ...(exceptions.length === 0 ? {} : { exceptions }),
 })
 
 interface Wish {
   readonly exceptions?: readonly ExceptionRow[]
   readonly working?: readonly number[]
-  readonly themeHue?: number
 }
 
 // Why: two task groups, so a group grid line exists between them.
@@ -160,21 +163,20 @@ const scheduleWith = (wish: Wish = {}): Schedule => {
     ],
   }) as unknown as Record<string, unknown>
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
-  const project = base['project'] as Record<string, unknown>
+  // Why: task 2 names its group in grs.taskGroupId.
+  const tasks = (base['tasks'] as Record<string, any>[]).map((one) =>
+    one['uid'] === 2 ? { ...one, grs: { ...one['grs'], taskGroupId: 'g2' } } : one,
+  )
   return {
     ...base,
-    project: { ...project, themeHue: wish.themeHue ?? project['themeHue'] },
     calendars: [calendarOf(wish.exceptions ?? EXCEPTIONS, wish.working)],
-    taskGroups: [g1, { ...g1, id: 'g2', label: 'g2', order: 1 }],
-    taskGroupMembers: [
-      { taskUid: 1, taskGroupId: 'g1' },
-      { taskUid: 2, taskGroupId: 'g2' },
-    ],
+    taskGroups: [g1, { ...g1, id: 'g2', name: 'g2', siblingIndex: 1 }],
+    tasks,
   } as unknown as Schedule
 }
 
 interface Frame {
-  readonly schedule: Schedule
+  readonly scheduleData: Schedule
   readonly layout: ScheduleLayout
   readonly taskGroupArea: ScreenRect
   readonly timeRuler: ScreenRect
@@ -182,21 +184,34 @@ interface Frame {
 }
 
 const frameOf = (tier: Tier, schedule: Schedule, over: Readonly<Record<string, unknown>> = {}): Frame => {
-  const settings = {
+  const flat: Record<string, unknown> = {
     ...SETTINGS_DEFAULTS,
-    zoomX: PX_PER_DAY_OF[tier] / (SETTINGS_CONSTANTS.pxPerDayAt1x * RATIO),
-    scrollDate: on(3, 1),
-    stackDirection: 'down',
+    dayWidthPx: PX_PER_DAY_OF[tier],
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: on(3, 1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
     [GRID_KEY]: true,
     ...over,
-  } as unknown as DocumentSettings
+  }
+  const nested: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) nested[key] = value
+    else nested[key.slice(0, dot)] = { ...((nested[key.slice(0, dot)] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  const settings = nested as unknown as DocumentSettings
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = emptySelection()
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
   const rects = regions as unknown as { taskGroupArea: ScreenRect; timeRuler: ScreenRect }
   return {
-    schedule,
+    scheduleData: schedule,
     layout,
     taskGroupArea: rects.taskGroupArea,
     timeRuler: rects.timeRuler,
@@ -385,14 +400,14 @@ describe('OD-1 -- the days the document calendar does not work are shaded', () =
     // Why: no recurring row here, so this case does not depend on how the count reads one (see the next case).
     const frame = tierFrame('yearMonthDayWeekday', { exceptions: EXCEPTIONS.filter((one) => one !== RECURRING_OFF) })
     const svg = frame.svg()
-    sameRuns(runsOf(shadeOf(svg)), expectedRunsOf(frame, svg, offByCounting(frame.schedule)), 'day tier')
+    sameRuns(runsOf(shadeOf(svg)), expectedRunsOf(frame, svg, offByCounting(frame.scheduleData)), 'day tier')
   })
 
   it(`「${OD_1_RECURRING}」 with a recurring row too, the shade and the count still agree day for day`, () => {
     // Trap: red here while the next cases are green means the count, not the shade, reads a recurring row as dates.
     const frame = tierFrame('yearMonthDayWeekday')
     const svg = frame.svg()
-    sameRuns(runsOf(shadeOf(svg)), expectedRunsOf(frame, svg, offByCounting(frame.schedule)), 'day tier, recurring row')
+    sameRuns(runsOf(shadeOf(svg)), expectedRunsOf(frame, svg, offByCounting(frame.scheduleData)), 'day tier, recurring row')
   })
 
   it(`「${OD_1_BOTH}」 a weekend and a non-recurring off exception on weekdays are both shaded`, () => {
@@ -548,8 +563,7 @@ describe('OD-5 -- the color is S-450', () => {
   }
 
   it(`「${S_450_NO_HUE}」 another theme hue leaves the fill as it is`, () => {
-    const other = (THEME_HUE + 150) % 360
-    const shade = shadeOf(tierFrame('yearMonthDayWeekday', { themeHue: other }).svg())
+    const shade = shadeOf(tierFrame('yearMonthDayWeekday', {}, { themeHue: OTHER_HUE_NAME }).svg())
     expect(normalColor(attrOf(shade.attrs, 'fill') ?? '')).toBe(t236('S-450', 'light'))
   })
 })

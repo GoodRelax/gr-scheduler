@@ -29,7 +29,13 @@ type Loose = Record<string, unknown>
 
 const S = (day: number): string => `2026-04-${String(day).padStart(2, '0')}T08:00:00`
 const F = (day: number): string => `2026-04-${String(day).padStart(2, '0')}T17:00:00`
-const after = (uid: number): Loose => ({ predecessorUid: uid, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] })
+const after = (uid: number): Loose => ({ predecessorUid: uid, type: 1, linkLag: 0, lagFormat: 7 })
+
+const R1 = '16200000-0000-4000-8000-000000000001'
+const R2 = '16200000-0000-4000-8000-000000000002'
+const R3 = '16200000-0000-4000-8000-000000000003'
+
+const SOURCE_FORMAT = { grs: 'grs', pj12: 'mspdi12', pj15: 'mspdi15' } as const
 
 const A = 201
 const B = 202
@@ -39,23 +45,18 @@ const C = 203
 // A is planned Mon 6 08:00 to Wed 8 17:00, B the next morning (Thu 9 to Fri 10), C the next working morning (Mon 13 to Tue 14).
 function chain(sourceFormat: 'grs' | 'pj12' | 'pj15', finishOfA: number): Document {
   const raw = taskGroupDocument([
-    { id: 'r1', parentId: null },
-    { id: 'r2', parentId: null },
-    { id: 'r3', parentId: null },
+    { id: R1, parentId: null },
+    { id: R2, parentId: null },
+    { id: R3, parentId: null },
   ])
   // Why: the status date is the day A really finished, so B and C are both still to be started on it.
-  raw['schedule'].project.statusDate = F(finishOfA)
-  raw['schedule'].project.uidHighWaterMark = 1000
-  raw['schedule'].project.sourceFormat = sourceFormat
-  raw['schedule'].tasks = [
-    taskOf(A, { name: 'A', start: S(6), finish: F(8), actualStart: S(6), actualFinish: F(finishOfA), percentComplete: 100 }),
-    taskOf(B, { name: 'B', start: S(9), finish: F(10), dependencies: [after(A)] }),
-    taskOf(C, { name: 'C', start: S(13), finish: F(14), dependencies: [after(B)] }),
-  ]
-  raw['schedule'].taskGroupMembers = [
-    { taskUid: A, taskGroupId: 'r1' },
-    { taskUid: B, taskGroupId: 'r2' },
-    { taskUid: C, taskGroupId: 'r3' },
+  raw['scheduleData'].project.statusDate = F(finishOfA)
+  raw['scheduleData'].highestIssuedUid = 1000
+  raw['scheduleData'].sourceFormat = SOURCE_FORMAT[sourceFormat]
+  raw['scheduleData'].tasks = [
+    taskOf(A, { name: 'A', start: S(6), finish: F(8), actualStart: S(6), actualFinish: F(finishOfA), percentComplete: 100, grs: { taskGroupId: R1 } }),
+    taskOf(B, { name: 'B', start: S(9), finish: F(10), predecessorLinks: [after(A)], grs: { taskGroupId: R2 } }),
+    taskOf(C, { name: 'C', start: S(13), finish: F(14), predecessorLinks: [after(B)], grs: { taskGroupId: R3 } }),
   ]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the fixture does not decode: ${JSON.stringify(decoded.faults).slice(0, 400)}`)
@@ -67,7 +68,7 @@ type Diagnose = (document: Document, calendar: unknown) => unknown
 function diagnose(document: Document): unknown {
   const seam = (scheduleEntry as unknown as { diagnoseDelay?: Diagnose }).diagnoseDelay
   if (typeof seam !== 'function') throw new Error('S-1: the Schedule entry publishes no diagnoseDelay')
-  return seam(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 // Why: CR-710 counts the push-out in working minutes (T-314); one working day of this calendar is S-128 = 480 minutes.

@@ -29,8 +29,9 @@ import type {
   ScreenRect,
   ScreenRegions,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { rulerHeightPxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { specTable, unbroken } from '../contract/spec-table'
+import { bare, specTable, unbroken } from '../contract/spec-table'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixtures reach into decoded shapes the types close */
 
@@ -59,11 +60,11 @@ const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 // Why: read from the manuscript rather than typed, so this value cannot go
 // stale against the specification (rule 03.1).
 const THEME_HUE = ((): number => {
-  const row = specTable('T-216').rows.find((one) => one.id === 'S-73')
-  if (row === undefined) throw new Error('table T-216 has no row S-73')
-  const found = /-?\d+(?:\.\d+)?/.exec((row.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))
-  const value = Number(found?.[0] ?? '')
-  if (!Number.isFinite(value)) throw new Error('table T-216 row S-73 states no number')
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by[DEFAULT_COLUMN] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  const value = Number(bare(angle))
+  if (!Number.isFinite(value)) throw new Error('table T-305 states no number for the S-73 default')
   return value
 })()
 
@@ -114,6 +115,8 @@ const regionsOf = (
   screen: MeasuredScreen = SCREEN,
   settings: DocumentSettings = SETTINGS,
 ): ScreenRegions => {
+  const rulerHeightPx = rulerHeightPxOf(settings as never)
+  const taskGroupPanelWidthPx = settings.taskGroupPanelWidthPx ?? 0
   const header: ScreenRect = { x: 0, y: 0, width: screen.width, height: screen.appHeaderHeight }
   const canvas: ScreenRect = {
     x: 0,
@@ -124,20 +127,20 @@ const regionsOf = (
   const taskGroupAreaWidth =
     canvas.width -
     SETTINGS_CONSTANTS.canvasPadding -
-    settings.taskGroupPanelWidthPx -
+    taskGroupPanelWidthPx -
     PROPERTIES_PANEL_WIDTH -
     screen.scrollbarThickness
   const taskGroupAreaHeight =
-    canvas.height - settings.rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
+    canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
   return {
     appHeader: header,
     scheduleCanvas: canvas,
-    taskGroupPanel: { x: canvas.x, y: canvas.y, width: settings.taskGroupPanelWidthPx, height: canvas.height },
+    taskGroupPanel: { x: canvas.x, y: canvas.y, width: taskGroupPanelWidthPx, height: canvas.height },
     timeRuler: {
-      x: canvas.x + settings.taskGroupPanelWidthPx,
+      x: canvas.x + taskGroupPanelWidthPx,
       y: canvas.y,
       width: taskGroupAreaWidth,
-      height: settings.rulerHeightPx,
+      height: rulerHeightPx,
     },
     propertiesPanel: {
       x: canvas.x + canvas.width - PROPERTIES_PANEL_WIDTH,
@@ -146,8 +149,8 @@ const regionsOf = (
       height: canvas.height,
     },
     taskGroupArea: {
-      x: canvas.x + settings.taskGroupPanelWidthPx,
-      y: canvas.y + settings.rulerHeightPx,
+      x: canvas.x + taskGroupPanelWidthPx,
+      y: canvas.y + rulerHeightPx,
       width: taskGroupAreaWidth,
       height: taskGroupAreaHeight,
     },

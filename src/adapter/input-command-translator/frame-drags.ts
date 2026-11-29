@@ -4,7 +4,7 @@
 // @purity    pure
 
 import {
-  displayRatioOf,
+  displayScaleFractionOf,
   drawnSettingsOf,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
@@ -24,6 +24,8 @@ import {
   type PointerPress,
   type ScrollbarAxis,
   type TranslatedInput,
+  settingsOf,
+  settingOr,
 } from './input-command-translator'
 
 // Spec: FR-053, GR-19, IMPS-1802, IMPS-1810
@@ -100,7 +102,7 @@ export function scrollbarFollow(input: PointerInput, context: InputContext): Tra
   return panTo(context, by.dx, by.dy)
 }
 
-// Spec: FR-052, CM-67, FR-100, T-290, IMPS-1800, IMPS-1245, IMPS-1246, IMPS-1247, IMPS-1248, IMPS-1249, IMPS-1250, IMPS-1785, IMPS-1784
+// Spec: FR-052, CM-111, FR-100, T-290, IMPS-1800, IMPS-1245, IMPS-1246, IMPS-1247, IMPS-1248, IMPS-1249, IMPS-1250, IMPS-1785, IMPS-1784
 /** @purity pure */
 export function commandFromPanelDivider(
   panel: NonNullable<ScreenPart['dividerPanel']>,
@@ -109,10 +111,10 @@ export function commandFromPanelDivider(
   context: InputContext,
 ): TranslatedInput {
   if (panel !== 'taskGroupPanel') return CONSUMED_ELSEWHERE
-  const settings = context.document.documentSettings
+  const settings = settingsOf(context.document)
   const taskGroupPanelWidthPx = taskGroupPanelWidthAfterDrag(settings, release.x - press.at.x)
-  if (taskGroupPanelWidthPx === settings.taskGroupPanelWidthPx) return CONSUMED_ELSEWHERE
-  return changed([{ kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx }])
+  if (taskGroupPanelWidthPx === settingOr(settings, 'taskGroupPanelWidthPx')) return CONSUMED_ELSEWHERE
+  return changed([{ type: 'editDocumentSettings', set: { taskGroupPanelWidthPx } }])
 }
 
 // Spec: FR-052, GR-22, S-171, S-248, T-280, IMPS-1793, IMPS-1794, IMPS-1795, IMPS-1800
@@ -131,10 +133,10 @@ export function screenEventFromPanelDivider(
 
 /** @purity pure */
 function taskGroupPanelWidthAfterDrag(settings: DocumentSettings, traveled: number): number {
-  const stored = settings.taskGroupPanelWidthPx
-  const ratio = displayRatioOf(settings)
-  const drawnAtPress = drawnSettingsOf(settings).taskGroupPanelWidthPx
-  const floor = drawnSettingsOf({ ...settings, taskGroupPanelWidthPx: 0 }).taskGroupPanelWidthPx
+  const stored = settingOr(settings, 'taskGroupPanelWidthPx')
+  const ratio = displayScaleFractionOf(settings)
+  const drawnAtPress = settingOr(drawnSettingsOf(settings), 'taskGroupPanelWidthPx')
+  const floor = settingOr(drawnSettingsOf({ ...settings, taskGroupPanelWidthPx: 0 }), 'taskGroupPanelWidthPx')
   const isWiderThanFloor = drawnAtPress + traveled > floor
   if (!isWiderThanFloor) return Math.min(stored, floor / ratio)
   const drawnTravel = drawnAtPress - stored * ratio + traveled

@@ -45,19 +45,7 @@ const RETIRED_SENTENCES = ['引数・戻り値は `src/` の公開エントリ�
 const RETIRED_IDS = (
   JSON.parse(readRepoFile(join(SPEC, '_source', 'document-commands.json'), 'utf8')) as { retired: string[] }
 ).retired
-const SHAPES = [
-  'AnnotationAnchor',
-  'HighlightRange',
-  'PasteLanding',
-  'PlanActualPlacement',
-  'ProjectProfileFields',
-  'ReleasedPlace',
-  'RememberedActual',
-  'TableView',
-  'TableVisibility',
-  'TypedLag',
-  'WorkingDayLag',
-]
+const SHAPES = ['Lag', 'PasteLanding', 'PressedTarget', 'ReleasedPlace', 'RememberedActual']
 
 const every = (values: readonly PrintedValue[]): PrintedValue[] =>
   values.flatMap((value) => [value, ...every(value.fields), ...value.variants.flatMap((variant) => every(variant.fields))])
@@ -67,9 +55,8 @@ const everyValue: PrintedValue[] = commands.flatMap((command) => [
   ...(command.choice?.shapes.flatMap((shape) => every(shape.fields)) ?? []),
 ])
 
-// Why: a T-058 row reads AT-n, then the entity and the column, each in backticks.
 const COLUMN_OF = new Map(
-  [...ERD_DETAIL.matchAll(/^\| (AT-\d+) \| `(\w+)` \| `(\w+)` \|/gm)].map((found) => [found[1] ?? '', `${found[2]}.${found[3]}`]),
+  [...ERD_DETAIL.matchAll(/^\| (AT-\d+) \| `(\w+)` \| `([\w.]+)` \|/gm)].map((found) => [found[1] ?? '', `${found[2]}.${found[3]}`]),
 )
 // Why: a T-202 / T-203 row reads S-n, then the key in backticks.
 const SETTING_OF = new Map([...SETTINGS.matchAll(/^\| (S-\d+) \| `([\w.]+)` \|/gm)].map((found) => [found[1] ?? '', found[2] ?? '']))
@@ -93,24 +80,24 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
     expect(table.headings).toEqual([...T_108_HEADINGS])
   })
 
-  it('it holds 93 rows, one command name each, none of the ten retired numbers the manuscript keeps', () => {
-    expect(RETIRED_IDS).toHaveLength(10)
-    expect(commands).toHaveLength(93)
-    expect(new Set(commands.map((command) => command.id)).size).toBe(93)
-    expect(new Set(commands.map((command) => command.name)).size).toBe(93)
+  it('it holds 49 rows, one command name each, none of the 67 retired numbers the manuscript keeps', () => {
+    expect(RETIRED_IDS).toHaveLength(67)
+    expect(commands).toHaveLength(49)
+    expect(new Set(commands.map((command) => command.id)).size).toBe(49)
+    expect(new Set(commands.map((command) => command.name)).size).toBe(49)
     for (const command of commands) expect(command.id).toMatch(/^CM-\d+$/)
     for (const retired of RETIRED_IDS) expect(commands.map((command) => command.id)).not.toContain(retired)
   })
 
-  it('the numbers in use and the retired numbers together fill CM-1 to the highest number', () => {
+  it('the numbers in use and the retired numbers together fill the CM numbers from 1 to the highest', () => {
     const numbers = [...commands.map((command) => command.id), ...RETIRED_IDS].map((id) => Number(id.slice(3)))
     const highest = Math.max(...numbers)
-    expect(highest).toBe(103)
+    expect(highest).toBe(116)
     expect([...numbers].sort((a, b) => a - b)).toEqual(Array.from({ length: highest }, (_, at) => at + 1))
   })
 
-  it('the 93 commands carry 173 values (a choice of two shapes counts as one value), and name 11 shapes', () => {
-    expect(commands.reduce((sum, command) => sum + carriedCountOf(command), 0)).toBe(173)
+  it('the 49 commands carry 109 values (set and clear of an edit row count as two), and name 5 shapes', () => {
+    expect(commands.reduce((sum, command) => sum + carriedCountOf(command), 0)).toBe(109)
     expect(shapeNamesOf(commands)).toEqual(SHAPES)
   })
 
@@ -121,7 +108,9 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
         continue
       }
       const lines = command.valuesCell.split(/<br\s*\/?>/i)
-      const read = every(command.values).length + (command.choice === null ? 0 : 1 + command.choice.shapes.length)
+      // Why: a choice held by a value of an edit row (CM-112) takes no line of its own -- that value's line names it.
+      const ownLines = command.choice === null || command.choice.heldBy !== null ? 0 : 1 + command.choice.shapes.length
+      const read = every(command.values).length + ownLines
       const choiceFields = command.choice?.shapes.reduce((sum, shape) => sum + every(shape.fields).length, 0) ?? 0
       const variants = every(command.values).reduce((sum, value) => sum + value.variants.length, 0)
       expect(read + choiceFields + variants + command.notes.length, command.id).toBe(lines.length)
@@ -133,7 +122,7 @@ describe('a value that writes a document column points at that column', () => {
   const pointing = everyValue.filter((value) => value.pointer !== null)
 
   it('most carried values point at a column or a key -- the table does not retype them', () => {
-    expect(pointing.length).toBeGreaterThan(120)
+    expect(pointing.length).toBeGreaterThan(70)
   })
 
   it.each(pointing.filter((value) => value.pointer?.startsWith('AT-')).map((value) => [value.name, value.pointer, value.writes]))(
@@ -156,26 +145,33 @@ describe('a value that writes a document column points at that column', () => {
   })
 
   it('a value that is no column says its type word and what it means', () => {
-    const own = everyValue.filter((value) => value.role === 'own' && value.fields.length === 0 && value.variants.length === 0)
+    const lists = everyValue.filter((value) => value.listed.length > 0)
+    for (const value of lists) expect(['set', 'clear'], value.name).toContain(value.name)
+    const own = everyValue.filter(
+      (value) => value.role === 'own' && value.fields.length === 0 && value.variants.length === 0 && value.listed.length === 0,
+    )
     expect(own.length).toBeGreaterThan(10)
     for (const value of own) expect(value.text, value.name).toMatch(/ —— |を書く/)
   })
 })
 
-describe('CM-76 is printed with its values, and the table says it is not implemented', () => {
-  const editPermission = commands.find((command) => command.id === 'CM-76')
+describe('CM-107 is printed with the editPermission column, and the table says it is not implemented', () => {
+  const editPermission = commands.find((command) => command.id === 'CM-107')
 
-  it('CM-76 setTaskGroupEditPermission carries the task group key and the editPermission column (AT-144)', () => {
-    expect(editPermission?.name).toBe('setTaskGroupEditPermission')
+  it('CM-107 editTaskGroup carries the task group key and lists the allowedEditorGroupName column (AT-144)', () => {
+    expect(editPermission?.name).toBe('editTaskGroup')
     expect(editPermission?.values.map((value) => [value.name, value.role, value.pointer])).toEqual([
       ['taskGroupId', 'key', 'AT-51'],
-      ['editPermission', 'column', 'AT-144'],
+      ['set', 'own', null],
+      ['clear', 'own', null],
     ])
+    expect(editPermission?.values.find((value) => value.name === 'set')?.listed).toContain('AT-144')
+    expect(COLUMN_OF.get('AT-144')).toBe('TaskGroup.allowedEditorGroupName')
   })
 
   it('it is the one row the table marks as not implemented and refused', () => {
-    expect(commands.filter(isUnimplemented).map((command) => command.id)).toEqual(['CM-76'])
-    expect(editPermission?.notes).toEqual(['⚠️ まだ実装していない —— 受けても断る'])
+    expect(commands.filter(isUnimplemented).map((command) => command.id)).toEqual(['CM-107'])
+    expect(editPermission?.carriesCell).toContain('⚠️ `allowedEditorGroupName` はまだ実装していない —— 書けば断る')
   })
 })
 

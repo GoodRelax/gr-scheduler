@@ -428,39 +428,39 @@ async function sweep(live: Browser, context: BrowserContext, page: Page): Promis
   )
 
   await pressEntrance(page, AGENT_API_ENTRANCE)
-  const document0 = await page.evaluate(() => {
+  const document0 = await page.evaluate(async () => {
     const api = (window as unknown as { grSchedulerAgentApi?: Record<string, never> })
       .grSchedulerAgentApi as unknown as
       | {
           readDocument(): {
-            schedule: {
+            scheduleData: {
               tasks: {
                 uid: number
-                parentTaskUid: number | null
-                name: string
-                dependencies?: unknown[]
+                parentTaskUid?: number
+                name?: string
+                predecessorLinks?: unknown[]
               }[]
             }
           }
-          importDocument(source: unknown): { ok: boolean; refusal?: { reason?: string } }
+          importDocument(source: unknown): Promise<{ isAccepted: boolean; refusal?: { reason?: string } }>
         }
       | undefined
     if (api === undefined) return null
-    const tasks = api.readDocument().schedule.tasks
+    const tasks = api.readDocument().scheduleData.tasks
     const lengths = tasks.map((t) => String(t.name ?? '').length)
-    const answer = api.importDocument({ text: '{}' })
-    const parents = new Set(tasks.map((t) => t.parentTaskUid).filter((u) => u !== null))
+    const answer = await api.importDocument({ text: '{}' })
+    const parents = new Set(tasks.map((t) => t.parentTaskUid).filter((u) => u !== undefined))
     return {
       // Why: a Task nothing names as its parent moves alone when dragged.
       leafUids: tasks.filter((t) => !parents.has(t.uid)).map((t) => t.uid),
       tasks: tasks.length,
-      dependencies: tasks.reduce((n, t) => n + (t.dependencies?.length ?? 0), 0),
-      withDependencies: tasks.filter((t) => (t.dependencies?.length ?? 0) > 0).length,
+      dependencies: tasks.reduce((n, t) => n + (t.predecessorLinks?.length ?? 0), 0),
+      withDependencies: tasks.filter((t) => (t.predecessorLinks?.length ?? 0) > 0).length,
       longestLabel: lengths.length === 0 ? 0 : Math.max(...lengths),
       meanLabel:
         lengths.length === 0 ? 0 : Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length),
-      importAvailable: answer.ok,
-      importAnswer: String(answer.refusal?.reason ?? (answer.ok ? 'accepted' : 'refused')),
+      importAvailable: answer.isAccepted,
+      importAnswer: String(answer.refusal?.reason ?? (answer.isAccepted ? 'accepted' : 'refused')),
     }
   })
   if (document0 === null) {
@@ -706,24 +706,24 @@ async function sweep(live: Browser, context: BrowserContext, page: Page): Promis
     const want = Math.round((TARGET_TASKS / 8) * multiple)
     const trimmed = await page.evaluate((target: number) => {
       const api = (window as unknown as { grSchedulerAgentApi: {
-        readDocument(): { schedule: { tasks: { uid: number; parentTaskUid: number | null }[] } }
+        readDocument(): { scheduleData: { tasks: { uid: number; parentTaskUid?: number }[] } }
         readStamp(): unknown
-        applyCommands(request: unknown): { ok: boolean; refusal?: unknown }
+        applyCommands(request: unknown): { isAccepted: boolean; refusal?: unknown }
       } }).grSchedulerAgentApi
-      const tasks = api.readDocument().schedule.tasks
+      const tasks = api.readDocument().scheduleData.tasks
       if (tasks.length <= target) return { tasks: tasks.length, accepted: true, note: 'already at or below' }
       // Why: only leaves are deleted, because a parent takes its children with it and overshoots the step.
-      const parents = new Set(tasks.map((t) => t.parentTaskUid).filter((u) => u !== null))
+      const parents = new Set(tasks.map((t) => t.parentTaskUid).filter((u) => u !== undefined))
       const leaves = tasks.filter((t) => !parents.has(t.uid)).map((t) => t.uid)
       const victims = leaves.slice(0, tasks.length - target)
       const answer = api.applyCommands({
         expectedStamp: api.readStamp(),
-        commands: victims.map((uid) => ({ kind: 'deleteTask', taskUid: uid })),
+        commands: victims.map((uid) => ({ type: 'deleteTask', taskUid: uid })),
       })
       return {
-        tasks: api.readDocument().schedule.tasks.length,
-        accepted: answer.ok,
-        note: answer.ok ? '' : JSON.stringify(answer.refusal).slice(0, 160),
+        tasks: api.readDocument().scheduleData.tasks.length,
+        accepted: answer.isAccepted,
+        note: answer.isAccepted ? '' : JSON.stringify(answer.refusal).slice(0, 160),
       }
     }, want)
     await page.waitForTimeout(900)

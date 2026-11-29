@@ -229,7 +229,16 @@ const DISMISS_KEY_NOTICE_SEPARATOR = '+'
 
 const NO_WORDS = ''
 
-const DOWNLOAD_ADDRESS_SLOT = '{downloadUrl}'
+/** @purity pure */
+export function converterAddress(): string {
+  return NOT_STORED_DOWNLOAD_ADDRESS['S-638']
+}
+
+// Spec: FR-073, S-350, S-638
+const ADDRESS_SLOT_ROWS: readonly (readonly [string, keyof typeof NOT_STORED_DOWNLOAD_ADDRESS])[] = [
+  ['{downloadUrl}', 'S-350'],
+  ['{converterUrl}', 'S-638'],
+]
 
 // Why: a word names a setting in braces, e.g. {importMaxBytes}; its value is never copied into the word.
 const SETTING_SLOT = /\{([A-Za-z]+)\}/g
@@ -263,13 +272,11 @@ export function downloadPageAddress(): string {
 // Spec: FR-073, IMPS-1009, IMPS-1010
 /** @purity pure */
 export function linkedWordsOf(word: string): LinkedWords | null {
-  const at = word.indexOf(DOWNLOAD_ADDRESS_SLOT)
-  if (at < 0) return null
-  return {
-    before: word.slice(0, at),
-    address: NOT_STORED_DOWNLOAD_ADDRESS['S-350'],
-    after: word.slice(at + DOWNLOAD_ADDRESS_SLOT.length),
+  for (const [slot, row] of ADDRESS_SLOT_ROWS) {
+    const at = word.indexOf(slot)
+    if (at >= 0) return { before: word.slice(0, at), address: NOT_STORED_DOWNLOAD_ADDRESS[row], after: word.slice(at + slot.length) }
   }
+  return null
 }
 
 // Spec: IMPS-1128
@@ -501,7 +508,9 @@ export function confirmationFromSession(
 // Spec: T-206
 const NOT_STORED_DOWNLOAD_ADDRESS: {
   readonly 'S-350': string
+  readonly 'S-638': string
 } = {
   'S-350': 'https://goodrelax.github.io/gr-scheduler/download/',
+  'S-638': 'https://goodrelax.github.io/gr-scheduler/download/#alpha-files',
 }
 // </generated>

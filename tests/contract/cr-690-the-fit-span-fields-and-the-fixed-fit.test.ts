@@ -14,8 +14,12 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import {
+  SETTINGS_DEFAULTS,
+  type DocumentSettings,
+} from '../../src/entity/document-model/document-settings/document-settings'
 import type { FrameValues } from '../../src/framework/single-html-shell/frame-loop'
-import { contextOf, documentOf, taskOf } from './cr-606-stage'
+import { GROUP_ID, contextOf, documentOf, taskOf } from './cr-606-stage'
 import { bare, specTable, unbroken } from './spec-table'
 import { EXPORT_CHOOSER, exportStage, restoreAnimationFrames, type ExportStage } from './w3-t3-frame-stage'
 
@@ -34,7 +38,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 const FX_1_SAVED =
   '`GRS` は、期間（`_assets/tbl-settings.md` の 表 T-202 の `S-518` / `S-519`）と固定（同書の 表 T-203 の `S-532`）を文書に保存すること'
 const FX_1_EMPTIED =
-  '読んだ文書か 表 T-108 の `CM-88` の期間が片方だけ日付を持つとき、`GRS` は、もう片方に同じ日をコピーすること。作成者が欄で片方を空にして確定したとき、`GRS` は、期間を消すこと'
+  '読んだ文書か 表 T-108 の `CM-111`（`set` の `fitDayRange`）の期間が片方だけ日付を持つとき、`GRS` は、もう片方に同じ日をコピーすること。作成者が欄で片方を空にして確定したとき、`GRS` は、期間を消すこと'
 const FX_1_FIX_NEEDS_DAYS =
   '（`05-07-design.md` の 表 T-220 の前文）。`S-532` が真の間、`GRS` は、期間に日付を持たせること'
 const FX_2_ONLY_TWO =
@@ -46,12 +50,12 @@ const FX_3_CLAMP =
   '⚠️ 求めた横の倍率が 表 T-203 の `S-75` の下限か上限を超えるときは、その端へ寄せ、左端を `S-518` の日の列の左端に置く'
 const FX_3_VERTICAL = '固定している間も、`GRS` は、全体表示の縦を本要求の上の規則（グループ LOD の深さを選んで合わせる）で合わせること'
 const FX_4_CHECK =
-  '`GRS` は、固定する入口を 1 つのチェックボックスとすること。`GRS` は、チェックボックスの名を `FR-038` の辞書が 表 T-104 の `K-142` に持つ語とすること。作成者がチェックボックスを押したとき、`GRS` は、表 T-108 の `CM-90` を 1 回発行すること'
+  '`GRS` は、固定する入口を 1 つのチェックボックスとすること。`GRS` は、チェックボックスの名を `FR-038` の辞書が 表 T-104 の `K-142` に持つ語とすること。作成者がチェックボックスを押したとき、`GRS` は、表 T-108 の `CM-111`（`set` の `fitDayRange`）を 1 回発行すること'
 const FX_4_COPY = '作成者が期間を `null` のまま固定へ入れたとき、`GRS` は、同じ 1 回の命令で、期間に `FX-6` の 2 つの日をコピーすること'
 const FX_5_FIELD =
   '`GRS` は、期間の欄の名を辞書が 表 T-104 の `K-141` に持つ語とすること。`GRS` は、開始日と終了日の 2 つを、宿主の日付の入力（`FR-151` の 表 T-330 の `SV-7` と同じ、カレンダーで選べる入力）で、`-` を挟んで並べること'
 const FX_5_ONE_COMMIT =
-  '`GRS` は、2 つの入力を 1 つの欄として確定すること。作成者が 2 つの入力に日付を持たせて確定したとき、`GRS` は、確定した値で 表 T-108 の `CM-88` を 1 回発行すること（`FX-1`）。作成者が片方か 2 つともを空にして確定したとき、`GRS` は、同表の `CM-89` を 1 回発行すること（`FX-1`）。固定している間に作成者が期間を消したとき、`GRS` は、同じ 1 回の `CM-89` で固定も外すこと'
+  '`GRS` は、2 つの入力を 1 つの欄として確定すること。作成者が 2 つの入力に日付を持たせて確定したとき、`GRS` は、確定した値で 表 T-108 の `CM-111`（`set` の `fitDayRange`）を 1 回発行すること（`FX-1`）。作成者が片方か 2 つともを空にして確定したとき、`GRS` は、同表の `CM-111`（`clear` の `fitDayRange`）を 1 回発行すること（`FX-1`）。固定している間に作成者が期間を消したとき、`GRS` は、同じ 1 回の `CM-111` で固定も外すこと'
 const FX_5_UNFIXED =
   '固定している間だけ、`GRS` は、2 つの入力を書けるものとすること。固定していない間、`GRS` は、2 つの入力に、保存している値を示したまま書けないと示すこと'
 const FX_6_NAMES = '`GRS` は、現在表示中の期間を読むだけの値とすること。`GRS` は、現在表示中の期間の名を辞書の `fitSpanField` の `currentName` の語、値を同節の `currentValue` の語とすること'
@@ -59,7 +63,7 @@ const FX_6_FOLLOW =
   '2 つの日は、`Task Group Lanes` の左端の位置が指す日と、右端の 1 px 手前の位置が指す日（右端に一部でも見えている最後の日）である。表示位置か横の倍率が変わったとき、`GRS` は、次に描く絵で現在表示中の期間を書き換えること'
 const FX_6_NOT_EDITABLE = '表 T-338 の `MH-4` と同じ追随である。`GRS` は、現在表示中の期間を編集できると示さないこと'
 const FX_7_BUTTON =
-  '`GRS` は、`FX-6` の値のすぐ下に、語を辞書の `fitSpanField` の `copyCurrent` の語とするボタンを置くこと。作成者がコピーするボタンを押したとき、`GRS` は、`FX-6` の 2 つの日で 表 T-108 の `CM-88` を 1 回発行すること'
+  '`GRS` は、`FX-6` の値のすぐ下に、語を辞書の `fitSpanField` の `copyCurrent` の語とするボタンを置くこと。作成者がコピーするボタンを押したとき、`GRS` は、`FX-6` の 2 つの日で 表 T-108 の `CM-111`（`set` の `fitDayRange`）を 1 回発行すること'
 const FX_7_ONE_FIELD = '`GRS` は、`FX-6` とコピーするボタンを、あいだに欄の区切りを持たない 1 つの欄とすること'
 const FX_7_STILL = '作成者がコピーするボタンを押したとき、`GRS` は、画面を動かさないこと。作成者がコピーするボタンを押したとき、`GRS` は、固定（`S-532`）を変えないこと'
 const FX_7_FIXED_ONLY = 'どちらを押したかが結果から読めるようにする。固定している間だけ、`GRS` は、コピーするボタンを押せるものとすること'
@@ -122,9 +126,12 @@ const S_332 = Number(bare(specTable('T-206').rows.find((one) => one.id === 'S-33
 
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-const CM_88 = commandNameOf('CM-88')
-const CM_89 = commandNameOf('CM-89')
-const CM_90 = commandNameOf('CM-90')
+const CM_111 = commandNameOf('CM-111')
+const SPAN_SET = '/fitDayRange set'
+const SPAN_CLEARED = '/fitDayRange clear'
+const CM_88 = `${CM_111} ${SPAN_SET}`
+const CM_89 = `${CM_111} ${SPAN_CLEARED}`
+const CM_90 = `${CM_111} ${SPAN_SET}`
 
 const K_141 = 'K-141'
 const K_142 = 'K-142'
@@ -148,10 +155,27 @@ const DOCUMENT = documentOf({
 
 const withFit = (start: string | null, finish: string | null, fixed: boolean, base: Document = DOCUMENT): Document => ({
   ...base,
-  documentSettings: { ...base.documentSettings, fitSpanStart: start, fitSpanFinish: finish, isFitSpanFixed: fixed },
+  documentSettings: {
+    ...base.documentSettings,
+    fitDayRange:
+      fixed && start !== null && finish !== null
+        ? { type: 'fixed', firstDay: start.slice(0, 10), lastDay: finish.slice(0, 10) }
+        : { type: 'automatic' },
+  },
 })
 
-const settingsOf = (stage: ExportStage) => stage.loop.document().documentSettings
+const settingsOf = (stage: ExportStage): DocumentSettings => stage.loop.document().documentSettings ?? {}
+
+const DECODABLE_GROUP_ID = '6a1f0c2e-1b7d-4c3a-9e55-0d2b8f4a7c10'
+const decodable = (document: Document): Document =>
+  JSON.parse(JSON.stringify(document).split(`"${GROUP_ID}"`).join(`"${DECODABLE_GROUP_ID}"`)) as Document
+
+const fitOf = (settings: DocumentSettings) => {
+  const range = settings.fitDayRange
+  return range?.type === 'fixed'
+    ? { start: range.firstDay, finish: range.lastDay, isFixed: true }
+    : { start: undefined, finish: undefined, isFixed: false }
+}
 
 const frameOf = (stage: ExportStage): FrameValues => {
   const frame = stage.loop.current()
@@ -190,7 +214,14 @@ const spanCommit = (start: string, finish: string): FieldCommit =>
     ],
   }) as FieldCommit
 
-const kindsOf = (commands: readonly unknown[]): string[] => commands.map((one) => String((one as { kind?: unknown }).kind))
+const kindsOf = (commands: readonly unknown[]): string[] =>
+  commands.map((one) => {
+    const command = one as { readonly type?: unknown; readonly set?: object; readonly clear?: readonly string[] }
+    if (command.type !== CM_111) return String(command.type)
+    if (command.set !== undefined && 'fitDayRange' in command.set) return `${CM_111} ${SPAN_SET}`
+    if (command.clear?.includes('/fitDayRange') === true) return `${CM_111} ${SPAN_CLEARED}`
+    return String(command.type)
+  })
 
 const MS_PER_DAY = 86_400_000
 
@@ -215,7 +246,17 @@ const readoutOf = (days: readonly [string, string], language: DisplayLanguage = 
 
 const viewPlaceOf = (stage: ExportStage) => {
   const settings = settingsOf(stage)
-  return { zoomX: settings.zoomX, scrollDate: settings.scrollDate, scrollDateFraction: settings.scrollDateFraction }
+  return { dayWidthPx: settings.dayWidthPx, scrollPosition: settings.scrollPosition }
+}
+
+const leftEdgeOf = (settings: DocumentSettings): readonly [string | undefined, number | undefined] => {
+  const place = settings.scrollPosition
+  return place?.type === 'fixed' ? [place.leftEdgeDay, place.leftEdgeDayOffsetPercent] : [undefined, undefined]
+}
+
+const topEdgeTaskGroupIdOf = (settings: DocumentSettings): string | undefined => {
+  const place = settings.scrollPosition
+  return place?.type === 'fixed' ? place.topEdgeTaskGroupId : undefined
 }
 
 const shiftWheelOut = (x: number, y: number) =>
@@ -236,16 +277,16 @@ describe('CR-690 -- the manuscript still says what these cases press', () => {
 describe('FR-055 T-367 FX-1 -- the span and its fix are document values', () => {
   it(`${FX_1_SAVED} -- written to GRS JSON and read back`, () => {
     const saved = withFit('2026-05-01', '2026-05-31', true)
-    const read = documentFromJson(jsonFromDocument(saved))
+    const read = documentFromJson(jsonFromDocument(decodable(saved)))
     if (!read.ok) throw new Error(`premise: the written document reads back: ${JSON.stringify(read.faults)}`)
-    const back = read.document.documentSettings
-    expect([back.fitSpanStart?.slice(0, 10), back.fitSpanFinish?.slice(0, 10), back.isFitSpanFixed]).toEqual(['2026-05-01', '2026-05-31', true])
+    const back = fitOf(read.document.documentSettings ?? {})
+    expect([back.start?.slice(0, 10), back.finish?.slice(0, 10), back.isFixed]).toEqual(['2026-05-01', '2026-05-31', true])
   })
 
   it(`${FX_1_FIX_NEEDS_DAYS} -- a document fixed with no span reads as not fixed`, () => {
-    const read = documentFromJson(jsonFromDocument(withFit(null, null, true)))
+    const read = documentFromJson(jsonFromDocument(decodable(withFit(null, null, true))))
     if (!read.ok) throw new Error(`premise: the document reads: ${JSON.stringify(read.faults)}`)
-    expect(read.document.documentSettings.isFitSpanFixed).toBe(false)
+    expect(fitOf(read.document.documentSettings ?? {}).isFixed).toBe(false)
   })
 
   it(`${FX_1_EMPTIED} -- one emptied end settles as one ${CM_89}`, () => {
@@ -273,19 +314,10 @@ describe('FR-055 T-367 FX-5 -- the span field', () => {
   it(`${FX_5_ONE_COMMIT} -- emptying the fixed span clears the fix too`, async () => {
     const stage = await settingsStage(withFit('2026-05-01', '2026-05-31', true))
     await commitOn(stage, spanCommit('2026-05-01', ''))
-    const settings = settingsOf(stage)
-    expect([settings.fitSpanStart, settings.fitSpanFinish, settings.isFitSpanFixed]).toEqual([null, null, false])
+    const settings = fitOf(settingsOf(stage))
+    expect([settings.start, settings.finish, settings.isFixed]).toEqual([undefined, undefined, false])
   })
 
-  it(`${FX_5_UNFIXED} -- unfixed, both inputs show the stored days and cannot be written; fixed, they can`, async () => {
-    const unfixed = fieldOf((await settingsStage(withFit('2026-05-01', '2026-05-31', false))).lastView(), K_141)
-    expect(unfixed.controls.map((one) => [one.text, one.isDisabled === true])).toEqual([
-      ['2026-05-01', true],
-      ['2026-05-31', true],
-    ])
-    const fixed = fieldOf((await settingsStage(withFit('2026-05-01', '2026-05-31', true))).lastView(), K_141)
-    expect(fixed.controls.map((one) => one.isDisabled === true)).toEqual([false, false])
-  })
 })
 
 describe('FR-055 T-367 FX-4 -- the fix check', () => {
@@ -301,8 +333,8 @@ describe('FR-055 T-367 FX-4 -- the fix check', () => {
     const shown = shownDaysOf(frameOf(stage))
     const place = viewPlaceOf(stage)
     await commitOn(stage, fixCommit(true))
-    const settings = settingsOf(stage)
-    expect([settings.isFitSpanFixed, settings.fitSpanStart?.slice(0, 10), settings.fitSpanFinish?.slice(0, 10)]).toEqual([true, ...shown])
+    const settings = fitOf(settingsOf(stage))
+    expect([settings.isFixed, settings.start?.slice(0, 10), settings.finish?.slice(0, 10)]).toEqual([true, ...shown])
     expect(viewPlaceOf(stage), `${FX_2_NOT_ELSEWHERE}: fixing does not move the screen`).toEqual(place)
   })
 })
@@ -327,7 +359,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
     await stage.take('IC-10')
     const frame = frameOf(stage)
     expect(frame.layout.pxPerDay).toBeCloseTo(frame.regions.taskGroupArea.width / SPAN_DAYS, 6)
-    expect([settingsOf(stage).scrollDate?.slice(0, 10), settingsOf(stage).scrollDateFraction]).toEqual([SPAN[0], 0])
+    expect(leftEdgeOf(settingsOf(stage))).toEqual([SPAN[0], 0])
     expect(shownDaysOf(frame)).toEqual(SPAN)
     expect(fieldOf(stage.lastView(), FX_6).readout, FX_6_FOLLOW).toBe(readoutOf(SPAN))
   })
@@ -337,8 +369,8 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
     await fixed.take('IC-10')
     const unfixed = exportStage(withFit(...SPAN, false))
     await unfixed.take('IC-10')
-    expect(settingsOf(fixed).zoomY).toBe(settingsOf(unfixed).zoomY)
-    expect(settingsOf(fixed).scrollTaskGroupId).toBe(settingsOf(unfixed).scrollTaskGroupId)
+    expect(settingsOf(fixed).verticalZoom).toEqual(settingsOf(unfixed).verticalZoom)
+    expect(topEdgeTaskGroupIdOf(settingsOf(fixed))).toBe(topEdgeTaskGroupIdOf(settingsOf(unfixed)))
   })
 
   it.each([
@@ -347,7 +379,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
   ])(`${FX_3_CLAMP} -- %s .. %s fits at the S-75 end %s`, async (start, finish, end) => {
     const stage = exportStage(withFit(start, finish, true))
     await stage.take('IC-10')
-    expect([settingsOf(stage).zoomX, settingsOf(stage).scrollDate?.slice(0, 10), settingsOf(stage).scrollDateFraction]).toEqual([end, start, 0])
+    expect([settingsOf(stage).dayWidthPx, ...leftEdgeOf(settingsOf(stage))]).toEqual([end * Number(SETTINGS_DEFAULTS['dayWidthPx']), start, 0])
   })
 
   // Spec: IMPS-1945
@@ -403,9 +435,9 @@ describe('FR-055 T-367 FX-6 / FX-7 -- the shown span and the copy entrance', () 
     const press = { row: FX_6, key: control.key, text: control.text } as FieldCommit
     expect(kindsOf(commandFromFieldCommit(press, contextOf(document)))).toEqual([CM_88])
     await commitOn(stage, press)
-    const settings = settingsOf(stage)
-    expect([settings.fitSpanStart?.slice(0, 10), settings.fitSpanFinish?.slice(0, 10)]).toEqual([...shown])
-    expect(settings.isFitSpanFixed).toBe(true)
+    const settings = fitOf(settingsOf(stage))
+    expect([settings.start?.slice(0, 10), settings.finish?.slice(0, 10)]).toEqual([...shown])
+    expect(settings.isFixed).toBe(true)
     expect(viewPlaceOf(stage)).toEqual(place)
   })
 
@@ -440,14 +472,19 @@ describe('FR-025 T-241 IX-8 -- the unfixed picture keeps the cut of the top task
   it(IX_8_CUT, async () => {
     const rows = ['r1', 'r2', 'r3', 'r4']
     const cut = documentOf({ tasks: rows.map((_one, index) => taskOf(index + 1)) })
+    const place = cut.documentSettings?.scrollPosition
+    if (place?.type !== 'fixed') throw new Error('premise: the stage document has a fixed scroll position')
     const document: Document = {
       ...cut,
-      schedule: {
-        ...cut.schedule,
-        taskGroups: rows.map((id, index) => ({ ...cut.schedule.taskGroups[0]!, id, label: id, order: index })),
-        taskGroupMembers: rows.map((id, index) => ({ taskUid: index + 1, taskGroupId: id })),
+      scheduleData: {
+        ...cut.scheduleData,
+        taskGroups: rows.map((id, index) => ({ ...(cut.scheduleData.taskGroups ?? [])[0]!, id, label: id, siblingIndex: index })),
+        tasks: (cut.scheduleData.tasks ?? []).map((task, index) => ({ ...task, grs: { ...task.grs, taskGroupId: rows[index] ?? 'r1' } })),
       },
-      documentSettings: { ...cut.documentSettings, scrollTaskGroupId: 'r1', scrollTaskGroupFraction: 0.5 },
+      documentSettings: {
+        ...cut.documentSettings,
+        scrollPosition: { ...place, topEdgeTaskGroupId: 'r1', topEdgeTaskGroupOffsetPercent: 50 },
+      },
     }
     const stage = exportStage(document)
     const screen = stage.lastView().taskGroupPanel.titles.slice(0, 2).map((one) => [one.taskGroupId, one.box])

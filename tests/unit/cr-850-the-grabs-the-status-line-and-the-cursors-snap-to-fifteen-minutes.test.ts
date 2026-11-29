@@ -6,10 +6,11 @@ import { commandFromFieldCommit } from '../../src/adapter/input-command-translat
 import type { FieldCommit, PropertyControl } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { snapMinutesOf, xFromDay } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { drawnSettingsOf, rulerFontSizePxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { editDocument, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import type { SettingsLimits } from '../../src/use-case/edit-document/edit-document-settings'
 import { contextOf as fieldContextOf } from '../contract/cr-606-stage'
-import { RATIO, cellOf, stored } from './cr-430-cross-section-scene'
+import { cellOf, stored } from './cr-430-cross-section-scene'
 import {
   ALT,
   DAY_TIER_SHOWN,
@@ -52,7 +53,7 @@ const FIFTEEN = 15
 
 // Spec: S-8, DS-1, FR-017
 // Why: FR-017 compares pxPerDay with the threshold after dividing by (the ruler font / S-8); the ratio is the display ratio.
-const PX_SCALE = (((settingsOf(HOUR_TIER) as unknown as Record<string, number>)['rulerFontSizePx'] as number) * RATIO) / stored('S-8')
+const PX_SCALE = rulerFontSizePxOf(drawnSettingsOf(settingsOf(HOUR_TIER))) / stored('S-8')
 
 const withTime = (shows: boolean): ReturnType<typeof settingsOf> => settingsOf({ ...HOUR_TIER, isTimeOfDayVisible: shows })
 
@@ -202,7 +203,7 @@ function statusDateAfterTyping(document: Document, text: string): unknown {
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (result.ok) current = result.document
   }
-  return current.schedule.project.statusDate
+  return current.scheduleData.project?.statusDate
 }
 
 describe('FR-046 FO-8: the status date field follows TX-3', () => {

@@ -1,4 +1,4 @@
-// CR-608 tests 6-7: task groups made by createTaskGroup stand temporarilyExpanded; other writers keep theirs.
+// CR-608 tests 6-7: task groups made by createTaskGroup stand shown; other writers keep theirs.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -8,35 +8,48 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { documentFromMspdi } from '../../src/adapter/document-codec/mspdi-codec'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, TaskGroup } from '../../src/entity/document-model/schedule/schedule-entities'
+import type { ScheduleData, TaskGroup } from '../../src/entity/document-model/schedule/schedule-entities'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { editTaskGroup } from '../../src/use-case/edit-document/edit-task-group'
-import {
-  levelZeroWritesFor,
-  treeStateWritesFor,
-  type TreeStateEvent,
-} from '../../src/use-case/edit-document/task-group-folding'
+import { showModeWritesFor, type ShowModeEvent } from '../../src/use-case/edit-document/task-group-folding'
 import { taskGroupDocument, SCREEN, TEMPLATE } from '../unit/cr-541-stage'
 import { unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 
-type TreeState = TaskGroup['treeState']
+// Trap: this file asserts the alpha tree states (auto, collapsed, expanded, temporarilyExpanded, hidden), retired for
+// beta's showMode (JDG-3662 .. JDG-3664); the groups it builds carry the showMode the converter gives each state.
+type TreeState = string
+
+interface TreeSeed {
+  readonly id: string
+  readonly parentId: string | null
+  readonly treeState?: TreeState
+}
+
+const showModeOf = (seed: TreeSeed, seeds: readonly TreeSeed[]): NonNullable<TaskGroup['showMode']> => {
+  if (seed.treeState === 'hidden') return 'hidden'
+  const parent = seeds.find((one) => one.id === seed.parentId)?.treeState
+  if (parent === 'collapsed') return 'hiddenUntilZoomIn'
+  if (parent === 'expanded' || parent === 'temporarilyExpanded') return 'shown'
+  return 'automatic'
+}
+
+const betaSeeds = (seeds: readonly TreeSeed[]) =>
+  seeds.map((one) => ({ id: one.id, parentId: one.parentId, showMode: showModeOf(one, seeds) }))
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 const ERD_DETAIL = unbroken(readRepoFile(join(SPEC, '_assets', 'fig-erd-detail.md'), 'utf8'))
+const COMMANDS = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8'))
 
-const AT_153_MADE =
-  '`createTaskGroup`（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-26`）で作るタスクグループと、タスクグループが 0 になったときに `01-04-requirements.md` の `FR-032` の 表 T-389 の `IMPS-2006` が作るタスクグループは `temporarilyExpanded`'
-const AT_153_DEFAULT =
-  '既定の `auto` は、この値を持たずに読んだタスクグループと、`CM-26` を通らずにできるタスクグループ（MSPDI から取り込んだタスクグループ、`createTask` がタスクグループとともに作るタスクグループ）が取る。'
-const AT_153_DU_2 = '貼り付けたコピーは `01-04-requirements.md` の 表 T-223 の `DU-2` に従う'
+const AT_153_DEFAULT = "**既定は `'automatic'`**"
+const AT_153_MADE = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 省けば `automatic`'
+const AT_153_DU_2 = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 写しの根の値（省けば `automatic`）'
+const SCREEN_RESULT = 'JDG-3664 / JDG-3683 / JDG-3684: the argument "shown" gives the screen result'
 const DU_2_VALUE =
-  '複製元の `treeState` が `collapsed` か `hidden` のとき、`GRS` は、複製した各タスクグループの `treeState`（`FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）を複製元の値にすること。' +
-  '複製元の `treeState` が `expanded` か `temporarilyExpanded` のとき、`GRS` は、複製した各タスクグループの `treeState` を `auto` にすること。'
+  '`shown` にすること。`GRS` は、写しの配下のタスクグループの `showMode` に、複製元の値をそのまま写すこと。'
 // Spec: IMPS-778
-const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `treeState` の値を書き換えないこと。'
+const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 
 type Guard = { readonly name: string; readonly not?: boolean }
 type Branch = { readonly to: TreeState; readonly guard?: readonly Guard[] }
@@ -61,17 +74,18 @@ const REGION = ((): RawRegion => {
   return found
 })()
 const MACHINE = ((): RawRegion['machines'][number] => {
-  const found = REGION.machines.find((one) => one.name === 'treeStateMachine')
-  if (found === undefined) throw new Error('region taskGroupTree has no treeStateMachine')
+  const found = REGION.machines.find((one) => one.name === 'showModeStateMachine')
+  if (found === undefined) throw new Error('region taskGroupTree has no showModeStateMachine')
   return found
 })()
 
-const thresholdOf = (depth: number): number =>
-  SETTINGS_CONSTANTS.groupLevelOfDetailBase * SETTINGS_CONSTANTS.groupLevelOfDetailRatio ** (depth - 2)
-
 describe('CR-608 -- the manuscript these cases are driven by', () => {
-  it.each([AT_153_MADE, AT_153_DEFAULT, AT_153_DU_2])('AT-153: %s', (clause) => {
-    expect(ERD_DETAIL).toContain(clause)
+  it('AT-153: the default', () => {
+    expect(ERD_DETAIL).toContain(AT_153_DEFAULT)
+  })
+
+  it.each([AT_153_MADE, AT_153_DU_2])('CM-26 / CM-28: %s', (clause) => {
+    expect(COMMANDS).toContain(clause)
   })
 
   it('DU-2 and FR-018 still say it', () => {
@@ -79,47 +93,47 @@ describe('CR-608 -- the manuscript these cases are driven by', () => {
     expect(REQUIREMENTS).toContain(FR_018_NO_OTHER_WRITER)
   })
 
-  it('table T-328: the initial state of treeStateMachine is temporarilyExpanded', () => {
-    expect(MACHINE.states.filter((one) => one.initial).map((one) => one.key)).toEqual(['temporarilyExpanded'])
+  it('table T-328: the initial state of showModeStateMachine is automatic, the AT-153 default', () => {
+    expect(MACHINE.states.filter((one) => one.initial).map((one) => one.key)).toEqual(['automatic'])
   })
 
-  it('table T-328: childTaskGroupAddPressed sends auto and collapsed to temporarilyExpanded on the pressed task group, and has no other cell', () => {
+  it('table T-328: childTaskGroupAddPressed writes no pressed task group; it sends a hidden path to automatic, and has no other cell', () => {
     const cells = MACHINE.transitions['childTaskGroupAddPressed'] ?? {}
-    expect(Object.keys(cells).sort()).toEqual(['auto', 'collapsed'])
-    for (const from of ['auto', 'collapsed']) {
+    expect(Object.keys(cells).sort()).toEqual(['hidden', 'hiddenUntilZoomIn'])
+    for (const from of ['hidden', 'hiddenUntilZoomIn']) {
       const branches = ([] as Branch[]).concat(cells[from] as Branch | Branch[])
-      expect(branches.map((one) => one.to), from).toEqual(['temporarilyExpanded'])
-      expect(branches.flatMap((one) => (one.guard ?? []).map((guard) => guard.name)), from).toEqual(['isPressedTaskGroup'])
+      expect(branches.map((one) => one.to), from).toEqual(['automatic'])
+      expect(branches.flatMap((one) => (one.guard ?? []).map((guard) => guard.name)), from).toEqual(['isOnPathToPressedTaskGroup'])
     }
   })
 
-  it('table T-328: everyTaskGroupDeletePressed comes from IC-106 / HF-20, and its root cell opens level zero', () => {
-    expect(REGION.events.find((one) => one.key === 'everyTaskGroupDeletePressed')?.source.rows).toEqual(['IC-106', 'HF-20'])
-    const cell = REGION.root.transitions['everyTaskGroupDeletePressed']
-    expect(cell?.effect).toBe('writeLevelZeroAuto')
-    expect((cell?.guard ?? []).map((one) => one.name)).toEqual(['isLevelZeroCollapsed'])
-    expect(REGION.root.transitions['childTaskGroupAddPressed']?.effect).toBe('writeLevelZeroAuto')
-    expect(MACHINE.transitions['everyTaskGroupDeletePressed'], 'no treeStateMachine cell').toBeUndefined()
-  })
 })
 
-const TEMPLATE_GROUP = (TEMPLATE.schedule.taskGroups as TaskGroup[])[0] as TaskGroup
+const TEMPLATE_GROUP = (TEMPLATE.scheduleData.taskGroups as TaskGroup[])[0] as TaskGroup
 
-function scheduleOf(rows: readonly { id: string; parentId: string | null; treeState: TreeState }[]): Schedule {
-  const taskGroups: TaskGroup[] = rows.map((one, order) => ({ ...TEMPLATE_GROUP, ...one, name: one.id, order }))
-  return { ...(TEMPLATE.schedule as Schedule), taskGroups, taskGroupMembers: [], tasks: [] }
+function scheduleOf(rows: readonly { id: string; parentId: string | null; treeState: TreeState }[]): ScheduleData {
+  const { tasks: _tasks, ...rest } = TEMPLATE.scheduleData as ScheduleData
+  const taskGroups: TaskGroup[] = betaSeeds(rows).map((one, siblingIndex) => ({
+    ...TEMPLATE_GROUP,
+    id: one.id,
+    ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+    name: one.id,
+    siblingIndex,
+    showMode: one.showMode,
+  }))
+  return { ...rest, taskGroups }
 }
 
-const writesOf = (schedule: Schedule, event: TreeStateEvent) =>
-  treeStateWritesFor(schedule, event).map((command) => {
-    const loose = command as unknown as { taskGroupId: string; treeState: string }
-    return { id: loose.taskGroupId, to: loose.treeState }
+const writesOf = (schedule: ScheduleData, event: ShowModeEvent) =>
+  showModeWritesFor(schedule, event).map((command) => {
+    const loose = command as unknown as { taskGroupId: string; showMode: string }
+    return { id: loose.taskGroupId, to: loose.showMode }
   })
 
 describe('CR-608 seam -- the pressed parent (childTaskGroupAddPressed), and no ancestor is written', () => {
   it.each([
-    ['auto', [{ id: 'P', to: 'temporarilyExpanded' }]],
-    ['collapsed', [{ id: 'P', to: 'temporarilyExpanded' }]],
+    ['auto', []],
+    ['collapsed', []],
     ['expanded', []],
     ['temporarilyExpanded', []],
   ] as const)('the pressed task group %s', (from, expected) => {
@@ -130,13 +144,9 @@ describe('CR-608 seam -- the pressed parent (childTaskGroupAddPressed), and no a
       { id: 'C', parentId: 'P', treeState: 'collapsed' },
       { id: 'X', parentId: null, treeState: 'collapsed' },
     ])
-    expect(writesOf(schedule, { type: 'childTaskGroupAddPressed', pressedRowId: 'P' })).toEqual(expected)
+    expect(writesOf(schedule, { type: 'childTaskGroupAddPressed', pressedTarget: { type: 'taskGroup', taskGroupId: 'P' } })).toEqual(expected)
   })
 
-  it('everyTaskGroupDeletePressed opens a collapsed level zero, and writes nothing when it is open', () => {
-    expect(levelZeroWritesFor('collapsed', { type: 'everyTaskGroupDeletePressed' })).toHaveLength(1)
-    expect(levelZeroWritesFor('auto', { type: 'everyTaskGroupDeletePressed' })).toHaveLength(0)
-  })
 })
 
 const R = 'b6080000-0000-4000-8000-000000000001'
@@ -146,25 +156,27 @@ const S = 'b6080000-0000-4000-8000-000000000004'
 const FRESH = 'b6080000-0000-4000-8000-0000000000f1'
 
 const groupsOf = (document: unknown): TaskGroup[] =>
-  (document as { schedule: { taskGroups: TaskGroup[] } }).schedule.taskGroups
-const stateIn = (document: unknown, id: string): TreeState | undefined =>
-  groupsOf(document).find((one) => one.id === id)?.treeState
+  (document as { scheduleData: { taskGroups: TaskGroup[] } }).scheduleData.taskGroups
+const stateIn = (document: unknown, id: string): TreeState | undefined => {
+  const found = groupsOf(document).find((one) => one.id === id)
+  return found === undefined ? undefined : (found.showMode ?? 'automatic')
+}
 
 describe(`CR-608 -- ${AT_153_MADE}`, () => {
-  it('createTaskGroup (CM-26) through editTaskGroup makes a temporarilyExpanded task group and writes no other task group', () => {
-    const document = taskGroupDocument([
+  it('createTaskGroup (CM-26) through editTaskGroup makes a shown task group and writes no other task group', () => {
+    const document = taskGroupDocument(betaSeeds([
       { id: R, parentId: null, treeState: 'expanded' },
       { id: P, parentId: R },
       { id: K, parentId: P, treeState: 'collapsed' },
-    ])
+    ]))
     const result = editTaskGroup(
       document as never,
-      { kind: 'createTaskGroup', id: FRESH, parentId: P, name: 'New', derivedFromTaskUid: null, order: 99 },
+      { type: 'createTaskGroup', id: FRESH, parentTaskGroupId: P, name: 'New', siblingIndex: 99, showMode: 'shown' },
       'Row',
     )
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(stateIn(result.document, FRESH), AT_153_MADE).toBe('temporarilyExpanded')
+    expect(stateIn(result.document, FRESH), SCREEN_RESULT).toBe('shown')
     for (const id of [R, P, K]) expect(stateIn(result.document, id), FR_018_NO_OTHER_WRITER).toBe(stateIn(document, id))
   })
 })
@@ -199,9 +211,9 @@ function loopOf(document: Record<string, unknown>): { loop: FrameLoop; drain(): 
   return { loop, drain }
 }
 
-describe('CR-608 test 6 -- the Agent API createTaskGroup makes a deep task group temporarilyExpanded, drawn whatever the zoom', () => {
-  it('a depth-3 task group made at a zoom that draws only depth 2 stands temporarilyExpanded and is drawn; the zoom and the other task groups stay', () => {
-    const zoomY = thresholdOf(2)
+describe('CR-608 test 6 -- the Agent API createTaskGroup makes a deep task group shown, drawn whatever the zoom', () => {
+  it('a depth-3 task group made at a zoom that draws only depth 2 stands shown and is drawn; the zoom and the other task groups stay', () => {
+    const zoom = { ratio: 1, automaticallyShownDepth: 2 }
     const { loop, drain } = loopOf(
       taskGroupDocument(
         [
@@ -210,7 +222,7 @@ describe('CR-608 test 6 -- the Agent API createTaskGroup makes a deep task group
           { id: K, parentId: P },
           { id: S, parentId: R },
         ],
-        { zoomY, scrollTaskGroupId: R },
+        { verticalZoom: zoom },
       ),
     )
     const drawn = (): string[] => (loop.current()?.layout.taskGroups ?? []).map((one) => one.taskGroupId)
@@ -220,20 +232,20 @@ describe('CR-608 test 6 -- the Agent API createTaskGroup makes a deep task group
     const api = installAgentApi({
       ...loop.agentApiSeams(),
       writerName: 'cr-608-tester',
-      schemaVersion: TEMPLATE.schemaVersion as string,
+      schemaVersion: TEMPLATE.schemaVersionUtc as string,
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),
       commands: [
-        { kind: 'createTaskGroup', id: FRESH, parentId: P, name: 'From the agent', derivedFromTaskUid: null, order: 99 },
+        { type: 'createTaskGroup', id: FRESH, parentTaskGroupId: P, name: 'From the agent', siblingIndex: 99, showMode: 'shown' },
       ] as never,
     })
     drain()
 
-    expect(outcome.ok, 'the agent write was accepted').toBe(true)
-    expect(stateIn(loop.document(), FRESH), AT_153_MADE).toBe('temporarilyExpanded')
-    expect(loop.document().documentSettings.zoomY, 'the zoom does not change').toBe(zoomY)
-    for (const one of before) expect(stateIn(loop.document(), one.id), FR_018_NO_OTHER_WRITER).toBe(one.treeState)
+    expect(outcome.isAccepted, 'the agent write was accepted').toBe(true)
+    expect(stateIn(loop.document(), FRESH), SCREEN_RESULT).toBe('shown')
+    expect(loop.document().documentSettings?.verticalZoom, 'the zoom does not change').toEqual(zoom)
+    for (const one of before) expect(stateIn(loop.document(), one.id), FR_018_NO_OTHER_WRITER).toBe(one.showMode ?? 'automatic')
     expect(drawn(), 'no ancestor is collapsed, so the new task group is drawn whatever the zoom').toEqual(
       expect.arrayContaining([R, P, FRESH]),
     )
@@ -241,20 +253,20 @@ describe('CR-608 test 6 -- the Agent API createTaskGroup makes a deep task group
 })
 
 describe(`CR-608 test 7 -- ${AT_153_DU_2}: ${DU_2_VALUE}`, () => {
-  it('a pasted subtree: temporarilyExpanded and expanded copies are auto, collapsed and hidden copies keep theirs', () => {
+  it('a pasted subtree: the copy of the root is shown, and every copy below keeps the value of its source', () => {
     const T = 'b6080000-0000-4000-8000-000000000010'
     const S1 = 'b6080000-0000-4000-8000-000000000011'
     const S2 = 'b6080000-0000-4000-8000-000000000012'
     const S3 = 'b6080000-0000-4000-8000-000000000013'
     const S4 = 'b6080000-0000-4000-8000-000000000014'
-    const document = taskGroupDocument([
+    const document = taskGroupDocument(betaSeeds([
       { id: S, parentId: null, treeState: 'temporarilyExpanded' },
       { id: S1, parentId: S, treeState: 'expanded' },
       { id: S2, parentId: S, treeState: 'collapsed' },
       { id: S3, parentId: S, treeState: 'hidden' },
       { id: S4, parentId: S1, treeState: 'temporarilyExpanded' },
       { id: T, parentId: null },
-    ])
+    ]))
     const copies: Record<string, string> = {
       [S]: 'c6080000-0000-4000-8000-000000000000',
       [S1]: 'c6080000-0000-4000-8000-000000000001',
@@ -264,18 +276,19 @@ describe(`CR-608 test 7 -- ${AT_153_DU_2}: ${DU_2_VALUE}`, () => {
     }
     const result = editTaskGroup(
       document as never,
-      { kind: 'pasteTaskGroupSubtree', sourceTaskGroupId: S, parentId: T, newTaskGroupIds: copies },
+      { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: S, parentTaskGroupId: T, newTaskGroupIdBySourceTaskGroupId: copies, showMode: 'shown' },
       'Row',
     )
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    const expected: Record<string, TreeState> = {
-      [S]: 'auto',
-      [S1]: 'auto',
-      [S2]: 'collapsed',
-      [S3]: 'hidden',
-      [S4]: 'auto',
+    const expected: Record<string, TreeState | undefined> = {
+      [S]: 'shown',
+      [S1]: stateIn(document, S1),
+      [S2]: stateIn(document, S2),
+      [S3]: stateIn(document, S3),
+      [S4]: stateIn(document, S4),
     }
+    expect(Object.values(expected), 'premise: the sources hold shown and hidden below the root').toEqual(['shown', 'shown', 'shown', 'hidden', 'shown'])
     for (const [source, copy] of Object.entries(copies)) {
       expect(stateIn(result.document, copy), `${DU_2_VALUE} (${stateIn(document, source)})`).toBe(expected[source])
     }
@@ -291,9 +304,9 @@ describe(`CR-608 test 7 -- ${AT_153_DU_2}: ${DU_2_VALUE}`, () => {
       const read = documentFromMspdi(readRepoFile(join(process.cwd(), 'sample-schedule', file), 'utf8'), current.document)
       expect(read.ok).toBe(true)
       if (!read.ok) return
-      const states = new Set(groupsOf(read.document).map((one) => one.treeState))
+      const states = new Set(groupsOf(read.document).map((one) => one.showMode ?? 'automatic'))
       expect(groupsOf(read.document).length, 'premise: the import made task groups').toBeGreaterThan(1)
-      expect([...states], AT_153_DEFAULT).toEqual(['auto'])
+      expect([...states], AT_153_DEFAULT).toEqual(['automatic'])
     },
   )
 })

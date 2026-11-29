@@ -1,35 +1,34 @@
-// File: Schedule: a task group's name from its label or the task it derives from, and the names up to the top.
+// File: Schedule: a task group's name from its label, and the names up to the top.
 // @unit      UF-177  (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import type { Schedule, TaskGroup } from './schedule-entities'
+import type { ScheduleData, TaskGroup } from './schedule-entities'
 
 // Spec: IMPS-915
+// Why: an absent name is an empty title; the name never follows the representative task's name (JDG-3315).
 /** @purity pure */
-function nameOfTaskGroup(schedule: Schedule, taskGroup: TaskGroup): string {
-  if (taskGroup.name !== null) return taskGroup.name
-  if (taskGroup.derivedFromTaskUid === null) return ''
-  return schedule.tasks.find((task) => task.uid === taskGroup.derivedFromTaskUid)?.name ?? ''
+function nameOfTaskGroup(taskGroup: TaskGroup): string {
+  return taskGroup.name ?? ''
 }
 
-// Spec: AT-53, AT-54
+// Spec: AT-53
 /** @purity pure */
-export function taskGroupNameOf(schedule: Schedule, taskGroupId: string): string {
-  const taskGroup = schedule.taskGroups.find((one) => one.id === taskGroupId)
-  return taskGroup === undefined ? '' : nameOfTaskGroup(schedule, taskGroup)
+export function taskGroupNameOf(schedule: ScheduleData, taskGroupId: string): string {
+  const taskGroup = (schedule.taskGroups ?? []).find((one) => one.id === taskGroupId)
+  return taskGroup === undefined ? '' : nameOfTaskGroup(taskGroup)
 }
 
-// Spec: SQ-6, AT-53, AT-54
+// Spec: SQ-6, AT-53, AT-52
 /** @purity pure */
-export function taskGroupPathOf(schedule: Schedule, taskGroupId: string): readonly string[] {
-  const byId = new Map(schedule.taskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))
+export function taskGroupPathOf(schedule: ScheduleData, taskGroupId: string): readonly string[] {
+  const byId = new Map((schedule.taskGroups ?? []).map((taskGroup) => [taskGroup.id, taskGroup]))
   const path: string[] = []
   let taskGroup = byId.get(taskGroupId)
   // Why: the climb stops after as many steps as there are task groups, so a parent ring cannot hang it.
   while (taskGroup !== undefined && path.length <= byId.size) {
-    path.push(nameOfTaskGroup(schedule, taskGroup))
-    taskGroup = taskGroup.parentId === null ? undefined : byId.get(taskGroup.parentId)
+    path.push(nameOfTaskGroup(taskGroup))
+    taskGroup = taskGroup.parentTaskGroupId === undefined ? undefined : byId.get(taskGroup.parentTaskGroupId)
   }
   return path.reverse()
 }

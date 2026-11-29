@@ -19,8 +19,8 @@ import {
 import {
   delayFixLogTsv,
   type DelayDiagnosticsReport,
-  type DelayFixLogRow,
-  type Schedule,
+  type FixLogRow as DelayFixLogRow,
+  type ScheduleData,
 } from '../../src/entity/document-model/schedule/schedule'
 import { NO_ROW_CHECKED, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable } from '../contract/spec-table'
@@ -60,7 +60,7 @@ const SCHEDULE = {
   project: { minutesPerDay: null },
   resources: [],
   assignments: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const REPORT: DelayDiagnosticsReport = {
   outcome: 'diagnosed',
@@ -76,7 +76,7 @@ const REPORT: DelayDiagnosticsReport = {
   lateDays: [],
 }
 
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 const LAYOUT = { canvas: { x: 0, y: 40, width: 1000, height: 600 }, textSizeStep: 0 }
 

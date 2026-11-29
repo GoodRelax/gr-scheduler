@@ -24,7 +24,7 @@ const NOTICE_ROSTER = readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'tbl-no
 
 // Why: CR-827 (JDG-3086) took the schema out of the copy; it goes to the download as IO-10 instead.
 const FR_068_ORDER =
-  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
+  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersionUtc` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
 // Spec: IMPS-1079
 const FR_068_ONE_LINE = '`GRS` は、(3) を空白を除いた 1 行の JSON にすること。`GRS` は、(3) を `json` の囲みに入れること。'
 // Why: CR-687 named the language the prompt follows the screen language (S-99), not the help's.
@@ -89,7 +89,7 @@ const PROMPT = JSON.parse(
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schemaVersion: string; readonly documentSettings: unknown }
+) as { readonly schemaVersionUtc: string; readonly documentSettings: unknown }
 
 const SCHEMA_TEXT = JSON.stringify(
   JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')),
@@ -134,7 +134,7 @@ const FENCE = '```'
 /** @purity non-pure */
 function expectedCopy(language: Language): string {
   return (
-    `${manuscriptOf(language)}\n\nschemaVersion: ${TEMPLATE.schemaVersion}` +
+    `${manuscriptOf(language)}\n\nschemaVersion: ${TEMPLATE.schemaVersionUtc}` +
     `\n\n${FENCE}json\n${PROMPT.emptyDocument}\n${FENCE}\n`
   )
 }
@@ -261,22 +261,23 @@ test.describe('CR-562 -- the clauses and the generated seam these cases are driv
     expect(PROMPT.en).toBe(manuscriptOf('en'))
     expect(PROMPT.ja, 'premise: the two manuscripts differ').not.toBe(PROMPT.en)
     expect(PROMPT.schema).toBe(SCHEMA_TEXT)
-    expect(PROMPT.schemaVersion).toBe(TEMPLATE.schemaVersion)
+    expect(PROMPT.schemaVersion).toBe(TEMPLATE.schemaVersionUtc)
     expect(PROMPT.emptyDocument).toBe(JSON.stringify(JSON.parse(PROMPT.emptyDocument)))
   })
 
   // Spec: IMPS-1082
   test(FR_068_BASE, () => {
     const base = JSON.parse(PROMPT.emptyDocument) as {
-      schemaVersion: string
-      schedule: { tasks: unknown[] }
+      schemaVersionUtc: string
+      scheduleData: { tasks?: unknown[] }
       documentSettings: unknown
     }
     const report = validateDocument(base)
     expect(report.errors).toEqual([])
-    expect(base.schemaVersion).toBe(TEMPLATE.schemaVersion)
+    expect(base.schemaVersionUtc).toBe(TEMPLATE.schemaVersionUtc)
     expect(base.documentSettings).toEqual(TEMPLATE.documentSettings)
-    expect(base.schedule.tasks).toEqual([])
+    // Why: beta omits an empty array (the schema's tasks has minItems 1).
+    expect(base.scheduleData.tasks ?? []).toEqual([])
   })
 })
 
@@ -346,12 +347,12 @@ test.describe(`IC-115 -- ${FR_068_NO_SURFACE}`, () => {
       await openDocument(stage.page, 'base.json', PROMPT.emptyDocument)
       const held = await stage.page.evaluate(() => {
         const api = (globalThis as unknown as { grSchedulerAgentApi: { readDocument(): unknown } }).grSchedulerAgentApi
-        return api.readDocument() as { schemaVersion: string; schedule: { tasks: unknown[]; taskGroups: { id: string }[] } }
+        return api.readDocument() as { schemaVersionUtc: string; scheduleData: { tasks?: unknown[]; taskGroups?: { id: string }[] } }
       })
-      const base = JSON.parse(PROMPT.emptyDocument) as { schedule: { taskGroups: { id: string }[] } }
-      expect(held.schedule.tasks).toEqual([])
-      expect(held.schedule.taskGroups.map((row) => row.id)).toEqual(base.schedule.taskGroups.map((row) => row.id))
-      expect(held.schemaVersion).toBe(TEMPLATE.schemaVersion)
+      const base = JSON.parse(PROMPT.emptyDocument) as { scheduleData: { taskGroups?: { id: string }[] } }
+      expect(held.scheduleData.tasks ?? []).toEqual([])
+      expect((held.scheduleData.taskGroups ?? []).map((row) => row.id)).toEqual((base.scheduleData.taskGroups ?? []).map((row) => row.id))
+      expect(held.schemaVersionUtc).toBe(TEMPLATE.schemaVersionUtc)
     } finally {
       await stage.close()
     }

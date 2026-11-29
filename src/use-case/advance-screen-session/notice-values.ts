@@ -172,6 +172,7 @@ export type ReasonRow =
   | 'RS-48'
   | 'RS-63'
   | 'RS-64'
+  | 'RS-91'
   | 'RS-49'
   | 'RS-50'
   | 'RS-51'
@@ -221,7 +222,6 @@ export type InvariantRow =
   | 'IV-23'
   | 'IV-7'
   | 'IV-17'
-  | 'IV-8'
   | 'IV-9'
   | 'IV-10'
   | 'IV-11'
@@ -311,6 +311,7 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
   'RS-48': 'NT-1',
   'RS-63': 'NT-5',
   'RS-64': 'NT-1',
+  'RS-91': 'NT-1',
   'RS-49': 'NT-3',
   'RS-50': 'NT-5',
   'RS-51': 'NT-5',
@@ -357,7 +358,6 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
   'IV-23': 'NT-1',
   'IV-7': 'NT-1',
   'IV-17': 'NT-1',
-  'IV-8': 'NT-1',
   'IV-9': 'NT-1',
   'IV-10': 'NT-1',
   'IV-11': 'NT-1',
@@ -419,6 +419,7 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
   'RS-48': 'show',
   'RS-63': 'autoDismiss',
   'RS-64': 'show',
+  'RS-91': 'show',
   'RS-49': 'hide',
   'RS-50': 'report',
   'RS-51': 'report',
@@ -465,7 +466,6 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
   'IV-23': 'show',
   'IV-7': 'show',
   'IV-17': 'show',
-  'IV-8': 'show',
   'IV-9': 'show',
   'IV-10': 'show',
   'IV-11': 'show',
@@ -527,6 +527,7 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'RS-48': 'RS-48',
   'RS-63': 'RS-63',
   'RS-64': 'RS-64',
+  'RS-91': 'RS-91',
   'RS-49': 'RS-49',
   'RS-50': 'RS-50',
   'RS-51': 'RS-51',
@@ -573,7 +574,6 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'IV-23': 'IV-23',
   'IV-7': 'IV-7',
   'IV-17': 'RS-21',
-  'IV-8': 'IV-8',
   'IV-9': 'IV-9',
   'IV-10': 'IV-10',
   'IV-11': 'IV-11',

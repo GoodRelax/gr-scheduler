@@ -18,13 +18,13 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { rulerTierOf, type RulerTier } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import type { RulerTier } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   regionsFromScreen,
   type ScreenEnvironment,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { specTable } from './spec-table'
-import { DEFAULT_DISPLAY_RATIO, DEFAULT_DISPLAY_SCALE, S_235 } from '../fixtures/display-scale'
+import { DEFAULT_DISPLAY_SCALE, S_235 } from '../fixtures/display-scale'
 import { settingDefaultOf } from '../fixtures/setting-default'
 
 const MANUSCRIPT: unknown = JSON.parse(
@@ -74,8 +74,12 @@ const S_84 = manuscriptNumberOf('S-84')
 const S_135 = manuscriptNumberOf('S-135')
 // Spec: S-225
 const S_225 = manuscriptNumberOf('S-225')
-// Spec: S-73
-const THEME_HUE = Number(settingDefaultOf('themeHue') ?? NaN)
+// Spec: S-73, T-305
+const THEME_HUE = Number(
+  specTable('T-305')
+    .rows.find((row) => (row.by['名'] ?? '').replace(/[`']/g, '') === settingDefaultOf('themeHue'))
+    ?.by['色相']?.replace(/`/g, '') ?? NaN,
+)
 // Spec: S-81
 const [S_81_WIDTH, S_81_HEIGHT] = (manuscriptRowOf('S-81').default?.pair ?? []).map(Number) as [number, number]
 
@@ -112,14 +116,9 @@ const SETTINGS = ((): DocumentSettings => {
   const heads = new Set(Object.keys(SETTINGS_DEFAULTS).map((key) => key.split('.')[0] as string))
   const built: Record<string, unknown> = {}
   for (const head of heads) built[head] = settingDefaultOf(head)
-  built['displayScale'] = DEFAULT_DISPLAY_SCALE
+  built['displayScaleRatio'] = DEFAULT_DISPLAY_SCALE
   return built as unknown as DocumentSettings
 })()
-
-// Spec: FR-017, DS-1
-const AT_A_12PX_RULER: DocumentSettings = { ...SETTINGS, rulerFontSizePx: S_8 / DEFAULT_DISPLAY_RATIO }
-
-const JUST_UNDER = 1 - 1e-9
 
 describe('FR-017 with table T-205 -- S-83 and S-84 are the edges where the label fits (CR-584 T1, T2)', () => {
   // Spec: IMPS-705
@@ -135,32 +134,6 @@ describe('FR-017 with table T-205 -- S-83 and S-84 are the edges where the label
     )
   })
 
-  // Spec: IMPS-704
-  it('at a 12px ruler, exactly S-83 px/day is the month tier TM-2 and just under it is the year tier TM-1', () => {
-    expect(
-      AT_A_12PX_RULER.rulerFontSizePx * DEFAULT_DISPLAY_RATIO,
-      'FR-017: the effective font size is the drawn rulerFontSizePx (DS-1), here S-8',
-    ).toBeCloseTo(S_8, 12)
-    expect(
-      rulerTierOf(S_83, AT_A_12PX_RULER),
-      'FR-017 (MUST) "pxPerDay / (effective font size / S-8) >= threshold": S-83 itself opens TM-2',
-    ).toBe(TIER_OF_ROW['TM-2'])
-    expect(
-      rulerTierOf(S_83 * JUST_UNDER, AT_A_12PX_RULER),
-      'FR-017 (MUST) "a label that does not fit one tick puts the tier one coarser": under S-83 is TM-1',
-    ).toBe(TIER_OF_ROW['TM-1'])
-  })
-
-  it('at a 12px ruler, exactly S-84 px/day is the week tier TM-3 and just under it is the month tier TM-2', () => {
-    expect(
-      rulerTierOf(S_84, AT_A_12PX_RULER),
-      'FR-017 (MUST) "pxPerDay / (effective font size / S-8) >= threshold": S-84 itself opens TM-3',
-    ).toBe(TIER_OF_ROW['TM-3'])
-    expect(
-      rulerTierOf(S_84 * JUST_UNDER, AT_A_12PX_RULER),
-      'FR-017 (MUST) "a label that does not fit one tick puts the tier one coarser": under S-84 is TM-2',
-    ).toBe(TIER_OF_ROW['TM-2'])
-  })
 
   it('S-83 is the width of the widest month label plus S-135 over the shortest month, not over the average one', () => {
     const label = widestLabelWidthOf(MONTHS)

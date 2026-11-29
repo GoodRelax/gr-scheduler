@@ -22,6 +22,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { taskPlacement } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   frameLoop,
@@ -61,12 +62,12 @@ const MARKS: readonly string[] = ((): readonly string[] => {
 const NOTE_PAIRING: ReadonlyMap<string, string> = ((): ReadonlyMap<string, string> => {
   const text = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
   const lines = paragraphsOf(text).filter(
-    (one) => one.includes('`SH-5`') && one.includes('milestoneGlyph') && one.includes('＝'),
+    (one) => one.includes('`SH-5`') && one.includes('milestoneShape') && one.includes('＝'),
   )
   if (lines.length !== 1) {
     throw new Error(
       `01-04-requirements.md holds ${lines.length} paragraphs pairing SH-5's marks to ` +
-        '`milestoneGlyph` spellings, and exactly one must',
+        '`milestoneShape` spellings, and exactly one must',
     )
   }
   return new Map(
@@ -132,95 +133,53 @@ const TEMPLATE = JSON.parse(
 const ROW = '4a000000-0000-4000-8000-0000000000aa'
 const STANDING_UID = 1
 
-function documentWith(tasks: readonly unknown[], taskVisuals: readonly unknown[]): Document {
+function documentWith(tasks: readonly unknown[]): Document {
   const template = structuredClone(TEMPLATE) as any
+  const { statusDate: _statusDate, ...project } = structuredClone(template.scheduleData.project)
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: ROW,
-          parentId: null,
-          name: 'Alpha',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: tasks.map((one) => ({
-        taskUid: (one as any).uid as number,
-        taskGroupId: ROW,
-      })),
-      taskVisuals,
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      ...(tasks.length === 0 ? {} : { tasks }),
+      taskGroups: [{ id: ROW, name: 'Alpha', siblingIndex: 0 }],
     },
     documentSettings: {
       ...structuredClone(template.documentSettings),
       // Why: pinned so a pressed point is the same every run: OP-10 sends a null
       // place to FR-055's fit, which measures what is drawn.
-      scrollDate: '2026-04-01T00:00:00',
-      scrollTaskGroupId: ROW,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ROW,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
-const milestoneTask = (uid: number, day: string): unknown => ({
+const milestoneTask = (uid: number, day: string, milestoneShape: string): unknown => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
-  name: null,
+  siblingIndex: uid,
   start: `${day}T00:00:00`,
   finish: `${day}T00:00:00`,
   milestone: true,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualDuration: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  grs: { style: { ...blankTaskStyle(true), milestoneShape }, taskGroupId: ROW },
 })
 
-// Why: milestoneGlyph null is the premise: a spelling at the end was put there
-// by the entrance, even for the one figure that is AT-101's default.
-const unchosenVisual = (uid: number): unknown => ({
-  taskUid: uid,
-  shapeKind: 'milestone',
-  milestoneGlyph: null,
-  fillColor: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-})
+const emptyTaskGroupDocument = (): Document => documentWith([])
 
-const emptyTaskGroupDocument = (): Document => documentWith([], [])
-
-const oneMilestoneDocument = (): Document =>
-  documentWith([milestoneTask(STANDING_UID, '2026-04-08')], [unchosenVisual(STANDING_UID)])
+const oneMilestoneDocument = (armed: string): Document => {
+  const other = ENTRANCES.find((one) => one.glyph !== armed)
+  if (other === undefined) throw new Error('premise: SH-5 pairs more than one spelling')
+  return documentWith([milestoneTask(STANDING_UID, '2026-04-08', other.glyph)])
+}
 
 const SCREEN: FrameEnvironment = {
   width: 1000,
@@ -379,11 +338,11 @@ const armedEntrances = (pane: Pane): readonly string[] =>
     .filter((entry) => entry.isArmed)
     .map((entry) => entry.icon)
 
-const scheduleOf = (loop: FrameLoop): any => (loop.document() as any).schedule
+const scheduleOf = (loop: FrameLoop): any => (loop.document() as any).scheduleData
 
 const storedGlyphOf = (loop: FrameLoop, uid: number): string | null => {
-  const visual = (scheduleOf(loop).taskVisuals as readonly any[]).find((one) => one.taskUid === uid)
-  return (visual?.milestoneGlyph ?? null) as string | null
+  const task = ((scheduleOf(loop).tasks ?? []) as readonly any[]).find((one) => one.uid === uid)
+  return (task?.grs?.style?.milestoneShape ?? null) as string | null
 }
 
 const drawnGlyphOf = (loop: FrameLoop, uid: number): string | null => {
@@ -434,7 +393,7 @@ describe('⛔ every milestone entrance sets the figure its row names (SP-2 of FR
     // failure names all of them instead of stopping at the first.
     const wrong: string[] = []
     for (const entrance of ENTRANCES) {
-      const app = stage(oneMilestoneDocument())
+      const app = stage(oneMilestoneDocument(entrance.glyph))
       app.take(GLYPH_LIST_TOGGLE)
       app.clickOnTask(STANDING_UID)
       app.take(entrance.row)
@@ -455,7 +414,7 @@ describe('⛔ every milestone entrance sets the figure its row names (SP-2 of FR
     // Why: the document half proves the click selected: an unselected milestone
     // cannot have had its figure changed by a palette press.
     const first = ENTRANCES[0] as Entrance
-    const app = stage(oneMilestoneDocument())
+    const app = stage(oneMilestoneDocument(first.glyph))
     app.take(GLYPH_LIST_TOGGLE)
     app.clickOnTask(STANDING_UID)
     app.take(first.row)
@@ -470,7 +429,7 @@ describe('⛔ every milestone entrance sets the figure its row names (SP-2 of FR
     // pass the empty case and fail this one.
     const first = ENTRANCES[0] as Entrance
     for (const selected of [false, true]) {
-      const app = stage(selected ? oneMilestoneDocument() : emptyTaskGroupDocument())
+      const app = stage(selected ? oneMilestoneDocument(first.glyph) : emptyTaskGroupDocument())
       app.take(GLYPH_LIST_TOGGLE)
       if (selected) app.clickOnTask(STANDING_UID)
       app.take(first.row)
@@ -520,7 +479,7 @@ describe('⛔ a milestone is placed with the figure that is armed (FR-001)', () 
     // clears the selection, so a road placing whatever is armed fails here.
     const app = stage(emptyTaskGroupDocument())
     app.clickEmptyCanvas()
-    expect(scheduleOf(app.loop).tasks).toHaveLength(0)
+    expect(scheduleOf(app.loop).tasks ?? []).toHaveLength(0)
   })
 
   it('the figure placed is the figure armed, for all fifteen', () => {

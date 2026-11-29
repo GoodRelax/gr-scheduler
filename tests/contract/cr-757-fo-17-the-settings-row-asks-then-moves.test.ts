@@ -113,7 +113,7 @@ describe('FO-17 -- the row on the settings face', () => {
   })
 
   it(`${WH_1_DASH}`, async () => {
-    const empty = documentOf({ tasks: [{ uid: 1, start: null, finish: null }] })
+    const empty = documentOf({ tasks: [] })
     const field = (await settledStage(empty, NEW_START)).shiftField()
     expect(readoutLinesOf(field)[0]).toBe(shiftWord('currentStart', 'ja').replace('{date}', DASH))
     expect(isDim(field, 1), 'Apply cannot be pressed').toBe(true)
@@ -205,7 +205,7 @@ describe('FR-159 / QN-15 -- Apply asks like the Time Shift, and only "proceed" w
     expect(stage.lastView().confirmation).toBeNull()
     expect(taskIn(stage.loop.document(), TASK_A)['start']).toBe('2029-03-05T08:00:00')
     expect(taskIn(stage.loop.document(), TASK_A)['finish']).toBe('2029-03-08T17:00:00')
-    expect(stage.loop.document().schedule.calendars).toEqual(WORKED().schedule.calendars)
+    expect(stage.loop.document().scheduleData.calendars).toEqual(WORKED().scheduleData.calendars)
     const field = stage.shiftField()
     expect(field.controls[0]?.text).toBe('')
     expect(readoutLinesOf(field)[0]).toBe(shiftWord('currentStart', 'ja').replace('{date}', '2029/03/05'))
@@ -214,17 +214,18 @@ describe('FR-159 / QN-15 -- Apply asks like the Time Shift, and only "proceed" w
   it('UN-13: one Undo (SK-6) brings every date of the schedule back, and S-518 / S-519 with it', async () => {
     const stage = await moved()
     await stage.press(UNDO)
-    expect(stage.loop.document().schedule).toEqual(WORKED().schedule)
+    expect(stage.loop.document().scheduleData).toEqual(WORKED().scheduleData)
     const settings = stage.loop.document().documentSettings
-    expect([settings.fitSpanStart, settings.fitSpanFinish]).toEqual([WORKED().documentSettings.fitSpanStart, WORKED().documentSettings.fitSpanFinish])
+    expect(settings?.fitDayRange).toEqual(WORKED().documentSettings?.fitDayRange)
   })
 
   // Why: DFC-2761 -- FR-159 brings every date back with one undo and WH-7 moves S-77; the shell keeps the moved scrollDate (UN-8 keeps scrolling out of undo).
   it.fails(`UN-13 / FR-159: ${FR_159_ONE_UNDO} -- S-77 scrollDate is back too`, async () => {
     const stage = await moved()
-    expect(stage.loop.document().documentSettings.scrollDate, 'premise: CM-99 moved S-77').toBe('2029-03-09T00:00:00')
+    const leftEdgeDayOf = (document: Document): unknown => (document.documentSettings?.scrollPosition as Loose | undefined)?.['leftEdgeDay']
+    expect(leftEdgeDayOf(stage.loop.document()), 'premise: CM-99 moved S-77').toBe('2029-03-09')
     await stage.press(UNDO)
-    expect(stage.loop.document().documentSettings.scrollDate).toBe(WORKED().documentSettings.scrollDate)
+    expect(leftEdgeDayOf(stage.loop.document())).toBe(leftEdgeDayOf(WORKED()))
   })
 })
 
@@ -239,16 +240,16 @@ describe(`FR-159 -- ${FR_159_AGENT}`, () => {
   it('CM-99 from the Agent API is accepted with no question standing', async () => {
     const stage = await shiftStage(WORKED())
     const api = installAgentApi({ ...stage.loop.agentApiSeams(), writerName: 'cr-757-tester', schemaVersion: '1' } as never)
-    const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'shiftScheduleToStartDate', newStartDate: NEW_START }] as never })
+    const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'shiftScheduleToStartDay', newStartDay: NEW_START }] as never })
     await stage.press({ kind: 'pointer', phase: 'move', button: 'left', x: 1, y: 1, modifiers: { ctrl: false, shift: false, alt: false, meta: false }, clickCount: 1 } as never)
-    expect(outcome.ok).toBe(true)
+    expect(outcome.isAccepted).toBe(true)
     expect(stage.lastView().confirmation).toBeNull()
     expect(taskIn(stage.loop.document(), TASK_A)['start']).toBe('2029-03-05T08:00:00')
   })
 
   it('the shell knows a CM-99 write when it lands (wholeScheduleShiftLanded follows it)', () => {
     expect(isWholeScheduleShiftWrite([[shiftTo(NEW_START)]])).toBe(true)
-    expect(isWholeScheduleShiftWrite([[{ kind: 'shiftScheduleTimes', minutes: 60 } as never]])).toBe(false)
+    expect(isWholeScheduleShiftWrite([[{ type: 'shiftScheduleByMinutes', minutes: 60 } as never]])).toBe(false)
     expect(isWholeScheduleShiftWrite([])).toBe(false)
   })
 })

@@ -24,19 +24,21 @@ const NT_7_HOW =
   '問いが立っている間、`GRS` は、画面からの書き込み（取り消し・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと。'
 const AG_9_QUESTION = '確認の問い（表 T-037 の `NT-7`）が立っている間、`GRS` は、`Agent API` の書き込みを拒否すること'
 
-const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersionUtc: string }).schemaVersionUtc
 
 // Spec: T-108
 const kindOf = (id: string): string => {
   const row = specTable('T-108').rows.find((one) => one.id === id)
   if (row === undefined) throw new Error(`table T-108 has no row ${id}`)
-  const kind = row.cells.map(bare).find((cell) => /^[a-z][A-Za-z]+$/.test(cell))
+  // Why: a cell of the row may state several values, which bare() refuses; only a cell of one command name is read.
+  const kind = row.cells.filter((cell) => /^`?[a-z][A-Za-z]+`?$/.test(cell.trim())).map(bare)[0]
   if (kind === undefined) throw new Error(`table T-108 row ${id} names no command`)
   return kind
 }
 
-// Spec: CM-1
-const titleCommand = (title: string): Record<string, unknown> => ({ kind: kindOf('CM-1'), title })
+// Spec: CM-104
+// Why: the title is written by the edit command of the project (CM-104), which names it in set.
+const titleCommand = (title: string): Record<string, unknown> => ({ type: kindOf('CM-104'), set: { title } })
 
 type Api = ReturnType<typeof installAgentApi>
 
@@ -46,14 +48,14 @@ const agentOf = (built: ShellStage): Api =>
 const apply = (api: Api, commands: readonly Record<string, unknown>[]) =>
   api.applyCommands({ expectedStamp: api.readStamp(), commands: commands as never })
 
-const titleOf = (document: Document): string => String((document.schedule.project as { title?: unknown }).title ?? '')
+const titleOf = (document: Document): string => String(document.scheduleData.project?.title ?? '')
 
 /** @purity non-pure */
 async function questionStanding(): Promise<{ built: ShellStage; api: Api }> {
   const built = await shellStage()
   const api = agentOf(built)
   const first = apply(api, [titleCommand('W3 edited before the question')])
-  expect(first.ok, 'premise: the Agent API takes a title with no question standing').toBe(true)
+  expect(first.isAccepted, 'premise: the Agent API takes a title with no question standing').toBe(true)
   await built.repaint()
   expect(built.loop.hasUnsavedEdits(), 'premise: the title left an unsaved edit').toBe(true)
   await built.open(built.file('theirs.json', jsonBytes(there())))
@@ -75,7 +77,7 @@ describe(`NT-7 -- ${NT_7_NO_WRITE}`, () => {
     const before = JSON.stringify(built.loop.document())
     const outcome = apply(api, [titleCommand('W3 written under the question')])
     await built.repaint()
-    expect(outcome.ok, `${AG_9_QUESTION} -- ${NT_7_HOW}`).toBe(false)
+    expect(outcome.isAccepted, `${AG_9_QUESTION} -- ${NT_7_HOW}`).toBe(false)
     expect(JSON.stringify(built.loop.document()), NT_7_NO_WRITE).toBe(before)
     expect(built.last().confirmation, 'the question still stands after the refused write').not.toBeNull()
   })
@@ -97,7 +99,7 @@ describe(`NT-7 -- ${NT_7_NO_WRITE}`, () => {
     expect(built.last().confirmation, 'premise: cancel took the question down').toBeNull()
     const outcome = apply(api, [titleCommand('W3 written after the answer')])
     await built.repaint()
-    expect(outcome.ok, 'with no question standing the write is taken').toBe(true)
+    expect(outcome.isAccepted, 'with no question standing the write is taken').toBe(true)
     expect(titleOf(built.loop.document())).toBe('W3 written after the answer')
   })
 })

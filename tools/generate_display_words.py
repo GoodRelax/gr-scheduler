@@ -391,11 +391,11 @@ READ_ONLY_SETTINGS_PARTS = ('heading', 'groupShowHide', 'groupLabels',
                             'unassignedRow', 'columnFilters', 'sortOrder',
                             'shown', 'hidden', 'overlaid', 'notOverlaid',
                             'monochrome', 'color', 'filterOn', 'filterOff',
-                            'stackUp', 'stackDown', 'expandedAuto', 'collapsed',
+                            'stackUp', 'stackDown',
                             'notSet', 'notSetFromTop', 'viewLeftEdge',
                             'viewTopEdge', 'groupFromTop', 'percent',
                             'itemCount', 'columnCount',
-                            'columnCountOne', 'none', 'pixels', 'defaultOrder',
+                            'columnCountOne', 'none', 'defaultOrder',
                             'sortAscending', 'sortDescending')
 
 # CR-754 (FR-038, FR-006): a `|` inside a word marks where an item name may

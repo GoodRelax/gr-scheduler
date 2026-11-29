@@ -20,10 +20,15 @@ import type { ScreenView } from '../../src/adapter/screen-renderer/screen-render
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
+  taskGroupPanelWidthPxOf,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { specTable } from '../contract/spec-table'
+import {
+  drawnSettingsOf,
+  rulerHeightPxOf,
+  type ScreenRegions,
+} from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { bare, specTable } from '../contract/spec-table'
 import { taskGroupNameFont } from '../fixtures/task-group-name-font'
 
 
@@ -395,14 +400,17 @@ const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unk
 
 const EXPORT_SETTINGS = nestedFrom(SETTINGS_DEFAULTS) as unknown as DocumentSettings
 
+const EXPORT_PANEL_WIDTH_PX = taskGroupPanelWidthPxOf(EXPORT_SETTINGS)
+const EXPORT_RULER_HEIGHT_PX = rulerHeightPxOf(drawnSettingsOf(EXPORT_SETTINGS))
+
 const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 
 const THEME_HUE = ((): number => {
-  const row = specTable('T-216').rows.find((one) => one.id === 'S-73')
-  if (row === undefined) throw new Error('table T-216 has no row S-73')
-  const found = /-?\d+(?:\.\d+)?/.exec((row.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))
-  const value = Number(found?.[0] ?? '')
-  if (!Number.isFinite(value)) throw new Error('table T-216 row S-73 states no number')
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by[DEFAULT_COLUMN] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  const value = Number(bare(angle))
+  if (!Number.isFinite(value)) throw new Error('table T-305 states no number for the S-73 default')
   return value
 })()
 
@@ -411,7 +419,7 @@ const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
   const taskGroupAreaWidth =
-    EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - EXPORT_SETTINGS.taskGroupPanelWidthPx
+    EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - EXPORT_PANEL_WIDTH_PX
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
     scheduleCanvas: {
@@ -423,14 +431,14 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
     taskGroupPanel: {
       x: 0,
       y: EXPORT_SCREEN.appHeaderHeight,
-      width: EXPORT_SETTINGS.taskGroupPanelWidthPx,
+      width: EXPORT_PANEL_WIDTH_PX,
       height: canvasHeight,
     },
     timeRuler: {
-      x: EXPORT_SETTINGS.taskGroupPanelWidthPx,
+      x: EXPORT_PANEL_WIDTH_PX,
       y: EXPORT_SCREEN.appHeaderHeight,
       width: taskGroupAreaWidth,
-      height: EXPORT_SETTINGS.rulerHeightPx,
+      height: EXPORT_RULER_HEIGHT_PX,
     },
     propertiesPanel: {
       x: EXPORT_SCREEN.width,
@@ -439,10 +447,10 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
       height: canvasHeight,
     },
     taskGroupArea: {
-      x: EXPORT_SETTINGS.taskGroupPanelWidthPx,
-      y: EXPORT_SCREEN.appHeaderHeight + EXPORT_SETTINGS.rulerHeightPx,
+      x: EXPORT_PANEL_WIDTH_PX,
+      y: EXPORT_SCREEN.appHeaderHeight + EXPORT_RULER_HEIGHT_PX,
       width: taskGroupAreaWidth,
-      height: canvasHeight - EXPORT_SETTINGS.rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding,
+      height: canvasHeight - EXPORT_RULER_HEIGHT_PX - SETTINGS_CONSTANTS.canvasPadding,
     },
   }
 })()
@@ -467,7 +475,7 @@ const EXPORT_VIEW: ScreenView = {
         depth: 1,
         ...taskGroupNameFont(1),
         indentPx: SETTINGS_CONSTANTS.taskGroupTitleIndent,
-        box: { x: 0, y: 120, width: EXPORT_SETTINGS.taskGroupPanelWidthPx, height: 60 },
+        box: { x: 0, y: 120, width: EXPORT_PANEL_WIDTH_PX, height: 60 },
         label: 'a task group that reaches the picture',
         wholeLabel: 'a task group that reaches the picture',
         isLabelTruncated: false,
@@ -509,7 +517,7 @@ const sceneOfScreenHeight = (screenHeight: number): ExportScene => {
       propertiesPanel: withHeight(EXPORT_REGIONS.propertiesPanel),
       taskGroupArea: {
         ...EXPORT_REGIONS.taskGroupArea,
-        height: canvasHeight - EXPORT_SETTINGS.rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding,
+        height: canvasHeight - EXPORT_RULER_HEIGHT_PX - SETTINGS_CONSTANTS.canvasPadding,
       },
     },
   }

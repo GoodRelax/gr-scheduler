@@ -7,20 +7,21 @@ import {
   DISPLAY_SCALE_STEPS,
   SETTINGS_CONSTANTS,
   type DocumentSettings,
+  type TableWindows,
 } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
   DATE_COLUMNS,
+  type ColumnShape,
   actualInstantsOf,
   actualLastDay,
   actualLengthOf,
   actualMinutesOf,
-  customColorOf,
-  customSideOf,
   dayOf,
   DaySpanTooWide,
   earliestPlanStartDayOf,
   isSearchWordFound,
+  isTaskGroupColor,
   lagWorkingDaysOf,
   minutesPerWorkingDayOf,
   NoWorkingDayReached,
@@ -28,24 +29,26 @@ import {
   sideOfTaskColumn,
   startSideOf,
   TENTHS_OF_A_MINUTE,
-  TRANSPARENT,
   taskByUid,
   taskGroupNameOf,
   textOfDay,
   textOfInstant,
   parentTaskResolutionsOf,
   TIME_ZONE_ROWS,
+  standardTimeZoneKeyOf,
+  timeZoneKeyOf,
+  utcOffsetOfKey,
   viewRegionOf,
   workingCalendarOf,
   workingDayShiftOf,
   type CalendarDay,
   type DateTimeSide,
-  type Dependency,
+  type Color,
   type InstantOnSide,
+  type PredecessorLink,
   type Project,
-  type Schedule,
+  type ScheduleData,
   type Task,
-  type TaskVisual,
 } from '../../entity/document-model/schedule/schedule'
 import {
   lastPicked,
@@ -64,7 +67,7 @@ import type {
   PropertiesSubject,
   ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { colorOf, inkOn, swatchOf } from '../svg-renderer/svg-renderer'
+import { colorOf, colorTextOf, inkOn, swatchOf, THEME_HUE_ROSTER as themeHueRoster, themeHueDegreesOf } from '../svg-renderer/svg-renderer'
 import type {
   AssigneeCandidate,
   AssigneeCombo,
@@ -82,7 +85,8 @@ import type {
   PropertyLink,
   ScreenViewReadings,
 } from './screen-renderer'
-import { ASSIGNEE_LIST_SEPARATOR, DISPLAY_TIME_ZONE_SLOT_SEPARATOR, FIT_SPAN_COPY_TEXT, displayLanguageOf } from './screen-renderer'
+import { ASSIGNEE_LIST_SEPARATOR, DISPLAY_TIME_ZONE_SLOT_SEPARATOR, FIT_SPAN_COPY_TEXT, displayLanguageOf, settingDefaultOf } from './screen-renderer'
+import { storedColumnOf } from './search-table-filters'
 import { dateText } from './table-window'
 import dependencyKinds from './dependency-kinds.json'
 import { iconHint, iconLabel } from './tooltips'
@@ -96,7 +100,6 @@ import {
 import displayWords from './display-words.json'
 import iconRoster from './icon-roster.json'
 import propertyItems from './property-items.json'
-import themeHueRoster from './theme-hue-roster.json'
 
 const PART_SEPARATOR = ' / '
 
@@ -109,6 +112,11 @@ const PROPERTIES_PANEL = 'Properties Panel'
 const ITEM_WORDS_BY_ROW = new Map(displayWords.properties.map((item) => [item.specTableRowId, item]))
 
 const DEPENDENCY_KINDS = dependencyKinds.dependencyKinds
+
+/** @purity pure */
+function dependencyKindOf(dependency: PredecessorLink): (typeof DEPENDENCY_KINDS)[number] | undefined {
+  return DEPENDENCY_KINDS.find((one) => one.linkType === dependency.type)
+}
 
 const SETTINGS_WORDS_BY_KEY = new Map(
   displayWords.settings.flatMap((entry) =>
@@ -200,13 +208,13 @@ type PropertyItem = {
   readonly shownFor: string | null
   readonly oneInput: boolean
 } & (
-  | { readonly heldBy: 'task'; readonly columns: readonly (keyof Task)[] }
-  | { readonly heldBy: 'taskVisual'; readonly columns: readonly (keyof TaskVisual)[] }
+  | { readonly heldBy: 'task'; readonly columns: readonly string[] }
+  | { readonly heldBy: 'taskVisual'; readonly columns: readonly string[] }
   | { readonly heldBy: 'assignment'; readonly columns: readonly ['assignee'] }
   | { readonly heldBy: 'derived'; readonly columns: readonly string[] }
-  | { readonly heldBy: 'taskGroup'; readonly columns: readonly (keyof TaskGroup)[] }
-  | { readonly heldBy: 'commentBox'; readonly columns: readonly (keyof CommentBox)[] }
-  | { readonly heldBy: 'highlightBox'; readonly columns: readonly (keyof HighlightBox)[] }
+  | { readonly heldBy: 'taskGroup'; readonly columns: readonly string[] }
+  | { readonly heldBy: 'commentBox'; readonly columns: readonly string[] }
+  | { readonly heldBy: 'highlightBox'; readonly columns: readonly string[] }
   | { readonly heldBy: 'dependency'; readonly columns: readonly string[] }
 )
 
@@ -220,13 +228,13 @@ const APPLIES_TO_TASK: AppliesTo = 'Task'
 const APPLIES_TO_TASK_GROUP: AppliesTo = 'TaskGroup'
 const APPLIES_TO_COMMENT_BOX: AppliesTo = 'CommentBox'
 const APPLIES_TO_HIGHLIGHT_BOX: AppliesTo = 'HighlightBox'
-const APPLIES_TO_DEPENDENCY: AppliesTo = 'Dependency'
+const APPLIES_TO_DEPENDENCY: AppliesTo = 'PredecessorLink'
 
 const HELD_BY_OF_OBJECT: Readonly<Partial<Record<AppliesTo, PropertyItem['heldBy']>>> = {
   TaskGroup: 'taskGroup',
   CommentBox: 'commentBox',
   HighlightBox: 'highlightBox',
-  Dependency: 'dependency',
+  PredecessorLink: 'dependency',
 }
 
 const HELD_BY_ON_A_TASK: Readonly<Record<TaskPropertyItemRow, PropertyItem['heldBy']>> = {
@@ -322,17 +330,17 @@ function nameWithUid(name: string, uid: number, language: DisplayLanguage): stri
 }
 
 /** @purity pure */
-function dependencyEndText(schedule: Schedule, uid: number, language: DisplayLanguage): string {
+function dependencyEndText(schedule: ScheduleData, uid: number, language: DisplayLanguage): string {
   return nameWithUid(taskByUid(schedule, uid)?.name ?? '', uid, language)
 }
 
 /** @purity pure */
-function linkedEndsText(schedule: Schedule, task: Task, column: string, language: DisplayLanguage): string {
+function linkedEndsText(schedule: ScheduleData, task: Task, column: string, language: DisplayLanguage): string {
   const uids =
     column === 'predecessors'
-      ? task.dependencies.map((link) => link.predecessorUid)
-      : schedule.tasks.flatMap((one) =>
-          one.dependencies.filter((link) => link.predecessorUid === task.uid).map(() => one.uid),
+      ? (task.predecessorLinks ?? []).map((link) => link.predecessorUid)
+      : (schedule.tasks ?? []).flatMap((one) =>
+          (one.predecessorLinks ?? []).filter((link) => link.predecessorUid === task.uid).map(() => one.uid),
         )
   return [...uids]
     .sort((a, b) => a - b)
@@ -343,6 +351,13 @@ function linkedEndsText(schedule: Schedule, task: Task, column: string, language
 const READ_ONLY_ROWS: readonly string[] = propertyItems.items
   .filter((item) => item.isReadOnly)
   .map((item) => item.specTableRowId)
+
+const NO_PROJECT: Project = {}
+
+/** @purity pure */
+function projectOf(schedule: ScheduleData): Project {
+  return schedule.project ?? NO_PROJECT
+}
 
 /** @purity pure */
 function textOfValue(value: unknown): string {
@@ -374,10 +389,12 @@ const DATE_TIME_ENTRY_LENGTH = 16
 
 // Trap: assumes TaskVisual has no date column; textOfItem would write a new one raw.
 /** @purity pure */
-function textOfTaskColumn(schedule: Schedule, task: Task, column: keyof Task, inTime: InstantOnSide | null): string {
-  if ((column as string) === ACTUAL_LENGTH_ITEM) return textOfActualLength(schedule, task, inTime)
-  if (!DATE_COLUMNS.Task.includes(column)) return textOfValue(task[column])
-  return inTime !== null ? textOfDateTimeColumn(task[column], sideOfTaskColumn(task, column), inTime) : textOfDateColumn(task[column])
+function textOfTaskColumn(schedule: ScheduleData, task: Task, column: string, inTime: InstantOnSide | null): string {
+  if (column === ACTUAL_LENGTH_ITEM) return textOfActualLength(schedule, task, inTime)
+  const dateColumn = DATE_COLUMNS.Task.find((one) => one === column)
+  if (dateColumn === undefined) return textOfValue(panelValueOf('Task', column, task))
+  const stored = task[dateColumn]
+  return inTime !== null ? textOfDateTimeColumn(stored, sideOfTaskColumn(task, dateColumn), inTime) : textOfDateColumn(stored)
 }
 
 // Why: the name of PR-5's row, not a Task column; the length is counted from the dates (FR-011).
@@ -385,7 +402,7 @@ const ACTUAL_LENGTH_ITEM = 'actualDuration'
 
 // Spec: PR-5
 /** @purity pure */
-function textOfActualLength(schedule: Schedule, task: Task, inTime: InstantOnSide | null): string {
+function textOfActualLength(schedule: ScheduleData, task: Task, inTime: InstantOnSide | null): string {
   if (inTime !== null) return actualLengthTextInTime(schedule, task)
   const start = dayOf(task.actualStart)
   const lastDay = actualLastDay(task)
@@ -396,11 +413,11 @@ function textOfActualLength(schedule: Schedule, task: Task, inTime: InstantOnSid
 // Spec: PR-5, TX-3, TX-10, FR-011
 // Why: with time of day the length is the working minutes from actualStart to the actual's end, spelled by TX-10.
 /** @purity pure */
-function actualLengthTextInTime(schedule: Schedule, task: Task): string {
+function actualLengthTextInTime(schedule: ScheduleData, task: Task): string {
   const within = workingCalendarOf(schedule)
   const ends = actualInstantsOf(within, task)
   if (ends === null) return textOfValue(null)
-  return lengthTextOf(actualMinutesOf(within, ends[0], ends[1]), minutesPerWorkingDayOf(schedule.project))
+  return lengthTextOf(actualMinutesOf(within, ends[0], ends[1]), minutesPerWorkingDayOf(projectOf(schedule)))
 }
 
 interface Assignee {
@@ -420,20 +437,21 @@ function compareAssignees(a: Assignee, b: Assignee): number {
 // Why: no FR-059 work-resource filter: this surface edits assignments, and a hidden resource could not be removed.
 // In document order: the first is the primary (AS-13).
 /** @purity pure */
-function assigneesOf(schedule: Schedule, taskUid: number): readonly Assignee[] {
+function assigneesOf(schedule: ScheduleData, taskUid: number): readonly Assignee[] {
   const assignees: Assignee[] = []
 
-  for (const assignment of schedule.assignments) {
-    if (assignment.taskUid !== taskUid || assignment.resourceUid === null) continue
-    const resource = schedule.resources.find((held) => held.uid === assignment.resourceUid)
-    if (resource === undefined || resource.name === null) continue
+  const resources = schedule.resources ?? []
+  for (const assignment of schedule.assignments ?? []) {
+    if (assignment.taskUid !== taskUid || assignment.resourceUid === undefined) continue
+    const resource = resources.find((held) => held.uid === assignment.resourceUid)
+    if (resource?.name === undefined) continue
     assignees.push({ name: resource.name, uid: resource.uid })
   }
   return assignees
 }
 
 /** @purity pure */
-function assigneeText(schedule: Schedule, taskUid: number): string {
+function assigneeText(schedule: ScheduleData, taskUid: number): string {
   return assigneesOf(schedule, taskUid)
     .map((assignee) => assignee.name)
     .join(PART_SEPARATOR)
@@ -441,10 +459,10 @@ function assigneeText(schedule: Schedule, taskUid: number): string {
 
 // Spec: AS-5, AS-9
 /** @purity pure */
-function assigneeChoices(schedule: Schedule): readonly Assignee[] {
+function assigneeChoices(schedule: ScheduleData): readonly Assignee[] {
   const people: Assignee[] = []
-  for (const resource of schedule.resources) {
-    if (resource.name === null) continue
+  for (const resource of schedule.resources ?? []) {
+    if (resource.name === undefined) continue
     people.push({ name: resource.name, uid: resource.uid })
   }
   people.sort(compareAssignees)
@@ -455,44 +473,142 @@ const MULTILINE_COLUMNS: readonly string[] = ['notes', 'text']
 
 type ShapedEntity = keyof typeof COLUMN_SHAPES
 
+// Why: TaskVisual is the panel's holder only; beta keeps it as task.grs.style.
+type PanelEntity = AppliesTo | 'TaskVisual'
+
+interface BetaPlace {
+  readonly shape: ShapedEntity
+  readonly column: string
+  readonly path: readonly string[]
+  readonly isColor?: true
+  readonly isClearable?: true
+  readonly isOpacity?: true
+  readonly isTaskGroupColor?: true
+}
+
+type ShapePlace = Omit<BetaPlace, 'path'>
+
+type PlaceMarks = Omit<ShapePlace, 'shape' | 'column'>
+
+const NO_MARKS: PlaceMarks = {}
+
+/** @purity pure */
+function placeAt(shape: ShapedEntity, column: string, marks: PlaceMarks = NO_MARKS): ShapePlace {
+  return { shape, column, ...marks }
+}
+
+const PATH_STEP = '.'
+
+const COLOR: PlaceMarks = { isColor: true }
+const CLEARABLE_COLOR: PlaceMarks = { isColor: true, isClearable: true }
+const OPACITY: PlaceMarks = { isOpacity: true }
+const TASK_GROUP_COLOR: PlaceMarks = { ...CLEARABLE_COLOR, isTaskGroupColor: true }
+
+// Spec: T-016, T-056
+// Why: a table T-016 column is its beta path from the entity (CR-851), so the path is the column split at its dots;
+// a nested place names the shape holding its last step and the marks of its value (unlisted: the entity's own column).
+const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, ShapePlace>> } = {
+  TaskVisual: {
+    'grs.style.milestoneShape': placeAt('TaskStyle', 'milestoneShape'),
+    'grs.style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
+    'grs.style.stroke.color': placeAt('Stroke', 'color', CLEARABLE_COLOR),
+    'grs.style.fill.color': placeAt('Paint', 'color', CLEARABLE_COLOR),
+  },
+  TaskGroup: {
+    'style.color': placeAt('TaskGroupStyle', 'color', TASK_GROUP_COLOR),
+  },
+  CommentBox: {
+    'style.font.sizePx': placeAt('CommentBoxStyle', 'font.sizePx'),
+    'style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
+    // Why: CV-9 offers no transparent on the comment box line (FR-019), though the beta stroke may be left out.
+    'style.stroke.color': placeAt('Stroke', 'color', COLOR),
+    'style.fill.color': placeAt('Paint', 'color', COLOR),
+    'style.fill.opacityPercent': placeAt('Paint', 'opacityPercent', OPACITY),
+    'style.font.color': placeAt('CommentBoxStyle', 'font.color', COLOR),
+  },
+  HighlightBox: {
+    'style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
+    'style.stroke.color': placeAt('Stroke', 'color', CLEARABLE_COLOR),
+    'style.fill.color': placeAt('Paint', 'color', COLOR),
+    'style.fill.opacityPercent': placeAt('Paint', 'opacityPercent', OPACITY),
+  },
+}
+
+const TASK_VISUAL_SHAPE: ShapedEntity = 'TaskStyle'
+
+// Why: every other holder is read by the shape of its own name.
+/** @purity pure */
+function ownShapeOf(entity: PanelEntity): ShapedEntity {
+  return entity === 'TaskVisual' ? TASK_VISUAL_SHAPE : entity
+}
+
+/** @purity pure */
+function betaPlaceOf(entity: PanelEntity, column: string): BetaPlace {
+  const place = BETA_PLACES[entity]?.[column] ?? placeAt(ownShapeOf(entity), column)
+  return { ...place, path: column.split(PATH_STEP) }
+}
+
+// Temporary: CR-851 behaviour: CV-3, a custom color is spelled by its light side. Until: the color worker
+// settles the dark side's entrance.
+const TRANSPARENT = 'transparent'
+
+/** @purity pure */
+function colorControlTextOf(value: unknown): string {
+  return colorTextOf(value instanceof Object ? (value as Color) : undefined, false) ?? ''
+}
+
+const FULL_PERCENT = 100
+
+// Spec: PR-24, PR-27
+// Why: the panel shows the opacity the row holds, 100 = opaque (DFC-3710); an absent opacity is fully opaque.
+/** @purity pure */
+function shownOpacityOf(opacity: unknown): number {
+  return typeof opacity === 'number' ? opacity : FULL_PERCENT
+}
+
+/** @purity pure */
+function panelValueOf(entity: PanelEntity, column: string, held: object): unknown {
+  const place = betaPlaceOf(entity, column)
+  const value = place.path.reduce<unknown>((at, step) => (at instanceof Object ? (at as Record<string, unknown>)[step] : undefined), held)
+  if (place.isColor === true) return colorControlTextOf(value)
+  return place.isOpacity === true ? shownOpacityOf(value) : value
+}
+
+/** @purity pure */
+function shapeOfPlace(place: BetaPlace): ColumnShape | undefined {
+  return COLUMN_SHAPES[place.shape][place.column]
+}
+
 // Spec: IMPS-28
 /** @purity pure */
-function controlKindOf(entity: ShapedEntity, column: string): PropertyControlKind {
+function controlKindOf(entity: PanelEntity, column: string): PropertyControlKind {
+  const place = betaPlaceOf(entity, column)
   // Trap: keep these first: notes and dates are strings.
-  if (COLUMN_SHAPES[entity][column]?.kind === 'color') return 'color'
+  if (place.isColor === true) return 'color'
   if (MULTILINE_COLUMNS.includes(column)) return 'multiline'
-  // Why: PR-5 has no column shape to read since AT-35 retired, and table T-016 still takes a number.
+  // Why: PR-5 has no column shape to read since Task.actualDuration left the schema, and table T-016 still takes a number.
   if (entity === 'Task' && column === ACTUAL_LENGTH_ITEM) return 'number'
   const dateRoster: Partial<Record<ShapedEntity, readonly string[]>> = DATE_COLUMNS
-  if ((dateRoster[entity] ?? []).includes(column)) return 'date'
-
-  const shape = COLUMN_SHAPES[entity][column]
+  if ((dateRoster[place.shape] ?? []).includes(place.column)) return 'date'
+  const shape = shapeOfPlace(place)
   if (shape === undefined) return 'text'
-  switch (shape.kind) {
-    case 'enum':
-      return 'choice'
-    case 'boolean':
-      return 'boolean'
-    case 'integer':
-    case 'number':
-      return 'number'
-    default:
-      return 'text'
-  }
+  if (shape.kind === 'boolean') return 'boolean'
+  if (shape.choices !== null) return 'choice'
+  return shape.kind === 'integer' || shape.kind === 'number' ? 'number' : 'text'
 }
 
 // Spec: IMPS-43, IMPS-47, IMPS-51
 /** @purity pure */
 function controlOf(
   key: PropertyFieldKey,
-  entity: ShapedEntity,
+  entity: PanelEntity,
   column: string,
   text: string,
   labelCoef: number,
 ): PropertyControl {
   const kind = controlKindOf(entity, column)
-  const shape = COLUMN_SHAPES[entity][column]
-  const choices = kind === 'choice' ? (shape?.choices ?? null) : null
+  const shape = shapeOfPlace(betaPlaceOf(entity, column))
+  const choices = kind === 'choice' ? (shape?.choices?.map(String) ?? null) : null
   return {
     key,
     kind,
@@ -504,7 +620,7 @@ function controlOf(
   }
 }
 
-const PARENT_COLUMN: keyof Task & string = 'parentTaskUid'
+const PARENT_COLUMN = 'parentTaskUid'
 
 const COUNT_SLOT = '{n}'
 
@@ -519,16 +635,16 @@ interface ParentShown {
 // Why: an empty name would draw a link with nothing to press, so the uid stands in for it.
 /** @purity pure */
 function linkedNameOf(task: Task): string {
-  return task.name === null || task.name === '' ? String(task.uid) : task.name
+  return task.name === undefined || task.name === '' ? String(task.uid) : task.name
 }
 
 // Spec: PTL-15, VS-2, IP-1, IP-2, IP-5, VO-4
 // Why: the stated value is read first, so a stated milestone parent still shows (PTL-15 1) though IP-2 reads past it.
 /** @purity pure */
-function parentShownOf(schedule: Schedule, task: Task, language: DisplayLanguage): ParentShown {
-  const stated = task.parentTaskUid === null ? null : taskByUid(schedule, task.parentTaskUid)
+function parentShownOf(schedule: ScheduleData, task: Task, language: DisplayLanguage): ParentShown {
+  const stated = task.parentTaskUid === undefined ? null : taskByUid(schedule, task.parentTaskUid)
   if (stated !== null) return { text: linkedNameOf(stated), link: { taskUid: stated.uid, canUnlink: true } }
-  const resolution = parentTaskResolutionsOf({ schedule }, task.uid).get(task.uid)
+  const resolution = parentTaskResolutionsOf({ scheduleData: schedule }, task.uid).get(task.uid)
   const word = (part: string): string | null => PROPERTY_FIELD_WORDS.get(part)?.[language] ?? null
   const derived = resolution?.kind === 'derived' ? taskByUid(schedule, resolution.parentUid) : null
   if (derived !== null) {
@@ -545,7 +661,7 @@ function parentShownOf(schedule: Schedule, task: Task, language: DisplayLanguage
 // Spec: PTL-15, PTL-16, PTL-17, PR-15, FR-006, IMPS-1418
 // Why: plain words carry no control, so they draw as text and never as a link that does nothing (PTL-15).
 /** @purity pure */
-function parentField(schedule: Schedule, task: Task, item: TaskPropertyItem, language: DisplayLanguage): PropertyField {
+function parentField(schedule: ScheduleData, task: Task, item: TaskPropertyItem, language: DisplayLanguage): PropertyField {
   const shown = parentShownOf(schedule, task, language)
   const key: PropertyFieldKey = { holder: 'task', uid: task.uid, column: PARENT_COLUMN }
   const control: PropertyControl = {
@@ -570,7 +686,7 @@ function parentField(schedule: Schedule, task: Task, item: TaskPropertyItem, lan
 // Why: the schema leaves these columns unbounded on purpose; table T-217 holds their range (FR-006).
 /** @purity pure */
 function annotationBoundsOf(
-  entity: ShapedEntity,
+  entity: PanelEntity,
   column: string,
 ): { readonly min: number; readonly max: number; readonly default: number } | null {
   const key = `${entity}.${column}`
@@ -578,10 +694,10 @@ function annotationBoundsOf(
 }
 
 // Why: a null font size is drawn at the table's default, so its field shows that number instead of an empty box.
-const SHOWS_ITS_DEFAULT: ReadonlySet<string> = new Set(['CommentBox.fontSizePx'])
+const SHOWS_ITS_DEFAULT: ReadonlySet<string> = new Set(['CommentBox.style.font.sizePx'])
 
 /** @purity pure */
-function shownValueOf(entity: ShapedEntity, column: string, value: unknown): unknown {
+function shownValueOf(entity: PanelEntity, column: string, value: unknown): unknown {
   if ((value !== null && value !== undefined) || !SHOWS_ITS_DEFAULT.has(`${entity}.${column}`)) return value
   return annotationBoundsOf(entity, column)?.default ?? value
 }
@@ -607,7 +723,7 @@ export function widthOf(text: string, choices: readonly string[] | null, labelCo
 // Spec: AS-5, AS-6
 // Why: the uid is added to a name only where two people share it (AS-6).
 /** @purity pure */
-function assigneeComboOf(schedule: Schedule, language: DisplayLanguage): Omit<AssigneeCombo, 'seated' | 'fieldWord'> {
+function assigneeComboOf(schedule: ScheduleData, language: DisplayLanguage): Omit<AssigneeCombo, 'seated' | 'fieldWord'> {
   const people = assigneeChoices(schedule)
   const shared = (name: string): boolean => people.filter((one) => one.name === name).length > 1
   const held = {
@@ -647,7 +763,7 @@ const UNASSIGN_TEXT = '-'
 // Why: one field: the people seated in document order, the primary's word and the mark when more sit (FR-059).
 /** @purity pure */
 function assigneeControls(
-  schedule: Schedule,
+  schedule: ScheduleData,
   taskUid: number,
   language: DisplayLanguage,
 ): readonly PropertyControl[] {
@@ -679,7 +795,7 @@ function drawnColumnsOf<Column>(item: { readonly oneInput: boolean; readonly col
 
 /** @purity pure */
 function controlsOfItem(
-  schedule: Schedule,
+  schedule: ScheduleData,
   task: Task,
   item: TaskPropertyItem,
   labelCoef: number,
@@ -689,20 +805,17 @@ function controlsOfItem(
   if (READ_ONLY_ROWS.includes(item.row) || item.heldBy === 'derived') return []
   if (item.heldBy === 'assignment') return assigneeControls(schedule, task.uid, language)
 
-  const entity: ShapedEntity = item.heldBy === 'task' ? 'Task' : 'TaskVisual'
-  const visual = schedule.taskVisuals.find((held) => held.taskUid === task.uid) ?? null
+  const entity: PanelEntity = item.heldBy === 'task' ? 'Task' : 'TaskVisual'
 
   return drawnColumnsOf<string>(item).map((column) => {
     const key: PropertyFieldKey =
       item.heldBy === 'task'
-        ? { holder: 'task', uid: task.uid, column: column as keyof Task & string }
-        : { holder: 'taskVisual', uid: task.uid, column: column as keyof TaskVisual & string }
+        ? { holder: 'task', uid: task.uid, column }
+        : { holder: 'taskVisual', uid: task.uid, column }
     const text =
       item.heldBy === 'task'
-        ? textOfTaskColumn(schedule, task, column as keyof Task, inTime)
-        : visual === null
-          ? ''
-          : textOfValue(visual[column as keyof TaskVisual])
+        ? textOfTaskColumn(schedule, task, column, inTime)
+        : textOfValue(panelValueOf('TaskVisual', column, task))
     const control = controlOf(key, entity, column, text, labelCoef)
     return inTime !== null ? controlInTime(control, column) : control
   })
@@ -721,9 +834,8 @@ const TYPED_LENGTH_COLUMNS: readonly string[] = ['actualDuration', 'linkLag']
 
 /** @purity pure */
 function textOfItem(
-  schedule: Schedule,
+  schedule: ScheduleData,
   task: Task,
-  visual: TaskVisual | null,
   item: TaskPropertyItem,
   language: DisplayLanguage,
   inTime: InstantOnSide | null,
@@ -732,8 +844,7 @@ function textOfItem(
     case 'task':
       return drawnColumnsOf(item).map((column) => textOfTaskColumn(schedule, task, column, inTime)).join(PART_SEPARATOR)
     case 'taskVisual':
-      if (visual === null) return ''
-      return item.columns.map((column) => textOfValue(visual[column])).join(PART_SEPARATOR)
+      return item.columns.map((column) => textOfValue(panelValueOf('TaskVisual', column, task))).join(PART_SEPARATOR)
     case 'assignment':
       return assigneeText(schedule, task.uid)
     case 'derived':
@@ -744,19 +855,17 @@ function textOfItem(
 // Spec: IMPS-1, IMPS-14, IMPS-2
 /** @purity pure */
 function taskFields(
-  schedule: Schedule,
+  schedule: ScheduleData,
   task: Task,
   labelCoef: number,
   language: DisplayLanguage,
   inTime: InstantOnSide | null,
 ): readonly PropertyField[] {
-  const visual = schedule.taskVisuals.find((held) => held.taskUid === task.uid) ?? null
-
   const isMilestone = task.milestone === true
   return TASK_ITEMS.filter((item) => isShownFor(item, task)).map((item) => item.columns[0] === PARENT_COLUMN ? parentField(schedule, task, item, language) : ({
     row: item.row,
     name: itemName(item.row, language, isMilestone),
-    text: textOfItem(schedule, task, visual, item, language, inTime),
+    text: textOfItem(schedule, task, item, language, inTime),
     isEditable: !READ_ONLY_ROWS.includes(item.row) && item.heldBy !== 'derived',
     controls: item.heldBy === 'derived'
       ? linkedEndControls(schedule, task, item.columns[0] ?? '', language, inTime)
@@ -766,12 +875,12 @@ function taskFields(
 
 interface LinkedEnd {
   readonly uid: number
-  readonly dependency: Dependency
+  readonly dependency: PredecessorLink
 }
 
 const PREDECESSORS_COLUMN = 'predecessors'
 
-const DEPENDENCIES_KEY_COLUMN: keyof Task & string = 'dependencies'
+const DEPENDENCIES_KEY_COLUMN = 'dependencies'
 
 const ABBREVIATION_SLOT = '{abbreviation}'
 
@@ -780,12 +889,12 @@ const LAG_SLOT = '{lag}'
 const LINK_HINT_PART_PREFIX = 'linkHint'
 
 /** @purity pure */
-function linkedEndsOf(schedule: Schedule, task: Task, column: string): readonly LinkedEnd[] {
+function linkedEndsOf(schedule: ScheduleData, task: Task, column: string): readonly LinkedEnd[] {
   const ends =
     column === PREDECESSORS_COLUMN
-      ? task.dependencies.map((dependency) => ({ uid: dependency.predecessorUid, dependency }))
-      : schedule.tasks.flatMap((one) =>
-          one.dependencies.filter((link) => link.predecessorUid === task.uid).map((dependency) => ({ uid: one.uid, dependency })),
+      ? (task.predecessorLinks ?? []).map((dependency) => ({ uid: dependency.predecessorUid, dependency }))
+      : (schedule.tasks ?? []).flatMap((one) =>
+          (one.predecessorLinks ?? []).filter((link) => link.predecessorUid === task.uid).map((dependency) => ({ uid: one.uid, dependency })),
         )
   return [...ends].sort((a, b) => a.uid - b.uid)
 }
@@ -793,8 +902,8 @@ function linkedEndsOf(schedule: Schedule, task: Task, column: string): readonly 
 // Spec: IMPS-317
 // Why: FS carries no badge, so a document of FS links shows names only and a rarer kind stands out.
 /** @purity pure */
-function badgeOf(dependency: Dependency, language: DisplayLanguage): PropertyBadge | null {
-  const kind = DEPENDENCY_KINDS.find((one) => one.linkType === dependency.linkType)
+function badgeOf(dependency: PredecessorLink, language: DisplayLanguage): PropertyBadge | null {
+  const kind = dependencyKindOf(dependency)
   if (kind === undefined || kind.specTableRowId === FINISH_TO_START_ROW) return null
   const hint = PROPERTY_FIELD_WORDS.get(`${LINK_HINT_PART_PREFIX}${kind.abbreviation}`)?.[language] ?? ''
   return { text: kind.abbreviation, hint: hint.replace(ABBREVIATION_SLOT, () => kind.abbreviation) }
@@ -807,8 +916,8 @@ const PLUS_SIGN = '+'
 // Spec: IMPS-350
 // Why: read in working days whatever unit it was taken in; a lag no day count settles is read through the day's minutes.
 /** @purity pure */
-function lagWordOf(project: Project, dependency: Dependency, language: DisplayLanguage, inTime: InstantOnSide | null): string {
-  if (dependency.linkLag === null || dependency.linkLag === 0) return ''
+function lagWordOf(project: Project, dependency: PredecessorLink, language: DisplayLanguage, inTime: InstantOnSide | null): string {
+  if (dependency.linkLag === undefined || dependency.linkLag === 0) return ''
   const typed = typedLagTextOf(project, dependency, inTime)
   if (typed !== null) return `${dependency.linkLag > 0 ? PLUS_SIGN : ''}${typed}`
   const minutesPerDay = minutesPerWorkingDayOf(project)
@@ -820,7 +929,7 @@ function lagWordOf(project: Project, dependency: Dependency, language: DisplayLa
 // Spec: PR-37, PR-38, PTL-16
 /** @purity pure */
 function linkedEndControls(
-  schedule: Schedule,
+  schedule: ScheduleData,
   task: Task,
   column: string,
   language: DisplayLanguage,
@@ -829,7 +938,7 @@ function linkedEndControls(
   return linkedEndsOf(schedule, task, column).map((end) => {
     const linked = taskByUid(schedule, end.uid)
     const badge = badgeOf(end.dependency, language)
-    const lag = lagWordOf(schedule.project, end.dependency, language, inTime)
+    const lag = lagWordOf(projectOf(schedule), end.dependency, language, inTime)
     return {
       key: { holder: 'task', uid: task.uid, column: DEPENDENCIES_KEY_COLUMN },
       kind: 'taskReference',
@@ -883,20 +992,25 @@ function shownLagNumber(value: number): string {
 
 // Spec: IMPS-363
 /** @purity pure */
+function positiveOrNull(value: number | undefined): number | null {
+  return value !== undefined && value > 0 ? value : null
+}
+
+/** @purity pure */
 function minutesOfUnit(project: Project, length: LagUnitLength): number | null {
   const minutesPerDay = minutesPerWorkingDayOf(project)
   switch (length) {
     case 'workingDay': return minutesPerDay
-    case 'workingWeek': return project.minutesPerWeek !== null && project.minutesPerWeek > 0 ? project.minutesPerWeek : null
-    case 'workingMonth': return project.daysPerMonth !== null && project.daysPerMonth > 0 ? project.daysPerMonth * minutesPerDay : null
+    case 'workingWeek': return positiveOrNull(project.minutesPerWeek)
+    case 'workingMonth': return positiveOrNull(project.daysPerMonth === undefined ? undefined : project.daysPerMonth * minutesPerDay)
     default: return length
   }
 }
 
 // Spec: IMPS-350, IMPS-359, IMPS-361, IMPS-364
 /** @purity pure */
-function lagText(project: Project, dependency: Dependency, inTime: InstantOnSide | null): string {
-  if (dependency.linkLag === null) return ''
+function lagText(project: Project, dependency: PredecessorLink, inTime: InstantOnSide | null): string {
+  if (dependency.linkLag === undefined) return ''
   const spelled = typedLagTextOf(project, dependency, inTime)
   if (spelled !== null) return spelled
   const workingDays = lagWorkingDaysOf(dependency, minutesPerWorkingDayOf(project))
@@ -913,7 +1027,7 @@ function lagText(project: Project, dependency: Dependency, inTime: InstantOnSide
 // Spec: FR-009, TX-3, TX-10, AT-48, IMPS-352
 // Why: null is no time of day, or a format not typed in d / h / m; that lag keeps the spelling of FR-009.
 /** @purity pure */
-function typedLagTextOf(project: Project, dependency: Dependency, inTime: InstantOnSide | null): string | null {
+function typedLagTextOf(project: Project, dependency: PredecessorLink, inTime: InstantOnSide | null): string | null {
   const lag = dependency.linkLag ?? 0
   if (inTime === null) return null
   if (lag !== 0 && !TYPED_LAG_FORMATS.includes(dependency.lagFormat ?? 0)) return null
@@ -921,21 +1035,26 @@ function typedLagTextOf(project: Project, dependency: Dependency, inTime: Instan
 }
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/document-commands.json (table T-108, TypedLag.lagUnit).
+// From docs/spec/_source/document-commands.json (table T-108, Lag.displayUnit).
 // Spec: T-108, TX-10
-const LENGTH_LETTERS = ['d', 'h', 'm'] as const
+const LENGTH_LETTERS = ['day', 'hour', 'minute'] as const
 // </generated>
+
+// Why: the generated values name the unit as a word (CR-851); TX-10 spells it with these letters, as name-label.ts does.
+const LETTER_OF_UNIT: Readonly<Record<(typeof LENGTH_LETTERS)[number], string>> = { day: 'd', hour: 'h', minute: 'm' }
 
 // Why: the formats whose symbol is a letter TX-10 spells a length with (7 d, 5 h, 3 m), read off the one table of codes.
 const TYPED_LAG_FORMATS: readonly number[] = [...LAG_FORMAT_UNITS]
-  .filter(([, unit]) => (LENGTH_LETTERS as readonly string[]).includes(unit.symbol))
+  .filter(([, unit]) => LENGTH_LETTERS.some((one) => LETTER_OF_UNIT[one] === unit.symbol))
   .map(([format]) => format)
+
+const DEPENDENCY_KIND_COLUMN = 'type'
 
 // Spec: IMPS-317, IMPS-318, IMPS-368
 /** @purity pure */
 function dependencyText(
-  schedule: Schedule,
-  dependency: Dependency,
+  schedule: ScheduleData,
+  dependency: PredecessorLink,
   successorUid: number,
   column: string,
   language: DisplayLanguage,
@@ -943,18 +1062,18 @@ function dependencyText(
 ): string {
   if (column === 'predecessorUid') return dependencyEndText(schedule, dependency.predecessorUid, language)
   if (column === 'successorUid') return dependencyEndText(schedule, successorUid, language)
-  if (column === 'linkLag') return lagText(schedule.project, dependency, inTime)
-  if (column !== 'linkType') return textOfValue((dependency as unknown as Record<string, unknown>)[column])
-  const kind = DEPENDENCY_KINDS.find((one) => one.linkType === dependency.linkType)
-  return kind === undefined ? textOfValue(dependency.linkType) : kind.abbreviation
+  if (column === 'linkLag') return lagText(projectOf(schedule), dependency, inTime)
+  if (column !== DEPENDENCY_KIND_COLUMN) return textOfValue(panelValueOf('PredecessorLink', column, dependency))
+  const kind = dependencyKindOf(dependency)
+  return kind === undefined ? textOfValue(dependency.type) : kind.abbreviation
 }
 
 // Spec: IMPS-349, IMPS-366, IMPS-367
 // Why: only the lag is editable (CM-38); kind and both ends are read-only rows of table T-016.
 /** @purity pure */
 function dependencyFields(
-  schedule: Schedule,
-  dependency: Dependency,
+  schedule: ScheduleData,
+  dependency: PredecessorLink,
   successorUid: number,
   ordinal: number,
   labelCoef: number,
@@ -962,11 +1081,11 @@ function dependencyFields(
   inTime: InstantOnSide | null,
 ): readonly PropertyField[] {
   return DEPENDENCY_ITEMS.map((item) => {
-    const column = (item.columns[0] ?? '') as keyof Dependency & string
+    const column = item.columns[0] ?? ''
     const isEditable = !READ_ONLY_ROWS.includes(item.row)
     const key: PropertyFieldKey = { holder: 'dependency', successorUid, ordinal, column }
     const text = dependencyText(schedule, dependency, successorUid, column, language, inTime)
-    const control = controlOf(key, 'Dependency', column, text, labelCoef)
+    const control = controlOf(key, 'PredecessorLink', column, text, labelCoef)
     return {
       row: item.row,
       name: itemName(item.row, language),
@@ -987,7 +1106,7 @@ function subjectOf(selection: Selection): ItemRef | null {
 // Spec: IMPS-19, IMPS-10
 /** @purity pure */
 function fieldsOfItem(
-  schedule: Schedule,
+  schedule: ScheduleData,
   subject: ItemRef,
   labelCoef: number,
   language: DisplayLanguage,
@@ -1000,14 +1119,14 @@ function fieldsOfItem(
     }
     case 'dependency': {
       const successor = taskByUid(schedule, subject.successorUid)
-      const dependency = successor?.dependencies[subject.ordinal]
+      const dependency = successor?.predecessorLinks?.[subject.ordinal]
       if (successor === null || dependency === undefined) return null
       return dependencyFields(schedule, dependency, successor.uid, subject.ordinal, labelCoef, language, inTime)
     }
     case 'commentBox':
-      return fieldsOfFound(schedule.commentBoxes.find(withId(subject.id)), commentBoxRows, labelCoef, language)
+      return fieldsOfFound((schedule.commentBoxes ?? []).find(withId(subject.id)), commentBoxRows, labelCoef, language)
     case 'highlightBox': {
-      const box = schedule.highlightBoxes.find(withId(subject.id))
+      const box = (schedule.highlightBoxes ?? []).find(withId(subject.id))
       return fieldsOfFound(box, highlightBoxRows, labelCoef, language)
     }
     case 'statusLine':
@@ -1022,7 +1141,7 @@ function withId(id: string): (one: { readonly id: string }) => boolean {
 }
 
 /** @purity pure */
-function fieldsOfFound<Held>(
+function fieldsOfFound<Held extends object>(
   found: Held | undefined,
   rowsOf: (held: Held) => ObjectRows<Held>,
   labelCoef: number,
@@ -1033,35 +1152,35 @@ function fieldsOfFound<Held>(
 
 /** @purity pure */
 function commentBoxRows(box: CommentBox): ObjectRows<CommentBox> {
-  const keyOf = (column: keyof CommentBox & string): PropertyFieldKey => ({ holder: 'commentBox', id: box.id, column })
+  const keyOf = (column: string): PropertyFieldKey => ({ holder: 'commentBox', id: box.id, column })
   return { items: COMMENT_BOX_ITEMS, held: box, keyOf, entity: 'CommentBox' }
 }
 
 /** @purity pure */
 function highlightBoxRows(box: HighlightBox): ObjectRows<HighlightBox> {
-  const keyOf = (column: keyof HighlightBox & string): PropertyFieldKey => ({ holder: 'highlightBox', id: box.id, column })
+  const keyOf = (column: string): PropertyFieldKey => ({ holder: 'highlightBox', id: box.id, column })
   return { items: HIGHLIGHT_BOX_ITEMS, held: box, keyOf, entity: 'HighlightBox' }
 }
 
-type CommentBox = Schedule['commentBoxes'][number]
-type HighlightBox = Schedule['highlightBoxes'][number]
+type CommentBox = NonNullable<ScheduleData['commentBoxes']>[number]
+type HighlightBox = NonNullable<ScheduleData['highlightBoxes']>[number]
 
 interface ItemRows {
   readonly row: string
   readonly columns: readonly string[]
 }
 
-interface ObjectRows<Held> {
-  readonly items: readonly { readonly row: string; readonly columns: readonly (keyof Held & string)[] }[]
+interface ObjectRows<Held extends object> {
+  readonly items: readonly { readonly row: string; readonly columns: readonly string[] }[]
   readonly held: Held
-  readonly keyOf: (column: keyof Held & string) => PropertyFieldKey
-  readonly entity: ShapedEntity
+  readonly keyOf: (column: string) => PropertyFieldKey
+  readonly entity: PanelEntity
   readonly rowOf?: (item: ItemRows) => string
 }
 
 // Spec: T-016, MK-13, FR-019, IMPS-1, IMPS-14, IMPS-8
 /** @purity pure */
-function objectFields<Held>(
+function objectFields<Held extends object>(
   rows: ObjectRows<Held>,
   labelCoef: number,
   language: DisplayLanguage,
@@ -1073,12 +1192,12 @@ function objectFields<Held>(
     return {
       row: rows.rowOf?.(item) ?? item.row,
       name: itemName(item.row, language),
-      text: item.columns.map((column) => textOfValue(shownValueOf(entity, column, held[column]))).join(PART_SEPARATOR),
+      text: item.columns.map((column) => textOfValue(shownValueOf(entity, column, panelValueOf(entity, column, held)))).join(PART_SEPARATOR),
       isEditable: !READ_ONLY_ROWS.includes(item.row),
       controls: READ_ONLY_ROWS.includes(item.row)
         ? []
         : item.columns.map((column) =>
-          controlOf(keyOf(column), entity, column, textOfValue(shownValueOf(entity, column, held[column])), labelCoef)),
+          controlOf(keyOf(column), entity, column, textOfValue(shownValueOf(entity, column, panelValueOf(entity, column, held))), labelCoef)),
     }
   })
 }
@@ -1094,7 +1213,7 @@ const COMMAND_PRESS_TEXT = 'bringToFront'
 function commandField(
   row: string,
   key: PropertyFieldKey,
-  entity: ShapedEntity,
+  entity: PanelEntity,
   labelCoef: number,
   language: DisplayLanguage,
 ): PropertyField {
@@ -1103,7 +1222,7 @@ function commandField(
   return { row, name: '', text: '', isEditable: true, controls: [{ ...control, press: word, widthInFontSizes: widthOf(word, null, labelCoef) }] }
 }
 
-type TaskGroup = Schedule['taskGroups'][number]
+type TaskGroup = NonNullable<ScheduleData['taskGroups']>[number]
 
 const TASK_GROUP_NAME_COLUMN = 'name'
 const TASK_GROUP_NAME_FIELD_TASK_GROUP = 'AT-53'
@@ -1117,7 +1236,7 @@ function declaredRowOf(item: ItemRows): string {
 
 const TASK_GROUP_MIN_HEIGHT_WORDS = new Map(displayWords.rowMinHeightField.map((entry) => [entry.part, entry.text]))
 
-const MIN_HEIGHT_COLUMN: keyof TaskGroup & string = 'minHeightPx'
+const MIN_HEIGHT_COLUMN = 'minHeightPx'
 
 const READOUT_PX_SLOT = '{px}'
 
@@ -1163,13 +1282,13 @@ const MIN_HEIGHT_READOUT_TASK_GROUP = 'MH-3'
 // Why: the name field shows the name the panel shows (FR-058), so a derived name is not an empty field (DFC-3320).
 /** @purity pure */
 function groupFields(
-  schedule: Schedule,
+  schedule: ScheduleData,
   group: TaskGroup,
   labelCoef: number,
   language: DisplayLanguage,
   placedTaskGroups: readonly TaskGroupPlacement[],
 ): readonly PropertyField[] {
-  const keyOf = (column: keyof TaskGroup & string): PropertyFieldKey => ({
+  const keyOf = (column: string): PropertyFieldKey => ({
     holder: 'taskGroup',
     taskGroupId: group.id,
     column,
@@ -1192,7 +1311,7 @@ function onlyTaskGroupId(taskGroupIds: readonly string[]): string | null {
 // Why: one subject's fields only (FR-006 MUST NOT): a picked item's, else the one picked task group's.
 /** @purity pure */
 function fieldsOfSubject(
-  schedule: Schedule,
+  schedule: ScheduleData,
   subject: PropertiesSubject,
   labelCoef: number,
   language: DisplayLanguage,
@@ -1205,7 +1324,7 @@ function fieldsOfSubject(
   const taskGroupId = onlyTaskGroupId(subject.taskGroupIds)
   if (taskGroupId === null) return []
 
-  const group = schedule.taskGroups.find((held) => held.id === taskGroupId)
+  const group = (schedule.taskGroups ?? []).find((held) => held.id === taskGroupId)
   if (group === undefined) return null
   return groupFields(schedule, group, labelCoef, language, placedTaskGroups)
 }
@@ -1224,17 +1343,26 @@ function valueAt(settings: DocumentSettings, key: string): unknown {
 
 const THEME_HUE_WORDS = new Map(displayWords.themeHues.map((entry) => [entry.specTableRowId, entry.text]))
 
-const THEME_HUE_KEY = { holder: 'project', column: 'themeHue' } as const
+// Spec: S-73, CM-111
+const THEME_HUE_KEY = { holder: 'documentSettings', column: 'themeHue' } as const
+
+type ThemeHueName = NonNullable<DocumentSettings['themeHue']>
+
+/** @purity pure */
+function themeHueOf(settings: DocumentSettings): ThemeHueName {
+  return settings.themeHue ?? settingDefaultOf<ThemeHueName>('themeHue')
+}
+
 
 const THEME_HUE_SWATCH_ROW = 'S-151'
 
 // Spec: IMPS-155, IMPS-158, IMPS-159, IMPS-161, IMPS-164, FO-2, IMPS-170
 // Why: the swatches gray with the rest under monochrome (JDG-1244 6): the author picks by the gray each hue becomes.
 /** @purity pure */
-function themeHueField(hue: number, dark: boolean, monochrome: boolean, language: DisplayLanguage): PropertyField {
+function themeHueField(hue: ThemeHueName, dark: boolean, monochrome: boolean, language: DisplayLanguage): PropertyField {
   const words = themeHueRoster.map((one) => THEME_HUE_WORDS.get(one.specTableRowId)?.[language] ?? '')
-  const chosen = themeHueRoster.findIndex((one) => one.hue === hue)
-  const text = String(hue)
+  const chosen = themeHueRoster.findIndex((one) => one.name === hue)
+  const text = hue
   return {
     row: settingsWordOf(THEME_HUE_KEY.column)?.specTableRowId ?? THEME_HUE_KEY.column,
     ...settingsNamed(THEME_HUE_KEY.column, language),
@@ -1246,7 +1374,7 @@ function themeHueField(hue: number, dark: boolean, monochrome: boolean, language
         kind: 'choice',
         text,
         choices: words,
-        choiceValues: themeHueRoster.map((one) => String(one.hue)),
+        choiceValues: themeHueRoster.map((one) => one.name),
         swatches: themeHueRoster.map((one) => colorOf(THEME_HUE_SWATCH_ROW, one.hue, dark, monochrome)),
         min: null,
         max: null,
@@ -1256,12 +1384,19 @@ function themeHueField(hue: number, dark: boolean, monochrome: boolean, language
   }
 }
 
-const PARENT_TASK_PROGRESS_TOLERANCE_KEY = { holder: 'project', column: 'parentTaskProgressToleranceDays' } as const
+const PARENT_TASK_PROGRESS_TOLERANCE_KEY = { holder: 'documentSettings', column: 'parentTaskProgressToleranceWorkingDays' } as const
+
+const PARENT_TASK_PROGRESS_TOLERANCE_PATH = 'delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays'
+
+/** @purity pure */
+function parentTaskProgressToleranceOf(settings: DocumentSettings): number {
+  return settings.delayDiagnosisSettings?.parentTaskProgressToleranceWorkingDays ?? settingDefaultOf<number>(PARENT_TASK_PROGRESS_TOLERANCE_PATH)
+}
 
 const WORKING_DAYS_UNIT_PART = 'workingDaysUnit'
 
 // Spec: IMPS-573, IMPS-576
-// Why: no floor here: CM-87 alone refuses a value below S-487's bound and says so, so the range lives once.
+// Why: no floor here: CM-111 alone refuses a value below S-487's bound and says so, so the range lives once.
 /** @purity pure */
 function parentTaskProgressToleranceField(workingDays: number, language: DisplayLanguage): PropertyField {
   const column = PARENT_TASK_PROGRESS_TOLERANCE_KEY.column
@@ -1291,12 +1426,14 @@ function settingsControl(
   return { key, kind, text, choices: null, min: null, max: null, widthInFontSizes }
 }
 
-// Spec: FX-5, K-141, CM-88, CM-89, FO-10
+// Spec: FX-5, K-141, CM-111, FO-10
 // Why: one line, two date entrances, written only while the span is fixed; the read-only rows leave these keys out.
 /** @purity pure */
 function fitSpanField(settings: DocumentSettings, language: DisplayLanguage): PropertyField {
   const [startColumn] = FIT_SPAN_COLUMNS
-  const texts = FIT_SPAN_COLUMNS.map((column) => textOfDateColumn(settings[column]))
+  const range = settings.fitDayRange
+  const days = range?.type === 'fixed' ? [range.firstDay, range.lastDay] : []
+  const texts = FIT_SPAN_COLUMNS.map((_column, at) => textOfDateColumn(days[at]))
   return {
     row: settingsWordOf(startColumn)?.specTableRowId ?? startColumn,
     ...settingsNamed(startColumn, language),
@@ -1307,7 +1444,7 @@ function fitSpanField(settings: DocumentSettings, language: DisplayLanguage): Pr
       const text = texts[at] ?? ''
       return {
         ...settingsControl({ holder: 'documentSettings', column }, 'date', text, dateEntryWidthOf(false)),
-        ...(settings.isFitSpanFixed ? {} : DISABLED_UNLESS_FIXED),
+        ...(isFitSpanFixedIn(settings) ? {} : DISABLED_UNLESS_FIXED),
       }
     }),
   }
@@ -1315,10 +1452,22 @@ function fitSpanField(settings: DocumentSettings, language: DisplayLanguage): Pr
 
 type CheckColumn = 'isFitSpanFixed' | 'isTaskGroupPanelWidthFixed' | 'isTimeOfDayVisible'
 
-// Spec: FX-4, WF-1, K-142, K-143, CM-90, CM-91, FO-13, K-146, FO-5, FO-9
+// Spec: FX-4, S-518
+/** @purity pure */
+function isFitSpanFixedIn(settings: DocumentSettings): boolean {
+  return settings.fitDayRange?.type === 'fixed'
+}
+
+/** @purity pure */
+function checkValueOf(settings: DocumentSettings, column: CheckColumn): boolean {
+  if (column === 'isFitSpanFixed') return isFitSpanFixedIn(settings)
+  return settings[column] ?? settingDefaultOf<boolean>(column)
+}
+
+// Spec: FX-4, WF-1, K-142, K-143, CM-111, FO-13, K-146, FO-5, FO-9
 /** @purity pure */
 function checkField(settings: DocumentSettings, column: CheckColumn, language: DisplayLanguage): PropertyField {
-  const text = String(settings[column])
+  const text = String(checkValueOf(settings, column))
   return {
     row: settingsWordOf(column)?.specTableRowId ?? column,
     ...settingsNamed(column, language),
@@ -1368,17 +1517,17 @@ function shownSpanField(settings: DocumentSettings, readings: ScreenViewReadings
       {
         ...settingsControl({ holder: 'documentSettings', column: 'fitSpanStart' }, 'text', FIT_SPAN_COPY_TEXT, widthOf(word, null, SETTINGS_CONSTANTS.labelCoef)),
         press: word,
-        ...(settings.isFitSpanFixed ? {} : DISABLED_UNLESS_FIXED),
+        ...(isFitSpanFixedIn(settings) ? {} : DISABLED_UNLESS_FIXED),
       },
     ],
   }
 }
 
-// Spec: WF-2, K-71, CM-67, S-79, IMPS-1797, IMPS-1798, FO-6
+// Spec: WF-2, K-71, CM-111, S-79, IMPS-1797, IMPS-1798, FO-6
 /** @purity pure */
 function taskGroupPanelWidthField(settings: DocumentSettings, language: DisplayLanguage): PropertyField {
   const column = 'taskGroupPanelWidthPx'
-  const text = String(Math.round(settings.taskGroupPanelWidthPx))
+  const text = String(Math.round(settings.taskGroupPanelWidthPx ?? settingDefaultOf<number>('taskGroupPanelWidthPx')))
   return {
     row: settingsWordOf(column)?.specTableRowId ?? column,
     ...settingsNamed(column, language),
@@ -1416,11 +1565,11 @@ const STATUS_DATE_KEY = { holder: 'project', column: 'statusDate' } as const
 
 const STATUS_DATE_ENTRY: IconId = 'IC-44'
 
-// Spec: FR-046, IC-44, CM-3, CM-4, TX-3, IMPS-533, IMPS-534, IMPS-536, FO-8
+// Spec: FR-046, IC-44, CM-104, TX-3, IMPS-533, IMPS-534, IMPS-536, FO-8
 // Why: named by IC-44's own words (FR-046), so the field and the palette entry say the same thing.
 // With time of day shown it is a date-and-time entry like a Task's (TX-3), read on the finish side (WT-4).
 /** @purity pure */
-function statusDateField(statusDate: string | null, language: DisplayLanguage, inTime: InstantOnSide | null): PropertyField {
+function statusDateField(statusDate: string | undefined, language: DisplayLanguage, inTime: InstantOnSide | null): PropertyField {
   const text = inTime === null ? textOfDateColumn(statusDate) : textOfDateTimeColumn(statusDate, 'finish', inTime)
   const control = settingsControl(STATUS_DATE_KEY, 'date', text, dateEntryWidthOf(false))
   return {
@@ -1437,13 +1586,19 @@ type SteppedSetting = 'displayScale' | 'fontSizeStep'
 // Why: the steps are the type column's own order (S-234, S-70), so the field lists them as the palette entries step through them.
 const SETTING_STEPS: Readonly<Record<SteppedSetting, readonly string[]>> = {
   displayScale: DISPLAY_SCALE_STEPS.map(String),
-  fontSizeStep: Object.keys(SETTINGS_CONSTANTS.fontSizeStepSizes),
+  fontSizeStep: ['small', 'medium', 'large'] satisfies readonly NonNullable<DocumentSettings['fontSizePreset']>[],
+}
+
+const STORED_KEY_OF_STEPPED: Readonly<Record<SteppedSetting, 'displayScaleRatio' | 'fontSizePreset'>> = {
+  displayScale: 'displayScaleRatio',
+  fontSizeStep: 'fontSizePreset',
 }
 
 // Spec: IMPS-1238, IMPS-1241, IMPS-1243, FO-3, FO-4
 /** @purity pure */
 function steppedSettingField(settings: DocumentSettings, column: SteppedSetting, language: DisplayLanguage): PropertyField {
-  const text = textOfValue(settings[column])
+  const stored = STORED_KEY_OF_STEPPED[column]
+  const text = textOfValue(settings[stored] ?? settingDefaultOf<unknown>(stored))
   const steps = SETTING_STEPS[column]
   return {
     row: settingsWordOf(column)?.specTableRowId ?? column,
@@ -1541,26 +1696,41 @@ function changeDateTimeOf(instant: number, key: string, language: DisplayLanguag
 }
 
 /** @purity pure */
-function answeredReaderOf(schedule: Schedule, chosen: string, way: BaseChangeWay): InstantOnSide {
-  if (way === 'keepGlobalTime') return shownInstantReader(schedule, chosen)
-  const moved: Schedule = { ...schedule, project: { ...schedule.project, scheduleDataTimeZone: chosen } }
-  return shownInstantReader(moved, null)
+function answeredReaderOf(schedule: ScheduleData, chosen: string, way: BaseChangeWay): InstantOnSide {
+  if (way === 'keepGlobalTime') return shownInstantReader(schedule, fixedViewOf(chosen))
+  const utcOffset = utcOffsetOfKey(chosen)
+  const moved: ScheduleData = utcOffset === null ? schedule : { ...schedule, scheduleDataTimeZone: { utcOffset } }
+  return shownInstantReader(moved, undefined)
+}
+
+type ViewTimeZone = NonNullable<DocumentSettings['viewTimeZone']>
+
+// Spec: S-574, T-376
+/** @purity pure */
+function fixedViewOf(key: string): ViewTimeZone | undefined {
+  const utcOffset = utcOffsetOfKey(key)
+  return utcOffset === null ? undefined : { type: 'fixed', utcOffset }
+}
+
+/** @purity pure */
+function dataZoneKeyOf(schedule: ScheduleData): string {
+  return standardTimeZoneKeyOf(schedule.scheduleDataTimeZone.utcOffset)
 }
 
 // Spec: FO-14, FR-156, TX-11, IMPS-742
 // Why: the first task with a start, read now and after the answer, each with its zone's abbreviation; none, no lines.
 /** @purity pure */
 function beforeAfterLines(
-  schedule: Schedule,
+  schedule: ScheduleData,
   shownBase: string,
   chosen: string,
   way: BaseChangeWay,
   language: DisplayLanguage,
 ): string {
-  const first = schedule.tasks.find((one) => one.start !== null)
+  const first = (schedule.tasks ?? [])[0]
   if (first === undefined) return ''
   const side = startSideOf(first)
-  const before = shownInstantReader(schedule, shownBase)(first.start, side)
+  const before = shownInstantReader(schedule, fixedViewOf(shownBase))(first.start, side)
   const after = answeredReaderOf(schedule, chosen, way)(first.start, side)
   if (before === null || after === null) return ''
   return readoutLines([
@@ -1589,7 +1759,7 @@ function answerControl(key: PropertyFieldKey, word: string, hint: string | null)
 // Spec: FO-14, FR-156, TX-11, T-280, IMPS-741
 // Why: shown only while a draft holds another time zone; the two that write carry their before / after lines.
 /** @purity pure */
-function baseChangeAnswers(schedule: Schedule, shownBase: string, chosen: string, language: DisplayLanguage): readonly PropertyControl[] {
+function baseChangeAnswers(schedule: ScheduleData, shownBase: string, chosen: string, language: DisplayLanguage): readonly PropertyControl[] {
   const answers = BASE_CHANGE_WAYS.flatMap((way) => {
     const lines = beforeAfterLines(schedule, shownBase, chosen, way, language)
     const key = { holder: 'baseTimeZoneDraft', column: way } as const
@@ -1606,13 +1776,13 @@ function baseChangeAnswers(schedule: Schedule, shownBase: string, chosen: string
 // Spec: FO-14, FR-156, K-144, T-280, IMPS-735, IMPS-737
 /** @purity pure */
 function baseTimeZoneField(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   screen: ScreenSession['screen'],
   language: DisplayLanguage,
 ): PropertyField {
   const column = VIEW_TIME_ZONE_KEY.column
-  const shownBase = viewRegionOf(schedule.project.scheduleDataTimeZone, settings.viewTimeZone)
+  const shownBase = viewRegionOf(dataZoneKeyOf(schedule), settings.viewTimeZone)
   const drafted = draftedBaseOf(screen)
   const listed = twoLineChoice(timeZoneChoiceLines(STANDARD_TIME_ZONE_KEYS, language), [])
   const chooser = {
@@ -1630,11 +1800,12 @@ function baseTimeZoneField(
   }
 }
 
-// Spec: FO-15, FR-156, K-145, CM-96, S-575, IMPS-735
+// Spec: FO-15, FR-156, K-145, CM-111, S-575, IMPS-735
 /** @purity pure */
 function displayTimeZonesFields(settings: DocumentSettings, language: DisplayLanguage): readonly PropertyField[] {
   const column = DISPLAY_TIME_ZONES_KEY.column
   const listed = twoLineChoice(timeZoneChoiceLines(TIME_ZONE_KEYS, language), [timeZoneFieldWord('none', language)])
+  const zones = (settings.additionalTimeZones ?? []).map(timeZoneKeyOf)
   const row = settingsWordOf(column)?.specTableRowId ?? column
   const named = settingsNamed(column, language)
   return DISPLAY_TIME_ZONE_SLOTS.map((slot) => {
@@ -1645,10 +1816,10 @@ function displayTimeZonesFields(settings: DocumentSettings, language: DisplayLan
     return {
       row: `${row}${DISPLAY_TIME_ZONE_ROW_SEPARATOR}${number}`,
       ...namedField(numbered(named.name), segments === undefined ? undefined : [...segments.slice(0, -1), numbered(segments.at(-1) ?? '')]),
-      text: settings.displayTimeZones[slot] ?? '',
+      text: zones[slot] ?? '',
       isEditable: true,
       controls: [{
-        ...settingsControl(DISPLAY_TIME_ZONES_KEY, 'choice', of(settings.displayTimeZones[slot] ?? ''), listed.widthInFontSizes),
+        ...settingsControl(DISPLAY_TIME_ZONES_KEY, 'choice', of(zones[slot] ?? ''), listed.widthInFontSizes),
         choices: listed.choices,
         choiceLines: listed.choiceLines,
         choiceValues: [of(''), ...TIME_ZONE_KEYS.map(of)],
@@ -1699,7 +1870,7 @@ interface WholeScheduleShiftReadout {
 // Spec: WH-2, WH-9, WH-12, TX-12
 // Trap: only the walks' own refusals read as idle; anything else is a fault and is thrown on.
 /** @purity pure */
-function wholeScheduleShiftReadoutOf(schedule: Schedule, current: CalendarDay | null, typed: string, language: DisplayLanguage): WholeScheduleShiftReadout {
+function wholeScheduleShiftReadoutOf(schedule: ScheduleData, current: CalendarDay | null, typed: string, language: DisplayLanguage): WholeScheduleShiftReadout {
   const day = dayOf(typed)
   if (current === null || day === null) return { holidayLine: '', isIdle: true }
   try {
@@ -1717,10 +1888,10 @@ function wholeScheduleShiftReadoutOf(schedule: Schedule, current: CalendarDay | 
 // Spec: FO-17, FR-159, WH-1, WH-2, WH-12, T-280, IMPS-754
 // Why: settling the date only holds it (wholeScheduleShiftDraftStateMachine); the text-only Apply button carries no hint (WH-12).
 /** @purity pure */
-function wholeScheduleShiftField(schedule: Schedule, screen: ScreenSession['screen'], language: DisplayLanguage): PropertyField {
+function wholeScheduleShiftField(schedule: ScheduleData, screen: ScreenSession['screen'], language: DisplayLanguage): PropertyField {
   const held = screen.wholeScheduleShiftDraftState
   const typed = held.kind === 'dateHeld' ? held.newStartDate : ''
-  const current = earliestPlanStartDayOf(schedule.tasks)
+  const current = earliestPlanStartDayOf(schedule.tasks ?? [])
   const readout = wholeScheduleShiftReadoutOf(schedule, current, typed, language)
   const currentLine = wholeScheduleShiftFieldWord('currentStart', language).replace('{date}', current === null ? NO_CURRENT_START : dateText(textOfDay(current)))
   const unit = wholeScheduleShiftFieldWord('newStartUnit', language)
@@ -1763,19 +1934,33 @@ type ReadOnlyShape =
   | 'monochrome'
   | 'filter'
   | 'percent'
+  | 'dayWidth'
   | 'leftEdge'
   | 'topEdge'
   | 'count'
   | 'columns'
-  | 'treeState'
-  | 'pixels'
   | 'stack'
   | 'sort'
 
+// Why: every dotted path into the generated DocumentSettings, so a read-only row reads only a key the beta schema holds.
+// Trap: it distributes over a union (scrollPosition's two shapes) and stops at an array, which T-380 shows as a count.
+type SettingPathOf<T> = T extends readonly unknown[]
+  ? never
+  : T extends object
+    ? {
+        [K in keyof T & string]-?: K | (NonNullable<T[K]> extends readonly unknown[] ? never : NonNullable<T[K]> extends object ? `${K}.${SettingPathOf<NonNullable<T[K]>>}` : never)
+      }[keyof T & string]
+    : never
+
+type SettingPath = SettingPathOf<DocumentSettings>
+
+// Why: `readAt` is T-380's key (the stored beta path); `key` is the dictionary key that names the row and gives its id.
 interface ReadOnlyRow {
   readonly key: string
+  readonly readAt: SettingPath
   readonly shape: ReadOnlyShape
   readonly namePart?: string
+  readonly columns?: readonly string[]
 }
 
 interface ReadOnlyGroupRows {
@@ -1785,64 +1970,123 @@ interface ReadOnlyGroupRows {
 }
 
 /** @purity pure */
-function shaped(shape: ReadOnlyShape): (key: string) => ReadOnlyRow {
-  return (key) => ({ key, shape })
+function shaped(shape: ReadOnlyShape): (key: string, readAt: SettingPath) => ReadOnlyRow {
+  return (key, readAt) => ({ key, readAt, shape })
 }
 
 const visibleRow = shaped('visible')
 
-// Spec: IMPS-117
-/** @purity pure */
-function tableViewRows(table: string, checked: { readonly key: string; readonly namePart: string }, extra: readonly ReadOnlyRow[]): readonly ReadOnlyRow[] {
-  const at = (key: string): string => `tableViews.${table}.${key}`
-  return [
-    { key: at('isScheduleFilterApplied'), shape: 'filter', namePart: 'scheduleFilter' },
-    { key: at(checked.key), shape: 'count', namePart: checked.namePart },
-    ...extra.map((row) => ({ ...row, key: at(row.key) })),
-    { key: at('columnFilters'), shape: 'columns', namePart: 'columnFilters' },
-    { key: at('sort'), shape: 'sort', namePart: 'sortOrder' },
-  ]
+const CANVAS = 'scheduleCanvasElements'
+
+type TableWindowName = keyof TableWindows
+
+// Why: the keys every table window holds, read off the generated TableWindows type (T-380 RN-6..RN-8).
+// Trap: keyof a union is only the shared keys; a window's own key (checkedTaskUids) comes in with its whole path.
+type SharedTableWindowKey = keyof NonNullable<TableWindows[TableWindowName]> & string
+
+type TableViewRow = Required<Pick<ReadOnlyRow, 'namePart'>> & ReadOnlyRow
+
+// Why: a stored columnSort names its column by the stored name, which two tables may share (resourceNames),
+// so the sort row looks the name up among its own table's columns only (T-380 RN-6: that table's heading word).
+const TABLE_WINDOW_COLUMNS: Readonly<Record<TableWindowName, readonly string[]>> = {
+  searchWindow: displayWords.searchColumns.map((entry) => entry.specTableRowId),
+  resourceListWindow: displayWords.resourceListColumns.map((entry) => entry.specTableRowId),
+  delayDiagnosisReportWindow: displayWords.delayReportColumns.map((entry) => entry.specTableRowId),
 }
 
-const SHOWN_TASKS = { key: 'shownTaskUids', namePart: 'shownTasks' } as const
+/** @purity pure */
+function sharedRow(key: string, readAt: SharedTableWindowKey, shape: ReadOnlyShape, namePart: string) {
+  return (tableWindow: TableWindowName): TableViewRow => ({
+    key,
+    readAt: `tableWindows.${tableWindow}.${readAt}`,
+    shape,
+    namePart,
+    columns: TABLE_WINDOW_COLUMNS[tableWindow],
+  })
+}
 
+// Spec: T-380, RN-6, RN-7, RN-8
+// Why: `key` keeps the row id the panel has always carried (tableViews.<table>.<key>); the value is read at T-380's path.
+/** @purity pure */
+function tableViewRows(table: string, tableWindow: TableWindowName, own: readonly TableViewRow[]): readonly ReadOnlyRow[] {
+  const [checked, ...extra] = own
+  const rows = [
+    sharedRow('isScheduleFilterApplied', 'isScheduleFilteredByChecks', 'filter', 'scheduleFilter')(tableWindow),
+    ...(checked === undefined ? [] : [checked]),
+    ...extra,
+    sharedRow('columnFilters', 'columnFilters', 'columns', 'columnFilters')(tableWindow),
+    sharedRow('sort', 'columnSort', 'sort', 'sortOrder')(tableWindow),
+  ]
+  return rows.map((row) => ({ ...row, key: `tableViews.${table}.${row.key}` }))
+}
+
+/** @purity pure */
+function shownTasks(tableWindow: 'searchWindow' | 'delayDiagnosisReportWindow'): TableViewRow {
+  return { key: 'shownTaskUids', readAt: `tableWindows.${tableWindow}.checkedTaskUids`, shape: 'count', namePart: 'shownTasks' }
+}
+
+// Spec: T-380, IMPS-117
 const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
   {
     group: 'groupShowHide',
     rows: [
-      ...['isPlanVisible', 'isActualVisible', 'isProgressMarkerVisible', 'isDependencyVisible', 'isProgressLineVisible'].map(visibleRow),
-      { key: 'isBaselineVisible', shape: 'overlaid' },
+      visibleRow('isPlanVisible', `${CANVAS}.isPlanBarVisible`),
+      visibleRow('isActualVisible', `${CANVAS}.isActualBarVisible`),
+      visibleRow('isProgressMarkerVisible', `${CANVAS}.isProgressStatusMarkVisible`),
+      visibleRow('isDependencyVisible', `${CANVAS}.isDependencyLineVisible`),
+      visibleRow('isProgressLineVisible', `${CANVAS}.isProgressLineVisible`),
+      shaped('overlaid')('isBaselineVisible', `${CANVAS}.isBaselineOutlineVisible`),
     ],
   },
-  { group: 'groupLabels', rows: ['isAssigneeVisible', 'isPercentCompleteVisible', 'isPlanDatesVisible'].map(visibleRow) },
+  {
+    group: 'groupLabels',
+    rows: [
+      visibleRow('isAssigneeVisible', `${CANVAS}.isAssigneeLabelVisible`),
+      visibleRow('isPercentCompleteVisible', `${CANVAS}.isPercentCompleteLabelVisible`),
+      visibleRow('isPlanDatesVisible', `${CANVAS}.isPlanDatesVisible`),
+    ],
+  },
   {
     group: 'groupView',
     rows: [
-      ...['zoomX', 'zoomY'].map(shaped('percent')),
+      shaped('dayWidth')('zoomX', 'dayWidthPx'),
+      shaped('percent')('zoomY', 'verticalZoom.ratio'),
       // Why: one row each, the date with its place in the day and the task group with its place in it (JDG-2469).
-      { key: 'scrollDate', shape: 'leftEdge', namePart: 'viewLeftEdge' },
-      { key: 'scrollTaskGroupId', shape: 'topEdge', namePart: 'viewTopEdge' },
-      { key: 'pinnedTaskGroupIds', shape: 'count' },
-      { key: 'levelZeroTreeState', shape: 'treeState' },
+      { key: 'leftEdgeDay', readAt: 'scrollPosition.leftEdgeDay', shape: 'leftEdge', namePart: 'viewLeftEdge' },
+      { key: 'topEdgeTaskGroupId', readAt: 'scrollPosition.topEdgeTaskGroupId', shape: 'topEdge', namePart: 'viewTopEdge' },
+      shaped('count')('pinnedTaskGroupIds', 'pinnedTaskGroupIds'),
     ],
   },
   {
     group: 'groupGridLinesAndColor',
-    rows: [...['isDateGridLinesVisible', 'isGroupGridLinesVisible'].map(visibleRow), { key: 'isThemeMonochrome', shape: 'monochrome' }],
+    rows: [
+      visibleRow('isDateGridLinesVisible', `${CANVAS}.isDateGridLinesVisible`),
+      visibleRow('isGroupGridLinesVisible', `${CANVAS}.isTaskGroupGridLinesVisible`),
+      shaped('monochrome')('isThemeMonochrome', 'isThemeMonochrome'),
+    ],
   },
-  { group: 'groupRulerAndStack', rows: [...['rulerFontSizePx', 'rulerHeightPx'].map(shaped('pixels')), { key: 'stackDirection', shape: 'stack' }] },
-  { group: 'groupTableViews', section: 'Search Window', rows: tableViewRows('searchPanel', SHOWN_TASKS, []) },
+  // Why: the ruler's font size and band height are derived from the font size step, not stored (JDG-3294),
+  // so RN-5 keeps only the stack direction; a row read from an absent key would print NaN.
+  { group: 'groupRulerAndStack', rows: [shaped('stack')('stackDirection', 'taskPlacementDirection')] },
+  { group: 'groupTableViews', section: 'Search Window', rows: tableViewRows('searchPanel', 'searchWindow', [shownTasks('searchWindow')]) },
   {
     group: 'groupTableViews',
     section: iconRoster.uiPartNames['U-49'],
-    rows: tableViewRows('resourceList', { key: 'shownResourceUids', namePart: 'shownResources' }, [
-      { key: 'isUnassignedShown', shape: 'visible', namePart: 'unassignedRow' },
+    rows: tableViewRows('resourceList', 'resourceListWindow', [
+      { key: 'shownResourceUids', readAt: 'tableWindows.resourceListWindow.checkedResourceUids', shape: 'count', namePart: 'shownResources' },
+      { key: 'isUnassignedShown', readAt: 'tableWindows.resourceListWindow.isUnassignedChecked', shape: 'visible', namePart: 'unassignedRow' },
     ]),
   },
-  { group: 'groupTableViews', section: 'Delay Diagnosis Report', rows: tableViewRows('delayDiagnosticsReport', SHOWN_TASKS, []) },
+  {
+    group: 'groupTableViews',
+    section: 'Delay Diagnosis Report',
+    rows: tableViewRows('delayDiagnosticsReport', 'delayDiagnosisReportWindow', [shownTasks('delayDiagnosisReportWindow')]),
+  },
 ]
 
 const PERCENT_SCALE = 100
+
+const DAY_WIDTH_PATH: SettingPath = 'dayWidthPx'
 
 const PERCENT_SLOT = '{percent}'
 
@@ -1875,30 +2119,33 @@ function lengthOf(value: unknown): number {
 }
 
 /** @purity pure */
-function sortText(value: unknown, language: DisplayLanguage): string {
+function sortText(value: unknown, columns: readonly string[], language: DisplayLanguage): string {
   if (value === null || typeof value !== 'object') return readOnlyWord('defaultOrder', language)
   const sort = value as { readonly column: string; readonly direction: string }
-  const column = TABLE_COLUMN_WORDS.get(sort.column)?.[language] ?? sort.column
+  const row = columns.find((one) => storedColumnOf(one) === sort.column) ?? sort.column
+  const column = TABLE_COLUMN_WORDS.get(row)?.[language] ?? sort.column
   return readOnlyWord(sort.direction === 'descending' ? 'sortDescending' : 'sortAscending', language).replace(COLUMN_SLOT, column)
 }
 
-type ReadOnlyFormat = (value: unknown, schedule: Schedule, language: DisplayLanguage, settings: DocumentSettings) => string
+type ReadOnlyFormat = (value: unknown, schedule: ScheduleData, language: DisplayLanguage, settings: DocumentSettings, row: ReadOnlyRow) => string
 
 // Spec: IMPS-118
 /** @purity pure */
 function leftEdgeText(settings: DocumentSettings, language: DisplayLanguage): string {
-  const day = dateText(settings.scrollDate)
-  return day === '' ? readOnlyWord('notSet', language) : `${day} ${clockOfDay(settings.scrollDateFraction)}`
+  const held = settings.scrollPosition
+  if (held?.type !== 'fixed') return readOnlyWord('notSet', language)
+  return `${dateText(held.leftEdgeDay)} ${clockOfDay(held.leftEdgeDayOffsetPercent / PERCENT_SCALE)}`
 }
 
 // Spec: IMPS-118
 /** @purity pure */
-function topEdgeText(settings: DocumentSettings, schedule: Schedule, language: DisplayLanguage): string {
-  const group = schedule.taskGroups.find((one) => one.id === settings.scrollTaskGroupId)
-  if (group === undefined) return readOnlyWord('notSetFromTop', language)
+function topEdgeText(settings: DocumentSettings, schedule: ScheduleData, language: DisplayLanguage): string {
+  const held = settings.scrollPosition
+  const group = held?.type === 'fixed' ? (schedule.taskGroups ?? []).find((one) => one.id === held.topEdgeTaskGroupId) : undefined
+  if (group === undefined || held?.type !== 'fixed') return readOnlyWord('notSetFromTop', language)
   return readOnlyWord('groupFromTop', language)
     .replace(NAME_OF_GROUP_SLOT, () => taskGroupNameOf(schedule, group.id))
-    .replace(PERCENT_SLOT, percentText(settings.scrollTaskGroupFraction, language))
+    .replace(PERCENT_SLOT, percentText(held.topEdgeTaskGroupOffsetPercent / PERCENT_SCALE, language))
 }
 
 /** @purity pure */
@@ -1918,27 +2165,27 @@ const READ_ONLY_FORMATS: Readonly<Record<ReadOnlyShape, ReadOnlyFormat>> = {
   monochrome: either('monochrome', 'color'),
   filter: either('filterOn', 'filterOff'),
   percent: (value, _schedule, language) => percentText(Number(value), language),
+  // Why: T-380 RN-3 shows the day width as its ratio to S-75's default width, so the default width reads as 100%.
+  dayWidth: (value, _schedule, language) => percentText(Number(value) / settingDefaultOf<number>(DAY_WIDTH_PATH), language),
   leftEdge: (_value, _schedule, language, settings) => leftEdgeText(settings, language),
   topEdge: (_value, schedule, language, settings) => topEdgeText(settings, schedule, language),
   count: countOrNone('itemCount'),
-  columns: (value, schedule, language, settings) =>
-    countOrNone(lengthOf(value) === 1 ? 'columnCountOne' : 'columnCount')(value, schedule, language, settings),
-  treeState: (value, _schedule, language) => readOnlyWord(value === 'collapsed' ? 'collapsed' : 'expandedAuto', language),
-  pixels: (value, _schedule, language) => counted('pixels', Number(value), language),
-  stack: (value, _schedule, language) => readOnlyWord(value === 'down' ? 'stackDown' : 'stackUp', language),
-  sort: (value, _schedule, language) => sortText(value, language),
+  columns: (value, schedule, language, settings, row) =>
+    countOrNone(lengthOf(value) === 1 ? 'columnCountOne' : 'columnCount')(value, schedule, language, settings, row),
+  stack: (value, _schedule, language) => readOnlyWord(value === 'topToBottom' ? 'stackDown' : 'stackUp', language),
+  sort: (value, _schedule, language, _settings, row) => sortText(value, row.columns ?? [], language),
 }
 
 // Spec: IMPS-106, IMPS-111, IMPS-112, IMPS-113, IMPS-114, IMPS-115, IMPS-116, IMPS-98, IMPS-99
 /** @purity pure */
-function readOnlySettingsFields(settings: DocumentSettings, schedule: Schedule, language: DisplayLanguage): readonly PropertyField[] {
+function readOnlySettingsFields(settings: DocumentSettings, schedule: ScheduleData, language: DisplayLanguage): readonly PropertyField[] {
   return READ_ONLY_GROUPS.flatMap((group) => {
     const section = group.section === undefined ? {} : { section: SURFACE_WORDS.get(group.section)?.[language] ?? group.section }
     const readOnlyGroup: PropertyFieldGroup = { key: group.group, name: readOnlyWord(group.group, language), ...section }
     return group.rows.map((row) => ({
       row: settingsWordOf(row.key)?.specTableRowId ?? row.key,
       ...(row.namePart === undefined ? settingsNamed(row.key, language) : partNamed(displayWords.readOnlySettings, row.namePart, language)),
-      text: READ_ONLY_FORMATS[row.shape](valueAt(settings, row.key), schedule, language, settings),
+      text: READ_ONLY_FORMATS[row.shape](valueAt(settings, row.readAt), schedule, language, settings, row),
       isEditable: false,
       controls: [],
       readOnlyGroup,
@@ -1950,7 +2197,7 @@ function readOnlySettingsFields(settings: DocumentSettings, schedule: Schedule, 
 /** @purity pure */
 function settingsFields(
   settings: DocumentSettings,
-  schedule: Schedule,
+  schedule: ScheduleData,
   screen: ScreenSession['screen'],
   language: DisplayLanguage,
   readings: ScreenViewReadings,
@@ -1958,18 +2205,18 @@ function settingsFields(
   const dark = screen.themePreference === 'dark'
   const readOnly = readOnlySettingsFields(settings, schedule, language)
   return [
-    themeHueField(schedule.project.themeHue, dark, settings.isThemeMonochrome, language),
+    themeHueField(themeHueOf(settings), dark, settings.isThemeMonochrome === true, language),
     steppedSettingField(settings, 'displayScale', language),
     steppedSettingField(settings, 'fontSizeStep', language),
     checkField(settings, 'isTaskGroupPanelWidthFixed', language),
     taskGroupPanelWidthField(settings, language),
     drawnWidthField(readings, language),
-    statusDateField(schedule.project.statusDate, language,
-                    settings.isTimeOfDayVisible ? shownInstantReader(schedule, settings.viewTimeZone) : null),
+    statusDateField(schedule.project?.statusDate, language,
+                    settings.isTimeOfDayVisible === true ? shownInstantReader(schedule, settings.viewTimeZone) : null),
     checkField(settings, 'isFitSpanFixed', language),
     fitSpanField(settings, language),
     shownSpanField(settings, readings, language),
-    parentTaskProgressToleranceField(schedule.project.parentTaskProgressToleranceDays, language),
+    parentTaskProgressToleranceField(parentTaskProgressToleranceOf(settings), language),
     checkField(settings, 'isTimeOfDayVisible', language),
     baseTimeZoneField(schedule, settings, screen, language),
     ...displayTimeZonesFields(settings, language),
@@ -1979,35 +2226,53 @@ function settingsFields(
   ]
 }
 
-type ColorHolderColumn = keyof TaskVisual | keyof TaskGroup | keyof CommentBox | keyof HighlightBox
-
-const COLOR_FORM_OF_COLUMN: Readonly<Partial<Record<ColorHolderColumn, ColorForm>>> = {
-  fillColor: 'fill',
-  strokeColor: 'outline',
-  textColor: 'outline',
-  color: 'band',
+const COLOR_FORM_OF_COLUMN: Readonly<Partial<Record<string, ColorForm>>> = {
+  'grs.style.fill.color': 'fill',
+  'style.fill.color': 'fill',
+  'grs.style.stroke.color': 'outline',
+  'style.stroke.color': 'outline',
+  'style.font.color': 'outline',
+  'style.color': 'band',
 }
 
 // Spec: CV-9, AT-58, FR-019
 /** @purity pure */
 function colorChoicesOf(key: PropertyFieldKey): readonly string[] | null {
-  switch (key.holder) {
-    case 'taskVisual':
-      return COLUMN_SHAPES.TaskVisual[key.column]?.choices ?? null
-    case 'taskGroup':
-      return COLUMN_SHAPES.TaskGroup[key.column]?.choices ?? null
-    case 'commentBox':
-      return COLUMN_SHAPES.CommentBox[key.column]?.choices ?? null
-    case 'highlightBox':
-      return COLUMN_SHAPES.HighlightBox[key.column]?.choices ?? null
-    default:
-      return null
-  }
+  const entity = COLOR_HOLDER_ENTITIES[key.holder]
+  if (entity === undefined) return null
+  const place = betaPlaceOf(entity, key.column)
+  if (place.isColor !== true) return null
+  const names = place.isTaskGroupColor === true ? TASK_GROUP_PALETTE_NAMES : PALETTE_NAMES
+  return place.isClearable === true ? [...names, TRANSPARENT] : names
 }
+
+const COLOR_HOLDER_ENTITIES: Readonly<Partial<Record<PropertyFieldKey['holder'], PanelEntity>>> = {
+  taskVisual: 'TaskVisual',
+  taskGroup: 'TaskGroup',
+  commentBox: 'CommentBox',
+  highlightBox: 'HighlightBox',
+}
+
+const PALETTE_NAMES: readonly string[] = (COLUMN_SHAPES.Color['name']?.choices ?? []).map(String)
+
+// Spec: CV-9, AT-242
+// Why: the beta TaskGroupColor is Color less black; the entity's isTaskGroupColor holds that one list (no copy here).
+const TASK_GROUP_PALETTE_NAMES: readonly string[] = PALETTE_NAMES.filter((name) =>
+  isTaskGroupColor({ type: 'palette', name }),
+)
 
 const HEX_PAINT = /^#[0-9a-f]{6}$/
 
-const COLOR_NAME_WORDS = new Map(displayWords.colorNames.map((entry) => [entry.spelling, entry.text]))
+// Trap: table T-294's generated spellings are lower case (dimgray); the beta palette names are camel case (dimGray).
+/** @purity pure */
+function paletteNameOf(spelling: string): string {
+  return PALETTE_NAMES.find((name) => name.toLowerCase() === spelling) ?? spelling
+}
+
+// Spec: CV-9, T-294
+const PALETTE_ORDER: readonly string[] = displayWords.colorNames.map((entry) => paletteNameOf(entry.spelling))
+
+const COLOR_NAME_WORDS = new Map(displayWords.colorNames.map((entry) => [paletteNameOf(entry.spelling), entry.text]))
 
 const COLOR_FIELD_WORDS = new Map(displayWords.colorField.map((entry) => [entry.part, entry.text]))
 
@@ -2022,20 +2287,22 @@ type ColorForm = Parameters<typeof swatchOf>[1]
 
 // Why: the T-236 row each field's null draws; its hue column names the null theme or default.
 const NULL_ROW_OF_FIELD: Readonly<Record<string, string>> = {
-  'taskVisual.fillColor': 'S-155',
-  'taskVisual.strokeColor': 'S-156',
-  'taskGroup.color': 'S-164',
-  'commentBox.strokeColor': 'S-312',
-  'commentBox.fillColor': 'S-146',
-  'commentBox.textColor': 'S-147',
-  'highlightBox.strokeColor': 'S-312',
-  'highlightBox.fillColor': 'S-155',
+  'taskVisual.grs.style.fill.color': 'S-155',
+  'taskVisual.grs.style.stroke.color': 'S-156',
+  'taskGroup.style.color': 'S-164',
+  'commentBox.style.stroke.color': 'S-312',
+  'commentBox.style.fill.color': 'S-146',
+  'commentBox.style.font.color': 'S-147',
+  'highlightBox.style.stroke.color': 'S-312',
+  'highlightBox.style.fill.color': 'S-155',
 }
 
 const TRANSPARENT_WORD_OF_COLUMN: Readonly<Partial<Record<string, string>>> = {
-  fillColor: 'noFill',
-  color: 'noFill',
-  strokeColor: 'noLine',
+  'grs.style.fill.color': 'noFill',
+  'style.fill.color': 'noFill',
+  'style.color': 'noFill',
+  'grs.style.stroke.color': 'noLine',
+  'style.stroke.color': 'noLine',
 }
 
 // Why: a row follows the theme hue (its hue column is a circle) exactly when its color moves with
@@ -2076,7 +2343,7 @@ function themeEntranceOf(form: ColorForm, nullRow: string | undefined, look: Col
 /** @purity pure */
 function customEntranceOf(stored: string | null, form: ColorForm, look: ColorLook): ColorEntrance {
   const glyph = colorWord('customGlyph', look.language)
-  if (stored === null || customColorOf(stored) === null) {
+  if (stored === null || !HEX_PAINT.test(stored)) {
     return { glyph, hint: colorWord('custom', look.language), paint: null, ink: '' }
   }
   const paint = swatchOf(stored, form, look.hue, look.dark, look.monochrome).paint
@@ -2092,8 +2359,8 @@ function withColorField(control: PropertyControl, look: ColorLook): PropertyCont
   const offered = colorChoicesOf(control.key)
   if (control.kind !== 'color' || form === undefined || offered === null) return control
   const stored = control.text === '' ? null : control.text
-  const custom = stored === null ? null : customColorOf(stored)
-  const order = displayWords.colorNames.map((entry) => entry.spelling)
+  const custom = stored !== null && HEX_PAINT.test(stored) ? stored : null
+  const order = PALETTE_ORDER
   const names = order.filter((name) => offered.includes(name))
   const customWord = colorWord('custom', look.language)
   const nullRow = NULL_ROW_OF_FIELD[`${control.key.holder}.${control.key.column}`]
@@ -2115,7 +2382,7 @@ function withColorField(control: PropertyControl, look: ColorLook): PropertyCont
       swatches: swatches.map((one) => one.paint),
       inks: swatches.map((one) => one.ink),
       customWord,
-      customValue: custom !== null ? customSideOf(custom, look.dark) : HEX_PAINT.test(drawn) ? drawn : '',
+      customValue: custom ?? (HEX_PAINT.test(drawn) ? drawn : ''),
       names: order.map((name) => ({ name, isOffered: names.includes(name) })),
       theme: themeEntranceOf(form, nullRow, look),
       custom: customEntranceOf(stored, form, look),
@@ -2139,8 +2406,9 @@ function withColorFields(fields: readonly PropertyField[], look: ColorLook): rea
 
 // Why: keyed by column, so a box's outline width takes the same unit as a task's (CR-689 decision 11).
 const UNIT_PART_OF_COLUMN: Readonly<Record<string, string>> = {
-  strokeWidthPx: 'pxUnit',
-  fontSizePx: 'pxUnit',
+  'grs.style.stroke.widthPx': 'pxUnit',
+  'style.stroke.widthPx': 'pxUnit',
+  'style.font.sizePx': 'pxUnit',
   actualDuration: 'daysUnit',
 }
 const HINT_PART_OF_COLUMN: Readonly<Record<string, string>> = { resumeValid: 'resumeValidHint' }
@@ -2210,7 +2478,7 @@ export function panelFacesOf(
 // Spec: FR-072, U-25, T-280
 /** @purity pure */
 export function propertiesPanelFromSelection(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   selection: Selection,
   session: ScreenSession,
@@ -2236,15 +2504,15 @@ export function propertiesPanelFromSelection(
   const subject = panelSubjectOf(content.subject, selection, readings.selectedTaskGroupIds)
   // Why: readings with no layout place no task group, so the task group reads as not drawn (MH-6), never as 0 px.
   const placedTaskGroups = readings.placedTaskGroups ?? []
-  const inTime = settings.isTimeOfDayVisible ? shownInstantReader(schedule, settings.viewTimeZone) : null
+  const inTime = settings.isTimeOfDayVisible === true ? shownInstantReader(schedule, settings.viewTimeZone) : null
   const described = fieldsOfSubject(schedule, subject, SETTINGS_CONSTANTS.labelCoef, language, placedTaskGroups, inTime)
   const look = {
-    hue: schedule.project.themeHue,
+    hue: themeHueDegreesOf(settings),
     dark,
-    monochrome: settings.isThemeMonochrome,
+    monochrome: settings.isThemeMonochrome === true,
     language,
   }
-  const fields = described === null ? null : withFieldWords(withColorFields(described, look), language, settings.isTimeOfDayVisible)
+  const fields = described === null ? null : withFieldWords(withColorFields(described, look), language, settings.isTimeOfDayVisible === true)
 
   const isSubjectGone = isNothingPicked || fields === null
 
@@ -2282,15 +2550,15 @@ const NOT_STORED_ANNOTATION_BOUNDS: {
   readonly 'S-624': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
 } = {
   'S-132': { key: 'cornerRadiusPx', min: 0, max: 24, default: 4 },
-  'S-369': { key: 'HighlightBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-371': { key: 'HighlightBox.fillTransparencyPercent', min: 0, max: 100, default: 50 },
-  'S-374': { key: 'CommentBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-375': { key: 'CommentBox.fillTransparencyPercent', min: 0, max: 100, default: 0 },
-  'S-624': { key: 'CommentBox.fontSizePx', min: 8, max: 24, default: 10 },
+  'S-369': { key: 'HighlightBox.style.stroke.widthPx', min: 1, max: 10, default: 1 },
+  'S-371': { key: 'HighlightBox.style.fill.opacityPercent', min: 0, max: 100, default: 50 },
+  'S-374': { key: 'CommentBox.style.stroke.widthPx', min: 1, max: 10, default: 1 },
+  'S-375': { key: 'CommentBox.style.fill.opacityPercent', min: 0, max: 100, default: 100 },
+  'S-624': { key: 'CommentBox.style.font.sizePx', min: 8, max: 24, default: 10 },
 }
 
 // Spec: T-016, FR-006
-type AppliesTo = 'Task' | 'TaskGroup' | 'CommentBox' | 'HighlightBox' | 'Dependency'
+type AppliesTo = 'Task' | 'TaskGroup' | 'CommentBox' | 'HighlightBox' | 'PredecessorLink'
 
 // Spec: T-016, FR-006
 type TaskPropertyItemRow =

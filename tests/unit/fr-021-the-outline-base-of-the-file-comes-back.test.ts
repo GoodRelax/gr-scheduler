@@ -215,7 +215,7 @@ function imported(text: string): Document {
 const roundTripped = (text: string): string => mspdiFromDocument(imported(text), LAST_SAVED_AT).text
 
 const baseOf = (document: Document): unknown =>
-  (document as any).schedule.project.outlineBase as unknown
+  (document as any).scheduleData.importedTopTaskOutlineLevel as unknown
 
 
 describe('FR-021 -- the manuscript this file is driven by', () => {
@@ -225,7 +225,7 @@ describe('FR-021 -- the manuscript this file is driven by', () => {
 
   it('still puts the base in one place, with 1 for its default', () => {
     expect(FR_021).toContain(WHERE_THE_BASE_LIVES)
-    const row = columnRow('Project', 'outlineBase')
+    const row = columnRow('ScheduleData', 'importedTopTaskOutlineLevel')
     expect(row.id).toBe('AT-139')
     expect(row.cells.join(' ')).toContain('Consume')
     expect(row.cells.join(' ')).toContain('`1`')
@@ -257,7 +257,7 @@ describe('FR-021 -- the manuscript this file is driven by', () => {
       '`GRS` は、プロジェクトの要約タスクを `Task` にせず、原形のまま持ち回ること（読み方は 表 T-265 の `MR-4`、書き戻し方は 表 T-033 の `EX-5` が持つ）。',
     )
     expect(FR_021).toContain('⇒ 要約タスクを起点に数えないので（`IMPS-874`）、測った 7 つはどれも起点が 1 になる。')
-    expect(columnRow('Project', 'outlineBase').cells.join(' ')).toContain(
+    expect(columnRow('ScheduleData', 'importedTopTaskOutlineLevel').cells.join(' ')).toContain(
       'プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`',
     )
   })
@@ -314,7 +314,7 @@ describe('FR-021 (MUST) -- the outline base of the file that came in is kept', (
   it('is not a vacuous case: rounding the base to 1 does shift the four columns', () => {
     const honest = imported(fileOf(BASE_ZERO_ROWS))
     const rounded = structuredClone(honest) as any
-    rounded.schedule.project.outlineBase = 1
+    rounded.scheduleData.importedTopTaskOutlineLevel = 1
 
     const before = tasksOf(fileOf(BASE_ZERO_ROWS))
     const damaged = tasksOf(mspdiFromDocument(rounded as Document, LAST_SAVED_AT).text)

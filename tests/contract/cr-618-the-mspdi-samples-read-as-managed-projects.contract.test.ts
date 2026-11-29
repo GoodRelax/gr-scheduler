@@ -38,7 +38,7 @@ function diagnose(document: Document): Report {
   if (typeof seam !== 'function') {
     throw new Error('SEAM-1: the Schedule entry (schedule.ts) publishes no diagnoseDelay')
   }
-  return seam(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 type Loose = Record<string, unknown>
@@ -133,7 +133,7 @@ function freshCountsOf(file: string): Counts {
 }
 
 function statusDayOf(file: string): string {
-  return String(sampleDocument(file).schedule.project.statusDate).slice(0, 10)
+  return String(sampleDocument(file).scheduleData.project?.statusDate).slice(0, 10)
 }
 
 interface TableSRow {

@@ -63,10 +63,13 @@ describe('CR-721 the manuscript these cases are driven by', () => {
 // Why: CR-798 TV-2 -- every row starts unchecked (Hide), so a case that needs some rows Show checks exactly the named ones.
 const onlyShown = (pane: Pane, uids: readonly number[]): Pane => ({
   ...pane,
-  view: { ...pane.view, visibility: { ...pane.view.visibility, shownTaskUids: TASK_UIDS.filter((uid) => uids.includes(uid)) } },
+  view: { ...pane.view, checkedTaskUids: TASK_UIDS.filter((uid) => uids.includes(uid)) },
 })
 
-const checkedOf = (pane: Pane): readonly number[] => [...pane.view.visibility.shownTaskUids].sort((a, b) => a - b)
+const checkedTaskUidsOf = (view: Pane['view']): readonly number[] | undefined =>
+  (view as { readonly checkedTaskUids?: readonly number[] }).checkedTaskUids
+
+const checkedOf = (pane: Pane): readonly number[] => [...(checkedTaskUidsOf(pane.view) ?? [])].sort((a, b) => a - b)
 const uidsOf = (pane: Pane): readonly number[] => viewOf(pane).rows.map((one) => (one.target.kind === 'task' ? one.target.taskUid : -1))
 
 const filteredColumns = (pane: Pane): readonly string[] =>
@@ -122,7 +125,7 @@ describe('FR-151 T-330 SV-7 -- 並べ替えだけを掛けた列の見出しは�
     ['IC-124', 'descending'],
   ] as const)('%s (%s) on a column marks no heading', (entry: string, _direction: string) => {
     const sorted = pressed(opened('SQ-1'), entry)
-    expect(sorted.view.sort, 'premise: a sort is set').not.toBeNull()
+    expect(sorted.view.columnSort, 'premise: a sort is set').not.toBeUndefined()
     expect(filteredColumns(sorted)).toEqual([])
   })
 
@@ -160,7 +163,7 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
   it('a value change on the Visibility column does nothing: no column filter is held', () => {
     const there = onlyShown(TASK_PANEL, [1])
     const after = searchPanelAfterFilterChange(sessionIn('ja'), there.panel, there.view, { kind: 'value', column: 'SQ-10', value: 'hidden', isShown: false })
-    expect(after === null || (after.columnFilters.length === 0 && after.visibility === there.view.visibility)).toBe(true)
+    expect(after === null || ((after.columnFilters ?? []).length === 0 && checkedTaskUidsOf(after) === checkedTaskUidsOf(there.view))).toBe(true)
   })
 
   it('CR-798 TV-2: a task is Hide until its row is checked, then Show', () => {
@@ -198,10 +201,10 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
   })
 
   it('SQ-10: the clear leaves the Schedule Filter and a column filter on another column as they were', () => {
-    const filtered = withValueOff('SQ-1', 'Alpha', onlyShown({ ...TASK_PANEL, view: { ...TASK_PANEL.view, visibility: { ...TASK_PANEL.view.visibility, isScheduleFilterApplied: true } } }, [1, 2]))
+    const filtered = withValueOff('SQ-1', 'Alpha', onlyShown({ ...TASK_PANEL, view: { ...TASK_PANEL.view, isScheduleFilteredByChecks: true } }, [1, 2]))
     const after = changed(filtered, { kind: 'shown', column: 'SQ-10', keys: [2, 3], isShown: false, isHeading: true })
     expect(checkedOf(after), 'Alpha is not listed and is cleared as well').toEqual([])
-    expect(after.view.visibility.isScheduleFilterApplied).toBe(true)
+    expect(after.view.isScheduleFilteredByChecks).toBe(true)
     expect(after.view.columnFilters).toEqual(filtered.view.columnFilters)
   })
 
@@ -272,7 +275,7 @@ describe('FR-134 T-346 RW-2 -- the report window marks a filtered heading the sa
       reportViewOf({ ...pane, window: { ...pane.window, panel: { ...pane.window.panel, filters: { ...pane.window.panel.filters, open: null } } } }).columns.filter((one) => one.isFiltered).map((one) => one.column)
     expect(marked(filtered)).toEqual(['DT-1'])
     const sorted = reportAfter(reportAfter(OPENED_REPORT, 'IC-122', 'DT-3'), 'IC-123', 'DT-3')
-    expect(sorted.view.sort, 'premise: a sort is set').not.toBeNull()
+    expect(sorted.view.columnSort, 'premise: a sort is set').not.toBeUndefined()
     expect(marked(sorted)).toEqual([])
   })
 })

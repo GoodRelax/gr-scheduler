@@ -28,7 +28,7 @@ interface TaskGroupNameSettings {
   readonly taskGroupTitleFont: number
   readonly taskGroupTitleTopScale: number
   // Spec: FR-039, T-202, S-234
-  readonly displayScale: number
+  readonly displayScaleRatio: number
 }
 
 interface MeasuredTaskGroup {
@@ -46,7 +46,7 @@ interface MeasuredTaskGroup {
 function expectedNamePx(depth: number, settings: TaskGroupNameSettings): number {
   const stored =
     depth === 1 ? settings.taskGroupTitleFont * settings.taskGroupTitleTopScale : settings.taskGroupTitleFont
-  return stored * displayRatioAt(settings.displayScale)
+  return stored * displayRatioAt(settings.displayScaleRatio)
 }
 
 let browser: Browser | null = null
@@ -87,13 +87,13 @@ async function readTaskGroupNameSettings(page: Page): Promise<TaskGroupNameSetti
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(): unknown } }).grSchedulerAgentApi
     if (api === undefined) throw new Error('the Agent API is not open, so the document cannot be read')
-    const held = api.readDocument() as { documentSettings: Pick<TaskGroupNameSettings, 'displayScale'> }
-    return held.documentSettings.displayScale
-  }).then((displayScale) => ({
+    const held = api.readDocument() as { documentSettings: Pick<TaskGroupNameSettings, 'displayScaleRatio'> }
+    return held.documentSettings.displayScaleRatio
+  }).then((displayScaleRatio) => ({
     // Why: the two sizes are constants of the artifact (CR-572); a file never carries them.
     taskGroupTitleFont: SETTINGS_CONSTANTS.taskGroupTitleFont,
     taskGroupTitleTopScale: SETTINGS_CONSTANTS.taskGroupTitleTopScale,
-    displayScale,
+    displayScaleRatio,
   }))
 }
 
@@ -157,7 +157,7 @@ test('FR-094 / PI-37: every drawn task group name is S-36 x S-38 at depth 1 and 
     expect(
       Number.isFinite(settings.taskGroupTitleFont) &&
         Number.isFinite(settings.taskGroupTitleTopScale) &&
-        Number.isFinite(settings.displayScale),
+        Number.isFinite(settings.displayScaleRatio),
       'the document holds S-36, S-38 and S-234',
     ).toBe(true)
     const rows = await measureTaskGroups(opened.page)
@@ -166,10 +166,10 @@ test('FR-094 / PI-37: every drawn task group name is S-36 x S-38 at depth 1 and 
     expect(
       off.map((row) => ({ depth: row.depth, name: row.name, drawn: row.namePx, expected: expectedNamePx(row.depth, settings) })),
       `S-36 ${settings.taskGroupTitleFont}, S-38 ${settings.taskGroupTitleTopScale}, S-234 ` +
-        `${settings.displayScale}: every task group name at depth 1 is S-36 x S-38 and every deeper one ` +
+        `${settings.displayScaleRatio}: every task group name at depth 1 is S-36 x S-38 and every deeper one ` +
         `S-36, each of them drawn once at the ratio FR-039 (MUST) gives -- ` +
         `「描く比は、\`S-234\` を 100 で割り、同書の 表 T-206 の \`S-236\` を掛けた値とすること（MUST）」 ` +
-        `-- which is ${displayRatioAt(settings.displayScale).toFixed(5)} here`,
+        `-- which is ${displayRatioAt(settings.displayScaleRatio).toFixed(5)} here`,
     ).toEqual([])
   } finally {
     await opened.close()

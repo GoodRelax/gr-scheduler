@@ -64,7 +64,7 @@ const HELP_MODAL_SURFACE = 'Help Window'
 
 const SEARCH_PANEL_SURFACE = 'Search Window'
 
-const REPORT_IDENTITY: TableWindowIdentity = { window: 'delayDiagnosticsReport', role: 'Delay Diagnosis Report', visibilityColumn: 'DT-8' }
+const REPORT_IDENTITY: TableWindowIdentity = { window: 'delayDiagnosisReport', role: 'Delay Diagnosis Report', visibilityColumn: 'DT-8' }
 
 const RESOURCE_LIST_IDENTITY: TableWindowIdentity = { window: 'resourceList', role: UI_PART_NAMES['U-49'], visibilityColumn: 'RQ-1' }
 

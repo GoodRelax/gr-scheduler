@@ -37,7 +37,7 @@ const FR_057_STAMPS =
   '`CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書くとき、`GRS` は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。'
 // Spec: IMPS-910
 const FR_057_KEEPS =
-  '`CM-39` を受けて文書へ書くとき、`GRS` は、元の行（同じ `ordinal`、`_assets/fig-erd-detail.md` の `AT-77`）と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
+  '`CM-39` を受けて文書へ書くとき、`GRS` は、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並びで同じ位置の行）と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
 const CM_39_POINTS = '例外日の `fromDate` ／ `toDate` の時刻は、本命令を受けて文書へ書く側が揃える'
 // Spec: DV-8, T-059
 // Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
@@ -65,16 +65,14 @@ function cellsOf(table: string, id: string): string {
 
 /** @purity pure */
 function exceptionRow(part: Partial<Exception> & { ordinal: number }): Exception {
+  const { ordinal, ...rest } = part
   return {
-    name: `x${part.ordinal}`,
+    name: `x${ordinal}`,
     fromDate: april(20),
     toDate: april(20),
     dayWorking: false,
-    recurrenceKind: 9,
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
-    ...part,
+    type: 9,
+    ...rest,
   }
 }
 
@@ -89,17 +87,17 @@ const IMPORTED_TASK_GROUP = exceptionRow({
 /** @purity pure */
 function documentHolding(exceptions: readonly Exception[]): Document {
   const object = documentObject()
-  object['schedule']['calendars'][0]['exceptions'] = exceptions
+  object['scheduleData']['calendars'][0]['exceptions'] = exceptions
   return object as unknown as Document
 }
 
 /** @purity pure */
 function exceptionsAfter(document: Document, exceptions: readonly Exception[]): readonly Exception[] {
-  const result = editDocument(document, { kind: 'setCalendar', exceptions }, LIMITS, 'Task group')
+  const result = editDocument(document, { type: 'replaceCalendarRules', exceptions }, LIMITS, 'Task group')
   if (!result.ok) throw new Error(`premise: CM-39 was refused: ${JSON.stringify(result.refusals)}`)
-  const calendar = result.document.schedule.calendars[0]
+  const calendar = result.document.scheduleData.calendars?.[0]
   if (calendar === undefined) throw new Error('premise: the document lost its calendar')
-  return calendar.exceptions
+  return calendar.exceptions ?? []
 }
 
 /** @purity pure */
@@ -165,16 +163,17 @@ describe('CM-39 / WT-6 / WT-7: the calendar edit stamps the times of the excepti
     expect([timeOf(kept?.fromDate), timeOf(kept?.toDate)]).toEqual(['08:00:00', '17:00:00'])
   })
 
-  it('CM-39 + WT-6: a row whose ordinal is new is an added row even when an old row held the same day', () => {
-    const renumbered = { ...IMPORTED_TASK_GROUP, ordinal: 7 }
-    const [written] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [renumbered])
+  it('CM-39 + WT-6: a row at a new array place is an added row even when an old row held the same day', () => {
+    const sameDay = { ...IMPORTED_TASK_GROUP }
+    const [kept, written] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [IMPORTED_TASK_GROUP, sameDay])
+    expect(kept?.fromDate, 'premise: the held row stays as imported').toBe(IMPORTED_TASK_GROUP.fromDate)
     expect(timeOf(written?.fromDate)).toBe(DAY_START)
   })
 
   it('control -- CM-39: a list equal by day to the held one changes nothing (the same document comes back)', () => {
     const document = documentHolding([IMPORTED_TASK_GROUP])
     const sameDays = { ...IMPORTED_TASK_GROUP, fromDate: '2026-05-04T00:00:00', toDate: '2026-05-05T23:59:00' }
-    const result = editDocument(document, { kind: 'setCalendar', exceptions: [sameDays] }, LIMITS, 'Task group')
+    const result = editDocument(document, { type: 'replaceCalendarRules', exceptions: [sameDays] }, LIMITS, 'Task group')
     if (!result.ok) throw new Error('premise: CM-39 was refused')
     expect(result.document).toBe(document)
   })
@@ -228,12 +227,12 @@ describe('DV-8 / EX-12: Task/Duration counts the finish day', () => {
     // Why: Tuesday the 7th to Tuesday the 14th holds six working days; the half-open count would say five.
     const result = editDocument(
       read.document,
-      { kind: 'setTaskPlanDates', taskUid: 1, start: april(7, S_482), finish: april(14, S_483) },
+      { type: 'editTask', taskUid: 1, set: { start: april(7, S_482), finish: april(14, S_483) } },
       LIMITS,
       'Task group',
     )
     if (!result.ok) throw new Error('premise: the date edit was refused')
-    const carry = taskOf(result.document, 1).carry
+    const carry = taskOf(result.document, 1).grs.passthrough ?? {}
     expect([carry['Duration'], carry['ManualDuration']]).toEqual(['PT48H0M0S', 'PT48H0M0S'])
   })
 })

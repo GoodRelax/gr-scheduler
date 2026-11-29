@@ -34,7 +34,8 @@ LANG = 'ja'
 
 # Row keys that are not printed cells. `schemaNote` is the English
 # description erd_json_to_schema.py prints on a documentSettings key (CR-646).
-METADATA = frozenset(['json', 'schemaNote'])
+# CR-851: `required` and `schema` are the GRS JSON schema's, not printed cells.
+METADATA = frozenset(['json', 'schemaNote', 'required', 'schema'])
 
 
 # The day-name roster of the manuscript, put here by build() so that text()
@@ -217,10 +218,15 @@ def erd_column_types():
     """
     doc = json.load(io.open(ERD, encoding='utf-8'))
     out = {}
-    for entity in doc['entities']:
-        for column in entity['columns']:
+
+    def walk(entity, columns):
+        # CR-851: a nested object holds its keys as nested columns.
+        for column in columns:
             out.setdefault(column['name'], []).append(
                 (entity['name'], column['type']))
+            walk(entity, column.get('columns', []))
+    for entity in doc['entities']:
+        walk(entity, entity.get('columns', []))
     return out
 
 

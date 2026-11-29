@@ -129,60 +129,52 @@ const RESOURCE_NAMES: Readonly<Record<number, string>> = {
 
 function documentWithRoster(): Document {
   const template = structuredClone(TEMPLATE) as any
-  const task = (uid: number, start: string, finish: string) =>
+  const scheduleData = template.scheduleData
+  const { statusDate: _statusDate, ...project } = scheduleData.project
+  const task = (uid: number, siblingIndex: number, start: string, finish: string) =>
     ({
       uid,
-      parentTaskUid: null,
-      wbsOrder: uid,
       name: TASK_NAMES[uid],
-      start,
-      finish,
+      start: `${start}T00:00:00`,
+      finish: `${finish}T00:00:00`,
       milestone: false,
-      deadline: null,
-      notes: null,
-      calendarUid: null,
-      actualStart: null,
-      actualDuration: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
       percentComplete: 0,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-      carry: {},
-      carryElements: [],
+      siblingIndex,
+      grs: {
+        style: {
+          taskShape: 'rectangle',
+          fill: { color: { type: 'theme' }, opacityPercent: 100 },
+          stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+        },
+        taskGroupId: ROW_ID,
+      },
     }) as unknown as Record<string, unknown>
   const resource = (uid: number) => ({
     uid,
     name: RESOURCE_NAMES[uid],
-    resourceKind: null,
-    isCostResource: null,
-    calendarUid: null,
-    carry: {},
-    carryElements: [],
   })
   const assignment = (uid: number, taskUid: number, resourceUid: number) => ({
     uid,
     taskUid,
     resourceUid,
-    carry: {},
-    carryElements: [],
   })
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(scheduleData.scheduleDataTimeZone),
+      sourceFormat: scheduleData.sourceFormat,
+      importedTopTaskOutlineLevel: scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(scheduleData.calendars),
       tasks: [
-        task(ALPHA, '2026-04-01', '2026-04-10'),
-        task(BETA, '2026-05-06', '2026-05-20'),
-        task(GAMMA, '2026-06-01', '2026-06-12'),
+        task(ALPHA, 0, '2026-04-01', '2026-04-10'),
+        task(BETA, 1, '2026-05-06', '2026-05-20'),
+        task(GAMMA, 2, '2026-06-01', '2026-06-12'),
       ],
       resources: [resource(ANNA), resource(BORIS)],
       assignments: [
@@ -194,27 +186,12 @@ function documentWithRoster(): Document {
       taskGroups: [
         {
           id: ROW_ID,
-          parentId: null,
           name: 'One row',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', color: null,
-          minHeightPx: null,
+          siblingIndex: 0,
+          style: { color: { type: 'theme' } },
         },
       ],
-      taskGroupMembers: [ALPHA, BETA, GAMMA].map((taskUid) => ({
-        taskUid,
-        taskGroupId: ROW_ID,
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: structuredClone(template.documentSettings),
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -346,10 +323,10 @@ function rosterWith(chosen: readonly number[], language: DisplayLanguage = 'ja')
 const rosterOf = (view: ScreenView): any => view.resourceList ?? null
 
 const namesOf = (document: Document, of: 'tasks' | 'resources'): readonly (string | null)[] =>
-  ((document as any).schedule[of] as { name: string | null }[]).map((one) => one.name)
+  (((document as any).scheduleData[of] ?? []) as { name: string | null }[]).map((one) => one.name)
 
 const assignmentCount = (document: Document): number =>
-  ((document as any).schedule.assignments as unknown[]).length
+  (((document as any).scheduleData.assignments ?? []) as unknown[]).length
 
 describe('FR-099 -- the manuscript this file is driven by', () => {
   it('still states the two ways of deleting, each ending at its own （MUST）', () => {

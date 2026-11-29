@@ -15,12 +15,12 @@ import {
   DELAY_FIX_KINDS,
   type DelayFixChoice,
   type DelayFixLink,
-  type DelayFixLogRow,
-  type DelayFixRow,
+  type FixLogRow,
+  type FixProposalRow,
   type DelayFixKind,
   type DelayFixValue,
 } from './delay-fixes'
-import type { Schedule, Task } from './schedule-entities'
+import type { ScheduleData, Task } from './schedule-entities'
 import { assigneeNamesByTaskUid, compareInstants, plannedFinishOf, plannedStartInstantsOf } from './schedule-search'
 
 export type DelayReportStatus = DelayMarkerRow | 'doubtful' | 'settled'
@@ -147,11 +147,11 @@ function rowOf(
     status,
     name: task.name ?? '',
     assigneeNames: names.assignees,
-    percentComplete: task.percentComplete,
+    percentComplete: task.percentComplete ?? null,
     plannedStart: task.start,
     plannedFinish: plannedFinishOf(task),
-    actualStart: task.actualStart,
-    actualFinish: task.actualFinish,
+    actualStart: task.actualStart ?? null,
+    actualFinish: task.actualFinish ?? null,
     milestone: task.milestone === true,
     reason: reasonOf(report, task.uid, status, names.tasks),
   }
@@ -159,11 +159,11 @@ function rowOf(
 
 // Spec: FR-134, T-347, DT-2, IMPS-638, IMPS-640, TV-10
 /** @purity pure */
-export function delayDiagnosticsReportRows(report: DelayDiagnosticsReport, schedule: Schedule): readonly DelayReportRow[] {
+export function delayDiagnosticsReportRows(report: DelayDiagnosticsReport, schedule: ScheduleData): readonly DelayReportRow[] {
   const statuses = delayReportStatusesOf(report)
   const assignees = assigneeNamesByTaskUid(schedule)
-  const tasks = new Map(schedule.tasks.map((task) => [task.uid, task.name ?? '']))
-  const rows = schedule.tasks.flatMap((task) => {
+  const tasks = new Map((schedule.tasks ?? []).map((task) => [task.uid, task.name ?? '']))
+  const rows = (schedule.tasks ?? []).flatMap((task) => {
     const status = statuses.get(task.uid)
     return status === undefined ? [] : [rowOf(task, status, report, { assignees: assignees.get(task.uid) ?? [], tasks })]
   })
@@ -313,9 +313,9 @@ function fixKindRank(fixKind: DelayFixKind): number {
 
 // Spec: T-374, T-373, IMPS-682
 /** @purity pure */
-export function compareDelayFixRows(schedule: Schedule): (a: DelayFixRow, b: DelayFixRow) => number {
+export function compareDelayFixRows(schedule: ScheduleData): (a: FixProposalRow, b: FixProposalRow) => number {
   const startOf = plannedStartInstantsOf(schedule)
-  const layerOf = (row: DelayFixRow): number => row.layer ?? Number.POSITIVE_INFINITY
+  const layerOf = (row: FixProposalRow): number => row.layer ?? Number.POSITIVE_INFINITY
   return (a, b) =>
     fixKindRank(a.fixKind) - fixKindRank(b.fixKind) ||
     layerOf(a) - layerOf(b) ||
@@ -329,17 +329,17 @@ export function compareDelayFixRows(schedule: Schedule): (a: DelayFixRow, b: Del
 // Why: a chain row stays right under the row that raised it, whatever order the person sorts by.
 /** @purity pure */
 export function delayFixRowsInOrder(
-  rows: readonly DelayFixRow[],
-  compare: (a: DelayFixRow, b: DelayFixRow) => number,
-): readonly DelayFixRow[] {
+  rows: readonly FixProposalRow[],
+  compare: (a: FixProposalRow, b: FixProposalRow) => number,
+): readonly FixProposalRow[] {
   const keys = new Set(rows.map((row) => row.key))
-  const chainsOf = new Map<string, DelayFixRow[]>()
+  const chainsOf = new Map<string, FixProposalRow[]>()
   for (const row of rows) {
     if (row.causedBy !== null && keys.has(row.causedBy)) chainsOf.set(row.causedBy, [...(chainsOf.get(row.causedBy) ?? []), row])
   }
-  const ordered: DelayFixRow[] = []
+  const ordered: FixProposalRow[] = []
   /** @purity pure */
-  const place = (row: DelayFixRow): void => {
+  const place = (row: FixProposalRow): void => {
     ordered.push(row)
     for (const chain of [...(chainsOf.get(row.key) ?? [])].sort(compare)) place(chain)
   }
@@ -349,13 +349,13 @@ export function delayFixRowsInOrder(
 
 // Spec: T-374, DX-11
 /** @purity pure */
-export function delayFixProposalRows(rows: readonly DelayFixRow[], schedule: Schedule): readonly DelayFixRow[] {
+export function delayFixProposalRows(rows: readonly FixProposalRow[], schedule: ScheduleData): readonly FixProposalRow[] {
   return delayFixRowsInOrder(rows, compareDelayFixRows(schedule))
 }
 
 // Spec: T-374, DX-12, IMPS-685
 /** @purity pure */
-export function delayFixLogRowsInOrder(rows: readonly DelayFixLogRow[]): readonly DelayFixLogRow[] {
+export function delayFixLogRowsInOrder(rows: readonly FixLogRow[]): readonly FixLogRow[] {
   return [...rows].sort((a, b) => b.fixedAt.localeCompare(a.fixedAt) || a.order - b.order)
 }
 
@@ -391,7 +391,7 @@ export function delayFixValueText(value: DelayFixValue, words: DelayFixWords): s
 
 // Spec: FM-8, IMPS-670, IMPS-678
 /** @purity pure */
-function proposalAfterText(row: DelayFixRow, words: DelayFixWords): string {
+function proposalAfterText(row: FixProposalRow, words: DelayFixWords): string {
   const after = row.after === null ? '' : delayFixValueText(row.after, words)
   if (row.refusal === 'readOnly') return words.readOnlyReason
   switch (row.fixKind) {
@@ -421,7 +421,7 @@ function minuteText(fixedAt: string): string {
 }
 
 /** @purity pure */
-function sharedCellOf(column: string, row: DelayFixRow | DelayFixLogRow, isCascade: boolean, words: DelayFixWords): string {
+function sharedCellOf(column: string, row: FixProposalRow | FixLogRow, isCascade: boolean, words: DelayFixWords): string {
   switch (column) {
     case 'FM-4':
       return findingCellText(row.findingRow, row.taskUid, isCascade, words)
@@ -439,7 +439,7 @@ function sharedCellOf(column: string, row: DelayFixRow | DelayFixLogRow, isCasca
 }
 
 /** @purity pure */
-function proposalCellOf(column: string, row: DelayFixRow, words: DelayFixWords): string {
+function proposalCellOf(column: string, row: FixProposalRow, words: DelayFixWords): string {
   switch (column) {
     case 'FM-1':
       return row.checked ? CHECK_MARK : ''
@@ -453,7 +453,7 @@ function proposalCellOf(column: string, row: DelayFixRow, words: DelayFixWords):
 }
 
 /** @purity pure */
-function logCellOf(column: string, row: DelayFixLogRow, words: DelayFixWords): string {
+function logCellOf(column: string, row: FixLogRow, words: DelayFixWords): string {
   switch (column) {
     case 'FM-2':
       return minuteText(row.fixedAt)
@@ -466,13 +466,13 @@ function logCellOf(column: string, row: DelayFixLogRow, words: DelayFixWords): s
 
 // Spec: T-374, RW-6
 /** @purity pure */
-export function delayFixProposalCells(row: DelayFixRow, words: DelayFixWords, columns: readonly string[]): readonly string[] {
+export function delayFixProposalCells(row: FixProposalRow, words: DelayFixWords, columns: readonly string[]): readonly string[] {
   return delayFixColumnsOf('proposals', columns).map((column) => proposalCellOf(column, row, words))
 }
 
 // Spec: T-374, RW-6
 /** @purity pure */
-export function delayFixLogCells(row: DelayFixLogRow, words: DelayFixWords, columns: readonly string[]): readonly string[] {
+export function delayFixLogCells(row: FixLogRow, words: DelayFixWords, columns: readonly string[]): readonly string[] {
   return delayFixColumnsOf('log', columns).map((column) => logCellOf(column, row, words))
 }
 

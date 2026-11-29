@@ -6,6 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { settingsOf } from '../../use-case/edit-document/edit-document'
 import {
   taskGroupBandCeilingOf,
   type InputContext,
@@ -14,11 +15,10 @@ import {
 /** @purity pure */
 function isSameBandSettings(a: DocumentSettings, b: DocumentSettings): boolean {
   if (a === b) return true
-  // Why: the scroll place moves every task group and every x alike, so no band changes height; a zoom
-  // at the pointer rewrites scrollDateFraction in its last digits on every notch.
-  const moveWithoutBand = new Set<string>([
-    'zoomY', 'scrollDate', 'scrollDateFraction', 'scrollTaskGroupId', 'scrollTaskGroupFraction',
-  ])
+  // Why: scrollPosition (rewritten on every pointer-zoom notch) moves every band alike, so no height
+  // changes; of verticalZoom only the ratio moves no band, the shown depth does.
+  const moveWithoutBand = new Set<string>(['verticalZoom', 'scrollPosition'])
+  if (a.verticalZoom?.automaticallyShownDepth !== b.verticalZoom?.automaticallyShownDepth) return false
   const keys = new Set<string>([...Object.keys(a), ...Object.keys(b)])
   for (const key of keys) {
     if (moveWithoutBand.has(key)) continue
@@ -29,7 +29,7 @@ function isSameBandSettings(a: DocumentSettings, b: DocumentSettings): boolean {
 }
 
 interface HeldCeiling {
-  readonly schedule: Document['schedule']
+  readonly schedule: Document['scheduleData']
   readonly settings: DocumentSettings
   readonly drawnZoomX: number
   readonly taskGroupArea: ScreenRect
@@ -46,8 +46,8 @@ function isSameBand(held: HeldCeiling, context: InputContext, drawnZoomX: number
   const taskGroupArea = context.regions.taskGroupArea
   return (
     held.upTo >= upTo &&
-    held.schedule === context.document.schedule &&
-    isSameBandSettings(held.settings, context.document.documentSettings) &&
+    held.schedule === context.document.scheduleData &&
+    isSameBandSettings(held.settings, settingsOf(context.document)) &&
     held.drawnZoomX === drawnZoomX &&
     held.taskGroupArea.x === taskGroupArea.x &&
     held.taskGroupArea.y === taskGroupArea.y &&
@@ -65,7 +65,7 @@ const HELD_ZOOM_X_COUNT = 4
 
 /** @purity non-pure */
 export function taskGroupBandCeilingCacheOf() {
-  // Trap: keyed on all the band is laid out from but zoomY and the scroll place; the zoomX is
+  // Trap: keyed on all the band is laid out from but the vertical zoom ratio and the scroll place; the zoomX is
   // the one the translator measures at, never the stored zoomX, which OP-10 may not draw.
   let bandCeilingsFrom: readonly HeldCeiling[] = []
 
@@ -99,8 +99,8 @@ function heldCeilingOf(
   ceiling: number,
 ): HeldCeiling {
   return {
-    schedule: context.document.schedule,
-    settings: context.document.documentSettings,
+    schedule: context.document.scheduleData,
+    settings: settingsOf(context.document),
     drawnZoomX,
     taskGroupArea: context.regions.taskGroupArea,
     taskGroupControlsHeightPx: context.taskGroupControlsHeightPx,

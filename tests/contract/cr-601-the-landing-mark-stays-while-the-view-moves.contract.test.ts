@@ -16,7 +16,8 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from './spec-table'
@@ -269,77 +270,43 @@ const TASK_GROUP_Z = uuid(9)
 
 const shellTask = (uid: number, start: string, finish: string, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid - 1,
   name: `Task${uid}`,
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
-  carryElements: [],
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
-const shellDocument = (rows: readonly string[], tasks: readonly (readonly [Loose, string])[]): Document =>
-  ({
+const shellDocument = (rows: readonly string[], tasks: readonly (readonly [Loose, string])[]): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 1000, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: tasks.map(([task]) => task),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((id, index) => ({
-        id,
-        parentId: null,
-        name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map(([task, taskGroupId]) => ({ taskUid: task['uid'], taskGroupId })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: tasks.map(([task, taskGroupId]) => ({ ...task, grs: { style: blankTaskStyle(false), taskGroupId } })),
+      taskGroups: rows.map((id, index) => ({ id, name: `Row${index + 1}`, siblingIndex: index, showMode: 'automatic' })),
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      pinnedTaskGroupIds: [],
-      scrollDate: '2026-03-30',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: rows[0]!,
-      scrollTaskGroupFraction: 0,
-      zoomX: 1,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-03-30',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: rows[0]!,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x,
+      verticalZoom: { ratio: 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+  } as unknown as Document
+}
 
 // Spec: EL-4
 const PLAIN = (): Document =>
@@ -444,7 +411,7 @@ const clickAt = (shell: Shell, at: Pt, button: PointerInput['button'] = 'left'):
   shell.send(pointerAt('up', at, button))
 }
 
-const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings.displayScale ?? 100)
+const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings?.displayScaleRatio ?? 1) * 100
 
 // Spec: EL-16
 const isLandingShown = (shell: Shell): boolean => emphasizedLines(shell.svg(), displayScaleOf(shell)).length > 0
@@ -459,13 +426,10 @@ const middleOf = (area: Rect): Pt => ({ x: area.x + area.width / 2, y: area.y + 
 const viewOf = (shell: Shell): string => {
   const settings = shell.loop.document().documentSettings as unknown as Loose
   return JSON.stringify([
-    settings['scrollDate'],
-    settings['scrollDateFraction'],
-    settings['scrollTaskGroupId'],
-    settings['scrollTaskGroupFraction'],
-    settings['zoomX'],
-    settings['zoomY'],
-    settings['displayScale'],
+    settings['scrollPosition'],
+    settings['dayWidthPx'],
+    settings['verticalZoom'],
+    settings['displayScaleRatio'],
   ])
 }
 

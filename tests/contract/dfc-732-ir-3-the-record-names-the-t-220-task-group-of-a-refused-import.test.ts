@@ -50,14 +50,15 @@ function decoded(json: Json): Document {
   return read.document
 }
 
-// Why: IV-23 (T-220) wants exactly one TaskVisual per Task, so a file that draws one Task twice is refused by that row.
-const REFUSING_ROW = 'IV-23'
-function fileRefusedByIv23(): Json {
+const REFUSING_ROW = 'IV-24'
+function fileRefusedByIv24(): Json {
   const json = templateJson()
-  const visuals = json['schedule']['taskVisuals'] as Json[]
-  const first = visuals[0]
-  if (first === undefined) throw new Error('premise: the template holds a task visual')
-  visuals.push(structuredClone(first))
+  const weekDay = (json['scheduleData']['calendars'] as Json[])[0]?.['weekDays']?.[1] as Json | undefined
+  if (weekDay === undefined) throw new Error('premise: the template holds a calendar week day')
+  weekDay['workingTimes'] = [
+    { fromTime: '09:00:00', toTime: '12:00:00' },
+    { fromTime: '11:00:00', toTime: '13:00:00' },
+  ]
   return json
 }
 
@@ -251,13 +252,13 @@ describe(`T-263 IR-3 -- ${IR_3_ROW_ID}`, () => {
 })
 
 describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
-  it('premise: a file that breaks IV-23 is refused before the open chooser and the document is kept', async () => {
+  it('premise: a file that breaks IV-24 is refused before the open chooser and the document is kept', async () => {
     const one = bench()
     const before = one.loop.document()
     one.loop.receiveInput(openKey())
     one.frames()
     await settle()
-    one.handOver(JSON.stringify(fileRefusedByIv23()))
+    one.handOver(JSON.stringify(fileRefusedByIv24()))
     await settle()
     one.frames()
     expect(JSON.stringify(one.views[one.views.length - 1]?.openModal ?? null), 'OP-5: FR-023 runs before OP-3').not.toContain('Open File Dialog')
@@ -272,7 +273,7 @@ describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
     one.loop.receiveInput(openKey())
     one.frames()
     await settle()
-    one.handOver(JSON.stringify(fileRefusedByIv23()))
+    one.handOver(JSON.stringify(fileRefusedByIv24()))
     await settle()
     one.frames()
     one.pressRecordEntrance()

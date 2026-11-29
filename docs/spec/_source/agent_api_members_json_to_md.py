@@ -76,14 +76,21 @@ IDENTIFIER = re.compile(r'[A-Za-z_$][A-Za-z0-9_$]*')
 QUOTED = re.compile(r"'[^']*'")
 
 
+OPTIONAL = u'（省くことがある）'   # (may be left out)
+
+
 def prose(cell):
     return cell.get(LANG, '')
+
+
+OBJECT_KEY = re.compile(r'[A-Za-z_$][A-Za-z0-9_$]*\??\s*:(?!:)')
 
 
 def names_in(type_text):
     """The identifiers a TypeScript type names, in order, string literals left out."""
     seen = []
-    for name in IDENTIFIER.findall(QUOTED.sub('', type_text)):
+    # CR-851: the keys of an inline object type (`{ readonly jsonPointer: string }`) are no type names.
+    for name in IDENTIFIER.findall(OBJECT_KEY.sub('', QUOTED.sub('', type_text))):
         if name not in BUILT_IN and name not in seen:
             seen.append(name)
     return seen
@@ -95,9 +102,9 @@ def alternatives(type_text):
     for at, char in enumerate(type_text):
         if char == "'":
             quoted = not quoted
-        elif not quoted and char in '<([':
+        elif not quoted and char in '<([{':
             depth += 1
-        elif not quoted and char in '>)]':
+        elif not quoted and char in '>)]}':
             depth -= 1
         elif not quoted and depth == 0 and char == '|':
             parts.append(type_text[start:at].strip())
@@ -130,12 +137,14 @@ class Printer(object):
                                    DASH, prose(one['meaning']))
 
     def field_line(self, one, own):
-        name = one['name'] + ('()' if one.get('kind') == 'method' else '')
-        return u'`%s`: %s%s%s' % (name, self.type_cell(one['type'], own), DASH,
-                                  prose(one['meaning']))
+        name = one['name'] + ('()' if one.get('memberType') == 'method' else '')
+        # CR-851: a field that may be absent says so (absent, never null).
+        absent = OPTIONAL if one.get('optional') else u''
+        return u'`%s`: %s%s%s%s' % (name, self.type_cell(one['type'], own), absent, DASH,
+                                    prose(one['meaning']))
 
     def member_row(self, row):
-        kind = prose(self.doc['kinds'][row['kind']])
+        kind = prose(self.doc['memberTypes'][row['memberType']])
         lines = [self.argument_line(one) for one in row['arguments']]
         label = prose(self.doc['mcpOnlyLabel']) + u' '
         lines += [self.argument_line(one, label) for one in row.get('mcpOnlyKeys', [])]

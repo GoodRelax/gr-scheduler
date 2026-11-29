@@ -145,10 +145,10 @@ describe('FR-076: the display column is the one place that decides', () => {
 describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: CR-755 retired the MSPDI time zone notice (an autoDismiss row): 85 -> 84; CR-772 retired four hidden rows: -> 80.
   // Why: CR-796 slice 1 added RS-90 (show): -> 81, show 36. CR-858 moved RS-14 from report to show: show 37, report 8.
-  it('the manuscript holds 81 reasons: show 37 (5 riding), autoDismiss 19, hide 17, report 8', () => {
+  it('the manuscript holds 82 reasons: show 38 (5 riding), autoDismiss 19, hide 17, report 8', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(81)
-    expect(count('show')).toBe(37)
+    expect(ROSTER.reasons).toHaveLength(82)
+    expect(count('show')).toBe(38)
     expect(count('autoDismiss')).toBe(19)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(8)
@@ -251,12 +251,12 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
 })
 
 describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`, () => {
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (76)', () => {
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (77)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(76)
+    expect(entries).toHaveLength(77)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {
@@ -264,10 +264,10 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
     for (const id of HIDDEN) expect(entries, `${id} keeps its words`).toContain(id)
   })
 
-  it('invariants holds 22 rows with words in both languages, and IV-17 rides on RS-21', () => {
+  it('invariants holds 21 rows with words in both languages, and IV-17 rides on RS-21', () => {
     const entries = WORDS.invariants.map((one) => one.specTableRowId)
     expect(entries).not.toContain('IV-17')
-    expect(entries).toHaveLength(22)
+    expect(entries).toHaveLength(21)
     for (const one of WORDS.invariants) {
       expect(one.text.ja, `${one.specTableRowId} text ja`).not.toBe('')
       expect(one.text.en, `${one.specTableRowId} text en`).not.toBe('')

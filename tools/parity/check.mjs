@@ -513,6 +513,8 @@ const KNOWN_DIVERGENCES = [
     ['rows  ', 'counts', 'arming']],
     ['Whole Product:foldAll', 'the pinned grandchild Phase Gates stays drawn under the fold (TD-3)'],
     ['Mobile Client:foldAll', 'the pinned Phone Sign In and Tablet App stay drawn under the fold (TD-3)'],
+    ['head:headFoldAll', 'every pinned task group stays drawn when the head folds every task group, top level '
+      + 'included (TD-2, TD-3); a drawn pinned top-level task group keeps the head\'s fold-all armed (HF-12)'],
   ].map(([move, what, readings = ['rows  ', 'counts', 'arming', 'pinned']]) => ({
     move,
     readings,

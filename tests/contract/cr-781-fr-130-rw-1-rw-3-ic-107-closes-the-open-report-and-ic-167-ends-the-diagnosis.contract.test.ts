@@ -197,7 +197,7 @@ describe(`FR-130 / RW-1 / IC-107 -- ${RW_1_OPEN_PRESS}`, () => {
     const before = taskCountOfDocument(stage)
     await pressMarker(stage, PLAIN)
     await pressMarker(stage, PLAIN)
-    expect(JSON.stringify(stage.loop.document().schedule.tasks), 'premise: the marker presses changed the document').not.toBe(before)
+    expect(JSON.stringify(stage.loop.document().scheduleData.tasks), 'premise: the marker presses changed the document').not.toBe(before)
     await stage.press('IC-107')
     const fresh = await windowStage(stage.loop.document())
     await fresh.press('IC-107')
@@ -395,5 +395,5 @@ describe(`RW-3 -- ${RW_3_HEAD} ${RW_3_EVERY_TABLE}`, () => {
 })
 
 function taskCountOfDocument(stage: WindowStage): string {
-  return JSON.stringify(stage.loop.document().schedule.tasks)
+  return JSON.stringify(stage.loop.document().scheduleData.tasks)
 }

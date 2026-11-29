@@ -7,6 +7,7 @@ import {
   type HumanInput,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { dayWidthPxOf } from '../../src/entity/document-model/document-settings/document-settings'
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import { here } from './cr-610-file-flow-stage'
 import { pointerOf } from '../unit/cr-541-stage'
@@ -38,8 +39,9 @@ const send = async (built: PaletteStage, input: HumanInput): Promise<void> => {
 }
 
 const placeOf = (built: PaletteStage) => {
-  const settings = built.loop.document().documentSettings
-  return [settings.scrollDate, settings.scrollDateFraction, settings.scrollTaskGroupId, settings.scrollTaskGroupFraction]
+  const scroll = built.loop.document().documentSettings?.scrollPosition
+  const fixed = scroll?.type === 'fixed' ? scroll : undefined
+  return [fixed?.leftEdgeDay, fixed?.leftEdgeDayOffsetPercent, fixed?.topEdgeTaskGroupId, fixed?.topEdgeTaskGroupOffsetPercent]
 }
 
 async function pan(built: PaletteStage): Promise<void> {
@@ -54,9 +56,12 @@ async function pan(built: PaletteStage): Promise<void> {
 // Why: a stored place and zoom one IC-12 step above the floor, so one press reaches the end.
 const oneStepAboveTheTimeFloor = (): Document => {
   const document = here()
-  const taskGroupId = document.schedule.taskGroups[0]?.id ?? null
+  const topEdgeTaskGroupId = document.scheduleData.taskGroups?.[0]?.id ?? ''
+  const leftEdgeDay = (document.scheduleData.tasks?.[0]?.start ?? '').slice(0, 10)
   const zoomX = NOT_STORED_ZOOM_BOUNDS['S-97'] * NOT_STORED_ZOOM_STEP['S-96']
-  return { ...document, documentSettings: { ...document.documentSettings, scrollTaskGroupId: taskGroupId, zoomX } }
+  const dayWidthPx = zoomX * dayWidthPxOf({})
+  const scrollPosition = { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: 0 } as const
+  return { ...document, documentSettings: { ...document.documentSettings, scrollPosition, dayWidthPx } }
 }
 
 const isEnabled = (built: PaletteStage, icon: string): boolean => {

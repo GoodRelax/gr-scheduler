@@ -6,7 +6,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { Point, ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { april, documentObject, restoreAnimationFrames, rowIdOf, stage, taskRow } from '../unit/cr-646-stage'
-import { commentRow, frameOf } from './cr-777-stage'
+import { commentRow, frameOf, freePoint } from './cr-777-stage'
 import { specTable } from './spec-table'
 
 afterEach(restoreAnimationFrames)
@@ -57,23 +57,23 @@ function documentOf(wish: Wish): Document {
           commentRow({
             id: COMMENT_ID,
             text: 'A comment box body that is wide enough',
-            anchorDate: wish.anchorDate ?? FAR_DATE,
-            anchorTaskGroupId: rowIdOf(wish.anchorTaskGroupIndex ?? 1),
-            anchorBandFraction: wish.anchorBandFraction ?? null,
+            leaderTarget: freePoint(
+              wish.anchorDate ?? FAR_DATE,
+              rowIdOf(wish.anchorTaskGroupIndex ?? 1),
+              (wish.anchorBandFraction ?? 0.5) * 100,
+            ),
             bodyOffsetPx: wish.bodyOffsetPx,
           }),
         ]
   const document = documentObject({
     tasks,
     commentBoxes: comments,
-    settings: { isAssigneeVisible: true, isProgressMarkerVisible: false, isPercentCompleteVisible: false },
+    settings: {
+      scheduleCanvasElements: { isAssigneeLabelVisible: true, isProgressStatusMarkVisible: false, isPercentCompleteLabelVisible: false },
+    },
   })
-  document.schedule.resources = [
-    { uid: 500, name: ASSIGNEE, resourceKind: 1, isCostResource: false, calendarUid: null, carry: {}, carryElements: [] },
-  ]
-  document.schedule.assignments = [
-    { uid: 600, taskUid: ASSIGNED_UID, resourceUid: 500, carry: {}, carryElements: [] },
-  ]
+  document.scheduleData.resources = [{ uid: 500, name: ASSIGNEE, type: 1, isCostResource: false }]
+  document.scheduleData.assignments = [{ uid: 600, taskUid: ASSIGNED_UID, resourceUid: 500 }]
   return document as unknown as Document
 }
 

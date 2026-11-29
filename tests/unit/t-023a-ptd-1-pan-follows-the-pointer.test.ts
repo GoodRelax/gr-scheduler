@@ -34,7 +34,7 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
@@ -114,86 +114,55 @@ const SCROLL_DATE = '2026-04-14'
 
 const SCROLL_TASK_GROUP = TASK_GROUPS[3] as string
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: over.uid,
     ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        // Why: no status date, as CU-1 would draw one more element across the area, which buys
-        // nothing here and can only confuse a failure.
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [
-        task({ uid: NEAR_UID, name: 'Alpha', start: day(2), finish: day(12) }),
-        task({ uid: FAR_UID, name: 'Beta', start: day(18), finish: day(28) }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: TASK_GROUPS.map((id, i) => group(id, i, `R${i + 1}`)),
-      taskGroupMembers: [
-        { taskUid: NEAR_UID, taskGroupId: TASK_GROUPS[1] },
-        { taskUid: FAR_UID, taskGroupId: TASK_GROUPS[2] },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // Why: S-1 is a constant; the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      // Why: S-1 is a constant; the stored day width (S-75) carries the day width this fixture draws at.
+      dayWidthPx: PX_PER_DAY_AT_1X,
       // Why: pinned so every y below reads from the top of a band.
-      stackDirection: 'down',
-      scrollDate: SCROLL_DATE,
-      scrollDateFraction: 0,
-      scrollTaskGroupId: SCROLL_TASK_GROUP,
-      scrollTaskGroupFraction: 0,
+      taskPlacementDirection: 'topToBottom',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: SCROLL_DATE,
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: SCROLL_TASK_GROUP,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [
+        task({ uid: NEAR_UID, name: 'Alpha', start: day(2), finish: day(12) }, TASK_GROUPS[1]),
+        task({ uid: FAR_UID, name: 'Beta', start: day(18), finish: day(28) }, TASK_GROUPS[2]),
+      ],
+      taskGroups: TASK_GROUPS.map((id, i) => group(id, i, `R${i + 1}`)),
+    },
   }
   return draft as unknown as Document
 }

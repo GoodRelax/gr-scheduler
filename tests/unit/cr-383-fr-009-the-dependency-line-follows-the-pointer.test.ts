@@ -13,12 +13,12 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -120,75 +120,50 @@ const UID_A = 1
 const UID_B = 2
 const PX_PER_DAY_AT_1X = 20
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
+// Why: a fixture task is a root task with the default style of its kind, in the task group it names.
+const task = (over: Omit<Partial<Task>, 'grs'> & { readonly uid: number }, taskGroupId: string): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+    siblingIndex: over.uid - 1,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...over,
-  }) as unknown as Task
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
+  }) as Task
 
 const groupTaskGroup = (id: string, order: number) => ({
   id,
-  parentId: null,
   name: `task group ${order}`,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks: [
-        task({ uid: UID_A, name: 'A', start: '2026-04-06', finish: '2026-04-10' }),
-        task({ uid: UID_B, name: 'B', start: '2026-04-20', finish: '2026-04-24' }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [groupTaskGroup(TASK_GROUP_A, 0), groupTaskGroup(TASK_GROUP_B, 1)],
-      taskGroupMembers: [
-        { taskUid: UID_A, taskGroupId: TASK_GROUP_A },
-        { taskUid: UID_B, taskGroupId: TASK_GROUP_B },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
-      // Why: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      isDependencyVisible: true,
-      isProgressLineVisible: false,
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x),
+      scheduleCanvasElements: {
+        ...template.documentSettings.scheduleCanvasElements,
+        isDependencyLineVisible: true,
+        isProgressLineVisible: false,
+      },
     },
-    documentStamp: template.documentStamp,
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks: [
+        task({ uid: UID_A, name: 'A', start: '2026-04-06T00:00:00', finish: '2026-04-10T00:00:00' }, TASK_GROUP_A),
+        task({ uid: UID_B, name: 'B', start: '2026-04-20T00:00:00', finish: '2026-04-24T00:00:00' }, TASK_GROUP_B),
+      ],
+      taskGroups: [groupTaskGroup(TASK_GROUP_A, 0), groupTaskGroup(TASK_GROUP_B, 1)],
+    },
   } as unknown as Document
 }
 
@@ -338,7 +313,7 @@ const near = (a: Point | undefined, b: Point): boolean =>
   a !== undefined && Math.abs(a.x - b.x) <= TOLERANCE_PX && Math.abs(a.y - b.y) <= TOLERANCE_PX
 
 const dependenciesHeld = (loop: FrameLoop): string =>
-  JSON.stringify(loop.document().schedule.tasks.map((one) => one.dependencies))
+  JSON.stringify((loop.document().scheduleData.tasks ?? []).map((one) => one.predecessorLinks))
 
 describe('the bench -- a released line is drawn where the frame says, before any draft is asked for', () => {
   it('creates a dependency by press-drag-release, and the picture draws it on the frame geometry', () => {

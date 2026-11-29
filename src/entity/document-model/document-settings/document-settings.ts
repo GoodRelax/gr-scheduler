@@ -14,123 +14,292 @@ export {}
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: DR-3, FR-063
 export interface DocumentSettings {
-  readonly displayScale: 50 | 67 | 75 | 90 | 100 | 110 | 125 | 150 | 175 | 200
-  readonly displayTimeZones: readonly string[]
-  readonly fitSpanFinish: string | null
-  readonly fitSpanStart: string | null
-  readonly fontSizeStep: 'S' | 'M' | 'L'
-  readonly isActualVisible: boolean
-  readonly isAssigneeVisible: boolean
-  readonly isBaselineVisible: boolean
-  readonly isDateGridLinesVisible: boolean
-  readonly isDependencyVisible: boolean
-  readonly isFitSpanFixed: boolean
-  readonly isGroupGridLinesVisible: boolean
-  readonly isPercentCompleteVisible: boolean
-  readonly isPlanDatesVisible: boolean
-  readonly isPlanVisible: boolean
-  readonly isProgressLineVisible: boolean
-  readonly isProgressMarkerVisible: boolean
-  readonly isTaskGroupPanelWidthFixed: boolean
-  readonly isThemeMonochrome: boolean
-  readonly isTimeOfDayVisible: boolean
-  readonly levelZeroTreeState: 'auto' | 'collapsed'
-  readonly pinnedTaskGroupIds: readonly string[]
-  readonly rulerFontSizePx: number
-  readonly rulerHeightPx: number
-  readonly scrollDate: string | null
-  readonly scrollDateFraction: number
-  readonly scrollTaskGroupFraction: number
-  readonly scrollTaskGroupId: string | null
-  readonly stackDirection: 'up' | 'down'
-  readonly tableViews: {
-    readonly delayDiagnosticsReport: {
-      readonly columnFilters: readonly ColumnFilter[]
-      readonly isScheduleFilterApplied: boolean
-      readonly shownTaskUids: readonly number[]
-      readonly sort: ColumnSort | null
-    }
-    readonly resourceList: {
-      readonly columnFilters: readonly ColumnFilter[]
-      readonly isScheduleFilterApplied: boolean
-      readonly isUnassignedShown: boolean
-      readonly shownResourceUids: readonly number[]
-      readonly sort: ColumnSort | null
-    }
-    readonly searchPanel: {
-      readonly columnFilters: readonly ColumnFilter[]
-      readonly isScheduleFilterApplied: boolean
-      readonly shownTaskUids: readonly number[]
-      readonly sort: ColumnSort | null
-    }
+  readonly displayScaleRatio?: 0.5 | 0.67 | 0.75 | 0.9 | 1 | 1.1 | 1.25 | 1.5 | 1.75 | 2
+  readonly fontSizePreset?: 'small' | 'medium' | 'large'
+  readonly isThemeMonochrome?: boolean
+  readonly themeHue?:
+    | 'blue'
+    | 'blueGreen'
+    | 'green'
+    | 'yellowGreen'
+    | 'yellow'
+    | 'orange'
+    | 'red'
+    | 'redPurple'
+    | 'purple'
+    | 'indigo'
+  readonly viewTimeZone?:
+    | {
+        readonly type: 'sameAsScheduleData'
+      }
+    | {
+        readonly type: 'fixed'
+        readonly utcOffset: StandardUtcOffset
+      }
+  readonly additionalTimeZones?: ReadonlyArray<
+    | {
+        readonly utcOffset:
+          | '-12:00'
+          | '-11:00'
+          | '-10:00'
+          | '-09:00'
+          | '-08:00'
+          | '-07:00'
+          | '-06:00'
+          | '-05:00'
+          | '-04:00'
+          | '-03:00'
+          | '-02:00'
+          | '-01:00'
+          | '+00:00'
+          | '+01:00'
+          | '+02:00'
+          | '+03:00'
+          | '+04:00'
+          | '+05:00'
+          | '+05:30'
+          | '+06:00'
+          | '+07:00'
+          | '+08:00'
+          | '+09:00'
+          | '+10:00'
+          | '+11:00'
+          | '+12:00'
+          | '+13:00'
+        readonly zoneNameType: 'standard'
+      }
+    | {
+        readonly utcOffset:
+          | '-08:00'
+          | '-07:00'
+          | '-06:00'
+          | '-05:00'
+          | '-04:00'
+          | '-03:00'
+          | '+00:00'
+          | '+01:00'
+          | '+02:00'
+          | '+03:00'
+          | '+11:00'
+          | '+13:00'
+        readonly zoneNameType: 'daylight'
+      }
+  >
+  readonly isTimeOfDayVisible?: boolean
+  readonly dayWidthPx?: number
+  readonly fitDayRange?:
+    | {
+        readonly type: 'fixed'
+        readonly firstDay: Day
+        readonly lastDay: Day
+      }
+    | {
+        readonly type: 'automatic'
+      }
+  readonly verticalZoom?: {
+    readonly ratio?: number
+    readonly automaticallyShownDepth?: number
   }
-  readonly taskGroupPanelWidthPx: number
-  readonly viewTimeZone: 'UTC-12:00' | 'UTC-11:00' | 'UTC-10:00' | 'UTC-09:00' | 'UTC-08:00' | 'UTC-07:00' | 'UTC-06:00' | 'UTC-05:00' | 'UTC-04:00' | 'UTC-03:00' | 'UTC-02:00' | 'UTC-01:00' | 'UTC+00:00' | 'UTC+01:00' | 'UTC+02:00' | 'UTC+03:00' | 'UTC+04:00' | 'UTC+05:00' | 'UTC+05:30' | 'UTC+06:00' | 'UTC+07:00' | 'UTC+08:00' | 'UTC+09:00' | 'UTC+10:00' | 'UTC+11:00' | 'UTC+12:00' | 'UTC+13:00' | null
-  readonly zoomX: number
-  readonly zoomY: number
+  readonly taskGroupPanelWidthPx?: number
+  readonly isTaskGroupPanelWidthFixed?: boolean
+  readonly pinnedTaskGroupIds?: readonly Uuid[]
+  readonly taskPlacementDirection?: 'bottomToTop' | 'topToBottom'
+  readonly scrollPosition?:
+    | {
+        readonly type: 'automatic'
+      }
+    | {
+        readonly type: 'fixed'
+        readonly leftEdgeDay: Day
+        readonly leftEdgeDayOffsetPercent: number
+        readonly topEdgeTaskGroupId: Uuid
+        readonly topEdgeTaskGroupOffsetPercent: number
+      }
+  readonly scheduleCanvasElements?: {
+    readonly isPlanBarVisible?: boolean
+    readonly isActualBarVisible?: boolean
+    readonly isBaselineOutlineVisible?: boolean
+    readonly isAssigneeLabelVisible?: boolean
+    readonly isPercentCompleteLabelVisible?: boolean
+    readonly isProgressStatusMarkVisible?: boolean
+    readonly isPlanDatesVisible?: boolean
+    readonly isDependencyLineVisible?: boolean
+    readonly isProgressLineVisible?: boolean
+    readonly isDateGridLinesVisible?: boolean
+    readonly isTaskGroupGridLinesVisible?: boolean
+  }
+  readonly delayDiagnosisSettings?: {
+    readonly parentTaskProgressToleranceWorkingDays?: number
+  }
+  readonly tableWindows?: {
+    readonly searchWindow?: TaskTableWindow
+    readonly delayDiagnosisReportWindow?: TaskTableWindow
+    readonly resourceListWindow?: ResourceTableWindow
+  }
 }
 
 // Spec: T-372
-export interface ColumnFilter {
-  readonly column: string
-  readonly hiddenValues: readonly string[]
-  readonly fromDate: string | null
-  readonly toDate: string | null
+export interface TaskTableWindow {
+  readonly isScheduleFilteredByChecks?: boolean
+  readonly checkedTaskUids?: readonly Uid[]
+  readonly columnFilters?: readonly ColumnFilter[]
+  readonly columnSort?: ColumnSort
 }
+
+// Spec: T-372
+export type ColumnFilter =
+  | {
+      readonly type: 'values'
+      readonly column:
+        | 'progressStatus'
+        | 'percentComplete'
+        | 'taskType'
+        | 'taskName'
+        | 'resourceNames'
+        | 'start'
+        | 'finish'
+        | 'actualStart'
+        | 'actualFinish'
+        | 'taskGroupPath'
+        | 'text'
+        | 'taskGroupName'
+        | 'leaderTargetDay'
+        | 'diagnosisStatus'
+        | 'planDates'
+        | 'actualDates'
+        | 'diagnosisReason'
+        | 'resourceSelectionStatus'
+        | 'resourceName'
+        | 'assignedTaskCount'
+        | 'assignedTaskNames'
+      readonly hiddenValues?: readonly string[]
+      readonly isBlankHidden: boolean
+    }
+  | {
+      readonly type: 'dateRange'
+      readonly column:
+        | 'progressStatus'
+        | 'percentComplete'
+        | 'taskType'
+        | 'taskName'
+        | 'resourceNames'
+        | 'start'
+        | 'finish'
+        | 'actualStart'
+        | 'actualFinish'
+        | 'taskGroupPath'
+        | 'text'
+        | 'taskGroupName'
+        | 'leaderTargetDay'
+        | 'diagnosisStatus'
+        | 'planDates'
+        | 'actualDates'
+        | 'diagnosisReason'
+        | 'resourceSelectionStatus'
+        | 'resourceName'
+        | 'assignedTaskCount'
+        | 'assignedTaskNames'
+      readonly firstDay?: Day
+      readonly lastDay?: Day
+    }
 
 // Spec: T-372
 export interface ColumnSort {
-  readonly column: string
+  readonly column: ColumnFilter['column']
   readonly direction: 'ascending' | 'descending'
 }
 
+// Spec: T-372
+export interface ResourceTableWindow {
+  readonly isScheduleFilteredByChecks?: boolean
+  readonly isUnassignedChecked?: boolean
+  readonly checkedResourceUids?: readonly Uid[]
+  readonly columnFilters?: readonly ColumnFilter[]
+  readonly columnSort?: ColumnSort
+}
+
+// Why: the same $defs rows Schedule prints, printed here again;
+// a scalar is not imported across components.
+/** ET-26 of table T-056. */
+type Day = string
+
+/** ET-30 of table T-056. */
+type StandardUtcOffset =
+  | '-12:00'
+  | '-11:00'
+  | '-10:00'
+  | '-09:00'
+  | '-08:00'
+  | '-07:00'
+  | '-06:00'
+  | '-05:00'
+  | '-04:00'
+  | '-03:00'
+  | '-02:00'
+  | '-01:00'
+  | '+00:00'
+  | '+01:00'
+  | '+02:00'
+  | '+03:00'
+  | '+04:00'
+  | '+05:00'
+  | '+05:30'
+  | '+06:00'
+  | '+07:00'
+  | '+08:00'
+  | '+09:00'
+  | '+10:00'
+  | '+11:00'
+  | '+12:00'
+  | '+13:00'
+
+/** ET-24 of table T-056. */
+type Uid = number
+
+/** ET-25 of table T-056. */
+type Uuid = string
+
 export const SETTINGS_DEFAULTS: Readonly<Record<string, unknown>> = {
-  'displayScale': 100,
-  'displayTimeZones': [],
-  'fitSpanFinish': null,
-  'fitSpanStart': null,
-  'fontSizeStep': 'M',
-  'isActualVisible': true,
-  'isAssigneeVisible': false,
-  'isBaselineVisible': false,
-  'isDateGridLinesVisible': false,
-  'isDependencyVisible': true,
-  'isFitSpanFixed': false,
-  'isGroupGridLinesVisible': true,
-  'isPercentCompleteVisible': false,
-  'isPlanDatesVisible': false,
-  'isPlanVisible': true,
-  'isProgressLineVisible': false,
-  'isProgressMarkerVisible': true,
+  'dayWidthPx': 3.75,
+  'delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays': 1,
+  'displayScaleRatio': 1,
+  'fontSizePreset': 'medium',
   'isTaskGroupPanelWidthFixed': false,
   'isThemeMonochrome': false,
   'isTimeOfDayVisible': false,
-  'levelZeroTreeState': 'auto',
-  'pinnedTaskGroupIds': [],
-  'rulerFontSizePx': 21,
-  'rulerHeightPx': 69,
-  'scrollDate': null,
-  'scrollDateFraction': 0,
-  'scrollTaskGroupFraction': 0,
-  'scrollTaskGroupId': null,
-  'stackDirection': 'up',
-  'tableViews.delayDiagnosticsReport.columnFilters': [],
-  'tableViews.delayDiagnosticsReport.isScheduleFilterApplied': false,
-  'tableViews.delayDiagnosticsReport.shownTaskUids': [],
-  'tableViews.delayDiagnosticsReport.sort': null,
-  'tableViews.resourceList.columnFilters': [],
-  'tableViews.resourceList.isScheduleFilterApplied': false,
-  'tableViews.resourceList.isUnassignedShown': false,
-  'tableViews.resourceList.shownResourceUids': [],
-  'tableViews.resourceList.sort': null,
-  'tableViews.searchPanel.columnFilters': [],
-  'tableViews.searchPanel.isScheduleFilterApplied': false,
-  'tableViews.searchPanel.shownTaskUids': [],
-  'tableViews.searchPanel.sort': null,
-  'taskGroupPanelWidthPx': 300,
-  'viewTimeZone': null,
-  'zoomX': 1,
-  'zoomY': 1,
+  'scheduleCanvasElements.isActualBarVisible': true,
+  'scheduleCanvasElements.isAssigneeLabelVisible': false,
+  'scheduleCanvasElements.isBaselineOutlineVisible': false,
+  'scheduleCanvasElements.isDateGridLinesVisible': false,
+  'scheduleCanvasElements.isDependencyLineVisible': true,
+  'scheduleCanvasElements.isPercentCompleteLabelVisible': false,
+  'scheduleCanvasElements.isPlanBarVisible': true,
+  'scheduleCanvasElements.isPlanDatesVisible': false,
+  'scheduleCanvasElements.isProgressLineVisible': false,
+  'scheduleCanvasElements.isProgressStatusMarkVisible': true,
+  'scheduleCanvasElements.isTaskGroupGridLinesVisible': true,
+  'taskGroupPanelWidthPx': 188,
+  'taskPlacementDirection': 'bottomToTop',
+  'themeHue': 'blue',
+  'verticalZoom.ratio': 1,
+  // Trap: no default is generated for these keys, since settings.json
+  // states none as a machine value; reading one gives undefined:
+  //   additionalTimeZones
+  //   fitDayRange.firstDay
+  //   fitDayRange.lastDay
+  //   fitDayRange.type
+  //   pinnedTaskGroupIds
+  //   scrollPosition.leftEdgeDay
+  //   scrollPosition.leftEdgeDayOffsetPercent
+  //   scrollPosition.topEdgeTaskGroupId
+  //   scrollPosition.topEdgeTaskGroupOffsetPercent
+  //   scrollPosition.type
+  //   tableWindows.delayDiagnosisReportWindow
+  //   tableWindows.resourceListWindow
+  //   tableWindows.searchWindow
+  //   verticalZoom.automaticallyShownDepth
+  //   viewTimeZone.type
+  //   viewTimeZone.utcOffset
 }
 
 // Trap: the tokens are in postfix order.
@@ -150,18 +319,14 @@ export interface SettingsBound {
 
 // Spec: IV-16
 export const SETTINGS_BOUNDS: Readonly<Record<string, SettingsBound>> = {
+  'dayWidthPx': { min: 0.075, max: 900 },
+  'verticalZoom.ratio': { min: 1, maxExpression: [{ num: 240 }] },
+  'verticalZoom.automaticallyShownDepth': { min: 1, maxExpression: [{ num: 5 }] },
+  'taskGroupPanelWidthPx': { min: 50 },
   'pinnedTaskGroupIds': { maxExpression: [{ num: 5 }] },
-  'rulerFontSizePx': {
-    minExpression: [{ num: 12 }],
-    maxExpression: [{ key: 'rulerHeightPx' }, { num: 2 }, { num: 3 }, { op: '*' }, { op: '-' }, { num: 3 }, { op: '/' }],
-  },
-  'rulerHeightPx': {
-    max: 150,
-    minExpression: [{ key: 'rulerFontSizePx' }, { num: 3 }, { op: '*' }, { num: 2 }, { num: 3 }, { op: '*' }, { op: '+' }],
-  },
-  'taskGroupPanelWidthPx': { minExpression: [{ num: 16 }, { num: 5 }, { op: '*' }] },
-  'zoomX': { minExpression: [{ num: 0.02 }], maxExpression: [{ num: 240 }] },
-  'zoomY': { minExpression: [{ num: 0.02 }], maxExpression: [{ num: 240 }] },
+  'scrollPosition.leftEdgeDayOffsetPercent': { min: 0, exclusiveMax: 100 },
+  'scrollPosition.topEdgeTaskGroupOffsetPercent': { min: 0, exclusiveMax: 100 },
+  'delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays': { min: 0 },
 }
 
 // Spec: FR-039
@@ -267,7 +432,7 @@ export const SETTINGS_CONSTANTS: {
     readonly rectangle: number
     readonly chevron: number
     readonly arrow: number
-    readonly endpointSpan: number
+    readonly dumbbell: number
     readonly milestone: number
   }
   readonly spanDotSize: number
@@ -379,7 +544,7 @@ export const SETTINGS_CONSTANTS: {
     rectangle: 1.0,
     chevron: 1.0,
     arrow: 0.5,
-    endpointSpan: 0.5,
+    dumbbell: 0.5,
     milestone: 1.0,
   },
   spanDotSize: 6.4,
@@ -402,6 +567,8 @@ export const SETTINGS_CONSTANTS: {
   zoomMin: 0.02,
   zoomStep: 1.1,
   // Trap: these keys state no machine value, so none is generated:
+  //   rulerFontSizePx (S-3)
+  //   rulerHeightPx (S-2)
   //   planActualGuideColor (S-105)
 }
 
@@ -412,12 +579,130 @@ export type DrawnSettings = DocumentSettings & typeof SETTINGS_CONSTANTS
 
 // Trap: the order is table T-202's own type column, and FR-039 (MUST NOT) forbids either
 // end wrapping round, so the ends are read from this list rather than counted modulo it.
-export const DISPLAY_SCALE_STEPS: readonly DocumentSettings['displayScale'][] = [
-  50, 67, 75, 90, 100, 110, 125, 150, 175, 200,
+export const DISPLAY_SCALE_STEPS: readonly DisplayScaleRatio[] = [
+  0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2,
 ]
 
+export type DisplayScaleRatio = NonNullable<DocumentSettings['displayScaleRatio']>
+
 // Why: the views of the three tables, one key each; the table names everywhere are this type's keys.
-export type TableViews = DocumentSettings['tableViews']
+export type TableWindows = NonNullable<DocumentSettings['tableWindows']>
+
+/** @purity pure */
+export function withVerticalZoomRatio<T extends Pick<DocumentSettings, 'verticalZoom'>>(settings: T, ratio: number): T {
+  return { ...settings, verticalZoom: { ...settings.verticalZoom, ratio } }
+}
+
+/** @purity pure */
+export function withDayWidthPx<T extends Pick<DocumentSettings, 'dayWidthPx'>>(settings: T, dayWidthPx: number): T {
+  return { ...settings, dayWidthPx }
+}
+
+// Why: every stored key may be left out; an absent one reads the table T-209 default, never one of the reader's own.
+/** @purity pure */
+function storedNumberOf(held: number | undefined, key: string): number {
+  if (typeof held === 'number' && Number.isFinite(held)) return held
+  const fallback = SETTINGS_DEFAULTS[key]
+  return typeof fallback === 'number' ? fallback : 0
+}
+
+/** @purity pure */
+export function displayScaleRatioOf(settings: Pick<DocumentSettings, 'displayScaleRatio'>): number {
+  return storedNumberOf(settings.displayScaleRatio, 'displayScaleRatio')
+}
+
+/** @purity pure */
+export function dayWidthPxOf(settings: Pick<DocumentSettings, 'dayWidthPx'>): number {
+  return storedNumberOf(settings.dayWidthPx, 'dayWidthPx')
+}
+
+/** @purity pure */
+export function verticalZoomRatioOf(settings: Pick<DocumentSettings, 'verticalZoom'>): number {
+  return storedNumberOf(settings.verticalZoom?.ratio, 'verticalZoom.ratio')
+}
+
+/** @purity pure */
+export function automaticallyShownDepthOf(settings: Pick<DocumentSettings, 'verticalZoom'>): number | null {
+  const held = settings.verticalZoom?.automaticallyShownDepth
+  return typeof held === 'number' && Number.isFinite(held) ? held : null
+}
+
+/** @purity pure */
+export function taskGroupPanelWidthPxOf(settings: Pick<DocumentSettings, 'taskGroupPanelWidthPx'>): number {
+  return storedNumberOf(settings.taskGroupPanelWidthPx, 'taskGroupPanelWidthPx')
+}
+
+/** @purity pure */
+export function pinnedTaskGroupIdsOf(settings: Pick<DocumentSettings, 'pinnedTaskGroupIds'>): readonly string[] {
+  return settings.pinnedTaskGroupIds ?? []
+}
+
+/** @purity pure */
+export function taskPlacementDirectionOf(
+  settings: Pick<DocumentSettings, 'taskPlacementDirection'>,
+): NonNullable<DocumentSettings['taskPlacementDirection']> {
+  return settings.taskPlacementDirection ?? (SETTINGS_DEFAULTS['taskPlacementDirection'] === 'topToBottom' ? 'topToBottom' : 'bottomToTop')
+}
+
+export type CanvasElementKey = keyof NonNullable<DocumentSettings['scheduleCanvasElements']>
+
+/** @purity pure */
+export function isCanvasElementVisible(
+  settings: Pick<DocumentSettings, 'scheduleCanvasElements'>,
+  key: CanvasElementKey,
+): boolean {
+  return settings.scheduleCanvasElements?.[key] ?? SETTINGS_DEFAULTS[`scheduleCanvasElements.${key}`] === true
+}
+
+/** @purity pure */
+export function isTimeOfDayVisibleOf(settings: Pick<DocumentSettings, 'isTimeOfDayVisible'>): boolean {
+  return settings.isTimeOfDayVisible ?? SETTINGS_DEFAULTS['isTimeOfDayVisible'] === true
+}
+
+export interface StoredViewPlace {
+  readonly leftEdgeDay: string | null
+  readonly leftEdgeDayFraction: number
+  readonly topEdgeTaskGroupId: string | null
+  readonly topEdgeTaskGroupFraction: number
+}
+
+const PERCENT = 100
+
+// Spec: S-630, S-77, S-177, S-78, S-176, OP-10
+/** @purity pure */
+export function storedViewPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): StoredViewPlace {
+  const place = settings.scrollPosition
+  if (place === undefined || place.type !== 'fixed') {
+    return { leftEdgeDay: null, leftEdgeDayFraction: 0, topEdgeTaskGroupId: null, topEdgeTaskGroupFraction: 0 }
+  }
+  return {
+    leftEdgeDay: place.leftEdgeDay,
+    leftEdgeDayFraction: place.leftEdgeDayOffsetPercent / PERCENT,
+    topEdgeTaskGroupId: place.topEdgeTaskGroupId,
+    topEdgeTaskGroupFraction: place.topEdgeTaskGroupOffsetPercent / PERCENT,
+  }
+}
+
+// Spec: S-630, S-631
+/** @purity pure */
+export function scrollPositionOf(place: StoredViewPlace): NonNullable<DocumentSettings['scrollPosition']> {
+  const top = storedTopEdgeOf(place)
+  if (place.leftEdgeDay === null || top === null) return { type: 'automatic' }
+  return { type: 'fixed', leftEdgeDay: place.leftEdgeDay, leftEdgeDayOffsetPercent: place.leftEdgeDayFraction * PERCENT, ...top }
+}
+
+export type StoredTopEdge = Pick<
+  Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }>,
+  'topEdgeTaskGroupId' | 'topEdgeTaskGroupOffsetPercent'
+>
+
+// Spec: S-631
+// Why: the top edge alone, for a scroll that turns only the task groups (HF-15); no task group names no top edge.
+/** @purity pure */
+export function storedTopEdgeOf(place: Pick<StoredViewPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupFraction'>): StoredTopEdge | null {
+  if (place.topEdgeTaskGroupId === null) return null
+  return { topEdgeTaskGroupId: place.topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: place.topEdgeTaskGroupFraction * PERCENT }
+}
 
 export interface ClampedValue {
   readonly key: string

@@ -52,7 +52,7 @@
 | IMPS-26 | 項目の順 | `GRS` は、表 T-016 の行を印刷順に出すこと。 | FR-006 |
 | IMPS-27 | よく触る値とスクロール | `GRS` は、最も頻繁に触る値のためにスクロールさせないこと。 | FR-006 |
 | IMPS-28 | 入力の形 | `GRS` は、入力の形を表 T-016 の「入力の型」の欄に従わせること。 | FR-006 |
-| IMPS-29 | `HighlightBox` の数値の範囲 | `GRS` は、`_assets/tbl-settings.md` の 表 T-217 がキーを持つ `HighlightBox` の数値の列（`_assets/fig-erd-detail.md` の `AT-122` ・ `AT-145` ・ `AT-147`）の下限と上限を、表 T-217 に従わせること。 | FR-006 |
+| IMPS-29 | `HighlightBox` の数値の範囲 | `GRS` は、`_assets/tbl-settings.md` の 表 T-217 がキーを持つ `HighlightBox` の数値の列（`_assets/fig-erd-detail.md` の `AT-122` ・ `AT-104` ・ `AT-151`）の下限と上限を、表 T-217 に従わせること。 | FR-006 |
 | IMPS-30 | パネルの寸法 | `GRS` は、パネルの寸法・余白・配置を `_assets/tbl-settings.md` の 表 T-206 の `S-186` 〜 `S-193` と `S-197` / `S-198` に従わせること。 | FR-006 |
 | IMPS-31 | 項目名の置き場 | `GRS` は、項目名を値の欄の左に置くこと。 | FR-006 |
 | IMPS-32 | 項目名の寄せ | `GRS` は、項目名を右詰めにすること。 | FR-006 |
@@ -215,7 +215,7 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | IMPS-110 | 組の初めの状態 | `GRS` は、初めはどの組も開いて出すこと。 | FR-072 |
 | IMPS-111 | 読むだけの行の名 | `GRS` は、読むだけの行の名を 表 T-380 の「名の語」とすること。 | FR-072 |
 | IMPS-112 | 読むだけの行の値 | `GRS` は、読むだけの行の値を 表 T-380 の「値の見せ方」の字で見せること。 | FR-072 |
-| IMPS-113 | 保存の字 | `GRS` は、読むだけの行の値を保存の字のまま（例: `true`・`auto`・`0.8666666666666667`・`2026-03-29T00:00:00`）見せないこと。 | FR-072 |
+| IMPS-113 | 保存の字 | `GRS` は、読むだけの行の値を保存の字のまま（例: `true`・`automatic`・`0.8666666666666667`・`2026-03-29T00:00:00`）見せないこと。 | FR-072 |
 | IMPS-114 | 読むだけの行の入力欄 | `GRS` は、読むだけの行に入力欄を置かないこと。 | FR-072 |
 | IMPS-115 | 読むだけの組と行の順 | `GRS` は、読むだけの組と、組の中の行を、上から 表 T-380 の順に並べること。 | FR-072 |
 | IMPS-116 | 表の見え方の組の小見出し | `GRS` は、`RN-6` 〜 `RN-8` を 1 つの組とし、窓の名（`FR-038` の辞書の `surfaces` の語）を小見出しにすること。 | FR-072 |
@@ -284,14 +284,14 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 
 | 行 ID | 組 | 行（設定の鍵、上から） | 名の語 | 値の見せ方 |
 | --- | --- | --- | --- | --- |
-| RN-1 | 表示の切り替え（`groupShowHide`） | `isPlanVisible`・`isActualVisible`・`isProgressMarkerVisible`・`isDependencyVisible`・`isProgressLineVisible`・`isBaselineVisible` | 表 T-104 の `K-122`・`K-123`・`K-78`・`K-77`・`K-79`・`K-84` | 真偽 → `shown` ／ `hidden`。<br>`isBaselineVisible` だけ `overlaid` ／ `notOverlaid` |
-| RN-2 | ラベル（`groupLabels`） | `isAssigneeVisible`・`isPercentCompleteVisible`・`isPlanDatesVisible` | 表 T-104 の `K-75`・`K-76`・`K-124` | 真偽 → `shown` ／ `hidden` |
-| RN-3 | 見えている範囲（`groupView`） | `zoomX`・`zoomY`・`scrollDate` と `scrollDateFraction`（1 行）・`scrollTaskGroupId` と `scrollTaskGroupFraction`（1 行）・`pinnedTaskGroupIds`・`levelZeroTreeState` | 表 T-104 の `K-67`・`K-68`、`viewLeftEdge`・`viewTopEdge`（`readOnlySettings` の部分の名）、表 T-104 の `K-110`・`K-138` | 倍率 → `percent`（1 は 100）。<br>左端 → `yyyy/mm/dd hh:mm`（`scrollDate` の日付と、`scrollDateFraction` の日の中の比を 0:00 からの時刻にした字で、時は 2 桁）、日付が `null` は `notSet`。<br>上端 → `groupFromTop`（`scrollTaskGroupId` のタスクグループの名と、`scrollTaskGroupFraction` の `percent`）、id が `null` か文書に無いときは `notSetFromTop`。<br>配列 → `itemCount`、空は `none`。<br>`auto` → `expandedAuto`、`collapsed` → `collapsed` |
-| RN-4 | 罫線と色（`groupGridLinesAndColor`） | `isDateGridLinesVisible`・`isGroupGridLinesVisible`・`isThemeMonochrome` | 表 T-104 の `K-82`・`K-83`・`K-61` | 真偽 → `shown` ／ `hidden`。<br>`isThemeMonochrome` だけ `monochrome` ／ `color` |
-| RN-5 | 目盛と積む向き（`groupRulerAndStack`） | `rulerFontSizePx`・`rulerHeightPx`・`stackDirection` | 表 T-104 の `K-3`・`K-2`・`K-73` | 数 → `pixels`。<br>`up` → `stackUp`、`down` → `stackDown` |
-| RN-6 | 表の見え方（`groupTableViews`） —— 小見出しは `Search Window` | `tableViews.searchPanel` の `isScheduleFilterApplied`・`shownTaskUids`・`columnFilters`・`sort` | `scheduleFilter`・`shownTasks`・`columnFilters`・`sortOrder` | 真偽 → `filterOn` ／ `filterOff`。<br>配列 → `itemCount`、`columnFilters` は `columnCount`（1 は `columnCountOne`）、空は `none`。<br>`null` → `defaultOrder`、ほかは `sortAscending` ／ `sortDescending`（列の名はその表の見出しの語） |
-| RN-7 | 同じ組 —— 小見出しは `Resource List` | `tableViews.resourceList` の `isScheduleFilterApplied`・`shownResourceUids`・`isUnassignedShown`・`columnFilters`・`sort` | `scheduleFilter`・`shownResources`・`unassignedRow`・`columnFilters`・`sortOrder` | `RN-6` と同じ。<br>`isUnassignedShown`（表示か）→ `shown` ／ `hidden` |
-| RN-8 | 同じ組 —— 小見出しは `Delay Diagnosis Report` | `tableViews.delayDiagnosticsReport` の、`RN-6` と同じ 4 つの鍵 | `RN-6` と同じ | `RN-6` と同じ |
+| RN-1 | 表示の切り替え（`groupShowHide`） | `scheduleCanvasElements.isPlanBarVisible`・`scheduleCanvasElements.isActualBarVisible`・`scheduleCanvasElements.isProgressStatusMarkVisible`・`scheduleCanvasElements.isDependencyLineVisible`・`scheduleCanvasElements.isProgressLineVisible`・`scheduleCanvasElements.isBaselineOutlineVisible` | 表 T-104 の `K-122`・`K-123`・`K-78`・`K-77`・`K-79`・`K-84` | 真偽 → `shown` ／ `hidden`。<br>`isBaselineOutlineVisible` だけ `overlaid` ／ `notOverlaid` |
+| RN-2 | ラベル（`groupLabels`） | `scheduleCanvasElements.isAssigneeLabelVisible`・`scheduleCanvasElements.isPercentCompleteLabelVisible`・`scheduleCanvasElements.isPlanDatesVisible` | 表 T-104 の `K-75`・`K-76`・`K-124` | 真偽 → `shown` ／ `hidden` |
+| RN-3 | 見えている範囲（`groupView`） | `dayWidthPx`・`verticalZoom.ratio`・`scrollPosition.leftEdgeDay` と `scrollPosition.leftEdgeDayOffsetPercent`（1 行）・`scrollPosition.topEdgeTaskGroupId` と `scrollPosition.topEdgeTaskGroupOffsetPercent`（1 行）・`pinnedTaskGroupIds` | 表 T-104 の `K-67`・`K-68`、`viewLeftEdge`・`viewTopEdge`（`readOnlySettings` の部分の名）、表 T-104 の `K-110` | 1 日の幅 → `percent`（`dayWidthPx` を `_assets/tbl-settings.md` の 表 T-203 の `S-75` の既定の幅で割った比で、1 は 100）。<br>縦の倍率 → `percent`（1 は 100）。<br>左端 → `yyyy/mm/dd hh:mm`（`leftEdgeDay` の日付と、`leftEdgeDayOffsetPercent` の日の中の百分率を 0:00 からの時刻にした字で、時は 2 桁）、`scrollPosition.type` が `'fixed'` でないときは `notSet`。<br>上端 → `groupFromTop`（`topEdgeTaskGroupId` のタスクグループの名と、`topEdgeTaskGroupOffsetPercent` の `percent`）、`scrollPosition.type` が `'fixed'` でないか、id が文書に無いときは `notSetFromTop`。<br>配列 → `itemCount`、空は `none` |
+| RN-4 | 罫線と色（`groupGridLinesAndColor`） | `scheduleCanvasElements.isDateGridLinesVisible`・`scheduleCanvasElements.isTaskGroupGridLinesVisible`・`isThemeMonochrome` | 表 T-104 の `K-82`・`K-83`・`K-61` | 真偽 → `shown` ／ `hidden`。<br>`isThemeMonochrome` だけ `monochrome` ／ `color` |
+| RN-5 | 積む向き（`groupRulerAndStack`） | `taskPlacementDirection` | 表 T-104 の `K-73` | `bottomToTop` → `stackUp`、`topToBottom` → `stackDown` |
+| RN-6 | 表の見え方（`groupTableViews`） —— 小見出しは `Search Window` | `tableWindows.searchWindow` の `isScheduleFilteredByChecks`・`checkedTaskUids`・`columnFilters`・`columnSort` | `scheduleFilter`・`shownTasks`・`columnFilters`・`sortOrder` | 真偽 → `filterOn` ／ `filterOff`。<br>配列 → `itemCount`、`columnFilters` は `columnCount`（1 は `columnCountOne`）、空は `none`。<br>`columnSort` が無い → `defaultOrder`、ほかは `sortAscending` ／ `sortDescending`（列の名はその表の見出しの語） |
+| RN-7 | 同じ組 —— 小見出しは `Resource List` | `tableWindows.resourceListWindow` の `isScheduleFilteredByChecks`・`checkedResourceUids`・`isUnassignedChecked`・`columnFilters`・`columnSort` | `scheduleFilter`・`shownResources`・`unassignedRow`・`columnFilters`・`sortOrder` | `RN-6` と同じ。<br>`isUnassignedChecked`（表示か）→ `shown` ／ `hidden` |
+| RN-8 | 同じ組 —— 小見出しは `Delay Diagnosis Report` | `tableWindows.delayDiagnosisReportWindow` の、`RN-6` と同じ 4 つの鍵 | `RN-6` と同じ | `RN-6` と同じ |
 
 ⚠️ 「組」の列の語は組を指す説明であり、画面の語ではない —— 画面の語は括弧の中の辞書の部分の名が指す。  
 ⭐ `Task Group Lanes` の左端と上端は、保存では 2 つずつの値（`K-69` と `K-121`、`K-70` と `K-120`）で持ち、読むだけの行では 1 行ずつにまとめる（`IMPS-118`）。  
@@ -369,7 +369,7 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | CV-6 | 描く値 | `GRS` は、パレット色を、表 T-294 が選んだ名に持つ、いま描いている明暗の値で描くこと。<br>`GRS` は、`fillColor` の色で、予定バーの塗りを塗りの値で、実績バーの塗りを実績の塗りの値で描くこと。<br>`GRS` は、`strokeColor` の色で予定バーと実績バーの縁を、`HighlightBox.strokeColor` の色で枠の線を、縁の値で描くこと。<br>`GRS` は、`TaskGroup.color` の色を、タスクグループの帯の値で描くこと。<br>暗いテーマの間、`GRS` は、白と黒を 表 T-294 の `S-314` ・ `S-315` のとおり入れ替えて描くこと。<br>`GRS` は、カスタムカラーを、実績バーの塗りを除くどの所にも、`CV-3` で決まった値のまま使うこと。<br>`GRS` は、カスタムカラーの実績バーの塗りを、`CV-3` で決まった値から `CV-10` で導くこと。<br>カスタムカラーの実績バーの塗りを導くとき、`GRS` は、選んだ値（予定の塗り）を動かさないこと。 | FR-007 |
 | CV-7 | モノクロ | `FR-041` のモノクロの間、`GRS` は、`CV-6` で決まった値を無彩色にして描くこと。<br>`GRS` は、モノクロの無彩色を、明暗の値を選んだ後に効かせること。<br>モノクロの間、`GRS` は、カスタムカラーの実績の塗りを、無彩色にした値どうしで `CV-10` の比を測って導くこと。 | FR-007 |
 | CV-8 | 満たす条件 | `GRS` は、表 T-294 の値を、白（`S-314`）と透明（`S-324`）を除き、表 T-017a の `CT-4` と `CT-5` を地（`_assets/tbl-settings.md` の `S-146`）に対して満たす値とすること。<br>`GRS` は、表 T-294 のうち実績の塗りの欄が自分の値を持つ行を、`CT-3` も満たす値とすること。<br>`GRS` は、`CT-1` / `CT-2` をラベルの縁取り（`S-169`）で担うこと。<br>`GRS` は、カスタムカラーの値を、明暗のどちらの側でも自動で補正しないこと。<br>`GRS` は、未定義の側を `CV-3` で描いたことを通知しないこと。 | FR-007 |
-| CV-9 | 色の欄 | `GRS` は、プロパティパネルの色の欄で、表 T-294 の名とカスタムカラーの入口を並べて選ばせること。<br>`GRS` は、色の欄を見本の 2 段だけとすること（項目名は `FR-006` の `IMPS-33` のとおり 1 段目の左に置く）。<br>`GRS` は、色の欄の 1 段目に、透明を除く名を 表 T-294 の行の順に前から `_assets/tbl-settings.md` の 表 T-206 の `S-338` 個並べ、名の後ろにテーマに戻す入口を置くこと。<br>`GRS` は、色の欄の 2 段目に、1 段目に並べなかった名を 表 T-294 の行の順に並べ、名の後ろに透明の入口、カスタムカラーの入口の順に置くこと。<br>`GRS` は、色の欄の入口をどれも、名の見本と等しい寸法の見本とすること。<br>`GRS` は、色の欄の入口の語を見本の外に書かないこと。<br>`GRS` は、テーマに戻す入口の見本に字「T」を置くこと。<br>`GRS` は、カスタムカラーの入口の見本に字「O」を置くこと。<br>`GRS` は、透明の入口の見本を、1 辺を 表 T-206 の `S-335` 個のますに割り、ますを 表 T-236 の `S-336` と `S-337` で交互に塗った市松とすること。<br>`GRS` は、名の見本が何であるかを、名の見本のツールチップ（表 T-028 の `IN-3`）で、名の語として示すこと。<br>`GRS` は、テーマに戻す入口のツールチップを、欄の `null` が描く色の 表 T-236 の行の色相の欄が ○ ならテーマの色に従うことを言う語、— なら既定の色に従うことを言う語とすること。<br>`GRS` は、透明の入口のツールチップを、塗りの欄（`fillColor` と `TaskGroup.color`）では塗りの無いことを言う語、線の欄（`strokeColor`）では線の無いことを言う語とすること。<br>`GRS` は、カスタムカラーの入口のツールチップを、パレットに無い色を選ぶことを言う語とすること。<br>`GRS` は、欄の値を示す見本 —— 値が `null` ならテーマに戻す入口、透明なら透明の入口、パレット色なら名の見本、カスタムカラーならカスタムカラーの入口 —— を、太い縁で囲むこと。<br>`GRS` は、欄の値を示す見本を囲む縁の太さを 表 T-206 の `S-530`、見本との隔たりを表 T-206 の `S-531`、色を 表 T-236 の `S-147` とすること。<br>`GRS` は、選んでいることを支援技術向けの属性だけで示さないこと。<br>欄の値がカスタムカラーのとき、`GRS` は、カスタムカラーの入口の見本を、`CV-3` で決まった、いま描いている明暗の値で塗ること。<br>欄の値がカスタムカラーのとき、`GRS` は、カスタムカラーの入口のツールチップに値を添えること。<br>`GRS` は、テーマに戻す入口の見本を、欄の `null` がいま描いている色（テーマの色か既定の色）で塗ること。<br>テーマに戻す入口（`CV-5` の「戻す入口」、表 T-383 の `IMPS-135`）を押したとき、`GRS` は、欄の色をテーマ追随（`null`）へ戻すこと（カスタムカラーなら `CV-5` のとおり 2 つの値を両方捨てる）。<br>`GRS` は、閲覧環境の色の入力（`input type=color`）を、カスタムカラーの入口を押したときにだけ出すこと。<br>`GRS` は、欄に並べない名と入口（コメントボックスの線の欄と字の欄の透明、タスクグループの色の欄の黒）の場所を空けたままとすること。<br>`GRS` は、名の見本を、欄が描く形（`CV-6`）の、いま描いている明暗の値で塗ること。<br>`FR-041` のモノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、名の見本と、テーマに戻す入口・カスタムカラーの入口の見本を、モノクロでないときに塗る色を `CV-7` で無彩色にした値で塗ること（透明の入口の市松を除く）。<br>`GRS` は、ハイライトボックスの枠の欄にも透明（線なし）を並べること。<br>`GRS` は、コメントボックスの線の欄と字の欄に透明を並べないこと（`FR-019`）。<br>`GRS` は、コメントボックスの線の欄と字の欄では、② の透明の場所を空けたままとすること。<br>`GRS` は、タスクグループの色の欄に黒を並べないこと（表 T-294 の `S-315`）。<br>`GRS` は、タスクグループの色の欄では、① の黒の場所を空けたままとすること。<br>`GRS` は、タスクグループの色の欄が並べる名 —— 表 T-294 の名のうち、タスクグループの帯の欄が「—」でないもの（透明は「描かない」を持つので一覧に入る） —— を、`TaskGroup.color` が受ける名の唯一の一覧とすること。<br>`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-30`（`FR-042`）でも、`GRS JSON` の取り込み（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。<br>`GRS` は、タスクグループの色の欄が並べる名の一覧を列の形（`_assets/fig-erd-detail.md` の `AT-58`）から生成すること。<br>`GRS` は、タスクグループの色の欄が並べる名の一覧を、欄・命令・取り込みのどれにも手で書き写さないこと。<br>`GRS` は、色の欄の語と字を `FR-038` の辞書の語とすること。 | FR-007 |
+| CV-9 | 色の欄 | `GRS` は、プロパティパネルの色の欄で、表 T-294 の名とカスタムカラーの入口を並べて選ばせること。<br>`GRS` は、色の欄を見本の 2 段だけとすること（項目名は `FR-006` の `IMPS-33` のとおり 1 段目の左に置く）。<br>`GRS` は、色の欄の 1 段目に、透明を除く名を 表 T-294 の行の順に前から `_assets/tbl-settings.md` の 表 T-206 の `S-338` 個並べ、名の後ろにテーマに戻す入口を置くこと。<br>`GRS` は、色の欄の 2 段目に、1 段目に並べなかった名を 表 T-294 の行の順に並べ、名の後ろに透明の入口、カスタムカラーの入口の順に置くこと。<br>`GRS` は、色の欄の入口をどれも、名の見本と等しい寸法の見本とすること。<br>`GRS` は、色の欄の入口の語を見本の外に書かないこと。<br>`GRS` は、テーマに戻す入口の見本に字「T」を置くこと。<br>`GRS` は、カスタムカラーの入口の見本に字「O」を置くこと。<br>`GRS` は、透明の入口の見本を、1 辺を 表 T-206 の `S-335` 個のますに割り、ますを 表 T-236 の `S-336` と `S-337` で交互に塗った市松とすること。<br>`GRS` は、名の見本が何であるかを、名の見本のツールチップ（表 T-028 の `IN-3`）で、名の語として示すこと。<br>`GRS` は、テーマに戻す入口のツールチップを、欄の `null` が描く色の 表 T-236 の行の色相の欄が ○ ならテーマの色に従うことを言う語、— なら既定の色に従うことを言う語とすること。<br>`GRS` は、透明の入口のツールチップを、塗りの欄（`fill.color` と `TaskGroup.style.color`）では塗りの無いことを言う語、線の欄（`stroke.color`）では線の無いことを言う語とすること。<br>`GRS` は、カスタムカラーの入口のツールチップを、パレットに無い色を選ぶことを言う語とすること。<br>`GRS` は、欄の値を示す見本 —— 値が `null` ならテーマに戻す入口、透明なら透明の入口、パレット色なら名の見本、カスタムカラーならカスタムカラーの入口 —— を、太い縁で囲むこと。<br>`GRS` は、欄の値を示す見本を囲む縁の太さを 表 T-206 の `S-530`、見本との隔たりを表 T-206 の `S-531`、色を 表 T-236 の `S-147` とすること。<br>`GRS` は、選んでいることを支援技術向けの属性だけで示さないこと。<br>欄の値がカスタムカラーのとき、`GRS` は、カスタムカラーの入口の見本を、`CV-3` で決まった、いま描いている明暗の値で塗ること。<br>欄の値がカスタムカラーのとき、`GRS` は、カスタムカラーの入口のツールチップに値を添えること。<br>`GRS` は、テーマに戻す入口の見本を、欄の `null` がいま描いている色（テーマの色か既定の色）で塗ること。<br>テーマに戻す入口（`CV-5` の「戻す入口」、表 T-383 の `IMPS-135`）を押したとき、`GRS` は、欄の色をテーマ追随（`null`）へ戻すこと（カスタムカラーなら `CV-5` のとおり 2 つの値を両方捨てる）。<br>`GRS` は、閲覧環境の色の入力（`input type=color`）を、カスタムカラーの入口を押したときにだけ出すこと。<br>`GRS` は、欄に並べない名と入口（コメントボックスの線の欄と字の欄の透明、タスクグループの色の欄の黒）の場所を空けたままとすること。<br>`GRS` は、名の見本を、欄が描く形（`CV-6`）の、いま描いている明暗の値で塗ること。<br>`FR-041` のモノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、名の見本と、テーマに戻す入口・カスタムカラーの入口の見本を、モノクロでないときに塗る色を `CV-7` で無彩色にした値で塗ること（透明の入口の市松を除く）。<br>`GRS` は、ハイライトボックスの枠の欄にも透明（線なし）を並べること。<br>`GRS` は、コメントボックスの線の欄と字の欄に透明を並べないこと（`FR-019`）。<br>`GRS` は、コメントボックスの線の欄と字の欄では、② の透明の場所を空けたままとすること。<br>`GRS` は、タスクグループの色の欄に黒を並べないこと（表 T-294 の `S-315`）。<br>`GRS` は、タスクグループの色の欄では、① の黒の場所を空けたままとすること。<br>`GRS` は、タスクグループの色の欄が並べる名 —— 表 T-294 の名のうち、タスクグループの帯の欄が「—」でないもの（透明は「描かない」を持つので一覧に入る） —— を、`TaskGroup.color` が受ける名の唯一の一覧とすること。<br>`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-107`（`FR-042`）でも、`GRS JSON` の取り込み（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。<br>`GRS` は、タスクグループの色の欄が並べる名の一覧を列の形（`_assets/fig-erd-detail.md` の `AT-58`）から生成すること。<br>`GRS` は、タスクグループの色の欄が並べる名の一覧を、欄・命令・取り込みのどれにも手で書き写さないこと。<br>`GRS` は、色の欄の語と字を `FR-038` の辞書の語とすること。 | FR-007 |
 | CV-10 | カスタムカラーの実績の塗り | `GRS` は、選んだ値（`CV-3` で決まった値）を HSL で読み、色相を変えずに、次の ① 〜 ④ の順で実績の塗りを導くこと。<br>`GRS` は、実績の塗りの比を、実績の塗りと選んだ値（予定の塗り）のコントラスト比とし、`_assets/tbl-settings.md` の 表 T-294 の前文と同じく `#rrggbb` に丸めた値で測ること（モノクロのときは `CV-7`）。<br>① `GRS` は、実績の塗りの彩度を、選んだ値の彩度に、`_assets/tbl-settings.md` の 表 T-236 の実績の塗り `S-157` と予定の塗り `S-155` の、いま描いている明暗の彩度の差を足し、0 〜 100 に収めた値とすること。<br>`GRS` は、彩度 0 の値（`#rrggbb` の 3 成分が等しい灰）に ① の彩度の差を足さないこと。<br>② `GRS` は、実績の塗りの明度を、選んだ値の明度に `S-157` と `S-155` の明度の差を足し、`_assets/tbl-settings.md` の 表 T-206 の `S-415` 以上 `S-416` 以下に収めた値とすること。<br>もし ② の値の比が 表 T-017a の `CT-3` を満たす場合、`GRS` は、② の値で実績の塗りを決めること。<br>③ もし ② の値の比が `CT-3` を満たさない場合、`GRS` は、選んだ値の明度から ② の差を引き（逆の向きに同じ量）、`S-415` 以上 `S-416` 以下に収めた値を求めること。<br>もし ③ の値の比が `CT-3` を満たす場合、`GRS` は、③ の値で実績の塗りを決めること。<br>④ もし ② と ③ のどちらの値の比も `CT-3` を満たさない場合、`GRS` は、`S-415` と `S-416` のうち比の大きいほうで実績の塗りを決めること。 | FR-007 |
 
 `CV-1` —— 1 つの名が明暗で違う値で描かれるので、描いた値を保存すると、もう一方の明暗で何を描くかが文書から読めなくなる（`FR-041` の、派生する色を保存しない規則と同じ理由である）。  
@@ -445,11 +445,11 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | IMPS-149 | 閲覧環境のシステム色 | `GRS` は、地の色を閲覧環境のシステム色に委ねないこと。 | FR-041 |
 | IMPS-150 | `color-scheme` | `GRS` は、選んだ明暗を `color-scheme` として閲覧環境へ伝えること。 | FR-041 |
 | IMPS-151 | モノクロを選ぶ入口の置き場 | `GRS` は、モノクロを選ぶ入口を、`App Header` の、明暗テーマの入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-16`）の左に置くこと。 | FR-041 |
-| IMPS-152 | モノクロを書き換える命令 | `GRS` は、モノクロを 表 T-108 の `CM-64` で書き換えること。 | FR-041 |
+| IMPS-152 | モノクロを書き換える命令 | `GRS` は、モノクロを 表 T-108 の `CM-111`（`set` の `isThemeMonochrome`）で書き換えること。 | FR-041 |
 | IMPS-153 | モノクロの保存 | `GRS` は、モノクロを、明暗テーマ（`themePreference`）と別の値として文書に保存すること（`_assets/tbl-settings.md` の 表 T-203 の `S-74` と 表 T-206 の `S-72`）。 | FR-041 |
 | IMPS-155 | テーマ色の欄の並べ方 | `GRS` は、テーマ色の欄に、表 T-305 の行を表 T-305 の順に、1 段に `_assets/tbl-settings.md` の 表 T-206 の `S-368` 個ずつ並べること。 | FR-041 |
-| IMPS-156 | テーマ色の行を押した | テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-5` を 1 回発行すること。 | FR-041 |
-| IMPS-157 | テーマ色の取り消しの段 | `GRS` は、`CM-5` の取り消しの段を 表 T-027 の `UN-13` に従わせること。 | FR-041 |
+| IMPS-156 | テーマ色の行を押した | テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-111`（`set` の `themeHue`）を 1 回発行すること。 | FR-041 |
+| IMPS-157 | テーマ色の取り消しの段 | `GRS` は、`CM-111`（`set` の `themeHue`）の取り消しの段を 表 T-027 の `UN-13` に従わせること。 | FR-041 |
 | IMPS-158 | テーマ色の見本の塗り | `GRS` は、テーマ色の欄の各行の見本を、行の色相で解いた `_assets/tbl-settings.md` の 表 T-236 の `S-151` の、いま描いている明暗の値で塗ること。 | FR-041 |
 | IMPS-159 | モノクロのテーマ色の見本 | モノクロ（`S-74`）が入っている間、`GRS` は、テーマ色の欄の見本も `IMPS-168` のとおり灰で描くこと。 | FR-041 |
 | IMPS-160 | モノクロの間に選んだ色相 | `GRS` は、モノクロの間に選んだ色相を、色に戻したときに描く色に効かせること。 | FR-041 |
@@ -496,23 +496,25 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 ⭐ 画面で選べる色相は 表 T-305 の行である（`IMPS-155`）。  
 行と順は、試作の色相の選び（`studies/08-poc/poc-integrated.html` の `HUES`、`:700-711`、選ぶ入口は `selHue`、`:940` ・ `:2777-2783`）の 10 行である。  
 語は `FR-038` の辞書（`_source/display-words.json` の節 `themeHues`）が 表 T-305 の行 ID で持つ。  
-`IMPS-170` —— `TH-1` は `_assets/tbl-settings.md` の `S-73` の既定と同じ色相を指す —— `TH-1` を押せば既定へ戻る。  
+`IMPS-170` —— `TH-1` は `_assets/tbl-settings.md` の `S-73` の既定と同じ名（`'blue'`）を指す —— `TH-1` を押せば既定へ戻る。  
+名の綴りと並びは `S-73` の列挙が正であり、表 T-305 の「名」の欄はそれと同じ並びでなければならない（`tools/generate_theme_hue_roster.py` が照らす）。  
+色相の角度は表 T-305 だけが持つ。  
 ⭐ 表 T-366 で解くと、どの色相も 表 T-017a の `CT-3` 〜 `CT-5` を地に対して満たす —— 寄せの量と、残る限界は `LM-18`・`LM-21`・`LM-24` が持つ。
 
 **表 T-305 — テーマ色の選択肢**
 
-| 行 ID | 色相 |
-| --- | --: |
-| TH-1 | `S-73` の既定に同じ |
-| TH-2 | 190 |
-| TH-3 | 140 |
-| TH-4 | 95 |
-| TH-5 | 50 |
-| TH-6 | 28 |
-| TH-7 | 6 |
-| TH-8 | 330 |
-| TH-9 | 285 |
-| TH-10 | 250 |
+| 行 ID | 名 | 色相 |
+| --- | --- | --: |
+| TH-1 | `'blue'` | 214 |
+| TH-2 | `'blueGreen'` | 190 |
+| TH-3 | `'green'` | 140 |
+| TH-4 | `'yellowGreen'` | 95 |
+| TH-5 | `'yellow'` | 50 |
+| TH-6 | `'orange'` | 28 |
+| TH-7 | `'red'` | 6 |
+| TH-8 | `'redPurple'` | 330 |
+| TH-9 | `'purple'` | 285 |
+| TH-10 | `'indigo'` | 250 |
 
 **表 T-366 — テーマ色の解き方**
 

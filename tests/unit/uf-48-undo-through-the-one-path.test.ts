@@ -14,7 +14,7 @@ import type {
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -58,85 +58,54 @@ const BETA = '22222222-2222-4222-8222-222222222222'
 // Why: far from the edit's instant and signed by ED-3's word, neither the screen's nor the watcher's, so a re-signed
 // undo is caught, and AG-6's ban on waking a watcher with its own write cannot excuse a silence.
 const OPENED_STAMP = {
-  scheduleUpdatedAt: '2026-03-04T05:06:07Z',
-  settingsUpdatedAt: '2026-03-04T05:06:07Z',
-  lastEditedBy: 'template',
-  fileSavedAt: null,
+  scheduleDataUpdatedAt: '2026-03-04T05:06:07Z',
+  documentUpdatedAt: '2026-03-04T05:06:07Z',
+  lastEditedBy: { type: 'template' },
 } as const
 
-// Why: statusDate null is a premise: SK-20 shows the line on that value (FR-046), and UN-13 makes that one
+// Why: no statusDate is a premise: SK-20 shows the line on that value (FR-046), and UN-13 makes that one
 // keystroke a step in the history the cases walk; a stored status date would drive the clearing half.
 function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
-  const task = (uid: number, start: string, finish: string, name: string): Task => ({
+  const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task => ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid,
     name,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   })
   const row = (id: string, parentId: string | null, label: string) => ({
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name: label,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
   })
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
+    schemaVersionUtc: template.schemaVersionUtc,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project: structuredClone(template.scheduleData.project),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
-        task(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One'),
-        task(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two'),
+        task(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One', ALPHA),
+        task(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two', BETA),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [row(ALPHA, null, 'Alpha'), row(BETA, ALPHA, 'Beta')],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: ALPHA },
-        { taskUid: 2, taskGroupId: BETA },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: structuredClone(template.documentSettings),
     documentStamp: { ...OPENED_STAMP },
-    changeLog: [],
   }
   edit(draft)
+  delete draft.scheduleData.project.statusDate
   return draft as unknown as Document
 }
 
-const projectOf = (document: Document): any => (document as any).schedule.project
+const projectOf = (document: Document): any => (document as any).scheduleData.project
 const stampOf = (document: Document): any => (document as any).documentStamp
 
 // Why: BO-1 settles these before a frame loop exists, and FR-051 keeps the last two out of the settings
@@ -226,8 +195,8 @@ const REDO: HumanInput = key('Y', { ctrl: true })
 // Why: showing the status line slides the view to center it, and undo leaves the view where it is;
 // Task 1 spans INSTANT, so its bar stays under the pointer after the one edit.
 function underTheStatusLine(draft: any): void {
-  draft.schedule.tasks[0].start = '2026-08-14T00:00:00'
-  draft.schedule.tasks[0].finish = '2026-08-28T00:00:00'
+  draft.scheduleData.tasks[0].start = '2026-08-14T00:00:00'
+  draft.scheduleData.tasks[0].finish = '2026-08-28T00:00:00'
 }
 
 function planCenter(loop: ReturnType<typeof frameLoop>, uid: number): { x: number; y: number } {
@@ -260,7 +229,7 @@ function watching(loop: ReturnType<typeof frameLoop>): ChangeNotice[] {
   watchChanges(watchers, {
     watcher: WATCHER,
     since: {
-      seenScheduleUpdatedAt: stampOf(loop.document()).scheduleUpdatedAt,
+      seenScheduleDataUpdatedAt: stampOf(loop.document()).scheduleDataUpdatedAt,
     },
     deliver: (notice) => void taken.push(notice),
   })
@@ -284,10 +253,10 @@ describe('the document these cases drive', () => {
 
   it('carries no base date line and a stamp of its own, so one keystroke makes one step', () => {
     const document = twoTaskGroupDocument()
-    expect(projectOf(document).statusDate).toBeNull()
+    expect(projectOf(document).statusDate).toBeUndefined()
     expect(stampOf(document)).toEqual({ ...OPENED_STAMP })
-    expect(stampOf(document).lastEditedBy).not.toBe(ED_1_WORD)
-    expect(stampOf(document).lastEditedBy).not.toBe(WATCHER)
+    expect(stampOf(document).lastEditedBy).not.toEqual({ type: ED_1_WORD })
+    expect(stampOf(document).lastEditedBy).not.toEqual({ type: 'agent', name: WATCHER })
   })
 })
 
@@ -308,7 +277,7 @@ describe('表 T-230 RD-1 / RD-2 -- 刻印: 入ってきたまま', () => {
     loop.receiveInput(UNDO)
 
     expect(stampOf(loop.document())).toEqual({ ...OPENED_STAMP })
-    expect(projectOf(loop.document()).statusDate).toBeNull()
+    expect(projectOf(loop.document()).statusDate).toBeUndefined()
   })
 
   it('an undone edit -> Ctrl+Y -> the redone document carries the stamp that document was written with', () => {
@@ -322,8 +291,8 @@ describe('表 T-230 RD-1 / RD-2 -- 刻印: 入ってきたまま', () => {
     loop.receiveInput(REDO)
 
     expect(stampOf(loop.document())).toEqual(written)
-    expect(stampOf(loop.document()).lastEditedBy).toBe(ED_1_WORD)
-    expect(projectOf(loop.document()).statusDate).not.toBeNull()
+    expect(stampOf(loop.document()).lastEditedBy).toEqual({ type: ED_1_WORD })
+    expect(projectOf(loop.document()).statusDate).not.toBeUndefined()
   })
 })
 
@@ -342,7 +311,7 @@ describe('表 T-230 RD-1 / RD-2 -- 取り消しの 1 段: 積まない', () => {
     loop.receiveInput(UNDO)
 
     expect(loop.document()).toBe(restored)
-    expect(projectOf(loop.document()).statusDate).toBeNull()
+    expect(projectOf(loop.document()).statusDate).toBeUndefined()
     expect(stampOf(loop.document())).toEqual({ ...OPENED_STAMP })
   })
 
@@ -382,7 +351,7 @@ describe('表 T-067 WS-2 -- the moment refuses the walk as it refuses any other 
     loop.receiveInput(UNDO)
 
     expect(loop.document()).toBe(edited)
-    expect(projectOf(loop.document()).statusDate).not.toBeNull()
+    expect(projectOf(loop.document()).statusDate).not.toBeUndefined()
   })
 
   it('... and once IN-1a has ended that gesture -> the same Ctrl+Z moves it', () => {
@@ -401,7 +370,7 @@ describe('表 T-067 WS-2 -- the moment refuses the walk as it refuses any other 
     loop.receiveInput(pointer('lost', center.x, center.y))
     loop.receiveInput(UNDO)
 
-    expect(projectOf(loop.document()).statusDate).toBeNull()
+    expect(projectOf(loop.document()).statusDate).toBeUndefined()
     expect(stampOf(loop.document())).toEqual({ ...OPENED_STAMP })
   })
 })
@@ -422,7 +391,7 @@ describe('表 T-067 WS-7 and AG-6 -- the watchers are told', () => {
     expect(taken).toHaveLength(1)
     // Why: the notice carries the stamp, not the document; the restored document is the one the loop holds (see AV-14, AG-6)
     expect(taken[0]?.stamp).toEqual({ ...OPENED_STAMP })
-    expect(projectOf(loop.document()).statusDate).toBeNull()
+    expect(projectOf(loop.document()).statusDate).toBeUndefined()
   })
 
   it('the same subscriber, an undone edit -> Ctrl+Y -> it is handed the redone document', () => {
@@ -439,7 +408,7 @@ describe('表 T-067 WS-7 and AG-6 -- the watchers are told', () => {
 
     expect(taken).toHaveLength(1)
     expect(taken[0]?.stamp).toEqual(written)
-    expect(projectOf(loop.document()).statusDate).not.toBeNull()
+    expect(projectOf(loop.document()).statusDate).not.toBeUndefined()
   })
 })
 

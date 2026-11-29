@@ -47,24 +47,23 @@ const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as Record<string, unknown>
 type Root = Record<string, unknown>
 type Group = Record<string, unknown>
 
-const templateSchedule = TEMPLATE['schedule'] as Group
+const templateSchedule = TEMPLATE['scheduleData'] as Group
 
 function rootOfSize(rows: number): Root {
   return {
     ...TEMPLATE,
-    schedule: Object.fromEntries(
-      Object.entries(templateSchedule).map(([key, value]) => [
-        key,
-        Array.isArray(value) ? value.slice(0, rows) : value,
-      ]),
+    scheduleData: Object.fromEntries(
+      Object.entries(templateSchedule)
+        .map(([key, value]): [string, unknown] => [key, Array.isArray(value) ? value.slice(0, rows) : value])
+        .filter(([, value]) => !(Array.isArray(value) && value.length === 0)),
     ),
   }
 }
 
 function rootWithProjectName(base: Root, name: string): Root {
-  const schedule = base['schedule'] as Group
+  const schedule = base['scheduleData'] as Group
   const project = schedule['project'] as Group
-  return { ...base, schedule: { ...schedule, project: { ...project, name } } }
+  return { ...base, scheduleData: { ...schedule, project: { ...project, name } } }
 }
 
 function documentOf(root: Root): Document {
@@ -167,7 +166,7 @@ describe('IO-7 / BT-1 -- the round trip the BT-2 note of table T-034 claims (FR-
 
     expect(choice.row).toBe('BT-1')
     expect(choice.document).toEqual(document)
-    expect(choice.document.schedule.project.name).toBe(name)
+    expect(choice.document.scheduleData.project?.name).toBe(name)
   })
 
   it('settles after one turn: the document BT-1 opens re-exports to the same file (FR-024)', async () => {

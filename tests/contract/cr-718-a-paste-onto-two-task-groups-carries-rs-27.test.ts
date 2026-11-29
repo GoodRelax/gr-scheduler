@@ -26,7 +26,7 @@ const A_REASON_IS_A_T_233_ROW = '`GRS` は、通知が運ぶ理由を 表 T-233 
 // Spec: IMPS-1132
 const A_HIDDEN_REASON_STANDS_NO_CARD =
   '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
-const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `editPermission` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
+const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 
 describe('FR-033 / FR-076 -- the clauses this file is driven by still stand', () => {
   it.each([SEVERAL_TASK_GROUPS_ARE_REFUSED, THE_REASON_IS_RS_27, A_REASON_IS_A_T_233_ROW, A_HIDDEN_REASON_STANDS_NO_CARD, SAME_TASK_GROUP])('%s', (clause) => {
@@ -53,7 +53,7 @@ function threeTaskGroups(): Record<string, any> {
     { id: 'task-group-2', parentId: null },
     { id: 'task-group-3', parentId: null },
   ])
-  document.schedule.tasks = [1, 2, 3].map((uid) => taskOf(uid, { name: `T${uid}` }))
+  document.scheduleData.tasks = [1, 2, 3].map((uid) => taskOf(uid, { name: `T${uid}`, grs: { taskGroupId: `task-group-${uid}` } }))
   return document
 }
 
@@ -132,9 +132,9 @@ describe('FR-033 -- a paste while two task groups are chosen is refused, carries
 describe('controls -- one task group chosen, the paste goes through and raises no RS-27', () => {
   it(`${SAME_TASK_GROUP} -- one chosen task group`, () => {
     const bench = copiedThenTaskGroupsChosen(['task-group-2'])
-    const before = (bench.loop.document() as any).schedule.tasks.length
+    const before = (bench.loop.document() as any).scheduleData.tasks.length
     bench.send(PASTE)
-    expect((bench.loop.document() as any).schedule.tasks.length, 'one copy was made').toBe(before + 1)
+    expect((bench.loop.document() as any).scheduleData.tasks.length, 'one copy was made').toBe(before + 1)
     expect(seen.raised).not.toContain('RS-27')
     expect(bench.notices()).toEqual([])
   })

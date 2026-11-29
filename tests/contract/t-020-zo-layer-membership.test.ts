@@ -95,7 +95,7 @@ describe(`${says('ZO-2')} (PND-209)`, () => {
   it('T-020 ZO-2: the dummy of a Task with no actual is inside the ZO-2 group, not ZO-1', () => {
     const scene = sceneOf({
       tasks: [taskOf({ uid: 1, name: 'Solo', start: day(2), finish: day(6) })],
-      shapeKind: 'rectangle',
+      taskShape: 'rectangle',
     })
     const dummies = scene.taskOf(1).dummies
     expect(
@@ -132,22 +132,26 @@ describe(`${says('ZO-2')} (PND-209)`, () => {
 
 const HIGHLIGHT_BOX = {
   id: 'h1',
-  start: '2026-03-05',
-  finish: '2026-03-20',
-  topTaskGroupId: 'g1',
-  bottomTaskGroupId: 'g1',
-  strokeColor: null,
-  cornerRadiusPx: null,
-  // Why: unfilled, as CM-52 places a box (S-370); a null fill paints the theme in ZO-14 (CR-606, FR-019).
-  fillColor: 'transparent',
+  firstDay: '2026-03-05',
+  lastDay: '2026-03-20',
+  firstTaskGroupId: 'g1',
+  lastTaskGroupId: 'g1',
+  style: {
+    // Why: unfilled, as CM-52 places a box (S-370); a theme fill paints the theme in ZO-14 (CR-606, FR-019).
+    fill: { color: { type: 'theme' }, opacityPercent: 0 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+  },
 }
 
 const COMMENT_BOX = {
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
   text: 'a note',
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
   bodyOffsetPx: { dx: 40, dy: -30 },
 }
 

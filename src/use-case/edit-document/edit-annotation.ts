@@ -4,723 +4,551 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { CommentBox, HighlightBox, Schedule } from '../../entity/document-model/schedule/schedule'
 import {
   commentBoxShownDateOf,
+  compareDays,
   dayOf,
-  instantOf,
-  isSameDay,
   isStoredColor,
-  TRANSPARENT,
+  THEME_COLOR,
+  type CommentBox,
+  type CommentBoxStyle,
+  type HighlightBox,
+  type HighlightBoxStyle,
+  type LeaderTarget,
+  type Paint,
+  type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
-import type { EditResult, Refusal } from './edit-document'
-import { refused, edited, reject } from './edit-document'
+import type { EditResult, Refusal, ScheduleDataParts, SetAndClear } from './edit-document'
+import {
+  acceptedEdit,
+  editedRecord,
+  fieldOf,
+  hyperlinkRefusals,
+  keyOutsideOf,
+  listsOf,
+  refusedEdit,
+  reject,
+  unwrittenEditRefusal,
+  setGroupsOf,
+  withScheduleData,
+  isSameValue,
+} from './edit-document'
 import { isAcceptedDay } from './edit-project'
 
-export type CommentBoxLeaderShapeKind = NonNullable<CommentBox['leaderShapeKind']>
+// Spec: AT-218, ET-22
+export type AnnotationAnchor = LeaderTarget
+
+// Spec: AT-117, AT-118, AT-119, AT-120
+// Why: the range is what editHighlightBox sets besides the look, so a new range key reaches here.
+export type HighlightRange = Pick<HighlightBox, Exclude<keyof EditHighlightBoxSet, 'style'>>
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, AnnotationCommand).
-// Spec: T-108
-export interface AnnotationAnchor {
-  readonly date: NonNullable<CommentBox['anchorDate']>
-  readonly taskGroupId: NonNullable<CommentBox['anchorTaskGroupId']>
-  readonly bandFraction?: CommentBox['anchorBandFraction']
-  readonly taskUid?: CommentBox['anchorTaskUid']
-  readonly taskFigure?: CommentBox['anchorTaskFigure']
-  readonly highlightBoxId?: CommentBox['anchorHighlightBoxId']
-  readonly snapPoint?: CommentBox['anchorSnapPoint']
+// Spec: T-108, CM-109
+export interface EditCommentBoxSet {
+  readonly text?: NonNullable<CommentBox['text']>
+  readonly leaderTarget?: NonNullable<CommentBox['leaderTarget']>
+  readonly bodyOffsetPx?: NonNullable<CommentBox['bodyOffsetPx']>
+  readonly style?: {
+    readonly fill?: NonNullable<NonNullable<CommentBox['style']>['fill']>
+    readonly stroke?: NonNullable<NonNullable<CommentBox['style']>['stroke']>
+    readonly font?: {
+      readonly color?: NonNullable<NonNullable<NonNullable<CommentBox['style']>['font']>['color']>
+      readonly sizePx?: NonNullable<NonNullable<NonNullable<CommentBox['style']>['font']>['sizePx']>
+    }
+  }
+  readonly hyperlinkAddress?: NonNullable<CommentBox['hyperlinkAddress']>
+  readonly hyperlink?: NonNullable<CommentBox['hyperlink']>
 }
+export type EditCommentBoxClear = '/text' | '/style/stroke' | '/hyperlinkAddress' | '/hyperlink'
+const EDIT_COMMENT_BOX_CLEARS: readonly EditCommentBoxClear[] = [
+  '/text',
+  '/style/stroke',
+  '/hyperlinkAddress',
+  '/hyperlink',
+]
 
-// Spec: T-108
-export interface HighlightRange {
-  readonly start: NonNullable<HighlightBox['start']>
-  readonly finish: NonNullable<HighlightBox['finish']>
-  readonly topTaskGroupId: NonNullable<HighlightBox['topTaskGroupId']>
-  readonly bottomTaskGroupId: NonNullable<HighlightBox['bottomTaskGroupId']>
+// Spec: T-108, CM-110
+export interface EditHighlightBoxSet {
+  readonly firstDay?: NonNullable<HighlightBox['firstDay']>
+  readonly lastDay?: NonNullable<HighlightBox['lastDay']>
+  readonly firstTaskGroupId?: NonNullable<HighlightBox['firstTaskGroupId']>
+  readonly lastTaskGroupId?: NonNullable<HighlightBox['lastTaskGroupId']>
+  readonly style?: {
+    readonly fill?: NonNullable<NonNullable<HighlightBox['style']>['fill']>
+    readonly stroke?: NonNullable<NonNullable<HighlightBox['style']>['stroke']>
+  }
 }
+export type EditHighlightBoxClear = '/style/stroke'
+const EDIT_HIGHLIGHT_BOX_CLEARS: readonly EditHighlightBoxClear[] = ['/style/stroke']
 
 // Spec: T-108
 export type AnnotationCommand =
   | {
-      readonly kind: 'createCommentBox'
-      readonly commentBoxId: CommentBox['id']
-      readonly anchor: AnnotationAnchor
+      readonly type: 'createCommentBox'
+      readonly commentBoxId: NonNullable<CommentBox['id']>
+      readonly leaderTarget: NonNullable<CommentBox['leaderTarget']>
     }
-  | { readonly kind: 'deleteCommentBox'; readonly commentBoxId: CommentBox['id'] }
+  | { readonly type: 'deleteCommentBox'; readonly commentBoxId: NonNullable<CommentBox['id']> }
   | {
-      readonly kind: 'setCommentBoxText'
-      readonly commentBoxId: CommentBox['id']
-      readonly text: CommentBox['text']
+      readonly type: 'editCommentBox'
+      readonly commentBoxId: NonNullable<CommentBox['id']>
+      readonly set?: EditCommentBoxSet
+      readonly clear?: readonly EditCommentBoxClear[]
     }
+  | { readonly type: 'bringCommentBoxToFront'; readonly commentBoxId: NonNullable<CommentBox['id']> }
   | {
-      readonly kind: 'setCommentBoxLeaderShapeKind'
-      readonly commentBoxId: CommentBox['id']
-      readonly leaderShapeKind: NonNullable<CommentBox['leaderShapeKind']>
+      readonly type: 'createHighlightBox'
+      readonly highlightBoxId: NonNullable<HighlightBox['id']>
+      readonly firstDay: NonNullable<HighlightBox['firstDay']>
+      readonly lastDay: NonNullable<HighlightBox['lastDay']>
+      readonly firstTaskGroupId: NonNullable<HighlightBox['firstTaskGroupId']>
+      readonly lastTaskGroupId: NonNullable<HighlightBox['lastTaskGroupId']>
     }
+  | { readonly type: 'deleteHighlightBox'; readonly highlightBoxId: NonNullable<HighlightBox['id']> }
   | {
-      readonly kind: 'setCommentBoxAnchor'
-      readonly commentBoxId: CommentBox['id']
-      readonly anchor: AnnotationAnchor
+      readonly type: 'editHighlightBox'
+      readonly highlightBoxId: NonNullable<HighlightBox['id']>
+      readonly set?: EditHighlightBoxSet
+      readonly clear?: readonly EditHighlightBoxClear[]
     }
-  | {
-      readonly kind: 'setCommentBoxBodyOffsetPx'
-      readonly commentBoxId: CommentBox['id']
-      readonly dx: number
-      readonly dy: number
-    }
-  | {
-      readonly kind: 'setCommentBoxStrokeColor'
-      readonly commentBoxId: CommentBox['id']
-      readonly strokeColor: CommentBox['strokeColor']
-    }
-  | {
-      readonly kind: 'setCommentBoxStrokeWidthPx'
-      readonly commentBoxId: CommentBox['id']
-      readonly strokeWidthPx: CommentBox['strokeWidthPx']
-    }
-  | {
-      readonly kind: 'setCommentBoxFillColor'
-      readonly commentBoxId: CommentBox['id']
-      readonly fillColor: CommentBox['fillColor']
-    }
-  | {
-      readonly kind: 'setCommentBoxFillTransparencyPercent'
-      readonly commentBoxId: CommentBox['id']
-      readonly fillTransparencyPercent: CommentBox['fillTransparencyPercent']
-    }
-  | {
-      readonly kind: 'setCommentBoxTextColor'
-      readonly commentBoxId: CommentBox['id']
-      readonly textColor: CommentBox['textColor']
-    }
-  | {
-      readonly kind: 'setCommentBoxFontSizePx'
-      readonly commentBoxId: CommentBox['id']
-      readonly fontSizePx: CommentBox['fontSizePx']
-    }
-  | { readonly kind: 'bringCommentBoxToFront'; readonly commentBoxId: CommentBox['id'] }
-  | {
-      readonly kind: 'createHighlightBox'
-      readonly highlightBoxId: HighlightBox['id']
-      readonly range: HighlightRange
-    }
-  | { readonly kind: 'deleteHighlightBox'; readonly highlightBoxId: HighlightBox['id'] }
-  | {
-      readonly kind: 'setHighlightBoxRange'
-      readonly highlightBoxId: HighlightBox['id']
-      readonly range: HighlightRange
-    }
-  | {
-      readonly kind: 'setHighlightBoxStrokeColor'
-      readonly highlightBoxId: HighlightBox['id']
-      readonly strokeColor: HighlightBox['strokeColor']
-    }
-  | {
-      readonly kind: 'setHighlightBoxStrokeWidthPx'
-      readonly highlightBoxId: HighlightBox['id']
-      readonly strokeWidthPx: HighlightBox['strokeWidthPx']
-    }
-  | {
-      readonly kind: 'setHighlightBoxFillColor'
-      readonly highlightBoxId: HighlightBox['id']
-      readonly fillColor: HighlightBox['fillColor']
-    }
-  | {
-      readonly kind: 'setHighlightBoxFillTransparencyPercent'
-      readonly highlightBoxId: HighlightBox['id']
-      readonly fillTransparencyPercent: HighlightBox['fillTransparencyPercent']
-    }
-  | { readonly kind: 'bringHighlightBoxToFront'; readonly highlightBoxId: HighlightBox['id'] }
+  | { readonly type: 'bringHighlightBoxToFront'; readonly highlightBoxId: NonNullable<HighlightBox['id']> }
 // </generated>
 
-// Spec: FR-019, CV-1
-// Why: the outline takes transparent (no line); the pair with the fill is IV-9's, checked on the result.
+const COMMENT_BOX_GROUPS = setGroupsOf<EditCommentBoxSet>()('/style', '/style/font')
+
+const HIGHLIGHT_BOX_GROUPS = setGroupsOf<EditHighlightBoxSet>()('/style')
+
+const FULL_OPACITY = 100
+
+// Spec: T-217, FR-019, AT-217, AT-216, S-371, S-375
+// Why: S-370 still names the word transparent; the beta paint has no such color, so a transparent fill is the theme
+// color at opacity 0 (JDG-3276).
 /** @purity pure */
-function boxStrokeRefusal(strokeColor: string | null): Refusal | null {
-  if (strokeColor === null || isStoredColor(strokeColor, true)) return null
-  return reject('CM-55', 'CV-1', `not a palette name or a custom color: ${strokeColor}`)
+function boxFillOf(color: string, opacityPercent: number): Paint {
+  return { color: THEME_COLOR, opacityPercent: color === 'transparent' ? 0 : opacityPercent }
 }
 
-// Spec: IV-9, FR-019, FR-007, IMPS-848, IMPS-123
 /** @purity pure */
-function boxDrawnWithNothing(box: HighlightBox): boolean {
-  return box.fillColor === TRANSPARENT && box.strokeColor === TRANSPARENT
+function commentBoxStyleOf(): CommentBoxStyle {
+  return {
+    fill: boxFillOf('', NOT_STORED_ANNOTATION_SIZES['S-375']),
+    stroke: { color: THEME_COLOR, opacityPercent: FULL_OPACITY, widthPx: NOT_STORED_ANNOTATION_SIZES['S-374'] },
+    font: { color: THEME_COLOR, sizePx: NOT_STORED_ANNOTATION_SIZES['S-624'] },
+  }
 }
 
-// Spec: CV-1, CV-9
 /** @purity pure */
-function lookColorRefusal(command: string, color: string | null, allowsTransparent: boolean): Refusal | null {
-  if (color === null || isStoredColor(color, allowsTransparent)) return null
-  return reject(command, 'CV-1', `not a palette name or a custom color: ${color}`)
+function highlightBoxStyleOf(): HighlightBoxStyle {
+  return {
+    cornerRadiusPx: NOT_STORED_ANNOTATION_SIZES['S-132'],
+    fill: boxFillOf(NOT_STORED_ANNOTATION_SIZES['S-370'], NOT_STORED_ANNOTATION_SIZES['S-371']),
+    stroke: { color: THEME_COLOR, opacityPercent: FULL_OPACITY, widthPx: NOT_STORED_ANNOTATION_SIZES['S-369'] },
+  }
 }
 
-type AnnotationNumberRow = keyof typeof NOT_STORED_ANNOTATION_BOUNDS
+interface RuleContext {
+  readonly command: string
+  readonly data: ScheduleData
+}
+
+type BoxRule<B> = (box: B, context: RuleContext) => readonly Refusal[]
+
+/** @purity pure */
+function isWholeIn(value: unknown, least: number, most: number): boolean {
+  return Number.isInteger(value) && (value as number) >= least && (value as number) <= most
+}
+
+/** @purity pure */
+function colorRefusals(command: string, color: unknown): readonly Refusal[] {
+  return isStoredColor(color) ? [] : [reject(command, 'CV-1', `not the theme, a palette name or a custom color: ${JSON.stringify(color)}`)]
+}
+
+/** @purity pure */
+function opacityRefusals(command: string, row: string, value: unknown): readonly Refusal[] {
+  return value === undefined || isWholeIn(value, 0, FULL_OPACITY) ? [] : [reject(command, row, `not a whole percent from 0 to 100: ${String(value)}`)]
+}
+
+type BoundRow = keyof typeof NOT_STORED_ANNOTATION_BOUNDS
 
 // Spec: IMPS-29, IMPS-836, T-217, IMPS-1031
 // Why: refused, not clamped: a clamped write would store a value other than the one the command placed.
 /** @purity pure */
-function lookNumberRefusal(command: string, row: AnnotationNumberRow, value: number | null): Refusal | null {
-  if (value === null) return null
+function wholeRefusals(command: string, row: BoundRow, value: unknown): readonly Refusal[] {
   const { min, max } = NOT_STORED_ANNOTATION_BOUNDS[row]
-  if (Number.isInteger(value) && value >= min && value <= max) return null
-  return reject(command, row, `not a whole number from ${min} to ${max}: ${value}`)
+  return isWholeIn(value, min, max) ? [] : [reject(command, row, `not a whole number from ${min} to ${max}: ${String(value)}`)]
+}
+
+// Spec: CV-1, AT-151, AT-237
+/** @purity pure */
+function paintRefusals(command: string, paint: unknown): readonly Refusal[] {
+  return [...colorRefusals(command, fieldOf(paint, 'color')), ...opacityRefusals(command, 'AT-151', fieldOf(paint, 'opacityPercent'))]
+}
+
+// Spec: CV-1, AT-238, AT-239, AT-104
+/** @purity pure */
+function strokeRefusals(command: string, widthRow: BoundRow, stroke: unknown): readonly Refusal[] {
+  return [
+    ...colorRefusals(command, fieldOf(stroke, 'color')),
+    ...opacityRefusals(command, 'AT-239', fieldOf(stroke, 'opacityPercent')),
+    ...wholeRefusals(command, widthRow, fieldOf(stroke, 'widthPx')),
+  ]
+}
+
+const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/
+
+/** @purity pure */
+function dayRefusals(command: string, row: string, text: unknown, isDayOnly: boolean): readonly Refusal[] {
+  const day = typeof text === 'string' && (!isDayOnly || DAY_TEXT.test(text)) ? dayOf(text) : null
+  if (day === null) return [reject(command, row, `not a ${isDayOnly ? 'day' : 'date'}: ${String(text)}`)]
+  return isAcceptedDay(day) ? [] : [reject(command, 'IV-14', `the day leaves the accepted days: ${text as string}`)]
 }
 
 /** @purity pure */
-function withScheduleParts(document: Document, part: Partial<Schedule>): Document {
-  return { ...document, schedule: { ...document.schedule, ...part } }
+function groupRefusals({ command, data }: RuleContext, taskGroupId: unknown, relation: string): readonly Refusal[] {
+  if (listsOf(data).taskGroups.some((one) => one.id === taskGroupId)) return []
+  return [reject(command, 'IV-2', `the document holds no task group with id ${String(taskGroupId)} (${relation})`)]
+}
+
+type SnapPoint = Extract<LeaderTarget, { readonly type: 'task' }>['snapPoint']
+
+type SnapPart = Extract<LeaderTarget, { readonly type: 'task' }>['snapPart']
+
+const SNAP_POINTS: Readonly<Record<SnapPoint, true>> = {
+  topLeftCorner: true,
+  topMiddle: true,
+  topRightCorner: true,
+  rightMiddle: true,
+  bottomRightCorner: true,
+  bottomMiddle: true,
+  bottomLeftCorner: true,
+  leftMiddle: true,
+}
+
+const SNAP_PARTS: Readonly<Record<SnapPart, true>> = { planBar: true, actualBar: true, milestoneMark: true }
+
+type LeaderKind = LeaderTarget['type']
+
+const LEADER_KEYS: Readonly<Record<LeaderKind, Readonly<Record<string, true>>>> = {
+  freePoint: { type: true, dateTime: true, taskGroupId: true, taskGroupTopOffsetPercent: true },
+  task: { type: true, taskUid: true, snapPart: true, snapPoint: true },
+  highlightBox: { type: true, highlightBoxId: true, snapPoint: true },
 }
 
 /** @purity pure */
-function commentBoxOf(document: Document, id: string): CommentBox | null {
-  return document.schedule.commentBoxes.find((one) => one.id === id) ?? null
+function isOneOf(names: Readonly<Record<string, unknown>>, value: unknown): boolean {
+  return typeof value === 'string' && Object.hasOwn(names, value)
+}
+
+// Spec: AT-113, AT-114, AT-163, IV-14, IV-2
+/** @purity pure */
+function freePointRefusals(target: Readonly<Record<string, unknown>>, context: RuleContext): readonly Refusal[] {
+  const offset = target['taskGroupTopOffsetPercent']
+  const isOffset = typeof offset === 'number' && Number.isFinite(offset) && offset >= 0 && offset <= FULL_OPACITY
+  return [
+    ...dayRefusals(context.command, 'AT-113', target['dateTime'], false),
+    ...groupRefusals(context, target['taskGroupId'], 'RL-18'),
+    ...(isOffset ? [] : [reject(context.command, 'AT-163', `not a height from 0 to 100 percent within the lane: ${String(offset)}`)]),
+  ]
+}
+
+// Spec: AT-164, AT-165, AT-166, AT-167, IV-2
+/** @purity pure */
+function snapTargetRefusals(target: Readonly<Record<string, unknown>>, { command, data }: RuleContext): readonly Refusal[] {
+  const lists = listsOf(data)
+  const isTask = target['type'] === 'task'
+  const isFound = isTask
+    ? lists.tasks.some((one) => one.uid === target['taskUid'])
+    : lists.highlightBoxes.some((one) => one.id === target['highlightBoxId'])
+  const named = isTask ? `task with uid ${String(target['taskUid'])} (RL-33)` : `highlight box with id ${String(target['highlightBoxId'])} (RL-34)`
+  return [
+    ...(isFound ? [] : [reject(command, 'IV-2', `the document holds no ${named}`)]),
+    ...(!isTask || isOneOf(SNAP_PARTS, target['snapPart']) ? [] : [reject(command, 'AT-165', `not a part of a task: ${String(target['snapPart'])}`)]),
+    ...(isOneOf(SNAP_POINTS, target['snapPoint']) ? [] : [reject(command, 'AT-167', `not a snap point: ${String(target['snapPoint'])}`)]),
+  ]
+}
+
+// Spec: IMPS-831, ET-22, AT-223
+// Why: judged at run time, not left to the type; the Agent API hands commands over as data (AG-5).
+/** @purity pure */
+function leaderTargetRefusals(value: unknown, context: RuleContext): readonly Refusal[] {
+  const target = (value instanceof Object ? value : {}) as Readonly<Record<string, unknown>>
+  const type = target['type']
+  if (!isOneOf(LEADER_KEYS, type)) return [reject(context.command, 'AT-223', `not a leader target type: ${String(type)}`)]
+  const keys = LEADER_KEYS[type as LeaderTarget['type']]
+  const foreign = keyOutsideOf(target, keys)
+  if (foreign !== undefined) return [reject(context.command, 'AT-223', `a ${String(type)} target holds no ${foreign}`)]
+  return type === 'freePoint' ? freePointRefusals(target, context) : snapTargetRefusals(target, context)
 }
 
 /** @purity pure */
-function highlightBoxOf(document: Document, id: string): HighlightBox | null {
-  return document.schedule.highlightBoxes.find((one) => one.id === id) ?? null
+function isOffset(value: unknown): boolean {
+  return [fieldOf(value, 'dx'), fieldOf(value, 'dy')].every((one) => typeof one === 'number' && Number.isFinite(one))
 }
 
 /** @purity pure */
-function putCommentBox(document: Document, box: CommentBox): Document {
-  const boxes = document.schedule.commentBoxes.map((one) => (one.id === box.id ? box : one))
-  return withScheduleParts(document, { commentBoxes: boxes })
+function styleFillRefusals(box: { readonly style: unknown }, { command }: RuleContext): readonly Refusal[] {
+  return paintRefusals(command, fieldOf(box.style, 'fill'))
+}
+
+const COMMENT_BOX_RULES: Readonly<Partial<Record<string, BoxRule<CommentBox>>>> = {
+  '/text': (box, { command }) => (box.text === '' ? [reject(command, 'AT-112', 'the text may not be empty; clear it instead')] : []),
+  '/leaderTarget': (box, context) => leaderTargetRefusals(box.leaderTarget, context),
+  '/bodyOffsetPx': (box, { command }) => (isOffset(box.bodyOffsetPx) ? [] : [reject(command, 'AT-115', 'the offset must be two finite numbers')]),
+  '/style/fill': styleFillRefusals,
+  '/style/stroke': (box, { command }) => strokeRefusals(command, 'S-374', fieldOf(box.style, 'stroke')),
+  '/style/font/color': (box, { command }) => colorRefusals(command, fieldOf(fieldOf(box.style, 'font'), 'color')),
+  '/style/font/sizePx': (box, { command }) => wholeRefusals(command, 'S-624', fieldOf(fieldOf(box.style, 'font'), 'sizePx')),
+  '/hyperlinkAddress': (box, { command }) => hyperlinkRefusals(command, box.hyperlinkAddress),
+}
+
+const HIGHLIGHT_BOX_RULES: Readonly<Partial<Record<string, BoxRule<HighlightBox>>>> = {
+  '/firstDay': (box, { command }) => dayRefusals(command, 'AT-117', box.firstDay, true),
+  '/lastDay': (box, { command }) => dayRefusals(command, 'AT-118', box.lastDay, true),
+  '/firstTaskGroupId': (box, context) => groupRefusals(context, box.firstTaskGroupId, 'RL-19'),
+  '/lastTaskGroupId': (box, context) => groupRefusals(context, box.lastTaskGroupId, 'RL-20'),
+  '/style/fill': styleFillRefusals,
+  '/style/stroke': (box, { command }) => strokeRefusals(command, 'S-369', fieldOf(box.style, 'stroke')),
 }
 
 /** @purity pure */
-function putHighlightBox(document: Document, box: HighlightBox): Document {
-  const boxes = document.schedule.highlightBoxes.map((one) => (one.id === box.id ? box : one))
-  return withScheduleParts(document, { highlightBoxes: boxes })
+function ruleRefusals<B>(rules: Readonly<Partial<Record<string, BoxRule<B>>>>, box: B, pointers: readonly string[], context: RuleContext): readonly Refusal[] {
+  return pointers.flatMap((pointer) => rules[pointer]?.(box, context) ?? [])
+}
+
+// Spec: CM-46, CM-109, IMPS-836, FR-097, IMPS-1025, IMPS-852
+// Why: the rules judge the row after the write, and only the leaves the command wrote.
+/** @purity pure */
+function commentBoxRefusals(box: CommentBox, pointers: readonly string[], context: RuleContext): readonly Refusal[] {
+  return ruleRefusals(COMMENT_BOX_RULES, box, pointers, context)
 }
 
 /** @purity pure */
-function hasGroup(document: Document, taskGroupId: string): boolean {
-  return document.schedule.taskGroups.some((one) => one.id === taskGroupId)
+function isInvisible(paint: Paint | undefined): boolean {
+  return paint === undefined || (paint.opacityPercent ?? FULL_OPACITY) === 0
 }
 
-// Spec: FR-019, CM-46, CM-50, IMPS-831
-// Why: a key the anchor leaves out is written as null, so a free point never keeps a target it no longer stands on.
+// Spec: IV-9, FR-019, FR-007, AT-118, IMPS-848, IMPS-123
+// Why: the row's own two rules, judged on the whole row whatever leaf was written.
 /** @purity pure */
-export function anchorColumnsOf(anchor: AnnotationAnchor) {
-  return {
-    anchorDate: anchor.date as CommentBox['anchorDate'],
-    anchorTaskGroupId: anchor.taskGroupId as CommentBox['anchorTaskGroupId'],
-    anchorBandFraction: anchor.bandFraction ?? null,
-    anchorTaskUid: anchor.taskUid ?? null,
-    anchorTaskFigure: anchor.taskFigure ?? null,
-    anchorHighlightBoxId: anchor.highlightBoxId ?? null,
-    anchorSnapPoint: anchor.snapPoint ?? null,
+function highlightBoxRefusals(box: HighlightBox, pointers: readonly string[], context: RuleContext): readonly Refusal[] {
+  const found = ruleRefusals(HIGHLIGHT_BOX_RULES, box, pointers, context)
+  if (found.length > 0) return found
+  const [first, last] = [dayOf(box.firstDay), dayOf(box.lastDay)]
+  if (first !== null && last !== null && compareDays(last, first) < 0) {
+    return [reject(context.command, 'AT-118', 'the last day comes before the first day')]
   }
+  if (!isInvisible(box.style.fill) || !isInvisible(box.style.stroke)) return []
+  return [reject(context.command, 'IV-9', 'a highlight box may not have both its fill and its outline invisible')]
 }
 
-export type CommentAnchorColumns = ReturnType<typeof anchorColumnsOf>
+interface BoxKind<B> {
+  readonly key: 'commentBoxes' | 'highlightBoxes'
+  readonly idRow: string
+  readonly noun: string
+  readonly groups: readonly string[]
+  readonly clears: readonly string[]
+  readonly refusalsOf: (box: B, pointers: readonly string[], context: RuleContext) => readonly Refusal[]
+}
+
+const COMMENT_BOXES: BoxKind<CommentBox> = {
+  key: 'commentBoxes',
+  idRow: 'AT-110',
+  noun: 'comment box',
+  groups: COMMENT_BOX_GROUPS,
+  clears: EDIT_COMMENT_BOX_CLEARS,
+  refusalsOf: commentBoxRefusals,
+}
+
+const HIGHLIGHT_BOXES: BoxKind<HighlightBox> = {
+  key: 'highlightBoxes',
+  idRow: 'AT-116',
+  noun: 'highlight box',
+  groups: HIGHLIGHT_BOX_GROUPS,
+  clears: EDIT_HIGHLIGHT_BOX_CLEARS,
+  refusalsOf: highlightBoxRefusals,
+}
+
+type Box = CommentBox | HighlightBox
 
 /** @purity pure */
-function isSameAnchor(box: CommentBox, columns: CommentAnchorColumns): boolean {
-  return (
-    instantOf(box.anchorDate) === instantOf(columns.anchorDate) &&
-    box.anchorTaskGroupId === columns.anchorTaskGroupId &&
-    (box.anchorBandFraction ?? null) === columns.anchorBandFraction &&
-    (box.anchorTaskUid ?? null) === columns.anchorTaskUid &&
-    (box.anchorTaskFigure ?? null) === columns.anchorTaskFigure &&
-    (box.anchorHighlightBoxId ?? null) === columns.anchorHighlightBoxId &&
-    (box.anchorSnapPoint ?? null) === columns.anchorSnapPoint
-  )
+function boxesOf<B extends Box>(document: Document, kind: BoxKind<B>): readonly B[] {
+  return listsOf(document.scheduleData)[kind.key] as readonly Box[] as readonly B[]
 }
 
 /** @purity pure */
-function anchorRefusals(command: string, document: Document, anchor: AnnotationAnchor): Refusal[] {
-  const found: Refusal[] = []
-  const anchoredDay = dayOf(anchor.date)
-  if (anchoredDay === null) {
-    found.push(reject(command, 'AT-113', `the anchored day is not a date: ${anchor.date}`))
-  } else if (!isAcceptedDay(anchoredDay)) {
-    found.push(reject(command, 'IV-14', `the anchored day leaves the accepted days (table T-214): ${anchor.date}`))
-  }
-  if (!hasGroup(document, anchor.taskGroupId)) {
-    found.push(reject(command, 'IV-2', `the document holds no task group with id ${anchor.taskGroupId} (RL-18)`))
-  }
-  found.push(...anchorTargetRefusals(command, document, anchorColumnsOf(anchor)))
-  return found
+function withBoxes<B extends Box>(document: Document, kind: BoxKind<B>, boxes: readonly B[]): Document {
+  return withScheduleData(document, { [kind.key]: boxes } as ScheduleDataParts)
 }
 
-// Spec: IMPS-831, AT-163, AT-164, AT-165, AT-166, AT-167
-// Why: refused, not repaired: a command that names half a target would store a tip that draws as a free point.
 /** @purity pure */
-function anchorTargetRefusals(command: string, document: Document, columns: CommentAnchorColumns): Refusal[] {
-  const found: Refusal[] = []
-  const fraction = columns.anchorBandFraction
-  if (fraction !== null && !(Number.isFinite(fraction) && fraction >= 0 && fraction <= 1)) {
-    found.push(reject(command, 'AT-163', `not a height from 0 to 1 within the band: ${fraction}`))
-  }
-  const { anchorTaskUid: taskUid, anchorHighlightBoxId: highlightBoxId } = columns
-  if (taskUid !== null && !document.schedule.tasks.some((one) => one.uid === taskUid)) {
-    found.push(reject(command, 'IV-2', `the document holds no task with uid ${taskUid} (RL-33)`))
-  }
-  if (highlightBoxId !== null && highlightBoxOf(document, highlightBoxId) === null) {
-    found.push(reject(command, 'IV-2', `the document holds no highlight box with id ${highlightBoxId} (RL-34)`))
-  }
-  if (taskUid !== null && highlightBoxId !== null) {
-    found.push(reject(command, 'AT-166', 'a tip snaps to a task or to a highlight box, never to both'))
-  }
-  if ((taskUid === null) !== (columns.anchorTaskFigure === null)) {
-    found.push(reject(command, 'AT-165', 'a task and its figure are named together'))
-  }
-  if ((taskUid === null && highlightBoxId === null) !== (columns.anchorSnapPoint === null)) {
-    found.push(reject(command, 'AT-167', 'a snap point is named exactly when a target is'))
-  }
-  return found
+function missingBox<B extends Box>(command: string, kind: BoxKind<B>, id: string): EditResult {
+  return refusedEdit([reject(command, kind.idRow, `no ${kind.noun} with id ${id}`)])
 }
 
-export interface ReleasedTargets {
-  readonly taskUids: ReadonlySet<number>
-  readonly highlightBoxIds: ReadonlySet<string>
-  // Why: a task-group delete also drops the bands a released tip could fall to; such a tip keeps its held band.
-  readonly isKeptTaskGroup: (taskGroupId: string) => boolean
-}
-
-// Spec: FR-019, CM-7, CM-53, IMPS-833
-// Why: released inside the deleting command, so one undo brings back the target and the tip together (FR-031);
-// read on the schedule before the delete, while the target is still there to say where it stood.
+// Spec: CM-46, CM-52, IV-1
 /** @purity pure */
-export function commentBoxesReleasedFrom(schedule: Schedule, gone: ReleasedTargets): readonly CommentBox[] {
-  let isChanged = false
-  const boxes = schedule.commentBoxes.map((box) => {
-    const released = releasedAnchorOf(schedule, box, gone)
-    if (released === null) return box
-    isChanged = true
-    return { ...box, ...released }
-  })
-  return isChanged ? boxes : schedule.commentBoxes
+function boxCreated<B extends Box>(document: Document, kind: BoxKind<B>, command: string, made: { readonly box: B; readonly pointers: readonly string[] }): EditResult {
+  const boxes = boxesOf(document, kind)
+  const refusals = [
+    ...(boxes.some((one) => one.id === made.box.id) ? [reject(command, 'IV-1', `a ${kind.noun} with id ${made.box.id} is already here`)] : []),
+    ...kind.refusalsOf(made.box, made.pointers, { command, data: document.scheduleData }),
+  ]
+  if (refusals.length > 0) return refusedEdit(refusals)
+  return acceptedEdit(withBoxes(document, kind, [...boxes, made.box]))
 }
 
-type SnapPoint = NonNullable<CommentBox['anchorSnapPoint']>
-
-// Spec: IMPS-833
-// Why: the instant and the band come from the document's own dates; the height within the band stays as it was
-// when the tip snapped, since only the layout knows where a bar stands inside its band.
+// Spec: CM-109, CM-110, T-108, UN-5
+// Trap: a no-op must return the document itself: document-change-plan.ts compares the schedule data by reference.
 /** @purity pure */
-function releasedAnchorOf(schedule: Schedule, box: CommentBox, gone: ReleasedTargets): CommentAnchorColumns | null {
-  const taskUid = box.anchorTaskUid ?? null
-  const highlightBoxId = box.anchorHighlightBoxId ?? null
-  const isTaskGone = taskUid !== null && gone.taskUids.has(taskUid)
-  const isHighlightGone = highlightBoxId !== null && gone.highlightBoxIds.has(highlightBoxId)
-  if (!isTaskGone && !isHighlightGone) return null
-  const held: CommentAnchorColumns = {
-    anchorDate: box.anchorDate,
-    anchorTaskGroupId: box.anchorTaskGroupId,
-    anchorBandFraction: box.anchorBandFraction ?? null,
-    anchorTaskUid: null,
-    anchorTaskFigure: null,
-    anchorHighlightBoxId: null,
-    anchorSnapPoint: null,
-  }
-  const point = box.anchorSnapPoint ?? null
-  if (point === null) return held
-  const anchorDate = commentBoxShownDateOf(schedule, box)
-  if (isTaskGone) return { ...held, anchorDate, anchorTaskGroupId: taskBandOf(schedule, taskUid, held.anchorTaskGroupId, gone) }
-  const highlight = schedule.highlightBoxes.find((one) => one.id === highlightBoxId)
-  return highlight === undefined ? { ...held, anchorDate } : releasedFromHighlight({ ...held, anchorDate }, highlight, point, gone)
+function boxEdited<B extends Box>(document: Document, kind: BoxKind<B>, command: string, edit: SetAndClear<object, string> & { readonly id: string }): EditResult {
+  const boxes = boxesOf(document, kind)
+  const held = boxes.find((one) => one.id === edit.id)
+  if (held === undefined) return missingBox(command, kind, edit.id)
+  const written = editedRecord(held, edit, kind.groups, kind.clears)
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal(command, written)])
+  const refusals = kind.refusalsOf(written.record, written.setPointers, { command, data: document.scheduleData })
+  if (refusals.length > 0) return refusedEdit(refusals)
+  if (isSameValue(held, written.record)) return acceptedEdit(document)
+  return acceptedEdit(withBoxes(document, kind, boxes.map((one) => (one === held ? written.record : one))))
 }
-
-// Spec: IMPS-833
-// Why: the band the tip snapped in while the Task still sits there, else the Task's first band that stays.
-/** @purity pure */
-function taskBandOf(schedule: Schedule, uid: number, held: string | null, gone: ReleasedTargets): string | null {
-  const bands = schedule.taskGroupMembers.filter((one) => one.taskUid === uid).map((one) => one.taskGroupId)
-  if (held !== null && bands.includes(held)) return held
-  return bands.find((one) => gone.isKeptTaskGroup(one)) ?? held
-}
-
-// Spec: FR-019, LF-15
-// Why: a top or bottom point stands on the box's own top or bottom band, at that band's edge.
-/** @purity pure */
-function releasedFromHighlight(
-  held: CommentAnchorColumns,
-  highlight: HighlightBox,
-  point: SnapPoint,
-  gone: ReleasedTargets,
-): CommentAnchorColumns {
-  const isTop = point.startsWith('top')
-  const rowTaskGroupId = isTop ? highlight.topTaskGroupId : point.startsWith('bottom') ? highlight.bottomTaskGroupId : null
-  if (rowTaskGroupId === null || !gone.isKeptTaskGroup(rowTaskGroupId)) return held
-  return { ...held, anchorTaskGroupId: rowTaskGroupId, anchorBandFraction: isTop ? 0 : 1 }
-}
-
-type FrontCommand = Extract<AnnotationCommand, { kind: 'bringCommentBoxToFront' | 'bringHighlightBoxToFront' }>
 
 // Spec: FR-019, CM-100, CM-101, ZO-8, ZO-9, IMPS-834
 // Why: the array order is the drawing order (later in front), so the box moves to the end; already last is no edit.
 /** @purity pure */
-function broughtToFront(document: Document, command: FrontCommand): EditResult {
-  return command.kind === 'bringCommentBoxToFront'
-    ? commentBoxToFront(document, command.commentBoxId)
-    : highlightBoxToFront(document, command.highlightBoxId)
+function boxToFront<B extends Box>(document: Document, kind: BoxKind<B>, command: string, id: string): EditResult {
+  const boxes = boxesOf(document, kind)
+  const box = boxes.find((one) => one.id === id)
+  if (box === undefined) return missingBox(command, kind, id)
+  if (boxes[boxes.length - 1] === box) return acceptedEdit(document)
+  return acceptedEdit(withBoxes(document, kind, [...boxes.filter((one) => one !== box), box]))
+}
+
+// Why: by CommentBox.id, the percent of its task's band the screen drew a task-snapped tip at (IMPS-833, JDG-4124).
+export type DrawnTipLanePercents = ReadonlyMap<CommentBox['id'], number>
+
+export const NO_DRAWN_TIPS: DrawnTipLanePercents = new Map()
+
+export interface ReleasedTargets {
+  readonly taskUids: ReadonlySet<number>
+  readonly highlightBoxIds: ReadonlySet<string>
+  readonly isKeptTaskGroup: (taskGroupId: string) => boolean
+  readonly drawnTipLanePercents: DrawnTipLanePercents
+}
+
+type FreePoint = Extract<LeaderTarget, { readonly type: 'freePoint' }>
+
+type LanePlace = Pick<FreePoint, 'taskGroupId' | 'taskGroupTopOffsetPercent'>
+
+const LANE_TOP = 0
+const LANE_MIDDLE = 50
+const LANE_BOTTOM = 100
+
+// Spec: LF-15, IMPS-833
+// Why: the beta stores no snapped height: a task's anchor keeps the drawn one (else the lane middle), a box's top or
+// bottom point goes to its first or last lane's edge, and a box's middle point to its first lane.
+/** @purity pure */
+function lanePlaceOf(data: ScheduleData, comment: CommentBox, released: ReleasedTargets): LanePlace | null {
+  const lists = listsOf(data)
+  const target = comment.leaderTarget
+  if (target.type === 'task') {
+    const task = lists.tasks.find((one) => one.uid === target.taskUid)
+    const height = released.drawnTipLanePercents.get(comment.id) ?? LANE_MIDDLE
+    return task === undefined ? null : { taskGroupId: task.grs.taskGroupId, taskGroupTopOffsetPercent: height }
+  }
+  if (target.type !== 'highlightBox') return null
+  const box = lists.highlightBoxes.find((one) => one.id === target.highlightBoxId)
+  if (box === undefined) return null
+  const isBottom = target.snapPoint.startsWith('bottom')
+  const [edge, other] = isBottom ? [box.lastTaskGroupId, box.firstTaskGroupId] : [box.firstTaskGroupId, box.lastTaskGroupId]
+  const taskGroupId = released.isKeptTaskGroup(edge) || !released.isKeptTaskGroup(other) ? edge : other
+  const offset = isBottom ? LANE_BOTTOM : target.snapPoint.startsWith('top') ? LANE_TOP : LANE_MIDDLE
+  return { taskGroupId, taskGroupTopOffsetPercent: offset }
 }
 
 /** @purity pure */
-function commentBoxToFront(document: Document, id: string): EditResult {
-  const box = commentBoxOf(document, id)
-  if (box === null) return refused([reject('CM-100', 'AT-110', `no comment box with id ${id}`)])
-  const moved = movedToEnd(document.schedule.commentBoxes, box)
-  return moved === null ? edited(document) : edited(withScheduleParts(document, { commentBoxes: moved }))
+function isReleased(target: LeaderTarget, released: ReleasedTargets): boolean {
+  if (target.type === 'task') return released.taskUids.has(target.taskUid)
+  return target.type === 'highlightBox' && released.highlightBoxIds.has(target.highlightBoxId)
+}
+
+// Spec: FR-019, CM-7, CM-53, IMPS-833
+// Why: released inside the deleting command, so one undo brings back the target and the anchor together (FR-031);
+// read on the schedule data before the delete, while the target is still there to say where it stood.
+/** @purity pure */
+export function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedTargets): readonly CommentBox[] {
+  const boxes = listsOf(data).commentBoxes
+  let isChanged = false
+  const next = boxes.map((box) => {
+    if (!isReleased(box.leaderTarget, released)) return box
+    const dateTime = commentBoxShownDateOf(data, box)
+    const place = lanePlaceOf(data, box, released)
+    if (dateTime === null || place === null) return box
+    isChanged = true
+    return { ...box, leaderTarget: { type: 'freePoint', dateTime, ...place } as const }
+  })
+  return isChanged ? next : boxes
+}
+
+type AnnotationEdit<K extends AnnotationCommand['type']> = (
+  document: Document,
+  command: Extract<AnnotationCommand, { readonly type: K }>,
+  drawnTips: DrawnTipLanePercents,
+) => EditResult
+
+// Spec: CM-46, S-600, LF-17
+// Why: the body stands up and right of the anchor, so the anchor and its leader stand out at the lower left.
+/** @purity pure */
+const commentBoxCreated: AnnotationEdit<'createCommentBox'> = (document, command) => {
+  const offset = NOT_STORED_ANNOTATION_SIZES['S-600']
+  const box: CommentBox = { id: command.commentBoxId, style: commentBoxStyleOf(), leaderTarget: command.leaderTarget, bodyOffsetPx: { dx: offset, dy: -offset } }
+  return boxCreated(document, COMMENT_BOXES, 'CM-46', { box, pointers: ['/leaderTarget'] })
 }
 
 /** @purity pure */
-function highlightBoxToFront(document: Document, id: string): EditResult {
-  const box = highlightBoxOf(document, id)
-  if (box === null) return refused([reject('CM-101', 'AT-116', `no highlight box with id ${id}`)])
-  const moved = movedToEnd(document.schedule.highlightBoxes, box)
-  return moved === null ? edited(document) : edited(withScheduleParts(document, { highlightBoxes: moved }))
+const commentBoxDeleted: AnnotationEdit<'deleteCommentBox'> = (document, command) => {
+  const boxes = boxesOf(document, COMMENT_BOXES)
+  if (!boxes.some((one) => one.id === command.commentBoxId)) return missingBox('CM-47', COMMENT_BOXES, command.commentBoxId)
+  return acceptedEdit(withBoxes(document, COMMENT_BOXES, boxes.filter((one) => one.id !== command.commentBoxId)))
+}
+
+const HIGHLIGHT_RANGE_POINTERS = ['/firstDay', '/lastDay', '/firstTaskGroupId', '/lastTaskGroupId'] as const
+
+/** @purity pure */
+const highlightBoxCreated: AnnotationEdit<'createHighlightBox'> = (document, command) => {
+  const { firstDay, lastDay, firstTaskGroupId, lastTaskGroupId } = command
+  const box: HighlightBox = { id: command.highlightBoxId, style: highlightBoxStyleOf(), firstDay, lastDay, firstTaskGroupId, lastTaskGroupId }
+  return boxCreated(document, HIGHLIGHT_BOXES, 'CM-52', { box, pointers: HIGHLIGHT_RANGE_POINTERS })
 }
 
 /** @purity pure */
-function movedToEnd<Item>(list: readonly Item[], item: Item): readonly Item[] | null {
-  if (list[list.length - 1] === item) return null
-  return [...list.filter((one) => one !== item), item]
+const highlightBoxDeleted: AnnotationEdit<'deleteHighlightBox'> = (document, command, drawnTips) => {
+  const boxes = boxesOf(document, HIGHLIGHT_BOXES)
+  const box = boxes.find((one) => one.id === command.highlightBoxId)
+  if (box === undefined) return missingBox('CM-53', HIGHLIGHT_BOXES, command.highlightBoxId)
+  const released = { taskUids: new Set<number>(), highlightBoxIds: new Set([box.id]), isKeptTaskGroup: () => true, drawnTipLanePercents: drawnTips }
+  return acceptedEdit(withScheduleData(document, {
+    highlightBoxes: boxes.filter((one) => one !== box),
+    commentBoxes: commentBoxesReleasedFrom(document.scheduleData, released),
+  }))
 }
 
-/** @purity pure */
-function rangeRefusals(command: string, document: Document, range: HighlightRange): Refusal[] {
-  const found: Refusal[] = []
-  const leftDay = dayOf(range.start)
-  if (leftDay === null) {
-    found.push(reject(command, 'AT-117', `the left edge is not a date: ${range.start}`))
-  } else if (!isAcceptedDay(leftDay)) {
-    found.push(reject(command, 'IV-14', `the left edge leaves the accepted days (table T-214): ${range.start}`))
-  }
-  const rightDay = dayOf(range.finish)
-  if (rightDay === null) {
-    found.push(reject(command, 'AT-118', `the right edge is not a date: ${range.finish}`))
-  } else if (!isAcceptedDay(rightDay)) {
-    found.push(reject(command, 'IV-14', `the right edge leaves the accepted days (table T-214): ${range.finish}`))
-  }
-  if (!hasGroup(document, range.topTaskGroupId)) {
-    found.push(reject(command, 'IV-2', `the document holds no task group with id ${range.topTaskGroupId} (RL-19)`))
-  }
-  if (!hasGroup(document, range.bottomTaskGroupId)) {
-    found.push(reject(command, 'IV-2', `the document holds no task group with id ${range.bottomTaskGroupId} (RL-20)`))
-  }
-  return found
+const ANNOTATION_EDITS: { readonly [K in AnnotationCommand['type']]: AnnotationEdit<K> } = {
+  createCommentBox: commentBoxCreated,
+  deleteCommentBox: commentBoxDeleted,
+  editCommentBox: (document, command) => boxEdited(document, COMMENT_BOXES, 'CM-109', { ...command, id: command.commentBoxId }),
+  bringCommentBoxToFront: (document, command) => boxToFront(document, COMMENT_BOXES, 'CM-100', command.commentBoxId),
+  createHighlightBox: highlightBoxCreated,
+  deleteHighlightBox: highlightBoxDeleted,
+  editHighlightBox: (document, command) => boxEdited(document, HIGHLIGHT_BOXES, 'CM-110', { ...command, id: command.highlightBoxId }),
+  bringHighlightBoxToFront: (document, command) => boxToFront(document, HIGHLIGHT_BOXES, 'CM-101', command.highlightBoxId),
 }
 
-// Trap: a no-op must return edited(document) itself: document-change-plan.ts compares the
-// schedule by reference, so a rebuilt one moves the schedule instant.
 // Spec: T-108, FR-019, IMPS-825, IMPS-828, CD-4, IMPS-845
 /** @purity pure */
-export function editAnnotation(document: Document, command: AnnotationCommand): EditResult {
-  if (isCommentBoxLookCommand(command)) return editCommentBoxLook(document, command)
-  if (command.kind === 'bringCommentBoxToFront' || command.kind === 'bringHighlightBoxToFront') return broughtToFront(document, command)
-  if (isHighlightBoxLookCommand(command)) return editHighlightBoxLook(document, command)
-  const schedule = document.schedule
-
-  switch (command.kind) {
-    case 'createCommentBox': {
-      const refusals: Refusal[] = []
-      if (commentBoxOf(document, command.commentBoxId) !== null) {
-        refusals.push(reject('CM-46', 'IV-1', `a comment box with id ${command.commentBoxId} is already here`))
-      }
-      refusals.push(...anchorRefusals('CM-46', document, command.anchor))
-      if (refusals.length > 0) return refused(refusals)
-      const box: CommentBox = {
-        id: command.commentBoxId,
-        leaderShapeKind: null,
-        text: null,
-        ...anchorColumnsOf(command.anchor),
-        // Why: up and right of the tip, so the tip and its leader stand out at the lower left; at 0 no leader is drawn.
-        bodyOffsetPx: { dx: NOT_STORED_ANNOTATION_SIZES['S-600'], dy: -NOT_STORED_ANNOTATION_SIZES['S-600'] },
-        strokeColor: null,
-        strokeWidthPx: null,
-        fillColor: null,
-        fillTransparencyPercent: null,
-        textColor: null,
-        fontSizePx: null,
-      }
-      return edited(withScheduleParts(document, { commentBoxes: [...schedule.commentBoxes, box] }))
-    }
-
-    case 'deleteCommentBox': {
-      const box = commentBoxOf(document, command.commentBoxId)
-      if (box === null) {
-        return refused([reject('CM-47', 'AT-110', `no comment box with id ${command.commentBoxId}`)])
-      }
-      return edited(
-        withScheduleParts(document, { commentBoxes: schedule.commentBoxes.filter((one) => one !== box) }),
-      )
-    }
-
-    case 'setCommentBoxAnchor': {
-      const box = commentBoxOf(document, command.commentBoxId)
-      if (box === null) {
-        return refused([reject('CM-50', 'AT-110', `no comment box with id ${command.commentBoxId}`)])
-      }
-      const refusals = anchorRefusals('CM-50', document, command.anchor)
-      if (refusals.length > 0) return refused(refusals)
-      const columns = anchorColumnsOf(command.anchor)
-      if (isSameAnchor(box, columns)) return edited(document)
-      return edited(putCommentBox(document, { ...box, ...columns }))
-    }
-
-    case 'setCommentBoxBodyOffsetPx': {
-      const box = commentBoxOf(document, command.commentBoxId)
-      if (box === null) {
-        return refused([reject('CM-51', 'AT-110', `no comment box with id ${command.commentBoxId}`)])
-      }
-      if (!Number.isFinite(command.dx) || !Number.isFinite(command.dy)) {
-        return refused([reject('CM-51', 'AT-115', 'the offset must be two finite numbers')])
-      }
-      const held = box.bodyOffsetPx
-      if (held !== null && held.dx === command.dx && held.dy === command.dy) {
-        return edited(document)
-      }
-      return edited(putCommentBox(document, { ...box, bodyOffsetPx: { dx: command.dx, dy: command.dy } }))
-    }
-
-    case 'createHighlightBox': {
-      const refusals: Refusal[] = []
-      if (highlightBoxOf(document, command.highlightBoxId) !== null) {
-        refusals.push(reject('CM-52', 'IV-1', `a highlight box with id ${command.highlightBoxId} is already here`))
-      }
-      refusals.push(...rangeRefusals('CM-52', document, command.range))
-      if (refusals.length > 0) return refused(refusals)
-      const box: HighlightBox = {
-        id: command.highlightBoxId,
-        start: command.range.start,
-        finish: command.range.finish,
-        topTaskGroupId: command.range.topTaskGroupId,
-        bottomTaskGroupId: command.range.bottomTaskGroupId,
-        strokeColor: null,
-        cornerRadiusPx: NOT_STORED_ANNOTATION_SIZES['S-132'],
-        strokeWidthPx: null,
-        // Why: placed unfilled (S-370); a null fill would paint the theme color (FR-019).
-        fillColor: NOT_STORED_ANNOTATION_SIZES['S-370'],
-        fillTransparencyPercent: null,
-      }
-      return edited(withScheduleParts(document, { highlightBoxes: [...schedule.highlightBoxes, box] }))
-    }
-
-    case 'deleteHighlightBox': {
-      const box = highlightBoxOf(document, command.highlightBoxId)
-      if (box === null) {
-        return refused([reject('CM-53', 'AT-116', `no highlight box with id ${command.highlightBoxId}`)])
-      }
-      return edited(
-        withScheduleParts(document, {
-          highlightBoxes: schedule.highlightBoxes.filter((one) => one !== box),
-          commentBoxes: commentBoxesReleasedFrom(schedule, {
-            taskUids: new Set(),
-            highlightBoxIds: new Set([box.id]),
-            isKeptTaskGroup: () => true,
-          }),
-        }),
-      )
-    }
-
-    case 'setHighlightBoxRange': {
-      const box = highlightBoxOf(document, command.highlightBoxId)
-      if (box === null) {
-        return refused([reject('CM-54', 'AT-116', `no highlight box with id ${command.highlightBoxId}`)])
-      }
-      const refusals = rangeRefusals('CM-54', document, command.range)
-      if (refusals.length > 0) return refused(refusals)
-      const { start: startDate, finish: endDate, topTaskGroupId, bottomTaskGroupId } = command.range
-      if (
-        isSameDay(box.start, startDate) &&
-        isSameDay(box.finish, endDate) &&
-        box.topTaskGroupId === topTaskGroupId &&
-        box.bottomTaskGroupId === bottomTaskGroupId
-      ) {
-        return edited(document)
-      }
-      return edited(putHighlightBox(document, { ...box, start: startDate, finish: endDate, topTaskGroupId, bottomTaskGroupId }))
-    }
-  }
-}
-
-type HighlightBoxLookCommand = Extract<
-  AnnotationCommand,
-  {
-    readonly kind:
-      | 'setHighlightBoxStrokeColor'
-      | 'setHighlightBoxStrokeWidthPx'
-      | 'setHighlightBoxFillColor'
-      | 'setHighlightBoxFillTransparencyPercent'
-  }
->
-
-const HIGHLIGHT_BOX_LOOK_KINDS: ReadonlySet<AnnotationCommand['kind']> = new Set<HighlightBoxLookCommand['kind']>([
-  'setHighlightBoxStrokeColor',
-  'setHighlightBoxStrokeWidthPx',
-  'setHighlightBoxFillColor',
-  'setHighlightBoxFillTransparencyPercent',
-])
-
-/** @purity pure */
-function isHighlightBoxLookCommand(command: AnnotationCommand): command is HighlightBoxLookCommand {
-  return HIGHLIGHT_BOX_LOOK_KINDS.has(command.kind)
-}
-
-// Spec: IMPS-836, CM-55, CM-77, CM-78, CM-79
-/** @purity pure */
-function highlightBoxLookChange(
-  command: HighlightBoxLookCommand,
-): { readonly commandRow: string; readonly refusal: Refusal | null; readonly look: Partial<HighlightBox> } {
-  switch (command.kind) {
-    case 'setHighlightBoxStrokeColor':
-      return {
-        commandRow: 'CM-55',
-        refusal: boxStrokeRefusal(command.strokeColor),
-        look: { strokeColor: command.strokeColor },
-      }
-    case 'setHighlightBoxStrokeWidthPx':
-      return {
-        commandRow: 'CM-77',
-        refusal: lookNumberRefusal('CM-77', 'S-369', command.strokeWidthPx),
-        look: { strokeWidthPx: command.strokeWidthPx },
-      }
-    case 'setHighlightBoxFillColor':
-      return {
-        commandRow: 'CM-78',
-        refusal: lookColorRefusal('CM-78', command.fillColor, true),
-        look: { fillColor: command.fillColor },
-      }
-    case 'setHighlightBoxFillTransparencyPercent':
-      return {
-        commandRow: 'CM-79',
-        refusal: lookNumberRefusal('CM-79', 'S-371', command.fillTransparencyPercent),
-        look: { fillTransparencyPercent: command.fillTransparencyPercent },
-      }
-  }
-}
-
-// Spec: CM-55, CM-77, CM-78, CM-79, UN-5
-/** @purity pure */
-function editHighlightBoxLook(document: Document, command: HighlightBoxLookCommand): EditResult {
-  const { commandRow, refusal, look } = highlightBoxLookChange(command)
-  const box = highlightBoxOf(document, command.highlightBoxId)
-  if (box === null) return refused([reject(commandRow, 'AT-116', `no highlight box with id ${command.highlightBoxId}`)])
-  if (refusal === null && boxDrawnWithNothing({ ...box, ...look })) {
-    return refused([reject(commandRow, 'IV-9', 'a highlight box may not have both its fill and its outline transparent')])
-  }
-  return lookEdited(document, box, refusal, look, putHighlightBox)
-}
-
-type CommentBoxLookCommand = Extract<
-  AnnotationCommand,
-  {
-    readonly kind:
-      | 'setCommentBoxText'
-      | 'setCommentBoxLeaderShapeKind'
-      | 'setCommentBoxStrokeColor'
-      | 'setCommentBoxStrokeWidthPx'
-      | 'setCommentBoxFillColor'
-      | 'setCommentBoxFillTransparencyPercent'
-      | 'setCommentBoxTextColor'
-      | 'setCommentBoxFontSizePx'
-  }
->
-
-// Spec: IMPS-856
-// Why: the line and the text may not be transparent: a vanished leader no longer says what the note is about,
-// and vanished text empties the note.
-/** @purity pure */
-function opaqueColorRefusal(command: string, color: string | null): Refusal | null {
-  if (color === TRANSPARENT) return reject(command, 'FR-019', 'a comment box line and text may not be transparent')
-  return lookColorRefusal(command, color, false)
-}
-
-const COMMENT_BOX_LOOK_KINDS: ReadonlySet<AnnotationCommand['kind']> = new Set<CommentBoxLookCommand['kind']>([
-  'setCommentBoxText',
-  'setCommentBoxLeaderShapeKind',
-  'setCommentBoxStrokeColor',
-  'setCommentBoxStrokeWidthPx',
-  'setCommentBoxFillColor',
-  'setCommentBoxFillTransparencyPercent',
-  'setCommentBoxTextColor',
-  'setCommentBoxFontSizePx',
-])
-
-/** @purity pure */
-function isCommentBoxLookCommand(command: AnnotationCommand): command is CommentBoxLookCommand {
-  return COMMENT_BOX_LOOK_KINDS.has(command.kind)
-}
-
-// Spec: IMPS-836, CM-48, CM-49, CM-80, CM-81, CM-82, CM-83, CM-84, CM-103, IMPS-1025, IMPS-852
-/** @purity pure */
-function commentBoxLookChange(
-  command: CommentBoxLookCommand,
-): { readonly commandRow: string; readonly refusal: Refusal | null; readonly look: Partial<CommentBox> } {
-  switch (command.kind) {
-    case 'setCommentBoxText':
-      return { commandRow: 'CM-48', refusal: null, look: { text: command.text } }
-    case 'setCommentBoxLeaderShapeKind':
-      return { commandRow: 'CM-49', refusal: null, look: { leaderShapeKind: command.leaderShapeKind } }
-    case 'setCommentBoxStrokeColor':
-      return {
-        commandRow: 'CM-80',
-        refusal: opaqueColorRefusal('CM-80', command.strokeColor),
-        look: { strokeColor: command.strokeColor },
-      }
-    case 'setCommentBoxStrokeWidthPx':
-      return {
-        commandRow: 'CM-81',
-        refusal: lookNumberRefusal('CM-81', 'S-374', command.strokeWidthPx),
-        look: { strokeWidthPx: command.strokeWidthPx },
-      }
-    case 'setCommentBoxFillColor':
-      return {
-        commandRow: 'CM-82',
-        refusal: lookColorRefusal('CM-82', command.fillColor, true),
-        look: { fillColor: command.fillColor },
-      }
-    case 'setCommentBoxFillTransparencyPercent':
-      return {
-        commandRow: 'CM-83',
-        refusal: lookNumberRefusal('CM-83', 'S-375', command.fillTransparencyPercent),
-        look: { fillTransparencyPercent: command.fillTransparencyPercent },
-      }
-    case 'setCommentBoxTextColor':
-      return {
-        commandRow: 'CM-84',
-        refusal: opaqueColorRefusal('CM-84', command.textColor),
-        look: { textColor: command.textColor },
-      }
-    case 'setCommentBoxFontSizePx':
-      return {
-        commandRow: 'CM-103',
-        refusal: lookNumberRefusal('CM-103', 'S-624', command.fontSizePx),
-        look: { fontSizePx: command.fontSizePx },
-      }
-  }
-}
-
-// Spec: CM-48, CM-49, CM-80, CM-81, CM-82, CM-83, CM-84, CM-103, UN-5
-/** @purity pure */
-function editCommentBoxLook(document: Document, command: CommentBoxLookCommand): EditResult {
-  const { commandRow, refusal, look } = commentBoxLookChange(command)
-  const box = commentBoxOf(document, command.commentBoxId)
-  if (box === null) return refused([reject(commandRow, 'AT-110', `no comment box with id ${command.commentBoxId}`)])
-  return lookEdited(document, box, refusal, look, putCommentBox)
-}
-
-// Spec: UN-5
-/** @purity pure */
-function lookEdited<Box extends object>(
-  document: Document,
-  box: Box,
-  refusal: Refusal | null,
-  look: Partial<Box>,
-  put: (held: Document, placed: Box) => Document,
-): EditResult {
-  if (refusal !== null) return refused([refusal])
-  if (isSameLook(box, look)) return edited(document)
-  return edited(put(document, { ...box, ...look }))
-}
-
-/** @purity pure */
-function isSameLook<Box extends object>(held: Box, look: Partial<Box>): boolean {
-  return (Object.keys(look) as (keyof Box)[]).every((column) => held[column] === look[column])
+export function editAnnotation(document: Document, command: AnnotationCommand, drawnTips = NO_DRAWN_TIPS): EditResult {
+  const run = ANNOTATION_EDITS[command.type] as (held: Document, one: AnnotationCommand, tips: DrawnTipLanePercents) => EditResult
+  return run(document, command, drawnTips)
 }
 
 // <generated -- do not edit by hand>
@@ -743,7 +571,7 @@ const NOT_STORED_ANNOTATION_SIZES: {
   'S-370': 'transparent',
   'S-371': 50,
   'S-374': 1,
-  'S-375': 0,
+  'S-375': 100,
   'S-600': 12,
   'S-624': 10,
 }
@@ -758,10 +586,10 @@ const NOT_STORED_ANNOTATION_BOUNDS: {
   readonly 'S-624': { readonly key: string; readonly min: number; readonly max: number; readonly default: number }
 } = {
   'S-132': { key: 'cornerRadiusPx', min: 0, max: 24, default: 4 },
-  'S-369': { key: 'HighlightBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-371': { key: 'HighlightBox.fillTransparencyPercent', min: 0, max: 100, default: 50 },
-  'S-374': { key: 'CommentBox.strokeWidthPx', min: 1, max: 10, default: 1 },
-  'S-375': { key: 'CommentBox.fillTransparencyPercent', min: 0, max: 100, default: 0 },
-  'S-624': { key: 'CommentBox.fontSizePx', min: 8, max: 24, default: 10 },
+  'S-369': { key: 'HighlightBox.style.stroke.widthPx', min: 1, max: 10, default: 1 },
+  'S-371': { key: 'HighlightBox.style.fill.opacityPercent', min: 0, max: 100, default: 50 },
+  'S-374': { key: 'CommentBox.style.stroke.widthPx', min: 1, max: 10, default: 1 },
+  'S-375': { key: 'CommentBox.style.fill.opacityPercent', min: 0, max: 100, default: 100 },
+  'S-624': { key: 'CommentBox.style.font.sizePx', min: 8, max: 24, default: 10 },
 }
 // </generated>

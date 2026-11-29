@@ -19,7 +19,7 @@ import {
   type FakeElement,
   type Stage,
 } from '../fixtures/fake-browser'
-import { pointerOf, taskGroupDocument, taskOf, SCREEN } from '../unit/cr-541-stage'
+import { pointerOf, taskGroupDocument, taskOf, SCREEN, TEMPLATE } from '../unit/cr-541-stage'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -64,30 +64,47 @@ const OPENER_TASK_UID = 3
 // Why: the highlight box starts and ends outside the bars, so its left edge is not a bar's end (GA-3 / GA-4).
 const HIGHLIGHT = {
   id: 'h1',
-  start: '2026-04-02T08:00:00',
-  finish: '2026-05-06T17:00:00',
-  topTaskGroupId: 'g1',
-  bottomTaskGroupId: 'g2',
-  strokeColor: null,
-  cornerRadiusPx: null,
+  firstDay: '2026-04-02',
+  lastDay: '2026-05-06',
+  firstTaskGroupId: 'g1',
+  lastTaskGroupId: 'g2',
 }
 const COMMENT = {
   id: 'c1',
-  leaderShapeKind: null,
   text: 'a body',
-  anchorDate: '2026-04-20',
-  anchorTaskGroupId: 'g5',
-  bodyOffsetPx: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-04-20', taskGroupId: 'g5', taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 }
 
+const strokeColorOf = (strokeColor: string | null): Record<string, unknown> =>
+  strokeColor === null ? { type: 'theme' } : { type: 'custom', light: { hexColor: strokeColor.toLowerCase() } }
+
 function documentOf(strokeColor: string | null): Record<string, any> {
-  const document = taskGroupDocument(TASK_GROUPS, { isProgressMarkerVisible: false }, {
-    taskGroupMembers: TASKED_TASK_GROUPS.map((one, index) => ({ taskUid: index + 1, taskGroupId: one.id })),
-    highlightBoxes: [{ ...HIGHLIGHT, strokeColor }],
+  const canvas = (TEMPLATE.documentSettings as Record<string, any>)['scheduleCanvasElements'] as Record<string, unknown>
+  const document = taskGroupDocument(TASK_GROUPS, { scheduleCanvasElements: { ...canvas, isProgressStatusMarkVisible: false } }, {
+    highlightBoxes: [
+      {
+        ...HIGHLIGHT,
+        style: {
+          fill: { color: { type: 'theme' }, opacityPercent: 50 },
+          stroke: { color: strokeColorOf(strokeColor), widthPx: 1 },
+        },
+      },
+    ],
     commentBoxes: [COMMENT],
   })
-  document.schedule.tasks = TASKED_TASK_GROUPS.map((_one, index) =>
-    taskOf(index + 1, { name: `Task${index + 1}`, start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }),
+  document.scheduleData.tasks = TASKED_TASK_GROUPS.map((one, index) =>
+    taskOf(index + 1, {
+      name: `Task${index + 1}`,
+      start: '2026-04-06T08:00:00',
+      finish: '2026-04-30T17:00:00',
+      grs: { taskGroupId: one.id },
+    }),
   )
   return document
 }
@@ -220,7 +237,7 @@ describe('the manuscript and the ruling these cases read', () => {
     expect(MK_13).toContain(MK_13_COMMENT_BOX)
     expect(bare(PR_21.by['対象'] ?? '')).toBe('CommentBox')
     expect(bare(PR_22.by['対象'] ?? '')).toBe('HighlightBox')
-    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`strokeColor`')
+    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`style.stroke.color`')
   })
 
   it(`MK-13 (JDG-410): ${MK_13_HIGHLIGHT_BOX}`, () => {

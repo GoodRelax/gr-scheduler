@@ -40,8 +40,8 @@ export function templateDocument(): Document {
 // Why: the MSPDI cases must not hang on AT-143's legacy reading, which has cases of its own,
 // so the `current` they pass holds the column already.
 export function currentDocument(): Document {
-  const parsed = JSON.parse(TEMPLATE_TEXT) as { schedule: { project: Record<string, unknown> } }
-  parsed.schedule.project['sourceFormat'] ??= 'grs'
+  const parsed = JSON.parse(TEMPLATE_TEXT) as { scheduleData: Record<string, unknown> }
+  parsed.scheduleData['sourceFormat'] ??= 'grs'
   const read = documentFromJson(JSON.stringify(parsed))
   if (!read.ok) throw new Error(`the bundled template was refused: ${JSON.stringify(read).slice(0, 400)}`)
   return read.document

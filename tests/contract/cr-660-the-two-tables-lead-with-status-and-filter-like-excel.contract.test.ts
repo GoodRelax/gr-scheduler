@@ -19,7 +19,11 @@ import {
   type DelayDiagnosticsReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import { isFilterValueListed } from '../../src/adapter/screen-renderer/table-window'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import {
+  blankTaskStyle,
+  type DelayDiagnosticsReport,
+  type ScheduleData,
+} from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   columnWidthPx,
@@ -127,18 +131,17 @@ function settingPx(row: string): number {
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
 const D = (day: string): string => `${day}T00:00:00`
 
 type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
 
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
-  notStarted: { actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null },
-  inProgress: { actualStart: D('2026-03-30'), stop: null, actualFinish: null, resume: null, resumeValid: null },
-  finished: { actualStart: D('2026-03-30'), stop: null, actualFinish: D('2026-04-08'), resume: null, resumeValid: null },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: null, resumeValid: false },
+  notStarted: {},
+  inProgress: { actualStart: D('2026-03-30') },
+  finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
+  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
+  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
 }
 
 // Spec: SQ-5
@@ -168,33 +171,25 @@ const G_TASK_GROUP = 'g-task-group'
 
 // Why: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make most of these
 // April tasks late, so the fixture has none and every row shows its T-019a state (the CR-760 file holds the late ones).
+const { statusDate: _noStatusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
-  project: { ...(TEMPLATE.schedule['project'] as Loose), statusDate: null },
+  ...TEMPLATE.scheduleData,
+  project: TEMPLATE_PROJECT,
   tasks: TASKS.map((spec) => ({
-    ...firstOf('tasks'),
     uid: spec.uid,
-    parentTaskUid: null,
-    wbsOrder: spec.uid,
+    siblingIndex: spec.uid,
     name: spec.name,
     start: D(`2026-04-0${spec.uid}`),
     finish: D(`2026-04-1${spec.uid}`),
     milestone: false,
-    percentComplete: spec.percent,
-    dependencies: [],
-    notes: null,
+    ...(spec.percent === null ? {} : { percentComplete: spec.percent }),
     ...STATE_FIELDS[spec.state],
+    grs: { style: blankTaskStyle(false), taskGroupId: G_TASK_GROUP },
   })),
-  taskGroups: [{ ...firstOf('taskGroups'), id: G_TASK_GROUP, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: G_TASK_GROUP })),
-  resources: [],
-  assignments: [],
-  commentBoxes: [],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [{ id: G_TASK_GROUP, siblingIndex: 0, name: 'Row', style: { color: { type: 'theme' } }, showMode: 'automatic' }],
+  resources: undefined,
+  assignments: undefined,
+} as unknown as ScheduleData
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -203,7 +198,7 @@ const step = (session: ScreenSession, type: string): ScreenSession =>
 
 const SHOWN = step(emptyScreenSession, 'searchEntryPressed')
 const JA = { ...SHOWN, screen: { ...SHOWN.screen, screenLanguage: 'ja', helpLanguage: 'ja' } } as unknown as ScreenSession
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = NO_ROW_CHECKED
 
 // Why: CR-723 split the panel (screen only) from the table's view (the document's); a pane carries both.
 interface Pane {
@@ -267,10 +262,9 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
+  grs: { style: blankTaskStyle(false), taskGroupId: G_TASK_GROUP },
 })
 
 const REPORT_SCHEDULE = {
@@ -283,10 +277,8 @@ const REPORT_SCHEDULE = {
     reportTask(6, 'Foxtrot', '2026-04-01'),
   ],
   // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
-  project: { minutesPerDay: null },
-  resources: [],
-  assignments: [],
-} as unknown as Schedule
+  project: {},
+} as unknown as ScheduleData
 
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }

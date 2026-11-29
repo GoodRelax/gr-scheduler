@@ -155,7 +155,7 @@ function firstTask(document: Document): {
   start: string | null
   finish: string | null
 } {
-  const task = document.schedule.tasks[0]
+  const task = document.scheduleData.tasks?.[0]
   if (task === undefined) throw new Error('the bundled template holds no Task')
   return { uid: task.uid, start: task.start, finish: task.finish }
 }
@@ -264,7 +264,7 @@ describe('DFC-406 / table T-233: a write IV-2 refuses is told the row whose 正 
     expect(authorityOf(RS_82)).toContain('IV-2')
     const document = templateDocument()
     const task = firstTask(document)
-    const absent = Math.max(...document.schedule.tasks.map((one) => one.uid)) + 1000
+    const absent = Math.max(...(document.scheduleData.tasks ?? []).map((one) => one.uid)) + 1000
     const one = loopWith(document)
 
     one.settle({

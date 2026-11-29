@@ -27,19 +27,17 @@ const spelled = (words: string): string => words.replace('{importMaxItems}', Str
 
 // Why: the shipped template already holds 1000 Tasks on its task groups; clones of its first Task and its first membership bring the count one past the limit.
 const oneTaskOverTheLimit = (): string => {
-  const schedule = structuredClone(TEMPLATE['schedule']) as Record<string, any[]> & { project: Record<string, unknown> }
-  const task = schedule['tasks']![0]
-  const member = schedule['taskGroupMembers']![0]
-  const visual = schedule['taskVisuals']![0]
-  let uid = Math.max(...schedule['tasks']!.map((one) => one['uid'] as number))
-  while (schedule['tasks']!.length < LIMIT + 1) {
+  const scheduleData = structuredClone(TEMPLATE['scheduleData']) as Record<string, any> & { tasks: Record<string, unknown>[] }
+  // Why: beta keeps the task group and the style on the task itself (grs.taskGroupId, grs.style), so a clone carries both.
+  const task = scheduleData.tasks[0]!
+  let uid = Math.max(...scheduleData.tasks.map((one) => one['uid'] as number))
+  while (scheduleData.tasks.length < LIMIT + 1) {
     uid += 1
-    schedule['tasks']!.push({ ...structuredClone(task), uid, name: `Extra ${uid}` })
-    schedule['taskGroupMembers']!.push({ ...member, taskUid: uid })
-    schedule['taskVisuals']!.push({ ...structuredClone(visual), taskUid: uid })
+    const { siblingIndex: _siblingIndex, ...clone } = structuredClone(task)
+    scheduleData.tasks.push({ ...clone, uid, name: `Extra ${uid}` })
   }
-  schedule.project['uidHighWaterMark'] = uid
-  return JSON.stringify({ ...TEMPLATE, schedule })
+  scheduleData['highestIssuedUid'] = uid
+  return JSON.stringify({ ...TEMPLATE, scheduleData })
 }
 
 test('the clauses this test is driven by still stand', () => {

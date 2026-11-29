@@ -17,15 +17,23 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 // Spec: FR-019, CM-46, IMPS-853
 const CM_46_FIVE_NULLS =
-  'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、6 列を `null` とすること。'
+  'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、3 つの色をテーマの色とし、線の太さを 表 T-217 の `S-374`、塗りの不透明度を `S-375`、字の大きさ（`AT-168`）を `S-624` の既定とすること。'
 // Spec: FR-057, CM-39
 const CM_39_WRITER_ALIGNS =
   '`CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書くとき、`GRS` は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。'
 // Spec: UF-16
 const UF_16_ONLY_UNIT = '例外日の日付の時刻を揃えるのは本ユニットだけである（`_assets/tbl-document-commands.md` の `CM-39`）。'
 
-const FIVE_LOOK_COLUMNS = ['AT-148', 'AT-149', 'AT-150', 'AT-151', 'AT-152']
-const FIVE_LOOK_FIELDS = ['strokeColor', 'strokeWidthPx', 'fillColor', 'fillTransparencyPercent', 'textColor'] as const
+const FIVE_LOOK_FIELDS = [
+  ['style.stroke.color', { type: 'theme' }, 'AT-148'],
+  ['style.stroke.widthPx', 1, 'AT-148'],
+  ['style.fill.color', { type: 'theme' }, 'AT-150'],
+  ['style.fill.opacityPercent', 100, 'AT-150'],
+  ['style.font.color', { type: 'theme' }, 'AT-152'],
+] as const
+const FIVE_LOOK_COLUMNS = [...new Set(FIVE_LOOK_FIELDS.map(([, , column]) => column))]
+const valueAt = (from: unknown, path: string): unknown =>
+  path.split('.').reduce<unknown>((at, step) => (at as Record<string, unknown> | undefined)?.[step], from)
 
 const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
 const BOX = 'bbbbbbbb-0000-4000-8000-000000000001'
@@ -49,18 +57,24 @@ describe('FR-019 (MUST): a comment box is placed (CM-46) with its five look colu
 
   it('each of the five columns has its own command in the table, so a value is set only after the box is placed', () => {
     for (const column of FIVE_LOOK_COLUMNS) {
-      const setters = commands.filter((command) => command.values.some((value) => value.pointer === column))
+      const setters = commands.filter((command) =>
+        command.values.some((value) => value.pointer === column || (value.name === 'set' && value.listed.includes(column))),
+      )
       expect(setters.map((command) => command.group), column).toEqual(['`CommentBox`'])
     }
   })
 
   it('a comment box placed by CM-46 holds null in all five columns', () => {
-    const command: DocumentCommand = { kind: 'createCommentBox', commentBoxId: BOX, anchor: { date: '2026-04-08T00:00:00', taskGroupId: GROUP } }
+    const command: DocumentCommand = {
+      type: 'createCommentBox',
+      commentBoxId: BOX,
+      leaderTarget: { type: 'freePoint', dateTime: '2026-04-08T00:00:00', taskGroupId: GROUP, taskGroupTopOffsetPercent: 50 },
+    }
     const result = editDocument(documentWithOneGroup(), command, LIMITS, 'row')
     if (!result.ok) throw new Error(`CM-46 was refused: ${JSON.stringify(result.refusals)}`)
-    const placed = result.document.schedule.commentBoxes.find((box) => box.id === BOX)
+    const placed = result.document.scheduleData.commentBoxes?.find((box) => box.id === BOX)
     expect(placed).toBeDefined()
-    for (const field of FIVE_LOOK_FIELDS) expect(placed?.[field], field).toBeNull()
+    for (const [field, unchosen] of FIVE_LOOK_FIELDS) expect(valueAt(placed, field), field).toEqual(unchosen)
   })
 })
 
@@ -76,7 +90,7 @@ describe('FR-057 (MUST): the side that writes CM-39 into the document sets the t
 
   it('CM-39 setCalendar carries the exception days as the Calendar.exceptions column, and says the writer aligns their times', () => {
     const calendar = commandOf('CM-39')
-    expect(calendar?.name).toBe('setCalendar')
+    expect(calendar?.name).toBe('replaceCalendarRules')
     const exceptions = calendar?.values.find((value) => value.name === 'exceptions')
     expect([exceptions?.role, exceptions?.writes, exceptions?.pointer]).toEqual(['column', 'Calendar.exceptions', 'AT-71'])
     expect(calendar?.carries).toContain('例外日の `fromDate` ／ `toDate` の時刻は、本命令を受けて文書へ書く側が揃える')
@@ -85,20 +99,15 @@ describe('FR-057 (MUST): the side that writes CM-39 into the document sets the t
 
   it('an exception day added by CM-39 is written from WT-6 00:00:00 to WT-7 23:59:00, whatever times it came with', () => {
     const added = {
-      ordinal: 1,
       name: 'cr-766 added day',
       fromDate: '2026-05-01T12:34:00',
       toDate: '2026-05-01T12:34:00',
       dayWorking: false,
-      recurrenceKind: null,
-      workingTimes: [],
-      carry: {},
-      carryElements: [],
     }
-    const command = { kind: 'setCalendar', exceptions: [added] } as unknown as DocumentCommand
+    const command = { type: 'replaceCalendarRules', exceptions: [added] } as unknown as DocumentCommand
     const result = editDocument(documentWithOneGroup(), command, LIMITS, 'row')
     if (!result.ok) throw new Error(`CM-39 was refused: ${JSON.stringify(result.refusals)}`)
-    const written = result.document.schedule.calendars.flatMap((one) => one.exceptions).find((one) => one.name === added.name)
+    const written = (result.document.scheduleData.calendars ?? []).flatMap((one) => one.exceptions ?? []).find((one) => one.name === added.name)
     expect([written?.fromDate, written?.toDate]).toEqual(['2026-05-01T00:00:00', '2026-05-01T23:59:00'])
   })
 })

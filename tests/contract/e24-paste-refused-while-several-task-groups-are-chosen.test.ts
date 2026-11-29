@@ -18,9 +18,9 @@ import {
 const SEVERAL_TARGET_TASK_GROUPS_REFUSED =
   'もし貼り付け先の選択にタスクグループが 2 つ以上ある場合、`GRS` は、貼り付けを受け付けないこと。'
 const TARGET_IS_THE_CHOSEN_TASK_GROUP = '`GRS` は、貼り付け先を、選んでいるタスクグループの子にすること。'
-const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `editPermission` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
+const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 const EDIT_PERMISSION_LANDS_ON_CHOSEN_TASK_GROUP =
-  '複製元のタスクグループが `editPermission` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、複製した `Task` を、複製元のタスクグループに代えて、選んでいる自分のタスクグループに載せること（`IMPS-286` のただ 1 つの例外）。'
+  '複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、複製した `Task` を、複製元のタスクグループに代えて、選んでいる自分のタスクグループに載せること（`IMPS-286` のただ 1 つの例外）。'
 const MANY_TASKS_ALL_COPIED =
   '選択に `Task` が 2 つ以上ある間、コピーし貼り付けたとき、`GRS` は、選ばれた `Task` をすべて複製すること。'
 // Why: CR-714 (JDG-1736) replaced "the copy keeps its source's parent" with a parent inferred from the landing task group.
@@ -64,9 +64,9 @@ const threeTaskGroups = (editPermissionOnTaskGroupOne: boolean): Record<string, 
     { id: 'task-group-2', parentId: null },
     { id: 'task-group-3', parentId: null },
   ])
-  const taskName = (uid: number): Record<string, unknown> => ({ name: `T${uid}` })
-  document.schedule.tasks = [taskOf(1, taskName(1)), taskOf(2, taskName(2)), taskOf(3, taskName(3))]
-  if (editPermissionOnTaskGroupOne) document.schedule.taskGroups[0].editPermission = EDIT_PERMISSION_NAME
+  const taskName = (uid: number): Record<string, unknown> => ({ name: `T${uid}`, grs: { taskGroupId: `task-group-${uid}` } })
+  document.scheduleData.tasks = [taskOf(1, taskName(1)), taskOf(2, taskName(2)), taskOf(3, taskName(3))]
+  if (editPermissionOnTaskGroupOne) document.scheduleData.taskGroups[0].allowedEditorGroupName = EDIT_PERMISSION_NAME
   return document
 }
 
@@ -94,7 +94,7 @@ function stageOf(document: Record<string, any>, modifier: 'ctrl' | 'shift' | 'me
     const ys = drawn.plan.points.map((one: any) => one.y)
     return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
   }
-  const schedule = (): any => (bench.loop.document() as any).schedule
+  const schedule = (): any => (bench.loop.document() as any).scheduleData
   return {
     bench,
     // Spec: SL-2, SL-4
@@ -112,7 +112,7 @@ function stageOf(document: Record<string, any>, modifier: 'ctrl' | 'shift' | 'me
     },
     pickedTaskGroups: () => bench.last().taskGroupPanel.titles.filter((one) => one.isSelected).map((one) => one.taskGroupId),
     tasks: () => schedule().tasks,
-    taskGroupOfTask: (uid) => schedule().taskGroupMembers.find((one: any) => one.taskUid === uid)?.taskGroupId,
+    taskGroupOfTask: (uid) => schedule().tasks.find((one: any) => one.uid === uid)?.grs?.taskGroupId,
   }
 }
 
@@ -196,7 +196,7 @@ describe('controls -- one task group or no task group chosen, the Task paste goe
     const made = newTasks(stage, () => stage.bench.send(PASTE))
     expect(made.map((one) => one.name)).toEqual(['T1'])
     expect(made[0].uid, 'NO_SAME_UID').not.toBe(1)
-    expect(made[0].parentTaskUid, 'task-group-1 derives from no Task, so the inferred parent is the root').toBeNull()
+    expect(made[0].parentTaskUid, 'task-group-1 derives from no Task, so the inferred parent is the root').toBeUndefined()
     expect(stage.taskGroupOfTask(made[0].uid), 'SAME_TASK_GROUP').toBe('task-group-1')
   })
 })

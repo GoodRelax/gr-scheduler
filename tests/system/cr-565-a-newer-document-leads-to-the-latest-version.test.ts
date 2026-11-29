@@ -53,9 +53,9 @@ const HANDED_TITLE = 'Handed over by a drop'
 
 const newerDocument = (): string => {
   const root = structuredClone(TEMPLATE)
-  const known = String(root['schemaVersion'])
-  root['schemaVersion'] = `9${known.slice(1)}`
-  ;((root['schedule'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = HANDED_TITLE
+  const known = String(root['schemaVersionUtc'])
+  root['schemaVersionUtc'] = `9${known.slice(1)}`
+  ;((root['scheduleData'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = HANDED_TITLE
   return JSON.stringify(root)
 }
 

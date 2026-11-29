@@ -29,7 +29,7 @@ const EMPTY_DOCUMENT = readRepoFile(join(process.cwd(), 'src', 'framework', 'sin
 function emptySettings(): Parameters<typeof regionsFromScreen>[1] {
   const decoded = documentFromJson(EMPTY_DOCUMENT)
   if (!decoded.ok) throw new Error(`the empty document does not decode: ${JSON.stringify(decoded.faults)}`)
-  return decoded.document.documentSettings
+  return decoded.document.documentSettings ?? {}
 }
 
 const SCREEN: ScreenEnvironment = { ...LOW_SCREEN, appHeaderHeight: HEADER_PX, scrollbarThickness: 8, propertyPanelWidth: 0 }

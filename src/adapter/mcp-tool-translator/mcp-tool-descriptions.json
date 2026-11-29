@@ -1,14 +1,14 @@
 {
  "$comment": "GENERATED -- do not edit by hand. Generated from docs/spec/_source/agent-api-members.json, table T-107 (the members of the Agent API), and the commands the AM-7 input carries from docs/spec/_source/document-commands.json (table T-108), by tools/generate_mcp_tool_descriptions.py. Rebuild: npm run gen -- npm run gen:check fails on drift. One entry per row in the table's order: the confirmed name, its description lines joined by newlines, and its input shape (AG-12 (4) (5), design-mcp-relay.md 3.1). instructions is the text the relay answers MCP initialize with, the mcpInstructions lines joined by newlines (AG-12 (8)). relayRefusals holds the what of each refusal the relay gives itself, one line per sentence joined by spaces; the relay fills each name in braces (CR-799).",
- "instructions": "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.\nStart with agentApiVersion. If a tool answers with the reason pageNotConnected, ask the person to open the address it gives (all of it, the part after # included), open a document there, and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. That address changes each time the relay starts.\nBefore you write, read the notes (readSchema with which 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.\nThe whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with full true; they are large, so read them only when the parts are not enough.\nRead in small pieces: readSearchRows returns one page of the Search Panel as the person sees it (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnostics Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.\nreadDelayDiagnostics only computes: it changes nothing on the screen. To run the Delay Diagnostics on the screen as the person does, call runDelayDiagnostics; to apply its fix proposals as the screen's Fix does, call issueDelayFixes. Say which you did: reading the values is not running them on the screen.\nA refusal is a value, not an error: it names the reason and carries the current stamp, never the document. Read again what you need, then retry.\nWhile the person is dragging, typing in place or answering a question, writes are refused; try again shortly.\nTo save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing overwrite true, unless they told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks it in their own file window.\nThe descriptions here use no row ids of the GRS specification; the specification itself is at https://goodrelax.github.io/gr-scheduler/spec-html/",
+ "instructions": "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.\nStart with agentApiVersionUtc. If a tool answers with the reason pageNotConnected, ask the person to open the address it gives (all of it, the part after # included), open a document there, and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. That address changes each time the relay starts.\nBefore you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.\nThe whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnWholeSchema true; they are large, so read them only when the parts are not enough.\nRead in small pieces: readSearchRows returns one page of the Search Window as the person sees it (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.\nreadDelayDiagnosis only computes: it changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply its fix proposals as the screen's Fix does, call applyFixProposals. Say which you did: reading the values is not running them on the screen.\nA refusal is a value, not an error: it names the reason and carries the current stamp, never the document. Read again what you need, then retry.\nWhile the person is dragging, typing in place or answering a question, writes are refused; try again shortly.\nTo save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing overwrite true, unless they told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks it in their own file window.\nThe descriptions here use no row ids of the GRS specification; the specification itself is at https://goodrelax.github.io/gr-scheduler/spec-html/",
  "relayRefusals": {
   "pageNotConnected": "No GRS page is connected to the relay. If the page was connected a moment ago, it is reconnecting by itself (it tries for about 15 s while the relay keeps running): call readStamp again after that, and ask the person only if it still answers pageNotConnected. Ask the person to open {pageUrl} in a browser: the whole address, the part after # included. Then they open the document in that page (a document open in another tab or window does not count) and press the Agent API button in the page header.",
   "relayTimedOut": "{member} did not answer within {seconds} s. Ask the person whether a question or a window is open on the GRS page."
  },
- "schemaNotes": "GRS JSON notes: the points that are easy to get wrong. The schema descriptions say the same at more length; when they differ, the schema wins.\nTimes. Every date-time is a wall clock in project.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, with no Z and no offset; GRS never converts one.\nA date alone (YYYY-MM-DD) is not a date-time: always write the time of day too, for example the start of the working day for a start and its end for a finish.\nproject.statusDate is an instant like the other date-times: when the document shows time of day the status line and the progress line stand at its time of day, otherwise at its day.\nLengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when it is null.\nDependencies. A dependency sits in the dependencies list of the later task and names the earlier task by predecessorUid.\nlinkType is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.\nlinkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.\nProgress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished.\nNew uids. Tasks, resources, assignments and calendars share one counter: a new uid is project.uidHighWaterMark plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name it.\nMilestones. Task.milestone is the fact; TaskVisual.shapeKind only draws it and must agree with it.\nComment boxes. CommentBox.fontSizePx is the text size of one comment box, 8 to 24 px; null draws 10 px. Change it with setCommentBoxFontSizePx.\nWriting. Send applyCommands with the stamp you last read as expectedStamp; the whole batch is applied or refused as one, and a refusal is a value that names the reason.",
+ "schemaNotes": "GRS JSON notes: the points that are easy to get wrong. The schema descriptions say the same at more length; when they differ, the schema wins.\nTimes. Every date-time is a wall clock in scheduleData.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, with no Z and no offset; GRS never converts one.\nA date alone (YYYY-MM-DD) is not a date-time: always write the time of day too, for example the start of the working day for a start and its end for a finish.\nproject.statusDate is an instant like the other date-times: when the document shows time of day the status line and the progress line stand at its time of day, otherwise at its day.\nLengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when it is absent.\nDependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.\nPredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.\nlinkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.\nProgress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished.\nNew uids. Tasks, resources, assignments and calendars share one counter: a new uid is scheduleData.highestIssuedUid plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name it.\nMilestones. Task.milestone is the fact; the task style draws it: a milestone has milestoneShape, any other task has taskShape.\nAbsent values. A value that is not there is a property left out, never null; to remove an optional property, name it in the clear list of an edit command.\nComment boxes. The text size of one comment box is its style.font.sizePx, 8 to 24 px. Change it with editCommentBox and set /style/font/sizePx.\nWriting. Send applyCommands with the stamp you last read as expectedStamp; the whole batch is applied or refused as one, and a refusal is a value that names the reason.",
  "tools": [
   {
-   "name": "agentApiVersion",
+   "name": "agentApiVersionUtc",
    "description": "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ.\nRead it first.",
    "inputSchema": {
     "type": "object",
@@ -16,7 +16,7 @@
    }
   },
   {
-   "name": "schemaVersion",
+   "name": "schemaVersionUtc",
    "description": "The version of the GRS JSON format this GRS reads and writes.\nThe open document carries its own value, which readDocument returns.",
    "inputSchema": {
     "type": "object",
@@ -25,11 +25,11 @@
   },
   {
    "name": "readSchema",
-   "description": "Returns a JSON Schema the relay carries, in parts.\nWith neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the document schema version (schemaVersion).\nWith defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.\nWith which 'notes' it returns the short notes to read before writing.\nIt works even before a page is connected; the schemas are those of the page the relay serves.",
+   "description": "Returns a JSON Schema the relay carries, in parts.\nWith neither defs nor returnWholeSchema it returns a table of contents: the top-level keys and every definition name with one line about it, and the document schema version (schemaVersionUtc).\nWith defs it returns only those definitions, with the names of the other definitions they refer to; with returnWholeSchema true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.\nWith part 'notes' it returns the short notes to read before writing.\nIt works even before a page is connected; the schemas are those of the page the relay serves.",
    "inputSchema": {
     "type": "object",
     "properties": {
-     "which": {
+     "part": {
       "type": "string",
       "enum": [
        "document",
@@ -45,7 +45,7 @@
       },
       "description": "Names of definitions to return, as named in the schema's $defs (for example Task, Dependency); only those are returned"
      },
-     "full": {
+     "returnWholeSchema": {
       "type": "boolean",
       "description": "true returns the whole schema text, the same as the resource; it wins over defs"
      }
@@ -54,11 +54,11 @@
   },
   {
    "name": "readDocument",
-   "description": "A frozen copy of the document with its three root groups.\nBy default the MSPDI pass-through fields (carry, carryElements) are left out; pass includeCarry true to keep them.\nA non-empty taskUids keeps only those tasks in the six task-owned groups: tasks, assignments, taskVisuals, taskGroupMembers, taskOrigins and baselineTasks.\nTo get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with it.",
+   "description": "A frozen copy of the document with its three root groups.\nBy default the MSPDI pass-through fields (grs.passthrough) are left out; pass includePassthrough true to keep them.\nA non-empty taskUids keeps only those tasks in the six task-owned groups: tasks, assignments, taskVisuals, taskGroupMembers, taskOrigins and baselineTasks.\nTo get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with it.",
    "inputSchema": {
     "type": "object",
     "properties": {
-     "includeCarry": {
+     "includePassthrough": {
       "type": "boolean",
       "description": "Whether to keep the MSPDI pass-through fields carry and carryElements; false when omitted"
      },
@@ -97,7 +97,7 @@
   },
   {
    "name": "readSearchRows",
-   "description": "Takes one word and returns the rows of the Search Panel: the task table, one page at a time, and the comment-box table.\nThe panel's own search field is neither read nor changed. An empty word narrows nothing, so the task rows are the whole outline.\nWith filters 'asShown' (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change them as the person would, send setTableView through applyCommands; the person's table changes too.\nUp to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (id, on-screen names, value kind), the total task row count (taskTotal) and the next offset. taskTotal counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.\nPlan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is its start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).\nThe status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnostics.",
+   "description": "Takes one word and returns the rows of the Search Window: the task table, one page at a time, and the comment-box table.\nThe panel's own search field is neither read nor changed. An empty word narrows nothing, so the task rows are the whole outline.\nWith followScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change them as the person would, send editTableWindow through applyCommands; the person's table changes too.\nUp to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (key, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.\nPlan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is its start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).\nThe status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -105,13 +105,9 @@
       "type": "string",
       "description": "The word to look for: a task row is kept when its task name or an assignee name holds the word, a comment box row when its text does; upper and lower case and full and half width are not told apart. An empty word narrows nothing, so the answer is the whole outline"
      },
-     "filters": {
-      "type": "string",
-      "enum": [
-       "asShown",
-       "none"
-      ],
-      "description": "'asShown' (the default) applies the column filters and sort the person has set on the Search Panel task table; 'none' applies neither"
+     "followScreenFiltersAndSort": {
+      "type": "boolean",
+      "description": "true (the default) follows the column filters and sort the person has set on that table; false follows neither"
      },
      "offset": {
       "type": "number",
@@ -126,31 +122,27 @@
   },
   {
    "name": "readTableRows",
-   "description": "Returns the rows of the Delay Diagnostics Report table or the Resource List table, one page at a time, with every cell as the person sees it.\nWith filters 'asShown' (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed.\nThe Delay Diagnostics Report table is built from a fresh diagnosis, as readDelayDiagnostics does; nothing on the screen or in the document changes.\nUp to limit rows (at most 100) are returned from offset; the answer lists the columns, the total row count and the next offset.\nTo change a table's column filters or sort as the person would, send setTableView through applyCommands. The Search Panel is read with readSearchRows.\nThe fix proposals and fix log tables list the same rows readDelayDiagnostics returns in fixProposals and fixLog, as the report window shows them, a page at a time.",
+   "description": "Returns the rows of the Delay Diagnosis Report table or the Resource List table, one page at a time, with every cell as the person sees it.\nWith followScreenFiltersAndSort true (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed.\nThe Delay Diagnosis Report table is built from a fresh diagnosis, as readDelayDiagnosis does; nothing on the screen or in the document changes.\nUp to limit rows (at most 100) are returned from offset; the answer lists the columns, the total row count and the next offset.\nTo change a table's column filters or sort as the person would, send editTableWindow through applyCommands. The Search Window is read with readSearchRows.\nThe fix proposals and fix log tables list the same rows readDelayDiagnosis returns in fixProposals and fixLog, as the report window shows them, a page at a time.",
    "inputSchema": {
     "type": "object",
     "properties": {
      "table": {
       "type": "string",
       "enum": [
-       "delayDiagnosticsReport",
+       "delayDiagnosisReport",
        "resourceList",
-       "delayFixProposals",
-       "delayFixLog"
+       "fixProposals",
+       "fixLog"
       ],
-      "description": "The table to read: the Delay Diagnostics Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so filters changes nothing for them"
+      "description": "The table to read: the Delay Diagnosis Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so followScreenFiltersAndSort changes nothing for them"
      },
      "word": {
       "type": "string",
-      "description": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (Unreliable and the like), set that column's filter with setTableView through applyCommands, then read with filters 'asShown'"
+      "description": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (Unreliable and the like), set that column's filter with editTableWindow through applyCommands, then read with followScreenFiltersAndSort true"
      },
-     "filters": {
-      "type": "string",
-      "enum": [
-       "asShown",
-       "none"
-      ],
-      "description": "'asShown' (the default) applies the column filters and sort the person has set on that table; 'none' applies neither"
+     "followScreenFiltersAndSort": {
+      "type": "boolean",
+      "description": "true (the default) follows the column filters and sort the person has set on that table; false follows neither"
      },
      "offset": {
       "type": "number",
@@ -164,7 +156,7 @@
    }
   },
   {
-   "name": "readShownTasks",
+   "name": "readDrawnTasks",
    "description": "The uids of the tasks the schedule draws now, or null when no table filters the schedule, and the names of the tables that do.\nReads only; changes neither the screen nor the document.",
    "inputSchema": {
     "type": "object",
@@ -172,7 +164,7 @@
    }
   },
   {
-   "name": "readDelayDiagnostics",
+   "name": "readDelayDiagnosis",
    "description": "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log.\nChanges neither the screen nor the document.\nThis is the only exact delay analysis.\nAll amounts are working minutes. inheritedDelayMinutes is how far predecessors push the task's start; selfDelayMinutes is how far its projected finish runs past its start plus its planned length (0 for a parent task); pushOutMinutes is the part of the delay of end tasks (milestones and tasks with no successor) this task causes, summed over the terminalsReached end tasks it reaches.\nterminalPushOuts holds, for each end task, terminalDelayMinutes (its projected finish past its planned finish) and givenTo (the tasks that caused it, with their minutes).\nTo turn minutes into days, divide by the document's project.minutesPerDay (when it is null, the value its description in the document schema gives); the screen shows a push-out rounded up to whole days.\nwalls lists where the diagnosis stopped, one wall per cause task: row is its kind, told by the number it ends in (1 a task whose own values contradict each other, 2 a task whose parent cannot be inferred, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first.\nA milestone that heads its own task group (no task of that task group starts on an earlier day) is the schedule's origin: it needs no predecessor and is no wall.\nTwo walls of the same kind differ by causeUid; their stoppedUids can be the same list, as for tasks whose dependencies form a loop.",
    "inputSchema": {
     "type": "object",
@@ -209,108 +201,64 @@
         "items": {
          "type": "object",
          "properties": {
-          "kind": {
+          "type": {
            "type": "string",
            "enum": [
-            "setProjectTitle",
-            "setProjectProfile",
-            "setStatusDate",
-            "clearStatusDate",
-            "setThemeHue",
-            "setParentTaskProgressToleranceDays",
+            "editProject",
             "setScheduleDataTimeZone",
-            "shiftScheduleTimes",
-            "shiftScheduleToStartDate",
+            "shiftScheduleByMinutes",
+            "shiftScheduleToStartDay",
             "createTask",
             "deleteTask",
             "pasteTasks",
-            "setTaskName",
-            "setTaskNotes",
-            "setTaskPlanDates",
-            "setTaskDeadline",
-            "setTaskPlanActualState",
+            "editTask",
+            "setTaskProgressStatus",
             "beginTaskActual",
-            "cycleTaskPlanActualState",
-            "setTaskFadeInDays",
-            "setTaskFadeOutDays",
-            "setTaskParentTask",
+            "cycleTaskProgressStatus",
             "moveTaskToTaskGroup",
-            "setTaskVisualShapeKind",
-            "setTaskVisualMilestoneGlyph",
-            "setTaskVisualColors",
-            "resetTaskVisualColors",
-            "setTaskVisualStrokeWidthPx",
+            "editTaskStyle",
             "createTaskGroup",
             "deleteTaskGroup",
             "pasteTaskGroupSubtree",
-            "setTaskGroupName",
-            "setTaskGroupColor",
-            "resetTaskGroupColor",
-            "setTaskGroupMinHeightPx",
+            "editTaskGroup",
             "reorderTaskGroupSiblings",
+            "setTaskGroupShowMode",
+            "expandOneLevel",
+            "expandBelow",
+            "collapseBelow",
+            "retractIntoParent",
+            "setTaskGroupShowModesToAutomaticExceptHidden",
+            "moveTaskGroup",
             "createDependency",
             "deleteDependency",
             "deleteDependencyAt",
             "setDependencyLag",
-            "setCalendar",
+            "replaceCalendarRules",
             "createResource",
-            "setResourceName",
+            "editResource",
             "deleteResources",
             "deleteUnreferencedResources",
             "createAssignment",
             "deleteAssignment",
             "createCommentBox",
             "deleteCommentBox",
-            "setCommentBoxText",
-            "setCommentBoxLeaderShapeKind",
-            "setCommentBoxAnchor",
-            "setCommentBoxBodyOffsetPx",
-            "setCommentBoxStrokeColor",
-            "setCommentBoxStrokeWidthPx",
-            "setCommentBoxFillColor",
-            "setCommentBoxFillTransparencyPercent",
-            "setCommentBoxTextColor",
-            "setCommentBoxFontSizePx",
+            "editCommentBox",
             "bringCommentBoxToFront",
             "createHighlightBox",
             "deleteHighlightBox",
-            "setHighlightBoxRange",
-            "setHighlightBoxStrokeColor",
-            "setHighlightBoxStrokeWidthPx",
-            "setHighlightBoxFillColor",
-            "setHighlightBoxFillTransparencyPercent",
+            "editHighlightBox",
             "bringHighlightBoxToFront",
-            "setStackDirection",
-            "setVisibilitySetting",
-            "setFontSizeStep",
-            "setThemeMonochrome",
-            "setZoom",
-            "setScrollPosition",
-            "setTaskGroupPanelWidthPx",
+            "editDocumentSettings",
+            "editTableWindow",
             "pinTaskGroup",
             "unpinTaskGroup",
-            "fitScheduleToScreen",
-            "fitScheduleToScreenOnPage",
-            "resetTaskGroupTreeStates",
-            "moveTaskGroup",
-            "setDisplayScale",
-            "setFitSpan",
-            "clearFitSpan",
-            "setFitSpanFixed",
-            "setTaskGroupPanelWidthFixed",
-            "setTableView",
-            "setViewTimeZone",
-            "setDisplayTimeZones",
-            "setTimeOfDayVisible",
-            "setTaskGroupTreeState",
-            "setTaskGroupEditPermission",
-            "setLevelZeroTreeState"
+            "zoomToFit"
            ],
-           "description": "The command. The keys and types of each command are in the resource grs-commands.schema.json. What each command does:\nsetProjectTitle: Renames the document by setting `title`.\nsetProjectProfile: Edits the document's basic information. `fields` holds only the fields to change; fields left out keep their current value.\nsetStatusDate: Sets or moves the status date to `statusDate`.\nclearStatusDate: Clears the status date.\nsetThemeHue: Changes the theme color by setting `themeHue`.\nsetParentTaskProgressToleranceDays: Changes the number of days a parent task's progress may be off before it is flagged as doubtful, by setting `parentTaskProgressToleranceDays`.\nsetScheduleDataTimeZone: Switches the time zone of the schedule data to `scheduleDataTimeZone` without converting: the stored numbers stay the same and only the zone they are read in changes. Send it in one write together with the command that returns the shown time zone to the standard.\nshiftScheduleTimes: Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). It is one write; the columns it rewrites and the ones it leaves untouched are fixed by the specification. When it arrives from the Agent API, it is applied without asking the person for confirmation.\nshiftScheduleToStartDate: Moves the whole schedule to start on `newStartDate`, shifting by working days. It is one write; which columns move, what stays, and how the move is made are fixed by the specification. When it arrives from the Agent API, it is applied as sent without asking, the same as `shiftScheduleTimes`.\ncreateTask: Creates a task with the given `shapeKind`, `start` and `finish`, placed on the task group `taskGroupId`. `shapeKind` is one of `rectangle`, `chevron`, `arrow`, `endpointSpan` and `milestone`; `milestone` makes the task a milestone. The new task's uid is `project.uidHighWaterMark` plus 1, and the high-water mark moves to it, so a later command of the same batch that creates something with a uid takes the next number. Example: when `uidHighWaterMark` is 41, the batch [`createTask`, `createTask`, `setTaskName` with `taskUid` 42, `setTaskName` with `taskUid` 43] names both new tasks. A `taskGroupId` that names no task group makes a new top-level task group with that id.\ndeleteTask: Deletes the task `taskUid`.\npasteTasks: Duplicates the tasks listed in `sourceUids`. Descendant tasks that are not among the carried tasks are not copied. `landing` is sent only for a Ctrl-drag copy; it carries where the copy is placed.\nsetTaskName: Sets the name of the task `taskUid` to `name`.\nsetTaskNotes: Sets the notes of the task `taskUid` to `notes`.\nsetTaskPlanDates: Sets the planned `start` and `finish` of the task `taskUid`.\nsetTaskDeadline: Sets the `deadline` of the task `taskUid`.\nsetTaskPlanActualState: Sets the five plan-and-actual columns of the task `taskUid` as described by `place`.\nbeginTaskActual: Starts recording the actual of the task `taskUid` after a plan-and-actual grab handle was dragged. `grabbed` names the handle that was grabbed, `released` is where it was let go, and `snapMinutes` is the snap step in minutes that sets the length of the dummy actual.\ncycleTaskPlanActualState: Advances the plan-and-actual state of the task `taskUid` by one step along the state cycle. When going back from interrupted to not started, the actual that was removed is remembered by the screen state and passed in as `remembered`. `snapMinutes` is the snap step in minutes; when left out, the day step is used.\nsetTaskFadeInDays: Sets the fade-in days of the task `taskUid` to `fadeInDays`.\nsetTaskFadeOutDays: Sets the fade-out days of the task `taskUid` to `fadeOutDays`.\nsetTaskParentTask: Moves the task `taskUid` under the parent task `parentTaskUid`.\nmoveTaskToTaskGroup: Moves the task `taskUid` to another task group `taskGroupId`.\nsetTaskVisualShapeKind: Changes the shape of the task `taskUid` to `shapeKind`.\nsetTaskVisualMilestoneGlyph: Changes the milestone shape of the task `taskUid` to `milestoneGlyph`.\nsetTaskVisualColors: Sets the `fillColor` and `strokeColor` of the task `taskUid`.\nresetTaskVisualColors: Returns the colors of the task `taskUid` to following the theme.\nsetTaskVisualStrokeWidthPx: Sets the line width of the task `taskUid` to `strokeWidthPx`.\ncreateTaskGroup: Creates a task group with the given `id`, `parentId`, `name`, `derivedFromTaskUid` and `order`.\ndeleteTaskGroup: Deletes the task group `taskGroupId`. Warning: the current edit does not read `newTaskGroupId`; it has no effect.\npasteTaskGroupSubtree: Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentId`. `newTaskGroupIds` maps each source `id` to the `id` of its copy.\nsetTaskGroupName: Sets the name of the task group `taskGroupId` to `name`.\nsetTaskGroupColor: Sets the `color` of the task group `taskGroupId`.\nresetTaskGroupColor: Returns the color of the task group `taskGroupId` to following the theme.\nsetTaskGroupMinHeightPx: Sets the minimum height of the task group `taskGroupId` to `minHeightPx`.\nreorderTaskGroupSiblings: Reorders the sibling task groups under `parentId` (null means the top level) into the order given by `orderedIds`. That order becomes their `order`.\ncreateDependency: Draws a dependency line from the task `predecessorUid` to the task `successorUid`. `predecessorEdge` and `successorEdge` name the ends (start or finish); the pair of ends decides the link type. If either task is a milestone, the line is always finish-to-start, whatever `predecessorEdge` and `successorEdge` say.\ndeleteDependency: Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line in that direction is deleted; to delete only one, use `deleteDependencyAt`.\ndeleteDependencyAt: Deletes one dependency line among those in the same direction, named by `successorUid`, `predecessorUid` and its position `order` (0 is the first) in the successor's list of dependencies. Refused if no such line exists. Lines in the same direction have no name of their own, so the position in the list is the only way to name one.\nsetDependencyLag: Changes the lag of the dependency from `predecessorUid` to `successorUid`; the lag is given either as a working-day lag or as a typed lag.\nsetCalendar: Edits the calendar: the working weekdays, one set of working times for a working day, the exception days, and the day the week starts on. `workingDayTypes` lists the working weekdays (1 is Sunday; weekdays not listed are days off). `weekStartDay` is the day the week starts on. `exceptions` is the complete list of exception days after the edit. `workingTimes` is one set of working times for a working day. If the document still has the default calendar, create a calendar first and then edit it. The times of `fromDate` and `toDate` of an exception day are aligned by the side that writes the command into the document. `workingTimes` holds 1 to 5 spans: an empty list is refused. To go back to the default working times, pass the two default spans 08:00:00-12:00:00 and 13:00:00-17:00:00.\ncreateResource: Adds a resource named `name`.\nsetResourceName: Renames the resource `resourceUid` to `name`.\ndeleteResources: Deletes the resources listed in `resourceUids`.\ndeleteUnreferencedResources: Deletes all resources that no assignment refers to.\ncreateAssignment: Assigns the resource `resourceUid` to the task `taskUid`.\ndeleteAssignment: Removes the assignment of the resource `resourceUid` from the task `taskUid`.\ncreateCommentBox: Places a comment box with the given `commentBoxId`, attached as `anchor` says. In `anchor`, leave out a key to write it as null. The snapped target (a `taskUid` with `taskFigure`, or a `highlightBoxId`) and `snapPoint` are given together, and only when the box snaps.\ndeleteCommentBox: Deletes the comment box `commentBoxId`.\nsetCommentBoxText: Sets the text of the comment box `commentBoxId` to `text`.\nsetCommentBoxLeaderShapeKind: Sets the leader line shape of the comment box `commentBoxId` to `leaderShapeKind`.\nsetCommentBoxAnchor: Changes where the comment box `commentBoxId` is attached to `anchor`. In `anchor`, leave out a key to write it as null. The snapped target (a `taskUid` with `taskFigure`, or a `highlightBoxId`) and `snapPoint` are given together, and only when the box snaps.\nsetCommentBoxBodyOffsetPx: Changes the offset of the body of the comment box `commentBoxId` from its anchor: `dx` is the horizontal offset in px and `dy` the vertical offset in px.\nsetCommentBoxStrokeColor: Sets the color of the frame and leader line of the comment box `commentBoxId` to `strokeColor`.\nsetCommentBoxStrokeWidthPx: Sets the width of the frame and leader line of the comment box `commentBoxId` to `strokeWidthPx`.\nsetCommentBoxFillColor: Sets the fill color of the body box of the comment box `commentBoxId` to `fillColor`.\nsetCommentBoxFillTransparencyPercent: Sets the fill transparency of the body box of the comment box `commentBoxId` to `fillTransparencyPercent`.\nsetCommentBoxTextColor: Sets the text color of the body of the comment box `commentBoxId` to `textColor`.\nsetCommentBoxFontSizePx: Sets the font size (px) of the body of the comment box `commentBoxId` to `fontSizePx`; null draws the default size.\nbringCommentBoxToFront: Moves the comment box `commentBoxId` to the end of the list of comment boxes, which is the front-most position.\ncreateHighlightBox: Places a highlight box with the given `highlightBoxId` enclosing `range`.\ndeleteHighlightBox: Deletes the highlight box `highlightBoxId`.\nsetHighlightBoxRange: Changes the area enclosed by the highlight box `highlightBoxId` to `range`.\nsetHighlightBoxStrokeColor: Sets the frame color of the highlight box `highlightBoxId` to `strokeColor`.\nsetHighlightBoxStrokeWidthPx: Sets the frame line width of the highlight box `highlightBoxId` to `strokeWidthPx`.\nsetHighlightBoxFillColor: Sets the fill color of the highlight box `highlightBoxId` to `fillColor`.\nsetHighlightBoxFillTransparencyPercent: Sets the fill transparency of the highlight box `highlightBoxId` to `fillTransparencyPercent`.\nbringHighlightBoxToFront: Moves the highlight box `highlightBoxId` to the end of the list of highlight boxes, which is the front-most position.\nsetStackDirection: Sets the stacking direction to `stackDirection`.\nsetVisibilitySetting: Shows or hides one element of the screen. `setting` names the element and `isVisible` is the value to write.\nsetFontSizeStep: Changes the font size step to `fontSizeStep`.\nsetThemeMonochrome: Sets whether the theme is monochrome to `isThemeMonochrome`.\nsetZoom: Changes the display zoom to `zoomX` and `zoomY`.\nsetScrollPosition: Changes the scroll position to `scrollDate`, `scrollTaskGroupId`, `scrollDateFraction` and `scrollTaskGroupFraction`.\nsetTaskGroupPanelWidthPx: Changes the width of the task group panel to `taskGroupPanelWidthPx`.\npinTaskGroup: Pins the task group `taskGroupId` by adding it to the pinned task groups.\nunpinTaskGroup: Unpins the task group `taskGroupId` by removing it from the pinned task groups.\nfitScheduleToScreen: Sets the zoom and scroll position at which the whole schedule fits the screen: `zoomX`, `zoomY`, `scrollDate`, `scrollTaskGroupId`, `scrollDateFraction` and `scrollTaskGroupFraction`.\nfitScheduleToScreenOnPage: Fits the whole schedule to the screen of the page, as the Fit button does: the page computes the zoom and the scroll position from its own screen size, so you need not know it. The page computes them from the screen as drawn before this batch, so send it in a batch of its own after the edits that change the rows. It does not unfold the task groups as the Fit button also does; to unfold them, send resetTaskGroupTreeStates in an earlier batch. It is refused while the page has not drawn its screen yet.\nresetTaskGroupTreeStates: Returns the tree state of every task group to `auto`, except task groups that are hidden.\nmoveTaskGroup: Changes the parent and the order of the task group `taskGroupId` to `parentId` and `order`.\nsetDisplayScale: Changes the display scale step to `displayScale`.\nsetFitSpan: Sets or moves the fit span (the period shown when fitting the whole schedule), giving `fitSpanStart` and `fitSpanFinish` together.\nclearFitSpan: Clears the fit span; if it was fixed, the fixing is also removed.\nsetFitSpanFixed: Fixes or unfixes the fit span according to `isFitSpanFixed`. If the fit span is empty, the period currently shown is copied into it: `shownStart` and `shownFinish` give that period (null when none).\nsetTaskGroupPanelWidthFixed: Fixes or unfixes the width of the task group panel according to `isTaskGroupPanelWidthFixed`.\nsetTableView: Replaces how one table looks: the displayed column values, whether the schedule filter is on, the column filters and the sort order. `table` names the table (`searchPanel`, `delayDiagnosticsReport` or `resourceList`) and `view` is the whole new view for it.\nsetViewTimeZone: Changes the time zone in which the schedule is shown to `viewTimeZone`; the shown times are converted accordingly. Null means the standard time row.\nsetDisplayTimeZones: Sets the time zones to display to `displayTimeZones` (0 to 4 of them).\nsetTimeOfDayVisible: Sets whether the time of day is shown to `isTimeOfDayVisible`.\nsetTaskGroupTreeState: Sets the tree state of the task group `taskGroupId` to `treeState`.\nsetTaskGroupEditPermission: Adds or removes the edit group of the task group `taskGroupId` by setting `editPermission`. Not implemented yet: refused if sent. For the person only.\nsetLevelZeroTreeState: Sets the tree state of level 0 to `levelZeroTreeState`."
+           "description": "The command. The keys and types of each command are in the resource grs-commands.schema.json. What each command does:\neditProject: Edits the basic information of the document: its title, name, subject, category, company, manager, author, revision, start date and status date. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are. Without `statusDate`, no status date line is drawn.\nsetScheduleDataTimeZone: Switches the time zone of the schedule data to `scheduleDataTimeZone` without converting: the stored numbers stay the same and only the zone they are read in changes. Send it in one write together with `editDocumentSettings` that sets `/viewTimeZone` back to the standard.\nshiftScheduleByMinutes: Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). It is one write; the properties it rewrites and the ones it leaves untouched are fixed by the specification. When it arrives from the Agent API, it is applied without asking the person for confirmation.\nshiftScheduleToStartDay: Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. It is one write; which properties move, what stays, and how the move is made are fixed by the specification. When it arrives from the Agent API, it is applied as sent without asking, the same as `shiftScheduleByMinutes`.\ncreateTask: Creates an unnamed task with the given `start` and `finish`, placed on the task group `taskGroupId`. Give exactly one of `taskShape` (`rectangle`, `chevron`, `arrow` or `dumbbell`) and `milestoneShape`; `milestoneShape` makes the task a milestone. The new task's uid is `scheduleData.highestIssuedUid` plus 1, and that value moves to it, so a later command of the same batch that creates something with a uid takes the next number. Example: when `highestIssuedUid` is 41, the batch [`createTask`, `createTask`, `editTask` with `taskUid` 42, `editTask` with `taskUid` 43] can name both new tasks. A `taskGroupId` that names no task group makes a new unnamed top-level task group with that id.\ndeleteTask: Deletes the task `taskUid`.\npasteTasks: Duplicates the tasks listed in `sourceTaskUids`. Descendant tasks that are not listed are not copied. `placement` is sent only for a Ctrl-drag copy; it carries where the copy is placed.\neditTask: Edits the task `taskUid`: its name, notes, planned start and finish, deadline, start and finish slopes, parent task and hyperlink. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are. Nothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates.\nsetTaskProgressStatus: Puts the task `taskUid` into one progress status and writes the actual dates that status needs. `actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.\nbeginTaskActual: Starts recording the actual of the task `taskUid` after its dummy actual was dragged. `grabbedPoint` names the point that was grabbed, `releasedPlace` is where it was let go, and `snapMinutes` is the snap step in minutes that sets the length of the dummy actual.\ncycleTaskProgressStatus: Advances the progress status of the task `taskUid` by one step along the cycle. When going back from suspended to not started, the actual that was removed is remembered by the screen state and passed in as `removedActual`. `snapMinutes` is the snap step in minutes; when left out, the day step is used.\nmoveTaskToTaskGroup: Moves the task `taskUid` to another task group `taskGroupId`.\neditTaskStyle: Edits how the task `taskUid` is drawn: its shape, fill and stroke. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are. Only a task that is not a milestone takes `taskShape`, and only a milestone takes `milestoneShape`.\ncreateTaskGroup: Creates a task group with the given `id` and `siblingIndex` and, when given, `parentTaskGroupId` (absent: top level), `name` (absent: unnamed), `representativeTaskUid` and `showMode` (absent: `automatic`).\ndeleteTaskGroup: Deletes the task group `taskGroupId`. When it deletes the last task group, a new top-level task group named `Untitled` is made, because the document always holds one.\npasteTaskGroupSubtree: Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentTaskGroupId` (absent: top level). `newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of its copy. `showMode` is the value of the copied root (absent: `automatic`); the copies below keep the values of their sources.\neditTaskGroup: Edits the task group `taskGroupId`: its name, color, minimum height, the group allowed to edit it, and its hyperlink. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are. The name does not follow the name of the task it represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears it is refused.\nreorderTaskGroupSiblings: Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. That order becomes their `siblingIndex`, counted from 0.\nsetTaskGroupShowMode: Sets the show mode of the task group `taskGroupId` to `showMode`; it does not change the task groups below it.\nexpandOneLevel: Does what pressing Expand One Level does: the child task groups of `pressedTarget` are shown, and a hidden task group on the way down to a pressed task group becomes `automatic`. `pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.\nexpandBelow: Does what pressing Expand Below does: every task group below `pressedTarget` is shown, and a hidden task group on the way down to a pressed task group becomes `automatic`. `pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.\ncollapseBelow: Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps its show mode. `pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.\nretractIntoParent: Does what pressing Retract Into Parent does: the pressed task group and every task group below it become `hidden`. `pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group. The root has no parent, so `{\"type\": \"root\"}` is refused.\nsetTaskGroupShowModesToAutomaticExceptHidden: Sets the show mode of every task group to `automatic`, except task groups whose show mode is `hidden`. It is a part of `zoomToFit`, which sends it; applyCommands does not take it alone.\nmoveTaskGroup: Changes the parent and the place among its siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays.\ncreateDependency: Draws a dependency line from the task `predecessorUid` to the task `successorUid`. `predecessorSide` and `successorSide` name the ends (start or finish); the pair of ends decides the link type. If either task is a milestone, the line is always finish-to-start, whatever `predecessorSide` and `successorSide` say.\ndeleteDependency: Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line in that direction is deleted; to delete only one, use `deleteDependencyAt`.\ndeleteDependencyAt: Deletes one dependency line among those in the same direction, named by `successorUid`, `predecessorUid` and its position `index` (0 is the first) in the successor's `predecessorLinks`. Refused if no such line exists. Lines in the same direction have no name of their own, so the position in the list is the only way to name one.\nsetDependencyLag: Changes the lag of every dependency line from `predecessorUid` to `successorUid`. `lag` is either a count of working days (`type` `workingDays`) or a length in minutes with the unit it is shown in (`type` `duration`).\nreplaceCalendarRules: Edits the calendar: the working weekdays, one set of working times for a working day, the exception days, and the day the week starts on. `workingDayTypes` lists the working weekdays (1 is Sunday; weekdays not listed are days off). `weekStartDay` is the day the week starts on. `exceptions` is the complete list of exception days after the edit. `workingTimes` is one set of working times for a working day. If the document still has the default calendar, create a calendar first and then edit it. The times of `fromDate` and `toDate` of an exception day are aligned by the side that writes the command into the document. `workingTimes` holds 1 to 5 spans: an empty list is refused. To go back to the default working times, pass the two default spans 08:00:00-12:00:00 and 13:00:00-17:00:00.\ncreateResource: Adds a resource named `name`.\neditResource: Edits the resource `resourceUid`: its name. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\ndeleteResources: Deletes the resources listed in `resourceUids`.\ndeleteUnreferencedResources: Deletes all resources that no assignment refers to.\ncreateAssignment: Assigns the resource `resourceUid` to the task `taskUid`.\ndeleteAssignment: Removes the assignment of the resource `resourceUid` from the task `taskUid`.\ncreateCommentBox: Places a comment box with the given `commentBoxId`, with no text yet, its leader pointing at `leaderTarget`. `leaderTarget.type` chooses a free point, a task or a highlight box, and the other keys it needs follow that choice.\ndeleteCommentBox: Deletes the comment box `commentBoxId`.\neditCommentBox: Edits the comment box `commentBoxId`: its text, leader target, body offset, fill, stroke, font and hyperlink. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nbringCommentBoxToFront: Moves the comment box `commentBoxId` to the end of the list of comment boxes, which is the front-most position.\ncreateHighlightBox: Places a highlight box with the given `highlightBoxId`, enclosing the days from `firstDay` to `lastDay` (both included) and the task groups from `firstTaskGroupId` to `lastTaskGroupId`.\ndeleteHighlightBox: Deletes the highlight box `highlightBoxId`.\neditHighlightBox: Edits the highlight box `highlightBoxId`: its days, task groups, fill and stroke. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nbringHighlightBoxToFront: Moves the highlight box `highlightBoxId` to the end of the list of highlight boxes, which is the front-most position.\neditDocumentSettings: Edits the document settings, which say how the schedule is shown. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are. The pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`.\neditTableWindow: Edits how the table of one window looks; `tableWindow` names the window. `set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are. `checkedTaskUids` belongs to the Search Window and the Delay Diagnosis Report window only, `checkedResourceUids` and `isUnassignedChecked` to the Resource List window only.\npinTaskGroup: Pins the task group `taskGroupId` by adding it to the pinned task groups.\nunpinTaskGroup: Unpins the task group `taskGroupId` by removing it from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed.\nzoomToFit: Fits the whole schedule to the screen of the page, as the Zoom to Fit button does: the page computes the zoom and the scroll position from its own screen size, so you need not know it. The page computes them from the screen as drawn before this batch, so send it in a batch of its own after the edits that change the rows. Like the Zoom to Fit button, it also sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`; a task group that is `hidden` stays hidden. It is refused while the page has not drawn its screen yet."
           }
          },
          "required": [
-          "kind"
+          "type"
          ]
         }
        }
@@ -345,8 +293,8 @@
    }
   },
   {
-   "name": "issueDelayFixes",
-   "description": "Issues fix proposals of the Delay Diagnostics as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.\nIssued rows are recorded in the fix log (fixLog of readDelayDiagnostics) and leave the proposals table.\nUnlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName.\nIssuing does not run the diagnosis again; call runDelayDiagnostics for that.\nA recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
+   "name": "applyFixProposals",
+   "description": "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.\nIssued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.\nUnlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName.\nIssuing does not run the diagnosis again; call runDelayDiagnosis for that.\nA recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -354,19 +302,19 @@
       "type": "object",
       "description": "The stamp you last read; compared with the current stamp"
      },
-     "fixKeys": {
+     "fixProposalKeys": {
       "type": "array",
       "items": {
        "type": "string"
       },
-      "description": "Keys of the fix proposal rows to issue, as readDelayDiagnostics lists them in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks them"
+      "description": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists them in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks them"
      }
     }
    }
   },
   {
    "name": "undoEdit",
-   "description": "Undoes the newest step of the edit history, but only a step you wrote yourself; a step the person wrote is refused with notOwnStep.\nHand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp.\nA focusTask that expanded a task group wrote a step of its own: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation.",
+   "description": "Undoes the newest step of the edit history, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit.\nHand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp.\nA focusTask that expanded a task group wrote a step of its own: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -379,7 +327,7 @@
   },
   {
    "name": "redoEdit",
-   "description": "Redoes the step undone last, but only a step you wrote yourself; a step the person wrote is refused with notOwnStep.\nHand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp.",
+   "description": "Redoes the step undone last, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit.\nHand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -477,7 +425,7 @@
   },
   {
    "name": "exportFixLogTsv",
-   "description": "Returns the fix log of the Delay Diagnostics as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order.\nPass fileName (ending in .tsv) to have the relay save it in the person's save folder instead.",
+   "description": "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order.\nPass fileName (ending in .tsv) to have the relay save it in the person's save folder instead.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -507,7 +455,7 @@
   },
   {
    "name": "showOnlyTasks",
-   "description": "Shows only the listed tasks: rewrites the visibility column of the Search Panel task table and turns on that table's schedule filter, as the person can.\nAn empty list turns the filter off and keeps the visibility values.\nOpens the Search Panel minimized if it is not shown, and the page shows its band so the person sees what happened. The Delay Diagnostics Report and Resource List filters are not touched.",
+   "description": "Shows only the listed tasks: rewrites the visibility column of the Search Window task table and turns on that table's schedule filter, as the person can.\nAn empty list turns the filter off and keeps the visibility values.\nOpens the Search Window minimized if it is not shown, and the page shows its band so the person sees what happened. The Delay Diagnosis Report and Resource List filters are not touched.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -522,8 +470,8 @@
    }
   },
   {
-   "name": "runDelayDiagnostics",
-   "description": "Runs the Delay Diagnostics on the screen, as the person's flame button does: it diagnoses, opens the Delay Diagnostics Report window and shows the diagnosis marks on the progress markers.\nWhen the window is already open it runs the diagnosis again, as its Re-diagnose button does.\nIt changes no document, so the stamp stays and no undo step is added.\nreadDelayDiagnostics reads the values; this tool only shows them on the screen.",
+   "name": "runDelayDiagnosis",
+   "description": "Runs the Delay Diagnosis on the screen, as the person's flame button does: it diagnoses, opens the Delay Diagnosis Report window and shows the diagnosis marks on the progress markers.\nWhen the window is already open it runs the diagnosis again, as its Re-diagnose button does.\nIt changes no document, so the stamp stays and no undo step is added.\nreadDelayDiagnosis reads the values; this tool only shows them on the screen.",
    "inputSchema": {
     "type": "object",
     "properties": {}
@@ -531,19 +479,28 @@
   },
   {
    "name": "closeWindow",
-   "description": "Closes the Delay Diagnostics Report window or the Properties Panel, as its close button does.\nThe report window closes alone and the diagnosis marks stay on the progress markers; the Properties Panel closes as its close button closes it.\nWhen it is already closed nothing happens. It changes no document.",
+   "description": "Closes the Delay Diagnosis Report window, as its close button does.\nThe window closes alone and the diagnosis marks stay on the progress markers.\nWhen it is already closed nothing happens. It changes no document.",
    "inputSchema": {
     "type": "object",
     "properties": {
-     "which": {
+     "tableWindow": {
       "type": "string",
       "enum": [
-       "delayDiagnosticsReport",
-       "propertiesPanel"
+       "searchWindow",
+       "delayDiagnosisReportWindow",
+       "resourceListWindow"
       ],
-      "description": "What to close: the Delay Diagnostics Report window or the Properties Panel"
+      "description": "The window to close: the Delay Diagnosis Report window (delayDiagnosisReportWindow)"
      }
     }
+   }
+  },
+  {
+   "name": "closePropertiesPanel",
+   "description": "Closes the Properties Panel, as its close button does.\nWhen it is already closed nothing happens. It changes no document.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
    }
   },
   {
@@ -552,7 +509,7 @@
    "inputSchema": {
     "type": "object",
     "properties": {
-     "waitMs": {
+     "waitMilliseconds": {
       "type": "number",
       "description": "How long to wait, in milliseconds; when it runs out you get 'nothing yet'. Capped at 40000, below the relay's 45-second deadline"
      }

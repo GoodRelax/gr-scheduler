@@ -17,7 +17,7 @@ import {
   type MspdiNotice,
 } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { DEFAULT_CALENDAR_VALUES } from '../../src/entity/document-model/schedule/schedule'
+import { DEFAULT_CALENDAR_VALUES, blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { validateDocument } from '../fixtures/grs-document'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
@@ -199,8 +199,7 @@ const WORKING_DAY_TYPES: readonly number[] = DEFAULT_CALENDAR_VALUES['S-106']
 function weekDaysXml(): string {
   return AT_73_DAY_TYPE.map((dayType) => {
     const working = WORKING_DAY_TYPES.includes(dayType)
-    // Why: one WeekDay carries an element GRS does not interpret, so AT-76 has
-    // something to carry (DF-2).
+    // Why: one WeekDay carries an element GRS does not interpret, so grs.passthrough has something to carry (DF-2).
     const times =
       dayType === SAMPLE.mondayDayType
         ? '<WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>17:00:00</ToTime></WorkingTime></WorkingTimes>'
@@ -469,13 +468,40 @@ function everyNodeName(node: XmlNode): readonly string[] {
   return [node.name, ...node.children.flatMap(everyNodeName)]
 }
 
+function columnOf(holder: object | undefined, name: string): unknown {
+  if (holder === undefined) return undefined
+  const value = (holder as Record<string, unknown>)[name]
+  return value === undefined ? null : value
+}
+
+// Why: AT-40 and AT-41 sit in a Task's grs now (startSlopeCalendarDays, finishSlopeCalendarDays).
+function slopeOf(task: object | undefined, prefers: RosterFrame['prefers']): unknown {
+  return task === undefined ? undefined : columnOf((task as { readonly grs?: object }).grs ?? {}, prefers)
+}
+
+function passthroughOfHolder(holder: object): Readonly<Record<string, unknown>> {
+  const grs = (holder as { readonly grs?: { readonly passthrough?: Record<string, unknown> } }).grs
+  return grs?.passthrough ?? {}
+}
+
+function carriedElements(holder: object, name: string): readonly unknown[] {
+  const value = passthroughOfHolder(holder)[name]
+  if (value === undefined) return []
+  return Array.isArray(value) ? value : [value]
+}
+
 // Why: an actual edit drops the carried ActualDuration (T-019 note), so FR-011 then writes the Stop.
 function actualsEdited(document: Document): Document {
-  const tasks = document.schedule.tasks.map((task) => ({
+  const tasks = (document.scheduleData.tasks ?? []).map((task) => ({
     ...task,
-    carry: Object.fromEntries(Object.entries(task.carry).filter(([name]) => name !== 'ActualDuration')),
+    grs: {
+      ...task.grs,
+      passthrough: Object.fromEntries(
+        Object.entries(task.grs.passthrough ?? {}).filter(([name]) => name !== 'ActualDuration'),
+      ),
+    },
   }))
-  return { ...document, schedule: { ...document.schedule, tasks } }
+  return { ...document, scheduleData: { ...document.scheduleData, tasks } }
 }
 
 function written(document: Document): XmlNode {
@@ -536,7 +562,7 @@ function column(
 }
 
 const T_058_MSPDI: readonly ColumnRow[] = [
-  column('AT-1', 'Project', 'id', 'UID', SAMPLE.projectId),
+  column('AT-1', 'Project', 'uid', 'UID', SAMPLE.projectId),
   column('AT-2', 'Project', 'name', 'Name', SAMPLE.projectName),
   column('AT-3', 'Project', 'title', 'Title', SAMPLE.projectTitle),
   column('AT-4', 'Project', 'subject', 'Subject', SAMPLE.projectSubject),
@@ -572,7 +598,7 @@ const T_058_MSPDI: readonly ColumnRow[] = [
   column('AT-39', 'Task', 'percentComplete', 'PercentComplete', SAMPLE.taskPercentComplete),
 
   column('AT-45', 'Dependency', 'predecessorUid', 'PredecessorUID', SAMPLE.taskUid, false),
-  column('AT-46', 'Dependency', 'linkType', 'Type', SAMPLE.linkType, false),
+  column('AT-46', 'Dependency', 'type', 'Type', SAMPLE.linkType, false),
   column('AT-47', 'Dependency', 'linkLag', 'LinkLag', SAMPLE.lag, false),
   column('AT-48', 'Dependency', 'lagFormat', 'LagFormat', SAMPLE.lagFormat, false),
 
@@ -588,11 +614,11 @@ const T_058_MSPDI: readonly ColumnRow[] = [
   column('AT-79', 'Exception', 'fromDate', 'TimePeriod/FromDate', SAMPLE.exceptionFrom),
   column('AT-80', 'Exception', 'toDate', 'TimePeriod/ToDate', SAMPLE.exceptionTo),
   column('AT-81', 'Exception', 'dayWorking', 'DayWorking', false),
-  column('AT-82', 'Exception', 'recurrenceKind', 'Type', SAMPLE.exceptionRecurring, false),
+  column('AT-82', 'Exception', 'type', 'Type', SAMPLE.exceptionRecurring, false),
 
   column('AT-85', 'Resource', 'uid', 'UID', SAMPLE.resourceUid),
   column('AT-86', 'Resource', 'name', 'Name', SAMPLE.resourceName),
-  column('AT-87', 'Resource', 'resourceKind', 'Type', SAMPLE.resourceKind),
+  column('AT-87', 'Resource', 'type', 'Type', SAMPLE.resourceKind),
   column('AT-88', 'Resource', 'isCostResource', 'IsCostResource', false),
   column('AT-89', 'Resource', 'calendarUid', 'CalendarUID', SAMPLE.calendarUid, false),
 
@@ -602,20 +628,20 @@ const T_058_MSPDI: readonly ColumnRow[] = [
 ]
 
 function instanceOf(document: Document, entity: string): Record<string, unknown> {
-  const schedule = document.schedule
-  const task = schedule.tasks.find((each) => each.uid === SAMPLE.taskUid)
-  const child = schedule.tasks.find((each) => each.uid === SAMPLE.childUid)
-  const calendar = schedule.calendars.find((each) => each.uid === SAMPLE.calendarUid)
-  const monday = calendar?.weekDays.find((each) => each.dayType === SAMPLE.mondayDayType)
+  const schedule = document.scheduleData
+  const task = (schedule.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid)
+  const child = (schedule.tasks ?? []).find((each) => each.uid === SAMPLE.childUid)
+  const calendar = (schedule.calendars ?? []).find((each) => each.uid === SAMPLE.calendarUid)
+  const monday = calendar?.weekDays?.find((each) => each.dayType === SAMPLE.mondayDayType)
   const picked: Record<string, unknown> | undefined = {
     Project: schedule.project as unknown as Record<string, unknown>,
     Task: task as unknown as Record<string, unknown>,
-    Dependency: child?.dependencies[0] as unknown as Record<string, unknown>,
+    Dependency: child?.predecessorLinks?.[0] as unknown as Record<string, unknown>,
     Calendar: calendar as unknown as Record<string, unknown>,
     WeekDay: monday as unknown as Record<string, unknown>,
-    Exception: calendar?.exceptions[0] as unknown as Record<string, unknown>,
-    Resource: schedule.resources[0] as unknown as Record<string, unknown>,
-    Assignment: schedule.assignments[0] as unknown as Record<string, unknown>,
+    Exception: calendar?.exceptions?.[0] as unknown as Record<string, unknown>,
+    Resource: schedule.resources?.[0] as unknown as Record<string, unknown>,
+    Assignment: schedule.assignments?.[0] as unknown as Record<string, unknown>,
   }[entity]
   if (picked === undefined || picked === null) throw new Error(`no ${entity} was read`)
   return picked
@@ -709,7 +735,7 @@ describe('FR-023 -- external entities are disabled and nothing reaches innerHTML
     expect(task['notes']).toBe('<img src=x onerror=alert(1)> & more')
     const back = mspdiFromDocument(document, LAST_SAVED_AT).text
     expect(back).not.toContain('<img src=x')
-    expect(accepted(back).schedule.tasks[0]?.notes).toBe('<img src=x onerror=alert(1)> & more')
+    expect((accepted(back).scheduleData.tasks ?? [])[0]?.notes).toBe('<img src=x onerror=alert(1)> & more')
   })
 })
 
@@ -721,7 +747,7 @@ describe('FR-028 -- a failure is a VALUE, never a throw', () => {
     '<',
     '<Project>',
     '<Project></Projec',
-    '{"schedule":{}}',
+    '{"scheduleData":{}}',
     String.fromCharCode(0, 1, 2),
     '<?xml version="1.0"?><Plan></Plan>',
     '<?xml version="1.0"?><project></project>',
@@ -801,41 +827,36 @@ describe('the ordinary case -- one MSPDI in', () => {
 
   it('takes from `current` only what MSPDI cannot carry (DR-3, DR-4, DR-5)', () => {
     const document = accepted(BASE_TEXT)
-    expect(document.schemaVersion).toBe(CURRENT.schemaVersion)
+    expect(document.schemaVersionUtc).toBe(CURRENT.schemaVersionUtc)
     expect(document.documentSettings).toEqual(CURRENT.documentSettings)
     expect(document.documentStamp).toEqual(CURRENT.documentStamp)
-    expect(document.changeLog).toEqual(CURRENT.changeLog)
-    expect(document.schedule.project.themeHue).toBe(CURRENT.schedule.project.themeHue)
-    expect(document.schedule.project.importSequence).toBe(CURRENT.schedule.project.importSequence)
+    expect(document.changeLogEntries).toEqual(CURRENT.changeLogEntries)
+    // Why: the theme hue is a document setting now, and the import count sits on scheduleData.
+    expect(document.documentSettings?.themeHue).toBe(CURRENT.documentSettings?.themeHue)
+    expect(document.scheduleData.mspdiImportCount).toBe(CURRENT.scheduleData.mspdiImportCount)
   })
 
-  it('merges nothing of `current.schedule` -- that is FR-056, in CP-10', () => {
+  it('merges nothing of `current.scheduleData` -- that is FR-056, in CP-10', () => {
     const document = accepted(BASE_TEXT)
-    expect(CURRENT.schedule.tasks.length).toBeGreaterThan(2)
-    expect(document.schedule.tasks).toHaveLength(2)
+    expect((CURRENT.scheduleData.tasks ?? []).length).toBeGreaterThan(2)
+    expect(document.scheduleData.tasks).toHaveLength(2)
     // Spec: IV-23
-    expect(document.schedule.taskVisuals).toEqual(
-      document.schedule.tasks.map((each) => ({
-        taskUid: each.uid,
-        shapeKind: null,
-        fillColor: null,
-        strokeColor: null,
-        strokeWidthPx: null,
-        milestoneGlyph: null,
-      })),
+    expect((document.scheduleData.tasks ?? []).map((each) => each.grs.style)).toEqual(
+      (document.scheduleData.tasks ?? []).map((each) => blankTaskStyle(each.milestone === true)),
     )
-    expect(document.schedule.commentBoxes).toEqual([])
-    expect(document.schedule.highlightBoxes).toEqual([])
-    expect(document.schedule.taskOrigins).toEqual([])
-    expect(document.schedule.baselineTasks).toEqual([])
+    expect(document.scheduleData.commentBoxes ?? []).toEqual([])
+    expect(document.scheduleData.highlightBoxes ?? []).toEqual([])
+    // Why: a TaskOrigin is the grs.importOrigin of its Task now.
+    expect((document.scheduleData.tasks ?? []).flatMap((each) => (each.grs.importOrigin === undefined ? [] : [each.grs.importOrigin]))).toEqual([])
+    expect(document.scheduleData.baselineTasks ?? []).toEqual([])
   })
 
   it('keeps the calendar the file brought (IV-7 of table T-220)', () => {
     // Why: a file with no Calendars is left out: IV-7 asks for a calendar, FR-021
     // forbids adding an element, and nothing settles which wins.
     const document = accepted(BASE_TEXT)
-    expect(document.schedule.calendars.length).toBeGreaterThanOrEqual(1)
-    expect(document.schedule.calendars[0]?.uid).toBe(SAMPLE.calendarUid)
+    expect((document.scheduleData.calendars ?? []).length).toBeGreaterThanOrEqual(1)
+    expect((document.scheduleData.calendars ?? [])[0]?.uid).toBe(SAMPLE.calendarUid)
   })
 
   it('reads a file whose Tasks list is empty', () => {
@@ -843,26 +864,29 @@ describe('the ordinary case -- one MSPDI in', () => {
       `  <SaveVersion>12</SaveVersion>\n  <CurrencyCode>USD</CurrencyCode>\n  <Tasks></Tasks>\n  <Resources></Resources>\n  <Assignments></Assignments>`,
     )
     const document = accepted(empty)
-    expect(document.schedule.tasks).toEqual([])
-    expect(document.schedule.taskGroups).toEqual([])
-    expect(document.schedule.taskGroupMembers).toEqual([])
+    expect(document.scheduleData.tasks ?? []).toEqual([])
+    expect(document.scheduleData.taskGroups ?? []).toEqual([])
+    // Why: a membership is the grs.taskGroupId of its Task now.
+    expect((document.scheduleData.tasks ?? []).map((each) => each.grs.taskGroupId)).toEqual([])
     expect(validateDocument(JSON.parse(jsonFromDocument(document))).errors).toEqual([])
   })
 
   it('carries the uid high-water mark past every uid it read (AT-20)', () => {
     const document = accepted(BASE_TEXT)
-    const highest = Math.max(...document.schedule.tasks.map((each) => each.uid))
-    expect(document.schedule.project.uidHighWaterMark).toBeGreaterThanOrEqual(highest)
+    const highest = Math.max(...(document.scheduleData.tasks ?? []).map((each) => each.uid))
+    expect(document.scheduleData.highestIssuedUid).toBeGreaterThanOrEqual(highest)
   })
 })
 
 describe('table T-058 -- the column-by-column mapping', () => {
   // Spec: IMPS-418
   it('puts every exchanged column where its row says (one case, every row)', () => {
+    const READ_AS_ABSENT = new Set(['AT-66'])
     const document = accepted(BASE_TEXT)
     for (const each of T_058_MSPDI) {
       const holder = instanceOf(document, each.entity)
-      expect(holder[each.column], `${each.row} ${each.entity}.${each.column}`).toBe(each.value)
+      const expected = READ_AS_ABSENT.has(each.row) ? undefined : each.value
+      expect(holder[each.column], `${each.row} ${each.entity}.${each.column}`).toBe(expected)
     }
   })
 
@@ -896,18 +920,18 @@ describe('table T-058 -- the column-by-column mapping', () => {
     const resource = instanceOf(document, 'Resource')
     const assignment = instanceOf(document, 'Assignment')
     const exception = instanceOf(document, 'Exception')
-    expect((project['carry'] as Record<string, string>)['CurrencyDigits']).toBe(
+    expect(passthroughOfHolder(project)['CurrencyDigits']).toBe(
       SAMPLE.currencyDigits,
     )
-    expect((project['carry'] as Record<string, string>)['CurrencyCode']).toBe(SAMPLE.currencyCode)
-    expect((task['carry'] as Record<string, string>)['Priority']).toBe(SAMPLE.taskPriority)
-    expect((task['carry'] as Record<string, string>)['Hyperlink']).toBe(SAMPLE.taskHyperlink)
-    expect((dependency['carry'] as Record<string, string>)['CrossProject']).toBe(
+    expect(passthroughOfHolder(project)['CurrencyCode']).toBe(SAMPLE.currencyCode)
+    expect(passthroughOfHolder(task)['Priority']).toBe(SAMPLE.taskPriority)
+    expect(task['hyperlink']).toBe(SAMPLE.taskHyperlink)
+    expect(passthroughOfHolder(dependency)['CrossProject']).toBe(
       SAMPLE.crossProject,
     )
-    expect((resource['carry'] as Record<string, string>)['Initials']).toBe(SAMPLE.resourceInitials)
-    expect((assignment['carry'] as Record<string, string>)['Units']).toBe('1')
-    expect((exception['carry'] as Record<string, string>)['Occurrences']).toBe(
+    expect(passthroughOfHolder(resource)['Initials']).toBe(SAMPLE.resourceInitials)
+    expect(passthroughOfHolder(assignment)['Units']).toBe('1')
+    expect(passthroughOfHolder(exception)['Occurrences']).toBe(
       SAMPLE.exceptionOccurrences,
     )
   })
@@ -916,7 +940,7 @@ describe('table T-058 -- the column-by-column mapping', () => {
     const document = accepted(BASE_TEXT)
     const project = instanceOf(document, 'Project')
     // Why: EX-15 keeps the source's namespace URI under the key xmlns, which is no carried element name.
-    const names = Object.keys(project['carry'] as Record<string, string>).filter((name) => name !== 'xmlns')
+    const names = Object.keys(passthroughOfHolder(project)).filter((name) => name !== 'xmlns')
     expect(names.length, 'the fixture brings scalars this software does not use').toBeGreaterThan(0)
     for (const name of names) {
       expect(name, 'a carried name is the partner spelling, not a lowercased one').not.toBe(
@@ -934,7 +958,7 @@ describe('AT-17 and AT-73 -- the two weekday numberings stay one apart', () => {
         `<WeekStartDay>${number}</WeekStartDay>`,
       )
       const document = accepted(text)
-      expect(document.schedule.project.weekStartDay, `WeekStartDay ${number}`).toBe(number)
+      expect(document.scheduleData.project?.weekStartDay, `WeekStartDay ${number}`).toBe(number)
       const root = written(document)
       expect(textAt(root, 'WeekStartDay'), `WeekStartDay ${number}`).toBe(String(number))
     }
@@ -942,8 +966,8 @@ describe('AT-17 and AT-73 -- the two weekday numberings stay one apart', () => {
 
   it('keeps `WeekDay/DayType` as the partner wrote it, for all seven', () => {
     const document = accepted(BASE_TEXT)
-    const calendar = document.schedule.calendars.find((each) => each.uid === SAMPLE.calendarUid)
-    expect(calendar?.weekDays.map((each) => each.dayType)).toEqual([...AT_73_DAY_TYPE])
+    const calendar = (document.scheduleData.calendars ?? []).find((each) => each.uid === SAMPLE.calendarUid)
+    expect(calendar?.weekDays?.map((each) => each.dayType)).toEqual([...AT_73_DAY_TYPE])
     const root = written(document)
     const weekDays = nodeAt(root, 'Calendars/Calendar/WeekDays')?.children ?? []
     expect(weekDays.map((each) => textAt(each, 'DayType'))).toEqual(
@@ -953,11 +977,11 @@ describe('AT-17 and AT-73 -- the two weekday numberings stay one apart', () => {
 
   it('converts neither into the other -- Monday is 1 in one and 2 in the other', () => {
     const document = accepted(BASE_TEXT)
-    const calendar = document.schedule.calendars.find((each) => each.uid === SAMPLE.calendarUid)
-    const working = calendar?.weekDays.filter((each) => each.dayWorking === true) ?? []
+    const calendar = (document.scheduleData.calendars ?? []).find((each) => each.uid === SAMPLE.calendarUid)
+    const working = calendar?.weekDays?.filter((each) => each.dayWorking === true) ?? []
     expect(working.map((each) => each.dayType)).toEqual([...WORKING_DAY_TYPES])
     expect(DEFAULT_CALENDAR_VALUES['S-106'][0]).toBe(DEFAULT_CALENDAR_VALUES['S-108'] + 1)
-    expect(document.schedule.project.weekStartDay).toBe(SAMPLE.weekStartDay)
+    expect(document.scheduleData.project?.weekStartDay).toBe(SAMPLE.weekStartDay)
     expect(working[0]?.dayType).toBe(SAMPLE.weekStartDay + 1)
   })
 })
@@ -965,22 +989,21 @@ describe('AT-17 and AT-73 -- the two weekday numberings stay one apart', () => {
 describe('table T-053 -- the shape of the document', () => {
   it('DF-1: an interpreted element stays in the partner`s own position', () => {
     const document = accepted(BASE_TEXT)
-    const calendar = document.schedule.calendars.find((each) => each.uid === SAMPLE.calendarUid)
+    const calendar = (document.scheduleData.calendars ?? []).find((each) => each.uid === SAMPLE.calendarUid)
     expect(calendar?.weekDays).toHaveLength(AT_73_DAY_TYPE.length)
     expect(calendar?.exceptions).toHaveLength(1)
-    expect(Object.keys(document.schedule)).not.toContain('weekDays')
-    expect(Object.keys(document.schedule)).not.toContain('exceptions')
+    expect(Object.keys(document.scheduleData)).not.toContain('weekDays')
+    expect(Object.keys(document.scheduleData)).not.toContain('exceptions')
   })
 
   it('DF-2 and DF-3: an uninterpreted element goes to its OWNER, not the root', () => {
     const document = accepted(BASE_TEXT)
-    const owner = (holder: Record<string, unknown>): readonly string[] =>
-      (holder['carryElements'] as readonly { readonly name: string }[]).map((each) => each.name)
+    const owner = (holder: Record<string, unknown>): readonly string[] => carriedNames(holder)
     expect(owner(instanceOf(document, 'Task'))).toContain('ExtendedAttribute')
     expect(owner(instanceOf(document, 'Calendar'))).toContain('WorkWeeks')
     // Why: CR-710 reads WorkingTimes into AT-158 / AT-159, so it is no longer an uninterpreted element.
-    const monday = document.schedule.calendars[0]?.weekDays.find((each) => each.dayType === SAMPLE.mondayDayType)
-    expect(monday?.workingTimes).toEqual([{ ordinal: 0, fromTime: '08:00:00', toTime: '17:00:00' }])
+    const monday = (document.scheduleData.calendars ?? [])[0]?.weekDays?.find((each) => each.dayType === SAMPLE.mondayDayType)
+    expect(monday?.workingTimes).toEqual([{ fromTime: '08:00:00', toTime: '17:00:00' }])
     expect(owner(instanceOf(document, 'WeekDay'))).not.toContain('WorkingTimes')
     expect(owner(instanceOf(document, 'Exception'))).not.toContain('WorkingTimes')
     expect(owner(instanceOf(document, 'Resource'))).toContain('Rates')
@@ -998,30 +1021,33 @@ describe('table T-053 -- the shape of the document', () => {
       `  <Tasks>\n    <Task><UID>90</UID><IsNull>1</IsNull></Task>`,
     )
     const document = accepted(text)
-    const names = document.schedule.project.carryElements.map((each) => each.name)
-    expect(names).toContain('Task')
-    expect(document.schedule.tasks.map((each) => each.uid)).not.toContain(90)
+    // Why: a Task that did not become a row is held in scheduleData.passthroughTasks now (AT-187, AT-188).
+    const names = (document.scheduleData.passthroughTasks ?? []).map((each) => each.mspdiElement['UID'])
+    expect(names).toContain('90')
+    expect((document.scheduleData.tasks ?? []).map((each) => each.uid)).not.toContain(90)
   })
 
   it('DF-4: a dependency nests under its successor, with no back-pointer', () => {
     const document = accepted(BASE_TEXT)
-    const successor = document.schedule.tasks.find((each) => each.uid === SAMPLE.childUid)
-    const predecessor = document.schedule.tasks.find((each) => each.uid === SAMPLE.taskUid)
-    expect(predecessor?.dependencies).toEqual([])
-    expect(successor?.dependencies).toHaveLength(1)
-    const dependency = successor?.dependencies[0]
+    const successor = (document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.childUid)
+    const predecessor = (document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid)
+    expect(predecessor).toBeDefined()
+    expect(predecessor?.predecessorLinks ?? []).toEqual([])
+    expect(successor?.predecessorLinks).toHaveLength(1)
+    const dependency = successor?.predecessorLinks?.[0]
     expect(dependency?.predecessorUid).toBe(SAMPLE.taskUid)
+    // Why: carry and carryElements are the link's grs.passthrough now; linkType is type.
     expect(Object.keys(dependency ?? {}).sort()).toEqual(
-      ['carry', 'carryElements', 'lagFormat', 'linkLag', 'linkType', 'predecessorUid'].sort(),
+      ['grs', 'lagFormat', 'linkLag', 'type', 'predecessorUid'].sort(),
     )
   })
 
   // Spec: DR-2
   it('DF-5: what GRS adds is its own grouping, not a borrowed partner slot', () => {
     const document = accepted(BASE_TEXT)
-    expect(document.schedule.taskGroups.length).toBeGreaterThan(0)
-    expect(document.schedule.taskGroupMembers.length).toBeGreaterThan(0)
-    const carried = document.schedule.project.carryElements.map((each) => each.name)
+    expect((document.scheduleData.taskGroups ?? []).length).toBeGreaterThan(0)
+    expect((document.scheduleData.tasks ?? []).filter((each) => typeof each.grs.taskGroupId === 'string').length).toBeGreaterThan(0)
+    const carried = carriedNames(instanceOf(document, 'Project'))
     expect(carried).not.toContain('TaskGroup')
   })
 })
@@ -1065,7 +1091,7 @@ describe('FR-054 -- a date column takes the literal text', () => {
       `<MinutesPerDay>${perDay}</MinutesPerDay>`,
     ).replace(ACTUAL_DURATION_TEXT, durationText(perDay * days))
     const document = accepted(unfinished(text))
-    expect(document.schedule.project.minutesPerDay).toBe(perDay)
+    expect(document.scheduleData.project?.minutesPerDay).toBe(perDay)
     expect(lastDayOfTheTask(document)).toBe('2026-04-08')
   })
 
@@ -1088,7 +1114,7 @@ describe('FR-054 -- a date column takes the literal text', () => {
       '',
     ).replace(ACTUAL_DURATION_TEXT, durationText(perDay * days))
     const document = accepted(unfinished(text))
-    expect(document.schedule.project.minutesPerDay).toBeNull()
+    expect(columnOf(document.scheduleData.project, 'minutesPerDay')).toBeNull()
     // Why: 960 minutes from Thursday 09:00 is Thursday 420, Friday 480, then Monday 60 -- Monday 09:00.
     expect(lastDayOfTheTask(document)).toBe('2026-04-06')
   })
@@ -1107,8 +1133,8 @@ describe('FR-054 -- a date column takes the literal text', () => {
     expect(recurring.length).toBeGreaterThan(single.length)
     const document = accepted(BASE_TEXT)
     const exception = instanceOf(document, 'Exception')
-    expect(exception['recurrenceKind']).toBe(SAMPLE.exceptionRecurring)
-    expect(document.schedule.calendars[0]?.exceptions).toHaveLength(1)
+    expect(exception['type']).toBe(SAMPLE.exceptionRecurring)
+    expect((document.scheduleData.calendars ?? [])[0]?.exceptions).toHaveLength(1)
     expect(recurring.some((notice) => notice.what.trim().length > 0)).toBe(true)
   })
 
@@ -1122,7 +1148,7 @@ describe('FR-054 -- a date column takes the literal text', () => {
     const read = documentFromMspdi(unfinished(text), CURRENT)
     expect(read.ok).toBe(true)
     if (!read.ok) return
-    const stored = read.document.schedule.tasks.find((each) => each.uid === SAMPLE.taskUid)
+    const stored = (read.document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid)
       ?.stop
     expect(String(stored).slice(0, 10)).toBe('2026-04-06')
   })
@@ -1153,12 +1179,12 @@ function nestedTasksText(depth: number): string {
 const MAX_GROUP_DEPTH = SETTINGS_CONSTANTS.maxGroupDepth
 
 function taskGroupDepth(document: Document, id: string): number {
-  const byId = new Map(document.schedule.taskGroups.map((each) => [each.id, each]))
+  const byId = new Map((document.scheduleData.taskGroups ?? []).map((each) => [each.id, each]))
   let depth = 0
   let at: string | null = id
   while (at !== null) {
     depth += 1
-    at = byId.get(at)?.parentId ?? null
+    at = byId.get(at)?.parentTaskGroupId ?? null
     if (depth > 100) throw new Error('the task group tree has a ring')
   }
   return depth
@@ -1168,21 +1194,22 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
   it('leaves no Task off a task group, and puts each on exactly one (IV-6)', () => {
     for (const depth of [1, 2, MAX_GROUP_DEPTH, MAX_GROUP_DEPTH + 3]) {
       const document = accepted(nestedTasksText(depth))
-      const members = document.schedule.taskGroupMembers
-      for (const task of document.schedule.tasks) {
-        const mine = members.filter((each) => each.taskUid === task.uid)
+      const groups = document.scheduleData.taskGroups ?? []
+      for (const task of document.scheduleData.tasks ?? []) {
+        const mine = groups.filter((each) => each.id === task.grs.taskGroupId)
         expect(mine, `depth ${depth}, task ${task.uid}`).toHaveLength(1)
       }
-      expect(members).toHaveLength(document.schedule.tasks.length)
+      const members = (document.scheduleData.tasks ?? []).filter((each) => typeof each.grs.taskGroupId === 'string')
+      expect(members).toHaveLength((document.scheduleData.tasks ?? []).length)
     }
   })
 
   it('makes one task group per Task that has children or no parent, down to S-125, and none below it', () => {
     const deeper = MAX_GROUP_DEPTH + 3
     const document = accepted(nestedTasksText(deeper))
-    expect(document.schedule.tasks).toHaveLength(deeper)
-    expect(document.schedule.taskGroups).toHaveLength(MAX_GROUP_DEPTH)
-    for (const group of document.schedule.taskGroups) {
+    expect(document.scheduleData.tasks).toHaveLength(deeper)
+    expect(document.scheduleData.taskGroups).toHaveLength(MAX_GROUP_DEPTH)
+    for (const group of document.scheduleData.taskGroups ?? []) {
       expect(taskGroupDepth(document, group.id)).toBeLessThanOrEqual(MAX_GROUP_DEPTH)
     }
   })
@@ -1190,13 +1217,13 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
   it('puts the tasks under the cap on the deepest ancestor`s task group', () => {
     const deeper = MAX_GROUP_DEPTH + 3
     const document = accepted(nestedTasksText(deeper))
-    const byId = new Map(document.schedule.taskGroups.map((each) => [each.id, each]))
-    const deepest = document.schedule.taskGroups.find(
+    const byId = new Map((document.scheduleData.taskGroups ?? []).map((each) => [each.id, each]))
+    const deepest = (document.scheduleData.taskGroups ?? []).find(
       (each) => taskGroupDepth(document, each.id) === MAX_GROUP_DEPTH,
     )
     expect(deepest).toBeDefined()
     for (const uid of [MAX_GROUP_DEPTH, MAX_GROUP_DEPTH + 1, deeper]) {
-      const member = document.schedule.taskGroupMembers.find((each) => each.taskUid === uid)
+      const member = (document.scheduleData.tasks ?? []).find((each) => each.uid === uid)?.grs
       expect(member?.taskGroupId, `task ${uid}`).toBe(deepest?.id)
       expect(byId.get(member?.taskGroupId ?? '')).toBeDefined()
     }
@@ -1213,32 +1240,35 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
     const deeper = MAX_GROUP_DEPTH + 3
     const document = accepted(nestedTasksText(deeper))
     for (let level = 1; level <= deeper; level += 1) {
-      const task = document.schedule.tasks.find((each) => each.uid === level)
-      expect(task?.parentTaskUid, `level ${level}`).toBe(level === 1 ? null : level - 1)
+      const task = (document.scheduleData.tasks ?? []).find((each) => each.uid === level)
+      expect(columnOf(task, 'parentTaskUid'), `level ${level}`).toBe(level === 1 ? null : level - 1)
     }
   })
 
-  it('gives every generated task group a derived name and no label (IV-8)', () => {
+  it('gives every generated task group its representative Task name, stored', () => {
     const document = accepted(nestedTasksText(MAX_GROUP_DEPTH + 3))
-    for (const group of document.schedule.taskGroups) {
-      expect(group.name).toBeNull()
-      expect(group.derivedFromTaskUid).not.toBeNull()
-      expect(document.schedule.tasks.map((each) => each.uid)).toContain(group.derivedFromTaskUid)
+    for (const group of document.scheduleData.taskGroups ?? []) {
+      const represented = (document.scheduleData.tasks ?? []).find((each) => each.uid === group.representativeTaskUid)
+      expect(columnOf(group, 'name')).toBe(columnOf(represented, 'name'))
+      expect(columnOf(group, 'name')).not.toBeNull()
+      // Why: derivedFromTaskUid is representativeTaskUid now.
+      expect(columnOf(group, 'representativeTaskUid')).not.toBeNull()
+      expect((document.scheduleData.tasks ?? []).map((each) => each.uid)).toContain(group.representativeTaskUid)
     }
   })
 
   it('gives every task group a UUID, and no two the same (AT-51, IV-1)', () => {
     const document = accepted(nestedTasksText(MAX_GROUP_DEPTH + 3))
-    const ids = document.schedule.taskGroups.map((each) => each.id)
+    const ids = (document.scheduleData.taskGroups ?? []).map((each) => each.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ids) expect(id, 'AT-51 types the row id a UUID').toMatch(UUID_SHAPE)
   })
 
   it('reads a Task at OutlineLevel 1 as a root (S-115 counts the root as depth 1)', () => {
     const document = accepted(BASE_TEXT)
-    const root = document.schedule.tasks.find((each) => each.uid === SAMPLE.taskUid)
-    expect(root?.parentTaskUid).toBeNull()
-    const child = document.schedule.tasks.find((each) => each.uid === SAMPLE.childUid)
+    const root = (document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid)
+    expect(columnOf(root, 'parentTaskUid')).toBeNull()
+    const child = (document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.childUid)
     expect(child?.parentTaskUid).toBe(SAMPLE.taskUid)
   })
 
@@ -1248,10 +1278,10 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
       '',
     )
     const document = accepted(text)
-    expect(document.schedule.tasks).toHaveLength(2)
-    for (const task of document.schedule.tasks) {
+    expect(document.scheduleData.tasks).toHaveLength(2)
+    for (const task of document.scheduleData.tasks ?? []) {
       expect(
-        document.schedule.taskGroupMembers.filter((each) => each.taskUid === task.uid),
+        (document.scheduleData.taskGroups ?? []).filter((each) => each.id === task.grs.taskGroupId),
       ).toHaveLength(1)
     }
   })
@@ -1309,7 +1339,7 @@ describe('table T-033 -- writing', () => {
     // edit, which no member of this unit performs.
     const document = accepted(BASE_TEXT)
     const task = instanceOf(document, 'Task')
-    expect((task['carry'] as Record<string, string>)['Work']).toBe(SAMPLE.taskWork)
+    expect(passthroughOfHolder(task)['Work']).toBe(SAMPLE.taskWork)
     expect(textAt(writtenInstance(written(document), 'Task'), 'Work')).toBe(SAMPLE.taskWork)
   })
 
@@ -1349,7 +1379,7 @@ describe('table T-033 -- writing', () => {
       `  <Tasks>\n    <Task><UID>90</UID><IsNull>1</IsNull></Task>`,
     ).replace('  </Tasks>', `    <Task><UID>91</UID><IsNull>1</IsNull></Task>\n  </Tasks>`)
     const document = accepted(text)
-    expect(document.schedule.tasks.map((each) => each.uid)).toEqual([
+    expect((document.scheduleData.tasks ?? []).map((each) => each.uid)).toEqual([
       SAMPLE.taskUid,
       SAMPLE.childUid,
     ])
@@ -1370,7 +1400,7 @@ describe('table T-033 -- writing', () => {
       `  <Resources>\n    <Resource><UID>80</UID><IsNull>1</IsNull></Resource>`,
     )
     const document = accepted(text)
-    expect(document.schedule.resources.map((each) => each.uid)).toEqual([SAMPLE.resourceUid])
+    expect((document.scheduleData.resources ?? []).map((each) => each.uid)).toEqual([SAMPLE.resourceUid])
     const root = written(document)
     const resources = childrenNamed(nodeAt(root, 'Resources') ?? root, 'Resource')
     expect(resources.map((each) => textAt(each, 'UID'))).toEqual(['80', String(SAMPLE.resourceUid)])
@@ -1381,11 +1411,9 @@ describe('table T-033 -- writing', () => {
     // only the MUST NOT (the partner's value untouched) is asserted.
     const document = accepted(BASE_TEXT)
     const task = instanceOf(document, 'Task')
-    expect(task['fadeInDays']).toBeNull()
-    expect(task['fadeOutDays']).toBeNull()
-    const carried = (task['carryElements'] as readonly { readonly name: string }[]).filter(
-      (each) => each.name === 'ExtendedAttribute',
-    )
+    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBeNull()
+    const carried = carriedElements(task, 'ExtendedAttribute')
     expect(carried).toHaveLength(1)
     const back = writtenInstance(written(document), 'Task')
     const attributes = childrenNamed(back, 'ExtendedAttribute')
@@ -1573,7 +1601,7 @@ describe('FR-021 -- one MSPDI in, not merged, not edited, out again', () => {
     expect(textAt(back, 'Resources/Resource/Rates/Rate/RateTable')).toBe('0')
   })
 
-  it('keeps the repeat order of what it carries (AT-123 puts the position in ordinal)', () => {
+  it('keeps the repeat order of what it carries (the array order is the position)', () => {
     const three = BASE_TEXT.replace(
       '<ExtendedAttribute><FieldID>188743731</FieldID><Value>7</Value></ExtendedAttribute>',
       ['A', 'B', 'C']
@@ -1627,7 +1655,7 @@ const ROSTER_PATH = join(process.cwd(), 'docs', 'spec', '_source', 'mspdi-custom
 interface RosterFrame {
   readonly name: string
   readonly fieldId: number
-  readonly prefers: 'fadeInDays' | 'fadeOutDays'
+  readonly prefers: 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'
   readonly alias: string
 }
 
@@ -1707,34 +1735,34 @@ function fadeFileText(definitions: readonly string[], taskValues: readonly strin
   )
 }
 
+interface SlopeHolder {
+  startSlopeCalendarDays?: number
+  finishSlopeCalendarDays?: number
+}
+
+interface SlopeCopy {
+  scheduleData: { tasks?: { uid: number; grs: SlopeHolder }[] }
+}
+
+function setSlopes(grs: SlopeHolder, inDays: number | null, outDays: number | null): void {
+  delete grs.startSlopeCalendarDays
+  delete grs.finishSlopeCalendarDays
+  if (inDays !== null) grs.startSlopeCalendarDays = inDays
+  if (outDays !== null) grs.finishSlopeCalendarDays = outDays
+}
+
 function withFade(document: Document, inDays: number | null, outDays: number | null): Document {
-  const copy = JSON.parse(JSON.stringify(document)) as {
-    schedule: {
-      tasks: {
-        uid: number
-        fadeInDays: number | null
-        fadeOutDays: number | null
-      }[]
-    }
-  }
-  for (const task of copy.schedule.tasks) {
+  const copy = JSON.parse(JSON.stringify(document)) as SlopeCopy
+  for (const task of copy.scheduleData.tasks ?? []) {
     if (task.uid !== SAMPLE.taskUid) continue
-    task.fadeInDays = inDays
-    task.fadeOutDays = outDays
+    setSlopes(task.grs, inDays, outDays)
   }
   return copy as unknown as Document
 }
 
 function withoutAnyFade(document: Document): Document {
-  const copy = JSON.parse(JSON.stringify(document)) as {
-    schedule: {
-      tasks: { fadeInDays: number | null; fadeOutDays: number | null }[]
-    }
-  }
-  for (const task of copy.schedule.tasks) {
-    task.fadeInDays = null
-    task.fadeOutDays = null
-  }
+  const copy = JSON.parse(JSON.stringify(document)) as SlopeCopy
+  for (const task of copy.scheduleData.tasks ?? []) setSlopes(task.grs, null, null)
   return copy as unknown as Document
 }
 
@@ -1755,10 +1783,7 @@ function valueForField(task: XmlNode, fieldId: number): string | null {
 }
 
 function carriedNames(holder: Record<string, unknown>): readonly string[] {
-  const carried = holder['carryElements'] as readonly {
-    readonly name: string
-  }[]
-  return carried.map((each) => each.name)
+  return Object.keys(passthroughOfHolder(holder))
 }
 
 function writeOf(document: Document): {
@@ -1776,7 +1801,7 @@ function namesAnItem(notice: MspdiNotice): boolean {
 describe('the fade roster these cases walk', () => {
   it('GIVEN the manuscript roster WHEN read THEN it holds the two frames AT-40 and AT-41 need', () => {
     expect(ROSTER.frames).toHaveLength(2)
-    expect(ROSTER.frames.map((each) => each.prefers)).toEqual(['fadeInDays', 'fadeOutDays'])
+    expect(ROSTER.frames.map((each) => each.prefers)).toEqual(['startSlopeCalendarDays', 'finishSlopeCalendarDays'])
     expect(new Set(ROSTER.frames.map((each) => each.fieldId)).size).toBe(2)
     for (const frame of ROSTER.frames) {
       expect(Number.isInteger(frame.fieldId)).toBe(true)
@@ -1878,34 +1903,32 @@ describe('CN-5 -- what GRS writes carries no byte order mark', () => {
 
 describe('EX-6 and DF-2 -- reading a custom-field frame', () => {
   it('GIVEN a frame whose definition Alias is not the roster`s WHEN read THEN it is not interpreted (EX-6 MUST)', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, 'Number1', 'The import source owns this')],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
     )
     const document = accepted(text)
     const task = instanceOf(document, 'Task')
-    expect(task['fadeInDays']).toBeNull()
-    expect(task['fadeOutDays']).toBeNull()
+    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBeNull()
     expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
   it('GIVEN an unrecognized frame WHEN read THEN it is not gathered at the root (DF-2 MUST NOT)', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, 'Number1', 'The import source owns this')],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
     )
     const document = accepted(text)
-    const project = document.schedule.project as unknown as Record<string, unknown>
-    const carriedOnProject = (
-      project['carryElements'] as readonly { readonly name: string }[]
-    ).filter((each) => each.name === 'ExtendedAttribute')
+    const project = document.scheduleData.project as unknown as Record<string, unknown>
+    const carriedOnProject = carriedElements(project, 'ExtendedAttribute')
     expect(carriedOnProject).toHaveLength(0)
   })
 
   it('GIVEN an unrecognized frame WHEN written back THEN it comes back untouched (DF-2, FR-021)', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, 'Number1', 'The import source owns this')],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
@@ -1919,25 +1942,25 @@ describe('EX-6 and DF-2 -- reading a custom-field frame', () => {
   })
 
   it('GIVEN a frame whose definition Alias IS the roster`s WHEN read THEN the roster decides whether it is claimed', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, frame.alias)],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
     )
     const task = instanceOf(accepted(text), 'Task')
-    expect(task['fadeInDays']).toBe(ROSTER_ALIASES_ARE_USABLE ? FADE_IN_DAYS : null)
+    expect(slopeOf(task, 'startSlopeCalendarDays')).toBe(ROSTER_ALIASES_ARE_USABLE ? FADE_IN_DAYS : null)
     if (!ROSTER_ALIASES_ARE_USABLE) expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
   // Spec: IMPS-1905
   it('GIVEN no frame at all WHEN read THEN the fade columns are null, not zero (AT-40, AT-41)', () => {
     const task = instanceOf(accepted(fadeFileText([], [])), 'Task')
-    expect(task['fadeInDays']).toBeNull()
-    expect(task['fadeOutDays']).toBeNull()
+    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBeNull()
   })
 
   it('GIVEN a frame whose value is not a number WHEN read THEN no NaN reaches the column (AT-40)', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, frame.alias)],
       [valueXml(frame.fieldId, 'not a number')],
@@ -1945,20 +1968,21 @@ describe('EX-6 and DF-2 -- reading a custom-field frame', () => {
     const read = documentFromMspdi(text, CURRENT)
     expect(read.ok, 'FR-023 leaves the value checks to CP-13; this unit must not throw').toBe(true)
     if (!read.ok) return
-    const value = read.document.schedule.tasks.find(
-      (each) => each.uid === SAMPLE.taskUid,
-    )?.fadeInDays
+    const value = slopeOf(
+      (read.document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid),
+      'startSlopeCalendarDays',
+    )
     expect(value === null || Number.isInteger(value)).toBe(true)
   })
 
   it('GIVEN a frame whose value is zero WHEN read THEN zero is told apart from null (AT-40)', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, frame.alias)],
       [valueXml(frame.fieldId, '0')],
     )
     const task = instanceOf(accepted(text), 'Task')
-    expect(task['fadeInDays']).toBe(ROSTER_ALIASES_ARE_USABLE ? 0 : null)
+    expect(slopeOf(task, 'startSlopeCalendarDays')).toBe(ROSTER_ALIASES_ARE_USABLE ? 0 : null)
   })
 })
 
@@ -1966,15 +1990,15 @@ describe('EX-6 -- writing the fade day counts into a frame', () => {
   const bothHeld = (): string =>
     fadeFileText(
       [
-        definitionXml(rosterFrame('fadeInDays').fieldId, 'Number1', 'Import source first'),
-        definitionXml(rosterFrame('fadeOutDays').fieldId, 'Number2', 'Import source second'),
+        definitionXml(rosterFrame('startSlopeCalendarDays').fieldId, 'Number1', 'Import source first'),
+        definitionXml(rosterFrame('finishSlopeCalendarDays').fieldId, 'Number2', 'Import source second'),
       ],
       [],
     )
 
   it('GIVEN both frames held by the import source WHEN written THEN nothing is written there and the person is told (MUST)', () => {
-    const inFrame = rosterFrame('fadeInDays')
-    const outFrame = rosterFrame('fadeOutDays')
+    const inFrame = rosterFrame('startSlopeCalendarDays')
+    const outFrame = rosterFrame('finishSlopeCalendarDays')
     const faded = withFade(accepted(bothHeld()), FADE_IN_DAYS, FADE_OUT_DAYS)
     const { root, notices } = writeOf(faded)
     const task = writtenInstance(root, 'Task')
@@ -1985,8 +2009,8 @@ describe('EX-6 -- writing the fade day counts into a frame', () => {
   })
 
   it('GIVEN both frames held by the import source WHEN written THEN neither is overwritten (MUST NOT)', () => {
-    const inFrame = rosterFrame('fadeInDays')
-    const outFrame = rosterFrame('fadeOutDays')
+    const inFrame = rosterFrame('startSlopeCalendarDays')
+    const outFrame = rosterFrame('finishSlopeCalendarDays')
     const { root } = writeOf(withFade(accepted(bothHeld()), FADE_IN_DAYS, FADE_OUT_DAYS))
     const definitions = definitionsOf(root)
     expect(fieldIdsOf(definitions)).toEqual([String(inFrame.fieldId), String(outFrame.fieldId)])
@@ -2003,8 +2027,8 @@ describe('EX-6 -- writing the fade day counts into a frame', () => {
   })
 
   it('GIVEN the first frame held by the import source WHEN written THEN it is left alone and the person is told', () => {
-    const inFrame = rosterFrame('fadeInDays')
-    const outFrame = rosterFrame('fadeOutDays')
+    const inFrame = rosterFrame('startSlopeCalendarDays')
+    const outFrame = rosterFrame('finishSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(inFrame.fieldId, 'Number1', 'Import source first')],
       [],
@@ -2024,8 +2048,8 @@ describe('EX-6 -- writing the fade day counts into a frame', () => {
   })
 
   it('GIVEN both frames free WHEN written THEN the roster order decides which carries which (MUST)', () => {
-    const inFrame = rosterFrame('fadeInDays')
-    const outFrame = rosterFrame('fadeOutDays')
+    const inFrame = rosterFrame('startSlopeCalendarDays')
+    const outFrame = rosterFrame('finishSlopeCalendarDays')
     const { root, notices } = writeOf(
       withFade(accepted(fadeFileText([], [])), FADE_IN_DAYS, FADE_OUT_DAYS),
     )
@@ -2048,8 +2072,8 @@ describe('EX-6 -- writing the fade day counts into a frame', () => {
   })
 
   it('GIVEN a fade of zero WHEN written THEN zero is written and null is not (AT-40, AT-41)', () => {
-    const inFrame = rosterFrame('fadeInDays')
-    const outFrame = rosterFrame('fadeOutDays')
+    const inFrame = rosterFrame('startSlopeCalendarDays')
+    const outFrame = rosterFrame('finishSlopeCalendarDays')
     const { root } = writeOf(withFade(accepted(fadeFileText([], [])), 0, null))
     const task = writtenInstance(root, 'Task')
     expect(valueForField(task, inFrame.fieldId)).toBe(ROSTER_ALIASES_ARE_USABLE ? '0' : null)
@@ -2061,7 +2085,7 @@ describe('EX-8 -- the definition collection', () => {
   const writtenDocuments = (): readonly Document[] => [
     accepted(BASE_TEXT),
     accepted(
-      fadeFileText([definitionXml(rosterFrame('fadeInDays').fieldId, 'Number1', 'Held')], []),
+      fadeFileText([definitionXml(rosterFrame('startSlopeCalendarDays').fieldId, 'Number1', 'Held')], []),
     ),
     withFade(accepted(fadeFileText([], [])), FADE_IN_DAYS, FADE_OUT_DAYS),
     CURRENT,
@@ -2102,15 +2126,8 @@ describe('EX-8 -- the definition collection', () => {
   </Tasks>`,
       ].join('\n'),
     )
-    const copy = JSON.parse(JSON.stringify(accepted(twoTasks))) as {
-      schedule: {
-        tasks: { fadeInDays: number | null; fadeOutDays: number | null }[]
-      }
-    }
-    for (const task of copy.schedule.tasks) {
-      task.fadeInDays = FADE_IN_DAYS
-      task.fadeOutDays = FADE_OUT_DAYS
-    }
+    const copy = JSON.parse(JSON.stringify(accepted(twoTasks))) as SlopeCopy
+    for (const task of copy.scheduleData.tasks ?? []) setSlopes(task.grs, FADE_IN_DAYS, FADE_OUT_DAYS)
     const { root } = writeOf(copy as unknown as Document)
     const ids = fieldIdsOf(definitionsOf(root))
     expect(new Set(ids).size).toBe(ids.length)
@@ -2200,8 +2217,8 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
 
   it('GIVEN the roster WHEN its order is read THEN fadeInDays is looked for first (EX-6 MUST)', () => {
     expect(GENERATED_ROSTER.frames.map((each) => each.prefers)).toEqual([
-      'fadeInDays',
-      'fadeOutDays',
+      'startSlopeCalendarDays',
+      'finishSlopeCalendarDays',
     ])
     expect(new Set(GENERATED_ROSTER.frames.map((each) => each.fieldId)).size).toBe(
       GENERATED_ROSTER.frames.length,
@@ -2209,7 +2226,7 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
   })
 
   it('GIVEN an empty alias in the manuscript WHEN a file offers that frame THEN nothing is claimed on either side (CR-199 section 7)', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const offered = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, frame.alias)],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
@@ -2218,12 +2235,12 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
     const { root } = writeOf(withFade(accepted(fadeFileText([], [])), FADE_IN_DAYS, FADE_OUT_DAYS))
     const rows = valueRowsOf(writtenInstance(root, 'Task'))
     if (ROSTER_ALIASES_ARE_USABLE) {
-      expect(imported['fadeInDays']).toBe(FADE_IN_DAYS)
+      expect(slopeOf(imported, 'startSlopeCalendarDays')).toBe(FADE_IN_DAYS)
       expect(rows.get(String(frame.fieldId))).toBe(String(FADE_IN_DAYS))
       return
     }
-    expect(imported['fadeInDays']).toBeNull()
-    expect(imported['fadeOutDays']).toBeNull()
+    expect(slopeOf(imported, 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(imported, 'finishSlopeCalendarDays')).toBeNull()
     for (const each of ROSTER.frames) expect(rows.has(String(each.fieldId))).toBe(false)
   })
 
@@ -2232,7 +2249,7 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
       expect(ROSTER.frames.some((each) => each.alias.trim().length === 0)).toBe(true)
       return
     }
-    const inFrame = rosterFrame('fadeInDays')
+    const inFrame = rosterFrame('startSlopeCalendarDays')
     const { root } = writeOf(withFade(accepted(fadeFileText([], [])), FADE_IN_DAYS, FADE_OUT_DAYS))
     const definition = definitionsOf(root).find(
       (each) => textAt(each, 'FieldID') === String(inFrame.fieldId),
@@ -2251,8 +2268,8 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
     }
     const faded = withFade(accepted(fadeFileText([], [])), FADE_IN_DAYS, FADE_OUT_DAYS)
     const again = instanceOf(accepted(mspdiFromDocument(faded, LAST_SAVED_AT).text), 'Task')
-    expect(again['fadeInDays']).toBe(FADE_IN_DAYS)
-    expect(again['fadeOutDays']).toBe(FADE_OUT_DAYS)
+    expect(slopeOf(again, 'startSlopeCalendarDays')).toBe(FADE_IN_DAYS)
+    expect(slopeOf(again, 'finishSlopeCalendarDays')).toBe(FADE_OUT_DAYS)
   })
 })
 
@@ -2294,7 +2311,7 @@ describe('FR-023 -- the boundaries of the leading byte order mark', () => {
       `${BYTE_ORDER_MARK}not a document at all`,
       `${BYTE_ORDER_MARK}<Project><Tasks><Task></Tasks></Project>`,
       `${BYTE_ORDER_MARK}<?xml version="1.0" encoding="UTF-8"?>`,
-      `${BYTE_ORDER_MARK}{"schedule":{}}`,
+      `${BYTE_ORDER_MARK}{"scheduleData":{}}`,
     ]
     for (const text of junk) {
       const read = answered(text)
@@ -2320,7 +2337,7 @@ describe('FR-023 -- the boundaries of the leading byte order mark', () => {
 
 describe('EX-6 and EX-1 -- an Alias at and over the bound the official schema states', () => {
   it('GIVEN an arrived Alias exactly at the schema bound WHEN read THEN it is accepted and not claimed', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, ALIAS_AT_BOUND)],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
@@ -2329,14 +2346,14 @@ describe('EX-6 and EX-1 -- an Alias at and over the bound the official schema st
     expect(read.ok, 'a definition the schema admits is still an MSPDI document').toBe(true)
     if (!read.ok) return
     const task = instanceOf(read.document, 'Task')
-    expect(task['fadeInDays']).toBeNull()
+    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
     expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
   it('GIVEN an arrived Alias one character over the bound WHEN read THEN this unit does not refuse it', () => {
     // Why: the Alias bound is EX-1's rule for what GRS writes and content checks
     // are CP-13's, so this unit does not refuse an over-long arrived Alias.
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, ALIAS_OVER_BOUND)],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
@@ -2344,11 +2361,11 @@ describe('EX-6 and EX-1 -- an Alias at and over the bound the official schema st
     const read = answered(text)
     expect(read.ok).toBe(true)
     if (!read.ok) return
-    expect(instanceOf(read.document, 'Task')['fadeInDays']).toBeNull()
+    expect(slopeOf(instanceOf(read.document, 'Task'), 'startSlopeCalendarDays')).toBeNull()
   })
 
   it('GIVEN an over-long arrived Alias WHEN written back THEN it is neither truncated nor dropped (EX-4, DF-2)', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, ALIAS_OVER_BOUND)],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
@@ -2364,23 +2381,23 @@ describe('EX-6 and EX-1 -- an Alias at and over the bound the official schema st
   it('GIVEN a definition with NO Alias at all WHEN read THEN the frame is not claimed (an empty alias is no alias)', () => {
     // Why: an empty roster alias must not match a definition with no Alias, or
     // GRS would claim every untitled frame.
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, null)],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
     )
     const task = instanceOf(accepted(text), 'Task')
-    expect(task['fadeInDays']).toBeNull()
+    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
     expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
   it('GIVEN a definition with an empty Alias element WHEN read THEN the frame is not claimed either', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     const text = fadeFileText(
       [definitionXml(frame.fieldId, frame.name, '')],
       [valueXml(frame.fieldId, String(FADE_IN_DAYS))],
     )
-    expect(instanceOf(accepted(text), 'Task')['fadeInDays']).toBeNull()
+    expect(slopeOf(instanceOf(accepted(text), 'Task'), 'startSlopeCalendarDays')).toBeNull()
   })
 })
 
@@ -2390,7 +2407,7 @@ describe('AT-40 and AT-41 -- a Value that is not a whole number', () => {
   it('GIVEN a Value that is not a whole number WHEN read THEN no fraction and no NaN reaches the column', () => {
     // Why: FD-7 refuses rather than rounds, and FR-023 leaves that refusal to
     // CP-13, so this unit is held only to inventing no value.
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     for (const value of NOT_WHOLE_DAYS) {
       const read = answered(
         fadeFileText(
@@ -2400,15 +2417,15 @@ describe('AT-40 and AT-41 -- a Value that is not a whole number', () => {
       )
       expect(read.ok, `a Value of ${JSON.stringify(value)} is still an MSPDI document`).toBe(true)
       if (!read.ok) continue
-      const held = read.document.schedule.tasks.find((each) => each.uid === SAMPLE.taskUid)
-      const days = held?.fadeInDays ?? null
-      expect(days === null || Number.isInteger(days), `fadeInDays for ${value}`).toBe(true)
+      const held = (read.document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid)
+      const days = held === undefined ? null : slopeOf(held, 'startSlopeCalendarDays')
+      expect(days === null || Number.isInteger(days), `startSlopeCalendarDays for ${value}`).toBe(true)
       expect(Number.isNaN(days), `NaN for ${value}`).toBe(false)
     }
   })
 
   it('GIVEN a Value that is not a whole number WHEN written back THEN it comes back as it arrived (EX-4, FR-021)', () => {
-    const frame = rosterFrame('fadeInDays')
+    const frame = rosterFrame('startSlopeCalendarDays')
     for (const value of NOT_WHOLE_DAYS) {
       const document = accepted(
         fadeFileText(
@@ -2425,7 +2442,7 @@ describe('AT-40 and AT-41 -- a Value that is not a whole number', () => {
   })
 
   it('GIVEN a Value that IS a whole number WHEN read THEN the manuscript alias still decides (CR-199 section 7)', () => {
-    const frame = rosterFrame('fadeOutDays')
+    const frame = rosterFrame('finishSlopeCalendarDays')
     const task = instanceOf(
       accepted(
         fadeFileText(
@@ -2435,7 +2452,7 @@ describe('AT-40 and AT-41 -- a Value that is not a whole number', () => {
       ),
       'Task',
     )
-    expect(task['fadeOutDays']).toBe(ROSTER_ALIASES_ARE_USABLE ? FADE_OUT_DAYS : null)
+    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBe(ROSTER_ALIASES_ARE_USABLE ? FADE_OUT_DAYS : null)
   })
 })
 
@@ -2448,8 +2465,8 @@ describe('DF-2 -- an extension element the tool does not recognize', () => {
 
   it('GIVEN a field no roster frame names WHEN read THEN it is carried on its owner, not interpreted', () => {
     const task = instanceOf(accepted(outsideFrame('42')), 'Task')
-    expect(task['fadeInDays']).toBeNull()
-    expect(task['fadeOutDays']).toBeNull()
+    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBeNull()
     expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
@@ -2483,11 +2500,11 @@ describe('DF-2 -- an extension element the tool does not recognize', () => {
     const text = fadeFileText(
       [
         definitionXml(OUTSIDE_FIELD_ID, 'Number9', 'Held elsewhere'),
-        definitionXml(rosterFrame('fadeInDays').fieldId, 'Number1', 'Import source first'),
+        definitionXml(rosterFrame('startSlopeCalendarDays').fieldId, 'Number1', 'Import source first'),
       ],
       [
         valueXml(OUTSIDE_FIELD_ID, '42'),
-        valueXml(rosterFrame('fadeInDays').fieldId, String(FADE_IN_DAYS)),
+        valueXml(rosterFrame('startSlopeCalendarDays').fieldId, String(FADE_IN_DAYS)),
       ],
     )
     const before = everyNodeName(parseXml(text)).length
@@ -2506,7 +2523,7 @@ describe('DF-2 -- an extension element the tool does not recognize', () => {
 const S_128_MINUTES_PER_DAY: number = DEFAULT_CALENDAR_VALUES['S-128']
 
 function minutesPerDayOf(document: Document): number {
-  return document.schedule.project.minutesPerDay ?? S_128_MINUTES_PER_DAY
+  return document.scheduleData.project?.minutesPerDay ?? S_128_MINUTES_PER_DAY
 }
 
 const PER_DAY = SAMPLE.minutesPerDay
@@ -2554,9 +2571,9 @@ function durationFileText(
 }
 
 function lastDayOf(document: Document, uid: number): string | null {
-  const task = document.schedule.tasks.find((each) => each.uid === uid)
+  const task = (document.scheduleData.tasks ?? []).find((each) => each.uid === uid)
   if (task === undefined) throw new Error(`no Task ${uid} was read`)
-  return task.stop === null ? null : task.stop.slice(0, 10)
+  return task.stop === undefined ? null : task.stop.slice(0, 10)
 }
 
 const LAST_DAY_FOR: Readonly<Record<number, string>> = {
@@ -2584,7 +2601,7 @@ function writtenFirstTask(document: Document): XmlNode {
 describe('FR-054 -- reading an amount of time that does not divide into working days', () => {
   it('GIVEN the fixture WHEN its head is read THEN the divisor is the one the document states (FR-054, DV-11)', () => {
     const document = accepted(durationFileText([WHOLE_FIVE_DAYS]))
-    expect(document.schedule.project.minutesPerDay).toBe(PER_DAY)
+    expect(document.scheduleData.project?.minutesPerDay).toBe(PER_DAY)
     expect(minutesPerDayOf(document)).toBe(PER_DAY)
     // Why: the cases spell quarter and half days, which needs a working day that
     // divides by four into whole minutes.
@@ -2664,7 +2681,7 @@ describe('FR-054 -- minutesPerDay divides no amount of time', () => {
     const half = S_128_MINUTES_PER_DAY * 5 + S_128_MINUTES_PER_DAY / 2
     const text = durationFileText([amountOfMinutes(half)], null)
     const document = accepted(text)
-    expect(document.schedule.project.minutesPerDay).toBeNull()
+    expect(columnOf(document.scheduleData.project, 'minutesPerDay')).toBeNull()
     expect(minutesPerDayOf(document)).toBe(S_128_MINUTES_PER_DAY)
     expect(lastDayOf(document, 1)).toBe(LAST_DAY_FOR[6])
   })

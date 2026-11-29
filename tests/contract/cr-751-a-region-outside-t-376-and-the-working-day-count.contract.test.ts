@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   TIME_ZONE_ROWS,
   isStandardTimeZoneKey,
@@ -24,7 +24,7 @@ import { bare, specTable } from './spec-table'
 type Json = Record<string, any>
 
 const FIXTURE_TEXT = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'measuring-document.json'), 'utf8')
-const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersion'] as string
+const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersionUtc'] as string
 const fixture = (): Json => JSON.parse(FIXTURE_TEXT) as Json
 
 // Spec: T-376
@@ -45,11 +45,16 @@ function offsetMinutesOf(cell: string): number {
 
 // Spec: FR-156
 // Why: CR-755 -- a region name (the old values) is outside the table now, as is a made-up or mis-spelt key.
-const OUTSIDE = ['Mars/Base', 'Asia/Tokyo', 'UTC', '', 'utc+09:00', ' UTC+09:00', 'UTC+9:00', '+09:00', 'UTC+09:00 dst']
+const OUTSIDE = ['Mars/Base', 'Asia/Tokyo', 'UTC', '', 'utc+09:00', ' UTC+09:00', 'UTC+9:00', 'UTC+09:00 dst']
 
-function withScheduleZone(zone: unknown): string {
+const DAYLIGHT_SUFFIX = ' DST'
+const offsetOfKey = (key: string): string => key.replace(/^UTC/, '').replace(new RegExp(`${DAYLIGHT_SUFFIX}$`), '')
+const clockOfKey = (key: string): Json => ({ utcOffset: offsetOfKey(key), zoneNameType: key.endsWith(DAYLIGHT_SUFFIX) ? 'daylight' : 'standard' })
+const baseOfKey = (key: string): Json => (key.endsWith(DAYLIGHT_SUFFIX) ? clockOfKey(key) : { utcOffset: offsetOfKey(key) })
+
+function withScheduleZone(zone: string): string {
   const json = fixture()
-  json['schedule']['project']['scheduleDataTimeZone'] = zone
+  json['scheduleData']['scheduleDataTimeZone'] = baseOfKey(zone)
   return JSON.stringify(json)
 }
 
@@ -72,7 +77,7 @@ describe('premise -- the tables and rows these cases are built from', () => {
   })
 
   it('the fixture opens as it is', () => {
-    expect(decodedOk(FIXTURE_TEXT).schedule.project.scheduleDataTimeZone).toBe('UTC+00:00')
+    expect(decodedOk(FIXTURE_TEXT).scheduleData.scheduleDataTimeZone).toEqual({ utcOffset: '+00:00' })
   })
 })
 
@@ -94,7 +99,7 @@ describe('FR-156: a GRS JSON whose scheduleDataTimeZone is not a standard-time k
   it.each(STANDARD_KEYS.map((key) => [key]))('%s opens (FR-156: every standard-time row is a choice)', (key) => {
     const read = documentFromJson(withScheduleZone(key), KNOWN_VERSION)
     expect(read.ok, read.ok ? '' : JSON.stringify(read.faults).slice(0, 400)).toBe(true)
-    if (read.ok) expect(read.document.schedule.project.scheduleDataTimeZone).toBe(key)
+    if (read.ok) expect(read.document.scheduleData.scheduleDataTimeZone.utcOffset).toBe(offsetOfKey(key))
   })
 })
 
@@ -135,9 +140,11 @@ describe('FR-156 / T-376: the roster the code holds is the table', () => {
   })
 
   it('viewRegionOf: null (S-574), a daylight key and an OUTSIDE value (OP-6 default) show the schedule data zone; a standard key shows itself', () => {
-    expect(viewRegionOf('UTC+09:00', null)).toBe('UTC+09:00')
-    expect(viewRegionOf('UTC+09:00', 'UTC+01:00')).toBe('UTC+01:00')
-    for (const value of [...OUTSIDE, ...DAYLIGHT_KEYS]) expect(viewRegionOf('UTC+09:00', value), JSON.stringify(value)).toBe('UTC+09:00')
+    expect(viewRegionOf('UTC+09:00', { type: 'sameAsScheduleData' })).toBe('UTC+09:00')
+    expect(viewRegionOf('UTC+09:00', { type: 'fixed', ...baseOfKey('UTC+01:00') })).toBe('UTC+01:00')
+    for (const value of OUTSIDE) {
+      expect(viewRegionOf('UTC+09:00', { type: 'fixed', ...baseOfKey(value) }), JSON.stringify(value)).toBe('UTC+09:00')
+    }
   })
 })
 
@@ -153,7 +160,7 @@ function replacedBy(incoming: Document): Document {
     anotherOpenInProgress: false,
     unsavedEditsDiscardConfirmed: true,
     merge: null,
-    defaultSettings: current.documentSettings,
+    defaultSettings: current.documentSettings ?? {},
     importSessionId: 'cr-751',
   }
   const outcome = importDocument(request)
@@ -168,26 +175,28 @@ function withSetting(key: string, value: unknown): string {
 }
 
 // Spec: S-574, S-575
-const defaultOf = (id: string): unknown => JSON.parse(String(settingRow(id)['default']?.['lit']))
+const NO_DEFAULT = '\u2014'
+const defaultOf = (id: string): unknown => {
+  const cell = settingRow(id)['default']
+  return cell === NO_DEFAULT ? undefined : JSON.parse(String(cell?.['lit']))
+}
 
 // Spec: FR-156, OP-6, S-574, S-575
 describe('FR-156 / OP-6: a view key outside T-376 does not refuse; after a replace it is its default, the rest intact', () => {
   const baseline = replacedBy(decodedOk(FIXTURE_TEXT))
 
   it('premise: S-574 defaults to null and S-575 to []', () => {
-    expect(defaultOf('S-574')).toBe(null)
-    expect(defaultOf('S-575')).toEqual([])
+    expect(defaultOf('S-574')).toBeUndefined()
+    expect(defaultOf('S-575')).toBeUndefined()
   })
 
   const cases: readonly (readonly [string, string, unknown])[] = [
-    ['S-574', 'viewTimeZone', 'Mars/Base'],
-    ['S-574', 'viewTimeZone', 'Asia/Tokyo'],
-    ['S-574', 'viewTimeZone', ''],
-    // Why: CR-755 (X-r) -- the view base takes a standard-time key only; a daylight key goes back to the default.
-    ['S-574', 'viewTimeZone', 'UTC-07:00 DST'],
-    ['S-575', 'displayTimeZones', ['UTC+09:00', 'Mars/Base']],
-    ['S-575', 'displayTimeZones', ['Asia/Tokyo']],
-    ['S-575', 'displayTimeZones', 'UTC+09:00'],
+    ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: 'Mars/Base' }],
+    ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: 'Asia/Tokyo' }],
+    ['S-574', 'viewTimeZone', { type: 'fixed', utcOffset: '' }],
+    ['S-575', 'additionalTimeZones', [clockOfKey('UTC+09:00'), { utcOffset: 'Mars/Base', zoneNameType: 'standard' }]],
+    ['S-575', 'additionalTimeZones', [{ utcOffset: 'Asia/Tokyo', zoneNameType: 'standard' }]],
+    ['S-575', 'additionalTimeZones', clockOfKey('UTC+09:00')],
   ]
 
   // Spec: IMPS-738
@@ -200,7 +209,7 @@ describe('FR-156 / OP-6: a view key outside T-376 does not refuse; after a repla
       const replaced = replacedBy(read.document)
       const settings = replaced.documentSettings as unknown as Json
       expect(settings[key as string]).toEqual(defaultOf(id as string))
-      expect(replaced.schedule).toEqual(baseline.schedule)
+      expect(replaced.scheduleData).toEqual(baseline.scheduleData)
       const others = (one: Json): Json => Object.fromEntries(Object.entries(one).filter(([name]) => name !== key))
       expect(others(settings)).toEqual(others(baseline.documentSettings as unknown as Json))
     },
@@ -208,11 +217,14 @@ describe('FR-156 / OP-6: a view key outside T-376 does not refuse; after a repla
 
   it('a T-376 key in both keys is kept as written, a daylight key included in S-575 (the reset is only for values outside)', () => {
     const json = fixture()
-    json['documentSettings']['viewTimeZone'] = 'UTC+01:00'
-    json['documentSettings']['displayTimeZones'] = ['UTC+09:00', 'UTC-07:00 DST']
+    json['documentSettings']['viewTimeZone'] = { type: 'fixed', ...baseOfKey('UTC+01:00') }
+    json['documentSettings']['additionalTimeZones'] = [clockOfKey('UTC+09:00'), clockOfKey('UTC-07:00 DST')]
     const settings = replacedBy(decodedOk(JSON.stringify(json))).documentSettings as unknown as Json
-    expect(settings['viewTimeZone']).toBe('UTC+01:00')
-    expect(settings['displayTimeZones']).toEqual(['UTC+09:00', 'UTC-07:00 DST'])
+    expect(settings['viewTimeZone']).toEqual({ type: 'fixed', utcOffset: '+01:00' })
+    expect(settings['additionalTimeZones']).toEqual([
+      { utcOffset: '+09:00', zoneNameType: 'standard' },
+      { utcOffset: '-07:00', zoneNameType: 'daylight' },
+    ])
   })
 })
 
@@ -221,8 +233,7 @@ interface Span {
   readonly to: string
 }
 const spans = (...pairs: readonly (readonly [string, string])[]): Span[] => pairs.map(([from, to]) => ({ from, to }))
-const workingTimes = (list: readonly Span[]): Json[] =>
-  list.map((one, ordinal) => ({ ordinal, fromTime: one.from, toTime: one.to }))
+const workingTimes = (list: readonly Span[]): Json[] => list.map((one) => ({ fromTime: one.from, toTime: one.to }))
 
 // Why: 2026-11-04 is a Wednesday, a working weekday of the fixture calendar.
 const WEDNESDAY = '2026-11-04'
@@ -230,23 +241,24 @@ const WEDNESDAY = '2026-11-04'
 // Spec: AT-79, AT-80, AT-82
 function exceptionRow(recurrenceKind: number | null, dayWorking: boolean, list: readonly Span[]): Json {
   return {
-    ordinal: 0,
     name: 'cr-751 exception',
     fromDate: `${WEDNESDAY}T00:00:00`,
     toDate: `${WEDNESDAY}T23:59:00`,
     dayWorking,
-    recurrenceKind,
-    workingTimes: workingTimes(list),
-    carry: {},
-    carryElements: [],
+    ...(recurrenceKind === null ? {} : { type: recurrenceKind }),
+    ...(list.length === 0 ? {} : { workingTimes: workingTimes(list) }),
   }
 }
 
-function scheduleWith(exceptions: readonly Json[], minutesPerDay: number | null = null): Schedule {
+function scheduleWith(exceptions: readonly Json[], minutesPerDay: number | null = null): ScheduleData {
   const json = fixture()
-  json['schedule']['project']['minutesPerDay'] = minutesPerDay
-  json['schedule']['calendars'][0]['exceptions'] = exceptions.map((one, ordinal) => ({ ...one, ordinal }))
-  return decodedOk(JSON.stringify(json)).schedule as Schedule
+  const project = json['scheduleData']['project'] as Json
+  if (minutesPerDay === null) delete project['minutesPerDay']
+  else project['minutesPerDay'] = minutesPerDay
+  const calendar = json['scheduleData']['calendars'][0] as Json
+  if (exceptions.length === 0) delete calendar['exceptions']
+  else calendar['exceptions'] = exceptions
+  return decodedOk(JSON.stringify(json)).scheduleData
 }
 
 const S_128 = settingNumber('S-128')
@@ -315,7 +327,7 @@ describe('FR-054 / RS-89: isWorkingDayUnlikeMinutesPerDay counts one-off excepti
 
 function withWeekdaySpans(list: readonly Span[]): string {
   const json = fixture()
-  json['schedule']['calendars'][0]['weekDays'][3]['workingTimes'] = workingTimes(list)
+  json['scheduleData']['calendars'][0]['weekDays'][3]['workingTimes'] = workingTimes(list)
   return JSON.stringify(json)
 }
 

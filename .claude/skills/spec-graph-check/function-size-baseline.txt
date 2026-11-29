@@ -1,4 +1,5 @@
 excess-lines=5151 excess-branches=461
+# PRUNED 15 HELD lines now below the band on 2026-11-28 (CR-851 apply 2): agent-api-members.ts::exportPng, grs-json-schema.ts::collectFaults (walker patch), mspdi-codec.ts::tasksInWbsOrder (replaced by rowsInTreeOrder), task-group-tree-entrances.ts::commandFromRowEntry and task-group-panel.ts::taskGroupPanelFromSchedule (showMode, T-328), and the use-case edit routers editAnnotation, editDependency, editDocumentSettings, editResource, editTaskGroup, editTask, createTask, createTaskGroup, moveTaskGroup, setTaskPlanActualState (per-type handler tables, editedRecord); RENAMED layoutFromSchedule#8 -> #5 (same 64/15: three anonymous functions before it went away). Totals left for the coordinator to lower.
 # PRUNED task-group-panel.ts::panelIndexOf (held 72/20, now below the band) on 2026-11-27 (CR-862, FR-098): the folded counts moved to foldedCountsOf and the deepest-first walk to deepestFirstOf, so a pin drawn under a hide adds no count. Totals left for the coordinator to lower.
 # PRUNED armed-placement.ts::commandFromArmed (held 51/16, now below the band) on 2026-10-23 (CR-767 wave 2, FR-019): the highlight box placement moved to highlightBoxPlacement. Totals left for the coordinator to lower.
 # LOWERED totals 5170/465 -> 5151/461 on 2026-11-27 (JDG-520): B12 moved the pure part of tentativeDependencyOf (held 65/19) into LinkTasks, split in two below the band; the HELD line leaves.
@@ -69,20 +70,15 @@ excess-lines=5151 excess-branches=461
 # new ones. Raise a number, or add or keep a HELD line, only on purpose,
 # and say why in the commit.
 HELD src/adapter/agent-api-endpoint/agent-api-members.ts::agentApiMembers lines=269 branches=0
-HELD src/adapter/agent-api-endpoint/agent-api-members.ts::exportPng lines=62 branches=7
-HELD src/adapter/document-codec/grs-json-schema.ts::collectFaults lines=44 branches=16
-HELD src/adapter/document-codec/mspdi-codec.ts::tasksInWbsOrder lines=31 branches=16
 HELD src/adapter/document-codec/mspdi-xml.ts::readXml lines=87 branches=26
 HELD src/adapter/input-command-translator/input-command-translator.ts::commandFromEntry lines=139 branches=59
 HELD src/adapter/input-command-translator/input-command-translator.ts::pointerAssignment lines=39 branches=21
 HELD src/adapter/input-command-translator/item-grab.ts::commandFromGrab lines=122 branches=57
-HELD src/adapter/input-command-translator/task-group-tree-entrances.ts::commandFromRowEntry lines=57 branches=14
 HELD src/adapter/input-command-translator/screen-state-input.ts::screenEventFromEntry lines=37 branches=16
 HELD src/adapter/input-command-translator/selection-input.ts::selectionFromInput lines=62 branches=33
 HELD src/adapter/input-command-translator/shortcut-keys.ts::commandFromKey lines=77 branches=63
 HELD src/adapter/input-command-translator/wheel-input.ts::commandFromWheel lines=53 branches=17
 HELD src/adapter/screen-renderer/open-modals.ts::openModalFromSession lines=57 branches=8
-HELD src/adapter/screen-renderer/task-group-panel.ts::taskGroupPanelFromSchedule lines=52 branches=12
 HELD src/adapter/svg-renderer/schedule-grid.ts::rulerSvg lines=67 branches=10
 HELD src/adapter/svg-renderer/schedule-overlays.ts::overlayParts lines=84 branches=12
 HELD src/adapter/svg-renderer/schedule-task-figures.ts::taskFigureParts lines=178 branches=38
@@ -94,7 +90,7 @@ HELD src/entity/layout-engine/schedule-geometry/progress-line.ts::progressLineOf
 HELD src/entity/layout-engine/schedule-geometry/task-figures.ts::taskGeometryOf lines=58 branches=13
 HELD src/entity/layout-engine/schedule-layout/pinned-band.ts::pinnedBandOf lines=59 branches=9
 HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule lines=260 branches=20
-HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule#8 lines=64 branches=15
+HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule#5 lines=64 branches=15
 HELD src/framework/dom-input-source/dom-input-source.ts::domInputSource lines=205 branches=0
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::domScreenSurface lines=366 branches=0
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::readScreenPartAt lines=59 branches=30
@@ -116,16 +112,6 @@ HELD src/framework/single-html-shell/interaction-record.ts::interactionRecorderO
 HELD src/framework/single-html-shell/single-html-shell.ts::boot lines=215 branches=6
 HELD src/framework/single-html-shell/view-place.ts::heldViewPlaceOf lines=67 branches=0
 HELD src/use-case/apply-document-change/document-change-plan.ts::planDocumentReplacement lines=73 branches=12
-HELD src/use-case/edit-document/edit-annotation.ts::editAnnotation lines=129 branches=32
-HELD src/use-case/edit-document/edit-dependency.ts::editDependency lines=75 branches=17
-HELD src/use-case/edit-document/edit-document-settings.ts::editDocumentSettings lines=70 branches=19
-HELD src/use-case/edit-document/edit-resource.ts::editResource lines=132 branches=16
-HELD src/use-case/edit-document/edit-task-group.ts::editTaskGroup lines=105 branches=20
-HELD src/use-case/edit-document/edit-task.ts::editTask lines=98 branches=31
-HELD src/use-case/edit-document/task-create.ts::createTask lines=81 branches=6
-HELD src/use-case/edit-document/task-group-naming.ts::createTaskGroup lines=56 branches=10
-HELD src/use-case/edit-document/task-group-order.ts::moveTaskGroup lines=56 branches=12
-HELD src/use-case/edit-document/task-plan-actual.ts::setTaskPlanActualState lines=86 branches=14
 HELD src/use-case/import-document/import-document.ts::builtMerge lines=281 branches=54
 HELD src/use-case/import-document/import-document.ts::mergedDocument lines=94 branches=17
 HELD src/use-case/validate-imported-document/validate-imported-document.ts::validateImportedDocument lines=146 branches=24

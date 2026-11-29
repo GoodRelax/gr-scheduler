@@ -30,36 +30,41 @@ const END_SURFACE = bare(specTable('T-109').rows.find((one) => one.id === END_EN
 const ROW_ID = '11111111-1111-4111-8111-111111111111'
 
 const documentWith = (isProgressMarkerVisible: boolean): Document => {
-  const settings = { ...structuredClone(TEMPLATE.documentSettings), isProgressMarkerVisible }
+  const template = structuredClone(TEMPLATE.documentSettings)
+  const settings = {
+    ...template,
+    scheduleCanvasElements: { ...template.scheduleCanvasElements, isProgressStatusMarkVisible: isProgressMarkerVisible },
+  }
+  const scheduleData = structuredClone(TEMPLATE.scheduleData)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      ...structuredClone(TEMPLATE.schedule),
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: '2026-04-15T17:00:00' },
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
+    documentSettings: settings,
+    scheduleData: {
+      scheduleDataTimeZone: scheduleData.scheduleDataTimeZone,
+      sourceFormat: scheduleData.sourceFormat,
+      importedTopTaskOutlineLevel: scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project: { ...scheduleData.project, statusDate: '2026-04-15T17:00:00' },
+      calendars: scheduleData.calendars,
       tasks: [
         {
-          uid: 1, parentTaskUid: null, wbsOrder: 1, name: 'Held', start: '2026-04-06', finish: '2026-04-20',
-          milestone: false, deadline: null, notes: null, calendarUid: null, actualStart: null, stop: null,
-          actualFinish: null, resume: null, resumeValid: null, percentComplete: 0, fadeInDays: null,
-          fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
+          uid: 1, name: 'Held', start: '2026-04-06T00:00:00', finish: '2026-04-20T00:00:00',
+          milestone: false, percentComplete: 0, siblingIndex: 0,
+          grs: {
+            style: {
+              taskShape: 'rectangle',
+              fill: { color: { type: 'theme' }, opacityPercent: 100 },
+              stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+            },
+            taskGroupId: ROW_ID,
+          },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: ROW_ID, parentId: null, name: 'Alpha', derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: [{ taskUid: 1, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, style: { color: { type: 'theme' } } }],
     },
-    documentSettings: settings,
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -99,7 +104,7 @@ const benchOf = (isProgressMarkerVisible: boolean) => {
   }
   return {
     svg: () => shown,
-    settings: () => loop.document().documentSettings as unknown as Record<string, unknown>,
+    canvasElements: () => loop.document().documentSettings?.scheduleCanvasElements as unknown as Record<string, unknown>,
     pressEnd: (): void => {
       aimed = { part: END_SURFACE, entry: END_ENTRY, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
       send(pointer('down', 700, 20))
@@ -140,7 +145,7 @@ describe('DFC-1229: a diagnosis draws the progress markers whatever S-63 holds (
   it('FR-133 starting a diagnosis does not write S-63 (MUST NOT)', () => {
     const bench = benchOf(false)
     bench.pressDiagnose()
-    expect(bench.settings()['isProgressMarkerVisible']).toBe(false)
+    expect(bench.canvasElements()['isProgressStatusMarkVisible']).toBe(false)
   })
 
   it('FR-130 the second press of the entrance closes the window alone: the markers stay drawn (CR-781)', () => {
@@ -156,7 +161,7 @@ describe('DFC-1229: a diagnosis draws the progress markers whatever S-63 holds (
     bench.pressDiagnose()
     bench.pressEnd()
     expect(hasMarkers(bench.svg())).toBe(false)
-    expect(bench.settings()['isProgressMarkerVisible']).toBe(false)
+    expect(bench.canvasElements()['isProgressStatusMarkVisible']).toBe(false)
   })
 
   it('FR-133 with S-63 true the markers stay drawn through a diagnosis', () => {

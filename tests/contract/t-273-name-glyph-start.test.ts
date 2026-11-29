@@ -77,14 +77,14 @@ const SHORT = 'ab'
 const LONG = 'a name that is far too long to stand inside a narrow bar'
 const WIDE_ACTUAL = { actualStart: day(2), actualFinish: day(26), percentComplete: 60 }
 const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5), percentComplete: 20 }
-const NO_MARKER = { isProgressMarkerVisible: false }
+const NO_MARKER = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 
 // Spec: S-63
 const rectangle = (over: Record<string, unknown>, settings: Record<string, unknown> = {}, name = SHORT): Scene =>
   sceneOf({
     tasks: [taskOf({ name, start: day(2), finish: day(28), ...over })],
-    shapeKind: 'rectangle',
-    settings: { isProgressMarkerVisible: true, ...settings },
+    taskShape: 'rectangle',
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 const milestone = (settings: Record<string, unknown> = {}): Scene =>
@@ -100,8 +100,7 @@ const milestone = (settings: Record<string, unknown> = {}): Scene =>
         percentComplete: 100,
       }),
     ],
-    shapeKind: 'milestone',
-    settings: { isProgressMarkerVisible: true, ...settings },
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 describe('FR-002 -- the manuscript these cases are driven by', () => {

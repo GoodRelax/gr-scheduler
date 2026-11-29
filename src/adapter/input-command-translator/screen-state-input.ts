@@ -8,6 +8,7 @@ import {
   compareDays,
   dayOf,
   taskByUid,
+  standardTimeZoneKeyOf,
   textOfDay,
   viewRegionOf,
   type CalendarDay,
@@ -54,6 +55,7 @@ import {
   pressedRowOf,
   rememberedActualIn,
   type InputContext,
+  settingsOf,
 } from './input-command-translator'
 
 const HELP_MODAL = 'Help Window'
@@ -125,7 +127,7 @@ function surfaceEntered(surfaceName: string): ScreenValuesEvent {
 /** @purity pure */
 function heldCalendarDraftOf(context: InputContext): CalendarDraft {
   const held = context.screen.calendarDraftState
-  return held.kind === 'drafted' ? held.calendarDraft : calendarDraftOf(context.document.schedule)
+  return held.kind === 'drafted' ? held.calendarDraft : calendarDraftOf(context.document.scheduleData)
 }
 
 // Why: an edit that leaves the draft as it is moves nothing (calendar-draft.ts hands the same draft back).
@@ -136,24 +138,22 @@ function calendarDraftEdited(context: InputContext, edit: (draft: CalendarDraft)
   return after === before ? null : { type: 'calendarDraftEdited', calendarDraft: after }
 }
 
-// Why: the drawn row names its place in the draft's list; the draft's edits find an exception by its ordinal (AT-77).
+// Why: the drawn row names its place in the draft's list; the beta Exception has no ordinal (CR-851), so the draft's
+// edits find an exception by that place.
 /** @purity pure */
 function exceptionEdited(
   context: InputContext,
   index: number,
-  edit: (draft: CalendarDraft, ordinal: number) => CalendarDraft,
+  edit: (draft: CalendarDraft, index: number) => CalendarDraft,
 ): ScreenValuesEvent | null {
-  return calendarDraftEdited(context, (draft) => {
-    const ordinal = draft.exceptions[index]?.ordinal
-    return ordinal === undefined ? draft : edit(draft, ordinal)
-  })
+  return calendarDraftEdited(context, (draft) => (draft.exceptions[index] === undefined ? draft : edit(draft, index)))
 }
 
 /** @purity pure */
 function exceptionAdded(context: InputContext): ScreenValuesEvent | null {
   const today = dayOf(context.today)
   if (today === null) return null
-  return calendarDraftEdited(context, (draft) => withExceptionAdded(draft, context.document.schedule, today))
+  return calendarDraftEdited(context, (draft) => withExceptionAdded(draft, context.document.scheduleData, today))
 }
 
 // Why: the entrances of one row: IC-133's place is the weekday's AT-73 code, the others' the row's place in the draft.
@@ -323,10 +323,10 @@ function screenEventAfterMarkerPress(
 ): ScreenValuesEvent | null {
   const uid = markerReleasedOf(input, context)
   if (uid === null || isDiagnosisRowAskedFor(uid, context)) return null
-  const task = taskByUid(context.document.schedule, uid)
+  const task = taskByUid(context.document.scheduleData, uid)
   if (task === null) return null
   const remembered = rememberedActualIn(context, uid)
-  const snapAt = snapMinutesOf(context.layout.pxPerDay, context.document.documentSettings)
+  const snapAt = snapMinutesOf(context.layout.pxPerDay, settingsOf(context.document))
   const turned = cycleTaskPlanActualState(task, remembered, {
     startSide: task.start,
     floorDay: task.start,
@@ -336,7 +336,11 @@ function screenEventAfterMarkerPress(
     type: 'progressMarkerPressed',
     taskUid: uid,
     rememberedActual: turned.remembered,
-    writes: [{ kind: 'cycleTaskPlanActualState', taskUid: uid, remembered, snapMinutes: snapAt }],
+    writes: [
+      remembered === null
+        ? { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes: snapAt }
+        : { type: 'cycleTaskProgressStatus', taskUid: uid, removedActual: remembered, snapMinutes: snapAt },
+    ],
   }
 }
 
@@ -391,7 +395,10 @@ function baseTimeZoneDraftEventOf(
   if (column === 'keepGlobalTime' || column === 'keepLocalTime') return { type: 'baseChangeEntryPressed', chosenWay: column }
   if (text === '') return null
   const document = context.document
-  const shownBase = viewRegionOf(document.schedule.project.scheduleDataTimeZone, document.documentSettings.viewTimeZone)
+  const shownBase = viewRegionOf(
+    standardTimeZoneKeyOf(document.scheduleData.scheduleDataTimeZone.utcOffset),
+    settingsOf(document).viewTimeZone,
+  )
   return { type: 'baseTimeZoneChosen', chosenRegion: text, isOtherThanShownBase: text !== shownBase }
 }
 

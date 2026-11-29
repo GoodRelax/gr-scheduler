@@ -85,7 +85,7 @@ describe('T-064 PI-1 -- the generated table holds the call-shape sentences of th
     ['workingTimeCounterOf', HOW_TO_CALL, ['`WorkingCalendar`', '`workingCalendarOf`']],
     ['WorkingTimeCounter', HOW_TO_CALL, ['`plannedLengthMinutes`', '`actualLengthMinutes`', '`Task`']],
     ['finishSideDayFrom', HOW_TO_CALL, ['`dayOf`', '`finishSideDayOf`']],
-    ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`DelayFixRow`', '`choices`', 'yyyy-mm-dd']],
+    ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`FixProposalRow`', '`choices`', 'yyyy-mm-dd']],
   ]
 
   it.each(CASES)('%s: the source has one such sentence, and the printed entry holds it word for word', (name, opening, words) => {
@@ -108,7 +108,7 @@ const CALENDAR_DOCUMENT = documentOf(
   ],
   { statusDate: BEFORE_ALL },
 )
-const CALENDAR = workingCalendarOf(CALENDAR_DOCUMENT.schedule)
+const CALENDAR = workingCalendarOf(CALENDAR_DOCUMENT.scheduleData)
 const documentTask = (uid: number): Task => taskIn(CALENDAR_DOCUMENT, uid) as unknown as Task
 
 const looseTask = (fields: Partial<Record<'start' | 'finish' | 'actualStart' | 'stop' | 'actualFinish', string | null>>, milestone = false): Task =>
@@ -244,13 +244,13 @@ const checkedCommands = (rows: readonly FixRow[]): readonly Loose[] =>
 
 const choose = (row: KeyedRow, choice: Choice) => ({ key: row.key, checked: true, choice: choice.key, date: null })
 
-// Why: FA-15 names two commands, CM-11 for moving the successor and CM-37 for deleting the line; the choice that deletes
+// Why: FA-15 names two commands, setTaskPlanDates for moving the successor and CM-37 for deleting the line; the choice that deletes
 // the line is the one whose bundle holds the CM-37 command (deleteDependency, T-108). Its predecessor names the line.
 function deletingChoiceOf(document: Document, row: KeyedRow): { readonly choice: Choice; readonly predecessorUid: number } {
   const found: { choice: Choice; predecessorUid: number }[] = []
   for (const choice of row.choices ?? []) {
     const commands = checkedCommands(proposed(document, [choose(row, choice)]))
-    const deletions = commands.filter((one) => one['kind'] === 'deleteDependency')
+    const deletions = commands.filter((one) => one['type'] === 'deleteDependency')
     if (deletions.length === 1) found.push({ choice, predecessorUid: deletions[0]?.['predecessorUid'] as number })
   }
   if (found.length !== 1) throw new Error(`FA-15 row ${row.key}: expected one choice that deletes the line, got ${String(found.length)}`)
@@ -258,7 +258,7 @@ function deletingChoiceOf(document: Document, row: KeyedRow): { readonly choice:
 }
 
 const predecessorsOf = (document: Document, uid: number): number[] =>
-  (taskIn(document, uid)['dependencies'] as readonly Loose[]).map((one) => one['predecessorUid'] as number)
+  ((taskIn(document, uid)['predecessorLinks'] ?? []) as readonly Loose[]).map((one) => one['predecessorUid'] as number)
 
 // Spec: VC-15
 describe('T-310 VC-15 -- the scene: two late predecessors raise VC-15 twice on the integration test', () => {
@@ -314,7 +314,7 @@ describe('T-346 RW-16 -- a fix row is the observation, the Task, the column and 
 
     const commands = checkedCommands(again)
     expect(commands).toHaveLength(1)
-    expect(commands[0]).toMatchObject({ kind: 'deleteDependency', predecessorUid, successorUid: INTEGRATION })
+    expect(commands[0]).toMatchObject({ type: 'deleteDependency', predecessorUid, successorUid: INTEGRATION })
     const written_ = written(heldOf(document), commands as unknown as readonly DocumentCommand[]).document
     expect(predecessorsOf(written_, INTEGRATION)).toEqual([A, B].filter((one) => one !== predecessorUid))
   })
@@ -327,8 +327,8 @@ describe('T-346 RW-16 -- a fix row is the observation, the Task, the column and 
     const rows = proposed(document, [choose(first, firstDelete), choose(second, secondMove)])
     const commands = checkedCommands(rows)
     expect(commands).toHaveLength(2)
-    expect(commands.filter((one) => one['kind'] === 'deleteDependency')).toHaveLength(1)
-    expect(JSON.stringify(commands.find((one) => one['kind'] !== 'deleteDependency'))).toContain(String(INTEGRATION))
+    expect(commands.filter((one) => one['type'] === 'deleteDependency')).toHaveLength(1)
+    expect(JSON.stringify(commands.find((one) => one['type'] !== 'deleteDependency'))).toContain(String(INTEGRATION))
     expect(vc15RowsOf(rows).map((one) => one.key).sort()).toEqual([first.key, second.key].sort())
   })
 })

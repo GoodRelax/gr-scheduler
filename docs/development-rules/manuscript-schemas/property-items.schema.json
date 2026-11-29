@@ -47,7 +47,7 @@
       "pattern": "^PR-[0-9]+$"
      },
      "columns": {
-      "description": "The GRS JSON column names this row edits, in the order they are drawn. One row may carry several (PR-3 carries start and finish).",
+      "description": "The GRS JSON columns this row edits, in the order they are drawn. One row may carry several (PR-3 carries start and finish). Each is the column's path from its entity (appliesTo), dotted where the schema nests it (CR-851: grs.style.fill.color, style.font.sizePx).",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -80,14 +80,14 @@
       "type": "boolean"
      },
      "appliesTo": {
-      "description": "Which selection this row belongs to. FR-006 (MUST) makes the panel print only the rows whose appliesTo matches what is selected, and forbids printing the others -- without it a TaskGroup's height would be drawn on a Task's panel, because the array's order IS the print order and every row in it would be printed. Absent means Task. A CommentBox row is one whose entrance is the panel (FR-097). A Dependency row is printed when a dependency line is selected (FR-009).",
+      "description": "Which selection this row belongs to. FR-006 (MUST) makes the panel print only the rows whose appliesTo matches what is selected, and forbids printing the others -- without it a TaskGroup's height would be drawn on a Task's panel, because the array's order IS the print order and every row in it would be printed. Absent means Task. A CommentBox row is one whose entrance is the panel (FR-097). A PredecessorLink row (a dependency, held by its successor) is printed when a dependency line is selected (FR-009).",
       "type": "string",
       "enum": [
        "Task",
        "TaskGroup",
        "CommentBox",
        "HighlightBox",
-       "Dependency"
+       "PredecessorLink"
       ]
      },
      "shownFor": {

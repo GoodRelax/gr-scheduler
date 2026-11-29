@@ -83,15 +83,15 @@ function templateDocument(): Document {
 
 const START = templateDocument()
 
-const FIRST_GROUP_ID = START.schedule.taskGroups[0]?.id ?? ''
-const FIRST_TASK_UID = START.schedule.tasks[0]?.uid ?? 0
+const FIRST_GROUP_ID = START.scheduleData.taskGroups?.[0]?.id ?? ''
+const FIRST_TASK_UID = START.scheduleData.tasks?.[0]?.uid ?? 0
 
 const pinnedIn = (document: Document): readonly string[] =>
   ((document.documentSettings as unknown as Record<string, unknown>)[PINNED_KEY] ??
     []) as readonly string[]
 
 const firstTaskNameIn = (document: Document): string | null =>
-  document.schedule.tasks[0]?.name ?? null
+  document.scheduleData.tasks?.[0]?.name ?? null
 
 // Why: LY-5 keeps these outside the three inner layers, so they arrive as
 // arguments; taskGroupAreaWidthWithoutPanels is wide enough that FR-052 never binds.
@@ -149,6 +149,7 @@ function bench(): Bench {
       return applyDocumentChange(
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands,
           moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
@@ -194,15 +195,13 @@ function mustUndo(one: Bench, why: string): Document {
 }
 
 const pin = (taskGroupId: string): DocumentCommand =>
-  ({ kind: commandKindOf('CM-68'), taskGroupId }) as unknown as DocumentCommand
+  ({ type: commandKindOf('CM-68'), taskGroupId }) as unknown as DocumentCommand
 
 const unpin = (taskGroupId: string): DocumentCommand =>
-  ({ kind: commandKindOf('CM-69'), taskGroupId }) as unknown as DocumentCommand
+  ({ type: commandKindOf('CM-69'), taskGroupId }) as unknown as DocumentCommand
 
-// Why: the unrelated edit (CM-9) writes into the schedule-data group only,
-// so it cannot move S-126 -- every post-undo assertion is the history's alone.
 const rename = (name: string): DocumentCommand =>
-  ({ kind: commandKindOf('CM-9'), taskUid: FIRST_TASK_UID, name }) as unknown as DocumentCommand
+  ({ type: commandKindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name } }) as unknown as DocumentCommand
 
 const NAME_BEFORE = firstTaskNameIn(START)
 const NAME_AFTER = 'RenamedWhileATaskGroupWasPinned'
@@ -281,11 +280,11 @@ describe('FR-031 / 表 T-027 UN-14 -- an undo takes a pin back', () => {
   // the document as it stood before the pin, so undoing it must remove the pin.
   it('⛔ an unrelated edit made BEFORE the pin is not what the undo takes back', () => {
     const one = bench()
-    mustWrite(one, [rename(NAME_AFTER)], 'CM-9')
+    mustWrite(one, [rename(NAME_AFTER)], 'CM-105')
     mustWrite(one, [pin(FIRST_GROUP_ID)], 'CM-68')
     expect(one.depth()).toBe(2)
 
-    const after = mustUndo(one, 'the undo of CM-68 over an earlier CM-9')
+    const after = mustUndo(one, 'the undo of CM-68 over an earlier CM-105')
 
     expect(pinnedIn(after)).toEqual([])
     expect(firstTaskNameIn(after)).toBe(NAME_AFTER)
@@ -293,14 +292,14 @@ describe('FR-031 / 表 T-027 UN-14 -- an undo takes a pin back', () => {
   })
 
   it('⛔ the pin outlives the undo of a LATER edit, and the next undo takes it back', () => {
-    // Why: the step CM-9 pushed carries the document as it stood before that
+    // Why: the step setTaskName pushed carries the document as it stood before that
     // rename, and it was already pinned, so this undo hands the pin back.
     const one = bench()
     mustWrite(one, [pin(FIRST_GROUP_ID)], 'CM-68')
-    mustWrite(one, [rename(NAME_AFTER)], 'CM-9')
+    mustWrite(one, [rename(NAME_AFTER)], 'CM-105')
     expect(one.depth()).toBe(2)
 
-    const afterFirst = mustUndo(one, 'the undo of the unrelated CM-9')
+    const afterFirst = mustUndo(one, 'the undo of the unrelated CM-105')
     expect(firstTaskNameIn(afterFirst)).toBe(NAME_BEFORE)
     expect(pinnedIn(afterFirst)).toEqual([FIRST_GROUP_ID])
 

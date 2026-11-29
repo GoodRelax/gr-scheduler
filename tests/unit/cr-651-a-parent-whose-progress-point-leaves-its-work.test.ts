@@ -13,9 +13,10 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import type { CalendarDay, DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import type { ChangeStep, DocumentCommand } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
-import { editProject } from '../../src/use-case/edit-document/edit-document'
+import { editDocumentSettings } from '../../src/use-case/edit-document/edit-document'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 
 type Loose = Record<string, unknown>
@@ -54,8 +55,8 @@ const S_487_DEFAULT = ((): number => {
 })()
 const S_487_KEY = (settingRow('S-487').key ?? '').replace(/`/g, '')
 
-// Spec: CM-87
-const CM_87_NAME = bare(cellOf('T-108', 'CM-87', '確定名')).replace(/`/g, '')
+// Spec: CM-111
+const cm111Name = (): string => bare(cellOf('T-108', 'CM-111', '確定名')).replace(/`/g, '')
 
 // Spec: FR-073
 // Why: CR-651 E-11 raised the version; CR-699 raised it again, so the bundled documents follow the manifest.
@@ -90,14 +91,20 @@ interface Row {
   readonly tasks: readonly Loose[]
 }
 
+const rowUuidOf = (id: string): string => `65100000-0000-4000-8000-${id.replace(/[^0-9]/g, '').padStart(12, '0')}`
+
+const toleranceOf = (document: Document): number | undefined =>
+  document.documentSettings?.delayDiagnosisSettings?.parentTaskProgressToleranceWorkingDays
+
 function documentOf(rows: readonly Row[], tolerance: number = S_487_DEFAULT, statusDate: string = STATUS): Document {
-  const raw = taskGroupDocument(rows.map((row) => ({ id: row.id, parentId: row.parentId })))
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.project[S_487_KEY] = tolerance
-  raw.schedule.tasks = rows.flatMap((row) => row.tasks)
-  raw.schedule.taskGroupMembers = rows.flatMap((row) =>
-    row.tasks.map((task) => ({ taskUid: task['uid'], taskGroupId: row.id })),
+  const raw = taskGroupDocument(
+    rows.map((row) => ({ id: rowUuidOf(row.id), parentId: row.parentId === null ? null : rowUuidOf(row.parentId) })),
+  )
+  raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.documentSettings.delayDiagnosisSettings = { parentTaskProgressToleranceWorkingDays: tolerance }
+  raw.scheduleData.tasks = rows.flatMap((row) =>
+    row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: rowUuidOf(row.id) } })),
   )
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
@@ -111,7 +118,7 @@ const familyOf = (parent: Loose, children: readonly Loose[]): readonly Row[] => 
 ]
 
 function diagnose(document: Document): DelayDiagnosticsReport {
-  return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 type Finding = DelayDiagnosticsReport['findings'][number]
@@ -138,9 +145,13 @@ function calendarDayOf(text: string): CalendarDay {
 }
 
 function withTolerance(document: Document, tolerance: number): Document {
+  const settings = document.documentSettings
   return {
     ...document,
-    schedule: { ...document.schedule, project: { ...document.schedule.project, [S_487_KEY]: tolerance } },
+    documentSettings: {
+      ...settings,
+      delayDiagnosisSettings: { ...settings?.delayDiagnosisSettings, parentTaskProgressToleranceWorkingDays: tolerance },
+    },
   } as Document
 }
 
@@ -189,18 +200,19 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     ['T-311', 'VS-6', '観点', '外れは文書の暦（`FR-054`）の稼働時間の分で、親の点から外れた側の端の点まで数え'],
     ['T-022', 'PL-3', '頂点', 'もし `resume` < 基準日 の場合、`GRS` は、`resume` に頂点を打つこと。'],
     ['T-022', 'PL-4', '頂点', 'もし `start` < 基準日 の場合、`GRS` は、`start` に頂点を打つこと。'],
-    ['T-108', 'CM-87', '正', '`FR-131`'],
+    ['T-108', 'CM-111', '正', '`FR-131`'],
   ] as const)('%s %s still says: %s', (table, id, heading, sentence) => {
     expect(cellOf(table, id, heading)).toContain(sentence)
   })
 
-  it('S-487 holds the key parentTaskProgressToleranceDays with an integer default of at least 0', () => {
-    expect(S_487_KEY).toBe('parentTaskProgressToleranceDays')
+  it('S-487 holds the key delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays with an integer default of at least 0', () => {
+    expect(S_487_KEY).toBe('delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays')
     expect(S_487_DEFAULT).toBeGreaterThanOrEqual(0)
   })
 
-  it('CM-87 is named setParentTaskProgressToleranceDays in T-108', () => {
-    expect(CM_87_NAME).toBe('setParentTaskProgressToleranceDays')
+  it('the tolerance set (folded into CM-111 by JDG-3267) -- editDocumentSettings in T-108 sets /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays', () => {
+    expect(cm111Name()).toBe('editDocumentSettings')
+    expect(cellOf('T-108', 'CM-111', '運ぶ値')).toContain('`/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`')
   })
 })
 
@@ -208,7 +220,7 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
   const statusDay = (): CalendarDay => calendarDayOf(STATUS_DAY)
   const pointOf = (task: Loose): string | null => {
     const document = documentOf([{ id: 'r0', parentId: null, tasks: [taskOf(G, { name: 'One', ...task })] }])
-    const found = document.schedule.tasks.find((one) => one.uid === G)
+    const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === G)
     if (found === undefined) throw new Error('the task did not decode')
     const seam = (scheduleEntry as unknown as { progressPointDayOf?: (task: unknown, statusDate: CalendarDay) => unknown })
       .progressPointDayOf
@@ -499,7 +511,7 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
 
   it.each(cases)('VS-6 S-487 %s: %i at the default tolerance, %i at 7', (file, atDefault, atWeekly) => {
     const document = sample(file)
-    expect(document.schedule.project.parentTaskProgressToleranceDays).toBe(S_487_DEFAULT)
+    expect(toleranceOf(document)).toBe(S_487_DEFAULT)
     const atDefaultFound = vs6Of(diagnose(document))
     expect(atDefaultFound, describeFound(atDefaultFound)).toHaveLength(atDefault)
     const atWeeklyFound = vs6Of(diagnose(withTolerance(document, WEEKLY_TOLERANCE)))
@@ -522,42 +534,52 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
   // Why: CR-716 retired "the marker states do not move with the tolerance" -- T-315 DG-1 names the VS-6 parent.
 })
 
-describe('CR-651 AT-156 FR-073 -- the bundled documents carry the new column and the new version', () => {
+describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and the new version', () => {
   it.each([
     ['startup-template.json', TEMPLATE_TEXT],
     ['empty-document.json', EMPTY_DOCUMENT_TEXT],
-  ] as const)('AT-156 FR-073 %s: schemaVersion is the manifest version and project.parentTaskProgressToleranceDays = S-487', (_file, text) => {
-    const raw = JSON.parse(text) as { schemaVersion: string; schedule: { project: Loose } }
-    expect(raw.schemaVersion).toBe(SCHEMA_VERSION)
-    expect(raw.schedule.project[S_487_KEY]).toBe(S_487_DEFAULT)
+  ] as const)('S-487 FR-073 %s: schemaVersion is the manifest version and project.parentTaskProgressToleranceDays = S-487', (_file, text) => {
+    const raw = JSON.parse(text) as { schemaVersionUtc: string; documentSettings: { delayDiagnosisSettings: Loose } }
+    expect(raw.schemaVersionUtc).toBe(SCHEMA_VERSION)
+    expect(raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 
-  it('AT-156 the GRS JSON round trip keeps the value', () => {
+  it('S-487 the GRS JSON round trip keeps the value', () => {
     const document = withTolerance(currentDocument(), 6)
     const read = documentFromJson(jsonFromDocument(document))
     expect(read.ok).toBe(true)
-    if (read.ok) expect(read.document.schedule.project.parentTaskProgressToleranceDays).toBe(6)
+    if (read.ok) expect(toleranceOf(read.document)).toBe(6)
+  })
+
+  it('S-487 a GRS JSON without parentTaskProgressToleranceWorkingDays opens and reads the S-487 default', () => {
+    const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
+    delete raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']
+    const read = documentFromJson(JSON.stringify(raw))
+    expect(read.ok).toBe(true)
+    if (read.ok) expect(toleranceOf(read.document)).toBeUndefined()
+    expect(SETTINGS_DEFAULTS['delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 
   it.each([
-    ['the key is missing', undefined],
-    ['-1', -1],
-    ['1.5', 1.5],
-    ['null', null],
-  ] as const)('AT-156 a GRS JSON whose parentTaskProgressToleranceDays is %s is refused', (_name, value) => {
-    const raw = JSON.parse(TEMPLATE_TEXT) as { schedule: { project: Loose } }
-    if (value === undefined) delete raw.schedule.project[S_487_KEY]
-    else raw.schedule.project[S_487_KEY] = value
-    expect(documentFromJson(JSON.stringify(raw)).ok).toBe(false)
+    ['-1', -1, 'pulled up to the lower bound 0', 0],
+    ['1.5', 1.5, 'the S-487 default', S_487_DEFAULT],
+    ['null', null, 'the S-487 default', S_487_DEFAULT],
+  ] as const)('S-487 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s opens with %s in its place', (_name, value, _what, expected) => {
+    const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
+    const held = raw.documentSettings.delayDiagnosisSettings
+    held['parentTaskProgressToleranceWorkingDays'] = value
+    const read = documentFromJson(JSON.stringify(raw))
+    expect(read.ok).toBe(true)
+    if (read.ok) expect(toleranceOf(read.document)).toBe(expected)
   })
 
-  it('AT-156 an MSPDI open keeps the current document value (as themeHue does)', () => {
+  it('S-487 an MSPDI open keeps the current document value (as themeHue does)', () => {
     const opened = sampleDocument(LARGE_FILE, currentDocument(WEEKLY_TOLERANCE))
-    expect(opened.schedule.project.parentTaskProgressToleranceDays).toBe(WEEKLY_TOLERANCE)
+    expect(toleranceOf(opened)).toBe(WEEKLY_TOLERANCE)
     expect(vs6Of(diagnose(opened))).toHaveLength(4)
   })
 
-  it('AT-156 the MSPDI export does not write the value', () => {
+  it('S-487 the MSPDI export does not write the value', () => {
     const text = mspdiFromDocument(withTolerance(currentDocument(), 6), '2026-10-04T09:00:00').text
     expect(text).not.toContain(S_487_KEY)
     expect(text.toLowerCase()).not.toContain('tolerance')
@@ -569,29 +591,30 @@ const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 
-const cm87 = (parentTaskProgressToleranceDays: number): DocumentCommand =>
-  ({ kind: CM_87_NAME, parentTaskProgressToleranceDays }) as unknown as DocumentCommand
+const cm87 = (parentTaskProgressToleranceWorkingDays: number): DocumentCommand =>
+  ({ type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays } } }) as unknown as DocumentCommand
 
-describe('CR-651 CM-87 FR-131 -- setParentTaskProgressToleranceDays', () => {
-  it.each([0, 3, 1000])('CM-87 accepts the integer %i and writes it to Project.parentTaskProgressToleranceDays', (value) => {
-    const result = editProject(currentDocument(), cm87(value) as never)
+describe('CR-651 CM-111 FR-131 -- setParentTaskProgressToleranceDays', () => {
+  it.each([0, 3, 1000])('CM-111 accepts the integer %i and writes it to Project.parentTaskProgressToleranceDays', (value) => {
+    const result = editDocumentSettings(currentDocument(), cm87(value) as never, LIMITS)
     expect(result.ok).toBe(true)
-    if (result.ok) expect(result.document.schedule.project.parentTaskProgressToleranceDays).toBe(value)
+    if (result.ok) expect(toleranceOf(result.document)).toBe(value)
   })
 
   // Spec: IMPS-577
-  it.each([-1, 1.5, Number.NaN])('CM-87 refuses %s (FR-131: never clamped into range)', (value) => {
+  it.each([-1, 1.5, Number.NaN])('CM-111 refuses %s (FR-131: never clamped into range)', (value) => {
     const document = currentDocument()
-    const result = editProject(document, cm87(value) as never)
+    const result = editDocumentSettings(document, cm87(value) as never, LIMITS)
     expect(result.ok).toBe(false)
-    expect(document.schedule.project.parentTaskProgressToleranceDays).toBe(S_487_DEFAULT)
+    expect(toleranceOf(document)).toBe(S_487_DEFAULT)
   })
 
   // Spec: IMPS-575
-  it('CM-87 UN-13: one undo step, and undo restores the old value', () => {
+  it('CM-111 UN-13: one undo step, and undo restores the old value', () => {
     const document = currentDocument()
     const plan = planDocumentChange({
       defaultTaskGroupName: 'fixture default task group name',
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       document,
       expectedStamp: document.documentStamp,
       commands: [cm87(5)],
@@ -604,17 +627,18 @@ describe('CR-651 CM-87 FR-131 -- setParentTaskProgressToleranceDays', () => {
     })
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(plan.document.schedule.project.parentTaskProgressToleranceDays).toBe(5)
+    expect(toleranceOf(plan.document)).toBe(5)
     expect(plan.history.done).toHaveLength(1)
     const undone = undoEdit({ document: plan.document, history: plan.history })
     expect(undone.undone).toBe(true)
-    expect(undone.next.document.schedule.project.parentTaskProgressToleranceDays).toBe(S_487_DEFAULT)
+    expect(toleranceOf(undone.next.document)).toBe(S_487_DEFAULT)
   })
 
-  it('CM-87 a refused value throws the whole bundle away (no step is recorded)', () => {
+  it('CM-111 a refused value throws the whole bundle away (no step is recorded)', () => {
     const document = currentDocument()
     const plan = planDocumentChange({
       defaultTaskGroupName: 'fixture default task group name',
+      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       document,
       expectedStamp: document.documentStamp,
       commands: [cm87(-1)],

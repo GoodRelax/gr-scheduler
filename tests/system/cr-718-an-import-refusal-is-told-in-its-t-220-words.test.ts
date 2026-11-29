@@ -91,8 +91,8 @@ async function dropOpen(page: Page, name: string, text: string): Promise<void> {
 }
 
 /** @purity pure */
-function editedDocument(change: (built: { schedule: { project: Record<string, unknown>; tasks: Record<string, unknown>[] } }) => void): string {
-  const built = JSON.parse(taskGroupsDocument({ rows: 2, title: 'Refused file' })) as { schedule: { project: Record<string, unknown>; tasks: Record<string, unknown>[] } }
+function editedDocument(change: (built: { scheduleData: { project: Record<string, unknown>; tasks: Record<string, unknown>[] } }) => void): string {
+  const built = JSON.parse(taskGroupsDocument({ rows: 2, title: 'Refused file' })) as { scheduleData: { project: Record<string, unknown>; tasks: Record<string, unknown>[] } }
   change(built)
   return JSON.stringify(built)
 }
@@ -102,15 +102,15 @@ const CASES: readonly (readonly [string, string, string])[] = [
     'a Task that finishes before it starts',
     'IV-10',
     editedDocument((built) => {
-      built.schedule.tasks[0]!['start'] = '2026-03-04T08:00:00'
-      built.schedule.tasks[0]!['finish'] = '2026-03-02T17:00:00'
+      built.scheduleData.tasks[0]!['start'] = '2026-03-04T08:00:00'
+      built.scheduleData.tasks[0]!['finish'] = '2026-03-02T17:00:00'
     }),
   ],
   [
     'a Project date before importMinDate',
     'IV-14',
     editedDocument((built) => {
-      built.schedule.project['creationDate'] = BEFORE_MIN_DATE
+      built.scheduleData.project['creationDate'] = BEFORE_MIN_DATE
     }),
   ],
 ]
@@ -130,13 +130,13 @@ test.describe(`FR-076 (MUST): ${AN_IMPORT_REFUSAL_CARRIES_ITS_T_220_ROW.slice(0,
     test(`${what} is told with the ${specTableRowId} words, not with RS-15, and the open document is kept`, async ({ page }) => {
       await launch(page)
       await enableAgentApi(page)
-      const titleBefore = (await readDocument(page)).schedule.project['title']
+      const titleBefore = (await readDocument(page)).scheduleData.project['title']
       await dropOpen(page, `cr-718-${specTableRowId.toLowerCase()}.json`, text)
       expect(await waitForWords(page, NOTIFICATION_AREA, wordsOf('invariants', specTableRowId)), `${specTableRowId} words are told`).toBe(true)
       const told = await textOf(page, NOTIFICATION_AREA)
       expect(saysAny(told, wordsOf('reasons', 'RS-15')), `${NO_FALL_TO_A_T_233_ROW} -- RS-15 is not told`).toBe(false)
       expect(saysAny(told, wordsOf('reasons', 'RS-10')), 'RS-10 is not told').toBe(false)
-      expect((await readDocument(page)).schedule.project['title'], 'the refused file did not replace the open document').toBe(titleBefore)
+      expect((await readDocument(page)).scheduleData.project['title'], 'the refused file did not replace the open document').toBe(titleBefore)
     })
   }
 })

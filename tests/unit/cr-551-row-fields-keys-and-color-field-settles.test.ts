@@ -18,7 +18,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { pointerOf, taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { pointerOf, taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -176,20 +176,24 @@ function pointerPress(built: Bench, node: FakeElement): void {
   built.drain()
 }
 
-function documentWith(visual: Record<string, unknown> | null = null) {
-  const document = taskGroupDocument([{ id: 'g1', parentId: null }], { isProgressMarkerVisible: false })
-  document.schedule.tasks = [taskOf(1, { name: 'Alpha', start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' })]
-  if (visual !== null) {
-    document.schedule.taskVisuals = [
-      { taskUid: 1, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null, ...visual },
-    ]
+function documentWith(style: Record<string, unknown> | null = null) {
+  const document = taskGroupDocument([{ id: 'g1', parentId: null }], {
+    scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
+  })
+  const task = taskOf(1, { name: 'Alpha', start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00', grs: { taskGroupId: 'g1' } })
+  if (style !== null) {
+    const grs = task['grs'] as { style: Record<string, unknown> }
+    grs.style = { ...grs.style, ...style }
   }
+  document.scheduleData.tasks = [task]
   return document
 }
 
+const RED_LINE = { stroke: { color: { type: 'palette', name: 'red' }, opacityPercent: 100, widthPx: 1 } }
+
 // Spec: MK-13
-function panelOnTask(visual: Record<string, unknown> | null = null): Bench {
-  const built = bench(documentWith(visual))
+function panelOnTask(style: Record<string, unknown> | null = null): Bench {
+  const built = bench(documentWith(style))
   const placement = built.loop.current()?.layout.placements.find((one) => one.taskUid === 1)
   if (placement === undefined) throw new Error('the task is not drawn')
   built.doubleClickAt(placement.x + placement.width / 2, placement.y + placement.height / 2)
@@ -198,7 +202,7 @@ function panelOnTask(visual: Record<string, unknown> | null = null): Bench {
 }
 
 const PROPERTIES_PANEL = bare(verticalIn('T-103', 'U-25').by['確定名（英）'] ?? '')
-const LINE_ROW = t016RowOf('Task', 'strokeColor')
+const LINE_ROW = t016RowOf('Task', 'grs.style.stroke.color')
 
 const fieldNodes = (built: Bench, row: string): FakeElement[] =>
   selfAndDescendants(byRole(built.built.root(), PROPERTIES_PANEL)[0] as FakeElement).filter(
@@ -250,11 +254,11 @@ describe('IR-1 -- the task group fields carry their T-016 row IDs', () => {
           (control) => control.key.holder === 'taskGroup' && control.key.column === column && (kind === null || control.kind === kind),
         ),
       )?.row
-    expect(rowOf('color')).toBe(t016RowOf('TaskGroup', 'color'))
+    expect(rowOf('style.color')).toBe(t016RowOf('TaskGroup', 'style.color'))
     expect(rowOf('minHeightPx', 'number')).toBe(t016RowOf('TaskGroup', 'minHeightPx'))
     expect(rowOf('minHeightPx', 'boolean')).toBe('MH-2')
     expect(rowOf('name')).toBe('AT-53')
-    for (const row of [t016RowOf('TaskGroup', 'color'), t016RowOf('TaskGroup', 'minHeightPx'), 'AT-53']) {
+    for (const row of [t016RowOf('TaskGroup', 'style.color'), t016RowOf('TaskGroup', 'minHeightPx'), 'AT-53']) {
       expect(fieldNodes(built, row).length, `the drawn field carries ${row}`).toBeGreaterThan(0)
     }
   })
@@ -272,7 +276,7 @@ describe('CV-9 / JDG-397 -- the custom color input', () => {
   ] as const) {
     it(`CV-9: pressing ${name} while the Custom input is open removes the host input`, async () => {
       // Spec: CV-9
-      const built = panelOnTask({ strokeColor: 'red' })
+      const built = panelOnTask(RED_LINE)
       openCustom(built)
       pointerPress(built, press(linePalette(built)))
       await built.settle()
@@ -282,7 +286,7 @@ describe('CV-9 / JDG-397 -- the custom color input', () => {
 
   it('CV-9: opening the Custom input does not change the size of the swatches', () => {
     // Spec: CV-9
-    const built = panelOnTask({ strokeColor: 'red' })
+    const built = panelOnTask(RED_LINE)
     const sizes = (): string[] =>
       linePalette(built).children.map((one) => `${styleMap(one).get('width') ?? ''}x${styleMap(one).get('height') ?? ''}`)
     const before = sizes()

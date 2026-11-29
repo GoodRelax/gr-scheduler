@@ -1,4 +1,4 @@
-// CR-723 on the shipped build: the views are saved and come back (S-560 to S-572, OP-18, TV-12), a view change is an unsaved edit and one undo step (UN-20, TV-8), the Delay Diagnosis start (OP-18, S-445), and the Agent API reads and writes the views (AM-27).
+// CR-723 on the shipped build: the views are saved and come back (T-372, OP-18, TV-12), a view change is an unsaved edit and one undo step (UN-20, TV-8), the Delay Diagnosis start (OP-18, S-445), and the Agent API reads and writes the views (AM-27).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'
@@ -36,32 +36,35 @@ const VIEW_SETTINGS = (part: Loose): Loose => ({ ...SCROLLED_CLEAR_OF_THE_PALETT
 const NO_VIEWS = (): string => documentText(VIEW_SETTINGS({}))
 
 type Api = {
-  readDocument(): { documentSettings: { tableViews: Record<string, Record<string, unknown>> } }
+  readDocument(): { documentSettings: { tableWindows?: Record<string, Record<string, unknown>> } }
   readStamp(): unknown
-  applyCommands(request: unknown): { ok: boolean }
-  readShownTasks(): { drawnTaskUids: number[] | null; filteringTables: string[] }
+  applyCommands(request: unknown): { isAccepted: boolean }
+  readDrawnTasks(): { drawnTaskUids?: number[]; filteringTableWindows: string[] }
   showOnlyTasks(taskUids: readonly number[]): unknown
 }
 
+// Why: beta omits a false isScheduleFilteredByChecks (its default) and every empty list (JDG-3616).
+const withDefaults = (view: Record<string, unknown> | undefined): Record<string, unknown> => ({ isScheduleFilteredByChecks: false, ...view })
+
 /** @purity semi-pure-mutable */
 async function viewsOf(page: Page): Promise<Record<string, Record<string, unknown>>> {
-  return page.evaluate(() => (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi.readDocument().documentSettings.tableViews)
+  return page.evaluate(() => (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi.readDocument().documentSettings.tableWindows ?? {})
 }
 
 /** @purity semi-pure-mutable */
 async function shownOf(page: Page): Promise<{ drawn: number[] | null; filteringTables: string[] }> {
-  const shown = await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi.readShownTasks())
-  return { drawn: shown.drawnTaskUids === null ? null : [...shown.drawnTaskUids].sort((a, b) => a - b), filteringTables: [...shown.filteringTables].sort() }
+  const shown = await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi.readDrawnTasks())
+  return { drawn: shown.drawnTaskUids === undefined ? null : [...shown.drawnTaskUids].sort((a, b) => a - b), filteringTables: [...shown.filteringTableWindows].sort() }
 }
 
 /** @purity non-pure */
-async function applyView(page: Page, table: string, view: unknown): Promise<boolean> {
+async function applyView(page: Page, tableWindow: string, set: unknown): Promise<boolean> {
   return page.evaluate(
-    (asked: { table: string; view: unknown }) => {
+    (asked: { tableWindow: string; set: unknown }) => {
       const api = (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi
-      return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTableView', table: asked.table, view: asked.view }] }).ok
+      return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTableWindow', tableWindow: asked.tableWindow, set: asked.set }] }).isAccepted
     },
-    { table, view },
+    { tableWindow, set },
   )
 }
 
@@ -175,14 +178,15 @@ async function opened(text: string): Promise<Stage> {
   return stage
 }
 
-const STATUS_FILTER = { column: 'SQ-5', hiddenValues: ['Done'], fromDate: null, toDate: null }
-const BY_RESOURCE = { column: 'SQ-2', direction: 'descending' }
+// Why: beta names the column (SQ-5 progressStatus, SQ-2 resourceNames) and hides the status key, not the screen word.
+const STATUS_FILTER = { type: 'values', column: 'progressStatus', hiddenValues: ['finished'], isBlankHidden: false }
+const BY_RESOURCE = { column: 'resourceNames', direction: 'descending' }
 
 test.describe('CR-723 on the shipped build', () => {
   test.setTimeout(240_000)
 
   // Spec: IMPS-636
-  test('S-560 to S-572 / OP-18 / TV-12: check rows, one person, filter and sort, two eyes, save; reopen gives the same views, minimized windows and red', async () => {
+  test('T-372 table windows / OP-18 / TV-12: check rows, one person, filter and sort, two eyes, save; reopen gives the same views, minimized windows and red', async () => {
     const first = await opened(NO_VIEWS())
     let saved = ''
     try {
@@ -191,9 +195,9 @@ test.describe('CR-723 on the shipped build', () => {
       await checkListedIn(page, SEARCH, 'Sato')
       await openResourceList(page)
       await checkListedIn(page, RESOURCE_LIST, 'Sato')
-      const current = (await viewsOf(page))['searchPanel'] ?? {}
-      expect(current['shownTaskUids'], 'premise: the two Sato tasks are checked').toEqual([ALPHA, CHARLIE])
-      expect(await applyView(page, 'searchPanel', { visibility: { shownTaskUids: [ALPHA, CHARLIE, ECHO], shownResourceUids: [], isUnassignedShown: false, isScheduleFilterApplied: false }, columnFilters: [STATUS_FILTER], sort: BY_RESOURCE })).toBe(true)
+      const current = (await viewsOf(page))['searchWindow'] ?? {}
+      expect(current['checkedTaskUids'], 'premise: the two Sato tasks are checked').toEqual([ALPHA, CHARLIE])
+      expect(await applyView(page, 'searchWindow', { checkedTaskUids: [ALPHA, CHARLIE, ECHO], isScheduleFilteredByChecks: false, columnFilters: [STATUS_FILTER], columnSort: BY_RESOURCE })).toBe(true)
       await settle(page)
       // Step: RO-6 -- the Resource List opened later stands in front of the Search Window; drag it aside to reach the search IC-143
       await dragAside(page, RESOURCE_LIST)
@@ -205,12 +209,13 @@ test.describe('CR-723 on the shipped build', () => {
       await first.close()
     }
 
-    const file = JSON.parse(saved) as { documentSettings: { tableViews: Record<string, Record<string, unknown>> } }
+    const file = JSON.parse(saved) as { documentSettings: { tableWindows?: Record<string, Record<string, unknown>> } }
     expect(validateDocument(file).errors, 'FR-024: the saved file conforms to the schema').toEqual([])
-    const views = file.documentSettings.tableViews
-    expect(views['searchPanel']).toEqual({ isScheduleFilterApplied: true, shownTaskUids: [ALPHA, CHARLIE, ECHO], columnFilters: [STATUS_FILTER], sort: BY_RESOURCE })
-    expect(views['resourceList']).toMatchObject({ isScheduleFilterApplied: true, shownResourceUids: [SATO], isUnassignedShown: false })
-    expect(views['delayDiagnosticsReport']).toMatchObject({ isScheduleFilterApplied: false, shownTaskUids: [], columnFilters: [], sort: null })
+    const views = file.documentSettings.tableWindows ?? {}
+    expect(views['searchWindow']).toEqual({ isScheduleFilteredByChecks: true, checkedTaskUids: [ALPHA, CHARLIE, ECHO], columnFilters: [STATUS_FILTER], columnSort: BY_RESOURCE })
+    expect(views['resourceListWindow']).toMatchObject({ isScheduleFilteredByChecks: true, checkedResourceUids: [SATO] })
+    expect(views['resourceListWindow']?.['isUnassignedChecked'] ?? false).toBe(false)
+    expect(withDefaults(views['delayDiagnosisReportWindow'])).toEqual({ isScheduleFilteredByChecks: false })
     expect(JSON.stringify(file)).not.toMatch(/"(word|textSizeStep|columnWidths|isMinimized)"/)
 
     const second = await opened(saved)
@@ -226,7 +231,7 @@ test.describe('CR-723 on the shipped build', () => {
       expect(await paintsRed(page, `[data-icon="${OPEN_RESOURCE_LIST}"]`), 'TV-12: IC-62').toBe(true)
       expect(await paintsRed(page, `[data-icon="${DIAGNOSE}"]`), 'TV-12 (MUST NOT): IC-107 stays plain').toBe(false)
       expect(await page.locator(BAND).count(), 'TV-11: the bar is shown').toBe(1)
-      expect(await shownOf(page)).toEqual({ drawn: [ALPHA, CHARLIE], filteringTables: ['resourceList', 'searchPanel'] })
+      expect(await shownOf(page)).toEqual({ drawn: [ALPHA, CHARLIE], filteringTables: ['resourceListWindow', 'searchWindow'] })
       expect(await wouldWarn(page), 'OP-18: opening is not an unsaved edit').toBe(false)
       await press(page, `${SEARCH} [data-icon="${MINIMIZE}"]`)
       expect(await page.inputValue(`${SEARCH} input`), 'FR-151: the word is not part of the document').toBe('')
@@ -245,7 +250,7 @@ test.describe('CR-723 on the shipped build', () => {
       await checkListedIn(page, SEARCH, 'Sato')
       expect(await wouldWarn(page), 'a row checked is an unsaved edit').toBe(true)
       expect(await pressEntrance(page, UNDO), 'IC-5 is on the screen').toBe(true)
-      expect((await viewsOf(page))['searchPanel']?.['shownTaskUids'], 'one undo takes all the rows back').toEqual([])
+      expect((await viewsOf(page))['searchWindow']?.['checkedTaskUids'] ?? [], 'one undo takes all the rows back').toEqual([])
       expect(await wouldWarn(page), 'FR-100: back at the saved document, no unsaved edit').toBe(false)
     } finally {
       await stage.close()
@@ -259,12 +264,12 @@ test.describe('CR-723 on the shipped build', () => {
       await openSearch(page)
       await checkListedIn(page, SEARCH, 'Sato')
       await press(page, `${SEARCH} [data-icon="${EYE}"]`)
-      expect((await shownOf(page)).filteringTables).toEqual(['searchPanel'])
+      expect((await shownOf(page)).filteringTables).toEqual(['searchWindow'])
       await press(page, `${SEARCH} [data-icon="${CLOSE}"]`)
       expect((await shownOf(page)).filteringTables, 'closing releases the eye').toEqual([])
-      expect((await viewsOf(page))['searchPanel']?.['shownTaskUids'], 'TV-8: the checked rows stay').toEqual([ALPHA, CHARLIE])
+      expect((await viewsOf(page))['searchWindow']?.['checkedTaskUids'], 'TV-8: the checked rows stay').toEqual([ALPHA, CHARLIE])
       expect(await pressEntrance(page, UNDO)).toBe(true)
-      expect((await shownOf(page)).filteringTables, 'undo turns the eye on again').toEqual(['searchPanel'])
+      expect((await shownOf(page)).filteringTables, 'undo turns the eye on again').toEqual(['searchWindow'])
       expect(await isMinimized(page, SEARCH), 'WB-2: the window comes back minimized').toBe(true)
     } finally {
       await stage.close()
@@ -274,10 +279,10 @@ test.describe('CR-723 on the shipped build', () => {
   test('OP-18: a uid the document does not have and a column no table has are dropped on opening; the document opens and is not edited', async () => {
     const text = documentText(
       VIEW_SETTINGS({
-        tableViews: {
-          searchPanel: { isScheduleFilterApplied: true, shownTaskUids: [ALPHA, 987654], columnFilters: [STATUS_FILTER, { column: 'no-such-column', hiddenValues: [], fromDate: null, toDate: null }], sort: { column: 'no-such-column', direction: 'ascending' } },
-          delayDiagnosticsReport: { isScheduleFilterApplied: false, shownTaskUids: [], columnFilters: [], sort: null },
-          resourceList: { isScheduleFilterApplied: false, shownResourceUids: [SATO, 876543], isUnassignedShown: false, columnFilters: [], sort: null },
+        // Why: beta has no column outside the schema enum; the converter drops the alpha filter and sort on 'no-such-column' (MAPPING ColumnFilter/column).
+        tableWindows: {
+          searchWindow: { isScheduleFilteredByChecks: true, checkedTaskUids: [ALPHA, 987654], columnFilters: [STATUS_FILTER] },
+          resourceListWindow: { checkedResourceUids: [SATO, 876543] },
         },
       }),
     )
@@ -285,8 +290,8 @@ test.describe('CR-723 on the shipped build', () => {
     try {
       const { page } = stage
       const views = await viewsOf(page)
-      expect(views['searchPanel']).toEqual({ isScheduleFilterApplied: true, shownTaskUids: [ALPHA], columnFilters: [STATUS_FILTER], sort: null })
-      expect(views['resourceList']?.['shownResourceUids']).toEqual([SATO])
+      expect(views['searchWindow']).toEqual({ isScheduleFilteredByChecks: true, checkedTaskUids: [ALPHA], columnFilters: [STATUS_FILTER] })
+      expect(views['resourceListWindow']?.['checkedResourceUids']).toEqual([SATO])
       expect((await shownOf(page)).drawn, 'only Alpha is checked in the applied search table').toEqual([ALPHA])
       expect(await wouldWarn(page), 'opening is not an unsaved edit').toBe(false)
     } finally {
@@ -294,14 +299,10 @@ test.describe('CR-723 on the shipped build', () => {
     }
   })
 
-  test('OP-18 / S-445 / S-564: a document saved with the report eye on starts the diagnosis and shows the report minimized', async () => {
+  test('OP-18 / S-445 / S-636: a document saved with the report eye on starts the diagnosis and shows the report minimized', async () => {
     const text = documentText(
       VIEW_SETTINGS({
-        tableViews: {
-          searchPanel: { isScheduleFilterApplied: false, shownTaskUids: [], columnFilters: [], sort: null },
-          delayDiagnosticsReport: { isScheduleFilterApplied: true, shownTaskUids: [DELTA], columnFilters: [], sort: null },
-          resourceList: { isScheduleFilterApplied: false, shownResourceUids: [], isUnassignedShown: false, columnFilters: [], sort: null },
-        },
+        tableWindows: { delayDiagnosisReportWindow: { isScheduleFilteredByChecks: true, checkedTaskUids: [DELTA] } },
       }),
     )
     const stage = await opened(text)
@@ -310,7 +311,7 @@ test.describe('CR-723 on the shipped build', () => {
       expect(await isMinimized(page, REPORT), 'the report window comes up minimized').toBe(true)
       expect(await paintsRed(page, `${REPORT} [data-icon="${EYE}"]`), 'TV-12: the report eye').toBe(true)
       expect(await paintsRed(page, `[data-icon="${DIAGNOSE}"]`), 'TV-12: IC-107').toBe(true)
-      expect((await shownOf(page)).filteringTables).toEqual(['delayDiagnosticsReport'])
+      expect((await shownOf(page)).filteringTables).toEqual(['delayDiagnosisReportWindow'])
       expect(await wouldWarn(page), 'opening is not an unsaved edit').toBe(false)
       await press(page, `${REPORT} [data-icon="${MINIMIZE}"]`)
       expect(await page.locator(`${REPORT} tbody tr`).count(), 'the diagnosis ran, so the report lists tasks').toBeGreaterThan(0)
@@ -321,14 +322,10 @@ test.describe('CR-723 on the shipped build', () => {
 
   test('SCN-59 OP-18: with no status date the diagnosis cannot start; the report eye is released on opening and nothing is marked unsaved @UC-015.RJ1', async () => {
     const schedule = scheduleFixture()
-    const project = { ...(schedule['project'] as Loose), statusDate: null }
+    const project = Object.fromEntries(Object.entries(schedule['project'] as Loose).filter(([key]) => key !== 'statusDate'))
     const text = documentText(
       VIEW_SETTINGS({
-        tableViews: {
-          searchPanel: { isScheduleFilterApplied: false, shownTaskUids: [], columnFilters: [], sort: null },
-          delayDiagnosticsReport: { isScheduleFilterApplied: true, shownTaskUids: [DELTA], columnFilters: [], sort: null },
-          resourceList: { isScheduleFilterApplied: false, shownResourceUids: [], isUnassignedShown: false, columnFilters: [], sort: null },
-        },
+        tableWindows: { delayDiagnosisReportWindow: { isScheduleFilteredByChecks: true, checkedTaskUids: [DELTA] } },
       }),
       { ...schedule, project },
     )
@@ -349,13 +346,13 @@ test.describe('CR-723 on the shipped build', () => {
       const { page } = stage
       await page.evaluate((keep: number[]) => (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi.showOnlyTasks(keep), [ALPHA, CHARLIE])
       await settle(page)
-      expect((await viewsOf(page))['searchPanel']).toMatchObject({ isScheduleFilterApplied: true, shownTaskUids: [ALPHA, CHARLIE] })
+      expect((await viewsOf(page))['searchWindow']).toMatchObject({ isScheduleFilteredByChecks: true, checkedTaskUids: [ALPHA, CHARLIE] })
       expect(await wouldWarn(page), 'FR-100: an Agent API write counts').toBe(true)
       await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi.showOnlyTasks([]))
       await settle(page)
-      expect((await viewsOf(page))['searchPanel']).toMatchObject({ isScheduleFilterApplied: false, shownTaskUids: [ALPHA, CHARLIE] })
+      expect(withDefaults((await viewsOf(page))['searchWindow'])).toMatchObject({ isScheduleFilteredByChecks: false, checkedTaskUids: [ALPHA, CHARLIE] })
       expect(await pressEntrance(page, UNDO)).toBe(true)
-      expect((await viewsOf(page))['searchPanel']).toMatchObject({ isScheduleFilterApplied: true })
+      expect((await viewsOf(page))['searchWindow']).toMatchObject({ isScheduleFilteredByChecks: true })
     } finally {
       await stage.close()
     }

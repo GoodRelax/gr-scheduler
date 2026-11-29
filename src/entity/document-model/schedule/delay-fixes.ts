@@ -14,12 +14,14 @@ import {
   type DelayFinding,
   type WorkingTimeWalk,
 } from './delay-diagnostics'
-import { withoutDependencyAt } from './schedule'
-import type { Dependency, Schedule, Task } from './schedule-entities'
+import type { DocumentSettings } from '../document-settings/document-settings'
+import { blankTaskStyle, withPredecessorLinks, withoutDependencyAt } from './schedule'
+import type { PredecessorLink, Project, ScheduleData, Task } from './schedule-entities'
 import { compareDates } from './schedule-search'
 import {
   instantOnSide,
   plannedLengthMinutesOf,
+  projectOf,
   startSideOf,
   textOfFinishSide,
   textOfStartSide,
@@ -49,25 +51,35 @@ export type DelayFixValue =
 
 // Why: the same shape as the placement CM-13 takes, so a bundle reaches the edit with no conversion.
 export type DelayFixPlacement =
-  | { readonly state: 'notStarted' }
-  | ({ readonly state: 'inProgress' | 'suspendedWithoutResumeDate'; readonly stop: string } & StartedPlacement)
-  | ({ readonly state: 'suspendedWithResumeDate'; readonly stop: string; readonly resume: string } & StartedPlacement)
-  | ({ readonly state: 'finished'; readonly actualFinish: string } & StartedPlacement)
+  | { readonly progressStatus: 'notStarted' }
+  | ({ readonly progressStatus: 'inProgress' | 'suspendedWithoutResumeDate'; readonly stop: string } & StartedPlacement)
+  | ({ readonly progressStatus: 'suspendedWithResumeDate'; readonly stop: string; readonly resume: string } & StartedPlacement)
+  | ({ readonly progressStatus: 'finished'; readonly actualFinish: string } & StartedPlacement)
 
 interface StartedPlacement {
   readonly actualStart: string
 }
 
+// Spec: T-108, CM-6, CM-13, CM-37, CM-93, CM-104, CM-105
 // Why: each member has the shape of the command of table T-108 it names, so a bundle is a list of document commands.
 export type DelayFixCommand =
-  | { readonly kind: 'deleteDependency'; readonly predecessorUid: number; readonly successorUid: number }
-  | { readonly kind: 'deleteDependencyAt'; readonly predecessorUid: number; readonly successorUid: number; readonly order: number }
-  | { readonly kind: 'setTaskPlanDates'; readonly taskUid: number; readonly start: string; readonly finish: string }
-  | { readonly kind: 'setTaskPlanActualState'; readonly taskUid: number; readonly place: DelayFixPlacement }
-  | { readonly kind: 'setStatusDate'; readonly statusDate: string }
-  | { readonly kind: 'createTask'; readonly shapeKind: 'rectangle'; readonly start: string; readonly finish: string; readonly taskGroupId: string }
-  | { readonly kind: 'setTaskName'; readonly taskUid: number; readonly name: string | null }
-  | { readonly kind: 'setTaskParentTask'; readonly taskUid: number; readonly parentTaskUid: number | null }
+  | { readonly type: 'deleteDependency'; readonly predecessorUid: number; readonly successorUid: number }
+  | { readonly type: 'deleteDependencyAt'; readonly predecessorUid: number; readonly successorUid: number; readonly index: number }
+  | {
+      readonly type: 'editTask'
+      readonly taskUid: number
+      readonly set: DelayFixTaskSet
+    }
+  | ({ readonly type: 'setTaskProgressStatus'; readonly taskUid: number } & DelayFixPlacement)
+  | { readonly type: 'editProject'; readonly set: { readonly statusDate: string } }
+  | { readonly type: 'createTask'; readonly taskShape: 'rectangle'; readonly start: string; readonly finish: string; readonly taskGroupId: string }
+
+export interface DelayFixTaskSet {
+  readonly start?: string
+  readonly finish?: string
+  readonly name?: string
+  readonly parentTaskUid?: number
+}
 
 export type DelayFixChoiceWord =
   | 'deleteLinkBetween'
@@ -112,7 +124,7 @@ export interface DelayFixSubject {
   readonly before: DelayFixValue
 }
 
-export interface DelayFixRow extends DelayFixSubject {
+export interface FixProposalRow extends DelayFixSubject {
   readonly key: string
   readonly after: DelayFixValue | null
   readonly fixKind: DelayFixKind
@@ -139,7 +151,7 @@ export interface DelayFixCheck {
   readonly date: string | null
 }
 
-export interface DelayFixLogRow extends DelayFixSubject {
+export interface FixLogRow extends DelayFixSubject {
   readonly fixedAt: string
   readonly order: number
   readonly after: DelayFixValue
@@ -156,7 +168,33 @@ const EMPTY: DelayFixValue = { kind: 'empty' }
 
 const NO_UIDS: readonly number[] = []
 
-type Actuals = Pick<Task, 'actualStart' | 'stop' | 'actualFinish' | 'resume' | 'resumeValid'>
+const NO_ROWS: readonly never[] = []
+
+// Why: the five T-019 columns, each one undefined when the Task leaves it out, so a change can clear one.
+interface Actuals {
+  readonly actualStart: string | undefined
+  readonly stop: string | undefined
+  readonly actualFinish: string | undefined
+  readonly resume: string | undefined
+  readonly resumeValid: boolean | undefined
+}
+
+/** @purity pure */
+function actualsOf(task: Task): Actuals {
+  const { actualStart, stop, actualFinish, resume, resumeValid } = task
+  return { actualStart, stop, actualFinish, resume, resumeValid }
+}
+
+// Why: the document the fixes read: the schedule data, and the settings that hold the diagnosis tolerance (S-487).
+interface FixedDocument {
+  readonly scheduleData: ScheduleData
+  readonly documentSettings?: Pick<DocumentSettings, 'delayDiagnosisSettings'>
+}
+
+/** @purity pure */
+function linksOf(task: Task | undefined): readonly PredecessorLink[] {
+  return task?.predecessorLinks ?? NO_ROWS
+}
 
 interface FixOutcome {
   readonly after: DelayFixValue
@@ -177,7 +215,7 @@ interface FixDraft {
 }
 
 interface FixContext {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly calendar: WorkingCalendar
   readonly byUid: ReadonlyMap<number, Task>
   readonly childrenOf: ReadonlyMap<number, readonly Task[]>
@@ -192,19 +230,20 @@ interface Seed {
 
 type FixBuilder = (context: FixContext, finding: DelayFinding) => readonly FixDraft[]
 
-type AppliesRow = (row: DelayFixRow) => boolean
+type AppliesRow = (row: FixProposalRow) => boolean
 
 interface SettleRules {
-  readonly original: Schedule
+  readonly original: ScheduleData
+  readonly settings: FixedDocument['documentSettings']
   readonly calendar: WorkingCalendar
   readonly checks: ReadonlyMap<string, DelayFixCheck>
   readonly applies: AppliesRow
 }
 
 interface Settled {
-  readonly schedule: Schedule
-  readonly rows: readonly DelayFixRow[]
-  readonly applied: readonly DelayFixRow[]
+  readonly schedule: ScheduleData
+  readonly rows: readonly FixProposalRow[]
+  readonly applied: readonly FixProposalRow[]
 }
 
 const BLANK_DRAFT: FixDraft = {
@@ -221,13 +260,13 @@ const BLANK_DRAFT: FixDraft = {
 }
 
 /** @purity pure */
-function dateValue(text: string | null): DelayFixValue {
-  return text === null ? EMPTY : { kind: 'date', text }
+function dateValue(text: string | null | undefined): DelayFixValue {
+  return text === null || text === undefined ? EMPTY : { kind: 'date', text }
 }
 
 /** @purity pure */
-function datesValue(texts: readonly (string | null)[]): DelayFixValue {
-  return { kind: 'dates', texts }
+function datesValue(texts: readonly (string | null | undefined)[]): DelayFixValue {
+  return { kind: 'dates', texts: texts.map((text) => text ?? null) }
 }
 
 /** @purity pure */
@@ -238,19 +277,19 @@ function linksValue(links: readonly DelayFixLink[]): DelayFixValue {
 // Spec: IMPS-680
 // Why: a column that already holds a value keeps its own time, so an MSPDI document keeps the times it carries.
 /** @purity pure */
-function onDay(held: string | null, day: CalendarDay, fallback: string): string {
-  if (held === null || dayOf(held) === null) return fallback
+function onDay(held: string | null | undefined, day: CalendarDay, fallback: string): string {
+  if (held === null || held === undefined || dayOf(held) === null) return fallback
   return `${textOfDay(day).slice(0, DATE_LENGTH)}${held.slice(DATE_LENGTH)}`
 }
 
 /** @purity pure */
-function startSideOn(context: FixContext, task: Task, held: string | null, day: CalendarDay): string {
-  return onDay(held, day, textOfStartSide(day, context.schedule.project, task.milestone === true))
+function startSideOn(context: FixContext, task: Task, held: string | null | undefined, day: CalendarDay): string {
+  return onDay(held, day, textOfStartSide(day, projectOf(context.schedule), task.milestone === true))
 }
 
 /** @purity pure */
-function finishSideOn(context: FixContext, held: string | null, day: CalendarDay): string {
-  return onDay(held, day, textOfFinishSide(day, context.schedule.project))
+function finishSideOn(context: FixContext, held: string | null | undefined, day: CalendarDay): string {
+  return onDay(held, day, textOfFinishSide(day, projectOf(context.schedule)))
 }
 
 /** @purity pure */
@@ -267,7 +306,7 @@ function laterDay(a: CalendarDay | null, b: CalendarDay | null): CalendarDay | n
 
 /** @purity pure */
 function endOf(tasks: readonly Task[], column: 'start' | 'finish' | 'actualStart' | 'actualFinish', latest: boolean): string | null {
-  return extremeText(tasks.map((task) => task[column]), latest)
+  return extremeText(tasks.map((task) => task[column] ?? null), latest)
 }
 
 /** @purity pure */
@@ -284,12 +323,12 @@ function numbersIn(finding: DelayFinding, name: string): readonly number[] {
 
 /** @purity pure */
 function isFinishedTask(task: Task): boolean {
-  return task.actualStart !== null && task.actualFinish !== null
+  return task.actualStart !== undefined && task.actualFinish !== undefined
 }
 
 /** @purity pure */
 function deleteLink(link: Pick<DelayFixLink, 'predecessorUid' | 'successorUid'>): DelayFixCommand {
-  return { kind: 'deleteDependency', predecessorUid: link.predecessorUid, successorUid: link.successorUid }
+  return { type: 'deleteDependency', predecessorUid: link.predecessorUid, successorUid: link.successorUid }
 }
 
 // Why: CM-13 places the five columns as one of the T-019 states; the in-progress rows need a last day, so a missing stop
@@ -297,34 +336,36 @@ function deleteLink(link: Pick<DelayFixLink, 'predecessorUid' | 'successorUid'>)
 /** @purity pure */
 function placementOf(actuals: Actuals): DelayFixPlacement {
   const { actualStart, actualFinish, resume } = actuals
-  if (actualStart === null) return { state: 'notStarted' }
-  if (actualFinish !== null) return { state: 'finished', actualStart, actualFinish }
+  if (actualStart === undefined) return { progressStatus: 'notStarted' }
+  if (actualFinish !== undefined) return { progressStatus: 'finished', actualStart, actualFinish }
   const stop = actuals.stop ?? actualStart
-  if (resume !== null) return { state: 'suspendedWithResumeDate', actualStart, stop, resume }
-  return { state: actuals.resumeValid === false ? 'suspendedWithoutResumeDate' : 'inProgress', actualStart, stop }
+  if (resume !== undefined) return { progressStatus: 'suspendedWithResumeDate', actualStart, stop, resume }
+  return { progressStatus: actuals.resumeValid === false ? 'suspendedWithoutResumeDate' : 'inProgress', actualStart, stop }
 }
 
 // Why: a finish with no start has no T-019 state, so that outcome is not formed at all.
 /** @purity pure */
 function actualsOutcome(task: Task, changes: Partial<Actuals>, after: DelayFixValue): FixOutcome | null {
-  const actuals: Actuals = { ...task, ...changes }
-  if (actuals.actualStart === null && actuals.actualFinish !== null) return null
-  return { after, commands: [{ kind: 'setTaskPlanActualState', taskUid: task.uid, place: placementOf(actuals) }] }
+  const actuals: Actuals = { ...actualsOf(task), ...changes }
+  if (actuals.actualStart === undefined && actuals.actualFinish !== undefined) return null
+  return { after, commands: [{ type: 'setTaskProgressStatus', taskUid: task.uid, ...placementOf(actuals) }] }
 }
 
 /** @purity pure */
 function planOutcome(uid: number, start: string | null, finish: string | null, after: DelayFixValue): FixOutcome | null {
   if (start === null || finish === null) return null
-  return { after, commands: [{ kind: 'setTaskPlanDates', taskUid: uid, start, finish }] }
+  return { after, commands: [{ type: 'editTask', taskUid: uid, set: { start, finish } }] }
 }
 
 // Spec: IMPS-387
 /** @purity pure */
 function taskAfterPlacement(task: Task, place: DelayFixPlacement): Task {
-  const cleared = { ...task, stop: null, actualFinish: null, resume: null }
-  switch (place.state) {
-    case 'notStarted':
-      return { ...cleared, actualStart: null, percentComplete: 0 }
+  const { stop: _stop, actualFinish: _actualFinish, resume: _resume, ...cleared } = task
+  switch (place.progressStatus) {
+    case 'notStarted': {
+      const { actualStart: _actualStart, ...unstarted } = cleared
+      return { ...unstarted, percentComplete: 0 }
+    }
     case 'inProgress':
       return { ...cleared, actualStart: place.actualStart, stop: place.stop, resumeValid: true }
     case 'suspendedWithResumeDate':
@@ -337,67 +378,63 @@ function taskAfterPlacement(task: Task, place: DelayFixPlacement): Task {
 }
 
 /** @purity pure */
-function withTaskEdited(schedule: Schedule, uid: number, edit: (task: Task) => Task): Schedule {
-  return { ...schedule, tasks: schedule.tasks.map((task) => (task.uid === uid ? edit(task) : task)) }
+function withTaskEdited(schedule: ScheduleData, uid: number, edit: (task: Task) => Task): ScheduleData {
+  return { ...schedule, tasks: (schedule.tasks ?? NO_ROWS).map((task) => (task.uid === uid ? edit(task) : task)) }
+}
+
+/** @purity pure */
+function nextUidOf(schedule: ScheduleData): number {
+  return (schedule.highestIssuedUid ?? 0) + 1
 }
 
 // Spec: CM-6, FA-25
 // Why: the Task CM-6 makes, with the uid CM-6 gives it, so a later row of the same bundle names the next uid.
 /** @purity pure */
-function scheduleWithCreatedTask(schedule: Schedule, command: Extract<DelayFixCommand, { readonly kind: 'createTask' }>): Schedule {
-  const uid = schedule.project.uidHighWaterMark + 1
+function scheduleWithCreatedTask(schedule: ScheduleData, command: Extract<DelayFixCommand, { readonly type: 'createTask' }>): ScheduleData {
+  const uid = nextUidOf(schedule)
   const created: Task = {
-    uid, parentTaskUid: null, wbsOrder: null, name: null, start: command.start, finish: command.finish, milestone: false,
-    deadline: null, notes: null, calendarUid: null, actualStart: null, stop: null, actualFinish: null, resume: null,
-    resumeValid: null, percentComplete: null, fadeInDays: null, fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
+    uid, start: command.start, finish: command.finish, milestone: false,
+    grs: { style: blankTaskStyle(false), taskGroupId: command.taskGroupId },
   }
-  return {
-    ...schedule,
-    project: { ...schedule.project, uidHighWaterMark: uid },
-    tasks: [...schedule.tasks, created],
-    taskGroupMembers: [...schedule.taskGroupMembers, { taskUid: uid, taskGroupId: command.taskGroupId }],
-  }
+  return { ...schedule, highestIssuedUid: uid, tasks: [...(schedule.tasks ?? NO_ROWS), created] }
+}
+
+/** @purity pure */
+function withProjectStatusDate(project: Project, statusDate: string): Project {
+  return { ...project, statusDate }
 }
 
 // Why: applied to a simulated schedule, so the chain is found before anything is issued.
 /** @purity pure */
-function scheduleAfter(schedule: Schedule, command: DelayFixCommand): Schedule {
-  switch (command.kind) {
-    case 'setStatusDate':
-      return { ...schedule, project: { ...schedule.project, statusDate: command.statusDate } }
+function scheduleAfter(schedule: ScheduleData, command: DelayFixCommand): ScheduleData {
+  switch (command.type) {
+    case 'editProject':
+      return { ...schedule, project: withProjectStatusDate(projectOf(schedule), command.set.statusDate) }
     case 'deleteDependency':
-      return withTaskEdited(schedule, command.successorUid, (task) => ({
-        ...task,
-        dependencies: task.dependencies.filter((one) => one.predecessorUid !== command.predecessorUid),
-      }))
+      return withTaskEdited(schedule, command.successorUid, (task) =>
+        withPredecessorLinks(task, linksOf(task).filter((one) => one.predecessorUid !== command.predecessorUid)))
     case 'deleteDependencyAt':
       return withTaskEdited(schedule, command.successorUid, (task) =>
-        withoutDependencyAt(task, command.predecessorUid, command.order) ?? task)
-    case 'setTaskPlanDates':
-      return withTaskEdited(schedule, command.taskUid, (task) => ({ ...task, start: command.start, finish: command.finish }))
-    case 'setTaskPlanActualState':
-      return withTaskEdited(schedule, command.taskUid, (task) => taskAfterPlacement(task, command.place))
+        withoutDependencyAt(task, command.predecessorUid, command.index) ?? task)
+    case 'editTask':
+      return withTaskEdited(schedule, command.taskUid, (task) => ({ ...task, ...command.set }))
+    case 'setTaskProgressStatus':
+      return withTaskEdited(schedule, command.taskUid, (task) => taskAfterPlacement(task, command))
     case 'createTask':
       return scheduleWithCreatedTask(schedule, command)
-    case 'setTaskName':
-      return withTaskEdited(schedule, command.taskUid, (task) => ({ ...task, name: command.name }))
-    case 'setTaskParentTask':
-      return withTaskEdited(schedule, command.taskUid, (task) => ({ ...task, parentTaskUid: command.parentTaskUid }))
   }
 }
 
 /** @purity pure */
 function writtenUidsOf(command: DelayFixCommand): readonly number[] {
-  switch (command.kind) {
-    case 'setStatusDate':
+  switch (command.type) {
+    case 'editProject':
       return NO_UIDS
     case 'deleteDependency':
     case 'deleteDependencyAt':
       return [command.successorUid]
-    case 'setTaskPlanDates':
-    case 'setTaskPlanActualState':
-    case 'setTaskName':
-    case 'setTaskParentTask':
+    case 'editTask':
+    case 'setTaskProgressStatus':
       return [command.taskUid]
     case 'createTask':
       return []
@@ -405,11 +442,11 @@ function writtenUidsOf(command: DelayFixCommand): readonly number[] {
 }
 
 /** @purity pure */
-function groupedBy(tasks: readonly Task[], keyOf: (task: Task) => number | null): ReadonlyMap<number, readonly Task[]> {
+function groupedBy(tasks: readonly Task[], keyOf: (task: Task) => number | undefined): ReadonlyMap<number, readonly Task[]> {
   const grouped = new Map<number, Task[]>()
   for (const task of tasks) {
     const key = keyOf(task)
-    if (key === null) continue
+    if (key === undefined) continue
     grouped.set(key, [...(grouped.get(key) ?? []), task])
   }
   return grouped
@@ -417,16 +454,17 @@ function groupedBy(tasks: readonly Task[], keyOf: (task: Task) => number | null)
 
 // Spec: GP-1, GP-2, IMPS-1992
 /** @purity pure */
-function readOnlyUidsOf(schedule: Schedule): ReadonlySet<number> {
-  const closed = new Set(schedule.taskGroups.filter((group) => group.editPermission !== null).map((group) => group.id))
-  return new Set(schedule.taskGroupMembers.filter((member) => closed.has(member.taskGroupId)).map((member) => member.taskUid))
+function readOnlyUidsOf(schedule: ScheduleData): ReadonlySet<number> {
+  const closed = new Set((schedule.taskGroups ?? NO_ROWS)
+    .filter((group) => group.allowedEditorGroupName !== undefined).map((group) => group.id))
+  return new Set((schedule.tasks ?? NO_ROWS).filter((task) => closed.has(task.grs.taskGroupId)).map((task) => task.uid))
 }
 
 /** @purity pure */
 function successorMapOf(tasks: readonly Task[]): ReadonlyMap<number, readonly number[]> {
   const successors = new Map<number, number[]>()
   for (const task of tasks) {
-    for (const dependency of task.dependencies) {
+    for (const dependency of linksOf(task)) {
       successors.set(dependency.predecessorUid, [...(successors.get(dependency.predecessorUid) ?? []), task.uid])
     }
   }
@@ -434,13 +472,14 @@ function successorMapOf(tasks: readonly Task[]): ReadonlyMap<number, readonly nu
 }
 
 /** @purity pure */
-function contextOf(schedule: Schedule, calendar: WorkingCalendar): FixContext {
+function contextOf(schedule: ScheduleData, calendar: WorkingCalendar): FixContext {
+  const tasks = schedule.tasks ?? NO_ROWS
   return {
     schedule,
     calendar,
-    byUid: new Map(schedule.tasks.map((task) => [task.uid, task])),
-    childrenOf: groupedBy(schedule.tasks, (task) => task.parentTaskUid),
-    successorsOf: successorMapOf(schedule.tasks),
+    byUid: new Map(tasks.map((task) => [task.uid, task])),
+    childrenOf: groupedBy(tasks, (task) => task.parentTaskUid),
+    successorsOf: successorMapOf(tasks),
     readOnlyUids: readOnlyUidsOf(schedule),
   }
 }
@@ -491,8 +530,8 @@ function draftOf(parts: Partial<FixDraft>): FixDraft {
 }
 
 /** @purity pure */
-function linkOf(successorUid: number, dependency: Dependency): DelayFixLink {
-  return { predecessorUid: dependency.predecessorUid, successorUid, linkType: dependency.linkType, lag: dependency.linkLag }
+function linkOf(successorUid: number, dependency: PredecessorLink): DelayFixLink {
+  return { predecessorUid: dependency.predecessorUid, successorUid, linkType: dependency.type, lag: dependency.linkLag ?? null }
 }
 
 /** @purity pure */
@@ -518,7 +557,7 @@ function deleteChoiceOf(link: DelayFixLink, after: DelayFixValue, word: DelayFix
 
 /** @purity pure */
 function linkFrom(successor: Task, predecessorUid: number | null): DelayFixLink | null {
-  const dependency = successor.dependencies.find((one) => one.predecessorUid === predecessorUid)
+  const dependency = linksOf(successor).find((one) => one.predecessorUid === predecessorUid)
   return dependency === undefined ? null : linkOf(successor.uid, dependency)
 }
 
@@ -530,7 +569,7 @@ function tasksOf(context: FixContext, uids: readonly number[]): readonly Task[] 
 /** @purity pure */
 function openTaskOf(context: FixContext, uid: number): Task | null {
   const task = context.byUid.get(uid)
-  return task === undefined || task.actualFinish !== null ? null : task
+  return task === undefined || task.actualFinish !== undefined ? null : task
 }
 
 /** @purity pure */
@@ -549,7 +588,7 @@ function reachFrom(start: number, next: (uid: number) => readonly number[]): Rea
 /** @purity pure */
 function ringOf(context: FixContext, uid: number): ReadonlySet<number> {
   const forward = reachFrom(uid, (at) => context.successorsOf.get(at) ?? NO_UIDS)
-  const backward = reachFrom(uid, (at) => context.byUid.get(at)?.dependencies.map((one) => one.predecessorUid) ?? NO_UIDS)
+  const backward = reachFrom(uid, (at) => linksOf(context.byUid.get(at)).map((one) => one.predecessorUid))
   return new Set([...forward].filter((one) => backward.has(one)))
 }
 
@@ -558,7 +597,7 @@ function ringOf(context: FixContext, uid: number): ReadonlySet<number> {
 function ringDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const ring = ringOf(context, finding.uid)
   if (ring.size < 2) return []
-  const links = context.schedule.tasks.filter((task) => ring.has(task.uid)).flatMap((task) => task.dependencies
+  const links = (context.schedule.tasks ?? NO_ROWS).filter((task) => ring.has(task.uid)).flatMap((task) => linksOf(task)
     .filter((one) => one.predecessorUid !== task.uid && ring.has(one.predecessorUid)).map((one) => linkOf(task.uid, one)))
   const choices = uniqueLines(links).map((line) =>
     deleteChoiceOf(line, linksValue(links.filter((one) => lineKeyOf(one) !== lineKeyOf(line))), 'deleteLinkBetween'))
@@ -570,7 +609,7 @@ function ringDrafts(context: FixContext, finding: DelayFinding): readonly FixDra
 /** @purity pure */
 function selfLinkDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
-  const links = (task?.dependencies ?? []).filter((one) => one.predecessorUid === finding.uid).map((one) => linkOf(finding.uid, one))
+  const links = linksOf(task).filter((one) => one.predecessorUid === finding.uid).map((one) => linkOf(finding.uid, one))
   const link = links[0]
   if (link === undefined) return []
   const outcome = { after: EMPTY, commands: [deleteLink(link)] }
@@ -582,7 +621,7 @@ function selfLinkDrafts(context: FixContext, finding: DelayFinding): readonly Fi
 /** @purity pure */
 function sameWayLines(context: FixContext, predecessorUid: number, successorUid: number): readonly DelayFixLink[] {
   const successor = context.byUid.get(successorUid)
-  return (successor?.dependencies ?? []).filter((one) => one.predecessorUid === predecessorUid).map((one) => linkOf(successorUid, one))
+  return linksOf(successor).filter((one) => one.predecessorUid === predecessorUid).map((one) => linkOf(successorUid, one))
 }
 
 // Spec: FA-3, CM-93
@@ -591,7 +630,7 @@ function sameWayLines(context: FixContext, predecessorUid: number, successorUid:
 /** @purity pure */
 function keepOutcome(links: readonly DelayFixLink[], kept: DelayFixLink): FixOutcome {
   const commands: DelayFixCommand[] = links.flatMap((one, order) => (one === kept ? [] : [{
-    kind: 'deleteDependencyAt' as const, predecessorUid: one.predecessorUid, successorUid: one.successorUid, order,
+    type: 'deleteDependencyAt' as const, predecessorUid: one.predecessorUid, successorUid: one.successorUid, index: order,
   }])).reverse()
   return { after: linksValue([kept]), commands }
 }
@@ -666,7 +705,7 @@ function suggestedStartDraft(context: FixContext, task: Task, suggested: Calenda
 /** @purity pure */
 function actualStartDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
-  if (task === undefined || task.actualStart !== null) return []
+  if (task === undefined || task.actualStart !== undefined) return []
   return [suggestedStartDraft(context, task, earlierDay(dayOf(task.start), dayOf(task.actualFinish)))]
 }
 
@@ -674,15 +713,15 @@ function actualStartDrafts(context: FixContext, finding: DelayFinding): readonly
 /** @purity pure */
 function notStartedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
-  return task === undefined || task.actualStart !== null ? [] : [suggestedStartDraft(context, task, dayOf(task.start))]
+  return task === undefined || task.actualStart !== undefined ? [] : [suggestedStartDraft(context, task, dayOf(task.start))]
 }
 
 // Spec: FA-7, VC-7
 /** @purity pure */
 function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
-  if (task === undefined || task.actualStart !== null || (task.stop === null && task.resume === null)) return []
-  const cleared = actualsOutcome(task, { actualStart: null }, datesValue([null, null]))
+  if (task === undefined || task.actualStart !== undefined || (task.stop === undefined && task.resume === undefined)) return []
+  const cleared = actualsOutcome(task, { actualStart: undefined }, datesValue([null, null]))
   const day = earlierDay(dayOf(task.start), dayOf(task.stop))
   const started = day === null ? null : actualStartOn(context, task, day)
   const choices = [
@@ -697,7 +736,7 @@ function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDr
 /** @purity pure */
 function resumeValidDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
-  if (task === undefined || task.actualFinish === null || task.resumeValid !== true) return []
+  if (task === undefined || task.actualFinish === undefined || task.resumeValid !== true) return []
   const outcome = actualsOutcome(task, { resumeValid: false }, { kind: 'flag', value: false })
   return [draftOf({ fixKind: 'automatic', column: 'PR-8', before: { kind: 'flag', value: true }, outcome })]
 }
@@ -733,10 +772,10 @@ function parentFinishedDrafts(context: FixContext, finding: DelayFinding): reado
   const finishDay = dayOf(finish)
   const open = children.filter((child) => !isFinishedTask(child))
   if (!isFinishedTask(parent) || open.length === 0) return []
-  const cleared = actualsOutcome(parent, { actualFinish: null, stop: finish, resume: null, resumeValid: true }, EMPTY)
+  const cleared = actualsOutcome(parent, { actualFinish: undefined, stop: finish, resume: undefined, resumeValid: true }, EMPTY)
   const choices = [
     ...(cleared === null ? [] : [choiceOf('clearParentActualFinish', 'clearParentActualFinish', {}, cleared)]),
-    ...(finish === null || finishDay === null ? [] : [choiceOf('finishChildrenOnParentFinish', 'finishChildrenOnParentFinish', { date: finish }, {
+    ...(finish === undefined || finishDay === null ? [] : [choiceOf('finishChildrenOnParentFinish', 'finishChildrenOnParentFinish', { date: finish }, {
       after: dateValue(finish), commands: finishOnCommands(context, open, finish, finishDay),
     })]),
   ]
@@ -752,7 +791,7 @@ function parentUnfinishedDrafts(context: FixContext, finding: DelayFinding): rea
   const { parent, children } = family
   if (isFinishedTask(parent) || !children.every(isFinishedTask)) return []
   const latest = endOf(children, 'actualFinish', true)
-  const actualStart = parent.actualStart ?? endOf(children, 'actualStart', false)
+  const actualStart = parent.actualStart ?? endOf(children, 'actualStart', false) ?? undefined
   const outcome = latest === null ? null : actualsOutcome(parent, { actualStart, actualFinish: latest }, dateValue(latest))
   return [draftOf({ fixKind: 'automatic', column: 'PR-6', before: dateValue(parent.actualFinish), outcome, related: uidsOf(children) })]
 }
@@ -789,12 +828,12 @@ function parentActualDrafts(context: FixContext, finding: DelayFinding): readonl
   const latest = children.every(isFinishedTask) ? endOf(children, 'actualFinish', true) : null
   const related = uidsOf(children)
   const drafts: FixDraft[] = []
-  if (!isSameDay(parent.actualStart, earliest) && (earliest !== null || parent.actualFinish === null)) {
-    const outcome = actualsOutcome(parent, { actualStart: earliest }, dateValue(earliest))
+  if (!isSameDay(parent.actualStart, earliest) && (earliest !== null || parent.actualFinish === undefined)) {
+    const outcome = actualsOutcome(parent, { actualStart: earliest ?? undefined }, dateValue(earliest))
     drafts.push(draftOf({ fixKind: 'automatic', column: 'PR-4', before: dateValue(parent.actualStart), outcome, related }))
   }
   if (latest !== null && !isSameDay(parent.actualFinish, latest)) {
-    const outcome = actualsOutcome(parent, { actualStart: parent.actualStart ?? earliest, actualFinish: latest }, dateValue(latest))
+    const outcome = actualsOutcome(parent, { actualStart: parent.actualStart ?? earliest ?? undefined, actualFinish: latest }, dateValue(latest))
     drafts.push(draftOf({ fixKind: 'automatic', column: 'PR-6', before: dateValue(parent.actualFinish), outcome, related }))
   }
   return drafts
@@ -827,7 +866,7 @@ function bindingEndDrafts(context: FixContext, finding: DelayFinding): readonly 
   const { predecessor, successor } = ends
   const linkType = numberIn(finding, 'linkType')
   const byStart = bindsByPredecessorStart(linkType)
-  if (byStart ? predecessor.actualStart !== null : isFinishedTask(predecessor)) return []
+  if (byStart ? predecessor.actualStart !== undefined : isFinishedTask(predecessor)) return []
   const column = byStart ? 'PR-4' : 'PR-6'
   return [draftOf({
     fixKind: 'suggestedDate',
@@ -850,11 +889,11 @@ function milestoneActualDrafts(context: FixContext, finding: DelayFinding): read
   const finishDay = dayOf(finish)
   const open = tasksOf(context, numbersIn(finding, 'predecessorUids'))
     .filter((task) => !isFinishedTask(task))
-  if (finish === null || open.length === 0) return []
-  const cleared = actualsOutcome(milestone, { actualStart: null }, datesValue([null, null]))
+  if (finish === undefined || open.length === 0) return []
+  const cleared = actualsOutcome(milestone, { actualStart: undefined }, datesValue([null, null]))
   const choices = [
     ...(cleared === null ? [] : [choiceOf('clearMilestoneActuals', 'clearMilestoneActuals', {}, cleared)]),
-    ...(finish === null || finishDay === null ? [] : [choiceOf('finishPredecessorsOnMilestoneDate', 'finishPredecessorsOnMilestoneDate', { date: finish }, {
+    ...(finish === undefined || finishDay === null ? [] : [choiceOf('finishPredecessorsOnMilestoneDate', 'finishPredecessorsOnMilestoneDate', { date: finish }, {
       after: dateValue(finish), commands: finishOnCommands(context, open, finish, finishDay),
     })]),
   ]
@@ -866,8 +905,8 @@ function milestoneActualDrafts(context: FixContext, finding: DelayFinding): read
 // Spec: VC-15, BD-2, FR-054
 // Why: the instant VC-15 holds the successor against: the end of the predecessor, advanced by the lag in working minutes.
 /** @purity pure */
-function boundInstantOf(within: WorkingCalendar, walk: WorkingTimeWalk, predecessor: Task, dependency: Dependency): number | null {
-  const byStart = bindsByPredecessorStart(dependency.linkType)
+function boundInstantOf(within: WorkingCalendar, walk: WorkingTimeWalk, predecessor: Task, dependency: PredecessorLink): number | null {
+  const byStart = bindsByPredecessorStart(dependency.type)
   const at = instantOnSide(within, byStart ? predecessor.start : predecessor.finish, byStart ? startSideOf(predecessor) : 'finish')
   const lagMinutes = lagMinutesOf(dependency)
   if (at === null || lagMinutes === null) return null
@@ -885,13 +924,13 @@ function startOnBound(walk: WorkingTimeWalk, successor: Task, bound: number): nu
 // Spec: FA-15, VC-15, FR-011, FR-012
 // Why: the successor keeps its length in working minutes (FR-012's count), moved so its bound end meets the bound.
 /** @purity pure */
-function movedSuccessorOutcome(context: FixContext, predecessor: Task, successor: Task, dependency: Dependency): FixOutcome | null {
+function movedSuccessorOutcome(context: FixContext, predecessor: Task, successor: Task, dependency: PredecessorLink): FixOutcome | null {
   const walk = workingTimeWalkOf(context.calendar)
   const length = plannedLengthMinutesOf(context.calendar, successor)
   const bound = boundInstantOf(context.calendar, walk, predecessor, dependency)
   if (length === null || bound === null) return null
-  const start = bindsSuccessorStart(dependency.linkType) ? startOnBound(walk, successor, bound) : walk(bound, -length)
-  const finish = bindsSuccessorStart(dependency.linkType) ? walk(start, length) : bound
+  const start = bindsSuccessorStart(dependency.type) ? startOnBound(walk, successor, bound) : walk(bound, -length)
+  const finish = bindsSuccessorStart(dependency.type) ? walk(start, length) : bound
   const [startText, finishText] = [textOfInstant(start), textOfInstant(finish)]
   return planOutcome(successor.uid, startText, finishText, datesValue([startText, finishText]))
 }
@@ -901,8 +940,8 @@ function movedSuccessorOutcome(context: FixContext, predecessor: Task, successor
 function planLinkDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const ends = linkEndsOf(context, finding)
   const linkType = numberIn(finding, 'linkType')
-  const dependency = ends?.successor.dependencies
-    .find((one) => one.predecessorUid === ends.predecessor.uid && one.linkType === linkType)
+  const dependency = linksOf(ends?.successor)
+    .find((one) => one.predecessorUid === ends?.predecessor.uid && one.type === linkType)
   if (ends === null || dependency === undefined) return []
   const link = linkOf(ends.successor.uid, dependency)
   const moved = movedSuccessorOutcome(context, ends.predecessor, ends.successor, dependency)
@@ -938,7 +977,7 @@ function predecessorStartDrafts(context: FixContext, finding: DelayFinding): rea
   const ends = linkEndsOf(context, finding)
   if (ends === null) return []
   const { predecessor, successor } = ends
-  if (predecessor.actualStart !== null) return []
+  if (predecessor.actualStart !== undefined) return []
   const suggested = earlierDay(dayOf(successor.actualStart), dayOf(predecessor.start))
   return [{ ...suggestedStartDraft(context, predecessor, suggested), other: predecessor.uid, related: [predecessor.uid] }]
 }
@@ -952,16 +991,16 @@ function linkActualDrafts(_context: FixContext, finding: DelayFinding): readonly
   return [draftOf({ other: predecessorUid, openField: field(finding.uid, column), related })]
 }
 
-// Spec: FA-20, VS-5, CM-3
+// Spec: FA-20, VS-5, CM-104
 /** @purity pure */
 function statusDateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
-  const status = context.schedule.project.statusDate
+  const status = projectOf(context.schedule).statusDate ?? null
   const day = task === undefined ? null : dayOf(extremeText([task.actualStart, task.stop, task.actualFinish], true))
   if (day === null || compareDates(textOfDay(day), status) <= 0) return []
   const date = onDay(status, day, textOfDay(day))
   const choices = [choiceOf('moveStatusDateToActual', 'moveStatusDateToActual', { date }, {
-    after: dateValue(date), commands: [{ kind: 'setStatusDate', statusDate: date }],
+    after: dateValue(date), commands: [{ type: 'editProject', set: { statusDate: date } }],
   })]
   return [draftOf({ fixKind: 'choose', before: dateValue(status), choices })]
 }
@@ -983,13 +1022,13 @@ function progressSpreadDrafts(context: FixContext, finding: DelayFinding): reado
 /** @purity pure */
 function unfinishedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
-  const statusDay = dayOf(context.schedule.project.statusDate)
-  if (task === undefined || task.actualFinish !== null || task.stop !== null) return []
+  const statusDay = dayOf(projectOf(context.schedule).statusDate)
+  if (task === undefined || task.actualFinish !== undefined || task.stop !== undefined) return []
   const finished = actualsOutcome(task, { actualFinish: task.finish }, dateValue(task.finish))
   const stop = statusDay === null ? null : finishSideOn(context, task.stop ?? task.finish, statusDay)
   const working = stop === null ? null : actualsOutcome(task, { stop }, dateValue(stop))
   const choices = [
-    ...(finished === null || task.finish === null ? [] : [choiceOf('markAsFinished', 'markAsFinished', {}, finished)]),
+    ...(finished === null ? [] : [choiceOf('markAsFinished', 'markAsFinished', {}, finished)]),
     ...(working === null ? [] : [choiceOf('markAsStillInProgress', 'markAsStillInProgress', {}, working)]),
   ]
   const openField = field(task.uid, 'PR-6')
@@ -1002,8 +1041,8 @@ function finishOmissionDrafts(context: FixContext, finding: DelayFinding): reado
   const task = openTaskOf(context, finding.uid)
   if (task === null) return []
   const started = tasksOf(context, context.successorsOf.get(task.uid) ?? NO_UIDS)
-    .filter((one) => one.actualStart !== null && one.dependencies
-      .some((link) => link.predecessorUid === task.uid && link.linkType === FINISH_TO_START))
+    .filter((one) => one.actualStart !== undefined && linksOf(one)
+      .some((link) => link.predecessorUid === task.uid && link.type === FINISH_TO_START))
   const earliest = dayOf(endOf(started, 'actualStart', false))
   const suggested = earliest === null ? null : laterDay(earliest, dayOf(task.actualStart))
   const successorUid = numberIn(finding, 'successorUid')
@@ -1022,33 +1061,33 @@ function finishOmissionDrafts(context: FixContext, finding: DelayFinding): reado
 // Spec: FA-25, VO-4, IP-1
 /** @purity pure */
 function orphansOfTaskGroup(context: FixContext, taskGroupId: string): readonly Task[] {
-  return context.schedule.taskGroupMembers
-    .filter((member) => member.taskGroupId === taskGroupId)
-    .map((member) => context.byUid.get(member.taskUid))
-    .filter((task): task is Task => task !== undefined && task.parentTaskUid === null)
+  return (context.schedule.tasks ?? NO_ROWS)
+    .filter((task) => task.grs.taskGroupId === taskGroupId && task.parentTaskUid === undefined)
 }
 
-// Spec: FA-25, VO-4, CM-6, CM-18
+// Spec: FA-25, VO-4, CM-6, CM-105
 // Why: one row for each task group: only its task with the smallest uid offers it; the others keep their by-hand row.
 // Trap: the bare task group above is read from the finding, never the settled schedule, where a sibling's new parent hides it.
 /** @purity pure */
 function parentTaskFromTaskGroupChoice(context: FixContext, finding: DelayFinding): DelayFixChoice | null {
   if (typeof finding.values['taskGroupAboveWithoutSpanBar'] !== 'string') return null
-  const taskGroupId = context.schedule.taskGroupMembers.find((member) => member.taskUid === finding.uid)?.taskGroupId
-  const taskGroup = context.schedule.taskGroups.find((group) => group.id === taskGroupId)
-  if (taskGroup === undefined || taskGroup.parentId === null) return null
+  const taskGroupId = context.byUid.get(finding.uid)?.grs.taskGroupId
+  const taskGroup = (context.schedule.taskGroups ?? NO_ROWS).find((group) => group.id === taskGroupId)
+  const parentTaskGroupId = taskGroup?.parentTaskGroupId
+  if (taskGroup === undefined || parentTaskGroupId === undefined) return null
   const orphans = orphansOfTaskGroup(context, taskGroup.id)
   if (orphans.length === 0 || Math.min(...orphans.map((task) => task.uid)) !== finding.uid) return null
   const start = extremeText(orphans.map((task) => task.start), false)
   const finish = extremeText(orphans.map((task) => task.finish), true)
   if (start === null || finish === null) return null
-  const parentTaskUid = context.schedule.project.uidHighWaterMark + 1
+  const parentTaskUid = nextUidOf(context.schedule)
+  const name = taskGroup.name ?? null
   const commands: DelayFixCommand[] = [
-    { kind: 'createTask', shapeKind: 'rectangle', start, finish, taskGroupId: taskGroup.parentId },
-    { kind: 'setTaskName', taskUid: parentTaskUid, name: taskGroup.name },
-    ...orphans.map((task) => ({ kind: 'setTaskParentTask' as const, taskUid: task.uid, parentTaskUid })),
+    { type: 'createTask', taskShape: 'rectangle', start, finish, taskGroupId: parentTaskGroupId },
+    ...(name === null ? [] : [{ type: 'editTask' as const, taskUid: parentTaskUid, set: { name } }]),
+    ...orphans.map((task) => ({ type: 'editTask' as const, taskUid: task.uid, set: { parentTaskUid } })),
   ]
-  return choiceOf('makeParentTaskFromTaskGroup', 'makeParentTaskFromTaskGroup', { taskGroupName: taskGroup.name },
+  return choiceOf('makeParentTaskFromTaskGroup', 'makeParentTaskFromTaskGroup', { taskGroupName: name },
     { after: EMPTY, commands })
 }
 
@@ -1204,7 +1243,7 @@ function depthOf(context: FixContext, uid: number): number {
 
 // Spec: T-373, FM-1, RW-16, IMPS-663, IMPS-668, IMPS-669, FM-5
 /** @purity pure */
-function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFixCheck | null): Omit<DelayFixRow, 'applyOrder'> {
+function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFixCheck | null): Omit<FixProposalRow, 'applyOrder'> {
   const { finding } = seed
   const chosen = chosenOf(draft, check)
   const outcome = outcomeOf(draft, chosen, check)
@@ -1246,7 +1285,7 @@ function settleColumn(rules: SettleRules, settled: Settled, seed: Seed, column: 
   const draft = draftsOf(context, seed).find((one) => one.column === column)
   if (draft === undefined || (seed.causedBy !== null && draft.fixKind !== 'automatic')) return settled
   const resolved = rowOf(context, seed, draft, rules.checks.get(rowKeyOf(seed.finding, draft)) ?? null)
-  const row: DelayFixRow = { ...resolved, applyOrder: settled.rows.length }
+  const row: FixProposalRow = { ...resolved, applyOrder: settled.rows.length }
   if (!rules.applies(row)) return withRowShown(settled, row)
   const schedule = row.commands.reduce(scheduleAfter, settled.schedule)
   return { schedule, rows: [...settled.rows, row], applied: [...settled.applied, row] }
@@ -1276,7 +1315,7 @@ function settleCovered(rules: SettleRules, settled: Settled, seed: Seed): Settle
 }
 
 /** @purity pure */
-function withRowShown(settled: Settled, row: DelayFixRow): Settled {
+function withRowShown(settled: Settled, row: FixProposalRow): Settled {
   return { ...settled, rows: [...settled.rows, row] }
 }
 
@@ -1292,15 +1331,15 @@ function inApplyOrder(seeds: readonly Seed[], context: FixContext): readonly See
 }
 
 /** @purity pure */
-function touchedUidsOf(row: DelayFixRow): ReadonlySet<number> {
-  return new Set(row.commands.flatMap((command) => command.kind === 'deleteDependency' || command.kind === 'deleteDependencyAt'
+function touchedUidsOf(row: FixProposalRow): ReadonlySet<number> {
+  return new Set(row.commands.flatMap((command) => command.type === 'deleteDependency' || command.type === 'deleteDependencyAt'
     ? [command.predecessorUid, command.successorUid] : writtenUidsOf(command)))
 }
 
 // Spec: IMPS-645, IMPS-674
 // Why: the last applied row that wrote the finding's Task or one it names; else the last applied row.
 /** @purity pure */
-function causeOf(finding: DelayFinding, applied: readonly DelayFixRow[]): string | null {
+function causeOf(finding: DelayFinding, applied: readonly FixProposalRow[]): string | null {
   const named = new Set([finding.uid, ...numbersIn(finding, 'childUids'), ...numbersIn(finding, 'predecessorUids'),
     ...[otherEndOf(finding)].filter((one): one is number => one !== null)])
   const cause = [...applied].reverse().find((row) => [...touchedUidsOf(row)].some((uid) => named.has(uid)))
@@ -1311,20 +1350,22 @@ function causeOf(finding: DelayFinding, applied: readonly DelayFixRow[]): string
 /** @purity pure */
 function chainSeedsOf(rules: SettleRules, settled: Settled, seen: ReadonlySet<string>): readonly Seed[] {
   if (settled.applied.length === 0) return []
-  const found = diagnoseDelay({ schedule: settled.schedule }, rules.calendar).findings
+  const diagnosed = rules.settings === undefined
+    ? { scheduleData: settled.schedule } : { scheduleData: settled.schedule, documentSettings: rules.settings }
+  const found = diagnoseDelay(diagnosed, rules.calendar).findings
     .filter((finding) => CHAINING_FINDING_ROWS.has(finding.row) && !seen.has(findingKeyOf(finding)))
   const seeds = found.map((finding) => ({ finding, causedBy: causeOf(finding, settled.applied) }))
   return inApplyOrder(seeds, contextOf(settled.schedule, rules.calendar))
 }
 
 /** @purity pure */
-function passLimitOf(schedule: Schedule): number {
-  return schedule.tasks.reduce((sum, task) => sum + 1 + task.dependencies.length, 0)
+function passLimitOf(schedule: ScheduleData): number {
+  return (schedule.tasks ?? NO_ROWS).reduce((sum, task) => sum + 1 + linksOf(task).length, 0)
 }
 
 // Spec: IMPS-644, IMPS-672
 /** @purity pure */
-function settledRows(rules: SettleRules, schedule: Schedule, seeds: readonly Seed[]): readonly DelayFixRow[] {
+function settledRows(rules: SettleRules, schedule: ScheduleData, seeds: readonly Seed[]): readonly FixProposalRow[] {
   const seen = new Set(seeds.map((seed) => findingKeyOf(seed.finding)))
   let settled: Settled = { schedule, rows: [], applied: [] }
   let pass = inApplyOrder(seeds, contextOf(schedule, rules.calendar))
@@ -1337,19 +1378,19 @@ function settledRows(rules: SettleRules, schedule: Schedule, seeds: readonly See
 }
 
 /** @purity pure */
-function isIssued(row: DelayFixRow): boolean {
+function isIssued(row: FixProposalRow): boolean {
   return row.checked && row.isCheckable
 }
 
 // Why: an 'automatic' row the person unchecked; its chain is found by applying it anyway, then shown unpressable.
 /** @purity pure */
-function isWithheld(row: DelayFixRow): boolean {
+function isWithheld(row: FixProposalRow): boolean {
   return row.fixKind === 'automatic' && row.isCheckable && !row.checked
 }
 
 // Spec: RW-16
 /** @purity pure */
-function withheldChainsOf(settled: readonly DelayFixRow[], discovered: readonly DelayFixRow[]): readonly DelayFixRow[] {
+function withheldChainsOf(settled: readonly FixProposalRow[], discovered: readonly FixProposalRow[]): readonly FixProposalRow[] {
   const keys = new Set(settled.map((row) => row.key))
   return discovered
     .filter((row) => row.causedBy !== null && !keys.has(row.key))
@@ -1359,38 +1400,40 @@ function withheldChainsOf(settled: readonly DelayFixRow[], discovered: readonly 
 // Spec: FR-155, T-373, DX-11, RW-16, IMPS-644, IMPS-677
 /** @purity pure */
 export function proposeDelayFixes(
-  document: { readonly schedule: Schedule },
+  document: FixedDocument,
   report: DelayDiagnosticsReport,
   checks: readonly DelayFixCheck[],
-): readonly DelayFixRow[] {
+): readonly FixProposalRow[] {
   if (report.outcome !== 'diagnosed') return []
+  const schedule = document.scheduleData
   const rules = {
-    original: document.schedule,
-    calendar: workingCalendarOf(document.schedule),
+    original: schedule,
+    settings: document.documentSettings,
+    calendar: workingCalendarOf(schedule),
     checks: new Map(checks.map((one) => [one.key, one])),
   }
   const seeds = report.findings.map((finding) => ({ finding, causedBy: null }))
-  const settled = settledRows({ ...rules, applies: isIssued }, document.schedule, seeds)
+  const settled = settledRows({ ...rules, applies: isIssued }, schedule, seeds)
   if (!settled.some(isWithheld)) return settled
-  const discovered = settledRows({ ...rules, applies: (row) => isIssued(row) || isWithheld(row) }, document.schedule, seeds)
+  const discovered = settledRows({ ...rules, applies: (row) => isIssued(row) || isWithheld(row) }, schedule, seeds)
   return [...settled, ...withheldChainsOf(settled, discovered)]
 }
 
 // Spec: FR-155, UN-21, IMPS-658
 /** @purity pure */
-export function delayFixCommands(rows: readonly DelayFixRow[]): readonly DelayFixCommand[] {
+export function delayFixCommands(rows: readonly FixProposalRow[]): readonly DelayFixCommand[] {
   return rows.filter(isIssued).sort((a, b) => a.applyOrder - b.applyOrder).flatMap((row) => row.commands)
 }
 
 // Why: one way to fix and nothing in the way: the rows adopt-all ticks and the Agent API issues by default.
 /** @purity pure */
-export function isRecommendedDelayFix(row: DelayFixRow): boolean {
+export function isRecommendedDelayFix(row: FixProposalRow): boolean {
   return (row.fixKind === 'automatic' || (row.fixKind === 'choose' && row.choices.length === 1)) && row.isCheckable
 }
 
 // Spec: DX-12, FM-2, IMPS-652
 /** @purity pure */
-export function delayFixLogRowsOf(rows: readonly DelayFixRow[], fixedAt: string): readonly DelayFixLogRow[] {
+export function delayFixLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string): readonly FixLogRow[] {
   return rows.filter(isIssued).sort((a, b) => a.applyOrder - b.applyOrder).map((row, order) => ({
     fixedAt,
     order,

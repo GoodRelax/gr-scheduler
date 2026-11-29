@@ -260,7 +260,7 @@ async function sweep(page: Page): Promise<Measured> {
       }
     }
     const tasksOf = (doc: unknown): Bag[] => {
-      const schedule = (doc as { schedule?: { tasks?: unknown } } | null)?.schedule
+      const schedule = (doc as { scheduleData?: { tasks?: unknown } } | null)?.scheduleData
       const tasks = schedule?.tasks
       return Array.isArray(tasks) ? (tasks as Bag[]) : []
     }
@@ -296,21 +296,21 @@ async function sweep(page: Page): Promise<Measured> {
     const uidHeldBack = Number(before[before.length - 1]?.uid)
 
     const handed = forget(JSON.parse(JSON.stringify(open)), uidHeldBack) as Bag & {
-      schedule?: { project?: Bag }
+      scheduleData?: { project?: Bag }
     }
-    handed.schemaVersion = given.handedVersion
+    handed.schemaVersionUtc = given.handedVersion
     const handedTasks = tasksOf(handed)
     const first = handedTasks[0]
     if (first !== undefined) first[given.marks.column] = 'carried, not dropped'
-    const project = handed.schedule?.project
+    const project = handed.scheduleData?.project
     if (project !== undefined) project[given.marks.column] = 'carried, not dropped'
     const uidsInBoth = handedTasks.map((task) => Number(task.uid))
 
     const reading = (answer: unknown): { accepted: boolean; answer: string } => {
-      const bag = answer as { accepted?: unknown; ok?: unknown } | null
+      const bag = answer as { accepted?: unknown; isAccepted?: unknown } | null
       return {
         accepted:
-          typeof bag === 'object' && bag !== null && bag.accepted !== false && bag.ok !== false,
+          typeof bag === 'object' && bag !== null && bag.accepted !== false && bag.isAccepted !== false,
         // Trap: JSON.stringify returns undefined for an undefined answer, and .slice on
         // that throws inside the page where nothing catches it.
         answer: String(JSON.stringify(answer) ?? 'undefined').slice(0, 400),
@@ -453,7 +453,7 @@ async function sweep(page: Page): Promise<Measured> {
         }
       }
       const tasksOf = (doc: unknown): Bag[] => {
-        const schedule = (doc as { schedule?: { tasks?: unknown } } | null)?.schedule
+        const schedule = (doc as { scheduleData?: { tasks?: unknown } } | null)?.scheduleData
         const tasks = schedule?.tasks
         return Array.isArray(tasks) ? (tasks as Bag[]) : []
       }
@@ -469,7 +469,7 @@ async function sweep(page: Page): Promise<Measured> {
             window.setTimeout(() => settle({ settled: false, value: null }), given.patienceMs),
           ),
         ])) as { settled: boolean; value: unknown }
-        const bag = raced.value as { accepted?: unknown; ok?: unknown } | null
+        const bag = raced.value as { accepted?: unknown; isAccepted?: unknown } | null
         awaited = {
           settled: raced.settled,
           accepted:
@@ -477,7 +477,7 @@ async function sweep(page: Page): Promise<Measured> {
             typeof bag === 'object' &&
             bag !== null &&
             bag.accepted !== false &&
-            bag.ok !== false,
+            bag.isAccepted !== false,
           answer: String(JSON.stringify(raced.value) ?? 'undefined').slice(0, 400),
         }
       }

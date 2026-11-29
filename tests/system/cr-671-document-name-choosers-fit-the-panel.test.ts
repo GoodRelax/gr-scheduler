@@ -41,11 +41,11 @@ const S_248 = settingPx('S-248')
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: { readonly tasks: readonly Loose[]; readonly assignments: readonly Loose[]; readonly resources: readonly Loose[] } }
+) as { readonly scheduleData: { readonly tasks: readonly Loose[]; readonly assignments: readonly Loose[]; readonly resources: readonly Loose[] } }
 
 // Why: the first Task of the startup document with both a parent task and an assignee.
 const SUBJECT = ((): { uid: number; parentUid: number; parentName: string; assigneeName: string; assigneeShown: string } => {
-  const { tasks, assignments, resources } = TEMPLATE.schedule
+  const { tasks, assignments, resources } = TEMPLATE.scheduleData
   for (const task of tasks) {
     const parentUid = task['parentTaskUid']
     const assignment = assignments.find((one) => one['taskUid'] === task['uid'])
@@ -65,7 +65,7 @@ const SUBJECT = ((): { uid: number; parentUid: number; parentName: string; assig
   throw new Error('premise: the startup document holds a Task with a parent and an assignee')
 })()
 
-const MILESTONE_UIDS = TEMPLATE.schedule.tasks.filter((one) => one['milestone'] === true).map((one) => one['uid'] as number)
+const MILESTONE_UIDS = TEMPLATE.scheduleData.tasks.filter((one) => one['milestone'] === true).map((one) => one['uid'] as number)
 
 const SETTLE_MS = 900
 const SUBPIXEL = 0.5

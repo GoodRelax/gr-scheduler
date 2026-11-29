@@ -5,8 +5,6 @@
 
 import {
   taskByUid,
-  textOfDayEnd,
-  textOfDayStart,
   type CalendarDay,
 } from '../../entity/document-model/schedule/schedule'
 import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -37,8 +35,12 @@ import {
   taskGroupAtY,
   taskGroupRankById,
   taskShapeKindOf,
+  NO_PROJECT,
+  dayTextOf,
   type Armed,
   type InputContext,
+  type TaskMilestoneGlyph,
+  type TaskShapeKind,
   type PointerPress,
   type TranslatedInput,
 } from './input-command-translator'
@@ -50,21 +52,21 @@ export function commandFromArmingEntry(entry: string, context: InputContext): Tr
   if (armed === null) return CONSUMED_ELSEWHERE
   if (context.selection.items.length === 0) return CONSUMED_ELSEWHERE
 
-  // Why: a mixed selection is not filtered; CM-20 refuses the crossing and AG-3 keeps the bundle
+  // Why: a mixed selection is not filtered; CM-106 refuses the crossing and AG-3 keeps the bundle
   // atomic, while filtering here would decide a question no row decides.
   const commands: DocumentCommand[] = []
   for (const one of context.selection.items) {
     if (one.kind !== 'task') continue
     if (armed.kind === 'taskShapeArmed') {
       const shapeKind = taskShapeKindOf(armed.shapeKind)
-      if (shapeKind !== null) commands.push({ kind: 'setTaskVisualShapeKind', taskUid: one.uid, shapeKind })
+      if (shapeKind !== null) commands.push({ type: 'editTaskStyle', taskUid: one.uid, set: { taskShape: shapeKind } })
       continue
     }
     if (armed.kind === 'milestoneShapeArmed') {
       const glyph = milestoneGlyphOf(armed.glyph)
       if (glyph === null) continue
-      commands.push({ kind: 'setTaskVisualShapeKind', taskUid: one.uid, shapeKind: 'milestone' })
-      commands.push({ kind: 'setTaskVisualMilestoneGlyph', taskUid: one.uid, milestoneGlyph: glyph })
+      // Why: a milestone is the task's own MSPDI column, not a shape (CR-851); CM-106 refuses the mark on a bar.
+      commands.push({ type: 'editTaskStyle', taskUid: one.uid, set: { milestoneShape: glyph } })
       continue
     }
   }
@@ -85,17 +87,17 @@ export function commandFromDependencyDrag(
   // Why: no `linkType` here; `edit-dependency.ts` maps the edges through T-018, a second entrance FR-009 refuses.
   return changed([
     {
-      kind: 'createDependency',
+      type: 'createDependency',
       predecessorUid: from.taskUid,
       successorUid: into.taskUid,
-      predecessorEdge: from.edge,
-      successorEdge: into.edge,
+      predecessorSide: from.edge,
+      successorSide: into.edge,
     },
   ])
 }
 
 // Spec: FR-135, PTL-5, PTL-6, PTL-7, PTL-8, PTL-9, IMPS-1400, IMPS-1417, IMPS-1419, IMPS-1420, IMPS-1424, IMPS-695
-// Why: one call holds every child's CM-18, so one refused child refuses them all and one undo step undoes them all.
+// Why: one call holds every child's CM-105 parentTaskUid, so one refused child refuses them all and one undo step undoes them all.
 /** @purity pure */
 export function commandFromParentTaskDrag(
   release: PointerInput,
@@ -106,12 +108,12 @@ export function commandFromParentTaskDrag(
   if (from === undefined || from.kind !== 'task' || !hasDraggedPastThreshold(press, release)) return CONSUMED_ELSEWHERE
   const into = itemAtPointer(context.geometry, release.x, release.y, grabSizesOf())?.item
   if (into === undefined || into.kind !== 'task') return CONSUMED_ELSEWHERE
-  const parent = taskByUid(context.document.schedule, into.taskUid)
+  const parent = taskByUid(context.document.scheduleData, into.taskUid)
   if (parent === null) return CONSUMED_ELSEWHERE
   if (parent.milestone === true) return nothingToDo('milestoneCannotBeAParent')
   const chosen = taskUidsIn(context.selection)
   const children = chosen.includes(from.taskUid) ? chosen : [from.taskUid]
-  return changed(children.map((uid) => ({ kind: 'setTaskParentTask', taskUid: uid, parentTaskUid: parent.uid })))
+  return changed(children.map((uid): DocumentCommand => ({ type: 'editTask', taskUid: uid, set: { parentTaskUid: parent.uid } })))
 }
 
 // Spec: PTL-10, PTL-12, RS-70, IMPS-1424
@@ -128,7 +130,7 @@ function commentBoxPlacement(context: InputContext, press: PointerPress): Transl
   const placed = commentAnchorAt(context.layout, context.geometry, press.at.x, press.at.y)
   if (!('anchor' in placed)) return placed
   const id = context.newCommentBoxId
-  return changedAndCreated([[{ kind: 'createCommentBox', commentBoxId: id, anchor: placed.anchor }]], { kind: 'commentBox', id })
+  return changedAndCreated([[{ type: 'createCommentBox', commentBoxId: id, leaderTarget: placed.anchor }]], { kind: 'commentBox', id })
 }
 
 type TaskShapeArmed = Extract<Armed, { readonly kind: 'taskShapeArmed' | 'milestoneShapeArmed' }>
@@ -151,10 +153,9 @@ interface DraggedDays {
 /** @purity pure */
 function createdTaskWrite(context: InputContext, drag: ArmedDrag, days: DraggedDays): TranslatedInput {
   const { armed } = drag
-  const named = armed.kind === 'taskShapeArmed' ? armed.shapeKind : 'milestone'
-  const shapeKind = taskShapeKindOf(named)
-  if (shapeKind === null) return CONSUMED_ELSEWHERE
-  const isMilestone = shapeKind === 'milestone'
+  const shape = createdShapeOf(armed)
+  if (shape === null) return CONSUMED_ELSEWHERE
+  const isMilestone = 'milestoneShape' in shape
   if (!isMilestone && !days.dragged) return nothingToDo('barShapeReleasedWithoutADrag')
   const pull = {
     pressX: drag.press.at.x,
@@ -164,21 +165,29 @@ function createdTaskWrite(context: InputContext, drag: ArmedDrag, days: DraggedD
     early: days.early,
     late: days.late,
   }
-  const span = placedTaskSpanOf(context.layout, context.document.schedule.project, pull, isMilestone)
-  const commands: DocumentCommand[] = [
-    {
-      kind: 'createTask',
-      shapeKind,
-      start: span.start,
-      finish: span.finish,
-      taskGroupId: days.taskGroupId,
-    },
-  ]
-  const glyph = armed.kind === 'milestoneShapeArmed' ? milestoneGlyphOf(armed.glyph) : null
-  if (glyph !== null) {
-    commands.push({ kind: 'setTaskVisualMilestoneGlyph', taskUid: nextIssuedUid(context.document.schedule), milestoneGlyph: glyph })
+  const span = placedTaskSpanOf(context.layout, context.document.scheduleData.project ?? NO_PROJECT, pull, isMilestone)
+  const command: DocumentCommand = {
+    type: 'createTask',
+    ...shape,
+    start: span.start,
+    finish: span.finish,
+    taskGroupId: days.taskGroupId,
   }
-  return changedAndCreated([commands], { kind: 'task', uid: nextIssuedUid(context.document.schedule) })
+  return changedAndCreated([[command]], { kind: 'task', uid: nextIssuedUid(context.document.scheduleData) })
+}
+
+// Spec: CM-6, AT-100, AT-101
+// Why: createTask names exactly one of the two shapes; the milestone mark arrives with it, not in a second command.
+/** @purity pure */
+function createdShapeOf(
+  armed: TaskShapeArmed,
+): { readonly taskShape: TaskShapeKind } | { readonly milestoneShape: TaskMilestoneGlyph } | null {
+  if (armed.kind === 'taskShapeArmed') {
+    const taskShape = taskShapeKindOf(armed.shapeKind)
+    return taskShape === null ? null : { taskShape }
+  }
+  const milestoneShape = milestoneGlyphOf(armed.glyph)
+  return milestoneShape === null ? null : { milestoneShape }
 }
 
 // Spec: PTD-4, FR-001, FR-019, IMPS-839, IMPS-840, TC-6
@@ -222,7 +231,7 @@ function highlightBoxPlacement(
 
   // Trap: rank task groups by tree order, not TaskGroupPlacement.y: once FR-098 pins a task group,
   // comparing y writes pairs IV-19 refuses.
-  const rankById = taskGroupRankById(context.document.schedule.taskGroups)
+  const rankById = taskGroupRankById((context.document.scheduleData.taskGroups ?? []))
   const pressRank = rankById.get(taskGroup.taskGroupId) ?? 0
   const releaseRank = rankById.get(releaseTaskGroup.taskGroupId) ?? 0
   const isPressAbove = pressRank <= releaseRank
@@ -230,14 +239,12 @@ function highlightBoxPlacement(
   const bottom = isPressAbove ? releaseTaskGroup : taskGroup
   return changed([
     {
-      kind: 'createHighlightBox',
+      type: 'createHighlightBox',
       highlightBoxId: context.newHighlightBoxId,
-      range: {
-        start: textOfDayStart(days.early),
-        finish: textOfDayEnd(days.late),
-        topTaskGroupId: top.taskGroupId,
-        bottomTaskGroupId: bottom.taskGroupId,
-      },
+      firstDay: dayTextOf(days.early),
+      lastDay: dayTextOf(days.late),
+      firstTaskGroupId: top.taskGroupId,
+      lastTaskGroupId: bottom.taskGroupId,
     },
   ])
 }

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import type {
   ChangeStep,
@@ -27,8 +28,8 @@ const WS_2_EXEMPT =
   '⚠️ 編集入力の確定前でも、`01-04-requirements.md` の 表 T-027 の `UN-8`（ズーム・スクロール・パン）だけから成る書き込みは拒否しない'
 const WS_2_UNTOUCHED = '確定される欄の値にも取り消しの段にも触れず'
 const AG_9_EDITING = '人が編集入力を確定していない間（プロパティパネルで入力中など）、`GRS` は、`Agent API` の書き込みを拒否すること'
-const CM_65_IS_UN_8 = '① 倍率を置く書き込み（表 T-108 の `CM-65`、表 T-027 の `UN-8` により段を積まない）'
-const CM_71_IS_UN_8 = '① 倍率と表示位置を置く書き込み（表 T-108 の `CM-71`、表 T-027 の `UN-8` により段を積まない）'
+const CM_65_IS_UN_8 = '① 倍率と表示位置を置く書き込み（表 T-108 の `CM-111`、表 T-027 の `UN-8` により段を積まない）'
+const CM_71_IS_UN_8 = '① 倍率と表示位置を置く書き込み（表 T-108 の `CM-111`、表 T-027 の `UN-8` により段を積まない）'
 
 describe('CR-593 -- the manuscript these cases are driven by', () => {
   it.each([WS_2_REFUSES, WS_2_EXEMPT, WS_2_UNTOUCHED])('table T-067 WS-2 still says it, word for word: %s', (clause) => {
@@ -50,15 +51,7 @@ describe('CR-593 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// Spec: T-108
-function kindOf(row: string): DocumentCommand['kind'] {
-  const found = specTable('T-108').rows.find((one) => one.id === row)
-  const name = bare(found?.by['確定名'] ?? '')
-  if (name === '') throw new Error(`table T-108 has no ${row}`)
-  return name as DocumentCommand['kind']
-}
-
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
 
 function documentOf(): Document {
   const read = documentFromJson(JSON.stringify(startupTemplate), BUILT_VERSION)
@@ -67,37 +60,38 @@ function documentOf(): Document {
 }
 
 const DOCUMENT = documentOf()
-const FIRST_TASK_GROUP = DOCUMENT.schedule.taskGroups[0]?.id ?? null
+const FIRST_TASK_GROUP = DOCUMENT.scheduleData.taskGroups?.[0]?.id ?? ''
 
-// Spec: CM-65, UN-8
-const ZOOM = { kind: kindOf('CM-65'), zoomX: 2, zoomY: 2 } as unknown as DocumentCommand
-// Spec: CM-66, UN-8
-const SCROLL = {
-  kind: kindOf('CM-66'),
-  scrollDate: '2026-03-02',
-  scrollTaskGroupId: FIRST_TASK_GROUP,
-  scrollDateFraction: 0,
-  scrollTaskGroupFraction: 0,
-} as unknown as DocumentCommand
-// Spec: CM-71, UN-8
+const SCROLL_POSITION = {
+  type: 'fixed',
+  leftEdgeDay: '2026-03-02',
+  leftEdgeDayOffsetPercent: 0,
+  topEdgeTaskGroupId: FIRST_TASK_GROUP,
+  topEdgeTaskGroupOffsetPercent: 0,
+} as const
+const ZOOMED = { dayWidthPx: 2 * SETTINGS_CONSTANTS.pxPerDayAt1x, verticalZoom: { ratio: 2 } }
+
+// Spec: CM-111, UN-8
+const ZOOM = { type: 'editDocumentSettings', set: ZOOMED } as unknown as DocumentCommand
+// Spec: CM-111, UN-8
+const SCROLL = { type: 'editDocumentSettings', set: { scrollPosition: SCROLL_POSITION } } as unknown as DocumentCommand
+// Spec: CM-111, UN-8
 const FIT = {
-  kind: kindOf('CM-71'),
-  zoomX: 2,
-  zoomY: 2,
-  scrollDate: '2026-03-02',
-  scrollTaskGroupId: FIRST_TASK_GROUP,
-  scrollDateFraction: 0,
-  scrollTaskGroupFraction: 0,
+  type: 'editDocumentSettings',
+  set: { ...ZOOMED, scrollPosition: SCROLL_POSITION },
 } as unknown as DocumentCommand
 
 // Why: not UN-8, each one a write a widened exemption might admit: the view group, UN-7, the document name.
 const NOT_UN_8: readonly (readonly [string, DocumentCommand])[] = [
   // Spec: UN-13
-  ['CM-64 (UN-13, the view group)', { kind: kindOf('CM-64'), isThemeMonochrome: true } as unknown as DocumentCommand],
+  ['CM-111 (UN-13, the view group)', { type: 'editDocumentSettings', set: { isThemeMonochrome: true } } as unknown as DocumentCommand],
   // Spec: UN-7
-  ['CM-58 (UN-7, also outside the history)', { kind: kindOf('CM-58'), setting: 'isBaselineVisible', isVisible: true } as unknown as DocumentCommand],
+  [
+    'CM-111 (UN-7, also outside the history)',
+    { type: 'editDocumentSettings', set: { scheduleCanvasElements: { isBaselineOutlineVisible: true } } } as unknown as DocumentCommand,
+  ],
   // Spec: UN-13
-  ['CM-1 (UN-13, the document name)', { kind: kindOf('CM-1'), title: 'CR-593 another title' } as unknown as DocumentCommand],
+  ['CM-104 (UN-13, the document name)', { type: 'editProject', set: { title: 'CR-593 another title' } } as unknown as DocumentCommand],
 ]
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
@@ -112,6 +106,7 @@ const DELIVERING: WriteMoment = { ...CALM, deliveringNotices: true }
 const planOf = (commands: readonly DocumentCommand[], moment: WriteMoment) =>
   planDocumentChange({
     defaultTaskGroupName: 'cr-593 default task group name',
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document: DOCUMENT,
     expectedStamp: DOCUMENT.documentStamp,
     commands,
@@ -131,11 +126,11 @@ function passesAsWhenCalm(commands: readonly DocumentCommand[]): void {
   expect(held.ok ? null : held.refusal, WS_2_EXEMPT).toBeNull()
   if (!held.ok) return
   expect(held.document.documentSettings, WS_2_EXEMPT).toEqual(calm.document.documentSettings)
-  expect(held.document.schedule, WS_2_UNTOUCHED).toEqual(DOCUMENT.schedule)
+  expect(held.document.scheduleData, WS_2_UNTOUCHED).toEqual(DOCUMENT.scheduleData)
   expect(held.history, WS_2_UNTOUCHED).toEqual(EMPTY_HISTORY)
 }
 
-const EDITING_REFUSAL = { ok: false, refusal: { step: 'WS-2', reason: 'editingInPlace' } }
+const EDITING_REFUSAL = { ok: false, refusal: { step: 'WS-2', reason: 'inPlaceEditInProgress' } }
 
 describe(`T-067 WS-2 "${WS_2_EXEMPT}"`, () => {
   it('[setZoom] passes while an edit in place is unsettled', () => {
@@ -177,8 +172,8 @@ describe(`T-067 WS-2 "${WS_2_REFUSES}" -- AG-9 "${AG_9_EDITING}" still holds for
 
 describe(`T-067 WS-2 "${WS_2_REFUSES}" -- the exemption belongs to the unsettled edit only`, () => {
   it.each([
-    ['a gesture in flight (RS-7)', GESTURE, 'gestureInFlight'],
-    ['notice delivery (RS-9)', DELIVERING, 'deliveringNotices'],
+    ['a gesture in flight (RS-7)', GESTURE, 'dragInProgress'],
+    ['notice delivery (RS-9)', DELIVERING, 'noticeDeliveryInProgress'],
   ] as const)('%s still refuses [setZoom] and [setZoom, setScrollPosition]', (_name, moment, reason) => {
     expect(planOf([ZOOM], CALM).ok, 'premise').toBe(true)
     expect(planOf([ZOOM], moment)).toEqual({ ok: false, refusal: { step: 'WS-2', reason } })

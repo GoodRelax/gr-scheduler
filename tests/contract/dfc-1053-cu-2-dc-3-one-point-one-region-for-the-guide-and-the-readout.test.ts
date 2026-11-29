@@ -14,7 +14,19 @@ import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advan
 import { SCREEN, day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 
 const SCHEDULE = scheduleOf({ tasks: [taskOf({ uid: 1, name: 'alpha', start: day(2), finish: day(9) })] })
-const SETTINGS = { ...SETTINGS_DEFAULTS, zoomX: 8, scrollDate: day(1), stackDirection: 'down' } as unknown as DocumentSettings
+const SCROLL_TOP_TASK_GROUP_ID = String((SCHEDULE as unknown as { taskGroups: readonly { id: string }[] }).taskGroups[0]?.id)
+const SETTINGS = {
+  ...SETTINGS_DEFAULTS,
+  dayWidthPx: 30,
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: day(1).slice(0, 10),
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: SCROLL_TOP_TASK_GROUP_ID,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
+} as unknown as DocumentSettings
 const REGIONS = regionsFromScreen(SCREEN, SETTINGS)
 const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)

@@ -19,7 +19,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -157,76 +157,51 @@ const CHILD = 2
 // descendants, the only Confirmation these cases can raise without drawing a panel.
 function twoTaskGroupDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   const task = (
     uid: number,
     parentTaskUid: number | null,
+    taskGroupId: string,
     start: string,
     finish: string,
     name: string,
   ): Task =>
     ({
       uid,
-      parentTaskUid,
-      wbsOrder: uid,
       name,
       start,
       finish,
       milestone: false,
-      deadline: null,
-      notes: null,
-      calendarUid: null,
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
       percentComplete: 0,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-      carry: {},
-      carryElements: [],
+      ...(parentTaskUid === null ? {} : { parentTaskUid }),
+      siblingIndex: 0,
+      grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task
   const row = (id: string, label: string, order: number) => ({
     id,
-    parentId: null,
     name: label,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: order,
+    style: { color: { type: 'theme' } },
   })
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [
-        task(PARENT, null, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One'),
-        task(CHILD, PARENT, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two'),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [row(ALPHA, 'Alpha', 0), row(BETA, 'Beta', 1)],
-      taskGroupMembers: [
-        { taskUid: PARENT, taskGroupId: ALPHA },
-        { taskUid: CHILD, taskGroupId: BETA },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: structuredClone(template.documentSettings),
+    schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [
+        task(PARENT, null, ALPHA, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One'),
+        task(CHILD, PARENT, BETA, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two'),
+      ],
+      taskGroups: [row(ALPHA, 'Alpha', 0), row(BETA, 'Beta', 1)],
+    },
   } as unknown as Document
 }
 
@@ -448,7 +423,7 @@ describe('the manuscript still says what these cases read', () => {
     const made = twoTaskGroupDocument()
     const report = validateDocument(made)
     expect(report.errors).toEqual([])
-    expect((made as any).schedule.tasks[1].parentTaskUid).toBe(PARENT)
+    expect((made as any).scheduleData.tasks[1].parentTaskUid).toBe(PARENT)
   })
 })
 
@@ -464,7 +439,7 @@ describe('the two ways a surface can stand, and the state with none', () => {
     expect(built.confirmationIsUp()).toBe(true)
     // Why: the deletion has not landed, so a wheel refused below is refused by the rule and not by a
     // schedule with nothing left to scroll.
-    expect((built.loop.document() as any).schedule.tasks).toHaveLength(2)
+    expect((built.loop.document() as any).scheduleData.tasks).toHaveLength(2)
   })
 
   it('⭐ with nothing standing, every handed-over turn DOES move the document', () => {

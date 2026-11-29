@@ -12,7 +12,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: FR-039
 // Why: CR-690 -- table T-369 places the font size field (FO-4) right under the display scale field (FO-3).
-const FONT_SIZE_STEP_FIELD = '`GRS` は、文字サイズを選ぶ欄を、`FR-072` の 表 T-369 の `FO-4` の場所に置くこと。 | FR-039 |\n| IMPS-1241 | 文字サイズを選ぶ欄の段 | `GRS` は、文字サイズを選ぶ欄に、`_assets/tbl-settings.md` の 表 T-202 の `S-70` の 3 段を選ばせること。 | FR-039 |\n| IMPS-1242 | 文字サイズを選んだとき | `GRS` は、文字サイズを選ぶ欄で選んだ段で、表 T-108 の `CM-62` を 1 回発行すること。'
+const FONT_SIZE_STEP_FIELD = '`GRS` は、文字サイズを選ぶ欄を、`FR-072` の 表 T-369 の `FO-4` の場所に置くこと。 | FR-039 |\n| IMPS-1241 | 文字サイズを選ぶ欄の段 | `GRS` は、文字サイズを選ぶ欄に、`_assets/tbl-settings.md` の 表 T-202 の `S-70` の 3 段を選ばせること。 | FR-039 |\n| IMPS-1242 | 文字サイズを選んだとき | `GRS` は、文字サイズを選ぶ欄で選んだ段で、表 T-108 の `CM-111`（`set` の `fontSizePreset`）を 1 回発行すること。'
 const OTHER_TEXT_WEIGHT =
   '`GRS` は、名称ラベル・`NT-7` の頭 1 文字・`Project Title`・遅延診断レポートの【再診断】（表 T-109 の `IC-168`、`S-623`）のほかの字を、すべて `_assets/tbl-settings.md` の 表 T-206 の `S-529` の太さで描くこと。'
 
@@ -82,6 +82,14 @@ const cellOf = (table: string, id: string, column: string): string => {
   return row.by[column] ?? ''
 }
 
+// Why: beta documentSettings.themeHue is a name (S-73); its angle lives only in table T-305 (JDG-3541).
+const hueNameOf = (id: string): string => cellOf('T-305', id, '名').replace(/[`']/g, '')
+const hueOfName = (name: unknown): number => {
+  const row = specTable('T-305').rows.find((one) => (one.by['名'] ?? '').replace(/[`']/g, '') === name)
+  if (row === undefined) throw new Error(`table T-305 has no hue named ${String(name)}`)
+  return numberIn(row.by['色相'] ?? '')
+}
+
 const numberIn = (cell: string): number => {
   const found = /-?\d+(?:\.\d+)?/.exec(cell.replace(/`/g, ''))
   if (found === null) throw new Error(`no number in ${JSON.stringify(cell)}`)
@@ -140,19 +148,19 @@ test(`FR-039: ${FONT_SIZE_STEP_FIELD}`, async ({ page }) => {
   const levels = [...cellOf('T-202', 'S-70', '型').matchAll(/'([^']+)'/g)].map((m) => m[1])
   const field = page.locator('[data-role="Properties Panel"] select[data-field-row="K-85"]')
   expect(await field.locator('option').evaluateAll((all) => all.map((one) => (one as HTMLOptionElement).value))).toEqual(levels)
-  const before = (await readDocument(page)).documentSettings['fontSizeStep']
+  const before = (await readDocument(page)).documentSettings['fontSizePreset']
   const chosen = levels.find((one) => one !== before) ?? ''
   await field.selectOption(chosen)
   // Step: IN-6 -- the choice is an in-place edit, settled by Enter
   await field.press('Enter')
   await settle(page)
-  expect((await readDocument(page)).documentSettings['fontSizeStep']).toBe(chosen)
-  // Step: one CM-62 is one undo step (UN-13), so one undo gives the level back
+  expect((await readDocument(page)).documentSettings['fontSizePreset']).toBe(chosen)
+  // Step: one setFontSizeStep is one undo step (UN-13), so one undo gives the level back
   await page.mouse.click(VIEWPORT.width / 2, VIEWPORT.height / 2)
   await settle(page)
   await page.keyboard.press('Control+z')
   await settle(page)
-  expect((await readDocument(page)).documentSettings['fontSizeStep'], 'one undo did not give the level back: CM-62 was not issued once').toBe(before)
+  expect((await readDocument(page)).documentSettings['fontSizePreset'], 'one undo did not give the level back: CM-111 was not issued once').toBe(before)
 })
 
 test(`FR-039: ${OTHER_TEXT_WEIGHT}`, async ({ page }) => {
@@ -289,13 +297,14 @@ test(`CF-1: ${SOLVE_BEFORE_DRAWING}`, async ({ page }) => {
       }
     }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['fill', 'style'] })
   })
-  await page.click(`[data-color-choice="${TH_3}"]`)
+  await page.click(`[data-color-choice="${hueNameOf('TH-3')}"]`)
   await settle(page)
   const afterSwatch = await readDocument(page)
-  expect(afterSwatch.schedule.project['themeHue'], 'precondition: the swatch set the hue').toBe(TH_3)
+  expect(afterSwatch.documentSettings['themeHue'], 'precondition: the swatch set the hue').toBe(hueNameOf('TH-3'))
   // Why: only a task with no stored fill draws S-155; a stored one draws its T-294 cell (CV-6), and
   // S-321 green sits within the on-hue filter of TH-3 without being solved (DFC-2204).
-  const storedFill = new Set(afterSwatch.schedule.taskVisuals.filter((one) => one['fillColor'] !== null).map((one) => `task-${one['taskUid']}-plan`))
+  // Why: beta writes an alpha null fill as theme and an alpha transparent fill as no fill (MAPPING TaskVisual/fillColor).
+  const storedFill = new Set(afterSwatch.scheduleData.tasks.filter((one) => one['grs']?.['style']?.['fill']?.['color']?.['type'] !== 'theme').map((one) => `task-${one['uid']}-plan`))
   const ofThemeRow = (figureAndFill: readonly [string, string][]): string[] =>
     figureAndFill.filter(([figure]) => !storedFill.has(figure)).map(([, fill]) => fill)
   const recorded: string[] = await page.evaluate(() => (window as any).__w3Fills)
@@ -391,7 +400,7 @@ const wheelOutcome = async (browser: Browser, wheel: { deltaMode: number; deltaY
     )
     await settle(page)
     const settings = (await readDocument(page)).documentSettings
-    return { zoomX: settings['zoomX'], zoomY: settings['zoomY'], scrollTaskGroupId: settings['scrollTaskGroupId'], scrollTaskGroupFraction: settings['scrollTaskGroupFraction'], scrollDate: settings['scrollDate'], scrollDateFraction: settings['scrollDateFraction'] }
+    return { dayWidthPx: settings['dayWidthPx'], verticalZoom: settings['verticalZoom'], scrollPosition: settings['scrollPosition'] }
   } finally {
     await context.close()
   }
@@ -414,14 +423,14 @@ test(`T-023: ${WHEEL_UNITS}`, async ({ browser }) => {
   // Step: MK-3 -- one notch is S-516 lines, or S-515 px
   const notchByLines = await wheelOutcome(browser, { deltaMode: LINE, deltaY: S_516_LINES, shiftKey: true })
   const notchByPixels = await wheelOutcome(browser, { deltaMode: PIXEL, deltaY: S_515_PX, shiftKey: true })
-  expect(notchByPixels['zoomX'], 'precondition: the Shift wheel zoomed the time axis').not.toEqual(still['zoomX'])
-  expect(notchByLines['zoomX']).toEqual(notchByPixels['zoomX'])
+  expect(notchByPixels['dayWidthPx'], 'precondition: the Shift wheel zoomed the time axis').not.toEqual(still['dayWidthPx'])
+  expect(notchByLines['dayWidthPx']).toEqual(notchByPixels['dayWidthPx'])
 })
 
 test(`IN-7: ${TOOLTIP_COLORS}`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
-  const hue = Number((await readDocument(page)).schedule.project['themeHue'])
+  const hue = hueOfName((await readDocument(page)).documentSettings['themeHue'])
   await page.hover('[data-icon="IC-1"]')
   await expect(page.locator('[data-role="Tooltip"] [role="tooltip"]')).toHaveCount(1, { timeout: 10_000 })
   const drawn = await page.evaluate(() => {
@@ -447,10 +456,10 @@ test(`FR-100: ${NO_WARNING_WORDS}`, async ({ page }) => {
   })
   await launch(page)
   await enableAgentApi(page)
-  const uid = (await readDocument(page)).schedule.tasks[0]?.['uid']
+  const uid = (await readDocument(page)).scheduleData.tasks[0]?.['uid']
   await page.evaluate((uid) => {
     const api = (window as any).grSchedulerAgentApi
-    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTaskName', taskUid: uid, name: 'An unsaved edit' }] })
+    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: uid, set: { name: 'An unsaved edit' } }] })
   }, uid)
   await settle(page)
   const heard = await page.evaluate(() => {
@@ -489,7 +498,7 @@ test(`DA-7: ${FIELD_SCROLLS_LIKE_THE_ENTRANCE}`, async ({ page }) => {
   await field.fill(date)
   await field.press('Enter')
   await settle(page)
-  expect(String((await readDocument(page)).schedule.project['statusDate']).slice(0, 10), 'precondition: the field set statusDate').toBe(date)
+  expect(String((await readDocument(page)).scheduleData.project['statusDate']).slice(0, 10), 'precondition: the field set statusDate').toBe(date)
   const area = await boxOf(page, '[data-role="Scrollbars"][data-axis="horizontal"]')
   const line = await boxOf(page, '[data-figure="status-line"]')
   expect(line.x + line.w / 2, 'the status line is not at the middle of the Task Group Lanes').toBeCloseTo(area.x + area.w / 2, 0)
@@ -525,7 +534,7 @@ test(`FR-016: ${FADE_FROM_POINTER}`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
   const documentBefore = await readDocument(page)
-  const task = documentBefore.schedule.tasks.find((one) => one['milestone'] === false && one['parentTaskUid'] !== null && one['fadeOutDays'] === null)
+  const task = documentBefore.scheduleData.tasks.find((one) => one['milestone'] === false && one['parentTaskUid'] !== undefined && one['grs']?.['finishSlopeCalendarDays'] === undefined)
   expect(task, 'precondition: a task with a period and no fade-out').toBeDefined()
   const uid = Number(task!['uid'])
   const plan = await boxOf(page, `[data-figure="task-${uid}-plan"]`)
@@ -570,8 +579,8 @@ test(`FR-016: ${FADE_FROM_POINTER}`, async ({ page }) => {
     await page.mouse.move(xOfDay(endDay - pointerDays), handle.y - 1, { steps: 8 })
     await page.mouse.up()
     await settle(page)
-    const after = (await readDocument(page)).schedule.tasks.find((one) => Number(one['uid']) === uid)
-    results.push({ pointer: pointerDays, expected: Math.round(pointerDays), written: after?.['fadeOutDays'] })
+    const after = (await readDocument(page)).scheduleData.tasks.find((one) => Number(one['uid']) === uid)
+    results.push({ pointer: pointerDays, expected: Math.round(pointerDays), written: after?.['grs']?.['finishSlopeCalendarDays'] })
   }
   expect(results.map((one) => one.written)).toEqual(results.map((one) => one.expected))
 })

@@ -422,7 +422,7 @@ export function carryBench(document?: Document): CarryBench {
     return found
   }
   const nameOf = (taskGroupId: string): string => {
-    const group = (built.loop.document().schedule.taskGroups as unknown as { id: string; name: string }[]).find((g) => g.id === taskGroupId)
+    const group = (built.loop.document().scheduleData.taskGroups as unknown as { id: string; name: string }[]).find((g) => g.id === taskGroupId)
     if (group === undefined) throw new Error(`premise: ${taskGroupId} exists`)
     return group.name
   }
@@ -447,7 +447,7 @@ export function carryBench(document?: Document): CarryBench {
     row,
     rows: () =>
       tree().children.filter((child) => {
-        const groups = built.loop.document().schedule.taskGroups as unknown as { name: string }[]
+        const groups = built.loop.document().scheduleData.taskGroups as unknown as { name: string }[]
         return selfAndDescendants(child).some((node) => groups.some((g) => g.name === ownText(node)))
       }),
     tree,

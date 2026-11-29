@@ -25,7 +25,7 @@ import {
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
-import { bare, specTable } from '../contract/spec-table'
+import { bare, bareAll, specTable } from '../contract/spec-table'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
@@ -73,15 +73,17 @@ interface ExcludedCommand {
   readonly requirement: string
 }
 
+const ownersOf = (row: { readonly by: Readonly<Record<string, string>> }): readonly string[] => bareAll(row.by['正'] ?? '')
+
 const UN_16_COMMANDS: readonly ExcludedCommand[] = specTable('T-108')
-  .rows.filter((row) => UN_16_REQUIREMENTS.includes(bare(row.by['正'] ?? '')))
+  .rows.filter((row) => ownersOf(row).some((owner) => UN_16_REQUIREMENTS.includes(owner)))
   .map((row) => ({
     commandRow: row.id,
     kind: bare(row.by['確定名'] ?? ''),
-    requirement: bare(row.by['正'] ?? ''),
+    requirement: ownersOf(row).filter((owner) => UN_16_REQUIREMENTS.includes(owner)).join(', '),
   }))
 
-const CM_9 = bare(rowOf('T-108', 'CM-9').by['確定名'] ?? '')
+const CM_9 = bare(rowOf('T-108', 'CM-105').by['確定名'] ?? '')
 
 const TEMPLATE_PATH = join(
   process.cwd(),
@@ -106,8 +108,8 @@ const START = templateDocument()
 // for -- never .length, which counts characters, which the same clause forbids.
 const STEP_BYTES = Buffer.byteLength(jsonFromDocument(START), 'utf8')
 
-const FIRST_GROUP_ID = START.schedule.taskGroups[0]?.id ?? ''
-const FIRST_TASK_UID = START.schedule.tasks[0]?.uid ?? 0
+const FIRST_GROUP_ID = START.scheduleData.taskGroups?.[0]?.id ?? ''
+const FIRST_TASK_UID = START.scheduleData.tasks?.[0]?.uid ?? 0
 
 // Why: LY-5 keeps these outside the three inner layers, so they arrive as
 // arguments; the values are wide enough that no case below is refused by them.
@@ -160,6 +162,7 @@ function bench(limits: HistoryLimits = REAL_LIMITS): Bench {
       return applyDocumentChange(
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands,
           moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
@@ -185,7 +188,7 @@ function writeNames(one: Bench, nth: number): void {
   for (let i = 1; i <= nth; i += 1) {
     namesWritten += 1
     const outcome = one.write([
-      { kind: CM_9, taskUid: FIRST_TASK_UID, name: `edit ${namesWritten}` } as unknown as DocumentCommand,
+      { type: CM_9, taskUid: FIRST_TASK_UID, set: { name: `edit ${namesWritten}` } } as unknown as DocumentCommand,
     ])
     if (!outcome.ok) {
       throw new Error(`write ${i} was refused: ${JSON.stringify(outcome.refusal)}`)
@@ -196,11 +199,10 @@ function writeNames(one: Bench, nth: number): void {
 // Why: each value differs from the bundled document's own, so a command
 // that changed nothing could not hide behind table T-027 for a different reason.
 const PAYLOAD: Readonly<Record<string, DocumentCommand>> = {
-  setTaskGroupPanelWidthPx: { kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: 200 },
-  // Spec: CM-91, WF-1
-  setTaskGroupPanelWidthFixed: { kind: 'setTaskGroupPanelWidthFixed', isTaskGroupPanelWidthFixed: true },
-  pinTaskGroup: { kind: 'pinTaskGroup', taskGroupId: FIRST_GROUP_ID },
-  unpinTaskGroup: { kind: 'unpinTaskGroup', taskGroupId: FIRST_GROUP_ID },
+  // Spec: CM-111, WF-1
+  editDocumentSettings: { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 200, isTaskGroupPanelWidthFixed: true } } as unknown as DocumentCommand,
+  pinTaskGroup: { type: 'pinTaskGroup', taskGroupId: FIRST_GROUP_ID },
+  unpinTaskGroup: { type: 'unpinTaskGroup', taskGroupId: FIRST_GROUP_ID },
 }
 
 describe('表 T-206 -- the two values FR-031 says the bounds are', () => {
@@ -262,7 +264,7 @@ describe('FR-031 / S-94 -- 段数の上限は、実際の書き込みを通し�
 
     const back = undoEdit(one.held)
     expect(back.undone).toBe(true)
-    const undoneTo = back.next.document.schedule.tasks.find((drawnText) => drawnText.uid === FIRST_TASK_UID)
+    const undoneTo = (back.next.document.scheduleData.tasks ?? []).find((drawnText) => drawnText.uid === FIRST_TASK_UID)
     expect(undoneTo?.name).toBe(`edit ${S_94 + 2}`)
   })
 })
@@ -306,7 +308,7 @@ describe('FR-031 / S-95 -- 合計メモリの上限は MB で書かれ、バイ�
 })
 
 describe('FR-031 / 表 T-027 -- 対象と対象外を、同じ書き込みの経路で', () => {
-  it('UN-3 / CM-9: a `Task` property change (PR-1 `name`) leaves one 段', () => {
+  it('UN-3 / CM-105: a `Task` property change (PR-1 `name`) leaves one 段', () => {
     const one = bench()
     const before = one.json()
     writeNames(one, 1)
@@ -314,10 +316,10 @@ describe('FR-031 / 表 T-027 -- 対象と対象外を、同じ書き込みの経
     expect(one.depth()).toBe(1)
   })
 
-  // Why: CR-690 -- UN-16 also names the width's fix (table T-368), which CM-91 writes.
+  // Why: CR-690 -- UN-16 also names the width's fix (table T-368), which setTaskGroupPanelWidthFixed writes.
   it('UN-16 names one requirement, and table T-108 gives it the width and its fix', () => {
     expect(UN_16_REQUIREMENTS.sort()).toEqual(['FR-052'])
-    expect(UN_16_COMMANDS.map((oneCell) => oneCell.commandRow)).toEqual(['CM-67', 'CM-91'])
+    expect(UN_16_COMMANDS.map((oneCell) => oneCell.commandRow)).toEqual(['CM-111'])
   })
 
   describe('UN-16 対象外 -- 見る場所の割り付け', () => {
@@ -348,7 +350,7 @@ describe('FR-031 / 表 T-027 -- 対象と対象外を、同じ書き込みの経
     const one = bench()
     writeNames(one, 1)
     expect(one.depth()).toBe(1)
-    one.write([PAYLOAD['setTaskGroupPanelWidthPx'] as DocumentCommand])
+    one.write([PAYLOAD['editDocumentSettings'] as DocumentCommand])
     expect(one.depth()).toBe(1)
 
     const back = undoEdit(one.held)

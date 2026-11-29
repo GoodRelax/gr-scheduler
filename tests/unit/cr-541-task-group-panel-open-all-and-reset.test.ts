@@ -8,13 +8,13 @@ import { bare, bareAll, specTable } from '../contract/spec-table'
 import { selfAndDescendants, stage, styleMap, wiringOf, type FakeElement } from '../fixtures/fake-browser'
 import { REQUIREMENTS, taskGroupDocument, rowOf, shell, type TaskGroupSeed, type ShellBench } from './cr-541-stage'
 
-const Q02 = '`Expand Below Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `allBelowOpenPressed` の行に従わせること。'
+const Q02 = '`Expand Below Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `expandBelowPressed` の行に従わせること。'
 const Q03 = '`GRS` は、`Expand Below Button` を、押しても何も変わらないときだけ `FR-029` に従って薄く描くこと。'
 const Q04 = '`GRS` は、並びのいちばん右のボタンの外形と、タスクグループパネルの右端とのあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-313` とすること。'
-const Q05 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループと段 0 が取る値を 表 T-328 の `everyTaskGroupOpenPressed` の行と根の升に従わせること。'
+const Q05 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `expandBelowPressed` の行（根を押したもの、`IMPS-1990`）に従わせること。'
 const Q06 = '`GRS` は、描かれていないタスクグループ（`FR-018` の 表 T-329）が 1 つも無いときだけ、`HF-10` のボタンを `FR-029` に従って薄く描くこと。'
 // Spec: IMPS-778
-const FR_018_ONLY_T_328 = '`GRS` は、`treeState` の値を書き換える入口と先の値を、段 0 の折りたたみ（`_assets/tbl-settings.md` の 表 T-203 の `S-418`）を含めて、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること。`GRS` は、表 T-328 に無い操作で `treeState` の値を書き換えないこと。'
+const FR_018_ONLY_T_328 = '`GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
 const ON_THE_PANEL = specTable('T-109').rows.filter((one) =>
@@ -49,13 +49,23 @@ const TREE: readonly TaskGroupSeed[] = [
 const below = (id: string): string[] =>
   TREE.filter((one) => one.parentId === id).flatMap((one) => [one.id, ...below(one.id)])
 
-type TreeState = NonNullable<TaskGroupSeed['treeState']>
-const withStates = (states: Record<string, TreeState>): TaskGroupSeed[] =>
-  TREE.map((one) => ({ ...one, treeState: states[one.id] ?? 'auto' }))
+type ShowMode = NonNullable<TaskGroupSeed['showMode']>
+const withModes = (modes: Record<string, ShowMode>): TaskGroupSeed[] =>
+  TREE.map((one) => {
+    const mode = modes[one.id]
+    return mode === undefined ? one : { ...one, showMode: mode }
+  })
+
+interface VerticalZoom {
+  readonly ratio: number
+  readonly automaticallyShownDepth: number
+}
+const EVERY_LEVEL: VerticalZoom = { ratio: 1.2, automaticallyShownDepth: 5 }
+const DEEP_LEVELS_DROPPED: VerticalZoom = { ratio: 1, automaticallyShownDepth: 2 }
 
 const opened: ShellBench[] = []
-const bench = (rows: readonly TaskGroupSeed[], zoomY = 1.2, levelZeroTreeState: 'auto' | 'collapsed' = 'auto'): ShellBench => {
-  const built = shell(taskGroupDocument(rows, { zoomY, levelZeroTreeState }))
+const bench = (rows: readonly TaskGroupSeed[], verticalZoom: VerticalZoom = EVERY_LEVEL): ShellBench => {
+  const built = shell(taskGroupDocument(rows, { verticalZoom }))
   opened.push(built)
   return built
 }
@@ -64,7 +74,7 @@ afterEach(() => {
 })
 
 const statesOf = (built: ShellBench): Record<string, unknown> =>
-  Object.fromEntries(built.groups().map((one: any) => [one.id, one.treeState]))
+  Object.fromEntries(built.groups().map((one: any) => [one.id, one.showMode ?? 'automatic']))
 
 const titleOf = (built: ShellBench, id: string): TaskGroupTitle | undefined => {
   const panel = built.last().taskGroupPanel
@@ -77,49 +87,49 @@ describe('CR-541 / CR-570 -- the clauses still stand in the manuscript', () => {
   })
 })
 
-describe('HF-2 [vv] on one task group (T-328 allBelowOpenPressed)', () => {
+describe('HF-2 [vv] on one task group (T-328 expandBelowPressed)', () => {
   it(Q02, () => {
-    const built = bench(withStates({ [C1]: 'collapsed', [G1]: 'hidden', [C2]: 'expanded' }))
+    const built = bench(withModes({ [G1]: 'hidden' }))
     built.press(TASK_GROUP_PANEL, OPEN_ALL_BELOW, B)
     expect(statesOf(built)).toEqual({
-      [A]: 'auto',
-      [B]: 'temporarilyExpanded',
-      [C1]: 'temporarilyExpanded',
-      [G1]: 'auto',
-      [C2]: 'expanded',
-      [Z]: 'auto',
-      [Z1]: 'auto',
+      [A]: 'automatic',
+      [B]: 'automatic',
+      [C1]: 'shown',
+      [G1]: 'shown',
+      [C2]: 'shown',
+      [Z]: 'automatic',
+      [Z1]: 'automatic',
     })
   })
 
   it(`${Q03} -- drawn faint exactly when the press changes nothing`, () => {
-    const fixtures: { readonly rows: TaskGroupSeed[]; readonly zoomY: number }[] = [
-      { rows: withStates({}), zoomY: 1.2 },
-      { rows: withStates({ [B]: 'expanded' }), zoomY: 1.2 },
-      { rows: withStates({ [C1]: 'collapsed' }), zoomY: 1.2 },
-      { rows: withStates({ [G1]: 'hidden' }), zoomY: 1.2 },
-      { rows: withStates({ [C2]: 'expanded' }), zoomY: 1.2 },
-      { rows: withStates({}), zoomY: 0.25 },
-      { rows: withStates({ [C1]: 'temporarilyExpanded' }), zoomY: 0.25 },
+    const fixtures: { readonly rows: TaskGroupSeed[]; readonly zoom: VerticalZoom }[] = [
+      { rows: withModes({}), zoom: EVERY_LEVEL },
+      { rows: withModes({ [C1]: 'shown', [C2]: 'shown' }), zoom: EVERY_LEVEL },
+      { rows: withModes({ [G1]: 'hiddenUntilZoomIn' }), zoom: EVERY_LEVEL },
+      { rows: withModes({ [G1]: 'hidden' }), zoom: EVERY_LEVEL },
+      { rows: withModes({}), zoom: EVERY_LEVEL },
+      { rows: withModes({}), zoom: DEEP_LEVELS_DROPPED },
+      { rows: withModes({ [G1]: 'shown' }), zoom: DEEP_LEVELS_DROPPED },
     ]
     const disagree: string[] = []
     for (const fixture of fixtures) {
-      const probe = bench(fixture.rows, fixture.zoomY)
+      const probe = bench(fixture.rows, fixture.zoom)
       const drawn = [...probe.last().taskGroupPanel.titles, ...probe.last().taskGroupPanel.pinnedTitles]
       for (const title of drawn) {
         const armed = title.expander.canOpen
-        const built = bench(fixture.rows, fixture.zoomY)
+        const built = bench(fixture.rows, fixture.zoom)
         const before = JSON.stringify(built.groups())
         built.press(TASK_GROUP_PANEL, OPEN_ALL_BELOW, title.taskGroupId)
         const acted = JSON.stringify(built.groups()) !== before
-        if (armed !== acted) disagree.push(`zoomY ${fixture.zoomY} task group ${title.taskGroupId}: drawn armed=${armed}, press changed=${acted}`)
+        if (armed !== acted) disagree.push(`depth ${fixture.zoom.automaticallyShownDepth} task group ${title.taskGroupId}: drawn armed=${armed}, press changed=${acted}`)
       }
     }
     expect(disagree).toEqual([])
   })
 
   it(`${Q03} -- a task group whose descendants are all drawn is faint`, () => {
-    const built = bench(withStates({}), 1.2)
+    const built = bench(withModes({}), EVERY_LEVEL)
     const title = titleOf(built, Z)
     expect(title, 'premise: Z is drawn').toBeDefined()
     expect(titleOf(built, Z1), 'premise: its child is drawn').toBeDefined()
@@ -127,36 +137,36 @@ describe('HF-2 [vv] on one task group (T-328 allBelowOpenPressed)', () => {
   })
 })
 
-describe('HF-10 [vv] at the head of the panel (T-328 everyTaskGroupOpenPressed)', () => {
+describe('HF-10 [vv] at the head of the panel (T-328 expandBelowPressed on the root)', () => {
   it(Q05, () => {
-    const built = bench(withStates({ [B]: 'expanded', [C1]: 'collapsed', [G1]: 'hidden', [Z]: 'collapsed' }))
+    const built = bench(withModes({ [C1]: 'shown', [C2]: 'shown', [G1]: 'hidden', [Z1]: 'hiddenUntilZoomIn' }))
     built.press(TASK_GROUP_PANEL, HEAD_OPEN_EVERY_TASK_GROUP, null)
     expect(statesOf(built)).toEqual({
-      [A]: 'temporarilyExpanded',
-      [B]: 'expanded',
-      [C1]: 'temporarilyExpanded',
-      [G1]: 'auto',
-      [C2]: 'auto',
-      [Z]: 'temporarilyExpanded',
-      [Z1]: 'auto',
+      [A]: 'shown',
+      [B]: 'shown',
+      [C1]: 'shown',
+      [G1]: 'shown',
+      [C2]: 'shown',
+      [Z]: 'shown',
+      [Z1]: 'shown',
     })
   })
 
   it(`${Q05} -- a folded level zero is opened by the same press`, () => {
-    const built = bench(withStates({}), 1.2, 'collapsed')
+    const built = bench(withModes({ [A]: 'hiddenUntilZoomIn', [Z]: 'hiddenUntilZoomIn' }), EVERY_LEVEL)
     built.press(TASK_GROUP_PANEL, HEAD_OPEN_EVERY_TASK_GROUP, null)
-    expect((built.loop.document().documentSettings as any).levelZeroTreeState).toBe('auto')
+    expect([statesOf(built)[A], statesOf(built)[Z]]).toEqual(['shown', 'shown'])
   })
 
   it.each([
-    ['nothing folded, hidden or dropped', {}, 1.2, 'auto', false],
-    ['one expanded task group only', { [B]: 'expanded' }, 1.2, 'auto', false],
-    ['one fold', { [C1]: 'collapsed' }, 1.2, 'auto', true],
-    ['one hide', { [G1]: 'hidden' }, 1.2, 'auto', true],
-    ['task groups dropped by the zoom', {}, 0.25, 'auto', true],
-    ['level zero folded', {}, 1.2, 'collapsed', true],
-  ] as const)(`${Q06} -- %s`, (_name, states, zoomY, levelZero, armed) => {
-    const built = bench(withStates(states as Record<string, TreeState>), zoomY, levelZero)
+    ['nothing folded, hidden or dropped', {}, EVERY_LEVEL, false],
+    ['one expanded task group only', { [C1]: 'shown', [C2]: 'shown' }, EVERY_LEVEL, false],
+    ['one fold', { [G1]: 'hiddenUntilZoomIn' }, EVERY_LEVEL, true],
+    ['one hide', { [G1]: 'hidden' }, EVERY_LEVEL, true],
+    ['task groups dropped by the zoom', {}, DEEP_LEVELS_DROPPED, true],
+    ['level zero folded', { [A]: 'hiddenUntilZoomIn', [Z]: 'hiddenUntilZoomIn' }, EVERY_LEVEL, true],
+  ] as const)(`${Q06} -- %s`, (_name, modes, zoom, armed) => {
+    const built = bench(withModes(modes as Record<string, ShowMode>), zoom)
     expect(built.last().taskGroupPanel.canOpenEveryTaskGroup).toBe(armed)
   })
 })

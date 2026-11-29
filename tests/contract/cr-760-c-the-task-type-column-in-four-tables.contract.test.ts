@@ -138,7 +138,7 @@ const SCREEN_LANGUAGE = (language: Language): ScreenSession => {
   const shown = advanceScreenSession(emptyScreenSession, { type: 'searchEntryPressed' } as unknown as SessionEvent).state
   return { ...shown, screen: { ...shown.screen, screenLanguage: language, helpLanguage: language } } as unknown as ScreenSession
 }
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = NO_ROW_CHECKED
 const CANVAS = { x: 0, y: 56, width: 1000, height: 600 }
 
 describe('T-331 SQ-14 / T-347 DT-9 / T-374 FM-9 -- the manuscript these cases read', () => {
@@ -172,8 +172,8 @@ describe('T-331 SQ-14 / T-347 DT-9 / T-374 FM-9 -- the manuscript these cases re
   })
 
   it('premise: the fixture has a milestone, a task and a task whose Task.milestone is empty', () => {
-    const tasks = typeDocument().schedule.tasks
-    expect(new Set(tasks.map((one) => one.milestone))).toEqual(new Set([true, false, null]))
+    const tasks = typeDocument().scheduleData.tasks ?? []
+    expect(new Set(tasks.map((one) => one.milestone))).toEqual(new Set([true, false, undefined]))
   })
 })
 
@@ -231,7 +231,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
 describe(`T-331 SQ-14 -- ${SQ_14_FILTER}`, () => {
   it.each(['task', 'milestone'] as const)('unticking %s in the SQ-14 filter keeps only the rows of the other value', (part) => {
     const session = SCREEN_LANGUAGE('ja')
-    const schedule = typeDocument().schedule
+    const schedule = typeDocument().scheduleData
     const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table: 'tasks' }, NO_VIEW, 'SQ-14')
     if (panel === null) throw new Error('premise: IC-122 opens the SQ-14 filter')
     const menu = searchPanelFromSession(session, panel, NO_VIEW, schedule, CANVAS)?.filterMenu
@@ -299,7 +299,7 @@ describe(`T-346 RW-3 / T-330 SV-4 -- the word is not matched against the Task Ty
   const report = () => diagnosed(typeDocument())
   const reportRowsFor = (word: string): readonly number[] => {
     const window = { ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word } }
-    const view = delayDiagnosticsReportFromWindow(SCREEN_LANGUAGE('ja'), window, NO_VIEW, report(), typeDocument().schedule, {
+    const view = delayDiagnosticsReportFromWindow(SCREEN_LANGUAGE('ja'), window, NO_VIEW, report(), typeDocument().scheduleData, {
       canvas: CANVAS,
       textSizeStep: 1,
     })
@@ -307,7 +307,7 @@ describe(`T-346 RW-3 / T-330 SV-4 -- the word is not matched against the Task Ty
     return view.rows.flatMap((one) => (one.target.kind === 'task' ? [one.target.taskUid] : []))
   }
   const searchRowsFor = (word: string): readonly number[] => {
-    const view = searchPanelFromSession(SCREEN_LANGUAGE('ja'), { ...emptySearchPanelSession, table: 'tasks', word }, NO_VIEW, typeDocument().schedule, CANVAS)
+    const view = searchPanelFromSession(SCREEN_LANGUAGE('ja'), { ...emptySearchPanelSession, table: 'tasks', word }, NO_VIEW, typeDocument().scheduleData, CANVAS)
     if (view === null) throw new Error('premise: a shown panel has a view')
     return view.rows.flatMap((one) => (one.target.kind === 'task' ? [one.target.taskUid] : []))
   }

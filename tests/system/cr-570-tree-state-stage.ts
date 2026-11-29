@@ -5,7 +5,6 @@ import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { readSettledDrawnSvg, screenOf } from './live-app'
@@ -18,7 +17,29 @@ export const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 's
 export const ERP_SAMPLE = readRepoFile(join(process.cwd(), 'sample-schedule', 'sample-large-erp-program.ja.xml'), 'utf8')
 export const ERP_PROGRAM_TASK_GROUP = '1. \u30d7\u30ed\u30b0\u30e9\u30e0\u7ba1\u7406'
 
-export type TreeState = 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
+// Spec: JDG-3662, JDG-3663
+export type ShowMode = 'automatic' | 'shown' | 'hiddenUntilZoomIn' | 'hidden'
+
+const SHORT_ID_PREFIX = '5c570000-0000-4000-8000-'
+
+/** @purity pure */
+export function taskGroupIdOf(short: string): string {
+  if (short.length > 6) throw new Error(`a short task group id has at most 6 characters: ${short}`)
+  return SHORT_ID_PREFIX + [...short].map((one) => one.charCodeAt(0).toString(16).padStart(2, '0')).join('').padStart(12, '0')
+}
+
+// Why: the panel marks a row by the full id; a short fixture word is turned back into it, a UUID passes.
+/** @purity pure */
+export function domIdOf(id: string): string {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id) ? id : taskGroupIdOf(id)
+}
+
+/** @purity pure */
+export function shortIdOf(id: string): string {
+  if (!id.startsWith(SHORT_ID_PREFIX)) return id
+  const hex = id.slice(SHORT_ID_PREFIX.length).replace(/^(00)+/, '')
+  return (hex.match(/../g) ?? []).map((one) => String.fromCharCode(parseInt(one, 16))).join('')
+}
 
 // Spec: T-109
 /** @purity pure */
@@ -177,47 +198,50 @@ export interface TreeTaskGroup {
   readonly id: string
   readonly parentId: string | null
   readonly label: string
-  readonly treeState: TreeState
+  readonly showMode: ShowMode
+}
+
+export interface VerticalZoom {
+  readonly ratio: number
+  readonly automaticallyShownDepth?: number
 }
 
 export interface TreeReading {
-  readonly zoomY: number
-  readonly levelZero: string
+  readonly verticalZoom: VerticalZoom
   readonly rows: readonly TreeTaskGroup[]
 }
 
 // Spec: AM-3
 /** @purity semi-pure-mutable */
 export async function readTree(page: Page): Promise<TreeReading> {
-  return page.evaluate(() => {
+  const held = await page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(): unknown } }).grSchedulerAgentApi
     if (api === undefined) throw new Error('the Agent API is not open')
-    const held = api.readDocument() as {
-      schedule: {
-        taskGroups: { id: string; parentId: string | null; name: string | null; derivedFromTaskUid: number | null; treeState: string }[]
-        tasks: { uid: number; name: string | null }[]
+    return api.readDocument() as {
+      scheduleData: {
+        taskGroups?: { id: string; parentTaskGroupId?: string; name?: string; representativeTaskUid?: number; showMode?: ShowMode }[]
+        tasks?: { uid: number; name?: string }[]
       }
-      documentSettings: { zoomY: number; levelZeroTreeState: string }
-    }
-    const nameOf = (uid: number | null): string => held.schedule.tasks.find((task) => task.uid === uid)?.name ?? ''
-    return {
-      zoomY: held.documentSettings.zoomY,
-      levelZero: held.documentSettings.levelZeroTreeState,
-      rows: held.schedule.taskGroups.map((row) => ({
-        id: row.id,
-        parentId: row.parentId,
-        label: row.name ?? nameOf(row.derivedFromTaskUid),
-        treeState: row.treeState as 'auto',
-      })),
+      documentSettings: { verticalZoom?: VerticalZoom }
     }
   })
+  const nameOf = (uid: number | undefined): string => (held.scheduleData.tasks ?? []).find((task) => task.uid === uid)?.name ?? ''
+  return {
+    verticalZoom: held.documentSettings.verticalZoom ?? { ratio: 1 },
+    rows: (held.scheduleData.taskGroups ?? []).map((row) => ({
+      id: shortIdOf(row.id),
+      parentId: row.parentTaskGroupId === undefined ? null : shortIdOf(row.parentTaskGroupId),
+      label: row.name ?? nameOf(row.representativeTaskUid),
+      showMode: row.showMode ?? 'automatic',
+    })),
+  }
 }
 
 /** @purity pure */
-export function stateOf(reading: TreeReading, id: string): TreeState {
+export function showModeOf(reading: TreeReading, id: string): ShowMode {
   const found = reading.rows.find((row) => row.id === id)
   if (found === undefined) throw new Error(`the document holds no task group ${id}`)
-  return found.treeState
+  return found.showMode
 }
 
 /** @purity pure */
@@ -246,10 +270,11 @@ export function descendantsOf(reading: TreeReading, id: string): readonly TreeTa
 // fit this list is every drawn task group, and elsewhere it is the drawn task groups the window shows.
 /** @purity semi-pure-mutable */
 export async function drawnRowIds(page: Page): Promise<string[]> {
-  return page.evaluate(
+  const ids = await page.evaluate(
     (row: string) => Array.from(document.querySelectorAll(row)).map((one) => one.getAttribute('data-group-id') ?? ''),
     ROW,
   )
+  return ids.map(shortIdOf)
 }
 
 // Spec: FR-029, EN-2
@@ -281,7 +306,7 @@ async function showTaskGroupControls(page: Page, id: string): Promise<void> {
       }
       return null
     },
-    { id, row: ROW },
+    { id: domIdOf(id), row: ROW },
   )
   if (spot === null) throw new Error(`the name of task group ${id} is not on the screen`)
   await page.mouse.move(spot.x, spot.y)
@@ -299,7 +324,7 @@ export async function isTaskGroupEntranceArmed(page: Page, id: string, icon: str
       if (entry === null || entry === undefined) return null
       return entry.getAttribute('aria-disabled') === 'true' || entry.getAttribute('data-enabled') === 'false'
     },
-    { id, icon, row: ROW },
+    { id: domIdOf(id), icon, row: ROW },
   )
   if (said === null) throw new Error(`task group ${id} draws no ${icon}`)
   return !said
@@ -316,7 +341,7 @@ export async function pressRowEntrance(page: Page, id: string, icon: string): Pr
         ?.getBoundingClientRect()
       return box === undefined ? null : { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     },
-    { id, icon, row: ROW },
+    { id: domIdOf(id), icon, row: ROW },
   )
   if (at === null) throw new Error(`task group ${id} draws no ${icon}`)
   await page.mouse.move(at.x, at.y, { steps: 4 })
@@ -364,15 +389,13 @@ export async function toldReason(page: Page, specTableRowId: string): Promise<bo
   return reasonWords(specTableRowId).some((words) => said.includes(words))
 }
 
-// Why: IC-14 until the zoom stops moving, which is the ZE-1 end; bounded so a build that never
-// reaches it fails here instead of spinning.
 /** @purity non-pure */
-export async function shrinkToTheEnd(page: Page): Promise<number> {
-  let last = (await readTree(page)).zoomY
+export async function shrinkToTheEnd(page: Page): Promise<VerticalZoom> {
+  let last = (await readTree(page)).verticalZoom
   for (let step = 0; step < 80; step += 1) {
     await pressEntrance(page, VERTICAL_ZOOM_SHRINK)
-    const now = (await readTree(page)).zoomY
-    if (now === last) return now
+    const now = (await readTree(page)).verticalZoom
+    if (JSON.stringify(now) === JSON.stringify(last)) return now
     last = now
   }
   throw new Error('IC-14 never reached the shrinking end (ZE-1)')
@@ -380,17 +403,13 @@ export async function shrinkToTheEnd(page: Page): Promise<number> {
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { schedule: Record<string, unknown> & { taskGroups: Record<string, unknown>[] }; documentSettings: Record<string, unknown> }
+) as { scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown> }
 
-// Spec: S-87, S-88
-// Why: threshold(d) = base x ratio^(d - 2) (S-87's remark); below the depth-2 threshold only depth 1
-// is drawn by the zoom, at 1 every depth of this tree is.
-const THRESHOLD_OF_DEPTH_TWO = SETTINGS_CONSTANTS.groupLevelOfDetailBase
-export const SHALLOW_ZOOM = THRESHOLD_OF_DEPTH_TWO * 0.9
-export const DEEP_ZOOM = 1
+// Why: beta has no zoom below 1 (schema verticalZoom.ratio minimum 1); the depth GRS opens by itself is
+// verticalZoom.automaticallyShownDepth, so depth 1 is the shallow view and 5 opens every depth of this tree.
+export const SHALLOW_VERTICAL_ZOOM: VerticalZoom = { ratio: 1, automaticallyShownDepth: 1 }
+export const DEEP_VERTICAL_ZOOM: VerticalZoom = { ratio: 1, automaticallyShownDepth: 5 }
 
-// Why: T1 reaches depth 4 so TD-7 has an ancestor, a pressed task group and a child to show; T2 has one
-// leaf child; T3 is a leaf at depth 1.
 const TREE: readonly { readonly id: string; readonly parentId: string | null }[] = [
   { id: 'T1', parentId: null },
   { id: 'T1a', parentId: 'T1' },
@@ -404,56 +423,41 @@ const TREE: readonly { readonly id: string; readonly parentId: string | null }[]
 
 export interface Arrangement {
   readonly tree?: readonly { readonly id: string; readonly parentId: string | null }[]
-  readonly zoomY: number
-  readonly states?: Readonly<Record<string, TreeState>>
-  readonly levelZero?: 'auto' | 'collapsed'
+  readonly verticalZoom: VerticalZoom
+  readonly showModes?: Readonly<Record<string, ShowMode>>
   readonly pinned?: readonly string[]
 }
 
 /** @purity pure */
 export function documentOf(arranged: Arrangement): string {
-  const group = TEMPLATE.schedule.taskGroups[0] ?? {}
-  const taskGroups = (arranged.tree ?? TREE).map((row, order) => ({
-    ...group,
-    id: row.id,
-    parentId: row.parentId,
-    name: `Row ${row.id}`,
-    order,
-    treeState: arranged.states?.[row.id] ?? 'auto',
-    minHeightPx: null,
-  }))
+  const rows = arranged.tree ?? TREE
+  const taskGroups = rows.map((row) => {
+    const showMode = arranged.showModes?.[row.id]
+    return {
+      id: taskGroupIdOf(row.id),
+      name: `Row ${row.id}`,
+      ...(row.parentId === null ? {} : { parentTaskGroupId: taskGroupIdOf(row.parentId) }),
+      siblingIndex: rows.filter((other) => other.parentId === row.parentId).indexOf(row),
+      style: { color: { type: 'theme' } },
+      ...(showMode === undefined || showMode === 'automatic' ? {} : { showMode }),
+    }
+  })
+  const { tasks: _tasks, resources: _resources, assignments: _assignments, ...scheduleData } = TEMPLATE.scheduleData
   const built = {
     ...TEMPLATE,
-    schedule: {
-      ...TEMPLATE.schedule,
-      taskGroups,
-      tasks: [],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      assignments: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
     documentSettings: {
       ...TEMPLATE.documentSettings,
-      zoomY: arranged.zoomY,
-      levelZeroTreeState: arranged.levelZero ?? 'auto',
-      pinnedTaskGroupIds: arranged.pinned ?? [],
-      scrollTaskGroupId: 'T1',
-      scrollTaskGroupFraction: 0,
-      scrollDate: '2026-01-01T00:00:00',
-      scrollDateFraction: 0,
+      verticalZoom: arranged.verticalZoom,
+      ...(arranged.pinned === undefined || arranged.pinned.length === 0 ? {} : { pinnedTaskGroupIds: arranged.pinned.map(taskGroupIdOf) }),
+      scrollPosition: { type: 'fixed', leftEdgeDay: '2026-01-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: taskGroupIdOf(rows[0]?.id ?? 'T1'), topEdgeTaskGroupOffsetPercent: 0 },
     },
+    scheduleData: { ...scheduleData, taskGroups },
   }
   const checked = validateDocument(built)
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
   return JSON.stringify(built)
 }
 
-// Why: the first task group the panel draws at a point no control of its own covers (HF-6), pressed to
-// choose the task group (FR-004's task group choice), as tests/system/duplicate-paste-and-dual-cursor does.
 /** @purity non-pure */
 export async function chooseTaskGroup(page: Page, id: string): Promise<void> {
   await showTaskGroupControls(page, id)
@@ -472,7 +476,7 @@ export async function chooseTaskGroup(page: Page, id: string): Promise<void> {
       }
       return null
     },
-    { id, row: ROW },
+    { id: domIdOf(id), row: ROW },
   )
   if (at === null) throw new Error(`every point of task group ${id} is covered by its own controls`)
   await pressAt(page, at)

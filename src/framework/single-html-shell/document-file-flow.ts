@@ -13,11 +13,12 @@ import {
   delayFixCommands,
   delayFixLogRowsOf,
   isWorkingDayUnlikeMinutesPerDay,
-  type DelayFixLogRow,
-  type DelayFixRow,
+  type FixLogRow,
+  type FixProposalRow,
   type Project,
+  utcOffsetOfKey,
 } from '../../entity/document-model/schedule/schedule'
-import { editDocument, wbsSubtreesOf } from '../../use-case/edit-document/edit-document'
+import { editDocument, listsOf, settingsOf, wbsSubtreesOf } from '../../use-case/edit-document/edit-document'
 import { holdsWorkValues, taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
 import { missingTaskNamesOf } from '../../use-case/merge-schedules/merge-schedules'
@@ -48,6 +49,7 @@ import {
   mspdiFromDocument,
   type ExchangeFormat,
   type FormatMismatch,
+  type WrittenVersions,
 } from '../../adapter/document-codec/document-codec'
 import {
   openDocumentFile,
@@ -214,9 +216,16 @@ function suggestedFileNameOf(project: Project, form: SaveFileForm): string {
 }
 
 // Spec: AT-140, FR-101, HS-11, IMPS-993
+// Why: the file names the shape this build writes, not the one it was read in (CR-851).
 /** @purity pure */
 function savedDocumentText(document: Document, savedAt: string): string {
-  return jsonFromDocument(documentStampedAt(document, savedAt))
+  return jsonFromDocument(documentStampedAt(document, savedAt), writtenVersions())
+}
+
+// Trap: read at call time; frame-loop.ts imports this unit, so its constant is not set while this unit loads.
+/** @purity pure */
+function writtenVersions(): WrittenVersions {
+  return { schemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION }
 }
 
 interface WriteMoment {
@@ -362,8 +371,8 @@ function projectIdentityFromText(text: string): ProjectIdentity | null {
   // Trap: omit the version and documentFromJson silently answers notCompared.
   const read = documentFromJson(text, GREATEST_KNOWN_SCHEMA_VERSION)
   if (!read.ok) return null
-  const project = read.document.schedule.project
-  return { projectName: project.name, projectId: project.id }
+  const project = read.document.scheduleData.project
+  return { projectName: project?.name ?? null, projectId: project?.uid ?? null }
 }
 
 export type DocumentFileFlowHands = Pick<
@@ -424,14 +433,14 @@ function fileSavedReadingOf(hands: Pick<DocumentFileFlowHands, 'files'>) {
   }
 }
 
-// Trap: the session carries the rows opaquely; they are the very DelayFixRow values the report window handed in.
-type CheckedFixRows = readonly DelayFixRow[]
+// Trap: the session carries the rows opaquely; they are the very FixProposalRow values the report window handed in.
+type CheckedFixRows = readonly FixProposalRow[]
 
 export type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDelayFixBundle' }>['fixBundle']
 
 // Why: the log rows carry the minute they were fixed, so the window, the Markdown and AM-19 read one log.
 interface LandedFixBundle {
-  readonly logRows: readonly DelayFixLogRow[]
+  readonly logRows: readonly FixLogRow[]
   readonly before: Document
   readonly after: Document
 }
@@ -485,7 +494,7 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       telling = { kind: 'fixed', count: fixBundle.length }
     },
     /** @purity semi-pure-mutable */
-    readDelayFixLog(): readonly DelayFixLogRow[] {
+    readDelayFixLog(): readonly FixLogRow[] {
       const held = hands.readHeld()
       return landed.filter((one) => isFixBundleStanding(held, one)).flatMap((one) => one.logRows)
     },
@@ -498,7 +507,7 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
     },
     // Why: the Agent API writes the bundle itself (its own step, no save first); only the log is kept here.
     /** @purity non-pure */
-    landDelayFixes(rows: readonly DelayFixRow[], before: Document, after: Document): void {
+    landDelayFixes(rows: readonly FixProposalRow[], before: Document, after: Document): void {
       if (rows.length === 0 || after === before) return
       landed = [...landed, { logRows: delayFixLogRowsOf(rows, readLocalMoment()), before, after }]
       telling = { kind: 'fixed', count: rows.length }
@@ -623,7 +632,7 @@ interface ReadInFile {
 // Spec: OP-16
 /** @purity pure */
 function incomingFileOf(readIn: ReadInFile, incoming: Document): IncomingFile {
-  return { fileName: readIn.fileName, byteLength: readIn.byteLength, documentTitle: incoming.schedule.project.title }
+  return { fileName: readIn.fileName, byteLength: readIn.byteLength, documentTitle: incoming.scheduleData.project?.title ?? null }
 }
 
 /** @purity non-pure */
@@ -737,21 +746,43 @@ function landReplacedDocument(
   incoming: Document,
 ): void {
   store?.adoptFileReadToOpen()
-  flow.noteFileOpened(incoming.documentStamp.fileSavedAt, readIn.byteLength)
+  flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
   const lines = { droppedTaskNames, missingTaskNames: [], reportedCounts: reading.counted() }
   landOpenedDocument(reading.hands, lines, 'replace', newer, readIn.fileName)
 }
 
-// Spec: OP-18, T-372, FR-046, FR-130, S-445, S-564
+// Spec: OP-18, T-372, FR-046, FR-130, S-445, S-636
 // Why: corrections made as a replaced GRS JSON opens, never an unsaved edit: a filter or sort on a column no table holds goes, and so does a report filter with no Status Date to diagnose by.
 /** @purity pure */
 export function documentAsOpened(document: Document): Document {
-  const held = document.documentSettings.tableViews
+  const settings = settingsOf(document)
+  const held = settings.tableWindows ?? {}
   const views = tableViewsOnTheirColumns(held)
-  const report = views.delayDiagnosticsReport
-  const isUndiagnosable = report.isScheduleFilterApplied && dayOf(document.schedule.project.statusDate) === null
-  const kept = isUndiagnosable ? { ...views, delayDiagnosticsReport: { ...report, isScheduleFilterApplied: false } } : views
-  return kept === held ? document : { ...document, documentSettings: { ...document.documentSettings, tableViews: kept } }
+  const report = views.delayDiagnosisReportWindow
+  const isUndiagnosable = report?.isScheduleFilteredByChecks === true && dayOf(document.scheduleData.project?.statusDate ?? null) === null
+  const kept = isUndiagnosable && report !== undefined ? { ...views, delayDiagnosisReportWindow: { ...report, isScheduleFilteredByChecks: false } } : views
+  return kept === held ? document : { ...document, documentSettings: { ...settings, tableWindows: kept } }
+}
+
+// Spec: FR-023, CD-1
+// Why: a Task whose date cannot be used goes with its WBS subtree, and the open goes on without it.
+/** @purity pure */
+function withUnusableDatesDropped(
+  hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>,
+  incoming: Document,
+  verdict: ReturnType<typeof validateImportedDocument>,
+): { readonly document: Document; readonly droppedNames: readonly (string | null)[] } {
+  const tasks = listsOf(incoming.scheduleData).tasks
+  const droppedSeeds = verdict.ok ? NO_DROPPED_SEEDS : taskUidsWithAnUnusableDate(verdict.refusals, tasks)
+  const lost = wbsSubtreesOf(tasks, droppedSeeds)
+  const droppedNames = tasks.filter((task) => lost.has(task.uid)).map((task) => task.name ?? null)
+  let document = incoming
+  for (const uid of droppedSeeds) {
+    if (!listsOf(document.scheduleData).tasks.some((one) => one.uid === uid)) continue
+    const result = editDocument(document, { type: 'deleteTask', taskUid: uid }, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
+    if (result.ok) document = result.document
+  }
+  return { document, droppedNames }
 }
 
 // Spec: OP-2, OP-5, OP-12, OP-18, T-230
@@ -803,25 +834,9 @@ export async function openDocumentIntoHold(
       emptyRowTaskUids: [],
     },
   )
-  const droppedSeeds = verdict.ok
-    ? NO_DROPPED_SEEDS
-    : taskUidsWithAnUnusableDate(verdict.refusals, incoming.schedule.tasks)
-  const droppedNames: (string | null)[] = []
-  const lost = wbsSubtreesOf(incoming.schedule.tasks, droppedSeeds)
-  for (const task of incoming.schedule.tasks) {
-    if (lost.has(task.uid)) droppedNames.push(task.name)
-  }
-  for (const uid of droppedSeeds) {
-    if (!incoming.schedule.tasks.some((one) => one.uid === uid)) continue
-    const result = editDocument(
-      incoming,
-      { kind: 'deleteTask', taskUid: uid },
-      hands.settingsLimitsOf(null),
-      DEFAULT_TASK_GROUP_NAME,
-    )
-    if (!result.ok) continue
-    incoming = result.document
-  }
+  const dropping = withUnusableDatesDropped(hands, incoming, verdict)
+  const droppedNames = dropping.droppedNames
+  incoming = dropping.document
   const afterDropping =
     droppedNames.length === 0
       ? verdict
@@ -917,14 +932,14 @@ export const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89'
 // Why: MSPDI holds no zone, so a read MSPDI is the PC's standard time, told to nobody (FR-156).
 /** @purity semi-pure-mutable */
 function withSystemTimeZone(document: Document): Document {
-  const project = document.schedule.project
-  return { ...document, schedule: { ...document.schedule, project: { ...project, scheduleDataTimeZone: readSystemStandardTimeZone() } } }
+  const utcOffset = utcOffsetOfKey(readSystemStandardTimeZone()) ?? document.scheduleData.scheduleDataTimeZone.utcOffset
+  return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
 }
 
 // Spec: FR-304
 /** @purity non-pure */
 function tellOpenedCalendar(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, opened: Document): void {
-  if (isWorkingDayUnlikeMinutesPerDay(opened.schedule)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
+  if (isWorkingDayUnlikeMinutesPerDay(opened.scheduleData)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }
 
 // Spec: IMPS-470
@@ -1032,7 +1047,7 @@ async function saveHeldDocumentToFile(
 ): Promise<void> {
   const savedAt = readInstantOfWrite()
   const text = savedDocumentText(saved, savedAt)
-  const project = saved.schedule.project
+  const project = saved.scheduleData.project ?? {}
 
   const openedFile = await store.readOpenedFileState()
   const saving: DocumentFileSaving =
@@ -1060,7 +1075,7 @@ async function backupHeldDocumentToFile(
   const extension = extensionOfForm(SAVE_FORM)
   const writing = await store.writeChosenFile({
     bytes: new TextEncoder().encode(savedDocumentText(saved, readInstantOfWrite())),
-    suggestedFileName: delayFixBackupFileNameOf(saved.schedule.project.title ?? '', readLocalMoment(), extension),
+    suggestedFileName: delayFixBackupFileNameOf(saved.scheduleData.project?.title ?? '', readLocalMoment(), extension),
     extension,
     shouldBecomeOpenedFile: false,
     askToWriteOver: async (there) => there.kind === 'empty' || (await flow.askToWriteOverDestination()),
@@ -1113,7 +1128,7 @@ async function exportHeldDocumentToFile(
 
   const saving = await saveDocumentFile(
     store,
-    chosenFileSave(flow, picture.content, written.schedule.project, form),
+    chosenFileSave(flow, picture.content, written.scheduleData.project ?? {}, form),
   )
   if (saving.ok) {
     if (form === SAVE_FORM && text !== null) return landSavedDocument(hands, flow, saving, byteLengthOfText(text), savedAt)
@@ -1203,7 +1218,7 @@ async function embeddedHtmlContent(
     hands.raiseNotice(SEAM_ABSENT_REASON, null)
     return null
   }
-  const made = await exportEmbeddedHtml(seam, written)
+  const made = await exportEmbeddedHtml(seam, written, writtenVersions())
   if (!made.ok) {
     hands.raiseNotice(NOTICE_REASON_OF_EMBEDDED_HTML_FAULT[made.fault.reason], null)
     return null
@@ -1227,7 +1242,7 @@ function chosenFileSave(
     extension: extensionOfForm(form),
     // Why: fileName is null rather than asked of the store, which would be a second outside read
     // (R7.4); a null name matches no destination, so DI-4 asks before every existing file.
-    identity: { fileName: null, projectName: project.name, projectId: project.id },
+    identity: { fileName: null, projectName: project.name ?? null, projectId: project.uid ?? null },
     projectIdentityFromText,
     confirmOverwrite: flow.askToWriteOverDestination,
   }

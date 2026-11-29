@@ -31,11 +31,11 @@ test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1
 
   let madeId = ''
   await test.step('SCN-6 UC-002.OK: make a TaskGroup, name it, set its color and height (FR-085, HF-17, FR-042)', async () => {
-    const before = (await readDocument(page)).schedule.taskGroups.map((g) => g.id)
+    const before = (await readDocument(page)).scheduleData.taskGroups.map((g) => g.id)
     await press(page, 'IC-93')
-    const made = (await readDocument(page)).schedule.taskGroups.find((g) => !before.includes(g.id))!
+    const made = (await readDocument(page)).scheduleData.taskGroups.find((g) => !before.includes(g.id))!
     madeId = made.id
-    expect(made.parentId).toBeNull()
+    expect(made.parentTaskGroupId).toBeUndefined()
     await expect(page.locator('[data-role="Properties Panel"] textarea[data-field-row="AT-53"]')).toBeFocused()
     await page.keyboard.type('Review board')
     await page.keyboard.press('Enter')
@@ -46,13 +46,13 @@ test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1
     await expect(page.locator('[data-role="Properties Panel"] input[data-field-row="PR-20"]')).toBeDisabled()
     await page.check('[data-role="Properties Panel"] input[type="checkbox"][data-field-row="MH-2"]')
     await settle(page)
-    expect((await readDocument(page)).schedule.taskGroups.find((g) => g.id === madeId)!.minHeightPx).not.toBeNull()
+    expect((await readDocument(page)).scheduleData.taskGroups.find((g) => g.id === madeId)!.minHeightPx).toBeDefined()
     await page.fill('[data-role="Properties Panel"] input[data-field-row="PR-20"]', '60')
     await page.keyboard.press('Enter')
     await settle(page)
-    const named = (await readDocument(page)).schedule.taskGroups.find((g) => g.id === madeId)!
+    const named = (await readDocument(page)).scheduleData.taskGroups.find((g) => g.id === madeId)!
     expect(named.name).toBe('Review board')
-    expect(named.color).toBe('green')
+    expect(named.style?.color).toEqual({ type: 'palette', name: 'green' })
     expect(named.minHeightPx).toBe(60)
     await expect(page.locator(taskGroupSelector(madeId) + ' > span')).toHaveText('Review board')
   })
@@ -64,18 +64,18 @@ test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1
 
   await test.step('SCN-6 UC-002.OK: the hierarchy is rebuilt and reaches the WBS, keeping the UID (FR-005 HM-1, HM-2)', async () => {
     const doc = await readDocument(page)
-    const moved = doc.schedule.taskGroups.find((g) => g.id === TECHNICAL_BASE)!
-    const parent = doc.schedule.taskGroups.find((g) => g.id === PROGRAM_PLANNING)!
-    expect(moved.parentId).toBe(PROGRAM_PLANNING)
-    const task = doc.schedule.tasks.find((t) => t.uid === moved.derivedFromTaskUid)
+    const moved = doc.scheduleData.taskGroups.find((g) => g.id === TECHNICAL_BASE)!
+    const parent = doc.scheduleData.taskGroups.find((g) => g.id === PROGRAM_PLANNING)!
+    expect(moved.parentTaskGroupId).toBe(PROGRAM_PLANNING)
+    const task = doc.scheduleData.tasks.find((t) => t.uid === moved.representativeTaskUid)
     expect(task).toBeDefined()
-    expect.soft(task!.parentTaskUid).toBe(parent.derivedFromTaskUid)
+    expect.soft(task!.parentTaskUid).toBe(parent.representativeTaskUid)
   })
 
   await test.step('SCN-6 UC-002.OK: fold one level of the tree and hide a task group (IC-58, IC-77, IC-59)', async () => {
     await pressRowControl(page, madeId, 'IC-59')
     await pressRowControl(page, PROGRAM_MANAGEMENT, 'IC-58')
-    const children = (await readDocument(page)).schedule.taskGroups.filter((g) => g.parentId === PROGRAM_MANAGEMENT).map((g) => g.id)
+    const children = (await readDocument(page)).scheduleData.taskGroups.filter((g) => g.parentTaskGroupId === PROGRAM_MANAGEMENT).map((g) => g.id)
     expect(children.length).toBeGreaterThan(0)
     expect(await drawnRowIds(page)).toEqual(expect.arrayContaining(children))
     await pressRowControl(page, PROGRAM_MANAGEMENT, 'IC-77')
@@ -83,15 +83,18 @@ test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1
 
   await test.step('SCN-6 UC-002.OK: task groups under the fold are not drawn and a hidden task group can be brought back (HR-4, HR-1a, HR-6, HF-16)', async () => {
     const doc = await readDocument(page)
-    expect(doc.schedule.taskGroups.find((g) => g.id === PROGRAM_MANAGEMENT)!.treeState).toBe('collapsed')
-    const children = doc.schedule.taskGroups.filter((g) => g.parentId === PROGRAM_MANAGEMENT).map((g) => g.id)
+    // Why: beta keeps the fold on the folded children, not on the parent (JDG-3663: alpha collapsed -> each child hiddenUntilZoomIn).
+    expect(doc.scheduleData.taskGroups.filter((g) => g.parentTaskGroupId === PROGRAM_MANAGEMENT).map((g) => g.showMode)).toEqual(
+      doc.scheduleData.taskGroups.filter((g) => g.parentTaskGroupId === PROGRAM_MANAGEMENT).map(() => 'hiddenUntilZoomIn'),
+    )
+    const children = doc.scheduleData.taskGroups.filter((g) => g.parentTaskGroupId === PROGRAM_MANAGEMENT).map((g) => g.id)
     const drawn = await drawnRowIds(page)
     expect(drawn).toContain(PROGRAM_MANAGEMENT)
     for (const child of children) expect(drawn).not.toContain(child)
-    expect(doc.schedule.taskGroups.find((g) => g.id === madeId)!.treeState).toBe('hidden')
+    expect(doc.scheduleData.taskGroups.find((g) => g.id === madeId)!.showMode).toBe('hidden')
     expect(drawn).not.toContain(madeId)
     await press(page, 'IC-92')
-    expect((await readDocument(page)).schedule.taskGroups.find((g) => g.id === madeId)!.treeState).not.toBe('hidden')
+    expect((await readDocument(page)).scheduleData.taskGroups.find((g) => g.id === madeId)!.showMode).not.toBe('hidden')
     await revealTaskGroup(page, madeId)
     await expect(page.locator(taskGroupSelector(madeId))).toHaveCount(1)
   })
@@ -103,9 +106,12 @@ test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1
     const saved = (await savedFiles(page))[0]!
     await openByDrop(page, saved.name, saved.text)
     const doc = await readDocument(page)
-    expect(doc.schedule.taskGroups.find((g) => g.id === PROGRAM_MANAGEMENT)!.treeState).toBe('collapsed')
+    // Why: beta keeps the fold on the folded children, not on the parent (JDG-3663: alpha collapsed -> each child hiddenUntilZoomIn).
+    expect(doc.scheduleData.taskGroups.filter((g) => g.parentTaskGroupId === PROGRAM_MANAGEMENT).map((g) => g.showMode)).toEqual(
+      doc.scheduleData.taskGroups.filter((g) => g.parentTaskGroupId === PROGRAM_MANAGEMENT).map(() => 'hiddenUntilZoomIn'),
+    )
     const drawn = await drawnRowIds(page)
-    for (const child of doc.schedule.taskGroups.filter((g) => g.parentId === PROGRAM_MANAGEMENT)) expect(drawn).not.toContain(child.id)
-    expect(doc.schedule.taskGroups.find((g) => g.id === TECHNICAL_BASE)!.parentId).toBe(PROGRAM_PLANNING)
+    for (const child of doc.scheduleData.taskGroups.filter((g) => g.parentTaskGroupId === PROGRAM_MANAGEMENT)) expect(drawn).not.toContain(child.id)
+    expect(doc.scheduleData.taskGroups.find((g) => g.id === TECHNICAL_BASE)!.parentTaskGroupId).toBe(PROGRAM_PLANNING)
   })
 })

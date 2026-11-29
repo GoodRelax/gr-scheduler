@@ -26,6 +26,7 @@ export type {
 import type { EditReport } from '../edit-document/edit-document'
 export type { ChangeStep, HeldDocument } from '../undo-edit/undo-edit'
 export type {
+  BatchRefusal,
   ImportCall,
   PlanInput,
   PlanRefusal,

@@ -192,7 +192,7 @@
    ],
    "group": "表示",
    "entryTo": "モノクロで描く・色に戻す（`S-74`）。<br>⚠️ **明暗テーマ（`IC-16`）とは別の値である** —— 理由は `FR-041` が持つ。<br>⛔ **`FR-049` の切り替えではない** —— `S-74` は 表 T-203 の行であり、同要求が見るのは 表 T-202 の真偽の行である。<br>⭐ 本行は明暗テーマの入口（`IC-16`）の左に並べる（`FR-041`）",
-   "authority": "`FR-041`（表 T-108 の `CM-64`）",
+   "authority": "`FR-041`（表 T-108 の `CM-111`）",
    "arms": null,
    "armsShape": null
   },
@@ -348,7 +348,7 @@
    "entryTo": "端点スパンを構える（`SH-4`）",
    "authority": "`FR-083`",
    "arms": "AR-2",
-   "armsShape": "endpointSpan"
+   "armsShape": "dumbbell"
   },
   {
    "specTableRowId": "IC-27",
@@ -491,7 +491,7 @@
    "entryTo": "同・会議の人",
    "authority": "`FR-078`",
    "arms": "AR-3",
-   "armsShape": "person"
+   "armsShape": "meetingPeople"
   },
   {
    "specTableRowId": "IC-88",
@@ -502,7 +502,7 @@
    "entryTo": "同・嬉しい顔",
    "authority": "`FR-078`",
    "arms": "AR-3",
-   "armsShape": "smile"
+   "armsShape": "smilingFace"
   },
   {
    "specTableRowId": "IC-89",
@@ -687,7 +687,7 @@
    ],
    "group": "表示",
    "entryTo": "文字サイズの段を変える（`S-70`。<br>3 値排他）。<br>⭐ **押すたびに 表 T-215 が刷る並びの次の段へ移り、末尾の次は先頭へ戻る** —— `FR-029` が同じ機能の入口を 2 か所に置くことを禁じているので、入口は 1 つであり、1 つの入口が 3 段すべてに届くには巡るほかない。<br>⚠️ **段の並びは 表 T-215 のものであって、本行が定めるものではない**",
-   "authority": "`FR-039`（表 T-108 の `CM-62`）",
+   "authority": "`FR-039`（表 T-108 の `CM-111`）",
    "arms": null,
    "armsShape": null
   },
@@ -698,7 +698,7 @@
    ],
    "group": "表示",
    "entryTo": "積む向きを選ぶ（`S-58`。<br>2 値排他）。<br>⭐ **押すたびにもう一方の向きへ移る** —— `IC-16`（`S-72`）と同じ形であり、値が 2 つしか無いので巡りは往復になる",
-   "authority": "`FR-003`（表 T-108 の `CM-56`）",
+   "authority": "`FR-003`（表 T-108 の `CM-111`）",
    "arms": null,
    "armsShape": null
   },
@@ -972,7 +972,7 @@
     "Resource List"
    ],
    "group": null,
-   "entryTo": "その表で日程抽出し、同じ入口で解除する（`_assets/tbl-settings.md` の 表 T-203 の `S-560`・`S-564`・`S-568`）。<br>⭐ 検索ウィンドウではタスクの表を出しているときだけ置く。<br>掛けていないあいだ、チェックの入った行が 1 つも無いときは効かない（`FR-151` の 表 T-353 の `TV-5`）。<br>掛けているあいだは赤（同表の `TV-12`）",
+   "entryTo": "その表で日程抽出し、同じ入口で解除する（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637` の `isScheduleFilteredByChecks`）。<br>⭐ 検索ウィンドウではタスクの表を出しているときだけ置く。<br>掛けていないあいだ、チェックの入った行が 1 つも無いときは効かない（`FR-151` の 表 T-353 の `TV-5`）。<br>掛けているあいだは赤（同表の `TV-12`）",
    "authority": "`FR-151` の 表 T-353",
    "arms": null,
    "armsShape": null

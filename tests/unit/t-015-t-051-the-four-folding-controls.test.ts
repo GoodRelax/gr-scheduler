@@ -23,7 +23,7 @@ import type {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import type { Task, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task, type TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import {
@@ -168,72 +168,62 @@ function documentWith(part: Fixture = {}): Document {
   const template = structuredClone(TEMPLATE) as any
   const folded = new Set(part.folded ?? [])
   const hidden = new Set(part.hidden ?? [])
-  const task = (uid: number, start: string, finish: string, name: string): Task =>
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
+  const task = (uid: number, start: string, finish: string, name: string, taskGroupId: string): Task =>
     ({
       uid,
-      parentTaskUid: null,
-      wbsOrder: uid,
       name,
       start,
       finish,
       milestone: false,
-      deadline: null,
-      notes: null,
-      calendarUid: null,
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
       percentComplete: 0,
-      fadeInDays: null,
-      fadeOutDays: null,
-      dependencies: [],
-      carry: {},
-      carryElements: [],
+      siblingIndex: uid,
+      grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task
+  const showModeOf = (one: (typeof TASK_GROUPS)[number]): Record<string, string> =>
+    hidden.has(one.id)
+      ? { showMode: 'hidden' }
+      : one.parentId !== null && folded.has(one.parentId)
+        ? { showMode: 'hiddenUntilZoomIn' }
+        : {}
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: TASK_GROUPS.map((_row, index) =>
-        task(index + 1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', `Task${index + 1}`),
-      ),
-      resources: [],
-      assignments: [],
-      taskGroups: TASK_GROUPS.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: one.name,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: hidden.has(one.id) ? 'hidden' : folded.has(one.id) ? 'collapsed' : 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: TASK_GROUPS.map((one, index) => ({
-        taskUid: index + 1,
-        taskGroupId: one.id,
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      ...(part.atStoredZoom === true ? { scrollDate: '2026-04-01T00:00:00', scrollTaskGroupId: ALPHA } : {}),
+      ...(part.atStoredZoom === true
+        ? {
+            scrollPosition: {
+              type: 'fixed',
+              leftEdgeDay: '2026-04-01',
+              leftEdgeDayOffsetPercent: 0,
+              topEdgeTaskGroupId: ALPHA,
+              topEdgeTaskGroupOffsetPercent: 0,
+            },
+          }
+        : {}),
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: TASK_GROUPS.map((one, index) =>
+        task(index + 1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', `Task${index + 1}`, one.id),
+      ),
+      taskGroups: TASK_GROUPS.map((one, index) => ({
+        id: one.id,
+        name: one.name,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+        siblingIndex: index,
+        style: { color: { type: 'theme' } },
+        ...showModeOf(one),
+      })),
+    },
   } as unknown as Document
 }
 
@@ -376,7 +366,7 @@ function titleOf(built: Stage, taskGroupId: string): TaskGroupTitle {
 }
 
 function storedTaskGroup(built: Stage, taskGroupId: string): TaskGroup {
-  const found = (built.loop.document().schedule as any).taskGroups.find(
+  const found = (built.loop.document().scheduleData as any).taskGroups.find(
     (one: any) => one.id === taskGroupId,
   )
   if (found === undefined) throw new Error(`the document has no task group ${nameOf(taskGroupId)}`)
@@ -384,8 +374,19 @@ function storedTaskGroup(built: Stage, taskGroupId: string): TaskGroup {
 }
 
 // Spec: AT-153
-const treeOf = (built: Stage, taskGroupId: string): TaskGroup['treeState'] =>
-  storedTaskGroup(built, taskGroupId).treeState
+type TreeState = 'hidden' | 'collapsed' | 'auto'
+
+const childrenOf = (built: Stage, taskGroupId: string): readonly TaskGroup[] =>
+  (built.loop.document().scheduleData.taskGroups ?? []).filter((one) => one.parentTaskGroupId === taskGroupId)
+
+const treeOf = (built: Stage, taskGroupId: string): TreeState => {
+  if (storedTaskGroup(built, taskGroupId).showMode === 'hidden') return 'hidden'
+  const children = childrenOf(built, taskGroupId)
+  const folded =
+    children.length > 0 &&
+    children.every((one) => one.showMode === 'hiddenUntilZoomIn' || one.showMode === 'hidden')
+  return folded ? 'collapsed' : 'auto'
+}
 
 const isFolded = (built: Stage, taskGroupId: string): boolean => treeOf(built, taskGroupId) === 'collapsed'
 
@@ -422,9 +423,16 @@ const rect = (x: number, y: number, width: number, height: number): ScreenRect =
   height,
 })
 
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+
 const THEME: ScreenTheme = {
   preference: emptyScreenSession.screen.themePreference,
-  hue: Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? '')),
+  hue: S_73_HUE,
 }
 
 // Why: every control is armed so that no entrance is left undrawn for want
@@ -516,18 +524,18 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⛔ the closing paragraphs still tie the family together', () => {
     expect(REQUIREMENTS).toContain(
-      '`GRS` は、折りたたみの 4 つのボタンのどれでも、押したタスクグループそのものの状態を書き換えること（見本と同じ動作に揃える）。',
+      '`GRS` は、折りたたみの 4 つのボタンが書き換えるタスクグループを、`_assets/tbl-state-machines.md` の 表 T-328 の `showModeStateMachine` の升のとおりとすること',
     )
-    expect(REQUIREMENTS).toContain('`GRS` は、描かない向きへ働く値を、タスクグループ自身も描かない `hidden` と、タスクグループの配下を描かない `collapsed` の 2 つだけとすること（どちらも `_assets/fig-erd-detail.md` の `AT-153`）。')
+    expect(REQUIREMENTS).toContain('`GRS` は、描かない向きへ働く値を、タスクグループと配下のすべてを描かない `hidden` と、次の縦のズームインまでタスクグループと配下のすべてを描かない `hiddenUntilZoomIn` の 2 つだけとすること（どちらも `_assets/fig-erd-detail.md` の `AT-153`）。')
     expect(REQUIREMENTS).toContain(
-      '`GRS` は、段 0 に、`collapsed` に当たるものを `_assets/tbl-settings.md` の 表 T-203 の `S-418` に持たせること。`GRS` は、段 0 に、`hidden` に当たるものを持たせないこと。',
+      '`GRS` は、段 0 に、表示の方法（`_assets/fig-erd-detail.md` の `AT-153`、`showMode`）に当たるものを持たせないこと —— 頭のボタンは段 0 を押したボタンであり、子のタスクグループの値を書く（`_assets/tbl-state-machines.md` の 表 T-328 の `pressedTarget`）。',
     )
     expect(REQUIREMENTS).toContain('`GRS` は、段 0 のために `TaskGroup` の列を足さないこと。')
     expect(REQUIREMENTS).toContain(
       '`GRS` は、タスクグループパネルの最上部の右寄せに、すべてのタスクグループを展開するボタンを 1 つ置くこと（表 T-015 の `HR-1`）。',
     )
     expect(REQUIREMENTS).toContain('`GRS` は、`Collapse Below Button` を `HF-3`（親に格納）と同じ働きにしないこと。')
-    expect(REQUIREMENTS).toContain('配下の状態を書き換えるとき、`GRS` は、押したタスクグループの状態も書き換えること。')
+    expect(REQUIREMENTS).toContain('1 階層展開・配下展開・配下折りたたみを押したとき、`GRS` は、押したタスクグループそのものの値を、表 T-328 の `isOnPathToPressedTaskGroup` の升のほかで書き換えないこと。')
     expect(REQUIREMENTS).toContain('⭐ パネルの頭は段 0 であり、タスクグループではない（`HR-2`）。')
     // Spec: HF-20
     expect(REQUIREMENTS).toContain(
@@ -548,16 +556,15 @@ describe('the manuscript still says what these cases read', () => {
     )
   })
 
-  it('⛔ the one column that decides whether a task group is drawn is AT-153, and 段 0 holds S-418', () => {
-    // Spec: FR-004, AT-153, S-418
+  it('⛔ the one column that decides whether a task group is drawn is AT-153', () => {
+    // Spec: FR-004, AT-153
     const detail = unbroken(readRepoFile(
       join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'),
       'utf8',
     ))
-    expect(detail).toContain('| AT-153 | `TaskGroup` | `treeState` |')
-    expect(REQUIREMENTS).toContain('描かない向きへ働く値を、タスクグループ自身も描かない `hidden` と、タスクグループの配下を描かない `collapsed` の 2 つだけとすること')
-    expect(says('T-203', 'S-418')).toContain('`levelZeroTreeState`')
-    expect(says('T-203', 'S-418')).toContain('段 0（タスクグループパネルの頭）の木の状態')
+    expect(detail).toContain('| AT-153 | `TaskGroup` | `showMode` |')
+    expect(REQUIREMENTS).toContain('描かない向きへ働く値を、タスクグループと配下のすべてを描かない `hidden` と、次の縦のズームインまでタスクグループと配下のすべてを描かない `hiddenUntilZoomIn` の 2 つだけとすること')
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so its row left table T-203.
   })
 
   it('the document these cases drive is a valid GRS JSON document', () => {
@@ -599,18 +606,18 @@ describe('表 T-051 の結び -- the press writes the pressed task group, not it
     expect(isHiddenTaskGroup(built, BETA), 'HR-4 (MUST NOT): the fold hid the task group instead').toBe(false)
   })
 
-  it('⛔ MUST: HF-3 hides the task group it was pressed on and NOT its children (HR-6)', () => {
+  it('⛔ MUST: HF-3 hides the task group it was pressed on and its subtree; the parent brings back that group alone (HR-6)', () => {
     const built = stage()
 
     built.press(HIDE, BETA)
 
-    expect(isHiddenTaskGroup(built, BETA), 'HR-6 (MUST): the pressed task group was not hidden').toBe(true)
-    expect(isHiddenTaskGroup(built, GAMMA), 'the child was hidden as well as the task group').toBe(false)
-    expect(isHiddenTaskGroup(built, DELTA), 'the grandchild was hidden as well as the task group').toBe(false)
-    // Why: HR-6 folds the hidden task group too; T-328 holds that as the one value hidden, which the
-    // parent's HF-13 turns into collapsed (oneLevelOpenPressed), so the task group comes back folded.
+    expect(storedTaskGroup(built, BETA).showMode, 'HR-6 (MUST): the pressed task group was not hidden').toBe('hidden')
+    expect(storedTaskGroup(built, GAMMA).showMode, 'the child was not hidden with the task group').toBe('hidden')
+    expect(storedTaskGroup(built, DELTA).showMode, 'the grandchild was not hidden with the task group').toBe('hidden')
     built.press(OPEN_ONE_LEVEL, ALPHA)
-    expect(treeOf(built, BETA), 'HR-6 (MUST): the hidden task group came back unfolded').toBe('collapsed')
+    expect(storedTaskGroup(built, BETA).showMode, 'HR-6 (MUST): the hidden task group did not come back').toBe('shown')
+    expect(storedTaskGroup(built, GAMMA).showMode, 'the child came back with it').toBe('hidden')
+    expect(storedTaskGroup(built, DELTA).showMode, 'the grandchild came back with it').toBe('hidden')
   })
 
   it('⛔ MUST: HF-3 folds every task group under the task group it hid (HR-6)', () => {
@@ -620,9 +627,10 @@ describe('表 T-051 の結び -- the press writes the pressed task group, not it
 
     built.press(HIDE, BETA)
 
-    expect(isFolded(built, GAMMA), 'the task group beneath the hidden one was left open').toBe(true)
-    expect(isFolded(built, DELTA), 'a task group two levels beneath was left open').toBe(true)
-    expect(isHiddenTaskGroup(built, GAMMA), 'the hide wrote hidden below the task group it hid').toBe(false)
+    expect(storedTaskGroup(built, GAMMA).showMode, 'the task group beneath the hidden one was left open').toBe('hidden')
+    expect(storedTaskGroup(built, DELTA).showMode, 'a task group two levels beneath was left open').toBe('hidden')
+    built.press(OPEN_ONE_LEVEL, ALPHA)
+    expect(drawnTaskGroups(built), 'a task group beneath came back with the hidden one').not.toContain('Gamma')
   })
 
   it('⛔ MUST: HF-13 unfolds the task group it was pressed on (HR-7)', () => {
@@ -666,14 +674,16 @@ describe('表 T-051 の結び -- the press writes the pressed task group, not it
   it('⭐ MUST: a fold writes the state of the whole subtree, so no shape is remembered (HR-1a)', () => {
     // Why: writing the descendants as well as the pressed task group is allowed;
     // otherwise HR-1a, HR-3 and HR-7 could not be obeyed.
+    const before = storedTaskGroup(stage(), ALPHA).showMode
     const built = stage()
 
     built.press(FOLD_BELOW, ALPHA)
 
     expect(isFolded(built, ALPHA), 'HR-4: the pressed task group was left open').toBe(true)
-    expect(isFolded(built, BETA), 'HR-1a (MUST): a descendant kept its open state').toBe(true)
-    expect(isFolded(built, GAMMA), 'HR-1a (MUST): a descendant kept its open state').toBe(true)
-    expect(isFolded(built, DELTA), 'HR-1a (MUST): a descendant kept its open state').toBe(true)
+    expect(storedTaskGroup(built, ALPHA).showMode, 'the pressed task group was written').toBe(before)
+    for (const below of [BETA, GAMMA, DELTA]) {
+      expect(storedTaskGroup(built, below).showMode, 'HR-1a (MUST): a descendant kept its open state').toBe('hiddenUntilZoomIn')
+    }
   })
 })
 
@@ -827,17 +837,19 @@ describe('表 T-015 の HR-6 -- the two ways back from a hide, and their one dif
 
 describe('表 T-051 の結び -- the head does at 段 0 what the paired control does on a task group', () => {
   it('⭐⭐ HF-12 is HF-11 at 段 0: pressing it can leave no task group drawn at all (HR-2)', () => {
-    // Spec: HR-2, S-418, TD-1
-    // Why: a task group's fold hides only its descendants, so only the head's own value S-418 can empty the panel.
+    // Spec: HR-2, T-328, TD-1
+    // Why: the head's fold writes hiddenUntilZoomIn on every task group, the top level included (T-328), so it can empty the panel.
     const built = stage()
 
     built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
 
     expect(drawnTaskGroups(built), 'HR-2 (MUST NOT): the shallowest level was kept').toEqual([])
     expect(
-      built.loop.document().documentSettings.levelZeroTreeState,
-      'HR-2: 段 0 was not folded in the document (S-418)',
-    ).toBe('collapsed')
+      (built.loop.document().scheduleData.taskGroups ?? [])
+        .filter((one) => one.parentTaskGroupId === undefined)
+        .every((one) => one.showMode === 'hiddenUntilZoomIn'),
+      'HR-2: the top level was not folded in the document (T-328 collapseBelowPressed)',
+    ).toBe(true)
   })
 
   it('⭐⭐ HF-16 is HF-13 at 段 0: it brings the shallowest level back and nothing deeper', () => {
@@ -1060,8 +1072,8 @@ describe('FR-029 -- the arming of every entrance the panel carries', () => {
   })
 
   it('⛔ MUST: the head’s すべて展開する and すべて折りたたむ follow the same rule (RS-31 / RS-32)', () => {
-    // Spec: HF-10, HF-12, RS-31, RS-32, S-418
-    // Why: head open is armed iff some task group is not drawn; head fold iff S-418 is still auto.
+    // Spec: HF-10, HF-12, RS-31, RS-32, T-328
+    // Why: head open is armed iff some task group is not drawn; head fold iff a top-level task group is not yet folded (T-328).
     const open = stage()
     expect(
       (open.screen.last().taskGroupPanel as any).canOpenEveryTaskGroup ?? false,
@@ -1117,11 +1129,11 @@ describe('表 T-051 の HF-18 -- the number a task group shows is the number tha
       '配下に折りたたみ込んでいるタスクグループがあるとき、`GRS` は、折りたたみ込んでいるタスクグループの数をタスクグループに示すこと。',
     )
     expect(says('T-051', 'HF-18')).toContain(
-      '`GRS` は、数えるのを人が折りたたんだ分だけとすること。`GRS` は、表示量（`FR-018`）が落としたタスクグループを数えないこと。',
+      '`GRS` は、配下のうち描いていないタスクグループを、描かない理由（人の隠し・`HR-6` の格納・表示量（`FR-018`）の深さ）を問わずすべて数えること。',
     )
-    expect(says('T-051', 'HF-2')).toContain('構えの条件は `HF-18` の数と同じではない')
+    expect(says('T-051', 'HF-2')).toContain('`HF-18` の数も、描いていない配下を理由を問わず数える')
     expect(says('T-051', 'HF-2')).toContain(
-      '`HF-18` は人が折りたたんだ分だけを数え、倍率が落としたタスクグループを数えない',
+      '`HF-18` の数も、描いていない配下を理由を問わず数える。',
     )
   })
 

@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
+import { drawnTipLanePercentsOf } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { DESIGN, ERD_DETAIL, REQUIREMENTS, restoreAnimationFrames } from '../unit/cr-646-stage'
 import {
@@ -37,13 +38,13 @@ const FR_019_SNAPPED = '② 吸着した対象の点 —— タスク（`AT-164`
 const FR_019_FOLLOW = '`GRS` は、② の線先を、描くたびに対象の図形から点を求めて描くこと。'
 const FR_019_DELETED =
   '`GRS` は、吸着した対象を消す命令（表 T-108 の `CM-7` ・ `CM-53`、タスクグループを消して共に消える対象）の中で、消す対象に吸着した線先を ① の自由点に書き換えること'
-const FR_019_DELETED_VALUES = '横は対象のその点の日時（文書の日付から求める）、タスクグループは対象のもの、帯の中の高さは吸着したときの値を保つ。'
+const FR_019_DELETED_VALUES = '横は対象のその点の日時（文書の日付から求める）、タスクグループは対象のもの、帯の中の高さは画面が離す時に線先を描いていた高さ（帯の上端からの百分率）とする。'
 const GR_14_SQUARE =
   '離した点から縦と横へそれぞれ `S-292` の正方形の中に、描いたタスクの図形かハイライトボックスの 8 点（`05-07-design.md` の 表 T-221 の `LF-15`）が在れば、`GRS` は、離した点にいちばん近い点へ線先を吸着させること。'
 const GR_14_FREE = '吸着する点が無いとき、`GRS` は、離した点そのものを自由点として持つこと'
 const LF_15_ORDER = '並びは左上・上・右上・右・右下・下・左下・左（`anchorSnapPoint` の値の順）。'
 const LF_15_FREE_Y = '縦は `anchorTaskGroupId` のタスクグループが描かれた帯'
-const AT_167_EIGHT = '線先が吸着した、対象の 8 点のどれか —— 四隅と 4 辺の中点（`LF-15`）'
+const AT_167_EIGHT = '吸着する 8 点の 1 つ（task・highlightBox）'
 
 // Spec: T-206, S-292
 const S_292 = (() => {
@@ -76,18 +77,14 @@ const highlightPointsOf = (built: Stage) => {
 const snappedToBar = (point: (typeof SNAP_ORDER)[number]): Record<string, unknown> =>
   commentRow({
     bodyOffsetPx: OFFSET,
-    anchorDate: april(6, '00:00:00'),
-    anchorTaskGroupId: groupOf(BAR_UID),
-    anchorBandFraction: 0.2,
-    anchorTaskUid: BAR_UID,
-    anchorTaskFigure: 'plannedBar',
-    anchorSnapPoint: point,
+    leaderTarget: { type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: point },
   })
 
-const targetOf = (built: Stage) => {
-  const row = commentStored(built.loop)
-  return [row.anchorTaskUid, row.anchorTaskFigure, row.anchorHighlightBoxId, row.anchorSnapPoint]
-}
+type Target = Record<string, unknown>
+
+const targetOf = (built: Stage): Target => commentStored(built.loop).leaderTarget as unknown as Target
+
+const FREE = { type: 'freePoint' }
 
 const accepted = (result: ReturnType<typeof editDocument>): Document => {
   if (!result.ok) throw new Error(`premise: the command was accepted, was ${JSON.stringify(result.refusals)}`)
@@ -112,7 +109,7 @@ describe('GR-14 / S-292 / LF-15: a release within the S-292 square of a point sn
     const corner = planPointsOf(built, BAR_UID)[2]!
     const reach = S_292 - 0.5
     dragTipTo(built, { x: corner.x + reach, y: corner.y - reach })
-    expect(targetOf(built)).toEqual([BAR_UID, 'plannedBar', null, 'topRightCorner'])
+    expect(targetOf(built)).toEqual({ type: 'task', taskUid: BAR_UID, snapPart: 'planBar', snapPoint: 'topRightCorner' })
     expect(tipOf(built.loop).x).toBeCloseTo(corner.x, 1)
     expect(tipOf(built.loop).y).toBeCloseTo(corner.y, 1)
   })
@@ -121,7 +118,7 @@ describe('GR-14 / S-292 / LF-15: a release within the S-292 square of a point sn
     const built = stage(documentWith([commentRow({ bodyOffsetPx: OFFSET })], [highlightRow()]))
     const corner = highlightPointsOf(built)[4]!
     dragTipTo(built, { x: corner.x - 3, y: corner.y - 2 })
-    expect(targetOf(built)).toEqual([null, null, HIGHLIGHT_ID, 'bottomRightCorner'])
+    expect(targetOf(built)).toEqual({ type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'bottomRightCorner' })
     expect(tipOf(built.loop).x).toBeCloseTo(corner.x, 1)
     expect(tipOf(built.loop).y).toBeCloseTo(corner.y, 1)
   })
@@ -133,11 +130,11 @@ describe('GR-14 / FR-019 ①: a release outside every square stands free where i
     const leftMiddle = planPointsOf(built, BAR_UID)[7]!
     const to = { x: leftMiddle.x - S_292 - 1, y: leftMiddle.y }
     dragTipTo(built, to)
-    expect(targetOf(built)).toEqual([null, null, null, null])
-    const stored = commentStored(built.loop)
-    expect(stored.anchorTaskGroupId).toBe(groupOf(BAR_UID))
+    expect(targetOf(built)).toMatchObject(FREE)
+    const stored = targetOf(built)
+    expect(stored['taskGroupId']).toBe(groupOf(BAR_UID))
     const band = bandOf(built.loop, groupOf(BAR_UID))
-    expect(band.y + band.height * (stored.anchorBandFraction ?? 0.5)).toBeCloseTo(to.y, 1)
+    expect(band.y + (band.height * ((stored['taskGroupTopOffsetPercent'] as number | undefined) ?? 50)) / 100).toBeCloseTo(to.y, 1)
     expect(tipOf(built.loop).x).toBeCloseTo(to.x, 0)
     expect(tipOf(built.loop).y).toBeCloseTo(to.y, 1)
   })
@@ -147,15 +144,15 @@ describe('GR-14 / FR-019 ①: a release outside every square stands free where i
     const band = bandOf(built.loop, FREE_ROW)
     const to = { x: columnLeft(built.loop, april(27)) + 0.75 * frameOf(built.loop).layout.pxPerDay, y: band.y + 0.8 * band.height }
     dragTipTo(built, to)
-    const stored = commentStored(built.loop)
-    expect(stored.anchorTaskUid).toBeNull()
-    expect(Math.abs(minutesOf(stored.anchorDate) - minutesOf(april(27, '18:00:00')))).toBeLessThanOrEqual(2)
-    expect(stored.anchorBandFraction ?? Number.NaN).toBeCloseTo(0.8, 2)
+    const stored = targetOf(built)
+    expect(stored).toMatchObject(FREE)
+    expect(Math.abs(minutesOf(stored['dateTime']) - minutesOf(april(27, '18:00:00')))).toBeLessThanOrEqual(2)
+    expect(((stored['taskGroupTopOffsetPercent'] as number | undefined) ?? Number.NaN) / 100).toBeCloseTo(0.8, 2)
   })
 })
 
 describe('FR-019 ②: a snapped tip follows its target and the body keeps its screen px offset', () => {
-  it('FR-019 / CM-11: moving the bar writes no comment column, and the tip and body are drawn at the moved corner', () => {
+  it('FR-019 / CM-105: moving the bar writes no comment column, and the tip and body are drawn at the moved corner', () => {
     const document = documentWith([snappedToBar('topRightCorner')])
     const before = stage(document)
     const bodyDelta = (built: Stage) => {
@@ -164,9 +161,9 @@ describe('FR-019 ②: a snapped tip follows its target and the body keeps its sc
     }
     const deltaBefore = bodyDelta(before)
     const moved = accepted(
-      editDocument(document, { kind: 'setTaskPlanDates', taskUid: BAR_UID, start: april(13, '00:00:00'), finish: april(17, '17:00:00') } as never, LIMITS, 'row'),
+      editDocument(document, { type: 'editTask', taskUid: BAR_UID, set: { start: april(13, '00:00:00'), finish: april(17, '17:00:00') } } as never, LIMITS, 'row'),
     )
-    expect(moved.schedule.commentBoxes).toEqual(document.schedule.commentBoxes)
+    expect(moved.scheduleData.commentBoxes).toEqual(document.scheduleData.commentBoxes)
     restoreAnimationFrames()
     const after = stage(moved)
     const corner = planPointsOf(after, BAR_UID)[2]!
@@ -177,19 +174,15 @@ describe('FR-019 ②: a snapped tip follows its target and the body keeps its sc
     expect(bodyDelta(after).dy).toBeCloseTo(deltaBefore.dy, 3)
   })
 
-  it('FR-019 / CM-54: resizing the highlight box writes no comment column, and the tip stands at the new corner', () => {
+  it('FR-019 / CM-110: resizing the highlight box writes no comment column, and the tip stands at the new corner', () => {
     const comment = commentRow({
       bodyOffsetPx: OFFSET,
-      anchorDate: april(8, '00:00:00'),
-      anchorTaskGroupId: groupOf(2),
-      anchorBandFraction: 0,
-      anchorHighlightBoxId: HIGHLIGHT_ID,
-      anchorSnapPoint: 'topLeftCorner',
+      leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'topLeftCorner' },
     })
     const document = documentWith([comment], [highlightRow()])
-    const range = { start: april(20, '00:00:00'), finish: april(23, '23:59:00'), topTaskGroupId: groupOf(3), bottomTaskGroupId: groupOf(4) }
-    const moved = accepted(editDocument(document, { kind: 'setHighlightBoxRange', highlightBoxId: HIGHLIGHT_ID, range } as never, LIMITS, 'row'))
-    expect(moved.schedule.commentBoxes).toEqual(document.schedule.commentBoxes)
+    const range = { firstDay: april(20, '00:00:00').slice(0, 10), lastDay: april(23, '23:59:00').slice(0, 10), firstTaskGroupId: groupOf(3), lastTaskGroupId: groupOf(4) }
+    const moved = accepted(editDocument(document, { type: 'editHighlightBox', highlightBoxId: HIGHLIGHT_ID, set: range } as never, LIMITS, 'row'))
+    expect(moved.scheduleData.commentBoxes).toEqual(document.scheduleData.commentBoxes)
     const after = stage(moved)
     const corner = highlightPointsOf(after)[0]!
     expect(tipOf(after.loop).x).toBeCloseTo(corner.x, 1)
@@ -200,28 +193,30 @@ describe('FR-019 ②: a snapped tip follows its target and the body keeps its sc
 describe('FR-019: deleting the target turns the tip into a free point in the same command', () => {
   it('FR-019 / CM-7: deleting the task clears AT-164 .. AT-167, writes the corner instant and keeps the task group and band height', () => {
     const document = documentWith([snappedToBar('topLeftCorner')])
-    const after = accepted(editDocument(document, { kind: 'deleteTask', taskUid: BAR_UID } as never, LIMITS, 'row'))
-    const row = after.schedule.commentBoxes[0]!
-    expect([row.anchorTaskUid, row.anchorTaskFigure, row.anchorHighlightBoxId, row.anchorSnapPoint]).toEqual([null, null, null, null])
-    expect(String(row.anchorDate).slice(0, 16)).toBe('2026-04-06T00:00')
-    expect(row.anchorTaskGroupId).toBe(groupOf(BAR_UID))
-    expect(row.anchorBandFraction).toBe(0.2)
+    // Why: the screen hands the tip height it drew with the delete (IMPS-833, JDG-4124); the use case runs no layout.
+    const before = stage(document)
+    const frame = frameOf(before.loop)
+    const tips = drawnTipLanePercentsOf(document.scheduleData, frame.layout, frame.geometry.commentBoxes)
+    const after = accepted(editDocument(document, { type: 'deleteTask', taskUid: BAR_UID } as never, LIMITS, 'row', tips))
+    const row = after.scheduleData.commentBoxes![0]!.leaderTarget as unknown as Target
+    expect(row).toMatchObject(FREE)
+    expect(String(row['dateTime']).slice(0, 16)).toBe('2026-04-06T00:00')
+    expect(row['taskGroupId']).toBe(groupOf(BAR_UID))
+    const band = bandOf(before.loop, groupOf(BAR_UID))
+    const bar = boxOfTask(before.loop, BAR_UID, 'plan')
+    expect(row['taskGroupTopOffsetPercent']).toBeCloseTo(((bar.y0 - band.y) / band.height) * 100, 1)
   })
 
   it('FR-019 / CM-53: deleting the highlight box clears AT-166 and AT-167 and writes the corner instant', () => {
     const comment = commentRow({
       bodyOffsetPx: OFFSET,
-      anchorDate: april(8, '00:00:00'),
-      anchorTaskGroupId: groupOf(2),
-      anchorBandFraction: 0,
-      anchorHighlightBoxId: HIGHLIGHT_ID,
-      anchorSnapPoint: 'topLeftCorner',
+      leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: 'topLeftCorner' },
     })
     const document = documentWith([comment], [highlightRow()])
-    const after = accepted(editDocument(document, { kind: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID } as never, LIMITS, 'row'))
-    const row = after.schedule.commentBoxes[0]!
-    expect([row.anchorTaskUid, row.anchorTaskFigure, row.anchorHighlightBoxId, row.anchorSnapPoint]).toEqual([null, null, null, null])
-    expect(String(row.anchorDate).slice(0, 16)).toBe('2026-04-08T00:00')
-    expect(row.anchorBandFraction).toBe(0)
+    const after = accepted(editDocument(document, { type: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID } as never, LIMITS, 'row'))
+    const row = after.scheduleData.commentBoxes![0]!.leaderTarget as unknown as Target
+    expect(row).toMatchObject(FREE)
+    expect(String(row['dateTime']).slice(0, 16)).toBe('2026-04-08T00:00')
+    expect(row['taskGroupTopOffsetPercent']).toBe(0)
   })
 })

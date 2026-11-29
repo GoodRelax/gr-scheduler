@@ -117,14 +117,14 @@ describe('FR-100 (DFC-551 4) -- Undo and Redo with nothing to undo make no unsav
 
 describe('FR-100 (DFC-781) -- an Agent API write is an unsaved edit like a person\'s', () => {
   const apiOf = (built: ShellBench): AgentApi =>
-    installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-781', schemaVersion: TEMPLATE.schemaVersion } as never)
+    installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-781', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
 
   it('a write that changed the title makes hasUnsavedEdits true', () => {
     const built = benchOf()
     const api = apiOf(built)
     expect(built.loop.hasUnsavedEdits(), 'premise: nothing has been written').toBe(false)
-    api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setProjectTitle', title: 'Written by an agent' }] } as never)
-    expect(built.loop.document().schedule.project.title, 'premise: the write landed').toBe('Written by an agent')
+    api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { title: 'Written by an agent' } }] } as never)
+    expect(built.loop.document().scheduleData.project?.title, 'premise: the write landed').toBe('Written by an agent')
     expect(built.loop.hasUnsavedEdits(), 'FR-100 MUST: AI-made edits are lost with the tab as well').toBe(true)
   })
 })
@@ -147,13 +147,13 @@ describe('NT-8 / IN-1 (DFC-555, DFC-686) -- the dismiss entrance of a notice', (
     const built = benchOf()
     raiseBoth(built)
     const [older] = noticeKeys(built)
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-686', schemaVersion: TEMPLATE.schemaVersion } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-686', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
     built.aim(dismissPart(older as string))
     built.click(40, 40)
     built.aim(null)
     built.send(keyOf('Enter'))
     expect(noticeKeys(built), 'premise: both notices are gone').toEqual([])
-    const outcome: any = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setProjectTitle', title: 'After the dismissal' }] } as never)
-    expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
+    const outcome: any = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { title: 'After the dismissal' } }] } as never)
+    expect(outcome.isAccepted, JSON.stringify(outcome)).toBe(true)
   })
 })

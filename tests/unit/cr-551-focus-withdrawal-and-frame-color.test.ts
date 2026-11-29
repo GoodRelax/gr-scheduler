@@ -19,7 +19,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { pointerOf, taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { pointerOf, taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -54,7 +54,11 @@ const FRAME_WORD = WORDS.properties.find((one) => one.specTableRowId === FRAME_R
 // Spec: T-294
 const TRANSPARENT = bare(verticalIn('T-294', 'S-324').cells[1] ?? '')
 const BLUE = bare(verticalIn('T-294', 'S-319').cells[1] ?? '')
-const NAMED = specTable('T-294').rows.map((row) => bare(row.cells[1] ?? '')).filter((one) => one !== TRANSPARENT)
+const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+const NAMED = specTable('T-294')
+  .rows.map((row) => bare(row.cells[1] ?? ''))
+  .filter((one) => one !== TRANSPARENT)
+  .map((one) => PALETTE_NAME_OF[one] ?? one)
 const NO_LINE_WORD = wordOf('noLine')
 // Spec: CV-9, PR-22, T-236
 // Why: the frame's null draws S-312; its hue column says theme or default.
@@ -209,11 +213,13 @@ const TASK_GROUPS = [
 ]
 
 function documentOf(highlight: Record<string, unknown> | null = null) {
-  const document = taskGroupDocument(TASK_GROUPS, { isProgressMarkerVisible: false })
-  document.schedule.tasks = TASK_GROUPS.map((_one, index) =>
-    taskOf(index + 1, { name: `Task${index + 1}`, start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }),
+  const document = taskGroupDocument(TASK_GROUPS, {
+    scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
+  })
+  document.scheduleData.tasks = TASK_GROUPS.map((one, index) =>
+    taskOf(index + 1, { name: `Task${index + 1}`, start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00', grs: { taskGroupId: one.id } }),
   )
-  if (highlight !== null) document.schedule.highlightBoxes = [highlight]
+  if (highlight !== null) document.scheduleData.highlightBoxes = [highlight]
   return document
 }
 
@@ -300,12 +306,14 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
 
 const HIGHLIGHT = {
   id: 'h1',
-  start: '2026-04-06T08:00:00',
-  finish: '2026-04-30T17:00:00',
-  topTaskGroupId: 'g1',
-  bottomTaskGroupId: 'g2',
-  strokeColor: null,
-  cornerRadiusPx: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 50 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+  },
+  firstDay: '2026-04-06',
+  lastDay: '2026-04-30',
+  firstTaskGroupId: 'g1',
+  lastTaskGroupId: 'g2',
 }
 
 // Spec: GR-14, MK-13
@@ -345,7 +353,7 @@ const cellOf = (node: FakeElement): string => {
 describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
   it('PR-22 / CV-9 still say: HighlightBox strokeColor, null = S-312 / 枠の欄にも透明（線なし）を並べる / テーマに戻す入口の語', () => {
     expect(bare(PR_22.by['対象'] ?? '')).toBe('HighlightBox')
-    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`strokeColor`')
+    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`style.stroke.color`')
     expect(PR_22.by['備考'] ?? '').toContain(PR_22_NULL)
     expect(REQUIREMENTS).toContain(CV_9_FRAME)
     expect(REQUIREMENTS).toContain(CV_9_ENTRANCE_WORD)
@@ -374,16 +382,16 @@ describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
     expect(theme?.getAttribute('title'), CV_9_ENTRANCE_WORD).toBe(ENTRANCE_WORD)
   })
 
-  it('PR-22 / CM-55: a choice writes the box strokeColor, and one undo takes it back', () => {
-    // Spec: PR-22, CM-55, SK-6
+  it('PR-22 / CM-110: a choice writes the box strokeColor, and one undo takes it back', () => {
+    // Spec: PR-22, CM-110, SK-6
     const built = panelOnHighlight()
-    const stroke = (): unknown => built.loop.document().schedule.highlightBoxes.find((one) => one.id === 'h1')?.strokeColor ?? null
-    expect(stroke(), 'premise: the frame follows the theme').toBeNull()
+    const stroke = (): unknown => (built.loop.document().scheduleData.highlightBoxes ?? []).find((one) => one.id === 'h1')?.style.stroke?.color
+    expect(stroke(), 'premise: the frame follows the theme').toEqual({ type: 'theme' })
     const blue = frameGrid(built).children.find((one) => choiceOf(one) === BLUE)
     if (blue === undefined) throw new Error('the frame field offers no blue')
     pointerPress(built, blue)
-    expect(stroke()).toBe(BLUE)
+    expect(stroke()).toEqual({ type: 'palette', name: BLUE })
     built.press('App Header', 'IC-5')
-    expect(stroke(), 'one undo step').toBeNull()
+    expect(stroke(), 'one undo step').toEqual({ type: 'theme' })
   })
 })

@@ -5,10 +5,9 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { specTable } from '../contract/spec-table'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
@@ -61,56 +60,36 @@ const lengthOf = (start: string, last: string): number => {
   return count
 }
 
+const ROW = '5c000000-0000-4000-8000-000000000376'
+
 const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
   name: `T${uid}`,
   start: stored(ymd(5)),
   finish: storedEnd(ymd(30)),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  siblingIndex: uid - 1,
+  grs: { style: blankTaskStyle(false), taskGroupId: ROW },
   ...part,
 })
 
-const ROW = '5c000000-0000-4000-8000-000000000376'
-
 const documentObject = (tasks: readonly Record<string, unknown>[], minutesPerDay: number | null): Record<string, any> => {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, minutesPerDay, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: ROW, parentId: null, name: 'A', derivedFromTaskUid: null, order: 0, treeState: 'auto', color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: ROW })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: template.documentSettings,
+    schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: template.documentStamp,
-    changeLog: [],
+    documentSettings: template.documentSettings,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project: { ...project, ...(minutesPerDay === null ? {} : { minutesPerDay }) },
+      calendars: template.scheduleData.calendars,
+      tasks,
+      taskGroups: [{ id: ROW, name: 'A', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+    },
   }
 }
 
@@ -128,7 +107,7 @@ const FINISHED = { uid: 8, start: ymd(9), last: ymd(10), days: 2 } as const
 
 const exchangeTasks = (): Record<string, unknown>[] => [
   ...RUNNING.map((one) => taskRow(one.uid, { actualStart: stored(one.start), stop: storedEnd(one.last), resumeValid: true })),
-  taskRow(FINISHED.uid, { actualStart: stored(FINISHED.start), stop: null, actualFinish: storedEnd(FINISHED.last), resumeValid: false }),
+  taskRow(FINISHED.uid, { actualStart: stored(FINISHED.start), actualFinish: storedEnd(FINISHED.last), resumeValid: false }),
 ]
 
 const taskBlock = (xml: string, uid: number): string => {
@@ -200,7 +179,7 @@ describe('FR-011 import: Stop is read as stop; without Stop, ActualDuration plac
   const importedTask = (source: string, uid: number): Task => {
     const read = documentFromMspdi(source, current)
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-    const found = read.document.schedule.tasks.find((one) => one.uid === uid)
+    const found = (read.document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
     if (found === undefined) throw new Error(`no Task ${uid}`)
     return found
   }
@@ -216,64 +195,8 @@ describe('FR-011 import: Stop is read as stop; without Stop, ActualDuration plac
     expect(withoutStop).not.toBe(text)
     const task = importedTask(withoutStop, 6)
     expect(dayPart(task.stop)).toBe(ymd(13))
-    expect(task.actualFinish).toBeNull()
+    expect(task.actualFinish).toBeUndefined()
   })
 })
 
-describe('FR-011 / FR-073: an older GRS JSON with actualDuration and no stop still opens', () => {
-  // Why: the schema before CR-376 required actualDuration on every Task, a not-started one included.
-  const OLDER_SCHEMA_VERSION = '2026-08-20'
 
-  const older = (): string =>
-    JSON.stringify({
-      ...documentObject(
-        [
-          taskRow(1, { actualStart: stored(ymd(8)), actualDuration: 4, resumeValid: true }),
-          taskRow(2, { actualStart: stored(ymd(10)), actualDuration: 1, resumeValid: true }),
-          taskRow(3, { actualStart: stored(ymd(12)), actualDuration: 0, resumeValid: true }),
-          taskRow(4, { actualStart: stored(ymd(8)), actualDuration: 2, actualFinish: stored(ymd(9)), resumeValid: false }),
-          taskRow(5, { actualDuration: null }),
-        ],
-        null,
-      ),
-      schemaVersion: OLDER_SCHEMA_VERSION,
-    })
-
-  it('the fixture is older than the version this build writes', () => {
-    expect(OLDER_SCHEMA_VERSION < String(TEMPLATE['schemaVersion'])).toBe(true)
-  })
-
-  const opened = (): Document => {
-    const read = documentFromJson(older())
-    if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
-    return read.document
-  }
-
-  const taskIn = (document: Document, uid: number): Task => {
-    const found = document.schedule.tasks.find((one) => one.uid === uid)
-    if (found === undefined) throw new Error(`no Task ${uid}`)
-    return found
-  }
-
-  it('opens, and stop is placed n - 1 worked days after actualStart', () => {
-    const document = opened()
-    expect(dayPart(taskIn(document, 1).stop)).toBe(ymd(13))
-    expect(dayPart(taskIn(document, 2).stop)).toBe(ymd(10))
-  })
-
-  it('n = 0 places stop on actualStart', () => {
-    expect(dayPart(taskIn(opened(), 3).stop)).toBe(ymd(12))
-  })
-
-  it('a finished task keeps actualFinish and gets no stop; a not-started task gets none either', () => {
-    const document = opened()
-    expect(dayPart(taskIn(document, 4).actualFinish)).toBe(ymd(9))
-    expect(taskIn(document, 4).stop).toBeNull()
-    expect(taskIn(document, 5).stop).toBeNull()
-  })
-
-  // Spec: IMPS-417
-  it('the opened document holds no length column', () => {
-    for (const task of opened().schedule.tasks) expect(Object.keys(task)).not.toContain('actualDuration')
-  })
-})

@@ -18,7 +18,7 @@ people where the chart drew one.
 WHAT THIS SCRIPT CHECKS BEFORE IT WRITES A BYTE.
 
   1. Figure F-044 draws exactly the spellings `_source/erd.json` settles for
-     `TaskVisual.milestoneGlyph`, once each and in that order (SH-5's order).
+     `TaskStyle.milestoneShape`, once each and in that order (SH-5's order).
   2. Every shape lies inside the unit square, and the center of its bounding
      box is the origin, on both axes (LF-10). The box is the geometry's; a
      stroke has no width in unit coordinates.
@@ -87,7 +87,7 @@ ROLE_CLASS = {'body': 's', 'inner': 's', 'dot': 'f', 'shade': 'h'}
 # index of the element in the shape. Tag and class are still compared.
 ALLOWED = {
     ('beerMug', 0): 'the handle is one line in the glyph',
-    ('person', 0): 'the shoulders stop at the head in the glyph',
+    ('meetingPeople', 0): 'the shoulders stop at the head in the glyph',
 }
 
 # The shapes whose size is the glyph circle's radius; the rest keep the floppy

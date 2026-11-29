@@ -27,14 +27,14 @@ const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a
 
 const rasterizer: Rasterizer = { rasterizePng: async () => ({ ok: true, pngBytes: PNG_BYTES }) }
 
-function clipboard(answer: 'ok' | 'refused'): { readonly clipboard: Clipboard; readonly sent: ClipboardContent[] } {
+function clipboard(answer: 'isAccepted' | 'refused'): { readonly clipboard: Clipboard; readonly sent: ClipboardContent[] } {
   const sent: ClipboardContent[] = []
   return {
     sent,
     clipboard: {
       writeClipboardContent: async (content) => {
         sent.push(content)
-        return answer === 'ok' ? { ok: true } : { ok: false, fault: 'notPermitted' }
+        return answer === 'isAccepted' ? { ok: true } : { ok: false, fault: 'notPermitted' }
       },
     },
   }
@@ -67,7 +67,7 @@ describe('OP-16 (MUST) -- U-56 shows the file read and its size, spelled as HS-3
 describe('FR-025 (MUST / MUST NOT) / RS-68 -- a picture copied through IC-3', () => {
   // Spec: IMPS-965, FR-343
   it('RS-68: a picture the clipboard took is told (NT-5)', async () => {
-    const copy = clipboard('ok')
+    const copy = clipboard('isAccepted')
     const built = await shellStage({ clipboard: copy.clipboard, rasterizer })
     await built.press(surfaceOfEntrance('IC-3'), 'IC-3')
     expect(copy.sent.map((one) => one.kind), 'precondition: IC-3 sent no picture').toEqual(['picture'])

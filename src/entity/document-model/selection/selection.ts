@@ -4,7 +4,7 @@
 // @purity    pure
 // @publishes table T-064 row PI-32
 
-import { taskByUid, type Schedule } from '../schedule/schedule'
+import { taskByUid, type ScheduleData } from '../schedule/schedule'
 
 export type SelectableKind =
   | 'task'
@@ -91,28 +91,28 @@ export function lastPicked(selection: Selection): ItemRef | null {
 }
 
 /** @purity pure */
-function scheduleHolds(schedule: Schedule, item: ItemRef): boolean {
+function scheduleHolds(schedule: ScheduleData, item: ItemRef): boolean {
   switch (item.kind) {
     case 'task':
       return taskByUid(schedule, item.uid) !== null
     case 'dependency': {
       const successor = taskByUid(schedule, item.successorUid)
-      return successor !== null && item.ordinal < successor.dependencies.length
+      return successor !== null && item.ordinal < (successor.predecessorLinks ?? []).length
     }
     case 'highlightBox':
-      return schedule.highlightBoxes.some((box) => box.id === item.id)
+      return (schedule.highlightBoxes ?? []).some((box) => box.id === item.id)
     case 'commentBox':
-      return schedule.commentBoxes.some((box) => box.id === item.id)
+      return (schedule.commentBoxes ?? []).some((box) => box.id === item.id)
     case 'statusLine':
-      return schedule.project.statusDate !== null
+      return schedule.project?.statusDate !== undefined
     case 'parentTaskLink':
-      return (taskByUid(schedule, item.childUid)?.parentTaskUid ?? null) !== null
+      return taskByUid(schedule, item.childUid)?.parentTaskUid !== undefined
   }
 }
 
 // Spec: T-023c
 /** @purity pure */
-export function selectionWithinSchedule(selection: Selection, schedule: Schedule): Selection {
+export function selectionWithinSchedule(selection: Selection, schedule: ScheduleData): Selection {
   const items = selection.items.filter((item) => scheduleHolds(schedule, item))
   // Trap: the shell compares selections by identity; a fresh object here reopens
   // the Properties Panel on every unrelated edit.

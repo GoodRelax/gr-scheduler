@@ -28,7 +28,7 @@ import {
   resourceListAfterFilterChange,
   resourceListFromWindow,
 } from '../../src/adapter/screen-renderer/resource-list'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySearchPanelSession,
   type ScreenSession,
@@ -89,19 +89,29 @@ describe('CR-761 -- the clauses this file is driven by', () => {
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 const D = (day: string): string => `${day}T00:00:00`
 
 type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
 
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
-  notStarted: { actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null },
-  inProgress: { actualStart: D('2026-03-30'), stop: null, actualFinish: null, resume: null, resumeValid: null },
-  finished: { actualStart: D('2026-03-30'), stop: null, actualFinish: D('2026-04-08'), resume: null, resumeValid: null },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: null, resumeValid: false },
+  notStarted: {},
+  inProgress: { actualStart: D('2026-03-30') },
+  finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
+  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
+  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
 }
+
+const THEME = { type: 'theme' }
+const BAR_STYLE: Loose = {
+  taskShape: 'rectangle',
+  fill: { color: THEME, opacityPercent: 100 },
+  stroke: { color: THEME, opacityPercent: 100, widthPx: 1 },
+}
+const named = (name: string): Loose => (name === '' ? {} : { name })
+const groupRow = (id: string, siblingIndex: number, name: string): Loose => ({ id, name, siblingIndex, style: { color: THEME } })
+const resourceRow = (uid: number, name: string): Loose => ({ uid, ...named(name), type: 1, isCostResource: false })
 
 // Spec: T-019a, SV-8
 const STATUS_ASCENDING: readonly string[] = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].map((row) => wordOf('planActualStates', row))
@@ -132,46 +142,31 @@ const G_TWO = 'g-two'
 
 const comment = (id: string, text: string, day: string, group: string): Loose => ({
   id,
-  leaderShapeKind: null,
-  text,
-  anchorDate: D(day),
-  anchorTaskGroupId: group,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  ...(text === '' ? {} : { text }),
+  style: { fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, widthPx: 1 }, font: { color: THEME, sizePx: 10 } },
+  leaderTarget: { type: 'freePoint', dateTime: D(day), taskGroupId: group, taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
+const { statusDate: _templateStatusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
+
 const SEARCH_SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE.scheduleData,
   // Why: the template's status date makes these April tasks late (T-021b); without one SQ-5 lists the five T-019a states.
-  project: { ...(TEMPLATE.schedule.project as object), statusDate: null },
+  project: TEMPLATE_PROJECT,
   tasks: TASKS.map((spec) => ({
-    ...firstOf('tasks'),
     uid: spec.uid,
-    parentTaskUid: null,
-    wbsOrder: spec.uid,
-    name: spec.name,
+    ...named(spec.name),
     start: D(`2026-04-0${spec.uid}`),
     finish: D(`2026-04-1${spec.uid}`),
     milestone: false,
-    percentComplete: spec.percent,
-    dependencies: [],
-    notes: null,
+    ...(spec.percent === null ? {} : { percentComplete: spec.percent }),
+    siblingIndex: spec.uid - 1,
     ...STATE_FIELDS[spec.state],
+    grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),
-  taskGroups: [
-    { ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' },
-    { ...firstOf('taskGroups'), id: G_TWO, parentId: null, order: 1, name: 'Area', derivedFromTaskUid: null, treeState: 'expanded' },
-  ],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: G_ONE })),
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-    { ...firstOf('resources'), uid: CY, name: 'Cy' },
-  ],
+  taskGroups: [groupRow(G_ONE, 0, 'Row'), groupRow(G_TWO, 1, 'Area')],
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob'), resourceRow(CY, 'Cy')],
   assignments: TASKS.flatMap((task) => task.resources.map((resourceUid) => ({ taskUid: task.uid, resourceUid }))).map((one, at) => ({
     ...firstOf('assignments'),
     uid: 3000 + at,
@@ -183,11 +178,9 @@ const SEARCH_SCHEDULE = {
     comment('c-3', 'Note C', '2026-04-04', G_ONE),
     comment('c-4', '', '2026-04-05', G_TWO),
   ],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
+
+const STORED_COLUMN: Readonly<Record<string, string>> = { 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-11': 'percentComplete' }
 
 interface Pane {
   readonly panel: SearchPanelSession
@@ -262,7 +255,7 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, tasks table
     ['SQ-2', ['Cy', 'Bob', 'Ann', BLANK]],
   ] as const)('IC-124 on %s reverses its list and keeps the blank last', (column, expected) => {
     const sorted = sortedBy(column, 'IC-124')
-    expect(sorted.view.sort, 'premise: IC-124 sets a descending sort on the column').toEqual({ column, direction: 'descending' })
+    expect(sorted.view.columnSort, 'premise: IC-124 sets a descending sort on the column').toEqual({ column: STORED_COLUMN[column], direction: 'descending' })
     expect(labels(itemsOf(viewOf(sorted).filterMenu, column))).toEqual(expected)
     expect(labels(panelItems(column, sorted))).toEqual(expected)
   })
@@ -298,13 +291,13 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, tasks table
     const byProgress = sortedBy('SQ-11', 'IC-124')
     expect(labels(panelItems('SQ-11', byProgress)), 'premise: reversed while sorted').toEqual(['100%', '40%', '25%', '7%', BLANK])
     const moved = sortedBy('SQ-1', 'IC-124', byProgress)
-    expect(moved.view.sort?.column, 'premise: one sorted column (SV-8)').toBe('SQ-1')
+    expect(moved.view.columnSort?.column, 'premise: one sorted column (SV-8)').toBe(STORED_COLUMN['SQ-1'])
     expect(labels(panelItems('SQ-11', moved))).toEqual(['7%', '25%', '40%', '100%', BLANK])
   })
 
   it('after IC-153 the list is ascending again', () => {
     const cleared = searchPanelWithTableViewsCleared(sortedBy('SQ-1', 'IC-124').panel, sortedBy('SQ-1', 'IC-124').view)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(panelItems('SQ-1', cleared))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
   })
 })
@@ -392,7 +385,11 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Window`, () => {
 
   it(`ColumnFilter.hiddenValues: 「${HIDDEN_VALUES_BLANK}」 -- the blank item unchecked is held as the empty string`, () => {
     const off = valueOff('SQ-2', BLANK, TASK_PANEL)
-    expect(off.view.columnFilters.find((one) => one.column === 'SQ-2')?.hiddenValues).toEqual([''])
+    expect(off.view.columnFilters?.find((one) => one.column === STORED_COLUMN['SQ-2'])).toEqual({
+      type: 'values',
+      column: STORED_COLUMN['SQ-2'],
+      isBlankHidden: true,
+    })
     expect(taskUidsOf(viewOf(off))).not.toContain(4)
     expect(unchecked(panelItems('SQ-2', off))).toEqual([BLANK])
   })
@@ -412,13 +409,12 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Window`, () => {
 
 const reportTask = (uid: number, name: string, start: string, extra: Loose = {}): Loose => ({
   uid,
-  name,
+  ...named(name),
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
+  grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   ...extra,
 })
 
@@ -432,16 +428,13 @@ const REPORT_SCHEDULE = {
     reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
     reportTask(6, '', '2026-04-01'),
   ],
-  project: { minutesPerDay: null },
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-  ],
+  project: {},
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob')],
   assignments: [
     { ...firstOf('assignments'), uid: 3001, taskUid: 4, resourceUid: ANN },
     { ...firstOf('assignments'), uid: 3002, taskUid: 2, resourceUid: BOB },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
 
@@ -553,7 +546,7 @@ describe('SV-7 order -- Delay Diagnosis Report, the diagnosis table (T-346 prefa
     const moved = reportSorted('DT-3', 'IC-123', byName)
     expect(labels(reportItems('DT-4', moved))).toEqual(REPORT_NAMES)
     const cleared = reportAfter(byName, 'IC-153', null)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(reportItems('DT-4', cleared))).toEqual(REPORT_NAMES)
   })
 })
@@ -626,40 +619,21 @@ const PAIRS: readonly (readonly [number, number])[] = [
   [8, UNNAMED],
 ]
 const RESOURCE_SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE.scheduleData,
   tasks: RESOURCE_TASKS.map((uid) => ({
-    ...firstOf('tasks'),
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `Task ${String(uid)}`,
     start: D(`2026-04-0${String(uid)}`),
     finish: D(`2026-04-0${String(uid)}`),
     milestone: false,
     percentComplete: 0,
-    dependencies: [],
-    notes: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    siblingIndex: uid - 1,
+    grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-    { ...firstOf('resources'), uid: DEE, name: 'Dee' },
-    { ...firstOf('resources'), uid: UNNAMED, name: '' },
-  ],
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob'), resourceRow(DEE, 'Dee'), resourceRow(UNNAMED, '')],
   assignments: PAIRS.map(([taskUid, resourceUid], at) => ({ ...firstOf('assignments'), uid: 3000 + at, taskUid, resourceUid })),
-  taskGroups: [{ ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: RESOURCE_TASKS.map((uid) => ({ taskUid: uid, taskGroupId: G_ONE })),
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [groupRow(G_ONE, 0, 'Row')],
+} as unknown as ScheduleData
 
 const UNASSIGNED = wordOf('resourceList', 'unassigned')
 
@@ -744,7 +718,7 @@ describe('SV-7 order -- Resource List (FR-099: the Search Window behaviour, T-37
     const moved = listSorted('RQ-2', 'IC-124', byCount)
     expect(labels(listItems('RQ-4', moved))).toEqual(['1', '2', '3', '5'])
     const cleared = listAfter(byCount, 'IC-153', null)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(listItems('RQ-4', cleared))).toEqual(['1', '2', '3', '5'])
   })
 })

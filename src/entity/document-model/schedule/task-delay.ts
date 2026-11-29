@@ -10,7 +10,7 @@ import { workingDaysBetween, type WorkingCalendar } from './working-calendar'
 
 // Spec: T-021b, IMPS-540, IMPS-513
 /** @purity pure */
-export function delayStart(task: Task): { readonly row: string; readonly from: string | null } | null {
+export function delayStart(task: Task): { readonly row: string; readonly from: string | undefined } | null {
   switch (planActualState(task)) {
     case 'inProgress':
       return { row: 'DL-1', from: task.finish }

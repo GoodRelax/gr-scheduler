@@ -21,7 +21,7 @@ import {
 } from './cr-606-stage'
 
 // Spec: PR-35, PR-36
-const PLANNED_ONE_INPUT = '1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-11`）'
+const PLANNED_ONE_INPUT = '1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`）'
 const ACTUAL_ONE_INPUT =
   '1 つの入力で `actualStart` と `actualFinish` へ同じ日を書き、表 T-019 の `PA-5`（完了）に置く。'
 const ACTUAL_EMPTIED = '空にしたときは両方を空にして `PA-1`（未着手）に置く（どちらも 表 T-108 の `CM-13`）'
@@ -69,8 +69,8 @@ const MILESTONES = documentOf({
     }),
   ],
   visuals: [
-    visualOf(OPEN, { shapeKind: 'milestone', milestoneGlyph: 'diamond' }),
-    visualOf(DONE, { shapeKind: 'milestone', milestoneGlyph: 'diamond' }),
+    visualOf(OPEN, { milestoneShape: 'diamond' }),
+    visualOf(DONE, { milestoneShape: 'diamond' }),
   ],
 })
 
@@ -110,13 +110,14 @@ describe('T-016 oneInput -- the manuscript rows', () => {
 describe(`T-016 ${PLANNED_ROW} -- ${PLANNED_ONE_INPUT}`, () => {
   const DAY = '2026-04-24'
 
-  it('one CM-11 setTaskPlanDates with start = finish on the typed day', () => {
+  it('one CM-105 editTask with start = finish on the typed day', () => {
     const commands = committed(OPEN, PLANNED_ROW, DAY)
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanDates'])
+    expect(commands.map((one) => recordOf(one)['type'])).toEqual(['editTask'])
     const command = recordOf(commands[0] as DocumentCommand)
     expect(command['taskUid']).toBe(OPEN)
-    expect(command['start']).toBe(command['finish'])
-    expect(dayPart(command['start'])).toBe(DAY)
+    const set = command['set'] as Readonly<Record<string, unknown>>
+    expect(set['start']).toBe(set['finish'])
+    expect(dayPart(set['start'])).toBe(DAY)
   })
 
   it('the command is accepted and leaves the milestone on one day', () => {
@@ -124,7 +125,7 @@ describe(`T-016 ${PLANNED_ROW} -- ${PLANNED_ONE_INPUT}`, () => {
     const result = editDocument(MILESTONES, command, LIMITS, 'row')
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (!result.ok) return
-    const task = result.document.schedule.tasks.find((one) => one.uid === OPEN)
+    const task = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === OPEN)
     expect(dayPart(task?.start)).toBe(DAY)
     expect(task?.start).toBe(task?.finish)
   })
@@ -139,30 +140,30 @@ describe(`T-016 ${ACTUAL_ROW} -- ${ACTUAL_ONE_INPUT}`, () => {
 
   it('one CM-13 setTaskPlanActualState at PA-5 with actualStart and actualFinish on the typed day', () => {
     const commands = committed(OPEN, ACTUAL_ROW, DAY)
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanActualState'])
+    expect(commands.map((one) => recordOf(one)['type'])).toEqual(['setTaskProgressStatus'])
     const command = recordOf(commands[0] as DocumentCommand)
     expect(command['taskUid']).toBe(OPEN)
-    const place = command['place'] as Readonly<Record<string, unknown>>
-    expect(place['state']).toBe('finished')
+    const place = command
+    expect(place['progressStatus']).toBe('finished')
     expect(dayPart(place['actualStart'])).toBe(DAY)
     expect(dayPart(place['actualFinish'])).toBe(DAY)
   })
 
   it('a milestone already done moves to the new day, still PA-5', () => {
     const commands = committed(DONE, ACTUAL_ROW, DAY)
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanActualState'])
-    const place = recordOf(commands[0] as DocumentCommand)['place'] as Readonly<Record<string, unknown>>
-    expect(place['state']).toBe('finished')
+    expect(commands.map((one) => recordOf(one)['type'])).toEqual(['setTaskProgressStatus'])
+    const place = recordOf(commands[0] as DocumentCommand)
+    expect(place['progressStatus']).toBe('finished')
     expect(dayPart(place['actualStart'])).toBe(DAY)
     expect(dayPart(place['actualFinish'])).toBe(DAY)
   })
 
   it(`${ACTUAL_EMPTIED} -- emptied on a done milestone: CM-13 at PA-1`, () => {
     const commands = committed(DONE, ACTUAL_ROW, '')
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanActualState'])
+    expect(commands.map((one) => recordOf(one)['type'])).toEqual(['setTaskProgressStatus'])
     const command = recordOf(commands[0] as DocumentCommand)
     expect(command['taskUid']).toBe(DONE)
-    expect((command['place'] as Readonly<Record<string, unknown>>)['state']).toBe('notStarted')
+    expect(command['progressStatus']).toBe('notStarted')
   })
 
   // Spec: IMPS-387
@@ -171,7 +172,7 @@ describe(`T-016 ${ACTUAL_ROW} -- ${ACTUAL_ONE_INPUT}`, () => {
     const result = editDocument(MILESTONES, command, LIMITS, 'row')
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (!result.ok) return
-    const task = result.document.schedule.tasks.find((one) => one.uid === OPEN)
+    const task = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === OPEN)
     expect(dayPart(task?.actualStart)).toBe(DAY)
     expect(dayPart(task?.actualFinish)).toBe(DAY)
   })

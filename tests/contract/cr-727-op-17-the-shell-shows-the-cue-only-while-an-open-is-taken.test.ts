@@ -137,23 +137,22 @@ describe(`FR-087 OP-17 -- ${OP_17_REFUSED}`, () => {
     const api = installAgentApi({
       ...built.loop.agentApiSeams(),
       writerName: 'cr-727-tester',
-      schemaVersion: TEMPLATE.schemaVersion as string,
+      schemaVersion: TEMPLATE.schemaVersionUtc as string,
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),
       commands: [
         {
-          kind: 'createTaskGroup',
+          type: 'createTaskGroup',
           id: 'a7270000-0000-4000-8000-000000000001',
-          parentId: HERE_TASK_GROUP,
+          parentTaskGroupId: HERE_TASK_GROUP,
           name: 'From the tester',
-          derivedFromTaskUid: null,
-          order: 99,
+          siblingIndex: 99,
         },
       ] as never,
     })
     await settle()
-    expect(outcome.ok, 'premise: the edit landed').toBe(true)
+    expect(outcome.isAccepted, 'premise: the edit landed').toBe(true)
     expect(built.loop.hasUnsavedEdits(), 'premise: the edit is unsaved').toBe(true)
     await built.press(surfaceOfEntrance('IC-98'), 'IC-98')
     expect(built.last().confirmation?.question, 'premise: a question stands').toBe('QN-5')

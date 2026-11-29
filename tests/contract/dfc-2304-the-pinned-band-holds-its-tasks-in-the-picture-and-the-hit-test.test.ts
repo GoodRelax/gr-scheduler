@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_DEFAULTS, dayWidthPxOf } from '../../src/entity/document-model/document-settings/document-settings'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import {
@@ -62,13 +62,10 @@ const UIDS = [1, 2, 3, 4] as const
 
 const group = (id: string, order: number): unknown => ({
   id,
-  parentId: null,
   name: id,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto',
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
+  showMode: 'automatic',
 })
 
 // Why: S-78 / S-176 are the vertical scroll; three places of it -- nothing under the band, g1 wholly under it,
@@ -86,7 +83,7 @@ const SCROLLS: readonly ScrollState[] = [
 const [AT_G1, AT_G2, HALF_G1] = SCROLLS as [ScrollState, ScrollState, ScrollState]
 
 interface Scene {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: Parameters<typeof layoutFromSchedule>[1]
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
@@ -98,16 +95,20 @@ const sceneAt = (scroll: ScrollState): Scene => {
   const schedule = {
     ...base,
     taskGroups: GROUPS.map((id, order) => group(id, order)),
-    taskGroupMembers: UIDS.map((uid) => ({ taskUid: uid, taskGroupId: GROUPS[uid - 1] })),
-  } as unknown as Schedule
+    tasks: (base.tasks ?? []).map((one) => ({ ...one, grs: { ...one.grs, taskGroupId: GROUPS[one.uid - 1] } })),
+  } as unknown as ScheduleData
   const settings = {
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 8 * dayWidthPxOf({}),
+    taskPlacementDirection: 'topToBottom',
     pinnedTaskGroupIds: [PINNED_GROUP],
-    scrollTaskGroupId: scroll.scrollTaskGroupId,
-    scrollTaskGroupFraction: scroll.scrollTaskGroupFraction,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: scroll.scrollTaskGroupId,
+      topEdgeTaskGroupOffsetPercent: scroll.scrollTaskGroupFraction * 100,
+    },
   } as unknown as Parameters<typeof layoutFromSchedule>[1]
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)

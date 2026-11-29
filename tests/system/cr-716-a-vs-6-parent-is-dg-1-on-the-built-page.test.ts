@@ -49,7 +49,7 @@ test('SCN-58 SCN-60 SCN-63 DX-8 / T-315 DG-1: on the shipped build every VS-6 pa
   await launch(page)
   await enableAgentApi(page)
   await openByDrop(page, ERP, readFixture(ERP))
-  const report = reportOf(await callApi<unknown>(page, 'return api.readDelayDiagnostics()'))
+  const report = reportOf(await callApi<unknown>(page, 'return api.readDelayDiagnosis()'))
   const parents = report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)
   expect(parents, 'precondition: VS-6 finds the ten parents').toHaveLength(NAMED_PARENTS.length + RANGE_PARENTS)
   for (const uid of NAMED_PARENTS) expect(parents, `uid ${uid}`).toContain(uid)

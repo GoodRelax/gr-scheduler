@@ -147,10 +147,10 @@ describe('CR-796 slice 3 -- grs-commands.schema.json reads English', () => {
   const branches: any[] = commandsSchema.oneOf.map((one: any) => commandsSchema.$defs[one.$ref.replace('#/$defs/', '')])
 
   function kindOf(branch: any): string {
-    return branch.properties.kind.const
+    return branch.properties.type.const
   }
 
-  it('there is one branch per command row, matched by kind', () => {
+  it('there is one branch per command row, matched by type', () => {
     expect(branches.map(kindOf).sort()).toEqual(commandRows.map((each) => each.name).sort())
   })
 
@@ -199,6 +199,6 @@ describe('CR-796 slice 3 -- the printed tables stay Japanese', () => {
   })
 
   it('tbl-document-commands.md still holds its Japanese words', () => {
-    expect(readText('docs/spec/_assets/tbl-document-commands.md')).toContain('文書名を変える')
+    expect(readText('docs/spec/_assets/tbl-document-commands.md')).toContain('文書の基本情報（文書名')
   })
 })

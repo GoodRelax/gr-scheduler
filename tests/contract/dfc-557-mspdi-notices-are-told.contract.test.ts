@@ -16,7 +16,7 @@ import {
 } from './cr-610-file-flow-stage'
 
 const NAMESPACE = 'http://schemas.microsoft.com/project/2007'
-const BENCH_PROJECT = here().schedule.project
+const BENCH_PROJECT = here().scheduleData.project ?? {}
 
 function mspdi(tasks: string, extra = ''): string {
   return [
@@ -58,10 +58,10 @@ function raised(view: ScreenView): readonly { reason: string; affectedCount: num
 
 
 function withFade(source: Document, fadeInDays: number): Document {
-  const draft = JSON.parse(jsonFromDocument(source)) as { schedule: { tasks: Record<string, unknown>[] } }
-  const first = draft.schedule.tasks[0]
+  const draft = JSON.parse(jsonFromDocument(source)) as { scheduleData: { tasks: { grs: Record<string, unknown> }[] } }
+  const first = draft.scheduleData.tasks[0]
   if (first === undefined) throw new Error('premise: no task')
-  first['fadeInDays'] = fadeInDays
+  first.grs['startSlopeCalendarDays'] = fadeInDays
   const read = documentFromJson(JSON.stringify(draft))
   if (!read.ok) throw new Error(`premise: ${JSON.stringify(read.faults)}`)
   return read.document
@@ -101,14 +101,14 @@ describe('T-233 RS-15 / FR-102 -- opening an MSPDI that cannot be read tells it'
     await openBy(built, 'broken.xml', '<Project><Tasks><Task></Project>', 'IC-71')
     expect(toldRs15(built.last()), 'T-233: RS-15 was not raised').toHaveLength(1)
     expect(spokenRs15(built.last()), 'FR-038: the notice does not say the words of RS-15').toBe(true)
-    expect(built.loop.document().schedule.tasks.map((one) => one.uid), 'the unreadable file changed the document').toEqual([1])
+    expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid), 'the unreadable file changed the document').toEqual([1])
   })
 
   it('a file whose root element is not <Project> raises RS-15', async () => {
     const built = await shellStage()
     await openBy(built, 'other.xml', '<?xml version="1.0"?><Other/>', 'IC-71')
     expect(toldRs15(built.last()), 'T-233: RS-15 was not raised').toHaveLength(1)
-    expect(built.loop.document().schedule.tasks.map((one) => one.uid)).toEqual([1])
+    expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid)).toEqual([1])
   })
 
   it('an unreadable file read to merge (IC-72) raises RS-15 too', async () => {
@@ -126,7 +126,7 @@ describe('T-233 RS-15 / FR-102 -- opening a readable MSPDI whose reading carried
     const told = toldRs15(built.last())
     expect(told, 'T-233: RS-15 was not raised for the task without a UID').toHaveLength(1)
     expect([null, 1], 'T-233: the count of one notice is 1 or none').toContain(told[0]?.affectedCount)
-    expect(built.loop.document().schedule.tasks.some((one) => one.uid === 51), 'premise: the readable task was taken').toBe(true)
+    expect((built.loop.document().scheduleData.tasks ?? []).some((one) => one.uid === 51), 'premise: the readable task was taken').toBe(true)
   })
 
   it('three <Task> without <UID> raise ONE RS-15 notice that carries the count 3', async () => {
@@ -142,7 +142,7 @@ describe('T-233 RS-15 / FR-102 -- opening a readable MSPDI whose reading carried
     const built = await shellStage()
     await openBy(built, 'clean.xml', mspdi(GOOD_TASK), 'IC-71')
     await closeImportReport(built)
-    expect(built.loop.document().schedule.tasks.some((one) => one.uid === 51), 'premise: the file was taken').toBe(true)
+    expect((built.loop.document().scheduleData.tasks ?? []).some((one) => one.uid === 51), 'premise: the file was taken').toBe(true)
     expect(toldRs15(built.last()), 'a clean open told RS-15').toEqual([])
   })
 })
@@ -153,19 +153,19 @@ describe('T-233 RS-15 / EX-6 -- exporting MSPDI tells fade-day frames that could
     expect(toldRs15(built.last()), 'EX-6: no free frame, yet RS-15 was not raised').toHaveLength(1)
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirOne')
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirTwo')
-    expect(text, 'EX-6: no free frame, yet the fade was written under its own name').not.toContain('fadeInDays')
+    expect(text, 'EX-6: no free frame, yet the fade was written under its own name').not.toContain('startSlopeCalendarDays')
   })
 
   it('the preferred frame held by the import source: the fade moves to the free frame and RS-15 is raised', async () => {
     const { built, text } = await exportMspdi(withFade(importedWith(FRAME_ONE), 2))
     expect(toldRs15(built.last()), 'EX-6: a moved frame was not told').toHaveLength(1)
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirOne')
-    expect(text, 'EX-6: the fade did not move to the free frame').toContain('fadeInDays')
+    expect(text, 'EX-6: the fade did not move to the free frame').toContain('startSlopeCalendarDays')
   })
 
   it('no frame is taken: the fade is written where it is preferred and RS-15 is not raised', async () => {
     const { built, text } = await exportMspdi(withFade(importedWith(''), 2))
-    expect(text, 'premise: the fade was written').toContain('fadeInDays')
+    expect(text, 'premise: the fade was written').toContain('startSlopeCalendarDays')
     expect(toldRs15(built.last()), 'EX-6: a clean export told RS-15').toEqual([])
   })
 

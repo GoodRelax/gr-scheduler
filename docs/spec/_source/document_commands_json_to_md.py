@@ -23,6 +23,11 @@ AT- row of table T-058 (erd.json) or the S- row of tables T-202 / T-203
 and bounds stay that row's. `key` names the row a value identifies its target
 by. Only a value that is no column writes `type`.
 
+⭐ AN EDIT COMMAND (CR-851) carries `edit`: the edited object (an entity of
+erd.json, documentSettings or an S- row) and the JSON Pointers into it that
+`set` may write and `clear` may remove; each pointer is printed with the AT- /
+S- row (or the table T-372 field) it names. No value is null (JDG-3309).
+
 ⛔ REFUSED BEFORE A BYTE IS WRITTEN:
 
     a row id, a retired number or a command name written twice
@@ -31,6 +36,8 @@ by. Only a value that is no column writes `type`.
     a `key` / `column` naming an AT- row erd.json does not hold or an S- row
       settings.json (tables T-202 / T-203) does not hold
     a `type` that is neither a built-in word, a shape nor an externalTypes name
+    an edit pointer that names no property, a clear of a required property or
+      of a property set does not name
     an enum with neither `values` nor `valuesOf`, or a map without its two types
     a shape or an externalTypes entry no value uses
     an empty line, a line holding a line-break tag, or a line whose
@@ -71,6 +78,8 @@ STAR = u'⭐'
 
 BUILT_IN = ('string', 'integer', 'number', 'boolean', 'enum', 'map')
 SETTINGS_TABLES = ('T-202', 'T-203')
+SHAPE_TABLE = 'T-372'            # the shapes of a table window's view (settings.json)
+SETTINGS_OBJECT = 'documentSettings'
 ROW_ID = re.compile(r'^CM-(\d+)$')
 
 
@@ -83,28 +92,96 @@ def load_json(path):
 
 
 class Columns(object):
-    """The rows a value may point at: AT- of erd.json, S- of tables T-202 / T-203."""
+    """The rows a value may point at: AT- of erd.json, S- of tables T-202 / T-203.
+
+    CR-851: an erd.json column may nest `columns` (an object such as `grs`);
+    a nested column is named by its dotted path (`Task.grs.taskGroupId`). An
+    S- row's key may be dotted too (`scrollPosition.type`).
+    """
 
     def __init__(self):
         self.at = {}
+        self.required = {}
+        self.entities = {}
         for entity in load_json(ERD)['entities']:
-            for column in entity.get('columns', []):
-                self.at['AT-%d' % column['seat']] = (entity['name'], column['name'],
-                                                     column.get('json', {}))
+            self.entities[entity['name']] = entity
+            self.add_columns(entity['name'], entity.get('columns', []), '')
         self.s = {}
+        self.s_schema = {}
+        self.shape_fields = {}
         for block in load_json(SETTINGS)['blocks']:
             if block.get('id') in SETTINGS_TABLES:
                 for row in block.get('rows', []):
                     self.s[row['id']] = row['key'].strip('`')
+                    self.s_schema[row['id']] = row.get('schema', {})
+                    self.required[row['id']] = bool(row.get('required'))
+            if block.get('id') == SHAPE_TABLE:
+                for field in block.get('fields', []):
+                    key = (field['shape'].strip('`'), field['name'].strip('`'))
+                    self.shape_fields[key] = bool(field.get('required'))
+
+    def add_columns(self, entity, columns, prefix):
+        for column in columns:
+            path = prefix + column['name']
+            row_id = 'AT-%d' % column['seat']
+            self.at[row_id] = (entity, path, column.get('schema', {}))
+            self.required[row_id] = bool(column.get('required'))
+            self.add_columns(entity, column.get('columns', []), path + '.')
 
     def holds(self, row_id):
         return row_id in self.at or row_id in self.s
 
     def name(self, row_id):
-        """`Task.fadeInDays` for an AT- row, `stackDirection` for an S- row."""
+        """`Task.grs.startSlopeCalendarDays` for an AT- row, `scrollPosition.type` for an S- row."""
         if row_id in self.at:
             return u'%s.%s' % self.at[row_id][:2]
         return self.s[row_id]
+
+    def is_object(self, name):
+        """Whether `name` names an object an edit command may edit."""
+        return name in self.entities or name == SETTINGS_OBJECT or name in self.s
+
+    def place(self, obj, pointer):
+        """(printed name, row id or None, required) of the property `pointer` names in `obj`, or None.
+
+        An entity's own (nested) column, or one reached through a column whose
+        schema is a $ref to another entity (CommentBox.style -> CommentBoxStyle);
+        a dotted S- row of documentSettings; a field of a table T-372 shape that
+        an S- row holds ($ref inside allOf).
+        """
+        path = pointer.strip('/').replace('/', '.')
+        if obj == SETTINGS_OBJECT:
+            found = [one for one, key in self.s.items() if key == path]
+            return (path, found[0], self.required[found[0]]) if found else None
+        if obj in self.s:
+            shape = referenced(self.s_schema[obj])
+            if shape and (shape, path) in self.shape_fields:
+                return (u'%s.%s' % (shape, path), None, self.shape_fields[(shape, path)])
+            return None
+        return self.entity_place(obj, path, 0)
+
+    def entity_place(self, entity, path, depth):
+        for row_id, (owner, name, schema) in self.at.items():
+            if owner == entity and name == path:
+                return (u'%s.%s' % (entity, path), row_id, self.required[row_id])
+        if depth > 3 or '.' not in path:
+            return None
+        head, rest = path.split('.', 1)
+        for row_id, (owner, name, schema) in self.at.items():
+            target = referenced(schema)
+            if owner == entity and name == head and target in self.entities:
+                return self.entity_place(target, rest, depth + 1)
+        return None
+
+
+def referenced(schema):
+    """The $defs name a column schema is a $ref to (directly or as the first allOf part), or None."""
+    node = schema
+    if isinstance(node, dict) and node.get('allOf'):
+        node = node['allOf'][0]
+    ref = node.get('$ref', '') if isinstance(node, dict) else ''
+    match = re.match(r'^#/\$defs/([A-Za-z0-9]+)$', ref)
+    return match.group(1) if match else None
 
 
 def pointers(value):
@@ -169,8 +246,6 @@ class Printer(object):
 
     def narrowing(self, value):
         notes = []
-        if value.get('null') is False:
-            notes.append(self.words['notNull'])
         if value.get('optional'):
             notes.append(self.words['optional'])
         return (OPEN + u'、'.join(notes) + CLOSE) if notes else u''
@@ -178,20 +253,18 @@ class Printer(object):
     def head(self, value):
         """What a value is, without its meaning."""
         listed = self.words['list'] if value.get('list') else u''
-        or_null = (u' ' + self.words['orNull']) if value.get('null') is True else u''
         if 'key' in value:
             ids = pointers(value)
-            return u'%s%s%s%s、%s%s%s' % (
+            return u'%s%s%s%s、%s%s' % (
                 self.words['key'], listed, OPEN,
                 SOLIDUS.join(u'`%s`' % self.columns.name(one) for one in ids),
-                SOLIDUS.join(u'`%s`' % one for one in ids), CLOSE, or_null)
+                SOLIDUS.join(u'`%s`' % one for one in ids), CLOSE)
         if 'type' not in value:
-            return u'%s%s%s%s' % (self.reference(pointers(value)), listed, or_null,
-                                  self.words['writes'])
+            return u'%s%s%s' % (self.reference(pointers(value)), listed, self.words['writes'])
         written = u''
         if 'column' in value:
             written = u' で %s%s' % (self.reference(pointers(value)), self.words['writes'])
-        return u'%s%s%s%s' % (self.type_words(value), listed, or_null, written)
+        return u'%s%s%s' % (self.type_words(value), listed, written)
 
     def value_lines(self, value, depth=0):
         indent = INDENT * depth
@@ -225,10 +298,30 @@ class Printer(object):
                 lines += self.value_lines(one, depth + 1)
         return lines
 
+    def edit_lines(self, row):
+        """The properties an edit command may set and clear (CR-851), one line each."""
+        spec = row.get('edit')
+        if spec is None:
+            return []
+        objects = list(spec['objects'].values()) if 'objects' in spec else [spec['object']]
+        lines = []
+        for word, pointers_ in (('set', spec['set']), ('clear', spec['clear'])):
+            if not pointers_:
+                continue
+            shown = []
+            for pointer in pointers_:
+                places = [self.columns.place(obj, pointer) for obj in objects]
+                names = sorted(set(u'`%s`' % one[1] if one[1] else u'表 %s の `%s`' % (SHAPE_TABLE, one[0])
+                                   for one in places if one))
+                shown.append(u'`%s`%s%s%s' % (pointer, OPEN, SOLIDUS.join(names), CLOSE))
+            lines.append(u'`%s`（%s）: %s' % (word, self.words[word], DOT.join(shown)))
+        return lines
+
     def values_cell(self, row):
         lines = []
         for value in row['values']:
             lines += self.value_lines(value)
+        lines += self.edit_lines(row)
         if row['union'] == UNIMPLEMENTED:
             lines.append(self.words['unimplemented'])
         return BR.join(lines) or NONE
@@ -315,6 +408,39 @@ def value_problems(doc, columns):
     return found
 
 
+def edit_problems(doc, columns):
+    """An edit command's object, its set and clear pointers, and its `by` value (CR-851)."""
+    found = []
+    for row in doc['rows']:
+        spec = row.get('edit')
+        if spec is None:
+            continue
+        if 'objects' in spec:
+            chooser = [one for one in row['values'] if one.get('name') == spec['by']]
+            if not chooser or sorted(chooser[0].get('values', [])) != sorted(spec['objects']):
+                found.append('%s: by names %s, which is no enum value whose values are the keys of objects'
+                             % (row['id'], spec['by']))
+            objects = list(spec['objects'].values())
+        else:
+            objects = [spec['object']]
+        for obj in objects:
+            if not columns.is_object(obj):
+                found.append('%s: the edited object %s is neither an entity of erd.json, %s nor an S- row'
+                             % (row['id'], obj, SETTINGS_OBJECT))
+        if found:
+            continue
+        for pointer in spec['set'] + spec['clear']:
+            places = [one for one in (columns.place(obj, pointer) for obj in objects) if one]
+            if not places:
+                found.append('%s: %s names no property of %s' % (row['id'], pointer, ' / '.join(objects)))
+            elif pointer in spec['clear'] and any(one[2] for one in places):
+                found.append('%s: clear names %s, which is a required property' % (row['id'], pointer))
+        for pointer in spec['clear']:
+            if not any(pointer == one or pointer.startswith(one + '/') for one in spec['set']):
+                found.append('%s: clear names %s, which set does not name' % (row['id'], pointer))
+    return found
+
+
 def every_line(doc, printer):
     for paragraph in prose(doc['before']) + prose(doc['after']):
         for line in paragraph:
@@ -343,7 +469,7 @@ def problems(doc, columns):
     found = schema_problems(doc)
     if found:
         return found
-    found = number_problems(doc) + value_problems(doc, columns)
+    found = number_problems(doc) + value_problems(doc, columns) + edit_problems(doc, columns)
     if found:
         return found
     return line_problems(doc, Printer(doc, columns))

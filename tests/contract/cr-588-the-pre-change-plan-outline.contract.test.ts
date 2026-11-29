@@ -7,16 +7,19 @@ import { describe, expect, it } from 'vitest'
 
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
+  SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, taskPlacement } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { DISPLAY_SCALE_STEPS, DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale'
+import { DISPLAY_SCALE_STEPS, DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+
+const drawnRatioAt = (ratio: number): number => ratio
 import {
   SCREEN,
   bandOf,
@@ -102,7 +105,10 @@ const S_444 = dashPairOf('T-206', 'S-444', '既定')
 const S_175 = dashPairOf('T-206', 'S-175', '既定')
 const S_104 = dashPairOf('T-208', 'S-104', '値')
 
-const THEME_HUE = Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? ''))
+const THEME_HUE_NAME = bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/'/g, '')
+const THEME_HUE = Number(
+  bare(specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === THEME_HUE_NAME)?.by['色相'] ?? ''),
+)
 const normalColor = (text: string): string => text.replace(/\s+/g, '').toLowerCase()
 // Spec: T-236
 const t236 = (id: string, preference: 'light' | 'dark'): string => {
@@ -160,55 +166,83 @@ interface Stage {
 
 const baselineOf = (wish: BaselineWish): unknown => ({
   uid: wish.uid,
-  name: null,
-  start: wish.start,
-  finish: wish.finish,
+  ...(wish.start === null ? {} : { start: wish.start }),
+  ...(wish.finish === null ? {} : { finish: wish.finish }),
   milestone: wish.milestone ?? false,
 })
 
 const rowsOf = (base: Record<string, unknown>, rows: Rows): Record<string, unknown> => {
   if (rows === 'one') return base
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
-  const g2 = { ...g1, id: 'g2', label: 'g2', order: 1 }
+  const g2 = { ...g1, id: 'g2', name: 'g2', siblingIndex: 1 }
   const groups =
     rows === 'hiddenSecond'
-      ? [g1, { ...g2, treeState: 'hidden' }]
+      ? [g1, { ...g2, showMode: 'hidden' }]
       : rows === 'collapsedParent'
-        ? [{ ...g1, treeState: 'collapsed' }, { ...g2, parentId: 'g1', order: 0 }]
+        ? [g1, { ...g2, parentTaskGroupId: 'g1', siblingIndex: 0, showMode: 'hiddenUntilZoomIn' }]
         : [g1, g2]
-  const members = (base['taskGroupMembers'] as { taskUid: number }[]).map((one) => ({
-    taskUid: one.taskUid,
-    taskGroupId: one.taskUid === 1 ? 'g1' : 'g2',
+  const tasks = ((base['tasks'] ?? []) as Task[]).map((one) => ({
+    ...one,
+    grs: { ...one.grs, taskGroupId: one.uid === 1 ? 'g1' : 'g2' },
   }))
-  return { ...base, taskGroups: groups, taskGroupMembers: members }
+  return { ...base, taskGroups: groups, tasks }
+}
+
+const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [dotted, value] of Object.entries(flat)) {
+    const path = dotted.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      if (typeof at[step] !== 'object' || at[step] === null) at[step] = {}
+      at = at[step] as Record<string, unknown>
+    }
+    at[path[path.length - 1] as string] = value
+  }
+  return out
 }
 
 const stageOf = (wish: StageWish): Stage => {
   const rows = wish.rows ?? 'one'
-  const base = scheduleOf({ tasks: wish.tasks, shapeKind: wish.shapeKind ?? 'rectangle' }) as unknown as Record<string, unknown>
-  const visuals = (base['taskVisuals'] ?? []) as readonly Record<string, unknown>[]
+  const taskShape = wish.shapeKind === undefined || wish.shapeKind === 'milestone' ? 'rectangle' : wish.shapeKind
+  const base = scheduleOf({ tasks: wish.tasks, taskShape: taskShape as never }) as unknown as Record<string, unknown>
+  const shaped = rowsOf(base, rows)
+  const styledTasks = ((shaped['tasks'] ?? []) as Task[]).map((one) => {
+    const style = one.grs.style
+    return {
+      ...one,
+      grs: {
+        ...one.grs,
+        style: {
+          ...style,
+          ...(wish.strokeWidthPx === undefined || style.stroke === undefined
+            ? {}
+            : { stroke: { ...style.stroke, widthPx: wish.strokeWidthPx } }),
+          ...(wish.milestoneGlyph === undefined || one.milestone !== true ? {} : { milestoneShape: wish.milestoneGlyph }),
+        },
+      },
+    }
+  })
   const schedule = {
-    ...rowsOf(base, rows),
-    ...(wish.strokeWidthPx === undefined && wish.milestoneGlyph === undefined
-      ? {}
-      : {
-          taskVisuals: visuals.map((one) => ({
-            ...one,
-            ...(wish.strokeWidthPx === undefined ? {} : { strokeWidthPx: wish.strokeWidthPx }),
-            ...(wish.milestoneGlyph === undefined ? {} : { milestoneGlyph: wish.milestoneGlyph }),
-          })),
-        }),
-    baselineTasks: wish.baselines.map(baselineOf),
-  } as unknown as Schedule
-  const settings = {
+    ...shaped,
+    tasks: styledTasks,
+    ...(wish.baselines.length === 0 ? {} : { baselineTasks: wish.baselines.map(baselineOf) }),
+  } as unknown as ScheduleData
+  const settings = nestedOf({
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 8 * SETTINGS_CONSTANTS.pxPerDayAt1x,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
     [BASELINE_VISIBLE]: true,
     ...(rows === 'secondPinned' ? { [PINNED_GROUP_IDS]: ['g2'] } : {}),
     ...(wish.settings ?? {}),
-  } as unknown as DocumentSettings
+  }) as unknown as DocumentSettings
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = emptySelection()
@@ -602,8 +636,8 @@ describe('BL-3 -- the line', () => {
   const SCALES = [DISPLAY_SCALE_STEPS[0] as number, DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1] as number]
 
   it(`BL-3 「${BL_3_VALUES}」, VG-5 「${VG_5_SCALED}」: the width is S-39 at the drawn ratio, as the plan outline's, at two display scales`, () => {
-    expect(displayRatioAt(SCALES[0] as number), 'premise: the two scales draw differently').not.toBeCloseTo(
-      displayRatioAt(SCALES[1] as number),
+    expect(drawnRatioAt(SCALES[0] as number), 'premise: the two scales draw differently').not.toBeCloseTo(
+      drawnRatioAt(SCALES[1] as number),
       6,
     )
     for (const scale of SCALES) {
@@ -613,7 +647,7 @@ describe('BL-3 -- the line', () => {
       const planWidth = Number(painted(planElementOf(svg, 1), 'stroke-width'))
       for (const one of shapes) {
         const width = Number(painted(one, 'stroke-width'))
-        expect(near(width, S_39 * displayRatioAt(scale)), `${VG_5_SCALED} at ${scale}: ${width}`).toBe(true)
+        expect(near(width, S_39 * drawnRatioAt(scale)), `${VG_5_SCALED} at ${scale}: ${width}`).toBe(true)
         expect(width, `${BL_3_VALUES} (the width of a plan outline that names none) at ${scale}`).toBe(planWidth)
       }
     }
@@ -625,12 +659,12 @@ describe('BL-3 -- the line', () => {
     for (const scale of SCALES) {
       const svg = stageOf({ tasks: [PLAIN], baselines: [SHIFTED], settings: { [DISPLAY_SCALE]: scale }, strokeWidthPx: named }).svg()
       const planWidth = Number(painted(planElementOf(svg, 1), 'stroke-width'))
-      expect(near(planWidth, named * displayRatioAt(scale)), `premise: ${VG_5_SCALED} -- the plan takes AT-104 at ${scale}`).toBe(true)
+      expect(near(planWidth, named * drawnRatioAt(scale)), `premise: ${VG_5_SCALED} -- the plan takes AT-104 at ${scale}`).toBe(true)
       const shapes = outlineShapesOf(svg)
       expect(shapes.length, 'premise: the outline is drawn').toBeGreaterThan(0)
       for (const one of shapes) {
         const width = Number(painted(one, 'stroke-width'))
-        expect(near(width, S_39 * displayRatioAt(scale)), `${BL_3_VALUES} at ${scale}: ${width}`).toBe(true)
+        expect(near(width, S_39 * drawnRatioAt(scale)), `${BL_3_VALUES} at ${scale}: ${width}`).toBe(true)
       }
     }
   })

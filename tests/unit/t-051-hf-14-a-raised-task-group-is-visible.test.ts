@@ -105,46 +105,38 @@ interface GroupSpec {
 
 function documentWith(groups: readonly GroupSpec[], zoomY: number): Document {
   const template = structuredClone(TEMPLATE) as any
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
+  const folded = new Set(groups.filter((one) => one.treeState === 'collapsed').map((one) => one.id))
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [],
-      resources: [],
-      assignments: [],
+    schemaVersionUtc: template.schemaVersionUtc,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: { ...structuredClone(template.documentSettings), verticalZoom: { ratio: zoomY } },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
       taskGroups: groups.map((one, index) => ({
         id: one.id,
-        parentId: one.parentId,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
         name: one.name,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
+        ...(one.parentId !== null && folded.has(one.parentId) ? { showMode: 'hiddenUntilZoomIn' } : {}),
       })),
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: { ...structuredClone(template.documentSettings), zoomY },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
 const taskGroupsOf = (
   document: Document,
 ): readonly { id: string; parentId: string | null; treeState: string }[] =>
-  (document.schedule as any).taskGroups
+  (document.scheduleData.taskGroups ?? []).map((one) => ({
+    id: one.id,
+    parentId: one.parentTaskGroupId ?? null,
+    treeState: one.showMode ?? 'automatic',
+  }))
 
 function groupIn(document: Document, id: string): { id: string; parentId: string | null; treeState: string } {
   const found = taskGroupsOf(document).find((one) => one.id === id)
@@ -298,9 +290,9 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⛔⛔ HF-14 keeps the raised task group visible by the tree state, never by rewriting the vertical zoom', () => {
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、立てたタスクグループを見えるようにすること。')
-    expect(says('T-051', 'HF-14')).toContain('`AT-153` のとおり `temporarilyExpanded` で立て')
-    expect(says('T-051', 'HF-14')).toContain('`auto` か `collapsed` なら `temporarilyExpanded` にすること')
-    expect(says('T-051', 'HF-14')).toContain('いまの倍率のまま、立てたタスクグループとその兄弟とその祖先を描く')
+    expect(says('T-051', 'HF-14')).toContain('`AT-153` の `shown` で立て')
+    expect(says('T-051', 'HF-14')).toContain('押した親から根までの道を `_assets/tbl-state-machines.md` の 表 T-328 の `childTaskGroupAddPressed` の行に従わせること')
+    expect(says('T-051', 'HF-14')).toContain('いまの倍率のまま、立てたタスクグループとその祖先を描く')
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、立てたタスクグループを見せるために、縦の倍率を書き換えないこと。')
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、立てたタスクグループを見せるのに、表示位置を送るだけで済ませないこと。')
     expect(says('T-051', 'HF-14')).toContain(
@@ -309,13 +301,13 @@ describe('the manuscript still says what these cases read', () => {
   })
 
   it('⛔⛔ HF-14 still opens only the one parent that was pressed', () => {
-    expect(says('T-051', 'HF-14')).toContain('`GRS` は、展開するタスクグループを押した親 1 つだけとすること。')
-    expect(says('T-051', 'HF-14')).toContain('`GRS` は、押した親の先祖を書き換えないこと。')
+    expect(says('T-051', 'HF-14')).toContain('`GRS` は、`shown` で立てるタスクグループを、立てたタスクグループ 1 つだけとすること。')
+    expect(says('T-051', 'HF-14')).toContain('`GRS` は、押した親と先祖を、表 T-328 の `childTaskGroupAddPressed` の行のほかで書き換えないこと —— 行が書くのは道の `hidden` と `hiddenUntilZoomIn` だけである。')
   })
 
   it('⭐ HF-14 scopes its open against HF-7, and HF-7 lets an added task group outrank the zoom', () => {
     expect(says('T-051', 'HF-14')).toContain(
-      '`HF-7` の折りたたみは人が自分でしたことなので、製品が動かすのは押した親の折りたたみを展開するこの 1 つの場合に限る',
+      '`HF-7` の折りたたみは人が自分でしたことなので、製品が動かすのは、立てたタスクグループへの道の隠しを戻すこの 1 つの場合に限る',
     )
     expect(says('T-051', 'HF-7')).toContain('`GRS` は、人が折りたたんだ状態を、表示量の増減（`FR-018`）より優先すること。')
     expect(says('T-051', 'HF-7')).toContain('人が足したタスクグループ（`HF-14`）も、表示量の増減より優先すること')
@@ -324,7 +316,7 @@ describe('the manuscript still says what these cases read', () => {
   it('⭐ FR-018 still gives the group-LOD formula this file computes its zoomY from', () => {
     expect(says('T-205', 'S-87')).toContain('threshold(d) = base × ratio^(d − 2)')
     const stored = TEMPLATE['documentSettings'] as Record<string, unknown>
-    const settings = { ...stored, zoomY: GROUP_LOD_BASE } as unknown as DocumentSettings
+    const settings = { ...stored, verticalZoom: { ratio: GROUP_LOD_BASE } } as unknown as DocumentSettings
     expect(groupDepthLimit(drawnSettingsOf(settings))).toBe(2)
   })
 
@@ -339,7 +331,7 @@ describe('the manuscript still says what these cases read', () => {
   // Spec: UN-14, UN-8, FR-055
   it('⛔ written down, not asserted: whether the add and the open share one undo step is unstated', () => {
     expect(says('T-027', 'UN-14')).toContain(
-      'タスクグループ（`TaskGroup`）の追加・削除・名前の変更、タスクグループの色と高さの変更、タスクグループの木の状態（`treeState`）と段 0 の折りたたみ',
+      'タスクグループ（`TaskGroup`）の追加・削除・名前の変更、タスクグループの色と高さの変更、タスクグループの表示の方法（`showMode`、`_assets/fig-erd-detail.md` の `AT-153`）の変更',
     )
     expect(says('T-027', 'UN-8')).toContain('ズーム・スクロール・パン')
     expect(REQUIREMENTS).toContain(
@@ -368,7 +360,7 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
 
     // Why: the control that makes this a test: without HF-14, a depth-3 child of
     // pressed would not clear this tier.
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings)), 'the fixture must start below depth 3').toBe(2)
+    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {})), 'the fixture must start below depth 3').toBe(2)
 
     const built = stage(before)
     expect(built.titleFor(pressed), 'the pressed task group itself must be drawn to be pressed').not.toBeUndefined()
@@ -381,14 +373,12 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
       pressed,
     )
 
-    expect(groupIn(after, raised).treeState, 'AT-153: a task group CM-26 creates').toBe('temporarilyExpanded')
-    expect(groupIn(after, pressed).treeState, 'T-328 childTaskGroupAddPressed: the pressed auto parent').toBe(
-      'temporarilyExpanded',
+    expect(groupIn(after, raised).treeState, 'AT-153: a task group CM-26 creates').toBe('shown')
+    expect(groupIn(after, pressed).treeState, 'childTaskGroupAddPressed: the pressed automatic parent').toBe('automatic')
+    expect(after.documentSettings?.verticalZoom?.ratio, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
+      before.documentSettings?.verticalZoom?.ratio,
     )
-    expect(after.documentSettings.zoomY, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
-      before.documentSettings.zoomY,
-    )
-    expect(groupIn(after, root).treeState, 'HF-14 (MUST NOT): the ancestor is not rewritten').toBe('auto')
+    expect(groupIn(after, root).treeState, 'HF-14 (MUST NOT): the ancestor is not rewritten').toBe('automatic')
     expect(
       built.titleFor(raised),
       'HF-14 (MUST): the raised task group is drawn by TD-6 / TD-7 at the current zoom',
@@ -403,7 +393,7 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
       [{ id: root, parentId: null, name: 'depth 1', treeState: 'auto' }],
       GROUP_LOD_BASE,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings))).toBe(2)
+    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {}))).toBe(2)
 
     const built = stage(before)
     built.press(ADD_CHILD_TASK_GROUP, root)
@@ -423,21 +413,25 @@ describe('表 T-051 HF-14 half 2 (折りたたみ, MUST / MUST NOT): only the on
     const root = uuidOf(4)
     const pressed = uuidOf(5)
     const elsewhere = uuidOf(6)
+    const pressedKid = uuidOf(20)
+    const elsewhereKid = uuidOf(21)
     const before = documentWith(
       [
         { id: root, parentId: null, name: 'root', treeState: 'auto' },
         { id: pressed, parentId: root, name: 'pressed, folded by a person', treeState: 'collapsed' },
         { id: elsewhere, parentId: root, name: 'elsewhere, also folded', treeState: 'collapsed' },
+        { id: pressedKid, parentId: pressed, name: 'under pressed', treeState: 'auto' },
+        { id: elsewhereKid, parentId: elsewhere, name: 'under elsewhere', treeState: 'auto' },
       ],
       // Why: the default zoomY puts no LOD obstacle in this half.
-      SETTINGS_DEFAULTS['zoomY'] as number,
+      SETTINGS_DEFAULTS['verticalZoom.ratio'] as number,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings)), 'depth 3 must clear the tier in this half').toBeGreaterThanOrEqual(
+    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {})), 'depth 3 must clear the tier in this half').toBeGreaterThanOrEqual(
       3,
     )
-    expect(groupIn(before, pressed).treeState, 'fixture sanity: the pressed task group starts folded').toBe('collapsed')
-    expect(groupIn(before, elsewhere).treeState, 'fixture sanity: the other task group starts folded too').toBe(
-      'collapsed',
+    expect(groupIn(before, pressedKid).treeState, 'fixture sanity: the pressed task group starts folded').toBe('hiddenUntilZoomIn')
+    expect(groupIn(before, elsewhereKid).treeState, 'fixture sanity: the other task group starts folded too').toBe(
+      'hiddenUntilZoomIn',
     )
 
     const built = stage(before)
@@ -449,14 +443,14 @@ describe('表 T-051 HF-14 half 2 (折りたたみ, MUST / MUST NOT): only the on
     const raised = raisedRowId(before, after)
     expect(groupIn(after, raised).parentId).toBe(pressed)
 
-    expect(groupIn(after, pressed).treeState, 'HF-14 / T-328 (MUST): the pressed parent opens for now').toBe(
-      'temporarilyExpanded',
-    )
+    expect(groupIn(after, raised).treeState, 'HF-14 (MUST): the created task group is shown').toBe('shown')
+    expect(groupIn(after, pressed).treeState, 'the pressed parent itself is not rewritten').toBe('automatic')
+    expect(groupIn(after, pressedKid).treeState, 'the sibling under the pressed parent keeps its fold').toBe('hiddenUntilZoomIn')
     expect(
-      groupIn(after, elsewhere).treeState,
+      groupIn(after, elsewhereKid).treeState,
       'HF-14 (MUST NOT): opening reaches no further than the pressed parent',
-    ).toBe('collapsed')
-    expect(groupIn(after, root).treeState, 'the untouched root stays exactly as it was').toBe('auto')
+    ).toBe('hiddenUntilZoomIn')
+    expect(groupIn(after, root).treeState, 'the untouched root stays exactly as it was').toBe('automatic')
 
     expect(built.titleFor(raised), 'HF-14 (MUST): the raised task group must be drawn once its parent opens').not.toBeUndefined()
     expect(taskGroupsOf(after).map((one) => one.id).sort()).toEqual(
@@ -469,15 +463,17 @@ describe('表 T-051 HF-14: both obstacles together still end with the task group
   it('⛔⛔ a child raised under a folded parent past the tier opens the parent for now and keeps zoomY', () => {
     const root = uuidOf(7)
     const pressed = uuidOf(8)
+    const pressedKid = uuidOf(22)
     const before = documentWith(
       [
         { id: root, parentId: null, name: 'root', treeState: 'auto' },
         { id: pressed, parentId: root, name: 'pressed, folded AND past the tier', treeState: 'collapsed' },
+        { id: pressedKid, parentId: pressed, name: 'under pressed', treeState: 'auto' },
       ],
       GROUP_LOD_BASE,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings))).toBe(2)
-    expect(groupIn(before, pressed).treeState).toBe('collapsed')
+    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {}))).toBe(2)
+    expect(groupIn(before, pressedKid).treeState).toBe('hiddenUntilZoomIn')
 
     const built = stage(before)
     expect(built.titleFor(pressed), 'the pressed task group is inside the tier, so it can be pressed').not.toBeUndefined()
@@ -488,10 +484,11 @@ describe('表 T-051 HF-14: both obstacles together still end with the task group
     const raised = raisedRowId(before, after)
     expect(groupIn(after, raised).parentId).toBe(pressed)
 
-    expect(groupIn(after, pressed).treeState, 'the folded parent opens for now').toBe('temporarilyExpanded')
-    expect(groupIn(after, raised).treeState, 'AT-153: a task group CM-26 creates').toBe('temporarilyExpanded')
-    expect(after.documentSettings.zoomY, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
-      before.documentSettings.zoomY,
+    expect(groupIn(after, pressed).treeState, 'the folded parent itself is not rewritten').toBe('automatic')
+    expect(groupIn(after, pressedKid).treeState, 'the fold under the parent stays').toBe('hiddenUntilZoomIn')
+    expect(groupIn(after, raised).treeState, 'AT-153: a task group CM-26 creates').toBe('shown')
+    expect(after.documentSettings?.verticalZoom?.ratio, 'HF-14 (MUST NOT): the vertical zoom is not rewritten').toBe(
+      before.documentSettings?.verticalZoom?.ratio,
     )
     expect(built.titleFor(raised), 'both obstacles resolved, the task group is drawn').not.toBeUndefined()
   })

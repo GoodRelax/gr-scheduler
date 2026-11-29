@@ -1,14 +1,15 @@
 // W3 spec-only stage on the shipped build: a document of N one-task task groups, opened through IC-1 / IC-71, read through the Agent API.
 
-import { expect, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { validateDocument } from '../fixtures/grs-document'
 
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; schemaVersion: string; schedule: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+) as { $schema: string; schemaVersionUtc: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
+// Why: `settings` holds beta documentSettings keys (dayWidthPx, scrollPosition, ...), merged over the template's.
 export interface TaskGroupsDocument {
   readonly rows: number
   readonly settings?: Readonly<Record<string, unknown>>
@@ -29,70 +30,55 @@ const finishOf = (index: number): string => `2026-03-${String(4 + (index % 4) * 
 export function taskGroupsDocument(asked: TaskGroupsDocument): string {
   const indexes = Array.from({ length: asked.rows }, (_one, index) => index)
   const milestones = new Set(asked.milestoneUids ?? [])
+  const parentOf = (uid: number): number | undefined => asked.parentTaskOf?.[uid]
+  // Why: beta siblingIndex is the rank among the tasks of the same parent (the alpha wbsOrder was index + 1).
+  const siblingIndexOf = (index: number): number =>
+    indexes.filter((other) => other < index && parentOf(other + 1) === parentOf(index + 1)).length
+  const theme = { type: 'theme' }
+  const { statusDate: _statusDate, ...project } = TEMPLATE.scheduleData['project'] as Record<string, unknown>
+  const { resources: _resources, assignments: _assignments, ...scheduleData } = TEMPLATE.scheduleData
   const built = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      ...TEMPLATE.schedule,
-      project: { ...TEMPLATE.schedule['project'], title: asked.title ?? 'Span plan', statusDate: null, uidHighWaterMark: 1000 },
-      tasks: indexes.map((index) => ({
-        uid: index + 1,
-        parentTaskUid: asked.parentTaskOf?.[index + 1] ?? null,
-        wbsOrder: index + 1,
-        name: taskNameOf(index),
-        start: startOf(index),
-        finish: milestones.has(index + 1) ? startOf(index) : finishOf(index),
-        milestone: milestones.has(index + 1),
-        deadline: null,
-        notes: null,
-        calendarUid: null,
-        actualStart: null,
-        actualFinish: null,
-        stop: null,
-        resume: null,
-        resumeValid: null,
-        percentComplete: 0,
-        fadeInDays: null,
-        fadeOutDays: null,
-        dependencies: [],
-        carry: {},
-        carryElements: [],
-      })),
-      resources: [],
-      assignments: [],
-      taskGroups: indexes.map((index) => ({
-        ...TEMPLATE.schedule['taskGroups'][0],
-        id: rowIdOf(index),
-        parentId: null,
-        name: taskGroupLabelOf(index),
-        order: index,
-        treeState: 'auto',
-        minHeightPx: null,
-      })),
-      taskGroupMembers: indexes.map((index) => ({ taskUid: index + 1, taskGroupId: rowIdOf(index) })),
-      taskVisuals: indexes.map((index) => ({
-        taskUid: index + 1,
-        shapeKind: null,
-        milestoneGlyph: null,
-        fillColor: null,
-        strokeColor: null,
-        strokeWidthPx: null,
-      })),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    documentStamp: TEMPLATE.documentStamp,
     documentSettings: {
       ...TEMPLATE.documentSettings,
-      scrollDate: '2026-02-20T00:00:00',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: rowIdOf(0),
-      scrollTaskGroupFraction: 0,
+      scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-20', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 },
       ...(asked.settings ?? {}),
     },
-    documentStamp: TEMPLATE.documentStamp,
-    changeLog: [],
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 1000,
+      project: { ...project, title: asked.title ?? 'Span plan' },
+      tasks: indexes.map((index) => {
+        const milestone = milestones.has(index + 1)
+        const parentTaskUid = parentOf(index + 1)
+        return {
+          uid: index + 1,
+          name: taskNameOf(index),
+          start: startOf(index),
+          finish: milestone ? startOf(index) : finishOf(index),
+          milestone,
+          percentComplete: 0,
+          ...(parentTaskUid === undefined ? {} : { parentTaskUid }),
+          siblingIndex: siblingIndexOf(index),
+          grs: {
+            style: {
+              ...(milestone ? { milestoneShape: 'diamond' } : { taskShape: 'rectangle' }),
+              fill: { color: theme, opacityPercent: 100 },
+              stroke: { color: theme, opacityPercent: 100, widthPx: 1 },
+            },
+            taskGroupId: rowIdOf(index),
+          },
+        }
+      }),
+      taskGroups: indexes.map((index) => ({
+        id: rowIdOf(index),
+        name: taskGroupLabelOf(index),
+        siblingIndex: index,
+        style: { color: theme },
+      })),
+    },
   }
   const checked = validateDocument(built)
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
@@ -119,4 +105,27 @@ export async function exportSvgOf(page: Page): Promise<any> {
     const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): unknown } }).grSchedulerAgentApi
     return await api.exportSvg()
   })
+}
+
+export type ColorOfArguments = readonly [specTableRowId: string, hue: number, dark: boolean, monochrome: boolean]
+
+// Why: svg-renderer.ts imports theme-hue-roster.json, which Node's ESM loader refuses without an import
+// attribute; the dev server (Vite) serves it to a page, so colorOf runs there, on the same src.
+/** @purity non-pure */
+export async function colorsOnDevServer(browser: Browser, asked: readonly ColorOfArguments[]): Promise<string[]> {
+  const origin = test.info().project.use.baseURL
+  if (origin === undefined) throw new Error('playwright.config.ts names no baseURL (the dev server)')
+  const page = await browser.newPage()
+  try {
+    await page.goto(`${origin}/src/adapter/svg-renderer/theme-hue-roster.json`)
+    return await page.evaluate(
+      async ({ address, list }: { address: string; list: readonly ColorOfArguments[] }) => {
+        const renderer = (await import(address)) as { colorOf(...one: ColorOfArguments): string }
+        return list.map((one) => renderer.colorOf(...one))
+      },
+      { address: '/src/adapter/svg-renderer/svg-renderer.ts', list: asked },
+    )
+  } finally {
+    await page.close()
+  }
 }

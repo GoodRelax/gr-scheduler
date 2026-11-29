@@ -1,20 +1,31 @@
 # -*- coding: utf-8 -*-
 """Check 76: the GRS JSON format version, its change ledger and its address.
 
-CR-699 (JDG-1677, JDG-1678, JDG-1693, DFC-2230). Four things, each one a
-sentence of FR-073 or Chapter 6.2 that prose alone would not keep:
+CR-699 (JDG-1677, JDG-1678, JDG-1693, DFC-2230), CR-851 (JDG-3262, JDG-3765,
+JDG-4138).
+Four things, each one a sentence of FR-073 or Chapter 6.2 that prose alone
+would not keep:
 
-  1. SCHEMA_VERSION in tools/generate_startup_template.py is an RFC 3339 UTC
-     instant, YYYY-MM-DDTHH:MM:SSZ (20 characters, no fraction, zone Z).
+  1. The format version is the newest `version` of the ledger (CR-851: one
+     place, which the seat landing CR-851 resets), an RFC 3339 UTC instant,
+     YYYY-MM-DDTHH:MM:SSZ (20 characters, no fraction, zone Z), and
+     tools/generate_startup_template.py takes its SCHEMA_VERSION from there
+     (one line `SCHEMA_VERSION = ledger_version()`, no literal).
   2. docs/spec/_source/grs-json-changes.json passes its contract
      (grs-json-changes.schema.json); its elements are in ascending version
      order and none is newer than SCHEMA_VERSION.
   3. S-541 of table T-206 (the version official use began with) gates the
-     ledger: while it is null the ledger is empty; once it is set, a
-     SCHEMA_VERSION newer than it needs at least one element of that version,
-     and every element is newer than it. A removed / renamed column is gone
-     from erd.json (or the presentation keys), an added column and a renamed
-     column's new name are there.
+     ledger. While it is null the ledger holds only the elements a ruling
+     writes before the declaration (RULED_BEFORE_DECLARATION): JDG-3262
+     overturns in part JDG-1677's "the ledger stays empty until official use
+     is declared" -- "GRS JSON の変更の台帳は CR-851 から書き始める" -- and
+     JDG-3765 fixes that part to ONE element: "CR-851 の分は 1 行: kind は
+     refused". So before the declaration the ledger is exactly that element.
+     Once S-541 is set, a SCHEMA_VERSION newer than it needs at least one
+     element of that version, and every element but the ruled ones is newer
+     than it. A removed / renamed column is gone from erd.json (or the
+     presentation keys), an added column and a renamed column's new name are
+     there.
   4. S-540 (the schema's address) resolves on the published site: it is the
      site root followed by a path under docs/ that IS the generated schema,
      the site root is S-350's address minus its last segment (the download
@@ -24,7 +35,8 @@ sentence of FR-073 or Chapter 6.2 that prose alone would not keep:
 
 --self-test feeds a broken version, a ledger row before declaration, a missing
 row after declaration and an address outside docs/, and is red unless each is
-reported, and a clean set reports none.
+reported, and a clean set (the ruled CR-851 row before and after the
+declaration among them) reports none.
 
 Run with PYTHONIOENCODING=utf-8. No baseline: 0.
 """
@@ -46,6 +58,16 @@ REL_PAGES = '.github/workflows/pages.yml'
 PAGES_COPY = 'cp -r docs/. _site/'
 VERSION_SHAPE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
 PRESENTATION = 'documentSettings'
+# The startup generator's one line that takes the version from the ledger.
+STARTUP_READS_LEDGER = 'SCHEMA_VERSION = ledger_version()'
+# The elements a ruling writes into the ledger before S-541 is set, in order,
+# each with the ruling that writes it. The version is not part of the match:
+# the seat landing CR-851 resets it to the landing instant.
+RULED_BEFORE_DECLARATION = (
+    # JDG-4138 names the column as the real key, schemaVersionUtc.
+    ('JDG-3765', {'kind': 'refused', 'entity': 'ScheduleDocument',
+                  'column': 'schemaVersionUtc'}),
+)
 
 
 def path(rel):
@@ -56,9 +78,28 @@ def load(rel):
     return json.load(io.open(path(rel), encoding='utf-8'))
 
 
-def schema_version(text):
-    found = re.findall(r"^SCHEMA_VERSION = '([^']*)'$", text, re.M)
-    return found[0] if len(found) == 1 else None
+def schema_version(ledger):
+    """The format version: the newest version of the ledger, or None."""
+    changes = ledger.get('changes') if isinstance(ledger, dict) else None
+    versions = [c.get('version') for c in changes or [] if isinstance(c, dict)]
+    return max(versions) if versions else None
+
+
+def startup_problems(text):
+    lines = [line for line in text.split('\n') if line.startswith('SCHEMA_VERSION =')]
+    if lines != [STARTUP_READS_LEDGER]:
+        return ['%s: SCHEMA_VERSION must be the one line %r (the ledger is the one '
+                'place of the version, CR-851), not %r'
+                % (REL_STARTUP, STARTUP_READS_LEDGER, lines)]
+    return []
+
+
+def is_ruled(change, turn):
+    """Whether element `turn` of the ledger is the one a ruling writes there."""
+    if turn >= len(RULED_BEFORE_DECLARATION) or not isinstance(change, dict):
+        return False
+    wanted = RULED_BEFORE_DECLARATION[turn][1]
+    return dict((k, v) for k, v in change.items() if k != 'version') == wanted
 
 
 def t206(settings):
@@ -84,7 +125,7 @@ def declared_of(row):
 def columns_now(erd, settings):
     have = set()
     for entity in erd['entities']:
-        for column in entity['columns']:
+        for column in entity.get('columns', []):   # CR-851: a type may hold none
             have.add((entity['name'], column['name']))
     for block in settings['blocks']:
         if block.get('id') in ('T-202', 'T-203'):
@@ -97,10 +138,11 @@ def columns_now(erd, settings):
 
 def version_problems(version):
     if version is None:
-        return ['%s: no single SCHEMA_VERSION line' % REL_STARTUP]
+        return ['%s: no element, so the format version has no source (JDG-3765)'
+                % REL_LEDGER]
     if not VERSION_SHAPE.match(version):
-        return ['%s: SCHEMA_VERSION %r is not YYYY-MM-DDTHH:MM:SSZ (FR-073)'
-                % (REL_STARTUP, version)]
+        return ['%s: the format version %r is not YYYY-MM-DDTHH:MM:SSZ (FR-073)'
+                % (REL_LEDGER, version)]
     return []
 
 
@@ -121,19 +163,29 @@ def ledger_problems(ledger, contract, version, declared, have):
         problems.append('%s: elements are not in ascending version order' % REL_LEDGER)
     if version and any(v > version for v in versions):
         problems.append('%s: an element is newer than SCHEMA_VERSION %s' % (REL_LEDGER, version))
+    ruled = [turn for turn, change in enumerate(changes) if is_ruled(change, turn)]
     if declared is None:
-        if changes:
-            problems.append('%s: %d element(s) while S-541 is null -- the ledger stays '
-                            'empty until official use is declared (FR-073)'
-                            % (REL_LEDGER, len(changes)))
-        return problems
+        if len(ruled) != len(changes) or len(changes) != len(RULED_BEFORE_DECLARATION):
+            problems.append('%s: while S-541 is null the ledger holds exactly the '
+                            'element(s) a ruling writes before the declaration (%s), '
+                            'and it holds %d element(s), %d of them ruled (JDG-3262, '
+                            'JDG-3765; FR-073)'
+                            % (REL_LEDGER, ', '.join(j for j, _ in RULED_BEFORE_DECLARATION),
+                               len(changes), len(ruled)))
+        return problems + column_problems(changes, have)
     if not VERSION_SHAPE.match(declared):
         problems.append('S-541 %r is not YYYY-MM-DDTHH:MM:SSZ (FR-073)' % declared)
-    if any(v <= declared for v in versions):
+    if any(c.get('version', '') <= declared for turn, c in enumerate(changes)
+           if isinstance(c, dict) and turn not in ruled):
         problems.append('%s: an element is not newer than S-541 %s' % (REL_LEDGER, declared))
     if version and version > declared and version not in versions:
         problems.append('%s: SCHEMA_VERSION %s is newer than S-541 %s but no element '
                         'carries it (FR-073)' % (REL_LEDGER, version, declared))
+    return problems + column_problems(changes, have)
+
+
+def column_problems(changes, have):
+    problems = []
     for change in changes:
         if not isinstance(change, dict):
             continue
@@ -175,9 +227,11 @@ def address_problems(address, download, schema_id, pages_text, exists):
 def measure():
     settings = load(REL_SETTINGS)
     rows = t206(settings)
-    version = schema_version(io.open(path(REL_STARTUP), encoding='utf-8').read())
+    ledger = load(REL_LEDGER)
+    version = schema_version(ledger)
     problems = version_problems(version)
-    problems += ledger_problems(load(REL_LEDGER), load(REL_CONTRACT), version,
+    problems += startup_problems(io.open(path(REL_STARTUP), encoding='utf-8').read())
+    problems += ledger_problems(ledger, load(REL_CONTRACT), version,
                                 declared_of(rows.get('S-541')),
                                 columns_now(load(REL_ERD), settings))
     problems += address_problems(address_of(rows.get('S-540')),
@@ -195,6 +249,7 @@ def self_test():
     exists = lambda rel: rel in ('docs/download/index.html',)
     pages = 'run: ' + PAGES_COPY
     clean_id = site + REL_SCHEMA[len('docs/'):]
+    cr851 = dict(RULED_BEFORE_DECLARATION[0][1], version='2026-11-25T00:00:00Z')
     cases = [
         ('a version without seconds', version_problems('2026-10-08T03:13Z'), True),
         ('a version as a date', version_problems('2026-10-08'), True),
@@ -204,6 +259,25 @@ def self_test():
                 {'version': '2026-10-08T03:13:21Z', 'kind': 'removed',
                  'entity': 'Task', 'column': 'gone'}]},
             contract, '2026-10-08T03:13:21Z', None, have), True),
+        ('the ruled CR-851 row before declaration', ledger_problems(
+            {'$schema': 'x', '$comment': ['x'], 'changes': [cr851]},
+            contract, cr851['version'], None, have), False),
+        ('a second row beside the ruled one before declaration', ledger_problems(
+            {'$schema': 'x', '$comment': ['x'], 'changes': [cr851, {
+                'version': '2026-12-01T00:00:00Z', 'kind': 'removed',
+                'entity': 'Task', 'column': 'gone'}]},
+            contract, '2026-12-01T00:00:00Z', None, have), True),
+        ('the ruled row and a later row after declaration', ledger_problems(
+            {'$schema': 'x', '$comment': ['x'], 'changes': [cr851, {
+                'version': '2026-12-01T00:00:00Z', 'kind': 'renamed',
+                'entity': 'Task', 'column': 'label', 'to': 'title'}]},
+            contract, '2026-12-01T00:00:00Z', '2026-11-26T00:00:00Z', have), False),
+        ('a startup generator with a literal version', startup_problems(
+            "SCHEMA_VERSION = '2026-10-08T03:13:21Z'\n"), True),
+        ('a startup generator that reads the ledger', startup_problems(
+            STARTUP_READS_LEDGER + '\n'), False),
+        ('an empty ledger has no version', version_problems(
+            schema_version({'changes': []})), True),
         ('no row for a version after declaration', ledger_problems(
             {'$schema': 'x', '$comment': ['x'], 'changes': []},
             contract, '2026-12-01T00:00:00Z', '2026-11-01T00:00:00Z', have), True),
@@ -222,9 +296,9 @@ def self_test():
                 {'version': '2026-12-01T00:00:00Z', 'kind': 'renamed',
                  'entity': 'Task', 'column': 'label', 'to': 'title'}]},
             contract, '2026-12-01T00:00:00Z', '2026-11-01T00:00:00Z', have), False),
-        ('a clean empty ledger', ledger_problems(
+        ('an empty ledger before declaration (JDG-3765 writes one row)', ledger_problems(
             {'$schema': 'x', '$comment': ['x'], 'changes': []},
-            contract, '2026-10-08T03:13:21Z', None, have), False),
+            contract, '2026-10-08T03:13:21Z', None, have), True),
         ('an address outside docs/ (DFC-2230)', address_problems(
             'https://github.com/owner/app/docs/spec/_source/grs-document.schema.json',
             site + 'download', clean_id, pages, exists), True),

@@ -6,7 +6,7 @@
 import { escapeTarget, type EscapeTarget } from '../../entity/document-model/screen-state/screen-state'
 import {
   taskByUid,
-  type Schedule,
+  type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import {
   selectionOfAll,
@@ -48,14 +48,14 @@ import { isContinuationMarkClick } from './item-grab'
 const BODY_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set(['GA-9', 'GA-14', 'GA-15'])
 
 /** @purity pure */
-function itemRefOf(schedule: Schedule, item: Item): ItemRef | null {
+function itemRefOf(schedule: ScheduleData, item: Item): ItemRef | null {
   switch (item.kind) {
     case 'task':
       return { kind: 'task', uid: item.taskUid }
     case 'dependency': {
       const successor = taskByUid(schedule, item.successorUid)
       if (successor === null) return null
-      const ordinal = successor.dependencies.findIndex(
+      const ordinal = (successor.predecessorLinks ?? []).findIndex(
         (one) => one.predecessorUid === item.predecessorUid,
       )
       return ordinal < 0 ? null : { kind: 'dependency', successorUid: item.successorUid, ordinal }
@@ -75,16 +75,16 @@ function itemRefOf(schedule: Schedule, item: Item): ItemRef | null {
 // Why: the progress marker of a Task nothing else draws still answers its own act (JDG-187); it picks nothing.
 /** @purity pure */
 function pickableRefOf(context: InputContext, item: Item): ItemRef | null {
-  if (item.kind !== 'task') return itemRefOf(context.document.schedule, item)
+  if (item.kind !== 'task') return itemRefOf(context.document.scheduleData, item)
   const isDrawn = context.geometry.tasks.some((task) => task.taskUid === item.taskUid && isTaskDrawn(task))
-  return isDrawn ? itemRefOf(context.document.schedule, item) : null
+  return isDrawn ? itemRefOf(context.document.scheduleData, item) : null
 }
 
 // Spec: SL-5, T-023c, IMPS-227
 /** @purity pure */
 function everythingSelectable(context: InputContext): readonly ItemRef[] {
   const geometry = context.geometry
-  const schedule = context.document.schedule
+  const schedule = context.document.scheduleData
   const all: ItemRef[] = []
   for (const task of geometry.tasks) {
     if (isTaskDrawn(task)) all.push({ kind: 'task', uid: task.taskUid })
@@ -161,7 +161,7 @@ function selectionAfterDrag(press: PointerPress, release: PointerInput, context:
 // Spec: SL-3
 /** @purity pure */
 function caughtInMarquee(context: InputContext, rect: ScreenRect): readonly ItemRef[] {
-  return itemsInMarquee(context.geometry, rect).flatMap((item) => itemRefOf(context.document.schedule, item) ?? [])
+  return itemsInMarquee(context.geometry, rect).flatMap((item) => itemRefOf(context.document.scheduleData, item) ?? [])
 }
 
 // Spec: IN-4, T-283

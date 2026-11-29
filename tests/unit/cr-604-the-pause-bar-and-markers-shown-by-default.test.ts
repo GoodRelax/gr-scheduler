@@ -29,6 +29,8 @@ const S_328 = notStored('S-328')
 const S_341 = notStored('S-341')
 // Spec: S-63
 const MARKER_VISIBLE = cellOf('T-202', 'S-63', 'キー')
+const settingAt = (settings: object, path: string): unknown =>
+  path.split('.').reduce<unknown>((at, key) => (at as Record<string, unknown> | undefined)?.[key], settings)
 
 // Why: the renderer writes coordinates rounded to two decimals; one rounding is at most 0.005.
 const ROUND = 0.005
@@ -126,7 +128,7 @@ describe('CR-604 -- the clauses these cases rest on still stand', () => {
 
   it('the read values are numbers', () => {
     for (const one of [S_328, S_341]) expect(Number.isFinite(one) && one > 0).toBe(true)
-    expect(MARKER_VISIBLE).toBe('isProgressMarkerVisible')
+    expect(MARKER_VISIBLE).toBe('scheduleCanvasElements.isProgressStatusMarkVisible')
   })
 })
 
@@ -221,7 +223,7 @@ describe('S-63 -- progress markers are shown by default', () => {
 
   it(`with the settings defaults (no ${MARKER_VISIBLE} given) the Task's marker is drawn`, () => {
     const scene = inProgress({})
-    expect(scene.settings[MARKER_VISIBLE as keyof typeof scene.settings], 'S-63 default').toBe(true)
+    expect(settingAt(scene.settings, MARKER_VISIBLE), 'S-63 default').toBe(true)
     expect(scene.taskOf(1).marker, 'S-63: the marker is in the geometry').not.toBeNull()
     const shapes = markerShapesOf(scene.svg(), 1)
     expect(shapes.some((one) => one.tag === 'circle'), 'S-63: the marker circle is in the picture').toBe(true)

@@ -4,7 +4,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import type { DisplayLanguage } from '../../src/adapter/screen-renderer/screen-renderer'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { TableVisibility, VisibilityTable } from '../../src/use-case/advance-screen-session/screen-values'
 import { drawnTaskUidsOf } from '../../src/framework/single-html-shell/shown-tasks-hold'
 
@@ -18,8 +18,8 @@ type Loose = Record<string, unknown>
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 const D = (day: string): string => `${day}T00:00:00`
 
 export const ALPHA = 1
@@ -47,26 +47,25 @@ const PAIRS: readonly (readonly [number, number])[] = [
 ]
 const G_ONE = 'g-one'
 
-export function scheduleWith(pairs: readonly (readonly [number, number])[] = PAIRS): Schedule {
+export function scheduleWith(pairs: readonly (readonly [number, number])[] = PAIRS): ScheduleData {
   return {
-    ...TEMPLATE.schedule,
+    ...TEMPLATE.scheduleData,
     tasks: TASKS.map((spec) => ({
-      ...firstOf('tasks'),
       uid: spec.uid,
-      parentTaskUid: null,
-      wbsOrder: spec.uid,
+      siblingIndex: spec.uid - 1,
       name: spec.name,
       start: D(spec.day),
       finish: D(spec.day),
       milestone: false,
       percentComplete: 0,
-      dependencies: [],
-      notes: null,
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
-      resumeValid: null,
+      grs: {
+        style: {
+          taskShape: 'rectangle',
+          fill: { color: { type: 'theme' }, opacityPercent: 100 },
+          stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+        },
+        taskGroupId: G_ONE,
+      },
     })),
     resources: [
       { ...firstOf('resources'), uid: SATO, name: 'Sato Hanako' },
@@ -74,21 +73,15 @@ export function scheduleWith(pairs: readonly (readonly [number, number])[] = PAI
       { ...firstOf('resources'), uid: IDLE, name: 'Idle Ken' },
     ],
     assignments: pairs.map(([taskUid, resourceUid], at) => ({ ...firstOf('assignments'), uid: 3000 + at, taskUid, resourceUid })),
-    taskGroups: [{ ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' }],
-    taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: G_ONE })),
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  } as unknown as Schedule
+    taskGroups: [{ ...firstOf('taskGroups'), id: G_ONE, siblingIndex: 0, name: 'Row' }],
+  } as unknown as ScheduleData
 }
 
 export const SCHEDULE = scheduleWith()
 export const ALL_TASKS: readonly number[] = TASKS.map((one) => one.uid)
 
 // Spec: TV-2
-export const NONE_CHECKED: TableVisibility = { shownTaskUids: [], shownResourceUids: [], isUnassignedShown: false, isScheduleFilterApplied: false }
+export const NONE_CHECKED: TableVisibility = {}
 
 export const visibility = (part: Partial<TableVisibility>): TableVisibility => ({ ...NONE_CHECKED, ...part })
 
@@ -101,7 +94,7 @@ export interface Tables {
 }
 
 // Spec: TV-1, TV-2, TV-7, TV-13
-export function drawn(tables: Tables, schedule: Schedule = SCHEDULE): readonly number[] | null {
+export function drawn(tables: Tables, schedule: ScheduleData = SCHEDULE): readonly number[] | null {
   const made = drawnTaskUidsOf(
     schedule,
     tables.search ?? NONE_CHECKED,
@@ -129,7 +122,7 @@ export function wordOf(group: string, key: string, language: DisplayLanguage): s
 
 // Spec: TV-11
 export const SURFACE_OF: Readonly<Record<VisibilityTable, string>> = {
-  searchPanel: 'Search Window',
-  delayDiagnosticsReport: 'Delay Diagnosis Report',
-  resourceList: 'Resource List',
+  searchWindow: 'Search Window',
+  delayDiagnosisReportWindow: 'Delay Diagnosis Report',
+  resourceListWindow: 'Resource List',
 }

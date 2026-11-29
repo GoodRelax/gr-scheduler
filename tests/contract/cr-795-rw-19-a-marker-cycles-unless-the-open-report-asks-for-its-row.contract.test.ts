@@ -75,13 +75,13 @@ interface Report {
 }
 
 function contextOf(taskUid: number, report: Report | null | undefined, marks: readonly number[] = [A, B]): InputContext {
-  const settings = DOCUMENT.documentSettings
+  const settings = DOCUMENT.documentSettings ?? {}
   const regions = regionsFromScreen(ENV, settings)
-  const layout = layoutFromSchedule(DOCUMENT.schedule, settings, regions)
+  const layout = layoutFromSchedule(DOCUMENT.scheduleData, settings, regions)
   return {
     document: DOCUMENT,
     layout,
-    geometry: geometryFromLayout(DOCUMENT.schedule, settings, layout, regions, emptySelection(), null),
+    geometry: geometryFromLayout(DOCUMENT.scheduleData, settings, layout, regions, emptySelection(), null),
     regions,
     screen: emptyScreenSession.screen,
     selection: emptySelection(),
@@ -174,7 +174,8 @@ function shellDocument() {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  return { ...made, documentSettings: { ...made.documentSettings, scrollDate: '2027-03-29T00:00:00' } } as typeof made
+  const scrollPosition = { ...(made.documentSettings?.scrollPosition ?? {}), leftEdgeDay: '2027-03-29' }
+  return { ...made, documentSettings: { ...made.documentSettings, scrollPosition } } as typeof made
 }
 
 async function diagnosed(): Promise<WindowStage> {
@@ -193,7 +194,7 @@ async function pressMarker(stage: WindowStage, uid: number): Promise<void> {
   await stage.key(pointerOf('down', at.x, at.y) as never)
   await stage.key(pointerOf('up', at.x, at.y) as never)
 }
-const taskOf = (stage: WindowStage, uid: number): unknown => stage.loop.document().schedule.tasks.find((one) => one.uid === uid)
+const taskOf = (stage: WindowStage, uid: number): unknown => (stage.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
 type Seen = { shown: string; rows: readonly { target?: { kind: string; taskUid?: number }; isCurrent?: boolean }[] }
 const reportOf = (stage: WindowStage): Seen | null => (stage.last() as unknown as { delayDiagnosticsReport?: Seen | null }).delayDiagnosticsReport ?? null
 const currentUids = (stage: WindowStage): readonly number[] =>

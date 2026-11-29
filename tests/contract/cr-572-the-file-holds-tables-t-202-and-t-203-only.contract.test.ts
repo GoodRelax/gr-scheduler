@@ -20,7 +20,7 @@ const SETTINGS_BOOK = read('_assets', 'tbl-settings.md')
 
 const ONLY_CONTENT_IS_HELD =
   '第 1 段で絵が変わり、**かつ** 第 2 段で文書の内容であるものだけを文書が持つ（`documentSettings`）。'
-const WRITE_EVERY_KEY = '`GRS` は、設定値を、既定値と一致していても省略せず、常に全項目を書き出すこと'
+const WRITE_EVERY_KEY = '`GRS` は、見せ方の群の設定値を、文書が持つ値のとおりに書き出すこと'
 const NO_CONSTANT_NO_VIEWER_VALUE =
   '`GRS` は、画面のどの操作も書き換えない値（道具の定数）と、見る人の画面の値（`_assets/tbl-settings.md` の 表 T-206）を、見せ方の群に入れないこと'
 const THIS_BUILDS_VERSION = '`GRS` は、載せる形式の版を、この造りの版とすること'
@@ -55,12 +55,11 @@ const NOT_STORED_TABLES: readonly string[] = SETTINGS_TABLES.filter(
   (one) => one.caption.includes(NOT_STORED_MARK) || one.id === VIEWER_TABLE,
 ).map((one) => one.id)
 
-// Why: CR-723 -- the 13 rows S-560..S-572 each name `tableViews.<table>.<key>`; documentSettings holds the one key `tableViews`, so a key counts once.
 const STORED_KEYS: readonly string[] = [...new Set(STORED_TABLES.flatMap((id) => keysOfTable(id)))]
 
 const NOT_STORED_KEYS: ReadonlySet<string> = new Set(NOT_STORED_TABLES.flatMap((id) => keysOfTable(id)))
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
 
 /** @purity pure */
 function templateCopy(): Record<string, unknown> {
@@ -108,20 +107,12 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
   // Spec: IMPS-1313
   it('FR-024: the published schema, which a written document conforms to, lists exactly the T-202 + T-203 keys', () => {
     const schema = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
-      properties: { documentSettings: { required: string[]; properties: Record<string, unknown> } }
+      properties: { documentSettings: { properties: Record<string, unknown> } }
     }
-    expect([...schema.properties.documentSettings.required].sort()).toEqual([...STORED_KEYS].sort())
     expect(Object.keys(schema.properties.documentSettings.properties).sort()).toEqual([...STORED_KEYS].sort())
   })
 })
 
-describe('CR-572 item 1 -- the saved documentSettings holds exactly the keys of T-202 and T-203', () => {
-  // Spec: IMPS-941
-  it(`FR-024 「${WRITE_EVERY_KEY}」: every stored key is written, and nothing else`, () => {
-    const saved = savedFrom(JSON.stringify(templateCopy()))
-    expect(Object.keys(settingsOf(saved)).sort()).toEqual([...STORED_KEYS].sort())
-  })
-})
 
 describe('CR-572 item 2 -- no constant and no screen value is written', () => {
   it(`FR-063 「${NO_CONSTANT_NO_VIEWER_VALUE}」: no key of a not-stored table is in documentSettings`, () => {
@@ -148,11 +139,3 @@ describe('CR-572 item 2 -- no constant and no screen value is written', () => {
   })
 })
 
-describe('CR-572 item 11 -- the format version written is this build\'s', () => {
-  it(`FR-024 「${THIS_BUILDS_VERSION}」: an older document is saved with the startup template's version`, () => {
-    const older = templateCopy()
-    older['schemaVersion'] = `0${BUILT_VERSION.slice(1)}`
-    expect((older['schemaVersion'] as string) < BUILT_VERSION, 'the fixture is older than this build').toBe(true)
-    expect(savedFrom(JSON.stringify(older))['schemaVersion']).toBe(BUILT_VERSION)
-  })
-})

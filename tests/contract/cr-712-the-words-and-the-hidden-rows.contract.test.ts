@@ -76,7 +76,7 @@ const IMPORT_REFUSAL_WORDS: readonly (readonly [string, string, string, string, 
   ["IV-5", "タスクグループの入れ子が段の上限より深いので、このファイルは開けません", "元のファイルで入れ子を浅くしてから開いてください", "Task groups are nested deeper than the level limit, so this file cannot be opened.", "Make the nesting shallower in the original file, then open it."],
   ["IV-6", "どのタスクグループにも載っていない（または 2 つ以上に載っている）タスクがあるので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "A task sits on no task group (or on more than one), so this file cannot be opened.", "Open the file exactly as it was exported."],
   ["IV-7", "暦が 1 つも無いので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "The file has no calendar, so it cannot be opened.", "Open the file exactly as it was exported."],
-  ["IV-8", "名前の無いタスクグループがあるので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "A task group has no name, so this file cannot be opened.", "Open the file exactly as it was exported."],
+  // Why: retired by JDG-3315 (CR-851): the unnamed task group row left table T-220 and the dictionary, so it went.
   ["IV-9", "塗りと線の両方が透明なものがあるので、このファイルは開けません", "どちらかに色を付けてください", "Something has both its fill and its line transparent, so this file cannot be opened.", "Give one of them a color."],
   ["IV-10", "終了の日が、開始の日より前になっているタスクがあるので、このファイルは開けません", "元のファイルでそのタスクの日付を直してから開いてください", "A task finishes before it starts, so this file cannot be opened.", "Fix that task's dates in the original file, then open it."],
   ["IV-11", "フェードが付いているのに終了日の無いタスクがあるので、このファイルは開けません", "元のファイルで終了日を入れるかフェードを外してから開いてください", "A task has a fade but no finish date, so this file cannot be opened.", "In the original file, enter a finish date or remove the fade, then open it."],
@@ -129,7 +129,8 @@ describe(`E-09 -- ${T_233_REFUSAL_CARRIES_THE_ROW}`, () => {
   })
 
   it('every row of the import refusals the review worded has its words', () => {
-    expect(IMPORT_REFUSAL_WORDS).toHaveLength(21)
+    // Why: 20, not 21 -- the unnamed task group row was retired by JDG-3315 (CR-851).
+    expect(IMPORT_REFUSAL_WORDS).toHaveLength(20)
   })
 
   it.each(IMPORT_REFUSAL_WORDS)('%s says what CR-712 chose', (id, textJa, nextJa, textEn, nextEn) => {

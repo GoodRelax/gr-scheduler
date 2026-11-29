@@ -38,8 +38,8 @@ export const ROWS: readonly TaskGroupSeed[] = [
   { id: 'A2a', parentId: 'A2' },
   { id: 'B', parentId: null },
   { id: 'B1', parentId: 'B' },
-  { id: 'C', parentId: null, treeState: 'collapsed' },
-  { id: 'C1', parentId: 'C' },
+  { id: 'C', parentId: null },
+  { id: 'C1', parentId: 'C', showMode: 'hiddenUntilZoomIn' },
   { id: 'D', parentId: null },
   { id: 'E', parentId: null },
   { id: 'E1', parentId: 'E' },
@@ -98,7 +98,7 @@ export const boxOf = (id: string, scene: Scene = {}): Box => {
 // Why: the boundary under a drawn row is the gap between it and the next drawn row.
 export const under = (id: string, scene: Scene = {}): number => boxOf(id, scene).y + boxOf(id, scene).height
 
-export const indentPx = (document: Document = documentOf()): number => S_37 * displayRatioOf(document.documentSettings)
+export const indentPx = (document: Document = documentOf()): number => S_37 * displayRatioOf(document.documentSettings ?? {})
 
 const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false }
 
@@ -125,6 +125,7 @@ export function contextOf(scene: Scene = {}, press: PointerPress | null = null):
   return {
     document: documentOf(scene),
     drawnTaskGroupBoxes: boxesOf(scene),
+    layout: { taskGroups: boxesOf(scene).map((one) => ({ taskGroupId: one.taskGroupId })) },
     regions: { taskGroupArea: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,
   } as unknown as InputContext
@@ -161,18 +162,21 @@ export function releaseAt(heldId: string, steps: number, y: number, scene: Scene
 }
 
 export interface MoveWrite {
-  readonly kind: string
+  readonly type: string
   readonly taskGroupId: string
-  readonly parentId: string | null
-  readonly order: number
+  readonly parentTaskGroupId?: string
+  readonly siblingIndex: number
 }
 
-// Why: empty when the release wrote nothing.
-export function writesOf(result: TranslatedInput): readonly MoveWrite[] {
-  const action = result.action as { kind: string; writes?: readonly (readonly MoveWrite[])[] } | null
+// Why: every command of the release, in order; empty when the release wrote nothing.
+export function commandsOf(result: TranslatedInput): readonly { readonly type: string }[] {
+  const action = result.action as { kind: string; writes?: readonly (readonly { readonly type: string }[])[] } | null
   if (action === null || action.kind !== 'changeDocument') return []
   return (action.writes ?? []).flat()
 }
+
+export const writesOf = (result: TranslatedInput): readonly MoveWrite[] =>
+  commandsOf(result).filter((one): one is MoveWrite => one.type === 'moveTaskGroup')
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
 
@@ -182,21 +186,35 @@ export interface Placement {
   readonly siblings: readonly string[]
   readonly previous: string | null
   readonly next: string | null
-  readonly treeState: string
+  readonly showMode: string
   readonly after: Document
 }
 
-// Why: applies the release's one write with the document's own edit road, then reads where the held task group stands.
 export function placedBy(heldId: string, result: TranslatedInput, scene: Scene = {}): Placement {
   const writes = writesOf(result)
   if (writes.length !== 1) throw new Error(`premise: one write, got ${writes.length}`)
-  const edit = editDocument(documentOf(scene), writes[0] as never, LIMITS, 'row')
-  if (!edit.ok) throw new Error(`the edit road refused the write: ${JSON.stringify(edit.refusals)}`)
-  return placementIn(edit.document, heldId)
+  let document = documentOf(scene)
+  for (const command of commandsOf(result)) {
+    const edit = editDocument(document, command as never, LIMITS, 'row')
+    if (!edit.ok) throw new Error(`the edit road refused the write: ${JSON.stringify(edit.refusals)}`)
+    document = edit.document
+  }
+  return placementIn(document, heldId)
 }
 
 export function placementIn(document: Document, id: string): Placement {
-  const groups = (document.schedule.taskGroups as readonly { id: string; parentId: string | null; order: number; treeState: string }[])
+  const stored = (document.scheduleData.taskGroups ?? []) as readonly {
+    id: string
+    parentTaskGroupId?: string
+    siblingIndex?: number
+    showMode?: string
+  }[]
+  const groups = stored.map((g) => ({
+    id: g.id,
+    parentId: g.parentTaskGroupId ?? null,
+    order: g.siblingIndex ?? 0,
+    showMode: g.showMode ?? 'automatic',
+  }))
   const one = groups.find((g) => g.id === id)
   if (one === undefined) throw new Error(`premise: ${id} exists`)
   const siblings = groups
@@ -212,10 +230,10 @@ export function placementIn(document: Document, id: string): Placement {
     siblings,
     previous: siblings[at - 1] ?? null,
     next: siblings[at + 1] ?? null,
-    treeState: one.treeState,
+    showMode: one.showMode,
     after: document,
   }
 }
 
-export const treeOf = (document: Document): readonly { id: string; parentId: string | null; treeState: string }[] =>
-  document.schedule.taskGroups as unknown as readonly { id: string; parentId: string | null; treeState: string }[]
+export const treeOf = (document: Document): readonly { id: string; parentTaskGroupId?: string; showMode?: string }[] =>
+  (document.scheduleData.taskGroups ?? []) as unknown as readonly { id: string; parentTaskGroupId?: string; showMode?: string }[]

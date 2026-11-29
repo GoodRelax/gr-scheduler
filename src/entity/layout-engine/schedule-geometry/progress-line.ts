@@ -3,6 +3,7 @@
 // @component ScheduleGeometry, layer layoutEngine (table T-062)
 // @purity    pure
 
+import { isCanvasElementVisible } from '../../document-model/document-settings/document-settings'
 import {
   planActualState,
   progressPointDayOf,
@@ -29,7 +30,7 @@ function vertexXOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
 /** @purity pure */
 export function progressLineOf(inputs: GeometryInputs): Path {
   const { layout, settings, statusDate } = inputs
-  if (!settings.isProgressLineVisible || statusDate === null) return []
+  if (!isCanvasElementVisible(settings, 'isProgressLineVisible') || statusDate === null) return []
   const first = layout.taskGroups[0]
   const last = layout.taskGroups[layout.taskGroups.length - 1]
   if (first === undefined || last === undefined) return []

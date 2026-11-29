@@ -35,7 +35,8 @@ import {
 } from '../../src/framework/file-system-access-file-store/file-system-access-file-store'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { surfaceOf, wire, type FakeElement, type Stage as DomStage } from '../fixtures/fake-browser'
-import { pointerOf, taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { pointerOf, SCREEN } from '../unit/cr-541-stage'
 import { bare, specTable, unbroken, type SpecTable } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 
@@ -135,14 +136,33 @@ export function shellAppSource(html: string): AppShellSource {
 }
 
 export function oneTaskGroupDocument(title: string, rowId: string, uid: number): Document {
-  const draft = taskGroupDocument([{ id: rowId, parentId: null }])
-  draft.schedule.project.title = title
-  draft.schedule.tasks[0].uid = uid
-  draft.schedule.tasks[0].wbsOrder = uid
-  draft.schedule.tasks[0].name = `Task ${uid}`
-  draft.schedule.taskGroupMembers[0].taskUid = uid
-  draft.schedule.taskVisuals[0].taskUid = uid
-  draft.documentSettings.scrollTaskGroupId = null
+  const template = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
+  const { statusDate: _statusDate, ...project } = structuredClone(template['scheduleData'].project) as Record<string, unknown>
+  const draft = {
+    '$schema': template['$schema'],
+    schemaVersionUtc: template['schemaVersionUtc'],
+    documentStamp: structuredClone(template['documentStamp']),
+    documentSettings: structuredClone(template['documentSettings']),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template['scheduleData'].scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: { ...project, title },
+      calendars: structuredClone(template['scheduleData'].calendars),
+      tasks: [
+        {
+          uid,
+          name: `Task ${uid}`,
+          start: '2026-04-06T08:00:00',
+          finish: '2026-04-10T17:00:00',
+          milestone: false,
+          percentComplete: 0,
+          siblingIndex: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: rowId },
+        },
+      ],
+      taskGroups: [{ id: rowId, name: 'row 1', siblingIndex: 0, showMode: 'automatic' }],
+    },
+  }
   const read = documentFromJson(jsonFromDocument((draft) as never))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document

@@ -115,51 +115,42 @@ const FIGURES: readonly Figure[] = [
   { uid: 6, shape: 'SH-4', stroke: CHOSEN_STROKE },
 ]
 
+const THEME = { type: 'theme' } as const
+const styleOf = (one: Figure): Json => ({
+  taskShape: shapeKindOf(one.shape),
+  fill: { color: THEME, opacityPercent: 100 },
+  stroke: { color: one.stroke === null ? THEME : { type: 'palette', name: one.stroke }, opacityPercent: 100, widthPx: 1 },
+})
+
+// Why: the task fields a figure leaves unset; the template's first task holds dates of its record that would draw.
+const RECORD_FIELDS = ['parentTaskUid', 'deadline', 'actualStart', 'stop', 'actualFinish', 'resume', 'resumeValid', 'predecessorLinks']
+
 function sceneJson(): Json {
   const json = JSON.parse(TEMPLATE_TEXT) as Json
-  const schedule = json['schedule'] as Json
+  const schedule = json['scheduleData'] as Json
   const firstTask = (schedule['tasks'] as Json[])[0]
   const firstGroup = (schedule['taskGroups'] as Json[])[0]
   if (firstTask === undefined || firstGroup === undefined) throw new Error('premise: the template holds a task and a task group')
   const taskGroupIdOf = (uid: number): string => `70900000-0000-4000-8000-${String(uid).padStart(12, '0')}`
+  const figureBase = Object.fromEntries(Object.entries(structuredClone(firstTask)).filter(([key]) => !RECORD_FIELDS.includes(key)))
   schedule['tasks'] = FIGURES.map((one) => ({
-    ...structuredClone(firstTask),
+    ...figureBase,
     uid: one.uid,
-    parentTaskUid: null,
-    wbsOrder: one.uid,
+    siblingIndex: one.uid,
     name: `figure ${one.uid}`,
     milestone: false,
-    deadline: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    dependencies: [],
+    grs: { style: styleOf(one), taskGroupId: taskGroupIdOf(one.uid) },
   }))
   schedule['taskGroups'] = FIGURES.map((one, order) => ({
     ...structuredClone(firstGroup),
     id: taskGroupIdOf(one.uid),
-    parentId: null,
     name: `row ${order}`,
-    derivedFromTaskUid: null,
-    order,
-    color: null,
+    siblingIndex: order,
+    style: { color: THEME },
   }))
-  schedule['taskGroupMembers'] = FIGURES.map((one) => ({ taskUid: one.uid, taskGroupId: taskGroupIdOf(one.uid) }))
-  schedule['taskVisuals'] = FIGURES.map((one) => ({
-    taskUid: one.uid,
-    shapeKind: shapeKindOf(one.shape),
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: one.stroke,
-    strokeWidthPx: null,
-  }))
-  schedule['commentBoxes'] = []
-  schedule['highlightBoxes'] = []
-  schedule['taskOrigins'] = []
-  schedule['baselineTasks'] = []
+  delete schedule['resources']
+  delete schedule['assignments']
   return json
 }
 
