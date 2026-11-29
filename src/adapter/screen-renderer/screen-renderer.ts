@@ -504,7 +504,7 @@ export interface OpenChoiceLine {
 }
 
 export interface OpenChooser extends OpenSurface {
-  readonly surface: 'Open File Dialog'
+  readonly surface: 'Open As Dialog'
   readonly incomingFile: { readonly fileName: string | null; readonly byteLength: number; readonly documentTitle: string } | null
   readonly choices: readonly OpenChoiceLine[]
   readonly fileWord: string

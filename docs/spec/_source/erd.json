@@ -512,8 +512,8 @@
      "An MSPDI object keeps the values that only GRS uses under the key grs of that object.",
      "GRS counts working days using a single calendar: the calendar that project.calendarUid names.",
      "Passthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.",
-     "Actual dates are the authoritative source of task progress. GRS decides from the actual dates of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from those dates when GRS opens a GRS JSON file.",
-     "Delay Diagnostics: GRS never stores Delay Diagnostics results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.",
+     "Actual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from those date-times when GRS opens a GRS JSON file.",
+     "Delay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.",
      "The shape of GRS JSON:",
      "$schema           Address of this schema",
      "schemaVersionUtc  Version of the shape",
@@ -1200,7 +1200,7 @@
       "ja": "タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる"
      },
      "schemaNote": {
-      "en": "The task groups. A task group is one row of the chart, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a tree of their own, apart from the parent and child tasks of the WBS; this list holds them depth first."
+      "en": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a tree of their own, apart from the parent and child tasks of the WBS; this list holds them depth first."
      },
      "schema": {
       "type": "array",
@@ -1219,10 +1219,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "前回予定。前回予定は、前のタスクの日付を保存した写しである。前回予定のタスクは形を持たない。各前回予定輪郭は、同じ uid を持つ今のタスクの形を使う"
+      "ja": "前回予定。前回予定は、前のタスクの日付を保存したコピーである。前回予定のタスクは形を持たない。各前回予定輪郭は、同じ uid を持つ今のタスクの形を使う"
      },
      "schemaNote": {
-      "en": "The baseline, a saved copy of earlier task dates. Baseline tasks hold no shape: each Baseline Outline takes the shape of the current task with the same uid."
+      "en": "The baseline, a saved copy of earlier task date-times. Baseline tasks hold no shape: each Baseline Outline takes the shape of the current task with the same uid."
      },
      "schema": {
       "type": "array",
@@ -1266,7 +1266,7 @@
       "ja": "コメントボックス。タスクグループレーンズの中のコメントボックス。各コメントボックスの引出し線は、タスク、ハイライトボックス、または何にも付かない点を指す"
      },
      "schemaNote": {
-      "en": "The Comment Boxes in the Task Group Lanes. The Leader Line of each Comment Box points at a task, a Highlight Box or a free point."
+      "en": "Every Comment Box in the Task Group Lanes. The Leader Line of each Comment Box points at a task, a Highlight Box or a free point."
      },
      "schema": {
       "type": "array",
@@ -1312,7 +1312,7 @@
       "ja": "一意な識別子（文字列）。プロジェクトの識別子。MSPDI の Project の UID と同じで、文字列で書く。MSPDI にもある物（タスク・担当・割当・暦）は整数の uid を持ち、GRS だけが定める物（タスクグループ・ハイライトボックス・コメントボックス）は UUID の id を持つ"
      },
      "schemaNote": {
-      "en": "The identifier of the project, the same as MSPDI Project UID, written as a string. Tasks, resources, assignments and calendars, which also exist in MSPDI, take an integer uid; the objects that only GRS defines (task groups, Highlight Boxes, Comment Boxes) take an id, which is a UUID."
+      "en": "The identifier of the project, the same as MSPDI Project UID, written as a string. Tasks, resources, assignments and calendars, which also exist in MSPDI, take an integer uid; the objects that only GRS defines (a task group, a Highlight Box, a Comment Box) take an id, which is a UUID."
      },
      "schema": {
       "type": "string",
@@ -1624,7 +1624,7 @@
       "ja": "基準日。GRS はこの日時に基準日線を描き、この日について遅延診断を行う。statusDate が無いとき、GRS は基準日線を描かず、遅延診断は動かない"
      },
      "schemaNote": {
-      "en": "GRS draws the Status Line at this date-time and runs Delay Diagnostics for this date. Without statusDate, GRS draws no Status Line and Delay Diagnostics does not run."
+      "en": "GRS draws the Status Line at this date-time and runs Delay Diagnosis for this date. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run."
      },
      "schema": {
       "$ref": "#/$defs/DateTime"
@@ -2194,7 +2194,7 @@
    "name": "Task",
    "description": {
     "ja": "タスク 1 つ。予定と実績を同じ行が持つ",
-    "en": "GRS decides the progress status by these checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date; resume present, suspended with a resume date; otherwise in progress."
+    "en": "GRS decides the progress status by these checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date-time; resume present, suspended with a resume date-time; otherwise in progress."
    },
    "export": true,
    "carry": true,
@@ -2366,7 +2366,7 @@
       "ja": "再開日が有効か。書いた false だけが、再開日のない中断を示す。GRS は再開日を書くたびに true も書く"
      },
      "schemaNote": {
-      "en": "Only a written false marks a suspension with no resume date. GRS writes true with each resume date."
+      "en": "Only a written false marks a suspension with no resume date-time. GRS writes true with each resume date-time."
      },
      "schema": {
       "type": "boolean"
@@ -2583,7 +2583,7 @@
        "origin": "Consume",
        "exchange": "Task/ExtendedAttribute",
        "meaning": {
-        "ja": "開始の傾き（開始の端を斜めに落とす暦日。確定していない日付）。開始の傾き（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない"
+        "ja": "開始のスロープ（開始の端を斜めに落とす暦日。確定していない日付）。開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない"
        },
        "schemaNote": {
         "en": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule."
@@ -2602,7 +2602,7 @@
        "origin": "Consume",
        "exchange": "Task/ExtendedAttribute",
        "meaning": {
-        "ja": "終了の傾き（終了の端を斜めに落とす暦日。確定していない日付）。終了の傾き（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない"
+        "ja": "終了のスロープ（終了の端を斜めに落とす暦日。確定していない日付）。終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない"
        },
        "schemaNote": {
         "en": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule."
@@ -2938,7 +2938,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "このタスクを最後に含んでいた取り込みが何回目か。このタスクを含むファイルを取り込んだ最後の時の scheduleData.mspdiImportCount の写し。値が今の回数より小さいとき、最新の取り込みはこのタスクを含まなかった"
+      "ja": "このタスクを最後に含んでいた取り込みが何回目か。このタスクを含むファイルを取り込んだ最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新の取り込みはこのタスクを含まなかった"
      },
      "schemaNote": {
       "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained this task. A value below the current count means that the latest import left this task out."
@@ -3632,7 +3632,7 @@
    "name": "CommentBox",
    "description": {
     "ja": "コメントボックス 1 つ。引出し線の付いた文の箱。線先は `leaderTarget` が持つ",
-    "en": "One Comment Box: a text box with a Leader Line, whose end (the Leader Anchor) stands at a free point, a task or a Highlight Box."
+    "en": "One Comment Box: a text box with a Leader Line, whose end (the Leader Target) stands at a free point, a task or a Highlight Box."
    },
    "export": false,
    "carry": false,
@@ -3722,7 +3722,7 @@
       "ja": "留めた点から本文の左下隅までのずれ（`FR-019`）"
      },
      "schemaNote": {
-      "en": "The offset from the Leader Anchor to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged."
+      "en": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged."
      },
      "schema": {
       "type": "object",
@@ -3953,7 +3953,7 @@
       "ja": "帯の中の高さ（上の縁から %）（freePoint）。type が \"freePoint\" のときだけ書く。線先がそのタスクグループレーンの上の縁からどれだけ下にあるか（レーンの高さに対する %）"
      },
      "schemaNote": {
-      "en": "Only when type is \"freePoint\". How far the Leader Anchor lies below the top edge of that Task Group Lane, in percent of the lane height."
+      "en": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of that Task Group Lane, in percent of the lane height."
      },
      "schema": {
       "type": "number",

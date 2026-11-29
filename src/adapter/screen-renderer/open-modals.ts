@@ -45,7 +45,7 @@ const RESTORE_ICON: IconId = 'IC-131'
 
 const EXPORT_CHOOSER = 'Save As Dialog'
 
-const OPEN_CHOOSER = 'Open File Dialog'
+const OPEN_CHOOSER = 'Open As Dialog'
 
 const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
 

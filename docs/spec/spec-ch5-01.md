@@ -115,7 +115,7 @@ graph RL
 | CP-4 | `documentModel` | `EditHistory` | 取り消しの履歴。<br>不変の値として持つ | 表 T-064 の `PI-4` | `FR-031` | FR-031 |
 | CP-5 | `layoutEngine` | `ScheduleLayout` | 時間軸、ラベル幅の概算、`Task Groups` の配置、表示量の増減、全体表示 | 表 T-064 の `PI-5` | `FR-017` / `FR-093` / `FR-003` / `FR-018` / `FR-055` | FR-003, FR-017, FR-018, FR-055, FR-093 |
 | CP-6 | `layoutEngine` | `ScheduleGeometry` | 描くものの頂点。<br>バー・依存線・イナズマ線・カーソル・注記・透かし | 表 T-064 の `PI-6` | `FR-094` / `FR-009` / `FR-014` | FR-009, FR-014, FR-094 |
-| CP-7 | `layoutEngine` | `ItemHitArea` | ポインターが指すアイテムの判定 | 表 T-064 の `PI-7` | 表 T-023c の `SL-1` | FR-081, FR-104, FR-105 |
+| CP-7 | `layoutEngine` | `ItemHitArea` | ポインターが指す選択対象の判定 | 表 T-064 の `PI-7` | 表 T-023c の `SL-1` | FR-081, FR-104, FR-105 |
 | CP-8 | `UseCase` | `ApplyDocumentChange` | **文書への書き込みの唯一の経路。<br>** 照合・全か無か・履歴・刻印・通知 | 表 T-064 の `PI-8` | 表 T-042 の `MS-1` / `FR-028` / `AG-2` / `AG-3` / `FR-031` / `FR-063` | FR-028, FR-031, FR-063, FR-064 |
 | CP-9 | `UseCase` | `EditDocument` | 集約ごとの編集。<br>検証して新しい文書を返すだけで、確定させない | 表 T-064 の `PI-9` | 表 T-027 / `FR-088` | FR-031, FR-088 |
 | CP-10 | `UseCase` | `ImportDocument` | 取り込みと合流 | 表 T-064 の `PI-10` | `FR-087` / `FR-022` | FR-022, FR-087 |
@@ -520,7 +520,7 @@ src/
 | UF-95 | `InputCommandTranslator` | `dual-cursor-input.ts` | `pure` | `Dual Cursor` の入口の押下とチャートの押下を、表 T-029a に従って日の置き場と追う側に変える | — |
 | UF-96 | `InputCommandTranslator` | `task-group-tree-entrances.ts` | `pure` | タスクグループの折りたたみ・展開・格納・足しの入口を、表 T-015・表 T-051・表 T-328 に従って書き込みに変える | — |
 | UF-97 | `InputCommandTranslator` | `task-group-grab.ts` | `pure` | 掴んだタスクグループを 表 T-051 の `HF-15` に従って運び、落ち先（隙間と段）を親と並びの書き込み（表 T-108 の `CM-73`）に変える | — |
-| UF-98 | `InputCommandTranslator` | `item-grab.ts` | `pure` | チャートの上で掴んだアイテムを離したとき、掴んだ所（表 T-266・表 T-023d）ごとに、置く値（表 T-245・表 T-246・表 T-270）を書き込みに変える | — |
+| UF-98 | `InputCommandTranslator` | `item-grab.ts` | `pure` | チャートの上で掴んだ選択対象を離したとき、掴んだ所（表 T-266・表 T-023d）ごとに、置く値（表 T-245・表 T-246・表 T-270）を書き込みに変える | — |
 | UF-99 | `InputCommandTranslator` | `armed-placement.ts` | `pure` | 構え（表 T-023b）を、ドラッグした範囲か、選んでいるタスクに当てて書き込みに変える | — |
 | UF-100 | `InputCommandTranslator` | `field-commit.ts` | `pure` | プロパティパネルで確定した値を、表 T-016 の入力の型に従って 表 T-108 の命令にする | — |
 | UF-101 | `InputCommandTranslator` | `selection-input.ts` | `pure` | 入力から次の選択を、表 T-023c に従って決める | — |

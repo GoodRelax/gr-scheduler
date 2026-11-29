@@ -242,7 +242,7 @@ const settingWordOr = (id: string, language: DisplayLanguage, fallback: string):
   return entry === undefined ? fallback : withoutMarks(entry['label'][language] as string)
 }
 // Why: retired by JDG-3294 (CR-851): the two ruler rows RN-5 listed left table T-104 with their words, so their former en words stand in.
-const RULER_WORDS = (_language: DisplayLanguage): readonly string[] => ['Ruler Height', 'Ruler Font Size']
+const RULER_WORDS = (_language: DisplayLanguage): readonly string[] => ['Time Ruler Height', 'Time Ruler Font Size']
 const readOnlyFieldsOf = (panel: PropertiesPanel): readonly PropertyField[] => panel.fields.filter((one) => one.readOnlyGroup !== undefined)
 
 describe(`JDG-3294 -- ${JDG_3294_RN_5}`, () => {
@@ -254,7 +254,7 @@ describe(`JDG-3294 -- ${JDG_3294_RN_5}`, () => {
   it.each(LANGUAGES)('%s: the ruler-and-stack group keeps the stack direction row and no ruler row', (language) => {
     const group = partWord(SECTION, RULER_GROUP, language)
     const rows = readOnlyFieldsOf(settingsPanel({ language })).filter((one) => one.readOnlyGroup?.name === group)
-    expect(rows.map((one) => one.name)).toEqual([settingWordOr('K-73', language, 'Stack Direction')])
+    expect(rows.map((one) => one.name)).toEqual([settingWordOr('K-73', language, 'Task Placement Direction')])
   })
 
   it.each(LANGUAGES)('%s: no read-only row shows a pixel count from an absent key (no NaN, no undefined)', (language) => {

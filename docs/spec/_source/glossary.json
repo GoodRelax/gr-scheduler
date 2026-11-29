@@ -3438,18 +3438,35 @@
   {
    "key": "delay",
    "label": {
-    "en": "Late",
+    "en": "Delayed",
     "ja": "遅れ"
    },
    "definition": {
-    "en": "Late: in a document that has a status date, an unfinished task meets one of these conditions: the task is In progress and its planned finish comes before the status date; the task is Not started and its planned start comes before the status date; or the task is suspended and its planned resume date comes before the status date.",
+    "en": "Delayed: in a document that has a status date, an unfinished task meets one of these conditions: the task is In progress and its planned finish comes before the status date; the task is Not started and its planned start comes before the status date; or the task is suspended and its planned resume date comes before the status date.",
     "ja": "遅れ: 基準日を持つ文書で、未完了のタスクが次のどれかに当たること —— 進行中で予定の終了が基準日より前、未着手で予定の開始が基準日より前、中断で再開の予定日が基準日より前。"
    },
+   "renames": [
+    {
+     "from": "Late",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
     "JDG-3483",
     "JDG-3500",
-    "JDG-3513"
+    "JDG-3513",
+    "JDG-3913",
+    "JDG-3916"
    ],
    "xSpecTableRowId": "DG-4",
    "xUses": [
@@ -4766,7 +4783,7 @@
     "ja": "taskGroupName"
    },
    "definition": {
-    "en": "Search Window, Comment Box table: the task group of the Leader Anchor.",
+    "en": "Search Window, Comment Box table: the task group of the Leader Target.",
     "ja": "検索ウィンドウのコメントボックスの表: 線先のタスクグループ。"
    },
    "xGroup": "sharedTypes",
@@ -4789,7 +4806,7 @@
     "ja": "leaderTargetDay"
    },
    "definition": {
-    "en": "Search Window, Comment Box table: the day of the Leader Anchor.",
+    "en": "Search Window, Comment Box table: the day of the Leader Target.",
     "ja": "検索ウィンドウのコメントボックスの表: 線先の日。"
    },
    "xGroup": "sharedTypes",
@@ -6906,7 +6923,7 @@
    },
    "definition": {
     "en": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
-    "ja": "開始の傾き（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
+    "ja": "開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
    },
    "renames": [
     {
@@ -6943,7 +6960,7 @@
    },
    "definition": {
     "en": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
-    "ja": "終了の傾き（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
+    "ja": "終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
    },
    "renames": [
     {
@@ -8360,7 +8377,7 @@
     "ja": "taskGroupTopOffsetPercent"
    },
    "definition": {
-    "en": "Only when type is \"freePoint\". How far the Leader Anchor lies below the top edge of that Task Group Lane, in percent of the lane height.",
+    "en": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of that Task Group Lane, in percent of the lane height.",
     "ja": "type が \"freePoint\" のときだけ書く。線先がそのタスクグループレーンの上の縁からどれだけ下にあるか（レーンの高さに対する %）。"
    },
    "renames": [
@@ -8396,7 +8413,7 @@
     "ja": "dateTime"
    },
    "definition": {
-    "en": "The point in time where the Leader Anchor stands on the Time Axis.",
+    "en": "The point in time where the Leader Target stands on the Time Axis.",
     "ja": "時間軸の上で線先が立つ時点。"
    },
    "xGroup": "annotations",
@@ -8550,7 +8567,7 @@
     "ja": "snapPoint"
    },
    "definition": {
-    "en": "Which of the eight points of the target the Leader Anchor snaps to: the four corners and the middles of the four sides.",
+    "en": "Which of the eight points of the target the Leader Target snaps to: the four corners and the middles of the four sides.",
     "ja": "線先が吸着する、対象の 8 つの点のどれか。4 つの角と、4 つの辺の中点。"
    },
    "renames": [
@@ -8770,7 +8787,7 @@
     "ja": "highlightBoxId"
    },
    "definition": {
-    "en": "The id of the Highlight Box that the Leader Anchor snaps to.",
+    "en": "The id of the Highlight Box that the Leader Target snaps to.",
     "ja": "線先が吸着するハイライトボックスの id。"
    },
    "xGroup": "annotations",
@@ -8967,7 +8984,7 @@
     "ja": "bodyOffsetPx"
    },
    "definition": {
-    "en": "Offset from the Leader Anchor to the lower-left corner of the Comment Box body, in CSS pixels at displayScaleRatio 1. GRS scales the offset with displayScaleRatio but not with zoom.",
+    "en": "Offset from the Leader Target to the lower-left corner of the Comment Box body, in CSS pixels at displayScaleRatio 1. GRS scales the offset with displayScaleRatio but not with zoom.",
     "ja": "線先から、コメントボックスの本文の箱の左下の角までのずれ。displayScaleRatio が 1 のときの CSS ピクセルで表す。displayScaleRatio で拡大縮小し、ズームでは変わらない。"
    },
    "xGroup": "annotations",
@@ -9206,7 +9223,7 @@
     "ja": "CommentBox"
    },
    "definition": {
-    "en": "One Comment Box. The Leader Anchor of the Comment Box stands at a free point (an instant, a task group and a height within the Task Group Lane of that task group) or at one of eight points of the task or Highlight Box that the Comment Box snapped to.",
+    "en": "One Comment Box. The Leader Target of the Comment Box stands at a free point (an instant, a task group and a height within the Task Group Lane of that task group) or at one of eight points of the task or Highlight Box that the Comment Box snapped to.",
     "ja": "1 つのコメントボックス。線先は、何にも結び付かない点（時点・タスクグループ・そのタスクグループレーンの中の高さ）か、吸着したタスクやハイライトボックスの 8 つの点のどれかに立つ。"
    },
    "xGroup": "annotations",
@@ -11082,12 +11099,12 @@
   {
    "key": "taskPlacementDirection",
    "label": {
-    "en": "Stack Direction",
-    "ja": "積む向き"
+    "en": "Task Placement Direction",
+    "ja": "タスク配置方向"
    },
    "definition": {
     "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups.",
-    "ja": "積む向き。積む向きは、1 本のタスクグループレーンの中で重なるタスクを、GRS が積み段に積む向きである。この値はタスクグループの順を決めない。"
+    "ja": "タスク配置方向。タスク配置方向は、1 本のタスクグループレーンの中で重なるタスクを、GRS が積み段に積む向きである。この値はタスクグループの順を決めない。"
    },
    "renames": [
     {
@@ -11101,12 +11118,40 @@
       "JDG-3731"
      ],
      "xAppliedToSpec": false
+    },
+    {
+     "from": "Stack Direction",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "積む向き",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3781",
-    "JDG-3807"
+    "JDG-3807",
+    "JDG-3913",
+    "JDG-3916"
    ],
    "xSpecTableRowId": "K-73",
    "xSince": "2026-11-01T00:00:00Z",
@@ -13747,25 +13792,13 @@
   {
    "key": "openFileDialog",
    "label": {
-    "en": "Open File Dialog",
-    "ja": "ファイルオープンダイアログ"
+    "en": "Open As Dialog",
+    "ja": "開き方の選択ダイアログ"
    },
    "definition": {
-    "en": "The Open File Dialog: chooses how to use the contents just read: replace, merge or overlay as the baseline.",
-    "ja": "ファイルオープンダイアログ: 読んだ内容の扱い方を選ぶ。置き換える、合流させる、前回予定として重ねる。"
+    "en": "The Open As Dialog: chooses how to use the contents just read: replace, merge or overlay as the baseline.",
+    "ja": "開き方の選択ダイアログ: 読んだ内容の扱い方を選ぶ。置き換える、合流させる、前回予定として重ねる。"
    },
-   "xGroup": "screenAreas",
-   "xParent": "dialog",
-   "checkedBasis": [
-    "JDG-3356",
-    "JDG-3363",
-    "JDG-3434"
-   ],
-   "xSpecTableRowId": "U-56",
-   "xUses": [
-    "screen",
-    "spec"
-   ],
    "renames": [
     {
      "from": "Open Chooser",
@@ -13778,7 +13811,47 @@
       "JDG-3356"
      ],
      "xLanguage": "en"
+    },
+    {
+     "from": "Open File Dialog",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 16; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 16。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3914",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "ファイルオープンダイアログ",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 16; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 16。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3914",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
     }
+   ],
+   "xGroup": "screenAreas",
+   "xParent": "dialog",
+   "checkedBasis": [
+    "JDG-3356",
+    "JDG-3363",
+    "JDG-3434",
+    "JDG-3914",
+    "JDG-3916"
+   ],
+   "xSpecTableRowId": "U-56",
+   "xUses": [
+    "screen",
+    "spec"
    ]
   },
   {
@@ -13895,13 +13968,14 @@
     "ja": "通知"
    },
    "definition": {
-    "en": "A Notification: a short notice at the edge of the screen that goes away after a while. It asks nothing.",
-    "ja": "通知: 画面の端に出て、しばらくして消える知らせ。何も問わない。"
+    "en": "A Notification: a short notice at the edge of the screen that asks for no answer. The rows of the Notice manners say what it tells.",
+    "ja": "通知: 答えを求めない、画面の端の短い知らせ。何を知らせるかは通知の作法の行が言う。"
    },
    "xGroup": "screenAreas",
    "xParent": "grsType",
    "checkedBasis": [
-    "JDG-3356"
+    "JDG-3356",
+    "JDG-3915"
    ],
    "xUses": [
     "screen",
@@ -14115,17 +14189,47 @@
   {
    "key": "fadeRamp",
    "label": {
-    "en": "Fade Ramp",
-    "ja": "フェード斜面"
+    "en": "Slope",
+    "ja": "スロープ"
    },
    "definition": {
-    "en": "The Fade Ramp: the slanted end of a Plan Bar that shows a date is not firm.",
-    "ja": "フェード斜面: 日付が固まっていないことを示す、予定バーの斜めの端。"
+    "en": "The Slope: the slanted end of a Plan Bar that shows a date is not firm.",
+    "ja": "スロープ: 日付が固まっていないことを示す、予定バーの斜めの端。"
    },
+   "renames": [
+    {
+     "from": "Fade Ramp",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "フェード斜面",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "drawnParts",
    "xParent": "planBar",
    "checkedBasis": [
-    "JDG-3373"
+    "JDG-3373",
+    "JDG-3913",
+    "JDG-3916"
    ],
    "xUses": [
     "screen",
@@ -14734,18 +14838,35 @@
   {
    "key": "leaderAnchorGraphic",
    "label": {
-    "en": "Leader Anchor",
+    "en": "Leader Target",
     "ja": "線先"
    },
    "definition": {
-    "en": "The Leader Anchor: the end of a Leader Line, where it points.",
+    "en": "The Leader Target: the end of a Leader Line, where it points.",
     "ja": "線先: 引出し線の端で、指している所。"
    },
+   "renames": [
+    {
+     "from": "Leader Anchor",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "drawnParts",
    "xParent": "commentBoxGraphic",
    "checkedBasis": [
     "JDG-3348",
-    "JDG-3373"
+    "JDG-3373",
+    "JDG-3913",
+    "JDG-3916"
    ],
    "xUses": [
     "screen",
@@ -14986,18 +15107,50 @@
   {
    "key": "fadeHandle",
    "label": {
-    "en": "Fade Handle",
-    "ja": "フェードハンドル"
+    "en": "Slope Handle",
+    "ja": "スロープハンドル"
    },
    "definition": {
-    "en": "The Fade Handle: the handle that sets the fade of a Plan Bar.",
-    "ja": "フェードハンドル: 予定バーのフェードを決めるハンドル。"
+    "en": "The Slope Handle: the handle that sets the fade of a Plan Bar.",
+    "ja": "スロープハンドル: 予定バーのフェードを決めるハンドル。"
    },
+   "renames": [
+    {
+     "from": "Fade Handle",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "フェードハンドル",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "pointerParts",
    "xParent": "handle",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-3913",
+    "JDG-3916"
    ]
   },
   {
@@ -15020,18 +15173,37 @@
   {
    "key": "leaderAnchorHandle",
    "label": {
-    "en": "Leader Anchor Handle",
+    "en": "Leader Target Handle",
     "ja": "線先ハンドル"
    },
    "definition": {
-    "en": "The Leader Anchor Handle: the handle of the Leader Anchor of a Comment Box.",
+    "en": "The Leader Target Handle: the handle of the Leader Target of a Comment Box.",
     "ja": "線先ハンドル: コメントボックスの線先のハンドル。"
    },
+   "renames": [
+    {
+     "from": "Leader Anchor Handle",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "pointerParts",
    "xParent": "handle",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-3913",
+    "JDG-3916"
    ]
   },
   {
@@ -15635,18 +15807,50 @@
   {
    "key": "item",
    "label": {
-    "en": "Item",
-    "ja": "アイテム"
+    "en": "Selectable Object",
+    "ja": "選択対象"
    },
    "definition": {
-    "en": "An Item: anything that hit testing and selection can take. It is not another name for a task; write \"task\" for one task.",
-    "ja": "アイテム: 当たり判定と選択の対象となるものの総称。タスクの別名ではない。タスク 1 つを指すときは「タスク」と書く。"
+    "en": "A Selectable Object: anything that hit testing and selection can take. It is not another name for a task; write \"task\" for one task.",
+    "ja": "選択対象: 当たり判定と選択の対象となるものの総称。タスクの別名ではない。タスク 1 つを指すときは「タスク」と書く。"
    },
+   "renames": [
+    {
+     "from": "Item",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "アイテム",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "otherUiParts",
    "xSpecTableRowId": "N-4a",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-3913",
+    "JDG-3916"
    ]
   },
   {
@@ -17666,18 +17870,50 @@
   {
    "key": "stackDirectionIcon",
    "label": {
-    "en": "Stack Direction",
-    "ja": "日程が重複するタスクを積む向き"
+    "en": "Task Placement Direction",
+    "ja": "タスク配置方向"
    },
    "definition": {
     "en": "Swap the direction the bars are stacked in, up or down",
-    "ja": "バーを積む向きを、上向きと下向きで入れ替える"
+    "ja": "タスク配置方向を、上向きと下向きで入れ替える"
    },
+   "renames": [
+    {
+     "from": "Stack Direction",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "日程が重複するタスクを積む向き",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "icons",
    "xSpecTableRowId": "IC-101",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-3913",
+    "JDG-3916"
    ]
   },
   {
@@ -17734,18 +17970,37 @@
   {
    "key": "singleVerticalIcon",
    "label": {
-    "en": "Single Vertical",
+    "en": "Single Vertical Line",
     "ja": "縦 1 本"
    },
    "definition": {
     "en": "Turn the single vertical Guide Cursor on or off",
     "ja": "ガイドカーソルを縦 1 本にする。もう一度押すと消す"
    },
+   "renames": [
+    {
+     "from": "Single Vertical",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "icons",
    "xSpecTableRowId": "IC-48",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-3913",
+    "JDG-3916"
    ]
   },
   {
@@ -18618,18 +18873,50 @@
   {
    "key": "adoptAllRecommendedIcon",
    "label": {
-    "en": "Adopt All Recommended",
-    "ja": "推奨案をすべて採用する"
+    "en": "Check All Recommended",
+    "ja": "推奨案をすべてチェック"
    },
    "definition": {
     "en": "Check every automatic row and every row with one choice",
     "ja": "修正方法が機械の行と、択が 1 つの選ぶの行に、まとめてチェックを入れる"
    },
+   "renames": [
+    {
+     "from": "Adopt All Recommended",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "推奨案をすべて採用する",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "icons",
    "xSpecTableRowId": "IC-166",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-3913",
+    "JDG-3916"
    ]
   },
   {
@@ -19748,11 +20035,11 @@
    "key": "taskFadeInOutDaysField",
    "label": {
     "en": "Start/Finish Slope (Days)",
-    "ja": "開始/終了の傾き（日）"
+    "ja": "開始/終了のスロープ（日）"
    },
    "definition": {
     "en": "The Properties Panel field that shows and edits the start slope and the finish slope (in days) of the selected task.",
-    "ja": "選んだタスクの開始と終了の傾き（日）を表示し編集する、プロパティパネルの欄。"
+    "ja": "選んだタスクの開始と終了のスロープ（日）を表示し編集する、プロパティパネルの欄。"
    },
    "renames": [
     {
@@ -19778,6 +20065,19 @@
       "JDG-3838"
      ],
      "xLanguage": "ja"
+    },
+    {
+     "from": "開始/終了の傾き（日）",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "propertiesPanelFields",
@@ -19785,7 +20085,9 @@
    "xOwner": "Task",
    "checkedBasis": [
     "JDG-1651",
-    "JDG-3838"
+    "JDG-3838",
+    "JDG-3913",
+    "JDG-3916"
    ],
    "xSpecTableRowId": "PR-14",
    "xUses": [
@@ -22097,18 +22399,50 @@
   {
    "key": "dismissNotification",
    "label": {
-    "en": "dismissNotification",
-    "ja": "dismissNotification"
+    "en": "notificationDismissed",
+    "ja": "notificationDismissed"
    },
    "definition": {
     "en": "A manner of notice: When a told notification is dismissed.",
     "ja": "通知の作法: 告げた通知を消すとき。"
    },
+   "renames": [
+    {
+     "from": "dismissNotification",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "dismissNotification",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "notices",
    "xSpecTableRowId": "NT-8",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-3913",
+    "JDG-3916"
    ]
   },
   {
@@ -24484,16 +24818,46 @@
   {
    "key": "rulerHeightPx",
    "label": {
-    "en": "Ruler Height",
-    "ja": "目盛の帯の高さ"
+    "en": "Time Ruler Height",
+    "ja": "タイムルーラーの高さ"
    },
    "definition": {
     "en": "The height of the Time Ruler band in pixels.",
-    "ja": "タイムルーラーの目盛の帯の高さ（ピクセル）。"
+    "ja": "タイムルーラーの高さ（ピクセル）。"
    },
+   "renames": [
+    {
+     "from": "Ruler Height",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "目盛の帯の高さ",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "timeRuler",
    "checkedBasis": [
-    "JDG-3519"
+    "JDG-3519",
+    "JDG-3913",
+    "JDG-3916"
    ],
    "xSpecTableRowId": "K-2",
    "xUses": [
@@ -24505,19 +24869,51 @@
   {
    "key": "rulerFontSizePx",
    "label": {
-    "en": "Ruler Font Size",
-    "ja": "目盛の文字"
+    "en": "Time Ruler Font Size",
+    "ja": "タイムルーラーの文字サイズ"
    },
    "definition": {
     "en": "The size of the text of the Time Ruler in pixels.",
-    "ja": "タイムルーラーの目盛の文字の大きさ（ピクセル）。"
+    "ja": "タイムルーラーの文字サイズ（ピクセル）。"
    },
+   "renames": [
+    {
+     "from": "Ruler Font Size",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "目盛の文字",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "timeRuler",
    "xSpecTableRowId": "K-3",
    "xUses": [
     "spec",
     "src",
     "screen"
+   ],
+   "checkedBasis": [
+    "JDG-3913",
+    "JDG-3916"
    ]
   },
   {
@@ -26090,8 +26486,8 @@
     "ja": "fadeHandleHalfPx"
    },
    "definition": {
-    "en": "Half the side of the Fade Handle in pixels.",
-    "ja": "フェードハンドルの一辺の半分（ピクセル）。"
+    "en": "Half the side of the Slope Handle in pixels.",
+    "ja": "スロープハンドルの一辺の半分（ピクセル）。"
    },
    "xGroup": "otherDrawing",
    "xSpecTableRowId": "K-94",
@@ -26107,8 +26503,8 @@
     "ja": "fadeHandleStrokePx"
    },
    "definition": {
-    "en": "The frame thickness of the Fade Handle in pixels.",
-    "ja": "フェードハンドルの枠線の太さ（ピクセル）。"
+    "en": "The frame thickness of the Slope Handle in pixels.",
+    "ja": "スロープハンドルの枠線の太さ（ピクセル）。"
    },
    "xGroup": "otherDrawing",
    "xSpecTableRowId": "K-95",
@@ -29294,7 +29690,7 @@
    },
    "definition": {
     "en": "A task has a slope (startSlopeCalendarDays or finishSlopeCalendarDays) but no finish.",
-    "ja": "タスクが傾き（startSlopeCalendarDays か finishSlopeCalendarDays）を持つのに、終了を持たない。"
+    "ja": "タスクがスロープ（startSlopeCalendarDays か finishSlopeCalendarDays）を持つのに、終了を持たない。"
    },
    "renames": [
     {
@@ -29332,7 +29728,7 @@
    },
    "definition": {
     "en": "The slopes (startSlopeCalendarDays plus finishSlopeCalendarDays) are longer than the task, counted in calendar days.",
-    "ja": "傾き（startSlopeCalendarDays と finishSlopeCalendarDays の和）が、暦日で数えてタスクより長い。"
+    "ja": "スロープ（startSlopeCalendarDays と finishSlopeCalendarDays の和）が、暦日で数えてタスクより長い。"
    },
    "renames": [
     {
@@ -31559,7 +31955,7 @@
    },
    "definition": {
     "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists them in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks them",
-    "ja": "当てる修正案の行のキー。readDelayDiagnosis が fixProposals に並べるとおりに書く。空の並びは、画面の「推奨案をすべて採用する」が選ぶのと同じ推奨の行を当てる。"
+    "ja": "当てる修正案の行のキー。readDelayDiagnosis が fixProposals に並べるとおりに書く。空の並びは、画面の「推奨案をすべてチェック」が選ぶのと同じ推奨の行を当てる。"
    },
    "renames": [
     {
@@ -35026,7 +35422,7 @@
    },
    "definition": {
     "en": "A reference to one selectable item: a task, a dependency, a Highlight Box or a Comment Box.",
-    "ja": "選べる 1 つのアイテムへの参照。タスク、依存、ハイライトボックス、コメントボックスのどれか。"
+    "ja": "選べる 1 つの選択対象への参照。タスク、依存、ハイライトボックス、コメントボックスのどれか。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
@@ -35859,7 +36255,7 @@
    },
    "definition": {
     "en": "A selection with one more item added.",
-    "ja": "アイテムを 1 つ足した選択。"
+    "ja": "選択対象を 1 つ足した選択。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
@@ -36252,7 +36648,7 @@
    },
    "definition": {
     "en": "What the pointer hits: the item, the grab area and, for a box, which part.",
-    "ja": "ポインターが当たるもの。アイテム、掴み領域、箱ならどの部分か。"
+    "ja": "ポインターが当たるもの。選択対象、掴み領域、箱ならどの部分か。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
@@ -36575,7 +36971,7 @@
    },
    "definition": {
     "en": "The item under the pointer, with its grab area.",
-    "ja": "ポインターの下のアイテムと、その掴み領域。"
+    "ja": "ポインターの下の選択対象と、その掴み領域。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",

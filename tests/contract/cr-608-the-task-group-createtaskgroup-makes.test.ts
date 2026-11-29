@@ -44,7 +44,7 @@ const COMMANDS = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-document-comma
 
 const AT_153_DEFAULT = "**既定は `'automatic'`**"
 const AT_153_MADE = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 省けば `automatic`'
-const AT_153_DU_2 = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 写しの根の値（省けば `automatic`）'
+const AT_153_DU_2 = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— コピーの根の値（省けば `automatic`）'
 const SCREEN_RESULT = 'JDG-3664 / JDG-3683 / JDG-3684: the argument "shown" gives the screen result'
 const DU_2_VALUE =
   '`shown` にすること。`GRS` は、写しの配下のタスクグループの `showMode` に、複製元の値をそのまま写すこと。'

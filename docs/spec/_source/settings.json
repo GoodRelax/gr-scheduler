@@ -342,7 +342,7 @@
      "min": "`fontMin`",
      "max": "(`rulerHeightPx` − `rulerLabelPad` × 3) ÷ 3",
      "note": {
-      "ja": "目盛の字の大きさ。文書には保存せず、文字サイズの段（表 T-215）から導く。和文の可読下限を割らない。帯の 3 段に収まる。`fontSizeStep`（表 T-215）に追随する。追随の規則は `FR-039` が持つ。⭐ 文字サイズの段に掛ける 1.5 は、利用者が日付の字を 1.5 倍に大きくするよう指定した試す値である —— 描いた絵を見て選び直す。⚠️ 目盛の帯の高さ（`S-2`）は本行から導くので、1.5 倍の字の 3 段ぶんの高さに立つ"
+      "ja": "目盛の字の大きさ。文書には保存せず、文字サイズの段（表 T-215）から導く。和文の可読下限を割らない。帯の 3 段に収まる。`fontSizeStep`（表 T-215）に追随する。追随の規則は `FR-039` が持つ。⭐ 文字サイズの段に掛ける 1.5 は、利用者が日付の字を 1.5 倍に大きくするよう指定した試す値である —— 描いた絵を見て選び直す。⚠️ タイムルーラーの高さ（`S-2`）は本行から導くので、1.5 倍の字の 3 段ぶんの高さに立つ"
      }
     },
     {
@@ -364,7 +364,7 @@
       "num": "150"
      },
      "note": {
-      "ja": "目盛の帯の高さ。文書には保存せず、`S-3` から導く。段階 4 は 3 段（年 ＋ 月 / 日 / 曜日）。3 段ぶんの文字と余白が入る高さで、余白は `S-136` が持つ。追随の規則は `FR-039` が持つ"
+      "ja": "タイムルーラーの高さ。文書には保存せず、`S-3` から導く。段階 4 は 3 段（年 ＋ 月 / 日 / 曜日）。3 段ぶんの文字と余白が入る高さで、余白は `S-136` が持つ。追随の規則は `FR-039` が持つ"
      }
     },
     {
@@ -1627,7 +1627,7 @@
    "lines": [
     "",
     {
-     "ja": "**帯の高さを目盛の段階で動かさない規則は `FR-017` が持つ。** 文字の大きさは段階によらず `rulerFontSizePx` とし、段階が変えるのは帯の中の段の組み方だけである —— 段階で文字が変わると、段階 → 実効フォントサイズ → 判定 → 段階 の循環になる。⚠️ 例外が 1 つある。規則は `FR-017` が持つ （曜日の行だけを`S-219` の比で小さく刷ってよい）—— ⛔ **ここに書き写してはならない。** ⭐ **例外が上の理由を壊さないのは、比が段階ではなく行に掛かるからである** —— **どの段階でも同じ比であり、段階 → 文字 → 判定 の循環に入らない。**"
+     "ja": "**帯の高さを目盛の段階で動かさない規則は `FR-017` が持つ。** 文字の大きさは段階によらず `rulerFontSizePx` とし、段階が変えるのは帯の中の段の組み方だけである —— 段階で文字が変わると、段階 → 実効フォントサイズ → 判定 → 段階 の循環になる。⚠️ 例外が 1 つある。規則は `FR-017` が持つ （曜日の行だけを`S-219` の比で小さく刷ってよい）—— ⛔ **ここに書きコピーてはならない。** ⭐ **例外が上の理由を壊さないのは、比が段階ではなく行に掛かるからである** —— **どの段階でも同じ比であり、段階 → 文字 → 判定 の循環に入らない。**"
     },
     "",
     {
@@ -1698,7 +1698,7 @@
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "帯の中で、重なるタスクを日付の早い順に置く向き。積む向き。積む向きは、1 本のタスクグループレーンの中で重なるタスクを、GRS が積み段に積む向きである。この値はタスクグループの順を決めない。向きを選ぶ理由は表 T-014 の `ST-5` が持つ"
+      "ja": "帯の中で、重なるタスクを日付の早い順に置く向き。タスク配置方向。タスク配置方向は、1 本のタスクグループレーンの中で重なるタスクを、GRS が積み段に積む向きである。この値はタスクグループの順を決めない。向きを選ぶ理由は表 T-014 の `ST-5` が持つ"
      },
      "schemaNote": {
       "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups."
@@ -2410,7 +2410,7 @@
       "ja": "親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。欄と命令は `FR-131`。値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性である（表 T-052 の `DR-5` と同じ理由）"
      },
      "schemaNote": {
-      "en": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnostics marks the parent doubtful."
+      "en": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful."
      },
      "required": false,
      "schema": {
@@ -2865,7 +2865,7 @@
       "ja": "3 つの表の見せ方。検索ウィンドウ、遅延診断レポートウィンドウ、担当リストウィンドウの表の、チェック、列のフィルター、並べ替え。このオブジェクトはウィンドウの位置を持たない。"
      },
      "schemaNote": {
-      "en": "The checks, column filters and sort of the tables in the Search Window, the Delay Diagnostics Report Window and the Resource List Window, but no window positions."
+      "en": "The checks, column filters and sort of the tables in the Search Window, the Delay Diagnosis Report Window and the Resource List Window, but no window positions."
      },
      "required": false,
      "schema": {
@@ -3148,7 +3148,7 @@
       "ja": "列（列が見せる値の名）。同じ名は、どの表でも同じ中身を指す。検索ウィンドウのタスクの表: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\"（最上位からの道筋）。検索ウィンドウのコメントボックスの表: \"text\", \"taskGroupName\"（線先のタスクグループ）, \"leaderTargetDay\"（線先の日）。名が指す列は `01-04-requirements.md` の 表 T-331（検索の表）・表 T-347（遅延診断レポートの表）・表 T-371（担当リストの表）の行である。⭐ 表示の列（`SQ-10`・`DT-8`・`RQ-1`）は除く —— 列のフィルターも並べ替えも持たない（表 T-330 の `SV-7`・`SV-8`）"
      },
      "schemaNote": {
-      "en": "The same name means the same content in every table. Search Window, task table: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\" (the path from the top level). Search Window, Comment Box table: \"text\", \"taskGroupName\" (the task group of the Leader Anchor), \"leaderTargetDay\" (the day of the Leader Anchor)."
+      "en": "The same name means the same content in every table. Search Window, task table: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\" (the path from the top level). Search Window, Comment Box table: \"text\", \"taskGroupName\" (the task group of the Leader Target), \"leaderTargetDay\" (the day of the Leader Target)."
      },
      "required": true,
      "schema": {
@@ -3188,7 +3188,7 @@
       "ja": "値の一覧で印を外した値の語（表 T-330 の `SV-7`）。担当名の列では担当の名前、空のセルの項目（「（空白）」）は空の文字列。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
      },
      "schemaNote": {
-      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnostics results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
+      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
      },
      "required": false,
      "schema": {
@@ -3283,7 +3283,7 @@
       "ja": "真偽"
      },
      "note": {
-      "ja": "チェックで日程表を絞るか（チェックしたタスクだけを描く）。チェックでスケジュールを絞るかどうか: true のとき、GRS はスケジュールキャンバスに、この表でチェックしたタスクだけを描く。 ⚠️ 以下は退役した `S-560` の注である: 検索の表で日程抽出しているか（`FR-151` の 表 T-353 の `TV-5`）。⭐ 文書に保存する理由と、変えれば取り消せることは `FR-151` が持つ（表 T-027 の `UN-20`）。⭐ 開いた文書で真なら、その表のウィンドウを最小化で出す（表 T-024a の `OP-18`）。⚠️ 語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である（`S-419`・`S-420`・`S-546`）"
+      "ja": "チェックで日程抽出するか（チェックしたタスクだけを描く）。チェックでスケジュールを絞るかどうか: true のとき、GRS はスケジュールキャンバスに、この表でチェックしたタスクだけを描く。 ⚠️ 以下は退役した `S-560` の注である: 検索の表で日程抽出しているか（`FR-151` の 表 T-353 の `TV-5`）。⭐ 文書に保存する理由と、変えれば取り消せることは `FR-151` が持つ（表 T-027 の `UN-20`）。⭐ 開いた文書で真なら、その表のウィンドウを最小化で出す（表 T-024a の `OP-18`）。⚠️ 語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である（`S-419`・`S-420`・`S-546`）"
      },
      "schemaNote": {
       "en": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in this table."
@@ -3352,7 +3352,7 @@
       "ja": "真偽"
      },
      "note": {
-      "ja": "チェックで日程表を絞るか（チェックした担当のタスクだけを描く）。「チェックで日程表を絞る」を入れるか切るか。true のとき、GRS はスケジュールキャンバスに、チェックした担当のタスクだけを描く。isUnassignedChecked が true なら、GRS は担当の無いタスクも描く。 ⚠️ 以下は退役した `S-568` の注である: 担当リストの表について、`S-560` と同じ"
+      "ja": "チェックで日程抽出するか（チェックした担当のタスクだけを描く）。「チェックで日程抽出」を入れるか切るか。true のとき、GRS はスケジュールキャンバスに、チェックした担当のタスクだけを描く。isUnassignedChecked が true なら、GRS は担当の無いタスクも描く。 ⚠️ 以下は退役した `S-568` の注である: 担当リストの表について、`S-560` と同じ"
      },
      "schemaNote": {
       "en": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks of checked resources, plus unassigned tasks when isUnassignedChecked is true."
@@ -6683,7 +6683,7 @@
       "ja": "`https://goodrelax.github.io/gr-scheduler/about/`"
      },
      "note": {
-      "ja": "⭐ GRS を知らない人へ概要を伝える頁であり、所は利用者が決めた。ヘルプの左上の下のリンク（`FR-036`）が、ヘルプの言語を `?lang=ja` ／ `?lang=en` で付けて新しいタブに開く。⚠️ 写しを持たないこと、文書に保存しないことは `S-459` の注と同じ扱いである。⚠️ 例外は、`S-350` の頁の原稿 `docs/download/index.html` の 1 つだけである —— 本表を読めない手書きの静的な頁なので、技術紹介のボタンにこの所を書く（`_assets/design-mcp-relay.md` の 6 節）。所を変えたら、その頁が 2 つ目の直す場所である。⛔ 入手の頁（`S-350`）ともリポジトリの頁（`S-459`）とも兼ねない"
+      "ja": "⭐ GRS を知らない人へ概要を伝える頁であり、所は利用者が決めた。ヘルプの左上の下のリンク（`FR-036`）が、ヘルプの言語を `?lang=ja` ／ `?lang=en` で付けて新しいタブに開く。⚠️ コピーを持たないこと、文書に保存しないことは `S-459` の注と同じ扱いである。⚠️ 例外は、`S-350` の頁の原稿 `docs/download/index.html` の 1 つだけである —— 本表を読めない手書きの静的な頁なので、技術紹介のボタンにこの所を書く（`_assets/design-mcp-relay.md` の 6 節）。所を変えたら、その頁が 2 つ目の直す場所である。⛔ 入手の頁（`S-350`）ともリポジトリの頁（`S-459`）とも兼ねない"
      }
     },
     {
@@ -9997,7 +9997,7 @@
      "ja": "⚠️ `fontSizeStep` は読む人が文字を大きくするための設定であり（WCAG 1.4.4）、下限を割るためのものではない。 公開実装は `S = 10` を持つが、これは `S-8`（`fontMin` の下限 12）と `FR-077` に反するので採らない。"
     },
     {
-     "ja": "⚠️ `fontSizeStep` は目盛の文字（`S-3`）と目盛の帯の高さ（`S-2`）にも掛かるので、時間軸のしきい値の判定にも効く。判定の仕方は表 T-205 の注が持つ。"
+     "ja": "⚠️ `fontSizeStep` はタイムルーラーの文字サイズ（`S-3`）とタイムルーラーの高さ（`S-2`）にも掛かるので、時間軸のしきい値の判定にも効く。判定の仕方は表 T-205 の注が持つ。"
     },
     ""
    ]
