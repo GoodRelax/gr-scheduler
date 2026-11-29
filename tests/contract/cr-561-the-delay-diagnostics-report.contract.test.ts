@@ -732,11 +732,11 @@ describe(`FR-135 -- ${FR_135_VO_4}`, () => {
     expect(namesTask(diagnose(TWO_CANDIDATES), 'VO-4', Y2).length).toBeGreaterThan(0)
   })
 
-  it('DW-2: Y2 and both candidates X1, X2 are DG-1, and a DW-2 wall names Y2', () => {
+  it('DW-2: none of Y2 and its candidates X1, X2 is DG-1, and a DW-2 wall names Y2', () => {
     const one = diagnose(TWO_CANDIDATES)
-    expect(markOf(one, Y2)).toBe('DG-1')
-    expect(markOf(one, X1)).toBe('DG-1')
-    expect(markOf(one, X2)).toBe('DG-1')
+    expect(markOf(one, Y2)).not.toBe('DG-1')
+    expect(markOf(one, X1)).not.toBe('DG-1')
+    expect(markOf(one, X2)).not.toBe('DG-1')
     expect(namesTask(one, 'DW-2', Y2).length).toBeGreaterThan(0)
   })
 
@@ -745,10 +745,11 @@ describe(`FR-135 -- ${FR_135_VO_4}`, () => {
     expect(namesTask(diagnose(NO_CANDIDATE), 'VO-4', Y3).length).toBeGreaterThan(0)
   })
 
-  it('DW-2 with no candidate: only the cause Y3 is DG-1, not X3', () => {
+  it('DW-2 with no candidate: neither the cause Y3 nor X3 is DG-1, and a DW-2 wall names Y3', () => {
     const one = diagnose(NO_CANDIDATE)
-    expect(markOf(one, Y3)).toBe('DG-1')
+    expect(markOf(one, Y3)).not.toBe('DG-1')
     expect(markOf(one, X3)).not.toBe('DG-1')
+    expect(namesTask(one, 'DW-2', Y3).length).toBeGreaterThan(0)
   })
 })
 
