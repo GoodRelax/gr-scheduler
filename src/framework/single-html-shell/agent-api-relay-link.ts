@@ -12,6 +12,9 @@ type RelayedCall = Parameters<typeof answerRelayedCall>[1]
 
 export type RelayPlace = Pick<Location, 'hash' | 'host'>
 
+// Spec: ED-2, AG-12
+export type AgentApiOfCaller = (callerName: string | null) => AgentApi
+
 export interface AgentApiRelayLink {
   /** @purity non-pure */
   close(): void
@@ -28,6 +31,7 @@ interface RelayRequest {
   readonly id: number | string
   readonly method: unknown
   readonly params: unknown
+  readonly callerName: string | null
 }
 
 /** @purity pure */
@@ -46,19 +50,19 @@ function relayRequestOf(text: unknown): RelayRequest | null {
     return null
   }
   if (typeof read !== 'object' || read === null) return null
-  const { id, method, params } = read as Record<string, unknown>
+  const { id, method, params, callerName } = read as Record<string, unknown>
   if (typeof id !== 'number' && typeof id !== 'string') return null
-  return { id, method, params }
+  return { id, method, params, callerName: typeof callerName === 'string' && callerName !== '' ? callerName : null }
 }
 
 // Spec: AG-12
 /** @purity non-pure */
-function answerRelayRequests(api: AgentApi, socket: WebSocket, sendWhileOpen: (message: object) => void): void {
+function answerRelayRequests(apiOf: AgentApiOfCaller, socket: WebSocket, sendWhileOpen: (message: object) => void): void {
   socket.addEventListener('message', (event: MessageEvent) => {
     const request = relayRequestOf(event.data)
     if (request === null) return
     const call = { member: request.method, params: request.params ?? {} } as RelayedCall
-    void answerRelayedCall(api, call, (notice) =>
+    void answerRelayedCall(apiOf(request.callerName), call, (notice) =>
       sendWhileOpen({ method: CHANGE_NOTICED, params: notice }),
     ).then((answer) => {
       try {
@@ -80,7 +84,7 @@ function sendingOn(socket: WebSocket): (message: object) => void {
 }
 
 interface RelayLinkState {
-  readonly api: AgentApi
+  readonly apiOf: AgentApiOfCaller
   readonly address: string
   readonly key: string
   readonly openSocket: (address: string) => WebSocket
@@ -153,7 +157,7 @@ function connectRelayOnce(state: RelayLinkState): boolean {
     hasClosed = true
     relayLinkClosed(state, hasOpened, event.code)
   })
-  answerRelayRequests(state.api, opened, sendWhileOpen)
+  answerRelayRequests(state.apiOf, opened, sendWhileOpen)
   return true
 }
 
@@ -169,7 +173,7 @@ function closeRelayLink(state: RelayLinkState): void {
 // Spec: AG-12
 /** @purity non-pure */
 export function openAgentApiRelayLink(
-  api: AgentApi,
+  apiOf: AgentApiOfCaller,
   place: RelayPlace,
   openSocket: (address: string) => WebSocket,
   onLost: () => void = () => undefined,
@@ -177,7 +181,7 @@ export function openAgentApiRelayLink(
   const key = relayKeyOf(place.hash)
   if (key === null || place.host === '') return null
   const state: RelayLinkState = {
-    api,
+    apiOf,
     address: `ws://${place.host}/`,
     key,
     openSocket,

@@ -14,7 +14,7 @@
 
 **`Agent API` は 1 つの面に 28 のメンバをフラットに並べる。**  
 用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。  
-いまの版は `2026-11-29T06:07:34Z` である（`AM-1` が返す値）。  
+いまの版は `2026-11-29T22:28:22Z` である（`AM-1` が返す値）。  
 版は、文書の形式の版（`FR-073`）と同じ書式の日時である —— 呼び方が変われば、版はそれまでのどの版よりも新しい時刻になる（表 T-035 の `AG-1`）。  
 版の決め方と上げ方は `docs/development-rules/10-versions.md` の表が持つ。  
 ⭐ **呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない。  
@@ -76,7 +76,7 @@
 | AV-6 | `FocusOutcome` | **受理したとき**<br>　　`isAccepted`: `true` —— 受理した<br>　　`stamp`: `DocumentStamp`（表 T-064 の `PI-3`） —— 適用した後の刻印<br>　　`isScheduleDataUpdated`: `boolean` —— スケジュールデータの群を動かしたか<br>　　`isScrolled`: `boolean` —— 見える位置へ表示を寄せたか（ピン止めしたタスクグループに阻まれたら偽）<br>**拒んだとき**<br>　　`isAccepted`: `false` —— 拒んだ<br>　　`refusal`: `Refusal`（`AV-3`） —— 拒否の値 | `AM-16` ／ `FR-151` の 表 T-332 の `SJ-9` |
 | AV-7 | `ImportSource` | 次の 3 つの形のどれか —— どの形も同じ読み方で読み、同じものを拒む<br>`ScheduleDocument`（表 T-064 の `PI-34`） —— 文書そのもの<br>**包んだ文書**<br>　　`document`: `ScheduleDocument`（表 T-064 の `PI-34`） —— 文書<br>**文字列**<br>　　`text`: `string` —— `GRS JSON` の文字列 | `AM-8` ／ `FR-087` / `FR-022` |
 | AV-8 | `DrawnTasks` | `drawnTaskUids`: `readonly number[]`（省くことがある） —— 絵に描いているタスクの `uid` —— 表が日程を絞っているときだけ持ち、空でも書く<br>`filteringTableWindows`: `readonly TableWindowName[]`（表 T-064 の `PI-9`、`FR-151` の 表 T-353） —— 日程を絞っている表のウィンドウ —— 空でもいつも書く | `AM-26` ／ `FR-151` の 表 T-353 |
-| AV-9 | `DelayDiagnosisReport` | 遅延診断のレポート `DelayDiagnosticsReport`（表 T-064 の `PI-1`、表 T-317） の欄のすべてに、次の 2 つを足す<br>`fixProposals`: `readonly FixProposalRow[]`（表 T-064 の `PI-1`） —— 修正案の行（`DX-11`）<br>`fixLog`: `readonly FixLogRow[]`（表 T-064 の `PI-1`） —— 修正の記録の行（`DX-12`） | `AM-19` ／ `FR-134` の 表 T-317 |
+| AV-9 | `DelayDiagnosisReport` | 遅延診断のレポート `DelayDiagnosticsReport`（表 T-064 の `PI-1`、表 T-317） の欄のすべてに、次の 2 つを足す<br>`fixProposals`: `readonly FixProposalRow[]`（表 T-064 の `PI-1`） —— 修正案の行（`DX-11`）<br>`fixLog`: `readonly FixLogRow[]`（表 T-064 の `PI-1`） —— 修正の記録の行（`DX-12`） —— `fixedBy` は、その行を当てた書き手（人か AI か、AI が名乗った名） | `AM-19` ／ `FR-134` の 表 T-317 |
 | AV-10 | `ChangeReceiver` | 知らせを 1 つずつ受け取る手（何も返さない）<br>`notice`: `ChangeNotice`（`AV-14`） —— 届いた知らせ | `AM-17` ／ 表 T-035 の `AG-6` |
 | AV-11 | `WatchOutcome` | `isEarlierWatchReplaced`: `boolean` —— 先に購読していた手を置き換えたか<br>`stopWatching()`: `boolean` —— 購読をやめ、やめた購読があったかを返す | `AM-17` ／ 表 T-035 の `AG-6` |
 | AV-14 | `ChangeNotice` | `watcher`: `string` —— 知らせを受ける書き手の名<br>`stamp`: `DocumentStamp`（表 T-064 の `PI-3`） —— 今の刻印 —— 文書は持たず、呼ぶ側が要るものを読み直す（`AG-6`） | 表 T-035 の `AG-6` |

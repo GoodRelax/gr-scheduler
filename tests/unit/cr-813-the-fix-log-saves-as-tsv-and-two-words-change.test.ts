@@ -84,6 +84,7 @@ const logRow = (over: Partial<DelayFixLogRow> & Pick<DelayFixLogRow, 'fixedAt' |
   fixRow: 'FA-11',
   findingRow: 'VC-11',
   column: 'PR-4',
+  fixedBy: { type: 'user' },
   before: { kind: 'date', text: '2027-05-20' },
   after: { kind: 'date', text: '2027-05-22' },
   isCascade: false,

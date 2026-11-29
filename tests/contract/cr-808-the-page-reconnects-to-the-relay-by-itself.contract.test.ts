@@ -95,8 +95,9 @@ const openLink = (): Harness => {
     openSocket: (address: string) => unknown,
     onLost: () => void,
   ) => { close(): void } | null
+  // Why: the link takes the Agent API of each caller's name (ED-2); one stand-in answers every caller here.
   const link = open(
-    api,
+    () => api,
     PLACE,
     (address) => {
       if (throwing > 0 && sockets.length > 0) {

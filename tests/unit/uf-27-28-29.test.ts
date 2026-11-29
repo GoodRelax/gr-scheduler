@@ -590,7 +590,7 @@ describe('AM-1 / AM-2 -- the two versions', () => {
   it('AM-1 is the date-time of JDG-2741 -- the tripwire rule 06 asks PND-60 to leave behind', () => {
     // Why: no table states the starting value, so this case is the tripwire that falls over when
     // the pending decision is settled the other way.
-    expect(bench().api.agentApiVersionUtc).toBe('2026-11-29T06:07:34Z')
+    expect(bench().api.agentApiVersionUtc).toBe('2026-11-29T22:28:22Z')
   })
 
   it("AM-2 answers the build's version, not the open document's (T-107 AM-2)", () => {

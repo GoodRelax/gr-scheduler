@@ -14,7 +14,6 @@ import {
 } from './delay-diagnostics'
 import {
   DELAY_FIX_KINDS,
-  fixLogWriterOf,
   type DelayFixChoice,
   type DelayFixLink,
   type FixLogRow,
@@ -269,8 +268,7 @@ export interface DelayFixWords {
   readonly taskNameOf: (taskUid: number) => string
   readonly taskTypeWordOf: (taskUid: number) => string
   readonly linkTypeOf: (linkType: number) => string
-  // Why: null is a row landed with no writer; its cell is then empty (FM-10).
-  readonly fixedByOf: (writer: FixLogWriter | null) => string
+  readonly fixedByOf: (writer: FixLogWriter) => string
 }
 
 export interface DelayFixMarkdownSection {
@@ -469,7 +467,7 @@ function logCellOf(column: string, row: FixLogRow, words: DelayFixWords): string
     case 'FM-2':
       return minuteText(row.fixedAt)
     case 'FM-10':
-      return words.fixedByOf(fixLogWriterOf(row))
+      return words.fixedByOf(row.fixedBy)
     case 'FM-8':
       return delayFixValueText(row.after, words)
     default:

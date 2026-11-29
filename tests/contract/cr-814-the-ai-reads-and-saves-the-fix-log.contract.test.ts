@@ -335,7 +335,7 @@ function benchOf(withLogSource: boolean): Bench {
   const delayFixLog = {
     readDelayFixLog: () => logged.rows,
     landDelayFixes: (rows: readonly unknown[]) => {
-      logged.rows = delayFixLogRowsOf(rows as never, FIXED_AT)
+      logged.rows = delayFixLogRowsOf(rows as never, FIXED_AT, { type: 'agent' })
     },
   }
   const wiring = {

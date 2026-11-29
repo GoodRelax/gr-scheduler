@@ -74,6 +74,8 @@ const HTTP_METHOD_NOT_ALLOWED = 405
 
 const JSON_RPC_VERSION = '2.0'
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18'
+// Why: maxLength of name in the Editor of grs-document.schema.json; a longer name could not be stamped (ED-2).
+const CALLER_NAME_MAX_LENGTH = 512
 const PARSE_ERROR = -32700
 const INVALID_REQUEST = -32600
 const METHOD_NOT_FOUND = -32601
@@ -198,6 +200,8 @@ interface RelayState {
   readonly origin: string
   readonly pageUrl: string
   page: WebSocketLink | null
+  // Why: the name the MCP client gave in initialize (clientInfo.name); the page writes under it (ED-2).
+  callerName: string | null
   nextPageCallId: number
   readonly pageCalls: Map<number, (answer: RelayedAnswer | null) => void>
   watchSubscribed: boolean
@@ -584,7 +588,8 @@ function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<nul
   state.nextPageCallId += 1
   const deadlineMs = state.options.callDeadlineMs ?? DEFAULT_CALL_DEADLINE_MS
   const answer = pageAnswerOf(state, callId, deadlineMs, canceled)
-  sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params }))
+  const caller = state.callerName === null ? {} : { callerName: state.callerName }
+  sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params, ...caller }))
   return answer.then((received): PageReply => {
     if (received === 'timedOut') return { unanswered: relayTimedOutResult(call.member, deadlineMs) }
     if (received === null) return { unanswered: pageNotConnectedResult(state.pageUrl) }
@@ -822,6 +827,18 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   }
 }
 
+// Spec: ED-2, AG-12
+// Why: the writer name the AI gave when it connected; a blank name, or one longer than the stamp's Editor name may
+// be, is no name, so the page writes as the unnamed agent writer.
+/** @purity pure */
+function clientNameOf(params: unknown): string | null {
+  const info = isPlainRecord(params) ? params['clientInfo'] : undefined
+  const name = isPlainRecord(info) ? info['name'] : undefined
+  if (typeof name !== 'string') return null
+  const trimmed = name.trim()
+  return trimmed === '' || trimmed.length > CALLER_NAME_MAX_LENGTH ? null : trimmed
+}
+
 /** @purity pure */
 function initializeResultOf(params: unknown): Record<string, unknown> {
   const requested = isPlainRecord(params) ? params['protocolVersion'] : undefined
@@ -930,6 +947,7 @@ function resourceReadReplyOf(options: McpRelayOptions, params: unknown): McpRepl
 function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unknown): McpReply | Promise<McpReply | null> {
   switch (method) {
     case 'initialize':
+      state.callerName = clientNameOf(params)
       return { result: initializeResultOf(params) }
     case 'ping':
       return { result: {} }
@@ -1043,6 +1061,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     origin: `http://${host}`,
     pageUrl: `http://${host}/#${key}`,
     page: null,
+    callerName: null,
     nextPageCallId: 1,
     pageCalls: new Map(),
     watchSubscribed: false,

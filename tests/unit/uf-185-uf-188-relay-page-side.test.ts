@@ -103,7 +103,8 @@ interface Opened {
 const open = (place: { hash: string; host: string }): Opened => {
   const sockets: FakeSocket[] = []
   const fake = fakeApi()
-  const link = openAgentApiRelayLink(fake.api, place, (address) => {
+  // Why: one Agent API per caller name (ED-2); every caller here is answered by the same fake.
+  const link = openAgentApiRelayLink(() => fake.api, place, (address) => {
     const socket = new FakeSocket(address)
     sockets.push(socket)
     return socket as unknown as WebSocket
