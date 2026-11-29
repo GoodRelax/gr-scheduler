@@ -165,7 +165,8 @@ test('SCN-49 AG-12 (1) / design 3.2: the built relay, run on node, serves dist/i
       const timer = setTimeout(() => reject(new Error(`no page URL on stderr: ${told}`)), STARTUP_WAIT_MS)
       relay.stderr?.on('data', (chunk: Buffer) => {
         told += chunk.toString('utf8')
-        const found = /http:\/\/127\.0\.0\.1:\d+\/#[A-Za-z0-9_-]+/.exec(told)
+        // Why: design 4 step 1 -- the record holds the address with the key cut; only the port is read here.
+        const found = /http:\/\/127\.0\.0\.1:\d+\/#\.\.\./.exec(told)
         if (found !== null) {
           clearTimeout(timer)
           resolve(found[0])

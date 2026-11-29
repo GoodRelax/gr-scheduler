@@ -1,4 +1,5 @@
-64
+63
+# LOWERED 64 -> 63 on 2026-11-29 under JDG-520: the pre-beta code seat A (DFC-3741, RVF-54) dropped S-185 from the Spec line of tests/contract/fr-029-in-effect-is-filled-not-rimmed.test.ts; measured 63 (38 retired, 25 undefined).
 # LOWERED 65 -> 64 on 2026-11-29 under JDG-520: CR-851 apply 4 spec pass (spec-I) moved src/ and tests/ off the rows CR-851 retired or renumbered; measured 64 (39 retired, 25 undefined).
 # LOWERED 66 -> 65 on 2026-11-27 under JDG-520: the merge of B11a (1) and B11b (14) on develop e7614edf0; measured 65 (40 retired, 25 undefined).
 # LOWERED 80 -> 79 on 2026-11-27 under JDG-520: B11a dropped a src Spec line citing a retired ID (54 retired, 25 undefined); measured 79.

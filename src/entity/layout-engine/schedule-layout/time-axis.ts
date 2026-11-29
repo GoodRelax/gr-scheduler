@@ -13,18 +13,18 @@ import {
 } from '../../document-model/document-settings/document-settings'
 import {
   calendarDaysBetween,
+  dayFromSerial,
   dayOf,
   MINUTES_PER_CALENDAR_DAY,
+  serial,
   type CalendarDay,
 } from '../../document-model/schedule/schedule'
 import { drawnSettingsOf, rulerFontSizePxOf, type ScreenRegions } from '../screen-regions/screen-regions'
 import type { RulerTier, ScheduleLayout } from './schedule-layout'
 
-const MS_PER_DAY = 86400000
-
 /** @purity pure */
 export function serialOf(day: CalendarDay): number {
-  return Math.floor(Date.UTC(day.year, day.month - 1, day.day) / MS_PER_DAY)
+  return serial(day)
 }
 
 // Spec: FR-017, S-8, T-205, IMPS-706
@@ -90,8 +90,7 @@ export function dateAtX(layout: TimeAxis, x: number): CalendarDay | null {
   const span = (x - layout.originX) / layout.pxPerDay
   const whole = Math.round(span)
   const days = Math.abs(span - whole) < 1e-9 ? whole : Math.floor(span)
-  const foundAt = new Date((serialOf(layout.originDay) + days) * MS_PER_DAY)
-  return { year: foundAt.getUTCFullYear(), month: foundAt.getUTCMonth() + 1, day: foundAt.getUTCDate() }
+  return dayFromSerial(serialOf(layout.originDay) + days)
 }
 
 // Spec: FX-1, FX-2, S-532, S-518, S-519

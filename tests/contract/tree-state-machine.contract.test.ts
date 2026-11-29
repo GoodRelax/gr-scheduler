@@ -156,6 +156,7 @@ function eventOf(key: string): ShowModeEvent {
     ...(has('pressedTarget') ? { pressedTarget: { type: 'taskGroup', taskGroupId: PRESSED } } : {}),
     ...(has('taskGroupId') ? { taskGroupId: PRESSED } : {}),
     ...(has('isReparent') ? { isReparent: true } : {}),
+    ...(has('isIntoFoldedParent') ? { isIntoFoldedParent: false } : {}),
     ...(has('revealTargetId') ? { revealTargetId: REVEALED } : {}),
   } as unknown as ShowModeEvent
 }

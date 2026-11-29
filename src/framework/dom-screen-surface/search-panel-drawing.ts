@@ -1084,6 +1084,7 @@ function isUnchosenTickRefused(control: HTMLInputElement | null, layer: Element)
   try {
     ;(list as { showPicker?: () => void }).showPicker?.()
   } catch {
+    // Why: a host that refuses to open the picker (no user activation) leaves the list focused; the person opens it.
     return true
   }
   return true

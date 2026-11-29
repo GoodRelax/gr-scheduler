@@ -19,7 +19,14 @@ const OP_17_ONLY_FILES = 'ファイルを持つドラッグ（閲覧環境が渡
 const OP_17_REFUSED = 'ドロップしても受け付けない間'
 const CUE = '[data-role="Drop Cue"]'
 // Why: a drop of something the app cannot read raises a notice and no chooser, so the dragged file is a real GRS JSON document.
-const DOCUMENT_TEXT = readRepoFile(resolve('src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8')
+// Why: the open path judges every row of table T-220 (FR-023); IV-20 asks for a task group the bare empty document lacks.
+const DOCUMENT_TEXT = ((): string => {
+  const root = JSON.parse(readRepoFile(resolve('src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8')) as {
+    scheduleData: Record<string, unknown>
+  }
+  root.scheduleData['taskGroups'] = [{ id: '00000000-0000-4000-8000-000000000727', siblingIndex: 0 }]
+  return JSON.stringify(root)
+})()
 
 test('the clauses these cases drive are still in the manuscript', () => {
   const flat = OP_17_TEXT.replace(/\r?\n/g, '')

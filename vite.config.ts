@@ -225,6 +225,30 @@ function startupTemplateContainer(): Plugin {
   }
 }
 
+// The GRS HTML carries its build version (docs/development-rules/10-versions.md
+// section 2, the grsApp row): tools/artifact-versions.json holds it as
+// grsAppBuiltAt, and the build writes it into the head, so a copy of the .html
+// leads back to the commit that moved it. ⛔ The build asks git nothing: the
+// same commit has to build the same bytes (CR-820).
+const ARTIFACT_VERSIONS_FILE = fileURLToPath(new URL('./tools/artifact-versions.json', import.meta.url))
+const BUILT_AT_SHAPE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+const CHARSET_META = /<meta charset="utf-8"\s*\/?>/i
+
+function buildVersionMeta(): Plugin {
+  return {
+    name: 'grs-build-version-meta',
+    transformIndexHtml(html) {
+      const versions = JSON.parse(readFileSync(ARTIFACT_VERSIONS_FILE, 'utf8')) as { readonly grsAppBuiltAt?: unknown }
+      const builtAt = versions.grsAppBuiltAt
+      if (typeof builtAt !== 'string' || !BUILT_AT_SHAPE.test(builtAt)) {
+        throw new Error('tools/artifact-versions.json holds no grsAppBuiltAt of the form YYYY-MM-DDTHH:MM:SSZ')
+      }
+      if (!CHARSET_META.test(html)) throw new Error('index.html has no <meta charset="utf-8"> to put the build version after')
+      return html.replace(CHARSET_META, (tag) => `${tag}<meta name="grs-build-version" content="${builtAt}">`)
+    },
+  }
+}
+
 // ⚠️ The dev server takes its port from the PORT environment variable when one
 // is set, because the tooling that launches it assigns a free port that way and
 // then looks for the server THERE. Vite does not read PORT on its own, so
@@ -238,7 +262,7 @@ const assignedPort = Number(process.env.PORT)
 const hasAssignedPort = Number.isInteger(assignedPort) && assignedPort > 0
 
 export default defineConfig({
-  plugins: [startupTemplateContainer(), inlineBuiltAssetsIntoHtml()],
+  plugins: [buildVersionMeta(), startupTemplateContainer(), inlineBuiltAssetsIntoHtml()],
   server: {
     port: hasAssignedPort ? assignedPort : 5173,
     strictPort: hasAssignedPort,

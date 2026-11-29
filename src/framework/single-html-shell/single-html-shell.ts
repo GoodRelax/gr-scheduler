@@ -43,6 +43,7 @@ import {
   frameLoop,
   noWorkingWeekdayReason,
   readLocalMoment,
+  readMonotonicMs,
   readSystemStandardTimeZone,
   startedDocumentOf,
   startupDisplayLanguage,
@@ -55,7 +56,7 @@ import {
   type PointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
-import { EMBEDDED_DOCUMENT_ELEMENT_ID, STARTUP_TEMPLATE_ELEMENT_ID } from './document-file-flow'
+import { EMBEDDED_DOCUMENT_ELEMENT_ID, readBuildVersionUtc, STARTUP_TEMPLATE_ELEMENT_ID } from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
 import { openAgentApiRelayLink, type AgentApiRelayLink } from './agent-api-relay-link'
 
@@ -467,6 +468,7 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
       ...running.agentApiSeams(),
       writerName: AGENT_API_WRITER,
       schemaVersion,
+      buildVersion: readBuildVersionUtc(),
     })
     host[AGENT_API_IDENTIFIER] = agentApi
     relayLink = openAgentApiRelayLink(agentApi, window.location, (address) => new WebSocket(address), () =>
@@ -563,7 +565,8 @@ function boot(): void {
   const screenSurface = domScreenSurface({
     host: document,
     mount: screenParts,
-    readClockMs: () => Date.now(),
+    // Why: the clock measures a lull between draws, so a clock set back or forward must not change it (RVF-61).
+    readClockMs: readMonotonicMs,
     readTheme: heldTheme,
     /** @purity non-pure */
     holdFocusPropertyField: (focus) => {

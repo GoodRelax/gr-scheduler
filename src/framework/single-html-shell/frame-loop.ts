@@ -942,7 +942,7 @@ export const HEIGHT_CEILING_REASON: NoticeReason = 'RS-43'
 
 const PROMPT_COPIED_REASON: NoticeReason = 'RS-65'
 
-const PROMPT_NOT_COPIED_REASON: NoticeReason = 'RS-15'
+const COPY_REFUSED_REASON: NoticeReason = 'RS-15'
 
 const PICTURE_COPIED_REASON: NoticeReason = 'RS-68'
 
@@ -3041,7 +3041,7 @@ export function frameLoop(
     deliver(document: Document, hasUpdatedSchedule: boolean): void {
       sendToSession(DOCUMENT_REPLACED, null)
       try {
-        // Why: HS-12 -- the notice hands the AI the lower line's AT-140, never the held one's.
+        // Why: the AI writes back against the saved file, so the notice carries the lower line's AT-140, not the held one (HS-12).
         const handed = documentStampedAt(document, readFileSaved().fileSavedAt)
         const outcome = notifyChangeWatchers(changeWatchers, { document: handed, hasUpdatedSchedule })
         sendToSession({ type: 'changeDelivered', silentWatchers: outcome.failures.length }, null)
@@ -3101,7 +3101,7 @@ export function frameLoop(
   } = frameClockWakesOf(hands)
   const { followTimedNotices } = noticeTimersOf(hands)
   const grabCarry = taskGroupGrabCarryOf(hands)
-  const interactionRecorder = interactionRecorderOf(hands)
+  const interactionRecorder = interactionRecorderOf(hands, () => raiseNotice(COPY_REFUSED_REASON, null))
   const { beginInteractionRecord, handInteractionRecordToClipboard } = interactionRecorder
   const fieldFocusRetries = fieldFocusRetriesOf(hands)
   const { wantFieldFocused, focusWantedField, resetFieldFocusRetries } = fieldFocusRetries
@@ -3352,7 +3352,7 @@ export function frameLoop(
     return answerDelayDiagnosticsReportEntry(entry, filterColumn, reportHeld, {
       clipboard, files, raiseFileFault, holdWindow: windows.holdReport,
       confirmOverwrite: documentFileFlow.askToWriteOverDestination,
-      raiseCopyRefused: () => raiseNotice(PROMPT_NOT_COPIED_REASON, null),
+      raiseCopyRefused: () => raiseNotice(COPY_REFUSED_REASON, null),
       askFixWrite: (writeForm, fixBundle) => sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: writeForm }, fixBundle }, values),
       jumpToFix: (cell) => void (values !== null && jumpToSearchHit(hands, cell, values, { windows, answerReportEntry, jumpViewWrites: shownTasks.jumpViewWrites, oweLanding: owedJump.owe, openField: (row) => void (showPropertiesOfChoice('objects'), wantFieldFocused(row)) })),
       writeView: (view) => shownTasks.writeViews({ delayDiagnosisReportWindow: view }),
@@ -4104,12 +4104,12 @@ export function frameLoop(
   function copyImageToJsonPrompt(): void {
     const seam = clipboard
     if (seam === undefined) {
-      raiseNotice(PROMPT_NOT_COPIED_REASON, null)
+      raiseNotice(COPY_REFUSED_REASON, null)
       return
     }
     // Trap: started inside the input's own call; deferred, the browser can refuse the write and the download.
     void copyPromptAndHandSchema(seam, files, screenLanguageIn(session)).then((isCopied) => {
-      raiseNotice(isCopied ? PROMPT_COPIED_REASON : PROMPT_NOT_COPIED_REASON, null)
+      raiseNotice(isCopied ? PROMPT_COPIED_REASON : COPY_REFUSED_REASON, null)
     })
   }
 

@@ -7,6 +7,7 @@ import {
   MINUTES_PER_CALENDAR_DAY,
   compareDays,
   dayFromSerial,
+  utcWeekdayIndexOfSerial,
   dayOf,
   finishSideDayOf,
   instantOf,
@@ -111,7 +112,7 @@ function isWorkingDayAt(index: CalendarIndex, atSerial: number): boolean {
 
 /** @purity pure */
 function dayTypeAt(atSerial: number): number {
-  return new Date(atSerial * 86400000).getUTCDay() + 1
+  return utcWeekdayIndexOfSerial(atSerial) + 1
 }
 
 /** @purity pure */
@@ -627,13 +628,22 @@ function minutesInside(spans: readonly MinuteSpan[], from: number, to: number): 
 
 type SpansOfDay = (atSerial: number) => readonly MinuteSpan[]
 
+// Why: the span [from, to) is walked over the half-open days [firstDay, endDayExclusive); a day the span does
+// not reach past its midnight is not walked.
+/** @purity pure */
+function endDayExclusiveOf(to: number): number {
+  return Math.ceil(to / MINUTES_PER_CALENDAR_DAY)
+}
+
 /** @purity pure */
 function minutesOver(spansOfDay: SpansOfDay, from: number, to: number): number {
-  const first = Math.floor(from / MINUTES_PER_CALENDAR_DAY)
-  const last = Math.floor((to - 1) / MINUTES_PER_CALENDAR_DAY)
-  if (last - first > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(dayFromSerial(first), dayFromSerial(last))
+  const firstDay = Math.floor(from / MINUTES_PER_CALENDAR_DAY)
+  const endDayExclusive = endDayExclusiveOf(to)
+  if (endDayExclusive - firstDay > ACCEPTED_DAY_SPAN + 1) {
+    throw new DaySpanTooWide(dayFromSerial(firstDay), dayFromSerial(endDayExclusive - 1))
+  }
   let sum = 0
-  for (let at = first; at <= last; at += 1) {
+  for (let at = firstDay; at < endDayExclusive; at += 1) {
     const base = at * MINUTES_PER_CALENDAR_DAY
     sum += minutesInside(spansOfDay(at), from - base, to - base)
   }
@@ -676,8 +686,8 @@ export function actualMinutesOf(within: WorkingCalendar, start: number, end: num
 /** @purity pure */
 function actualMinutesAt(index: TimeIndex, start: number, end: number): number {
   const startSerial = Math.floor(start / MINUTES_PER_CALENDAR_DAY)
-  const endSerial = Math.floor((end - 1) / MINUTES_PER_CALENDAR_DAY)
-  const spansOfDay = edgeSpansOf(index, startSerial, endSerial)
+  const lastSerialInclusive = endDayExclusiveOf(end) - 1
+  const spansOfDay = edgeSpansOf(index, startSerial, lastSerialInclusive)
   return end > start ? minutesOver(spansOfDay, start, end) : -minutesOver(spansOfDay, end, start)
 }
 

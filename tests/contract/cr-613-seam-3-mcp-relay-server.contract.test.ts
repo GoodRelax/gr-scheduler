@@ -418,11 +418,12 @@ afterEach(async () => {
 })
 
 describe('SEAM-3 start: where the relay listens and what it tells (AG-12 (1) (7), design 4 and 7)', () => {
-  it('design 4 step 1: the page URL is http://127.0.0.1:<port>/#<key>, and it is written to the log', () => {
+  it('design 4 step 1: the page URL is http://127.0.0.1:<port>/#<key>, and the log holds it with the key cut', () => {
     const { port, pageUrl } = theRelay()
     expect(Number.isInteger(port) && port > 0).toBe(true)
     expect(pageUrl.startsWith(`http://127.0.0.1:${String(port)}/#`)).toBe(true)
-    expect(logLines.some((line) => line.includes(pageUrl))).toBe(true)
+    expect(logLines.some((line) => line.includes(`http://127.0.0.1:${String(port)}/#...`))).toBe(true)
+    expect(logLines.some((line) => line.includes(keyOf(pageUrl)))).toBe(false)
   })
 
   it('AG-12 (7): the key is URL-safe and long enough for 128 random bits', () => {

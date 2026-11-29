@@ -26,6 +26,8 @@ function mspdi(tasks: string, extra = ''): string {
     `<Name>${BENCH_PROJECT.name ?? ''}</Name>`,
     `<StartDate>${BENCH_PROJECT.startDate ?? ''}</StartDate>`,
     '<MinutesPerDay>480</MinutesPerDay>',
+    // Why: the open path judges every row of table T-220 (FR-023), and IV-7 asks for one calendar.
+    '<Calendars><Calendar><UID>1</UID><Name>Standard</Name><IsBaseCalendar>1</IsBaseCalendar><WeekDays><WeekDay><DayType>1</DayType><DayWorking>0</DayWorking></WeekDay><WeekDay><DayType>2</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>3</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>4</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>5</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>6</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>7</DayType><DayWorking>0</DayWorking></WeekDay></WeekDays></Calendar></Calendars>',
     extra,
     `<Tasks>${tasks}</Tasks>`,
     '</Project>',

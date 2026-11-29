@@ -81,11 +81,12 @@ function firstNonBlankCharacter(text: string): string | null {
   return null
 }
 
-// Provisional: OPQ-7
+// Spec: OP-12
+// Why: table T-024 spells its extensions in lower case, so the name's extension is lowered before the lookup.
 /** @purity pure */
 function extensionOf(fileName: string): string {
   const dot = fileName.lastIndexOf('.')
-  return dot < 0 ? '' : fileName.slice(dot)
+  return dot < 0 ? '' : fileName.slice(dot).toLowerCase()
 }
 
 /** @purity pure */

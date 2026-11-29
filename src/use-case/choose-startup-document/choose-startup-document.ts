@@ -5,6 +5,7 @@
 // @publishes table T-064 row PI-14
 
 import type { Document } from '../../entity/document-model/document/document'
+import { validateImportedDocument } from '../validate-imported-document/validate-imported-document'
 
 export type StartupRow = 'BT-1' | 'BT-2' | 'BT-4'
 
@@ -43,10 +44,10 @@ export interface StartupChoice {
 }
 
 /** @purity pure */
-function noticesOfCandidates(candidates: StartupCandidates): readonly StartupNotice[] {
+function noticesOfCandidates(candidates: StartupCandidates, isEmbeddedRefused: boolean): readonly StartupNotice[] {
   const notices: StartupNotice[] = []
 
-  if (candidates.embedded.kind === 'unreadable') {
+  if (candidates.embedded.kind === 'unreadable' || isEmbeddedRefused) {
     notices.push({ row: 'BT-1', rule: 'FR-067', code: 'embeddedUnreadable' })
   }
   if (candidates.embedded.kind === 'entryCountNotOne') {
@@ -60,12 +61,22 @@ function noticesOfCandidates(candidates: StartupCandidates): readonly StartupNot
   return notices
 }
 
-// Spec: BO-2, T-034, IMPS-1072
-// Temporary: spec says the embedded document (BT-1) is validated as an import is (FR-023); here it is not (DFC-3631). Until: DFC-3631 is fixed.
+// Spec: FR-023, OP-5, BT-1
+// Why: the page already holds the embedded text, so no byte length is weighed; S-113 bounds what a person hands in.
+/** @purity pure */
+function isRefusedEmbedded(embedded: EmbeddedCandidate): boolean {
+  if (embedded.kind !== 'read') return false
+  return !validateImportedDocument({ document: embedded.document, byteLength: 0, emptyRowTaskUids: [] }).ok
+}
+
+// Spec: BO-2, T-034, IMPS-1072, FR-023
+// Why: an embedded document that breaks a row of table T-220 is told as unreadable and the next row is opened.
 /** @purity pure */
 export function chooseStartupDocument(candidates: StartupCandidates): StartupChoice {
+  const embedded = candidates.embedded
+  const isEmbeddedRefused = isRefusedEmbedded(embedded)
   const order: readonly (readonly [StartupRow, Document | null])[] = [
-    ['BT-1', candidates.embedded.kind === 'read' ? candidates.embedded.document : null],
+    ['BT-1', embedded.kind === 'read' && !isEmbeddedRefused ? embedded.document : null],
     ['BT-2', candidates.handed.kind === 'read' ? candidates.handed.document : null],
     ['BT-4', candidates.template],
   ]
@@ -74,5 +85,5 @@ export function chooseStartupDocument(candidates: StartupCandidates): StartupCho
   const row = won === undefined ? 'BT-4' : won[0]
   const document = won === undefined || won[1] === null ? candidates.template : won[1]
 
-  return { row, document, notices: noticesOfCandidates(candidates) }
+  return { row, document, notices: noticesOfCandidates(candidates, isEmbeddedRefused) }
 }
