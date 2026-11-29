@@ -405,7 +405,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoomYAtRectangleLabelFont` | entry | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#zoomYAtRectangleLabelFont` | PI-5 | 与えた字の大きさに、矩形（表 T-201 の `S-13`）の名称ラベルの字が等しくなる `zoomY`。 |
 | `assigneeLabelsOf` | file only | function | `src/entity/layout-engine/schedule-layout/assignee-label.ts#assigneeLabelsOf` | -- | function assigneeLabelsOf(schedule: ScheduleData): ReadonlyMap<number, string> |
 | `drawnGroups` | file only | function | `src/entity/layout-engine/schedule-layout/drawn-task-groups.ts#drawnGroups` | -- | function drawnGroups( schedule: ScheduleData, shownTaskUids: ReadonlySet<number> \| null = null, |
-| `nameLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelOf` | -- | function nameLabelOf(task: Task, reader: DayReader, datesWithYear: boolean \| null, settings: DrawnSettings): NameLabel |
+| `nameLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelOf` | -- | function nameLabelOf(task: Task, reader: DayReader, isYearShownInDates: boolean \| null, settings: DrawnSettings): NameLabel |
 | `nameLabelWidthOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelWidthOf` | -- | function nameLabelWidthOf(named: NameLabel, fontSize: number, settings: DrawnSettings): number |
 | `outsideLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#outsideLabelOf` | -- | function outsideLabelOf(assignee: string, percent: string): string |
 | `percentLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#percentLabelOf` | -- | function percentLabelOf(task: Task): string |
@@ -764,6 +764,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MergeChoices` | entry | interface | `src/use-case/import-document/import-document.ts#MergeChoices` | -- | interface MergeChoices |
 | `MergeMapping` | entry | type | `src/use-case/import-document/import-document.ts#MergeMapping` | -- | type MergeMapping = \| { readonly kind: 'allSame' } \| { readonly kind: 'allDifferent' } \| |
 | `OpenChoice` | entry | type | `src/use-case/import-document/import-document.ts#OpenChoice` | -- | type OpenChoice = 'replace' \| 'merge' \| 'baseline' |
+| `OriginMatch` | entry | interface | `src/use-case/import-document/import-document.ts#OriginMatch` | -- | interface OriginMatch |
 | `SourceJudgment` | entry | type | `src/use-case/import-document/import-document.ts#SourceJudgment` | -- | type SourceJudgment = 'sameMaster' \| 'differentMaster' \| 'undecidable' \| 'notJudged' |
 | `TaskMapping` | entry | type | `src/use-case/import-document/import-document.ts#TaskMapping` | -- | type TaskMapping = 'same' \| 'different' |
 | `TaskMappingDecision` | entry | interface | `src/use-case/import-document/import-document.ts#TaskMappingDecision` | -- | interface TaskMappingDecision |
@@ -1042,7 +1043,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `achromatic` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#achromatic` | PI-19 | 色を、明度を保ったまま無彩色にした色。 |
-| `actualOfCustom` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#actualOfCustom` | -- | function actualOfCustom(hex: string, dark: boolean, monochrome: boolean): string |
+| `actualOfCustom` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#actualOfCustom` | -- | function actualOfCustom(hex: string, isDarkTheme: boolean, isMonochrome: boolean): string |
 | `bandBaselineYOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#bandBaselineYOf` | PI-19 | 帯の箱と字の大きさから、字のベースラインの縦の位置を返す —— 帯の縦の中点から、字の大きさに 表 T-201 の `S-33` を掛けた長さだけ下である。 |
 | `BeneathPointerReading` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#BeneathPointerReading` | PI-19 | 型。 |
 | `beneathPointerReadingOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#beneathPointerReadingOf` | PI-19 | 下の絵（表 T-065 の `IF-1`）が指から読むもの —— ガイドカーソルを描く点・指が中にある実績ダミーのタスク・指が掴み代に載った進捗ステータスマークのタスクを返す。 |
@@ -1074,7 +1075,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
 | `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、表示するタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
 | `SchedulePicture` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SchedulePicture` | -- | type SchedulePicture = 'screen' \| 'export' |
-| `selectedLineWidth` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectedLineWidth` | -- | function selectedLineWidth(own: number, selected: boolean): number |
+| `selectedLineWidth` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectedLineWidth` | -- | function selectedLineWidth(own: number, isSelected: boolean): number |
 | `selectionFrameSvg` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectionFrameSvg` | -- | function selectionFrameSvg(box: ScreenRect, color: string, key: string): string |
 | `svgFromSchedule` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#svgFromSchedule` | PI-19 | `FR-080` |
 | `SvgSurface` | entry | interface | `src/adapter/svg-renderer/svg-surface.ts#SvgSurface` | PI-19 | 表 T-065 |
@@ -1092,11 +1093,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rulerSvg` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerSvg` | -- | function rulerSvg( layout: ScheduleLayout, settings: DrawnSettings, band: ScreenRect, weekStart: number, ground: string, ink: string, rule: string, weekdayWo... |
 | `guideCursorPointOf` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#guideCursorPointOf` | -- | function guideCursorPointOf( regions: ScreenRegions, guideCursorMode: ViewerValues['guideCursorMode'], pointer: Point \| null, ): Point \| null |
 | `JumpLandingRing` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#JumpLandingRing` | -- | interface JumpLandingRing |
-| `jumpLandingRingParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#jumpLandingRingParts` | -- | function jumpLandingRingParts( viewer: ViewerValues, input: RingInput & Pick<OverlaysInput, 'drawsOperationState'>, ): { readonly pinned: readonly string[]; ... |
+| `jumpLandingRingParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#jumpLandingRingParts` | -- | function jumpLandingRingParts( viewer: ViewerValues, input: RingInput & Pick<OverlaysInput, 'isOperationStateDrawn'>, ): { readonly pinned: readonly string[]... |
 | `OverlayParts` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#OverlayParts` | -- | interface OverlayParts |
 | `overlayParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#overlayParts` | -- | function overlayParts(input: OverlaysInput): OverlayParts |
 | `OverlaysInput` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#OverlaysInput` | -- | interface OverlaysInput |
-| `parentTaskParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#parentTaskParts` | -- | function parentTaskParts( geometry: ScheduleGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string, drawsOperationState: boolean, ): r... |
+| `parentTaskParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#parentTaskParts` | -- | function parentTaskParts( geometry: ScheduleGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string, isOperationStateDrawn: boolean, ):... |
 | `watermarkSvg` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#watermarkSvg` | -- | function watermarkSvg( area: ScreenRect, pictureWidth: number, mark: Watermark, ink: string, clipId: string, ): string |
 | `BaselineOutlineParts` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#BaselineOutlineParts` | -- | interface BaselineOutlineParts |
 | `baselineOutlineParts` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#baselineOutlineParts` | -- | function baselineOutlineParts(input: TaskFiguresInput, dash: readonly [number, number]): BaselineOutlineParts |
@@ -1306,8 +1307,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `FieldEntryHands` | file only | type | `src/framework/single-html-shell/field-entry.ts#FieldEntryHands` | -- | type FieldEntryHands = Pick< |
 | `FieldFocusRetries` | file only | type | `src/framework/single-html-shell/field-entry.ts#FieldFocusRetries` | -- | type FieldFocusRetries = ReturnType<typeof fieldFocusRetriesOf> |
 | `fieldFocusRetriesOf` | file only | function | `src/framework/single-html-shell/field-entry.ts#fieldFocusRetriesOf` | -- | function fieldFocusRetriesOf(hands: FieldEntryHands) |
-| `isCreatedNameEnded` | file only | function | `src/framework/single-html-shell/field-entry.ts#isCreatedNameEnded` | -- | function isCreatedNameEnded(hands: FieldEntryHands): boolean |
-| `isEditingField` | file only | function | `src/framework/single-html-shell/field-entry.ts#isEditingField` | -- | function isEditingField(hands: FieldEntryHands): boolean |
+| `isCreatedNameEndedIn` | file only | function | `src/framework/single-html-shell/field-entry.ts#isCreatedNameEndedIn` | -- | function isCreatedNameEndedIn(session: ScreenSession): boolean |
+| `isEditingFieldIn` | file only | function | `src/framework/single-html-shell/field-entry.ts#isEditingFieldIn` | -- | function isEditingFieldIn(session: ScreenSession): boolean |
 | `isFieldFocusWanted` | file only | function | `src/framework/single-html-shell/field-entry.ts#isFieldFocusWanted` | -- | function isFieldFocusWanted(hands: FieldEntryHands): boolean |
 | `issueCalendarCommand` | file only | function | `src/framework/single-html-shell/field-entry.ts#issueCalendarCommand` | -- | function issueCalendarCommand(hands: CalendarCommandHands, command: CalendarCommand, frame: FrameValues): void |
 | `isTimeShiftWrite` | file only | function | `src/framework/single-html-shell/field-entry.ts#isTimeShiftWrite` | -- | function isTimeShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean |
@@ -1366,7 +1367,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PointerFacing` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerFacing` | -- | type PointerFacing = 'start' \| 'end' |
 | `pointerImageOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerImageOf` | -- | function pointerImageOf( row: PointerRow, facing: PointerFacing = 'start', |
 | `PointerRow` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerRow` | -- | type PointerRow = \| 'PK-1' \| 'PK-3' \| 'PK-4' \| 'PK-5' \| 'PK-7' \| 'PK-8' \| 'PK-9' \| 'PK-10' \| 'PK-11' \| 'PK-12' \| 'PK-13' |
-| `pointerRowOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerRowOf` | -- | function pointerRowOf(hit: Grabbed \| null, armed: boolean): PointerRow \| null |
+| `pointerRowOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerRowOf` | -- | function pointerRowOf(hit: Grabbed \| null, isArmed: boolean): PointerRow \| null |
 | `PointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShape` | -- | type PointerShape = \| 'default' \| 'copy' \| 'grabbing' \| 'grab' \| 'pointer' \| 'col-resize' \| 'move' \| 'ew-resize' \| 'ns-resize' \| 'nwse-resize' \| 'nesw-resize' |
 | `readInstantOfWrite` | file only | function | `src/framework/single-html-shell/frame-loop.ts#readInstantOfWrite` | -- | function readInstantOfWrite(): string |
 | `readLocalMoment` | file only | function | `src/framework/single-html-shell/frame-loop.ts#readLocalMoment` | -- | function readLocalMoment(): string |
@@ -1397,6 +1398,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `recordFrame` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordFrame` | -- | function recordFrame( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, svg: string, drawnLayout: ScheduleLayout, ): ... |
 | `recordHappening` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordHappening` | -- | function recordHappening( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, input: HumanInput, ): void |
 | `recordLine` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordLine` | -- | function recordLine( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, what: string, detail: string, ): void |
+| `logAgentChangeTakenBack` | file only | function | `src/framework/single-html-shell/page-log.ts#logAgentChangeTakenBack` | -- | function logAgentChangeTakenBack(history: HeldDocument['history']): void |
+| `PageLogLevel` | file only | type | `src/framework/single-html-shell/page-log.ts#PageLogLevel` | -- | type PageLogLevel = 'error' \| 'warn' \| 'info' |
+| `writePageLog` | file only | function | `src/framework/single-html-shell/page-log.ts#writePageLog` | -- | function writePageLog(level: PageLogLevel, text: string, cause?: unknown): void |
 | `choiceStepOf` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#choiceStepOf` | -- | function choiceStepOf(mixed: Selection, input: HumanInput, answer: string \| null): ParentTaskChoiceStep \| null |
 | `isMixedParentPick` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#isMixedParentPick` | -- | function isMixedParentPick(picked: Selection): boolean |
 | `ParentTaskChoiceStep` | file only | type | `src/framework/single-html-shell/parent-task-hold.ts#ParentTaskChoiceStep` | -- | type ParentTaskChoiceStep = \| { readonly kind: 'kept' } \| { readonly kind: 'closed' } \| { readonly kind: 'picked'; readonly picked: Selection } export type P... |
@@ -1429,7 +1433,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupBandCeilingCacheOf` | file only | function | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#taskGroupBandCeilingCacheOf` | -- | function taskGroupBandCeilingCacheOf() |
 | `firstRowIdOf` | file only | function | `src/framework/single-html-shell/view-place.ts#firstRowIdOf` | -- | function firstRowIdOf(held: Document): string \| null |
 | `HeldViewPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#HeldViewPlace` | -- | type HeldViewPlace = ReturnType<typeof heldViewPlaceOf> |
-| `heldViewPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#heldViewPlaceOf` | -- | function heldViewPlaceOf( hands: ViewPlaceHands, startedFromTemplate: boolean \| undefined, ) |
+| `heldViewPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#heldViewPlaceOf` | -- | function heldViewPlaceOf( hands: ViewPlaceHands, isStartedFromTemplate: boolean \| undefined, ) |
 | `ScrollPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#ScrollPlace` | -- | type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }> |
 | `scrollPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#scrollPlaceOf` | -- | function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): ScrollPlace \| null |
 | `ViewPlaceHands` | file only | type | `src/framework/single-html-shell/view-place.ts#ViewPlaceHands` | -- | type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'> |
@@ -1592,6 +1596,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayFixTelling` | entry | type | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DelayFixTelling` | PI-37 | 型。 |
 | `delayReportColumnHeadings` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayReportColumnHeadings` | PI-37 | 遅延診断レポートの表（表 T-347）の列の一覧（列の行 ID・画面の名・値の種類）。 |
 | `delayReportTableRows` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayReportTableRows` | PI-37 | 遅延診断レポートの表に語と列のフィルターと並べ替えを当てた行を、画面に出す文字で答える。 |
+| `DifferenceReviewLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DifferenceReviewLine` | -- | interface DifferenceReviewLine extends MergeCandidateLine |
 | `dismissKeyOf` | entry | function | `src/adapter/screen-renderer/notices.ts#dismissKeyOf` | PI-37 | 表 T-037 の `NT-8` で人が消した告げを名指す鍵 |
 | `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 表示するタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
 | `DisplayLanguage` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#DisplayLanguage` | -- | type DisplayLanguage = 'ja' \| 'en' |
@@ -1896,7 +1901,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `anchoredEntry` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#anchoredEntry` | -- | function anchoredEntry( host: Document, item: CommandItem, anchors: Map<string, HTMLElement>, surface?: string, ): HTMLElement |
 | `anchorKey` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#anchorKey` | -- | function anchorKey(anchor: TooltipAnchor): string |
-| `appendAssignment` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#appendAssignment` | -- | function appendAssignment( host: Document, target: HTMLElement, written: string, wrapsWords: boolean, ): void |
+| `appendAssignment` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#appendAssignment` | -- | function appendAssignment( host: Document, target: HTMLElement, written: string, isWordWrapped: boolean, ): void |
 | `boxStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#boxStyle` | -- | function boxStyle(box: ScreenRect): string |
 | `chromeScaledPx` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#chromeScaledPx` | -- | function chromeScaledPx(px: number): number |
 | `commandEntry` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#commandEntry` | -- | function commandEntry(host: Document, item: CommandItem): HTMLElement |
@@ -1935,6 +1940,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NOTICE_BOX_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#NOTICE_BOX_ATTRIBUTE` | -- | const NOTICE_BOX_ATTRIBUTE = 'data-notice-box' |
 | `NOTICE_BOX_REASON_SEPARATOR` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#NOTICE_BOX_REASON_SEPARATOR` | -- | const NOTICE_BOX_REASON_SEPARATOR = ' ' |
 | `NOTICE_DISMISS_KEY_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#NOTICE_DISMISS_KEY_ATTRIBUTE` | -- | const NOTICE_DISMISS_KEY_ATTRIBUTE = 'data-notice' |
+| `ORIGIN_MATCH_NOTE_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#ORIGIN_MATCH_NOTE_ATTRIBUTE` | -- | const ORIGIN_MATCH_NOTE_ATTRIBUTE = 'data-origin-match-note' |
 | `pageGroundStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#pageGroundStyle` | PI-38 | 地の色の宣言 |
 | `PAINT` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#PAINT` | -- | const PAINT = |
 | `part` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#part` | -- | function part(host: Document, tag: string, role: string, style: string): HTMLElement |
@@ -2390,4 +2396,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `delayDiagnosisOf` | entry | function | `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
 
-Totals: 1220 name(s) leave through a public entry (626 of them published by table T-064), 900 more are exported by a file and not by its entry.
+## ConsultAiOnSchedule (PI-56, `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
+| `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
+
+Totals: 1225 name(s) leave through a public entry (627 of them published by table T-064), 903 more are exported by a file and not by its entry.

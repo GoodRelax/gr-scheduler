@@ -2453,7 +2453,7 @@ def color_block(name):
            '  readonly [specTableRowId: string]: {',
            '    readonly light: string',
            '    readonly dark: string',
-           '    readonly followsHue: boolean',
+           '    readonly isFollowingHue: boolean',
            '  }',
            '} = {']
     for row_id in COLOR_TARGETS[name]:
@@ -2484,7 +2484,7 @@ def color_block(name):
                     % (row_id, side, name))
             cells[side] = cell['color']
         follows = 'H' in cells['light'] or 'H' in cells['dark']
-        out.append("  '%s': { light: '%s', dark: '%s', followsHue: %s },"
+        out.append("  '%s': { light: '%s', dark: '%s', isFollowingHue: %s },"
                    % (row_id, cells['light'], cells['dark'],
                       'true' if follows else 'false'))
     out.append('}')

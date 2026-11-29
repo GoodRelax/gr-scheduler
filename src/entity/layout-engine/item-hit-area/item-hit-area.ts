@@ -367,7 +367,7 @@ type RegionSeed = {
   readonly type: TypeName
   readonly taskUid: number
   readonly anchorX: number
-  readonly finishSide?: true
+  readonly isFinishSide?: true
 }
 
 type Region = {
@@ -376,7 +376,7 @@ type Region = {
   readonly item: Item
   readonly center: Point
   readonly anchorX: number
-  readonly finishSide: boolean
+  readonly isFinishSide: boolean
   readonly taskUid: number | null
   readonly nearness?: readonly number[]
   /** @purity pure */
@@ -393,7 +393,7 @@ function taskRegion(seed: RegionSeed, across: Span, down: Span): Region | null {
     item: { kind: 'task', taskUid: seed.taskUid },
     center: centerOf(rect),
     anchorX: seed.anchorX,
-    finishSide: seed.finishSide === true,
+    isFinishSide: seed.isFinishSide === true,
     taskUid: seed.taskUid,
     covers: (x, y) => isInsideRect(x, y, rect),
   }
@@ -485,7 +485,7 @@ function planRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region | n
         clippedToMidline(bandSpan(band, sizes['S-271']), shape.midline, 'above'),
       ),
       taskRegion(
-        { grab: 'GA-11', type: 'planEnd', taskUid: uid, anchorX: finish.x, finishSide: true },
+        { grab: 'GA-11', type: 'planEnd', taskUid: uid, anchorX: finish.x, isFinishSide: true },
         centeredSpan(finish.x, sizes['S-272']),
         clippedToMidline(bandSpan(band, sizes['S-273']), shape.midline, 'above'),
       ),
@@ -498,7 +498,7 @@ function planRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region | n
       bandSpan(band, sizes['S-252']),
     ),
     taskRegion(
-      { grab: 'GA-2', type: 'planEnd', taskUid: uid, anchorX: rightOf(band), finishSide: true },
+      { grab: 'GA-2', type: 'planEnd', taskUid: uid, anchorX: rightOf(band), isFinishSide: true },
       endSpan(rightOf(band), sizes['S-253'], sizes['S-254'], 'right'),
       bandSpan(band, sizes['S-255']),
     ),
@@ -527,7 +527,7 @@ function actualRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region |
   if (shape.family === 'milestone') {
     const box = grown(band, sizes['S-280'], sizes['S-281'])
     return [taskRegion(
-      { grab: 'GA-16', type: 'actualEnd', taskUid: uid, anchorX: centerOf(band).x, finishSide: true },
+      { grab: 'GA-16', type: 'actualEnd', taskUid: uid, anchorX: centerOf(band).x, isFinishSide: true },
       acrossOf(box),
       downOf(box),
     )]
@@ -542,7 +542,7 @@ function actualRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region |
         clippedToMidline(bandSpan(band, sizes['S-275']), shape.midline, 'below'),
       ),
       taskRegion(
-        { grab: 'GA-13', type: 'actualEnd', taskUid: uid, anchorX: finish.x, finishSide: true },
+        { grab: 'GA-13', type: 'actualEnd', taskUid: uid, anchorX: finish.x, isFinishSide: true },
         centeredSpan(finish.x, sizes['S-276']),
         clippedToMidline(bandSpan(band, sizes['S-277']), shape.midline, 'below'),
       ),
@@ -556,7 +556,7 @@ function actualRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region |
       bandSpan(band, sizes['S-258']),
     ),
     taskRegion(
-      { grab: 'GA-4', type: 'actualEnd', taskUid: uid, anchorX: rightOf(band), finishSide: true },
+      { grab: 'GA-4', type: 'actualEnd', taskUid: uid, anchorX: rightOf(band), isFinishSide: true },
       endSpan(rightOf(band), sizes['S-259'], Math.min(sizes['S-260'], half), 'right'),
       bandSpan(band, sizes['S-261']),
     ),
@@ -587,7 +587,7 @@ function dummyRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region | 
         clippedToMidline(bandSpan(ink, sizes['S-288']), shape.midline, 'below'),
       ),
       taskRegion(
-        { grab: 'GA-22', type: 'dummy', taskUid: uid, anchorX: rightOf(ink), finishSide: true },
+        { grab: 'GA-22', type: 'dummy', taskUid: uid, anchorX: rightOf(ink), isFinishSide: true },
         clippedAcross(centeredSpan(rightOf(ink), sizes['S-289']), middle, 'right'),
         clippedToMidline(bandSpan(ink, sizes['S-290']), shape.midline, 'below'),
       ),
@@ -601,7 +601,7 @@ function dummyRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region | 
       bandSpan(ink, sizes['S-264']),
     ),
     taskRegion(
-      { grab: 'GA-6', type: 'dummy', taskUid: uid, anchorX: rightOf(ink), finishSide: true },
+      { grab: 'GA-6', type: 'dummy', taskUid: uid, anchorX: rightOf(ink), isFinishSide: true },
       endSpan(rightOf(ink), sizes['S-265'], Math.min(sizes['S-266'], half), 'right'),
       bandSpan(ink, sizes['S-267']),
     ),
@@ -706,14 +706,14 @@ function regionsOfTask(shape: TaskShape, sizes: GrabSizes): readonly (Region | n
 function dependencyRegionOf(
   line: DependencyGeometry,
   sizes: GrabSizes,
-  onShape: boolean,
+  isOnShape: boolean,
   isWholeRoute: boolean,
 ): Region | null {
   const drawn = isWholeRoute ? line.points : line.drawnPoints
   const box = boxOfPath(drawn)
   if (box === null) return null
   const half = (line.strokeWidth ?? 0) / 2
-  const reach = onShape ? half : half + sizes['S-285']
+  const reach = isOnShape ? half : half + sizes['S-285']
   const head = (isWholeRoute ? line.wholeRouteHead : line.head) ?? []
   return lineRegionOf(line, box, 'GA-19', 'dependency',
     (x, y) => isInsideOutline(x, y, head) || isOnTheStroke(x, y, drawn, reach))
@@ -735,7 +735,7 @@ function lineRegionOf(
 ): Region {
   return {
     grab, type, item: dependencyItemOf(line), center: centerOf(box), anchorX: rightOf(box),
-    finishSide: false, taskUid: null, covers,
+    isFinishSide: false, taskUid: null, covers,
   }
 }
 
@@ -755,14 +755,14 @@ function nearnessOf(line: DependencyGeometry, farUid: number, shapes: readonly T
 function continuationRegionOf(
   line: DependencyGeometry,
   sizes: GrabSizes,
-  onShape: boolean,
+  isOnShape: boolean,
 ): Region | null {
   const mark = line.continuation
   const box = mark === null ? null : boxOfPath(mark.dots)
   if (mark === null || box === null) return null
   const reach = grown(box, mark.radius + sizes['S-363'], mark.radius + sizes['S-363'])
   return lineRegionOf(line, box, 'GA-24', 'dependencyContinuation', (x, y) =>
-    onShape
+    isOnShape
       ? mark.dots.some((dot) => Math.hypot(x - dot.x, y - dot.y) <= mark.radius)
       : isInsideRect(x, y, reach))
 }
@@ -849,12 +849,12 @@ export interface PointerWalk {
 }
 
 /** @purity pure */
-function linesOf(geometry: ScheduleGeometry, sizes: GrabSizes, onShape: boolean, landed: LandedLink): readonly LineRegions[] {
+function linesOf(geometry: ScheduleGeometry, sizes: GrabSizes, isOnShape: boolean, landed: LandedLink): readonly LineRegions[] {
   const cut = geometry.pinnedBand ?? null
   return geometry.dependencies.map((line, index) => {
     const isWholeRoute = isLanded(landed, line)
-    const region = dependencyRegionOf(line, sizes, onShape, isWholeRoute)
-    const mark = isWholeRoute ? null : continuationRegionOf(line, sizes, onShape)
+    const region = dependencyRegionOf(line, sizes, isOnShape, isWholeRoute)
+    const mark = isWholeRoute ? null : continuationRegionOf(line, sizes, isOnShape)
     const isCut = isLineScrolling(cut, line, isWholeRoute)
     return {
       line,
@@ -899,10 +899,10 @@ export function pointerWalkOf(geometry: ScheduleGeometry, sizes: GrabSizes, land
 
 // Trap: the nearness walks every shape, so it is asked only of a mark that covers the point.
 /** @purity pure */
-function claimingRegions(walk: PointerWalk, x: number, y: number, onShape: boolean): readonly Region[] {
+function claimingRegions(walk: PointerWalk, x: number, y: number, isOnShape: boolean): readonly Region[] {
   const out = walk.taskRegions.filter((region) => region.covers(x, y))
-  const isInkOnlyInPlanEndGrab = !onShape && out.some((region) => region.type === 'planEnd')
-  for (const { line, index, region, mark } of onShape ? walk.linesOnShape : walk.linesOffShape) {
+  const isInkOnlyInPlanEndGrab = !isOnShape && out.some((region) => region.type === 'planEnd')
+  for (const { line, index, region, mark } of isOnShape ? walk.linesOnShape : walk.linesOffShape) {
     const answering = isInkOnlyInPlanEndGrab ? walk.linesOnShape[index]?.region ?? null : region
     if (isCovering(answering, x, y)) out.push(answering)
     if (mark !== null && line.continuation !== null && mark.covers(x, y)) {
@@ -944,9 +944,9 @@ function keptByVerticalNearness(
 
 // Spec: HT-3, IMPS-1626, IMPS-1627, IMPS-1609
 /** @purity pure */
-function orderFor(onShape: boolean, onMarkerBox: boolean): readonly TypeName[] {
-  if (onMarkerBox) return ON_MARKER_BOX_ORDER
-  return onShape ? ON_SHAPE_ORDER : OFF_SHAPE_ORDER
+function orderFor(isOnShape: boolean, isOnMarkerBox: boolean): readonly TypeName[] {
+  if (isOnMarkerBox) return ON_MARKER_BOX_ORDER
+  return isOnShape ? ON_SHAPE_ORDER : OFF_SHAPE_ORDER
 }
 
 // Spec: EL-13
@@ -973,7 +973,7 @@ function beats(one: Region, held: Region, order: readonly TypeName[], x: number,
   const rank = nearnessOrder(one.nearness, held.nearness)
   if (rank !== 0) return rank < 0
   if (one.anchorX !== held.anchorX) return one.anchorX > held.anchorX
-  return one.finishSide && !held.finishSide
+  return one.isFinishSide && !held.isFinishSide
 }
 
 // Spec: IMPS-1626
@@ -994,15 +994,15 @@ function isInsideOrNull(box: ScreenRect | null, x: number, y: number): boolean {
 // Spec: GR-23, T-267, IMPS-1621, IMPS-1625, IMPS-1742, IMPS-1692, IMPS-1608
 /** @purity pure */
 function scheduleShapeHitOf(walk: PointerWalk, covered: readonly TaskShape[], x: number, y: number): Hit | null {
-  const onShape = covered.length > 0
-  const claiming = claimingRegions(walk, x, y, onShape)
-  const kept = onShape
+  const isOnShape = covered.length > 0
+  const claiming = claimingRegions(walk, x, y, isOnShape)
+  const kept = isOnShape
     ? keptOnTheShape(claiming, covered)
     : keptByVerticalNearness(claiming, walk.shapes, y)
-  const onMarkerBox = walk.shapes.some(
+  const isOnMarkerBox = walk.shapes.some(
     (one) => isInsideOrNull(one.markerBox, x, y) || isInsideOrNull(one.resumeBox, x, y),
   )
-  return bestOf(kept, orderFor(onShape, onMarkerBox), x, y)
+  return bestOf(kept, orderFor(isOnShape, isOnMarkerBox), x, y)
 }
 
 // Spec: GR-10, GR-11
@@ -1122,7 +1122,7 @@ function noteHitOf(
   x: number,
   y: number,
   sizes: GrabSizes,
-  onShape: boolean,
+  isOnShape: boolean,
 ): Hit | null {
   const comment = commentBoxHitOf(geometry.commentBoxes, x, y, sizes)
   if (comment !== null) return comment
@@ -1134,7 +1134,7 @@ function noteHitOf(
   for (const box of highlights) {
     // Why: HB-12 measures the reach from the drawn line's edge, so it starts at half the drawn width (0 with no line).
     const half = (box.strokeWidthPx ?? 0) / 2
-    if (isOnTheFrame(x, y, box.box, onShape ? half : half + sizes['S-293'])) {
+    if (isOnTheFrame(x, y, box.box, isOnShape ? half : half + sizes['S-293'])) {
       return highlightHit(box, { kind: 'body' })
     }
   }

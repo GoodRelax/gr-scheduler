@@ -101,6 +101,7 @@ import {
   type MergeMapping,
 } from './frame-loop'
 import type { HeldViewPlace } from './view-place'
+import { writePageLog } from './page-log'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -599,7 +600,10 @@ export function documentFileFlowOf(
     if (store === undefined) return hands.endFileOperation(DOCUMENT_OPEN_FAILED)
     const opening = openRoute === 'reopen' ? reopenDocumentIntoHold(hands, flow, store) : openDocumentIntoHold(hands, flow, store, openRoute)
     void opening
-      .catch(() => hands.raiseNotice(READING_BROKE_REASON, null))
+      .catch(/** @purity non-pure */ (error: unknown) => {
+        writePageLog('error', 'reading a document file broke', error)
+        hands.raiseNotice(READING_BROKE_REASON, null)
+      })
       .finally(() => hands.endFileOperation(DOCUMENT_OPEN_FAILED))
   }
 
@@ -612,7 +616,10 @@ export function documentFileFlowOf(
     // OP-10 gives the written copy the startup template's place; the held document keeps its own.
     const asked = viewPlace.documentToWrite(hands.readHeld().document)
     void documentFileWriting(hands, flow, store, asked, writeForm)
-      .catch(() => hands.raiseNotice(WRITING_BROKE_REASON, null))
+      .catch(/** @purity non-pure */ (error: unknown) => {
+        writePageLog('error', 'writing a document file broke', error)
+        hands.raiseNotice(WRITING_BROKE_REASON, null)
+      })
       .finally(() => hands.endFileOperation(DOCUMENT_FILE_WRITE_ENDED))
   }
 
@@ -892,9 +899,9 @@ export async function openDocumentIntoHold(
   const importing = {
     incoming,
     format: readIn.format,
-    validationPassed: true,
-    anotherOpenInProgress: false,
-    unsavedEditsDiscardConfirmed: isDiscardConfirmed,
+    isValidationPassed: true,
+    isAnotherOpenInProgress: false,
+    isUnsavedEditsDiscardConfirmed: isDiscardConfirmed,
     merge: null,
     defaultSettings: DEFAULT_DOCUMENT_SETTINGS,
     importSessionId: crypto.randomUUID(),
@@ -917,6 +924,9 @@ export async function openDocumentIntoHold(
         incomingUid: candidate.incomingTaskUid,
         currentName: candidate.currentTaskName,
         incomingName: candidate.incomingTaskName,
+        ...(candidate.alsoMatchedByOrigin === undefined
+          ? {}
+          : { originMatchedName: candidate.alsoMatchedByOrigin.incomingTaskName }),
       })),
       newer.couldNotBeRead,
     )
@@ -1110,7 +1120,7 @@ async function backupHeldDocumentToFile(
     bytes: new TextEncoder().encode(savedDocumentText(saved, readInstantOfWrite())),
     suggestedFileName: delayFixBackupFileNameOf(saved.scheduleData.project?.title ?? '', readLocalMoment(), extension),
     extension,
-    shouldBecomeOpenedFile: false,
+    isBecomingOpenedFile: false,
     askToWriteOver: async (there) => there.kind === 'empty' || (await flow.askToWriteOverDestination()),
   })
   if (writing.ok) return hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)

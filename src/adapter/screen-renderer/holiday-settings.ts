@@ -326,8 +326,8 @@ function refusedExceptionOrdinals(refusals: readonly CalendarDraftRefusal[]): Re
 function exceptionLineOf(exception: Exception, index: number, isRefused: boolean, language: DisplayLanguage): HolidayExceptionLine {
   const target = String(index)
   const remove = entryOf(REMOVE_EXCEPTION_ENTRY, language, { target })
-  const cell = (column: 'name' | 'fromDate' | 'toDate', text: string, refused: boolean, isDisabled = false): HolidaySettingsCell =>
-    cellOf(EXCEPTION_ROW, { holder: 'calendarDraft', column, index }, column === 'name' ? 'text' : 'date', text, { isRefused: refused, hint: '', isDisabled })
+  const cell = (column: 'name' | 'fromDate' | 'toDate', text: string, isRefused: boolean, isDisabled = false): HolidaySettingsCell =>
+    cellOf(EXCEPTION_ROW, { holder: 'calendarDraft', column, index }, column === 'name' ? 'text' : 'date', text, { isRefused: isRefused, hint: '', isDisabled })
   const name = exception.name ?? ''
   if (!isNonRecurringException(exception)) {
     return { name: cell('name', name, false, true), from: null, to: null, kind: null, repeatingText: holidayWord('repeating', language), remove }

@@ -80,7 +80,7 @@ const t236Row = (id: string) => {
   if (found === undefined) throw new Error(`table T-236 has no row ${id}`)
   return found
 }
-const followsHue = (id: string): boolean => (t236Row(id).by[HUE_COLUMN] ?? '').trim() === FOLLOWS
+const isFollowingHue = (id: string): boolean => (t236Row(id).by[HUE_COLUMN] ?? '').trim() === FOLLOWS
 
 type Rgb = readonly [number, number, number]
 
@@ -210,15 +210,15 @@ describe(`CV-9 (4) -- ${CV_9_TRANSPARENT_WORD}`, () => {
 
 describe(`CV-9 (2) -- ${CV_9_THEME_OR_DEFAULT}`, () => {
   it.each(NULL_ROWS)('%s.%s: null draws %s, so the entrance tooltip reads by its hue column', (holder, column, row) => {
-    const expected = followsHue(row) ? colorWordOf('themeHint') : colorWordOf('defaultColor')
+    const expected = isFollowingHue(row) ? colorWordOf('themeHint') : colorWordOf('defaultColor')
     expect(colorOf(colorControlOf(holder, column)).theme.hint).toBe(expected)
   })
 
   it('premise: the five rows split both ways (S-155 and S-146 follow the hue; S-312 and S-147 do not)', () => {
-    expect(followsHue('S-155')).toBe(true)
-    expect(followsHue('S-146')).toBe(true)
-    expect(followsHue('S-312')).toBe(false)
-    expect(followsHue('S-147')).toBe(false)
+    expect(isFollowingHue('S-155')).toBe(true)
+    expect(isFollowingHue('S-146')).toBe(true)
+    expect(isFollowingHue('S-312')).toBe(false)
+    expect(isFollowingHue('S-147')).toBe(false)
   })
 
   it.each([

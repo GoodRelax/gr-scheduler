@@ -44,7 +44,7 @@ const partOf = (part: string, entry: string | null, extra: Record<string, unknow
 
 function probeBench(
   document: Record<string, unknown>,
-  options: { readonly fromTemplate?: boolean; readonly surface?: Partial<ScreenSurface> } = {},
+  options: { readonly isFromTemplate?: boolean; readonly surface?: Partial<ScreenSurface> } = {},
 ): ProbeBench {
   const global = globalThis as unknown as Record<string, unknown>
   const realRaf = global['requestAnimationFrame']
@@ -77,7 +77,7 @@ function probeBench(
     undefined,
     undefined,
     undefined,
-    options.fromTemplate === true,
+    options.isFromTemplate === true,
   )
   drain()
   const send = (input: HumanInput): void => {
@@ -163,7 +163,7 @@ const marginsOf = (loop: FrameLoop): { left: number; right: number; width: numbe
 describe('A: FR-055 / S-332 -- the first fit after a template start leaves the margin on both sides', () => {
   it('the first press of IC-10 on a document that stores no place (the startup template) leaves S-332 each side', () => {
     // Spec: FR-055, S-332, OP-10
-    const built = started(seededDocument(NO_STORED_PLACE), { fromTemplate: true })
+    const built = started(seededDocument(NO_STORED_PLACE), { isFromTemplate: true })
     built.press('App Header', 'IC-10')
     const { left, right, width } = marginsOf(built.loop)
     expect(left, 'the left margin').toBeCloseTo(width * settingOf('S-332'), 0)

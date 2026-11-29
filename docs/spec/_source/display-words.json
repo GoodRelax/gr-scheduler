@@ -4260,6 +4260,13 @@
     "ja": "別のものとして取り込むと、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります",
     "en": "Taken in as a separate task, it loses its link to the original WBS ledger and cannot be written back to the other side"
    }
+  },
+  {
+   "part": "originMatchNote",
+   "text": {
+    "ja": "このタスクには、取り込んだ記録から「{name}」も当たります。同じとすると、こちらを採り、「{name}」を別のタスクとして足します",
+    "en": "\"{name}\" also matches this task by its import record. Same takes this one and adds \"{name}\" as a separate task"
+   }
   }
  ],
  "arms": [

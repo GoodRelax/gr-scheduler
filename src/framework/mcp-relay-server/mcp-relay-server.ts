@@ -188,7 +188,7 @@ interface WebSocketLink {
   readonly onText: (text: string) => void
   buffered: Buffer
   fragments: Buffer[] | null
-  closing: boolean
+  isClosing: boolean
 }
 
 interface RelayState {
@@ -200,7 +200,7 @@ interface RelayState {
   page: WebSocketLink | null
   nextPageCallId: number
   readonly pageCalls: Map<number, (answer: RelayedAnswer | null) => void>
-  watchSubscribed: boolean
+  isWatchSubscribed: boolean
   notices: unknown[]
   isDroppingNotices: boolean
   readonly noticeWaiters: Set<() => void>
@@ -280,14 +280,14 @@ function encodedFrameOf(opcode: number, payload: Buffer): Buffer {
 
 /** @purity non-pure */
 function sendText(link: WebSocketLink, text: string): void {
-  if (link.closing) return
+  if (link.isClosing) return
   link.socket.write(encodedFrameOf(OPCODE_TEXT, Buffer.from(text, 'utf8')))
 }
 
 /** @purity non-pure */
 function closeWebSocket(link: WebSocketLink, code: number): void {
-  if (link.closing) return
-  link.closing = true
+  if (link.isClosing) return
+  link.isClosing = true
   const payload = Buffer.alloc(CLOSE_CODE_BYTES)
   payload.writeUInt16BE(code)
   link.socket.end(encodedFrameOf(OPCODE_CLOSE, payload))
@@ -343,7 +343,7 @@ function handleDataFrame(link: WebSocketLink, frame: Frame): void {
 /** @purity non-pure */
 function receiveChunk(link: WebSocketLink, chunk: Buffer): void {
   link.buffered = link.buffered.length === 0 ? chunk : Buffer.concat([link.buffered, chunk])
-  while (!link.closing) {
+  while (!link.isClosing) {
     const read = frameOf(link.buffered)
     if (read === 'incomplete') return
     if (read === 'protocolError' || read === 'tooBig') {
@@ -358,7 +358,7 @@ function receiveChunk(link: WebSocketLink, chunk: Buffer): void {
 
 /** @purity non-pure */
 function openWebSocket(socket: Socket, onText: (text: string) => void, onClosed: () => void): WebSocketLink {
-  const link: WebSocketLink = { socket, onText, buffered: Buffer.alloc(0), fragments: null, closing: false }
+  const link: WebSocketLink = { socket, onText, buffered: Buffer.alloc(0), fragments: null, isClosing: false }
   socket.setNoDelay(true)
   socket.on('data', (chunk: Buffer) => receiveChunk(link, chunk))
   // Trap: the http server keeps its sockets half-open, so without this a page that goes
@@ -461,7 +461,7 @@ function presentKey(state: RelayState, link: WebSocketLink, text: string): void 
 function dropPage(state: RelayState, link: WebSocketLink): void {
   if (state.page !== link) return
   state.page = null
-  state.watchSubscribed = false
+  state.isWatchSubscribed = false
   state.notices = []
   const settles = [...state.pageCalls.values()]
   state.pageCalls.clear()
@@ -641,7 +641,7 @@ function isInside(folder: string, path: string): boolean {
 // Why: `path` is absolute and is what the AI is told (AV-21 savedFilePath), so it can tell the person where the file is.
 interface SaveTarget {
   readonly path: string
-  readonly exists: boolean
+  readonly isExisting: boolean
 }
 
 /** @purity non-pure */
@@ -671,7 +671,7 @@ async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise
   if (held !== null && !held.isFile()) {
     return relayRefusalResult('badFileName', `fileName ${fileName} names a folder or a link, not a file`)
   }
-  return { path, exists: held !== null }
+  return { path, isExisting: held !== null }
 }
 
 /** @purity pure */
@@ -701,14 +701,14 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
   const temporary = join(dirname(target.path), `.${basename(target.path)}.${randomBytes(TEMP_NAME_BYTES).toString('hex')}.tmp`)
   try {
     await writeFile(temporary, bytes, { flag: 'wx' })
-    if (target.exists) await rename(target.path, `${target.path}${BAK_SUFFIX}`)
+    if (target.isExisting) await rename(target.path, `${target.path}${BAK_SUFFIX}`)
     await rename(temporary, target.path)
   } catch (error) {
     // Why: the write's own error is the one told; a temporary that was never made has nothing to remove.
     await unlink(temporary).catch(() => undefined)
     return relayRefusalResult('saveFolderUnavailable', `${target.path} could not be written: ${String(error)}`)
   }
-  const saved = { isAccepted: true, savedFilePath: target.path, bytes: bytes.length, backupFilePath: target.exists ? `${target.path}${BAK_SUFFIX}` : null }
+  const saved = { isAccepted: true, savedFilePath: target.path, bytes: bytes.length, backupFilePath: target.isExisting ? `${target.path}${BAK_SUFFIX}` : null }
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
 }
 
@@ -729,7 +729,7 @@ async function saveResultOf(
   /** @purity non-pure */
   const judged = async (): Promise<SaveTarget | McpToolResult> => {
     const target = await saveTargetOf(state.options, fileName as string)
-    return 'path' in target && target.exists && !mayReplace ? fileExistsResult(target) : target
+    return 'path' in target && target.isExisting && !mayReplace ? fileExistsResult(target) : target
   }
   const before = await judged()
   if (!('path' in before)) return before
@@ -774,12 +774,12 @@ async function watchResultOf(
 ): Promise<McpToolResult> {
   const page = state.page
   if (page === null) return pageNotConnectedResult(state.pageUrl)
-  if (!state.watchSubscribed) {
-    state.watchSubscribed = true
+  if (!state.isWatchSubscribed) {
+    state.isWatchSubscribed = true
     const subscribed = await pageResultOf(state, call, canceled)
     if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
     if (subscribed.isError === true || subscribed.structuredContent?.['isAccepted'] === false) {
-      state.watchSubscribed = false
+      state.isWatchSubscribed = false
       return subscribed
     }
   }
@@ -1045,7 +1045,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     page: null,
     nextPageCallId: 1,
     pageCalls: new Map(),
-    watchSubscribed: false,
+    isWatchSubscribed: false,
     notices: [],
     isDroppingNotices: false,
     noticeWaiters: new Set(),

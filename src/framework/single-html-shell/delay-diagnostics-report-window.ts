@@ -101,7 +101,7 @@ function handOutMarkdown(entry: IconId, held: ReportHeld, outlets: ReportOutlets
       bytes: new TextEncoder().encode(text),
       suggestedFileName: delayDiagnosticsReportFileNameOf(held.documentName, held.report.statusDate),
       extension: DELAY_DIAGNOSTICS_REPORT_EXTENSION,
-      shouldBecomeOpenedFile: false,
+      isBecomingOpenedFile: false,
       askToWriteOver: async (there) => !(there.kind === 'occupied' && there.bytes.byteLength > 0) || (await outlets.confirmOverwrite()),
     })
     .then((writing) => (writing.ok ? undefined : outlets.raiseFileFault(writing.fault)))
@@ -118,7 +118,7 @@ function handOutFixLogTsv(held: ReportHeld, outlets: ReportOutlets): void {
       bytes: new TextEncoder().encode(text),
       suggestedFileName: delayFixLogFileNameOf(held.documentName, localMomentOf(new Date()), DELAY_FIX_LOG_EXTENSION),
       extension: DELAY_FIX_LOG_EXTENSION,
-      shouldBecomeOpenedFile: false,
+      isBecomingOpenedFile: false,
       askToWriteOver: async (there) => !(there.kind === 'occupied' && there.bytes.byteLength > 0) || (await outlets.confirmOverwrite()),
     })
     .then((writing) => (writing.ok ? undefined : outlets.raiseFileFault(writing.fault)))

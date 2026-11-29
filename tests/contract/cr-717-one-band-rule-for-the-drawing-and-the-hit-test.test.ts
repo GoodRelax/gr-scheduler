@@ -106,7 +106,7 @@ const drawnInBand = (isLanding: boolean): boolean => {
     dependencyHaloMaskId: 'halo',
     width: SCREEN.width,
     height: SCREEN.height,
-    skipsOffScreen: false,
+    isOffScreenSkipped: false,
     drawnFrom: 0,
     drawnTo: 0,
     drawnLeftOf: 0,

@@ -49,8 +49,7 @@ export const FIELD_ROW_OF_IN_PLACE_TARGET: Readonly<Record<InPlaceKind, string>>
   highlightBoxStroke: HIGHLIGHT_BOX_STROKE_FIELD_ROW,
 }
 
-// Why: counted in frames, not ms: each try needs a drawn frame, and a held control let go lands on
-// the next; 10 bounds the frames asked for, and IN-5b keeps trying on later frames and keys.
+// Why: frames, not ms: each try needs a drawn frame; 10 bounds them, and IN-5b keeps trying on later keys.
 const FIELD_FOCUS_RETRY_FRAMES = 10
 
 
@@ -61,8 +60,13 @@ function fieldFocusWantedIn(session: ScreenSession): string | null {
 }
 
 /** @purity pure */
-function isEditingFieldIn(session: ScreenSession): boolean {
+export function isEditingFieldIn(session: ScreenSession): boolean {
   return session.fieldEntry.fieldEditState.kind === 'editingField'
+}
+
+/** @purity pure */
+export function isCreatedNameEndedIn(session: ScreenSession): boolean {
+  return session.fieldEntry.createdTaskNamingState.kind === 'createdNameEnded'
 }
 
 /** @purity pure */
@@ -159,18 +163,6 @@ export function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues
   for (const notice of hands.screen.surface.readFieldEditNotices?.() ?? []) {
     hands.sendToSession(fieldEditEventOf(notice), frame)
   }
-}
-
-/** @purity non-pure */
-export function isEditingField(hands: FieldEntryHands): boolean {
-  drainFieldEditNotices(hands, hands.readValues())
-  return isEditingFieldIn(hands.readSession())
-}
-
-/** @purity non-pure */
-export function isCreatedNameEnded(hands: FieldEntryHands): boolean {
-  drainFieldEditNotices(hands, hands.readValues())
-  return hands.readSession().fieldEntry.createdTaskNamingState.kind === 'createdNameEnded'
 }
 
 // Spec: IN-5a

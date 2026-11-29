@@ -327,10 +327,10 @@
    "to": "docs/spec/_source/components.json",
    "family": "component names",
    "fields": {
-    "component": 51
+    "component": 52
    },
    "prefixes": [],
-   "count": 51
+   "count": 52
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -808,7 +808,7 @@
   {
    "from": "docs/spec/_source/components.json",
    "to": "docs/spec UIDs",
-   "count": 84
+   "count": 86
   },
   {
    "from": "docs/spec/_source/components.json",
@@ -1153,7 +1153,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 218
+   "count": 219
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1709,7 +1709,7 @@
   "docs/spec/05-07-design.md": {
    "BO": 5,
    "CA": 4,
-   "CP": 51,
+   "CP": 52,
    "CS": 4,
    "EG": 8,
    "FT": 5,
@@ -1740,7 +1740,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 5,
-   "UF": 199,
+   "UF": 201,
    "UT": 17,
    "VM": 4,
    "WS": 7
@@ -1749,7 +1749,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 25
+   "OPQ": 23
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 28,
@@ -1781,7 +1781,7 @@
    "PR": 44
   },
   "docs/spec/_source/published-entries.json": {
-   "PI": 51
+   "PI": 52
   },
   "docs/spec/_source/settings.json": {
    "S": 524

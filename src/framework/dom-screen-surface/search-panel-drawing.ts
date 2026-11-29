@@ -1022,13 +1022,13 @@ function columnWidthsRewrittenInPlace(tableBox: Element, widths: readonly number
   if (headings.some((cell, at) => at > firstChanged && cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE))) pinFixedColumns(tableBox)
 }
 
-// Why: the heading's IC-122 and the drawn filter both name their column; wantsEntry tells them apart (SV-7).
+// Why: the heading's IC-122 and the drawn filter both name their column; isEntryWanted tells them apart (SV-7).
 /** @purity semi-pure-mutable */
-function filterColumnAbove(start: Element | null, layer: Element, wantsEntry: boolean): string | null {
+function filterColumnAbove(start: Element | null, layer: Element, isEntryWanted: boolean): string | null {
   for (let node: Element | null = start; node !== null && node !== layer; node = node.parentElement) {
     const column = node.getAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE)
     const isEntry = node.getAttribute(ENTRY_ICON_ATTRIBUTE) === FILTER_ENTRY
-    if (column !== null && isEntry === wantsEntry) return column
+    if (column !== null && isEntry === isEntryWanted) return column
   }
   return null
 }
@@ -1071,23 +1071,27 @@ function fixPickOf(control: HTMLInputElement): SearchFilterChange | null {
 }
 
 // Spec: FM-1, FM-8
-// Trap: the host flipped the box before this listener, so a refused tick is put back; showPicker may be absent or throw.
-/** @purity non-pure */
-function isUnchosenTickRefused(control: HTMLInputElement | null, layer: Element): boolean {
-  if (control === null || typeof control.getAttribute !== 'function' || control.getAttribute(DELAY_FIX_PART_ATTRIBUTE) !== 'check') return false
+// Why: a tick whose row has no choice made yet is refused; this names that row's list, or null when the tick stands.
+/** @purity semi-pure-mutable */
+function unchosenListOfTick(control: HTMLInputElement | null, layer: Element): HTMLSelectElement | null {
+  if (control === null || typeof control.getAttribute !== 'function' || control.getAttribute(DELAY_FIX_PART_ATTRIBUTE) !== 'check') return null
   const key = control.getAttribute(DELAY_FIX_KEY_ATTRIBUTE)
   const list = [...layer.querySelectorAll<HTMLSelectElement>(`[${DELAY_FIX_KEY_ATTRIBUTE}]`)]
     .find((one) => one.getAttribute(DELAY_FIX_KEY_ATTRIBUTE) === key && one.getAttribute(DELAY_FIX_PART_ATTRIBUTE) === 'choice')
-  if (list === undefined || isChoiceMade(list)) return false
+  return list === undefined || isChoiceMade(list) ? null : list
+}
+
+// Spec: FM-1, FM-8
+// Trap: the host flipped the box before this listener, so a refused tick is put back; showPicker may be absent or throw.
+/** @purity non-pure */
+function refuseTick(control: HTMLInputElement, list: HTMLSelectElement): void {
   control.checked = false
   list.focus()
   try {
     ;(list as { showPicker?: () => void }).showPicker?.()
   } catch {
     // Why: a host that refuses to open the picker (no user activation) leaves the list focused; the person opens it.
-    return true
   }
-  return true
 }
 
 /** @purity semi-pure-mutable */
@@ -1118,7 +1122,8 @@ function shownChangeOf(control: HTMLInputElement, layer: Element, column: string
 export function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly read: () => readonly SearchFilterChange[] } {
   let changes: readonly SearchFilterChange[] = []
   layer.addEventListener('input', (event: Event) => {
-    if (isUnchosenTickRefused(event.target as HTMLInputElement | null, layer)) return
+    const unchosen = unchosenListOfTick(event.target as HTMLInputElement | null, layer)
+    if (unchosen !== null) return refuseTick(event.target as HTMLInputElement, unchosen)
     const change = filterChangeOf(event.target as HTMLInputElement | null, layer, visibilityColumn)
     if (change === null) return
     changes = [...changes, change]
