@@ -264,10 +264,10 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
     for (const id of HIDDEN) expect(entries, `${id} keeps its words`).toContain(id)
   })
 
-  it('invariants holds 22 rows with words in both languages, and IV-17 rides on RS-21', () => {
+  it('invariants holds 21 rows with words in both languages, and IV-17 rides on RS-21', () => {
     const entries = WORDS.invariants.map((one) => one.specTableRowId)
     expect(entries).not.toContain('IV-17')
-    expect(entries).toHaveLength(22)
+    expect(entries).toHaveLength(21)
     for (const one of WORDS.invariants) {
       expect(one.text.ja, `${one.specTableRowId} text ja`).not.toBe('')
       expect(one.text.en, `${one.specTableRowId} text en`).not.toBe('')

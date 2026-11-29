@@ -54,7 +54,7 @@ test.afterAll(async () => {
 
 test('the manuscript: DU-2 of table T-223 rules the tree state of a copied task group', () => {
   expect(REQUIREMENTS).toContain(DU_2_TREE_STATE)
-  expect(specTable('T-223').rows.find((row) => row.id === 'DU-2')?.cells.join(' ')).toContain('treeState')
+  expect(specTable('T-223').rows.find((row) => row.id === 'DU-2')?.cells.join(' ')).toContain('showMode')
 })
 
 // Why: red if the copy of S is not shown, a copy below it does not carry its source's show mode, or the
