@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 489 | 6478 | 10 | 4 | 12 | 6 |
+| `contract` | TS-5 | VT-2 | 489 | 6478 | 10 | 3 | 12 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 106 | 665 | 1 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 201 | 4158 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 14 | 17 | 0 | 2 | 0 | 0 |
-| **all** | | | 816 | 11411 | 12 | 7 | 14 | 8 |
+| **all** | | | 816 | 11411 | 12 | 6 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -332,7 +332,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-584-the-picture-is-painted-on-the-ground-color.test.ts` | 6 | FR-017, FR-093, FR-158 | - | T-076, T-201, T-204, T-205, T-206, T-236, T-238, T-305 | EP-1, IX-10, S-8, S-30, S-33, S-73, S-81, S-83, S-84, S-135, S-146, S-225, S-235, TM-5 | - | - | - | - |
 | `tests/contract/cr-585-monochrome-grays-the-chrome-and-ground.test.ts` | 11 | FR-041 | - | T-216, T-236, T-294, T-366 | CF-1, CF-2, S-146, S-162, S-169, S-231, S-311 | - | - | - | - |
 | `tests/contract/cr-586-a-merge-and-the-readers-follow-task-milestone.test.ts` | 11 | FR-002, FR-009 | - | T-018, T-032, T-251, T-294 | DP-1, DP-3, MG-8, ND-1, ND-2, S-3, S-232 | - | - | - | - |
-| `tests/contract/cr-586-iv-22-a-drawn-milestone-that-disagrees-is-refused.test.ts` | 10 | FR-002, FR-076 | - | T-017b, T-024a, T-036, T-103, T-220, T-233, T-251, T-294 | CV-9, IC-71, IO-2, IV-22, NT-1, OP-3, OP-4, OP-5, RS-25, S-1, S-5, SK-10 | - | DFC-922 | - | - |
+| `tests/contract/cr-586-iv-22-a-drawn-milestone-that-disagrees-is-refused.test.ts` | 10 | FR-002, FR-076 | - | T-017b, T-024a, T-036, T-103, T-220, T-233, T-251, T-294 | CV-9, IC-71, IO-2, IV-22, NT-1, OP-3, OP-4, OP-5, RS-25, S-1, S-5, SK-10 | - | - | - | - |
 | `tests/contract/cr-586-the-task-group-color-list-is-one-and-black-is-refused.test.ts` | 12 | FR-019 | - | T-017b, T-233, T-294 | CM-107, CV-2, CV-9, RS-25, S-4, S-5, S-315 | - | - | - | - |
 | `tests/contract/cr-588-no-pre-change-plan-asks-for-the-file.contract.test.ts` | 23 | FR-015, FR-158 | - | T-024a, T-027, T-109, T-202 | IC-4, OP-2, OP-3, OP-4, OP-13, OP-15, QN-5, RD-3, S-5, S-6, S-69, SD-1, SD-3, U-56, UN-7, UN-18 | - | - | - | - |
 | `tests/contract/cr-588-the-baseline-route-keeps-the-save-target.contract.test.ts` | 14 | FR-060 | - | T-024a, T-109 | IC-4, OP-2, OP-9, OP-15 | - | - | - | - |
