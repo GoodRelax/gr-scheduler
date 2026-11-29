@@ -10,8 +10,7 @@ import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedul
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
-import { NOT_STORED_ZOOM_STEP } from '../../adapter/input-command-translator/input-command-translator'
-import { settingsAtDepth } from '../../adapter/input-command-translator/zoom-and-fit'
+import { NOT_STORED_ZOOM_STEP, settingsAtDepth } from '../../adapter/input-command-translator/input-command-translator'
 import { isSameEnvironment, readToday, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
 
 const NOT_STORED_FIT_BOUNDS = {

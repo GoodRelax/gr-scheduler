@@ -956,6 +956,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `selectionFromInput` | entry | function | `src/adapter/input-command-translator/selection-input.ts#selectionFromInput` | PI-18 | 規則は 表 T-023c。 |
 | `serialOfDay` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#serialOfDay` | -- | function serialOfDay(day: CalendarDay): number |
 | `settingOr` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#settingOr` | -- | function settingOr<K extends keyof DocumentSettings>(settings: DocumentSettings, key: K): NonNullable<DocumentSettings[K]> |
+| `settingsAtDepth` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#settingsAtDepth` | PI-18 | 文書の設定の、描く深さ（`S-629`）だけを与えた深さに置き換えた設定を答える。 |
 | `settingsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#settingsOf` | -- | function settingsOf(document: Document): DocumentSettings |
 | `snapMinutesOfView` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#snapMinutesOfView` | -- | function snapMinutesOfView(context: InputContext): number |
 | `SpentEntranceSituation` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#SpentEntranceSituation` | PI-18 | 型。 |
@@ -1013,7 +1014,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `bothAxesZoomAnswer` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#bothAxesZoomAnswer` | -- | function bothAxesZoomAnswer( context: InputContext, factor: number, pointerX: number \| null, pointerY: number \| null, ): TranslatedInput |
 | `isPlaceSeatedIn` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#isPlaceSeatedIn` | -- | function isPlaceSeatedIn(context: InputContext): boolean |
 | `keyZoomFactor` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#keyZoomFactor` | -- | function keyZoomFactor(context: InputContext, isIn: boolean): number |
-| `settingsAtDepth` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#settingsAtDepth` | -- | function settingsAtDepth(settings: DocumentSettings, depth: number): DocumentSettings |
 | `settingsAtZoom` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#settingsAtZoom` | -- | function settingsAtZoom(settings: DocumentSettings, zoomX: number \| null, zoomY: number \| null): DocumentSettings |
 | `statusLineCentered` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#statusLineCentered` | -- | function statusLineCentered(context: InputContext, date: string): readonly DocumentCommand[] |
 | `statusLineWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#statusLineWrites` | -- | function statusLineWrites(context: InputContext): readonly DocumentCommand[] |
@@ -2384,4 +2384,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `delayDiagnosisOf` | entry | function | `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
 
-Totals: 1215 name(s) leave through a public entry (622 of them published by table T-064), 899 more are exported by a file and not by its entry.
+Totals: 1216 name(s) leave through a public entry (623 of them published by table T-064), 898 more are exported by a file and not by its entry.

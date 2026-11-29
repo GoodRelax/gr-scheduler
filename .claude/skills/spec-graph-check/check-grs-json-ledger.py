@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Check 76: the GRS JSON format version, its change ledger and its address.
 
-CR-699 (JDG-1677, JDG-1678, JDG-1693, DFC-2230), CR-851 (JDG-3262, JDG-3765).
+CR-699 (JDG-1677, JDG-1678, JDG-1693, DFC-2230), CR-851 (JDG-3262, JDG-3765,
+JDG-4138).
 Four things, each one a sentence of FR-073 or Chapter 6.2 that prose alone
 would not keep:
 
@@ -63,8 +64,9 @@ STARTUP_READS_LEDGER = 'SCHEMA_VERSION = ledger_version()'
 # each with the ruling that writes it. The version is not part of the match:
 # the seat landing CR-851 resets it to the landing instant.
 RULED_BEFORE_DECLARATION = (
+    # JDG-4138 names the column as the real key, schemaVersionUtc.
     ('JDG-3765', {'kind': 'refused', 'entity': 'ScheduleDocument',
-                  'column': 'schemaVersion'}),
+                  'column': 'schemaVersionUtc'}),
 )
 
 
