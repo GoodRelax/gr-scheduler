@@ -316,7 +316,7 @@ describe('IC-108 / IC-140 -- the shell hands the string out', () => {
     await Promise.resolve()
     expect(written[0]?.suggestedFileName).toBe('Plan_delay-diagnostics_2026-01-02.md')
     expect(written[0]?.extension).toBe('.md')
-    expect(written[0]?.shouldBecomeOpenedFile).toBe(false)
+    expect(written[0]?.isBecomingOpenedFile).toBe(false)
   })
 
   it('IC-140 asks before an occupied destination, and not before an empty one', async () => {

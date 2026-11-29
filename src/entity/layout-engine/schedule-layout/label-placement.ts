@@ -16,7 +16,7 @@ export interface LabelReference {
 }
 
 export interface LabelLayout {
-  readonly fits: boolean
+  readonly isFitting: boolean
   readonly markerLeft: number | null
   readonly nameX: number
 }
@@ -86,32 +86,32 @@ export function labelLayoutOf(
   reference: LabelReference,
   textWidth: number,
   markerDiameter: number,
-  marksShown: boolean,
+  hasShownMarks: boolean,
   outwardStart: number,
   settings: DrawnSettings,
 ): LabelLayout {
   const edgeGap = settings.progressMarkerEdgeGap
   if (shapeKind === 'milestone') {
-    const markerLeft = marksShown ? reference.x + reference.width + edgeGap : null
+    const markerLeft = hasShownMarks ? reference.x + reference.width + edgeGap : null
     const nameX = markerLeft === null
       ? reference.x + reference.width * settings.milestoneNameStartOfWidth
       : markerLeft + markerDiameter + settings.milestoneNameMarkerGap
-    return { fits: true, markerLeft, nameX }
+    return { isFitting: true, markerLeft, nameX }
   }
-  const lead = marksShown ? edgeGap + markerDiameter + settings.labelGap : settings.labelPad
+  const lead = hasShownMarks ? edgeGap + markerDiameter + settings.labelGap : settings.labelPad
   if (isLaidBelow(shapeKind)) {
     return {
-      fits: true,
-      markerLeft: marksShown ? reference.x + edgeGap : null,
+      isFitting: true,
+      markerLeft: hasShownMarks ? reference.x + edgeGap : null,
       nameX: Math.max(reference.x + lead, reference.nameFloor),
     }
   }
   const fits = lead + textWidth + NOT_STORED_SIZES['S-260'] <= reference.fitWidth
-  const outward = marksShown ? outwardStart : reference.x + reference.width
+  const outward = hasShownMarks ? outwardStart : reference.x + reference.width
   const from = fits ? reference.x : outward
   return {
-    fits,
-    markerLeft: marksShown ? from + edgeGap : null,
+    isFitting: fits,
+    markerLeft: hasShownMarks ? from + edgeGap : null,
     nameX: Math.max(from + lead, fits ? reference.nameFloor : from + lead),
   }
 }

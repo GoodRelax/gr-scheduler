@@ -80,7 +80,7 @@ interface T236Row {
   readonly id: string
   readonly light: string
   readonly dark: string
-  readonly followsHue: boolean
+  readonly isFollowingHue: boolean
 }
 
 const T236 = specTable('T-236')
@@ -97,7 +97,7 @@ function t236(id: string): T236Row {
     id,
     light: resolve(row.by['明るいテーマ'] ?? '', '明るいテーマ'),
     dark: resolve(row.by['暗いテーマ'] ?? '', '暗いテーマ'),
-    followsHue: (row.by['色相追随'] ?? '').trim() === HUE_FOLLOWS,
+    isFollowingHue: (row.by['色相追随'] ?? '').trim() === HUE_FOLLOWS,
   }
 }
 

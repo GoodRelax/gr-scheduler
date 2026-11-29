@@ -129,6 +129,7 @@ import {
 } from '../../use-case/import-document/import-document'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
+import { logAgentChangeTakenBack } from './page-log'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
 import type { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
@@ -273,8 +274,8 @@ import {
   isWholeScheduleShiftWrite,
   issueCalendarCommand,
   fieldFocusRetriesOf,
-  isEditingField,
-  isCreatedNameEnded,
+  isEditingFieldIn,
+  isCreatedNameEndedIn,
   isFieldFocusWanted,
   noteChoiceMoved,
   spendFieldCommit,
@@ -1806,8 +1807,8 @@ function withTableWindowRaised(held: WindowPlaces, raised: ToolWindow): WindowPl
 // Spec: WB-11, UZ-6, RW-5, RO-6
 // Why: a front window closed leaves its flag to the one raised before it, which Esc then closes first (RG-16).
 /** @purity pure */
-function withFrontTableWindowSettled(held: WindowPlaces, wasSearchPanelShown: boolean, isSearchPanelShown: boolean): WindowPlaces {
-  const opened = isSearchPanelShown && !wasSearchPanelShown ? withTableWindowRaised(held, 'searchWindow') : held
+function withFrontTableWindowSettled(held: WindowPlaces, isSearchPanelShownBefore: boolean, isSearchPanelShown: boolean): WindowPlaces {
+  const opened = isSearchPanelShown && !isSearchPanelShownBefore ? withTableWindowRaised(held, 'searchWindow') : held
   const isOut: { readonly [W in ToolWindow]: boolean } = {
     searchWindow: isSearchPanelShown,
     delayDiagnosisReportWindow: opened.delayDiagnosisReport !== null,
@@ -2202,7 +2203,7 @@ function taskGroupGrabCarryOf(hands: FrameLoopHands) {
 function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views' | 'letScheduleFilterGo'>) {
   let held: WindowPlaces = STARTING_WINDOW_PLACES
   let atPress: WindowPlaces | null = null
-  let wasSearchPanelShown = false
+  let isSearchPanelShownBefore = false
   const hold = closingHoldOf(() => held, (next) => void (held = next), (table) => shownTasks().letScheduleFilterGo(table))
   const windowsHeld = tableWindowsHeldIn(() => held, hold)
   return {
@@ -2216,8 +2217,8 @@ function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views' | 'letSche
     /** @purity non-pure */
     readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
       const isSearchPanelShown = session.screen.searchPanelDisplayState.kind !== 'hidden'
-      held = withFrontTableWindowSettled(held, wasSearchPanelShown, isSearchPanelShown)
-      wasSearchPanelShown = isSearchPanelShown
+      held = withFrontTableWindowSettled(held, isSearchPanelShownBefore, isSearchPanelShown)
+      isSearchPanelShownBefore = isSearchPanelShown
       return windowReadingsOf(held, diagnostics, drawn, () => windowsHeld.fixTablesNow(diagnostics, fixLog))
     },
     notePress: (session: ScreenSession, on: ScreenPart | null): void =>
@@ -2962,7 +2963,7 @@ export function frameLoop(
   files?: FileStore,
   showPointerShape?: ShowPointerShape,
   clipboard?: Clipboard,
-  startedFromTemplate?: boolean,
+  isStartedFromTemplate?: boolean,
   rasterizer?: Rasterizer,
   appShell?: AppShellSource,
   emptyDocument?: Document,
@@ -3093,7 +3094,7 @@ export function frameLoop(
   const { bandCeilingFor } = taskGroupBandCeilingCacheOf()
   const zoomEntranceEndsAt = zoomEntranceEndsHoldOf()
   const beneathPicture = beneathPictureHoldOf()
-  const heldViewPlace = heldViewPlaceOf(hands, startedFromTemplate)
+  const heldViewPlace = heldViewPlaceOf(hands, isStartedFromTemplate)
   const { viewSettingsOnce, forgetFitForNoPlace, leaveStartupTemplate } = heldViewPlace
   const {
     beginPointerRest, beginHintTargetDwell, startScaleMessageTimer, beginEntryRepeat, tickEntryRepeat, endEntryRepeat,
@@ -3611,8 +3612,9 @@ export function frameLoop(
   }
 
   const snapshotSource: AgentApiSeams['source'] = {
-    /** @purity semi-pure-mutable */
+    /** @purity non-pure */
     readSnapshot() {
+      drainFieldEditNotices(hands, values)
       const frame = values
       return {
         document: held.document,
@@ -3621,7 +3623,7 @@ export function frameLoop(
         frame,
         exportScene: exportScene(),
         isGestureInFlight: isChangingDocumentIn(session),
-        isEditingInPlace: isEditingField(hands),
+        isEditingInPlace: isEditingFieldIn(session),
         isQuestionAsked: isQuestionAskedIn(session),
         isDeliveringNotices: isDeliveringNoticesIn(session),
         historyLimits: HISTORY_LIMITS,
@@ -3690,11 +3692,12 @@ export function frameLoop(
 
   let addedTaskGroupOwedSight: string | null = null
 
-  /** @purity semi-pure-mutable */
+  /** @purity non-pure */
   function collectInputContext(
     frame: FrameValues,
     isNoticeStanding: boolean = standingNoticesIn(session).length > 0,
   ): InputContext {
+    drainFieldEditNotices(hands, values)
     const drawnTaskGroupBoxes = drawnTaskGroupBoxesOf(frame.layout, frame.regions)
     const withoutCeiling: InputContext = {
       document: grabCarry.scrolled(held.document),
@@ -3713,7 +3716,7 @@ export function frameLoop(
         ? {}
         : { taskGroupControlsHeightPx: environment.taskGroupControlsHeightPx }),
       pressed,
-      isTextEntryUnsettled: isEditingField(hands),
+      isTextEntryUnsettled: isEditingFieldIn(session),
       isTextFieldFocusWanted: isFieldFocusWanted(hands),
       isSearchWordFocused: SEARCH_FIELD_ROWS.has(screen?.readFocusPosition?.() ?? ''),
       ...windowFocusContextOf(screen, session, {
@@ -3742,11 +3745,12 @@ export function frameLoop(
   }
 
   // Spec: WS-2, AG-9
-  /** @purity semi-pure-mutable */
+  /** @purity non-pure */
   function collectWriteMoment(isSettlingFieldCommit = false): WriteMoment {
+    if (!isSettlingFieldCommit) drainFieldEditNotices(hands, values)
     return {
       gestureInFlight: isChangingDocumentIn(session),
-      editingInPlace: !isSettlingFieldCommit && isEditingField(hands),
+      editingInPlace: !isSettlingFieldCommit && isEditingFieldIn(session),
       questionAsked: isQuestionAskedIn(session),
       deliveringNotices: isDeliveringNoticesIn(session),
     }
@@ -3874,7 +3878,7 @@ export function frameLoop(
       shownTasks.holdSearchStep(searchStep, frame)
       return true
     }
-    if (parentTasks.isToggledBy(entry)) return true
+    if (parentTasks.toggleIfLinksEntry(entry)) return true
     // Why: spent only when S-63 is already off; otherwise the translator's write turns it off.
     if (entry === PROGRESS_MARKER_ENTRY && delayDiagnosticsShown) {
       showDelayDiagnostics(false)
@@ -3928,7 +3932,7 @@ export function frameLoop(
 
   // Spec: IMPS-965, IMPS-966, IMPS-962, IMPS-963, IX-6, IMPS-1959, IMPS-1112, IMPS-1113, TC-8, IMPS-1810
   /** @purity non-pure */
-  function carryOutAction(action: InputAction | null, frame: FrameValues, didSettleFieldEntry = false): void {
+  function carryOutAction(action: InputAction | null, frame: FrameValues, hasSettledFieldEntry = false): void {
     if (action === null) return
     switch (action.kind) {
       case 'changeDocument': {
@@ -3945,6 +3949,7 @@ export function frameLoop(
           raiseNotice(NOTHING_TO_DO_REASON, null)
           return
         }
+        logAgentChangeTakenBack(held.history)
         replaceHeldDocument({ row: 'RD-1' })
         return
       case 'redoEdit':
@@ -4012,7 +4017,7 @@ export function frameLoop(
         // Why: spent at the head of receiveInput (spendNoticeRungFirst), before any other rung (NT-8).
         return
       case 'settleTextEntry':
-        settleOnScreen(frame, didSettleFieldEntry)
+        settleOnScreen(frame, hasSettledFieldEntry)
         return
       case 'tellEntryHasNothingToDo':
         raiseNotice(
@@ -4084,11 +4089,12 @@ export function frameLoop(
 
   // Spec: SK-19, FR-091, T-280, IMPS-1877, IMPS-1910, IMPS-1912
   /** @purity non-pure */
-  function settleOnScreen(frame: FrameValues, didSettleFieldEntry: boolean): void {
+  function settleOnScreen(frame: FrameValues, hasSettledFieldEntry: boolean): void {
     if (isAnySurfaceStanding(session)) return
-    const isNameEnded = isCreatedNameEnded(hands)
+    drainFieldEditNotices(hands, values)
+    const isNameEnded = isCreatedNameEndedIn(session)
     // Trap: the naming answer first; the guard after it would leave the panel up (FR-091).
-    const hasUnsettledEntry = !isNameEnded && (didSettleFieldEntry || isEditingField(hands))
+    const hasUnsettledEntry = !isNameEnded && (hasSettledFieldEntry || isEditingFieldIn(session))
     const settleKey = { type: 'settleKeyPressed', hasSurfaceOrConfirmation: false, hasUnsettledEntry } as const
     sendToSession(isNameEnded ? { type: 'createdNameSettled' } : settleKey, frame)
   }
@@ -4205,7 +4211,7 @@ export function frameLoop(
     const noticesBefore = session.notices
     const isNoticeStandingOnArrival = spendNoticeRungFirst(input, frame)
 
-    const didSettleFieldEntry = spendFieldCommit(hands, frame)
+    const hasSettledFieldEntry = spendFieldCommit(hands, frame)
     // Why: the wheel scrolls the window's table or the Properties Panel and leaves the chart still (SV-15, T-023).
     if (input.kind === 'wheel' && isLeftToTheHost(input, screen?.surface)) {
       recordLine(hands, interactionRecorder, 'done', 'spent=tableWindowWheel')
@@ -4301,7 +4307,7 @@ export function frameLoop(
         answerWatermarkUnlock(hands, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
       (settledAnswer !== null &&
         answerConfirmation(settledAnswer === CONFIRMATION_PROCEED_ANSWER, frame))
-    if (!spent) carryOutAction(actionWithJumpViews(translated, shownTasks.jumpViewWrites), frame, didSettleFieldEntry)
+    if (!spent) carryOutAction(actionWithJumpViews(translated, shownTasks.jumpViewWrites), frame, hasSettledFieldEntry)
     if (!spent && translated.displayScaleShown !== undefined) {
       showDisplayScaleMessage(translated.displayScaleShown)
     }
@@ -4328,7 +4334,7 @@ export function frameLoop(
     heldPropertyPanelWidth = heldPropertyPanelWidthOf(pressed, pointerAt, context)
 
     const hasKeyActed =
-      spent || didSettleFieldEntry || hasChoiceMoved || escapeLevel !== null || translated.action !== null ||
+      spent || hasSettledFieldEntry || hasChoiceMoved || escapeLevel !== null || translated.action !== null ||
       translated.displayScaleShown !== undefined || isVerticalZoomEndShown || screenEvent !== null || diagnosisRow !== null
     // Why: a wheel at a vertical-axis end changes nothing owesFrame reads, yet its message is new (ZE-5).
     const owesAFrame =

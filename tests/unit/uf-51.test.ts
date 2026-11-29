@@ -780,14 +780,14 @@ describe('writeChosenFile -- a file the person points at', () => {
   // Why: the answer to askToWriteOver is the near side's -- the store does
   // not judge -- so the stand-in here simply says yes.
   const request = (
-    over: Partial<{ suggestedFileName: string; extension: string; shouldBecomeOpenedFile: boolean }>,
+    over: Partial<{ suggestedFileName: string; extension: string; isBecomingOpenedFile: boolean }>,
   ): ChosenFileWrite => ({
     bytes: GRS_JSON_BYTES,
     suggestedFileName: over.suggestedFileName ?? 'plan.json',
     // Why: the default is deliberately one no row carries, so cases not
     // about the chooser get no types entry they never look at.
     extension: over.extension ?? AN_EXTENSION_NO_ROW_CARRIES,
-    shouldBecomeOpenedFile: over.shouldBecomeOpenedFile ?? true,
+    isBecomingOpenedFile: over.isBecomingOpenedFile ?? true,
     askToWriteOver: () => Promise.resolve(true),
   })
 
@@ -877,7 +877,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     const store = fileSystemAccessFileStore(
       browser({ opens: 'noApi', saves: { handle: chosen.handle } }).environment,
     )
-    await store.writeChosenFile(request({ shouldBecomeOpenedFile: true }))
+    await store.writeChosenFile(request({ isBecomingOpenedFile: true }))
     await expect(store.readOpenedFileState()).resolves.toEqual({
       kind: 'writable',
       fileName: 'saved.json',
@@ -894,7 +894,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     await store.readFileToOpen('chooser')
     store.adoptFileReadToOpen()
     const writing = await store.writeChosenFile(
-      request({ suggestedFileName: 'picture.svg', shouldBecomeOpenedFile: false }),
+      request({ suggestedFileName: 'picture.svg', isBecomingOpenedFile: false }),
     )
     expect(writing.ok).toBe(true)
     if (!writing.ok) return
@@ -910,7 +910,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     const store = fileSystemAccessFileStore(
       browser({ opens: 'noApi', saves: { handle: picture.handle } }).environment,
     )
-    const writing = await store.writeChosenFile(request({ shouldBecomeOpenedFile: false }))
+    const writing = await store.writeChosenFile(request({ isBecomingOpenedFile: false }))
     expect(writing).toEqual({ ok: true, openedFile: { kind: 'none' } })
     await expect(store.readOpenedFileState()).resolves.toEqual({ kind: 'none' })
   })
@@ -979,7 +979,7 @@ describe('writeChosenFile -- a file the person points at', () => {
         bytes: GRS_JSON_BYTES,
         suggestedFileName: 'plan.json',
         extension: '.json',
-        shouldBecomeOpenedFile: true,
+        isBecomingOpenedFile: true,
         askToWriteOver: (destination) => {
           asked.push(destination)
           log.push('asked')
@@ -1050,7 +1050,7 @@ describe('writeChosenFile -- a file the person points at', () => {
   })
 
   it('leaves the opened file untouched when the write was called off', async () => {
-    // Why: shouldBecomeOpenedFile is about a write that HAPPENED; a refusal
+    // Why: isBecomingOpenedFile is about a write that HAPPENED; a refusal
     // that still moved FR-060's target would misdirect the next overwrite.
     const alreadyOpen = fileHandle({ name: 'plan.json' })
     const chosen = fileHandle({ name: 'their-name.json', bytes: MSPDI_BYTES })
@@ -1089,7 +1089,7 @@ describe('where the API is absent -- CN-2 / LM-14', () => {
       bytes: GRS_JSON_BYTES,
       suggestedFileName: 'plan.json',
       extension: '.json',
-      shouldBecomeOpenedFile: true,
+      isBecomingOpenedFile: true,
       askToWriteOver: () => Promise.resolve(true),
     })
     expect(writing.ok).toBe(false)
@@ -1430,7 +1430,7 @@ describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', ()
         bytes: GRS_JSON_BYTES,
         suggestedFileName: 'plan.json',
         extension: '.json',
-        shouldBecomeOpenedFile: true,
+        isBecomingOpenedFile: true,
         askToWriteOver: () => Promise.resolve(true),
       }),
     ).resolves.toBeDefined()

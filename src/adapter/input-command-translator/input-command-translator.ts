@@ -1398,12 +1398,12 @@ function chosenDrawnTaskCount(context: InputContext): number {
 
 // Spec: FR-034, SL-7b, IMPS-310
 /** @purity pure */
-function alignWrites(context: InputContext, byStart: boolean): readonly DocumentCommand[] {
+function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
   const anchor = taskByUid(context.document.scheduleData, anchorRef.uid)
-  const anchorDay = anchor === null ? null : dayOf(byStart ? anchor.start : anchor.finish)
+  const anchorDay = anchor === null ? null : dayOf(isAlignedByStart ? anchor.start : anchor.finish)
   if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []
@@ -1415,7 +1415,7 @@ function alignWrites(context: InputContext, byStart: boolean): readonly Document
     const start = dayOf(task.start)
     const finish = dayOf(task.finish)
     if (start === null || finish === null) continue
-    const shift = serialOfDay(anchorDay) - serialOfDay(byStart ? start : finish)
+    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? start : finish)
     if (shift === 0) continue
     commands.push({
       type: 'editTask',

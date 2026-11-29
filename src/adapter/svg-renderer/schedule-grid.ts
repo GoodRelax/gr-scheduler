@@ -66,7 +66,7 @@ export interface GridInput {
   readonly area: ScreenRect
   readonly areaBottom: number
   readonly scrollTop: number
-  readonly monochrome: boolean
+  readonly isMonochrome: boolean
   readonly themed: (specTableRowId: string) => string
   readonly chosen: ChosenColor
   readonly colorOfGroup: ReadonlyMap<TaskGroup['id'], Color | undefined>

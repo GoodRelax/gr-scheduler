@@ -160,11 +160,13 @@ graph RL
 | CP-53 | `UseCase` | `MergeSchedules` | `UC-014` の UseCase。<br>同じマスタの前回の取り込みから消えたタスクの名を挙げる | 表 T-064 の `PI-53` | `UC-014` / 表 T-032 の `MG-11` | UC-014, FR-056 |
 | CP-54 | `UseCase` | `OperateThroughAgentApi` | `UC-012` の UseCase。<br>書き込みの経路の拒否を、AI エージェントに返す理由と規則の行へ写す | 表 T-064 の `PI-54` | `UC-012` / 表 T-400 の `AV-4` | UC-012, FR-028, FR-064 |
 | CP-55 | `UseCase` | `RunDelayDiagnostics` | `UC-015` の UseCase。<br>文書の暦で遅延診断を求める | 表 T-064 の `PI-55` | `UC-015` / `FR-130` | UC-015, FR-130 |
+| CP-56 | `UseCase` | `ConsultAiOnSchedule` | `UC-013` の UseCase。<br>作成者の次の取り消しが戻す段が、AI エージェントの適用した変更かを答える | 表 T-064 の `PI-56` | `UC-013` / `FR-031` / 表 T-107 の `AM-9` | UC-013, FR-031 |
 
-`CP-42`〜`CP-55` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
+`CP-42`〜`CP-56` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
 UseCase の名は見出しの括弧の名を写したものである。  
 ⚠️ `CP-51`（`UC-010`）・`CP-52`（`UC-011`）・`CP-55`（`UC-015`）は改名の前の名のままであり、`UC-016`〜`UC-024` は同じ名の UseCase をまだ持たない（仮: OPQ-26）。  
-`UC-013` は同じ名の UseCase をまだ持たない —— 結果は「受け入れた変更を文書に記録する」であり（会話から変更の理由は残さない）、同じ名の UseCase を作る。  
+⭐ `CP-56`（`UC-013`）の結果は「受け入れた変更を文書に記録する」であり、会話から変更の理由は残さない。  
+作成者は変更を、取り消し（表 T-230 の `RD-1`）で確かめて戻す。  
 各コンポーネントの内側のユニットと、公開するインターフェースは Chapter 5.3 が宣言する。  
 本表が定めるのはコンポーネントの境界だけである。  
 ⭐ 本表の `正` の欄は、そのコンポーネントの寸法と規則の根拠がどの表と要求に在るかを示す。  
@@ -277,9 +279,9 @@ traces: FR-062, FR-065, FR-067, NFR-011
 
 | 行 ID | 語 | 定義 | 本設計での全数 |
 | --- | --- | --- | --- |
-| SU-1 | **コンポーネント** | **フォルダの外へ見せる公開エントリを 1 つ持つもの**（規則は本節が MUST で定める）。<br>⚠️ **公開メンバを持たないものもある** —— `CP-25` は Vite の入口であり、他から呼ばれるメンバを持たない（`PI-25`） | **51。<br>** 全数は 表 T-062、公開する名前は 表 T-064 |
+| SU-1 | **コンポーネント** | **フォルダの外へ見せる公開エントリを 1 つ持つもの**（規則は本節が MUST で定める）。<br>⚠️ **公開メンバを持たないものもある** —— `CP-25` は Vite の入口であり、他から呼ばれるメンバを持たない（`PI-25`） | **52。<br>** 全数は 表 T-062、公開する名前は 表 T-064 |
 | SU-2 | **モジュール** | **複数のユニットを束ねた、コンポーネントの一部。<br>** 外へは公開しない | ⭐ **0** |
-| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **199。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
+| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **201。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
 
 **入れ子は コンポーネント ＞ モジュール ＞ ユニット である。**  
 **モジュールは任意の中間段であり、無いときはコンポーネントが直にユニットを持つ。**
@@ -332,7 +334,7 @@ Vite の入口は `single-html-shell.ts` である —— 表 T-062 の `CP-25` 
 本節は `src/` だけを持つ。
 
 ディレクトリ構成を次に示す。  
-51 のフォルダは 表 T-062 の 51 コンポーネントと 1 対 1 である。
+52 のフォルダは 表 T-062 の 52 コンポーネントと 1 対 1 である。
 
 ```text
 src/
@@ -350,6 +352,7 @@ src/
                       show-confidential-schedule/ · exchange-with-wbs-master/
                       save-and-share-document/ · merge-schedules/
                       operate-through-agent-api/ · run-delay-diagnostics/
+                      consult-ai-on-schedule/
   adapter/            agent-api-endpoint/ · input-command-translator/ · svg-renderer/
                       document-codec/ · image-exporter/ · file-gateway/
                       clipboard-gateway/ · screen-renderer/ · mcp-tool-translator/
@@ -358,7 +361,7 @@ src/
                       canvas-rasterizer/ · dom-screen-surface/ · mcp-relay-server/
 ```
 
-ユニットを割った理由を 表 T-063 に、ユニットの全数を 表 T-075 に、51 コンポーネントの公開インターフェースを 表 T-064 に、層をまたぐ 8 本を 表 T-065 に示す。
+ユニットを割った理由を 表 T-063 に、ユニットの全数を 表 T-075 に、52 コンポーネントの公開インターフェースを 表 T-064 に、層をまたぐ 8 本を 表 T-065 に示す。
 
 **表 T-063 が持つのは、割った理由だけである。**  
 ⚠️ **層をまたぐインターフェースの 8 ファイルは本表に行を持たない** —— 割った理由が「宣言の置き場」の 1 つしか無く、その規則を 表 T-065 の後で本節が定めるからである。
@@ -507,6 +510,7 @@ src/
 | UF-219 | `MergeSchedules` | `merge-schedules.ts` | `pure` | `CP-53` | — |
 | UF-220 | `OperateThroughAgentApi` | `operate-through-agent-api.ts` | `pure` | `CP-54` | — |
 | UF-221 | `RunDelayDiagnostics` | `run-delay-diagnostics.ts` | `pure` | `CP-55` | — |
+| UF-222 | `ConsultAiOnSchedule` | `consult-ai-on-schedule.ts` | `pure` | `CP-56` | — |
 | UF-27 | `AgentApiEndpoint` | `agent-api-endpoint.ts` | `non-pure` | 設置と公開点の管理 | `FR-064`（`OW-3`）・`FR-065`（`OW-2`）・`FR-365`（`OW-2`） |
 | UF-28 | `AgentApiEndpoint` | `agent-api-members.ts` | `non-pure` | 表 T-107 の 28 メンバの結線 | `FR-028`（`OW-2`） |
 | UF-185 | `AgentApiEndpoint` | `relayed-call.ts` | `non-pure` | 取次が運んだ呼び出しを 1 つずつ、表 T-107 の同じ確定名のメンバへ渡し、答えを運べる値にして返す（`answerRelayedCall`） —— 画像のバイト列は base64 の文字列にし、購読した変更は渡された送り口へ流す（`_assets/design-mcp-relay.md` の 3.2 ・ 3.3）。<br>呼び出しと答えの型（`RelayedCall` ・ `RelayedAnswer`）を宣言する | — |
@@ -566,6 +570,7 @@ src/
 | UF-200 | `SingleHtmlShell` | `resource-list-window.ts` | `non-pure` | 担当リストのウィンドウの入口に答える —— 表と枠の入口はウィンドウの値へ（`01-04-requirements.md` の 表 T-370） | — |
 | UF-197 | `SingleHtmlShell` | `parent-task-hold.ts` | `non-pure` | 親タスク表示の入切（`S-484`、`IC-141`）と、描く家族の持ち主（`FR-135`）と、混ざった選択の 2 択（表 T-234 の `QN-12`、表 T-351 の `PTL-13`・`PTL-14`）を持つ —— 親の答えは文書が変わったときだけ求め直す | — |
 | UF-198 | `SingleHtmlShell` | `shown-tasks-hold.ts` | `non-pure` | 文書が持つ 3 つの表の表示の列と日程抽出（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`）から `Task Group Lanes` に描くタスク（積）を作り、文書と画面に合わせて保つ（表 T-353） —— 文書から消えた行の値を捨て（`TV-2`）、作ったタスクを判定から外し（`TV-7`・`TV-13`）、飛ぶ先を描くものに入れ（`SJ-0`）、「表示」に戻った行のタスクのタスクグループを展開し（`TV-6`）、文書を置き換えたら置き換えた文書の値に替え（`TV-9`）、描く集合を絵へ渡し（`TV-1`・`TV-3`）、Agent API の読み書き（`AM-26`・`AM-27`）に応える | — |
+| UF-223 | `SingleHtmlShell` | `page-log.ts` | `non-pure` | ページの段つきの記録（`error`・`warn`・`info`）をブラウザのコンソールへ書く。<br>作成者が AI エージェントの変更を取り消したとき（`UC-013`）と、文書のファイルを読み書きする途中で壊れたときを書く | — |
 | UF-206 | `SingleHtmlShell` | `beneath-picture-hold.ts` | `non-pure` | 下の絵の SVG 文字列（`svgFromSchedule`）を、絵が読むものが同じあいだ使い回す（表 T-071 の `CA-1` の ③） —— 指の位置は鍵から外し、絵が指から読むもの（`beneathPointerReadingOf`）を鍵に入れる | — |
 | UF-49 | `DomSvgSurface` | `dom-svg-surface.ts` | `non-pure` | `CP-26` | — |
 | UF-50 | `DomInputSource` | `dom-input-source.ts` | `non-pure` | `CP-27` | — |

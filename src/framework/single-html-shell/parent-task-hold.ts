@@ -111,7 +111,7 @@ function parentTaskViewOf() {
   let anchorUids: readonly number[] = []
   return {
     /** @purity non-pure */
-    isToggledBy(entry: IconId): boolean {
+    toggleIfLinksEntry(entry: IconId): boolean {
       if (entry !== PARENT_TASK_LINKS_ENTRY) return false
       isShown = !isShown
       return true

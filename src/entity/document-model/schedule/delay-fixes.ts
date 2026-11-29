@@ -885,16 +885,16 @@ function bindingEndDrafts(context: FixContext, finding: DelayFinding): readonly 
   if (ends === null) return []
   const { predecessor, successor } = ends
   const linkType = numberIn(finding, 'linkType')
-  const byStart = bindsByPredecessorStart(linkType)
-  if (byStart ? predecessor.actualStart !== undefined : isFinishedTask(predecessor)) return []
-  const column = byStart ? 'PR-4' : 'PR-6'
+  const isByPredecessorStart = bindsByPredecessorStart(linkType)
+  if (isByPredecessorStart ? predecessor.actualStart !== undefined : isFinishedTask(predecessor)) return []
+  const column = isByPredecessorStart ? 'PR-4' : 'PR-6'
   return [draftOf({
     fixKind: 'suggestedDate',
     column,
     other: predecessor.uid,
-    before: dateValue(byStart ? predecessor.actualStart : predecessor.actualFinish),
+    before: dateValue(isByPredecessorStart ? predecessor.actualStart : predecessor.actualFinish),
     suggested: dayOf(bindsSuccessorStart(linkType) ? successor.actualStart : successor.actualFinish),
-    outcomeOn: (day) => (byStart ? actualStartOn(context, predecessor, day) : actualFinishOn(context, predecessor, day)),
+    outcomeOn: (day) => (isByPredecessorStart ? actualStartOn(context, predecessor, day) : actualFinishOn(context, predecessor, day)),
     openField: field(predecessor.uid, column),
     related: [predecessor.uid],
   })]
@@ -926,8 +926,8 @@ function milestoneActualDrafts(context: FixContext, finding: DelayFinding): read
 // Why: the instant VC-15 holds the successor against: the end of the predecessor, advanced by the lag in working minutes.
 /** @purity pure */
 function boundInstantOf(within: WorkingCalendar, walk: WorkingTimeWalk, predecessor: Task, dependency: PredecessorLink): number | null {
-  const byStart = bindsByPredecessorStart(dependency.type)
-  const at = instantOnSide(within, byStart ? predecessor.start : predecessor.finish, byStart ? startSideOf(predecessor) : 'finish')
+  const isByPredecessorStart = bindsByPredecessorStart(dependency.type)
+  const at = instantOnSide(within, isByPredecessorStart ? predecessor.start : predecessor.finish, isByPredecessorStart ? startSideOf(predecessor) : 'finish')
   const lagMinutes = lagMinutesOf(dependency)
   if (at === null || lagMinutes === null) return null
   return laggedInstant(walk, at, lagMinutes)

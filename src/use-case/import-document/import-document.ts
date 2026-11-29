@@ -58,12 +58,17 @@ export interface ImportRequest {
   readonly incoming: Document
   readonly format: ImportFormat
   readonly choice: OpenChoice
-  readonly validationPassed: boolean
-  readonly anotherOpenInProgress: boolean
-  readonly unsavedEditsDiscardConfirmed: boolean
+  readonly isValidationPassed: boolean
+  readonly isAnotherOpenInProgress: boolean
+  readonly isUnsavedEditsDiscardConfirmed: boolean
   readonly merge: MergeChoices | null
   readonly defaultSettings: DocumentSettings
   readonly importSessionId: string
+}
+
+export interface OriginMatch {
+  readonly incomingTaskUid: number
+  readonly incomingTaskName: string | null
 }
 
 export interface MergeCandidate {
@@ -71,6 +76,9 @@ export interface MergeCandidate {
   readonly incomingTaskName: string | null
   readonly currentTaskUid: number
   readonly currentTaskName: string | null
+  // Why: present only when another incoming task lands on the same current task by origin (MG-3); the answer
+  // for this candidate then picks which of the two is taken.
+  readonly alsoMatchedByOrigin?: OriginMatch
 }
 
 export type SourceJudgment = 'sameMaster' | 'differentMaster' | 'undecidable' | 'notJudged'
@@ -127,8 +135,8 @@ export interface DroppedReference {
 export interface ImportReport {
   readonly choice: OpenChoice
   readonly undo: UndoDisposition
-  readonly discardsHistory: boolean
-  readonly fitToScreenRequired: boolean
+  readonly isHistoryDiscarded: boolean
+  readonly isFitToScreenRequired: boolean
   readonly source: SourceJudgment
   readonly importSequence: number
   readonly candidates: readonly MergeCandidate[]
@@ -248,7 +256,7 @@ function restoredSettings(fromFile: DocumentSettings, defaults: DocumentSettings
 // Spec: OP-10, S-79
 // Trap: an automatic scroll place means no place chosen yet; OP-6's defaulting must not fill it.
 /** @purity pure */
-function fitToScreenRequired(document: Document): boolean {
+function isFitToScreenRequired(document: Document): boolean {
   const place = document.documentSettings?.scrollPosition
   if (place === undefined || place.type === 'automatic') return true
   return !(document.scheduleData.taskGroups ?? NO_ROWS).some((group) => group.id === place.topEdgeTaskGroupId)
@@ -265,8 +273,8 @@ function emptyReport(choice: OpenChoice, importSequence: number): ImportReport {
   return {
     choice,
     undo: 'oneStep',
-    discardsHistory: false,
-    fitToScreenRequired: false,
+    isHistoryDiscarded: false,
+    isFitToScreenRequired: false,
     source: 'notJudged',
     importSequence,
     candidates: [],
@@ -289,7 +297,7 @@ function answersOf(request: ImportRequest): MergeChoices {
 // Spec: T-024a, OP-3, OP-5, OP-8
 /** @purity pure */
 export function importDocument(request: ImportRequest): ImportOutcome {
-  if (request.anotherOpenInProgress) {
+  if (request.isAnotherOpenInProgress) {
     return refuse({
       reason: 'openInProgress',
       rule: 'OP-8',
@@ -297,7 +305,7 @@ export function importDocument(request: ImportRequest): ImportOutcome {
     })
   }
 
-  if (!request.validationPassed) {
+  if (!request.isValidationPassed) {
     return refuse({
       reason: 'notValidated',
       rule: 'OP-5',
@@ -318,7 +326,7 @@ export function importDocument(request: ImportRequest): ImportOutcome {
 // Spec: OP-3, OP-4, OP-6, FR-021
 /** @purity pure */
 function replacedDocument(request: ImportRequest): ImportOutcome {
-  if (!request.unsavedEditsDiscardConfirmed) {
+  if (!request.isUnsavedEditsDiscardConfirmed) {
     return refuse({
       reason: 'unsavedEditsNotConfirmed',
       rule: 'OP-4',
@@ -338,8 +346,8 @@ function replacedDocument(request: ImportRequest): ImportOutcome {
     report: {
       ...emptyReport('replace', importSequenceOf(document)),
       undo: 'notUndoable',
-      discardsHistory: true,
-      fitToScreenRequired: fitToScreenRequired(document),
+      isHistoryDiscarded: true,
+      isFitToScreenRequired: isFitToScreenRequired(document),
     },
   }
 }
@@ -386,7 +394,7 @@ function baselinedDocument(request: ImportRequest): ImportOutcome {
     report: {
       ...emptyReport('baseline', importSequenceOf(document)),
       undo: 'oneStep',
-      fitToScreenRequired: fitToScreenRequired(document),
+      isFitToScreenRequired: isFitToScreenRequired(document),
       baselineTaskUidsNotDrawn: notDrawn,
     },
   }
@@ -574,21 +582,40 @@ function canceledImport(answers: MergeChoices): ImportOutcome | null {
   return null
 }
 
+// Spec: MG-3
+/** @purity pure */
+function originMatchesByCurrentTask(
+  incoming: MergeLists,
+  plans: ReadonlyMap<number, IncomingPlan>,
+): ReadonlyMap<number, OriginMatch> {
+  const matches = new Map<number, OriginMatch>()
+  for (const task of incoming.tasks) {
+    const plan = plans.get(task.uid)
+    if (plan?.kind !== 'carried') continue
+    matches.set(plan.currentTaskUid, { incomingTaskUid: task.uid, incomingTaskName: task.name ?? null })
+  }
+  return matches
+}
+
+// Spec: MG-2, MG-3, FR-022
 /** @purity pure */
 function mergeCandidatesOf(
   incoming: MergeLists,
   plans: ReadonlyMap<number, IncomingPlan>,
   index: CurrentIndex,
 ): readonly MergeCandidate[] {
+  const originMatches = originMatchesByCurrentTask(incoming, plans)
   const candidates: MergeCandidate[] = []
   for (const task of incoming.tasks) {
     const plan = plans.get(task.uid)
     if (plan === undefined || plan.kind !== 'candidate') continue
+    const alsoMatchedByOrigin = originMatches.get(plan.currentTaskUid)
     candidates.push({
       incomingTaskUid: task.uid,
       incomingTaskName: task.name ?? null,
       currentTaskUid: plan.currentTaskUid,
       currentTaskName: index.taskByUid.get(plan.currentTaskUid)?.name ?? null,
+      ...(alsoMatchedByOrigin === undefined ? {} : { alsoMatchedByOrigin }),
     })
   }
   return candidates
@@ -668,7 +695,7 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
     candidates,
     decided: resolution.decided,
     profileRows,
-    settingsConflicted: settingsKeys.length > 0,
+    isSettingsConflicted: settingsKeys.length > 0,
   })
 }
 
@@ -692,7 +719,7 @@ interface MergeInput {
   readonly candidates: readonly MergeCandidate[]
   readonly decided: ReadonlyMap<number, TaskMapping>
   readonly profileRows: readonly string[]
-  readonly settingsConflicted: boolean
+  readonly isSettingsConflicted: boolean
 }
 
 // Why: one high-water mark moves through every step of a merge, so each step hands it on.
@@ -764,22 +791,35 @@ interface TaskUidMapping {
   readonly addedAsDifferent: readonly AddedAsDifferent[]
 }
 
+// Spec: MG-3
+// Why: a candidate answered "same" takes its current task even from a task carried there by origin; the one not
+// taken is added as a separate task, so neither is dropped.
+/** @purity pure */
+function currentTasksTakenByUid(input: MergeInput): ReadonlySet<number> {
+  const taken = new Set<number>()
+  for (const candidate of input.candidates) {
+    if (input.decided.get(candidate.incomingTaskUid) === 'same') taken.add(candidate.currentTaskUid)
+  }
+  return taken
+}
+
 // Spec: T-032, MG-2, MG-3
 // Why: resolved before writing, since a dependency or parent task may point at a later task.
-// Provisional: OPQ-10
 /** @purity pure */
 function mergedTaskUids(input: MergeInput, incoming: MergeLists, tally: MergeTally): TaskUidMapping {
   const mergedUidOf = new Map<number, number>()
   const overwritten: number[] = []
   const added: number[] = []
   const addedAsDifferent: AddedAsDifferent[] = []
+  const takenByUid = currentTasksTakenByUid(input)
   for (const task of incoming.tasks) {
     const plan = input.plans.get(task.uid) ?? { kind: 'fresh' as const }
+    const isCarriedOver = plan.kind === 'carried' && !takenByUid.has(plan.currentTaskUid)
     // Trap: every candidate is in decided only because mergedDocument refused unanswered ones.
-    if (plan.kind === 'carried' || (plan.kind === 'candidate' && input.decided.get(task.uid) === 'same')) {
+    if (isCarriedOver || (plan.kind === 'candidate' && input.decided.get(task.uid) === 'same')) {
       mergedUidOf.set(task.uid, plan.currentTaskUid)
       overwritten.push(plan.currentTaskUid)
-    } else if (plan.kind === 'candidate') {
+    } else if (plan.kind !== 'fresh') {
       tally.highWater += 1
       mergedUidOf.set(task.uid, tally.highWater)
       added.push(tally.highWater)
@@ -1013,7 +1053,7 @@ function builtMerge(input: MergeInput): ImportOutcome {
 
   const settings = request.current.documentSettings ?? NO_SETTINGS
   const documentSettings =
-    input.settingsConflicted && answers.settingsConflict === 'overwrite'
+    input.isSettingsConflicted && answers.settingsConflict === 'overwrite'
       ? { ...settings, ...request.incoming.documentSettings }
       : settings
 
@@ -1038,7 +1078,7 @@ function builtMerge(input: MergeInput): ImportOutcome {
     report: {
       ...emptyReport('merge', importSequence),
       undo: 'oneStep',
-      fitToScreenRequired: fitToScreenRequired(document),
+      isFitToScreenRequired: isFitToScreenRequired(document),
       source: input.source,
       candidates: input.candidates,
       overwrittenTaskUids: uids.overwritten,

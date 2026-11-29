@@ -259,7 +259,7 @@ export interface TaskGroupTitle {
   // Why: every task group below that is not drawn, whatever keeps it out (HF-18, JDG-3692).
   readonly foldedTaskGroupCount?: number
   // Why: a task group below is not drawn because a person hid it or a task group on the way down (HF-18, JDG-3692).
-  readonly holdsAPersonsHideBelow?: boolean
+  readonly hasPersonsHideBelow?: boolean
   readonly isHeld?: boolean
   readonly isPinned: boolean
   readonly isSelected: boolean
@@ -562,7 +562,7 @@ export type OpenModal =
     })
   | (OpenSurface & {
       readonly surface: 'Difference Review'
-      readonly candidates: readonly MergeCandidateLine[]
+      readonly candidates: readonly DifferenceReviewLine[]
       readonly unreadColumns: readonly string[]
       readonly unreadText: string
       readonly unreadNextStep: string
@@ -596,6 +596,13 @@ export interface MergeCandidateLine {
   readonly incomingUid: number
   readonly currentName: string | null
   readonly incomingName: string | null
+  // Why: present only when another incoming task lands on the same current task by origin (MG-3).
+  readonly originMatchedName?: string | null
+}
+
+export interface DifferenceReviewLine extends MergeCandidateLine {
+  // Why: the words that say which of the two the answer takes; present only beside an origin match (MG-3).
+  readonly originMatchNote?: string
 }
 
 export interface RaisedNotice {

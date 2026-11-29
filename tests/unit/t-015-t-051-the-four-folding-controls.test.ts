@@ -160,6 +160,7 @@ const nameOf = (taskGroupId: string): string =>
 interface Fixture {
   readonly folded?: readonly string[]
   readonly hidden?: readonly string[]
+  readonly pinned?: readonly string[]
   // Why: OP-10 keeps the stored zoom 1, where FR-018 draws every depth.
   readonly atStoredZoom?: boolean
 }
@@ -192,6 +193,7 @@ function documentWith(part: Fixture = {}): Document {
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
+      ...(part.pinned === undefined ? {} : { pinnedTaskGroupIds: part.pinned }),
       ...(part.atStoredZoom === true
         ? {
             scrollPosition: {
@@ -1100,6 +1102,16 @@ describe('FR-029 -- the arming of every entrance the panel carries', () => {
       (headFolded.screen.last().taskGroupPanel as any).canOpenEveryTaskGroup,
       'RS-31: no task group is drawn and the head’s opener is faint',
     ).toBe(true)
+  })
+
+  it('⛔ MUST: after the head’s fold, a pinned top level still drawn leaves the fold faint (IMPS-1108, CR-862)', () => {
+    // Spec: HF-12, IMPS-1108, IMPS-1112, RS-32, TD-2
+    const pinned = stage({ pinned: [ALPHA] })
+    pinned.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
+    expect(
+      (pinned.screen.last().taskGroupPanel as any).canCloseEveryTaskGroup ?? false,
+      'every task group is already hidden until zoom-in, so a second press writes nothing and the fold is faint',
+    ).toBe(false)
   })
 
   it('⭐ MUST: a press on an armed entrance acts instead of telling a reason (FR-029)', () => {

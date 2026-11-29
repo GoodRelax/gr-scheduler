@@ -72,7 +72,7 @@ interface Bench {
   view(): ScreenView
 }
 
-function bench(document: Document, fromTemplate: boolean): Bench {
+function bench(document: Document, isFromTemplate: boolean): Bench {
   const waiting: ((time: number) => void)[] = []
   GLOBAL['requestAnimationFrame'] = (callback: (time: number) => void): number => waiting.push(callback)
   const drain = (): void => {
@@ -98,7 +98,7 @@ function bench(document: Document, fromTemplate: boolean): Bench {
     undefined,
     undefined,
     undefined,
-    fromTemplate,
+    isFromTemplate,
   )
   drain()
   return {
@@ -153,9 +153,9 @@ describe(`表 T-024a OP-10 -- ${OP_10_MARGIN}`, () => {
 
   it('the same document opened as a file (no BT-4) is not given the margin by this clause', () => {
     const document = template()
-    const fromTemplate = drawnNow(bench(document, true).loop)
+    const isFromTemplate = drawnNow(bench(document, true).loop)
     const opened = drawnNow(bench(document, false).loop)
-    expect(opened.layout.pxPerDay === fromTemplate.layout.pxPerDay && opened.layout.originX === fromTemplate.layout.originX).toBe(false)
+    expect(opened.layout.pxPerDay === isFromTemplate.layout.pxPerDay && opened.layout.originX === isFromTemplate.layout.originX).toBe(false)
   })
 })
 

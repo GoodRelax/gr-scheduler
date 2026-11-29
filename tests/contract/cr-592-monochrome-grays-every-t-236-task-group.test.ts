@@ -75,7 +75,7 @@ interface T236Row {
   readonly id: string
   readonly light: string
   readonly dark: string
-  readonly followsHue: boolean
+  readonly isFollowingHue: boolean
 }
 
 function t236(id: string): T236Row {
@@ -90,7 +90,7 @@ function t236(id: string): T236Row {
     id,
     light: resolve(row.by['明るいテーマ'] ?? '', '明るいテーマ'),
     dark: resolve(row.by['暗いテーマ'] ?? '', '暗いテーマ'),
-    followsHue: (row.by['色相追随'] ?? '').trim() === HUE_FOLLOWS,
+    isFollowingHue: (row.by['色相追随'] ?? '').trim() === HUE_FOLLOWS,
   }
 }
 
@@ -106,7 +106,7 @@ const FIXED_ROWS = T236.rows.filter((row) => (row.by['色相追随'] ?? '').trim
 
 const writtenOf = (row: T236Row, preference: Preference, hue: number): string => {
   const cell = preference === 'dark' ? row.dark : row.light
-  return row.followsHue ? cell.replace(/\bH\b/g, String(hue)) : cell
+  return row.isFollowingHue ? cell.replace(/\bH\b/g, String(hue)) : cell
 }
 
 // Why: T-236 spells colors as #rrggbb, hsl(), rgb() and rgba(), so all four are read.

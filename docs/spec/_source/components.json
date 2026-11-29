@@ -319,6 +319,12 @@
    "shape": "component",
    "description": "Computes the delay diagnosis by the document calendar (UC-015).",
    "remark": "UC-015"
+  },
+  {
+   "name": "ConsultAiOnSchedule",
+   "shape": "component",
+   "description": "Names the change an AI agent applied that the next undo takes back (UC-013).",
+   "remark": "UC-013"
   }
  ],
  "edges": [
@@ -1708,6 +1714,20 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "SingleHtmlShell calls what ShowRange publishes"
+  },
+  {
+   "source": "ConsultAiOnSchedule",
+   "target": "EditHistory",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "ConsultAiOnSchedule calls what EditHistory publishes"
+  },
+  {
+   "source": "SingleHtmlShell",
+   "target": "ConsultAiOnSchedule",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SingleHtmlShell calls what ConsultAiOnSchedule publishes"
   }
  ],
  "layout": {
@@ -1784,7 +1804,8 @@
      "SaveAndShareDocument",
      "MergeSchedules",
      "OperateThroughAgentApi",
-     "RunDelayDiagnostics"
+     "RunDelayDiagnostics",
+     "ConsultAiOnSchedule"
     ]
    },
    {

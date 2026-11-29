@@ -230,7 +230,7 @@ export async function saveDocumentFile(
       bytes,
       suggestedFileName: request.suggestedFileName,
       extension: request.extension,
-      shouldBecomeOpenedFile: isRoundTripForm(request.form),
+      isBecomingOpenedFile: isRoundTripForm(request.form),
       // Why: asked by the store once the destination is open, so it is read only once.
       askToWriteOver: (destination) => askToWriteOver(request, destination),
     }

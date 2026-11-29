@@ -67,3 +67,4 @@
 | PI-53 | `UseCase` | `MergeSchedules` | `missingTaskNamesOf`（同じマスタの前回の取り込みから消えたタスクの名（表 T-032 の `MG-11`）） |
 | PI-54 | `UseCase` | `OperateThroughAgentApi` | `reasonOfPlanRefusal`（書き込みの経路の拒否を、表 T-400 の `AV-4` の理由へ写す）<br>／ `planRefusalMessage`（その拒否を AI エージェントに伝える文（仕様の行 ID を含まない））<br>／ `reasonOfStepRefusal`（取り消しとやり直しの拒否を、`AV-4` の理由へ写す）<br>／ `stepRefusalWhat`（その拒否を AI エージェントに伝える文） |
 | PI-55 | `UseCase` | `RunDelayDiagnostics` | `delayDiagnosisOf`（文書の暦で求めた遅延診断（`FR-130`）） |
+| PI-56 | `UseCase` | `ConsultAiOnSchedule` | `agentChangeUnderReviewOf`（作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`）） |

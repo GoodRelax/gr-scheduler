@@ -1359,7 +1359,7 @@ const THEME_HUE_SWATCH_ROW = 'S-151'
 // Spec: IMPS-155, IMPS-158, IMPS-159, IMPS-161, IMPS-164, FO-2, IMPS-170
 // Why: the swatches gray with the rest under monochrome (JDG-1244 6): the author picks by the gray each hue becomes.
 /** @purity pure */
-function themeHueField(hue: ThemeHueName, dark: boolean, monochrome: boolean, language: DisplayLanguage): PropertyField {
+function themeHueField(hue: ThemeHueName, isDarkTheme: boolean, isMonochrome: boolean, language: DisplayLanguage): PropertyField {
   const words = themeHueRoster.map((one) => THEME_HUE_WORDS.get(one.specTableRowId)?.[language] ?? '')
   const chosen = themeHueRoster.findIndex((one) => one.name === hue)
   const text = hue
@@ -1375,7 +1375,7 @@ function themeHueField(hue: ThemeHueName, dark: boolean, monochrome: boolean, la
         text,
         choices: words,
         choiceValues: themeHueRoster.map((one) => one.name),
-        swatches: themeHueRoster.map((one) => colorOf(THEME_HUE_SWATCH_ROW, one.hue, dark, monochrome)),
+        swatches: themeHueRoster.map((one) => colorOf(THEME_HUE_SWATCH_ROW, one.hue, isDarkTheme, isMonochrome)),
         min: null,
         max: null,
         widthInFontSizes: widthOf(text, words, SETTINGS_CONSTANTS.labelCoef),
@@ -2348,8 +2348,8 @@ const COLOR_FIELD_WORDS = new Map(displayWords.colorField.map((entry) => [entry.
 
 interface ColorLook {
   readonly hue: number
-  readonly dark: boolean
-  readonly monochrome: boolean
+  readonly isDarkTheme: boolean
+  readonly isMonochrome: boolean
   readonly language: DisplayLanguage
 }
 
@@ -2398,8 +2398,8 @@ function themeEntranceOf(form: ColorForm, nullRow: string | undefined, look: Col
   const isThemeNull = nullRow === undefined || followsThemeHue(nullRow)
   const paint =
     nullRow === undefined
-      ? swatchOf(null, form, look.hue, look.dark, look.monochrome).paint
-      : colorOf(nullRow, look.hue, look.dark, look.monochrome)
+      ? swatchOf(null, form, look.hue, look.isDarkTheme, look.isMonochrome).paint
+      : colorOf(nullRow, look.hue, look.isDarkTheme, look.isMonochrome)
   return {
     glyph: colorWord('themeGlyph', look.language),
     hint: colorWord(isThemeNull ? 'themeHint' : 'defaultColor', look.language),
@@ -2416,8 +2416,8 @@ function customEntranceOf(stored: string | null, form: ColorForm, look: ColorLoo
   if (stored === null || !HEX_PAINT.test(stored)) {
     return { glyph, hint: colorWord('custom', look.language), paint: null, ink: '' }
   }
-  const paint = swatchOf(stored, form, look.hue, look.dark, look.monochrome).paint
-  const value = swatchOf(stored, form, look.hue, look.dark, false).paint.toUpperCase()
+  const paint = swatchOf(stored, form, look.hue, look.isDarkTheme, look.isMonochrome).paint
+  const value = swatchOf(stored, form, look.hue, look.isDarkTheme, false).paint.toUpperCase()
   return { glyph, hint: colorWord('customValue', look.language).replace(VALUE_SLOT, () => value), paint, ink: inkOn(paint) }
 }
 
@@ -2438,9 +2438,9 @@ function withColorField(control: PropertyControl, look: ColorLook): PropertyCont
   const values = ['', ...names, ...(custom === null || stored === null ? [] : [stored])]
   // Why: the color input is seeded with a value to choose, not a swatch, so it keeps
   // the hue while monochrome is on; CV-7 grays only what is painted.
-  const drawn = swatchOf(stored, form, look.hue, look.dark, false).paint
+  const drawn = swatchOf(stored, form, look.hue, look.isDarkTheme, false).paint
   const swatches = values.map((value) =>
-    swatchOf(value === '' ? null : value, form, look.hue, look.dark, look.monochrome),
+    swatchOf(value === '' ? null : value, form, look.hue, look.isDarkTheme, look.isMonochrome),
   )
   return {
     ...control,
@@ -2579,8 +2579,8 @@ export function propertiesPanelFromSelection(
   const described = fieldsOfSubject(schedule, subject, SETTINGS_CONSTANTS.labelCoef, language, placedTaskGroups, inTime)
   const look = {
     hue: themeHueDegreesOf(settings),
-    dark,
-    monochrome: settings.isThemeMonochrome === true,
+    isDarkTheme: dark,
+    isMonochrome: settings.isThemeMonochrome === true,
     language,
   }
   const fields = described === null ? null : withFieldWords(withColorFields(described, look), language, settings.isTimeOfDayVisible === true)

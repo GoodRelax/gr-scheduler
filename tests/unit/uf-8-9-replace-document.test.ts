@@ -246,9 +246,9 @@ const MERGE_CALL: ImportCall<'merge' | 'baseline'> = {
   format: 'grsJson',
   choice: 'merge',
   // Why: OP-5 has already passed FR-023, and OP-8 finds nothing else open.
-  validationPassed: true,
-  anotherOpenInProgress: false,
-  unsavedEditsDiscardConfirmed: true,
+  isValidationPassed: true,
+  isAnotherOpenInProgress: false,
+  isUnsavedEditsDiscardConfirmed: true,
   merge: answersOf({ mapping: { kind: 'allSame' } }),
   defaultSettings: settingsOf(),
   importSessionId: 'session-rd-3',
@@ -259,9 +259,9 @@ const REPLACE_CALL: ImportCall<'replace'> = {
   incoming: OUT_OF_A_FILE,
   format: 'grsJson',
   choice: 'replace',
-  validationPassed: true,
-  anotherOpenInProgress: false,
-  unsavedEditsDiscardConfirmed: true,
+  isValidationPassed: true,
+  isAnotherOpenInProgress: false,
+  isUnsavedEditsDiscardConfirmed: true,
   merge: null,
   defaultSettings: settingsOf(),
   importSessionId: 'session-rd-4',
@@ -795,7 +795,7 @@ describe('表 T-230 の履歴の欄 -- 行ごとに', () => {
     const one = bench(start)
     const outcome = one.run({
       row: 'RD-4',
-      importing: { ...REPLACE_CALL, unsavedEditsDiscardConfirmed: false },
+      importing: { ...REPLACE_CALL, isUnsavedEditsDiscardConfirmed: false },
     })
     expect(outcome.ok).toBe(false)
     if (!outcome.ok) expect(outcome.refusal.step).toBe('WS-3')
