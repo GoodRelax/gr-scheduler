@@ -1,6 +1,6 @@
 # CR-863 —— 遅延診断は、親タスクの決まらない計画を「信用できない」にしない
 
-> 状態: 起草 —— 2026-11-29、SUB「CR-863」（枝 `claude/cr863-diag-parents-77d7f5`、起点 develop `2c0f23c5d`）。
+> 状態: ✅ **仕様とコードと試験を当てた**（着地は BOSS が develop へ合わせたとき） —— 2026-11-29、SUB「CR-863」（枝 `claude/cr863-diag-parents-77d7f5`、起点 develop `2c0f23c5d`、develop `50b919fc4` を取り込んだ）。
 > 当てる裁定: `JDG-4212`（持ち主 2026-11-29「推奨通りでOK。 優先度を上げてやれ」）。
 > ⭐ 覆す裁定: `JDG-2900`（10-19「修正案に1行で出す」）の一部と、表 T-318 の `IP-1`（1 つ上の深さのどの枝からも候補を取る）。`DFC-3350` の直し方も一部変わる。
 
@@ -114,7 +114,7 @@ VO-4 を指す所    要求 4 件 / 参照 9 箇所
 | X-2 | `docs/spec/spec-ch4-06.md` の 表 T-316 の `DW-2` の紫の欄と、表の下の理由 | 2.2 節のとおり |
 | X-3 | `docs/spec/spec-ch4-07.md` の `FR-135` の RATIONALE（「親の決まらない子の紫」） | 「親の決まらない子の記載漏れ（`VO-4`）」に直す |
 | X-4 | `docs/spec/spec-ch4-06.md` の 表 T-312 の `VO-4`・`docs/spec/spec-ch4-07.md` の 表 T-373 の `FA-25`・`IMPS-1400`・`FR-135` の RATIONALE・辞書 | 2.3 節の表のとおり |
-| X-5 | `docs/development-records/rulings.md` | `JDG-4212` を足す。`JDG-2900` の状態に、本 CR が一部を覆したと足す |
+| X-5 | `docs/development-records/rulings.md` | `JDG-4212` は BOSS が書いた。`JDG-2900` の状態に、本 CR が一部を覆したと足す |
 | X-6 | `docs/development-records/defects.md` | `DFC-3350` に、本 CR で直し方が変わったと足す。`DFC-3830`（Agent API の説明が、もう出ない修正案を言う）を足す |
 
 ## 5. 継ぎ目（コード）と試験
@@ -131,7 +131,7 @@ VO-4 を指す所    要求 4 件 / 参照 9 箇所
 
 | 台帳 | 行 |
 | --- | --- |
-| `rulings.md` | `JDG-4212`（持ち主の答え。本 CR の席が書いた）。`JDG-2900` の状態に、本 CR が一部を覆したと足した |
+| `rulings.md` | `JDG-4212`（持ち主の答え。BOSS 7 代目が develop `8d5e73883` に書いた。案 A の判定も読みに入っている）。`JDG-2900` の状態に、本 CR が一部を覆したと足した |
 | `defects.md` | `DFC-3350` の直し方。`DFC-3830`（新） |
 
 ## 7. 計画で診断した数（`plan/gr-scheduler-plan.json` の写し、develop `2c0f23c5d`）
@@ -145,6 +145,13 @@ VO-4 を指す所    要求 4 件 / 参照 9 箇所
 | 本 CR の後 ＋ PMO の直し | 0 / 403 | 0 | 0 | 0 |
 
 残る 221 件は、どれも `DW-1`（`VC-15` 32 件・`VC-8` 1 件の矛盾と、その依存の下流）である —— 計画の書き方の問題で、PMO が直す。
+
+⭐ PMO の直し M1（develop `50b919fc4`、計画は 408 件）が入った後の計画でも測った（同じ入口）:
+
+| 場合 | 紫（`unreliableCount`） | `VO-4` | `DW-1` の壁 | `DW-2` の壁 |
+| --- | --: | --: | --: | --: |
+| 前のコード（develop `50b919fc4`）＋ M1 の計画 | 408 / 408 | 408 | 0 | 408 |
+| 本 CR の後 ＋ M1 の計画 | 0 / 408 | 0 | 0 | 0 |
 
 ## 8. 反映記録
 
@@ -176,9 +183,14 @@ VO-4 を指す所    要求 4 件 / 参照 9 箇所
 1. `DW-2` の止まる範囲の「候補の親すべて」は、`IP-1` の包むバー（`candidateUids`）を言い、`IP-4` の長い並びではない。セルの「候補が 0 のときは原因だけ」とコードはこの読みにそろう。
 2. `IP-4` は、子を包むバーが 2 つ以上あるとき、その間の順を言わない（前からある）。試験は頭の 2 つを集合で比べた。
 
-### 8.5 確かめ
+### 8.5 確かめ（develop `50b919fc4` を取り込んだ木）
 
-（当て終えた時に書く）
+- tsc: 0
+- vitest 全件（`docs/reference/mspdi` を写して）: 47856 件が通り、赤は 2 件。2 件（`usecase-one-to-one`・`cr-378` の `EG-1`）は、worktree に残った追跡外の空のフォルダ（`src/use-case/post-dialogue-message`・`src/entity/document-model/dialogue-log`）を読んだためで、消すと通った。
+- Playwright（`--workers=2`）: 関わる 7 ファイル（`w3-t2`・`cr-617`・`cr-723`・`cr-728`・`cr-737`・`cr-739`・`cr-762`）の 97 件が通った。`dist/index.html` は変わらない。
+- `npm run gen:check`: 緑
+- check.sh: 赤は 85 だけ（relay の入力が変わった —— 版の bump は BOSS がする）。検査 66 のため `perf-pending.md` に本 CR の行を足した。
+- privacy: 0
 
 ## 9. 測り方の再現
 
