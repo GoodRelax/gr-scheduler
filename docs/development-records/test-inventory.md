@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 492 | 6507 | 10 | 3 | 12 | 7 |
+| `contract` | TS-5 | VT-2 | 493 | 6528 | 10 | 3 | 12 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 106 | 665 | 0 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 203 | 4170 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 14 | 17 | 0 | 0 | 0 | 0 |
-| **all** | | | 821 | 11452 | 11 | 4 | 14 | 9 |
+| **all** | | | 822 | 11473 | 11 | 4 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -373,7 +373,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-618-the-mspdi-samples-read-as-managed-projects.contract.test.ts` | 10 | - | - | T-311, T-315, T-317, T-373 | DG-1, DG-2, DG-3, DG-4, DX-3, DX-8, FA-12, FA-21, S-487, VC-5, VC-12, VS-5, VS-6 | - | - | - | - |
 | `tests/contract/cr-619-fr-060-every-chooser-opens-in-the-last-folder.test.ts` | 13 | FR-060 | - | T-024 | IF-3, OP-2, OP-9, S-452, SK-11 | - | - | - | - |
 | `tests/contract/cr-620-seam-4-help-footnote.contract.test.ts` | 9 | FR-036, FR-038, FR-073, FR-380 | - | - | IC-20, IC-54, PI-37, S-350 | - | - | - | - |
-| `tests/contract/cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test.ts` | 27 | FR-011, FR-135, FR-136 | - | T-310, T-311, T-312, T-313, T-314, T-315, T-316, T-318 | AT-46, BD-1, BD-2, DG-1, DG-2, DG-3, DG-4, DQ-2, DQ-3, DQ-4, DW-2, DX-4, DX-5, DX-7, PS-4, S-128, VC-11, VC-13, VO-1, VO-3, VO-4, VO-5, VS-2, VS-3 | - | - | - | - |
+| `tests/contract/cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test.ts` | 27 | FR-011, FR-135, FR-136 | - | T-310, T-311, T-312, T-313, T-314, T-315, T-316, T-318 | AT-46, BD-1, BD-2, DG-1, DG-2, DG-3, DG-4, DQ-2, DQ-3, DQ-4, DW-2, DX-4, DX-5, DX-7, IP-5, PS-4, S-128, VC-11, VC-13, VO-1, VO-3, VO-4, VO-5, VS-2, VS-3 | - | - | - | - |
 | `tests/contract/cr-650-the-branding-divider-and-the-shared-header-width.test.ts` | 18 | - | - | T-076, T-206, T-236, T-341, T-349 | BR-1, BR-2, BR-6, BR-7, EP-1, HS-7, HS-9, HS-10, S-81, S-146, S-149, S-210, S-225, S-226, S-235, S-449, S-461, S-462, S-490, S-491, S-492, S-493 | - | - | - | - |
 | `tests/contract/cr-654-ex-1-ex-13-ex-14-the-startup-sample-exports-in-the-reader-shape.contract.test.ts` | 4 | FR-021 | - | - | EX-1, EX-13, EX-14 | - | - | - | yes |
 | `tests/contract/cr-657-group-grid-lines-across-the-task-group-panel.test.ts` | 9 | FR-042, FR-098 | - | T-041, T-076, T-202 | EP-3, S-68, U-18, U-22 | - | - | - | - |
@@ -441,7 +441,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-731-rw-13-s-573-a-jump-from-a-row-opens-its-field-and-marks-the-related.contract.test.ts` | 12 | - | - | - | EL-17, FA-11, FA-22, PR-4, RW-13, S-573, S-587, SJ-4, VO-3 | - | - | - | - |
 | `tests/contract/cr-731-sx-3-fr-155-the-file-is-written-before-the-fix.contract.test.ts` | 20 | FR-100, FR-130, FR-155 | VT-2 | T-290, T-340 | IC-156, IC-157, IC-158, RW-16, SX-1, SX-2, SX-3, UN-21 | - | - | - | - |
 | `tests/contract/cr-731-t-373-the-rows-a-person-chooses-or-dates.contract.test.ts` | 11 | - | - | T-373 | CM-93, FA-1, FA-3, FA-22, FA-24, VC-1, VO-3 | - | - | - | - |
-| `tests/contract/cr-731-t-373-the-rows-that-mend-themselves.contract.test.ts` | 25 | FR-155 | - | T-310, T-311, T-312, T-373 | FA-1, FA-2, FA-3, FA-8, FA-9, FA-10, FA-11, FA-12, FA-25, FA-26, RW-16, VC-9, VC-11, VC-12 | - | - | - | - |
+| `tests/contract/cr-731-t-373-the-rows-that-mend-themselves.contract.test.ts` | 25 | FR-155 | - | T-310, T-311, T-312, T-373 | FA-1, FA-2, FA-3, FA-8, FA-9, FA-10, FA-11, FA-12, FA-26, RW-16, VC-9, VC-11, VC-12 | - | - | - | - |
 | `tests/contract/cr-731-un-21-one-bundle-is-all-or-nothing-and-one-undo-step.contract.test.ts` | 9 | FR-130, FR-155 | - | - | GP-1, UN-20, UN-21 | - | - | 2: DFC-730, none | - |
 | `tests/contract/cr-735-one-named-dependency-line.contract.test.ts` | 33 | FR-032, FR-135, FR-155 | - | T-064, T-108, T-310, T-373 | CD-3, CM-37, CM-93, FA-3, FA-9, FA-12, PI-1, RW-16, UN-6a, VC-1, VC-3, VC-9, VC-12, X-3 | - | - | - | - |
 | `tests/contract/cr-736-if-1-the-marquee-overlay-svg.contract.test.ts` | 24 | - | - | T-020, T-064, T-065, T-075 | IF-1, PI-19, SL-3, UF-32, ZO-6 | - | - | - | - |
@@ -556,7 +556,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-806-s-the-commands-say-milestone-fs-and-empty-working-times.contract.test.ts` | 11 | FR-009 | - | T-018 | CM-36, CM-39, DP-1, DP-4, IV-24, S-580, S-582 | - | - | - | - |
 | `tests/contract/cr-807-looking-around-moves-no-stamp.contract.test.ts` | 11 | FR-063 | - | T-027, T-108 | AG-2, AT-224, CM-105, CM-111, ED-2, UN-3, UN-7, UN-8, UN-13, UN-16, WS-1, WS-4, WS-5 | - | - | - | - |
 | `tests/contract/cr-808-the-page-reconnects-to-the-relay-by-itself.contract.test.ts` | 27 | - | - | T-233 | AG-12, RS-90 | - | - | - | - |
-| `tests/contract/cr-810-a-row-with-no-parent-task-and-a-milestone-heading-its-row.contract.test.ts` | 26 | FR-135, FR-136 | - | - | CM-6, CM-105, DG-1, DW-3, FA-25, FM-1, IP-2, IP-5, MP-1, MP-2, VO-4 | - | - | - | - |
+| `tests/contract/cr-810-a-row-with-no-parent-task-and-a-milestone-heading-its-row.contract.test.ts` | 19 | FR-136 | - | T-316 | DG-1, DW-2, DW-3, FA-25, IP-2, IP-5, MP-1, MP-2, PR-15, VO-4 | - | - | - | - |
 | `tests/contract/cr-814-the-ai-reads-and-saves-the-fix-log.contract.test.ts` | 31 | - | - | - | AM-28, AM-30, AM-34, RW-20 | - | - | - | - |
 | `tests/contract/cr-816-the-fix-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts` | 28 | FR-155 | - | T-346, T-373, T-374 | FM-1, IC-122, IC-157, IC-158, RW-12 | - | - | - | - |
 | `tests/contract/cr-820-an-artifact-version-moves-only-with-its-inputs.contract.test.ts` | 20 | - | - | - | - | - | - | - | - |
@@ -583,6 +583,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-860-the-outline-takes-the-current-task-shape.contract.test.ts` | 17 | - | - | T-012, T-023d, T-058, T-201, T-221, T-239, T-267, T-339 | AT-101, BL-2, BL-3, GR-27, HT-1, LF-6, LF-7, LF-10, S-43, S-44, S-46, SH-1 | - | - | - | - |
 | `tests/contract/cr-861-the-resource-list-puts-the-selected-column-before-the-resource-name.contract.test.ts` | 12 | - | - | T-370, T-371 | IC-67, IC-68, RO-5, RO-7, RQ-1, RQ-2, RQ-3, RQ-4, RQ-5, U-49 | - | - | - | - |
 | `tests/contract/cr-862-a-pinned-task-group-is-drawn-even-when-hidden.test.ts` | 20 | FR-018 | VT-2 | T-109, T-328, T-329 | EL-20, HF-2, HF-3, HF-11, HF-13, HF-14, S-87, S-88, S-126, SJ-2, TD-1, TD-2, TD-3, TD-4, TD-5, TD-8, UN-14 | - | - | - | - |
+| `tests/contract/cr-863-a-plan-without-parent-tasks-is-not-unreliable.contract.test.ts` | 28 | FR-133 | - | T-310, T-316, T-318 | DG-1, DG-2, DW-2, DW-3, DX-7, DX-8, IP-1, IP-2, IP-3, IP-4, IP-5, VO-3, VO-4, VO-5 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 9 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

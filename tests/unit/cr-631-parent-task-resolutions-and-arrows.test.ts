@@ -42,7 +42,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 const flat = (text: string): string => text.replace(/<br\s*\/?>/g, '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '')
 
-const IP_5_ROOT = '`GRS` は、上にタスクグループの無いタスクグループ（最上位のタスクグループ）に載る `Task` を、`parentTaskUid` が `null` なら親なし（根）とすること。'
+const IP_5_ROOT = '`GRS` は、次のどちらかの `Task` を、`parentTaskUid` が `null` なら親なし（根）とすること —— ① 上にタスクグループの無いタスクグループ（最上位のタスクグループ）に載る `Task`、② その `Task` を描くタスクグループの親のタスクグループ（`parentTaskGroupId` が指すタスクグループ）に、期間を持つバー（マイルストーンでない `Task`）が 1 つも描かれていない `Task`。'
 const IP_5_NO_VO_4 = '`GRS` は、`IP-5` の根を 表 T-312 の `VO-4` にしないこと。'
 // Spec: IMPS-1406
 const FR_135_FAMILY = '家族とは、持ち主の `Task` から親への矢印と、持ち主の子から持ち主の `Task` への矢印である。'

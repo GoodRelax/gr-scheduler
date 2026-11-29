@@ -96,7 +96,6 @@ export type DelayFixChoiceWord =
   | 'moveStatusDateToActual'
   | 'markAsFinished'
   | 'markAsStillInProgress'
-  | 'makeParentTaskFromTaskGroup'
 
 // Why: predecessorUid, successorUid and date fill the placeholders of the choice's words.
 export interface DelayFixChoice {
@@ -1058,46 +1057,11 @@ function finishOmissionDrafts(context: FixContext, finding: DelayFinding): reado
   })]
 }
 
-// Spec: FA-25, VO-4, IP-1
-/** @purity pure */
-function orphansOfTaskGroup(context: FixContext, taskGroupId: string): readonly Task[] {
-  return (context.schedule.tasks ?? NO_ROWS)
-    .filter((task) => task.grs.taskGroupId === taskGroupId && task.parentTaskUid === undefined)
-}
-
-// Spec: FA-25, VO-4, CM-6, CM-105
-// Why: one row for each task group: only its task with the smallest uid offers it; the others keep their by-hand row.
-// Trap: the bare task group above is read from the finding, never the settled schedule, where a sibling's new parent hides it.
-/** @purity pure */
-function parentTaskFromTaskGroupChoice(context: FixContext, finding: DelayFinding): DelayFixChoice | null {
-  if (typeof finding.values['taskGroupAboveWithoutSpanBar'] !== 'string') return null
-  const taskGroupId = context.byUid.get(finding.uid)?.grs.taskGroupId
-  const taskGroup = (context.schedule.taskGroups ?? NO_ROWS).find((group) => group.id === taskGroupId)
-  const parentTaskGroupId = taskGroup?.parentTaskGroupId
-  if (taskGroup === undefined || parentTaskGroupId === undefined) return null
-  const orphans = orphansOfTaskGroup(context, taskGroup.id)
-  if (orphans.length === 0 || Math.min(...orphans.map((task) => task.uid)) !== finding.uid) return null
-  const start = extremeText(orphans.map((task) => task.start), false)
-  const finish = extremeText(orphans.map((task) => task.finish), true)
-  if (start === null || finish === null) return null
-  const parentTaskUid = nextUidOf(context.schedule)
-  const name = taskGroup.name ?? null
-  const commands: DelayFixCommand[] = [
-    { type: 'createTask', taskShape: 'rectangle', start, finish, taskGroupId: parentTaskGroupId },
-    ...(name === null ? [] : [{ type: 'editTask' as const, taskUid: parentTaskUid, set: { name } }]),
-    ...orphans.map((task) => ({ type: 'editTask' as const, taskUid: task.uid, set: { parentTaskUid } })),
-  ]
-  return choiceOf('makeParentTaskFromTaskGroup', 'makeParentTaskFromTaskGroup', { taskGroupName: name },
-    { after: EMPTY, commands })
-}
-
 // Spec: FA-25, VO-4, PR-15
+// Why: by hand only; a task whose parent row draws no span bar is a root (IP-5), so no row offers to make a parent (CR-863).
 /** @purity pure */
-function undecidedParentDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const related = numbersIn(finding, 'candidateUids')
-  const choice = parentTaskFromTaskGroupChoice(context, finding)
-  if (choice === null) return [draftOf({ openField: field(finding.uid, 'PR-15'), related })]
-  return [draftOf({ fixKind: 'choose', choices: [choice], openField: field(finding.uid, 'PR-15'), related })]
+function undecidedParentDrafts(_context: FixContext, finding: DelayFinding): readonly FixDraft[] {
+  return [draftOf({ openField: field(finding.uid, 'PR-15'), related: numbersIn(finding, 'candidateUids') })]
 }
 
 // Spec: FA-26, VO-5, MP-4, PR-36, IMPS-1437
