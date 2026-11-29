@@ -18,7 +18,7 @@ const TV_5_STAYS_ON = '表で日程抽出している間、行をすべて「表
 const TV_8_VALUES_STAY = '日程抽出を解除したとき、`GRS` は、表示の列の値を残すこと。'
 const TV_2_WORDS_KEEP = '`GRS` は、語・列のフィルター・並べ替え・表の切り替えで、表示の列の値を変えないこと（一覧に出ていない行の値も残す）。'
 const DT_8_VALUE = 'この表でのそのタスクの行の値（`FR-151` の 表 T-353 の `TV-2`）'
-const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・進捗・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
+const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・完了率・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
 
 describe('CR-722 the manuscript these cases are driven by', () => {
   it('T-353, T-347 and T-346 still say it, word for word', () => {

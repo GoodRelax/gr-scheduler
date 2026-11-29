@@ -39,9 +39,9 @@ const TL_7_NO_COUNT_FORM =
   '⛔ 担当ラベルの `-`（表 T-225 の `AS-2`）も、先頭 1 名と残りの人数の形もコピーしてはならない（MUST NOT）'
 // Why: CR-793 -- the progress line ends with the state word in parentheses.
 const TL_8_LINE =
-  '進捗の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと（MUST）'
+  '完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと（MUST）'
 const TL_8_THE_WORD =
-  '進捗の語は、`FR-038` の辞書の `delayReportColumns` の `DT-3` の語とすること（MUST）'
+  '完了率の語は、`FR-038` の辞書の `delayReportColumns` の `DT-3` の語とすること（MUST）'
 const TL_8_UNROUNDED =
   '`percentComplete` は、`FR-090` の完了率ラベルと同じく整数と百分率の記号で、丸めずに書くこと（MUST）'
 const TL_8_NO_LINE = '`percentComplete` が空のときと、未着手（`actualStart` が空）のときは行を出さない'
@@ -370,9 +370,9 @@ for (const language of ['ja', 'en'] as const) {
 }
 
 describe('CR-663 -- the English words', () => {
-  it('en: "Assignee: " and "Progress: "', () => {
+  it('en: "Assignee: " and "% Complete: "', () => {
     const tip = tipOf(STARTED, [{ uid: 95, name: 'Ada' }], 'en')
     expect(linesOf(tip)).toContain('Assignee: Ada')
-    expect(linesOf(tip)).toContain('Progress: 50% (In progress)')
+    expect(linesOf(tip)).toContain('% Complete: 50% (In progress)')
   })
 })
