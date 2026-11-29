@@ -360,7 +360,7 @@ describe('the specification still says what these cases are driven by', () => {
       '`GRS` は、上限を、掴んでいるタスクグループ自身が `FR-004` の深さの上限を超えないところまで下げること。',
       '`GRS` は、配下が深さの上限を超える段も選べるようにすること。',
       '配下が深さの上限を超える段で離したとき、`GRS` は、書き込む前に 表 T-234 の `QN-16` で問うこと。',
-      '配下が深さの上限を超える段で離したとき、`GRS` は、黙って止めないこと。',
+      '書き込む前に 表 T-234 の `QN-16` で問うこと',
     ]) {
       expect(hf15, `表 T-051 の HF-15 no longer says 「${clause}」`).toContain(clause)
     }
@@ -388,7 +388,7 @@ describe('the specification still says what these cases are driven by', () => {
       '`GR-20` は、表 T-051 の `HF-15` が追従を同じ MUST で既に求めている',
     )
     expect(REQUIREMENTS).toContain(
-      '掴んでいるあいだ値を文書へ書いてはならない（MUST NOT）',
+      '掴んでいる間、`GRS` は、値を文書へ書かないこと',
     )
     expect(REQUIREMENTS).toContain('追従は絵であって編集ではない')
   })
@@ -422,7 +422,7 @@ describe('the specification still says what these cases are driven by', () => {
       '同じ親の下での順序は `HM-9` に従い',
     )
 
-    expect(REQUIREMENTS).toContain('掴んでいるあいだ値を文書へ書いてはならない（MUST NOT）')
+    expect(REQUIREMENTS).toContain('掴んでいる間、`GRS` は、値を文書へ書かないこと')
   })
 
   it('FR-085 still owns the depth cap, and S-125 still counts a root task group as depth 1', () => {

@@ -30,7 +30,7 @@ const FR_013_EDGE =
 const FR_013_DELAY = '`GRS` は、遅れ（表 T-021 の `PM-4`）のマーカーの地を `_assets/tbl-settings.md` の 表 T-236 の `S-326` で、記号を 表 T-236 の `S-327` で塗ること。'
 const FR_133_SHAPE = '`GRS` は、表 T-315 の状態の区別を色だけに頼らないこと。'
 const FR_133_CLOSE = '⭐ `!!`（`DG-3`）と `!`（`DG-4`）は色が近い（ともに黄の系統） —— 見分けは記号の形が担う。'
-const NFR_007_TEXT = '`GRS` は、いま行えることを持たない入口（`FR-029`）と透かし（`FR-020`）を除き、文字について 4.5 : 1、図形と操作できる要素について 3 : 1 のコントラスト比を満たすこと'
+const NFR_007_TEXT = '`GRS` は、いま行えることを持たない入口（`FR-029`）と透かし（`FR-020`）を除き、文字について 表 T-741 の `TG-4`、図形と操作できる要素について 表 T-741 の `TG-5` のコントラスト比を満たすこと'
 
 type Theme = 'light' | 'dark'
 const THEMES: readonly Theme[] = ['light', 'dark']
@@ -235,7 +235,8 @@ describe('FR-133 (CR-616 E-13) -- in monochrome (FR-041) the close colors are to
 
 describe('T-236 (CR-616 decision 3) -- S-398 stays apart from S-387', () => {
   it('S-398 is not the S-387 value in either theme, and reads at the NFR-007 text ratio on the light ground', () => {
-    const textRatio = Number(/文字について ([\d.]+) : 1/.exec(NFR_007_TEXT)?.[1] ?? 'NaN')
+    // Why: NFR-007 names table T-741's TG-4 for the text ratio; the number lives in that row.
+    const textRatio = Number(/([\d.]+) : 1/.exec(cellOf('T-741', 'TG-4', '値'))?.[1] ?? 'NaN')
     for (const theme of THEMES) expect(colorOf('S-398', theme), theme).not.toBe(colorOf('S-387', theme))
     expect(contrastOf(colorOf('S-398', 'light'), colorOf('S-146', 'light'))).toBeGreaterThanOrEqual(textRatio)
   })

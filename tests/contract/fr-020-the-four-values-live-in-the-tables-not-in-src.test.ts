@@ -18,21 +18,21 @@ const NOTICE_ROSTER = unbroken(readRepoFile(
 ))
 
 const FR_020_LAYS_IT_ON =
-  '開いた者の名前と実行時の日時を、`Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）へ斜めに繰り返し薄く重ねること'
+  '開いた者の名前と実行時の日時を、`Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）へ斜めに繰り返し薄く（濃さは `_assets/tbl-settings.md` の 表 T-207 の `S-102`）重ねること'
 const FR_020_ISO_8601 =
   '`GRS` は、透かしの日時を UTC とし、`ISO 8601`（`RFC 3339` の書式、`YYYY-MM-DDThh:mm:ssZ`）で秒まで示すこと。'
 const FR_020_NOT_SAVED = '`GRS` は、透かしの設定を文書に保存しないこと。'
 // Spec: IMPS-872
 const FR_020_NOT_OUTSIDE_TASK_GROUP_AREA = '`GRS` は、`Task Group Lanes` の外へ透かしを重ねないこと。'
 const FR_020_HIDE_PROPAGATES_TO_EXPORT =
-  '画面で透かしを非表示にしたときは、書き出す絵からも消すこと（MUST）'
+  '画面で透かしを非表示にしたとき、`GRS` は、書き出す絵からも透かしを消すこと'
 const FR_020_FOUR_VALUES =
-  '斜めに繰り返し薄く重ねるときの 4 つの量 —— 斜めの角度・文字の大きさ・繰り返しの間隔・インクの色 —— は、`_assets/tbl-settings.md` の 表 T-207 の `S-220`（角度）・`S-221`（文字の大きさの係数）・`S-222`（繰り返しの間隔の係数）と、表 T-236 の `S-223`（インクの色）が持つこと（MUST）'
+  '`GRS` は、斜めに繰り返し薄く重ねるときの 4 つの量（斜めの角度・文字の大きさ・繰り返しの間隔・インクの色）を、`_assets/tbl-settings.md` の 表 T-207 の `S-220`（角度）・`S-221`（文字の大きさの係数）・`S-222`（繰り返しの間隔の係数）と、表 T-236 の `S-223`（インクの色）から採ること'
 const FR_020_NOT_HARDCODED =
-  'この 4 つの値を `src/` に打ち込んではならない（MUST NOT）。表から生成した定数として読むこと（MUST）'
-const FR_020_OPACITY_SAME_TREATMENT = '濃さ（表 T-207 の `S-102`）も同じ扱いとする（MUST）'
+  '`GRS` は、4 つの量の値を、表から生成した定数として読むこと'
+const FR_020_OPACITY_SAME_TREATMENT = '`GRS` は、濃さ（表 T-207 の `S-102`）も、表から生成した定数として読むこと'
 const FR_020_BARELY_LEGIBLE =
-  '透かしは、ぎりぎり判別できる濃さで足りる（MUST）。読めるように濃くしてはならない（MUST NOT）'
+  '`GRS` は、透かしを、ぎりぎり判別できる濃さ（表 T-207 の `S-102`）で描くこと —— ⭐ **目的は撮影されたときの証跡であり**（`LM-1`）、読ませることではない。'
 
 describe('the manuscript still says what these cases read', () => {
   it('FR-020 still lays the mark on diagonally, repeated, faint, inside Task Group Lanes only', () => {

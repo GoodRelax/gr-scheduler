@@ -35,7 +35,7 @@ const SETTINGS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_ass
 const PE_8_ROW_PULLS_THE_END =
   '| PE-8 | 進捗ステータスマーク（`===` で実績の右に立つ。実績はダミーを含む。中断のあいだを除く）'
 const PE_10_PULLS_NOTHING = '| PE-10 | 進捗ステータスマーク（それ以外 —— 実績の中・`--->`・◆・中断のあいだ）'
-const FOLLOW_PE_8 = '⭐ 進捗ステータスマークを引いているあいだ（`FR-107` の 表 T-270 の `PE-8`）は、置くことになる実績の終了を描いて示すこと（MUST）。'
+const FOLLOW_PE_8 = '進捗ステータスマークを引いている間（`FR-107` の 表 T-270 の `PE-8`）、`GRS` は、置くことになる実績の終了を描くこと。'
 const MARKER_PULLS_AND_PRESSES = '⚠️ 進捗ステータスマークは押す的と引く的を兼ねるので、引く場面（`PE-8`）では追従する。'
 const IN_1_RELEASE_COMMITS = '⚠️ **確定は 表 T-028 の `IN-1` に従う**（離した時点）。'
 const THRESHOLD_SPLITS_PRESS_FROM_PULL =

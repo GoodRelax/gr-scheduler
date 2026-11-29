@@ -8,7 +8,7 @@ import { pointerOf, taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
 import { specTable } from './spec-table'
 
 const IN_2_DRAWING_SIGNAL = '構えているときは作図の合図（閲覧環境の `crosshair`）'
-const IN_2_DEPENDENCY_EMPTY = '何にも当たらない場所は作図の合図とすること（MUST）'
+const IN_2_DEPENDENCY_EMPTY = '依存線を構えている間、`GRS` は、何にも当たらない場所のポインターの形を作図の合図とすること'
 const DRAWING_SIGNAL = 'crosshair'
 
 const rowOf = (table: string, id: string) => {

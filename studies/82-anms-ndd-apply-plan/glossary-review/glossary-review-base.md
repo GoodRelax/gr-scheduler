@@ -11,9 +11,9 @@
 | 画面に出る語 | 82 |
 | MCP の説明だけに出る語 | 2 |
 | 外との約束の群にあり、凍結した契約で突き合わなかった語 | 4 |
-| 仕様とコードの中だけの語 | 425 |
+| 仕様とコードの中だけの語 | 427 |
 | 確かめ済み（拠り所あり） | 1057 |
-| 計 | 1570 |
+| 計 | 1572 |
 
 ## 画面に出る語（82 語）
 
@@ -118,7 +118,7 @@
 | 3 | `grsDocumentSchema` | grsDocumentSchema | grsDocumentSchema |  | 配るもの | grs-document.schema.json: the published JSON Schema of GRS JSON. |
 | 4 | `grsCommandsSchema` | grsCommandsSchema | grsCommandsSchema |  | 配るもの | grs-commands.schema.json: the JSON Schema of the document commands that applyCommands takes. |
 
-## 仕様とコードの中だけの語（425 語）
+## 仕様とコードの中だけの語（427 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -547,6 +547,8 @@
 | 423 | `fileSystemAccessFileStore` | FileSystemAccessFileStore | FileSystemAccessFileStore |  | framework の層 | Reads and writes files and keeps the handle. (src/framework/file-system-access-file-store) |
 | 424 | `mcpRelayServer` | McpRelayServer | McpRelayServer |  | framework の層 | Carries an MCP client's calls to the page it served on 127.0.0.1 and holds the key, the connected page, the pending calls and the queued notices. (src/framework/mcp-relay-server) |
 | 425 | `singleHtmlShell` | SingleHtmlShell | SingleHtmlShell |  | framework の層 | Boots the page, wires every part together, holds the slot of the embedded document and installs the point where the Agent API is exposed. (src/framework/single-html-shell) |
+| 426 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
+| 427 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
 ## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（38 語）
 

@@ -47,7 +47,7 @@ const AT_153_MADE = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（�
 const AT_153_DU_2 = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— コピーの根の値（省けば `automatic`）'
 const SCREEN_RESULT = 'JDG-3664 / JDG-3683 / JDG-3684: the argument "shown" gives the screen result'
 const DU_2_VALUE =
-  '`shown` にし、写しの配下には複製元の値をそのまま写すこと。'
+  '`shown` にすること。`GRS` は、写しの配下のタスクグループの `showMode` に、複製元の値をそのまま写すこと。'
 // Spec: IMPS-778
 const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 

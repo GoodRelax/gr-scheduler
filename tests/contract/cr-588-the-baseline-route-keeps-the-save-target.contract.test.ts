@@ -23,10 +23,10 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 const MACHINES = readRepoFile(join(SPEC, '_source', 'state-machines.json'), 'utf8')
 
-const OP_15_OPENS_THE_CHOOSER = '**`OP-2` のファイル選択と同じ画面を開き、選んだファイルを重ねる用途で開くこと（MUST）**'
-const OP_15_CLOSED_WITHOUT_A_FILE = '⚠️ 選ばずに閉じたときは何も変えない'
-const OP_2_ROUTES = '| OP-2 | 経路 | ファイル選択、およびドラッグ＆ドロップ（表 T-008 の CHN-1）。'
-const OP_9_NEITHER_REPLACES_NOR_MERGES = '**現在の文書を置き換えも合流もしないこと（MUST NOT）。'
+const OP_15_OPENS_THE_CHOOSER = '重ねる予定が無い間、`IC-4` が押されたとき、`GRS` は、`OP-2` のファイル選択と同じ画面を開くこと。`GRS` は、選んだファイルを重ねる用途で開くこと'
+const OP_15_CLOSED_WITHOUT_A_FILE = '人がファイルを選ばずに画面を閉じたとき、`GRS` は、何も変えないこと'
+const OP_2_ROUTES = '| OP-2 | 経路 | `GRS` は、開く経路を、ファイル選択とドラッグ＆ドロップ（表 T-008 の CHN-1）とすること。'
+const OP_9_NEITHER_REPLACES_NOR_MERGES = '人が重ねる用途で開いたとき、`GRS` は、現在の文書を置き換えも合流もしないこと。'
 const FR_060_OVERWRITES_THE_OPENED_FILE =
   '**STATEMENT**: 作成者が開いたファイルを保存するとき、`GRS` は、**同じファイルへ上書きできるようにすること。**'
 const FR_060_OVERLAY_KEEPS_THE_SAVE_TARGET =

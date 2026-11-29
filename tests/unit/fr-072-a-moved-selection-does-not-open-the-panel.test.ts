@@ -69,7 +69,7 @@ const FR_072_NOT_FROM_A_SELECTION =
   '`GRS` は、表 T-023c の選択が動いたことだけを理由に、プロパティパネルを出し始めないこと。'
 const FR_072_ONLY_A_NAMED_PRESS =
   '`GRS` は、パネルを出すことを求める要求が名指した押下のときだけ、プロパティパネルを出し始めること。'
-const FR_072_MUST_NOT_ENUMERATE = 'その入口を本要求が数え上げてはならない（MUST NOT）'
+const FR_072_MUST_NOT_ENUMERATE = 'その入口を本要求は数え上げない'
 const FR_072_MOVES_WITH_THE_SELECTION = 'プロパティパネルを出している間、選択が動いたとき、`GRS` は、中身を動いた先の選択へ移すこと（STATEMENT の「最後の操作」）。'
 const FR_072_KEEPS_THE_SELECTION =
   'プロパティパネルを出すのをやめたとき、`GRS` は、選択を解除しないこと。'

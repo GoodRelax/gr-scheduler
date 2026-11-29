@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { elementCounts, pointer, REQUIREMENTS, restoreAnimationFrame, stage, wholeRow } from './cr-740-stage'
 
 const IR_4 = wholeRow('T-263', 'IR-4')
-const IR_4_COUNTS = '下の絵と重ねの絵（05-07-design.md の 表 T-065 の IF-1）をつないだ SVG の文字列について、字数と、要素の名ごとの数を、フレームごとに書くこと（MUST）'
+const IR_4_COUNTS = 'GRS は、下の絵と重ねの絵（05-07-design.md の 表 T-065 の IF-1）をつないだ SVG の文字列について、字数と、要素の名ごとの数を、フレームごとに書くこと'
 const IR_4_THE_RECTANGLE_STAYS = '範囲選択のあいだも、重ねに出した矩形が記録から消えない'
-const IR_4_NOT_THE_STRING = '文字列そのものを書いてはならない（MUST NOT）'
+const IR_4_NOT_THE_STRING = 'GRS は、SVG の文字列そのものを書かないこと'
 const RECORD_ENTRANCE = 'IC-76'
 
 afterEach(restoreAnimationFrame)

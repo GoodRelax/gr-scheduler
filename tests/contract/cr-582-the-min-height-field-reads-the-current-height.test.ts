@@ -60,7 +60,7 @@ const MH_4_WHILE_EDITING = '欄を編集している間も、`GRS` は、現在�
 const MH_4_KEEP_INPUT = '`GRS` は、現在の高さを書き換えるとき、編集している入力の字と焦点を動かさないこと。'
 const MH_6_WORD_ONLY =
   '選んだタスクグループを `GRS` がいまの倍率で描いていない間（`FR-018` のグループ LOD で絵から外した間）、`GRS` は、現在の高さの行の数の代わりに、タスクグループを描いていないことを示す語だけを示すこと。'
-const MH_6_NO_NUMBER = '選んだタスクグループを `GRS` が描いていない間、`GRS` は、現在の高さの行に数を示さないこと。'
+const MH_6_NO_NUMBER = '`GRS` は、現在の高さの行の数の代わりに、タスクグループを描いていないことを示す語だけを示すこと。'
 const MH_6_BACK = '`GRS` がタスクグループをまた描いたとき、`GRS` は、次に描く絵で現在の高さの行を数に戻すこと。'
 const FR_042_HELD_AS_PX = '`GRS` は、指定した最小の高さを、表示の倍率（`_assets/tbl-settings.md` の 表 T-202 の `S-234`）が 100 のときの画面の px として持つこと。'
 const FR_042_NOT_ZOOM_Y = '`GRS` は、最小の高さを縦のズーム（`_assets/tbl-settings.md` の 表 T-203 の `S-76`）で縮めないこと。'

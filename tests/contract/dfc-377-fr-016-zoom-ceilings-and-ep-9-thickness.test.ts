@@ -56,19 +56,19 @@ const FR_016_TASK_GROUP_POSITION_MEMBER_IS_PI_5 =
   '`GRS` は、指定の倍率でのタスクグループの位置を答えるメンバを、表 T-064 の `PI-5` に置くこと。'
 
 const EP_9_SAME_LINE_MEANS_SAME_THICKNESS =
-  '境なので、区切りの線の色で描く。⭐ **太さが同じであること（MUST）'
+  '`GRS` は、境界に、`Task Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと'
 
 const EP_9_THICKNESS_NOT_ZERO =
-  '区切りの線の色で描く。⭐ **太さが同じであること（MUST）**—— ⛔ **太さを 0 で描いてはならない（MUST NOT）'
+  '`GRS` は、境界の線を太さ 0 で描かないこと'
 
 const EP_9_ONE_PLACE_READS_THE_THICKNESS =
-  '。⭐ **太さが同じであること（MUST）**—— ⛔ **太さを 0 で描いてはならない（MUST NOT）。**⭐ 描く側は、罫の太さを 1 か所から読むこと（MUST）'
+  '罫を描くとき、`GRS` は、罫の太さをその 1 か所から読むこと'
 
 const EP_9_NO_SECOND_NUMBER =
-  'MUST）**—— ⛔ **太さを 0 で描いてはならない（MUST NOT）。**⭐ 描く側は、罫の太さを 1 か所から読むこと（MUST）。番号を 2 か所に置いてはならない（MUST NOT）'
+  '`GRS` は、罫の太さの値を 1 か所だけに置くこと'
 
 const EP_9_SCREEN_AND_EXPORT_SAME_PLACE =
-  '。番号を 2 か所に置いてはならない（MUST NOT） —— **同じ数が 2 か所に載ると、必ず離れていく。**⭐ **画面と書き出しも同じ 1 か所を読むこと（MUST）'
+  '`GRS` は、画面と書き出しでも同じ 1 か所を読むこと'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-016 (MUST NOT) -- reaching the ceiling is not shown by a dead entrance', FR_016_CEILING_HIT_NOT_A_DEAD_ENTRANCE],

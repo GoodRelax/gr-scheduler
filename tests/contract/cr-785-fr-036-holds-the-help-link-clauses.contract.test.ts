@@ -19,7 +19,7 @@ const MIN_MUST_CLAUSE_LENGTH = 28
 const FR_036_LINK_TARGETS =
   '下のリンクの宛先を 表 T-206 の `S-583` の所にヘルプの言語を `?lang=ja` ／ `?lang=en` で付けたものとすること。利用者が 2 つのリンクのどちらかを押したとき、`GRS` はリンクの宛先を閲覧環境の新しいタブで開くこと。'
 // Spec: FR-036, FR-038
-const FR_036_LINK_WORDS = '`FR-038` の辞書（`helpLinks` の `download` と `about`）は、2 つのリンクの語を持つこと。'
+const FR_036_LINK_WORDS = '`GRS` は、2 つのリンクの語を `FR-038` の辞書（`helpLinks` の `download` と `about`）から取ること。'
 // Spec: FR-036, S-503
 const FR_036_LINK_LOOK =
   '`FR-069` の著作権表示）の字を、`_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で下線を引いて描くこと。'

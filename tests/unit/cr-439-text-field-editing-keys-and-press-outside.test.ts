@@ -33,12 +33,12 @@ function rowOf(table: string, id: string) {
 const rowText = (table: string, id: string): string => unbroken(rowOf(table, id).cells.join(' '))
 
 const SK_19_SETTLES = '出ている通知が無い間、 `Enter` を押したとき、`GRS` は、その場の編集（名称・担当名・タスクグループ名・文書名・プロパティの入力）を確定すること。'
-const IN_4_RESTORE = '取り消したときは、編集を始める前の値へ戻すこと（MUST）。'
-const IN_4_NO_WRITE = '書きかけの文字を文書へ書いてはならない（MUST NOT）（`FR-031`）。'
+const IN_4_RESTORE = '`Esc` でその場の編集を取り消したとき、`GRS` は、編集を始める前の値へ戻すこと。'
+const IN_4_NO_WRITE = '`Esc` でその場の編集を取り消したとき、`GRS` は、書きかけの文字を文書へ書かないこと（`FR-031`）。'
 const IN_6_PRESS_OUTSIDE =
-  '確定していないその場の編集があるとき、その入力欄の外でポインターを押したら、その編集を確定すること（MUST）。'
-const IN_6_SAME_VALUE = '**始めた値と同じ値を書いてはならない（MUST NOT）**'
-const IN_5A_UNSETTLED = '単文字キーと `Delete` / `Backspace` は、文字入力を確定していない間は効かないこと（MUST NOT）'
+  '確定していないその場の編集がある間、人がその入力欄の外でポインターを押したとき、`GRS` は、その編集を取り消さずに確定すること'
+const IN_6_SAME_VALUE = '`GRS` は、始めた値と同じ値を書かないこと'
+const IN_5A_UNSETTLED = '文字入力を確定していない間、`GRS` は、単文字キーと `Delete` / `Backspace` をショートカットとして効かせないこと'
 
 const PROPERTIES_PANEL = bare(rowOf('T-103', 'U-25').by['確定名（英）'] ?? '')
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')

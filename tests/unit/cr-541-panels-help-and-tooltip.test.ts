@@ -49,8 +49,8 @@ const Q17 = '`GRS` は、画面に依存の種別を出すとき、表 T-018 の
 const Q18 = '`GRS` は、保存した数（`linkType`）をそのまま画面に出さないこと。'
 // Spec: IMPS-1160
 const Q34 = '`GRS` は、タイトルバーを本文のスクロールの中に置かないこと。'
-const Q38 = '説明をポインターの点に出すこと（MUST）'
-const IN_3_TAKES_NO_POINTER = '⭐ ツールチップはポインターを受け取らず、下へ通すこと（MUST）'
+const Q38 = '`EZ-6`（タスクの説明）の説明をポインターの点に出すこと'
+const IN_3_TAKES_NO_POINTER = '`GRS` は、ツールチップに当たったポインターを、ツールチップの下へ通すこと'
 const IN_7_BELOW =
   '左上の隅を、ポインターの点と同じ横の位置で、点から `_assets/tbl-settings.md` の 表 T-206 の `S-460` だけ下に置く'
 

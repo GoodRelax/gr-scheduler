@@ -41,7 +41,7 @@ const FR_099_TWO_WAYS_OF_DELETING =
 const FR_099_NAME_THE_TASKS = 'もし担当を消すことで割当が解ける場合、`GRS` は、確認で、割当が解けるタスクの名前を示すこと。'
 
 const FR_099_NOT_A_COUNT =
-  '`GRS` は、担当の削除で解かれる割当を確認するとき、タスクを件数だけで示さないこと。'
+  '担当の削除で解かれる割当を確認するとき、`GRS` は、タスクを件数だけで示さないこと。'
 
 const FR_099_ONE_ENTRANCE = '未参照の担当の全員をまとめて選ぶ操作と、選んだ担当を消す操作の 2 手で果たすこと。'
 
@@ -350,7 +350,7 @@ describe('FR-099 -- the manuscript this file is driven by', () => {
 
   it('表 T-050 CD-5 still says the Tasks themselves survive', () => {
     const row = rowOf(T_050, 'CD-5').cells.join(' ')
-    expect(row).toContain('`GRS` は、担当を消すとき、消す担当の割当を持つ `Task` を消さないこと。')
+    expect(row).toContain('担当を消すとき、`GRS` は、消す担当の割当を持つ `Task` を残すこと。')
   })
 
   it('表 T-109 still puts IC-62 on the palette and IC-66 / IC-68 on the roster', () => {

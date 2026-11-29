@@ -26,7 +26,7 @@ const A_REASON_IS_A_T_233_ROW = '`GRS` は、通知が運ぶ理由を 表 T-233 
 // Spec: IMPS-1132
 const A_HIDDEN_REASON_STANDS_NO_CARD =
   '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
-const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、`IMPS-287` の場合を除き、複製した各 `Task` を、複製元と同じタスクグループに載せること。'
+const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 
 describe('FR-033 / FR-076 -- the clauses this file is driven by still stand', () => {
   it.each([SEVERAL_TASK_GROUPS_ARE_REFUSED, THE_REASON_IS_RS_27, A_REASON_IS_A_T_233_ROW, A_HIDDEN_REASON_STANDS_NO_CARD, SAME_TASK_GROUP])('%s', (clause) => {

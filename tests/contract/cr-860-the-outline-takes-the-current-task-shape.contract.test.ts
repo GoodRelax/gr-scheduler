@@ -36,13 +36,13 @@ import { bare, unbroken } from './spec-table'
 // Spec: T-339, BL-2
 const BL_2_X = '`GRS` は、輪郭の横を、`start` から `finish` までを、予定バーと同じ日付から位置への換算で置くこと。'
 const BL_2_Y = '`GRS` は、輪郭の縦を、一致する `Task` の予定の形が占める縦の範囲とすること。'
-const BL_2_SHAPE = '`GRS` は、輪郭の形を、一致する `Task` の予定の形（表 T-012 の形、マイルストーンなら `AT-101` の図形）とすること。'
+const BL_2_SHAPE = '`GRS` は、輪郭の形を、一致する `Task` の予定の形（表 T-012 の形、マイルストーンでは `AT-101` の図形）とすること。'
 const BL_2_POINT_OR_SPAN =
-  '`GRS` は、`milestone`（`AT-138`）が真なら、輪郭を `start` の位置を中心とし縦の範囲の高さを一辺とする図形とし、偽なら `start` から `finish` までの形とすること。'
+  '`milestone`（`AT-138`）が真のとき、`GRS` は、輪郭を `start` の位置を中心とし縦の範囲の高さを一辺とする図形とすること。`milestone` が偽のとき、`GRS` は、輪郭を `start` から `finish` までの形とすること。'
 const BL_2_MISMATCH =
-  'もし `milestone` と一致する `Task` の形とで、マイルストーンかどうかが食い違う場合、`GRS` は、輪郭の形を、`milestone` が真なら `AT-101` の既定の図形、偽なら矩形（`SH-1`）とすること。'
+  'もし `milestone` と一致する `Task` の形とで、マイルストーンかどうかが食い違い、`milestone` が真である場合、`GRS` は、輪郭の形を `AT-101` の既定の図形とすること。もし `milestone` と一致する `Task` の形とで、マイルストーンかどうかが食い違い、`milestone` が偽である場合、`GRS` は、輪郭の形を矩形（`SH-1`）とすること。'
 const BL_2_NO_FADE =
-  '`GRS` は、輪郭にフェード（`FR-075`）を継がず、矢羽根の切り欠きと矢じりの横幅（`05-07-design.md` の 表 T-221 の `LF-6` / `LF-7`）を輪郭自身の横幅と縦幅から求めること。'
+  '`GRS` は、輪郭にフェード（`FR-075`）を継がないこと。`GRS` は、矢羽根の切り欠きと矢じりの横幅（`05-07-design.md` の 表 T-221 の `LF-6` / `LF-7`）を輪郭自身の横幅と縦幅から求めること。'
 const BL_3_NO_FILL = '`GRS` は、輪郭を塗らず、輪郭の線だけを描くこと。'
 // Spec: T-221, LF-6, LF-7, LF-10
 const LF_6_PLAN = '予定側は、横幅に `chevronNotchOfWidth` を掛けた値と、縦幅に `chevronNotchOfHeight` を掛けた値の小さいほう。'

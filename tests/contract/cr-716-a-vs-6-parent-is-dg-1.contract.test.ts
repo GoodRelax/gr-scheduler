@@ -139,7 +139,7 @@ describe('CR-716 -- the sentences these cases are driven by', () => {
     '紫を最上位に置くのは、信用できない数字の上に出た赤や `!!` は誤りでありうるからである。',
     '親の進み具合の点が配下の点から外れる疑義（表 T-311 の `VS-6`）も紫に入れる',
     '疑義と記載漏れは、表 T-315 が `DG-1` とするもの（表 T-311 の `VS-6`、表 T-312 の `VO-3` の先行と `VO-5`）のほかはマーカーを塗らない',
-    '`GRS` は、疑義（表 T-311）でマーカーを塗らず、`VS-6` の親だけを 表 T-315 の `DG-1` とすること。',
+    '`GRS` は、疑義（表 T-311）のうち `VS-6` の親だけを 表 T-315 の `DG-1` とすること。`GRS` は、`VS-6` のほかの疑義でマーカーを塗らないこと。',
   ])('the requirements still say: %s', (sentence) => {
     expect(REQUIREMENTS).toContain(sentence)
   })

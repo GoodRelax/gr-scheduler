@@ -370,8 +370,8 @@ describe('FR-046 / FR-106 -- the status-date line', () => {
 // Spec: IMPS-859
 const FR_048_EXCLUSIVE = '`GRS` は、`Dual Cursor` のモード（`CU-2`）とガイドカーソル（`CU-3`）の 2 つの値を、1 つの排他の選択とすること（規則は 表 T-029a の `DC-9` が持つ）。閲覧者が `CU-2` と `CU-3` の一方を選んだとき、`GRS` は、他方を消すこと。'
 const FR_048_INK = '`GRS` は、`CU-2` と `CU-3` の線を、色を `_assets/tbl-settings.md` の 表 T-236 の `S-195`、太さを `_assets/tbl-settings.md` の 表 T-206 の `S-194` で描くこと。'
-const DC_9_ENTER = '本モードに入るときは、`S-66` を `\'none\'` にすること（MUST）。'
-const DC_9_GUIDE_PRESSED = '本モードにいるあいだにガイドカーソルの入口を押したときは、本モードを出て（`DC-7` が 2 本を消す）、押した値を `S-66` に書くこと（MUST）'
+const DC_9_ENTER = '閲覧者が本モードに入るとき、`GRS` は、`S-66` を `\'none\'` にすること。'
+const DC_9_GUIDE_PRESSED = '本モードにいる間、閲覧者がガイドカーソルの入口を押したとき、`GRS` は、本モードを出ること（`DC-7` が 2 本を消す）。本モードにいる間、閲覧者がガイドカーソルの入口を押したとき、`GRS` は、押した値を `S-66` に書くこと'
 const DC_3_SIZE = '文字の大きさは `_assets/tbl-settings.md` の 表 T-206 の `S-334` とし、同表の `S-340` を下回らせない。'
 
 // Spec: T-109

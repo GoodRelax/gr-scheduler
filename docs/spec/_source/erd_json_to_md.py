@@ -247,11 +247,17 @@ def entity_table(doc, prefix):
         key = (text(e['key_note']) if 'key_note' in e
                else (text(words['key_separator']).join('`%s`' % k for k in keys)
                      or words['none']))
-        rows.append('| %s-%d | `%s` | %s | %s | %s | %s |'
+        rows.append('| %s-%d | `%s` | %s | %s | %s | %s | %s |'
                     % (prefix, e['seat'], e['name'], text(e['description']), key,
                        text(words['export_yes' if e['export'] else 'export_no']),
-                       text(words['carry_yes']) if e['carry'] else words['none']))
+                       text(words['carry_yes']) if e['carry'] else words['none'],
+                       traces_cell(e['traces'])))
     return rows
+
+
+def traces_cell(ids):
+    """Parent IDs as a traces column or a `traces:` line prints them."""
+    return ', '.join(ids)
 
 
 def relation_table(doc, prefix):
@@ -335,6 +341,10 @@ def document(doc, meta):
     for section in meta['sections']:
         out += ['## %s' % text(section['title']), '', '**Type**: SECTION', '',
                 '**%s**' % text(section['caption']), '']
+        if 'traces' in section:
+            # ANMS v0.36: a figure carries its parents on a `traces:` line
+            # right under its heading.
+            out += ['traces: %s' % traces_cell(section['traces']), '']
         if section['block'] in FIGURES:
             out += [FIGURES[section['block']](doc), '']
         else:

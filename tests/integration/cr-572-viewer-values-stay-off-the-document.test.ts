@@ -60,14 +60,14 @@ const FR_052_WRITES_NOWHERE = '`GRS` は、プロパティパネルの幅を、�
 const FR_063_SETTINGS_STAMP_MOVES =
   '`GRS` は、見せ方の群だけを変えた更新でも、どちらの群であれ動いた刻と最後に書いた者を更新すること（例外は `FR-364`）。'
 // Spec: IMPS-1062
-const FR_063_SCHEDULE_STAMP_STAYS = '`GRS` は、見せ方の群だけを変える更新で、スケジュールデータの群の刻を動かさないこと。'
+const FR_063_SCHEDULE_STAMP_STAYS = '`GRS` は、スケジュールデータの群を変える更新でだけ、スケジュールデータの群の刻を動かすこと。'
 // Spec: IMPS-1065
 const FR_063_NOT_IN_THE_LOOK =
   '`GRS` は、画面のどの操作も書き換えない値（道具の定数）と、見る人の画面の値（`_assets/tbl-settings.md` の 表 T-206）を、見せ方の群に入れないこと。'
 const FR_080_THE_SCREEN_SHRUNK = '`GRS` が占める画面の全体を'
 const FR_041_SCREEN_AND_PICTURE_ALIKE = '`GRS` は、表 T-236 の行のどれも、画面と書き出した絵とで等しい値で塗ること。'
-const DC_7_CLEARS = 'モードを出たら、置いた 2 本を消すこと（MUST）'
-const DC_7_TO_NULL = '消したときは `dualCursor` を `null` へ戻すこと（MUST）'
+const DC_7_CLEARS = '本モードを出たとき、`GRS` は、置いた 2 本を消すこと'
+const DC_7_TO_NULL = '置いた 2 本を消したとき、`GRS` は、`dualCursor` を `null` へ戻すこと。'
 const DC_6_NOT_IN_THE_DOCUMENT = '2 本の日付は画面の値であり（`_assets/tbl-settings.md` の 表 T-206 の `S-65`）、文書に入らない'
 const T_108_IS_EVERY_COMMAND = '本表は `applyDocumentChange` が受け取る命令の全数である'
 

@@ -584,8 +584,8 @@ describe('AG-6 / AV-14: a ChangeNotice carries the current stamp and no document
 // Spec: AG-2, AG-6
 describe('AG-2 / AG-6 -- the clauses slice 4 added, held verbatim', () => {
   const clauses = [
-    '⛔ 拒否の値に現在の文書を丸ごと載せてはならない（MUST NOT）',
-    'を申告でき、食い違えば書き込みを拒否して現在の刻印を返すこと（MUST）',
+    '`GRS` は、拒否の値に現在の文書を丸ごと載せないこと',
+    'を申告できるようにすること。もし申告した刻印が現在の刻印と食い違う場合、`GRS` は、書き込みを拒否すること。書き込みを拒否したとき、`GRS` は、現在の刻印を返すこと。',
   ]
   it.each(clauses)('the specification says: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)

@@ -62,10 +62,10 @@ const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'),
 const SETTINGS_TABLE = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
 
 const IC_4_ASKS = '⭐ **重ねる予定が無いときは切り替えず、変更前の予定にするファイルを選ばせる**（表 T-024a の `OP-15`）'
-const OP_15_OPENS_THE_CHOOSER = '**`OP-2` のファイル選択と同じ画面を開き、選んだファイルを重ねる用途で開くこと（MUST）**'
-const OP_15_NO_OP_3 = '**`OP-3` の 3 択は問わず、重ねに定めること（MUST）**'
-const OP_15_NO_OP_4 = '⚠️ `OP-4` の確認は掛けない —— 現在の文書を捨てない。'
-const OP_15_CLOSED_WITHOUT_A_FILE = '⚠️ 選ばずに閉じたときは何も変えない —— `S-69` も書き換えない。'
+const OP_15_OPENS_THE_CHOOSER = '重ねる予定が無い間、`IC-4` が押されたとき、`GRS` は、`OP-2` のファイル選択と同じ画面を開くこと。`GRS` は、選んだファイルを重ねる用途で開くこと'
+const OP_15_NO_OP_3 = '`GRS` は、その扱いを重ねに定めること'
+const OP_15_NO_OP_4 = '`GRS` は、`OP-4` の確認を掛けないこと —— 現在の文書を捨てない。'
+const OP_15_CLOSED_WITHOUT_A_FILE = '人がファイルを選ばずに画面を閉じたとき、`GRS` は、何も変えないこと —— `S-69` も書き換えない。'
 const OP_15_NO_PLAN_MEANS_ZERO =
   '⭐ 「重ねる予定が無い」とは、文書の `BaselineTask`（`_assets/fig-erd-detail.md` の `ET-18`）が 0 件であることとする —— `OP-9` の「一致が 1 つも無いときは枠が空になる」の後もこれに当たる。'
 const OP_15_WITH_A_PLAN_ONLY_TOGGLES = '⚠️ 重ねる予定が在るときの `IC-4` は `S-69` を切り替えるだけであり、本行に当たらない'

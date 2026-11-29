@@ -11,10 +11,10 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 const REQUIREMENTS = readRepoFile(resolve('docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r?\n/g, '')
 
 const OP_19_OPENS_WITHOUT_CHOOSER =
-  '人がファイルを 1 つウィンドウへドロップしたとき、`GRS` は、`Open As Dialog`（`_assets/tbl-glossary.md` の `U-56`）を出さずに、`OP-3` の 3 択を置き換えに定めて開くこと（MUST）'
-const OP_19_KEEPS_OP_4 = '`OP-4` の確認は掛かること（MUST）'
+  '人がファイルを 1 つウィンドウへドロップしたとき、`GRS` は、`Open As Dialog`（`_assets/tbl-glossary.md` の `U-56`）を出さずに、`OP-3` の 3 択を置き換えに定めて開くこと'
+const OP_19_KEEPS_OP_4 = '`GRS` は、ドロップで開くときも `OP-4` の確認を掛けること。'
 const OP_11_SEVERAL_OPEN_NONE =
-  '人が 2 つ以上のファイルを同時にウィンドウへドロップしたとき、`GRS` は、どのファイルも開かずに断り、現在の文書を変えないこと（MUST）'
+  'もし人が 2 つ以上のファイルを同時にウィンドウへドロップした場合、`GRS` は、どのファイルも開かずに断ること —— どれを開くかを `GRS` が決めない（利用者が「エラー」と定めた）。<br>その場合、`GRS` は、現在の文書を変えないこと。'
 const WORDS = JSON.parse(readRepoFile(resolve('docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly reasons: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }

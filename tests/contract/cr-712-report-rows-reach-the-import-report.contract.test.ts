@@ -31,7 +31,7 @@ const U_62_A_NAME_TASK_GROUP = '名前を持つ理由（`RS-50`・`RS-73`）は�
 const U_62_ONCE_ON_LANDING =
   '読込が着地したときに 1 度だけ立てる —— 途中で上がった理由は着地まで運び、着地しなかった読込（取りやめ・拒否）の理由は捨てる。'
 const U_62_NO_ZERO_COUNT = '件数が 0 の理由を並べてはならない（MUST NOT、`MG-14`）'
-const MG_14_COUNTS_IN_U_62 = '前の 2 つも、件数を添えて `U-62` に 1 行ずつ並べる（表 T-233 の表示の仕方）'
+const MG_14_COUNTS_IN_U_62 = '`GRS` は、`RS-71` と `RS-72` も、件数を添えて `U-62` に 1 行ずつ並べること（表 T-233 の表示の仕方）'
 const MG_14_OLD_PLACE = '件数を添えて通知の欄（`_assets/tbl-glossary.md` の 表 T-103 の `U-57`）に告げる'
 const EP_22_ONE_READING = '1 回の読込の結果を告げる面（`FR-023`・`FR-076`）'
 

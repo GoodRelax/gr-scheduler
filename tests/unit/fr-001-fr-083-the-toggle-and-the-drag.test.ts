@@ -69,7 +69,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 const SP_4_DOES_NOT_TURN_ON_THE_SELECTION = '構えている入口を再び押したとき、`GRS` は、選択の有無によらず構えを解除すること（表 T-023b の注）。'
 
 const SP_4_DISARM_IS_NOT_REFUSED_FOR_A_SELECTION =
-  '`GRS` は、選択が在ることを理由に `SP-4` の解除を拒まないこと。'
+  '`GRS` は、選択の有無によらず構えを解除すること'
 
 const T_023B_THE_REPRESS_MEANS_THE_SAME =
   '`GRS` は、選んでいるものの有無で、パレットの同じ入口の再押下の意味を変えないこと。'
@@ -78,7 +78,7 @@ const EVERY_TASK_GROUP_ARMS_THE_PRESSED_SHAPE = '構えている入口ではな�
 
 // Spec: IMPS-1891
 const ARMING_IS_NOT_REFUSED_FOR_A_SELECTION =
-  '`GRS` は、選んでいるものが在ることを理由に構えを拒まないこと。'
+  '`GRS` は、選択の有無によらず押した入口の形状を構えること'
 
 const FR_083_THE_ARMING_STANDS_THROUGH_A_REFUSAL =
   'もし `GRS` が形状の変更を拒んだ場合（`CM-106`）、`GRS` は押した入口の形状を構えること。'
@@ -100,7 +100,7 @@ const MILESTONE_LANDS_ON_THE_PRESSED_POINT =
   'マイルストーンの形状を構えている間、引いたとき、`GRS` は押した点にマイルストーンを置くこと。'
 
 const MILESTONE_IS_NOT_REFUSED_FOR_A_DRAG =
-  '`GRS` は、引いたことを理由にマイルストーンを置く操作を拒まないこと。'
+  '引いたとき、`GRS` は押した点にマイルストーンを置くこと'
 
 const PD_4_DRAWS_WHAT_WOULD_BE_PLACED =
   '押している間、`GRS` は、置くことになる姿を、表 T-023d の閉じの規則と同じ作法で描くこと。'

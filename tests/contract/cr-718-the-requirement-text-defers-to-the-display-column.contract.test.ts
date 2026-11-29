@@ -25,9 +25,9 @@ const FR_076_THE_COLUMN_DECIDES = '`GRS` は、理由ごとに画面へどう出
 const FR_076_A_HIDDEN_REASON_STANDS_NO_CARD =
   '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
 const FR_076_THE_TEXT_DOES_NOT_DECIDE_AGAIN =
-  '要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さないこと。'
+  '⚠️ 要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さない。'
 const FR_076_AN_IMPORT_REFUSAL_CARRIES_ITS_T_220_ROW =
-  '取り込みの検証が拒んだとき、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  'もし取り込みの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 const FR_076_NO_FALL_TO_A_T_233_ROW =
   '`GRS` は、取り込みの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
 

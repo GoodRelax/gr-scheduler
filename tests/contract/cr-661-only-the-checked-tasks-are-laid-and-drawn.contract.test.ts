@@ -23,7 +23,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Spec: IMPS-1941
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_003_LANES = '日程抽出（`FR-151` の 表 T-353）している間、`GRS` は、描くタスクだけで段を割り当てること。'
-const TD_8_KEEPS_TREE_STATE = '⛔ この条件のために `showMode` を書き換えてはならない（MUST NOT）'
+const TD_8_KEEPS_TREE_STATE = '`GRS` は、本行の条件のために `showMode` を書き換えないこと'
 const TD_8_ANCESTORS = '⭐ 祖先は、子孫に描くタスクがあるので見出しとして描かれる。'
 const TV_3_NOT_FAINT = '`GRS` は、積に入らないタスクを薄く描かないこと。'
 const EL_20_FILTERED_END =

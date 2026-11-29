@@ -39,7 +39,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 const FR_033_STATEMENT =
   '作成者がタスクを選んでコピーし貼り付けたとき、`GRS` は、選ばれた `Task` だけを複製すること。'
 
-const FR_033_SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、`IMPS-287` の場合を除き、複製した各 `Task` を、複製元と同じタスクグループに載せること。'
+const FR_033_SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 
 const FR_033_NO_SAME_UID =
   '`GRS` は、複製した `Task` に、複製元と同じ `UID` を使わないこと。'

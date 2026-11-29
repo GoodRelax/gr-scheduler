@@ -44,14 +44,14 @@ const rowText = (table: string, id: string): string => unbroken(rowOf(table, id)
 const englishName = (id: string): string => bare(rowOf('T-103', id).by['確定名（英）'] ?? '')
 
 const NT_3_COUNT = '対象の**件数**を添えること'
-const NT_5_TELL_APART = '**`NT-1`（受け付けないとき）と見分けがつく形にすること（MUST）**'
-const NT_7_WORD_BUTTONS = '**答えの入口は、図形ではなく語のボタンとすること（MUST）**'
-const NT_7_BOLD_INITIAL = '**頭の 1 文字（`Y` と `N`）を太字にすること（MUST）**'
-const NT_7_NAMES = '消えるもの・解かれるものがあるときは、**その名前を挙げること（MUST）**'
-const NT_8_DISMISS = '**人がその場で消せること（MUST）**'
-const NT_8_NOT_ON_NT_7 = '**`NT-7` の確認に置いてはならない（MUST NOT）**'
-const NT_9_ONE_LINE = '通知が示すものと `NT-8` の入口を、1 行に並べること（MUST）'
-const NT_9_NO_CAP = '**固定の幅や、画面に対する割合で頭打ちにしてはならない（MUST NOT）**'
+const NT_5_TELL_APART = '`GRS` は、その面を、`NT-1`（受け付けないとき）と見分けがつく形にすること'
+const NT_7_WORD_BUTTONS = '`GRS` は、答えの入口を、図形ではなく語のボタンとすること。'
+const NT_7_BOLD_INITIAL = '`GRS` は、答えの入口の頭の 1 文字（`Y` と `N`）を太字にすること'
+const NT_7_NAMES = '消えるもの・解かれるものがあるとき、`GRS` は、その名前を挙げること'
+const NT_8_DISMISS = '`GRS` は、告げた通知を人がその場で消す入口を、その通知に置くこと'
+const NT_8_NOT_ON_NT_7 = '`GRS` は、`NT-7` の確認に、通知を消す入口を置かないこと'
+const NT_9_ONE_LINE = '`GRS` は、通知が示すものと `NT-8` の入口を、1 行に並べること。'
+const NT_9_NO_CAP = '`GRS` は、通知の箱の幅を中身に合わせて変えること —— 固定の幅や、画面に対する割合で頭打ちにすると'
 
 const NOTIFICATION_AREA = englishName('U-57')
 const CONFIRMATION = englishName('U-55')

@@ -57,19 +57,25 @@ function conditionOf(specTableRowId: string): string {
 }
 
 function equalTravelLine(): string {
-  // Why: only a line that does not start with | is the rule's own paragraph, so a table
-  // row that names the same words is never read back to itself.
-  // Why: not startsWith, as unbroken() joins the broken sentences back and the rule sits
-  // inside its paragraph rather than at the head of a line.
-  const found = REQUIREMENTS.find(
-    (line) =>
-      !line.trimStart().startsWith('|') &&
-      line.includes('**パンは等倍とすること（MUST）**'),
-  )
+  // Why: the equal-travel rule is row IMPS-2008 of table T-437, so it is read by its row ID.
+  const found = REQUIREMENTS.find((line) => line.startsWith('| IMPS-2008 |'))
   if (found === undefined) {
-    throw new Error('table T-023d no longer states that a pan travels 等倍')
+    throw new Error('table T-437 no longer states that a pan travels 等倍 (IMPS-2008)')
   }
   return found
+}
+
+// Why: the reasons of an IMPS row sit after its table as rationale lines that open with the row ID.
+function rationaleOf(rowId: string): string {
+  const marker = `\`${rowId}\` —— `
+  const said: string[] = []
+  for (const line of REQUIREMENTS) {
+    for (const piece of line.split(/(?=`[A-Z]+-\d+[a-z]?` —— )/)) {
+      if (piece.startsWith(marker)) said.push(piece.trim())
+    }
+  }
+  if (said.length === 0) throw new Error(`${rowId} no longer has a rationale line`)
+  return said.join('')
 }
 
 // Why: the calendar, project and settings come from the startup template;
@@ -369,17 +375,17 @@ describe('the manuscript still states the rule this file is about', () => {
   it('outranks 構え and 当たり, and leaves the travel where table T-023d had it', () => {
     const result = resultOf('PTD-1')
     expect(result, 'table T-023a PTD-1: 構えと当たりによらず優先する').toContain(
-      '構えと当たりによらず優先する',
+      '`PTD-1` を、構えと当たりによらず、`PTD-7` のほかの行より優先すること',
     )
     // Why: PTD-1 points at the seat that states the travel rather than quoting it, so the
     // pair is read as a pair, and equalTravelLine() throws if that seat is gone.
     expect(result, 'table T-023a PTD-1: 距離は 表 T-023d の等倍の定めのままである').toContain(
-      '`GRS` は、パンの距離を 表 T-023d の等倍の定めのままにすること',
+      '`GRS` は、パンの距離を `IMPS-2008` の等倍の定めのままにすること',
     )
     expect(
       equalTravelLine(),
-      'table T-023d, the seat PTD-1 points at: パンは等倍とすること（MUST）',
-    ).toContain('パンは等倍とすること（MUST）')
+      'table T-437 IMPS-2008, the seat PTD-1 points at: パンで、ポインターが動いた距離だけ動かすこと（等倍）',
+    ).toContain('`GRS` は、パンで、ポインターが動いた距離だけ `Schedule Canvas` を動かすこと（等倍）。')
     expect(result, 'and it says why: 追従は絵の話であって、距離の規則を変えるものではない').toContain(
       '追従は絵の話であって、距離の規則を変えるものではない',
     )
@@ -388,13 +394,14 @@ describe('the manuscript still states the rule this file is about', () => {
 
   it('still states 等倍 where PTD-1 points, and forbids landing only on the lock', () => {
     const line = equalTravelLine()
-    expect(line, 'table T-023d: ポインターが動いた距離だけ `Schedule Canvas` が動く。倍率を掛けない').toContain(
-      'ポインターが動いた距離だけ `Schedule Canvas` が動く',
+    expect(rationaleOf('IMPS-2008'), 'IMPS-2008: ポインターが動いた距離だけ `Schedule Canvas` が動き、倍率を掛けない').toContain(
+      'ポインターが動いた距離だけ `Schedule Canvas` が動き、倍率を掛けない',
     )
-    expect(line, 'table T-023d: 錠の上にしか着地できない形にしてはならない（MUST NOT）').toContain(
-      '錠の上にしか着地できない形にしてはならない（MUST NOT）',
+    // Why: the lock rule is now its positive sentence: the fraction is held in S-176/S-177.
+    expect(line, 'table T-437 IMPS-2008: 1 日・タスクグループ 1 つより短い端数を持つこと').toContain(
+      '`GRS` は、1 日・タスクグループ 1 つより短いパンの移動の端数を、`_assets/tbl-settings.md` の 表 T-203 の `S-176` と `S-177` に持つこと。',
     )
-    expect(line, 'table T-023d: 端数は同表の `S-176` と `S-177` が持つ（MUST）').toContain('S-176')
+    expect(line, 'table T-437 IMPS-2008: 端数は `S-176` と `S-177` が持つ').toContain('S-176')
     expect(line).toContain('S-177')
   })
 })

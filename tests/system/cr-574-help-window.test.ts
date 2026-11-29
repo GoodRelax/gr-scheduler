@@ -24,7 +24,7 @@ const FR_036_RIGHT_END = '`GRS` は、割当を、項目の行の右端（枠の
 const FR_036_MAXIMIZED = '`GRS` は、ヘルプを最大化したときに占める範囲を、`Schedule Canvas`（`_assets/tbl-glossary.md` の `U-32`）の全体とすること'
 // Spec: IMPS-1162
 const FR_036_NOT_A_SURFACE =
-  '`GRS` は、ヘルプを `_assets/tbl-settings.md` の `S-99g` の面として扱わないこと。ほかの面が立ったとき、`GRS` はヘルプを閉じず、ヘルプの状態も言語も変えないこと。'
+  '`GRS` は、ヘルプを `_assets/tbl-settings.md` の `S-99g` の面として扱わないこと。ほかの面が立ったとき、`GRS` は、ヘルプを開いたまま、ヘルプの状態と言語を保つこと。'
 const FR_036_OTHERS_IN_FRONT = '`GRS` は、ほかの面をヘルプより手前に描くこと（`FR-152` の 表 T-337）。'
 const FR_038_HELP_ONLY = '利用者がヘルプの言語を選んだとき、`GRS` は、ヘルプの中の文字だけを、選んだ言語で示すこと。'
 // Spec: IMPS-1185
@@ -48,7 +48,7 @@ const FR_069_ONE_LINE =
 const FR_036_NARROWED_SCROLLS_SIDEWAYS =
   '利用者がヘルプを狭めて（表 T-335 の `WB-9`）段の並びが本文の領域の幅に入り切らないとき、`GRS` は本文の領域を横にもスクロールさせること。'
 const FR_036_COLUMNS_STAY = '`GRS` は、本文の領域の幅に合わせて、段の数を変えたり塊を別の段へ送ったりしないこと。'
-const FR_069_FOLDED = '`GRS` は、ヘルプを開いたときに、全文と帰属表示を開いた形で出さないこと。'
+const FR_069_FOLDED = '人がヘルプを開いたとき、`GRS` は、全文と帰属表示をたたんだ形で出すこと。'
 const FR_069_NEW_TAB =
   '人がヘルプの著作権表示を押したとき、`GRS` は、閲覧環境の新しいタブで、`_assets/tbl-settings.md` の 表 T-206 の `S-459`（`GRS` のリポジトリの所）の頁を開くこと。'
 

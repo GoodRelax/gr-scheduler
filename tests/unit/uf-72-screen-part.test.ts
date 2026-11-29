@@ -2030,7 +2030,7 @@ describe('表 T-051 HF-13 -- 1 階層だけ展開する操作子を、タスク�
     expect(hf13, '表 T-051 no longer holds HF-13').toBeDefined()
     const cells = hf13?.cells.join(' ') ?? ''
     expect(cells).toContain('`GRS` は、`Expand One Level Button` を、タスクグループごとに 1 つ置くこと。')
-    expect(cells).toContain('`GRS` は、1 つの入口に `HF-13` と `HF-2` を兼ねさせないこと。')
+    expect(cells).toContain('`GRS` は、`Expand One Level Button` を `HF-2`（配下をすべて展開する）と別の入口とすること。')
     expect(cells).toContain('展開できる直下の子が 1 つも無いとき、`GRS` は、`Expand One Level Button` を `FR-029` に従って薄く描くこと。')
     expect(cells).toContain(`\`${IC_OPEN_ONE_LEVEL}\``)
   })
@@ -2107,7 +2107,7 @@ describe('表 T-051 HF-14 -- 配下にタスクグループを足す操作子を
     // naming road beside FR-085's.
     expect(cells).toContain('配下に足すボタンを押したとき、`GRS` は、押した瞬間に既定の名前でタスクグループを立てること。')
     expect(cells).toContain('配下に足すボタンを押したとき、`GRS` は、立てたタスクグループのプロパティパネルを出し、名前の欄で名づけさせること。')
-    expect(cells).toContain('`GRS` は、改名と別の名づけの道を作らないこと。')
+    expect(cells).toContain('`GRS` は、名づけの道を、`FR-085` が改名について定める道と同じものにすること。')
 
     // Why: the row keeps a history note repeating these words without their (MUST),
     // so only a real revival reddens these.
@@ -3204,8 +3204,8 @@ describe('表 T-051 HF-6 / FR-098 -- the task group controls are drawn only whil
 // HF-5 names, centered and level with the name's top.
 
 const T_051_HF5_LEVEL_WITH_TOP = '名前がボタンより大きいとき、`GRS` は、ボタンを名前の上端に揃えること。'
-const T_051_HF5_NOT_CENTERED = '名前がボタンより大きいとき、`GRS` は、ボタンを中央で揃えないこと。'
-const T_051_HF5_NOT_SET_DOWN = '名前がボタンより大きいとき、`GRS` は、ボタンを上端から下げないこと。'
+const T_051_HF5_NOT_CENTERED = '名前がボタンより大きいとき、`GRS` は、ボタンを名前の上端に揃えること。'
+const T_051_HF5_NOT_SET_DOWN = '名前がボタンより大きいとき、`GRS` は、ボタンを名前の上端に揃えること。'
 
 const CENTERING_PROPERTIES = [
   'align-items',
@@ -4146,7 +4146,7 @@ describe('表 T-051 HF-18 (MUST) -- the count of what a task group holds folded 
   })
 })
 
-const IN_3_TAKES_NO_POINTER = '\u2b50 \u30c4\u30fc\u30eb\u30c1\u30c3\u30d7\u306f\u30dd\u30a4\u30f3\u30bf\u30fc\u3092\u53d7\u3051\u53d6\u3089\u305a\u3001\u4e0b\u3078\u901a\u3059\u3053\u3068\uff08MUST\uff09'
+const IN_3_TAKES_NO_POINTER = '`GRS` \u306f\u3001\u30c4\u30fc\u30eb\u30c1\u30c3\u30d7\u306b\u5f53\u305f\u3063\u305f\u30dd\u30a4\u30f3\u30bf\u30fc\u3092\u3001\u30c4\u30fc\u30eb\u30c1\u30c3\u30d7\u306e\u4e0b\u3078\u901a\u3059\u3053\u3068\uff08`FR-152` \u306e \u8868 T-337 \u306e `UZ-2`\uff09'
 const UZ_2_PASSES_THE_PRESS = '`GRS` \u306f\u3001`Tooltip` \u306b\u62bc\u4e0b\u3092\u53d7\u3051\u3055\u305b\u305a\u3001\u62bc\u4e0b\u3092\u4e0b\u3078\u901a\u3059\u3053\u3068\u3002'
 const TOOLTIP_PART = bare(specTable('T-103').rows.find((one) => one.id === 'U-53')?.by['\u78ba\u5b9a\u540d\uff08\u82f1\uff09'] ?? '')
 const TIPPED_ENTRY = 'IC-23'

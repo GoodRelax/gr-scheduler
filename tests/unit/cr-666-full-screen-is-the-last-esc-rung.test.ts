@@ -24,14 +24,14 @@ import { specTable, unbroken } from '../contract/spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const IN_4_ORDER =
-  '消費する階層は 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること（MUST）'
+  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const IN_4_FULL_SCREEN_LAST =
   '⭐ **全画面表示を最後に置くのは、利用者が「もう何もキャンセルできない状態になってから」全画面表示を出ると定めたからである**'
 const IN_4_FULL_SCREEN_RUNG_ASKS =
-  '全画面表示の段は、全画面表示を出ることをブラウザーに求める（`FR-071` の入口の押下と同じ求め）。'
+  '`Esc` が全画面表示の段に当たったとき、`GRS` は、全画面表示を出ることをブラウザーに求めること（`FR-071` の入口の押下と同じ求め）。'
 const IN_4_NO_REPEAT =
-  '⛔ 押しっぱなしの `Esc` の繰り返し（`KeyboardEvent.repeat` が真の押下）で段を消費してはならない（MUST NOT）'
-const IN_4A_PASS_ON = '**消費する対象が 1 つも無いときは、必ずブラウザーへ渡すこと（MUST）**'
+  '`GRS` は、押しっぱなしの `Esc` の繰り返し（`KeyboardEvent.repeat` が真の押下）で段を消費しないこと'
+const IN_4A_PASS_ON = '消費する対象が 1 つも無いとき、`GRS` は、`Esc` を必ずブラウザーへ渡すこと'
 const IN_4A_FULL_SCREEN_ALWAYS_STANDS =
   '⚠️ 全画面表示のあいだは、`IN-4` の全画面表示の段がいつも立つので、本行の「渡す」は起きない。'
 // Spec: IMPS-816

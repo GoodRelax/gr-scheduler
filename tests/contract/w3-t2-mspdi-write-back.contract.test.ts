@@ -15,13 +15,13 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: EX-15, T-033
 const EX_15_GRS_MADE =
-  'MSPDI を取り込まずに作った文書では、pj12 の `targetNamespace`（`http://schemas.microsoft.com/project/2007`）を書くこと（MUST）'
+  'MSPDI を取り込まずに作った文書を書き出すとき、`GRS` は、根の要素の名前空間 URI に pj12 の `targetNamespace`（`http://schemas.microsoft.com/project/2007`）を書くこと。'
 
 // Spec: EX-16, T-033
 const EX_16_SAME_PLACE =
-  '取り込んだフェード日数の値（`Task` の子の `ExtendedAttribute` のうち、`EX-6` の見分け方でフェードの枠と分かったもの）は、取り込んだときの位置へ書き戻すこと（MUST）'
+  '`GRS` は、取り込んだフェード日数の値（`Task` の子の `ExtendedAttribute` のうち、`EX-6` の見分け方でフェードの枠と分かったもの）を、取り込んだときの位置へ書き戻すこと'
 const EX_16_MARKER =
-  '⭐ 位置は、値を解釈した要素の代わりに、値（`Value`）を持たない同じ名前の印をその `Task` の `carryElements` に残して持つこと（MUST）'
+  '`GRS` は、フェード日数の位置を、値を解釈した要素の代わりに、値（`Value`）を持たない同じ名前の印としてその `Task` の `carryElements` に残すこと'
 
 // Spec: FR-021
 const NO_STOP_UNTIL_EDITED =

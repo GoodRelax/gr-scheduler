@@ -35,8 +35,8 @@ const FR_052_STOPS_AT_S_248 =
 const FR_052_KEEPS_THE_STOPPED_WIDTH = '境界を離したとき、`GRS` は、止めて描いた幅を、プロパティパネルの幅の画面の値にすること。'
 const FR_052_WRITES_NOTHING = '`GRS` は、プロパティパネルの幅を、文書にもブラウザーの保管庫にも書かないこと。'
 const FR_072_SECOND_PRESS_CLOSES =
-  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、直前の選択物の有無によらず、中身を選択物へ戻さずにプロパティパネルを閉じること（`_assets/tbl-state-machines.md` の 表 T-280 の `propertiesPanelContentStateMachine`）。'
-const FR_072_NOT_BACK_TO_THE_SELECTION = '直前の選択物の有無によらず、中身を選択物へ戻さずにプロパティパネルを閉じること'
+  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、直前の選択物の有無によらず、プロパティパネルを閉じること（`_assets/tbl-state-machines.md` の 表 T-280 の `propertiesPanelContentStateMachine`）。'
+const FR_072_NOT_BACK_TO_THE_SELECTION = 'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、中身を選択物へ戻さないこと。'
 const FR_072_SETTINGS_AFTER_A_CLOSE =
   '文書設定を出したままプロパティパネルを閉じたあとに設定を出す入口を押したとき、`GRS` は、文書設定を出すこと（閉じたあとの押しは `IMPS-83` の「再び押した」に数えない）。'
 const FR_072_NOT_THE_SELECTION_AFTER_A_CLOSE = '文書設定を出したままプロパティパネルを閉じたあとに設定を出す入口を押したとき、`GRS` は、中身を直前の選択物へ切り替えないこと。'

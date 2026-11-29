@@ -433,9 +433,9 @@ const MEASURED =
   `viewBox "${CARRIED_FIGURE.viewBox}" vs the ink of ${CARRIED_FIGURE.glyphs.length} shape(s), ` +
   `x ${rounded(INK.minX)}..${rounded(INK.maxX)} y ${rounded(INK.minY)}..${rounded(INK.maxY)}`
 
-const FR_029_PACKED = '図 F-019 は、座標系を図形の外接する枠へ詰めること。'
+const FR_029_PACKED = '図 F-019 は、座標系を図形の外接する枠へ詰めている。'
 // Spec: IMPS-1107
-const FR_029_ONE_SYSTEM = '図 F-019 は、図形ごとに別々の座標系を与えないこと。'
+const FR_029_ONE_SYSTEM = '図 F-019 は、図形ごとに別々の座標系を与えない。'
 const FR_029_SLACK_COSTS = '座標系に余白があると、箱を大きくしても見える図形は大きくならない'
 const FR_029_THE_BOX = '`GRS` は、図形を描く箱の一辺を `_assets/tbl-settings.md` の 表 T-206 の `S-138` に従わせること。'
 

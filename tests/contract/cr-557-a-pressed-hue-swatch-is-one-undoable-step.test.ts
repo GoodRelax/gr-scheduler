@@ -57,7 +57,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const CLAUSE_ONE_CM_5 =
   'テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-111`（`set` の `themeHue`）を 1 回発行すること。'
 const CLAUSE_UN_13 = '`GRS` は、`CM-111`（`set` の `themeHue`）の取り消しの段を 表 T-027 の `UN-13` に従わせること。'
-const CLAUSE_NO_STEP = '⛔ 書き込みが文書の値を 1 つも変えなかったときは、取り消しの段を残さないこと（MUST）'
+const CLAUSE_NO_STEP = '書き込みが文書の値を 1 つも変えなかったとき、`GRS` は、取り消しの段を残さないこと'
 const CLAUSE_EXCEPTION =
   '別の要求が設定を変える入口を文書設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
 

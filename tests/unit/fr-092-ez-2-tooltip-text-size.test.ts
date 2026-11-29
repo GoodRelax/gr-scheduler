@@ -32,7 +32,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 
-const THE_SIZE_MUST = '字の大きさは 表 T-206 の `S-204` が定める係数で決めること（MUST）'
+const THE_SIZE_MUST = '`GRS` は、説明の字の大きさを 表 T-206 の `S-204` が定める係数で決めること'
 
 const T_206 = specTable('T-206')
 const VALUE_COLUMN = '既定'
@@ -227,7 +227,7 @@ function sizeOf(built: Stage, element: FakeElement, basePx: number): number {
   const size = fontSizeAt(element, basePx)
   if (size === null) {
     throw new Error(
-      'EZ-2 (MUST): 「字の大きさは 表 T-206 の `S-204` が定める係数で決めること」 -- ' +
+      'EZ-2 (MUST): 「`GRS` は、説明の字の大きさを 表 T-206 の `S-204` が定める係数で決めること」 -- ' +
         `no size could be resolved at a base of ${basePx}px. Stated sizes: ${whatWasWritten(built)}`,
     )
   }

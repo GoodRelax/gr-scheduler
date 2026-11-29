@@ -34,10 +34,10 @@ const A_MOMENT = '2026-10-04T09:00:00'
 
 // Spec: FR-057, CM-39
 const FR_057_STAMPS =
-  '`CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書く側は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。'
+  '`CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書くとき、`GRS` は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。'
 // Spec: IMPS-910
 const FR_057_KEEPS =
-  '`CM-39` を受けて文書へ書く側は、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並びで同じ位置の行）と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
+  '`CM-39` を受けて文書へ書くとき、`GRS` は、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並びで同じ位置の行）と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
 const CM_39_POINTS = '例外日の `fromDate` ／ `toDate` の時刻は、本命令を受けて文書へ書く側が揃える'
 // Spec: DV-8, T-059
 // Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
@@ -45,8 +45,8 @@ const DV_8_COUNTS =
   '`start` から `finish` までの、文書の暦の稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。'
 const DV_8_EXAMPLE = '水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く'
 // Spec: EX-12, T-033
-const EX_12_REBUILDS = '日付を編集したタスクでは、`Duration` を `DV-8` のとおり作り直すこと（MUST）。'
-const EX_12_GRS_MADE = '`GRS` が作ったタスクにも `Duration` を `DV-8` のとおり書くこと（MUST）。'
+const EX_12_REBUILDS = '`GRS` は、日付を編集したタスクの `Duration` を `DV-8` のとおり作り直すこと。'
+const EX_12_GRS_MADE = '`GRS` は、`GRS` が作ったタスクにも `Duration` を `DV-8` のとおり書くこと。'
 
 // Why: April 2026 starts on a Wednesday, so the 6th is a Monday; the template calendar works Monday to Friday
 // and holds no exception in April 2026, and the template leaves minutesPerDay empty (S-128 answers).

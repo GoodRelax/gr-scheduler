@@ -29,22 +29,22 @@ import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const IN_5A_NOT_A_SHORTCUT =
-  '本行のキー（単文字キーと `Delete` / `Backspace`）をショートカットとして扱ってはならない（MUST NOT）'
-const IN_5A_DELIVERED = 'そのあいだに押したそれらのキーは、焦点が入った欄への打鍵として届けること（MUST）'
+  'その欄に焦点が入るまでの間に押された本行のキー（単文字キーと `Delete` / `Backspace`）を、ショートカットではなく'
+const IN_5A_DELIVERED = 'を、ショートカットではなく、焦点が入った欄への打鍵として届けること'
 const IN_5B_RETRY =
-  '欄に焦点を置くことを要求が求めたときは、置いたあとにその欄に焦点が入ったことを確かめ、入っていなければ次に描くときに置き直すこと（MUST）'
-const IN_5B_UNTIL = '置き直しは、焦点が入るか、求めが取り下げられる（`IN-5a` の後の段）まで続けること（MUST）'
-const IN_5B_NOT_STOLEN = '⛔ 置き直すために、人が別の欄や入口へ動かした焦点を奪ってはならない（MUST NOT）'
+  '欄に焦点を置くことを要求が求めたとき、`GRS` は、置いたあとにその欄に焦点が入ったことを確かめること。もし焦点がその欄に入っていない場合、`GRS` は、次に描くときに焦点を置き直すこと'
+const IN_5B_UNTIL = '`GRS` は、焦点が入るか、求めが取り下げられる（`IN-5a` の後の段）まで、置き直しを続けること。'
+const IN_5B_NOT_STOLEN = '`GRS` は、置き直すために、人が別の欄や入口へ動かした焦点を奪わないこと'
 // Spec: IMPS-823
 const FR_102_ONLY_THESE =
   '`GRS` は、記録するものを、操作と、表 T-263 の画面の状態（描かれた絵の形は 表 T-263 の `IR-4`）だけとすること。'
 // Why: CR-742 section 4.5 moved the drawn picture's shape into T-263 as IR-4; the per-frame clause now stands on its own line.
 const FR_102_EVERY_FRAME = '`GRS` は、画面の状態を、描いたフレームごとに書くこと。'
-const IR_1_FOCUS = '| IR-1 | 焦点の位置 | 焦点を持つ要素の種類を書くこと（MUST）'
-const IR_1_NO_CONTENT = 'どれでもなければ文書の本体。⛔ 欄の中身を書いてはならない（MUST NOT）'
+const IR_1_FOCUS = '| IR-1 | 焦点の位置 | `GRS` は、焦点を持つ要素の種類を書くこと'
+const IR_1_NO_CONTENT = 'どれでもなければ文書の本体。`GRS` は、欄の中身を書かないこと'
 const IR_2_PANEL =
-  '出しているときの中身が選択物か文書設定か（`_assets/tbl-settings.md` の 表 T-206 の `S-99h`）を書くこと（MUST）'
-const IR_3_REASON = '| IR-3 | 出ている通知の理由 | 出ている通知ごとに、その理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと（MUST）'
+  '出しているときの中身が選択物か文書設定か（`_assets/tbl-settings.md` の 表 T-206 の `S-99h`）を書くこと'
+const IR_3_REASON = '| IR-3 | 出ている通知の理由 | `GRS` は、出ている通知ごとに、通知の理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと'
 
 describe('CR-426 -- the manuscript these cases are driven by', () => {
   it.each([

@@ -157,18 +157,18 @@ function answerWordFor(answer: string): string {
   return held
 }
 
-const NT_7_SHOW_AND_CHOOSE = '何が起きるかを示したうえで、続けるか取りやめるかを選ばせること（MUST）'
-const NT_7_BY_NAME = 'その名前を挙げること（MUST）'
+const NT_7_SHOW_AND_CHOOSE = '続けてよいかを問うとき、`GRS` は、何が起きるかを示すこと。続けてよいかを問うとき、`GRS` は、続けるか取りやめるかを選ばせること。'
+const NT_7_BY_NAME = '`GRS` は、その名前を挙げること'
 const NT_7_COUNT_IS_NO_SUBSTITUTE = '件数は名前の代わりにできない'
-const NT_7_ONLY_WHERE_ASKED = '問うてよいのは、要求が確認を求めると定めた場面だけとすること（MUST）'
-const NT_7_WORD_BUTTONS = '答えの入口は、図形ではなく語のボタンとすること（MUST）'
+const NT_7_ONLY_WHERE_ASKED = '`GRS` は、問う場面を、要求が確認を求めると定めた場面だけとすること'
+const NT_7_WORD_BUTTONS = '`GRS` は、答えの入口を、図形ではなく語のボタンとすること'
 const NT_7_SAME_IN_EVERY_LANGUAGE =
-  '`FR-038` の辞書の `confirmation` の語を、どの言語でも `Yes` / `No` と綴ること（MUST）'
-const NT_7_NO_ROW_OF_T_109 = '答えの入口に 表 T-109 の行を与えてはならない（MUST NOT）'
-const NT_7_BOLD_HEAD = '頭の 1 文字（`Y` と `N`）を太字にすること（MUST）'
-const NT_7_ANSWERED_BY_KEY = '`y` と `n` の打鍵でも答えられること（MUST）'
+  '`GRS` は、答えの入口の語（`FR-038` の辞書の `confirmation` の語）を、どの言語でも `Yes` / `No` と綴ること'
+const NT_7_NO_ROW_OF_T_109 = '⚠️ 表 T-109 は、答えの入口の行を持たない'
+const NT_7_BOLD_HEAD = '答えの入口の頭の 1 文字（`Y` と `N`）を太字にすること'
+const NT_7_ANSWERED_BY_KEY = '問いが立っている間、`GRS` は、`y` の打鍵を `Yes` の答えとして、`n` の打鍵を `No` の答えとして受けること'
 const NT_7_KEYS_GO_NOWHERE_ELSE =
-  '問いが立っているあいだ、この 2 つのキーをほかの何にも渡してはならない（MUST NOT）'
+  '問いが立っている間、`GRS` は、この 2 つのキーをほかの何にも渡さないこと'
 
 const FR_032_NAMES_NOT_A_COUNT = '`GRS` は、タスクグループの削除の確認で、件数だけを示さないこと。'
 const FR_032_SHOWN_ON_ANOTHER_TASK_GROUP = '`GRS` は、タスクグループの削除の確認で、消える `Task` のうち他のタスクグループに表示されているものに、他のタスクグループに表示されている旨を示すこと。'
@@ -1143,16 +1143,16 @@ describe('the specification still says what these cases copy', () => {
 
   it('GIVEN table T-024a OP-4 and table T-227 DI-4 / DI-5 WHEN they are read THEN two ask by NT-7 and one forbids asking', () => {
     const op4 = specTable('T-024a').rows.find((one) => one.id === 'OP-4')?.cells.join(' ') ?? ''
-    expect(op4).toContain('捨てる前に確認を求めること（MUST）')
+    expect(op4).toContain('`GRS` は、現在の文書を捨てる前に確認を求めること')
 
     const di4 = specTable('T-227').rows.find((one) => one.id === 'DI-4')?.cells.join(' ') ?? ''
-    expect(di4).toContain('上書きしてよいかを問うこと（MUST）')
+    expect(di4).toContain('`GRS` は、上書きしてよいかを問うこと')
     expect(di4).toContain(ASKING)
     // Why: DI-4 owes no names here, so an empty list of names is a real answer.
     expect(di4).toContain('消えるものの名前を挙げる義務はここには無い')
 
     const di5 = specTable('T-227').rows.find((one) => one.id === 'DI-5')?.cells.join(' ') ?? ''
-    expect(di5).toContain('問わないこと（MUST）')
+    expect(di5).toContain('`GRS` は、上書きしてよいかを問わないこと')
   })
 
   it('GIVEN table T-023a WHEN its note is read THEN the decision order is still the drawing area alone (MUST)', () => {
@@ -1172,11 +1172,11 @@ describe('the specification still says what these cases copy', () => {
     // comes off, while NT-7 has this surface wait until it is answered.
     const manner = specTable('T-028').rows.find((one) => one.id === 'IN-3')?.cells.join(' ') ?? ''
     expect(manner).toContain('ツールチップ')
-    expect(manner).toContain('次の 2 つをすべて満たすこと（MUST）')
+    expect(manner).toContain('`GRS` は、ツールチップを、ポインターもフォーカスも動かさずに消せるようにすること（**消せること**）。`GRS` は、ツールチップを、ポインターまたはフォーカスがその対象から外れるか、人が消すか、その内容が有効でなくなるまで出し続けること（**引き金が外れるまで出ていること**）。')
     expect(manner).toContain('消せること')
     expect(manner).not.toContain('ポインターを乗せられること')
     expect(manner).toContain('引き金が外れるまで出ていること')
-    expect(manner).toContain('引き金が外れたら消してよい')
+    expect(manner).toContain('引き金が外れたとき、`GRS` は、ツールチップを消してもよい')
   })
 })
 

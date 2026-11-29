@@ -19,11 +19,11 @@ type Language = 'ja' | 'en'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 const FR_047_ONLY_IN_THE_TIP = '`GRS` は、遅れの日数を `Task Group Lanes` に描かないこと。'
-const TL_12_NO_NEW_WORD = '⛔ 遅れの行のために新しい語を辞書に持ってはならない（MUST NOT）'
+const TL_12_NO_NEW_WORD = '`GRS` は、遅れの語を、遅延診断レポートの遅れの状態の語（表 T-315 の `DG-4`、`FR-038` の辞書の `delayReportStatuses`）とすること'
 // Why: CR-793 -- the late line is the DG-4 word, a colon, the days and the working-days word.
-const TL_12_THE_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと（MUST）'
-const TL_12_SAME_COUNT = '日数は、遅延診断の `DX-10` と同じ数え方で求めること（MUST）'
-const TL_12_NO_STATUS_DATE = '基準日が置かれていないとき（`FR-046`）と、遅れていないときは行を出さない'
+const TL_12_THE_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと'
+const TL_12_SAME_COUNT = '`GRS` は、日数を、遅延診断の `DX-10` と同じ数え方で求めること'
+const TL_12_NO_STATUS_DATE = '基準日が置かれていないとき（`FR-046`）と、`Task` が遅れていないとき、`GRS` は、遅れの行を出さないこと'
 const OC_8_NOT_COUNTED = '`GRS` は、遅れの日数を算入しないこと。'
 
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {

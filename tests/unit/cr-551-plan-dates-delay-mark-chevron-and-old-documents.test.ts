@@ -194,9 +194,9 @@ describe('ND-5 (table T-251) -- the year beside the plan dates', () => {
 
 
 const FR_002_SIZE =
-  '予定日の文字（その前に置く半角空白を含む）は、名前の字の大きさに `_assets/tbl-settings.md` の 表 T-206 の `S-325` を掛けた大きさで描くこと（MUST）'
+  '`GRS` は、予定日の文字（その前に置く半角空白を含む）を、名前の字の大きさに `_assets/tbl-settings.md` の 表 T-206 の `S-325` を掛けた大きさで描くこと'
 const FR_002_SUM =
-  '`FR-109` の 表 T-273 が「入る」を判ずる幅と、表 T-038 の `OC-1` が数える幅は、名前の部分と予定日の部分をそれぞれの大きさで測った和とすること（MUST）'
+  '`GRS` は、`FR-109` の 表 T-273 が「入る」を判ずる幅と、表 T-038 の `OC-1` が数える幅を、名前の部分と予定日の部分をそれぞれの大きさで測った和とすること'
 
 const LABEL_TEXT = /<text\b([^>]*)data-figure="task-(\d+)-label"[^>]*>([^<]*)<tspan\b([^>]*)>([^<]*)<\/tspan><\/text>/g
 

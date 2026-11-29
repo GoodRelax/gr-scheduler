@@ -32,7 +32,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 // Why: CR-690 -- the condition is the fix (FX-1, S-532), the old span row retired, and the days carry the year (FX-8).
 const CLAUSE_SPAN_PICTURE =
   '文書が全体表示時の期間を固定しているとき（`FR-055` の 表 T-367 の `FX-1`）、`GRS` は、本要求の縮めた絵ではなく、`FR-025` の 表 T-241 の `IX-12` 〜 `IX-16` が定める絵を出すこと'
-const CLAUSE_NO_DUAL_CURSOR = '表 T-076 に従うこと（MUST）。⛔ ただし `EP-6` の `Dual Cursor` を描いてはならない（MUST NOT）'
+const CLAUSE_NO_DUAL_CURSOR = '`GRS` は、期間の絵に描く UI パーツを表 T-076 に従って決めること。`GRS` は、期間の絵に `EP-6` の `Dual Cursor` を描かないこと'
 const CLAUSE_SPAN_LINE =
   '文書が全体表示時の期間を固定している間（`FR-055` の 表 T-367 の `FX-1`）、`GRS` は、書き出しの選択面の形式の格子の下に、固定した期間を 1 行で示すこと。'
 // Spec: IMPS-1045

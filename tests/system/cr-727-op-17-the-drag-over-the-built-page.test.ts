@@ -13,10 +13,10 @@ const WORDS = JSON.parse(readRepoFile(resolve(SPEC, '_source', 'display-words.js
 }
 const CUE_WORDS = WORDS.dropCue.find((one) => one.part === 'dropToOpen')?.text
 
-const OP_17_SAME_UI = '⚠️ ドラッグがウィンドウの中の別の UI パーツへ移るだけでは消さない。'
-const OP_17_OUTSIDE = 'ドラッグがウィンドウの外へ出たとき、とドロップしたときは消すこと（MUST）'
-const OP_17_ONLY_FILES = 'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たら、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと（MUST）'
-const OP_17_REFUSED = '⚠️ ドロップしても受け付けないあいだ'
+const OP_17_SAME_UI = 'ドラッグがウィンドウの中の別の UI パーツへ移ったとき、`GRS` は、案内を出したままとすること。'
+const OP_17_OUTSIDE = 'ドラッグがウィンドウの外へ出たとき、またはファイルがドロップされたとき、`GRS` は、案内を消すこと。'
+const OP_17_ONLY_FILES = 'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たとき、`GRS` は、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと'
+const OP_17_REFUSED = 'ドロップしても受け付けない間'
 const CUE = '[data-role="Drop Cue"]'
 // Why: a drop of something the app cannot read raises a notice and no chooser, so the dragged file is a real GRS JSON document.
 const DOCUMENT_TEXT = readRepoFile(resolve('src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8')

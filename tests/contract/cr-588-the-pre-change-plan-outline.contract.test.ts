@@ -47,10 +47,10 @@ const BL_1_NOT_S227 = '`GRS` は、輪郭を予定の表示（表 T-202 の `S-2
 const BL_2_X = '`GRS` は、輪郭の横を、`start` から `finish` までを、予定バーと同じ日付から位置への換算で置くこと。'
 const BL_2_Y = '`GRS` は、輪郭の縦を、一致する `Task` の予定の形が占める縦の範囲とすること。'
 const BL_2_NOT_S227 =
-  '予定を表示しない（`_assets/tbl-settings.md` の 表 T-202 の `S-227` が偽）間も、`GRS` は、輪郭の縦を、描いたなら予定の形が占める縦の範囲とすること。'
-const BL_2_SHAPE = '`GRS` は、輪郭の形を、一致する `Task` の予定の形（表 T-012 の形、マイルストーンなら `AT-101` の図形）とすること。'
+  '予定を表示しない（`_assets/tbl-settings.md` の 表 T-202 の `S-227` が偽）間も、`GRS` は、輪郭の縦を、描いたときに予定の形が占める縦の範囲とすること。'
+const BL_2_SHAPE = '`GRS` は、輪郭の形を、一致する `Task` の予定の形（表 T-012 の形、マイルストーンでは `AT-101` の図形）とすること。'
 const BL_2_POINT_OR_SPAN =
-  '`GRS` は、`milestone`（`AT-138`）が真なら、輪郭を `start` の位置を中心とし縦の範囲の高さを一辺とする図形とし、偽なら `start` から `finish` までの形とすること。'
+  '`milestone`（`AT-138`）が真のとき、`GRS` は、輪郭を `start` の位置を中心とし縦の範囲の高さを一辺とする図形とすること。`milestone` が偽のとき、`GRS` は、輪郭を `start` から `finish` までの形とすること。'
 const BL_2_PLACE = '`GRS` は、輪郭を置く区画（ピン止めの帯か、その下の残り、`FR-098`）を、一致する `Task` の予定の形と同じとすること。'
 const BL_3_NO_FILL = '`GRS` は、輪郭を塗らず、輪郭の線だけを描くこと。'
 const BL_3_VALUES =

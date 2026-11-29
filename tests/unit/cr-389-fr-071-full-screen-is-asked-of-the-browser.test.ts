@@ -31,7 +31,7 @@ const FR_071_FULLSCREEN_API =
 // Spec: IMPS-813
 const FR_071_NOT_WIDENED_INSIDE = '`GRS` は、アプリの中で描く領域を広げることを、全画面表示に代えないこと。'
 const FR_071_ENTER_OR_LEAVE =
-  '入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-11` と、表 T-036 の `SK-15`）が押されたとき、`GRS` は、いまブラウザーが全画面でなければ全画面表示に入ることを、全画面なら全画面表示を出ることを、ブラウザーに求めること。'
+  'ブラウザーが全画面でない間、入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-11` と、表 T-036 の `SK-15`）が押されたとき、`GRS` は、全画面表示に入ることをブラウザーに求めること。ブラウザーが全画面である間、入口（`IC-11` と `SK-15`）が押されたとき、`GRS` は、全画面表示を出ることをブラウザーに求めること。'
 // Spec: IMPS-814
 const FR_071_JUDGED_BY_ELEMENT = '`GRS` は、いまブラウザーが全画面かどうかを、`document.fullscreenElement` の有無で判じること。'
 const FR_071_S_99F_ON_CHANGE =

@@ -21,12 +21,12 @@ import { specTable, unbroken } from './spec-table'
 const opCell = (): string => unbroken(specTable('T-024a').rows.find((one) => one.id === 'OP-17')?.by['規則'] ?? '')
 
 const OP_17_SHOW =
-  'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たら、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと（MUST）'
+  'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たとき、`GRS` は、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと'
 const OP_17_REFUSED =
-  '⚠️ ドロップしても受け付けないあいだ —— ファイルの操作が進行中、または問いが開いている（`OP-8`、`_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/documentOpenAsked` が `RS-27` で断る状態） —— は出してはならない（MUST NOT）'
+  'ドロップしても受け付けない間（ファイルの操作が進行中か、問いが開いている間（`OP-8`、`_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/documentOpenAsked` が `RS-27` で断る状態））、`GRS` は、案内を出さないこと'
 const OP_17_HIDE_ON_DROP =
-  'ドラッグがウィンドウの外へ出たとき、とドロップしたときは消すこと（MUST）'
-const OP_17_NO_JUDGMENT = '⚠️ ドラッグのあいだはファイルの形式を判じない —— 閲覧環境はドラッグのあいだファイルの名前を見せない。'
+  'ドラッグがウィンドウの外へ出たとき、またはファイルがドロップされたとき、`GRS` は、案内を消すこと'
+const OP_17_NO_JUDGMENT = '`GRS` は、ファイルの形式を、ドロップされた後に `OP-12` で判じること —— 閲覧環境はドラッグのあいだファイルの名前を見せない。'
 const T_280_IS_OPEN_ACCEPTED =
   '`isOpenAccepted` は、表 T-290 の `fileOperationStateMachine` が `idle` で、`confirmationStateMachine` が `notAsked` のとき真'
 

@@ -333,7 +333,7 @@ describe('the manuscript still says what these cases read', () => {
       '配下に足すボタンを押したとき、`GRS` は、押した瞬間に既定の名前でタスクグループを立てること。配下に足すボタンを押したとき、`GRS` は、立てたタスクグループのプロパティパネルを出し、名前の欄で名づけさせること。',
     )
     expect(says('T-051', 'HF-14')).toContain(
-      '`GRS` は、名づけの道を、`FR-085` が改名について定める道と同じものにすること。`GRS` は、改名と別の名づけの道を作らないこと。',
+      '`GRS` は、名づけの道を、`FR-085` が改名について定める道と同じものにすること。',
     )
     expect(says('T-051', 'HF-14')).toContain(
       '`GRS` は、既定の名前を表示語として持つこと（置き場は `FR-038` の辞書）。',
@@ -373,7 +373,7 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⭐ FR-072 forbids enumerating the entrances that put the panel up', () => {
     expect(REQUIREMENTS).toContain(
-      '⛔ **その入口を本要求が数え上げてはならない（MUST NOT）**',
+      '⚠️ **その入口を本要求は数え上げない**',
     )
   })
 

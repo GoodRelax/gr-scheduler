@@ -814,7 +814,7 @@ describe('FR-018 -- holding a zoom entrance down', () => {
 
   const FR_018_REPEATS =
     '入口を押し続けたとき、`GRS` は、`_assets/tbl-settings.md` の 表 T-206 の `S-172` が定める待ち時間ののち、表 T-206 の `S-173` が定める間隔で倍率を刻み続けること。'
-  const FR_018_NOT_ONCE = '`GRS` は、入口を押し続けても 1 度しか刻まない形にしないこと'
+  const FR_018_NOT_ONCE = '押し続けても 1 度しか刻まないと、倍率を大きく変えるのに入口を何十回も押させることになる（刻み続けることは `FR-305` の STATEMENT が定める）'
   const FR_018_ONLY_FOUR =
     '`GRS` は、繰り返す入口を `_assets/tbl-glossary.md` の 表 T-109 の `IC-12` 〜 `IC-15` に限ること'
   const FT_4_HOLD = '`FR-018` の押し続け（`S-172` / `S-173`）'

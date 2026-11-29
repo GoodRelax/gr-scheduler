@@ -43,12 +43,12 @@ function rowOf(table: SpecTable, id: string): SpecRow {
 
 const wholeRow = (table: SpecTable, id: string): string => rowOf(table, id).cells.join(' ')
 
-const THE_SAME_VALUE_MUST_NOT = '始めた値と同じ値を書いてはならない（MUST NOT）'
+const THE_SAME_VALUE_MUST_NOT = '`GRS` は、始めた値と同じ値を書かないこと'
 
 const THE_SAME_SETTLING = '`SK-19` の `Enter` と同じ確定である'
 
 const THE_SINGLE_KEY_MUST_NOT =
-  '単文字キーと `Delete` / `Backspace` は、文字入力を確定していない間は効かないこと（MUST NOT）'
+  '文字入力を確定していない間、`GRS` は、単文字キーと `Delete` / `Backspace` をショートカットとして効かせないこと'
 
 const columnOf = (id: string): string => bare(rowOf(T_016, id).by['列（`GRS JSON`）'] ?? '')
 
@@ -285,7 +285,7 @@ describe('the manuscript still says what these cases read', () => {
       expect(
         inSix.slice(at, at + 200),
         'IN-6 rests on a consequence FR-031 makes impossible',
-      ).toContain('を本行の理由にしてはならない')
+      ).toContain('」は本行の理由ではない')
     }
   })
 

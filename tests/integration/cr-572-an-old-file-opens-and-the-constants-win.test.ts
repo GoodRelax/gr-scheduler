@@ -29,12 +29,12 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const OP_6_READS_WHAT_IT_KNOWS =
-  '`documentSettings` は、この造りのスキーマ（`05-07-design.md` の Chapter 6.1）が解釈できるものだけを読むこと（MUST）'
-const OP_6_DROPS_THE_UNKNOWN = '知らない鍵（退役した鍵を含む）は捨て'
-const OP_6_NEVER_WRITES_BACK = '捨てた鍵を書き戻してはならない（MUST NOT）'
+  '`GRS` は、`documentSettings` のうち、この造りのスキーマ（`05-07-design.md` の Chapter 6.1）が解釈できるものだけを読むこと。'
+const OP_6_DROPS_THE_UNKNOWN = '知らない鍵（退役した鍵を含む）を捨てること'
+const OP_6_NEVER_WRITES_BACK = '`GRS` は、捨てた鍵を書き戻さないこと'
 const OP_6_TELLS_NOTHING_WHEN_KNOWN =
-  '形式の版がこの造りの知る最大の版を超えない文書では、捨てたことも既定値に戻したことも告げない'
-const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったら、そのアイコンの説明を出すこと（MUST）'
+  '文書の形式の版がこの造りの知る最大の版を超えないとき、`GRS` は、捨てたことも既定値に戻したことも告げないこと'
+const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
 
 const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
 

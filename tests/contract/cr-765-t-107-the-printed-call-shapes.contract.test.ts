@@ -225,7 +225,7 @@ describe('AM-17 and AM-11 to AM-15: the keys only the MCP tool takes', () => {
 
   it('AG-12 (5) says the wait is the caller\'s argument and an expired wait answers a value', () => {
     const requirements = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
-    expect(requirements).toContain('待つ長さは呼ぶ側が道具の引数で渡し、切れたときは「まだ無い」を値で返すこと（MUST）')
+    expect(requirements).toContain('`GRS` は、待つ長さを、呼ぶ側が道具の引数で渡せるようにすること。待つ長さが切れたとき、`GRS` は、取次で「まだ無い」を値で返すこと。')
   })
 })
 

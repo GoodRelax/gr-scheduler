@@ -462,7 +462,7 @@ describe('CR-808 spec text: AG-12 (2), design 5 and RS-90 say the page reconnect
     const two = row.slice(row.indexOf('②'), row.indexOf('③'))
     expect(two).toContain('繋ぎ直し')
     expect(two).toContain('RS-90')
-    expect(two).toContain('MUST')
+    expect(two).toContain('`GRS` は、表 T-233 の `RS-90` を告げること')
   })
 
   it('design 5: the bullet for a page that drops names the waits 1 s / 2 s / 4 s / 8 s and 4 tries', () => {
