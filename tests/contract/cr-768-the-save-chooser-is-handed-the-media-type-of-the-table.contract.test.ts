@@ -48,7 +48,7 @@ describe(`FR-096 "${FR_096_MEDIA_TYPE_FROM_TABLE}" -- the store hands the choose
         bytes: UTF8.encode('x'),
         suggestedFileName: `plan${extension}`,
         extension,
-        shouldBecomeOpenedFile: false,
+        isBecomingOpenedFile: false,
         askToWriteOver: () => Promise.resolve(true),
       }
       await store.writeChosenFile(write)
@@ -67,7 +67,7 @@ describe(`FR-096 "${FR_096_MEDIA_TYPE_FROM_TABLE}" -- the store hands the choose
       bytes: UTF8.encode('x'),
       suggestedFileName: 'plan.zzz',
       extension: '.zzz',
-      shouldBecomeOpenedFile: false,
+      isBecomingOpenedFile: false,
       askToWriteOver: () => Promise.resolve(true),
     })
     expect(fileRows().map((one) => one.extension)).not.toContain('.zzz')

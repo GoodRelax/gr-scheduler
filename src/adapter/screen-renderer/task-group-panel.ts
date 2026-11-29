@@ -225,7 +225,7 @@ function taskGroupTitleOf(
     isPinned,
     isSelected: chosenTaskGroupIds.has(group.id),
     foldedTaskGroupCount: index.foldedTaskGroupCountByTaskGroupId.get(group.id) ?? 0,
-    holdsAPersonsHideBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
+    hasPersonsHideBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
     isHeld,
   }
 }
@@ -479,11 +479,23 @@ export function taskGroupPanelFromSchedule(
     titles,
     groupGridLines: groupGridLinesOf([...pinnedTitles, ...titles], index, settings),
     canOpenEveryTaskGroup: index.isAnyTaskGroupUnplaced,
-    canCloseEveryTaskGroup: index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id)),
+    canCloseEveryTaskGroup: canCloseEveryTaskGroupIn(index),
     canOpenLevelZero: index.isATopTaskGroupUnplaced,
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }
+}
+
+// Spec: HF-12, IMPS-1108, IMPS-1112, T-328
+// Why: a pin draws a top-level task group whose own value already hides it (CR-862), so a drawn top level alone
+// does not mean the press writes; the head's Collapse Below writes only to a shown or automatic task group.
+/** @purity pure */
+function canCloseEveryTaskGroupIn(index: PanelIndex): boolean {
+  if (!index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id))) return false
+  return [...index.groupsById.values()].some(/** @purity pure */ (taskGroup) => {
+    const showMode = taskGroup.showMode ?? 'automatic'
+    return showMode === 'shown' || showMode === 'automatic'
+  })
 }
 
 // Spec: FR-017, FR-156, S-313, EP-3, IMPS-715

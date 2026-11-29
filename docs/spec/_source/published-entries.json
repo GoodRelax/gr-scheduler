@@ -6018,6 +6018,21 @@
      }
     }
    ]
+  },
+  {
+   "id": "PI-56",
+   "layer": "UseCase",
+   "component": "ConsultAiOnSchedule",
+   "members": [
+    {
+     "name": "agentChangeUnderReviewOf",
+     "note": {
+      "ja": [
+       "作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`）"
+      ]
+     }
+    }
+   ]
   }
  ]
 }

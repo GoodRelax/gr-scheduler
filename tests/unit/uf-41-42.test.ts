@@ -573,8 +573,8 @@ describe('table T-340 SX-1 -- what may become the file FR-060 overwrites', () =>
       const stand = storeThat({ chosen: writtenTo({ kind: 'none' }) })
       await saved(stand.store, chosenRequest(row.form, { text: 'A' }, 'a'))
       const write = argumentOf(stand.calls, 'writeChosenFile') as ChosenFileWrite
-      expect(typeof write.shouldBecomeOpenedFile, row.id).toBe('boolean')
-      if (!row.isSaved) expect(write.shouldBecomeOpenedFile, row.id).toBe(false)
+      expect(typeof write.isBecomingOpenedFile, row.id).toBe('boolean')
+      if (!row.isSaved) expect(write.isBecomingOpenedFile, row.id).toBe(false)
     }
   })
 

@@ -47,7 +47,7 @@ function bench(): Bench {
     bytes: BYTES,
     suggestedFileName: file.name,
     extension,
-    shouldBecomeOpenedFile: becomesOpened,
+    isBecomingOpenedFile: becomesOpened,
     askToWriteOver: () => Promise.resolve(true),
   })
   const lastOf = (all: Record<string, unknown>[], what: string): Record<string, unknown> => {

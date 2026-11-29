@@ -23,8 +23,8 @@ const PALETTE_NAMES: readonly unknown[] = COLUMN_SHAPES.Color['name']?.choices ?
 // Temporary: the derived dark side of DFC-3394 (hue kept, lightness inverted) is the drawing side's; here a lacking
 // side still reads the other side's value. Until: DFC-3394 lands its rule.
 /** @purity pure */
-export function customSideOf(color: CustomColor, dark: boolean): string {
-  const drawn = dark ? (color.dark ?? color.light) : (color.light ?? color.dark)
+export function customSideOf(color: CustomColor, isDarkTheme: boolean): string {
+  const drawn = isDarkTheme ? (color.dark ?? color.light) : (color.light ?? color.dark)
   return drawn?.hexColor.toLowerCase() ?? ''
 }
 
@@ -67,11 +67,11 @@ export function isTaskGroupColor(value: unknown): value is TaskGroupColor {
 // Why: null when chosen is not one #rrggbb, i.e. not a pick from the custom entrance. The other side is kept only
 // when a person chose it (no isCalculatedFromOppositeColorScheme): a calculated side follows the new pick instead.
 /** @purity pure */
-export function customColorChosen(previous: Color | undefined, chosen: string, dark: boolean): CustomColor | null {
+export function customColorChosen(previous: Color | undefined, chosen: string, isDarkTheme: boolean): CustomColor | null {
   if (!SIDE_HEX.test(chosen)) return null
   const picked: ColorSide = { hexColor: chosen.toLowerCase() }
-  const kept = previous?.type === 'custom' ? (dark ? previous.light : previous.dark) : undefined
+  const kept = previous?.type === 'custom' ? (isDarkTheme ? previous.light : previous.dark) : undefined
   const other = kept !== undefined && kept.isCalculatedFromOppositeColorScheme !== true ? kept : undefined
-  if (dark) return other === undefined ? { type: 'custom', dark: picked } : { type: 'custom', light: other, dark: picked }
+  if (isDarkTheme) return other === undefined ? { type: 'custom', dark: picked } : { type: 'custom', light: other, dark: picked }
   return other === undefined ? { type: 'custom', light: picked } : { type: 'custom', light: picked, dark: other }
 }

@@ -310,12 +310,12 @@ function ringsOf(segments: readonly PathSegment[]): Point[][] {
 }
 
 /** @purity pure */
-function oriented(ring: readonly Point[], positive: boolean): Point[] {
+function oriented(ring: readonly Point[], isPositive: boolean): Point[] {
   let twiceArea = 0
   for (let index = 0, back = ring.length - 1; index < ring.length; back = index, index += 1) {
     twiceArea += ring[back]!.x * ring[index]!.y - ring[index]!.x * ring[back]!.y
   }
-  return twiceArea > 0 === positive ? [...ring] : [...ring].reverse()
+  return twiceArea > 0 === isPositive ? [...ring] : [...ring].reverse()
 }
 
 // Spec: LF-18, HT-1
@@ -335,7 +335,7 @@ function mergedLayers(layers: readonly MilestoneLayer[]): readonly MilestoneLaye
   const out: MilestoneLayer[] = []
   for (const layer of layers) {
     const last = out[out.length - 1]
-    if (last !== undefined && layer.role !== 'body' && last.role === layer.role && last.evenOdd === layer.evenOdd) {
+    if (last !== undefined && layer.role !== 'body' && last.role === layer.role && last.isEvenOddFill === layer.isEvenOddFill) {
       out[out.length - 1] = { ...last, segments: [...last.segments, ...layer.segments] }
     } else {
       out.push(layer)
@@ -358,11 +358,11 @@ function isLayerRole(role: string): role is MilestoneLayerRole {
 function unitShapeOf(source: readonly ShapeSource[]): UnitShape {
   const layers = mergedLayers(source.map((one) => {
     if (!isLayerRole(one.role)) throw new Error(`milestone-shapes.json: unknown role "${one.role}"`)
-    return { role: one.role, evenOdd: one.rule === 'evenodd', segments: pathSegmentsOf(one.d) }
+    return { role: one.role, isEvenOddFill: one.rule === 'evenodd', segments: pathSegmentsOf(one.d) }
   }))
   const rings = layers
     .filter((layer) => layer.role === 'body')
-    .flatMap((layer) => ringsOf(layer.segments).map((ring, index) => oriented(ring, !layer.evenOdd || index === 0)))
+    .flatMap((layer) => ringsOf(layer.segments).map((ring, index) => oriented(ring, !layer.isEvenOddFill || index === 0)))
   return { layers, outline: joinedRings(rings) }
 }
 
@@ -383,7 +383,7 @@ function starShapeOf(innerOfOuter: number): UnitShape {
   const ring = corners.map((one) => point(one.x, one.y - lift))
   const segments: PathSegment[] = ring.map((one, index) => ({ command: index === 0 ? 'M' : 'L', to: one }))
   segments.push({ command: 'Z' })
-  return { layers: [{ role: 'body', evenOdd: false, segments }], outline: ring }
+  return { layers: [{ role: 'body', isEvenOddFill: false, segments }], outline: ring }
 }
 
 /** @purity pure */
@@ -426,7 +426,7 @@ function milestoneBarOf(center: Point, side: number, glyph: MilestoneGlyph,
     points: unit.outline.map((one) => placedPoint(one, center, half)),
     layers: unit.layers.map((layer) => ({
       role: layer.role,
-      evenOdd: layer.evenOdd,
+      isEvenOddFill: layer.isEvenOddFill,
       segments: layer.segments.map((segment) => placedSegment(segment, center, half)),
     })),
   }
@@ -516,8 +516,8 @@ function barOf(inputs: GeometryInputs, placed: TaskPlacement, x0: number, x1: nu
   const fade: FadeEnds = isActual
     ? UNSET_FADE
     : {
-        fadeIn: placed.fadeInUnset ? null : placed.fadeInPx,
-        fadeOut: placed.fadeOutUnset ? null : placed.fadeOutPx,
+        fadeIn: placed.isFadeInUnset ? null : placed.fadeInPx,
+        fadeOut: placed.isFadeOutUnset ? null : placed.fadeOutPx,
       }
   if (kind === 'chevron') return chevronBarOf(placed, x0, x1, top, height, fade, isActual, settings)
   return { form: 'outline', points: fadedOutline(x0, x1, top, height, fade.fadeIn ?? 0, fade.fadeOut ?? 0) }
@@ -819,7 +819,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
       placed.shapeKind === 'milestone'
         ? barOf(inputs, placed, placed.x, placed.x + placed.width, planTop, placed.planHeight, true)
         : null,
-    planEndsStandOnOneDay: placed.planEndsStandOnOneDay,
+    hasPlanEndsOnOneDay: placed.hasPlanEndsOnOneDay,
     guides: guidesOf(inputs, task, placed, actualHeight),
     marker,
     // Why: follows the state, not the symbol: a late suspended Task shows PM-4 and is still suspended.

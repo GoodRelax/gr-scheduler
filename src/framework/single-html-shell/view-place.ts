@@ -145,8 +145,8 @@ function startupTemplatePlaceOf(
 
 // Why: OP-10 puts the place on the written document alone; the open one keeps its null place.
 /** @purity pure */
-function writtenDocumentOf(document: Document, fromTemplate: boolean, regions: ScreenRegions | null): Document {
-  if (!fromTemplate || regions === null) return document
+function writtenDocumentOf(document: Document, isFromTemplate: boolean, regions: ScreenRegions | null): Document {
+  if (!isFromTemplate || regions === null) return document
   const settings = settingsOf(document)
   if (storedNamesAPlace(document, settings)) return document
   const place = startupTemplatePlaceOf(document, settings, regions)
@@ -159,13 +159,13 @@ function viewSettings(
   held: Document,
   stored: DocumentSettings,
   regions: ScreenRegions,
-  fromTemplate: boolean,
+  isFromTemplate: boolean,
   runDay: string,
   taskGroupControlsHeightPx: number | undefined,
 ): ViewSettings {
   if (storedNamesAPlace(held, stored)) return { settings: stored, isAtStoredZoom: true }
 
-  const templatePlace = fromTemplate ? startupTemplatePlaceOf(held, stored, regions) : null
+  const templatePlace = isFromTemplate ? startupTemplatePlaceOf(held, stored, regions) : null
   if (templatePlace !== null) return { settings: { ...stored, scrollPosition: templatePlace }, isAtStoredZoom: true }
 
   const pinned: DocumentSettings = { ...stored, scrollPosition: pinnedPlaceOf(held, stored, runDay) }
@@ -241,10 +241,10 @@ function shownDepthHoldOf(hands: ViewPlaceHands) {
 /** @purity non-pure */
 export function heldViewPlaceOf(
   hands: ViewPlaceHands,
-  startedFromTemplate: boolean | undefined,
+  isStartedFromTemplate: boolean | undefined,
 ) {
   // Why: not read off the template stamp, which the first write turns into user; the view would jump.
-  let fromStartupTemplate = startedFromTemplate === true
+  let fromStartupTemplate = isStartedFromTemplate === true
   let regionsLastSeated: ScreenRegions | null = null
   let fitHeldForNoPlace:
     | {

@@ -99,7 +99,7 @@ export type PathSegment =
 
 export interface MilestoneLayer {
   readonly role: MilestoneLayerRole
-  readonly evenOdd: boolean
+  readonly isEvenOddFill: boolean
   readonly segments: readonly PathSegment[]
 }
 
@@ -156,7 +156,7 @@ export interface TaskGeometry {
   readonly plan: BarGeometry | null
   readonly actual: BarGeometry | null
   readonly milestoneFigure: BarGeometry | null
-  readonly planEndsStandOnOneDay: boolean
+  readonly hasPlanEndsOnOneDay: boolean
   readonly guides: readonly Path[]
   readonly marker: MarkerGeometry | null
   readonly resume: ResumeGeometry | null
@@ -476,9 +476,9 @@ function sightedEndOf(uid: number, reading: EndReading): SightedEnd | null {
 
 // Spec: IMPS-316
 /** @purity pure */
-function elisionOf(predecessorSeen: boolean, successorSeen: boolean): Elision {
-  if (predecessorSeen) return successorSeen ? 'EL-3' : 'EL-4'
-  return successorSeen ? 'EL-5' : 'EL-6'
+function elisionOf(isPredecessorSeen: boolean, isSuccessorSeen: boolean): Elision {
+  if (isPredecessorSeen) return isSuccessorSeen ? 'EL-3' : 'EL-4'
+  return isSuccessorSeen ? 'EL-5' : 'EL-6'
 }
 
 // Spec: RT-4a, FR-009, T-303, EL-15, IMPS-385, RT-6, NG-3, IMPS-1662

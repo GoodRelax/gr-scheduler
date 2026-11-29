@@ -18,6 +18,7 @@ import {
   NOT_STORED_EXPORT_CHOOSER_SIZES,
   NOT_STORED_HELP_SIZES,
   NOT_STORED_ICON_SIZES,
+  ORIGIN_MATCH_NOTE_ATTRIBUTE,
   PAINT,
   REPORT_REASON_ATTRIBUTE,
   SEPARATE_NOTE_ATTRIBUTE,
@@ -468,7 +469,7 @@ export function modalElement(
       incoming.setAttribute('data-unnamed', String(candidate.incomingName === null))
       incoming.textContent = candidate.incomingName ?? ''
       line.append(uid, current, incoming)
-      body.push(line)
+      body.push(line, ...originMatchNoteElements(host, candidate.originMatchNote ?? ''))
     }
     body.push(...separateNoteElements(host, modal.separateNote))
   }
@@ -667,6 +668,16 @@ function reasonLines(host: Document, text: string, nextStep: string, taskNames: 
     lines.push(line)
   }
   return lines
+}
+
+// Spec: MG-3, U-61
+/** @purity non-pure */
+function originMatchNoteElements(host: Document, note: string): HTMLElement[] {
+  if (note === '') return []
+  const said = made(host, 'div', STYLE.noticeNextStep)
+  said.setAttribute(ORIGIN_MATCH_NOTE_ATTRIBUTE, 'true')
+  said.textContent = note
+  return [said]
 }
 
 // Spec: MG-10, U-61

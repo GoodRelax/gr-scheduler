@@ -71,10 +71,10 @@ export interface OverlaysInput {
   readonly regions: ScreenRegions
   readonly themed: (specTableRowId: string) => string
   readonly chosen: ChosenColor
-  readonly drawsOperationState: boolean
+  readonly isOperationStateDrawn: boolean
   readonly guideCursorPoint: Point | null
   readonly following: DualCursorFollow | null
-  readonly selectedStatusLine: boolean
+  readonly isStatusLineSelected: boolean
   readonly strokeOfBox: ReadonlyMap<HighlightBox['id'], Color | undefined>
   readonly selectedBoxes: ReadonlySet<HighlightBox['id']>
   readonly selectedComments: ReadonlySet<CommentBox['id']>
@@ -102,10 +102,10 @@ export function parentTaskParts(
   geometry: ScheduleGeometry,
   settings: DrawnSettings,
   themed: (specTableRowId: string) => string,
-  drawsOperationState: boolean,
+  isOperationStateDrawn: boolean,
 ): readonly string[] {
   const drawing = geometry.parentTasks
-  if (!drawsOperationState || drawing === undefined) return []
+  if (!isOperationStateDrawn || drawing === undefined) return []
   const parts: string[] = []
   const ink = themed('S-398')
   for (const arrow of drawing.arrows) {
@@ -365,9 +365,9 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
     guideCursorMode,
     regions,
     themed,
-    drawsOperationState,
+    isOperationStateDrawn,
     guideCursorPoint,
-    selectedStatusLine,
+    isStatusLineSelected,
     selectedBoxes,
     selectedComments,
   } = input
@@ -389,7 +389,7 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
   const status = geometry.statusLine
   if (status !== null) {
     // Why: S-438 is the chosen line's own width, not S-333 times S-178: the two are picked apart in px.
-    const statusWidth = NOT_STORED_DUAL_CURSOR_SIZES[selectedStatusLine ? 'S-438' : 'S-333']
+    const statusWidth = NOT_STORED_DUAL_CURSOR_SIZES[isStatusLineSelected ? 'S-438' : 'S-333']
     linkParts.push(
       `<line x1="${rounded(status.x)}" y1="${rounded(status.top)}"` +
         ` x2="${rounded(status.x)}" y2="${rounded(status.bottom)}"` +
@@ -400,7 +400,7 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
 
   linkParts.push(...dualCursorLines(input))
 
-  if (drawsOperationState && guideCursorPoint !== null) {
+  if (isOperationStateDrawn && guideCursorPoint !== null) {
     const area = regions.taskGroupArea
     const guideColor = themed('S-195')
     const guideWidth = NOT_STORED_DUAL_CURSOR_SIZES['S-194']
@@ -460,21 +460,21 @@ export function jumpLandingRingOf(layout: ScheduleLayout, geometry: ScheduleGeom
   }
 }
 
-type RingInput = Pick<OverlaysInput, 'geometry' | 'layout' | 'themed'> & { readonly monochrome: boolean }
+type RingInput = Pick<OverlaysInput, 'geometry' | 'layout' | 'themed'> & { readonly isMonochrome: boolean }
 
 // Spec: SJ-10, ZO-8, EP-12, FR-098, S-587
 // Why: a ring around a task below the pinned band scrolls under it, so it is handed back apart from one that stands in the band.
 /** @purity pure */
 export function jumpLandingRingParts(
   viewer: ViewerValues,
-  input: RingInput & Pick<OverlaysInput, 'drawsOperationState'>,
+  input: RingInput & Pick<OverlaysInput, 'isOperationStateDrawn'>,
 ): { readonly pinned: readonly string[]; readonly scrolling: readonly string[] } {
   const mark = viewer.landingMarkDisplayState
-  if (!input.drawsOperationState || mark?.kind !== 'shown' || mark.landedBy !== 'jump') return { pinned: [], scrolling: [] }
+  if (!input.isOperationStateDrawn || mark?.kind !== 'shown' || mark.landedBy !== 'jump') return { pinned: [], scrolling: [] }
   const ring = jumpLandingRingOf(input.layout, input.geometry, mark.landedTarget)
   const related = relatedTaskRingParts(mark.landedRelatedTasks ?? [], input)
   if (ring === null) return related
-  const svg = ringSvg(ring, input.themed('S-587'), input.monochrome, JUMP_LANDING_RING_ROLE, 'jump-landing')
+  const svg = ringSvg(ring, input.themed('S-587'), input.isMonochrome, JUMP_LANDING_RING_ROLE, 'jump-landing')
   const target = mark.landedTarget
   const isPinned = target.kind === 'task' && isPinnedTask(input, target.taskUid)
   const placed = isPinned || target.kind === 'commentBox' ? { pinned: [svg], scrolling: [] } : { pinned: [], scrolling: [svg] }
@@ -523,7 +523,7 @@ function relatedTaskRingParts(
   for (const taskUid of taskUids) {
     const ring = jumpLandingRingOf(input.layout, input.geometry, { kind: 'task', taskUid })
     if (ring === null) continue
-    const svg = ringSvg(ring, input.themed('S-573'), input.monochrome, RELATED_TASK_RING_ROLE, `jump-related-${taskUid}`)
+    const svg = ringSvg(ring, input.themed('S-573'), input.isMonochrome, RELATED_TASK_RING_ROLE, `jump-related-${taskUid}`)
     if (isPinnedTask(input, taskUid)) pinned.push(svg)
     else scrolling.push(svg)
   }

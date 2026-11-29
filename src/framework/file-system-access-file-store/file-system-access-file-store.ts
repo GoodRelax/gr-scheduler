@@ -403,12 +403,12 @@ export function fileSystemAccessFileStore(
   async function saveToFile(
     handle: FileHandle,
     bytes: Uint8Array,
-    becomesOpenedFile: boolean,
+    isBecomingOpenedFile: boolean,
   ): Promise<FileWriting> {
     const failed = await writeBytesToFile(handle, bytes)
     if (failed !== null) return { ok: false, fault: failed }
     noteHandleUsed(handle)
-    if (becomesOpenedFile) openedHandle = handle
+    if (isBecomingOpenedFile) openedHandle = handle
     return {
       ok: true,
       openedFile:
@@ -520,10 +520,10 @@ export function fileSystemAccessFileStore(
         }
 
         // Trap: keep IF-3's order (point, read the destination, ask, write on true), or DI-4 goes unkept.
-        let mayWriteOver: boolean
+        let canWriteOver: boolean
         try {
           const destination = await readWriteDestination(handle)
-          mayWriteOver = await write.askToWriteOver(destination)
+          canWriteOver = await write.askToWriteOver(destination)
         } catch (thrown) {
           // Trap: a destination nobody could read is not written over; overwriting is unrecoverable (DI-2).
           return {
@@ -531,14 +531,14 @@ export function fileSystemAccessFileStore(
             fault: fault('unavailable', `${handle.name}: ${whyOf(thrown)}`),
           }
         }
-        if (!mayWriteOver) {
+        if (!canWriteOver) {
           return {
             ok: false,
             fault: fault('canceled', `${handle.name}: the overwrite was not agreed to`),
           }
         }
 
-        return await saveToFile(handle, write.bytes, write.shouldBecomeOpenedFile)
+        return await saveToFile(handle, write.bytes, write.isBecomingOpenedFile)
       } finally {
         isBusy = false
       }

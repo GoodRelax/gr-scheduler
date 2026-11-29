@@ -145,10 +145,10 @@ type Route = { readonly pattern: DependencyGeometry['pattern']; readonly points:
 
 // Spec: RP-2, RP-3, RP-4, RP-5
 /** @purity pure */
-function opposedPatternOf(sameLane: boolean, below: boolean, x2ReachesX1: boolean): DependencyGeometry['pattern'] {
-  if (sameLane) return 'RP-4'
-  if (x2ReachesX1) return below ? 'RP-2' : 'RP-3'
-  return below ? 'RP-4' : 'RP-5'
+function opposedPatternOf(isSameLane: boolean, isBelow: boolean, isX2ReachingX1: boolean): DependencyGeometry['pattern'] {
+  if (isSameLane) return 'RP-4'
+  if (isX2ReachingX1) return isBelow ? 'RP-2' : 'RP-3'
+  return isBelow ? 'RP-4' : 'RP-5'
 }
 
 // Spec: IMPS-1326, IMPS-1335, IMPS-315, IMPS-374, IMPS-383, RP-1, RP-6, RP-7, RP-8, RT-2, RT-3, SWS-3, RT-1, IMPS-371
@@ -158,13 +158,13 @@ function routeOf(from: Anchored, to: Anchored, linkType: number, settings: Drawn
   const entryRun = settings.dependencyLeadIn
   const exitRun = settings.dependencyLeadOut
   const x1 = from.edge + exitRun
-  const sameLane = Math.abs(from.middle - to.middle) < SAME_HEIGHT_PX
+  const isSameLane = Math.abs(from.middle - to.middle) < SAME_HEIGHT_PX
   const below = to.middle > from.middle
-  const course = sameLane ? 'sameLane' : below ? 'down' : 'up'
+  const course = isSameLane ? 'sameLane' : below ? 'down' : 'up'
 
   if (sameSide(linkType)) {
     const x2 = to.edge + entryRun
-    if (sameLane) {
+    if (isSameLane) {
       const outward = isAtLeastDrawnPx(Math.abs(x1 - x2), exitRun) ? x1 : x2 + exitRun
       const corridor = corridorY(from, to, course, settings, lanes)
       return {
@@ -192,12 +192,12 @@ function routeOf(from: Anchored, to: Anchored, linkType: number, settings: Drawn
   }
 
   const x2 = to.edge - entryRun
-  if (sameLane && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {
+  if (isSameLane && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {
     return { pattern: 'RP-1', points: [point(from.edge, from.middle), point(to.edge, to.middle)] }
   }
   const corridor = corridorY(from, to, course, settings, lanes)
   return {
-    pattern: opposedPatternOf(sameLane, below, isAtLeastDrawnPx(x2, x1)),
+    pattern: opposedPatternOf(isSameLane, below, isAtLeastDrawnPx(x2, x1)),
     points: [
       point(from.edge, from.middle),
       point(x1, from.middle),
@@ -351,8 +351,8 @@ export function routedDependency(inputs: GeometryInputs, predecessor: SightedEnd
   const sign = right ? 1 : -1
   const entryRight = sameSide(linkType) ? right : !right
   /** @purity pure */
-  const anchor = (end: LinkEnd, edgeRight: boolean): Anchored => ({
-    edge: sign * (edgeRight ? end.x + end.width : end.x),
+  const anchor = (end: LinkEnd, isRightEdge: boolean): Anchored => ({
+    edge: sign * (isRightEdge ? end.x + end.width : end.x),
     middle: end.middle,
     top: end.top,
     bottom: end.bottom,

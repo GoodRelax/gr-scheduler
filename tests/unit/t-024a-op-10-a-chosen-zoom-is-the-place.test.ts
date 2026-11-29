@@ -90,7 +90,7 @@ const SHIFT_MINUS: KeyInput = { kind: 'key', key: '-', modifiers: { ...NO_MODS, 
 const ALT_PLUS: KeyInput = { kind: 'key', key: '+', modifiers: { ...NO_MODS, alt: true } }
 const PRESS_F: KeyInput = { kind: 'key', key: 'F', modifiers: NO_MODS }
 
-// Why: BT-4 lends a valid calendar, project and settings, but startedFromTemplate is left off,
+// Why: BT-4 lends a valid calendar, project and settings, but isStartedFromTemplate is left off,
 // so OP-10's exclusion for the template never operates here.
 const TEMPLATE = JSON.parse(
   readRepoFile(

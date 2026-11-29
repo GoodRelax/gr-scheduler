@@ -10,6 +10,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
   CommandItem,
+  DifferenceReviewLine,
   DisplayLanguage,
   HelpEntry,
   HelpLink,
@@ -54,6 +55,10 @@ const OPEN_CHOOSER_WORDS_BY_PART = new Map(displayWords.openChooser.map((entry) 
 const DIFFERENCE_REVIEW_WORDS_BY_PART = new Map(displayWords.differenceReview.map((entry) => [entry.part, entry]))
 
 const SEPARATE_NOTE_PART = 'separateNote'
+
+const ORIGIN_MATCH_NOTE_PART = 'originMatchNote'
+
+const ORIGIN_MATCH_NAME_SLOT = '{name}'
 
 const HELP_LEGAL_WORDS_BY_PART = new Map(displayWords.helpLegal.map((entry) => [entry.part, entry]))
 
@@ -412,6 +417,17 @@ function separateNoteOf(readings: ScreenViewReadings, language: DisplayLanguage)
   return DIFFERENCE_REVIEW_WORDS_BY_PART.get(SEPARATE_NOTE_PART)?.text[language] ?? NO_WORDS
 }
 
+// Spec: MG-3, U-61
+// Why: a candidate that another incoming task also reaches by origin says which of the two each answer takes.
+/** @purity pure */
+function differenceReviewLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly DifferenceReviewLine[] {
+  const words = DIFFERENCE_REVIEW_WORDS_BY_PART.get(ORIGIN_MATCH_NOTE_PART)?.text[language] ?? NO_WORDS
+  return (readings.mergeCandidates ?? []).map((line) =>
+    line.originMatchedName === undefined
+      ? line
+      : { ...line, originMatchNote: words.split(ORIGIN_MATCH_NAME_SLOT).join(line.originMatchedName ?? '') })
+}
+
 // Spec: OP-16
 /** @purity pure */
 function openChooserWord(part: string, language: DisplayLanguage): string {
@@ -520,7 +536,7 @@ export function openModalFromSession(
       surface: DIFFERENCE_REVIEW,
       heading,
       commands,
-      candidates: readings.mergeCandidates ?? [],
+      candidates: differenceReviewLinesOf(readings, language),
       unreadColumns: readings.unreadColumns ?? [],
       ...unreadWords(readings, language),
       separateNote: separateNoteOf(readings, language),

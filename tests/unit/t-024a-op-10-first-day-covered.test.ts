@@ -178,9 +178,9 @@ interface DrawnPlace {
   readonly topTaskGroup: string | null
 }
 
-// Why: startedFromTemplate tells the boot the document is BT-4, the only road to this branch;
+// Why: isStartedFromTemplate tells the boot the document is BT-4, the only road to this branch;
 // false stands for BT-1 / BT-2, an opened file.
-function frameOfBoot(document: Document, fromTemplate: boolean): DrawnPlace {
+function frameOfBoot(document: Document, isFromTemplate: boolean): DrawnPlace {
   const pen = host()
   const loop = frameLoop(
     pen.surface as any,
@@ -190,7 +190,7 @@ function frameOfBoot(document: Document, fromTemplate: boolean): DrawnPlace {
     undefined,
     undefined,
     undefined,
-    fromTemplate,
+    isFromTemplate,
   )
   pen.runAnimationFrames()
   const values = loop.current()

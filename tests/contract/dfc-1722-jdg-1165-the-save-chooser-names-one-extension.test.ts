@@ -39,7 +39,7 @@ async function saveOptionsFor(extension: string): Promise<Record<string, unknown
     bytes: UTF8.encode('x'),
     suggestedFileName: `plan${extension}`,
     extension,
-    shouldBecomeOpenedFile: false,
+    isBecomingOpenedFile: false,
     askToWriteOver: () => Promise.resolve(true),
   }
   await store.writeChosenFile(write)

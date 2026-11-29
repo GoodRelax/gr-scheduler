@@ -159,7 +159,7 @@ describe('HF-18: the folded count and the left band of a task group a person fol
     const bench = benchOf({ g2: 'hidden' })
     const title = titleOf(bench, 'g1')
     expect(title.foldedTaskGroupCount).toBe(3)
-    expect(title.holdsAPersonsHideBelow).toBe(true)
+    expect(title.hasPersonsHideBelow).toBe(true)
   })
 
   it('HF-18: a pinned g3 drawn under that hide is not counted (2)', () => {
@@ -171,7 +171,7 @@ describe('HF-18: the folded count and the left band of a task group a person fol
     const bench = benchOf({})
     const title = titleOf(bench, 'g1')
     expect(title.foldedTaskGroupCount ?? 0).toBe(0)
-    expect(title.holdsAPersonsHideBelow ?? false).toBe(false)
+    expect(title.hasPersonsHideBelow ?? false).toBe(false)
   })
 })
 
