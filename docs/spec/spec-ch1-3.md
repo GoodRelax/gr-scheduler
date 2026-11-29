@@ -96,6 +96,7 @@
 | ISS-4 | PUR-2 | 日程を描いた人でない読み手が、依存と WBS を自分で辿らずに、遅れの発生源と信用できない数字へ届くには、何を示せばよいか |
 | ISS-5 | PUR-3 | 日程の道具が、人と同じ編集・確認・出力を、文書を PC の外へ出さずに AI のアプリへ任せるには、何を開けばよいか |
 | ISS-6 | PUR-1 | 製品ごとの変換機能を作らずに、他の製品で描いた日程を取り込み（インポート）、他の製品へ書き出す（エクスポート）には、どんな機能が要るか |
+| ISS-7 | PUR-1 | 実用的な日程管理の道具として、欠かせない機能は何か |
 
 ### 1.5 Challenges (課題)
 
@@ -120,6 +121,7 @@
 | CH-8 | ISS-5 | 人の画面と同じ操作を、PC の中だけで待ち受ける取次を通して、AI のアプリへ開く | —— |
 | CH-9 | ISS-6 | 他の製品の日程を、AI に `GRS JSON` へ変換させるプロンプトを渡す | —— |
 | CH-10 | ISS-6 | 他の製品へは、共通の形式（MSPDI）で日程を書き出す | —— |
+| CH-11 | ISS-7 | 予定と実績・依存・暦・保存と読み込みの、日程管理の基本の機能を備える | —— |
 
 価値のことばの語義は `_assets/tbl-glossary.md` の表 T-106 が持つ。
 
@@ -233,6 +235,15 @@
 **PARENT**: `CH-9`
 
 **STATEMENT**: 作成者が、`GRS` がコピーしたプロンプトと日程の画像を AI のアプリに渡し、返った `GRS JSON` を `GRS` で開ける状態になること。
+
+#### 日程管理の基本の機能がそろっている
+
+**Type**: GOAL
+**UID**: GL-012
+
+**PARENT**: `CH-11`
+
+**STATEMENT**: 作成者が、予定と実績・依存・暦を持つ日程を作り、保存して開き直せる状態になること。
 
 ### 1.7 Approach (解決方針)
 
@@ -855,7 +866,7 @@ flowchart LR
 **Relations**:
 
 - **Type**: `Parent`
-  **ID**: `GL-004`
+  **ID**: `GL-012`
   **Role**: `Satisfies`
 
 #### 実績を記録する（RecordActuals）
@@ -883,7 +894,7 @@ flowchart LR
 **Relations**:
 
 - **Type**: `Parent`
-  **ID**: `GL-004`
+  **ID**: `GL-012`
   **Role**: `Satisfies`
 
 #### 遅れを見つける（FindDelays）
@@ -1098,7 +1109,7 @@ flowchart LR
 **Relations**:
 
 - **Type**: `Parent`
-  **ID**: `GL-005`
+  **ID**: `GL-012`
   **Role**: `Satisfies`
 
 #### AI エージェントに編集させる（OperateThroughAgentApi）
@@ -1285,7 +1296,7 @@ flowchart LR
 **Relations**:
 
 - **Type**: `Parent`
-  **ID**: `GL-005`
+  **ID**: `GL-012`
   **Role**: `Satisfies`
 
 #### 暦を決める（DefineCalendar）
@@ -1315,7 +1326,7 @@ flowchart LR
 **Relations**:
 
 - **Type**: `Parent`
-  **ID**: `GL-004`
+  **ID**: `GL-012`
   **Role**: `Satisfies`
 
 #### 日程全体を移す（ShiftWholeSchedule）

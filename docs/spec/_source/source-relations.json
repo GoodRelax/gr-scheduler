@@ -1,7 +1,7 @@
 {
  "$comment": [
   "GENERATED -- do not edit by hand. Your change is overwritten by the next rebuild.",
-  "Written by docs/spec/_source/source_relations.py from the references the JSON manuscripts of `docs/spec/_source/` hold (read by .claude/skills/spec-graph-check/source_refs.py).",
+  "Written by docs/spec/_source/source_relations.py from the references the JSON manuscripts of `docs/spec/_source/` and the hand-written Markdown of `docs/spec/` hold (read by .claude/skills/spec-graph-check/source_refs.py).",
   "Rebuild: npm run gen:relations"
  ],
  "manuscripts": [
@@ -1512,7 +1512,7 @@
    "BT": 3,
    "CD": 6,
    "CF": 6,
-   "CH": 10,
+   "CH": 11,
    "CHN": 14,
    "CL": 2,
    "CN": 9,
@@ -1569,7 +1569,7 @@
    "IO": 10,
    "IP": 5,
    "IR": 4,
-   "ISS": 6,
+   "ISS": 7,
    "IX": 16,
    "L": 2,
    "LM": 25,

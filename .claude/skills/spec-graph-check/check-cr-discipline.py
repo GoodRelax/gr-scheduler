@@ -51,8 +51,9 @@ CR_FROM = 175
 # (Delay Diagnosis). The range stayed at CH-6 / GL-008 until CR-616 and
 # CR-617 named CH-7 / GL-009 and went red (DFC-1482).
 # ⚠️ The 2026-11-29 apply of BGQA10 widened both again: 表 T-054 gained CH-8 to
-# CH-10 and 1.6 gained GL-010 and GL-011 (AI linkage, JDG-4144).
-CHALLENGE = re.compile(r'`?(CH-(?:10|[1-9])|GL-0(?:0[1-9]|1[01]))`?')
+# CH-11 and 1.6 gained GL-010 to GL-012 (AI linkage and the basic
+# features, JDG-4144 and JDG-4170).
+CHALLENGE = re.compile(r'`?(CH-(?:1[01]|[1-9])|GL-0(?:0[1-9]|1[0-2]))`?')
 # Rule ②: which clauses of the review standard were held against it?
 # ⛔ DO NOT DROP R1 FROM THIS RANGE. It is a
 # real group -- docs/development-rules/07-review-standards.md opens with
