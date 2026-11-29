@@ -121,7 +121,7 @@ def ts_element(spec):
 def entity_block(entity, row_id):
     """One entity, documented by pointing at its rows rather than copying them.
 
-    Chapter 1.9 tells the specification not to write out the text it points at.
+    Chapter 1.12 tells the specification not to write out the text it points at.
     The same reason applies here, and adds two of its own: a row ID cannot fall
     out of step with the row it names, and the tree stays ASCII.
     """

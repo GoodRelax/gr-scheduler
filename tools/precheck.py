@@ -358,21 +358,24 @@ def trap_generated_edit(relative, lines, dirty=()):
 
 
 # ---------------------------------------------------------------- trap 4
-# ⛔ The one nothing else catches. Table T-054 pairs each challenge with the
-# goal it serves; a change request that names both may still pair them wrong.
+# ⛔ The one nothing else catches. Each goal of section 1.6 names the challenge
+# of table T-054 it serves in its PARENT field (ANMS v0.36: the child holds the
+# parent's ID; JDG-3885 removed the goals column from table T-054). A change
+# request that names both may still pair them wrong.
 #
 # ⚠️ ONLY THE ONE PHRASE THAT CLAIMS A PAIRING. A change request may also
 # ENUMERATE every CH- and GL- of table T-054 while arguing that none of them
 # applies, and it may QUOTE a pairing it is correcting -- neither is a claim.
 # Matching mere nearness reported ten such lines and every one was noise, so
 # the guard is the sentence the answer is actually written in.
-CHALLENGE_ROW = re.compile(r'^\|\s*(CH-\d+)\s*\|(.*)\|([^|]*)\|\s*$')
-GOAL_ID = re.compile(r'GL-\d+')
+GOAL_UID = re.compile(r'^\*\*UID\*\*: (GL-\d+)\s*$')
+GOAL_PARENT = re.compile(r'^\*\*PARENT\*\*: (.*)$')
+CHALLENGE_ID = re.compile(r'CH-\d+')
 CLAIMED_PAIR = re.compile(r'`(CH-\d+)`[^`]{0,12}?受ける目標は[^`]{0,8}?`(GL-\d+)`')
 
 
 def challenge_goals():
-    """Which goals each challenge of table T-054 receives.
+    """Which goals each challenge of table T-054 receives, read from the goals.
 
     ⚠️ A challenge may receive MORE THAN ONE -- CH-2 receives two -- so the
     answer is a set and a change request naming either one of them is right.
@@ -381,13 +384,17 @@ def challenge_goals():
     if lines is None:
         return {}
     goals = {}
+    goal = None
     for line in lines:
-        m = CHALLENGE_ROW.match(line)
-        if m is None:
+        m = GOAL_UID.match(line)
+        if m is not None:
+            goal = m.group(1)
             continue
-        named = set(GOAL_ID.findall(m.group(3)))
-        if named:
-            goals[m.group(1)] = named
+        m = GOAL_PARENT.match(line)
+        if m is not None and goal is not None:
+            for challenge in CHALLENGE_ID.findall(m.group(1)):
+                goals.setdefault(challenge, set()).add(goal)
+            goal = None
     return goals
 
 
