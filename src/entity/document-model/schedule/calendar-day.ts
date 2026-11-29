@@ -175,9 +175,11 @@ function utcMillisecondsOf(year: number, monthIndex: number, day: number): numbe
   return at.getTime()
 }
 
+const MILLISECONDS_PER_UTC_DAY = 86_400_000
+
 /** @purity pure */
 export function serial(day: CalendarDay): number {
-  return utcMillisecondsOf(day.year, day.month - 1, day.day) / 86400000
+  return utcMillisecondsOf(day.year, day.month - 1, day.day) / MILLISECONDS_PER_UTC_DAY
 }
 
 /** @purity pure */
@@ -229,6 +231,11 @@ export function calendarSpanOf(a: CalendarDay, b: CalendarDay): CalendarSpan {
 
 /** @purity pure */
 export function dayFromSerial(value: number): CalendarDay {
-  const at = new Date(value * 86400000)
+  const at = new Date(Date.UTC(1970, 0, 1 + value))
   return { year: at.getUTCFullYear(), month: at.getUTCMonth() + 1, day: at.getUTCDate() }
+}
+
+/** @purity pure */
+export function utcWeekdayIndexOfSerial(value: number): number {
+  return new Date(Date.UTC(1970, 0, 1 + value)).getUTCDay()
 }

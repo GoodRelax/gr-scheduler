@@ -49,12 +49,24 @@ type Group = Record<string, unknown>
 
 const templateSchedule = TEMPLATE['scheduleData'] as Group
 
+// Why: BT-1 is judged on every row of table T-220 (FR-023), so a smaller document keeps what its Tasks point at
+// (IV-2): the calendars, task groups and resources stay whole, and only the assignments of the kept Tasks stay.
+const KEPT_WHOLE: ReadonlySet<string> = new Set(['calendars', 'taskGroups', 'resources'])
+
 function rootOfSize(rows: number): Root {
+  const tasks = (templateSchedule['tasks'] as readonly Group[]).slice(0, rows)
+  const keptUids = new Set(tasks.map((task) => task['uid']))
+  const cut = (key: string, value: readonly unknown[]): readonly unknown[] => {
+    if (KEPT_WHOLE.has(key)) return value
+    if (key === 'tasks') return tasks
+    if (key === 'assignments') return (value as readonly Group[]).filter((one) => keptUids.has(one['taskUid']))
+    return value.slice(0, rows)
+  }
   return {
     ...TEMPLATE,
     scheduleData: Object.fromEntries(
       Object.entries(templateSchedule)
-        .map(([key, value]): [string, unknown] => [key, Array.isArray(value) ? value.slice(0, rows) : value])
+        .map(([key, value]): [string, unknown] => [key, Array.isArray(value) ? cut(key, value) : value])
         .filter(([, value]) => !(Array.isArray(value) && value.length === 0)),
     ),
   }

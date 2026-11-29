@@ -49,6 +49,8 @@ const UNUSABLE_DATE_ROW = 'IV-14'
 
 const FINISH_BEFORE_START_ROW = 'IV-10'
 
+const REVERSED_ACTUAL_ROW = 'IV-21'
+
 // Why: no T-220 row owns these refusals, so each carries its own T-233 row, never RS-15 (CR-719).
 const OVER_MAX_BYTES_ROW = 'RS-78'
 
@@ -283,7 +285,7 @@ export function validateImportedDocument(
     if (reversed !== null && reversed < 0) {
       found.push(
         refusal(
-          'IV-21',
+          REVERSED_ACTUAL_ROW,
           foundAt,
           `Task uid ${task.uid} has an actual of ${reversed} worked minutes, `
           + 'ending before it starts',
@@ -329,14 +331,15 @@ function verdictOf(refusals: readonly ValidationRefusal[]): ImportVerdict {
   return refusals.length === 0 ? { ok: true } : { ok: false, refusals }
 }
 
-const ONE_VISUAL_PER_TASK = 'IV-23'
+// Why: these rows are judged above with their own words (the ring, the reversed plan and actual, the unusable
+// day that FR-341 drops row by row); judged twice, one breach would be told twice.
+const ROWS_JUDGED_ABOVE: ReadonlySet<string> = new Set([PARENT_RING_ROW, FINISH_BEFORE_START_ROW, UNUSABLE_DATE_ROW, REVERSED_ACTUAL_ROW])
 
-const WORKING_TIMES_ROW = 'IV-24'
-
-// Spec: IV-23, IV-24, NT-1
-// Why: the row is judged where table T-220 holds it, so the read refuses exactly what the invariant names.
+// Spec: FR-023, T-220, OP-5, NT-1
+// Why: every other row is judged where table T-220 holds it, so the read refuses exactly what the invariant names.
 /** @purity pure */
 function judgedRowRefusals(document: Document): readonly ValidationRefusal[] {
-  return scheduleViolations(document.scheduleData, document.documentSettings ?? {}, [ONE_VISUAL_PER_TASK, WORKING_TIMES_ROW])
+  return scheduleViolations(document.scheduleData, document.documentSettings ?? {})
+    .filter((one) => !ROWS_JUDGED_ABOVE.has(one.row))
     .map((one) => refusal(one.row, one.at, one.what, 'NT-1'))
 }

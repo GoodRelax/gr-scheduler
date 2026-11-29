@@ -106,7 +106,7 @@ export function escapeTarget(context: EscapeContext): EscapeTarget | null {
   if (context.isConfirmationStanding === true) return 'confirmation'
   if (context.isSurfaceOpen) return 'surface'
   if (context.dragInProgress) return 'gesture'
-  // Why: IN-4 -- while the focus is in the properties panel, the panel rung takes this Esc first.
+  // Why: a focused panel field is nearer to the person than any window, so its rung answers the Esc first (IN-4).
   const window = context.isFocusInPropertiesPanel === true ? null : windowClosedByEscape(context)
   if (window !== null) return window
   if (context.isPropertiesPanelOpen === true) return 'propertiesPanel'
@@ -114,7 +114,7 @@ export function escapeTarget(context: EscapeContext): EscapeTarget | null {
   if (context.isSelectionStanding === true) return 'selection'
   if (context.dualCursorMode) return 'dualCursorMode'
   if (context.isTooltipStanding === true) return 'tooltip'
-  // Why: IN-4 -- full screen is left only when nothing else is left to cancel.
+  // Why: full screen is the outermost state; leaving it while something nearer stands would cancel the wrong thing (IN-4).
   if (context.isFullScreen === true) return 'fullScreen'
   return null
 }

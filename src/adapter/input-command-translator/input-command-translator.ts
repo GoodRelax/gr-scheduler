@@ -14,8 +14,10 @@ import type {
   WindowName,
 } from '../../entity/document-model/screen-state/screen-state'
 import {
+  dayFromSerial as dayFromCalendarSerial,
   dayOf,
   planActualState,
+  serial,
   taskByUid,
   textOfDayStart,
   textOfFinishSide,
@@ -150,6 +152,7 @@ export type ScrollbarAxis = NonNullable<ScreenPart['scrollbarAxis']>
 export interface TaskGroupGrabLanding {
   readonly parentId: string | null
   readonly order: number
+  readonly isIntoFoldedParent: boolean
   readonly depth: number
   readonly gapY: number
   readonly lineIndentPx: number
@@ -474,17 +477,14 @@ export function isSingleCharacterKey(key: string): boolean {
 }
 
 
-const MS_PER_DAY = 86400000
-
 /** @purity pure */
 export function serialOfDay(day: CalendarDay): number {
-  return Math.floor(Date.UTC(day.year, day.month - 1, day.day) / MS_PER_DAY)
+  return serial(day)
 }
 
 /** @purity pure */
-export function dayFromSerial(serial: number): CalendarDay {
-  const at = new Date(serial * MS_PER_DAY)
-  return { year: at.getUTCFullYear(), month: at.getUTCMonth() + 1, day: at.getUTCDate() }
+export function dayFromSerial(value: number): CalendarDay {
+  return dayFromCalendarSerial(value)
 }
 
 /** @purity pure */

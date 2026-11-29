@@ -18,6 +18,7 @@ export interface ShowModeEventCarried {
   readonly pressedTarget: ShowModePressedTarget
   readonly taskGroupId: string
   readonly isReparent: boolean
+  readonly isIntoFoldedParent: boolean
   readonly revealTargetId: string
 }
 
@@ -71,6 +72,7 @@ function eventValuesOf(event: ShowModeEvent): ShowModeEventValues {
     pressedTarget: 'pressedTarget' in event ? event.pressedTarget : null,
     taskGroupId: 'taskGroupId' in event ? event.taskGroupId : null,
     isReparent: 'isReparent' in event ? event.isReparent : null,
+    isIntoFoldedParent: 'isIntoFoldedParent' in event ? event.isIntoFoldedParent : null,
     revealTargetId: 'revealTargetId' in event ? event.revealTargetId : null,
   }
 }
@@ -228,7 +230,7 @@ export type ShowModeEvent =
   | { readonly type: 'collapseBelowPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] }
   | { readonly type: 'retractIntoParentPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] }
   | { readonly type: 'childTaskGroupAddPressed'; readonly pressedTarget: ShowModeEventCarried['pressedTarget'] }
-  | { readonly type: 'taskGroupDropped'; readonly taskGroupId: ShowModeEventCarried['taskGroupId']; readonly isReparent: ShowModeEventCarried['isReparent'] }
+  | { readonly type: 'taskGroupDropped'; readonly taskGroupId: ShowModeEventCarried['taskGroupId']; readonly isReparent: ShowModeEventCarried['isReparent']; readonly isIntoFoldedParent: ShowModeEventCarried['isIntoFoldedParent'] }
   | { readonly type: 'fitPressed' }
   | { readonly type: 'verticalZoomInRequested' }
   | { readonly type: 'taskGroupRevealAsked'; readonly revealTargetId: ShowModeEventCarried['revealTargetId'] }
@@ -242,6 +244,7 @@ export type ShowModeGuardName =
   | 'isOnPathToPressedTaskGroup'
   | 'isDroppedTaskGroup'
   | 'isReparent'
+  | 'isIntoFoldedParent'
   | 'isRevealTarget'
   | 'isAncestorOfRevealTarget'
 
@@ -270,6 +273,7 @@ const SHOW_MODE_GUARDS = {
   isDroppedTaskGroup: ({ taskGroup, event }: ShowModeGuardInput): boolean =>
     taskGroup?.id === event.taskGroupId,
   isReparent: ({ event }: ShowModeGuardInput): boolean => event.isReparent === true,
+  isIntoFoldedParent: ({ event }: ShowModeGuardInput): boolean => event.isIntoFoldedParent === true,
   isRevealTarget: ({ taskGroup, event }: ShowModeGuardInput): boolean =>
     taskGroup?.id === event.revealTargetId,
   isAncestorOfRevealTarget: ({ taskGroup, event, ancestors }: ShowModeGuardInput): boolean =>
@@ -416,7 +420,23 @@ const SHOW_MODE_TRANSITIONS: readonly ShowModeTransition[] = [
   {
     state: 'showModeStateMachine.hidden',
     event: 'taskGroupDropped',
-    guard: 'isDroppedTaskGroup & isReparent',
+    guard: 'isDroppedTaskGroup & isReparent & not isIntoFoldedParent',
+    to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.hidden',
+    event: 'taskGroupDropped',
+    guard: 'isDroppedTaskGroup & isReparent & isIntoFoldedParent',
+    to: 'showModeStateMachine.hiddenUntilZoomIn',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.automatic',
+    event: 'taskGroupDropped',
+    guard: 'isDroppedTaskGroup & isReparent & not isIntoFoldedParent',
     to: 'showModeStateMachine.shown',
     effect: null,
     effectArgument: null,
@@ -424,16 +444,24 @@ const SHOW_MODE_TRANSITIONS: readonly ShowModeTransition[] = [
   {
     state: 'showModeStateMachine.automatic',
     event: 'taskGroupDropped',
-    guard: 'isDroppedTaskGroup & isReparent',
-    to: 'showModeStateMachine.shown',
+    guard: 'isDroppedTaskGroup & isReparent & isIntoFoldedParent',
+    to: 'showModeStateMachine.hiddenUntilZoomIn',
     effect: null,
     effectArgument: null,
   },
   {
     state: 'showModeStateMachine.hiddenUntilZoomIn',
     event: 'taskGroupDropped',
-    guard: 'isDroppedTaskGroup & isReparent',
+    guard: 'isDroppedTaskGroup & isReparent & not isIntoFoldedParent',
     to: 'showModeStateMachine.shown',
+    effect: null,
+    effectArgument: null,
+  },
+  {
+    state: 'showModeStateMachine.shown',
+    event: 'taskGroupDropped',
+    guard: 'isDroppedTaskGroup & isReparent & isIntoFoldedParent',
+    to: 'showModeStateMachine.hiddenUntilZoomIn',
     effect: null,
     effectArgument: null,
   },

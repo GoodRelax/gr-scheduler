@@ -38,11 +38,14 @@ export function readBrowserStored(row: BrowserStoredRow): string | null {
 }
 
 // Spec: WP-7
+// Why: a host that refuses storage (a private window, a full quota) keeps the value for this session only, which
+// is the screen value's own life (WP-9); table T-233 has no reason row to tell it, so the refusal is not told.
 /** @purity non-pure */
 export function writeBrowserStored(row: BrowserStoredRow, value: string): void {
   try {
     globalThis.localStorage?.setItem(BROWSER_STORED_KEY[row], value)
   } catch {
+    return
   }
 }
 
@@ -62,6 +65,7 @@ export function clearBrowserStoredForReset(): void {
     }
     for (const key of keys) storage.removeItem(key)
   } catch {
+    return
   }
 }
 

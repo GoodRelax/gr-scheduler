@@ -168,6 +168,12 @@ const CLOSE_PROTOCOL_ERROR = 1002
 const CLOSE_UNSUPPORTED_DATA = 1003
 const CLOSE_INVALID_PAYLOAD = 1007
 const CLOSE_POLICY_VIOLATION = 1008
+const CLOSE_MESSAGE_TOO_BIG = 1009
+// Why: the largest answer a page sends is exportEmbeddedHtml -- the 2 MB page plus the document -- or a PNG;
+// 64 MiB holds either many times over and still stops a page from filling the relay's memory (RVF-70).
+const LONGEST_PAGE_MESSAGE_BYTES = 64 * 1024 * 1024
+// Why: notices wait only until the next watchChanges; a client that never watches must not grow the list for ever.
+const MOST_HELD_NOTICES = 1000
 
 interface Frame {
   readonly fin: boolean
@@ -175,7 +181,7 @@ interface Frame {
   readonly payload: Buffer
 }
 
-type FrameRead = { readonly frame: Frame; readonly used: number } | 'incomplete' | 'protocolError'
+type FrameRead = { readonly frame: Frame; readonly used: number } | 'incomplete' | 'protocolError' | 'tooBig'
 
 interface WebSocketLink {
   readonly socket: Socket
@@ -196,6 +202,7 @@ interface RelayState {
   readonly pageCalls: Map<number, (answer: RelayedAnswer | null) => void>
   watchSubscribed: boolean
   notices: unknown[]
+  isDroppingNotices: boolean
   readonly noticeWaiters: Set<() => void>
   readonly sockets: Set<Socket>
   readonly mcpCancels: Map<string, () => void>
@@ -240,6 +247,7 @@ function frameOf(buffer: Buffer): FrameRead {
   if ((first & RSV_BITS) !== 0 || (buffer[1]! & MASK_BIT) === 0) return 'protocolError'
   const measured = payloadLengthOf(buffer)
   if (typeof measured === 'string') return measured
+  if (measured.length > LONGEST_PAGE_MESSAGE_BYTES) return 'tooBig'
   const payloadStart = measured.offset + MASK_KEY_BYTES
   const used = payloadStart + measured.length
   if (buffer.length < used) return 'incomplete'
@@ -324,6 +332,10 @@ function handleDataFrame(link: WebSocketLink, frame: Frame): void {
     return
   }
   const fragments = [...(link.fragments ?? []), frame.payload]
+  if (fragments.reduce((bytes, one) => bytes + one.length, 0) > LONGEST_PAGE_MESSAGE_BYTES) {
+    closeWebSocket(link, CLOSE_MESSAGE_TOO_BIG)
+    return
+  }
   link.fragments = frame.fin ? null : fragments
   if (frame.fin) deliverMessage(link, Buffer.concat(fragments))
 }
@@ -334,8 +346,8 @@ function receiveChunk(link: WebSocketLink, chunk: Buffer): void {
   while (!link.closing) {
     const read = frameOf(link.buffered)
     if (read === 'incomplete') return
-    if (read === 'protocolError') {
-      closeWebSocket(link, CLOSE_PROTOCOL_ERROR)
+    if (read === 'protocolError' || read === 'tooBig') {
+      closeWebSocket(link, read === 'tooBig' ? CLOSE_MESSAGE_TOO_BIG : CLOSE_PROTOCOL_ERROR)
       return
     }
     link.buffered = link.buffered.subarray(read.used)
@@ -355,6 +367,14 @@ function openWebSocket(socket: Socket, onText: (text: string) => void, onClosed:
   socket.on('error', () => socket.destroy())
   socket.on('close', onClosed)
   return link
+}
+
+type RelayLogLevel = 'error' | 'warn' | 'info'
+
+// Why: one stderr channel carries all three levels (design-mcp-relay 3.1), so the level leads the line.
+/** @purity non-pure */
+function logAt(state: RelayState, level: RelayLogLevel, text: string): void {
+  state.options.log(`GRS Relay [${level}]: ${text}`)
 }
 
 /** @purity non-pure */
@@ -380,10 +400,20 @@ function wakeNoticeWaiters(state: RelayState): void {
 }
 
 /** @purity non-pure */
+function dropOldestNotice(state: RelayState): void {
+  if (!state.isDroppingNotices) {
+    logAt(state, 'warn', `${String(MOST_HELD_NOTICES)} change notices wait for watchChanges; the oldest are dropped`)
+  }
+  state.isDroppingNotices = true
+  state.notices = state.notices.slice(1)
+}
+
+/** @purity non-pure */
 function handlePageMessage(state: RelayState, text: string): void {
   const message = parsedJsonOf(text)
   if (!isPlainRecord(message)) return
   if (message['method'] === CHANGE_NOTICED) {
+    if (state.notices.length >= MOST_HELD_NOTICES) dropOldestNotice(state)
     state.notices.push(message['params'])
     wakeNoticeWaiters(state)
     return
@@ -416,14 +446,14 @@ function sameKey(expected: string, presented: string | null): boolean {
 /** @purity non-pure */
 function presentKey(state: RelayState, link: WebSocketLink, text: string): void {
   if (!sameKey(state.key, presentedKeyOf(text))) {
-    state.options.log('GRS Relay: refused a page link without the right key')
+    logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else if (state.page !== null) {
-    state.options.log('GRS Relay: refused a second page; the first one stays connected')
+    logAt(state, 'warn', 'refused a second page; the first one stays connected')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else {
     state.page = link
-    state.options.log('GRS Relay: a page connected')
+    logAt(state, 'info', 'a page connected')
   }
 }
 
@@ -437,7 +467,7 @@ function dropPage(state: RelayState, link: WebSocketLink): void {
   state.pageCalls.clear()
   for (const settle of settles) settle(null)
   wakeNoticeWaiters(state)
-  state.options.log('GRS Relay: the page disconnected')
+  logAt(state, 'info', 'the page disconnected')
 }
 
 /** @purity pure */
@@ -557,7 +587,9 @@ function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<nul
   sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params }))
   return answer.then((received): PageReply => {
     if (received === 'timedOut') return { unanswered: relayTimedOutResult(call.member, deadlineMs) }
-    return received === null ? { unanswered: pageNotConnectedResult(state.pageUrl) } : { answer: received }
+    if (received === null) return { unanswered: pageNotConnectedResult(state.pageUrl) }
+    if ('error' in received) logAt(state, 'error', `${call.member} failed in the page: ${received.error.message}`)
+    return { answer: received }
   })
 }
 
@@ -635,7 +667,7 @@ async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise
   if (typeof parent !== 'string') return parent
   const path = join(parent, basename(named))
   if (!isInside(folder, path)) return leadsOut
-  const held = await lstat(path).catch(() => null)
+  const held = await lstatOrAbsent(path)
   if (held !== null && !held.isFile()) {
     return relayRefusalResult('badFileName', `fileName ${fileName} names a folder or a link, not a file`)
   }
@@ -651,6 +683,17 @@ function fileExistsResult(target: SaveTarget): McpToolResult {
   )
 }
 
+// Why: only a missing file is "absent"; any other failure (no permission, a broken disk) is the caller's error.
+/** @purity non-pure */
+async function lstatOrAbsent(path: string): Promise<Awaited<ReturnType<typeof lstat>> | null> {
+  try {
+    return await lstat(path)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return null
+    throw error
+  }
+}
+
 // Spec: AG-12, AV-21
 // Why: the new bytes go to a temporary file first, so a write that stops half way leaves the old file whole.
 /** @purity non-pure */
@@ -661,6 +704,7 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
     if (target.exists) await rename(target.path, `${target.path}${BAK_SUFFIX}`)
     await rename(temporary, target.path)
   } catch (error) {
+    // Why: the write's own error is the one told; a temporary that was never made has nothing to remove.
     await unlink(temporary).catch(() => undefined)
     return relayRefusalResult('saveFolderUnavailable', `${target.path} could not be written: ${String(error)}`)
   }
@@ -743,6 +787,7 @@ async function watchResultOf(
   if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
   const notices = state.notices
   state.notices = []
+  state.isDroppingNotices = false
   return mcpToolResultOf(WATCH_CHANGES, { result: { notices } })
 }
 
@@ -934,7 +979,7 @@ function handleMcpLine(state: RelayState, line: string): void {
     return
   }
   answerMcpRequest(state, id, method, params).catch((error: unknown) => {
-    state.options.log(`GRS Relay: ${method} failed: ${String(error)}`)
+    logAt(state, 'error', `${method} failed: ${String(error)}`)
     writeMcp(state, { id, error: { code: INTERNAL_ERROR, message: String(error) } })
   })
 }
@@ -1002,6 +1047,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     pageCalls: new Map(),
     watchSubscribed: false,
     notices: [],
+    isDroppingNotices: false,
     noticeWaiters: new Set(),
     sockets: new Set(),
     mcpCancels: new Map(),
@@ -1012,8 +1058,9 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
   })
   server.on('request', (request, response) => answerHttp(state, request, response))
   server.on('upgrade', (request, socket, head) => acceptUpgrade(state, request, socket as Socket, head))
-  server.on('error', (error) => options.log(`GRS Relay: ${String(error)}`))
+  server.on('error', (error) => logAt(state, 'error', String(error)))
   const stopReading = readMcpInput(state)
-  options.log(`GRS Relay: open ${state.pageUrl}`)
+  // Why: an MCP host keeps a server's stderr in its log files, so the key is cut here; pageNotConnected hands the whole address (RVF-64).
+  logAt(state, 'info', `open http://${host}/#... (the whole address comes with the pageNotConnected answer)`)
   return { port, pageUrl: state.pageUrl, close: () => closeRelay(state, server, stopReading) }
 }

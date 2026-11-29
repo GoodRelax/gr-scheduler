@@ -176,8 +176,8 @@ async function readInApp(app, file, text) {
     readBack = await page().evaluate(({ global, fields }) => {
       const doc = window[global].readDocument()
       return {
-        title: doc?.schedule?.project?.title ?? null,
-        tasks: (doc?.schedule?.tasks ?? []).map((task) =>
+        title: doc?.scheduleData?.project?.title ?? null,
+        tasks: (doc?.scheduleData?.tasks ?? []).map((task) =>
           Object.fromEntries([['uid', task.uid], ['name', task.name ?? null], ...fields.map((f) => [f, task[f] ?? null])])),
       }
     }, { global: AGENT_API_GLOBAL, fields: COMPARED_FIELDS })
@@ -231,8 +231,8 @@ async function measure(schema, app, file, outDir) {
     : { count: 1, messages: [`not JSON: ${parseError}`], formatsUnchecked: [] }
 
   const seen = await readInApp(app, file, text)
-  const fileTitle = parsed?.schedule?.project?.title ?? null
-  const fileTasks = Array.isArray(parsed?.schedule?.tasks) ? parsed.schedule.tasks : []
+  const fileTitle = parsed?.scheduleData?.project?.title ?? null
+  const fileTasks = Array.isArray(parsed?.scheduleData?.tasks) ? parsed.scheduleData.tasks : []
   // Refused: the document GRS holds is not this file. The title in the header
   // and the title the Agent API reads back must both be the file's (a null
   // title shows as empty), and so must the tasks by uid and name -- a writer
