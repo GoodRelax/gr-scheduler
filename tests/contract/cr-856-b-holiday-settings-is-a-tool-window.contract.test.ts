@@ -40,7 +40,7 @@ const SETTINGS = JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'),
 
 // Why: the rows quoted byte for byte from docs/spec/spec-ch4-11.md (CR-856 section 4).
 const IMPS_726_ROW =
-  '| IMPS-726 | ウィンドウと入口 | `GRS` は、暦の編集を `Holiday Settings`（`_assets/tbl-glossary.md` の `U-65`）で行わせること。<br>`GRS` は、`Holiday Settings` をツールウィンドウとし、開いたままほかを操作できるようにすること —— 作りは 表 T-344 の `WC-11`。<br>`GRS` は、`Holiday Settings` の入口をコマンドパレットとすること（`_assets/tbl-glossary.md` の 表 T-109 の `IC-132`）。<br>`Holiday Settings` が出ている間、`IC-132` を押したとき、`GRS` は、`Holiday Settings` を前に出すこと（`FR-036` の 表 T-335 の `WB-11`）。<br>`GRS` は、ウィンドウの欄と入口を 表 T-344 に、字の大きさ・スクロール・罫線・閉じる入口を 表 T-257 に従わせること。 | FR-088 |'
+  '| IMPS-726 | ウィンドウと入口 | `GRS` は、暦の編集を `Holiday Settings`（`_assets/tbl-glossary.md` の `U-65`）で行わせること。<br>`GRS` は、`Holiday Settings` をツールウィンドウとし、開いたままほかを操作できるようにすること —— 作りは 表 T-344 の `WC-11`。<br>`GRS` は、`Holiday Settings` の入口をコマンドパレットとすること（`_assets/tbl-glossary.md` の 表 T-109 の `IC-132`）。<br>`Holiday Settings` が出ている間、`IC-132` を押したとき、`GRS` は、`Holiday Settings` を前に出すこと（`FR-036` の 表 T-335 の `WB-11`）。<br>`Holiday Settings` を最小化している間、`IC-132` を押したとき、`GRS` は、`Holiday Settings` を通常に戻すこと（`FR-099` の 表 T-370 の `RO-1` と同じ）。<br>文書を置き換えたとき（開く・新しく始める）、`GRS` は、`Holiday Settings` を閉じずに、置き換えた文書の暦を見せること —— 下書きは捨てる（`IMPS-727`）。<br>`GRS` は、ウィンドウの欄と入口を 表 T-344 に、字の大きさ・スクロール・罫線・閉じる入口を 表 T-257 に従わせること。 | FR-088 |'
 const IMPS_727_ROW =
   '| IMPS-727 | 下書き | `GRS` は、ウィンドウに下書きを持たせること。<br>作成者が当てる入口（`IC-138`）を押したときだけ、`GRS` は、表 T-108 の `CM-39` を 1 回発行すること。<br>`GRS` は、下書きを持つ所と、下書きを捨てる時を、表 T-280 の `calendarDraftStateMachine` に従わせること —— 捨てるのは、ウィンドウを閉じたとき（`IC-52`・`Esc`）と、文書を置き換えたとき（開く・新しく始める）だけである。<br>`GRS` は、ほかの面を開いたとき・ウィンドウを最小化したときに、下書きを捨てないこと。<br>下書きを持つ間に文書の暦がほかの道で変わったとき、`GRS` は、下書きを保つこと。<br>欄の確定は下書きを書き換えるだけであり、文書へ書くのは `IC-138` だけである —— 欄の種類・確定・断りは 表 T-344 の各行が持つ。 | FR-088 |'
 const WC_1_TITLE =
@@ -272,6 +272,15 @@ describe('IMPS-727 -- the draft lives in the window until the window closes', ()
     expect(isMondayWorking(built)).toBe(false)
   })
 
+  // Spec: IMPS-726
+  it('minimized (IC-129), IC-132 returns it to normal (RO-1 for IC-62)', async () => {
+    const built = await opened()
+    await pressOnWindow(built, 'IC-129')
+    expect(isContentDrawn(built), 'premise: minimized, no content').toBe(false)
+    await built.press(surfaceOfEntrance('IC-132'), 'IC-132')
+    expect(isContentDrawn(built), 'IC-132 restores it to normal').toBe(true)
+  })
+
   it('closed with IC-52 the window goes and the draft is dropped: reopened and applied, Monday still works', async () => {
     const built = await mondayDrafted()
     await pressOnWindow(built, 'IC-52')
@@ -299,6 +308,19 @@ describe('IMPS-727 -- the draft lives in the window until the window closes', ()
     await built.press(surfaceOfEntrance('IC-132'), 'IC-132')
     await pressOnWindow(built, 'IC-138')
     expect(isMondayWorking(built)).toBe(true)
+  })
+
+  // Spec: IMPS-726, IMPS-727
+  it('a document replaced by an open keeps Holiday Settings open on the replaced calendar, and the draft is dropped', async () => {
+    const built = await mondayDrafted()
+    const other = templateDocument()
+    const project = other.scheduleData.project as unknown as Loose
+    project['name'] = OTHER_NAME
+    await replaceWith(built, built.file('other.json', jsonBytes(other)))
+    expect((built.loop.document().scheduleData.project as unknown as Loose)['name'], 'premise: the document was replaced').toBe(OTHER_NAME)
+    expect(isContentDrawn(built), 'the window stays open after the replace').toBe(true)
+    await pressOnWindow(built, 'IC-138')
+    expect(workingDayTypes(built.loop.document()), 'the replaced calendar, no stale draft').toEqual([2, 3, 4, 5, 6])
   })
 
   it('the calendar changed by another road (the Agent API) keeps the draft, and IC-138 then writes the draft', async () => {

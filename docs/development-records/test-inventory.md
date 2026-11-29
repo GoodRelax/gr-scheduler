@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 499 | 6613 | 10 | 3 | 12 | 7 |
+| `contract` | TS-5 | VT-2 | 499 | 6615 | 10 | 3 | 12 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 106 | 665 | 0 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 203 | 4170 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 14 | 17 | 0 | 0 | 0 | 0 |
-| **all** | | | 828 | 11558 | 11 | 4 | 14 | 9 |
+| **all** | | | 828 | 11560 | 11 | 4 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -580,7 +580,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-851-vertical-zoom-steps-and-beta-files.contract.test.ts` | 12 | FR-018, FR-055 | VT-2 | T-328 | AM-12, HF-8, IC-10, IC-14, IC-15, S-53, S-76, S-629, SK-11, ZE-2, ZE-3 | - | - | - | - |
 | `tests/contract/cr-851-zoom-depth-and-agent-messages.contract.test.ts` | 9 | - | VT-2 | T-328 | AV-3, HF-15, IC-14, IC-15, IO-7, MK-2, RS-91, S-76, S-629, SK-16 | - | - | - | - |
 | `tests/contract/cr-856-a-the-settings-face-shows-the-document-info.contract.test.ts` | 18 | FR-074, FR-153 | - | T-109, T-224, T-227, T-369, T-661 | CM-104, DI-1, FO-1, FO-2, FO-8, FO-18, IC-17, IC-44, PF-1, PF-7, PF-8, PF-9, UN-13 | - | - | - | - |
-| `tests/contract/cr-856-b-holiday-settings-is-a-tool-window.contract.test.ts` | 24 | FR-088 | VT-2 | T-036, T-257, T-280, T-335, T-337, T-344 | CM-39, IC-2, IC-52, IC-71, IC-129, IC-130, IC-132, IC-133, IC-138, IN-4, RG-16, RR-6, S-99g, S-639, SK-2, SK-6, SK-8, SK-10, SK-12, U-54, U-65, UN-13, UZ-6, UZ-13, WB-2, WB-6, WB-7, WB-11, WC-1, WC-2, WC-7, WC-11 | - | - | - | - |
+| `tests/contract/cr-856-b-holiday-settings-is-a-tool-window.contract.test.ts` | 26 | FR-088 | VT-2 | T-036, T-257, T-280, T-335, T-337, T-344 | CM-39, IC-2, IC-52, IC-62, IC-71, IC-129, IC-130, IC-132, IC-133, IC-138, IN-4, RG-16, RO-1, RR-6, S-99g, S-639, SK-2, SK-6, SK-8, SK-10, SK-12, U-54, U-65, UN-13, UZ-6, UZ-13, WB-2, WB-6, WB-7, WB-11, WC-1, WC-2, WC-7, WC-11 | - | - | - | - |
 | `tests/contract/cr-856-c-the-report-shows-the-estimated-finish.contract.test.ts` | 19 | - | - | T-206, T-310, T-313, T-316, T-347 | AM-28, BD-1, DQ-1, DT-1, DT-3, DT-5, DT-6, DT-7, DT-9, DT-10, DW-1, IC-107, RW-9, RW-10, S-636, VC-6 | - | - | - | - |
 | `tests/contract/cr-856-d-the-fix-log-names-who-fixed.contract.test.ts` | 13 | - | - | T-374 | DX-12, FM-2, FM-4, FM-5, FM-6, FM-7, FM-8, FM-9, FM-10, RW-12, RW-20, XO-2 | - | - | - | - |
 | `tests/contract/cr-856-e-the-reasons-critical-path-is-out-of-scope.contract.test.ts` | 9 | FR-054, FR-133 | - | T-002, T-009 | SO-8, SO-10, XO-5 | - | - | - | - |
