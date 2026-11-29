@@ -76,6 +76,8 @@ const documentOf = (tasks: readonly Task[], project: Project = projectOf()): Doc
       mspdiImportCount: 0,
       highestIssuedUid: 0,
       project,
+      // Why: the open path judges every row of table T-220 (FR-023), so the document holds the one calendar IV-7 asks for.
+      calendars: [{ uid: 1 }],
       tasks,
       taskGroups: [{ id: GROUP, siblingIndex: 0 }],
     },

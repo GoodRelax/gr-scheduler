@@ -11,10 +11,12 @@ import {
 } from '../../entity/document-model/document-settings/document-settings'
 import {
   DEFAULT_CALENDAR_VALUES,
+  dayFromSerial as dayOfSerial,
   dayOf,
   isNonRecurringException,
   isWorkingDay,
   MINUTES_PER_CALENDAR_DAY,
+  serial as serialOf,
   weekDayOf,
   workingCalendarOf,
   workingSpansReader,
@@ -114,19 +116,6 @@ function hourStrideOf(pxPerDay: number, settings: DrawnSettings): number {
 /** @purity pure */
 function isHalfHourGridShown(pxPerDay: number, settings: DrawnSettings): boolean {
   return isTimeOfDayVisibleOf(settings) && thresholdPxPerDayOf(pxPerDay, settings) >= SETTINGS_CONSTANTS.halfHourGridPxPerDay
-}
-
-const MS_PER_DAY = 86400000
-
-/** @purity pure */
-function serialOf(day: CalendarDay): number {
-  return Math.floor(Date.UTC(day.year, day.month - 1, day.day) / MS_PER_DAY)
-}
-
-/** @purity pure */
-function dayOfSerial(serial: number): CalendarDay {
-  const at = new Date(serial * MS_PER_DAY)
-  return { year: at.getUTCFullYear(), month: at.getUTCMonth() + 1, day: at.getUTCDate() }
 }
 
 /** @purity pure */
@@ -517,8 +506,8 @@ function dayCalendarsOf(shaded: WorkingCalendar, first: number, last: number): (
   const bare: WorkingCalendar = { ...shaded, exceptions: [] }
   const byDay = new Map<number, Exception[]>()
   for (const exception of shaded.exceptions) {
-    const [from, to] = reachOf(exception, first, last)
-    for (let at = from; at <= to; at++) byDay.set(at, [...(byDay.get(at) ?? []), exception])
+    const [fromDay, toDayInclusive] = reachOf(exception, first, last)
+    for (let at = fromDay; at <= toDayInclusive; at++) byDay.set(at, [...(byDay.get(at) ?? []), exception])
   }
   return (atSerial) => {
     if (atSerial < first || atSerial > last) return shaded

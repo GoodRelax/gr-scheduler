@@ -45,7 +45,7 @@ export interface InteractionRecorder {
 }
 
 /** @purity non-pure */
-export function interactionRecorderOf(hands: InteractionRecordHands): InteractionRecorder {
+export function interactionRecorderOf(hands: InteractionRecordHands, raiseCopyRefused: () => void): InteractionRecorder {
   const recordedLines: string[] = []
   let interactionRecordDropped = 0
   let interactionRecordBeganAt = 0
@@ -79,9 +79,7 @@ export function interactionRecorderOf(hands: InteractionRecordHands): Interactio
   // Spec: IMPS-821
   /** @purity non-pure */
   function beginInteractionRecord(): void {
-    recordedLines.length = 0
-    interactionRecordDropped = 0
-    interactionRecordOffered = 0
+    forgetRecordedLines()
     interactionRecordBeganAt = readMonotonicMs()
     recordLine(hands, recorder, 'record', 'started entrance=IC-76')
   }
@@ -91,12 +89,16 @@ export function interactionRecorderOf(hands: InteractionRecordHands): Interactio
   function handInteractionRecordToClipboard(): void {
     appendRecordedLine('record', 'stopped entrance=IC-76')
     const text = interactionRecordText()
+    const seam = hands.clipboard
+    if (seam === undefined) return raiseCopyRefused()
+    void writeClipboard(seam, { kind: 'record', text }).then((writing) => (writing.ok ? forgetRecordedLines() : raiseCopyRefused()))
+  }
+
+  /** @purity non-pure */
+  function forgetRecordedLines(): void {
     recordedLines.length = 0
     interactionRecordDropped = 0
     interactionRecordOffered = 0
-    const seam = hands.clipboard
-    if (seam === undefined) return
-    void writeClipboard(seam, { kind: 'record', text })
   }
 
   const recorder: InteractionRecorder = {

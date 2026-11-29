@@ -54,7 +54,7 @@ import {
   stepRefusalWhat,
 } from '../../use-case/operate-through-agent-api/operate-through-agent-api'
 import * as DocumentCodec from '../document-codec/document-codec'
-import { jsonFromDocument, mspdiFromDocument } from '../document-codec/document-codec'
+import { jsonFromDocument, mspdiFromDocument, type WrittenVersions } from '../document-codec/document-codec'
 import * as ImageExporter from '../image-exporter/image-exporter'
 import {
   delayFixColumnHeadings,
@@ -427,6 +427,17 @@ export interface AgentApiWiring {
   // Trap: must differ from the person's writer name, or AG-6 takes the person's edits for this API's own.
   readonly writerName: string
   readonly schemaVersion: string
+  // Why: the version of the build that writes a file (AT-171); a page without one writes none.
+  readonly buildVersion?: string | null
+}
+
+// Spec: DR-4, AT-171
+/** @purity pure */
+function writtenVersionsOf(wiring: Pick<AgentApiWiring, 'schemaVersion' | 'buildVersion'>): WrittenVersions {
+  const { schemaVersion, buildVersion } = wiring
+  return typeof buildVersion === 'string'
+    ? { schemaVersionUtc: schemaVersion, buildVersionUtc: buildVersion }
+    : { schemaVersionUtc: schemaVersion }
 }
 
 const NO_DROPPED_KEYS: ReadonlySet<string> = new Set()
@@ -1224,7 +1235,7 @@ async function exportEmbeddedHtmlOf(wiring: AgentApiWiring, snapshot: AgentSnaps
   if (seam === undefined) {
     return { isAccepted: false, refusal: notImplemented('exportEmbeddedHtml', snapshot, 'the wiring carries no AppShellSource') }
   }
-  const made = await DocumentCodec.exportEmbeddedHtml(seam, snapshot.documentAsWritten, { schemaVersionUtc: wiring.schemaVersion })
+  const made = await DocumentCodec.exportEmbeddedHtml(seam, snapshot.documentAsWritten, writtenVersionsOf(wiring))
   if (!made.ok) {
     const message = `could not assemble it (${made.fault.reason}): ${made.fault.what}`
     return { isAccepted: false, refusal: agentRefusal('exportEmbeddedHtml', 'embeddedHtmlFailed', snapshot, message, []) }
@@ -1340,7 +1351,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     /** @purity semi-pure-mutable */
     exportJson: (): ExportOutcome<string> => ({
       isAccepted: true,
-      value: jsonFromDocument(source.readSnapshot().documentAsWritten, { schemaVersionUtc: wiring.schemaVersion }),
+      value: jsonFromDocument(source.readSnapshot().documentAsWritten, writtenVersionsOf(wiring)),
     }),
 
     /** @purity semi-pure-mutable */

@@ -2,7 +2,7 @@
 // version, who bumps it, how it is spelled -- is docs/development-rules/10-versions.md section 2.
 //
 //     node tools/artifact_versions.mjs check         red when an input changed after the version did
-//     node tools/artifact_versions.mjs bump <key>    write the time the inputs last changed (grsRelay | serverSyncDemo)
+//     node tools/artifact_versions.mjs bump <key>    write the time the inputs last changed (grsApp | grsRelay | serverSyncDemo)
 //
 // tools/artifact-versions.json holds, per artifact, `<key>BuiltAt` (the version) and `<key>Inputs`
 // (the paths that make its bytes). CHECK: the newest commit touching an input must be an ancestor
@@ -11,15 +11,20 @@
 // time of the newest input commit, or the present time while an input change is still uncommitted
 // (commit the two together). A change of package-lock.json that moves only its own `version` (the
 // release writes it, tools/release_version.mjs) is not an input change: it reaches no artifact byte.
+// The keys are the ones the file holds an `<key>Inputs` list for. CHECK also holds the built GRS HTML to
+// grsAppBuiltAt: vite.config.ts stamps the value into the page, so a bump without a rebuild is red.
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const FILE = 'tools/artifact-versions.json'
-const KEYS = ['grsRelay', 'serverSyncDemo']
+const KNOWN_KEYS = ['grsApp', 'grsRelay', 'serverSyncDemo']
+const APP_KEY = 'grsApp'
+const APP_PAGE = 'dist/index.html'
+const APP_VERSION_META = /<meta name="grs-build-version" content="([^"]*)">/
 const MS_PER_SECOND = 1000
 const LOCK = 'package-lock.json'
 
@@ -89,6 +94,27 @@ function inputsOf(key, root) {
   return inputs
 }
 
+/** @purity semi-pure-mutable */
+function versionsOf(root) {
+  return JSON.parse(readFileSync(join(root, FILE), 'utf8'))
+}
+
+/** @purity semi-pure-mutable */
+function keysOf(root) {
+  const versions = versionsOf(root)
+  return KNOWN_KEYS.filter((key) => Array.isArray(versions[`${key}Inputs`]))
+}
+
+// Why: the page carries the version it was built with; a bump that was not followed by `npm run build` ships the old one.
+/** @purity semi-pure-mutable */
+function appPageProblemOf(root) {
+  const builtAt = versionsOf(root)[`${APP_KEY}BuiltAt`]
+  if (builtAt === undefined || !existsSync(join(root, APP_PAGE))) return null
+  const stamped = APP_VERSION_META.exec(readFileSync(join(root, APP_PAGE), 'utf8'))?.[1] ?? '(none)'
+  if (stamped === builtAt) return null
+  return `${APP_PAGE} carries build version ${stamped} but ${APP_KEY}BuiltAt is ${builtAt} -- run npm run build`
+}
+
 /** @purity non-pure */
 function problemOf(key, root) {
   const inputs = inputsOf(key, root)
@@ -128,17 +154,18 @@ function bump(key, root) {
 function main() {
   const [mode, key] = process.argv.slice(2)
   const root = process.env.GRS_ARTIFACT_ROOT || ROOT
-  if (mode === 'bump' && KEYS.includes(key)) {
+  const keys = keysOf(root)
+  if (mode === 'bump' && keys.includes(key)) {
     process.stdout.write(`${key}BuiltAt = ${bump(key, root)}\n`)
     return 0
   }
   if (mode !== 'check') {
-    process.stderr.write(`usage: node tools/artifact_versions.mjs check | bump ${KEYS.join('|')}\n`)
+    process.stderr.write(`usage: node tools/artifact_versions.mjs check | bump ${keys.join('|')}\n`)
     return 2
   }
-  const problems = KEYS.map((one) => problemOf(one, root)).filter((one) => one !== null)
+  const problems = [...keys.map((one) => problemOf(one, root)), appPageProblemOf(root)].filter((one) => one !== null)
   for (const one of problems) process.stdout.write(`FAIL     ${one}\n`)
-  if (problems.length === 0) process.stdout.write(`OK       ${KEYS.length} artifact version(s) moved with their inputs (${FILE})\n`)
+  if (problems.length === 0) process.stdout.write(`OK       ${keys.length} artifact version(s) moved with their inputs (${FILE})\n`)
   return problems.length === 0 ? 0 : 1
 }
 

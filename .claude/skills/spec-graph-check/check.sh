@@ -419,9 +419,11 @@
 #          key against its screen word -- and is not on the allow-list
 #          (source-names-allow.txt, reasons required; JDG-2691 seeds it), or
 #          a stale allow-list line. JDG-2692. Baseline 0
-#   85     tools/artifact_versions.mjs check : an input of grs-relay.mcpb or
-#          of the server-sync demo zip changed after the line holding its
-#          version (tools/artifact-versions.json) last moved. CR-820. Baseline 0
+#   85     tools/artifact_versions.mjs check : an input of the GRS HTML,
+#          grs-relay.mcpb or the server-sync demo zip changed after the line
+#          holding its version (tools/artifact-versions.json) last moved, or
+#          dist/index.html carries another build version than grsAppBuiltAt.
+#          CR-820, DFC-3737. Baseline 0
 #   86     tools/check_versions.mjs : package.json, package-lock.json or the
 #          README version lines do not name the newest release note, a release
 #          note is misnamed or lacks its pair, or the version rule is stated

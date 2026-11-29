@@ -225,8 +225,26 @@ function savedDocumentText(document: Document, savedAt: string): string {
 // Trap: read at call time; frame-loop.ts imports this unit, so its constant is not set while this unit loads.
 /** @purity pure */
 function writtenVersions(): WrittenVersions {
-  return { schemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION }
+  const buildVersionUtc = BUILD_VERSION_UTC
+  return buildVersionUtc === null
+    ? { schemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION }
+    : { schemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION, buildVersionUtc }
 }
+
+const BUILD_VERSION_META = 'meta[name="grs-build-version"]'
+const UTC_SECOND = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+
+// Spec: DR-4, AT-171
+// Why: the build writes its version into the page head (vite.config.ts); a page without it -- a test harness --
+// writes no buildVersionUtc, which AT-171 allows, rather than a value that is not the build's.
+/** @purity semi-pure-mutable */
+export function readBuildVersionUtc(): string | null {
+  const content = globalThis.document?.querySelector?.(BUILD_VERSION_META)?.getAttribute('content') ?? null
+  return content !== null && UTC_SECOND.test(content) ? content : null
+}
+
+// Why: the head does not change while the page runs, so the version is read once, when this unit loads.
+const BUILD_VERSION_UTC = readBuildVersionUtc()
 
 interface WriteMoment {
   readonly savedAt: string

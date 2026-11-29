@@ -212,7 +212,7 @@ function entranceIn(built: Stage, icon: string): FakeElement {
   return iconEntry(built.root(), icon)
 }
 
-// Spec: FR-029, EN-1, EN-2, EN-3, EN-4, EN-5, S-146, S-183, S-185
+// Spec: FR-029, EN-1, EN-2, EN-3, EN-4, EN-5, S-146, S-183
 describe('the manuscripts still say what these cases read', () => {
   it('⭐ was really driven by the manuscripts, and not by a hollow read of them', () => {
     // Why: without this, a parse that picked up the wrong column makes every case below agree with anything.

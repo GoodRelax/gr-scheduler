@@ -90,6 +90,8 @@ const MSPDI = [
   `<Name>${BENCH_PROJECT?.name ?? ''}</Name>`,
   `<StartDate>${BENCH_PROJECT?.startDate ?? ''}</StartDate>`,
   '<MinutesPerDay>480</MinutesPerDay>',
+  // Why: the open path judges every row of table T-220 (FR-023), and IV-7 asks for one calendar.
+  '<Calendars><Calendar><UID>1</UID><Name>Standard</Name><IsBaseCalendar>1</IsBaseCalendar><WeekDays><WeekDay><DayType>1</DayType><DayWorking>0</DayWorking></WeekDay><WeekDay><DayType>2</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>3</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>4</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>5</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>6</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>7</DayType><DayWorking>0</DayWorking></WeekDay></WeekDays></Calendar></Calendars>',
   '<Tasks><Task><UID>51</UID><ID>1</ID><Name>From the file</Name><OutlineNumber>1</OutlineNumber><OutlineLevel>1</OutlineLevel>' +
     '<Start>2026-04-06T08:00:00</Start><Finish>2026-04-07T17:00:00</Finish><Duration>PT16H0M0S</Duration><DurationFormat>7</DurationFormat>' +
     '<Milestone>0</Milestone><Summary>0</Summary></Task></Tasks>',
