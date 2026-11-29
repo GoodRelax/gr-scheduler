@@ -56,7 +56,7 @@
 | PR-12 | `grs.style.fill.color` | 色 | `Task` | `both` | 塗りの色（`FR-007`）。<br>欄の並べ方は 表 T-017b の `CV-9` | 無い（`GRS JSON` のみ） |
 | PR-18 | `name` | 文字 | `TaskGroup` | — | タスクグループ名。<br>⚠️ **実体は `fig-erd-detail.md` の `AT-53` である** —— 表 T-023 の `MK-13` が名指すのはそちらであり、本行はその値をパネルに出す項目のほうである | 無い（`GRS JSON` のみ） |
 | PR-20 | `minHeightPx` | 数値 | `TaskGroup` | — | タスクグループの最小の高さ（表示の倍率 100 のときの画面の px。<br>縦のズームでは伸び縮みしない）。<br>`null` ＝ 下限なし（欄ではチェックを外した状態 —— `FR-042` の 表 T-338 の `MH-2`）。<br>欄の出し方は同表が持つ | 無い（`GRS JSON` のみ） |
-| PR-33 | `allowedEditorGroupName` | 文字 | `TaskGroup` | — | タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。<br>空の欄は `null` ＝ 誰でも編集できる。<br>⭐ **人だけが入れ・消せる項目である** —— `editPermission` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。<br>規則は `FR-111` の 表 T-275 の `GP-1` が持つ | 無い（`GRS JSON` のみ） |
+| PR-33 | `allowedEditorGroupName` | 文字 | `TaskGroup` | — | タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。<br>空の欄は `null` ＝ 誰でも編集できる。<br>⭐ **人だけが入れ・消せる項目である** —— `allowedEditorGroupName` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。<br>規則は `FR-111` の 表 T-275 の `GP-1` が持つ | 無い（`GRS JSON` のみ） |
 | PR-19 | `style.color` | 色 | `TaskGroup` | — | タスクグループの帯の色。<br>`null` ＝ テーマから解く | 無い（`GRS JSON` のみ） |
 | PR-21 | `text` | 複数行 | `CommentBox` | — | 付箋の本文。<br>⚠️ **「コメント」と略さない**（`U-14`）。<br>⭐ **本行が 表 T-023 の `MK-13` の言う「本文の編集」の入口である** —— **図の上で打ち換える器は作らない** | 無い（`GRS JSON` のみ） |
 | PR-50 | `style.font.sizePx` | 数値 | `CommentBox` | — | 本文の字の大きさ（フォントサイズ、px）。<br>⭐ 列が `null` の箱は、既定の値（`_assets/tbl-settings.md` の表 T-217 の `S-624`）を欄に出す —— 作成者は、何も置いていない箱が何 px で描かれているかを欄で読める。<br>欄を空にして確定すると `null` に戻る。<br>範囲は同じ行。<br>本文の欄のすぐ下に置く（`FR-006`） | 無い（`GRS JSON` のみ） |

@@ -674,7 +674,7 @@ test('IN-4: with a face up and a holding armed, one Esc closes the face and leav
 
 // Spec: IN-4, NT-8, HF-10, IC-74, RS-31, FR-029, T-328, T-329
 // Why: HF-10 is dim only while no task group is undrawn (the zoom counts too), so one press
-// first draws every task group (T-328 everyTaskGroupOpenPressed); T-233 hides RS-31, so an unreadable drop raises the notice.
+// first draws every task group (T-328 expandBelowPressed); T-233 hides RS-31, so an unreadable drop raises the notice.
 test('IN-4: with a notice up and a holding armed, one Esc clears the notice only', async () => {
   test.setTimeout(180_000)
   expect(

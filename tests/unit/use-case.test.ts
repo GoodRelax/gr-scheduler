@@ -31,9 +31,9 @@ import { drawnSettingsOf, rulerFontSizePxOf, rulerHeightPxOf } from '../../src/e
 import { unwatchChanges } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { taskGroupDocument, shell, TEMPLATE } from './cr-541-stage'
 
-// Spec: S-3, T-202
+// Spec: S-3, T-201
 const RULER_FONT_FACTOR = ((): number => {
-  const cell = specTable('T-202').rows.find((one) => one.id === 'S-3')?.by['既定'] ?? ''
+  const cell = specTable('T-201').rows.find((one) => one.id === 'S-3')?.by['既定値'] ?? ''
   const found = /`fontSizeStepSizes\[fontSizeStep\]`\s*×\s*(\d+(?:\.\d+)?)/.exec(cell)
   if (found === null) throw new Error(`S-3 states no factor on the text size: ${cell}`)
   return Number(found[1])

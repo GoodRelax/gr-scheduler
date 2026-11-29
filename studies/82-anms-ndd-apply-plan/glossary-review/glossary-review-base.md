@@ -556,7 +556,7 @@
 | 424 | `mcpRelayServer` | McpRelayServer | McpRelayServer |  | framework の層 | Carries an MCP client's calls to the page it served on 127.0.0.1 and holds the key, the connected page, the pending calls and the queued notices. (src/framework/mcp-relay-server) |
 | 425 | `singleHtmlShell` | SingleHtmlShell | SingleHtmlShell |  | framework の層 | Boots the page, wires every part together, holds the slot of the embedded document and installs the point where the Agent API is exposed. (src/framework/single-html-shell) |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（43 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（38 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
@@ -580,10 +580,6 @@
 | K-85 | `fontSizePreset` | `fontSizeStep` | Font Size | 文字サイズ | JDG-3483 JDG-3490 JDG-3623 JDG-3781 JDG-3807 |
 | K-67 | `dayWidthPx` | `zoomX` | Horizontal Zoom | 横のズーム倍率 | JDG-3519 JDG-3621 JDG-3781 JDG-3807 |
 | K-68 | `ratio` | `zoomY` | Vertical Zoom | 縦のズーム倍率 | JDG-3519 JDG-3781 JDG-3807 |
-| K-69 | `leftEdgeDay` | `scrollDate` | Left Edge Date | 表示の左端が指す日付 | JDG-3519 JDG-3781 JDG-3807 |
-| K-121 | `leftEdgeDayOffsetPercent` | `scrollDateFraction` | Left Edge Time | 表示の左端が指す日のどこにあるか | JDG-3519 JDG-3781 JDG-3807 |
-| K-70 | `topEdgeTaskGroupId` | `scrollTaskGroupId` | Top Task Group | 表示の上端が指すタスクグループ | JDG-3519 JDG-3781 JDG-3807 |
-| K-120 | `topEdgeTaskGroupOffsetPercent` | `scrollTaskGroupFraction` | Top Task Group Position | 表示の上端が指すタスクグループのどこにあるか | JDG-3519 JDG-3781 JDG-3807 |
 | K-142 | `fitDayRangeType` | `isFitSpanFixed` | Fix the fit span | 全体表示時の期間を固定する | JDG-3519 JDG-3781 JDG-3807 |
 | K-141 | `fitDayRange` | `fitSpanStart` / `fitSpanFinish` | Fit Span | 全体表示時の期間 | JDG-3519 JDG-3781 JDG-3807 |
 | K-145 | `additionalTimeZones` | `displayTimeZones` | Display Time Zone | 表示するタイムゾーン | JDG-3519 JDG-3781 JDG-3807 |
@@ -593,7 +589,6 @@
 | K-75 | `isAssigneeLabelVisible` | `isAssigneeVisible` | Assignee Label | 担当ラベル | JDG-3781 JDG-3807 |
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | Task Group Grid Lines | グループ罫線（TaskGroup 境界の横線） | JDG-3519 JDG-3781 JDG-3807 JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | Stack Direction | 積む向き | JDG-3781 JDG-3807 |
-| K-140 | `parentTaskProgressToleranceWorkingDays` | `parentTaskProgressToleranceDays` | Parent Task Progress Tolerance | 遅延診断時に親タスクの進捗の疑義を許す日数 | JDG-3496 JDG-3512 JDG-3519 JDG-3605 JDG-3781 JDG-3807 |
 | K-86 | `mspdiImportCount` | `importSequence` | mspdiImportCount | mspdiImportCount | JDG-3556 JDG-3605 JDG-3618 JDG-3627 JDG-3807 |
 | U-45 | `grsType` | `GoodRelax Scheduler` | GRS | GRS | JDG-3524 |
 | U-49 | `resourceListWindow` | `Resource List` | Resource List Window | 担当リストウィンドウ | JDG-3356 |
@@ -634,7 +629,7 @@
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | `isTaskGroupGridLinesVisible` | JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | `taskPlacementDirection` | JDG-3731 |
 
-## 仕様の表が辞書に無い名で書く名（56 件）
+## 仕様の表が辞書に無い名で書く名（51 件）
 
 `glossary-tables.json` の名の欄が、置き換えの印（`{written:キー}` ほか）でなく、名をじかに書いている。辞書はこの名を、語の名としても `renames[].from` としても持たない。辞書が改名か語を持てば、CR-855 が欄を置き換えの印に直す。
 
@@ -678,8 +673,6 @@
 | U-66 | `Delay Diagnosis Report` | `delayDiagnosisReportWindow`: `delayDiagnosisReportWindow` |
 | K-67 | `zoomX` | `dayWidthPx`: `dayWidthPx` |
 | K-68 | `zoomY` | `ratio`: `ratio` |
-| K-69 | `scrollDate` | `leftEdgeDay`: `leftEdgeDay` |
-| K-70 | `scrollTaskGroupId` | `topEdgeTaskGroupId`: `topEdgeTaskGroupId` |
 | K-122 | `isPlanVisible` | `isPlanBarVisible`: `Plan` |
 | K-123 | `isActualVisible` | `isActualBarVisible`: `Actual` |
 | K-75 | `isAssigneeVisible` | `isAssigneeLabelVisible`: `isAssigneeLabelVisible` |
@@ -692,10 +685,7 @@
 | K-141 | `fitSpanStart` | `fitDayRange`: `fitDayRange` |
 | K-141 | `fitSpanFinish` | `fitDayRange`: `fitDayRange` |
 | K-142 | `isFitSpanFixed` | `fitDayRangeType`: `type` |
-| K-120 | `scrollTaskGroupFraction` | `topEdgeTaskGroupOffsetPercent`: `topEdgeTaskGroupOffsetPercent` |
-| K-121 | `scrollDateFraction` | `leftEdgeDayOffsetPercent`: `leftEdgeDayOffsetPercent` |
-| K-138 | `levelZeroTreeState` | — |
-| K-140 | `parentTaskProgressToleranceDays` | `parentTaskProgressToleranceWorkingDays`: `parentTaskProgressToleranceWorkingDays` |
+| K-140 | `parentTaskProgressToleranceWorkingDays` | `parentTaskProgressToleranceWorkingDays`: `parentTaskProgressToleranceWorkingDays` |
 
 ## 略語の展開形（27 語）
 

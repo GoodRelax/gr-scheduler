@@ -445,7 +445,7 @@ const CV_9_ORDER =
 const CV_9_ORDER_SECOND_ROW = '`GRS` は、色の欄の 2 段目に、1 段目に並べなかった名を 表 T-294 の行の順に並べ、名の後ろに透明の入口、カスタムカラーの入口の順に置くこと。'
 const CV_9_NO_WORD = '`GRS` は、色の欄の入口の語を見本の外に書かないこと。'
 const CV_9_TRANSPARENT_WORD =
-  '`GRS` は、透明の入口のツールチップを、塗りの欄（`fillColor` と `TaskGroup.color`）では塗りの無いことを言う語、線の欄（`strokeColor`）では線の無いことを言う語とすること。'
+  '`GRS` は、透明の入口のツールチップを、塗りの欄（`fill.color` と `TaskGroup.style.color`）では塗りの無いことを言う語、線の欄（`stroke.color`）では線の無いことを言う語とすること。'
 const CV_9_CHOSEN =
   '`GRS` は、欄の値を示す見本 —— 値が `null` ならテーマに戻す入口、透明なら透明の入口、パレット色なら名の見本、カスタムカラーならカスタムカラーの入口 —— を、太い縁で囲むこと。'
 const CV_9_THEME =

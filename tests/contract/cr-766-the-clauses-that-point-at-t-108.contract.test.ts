@@ -17,7 +17,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 // Spec: FR-019, CM-46, IMPS-853
 const CM_46_FIVE_NULLS =
-  'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、6 列を `null` とすること。'
+  'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、3 つの色をテーマの色とし、線の太さを 表 T-217 の `S-374`、塗りの不透明度を `S-375`、字の大きさ（`AT-168`）を `S-624` の既定とすること。'
 // Spec: FR-057, CM-39
 const CM_39_WRITER_ALIGNS =
   '`CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書く側は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。'

@@ -20,11 +20,11 @@ const FR_099_NOT_SAVED = '`GRS` は、担当リストのウィンドウの状態
 const FR_099_SAVED = '担当リストの表の値は 表 T-203 の `S-637` である。'
 
 const OP_18_REPLACE = '**置き換えを選んで** `GRS JSON` を読んだときは、文書が持つ 3 つの表の見え方（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`、規則は `FR-151` の 表 T-353）に替えること（MUST）。'
-const OP_18_MINIMIZED = '日程抽出している表（`S-560`・`S-564`・`S-568` が真）のウィンドウを、最小化（`FR-036` の 表 T-335 の `WB-2`）で出し、その表の `IC-143` と起動アイコンを赤で描くこと（MUST）（表 T-353 の `TV-12`）'
+const OP_18_MINIMIZED = '日程抽出している表（`S-635`・`S-636`・`S-637` の `isScheduleFilteredByChecks` が真）のウィンドウを、最小化（`FR-036` の 表 T-335 の `WB-2`）で出し、その表の `IC-143` と起動アイコンを赤で描くこと（MUST）（表 T-353 の `TV-12`）'
 const OP_18_SEARCH = '検索ウィンドウはタスクの表を出す。'
 const OP_18_DIAGNOSE = '⭐ 遅延診断レポートの表で日程抽出している文書では、遅延診断を始め（`FR-130`）、レポートの窓を最小化で出す'
 const OP_18_NO_DATE = '基準日（`FR-046`）が無く診断できないときは、レポートの表の日程抽出を解除して開く —— 未保存の編集にしない。'
-const OP_18_DROP = '⭐ 文書に無い `uid`（`S-561`・`S-565`・`S-569`）は読むときに、表に無い列の行 ID（表 T-372 の `column`）は開くときに、黙って捨てる —— 拒まない'
+const OP_18_DROP = '⭐ 文書に無い `uid`（表 T-372 の `checkedTaskUids`・`checkedResourceUids`）は読むときに、表に無い列の行 ID（表 T-372 の `column`）は開くときに、黙って捨てる —— 拒まない'
 const OP_18_NOT_EDIT = '⚠️ 開いたことは未保存の編集ではない —— 文書が持つ値を読んだだけである'
 
 const TV_6_COUNTS = '日程抽出したとき、`GRS` は、日程抽出したことを `UN-20` の 1 段とすること。'
@@ -37,8 +37,8 @@ const SV_14_STAYS = '検索ウィンドウを閉じたとき、`GRS` は、表�
 const WB_6_MINIMIZED = '⚠️ 文書を開いたときに日程抽出のために出すウィンドウ（表 T-024a の `OP-18`）は、`WB-2` から始める'
 const UN_20_SJ = '`GRS` は、飛ぶ（`SJ-0`）ために行を「表示」にしたこと・日程抽出を解除したことを、`SJ-2` の展開と同じ 1 段に入れること。'
 const UN_20_OUT = '⚠️ 語・ウィンドウの位置と大きさ・最小化と最大化・列の幅・開いているフィルターは対象外 —— 文書に保存しない（`FR-151`）'
-const CD_1_TAIL = '表の見え方で消す `Task` を「表示」とする値（`_assets/tbl-settings.md` の `S-561`・`S-565`）も一緒に消すこと。'
-const CD_5_TAIL = '表の見え方で消す担当を「表示」とする値（`_assets/tbl-settings.md` の `S-569`）も一緒に消すこと。'
+const CD_1_TAIL = '表の見え方で消す `Task` を「表示」とする値（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636` の `checkedTaskUids`）も一緒に消すこと。'
+const CD_5_TAIL = '表の見え方で消す担当を「表示」とする値（`_assets/tbl-settings.md` の 表 T-203 の `S-637` の `checkedResourceUids`）も一緒に消すこと。'
 const S_445_EXCEPTION = '⭐ 例外: 開いた文書が遅延診断レポートの表で日程抽出している（表 T-203 の `S-636` の `isScheduleFilteredByChecks` が真）ときは、開いたときに診断を始める（表 T-024a の `OP-18` —— 利用者が定めた）。'
 
 describe('CR-723 -- FR-151, FR-134, FR-099 narrow what is not saved and say what is', () => {
@@ -96,7 +96,7 @@ describe('CR-723 -- the lifetime of the schedule filter follows the document (T-
   it('TV-6: turning it on is one undo step of UN-20 and opens no task group', () => {
     const say = cellOf('T-353', 'TV-6', '定め')
     expect(say).toContain(TV_6_COUNTS)
-    expect(say).toContain('`GRS` は、タスクグループを展開しないこと（`treeState` を変えない）。')
+    expect(say).toContain('`GRS` は、タスクグループを展開しないこと（`showMode` を変えない）。')
     expect(say).toContain('`GRS` は、1 回の入れ（見出しのチェックボックスの 1 回を含む）の展開を、表示の列の値の変更（`UN-20`）と合わせて 1 段とすること。')
   })
 
@@ -179,20 +179,20 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
   }
   const pairOf = (row: readonly string[]): string => row.slice(0, 2).map((cell) => cell.replace(/`/g, '')).join('.')
 
-  const EXPECTED: readonly { id: string; key: string; initial: string }[] = [
-    { id: 'S-560', key: 'tableViews.searchWindow.isScheduleFilteredByChecks', initial: 'false' },
-    { id: 'S-561', key: 'tableViews.searchWindow.checkedTaskUids', initial: '[]' },
-    { id: 'S-562', key: 'tableViews.searchWindow.columnFilters', initial: '[]' },
-    { id: 'S-563', key: 'tableViews.searchWindow.columnSort', initial: 'null' },
-    { id: 'S-564', key: 'tableViews.delayDiagnosisReportWindow.isScheduleFilteredByChecks', initial: 'false' },
-    { id: 'S-565', key: 'tableViews.delayDiagnosisReportWindow.checkedTaskUids', initial: '[]' },
-    { id: 'S-566', key: 'tableViews.delayDiagnosisReportWindow.columnFilters', initial: '[]' },
-    { id: 'S-567', key: 'tableViews.delayDiagnosisReportWindow.columnSort', initial: 'null' },
-    { id: 'S-568', key: 'tableViews.resourceListWindow.isScheduleFilteredByChecks', initial: 'false' },
-    { id: 'S-569', key: 'tableViews.resourceListWindow.checkedResourceUids', initial: '[]' },
-    { id: 'S-570', key: 'tableViews.resourceListWindow.isUnassignedChecked', initial: 'false' },
-    { id: 'S-571', key: 'tableViews.resourceListWindow.columnFilters', initial: '[]' },
-    { id: 'S-572', key: 'tableViews.resourceListWindow.columnSort', initial: 'null' },
+  const EXPECTED: readonly { key: string; initial: string }[] = [
+    { key: 'tableViews.searchWindow.isScheduleFilteredByChecks', initial: 'false' },
+    { key: 'tableViews.searchWindow.checkedTaskUids', initial: '[]' },
+    { key: 'tableViews.searchWindow.columnFilters', initial: '[]' },
+    { key: 'tableViews.searchWindow.columnSort', initial: 'null' },
+    { key: 'tableViews.delayDiagnosisReportWindow.isScheduleFilteredByChecks', initial: 'false' },
+    { key: 'tableViews.delayDiagnosisReportWindow.checkedTaskUids', initial: '[]' },
+    { key: 'tableViews.delayDiagnosisReportWindow.columnFilters', initial: '[]' },
+    { key: 'tableViews.delayDiagnosisReportWindow.columnSort', initial: 'null' },
+    { key: 'tableViews.resourceListWindow.isScheduleFilteredByChecks', initial: 'false' },
+    { key: 'tableViews.resourceListWindow.checkedResourceUids', initial: '[]' },
+    { key: 'tableViews.resourceListWindow.isUnassignedChecked', initial: 'false' },
+    { key: 'tableViews.resourceListWindow.columnFilters', initial: '[]' },
+    { key: 'tableViews.resourceListWindow.columnSort', initial: 'null' },
   ]
 
   // Why: the window row's default cell is the dash (no value).
@@ -201,11 +201,11 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
     for (const one of EXPECTED) {
       const [, window, field] = one.key.split('.')
       const owner = WINDOW_ROWS[window!]
-      expect(owner, `${one.id}: ${window} has a window row`).toBeDefined()
-      expect(keyOfRow(owner!.id), one.id).toBe(`tableWindows.${window}`)
-      expect(typeOfRow(owner!.id), one.id).toBe(owner!.shape)
-      expect(defaultOfRow(owner!.id), one.id).toBe('—')
-      expect(pairs, one.id).toContain(`${owner!.shape}.${field}`)
+      expect(owner, `${one.key}: ${window} has a window row`).toBeDefined()
+      expect(keyOfRow(owner!.id), one.key).toBe(`tableWindows.${window}`)
+      expect(typeOfRow(owner!.id), one.key).toBe(owner!.shape)
+      expect(defaultOfRow(owner!.id), one.key).toBe('—')
+      expect(pairs, one.key).toContain(`${owner!.shape}.${field}`)
     }
   })
 
@@ -214,7 +214,7 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
     expect(fromStage.sort()).toEqual(EXPECTED.map((one) => one.key).sort())
   })
 
-  it('TaskTableWindow.isScheduleFilteredByChecks (was S-560) holds the reason, the minimized opening and the pointer to table T-206', () => {
+  it('TaskTableWindow.isScheduleFilteredByChecks holds the reason, the minimized opening and the pointer to table T-206', () => {
     const row = t372Rows().find((one) => pairOf(one) === 'TaskTableWindow.isScheduleFilteredByChecks')
     const say = unbroken(row?.[3] ?? '')
     expect(say).toContain('変えれば取り消せることは `FR-151` が持つ（表 T-027 の `UN-20`）')

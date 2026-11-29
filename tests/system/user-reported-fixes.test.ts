@@ -793,7 +793,7 @@ test('DFC-277: the picture fills the Panel Divider line with the color the scree
     ).not.toBeNull()
     expect(
       reading.hue,
-      'the open document carries a hue of 0, and at that hue the build that dropped AT-19 on the ' +
+      'the open document carries a hue of 0, and at that hue the build that dropped themeHue (S-73) on the ' +
         'way to the exporter paints exactly what the fixed one paints -- this case would pass on ' +
         'either, so it refuses to stand as an anchor for DFC-277',
     ).not.toBe(0)

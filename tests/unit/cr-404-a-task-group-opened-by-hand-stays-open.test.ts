@@ -29,19 +29,18 @@ const TASK_GROUP_TREE_SECTION = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
 ).split('## タスクグループの木（`taskGroupTree`）')[1] ?? ''
 
-const FR_018_BY_T_329 = '⭐ `GRS` は、タスクグループの木の状態（`_assets/fig-erd-detail.md` の `AT-153`、`TaskGroup.treeState`）によって、本要求の対象から外すタスクグループを 表 T-329 に従って決めること。'
+const FR_018_BY_T_329 = '⭐ `GRS` は、タスクグループの表示の方法（`_assets/fig-erd-detail.md` の `AT-153`、`TaskGroup.showMode`）によって、本要求の対象から外すタスクグループを 表 T-329 に従って決めること。'
 // Spec: IMPS-778
-const FR_018_ONLY_T_328 = '⭐ `GRS` は、`treeState` の値を書き換える入口と先の値を、段 0 の折りたたみ（`_assets/tbl-settings.md` の 表 T-203 の `S-418`）を含めて、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること。`GRS` は、表 T-328 に無い操作で `treeState` の値を書き換えないこと。'
+const FR_018_ONLY_T_328 = '⭐ `GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 const T_329_HOW_TO_READ = '⭐ `GRS` は、表 T-329 の種類が「すべて要る」の行がすべて成り立ち、「どれか 1 つ」の行が 1 つでも成り立つときだけ、タスクグループを描くこと。'
 const FR_016_TALLEST_AMONG_DRAWN = '`GRS` は、いちばん高いタスクグループを、調べる倍率で `FR-018` が描くタスクグループから選ぶこと。'
-const HF_13_BY_T_328 = '`Expand One Level Button` を押したとき、`GRS` は、押したタスクグループと格納した直下の子が取る値を 表 T-328 の `oneLevelOpenPressed` の行に従わせること。'
-const HF_13_OPENABLE_CHILDREN = '`GRS` は、展開できる直下の子を、`FR-018` の 表 T-329 で描かれていない子と、`temporarilyExpanded` のタスクグループがあるから描かれているだけの子とすること。'
+const HF_13_BY_T_328 = '`Expand One Level Button` を押したとき、`GRS` は、押したタスクグループの直下の子と、押したタスクグループへの道が取る値を 表 T-328 の `expandOneLevelPressed` の行に従わせること。'
+const HF_13_OPENABLE_CHILDREN = '`GRS` は、展開できる直下の子を、`FR-018` の 表 T-329 で描かれていない子とすること。'
 const HF_13_WEIGHT_AGREES = '`GRS` は、`Expand One Level Button` を描いた濃さと、押して起きることを食い違わせないこと。'
-const HF_3_BY_T_328 = '`Retract Into Parent Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `hidePressed` の行に従わせること。'
-const HF_11_BY_T_328 = '`Collapse Below Button` を押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `allBelowFoldPressed` の行に従わせること。'
-const HF_8_BY_T_328 = '人が全体表示（`FR-055`）を求めたとき、`GRS` は、タスクグループと段 0 の値を `_assets/tbl-state-machines.md` の 表 T-328 の `fitPressed` の行と根の升に従って戻すこと。'
+const HF_3_BY_T_328 = '`Retract Into Parent Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `retractIntoParentPressed` の行に従わせること。'
+const HF_11_BY_T_328 = '`Collapse Below Button` を押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `collapseBelowPressed` の行に従わせること。'
+const HF_8_BY_T_328 = '人が全体表示（`FR-055`）を求めたとき、`GRS` は、タスクグループの値を `_assets/tbl-state-machines.md` の 表 T-328 の `fitPressed` の行に従って戻すこと。'
 const UN_14_ONE_PRESS_ONE_STEP = '1 回の押下がタスクグループの木の状態を書き換えたとき、`GRS` は、書き換えたタスクグループがいくつでも、1 つの段に入れること。'
-const UN_14_LEVEL_ZERO_SAME_STEP = '`GRS` は、段 0 の折りたたみ（`_assets/tbl-settings.md` の 表 T-203 の `S-418`）を、見せ方の群の鍵であっても、1 回の押下が書くタスクグループの木の状態と同じ段に入れること。'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -131,7 +130,7 @@ describe('CR-404 / CR-570 -- the manuscript these cases are driven by', () => {
     HF_11_BY_T_328,
     HF_8_BY_T_328,
     UN_14_ONE_PRESS_ONE_STEP,
-    UN_14_LEVEL_ZERO_SAME_STEP,
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so UN-14 lost its sentence on the level-zero fold.
   ])('%s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })

@@ -24,7 +24,7 @@ const sectionOf = (uid: string): string => {
 }
 
 const OP_10_IS_THE_FIT =
-  '| OP-10 | **表示位置が `null`、または指すタスクグループが存在しないとき**<br>⭐ 表示位置は `scrollDate`（`S-77`）と `scrollTaskGroupId`（`S-78`）の組であり、どちらか一方でも `null` なら、表示位置が `null` であるとすること（MUST） —— 片方だけでは場所を指せない（日だけでは上端のタスクグループが、タスクグループだけでは左端の日が決まらない） | `FR-055` の全体表示が選ぶ倍率と表示位置にすること（MUST）。'
+  '| OP-10 | **表示位置の `type`（`_assets/tbl-settings.md` の 表 T-203 の `S-631`）が `\'automatic\'`、または指すタスクグループが存在しないとき**<br>⭐ 表示位置は `leftEdgeDay`（`S-77`）と `topEdgeTaskGroupId`（`S-78`）の組であり、`type` が `\'fixed\'` のときは両方を持ち、`\'automatic\'` のときはどちらも持たない —— 片方だけでは場所を指せない（日だけでは上端のタスクグループが、タスクグループだけでは左端の日が決まらない） | `FR-055` の全体表示が選ぶ倍率と表示位置にすること（MUST）。'
 const OP_10_NOT_EVERY_FRAME =
   '⛔ **本行を毎フレームやり直してはならない（MUST NOT）** —— **本行は結果を定めるものであって、頻度を定めるものではない。'
 const OP_10_A_PERSON_CHOOSES =

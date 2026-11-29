@@ -320,8 +320,7 @@ interface Spent {
   readonly fixture: Fixture
   readonly onTaskGroup: string | null
   readonly because: string
-  // Why: primed by a press, not a fixture, since the level-zero fold (S-418) is a
-  // document setting reached here through the entrance that writes it.
+  // Why: primed by a press, not a fixture: the head's fold (T-328) is a document value its entrance writes.
   readonly primedBy?: readonly { readonly entry: string; readonly onTaskGroup: string | null }[]
 }
 

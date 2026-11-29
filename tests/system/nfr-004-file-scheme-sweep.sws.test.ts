@@ -1893,7 +1893,7 @@ const PROBES: readonly Probe[] = [
         const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editDocumentSettings', set: { isTimeOfDayVisible: true } }] })
         return answer.isAccepted
       })
-      if (!accepted) throw new Error('MK-17: the Agent API refused to show the time of day (CM-97)')
+      if (!accepted) throw new Error('MK-17: the Agent API refused to show the time of day (CM-111)')
       await settled(p)
       await selectBar(p, await geometryOf(p))
     },

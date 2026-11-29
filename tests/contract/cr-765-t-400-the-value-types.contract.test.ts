@@ -321,7 +321,6 @@ describe('every row of T-400 is used by a member, and every type a member names 
   it('every type a row of T-400 writes is another row, or points at its publishing row, or at a table that exists', () => {
     const published = specTable('T-064').rows
     const bare = new Set(values.map((one) => one.bareName))
-    let resolvedByTable = 0
     for (const value of values) {
       const parameters = /<(.*)>$/.exec(value.typeName)?.[1]?.split(',') ?? []
       for (const line of typedLinesOf(value.fieldsCell)) {
@@ -336,11 +335,10 @@ describe('every row of T-400 is used by a member, and every type a member names 
           const table = line.pointsAt.find((id) => /^T-\d+[a-z]?$/.test(id))
           expect(table, `${value.id} writes ${type} and points at nothing`).toBeDefined()
           expect(specTable(table ?? '').rows.length, `${value.id} points at ${table}`).toBeGreaterThan(0)
-          resolvedByTable += 1
         }
       }
     }
-    expect(resolvedByTable).toBeGreaterThan(0)
+    // Why: retired by CR-851 (fix-7): TableWindowName, the one type resolved by a table, now resolves by PI-9.
   })
 })
 

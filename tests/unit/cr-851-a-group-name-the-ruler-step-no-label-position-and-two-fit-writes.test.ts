@@ -77,9 +77,9 @@ const S_8 = numberIn(rowOf('T-201', 'S-8').by['既定値'] ?? '')
 // Why: the effective ruler font is S-3 times the drawing ratio, 0.625 at displayScaleRatio 1 (S-236, IMPS-706).
 const S_236 = numberIn(rowOf('T-206', 'S-236').by['既定'] ?? '')
 const thresholdOf = (id: string): number => numberIn(rowOf('T-205', id).by['既定'] ?? '')
-// Why: S-3 is derived, not stored (its row carries the retired sign); its value cell spells the three steps "S = 18 / M = 21 / L = 24".
+// Why: S-3 is derived, not stored (its row sits in the not-stored table T-201); its value cell spells the three steps "S = 18 / M = 21 / L = 24".
 const rulerFontOf = (step: 'S' | 'M' | 'L'): number => {
-  const cell = Object.values(rowOf('T-202', 'S-3').by).map(unbroken).find((one) => one.includes('M = '))
+  const cell = Object.values(rowOf('T-201', 'S-3').by).map(unbroken).find((one) => one.includes('M = '))
   const found = new RegExp(`${step} = (\\d+)`).exec(cell ?? '')
   if (found === null) throw new Error(`premise: S-3 spells the ${step} ruler font`)
   return Number(found[1])

@@ -78,7 +78,7 @@ const setSpan = async (page: Page, start: string | null, finish: string | null):
     'return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: "editDocumentSettings", set: { fitDayRange: { type: "fixed", firstDay: arg[0], lastDay: arg[1] } } }] })',
     [start, finish],
   )
-  expect(outcome.isAccepted, 'precondition: CM-88 and CM-90 were accepted').toBe(true)
+  expect(outcome.isAccepted, 'precondition: CM-111 was accepted').toBe(true)
   await settle(page)
 }
 

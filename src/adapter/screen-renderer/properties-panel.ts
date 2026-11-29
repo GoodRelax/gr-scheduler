@@ -7,6 +7,7 @@ import {
   DISPLAY_SCALE_STEPS,
   SETTINGS_CONSTANTS,
   type DocumentSettings,
+  type TableWindows,
 } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
@@ -85,6 +86,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { ASSIGNEE_LIST_SEPARATOR, DISPLAY_TIME_ZONE_SLOT_SEPARATOR, FIT_SPAN_COPY_TEXT, displayLanguageOf, settingDefaultOf } from './screen-renderer'
+import { storedColumnOf } from './search-table-filters'
 import { dateText } from './table-window'
 import dependencyKinds from './dependency-kinds.json'
 import { iconHint, iconLabel } from './tooltips'
@@ -1382,7 +1384,7 @@ function themeHueField(hue: ThemeHueName, dark: boolean, monochrome: boolean, la
   }
 }
 
-const PARENT_TASK_PROGRESS_TOLERANCE_KEY = { holder: 'documentSettings', column: 'parentTaskProgressToleranceDays' } as const
+const PARENT_TASK_PROGRESS_TOLERANCE_KEY = { holder: 'documentSettings', column: 'parentTaskProgressToleranceWorkingDays' } as const
 
 const PARENT_TASK_PROGRESS_TOLERANCE_PATH = 'delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays'
 
@@ -1932,19 +1934,33 @@ type ReadOnlyShape =
   | 'monochrome'
   | 'filter'
   | 'percent'
+  | 'dayWidth'
   | 'leftEdge'
   | 'topEdge'
   | 'count'
   | 'columns'
-  | 'pixels'
   | 'stack'
   | 'sort'
 
+// Why: every dotted path into the generated DocumentSettings, so a read-only row reads only a key the beta schema holds.
+// Trap: it distributes over a union (scrollPosition's two shapes) and stops at an array, which T-380 shows as a count.
+type SettingPathOf<T> = T extends readonly unknown[]
+  ? never
+  : T extends object
+    ? {
+        [K in keyof T & string]-?: K | (NonNullable<T[K]> extends readonly unknown[] ? never : NonNullable<T[K]> extends object ? `${K}.${SettingPathOf<NonNullable<T[K]>>}` : never)
+      }[keyof T & string]
+    : never
+
+type SettingPath = SettingPathOf<DocumentSettings>
+
+// Why: `readAt` is T-380's key (the stored beta path); `key` is the dictionary key that names the row and gives its id.
 interface ReadOnlyRow {
   readonly key: string
+  readonly readAt: SettingPath
   readonly shape: ReadOnlyShape
   readonly namePart?: string
-  readonly readAt?: string
+  readonly columns?: readonly string[]
 }
 
 interface ReadOnlyGroupRows {
@@ -1954,102 +1970,123 @@ interface ReadOnlyGroupRows {
 }
 
 /** @purity pure */
-function shaped(shape: ReadOnlyShape): (key: string) => ReadOnlyRow {
-  return (key) => ({ key, shape, ...(BETA_SETTING_PATHS[key] === undefined ? {} : { readAt: BETA_SETTING_PATHS[key] }) })
+function shaped(shape: ReadOnlyShape): (key: string, readAt: SettingPath) => ReadOnlyRow {
+  return (key, readAt) => ({ key, readAt, shape })
 }
 
 const visibleRow = shaped('visible')
 
-// Spec: IMPS-117
-// Spec: T-380
-const BETA_SETTING_PATHS: Readonly<Record<string, string>> = {
-  isPlanVisible: 'scheduleCanvasElements.isPlanBarVisible',
-  isActualVisible: 'scheduleCanvasElements.isActualBarVisible',
-  isProgressMarkerVisible: 'scheduleCanvasElements.isProgressStatusMarkVisible',
-  isDependencyVisible: 'scheduleCanvasElements.isDependencyLineVisible',
-  isProgressLineVisible: 'scheduleCanvasElements.isProgressLineVisible',
-  isBaselineVisible: 'scheduleCanvasElements.isBaselineOutlineVisible',
-  isAssigneeVisible: 'scheduleCanvasElements.isAssigneeLabelVisible',
-  isPercentCompleteVisible: 'scheduleCanvasElements.isPercentCompleteLabelVisible',
-  isPlanDatesVisible: 'scheduleCanvasElements.isPlanDatesVisible',
-  isDateGridLinesVisible: 'scheduleCanvasElements.isDateGridLinesVisible',
-  isGroupGridLinesVisible: 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
-  // Temporary: CR-851 behaviour: JDG-3781, dayWidthPx is shown through zoomX's percent format. Until: the zoom
-  // worker settles the row.
-  zoomX: 'dayWidthPx',
-  zoomY: 'verticalZoom.ratio',
-  stackDirection: 'taskPlacementDirection',
-}
+const CANVAS = 'scheduleCanvasElements'
 
-// Spec: T-372
-const BETA_TABLE_KEYS: Readonly<Record<string, string>> = {
-  isScheduleFilterApplied: 'isScheduleFilteredByChecks',
-  shownTaskUids: 'checkedTaskUids',
-  shownResourceUids: 'checkedResourceUids',
-  isUnassignedShown: 'isUnassignedChecked',
-  sort: 'columnSort',
+type TableWindowName = keyof TableWindows
+
+// Why: the keys every table window holds, read off the generated TableWindows type (T-380 RN-6..RN-8).
+// Trap: keyof a union is only the shared keys; a window's own key (checkedTaskUids) comes in with its whole path.
+type SharedTableWindowKey = keyof NonNullable<TableWindows[TableWindowName]> & string
+
+type TableViewRow = Required<Pick<ReadOnlyRow, 'namePart'>> & ReadOnlyRow
+
+// Why: a stored columnSort names its column by the stored name, which two tables may share (resourceNames),
+// so the sort row looks the name up among its own table's columns only (T-380 RN-6: that table's heading word).
+const TABLE_WINDOW_COLUMNS: Readonly<Record<TableWindowName, readonly string[]>> = {
+  searchWindow: displayWords.searchColumns.map((entry) => entry.specTableRowId),
+  resourceListWindow: displayWords.resourceListColumns.map((entry) => entry.specTableRowId),
+  delayDiagnosisReportWindow: displayWords.delayReportColumns.map((entry) => entry.specTableRowId),
 }
 
 /** @purity pure */
-function tableViewRows(
-  table: string,
-  tableWindow: string,
-  checked: { readonly key: string; readonly namePart: string },
-  extra: readonly ReadOnlyRow[],
-): readonly ReadOnlyRow[] {
-  const row = (key: string, rest: Omit<ReadOnlyRow, 'key' | 'readAt'>): ReadOnlyRow => ({
-    ...rest,
-    key: `tableViews.${table}.${key}`,
-    readAt: `tableWindows.${tableWindow}.${BETA_TABLE_KEYS[key] ?? key}`,
+function sharedRow(key: string, readAt: SharedTableWindowKey, shape: ReadOnlyShape, namePart: string) {
+  return (tableWindow: TableWindowName): TableViewRow => ({
+    key,
+    readAt: `tableWindows.${tableWindow}.${readAt}`,
+    shape,
+    namePart,
+    columns: TABLE_WINDOW_COLUMNS[tableWindow],
   })
-  return [
-    row('isScheduleFilterApplied', { shape: 'filter', namePart: 'scheduleFilter' }),
-    row(checked.key, { shape: 'count', namePart: checked.namePart }),
-    ...extra.map(({ key, ...rest }) => row(key, rest)),
-    row('columnFilters', { shape: 'columns', namePart: 'columnFilters' }),
-    row('sort', { shape: 'sort', namePart: 'sortOrder' }),
-  ]
 }
 
-const SHOWN_TASKS = { key: 'shownTaskUids', namePart: 'shownTasks' } as const
+// Spec: T-380, RN-6, RN-7, RN-8
+// Why: `key` keeps the row id the panel has always carried (tableViews.<table>.<key>); the value is read at T-380's path.
+/** @purity pure */
+function tableViewRows(table: string, tableWindow: TableWindowName, own: readonly TableViewRow[]): readonly ReadOnlyRow[] {
+  const [checked, ...extra] = own
+  const rows = [
+    sharedRow('isScheduleFilterApplied', 'isScheduleFilteredByChecks', 'filter', 'scheduleFilter')(tableWindow),
+    ...(checked === undefined ? [] : [checked]),
+    ...extra,
+    sharedRow('columnFilters', 'columnFilters', 'columns', 'columnFilters')(tableWindow),
+    sharedRow('sort', 'columnSort', 'sort', 'sortOrder')(tableWindow),
+  ]
+  return rows.map((row) => ({ ...row, key: `tableViews.${table}.${row.key}` }))
+}
 
+/** @purity pure */
+function shownTasks(tableWindow: 'searchWindow' | 'delayDiagnosisReportWindow'): TableViewRow {
+  return { key: 'shownTaskUids', readAt: `tableWindows.${tableWindow}.checkedTaskUids`, shape: 'count', namePart: 'shownTasks' }
+}
+
+// Spec: T-380, IMPS-117
 const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
   {
     group: 'groupShowHide',
     rows: [
-      ...['isPlanVisible', 'isActualVisible', 'isProgressMarkerVisible', 'isDependencyVisible', 'isProgressLineVisible'].map(visibleRow),
-      { key: 'isBaselineVisible', shape: 'overlaid' },
+      visibleRow('isPlanVisible', `${CANVAS}.isPlanBarVisible`),
+      visibleRow('isActualVisible', `${CANVAS}.isActualBarVisible`),
+      visibleRow('isProgressMarkerVisible', `${CANVAS}.isProgressStatusMarkVisible`),
+      visibleRow('isDependencyVisible', `${CANVAS}.isDependencyLineVisible`),
+      visibleRow('isProgressLineVisible', `${CANVAS}.isProgressLineVisible`),
+      shaped('overlaid')('isBaselineVisible', `${CANVAS}.isBaselineOutlineVisible`),
     ],
   },
-  { group: 'groupLabels', rows: ['isAssigneeVisible', 'isPercentCompleteVisible', 'isPlanDatesVisible'].map(visibleRow) },
+  {
+    group: 'groupLabels',
+    rows: [
+      visibleRow('isAssigneeVisible', `${CANVAS}.isAssigneeLabelVisible`),
+      visibleRow('isPercentCompleteVisible', `${CANVAS}.isPercentCompleteLabelVisible`),
+      visibleRow('isPlanDatesVisible', `${CANVAS}.isPlanDatesVisible`),
+    ],
+  },
   {
     group: 'groupView',
     rows: [
-      ...['zoomX', 'zoomY'].map(shaped('percent')),
+      shaped('dayWidth')('zoomX', 'dayWidthPx'),
+      shaped('percent')('zoomY', 'verticalZoom.ratio'),
       // Why: one row each, the date with its place in the day and the task group with its place in it (JDG-2469).
-      { key: 'scrollDate', shape: 'leftEdge', namePart: 'viewLeftEdge' },
-      { key: 'scrollTaskGroupId', shape: 'topEdge', namePart: 'viewTopEdge' },
-      { key: 'pinnedTaskGroupIds', shape: 'count' },
+      { key: 'leftEdgeDay', readAt: 'scrollPosition.leftEdgeDay', shape: 'leftEdge', namePart: 'viewLeftEdge' },
+      { key: 'topEdgeTaskGroupId', readAt: 'scrollPosition.topEdgeTaskGroupId', shape: 'topEdge', namePart: 'viewTopEdge' },
+      shaped('count')('pinnedTaskGroupIds', 'pinnedTaskGroupIds'),
     ],
   },
   {
     group: 'groupGridLinesAndColor',
-    rows: [...['isDateGridLinesVisible', 'isGroupGridLinesVisible'].map(visibleRow), { key: 'isThemeMonochrome', shape: 'monochrome' }],
+    rows: [
+      visibleRow('isDateGridLinesVisible', `${CANVAS}.isDateGridLinesVisible`),
+      visibleRow('isGroupGridLinesVisible', `${CANVAS}.isTaskGroupGridLinesVisible`),
+      shaped('monochrome')('isThemeMonochrome', 'isThemeMonochrome'),
+    ],
   },
-  // Temporary: CR-851 behaviour: the ruler sizes left the document. Until: the ruler rows are settled.
-  { group: 'groupRulerAndStack', rows: [...['rulerFontSizePx', 'rulerHeightPx'].map(shaped('pixels')), shaped('stack')('stackDirection')] },
-  { group: 'groupTableViews', section: 'Search Window', rows: tableViewRows('searchPanel', 'searchWindow', SHOWN_TASKS, []) },
+  // Why: the ruler's font size and band height are derived from the font size step, not stored (JDG-3294),
+  // so RN-5 keeps only the stack direction; a row read from an absent key would print NaN.
+  { group: 'groupRulerAndStack', rows: [shaped('stack')('stackDirection', 'taskPlacementDirection')] },
+  { group: 'groupTableViews', section: 'Search Window', rows: tableViewRows('searchPanel', 'searchWindow', [shownTasks('searchWindow')]) },
   {
     group: 'groupTableViews',
     section: iconRoster.uiPartNames['U-49'],
-    rows: tableViewRows('resourceList', 'resourceListWindow', { key: 'shownResourceUids', namePart: 'shownResources' }, [
-      { key: 'isUnassignedShown', shape: 'visible', namePart: 'unassignedRow' },
+    rows: tableViewRows('resourceList', 'resourceListWindow', [
+      { key: 'shownResourceUids', readAt: 'tableWindows.resourceListWindow.checkedResourceUids', shape: 'count', namePart: 'shownResources' },
+      { key: 'isUnassignedShown', readAt: 'tableWindows.resourceListWindow.isUnassignedChecked', shape: 'visible', namePart: 'unassignedRow' },
     ]),
   },
-  { group: 'groupTableViews', section: 'Delay Diagnosis Report', rows: tableViewRows('delayDiagnosticsReport', 'delayDiagnosisReportWindow', SHOWN_TASKS, []) },
+  {
+    group: 'groupTableViews',
+    section: 'Delay Diagnosis Report',
+    rows: tableViewRows('delayDiagnosticsReport', 'delayDiagnosisReportWindow', [shownTasks('delayDiagnosisReportWindow')]),
+  },
 ]
 
 const PERCENT_SCALE = 100
+
+const DAY_WIDTH_PATH: SettingPath = 'dayWidthPx'
 
 const PERCENT_SLOT = '{percent}'
 
@@ -2082,14 +2119,15 @@ function lengthOf(value: unknown): number {
 }
 
 /** @purity pure */
-function sortText(value: unknown, language: DisplayLanguage): string {
+function sortText(value: unknown, columns: readonly string[], language: DisplayLanguage): string {
   if (value === null || typeof value !== 'object') return readOnlyWord('defaultOrder', language)
   const sort = value as { readonly column: string; readonly direction: string }
-  const column = TABLE_COLUMN_WORDS.get(sort.column)?.[language] ?? sort.column
+  const row = columns.find((one) => storedColumnOf(one) === sort.column) ?? sort.column
+  const column = TABLE_COLUMN_WORDS.get(row)?.[language] ?? sort.column
   return readOnlyWord(sort.direction === 'descending' ? 'sortDescending' : 'sortAscending', language).replace(COLUMN_SLOT, column)
 }
 
-type ReadOnlyFormat = (value: unknown, schedule: ScheduleData, language: DisplayLanguage, settings: DocumentSettings) => string
+type ReadOnlyFormat = (value: unknown, schedule: ScheduleData, language: DisplayLanguage, settings: DocumentSettings, row: ReadOnlyRow) => string
 
 // Spec: IMPS-118
 /** @purity pure */
@@ -2127,14 +2165,15 @@ const READ_ONLY_FORMATS: Readonly<Record<ReadOnlyShape, ReadOnlyFormat>> = {
   monochrome: either('monochrome', 'color'),
   filter: either('filterOn', 'filterOff'),
   percent: (value, _schedule, language) => percentText(Number(value), language),
+  // Why: T-380 RN-3 shows the day width as its ratio to S-75's default width, so the default width reads as 100%.
+  dayWidth: (value, _schedule, language) => percentText(Number(value) / settingDefaultOf<number>(DAY_WIDTH_PATH), language),
   leftEdge: (_value, _schedule, language, settings) => leftEdgeText(settings, language),
   topEdge: (_value, schedule, language, settings) => topEdgeText(settings, schedule, language),
   count: countOrNone('itemCount'),
-  columns: (value, schedule, language, settings) =>
-    countOrNone(lengthOf(value) === 1 ? 'columnCountOne' : 'columnCount')(value, schedule, language, settings),
-  pixels: (value, _schedule, language) => counted('pixels', Number(value), language),
+  columns: (value, schedule, language, settings, row) =>
+    countOrNone(lengthOf(value) === 1 ? 'columnCountOne' : 'columnCount')(value, schedule, language, settings, row),
   stack: (value, _schedule, language) => readOnlyWord(value === 'topToBottom' ? 'stackDown' : 'stackUp', language),
-  sort: (value, _schedule, language) => sortText(value, language),
+  sort: (value, _schedule, language, _settings, row) => sortText(value, row.columns ?? [], language),
 }
 
 // Spec: IMPS-106, IMPS-111, IMPS-112, IMPS-113, IMPS-114, IMPS-115, IMPS-116, IMPS-98, IMPS-99
@@ -2146,7 +2185,7 @@ function readOnlySettingsFields(settings: DocumentSettings, schedule: ScheduleDa
     return group.rows.map((row) => ({
       row: settingsWordOf(row.key)?.specTableRowId ?? row.key,
       ...(row.namePart === undefined ? settingsNamed(row.key, language) : partNamed(displayWords.readOnlySettings, row.namePart, language)),
-      text: READ_ONLY_FORMATS[row.shape](valueAt(settings, row.readAt ?? row.key), schedule, language, settings),
+      text: READ_ONLY_FORMATS[row.shape](valueAt(settings, row.readAt), schedule, language, settings, row),
       isEditable: false,
       controls: [],
       readOnlyGroup,

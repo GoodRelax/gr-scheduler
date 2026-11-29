@@ -319,7 +319,7 @@ erDiagram
 | ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **書き出さない** | — |
 | ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **書き出さない** | — |
 | ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **書き出さない** | — |
-| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`） | — | **書き出さない** | — |
+| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない | — | **書き出さない** | — |
 | ET-15 | `MspdiElement` | GRS が実体として持たない MSPDI の要素まるごと（通過のリストの要素） | — | **書き出さない** | — |
 | ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **書き出さない** | — |
 | ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **書き出さない** | — |
@@ -521,7 +521,7 @@ erDiagram
 | AT-54 | `TaskGroup` | `representativeTaskUid` | 整数（`Uid`） | 可 | FK | GRS | — | この帯を代表する WBS のタスク。このタスクグループが代表する WBS のタスクの uid |
 | AT-214 | `TaskGroup` | `hyperlinkAddress` | 文字列（1〜512 字） | 可 | — | GRS | — | リンク先の URL |
 | AT-215 | `TaskGroup` | `hyperlink` | 文字列（1〜512 字） | 可 | — | GRS | — | リンクのタイトル。タスクグループのリンクのタイトルで、アドレスではない |
-| AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。**既定は `'automatic'`** |
+| AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりに書き出す —— 鍵の無い帯は書き出しても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く。**既定は `'automatic'`** |
 | AT-144 | `TaskGroup` | `allowedEditorGroupName` | 文字列（1〜512 字） | 可 | — | GRS | — | 編集してよい組の名。このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである |
 | AT-134 | `BaselineTask` | `uid` | 整数（`Uid`） | 否 | PK | GRS | — | 重ねる相手での識別子。**現在の文書のタスクとはこの一致で対応づける**（`FR-015`） |
 | AT-135 | `BaselineTask` | `name` | 文字列（1〜512 字） | 可 | — | GRS | — | タスク名 |
@@ -579,7 +579,7 @@ erDiagram
 | AT-240 | `ShapeStyle` | `fill` | `Paint` | 可 | — | GRS | — | 塗り |
 | AT-241 | `ShapeStyle` | `stroke` | `Stroke` | 可 | — | GRS | — | 線。キーが無いとき、GRS は枠線を描かない |
 | AT-100 | `TaskStyle` | `taskShape` | 列挙（4 値） | 可 | — | GRS | — | バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。"dumbbell"（両端に点のある細い線） |
-| AT-101 | `TaskStyle` | `milestoneShape` | 列挙（15 値） | 可 | — | GRS | — | マイルストーンマークの形（マイルストーンのときだけ） |
+| AT-101 | `TaskStyle` | `milestoneShape` | 列挙（15 値） | 可 | — | GRS | — | マイルストーンマークの形（マイルストーンのときだけ）。**既定は `'diamond'`** |
 | AT-102 | `TaskStyle` | `fill` | `Paint` | 可 | — | GRS | — | 塗り。予定バー（マイルストーンではマイルストーンマーク）の塗り。キーが無いと塗りは無い |
 | AT-103 | `TaskStyle` | `stroke` | `Stroke` | 可 | — | GRS | — | 縁。予定バーと実績バー（マイルストーンではマイルストーンマーク）の枠線 |
 | AT-242 | `TaskGroupStyle` | `color` | `TaskGroupColor` | 否 | — | GRS | — | 帯の色 |

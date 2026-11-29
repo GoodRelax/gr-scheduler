@@ -160,7 +160,7 @@ test(`FR-039: ${FONT_SIZE_STEP_FIELD}`, async ({ page }) => {
   await settle(page)
   await page.keyboard.press('Control+z')
   await settle(page)
-  expect((await readDocument(page)).documentSettings['fontSizePreset'], 'one undo did not give the level back: CM-62 was not issued once').toBe(before)
+  expect((await readDocument(page)).documentSettings['fontSizePreset'], 'one undo did not give the level back: CM-111 was not issued once').toBe(before)
 })
 
 test(`FR-039: ${OTHER_TEXT_WEIGHT}`, async ({ page }) => {

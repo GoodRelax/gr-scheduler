@@ -453,9 +453,9 @@ MSPDI も `Project/StatusDate` だけを持ち、`Project/CurrentDate` は使わ
 | IMPS-572 | 許す日数の欄の置き場 | `GRS` は、許す日数の欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-12` の場所に置くこと。 | FR-131 |
 | IMPS-573 | 許す日数の欄に打つ値 | `GRS` は、許す日数の欄に 0 以上の整数（稼働日）を打たせること。 | FR-131 |
 | IMPS-574 | 許す日数の欄の命令 | 許す日数の欄で値を確定したとき、`GRS` は、確定した値で 表 T-108 の `CM-111`（`set` の `delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`）を 1 回発行すること。 | FR-131 |
-| IMPS-575 | 許す日数の取り消しの段 | `GRS` は、`CM-87` の取り消しの段を 表 T-027 の `UN-13` に従わせること。 | FR-131 |
+| IMPS-575 | 許す日数の取り消しの段 | `GRS` は、`CM-111`（`set` の `/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`）の取り消しの段を 表 T-027 の `UN-13` に従わせること。 | FR-131 |
 | IMPS-576 | 許す日数の欄の名 | `GRS` は、許す日数の欄の名を、`FR-038` の辞書が 表 T-104 の `K-140` に持つ語とすること。 | FR-131 |
-| IMPS-577 | 範囲の外の `CM-87` | もし `CM-87` が 0 未満の値か整数でない値を置く場合、`GRS` は、`CM-87` を拒むこと。 | FR-131 |
+| IMPS-577 | 範囲の外の許す日数 | もし `CM-111` が `parentTaskProgressToleranceWorkingDays`（`_assets/tbl-settings.md` の `S-487`）に 0 未満の値か整数でない値を置く場合、`GRS` は、その `CM-111` を拒むこと。 | FR-131 |
 | IMPS-578 | `VC-4`・`VC-11`・`VC-12` の比べ方 | `GRS` は、表 T-310 の `VC-4`・`VC-11`・`VC-12` を日で比べること（`FR-054`）。 | FR-131 |
 | IMPS-579 | 疑義のマーカー | `GRS` は、疑義（表 T-311）でマーカーを塗らず、`VS-6` の親だけを 表 T-315 の `DG-1` とすること。 | FR-131 |
 | IMPS-580 | `VS-5` の比べ方 | `GRS` は、表 T-311 の `VS-5` を日で比べること（`FR-054`）。 | FR-131 |

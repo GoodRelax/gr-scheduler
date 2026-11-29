@@ -599,9 +599,10 @@ function drawnChoice(
   monochrome: boolean,
   themed: (specTableRowId: string) => string,
 ): string | null {
-  // Trap: table T-294's generated keys are lower case (dimgray); the beta palette names are camel case (dimGray).
+  // Why: the generator keys the palette by the stored beta name (dimGray), so the name is looked up as it is.
+  // Trap: only a custom side is folded to lower case; folding a name too would also draw a spelling the schema refuses.
+  const named = COLOR_NAME_VALUES[stored]
   const spelling = stored.toLowerCase()
-  const named = COLOR_NAME_VALUES[spelling]
   if (named !== undefined) {
     const cell = (dark ? named.dark : named.light)[form]
     if (cell === null) return NOT_DRAWN
@@ -995,6 +996,7 @@ export function marqueeOverlaySvg(
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (tables T-206, T-207, T-236 and T-294)
+//   docs/spec/_source/grs-document.schema.json (Color.name, the stored palette names)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-206
 export const NOT_STORED_SELECTION_SIZES: {
@@ -1231,12 +1233,12 @@ const COLOR_NAME_VALUES: {
     light: { fill: '#000000', outline: '#000000', actual: { sameAs: 'S-157' }, band: false },
     dark: { fill: '#ffffff', outline: '#ffffff', actual: { sameAs: 'S-157' }, band: false },
   },
-  dimgray: {
+  dimGray: {
     specTableRowId: 'S-316',
     light: { fill: '#575757', outline: '#383838', actual: { sameAs: 'S-157' }, band: '#e0e0e0' },
     dark: { fill: '#a3a3a3', outline: '#cccccc', actual: { sameAs: 'S-157' }, band: '#474747' },
   },
-  lightgray: {
+  lightGray: {
     specTableRowId: 'S-317',
     light: { fill: '#cccccc', outline: '#757575', actual: '#575757', band: '#f5f5f5' },
     dark: { fill: '#424242', outline: '#a8a8a8', actual: '#a3a3a3', band: '#333333' },

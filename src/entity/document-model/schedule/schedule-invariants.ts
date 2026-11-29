@@ -550,14 +550,6 @@ const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
-    row: 'IV-8',
-    kind: 'combination',
-    // Why: no longer breached: a task group without a name shows an empty title and never takes a task's name
-    // (JDG-3315), so a name is no longer needed from anywhere. The row stays so its callers keep their place.
-    /** @purity pure */
-    find: () => NONE,
-  },
-  {
     row: 'IV-9',
     kind: 'combination',
     /** @purity pure */
@@ -841,7 +833,7 @@ const INVARIANTS: readonly Invariant[] = [
   },
 ]
 
-// Spec: T-220, IMPS-1300, IV-11, IV-15, IV-20, IV-3, IV-7, IV-8, IMPS-841, IMPS-723
+// Spec: T-220, IMPS-1300, IV-11, IV-15, IV-20, IV-3, IV-7, IMPS-841, IMPS-723
 // Why: `rows` lets a caller that refuses one row judge only it, without walking rows that count working days.
 /** @purity pure */
 export function scheduleViolations(

@@ -237,7 +237,7 @@ test.describe(`FR-095 (MUST): ${FR_095_ASK_ONLY_WITH_EDITS}`, () => {
     await enableAgentApi(page)
     await press(page, 'IC-98')
     await expect(page.locator(CONFIRMATION), 'no question stands').toHaveCount(0)
-    // Why: beta writes no empty array (JDG-3616 N-15), so the empty document holds no tasks key.
+    // Why: beta writes no empty array (JDG-3616), so the empty document holds no tasks key.
     expect((await readDocument(page)).scheduleData.tasks ?? [], 'the empty document of table T-342').toEqual([])
   })
 

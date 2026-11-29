@@ -622,7 +622,7 @@ const THEME_HUE_NAMES: Readonly<Record<ThemeHueName, true>> = {
   indigo: true,
 }
 
-// Spec: IMPS-156
+// Spec: IMPS-156, DR-5
 /** @purity pure */
 function commandFromThemeHue(text: string): readonly DocumentCommand[] {
   if (!Object.prototype.hasOwnProperty.call(THEME_HUE_NAMES, text)) return []
@@ -750,7 +750,7 @@ function commandFromDocumentSettingsColumn(
   if (column === 'displayTimeZones') return commandsFromDisplayTimeZone(text, settings)
   if (column === 'taskGroupPanelWidthPx') return commandsFromTaskGroupTitleWidth(text)
   if (column === 'themeHue') return commandFromThemeHue(text)
-  if (column === 'parentTaskProgressToleranceDays') return commandFromParentTaskProgressTolerance(text)
+  if (column === 'parentTaskProgressToleranceWorkingDays') return commandFromParentTaskProgressTolerance(text)
   return commandFromSteppedSetting(column, text)
 }
 

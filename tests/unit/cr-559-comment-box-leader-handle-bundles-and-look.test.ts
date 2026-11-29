@@ -58,23 +58,23 @@ const LEADER_ONE_CORNER =
   '`GRS` は、留めた点と、本文の箱の 4 隅のうち `05-07-design.md` の 表 T-221 の `LF-17` が選ぶ 1 隅とを、1 本の線で結んで引出しを描くこと。'
 // Spec: IMPS-853
 const NULLS_DRAW_DEFAULTS =
-  '太さと透過率の列が `null` のとき、`GRS` は、`IMPS-845` の 1 文目と同じく、表 T-217 の同じ列の既定で描くこと。色の 3 列が `null` のとき、`GRS` は、線を注記の色（`_assets/tbl-settings.md` の 表 T-236 の `S-312`）、塗りを地の色（表 T-236 の `S-146`）、字を文字の色（表 T-236 の `S-147`）で描くこと。字の大きさの列（`AT-168`）が `null` のとき、`GRS` は、表 T-217 の `S-624` の既定で描くこと。'
-const PLACED_WITH_NULLS = 'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、6 列を `null` とすること。'
+  '線（`AT-148`）の鍵が無いとき、`GRS` は、枠も引出し線も描かないこと。色の `type` が `theme` のとき、`GRS` は、線を注記の色（`_assets/tbl-settings.md` の 表 T-236 の `S-312`）、塗りを地の色（表 T-236 の `S-146`）、字を文字の色（表 T-236 の `S-147`）で描くこと。`GRS` は、字の大きさの既定を文書の文字サイズ（表 T-215）に従わせないこと。'
+const PLACED_WITH_NULLS = 'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、3 つの色をテーマの色とし、線の太さを 表 T-217 の `S-374`、塗りの不透明度を `S-375`、字の大きさ（`AT-168`）を `S-624` の既定とすること。'
 const ONE_COLOR_ONE_WIDTH = '`GRS` は、枠と引出し線を 1 つの色と 1 つの太さで描くこと。'
 // Spec: IMPS-854
 const WIDTH_NOT_SCALED = '`GRS` は、線の太さに倍率を掛けないこと。'
 const FILL_RULE =
-  '`GRS` は、本文の箱の中を、`CommentBox.fillColor`（`AT-150`）の色の塗りの値で、不透明度を 1 − `AT-151` ÷ 100 として塗ること'
+  '`GRS` は、本文の箱の中を、`CommentBox.fillColor`（`AT-150`）の色の塗りの値で、不透明度を `AT-151` ÷ 100 として塗ること'
 const STROKE_RULE = '`GRS` は、本文の箱の枠と引出し線を、`CommentBox.strokeColor`（`AT-148`）の色の縁の値で描くこと'
 const TEXT_RULE = '`GRS` は、本文の字を、`CommentBox.textColor`（`AT-152`）の色の縁の値で描くこと'
 // Spec: IMPS-855
-const FILL_ONLY = '`GRS` は、透過率を塗りにだけ掛け、枠・引出し線・字には掛けないこと。'
+const FILL_ONLY = '`GRS` は、塗りの不透明度（`AT-151`）を塗りにだけ掛け、枠・引出し線・字には掛けないこと。'
 const NO_TRANSPARENT_LINE_OR_TEXT = '`GRS` は、コメントボックスの線の色と字の色に透明を選ばせないこと。'
 // Spec: IMPS-856
 const FILL_MAY_BE_TRANSPARENT = '`GRS` は、塗りに透明を選ばせてもよい。'
 // Spec: IMPS-836
 const OUT_OF_RANGE_NOT_OPENED =
-  'もし 表 T-217 の数値の列（`AT-122` ・ `AT-145` ・ `AT-147` ・ `AT-149` ・ `AT-151`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
+  'もし 表 T-217 の数値の列（`AT-122` ・ `AT-151` ・ `AT-239` ・ `AT-104` ・ `AT-168`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
   '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-109` ・ `CM-110`）を拒むこと。'
 // Spec: LF-17
@@ -478,7 +478,7 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
       ONE_BUNDLE,
       BODY_NO_TASK_GROUP,
       ANCHOR_MOVES_ALONE,
-      '`GRS` は、`IMPS-1540` の動きを、`CM-50` で線先を、`CM-51` で置き直した線先を描く点から押したときの本文の箱の左下隅までのずれを、1 つの束にして書くこと。',
+      '`GRS` は、`IMPS-1540` の動きを、1 つの `CM-109` で、線先を `set` の `/leaderTarget` に、置き直した線先を描く点から押したときの本文の箱の左下隅までのずれを `/bodyOffsetPx` に書くこと。',
       ONE_UNDO,
       HANDLE_WHILE_SELECTED,
       HANDLE_SHAPE,
@@ -497,8 +497,7 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
       STROKE_RULE,
       TEXT_RULE,
       FILL_ONLY,
-      NO_TRANSPARENT_LINE_OR_TEXT,
-      FILL_MAY_BE_TRANSPARENT,
+      // Why: retired by JDG-3276 (CR-851): a color holds no transparent, so IMPS-856 (both sentences) left.
       OUT_OF_RANGE_NOT_OPENED,
       OUT_OF_RANGE_REFUSED,
     ]) {
@@ -512,9 +511,7 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
     for (const clause of [LF_17_SIDE, LF_17_UPDOWN, LF_17_TIE, LF_17_INSIDE, LF_17_HANDLE_INSIDE]) {
       expect(lf17[0], 'LF-17 lost a clause').toContain(clause)
     }
-    for (const clause of [MISSING_COLUMNS_READ_AS_NULL, WHATEVER_THE_VERSION, SILENTLY]) {
-      expect(DESIGN, 'the design lost a clause').toContain(clause)
-    }
+    // Why: retired by JDG-3306 (CR-851): the beta GRS opens no alpha file, so IMPS-1309 (missing look columns read as null) left.
   })
 
   it('T-108 holds CM-109 on CommentBox with the line, fill and text color pointers, and T-206 / T-217 give every value one number', () => {
@@ -1184,8 +1181,8 @@ describe(`T-108 CM-109: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR_TEXT}`,
   })
 
   for (const [row, kind, key] of [
-    ['CM-80', 'setCommentBoxStrokeColor', 'strokeColor'],
-    ['CM-84', 'setCommentBoxTextColor', 'textColor'],
+    ['CM-109 line color', 'setCommentBoxStrokeColor', 'strokeColor'],
+    ['CM-109 text color', 'setCommentBoxTextColor', 'textColor'],
   ] as const) {
     it(`${row} places a palette name, a custom color and null, and refuses what is not a color (CV-1)`, () => {
       const set = COLOR_SETS[key]
@@ -1201,25 +1198,25 @@ describe(`T-108 CM-109: ${OUT_OF_RANGE_REFUSED} ${NO_TRANSPARENT_LINE_OR_TEXT}`,
     })
   }
 
-  it('CM-80 (folded into CM-109): a transparent line clears /style/stroke, and the note holds no stroke', () => {
+  it('the stroke color set (folded into CM-109 by JDG-3267): a transparent line clears /style/stroke, and the note holds no stroke', () => {
     expect(refusalOf(strokeColorSet(NOTE_ID, 'transparent')), 'transparent (CM-109)').toBeNull()
     expect(Object.keys(acceptedNote(strokeColorSet(NOTE_ID, 'transparent'))['style'])).not.toContain('stroke')
   })
 
-  it('CM-84 (folded into CM-109): a transparent text color is refused as not a color (CV-1)', () => {
+  it('the text color set (folded into CM-109 by JDG-3267): a transparent text color is refused as not a color (CV-1)', () => {
     expect(refusalOf(textColorSet(NOTE_ID, 'transparent')), 'transparent (CM-109)').toEqual(
       expect.objectContaining({ command: 'CM-109', rule: 'CV-1' }),
     )
   })
 
-  it('each of the five commands refuses a note that does not exist (AT-110)', () => {
+  it('each of the five CM-109 edits refuses a note that does not exist (AT-110)', () => {
     const missing = '3c000000-0000-4000-8000-0000000000ff'
     const commands: readonly (readonly [string, Command])[] = [
-      ['CM-80', strokeColorSet(missing, 'red')],
-      ['CM-81', widthSet(missing, 2)],
-      ['CM-82', fillSet(missing, 'red')],
-      ['CM-83', transparencySet(missing, 2)],
-      ['CM-84', textColorSet(missing, 'red')],
+      ['line color', strokeColorSet(missing, 'red')],
+      ['line width', widthSet(missing, 2)],
+      ['fill color', fillSet(missing, 'red')],
+      ['fill transparency', transparencySet(missing, 2)],
+      ['text color', textColorSet(missing, 'red')],
     ]
     for (const [row, command] of commands) {
       expect(refusalOf(command), row).toEqual(expect.objectContaining({ command: 'CM-109', rule: 'AT-110' }))

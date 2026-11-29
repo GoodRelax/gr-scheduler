@@ -60,10 +60,10 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: IMPS-778
 const FR_018_BY_T_328 =
-  '`GRS` は、`treeState` の値を書き換える入口と先の値を、段 0 の折りたたみ（`_assets/tbl-settings.md` の 表 T-203 の `S-418`）を含めて、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること。'
-const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `treeState` の値を書き換えないこと。'
+  '`GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。'
+const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 const FR_018_BY_T_329 =
-  '`GRS` は、タスクグループの木の状態（`_assets/fig-erd-detail.md` の `AT-153`、`TaskGroup.treeState`）によって、本要求の対象から外すタスクグループを 表 T-329 に従って決めること。'
+  '`GRS` は、タスクグループの表示の方法（`_assets/fig-erd-detail.md` の `AT-153`、`TaskGroup.showMode`）によって、本要求の対象から外すタスクグループを 表 T-329 に従って決めること。'
 
 // Spec: T-328
 // Why: one tree reaches every guard of the table: an ancestor of the pressed task group, the pressed task group,
@@ -83,7 +83,7 @@ const PRESSED = 'P'
 // relation isRevealedTaskGroupOrAncestor has to tell apart.
 const REVEALED = 'G'
 const SJ_2_OPENS =
-  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）と、飛ぶ先のタスクグループの祖先のすべての `treeState` を `expanded` にすること。'
+  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にし、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。'
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -113,7 +113,7 @@ function scheduleWith(states: Readonly<Record<string, TreeState>>): ScheduleData
   return { ...data, taskGroups }
 }
 
-// Spec: T-328, S-418
+// Spec: T-328
 // Why: the tree's named functions read TREE; the machine cells name no setting, so none is given.
 const TREE_FUNCTIONS = treeFunctions(TREE, {})
 
@@ -238,9 +238,18 @@ describe('SD-3: every event x every value x every task group relation equals tab
 })
 
 describe('SD-3: a cell the table leaves empty writes nothing (the same reference)', () => {
-  it('a vertical-zoom shrink with no temporarilyExpanded task group writes nothing (FR-031, ZE-2)', () => {
+  // Spec: IMPS-222, ZE-2
+  // Why: IMPS-222 -- table T-328 has no vertical zoom-out event; its one zoom event names none of the ZE-2
+  // zoom-out inputs (IC-14, SK-16c), so only the zoom-in moves the hiddenUntilZoomIn task group below.
+  it('a vertical zoom-out sends no event of the table, so it writes no show mode (FR-031, IMPS-222, ZE-2)', () => {
+    const zoomEvents = EVENTS.filter((e) => /zoom/i.test(e.key))
+    expect(zoomEvents.map((e) => e.key)).toEqual(['verticalZoomInRequested'])
+    const sourceRows = (zoomEvents[0] as { readonly source?: { readonly rows?: readonly string[] } } | undefined)
+      ?.source?.rows ?? []
+    expect(sourceRows).not.toContain('IC-14')
+    expect(sourceRows).not.toContain('SK-16c')
     const schedule = scheduleWith({ P: 'shown', C: 'hiddenUntilZoomIn', G: 'hidden' })
-    expect(writesOf(schedule, eventOf('verticalZoomShrinkPressed'))).toEqual([])
+    expect(writesOf(schedule, eventOf('verticalZoomInRequested'))).toEqual([{ id: 'C', to: 'automatic' }])
   })
 
   it('fit leaves a hidden task group hidden and an automatic task group alone (HF-8)', () => {

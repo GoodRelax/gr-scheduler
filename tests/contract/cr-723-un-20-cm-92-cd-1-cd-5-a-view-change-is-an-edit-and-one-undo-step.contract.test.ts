@@ -40,7 +40,7 @@ const EYE_ON: TableView = view({ visibility: checked({ checkedTaskUids: [ALPHA, 
 const FILTERED: TableView = view({ ...EYE_ON, columnFilters: [STATUS_FILTER] })
 const SORTED: TableView = view({ ...FILTERED, columnSort: BY_RESOURCE })
 
-describe('CM-112 -- editTableWindow (the carrier of CM-92 setTableView) puts one table\'s whole view into the document', () => {
+describe('CM-112 -- editTableWindow (setTableView folded in by JDG-3267) puts one table\'s whole view into the document', () => {
   it('after the command tableViewOf reads that table as given and leaves the other two at the default', () => {
     const after = written(fresh(), [setTableView('searchWindow', SORTED)])
     expect(viewIn(after, 'searchWindow')).toEqual(SORTED)

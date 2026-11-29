@@ -170,7 +170,7 @@ export function wbsSubtreesOf(tasks: readonly Task[], seeds: Iterable<number>): 
   return held
 }
 
-// Spec: AT-54, CM-27
+// Spec: AT-54, CM-27, IMPS-237, IMPS-238, IMPS-241
 // Why: a task group whose task goes stands on without a representative task; its name is not settled or copied.
 /** @purity pure */
 export function taskGroupsReleasedFrom(

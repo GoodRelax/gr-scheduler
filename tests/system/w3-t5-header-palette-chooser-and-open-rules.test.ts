@@ -29,7 +29,7 @@ const FR_095_BOTH_TIERS_BACK =
   '新しく始めた後、`GRS` は、`FR-101` のファイルの状態を 2 段ともまだ書いていない側へ戻すこと'
 // Spec: OP-10
 const OP_10_EITHER_NULL =
-  '⭐ 表示位置は `scrollDate`（`S-77`）と `scrollTaskGroupId`（`S-78`）の組であり、どちらか一方でも `null` なら、表示位置が `null` であるとすること（MUST）'
+  '⭐ 表示位置は `leftEdgeDay`（`S-77`）と `topEdgeTaskGroupId`（`S-78`）の組であり、`type` が `\'fixed\'` のときは両方を持ち、`\'automatic\'` のときはどちらも持たない'
 // Spec: T-109
 const T_109_BLOCKS =
   '同じ面で同じ `群` の行を 1 つの塊に寄せ、塊どうしは塊の最初の行が本表に現れる順に、塊の中は本表の行の順に並べること（MUST）'

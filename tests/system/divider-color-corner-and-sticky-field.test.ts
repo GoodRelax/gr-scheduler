@@ -488,7 +488,7 @@ test('S-149: the screen paints the Panel Divider line with the color table T-236
   expect(
     RULE_COLOR_FOLLOWS_THE_HUE,
     'table T-236 row S-149 still says its color follows the document hue, which is what makes ' +
-      "the document's own AT-19 the right hue to resolve it at",
+      "the document's own themeHue (S-73) the right hue to resolve it at",
   ).toBe(true)
 
   const opened = await openTheApp(baseURL)

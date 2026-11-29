@@ -50,7 +50,7 @@ function rowOf(table: SpecTable, id: string): SpecRow {
 const CV_9_ONE_LIST =
   '`GRS` は、タスクグループの色の欄が並べる名 —— 表 T-294 の名のうち、タスクグループの帯の欄が「—」でないもの（透明は「描かない」を持つので一覧に入る） —— を、`TaskGroup.color` が受ける名の唯一の一覧とすること。'
 const CV_9_REFUSED =
-  '`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-30`（`FR-042`）でも、`GRS JSON` の取り込み（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。'
+  '`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-107`（`FR-042`）でも、`GRS JSON` の取り込み（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。'
 const CV_9_GENERATED =
   '`GRS` は、タスクグループの色の欄が並べる名の一覧を列の形（`_assets/fig-erd-detail.md` の `AT-58`）から生成すること。'
 const CV_9_SLOTS_KEPT = '`GRS` は、欄に並べない名と入口（コメントボックスの線の欄と字の欄の透明、タスクグループの色の欄の黒）の場所を空けたままとし、後ろの名や入口を詰めないこと。'
@@ -91,7 +91,7 @@ describe('CR-586 premise -- the clauses these cases are built from', () => {
     expect(cv9).toContain(CV_9_COMMENT_NO_TRANSPARENT)
     expect(rowOf(T_017B, 'CV-2').cells.join(' ')).toContain(CV_2_TWO_VALUES)
     expect(rowOf(T_233, 'RS-25').cells.join(' ')).toContain(RS_25_SCENE)
-    expect(REQUIREMENTS).toContain('`CM-30`')
+    expect(REQUIREMENTS).toContain('`CM-107`')
   })
 
   it('T-294 leaves at least one name without a task group band (S-315), and transparent keeps one', () => {

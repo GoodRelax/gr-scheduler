@@ -1,4 +1,4 @@
-// CR-608 tests 6-7: task groups made by createTaskGroup stand temporarilyExpanded; other writers keep theirs.
+// CR-608 tests 6-7: task groups made by createTaskGroup stand shown; other writers keep theirs.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -47,9 +47,9 @@ const AT_153_MADE = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（�
 const AT_153_DU_2 = '`showMode`: `TaskGroup.showMode`（`AT-153`）を書く（省いてよい） —— 写しの根の値（省けば `automatic`）'
 const SCREEN_RESULT = 'JDG-3664 / JDG-3683 / JDG-3684: the argument "shown" gives the screen result'
 const DU_2_VALUE =
-  '複製元が `collapsed` か `hidden` なら複製元の値にし、`expanded` か `temporarilyExpanded` なら `auto` にすること。'
+  '`shown` にし、写しの配下には複製元の値をそのまま写すこと。'
 // Spec: IMPS-778
-const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `treeState` の値を書き換えないこと。'
+const FR_018_NO_OTHER_WRITER = '`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 
 type Guard = { readonly name: string; readonly not?: boolean }
 type Branch = { readonly to: TreeState; readonly guard?: readonly Guard[] }

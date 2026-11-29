@@ -330,13 +330,13 @@ describe('表 T-027 -- the 対象外 half, and this file covering all of it', ()
   })
 
   it('UN-7 covers exactly the 真偽 rows of 表 T-202, and the other rows are left to UN-13', () => {
-    // Why: CR-572 moved S-65 and S-66 to table T-206 and the ruler rows S-2 and S-3 in beside S-70.
+    // Why: CR-572 moved S-65 and S-66 to table T-206; CR-851 (JDG-3294) moved the derived ruler rows S-2 and S-3 to table T-201.
     // Why: CR-677 added the export span S-518 / S-519 (dates); UN-13 names it (FR-055, FX-1).
     expect(T_202_BOOLEAN_ROWS.length).toBeGreaterThan(0)
     expect(UN_7_CASES).toHaveLength(T_202_BOOLEAN_ROWS.length)
     // Why: CR-710 added the two time zone rows S-574 / S-575 to UN-13 (FR-156); S-576 is a boolean row (UN-7).
     expect([...T_202_OTHER_ROWS].sort()).toEqual(
-      ['S-2', 'S-234', 'S-3', 'S-487', 'S-518', 'S-519', 'S-574', 'S-575', 'S-58', 'S-625', 'S-626', 'S-627', 'S-632', 'S-633', 'S-70', 'S-73'],
+      ['S-234', 'S-487', 'S-518', 'S-519', 'S-574', 'S-575', 'S-58', 'S-625', 'S-626', 'S-627', 'S-632', 'S-633', 'S-70', 'S-73'],
     )
   })
 })

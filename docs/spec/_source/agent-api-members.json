@@ -120,7 +120,7 @@
    "ja": "表 T-064 の `PI-1`"
   },
   "TableWindowName": {
-   "ja": "`FR-151` の 表 T-353"
+   "ja": "表 T-064 の `PI-9`、`FR-151` の 表 T-353"
   }
  },
  "members": {
@@ -2501,7 +2501,7 @@
         "name": "pendingQuestion",
         "type": "string",
         "meaning": {
-         "ja": "人に出した問いの名（変わらない英語の名、例 `mergeChoice`）"
+         "ja": "人に出した問いの名（変わらない英語の名 —— 合流の 3 択 `U-61` か、ファイルを開く問い `QN-17`）"
         }
        },
        {

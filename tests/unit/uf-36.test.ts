@@ -199,8 +199,7 @@ const WORKING_DAY_TYPES: readonly number[] = DEFAULT_CALENDAR_VALUES['S-106']
 function weekDaysXml(): string {
   return AT_73_DAY_TYPE.map((dayType) => {
     const working = WORKING_DAY_TYPES.includes(dayType)
-    // Why: one WeekDay carries an element GRS does not interpret, so AT-76 has
-    // something to carry (DF-2).
+    // Why: one WeekDay carries an element GRS does not interpret, so grs.passthrough has something to carry (DF-2).
     const times =
       dayType === SAMPLE.mondayDayType
         ? '<WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>17:00:00</ToTime></WorkingTime></WorkingTimes>'
@@ -1246,7 +1245,7 @@ describe('FR-058 -- the imported tasks land on task groups', () => {
     }
   })
 
-  it('gives every generated task group its representative Task name, stored (IV-8)', () => {
+  it('gives every generated task group its representative Task name, stored', () => {
     const document = accepted(nestedTasksText(MAX_GROUP_DEPTH + 3))
     for (const group of document.scheduleData.taskGroups ?? []) {
       const represented = (document.scheduleData.tasks ?? []).find((each) => each.uid === group.representativeTaskUid)

@@ -264,17 +264,16 @@ describe('CM-15 RememberedActual: a remembered actual may hold only some of its 
 })
 
 describe('JDG-3664: the root holds no show mode, so no level-zero tree state is offered', () => {
-  it('S-418 is marked retired in the settings table and the frozen beta schema has no levelZeroTreeState', () => {
-    const settings = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8')
-    const row = settings.split('\n').find((line) => line.startsWith('| S-418 ')) ?? ''
-    expect(row).toContain(String.fromCodePoint(0x26d4))
+  it('the frozen beta schema has no levelZeroTreeState', () => {
+    // Why: retired by JDG-3664 (CR-851): the level-zero row left table T-203, so no retired mark is left to read.
     const beta = readRepoFile(join(process.cwd(), 'studies', '76-grs-json-beta-shape', 'terms', 'grs-json-beta.schema.json'), 'utf8')
     expect(beta).not.toContain('levelZeroTreeState')
   })
 
-  it('the properties panel fields never carry the S-418 row', () => {
+  it('the properties panel fields never carry the retired level-zero row', () => {
     const bench = benchOf({})
     const fields = bench.last().propertiesPanel?.fields ?? []
-    expect(fields.map((field) => field.row)).not.toContain('S-418')
+    const retired = new Set(readRepoFile(join(process.cwd(), '.claude', 'skills', 'spec-graph-check', 'retired.py'), 'utf8').match(/'[A-Z]+-\d+[a-z]?'/g)?.map((one) => one.slice(1, -1)))
+    expect(fields.map((field) => field.row).filter((row) => retired.has(row))).toEqual([])
   })
 })

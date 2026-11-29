@@ -89,7 +89,7 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
     for (const retired of RETIRED_IDS) expect(commands.map((command) => command.id)).not.toContain(retired)
   })
 
-  it('the numbers in use and the retired numbers together fill CM-1 to the highest number', () => {
+  it('the numbers in use and the retired numbers together fill the CM numbers from 1 to the highest', () => {
     const numbers = [...commands.map((command) => command.id), ...RETIRED_IDS].map((id) => Number(id.slice(3)))
     const highest = Math.max(...numbers)
     expect(highest).toBe(116)

@@ -26,7 +26,7 @@ const T_369_HEADINGS = '`GRS` は、読むだけの行の前に、`FR-038` の�
 const T_369_FOLDABLE = '組の見出しを押したとき、`GRS` は、見出しの組を畳むこと。'
 const T_369_WORDS = '`GRS` は、読むだけの行の名を 表 T-380 の「名の語」とすること。'
 const T_369_NO_RAW =
-  '`GRS` は、読むだけの行の値を保存の字のまま（例: `true`・`auto`・`0.8666666666666667`・`2026-03-29T00:00:00`）見せないこと。'
+  '`GRS` は、読むだけの行の値を保存の字のまま（例: `true`・`automatic`・`0.8666666666666667`・`2026-03-29T00:00:00`）見せないこと。'
 const T_369_NO_CONTROL = '`GRS` は、読むだけの行に入力欄を置かないこと。'
 const T_369_FO_12 = '`GRS` は、日数の数の欄の右に単位の語を置くこと。'
 
@@ -61,11 +61,11 @@ const T_380: readonly ReadOnlyRow[] = (() => {
     const keyCell = row.by['行（設定の鍵、上から）'] ?? ''
     const keyTokens = ticked(keyCell)
     const reusedKeys = keyTokens.find((one) => /^RN-\d+$/.test(one))
-    const prefix = keyTokens[0]?.startsWith('tableViews.') === true ? `${keyTokens[0]}.` : ''
+    const prefix = keyTokens[0]?.startsWith('tableWindows.') === true ? `${keyTokens[0]}.` : ''
     // Why: one displayed row per segment of the key cell; a segment of two keys is one row (T-380, RN-3, CR-787).
     const segments: readonly (readonly string[])[] = keyCell
       .split('・')
-      .map((segment) => ticked(segment).filter((one) => !one.startsWith('tableViews.')))
+      .map((segment) => ticked(segment).filter((one) => !one.startsWith('tableWindows.')))
       .filter((segment) => segment.length > 0)
     const own = reusedKeys !== undefined ? (keysOf.get(reusedKeys) ?? []) : segments
     // Why: the section name readOnlySettings in the name cell says where the words live; it names no row.
@@ -188,40 +188,41 @@ function leftEdgeText(date: string, dayOffset: number): string {
 function expectedValue(key: string, settings: Loose, language: DisplayLanguage): string | RegExp {
   const value = valueAt(settings, betaPathOf(key))
   const leaf = key.split('.').pop() ?? key
-  if (leaf === 'isBaselineVisible') return word(value === true ? 'overlaid' : 'notOverlaid', language)
+  if (leaf === 'isBaselineOutlineVisible') return word(value === true ? 'overlaid' : 'notOverlaid', language)
   if (leaf === 'isThemeMonochrome') return word(value === true ? 'monochrome' : 'color', language)
-  if (leaf === 'isScheduleFilterApplied') return word(value === true ? 'filterOn' : 'filterOff', language)
+  if (leaf === 'isScheduleFilteredByChecks') return word(value === true ? 'filterOn' : 'filterOff', language)
+  // Why: RN-7 -- an absent isUnassignedChecked is its schema default false, shown `hidden`.
+  if (leaf === 'isUnassignedChecked') return word(value === true ? 'shown' : 'hidden', language)
   if (typeof value === 'boolean') return word(value ? 'shown' : 'hidden', language)
-  if (leaf === 'zoomX') return word('percent', language, { n: percentOf((value as number) / DAY_WIDTH_PX_AT_ZOOM_ONE) })
-  if (leaf === 'zoomY') return word('percent', language, { n: percentOf(value as number) })
+  if (leaf === 'dayWidthPx') return word('percent', language, { n: percentOf((value as number) / DAY_WIDTH_PX_AT_ZOOM_ONE) })
+  if (leaf === 'ratio') return word('percent', language, { n: percentOf(value as number) })
   const place = settings['scrollPosition'] as Loose | undefined
   const isPlaced = place?.['type'] === 'fixed'
-  if (leaf === 'scrollDate') {
+  if (leaf === 'leftEdgeDay') {
     return isPlaced ? leftEdgeText(String(place['leftEdgeDay']), Number(place['leftEdgeDayOffsetPercent']) / 100) : word('notSet', language)
   }
-  if (leaf === 'scrollTaskGroupId') {
+  if (leaf === 'topEdgeTaskGroupId') {
     const id = isPlaced ? place['topEdgeTaskGroupId'] : undefined
     const name = (TEMPLATE.scheduleData.taskGroups as readonly Loose[]).find((one) => one['id'] === id)?.['name']
     if (!isPlaced || name === undefined) return word('notSetFromTop', language)
     const percent = word('percent', language, { n: percentOf(Number(place['topEdgeTaskGroupOffsetPercent']) / 100) })
     return word('groupFromTop', language, { name: String(name), percent })
   }
-  if (leaf === 'levelZeroTreeState') return word(value === 'collapsed' ? 'collapsed' : 'expandedAuto', language)
-  if (leaf === 'rulerFontSizePx' || leaf === 'rulerHeightPx') return word('pixels', language, { n: String(value) })
-  if (leaf === 'stackDirection') return word(value === 'topToBottom' ? 'stackDown' : 'stackUp', language)
+  if (leaf === 'taskPlacementDirection') return word(value === 'topToBottom' ? 'stackDown' : 'stackUp', language)
   if (leaf === 'columnFilters') {
     const count = ((value ?? []) as readonly unknown[]).length
     if (count === 0) return word('none', language)
     return word(count === 1 ? 'columnCountOne' : 'columnCount', language, { n: String(count) })
   }
   if (Array.isArray(value)) return value.length === 0 ? word('none', language) : word('itemCount', language, { n: String(value.length) })
-  if (leaf === 'sort') {
+  if (leaf === 'columnSort') {
     if (value === undefined) return word('defaultOrder', language)
     const sort = value as { readonly column: string; readonly direction: string }
     const column = columnWord(COLUMN_ROW_OF[sort.column] ?? sort.column, language)
     return word(sort.direction === 'descending' ? 'sortDescending' : 'sortAscending', language, { column })
   }
-  if (value === undefined && /Uids$/.test(leaf)) return word('none', language)
+  // Why: RN-3 -- an absent id list (pinnedTaskGroupIds, checkedTaskUids) reads as the empty array, shown `none`.
+  if (value === undefined && /(?:Ids|Uids)$/.test(leaf)) return word('none', language)
   throw new Error(`T-380 states no value form for ${key}`)
 }
 
@@ -424,7 +425,7 @@ describe(`T-369 -- ${T_369_NO_RAW}`, () => {
       },
     }
     const field = readOnlyFieldsOf(panelOf('ja', settings)).find((one) => one.name === partWord(SECTION, 'viewLeftEdge', 'ja'))
-    expect(field?.text).toBe(expectedValue('scrollDate', settings, 'ja'))
+    expect(field?.text).toBe(expectedValue('scrollPosition.leftEdgeDay', settings, 'ja'))
     expect(field?.text).toBe('2026/03/29 20:48')
   })
 })

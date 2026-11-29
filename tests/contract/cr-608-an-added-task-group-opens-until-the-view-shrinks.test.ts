@@ -1,4 +1,4 @@
-// CR-608 tests 1-5 and 8: a task group added with IC-91 opens temporarily until the vertical axis shrinks.
+// CR-608 tests 1-5 and 8: a task group added with IC-91 stands shown, and a vertical shrink writes no task group value (JDG-3663).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -40,14 +40,14 @@ const rowOf = (table: string, id: string) => {
 }
 
 const HF_14_STANDS =
-  '`GRS` は、立てたタスクグループを `_assets/fig-erd-detail.md` の `AT-153` のとおり `temporarilyExpanded` で立て、押した親を `_assets/tbl-state-machines.md` の 表 T-328 の `childTaskGroupAddPressed` の行のとおり、`auto` か `collapsed` なら `temporarilyExpanded` にすること。'
-const HF_14_DRAWS = '⇒ `FR-018` の 表 T-329 の `TD-6`・`TD-7` が、いまの倍率のまま、立てたタスクグループとその兄弟とその祖先を描く。'
+  '`GRS` は、立てたタスクグループを `_assets/fig-erd-detail.md` の `AT-153` の `shown` で立て、押した親から根までの道を `_assets/tbl-state-machines.md` の 表 T-328 の `childTaskGroupAddPressed` の行に従わせること。'
+const HF_14_DRAWS = '⇒ `FR-018` の 表 T-329 の `TD-6`・`TD-7` が、いまの倍率のまま、立てたタスクグループとその祖先を描く。'
 const HF_14_NO_ZOOM = '`GRS` は、立てたタスクグループを見せるために、縦の倍率を書き換えないこと。'
-const HF_14_TEMPORARY = '縦を縮める最初の入力をしたとき、`GRS` は、立てたタスクグループと押した親を `auto` へ戻すこと（表 T-328 の `verticalZoomShrinkPressed`）。'
-const HF_14_ONE_PARENT = '`GRS` は、展開するタスクグループを押した親 1 つだけとすること。'
-const HF_14_NO_ANCESTOR = '`GRS` は、押した親の先祖を書き換えないこと。'
+const HF_14_TEMPORARY = '縦を縮める入力をしたとき、`GRS` は、立てたタスクグループと押した親の値を書き換えないこと（表 T-328 に縦を縮める行は無い）。'
+const HF_14_ONE_PARENT = '`GRS` は、`shown` で立てるタスクグループを、立てたタスクグループ 1 つだけとすること。'
+const HF_14_NO_ANCESTOR = '`GRS` は、押した親と先祖を、表 T-328 の `childTaskGroupAddPressed` の行のほかで書き換えないこと —— 行が書くのは道の `hidden` と `hiddenUntilZoomIn` だけである。'
 const UN_14_ONE_STEP = '1 回の押下がタスクグループの木の状態を書き換えたとき、`GRS` は、書き換えたタスクグループがいくつでも、1 つの段に入れること。'
-const FR_018_ADDED = '足したタスクグループと、足した先の親も同じ値で立つ（`AT-153`、表 T-328 の `childTaskGroupAddPressed`、表 T-051 の `HF-14`）'
+const FR_018_ADDED = '足したタスクグループは `shown` で立ち、足した先の親と道は、隠れているときだけ `automatic` へ戻る（`AT-153`、表 T-328 の `childTaskGroupAddPressed`、表 T-051 の `HF-14`）'
 
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
 

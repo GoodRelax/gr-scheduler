@@ -456,7 +456,7 @@ UI の名前とデータの名前が食い違ったら、**UI の名前を変え
 | W-1 | 型・クラス | PascalCase | `TaskGroup` |
 | W-2 | 関数・変数・JSON プロパティ | camelCase | `taskGroupId` |
 | W-3 | 定数 | SCREAMING_SNAKE_CASE | `MAX_GROUP_DEPTH` |
-| W-4 | 文字列判別値・`data-role`・CSS クラス | 文字列判別値は camelCase（`W-2` と同じ記法 —— 命令の種類は命令の名そのものである）。<br>`data-role`・CSS クラスは kebab-case。<br>⚠️ ただし UI パーツの確定名を運ぶ `data-role` は `W-6` の形とする —— 表 T-103 の名をそのまま書く。<br>訳すと同じものに 2 つ目の綴りができる。<br>⚠️ 名を運ぶ要素の箱は、その UI パーツの範囲と同じとは限らない —— `Schedule Canvas` の要素はウィンドウ全体を覆う描画の層であり、範囲は `App Header` の下の縁から始まる（`_assets/tbl-glossary.md` の `U-32`） | `temporarilyExpanded` ／ `toggle-plan` ／ `Schedule Canvas` |
+| W-4 | 文字列判別値・`data-role`・CSS クラス | 文字列判別値は camelCase（`W-2` と同じ記法 —— 命令の種類は命令の名そのものである）。<br>`data-role`・CSS クラスは kebab-case。<br>⚠️ ただし UI パーツの確定名を運ぶ `data-role` は `W-6` の形とする —— 表 T-103 の名をそのまま書く。<br>訳すと同じものに 2 つ目の綴りができる。<br>⚠️ 名を運ぶ要素の箱は、その UI パーツの範囲と同じとは限らない —— `Schedule Canvas` の要素はウィンドウ全体を覆う描画の層であり、範囲は `App Header` の下の縁から始まる（`_assets/tbl-glossary.md` の `U-32`） | `hiddenUntilZoomIn` ／ `toggle-plan` ／ `Schedule Canvas` |
 | W-5 | i18n キー | snake_case | `group_id` |
 | W-6 | UI パーツ（散文で指すとき） | PascalCase の複合語（空白あり） | `Task Group Panel` |
 | W-7 | データの属性（散文で指すとき） | `Entity.field` 形式 | `TaskGroupMember.taskGroupId` |

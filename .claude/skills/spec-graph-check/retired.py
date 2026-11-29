@@ -449,4 +449,44 @@ RETIRED = {'FR-050', 'T-030',
            'CM-58', 'CM-62', 'CM-64', 'CM-65', 'CM-66', 'CM-67', 'CM-71',
            'CM-74', 'CM-76', 'CM-77', 'CM-78', 'CM-79', 'CM-80', 'CM-81',
            'CM-82', 'CM-83', 'CM-84', 'CM-86', 'CM-87', 'CM-88', 'CM-89',
-           'CM-90', 'CM-91', 'CM-92', 'CM-95', 'CM-96', 'CM-97', 'CM-103'}
+           'CM-90', 'CM-91', 'CM-92', 'CM-95', 'CM-96', 'CM-97', 'CM-103',
+           # CR-851 once more (ruling JDG-3664 item 1, 2026-11-21): the root of
+           # the task group tree is always shown and holds no show value, so
+           # S-418 (levelZeroTreeState, table T-203) left the document and
+           # K-138 (its key row of table T-104) left with it, together with
+           # the read-only row of table T-380 RN-3 and its two value words.
+           # rulings.md, the change requests, tests/ and the requirement rows
+           # that still cite S-418 name them, so the seats stay burned.
+           'S-418', 'K-138',
+           # CR-851 (ruling JDG-3315, 2026-10-25): a task group may hold
+           # neither a name nor a task it stands for, and shows an empty title,
+           # so IV-8 (name and derivedFromTaskUid not both null, table T-220)
+           # left the table. src/ keeps the row as a check that finds nothing
+           # (schedule-invariants.ts, notice-values.ts), and display-words,
+           # tests/ and studies/76-grs-json-beta-shape name it, so the seat
+           # stays burned.
+           'IV-8',
+           # CR-851, the spec pass of apply 4 (2026-11-29). Rulings JDG-3306 and
+           # JDG-3667 item 2: the beta GRS never opens an alpha GRS JSON and
+           # sends the person to the converter instead, so nothing is read and
+           # re-shaped any more: IMPS-1308 and the rows of table T-297 RK-1 /
+           # RK-2 (columns dropped on read), IMPS-1309 (look columns filled with
+           # null) and IMPS-424 (an old file's actualDuration read as stop)
+           # left. JDG-3276: a color holds no transparent, a box fill is hidden
+           # by opacity 0 alone, so IMPS-856 (never offer transparent for the
+           # Comment Box line and text) left. JDG-3315: a task group may have
+           # no name and no representative task, so IMPS-239 left. The ruler
+           # text size and band height are derived from fontSizePreset and
+           # are no document keys (S-2 / S-3), so IMPS-1212 left; IMPS-1210
+           # says the derivation. tests/ and the CR-851 records name them, so
+           # the seats stay burned.
+           'IMPS-239', 'IMPS-424', 'IMPS-856', 'IMPS-1212', 'IMPS-1308',
+           'IMPS-1309', 'RK-1', 'RK-2',
+           # CR-851, the closing round of apply 4 (2026-11-29). Ruling JDG-3294:
+           # rulerHeightPx and rulerFontSizePx left the document and are
+           # derived from the text size step, so no screen shows them: K-2 and
+           # K-3 (their key rows of table T-104) left, together with their
+           # words and the read-only value word "{n} px" of table T-380 RN-5.
+           # glossary.json, tests/ and the CR-851 records name them, so the
+           # seats stay burned.
+           'K-2', 'K-3'}

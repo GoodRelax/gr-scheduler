@@ -191,8 +191,6 @@
 | 行 ID | 群 | 確定名（英） | 日本語 |
 | --- | --- | --- | --- |
 | K-1 | タイムルーラー | `pxPerDayAt1x` | 1 日の幅（`zoomX` = 1） |
-| K-2 | タイムルーラー | `rulerHeightPx` | 目盛の帯の高さ |
-| K-3 | タイムルーラー | `rulerFontSizePx` | 目盛の文字 |
 | K-112 | タイムルーラー | `rulerLabelGap` | 目盛ラベルどうしの隙間（横） |
 | K-113 | タイムルーラー | `rulerLabelPad` | 罫線と目盛ラベルの余白（縦） |
 | K-114 | タイムルーラー | `rulerLabelBottomPad` | 目盛ラベルの下側の余白（縦） |
@@ -264,8 +262,8 @@
 | K-65 | ズーム | `canvasPadding` | キャンバスの余白 |
 | K-67 | 画面の状態 | `zoomX` | 横のズーム倍率 |
 | K-68 | 画面の状態 | `zoomY` | 縦のズーム倍率 |
-| K-69 | 画面の状態 | `scrollDate` | 表示の左端が指す日付 |
-| K-70 | 画面の状態 | `scrollTaskGroupId` | 表示の上端が指すタスクグループ |
+| K-69 | 画面の状態 | `leftEdgeDay` | 表示の左端が指す日付 |
+| K-70 | 画面の状態 | `topEdgeTaskGroupId` | 表示の上端が指すタスクグループ |
 | K-71 | 画面の状態 | `taskGroupPanelWidthPx` | タスクグループパネルの幅 |
 | K-143 | 画面の状態 | `isTaskGroupPanelWidthFixed` | タスクグループパネルの幅を固定する |
 | K-72 | 画面の状態 | `propertyPanelWidth` ⛔ | `Properties Panel` の幅 |
@@ -316,10 +314,9 @@
 | K-116 | 注記 | `commentBoxWrapUnits` | コメントボックスの本文を折り返す単位数 |
 | K-118 | 保存と上限 | `carryMaxDepth` | 解釈しない要素の入れ子の深さの上限 |
 | K-119 | 出力 | `exportCanvasHeightCap` | 書き出す絵の高さの上限 |
-| K-120 | 画面の状態 | `scrollTaskGroupFraction` | 表示の上端が指すタスクグループのどこにあるか |
-| K-121 | 画面の状態 | `scrollDateFraction` | 表示の左端が指す日のどこにあるか |
-| K-138 | 画面の状態 | `levelZeroTreeState` | 段 0 の木の状態 |
-| K-140 | 遅延診断 | `parentTaskProgressToleranceDays` | 遅延診断時に親タスクの進捗の疑義を許す日数（稼働日） |
+| K-120 | 画面の状態 | `topEdgeTaskGroupOffsetPercent` | 表示の上端が指すタスクグループのどこにあるか |
+| K-121 | 画面の状態 | `leftEdgeDayOffsetPercent` | 表示の左端が指す日のどこにあるか |
+| K-140 | 遅延診断 | `parentTaskProgressToleranceWorkingDays` | 遅延診断時に親タスクの進捗の疑義を許す日数（稼働日） |
 | K-90 | 保存しないもの（別枠） | `screenLanguage` ⛔ | 画面の言語（`ja` / `en`）。<br>置き場と規則は表 T-206 の `S-99` |
 | K-139 | 保存しないもの | `helpLanguage` ⛔ | ヘルプの言語（`ja` / `en`）。<br>置き場と規則は表 T-206 の `S-434` |
 
@@ -327,7 +324,7 @@
 
 - **`palette` を設定値の名前に使わないこと（MUST NOT）。**  
   `Command Palette` / `Palette Groups` / `Palette Commands` が既にあり、同じ語が別のものを指すことになる。
-- スクロール位置の名前は `scrollDate` と `scrollTaskGroupId` とし、`scrollX` / `scrollY` にしない。  
+- スクロール位置の名前は `leftEdgeDay` と `topEdgeTaskGroupId` とし、`scrollX` / `scrollY` にしない。  
   px で持たない規則と理由は `FR-080` が持つ。
 - **時間軸のしきい値は 1 つの配列にせず、境目ごとに別のキーとして名づける。**  
   キーは表 T-205 の `S-83` 〜 `S-85`。  

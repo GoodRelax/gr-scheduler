@@ -2100,7 +2100,7 @@ const READ_ONLY_SETTINGS_RETIRED: ReadonlySet<string> = new Set(['expandedAuto']
 for (const entry of GENERATED['readOnlySettings'] ?? []) {
   const part = keyOf('readOnlySettings', entry)
   if (READ_ONLY_SETTINGS_RETIRED.has(part)) {
-    drop('readOnlySettings', part, 'retired by JDG-3664 item 1: the root holds no show value (no K-138 row)')
+    drop('readOnlySettings', part, 'retired by JDG-3664 item 1: the root holds no show value (no key row in table T-104)')
     continue
   }
   if (READ_ONLY_SETTINGS_READS[part] === undefined) {

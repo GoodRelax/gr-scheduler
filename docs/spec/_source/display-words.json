@@ -1853,20 +1853,6 @@
    }
   },
   {
-   "specTableRowId": "K-2",
-   "label": {
-    "ja": "目盛の|帯の|高さ",
-    "en": "Ruler Height"
-   }
-  },
-  {
-   "specTableRowId": "K-3",
-   "label": {
-    "ja": "目盛の文字",
-    "en": "Ruler Font Size"
-   }
-  },
-  {
    "specTableRowId": "K-112",
    "label": {
     "ja": "目盛ラベルどうしの隙間（横）",
@@ -2739,13 +2725,6 @@
    "label": {
     "ja": "表示の|左端が|指す|日の|どこに|あるか",
     "en": "Left Edge Time"
-   }
-  },
-  {
-   "specTableRowId": "K-138",
-   "label": {
-    "ja": "段 0 の|木の|状態",
-    "en": "Top-Level Tree State"
    }
   },
   {
@@ -3969,17 +3948,6 @@
    }
   },
   {
-   "specTableRowId": "IV-8",
-   "text": {
-    "ja": "名前の無いタスクグループがあるので、このファイルは開けません",
-    "en": "A task group has no name, so this file cannot be opened."
-   },
-   "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
-   }
-  },
-  {
    "specTableRowId": "IV-9",
    "text": {
     "ja": "塗りと線の両方が透明なものがあるので、このファイルは開けません",
@@ -4789,14 +4757,14 @@
    }
   },
   {
-   "spelling": "dimgray",
+   "spelling": "dimGray",
    "text": {
     "ja": "濃い灰色",
     "en": "Dark gray"
    }
   },
   {
-   "spelling": "lightgray",
+   "spelling": "lightGray",
    "text": {
     "ja": "薄い灰色",
     "en": "Light gray"
@@ -5635,8 +5603,8 @@
   {
    "part": "groupRulerAndStack",
    "text": {
-    "ja": "目盛と積む向き",
-    "en": "Ruler and Stack Direction"
+    "ja": "積む向き",
+    "en": "Stack Direction"
    }
   },
   {
@@ -5759,20 +5727,6 @@
    }
   },
   {
-   "part": "expandedAuto",
-   "text": {
-    "ja": "開く（自動）",
-    "en": "Expanded (auto)"
-   }
-  },
-  {
-   "part": "collapsed",
-   "text": {
-    "ja": "畳む",
-    "en": "Collapsed"
-   }
-  },
-  {
    "part": "notSet",
    "text": {
     "ja": "決めていない",
@@ -5840,13 +5794,6 @@
    "text": {
     "ja": "なし",
     "en": "None"
-   }
-  },
-  {
-   "part": "pixels",
-   "text": {
-    "ja": "{n} px",
-    "en": "{n} px"
    }
   },
   {

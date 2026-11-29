@@ -22,9 +22,8 @@ function rowOf(table: string, id: string): SpecRow {
 const cellOf = (table: string, id: string, heading: string): string => unbroken(rowOf(table, id).by[heading] ?? '')
 
 const SJ_2_OPENS =
-  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）と、飛ぶ先のタスクグループの祖先のすべての `treeState` を `expanded` にすること。`GRS` は、今の `treeState` の値が `hidden` でも、確かめを問わずに `expanded` にすること。'
-const SJ_2_LEVEL_ZERO = '段 0 が折りたたんだ状態の間、飛ぶとき、`GRS` は、段 0 を展開すること。'
-const SJ_2_NOTHING_CHANGED = '`SJ-2` で `treeState` の値が 1 つも変わらないとき、`GRS` は、取り消しの段を積まないこと。'
+  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にし、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。`GRS` は、祖先の `automatic` と `shown` と、兄弟の `showMode` を書き換えないこと。`GRS` は、今の `showMode` の値が `hidden` でも、確かめを問わずに書き換えること。'
+const SJ_2_NOTHING_CHANGED = '`SJ-2` で `showMode` の値が 1 つも変わらないとき、`GRS` は、取り消しの段を積まないこと。'
 const SJ_6_NO_ZOOM = '`GRS` は、飛ぶときに倍率を変えないこと。'
 const SJ_6_NO_DATE = 'もし飛ぶ先の日付が空の場合、`GRS` は、横の位置を動かさないこと。'
 const SJ_6_WIDE = '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広いとき、`GRS` は、飛ぶ先の日付（タスクは `AT-28`、コメントボックスは `SQ-9` と同じ線先が立つ日時）が表示の左端から `S-428` だけ内側に来るよう置くこと。'
@@ -185,7 +184,7 @@ const everyWrite = (plan: SearchJumpPlan): readonly Loose[] =>
 describe('table T-332 and RS-66 -- the clauses these cases are driven by', () => {
   it('SJ-2, SJ-6 to SJ-8 still read this way', () => {
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_OPENS)
-    expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_LEVEL_ZERO)
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so SJ-2 lost its level-zero sentence.
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_NOTHING_CHANGED)
     expect(cellOf('T-332', 'SJ-6', '定め')).toContain(SJ_6_WIDE)
     expect(cellOf('T-332', 'SJ-6', '定め')).toContain(SJ_6_NO_ZOOM)

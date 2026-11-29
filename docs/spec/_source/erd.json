@@ -3318,7 +3318,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す"
+      "ja": "この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりに書き出す —— 鍵の無い帯は書き出しても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く"
      },
      "schemaNote": {
       "en": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
@@ -4477,7 +4477,7 @@
    "name": "Passthrough",
    "kind": "type",
    "description": {
-    "ja": "1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）",
+    "ja": "1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない",
     "en": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes them back to MSPDI."
    },
    "export": false,
@@ -4960,7 +4960,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "マイルストーンマークの形（マイルストーンのときだけ）"
+      "ja": "マイルストーンマークの形（マイルストーンのときだけ）。**既定は `'diamond'`**"
      },
      "schema": {
       "type": "string",

@@ -19,7 +19,7 @@ const settled = (text: string): string => text.replace(/\s+/g, ' ')
 const DESIGN = settled(readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'))
 
 const RULE_OF_TYPES =
-  "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、名の付いた型はオブジェクト。"
+  "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。"
 const RULE_OF_MEANINGS = '鍵ごとの説明は引数の欄の意味である。'
 const RULE_KEYS_ARE_ARGUMENT_NAMES = '1 つのオブジェクトとし、鍵はそのメンバの引数の名とする'
 const RULE_NOT_BY_HAND =

@@ -36,7 +36,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 ))
 
 const HF_17_OPENS_ONE_LEVEL =
-  '`HF-17` でタスクグループを足すとき、段 0 が折りたたまれていれば（`_assets/tbl-settings.md` の `S-418`）、`GRS` は、段 0 を 1 階層だけ展開すること。`HF-17` でタスクグループを足すとき、`GRS` は、段 0 をすべて展開しないこと。'
+  '`HF-17` でタスクグループを足すとき、`GRS` は、ほかのタスクグループの値を `_assets/tbl-state-machines.md` の 表 T-328 の `childTaskGroupAddPressed` の行（根を押したもの）に従わせること —— 段 0 は表示の値を持たない。`HF-17` でタスクグループを足すとき、`GRS` は、段 0 をすべて展開しないこと。'
 
 const HR_2_FOLDS_LEVEL_ZERO_TOO = '全折りたたみを押したとき、`GRS` は、最も浅い段のタスクグループも折りたたむこと。'
 
@@ -245,7 +245,7 @@ function drawnTaskGroups(built: Stage): readonly string[] {
   return [...panel.pinnedTitles, ...panel.titles].map((one) => nameOf(one.taskGroupId))
 }
 
-// Spec: HR-2, S-418
+// Spec: HR-2, T-328
 describe('premise -- HEAD_FOLD_EVERY_TASK_GROUP (HR-2) folds 段 0 itself', () => {
   it('before folding, every task group is drawn', () => {
     const built = stage()
@@ -254,7 +254,7 @@ describe('premise -- HEAD_FOLD_EVERY_TASK_GROUP (HR-2) folds 段 0 itself', () =
 
 })
 
-// Spec: HF-17, HF-16, S-418
+// Spec: HF-17, HF-16, T-328
 describe('HF-17 (MUST) -- adding a task group at 段 0 opens the fold by exactly one level', () => {
 
   it('⛔⛔ MUST NOT: Beta and Gamma stay folded away -- only 段 0 opened, not everything (not HF-10’s shape)', () => {

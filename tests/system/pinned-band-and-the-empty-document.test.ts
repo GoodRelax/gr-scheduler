@@ -14,7 +14,6 @@ const T051: SpecTable = specTable('T-051')
 const T058: SpecTable = specTable('T-058')
 const T103: SpecTable = specTable('T-103')
 const T109: SpecTable = specTable('T-109')
-const T203: SpecTable = specTable('T-203')
 
 const BASE_SCREEN = screenOf(rowOf(T025, 'MC-6'))
 
@@ -270,17 +269,12 @@ async function pressTheUnlockField(page: Page): Promise<boolean> {
   return true
 }
 
-// Why: goes red if HF-17, S-418 and U-60 stop cross-referencing each other
-// the way the cases below assume.
+// Why: goes red if HF-17, T-328 and U-60 stop cross-referencing each other the way the cases below assume.
 test('the rows these cases are read from are still the rows that carry them', () => {
   const hf17 = wholeRow(T051, 'HF-17')
-  expect(hf17, 'table T-051 row HF-17 still names the setting the fold lives in').toContain('S-418')
+  // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so HF-17 names the T-328 row, not a setting.
+  expect(hf17, 'table T-051 row HF-17 still names the T-328 row the add follows').toContain('childTaskGroupAddPressed')
   expect(hf17, 'table T-051 row HF-17 still sends the naming to HF-14').toContain('HF-14')
-
-  expect(
-    wholeRow(T203, 'S-418'),
-    'table T-203 row S-418 still names HF-17 as the row that says how many tiers open',
-  ).toContain('HF-17')
 
   expect(
     wholeRow(T103, 'U-60'),
@@ -300,8 +294,7 @@ test('the rows these cases are read from are still the rows that carry them', ()
   ).toHaveLength(new Set([ADD_AT_SHALLOWEST, FOLD_EVERY_TASK_GROUP, UNFOLD_EVERY_TASK_GROUP, WATERMARK_ENTRANCE]).size)
 })
 
-// Why: goes red if HF-17 adds a task group and draws nothing, sends the field
-// alone, or leaves the shallowest tier's fold (S-418) closed.
+// Why: goes red if HF-17 adds a task group and draws nothing, sends the field alone, or leaves the shallowest tier folded away (T-328).
 test(`HF-17: with no task group drawn at all, ${ADD_AT_SHALLOWEST} draws the task group it raises`, async () => {
   test.setTimeout(180_000)
   const opened = await openTheApp()
@@ -352,7 +345,7 @@ test(`HF-17: with no task group drawn at all, ${ADD_AT_SHALLOWEST} draws the tas
   }
 })
 
-// Why: goes red if adding a task group opens every tier under S-418, not the one tier
+// Why: goes red if adding a task group opens every tier below the head, not the one tier
 // HF-17 (MUST NOT) allows. The Esc that follows is not part of the judgment.
 test(`HF-17 (MUST NOT): ${ADD_AT_SHALLOWEST} opens one tier of the fold, not every tier`, async () => {
   test.setTimeout(180_000)

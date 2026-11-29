@@ -42,7 +42,7 @@ const FR_054_RESOLVE =
 // Spec: CM-39
 // Why: CR-710 added the one working time set of WC-8 to what CM-39 carries.
 const CM_39_DOES = '暦（稼働する曜日・稼働日の時間帯の 1 組・例外日）と週の始まりを直す。'
-// Spec: AT-67
+// Why: retired by JDG-3807 (CR-851): the calendar ordinal column left (the array order is the place), so these words quote no row.
 const AT_67_NEXT = '`GRS` が足す暦（合流の `MG-5` ほか）は、既にある暦の最大の次を取る'
 // Spec: AT-20
 const AT_20_MAX = '発番済みの `uid` の最大値。'
@@ -216,7 +216,7 @@ describe('CR-605 -- the clauses these cases rest on still stand', () => {
     expect(REQUIREMENTS).toContain(FR_054_RESOLVE)
   })
 
-  it('T-108 CM-39, AT-67, AT-20, T-344 WC-7 and T-209 S-106 / S-107 still say what the cases use', () => {
+  it('T-108 CM-39, AT-20, T-344 WC-7 and T-209 S-106 / S-107 still say what the cases use', () => {
     expect(rowOf('T-108', 'CM-39').by['何を担うか'] ?? '').toContain(CM_39_DOES)
     expect(ERD).toContain(AT_20_MAX)
     expect(rowOf('T-344', 'WC-7').by['定め'] ?? '').toContain(WC_7_NO_WRITE)

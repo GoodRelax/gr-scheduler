@@ -116,7 +116,7 @@ const GUIDE_DEFAULT = /'([^']+)'/.exec(rowOf('T-206', 'S-66').by['既定'] ?? ''
 
 /** @purity pure */
 function perScale(id: string): Readonly<Record<string, number>> {
-  const cell = rowOf('T-202', id).by['既定'] ?? ''
+  const cell = rowOf('T-201', id).by['既定値'] ?? ''
   return Object.fromEntries([...cell.matchAll(/([SML]) = (\d+)/g)].map((found) => [found[1], Number(found[2])]))
 }
 

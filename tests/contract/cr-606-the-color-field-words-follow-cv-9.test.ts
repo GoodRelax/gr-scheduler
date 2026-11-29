@@ -23,7 +23,7 @@ import { bare, specTable, unbroken } from './spec-table'
 
 // Spec: CV-9
 const CV_9_TRANSPARENT_WORD =
-  '`GRS` は、透明の入口のツールチップを、塗りの欄（`fillColor` と `TaskGroup.color`）では塗りの無いことを言う語、線の欄（`strokeColor`）では線の無いことを言う語とすること。'
+  '`GRS` は、透明の入口のツールチップを、塗りの欄（`fill.color` と `TaskGroup.style.color`）では塗りの無いことを言う語、線の欄（`stroke.color`）では線の無いことを言う語とすること。'
 const CV_9_THEME_OR_DEFAULT =
   '`GRS` は、テーマに戻す入口のツールチップを、欄の `null` が描く色の 表 T-236 の行の色相の欄が ○ ならテーマの色に従うことを言う語、— なら既定の色に従うことを言う語とすること。'
 const CV_9_THEME_PAINT = '`GRS` は、テーマに戻す入口の見本を、欄の `null` がいま描いている色（テーマの色か既定の色）で塗ること。'

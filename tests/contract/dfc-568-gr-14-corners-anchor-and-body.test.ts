@@ -64,7 +64,7 @@ const HIGHLIGHT_PARTS =
 const HIGHLIGHT_CM_54 =
   'ハイライトボックスのどれを掴んで離したときも、`GRS` は `_assets/tbl-document-commands.md` の 表 T-108 の `CM-110` で書くこと。'
 const HIGHLIGHT_COLUMNS =
-  '`IMPS-1533` —— ハイライトボックスの位置と大きさを持つ列は囲む範囲の 4 列（`_assets/fig-erd-detail.md` の `AT-117` 〜 `AT-120`）だけであり、4 列を書く命令は 表 T-108 に `CM-54` 1 つしか無い。'
+  '`IMPS-1533` —— ハイライトボックスの位置と大きさを持つ列は囲む範囲の 4 列（`_assets/fig-erd-detail.md` の `AT-117` 〜 `AT-120`）だけであり、4 列を書く命令は 表 T-108 に `CM-110` 1 つしか無い。'
 const COMMENT_PARTS = '`GRS` は、コメントボックスに、本体・引出し線・線先を持たせること。'
 // Why: CR-559 rewrote the comment box clauses; CR-773 (JDG-2400): the body and the leader write setCommentBoxBodyOffsetPx alone, the anchor writes setCommentBoxAnchor and setCommentBoxBodyOffsetPx as one bundle.
 const COMMENT_BODY_MOVES_ALONE =
@@ -147,7 +147,7 @@ const HB_6_EXAMPLE =
 const HB_6_WIDTHS = '幅は順に 4・3・1・1・2・3 日であり、どの幅にも届く位置が在る'
 const HB_12_HEAD = '| HB-12 | 枠（掴み点を除く枠線） |'
 const HB_12_REACH =
-  '掴み代は、描いた線の縁から内と外へ 表 T-206 の `S-293`（線の中心から、描いた太さ `_assets/fig-erd-detail.md` の `AT-145` の半分に `S-293` を足した距離）。'
+  '掴み代は、描いた線の縁から内と外へ 表 T-206 の `S-293`（線の中心から、描いた太さ `_assets/fig-erd-detail.md` の `AT-104` の半分に `S-293` を足した距離）。'
 
 const specRowLine = (head: string): string => {
   const found = REQUIREMENTS_RAW.split(/\r?\n/).filter((line) => line.startsWith(head))

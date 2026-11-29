@@ -80,7 +80,7 @@ export function calendarDraftRefusals(draft: unknown): readonly string[] {
 
 export type TreeRow = { readonly id: string; readonly parentId: string | null }
 
-// Spec: HR-3, HR-1a, SJ-2, HR-7, TD-6, S-418
+// Spec: HR-3, HR-1a, SJ-2, HR-7, TD-6
 export function treeFunctions(
   rows: readonly TreeRow[],
   settings: Readonly<Record<string, unknown>>,

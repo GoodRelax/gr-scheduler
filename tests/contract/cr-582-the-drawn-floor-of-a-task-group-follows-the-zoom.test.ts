@@ -22,7 +22,7 @@ const FR_042_WIDEN = '段数が指定した最小の高さより高い帯を要�
 const FR_042_HELD_AS_PX =
   '`GRS` は、指定した最小の高さを、表示の倍率（`_assets/tbl-settings.md` の 表 T-202 の `S-234`）が 100 のときの画面の px として持つこと。'
 const FR_042_NOT_ZOOM_Y = '`GRS` は、最小の高さを縦のズーム（`_assets/tbl-settings.md` の 表 T-203 の `S-76`）で縮めないこと。'
-const DS_13_MULTIPLY = '`_assets/tbl-settings.md` の 表 T-202 の `S-234` を 100 で割った値を掛ける。'
+const DS_13_MULTIPLY = '`_assets/tbl-settings.md` の 表 T-202 の `S-234`（表示の倍率の比）を掛ける。'
 const DS_13_NOT_S_236 = '⛔ 縦のズーム（同書の 表 T-203 の `S-76`）と、同書の 表 T-206 の `S-236` を掛けてはならない（MUST NOT）'
 const MH_1_VALUE = '`GRS` は、欄の値を、表示の倍率が 100 のときの画面の px の整数とすること。'
 const DS_8_KEEP = '保存する倍率を書き換えず、描く縦の寸法に両方を掛ける'

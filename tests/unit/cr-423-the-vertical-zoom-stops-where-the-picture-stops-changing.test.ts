@@ -30,25 +30,25 @@ const REQUIREMENTS = unbroken(
 
 const FR_016_BY_T_262 = '縦軸だけを動かす入力が端で絵を変えないとき、`GRS` は表 T-262 に従うこと。'
 const ZE_1_THE_LOWER_END =
-  '`GRS` は、いまの `zoomY` が次の ① と ② をともに満たすとき、縦軸を縮める側の端にあるとすること。'
+  '`GRS` は、次の ① と ② をともに満たすとき、縦軸を縮める側の端にあるとすること。'
 const ZE_2_NO_WRITE_AT_THE_END =
-  '縦軸が縮める側の端にある間、縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたとき、`GRS` は `zoomY` を書き換えないこと。'
+  '縦軸が縮める側の端にある間、縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたとき、`GRS` は `S-76` と `S-629` を書き換えないこと。'
 const ZE_2_ENTERING_WRITES_THE_STEP =
-  '端の外から縮める入力で端の中へ入るとき、`GRS` は `S-53` で刻んだ値（`S-76` の下限で止める）を書くこと。'
+  '縦軸が縮める側の端に無いとき、縮める入力を受けたら、`GRS` は、縦の倍率が `S-76` の下限より大きければ、`S-53` で刻んだ値（`S-76` の下限で止める）を縦の倍率に書き、自動で出す深さを変えないこと。'
 const ZE_3_NO_WRITE_AT_THE_CEILING =
-  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受けたとき、縦軸の上限（`IMPS-1469`）で止めた値がいまの `zoomY` と等しければ、`GRS` は `zoomY` を書き換えないこと。'
-const ZE_4_NO_UNSAVED_EDIT = '`ZE-2` と `ZE-3` で `zoomY` を書き換えないとき、`GRS` は未保存の編集を立てないこと。'
+  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受けたとき、いまより深い深さで `FR-018` が描くタスクグループがいまと変わるものが無く、縦軸の上限（`IMPS-1469`）と `S-76` の範囲で止めた値がいまの縦の倍率と等しければ、`GRS` は `S-76` と `S-629` を書き換えないこと。'
+const ZE_4_NO_UNSAVED_EDIT = '`ZE-2` と `ZE-3` で `S-76` と `S-629` を書き換えないとき、`GRS` は未保存の編集を立てないこと。'
 const ZE_5_THE_MESSAGE = '`ZE-2` と `ZE-3` のとき、`GRS` は `FR-039` の 表 T-260 のメッセージを出すこと。'
 const ZE_5_ITS_TEXT =
-  '`GRS` は、メッセージの中身を、`zoomY` に 100 を掛けて小数点以下を四捨五入した数に `%` を付け、`ZE-2` では最小であることを示す語を、`ZE-3` では最大であることを示す語を添えたものにすること（例: `176%（最大）`）。'
+  '`GRS` は、メッセージの中身を、縦の倍率（`S-76`）に 100 を掛けて小数点以下を四捨五入した数に `%` を付け、`ZE-2` では最小であることを示す語を、`ZE-3` では最大であることを示す語を添えたものにすること（例: `176%（最大）`）。'
 const ZE_5_ONE_MESSAGE =
   '`GRS` は、`ZE-5` のメッセージと表示の倍率を示すメッセージを、1 つのメッセージとして扱うこと。'
-const T_262_NOT_FOR_MK_2 = '`GRS` は、表 T-262 の規則を `MK-2`（両軸のズーム）に当てないこと。'
+const T_262_NOT_FOR_MK_2 = '`GRS` は、`MK-2`（両軸のズーム）の縦の半分を `ZE-2`・`ZE-6` と同じ 1 刻みで動かし、表 T-262 の端の規則（`ZE-2` の 1 文目・`ZE-3`〜`ZE-5`）を `MK-2` に当てないこと。'
 const UN_8_ZOOM_IS_NO_STEP = '⚠️ `ZE-4` —— 縦軸のズームは、もともと取り消しの対象外である（表 T-027 の `UN-8`）。'
-const FR_031_SHRINK_TWO_WRITES = '縦軸を縮める入力が 1 回あったとき、`GRS` は、縮める側の端で倍率を書き換えないとき（`IMPS-223`）を除き、入力を 2 つの書き込みに分け、① 倍率を置く書き込み（表 T-108 の `CM-111`、表 T-027 の `UN-8` により段を積まない）の後に、② `temporarilyExpanded` のタスクグループをすべて `auto` へ戻す書き込み（表 T-108 の `CM-85`、表 T-027 の `UN-14` により段を 1 つ積む）を行うこと。'
-const FR_031_AT_THE_END_ONLY_THE_TREE = '縮める側の端で倍率を書き換えないとき（`FR-016` の 表 T-262 の `ZE-2`）、`GRS` は、`IMPS-222` の ① を書かず、② だけを書くこと。'
+const FR_031_SHRINK_ZOOM_ONLY = '縦軸を縮める入力が 1 回あったとき、`GRS` は、縮める側の端で倍率を書き換えないとき（`IMPS-223`）を除き、縦の倍率か自動で出す深さを置く書き込み（表 T-108 の `CM-111`、表 T-027 の `UN-8` により段を積まない）だけを行い、タスクグループの `showMode` を書き換えないこと'
+const FR_031_AT_THE_END_NO_WRITE = '縮める側の端で縦の倍率と自動で出す深さを書き換えないとき（`FR-016` の 表 T-262 の `ZE-2`）、`GRS` は、`IMPS-222` の書き込みを行わないこと。'
 // Spec: IMPS-778
-const FR_018_ONLY_T_328 = '⭐ `GRS` は、`treeState` の値を書き換える入口と先の値を、段 0 の折りたたみ（`_assets/tbl-settings.md` の 表 T-203 の `S-418`）を含めて、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること。`GRS` は、表 T-328 に無い操作で `treeState` の値を書き換えないこと。'
+const FR_018_ONLY_T_328 = '⭐ `GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 
 describe('CR-423 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -63,8 +63,8 @@ describe('CR-423 -- the manuscript these cases are driven by', () => {
     ['ZE-5 (MUST) -- one message with the display scale message', ZE_5_ONE_MESSAGE],
     ['T-262 -- not applied to MK-2', T_262_NOT_FOR_MK_2],
     ['ZE-4 -- the vertical zoom is no undo step (UN-8)', UN_8_ZOOM_IS_NO_STEP],
-    ['FR-031 (MUST) -- a shrink is two writes', FR_031_SHRINK_TWO_WRITES],
-    ['FR-031 -- at the ZE-2 end only the tree write', FR_031_AT_THE_END_ONLY_THE_TREE],
+    ['FR-031 (MUST) -- a shrink writes the zoom only', FR_031_SHRINK_ZOOM_ONLY],
+    ['FR-031 -- at the ZE-2 end nothing is written', FR_031_AT_THE_END_NO_WRITE],
     ['FR-018 (MUST NOT) -- only table T-328 writes a tree value', FR_018_ONLY_T_328],
   ])('still says it, word for word: %s', (_name, clause) => {
     expect(REQUIREMENTS).toContain(clause)
@@ -156,7 +156,7 @@ function keyOfRow(id: string): KeyInput {
 describe('CR-423 -- the premises read from the manuscript', () => {
   it('(1) lets go at (S-6 / S-5) / S-4, the 0.999875 of the paragraph after table T-262', () => {
     expect(PLAN_FLOOR_LETS_GO_AT).toBeCloseTo(0.999875, 6)
-    expect(REQUIREMENTS).toContain('① は `zoomY` ≦ 16 ÷ 0.5715 ÷ 28 ＝ 0.999875… で成り立つ')
+    expect(REQUIREMENTS).toContain('床は縦の倍率 ≦ 16 ÷ 0.5715 ÷ 28 ＝ 0.999875… で効く')
   })
 
   it('the depth-2 threshold is S-87 (0.32) and depth 3 is 0.48', () => {

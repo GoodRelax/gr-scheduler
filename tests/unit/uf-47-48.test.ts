@@ -62,8 +62,7 @@ const LATE_ACTUAL_LAST_DAY = '2026-05-15T00:00:00'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits a cloned template and the host fakes browser globals */
 
-// Why: IV-1, IV-2, IV-6, IV-8 and IV-10 hold by construction and validateDocument keeps the shape honest; the calendar
-// (IV-7, IV-17), project and settings come from the template, whose two premises the cases at the head pin.
+// Why: IV-1, IV-2, IV-6 and IV-10 hold by construction; the calendar (IV-7, IV-17), project and settings come from the template the head cases pin.
 function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
   // Trap: every Task column is named here; spreading the template's Task instead once grew an unseen actual bar that shrank
@@ -259,7 +258,7 @@ const day = (text: string): CalendarDay => {
   return parsed
 }
 
-// Spec: BT-4, FR-027, FR-062, IV-1, IV-2, IV-6, IV-7, IV-8, IV-10, IV-17, OP-10
+// Spec: BT-4, FR-027, FR-062, IV-1, IV-2, IV-6, IV-7, IV-10, IV-17, OP-10
 // Why: UF-47 boots against window the moment it is imported, so nothing here imports it; UF-48 receives the
 // startup winner as its first argument, so BO-2 is out of reach from this file.
 describe('the document these cases drive', () => {

@@ -136,7 +136,7 @@ describe('CR-862 -- the manuscript these cases are driven by', () => {
 
   it('table T-329 still holds TD-1 .. TD-8, and FR-018 owns each row', () => {
     expect(specTable('T-329').rows.map((one) => one.id), 'T-329').toEqual(['TD-1', 'TD-2', 'TD-3', 'TD-4', 'TD-5', 'TD-6', 'TD-7', 'TD-8'])
-    expect(cellsOf('T-329', 'TD-1'), 'TD-1 reads S-418').toContain('S-418')
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so TD-1 no longer reads its row.
     expect(cellsOf('T-329', 'TD-5'), 'TD-5 is the pin (FR-098)').toContain('FR-098')
   })
 
@@ -215,7 +215,7 @@ describe('CR-862 section 5 -- the presses of the Gherkin scenarios, through the 
     const bench = stageOf(documentOf({ zoomY: 1, pinned: ['P'] }))
     expect(named(drawnIn(bench)), 'premise: A is drawn').toContain('A')
     bench.press(TASK_GROUP_PANEL, HIDE, A)
-    expect(statesIn(bench)['A'], 'premise: T-328 hidePressed wrote hidden on A').toBe('hidden')
+    expect(statesIn(bench)['A'], 'premise: T-328 retractIntoParentPressed wrote hidden on A').toBe('hidden')
     const drawn = named(drawnIn(bench))
     expect(drawn, 'CR-862 TD-3: A is not drawn').not.toContain('A')
     expect(drawn, 'CR-862 TD-3: the pinned P is drawn').toContain('P')
@@ -296,7 +296,7 @@ describe('CR-862 decision 3 -- P\'s own hide still writes its values as today', 
     const bench = stageOf(documentOf({ zoomY: 1, states: { A: 'hidden' }, pinned: ['P'] }))
     const before = statesIn(bench)
     bench.press(TASK_GROUP_PANEL, HIDE, P)
-    expect(statesIn(bench), 'CR-862 decision 3 / T-328 hidePressed: no way write').toEqual({
+    expect(statesIn(bench), 'CR-862 decision 3 / T-328 retractIntoParentPressed: no way write').toEqual({
       ...before,
       P: 'hidden',
       K1: 'hidden',

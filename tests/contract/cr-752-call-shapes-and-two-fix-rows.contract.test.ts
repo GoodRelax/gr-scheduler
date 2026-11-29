@@ -85,7 +85,7 @@ describe('T-064 PI-1 -- the generated table holds the call-shape sentences of th
     ['workingTimeCounterOf', HOW_TO_CALL, ['`WorkingCalendar`', '`workingCalendarOf`']],
     ['WorkingTimeCounter', HOW_TO_CALL, ['`plannedLengthMinutes`', '`actualLengthMinutes`', '`Task`']],
     ['finishSideDayFrom', HOW_TO_CALL, ['`dayOf`', '`finishSideDayOf`']],
-    ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`DelayFixRow`', '`choices`', 'yyyy-mm-dd']],
+    ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`FixProposalRow`', '`choices`', 'yyyy-mm-dd']],
   ]
 
   it.each(CASES)('%s: the source has one such sentence, and the printed entry holds it word for word', (name, opening, words) => {

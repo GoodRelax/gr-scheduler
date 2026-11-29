@@ -16,7 +16,7 @@ import {
 } from './cr-570-tree-state-stage'
 
 const DU_2_TREE_STATE =
-  '複製した各タスクグループの `treeState`（`FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）を、複製元が `collapsed` か `hidden` なら複製元の値にし、`expanded` か `temporarilyExpanded` なら `auto` にすること'
+  '複製したタスクグループのうち写しの根の `showMode`（`FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）を `shown` にし、写しの配下には複製元の値をそのまま写すこと'
 
 const TREE: readonly { readonly id: string; readonly parentId: string | null }[] = [
   { id: 'S', parentId: null },

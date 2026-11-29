@@ -16,7 +16,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 const FR_039_UNROUNDED =
   '`GRS` は、`IMPS-1247` の幅と床の 2 つを、丸めずにそのまま比べること。'
 const FR_039_SAVED =
-  '人が境界のドラッグ（`FR-052`）でタスクグループパネルの幅を決め、離した時点で描いた幅が床と等しいとき（`FR-052` が床で止めて描いているときを含む）、`GRS` は、保存する `S-79` を、いま保存している `S-79` と、床を描く比で割った値の小さい方とすること。'
+  '人が境界のドラッグ（`FR-052`）でタスクグループパネルの幅を決め、離した時点で描いた幅が床と等しいとき（`FR-052` が床で止めて描いているときを含む）、`GRS` は、保存する `S-79` を、いま保存している `S-79` と、床を `S-234` で割った値の小さい方とすること。'
 
 const VIEWPORT = { width: 1920, height: 1080 }
 test.use({ viewport: VIEWPORT, locale: 'en-US' })

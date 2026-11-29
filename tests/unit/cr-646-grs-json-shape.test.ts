@@ -66,7 +66,7 @@ describe('CR-646 the manuscript as these cases read it', () => {
 
   // Why: CR-699 (JDG-1677) made the version an RFC 3339 UTC instant; check 76 holds the same shape.
   // Spec: IMPS-1381
-  it('FR-073 / JDG-1677: the schema const is the manifest version, and it is an instant in YYYY-MM-DDTHH:MM:SSZ', () => {
+  it('FR-073 / JDG-1677: the schema version (the newest x-grsChanges version) is the manifest version, and it is an instant in YYYY-MM-DDTHH:MM:SSZ', () => {
     expect(SCHEMA_VERSION).toBe(MANIFEST['schemaVersion'])
     expect(SCHEMA_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
   })

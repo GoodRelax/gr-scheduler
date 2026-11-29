@@ -22,7 +22,6 @@ import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
-const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8').replace(/\r\n/g, '\n'))
 
 // Spec: T-023d
 const EIGHT_THEN_FRAME = '`GRS` は、表 T-246 の `HB-8` 〜 `HB-11` の 8 つの掴み点を先に、`HB-12` の枠を後に応えさせること。'
@@ -36,7 +35,7 @@ const POINTS_AT_ZO_10 = '`GRS` は、掴み点の重ね順を `FR-110` の 表 T
 const UNDRAWN_STILL_ANSWER =
   '`GRS` は、描いていない掴み点も応えさせること。'
 const FRAME_ON_A_SHAPE =
-  '描いた形の上では、`GRS` は、枠を描いた線そのもの（線の中心から、描いた太さ `AT-145` の半分）でだけ応えさせること。'
+  '描いた形の上では、`GRS` は、枠を描いた線そのもの（線の中心から、描いた太さ `AT-104` の半分）でだけ応えさせること。'
 const POINTS_ON_A_SHAPE = '`GRS` は、掴み点を、描いた形の上でも同じ掴み代で応えさせること。'
 const INSIDE_PASSES_THROUGH =
   '`GRS` は、囲んだ内側を掴み代にせず、内側の押下を下のタスクへ素通しにすること。'
@@ -45,26 +44,23 @@ const FR_106_HIGHLIGHT =
   '`GRS` は、ハイライトボックスの掴み代（表 T-023d の `GR-14`）では、表 T-246 の `HB-8` 〜 `HB-12` が名指す形にすること。'
 // Spec: FR-019
 // Why: the fill's null is no longer T-217's default but the theme color (CR-606 E-31).
-const NULL_DRAWS_THE_DEFAULT = '線の太さと透過率の列が `null` のとき、`GRS` は、表 T-217 の同じ列の既定で描くこと。'
+const NULL_DRAWS_THE_DEFAULT = '線（`stroke`）の鍵が無いとき、`GRS` は、枠を描かないこと。'
 const NULL_FILL_IS_THE_THEME =
-  '塗りの色の列が `null` のとき、`GRS` は、テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）で塗ること。'
-const PLACED_UNFILLED = 'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りの色の列に 表 T-217 の `S-370`（透明）をコピーすること。'
-const OPACITY = '不透明度を 1 − `AT-147` ÷ 100 として塗ること（`AT-147` は透過率であり、0 は不透明、100 は透明）。'
+  '塗りの色の `type` が `theme` のとき、`GRS` は、テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）で塗ること。'
+const PLACED_UNFILLED = 'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りに 表 T-217 の `S-370`（透明 —— テーマの色を不透明度 0 で）を置くこと。'
+const OPACITY = '不透明度を `AT-151` ÷ 100 として塗ること（`AT-151` は不透明度であり、100 は不透明、0 は透明）。'
 // Spec: IMPS-846
-const ZERO_OPACITY_IS_NOT_FILLED = '`GRS` は、塗りの不透明度（`AT-147`）が 0 の箱を塗らないこと。'
+const ZERO_OPACITY_IS_NOT_FILLED = '`GRS` は、塗りの不透明度（`AT-151`）が 0 の箱を塗らないこと。'
 const FILL_AT_ZO_14 = '`GRS` は、塗りを `FR-110` の 表 T-020 の `ZO-14` に描くこと。'
 // Spec: IMPS-836
 const OUT_OF_RANGE_NOT_OPENED =
-  'もし 表 T-217 の数値の列（`AT-122` ・ `AT-145` ・ `AT-147` ・ `AT-149` ・ `AT-151`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
+  'もし 表 T-217 の数値の列（`AT-122` ・ `AT-151` ・ `AT-239` ・ `AT-104` ・ `AT-168`）が 表 T-217 の下限と上限の外の値を持つ `GRS JSON` を開こうとした場合、`GRS` は文書を開かず、表 T-233 の `RS-25` で拒むこと。'
 const OUT_OF_RANGE_REFUSED =
   '`GRS` は、同じ範囲の外の値を置く命令（表 T-108 の `CM-109` ・ `CM-110`）を拒むこと。'
 const NO_TRANSPARENT_OUTLINE = '`GRS` は、ハイライトボックスの枠の線にも、タスクと同じく透明（線なし）を選ばせること。'
 // Spec: IMPS-848
 const NOT_BOTH_TRANSPARENT = '`GRS` は、塗りと枠の線を同時に透明にすることを許さないこと。'
 const FILL_MAY_BE_TRANSPARENT = '`GRS` は、塗りに透明を選ばせてもよい'
-// Why: 05-07-design reads a GRS JSON document this way before the schema runs.
-const MISSING_COLUMNS_READ_AS_NULL =
-  '`GRS JSON` を読むとき、`GRS` は、スキーマを走らせる前に、`_assets/fig-erd-detail.md` の `AT-145` ・ `AT-146` ・ `AT-147` の列を持たない `HighlightBox` の項と、`AT-148` 〜 `AT-152` と `AT-168` の列を持たない `CommentBox` の項に、欠けている列を `null` として足すこと。'
 // Spec: IMPS-1309
 const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
@@ -434,9 +430,7 @@ describe('CR-558 premises: the clauses these cases read, and the fixture they st
     ]) {
       expect(REQUIREMENTS, 'the requirements lost a clause').toContain(clause)
     }
-    for (const clause of [MISSING_COLUMNS_READ_AS_NULL, WHATEVER_THE_VERSION, SILENTLY]) {
-      expect(DESIGN, 'the design lost a clause').toContain(clause)
-    }
+    // Why: retired by JDG-3306 (CR-851): the beta GRS opens no alpha file, so IMPS-1309 (missing look columns read as null) left.
   })
 
   it('T-206 and T-217 give every value these cases use one number, and S-370 names transparent', () => {
@@ -788,7 +782,7 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
   })
 })
 
-describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
+describe('GRS JSON read: a highlight box missing a look key gets nothing added, and the schema alone judges it (RS-25)', () => {
   const without = (key: 'fill' | 'stroke'): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const box of document['scheduleData']['highlightBoxes'] as Record<string, any>[]) delete box['style'][key]
@@ -803,7 +797,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     expect(read.faults.map((fault) => fault.at).join(' ')).toContain('/scheduleData/highlightBoxes/0/style')
   })
 
-  it(`${WHATEVER_THE_VERSION} -- a box without its stroke opens with no outline, and ${SILENTLY}`, () => {
+  it(`${WHATEVER_THE_VERSION} -- a box without its stroke opens with no outline (IMPS-845), and ${SILENTLY}`, () => {
     const read = documentFromJson(without('stroke'))
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     const box = (read.document.scheduleData.highlightBoxes as unknown as readonly Record<string, any>[])[0]!

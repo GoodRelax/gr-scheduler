@@ -18,7 +18,7 @@ const INFERRED =
 const OWN_TASK_GROUP =
   'もしコピーを載せたタスクグループの導出元がコピー自身かコピー元である場合、`GRS` は、`DU-1` のたどりを、コピーを載せたタスクグループの親のタスクグループから始めること。'
 const DERIVED_TASK_GROUP =
-  '導出元を持つタスクグループを導出元の `Task` と一緒にコピーしたとき、`GRS` は、コピーのタスクグループの導出元を、導出元の `Task` のコピーにすること。'
+  '代表のタスク（`representativeTaskUid`）を持つタスクグループを代表の `Task` と一緒にコピーしたとき、`GRS` は、コピーのタスクグループの代表のタスクを、代表の `Task` のコピーにすること。'
 
 const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
 const TEMPLATE_TEXT = readRepoFile(
@@ -33,8 +33,8 @@ describe('T-223 DU-1 / DU-2 -- the clauses this file is driven by still stand', 
     INFERRED,
     OWN_TASK_GROUP,
     DERIVED_TASK_GROUP,
-    '導出元を持つタスクグループを、導出元の `Task` をコピーせずにコピーしたとき、`GRS` は、コピーのタスクグループ名を、表 T-389 の `IMPS-237`・`IMPS-241` と同じ作法で確定させること。',
-    '導出元を持つタスクグループを、導出元の `Task` をコピーせずにコピーしたとき、`GRS` は、コピーのタスクグループの導出元を空にすること。',
+    '`GRS` は、コピーのタスクグループ名を、複製元の名前のまま写すこと（名前の無いタスクグループは名前の無いまま、表 T-389 の `IMPS-237`・`IMPS-241` と同じ作法）。',
+    '代表のタスクを持つタスクグループを、代表の `Task` をコピーせずにコピーしたとき、`GRS` は、コピーのタスクグループの `representativeTaskUid` を書かないこと。',
   ])('%s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })

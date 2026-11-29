@@ -1014,26 +1014,6 @@
      }
     },
     {
-     "id": "K-2",
-     "group": {
-      "ja": "タイムルーラー"
-     },
-     "name": "`{written:rulerHeightPx}`",
-     "japanese": {
-      "ja": "{ja:rulerHeightPx}"
-     }
-    },
-    {
-     "id": "K-3",
-     "group": {
-      "ja": "タイムルーラー"
-     },
-     "name": "`{written:rulerFontSizePx}`",
-     "japanese": {
-      "ja": "{ja:rulerFontSizePx}"
-     }
-    },
-    {
      "id": "K-112",
      "group": {
       "ja": "タイムルーラー"
@@ -1748,7 +1728,7 @@
      "group": {
       "ja": "画面の状態"
      },
-     "name": "`scrollDate`",
+     "name": "`{written:leftEdgeDay}`",
      "japanese": {
       "ja": "{ja:leftEdgeDay}"
      }
@@ -1758,7 +1738,7 @@
      "group": {
       "ja": "画面の状態"
      },
-     "name": "`scrollTaskGroupId`",
+     "name": "`{written:topEdgeTaskGroupId}`",
      "japanese": {
       "ja": "{ja:topEdgeTaskGroupId}"
      }
@@ -2268,7 +2248,7 @@
      "group": {
       "ja": "画面の状態"
      },
-     "name": "`scrollTaskGroupFraction`",
+     "name": "`{written:topEdgeTaskGroupOffsetPercent}`",
      "japanese": {
       "ja": "{ja:topEdgeTaskGroupOffsetPercent}"
      }
@@ -2278,19 +2258,9 @@
      "group": {
       "ja": "画面の状態"
      },
-     "name": "`scrollDateFraction`",
+     "name": "`{written:leftEdgeDayOffsetPercent}`",
      "japanese": {
       "ja": "{ja:leftEdgeDayOffsetPercent}"
-     }
-    },
-    {
-     "id": "K-138",
-     "group": {
-      "ja": "画面の状態"
-     },
-     "name": "`levelZeroTreeState`",
-     "japanese": {
-      "ja": "段 0 の木の状態"
      }
     },
     {
@@ -2298,7 +2268,7 @@
      "group": {
       "ja": "遅延診断"
      },
-     "name": "`parentTaskProgressToleranceDays`",
+     "name": "`parentTaskProgressToleranceWorkingDays`",
      "japanese": {
       "ja": "{ja:parentTaskProgressToleranceWorkingDays}（稼働日）"
      }
@@ -2340,7 +2310,7 @@
      "ja": "  `Command Palette` / `Palette Groups` / `Palette Commands` が既にあり、同じ語が別のものを指すことになる。"
     },
     {
-     "ja": "- スクロール位置の名前は `scrollDate` と `scrollTaskGroupId` とし、`scrollX` / `scrollY` にしない。  "
+     "ja": "- スクロール位置の名前は `leftEdgeDay` と `topEdgeTaskGroupId` とし、`scrollX` / `scrollY` にしない。  "
     },
     {
      "ja": "  px で持たない規則と理由は `FR-080` が持つ。"

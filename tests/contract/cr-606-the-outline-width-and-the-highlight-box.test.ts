@@ -43,12 +43,12 @@ const FR_019_NO_LINE = '`GRS` は、ハイライトボックスの枠の線に�
 // Spec: IMPS-848
 const FR_019_NOT_BOTH = '`GRS` は、塗りと枠の線を同時に透明にすることを許さないこと。'
 const FR_019_NULL_FILL =
-  '塗りの色の列が `null` のとき、`GRS` は、テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）で塗ること。'
-const FR_019_NULL_DEFAULTS = '線の太さと透過率の列が `null` のとき、`GRS` は、表 T-217 の同じ列の既定で描くこと。'
+  '塗りの色の `type` が `theme` のとき、`GRS` は、テーマの色（`_assets/tbl-settings.md` の 表 T-236 の `S-155`）で塗ること。'
+const FR_019_NULL_DEFAULTS = '線（`stroke`）の鍵が無いとき、`GRS` は、枠を描かないこと。'
 const FR_019_PLACED_UNFILLED =
-  'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りの色の列に 表 T-217 の `S-370`（透明）をコピーすること。'
+  'ハイライトボックスを置くとき（表 T-108 の `CM-52`）、`GRS` は、塗りに 表 T-217 の `S-370`（透明 —— テーマの色を不透明度 0 で）を置くこと。'
 const HB_12_SAME_BAND = '枠の線が透明（線なし）でも、`GRS` は、掴み代を同じ所に同じ幅で置くこと。'
-const IV_9_BOTH_ENTITIES = '`TaskVisual` と `HighlightBox` のそれぞれで、`fillColor` と `strokeColor` が同時に透明でないこと'
+const IV_9_BOTH_ENTITIES = '`Task` の `grs.style` が `fill` と `stroke` の両方を欠かないこと、および `HighlightBox` が `style.stroke` を欠いたまま `style.fill.opacityPercent` を 0 にしないこと'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const ERD_DETAIL = unbroken(readRepoFile(join(SPEC, '_assets', 'fig-erd-detail.md'), 'utf8').replace(/\r\n/g, '\n'))

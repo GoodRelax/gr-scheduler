@@ -171,7 +171,7 @@ const STARTING_STAMP = {
   fileSavedAt: '2026-08-19T09:00:00Z',
 } as const
 
-const SJ_2_NO_STEP = '`SJ-2` で `treeState` の値が 1 つも変わらないとき、`GRS` は、取り消しの段を積まないこと。'
+const SJ_2_NO_STEP = '`SJ-2` で `showMode` の値が 1 つも変わらないとき、`GRS` は、取り消しの段を積まないこと。'
 
 const OPEN_SCHEDULE: Loose = {
   ...SMALL_SCHEDULE,

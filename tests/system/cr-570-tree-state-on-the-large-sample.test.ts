@@ -46,14 +46,14 @@ import {
 } from './cr-570-tree-state-stage'
 
 const HF_2_BY_T_328 =
-  '`Expand Below Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `allBelowOpenPressed` の行に従わせること'
-const HF_3_BY_T_328 = '`Retract Into Parent Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `hidePressed` の行に従わせること'
+  '`Expand Below Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `expandBelowPressed` の行に従わせること'
+const HF_3_BY_T_328 = '`Retract Into Parent Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `retractIntoParentPressed` の行に従わせること'
 const HF_8_BY_T_328 =
-  '人が全体表示（`FR-055`）を求めたとき、`GRS` は、タスクグループと段 0 の値を `_assets/tbl-state-machines.md` の 表 T-328 の `fitPressed` の行と根の升に従って戻すこと'
-const HF_10_BY_T_328 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループと段 0 が取る値を 表 T-328 の `everyTaskGroupOpenPressed` の行と根の升に従わせること'
-const HF_11_BY_T_328 = '`Collapse Below Button` を押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `allBelowFoldPressed` の行に従わせること'
-const HF_13_BY_T_328 = '`Expand One Level Button` を押したとき、`GRS` は、押したタスクグループと格納した直下の子が取る値を 表 T-328 の `oneLevelOpenPressed` の行に従わせること'
-const FR_031_SHRINK_WRITES_TWICE = '縦軸を縮める入力が 1 回あったとき、`GRS` は、縮める側の端で倍率を書き換えないとき（`IMPS-223`）を除き、入力を 2 つの書き込みに分け'
+  '人が全体表示（`FR-055`）を求めたとき、`GRS` は、タスクグループの値を `_assets/tbl-state-machines.md` の 表 T-328 の `fitPressed` の行に従って戻すこと'
+const HF_10_BY_T_328 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `expandBelowPressed` の行（根を押したもの、`IMPS-1990`）に従わせること'
+const HF_11_BY_T_328 = '`Collapse Below Button` を押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `collapseBelowPressed` の行に従わせること'
+const HF_13_BY_T_328 = '`Expand One Level Button` を押したとき、`GRS` は、押したタスクグループの直下の子と、押したタスクグループへの道が取る値を 表 T-328 の `expandOneLevelPressed` の行に従わせること'
+const FR_031_SHRINK_ZOOM_ONLY = '縦軸を縮める入力が 1 回あったとき、`GRS` は、縮める側の端で倍率を書き換えないとき（`IMPS-223`）を除き、縦の倍率か自動で出す深さを置く書き込み'
 
 let browser: Browser | null = null
 
@@ -125,8 +125,8 @@ test('the manuscript: HF-2, HF-3, HF-8, HF-10, HF-11, HF-13 send their values to
   expect(REQUIREMENTS).toContain(HF_10_BY_T_328)
   expect(REQUIREMENTS).toContain(HF_11_BY_T_328)
   expect(REQUIREMENTS).toContain(HF_13_BY_T_328)
-  expect(REQUIREMENTS).toContain(FR_031_SHRINK_WRITES_TWICE)
-  expect(said('HF-10')).toContain('everyTaskGroupOpenPressed')
+  expect(REQUIREMENTS).toContain(FR_031_SHRINK_ZOOM_ONLY)
+  expect(said('HF-10')).toContain('expandBelowPressed')
 })
 
 test.describe('CR-570 section 9 on sample-large-erp-program.ja.xml', () => {

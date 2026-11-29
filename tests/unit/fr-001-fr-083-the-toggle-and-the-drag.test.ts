@@ -81,7 +81,7 @@ const ARMING_IS_NOT_REFUSED_FOR_A_SELECTION =
   '`GRS` は、選んでいるものが在ることを理由に構えを拒まないこと。'
 
 const FR_083_THE_ARMING_STANDS_THROUGH_A_REFUSAL =
-  'もし `GRS` が形状の変更を拒んだ場合（`CM-20`）、`GRS` は押した入口の形状を構えること。'
+  'もし `GRS` が形状の変更を拒んだ場合（`CM-106`）、`GRS` は押した入口の形状を構えること。'
 
 const BAR_SHAPE_DRAG_MAKES_THE_SPAN =
   'バーの形状（表 T-012 の `SH-1` 〜 `SH-4`）を構えている間、ドラッグしたとき、`GRS` は引いた期間のタスクを作ること。'

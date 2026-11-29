@@ -20,7 +20,6 @@ import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
-const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8').replace(/\r\n/g, '\n'))
 const ERD_DETAIL = unbroken(readRepoFile(join(SPEC, '_assets', 'fig-erd-detail.md'), 'utf8').replace(/\r\n/g, '\n'))
 const DOCUMENT_COMMANDS = readRepoFile(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8').replace(/\r\n/g, '\n')
 
@@ -28,10 +27,10 @@ const DOCUMENT_COMMANDS = readRepoFile(join(SPEC, '_assets', 'tbl-document-comma
 const NULL_DRAWS_DEFAULT =
   '字の大きさの列（`AT-168`）が `null` のとき、`GRS` は、表 T-217 の `S-624` の既定で描くこと'
 const DEFAULT_NOT_STEP = '`GRS` は、字の大きさの既定を文書の文字サイズ（表 T-215）に従わせないこと'
-const PLACED_WITH_NULLS = 'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、6 列を `null` とすること'
+const PLACED_WITH_NULLS = 'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、3 つの色をテーマの色とし、線の太さを 表 T-217 の `S-374`、塗りの不透明度を `S-375`、字の大きさ（`AT-168`）を `S-624` の既定とすること'
 // Spec: FR-097, IMPS-1030
 const SIZE_IS_OWN_OR_DEFAULT =
-  '`GRS` は、箱の文字の大きさを、箱の `CommentBox.fontSizePx`（`_assets/fig-erd-detail.md` の `AT-168`）が `null` でなければ `fontSizePx` の値（px）とし、`null` なら `_assets/tbl-settings.md` の 表 T-217 の `S-624` の既定とすること。`GRS` は、1 行の高さを、文字の大きさに等しいものとして数えること。'
+  '`GRS` は、箱の文字の大きさを、箱の `CommentBox.style.font.sizePx`（`_assets/fig-erd-detail.md` の `AT-168`）が `null` でなければ `sizePx` の値（px）とし、`null` なら `_assets/tbl-settings.md` の 表 T-217 の `S-624` の既定とすること。`GRS` は、1 行の高さを、文字の大きさに等しいものとして数えること。'
 // Spec: IMPS-1031
 const RANGE_IS_S_624 =
   '`GRS` は、`AT-168` の範囲を、`_assets/tbl-settings.md` の 表 T-217 の `S-624` とすること。`GRS` は、範囲の外の値を置く命令（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-109`）を拒むこと。`GRS` は、読んだ値を範囲へ寄せて描くこと（`FR-019` の太さと同じ規則）。'
@@ -50,8 +49,6 @@ const PR_48_BELOW_FONT_SIZE = '本文の欄とフォントサイズの欄（`PR-
 const PR_50_SHOWS_DEFAULT = '列が `null` の箱は、既定の値（`_assets/tbl-settings.md` の表 T-217 の `S-624`）を欄に出す'
 const PR_50_EMPTY_IS_NULL = '欄を空にして確定すると `null` に戻る。'
 // Spec: AT-168
-const MISSING_COLUMNS_READ_AS_NULL =
-  '`GRS JSON` を読むとき、`GRS` は、スキーマを走らせる前に、`_assets/fig-erd-detail.md` の `AT-145` ・ `AT-146` ・ `AT-147` の列を持たない `HighlightBox` の項と、`AT-148` 〜 `AT-152` と `AT-168` の列を持たない `CommentBox` の項に、欠けている列を `null` として足すこと。'
 const MISSING_COLUMN_DEFAULT_DIFFERS =
   '`AT-168` だけは、列を足す前の造りが文書の文字サイズで描いていた大きさと違う既定（同表の `S-624`）で描く'
 
@@ -252,11 +249,11 @@ const attributeOf = (tag: string, name: string): string | null => new RegExp(`\\
 
 describe('CR-811 premises: the clauses these cases read, and the numbers they stand on', () => {
   it('FR-019, FR-097, FR-077, FR-006, T-016 PR-50 and 05-07-design say it, word for word', () => {
-    for (const clause of [NULL_DRAWS_DEFAULT, DEFAULT_NOT_STEP, PLACED_WITH_NULLS, SIZE_IS_OWN_OR_DEFAULT, RANGE_IS_S_624, WIDTH_FROM_ESTIMATE, BELOW_FONT_MIN, FLOOR_NOT_APPLIED, BOX_FONT_NOT_FLOORED, FR_006_FONT_SIZE_BELOW_BODY, FR_006_LOOK_ORDER]) {
+    // Why: retired by JDG-3309 (CR-851): a comment box always holds style.font.sizePx, so FR-019 lost its null sentence.
+    for (const clause of [DEFAULT_NOT_STEP, PLACED_WITH_NULLS, SIZE_IS_OWN_OR_DEFAULT, RANGE_IS_S_624, WIDTH_FROM_ESTIMATE, BELOW_FONT_MIN, FLOOR_NOT_APPLIED, BOX_FONT_NOT_FLOORED, FR_006_FONT_SIZE_BELOW_BODY, FR_006_LOOK_ORDER]) {
       expect(REQUIREMENTS, 'the requirements lost a clause').toContain(clause)
     }
-    expect(DESIGN, 'the design lost the read clause').toContain(MISSING_COLUMNS_READ_AS_NULL)
-    expect(DESIGN, 'the design lost the default clause').toContain(MISSING_COLUMN_DEFAULT_DIFFERS)
+    // Why: retired by JDG-3306 (CR-851): the beta GRS opens no alpha file, so IMPS-1309 (missing look columns read as null) left.
     const items = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-property-items.md'), 'utf8').replace(/\r\n/g, '\n').replace(/<br>/g, ''))
     expect(items, 'T-016 lost the PR-50 default clause').toContain(PR_50_SHOWS_DEFAULT)
     expect(items, 'T-016 lost the PR-50 empty clause').toContain(PR_50_EMPTY_IS_NULL)
@@ -486,7 +483,7 @@ describe(`T-108 CM-109: ${RANGE_IS_S_624.slice(0, 60)}...`, () => {
   })
 })
 
-describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
+describe('GRS JSON read: a comment box missing style.font.sizePx gets nothing added, and the schema refuses it (RS-25)', () => {
   const withoutColumn = (schemaVersion?: string): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const note of document['scheduleData']['commentBoxes'] as Record<string, any>[]) delete note['style']['font']['sizePx']

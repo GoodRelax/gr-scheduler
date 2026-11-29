@@ -1142,6 +1142,7 @@ def settings_constants():
 CONSTANTS_READ = []
 
 
+# Spec: TP-9
 def ladder_depth(ratio):
     """TP-9: the deepest depth whose S-87/S-88 threshold the vertical ratio reaches (FR-018).
 

@@ -8,13 +8,13 @@ import { bare, bareAll, specTable } from '../contract/spec-table'
 import { selfAndDescendants, stage, styleMap, wiringOf, type FakeElement } from '../fixtures/fake-browser'
 import { REQUIREMENTS, taskGroupDocument, rowOf, shell, type TaskGroupSeed, type ShellBench } from './cr-541-stage'
 
-const Q02 = '`Expand Below Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `allBelowOpenPressed` の行に従わせること。'
+const Q02 = '`Expand Below Button` を押したとき、`GRS` は、タスクグループが取る値を `_assets/tbl-state-machines.md` の 表 T-328 の `expandBelowPressed` の行に従わせること。'
 const Q03 = '`GRS` は、`Expand Below Button` を、押しても何も変わらないときだけ `FR-029` に従って薄く描くこと。'
 const Q04 = '`GRS` は、並びのいちばん右のボタンの外形と、タスクグループパネルの右端とのあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-313` とすること。'
-const Q05 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループと段 0 が取る値を 表 T-328 の `everyTaskGroupOpenPressed` の行と根の升に従わせること。'
+const Q05 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `expandBelowPressed` の行（根を押したもの、`IMPS-1990`）に従わせること。'
 const Q06 = '`GRS` は、描かれていないタスクグループ（`FR-018` の 表 T-329）が 1 つも無いときだけ、`HF-10` のボタンを `FR-029` に従って薄く描くこと。'
 // Spec: IMPS-778
-const FR_018_ONLY_T_328 = '⭐ `GRS` は、`treeState` の値を書き換える入口と先の値を、段 0 の折りたたみ（`_assets/tbl-settings.md` の 表 T-203 の `S-418`）を含めて、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること。`GRS` は、表 T-328 に無い操作で `treeState` の値を書き換えないこと。'
+const FR_018_ONLY_T_328 = '⭐ `GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
 const ON_THE_PANEL = specTable('T-109').rows.filter((one) =>
@@ -87,7 +87,7 @@ describe('CR-541 / CR-570 -- the clauses still stand in the manuscript', () => {
   })
 })
 
-describe('HF-2 [vv] on one task group (T-328 allBelowOpenPressed)', () => {
+describe('HF-2 [vv] on one task group (T-328 expandBelowPressed)', () => {
   it(Q02, () => {
     const built = bench(withModes({ [G1]: 'hidden' }))
     built.press(TASK_GROUP_PANEL, OPEN_ALL_BELOW, B)
@@ -137,7 +137,7 @@ describe('HF-2 [vv] on one task group (T-328 allBelowOpenPressed)', () => {
   })
 })
 
-describe('HF-10 [vv] at the head of the panel (T-328 everyTaskGroupOpenPressed)', () => {
+describe('HF-10 [vv] at the head of the panel (T-328 expandBelowPressed on the root)', () => {
   it(Q05, () => {
     const built = bench(withModes({ [C1]: 'shown', [C2]: 'shown', [G1]: 'hidden', [Z1]: 'hiddenUntilZoomIn' }))
     built.press(TASK_GROUP_PANEL, HEAD_OPEN_EVERY_TASK_GROUP, null)

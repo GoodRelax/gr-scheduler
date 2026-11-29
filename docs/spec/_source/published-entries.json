@@ -31,7 +31,7 @@
    "component": "Schedule",
    "members": [
     {
-     "name": "Schedule",
+     "name": "ScheduleData",
      "note": {
       "ja": [
        "型。",
@@ -260,7 +260,7 @@
      }
     },
     {
-     "name": "DelayFixRow",
+     "name": "FixProposalRow",
      "note": {
       "ja": [
        "型。",
@@ -269,7 +269,7 @@
      }
     },
     {
-     "name": "DelayFixLogRow",
+     "name": "FixLogRow",
      "note": {
       "ja": [
        "型。",
@@ -283,7 +283,7 @@
       "ja": [
        "型。",
        "人が修正案の 1 行に入れたチェック・選んだ択・書き換えた日付（表 T-346 の `RW-16`）。",
-       "欄: `key`（修正案の行の鍵 —— `DelayFixRow` の `key`）・`checked`（チェック、無しは行の既定）・`choice`（選んだ択の鍵 —— その行の `choices` の 1 つの `key`、無しは選ばない）・`date`（書き換えた日付 yyyy-mm-dd、無しは書き換えない）。",
+       "欄: `key`（修正案の行の鍵 —— `FixProposalRow` の `key`）・`checked`（チェック、無しは行の既定）・`choice`（選んだ択の鍵 —— その行の `choices` の 1 つの `key`、無しは選ばない）・`date`（書き換えた日付 yyyy-mm-dd、無しは書き換えない）。",
        "択が 1 つの選ぶの行では、`checked` が真なら `choice` が無くてもその択を採る（表 T-374 の `FM-1`）。",
        "4 つの欄はどれも持ち、無しは `null` である"
       ]
@@ -659,14 +659,6 @@
       "ja": [
        "日を日付の字面に戻す。",
        "日を表す鍵の字であり、列へ書く字は側ごとの関数が作る（`UF-170`）"
-      ]
-     }
-    },
-    {
-     "name": "blankTaskVisual",
-     "note": {
-      "ja": [
-       "`taskUid` のほかがすべて `null` の `TaskVisual`（表 T-220 の `IV-23`）"
       ]
      }
     },
@@ -1107,15 +1099,6 @@
      }
     },
     {
-     "name": "customColorOf",
-     "note": {
-      "ja": [
-       "カスタムカラーを明暗の 2 つの側に分ける。",
-       "`CV-2`"
-      ]
-     }
-    },
-    {
      "name": "customSideOf",
      "note": {
       "ja": [
@@ -1130,16 +1113,6 @@
       "ja": [
        "カスタムカラーを選んだときの新しい綴り。",
        "`CV-4`"
-      ]
-     }
-    },
-    {
-     "name": "TRANSPARENT",
-     "note": {
-      "ja": [
-       "透明の色の綴り（`_assets/tbl-settings.md` の `S-324`）。",
-       "色の列が透明を取るかの判じ・注記の命令・プロパティパネルの色の欄・描く所が同じ 1 つを読む。",
-       "`DomScreenSurface` は `Schedule` への辺を持たないので、色の欄の記述（`PI-37` の `ScreenView`）が運ぶ透明の名を読み、綴りを書かない"
       ]
      }
     },
@@ -1312,6 +1285,231 @@
        "この PC の 1 月 1 日と 7 月 1 日の UTC の差（分）"
       ]
      }
+    },
+    {
+     "name": "Color",
+     "note": {
+      "ja": [
+       "型。",
+       "色（表 T-056 の `ET-34`）—— `theme`・`palette`・`custom` の和"
+      ]
+     }
+    },
+    {
+     "name": "ColumnShape",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-058 の列の値の形（種類・選択肢・下限・上限・必須）"
+      ]
+     }
+    },
+    {
+     "name": "CommentBoxStyle",
+     "note": {
+      "ja": [
+       "型。",
+       "コメントボックスの見た目（表 T-056 の `ET-41`）"
+      ]
+     }
+    },
+    {
+     "name": "HighlightBoxStyle",
+     "note": {
+      "ja": [
+       "型。",
+       "ハイライトボックスの見た目（表 T-056 の `ET-40`）"
+      ]
+     }
+    },
+    {
+     "name": "ImportOrigin",
+     "note": {
+      "ja": [
+       "型。",
+       "取り込んだ元の記録（表 T-056 の `ET-12`）"
+      ]
+     }
+    },
+    {
+     "name": "LeaderTarget",
+     "note": {
+      "ja": [
+       "型。",
+       "コメントボックスの引出し線の先（表 T-056 の `ET-22`）"
+      ]
+     }
+    },
+    {
+     "name": "MspdiElement",
+     "note": {
+      "ja": [
+       "型。",
+       "GRS が実体として持たない MSPDI の要素まるごと（表 T-056 の `ET-15`）"
+      ]
+     }
+    },
+    {
+     "name": "MspdiValue",
+     "note": {
+      "ja": [
+       "型。",
+       "MSPDI の要素の値（表 T-056 の `ET-31`）"
+      ]
+     }
+    },
+    {
+     "name": "Paint",
+     "note": {
+      "ja": [
+       "型。",
+       "塗り（表 T-056 の `ET-36`）"
+      ]
+     }
+    },
+    {
+     "name": "Passthrough",
+     "note": {
+      "ja": [
+       "型。",
+       "1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（表 T-056 の `ET-32`）"
+      ]
+     }
+    },
+    {
+     "name": "PredecessorLink",
+     "note": {
+      "ja": [
+       "型。",
+       "先行の依存の 1 本（表 T-056 の `ET-3`）"
+      ]
+     }
+    },
+    {
+     "name": "StandardUtcOffset",
+     "note": {
+      "ja": [
+       "型。",
+       "標準時の UTC の差（表 T-056 の `ET-30`、表 T-376）"
+      ]
+     }
+    },
+    {
+     "name": "StoredText",
+     "note": {
+      "ja": [
+       "型。",
+       "保存した日時の字 —— 無いときは `null` か `undefined`（`AT-28`・`AT-29`）"
+      ]
+     }
+    },
+    {
+     "name": "Stroke",
+     "note": {
+      "ja": [
+       "型。",
+       "線（表 T-056 の `ET-37`）"
+      ]
+     }
+    },
+    {
+     "name": "THEME_COLOR",
+     "note": {
+      "ja": [
+       "テーマの色（`{\"type\": \"theme\"}`、`AT-233`）—— 誰も選んでいない色であり、置き場の持つテーマの色で描く"
+      ]
+     }
+    },
+    {
+     "name": "TaskStyle",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクの見た目（表 T-056 の `ET-11`）"
+      ]
+     }
+    },
+    {
+     "name": "blankTaskStyle",
+     "note": {
+      "ja": [
+       "色も形も誰も選んでいない `Task` の見た目 —— テーマの塗りと線、1 px の線、その種の既定の形（`AT-100`・`AT-101`）"
+      ]
+     }
+    },
+    {
+     "name": "bySiblingIndex",
+     "note": {
+      "ja": [
+       "兄弟のタスクグループの並びの比べ方 —— `siblingIndex` の小さい順、持たないものは後ろに配列の順（`AT-55`）"
+      ]
+     }
+    },
+    {
+     "name": "dateTextOf",
+     "note": {
+      "ja": [
+       "暦の日を日付の字にする"
+      ]
+     }
+    },
+    {
+     "name": "isTaskGroupColor",
+     "note": {
+      "ja": [
+       "値がタスクグループの色（黒を除く色、表 T-056 の `ET-35`、表 T-017b の `CV-9`）か"
+      ]
+     }
+    },
+    {
+     "name": "projectOf",
+     "note": {
+      "ja": [
+       "スケジュールデータの `project` を読む"
+      ]
+     }
+    },
+    {
+     "name": "scheduleDataZoneKeyOf",
+     "note": {
+      "ja": [
+       "スケジュールデータのタイムゾーンの 表 T-376 の鍵（`AT-157`）"
+      ]
+     }
+    },
+    {
+     "name": "standardTimeZoneKeyOf",
+     "note": {
+      "ja": [
+       "標準時の UTC の差から 表 T-376 の標準時の行の鍵を引く"
+      ]
+     }
+    },
+    {
+     "name": "timeZoneKeyOf",
+     "note": {
+      "ja": [
+       "UTC の差と標準時か夏時間かから 表 T-376 の鍵を引く（`S-575`）"
+      ]
+     }
+    },
+    {
+     "name": "utcOffsetOfKey",
+     "note": {
+      "ja": [
+       "表 T-376 の標準時の行の鍵から UTC の差を引く。",
+       "標準時の行の鍵でなければ `null`"
+      ]
+     }
+    },
+    {
+     "name": "withPredecessorLinks",
+     "note": {
+      "ja": [
+       "`Task` の先行の依存の並びを差し替える。",
+       "並びが空になれば鍵を除く（`AT-42`）"
+      ]
+     }
     }
    ]
   },
@@ -1330,7 +1528,7 @@
      }
     },
     {
-     "name": "TableViews",
+     "name": "TableWindows",
      "note": {
       "ja": [
        "型。",
@@ -1383,6 +1581,181 @@
        "⭐ 公開したのは、`FR-039` が両端で巡らせることを禁じており、端を余りで数える側と段を進める側が同じ 1 本を読まねばならないからである"
       ]
      }
+    },
+    {
+     "name": "CanvasElementKey",
+     "note": {
+      "ja": [
+       "型。",
+       "`scheduleCanvasElements` の鍵の 1 つ（描く要素、表 T-201）"
+      ]
+     }
+    },
+    {
+     "name": "DisplayScaleRatio",
+     "note": {
+      "ja": [
+       "型。",
+       "`displayScaleRatio` の値"
+      ]
+     }
+    },
+    {
+     "name": "ResourceTableWindow",
+     "note": {
+      "ja": [
+       "型。",
+       "担当リストの表のウィンドウの見え方（表 T-372）"
+      ]
+     }
+    },
+    {
+     "name": "StoredTopEdge",
+     "note": {
+      "ja": [
+       "型。",
+       "`scrollPosition` の上の端（`topEdgeTaskGroupId` と `topEdgeTaskGroupOffsetPercent`）"
+      ]
+     }
+    },
+    {
+     "name": "StoredViewPlace",
+     "note": {
+      "ja": [
+       "型。",
+       "`scrollPosition` を、左の端の日と上の端のタスクグループの割合で読んだ値"
+      ]
+     }
+    },
+    {
+     "name": "TaskTableWindow",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクの表を持つウィンドウ（検索ウィンドウ・遅延診断レポート）の見え方（表 T-372）"
+      ]
+     }
+    },
+    {
+     "name": "automaticallyShownDepthOf",
+     "note": {
+      "ja": [
+       "`verticalZoom.automaticallyShownDepth` を読む"
+      ]
+     }
+    },
+    {
+     "name": "dayWidthPxOf",
+     "note": {
+      "ja": [
+       "`dayWidthPx` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "displayScaleRatioOf",
+     "note": {
+      "ja": [
+       "`displayScaleRatio` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "isCanvasElementVisible",
+     "note": {
+      "ja": [
+       "描く要素（`scheduleCanvasElements` の鍵の 1 つ）を描くか"
+      ]
+     }
+    },
+    {
+     "name": "isTimeOfDayVisibleOf",
+     "note": {
+      "ja": [
+       "`isTimeOfDayVisible` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "pinnedTaskGroupIdsOf",
+     "note": {
+      "ja": [
+       "`pinnedTaskGroupIds` を読む。",
+       "鍵が無ければ空"
+      ]
+     }
+    },
+    {
+     "name": "scrollPositionOf",
+     "note": {
+      "ja": [
+       "左の端と上の端の値から `scrollPosition` を作る。",
+       "どちらかの端が無ければ `automatic`"
+      ]
+     }
+    },
+    {
+     "name": "storedTopEdgeOf",
+     "note": {
+      "ja": [
+       "上の端だけを `scrollPosition` の形にする（タスクグループだけを回すスクロール、`HF-15`）。",
+       "タスクグループが無ければ `null`"
+      ]
+     }
+    },
+    {
+     "name": "storedViewPlaceOf",
+     "note": {
+      "ja": [
+       "`scrollPosition` を、左の端の日と上の端のタスクグループの割合で読む（表 T-024a の `OP-10`）"
+      ]
+     }
+    },
+    {
+     "name": "taskGroupPanelWidthPxOf",
+     "note": {
+      "ja": [
+       "`taskGroupPanelWidthPx` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "taskPlacementDirectionOf",
+     "note": {
+      "ja": [
+       "`taskPlacementDirection` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "verticalZoomRatioOf",
+     "note": {
+      "ja": [
+       "`verticalZoom.ratio` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "withDayWidthPx",
+     "note": {
+      "ja": [
+       "`dayWidthPx` を書き換えた設定"
+      ]
+     }
+    },
+    {
+     "name": "withVerticalZoomRatio",
+     "note": {
+      "ja": [
+       "`verticalZoom.ratio` を書き換えた設定"
+      ]
+     }
     }
    ]
   },
@@ -1414,6 +1787,15 @@
       "ja": [
        "照合。",
        "表 T-035 の `AG-2`"
+      ]
+     }
+    },
+    {
+     "name": "Editor",
+     "note": {
+      "ja": [
+       "型。",
+       "書き込んだ者（表 T-056 の `ET-23`）—— 人か AI エージェントか"
       ]
      }
     }
@@ -1919,6 +2301,14 @@
        "飛ぶ先・飛んだ先の印の先のタスクかコメントボックス（表 T-332 の `SJ-1`・`SJ-10`）"
       ]
      }
+    },
+    {
+     "name": "unnamedOutlineWidthOf",
+     "note": {
+      "ja": [
+       "幅を名指さない予定の輪郭の太さ（`S-39` に表示倍率だけを掛けた値、表 T-339 の `BL-3`）"
+      ]
+     }
     }
    ]
   },
@@ -2049,6 +2439,15 @@
        "送った先の印を付けた線（同表の `EL-19`）は、両端が見えている線と同じに決める。",
        "帯が無ければ偽。",
        "⭐ 公開したのは、帯の規則を `src/` の 2 か所に置かないためである（`FR-098`） —— `SvgRenderer` が帯の層へ描く線と、当たり判定が帯で切らない線が同じ 1 つを読む"
+      ]
+     }
+    },
+    {
+     "name": "drawnTipLanePercentsOf",
+     "note": {
+      "ja": [
+       "タスクに吸着した線先を描いた所を、そのタスクの帯の % で求める（`IMPS-833`、`FR-019`）。",
+       "削除が、人が見た所に線先を残すために読む"
       ]
      }
     }
@@ -2501,17 +2900,17 @@
      }
     },
     {
-     "name": "TableView",
+     "name": "TableWindow",
      "note": {
       "ja": [
        "型。",
        "1 つの表の見え方 —— 表示の列の値と日程抽出の入切・列のフィルター・並べ替え（`FR-151` の 表 T-353 の `TV-2`・`TV-5`、列のフィルターと並べ替えの形は 表 T-372）。",
-       "`editTableWindow`（表 T-108 の `CM-112`）が運ぶ値であり、文書の形（`PI-2` の `TableViews`）とは「表示」の鍵の名だけが違う"
+       "`editTableWindow`（表 T-108 の `CM-112`）が運ぶ値であり、文書の形（`PI-2` の `TableWindows`）とは「表示」の鍵の名だけが違う"
       ]
      }
     },
     {
-     "name": "tableViewOf",
+     "name": "tableWindowOf",
      "note": {
       "ja": [
        "文書設定から 1 つの表の見え方を読む（`FR-151`）。",
@@ -2520,7 +2919,7 @@
      }
     },
     {
-     "name": "tableViewsKeptIn",
+     "name": "tableWindowsKeptIn",
      "note": {
       "ja": [
        "表の見え方から、日程に無い `Task.uid`・`Resource.uid` を外す（表 T-024a の `OP-18`、表 T-050 の `CD-1`・`CD-2`・`CD-5`）。",
@@ -2551,6 +2950,81 @@
      "note": {
       "ja": [
        "選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え）"
+      ]
+     }
+    },
+    {
+     "name": "DrawnTipLanePercents",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクに吸着した線先を、画面がそのタスクの帯の何 % に描いたか（`CommentBox.id` ごと、`IMPS-833`）"
+      ]
+     }
+    },
+    {
+     "name": "TABLE_WINDOW_NAMES",
+     "note": {
+      "ja": [
+       "表のウィンドウの名（`tableWindows` の鍵）を表 T-353 の順に並べたもの"
+      ]
+     }
+    },
+    {
+     "name": "TableWindowName",
+     "note": {
+      "ja": [
+       "型。",
+       "表のウィンドウの名（`tableWindows` の鍵、`FR-151` の 表 T-372）"
+      ]
+     }
+    },
+    {
+     "name": "VisibleElement",
+     "note": {
+      "ja": [
+       "型。",
+       "描く要素の 1 つ（表 T-202、`FR-049`）"
+      ]
+     }
+    },
+    {
+     "name": "listsOf",
+     "note": {
+      "ja": [
+       "スケジュールデータの並びを、無い鍵を空の並びとして読む"
+      ]
+     }
+    },
+    {
+     "name": "settingsOf",
+     "note": {
+      "ja": [
+       "文書の `documentSettings` を読む"
+      ]
+     }
+    },
+    {
+     "name": "tableWindowEditOf",
+     "note": {
+      "ja": [
+       "表のウィンドウの今の見え方を次の見え方へ変える命令（表 T-108 の `CM-112`）を作る"
+      ]
+     }
+    },
+    {
+     "name": "withOptional",
+     "note": {
+      "ja": [
+       "任意の鍵を書く —— 値が無ければ鍵を除く"
+      ]
+     }
+    },
+    {
+     "name": "withScheduleData",
+     "note": {
+      "ja": [
+       "文書のスケジュールデータの並びを差し替えた文書"
       ]
      }
     }
@@ -3054,6 +3528,32 @@
        "目盛の時計の段 1 つ"
       ]
      }
+    },
+    {
+     "name": "THEME_HUE_ROSTER",
+     "note": {
+      "ja": [
+       "テーマの色相の並び（`S-73`、表 T-305）。",
+       "プロパティパネルがこの名で読む"
+      ]
+     }
+    },
+    {
+     "name": "colorTextOf",
+     "note": {
+      "ja": [
+       "色を、いま描いている明暗の側の CSS の色の字にする（表 T-017b の `CV-1`・`CV-3`）。",
+       "色が無ければ `null`"
+      ]
+     }
+    },
+    {
+     "name": "themeHueDegreesOf",
+     "note": {
+      "ja": [
+       "`themeHue` を色相の度で読む（`S-73`）"
+      ]
+     }
     }
    ]
   },
@@ -3126,6 +3626,15 @@
       "ja": [
        "表 T-024 の行 ID から、その形式の拡張子を答える。",
        "⭐ 殻が形式の名簿を直に読まないために公開した —— 表 T-248 の `JF-3`"
+      ]
+     }
+    },
+    {
+     "name": "WrittenVersions",
+     "note": {
+      "ja": [
+       "型。",
+       "書き出す文書に載せる版（`schemaVersionUtc` と、あれば `buildVersionUtc`）"
       ]
      }
     }
@@ -3396,6 +3905,16 @@
        "`DR-1` に反する箇所"
       ]
      }
+    },
+    {
+     "name": "ScheduleDocument",
+     "note": {
+      "ja": [
+       "型。",
+       "GRS JSON の 1 ファイルの根（表 T-056 の `ET-20`）。",
+       "`Document` はこの型の別名である"
+      ]
+     }
     }
    ]
   },
@@ -3467,7 +3986,7 @@
      "name": "displayScaleFractionOf",
      "note": {
       "ja": [
-       "表示の倍率だけの比（`S-234` を 100 で割った値）であり、`S-236` を掛けない。",
+       "表示の倍率だけの比（`S-234`）であり、`S-236` を掛けない。",
        "表 T-252 の `DS-13` がタスクグループの最小の高さを表示の倍率 100 の画面の px として描くと定めるので、`ScheduleLayout` が同じ 1 本を問う"
       ]
      }
@@ -3511,6 +4030,14 @@
      "note": {
       "ja": [
        "タイムゾーンの段 1 つの高さ（3 段の帯の 1 段ぶん）"
+      ]
+     }
+    },
+    {
+     "name": "rulerFontSizePxOf",
+     "note": {
+      "ja": [
+       "ルーラーの字の大きさ（px）"
       ]
      }
     }
@@ -4546,6 +5073,14 @@
        "`AM-28` が、人の画面と同じ行を返すために読む"
       ]
      }
+    },
+    {
+     "name": "converterAddress",
+     "note": {
+      "ja": [
+       "alpha の文書を beta へ変える変換のページの宛先"
+      ]
+     }
     }
    ]
   },
@@ -5023,7 +5558,7 @@
      "note": {
       "ja": [
        "型。",
-       "`PI-9` の `TableView` を、画面の側（`ScreenRenderer`・`SingleHtmlShell`）が根の状態の名と一緒に読めるように公開する —— 型は 1 つである"
+       "`PI-9` の `TableWindow` を、画面の側（`ScreenRenderer`・`SingleHtmlShell`）が根の状態の名と一緒に読めるように公開する —— 型は 1 つである"
       ]
      }
     },
@@ -5031,7 +5566,7 @@
      "name": "tableViewOf",
      "note": {
       "ja": [
-       "`PI-9` の `tableViewOf` を、同じ理由で公開する —— 読み手は 1 本である"
+       "`PI-9` の `tableWindowOf` を、同じ理由で公開する —— 読み手は 1 本である"
       ]
      }
     },
@@ -5211,7 +5746,7 @@
      "name": "taskGroupTreeWrites",
      "note": {
       "ja": [
-       "表 T-328 の出来事 1 つが書き換える木の状態と段 0 の値"
+       "表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値"
       ]
      }
     },
@@ -5220,7 +5755,7 @@
      "note": {
       "ja": [
        "親の下に新しいタスクグループを立てる書き込み（`HF-14`）。",
-       "木の状態の書き込みと同じ束に入れる"
+       "`showMode` の書き込みと同じ束に入れる"
       ]
      }
     }

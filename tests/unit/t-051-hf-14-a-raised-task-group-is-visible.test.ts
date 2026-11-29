@@ -290,9 +290,9 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⛔⛔ HF-14 keeps the raised task group visible by the tree state, never by rewriting the vertical zoom', () => {
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、立てたタスクグループを見えるようにすること。')
-    expect(says('T-051', 'HF-14')).toContain('`AT-153` のとおり `temporarilyExpanded` で立て')
-    expect(says('T-051', 'HF-14')).toContain('`auto` か `collapsed` なら `temporarilyExpanded` にすること')
-    expect(says('T-051', 'HF-14')).toContain('いまの倍率のまま、立てたタスクグループとその兄弟とその祖先を描く')
+    expect(says('T-051', 'HF-14')).toContain('`AT-153` の `shown` で立て')
+    expect(says('T-051', 'HF-14')).toContain('押した親から根までの道を `_assets/tbl-state-machines.md` の 表 T-328 の `childTaskGroupAddPressed` の行に従わせること')
+    expect(says('T-051', 'HF-14')).toContain('いまの倍率のまま、立てたタスクグループとその祖先を描く')
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、立てたタスクグループを見せるために、縦の倍率を書き換えないこと。')
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、立てたタスクグループを見せるのに、表示位置を送るだけで済ませないこと。')
     expect(says('T-051', 'HF-14')).toContain(
@@ -301,13 +301,13 @@ describe('the manuscript still says what these cases read', () => {
   })
 
   it('⛔⛔ HF-14 still opens only the one parent that was pressed', () => {
-    expect(says('T-051', 'HF-14')).toContain('`GRS` は、展開するタスクグループを押した親 1 つだけとすること。')
-    expect(says('T-051', 'HF-14')).toContain('`GRS` は、押した親の先祖を書き換えないこと。')
+    expect(says('T-051', 'HF-14')).toContain('`GRS` は、`shown` で立てるタスクグループを、立てたタスクグループ 1 つだけとすること。')
+    expect(says('T-051', 'HF-14')).toContain('`GRS` は、押した親と先祖を、表 T-328 の `childTaskGroupAddPressed` の行のほかで書き換えないこと —— 行が書くのは道の `hidden` と `hiddenUntilZoomIn` だけである。')
   })
 
   it('⭐ HF-14 scopes its open against HF-7, and HF-7 lets an added task group outrank the zoom', () => {
     expect(says('T-051', 'HF-14')).toContain(
-      '`HF-7` の折りたたみは人が自分でしたことなので、製品が動かすのは押した親の折りたたみを展開するこの 1 つの場合に限る',
+      '`HF-7` の折りたたみは人が自分でしたことなので、製品が動かすのは、立てたタスクグループへの道の隠しを戻すこの 1 つの場合に限る',
     )
     expect(says('T-051', 'HF-7')).toContain('`GRS` は、人が折りたたんだ状態を、表示量の増減（`FR-018`）より優先すること。')
     expect(says('T-051', 'HF-7')).toContain('人が足したタスクグループ（`HF-14`）も、表示量の増減より優先すること')
@@ -331,7 +331,7 @@ describe('the manuscript still says what these cases read', () => {
   // Spec: UN-14, UN-8, FR-055
   it('⛔ written down, not asserted: whether the add and the open share one undo step is unstated', () => {
     expect(says('T-027', 'UN-14')).toContain(
-      'タスクグループ（`TaskGroup`）の追加・削除・名前の変更、タスクグループの色と高さの変更、タスクグループの木の状態（`treeState`）と段 0 の折りたたみ',
+      'タスクグループ（`TaskGroup`）の追加・削除・名前の変更、タスクグループの色と高さの変更、タスクグループの表示の方法（`showMode`、`_assets/fig-erd-detail.md` の `AT-153`）の変更',
     )
     expect(says('T-027', 'UN-8')).toContain('ズーム・スクロール・パン')
     expect(REQUIREMENTS).toContain(

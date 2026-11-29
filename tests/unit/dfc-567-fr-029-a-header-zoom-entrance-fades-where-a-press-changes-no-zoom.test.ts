@@ -19,11 +19,11 @@ const FR_016_ZOOM_X_CEILING =
 const FR_016_DAY_WIDTH_SCALED = '等倍のときの 1 日の幅は、`FR-039` の表示の倍率の描く比を掛けたあとの `S-1` とする。'
 const FR_016_NO_DEAD_ENTRANCE = '`GRS` は、上限に達したことを、押しても何も起きない入口で示さないこと。'
 const ZE_1_THE_LOWER_END =
-  '`GRS` は、いまの `zoomY` が次の ① と ② をともに満たすとき、縦軸を縮める側の端にあるとすること。'
+  '`GRS` は、次の ① と ② をともに満たすとき、縦軸を縮める側の端にあるとすること。'
 const ZE_2_NO_WRITE_AT_THE_END =
-  '縦軸が縮める側の端にある間、縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたとき、`GRS` は `zoomY` を書き換えないこと。'
+  '縦軸が縮める側の端にある間、縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたとき、`GRS` は `S-76` と `S-629` を書き換えないこと。'
 const ZE_3_NO_WRITE_AT_THE_CEILING =
-  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受けたとき、縦軸の上限（`IMPS-1469`）で止めた値がいまの `zoomY` と等しければ、`GRS` は `zoomY` を書き換えないこと。'
+  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受けたとき、いまより深い深さで `FR-018` が描くタスクグループがいまと変わるものが無く、縦軸の上限（`IMPS-1469`）と `S-76` の範囲で止めた値がいまの縦の倍率と等しければ、`GRS` は `S-76` と `S-629` を書き換えないこと。'
 const T_262_END_IS_FR_029 = '⚠️ 端で押した `IC-14` / `IC-15` は `FR-029` の「押しても何も変えられない入口」に当たる'
 
 describe('DFC-567 part 3 -- the manuscript these cases are driven by', () => {

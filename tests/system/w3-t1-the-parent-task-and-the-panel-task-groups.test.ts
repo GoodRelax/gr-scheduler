@@ -335,7 +335,7 @@ test.describe(`FX-5 (MUST): ${IX_17_FIELD.slice(-40)}`, () => {
       await opened.page.keyboard.press('Control+z')
       await settle(opened.page)
       const undone = (await readDocumentOf(opened.page)).documentSettings
-      expect([undone.fitDayRange?.firstDay, undone.fitDayRange?.lastDay], 'one undo: the span was one CM-88').toEqual([fixed.fitDayRange?.firstDay, fixed.fitDayRange?.lastDay])
+      expect([undone.fitDayRange?.firstDay, undone.fitDayRange?.lastDay], 'one undo: the span was one CM-111').toEqual([fixed.fitDayRange?.firstDay, fixed.fitDayRange?.lastDay])
     } finally {
       await opened.close()
     }

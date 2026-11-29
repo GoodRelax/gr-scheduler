@@ -210,7 +210,7 @@ describe('X-7 FR-021 / AT-154 / AT-155: the two default times round-trip at thei
 })
 
 describe('X-9 IV-23 (MSPDI half) and WT-9 / WT-10 for an imported created', () => {
-  it('IV-23 / K-3: a document read from MSPDI holds exactly one TaskVisual per Task', () => {
+  it('IV-23: a document read from MSPDI holds exactly one TaskVisual per Task', () => {
     const document = read(sourceText())
     const uids = (document.scheduleData.tasks ?? []).map((one) => one.uid).sort()
     expect(uids.length, 'premise: the two tasks were read').toBe(2)

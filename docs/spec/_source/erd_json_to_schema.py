@@ -189,6 +189,7 @@ def described(description, body, where):
     return out
 
 
+# Spec: IMPS-1368
 def note_of(item):
     return item['schemaNote']['en'] if 'schemaNote' in item else None
 
@@ -356,6 +357,7 @@ def agree(node, keyword, value, where):
     node[keyword] = value
 
 
+# Spec: IMPS-1376
 def document_settings(settings, where):
     """The documentSettings object: the rows settings.json lists, in its order."""
     section = settings.get('documentSettings')

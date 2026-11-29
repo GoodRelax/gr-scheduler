@@ -524,18 +524,18 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⛔ the closing paragraphs still tie the family together', () => {
     expect(REQUIREMENTS).toContain(
-      '`GRS` は、折りたたみの 4 つのボタンのどれでも、押したタスクグループそのものの状態を書き換えること（見本と同じ動作に揃える）。',
+      '`GRS` は、折りたたみの 4 つのボタンが書き換えるタスクグループを、`_assets/tbl-state-machines.md` の 表 T-328 の `showModeStateMachine` の升のとおりとすること',
     )
-    expect(REQUIREMENTS).toContain('`GRS` は、描かない向きへ働く値を、タスクグループ自身も描かない `hidden` と、タスクグループの配下を描かない `collapsed` の 2 つだけとすること（どちらも `_assets/fig-erd-detail.md` の `AT-153`）。')
+    expect(REQUIREMENTS).toContain('`GRS` は、描かない向きへ働く値を、タスクグループと配下のすべてを描かない `hidden` と、次の縦のズームインまでタスクグループと配下のすべてを描かない `hiddenUntilZoomIn` の 2 つだけとすること（どちらも `_assets/fig-erd-detail.md` の `AT-153`）。')
     expect(REQUIREMENTS).toContain(
-      '`GRS` は、段 0 に、`collapsed` に当たるものを `_assets/tbl-settings.md` の 表 T-203 の `S-418` に持たせること。`GRS` は、段 0 に、`hidden` に当たるものを持たせないこと。',
+      '`GRS` は、段 0 に、表示の方法（`_assets/fig-erd-detail.md` の `AT-153`、`showMode`）に当たるものを持たせないこと —— 頭のボタンは段 0 を押したボタンであり、子のタスクグループの値を書く（`_assets/tbl-state-machines.md` の 表 T-328 の `pressedTarget`）。',
     )
     expect(REQUIREMENTS).toContain('`GRS` は、段 0 のために `TaskGroup` の列を足さないこと。')
     expect(REQUIREMENTS).toContain(
       '`GRS` は、タスクグループパネルの最上部の右寄せに、すべてのタスクグループを展開するボタンを 1 つ置くこと（表 T-015 の `HR-1`）。',
     )
     expect(REQUIREMENTS).toContain('`GRS` は、`Collapse Below Button` を `HF-3`（親に格納）と同じ働きにしないこと。')
-    expect(REQUIREMENTS).toContain('`GRS` は、押したタスクグループの状態を書き換えずに、配下の状態だけを書き換えないこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、1 階層展開・配下展開・配下折りたたみで、押したタスクグループそのものの値を、表 T-328 の `isOnPathToPressedTaskGroup` の升のほかで書き換えないこと。')
     expect(REQUIREMENTS).toContain('⭐ パネルの頭は段 0 であり、タスクグループではない（`HR-2`）。')
     // Spec: HF-20
     expect(REQUIREMENTS).toContain(
@@ -556,16 +556,15 @@ describe('the manuscript still says what these cases read', () => {
     )
   })
 
-  it('⛔ the one column that decides whether a task group is drawn is AT-153, and 段 0 holds S-418', () => {
-    // Spec: FR-004, AT-153, S-418
+  it('⛔ the one column that decides whether a task group is drawn is AT-153', () => {
+    // Spec: FR-004, AT-153
     const detail = unbroken(readRepoFile(
       join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'),
       'utf8',
     ))
     expect(detail).toContain('| AT-153 | `TaskGroup` | `showMode` |')
-    expect(REQUIREMENTS).toContain('描かない向きへ働く値を、タスクグループ自身も描かない `hidden` と、タスクグループの配下を描かない `collapsed` の 2 つだけとすること')
-    expect(says('T-203', 'S-418')).toContain('`levelZeroTreeState`')
-    expect(says('T-203', 'S-418')).toContain('段 0（タスクグループパネルの頭）の木の状態')
+    expect(REQUIREMENTS).toContain('描かない向きへ働く値を、タスクグループと配下のすべてを描かない `hidden` と、次の縦のズームインまでタスクグループと配下のすべてを描かない `hiddenUntilZoomIn` の 2 つだけとすること')
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so its row left table T-203.
   })
 
   it('the document these cases drive is a valid GRS JSON document', () => {
@@ -838,8 +837,8 @@ describe('表 T-015 の HR-6 -- the two ways back from a hide, and their one dif
 
 describe('表 T-051 の結び -- the head does at 段 0 what the paired control does on a task group', () => {
   it('⭐⭐ HF-12 is HF-11 at 段 0: pressing it can leave no task group drawn at all (HR-2)', () => {
-    // Spec: HR-2, S-418, TD-1
-    // Why: a task group's fold hides only its descendants, so only the head's own value S-418 can empty the panel.
+    // Spec: HR-2, T-328, TD-1
+    // Why: the head's fold writes hiddenUntilZoomIn on every task group, the top level included (T-328), so it can empty the panel.
     const built = stage()
 
     built.press(HEAD_FOLD_EVERY_TASK_GROUP, null)
@@ -849,7 +848,7 @@ describe('表 T-051 の結び -- the head does at 段 0 what the paired control 
       (built.loop.document().scheduleData.taskGroups ?? [])
         .filter((one) => one.parentTaskGroupId === undefined)
         .every((one) => one.showMode === 'hiddenUntilZoomIn'),
-      'HR-2: 段 0 was not folded in the document (S-418)',
+      'HR-2: the top level was not folded in the document (T-328 collapseBelowPressed)',
     ).toBe(true)
   })
 
@@ -1073,8 +1072,8 @@ describe('FR-029 -- the arming of every entrance the panel carries', () => {
   })
 
   it('⛔ MUST: the head’s すべて展開する and すべて折りたたむ follow the same rule (RS-31 / RS-32)', () => {
-    // Spec: HF-10, HF-12, RS-31, RS-32, S-418
-    // Why: head open is armed iff some task group is not drawn; head fold iff S-418 is still auto.
+    // Spec: HF-10, HF-12, RS-31, RS-32, T-328
+    // Why: head open is armed iff some task group is not drawn; head fold iff a top-level task group is not yet folded (T-328).
     const open = stage()
     expect(
       (open.screen.last().taskGroupPanel as any).canOpenEveryTaskGroup ?? false,
@@ -1130,11 +1129,11 @@ describe('表 T-051 の HF-18 -- the number a task group shows is the number tha
       '配下に折りたたみ込んでいるタスクグループがあるとき、`GRS` は、折りたたみ込んでいるタスクグループの数をタスクグループに示すこと。',
     )
     expect(says('T-051', 'HF-18')).toContain(
-      '`GRS` は、数えるのを人が折りたたんだ分だけとすること。`GRS` は、表示量（`FR-018`）が落としたタスクグループを数えないこと。',
+      '`GRS` は、配下のうち描いていないタスクグループを、描かない理由（人の隠し・`HR-6` の格納・表示量（`FR-018`）の深さ）を問わずすべて数えること。',
     )
-    expect(says('T-051', 'HF-2')).toContain('構えの条件は `HF-18` の数と同じではない')
+    expect(says('T-051', 'HF-2')).toContain('`HF-18` の数も、描いていない配下を理由を問わず数える')
     expect(says('T-051', 'HF-2')).toContain(
-      '`HF-18` は人が折りたたんだ分だけを数え、倍率が落としたタスクグループを数えない',
+      '`HF-18` の数も、描いていない配下を理由を問わず数える。',
     )
   })
 

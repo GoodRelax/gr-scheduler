@@ -155,12 +155,12 @@
    "to": "docs/spec/05-07-design.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 22
+    "specTableRowId": 21
    },
    "prefixes": [
     "IV"
    ],
-   "count": 22
+   "count": 21
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -180,12 +180,12 @@
    "to": "docs/spec/_source/glossary.json",
    "family": "K",
    "fields": {
-    "specTableRowId": 132
+    "specTableRowId": 129
    },
    "prefixes": [
     "K"
    ],
-   "count": 132
+   "count": 129
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -776,17 +776,17 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 19
+   "count": 20
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 3
+   "count": 4
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/published-entries.json",
-   "count": 18
+   "count": 20
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -876,7 +876,7 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec UIDs",
-   "count": 72
+   "count": 77
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -1141,17 +1141,17 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 213
+   "count": 216
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 724
+   "count": 740
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 88
+   "count": 86
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1161,12 +1161,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 31
+   "count": 33
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 22
+   "count": 64
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1186,7 +1186,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 109
+   "count": 117
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1261,12 +1261,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 481
+   "count": 480
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 910
+   "count": 900
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1281,7 +1281,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 10
+   "count": 16
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1301,7 +1301,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/state-machines.json",
-   "count": 2
+   "count": 1
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1387,6 +1387,20 @@
    "count": 2
   },
   {
+   "from": "docs/spec/_source/glossary.json",
+   "field": "xSpecTableRowId",
+   "token": "K-2",
+   "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "field": "xSpecTableRowId",
+   "token": "K-3",
+   "status": "retired",
+   "count": 1
+  },
+  {
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
    "token": "ScheduleDocument.schemaVersion",
@@ -1445,21 +1459,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "field": "ja",
-   "token": "AT-145",
-   "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/settings.json",
-   "field": "ja",
    "token": "AT-147",
-   "status": "retired",
-   "count": 2
-  },
-  {
-   "from": "docs/spec/_source/settings.json",
-   "field": "ja",
-   "token": "AT-149",
    "status": "retired",
    "count": 1
   },
@@ -1708,7 +1708,7 @@
    "EG": 8,
    "FT": 5,
    "IF": 8,
-   "IV": 23,
+   "IV": 22,
    "JF": 4,
    "LC": 11,
    "LF": 18,
@@ -1759,7 +1759,7 @@
   },
   "docs/spec/_source/glossary.json": {
    "IC": 138,
-   "K": 132,
+   "K": 129,
    "N": 15,
    "P": 22,
    "U": 65,
@@ -1777,7 +1777,7 @@
    "PI": 51
   },
   "docs/spec/_source/settings.json": {
-   "S": 524
+   "S": 523
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16

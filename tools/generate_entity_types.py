@@ -873,6 +873,7 @@ def column_defaults_block(erd):
     return '\n'.join(out)
 
 
+# Spec: DR-2
 def schedule_block(erd):
     """The schedule data, its row entities and the shared types (DR-2)."""
     by_name = entities_of(erd)
@@ -2553,12 +2554,32 @@ def palette_cell(cell, row_id, field):
                      % (row_id, field))
 
 
+def beta_palette_name_of(spellings):
+    """Each T-294 key's stored name: the frozen schema's Color.name entry.
+
+    ⭐ The beta palette spells dimGray / lightGray where table T-294's key
+    column spells dimgray / lightgray, so the two are matched here, ONCE and
+    case-blind, and the renderer looks the stored name up as it is. ⚠️ A key
+    with no schema name (transparent: the clear entrance, never stored) keeps
+    its own spelling; a schema name with no T-294 row stops the generator.
+    """
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    names = schema['$defs']['Color']['properties']['name']['enum']
+    by_folded = dict((name.lower(), name) for name in names)
+    unmatched = set(names) - set(by_folded.get(one.lower()) for one in spellings)
+    if unmatched:
+        raise SystemExit('table T-294 has no row for the palette name(s) %s'
+                         % ', '.join(sorted(unmatched)))
+    return dict((one, by_folded.get(one.lower(), one)) for one in spellings)
+
+
 def palette_block():
-    """COLOR_NAME_VALUES: table T-294 keyed by the stored spelling."""
+    """COLOR_NAME_VALUES: table T-294 keyed by the stored (beta) name."""
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     block = [b for b in doc['blocks'] if b.get('id') == 'T-294']
     if not block:
         raise SystemExit('settings.json holds no table T-294')
+    stored = beta_palette_name_of([row['key'].strip('`') for row in block[0]['rows']])
     out = ['// Spec: T-294, T-017b',
            'type PaletteCell = string | null | false | { readonly sameAs: string }',
            'interface PaletteForms {',
@@ -2575,7 +2596,7 @@ def palette_block():
            '  }',
            '} = {']
     for row in block[0]['rows']:
-        key = row['key'].strip('`')
+        key = stored[row['key'].strip('`')]
         out.append("  %s: {" % key)
         out.append("    specTableRowId: '%s'," % row['id'])
         for side in ('light', 'dark'):
@@ -3999,7 +4020,8 @@ TARGETS = [
      # ⛔ Not in the shell beside WATERMARK_UNLOCK_DIGEST -- that one is
      # compared against an answer the shell hashes, and these are drawn.
      + NEWLINE * 2 + watermark_block('WATERMARK_MARKS'),
-     ['docs/spec/_source/settings.json (tables T-206, T-207, T-236 and T-294)']),
+     ['docs/spec/_source/settings.json (tables T-206, T-207, T-236 and T-294)',
+      'docs/spec/_source/grs-document.schema.json (Color.name, the stored palette names)']),
     # ⭐ DFC-276: the two numbers EP-1 writes the `Project Title` with, in the
     # one unit that assembles a picture that goes out. ⛔ Do not derive them
     # here as fractions of the band's own height (PND-52): EP-1 (MUST NOT)

@@ -63,7 +63,7 @@ const NOT_EVERY_FRAME = '⛔ **本行を毎フレームやり直してはなら�
 const BECAUSE_THE_CONDITION_STOPS_HOLDING =
   '選んだ時点で「人がまだ場所を決めていない」ではなくなるので、本行の条件は成り立たなくなり、全体表示はやり直されない。'
 
-const THE_CONDITION = '表示位置が `null`、または指すタスクグループが存在しないとき'
+const THE_CONDITION = '表示位置の `type`（`_assets/tbl-settings.md` の 表 T-203 の `S-631`）が `\'automatic\'`、または指すタスクグループが存在しないとき'
 
 const T_036 = specTable('T-036')
 // Spec: S-53

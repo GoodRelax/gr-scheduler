@@ -210,7 +210,7 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     expect(S_487_DEFAULT).toBeGreaterThanOrEqual(0)
   })
 
-  it('CM-87 (folded into CM-111) -- editDocumentSettings in T-108 sets /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays', () => {
+  it('the tolerance set (folded into CM-111 by JDG-3267) -- editDocumentSettings in T-108 sets /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays', () => {
     expect(cm111Name()).toBe('editDocumentSettings')
     expect(cellOf('T-108', 'CM-111', '運ぶ値')).toContain('`/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`')
   })

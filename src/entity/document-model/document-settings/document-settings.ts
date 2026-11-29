@@ -567,6 +567,8 @@ export const SETTINGS_CONSTANTS: {
   zoomMin: 0.02,
   zoomStep: 1.1,
   // Trap: these keys state no machine value, so none is generated:
+  //   rulerFontSizePx (S-3)
+  //   rulerHeightPx (S-2)
   //   planActualGuideColor (S-105)
 }
 

@@ -43,7 +43,7 @@ type Api = {
   showOnlyTasks(taskUids: readonly number[]): unknown
 }
 
-// Why: beta omits a false isScheduleFilteredByChecks (its default) and every empty list (JDG-3616 N-15).
+// Why: beta omits a false isScheduleFilteredByChecks (its default) and every empty list (JDG-3616).
 const withDefaults = (view: Record<string, unknown> | undefined): Record<string, unknown> => ({ isScheduleFilteredByChecks: false, ...view })
 
 /** @purity semi-pure-mutable */
@@ -186,7 +186,7 @@ test.describe('CR-723 on the shipped build', () => {
   test.setTimeout(240_000)
 
   // Spec: IMPS-636
-  test('S-560 to S-572 / OP-18 / TV-12: check rows, one person, filter and sort, two eyes, save; reopen gives the same views, minimized windows and red', async () => {
+  test('T-372 table windows / OP-18 / TV-12: check rows, one person, filter and sort, two eyes, save; reopen gives the same views, minimized windows and red', async () => {
     const first = await opened(NO_VIEWS())
     let saved = ''
     try {
@@ -299,7 +299,7 @@ test.describe('CR-723 on the shipped build', () => {
     }
   })
 
-  test('OP-18 / S-445 / S-564: a document saved with the report eye on starts the diagnosis and shows the report minimized', async () => {
+  test('OP-18 / S-445 / S-636: a document saved with the report eye on starts the diagnosis and shows the report minimized', async () => {
     const text = documentText(
       VIEW_SETTINGS({
         tableWindows: { delayDiagnosisReportWindow: { isScheduleFilteredByChecks: true, checkedTaskUids: [DELTA] } },

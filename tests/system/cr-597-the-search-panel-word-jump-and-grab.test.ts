@@ -35,10 +35,9 @@ const SV_5_ENTER = '焦点が検索ウィンドウの中にある間、 `Enter` 
 const SJ_1_WHERE = '`GRS` は、飛ぶ入口を、タスクの表では `SQ-1` のセル、コメントボックスの表では `SQ-7` のセルにすること。'
 const SJ_1_OTHERS = ' `SJ-1` のほかのセルを押したとき、`GRS` は、飛ばないこと。'
 const SJ_2_OPEN =
-  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）と、飛ぶ先のタスクグループの祖先のすべての `treeState` を `expanded` にすること'
-const SJ_2_LEVEL_ZERO = '段 0 が折りたたんだ状態の間、飛ぶとき、`GRS` は、段 0 を展開すること。'
-const SJ_2_ONE_STEP = '`SJ-2` で `treeState` の値が変わったとき、`GRS` は、値の変更を未保存の編集（`FR-100`）とすること。`SJ-2` で `treeState` の値が変わったとき、`GRS` は、値の変更を取り消しの 1 段とすること。'
-const SJ_2_NO_STEP = '`SJ-2` で `treeState` の値が 1 つも変わらないとき、`GRS` は、取り消しの段を積まないこと'
+  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にし、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること'
+const SJ_2_ONE_STEP = '`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を未保存の編集（`FR-100`）とすること。`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を取り消しの 1 段とすること。'
+const SJ_2_NO_STEP = '`SJ-2` で `showMode` の値が 1 つも変わらないとき、`GRS` は、取り消しの段を積まないこと'
 const SJ_4_CHOOSE = '`GRS` は、飛ぶ先のタスクかコメントボックスを選ぶこと（表 T-023c の `SL-1`）。'
 const SJ_4_PANEL_KEPT =
   '`GRS` は、表 T-346 の `RW-13` のほかでは、飛ぶことを理由に、プロパティパネル（`_assets/tbl-settings.md` の `S-99h`）を出したり閉じたりしないこと'
@@ -335,7 +334,7 @@ test.describe('CR-597 -- the clauses these cases are driven by', () => {
     expect(cellOf('T-335', 'WB-8', '置き場と大きさ')).toContain(SV_11_INSIDE)
     expect(cellOf('T-332', 'SJ-1', '定め')).toBe(`${SJ_1_WHERE}${SJ_1_OTHERS}`)
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_OPEN)
-    expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_LEVEL_ZERO)
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so SJ-2 lost its level-zero sentence.
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_ONE_STEP)
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_NO_STEP)
     expect(cellOf('T-332', 'SJ-4', '定め')).toContain(SJ_4_CHOOSE)

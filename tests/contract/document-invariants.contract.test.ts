@@ -291,8 +291,7 @@ const verticalZoomCeiling = (): number => {
   return token.num
 }
 
-// Why: S-125 counts the depth from the root, so the chain is one link longer than the bound;
-// every link names itself so that IV-8 stays whole while IV-5 breaks.
+// Why: S-125 counts the depth from the root, so the chain is one link longer than the bound and only IV-5 breaks.
 /** @purity pure */
 const overDeepGroups = (): readonly TaskGroup[] => {
   const links: TaskGroup[] = []
@@ -377,10 +376,7 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
       ],
     }),
 
-  'IV-8': () => {
-    const { name: _name, ...unnamed } = GROUP_ONE
-    return withSchedule({ taskGroups: [unnamed, GROUP_TWO] })
-  },
+  // Why: retired by JDG-3315 (CR-851): the unnamed task group row left table T-220, and its breach case with it.
 
   'IV-9': () =>
     withSchedule({
@@ -760,7 +756,7 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
   })
 
   // Spec: IMPS-1300
-  it.each(INVARIANTS.filter((one) => one.id !== 'IV-8'))('$id is reported, and as a $kind', ({ id, kind }) => {
+  it.each(INVARIANTS)('$id is reported, and as a $kind', ({ id, kind }) => {
     const broken = breachOf(id)
     const found = scheduleViolations(broken.schedule, broken.settings)
     const mine = found.filter((one) => one.row === id)

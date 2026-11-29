@@ -4075,7 +4075,7 @@ describe('表 T-051 HF-18 (MUST) -- the count of what a task group holds folded 
     const hf18 = (specTable('T-051').rows.find((one) => one.id === 'HF-18')?.cells ?? []).join(' ')
 
     expect(hf18).toContain(T_051_HF18_THE_COUNT)
-    expect(hf18).toContain('配下に折りたたみ込んでいるタスクグループがあるとき、`GRS` は、折りたたみ込んでいるタスクグループ自身にも印を付けること。')
+    expect(hf18).toContain('配下に人が隠したタスクグループ（描いておらず、自分か途中の祖先の `showMode` が `hidden` か `hiddenUntilZoomIn`）があるとき、`GRS` は、そのタスクグループ自身にも印を付けること。')
     expect(hf18).toContain('`GRS` は、数を置く先をタスクグループの右端とすること。')
     expect(hf18).toContain('`GRS` は、数の前に、折りたたみ込みを表す印を 1 つ置くこと。')
     expect(hf18).toContain('`GRS` は、左の辺の帯の色を 表 T-236 の `S-153` とすること。')

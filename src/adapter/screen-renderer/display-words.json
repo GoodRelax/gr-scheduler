@@ -1846,33 +1846,6 @@
    }
   },
   {
-   "specTableRowId": "K-2",
-   "keys": [
-    "rulerHeightPx"
-   ],
-   "label": {
-    "ja": "目盛の帯の高さ",
-    "en": "Ruler Height"
-   },
-   "labelBreakSegments": {
-    "ja": [
-     "目盛の",
-     "帯の",
-     "高さ"
-    ]
-   }
-  },
-  {
-   "specTableRowId": "K-3",
-   "keys": [
-    "rulerFontSizePx"
-   ],
-   "label": {
-    "ja": "目盛の文字",
-    "en": "Ruler Font Size"
-   }
-  },
-  {
    "specTableRowId": "K-112",
    "keys": [
     "rulerLabelGap"
@@ -2605,7 +2578,7 @@
   {
    "specTableRowId": "K-69",
    "keys": [
-    "scrollDate"
+    "leftEdgeDay"
    ],
    "label": {
     "ja": "表示の左端が指す日付",
@@ -2623,7 +2596,7 @@
   {
    "specTableRowId": "K-70",
    "keys": [
-    "scrollTaskGroupId"
+    "topEdgeTaskGroupId"
    ],
    "label": {
     "ja": "表示の上端が指すタスクグループ",
@@ -3232,7 +3205,7 @@
   {
    "specTableRowId": "K-120",
    "keys": [
-    "scrollTaskGroupFraction"
+    "topEdgeTaskGroupOffsetPercent"
    ],
    "label": {
     "ja": "表示の上端が指すタスクグループのどこにあるか",
@@ -3252,7 +3225,7 @@
   {
    "specTableRowId": "K-121",
    "keys": [
-    "scrollDateFraction"
+    "leftEdgeDayOffsetPercent"
    ],
    "label": {
     "ja": "表示の左端が指す日のどこにあるか",
@@ -3270,26 +3243,9 @@
    }
   },
   {
-   "specTableRowId": "K-138",
-   "keys": [
-    "levelZeroTreeState"
-   ],
-   "label": {
-    "ja": "段 0 の木の状態",
-    "en": "Top-Level Tree State"
-   },
-   "labelBreakSegments": {
-    "ja": [
-     "段 0 の",
-     "木の",
-     "状態"
-    ]
-   }
-  },
-  {
    "specTableRowId": "K-140",
    "keys": [
-    "parentTaskProgressToleranceDays"
+    "parentTaskProgressToleranceWorkingDays"
    ],
    "label": {
     "ja": "遅延診断時に親タスクの進捗の疑義を許す日数",
@@ -4609,17 +4565,6 @@
    }
   },
   {
-   "specTableRowId": "IV-8",
-   "text": {
-    "ja": "名前の無いタスクグループがあるので、このファイルは開けません",
-    "en": "A task group has no name, so this file cannot be opened."
-   },
-   "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
-   }
-  },
-  {
    "specTableRowId": "IV-9",
    "text": {
     "ja": "塗りと線の両方が透明なものがあるので、このファイルは開けません",
@@ -5352,14 +5297,14 @@
    }
   },
   {
-   "spelling": "dimgray",
+   "spelling": "dimGray",
    "text": {
     "ja": "濃い灰色",
     "en": "Dark gray"
    }
   },
   {
-   "spelling": "lightgray",
+   "spelling": "lightGray",
    "text": {
     "ja": "薄い灰色",
     "en": "Light gray"
@@ -6212,8 +6157,8 @@
   {
    "part": "groupRulerAndStack",
    "text": {
-    "ja": "目盛と積む向き",
-    "en": "Ruler and Stack Direction"
+    "ja": "積む向き",
+    "en": "Stack Direction"
    }
   },
   {
@@ -6336,20 +6281,6 @@
    }
   },
   {
-   "part": "expandedAuto",
-   "text": {
-    "ja": "開く（自動）",
-    "en": "Expanded (auto)"
-   }
-  },
-  {
-   "part": "collapsed",
-   "text": {
-    "ja": "畳む",
-    "en": "Collapsed"
-   }
-  },
-  {
    "part": "notSet",
    "text": {
     "ja": "決めていない",
@@ -6431,13 +6362,6 @@
    "text": {
     "ja": "なし",
     "en": "None"
-   }
-  },
-  {
-   "part": "pixels",
-   "text": {
-    "ja": "{n} px",
-    "en": "{n} px"
    }
   },
   {

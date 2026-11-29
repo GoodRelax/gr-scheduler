@@ -65,10 +65,10 @@
   ⭐ 道具・引数・命令の説明は英語で書き、仕様の行 ID を入れない —— 読むのは AI であり、行 ID の先を AI は引けない。公開の仕様の宛先は初期化の案内に 1 度だけ置く。表の印字（`tbl-agent-api-members.md`・`tbl-document-commands.md`）は日本語のままとする。
 - **道具の入力** —— 1 つのオブジェクトとし、鍵はそのメンバの引数の名とする。  
   引数の名・型・意味は 表 T-107 の引数の欄が持ち（`tbl-agent-api-members.md`）、道具の入力の形はその原稿から刷り、手で書かない。  
-  入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、名の付いた型はオブジェクト。  
+  入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。  
   ⛔ `oneOf`・`anyOf`・型の並び（`["array", "null"]`）を刷らない（`AG-12` の ⑧） —— Claude Code の受け手はそれらを落とし、AI に見えた `applyCommands` の束は中身の無いオブジェクトだった。  
   `null` を受ける引数を作らない —— 解除は空の並びで言う（`showOnlyTasks`）。  
-  ⭐ ただし `applyCommands`（`AM-7`）の `request` は、刻印と命令の束を鍵に持つオブジェクトとし、束の 1 つは鍵 `kind`（`tbl-document-commands.md` の 表 T-108 の確定名を並べた `enum`）を必ず持つオブジェクトとする。  
+  ⭐ ただし `applyCommands`（`AM-7`）の `request` は、刻印と命令の束を鍵に持つオブジェクトとし、束の 1 つは鍵 `type`（`tbl-document-commands.md` の 表 T-108 の確定名を並べた `enum`）を必ず持つオブジェクトとする。  
   命令ごとの鍵と型は道具の入力に刷らず、2 つ目の資源（下の「資源」）が持つ。  
   鍵ごとの説明は引数の欄の意味である。  
   引数を持たないメンバとプロパティ（`agentApiVersionUtc` ・ `schemaVersion`）は空のオブジェクトを受ける。  

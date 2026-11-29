@@ -444,10 +444,10 @@ describe('OP-10 -- a document that holds no `Task`', () => {
   })
 
   // Spec: OP-10, FR-055, PF-8
-  it('takes FR-055 place too: 表示位置を `scrollDate` に合わせる, and `null` may only become 実行日', () => {
+  it('takes FR-055 place too: 表示位置を `scrollPosition.leftEdgeDay` に合わせる, and a missing one may only become 実行日', () => {
     // Why: the run day is sampled either side of the boot, so a boot across midnight passes
     // without the case accepting one further day.
-    // Why: only the null side of scrollDate is driven; whether its day survives a place OP-10
+    // Why: only the missing side of leftEdgeDay is driven; whether its day survives a place OP-10
     // has called unusable is settled nowhere.
     const before = runDayOf(new Date())
     const origin = frameOfBoot(nothingDrawn(), true).origin

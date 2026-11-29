@@ -927,7 +927,8 @@ describe('the tables these ten entrances are driven by', () => {
     // Why: the set FR-049 names is read from T-202, so a row added or retyped upstream reaches this file;
     // S-144's leaving is guarded by EXPECTED_BOOLEAN_KEYS.
     expect([...BOOLEAN_KEYS].sort()).toEqual([...EXPECTED_BOOLEAN_KEYS].sort())
-    expect(T_202_KEYS.length).toBe(28)
+    // Why: CR-851 (JDG-3294) moved the derived ruler rows S-2 / S-3 to table T-201, so T-202 holds 26.
+    expect(T_202_KEYS.length).toBe(26)
   })
 
   it('the multi-valued rows spell the values these cases drive', () => {

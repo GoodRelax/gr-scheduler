@@ -31,4 +31,5 @@ no-child 0
 leaf-unbuilt 3
 # LOWERED below-unbuilt 2334 -> 2327 on 2026-11-27 (B11b): tests now name traces rows in // Spec: lines; measured on e053fb30a plus this commit.
 # LOWERED below-unbuilt 1847 -> 1846 on the merge of develop 16cbd6c6a (CR-860, CR-862, B10).
-below-unbuilt 726
+# LOWERED on 2026-11-29 (CR-851 apply 4, JDG-520): below-unbuilt 726 -> 723 after the CR-851 spec pass retired and rewrote rows and spec-only tests named IMPS-1375/1376/1380/1382/907/915/941, TC-12.
+below-unbuilt 723
