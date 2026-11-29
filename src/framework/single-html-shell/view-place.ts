@@ -11,6 +11,7 @@ import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/sc
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import { NOT_STORED_ZOOM_STEP } from '../../adapter/input-command-translator/input-command-translator'
+import { settingsAtDepth } from '../../adapter/input-command-translator/zoom-and-fit'
 import { isSameEnvironment, readToday, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
 
 const NOT_STORED_FIT_BOUNDS = {
@@ -55,20 +56,22 @@ function viewPlaceOf(settings: DocumentSettings): ViewPlace {
   }
 }
 
-// Why: of the vertical zoom the ratio is laid over, and the fit's depth only under none stored: a stored depth stands.
+// Why: the held depth is laid over the stored one it was solved against (OP-10); a depth written since then stands.
 /** @purity pure */
-function withViewPlace(stored: DocumentSettings, place: ViewPlace): DocumentSettings {
+function withViewPlace(stored: DocumentSettings, place: ViewPlace, storedDepthAtFit: number | null): DocumentSettings {
   const ratio = place.verticalZoom?.ratio
   const verticalZoom = ratio === undefined ? stored.verticalZoom : { ...stored.verticalZoom, ratio }
   const placed = { ...stored, ...place, ...(verticalZoom === undefined ? {} : { verticalZoom }) }
   const depth = place.verticalZoom?.automaticallyShownDepth
-  return depth === undefined ? placed : withDepthUnderStored(placed, depth)
+  if (depth === undefined) return placed
+  const storedDepth = automaticallyShownDepthOf(stored)
+  return storedDepth === null || storedDepth === storedDepthAtFit ? settingsAtDepth(placed, depth) : placed
 }
 
 /** @purity pure */
 function withDepthUnderStored(settings: DocumentSettings, depth: number): DocumentSettings {
   if (automaticallyShownDepthOf(settings) !== null) return settings
-  return { ...settings, verticalZoom: { ...settings.verticalZoom, automaticallyShownDepth: depth } }
+  return settingsAtDepth(settings, depth)
 }
 
 /** @purity pure */
@@ -193,15 +196,14 @@ function pinnedPlaceOf(held: Document, stored: DocumentSettings, runDay: string)
   }
 }
 
-// Spec: OP-10, FR-055, S-629
-// Why: with no place the fit also picks automaticallyShownDepth (MSPDI, a new document, no key); a stored one stands.
+// Spec: OP-10, FR-055, IMPS-808, S-629
+// Why: the fit fits the height by the depth it picks (IMPS-808), so OP-10 draws that depth over a stored one too.
 /** @purity pure */
 function fittedSettingsOf(pinned: DocumentSettings, fitted: ReturnType<typeof fitZoom>): DocumentSettings {
-  const automaticallyShownDepth = pinned.verticalZoom?.automaticallyShownDepth ?? fitted.automaticallyShownDepth
   return {
     ...pinned,
     dayWidthPx: fitted.dayWidthPx,
-    verticalZoom: { ratio: fitted.verticalZoomRatio, automaticallyShownDepth },
+    verticalZoom: { ratio: fitted.verticalZoomRatio, automaticallyShownDepth: fitted.automaticallyShownDepth },
     scrollPosition: fitted.scrollPosition,
   }
 }
@@ -250,6 +252,7 @@ export function heldViewPlaceOf(
         readonly environment: FrameEnvironment
         readonly place: ViewPlace
         readonly isAtStoredZoom: boolean
+        readonly storedDepth: number | null
       }
     | null = null
 
@@ -271,11 +274,12 @@ export function heldViewPlaceOf(
     ) {
       // Trap: the place alone is laid over; the whole held object would freeze every other
       // setting the author switches while no place is seated.
-      return { settings: withViewPlace(stored, taken.place), isAtStoredZoom: taken.isAtStoredZoom }
+      return { settings: withViewPlace(stored, taken.place, taken.storedDepth), isAtStoredZoom: taken.isAtStoredZoom }
     }
     const environment = hands.readEnvironment()
     const view = viewSettings(document, stored, regions, fromStartupTemplate, readToday(), environment.taskGroupControlsHeightPx)
-    fitHeldForNoPlace = { environment, place: viewPlaceOf(view.settings), isAtStoredZoom: view.isAtStoredZoom }
+    const storedDepth = automaticallyShownDepthOf(stored)
+    fitHeldForNoPlace = { environment, place: viewPlaceOf(view.settings), isAtStoredZoom: view.isAtStoredZoom, storedDepth }
     return view
   }
 
