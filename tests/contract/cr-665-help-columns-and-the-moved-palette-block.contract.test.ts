@@ -27,7 +27,7 @@ const T_256_SPLIT =
   '`GRS` は、`Command Palette` の入口を 2 つの塊に分け、表 T-109 の `群` が `揃える` の行を、`HC-4` の `Task Group Panel` の塊の下の塊へ移すこと。'
 // Spec: IMPS-1151
 const T_256_CONTINUED_HEADING =
-  '表 T-256 は、群を名で名指すこと。`GRS` は、移した塊の見出しを、パレットの続きであることを言う語とすること'
+  '⚠️ 表 T-256 は、群を名で名指す。`GRS` は、移した塊の見出しを、パレットの続きであることを言う語とすること'
 const FR_036_LEFT_OFF =
   's`・`Open File Dialog`・`Difference Review` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75` を、段に載せないこと。'
 const T_256_USER_WORDS = '（語は `FR-038` の辞書が持つ、利用者が「コマンドパレット（続き）」と定めた）'

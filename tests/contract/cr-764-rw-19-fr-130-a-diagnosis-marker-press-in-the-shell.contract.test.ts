@@ -16,9 +16,9 @@ import { windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
 const RW_19_STEPS_IN_ORDER =
-  '遅延診断レポートの窓が開いている間（最小化（`IC-129`）を含む —— `RW-1`）、`Task Group Lanes` で `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離したとき、押したタスクの行に ④ のいまの行の印が付いていなければ、`GRS` は、次をこの順に行うこと'
-const RW_19_FIRST = '① 最小化していれば戻し（`IC-129`）、手前に出す'
-const RW_19_SECOND = '② 診断結果の表（`RW-11` の `IC-154`）を出していなければ出す'
+  '遅延診断レポートの窓が開いている間（最小化（`IC-129`）を含む —— `RW-1`）、いまの行の印（④）が付いていない行のタスクの、`Task Group Lanes` で `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離したとき、`GRS` は、次をこの順に行うこと'
+const RW_19_FIRST = '① 最小化しているときは戻し（`IC-129`）、手前に出す'
+const RW_19_SECOND = '② 診断結果の表（`RW-11` の `IC-154`）を出していないときは出す'
 const RW_19_FOURTH = '④ 行を表の中に送り、`RW-14` と同じいまの行の印を付ける。'
 const RW_19_DG_4_CYCLES = '`GRS` は、`DG-4`（`!`）と、どの状態でもないマーカーを、今どおり巡らせること。'
 const RW_19_PULL = '`GRS` は、引く操作（`PE-8` の「引く」の欄）を変えないこと。'
@@ -34,7 +34,7 @@ const PE_8_EXCEPTION =
 const PE_10_EXCEPTION = '遅延診断レポートの窓が開いている間、`GRS` は、`PE-10` にも `PE-8` と同じ例外を当てること（`RW-19`）。'
 // Why: CR-781 rewrote this sentence of FR-130: an open window (minimized included) is closed alone like IC-52, and the marks stay.
 const FR_130_THE_SAME_ENTRY =
-  '診断を出している間、遅延診断レポートの窓（`FR-134` の 表 T-346 の `RW-1`）が開いているとき（最小化を含む）、`IC-107` を押したとき、`GRS` は、窓の `IC-52` と同じく窓だけを閉じること。'
+  '診断を出していて、遅延診断レポートの窓（`FR-134` の 表 T-346 の `RW-1`）が開いている間（最小化を含む）、`IC-107` を押したとき、`GRS` は、窓の `IC-52` と同じく窓だけを閉じること。'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))

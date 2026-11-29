@@ -30,11 +30,11 @@ import { specTable, unbroken } from './spec-table'
 const opCell = (): string => unbroken(specTable('T-024a').rows.find((one) => one.id === 'OP-17')?.by['規則'] ?? '')
 
 const OP_17_RIM_AND_GROUND =
-  '`_assets/tbl-settings.md` の 表 T-236 の `S-151` を 表 T-206 の `S-214` の濃さで敷き、内側の縁を `S-151` の色、太さ `S-553` の線で囲み、中央に案内の語（`FR-038` の辞書）を置く。'
-const OP_17_SAME_TYPE = '字は `Notification Area`（`U-57`）の字と同じとする。'
+  '`GRS` は、案内の地に `_assets/tbl-settings.md` の 表 T-236 の `S-151` を 表 T-206 の `S-214` の濃さで敷くこと。`GRS` は、案内の内側の縁を `S-151` の色、太さ `S-553` の線で囲むこと。`GRS` は、案内の中央に案内の語（`FR-038` の辞書）を置くこと。'
+const OP_17_SAME_TYPE = '`GRS` は、案内の字を `Notification Area`（`U-57`）の字と同じとすること。'
 const OP_17_NO_PRESS =
-  '重ね順は `FR-152` の 表 T-337 の `UZ-1` とし、押下を受けない —— ドロップを受けるのは今どおりウィンドウ全体である（`OP-2`）。'
-const OP_17_AREA = '案内は `Schedule Canvas`（`U-32`）の範囲を覆い'
+  '`GRS` は、案内の重ね順を `FR-152` の 表 T-337 の `UZ-1` とすること。`GRS` は、案内に押下を受けさせないこと —— ドロップを受けるのは今どおりウィンドウ全体である（`OP-2`）。'
+const OP_17_AREA = '`GRS` は、案内で `Schedule Canvas`（`U-32`）の範囲を覆うこと。'
 const UZ_1_MUST = '`GRS` は、`UZ-1` の UI パーツに押下を受けさせず、押下を下へ通すこと。'
 const UZ_1_ROW = 'UZ-1'
 const FR_152_FRONT_TAKES_THE_PRESS = '`GRS` は、押下を、押下の点で最も手前に描いた UI パーツに受けさせること。'

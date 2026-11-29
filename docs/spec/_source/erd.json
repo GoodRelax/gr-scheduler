@@ -74,7 +74,11 @@
      "block": "figure",
      "caption": {
       "ja": "図 F-011 — データモデルの詳細"
-     }
+     },
+     "traces": [
+      "FR-021",
+      "FR-024"
+     ]
     },
     {
      "title": {
@@ -92,7 +96,8 @@
        "何を表すか",
        "鍵",
        "`MSPDI` へ書き出すか",
-       "`carry` の器"
+       "`carry` の器",
+       "traces"
       ]
      }
     },
@@ -174,7 +179,10 @@
      "block": "container",
      "caption": {
       "ja": "図 F-010 — 文書の全体像"
-     }
+     },
+     "traces": [
+      "FR-024"
+     ]
     }
    ]
   }
@@ -531,6 +539,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-024",
+    "FR-073"
+   ],
    "columns": [
     {
      "seat": 169,
@@ -676,6 +688,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-021",
+    "FR-024"
+   ],
    "columns": [
     {
      "seat": 157,
@@ -1279,6 +1295,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-024",
+    "FR-074"
+   ],
    "columns": [
     {
      "seat": 1,
@@ -1658,6 +1678,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-054",
+    "FR-088"
+   ],
    "columns": [
     {
      "seat": 63,
@@ -1813,6 +1837,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-054",
+    "FR-088"
+   ],
    "columns": [
     {
      "seat": 73,
@@ -1929,6 +1957,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-054",
+    "FR-088"
+   ],
    "columns": [
     {
      "seat": 78,
@@ -2117,6 +2149,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-054",
+    "FR-088"
+   ],
    "columns": [
     {
      "seat": 161,
@@ -2213,6 +2249,12 @@
      }
     ]
    },
+   "traces": [
+    "FR-001",
+    "FR-004",
+    "FR-006",
+    "FR-010"
+   ],
    "columns": [
     {
      "seat": 24,
@@ -2675,6 +2717,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-009"
+   ],
    "columns": [
     {
      "seat": 45,
@@ -2825,6 +2870,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-022",
+    "FR-056"
+   ],
    "columns": [
     {
      "seat": 106,
@@ -2914,6 +2963,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-008",
+    "FR-099"
+   ],
    "columns": [
     {
      "seat": 85,
@@ -3050,6 +3103,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-008"
+   ],
    "columns": [
     {
      "seat": 92,
@@ -3144,6 +3200,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-004",
+    "FR-085"
+   ],
    "columns": [
     {
      "seat": 51,
@@ -3368,6 +3428,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-015"
+   ],
    "columns": [
     {
      "seat": 134,
@@ -3461,6 +3524,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-320",
+    "FR-322"
+   ],
    "columns": [
     {
      "seat": 116,
@@ -3573,6 +3640,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-019",
+    "FR-097"
+   ],
    "columns": [
     {
      "seat": 110,
@@ -3815,6 +3886,10 @@
      }
     ]
    },
+   "traces": [
+    "FR-019",
+    "FR-323"
+   ],
    "columns": [
     {
      "seat": 223,
@@ -3981,6 +4056,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-063"
+   ],
    "columns": [
     {
      "seat": 127,
@@ -4098,6 +4176,9 @@
      }
     ]
    },
+   "traces": [
+    "FR-063"
+   ],
    "columns": [
     {
      "seat": 224,
@@ -4159,6 +4240,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "UC-013",
+    "FR-024"
+   ],
    "columns": [
     {
      "seat": 133,
@@ -4322,7 +4407,10 @@
     "type": "integer",
     "minimum": 1,
     "maximum": 2147483647
-   }
+   },
+   "traces": [
+    "FR-021"
+   ]
   },
   {
    "seat": 25,
@@ -4338,7 +4426,11 @@
     "type": "string",
     "format": "uuid",
     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-   }
+   },
+   "traces": [
+    "FR-019",
+    "FR-024"
+   ]
   },
   {
    "seat": 26,
@@ -4353,7 +4445,10 @@
    "schema": {
     "type": "string",
     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-   }
+   },
+   "traces": [
+    "FR-320"
+   ]
   },
   {
    "seat": 27,
@@ -4368,7 +4463,11 @@
    "schema": {
     "type": "string",
     "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
-   }
+   },
+   "traces": [
+    "FR-054",
+    "FR-057"
+   ]
   },
   {
    "seat": 28,
@@ -4383,7 +4482,11 @@
    "schema": {
     "type": "string",
     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
-   }
+   },
+   "traces": [
+    "FR-021",
+    "FR-024"
+   ]
   },
   {
    "seat": 29,
@@ -4397,7 +4500,11 @@
    "schema": {
     "type": "string",
     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
-   }
+   },
+   "traces": [
+    "FR-024",
+    "FR-063"
+   ]
   },
   {
    "seat": 30,
@@ -4440,7 +4547,10 @@
      "+12:00",
      "+13:00"
     ]
-   }
+   },
+   "traces": [
+    "FR-156"
+   ]
   },
   {
    "seat": 31,
@@ -4470,7 +4580,10 @@
       }
      }
     ]
-   }
+   },
+   "traces": [
+    "FR-021"
+   ]
   },
   {
    "seat": 32,
@@ -4488,7 +4601,10 @@
     "additionalProperties": {
      "$ref": "#/$defs/MspdiValue"
     }
-   }
+   },
+   "traces": [
+    "FR-021"
+   ]
   },
   {
    "seat": 15,
@@ -4506,7 +4622,10 @@
     "additionalProperties": {
      "$ref": "#/$defs/MspdiValue"
     }
-   }
+   },
+   "traces": [
+    "FR-021"
+   ]
   },
   {
    "seat": 33,
@@ -4521,6 +4640,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-007"
+   ],
    "columns": [
     {
      "seat": 231,
@@ -4634,6 +4756,10 @@
      }
     ]
    },
+   "traces": [
+    "FR-007",
+    "FR-041"
+   ],
    "columns": [
     {
      "seat": 233,
@@ -4744,7 +4870,10 @@
       }
      }
     ]
-   }
+   },
+   "traces": [
+    "FR-042"
+   ]
   },
   {
    "seat": 36,
@@ -4759,6 +4888,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-007"
+   ],
    "columns": [
     {
      "seat": 237,
@@ -4808,6 +4940,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-007"
+   ],
    "columns": [
     {
      "seat": 238,
@@ -4877,6 +5012,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-007"
+   ],
    "columns": [
     {
      "seat": 240,
@@ -4926,6 +5064,10 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-007",
+    "FR-083"
+   ],
    "columns": [
     {
      "seat": 100,
@@ -5034,6 +5176,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-042"
+   ],
    "columns": [
     {
      "seat": 242,
@@ -5065,6 +5210,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-322"
+   ],
    "columns": [
     {
      "seat": 122,
@@ -5129,6 +5277,9 @@
     "type": "object",
     "additionalProperties": false
    },
+   "traces": [
+    "FR-324"
+   ],
    "columns": [
     {
      "seat": 150,

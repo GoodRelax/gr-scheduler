@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { REQUIREMENTS, SPEC_WORDS, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { bare, specTable } from './spec-table'
 
-const NT_3A = '敗の通知 | **次に取れる手段を添えること（MUST）'
-const NT_3A_NOT_BARE = '失敗したことだけを伝えて手段を示さない通知を出してはならない（MUST NOT）'
+const NT_3A = '敗の通知 | `GRS` は、失敗の通知に、次に取れる手段を添えること'
+const NT_3A_NOT_BARE = '`GRS` は、失敗の通知に、次に取れる手段を添えること —— 再試行・別のファイルへの保存・書き出しなど'
 
 const T_233 = specTable('T-233')
 const UNLOCK_SURFACE = 'Watermark Unlock'

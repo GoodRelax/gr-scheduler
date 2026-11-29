@@ -6,7 +6,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/document-code
 import { REQUIREMENTS, jsonBytes, replaceWith, shellStage, there, type StandInFile } from './cr-610-file-flow-stage'
 
 const HS_11_NO_REWRITE =
-  '時刻を入れること（MUST）。下段が `HS-5` のときは空とすること（MUST）。⛔ 開いている文書の `AT-140` を書けた時刻へ書き換えてはならない（MUST NOT）'
+  '時刻を入れること。もし下段が `HS-5` の場合、`GRS` は、書き出すバイト列の `AT-140` を空とすること。`GRS` は、開いている文書の `AT-140` を書けた時刻へ書き換えないこと'
 const HS_11_KEEP = '⇒ 開いている文書の `AT-140` は開いたときに読んだ値のまま動かず、'
 
 const OPENED_STAMP = '2026-01-02T03:04:05Z'

@@ -38,7 +38,7 @@ import { specTable } from '../contract/spec-table'
 // Spec: IN-2
 
 const IN_2_DEPENDENCY_ARROW_MUST =
-  '掴み代の上は既定の矢印（閲覧環境の `default`）とし、何にも当たらない場所は作図の合図とすること（MUST）'
+  '掴み代の上のポインターの形を、表 T-269 の形ではなく既定の矢印（閲覧環境の `default`）とすること —— 構えた依存線は、当たったタスクの左半分か右半分で端を決めるだけで、タスクを動かさない（表 T-023a の `PTD-3`）。依存線を構えている間、`GRS` は、何にも当たらない場所のポインターの形を作図の合図とすること'
 
 const IN_2_ARMED_EMPTY_MUST = '構えているときは作図の合図'
 

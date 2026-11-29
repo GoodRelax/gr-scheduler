@@ -36,7 +36,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 function closingRuleLine(): string {
   const at = REQUIREMENTS.findIndex((line) =>
-    line.startsWith('`Confirmation`（`U-55`）または'))
+    line.startsWith('| IMPS-2002 |'))
   if (at < 0) {
     throw new Error('table T-023 no longer states the closing rule this file is about')
   }
@@ -47,6 +47,19 @@ function closingRuleLine(): string {
     if (line.trim() === '') break
     said.push(line.trim())
   }
+  return said.join('')
+}
+
+// Why: an IMPS row's reasons sit after its table, in rationale lines that open with the row ID.
+function rationaleOf(rowId: string): string {
+  const marker = `\`${rowId}\` —— `
+  const said: string[] = []
+  for (const line of REQUIREMENTS) {
+    for (const piece of line.split(/(?=`[A-Z]+-\d+[a-z]?` —— )/)) {
+      if (piece.startsWith(marker)) said.push(piece.trim())
+    }
+  }
+  if (said.length === 0) throw new Error(`${rowId} no longer has a rationale line`)
   return said.join('')
 }
 
@@ -364,11 +377,11 @@ describe('the manuscript still says what these cases read', () => {
     // Why: without this, a rule reworded or withdrawn would leave every case below testing a habit.
     const rule = closingRuleLine()
     expect(rule, 'it still names both things that can stand').toContain('`ScreenState` が持つ面')
-    expect(rule, 'the MUST').toContain('ブラウザーの既定動作へ渡すこと（MUST）')
+    expect(rule, 'the MUST').toContain('ブラウザーの既定動作へ渡すこと')
     expect(rule, 'the MUST NOT about the keys').toContain(
-      'キーの割当は本規則の対象ではない（MUST NOT）',
+      '`GRS` は、`IMPS-2002` をキーの割当に当てないこと',
     )
-    expect(rule, 'and IN-4 is still the reason it gives').toContain('表 T-028 の `IN-4`')
+    expect(rationaleOf('IMPS-2002'), 'and IN-4 is still the reason it gives').toContain('表 T-028 の `IN-4`')
   })
 
   it('the range the rule prints is exactly the wheel rows table T-023 carries', () => {

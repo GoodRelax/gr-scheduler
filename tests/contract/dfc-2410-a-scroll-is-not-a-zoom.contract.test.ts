@@ -11,8 +11,8 @@ import { NO_MODS, REQUIREMENTS, shell, taskGroupDocument, type ShellBench, type 
 import { sceneOf, type Loose, type SceneSpec } from '../unit/cr-631-scene'
 import { specTable } from './spec-table'
 
-const OP_10_CHOSEN = '人が倍率か表示位置を選んだときは、それを表示位置とすること（MUST）'
-const OP_10_PAIR = '`type` が `\'fixed\'` のときは両方を持ち、`\'automatic\'` のときはどちらも持たない'
+const OP_10_CHOSEN = '人が倍率か表示位置を選んだとき、`GRS` は、それを表示位置とすること'
+const OP_10_PAIR = '`type` が `\'fixed\'` のとき、`GRS` は、表示位置に `leftEdgeDay` と `topEdgeTaskGroupId` の両方を持たせること。`type` が `\'automatic\'` のとき、`GRS` は、表示位置に `leftEdgeDay` も `topEdgeTaskGroupId` も持たせないこと'
 const FR_051_BAR = '`GRS` は、スクロールバーの操作でも表示位置を変えられるようにすること。'
 const FR_051_POINTS =
   '表示位置が変わったとき、`GRS` は、`_assets/tbl-settings.md` の表 T-203 の `S-77` と `S-78` を、新しい表示位置を指す値にすること。'

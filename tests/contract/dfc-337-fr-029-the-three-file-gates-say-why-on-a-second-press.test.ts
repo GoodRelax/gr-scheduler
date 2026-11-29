@@ -49,7 +49,7 @@ const T_233_ONLY_ITS_OWN_ROWS =
 // Spec: IMPS-1113
 const FR_029_RS_27_IS_THE_FALLBACK = 'もし押された入口の場面に当たる行が 表 T-233 に無い場合、`GRS` は落ち先の `RS-27`（出さない）を運ぶこと。'
 
-const OP_13_NOTHING_TO_REREAD = '開いているファイルが無いときは何もしないこと（MUST）'
+const OP_13_NOTHING_TO_REREAD = '開いているファイルが無いとき、`GRS` は、読み直しの操作で何もしないこと'
 
 const T_036: SpecTable = specTable('T-036')
 const T_233: SpecTable = specTable('T-233')

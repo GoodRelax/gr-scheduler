@@ -56,16 +56,37 @@ function paragraphHolding(words: string): string | undefined {
   return said.join('')
 }
 
+// Why: the closing rule moved into row IMPS-2007 of table T-434, so that row alone is read.
 function closingRuleLine(): string {
-  const found = paragraphHolding('を掴んでいるあいだ、置くことになる姿を、ポインターに追従させて描いて示すこと')
+  const found = REQUIREMENTS.find(
+    (line) =>
+      line.startsWith('| IMPS-2007 |') &&
+      line.includes('を掴んでいる間、`GRS` は、置くことになる姿を、ポインターに追従させて描くこと'),
+  )
   if (found === undefined) {
-    throw new Error('table T-023d no longer states the closing rule this file is about')
+    throw new Error('table T-434 IMPS-2007 no longer states the closing rule this file is about')
   }
   return found
 }
 
+// Why: its reasons (HM-3, IN-1) sit in the rationale paragraph after table T-434.
+function closingRuleReasons(): string {
+  const found = paragraphHolding('`IMPS-2007` —— ')
+  if (found === undefined) {
+    throw new Error('table T-434 no longer gives the reasons of IMPS-2007')
+  }
+  return found
+}
+
+// Why: the spec has no RFC marker any more; EARS carries the strength in the sentence ending.
+function sentenceHolding(text: string, words: string): string {
+  const found = text.split('。').find((one) => one.includes(words))
+  if (found === undefined) throw new Error(`no sentence holds ${words}`)
+  return found.trim()
+}
+
 function writeBanLine(): string {
-  const found = paragraphHolding('を掴んでいるあいだ値を文書へ書いてはならない')
+  const found = paragraphHolding('を掴んでいる間、`GRS` は、値を文書へ書かないこと')
   if (found === undefined) {
     throw new Error('table T-023d no longer forbids a write while a grab is held')
   }
@@ -78,7 +99,7 @@ function closingRuleRows(): readonly string[] {
   const rule = closingRuleLine()
   // Why: the sentence and not the paragraph, because a row named by a neighbouring
   // sentence is not a row this rule names.
-  const at = rule.indexOf('を掴んでいるあいだ')
+  const at = rule.indexOf('を掴んでいる間')
   const head = rule.slice(rule.lastIndexOf('。', at) + 1, at)
   return rowIdsIn(head)
 }
@@ -115,7 +136,7 @@ const FOLLOWING_ROWS = closingRuleRows()
 // Why: GR-22 joined T-023d with an operation cell that sends the held picture to FR-052, and none
 // of the three closing sentences of T-023d names it; FR-052 states that MUST itself.
 const FR_052_HELD_PICTURE =
-  '境界を掴んでいる間、`GRS` は、`IMPS-1785`・`IMPS-1794` の場合と、タスクグループパネルの幅が床を下回る場合を除き、境界を掴んでいる時点のポインター位置が決める 2 つの幅で画面を描くこと。'
+  '境界を掴んでいる間、`GRS` は、境界を掴んでいる時点のポインター位置が決める 2 つの幅で画面を描くこと —— タスクグループパネルの幅は `IMPS-1785` の式で求め、床を下回る幅は次の文と `IMPS-1794` が止める。'
 
 function followedByFr052Rows(): readonly string[] {
   return specTable('T-023d')
@@ -572,29 +593,32 @@ describe('the manuscript still states the rule this file is about', () => {
 
   it('is a MUST, and forbids a write while the button is down (MUST NOT)', () => {
     const line = closingRuleLine()
-    expect(line, 'table T-023d: ……描いて示すこと（MUST）').toContain('（MUST）')
+    expect(
+      sentenceHolding(line, 'ポインターに追従させて描く'),
+      'table T-434 IMPS-2007: ……描くこと, a MUST in EARS form',
+    ).toMatch(/`GRS` は、[^。]*(?<!しない)こと$/)
     expect(
       writeBanLine(),
-      'table T-023d: 掴んでいるあいだ値を文書へ書いてはならない（MUST NOT）',
-    ).toContain('掴んでいるあいだ値を文書へ書いてはならない（MUST NOT）')
+      'table T-023d: 掴んでいる間、`GRS` は、値を文書へ書かないこと',
+    ).toContain('掴んでいる間、`GRS` は、値を文書へ書かないこと')
     expect(writeBanLine(), 'table T-023d: the ban cites `FR-031`').toContain('`FR-031`')
     for (const row of closingRuleRows()) {
       expect(writeBanLine(), `table T-023d: the write ban no longer names ${row}`).toContain(
         `\`${row}\``,
       )
     }
-    expect(line, 'table T-023d: 確定は 表 T-028 の `IN-1` に従う（離した時点）').toContain(
+    expect(closingRuleReasons(), 'after table T-434: 確定は 表 T-028 の `IN-1` に従う（離した時点）').toContain(
       '表 T-028 の `IN-1`',
     )
   })
 
   it('makes the plan body follow vertically as well (MUST), for the task group re-seating of HM-3', () => {
     const line = closingRuleLine()
-    expect(line, 'table T-023d: 予定の本体は縦にも追従すること（MUST）').toContain(
-      '予定の本体は縦にも追従すること（MUST）',
+    expect(line, 'table T-023d: 予定の本体を縦にも追従させること').toContain(
+      '予定の本体を縦にも追従させること',
     )
     expect(
-      line,
+      closingRuleReasons(),
       'the reason it gives: タスクグループの載せ替え（表 T-015a の `HM-3`）は縦の移動そのもの',
     ).toContain('表 T-015a の `HM-3`')
   })

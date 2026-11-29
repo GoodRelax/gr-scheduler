@@ -56,9 +56,9 @@ const OP_10_WHEN = OP_10_ROW.by[SUBJECT_COLUMN] ?? ''
 
 // Spec: OP-10
 const A_CHOICE_IS_THE_PLACE =
-  '⛔ **人が倍率か表示位置を選んだときは、それを表示位置とすること（MUST）**'
+  '人が倍率か表示位置を選んだとき、`GRS` は、それを表示位置とすること'
 
-const NOT_EVERY_FRAME = '⛔ **本行を毎フレームやり直してはならない（MUST NOT）**'
+const NOT_EVERY_FRAME = '`GRS` は、本行を毎フレームやり直さないこと'
 
 const BECAUSE_THE_CONDITION_STOPS_HOLDING =
   '選んだ時点で「人がまだ場所を決めていない」ではなくなるので、本行の条件は成り立たなくなり、全体表示はやり直されない。'

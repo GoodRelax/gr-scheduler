@@ -26,20 +26,20 @@ const LANGUAGES = ['ja', 'en'] as const
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const TL_8_FORM = '完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと（MUST）'
-const TL_8_SAME_AS_SQ_5 = '⭐ 状態の語は、検索ウィンドウの 表 T-331 の `SQ-5` と同じ判定で選んだ状態の語とすること（MUST）'
-const TL_8_NO_NEW_WORD = '⛔ 状態のために新しい語を辞書に持ってはならない（MUST NOT）'
-const TL_9_FORM = '期限の語、`:`、半角空白 1 つ、`deadline` の日（`TL-10`）の順に書くこと（MUST）'
-const TL_12_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと（MUST）'
+const TL_8_FORM = '`GRS` は、完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと'
+const TL_8_SAME_AS_SQ_5 = '`GRS` は、状態の語を、検索ウィンドウの 表 T-331 の `SQ-5` と同じ判定で選んだ状態の語とすること'
+const TL_8_NO_NEW_WORD = '`GRS` は、状態の語を、`SQ-5` と同じ辞書の語から取ること'
+const TL_9_FORM = '`GRS` は、期限の語、`:`、半角空白 1 つ、`deadline` の日（`TL-10`）の順に書くこと'
+const TL_12_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと'
 const TL_13_TWO_COLUMNS =
-  '語と `:` で始まる行（`TL-1` が挙げる）を、ラベル（語と `:`）の列と値（`:` の後ろの半角空白より後ろ）の列の 2 列に置き、ラベルは列の右に寄せ、値は列の左から書くこと（MUST）'
-const TL_13_ALL_LANGUAGES = '⭐ 揃え方は言語によらず 1 つとすること（MUST）'
-const TL_13_NO_PADDING = '⛔ 空白を詰めて揃えてはならない（MUST NOT）'
-const TL_14_BODY = '`notes`（`_assets/fig-erd-detail.md` の `AT-32`）の本文を、語も `:` も付けずに書くこと（MUST）'
+  '`GRS` は、語と `:` で始まる行（`TL-1` が挙げる）を、ラベル（語と `:`）の列と値（`:` の後ろの半角空白より後ろ）の列の 2 列に置くこと。`GRS` は、ラベルを列の右に寄せること。`GRS` は、値を列の左から書くこと'
+const TL_13_ALL_LANGUAGES = '`GRS` は、揃え方を言語によらず 1 つとすること'
+const TL_13_NO_PADDING = '`GRS` は、空白を詰めて揃えないこと'
+const TL_14_BODY = '`GRS` は、`notes`（`_assets/fig-erd-detail.md` の `AT-32`）の本文を、語も `:` も付けずに書くこと'
 const TL_14_CLAMP =
-  '⭐ 幅は `_assets/tbl-settings.md` の 表 T-206 の `S-621` で折り返し、画面に並ぶ行が `S-622` を超えるときは `S-622` 行で止め、最後の行の末尾を `…` で切ること（MUST）'
-const TL_14_NO_LINE = '`notes` が `null`、空、または空白と改行だけのときは行を出さない'
-const TL_1_NOTE_UNDER_PROGRESS = '`TL-8` の完了率・`TL-14` の備考・`TL-9` の期限を、この順に 1 行ずつ出すこと（MUST）'
+  '`GRS` は、備考を `_assets/tbl-settings.md` の 表 T-206 の `S-621` の幅で折り返すこと。画面に並ぶ行が `S-622` を超えるとき、`GRS` は、`S-622` 行で止め、最後の行の末尾を `…` で切ること'
+const TL_14_NO_LINE = '`notes` が `null`、空、または空白と改行だけのとき、`GRS` は、備考の行を出さないこと'
+const TL_1_NOTE_UNDER_PROGRESS = '`TL-8` の完了率・`TL-14` の備考・`TL-9` の期限を、この順に 1 行ずつ出すこと'
 
 interface Worded {
   readonly specTableRowId?: string

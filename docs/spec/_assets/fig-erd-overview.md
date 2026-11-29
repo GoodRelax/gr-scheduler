@@ -13,6 +13,8 @@
 
 **図 F-010 — 文書の全体像**
 
+traces: FR-024
+
 ```mermaid
 ---
 config:

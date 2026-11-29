@@ -19,10 +19,10 @@ import {
 import { bare, specTable } from './spec-table'
 
 const NT_7_NO_WRITE =
-  ' の `IN-4` と 表 T-036 の `SK-19` の階層より先とする（MUST）。⛔ **問いが立っているあいだは、文書への書き込みを受けてはならない（MUST NOT）'
+  ' の `IN-4` と 表 T-036 の `SK-19` の階層より先とすること。問いが立っている間、`GRS` は、文書への書き込みを受けないこと'
 const NT_7_HOW =
-  '画面からの書き込み（取り消し・やり直しを含む）は 表 T-233 の `RS-27` として捨て（同行は出さない —— 問いが画面に立っているので、受けなかったことは見える）、`Agent API` の書き込みは 表 T-035 の `AG-9` のとおり拒むこと（MUST）。'
-const AG_9_QUESTION = '確認の問い（表 T-037 の `NT-7`）が立っている間も同じく拒否する'
+  '問いが立っている間、`GRS` は、画面からの書き込み（取り消し・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと。'
+const AG_9_QUESTION = '確認の問い（表 T-037 の `NT-7`）が立っている間、`GRS` は、`Agent API` の書き込みを拒否すること'
 
 const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersionUtc: string }).schemaVersionUtc
 

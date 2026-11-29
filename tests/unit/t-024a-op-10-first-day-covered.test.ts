@@ -217,21 +217,21 @@ describe('表 T-024a OP-10 -- the manuscript this file is driven by', () => {
   })
 
   it('still forbids counting the annotations and the calendar exception days (MUST NOT)', () => {
-    expect(OP_10).toContain('数えてはならない（MUST NOT）')
+    expect(OP_10).toContain('この定めにより数えに入らない')
     expect(OP_10).toContain('`HighlightBox`')
     expect(OP_10).toContain('`CommentBox`')
     expect(OP_10).toContain('`Exception.fromDate`')
   })
 
   it('still says what a document holding no `Task` does', () => {
-    expect(OP_10).toContain('`Task` を 1 件も持たない文書')
+    expect(OP_10).toContain('文書が `Task` を 1 件も持たないとき')
     expect(OP_10).toContain('数える対象が無い')
-    expect(OP_10).toContain('代わりの日を発明しない')
+    expect(OP_10).toContain('`GRS` は、そのような文書を、本行の冒頭のとおり `FR-055` の全体表示が選ぶ倍率と表示位置にすること。')
   })
 
   it('still excludes a BT-4 document from the fit, which is the branch these cases drive', () => {
     expect(OP_10).toContain('`BT-4`')
-    expect(OP_10).toContain('働かせてはならない（MUST NOT）')
+    expect(OP_10).toContain('その文書に本行を働かせないこと')
   })
 })
 

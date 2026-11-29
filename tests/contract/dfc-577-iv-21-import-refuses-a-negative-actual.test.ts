@@ -42,10 +42,10 @@ const IV_21_FLOOR_IS_NOT_ITS_CONCERN = '⚠️ **0 以上で床を下回る値�
 const FR_011_NEGATIVE_LENGTH =
   '`GRS` は、終わりが `actualStart` より前のときの長さを、終わりから `actualStart` までの稼働時間の合計に負の符号を付けたものにすること。'
 
-const OP_5_REGARDLESS_OF_PATH = '経路によらず `FR-023` の検証を通すこと（MUST）。'
+const OP_5_REGARDLESS_OF_PATH = '`GRS` は、経路によらず、読んだ内容に `FR-023` の検証を通すこと。'
 
 const FR_023_STATEMENT =
-  '外部からファイルを読み込むとき、`GRS` は、それを信頼できない入力として厳格に検証すること。'
+  '外部からファイルを読み込むとき、`GRS` は、それを信頼できない入力として、生成したスキーマ（Chapter 6.1 の `IMPS-1306`）と Chapter 6.1 の 表 T-220 のすべての行で確かめること。'
 
 describe('DFC-577 premise -- the clauses this test is built from', () => {
   it('T-220 IV-21, FR-011, T-024a OP-5 and FR-023 still read as quoted here', () => {

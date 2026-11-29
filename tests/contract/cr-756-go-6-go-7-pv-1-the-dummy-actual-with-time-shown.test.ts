@@ -36,9 +36,9 @@ const GO_9_RIGHT_OF_THE_DUMMY =
 const GO_9_LEFT_OF_THE_PLAN_START =
   '予定の開始より左で離したとき、`GRS` は、予定の開始に 表 T-240 の `DM-2` の長さの実績を置くこと（時刻を表示しているときは `GO-6` の時刻の段と同じ長さ）。'
 const PV_1_NOT_ROUNDED =
-  '時刻を表示している間（`FR-158`）、もし覚えている実績が無い場合、`GRS` は、`actualStart` を日の既定の開始時刻へ丸めないこと。'
+  '時刻を表示している間（`FR-158`）、もし覚えている実績が無い場合、`GRS` は、`actualStart` を `start` の瞬間（日付だけの字は 表 T-350 の開始の側 —— `FR-054`）とすること。'
 const PV_1_THE_STOP =
-  '時刻を表示している間（`FR-158`）、もし覚えている実績が無い場合、`GRS` は、`stop` を、表 T-245 の `GO-6` の時刻の段と同じく、`actualStart` から `_assets/tbl-settings.md` の 表 T-206 の `S-585` の稼働時間を進めた瞬間（`FR-011` の床より短ければ床）とすること。'
+  '時刻を表示している間（`FR-158`）、もし覚えている実績が無い場合、`GRS` は、`stop` を、表 T-245 の `GO-6` の時刻の段と同じく、`actualStart` から `_assets/tbl-settings.md` の 表 T-206 の `S-585` の稼働時間を進めた瞬間（`FR-011` の床より短いときは床）とすること。'
 const FR_103_THE_NEAREST_DAY_EDGE =
   '時刻を表示している間（`FR-158`）、寄せの単位が日のとき、`GRS` は、寄せた日を、離した位置に最も近い日の境（`00:00`）を `FR-054` の側で読んだ日とすること —— 開始の側は境で始まる日、終了の側は境で終わる日である。'
 const FR_011_THE_EARLIEST_INSTANT =

@@ -19,12 +19,12 @@ const FR_134_SAVED = '`GRS` は、レポートの表の見え方を文書に保�
 const FR_099_NOT_SAVED = '`GRS` は、担当リストのウィンドウの状態（出ているか・位置・大きさ・語・列の幅・選択）を文書に保存しないこと（`_assets/tbl-settings.md` の 表 T-206 の `S-545`・`S-546`）。'
 const FR_099_SAVED = '担当リストの表の値は 表 T-203 の `S-637` である。'
 
-const OP_18_REPLACE = '**置き換えを選んで** `GRS JSON` を読んだときは、文書が持つ 3 つの表の見え方（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`、規則は `FR-151` の 表 T-353）に替えること（MUST）。'
-const OP_18_MINIMIZED = '日程抽出している表（`S-635`・`S-636`・`S-637` の `isScheduleFilteredByChecks` が真）のウィンドウを、最小化（`FR-036` の 表 T-335 の `WB-2`）で出し、その表の `IC-143` と起動アイコンを赤で描くこと（MUST）（表 T-353 の `TV-12`）'
-const OP_18_SEARCH = '検索ウィンドウはタスクの表を出す。'
-const OP_18_DIAGNOSE = '⭐ 遅延診断レポートの表で日程抽出している文書では、遅延診断を始め（`FR-130`）、レポートの窓を最小化で出す'
-const OP_18_NO_DATE = '基準日（`FR-046`）が無く診断できないときは、レポートの表の日程抽出を解除して開く —— 未保存の編集にしない。'
-const OP_18_DROP = '⭐ 文書に無い `uid`（表 T-372 の `checkedTaskUids`・`checkedResourceUids`）は読むときに、表に無い列の行 ID（表 T-372 の `column`）は開くときに、黙って捨てる —— 拒まない'
+const OP_18_REPLACE = '人が置き換えを選んで `GRS JSON` を読んだとき、`GRS` は、3 つの表の見え方を、文書が持つ見え方（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`、規則は `FR-151` の 表 T-353）に替えること。'
+const OP_18_MINIMIZED = '`GRS` は、日程抽出している表（`S-635`・`S-636`・`S-637` の `isScheduleFilteredByChecks` が真）のウィンドウを、最小化（`FR-036` の 表 T-335 の `WB-2`）で出すこと。`GRS` は、その表の `IC-143` と起動アイコンを赤で描くこと（表 T-353 の `TV-12`）'
+const OP_18_SEARCH = '`GRS` は、検索ウィンドウにタスクの表を出すこと。'
+const OP_18_DIAGNOSE = '遅延診断レポートの表で日程抽出している文書を開いたとき、`GRS` は、遅延診断を始めること（`FR-130`） —— レポートの表は診断の結果で絞るので、診断しなければ絞れない（利用者が定めた）。その文書を開いたとき、`GRS` は、レポートの窓を最小化で出すこと'
+const OP_18_NO_DATE = 'もし基準日（`FR-046`）が無く診断できない場合、`GRS` は、レポートの表の日程抽出を解除して開くこと。`GRS` は、その解除を未保存の編集にしないこと。'
+const OP_18_DROP = '`GRS` は、文書に無い `uid`（表 T-372 の `checkedTaskUids`・`checkedResourceUids`）を、読むときに黙って捨てること。`GRS` は、表に無い列の行 ID（表 T-372 の `column`）を、開くときに黙って捨てること —— 拒まない'
 const OP_18_NOT_EDIT = '⚠️ 開いたことは未保存の編集ではない —— 文書が持つ値を読んだだけである'
 
 const TV_6_COUNTS = '日程抽出したとき、`GRS` は、日程抽出したことを `UN-20` の 1 段とすること。'

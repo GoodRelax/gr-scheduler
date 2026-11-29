@@ -13,7 +13,7 @@ const VC_15_FORMULA =
 const VC_15_SAME_DAY = '⭐ 4 つの式を、すべての文書で瞬間（日と時刻の対、`FR-054`）で比べる —— 同じ瞬間は反せず、1 分でも前なら反する'
 const VC_15_NOT_ND_3 = '`GRS` は、`ND-3` の「終了日はその日を含む」を、FS の 1 日の差に数えないこと。'
 const VS_4_ACTUALS = '実績の日付が依存の向きに反する（式は `VC-15` を実績の列に当てたもの）'
-const BD_2_SAME_DAY = '`GRS` は、依存が課す最早の瞬間を 表 T-310 の `VC-15` の式と同じく、すべての文書で瞬間で読み、FS の後続の最早開始を、先行の終了見込みの瞬間 ＋ `linkLag` とすること。'
+const BD_2_SAME_DAY = '`GRS` は、依存が課す最早の瞬間を 表 T-310 の `VC-15` の式と同じく、すべての文書で瞬間で読むこと。`GRS` は、FS の後続の最早開始を、先行の終了見込みの瞬間 ＋ `linkLag` とすること。'
 const BD_2_NOT_BELOW_START = '`GRS` は、最早開始を `start` より前にしないこと。'
 const BD_2_NOT_PUSHED_TO_STATUS = '`GRS` は、未着手の `Task` の最早開始を、基準日で押し上げないこと。'
 const BD_1_STARTED = '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけ文書の暦の稼働時間を進めた瞬間）とすること。'
@@ -26,7 +26,7 @@ const DG_2_WHEN = '`DQ-4` が `S-397` 以上で、完了（`PS-2`）しておら
 const FR_131_ONE_EACH =
   '`GRS` は、表 T-310 〜 表 T-312 の観点に当たった 1 件ごとに、指摘を 1 つ作ること。'
 const FR_132_WORKING_DAYS =
-  '`GRS` は、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空なら `S-128`）を 1 日として稼働日へ切り上げること。'
+  '`GRS` は、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空のときは `S-128`）を 1 日として稼働日へ切り上げること。'
 
 function cellOf(table: string, id: string, heading: string): string {
   const row = specTable(table).rows.find((one) => one.id === id)

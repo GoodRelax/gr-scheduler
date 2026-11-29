@@ -221,7 +221,7 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⭐ DI-5 still forbids a question on this road', () => {
     const di5 = rowOf(T_227, 'DI-5').by['規則'] ?? ''
-    expect(di5, '表 T-227 の `DI-5`').toContain('`FR-060` の経路では問わないこと（MUST）')
+    expect(di5, '表 T-227 の `DI-5`').toContain('作成者が `FR-060` の経路で上書き保存するとき、`GRS` は、上書きしてよいかを問わないこと')
   })
 })
 

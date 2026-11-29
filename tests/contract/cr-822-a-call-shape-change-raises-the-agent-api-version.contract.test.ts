@@ -14,7 +14,7 @@ const MEMBERS = JSON.parse(READ('docs', 'spec', '_source', 'agent-api-members.js
 const REQUIREMENTS = unbroken(READ('docs', 'spec', '01-04-requirements.md'))
 const VERSION_TABLE = unbroken(READ('docs', 'development-rules', '10-versions.md'))
 
-const AG_1_PROMISE = '版を持ち、呼び方が変われば、版はそれまでのどの版よりも新しい時刻になること。'
+const AG_1_PROMISE = '`GRS` は、`Agent API` に版を持たせること。`Agent API` の呼び方が変わったとき、`GRS` は、版を、それまでのどの版よりも新しい時刻にすること。'
 const TABLE_ANY_CHANGE = '呼び方が少しでも変われば上げる'
 
 const AGENT_API_VERSION = String(MEMBERS['version'])

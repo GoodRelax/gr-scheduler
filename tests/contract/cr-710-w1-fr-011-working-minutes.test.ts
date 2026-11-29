@@ -41,11 +41,11 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: FR-011
 const FR_011_CLAUSES = [
-  '`GRS` は、`IMPS-413` の場合を除き、実績の長さを、`actualStart` から実績の終わり（完了なら `actualFinish`、完了していなければ `stop`）の瞬間までの、文書の暦（`FR-054`）の稼働時間の合計（分）にすること。',
+  '`GRS` は、実績の長さを、`actualStart` から実績の終わり（完了したタスクでは `actualFinish`、完了していないタスクでは `stop`）の瞬間までの、文書の暦（`FR-054`）の稼働時間の合計（分）にすること（非稼働日にある端の数え方は `IMPS-413` が持つ）。',
   '`GRS` は、間にある非稼働日を、実績の長さに数えないこと。',
   '例: 月〜金が稼働日で時間帯が 08:00〜12:00・13:00〜17:00 の暦で、金 08:00 〜 土 17:00 は 960 分（2d）、土 08:00 〜 土 17:00 は 480 分（1d）、同じ日の 10:00 〜 12:00 は 120 分（2h）、同じ日の 08:00 〜 17:00 は 480 分（1d）である。',
   '`GRS` は、終わりが `actualStart` より前のときの長さを、終わりから `actualStart` までの稼働時間の合計に負の符号を付けたものにすること。',
-  '`GRS` は、`actualStart` から `ActualDuration` の分だけ稼働時間を進めた瞬間を `stop` に置くこと —— 0 なら `actualStart`、負なら `actualStart` から同じ分だけ戻った瞬間である',
+  '`GRS` は、`actualStart` から `ActualDuration` の分だけ稼働時間を進めた瞬間を `stop` に置くこと —— 0 のときは `actualStart`、負のときは `actualStart` から同じ分だけ戻った瞬間である',
 ]
 
 // Spec: FR-012

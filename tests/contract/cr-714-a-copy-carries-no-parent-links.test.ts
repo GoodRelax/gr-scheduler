@@ -12,9 +12,9 @@ import { editTaskGroup, type TaskGroupCommand } from '../../src/use-case/edit-do
 import { editTask } from '../../src/use-case/edit-document/edit-task'
 
 const PAIRED =
-  '`GRS` は、コピー元の親もコピーするとき、コピーの親タスクを、コピー元の親のコピーにすること。'
+  'コピー元の親もコピーするとき、`GRS` は、コピーの親タスクを、コピー元の親のコピーにすること。'
 const INFERRED =
-  '`GRS` は、コピー元の親をコピーしないとき（コピー元が親を持たないときを含む）、コピーの親タスクを、コピーを載せたタスクグループから推定すること'
+  'コピー元の親をコピーしないとき（コピー元が親を持たないときを含む）、`GRS` は、コピーの親タスクを、コピーを載せたタスクグループから推定すること'
 const OWN_TASK_GROUP =
   'もしコピーを載せたタスクグループの導出元がコピー自身かコピー元である場合、`GRS` は、`DU-1` のたどりを、コピーを載せたタスクグループの親のタスクグループから始めること。'
 const DERIVED_TASK_GROUP =

@@ -27,18 +27,18 @@ const ERD = unbroken(readRepoFile(join(SPEC, '_assets', 'fig-erd-detail.md'), 'u
 
 // Spec: FR-088
 const FR_088_MAKE =
-  '⭐ 文書の暦が 表 T-209 の既定に解けるとき、`CM-39` は同じ書き込みで `Calendar` を 1 行作り、`Project.calendarUid` に指させてから、曜日と例外日を書くこと。'
+  '文書の暦が 表 T-209 の既定に解けるとき、`GRS` は、`CM-39` の書き込みの中で `Calendar` を 1 行作ること。文書の暦が 表 T-209 の既定に解けるとき、`GRS` は、`CM-39` の同じ書き込みの中で、作った `Calendar` を `Project.calendarUid` に指させること。文書の暦が 表 T-209 の既定に解けるとき、`GRS` は、`CM-39` の同じ書き込みの中で、`Project.calendarUid` に指させた後に曜日と例外日を書くこと。'
 // Spec: IMPS-733
-const FR_088_UID = '作る暦の `uid` は `Project.uidHighWaterMark`（`AT-20`）に従って採り、`isBaseCalendar` を真とする。'
+const FR_088_UID = '`GRS` は、作る暦の `uid` を `Project.uidHighWaterMark`（`AT-20`）に従って採ること。`GRS` は、作る暦の `isBaseCalendar` を真とすること。'
 const FR_088_EXCEPTIONS = '`GRS` は、繰り返しの無い例外日（表 T-058 の `AT-82` が言う繰り返しの無い例外日）を、足し、直し、消せるようにすること。'
 // Spec: IMPS-728
 const FR_088_DAY_WORKING = '`GRS` は、例外日の行ごとに休みか稼働か（`AT-81`）を選べるようにすること —— 交換相手の `Exception` が休みと稼働の両方を持つ。'
 const FR_088_RECURRING_DELETE =
-  '⚠️ `GRS` は、取り込んだ繰り返しの例外日を、一覧に出して消せるようにし、直させないこと。'
+  '`GRS` は、取り込んだ繰り返しの例外日を一覧に出すこと。`GRS` は、取り込んだ繰り返しの例外日を消せるようにすること。`GRS` は、取り込んだ繰り返しの例外日を直させないこと。'
 const FR_088_UNDO = '`GRS` は、暦の変更を取り消しの対象とすること（表 T-027 の `UN-13`）。'
 // Spec: FR-054, IMPS-762
 const FR_054_RESOLVE =
-  '`Project.calendarUid` が指していないとき、および指す先が無いとき、`GRS` は、`isBaseCalendar` が真の `Calendar` のうち `ordinal` が最小のものを文書の暦とし、そのような `Calendar` も無いときは表 T-209 の既定を文書の暦とすること。'
+  '`Project.calendarUid` が指していないとき、および指す先が無いとき、`GRS` は、`isBaseCalendar` が真の `Calendar` のうち `ordinal` が最小のものを文書の暦とすること。`Project.calendarUid` が指していないか指す先が無く、`isBaseCalendar` が真の `Calendar` も無いとき、`GRS` は、表 T-209 の既定を文書の暦とすること。'
 // Spec: CM-39
 // Why: CR-710 added the one working time set of WC-8 to what CM-39 carries.
 const CM_39_DOES = '暦（稼働する曜日・稼働日の時間帯の 1 組・例外日）と週の始まりを直す。'

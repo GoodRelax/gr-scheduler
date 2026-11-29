@@ -22,8 +22,8 @@ function rowOf(table: string, id: string): SpecRow {
 const cellOf = (table: string, id: string, heading: string): string => unbroken(rowOf(table, id).by[heading] ?? '')
 
 const SJ_2_OPENS =
-  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にし、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。`GRS` は、祖先の `automatic` と `shown` と、兄弟の `showMode` を書き換えないこと。`GRS` は、今の `showMode` の値が `hidden` でも、確かめを問わずに書き換えること。'
-const SJ_2_NOTHING_CHANGED = '`SJ-2` で `showMode` の値が 1 つも変わらないとき、`GRS` は、取り消しの段を積まないこと。'
+  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にすること。`GRS` は、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。`GRS` は、祖先の `automatic` と `shown` と、兄弟の `showMode` を書き換えないこと。`GRS` は、今の `showMode` の値が `hidden` でも、確かめを問わずに書き換えること。'
+const SJ_2_NOTHING_CHANGED = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、取り消しの段に積まないこと。'
 const SJ_6_NO_ZOOM = '`GRS` は、飛ぶときに倍率を変えないこと。'
 const SJ_6_NO_DATE = 'もし飛ぶ先の日付が空の場合、`GRS` は、横の位置を動かさないこと。'
 const SJ_6_WIDE = '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広いとき、`GRS` は、飛ぶ先の日付（タスクは `AT-28`、コメントボックスは `SQ-9` と同じ線先が立つ日時）が表示の左端から `S-428` だけ内側に来るよう置くこと。'

@@ -34,10 +34,10 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 const HF_20_OPENS = '⚠️ すべて消すとき、段 0 は展開するものを持たない —— 段 0 は表示の値を持たない（`IMPS-1991`）。'
 const HF_20_ONE_STEP = '取り消し 1 回で、消す前のタスクグループとその表示の方法へ戻る'
 const HF_20_NO_VIEW_WRITE = 'すべて消すとき、`GRS` は、倍率と表示位置を書かないこと。'
-const FR_032_VALUE = 'そのタスクグループは `showMode` の鍵を持たないこと（MUST）'
+const FR_032_VALUE = '`GRS` は、作るタスクグループに `showMode` の鍵を持たせないこと'
 const FR_032_ANY_ROAD = 'タスクグループを 0 にしたのがどの操作でも同じ値で立てる'
-const OP_10_FIT = '`FR-055` の全体表示が選ぶ倍率と表示位置にすること（MUST）'
-const CD_2_NULL = '`GRS` は、タスクグループを消すとき、消すタスクグループを指す表示位置（`_assets/tbl-settings.md` の `S-78`）を消さずに `null` へ戻すこと。'
+const OP_10_FIT = '表示位置の `type` が `\'automatic\'` のとき、または指すタスクグループが存在しないとき、`GRS` は、`FR-055` の全体表示が選ぶ倍率と表示位置にすること'
+const CD_2_NULL = 'タスクグループを消すとき、`GRS` は、消すタスクグループを指す表示位置（`_assets/tbl-settings.md` の `S-78`）を `null` へ戻すこと。'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)

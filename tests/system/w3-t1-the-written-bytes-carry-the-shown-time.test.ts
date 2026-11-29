@@ -13,7 +13,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Why: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const HS_11 =
-  '`AT-140` には、保存（表 T-340 の `SX-1`）ではその保存の時刻（書けた後に下段が出す時刻）を、ほかでは書くときに下段が示している時刻を入れること（MUST）'
+  '`AT-140` に、保存（表 T-340 の `SX-1`）ではその保存の時刻（書けた後に下段が出す時刻）を、ほかでは書くときに下段が示している時刻を入れること'
 
 const FILE_SAVED_AT = '[data-role="File Saved At"]'
 

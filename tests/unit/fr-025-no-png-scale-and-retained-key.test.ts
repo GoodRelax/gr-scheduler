@@ -41,10 +41,10 @@ const REQUIREMENTS = unbroken(readRepoFile(
 ))
 
 const FR_025_NO_SCALE =
-  '出力サイズは表 T-204 の `S-81` に固定し、書き出しのたびに選ばせてはならない（MUST NOT）。 ⛔ **倍率を持ってはならない（MUST NOT）'
+  '`GRS` は、出力サイズを表 T-204 の `S-81` に固定すること。`GRS` は、出力サイズを書き出しのたびに選ばせないこと。`GRS` は、出力の倍率を持たないこと'
 
 const FR_025_DROP_RETIRED_KEY =
-  '⛔ 保存済みの文書がその鍵を持っていても、読むときに捨て、書き戻してはならない（MUST NOT）'
+  '保存済みの文書がその鍵を持っているとき、`GRS` は、読むときにその鍵を捨てること —— 表 T-024a の `OP-6` が知らない鍵をそう扱い、退役した鍵はその日から知らない鍵である。`GRS` は、捨てた鍵を書き戻さないこと。'
 
 describe('FR-025 -- the manuscript this file is driven by', () => {
   it('still forbids a scale, and still asks a retired key be dropped on reading', () => {

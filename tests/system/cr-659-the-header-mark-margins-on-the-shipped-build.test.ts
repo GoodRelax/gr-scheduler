@@ -22,7 +22,7 @@ const BR_7_LINE = '`GRS` は、席の右に、帯の上端から下端までの�
 const BR_7_SIDES = '`GRS` は、縦線の左右に、帯の左端から席までと同じ隔たり —— 表 T-206 の `S-226` に `S-235` を掛けた長さ —— を空けること。'
 const BR_7_NOT_A_GLYPH = '`GRS` は、縦線を字（例: 縦棒）で書かないこと。'
 const HS_9_COMMANDS =
-  '2 段の箱と `Header Commands` のあいだは、`_assets/tbl-settings.md` の 表 T-206 の `S-491` に `S-235` を掛けた隔たりとすること（MUST）'
+  '`GRS` は、2 段の箱と `Header Commands` のあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-491` に `S-235` を掛けた隔たりとすること。'
 const S_462_DEFAULT_FONT = '値は既定の書体（`Yu Gothic UI`）の `GRS` の幅 1.82 に両側の縁（`S-461` × 2 ＝ 0.10）を足した長さである'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')

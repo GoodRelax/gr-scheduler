@@ -36,11 +36,11 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-052 (MUST) -- the property panel counts from the width drawn at the press', '境界を掴んでいる間、`GRS` は、プロパティパネルの幅を、境界を押した時点に描いていた幅から、ポインターが動いたぶんだけ変えること。'],
   ['FR-052 (MUST NOT) -- the width is written nowhere (CR-572)', '`GRS` は、プロパティパネルの幅を、文書にもブラウザーの保管庫にも書かないこと。'],
-  ['FR-052 (MUST) -- the held boundary is drawn where the pointer names', '境界を掴んでいる間、`GRS` は、`IMPS-1785`・`IMPS-1794` の場合と、タスクグループパネルの幅が床を下回る場合を除き、境界を掴んでいる時点のポインター位置が決める 2 つの幅で画面を描くこと。'],
+  ['FR-052 (MUST) -- the held boundary is drawn where the pointer names', '境界を掴んでいる間、`GRS` は、境界を掴んでいる時点のポインター位置が決める 2 つの幅で画面を描くこと —— タスクグループパネルの幅は `IMPS-1785` の式で求め、床を下回る幅は次の文と `IMPS-1794` が止める。'],
   ['FR-052 (MUST NOT) -- no pair leaving Task Group Lanes at 0 or less', '`GRS` は、`Task Group Lanes` の幅が 0 以下になる幅の組を受け付けないこと。'],
   ['T-023d (MUST) -- a higher row wins', '`GRS` は、表 T-023d で先に並ぶ `GR` の行ほど優先すること。'],
   ['T-023d GR-22 (MUST NOT) -- no part of the band misses the band', '`GRS` は、帯の幅のうち、押しても帯に届かない所を残さないこと。'],
-  ['FR-006 (MUST) -- text and multiline fit inside the panel', '`GRS` は、表 T-016 の `入力の型` が `文字` と `複数行` の入力欄に `IMPS-41` を当てず、入力欄をパネルの幅の中に収めること。'],
+  ['FR-006 (MUST) -- text and multiline fit inside the panel', '`GRS` は、表 T-016 の `入力の型` が `文字` と `複数行` の入力欄に `IMPS-41` を当てないこと。`GRS` は、`文字` と `複数行` の入力欄をパネルの幅の中に収めること。'],
   ['FR-006 (MUST NOT) -- they do not run out to the right', '`GRS` は、`文字` と `複数行` の入力欄をパネルの右へはみ出させないこと。'],
   ['FR-006 (MUST) -- a long value wraps and the field grows down', '`GRS` は、`文字` と `複数行` の欄の幅に入り切らない値を欄の中で折り返し、欄を縦に伸ばすこと。'],
   ['FR-006 (MUST NOT) -- wrapping adds no line break to the value', '`GRS` は、欄の中の折り返しで値に改行を足さないこと。'],

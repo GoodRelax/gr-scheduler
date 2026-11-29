@@ -41,11 +41,17 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 function closingRuleLine(): string {
   const found = REQUIREMENTS.find((line) =>
-    line.startsWith('選択は、文書に実在する対象だけを指すこと'),
+    line.startsWith('⭐ 選択が文書に実在する対象だけを指すことは'),
   )
   if (found === undefined) {
     throw new Error('table T-023c no longer states the closing rule this file is about')
   }
+  return found
+}
+
+function implementationRowLine(rowId: string): string {
+  const found = REQUIREMENTS.find((line) => line.startsWith(`| ${rowId} |`))
+  if (found === undefined) throw new Error(`the manuscript no longer has the row ${rowId}`)
   return found
 }
 
@@ -334,13 +340,16 @@ describe('the manuscript still says what these cases read', () => {
   it('⭐ table T-023c still closes with the rule this file is about', () => {
     // Why: without this, a rule reworded or withdrawn would leave every case below testing a habit.
     const rule = closingRuleLine()
-    expect(rule, 'the MUST').toContain('文書に実在する対象だけを指すこと（MUST）')
-    expect(rule, 'the MUST NOT').toContain('選択に残してはならない（MUST NOT）')
+    expect(rule, 'the MUST').toContain('選択が文書に実在する対象だけを指すことは 表 T-388 の `IMPS-2000` が持つ')
+    // Why: the negative twin was deleted; the positive EARS sentence of IMPS-2000 carries the rule.
+    expect(implementationRowLine('IMPS-2000'), 'the rule, in the row the MUST hands it to').toContain(
+      '`GRS` は、選択に、文書に実在する対象だけを含めること',
+    )
     expect(rule, 'the second MUST NOT, about where the dropping is decided').toContain(
-      '落とす場所を、消える入口ごとに定めてはならない（MUST NOT）',
+      '本書は、落とす場所を、消える入口ごとに定めない',
     )
     expect(rule, 'and it still leaves the moment open').toContain(
-      'いつ落とすかは本規則が定めない',
+      'いつ落とすかは `IMPS-2000` が定めない',
     )
   })
 

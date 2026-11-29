@@ -19,7 +19,7 @@ import {
 import { specTable } from './spec-table'
 
 const RS_68 = reasonWords('RS-68')
-const ONE_SPELLING = '大きさは読んだ中身のバイト数とし、`FR-101` の 表 T-341 の `HS-3` のとおり綴ること（MUST）'
+const ONE_SPELLING = '`GRS` は、② の大きさを読んだ中身のバイト数とすること。`GRS` は、② の大きさを `FR-101` の 表 T-341 の `HS-3` のとおり綴ること'
 const COPY_TOLD = '`GRS` が `IO-6`（表 T-024）の画像をクリップボードへ送れたとき、`GRS` は、送ったことを告げること。'
 const COPY_TOLD_WITH_RS_68 = '`GRS` は、送ったことを告げる理由を 表 T-233 の `RS-68` として運ぶこと。'
 const NOT_TOLD = '`IO-6` の画像をクリップボードへ送れなかったとき、`GRS` は、送ったことの知らせを出さないこと。'

@@ -311,7 +311,7 @@ describe('the manuscript still says what these cases read', () => {
     // Why: raising the task group and refusing inside the panel would tell RS-46
     // and still be forbidden, so the cases read the count and the panel too.
     expect(says('T-051', 'HF-14')).toContain(
-      '`GRS` は、タスクグループを立ててからパネルを開き、パネルで拒むことをしないこと。',
+      'もし薄い配下に足すボタンを押した場合、`GRS` は、ボタンを押した時点で拒むこと。',
     )
   })
 

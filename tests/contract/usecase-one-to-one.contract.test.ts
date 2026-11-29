@@ -43,7 +43,8 @@ const USE_CASES = specUseCasesOf(readSpecDocument(REQUIREMENTS))
 const AWAITING_USE_CASES: ReadonlySet<string> = new Set(['UC-013'])
 // Provisional: OPQ-26
 const AWAITING_RENAMED_OR_NEW: ReadonlySet<string> = new Set([
-  'UC-011', 'UC-015', 'UC-016', 'UC-017', 'UC-018', 'UC-019', 'UC-020', 'UC-021', 'UC-022',
+  'UC-010', 'UC-011', 'UC-015', 'UC-016', 'UC-017', 'UC-018', 'UC-019', 'UC-020', 'UC-021', 'UC-022',
+  'UC-023', 'UC-024',
 ])
 const isAwaiting = (uid: string): boolean => AWAITING_USE_CASES.has(uid) || AWAITING_RENAMED_OR_NEW.has(uid)
 const caseOf = (useCase: SpecUseCase) => (isAwaiting(useCase.uid) ? it.fails : it)

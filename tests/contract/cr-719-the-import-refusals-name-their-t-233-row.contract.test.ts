@@ -27,11 +27,11 @@ const FR_023_NO_PARTIAL_APPLY = '`GRS` は、取り込まない入力を部分�
 const FR_076_UNOWNED_REFUSALS_CARRY_THE_OWNING_ROW =
   '取り込みの拒否が 表 T-220 に行を持たないとき（資源の上限（`_assets/tbl-settings.md` の 表 T-211）と、`start` か `finish` を持たない `Task`（`FR-012`））、`GRS` は 表 T-233 のうち出典の欄がその上限か `FR-012` を名指す行を運ぶこと（`IMPS-1134` の例外に当たらない）。'
 const AG_9A_THE_REASON_IS_THE_T_233_ROW_ID =
-  '⭐ 同表に行を持たない拒否（資源の上限と、`start` か `finish` を持たない `Task`）では、理由の区分は `FR-076` が運ばせる 表 T-233 の行の行 ID である'
-const AG_9A_NO_COLLAPSE = '⛔ 理由の区分を 1 つの値へ潰してはならない（MUST NOT）'
+  '同表に行を持たない拒否（資源の上限と、`start` か `finish` を持たない `Task`）のとき、`GRS` は、理由の区分を、`FR-076` が運ばせる 表 T-233 の行の行 ID とすること'
+const AG_9A_NO_COLLAPSE = '`GRS` は、理由の区分を 1 つの値へ潰さないこと'
 const FR_076_NO_FALL_TO_A_T_233_ROW =
   '`GRS` は、取り込みの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
-const NT_6_SAYS_WHAT_CAN_BE_DONE = '続けられないことと、いま何ができるかを示すこと（MUST）'
+const NT_6_SAYS_WHAT_CAN_BE_DONE = '資源の上限に達したとき、`GRS` は、続けられないことと、いま何ができるかを示すこと'
 const FR_012_NO_TASK_WITHOUT_AN_END =
   '`GRS` は、`start` または `finish` を持たない `Task` を、画面に出す `Task` として受け付けないこと。'
 const FR_012_EX_5_IS_EXEMPT = '`GRS` は、表 T-033 の `EX-5` が定める「中身のない行」を、`IMPS-477` の禁止の対象外とすること。'

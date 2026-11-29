@@ -25,10 +25,10 @@ import { unbroken } from './spec-table'
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 const OP_19_MUST =
-  '人がファイルを 1 つウィンドウへドロップしたとき、`GRS` は、`Open File Dialog`（`_assets/tbl-glossary.md` の `U-56`）を出さずに、`OP-3` の 3 択を置き換えに定めて開くこと（MUST）'
-const OP_19_OP_4 = '`OP-4` の確認は掛かること（MUST）'
+  '人がファイルを 1 つウィンドウへドロップしたとき、`GRS` は、`Open File Dialog`（`_assets/tbl-glossary.md` の `U-56`）を出さずに、`OP-3` の 3 択を置き換えに定めて開くこと'
+const OP_19_OP_4 = '`GRS` は、ドロップで開くときも `OP-4` の確認を掛けること。'
 const OP_11_MUST =
-  '人が 2 つ以上のファイルを同時にウィンドウへドロップしたとき、`GRS` は、どのファイルも開かずに断り、現在の文書を変えないこと（MUST）'
+  'もし人が 2 つ以上のファイルを同時にウィンドウへドロップした場合、`GRS` は、どのファイルも開かずに断ること —— どれを開くかを `GRS` が決めない（利用者が「エラー」と定めた）。その場合、`GRS` は、現在の文書を変えないこと。'
 
 const PLAIN_SHELL =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +

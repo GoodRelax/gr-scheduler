@@ -1878,6 +1878,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "TG",
+   "standsFor": "Target",
+   "meaning": {
+    "en": "A non-functional target value",
+    "ja": "非機能の目標値"
+   },
+   "section": "T-741",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "TH",
    "standsFor": "Theme Color (Hue)",
    "meaning": {
@@ -2098,6 +2108,16 @@
     "ja": "価値のことば —— 目標が述べる状態を 1 語で指すことば"
    },
    "section": "T-106",
+   "xOwner": "spec"
+  },
+  {
+   "prefix": "VM",
+   "standsFor": "Verification Method",
+   "meaning": {
+    "en": "A requirement verified by inspection, analysis or demonstration instead of a test",
+    "ja": "テストでなく検査・解析・実演で確かめる要求の行"
+   },
+   "section": "T-742",
    "xOwner": "spec"
   },
   {

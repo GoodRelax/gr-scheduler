@@ -10,10 +10,10 @@ import { rowOf } from './sws-case'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const IN_7_ONE_LINE = 'ツールチップは、説明の各行を折り返さずに 1 行で出すこと（MUST）。'
-const IN_7_ONLY_WIDER = '行が上限より広いときだけ、その行を折り返すこと（MUST）'
+const IN_7_ONE_LINE = '`GRS` は、ツールチップの説明の各行を、折り返さずに 1 行で出すこと。'
+const IN_7_ONLY_WIDER = '行が上限より広いとき、`GRS` は、その行を折り返すこと'
 const IN_7_CAP =
-  '説明の幅は中身の幅とし、その上限を閲覧環境の窓の幅から両側に `_assets/tbl-settings.md` の 表 T-206 の `S-339` を引いた幅とすること（MUST）。'
+  '`GRS` は、説明の幅を中身の幅とすること。`GRS` は、説明の幅の上限を、閲覧環境の窓の幅から両側に `_assets/tbl-settings.md` の 表 T-206 の `S-339` を引いた幅とすること。'
 
 const numberOf = (cell: string): number => {
   const found = /-?\d+(?:\.\d+)?/.exec(bare(cell).replace(/`/g, ''))

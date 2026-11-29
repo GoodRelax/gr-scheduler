@@ -25,7 +25,7 @@ const T_108_OPTIONAL_WORD = '省いてよい'
 const PI_20_SHAPE = '命令 1 つが 表 T-108 の形（種類・要る値・持てない値・値の型）に合うかを答える。'
 const PI_20_USE = '`applyCommands` が外れた束を表 T-035 の `AG-9a` の `malformedRequest` で断るのに使う（`FR-028`）'
 const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方・命令の形がスキーマに合わない（`FR-028`）"
-const AG_3_ATOMIC = '途中で 1 つでも拒否されたら全部を元に戻し、半端に適用された文書を残さない'
+const AG_3_ATOMIC = 'もし一括の書き込みの途中で 1 つでも拒否された場合、`GRS` は、全部を元に戻すこと —— 半端に適用された文書を残さない'
 const UNIMPLEMENTED_WORD = '⚠️ まだ実装していない —— 受けても断る'
 
 // Why: a value name no row of the manuscript carries (asserted below), so adding it is a value the command may not have.

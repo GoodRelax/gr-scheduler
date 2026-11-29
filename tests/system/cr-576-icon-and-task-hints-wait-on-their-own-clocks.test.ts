@@ -9,21 +9,22 @@ import { CLEARING_UP_MS, DRAWN_SVG, launchReferenceBrowser } from './live-app'
 import { ERP_SAMPLE, REQUIREMENTS, openDocument, openStage, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったら、そのアイコンの説明を出すこと（MUST）。'
-const EZ_2_FROM_ENTERING = '⭐ 待ちは、ポインターがそのアイコンに入った時から数えること（MUST）。'
-const EZ_2_NO_RESTART = 'アイコンの中でポインターが動いても数え直してはならない（MUST NOT）'
-const EZ_2_STAYS = '⭐ 出した説明は、ポインターがそのアイコンの上にあるあいだ、消さず、置き場も動かさないこと（MUST）'
-const EZ_2_LEAVING = 'ポインターがそのアイコンの外へ出たら、説明を消し、次に入った対象で待ちを数え直すこと（MUST）'
+const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
+const EZ_2_FROM_ENTERING = '`GRS` は、待ちを、ポインターがそのアイコンに入った時から数えること。'
+const EZ_2_NO_RESTART = 'ポインターがアイコンの中で動いたとき、`GRS` は、待ちを数え直さないこと'
+const EZ_2_STAYS = 'ポインターがそのアイコンの上にある間、`GRS` は、出した説明を同じ置き場に出したままにすること'
+const EZ_2_LEAVING =
+  'ポインターがそのアイコンの外へ出たとき、`GRS` は、説明を消すこと —— 説明の箱の上へ動いたことも、アイコンの外へ出たことに数える（説明はポインターを受け取らない —— `IN-3`）。ポインターがそのアイコンの外へ出たとき、`GRS` は、次に入った対象で待ちを数え直すこと。'
 const EZ_2_THE_BOX_IS_OUTSIDE = '説明の箱の上へ動いたことも、アイコンの外へ出たことに数える（説明はポインターを受け取らない —— `IN-3`）。'
 const EZ_6_WAIT =
-  '日程の上でポインターが `_assets/tbl-settings.md` の `S-439` のあいだ止まったら、そこに当たったものの説明を、表 T-348 の行で出すこと（MUST）。'
-const EZ_6_MOVE_HIDES = 'ポインターが動いたら消すこと（MUST）'
-const EZ_6_TWO_VALUES = '⚠️ 待ち時間は `S-439` とし、`EZ-2` の待ち（`S-124`）とは別の値として持つこと（MUST）'
+  '日程の上でポインターが `_assets/tbl-settings.md` の `S-439` のあいだ止まったとき、`GRS` は、そこに当たったものの説明を、表 T-348 の行で出すこと。'
+const EZ_6_MOVE_HIDES = 'ポインターが動いたとき、`GRS` は、説明を消すこと'
+const EZ_6_TWO_VALUES = '`GRS` は、待ち時間を、`EZ-2` の待ち（`S-124`）とは別の値の `S-439` として持つこと'
 const EZ_6_FROM_THE_STOP = '⚠️ 待ちを数え始めるのは、`EZ-2` と違い、ポインターが止まった時である'
 const EZ_6_DATES =
-  '予定の日は、マイルストーンなら `start` の日（`TL-10`）1 つ、ほかは `start` の日、半角空白 1 つ、`-`、半角空白 1 つ、`finish` の日 の順とすること（MUST）'
-const IN_3_CAN_BE_PUT_AWAY = '**消せること** —— ポインターもフォーカスも動かさずに消す手立てがあること。'
-const IN_4_EXPLANATION_RUNG = '`Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること（MUST）'
+  '`GRS` は、マイルストーンの予定の日を、`start` の日（`TL-10`）1 つとすること。`GRS` は、マイルストーンでないものの予定の日を、`start` の日、半角空白 1 つ、`-`、半角空白 1 つ、`finish` の日 の順とすること'
+const IN_3_CAN_BE_PUT_AWAY = '`GRS` は、ツールチップを、ポインターもフォーカスも動かさずに消せるようにすること（**消せること**）。'
+const IN_4_EXPLANATION_RUNG = '`Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const MACHINE_ROW_TARGET = '| `screen/hintTargetChanged` | — | → `allowed` |'
 
 const CLAUSES: readonly string[] = [

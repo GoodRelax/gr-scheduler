@@ -70,7 +70,7 @@ describe('CR-631 -- the rows of table T-351 these cases are driven by', () => {
   it('T-023b AR-7, T-023a PTD-5 and T-023c SL-1 / SL-4 still say it', () => {
     expect(flat(rowText('T-023b', 'AR-7'))).toContain('**親タスクを結ぶ**'.replace(/\*\*/g, ''))
     expect(flat(rowText('T-023a', 'PTD-5'))).toContain('親タスクを構えている（AR-7）')
-    expect(flat(rowText('T-023c', 'SL-1'))).toContain('`GRS` は、実線の矢印（明記の親タスク）だけを選択の対象とし、破線の矢印（表 T-318 で導いた親タスク）を選ばないこと。')
+    expect(flat(rowText('T-023c', 'SL-1'))).toContain('`GRS` は、矢印のうち実線の矢印（明記の親タスク）だけを選択の対象とすること（破線の矢印は 表 T-318 で導いた親タスク）。')
     expect(flat(rowText('T-023c', 'SL-4'))).toContain('親タスクと子タスクを選ぶとき（実線の矢印のクリックと、表 T-023b の `AR-7` を構えているときのバーのクリック）に限り、`GRS` は、動かさない `Ctrl` ＋クリックでも `Shift` と同じく選択を 1 つずつ増減すること。')
     expect(cellOf('T-109', 'IC-142', '構え')).toContain('AR-7')
   })

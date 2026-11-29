@@ -23,16 +23,16 @@ const opCell = (id: string): string => unbroken(specTable('T-024a').rows.find((o
 const uzRow = (): string => unbroken((specTable('T-337').rows.find((one) => one.id === 'UZ-1')?.cells ?? []).join(' | '))
 
 const OP_17_SHOW =
-  'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たら、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと（MUST）'
+  'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たとき、`GRS` は、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと'
 const OP_17_HIDE =
-  '重ね順は `FR-152` の 表 T-337 の `UZ-1` とし、押下を受けない —— ドロップを受けるのは今どおりウィンドウ全体である（`OP-2`）。ドラッグがウィンドウの外へ出たとき、とドロップしたときは消すこと（MUST）'
+  '`GRS` は、案内の重ね順を `FR-152` の 表 T-337 の `UZ-1` とすること。`GRS` は、案内に押下を受けさせないこと —— ドロップを受けるのは今どおりウィンドウ全体である（`OP-2`）。ドラッグがウィンドウの外へ出たとき、またはファイルがドロップされたとき、`GRS` は、案内を消すこと'
 const OP_17_REFUSED =
-  '⚠️ ドロップしても受け付けないあいだ —— ファイルの操作が進行中、または問いが開いている（`OP-8`、`_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/documentOpenAsked` が `RS-27` で断る状態） —— は出してはならない（MUST NOT）'
+  'ドロップしても受け付けない間（ファイルの操作が進行中か、問いが開いている間（`OP-8`、`_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/documentOpenAsked` が `RS-27` で断る状態））、`GRS` は、案内を出さないこと'
 const OP_17_NOT_SAVED =
-  '⚠️ 2 つ以上のファイルでも案内は 1 つとする（ドロップした後は `OP-11`）。⛔ 案内を文書に保存してはならず、取り消しの対象にしてはならない（MUST NOT）'
-const OP_17_AREA = '案内は `Schedule Canvas`（`U-32`）の範囲を覆い'
-const OP_17_SAME_UI = '⚠️ ドラッグがウィンドウの中の別の UI パーツへ移るだけでは消さない。'
-const OP_2_LAST = '⭐ ファイルをドラッグしているあいだ、ドロップすれば開くことを `OP-17` の案内で示す'
+  '2 つ以上のファイルがドラッグされているとき、`GRS` は、案内を 1 つだけ出すこと（ドロップした後は `OP-11`）。`GRS` は、案内を文書に保存しないこと —— 画面の値である（`_assets/tbl-state-machines.md` の 表 T-280 の `dropCueDisplayStateMachine`）。`GRS` は、案内を取り消しの対象にしないこと'
+const OP_17_AREA = '`GRS` は、案内で `Schedule Canvas`（`U-32`）の範囲を覆うこと。'
+const OP_17_SAME_UI = 'ドラッグがウィンドウの中の別の UI パーツへ移ったとき、`GRS` は、案内を出したままとすること。'
+const OP_2_LAST = 'ファイルがドラッグされている間、`GRS` は、ドロップすれば開くことを `OP-17` の案内で示すこと'
 const UZ_1_MUST = '`GRS` は、`UZ-1` の UI パーツに押下を受けさせず、押下を下へ通すこと。'
 const UZ_1_PART = 'ドロップの案内（`_assets/tbl-glossary.md` の `U-68`、`FR-087` の 表 T-024a の `OP-17`）'
 const T_280_ENTERED = '| `screen/fileDragEntered` | → `shown` [`isOpenAccepted`（`event.isOpenAccepted`）]'

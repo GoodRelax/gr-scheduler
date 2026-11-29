@@ -14,7 +14,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_006_FITS =
-  '`GRS` は、表 T-016 の `入力の型` が `選択` の入力欄のうち、候補を文書の中の名から集めるもの（候補がスキーマの選択肢でないもの）に `IMPS-41` を当てず、入力欄をパネルの幅の中に収めること'
+  '`GRS` は、表 T-016 の `入力の型` が `選択` の入力欄のうち、候補を文書の中の名から集めるもの（候補がスキーマの選択肢ではなく文書の中の名であるもの）に `IMPS-41` を当てないこと。`GRS` は、候補を文書の中の名から集める選択の入力欄をパネルの幅の中に収めること'
 const FR_006_NO_OVERFLOW = '`GRS` は、候補を文書の中の名から集める選択の入力欄をパネルの右へはみ出させないこと'
 const FR_006_ELLIPSIS = '`GRS` は、候補を文書の中の名から集める選択の欄の幅に入り切らない名を、欄の中で後ろを省き、省いたことを「…」で示すこと'
 const FR_006_VALUE_KEPT = '`GRS` は、名を省くことで値を変えないこと'

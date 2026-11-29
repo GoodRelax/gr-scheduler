@@ -29,10 +29,10 @@ function rowOf(table: string, id: string) {
 
 const rowText = (table: string, id: string): string => unbroken(rowOf(table, id).cells.join(' '))
 
-const EZ_2_ASSIGNMENT = '説明の後ろに、その行の割当も出すこと（MUST）'
-const EZ_2_SIZE = '字の大きさは 表 T-206 の `S-204` が定める係数で決めること（MUST）'
-const EZ_6_WHOLE_NAME = '**名前は打ち切らずに全文を出すこと（MUST）**'
-const IN_3_TAKES_NO_POINTER = '⭐ ツールチップはポインターを受け取らず、下へ通すこと（MUST）（`FR-152` の 表 T-337 の `UZ-2`）'
+const EZ_2_ASSIGNMENT = '`GRS` は、説明の後ろに、その行の割当も出すこと'
+const EZ_2_SIZE = '`GRS` は、説明の字の大きさを 表 T-206 の `S-204` が定める係数で決めること'
+const EZ_6_WHOLE_NAME = '`GRS` は、説明に名前の全文を出すこと'
+const IN_3_TAKES_NO_POINTER = '`GRS` は、ツールチップに当たったポインターを、ツールチップの下へ通すこと（`FR-152` の 表 T-337 の `UZ-2`）'
 const UZ_2_PASSES_THE_PRESS = '`GRS` は、`Tooltip` に押下を受けさせず、押下を下へ通すこと。説明は短く、押すものを持たないので、覆った入口から押す手を奪わない'
 const IN_3_THE_OLD_CLAUSE = 'ポインターを乗せられること'
 

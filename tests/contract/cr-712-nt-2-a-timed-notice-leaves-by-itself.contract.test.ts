@@ -23,13 +23,13 @@ const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
 const CLOCK_WAKES = readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'frame-clock-wakes.ts'), 'utf8')
 
-const NT_2_READ_BEFORE_IT_GOES = '読み終える前に消えないようにするか、止める・延ばす・無効にする手段を持つこと（MUST）'
-const NT_2_ONLY_TIMED_ROWS = '時間で消すのは、表 T-233 の表示の仕方が「時間で消す」の理由の通知だけとする（MUST）'
+const NT_2_READ_BEFORE_IT_GOES = '`GRS` は、時間で消える通知を読み終える前に消えない形にするか、その通知を止める・延ばす・無効にする手段を持つこと'
+const NT_2_ONLY_TIMED_ROWS = '`GRS` は、時間で消す通知を、表 T-233 の表示の仕方が「時間で消す」の理由の通知だけとすること'
 const NT_2_GONE_AFTER_S_542 =
-  'その通知は、立ってから `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経ったら、人の操作を待たずに消すこと（MUST）'
-const NT_2_NOT_COUNTED_UNDER_THE_POINTER = 'ポインターがその通知の箱の上にある間は数えないこと（MUST）'
-const NT_2_COUNTED_AGAIN_AFTER_LEAVING = '箱から離れたら `S-542` を始めから数え直すこと（MUST）'
-const NT_2_COUNTED_AGAIN_WHEN_BUNDLED = '同じ理由が上がって `NT-3` で束ねたときも、始めから数え直すこと（MUST）'
+  'その通知が立ってから `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経ったとき、`GRS` は、人の操作を待たずにその通知を消すこと'
+const NT_2_NOT_COUNTED_UNDER_THE_POINTER = 'ポインターがその通知の箱の上にある間、`GRS` は、`S-542` の経過を数えないこと'
+const NT_2_COUNTED_AGAIN_AFTER_LEAVING = 'ポインターが箱から離れたとき、`GRS` は、`S-542` を始めから数え直すこと'
+const NT_2_COUNTED_AGAIN_WHEN_BUNDLED = '同じ理由が上がって `NT-3` で束ねたとき、`GRS` は、`S-542` を始めから数え直すこと'
 const NT_2_OK_STILL_DISMISSES = '`NT-8` の消し方（`OK`・`Enter`・`Esc`）はそのまま当たる —— 先に人が消してよい。'
 const NT_2_THE_REPORT_IS_NOT_A_NOTICE =
   '`U-62` に並べる理由（表 T-233 の表示の仕方）は通知ではないので、本行に当たらない —— `U-62` は `OK` で閉じるまで立つ'

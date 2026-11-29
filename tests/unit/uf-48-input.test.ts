@@ -973,25 +973,25 @@ describe('the specification still says what these cases copy', () => {
   it('FR-063 still spells both instants ISO 8601, UTC, to the second', () => {
     expect(REQUIREMENTS).toContain('`GRS` は、2 つの刻を、いずれも `ISO 8601`・UTC・秒までで書くこと')
     expect(REQUIREMENTS).toContain(
-      '`GRS` は、見せ方の群だけを変える更新で、スケジュールデータの群の刻を動かさないこと',
+      '`GRS` は、スケジュールデータの群を変える更新でだけ、スケジュールデータの群の刻を動かすこと',
     )
   })
 
   it('IN-4 still fixes the order of the levels, and IN-4a still hands the rest to the browser', () => {
     const in4 = rowOf('T-028', 'IN-4').cells.join(' ')
-    expect(in4).toContain('1 階層ぶん消費し')
+    expect(in4).toContain('`Esc` を 1 階層ぶん消費すること')
     expect(in4).toContain('開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え')
     expect(rowOf('T-028', 'IN-4a').cells.join(' ')).toContain(
-      '消費する対象が 1 つも無いときは、必ずブラウザーへ渡すこと（MUST）',
+      '消費する対象が 1 つも無いとき、`GRS` は、`Esc` を必ずブラウザーへ渡すこと',
     )
   })
 
   it('IN-1a still requires a lost pointer to end the drag as an abort', () => {
     expect(rowOf('T-028', 'IN-1a').cells.join(' ')).toContain(
-      'ドラッグを中断として終わらせること（MUST）',
+      'ドラッグを中断として終わらせること',
     )
     expect(rowOf('T-028', 'IN-1').cells.join(' ')).toContain(
-      'ポインターが描画領域の外へ出たことを中断としてはならない（MUST NOT）',
+      'ポインターが描画領域の外へ出たとき、`GRS` は、そのことでポインター操作を中断しないこと',
     )
   })
 

@@ -311,7 +311,7 @@ describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI imp
   it('MR-3: table T-265 still takes the first of a repeated leaf and tells RS-60', () => {
     const cells = rowOf(T_265, 'MR-3').cells.join(' | ')
     expect(cells).toContain(
-      '値だけを持つ子（葉）が同じ親の下に同じ名前で 2 つ以上あるときは、最初のものを採り、表 T-233 の `RS-60` で告げること（MUST）。',
+      'もし値だけを持つ子（葉）が同じ親の下に同じ名前で 2 つ以上ある場合、`GRS` は、最初の葉を採ること。もし同じ親の下に同じ名前の葉が 2 つ以上ある場合、`GRS` は、表 T-233 の `RS-60` で告げること',
     )
   })
 

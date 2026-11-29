@@ -20,7 +20,7 @@ const HF_10_COUNT_PLACE =
 const FR_096_ONE_COLUMN = '`GRS` は、書き出しの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。'
 const FR_096_SAME_SIZE = '`GRS` は、形式のボタンの幅と高さをすべて揃えること。'
 const FR_096_WIDTH_FROM_THE_ROW =
-  '`GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。`GRS` は、選択面の幅を、閲覧環境の窓の幅の割合で抑えないこと。'
+  '`GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。'
 // Spec: FR-053, IMPS-1838
 const FR_053_RECORDING_ON_THE_BAND =
   'パレットを最小化し、操作と描画を記録している間（表 T-206 の `S-206`）、`GRS` は、記録の入口（表 T-109 の `IC-76`）も、押下状態のままグリップの `IC-53` の左に載せること。'
@@ -29,7 +29,7 @@ const FR_095_BOTH_TIERS_BACK =
   '新しく始めた後、`GRS` は、`FR-101` のファイルの状態を 2 段ともまだ書いていない側へ戻すこと'
 // Spec: OP-10
 const OP_10_EITHER_NULL =
-  '⭐ 表示位置は `leftEdgeDay`（`S-77`）と `topEdgeTaskGroupId`（`S-78`）の組であり、`type` が `\'fixed\'` のときは両方を持ち、`\'automatic\'` のときはどちらも持たない'
+  '⭐ 表示位置は `leftEdgeDay`（`S-77`）と `topEdgeTaskGroupId`（`S-78`）の組である。`type` が `\'fixed\'` のとき、`GRS` は、表示位置に `leftEdgeDay` と `topEdgeTaskGroupId` の両方を持たせること。`type` が `\'automatic\'` のとき、`GRS` は、表示位置に `leftEdgeDay` も `topEdgeTaskGroupId` も持たせないこと'
 // Spec: T-109
 const T_109_BLOCKS =
   '同じ面で同じ `群` の行を 1 つの塊に寄せ、塊どうしは塊の最初の行が本表に現れる順に、塊の中は本表の行の順に並べること（MUST）'

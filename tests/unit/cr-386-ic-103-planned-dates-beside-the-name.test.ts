@@ -33,15 +33,15 @@ const REQUIREMENTS = unbroken(
 )
 
 const FR_002_NAME_SPACE_DATES =
-  '`_assets/tbl-settings.md` の 表 T-202 の `S-232` が真のとき、名称ラベルの文字は、打ち切った後の名前に半角空白 1 つを続け、その後に 表 T-251 の予定日の文字を続けたものとすること（MUST）'
+  '`_assets/tbl-settings.md` の 表 T-202 の `S-232` が真のとき、`GRS` は、名称ラベルの文字を、打ち切った後の名前に半角空白 1 つを続け、その後に 表 T-251 の予定日の文字を続けたものとすること。'
 const FR_002_T_273_MEASURES_THE_DATES =
-  '`FR-109` の 表 T-273 が「入る」を判ずるラベルは、予定日の文字を含めたこの文字とすること（MUST）'
-const FR_002_DATES_NOT_TRUNCATED = '予定日の文字を打ち切ってはならず、`S-35` の長さに数えてもならない（MUST NOT）'
-const FR_002_EMPTY_NAME = '名前が空のときは、半角空白を置かず、予定日の文字から書くこと（MUST）'
-const FR_002_NOT_FROM_THE_VIEW = '予定日の文字を、表示している範囲・基準日・実行日から決めてはならない（MUST NOT）'
+  '`GRS` は、`FR-109` の 表 T-273 が「入る」を判ずるラベルを、予定日の文字を含めた `IMPS-1995` の文字とすること'
+const FR_002_DATES_NOT_TRUNCATED = '`GRS` は、打ち切りを名前の部分だけに当てること —— 打ち切りの記号は名前の末尾に立つ印であり、日付を途中で切ると別の日に読める。`GRS` は、予定日の文字を `S-35` の長さに数えないこと。'
+const FR_002_EMPTY_NAME = '`S-232` が真で名前が空のとき、`GRS` は、名称ラベルの文字を予定日の文字だけにすること。'
+const FR_002_NOT_FROM_THE_VIEW = '`GRS` は、予定日の文字を、表示している範囲・基準日・実行日から決めないこと'
 const FR_002_ONLY_S_232 =
-  '予定の表示（表 T-202 の `S-227`）を隠していても、予定日の文字を添えるかどうかは `S-232` だけで決めること（MUST）'
-const FR_002_FINISH_NOT_SHIFTED = '予定の終了日は `finish` の日そのものとし、翌日にずらしてはならない（MUST NOT）'
+  '`GRS` は、予定日の文字を添えるかどうかを `S-232` だけで決めること（予定の表示、表 T-202 の `S-227` を隠しているときも同じ）'
+const FR_002_FINISH_NOT_SHIFTED = '`GRS` は、開始日を `start` の日にし、終了日を `finish` の日そのもの（利用者が見る最後の日であり、`finish` の日を含む）にすること。'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-002 (MUST) -- name, one half-width space, then the T-251 dates', FR_002_NAME_SPACE_DATES],

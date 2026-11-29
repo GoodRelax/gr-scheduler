@@ -963,14 +963,14 @@ describe('table T-037 NT-7 (MUST) -- the question is answered from the keyboard'
   it('GIVEN table T-037 WHEN NT-7 is read THEN it still puts the two keys ahead of IN-4 and SK-19 and gives them to nothing else', () => {
     // Why: the fixed copy the cases below are driven by, so a sentence taken back turns this red first.
     const manner = cellOf(T_037, 'NT-7', 1)
-    expect(manner).toContain('`y` と `n` の打鍵でも答えられること（MUST）')
+    expect(manner).toContain('問いが立っている間、`GRS` は、`y` の打鍵を `Yes` の答えとして、`n` の打鍵を `No` の答えとして受けること')
     expect(manner).toContain(
-      '問いが立っているあいだ、この 2 つのキーをほかの何にも渡してはならない（MUST NOT）',
+      '問いが立っている間、`GRS` は、この 2 つのキーをほかの何にも渡さないこと',
     )
     expect(manner).toContain(
-      '順位は `NT-8` の消去の次、表 T-028 の `IN-4` と 表 T-036 の `SK-19` の階層より先とする（MUST）',
+      '`GRS` は、この 2 つのキーを受ける順位を、`NT-8` の消去の次、表 T-028 の `IN-4` と 表 T-036 の `SK-19` の階層より先とすること',
     )
-    expect(manner).toContain('頭の 1 文字（`Y` と `N`）を太字にすること（MUST）')
+    expect(manner).toContain('答えの入口の頭の 1 文字（`Y` と `N`）を太字にすること')
   })
 
   it('GIVEN a question stands WHEN the key of the going-on answer is pressed THEN the question is answered as though that word button had been pressed', async () => {

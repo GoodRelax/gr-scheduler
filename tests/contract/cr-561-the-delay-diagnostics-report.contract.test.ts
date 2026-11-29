@@ -20,7 +20,7 @@ const FR_131_ONE_EACH =
 const FR_132_BOTTLENECK =
   '`GRS` は、押し出し日数（`DQ-4`）を稼働日へ切り上げた数が `S-397` 以上で完了していない `Task` をボトルネックとすること。'
 const FR_132_WORKING_DAYS =
-  '`GRS` は、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空なら `S-128`）を 1 日として稼働日へ切り上げること。'
+  '`GRS` は、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空のときは `S-128`）を 1 日として稼働日へ切り上げること。'
 const FR_132_NOT_DONE = '`GRS` は、完了（表 T-019a の `PS-2`）したタスクをボトルネックとしないこと。'
 const FR_132_DX_9 =
   '`GRS` は、押し出し日数を `IMPS-592` と同じく切り上げた数が `S-397` 以上の完了したタスクを、レポートの 表 T-317 の `DX-9` に確定した押し出しとして出すこと。'
@@ -32,7 +32,7 @@ const FR_135_NOT_WRITTEN = '`GRS` は、導いた親タスクを文書へ書か�
 const FR_135_NOT_NARROWER = 'もし候補が 2 つ以上の場合、`GRS` は、狭いほうを親と決めないこと。'
 const FR_135_VO_4 = '`GRS` は、親を導けなかった `Task` を、進捗妥当性検査の指摘（表 T-312 の `VO-4`）として出すこと。'
 // Spec: IMPS-1433
-const FR_136_DW_3 = '`GRS` は、先行を 1 つも持たないマイルストーンを、行の先頭のマイルストーン（起点 —— 表 T-316 の `DW-3` の原因の欄）を除き、`DW-3` とすること。'
+const FR_136_DW_3 = '`GRS` は、先行を 1 つも持たないマイルストーンのうち、行の先頭のマイルストーン（起点 —— 表 T-316 の `DW-3` の原因の欄）でないものを、`DW-3` とすること。'
 // Spec: IMPS-1435
 const FR_136_NO_WRITE =
   '`GRS` は、診断でマイルストーンの `actualFinish` を書かないこと。'
@@ -520,7 +520,7 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
     expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけ文書の暦の稼働時間を進めた瞬間）とすること。')
     expect(cellOf('T-314', 'DQ-3', '定義')).toContain('max(0, `DQ-1` − (最早開始 ＋ 計画期間))')
     expect(cellOf('T-316', 'DW-1', '紫（表 T-315 の `DG-1`）を付けるタスク')).toBe('原因の `Task` と、その依存の下流すべて')
-    expect(cellOf('T-316', 'DW-2', '紫（表 T-315 の `DG-1`）を付けるタスク')).toContain('候補が 0 なら原因だけ')
+    expect(cellOf('T-316', 'DW-2', '紫（表 T-315 の `DG-1`）を付けるタスク')).toContain('候補が 0 のときは原因だけ')
     expect(cellOf('T-318', 'IP-1', '規則')).toContain('（親の `start` ≤ 子の `start` かつ 子の `finish` ≤ 親の `finish`）')
     expect(cellOf('T-319', 'MP-4', '規則')).toContain('もし先行が全部完了（`PS-2`）の場合、`GRS` は、達成とし、達成日を先行の最も遅い `actualFinish` とすること。')
     expect(S_397).toBe(1)

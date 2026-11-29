@@ -35,10 +35,10 @@ const DICTIONARY = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.
 }
 
 const MG_10_ALWAYS_ON_U_61 =
-  '「別のものとして取り込む」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、そのタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと（MUST）'
-const MG_10_NOT_A_NOTICE = '通知にしない —— 選ぶ人が選ぶ前に読むものであり、`OK` を押させるものではない'
+  '`GRS` は、「別のものとして取り込む」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、別のものとして取り込むタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと'
+const MG_10_NOT_A_NOTICE = '`GRS` は、戻せなくなることを通知では告げないこと —— 選ぶ人が選ぶ前に読むものであり、`OK` を押させるものではない'
 const T_233_REFUSAL_CARRIES_THE_ROW =
-  '取り込みの検証が拒んだとき、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  'もし取り込みの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 const FR_029_CARRY_THE_REASON = '利用者が薄く描いた入口を押したときに限り、`GRS` は行えない理由を通知の仕組みへ運ぶこと'
 const FR_029_THE_COLUMN_DECIDES =
   '行えない理由を画面に出すかどうかは 表 T-233 の表示の仕方の欄が決める —— 薄さが行えないことを既に示しているので、多くの行は出さない'
@@ -46,7 +46,7 @@ const FR_029_THE_COLUMN_DECIDES =
 const FR_029_FALLBACK_HIDDEN = 'もし押された入口の場面に当たる行が 表 T-233 に無い場合、`GRS` は落ち先の `RS-27`（出さない）を運ぶこと。'
 const FR_029_OLD_TELL = '行えない理由を通知すること（MUST）'
 const NT_7_DROPPED_AS_RS_27 =
-  '画面からの書き込み（取り消し・やり直しを含む）は 表 T-233 の `RS-27` として捨て（同行は出さない —— 問いが画面に立っているので、受けなかったことは見える）、`Agent API` の書き込みは 表 T-035 の `AG-9` のとおり拒むこと（MUST）'
+  '問いが立っている間、`GRS` は、画面からの書き込み（取り消し・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと'
 const HF_14_NO_TASK_GROUP_WHEN_FAINT = 'もし薄い配下に足すボタンを押した場合、`GRS` は、押したタスクグループの配下に新しいタスクグループを立てないこと。'
 const HF_14_CARRIES_RS_46 = 'もし薄い配下に足すボタンを押した場合、`GRS` は、運ぶ理由を 表 T-233 の `RS-46` とすること。'
 const FR_019_NOT_MADE = 'もし作成者が、指す `TaskGroup` が無い縦位置で注記を置こうとした場合、`GRS` は、注記を作らないこと。'

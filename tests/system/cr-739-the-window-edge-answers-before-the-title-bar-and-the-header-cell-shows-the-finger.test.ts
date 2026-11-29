@@ -17,8 +17,8 @@ const FR_106_HEADER_FINGER =
   '`GRS` は、`GR-28` の帯の外で、見出しのセルが `IC-122` として答える所（見出しの語・`IC-122`・語と `IC-122` の間と左右と上下の詰め —— `FR-151` の 表 T-330 の `SV-7`）では、表 T-269 の `PK-7` にすること'
 const SV_7_SHAPE = '答える所のポインターの形は `FR-106` が持つ（表 T-269 の `PK-7`）。'
 const SV_7_CHECKBOX = '`GRS` は、[表示] の列の見出しに、`IC-122` を置かずに、見出しのチェックボックスだけを置くこと'
-const WB_8_FOLLOWS = '握っているあいだ、ウィンドウをポインターに追従させること（MUST）'
-const WB_9_FOLLOWS = '縁と角（表 T-023d の `GR-25`）を握っているあいだ、ウィンドウの大きさをポインターに追従させること（MUST）'
+const WB_8_FOLLOWS = '握っている間、`GRS` は、ウィンドウをポインターに追従させること。'
+const WB_9_FOLLOWS = '縁と角（表 T-023d の `GR-25`）のどれかを握っている間、`GRS` は、ウィンドウの大きさをポインターに追従させること。'
 
 const T_103 = specTable('T-103')
 const RESOURCE_LIST = `[data-role="${bare(rowOf(T_103, 'U-49').cells[0] ?? '')}"]`

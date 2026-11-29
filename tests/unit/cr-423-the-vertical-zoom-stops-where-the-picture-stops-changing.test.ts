@@ -36,7 +36,7 @@ const ZE_2_NO_WRITE_AT_THE_END =
 const ZE_2_ENTERING_WRITES_THE_STEP =
   '縦軸が縮める側の端に無いとき、縮める入力を受けたら、`GRS` は、縦の倍率が `S-76` の下限より大きければ、`S-53` で刻んだ値（`S-76` の下限で止める）を縦の倍率に書き、自動で出す深さを変えないこと。'
 const ZE_3_NO_WRITE_AT_THE_CEILING =
-  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受けたとき、いまより深い深さで `FR-018` が描くタスクグループがいまと変わるものが無く、縦軸の上限（`IMPS-1469`）と `S-76` の範囲で止めた値がいまの縦の倍率と等しければ、`GRS` は `S-76` と `S-629` を書き換えないこと。'
+  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受け、いまより深い深さで `FR-018` が描くタスクグループがいまと変わるものが無く、縦軸の上限（`IMPS-1469`）と `S-76` の範囲で止めた値がいまの縦の倍率と等しいとき、`GRS` は、`S-76` と `S-629` を書き換えないこと。'
 const ZE_4_NO_UNSAVED_EDIT = '`ZE-2` と `ZE-3` で `S-76` と `S-629` を書き換えないとき、`GRS` は未保存の編集を立てないこと。'
 const ZE_5_THE_MESSAGE = '`ZE-2` と `ZE-3` のとき、`GRS` は `FR-039` の 表 T-260 のメッセージを出すこと。'
 const ZE_5_ITS_TEXT =
@@ -45,10 +45,10 @@ const ZE_5_ONE_MESSAGE =
   '`GRS` は、`ZE-5` のメッセージと表示の倍率を示すメッセージを、1 つのメッセージとして扱うこと。'
 const T_262_NOT_FOR_MK_2 = '`GRS` は、`MK-2`（両軸のズーム）の縦の半分を `ZE-2`・`ZE-6` と同じ 1 刻みで動かし、表 T-262 の端の規則（`ZE-2` の 1 文目・`ZE-3`〜`ZE-5`）を `MK-2` に当てないこと。'
 const UN_8_ZOOM_IS_NO_STEP = '⚠️ `ZE-4` —— 縦軸のズームは、もともと取り消しの対象外である（表 T-027 の `UN-8`）。'
-const FR_031_SHRINK_ZOOM_ONLY = '縦軸を縮める入力が 1 回あったとき、`GRS` は、縮める側の端で倍率を書き換えないとき（`IMPS-223`）を除き、縦の倍率か自動で出す深さを置く書き込み（表 T-108 の `CM-111`、表 T-027 の `UN-8` により段を積まない）だけを行い、タスクグループの `showMode` を書き換えないこと'
+const FR_031_SHRINK_ZOOM_ONLY = '縦軸を縮める入力が 1 回あったとき、`GRS` は、縦の倍率か自動で出す深さを置く書き込み（表 T-108 の `CM-111`、表 T-027 の `UN-8` により段を積まない）だけを行うこと。縦軸を縮める入力が 1 回あったとき、`GRS` は、タスクグループの `showMode` を書き換えないこと'
 const FR_031_AT_THE_END_NO_WRITE = '縮める側の端で縦の倍率と自動で出す深さを書き換えないとき（`FR-016` の 表 T-262 の `ZE-2`）、`GRS` は、`IMPS-222` の書き込みを行わないこと。'
 // Spec: IMPS-778
-const FR_018_ONLY_T_328 = '⭐ `GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
+const FR_018_ONLY_T_328 = '`GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 
 describe('CR-423 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -705,7 +705,7 @@ describe('CR-423 section 9 -- returned questions', () => {
   // Why: the raise seam (noticeRaised) is held by tests/unit/dfc-3446-fr-029-an-end-zoom-entrance-raises-no-reason.test.ts; this case holds what the screen shows.
   it('T-260 SE-5 (MUST NOT) -- an IC-14 / IC-15 pressed at an end stands the end message and no FR-029 reason notice beside it (JDG-300 Q9, CR-423 question 2)', () => {
     const SE_5_NO_REASON =
-      '⭐ 端の段で押して倍率が変わらなかった入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）には、`FR-029` の行えない理由の通知を出してはならない（MUST NOT）'
+      '端の段で押して倍率が変わらなかったとき、`GRS` は、その入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）に、`FR-029` の行えない理由の通知を出さないこと'
     expect(REQUIREMENTS).toContain(SE_5_NO_REASON)
     const low = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
     const lowBefore = low.notices()

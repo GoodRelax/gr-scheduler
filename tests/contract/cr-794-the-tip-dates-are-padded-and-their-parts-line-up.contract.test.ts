@@ -24,11 +24,11 @@ type Labeled = Extract<TooltipRow, { kind: 'labeled' }>
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const TL_10_PADDED = '年（西暦の 4 桁）、`/`、月、`/`、日 の順とし、月と日は 2 桁に 0 で埋めること（MUST）'
+const TL_10_PADDED = '`GRS` は、1 つの日を、年（西暦の 4 桁）、`/`、月、`/`、日 の順に書くこと。`GRS` は、月と日を、0 で埋めた 2 桁の数字で書くこと'
 const TL_10_NOT_THE_NAME_LABEL = '⚠️ 名称ラベルの日（表 T-251 の `ND-4`・`ND-5`）とは違う形である'
 const TX_2_FORM = '時も 2 桁に 0 で埋める（例: `2026/06/03 (月) 09:00`）'
 const TL_13_PARTS =
-  '⭐ 日を書く行（`TL-5`・`TL-6`・`TL-9`）の値は、さらに部分（始めの日・その曜日・その時刻・`-`・終わりの日・その曜日・その時刻）ごとに列に置き、同じ部分は行をまたいで同じ位置から書くこと（MUST）'
+  '`GRS` は、日を書く行（`TL-5`・`TL-6`・`TL-9`）の値を、さらに部分（始めの日・その曜日・その時刻・`-`・終わりの日・その曜日・その時刻）ごとに列に置くこと。`GRS` は、同じ部分を、行をまたいで同じ位置から書くこと'
 
 const SETTINGS = SETTINGS_DEFAULTS as unknown as DocumentSettings
 const TIME_SHOWN = { ...SETTINGS_DEFAULTS, isTimeOfDayVisible: true, viewTimeZone: { type: 'sameAsScheduleData' } } as unknown as DocumentSettings
