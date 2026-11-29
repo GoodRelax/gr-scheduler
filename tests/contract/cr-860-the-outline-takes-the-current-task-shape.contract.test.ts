@@ -49,7 +49,7 @@ const LF_6_PLAN = '予定側は、横幅に `chevronNotchOfWidth` を掛けた�
 const LF_7_HEAD = '矢じりの横幅は、`thinArrowHeadLength` と、横幅に `arrowHeadOfSpan` を掛けた値の小さいほう。'
 const LF_10_CENTER = '図形の中心は、その図形の外接枠の中心とする（上下も左右も）'
 // Spec: T-058, AT-101, T-239, IMPS-1881
-const AT_101_DEFAULT = "既定は `'diamond'`"
+const AT_101_DEFAULT = "省いたマイルストーンは `'diamond'` で描く"
 const STAR_SPELLING = '☆ ＝ `star`'
 // Spec: T-023d, GR-27, T-267, HT-1
 const GR_27_AREA =

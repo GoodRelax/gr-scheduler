@@ -579,7 +579,7 @@ erDiagram
 | AT-240 | `ShapeStyle` | `fill` | `Paint` | 可 | — | GRS | — | 塗り |
 | AT-241 | `ShapeStyle` | `stroke` | `Stroke` | 可 | — | GRS | — | 線。キーが無いとき、GRS は枠線を描かない |
 | AT-100 | `TaskStyle` | `taskShape` | 列挙（4 値） | 可 | — | GRS | — | バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。"dumbbell"（両端に点のある細い線） |
-| AT-101 | `TaskStyle` | `milestoneShape` | 列挙（15 値） | 可 | — | GRS | — | マイルストーンマークの形（マイルストーンのときだけ）。**既定は `'diamond'`** |
+| AT-101 | `TaskStyle` | `milestoneShape` | 列挙（15 値） | 可 | — | GRS | — | マイルストーンマークの形（マイルストーンのときだけ）。**省いたマイルストーンは `'diamond'` で描く** |
 | AT-102 | `TaskStyle` | `fill` | `Paint` | 可 | — | GRS | — | 塗り。予定バー（マイルストーンではマイルストーンマーク）の塗り。キーが無いと塗りは無い |
 | AT-103 | `TaskStyle` | `stroke` | `Stroke` | 可 | — | GRS | — | 縁。予定バーと実績バー（マイルストーンではマイルストーンマーク）の枠線 |
 | AT-242 | `TaskGroupStyle` | `color` | `TaskGroupColor` | 否 | — | GRS | — | 帯の色 |
