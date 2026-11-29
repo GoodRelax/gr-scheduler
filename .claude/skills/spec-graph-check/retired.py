@@ -392,4 +392,10 @@ RETIRED = {'FR-050', 'T-030',
            'FR-066', 'U-44', 'IC-18', 'S-99i', 'S-456', 'S-453', 'S-454',
            'UZ-9', 'AG-11', 'AM-6', 'AM-18', 'AV-12', 'AV-13',
            'CP-16', 'CP-33', 'PI-16', 'PI-33', 'UF-26', 'UF-56', 'UF-68',
-           'UF-111', 'FT-5'}
+           'UF-111', 'FT-5',
+           # OPQ-20 (2026-11-29, ruling JDG-4157): the owner answered which
+           # rows of table T-220 an opened file is checked against -- all of
+           # them, refused with the broken row's ID. The answer went into
+           # FR-023 and the preamble of table T-220, and the row left
+           # appendix A.3. The ledgers name it, so the number stays burned.
+           'OPQ-20'}

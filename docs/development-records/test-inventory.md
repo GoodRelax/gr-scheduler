@@ -27,7 +27,7 @@ what this reading does not see.
 
 | population | T-334 row | counted | with a test | without a test |
 | --- | --- | --: | --: | --- |
-| the use cases (`UC-xxx`), named by a `tests/use-case` file | VT-1 | 22 | 17 | UC-015, UC-019, UC-020, UC-021, UC-022 |
+| the use cases (`UC-xxx`), named by a `tests/use-case` file | VT-1 | 24 | 17 | UC-015, UC-019, UC-020, UC-021, UC-022, UC-023, UC-024 |
 | the regions of `state-machines.json`, their table named by a `tests/contract` file | VT-2 | 9 | 9 | - |
 | the gate rows of table T-043, named by a `tests/nfr` file | VT-3 | 11 | 11 | - |
 
@@ -39,7 +39,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | --- | --: | --: | --- |
 | FR | 157 | 139 | FR-040, FR-081, FR-150, FR-301, FR-320, FR-321, FR-322, FR-324, FR-341, FR-342, FR-344, FR-360, FR-362, FR-363, FR-364, FR-367, FR-370, FR-381 |
 | NFR | 13 | 11 | NFR-008, NFR-012 |
-| UC | 22 | 19 | UC-019, UC-020, UC-021 |
+| UC | 24 | 19 | UC-019, UC-020, UC-021, UC-023, UC-024 |
 | SWS | 8 | 8 | - |
 
 ## 4. Test files tied to no spec row (7)
@@ -1084,6 +1084,6 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/use-case/uc-009-show-a-confidential-schedule-on-screen.test.ts` | 1 | FR-020, FR-087, UC-009 | VT-1 | T-242, T-334 | IC-41, RS-41, S-99a, S-100, S-102, S-220, U-60, VT-1, WM-6, WM-8, WM-10, WM-13, WM-14 | - | - | - | - |
 | `tests/use-case/uc-010-exchange-with-an-external-wbs-master.test.ts` | 1 | FR-021, FR-023, FR-057, FR-087, UC-010 | VT-1 | T-053, T-228, T-334 | DV-12, IC-1, IC-71, IC-72, MK-13, NR-7, OP-2, OP-3, OP-5, OP-19, PR-1, U-56, VT-1 | - | DFC-1016 | 1: DFC-1016 | - |
 | `tests/use-case/uc-011-save-and-hand-out-the-document.test.ts` | 1 | FR-024, FR-025, FR-027, FR-080, FR-095, FR-096, UC-011, UC-017, UC-018 | VT-1 | T-204, T-231, T-334, T-342 | BK-1, BK-2, BT-4, IC-2, IO-2, IO-3, IO-4, NS-5, OP-4, OP-6, OP-10, S-70, S-81, VT-1 | - | - | - | - |
-| `tests/use-case/uc-012-let-an-ai-agent-edit.test.ts` | 2 | FR-028, FR-064, FR-065, UC-012, UC-013 | VT-1 | T-035, T-334 | AG-1, AG-2, AG-3, AG-4, AG-9a, AM-1, AM-3, AM-4, AM-7, AV-3, IC-20, VT-1 | - | - | - | - |
+| `tests/use-case/uc-012-let-an-ai-agent-edit.test.ts` | 2 | FR-028, FR-064, FR-065, UC-012 | VT-1 | T-035, T-334 | AG-1, AG-2, AG-3, AG-4, AG-9a, AM-1, AM-3, AM-4, AM-7, AV-3, IC-20, VT-1 | - | - | - | - |
 | `tests/use-case/uc-013-fix-the-schedule-with-an-ai.test.ts` | 1 | FR-031, UC-013 | VT-1 | T-334 | AM-3, AM-7, AT-132, DR-4, IC-5, IC-20, VT-1 | - | DFC-1020 | - | - |
 | `tests/use-case/uc-014-merge-schedules-into-one.test.ts` | 1 | FR-022, FR-056, UC-010, UC-014 | VT-1 | T-032, T-032a, T-334 | IC-1, IC-72, IC-95, IC-96, IC-97, MG-2, MG-3, MG-9, MM-1, MM-2, MM-4, NT-8, OP-3, OP-19, U-61, UZ-4, VT-1 | - | - | - | - |

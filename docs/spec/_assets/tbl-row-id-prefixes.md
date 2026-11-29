@@ -48,7 +48,7 @@
 | 接頭辞 | 元の語 | 何を指すか | 持ち主 | 定義する表 | 行数 |
 | --- | --- | --- | --- | --- | --- |
 | `A` | — | 単独で使ってはならない曖昧な日本語の語 | 仕様書 | `T-006b` | 16 |
-| `AC` | Actor | `GRS` を使う人と、外から使う外部システム | 仕様書 | `T-010` | 4 |
+| `AC` | Actor | `GRS` を使う人と、外から使う外部システム | 仕様書 | `T-010` | 5 |
 | `AG` | Agent API | `Agent API` が満たす規約の条 | 仕様書 | `T-035` | 12 |
 | `AM` | Agent API Member | `Agent API` が公開するメンバ 1 つ | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-107` | 27 |
 | `AN` | Analysis | 要問を導く、今の道具と日程の扱われ方の観察（ANMS v0.36 の 1.3） | 仕様書 | `T-402` | 3 |
@@ -72,7 +72,7 @@
 | `CHN` | Channel | 機器と機器のあいだのデータの経路と、その信頼境界（⛔ `R-` は利用者の裁定の行と紛れるので使わない。<br>`RT` が既に「依存線の経路が満たす規則」、`RP` が「その分岐」であり、「経路」は仕様書のなかで既に別のものに使われているので、`RTE-` は選ばなかった） | 仕様書 | `T-008` | 14 |
 | `CL` | — | パレットが持つ色と線の太さの区分 | 仕様書 | `T-017` | 2 |
 | `CM` | Command | 文書を変える命令（`DocumentCommand`）1 つ | 仕様書 | `T-108` | 93 |
-| `CN` | Constraint | 製品が従う制約事項 | 仕様書 | `T-003` | 9 |
+| `CN` | Constraint | 製品が従う制約事項 | 仕様書 | `T-003` | 10 |
 | `CP` | Component | 設計上のコンポーネント 1 つ | 仕様書 | `T-062` | 51 |
 | `CR` | Change Request | 変更要求 1 通。<br>本体は `change-request/` の 1 ファイルであり、台帳の行はそれを引いて巡ごとの結果を記録したものである | 台帳 | `docs/development-records/history/W4-adapter.md` ／ `docs/development-records/history/W5-framework.md` | 10 |
 | `CQ` | Confirmation with a list | 名前の一覧を持つ確認の、見出し部・線・一覧の組み方 | 仕様書 | `T-258` | 4 |
@@ -85,7 +85,7 @@
 | `DC` | Dual Cursor | `Dual Cursor` の操作の条 | 仕様書 | `T-029a` | 9 |
 | `DEV` | Device | 配置図に載る機器（⛔ `D-` は台帳の欠陥の行と紛れるので使わない。<br>`words` は発明した語ではない） | 仕様書 | `T-007` | 6 |
 | `DF` | — | 文書の形の条 —— 交換相手の木をどう写し、解釈しない要素をどこへ置くか | 仕様書 | `T-053` | 5 |
-| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 1984 |
+| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 1985 |
 | `DG` | — | 遅延診断が進捗ステータスマークに与える状態 | 仕様書 | `T-315` | 4 |
 | `DI` | Document Identity | 同じ文書かどうかの見分け方と、上書きの確認の条 | 仕様書 | `T-227` | 6 |
 | `DL` | Delay | 遅れの量の数え方の場合分け | 仕様書 | `T-021b` | 3 |
@@ -171,7 +171,7 @@
 | `OC` | Occupancy | 形状の占有幅に算入するもの | 仕様書 | `T-038` | 10 |
 | `OD` | Off Day | 非稼働日の塗り（表 T-343） | 仕様書 | `T-343` | 7 |
 | `OP` | Open | 文書を開くときの規則の条 | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-024a` | 20 |
-| `OPQ` | Open Question | 仕様が決めていない振る舞いの、未決の問い（付録 A.3 の一覧。<br>レビュー基準書の付録 A.3。<br>開いた `PND` の行がここへ移る） | 仕様書 | —（`DOC-APPENDIX` の無題の表） | 27 |
+| `OPQ` | Open Question | 仕様が決めていない振る舞いの、未決の問い（付録 A.3 の一覧。<br>レビュー基準書の付録 A.3。<br>開いた `PND` の行がここへ移る） | 仕様書 | —（`DOC-APPENDIX` の無題の表） | 26 |
 | `OR` | Order | 形状の外へ出すものの左右の並びの条 | 仕様書 | `T-243` | 1 |
 | `OW` | Owner | 要求の持ち主の区分（どのユニットから開くか） | 仕様書 | `T-277` | 5 |
 | `P` | Property | 画面に出すプロパティの語 | 仕様書 | `T-102` | 22 |
@@ -249,7 +249,7 @@
 | `UT` | — | ユニットを割った理由 | 仕様書 | `T-063` | 17 |
 | `UW` | User Wording | 利用者が画面の外で読む文の語 1 つ —— 日英の使う語と避ける語（副。<br>画面の語は用語集が正） | 規則 | `docs/development-rules/user-wording.md` | 16 |
 | `UZ` | UI Z-Order | 画面の UI パーツの重ね順（前面から背面へ）の段 | 仕様書 | `T-337` | 12 |
-| `V` | — | ユースケースと、前プロジェクトの要望との対応 | 仕様書 | `T-011` | 24 |
+| `V` | — | ユースケースと、前プロジェクトの要望との対応 | 仕様書 | `T-011` | 26 |
 | `VC` | Validation Contradiction | 進捗妥当性検査の矛盾の観点 | 仕様書 | `T-310` | 15 |
 | `VG` | Vertical Gap | 上下に積んだタスクの形と形の縦の隙間 | 仕様書 | `T-259` | 7 |
 | `VK` | — | 価値のことば —— 目標が述べる状態を 1 語で指すことば | 仕様書 | `T-106` | 4 |

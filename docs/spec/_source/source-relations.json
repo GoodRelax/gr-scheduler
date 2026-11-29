@@ -1497,7 +1497,7 @@
  "definedRows": {
   "docs/spec/01-04-requirements.md": {
    "A": 16,
-   "AC": 4,
+   "AC": 5,
    "AG": 12,
    "AN": 3,
    "AR": 7,
@@ -1515,7 +1515,7 @@
    "CH": 11,
    "CHN": 14,
    "CL": 2,
-   "CN": 9,
+   "CN": 10,
    "CQ": 4,
    "CT": 5,
    "CU": 3,
@@ -1633,7 +1633,7 @@
    "TY": 9,
    "UN": 21,
    "UZ": 12,
-   "V": 24,
+   "V": 26,
    "VC": 15,
    "VG": 7,
    "VO": 5,
@@ -1695,7 +1695,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 27
+   "OPQ": 26
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 27,

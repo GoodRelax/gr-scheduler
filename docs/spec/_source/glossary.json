@@ -38271,6 +38271,38 @@
    "xTags": [
     "framework"
    ]
+  },
+  {
+   "key": "aiAgent",
+   "label": {
+    "en": "AI Agent",
+    "ja": "AI エージェント"
+   },
+   "definition": {
+    "en": "AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI.",
+    "ja": "AI エージェント: AI のモデルが動かすプログラムで、人に代わって GRS の Agent API を呼び、開いている文書を読み書きする。呼ぶ側であり、GRS は AI を持たない。"
+   },
+   "xGroup": "agentApiHead",
+   "xParent": "agentApi",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "aiApp",
+   "label": {
+    "en": "AI App",
+    "ja": "AI のアプリ"
+   },
+   "definition": {
+    "en": "AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent.",
+    "ja": "AI のアプリ: 人が AI と会話する、GRS の外のアプリケーション。人は日程の画像を渡すことがあり、Agent API を呼ぶ AI エージェントを載せることがある。GRS はそのエージェントを通してしか AI のアプリとやり取りしない。"
+   },
+   "xGroup": "agentApiHead",
+   "xParent": "agentApi",
+   "xUses": [
+    "spec"
+   ]
   }
  ]
 }
