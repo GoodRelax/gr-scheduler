@@ -47,7 +47,7 @@ THE FOUR COUNTS (R1b, "Are all of the following gap counts 0?")
                    tested for leaf-unbuilt. It never counts for
                    below-unbuilt: R1b gives an implementation specification
                    no such way out.
-  limitations      a leaf requirement whose ID the body of section 1.7
+  limitations      a leaf requirement whose ID the body of section 1.10
                    Limitations (ANMS 1.10) names, and whose statement's first
                    paragraph carries SHOULD or MAY and no MUST, leaves
                    leaf-unbuilt.
@@ -104,7 +104,7 @@ VERIFIER = u'\u691c\u8a3c\u8005'                 # the verifier column
 REQUIREMENT_COLUMN = u'\u8981\u6c42'             # the requirement (ID) column
 RETIRED = u'\uff08\u6b20\u756a'                  # a retired row: "(retired number"
 LIMITATIONS_FILE = '01-04-requirements.md'   # read whole: spec_files joins the parts
-LIMITATIONS_HEADING = '### 1.7 Limitations'
+LIMITATIONS_HEADING = '### 1.10 Limitations'
 
 
 def say(message):
@@ -208,7 +208,7 @@ def verification_rows(spec=SPEC):
 
 
 def limitation_ids(spec=SPEC):
-    """IDs the body of section 1.7 Limitations names (ANMS 1.10)."""
+    """IDs the body of section 1.10 Limitations names (ANMS 1.10)."""
     text = spec_files.read_spec_file(os.path.join(spec, LIMITATIONS_FILE))
     start = text.find(LIMITATIONS_HEADING)
     if start < 0:

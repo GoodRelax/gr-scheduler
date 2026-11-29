@@ -355,7 +355,7 @@ def build(doc, rosters, suppressed):
         '> **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`。',
         '',
         '本書は表の行 ID の接頭辞の全数である。'
-        '`1.9 Notation` がここを指す。',
+        '`1.12 Notation` がここを指す。',
         '',
         '⭐ **`接頭辞` `元の語` `何を指すか` `持ち主` と、行を定義する場所 1 つ（キー `section`）は原稿（`_source/row-id-prefixes.json`）が持つ。'
         '`定義する表` の全部と `行数` は生成のたびに文書の木を歩いて数える。**'
