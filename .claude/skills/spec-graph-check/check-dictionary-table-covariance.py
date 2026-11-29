@@ -108,7 +108,7 @@ REL_BASELINE = '.claude/skills/spec-graph-check/dictionary-table-pairing.txt'
 
 # ---------------------------------------------------------------------------
 # Reading a numbered table -- the same rule tests/contract/spec-table.ts reads
-# by (Chapter 1.9 :274/:275), re-implemented here in Python because this
+# by (Chapter 1.12 :274/:275), re-implemented here in Python because this
 # worktree cannot run the TypeScript. Kept faithful to that file on purpose:
 #
 #   * the same FILES list and order, so a table that moves between files (as

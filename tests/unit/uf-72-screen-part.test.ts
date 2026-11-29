@@ -2842,7 +2842,7 @@ describe('表 T-051 HF-4 / FR-098 -- the controls hold the right edge whatever t
     }
   })
 
-  it('GIVEN the specification is re-read WHEN 表 T-051 HF-4 is looked up THEN it still puts the controls on the right edge regardless of the name (Chapter 1.9: the case is driven by the table)', () => {
+  it('GIVEN the specification is re-read WHEN 表 T-051 HF-4 is looked up THEN it still puts the controls on the right edge regardless of the name (Chapter 1.12: the case is driven by the table)', () => {
     const hf4 = specTable('T-051').rows.find((one) => one.id === 'HF-4')
     expect(hf4, '表 T-051 no longer holds HF-4').toBeDefined()
     expect(hf4?.cells.join(' ')).toContain('タスクグループ名の長さにかかわらず')
@@ -2895,7 +2895,7 @@ describe('表 T-051 HF-4 / FR-085 -- the task group depth moves the name, never 
     expect(specText('01-04-requirements.md')).toContain(FR_085_INDENT_BY_DEPTH)
   })
 
-  it('GIVEN 表 T-211 is re-read WHEN S-125 is looked up THEN the depths these cases walk are the ones it allows (Chapter 1.9)', () => {
+  it('GIVEN 表 T-211 is re-read WHEN S-125 is looked up THEN the depths these cases walk are the ones it allows (Chapter 1.12)', () => {
     const row = specTable('T-211').rows.find((one) => one.id === 'S-125')
     expect(row?.cells.join(' '), '表 T-211 no longer holds maxGroupDepth').toContain('maxGroupDepth')
     expect(row?.cells.join(' '), 'S-125 no longer counts the root task group as depth 1').toContain(
@@ -3162,7 +3162,7 @@ describe('表 T-051 HF-6 / FR-098 -- the task group controls are drawn only whil
     ).toBe('')
   })
 
-  it('GIVEN the specification is re-read WHEN HF-6 is looked up THEN the pin’s exception is still there, and still the only one (Chapter 1.9)', () => {
+  it('GIVEN the specification is re-read WHEN HF-6 is looked up THEN the pin’s exception is still there, and still the only one (Chapter 1.12)', () => {
     const hf6 = (specTable('T-051').rows.find((one) => one.id === 'HF-6')?.cells ?? []).join(' ')
 
     expect(hf6).toContain(
@@ -3190,7 +3190,7 @@ describe('表 T-051 HF-6 / FR-098 -- the task group controls are drawn only whil
     }
   })
 
-  it('GIVEN the specification is re-read WHEN 表 T-051 HF-6 is looked up THEN it still asks for both rules (Chapter 1.9: the case is driven by the table)', () => {
+  it('GIVEN the specification is re-read WHEN 表 T-051 HF-6 is looked up THEN it still asks for both rules (Chapter 1.12: the case is driven by the table)', () => {
     const hf6 = specTable('T-051').rows.find((one) => one.id === 'HF-6')
     expect(hf6, '表 T-051 no longer holds HF-6').toBeDefined()
     expect(hf6?.cells.join(' ')).toContain(T_051_HF6_ONLY_WHILE_POINTED)
@@ -3266,7 +3266,7 @@ const taskGroupWithControls = (): ScreenView =>
   })
 
 describe('表 T-051 HF-5 / FR-098 -- the controls are level with the top of the name, never centered and never set down', () => {
-  it('GIVEN the specification is re-read WHEN 表 T-051 HF-5 is looked up THEN it asks for the top edge and forbids both the center and the set-down in as many words (Chapter 1.9: the case is driven by the table)', () => {
+  it('GIVEN the specification is re-read WHEN 表 T-051 HF-5 is looked up THEN it asks for the top edge and forbids both the center and the set-down in as many words (Chapter 1.12: the case is driven by the table)', () => {
     const hf5 = specTable('T-051').rows.find((one) => one.id === 'HF-5')
     expect(hf5, '表 T-051 no longer holds HF-5').toBeDefined()
     expect(hf5?.cells.join(' ')).toContain(T_051_HF5_LEVEL_WITH_TOP)
@@ -3490,7 +3490,7 @@ describe('GR-20 of 表 T-023d -- タスクグループの左端に敷く掴み�
     ).toBe(0)
   })
 
-  it('GIVEN the specification is re-read WHEN GR-20 is looked up THEN it still lays the strip on the left edge at S-138 and still refuses a pinned task group (Chapter 1.9)', () => {
+  it('GIVEN the specification is re-read WHEN GR-20 is looked up THEN it still lays the strip on the left edge at S-138 and still refuses a pinned task group (Chapter 1.12)', () => {
     const gr20 = specTable('T-023d').rows.find((one) => one.id === 'GR-20')
     expect(gr20, '表 T-023d no longer holds GR-20').toBeDefined()
     const says = (gr20?.cells ?? []).join(' ')
@@ -3682,7 +3682,7 @@ const HF4_RUN = [HF1_LATTICE, HF4_PAIR, 'IC-60']
 
 
 describe('表 T-051 HF-1 (MUST) -- the four folding controls, left to right in a 2 x 2 lattice', () => {
-  it('GIVEN the specification is re-read WHEN HF-1 is looked up THEN it still names four controls, still calls the arrangement a lattice, and still orders them (Chapter 1.9)', () => {
+  it('GIVEN the specification is re-read WHEN HF-1 is looked up THEN it still names four controls, still calls the arrangement a lattice, and still orders them (Chapter 1.12)', () => {
     const hf1 = specTable('T-051').rows.find((one) => one.id === 'HF-1')
     expect(hf1, '表 T-051 no longer holds HF-1').toBeDefined()
     const says = (hf1?.cells ?? []).join(' ')
@@ -3809,7 +3809,7 @@ describe('表 T-051 HF-1 (MUST) -- the four folding controls, left to right in a
 })
 
 describe('表 T-051 HF-4 (MUST) -- the whole run of a task group, left to right', () => {
-  it('GIVEN the specification is re-read WHEN HF-4 is looked up THEN it still states the run, still names IC-82 and IC-60, and still forbids anything between 足す and 消す (Chapter 1.9)', () => {
+  it('GIVEN the specification is re-read WHEN HF-4 is looked up THEN it still states the run, still names IC-82 and IC-60, and still forbids anything between 足す and 消す (Chapter 1.12)', () => {
     const hf4 = specTable('T-051').rows.find((one) => one.id === 'HF-4')
     const says = (hf4?.cells ?? []).join(' ')
 
@@ -3918,7 +3918,7 @@ describe('表 T-051 HF-4 (MUST) -- the whole run of a task group, left to right'
 })
 
 describe('表 T-051 HF-10 (MUST) -- the run at the panel’s head, left to right', () => {
-  it('GIVEN the specification is re-read WHEN HF-10 is looked up THEN it still states the head run and still refuses the outermost place to すべて展開する (Chapter 1.9)', () => {
+  it('GIVEN the specification is re-read WHEN HF-10 is looked up THEN it still states the head run and still refuses the outermost place to すべて展開する (Chapter 1.12)', () => {
     const hf10 = (specTable('T-051').rows.find((one) => one.id === 'HF-10')?.cells ?? []).join(' ')
 
     expect(hf10).toContain(T_051_HF10_THE_HEAD_RUN)
@@ -4025,7 +4025,7 @@ const taskGroupHeldOn = (isHeld: boolean): ScreenView =>
   })
 
 describe('表 T-051 HF-15 (MUST) -- the held task group takes a ground, and the strip is always drawn', () => {
-  it('GIVEN the specification is re-read WHEN HF-15 is looked up THEN it still asks for the always-drawn strip and the S-213 thickness (Chapter 1.9)', () => {
+  it('GIVEN the specification is re-read WHEN HF-15 is looked up THEN it still asks for the always-drawn strip and the S-213 thickness (Chapter 1.12)', () => {
     const hf15 = (specTable('T-051').rows.find((one) => one.id === 'HF-15')?.cells ?? []).join(' ')
 
     expect(hf15).toContain(T_051_HF15_THE_STRIP_IS_ALWAYS_DRAWN)
@@ -4071,7 +4071,7 @@ const numberMarksOf = (row: FakeElement): string[] =>
     .map((one) => one.textContent.trim().replace(/^\u25be\s/, ''))
 
 describe('表 T-051 HF-18 (MUST) -- the count of what a task group holds folded is drawn, and not only under a pointer', () => {
-  it('GIVEN the specification is re-read WHEN HF-18 is looked up THEN it still asks for the count, the mark and the color, and still says HF-6 does not reach it (Chapter 1.9)', () => {
+  it('GIVEN the specification is re-read WHEN HF-18 is looked up THEN it still asks for the count, the mark and the color, and still says HF-6 does not reach it (Chapter 1.12)', () => {
     const hf18 = (specTable('T-051').rows.find((one) => one.id === 'HF-18')?.cells ?? []).join(' ')
 
     expect(hf18).toContain(T_051_HF18_THE_COUNT)

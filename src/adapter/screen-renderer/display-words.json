@@ -6999,8 +6999,8 @@
   {
    "specTableRowId": "DT-3",
    "text": {
-    "ja": "進捗",
-    "en": "Progress"
+    "ja": "完了率",
+    "en": "% Complete"
    }
   },
   {
@@ -7027,15 +7027,15 @@
   {
    "specTableRowId": "DT-5",
    "text": {
-    "ja": "予定日",
-    "en": "Planned Dates"
+    "ja": "予定開始〜終了",
+    "en": "Planned Start - Finish"
    }
   },
   {
    "specTableRowId": "DT-6",
    "text": {
-    "ja": "実績日",
-    "en": "Actual Dates"
+    "ja": "実績開始〜終了",
+    "en": "Actual Start - Finish"
    }
   },
   {

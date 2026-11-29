@@ -15,7 +15,7 @@ const commit = async (page: Page): Promise<void> => {
 }
 
 // Spec: IMPS-921
-test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, FR-083 SP-2, FR-007, FR-008, FR-049, FR-090, FR-039) @UC-003.OK @UC-003.RJ1', async ({ page }) => {
+test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, FR-083 SP-2, FR-007, FR-008, FR-049, FR-090, FR-039) @UC-003.OK @UC-016.OK @UC-016.RJ1', async ({ page }) => {
   // Why: 12 s alone and 15 s in a whole run, all of it steps UC-003 names; a loaded GT-2 ran it past 30 s (DFC-2313).
   test.setTimeout(60000)
   await launch(page)
@@ -109,7 +109,7 @@ test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, F
     expect(await page.locator('[data-figure="ruler-ground"]').getAttribute('fill')).not.toBe(ground)
   })
 
-  await test.step('SCN-10 UC-003.RJ1: stroke and fill cannot both be made transparent (FR-007)', async () => {
+  await test.step('SCN-10 UC-016.RJ1: stroke and fill cannot both be made transparent (FR-007)', async () => {
     const plan = (await figureBox(page, 'task-' + TASK + '-plan'))!
     await page.mouse.dblclick(plan.x + plan.w / 2, plan.y + plan.h / 2)
     await settle(page)

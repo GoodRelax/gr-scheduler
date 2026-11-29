@@ -43,7 +43,7 @@ const emptyStretch = (page: Page, length: number): Promise<{ from: { x: number; 
 // Spec: T-231
 const normalizedSvg = (svg: string): string => svg.replace(STAMP, 'STAMP').replace(/-?\d+\.\d+/g, (n) => Number(n).toFixed(2)).replace(/>\s+</g, '><')
 
-test('SCN-40 SCN-42 SCN-43 UC-011 save the document and hand it out (FR-096, FR-024, FR-080, FR-025, T-204 S-81, FR-027, FR-095) @UC-011.OK', async ({ page }) => {
+test('SCN-40 SCN-42 SCN-43 UC-011 save the document and hand it out (FR-096, FR-024, FR-080, FR-025, T-204 S-81, FR-027, FR-095) @UC-011.OK @UC-017.OK @UC-018.OK', async ({ page }) => {
   test.setTimeout(120000)
 
   await test.step('SCN-42 UC-011.OK: with nothing of one\'s own yet, one starting template is shown (FR-027, BT-4)', async () => {

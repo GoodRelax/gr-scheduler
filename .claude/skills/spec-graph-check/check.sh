@@ -234,7 +234,7 @@
 #          them would make the check green by construction
 #   57     check-decision-tables.py : a decision table with a gap or an
 #          overlap once 「—」 and 「（問わない）」 are expanded. The rule is the
-#          MUST at the end of section 1.9. ⛔ The condition columns and each
+#          MUST at the end of section 1.12. ⛔ The condition columns and each
 #          column's DOMAIN live in the script, with the source of each domain
 #          in a comment beside it, and a cell holding a value outside its
 #          declared domain is itself a failure -- that is what stops the
@@ -1384,7 +1384,7 @@ section "97  the traceability gap counts of R1b do not grow"
 # the 29 and 8 fall as stage B8 links the implementation tables. Since stage
 # B13 (2026-11-28) it reads the verification method list (a table with a
 # verification method and a verifier column; leaf requirements only), the
-# MAY/SHOULD requirements the 1.7 Limitations section names, and leaves the
+# MAY/SHOULD requirements the 1.10 Limitations section names, and leaves the
 # retired rows out. MEASURED by breaking it (--self-test): a requirement
 # whose parent is missing, a goal with no child, an unbuilt leaf and an
 # unbuilt implementation specification each land in their term.

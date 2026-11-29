@@ -375,7 +375,7 @@ def named_type_block(name, node, row_id):
 def entity_block(entity):
     """One entity of erd.json, documented by pointing at its rows.
 
-    Chapter 1.9 tells the specification not to write out the text it points at.
+    Chapter 1.12 tells the specification not to write out the text it points at.
     The same reason applies here, and adds two of its own: a row ID cannot fall
     out of step with the row it names, and the tree stays ASCII.
     """

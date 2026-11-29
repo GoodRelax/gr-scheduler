@@ -96,7 +96,7 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
     expect(lines[1]).toBe(`予定: ${dayText('2026-06-01', 'ja')} - ${dayText('2026-06-05', 'ja')}`)
     expect(lines[2]?.startsWith('実績: ')).toBe(true)
     expect(lines[3]?.startsWith('担当: ')).toBe(true)
-    expect(lines[4]?.startsWith('進捗: ')).toBe(true)
+    expect(lines[4]?.startsWith('完了率: ')).toBe(true)
     expect(lines[5]).toBe(`期限: ${dayText('2026-06-09', 'ja')}`)
   })
 
@@ -126,21 +126,21 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
   })
 
   it('TL-8 the percent is the whole number and a percent sign, not rounded, then the state word (SQ-5, PS-5)', () => {
-    expect(linesOf({ task: STARTED })).toContain('進捗: 50% (進行中)')
+    expect(linesOf({ task: STARTED })).toContain('完了率: 50% (進行中)')
   })
 
   it('TL-8 a started task at 0 percent still tells 0% (CR-793: with the state word)', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: 0 } })).toContain('進捗: 0% (進行中)')
+    expect(linesOf({ task: { ...STARTED, percentComplete: 0 } })).toContain('完了率: 0% (進行中)')
   })
 
   it('TL-8 an empty percent gives no percent line', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: undefined } }).some((one) => one.startsWith('進捗'))).toBe(false)
+    expect(linesOf({ task: { ...STARTED, percentComplete: undefined } }).some((one) => one.startsWith('完了率'))).toBe(false)
   })
 
   it('TL-6 / TL-8 a task not started tells neither actual nor percent', () => {
     const lines = linesOf({ task: { ...STARTED, actualStart: undefined, percentComplete: 30 } })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
-    expect(lines.some((one) => one.startsWith('進捗'))).toBe(false)
+    expect(lines.some((one) => one.startsWith('完了率'))).toBe(false)
   })
 
   it('TL-11 the weekday word follows the screen language', () => {

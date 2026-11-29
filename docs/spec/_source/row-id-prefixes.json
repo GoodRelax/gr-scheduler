@@ -60,6 +60,16 @@
    ]
   },
   {
+   "prefix": "AN",
+   "standsFor": "Analysis",
+   "meaning": {
+    "en": "An observation of today's tools and schedules that leads to the issues (ANMS v0.36 1.3)",
+    "ja": "要問を導く、今の道具と日程の扱われ方の観察（ANMS v0.36 の 1.3）"
+   },
+   "section": "T-402",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "AR",
    "standsFor": "Armed shape",
    "meaning": {
@@ -933,6 +943,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "ISS",
+   "standsFor": "Issue",
+   "meaning": {
+    "en": "An essential question worth answering to meet a purpose (ANMS v0.36 1.4)",
+    "ja": "目的を果たすために答えを出す価値のある、本質的な問い（ANMS v0.36 の 1.4）"
+   },
+   "section": "T-403",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "IV",
    "standsFor": "Invariant",
    "meaning": {
@@ -1260,9 +1280,9 @@
    "meaning": {
     "en": "An open question about behavior the specification does not decide (the list of appendix A.3; appendix A.3 of the review standard. The open `PND` rows move here)",
     "ja": "仕様が決めていない振る舞いの、未決の問い（付録 A.3 の一覧。レビュー基準書の付録 A.3。開いた `PND` の行がここへ移る）"
-    },
-    "section": "DOC-APPENDIX",
-    "xOwner": "spec"
+   },
+   "section": "DOC-APPENDIX",
+   "xOwner": "spec"
   },
   {
    "prefix": "OR",
@@ -1634,9 +1654,8 @@
     "en": "One finding on a review report (it holds the severity, the handling, the due date and the person who approved it; appendix A.1 of the review standard. A defect points at a `DFC` row)",
     "ja": "レビューの報告に載る指摘 1 件（重大度・対応・期限・承認した人を持つ。レビュー基準書の付録 A.1。不具合は `DFC` の行を指す）"
    },
-   "section": "",
-   "xOwner": "review",
-   "xPending": true
+   "section": "docs/review/b14-whole-spec-review-2026-11-28.md",
+   "xOwner": "review"
   },
   {
    "prefix": "RW",
@@ -2159,6 +2178,16 @@
     "ja": "親タスクを結ぶ・外す・辿る手の 1 行（表 T-351）"
    },
    "section": "T-351",
+   "xOwner": "spec"
+  },
+  {
+   "prefix": "PUR",
+   "standsFor": "Purpose",
+   "meaning": {
+    "en": "A reason the project is undertaken (ANMS v0.36 1.2)",
+    "ja": "本プロジェクトが取り組む理由（ANMS v0.36 の 1.2）"
+   },
+   "section": "T-401",
    "xOwner": "spec"
   },
   {

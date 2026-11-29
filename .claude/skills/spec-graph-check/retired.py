@@ -171,7 +171,7 @@ RETIRED = {'FR-050', 'T-030',
            # this a seat rather than an off-by-one.
            'RS-45',
            # T-006（EARS 構文パターン）held the six sentence shapes a requirement
-           # may take. It was not withdrawn but SENT HOME: §1.9's writing rules
+           # may take. It was not withdrawn but SENT HOME: §1.12's writing rules
            # live in spec-writing-rules.md, not in the product's own
            # specification, and its Chapter 4.1 carries this very table. The
            # seat is booked because the rule that moved with it is itself the
@@ -186,7 +186,7 @@ RETIRED = {'FR-050', 'T-030',
            # entry. ⚠️ WR-1 / WR-2 are not part of it either -- they were rows of
            # a separate unnumbered table in the same section, and they are LIVE in
            # the rule file today.
-           # ⛔ T-006a and T-006b are LIVE tables that stayed behind in 1.9, so a
+           # ⛔ T-006a and T-006b are LIVE tables that stayed behind in 1.12 (then 1.9), so a
            # search for this seat must exclude them: measured 2026-09-11, a naive
            # `T-006` matches 62 occurrences over 31 files under docs/spec, src/
            # and tests/, and every one of them is the suffixed pair. What still

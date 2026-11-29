@@ -143,7 +143,7 @@ test(`FR-135: ${ONLY_A_PERSON_WRITES_THE_PARENT}`, async ({ page }) => {
   expect(cleared.map((uid) => writtenTasks.find((one) => one['uid'] === uid)?.['parentTaskUid'])).toEqual(cleared.map(() => undefined))
 })
 
-test(`SCN-45 FX-2: ${SPAN_DOES_NOT_MOVE_THE_SCREEN} @UC-011.OK`, async ({ page }) => {
+test(`SCN-45 FX-2: ${SPAN_DOES_NOT_MOVE_THE_SCREEN} @UC-017.OK`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
   const screen = async (): Promise<{ view: Record<string, unknown>; figures: string[] }> => {

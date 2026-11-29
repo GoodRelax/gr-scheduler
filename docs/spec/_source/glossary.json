@@ -21233,12 +21233,12 @@
   {
    "key": "delayDiagnosisReportWindowProgressColumn",
    "label": {
-    "en": "Progress",
-    "ja": "進捗"
+    "en": "% Complete",
+    "ja": "完了率"
    },
    "definition": {
-    "en": "The column Progress of the table of the Delay Diagnosis Report Window.",
-    "ja": "遅延診断レポートウィンドウの表の「進捗」の列。"
+    "en": "The column % Complete of the table of the Delay Diagnosis Report Window.",
+    "ja": "遅延診断レポートウィンドウの表の「完了率」の列。"
    },
    "renames": [
     {
@@ -21252,6 +21252,30 @@
       "JDG-3512",
       "JDG-3698"
      ]
+    },
+    {
+     "from": "Progress",
+     "version": "BGQA11",
+     "reason": {
+      "en": "The owner settled the name (BGQA11 question 6).",
+      "ja": "持ち主が名を決めた（BGQA11 の問 6）。"
+     },
+     "basis": [
+      "JDG-4113"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "進捗",
+     "version": "BGQA11",
+     "reason": {
+      "en": "The owner settled the name (BGQA11 question 6).",
+      "ja": "持ち主が名を決めた（BGQA11 の問 6）。"
+     },
+     "basis": [
+      "JDG-4113"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "tableColumns",
@@ -21261,7 +21285,8 @@
     "JDG-1227",
     "JDG-3512",
     "JDG-3698",
-    "JDG-3726"
+    "JDG-3726",
+    "JDG-4113"
    ],
    "xSpecTableRowId": "DT-3",
    "xUses": [
@@ -21389,12 +21414,12 @@
   {
    "key": "delayDiagnosisReportWindowPlannedDatesColumn",
    "label": {
-    "en": "Planned Dates",
-    "ja": "予定日"
+    "en": "Planned Start - Finish",
+    "ja": "予定開始〜終了"
    },
    "definition": {
-    "en": "The column Planned Dates of the table of the Delay Diagnosis Report Window.",
-    "ja": "遅延診断レポートウィンドウの表の「予定日」の列。"
+    "en": "The column Planned Start - Finish of the table of the Delay Diagnosis Report Window.",
+    "ja": "遅延診断レポートウィンドウの表の「予定開始〜終了」の列。"
    },
    "renames": [
     {
@@ -21408,6 +21433,30 @@
       "JDG-3512",
       "JDG-3698"
      ]
+    },
+    {
+     "from": "Planned Dates",
+     "version": "BGQA11",
+     "reason": {
+      "en": "The owner settled the name (BGQA11 question 5).",
+      "ja": "持ち主が名を決めた（BGQA11 の問 5）。"
+     },
+     "basis": [
+      "JDG-4112"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "予定日",
+     "version": "BGQA11",
+     "reason": {
+      "en": "The owner settled the name (BGQA11 question 5).",
+      "ja": "持ち主が名を決めた（BGQA11 の問 5）。"
+     },
+     "basis": [
+      "JDG-4112"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "tableColumns",
@@ -21417,7 +21466,8 @@
     "JDG-1227",
     "JDG-3512",
     "JDG-3698",
-    "JDG-3726"
+    "JDG-3726",
+    "JDG-4112"
    ],
    "xSpecTableRowId": "DT-5",
    "xUses": [
@@ -21428,12 +21478,12 @@
   {
    "key": "delayDiagnosisReportWindowActualDatesColumn",
    "label": {
-    "en": "Actual Dates",
-    "ja": "実績日"
+    "en": "Actual Start - Finish",
+    "ja": "実績開始〜終了"
    },
    "definition": {
-    "en": "The column Actual Dates of the table of the Delay Diagnosis Report Window.",
-    "ja": "遅延診断レポートウィンドウの表の「実績日」の列。"
+    "en": "The column Actual Start - Finish of the table of the Delay Diagnosis Report Window.",
+    "ja": "遅延診断レポートウィンドウの表の「実績開始〜終了」の列。"
    },
    "renames": [
     {
@@ -21447,6 +21497,30 @@
       "JDG-3512",
       "JDG-3698"
      ]
+    },
+    {
+     "from": "Actual Dates",
+     "version": "BGQA11",
+     "reason": {
+      "en": "The owner settled the name (BGQA11 question 5).",
+      "ja": "持ち主が名を決めた（BGQA11 の問 5）。"
+     },
+     "basis": [
+      "JDG-4112"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "実績日",
+     "version": "BGQA11",
+     "reason": {
+      "en": "The owner settled the name (BGQA11 question 5).",
+      "ja": "持ち主が名を決めた（BGQA11 の問 5）。"
+     },
+     "basis": [
+      "JDG-4112"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "tableColumns",
@@ -21456,7 +21530,8 @@
     "JDG-1227",
     "JDG-3512",
     "JDG-3698",
-    "JDG-3726"
+    "JDG-3726",
+    "JDG-4112"
    ],
    "xSpecTableRowId": "DT-6",
    "xUses": [

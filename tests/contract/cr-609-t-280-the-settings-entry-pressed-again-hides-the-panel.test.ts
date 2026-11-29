@@ -54,7 +54,7 @@ type RawRegion = {
   readonly machines: readonly RawMachine[]
 }
 
-// Why: the manuscript is the single source of table T-280 (Chapter 1.9: the cases are fixed
+// Why: the manuscript is the single source of table T-280 (Chapter 1.12: the cases are fixed
 // data copied from the table, here read from it).
 const MANUSCRIPT = readStateMachineView() as { readonly regions: readonly RawRegion[] }
 

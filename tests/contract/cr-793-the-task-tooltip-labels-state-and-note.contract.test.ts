@@ -26,7 +26,7 @@ const LANGUAGES = ['ja', 'en'] as const
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const TL_8_FORM = '進捗の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと（MUST）'
+const TL_8_FORM = '完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと（MUST）'
 const TL_8_SAME_AS_SQ_5 = '⭐ 状態の語は、検索ウィンドウの 表 T-331 の `SQ-5` と同じ判定で選んだ状態の語とすること（MUST）'
 const TL_8_NO_NEW_WORD = '⛔ 状態のために新しい語を辞書に持ってはならない（MUST NOT）'
 const TL_9_FORM = '期限の語、`:`、半角空白 1 つ、`deadline` の日（`TL-10`）の順に書くこと（MUST）'
@@ -294,11 +294,11 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
     })
   }
 
-  it('TL-8 e.g. 進捗: 30% (ボトルネック) / Progress: 30% (Bottleneck)', () => {
+  it('TL-8 e.g. 完了率: 30% (ボトルネック) / % Complete: 30% (Bottleneck)', () => {
     const diagnosed = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>([[THE_UID, 'DG-2']])
     const task = { actualStart: day(2), percentComplete: 30 }
-    expect(progressLineOf({ task, diagnosed }, 'ja')).toBe('進捗: 30% (ボトルネック)')
-    expect(progressLineOf({ task, diagnosed }, 'en')).toBe('Progress: 30% (Bottleneck)')
+    expect(progressLineOf({ task, diagnosed }, 'ja')).toBe('完了率: 30% (ボトルネック)')
+    expect(progressLineOf({ task, diagnosed }, 'en')).toBe('% Complete: 30% (Bottleneck)')
   })
 })
 
@@ -441,7 +441,7 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
       'Plan:',
       'Actual:',
       'Assignee:',
-      'Progress:',
+      '% Complete:',
       'note',
       'Deadline:',
       'Late:',
@@ -452,12 +452,12 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
 describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels aligned', () => {
   const EN: Tooltip = {
     anchor: { kind: 'task', taskUid: THE_UID },
-    text: 'a named task\nPlan: 3/1 (Sun) - 3/3 (Tue)\nAssignee: Ada\nProgress: 50% (In progress)\nshort note',
+    text: 'a named task\nPlan: 3/1 (Sun) - 3/3 (Tue)\nAssignee: Ada\n% Complete: 50% (In progress)\nshort note',
     rows: [
       { kind: 'whole', text: 'a named task' },
       { kind: 'labeled', label: 'Plan:', value: '3/1 (Sun) - 3/3 (Tue)' },
       { kind: 'labeled', label: 'Assignee:', value: 'Ada' },
-      { kind: 'labeled', label: 'Progress:', value: '50% (In progress)' },
+      { kind: 'labeled', label: '% Complete:', value: '50% (In progress)' },
       { kind: 'note', text: 'short note' },
     ],
     assignment: null,
@@ -504,8 +504,8 @@ describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels alig
     const root = tooltipElement(built.host, EN, () => undefined) as unknown as FakeElement
     const layer = built.host.createElement('div') as unknown as FakeElement
     layer.append(root)
-    const widths: Record<string, number> = { 'Plan:': 40, 'Assignee:': 72, 'Progress:': 64 }
-    const labels = ['Plan:', 'Assignee:', 'Progress:'].map((word) => cellWith(root, word))
+    const widths: Record<string, number> = { 'Plan:': 40, 'Assignee:': 72, '% Complete:': 64 }
+    const labels = ['Plan:', 'Assignee:', '% Complete:'].map((word) => cellWith(root, word))
     labels.forEach((label, at) => {
       const width = Object.values(widths)[at] as number
       ;(label as unknown as { getBoundingClientRect: () => unknown }).getBoundingClientRect = () => ({

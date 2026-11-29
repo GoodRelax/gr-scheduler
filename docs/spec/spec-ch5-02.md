@@ -384,7 +384,7 @@ stateDiagram-v2
 書式は `docs/development-rules/08-spec-template/spec-template.md` の 4 項目に従う。
 
 ⚠️ **4 項目は散文で書き、表にしない。**  
-`項目` / `内容` の 2 列表は行 ID を持てず、`docs/development-rules/08-spec-template/spec-writing-rules.md` の「1.9 の表と図の参照の規則」が表の第 1 列に課す条件を満たせないからである。  
+`項目` / `内容` の 2 列表は行 ID を持てず、`docs/development-rules/08-spec-template/spec-writing-rules.md` の「表と図の参照の規則」が表の第 1 列に課す条件を満たせないからである。  
 ⛔ **同書の文をここへコピーしない。**  
 数え上げられる中身だけを番号付きの表にする。
 
