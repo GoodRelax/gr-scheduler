@@ -148,7 +148,37 @@ VO-4 を指す所    要求 4 件 / 参照 9 箇所
 
 ## 8. 反映記録
 
-（当ての段で書く）
+### 8.1 仕様
+
+| # | 置き場 | 当てたこと |
+| --- | --- | --- |
+| X-1 | `docs/spec/spec-ch4-07.md` の 表 T-318 の `IP-5`・`IP-1`・`IP-4` と表の上の理由 | 2.1 節のとおり。⭐ 仕様の文は裁定の番号を引かない書き方なので、「（利用者が定めた）」とした（`JDG-4212` は台帳が持つ） |
+| X-2 | `docs/spec/spec-ch4-06.md` の 表 T-316 の `DW-2` と表の下の理由 | 2.2 節のとおり |
+| X-3 | `docs/spec/spec-ch4-07.md` の `FR-135` の RATIONALE | 「親の決まらない子の記載漏れ（表 T-312 の `VO-4`）」「指摘を無くせ」 |
+| X-4 | `docs/spec/spec-ch4-06.md` の `VO-4`、`docs/spec/spec-ch4-07.md` の `FA-25`・`IMPS-1400`・RATIONALE の `IMPS-1400` の行、辞書 | 2.3 節の表のとおり |
+| X-5・X-6 | `rulings.md`・`defects.md` | 6 節のとおり |
+
+### 8.2 コード
+
+| 置き場 | 当てたこと |
+| --- | --- |
+| `src/entity/document-model/schedule/delay-diagnostics.ts` | `parentRowsOf`（自分の行の親のタスクグループに描かれたバー。期間のバーが無ければ載せない）を足し、`derivedParentsOf`・`parentCandidatesOf`・`parentTaskResolutionsOf` がそれを読む。`wallsOf` は `DW-2` を紫に入れない。`bareTaskGroupAboveOf` と `VO-4` の値 `taskGroupAboveWithoutSpanBar` を消した。⭐ 親のタスクグループの表（`parentTaskGroupIdsOf`）を 2 か所で書かないよう 1 つにした（検査 45） |
+| `src/entity/document-model/schedule/delay-fixes.ts` | `orphansOfTaskGroup`・`parentTaskFromTaskGroupChoice` を消し、`undecidedParentDrafts` は手で修正の 1 行だけを返す。選ぶの語 `makeParentTaskFromTaskGroup` を型から消した |
+| `tools/generate_display_words.py`・`docs/spec/_source/display-words.json`（生成して `src/adapter/screen-renderer/display-words.json`） | 語 `makeParentTaskFromTaskGroup` を消した |
+
+### 8.3 試験（仕様と本 CR だけを読む別のサブエージェントが書いた）
+
+- 足した: `tests/contract/cr-863-a-plan-without-parent-tasks-is-not-unreliable.contract.test.ts`（42 件 —— 行だけの 2 段の計画、マイルストーンだけの親の行、よその枝のバー、`IP-4` の並び、自分の親の行に包むバーが 2 つ、遅れた `DW-2` の原因が自分の炎を持つ）。
+- 直した: `cr-561`（`DW-2` の 2 件は紫にしない）・`cr-633`（マイルストーンだけの親の行の子は根）・`cr-631`（`IP-5` の引用）・`cr-810`（`taskGroupAboveWithoutSpanBar` と `FA-25` の選ぶの場面を、根と手で修正の場面に書き直した。`DW-3` の部分はそのまま）・`cr-731-t-373`（`FA-25` の「手で修正 ... 選ぶ」の特例を外した）・`tests/system/w3-t2-file-and-picture-clauses.test.ts`（`IMPS-1400` の引用）。
+
+### 8.4 試験役が挙げたこと（仕様の文の読み。直していない）
+
+1. `DW-2` の止まる範囲の「候補の親すべて」は、`IP-1` の包むバー（`candidateUids`）を言い、`IP-4` の長い並びではない。セルの「候補が 0 のときは原因だけ」とコードはこの読みにそろう。
+2. `IP-4` は、子を包むバーが 2 つ以上あるとき、その間の順を言わない（前からある）。試験は頭の 2 つを集合で比べた。
+
+### 8.5 確かめ
+
+（当て終えた時に書く）
 
 ## 9. 測り方の再現
 
