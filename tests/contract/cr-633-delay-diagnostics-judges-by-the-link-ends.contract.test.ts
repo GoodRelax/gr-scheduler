@@ -326,10 +326,10 @@ describe('CR-633 FR-135 -- a milestone is never a parent task, even when parentT
     expect(findingCount(report, 'VC-11', M)).toBe(0)
   })
 
-  it('T-318: C1 is derived, finds no candidate (VO-4) and stands a DW-2 wall', () => {
+  it('T-318 IP-5: M\'s task group draws no span bar, so C1 is a root -- no VO-4 and no DW-2 wall', () => {
     const report = diagnose(make())
-    expect(findingCount(report, 'VO-4', C1)).toBe(1)
-    expect(report.walls.some((one) => one.row === 'DW-2' && one.causeUid === C1)).toBe(true)
+    expect(findingCount(report, 'VO-4', C1)).toBe(0)
+    expect(report.walls.some((one) => one.row === 'DW-2' && one.causeUid === C1)).toBe(false)
   })
 
   it('DG-3: no bottleneck path climbs through M', () => {

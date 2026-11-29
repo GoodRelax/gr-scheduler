@@ -12,7 +12,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: FR-135
 const ONLY_A_PERSON_WRITES_THE_PARENT =
-  '`GRS` は、`parentTaskUid` を、人が親タスク設定のドラッグ（表 T-351）で結んだとき、矢印の `Delete`（`PTL-11`）かパネルの ×（`PTL-17`）で外したとき、または遅延診断の修正案の 表 T-373 の `FA-25`（行から親タスクを作る）を採ったときだけ書くこと。'
+  '`GRS` は、`parentTaskUid` を、人が親タスク設定のドラッグ（表 T-351）で結んだとき、または矢印の `Delete`（`PTL-11`）かパネルの ×（`PTL-17`）で外したときだけ書くこと。'
 
 // Spec: IX-12, T-241
 // Why: CR-690 -- the span reaches the screen only through the fit (FX-2); setting and fixing it never moves the view.
