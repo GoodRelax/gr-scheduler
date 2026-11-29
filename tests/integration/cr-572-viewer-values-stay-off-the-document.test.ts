@@ -47,7 +47,7 @@ const FR_039_STARTS_FROM_THE_BROWSER =
   '`GRS` が起動したとき、`GRS` は、ブラウザーが伝える明暗（`prefers-color-scheme`）で描くこと。'
 const FR_039_REMEMBERED_NOWHERE =
   '`GRS` は、押した明暗の切り替えを、ファイルにもブラウザーの保管庫にも覚えないこと。'
-const FR_039_FONT_REACHES_THE_RULER = '文字サイズが変わったとき、`GRS` は、目盛の文字と目盛の帯の高さを、変わった文字サイズに追随させること。'
+const FR_039_FONT_REACHES_THE_RULER = '文字サイズが変わったとき、`GRS` は、タイムルーラーの文字サイズと高さを、変わった文字サイズに追随させること。'
 const FR_039_FONT_IS_AN_EDIT = '文字サイズか表示の倍率が変わったとき、`GRS` は、変わった結果を文書の編集として保存すること。'
 const FR_041_ONLY_TWO_ARE_SAVED =
   '`GRS` は、色について `themeHue` / `isThemeMonochrome` の 2 つだけを文書に保存すること。'

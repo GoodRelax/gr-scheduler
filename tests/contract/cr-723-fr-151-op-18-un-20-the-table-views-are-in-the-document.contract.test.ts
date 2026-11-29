@@ -148,7 +148,7 @@ describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidd
     expect(row).toBeDefined()
     const cells = row?.cells.map((one) => unbroken(one)).join(' | ') ?? ''
     expect(cells).toContain('`editTableWindow`')
-    expect(cells).toContain('表 1 つの見え方（日程抽出の入切・チェックを入れた行・列のフィルタ・並べ替え')
+    expect(cells).toContain('表 1 つの見え方（日程抽出の入切・チェックを入れた行・列のフィルター・並べ替え')
     expect(AGENT_API_MEMBERS).toContain('出す命令は `editTableWindow`（表 T-108 の `CM-112`）1 つであり、未保存の編集（`FR-100`）で取り消しの 1 段である（`FR-031` の 表 T-027 の `UN-20`）')
   })
 })

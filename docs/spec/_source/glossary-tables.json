@@ -793,7 +793,7 @@
     },
     {
      "id": "U-56",
-     "name": "`Open File Dialog`",
+     "name": "`Open As Dialog`",
      "japanese": {
       "ja": "読んだ内容の扱い方を選ぶ面。<br>選ばせる規則は 表 T-024a の `OP-3`、3 つの入口は表 T-109 の `IC-71` 〜 `IC-73` が持つ。<br>面の中身と並びは 表 T-024a の `OP-16` が持つ。<br>⚠️ **`Confirmation` ではない** —— あちらは 2 択であり、表 T-037 の `NT-7` がそう定めている。<br>⭐ **`Save As Dialog`（`U-54`）の対である**"
      }

@@ -126,7 +126,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   fitSpanField: 'part',
   // Why: this keys the Save As Dialog's span line by the part it fills; FR-096 holds no table row for it.
   exportChooser: 'part',
-  // Why: this keys the Open File Dialog's words by the part they fill.
+  // Why: this keys the Open As Dialog's words by the part they fill.
   openChooser: 'part',
   // Why: this keys the Drop Cue's line (OP-17, U-68) by the part it fills.
   dropCue: 'part',
@@ -1721,7 +1721,7 @@ for (const entry of GENERATED['helpLegal'] ?? []) {
 // Why: the chooser stands while the file flow waits for the OP-3 answer, which is what carries the file read.
 const OPEN_CHOOSER_SHOWN = frameWith({
   root: {
-    ...rootWithSurface('Open File Dialog'),
+    ...rootWithSurface('Open As Dialog'),
     fileFlow: {
       ...SCREEN_ROOT.fileFlow,
       fileOperationState: {
@@ -1748,7 +1748,7 @@ for (const entry of GENERATED['openChooser'] ?? []) {
   const part = keyOf('openChooser', entry)
   const member = OPEN_CHOOSER_WORD[part]
   if (member === undefined) {
-    drop('openChooser', part, 'OP-16 names no row of the Open File Dialog for this part')
+    drop('openChooser', part, 'OP-16 names no row of the Open As Dialog for this part')
     continue
   }
   place({
@@ -1756,7 +1756,7 @@ for (const entry of GENERATED['openChooser'] ?? []) {
     key: part,
     field: 'text',
     unit: 'UF-66',
-    what: `the Open File Dialog's ${part} word`,
+    what: `the Open As Dialog's ${part} word`,
     frame: OPEN_CHOOSER_SHOWN,
     read: (view) => {
       const chooser = view.openModal

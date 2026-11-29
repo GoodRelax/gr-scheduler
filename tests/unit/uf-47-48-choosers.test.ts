@@ -1,4 +1,4 @@
-// Unit tests: the Open File Dialog, the Confirmation and the Save As Dialog the frame loop puts up.
+// Unit tests: the Open As Dialog, the Confirmation and the Save As Dialog the frame loop puts up.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -593,7 +593,7 @@ describe('the documents these cases drive', () => {
 
 // Spec: OP-3, U-56, IC-71, IC-72, IC-73, FR-029
 describe('OP-3 -- reading a file puts the three-way question up', () => {
-  it('U-56: taking SK-10 and handing over a file leaves the Open File Dialog standing', async () => {
+  it('U-56: taking SK-10 and handing over a file leaves the Open As Dialog standing', async () => {
     const pane = host()
     const screen = screenPane()
     const files = fileStore()
@@ -1825,7 +1825,7 @@ describe('the tables are read by position, so the positions are pinned', () => {
 
   it('table T-103 prints the settled English name first', () => {
     expect(T_103.headings.length).toBe(3)
-    expect(OPEN_CHOOSER).toBe('Open File Dialog')
+    expect(OPEN_CHOOSER).toBe('Open As Dialog')
     expect(EXPORT_CHOOSER).toBe('Save As Dialog')
   })
 

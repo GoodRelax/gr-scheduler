@@ -686,11 +686,11 @@
   {
    "specTableRowId": "IC-101",
    "label": {
-    "ja": "日程が重複するタスクを積む向き",
-    "en": "Stack Direction"
+    "ja": "タスク配置方向",
+    "en": "Task Placement Direction"
    },
    "hint": {
-    "ja": "バーを積む向きを、上向きと下向きで入れ替える",
+    "ja": "タスク配置方向を、上向きと下向きで入れ替える",
     "en": "Swap the direction the bars are stacked in, up or down"
    }
   },
@@ -731,7 +731,7 @@
    "specTableRowId": "IC-48",
    "label": {
     "ja": "縦 1 本",
-    "en": "Single Vertical"
+    "en": "Single Vertical Line"
    },
    "hint": {
     "ja": "ガイドカーソルを縦 1 本にする。もう一度押すと消す",
@@ -1148,8 +1148,8 @@
   {
    "specTableRowId": "IC-166",
    "label": {
-    "ja": "推奨案をすべて採用する",
-    "en": "Adopt All Recommended"
+    "ja": "推奨案をすべてチェック",
+    "en": "Check All Recommended"
    },
    "hint": {
     "ja": "修正方法が機械の行と、択が 1 つの選ぶの行に、まとめてチェックを入れる",
@@ -1633,7 +1633,7 @@
   {
    "specTableRowId": "PR-14",
    "label": {
-    "ja": "開始/終了の傾き（日）",
+    "ja": "開始/終了のスロープ（日）",
     "en": "Start/Finish Slope (Days)"
    }
   },
@@ -2688,8 +2688,8 @@
     "stackDirection"
    ],
    "label": {
-    "ja": "積む向き",
-    "en": "Stack Direction"
+    "ja": "タスク配置方向",
+    "en": "Task Placement Direction"
    }
   },
   {
@@ -3343,10 +3343,10 @@
    }
   },
   {
-   "name": "Open File Dialog",
+   "name": "Open As Dialog",
    "heading": {
-    "ja": "ファイルを開く",
-    "en": "Open File"
+    "ja": "開き方を選ぶ",
+    "en": "Open As"
    }
   },
   {
@@ -5070,7 +5070,7 @@
     "en": "Act on that item; whatever is in the selection moves with it"
    },
    "press": {
-    "ja": "アイテムの上で左ドラッグ",
+    "ja": "選択対象の上で左ドラッグ",
     "en": "Left drag on an item"
    }
   },
@@ -6157,8 +6157,8 @@
   {
    "part": "groupRulerAndStack",
    "text": {
-    "ja": "積む向き",
-    "en": "Stack Direction"
+    "ja": "タスク配置方向",
+    "en": "Task Placement Direction"
    }
   },
   {
@@ -7003,7 +7003,7 @@
    "specTableRowId": "DG-4",
    "text": {
     "ja": "遅れ",
-    "en": "Late"
+    "en": "Delayed"
    }
   },
   {

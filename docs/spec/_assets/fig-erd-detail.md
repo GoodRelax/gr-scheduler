@@ -416,7 +416,7 @@ erDiagram
 | AT-195 | `ScheduleData` | `passthroughAssignments.precedingAssignmentUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近い割当の uid（先頭では書かない）。MSPDI でこの要素より前にある、assignments[] の中のいちばん近い割当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-196 | `ScheduleData` | `passthroughAssignments.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
 | AT-197 | `ScheduleData` | `taskGroups` | `TaskGroup[]` | 可 | — | GRS | — | タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる |
-| AT-198 | `ScheduleData` | `baselineTasks` | `BaselineTask[]` | 可 | — | GRS | — | 前回予定。前回予定は、前のタスクの日付を保存した写しである。前回予定のタスクは形を持たない。各前回予定輪郭は、同じ uid を持つ今のタスクの形を使う |
+| AT-198 | `ScheduleData` | `baselineTasks` | `BaselineTask[]` | 可 | — | GRS | — | 前回予定。前回予定は、前のタスクの日付を保存したコピーである。前回予定のタスクは形を持たない。各前回予定輪郭は、同じ uid を持つ今のタスクの形を使う |
 | AT-199 | `ScheduleData` | `highlightBoxes` | `HighlightBox[]` | 可 | — | GRS | — | ハイライトボックス。ハイライトボックスは、タスクグループレーンズの中で、タスクグループの範囲にわたって日の範囲を示す矩形である |
 | AT-200 | `ScheduleData` | `commentBoxes` | `CommentBox[]` | 可 | — | GRS | — | コメントボックス。タスクグループレーンズの中のコメントボックス。各コメントボックスの引出し線は、タスク、ハイライトボックス、または何にも付かない点を指す |
 | AT-1 | `Project` | `uid` | 文字列（16 字以下） | 可 | — | Own | `Project/UID` | 一意な識別子（文字列）。プロジェクトの識別子。MSPDI の Project の UID と同じで、文字列で書く。MSPDI にもある物（タスク・担当・割当・暦）は整数の uid を持ち、GRS だけが定める物（タスクグループ・ハイライトボックス・コメントボックス）は UUID の id を持つ |
@@ -483,8 +483,8 @@ erDiagram
 | AT-25 | `Task` | `parentTaskUid` | 整数（`Uid`） | 可 | FK | Consume | — | 親タスク。交換相手には対応要素が無く、深さと出現順から起こす |
 | AT-26 | `Task` | `siblingIndex` | 整数（0 以上） | 可 | — | Consume | — | 兄弟の中で何番目か（0 から）。GRS は 0, 1, 2 と隙間なく書き、小さい値から先に読み、同じ値なら配列の順を保つ。siblingIndex の無い兄弟は、その後ろに配列の順で並ぶ |
 | AT-208 | `Task` | `grs` | オブジェクト | 否 | — | GRS | — | タスクに付く GRS の値 |
-| AT-40 | `Task` | `grs.startSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 開始の傾き（開始の端を斜めに落とす暦日。確定していない日付）。開始の傾き（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない |
-| AT-41 | `Task` | `grs.finishSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 終了の傾き（終了の端を斜めに落とす暦日。確定していない日付）。終了の傾き（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない |
+| AT-40 | `Task` | `grs.startSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 開始のスロープ（開始の端を斜めに落とす暦日。確定していない日付）。開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない |
+| AT-41 | `Task` | `grs.finishSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 終了のスロープ（終了の端を斜めに落とす暦日。確定していない日付）。終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない |
 | AT-209 | `Task` | `grs.style` | `TaskStyle` | 否 | — | GRS | — | 見た目（型 TaskStyle） |
 | AT-61 | `Task` | `grs.taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 載せるタスクグループ |
 | AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | 取り込み元の控え（型 ImportOrigin。取り込んだタスクだけ）。GRS で作ったタスクは importOrigin を持たない |
@@ -499,7 +499,7 @@ erDiagram
 | AT-106 | `ImportOrigin` | `sourceProjectUid` | 文字列（16 字以下） | 可 | — | GRS | — | 元のファイルの Project の UID |
 | AT-107 | `ImportOrigin` | `sourceTaskUid` | 整数（0〜2147483647） | 否 | — | GRS | — | 元のファイルでの、このタスクの UID。GRS が取り込んだタスクに新しい uid を付けることがあるので、この値は uid と違うことがある |
 | AT-109 | `ImportOrigin` | `importSessionId` | 文字列（UUID） | 否 | — | GRS | — | 取り込みの id（取り込みのたびに GRS が作る）。MSPDI ファイルに Project UID が無かったとき、この id が sourceProjectUid の代わりをする |
-| AT-108 | `ImportOrigin` | `mspdiImportCountWhenLastIncluded` | 整数（1 以上） | 否 | — | GRS | — | このタスクを最後に含んでいた取り込みが何回目か。このタスクを含むファイルを取り込んだ最後の時の scheduleData.mspdiImportCount の写し。値が今の回数より小さいとき、最新の取り込みはこのタスクを含まなかった |
+| AT-108 | `ImportOrigin` | `mspdiImportCountWhenLastIncluded` | 整数（1 以上） | 否 | — | GRS | — | このタスクを最後に含んでいた取り込みが何回目か。このタスクを含むファイルを取り込んだ最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新の取り込みはこのタスクを含まなかった |
 | AT-85 | `Resource` | `uid` | 整数（`Uid`） | 否 | PK | Own | `Resource/UID` | 担当の識別子 |
 | AT-86 | `Resource` | `name` | 文字列（512 字以下） | 可 | — | Own | `Resource/Name` | 担当名 |
 | AT-87 | `Resource` | `type` | 整数（列挙 2 値） | 可 | — | Own | `Resource/Type` | 資材か作業か（判別子ではない）。番号に関わらず、どの担当も同じキーを持つ |

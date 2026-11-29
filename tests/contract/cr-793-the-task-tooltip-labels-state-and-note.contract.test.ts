@@ -332,10 +332,10 @@ describe('CR-793 TL-12 -- the late line is the DG-4 word, the days and the worki
     })
   }
 
-  it('TL-12 e.g. 遅れ: N 稼働日 / Late: N working days', () => {
+  it('TL-12 e.g. 遅れ: N 稼働日 / Delayed: N working days', () => {
     const days = lateDaysOf(LATE) ?? 0
     expect(linesOf(LATE, 'ja').at(-1)).toBe(`遅れ: ${days} 稼働日`)
-    expect(linesOf(LATE, 'en').at(-1)).toBe(`Late: ${days} working days`)
+    expect(linesOf(LATE, 'en').at(-1)).toBe(`Delayed: ${days} working days`)
   })
 })
 
@@ -444,7 +444,7 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
       '% Complete:',
       'note',
       'Deadline:',
-      'Late:',
+      'Delayed:',
     ])
   })
 })

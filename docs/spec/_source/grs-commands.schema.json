@@ -204,7 +204,7 @@
       "statusDate": {
        "type": "string",
        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
-       "description": "GRS draws the Status Line at this date-time and runs Delay Diagnostics for this date. Without statusDate, GRS draws no Status Line and Delay Diagnostics does not run."
+       "description": "GRS draws the Status Line at this date-time and runs Delay Diagnosis for this date. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run."
       }
      },
      "additionalProperties": false
@@ -568,7 +568,7 @@
   },
   "setTaskProgressStatus": {
    "type": "object",
-   "description": "Puts the task `taskUid` into one progress status and writes the actual dates that status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.",
+   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.",
    "properties": {
     "type": {
      "const": "setTaskProgressStatus"
@@ -2565,7 +2565,7 @@
         "dy"
        ],
        "additionalProperties": false,
-       "description": "The offset from the Leader Anchor to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged."
+       "description": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged."
       },
       "style": {
        "type": "object",
@@ -3976,7 +3976,7 @@
         "parentTaskProgressToleranceWorkingDays": {
          "type": "integer",
          "minimum": 0,
-         "description": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnostics marks the parent doubtful."
+         "description": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful."
         }
        },
        "additionalProperties": false

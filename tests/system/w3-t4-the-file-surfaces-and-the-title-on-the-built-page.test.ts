@@ -218,7 +218,7 @@ test.describe(`T-335 WB-10 -- ${WB_10_NO_RESIZE}`, () => {
   for (const [name, open] of [
     ['Save As Dialog', async (page: Page) => openExportChooser(page)],
     [
-      'Open File Dialog',
+      'Open As Dialog',
       async (page: Page) => {
         await page.evaluate((given: string) => {
           ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'same.json', text: given }

@@ -510,7 +510,7 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
     }, written.value as string)
     await press(page, 'IC-1')
     for (let i = 0; i < 3; i += 1) {
-      if ((await page.locator('[data-role="Open File Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open File Dialog"]')
+      if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')
       if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')
     }
     await expect(page.locator('[data-role="Opened File Name"]'), 'premise: the written file is open').toHaveText('roundtrip.xml')

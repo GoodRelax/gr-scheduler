@@ -329,7 +329,7 @@ const chooserCases: readonly { readonly name: string; readonly role: string; rea
   { name: 'the save face (U-54)', role: 'Save As Dialog', open: (page) => press(page, 'IC-2') },
   {
     name: 'the open face (U-56)',
-    role: 'Open File Dialog',
+    role: 'Open As Dialog',
     // Why: a dropped file skips U-56 (OP-19); the file dialog raises it.
     open: (page) => openThroughIc1(page, ERP, readSample(ERP), null),
   },

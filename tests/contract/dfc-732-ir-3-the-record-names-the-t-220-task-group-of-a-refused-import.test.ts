@@ -261,7 +261,7 @@ describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
     one.handOver(JSON.stringify(fileRefusedByIv24()))
     await settle()
     one.frames()
-    expect(JSON.stringify(one.views[one.views.length - 1]?.openModal ?? null), 'OP-5: FR-023 runs before OP-3').not.toContain('Open File Dialog')
+    expect(JSON.stringify(one.views[one.views.length - 1]?.openModal ?? null), 'OP-5: FR-023 runs before OP-3').not.toContain('Open As Dialog')
     expect(one.loop.document()).toBe(before)
   })
 

@@ -38,7 +38,7 @@ const cellOf = (table: string, id: string, heading: string): string => unbroken(
 
 const AM_25_RETURNS = '語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。'
 // Why: the old no-filter clause is replaced by the asShown line and the panel input line (see AM-25)
-const AM_25_AS_SHOWN = '`followScreenFiltersAndSort` が真なら、人が検索ウィンドウのタスクの表に掛けている列のフィルタと並べ替え'
+const AM_25_AS_SHOWN = '`followScreenFiltersAndSort` が真なら、人が検索ウィンドウのタスクの表に掛けている列のフィルターと並べ替え'
 const AM_25_NO_PANEL = 'パネルの入力欄は読みも変えもしない'
 const AM_16_DOES = '指定したタスクが載るタスクグループと祖先を展開し、見える位置へ表示を寄せる'
 const SJ_9_WHICH_STEPS = '`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-16` で、`SJ-0`・`SJ-2`・`SJ-5` 〜 `SJ-8`・`SJ-10` を行うこと。'

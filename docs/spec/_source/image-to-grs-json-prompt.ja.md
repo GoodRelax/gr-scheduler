@@ -1,5 +1,5 @@
 <!-- SINGLE SOURCE OF TRUTH -- EDIT THIS FILE. The Japanese prompt of FR-068 (turn a schedule image into GRS JSON); this first line is not part of the prompt. Generated from it: src/adapter/screen-renderer/image-to-grs-json-prompt.json. Copied BY HAND, not generated (DFC-1796): the prompt block of docs/guides/schedule-to-grs-json/prompt-ja.md, which names the attached files grs-skeleton.json and grs-document.schema.json where this text names the downloaded schema file grs-document.schema.json and the appended json block -- carry every other change there too. Rebuild: npm run gen -->
-あなたは日程の読み取りと変換の専門家です。添付した日程（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端の傾き・横並びも、できるだけ元の日程に合わせてください。
+あなたは日程の読み取りと変換の専門家です。添付した日程（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端のスロープ・横並びも、できるだけ元の日程に合わせてください。
 
 # 添付
 - 日程の原本: ［ファイル名。複数なら全部］
@@ -56,13 +56,13 @@
      - 実績の最後の日を actualStart より前にしない。
    - resume・resumeValid・deadline・notes・calendarUid は書かない。
    - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {"predecessorUid": 前のタスクの uid, "type": 1, "linkLag": 0, "lagFormat": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ {{S-128}} 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × {{S-128}} × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。
-   - どのタスクも grs を持つ。grs はタスクのタスクグループ（7.）、見た目（8.）、端の傾き（6.）を持つ。
-6. 端の傾きと、薄れていくグラデーション（grs.startSlopeCalendarDays / grs.finishSlopeCalendarDays）
-   - GRS の傾きは、予定のバーの端を斜めにする印である（日付がまだ確かでないことを表す）。開始側だけなら左の辺が斜めの台形、終了側だけなら右の辺が斜めの台形、両方なら平行四辺形になる。
+   - どのタスクも grs を持つ。grs はタスクのタスクグループ（7.）、見た目（8.）、端のスロープ（6.）を持つ。
+6. 端のスロープと、薄れていくグラデーション（grs.startSlopeCalendarDays / grs.finishSlopeCalendarDays）
+   - GRS のスロープは、予定のバーの端を斜めにする印である（日付がまだ確かでないことを表す）。開始側だけなら左の辺が斜めの台形、終了側だけなら右の辺が斜めの台形、両方なら平行四辺形になる。
    - 原本のバーの端が斜め、先細り、または色のグラデーションで背景の色や透明へ薄れていくときは、開始側の斜め（薄れ）の横の長さを暦日で grs.startSlopeCalendarDays に、終了側を grs.finishSlopeCalendarDays に入れる。無い側の鍵は書かない。
-   - 傾きを付けてよいのは、grs.style.taskShape が四角いバー（"rectangle"）か矢羽根（"chevron"）のタスクだけ。矢印・ダンベル・マイルストーンには付けない。
-   - 2 つの傾きは 0 以上、足して finish − start の暦日の日数を超えない。傾きを付けるタスクは finish を持つ。GRS はこれに反する文書を開かない。
-   - 実績のバーには傾きが無い。実績の斜めや薄れは読み取らない。
+   - スロープを付けてよいのは、grs.style.taskShape が四角いバー（"rectangle"）か矢羽根（"chevron"）のタスクだけ。矢印・ダンベル・マイルストーンには付けない。
+   - 2 つのスロープは 0 以上、足して finish − start の暦日の日数を超えない。スロープを付けるタスクは finish を持つ。GRS はこれに反する文書を開かない。
+   - 実績のバーにはスロープが無い。実績の斜めや薄れは読み取らない。
 7. どのタスクグループに載せるか（grs.taskGroupId）
    - どのタスクも、grs.taskGroupId にちょうど 1 つのタスクグループの id を持つ。タスクグループの中で積む段は書かない（GRS が自動で積む）。原本でそのバーが描かれているタスクグループ（4. で作った子のタスクグループを含む）を選ぶ。
 8. 形状と色（grs.style）
@@ -75,7 +75,7 @@
    - マイルストーンは taskShape を持たない。milestoneShape を "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug" から最も近いものにする。どれにも当たらない記号では milestoneShape を書かない。
    - fill は {"color": 塗りの色}、stroke は {"color": 輪郭の線の色, "widthPx": 輪郭の太さ}。どちらも原本の色から「色の合わせ方」に従って選ぶ。塗りが無い（輪郭だけの）バーは fill を、輪郭が無いバーは stroke を書かない。fill と stroke を両方とも書かないことはしない。
    - 色のグラデーションは元の日程に合わせる:
-     - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. の傾きで表す。
+     - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. のスロープで表す。
      - 2 つの色のあいだのグラデーションは、バーの面積の広いほうの色（半々なら中央の色）を塗りにし、「合わせきれなかったこと」に書く。
    - 原本で最も多く使われているバーの色は、パレットの色の代わりに {"type": "theme"} にし、documentSettings.themeHue をその色に最も近い色相の名にする。名は "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo" の 10 語。テーマの色はテーマの色相で描かれ、実績のバーや印の色もそれに揃う。原本がほぼ無彩色なら themeHue は "blue" のままにする。
    - widthPx は輪郭の太さを、原本の中で比べて 1 〜 10 の整数（px）で選ぶ。細い・中くらい・太いの 3 つに見えるなら 1 ・ 2 ・ 3。違いが見えなければ 1。
@@ -103,7 +103,7 @@
    - predecessorUid、grs.taskGroupId、parentTaskUid、parentTaskGroupId、assignments の taskUid / resourceUid がすべて実在する
    - どのタスクグループも name を持つ
    - finish が start より前のタスクが無い。マイルストーンは start と finish が同じで、taskShape を持たない
-   - 傾きを持つタスクは rectangle か chevron で、finish を持ち、2 つの傾きの和が期間の暦日を超えない
+   - スロープを持つタスクは rectangle か chevron で、finish を持ち、2 つのスロープの和が期間の暦日を超えない
    - 原本で同じ高さに横一列に並んでいた物（形状が違っても）は、その物だけが載る 1 つのタスクグループに入っている（その並びしか無い見出しのタスクグループを除く）。子のタスクグループの name は日本語 2 語まで・英語 3 語まで。タスクグループの深さは 3 まで
    - 色は「色の合わせ方」で許した形だけで、fill と stroke を両方とも書いていないものが無い
    - スキーマに無い鍵を足していない。null と [] を書いていない

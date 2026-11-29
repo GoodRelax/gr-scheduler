@@ -40,7 +40,7 @@ const NT_7_DROPPED_AS_RS_27 =
 const NOTIFICATION_AREA = '[data-role="Notification Area"]'
 const IMPORT_REPORT = '[data-role="Import Report"]'
 const DIFFERENCE_REVIEW = '[data-role="Difference Review"]'
-const OPEN_CHOOSER = '[data-role="Open File Dialog"]'
+const OPEN_CHOOSER = '[data-role="Open As Dialog"]'
 const CONFIRMATION = '[data-role="Confirmation"]'
 const EMBEDDED = /(<script[^>]*id="embedded-document"[^>]*>)([\s\S]*?)(<\/script>)/
 

@@ -1,7 +1,7 @@
 // CR-759 spec-only clauses: the sentences of T-346, T-373 and T-374 these cases are driven by, copied byte for byte from docs/spec
 
 export const RW_12_LEFT_PACKED_ORDER =
-  '`GRS` は、修正案の下の段に、左詰めで、左から「修正件数 : n 件」（チェックの入った行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）・`IC-166`（推奨案をすべて採用する —— `RW-18`）・`IC-157`（上書きして修正）・`IC-158`（スケジュールを別名でバックアップして修正）を並べること（利用者が定めた）。'
+  '`GRS` は、修正案の下の段に、左詰めで、左から「修正件数 : n 件」（チェックの入った行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）・`IC-166`（推奨案をすべてチェック —— `RW-18`）・`IC-157`（上書きして修正）・`IC-158`（スケジュールを別名でバックアップして修正）を並べること（利用者が定めた）。'
 
 export const RW_12_NOTICE_LINE =
   '`GRS` は、結果の知らせ（`RW-17`）を、修正案の下の段の並びの下に 1 行を足して出すこと。'
