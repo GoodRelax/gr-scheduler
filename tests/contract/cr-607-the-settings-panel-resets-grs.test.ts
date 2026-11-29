@@ -572,12 +572,12 @@ describe('CR-607 -- the manuscript still says what these cases read', () => {
 })
 
 describe(`FR-153 "${FR_153_PLACE}" -- the entry row heads the settings face`, () => {
-  it.each(LANGUAGES)(`"${FR_153_NOT_A_FIELD}" -- IC-139 is no field of the face, and K-60 is still its first field (%s)`, async (language) => {
+  it.each(LANGUAGES)(`"${FR_153_NOT_A_FIELD}" -- IC-139 is no field of the face, and K-60 is still its first field after the document information group (CR-856 FO-18) (%s)`, async (language) => {
     const built = await bench(language)
     await openSettings(built)
     const panel = built.last().propertiesPanel
     expect(panel?.fields.some((one) => one.row === IC_139), 'IC-139 holds no value, so it is not a field').toBe(false)
-    expect(panel?.fields[0]?.row).toBe(K_60)
+    expect(panel?.fields.find((one) => !one.row.startsWith('PF-'))?.row).toBe(K_60)
   })
 
   it.each(LANGUAGES)('the IC-139 entry is drawn once, above the theme color field K-60 (%s)', async (language) => {
@@ -588,8 +588,10 @@ describe(`FR-153 "${FR_153_PLACE}" -- the entry row heads the settings face`, ()
     const order = descendants(panel)
     const entries = order.filter((one) => one.getAttribute('data-icon') === IC_139)
     expect(entries, `no ${IC_139} entry on the settings face: ${whatWasDrawn(panel)}`).toHaveLength(1)
+    // Why: CR-856 puts the document information group (FO-18) between IC-139 and K-60; IC-139 still heads every field.
     const fields = order.filter((one) => one.getAttribute('data-field-row') !== null)
-    expect(fields[0]?.getAttribute('data-field-row'), 'the first field drawn is the theme color field').toBe(K_60)
+    const settingsFields = fields.filter((one) => !(one.getAttribute('data-field-row') ?? '').startsWith('PF-'))
+    expect(settingsFields[0]?.getAttribute('data-field-row'), 'the first settings field drawn is the theme color field').toBe(K_60)
     const entry = entries[0] as FakeElement
     const firstField = fields[0] as FakeElement
     expect(order.indexOf(entry), `${IC_139} must be drawn before (above) the ${K_60} field`).toBeLessThan(

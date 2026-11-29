@@ -278,7 +278,7 @@ export interface PropertiesPanel {
   readonly commands: readonly CommandItem[]
   readonly headEntry?: CommandItem
   // Spec: IMPS-2009, FO-18
-  // Why: the first fieldCount fields form the document information group under its heading; headEntry follows them.
+  // Why: the first fieldCount fields form the document information group, drawn under its heading below headEntry.
   readonly documentInfoGroup?: { readonly heading: string; readonly fieldCount: number }
   readonly readOnlyHeading?: string
 }

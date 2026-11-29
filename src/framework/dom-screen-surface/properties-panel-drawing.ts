@@ -1451,9 +1451,9 @@ export function fillPropertiesPanel(
   const laid = withReadOnlyGroups(host, description, drawn, folded)
   const group = description.documentInfoGroup
   if (group === undefined) return panel.replaceChildren(wayOut, ...head, ...laid)
-  // Spec: IMPS-2009, FO-18, FO-1
+  // Spec: IMPS-2009, FO-1, FO-18, FR-153
   const heading = readOnlyLine(host, DOCUMENT_INFO_HEADING_ATTRIBUTE, group.heading, `color:${PAINT.quiet};margin:${fieldSizes().taskGroupGap}px 0;`)
-  panel.replaceChildren(wayOut, heading, ...laid.slice(0, group.fieldCount), ...head, ...laid.slice(group.fieldCount))
+  panel.replaceChildren(wayOut, ...head, heading, ...laid)
 }
 
 const DOCUMENT_INFO_HEADING_ATTRIBUTE = 'data-document-info-heading'

@@ -33,6 +33,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
   readonly taskGroupPanelWidthField: Words
   readonly fitSpanField: Words
   readonly wholeScheduleShiftField: Words
+  readonly documentInfoItems: readonly { readonly specTableRowId: string; readonly text: Record<DisplayLanguage, string> }[]
 }
 
 const WF_1 =
@@ -314,11 +315,17 @@ const numberedOf = (row: string, name: string): readonly { readonly row: string;
   return Array.from({ length: count }, (_, at) => ({ row: `${row}:${at + 1}`, name: `${name} ${at + 1}` }))
 }
 
+// Spec: FO-18, IMPS-2009, T-224
+// Why: CR-856 -- FO-18 is one group of the T-224 items, each keyed by its PF row and named by documentInfoItems.
+const DOCUMENT_INFO_ROW = 'FO-18'
+const documentInfoRowsOf = (language: DisplayLanguage): readonly { readonly row: string; readonly name: string }[] =>
+  WORDS.documentInfoItems.map((one) => ({ row: one.specTableRowId, name: one.text[language] }))
+
 describe('FR-072 T-369 -- the order and the names of the settings face', () => {
   // Spec: IMPS-101, IMPS-104
   it.each(['ja', 'en'] as const)(`${FR_072_ORDER} -- %s`, async (language) => {
     const fields = (await settingsStage(DOCUMENT, language)).lastView().propertiesPanel?.fields ?? []
-    const rows = FACE_ROWS.flatMap((row) => numberedOf(faceRowOf(row), faceNameOf(row, language)))
+    const rows = FACE_ROWS.flatMap((row) => (row.id === DOCUMENT_INFO_ROW ? documentInfoRowsOf(language) : numberedOf(faceRowOf(row), faceNameOf(row, language))))
     const placed = fields.slice(0, rows.length)
     expect(placed.map((one) => one.row)).toEqual(rows.map((one) => one.row))
     expect(placed.map((one) => one.name)).toEqual(rows.map((one) => one.name))

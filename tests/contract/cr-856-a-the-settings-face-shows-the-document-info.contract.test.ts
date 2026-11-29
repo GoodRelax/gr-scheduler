@@ -32,7 +32,7 @@ const FO_8_NAME = iconWordOf('IC-44')
 
 // Why: the rows quoted byte for byte from docs/spec/spec-ch4-15.md and spec-ch4-03.md (CR-856 section 4).
 const IMPS_2009_ROW =
-  '| IMPS-2009 | 面と入口 | `GRS` は、基本情報の面を、プロパティパネルの文書設定の面（入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-18` の組とすること。<br>`GRS` は、組の頭に、`FR-038` の辞書の `documentInfo` の `heading` の語の 1 行を置くこと。<br>`GRS` は、見出しの下に、表 T-224 の項目を 表 T-224 の行の順に並べ、項目の名を辞書の `documentInfoItems` が行 ID ごとに持つ語とすること。 | FR-074 |'
+  '| IMPS-2009 | 面と入口 | `GRS` は、基本情報の面を、プロパティパネルの文書設定の面（入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の 1 つの組とし、`FR-072` の 表 T-369 の `FO-18` の場所に置くこと。<br>`GRS` は、組の頭に、`FR-038` の辞書の `documentInfo` の `heading` の語の 1 行を置くこと。<br>`GRS` は、見出しの下に、表 T-224 の項目を 表 T-224 の行の順に並べ、項目の名を辞書の `documentInfoItems` が行 ID ごとに持つ語とすること。 | FR-074 |'
 const IMPS_2010_ROW =
   '| IMPS-2010 | 欄と確定 | `GRS` は、`PF-1` 〜 `PF-7` を文字の欄とし、`PF-8` を基準日（表 T-369 の `FO-8`）と同じ日付の欄とすること。<br>`GRS` は、`PF-9` を読むだけの行とし、編集できると示さないこと。<br>作成者が欄を確定したとき、`GRS` は、表 T-108 の `CM-104` を 1 回発行すること。<br>作成者が文字の欄を空にして確定したとき、`GRS` は、その列を消す `CM-104` を発行すること。<br>作成者が `PF-8` の欄を空にして確定したとき、`GRS` は、欄を元の値に戻すこと。<br>`GRS` は、欄の確定を取り消しの対象とすること（表 T-027 の `UN-13`）。 | FR-074 |'
 const FO_18_ROW =
@@ -61,8 +61,8 @@ describe('CR-856 A -- the manuscript these cases read', () => {
     for (const quoted of [IMPS_2009_ROW, IMPS_2010_ROW, FO_18_ROW, DI_1_NAME_AT_WRITE]) expect(REQUIREMENTS).toContain(quoted)
   })
 
-  it('FO-18 is the first row of table T-369, above FO-1; FO-8 is named by IC-44', () => {
-    expect(specTable('T-369').rows.map((one) => one.id).slice(0, 2)).toEqual(['FO-18', 'FO-1'])
+  it('FO-18 stands right under FO-1 in table T-369, above FO-2 (FR-153 keeps the reset entrance at the head); FO-8 is named by IC-44', () => {
+    expect(specTable('T-369').rows.map((one) => one.id).slice(0, 3)).toEqual(['FO-1', 'FO-18', 'FO-2'])
     expect(specTable('T-369').rows.find((one) => one.id === 'FO-8')?.by['名の語']).toContain('`IC-44`')
   })
 
@@ -135,12 +135,12 @@ describe('IMPS-2009 -- IC-17 shows the document information at the head of the s
     for (const one of others) expect(fields.indexOf(one), one.row).toBeGreaterThan(lastItem)
   })
 
-  it('the drawn face reads the heading line, the nine names in order, then the GRS reset entrance (FO-1) and the theme field (FO-2)', async () => {
+  it('the drawn face reads the GRS reset entrance (FO-1), the heading line, the nine names in order, then the theme field (FO-2)', async () => {
     const stage = await windowStage(templateDocument())
     await stage.press('IC-17')
     const text = stage.built.root().textContent
     const theme = WORDS.settings.find((one) => one.specTableRowId === 'K-60')?.label.ja ?? '(no K-60 word)'
-    const sequence = [headingOf('ja'), ...ITEM_IDS.map((row) => itemWordOf(row, 'ja')), iconWordOf('IC-139'), theme]
+    const sequence = [iconWordOf('IC-139'), headingOf('ja'), ...ITEM_IDS.map((row) => itemWordOf(row, 'ja')), theme]
     let from = 0
     for (const word of sequence) {
       const at = text.indexOf(word, from)

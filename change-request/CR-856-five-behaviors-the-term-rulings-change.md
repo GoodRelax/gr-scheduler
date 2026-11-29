@@ -202,11 +202,14 @@ Scenario: 修正の記録は「だれが」を持つ
 
 | 数 | 予測 | 実測（check.sh の頭の行、当てる前 → 当てた後） |
 | --- | --- | --- |
-| tables | 変わらない | 398 → |
-| rows | ＋6（`DT-10`・`FM-10`・`FO-18`・`WC-11`・表 T-661 の 2 行） | 3511 → |
-| uids | 変わらない | 229 → |
-| figures | 変わらない | 30 → |
-| 状態機械の図（`tbl-state-machines.md`） | ＋1（`holidaySettingsWindowDisplayStateMachine`） | 31 → |
+| tables | 変わらない | 400 → 400 |
+| rows | ＋6（`DT-10`・`FM-10`・`FO-18`・`WC-11`・表 T-661 の 2 行） | 3525 → 3530（＋5） |
+| uids | 変わらない | 231 → 231 |
+| figures | 変わらない | 30 → 30 |
+| 状態機械の図（`tbl-state-machines.md`） | ＋1（`holidaySettingsWindowDisplayStateMachine`） | 31 → 31（作らなかった —— 11 節の X-13） |
+
+⚠️ 実測の「当てる前」は、起草の木 `83ba86a61` ではなく、当てた木の基 develop `8d5e73883`（spec-a・spec-b の合流の後）で `md-checks.py` を回して測った（2026-11-29）。
+⚠️ rows の予測は 1 つ外れた —— 2 つの数え落としが打ち消し合わずに残った: ① 数える器（`md-checks.py` の `ROW_ID`）は 4 文字の接頭辞の `IMPS` の行を数えない（表 T-661 の 2 行は数に入らない）、② `S-639`（設定値の表の行、当ての段で足した）を予測に入れていなかった。実測の ＋5 は `DT-10`・`FM-10`・`FO-18`・`WC-11`・`S-639` である。
 
 ## 9. 起草の席が先に直したこと
 
@@ -224,12 +227,12 @@ grep -c '"enum"' docs/spec/_source/grs-document.schema.json
 
 ## 11. 反映記録
 
-2026-11-29、develop `1d495885b` を取り込んだ木の上で当てた。持ち主は GQA（`temp/gqa/cr856-gqa-2026-11-29.md`）で 12 節の問 1・問 3 に答えた（`JDG-4240`〜`JDG-4242`）。問 2（`FixLogRow` の `fixedBy`）は BOSS の知らせで持ち主の答え待ちとなり、当てていない。
+2026-11-29、develop `1d495885b` を取り込んだ木の上で当てた。持ち主は GQA（`temp/gqa/cr856-gqa-2026-11-29.md`）で 12 節の問 1・問 3 に答えた（`JDG-4213`〜`JDG-4215`）。問 2（`FixLogRow` の `fixedBy`）は BOSS の知らせで持ち主の答え待ちとなり、当てていない。
 
 | # | 置き場 | 当てたこと |
 | --- | --- | --- |
 | X-1・X-2 | `docs/spec/spec-ch1-3.md` の `SO-10`・`XO-5` | 4 節のとおり |
-| X-3 | `docs/spec/spec-ch4-03.md` の 表 T-369 | `FO-18` を `FO-1` の上に足した（見出しの語は `JDG-4242` の「文書情報」） |
+| X-3 | `docs/spec/spec-ch4-03.md` の 表 T-369 | `FO-18` を足した（見出しの語は `JDG-4215` の「文書情報」）。⚠️ 起草と違う: `FO-1` の上ではなく `FO-1` の下・`FO-2` の上に置いた —— `FR-153` が GRS リセットの入口を面の頭に置くと定めており（全数の試験 `cr-607` が見つけた）、決定 1 の「先頭」は欄の先頭と読み直した |
 | X-4・X-5 | `docs/spec/spec-ch4-15.md` の 表 T-661 | `IMPS-2009`・`IMPS-2010` を足し、RATIONALE に 3 行。語の区は `documentInfo`（見出し）と `documentInfoItems`（行 ID ごと）の 2 つにした —— 辞書の生成器は 1 つの区に 1 つの鍵の形しか持たない |
 | X-6 | 同 表 T-227 の `DI-1` | 1 文を足した |
 | X-7〜X-9 | `docs/spec/spec-ch4-11.md` | `IMPS-726`・`IMPS-727`・`WC-1`・`WC-11`（新）・`RR-6`、RATIONALE に 3 行 |
@@ -237,14 +240,14 @@ grep -c '"enum"' docs/spec/_source/grs-document.schema.json
 | X-12 | `docs/spec/_source/settings.json` | ⚠️ 起草と違う: `S-99g` は面の名を並べていなかったので直していない。代わりに `S-639`（休日設定ウィンドウの表示の状態）を `S-545` の後に足した —— 担当リストのウィンドウと同じく、ステートマシンを持たず値が持つ |
 | X-13 | `docs/spec/_source/state-machines.json` | ⚠️ 起草と違う: 新しい状態機械は作らなかった（`S-639` が持つ —— 遅延診断レポートの窓と担当リストのウィンドウの形）。`surfaceEntryPressed` から `IC-132` を、`openSurfaceStateMachine` の `open` の運ぶ行から `U-65` を除き、出来事 `holidaySettingsWindowClosed` を足し、`calendarDraftStateMachine` の 5 つの捨てる遷移を 1 つにし、ガード `isLeavingHolidaySettings` と、それだけが使っていたガードの関数 `after` を除き、`RG-16` に段の語 `holidaySettings` を足した |
 | X-14 | `docs/spec/_source/glossary-tables.json` の `U-65` | 「直す面」→「直すツールウィンドウ」 |
-| X-15・X-20・X-23 | `docs/spec/_source/display-words.json` と `tools/generate_display_words.py` | 区 `documentInfo`・`documentInfoItems` を足し（生成器に 2 区と 3 つの部分 `fixedByPerson`・`fixedByAgent`・`fixedByNamedAgent` を教えた）、`DT-10`・`FM-10` の語を足した。語は `JDG-4242` のとおりで、仮の印（`OPQ-50`）は置かない |
+| X-15・X-20・X-23 | `docs/spec/_source/display-words.json` と `tools/generate_display_words.py` | 区 `documentInfo`・`documentInfoItems` を足し（生成器に 2 区と 3 つの部分 `fixedByPerson`・`fixedByAgent`・`fixedByNamedAgent` を教えた）、`DT-10`・`FM-10` の語を足した。語は `JDG-4215` のとおりで、仮の印（`OPQ-50`）は置かない |
 | X-16〜X-18 | `docs/spec/spec-ch4-07.md` | `DT-10`・`IMPS-639`・`RW-9` |
-| X-19 | `docs/spec/_source/settings.json` の 3 か所の enum | `JDG-4240` で当てた。生成で `grs-document.schema.json`・`grs-commands.schema.json`・`src/adapter/document-codec/grs-json-schema.ts`・`document-settings.ts` の型が追いついた。凍結の写し `studies/76-grs-json-beta-shape/terms/grs-json-beta.schema.json` の 3 か所にも足し、`compare_schemas.py` は same。変更の帳（`grs-json-changes.json`）は足さない（`JDG-4240`） |
+| X-19 | `docs/spec/_source/settings.json` の 3 か所の enum | `JDG-4213` で当てた。生成で `grs-document.schema.json`・`grs-commands.schema.json`・`src/adapter/document-codec/grs-json-schema.ts`・`document-settings.ts` の型が追いついた。凍結の写し `studies/76-grs-json-beta-shape/terms/grs-json-beta.schema.json` の 3 か所にも足し、`compare_schemas.py` は same。変更の帳（`grs-json-changes.json`）は足さない（`JDG-4213`） |
 | X-21 | 同 表 T-374 | `FM-10` を足した。⭐ 当ての段で足した: `IMPS-691` の修正の記録の固定の列に「修正者」を足した —— 固定は左から続く列であり、`FM-10` が日時と指摘のあいだに来るので（コードの席が見つけた） |
 | X-22 | 同 表 T-317 の `DX-12` | ⚠️ 当てていない —— `DX-12` は `Agent API` が返す中身なので、問 2 の答えを待つ |
 | X-24・X-25 | `agent-api-members.json`・未決の問い | 当てていない（問 2 の答え待ち、仮の語は持ち主が確定した） |
 | X-26 | `docs/development-records/changelog.md` | 末尾に 1 行 |
-| — | `docs/development-records/rulings.md` | `JDG-4240`〜`JDG-4242` を記し、`JDG-3355`・`JDG-3356`・`JDG-3502`・`JDG-3510` と 3 つを適用済に、`JDG-3477` は表の欄を当てたことを足した（`Agent API` の分は `CR-851`） |
+| — | `docs/development-records/rulings.md` | `JDG-4213`〜`JDG-4215` を記し、`JDG-3355`・`JDG-3356`・`JDG-3502`・`JDG-3510` と 3 つを適用済に、`JDG-3477` は表の欄を当てたことを足した（`Agent API` の分は `CR-851`） |
 
 コード（3 つのサブエージェントが当て、席が継ぎ目を直した）:
 
@@ -258,7 +261,7 @@ grep -c '"enum"' docs/spec/_source/grs-document.schema.json
 2. 文書を置き換えてもウィンドウは開いたまま、下書きだけを捨てる（仕様は閉じると言わない）。
 3. AI が当てた行の修正者は、文書の刻印の `lastEditedBy` と同じ書き手の名を添える。出荷の殻は `Agent API` の書き手の名を固定の語 `agent` で渡すので、画面には「AI（agent）」と出る。MCP の呼び手の名（`clientInfo`）を取り次ぐのは別の仕事である。
 4. コードの席が見つけた既存の食い違い（本 CR の外）: `dom-screen-surface.ts` は遅延診断レポートの層を鍵 `delayDiagnosticsReport` で並べるが、ウィンドウの名は `delayDiagnosisReport` である。
-5. 表 T-224 の「項目」の欄の字（会社名・管理者名・改訂番号・全体の開始日・作成日時）は、画面の名（`JDG-4242`）と違うまま残した —— 用語集の札の席に回す。
+5. 表 T-224 の「項目」の欄の字（会社名・管理者名・改訂番号・全体の開始日・作成日時）は、画面の名（`JDG-4215`）と違うまま残した —— 用語集の札の席に回す。
 
 試験:
 

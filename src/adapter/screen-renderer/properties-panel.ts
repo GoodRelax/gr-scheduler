@@ -1635,8 +1635,8 @@ function documentInfoFields(project: ScheduleData['project'], language: DisplayL
   return DOCUMENT_INFO_ROWS.map((entry) => documentInfoField(entry, project, language, inTime))
 }
 
-// Spec: IMPS-2009, FO-18, FO-1
-// Why: the group heads the face (T-369 puts FO-18 above FO-1), so the drawing lays the reset entry after its fields.
+// Spec: IMPS-2009, FO-1, FO-18, FR-153
+// Why: the group stands under the reset entry and above the theme color field (T-369 order).
 /** @purity pure */
 function documentInfoGroupOf(language: DisplayLanguage): NonNullable<PropertiesPanel['documentInfoGroup']> {
   const heading = displayWords.documentInfo.find((one) => one.part === 'heading')

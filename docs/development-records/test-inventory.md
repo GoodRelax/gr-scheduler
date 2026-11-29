@@ -349,7 +349,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-606-the-color-field-words-follow-cv-9.test.ts` | 15 | FR-019 | - | T-016, T-017b, T-236, T-294 | CV-9, PR-28, PR-45, PR-46, S-146, S-147, S-155, S-312 | - | - | - | - |
 | `tests/contract/cr-606-the-outline-width-and-the-highlight-box.test.ts` | 24 | FR-019 | - | T-064, T-202, T-217, T-236 | AT-104, BL-3, CL-2, CM-52, CM-106, CM-110, HB-12, IV-9, S-39, S-155, S-370, ST-1, VG-5 | - | - | - | - |
 | `tests/contract/cr-606-the-panel-task-groups-follow-t-016.test.ts` | 28 | FR-006, FR-009 | - | T-016, T-018 | CM-38, PR-1, PR-34, PR-37, PR-38 | - | - | - | - |
-| `tests/contract/cr-607-the-settings-panel-resets-grs.test.ts` | 26 | FR-153 | - | T-027, T-036, T-103, T-107, T-109, T-233, T-234, T-345 | AM-9, IC-139, K-60, NT-7, QN-5, QN-11, RS-27, S-99, S-99b, SK-6, UN-19 | - | - | - | - |
+| `tests/contract/cr-607-the-settings-panel-resets-grs.test.ts` | 26 | FR-153 | - | T-027, T-036, T-103, T-107, T-109, T-233, T-234, T-345 | AM-9, FO-18, IC-139, K-60, NT-7, QN-5, QN-11, RS-27, S-99, S-99b, SK-6, UN-19 | - | - | - | - |
 | `tests/contract/cr-608-an-added-task-group-opens-until-the-view-shrinks.test.ts` | 9 | FR-018 | - | T-109 | HF-14, IC-5, IC-14, IC-91, UN-14 | - | - | - | - |
 | `tests/contract/cr-608-delete-all-opens-level-zero.test.ts` | 10 | - | - | T-050 | CD-2, IC-5, IC-6, IC-10, IC-106, OP-3, OP-10, RD-1, RD-2, RD-4 | - | - | - | - |
 | `tests/contract/cr-608-the-task-group-createtaskgroup-makes.test.ts` | 10 | FR-018 | VT-2 | T-328 | AT-153, CM-26, CM-28, DU-2 | - | - | - | - |
@@ -385,7 +385,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-670-the-report-joins-dates-with-a-dash-and-speaks-reasons-in-words.contract.test.ts` | 11 | - | - | T-021b, T-310, T-311, T-316, T-347 | AT-46, DG-4, DL-2, DT-5, DT-6, DT-7, DX-6, DX-10, PM-4, RW-4, VS-6 | - | - | - | - |
 | `tests/contract/cr-673-monochrome-swatches-font-size-stopped-line-arrow-head-and-field-notices.contract.test.ts` | 10 | FR-041, FR-109 | - | T-016, T-019a, T-202, T-236, T-294, T-305 | IC-99, IC-127, IF-9, K-60, PK-4, PS-3, PS-4, S-74, S-151, U-25 | - | - | - | - |
 | `tests/contract/cr-690-the-fit-span-fields-and-the-fixed-fit.test.ts` | 24 | FR-016, FR-025, FR-055, FR-096 | - | T-108, T-206, T-241, T-367 | FX-1, FX-2, FX-3, FX-4, FX-5, FX-6, FX-7, FX-8, IX-8, S-54, S-55, S-75 | - | - | - | - |
-| `tests/contract/cr-690-the-task-group-title-width-fields-and-the-settings-face.test.ts` | 18 | FR-041, FR-052, FR-072, FR-159 | - | T-103, T-108, T-206, T-368, T-369 | FO-12, FO-15, FO-17, K-145, S-79, S-530, S-531, U-25, WF-1, WF-2, WF-3, WF-4 | - | - | - | - |
+| `tests/contract/cr-690-the-task-group-title-width-fields-and-the-settings-face.test.ts` | 18 | FR-041, FR-052, FR-072, FR-159 | - | T-103, T-108, T-206, T-224, T-368, T-369 | FO-12, FO-15, FO-17, FO-18, K-145, S-79, S-530, S-531, U-25, WF-1, WF-2, WF-3, WF-4 | - | - | - | - |
 | `tests/contract/cr-699-the-grs-json-carries-its-schema-address-and-version-instant.contract.test.ts` | 15 | FR-027, FR-073 | - | T-052, T-206 | DR-4, S-540, S-541 | - | - | - | - |
 | `tests/contract/cr-707-the-startup-margin-the-palette-corner-and-the-task-group-name-top.contract.test.ts` | 9 | FR-053, FR-085 | - | T-024a, T-206 | BT-4, OP-10, S-534, S-535 | - | - | - | - |
 | `tests/contract/cr-709-the-line-shapes-and-the-record-stop-line.contract.test.ts` | 9 | FR-007, FR-102 | - | T-012, T-017a, T-294 | CT-4, CV-6, SH-1, SH-3, SH-4 | - | - | - | - |
@@ -455,7 +455,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-754-fr-006-actual-length-entry-is-drawn-as-wide-as-the-date-entry.test.ts` | 7 | FR-006 | - | - | PR-4, PR-5, PR-6 | - | - | - | - |
 | `tests/contract/cr-754-fr-006-date-fields-take-s-589-and-s-590.test.ts` | 16 | FR-006, FR-088, FR-093 | - | T-016, T-201, T-206 | K-141, PI-37, PR-5, S-30, S-199, S-589, S-590, TX-3, WC-4 | - | - | - | - |
 | `tests/contract/cr-754-fr-006-fr-038-item-names-wrap-at-the-dictionary-break-marks.test.ts` | 10 | FR-006, FR-038 | - | - | - | - | - | - | - |
-| `tests/contract/cr-754-fr-072-the-close-only-row-heads-every-panel.test.ts` | 10 | FR-072 | - | - | FO-16, IC-52 | - | - | - | - |
+| `tests/contract/cr-754-fr-072-the-close-only-row-heads-every-panel.test.ts` | 10 | FR-072 | - | - | FO-16, FO-18, IC-52 | - | - | - | - |
 | `tests/contract/cr-754-s-171-s-197-the-panel-font-and-the-kept-choices.test.ts` | 6 | FR-006, FR-156 | - | - | S-171, S-197, S-198 | - | - | - | - |
 | `tests/contract/cr-754-t-380-the-read-only-rows-in-their-groups.test.ts` | 17 | FR-072 | - | T-369, T-380 | FO-12, FO-16, RN-3, RN-6, RN-7, RN-8 | - | - | - | - |
 | `tests/contract/cr-755-t-376-keys-names-and-the-schema.contract.test.ts` | 29 | FR-017, FR-038, FR-156 | - | T-376 | BK-4, OP-6, RS-25, S-574, S-575, ZN-29, ZN-30, ZN-31, ZN-32, ZN-34, ZN-36, ZN-37, ZN-38, ZN-39, ZN-40, ZN-41, ZN-42, ZN-43, ZN-44, ZN-45, ZN-46, ZN-48, ZN-49, ZN-50, ZN-51, ZN-52, ZN-53, ZN-54, ZN-55, ZN-56, ZN-58, ZN-59, ZN-60, ZN-63, ZN-64, ZN-65, ZN-66, ZN-67 | - | - | - | - |
@@ -577,7 +577,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-851-the-schema-holds-date-time-kinds-defaults-and-bounds.contract.test.ts` | 28 | FR-063, FR-101 | - | T-058 | DV-12 | - | - | - | yes |
 | `tests/contract/cr-851-vertical-zoom-steps-and-beta-files.contract.test.ts` | 12 | FR-018, FR-055 | VT-2 | T-328 | AM-12, HF-8, IC-10, IC-14, IC-15, S-53, S-76, S-629, SK-11, ZE-2, ZE-3 | - | - | - | - |
 | `tests/contract/cr-851-zoom-depth-and-agent-messages.contract.test.ts` | 9 | - | VT-2 | T-328 | AV-3, HF-15, IC-14, IC-15, IO-7, MK-2, RS-91, S-76, S-629, SK-16 | - | - | - | - |
-| `tests/contract/cr-856-a-the-settings-face-shows-the-document-info.contract.test.ts` | 18 | FR-074 | - | T-109, T-224, T-227, T-369, T-661 | CM-104, DI-1, FO-1, FO-2, FO-8, FO-18, IC-17, IC-44, PF-1, PF-7, PF-8, PF-9, UN-13 | - | - | - | - |
+| `tests/contract/cr-856-a-the-settings-face-shows-the-document-info.contract.test.ts` | 18 | FR-074, FR-153 | - | T-109, T-224, T-227, T-369, T-661 | CM-104, DI-1, FO-1, FO-2, FO-8, FO-18, IC-17, IC-44, PF-1, PF-7, PF-8, PF-9, UN-13 | - | - | - | - |
 | `tests/contract/cr-856-b-holiday-settings-is-a-tool-window.contract.test.ts` | 24 | FR-088 | VT-2 | T-036, T-257, T-280, T-335, T-337, T-344 | CM-39, IC-2, IC-52, IC-71, IC-129, IC-130, IC-132, IC-133, IC-138, IN-4, RG-16, RR-6, S-99g, S-639, SK-2, SK-6, SK-8, SK-10, SK-12, U-54, U-65, UN-13, UZ-6, UZ-13, WB-2, WB-6, WB-7, WB-11, WC-1, WC-2, WC-7, WC-11 | - | - | - | - |
 | `tests/contract/cr-856-c-the-report-shows-the-estimated-finish.contract.test.ts` | 19 | - | - | T-206, T-310, T-313, T-316, T-347 | AM-28, BD-1, DQ-1, DT-1, DT-3, DT-5, DT-6, DT-7, DT-9, DT-10, DW-1, IC-107, RW-9, RW-10, S-636, VC-6 | - | - | - | - |
 | `tests/contract/cr-856-d-the-fix-log-names-who-fixed.contract.test.ts` | 13 | - | - | T-374 | DX-12, FM-2, FM-4, FM-5, FM-6, FM-7, FM-8, FM-9, FM-10, RW-12, RW-20, XO-2 | - | - | - | - |

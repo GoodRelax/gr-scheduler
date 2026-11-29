@@ -140,9 +140,10 @@ describe(`FR-072 -- ${FR_072_NOT_IN_A_FIELD}`, () => {
     expect(iconsIn(row as FakeElement)).not.toContain(CLOSE)
   })
 
-  it('the document settings: the first field after the way-out row is still the theme color, named by the dictionary', () => {
+  it('the document settings: after the document information group (CR-856 FO-18) the first field is still the theme color, named by the dictionary', () => {
     const panel = settingsPanel()
-    expect(panel.fields[0]?.row).toBe(THEME_COLOR_ROW)
-    expect(panel.fields[0]?.name).toBe(settingLabel(THEME_COLOR_ROW, 'ja'))
+    const first = panel.fields.find((one) => !one.row.startsWith('PF-'))
+    expect(first?.row).toBe(THEME_COLOR_ROW)
+    expect(first?.name).toBe(settingLabel(THEME_COLOR_ROW, 'ja'))
   })
 })
