@@ -19,7 +19,7 @@ const ZE_1_THE_LOWER_END =
 const ZE_2_NO_WRITE_AT_THE_END =
   '縦軸が縮める側の端にある間、縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたとき、`GRS` は `zoomY` を書き換えないこと。'
 const ZE_3_NO_WRITE_AT_THE_CEILING =
-  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受けたとき、縦軸の上限（`IMPS-1469`）で止めた値がいまの `zoomY` と等しければ、`GRS` は `zoomY` を書き換えないこと。'
+  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受け、縦軸の上限（`IMPS-1469`）で止めた値がいまの `zoomY` と等しいとき、`GRS` は、`zoomY` を書き換えないこと。'
 const T_262_END_IS_FR_029 = '⚠️ 端で押した `IC-14` / `IC-15` は `FR-029` の「押しても何も変えられない入口」に当たる'
 
 describe('DFC-567 part 3 -- the manuscript these cases are driven by', () => {

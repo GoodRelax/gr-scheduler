@@ -18,16 +18,16 @@ const FR_069_SCROLLS_INSIDE = '全文は窓の本文の中でスクロールし�
 const FR_069_FOLD_BACK = '作成者が全文と帰属表示を開く入口をもう一度押してたたんだとき、`GRS` は、ヘルプの窓を開く前の大きさに戻すこと。'
 // Spec: IMPS-1093
 const FR_069_ONLY_THE_DRAWN_BOX = '全文と帰属表示を開いて窓の下の縁を伸ばすとき、`GRS` は、`WB-8`・`WB-9` が決める窓の位置と大きさを変えないこと。'
-const FR_069_MOVE_KEEPS_BOTTOM = '`GRS` は、全文と帰属表示を開いているあいだに作成者が `WB-8` で窓を動かしても、窓の下の縁を範囲の下端に留めること。'
+const FR_069_MOVE_KEEPS_BOTTOM = '全文と帰属表示を開いている間、作成者が `WB-8` で窓を動かしたとき、`GRS` は、窓の下の縁を範囲の下端に留めること。'
 const FR_069_NOT_WB_2 = '⚠️ `WB-2` は本文を描かないので伸ばさず、`WB-3` は既に範囲いっぱいである'
 // Spec: IMPS-1094
 const FR_069_NOT_SAVED = '`GRS` は、全文と帰属表示を開いているかどうかを、窓の状態と同じく保存しないこと。作成者がヘルプを閉じたとき、`GRS` は、全文と帰属表示を開いているかどうかを捨てること（`WB-6`）。'
-const FR_069_FOLDED_AT_OPEN = '`GRS` は、ヘルプを開いたときに、全文と帰属表示を開いた形で出さないこと。'
+const FR_069_FOLDED_AT_OPEN = '人がヘルプを開いたとき、`GRS` は、全文と帰属表示をたたんだ形で出すこと。'
 // Spec: IMPS-1088
-const FR_069_ENTRANCE_WORD = '`FR-038` の辞書は、ライセンスの名の行の語と、折りたたんだ全文を開く入口の語を持つこと。'
+const FR_069_ENTRANCE_WORD = '`GRS` は、ライセンスの名の行の語と、折りたたんだ全文を開く入口の語を、`FR-038` の辞書に持つこと。'
 const WB_2_PLACE = '最小化する前の箱の下の縁に、右の端をそろえて置く'
 const WB_3_RANGE = '`App Header` の下の縁からウィンドウの下の端まで'
-const FR_036_ONE_SCREEN_AT_WB_1 = '開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を 1 画面に収め'
+const FR_036_ONE_SCREEN_AT_WB_1 = '開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を、縦にも横にもスクロールを要さずに 1 画面に収め'
 const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '`GRS` は、押下を、押下の点で最も手前に描いた UI パーツに受けさせること'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')

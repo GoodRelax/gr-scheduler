@@ -149,7 +149,7 @@ describe('CR-645 the clauses as the manuscript holds them', () => {
 
   it('OP-6: percentComplete is not restored but recounted', () => {
     const cells = rowOf(specTable('T-024a'), 'OP-6').cells.join(' | ')
-    expect(cells).toContain('`percentComplete` は、文書の値を復元せず、日付から数え直すこと（MUST）')
+    expect(cells).toContain('`GRS` は、`Task` の `percentComplete` を、文書の値から復元する代わりに、日付から数え直すこと')
   })
 
   it('RS-52 (NT-3): the reason names both a calendar change and a GRS JSON read', () => {

@@ -643,7 +643,7 @@
   {
    "from": "docs/development-rules/manuscript-schemas/erd.schema.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 7
+   "count": 8
   },
   {
    "from": "docs/development-rules/manuscript-schemas/erd.schema.json",
@@ -973,7 +973,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec UIDs",
-   "count": 60
+   "count": 98
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1268,12 +1268,12 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 189
+   "count": 190
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 38
+   "count": 39
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1574,7 +1574,7 @@
    "L": 2,
    "LM": 25,
    "LP": 8,
-   "MC": 10,
+   "MC": 12,
    "MG": 16,
    "MH": 5,
    "MK": 17,
@@ -1624,6 +1624,7 @@
    "SX": 3,
    "TC": 12,
    "TD": 8,
+   "TG": 5,
    "TH": 10,
    "TL": 14,
    "TM": 5,
@@ -1689,6 +1690,7 @@
    "UD": 5,
    "UF": 199,
    "UT": 17,
+   "VM": 4,
    "WS": 7
   },
   "docs/spec/08-10-test.md": {

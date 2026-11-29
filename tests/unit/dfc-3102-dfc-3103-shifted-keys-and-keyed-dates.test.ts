@@ -11,10 +11,10 @@ import { contextOf, documentOf, panelOf, REQUIREMENTS, taskItem, taskOf } from '
 import { selfAndDescendants, stage, wiringOf, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 
 const IN_5A_SHIFTED =
-  '⭐ `Shift` だけを添えて打つ 1 字（大文字、`+`・`_` など）も単文字キーに数えること（MUST） —— 鍵盤によって `+` は `Shift` を要し、数えないと `SK-16`・`SK-16b` に取られて欄に届かない。'
+  '`GRS` は、`Shift` だけを添えて打つ 1 字（大文字、`+`・`_` など）も単文字キーに数えること —— 鍵盤によって `+` は `Shift` を要し、数えないと `SK-16`・`SK-16b` に取られて欄に届かない。'
 const IN_6_KEYED_DATE =
-  '⭐ 日付・日時の欄に鍵盤で打っているあいだは、打っている途中の値を書かず、`Enter`・欄の外の押下・焦点が欄を離れたときに確定すること（MUST）'
-const IN_6_CALENDAR = '宿主のカレンダーで選んだ日付は、選んだときに確定する —— 選んだ値は途中の値ではない。'
+  '日付・日時の欄に鍵盤で打っている間、`GRS` は、打っている途中の値を書かないこと —— 宿主の日付の欄は年を 1 字打つたびに値が変わり（`2` は 0002 年）、途中の値が範囲の外の知らせを出し、文書に書かれる。日付・日時の欄で `Enter` が押されたとき、欄の外が押されたとき、または焦点が欄を離れたとき、`GRS` は、その欄の値を確定すること。'
+const IN_6_CALENDAR = '人が宿主のカレンダーで日付を選んだとき、`GRS` は、選んだ日付をそのときに確定すること —— 選んだ値は途中の値ではない。'
 
 const TASK = 20
 const DOCUMENT = documentOf({ tasks: [taskOf(TASK, { start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' })] })

@@ -48,7 +48,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 
 // Why: CR-690 -- the place moved to table T-369 (FO-2, the first field under the GRS reset entrance FO-1).
 const CLAUSE_FIRST_FIELD =
-  '⭐ テーマ色を選ぶ入口は、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の欄とし、置き場は `FR-072` の 表 T-369 の `FO-2` とすること（MUST）'
+  '`GRS` は、テーマ色を選ぶ入口を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の欄として置くこと。`GRS` は、テーマ色を選ぶ入口の置き場を、`FR-072` の 表 T-369 の `FO-2` とすること'
 const CLAUSE_ROWS_IN_ORDER =
   '`GRS` は、テーマ色の欄に、表 T-305 の行を表 T-305 の順に、1 段に `_assets/tbl-settings.md` の 表 T-206 の `S-368` 個ずつ並べること。'
 const CLAUSE_SWATCH_PAINT =
@@ -346,7 +346,7 @@ describe('CR-557 -- the manuscript still says what these cases read', () => {
     'テーマ色の欄の行を押したとき、`GRS` は、押した行の色相で 表 T-108 の `CM-5` を 1 回発行すること。',
     CLAUSE_SWATCH_PAINT,
     CLAUSE_NAME_AND_VALUE,
-    '`GRS` は、テーマ色の欄を見本の段だけとして、見本の外に行の語を書かないこと。',
+    '`GRS` は、テーマ色の欄を見本の段だけとすること。`GRS` は、テーマ色の欄の見本の外に行の語を書かないこと。',
     CLAUSE_TOOLTIP,
     CLAUSE_NO_ROW,
     'もし文書の `themeHue` と等しい行が無い場合、`GRS` は、見本の段の下に `themeHue` の値を数で示すこと。',

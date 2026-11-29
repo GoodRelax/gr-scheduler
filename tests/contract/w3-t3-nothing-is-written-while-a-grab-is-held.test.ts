@@ -17,7 +17,7 @@ const REQUIREMENTS = unbroken(
 )
 
 const CLAUSE_NO_WRITE_WHILE_HELD =
-  '⛔ 日程の形（`GR-23`）・`GR-14`・`GR-16` を掴んでいるあいだ値を文書へ書いてはならない（MUST NOT）'
+  '日程の形（`GR-23`）・`GR-14`・`GR-16` を掴んでいる間、`GRS` は、値を文書へ書かないこと（`FR-031`）。'
 
 const HIGHLIGHT = 'highlight-one'
 // Why: two whole weeks, so a moved plan lands on the same weekdays it left.

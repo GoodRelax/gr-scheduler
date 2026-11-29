@@ -36,10 +36,10 @@ const rowOf = (table: string, id: string) => {
 }
 
 // Why: the clauses the cases rely on, word for word.
-const EZ_2_SHOW = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったら、そのアイコンの説明を出すこと（MUST）。'
-const EZ_2_STAYS = '⭐ 出した説明は、ポインターがそのアイコンの上にあるあいだ、消さず、置き場も動かさないこと（MUST）'
-const EZ_2_EVERY_SURFACE = '載る面によって説明を出さない行があってはならない（MUST NOT）'
-const IN_7_LEFT_EDGE = '⭐ 対象の左端に揃えて出すと窓の右端から `S-339` の内側に収まらないときは、説明の右端を対象の右端に揃えて出すこと（MUST）'
+const EZ_2_SHOW = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
+const EZ_2_STAYS = 'ポインターがそのアイコンの上にある間、`GRS` は、出した説明を同じ置き場に出したままにすること'
+const EZ_2_EVERY_SURFACE = '`GRS` は、説明を出す対象を `_assets/tbl-glossary.md` の 表 T-109 の全行とすること'
+const IN_7_LEFT_EDGE = '対象の左端に揃えて出すと窓の右端から `S-339` の内側に収まらないとき、`GRS` は、説明の右端を対象の右端に揃えて出すこと'
 const UZ_7_STAYS = 'ほかの面を開いても閉じない'
 const IC_52_SURFACES = '| IC-52 | `Help Window` / `Resource List` / `Save As Dialog` / `Open File Dialog` / `Properties Panel` / `Search Window` /'
 const SEARCH_EVENT = '| `screen/searchEntryPressed` | 入力: `IC-117` ・ `SK-24` |'

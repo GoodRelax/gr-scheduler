@@ -34,13 +34,13 @@ const REQUIREMENTS = unbroken(readRepoFile(
 ))
 
 const NO_VALUE_MOVED_NO_STEP =
-  'が文書の値を 1 つも変えなかったときは、取り消しの段を残さないこと（MUST）'
+  'が文書の値を 1 つも変えなかったとき、`GRS` は、取り消しの段を残さないこと'
 
 const THE_RULE_SITS_ON_TOP_OF_THE_TABLE =
-  'しの段を残さないこと（MUST）—— **段とは戻す先の文書であり、動いていない文書に戻す先は無い。**⭐ 本表の 対象／対象外 は命令の種類で決まる分類であり、本規則はその上に載る（MUST）'
+  '⭐ 本表の 対象／対象外 は命令の種類で決まる分類であり、`IMPS-2004` はその上に載る'
 
 const THE_ROWS_ARE_NOT_REWRITTEN_BY_MOVEMENT =
-  '対象外 は命令の種類で決まる分類であり、本規則はその上に載る（MUST） —— **種類が「段を積みうるか」を決め、値が動いたかが「実際に積むか」を決める。**⛔ **本表の行を、動いたかどうかで書き換えてはならない（MUST NOT）'
+  '対象外 は命令の種類で決まる分類であり、`IMPS-2004` はその上に載る —— **種類が「段を積みうるか」を決め、値が動いたかが「実際に積むか」を決める。**⚠️ **本書は、本表の行を、動いたかどうかで書き換えない'
 
 const CLAUSES: ReadonlyArray<readonly [string, string]> = [
   ['a write that moved no value leaves no 段', NO_VALUE_MOVED_NO_STEP],

@@ -15,7 +15,7 @@ import { leaf, mspdiText, type Spec, type XmlNode } from '../unit/cr-429-mspdi-s
 
 // Spec: EX-12
 const EX_12_NO_SLACK =
-  '余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）は書いてはならない（MUST NOT）—— 交換相手が開くときに計算し直す値であり、古い値を返すと日付と食い違う。'
+  '`GRS` は、日付を編集したタスクに余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）を書かないこと —— 交換相手が開くときに計算し直す値であり、古い値を返すと日付と食い違う。'
 
 const SLACKS = ['FreeSlack', 'TotalSlack', 'StartSlack', 'FinishSlack'] as const
 

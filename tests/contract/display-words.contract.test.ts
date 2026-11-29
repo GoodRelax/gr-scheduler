@@ -264,7 +264,7 @@ const T220_SHARING: Readonly<Record<string, string>> = (
 // Spec: FR-076
 const IMPORT_REFUSAL_MANNER = ((): string => {
   const requirements = readRepoFile(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8')
-  const found = /取り込みの検証が拒んだとき、`GRS` は `(NT-\d+[a-z]?)` の通知に、拒んだ Chapter 6\.1 の 表 T-220 の行の行 ID を理由として運ぶこと/.exec(requirements)
+  const found = /もし取り込みの検証が拒んだ場合、`GRS` は `(NT-\d+[a-z]?)` の通知に、拒んだ Chapter 6\.1 の 表 T-220 の行の行 ID を理由として運ぶこと/.exec(requirements)
   if (found === null) throw new Error('FR-076 no longer names the manner an import refusal is told in')
   return found[1] as string
 })()
@@ -2491,7 +2491,7 @@ const FIGURED_ROWS: ReadonlySet<string> = new Set(
 )
 
 // Spec: FR-036, FR-038
-const FR_076_NO_SETTING_COPIED = '`FR-038` の辞書は、設定値を理由の語に書き写さないこと。'
+const FR_076_NO_SETTING_COPIED = '`FR-038` の辞書は、設定値を理由の語に書き写さない。'
 
 // Spec: FR-076
 // Why: a reason word names a setting in braces and the screen prints its value.

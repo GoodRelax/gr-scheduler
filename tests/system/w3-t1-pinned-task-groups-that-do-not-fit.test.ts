@@ -13,8 +13,8 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Spec: IMPS-792
 // Why: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_098_NOT_DRAWN =
-  '`GRS` は、ほかの理由でピン止めしたタスクグループを描くのをやめないこと。'
-const FR_098_RULE = '⭐ ピン止めしたタスクグループが画面に収まらないとき、`GRS` は、入りきらないタスクグループを描かないこと'
+  '`GRS` は、ピン止めしたタスクグループを描かない場合を、`FR-018` の 表 T-329 の種類「すべて要る」の行のどれかが成り立たないときと、帯が `Task Group Lanes` に収まらず入りきらないときに限ること'
+const FR_098_RULE = 'ピン止めしたタスクグループが画面に収まらないとき、`GRS` は、入りきらないタスクグループを描かないこと'
 
 const PINNED = [0, 1, 2, 3, 4].map(rowIdOf)
 

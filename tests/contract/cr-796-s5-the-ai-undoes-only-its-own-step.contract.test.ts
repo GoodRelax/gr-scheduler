@@ -345,7 +345,7 @@ describe('AM-9 / AM-10 with nothing to walk -- a refusal and the document untouc
 describe('the specification still says what these cases assert', () => {
   it('requirements AG-10 keeps the own-step clause verbatim', () => {
     expect(REQUIREMENTS).toContain(
-      '`Agent API` の取り消し・やり直し（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-9`・`AM-10`）は、戻す段・進める段を呼んだ書き手自身が書いたときだけ受けること（MUST）',
+      '`GRS` は、`Agent API` の取り消し・やり直し（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-9`・`AM-10`）を、戻す段・進める段を呼んだ書き手自身が書いたときだけ受けること',
     )
   })
 

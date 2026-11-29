@@ -34,7 +34,7 @@ const A_MILESTONE_IS_PLACED_BY_A_PRESS_ALONE = 'マイルストーンの形状�
 const A_HIDDEN_REASON_STANDS_NO_CARD =
   '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
 const THE_TEXT_DOES_NOT_DECIDE_AGAIN =
-  '要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さないこと。'
+  '⚠️ 要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さない。'
 
 describe('FR-001 / FR-076 -- the clauses this file is driven by still stand', () => {
   it.each([

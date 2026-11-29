@@ -46,7 +46,7 @@ const FR_042_UNBROKEN = '`GRS` は、タスクグループパネルの境界の�
 
 // Spec: IMPS-789
 const FR_098_PINNED_BAND_SIDE = '⭐ タスクグループ見出しの側の境目も同じ線で示す —— タスクグループパネルにも線を引く規則は `FR-042` が持つ。'
-const EP_3_EXPORT_SIDE = '⭐ タスクグループの境のグループ罫線（`U-18`）も画面のとおり描く'
+const EP_3_EXPORT_SIDE = '`GRS` は、タスクグループの境のグループ罫線（`U-18`）も画面のとおり描くこと'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-042 (MUST) -- the Task Group Panel carries the line at each task group boundary', FR_042_PANEL_CARRIES_THE_LINE],

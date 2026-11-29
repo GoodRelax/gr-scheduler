@@ -45,7 +45,7 @@ const ONLY_A_REPLACE = '読んだファイルを上書きする先にするの�
 const MERGE_MAKES_NO_FILE = '合流・重ねは、ファイルに無い文書を作る'
 const REPLACE_IS_THE_FILE = '置き換えは、開いたファイルと同じ文書にする'
 const MSPDI_HAS_NO_TARGET = 'MSPDI で開いた文書の最初の `SK-11` は上書きする先を持たない'
-const CHECK_BEFORE_OP_3 = '`OP-3` を問う前に通すこと（MUST）'
+const CHECK_BEFORE_OP_3 = '`GRS` は、その検証を `OP-3` を問う前に通すこと'
 const ONE_ENTRANCE = '1 つ目のファイルも 2 つ目以降も同じ経路で入る'
 const FIRST_SAVE_CHOOSES = '起動した直後の最初の保存のとき、`GRS` は、人にファイルを選び直させること'
 

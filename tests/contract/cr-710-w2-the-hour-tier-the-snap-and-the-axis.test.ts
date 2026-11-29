@@ -35,7 +35,7 @@ describe('the clauses these cases are built from still read as quoted', () => {
 
   it('FR-016: the zoomX ceiling with the time of day on is the width of one hour at S-579 and the zoom goes back when the time is turned off', () => {
     expect(REQUIREMENTS).toContain('`GRS` は、`zoomX` の上限を、1 時間の幅が `_assets/tbl-settings.md` の 表 T-206 の `S-579` になる倍率 —— 24 × `S-579` ÷ `S-1` —— にすること。')
-    expect(REQUIREMENTS).toContain('時刻の表示を切ったとき、`zoomX` が日付の軸の上限（`IMPS-1462`）を超えていれば、`GRS` は `zoomX` を日付の軸の上限へ戻すこと。')
+    expect(REQUIREMENTS).toContain('`zoomX` が日付の軸の上限（`IMPS-1462`）を超えている間、時刻の表示を切ったとき、`GRS` は、`zoomX` を日付の軸の上限へ戻すこと。')
   })
 
   it('FR-103: a released position is read as an instant snapped by table T-378, and Alt selects no unit (CR-850)', () => {
@@ -45,7 +45,7 @@ describe('the clauses these cases are built from still read as quoted', () => {
 
   it('FR-158: every place that shows a date-time is a row of table T-375', () => {
     expect(REQUIREMENTS).toContain('`GRS` は、日時を見せる所のすべてを 表 T-375 の行として持つこと。')
-    expect(REQUIREMENTS).toContain('`GRS` に新しく日時を見せる所を作るときは、表 T-375 に行を足すこと。')
+    expect(REQUIREMENTS).toContain('⚠️ `GRS` に新しく日時を見せる所を作るときは、表 T-375 に行を足す。')
     expect(REQUIREMENTS).toContain('`GRS` は、保存する値（`GRS JSON`・MSPDI）に、「時刻を表示する」の切り替えによらず時刻まで書くこと。')
   })
 

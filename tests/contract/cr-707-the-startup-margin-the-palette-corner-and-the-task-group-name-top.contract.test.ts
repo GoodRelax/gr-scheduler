@@ -18,9 +18,9 @@ import { settingNumber } from '../fixtures/setting-number'
 import { specTable } from './spec-table'
 
 const OP_10_MARGIN =
-  'その最初の日の左端は、`Task Group Lanes` の左端から `_assets/tbl-settings.md` の 表 T-206 の `S-534` だけ右に置くこと（MUST）'
+  '`GRS` は、その最初の日の左端を、`Task Group Lanes` の左端から `_assets/tbl-settings.md` の 表 T-206 の `S-534` だけ右に置くこと'
 const OP_10_WRITTEN =
-  '書く文書の `scrollDate`（`S-77`）と `S-177` に `Task Group Lanes` の左端が指す日とその日の中の位置を、`scrollTaskGroupId`（`S-78`）に描いているタスクグループの木の先頭のタスクグループを、`S-176` に `0` を書くこと（MUST）'
+  '`GRS` は、書く文書の `scrollDate`（`S-77`）と `S-177` に `Task Group Lanes` の左端が指す日とその日の中の位置を、`scrollTaskGroupId`（`S-78`）に描いているタスクグループの木の先頭のタスクグループを、`S-176` に `0` を書くこと'
 const FR_053_CORNER = '`GRS` は、既定の角を、`_assets/tbl-settings.md` の 表 T-206 の `S-535` に従わせること。'
 const FR_085_TOP = '`GRS` は、タスクグループ名を、タスクグループパネルのタスクグループの箱の上端に寄せて置くこと（タスクグループが名前の 1 行より高いときも同じ）。'
 

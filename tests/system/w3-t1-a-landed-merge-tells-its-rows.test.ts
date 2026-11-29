@@ -13,7 +13,7 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Why: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
-const MG_14 = '| MG-14 | 合流が着地した | 上書きしたもの・残したもの・届かなかったものを、表 T-233 の行で告げること（MUST）'
+const MG_14 = '| MG-14 | 合流が着地した | 合流が着地したとき、`GRS` は、上書きしたもの・残したもの・届かなかったものを、表 T-233 の行で告げること'
 
 const REVIEW = '[data-role="Difference Review"]'
 const NOTICES = '[data-role="Notification Area"]'

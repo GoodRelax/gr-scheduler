@@ -25,9 +25,9 @@ import {
 import { specTable } from './spec-table'
 
 // Spec: FR-006
-const FR_006_SHOWN_FOR = '`GRS` は、`Task.milestone` が偽のタスクには、表 T-016 の `出す種類` の欄が `task` か `both` の行だけを出すこと。'
+const FR_006_SHOWN_FOR = 'プロパティパネルが `Task.milestone` が偽のタスクを出している間、`GRS` は、表 T-016 の `出す種類` の欄が `task` か `both` の行だけを出すこと。'
 const FR_006_BY_MILESTONE =
-  '`GRS` は、`Task.milestone`（`_assets/fig-erd-detail.md` の `AT-30`）が真のタスクには、表 T-016 の `出す種類` の欄が `milestone` か `both` の行だけを出すこと。'
+  'プロパティパネルが `Task.milestone`（`_assets/fig-erd-detail.md` の `AT-30`）が真のタスクを出している間、`GRS` は、表 T-016 の `出す種類` の欄が `milestone` か `both` の行だけを出すこと。'
 const FR_006_NOT_BY_SHAPE = '`GRS` は、行を絞る鍵を、図形の列ではなく、名称ラベルの `ND-1` ・ `ND-2` の書き分けの鍵（表 T-251 の下の段）にすること。'
 const FR_006_ONLY_SAME_TARGET = '`GRS` は、いま選んでいるものと等しい「対象」（表 T-016 の `対象` の欄）を持つ行だけを出すこと。'
 const FR_006_PR_1_BY_KIND =

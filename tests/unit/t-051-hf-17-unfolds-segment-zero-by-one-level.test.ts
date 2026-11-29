@@ -36,7 +36,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 ))
 
 const HF_17_OPENS_ONE_LEVEL =
-  '`HF-17` でタスクグループを足すとき、段 0 が折りたたまれていれば（`_assets/tbl-settings.md` の `S-418`）、`GRS` は、段 0 を 1 階層だけ展開すること。`HF-17` でタスクグループを足すとき、`GRS` は、段 0 をすべて展開しないこと。'
+  '段 0 が折りたたまれている間（`_assets/tbl-settings.md` の `S-418`）、`HF-17` でタスクグループを足すとき、`GRS` は、段 0 を 1 階層だけ展開すること。`HF-17` でタスクグループを足すとき、`GRS` は、段 0 をすべて展開しないこと。'
 
 const HR_2_FOLDS_LEVEL_ZERO_TOO = '全折りたたみを押したとき、`GRS` は、最も浅い段のタスクグループも折りたたむこと。'
 

@@ -209,6 +209,8 @@
 
 **図 F-018 — 予実の状態遷移**
 
+traces: FR-010, FR-013, FR-043, FR-044
+
 ```mermaid
 stateDiagram-v2
     direction LR
@@ -483,6 +485,8 @@ ADR-002 — 保存しない状態を、自前のステートマシン 1 つで�
 
 **図 F-027 — 1 つの出来事の 1 巡**
 
+traces: NFR-010, FR-016
+
 ```mermaid
 sequenceDiagram
     actor Person as 人
@@ -512,6 +516,8 @@ sequenceDiagram
 ⭐ ステートマシンと種類の全数は 表 T-280 が持つ —— 図は 2 つのステートマシンだけを例に描く。
 
 **図 F-028 — 根の状態の組み立て**
+
+traces: NFR-010, FR-016, FR-053, FR-065, FR-076, FR-081, FR-091, FR-100, FR-102
 
 ```mermaid
 flowchart TB

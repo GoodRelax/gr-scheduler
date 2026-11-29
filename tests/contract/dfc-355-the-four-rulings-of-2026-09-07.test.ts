@@ -87,28 +87,28 @@ const FR_051_SCROLLBAR_MOVES_THE_VIEW =
   '`GRS` は、スクロールバーの操作でも表示位置を変えられるようにすること。'
 
 const FR_020_THE_PLACE_IS_QN_9 =
-  '**透かしがアクセス制御ではなく証跡であることを画面上でも示すこと（MUST）** —— 見えているものを守っていると誤解させない。⭐ **示す場所は 表 T-234 の `QN-9` の文とすること（MUST）'
+  '`GRS` は、透かしがアクセス制御ではなく証跡であることを画面上でも示すこと —— 見えているものを守っていると誤解させない。`GRS` は、透かしが証跡であることを示す場所を 表 T-234 の `QN-9` の文とすること'
 
 const FR_020_NO_SECOND_DISPLAY_WORD =
-  '文とすること（MUST）**—— 誤解が起きるのは「消せない」に会ったときであり、その場で読む文がすでに 1 つ決まっている。⛔ **このために新しい表示語を立ててはならない（MUST NOT）'
+  '`GRS` は、透かしが証跡であることを示すために新しい表示語を立てないこと'
 
 const EP_1_BAND_KEEPS_THE_SCREEN_HEIGHT =
-  '`（`U-35`）／ `Opened File Name`（`U-58`）・`File Saved At`（`U-59`） | 帯と `Project Title` を描く。ほかは描かない | 帯の高さを画面のまま保つこと（MUST）'
+  '帯と `Project Title` を描く。ほかは描かない | `GRS` は、帯の高さを画面のまま保つこと'
 
 const EP_1_NOT_COMPRESSED =
-  'File Name`（`U-58`）・`File Saved At`（`U-59`） | 帯と `Project Title` を描く。ほかは描かない | 帯の高さを画面のまま保つこと（MUST）。詰めてはならない（MUST NOT）'
+  '`GRS` は、帯の高さを画面のまま保つこと —— 詰めると帯より下の全部が上へずれる。'
 
 const EP_1_TITLE_DOES_NOT_MOVE =
-  '描く。ほかは描かない | 帯の高さを画面のまま保つこと（MUST）。詰めてはならない（MUST NOT） —— 詰めると帯より下の全部が上へずれる。`Project Title` の位置を動かしてはならない（MUST NOT）'
+  '`GRS` は、`Project Title` を画面と同じ位置に描くこと。'
 
 const EP_1_ONE_ROW_FOR_SIZE_AND_INSET =
-  'UST NOT） —— 詰めると帯より下の全部が上へずれる。`Project Title` の位置を動かしてはならない（MUST NOT）⭐ **字の大きさと左の余白は、画面と書き出しが同じ 1 つの行を読むこと（MUST）'
+  '`GRS` は、`Project Title` の字の大きさと左の余白を、画面と書き出しで同じ 1 つの行から読むこと'
 
 const EP_1_NO_EXPORT_ONLY_CONSTANT =
-  'T）**—— `_assets/tbl-settings.md` の 表 T-206 の `S-225`（字の大きさ）と `S-226`（左の余白）である。⚠️ 画面も書き出しも、どちらにも同書の 表 T-206 の `S-235` を掛けて描く（`FR-051`）。⛔ **書き出し専用の定数を持ってはならない（MUST NOT）'
+  '`GRS` は、書き出し専用の定数を持たないこと'
 
 const EP_1_DOES_NOT_MEASURE_THE_DOM =
-  '（左の余白）である。⚠️ 画面も書き出しも、どちらにも同書の 表 T-206 の `S-235` を掛けて描く（`FR-051`）。⛔ **書き出し専用の定数を持ってはならない（MUST NOT）** —— **別の値を持てば、本行の MUST NOT を守っているかを問えない。**⛔ **DOM を直接測って揃えてはならない（MUST NOT）'
+  '`GRS` は、DOM を直接測って揃えないこと'
 
 // Why: held at 28 characters, the check-39 floor: every longer window reaches back over a
 // paragraph break, which one single-quoted literal cannot hold.

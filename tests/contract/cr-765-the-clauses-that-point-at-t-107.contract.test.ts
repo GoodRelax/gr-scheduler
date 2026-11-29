@@ -17,7 +17,7 @@ const { values } = printedValueTypes()
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 const PUBLISHED = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-published-entries.md'), 'utf8'))
 
-const OP_16_NO_FILE_NO_NAME = '—— 空の段では、名が無いのか読めなかったのかが読めない。⚠️ ファイルを持たずに渡された文書（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-8`）では ② を出さないこと（MUST）'
+const OP_16_NO_FILE_NO_NAME = '—— 空の段では、名が無いのか読めなかったのかが読めない。文書がファイルを持たずに渡されたとき（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-8`）、`GRS` は、② を出さないこと'
 const PI_17_NOT_COPIED = ' `SnapshotSource`（表 T-065）。　　⚠️ 外へ公開する 27 メンバの名前は `_assets/tbl-agent-api-members.md` の 表 T-107 が持つ。　　本表に書き写さない（MUST NOT）'
 
 const markdownUnder = (folder: string): string[] =>

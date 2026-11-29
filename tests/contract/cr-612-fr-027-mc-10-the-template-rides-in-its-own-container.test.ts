@@ -21,7 +21,7 @@ const EMBEDDED_ID = 'embedded-document'
 // Spec: IMPS-1022
 const CONTAINER_MUST =
   '`GRS` は、テンプレートを、出荷する単一の `.html` の中に、スクリプトとは別の、走らない JSON の容れ物として置くこと。'
-const NOT_BUNDLED = '`GRS` は、テンプレートをスクリプトに束ねないこと。'
+const NOT_BUNDLED = 'スクリプトとは別の、走らない JSON の容れ物として置くこと。'
 
 function numberIn(id: string): number {
   const cell = specTable('T-226').rows.find((one) => one.id === id)?.cells[1] ?? ''

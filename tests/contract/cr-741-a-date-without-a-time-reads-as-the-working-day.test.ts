@@ -45,9 +45,9 @@ const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-
 
 // Spec: FR-054, FR-011, IV-14
 // Why: the three new MUST sentences are quoted as the specification writes them, so a reworded sentence goes red here.
-const SECONDS_CUT = '⭐ `GRS` は、秒が `00` でない時刻（`2026-01-05T08:00:30`）を、分へ切り捨てて読むこと'
+const SECONDS_CUT = '`GRS` は、秒が `00` でない時刻（`2026-01-05T08:00:30`）を、分へ切り捨てて読むこと'
 const DATE_ONLY_READ =
-  '⭐ `GRS` は、時刻を書いていない日付の字（`2026-01-05`）を、表 T-350 の開始の側の列（`WT-1`・`WT-3`）ではその日の最初の時間帯の始まり、終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）ではその日の最後の時間帯の終わりの瞬間と読むこと'
+  '`GRS` は、時刻を書いていない日付の字（`2026-01-05`）を、表 T-350 の開始の側の列（`WT-1`・`WT-3`）ではその日の最初の時間帯の始まり、終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）ではその日の最後の時間帯の終わりの瞬間と読むこと'
 const EARLIEST_INSTANT =
   '`IMPS-420`・`IMPS-424` で `stop` を置くとき、もし同じ稼働時間に当たる瞬間が 2 つ以上ある場合（時間帯の終わりと、次の時間帯の始まり）、`GRS` は、最も早い瞬間に置くこと'
 const IV_14_SECONDS =
@@ -58,7 +58,7 @@ const NON_WORKING_DAY_SET = 'その日の時間帯は `IMPS-759` の稼働時間
 
 describe('the three MUST sentences of CR-741 read as quoted', () => {
   it('FR-054 cuts a time with seconds to the minute', () => {
-    expect(REQUIREMENTS).toContain('⭐ `GRS` は、秒が `00` でない時刻（`2026-01-05T08:00:30`）を、分へ切り捨てて読むこと')
+    expect(REQUIREMENTS).toContain('`GRS` は、秒が `00` でない時刻（`2026-01-05T08:00:30`）を、分へ切り捨てて読むこと')
   })
 
   it('FR-054 reads a date without a time as the first start and the last end of the day', () => {

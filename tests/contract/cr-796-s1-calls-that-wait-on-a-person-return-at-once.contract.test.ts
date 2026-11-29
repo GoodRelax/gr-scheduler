@@ -368,10 +368,10 @@ describe('CR-796 spec text: RS-90 and AG-12 (6)', () => {
 describe('AG-12 (2) (6) -- the clauses slice 1 added, held verbatim', () => {
   const requirements = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
   const clauses = [
-    'どの試みも繋がらなかったときだけ 表 T-233 の `RS-90` を告げること（MUST）',
-    '問いを出したら答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと（MUST）',
-    '人が答えた後の書き込みは人の書き込みとして刻印に残し（`FR-063`）、本表の `AG-6` の監視で呼んだ側へ届けること（MUST）',
-    '取次は、ページが答えない呼び出しに、AI のアプリの要求の時間切れより短い締め切り（`_assets/design-mcp-relay.md` の 5）で拒否を値で返すこと（MUST）',
+    'もしどの試みも繋がらなかった場合、`GRS` は、表 T-233 の `RS-90` を告げること。<br>繋ぎ直せたとき、`GRS` は、`RS-90` を告げないこと。',
+    '問いを出したとき、`GRS` は、答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと',
+    '人が答えたとき、`GRS` は、答えた後の書き込みを人の書き込みとして刻印に残すこと（`FR-063`）。<br>人が答えたとき、`GRS` は、答えた後の書き込みを、本表の `AG-6` の監視で呼んだ側へ届けること。',
+    'もしページが呼び出しに答えない場合、`GRS` は、取次で、AI のアプリの要求の時間切れより短い締め切り（`_assets/design-mcp-relay.md` の 5）で拒否を値で返すこと。',
   ]
   it.each(clauses)('the specification says: %s', (clause) => {
     expect(requirements).toContain(clause)

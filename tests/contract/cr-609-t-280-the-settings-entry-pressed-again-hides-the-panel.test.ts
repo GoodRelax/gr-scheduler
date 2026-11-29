@@ -18,8 +18,9 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: FR-072
 const FR_072_CLOSES_WHILE_SHOWN =
-  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、直前の選択物の有無によらず、中身を選択物へ戻さずにプロパティパネルを閉じること（`_assets/tbl-state-machines.md` の 表 T-280 の `propertiesPanelContentStateMachine`）。'
-const FR_072_EITHER_WAY = '直前の選択物の有無によらず、中身を選択物へ戻さずにプロパティパネルを閉じること'
+  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、直前の選択物の有無によらず、プロパティパネルを閉じること（`_assets/tbl-state-machines.md` の 表 T-280 の `propertiesPanelContentStateMachine`）。' +
+  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、中身を選択物へ戻さないこと。'
+const FR_072_EITHER_WAY = '直前の選択物の有無によらず、プロパティパネルを閉じること'
 const FR_072_OPENING_KEEPS_THE_SELECTION = '文書設定を開いたとき、`GRS` は、選択を解除しないこと。'
 const FR_072_CLOSING_KEEPS_THE_SELECTION = 'プロパティパネルを出すのをやめたとき、`GRS` は、選択を解除しないこと。'
 const FR_072_SETTINGS_AFTER_A_CLOSE =

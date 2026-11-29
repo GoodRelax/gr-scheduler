@@ -29,8 +29,8 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Why: each constant is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
 const BR_2_TITLE_LEFT = '`GRS` は、`Project Title` の左端を、席の右に `BR-7` の縦線と縦線の両脇の隔たりを置いた右にすること'
 const BR_2_NO_MEASURING = '`GRS` は、字の実寸を測って `Project Title` を置かないこと。'
-const EP_1_ONE_ROW = '字の大きさと左の余白は、画面と書き出しが同じ 1 つの行を読むこと（MUST）'
-const EP_1_NO_EXPORT_CONSTANT = '⛔ **書き出し専用の定数を持ってはならない（MUST NOT）**'
+const EP_1_ONE_ROW = '`GRS` は、`Project Title` の字の大きさと左の余白を、画面と書き出しで同じ 1 つの行から読むこと'
+const EP_1_NO_EXPORT_CONSTANT = '`GRS` は、書き出し専用の定数を持たないこと'
 
 describe('DFC-1786 the manuscript these cases are driven by', () => {
   it('BR-2 and EP-1 still say it', () => {

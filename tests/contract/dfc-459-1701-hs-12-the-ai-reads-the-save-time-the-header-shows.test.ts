@@ -16,12 +16,12 @@ import {
 
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const HS_12_MUST =
-  '`Agent API`（表 T-035）が手渡す文書と刻印の `AT-140` には、手渡すときに下段が示している時刻を入れること（MUST）'
+  '`GRS` は、`Agent API`（表 T-035）が手渡す文書と刻印の `AT-140` に、手渡すときに下段が示している時刻を入れること'
 const HS_12_EVERY_ROAD =
   '読み出し（`_assets/tbl-glossary.md` の `AM-3` / `AM-4`）、`AM-11` の文字列、書き込みの戻り値と拒否の値（表 T-035 の `AG-9a`）が運ぶ刻印と文書、監視の通知（同表の `AG-6`）が運ぶ文書のすべてである。'
-const HS_12_NEVER_SAVED = '下段が `HS-5` のときは空とすること（MUST）。'
+const HS_12_NEVER_SAVED = '`HS-5` の間は、`GRS` は、手渡す文書と刻印の `AT-140` を空のまま渡すこと（`HS-11` と同じ）。'
 const HS_12_EVERY_SAVE = '⇒ 保存するたびに、AI が読む時刻はファイルとヘッダーと同じ値へ進む'
-const HS_12_NO_REWRITE = '⛔ そのために開いている文書の `AT-140` を書き換えてはならない（MUST NOT）'
+const HS_12_NO_REWRITE = '`GRS` は、そのために開いている文書の `AT-140` を書き換えないこと'
 const HS_11_KEPT = '⇒ 開いている文書の `AT-140` は開いたときに読んだ値のまま動かず、'
 
 const OPENED_STAMP = '2026-01-02T03:04:05Z'

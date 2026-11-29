@@ -20,7 +20,7 @@ vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', asyn
 })
 
 const SE_5_NO_REASON =
-  '⭐ 端の段で押して倍率が変わらなかった入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）には、`FR-029` の行えない理由の通知を出してはならない（MUST NOT）'
+  '端の段で押して倍率が変わらなかったとき、`GRS` は、その入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）に、`FR-029` の行えない理由の通知を出さないこと'
 const SE_5_STILL_FAINT = '⚠️ その入口を `FR-029` のとおり薄く描くことは変わらない'
 const FR_029_THE_EXCEPTION =
   '利用者が表示の倍率と縦軸のズームの入口を端の段で押したとき、`GRS` は `IMPS-1112` の通知を出さないこと（例外の規則は `FR-039` の 表 T-260 の `SE-5` が持つ）。'

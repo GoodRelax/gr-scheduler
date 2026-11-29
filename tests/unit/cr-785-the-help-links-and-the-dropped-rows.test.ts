@@ -301,7 +301,7 @@ function inkOf(built: Stage, anchor: FakeElement, help: FakeElement): string {
 describe('CR-785 -- the premises read from the specification', () => {
   it('FR-036 puts two links, one per line, above the frame of the basics block, and names the dictionary section', () => {
     expect(REQUIREMENTS).toContain('`GRS` は、ヘルプの基本操作の塊（辞書の見出しの `basics`）の枠のすぐ上に、2 つのリンクを 1 行ずつ縦に並べて置くこと')
-    expect(REQUIREMENTS).toContain('`FR-038` の辞書（`helpLinks` の `download` と `about`）は、2 つのリンクの語を持つこと')
+    expect(REQUIREMENTS).toContain('`GRS` は、2 つのリンクの語を `FR-038` の辞書（`helpLinks` の `download` と `about`）から取ること')
   })
 
   it('FR-036 sends the upper link to S-350 and the lower to S-583 plus ?lang=, both in a new tab', () => {

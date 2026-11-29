@@ -16,7 +16,7 @@ import {
 } from './cr-570-tree-state-stage'
 
 const DU_2_TREE_STATE =
-  '複製した各タスクグループの `treeState`（`FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）を、複製元が `collapsed` か `hidden` なら複製元の値にし、`expanded` か `temporarilyExpanded` なら `auto` にすること'
+  '複製元の `treeState` が `collapsed` か `hidden` のとき、`GRS` は、複製した各タスクグループの `treeState`（`FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）を複製元の値にすること。複製元の `treeState` が `expanded` か `temporarilyExpanded` のとき、`GRS` は、複製した各タスクグループの `treeState` を `auto` にすること'
 
 // Why: S is the copied task group; below it every value of AT-153 is held at least once.
 const TREE: readonly { readonly id: string; readonly parentId: string | null }[] = [

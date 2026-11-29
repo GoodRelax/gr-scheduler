@@ -31,26 +31,26 @@ import {
 } from '../unit/cr-429-mspdi-schema'
 
 const EX_11_PINNED =
-  '`GRS` が作ったタスクと、日付を編集したタスクには、`ConstraintType` に `2`（この日に開始、`mspdi_pj12.xsd:1996`）を、`ConstraintDate` に書き出した `Start` と同じ値（開始の側の時刻を含む、表 T-350）を書くこと（MUST）'
+  '`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintType` に、`2`（この日に開始、`mspdi_pj12.xsd:1996`）を書くこと —— 日付は人が決める（表 T-002 の `SO-10`）。`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintDate` に、書き出した `Start` と同じ値（開始の側の時刻を含む、表 T-350）を書くこと'
 
-const EX_11_NOT_UNEDITED = '⛔ 編集していないタスクには書いてはならない（MUST NOT、`EX-2`）。'
+const EX_11_NOT_UNEDITED = '`GRS` は、編集していないタスクに `ConstraintType` と `ConstraintDate` を書かないこと（`EX-2`）。'
 
 const EX_11_GRS_EVERY_TASK = '`grs` の文書では全タスクに書く。'
 
 const EX_11_MSPDI_ON_EDIT =
-  'MSPDI から読んだ文書では書き出しで足さず、日付を編集したとき・タスクを足したときに、そのタスクの持ち回りの `ConstraintType` ／ `ConstraintDate` ／ `Duration` を置き換える'
+  'MSPDI から読んだ文書を書き出すとき、`GRS` は、`ConstraintType` ／ `ConstraintDate` を書き足さないこと。MSPDI から読んだ文書で日付を編集したとき、またはタスクを足したとき、`GRS` は、編集したタスクまたは足したタスクの持ち回りの `ConstraintType` ／ `ConstraintDate` ／ `Duration` を置き換えること'
 
-const EX_12_DURATION = '日付を編集したタスクでは、`Duration` を `DV-8` のとおり作り直すこと（MUST）。'
+const EX_12_DURATION = '`GRS` は、日付を編集したタスクの `Duration` を `DV-8` のとおり作り直すこと。'
 
 const EX_12_MANUAL =
-  '`ManualStart` / `ManualFinish` / `ManualDuration` を持っていれば、新しい日付から、取り込んだときと同じ綴り（`EX-4`）で作り直すこと（MUST）—— `ManualStart` ／ `ManualFinish` は、書き出した `Start` ／ `Finish` と同じ日時を表す。'
+  '日付を編集したタスクが `ManualStart` / `ManualFinish` / `ManualDuration` を持つとき、`GRS` は、持っている列を、新しい日付から、取り込んだときと同じ綴り（`EX-4`）で作り直すこと —— `ManualStart` ／ `ManualFinish` は、書き出した `Start` ／ `Finish` と同じ日時を表す。'
 
-const EX_12_NO_SLACK = '余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）は書いてはならない（MUST NOT）'
+const EX_12_NO_SLACK = '`GRS` は、日付を編集したタスクに余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）を書かないこと'
 
-const EX_12_GRS_TASKS = '`GRS` が作ったタスクにも `Duration` を `DV-8` のとおり書くこと（MUST）'
+const EX_12_GRS_TASKS = '`GRS` は、`GRS` が作ったタスクにも `Duration` を `DV-8` のとおり書くこと'
 
 const EX_12_PASTED =
-  '貼り付けで足したコピーは、日付を編集したタスクと同じに扱うこと（MUST）—— 部分木の外へ出ていた依存はコピーに含まれない（`FR-033`）ので、元の余裕日数はコピーについての事実ではない。'
+  '`GRS` は、貼り付けで足したコピーを、日付を編集したタスクと同じに扱うこと —— 部分木の外へ出ていた依存はコピーに含まれない（`FR-033`）ので、元の余裕日数はコピーについての事実ではない。'
 
 const SO_10_PEOPLE_DECIDE = '日付は人が決める'
 

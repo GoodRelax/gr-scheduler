@@ -49,15 +49,15 @@ const REQUIREMENTS = unbroken(readRepoFile(
 // Why: Japanese in code: these strings are the clauses, the exception rule 03 section 5
 // admits, and matching them against the manuscript ties the cases to the spec.
 const ST_7_STOP_AND_TELL_ON_A_VALUE =
-  '段数が安全弁に達したとき、`GRS` は、達したところで処理を止めること。段数が安全弁に達したとき、`GRS` は、達したことを判別できる値で返すこと。段数が安全弁に達したとき、`GRS` は、達したことを人に通知すること。'
+  'もし段数が安全弁に達した場合、`GRS` は、達したところで処理を止めること。もし段数が安全弁に達した場合、`GRS` は、達したことを判別できる値で返すこと。もし段数が安全弁に達した場合、`GRS` は、達したことを人に通知すること。'
 
-const ST_7_NO_EXCEPTION = '段数が安全弁に達したとき、`GRS` は例外を投げないこと。'
+const ST_7_NO_EXCEPTION = 'もし段数が安全弁に達した場合、`GRS` は例外を投げないこと。'
 
 const ST_7_NOT_ONLY_THE_SCREEN_ROAD =
   '`GRS` は、安全弁の通知先を画面を描く経路に限らないこと。'
 
 const ST_7_TELL_AFTER_THE_EXPORT =
-  '絵を書き出す経路（`FR-080`）で安全弁に達したとき、`GRS` は、書き出しを終えたあとで同じ通知を画面に上げること。'
+  'もし絵を書き出す経路（`FR-080`）で段数が安全弁に達した場合、`GRS` は、書き出しを終えたあとで同じ通知を画面に上げること。'
 
 const ST_7_CAP_IS_THE_HIGHEST_ALLOWED =
   '`GRS` は、安全弁の値（`_assets/tbl-settings.md` の `S-89`）を「許される段数の上限」として扱うこと。'

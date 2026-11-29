@@ -18,7 +18,7 @@ const FR_071_LOCK =
 const FR_071_SILENT =
   'もし鍵を断られた場合、または閲覧環境が Keyboard Lock を持たない場合、`GRS` は、断られたこと・持たないことを通知しないこと。'
 const IN_4_HELD_ESC =
-  '示の段は、全画面表示を出ることをブラウザーに求める（`FR-071` の入口の押下と同じ求め）。⛔ 押しっぱなしの `Esc` の繰り返し（`KeyboardEvent.repeat` が真の押下）で段を消費してはならない（MUST NOT）'
+  '`Esc` が全画面表示の段に当たったとき、`GRS` は、全画面表示を出ることをブラウザーに求めること（`FR-071` の入口の押下と同じ求め）。`GRS` は、押しっぱなしの `Esc` の繰り返し（`KeyboardEvent.repeat` が真の押下）で段を消費しないこと'
 
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')

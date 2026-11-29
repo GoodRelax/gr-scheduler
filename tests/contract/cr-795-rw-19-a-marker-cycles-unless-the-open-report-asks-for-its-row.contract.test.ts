@@ -23,7 +23,7 @@ import { windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
 const RW_19_OPEN_ONLY =
-  '遅延診断レポートの窓が開いている間（最小化（`IC-129`）を含む —— `RW-1`）、`Task Group Lanes` で `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離したとき、押したタスクの行に ④ のいまの行の印が付いていなければ、`GRS` は、次をこの順に行うこと'
+  '遅延診断レポートの窓が開いている間（最小化（`IC-129`）を含む —— `RW-1`）、いまの行の印（④）が付いていない行のタスクの、`Task Group Lanes` で `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離したとき、`GRS` は、次をこの順に行うこと'
 const RW_19_MARKED_CYCLES = '窓が開いている間、押したタスクの行にいまの行の印が付いているとき、`GRS` は、普段どおり状態を巡らせること（`PE-8`・`PE-10`）。'
 const RW_19_CLOSED_CYCLES = '窓が閉じている間、マーカーを押したとき、`GRS` は、診断の印が残っていても（`RW-1`）、普段どおり状態を巡らせること。'
 const RW_1_NOT_REOPENED = '窓だけを閉じている間、`Task Group Lanes` のマーカーを押したとき、`GRS` は、窓を開かないこと（`RW-19`）。'

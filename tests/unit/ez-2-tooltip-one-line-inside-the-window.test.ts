@@ -12,15 +12,15 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const EZ_2_THE_ICON_TOOLTIP =
-  'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったら、そのアイコンの説明を出すこと（MUST）。'
+  'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
 
 // Spec: IN-7
-const IN_7_ONE_LINE = 'ツールチップは、説明の各行を折り返さずに 1 行で出すこと（MUST）。'
+const IN_7_ONE_LINE = '`GRS` は、ツールチップの説明の各行を、折り返さずに 1 行で出すこと。'
 const IN_7_WIDTH =
-  '説明の幅は中身の幅とし、その上限を閲覧環境の窓の幅から両側に `_assets/tbl-settings.md` の 表 T-206 の `S-339` を引いた幅とすること（MUST）。'
-const IN_7_ONLY_WIDER_WRAPS = '行が上限より広いときだけ、その行を折り返すこと（MUST）'
+  '`GRS` は、説明の幅を中身の幅とすること。`GRS` は、説明の幅の上限を、閲覧環境の窓の幅から両側に `_assets/tbl-settings.md` の 表 T-206 の `S-339` を引いた幅とすること。'
+const IN_7_ONLY_WIDER_WRAPS = '行が上限より広いとき、`GRS` は、その行を折り返すこと'
 const IN_7_INSIDE =
-  '対象の左端に揃えて出すと窓の右端から `S-339` の内側に収まらないときは、説明の右端を対象の右端に揃えて出すこと（MUST）'
+  '対象の左端に揃えて出すと窓の右端から `S-339` の内側に収まらないとき、`GRS` は、説明の右端を対象の右端に揃えて出すこと'
 
 const S_339_PX = Number.parseFloat(bare(specTable('T-206').rows.find((row) => row.id === 'S-339')?.cells[1] ?? ''))
 
@@ -108,7 +108,7 @@ describe('FR-092 EZ-2 -- one line, inside the window', () => {
 })
 
 // Spec: IN-7, S-339
-const IN_7_LEFT_EDGE = 'それでも左端が窓の左端から `S-339` の内側に収まらないときは、左端を窓の左端から `S-339` の位置に置くこと（MUST）'
+const IN_7_LEFT_EDGE = '右端を揃えても左端が窓の左端から `S-339` の内側に収まらないとき、`GRS` は、左端を窓の左端から `S-339` の位置に置くこと'
 const NARROW_WIDTH = 800
 // Why: the padding and border on the two sides together, as the box model adds them outside a content-box cap.
 const FRAME_PX = 16

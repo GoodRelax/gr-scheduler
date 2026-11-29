@@ -36,7 +36,7 @@ const verticalIn = (table: string, id: string) => {
 const wordOf = (part: string): string => WORDS.colorField.find((one) => one.part === part)?.text.ja ?? ''
 
 const IN_5A_WITHDRAWN =
-  '焦点を置く求めが取り下げられたとき（`IN-4` の `Esc`、欄の外の押し、パネルを閉じたとき、人が焦点を別の所へ動かしたとき、選択が変わったとき、求めた欄がパネルに無いとき）は、本段を当てない。'
+  '焦点を置く求めが取り下げられたとき（`IN-4` の `Esc`、欄の外の押し、パネルを閉じたとき、人が焦点を別の所へ動かしたとき、選択が変わったとき、求めた欄がパネルに無いとき）、`GRS` は、本段を当てないこと。'
 const IN_5A_NOT_IN_PANEL = '求めた欄がパネルに無いこと（例: タスクグループを 2 つ選ぶとタスクグループ名の欄は描かれない）も取り下げに数える'
 const CV_9_FRAME = '`GRS` は、ハイライトボックスの枠の欄にも透明（線なし）を並べること。'
 const CV_9_ENTRANCE_WORD =

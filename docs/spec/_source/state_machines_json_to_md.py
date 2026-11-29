@@ -813,7 +813,7 @@ def load():
 
 # The chain IN-4 writes with arrows: 「消費する階層は A → B → … の順」.
 ESCAPE_KEY = 'Esc'
-ESCAPE_CHAIN = re.compile(u'消費する階層は (.+?) の順')
+ESCAPE_CHAIN = re.compile(u'消費する階層[はを] (.+?) の順')
 ESCAPE_ROW = '| IN-4 |'
 REQUIREMENTS = os.path.join(SPEC, '01-04-requirements.md')
 

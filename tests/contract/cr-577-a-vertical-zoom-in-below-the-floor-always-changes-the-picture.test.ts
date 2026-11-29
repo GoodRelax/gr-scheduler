@@ -35,7 +35,7 @@ const ZE_6_NOT_MK_2 = '`GRS` は、表 T-262 の規則を `MK-2`（両軸のズ�
 const ZE_1_ONE =
   '① 形状の比を掛ける前の予定の縦幅が `FR-094` の床で止まっている —— `_assets/tbl-settings.md` の 表 T-201 の `S-4` × `zoomY` が、表 T-201 の `S-4` の下限（`S-6` ÷ `S-5`）以下である。'
 const ZE_3_NO_WRITE =
-  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受けたとき、縦軸の上限（`IMPS-1469`）で止めた値がいまの `zoomY` と等しければ、`GRS` は `zoomY` を書き換えないこと。'
+  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受け、縦軸の上限（`IMPS-1469`）で止めた値がいまの `zoomY` と等しいとき、`GRS` は、`zoomY` を書き換えないこと。'
 const ZE_4_NO_UNSAVED = '`ZE-2` と `ZE-3` で `zoomY` を書き換えないとき、`GRS` は未保存の編集を立てないこと。'
 const ZE_5_MESSAGE = '`ZE-2` と `ZE-3` のとき、`GRS` は `FR-039` の 表 T-260 のメッセージを出すこと。'
 const ZE_5_TEXT =

@@ -22,29 +22,29 @@ import { day, taskOf } from '../unit/cr-430-cross-section-scene'
 type Language = 'ja' | 'en'
 
 const TL_7_ONE_LINE =
-  '担当の語、`:`、半角空白 1 つ、名前の並び の順に、担当が何人でも 1 行で書くこと（MUST）'
+  '`GRS` は、担当の語、`:`、半角空白 1 つ、名前の並び の順に、担当が何人でも 1 行で書くこと'
 const TL_7_THE_WORD =
-  '担当の語は、遅延診断レポートの担当の欄の見出しと同じ語（`FR-038` の辞書の `delayReportColumns` の `DT-2` の語）とすること（MUST）'
+  '`GRS` は、担当の語を、遅延診断レポートの担当の欄の見出しと同じ語（`FR-038` の辞書の `delayReportColumns` の `DT-2` の語）とすること'
 // Why: CR-788 -- the names follow the assignment order (the primary first, AS-13), not the name order.
 const TL_7_THE_ORDER =
   '名前の並びは、担当ラベルが対象にする担当（`FR-059` —— 作業資源で、名前が空でないもの）の名前を、割当の並びの順（主担当が先頭、`FR-008` の 表 T-225 の `AS-13`）に、`,` と半角空白 1 つで繋いだものとする'
 const TL_7_CUT_AT_WHOLE_NAMES =
-  '⭐ 名前の並びが `_assets/tbl-settings.md` の 表 T-206 の `S-513` の字数を超えるときは、先頭から名前を 1 人ずつ丸ごと残し、半角空白 1 つと `…` を続けて止めること（MUST）'
+  '名前の並びが `_assets/tbl-settings.md` の 表 T-206 の `S-513` の字数を超えるとき、`GRS` は、先頭から名前を 1 人ずつ丸ごと残し、半角空白 1 つと `…` を続けて止めること'
 const TL_7_AS_MANY_AS_FIT = '残す名前は、残した並び・半角空白・`…` を合わせて `S-513` を超えない限り多くとる。'
 const TL_7_CUT_INSIDE =
   '先頭の名前 1 つでも収まらないときは、その名前を先頭から `S-513` より 1 少ない字数だけ残し、`…` を続ける。'
 const TL_7_CODE_POINTS = '字数は、文字（Unicode の符号位置）1 つを 1 と数える。'
-const TL_7_NONE = '対象が 1 人もいなければ行を出さない。'
+const TL_7_NONE = '対象が 1 人もいないとき、`GRS` は、担当の行を出さないこと。'
 const TL_7_NO_COUNT_FORM =
-  '⛔ 担当ラベルの `-`（表 T-225 の `AS-2`）も、先頭 1 名と残りの人数の形もコピーしてはならない（MUST NOT）'
+  '`GRS` は、担当の行に、担当ラベルの `-`（表 T-225 の `AS-2`）も、先頭 1 名と残りの人数の形もコピーしないこと'
 // Why: CR-793 -- the progress line ends with the state word in parentheses.
 const TL_8_LINE =
-  '完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと（MUST）'
+  '`GRS` は、完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと'
 const TL_8_THE_WORD =
-  '完了率の語は、`FR-038` の辞書の `delayReportColumns` の `DT-3` の語とすること（MUST）'
+  '`GRS` は、完了率の語を、`FR-038` の辞書の `delayReportColumns` の `DT-3` の語とすること'
 const TL_8_UNROUNDED =
-  '`percentComplete` は、`FR-090` の完了率ラベルと同じく整数と百分率の記号で、丸めずに書くこと（MUST）'
-const TL_8_NO_LINE = '`percentComplete` が空のときと、未着手（`actualStart` が空）のときは行を出さない'
+  '`GRS` は、`percentComplete` を、`FR-090` の完了率ラベルと同じく整数と百分率の記号で、丸めずに書くこと'
+const TL_8_NO_LINE = '`percentComplete` が空のときと、未着手（`actualStart` が空）のとき、`GRS` は、完了率の行を出さないこと'
 const FR_059_WORK_ONLY =
   '担当ラベルを描くとき、`GRS` は、**作業資源だけ**を対象とし、材料資源・費用資源・名前が空の資源を出さないこと。'
 

@@ -19,7 +19,7 @@ const RULING_2026_09_06 =
 describe('FR-098 after CR-363 -- an overflowing band tells nobody', () => {
   it('FR-098 says in as many words that no notice is raised and no row is added to table T-233', () => {
     expect(REQUIREMENTS).toContain(RULING_2026_09_06)
-    expect(REQUIREMENTS).toContain('通知は出さない')
+    expect(REQUIREMENTS).toContain('収まらないことを通知しないこと')
     expect(REQUIREMENTS).toContain('表 T-233 に行を足さない')
   })
 
@@ -37,10 +37,10 @@ describe('FR-098 after CR-363 -- an overflowing band tells nobody', () => {
     // Why: latched whole, not paraphrased, so a rewrite that keeps the
     // overflow but drops the table cannot slip past separate substring checks.
     expect(REQUIREMENTS).toContain(
-      '`GRS` がピン止めしたタスクグループを描かないのは、`FR-018` の 表 T-329 の種類「すべて要る」の行のどれかが成り立たないときと、' +
+      '`GRS` は、ピン止めしたタスクグループを描かない場合を、`FR-018` の 表 T-329 の種類「すべて要る」の行のどれかが成り立たないときと、' +
         '帯が `Task Group Lanes` に収まらず入りきらないときに限ること',
     )
-    expect(REQUIREMENTS).toContain('`GRS` は、ほかの理由でピン止めしたタスクグループを描くのをやめないこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、ピン止めしたタスクグループを描かない場合を、`FR-018` の 表 T-329 の種類「すべて要る」の行のどれかが成り立たないときと、帯が `Task Group Lanes` に収まらず入りきらないときに限ること')
   })
 
   it('⛔ the MUST NOT against filling the Task Group Lanes is gone, and its replacement stands', () => {

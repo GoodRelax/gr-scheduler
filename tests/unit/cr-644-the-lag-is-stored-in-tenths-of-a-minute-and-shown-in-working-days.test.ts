@@ -31,8 +31,8 @@ const FR_009_MINUTES = '`GRS` は、長さを決められない形式（百分�
 const FR_009_DECIMALS = '`GRS` は、ラグの見せる数を小数 2 桁までにすること。'
 // Spec: VC-15, BD-2
 const VC_15_LAG = '⭐ `linkLag` は稼働時間の分として数え（`FR-009` の換算 —— 形式 `7`・`5`・`3`）、先行の瞬間から文書の暦の稼働時間で進めた瞬間と比べる。'
-const VC_15_NOT_JUDGED = '`GRS` は、`FR-009` が解さない形式で `linkLag` が 0 でない依存を、`VC-15` で判じないこと。'
-const BD_2_LAG = '`GRS` は、`linkLag` を `VC-15` と同じく稼働時間の分で数え、文書の暦で進めること。'
+const VC_15_NOT_JUDGED = '`GRS` は、`VC-15` で、`linkLag` が 0 の依存と、`FR-009` が解する形式（`IMPS-359`）のラグを持つ依存だけを判じること。'
+const BD_2_LAG = '`GRS` は、`linkLag` を `VC-15` と同じく稼働時間の分で数えること。`GRS` は、`linkLag` を文書の暦で進めること。'
 const BD_2_ZERO = '`GRS` は、`FR-009` が解さない形式のラグを 0 として流すこと。'
 // Spec: UF-128
 const UF_128 = '文書の暦で稼働日を判じ、数え、進め、ラグを稼働日へ換算する'

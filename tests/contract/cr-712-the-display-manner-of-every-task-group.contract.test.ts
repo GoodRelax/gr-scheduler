@@ -63,9 +63,9 @@ const FR_076_THE_COLUMN_HOLDS_IT = '`GRS` は、理由ごとに画面へどう�
 // Spec: IMPS-1132
 const FR_076_HIDE_IS_CARRIED =
   '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
-const FR_076_NOT_DECIDED_AGAIN = '要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さないこと'
-const FR_076_A_NEW_ROW_HAS_WORDS = '表 T-233 に相乗り（表 T-233 のまとめ方の欄の「語は …」）を持たない行を足す者は、`FR-038` の辞書の原稿にも項を足すこと'
-const FR_076_A_RIDING_ROW_HAS_NONE = '`FR-038` の辞書は、相乗りする行の項を持たないこと'
+const FR_076_NOT_DECIDED_AGAIN = '⚠️ 要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さない'
+const FR_076_A_NEW_ROW_HAS_WORDS = '⚠️ 表 T-233 に相乗り（表 T-233 のまとめ方の欄の「語は …」）を持たない行を足す者は、`FR-038` の辞書の原稿にも項を足す'
+const FR_076_A_RIDING_ROW_HAS_NONE = '⚠️ `FR-038` の辞書は、相乗りする行の項を持たない'
 
 // Why: the rows by display, copied from CR-712 section 3.2, so a row moved in the manuscript alone goes red.
 const HIDDEN = [
@@ -192,7 +192,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   it('table T-033 EX-3 names RS-77, once after the export', () => {
     const ex3 = specTable('T-033').rows.find((one) => one.id === 'EX-3')
     expect(ex3, 'table T-033 has EX-3').toBeDefined()
-    expect((ex3?.cells ?? []).join(' ')).toContain('（表 T-233 の `RS-77`、書き出しの後に 1 回）')
+    expect((ex3?.cells ?? []).join(' ')).toContain('相手側での更新が要ることを、書き出しの後に 1 回通知すること（表 T-233 の `RS-77`）')
   })
 
   it('a refusal of the import check rides as the manuscript says: T-220, NT-1, show, IV-17 on RS-21', () => {

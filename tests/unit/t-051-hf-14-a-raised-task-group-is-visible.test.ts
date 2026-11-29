@@ -304,7 +304,7 @@ describe('the manuscript still says what these cases read', () => {
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、立てたタスクグループを見せるために、縦の倍率を書き換えないこと。')
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、立てたタスクグループを見せるのに、表示位置を送るだけで済ませないこと。')
     expect(says('T-051', 'HF-14')).toContain(
-      'これは `HF-17` の「タスクグループが見える位置まで送ること（MUST）」と同じ 1 つの約束である',
+      'これは、足したタスクグループが見える位置まで表示位置を送るという `HF-17` の定めと同じ 1 つの約束である',
     )
   })
 

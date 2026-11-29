@@ -32,7 +32,7 @@ const FR_028_NEVER_THROWS =
   '呼び手が `Agent API` の関数を呼んだとき、`GRS` は、受理したか否かを値で返すこと。`GRS` は、`Agent API` の呼び出しで例外を投げないこと。'
 
 const AG_9A_WHAT_A_REFUSAL_CARRIES =
-  'ードのダイアログを出さずに値で返せること | FR-064 |\n| AG-8 | 画像化に失敗したときも、呼び出した側が**失敗を値で受け取れること** | FR-064 |\n| AG-9a | **拒否の値には、拒否された対象・理由の区分・現在の刻印を含めること（MUST）'
+  'ードのダイアログを出さずに値で返せるようにすること。 | FR-064 |\n| AG-8 | もし `Agent API` の画像化に失敗した場合、`GRS` は、失敗を値で呼び出した側に返すこと。 | FR-064 |\n| AG-9a | `GRS` は、拒否の値に、拒否された対象・理由の区分・現在の刻印を含めること。'
 
 const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),

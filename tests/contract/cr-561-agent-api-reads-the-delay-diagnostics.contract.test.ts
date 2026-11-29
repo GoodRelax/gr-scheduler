@@ -34,7 +34,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 const AM_19_RETURNS = '遅延診断のレポート（`FR-134` の 表 T-317）を凍結した値で返す。'
 const AM_19_NO_WRITE = '画面の値も文書も書かない'
-const AG_4_COPY = '読み出しは**凍結された複製**を返すこと。'
+const AG_4_COPY = '`GRS` は、読み出しに凍結された複製を返すこと。'
 const AG_4_UNCHANGED = '受け取った側がそれを書き換えても本体が変わらない'
 const FR_134_TWO_READERS =
   '`GRS` は、診断の結果のレポートを、人には遅延診断レポートの窓（`_assets/tbl-glossary.md` の `U-66`）として、AI には `Agent API` の 表 T-107 の `AM-19` の値として渡すこと。'

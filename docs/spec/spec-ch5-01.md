@@ -22,6 +22,8 @@
 
 **図 F-012 — 層と依存の向き**
 
+traces: FR-093, NFR-013
+
 ```mermaid
 graph RL
     Fw["Framework"]:::framework -->|"宣言されたインターフェースを実装する"| Ad
@@ -29,10 +31,12 @@ graph RL
     Uc["UseCase"]:::usecase -->|"エンティティと計算を使う"| Lay
     subgraph Ent["Entity"]
         direction RL
-        Lay["layoutEngine"]:::entity -->|"文書のデータを読む"| Mdl["documentModel"]:::entity
+        Lay["layoutEngine"]:::layoutengine -->|"文書のデータを読む"| Mdl["documentModel"]:::documentmodel
     end
 
-    classDef entity fill:#FF8C00,stroke:#333,color:#000
+    style Ent fill:#FF8C00,stroke:#333,color:#000
+    classDef documentmodel fill:#FFD1A3,stroke:#333,color:#000
+    classDef layoutengine fill:#FFB870,stroke:#333,color:#000
     classDef usecase fill:#FFD700,stroke:#333,color:#000
     classDef adapter fill:#90EE90,stroke:#333,color:#000
     classDef framework fill:#87CEEB,stroke:#333,color:#000
@@ -41,6 +45,7 @@ graph RL
 矢印は依存の向きを表し、ラベルはその依存が何のためかを表す。  
 外向きの辺は 1 本も無い。  
 本図は層の凡例であり、**コンポーネントどうしの辺は Chapter 5.2 が持つ。**  
+`Entity` の色は `#FF8C00` であり、その内側の 2 つは同じ色相の淡い色で塗り分ける —— `documentModel` は `#FFD1A3`、`layoutEngine` は `#FFB870` であり、図 F-013 の 2 つの枠と同じ色である。  
 層を飛び越す例（`LR-1`）は 図 F-015 が持つ。
 
 **表 T-060 — 層**
@@ -102,59 +107,59 @@ graph RL
 
 **表 T-062 — コンポーネント**
 
-| 行 ID | 層 | コンポーネント | 責務 | 正 |
-| --- | --- | --- | --- | --- |
-| CP-1 | `documentModel` | `Schedule` | スケジュールデータの群と、その不変条件。<br>予実の状態と遅れの判別。<br>暦に従った稼働日の数え上げ | 表 T-052 の `DR-2` / `FR-010`（表 T-019a）/ `FR-047`（表 T-021b）/ `FR-054` |
-| CP-2 | `documentModel` | `DocumentSettings` | 見せ方の群。<br>保存する値と、その下限・上限 | 表 T-052 の `DR-3` / `FR-063` |
-| CP-3 | `documentModel` | `DocumentStamp` | 文書刻印と、版を進める純粋関数 | 表 T-052 の `DR-4` / `FR-063` |
-| CP-4 | `documentModel` | `EditHistory` | 取り消しの履歴。<br>不変の値として持つ | `FR-031` |
-| CP-5 | `layoutEngine` | `ScheduleLayout` | 時間軸、ラベル幅の概算、`Task Groups` の配置、表示量の増減、全体表示 | `FR-017` / `FR-093` / `FR-003` / `FR-018` / `FR-055` |
-| CP-6 | `layoutEngine` | `ScheduleGeometry` | 描くものの頂点。<br>バー・依存線・イナズマ線・カーソル・注記・透かし | `FR-094` / `FR-009` / `FR-014` |
-| CP-7 | `layoutEngine` | `ItemHitArea` | ポインターが指すアイテムの判定 | 表 T-023c の `SL-1` |
-| CP-8 | `UseCase` | `ApplyDocumentChange` | **文書への書き込みの唯一の経路。<br>** 照合・全か無か・履歴・刻印・通知 | 表 T-042 の `MS-1` / `FR-028` / `AG-2` / `AG-3` / `FR-031` / `FR-063` |
-| CP-9 | `UseCase` | `EditDocument` | 集約ごとの編集。<br>検証して新しい文書を返すだけで、確定させない | 表 T-027 / `FR-088` |
-| CP-10 | `UseCase` | `ImportDocument` | 取り込みと合流 | `FR-087` / `FR-022` |
-| CP-11 | `UseCase` | `UndoEdit` | 履歴を 1 段戻す | `FR-031` |
-| CP-12 | `UseCase` | `RedoEdit` | 履歴を 1 段進める | `FR-031` |
-| CP-13 | `UseCase` | `ValidateImportedDocument` | 信頼できない入力の検証。<br>取り込みの 3 経路が共有する | `FR-023` / `NFR-009` |
-| CP-14 | `UseCase` | `ChooseStartupDocument` | 起動時に開く文書を決める | `FR-062` / 表 T-034 |
-| CP-15 | `UseCase` | `NotifyChangeWatchers` | 確定を購読者へ配る | 表 T-035 の `AG-6` |
-| CP-17 | `Adapter` | `AgentApiEndpoint` | `Agent API` を設置する。<br>既定で公開しない。<br>`SnapshotSource` を宣言する | `FR-028` / `FR-065` / 表 T-035 / 表 T-107 |
-| CP-18 | `Adapter` | `InputCommandTranslator` | 画面の入力を、操作と、どこで何が起きたかを運ぶ出来事へ変える。<br>`InputSource` を宣言する | `FR-016` / `FR-070` |
-| CP-19 | `Adapter` | `SvgRenderer` | 幾何から SVG 文字列を作る。<br>`SvgSurface` を宣言する | `FR-080` |
-| CP-20 | `Adapter` | `DocumentCodec` | `GRS JSON`・`MSPDI`・`GRS HTML` を文書と相互変換する。<br>`AppShellSource` を宣言する | `FR-024` / `FR-021` / `FR-056` / `FR-057` / `FR-067` |
-| CP-21 | `Adapter` | `ImageExporter` | 画像として書き出す。<br>表 T-076 が「描く」と定めた UI パーツを組み立てる。<br>⛔ 縦に収まらないときは、絵を返さずに拒む（`FR-025`）。<br> `Rasterizer` を宣言する | `FR-025` / `FR-080` |
-| CP-22 | `Adapter` | `FileGateway` | ファイルの読み書き。<br>`FileStore` を宣言する | `FR-060` / 表 T-024 |
-| CP-24 | `Adapter` | `ClipboardGateway` | クリップボードへ出す。<br>`Clipboard` を宣言する | `FR-033` / `FR-068` |
-| CP-25 | `Framework` | `SingleHtmlShell` | 起動と結線。<br>起動の順序は 表 T-077、フレームを起こす契機の観測は 表 T-078 に従う。<br> **現在値を保持する。<br>** 保存しない画面とセッションの値は、セッションの現在値 1 つとして保持し、出来事を 1 段進めて差し替え、返った副作用を実行して、その結果を出来事で戻す（`CP-39`）。<br> **フレームの先頭で画面の矩形とレイアウトと幾何を 1 回計算して配り**、描画を回し、入力を渡す。<br>埋め込みの入れ物を持ち、公開点を置く。<br>`SnapshotSource` と `AppShellSource` の実装 | `FR-067` / `FR-065` / `NFR-011` / 5.6 の ADR-001 |
-| CP-26 | `Framework` | `DomSvgSurface` | `SvgSurface` の実装 | — |
-| CP-27 | `Framework` | `DomInputSource` | `InputSource` の実装 | — |
-| CP-28 | `Framework` | `FileSystemAccessFileStore` | `FileStore` の実装。<br>**ファイルのハンドルを保持する** | `FR-060` |
-| CP-30 | `Framework` | `BrowserClipboard` | `Clipboard` の実装 | `FR-033` |
-| CP-31 | `Framework` | `CanvasRasterizer` | `Rasterizer` の実装 | `FR-025` |
-| CP-32 | `documentModel` | `Selection` | 選ばれている対象の集合と、選んだ順序。<br>文書に保存しない。<br>文書に無くなった対象を指さない（`FR-081` の結び） | 表 T-023c の `SL-1` / `SL-7b` / `SL-8` / 表 T-023c の結び |
-| CP-34 | `documentModel` | `Document` | **文書ルートの合成と、`DR-1` の不変条件**（ルートに 3 群だけを置く／群に属する値をルート直下へ直に置かない） | 表 T-052 の `DR-1` |
-| CP-35 | `layoutEngine` | `ScreenRegions` | **画面の各部の矩形**（各部の名は 表 T-103 が持つ）と、ポインターがどの領域にあるかの判定 | `FR-051` |
-| CP-36 | `documentModel` | `ScreenState` | **画面の値が運ぶ型と、`Esc` が次に消費する段の判定** —— 覚えた実績（`FR-107` の 表 T-270 の「押下の巡り」で 中断 → 未着手 のときに外した実績。<br>⛔ 文書に保存しない）と、`Dual Cursor` の追従側（表 T-029a の `DC-2`）の型、表 T-028 の `IN-4` の段の判定。<br>⭐ 画面の値の状態そのもの（構え、表 T-206 の `S-99e` / `S-99f` / `S-99g` / `S-144` ほか）は 表 T-280 が持ち、その型は `CP-39` にある | `FR-053` / `FR-071` / `FR-107` / 表 T-023b |
-| CP-37 | `Adapter` | `ScreenRenderer` | `Schedule Canvas` の外側の UI パーツの記述を作る。<br>`ScreenSurface` を宣言する | `FR-051` / `FR-006` / `FR-036` / `FR-053` / `FR-076` |
-| CP-38 | `Framework` | `DomScreenSurface` | `ScreenSurface` の実装 | — |
-| CP-39 | `UseCase` | `AdvanceScreenSession` | 保存しない画面とセッションの流れを、出来事を受けて 1 段進め、次の状態と副作用の列を返す。<br>副作用を実行しない | 5.6 の ADR-002 / 表 T-249 / 表 T-250 / 表 T-280 / 表 T-286 / 表 T-289 / 表 T-290 / 表 T-292 / 表 T-293 / 表 T-295 / 表 T-296 |
-| CP-40 | `Adapter` | `McpToolTranslator` | MCP の道具と `Agent API` のメンバのあいだで、呼び出しと答えを相互に写す。<br>取次のプロセスに載り、ページには載らない | `FR-150` / 表 T-035 の `AG-12` / 表 T-107 |
-| CP-41 | `Framework` | `McpRelayServer` | MCP の客の呼び出しを、自分が配ったページへ運ぶ。<br>運ぶために持つ値（鍵・繋いだページ・待っている呼び出し・溜めた変更の通知）を保持する。<br>取次のプロセスに載り、ページには載らない | `FR-150` / 表 T-035 の `AG-12` |
-| CP-42 | `UseCase` | `PlaceTask` | `UC-001` の UseCase。<br>押した点と離した点から、置くタスクの期間を決める | `UC-001` / `FR-001` / `FR-103` |
-| CP-43 | `UseCase` | `ArrangeTaskGroups` | `UC-002` の UseCase。<br>タスクグループの木の状態の書き込みと、親の下に新しいタスクグループを立てる書き込みを作る | `UC-002` / 表 T-328 |
-| CP-44 | `UseCase` | `EditTaskProperties` | `UC-003` の UseCase。<br>担当を消す前に、割当が解かれるタスクを問うかを決める | `UC-003` / `FR-099` |
-| CP-45 | `UseCase` | `LinkTasks` | `UC-004` の UseCase。<br>先行タスクの辺からポインターまで、仮の依存の線を描く | `UC-004` / `FR-009` |
-| CP-46 | `UseCase` | `RecordActuals` | `UC-005` の UseCase。<br>進捗ステータスマークを引いて離したとき、実績をどこから始めるかを決める | `UC-005` / 表 T-245 の `GO-9` / 表 T-240 の `DM-2` |
-| CP-47 | `UseCase` | `FindDelays` | `UC-006` の UseCase。<br>基準日の時点でタスクが遅れている稼働日数を答える | `UC-006` / `FR-047` |
-| CP-48 | `UseCase` | `ShowRange` | `UC-007` の UseCase。<br>保存した表示の場所が、文書の中の場所をまだ指しているかを決める | `UC-007` / 表 T-024a の `OP-10` |
-| CP-49 | `UseCase` | `AnnotateSchedule` | `UC-008` の UseCase。<br>コメントボックスの線先を、タスクグループの上の点に置く | `UC-008` / 表 T-221 の `LF-15` |
-| CP-50 | `UseCase` | `ShowConfidentialSchedule` | `UC-009` の UseCase。<br>透かしが名を出す者と、透かし解除の答えが透かしを外すかを決める | `UC-009` / `FR-020` |
-| CP-51 | `UseCase` | `ExchangeWithWbsMaster` | `UC-010` の UseCase。<br>使えない日付のために落とすタスクを選び、作業量の値を持つ文書を見分ける | `UC-010` / `FR-023` / 表 T-033 の `EX-3` |
-| CP-52 | `UseCase` | `SaveAndShareDocument` | `UC-011` の UseCase。<br>保存する文書に、書いた時刻の刻印を押す | `UC-011` / 表 T-058 の `AT-140` |
-| CP-53 | `UseCase` | `MergeSchedules` | `UC-014` の UseCase。<br>同じマスタの前回の取り込みから消えたタスクの名を挙げる | `UC-014` / 表 T-032 の `MG-11` |
-| CP-54 | `UseCase` | `OperateThroughAgentApi` | `UC-012` の UseCase。<br>書き込みの経路の拒否を、AI エージェントに返す理由と規則の行へ写す | `UC-012` / 表 T-400 の `AV-4` |
-| CP-55 | `UseCase` | `RunDelayDiagnostics` | `UC-015` の UseCase。<br>文書の暦で遅延診断を求める | `UC-015` / `FR-130` |
+| 行 ID | 層 | コンポーネント | 責務 | 公開インターフェース | 正 | traces |
+| --- | --- | --- | --- | --- | --- | --- |
+| CP-1 | `documentModel` | `Schedule` | スケジュールデータの群と、その不変条件。<br>予実の状態と遅れの判別。<br>暦に従った稼働日の数え上げ | 表 T-064 の `PI-1` | 表 T-052 の `DR-2` / `FR-010`（表 T-019a）/ `FR-047`（表 T-021b）/ `FR-054` | FR-010, FR-024, FR-047, FR-054 |
+| CP-2 | `documentModel` | `DocumentSettings` | 見せ方の群。<br>保存する値と、その下限・上限 | 表 T-064 の `PI-2` | 表 T-052 の `DR-3` / `FR-063` | FR-024, FR-063 |
+| CP-3 | `documentModel` | `DocumentStamp` | 文書刻印と、版を進める純粋関数 | 表 T-064 の `PI-3` | 表 T-052 の `DR-4` / `FR-063` | FR-024, FR-063 |
+| CP-4 | `documentModel` | `EditHistory` | 取り消しの履歴。<br>不変の値として持つ | 表 T-064 の `PI-4` | `FR-031` | FR-031 |
+| CP-5 | `layoutEngine` | `ScheduleLayout` | 時間軸、ラベル幅の概算、`Task Groups` の配置、表示量の増減、全体表示 | 表 T-064 の `PI-5` | `FR-017` / `FR-093` / `FR-003` / `FR-018` / `FR-055` | FR-003, FR-017, FR-018, FR-055, FR-093 |
+| CP-6 | `layoutEngine` | `ScheduleGeometry` | 描くものの頂点。<br>バー・依存線・イナズマ線・カーソル・注記・透かし | 表 T-064 の `PI-6` | `FR-094` / `FR-009` / `FR-014` | FR-009, FR-014, FR-094 |
+| CP-7 | `layoutEngine` | `ItemHitArea` | ポインターが指すアイテムの判定 | 表 T-064 の `PI-7` | 表 T-023c の `SL-1` | FR-081, FR-104, FR-105 |
+| CP-8 | `UseCase` | `ApplyDocumentChange` | **文書への書き込みの唯一の経路。<br>** 照合・全か無か・履歴・刻印・通知 | 表 T-064 の `PI-8` | 表 T-042 の `MS-1` / `FR-028` / `AG-2` / `AG-3` / `FR-031` / `FR-063` | FR-028, FR-031, FR-063, FR-064 |
+| CP-9 | `UseCase` | `EditDocument` | 集約ごとの編集。<br>検証して新しい文書を返すだけで、確定させない | 表 T-064 の `PI-9` | 表 T-027 / `FR-088` | FR-031, FR-088 |
+| CP-10 | `UseCase` | `ImportDocument` | 取り込みと合流 | 表 T-064 の `PI-10` | `FR-087` / `FR-022` | FR-022, FR-087 |
+| CP-11 | `UseCase` | `UndoEdit` | 履歴を 1 段戻す | 表 T-064 の `PI-11` | `FR-031` | FR-031 |
+| CP-12 | `UseCase` | `RedoEdit` | 履歴を 1 段進める | 表 T-064 の `PI-12` | `FR-031` | FR-031 |
+| CP-13 | `UseCase` | `ValidateImportedDocument` | 信頼できない入力の検証。<br>取り込みの 3 経路が共有する | 表 T-064 の `PI-13` | `FR-023` / `NFR-009` | FR-023, NFR-009 |
+| CP-14 | `UseCase` | `ChooseStartupDocument` | 起動時に開く文書を決める | 表 T-064 の `PI-14` | `FR-062` / 表 T-034 | FR-062 |
+| CP-15 | `UseCase` | `NotifyChangeWatchers` | 確定を購読者へ配る | 表 T-064 の `PI-15` | 表 T-035 の `AG-6` | FR-064 |
+| CP-17 | `Adapter` | `AgentApiEndpoint` | `Agent API` を設置する。<br>既定で公開しない。<br>`SnapshotSource` を宣言する | 表 T-064 の `PI-17` | `FR-028` / `FR-065` / 表 T-035 / 表 T-107 | FR-028, FR-064, FR-065 |
+| CP-18 | `Adapter` | `InputCommandTranslator` | 画面の入力を、操作と、どこで何が起きたかを運ぶ出来事へ変える。<br>`InputSource` を宣言する | 表 T-064 の `PI-18` | `FR-016` / `FR-070` | FR-016, FR-070 |
+| CP-19 | `Adapter` | `SvgRenderer` | 幾何から SVG 文字列を作る。<br>`SvgSurface` を宣言する | 表 T-064 の `PI-19` | `FR-080` | FR-080 |
+| CP-20 | `Adapter` | `DocumentCodec` | `GRS JSON`・`MSPDI`・`GRS HTML` を文書と相互変換する。<br>`AppShellSource` を宣言する | 表 T-064 の `PI-20` | `FR-024` / `FR-021` / `FR-056` / `FR-057` / `FR-067` | FR-021, FR-024, FR-056, FR-057, FR-067 |
+| CP-21 | `Adapter` | `ImageExporter` | 画像として書き出す。<br>表 T-076 が「描く」と定めた UI パーツを組み立てる。<br>⛔ 縦に収まらないときは、絵を返さずに拒む（`FR-025`）。<br> `Rasterizer` を宣言する | 表 T-064 の `PI-21` | `FR-025` / `FR-080` | FR-025, FR-080 |
+| CP-22 | `Adapter` | `FileGateway` | ファイルの読み書き。<br>`FileStore` を宣言する | 表 T-064 の `PI-22` | `FR-060` / 表 T-024 | FR-021, FR-060 |
+| CP-24 | `Adapter` | `ClipboardGateway` | クリップボードへ出す。<br>`Clipboard` を宣言する | 表 T-064 の `PI-24` | `FR-033` / `FR-068` | FR-033, FR-068 |
+| CP-25 | `Framework` | `SingleHtmlShell` | 起動と結線。<br>起動の順序は 表 T-077、フレームを起こす契機の観測は 表 T-078 に従う。<br> **現在値を保持する。<br>** 保存しない画面とセッションの値は、セッションの現在値 1 つとして保持し、出来事を 1 段進めて差し替え、返った副作用を実行して、その結果を出来事で戻す（`CP-39`）。<br> **フレームの先頭で画面の矩形とレイアウトと幾何を 1 回計算して配り**、描画を回し、入力を渡す。<br>埋め込みの入れ物を持ち、公開点を置く。<br>`SnapshotSource` と `AppShellSource` の実装 | 表 T-064 の `PI-25` | `FR-067` / `FR-065` / `NFR-011` / 5.6 の ADR-001 | FR-065, FR-067, NFR-011 |
+| CP-26 | `Framework` | `DomSvgSurface` | `SvgSurface` の実装 | 表 T-064 の `PI-26` | — | FR-080 |
+| CP-27 | `Framework` | `DomInputSource` | `InputSource` の実装 | 表 T-064 の `PI-27` | — | FR-016, FR-070 |
+| CP-28 | `Framework` | `FileSystemAccessFileStore` | `FileStore` の実装。<br>**ファイルのハンドルを保持する** | 表 T-064 の `PI-28` | `FR-060` | FR-060 |
+| CP-30 | `Framework` | `BrowserClipboard` | `Clipboard` の実装 | 表 T-064 の `PI-30` | `FR-033` | FR-033 |
+| CP-31 | `Framework` | `CanvasRasterizer` | `Rasterizer` の実装 | 表 T-064 の `PI-31` | `FR-025` | FR-025 |
+| CP-32 | `documentModel` | `Selection` | 選ばれている対象の集合と、選んだ順序。<br>文書に保存しない。<br>文書に無くなった対象を指さない（`FR-081` の結び） | 表 T-064 の `PI-32` | 表 T-023c の `SL-1` / `SL-7b` / `SL-8` / 表 T-023c の結び | FR-081 |
+| CP-34 | `documentModel` | `Document` | **文書ルートの合成と、`DR-1` の不変条件**（ルートに 3 群だけを置く／群に属する値をルート直下へ直に置かない） | 表 T-064 の `PI-34` | 表 T-052 の `DR-1` | FR-024 |
+| CP-35 | `layoutEngine` | `ScreenRegions` | **画面の各部の矩形**（各部の名は 表 T-103 が持つ）と、ポインターがどの領域にあるかの判定 | 表 T-064 の `PI-35` | `FR-051` | FR-051 |
+| CP-36 | `documentModel` | `ScreenState` | **画面の値が運ぶ型と、`Esc` が次に消費する段の判定** —— 覚えた実績（`FR-107` の 表 T-270 の「押下の巡り」で 中断 → 未着手 のときに外した実績。<br>⛔ 文書に保存しない）と、`Dual Cursor` の追従側（表 T-029a の `DC-2`）の型、表 T-028 の `IN-4` の段の判定。<br>⭐ 画面の値の状態そのもの（構え、表 T-206 の `S-99e` / `S-99f` / `S-99g` / `S-144` ほか）は 表 T-280 が持ち、その型は `CP-39` にある | 表 T-064 の `PI-36` | `FR-053` / `FR-071` / `FR-107` / 表 T-023b | FR-016, FR-053, FR-071, FR-107 |
+| CP-37 | `Adapter` | `ScreenRenderer` | `Schedule Canvas` の外側の UI パーツの記述を作る。<br>`ScreenSurface` を宣言する | 表 T-064 の `PI-37` | `FR-051` / `FR-006` / `FR-036` / `FR-053` / `FR-076` | FR-006, FR-036, FR-051, FR-053, FR-076 |
+| CP-38 | `Framework` | `DomScreenSurface` | `ScreenSurface` の実装 | 表 T-064 の `PI-38` | — | FR-006, FR-036, FR-051, FR-053, FR-076 |
+| CP-39 | `UseCase` | `AdvanceScreenSession` | 保存しない画面とセッションの流れを、出来事を受けて 1 段進め、次の状態と副作用の列を返す。<br>副作用を実行しない | 表 T-064 の `PI-39` | 5.6 の ADR-002 / 表 T-249 / 表 T-250 / 表 T-280 / 表 T-286 / 表 T-289 / 表 T-290 / 表 T-292 / 表 T-293 / 表 T-295 / 表 T-296 | NFR-010, FR-016, FR-018, FR-065, FR-076, FR-081, FR-091, FR-100, FR-102 |
+| CP-40 | `Adapter` | `McpToolTranslator` | MCP の道具と `Agent API` のメンバのあいだで、呼び出しと答えを相互に写す。<br>取次のプロセスに載り、ページには載らない | 表 T-064 の `PI-40` | `FR-150` / 表 T-035 の `AG-12` / 表 T-107 | FR-064, FR-150 |
+| CP-41 | `Framework` | `McpRelayServer` | MCP の客の呼び出しを、自分が配ったページへ運ぶ。<br>運ぶために持つ値（鍵・繋いだページ・待っている呼び出し・溜めた変更の通知）を保持する。<br>取次のプロセスに載り、ページには載らない | 表 T-064 の `PI-41` | `FR-150` / 表 T-035 の `AG-12` | FR-064, FR-150 |
+| CP-42 | `UseCase` | `PlaceTask` | `UC-001` の UseCase。<br>押した点と離した点から、置くタスクの期間を決める | 表 T-064 の `PI-42` | `UC-001` / `FR-001` / `FR-103` | UC-001, FR-001, FR-103 |
+| CP-43 | `UseCase` | `ArrangeTaskGroups` | `UC-002` の UseCase。<br>タスクグループの木の状態の書き込みと、親の下に新しいタスクグループを立てる書き込みを作る | 表 T-064 の `PI-43` | `UC-002` / 表 T-328 | UC-002, FR-004, FR-018 |
+| CP-44 | `UseCase` | `EditTaskProperties` | `UC-003` の UseCase。<br>担当を消す前に、割当が解かれるタスクを問うかを決める | 表 T-064 の `PI-44` | `UC-003` / `FR-099` | UC-003, FR-099 |
+| CP-45 | `UseCase` | `LinkTasks` | `UC-004` の UseCase。<br>先行タスクの辺からポインターまで、仮の依存の線を描く | 表 T-064 の `PI-45` | `UC-004` / `FR-009` | UC-004, FR-009 |
+| CP-46 | `UseCase` | `RecordActuals` | `UC-005` の UseCase。<br>進捗ステータスマークを引いて離したとき、実績をどこから始めるかを決める | 表 T-064 の `PI-46` | `UC-005` / 表 T-245 の `GO-9` / 表 T-240 の `DM-2` | UC-005, FR-043, FR-103 |
+| CP-47 | `UseCase` | `FindDelays` | `UC-006` の UseCase。<br>基準日の時点でタスクが遅れている稼働日数を答える | 表 T-064 の `PI-47` | `UC-006` / `FR-047` | UC-006, FR-047 |
+| CP-48 | `UseCase` | `ShowRange` | `UC-007` の UseCase。<br>保存した表示の場所が、文書の中の場所をまだ指しているかを決める | 表 T-064 の `PI-48` | `UC-007` / 表 T-024a の `OP-10` | UC-007, FR-087 |
+| CP-49 | `UseCase` | `AnnotateSchedule` | `UC-008` の UseCase。<br>コメントボックスの線先を、タスクグループの上の点に置く | 表 T-064 の `PI-49` | `UC-008` / 表 T-221 の `LF-15` | UC-008, FR-019 |
+| CP-50 | `UseCase` | `ShowConfidentialSchedule` | `UC-009` の UseCase。<br>透かしが名を出す者と、透かし解除の答えが透かしを外すかを決める | 表 T-064 の `PI-50` | `UC-009` / `FR-020` | UC-009, FR-020 |
+| CP-51 | `UseCase` | `ExchangeWithWbsMaster` | `UC-010` の UseCase。<br>使えない日付のために落とすタスクを選び、作業量の値を持つ文書を見分ける | 表 T-064 の `PI-51` | `UC-010` / `FR-023` / 表 T-033 の `EX-3` | UC-010, FR-023, FR-057, FR-341 |
+| CP-52 | `UseCase` | `SaveAndShareDocument` | `UC-011` の UseCase。<br>保存する文書に、書いた時刻の刻印を押す | 表 T-064 の `PI-52` | `UC-011` / 表 T-058 の `AT-140` | UC-011, FR-101 |
+| CP-53 | `UseCase` | `MergeSchedules` | `UC-014` の UseCase。<br>同じマスタの前回の取り込みから消えたタスクの名を挙げる | 表 T-064 の `PI-53` | `UC-014` / 表 T-032 の `MG-11` | UC-014, FR-056 |
+| CP-54 | `UseCase` | `OperateThroughAgentApi` | `UC-012` の UseCase。<br>書き込みの経路の拒否を、AI エージェントに返す理由と規則の行へ写す | 表 T-064 の `PI-54` | `UC-012` / 表 T-400 の `AV-4` | UC-012, FR-028, FR-064 |
+| CP-55 | `UseCase` | `RunDelayDiagnostics` | `UC-015` の UseCase。<br>文書の暦で遅延診断を求める | 表 T-064 の `PI-55` | `UC-015` / `FR-130` | UC-015, FR-130 |
 
 `CP-42`〜`CP-55` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
 UseCase の名は見出しの括弧の名を写したものである。  
@@ -163,7 +168,10 @@ UseCase の名は見出しの括弧の名を写したものである。
 各コンポーネントの内側のユニットと、公開するインターフェースは Chapter 5.3 が宣言する。  
 本表が定めるのはコンポーネントの境界だけである。  
 ⭐ 本表の `正` の欄は、そのコンポーネントの寸法と規則の根拠がどの表と要求に在るかを示す。  
-要求を負うユニット（持ち主）は 表 T-075 の `負う要求` の欄が示す —— 2 つの欄は粒度が違うので、別のユニットを指して見えても食い違いではない。
+要求を負うユニット（持ち主）は 表 T-075 の `負う要求` の欄が示す —— 2 つの欄は粒度が違うので、別のユニットを指して見えても食い違いではない。  
+本表の `公開インターフェース` の欄は、そのコンポーネントの公開インターフェース（5.3）を持つ 表 T-064 の行を指す（`PI-n` は `CP-n` と同じコンポーネントである）。  
+本表の `traces` の欄は、そのコンポーネントが満たす要求とユースケースの ID を持つ。  
+インターフェースを実装するだけの `Framework` のコンポーネントは、そのインターフェースを宣言したコンポーネントと同じ要求を指す。
 
 **規約のうち、意図して満たさないものが 2 つある。**
 
@@ -206,6 +214,8 @@ UseCase の名は見出しの括弧の名を写したものである。
 
 **図 F-013 — コンポーネントと層**
 
+traces: FR-028, FR-093, FR-150, NFR-013
+
 [![コンポーネントと層](_assets/fig-components.svg)](_assets/fig-components.svg)
 
 **図をクリックすると原寸で開く。**
@@ -215,12 +225,16 @@ UseCase の名は見出しの括弧の名を写したものである。
 
 **図 F-014 — 書き込みの経路**
 
+traces: FR-028, FR-031, FR-063, FR-064
+
 [![図 F-014 — 書き込みの経路](_assets/view-write.svg)](_assets/view-write.svg)
 
 **描画が書き込みの経路を通らないことを 図 F-015 に示す。**  
 SVG を作るコンポーネントは `Adapter` にあるが、`UseCase` を通らずに `layoutEngine` を直接読む。
 
 **図 F-015 — 読み取りの経路**
+
+traces: FR-051, FR-080, FR-094
 
 [![図 F-015 — 読み取りの経路](_assets/view-read.svg)](_assets/view-read.svg)
 
@@ -229,12 +243,16 @@ SVG を作るコンポーネントは `Adapter` にあるが、`UseCase` を通�
 
 **図 F-016 — 出し入れの経路**
 
+traces: FR-023, FR-021, FR-024, FR-025, FR-033, FR-060, FR-087
+
 [![図 F-016 — 出し入れの経路](_assets/view-io.svg)](_assets/view-io.svg)
 
 シェルが結線し、開く文書を決め、`Agent API` を公開するまでを 図 F-017 に示す。  
 開く文書の順は 表 T-034 が持つ。
 
 **図 F-017 — 起動の経路**
+
+traces: FR-062, FR-065, FR-067, NFR-011
 
 [![図 F-017 — 起動の経路](_assets/view-startup.svg)](_assets/view-startup.svg)
 

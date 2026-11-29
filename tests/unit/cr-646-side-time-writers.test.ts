@@ -41,7 +41,7 @@ describe('CR-646 the manuscript as these cases read it', () => {
     expect(specTable('T-350').rows.map((one) => one.id)).toEqual([
       'WT-1', 'WT-2', 'WT-3', 'WT-4', 'WT-5', 'WT-6', 'WT-7', 'WT-8', 'WT-9', 'WT-10',
     ])
-    expect(REQUIREMENTS).toContain('**`GRS` が書く日時の時刻は 表 T-350 に従うこと（MUST）**')
+    expect(REQUIREMENTS).toContain('`GRS` は、**書く日時の時刻を 表 T-350 に従って決めること**')
   })
 
   it('S-482 / S-483 (T-209): the defaults the settings table holds reach the generated values', () => {

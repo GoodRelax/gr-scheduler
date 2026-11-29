@@ -1367,10 +1367,10 @@ describe('HF-14 of 表 T-051 (MUST) -- 既定の名前でタスクグループ�
 
     expect(cells).toContain('配下に足すボタンを押したとき、`GRS` は、押した瞬間に既定の名前でタスクグループを立てること。')
     expect(cells).toContain('配下に足すボタンを押したとき、`GRS` は、立てたタスクグループのプロパティパネルを出し、名前の欄で名づけさせること。')
-    expect(cells).toContain('`GRS` は、改名と別の名づけの道を作らないこと。')
+    expect(cells).toContain('`GRS` は、名づけの道を、`FR-085` が改名について定める道と同じものにすること。')
     expect(cells).toContain('`GRS` は、名づけの道を、`FR-085` が改名について定める道と同じものにすること。')
     expect(cells).toContain('`GRS` は、既定の名前を表示語として持つこと（置き場は `FR-038` の辞書）。')
-    expect(cells).toContain('仕様書が規則として綴りを刷ってはならない（MUST NOT）')
+    expect(cells).toContain('仕様書は既定の名前の綴りを規則として刷らない')
 
     // Why: held negatively: the row keeps a history note repeating the withdrawn words
     // without their MUST, so only a revival of the rules turns this red.
@@ -1384,7 +1384,7 @@ describe('HF-14 of 表 T-051 (MUST) -- 既定の名前でタスクグループ�
       join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
       'utf8',
     ))
-    const pointer = /名前は `FR-038` の辞書の `([A-Za-z]+)` の `([A-Za-z]+)` の語とすること（MUST）/.exec(
+    const pointer = /`GRS` は、作るタスクグループの名前を、`FR-038` の辞書の `([A-Za-z]+)` の `([A-Za-z]+)` の語とすること/.exec(
       requirements,
     )
     expect(pointer, '表 T-050 no longer points at the dictionary for the default name').not.toBeNull()

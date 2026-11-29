@@ -17,25 +17,25 @@ const ONLY_A_PERSON_WRITES_THE_PARENT =
 // Spec: IX-12, T-241
 // Why: CR-690 -- the span reaches the screen only through the fit (FX-2); setting and fixing it never moves the view.
 const SPAN_DOES_NOT_MOVE_THE_SCREEN =
-  '⛔ ほかの時に、画面を期間へ動かしてはならない（MUST NOT） —— 固定していても、パン・ズーム・スクロールは今どおり期間の外を見せる。期間を変えたとき・固定に入れたときも画面は動かさず、次に全体表示を押したときに当たる。'
+  '`GRS` は、期間を当てる時を、全体表示（本要求、入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-10`）と、画像の書き出し（表 T-024 の `IO-3`・`IO-4`・`IO-6`、`FR-025` の 表 T-241 の `IX-12` 〜 `IX-16`）の 2 つだけとすること —— 固定していても、パン・ズーム・スクロールは今どおり期間の外を見せる。期間を変えたとき・固定に入れたときも画面は動かさず、次に全体表示を押したときに当たる。'
 
 // Spec: IX-13, T-241
 const SPAN_DAY_WIDTH =
-  '1 日の幅を、`Task Group Lanes` の幅 ÷ `S-518` の日から `S-519` の日までを両端を含めて数えた暦日の数とすること（MUST）'
+  '`GRS` は、1 日の幅を、`Task Group Lanes` の幅 ÷ `S-518` の日から `S-519` の日までを両端を含めて数えた暦日の数とすること'
 
 // Spec: IX-15, T-241
 const SPAN_HEIGHT =
-  '⭐ 高さは、区画を上から積んだ高さ（`App Header` の帯・`Time Ruler`・ピン止めの帯・`IX-14` の行）を、`IX-4` と同じく 0.01 px の格子へ四捨五入して次の整数の px へ切り上げた値と、`S-81` の高さのうち大きいほうとすること（MUST）'
+  '`GRS` は、期間の絵の高さを、区画を上から積んだ高さ（`App Header` の帯・`Time Ruler`・ピン止めの帯・`IX-14` の行）を `IX-4` と同じく 0.01 px の格子へ四捨五入して次の整数の px へ切り上げた値と、`S-81` の高さのうち大きいほうとすること'
 
 // Spec: OP-9, T-024a
-const OVERLAY_ONLY_MATCHING_UIDS = '—— 理由は同要求が持つ。その枠へ入れるのは、現在の文書のタスクと `UID` が一致するものだけとすること（MUST）'
+const OVERLAY_ONLY_MATCHING_UIDS = '—— 理由は同要求が持つ。`GRS` は、その枠へ、現在の文書のタスクと `UID` が一致するものだけを入れること'
 
 // Spec: HS-11, T-337
 const STAMP_OF_THE_WRITTEN_BYTES =
-  '、ほかでは書くときに下段が示している時刻を入れること（MUST）。下段が `HS-5` のときは空とすること（MUST）'
+  '、ほかでは書くときに下段が示している時刻を入れること。もし下段が `HS-5` の場合、`GRS` は、書き出すバイト列の `AT-140` を空とすること'
 
 // Spec: EP-3, T-076
-const TASK_GROUP_NAME_BASELINE = '⭐ 縦は、書き出すタスクグループ名のベースラインを、そのタスクグループのタスクグループ見出しの箱の上端から、そのタスクグループ名の字の大きさだけ下に置くこと（MUST）'
+const TASK_GROUP_NAME_BASELINE = '`GRS` は、書き出すタスクグループ名のベースラインを、縦はそのタスクグループのタスクグループ見出しの箱の上端から、そのタスクグループ名の字の大きさだけ下に置くこと'
 
 const CLAUSES = [
   ONLY_A_PERSON_WRITES_THE_PARENT,

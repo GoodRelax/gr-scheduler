@@ -819,7 +819,7 @@ describe('the manuscripts still say what these cases read', () => {
     expect(fr029).not.toContain('`S-148` の色で示すこと（MUST）')
     expect(S_149, '表 T-236: S-148 and S-149 are two colors').not.toBe(t236('S-148'))
     expect(fr029).toContain('`GRS` は、薄く描いた入口を、宿主の意味で無効にしないこと。')
-    expect(fr029).toContain('`GRS` は、載る面によって薄くしない入口を持たないこと。')
+    expect(fr029).toContain('`GRS` は、`IMPS-1108` 〜 `IMPS-1115` の薄さの規則を、`_assets/tbl-glossary.md` の 表 T-109 の全行の入口に当てること（`Task Group Buttons` もパレットもヘッダーも同じである）。')
   })
 
   it('the task group these cases draw really carries its controls', () => {

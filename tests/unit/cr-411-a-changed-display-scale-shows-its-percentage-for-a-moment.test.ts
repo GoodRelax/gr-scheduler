@@ -25,18 +25,18 @@ const REQUIREMENTS = unbroken(
 
 const FR_039_A_MESSAGE_EVERY_PRESS =
   '表示の倍率を変える入口か割当を押したとき、`GRS` は、押すたびに、いまの倍率を示すメッセージを 表 T-260 に従って出すこと。'
-const SE_1_EVERY_PRESS = '`IC-104` / `IC-105` と 表 T-036 の `SK-22` / `SK-23` が押されるたびに出すこと（MUST）'
+const SE_1_EVERY_PRESS = '`IC-104` / `IC-105` と 表 T-036 の `SK-22` / `SK-23` が押されたとき、`GRS` は、押されるたびにメッセージを出すこと'
 const SE_1_EVEN_UNCHANGED =
-  '押しても倍率が変わらなかったとき（いちばん大きい段で上げる側、いちばん小さい段で下げる側）も出すこと（MUST）'
-const SE_2_THE_PERCENTAGE = '押したあとの `S-234` の値に `%` を付けて示すこと（MUST）'
+  '押しても倍率が変わらなかったとき（いちばん大きい段で上げる側、いちばん小さい段で下げる側）も、`GRS` は、メッセージを出すこと'
+const SE_2_THE_PERCENTAGE = '`GRS` は、押したあとの `S-234` の値に `%` を付けて示すこと'
 const SE_2_THE_END_WORD =
-  '⭐ 押したあとの倍率がいちばん大きい段のときは最大であることを示す語を、いちばん小さい段のときは最小であることを示す語を、数の後に添えること（MUST）'
+  '押したあとの倍率がいちばん大きい段のとき、`GRS` は、最大であることを示す語を数の後に添えること。押したあとの倍率がいちばん小さい段のとき、`GRS` は、最小であることを示す語を数の後に添えること'
 const SE_3_IT_GOES_BY_ITSELF =
-  '出した時点から `_assets/tbl-settings.md` の 表 T-206 の `S-244` が経ったら、人の操作を待たずに消すこと（MUST）'
+  '出した時点から `_assets/tbl-settings.md` の 表 T-206 の `S-244` が経ったとき、`GRS` は、人の操作を待たずにメッセージを消すこと'
 const SE_4_REWRITE_AND_RESTART =
-  '出ているあいだに次の押しがあったときは、2 つ目を出さず、出ているメッセージの中身を押したあとの値に書き換え、`S-244` をその時点から数え直すこと（MUST）'
-const SE_4_NEVER_STACKED = '⛔ メッセージを積んではならない（MUST NOT）'
-const SE_5_NOT_A_NOTICE = '⛔ `FR-076` の通知として扱ってはならない（MUST NOT）'
+  'メッセージが出ている間に次の押しがあったとき、`GRS` は、出ているメッセージの中身を押したあとの値に書き換えること。メッセージが出ている間に次の押しがあったとき、`GRS` は、`S-244` をその時点から数え直すこと。'
+const SE_4_NEVER_STACKED = '`GRS` は、メッセージを積まないこと（2 つ目を出さない）'
+const SE_5_NOT_A_NOTICE = '`GRS` は、本表のメッセージを `FR-076` の通知として扱わないこと'
 
 describe('CR-411 -- the manuscript these cases are driven by', () => {
   it.each([

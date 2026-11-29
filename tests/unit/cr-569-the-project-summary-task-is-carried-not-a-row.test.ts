@@ -18,16 +18,16 @@ import { validateDocument } from '../fixtures/grs-document'
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 const READ_AS_SUMMARY =
-  '`UID` が 0 で `OutlineLevel` が 0 の `Task` は、プロジェクトの要約タスクとして読むこと（MUST）'
-const NOT_A_TASK = '文書の全体を束ねる行である。⛔ `Task` にしてはならない（MUST NOT）'
-const CARRIED_AS_IS = '⭐ 原形のまま 表 T-053 の `DF-3` の置き場へ置くこと（MUST）'
-const CHILDREN_ARE_ROOTS = '⭐ その直下のタスクは、親を持たない `Task` として読むこと（MUST）'
+  '`GRS` は、`UID` が 0 で `OutlineLevel` が 0 の `Task` を、プロジェクトの要約タスクとして読むこと'
+const NOT_A_TASK = '文書の全体を束ねる行である。`GRS` は、プロジェクトの要約タスクを `Task` にしないこと'
+const CARRIED_AS_IS = '`GRS` は、プロジェクトの要約タスクを、原形のまま 表 T-053 の `DF-3` の置き場へ置くこと'
+const CHILDREN_ARE_ROOTS = '`GRS` は、プロジェクトの要約タスクの直下のタスクを、親を持たない `Task` として読むこと'
 const REFERENCES_CARRIED =
-  '⭐ 要約タスクを指す割当（`Assignment/TaskUID` が要約タスクの `UID`）と依存（`PredecessorLink/PredecessorUID` が要約タスクの `UID`）も、割当や依存にせず原形のまま控えること（MUST）'
+  '`GRS` は、要約タスクを指す割当（`Assignment/TaskUID` が要約タスクの `UID`）と依存（`PredecessorLink/PredecessorUID` が要約タスクの `UID`）も、割当や依存としてではなく原形のまま控えること'
 const NOT_WRITTEN_FOR_GRS =
-  '⛔ 取り込まずに作った文書に、要約タスクを作って書き足してはならない（MUST NOT）'
+  '`GRS` は、取り込まずに作った文書に、要約タスクを書き足さないこと'
 const EX_5_BACK_AS_IT_CAME =
-  '含まれるとき、タスクとして画面に出さず、書き出しでは**元の位置と形のまま戻すこと** —— 要約タスクの名前と日付も、取り込んだときの値のまま戻す。'
+  '含まれるとき、`GRS` は、中身のない行と要約タスクをタスクとして画面に出さないこと。書き出すとき、`GRS` は、取り込んだ中身のない行と要約タスクを**元の位置と形のまま戻すこと** —— 要約タスクの名前と日付も、取り込んだときの値のまま戻す。'
 const MR_4_ORDER_NOTE =
   '⚠️ 後続がほかの依存も持つとき、控えた依存は書き出しでそれらより前に並ぶ'
 const MR_4_TWO_KEYS = '⚠️ `UID` と `OutlineLevel` の 2 つで見分ける'

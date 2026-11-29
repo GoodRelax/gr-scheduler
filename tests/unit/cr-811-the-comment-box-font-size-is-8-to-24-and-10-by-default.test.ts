@@ -31,7 +31,7 @@ const DEFAULT_NOT_STEP = '`GRS` は、字の大きさの既定を文書の文字
 const PLACED_WITH_NULLS = 'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、6 列を `null` とすること'
 // Spec: FR-097, IMPS-1030
 const SIZE_IS_OWN_OR_DEFAULT =
-  '`GRS` は、箱の文字の大きさを、箱の `CommentBox.fontSizePx`（`_assets/fig-erd-detail.md` の `AT-168`）が `null` でなければ `fontSizePx` の値（px）とし、`null` なら `_assets/tbl-settings.md` の 表 T-217 の `S-624` の既定とすること。`GRS` は、1 行の高さを、文字の大きさに等しいものとして数えること。'
+  '箱の `CommentBox.fontSizePx`（`_assets/fig-erd-detail.md` の `AT-168`）が `null` でないとき、`GRS` は、箱の文字の大きさを `fontSizePx` の値（px）とすること。箱の `fontSizePx` が `null` のとき、`GRS` は、箱の文字の大きさを `_assets/tbl-settings.md` の 表 T-217 の `S-624` の既定とすること。`GRS` は、1 行の高さを、文字の大きさに等しいものとして数えること。'
 // Spec: IMPS-1031
 const RANGE_IS_S_624 =
   '`GRS` は、`AT-168` の範囲を、`_assets/tbl-settings.md` の 表 T-217 の `S-624` とすること。`GRS` は、範囲の外の値を置く命令（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-103`）を拒むこと。`GRS` は、読んだ値を範囲へ寄せて描くこと（`FR-019` の太さと同じ規則）。'
@@ -42,7 +42,7 @@ const BELOW_FONT_MIN = '既定と下限は `fontMin`（表 T-201 の `S-8`）を
 const FLOOR_NOT_APPLIED = '`GRS` は、コメントボックスの文字の大きさに、`FR-077` の可読の下限を当てないこと。'
 const BOX_FONT_NOT_FLOORED = 'コメントボックスの字は本要求の下限に当てない（`FR-097`、利用者が定めた）。'
 // Spec: FR-006
-const FR_006_FONT_SIZE_BELOW_BODY = '`GRS` は、コメントボックスの字の大きさ（表 T-016 の `PR-50`）の行を、見た目の行に数えずに、本文の欄（`PR-21`）のすぐ下に置くこと。'
+const FR_006_FONT_SIZE_BELOW_BODY = '`GRS` は、コメントボックスの字の大きさ（表 T-016 の `PR-50`）の行を、本文の欄（`PR-21`）のすぐ下に置くこと。`GRS` は、コメントボックスの字の大きさの行を、見た目の行に数えないこと。'
 const FR_006_LOOK_ORDER = '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
 // Spec: PR-48
 const PR_48_BELOW_FONT_SIZE = '本文の欄とフォントサイズの欄（`PR-50`）のすぐ下に置く'

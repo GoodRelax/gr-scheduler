@@ -54,10 +54,10 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 const FR_020_ONE_ENTRANCE_BOTH_WAYS =
-  '同じ入口（表 T-109 の `IC-41`）が両方向を担うこと（MUST）'
-const FR_020_THE_WAY_BACK_IS_NOT_ASKED = '透かしを出し直す側は問わないこと（MUST）'
+  '`GRS` は、透かしを消す向きと出し直す向きの両方を、同じ入口（表 T-109 の `IC-41`）に担わせること'
+const FR_020_THE_WAY_BACK_IS_NOT_ASKED = '`GRS` は、透かしを出し直す側では問わないこと'
 const FR_020_NOT_IN_THE_DOCUMENT =
-  '`watermarkVisible` を文書に保存してはならない（MUST NOT）'
+  '`GRS` は、`watermarkVisible` を文書に保存しないこと'
 
 const TEMPLATE = JSON.parse(
   readRepoFile(

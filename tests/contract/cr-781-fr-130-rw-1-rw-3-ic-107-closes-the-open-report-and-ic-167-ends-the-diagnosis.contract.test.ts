@@ -14,10 +14,10 @@ import { windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
 const FR_130_OPEN_CLOSES_ONLY_THE_WINDOW =
-  '診断を出している間、遅延診断レポートの窓（`FR-134` の 表 T-346 の `RW-1`）が開いているとき（最小化を含む）、`IC-107` を押したとき、`GRS` は、窓の `IC-52` と同じく窓だけを閉じること。'
+  '診断を出していて、遅延診断レポートの窓（`FR-134` の 表 T-346 の `RW-1`）が開いている間（最小化を含む）、`IC-107` を押したとき、`GRS` は、窓の `IC-52` と同じく窓だけを閉じること。'
 const FR_130_MARKS_STAY = '`IMPS-553` —— ⭐ 窓が開いているときの押下は窓の `IC-52` と同じに働き、印は診断した時のまま残り、文書が変わってもやり直さない（`IMPS-556`、利用者が定めた）。'
 const FR_130_ENDED_BY = '`GRS` は、`IC-40`（`FR-049`）を押したときにだけ、診断の表示を終えること（`RW-1`）。'
-const FR_130_RERUN_BY_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直し、やり直した結果をマーカーと一覧に出すこと。'
+const FR_130_RERUN_BY_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直すこと。窓の `IC-168` を押したとき、`GRS` は、やり直した結果をマーカーと一覧に出すこと。'
 const RW_1_OPEN_PRESS = '窓が開いている間（最小化（`IC-129`）を含む）、`IC-107` を押したとき、`GRS` は、`IC-52` と同じく窓だけを閉じること（`FR-130`）。'
 const RW_1_PRESSED_LOOK = '窓が開いている間（`_assets/tbl-settings.md` の 表 T-206 の `S-451`）、`GRS` は、`IC-107` を押されている見た目（表 T-237 の `EN-2`）で描くこと。'
 const RW_1_UNPRESSED_WITH_MARKS = '窓だけを閉じている間、`GRS` は、`IC-107` を押されていない見た目で描くこと。'

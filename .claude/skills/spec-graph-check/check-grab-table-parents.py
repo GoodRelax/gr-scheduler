@@ -5,12 +5,11 @@
 of docs/spec/01-04-requirements.md, verbatim:
 
     ⚠️ **本要求が持つ表は、どれも `FR-104` 〜 `FR-110` ／ `FR-043` ／ `FR-009`
-    ／ `FR-044` のいずれかから名指される** —— 親を持たない表を置かないこと
-    （MUST NOT）。
+    ／ `FR-044` のいずれかから名指される** —— 親を持たない表は置いていない。
 
     ⚠️ **逆に、`FR-104` 〜 `FR-110` ／ `FR-043` ／ `FR-009` ／ `FR-044` の
-    どれも、表 T-266 ／ ... ／ 表 T-020 のうち少なくとも 1 つを名指すこと
-    （MUST）** —— 表を指さない要求は、規則を散文で持つことになる。
+    どれも、表 T-266 ／ ... ／ 表 T-020 のうち少なくとも 1 つを名指す**
+    —— 表を指さない要求は、規則を散文で持つことになる。
 
 The first (FORWARD: table -> requirement) is the original check. The second
 (REVERSE: requirement -> table) was added by CR-441 together with the
@@ -82,12 +81,12 @@ SOURCE = os.path.join('docs', 'spec', '01-04-requirements.md')
 
 # ⛔ The only constant that is not read from the document: the words that
 # identify the clause. See the docstring.
-ANCHOR = u'親を持たない表を置かな' \
-         u'いこと（MUST NOT）'
+ANCHOR = u'親を持たない表は置いてい' \
+         u'ない'
 # The reverse clause (CR-441). Split for the same reason as ANCHOR: this file
 # must not itself hold the words it searches for as one run.
 REVERSE_ANCHOR = u'少なくとも 1 つを名指' \
-                 u'すこと（MUST）'
+                 u'す**'
 TABLE_NAMING = re.compile(u'表 (T-[0-9]+[a-z]?)(?![0-9A-Za-z])')
 
 UID_LINE = re.compile(u'^\\*\\*UID\\*\\*:\\s*(\\S+)\\s*$')

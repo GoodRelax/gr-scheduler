@@ -40,7 +40,7 @@ const SV_4_KANA =
   '`GRS` は、ひらがなとカタカナを区別して比べること（例: 語「ｐｍ」は「PM レビュー」に当たり、語「れびゅー」は「レビュー」に当たらない）。'
 const SV_4_EMPTY_WORD = '語が空の間、`GRS` は、すべての行を載せること。'
 const SV_4_EMPTY_NAME = '`GRS` は、名前が空のタスクを、名前が空であることを理由に表から外さないこと。'
-const SV_4_EMPTY_NAME_NO_HIT = '`GRS` は、名前が空のタスクを、名前の側では空でない語に当てないこと。'
+const SV_4_EMPTY_NAME_NO_HIT = '`GRS` は、名前が空のタスクを、名前の側では空の語にだけ当てること。'
 
 const SV_8 = cellOf('T-330', 'SV-8', '定め')
 const SV_8_DEFAULT_ORDER =

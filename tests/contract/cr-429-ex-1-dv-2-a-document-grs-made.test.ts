@@ -6,7 +6,7 @@ import { specTable } from './spec-table'
 import { currentDocument, day, edited, writtenText } from '../unit/cr-429-mspdi-fixtures'
 import { holdsPj15OnlyElement, parseXml, schemaFaults, textAt } from '../unit/cr-429-mspdi-schema'
 
-const EX_1_GRS_MADE = 'MSPDI を取り込まずに作った文書は pj12 に妥当であること（MUST）。'
+const EX_1_GRS_MADE = 'MSPDI を取り込まずに作った文書を書き出すとき、`GRS` は、書き出すものを pj12 に妥当にすること。'
 
 const EX_1_ONLY_EXCEPTION = '⚠️ 例外は、どちらのスキーマにも無い要素を持ち回るときだけである（`EX-10`）'
 

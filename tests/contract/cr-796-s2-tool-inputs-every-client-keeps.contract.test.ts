@@ -350,13 +350,13 @@ describe('CR-796 s2 -- the clauses slice 2 added, held verbatim', () => {
 
   it('AG-12 (8) forbids oneOf, anyOf and a type list in the form of a tool input (MUST NOT)', () => {
     expect(requirements).toContain(
-      '\u26d4 \u9053\u5177\u306e\u5165\u529b\u306e\u5f62\u306b `oneOf`\u30fb`anyOf`\u30fb\u578b\u306e\u4e26\u3073\u3092\u5237\u3063\u3066\u306f\u306a\u3089\u306a\u3044\uff08MUST NOT\uff09',
+      '`GRS` \u306f\u3001\u53d6\u6b21\u306e\u9053\u5177\u306e\u5165\u529b\u306e\u5f62\u306b\u3001`oneOf`\u30fb`anyOf`\u30fb\u578b\u306e\u4e26\u3073\u3092\u5237\u3089\u306a\u3044\u3053\u3068',
     )
-    expect(rowOfAG12()).toContain('\u9053\u5177\u306e\u5165\u529b\u306e\u5f62\u306b `oneOf`\u30fb`anyOf`\u30fb\u578b\u306e\u4e26\u3073\u3092\u5237\u3063\u3066\u306f\u306a\u3089\u306a\u3044\uff08MUST NOT\uff09')
+    expect(rowOfAG12()).toContain('\u9053\u5177\u306e\u5165\u529b\u306e\u5f62\u306b\u3001`oneOf`\u30fb`anyOf`\u30fb\u578b\u306e\u4e26\u3073\u3092\u5237\u3089\u306a\u3044\u3053\u3068')
   })
 
   it('AG-12 (8) makes the two schemas MCP resources (MUST)', () => {
     const eight = rowOfAG12().slice(rowOfAG12().indexOf('\u2467'))
-    expect(eight).toContain('\u306e 2 \u3064\u3092 MCP \u306e\u8cc7\u6e90\u3068\u3057\u3066\u51fa\u3059\u3053\u3068\uff08MUST\uff09')
+    expect(eight).toContain('\u306e 2 \u3064\u3092 MCP \u306e\u8cc7\u6e90\u3068\u3057\u3066\u51fa\u3059\u3053\u3068')
   })
 })

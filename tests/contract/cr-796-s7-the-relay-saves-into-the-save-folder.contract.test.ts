@@ -263,12 +263,12 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
 }
 
 const CLAUSE_WRITES =
-  '取次は、書き出しの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`）が MCP だけの鍵 `fileName` を受けたとき、ページが返した値を、人が取次の設定で決めたフォルダの中へファイルとして書くこと（MUST）'
-const CLAUSE_OUTSIDE = '⛔ 設定のフォルダの外へ書いてはならない（MUST NOT）'
+  '書き出しの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`）が MCP だけの鍵 `fileName` を受けたとき、`GRS` は、取次で、ページが返した値を、人が取次の設定で決めたフォルダの中へファイルとして書くこと。'
+const CLAUSE_OUTSIDE = '`GRS` は、取次で、`..`・絶対の所・ドライブ・UNC・装置名・`:` を含む名と、解いた実の所がフォルダの外へ出る名を断ること。'
 const CLAUSE_EXISTS =
-  '既にあるファイルは、取次の設定「上書きの前に確認する」が入っているあいだ、`overwrite` が真でなければ書かずに拒むこと（MUST）'
-const CLAUSE_BACKUP = '上書きするときは、前の中身を `.bak` として 1 世代残すこと（MUST）'
-const CLAUSE_NO_DOCUMENT = '⛔ **取次は文書もドメインの規則も持ってはならない（MUST NOT）'
+  '取次の設定「上書きの前に確認する」が入っている間、もし鍵が告げる所にファイルが既にあり、`overwrite` が真でない場合、`GRS` は、取次で、書き込みを拒むこと。'
+const CLAUSE_BACKUP = '取次が既にあるファイルを上書きするとき、`GRS` は、前の中身を `.bak` として 1 世代残すこと'
+const CLAUSE_NO_DOCUMENT = '`GRS` は、取次に、文書もドメインの規則も持たせないこと'
 
 const FORMATS: readonly (readonly [string, string])[] = [
   ['exportJson', '.json'],

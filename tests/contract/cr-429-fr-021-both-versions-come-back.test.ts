@@ -25,7 +25,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const FR_021_READS_BY_T_265 = '`GRS` は、取り込むときの読み方を表 T-265 に従わせること。'
 
 const EX_1_BOTH_VERSIONS =
-  '書き出したものは、pj15 だけが持つ要素を含まないとき pj12 に、含むとき pj15 に妥当であること（MUST）。'
+  '書き出すものが pj15 だけが持つ要素を含まないとき、`GRS` は、書き出すものを pj12 に妥当にすること。書き出すものが pj15 だけが持つ要素を含むとき、`GRS` は、書き出すものを pj15 に妥当にすること。'
 
 const NR_6_NAMES = '名前の違う子どうしの順は比べない。'
 

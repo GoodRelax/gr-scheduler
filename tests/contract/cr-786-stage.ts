@@ -52,7 +52,7 @@ export const FR_019_SHAPE = '並びは `GRS JSON` の配列の順そのもので
 export const FR_019_SHOWN_DATE =
   '`GRS` は、線先が立つ日時を、吸着していれば吸着先のその点の日時（対象を消したときに ① へ書く日時と同じ求め方）、吸着していなければ ① の日時（`AT-113`）とすること。'
 // Spec: FR-031
-export const FR_031_NO_STEP = '⛔ 書き込みが文書の値を 1 つも変えなかったときは、取り消しの段を残さないこと（MUST）'
+export const FR_031_NO_STEP = '書き込みが文書の値を 1 つも変えなかったとき、`GRS` は、取り消しの段を残さないこと'
 
 // Spec: CM-100, CM-101
 export const CM_100 = 'bringCommentBoxToFront'

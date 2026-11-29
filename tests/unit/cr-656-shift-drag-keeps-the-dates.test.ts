@@ -90,7 +90,7 @@ describe('CR-656 -- the rows these cases are driven by', () => {
     const text = rowText('T-023c', 'SL-4')
     expect(text).toContain('`Shift` を併用してクリックしたとき、`GRS` は、選択を 1 つずつ増減すること。')
     expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、選択の全部を動かすこと（表 T-023 の `MK-16`）。')
-    expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、選択を増減せず、離した後も全部を選んだままとすること（`FR-107` の 表 T-270）。')
+    expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、引いている間も離した後も、全部を選んだままとすること（`FR-107` の 表 T-270）。')
     expect(text).toContain('端・フェードの掴み点・進捗ステータスマーク・ダミー・再開マークを `Shift` を併用して引いたとき、`GRS` は、`SL-7a` のとおり選択を掴んだ 1 つに絞ること。')
   })
 
@@ -104,7 +104,7 @@ describe('CR-656 -- the rows these cases are driven by', () => {
 
   it('CY-1 / CY-2 / CY-5 / CY-7 / CY-11: Ctrl + Shift copies with a 0 shift, unstarted, judged at the press', () => {
     expect(rowText('T-308', 'CY-1')).toContain('`Ctrl` だけか `Ctrl` ＋ `Shift` を伴って押した、選択に含まれるタスク（マイルストーンを含む）の本体')
-    expect(rowText('T-308', 'CY-2')).toContain('選択に含まれないものの上から `Ctrl` だけか `Ctrl` ＋ `Shift` を伴って引いたとき、`GRS` は、押したものを選び直してコピーせずに、表 T-023a の `PTD-1` のパンを行うこと。')
+    expect(rowText('T-308', 'CY-2')).toContain('選択に含まれないものの上から `Ctrl` だけか `Ctrl` ＋ `Shift` を伴って引いたとき、`GRS` は、表 T-023a の `PTD-1` のパンを行うこと。選択に含まれないものの上から `Ctrl` だけか `Ctrl` ＋ `Shift` を伴って引いたとき、`GRS` は、何もコピーしないこと（押したものを選び直してコピーする形も取らない）。')
     expect(rowText('T-308', 'CY-5')).toContain('`Shift` も伴って押したとき、`GRS` は、量を 0 として、コピーの予定をコピー元と同じ日時にすること。')
     expect(rowText('T-308', 'CY-7')).toContain('`GRS` は、コピーを、表 T-223 の `DU-1` のとおり、実績を持たない未着手として作ること（貼り付けと同じ）。')
     expect(rowText('T-308', 'CY-11')).toContain('`GRS` は、押した時点の修飾キーで決めること（押しているあいだに `Ctrl` や `Shift` を押しても離しても変えない）。')

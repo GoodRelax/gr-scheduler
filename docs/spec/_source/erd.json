@@ -67,7 +67,11 @@
      "block": "figure",
      "caption": {
       "ja": "図 F-011 — データモデルの詳細"
-     }
+     },
+     "traces": [
+      "FR-021",
+      "FR-024"
+     ]
     },
     {
      "title": {
@@ -85,7 +89,8 @@
        "何を表すか",
        "鍵",
        "`MSPDI` へ書き出すか",
-       "`carry` の器"
+       "`carry` の器",
+       "traces"
       ]
      }
     },
@@ -167,7 +172,10 @@
      "block": "container",
      "caption": {
       "ja": "図 F-010 — 文書の全体像"
-     }
+     },
+     "traces": [
+      "FR-024"
+     ]
     }
    ]
   }
@@ -458,6 +466,10 @@
    "key_note": {
     "ja": "— （文書に 1 つしか無い。`id` は主キーにしない）"
    },
+   "traces": [
+    "FR-024",
+    "FR-074"
+   ],
    "columns": [
     {
      "seat": 1,
@@ -983,6 +995,11 @@
    "export": true,
    "carry": true,
    "carry_seat": 24,
+   "traces": [
+    "FR-001",
+    "FR-006",
+    "FR-010"
+   ],
    "columns": [
     {
      "seat": 24,
@@ -1380,6 +1397,9 @@
    "key_note": {
     "ja": "— （後続タスクの下での位置が表す）"
    },
+   "traces": [
+    "FR-009"
+   ],
    "columns": [
     {
      "seat": 45,
@@ -1506,6 +1526,10 @@
    },
    "export": false,
    "carry": false,
+   "traces": [
+    "FR-004",
+    "FR-085"
+   ],
    "columns": [
     {
      "seat": 51,
@@ -1610,7 +1634,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "タスクグループの木の状態。`auto` ／ `collapsed` ／ `expanded` ／ `temporarilyExpanded` ／ `hidden`。値が描かせるタスクグループは `FR-018` の 表 T-329、値を書き換える入口と先の値は `_assets/tbl-state-machines.md` の 表 T-328 が持つ。`createTaskGroup`（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-26`）で作るタスクグループと、タスクグループが 0 になったときに `01-04-requirements.md` の 表 T-050 の後の段が作るタスクグループは `temporarilyExpanded`（同書の 表 T-051 の `HF-14` —— 足したタスクグループを倍率によらず見せ、縦を縮めたら `auto` へ戻す）。既定の `auto` は、この値を持たずに読んだタスクグループと、`CM-26` を通らずにできるタスクグループ（MSPDI から取り込んだタスクグループ、`createTask` がタスクグループとともに作るタスクグループ）が取る。貼り付けたコピーは `01-04-requirements.md` の 表 T-223 の `DU-2` に従う"
+      "ja": "タスクグループの木の状態。`auto` ／ `collapsed` ／ `expanded` ／ `temporarilyExpanded` ／ `hidden`。値が描かせるタスクグループは `FR-018` の 表 T-329、値を書き換える入口と先の値は `_assets/tbl-state-machines.md` の 表 T-328 が持つ。`createTaskGroup`（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-26`）で作るタスクグループと、タスクグループが 0 になったときに `01-04-requirements.md` の `FR-032` の 表 T-389 の `IMPS-2006` が作るタスクグループは `temporarilyExpanded`（同書の 表 T-051 の `HF-14` —— 足したタスクグループを倍率によらず見せ、縦を縮めたら `auto` へ戻す）。既定の `auto` は、この値を持たずに読んだタスクグループと、`CM-26` を通らずにできるタスクグループ（MSPDI から取り込んだタスクグループ、`createTask` がタスクグループとともに作るタスクグループ）が取る。貼り付けたコピーは `01-04-requirements.md` の 表 T-223 の `DU-2` に従う"
      },
      "schemaNote": {
       "en": "Saved, like every task group state, so that reopening shows what was saved."
@@ -1679,6 +1703,10 @@
    "key_note": {
     "ja": "`taskUid`（一意）"
    },
+   "traces": [
+    "FR-001",
+    "FR-004"
+   ],
    "columns": [
     {
      "seat": 60,
@@ -1725,6 +1753,10 @@
    "export": true,
    "carry": true,
    "carry_seat": 26,
+   "traces": [
+    "FR-054",
+    "FR-088"
+   ],
    "columns": [
     {
      "seat": 63,
@@ -1900,6 +1932,10 @@
    "key_note": {
     "ja": "親の暦 ＋ `ordinal`"
    },
+   "traces": [
+    "FR-054",
+    "FR-088"
+   ],
    "columns": [
     {
      "seat": 72,
@@ -2032,6 +2068,10 @@
    "key_note": {
     "ja": "親の暦 ＋ `ordinal`"
    },
+   "traces": [
+    "FR-054",
+    "FR-088"
+   ],
    "columns": [
     {
      "seat": 77,
@@ -2213,6 +2253,10 @@
    "key_note": {
     "ja": "親の曜日か例外日 ＋ `ordinal`"
    },
+   "traces": [
+    "FR-054",
+    "FR-088"
+   ],
    "columns": [
     {
      "seat": 160,
@@ -2279,6 +2323,10 @@
    "export": true,
    "carry": true,
    "carry_seat": 29,
+   "traces": [
+    "FR-008",
+    "FR-099"
+   ],
    "columns": [
     {
      "seat": 85,
@@ -2417,6 +2465,9 @@
    "export": true,
    "carry": true,
    "carry_seat": 30,
+   "traces": [
+    "FR-008"
+   ],
    "columns": [
     {
      "seat": 92,
@@ -2516,6 +2567,10 @@
    },
    "export": false,
    "carry": false,
+   "traces": [
+    "FR-007",
+    "FR-083"
+   ],
    "columns": [
     {
      "seat": 97,
@@ -2651,6 +2706,10 @@
    },
    "export": false,
    "carry": false,
+   "traces": [
+    "FR-022",
+    "FR-056"
+   ],
    "columns": [
     {
      "seat": 105,
@@ -2743,6 +2802,10 @@
    },
    "export": false,
    "carry": false,
+   "traces": [
+    "FR-019",
+    "FR-097"
+   ],
    "columns": [
     {
      "seat": 110,
@@ -3062,6 +3125,10 @@
    },
    "export": false,
    "carry": false,
+   "traces": [
+    "FR-320",
+    "FR-322"
+   ],
    "columns": [
     {
      "seat": 116,
@@ -3242,6 +3309,9 @@
    "key_note": {
     "ja": "所有者 ＋ `ordinal`"
    },
+   "traces": [
+    "FR-021"
+   ],
    "columns": [
     {
      "seat": 123,
@@ -3328,6 +3398,9 @@
    "key_note": {
     "ja": "— （文書に 1 つしか無い）"
    },
+   "traces": [
+    "FR-063"
+   ],
    "columns": [
     {
      "seat": 127,
@@ -3410,6 +3483,10 @@
    },
    "export": false,
    "carry": false,
+   "traces": [
+    "UC-013",
+    "FR-024"
+   ],
    "columns": [
     {
      "seat": 130,
@@ -3487,6 +3564,9 @@
    },
    "export": false,
    "carry": false,
+   "traces": [
+    "FR-015"
+   ],
    "columns": [
     {
      "seat": 134,

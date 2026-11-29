@@ -37,12 +37,12 @@ function rowOf(table: SpecTable, id: string): SpecRow {
 }
 
 // Spec: MG-8
-const MG_8_KEEP = '見た目（色・形状）と、どのタスクグループに載っているかを保つこと（MUST）。'
+const MG_8_KEEP = 'MSPDI で「上書き」が選ばれたとき、`GRS` は、タスクの見た目（色・形状）と、どのタスクグループに載っているかを保つこと。'
 const MG_8_REALIGN =
-  '⭐ ただし、上書きで `Task.milestone` が変わり、保った形（`TaskVisual.shapeKind`）が `05-07-design.md` の 表 T-220 の `IV-22` に外れるときは、その形を `null` へ戻すこと（MUST）'
+  '上書きで `Task.milestone` が変わり、保った形（`TaskVisual.shapeKind`）が `05-07-design.md` の 表 T-220 の `IV-22` に外れるとき、`GRS` は、保った形を `null` へ戻すこと'
 // Spec: T-251
 const ND_BY_TASK_MILESTONE =
-  '⭐ `ND-1` と `ND-2` のどちらで書くかは、`Task.milestone` だけで決めること（MUST） —— 描いた形（`TaskVisual.shapeKind`）で決めてはならない（MUST NOT）。'
+  '`GRS` は、`ND-1` と `ND-2` のどちらで書くかを `Task.milestone` だけで決めること。'
 // Spec: FR-009
 const FS_WHEN_MILESTONE = '画面上でマイルストーンが端に来る依存を作るとき、`GRS` は、依存の種別を FS にすること。'
 const FS_MILESTONE_IS_TASK_MILESTONE =

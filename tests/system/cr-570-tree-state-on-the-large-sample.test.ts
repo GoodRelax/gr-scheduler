@@ -52,7 +52,7 @@ const HF_8_BY_T_328 =
 const HF_10_BY_T_328 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループと段 0 が取る値を 表 T-328 の `everyTaskGroupOpenPressed` の行と根の升に従わせること'
 const HF_11_BY_T_328 = '`Collapse Below Button` を押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `allBelowFoldPressed` の行に従わせること'
 const HF_13_BY_T_328 = '`Expand One Level Button` を押したとき、`GRS` は、押したタスクグループと格納した直下の子が取る値を 表 T-328 の `oneLevelOpenPressed` の行に従わせること'
-const FR_031_SHRINK_WRITES_TWICE = '縦軸を縮める入力が 1 回あったとき、`GRS` は、縮める側の端で倍率を書き換えないとき（`IMPS-223`）を除き、入力を 2 つの書き込みに分け'
+const FR_031_SHRINK_WRITES_TWICE = '縦軸を縮める入力が 1 回あったとき、`GRS` は、入力を 2 つの書き込みに分け'
 
 let browser: Browser | null = null
 

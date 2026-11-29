@@ -35,27 +35,27 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Spec: FR-054
 const FR_054_POINTER = '`GRS` は、非稼働日を 表 T-343 に従って描くこと。'
 // Spec: OD-1
-const OD_1_RULE = '本要求が決める文書の暦で、稼働日でない日を塗ること（MUST）。'
+const OD_1_RULE = '`GRS` は、本要求が決める文書の暦で、稼働日でない日を塗ること。'
 const OD_1_BOTH = '曜日の稼働（`WeekDay`）と、繰り返しの無い例外日（`Exception`、`_assets/fig-erd-detail.md` の `AT-82`）の両方に従う。'
 const OD_1_RECURRING = '⚠️ 繰り返しの例外日は実日付へ展開しない（表 T-606 の `IMPS-758`）ので、塗らない。'
 const OD_1_WORKING = '⭐ 稼働にする例外日（`dayWorking` が真）は、週末でも塗らない'
 // Spec: OD-2
-const OD_2_TIERS = '目盛の段（`_assets/tbl-settings.md` の 表 T-205 の `S-83` 〜 `S-85` が分ける段）で塗る範囲を決めること（MUST）。'
+const OD_2_TIERS = '`GRS` は、塗る範囲を、目盛の段（`_assets/tbl-settings.md` の 表 T-205 の `S-83` 〜 `S-85` が分ける段）で決めること。'
 const OD_2_DAY = '「年 ＋ 月 ＋ 日 ＋ 曜日」の段では非稼働日をすべて塗る。'
 const OD_2_WEEK_MONTH = '「年 ＋ 月 ＋ 週」と「年 ＋ 月」の段では、例外日で非稼働になった日だけを塗る。'
 const OD_2_YEAR = '「年」の段では塗らない。'
 // Spec: OD-3
-const OD_3_EXTENT = '`Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）の上端から下端まで、その日の列の幅（時間帯の外は、その時間の幅）で塗ること（MUST）。'
+const OD_3_EXTENT = '`GRS` は、`Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）の上端から下端まで、その日の列の幅（時間帯の外は、その時間の幅）で塗ること。'
 const OD_3_PINNED = 'ピン止めしたタスクグループ（`U-46`）の上も塗る。'
-const OD_3_NOT_RULER = '⛔ `Time Ruler`（`U-19`）の帯は塗らない（MUST NOT）'
+const OD_3_NOT_RULER = '`GRS` は、`Time Ruler`（`U-19`）の帯を塗らないこと'
 // Spec: OD-4
-const OD_4_ORDER = 'タスクグループの帯とタスクグループの色（`FR-042`）の上、日付罫線（`U-17`）・グループ罫線（`U-18`）と日程の図形の下に描くこと（MUST）'
+const OD_4_ORDER = '`GRS` は、非稼働日の塗りを、タスクグループの帯とタスクグループの色（`FR-042`）の上、日付罫線（`U-17`）・グループ罫線（`U-18`）と日程の図形の下に描くこと'
 // Spec: OD-5
-const OD_5_COLOR = '`_assets/tbl-settings.md` の 表 T-236 の `S-450` で塗ること（MUST）。'
+const OD_5_COLOR = '`GRS` は、非稼働日を `_assets/tbl-settings.md` の 表 T-236 の `S-450` で塗ること。'
 // Spec: OD-6
-const OD_6_ONE = '続いた非稼働日を 1 つの矩形にまとめ、見えている矩形をすべて 1 つの図形の要素にまとめて描くこと（MUST）'
+const OD_6_ONE = '`GRS` は、続いた非稼働日を 1 つの矩形にまとめること。`GRS` は、見えている矩形をすべて 1 つの図形の要素にまとめて描くこと'
 // Spec: OD-7
-const OD_7_EXPORT = '画像の書き出し（`FR-025`）でも、画面と同じ日を同じ色で塗ること（MUST）'
+const OD_7_EXPORT = '画像を書き出すとき（`FR-025`）も、`GRS` は、画面と同じ日を同じ色で塗ること'
 // Spec: S-450
 const S_450_NO_HUE = '⛔ テーマ色に追随させない'
 // Spec: AT-82

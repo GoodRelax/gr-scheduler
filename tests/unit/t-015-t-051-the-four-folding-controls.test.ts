@@ -503,7 +503,7 @@ describe('the manuscript still says what these cases read', () => {
     expect(says('T-015', 'HR-7')).toContain('子を 1 階層展開を押したとき、`GRS` は、選択した `TaskGroup` の折りたたみだけを解くこと（見本と同じ動作に揃える）')
     expect(says('T-015', 'HR-7')).toContain('子を 1 階層展開を押したとき、`GRS` は、孫より下の折りたたみに触れないこと。')
     expect(says('T-015', 'HR-7')).toContain(
-      '直下の子が `HR-6` で格納されているとき、子を 1 階層展開を押したとき、`GRS` は、直下の子の格納も解くこと。',
+      '直下の子が `HR-6` で格納されている間、子を 1 階層展開を押したとき、`GRS` は、直下の子の格納も解くこと。',
     )
     expect(says('T-015', 'HR-5')).toContain('`GRS` は、`HR-5` を `HR-4` と同じ操作として行うこと（見本と同じ動作に揃える）。')
     expect(says('T-051', 'HF-11')).toContain(
@@ -527,7 +527,7 @@ describe('the manuscript still says what these cases read', () => {
       '`GRS` は、タスクグループパネルの最上部の右寄せに、すべてのタスクグループを展開するボタンを 1 つ置くこと（表 T-015 の `HR-1`）。',
     )
     expect(REQUIREMENTS).toContain('`GRS` は、`Collapse Below Button` を `HF-3`（親に格納）と同じ働きにしないこと。')
-    expect(REQUIREMENTS).toContain('`GRS` は、押したタスクグループの状態を書き換えずに、配下の状態だけを書き換えないこと。')
+    expect(REQUIREMENTS).toContain('配下の状態を書き換えるとき、`GRS` は、押したタスクグループの状態も書き換えること。')
     expect(REQUIREMENTS).toContain('⭐ パネルの頭は段 0 であり、タスクグループではない（`HR-2`）。')
     // Spec: HF-20
     expect(REQUIREMENTS).toContain(
@@ -960,7 +960,7 @@ describe('FR-029 -- the arming of every entrance the panel carries', () => {
       '`GRS` は、`Expand Below Button` を、押しても何も変わらないときだけ `FR-029` に従って薄く描くこと。',
     )
     expect(says('T-051', 'HF-2')).toContain(
-      '`GRS` は、押したタスクグループの配下に `FR-018` の 表 T-329 で描かれていないタスクグループが 1 つでもあるとき、`Expand Below Button` の押しが何かを変えると判ずること',
+      '押したタスクグループの配下に `FR-018` の 表 T-329 で描かれていないタスクグループが 1 つでもあるとき、`GRS` は、`Expand Below Button` の押しが何かを変えると判ずること',
     )
     expect(says('T-051', 'HF-10')).toContain(
       '`GRS` は、描かれていないタスクグループ（`FR-018` の 表 T-329）が 1 つも無いときだけ、`HF-10` のボタンを `FR-029` に従って薄く描くこと。',
