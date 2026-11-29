@@ -4,18 +4,21 @@
 // @purity    pure
 
 import { dayOf, isSameDay } from './calendar-day'
-import type {
-  AnalysisWall,
-  DelayDiagnosticsReport,
-  DelayFinding,
-  DelayMarkerRow,
-  DelayQuantities,
+import {
+  estimatedFinishesOf,
+  type AnalysisWall,
+  type DelayDiagnosticsReport,
+  type DelayFinding,
+  type DelayMarkerRow,
+  type DelayQuantities,
 } from './delay-diagnostics'
 import {
   DELAY_FIX_KINDS,
+  fixLogWriterOf,
   type DelayFixChoice,
   type DelayFixLink,
   type FixLogRow,
+  type FixLogWriter,
   type FixProposalRow,
   type DelayFixKind,
   type DelayFixValue,
@@ -49,6 +52,8 @@ export interface DelayReportRow {
   readonly plannedFinish: string | null
   readonly actualStart: string | null
   readonly actualFinish: string | null
+  // Why: DQ-1 as a data-wall text on the finish side; null for a Task the analysis gave no estimate (DT-10).
+  readonly estimatedFinish: string | null
   readonly milestone: boolean
   readonly reason: DelayReportReason
 }
@@ -135,25 +140,27 @@ function reasonOf(report: DelayDiagnosticsReport, uid: number, status: DelayRepo
   }
 }
 
+interface RowFacts {
+  readonly assignees: readonly string[]
+  readonly tasks: ReadonlyMap<number, string>
+  readonly estimatedFinishes: ReadonlyMap<number, string>
+}
+
 /** @purity pure */
-function rowOf(
-  task: Task,
-  status: DelayReportStatus,
-  report: DelayDiagnosticsReport,
-  names: { readonly assignees: readonly string[]; readonly tasks: ReadonlyMap<number, string> },
-): DelayReportRow {
+function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosticsReport, facts: RowFacts): DelayReportRow {
   return {
     taskUid: task.uid,
     status,
     name: task.name ?? '',
-    assigneeNames: names.assignees,
+    assigneeNames: facts.assignees,
     percentComplete: task.percentComplete ?? null,
     plannedStart: task.start,
     plannedFinish: plannedFinishOf(task),
     actualStart: task.actualStart ?? null,
     actualFinish: task.actualFinish ?? null,
+    estimatedFinish: facts.estimatedFinishes.get(task.uid) ?? null,
     milestone: task.milestone === true,
-    reason: reasonOf(report, task.uid, status, names.tasks),
+    reason: reasonOf(report, task.uid, status, facts.tasks),
   }
 }
 
@@ -163,9 +170,10 @@ export function delayDiagnosticsReportRows(report: DelayDiagnosticsReport, sched
   const statuses = delayReportStatusesOf(report)
   const assignees = assigneeNamesByTaskUid(schedule)
   const tasks = new Map((schedule.tasks ?? []).map((task) => [task.uid, task.name ?? '']))
+  const estimatedFinishes = estimatedFinishesOf(report)
   const rows = (schedule.tasks ?? []).flatMap((task) => {
     const status = statuses.get(task.uid)
-    return status === undefined ? [] : [rowOf(task, status, report, { assignees: assignees.get(task.uid) ?? [], tasks })]
+    return status === undefined ? [] : [rowOf(task, status, report, { assignees: assignees.get(task.uid) ?? [], tasks, estimatedFinishes })]
   })
   const startAt = plannedStartInstantsOf(schedule)
   const startOf = (row: DelayReportRow): number | null => startAt.get(row.taskUid) ?? null
@@ -261,6 +269,8 @@ export interface DelayFixWords {
   readonly taskNameOf: (taskUid: number) => string
   readonly taskTypeWordOf: (taskUid: number) => string
   readonly linkTypeOf: (linkType: number) => string
+  // Why: null is a row landed with no writer; its cell is then empty (FM-10).
+  readonly fixedByOf: (writer: FixLogWriter | null) => string
 }
 
 export interface DelayFixMarkdownSection {
@@ -283,6 +293,7 @@ function tableOfColumn(column: string): DelayFixTable | 'both' | null {
     case 'FM-3':
       return 'proposals'
     case 'FM-2':
+    case 'FM-10':
       return 'log'
     case 'FM-4':
     case 'FM-9':
@@ -457,6 +468,8 @@ function logCellOf(column: string, row: FixLogRow, words: DelayFixWords): string
   switch (column) {
     case 'FM-2':
       return minuteText(row.fixedAt)
+    case 'FM-10':
+      return words.fixedByOf(fixLogWriterOf(row))
     case 'FM-8':
       return delayFixValueText(row.after, words)
     default:

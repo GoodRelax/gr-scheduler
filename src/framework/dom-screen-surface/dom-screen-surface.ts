@@ -54,7 +54,7 @@ import {
   taskGroupsTopPx,
 } from './task-group-panel-drawing'
 import { helpWindowPainter, modalElement } from './open-modals-drawing'
-import { HOLIDAY_SETTINGS_TARGET_ATTRIBUTE, isHolidaySettingsModal, replaceKeepingListScroll } from './holiday-settings-drawing'
+import { HOLIDAY_SETTINGS_TARGET_ATTRIBUTE, holidaySettingsWindowPainter } from './holiday-settings-drawing'
 import { SEARCH_WORD_ROW, searchPanelPainter, type TableWindowIdentity, type TableWindowView } from './search-panel-drawing'
 import { WINDOW_GRAB_ATTRIBUTE, type PointAsked } from './window-frame-drawing'
 
@@ -114,20 +114,6 @@ export const SEPARATE_NOTE_ATTRIBUTE = 'data-separate-note'
 export const NOTICE_BOX_ATTRIBUTE = 'data-notice-box'
 
 export const NOTICE_BOX_REASON_SEPARATOR = ' '
-
-const SURFACE_FIELD_SELECTOR = '[data-field-row]'
-
-/** @purity semi-pure-mutable */
-function surfaceFieldPlaceOf(layer: Element, focused: Element | null): number {
-  return focused === null ? -1 : [...layer.querySelectorAll(SURFACE_FIELD_SELECTOR)].indexOf(focused)
-}
-
-/** @purity non-pure */
-function focusSurfaceFieldAt(layer: Element, place: number): void {
-  if (place < 0) return
-  const field = layer.querySelectorAll(SURFACE_FIELD_SELECTOR)[place] as Partial<HTMLElement> | undefined
-  if (typeof field?.focus === 'function') field.focus()
-}
 
 // Spec: IF-9, WC-2, WC-4, WC-8
 /** @purity semi-pure-mutable */
@@ -918,6 +904,7 @@ function screenLayersOf(host: Document) {
     searchPanelLayer: made(host, 'div', STYLE.layer),
     resourceListLayer: made(host, 'div', STYLE.layer),
     reportLayer: made(host, 'div', STYLE.layer),
+    holidaySettingsLayer: made(host, 'div', STYLE.layer),
     scheduleFilterBarLayer: made(host, 'div', STYLE.layer),
     appHeader: part(host, 'div', ROLE.appHeader, appHeaderStyle()),
     // Why: (T-337) every open surface but Help, which JDG-666 gives its own layer (helpLayer, UZ-7).
@@ -935,6 +922,7 @@ function screenLayersOf(host: Document) {
     [layers.searchPanelLayer, 'UZ-6'],
     [layers.resourceListLayer, 'UZ-6'],
     [layers.reportLayer, 'UZ-6'],
+    [layers.holidaySettingsLayer, 'UZ-6'],
     [layers.modalLayer, 'UZ-13'],
     [layers.helpLayer, 'UZ-7'],
     [layers.appHeader, 'UZ-8'],
@@ -978,6 +966,16 @@ function scheduleFilterBarElements(host: Document, view: ScreenView): readonly H
   return [band]
 }
 
+/** @purity pure */
+function toolWindowKeysOf(view: ScreenView): Readonly<Record<string, string>> {
+  return {
+    searchPanel: described(view.searchPanel),
+    delayDiagnosticsReport: described(view.delayDiagnosticsReport ?? null),
+    resourceList: described(view.resourceList ?? null),
+    holidaySettings: described(view.holidaySettings ?? null),
+  }
+}
+
 // Spec: RO-3, T-370, T-371
 /** @purity pure */
 function resourceListDrawnOf(view: NonNullable<ScreenView['resourceList']> | null): TableWindowView | null {
@@ -986,19 +984,30 @@ function resourceListDrawnOf(view: NonNullable<ScreenView['resourceList']> | nul
 
 const NO_JUMP_COLUMN = -1
 
-type TableWindowPainter = ReturnType<typeof searchPanelPainter>
+interface ToolWindowPainter {
+  readonly answerAt: (asked: PointAsked) => ScreenPart | null
+}
+
+// Spec: WB-11, UZ-6, WC-11
+// Why: the place in toolWindowsInOrder's list; the search panel carries no flag, so it is in front when another window is out and none is.
+/** @purity pure */
+function frontToolWindowOf(view: ScreenView): number | null {
+  if (view.holidaySettings?.isInFront === true) return 3
+  if (view.resourceList?.isInFront === true) return 1
+  if (view.delayDiagnosticsReport?.isInFront === true) return 2
+  const isOtherOut = (view.delayDiagnosticsReport ?? view.resourceList ?? view.holidaySettings ?? null) !== null
+  return isOtherOut && view.searchPanel !== null && view.searchPanel !== undefined ? 0 : null
+}
 
 // Spec: WB-11, UZ-6, T-337
 // Trap: never move the front window itself; a moved node drops the focus its search box took from the press.
 /** @purity non-pure */
-function tableWindowsInOrder(...windows: readonly (readonly [HTMLElement, TableWindowPainter])[]) {
+function toolWindowsInOrder(...windows: readonly (readonly [HTMLElement, ToolWindowPainter])[]) {
   let order = windows
   return {
     /** @purity non-pure */
     order(view: ScreenView): void {
-      const isOtherOut = (view.delayDiagnosticsReport ?? view.resourceList ?? null) !== null
-      const isSearchPanelFront = isOtherOut && view.searchPanel !== null && view.searchPanel !== undefined
-      const front = view.resourceList?.isInFront === true ? 1 : view.delayDiagnosticsReport?.isInFront === true ? 2 : isSearchPanelFront ? 0 : null
+      const front = frontToolWindowOf(view)
       const wanted = front === null ? undefined : windows[front]
       if (wanted === undefined || order[order.length - 1] === wanted) return
       order.slice(order.indexOf(wanted) + 1).forEach(([layer]) => layer.parentNode?.insertBefore(layer, wanted[0]))
@@ -1019,7 +1028,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   root.setAttribute('data-unit', UNIT_ROW)
   const layers = screenLayersOf(host)
   const { frameLayer, taskGroupPanel, taskGroupTitleTree, propertiesPanel, dividerBandLayer, paletteLayer, searchPanelLayer } = layers
-  const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer } = layers
+  const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
 
   const { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, addTopTaskGroup, deleteEveryTaskGroup } =
     headEntryElements(host)
@@ -1087,18 +1096,29 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY)
 
-  const tableWindows = tableWindowsInOrder(
+  // Why: read through closures, since fieldEditing is made after the painters.
+  const holidaySettings = holidaySettingsWindowPainter(host, holidaySettingsLayer, {
+    isFieldHeld: () => fieldEditing.isFieldHeld(),
+    isHeldTextUntouched: () => fieldEditing.isHeldTextUntouched(),
+    watchSurfaceFields: (drawn) => fieldEditing.watchSurfaceFields(drawn),
+  })
+
+  const tableWindows = toolWindowsInOrder(
     [searchPanelLayer, searchPanel],
     [resourceListLayer, resourceList],
     [reportLayer, report],
+    [holidaySettingsLayer, holidaySettings],
   )
 
+  // Why: a window that declines to redraw for a held field keeps its last key (drawnKeys), so it is drawn next frame.
   /** @purity non-pure */
-  function drawTableWindows(view: ScreenView, changed: (name: string) => boolean): void {
+  function drawTableWindows(view: ScreenView, changed: (name: string) => boolean, drawnKeys: Record<string, string>): void {
     const searchAnchors = (): Map<string, HTMLElement> => anchorsOf('searchPanel')
     drawnKeyedBySurface(searchAnchors, SEARCH_PANEL_SURFACE, (anchors) => searchPanel.draw(view.searchPanel, changed('searchPanel'), anchors))
     report.draw(view.delayDiagnosticsReport, changed('delayDiagnosticsReport'), () => anchorsOf('delayDiagnosticsReport'))
     resourceList.draw(resourceListDrawnOf(view.resourceList ?? null), changed('resourceList'), () => anchorsOf('resourceList'))
+    const isHolidayDrawn = holidaySettings.draw(view.holidaySettings ?? null, changed('holidaySettings'), () => anchorsOf('holidaySettings'))
+    if (!isHolidayDrawn) drawnKeys.holidaySettings = lastKeys.holidaySettings ?? ''
     if (changed('scheduleFilterBar')) layers.scheduleFilterBarLayer.replaceChildren(...scheduleFilterBarElements(host, view))
     tableWindows.order(view)
   }
@@ -1128,21 +1148,11 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     fitPanelFields(propertiesPanel)
   }
 
-  // Trap: a held field of the surface is not redrawn, or the typed letters and the caret are lost (as the panel's).
-  // Why: an untouched Holiday Settings field is redrawn and refocused, so WC-10 shows after a Tab (IN-6).
   /** @purity non-pure */
-  function redrawOpenModal(surfaceModal: ScreenView['openModal']): boolean {
-    const focused = fieldEditing.isFieldHeld() ? ((host as Partial<Document>).activeElement ?? null) : null
-    const isHeldHere = focused !== null && modalLayer.contains(focused)
-    const isRefocused = isHeldHere && surfaceModal !== null && isHolidaySettingsModal(surfaceModal) && fieldEditing.isHeldTextUntouched()
-    if (surfaceModal !== null && isHeldHere && !isRefocused) return false
-    const place = isRefocused ? surfaceFieldPlaceOf(modalLayer, focused) : -1
+  function redrawOpenModal(surfaceModal: ScreenView['openModal']): void {
     const drawnModal = surfaceModal === null ? null : modalElement(host, surfaceModal, anchorsOf('openModal'))
-    replaceKeepingListScroll(modalLayer, drawnModal === null ? [] : [drawnModal.element])
-    focusSurfaceFieldAt(modalLayer, place)
+    modalLayer.replaceChildren(...(drawnModal === null ? [] : [drawnModal.element]))
     fieldEditing.holdWatermarkUnlock(drawnModal)
-    if (drawnModal !== null && surfaceModal !== null && isHolidaySettingsModal(surfaceModal)) fieldEditing.watchSurfaceFields(drawnModal.element)
-    return true
   }
 
   /** @purity non-pure */
@@ -1174,9 +1184,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       ...helpKeysOf(helpModal),
       notices: described(view.notices),
       confirmation: described(view.confirmation),
-      searchPanel: described(view.searchPanel),
-      delayDiagnosticsReport: described(view.delayDiagnosticsReport ?? null),
-      resourceList: described(view.resourceList ?? null),
+      ...toolWindowKeysOf(view),
       scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosticsReport?.canvas, view.resourceList?.canvas]),
       tooltips: described(view.tooltips),
     }
@@ -1249,10 +1257,10 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
         palette === null ? null : (anchors.get(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY })) ?? null)
       paletteLayer.replaceChildren(...(paletteElementDrawn === null ? [] : [paletteElementDrawn]))
     }
-    if (changed('openModal') && !redrawOpenModal(surfaceModal)) drawnKeys.openModal = lastKeys.openModal ?? ''
+    if (changed('openModal')) redrawOpenModal(surfaceModal)
     placeOpenModal(modalLayer, view, changed)
     if (changed('helpModal') || changed('helpPlace')) drawHelp(helpModal, changed('helpModal'))
-    drawTableWindows(view, changed)
+    drawTableWindows(view, changed, drawnKeys)
     if (changed('notices')) {
       noticeLayer.replaceChildren(...view.notices.map((one) => noticeElement(host, one)))
     }
@@ -1360,7 +1368,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   )
 
   wiring.holdReadWatermarkUnlockAnswer?.(fieldEditing.readWatermarkUnlockAnswer)
-  const windowLayers = { searchPanel: searchPanelLayer, delayDiagnosticsReport: reportLayer, resourceList: resourceListLayer, helpModal: helpLayer }
+  const windowLayers = { searchPanel: searchPanelLayer, delayDiagnosticsReport: reportLayer, resourceList: resourceListLayer, holidaySettings: holidaySettingsLayer, helpModal: helpLayer }
   wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchPanel, report, resourceList }))
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.

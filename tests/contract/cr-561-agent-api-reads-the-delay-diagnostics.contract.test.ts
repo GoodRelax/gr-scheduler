@@ -185,10 +185,13 @@ function readDelayDiagnosticsOf(api: AgentApi): unknown {
 }
 
 /** @purity pure */
+// Why: the report carries the DT-10 estimates beside its type for the report table only; AM-19 answers without them
+// (CR-856 decision 7).
 function diagnosed(document: Document): unknown {
   const seam = (scheduleEntry as unknown as { diagnoseDelay?: (d: Document, c: unknown) => unknown }).diagnoseDelay
   if (typeof seam !== 'function') throw new Error('S-1: the Schedule entry (schedule.ts) publishes no diagnoseDelay')
-  return seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
+  const { estimatedFinishes: _estimates, ...answered } = seam(document, scheduleEntry.workingCalendarOf(document.scheduleData)) as Record<string, unknown>
+  return answered
 }
 
 // Spec: DX-11, DX-12

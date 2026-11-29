@@ -374,14 +374,14 @@ const GUARD_CASES: readonly GuardCase[] = [
     ] })),
   { region: SCREEN, guard: 'isAnotherSurface', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
     sc('the same surface pressed', { openSurfaceState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
-    sc('another surface pressed', { openSurfaceState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-65' }),
+    sc('another surface pressed', { openSurfaceState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-54' }),
     sc('another surface raised by a flow', { openSurfaceState: open('U-30') }, { type: 'surfaceRaisedByFlow', surfaceName: 'U-56' }),
     sc('the same surface raised by a flow', { openSurfaceState: open('U-56') }, { type: 'surfaceRaisedByFlow', surfaceName: 'U-56' }),
   ] },
   { region: SCREEN, guard: 'isFlowAwaitingAnswer', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
     sc('U-56 awaits, another pressed', { openSurfaceState: open('U-56') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
     sc('U-61 awaits, another pressed', { openSurfaceState: open('U-61') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
-    sc('U-30 open, another pressed', { openSurfaceState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-65' }),
+    sc('U-30 open, another pressed', { openSurfaceState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-54' }),
     sc('U-56 awaits, the watermark pressed', { openSurfaceState: open('U-56'), watermarkDisplayState: { kind: 'shown' } }, { type: 'watermarkEntryPressed' }),
     sc('U-30 open, the watermark pressed', { openSurfaceState: open('U-30'), watermarkDisplayState: { kind: 'shown' } }, { type: 'watermarkEntryPressed' }),
   ] },
@@ -410,12 +410,6 @@ const GUARD_CASES: readonly GuardCase[] = [
       sc('the panel shows a selection, not the settings', { ...draft, ...SELECTION_SHOWN }, esc('propertiesPanel')),
       sc('the panel close asked', { ...draft, ...SETTINGS_SHOWN }, closeAsked('panel')),
     ] })),
-  { region: SCREEN, guard: 'isLeavingHolidaySettings', machine: 'calendarDraftStateMachine', state: 'drafted', scenes: [
-    sc('U-65 closed on Esc', { ...drafted(CLEAN_DRAFT), openSurfaceState: open('U-65') }, esc('surface')),
-    sc('Esc goes elsewhere', { ...drafted(CLEAN_DRAFT), openSurfaceState: open('U-65') }, esc('tooltip')),
-    sc('U-65 replaced by U-30', { ...drafted(CLEAN_DRAFT), openSurfaceState: open('U-65') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
-    sc('U-65 pressed on itself', { ...drafted(CLEAN_DRAFT), openSurfaceState: open('U-65') }, { type: 'surfaceEntryPressed', surfaceName: 'U-65' }),
-  ] },
   { region: SCREEN, guard: 'isNewStartDateEmpty', machine: 'wholeScheduleShiftDraftStateMachine', state: 'dateHeld', scenes: [
     sc("emptied ('')", { wholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' } }, { type: 'wholeScheduleShiftDateSettled', newStartDate: '' }),
     sc('another date', { wholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' } }, { type: 'wholeScheduleShiftDateSettled', newStartDate: '2029-04-02' }),
@@ -693,22 +687,8 @@ const NULL_CASES: readonly (readonly [string, boolean, GuardCase])[] = [
   [
     'いまの状態がその値を運ばなければ `null`',
     false,
-    { region: SCREEN, guard: 'isLeavingHolidaySettings', machine: 'calendarDraftStateMachine', state: 'drafted', scenes: [
-      sc('no surface open: openSurfaceStateMachine.surfaceName is null', drafted(CLEAN_DRAFT), esc('surface')),
-    ] },
-  ],
-  [
-    'いまの状態がその値を運ばなければ `null`',
-    false,
     { region: 'fileFlow', guard: 'isReplaceWithoutChooser', machine: 'confirmationStateMachine', state: 'notAsked', scenes: [
       sc('fileOperationStateMachine idle: openRoute is null', UNSAVED, fileRead()),
-    ] },
-  ],
-  [
-    'その後の状態がその値を運ばなければ `null`',
-    true,
-    { region: SCREEN, guard: 'isLeavingHolidaySettings', machine: 'calendarDraftStateMachine', state: 'drafted', scenes: [
-      sc('U-65 closes: after(openSurfaceStateMachine.surfaceName) is null', { ...drafted(CLEAN_DRAFT), openSurfaceState: open('U-65') }, closeAsked('surface')),
     ] },
   ],
   [

@@ -1217,7 +1217,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       },
       column: {
         type: ['string'],
-        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
       },
       hiddenValues: {
         type: ['array'],
@@ -1287,7 +1287,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
     properties: {
       column: {
         type: ['string'],
-        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
       },
       direction: {
         type: ['string'],
@@ -1370,7 +1370,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       },
       column: {
         type: ['string'],
-        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
       },
       hiddenValues: {
         type: ['array'],
@@ -1851,7 +1851,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                       items: {
                         properties: {
                           column: {
-                            enum: ['percentComplete', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason'],
+                            enum: ['percentComplete', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
                           },
                         },
                       },
@@ -1859,7 +1859,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                     columnSort: {
                       properties: {
                         column: {
-                          enum: ['percentComplete', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason'],
+                          enum: ['percentComplete', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
                         },
                       },
                     },
@@ -4058,7 +4058,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                     },
                     column: {
                       type: ['string'],
-                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                     },
                     hiddenValues: {
                       type: ['array'],
@@ -4085,7 +4085,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                 properties: {
                   column: {
                     type: ['string'],
-                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                   },
                   direction: {
                     type: ['string'],
@@ -4148,7 +4148,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                     },
                     column: {
                       type: ['string'],
-                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                     },
                     hiddenValues: {
                       type: ['array'],
@@ -4175,7 +4175,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                 properties: {
                   column: {
                     type: ['string'],
-                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                   },
                   direction: {
                     type: ['string'],
@@ -4241,7 +4241,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                     },
                     column: {
                       type: ['string'],
-                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                     },
                     hiddenValues: {
                       type: ['array'],
@@ -4268,7 +4268,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                 properties: {
                   column: {
                     type: ['string'],
-                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                   },
                   direction: {
                     type: ['string'],

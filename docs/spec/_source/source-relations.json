@@ -125,7 +125,7 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 171
+    "specTableRowId": 182
    },
    "prefixes": [
     "AR",
@@ -138,6 +138,7 @@
     "IO",
     "MK",
     "NT",
+    "PF",
     "PS",
     "RQ",
     "SK",
@@ -148,7 +149,7 @@
     "VS",
     "ZN"
    ],
-   "count": 171
+   "count": 182
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -336,23 +337,23 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 104,
+    "evidence": 102,
     "rows": 90,
-    "xEvidence": 174
+    "xEvidence": 170
    },
    "prefixes": [
     "FR"
    ],
-   "count": 368
+   "count": 362
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 244,
-    "rows": 195,
-    "xEvidence": 327
+    "evidence": 245,
+    "rows": 196,
+    "xEvidence": 328
    },
    "prefixes": [
     "AG",
@@ -402,7 +403,7 @@
     "WM",
     "ZE"
    ],
-   "count": 766
+   "count": 769
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -472,12 +473,12 @@
    "fields": {
     "evidence": 23,
     "rows": 79,
-    "xEvidence": 32
+    "xEvidence": 33
    },
    "prefixes": [
     "IC"
    ],
-   "count": 134
+   "count": 135
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -485,15 +486,15 @@
    "family": "U",
    "fields": {
     "effectArgument": 1,
-    "evidence": 16,
-    "rows": 30,
+    "evidence": 15,
+    "rows": 29,
     "xEffectArgument": 2,
     "xEvidence": 3
    },
    "prefixes": [
     "U"
    ],
-   "count": 52
+   "count": 50
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -542,14 +543,14 @@
    "to": "docs/spec/_source/settings.json",
    "family": "S",
    "fields": {
-    "evidence": 49,
+    "evidence": 47,
     "rows": 7,
-    "xEvidence": 19
+    "xEvidence": 14
    },
    "prefixes": [
     "S"
    ],
-   "count": 75
+   "count": 68
   }
  ],
  "prose": [
@@ -1151,12 +1152,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 217
+   "count": 218
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 741
+   "count": 746
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1181,7 +1182,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 52
+   "count": 57
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1196,7 +1197,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 118
+   "count": 119
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1271,12 +1272,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 480
+   "count": 481
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 900
+   "count": 904
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1321,7 +1322,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 97
+   "count": 98
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1346,7 +1347,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 58
+   "count": 50
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1361,7 +1362,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 17
+   "count": 18
   },
   {
    "from": "docs/spec/_source/verification.json",
@@ -1584,7 +1585,7 @@
    "DQ": 4,
    "DR": 5,
    "DS": 10,
-   "DT": 9,
+   "DT": 10,
    "DU": 2,
    "DW": 3,
    "DX": 12,
@@ -1596,9 +1597,9 @@
    "EZ": 12,
    "FA": 26,
    "FD": 9,
-   "FM": 9,
+   "FM": 10,
    "FN": 5,
-   "FO": 17,
+   "FO": 18,
    "FU": 5,
    "FX": 8,
    "G": 14,
@@ -1691,7 +1692,7 @@
    "VS": 6,
    "W": 11,
    "WB": 11,
-   "WC": 10,
+   "WC": 11,
    "WF": 4,
    "WH": 12,
    "WM": 14,
@@ -1782,7 +1783,7 @@
    "PI": 51
   },
   "docs/spec/_source/settings.json": {
-   "S": 523
+   "S": 524
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16

@@ -1,4 +1,4 @@
-// DFC-721 spec-only cases: T-280 -- every U row openSurfaceStateMachine.open carries as surfaceName opens the surface table T-103 names for that row, headed by the FR-038 dictionary word, and FR-074 / FR-088 are no surface names.
+// DFC-721 spec-only cases: T-280 -- every U row openSurfaceStateMachine.open carries as surfaceName opens the surface table T-103 names for that row, headed by the FR-038 dictionary word, and FR-074 / FR-088 are no surface names; U-65 is a tool window, no open surface (IMPS-726, UZ-13).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -43,9 +43,10 @@ describe('DFC-721 -- the manuscript these cases are driven by', () => {
     }
   })
 
-  it('T-280 / T-103: FR-074 and FR-088 are not carried, and the FR-088 surface is U-65 Holiday Settings', () => {
+  // Spec: IMPS-726, UZ-6, UZ-13
+  it('T-280 / T-103: FR-074 and FR-088 are not carried, and U-65 Holiday Settings is a tool window, not carried either', () => {
     for (const value of NOT_ROWS_OF_T_280) expect(OPEN_SURFACE_ROWS).not.toContain(value)
-    expect(OPEN_SURFACE_ROWS).toContain(HOLIDAY_SETTINGS_ROW)
+    expect(OPEN_SURFACE_ROWS).not.toContain(HOLIDAY_SETTINGS_ROW)
     expect(nameOfRow(HOLIDAY_SETTINGS_ROW)).toBe('Holiday Settings')
   })
 })
@@ -63,7 +64,7 @@ describe('DFC-721 -- T-280 openSurfaceStateMachine.open x T-103: each carried ro
 
   it('FR-038: a T-280 row whose T-103 name the dictionary heads is headed by the dictionary word of the display language', () => {
     const headed = OPEN_SURFACE_ROWS.filter((row) => SURFACE_HEADINGS.has(nameOfRow(row)))
-    expect(headed).toContain(HOLIDAY_SETTINGS_ROW)
+    expect(headed.length, 'premise: the dictionary heads some carried row').toBeGreaterThan(0)
     for (const row of headed) {
       for (const language of LANGUAGES) {
         const words = SURFACE_HEADINGS.get(nameOfRow(row))
@@ -72,11 +73,10 @@ describe('DFC-721 -- T-280 openSurfaceStateMachine.open x T-103: each carried ro
     }
   })
 
-  it('U-65: opening S-99g on U-65 shows Holiday Settings headed by its dictionary word', () => {
+  // Spec: IMPS-726, UZ-13
+  it('U-65: S-99g open on U-65 draws no open surface -- Holiday Settings is a tool window of UZ-6', () => {
     for (const language of LANGUAGES) {
-      const drawn = viewOf(sessionOpenOn(HOLIDAY_SETTINGS_ROW, language)).openModal
-      expect(drawn?.surface).toBe('Holiday Settings')
-      expect(drawn?.heading).toBe(SURFACE_HEADINGS.get('Holiday Settings')?.[language])
+      expect(viewOf(sessionOpenOn(HOLIDAY_SETTINGS_ROW, language)).openModal, language).toBeNull()
     }
   })
 })

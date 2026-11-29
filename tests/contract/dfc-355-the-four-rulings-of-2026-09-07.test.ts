@@ -27,7 +27,6 @@ import {
   emptyScreenSession,
   type ScreenSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
@@ -503,11 +502,6 @@ const U_60_ROW = 'U-60'
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
-const EMPTY_SCHEDULE: ScheduleData = {
-  scheduleDataTimeZone: { utcOffset: '+00:00' },
-  project: {},
-}
-
 const READINGS: ScreenViewReadings = {
   openedFileName: null,
   fileSavedAt: null,
@@ -539,7 +533,7 @@ const rootOn = (surface: string, language: DisplayLanguage): ScreenSession => ({
 })
 
 function unlockSurface(language: DisplayLanguage): OpenModal {
-  const modal = openModalFromSession(rootOn(U_60_ROW, language), EMPTY_SCHEDULE, READINGS, SETTINGS)
+  const modal = openModalFromSession(rootOn(U_60_ROW, language), READINGS, SETTINGS)
   if (modal === null) throw new Error(`S-99g holds ${U_60_ROW}, so a surface is described`)
   return modal
 }

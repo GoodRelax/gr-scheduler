@@ -449,6 +449,7 @@ export type ScreenValuesEvent =
   | { readonly type: 'wholeScheduleShiftLanded' }
   | { readonly type: 'calendarDraftEdited'; readonly calendarDraft: ScreenValuesEventCarried['calendarDraft'] }
   | { readonly type: 'calendarApplyEntryPressed' }
+  | { readonly type: 'holidaySettingsWindowClosed' }
   | { readonly type: 'documentReplacedByOpenOrNew' }
 
 export type ScreenValuesEffectName =
@@ -487,7 +488,6 @@ export type ScreenValuesGuardName =
   | 'isFullScreen'
   | 'isHelpTarget'
   | 'isLeavingDocumentSettings'
-  | 'isLeavingHolidaySettings'
   | 'isNewStartDateEmpty'
   | 'isOpenAccepted'
   | 'isOtherThanShownBase'
@@ -573,15 +573,6 @@ const SCREEN_VALUES_GUARDS = {
   isLeavingDocumentSettings: (values: ScreenValues, after: ScreenValues): boolean =>
     values.propertiesPanelContentState.kind === 'documentSettingsDisplayed'
       && !(after.propertiesPanelContentState.kind === 'documentSettingsDisplayed'),
-  isLeavingHolidaySettings: (values: ScreenValues, after: ScreenValues): boolean => {
-    const openSurfaceSurfaceName =
-      values.openSurfaceState.kind === 'open' ? values.openSurfaceState.surfaceName
-      : null
-    const afterOpenSurfaceSurfaceName =
-      after.openSurfaceState.kind === 'open' ? after.openSurfaceState.surfaceName
-      : null
-    return (openSurfaceSurfaceName === 'U-65') && (afterOpenSurfaceSurfaceName !== 'U-65')
-  },
   isNewStartDateEmpty: (event: Extract<ScreenValuesEvent, { readonly type: 'wholeScheduleShiftDateSettled' }>): boolean =>
     event.newStartDate === '',
   isOpenAccepted: (event: Extract<ScreenValuesEvent, { readonly type: 'fileDragEntered' }>): boolean =>
@@ -1266,16 +1257,21 @@ function calendarDraftRefusals(calendarDraft: CalendarDraft | null): readonly Ca
   return calendarDraft === null ? [] : calendarDraftRefusalsOf(calendarDraft)
 }
 
-// Spec: IMPS-727
-// Why: isLeavingDocumentSettings and isLeavingHolidaySettings are read off the step the event already took.
+// Why: isLeavingDocumentSettings is read off the step the event already took.
 /** @purity pure */
 function draftsLeftBehind(before: ScreenValues, step: ScreenStep): ScreenStep {
   const after = step.state
-  const patch: Partial<DraftAxes> = {
-    ...(SCREEN_VALUES_GUARDS.isLeavingDocumentSettings(before, after) ? settingsDraftsDropped(after) : {}),
-    ...(SCREEN_VALUES_GUARDS.isLeavingHolidaySettings(before, after) ? calendarDraftDropped(after) : {}),
-  }
+  if (!SCREEN_VALUES_GUARDS.isLeavingDocumentSettings(before, after)) return step
+  const patch = settingsDraftsDropped(after)
   return Object.keys(patch).length === 0 ? step : { state: { ...after, ...patch }, effects: step.effects }
+}
+
+// Spec: IMPS-727, WC-11
+// Why: only the window's close drops the draft; another surface or a minimize keeps it.
+/** @purity pure */
+function onHolidaySettingsWindowClosed(values: ScreenValues): ScreenStep {
+  const patch = calendarDraftDropped(values)
+  return Object.keys(patch).length === 0 ? unchanged(values) : moved(values, patch)
 }
 
 /** @purity pure */
@@ -1351,6 +1347,7 @@ const HANDLERS: {
   wholeScheduleShiftLanded: onWholeScheduleShiftLanded,
   calendarDraftEdited: onCalendarDraftEdited,
   calendarApplyEntryPressed: onCalendarApplyEntryPressed,
+  holidaySettingsWindowClosed: onHolidaySettingsWindowClosed,
   documentReplacedByOpenOrNew: onDocumentReplacedByOpenOrNew,
 }
 

@@ -158,6 +158,27 @@ export interface FixLogRow extends DelayFixSubject {
   readonly isCascade: boolean
 }
 
+// Spec: FM-10, DX-12
+// Why: the writer of the bundle a log row landed with, in the shape of the stamp's Editor (CR-856 decision 10);
+// a person carries no name (XO-2), an AI the Agent API's writer name, as lastEditedBy does.
+export interface FixLogWriter {
+  readonly type: 'user' | 'agent'
+  readonly name?: string
+}
+
+// Why: the writer rides beside FixLogRow, not in it, so the Agent API's fixLog rows keep their fields until fixedBy is
+// approved (CR-856); the Agent API projection (agent-api-members.ts, answeredDiagnosisOf) drops it by this key.
+interface WrittenFixLogRow extends FixLogRow {
+  readonly fixedBy: FixLogWriter
+}
+
+// Spec: FM-10
+// Why: null for a row landed with no writer (a log built by hand), so its FM-10 cell is empty.
+/** @purity pure */
+export function fixLogWriterOf(row: FixLogRow): FixLogWriter | null {
+  return 'fixedBy' in row ? (row as WrittenFixLogRow).fixedBy : null
+}
+
 const FINISH_TO_START = 1
 const START_TO_FINISH = 2
 const START_TO_START = 3
@@ -1431,9 +1452,15 @@ export function isRecommendedDelayFix(row: FixProposalRow): boolean {
   return (row.fixKind === 'automatic' || (row.fixKind === 'choose' && row.choices.length === 1)) && row.isCheckable
 }
 
-// Spec: DX-12, FM-2, IMPS-652
+// Spec: DX-12, FM-2, FM-10, IMPS-652
 /** @purity pure */
-export function delayFixLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string): readonly FixLogRow[] {
+export function delayFixLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string, fixedBy?: FixLogWriter): readonly FixLogRow[] {
+  const logged = issuedLogRowsOf(rows, fixedAt)
+  return fixedBy === undefined ? logged : logged.map((row): WrittenFixLogRow => ({ ...row, fixedBy }))
+}
+
+/** @purity pure */
+function issuedLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string): readonly FixLogRow[] {
   return rows.filter(isIssued).sort((a, b) => a.applyOrder - b.applyOrder).map((row, order) => ({
     fixedAt,
     order,

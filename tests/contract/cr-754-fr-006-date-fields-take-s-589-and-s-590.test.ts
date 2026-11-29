@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { holidaySettingsOf } from '../../src/adapter/screen-renderer/holiday-settings'
+import { OPENED_HOLIDAY_SETTINGS, holidaySettingsOf } from '../../src/adapter/screen-renderer/holiday-settings'
 import { dateEntryWidthOf as panelDateEntryWidthOf } from '../../src/adapter/screen-renderer/properties-panel'
 import { dateEntryWidthOf, type PropertiesPanel, type PropertyControl } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -173,8 +173,9 @@ describe(`FR-006 -- ${FR_006_OTHER_DATE_FIELDS}`, () => {
   // Spec: FR-088, WC-4, IMPS-48
   it('Holiday Settings: every exception date (WC-4) takes at least S-589', () => {
     const session = { ...emptyScreenSession } as unknown as ScreenSession
-    const surface = holidaySettingsOf(session, TEMPLATE.scheduleData, '', [], 'ja')
-    const cells = surface.holidaySettings.exceptions.flatMap((line) => [line.from, line.to]).filter((one) => one !== null)
+    const canvas = { x: 0, y: 0, width: 1200, height: 800 }
+    const surface = holidaySettingsOf(session, TEMPLATE.scheduleData, OPENED_HOLIDAY_SETTINGS, canvas)
+    const cells = (surface?.holidaySettings.exceptions ?? []).flatMap((line) => [line.from, line.to]).filter((one) => one !== null)
     expect(cells.length, 'premise: the startup calendar holds exception rows').toBeGreaterThan(0)
     for (const cell of cells) {
       expect(cell?.control.kind).toBe('date')

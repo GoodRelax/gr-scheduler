@@ -44,7 +44,7 @@ const UZ_7_STAYS = 'ほかの面を開いても閉じない'
 const IC_52_SURFACES = '| IC-52 | `Help Window` / `Resource List` / `Save As Dialog` / `Open File Dialog` / `Properties Panel` / `Search Window` /'
 const SEARCH_EVENT = '| `screen/searchEntryPressed` | 入力: `IC-117` ・ `SK-24` |'
 const HELP_EVENT = '| `screen/helpEntryPressed` | 入力: `IC-22` ・ `SK-13` |'
-const SURFACE_EVENT = '| `screen/surfaceEntryPressed` | 入力（`IC-132` は `surfaceName` に `U-65` を運ぶ）: `IC-2` ・ `SK-12` ・ `IC-132` | `surfaceName` |'
+const SURFACE_EVENT = '| `screen/surfaceEntryPressed` | 入力: `IC-2` ・ `SK-12` | `surfaceName` |'
 
 const CLOSE = 'IC-52'
 const SEARCH_SURFACE = bare(rowOf('T-103', 'U-64').cells[0] ?? '')

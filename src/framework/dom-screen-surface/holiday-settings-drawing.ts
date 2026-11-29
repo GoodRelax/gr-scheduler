@@ -1,16 +1,20 @@
-// File: DomScreenSurface: the Holiday Settings surface (U-65): its fixed parts and the one list that scrolls.
+// File: DomScreenSurface: the Holiday Settings tool window (U-65): its frame, its fixed parts and the one list that scrolls.
 // @unit      UF-205  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type {
-  HolidayExceptionLine,
-  HolidaySettings,
-  HolidaySettingsBody,
-  HolidaySettingsCell,
-  HolidaySettingsEntry,
-  OpenModal,
+import {
+  HOLIDAY_SETTINGS_SURFACE,
+  windowBoxOf,
+  windowNormalBoxOf,
+  type HolidayExceptionLine,
+  type HolidaySettings,
+  type HolidaySettingsBody,
+  type HolidaySettingsCell,
+  type HolidaySettingsEntry,
+  type ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
+import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   NOT_STORED_HOLIDAY_SETTINGS_LIST_SIZES,
   NOT_STORED_WHEEL_UNITS,
@@ -18,11 +22,19 @@ import {
   STYLE,
   anchoredEntry,
   entranceBorderPx,
+  entranceOuterHeightPx,
   made,
+  part,
 } from './dom-screen-surface'
 import { surfaceFieldElement } from './properties-panel-drawing'
-
-export type HolidaySettingsModal = HolidaySettings
+import {
+  placedWindowBoxStyle,
+  windowPartAt,
+  windowPartOf,
+  windowTitleRowElement,
+  type PlacedWindow,
+  type PointAsked,
+} from './window-frame-drawing'
 
 interface HolidayDrawing {
   readonly host: Document
@@ -30,23 +42,23 @@ interface HolidayDrawing {
   readonly anchors: Map<string, HTMLElement>
 }
 
-/** @purity pure */
-export function isHolidaySettingsModal(modal: OpenModal): modal is HolidaySettingsModal {
-  return 'holidaySettings' in modal
-}
-
 export const HOLIDAY_SETTINGS_TARGET_ATTRIBUTE = 'data-holiday-target'
 
 const HOLIDAY_LIST_ATTRIBUTE = 'data-holiday-list'
 
-// Spec: RR-2, RR-6
-// Why: a column of fixed parts around one list that scrolls; the title row and IC-52 never scroll away.
+// Spec: RR-2, RR-6, WB-7
+// Why: a column of the title row over the body; the title row and IC-52 never scroll away.
 /** @purity pure */
-export function holidaySettingsFrameStyle(): string {
+function holidayFrameStyle(): string {
   return (
-    `${STYLE.modal}display:flex;flex-direction:column;overflow:hidden;` +
+    `${STYLE.modal}display:flex;flex-direction:column;overflow:hidden;padding:0;transform:none;max-width:none;max-height:none;` +
     `font-size:${NOT_STORED_HOLIDAY_SETTINGS_LIST_SIZES['S-240']}em;`
   )
+}
+
+/** @purity pure */
+function holidayBodyStyle(): string {
+  return 'flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:1em;'
 }
 
 // Spec: RR-5
@@ -219,13 +231,132 @@ function lowerPartElement(drawing: HolidayDrawing): HTMLElement {
 
 // Spec: U-65, T-344, RR-2
 /** @purity non-pure */
-export function holidaySettingsBodyElements(
-  host: Document,
-  modal: HolidaySettingsModal,
-  anchors: Map<string, HTMLElement>,
-): readonly HTMLElement[] {
-  const drawing = { host, body: modal.holidaySettings, anchors }
-  return [upperPartElement(drawing), exceptionListElement(drawing), lowerPartElement(drawing)]
+function holidaySettingsBodyElement(drawing: HolidayDrawing): HTMLElement {
+  const body = made(drawing.host, 'div', holidayBodyStyle())
+  body.append(upperPartElement(drawing), exceptionListElement(drawing), lowerPartElement(drawing))
+  return body
+}
+
+// Spec: WC-1, WC-11, WB-2, WB-7, RR-6
+// Why: WB-2 draws the title row only; the title row holds the entries of WC-1 and nothing else.
+/** @purity non-pure */
+function holidayWindowElement(host: Document, view: HolidaySettings, anchors: Map<string, HTMLElement>): HTMLElement {
+  const drawn = part(host, 'div', HOLIDAY_SETTINGS_SURFACE, holidayFrameStyle())
+  const entries = { before: [], titled: view.titleEntries }
+  const titleRow = windowTitleRowElement(host, view.heading, entries, anchors, HOLIDAY_SETTINGS_SURFACE)
+  drawn.replaceChildren(titleRow, ...(view.shown === 'minimized' ? [] : [holidaySettingsBodyElement({ host, body: view.holidaySettings, anchors })]))
+  return drawn
+}
+
+type ContentSize = Pick<ScreenRect, 'width' | 'height'>
+
+// Spec: WC-11
+// Why: the content sets the default size, capped to the Schedule Canvas; the box stands at the canvas's centre.
+/** @purity pure */
+function defaultHolidayBox(canvas: ScreenRect, content: ContentSize): ScreenRect {
+  const width = Math.min(content.width, canvas.width)
+  const height = Math.min(content.height, canvas.height)
+  return { x: canvas.x + (canvas.width - width) / 2, y: canvas.y + (canvas.height - height) / 2, width, height }
+}
+
+// Spec: WC-11, WB-1, WB-2, WB-3, SV-9, SV-10, SV-11, SV-13
+/** @purity pure */
+function holidayPlacedOf(view: HolidaySettings, content: ContentSize): PlacedWindow {
+  const range = view.canvas
+  const place = windowNormalBoxOf(view.place, defaultHolidayBox(range, content), range)
+  const box = windowBoxOf(view.shown, place, range, entranceOuterHeightPx())
+  return { window: 'holidaySettings', shown: view.shown, place, box, range }
+}
+
+// Trap: a host with no layout measures 0; the window then takes the whole canvas, the cap of WC-11.
+/** @purity non-pure */
+function measuredContentOf(drawn: HTMLElement, canvas: ScreenRect): ContentSize {
+  const natural = `left:${canvas.x}px;top:${canvas.y}px;width:max-content;height:max-content;`
+  drawn.setAttribute('style', `${holidayFrameStyle()}${natural}max-width:${canvas.width}px;max-height:${canvas.height}px;`)
+  const measured = typeof drawn.getBoundingClientRect === 'function' ? drawn.getBoundingClientRect() : null
+  if (measured === null || measured.width <= 0 || measured.height <= 0) return { width: canvas.width, height: canvas.height }
+  return { width: Math.ceil(measured.width), height: Math.ceil(measured.height) }
+}
+
+const SURFACE_FIELD_SELECTOR = '[data-field-row]'
+
+/** @purity semi-pure-mutable */
+function surfaceFieldPlaceOf(layer: Element, focused: Element | null): number {
+  return focused === null ? -1 : [...layer.querySelectorAll(SURFACE_FIELD_SELECTOR)].indexOf(focused)
+}
+
+/** @purity non-pure */
+function focusSurfaceFieldAt(layer: Element, place: number): void {
+  if (place < 0) return
+  const field = layer.querySelectorAll(SURFACE_FIELD_SELECTOR)[place] as Partial<HTMLElement> | undefined
+  if (typeof field?.focus === 'function') field.focus()
+}
+
+interface HeldSurfaceField {
+  readonly isFieldHeld: () => boolean
+  readonly isHeldTextUntouched: () => boolean
+  readonly watchSurfaceFields: (drawn: HTMLElement) => void
+}
+
+// Why: the key of what the window draws inside; a move or a resize only restyles the drawn window.
+/** @purity pure */
+function holidayContentKeyOf(view: HolidaySettings): string {
+  return JSON.stringify({ ...view, place: null, canvas: null })
+}
+
+// Spec: WC-11, WB-8, WB-9, WB-11, IF-9, IN-6
+// Trap: a held field is not redrawn (draw answers false), or the typed letters and the caret are lost; an untouched one is refocused.
+/** @purity non-pure */
+export function holidaySettingsWindowPainter(host: Document, layer: HTMLElement, fields: HeldSurfaceField) {
+  let drawn: HTMLElement | null = null
+  let drawnKey = ''
+  let content: ContentSize | null = null
+  let placed: PlacedWindow | null = null
+
+  // Why: measured while no size is held, so the default follows the content; a minimized window keeps the last measure.
+  /** @purity non-pure */
+  function restyle(view: HolidaySettings): void {
+    const isMeasured = drawn !== null && view.shown !== 'minimized' && (view.place.size === null || content === null)
+    if (isMeasured && drawn !== null) content = measuredContentOf(drawn, view.canvas)
+    placed = holidayPlacedOf(view, content ?? view.canvas)
+    drawn?.setAttribute('style', holidayFrameStyle() + placedWindowBoxStyle(placed))
+  }
+
+  /** @purity non-pure */
+  function rebuild(view: HolidaySettings, anchorsOf: () => Map<string, HTMLElement>): boolean {
+    const focused = fields.isFieldHeld() ? ((host as Partial<Document>).activeElement ?? null) : null
+    const isHeldHere = focused !== null && layer.contains(focused)
+    if (isHeldHere && !fields.isHeldTextUntouched()) return false
+    const fieldPlace = isHeldHere ? surfaceFieldPlaceOf(layer, focused) : -1
+    drawn = holidayWindowElement(host, view, anchorsOf())
+    drawnKey = holidayContentKeyOf(view)
+    replaceKeepingListScroll(layer, [drawn])
+    restyle(view)
+    focusSurfaceFieldAt(layer, fieldPlace)
+    fields.watchSurfaceFields(drawn)
+    return true
+  }
+
+  /** @purity non-pure */
+  function forget(): void {
+    drawn = null
+    drawnKey = ''
+    content = null
+    placed = null
+    layer.replaceChildren()
+  }
+
+  return {
+    /** @purity non-pure */
+    draw(view: HolidaySettings | null, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>): boolean {
+      if (!isChanged) return true
+      if (view === null) return (forget(), true)
+      if (drawn === null || holidayContentKeyOf(view) !== drawnKey) return rebuild(view, anchorsOf)
+      restyle(view)
+      return true
+    },
+    answerAt: (asked: PointAsked): ScreenPart | null => windowPartAt(drawn, placed, asked, windowPartOf(HOLIDAY_SETTINGS_SURFACE)),
+  }
 }
 
 const WHEEL_MAY_STOP_DEFAULT: AddEventListenerOptions = { passive: false }
@@ -281,7 +412,7 @@ function keepListScroll(drawn: Element | null, scroll: ListScroll): void {
 // Spec: RR-2, RR-3
 // Why: each settled field redraws the surface; the list keeps its scroll, or every edit jumps to the top.
 /** @purity non-pure */
-export function replaceKeepingListScroll(layer: Element, drawn: readonly HTMLElement[]): void {
+function replaceKeepingListScroll(layer: Element, drawn: readonly HTMLElement[]): void {
   const scroll = listScrollOf(layer.firstElementChild)
   layer.replaceChildren(...drawn)
   keepListScroll(layer.firstElementChild, scroll)

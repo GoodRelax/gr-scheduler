@@ -40,6 +40,7 @@ import {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { NO_DELAY_FIX_VALUES, OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import { OPENED_RESOURCE_LIST } from '../../src/adapter/screen-renderer/resource-list'
+import { OPENED_HOLIDAY_SETTINGS } from '../../src/adapter/screen-renderer/holiday-settings'
 import {
   emptyScreenSession,
   emptySearchPanelSession,
@@ -163,6 +164,8 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   wholeScheduleShiftField: 'part',
   // Why: this keys the words of the read-only rows of the settings face (table T-380) by their part.
   readOnlySettings: 'part',
+  documentInfo: 'part',
+  documentInfoItems: 'specTableRowId',
   // Why: this keys the Holiday Settings words (U-65, T-344) by the part they fill.
   holidaySettings: 'part',
   // Why: this keys the end word of SE-2 by the end it names, max or min.
@@ -820,16 +823,16 @@ const SCHEDULE_WITH_A_DAY_OFF = {
     },
   ],
 } as unknown as ScheduleData
-const holidaySettingsOf = (view: ScreenView) =>
-  view.openModal !== null && 'holidaySettings' in view.openModal ? view.openModal.holidaySettings : undefined
+// Why: a tool window held by the shell (S-639, WC-11), not an open surface: the scene opens it through the readings.
+const holidaySettingsOf = (view: ScreenView) => view.holidaySettings?.holidaySettings
 const HOLIDAY_SETTINGS_SCENE: SurfaceScene = {
-  frame: () => frameWith({ root: rootWithSurface(HOLIDAY_SETTINGS_SURFACE), schedule: SCHEDULE_WITH_A_DAY_OFF }),
-  heading: (view) => view.openModal?.heading,
+  frame: () => frameWith({ readings: sessionWith({ holidaySettings: OPENED_HOLIDAY_SETTINGS }), schedule: SCHEDULE_WITH_A_DAY_OFF }),
+  heading: (view) => view.holidaySettings?.heading,
   entries: (view) => {
     const face = holidaySettingsOf(view)
     if (face === undefined) return undefined
     return [
-      ...(view.openModal?.commands ?? []),
+      ...(view.holidaySettings?.titleEntries ?? []),
       ...face.weekdays.map((one) => one.item),
       ...face.workingTimes.map((one) => one.remove.item),
       face.addWorkingTime.item,
@@ -2115,6 +2118,33 @@ for (const entry of GENERATED['readOnlySettings'] ?? []) {
     what: `the ${part} word of the read-only rows of the settings face (T-380)`,
     frame: SETTINGS_WITH_READOUTS,
     read: (view) => READ_ONLY_SETTINGS_READS[part]?.(view),
+  })
+}
+
+// Spec: FO-18, IMPS-2009, T-224
+// Why: CR-856 -- the heading and the item names of the document information group, read off the settings face.
+for (const entry of GENERATED['documentInfo'] ?? []) {
+  const part = keyOf('documentInfo', entry)
+  place({
+    section: 'documentInfo',
+    key: part,
+    field: 'text',
+    unit: 'UF-64',
+    what: `the ${part} word of the document information group of the settings face (FO-18)`,
+    frame: SETTINGS_WITH_READOUTS,
+    read: (view) => (part === 'heading' ? view.propertiesPanel?.documentInfoGroup?.heading : undefined),
+  })
+}
+for (const entry of GENERATED['documentInfoItems'] ?? []) {
+  const row = keyOf('documentInfoItems', entry)
+  place({
+    section: 'documentInfoItems',
+    key: row,
+    field: 'text',
+    unit: 'UF-64',
+    what: `the name of the ${row} field of the document information group (T-224)`,
+    frame: SETTINGS_WITH_READOUTS,
+    read: (view) => settingsRowOf(view, row)?.name,
   })
 }
 

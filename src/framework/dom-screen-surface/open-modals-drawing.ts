@@ -25,7 +25,6 @@ import {
   anchorKey,
   anchoredEntry,
   appendAssignment,
-  boxStyle,
   chromeScaledPx,
   entranceOuterHeightPx,
   entryStyle,
@@ -35,15 +34,20 @@ import {
 } from './dom-screen-surface'
 import { drawLanguageReading, spelledFileSize } from './app-header-drawing'
 import { confirmationAnswerElement, keepFromInput, linkElement, nextStepElement } from './notices-drawing'
-import { windowPartAt, windowPartOf, windowTitleRowElement, type PlacedWindow, type PointAsked } from './window-frame-drawing'
+import {
+  placedWindowBoxStyle,
+  windowPartAt,
+  windowPartOf,
+  windowTitleRowElement,
+  type PlacedWindow,
+  type PointAsked,
+} from './window-frame-drawing'
 import { paletteGroupRuleStyle } from './command-palette-drawing'
 import type { TextEntryControl } from './field-editing'
-import { holidaySettingsBodyElements, holidaySettingsFrameStyle, isHolidaySettingsModal } from './holiday-settings-drawing'
 
 const CLOSE_SURFACE_ENTRY = 'IC-52'
 const HELP_LANGUAGE_ENTRY = 'IC-128'
 const HELP_SURFACE = 'Help Window'
-const HOLIDAY_SETTINGS_SURFACE = 'Holiday Settings'
 
 const MODAL_BORDER_PX = 1
 
@@ -128,12 +132,7 @@ function helpWindowStyle(placed: PlacedWindow): string {
   const frame =
     `${STYLE.modal}display:flex;flex-direction:column;overflow:hidden;padding:0;` +
     `transform:none;max-width:none;max-height:none;font-size:${NOT_STORED_HELP_SIZES['S-203']}em;`
-  if (placed.shown !== 'minimized') return frame + boxStyle(placed.box)
-  // Why: WB-2 shrinks the title row to its content, so only the restore box's bottom-right corner is placed.
-  const { range, place } = placed
-  const right = range.x + range.width - (place.x + place.width)
-  const bottom = range.y + range.height - (place.y + place.height)
-  return frame + `left:auto;top:auto;right:${right}px;bottom:${bottom}px;width:max-content;height:auto;`
+  return frame + placedWindowBoxStyle(placed)
 }
 
 // Spec: FR-036, WB-1
@@ -393,7 +392,7 @@ function modalTitleRow(
   const heading = made(host, 'h2', STYLE.heading)
   heading.textContent = modal.heading
   header.append(heading)
-  const isCloseAtTheRightEnd = 'resources' in modal || modal.surface === HOLIDAY_SETTINGS_SURFACE
+  const isCloseAtTheRightEnd = 'resources' in modal
   for (const item of headingRowCommands(modal)) {
     const entry = anchoredEntry(host, item, anchors)
     if (isCloseAtTheRightEnd && item.icon === CLOSE_SURFACE_ENTRY) pushToTheRightEnd(entry)
@@ -449,8 +448,6 @@ export function modalElement(
   }
 
   if ('formats' in modal) body.push(...exportChooserBodyElements(host, modal))
-
-  if (isHolidaySettingsModal(modal)) body.push(...holidaySettingsBodyElements(host, modal, anchors))
 
   if ('candidates' in modal) {
     for (const candidate of modal.candidates) {
@@ -522,11 +519,9 @@ export function modalElement(
   return { element: drawn, watermarkUnlockEntry, helpColumns }
 }
 
-// Spec: FR-088, RR-1, RR-2
 /** @purity pure */
 function modalFrameStyle(modal: OpenModal): string {
   if ('entries' in modal) return helpWindowStyle(helpPlacedOf(modal))
-  if (modal.surface === HOLIDAY_SETTINGS_SURFACE) return holidaySettingsFrameStyle()
   return isCloseOnlyTitled(modal) ? closeOnlyTitledFrameStyle(modal) : STYLE.modal
 }
 

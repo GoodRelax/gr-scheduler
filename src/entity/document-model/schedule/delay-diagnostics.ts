@@ -13,6 +13,7 @@ import {
   finishSideDayOf,
   serial,
   textOfDay,
+  textOfInstant,
   type CalendarDay,
 } from './calendar-day'
 import { planActualState, progressPointDayOf } from './plan-actual-state'
@@ -104,6 +105,22 @@ export interface DelayDiagnosticsReport {
   readonly settledPushOuts: readonly DelayQuantities[]
   readonly derivedParentTasks: readonly DerivedParentTask[]
   readonly lateDays: readonly LateDays[]
+}
+
+// Spec: DQ-1, DT-10
+// Why: DQ-1 per Task beside DelayDiagnosticsReport, not in it: the Agent API answer keeps its fields (CR-856
+// decision 7) and answeredDiagnosisOf drops this key; only the report table (T-347) reads it.
+export interface EstimatedDelayDiagnosticsReport extends DelayDiagnosticsReport {
+  readonly estimatedFinishes: ReadonlyMap<number, string>
+}
+
+const NO_ESTIMATED_FINISHES: ReadonlyMap<number, string> = new Map()
+
+// Spec: DQ-1, DT-10
+// Why: a report built by hand, or one not diagnosed, carries no estimate, so every DT-10 cell is empty.
+/** @purity pure */
+export function estimatedFinishesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, string> {
+  return 'estimatedFinishes' in report ? (report as EstimatedDelayDiagnosticsReport).estimatedFinishes : NO_ESTIMATED_FINISHES
 }
 
 const FINISH_TO_FINISH = 0
@@ -1291,6 +1308,13 @@ function emptyReport(statusDate: string | null): DelayDiagnosticsReport {
   }
 }
 
+// Spec: DQ-1, DT-10, T-316, IMPS-599
+// Why: a Task a wall stopped has no estimate (DW-1 cuts it from the flow, DW-3 cannot diagnose it), so its DT-10 is empty.
+/** @purity pure */
+function estimatedFinishTextsOf(flows: ReadonlyMap<number, Flow>, undiagnosable: ReadonlySet<number>): ReadonlyMap<number, string> {
+  return new Map([...flows].filter(([uid]) => !undiagnosable.has(uid)).map(([uid, flow]) => [uid, textOfInstant(flow.estimatedFinish)]))
+}
+
 // Spec: DX-10, PM-4, T-021b
 /** @purity pure */
 function lateDaysOf(facts: Facts): readonly LateDays[] {
@@ -1309,10 +1333,10 @@ function pushOutWorkingDaysOf(quantities: DelayQuantities, minutesPerDay: number
   return Math.ceil(quantities.pushOutMinutes / minutesPerDay)
 }
 
-// Spec: FR-130, FR-131, FR-132, FR-133, FR-134, DX-1, IMPS-625, TV-10, IMPS-589, IMPS-600, IMPS-601, IMPS-547, IMPS-550, IMPS-579, IMPS-582, IMPS-1431
+// Spec: FR-130, FR-131, FR-132, FR-133, FR-134, DX-1, IMPS-625, TV-10, IMPS-589, IMPS-600, IMPS-601, IMPS-547, IMPS-550, IMPS-579, IMPS-582, IMPS-1431, DT-10
 /** @purity pure */
 export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCalendar,
-                              bottleneckMinPushOutDays = NOT_STORED_BOTTLENECK_THRESHOLD['S-397']): DelayDiagnosticsReport {
+                              bottleneckMinPushOutDays = NOT_STORED_BOTTLENECK_THRESHOLD['S-397']): DelayDiagnosticsReport | EstimatedDelayDiagnosticsReport {
   const project = projectOf(document.scheduleData)
   const statusDate = dayOf(project.statusDate)
   if (statusDate === null) return emptyReport(project.statusDate ?? null)
@@ -1348,6 +1372,7 @@ export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCale
     derivedParentTasks: [...facts.derivations]
       .flatMap(([uid, one]) => (one.parentUid === null ? [] : [{ uid, parentUid: one.parentUid }])),
     lateDays: lateDaysOf(facts),
+    estimatedFinishes: estimatedFinishTextsOf(flows, undiagnosable),
   }
 }
 

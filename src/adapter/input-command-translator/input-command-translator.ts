@@ -216,6 +216,7 @@ export interface InputContext {
   } | null
   readonly diagnosisMarkedTaskUids?: ReadonlySet<number>
   readonly resourceList?: { readonly shown: 'normal' | 'minimized' | 'maximized'; readonly isInFront: boolean } | null
+  readonly holidaySettings?: { readonly shown: 'normal' | 'minimized' | 'maximized'; readonly isInFront: boolean } | null
   // Why: the resources the Resource List lists after its word and filters; absent, every resource of the document.
   readonly listedResourceUids?: readonly number[]
   readonly isSurfaceStanding: boolean
@@ -856,8 +857,8 @@ export const ENTRY = {
   windowMinimize: 'IC-129',
   windowMaximize: 'IC-130',
   windowRestore: 'IC-131',
-  // Why: IC-134 and IC-165 of T-344 are fields, settled through screenEventFromFieldCommit, so they are not listed here.
-  holidaySettings: 'IC-132',
+  // Why: IC-134 and IC-165 of T-344 are fields, settled through screenEventFromFieldCommit, so they are not listed here;
+  // IC-132 and the window's title row are the shell's, which holds the window (S-639).
   holidayWeekday: 'IC-133',
   holidayExceptionAdd: 'IC-135',
   holidayExceptionDelete: 'IC-136',
@@ -1508,6 +1509,7 @@ export function taskGroupsAtZoomY(
 export function escapeContextOf(context: InputContext): EscapeContext {
   const report = context.delayDiagnosticsReport ?? null
   const resourceList = context.resourceList ?? null
+  const holidaySettings = context.holidaySettings ?? null
   return {
     isNoticeStanding: context.isNoticeStanding === true,
     isTextEntryUnsettled: context.isTextEntryUnsettled,
@@ -1520,6 +1522,8 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isDelayDiagnosticsReportInFront: report?.isInFront === true,
     isResourceListStanding: resourceList !== null && resourceList.shown !== 'minimized',
     isResourceListInFront: resourceList?.isInFront === true,
+    isHolidaySettingsStanding: holidaySettings !== null && holidaySettings.shown !== 'minimized',
+    isHolidaySettingsInFront: holidaySettings?.isInFront === true,
     isFocusInPropertiesPanel: context.isFocusInPropertiesPanel === true,
     isArmed: context.screen.armModeState.kind !== 'notArmed',
     isPropertiesPanelOpen: context.isPropertiesPanelShowing === true,

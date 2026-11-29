@@ -649,12 +649,45 @@ function commandsFromStatusDate(text: string, context: InputContext): readonly D
   return [{ type: 'editProject', set: { statusDate: date } }, ...statusLineCentered(context, date)]
 }
 
+// Why: the generated editProject set less the document name (FR-035) and the two dates with their own commits.
+type InfoColumn = Exclude<keyof NonNullable<Extract<DocumentCommand, { readonly type: 'editProject'; readonly set?: object }>['set']>, 'title' | 'startDate' | 'statusDate'>
+
+const IS_INFO_COLUMN: Readonly<Record<InfoColumn, true>> = {
+  name: true, subject: true, category: true, company: true, manager: true, author: true, revision: true,
+}
+
+/** @purity pure */
+function isInfoColumn(column: string): column is InfoColumn {
+  return Object.hasOwn(IS_INFO_COLUMN, column)
+}
+
+// Spec: IMPS-2010, CM-104, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7
+// Why: an emptied text field clears its column (IMPS-2010); a typed revision that is no number writes nothing.
+/** @purity pure */
+function commandFromInfoColumn(column: InfoColumn, text: string): readonly DocumentCommand[] {
+  const typed = column === 'revision' ? settledNumber(text) : settledText(text)
+  if (typed === undefined) return []
+  if (typed === null) return [{ type: 'editProject', clear: [`/${column}`] }]
+  return [{ type: 'editProject', set: { [column]: typed } }]
+}
+
+// Spec: IMPS-2010, CM-104, PF-8
+// Why: an emptied project start returns to its old value (IMPS-2010), so nothing is written.
+/** @purity pure */
+function commandsFromStartDate(text: string, context: InputContext): readonly DocumentCommand[] {
+  const typed = typedDataWallTextOf(text, context)
+  const date = settledDay(typed, (day) => textOfStartSide(day, context.document.scheduleData.project ?? NO_PROJECT, false))
+  return date === undefined || date === null ? [] : [{ type: 'editProject', set: { startDate: date } }]
+}
+
 // Spec: IMPS-312
 // Why: an emptied name is handed on as the empty string, which CM-104 refuses (IMPS-312), so the name it started
 // with stays and the refusal is told; clearing the key would accept the empty field as "no name".
 /** @purity pure */
 function commandFromProjectColumn(column: string, text: string, context: InputContext): readonly DocumentCommand[] {
   if (column === 'statusDate') return commandsFromStatusDate(text, context)
+  if (column === 'startDate') return commandsFromStartDate(text, context)
+  if (isInfoColumn(column)) return commandFromInfoColumn(column, text)
   if (column !== 'title') return []
   return [{ type: 'editProject', set: { title: settledText(text) ?? '' } }]
 }

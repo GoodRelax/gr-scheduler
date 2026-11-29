@@ -12,6 +12,7 @@ import {
   isRecommendedDelayFix,
   proposeDelayFixes,
   searchRowsOf,
+  type delayFixLogRowsOf,
   type DelayDiagnosticsReport,
   type FixLogRow,
   type FixProposalRow,
@@ -92,11 +93,15 @@ export interface ShownTasksHolder {
   holdJumpTarget(taskUid: number): void
 }
 
+// Spec: FM-10
+// Why: derived from delayFixLogRowsOf, so the writer's shape has one source (delay-fixes.ts FixLogWriter).
+type FixLogWriter = NonNullable<Parameters<typeof delayFixLogRowsOf>[2]>
+
 export interface DelayFixLogSource {
   /** @purity semi-pure-mutable */
   readDelayFixLog(): readonly FixLogRow[]
   /** @purity non-pure */
-  landDelayFixes?(rows: readonly FixProposalRow[], before: Document, after: Document): void
+  landDelayFixes?(rows: readonly FixProposalRow[], before: Document, after: Document, fixedBy: FixLogWriter): void
 }
 
 export type AskedSurface = 'U-61'
@@ -650,6 +655,23 @@ function delayDiagnosisWithFixes(document: Document, log: DelayFixLogSource | un
   return { ...report, fixProposals, fixLog: log?.readDelayFixLog() ?? [] }
 }
 
+// Spec: AM-19, FM-10
+// Why: the Fix Log row the Agent API answers, without the FM-10 writer the screen's log carries beside the type.
+/** @purity pure */
+function answeredFixLogRowOf(row: FixLogRow): FixLogRow {
+  const { fixedBy: _writer, ...kept } = row as FixLogRow & { readonly fixedBy?: unknown }
+  return kept
+}
+
+// Spec: AM-19, DT-10, FM-10
+// Why: the screen's report and Fix Log carry the DT-10 estimates and the FM-10 writer beside their types; the Agent API
+// answers the fields it answered before (CR-856 decisions 7 and 10), so both are dropped here by their keys.
+/** @purity pure */
+function answeredDiagnosisOf(diagnosis: DelayDiagnosisReport): DelayDiagnosisReport {
+  const { estimatedFinishes: _estimates, ...answered } = diagnosis as DelayDiagnosisReport & { readonly estimatedFinishes?: unknown }
+  return { ...answered, fixLog: answered.fixLog.map(answeredFixLogRowOf) }
+}
+
 // Spec: AM-27, TV-5, AG-5, FR-028
 // Why: untyped caller input; a list naming every task hides no row, and TV-5 keeps the filter from turning on for nothing.
 /** @purity pure */
@@ -1157,7 +1179,14 @@ function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows
   return { rows, unknown: fixKeys.filter((key) => !known.has(key)) }
 }
 
-// Spec: AM-32, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660
+// Spec: FM-10
+// Why: the same split and the same name as the stamp's lastEditedBy: an AI's bundle is written by this wiring's writer name.
+/** @purity pure */
+function agentFixWriterOf(wiring: AgentApiWiring): FixLogWriter {
+  return { type: 'agent', name: wiring.writerName }
+}
+
+// Spec: AM-32, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660, FM-10
 // Why: no save first, unlike the screen's Fix (CR-803): the step is the caller's, so the caller can undo it.
 /** @purity non-pure */
 function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: DocumentStamp, fixProposalKeys: unknown): WriteOutcome {
@@ -1174,7 +1203,7 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
   }
   const before = wiring.holder.read().document
   const outcome = writeThroughTheOnePath(wiring, snapshot, 'applyFixProposals', expectedStamp, delayFixCommands(rows))
-  if (outcome.isAccepted) wiring.delayFixLog?.landDelayFixes?.(rows, before, wiring.holder.read().document)
+  if (outcome.isAccepted) wiring.delayFixLog?.landDelayFixes?.(rows, before, wiring.holder.read().document, agentFixWriterOf(wiring))
   return outcome
 }
 
@@ -1315,7 +1344,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     // answers whether or not S-445 is on.
     /** @purity semi-pure-mutable */
     readDelayDiagnosis: (parts: readonly string[], limit: number): DelayDiagnosisReport =>
-      frozenCopy(diagnosticsPartsOf(delayDiagnosisWithFixes(source.readSnapshot().document, wiring.delayFixLog), parts, limit)),
+      frozenCopy(diagnosticsPartsOf(answeredDiagnosisOf(delayDiagnosisWithFixes(source.readSnapshot().document, wiring.delayFixLog)), parts, limit)),
 
     /** @purity non-pure */
     applyCommands: (request: WriteRequest): WriteOutcome => applyCommandsThrough(wiring, request),

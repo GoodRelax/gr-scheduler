@@ -1581,6 +1581,75 @@ function statusDateField(statusDate: string | undefined, language: DisplayLangua
   }
 }
 
+// Spec: T-224, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7, PF-8, PF-9
+// Why: T-224 row order; the words come from the dictionary section keyed by row id, the stored column from the row.
+const DOCUMENT_INFO_ROWS = [
+  { row: 'PF-1', column: 'name' },
+  { row: 'PF-2', column: 'subject' },
+  { row: 'PF-3', column: 'category' },
+  { row: 'PF-4', column: 'company' },
+  { row: 'PF-5', column: 'manager' },
+  { row: 'PF-6', column: 'author' },
+  { row: 'PF-7', column: 'revision' },
+  { row: 'PF-8', column: 'startDate' },
+  { row: 'PF-9', column: 'creationDate' },
+] as const satisfies readonly { readonly row: string; readonly column: keyof NonNullable<ScheduleData['project']> }[]
+
+/** @purity pure */
+function documentInfoNamed(row: string, language: DisplayLanguage): NamedField {
+  const entry = displayWords.documentInfoItems.find((one) => one.specTableRowId === row)
+  return namedField(entry?.text[language] ?? NO_ENTRY_WORDS, breakSegmentsOf(entry, language))
+}
+
+// Spec: IMPS-2010, PF-8, FO-8
+/** @purity pure */
+function documentInfoDateText(stored: string | undefined, inTime: InstantOnSide | null): string {
+  return inTime === null ? textOfDateColumn(stored) : textOfDateTimeColumn(stored, 'start', inTime)
+}
+
+// Spec: IMPS-2009, IMPS-2010, T-224, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7, PF-8, PF-9
+/** @purity pure */
+function documentInfoField(
+  entry: (typeof DOCUMENT_INFO_ROWS)[number],
+  project: ScheduleData['project'],
+  language: DisplayLanguage,
+  inTime: InstantOnSide | null,
+): PropertyField {
+  const named = { row: entry.row, ...documentInfoNamed(entry.row, language) }
+  if (entry.column === 'creationDate') {
+    return { ...named, text: textOfDateColumn(project?.creationDate), isEditable: false, controls: [] }
+  }
+  const key = { holder: 'project', column: entry.column } as const
+  if (entry.column === 'startDate') {
+    const text = documentInfoDateText(project?.startDate, inTime)
+    const control = settingsControl(key, 'date', text, dateEntryWidthOf(false))
+    return { ...named, text, isEditable: true, controls: [inTime === null ? control : controlInTime(control, entry.column)] }
+  }
+  const text = textOfValue(project?.[entry.column])
+  return { ...named, text, isEditable: true, controls: [settingsControl(key, 'text', text, widthOf(text, null, SETTINGS_CONSTANTS.labelCoef))] }
+}
+
+// Spec: IMPS-2009, FO-18, T-224
+/** @purity pure */
+function documentInfoFields(project: ScheduleData['project'], language: DisplayLanguage, inTime: InstantOnSide | null): readonly PropertyField[] {
+  return DOCUMENT_INFO_ROWS.map((entry) => documentInfoField(entry, project, language, inTime))
+}
+
+// Spec: IMPS-2009, FO-18, FO-1
+// Why: the group heads the face (T-369 puts FO-18 above FO-1), so the drawing lays the reset entry after its fields.
+/** @purity pure */
+function documentInfoGroupOf(language: DisplayLanguage): NonNullable<PropertiesPanel['documentInfoGroup']> {
+  const heading = displayWords.documentInfo.find((one) => one.part === 'heading')
+  return { heading: heading?.text[language] ?? NO_ENTRY_WORDS, fieldCount: DOCUMENT_INFO_ROWS.length }
+}
+
+// Spec: TX-3, FR-158
+// Why: the one reader of the time of day the panel's date fields share, or null while time of day is hidden.
+/** @purity pure */
+function shownInTimeOf(schedule: ScheduleData, settings: DocumentSettings): InstantOnSide | null {
+  return settings.isTimeOfDayVisible === true ? shownInstantReader(schedule, settings.viewTimeZone) : null
+}
+
 type SteppedSetting = 'displayScale' | 'fontSizeStep'
 
 // Why: the steps are the type column's own order (S-234, S-70), so the field lists them as the palette entries step through them.
@@ -2193,7 +2262,7 @@ function readOnlySettingsFields(settings: DocumentSettings, schedule: ScheduleDa
   })
 }
 
-// Spec: IC-17, T-104, FR-072, T-369, FO-1, FO-12, IMPS-530, IMPS-719, IMPS-1237, IMPS-1240, IMPS-1797, IMPS-750, IMPS-100, IMPS-101, IMPS-104, IMPS-106, IMPS-572
+// Spec: IC-17, T-104, FR-072, T-369, FO-18, IMPS-2009, FO-1, FO-12, IMPS-530, IMPS-719, IMPS-1237, IMPS-1240, IMPS-1797, IMPS-750, IMPS-100, IMPS-101, IMPS-104, IMPS-106, IMPS-572
 /** @purity pure */
 function settingsFields(
   settings: DocumentSettings,
@@ -2204,15 +2273,16 @@ function settingsFields(
 ): readonly PropertyField[] {
   const dark = screen.themePreference === 'dark'
   const readOnly = readOnlySettingsFields(settings, schedule, language)
+  const inTime = shownInTimeOf(schedule, settings)
   return [
+    ...documentInfoFields(schedule.project, language, inTime),
     themeHueField(themeHueOf(settings), dark, settings.isThemeMonochrome === true, language),
     steppedSettingField(settings, 'displayScale', language),
     steppedSettingField(settings, 'fontSizeStep', language),
     checkField(settings, 'isTaskGroupPanelWidthFixed', language),
     taskGroupPanelWidthField(settings, language),
     drawnWidthField(readings, language),
-    statusDateField(schedule.project?.statusDate, language,
-                    settings.isTimeOfDayVisible === true ? shownInstantReader(schedule, settings.viewTimeZone) : null),
+    statusDateField(schedule.project?.statusDate, language, inTime),
     checkField(settings, 'isFitSpanFixed', language),
     fitSpanField(settings, language),
     shownSpanField(settings, readings, language),
@@ -2496,6 +2566,7 @@ export function propertiesPanelFromSelection(
       fields: settingsFields(settings, schedule, session.screen, language, readings),
       commands: panelCommands(language),
       headEntry: commandItemOf(GRS_RESET_ENTRY, language),
+      documentInfoGroup: documentInfoGroupOf(language),
       readOnlyHeading: readOnlyWord('heading', language),
     }
   }
@@ -2504,7 +2575,7 @@ export function propertiesPanelFromSelection(
   const subject = panelSubjectOf(content.subject, selection, readings.selectedTaskGroupIds)
   // Why: readings with no layout place no task group, so the task group reads as not drawn (MH-6), never as 0 px.
   const placedTaskGroups = readings.placedTaskGroups ?? []
-  const inTime = settings.isTimeOfDayVisible === true ? shownInstantReader(schedule, settings.viewTimeZone) : null
+  const inTime = shownInTimeOf(schedule, settings)
   const described = fieldsOfSubject(schedule, subject, SETTINGS_CONSTANTS.labelCoef, language, placedTaskGroups, inTime)
   const look = {
     hue: themeHueDegreesOf(settings),

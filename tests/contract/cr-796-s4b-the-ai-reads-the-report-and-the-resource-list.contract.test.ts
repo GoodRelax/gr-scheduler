@@ -331,8 +331,8 @@ describe('AM-28 readTableRows(delayDiagnosisReport) -- the Delay Diagnosis Repor
   const page = (): TablePage => readerOf(stateOf(delayedDocument())).readTableRows('delayDiagnosisReport', '')
   const rowOf = (uid: number): TableRow => page().rows.find((row) => row.key === uid)!
 
-  it('premise: table T-347 has DT-1 .. DT-9', () => {
-    expect([...REPORT_IDS].sort()).toEqual(['DT-1', 'DT-2', 'DT-3', 'DT-4', 'DT-5', 'DT-6', 'DT-7', 'DT-8', 'DT-9'])
+  it('premise: table T-347 has DT-1 .. DT-10', () => {
+    expect([...REPORT_IDS].sort()).toEqual(['DT-1', 'DT-10', 'DT-2', 'DT-3', 'DT-4', 'DT-5', 'DT-6', 'DT-7', 'DT-8', 'DT-9'])
   })
 
   it('AV-18: the answer is named delayDiagnosisReport and holds the seven keys', () => {

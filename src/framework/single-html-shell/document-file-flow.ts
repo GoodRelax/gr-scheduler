@@ -438,7 +438,21 @@ type CheckedFixRows = readonly FixProposalRow[]
 
 export type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDelayFixBundle' }>['fixBundle']
 
-// Why: the log rows carry the minute they were fixed, so the window, the Markdown and AM-19 read one log.
+// Spec: FM-10
+// Why: derived from delayFixLogRowsOf, so the writer's shape has one source (delay-fixes.ts FixLogWriter).
+type FixLogWriter = NonNullable<Parameters<typeof delayFixLogRowsOf>[2]>
+
+type LandedFixRows = readonly FixProposalRow[]
+
+// Spec: FM-10, RW-12
+// Why: the screen's fix entrance writes as the person, the stamp's own screen writer (lastEditedBy).
+// Trap: built when called, not at load: frame-loop.ts imports this file, so EDITED_BY_SCREEN is not yet set at load.
+/** @purity pure */
+function screenFixWriter(): FixLogWriter {
+  return { type: EDITED_BY_SCREEN }
+}
+
+// Why: the log rows carry the minute they were fixed and the bundle's writer, so the window, the Markdown and AM-19 read one log.
 interface LandedFixBundle {
   readonly logRows: readonly FixLogRow[]
   readonly before: Document
@@ -479,7 +493,7 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
   let landed: readonly LandedFixBundle[] = []
   let telling: DelayFixTelling | null = null
   return {
-    // Spec: IMPS-647, IMPS-649, IMPS-651, IMPS-652
+    // Spec: IMPS-647, IMPS-649, IMPS-651, IMPS-652, FM-10
     /** @purity non-pure */
     issueDelayFixBundle(carried: CarriedFixBundle, frame: FrameValues | null): void {
       const fixBundle = carried as CheckedFixRows | null
@@ -490,7 +504,7 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       hands.writeDocument(delayFixCommands(fixBundle), frame)
       const after = hands.readHeld().document
       if (after === before) return
-      landed = [...landed, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment()), before, after }]
+      landed = [...landed, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]
       telling = { kind: 'fixed', count: fixBundle.length }
     },
     /** @purity semi-pure-mutable */
@@ -505,11 +519,12 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       landed = []
       telling = null
     },
-    // Why: the Agent API writes the bundle itself (its own step, no save first); only the log is kept here.
+    // Why: the Agent API writes the bundle itself (its own step, no save first); only the log is kept here, with the
+    // writer the Agent API names (FM-10).
     /** @purity non-pure */
-    landDelayFixes(rows: readonly FixProposalRow[], before: Document, after: Document): void {
+    landDelayFixes(rows: LandedFixRows, before: Document, after: Document, fixedBy: FixLogWriter): void {
       if (rows.length === 0 || after === before) return
-      landed = [...landed, { logRows: delayFixLogRowsOf(rows, readLocalMoment()), before, after }]
+      landed = [...landed, { logRows: delayFixLogRowsOf(rows, readLocalMoment(), fixedBy), before, after }]
       telling = { kind: 'fixed', count: rows.length }
     },
   }

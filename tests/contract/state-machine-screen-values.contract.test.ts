@@ -170,7 +170,6 @@ const NO_CHOICE = { selection: { items: [], isOrdered: false }, taskGroupIds: []
 const STORED_LANDING = { predecessorUid: 1, successorUid: 2 }
 const NEW_LANDING = { predecessorUid: 3, successorUid: 4 }
 // Spec: T-280, FR-088, WC-10
-const HOLIDAY_SURFACE = 'U-65'
 const CLEAN_CALENDAR_DRAFT = { workingDayTypes: [2, 3, 4, 5, 6], weekStartDay: 1, ranges: [{ start: '8:00', end: '17:00' }], exceptions: [] }
 const REFUSED_CALENDAR_DRAFT = { ...CLEAN_CALENDAR_DRAFT, workingDayTypes: [] }
 
@@ -565,26 +564,24 @@ describe('SD-3 guards across two machines: openSurfaceState and propertiesPanelC
   )
 })
 
-describe('DFC-3458 guard isLeavingHolidaySettings: the U-65 surface closed or replaced drops the calendar draft', () => {
-  const holidayOpen = (...more: string[]): ScreenSession =>
+describe('IMPS-727 (CR-856): only the window closed and a replaced document drop the calendar draft; other surfaces keep it', () => {
+  const draftedWith = (...more: string[]): ScreenSession =>
     withAxes(sessionIn('calendarDraftStateMachine.drafted', ...more), {
-      openSurfaceState: { kind: 'open', surfaceName: HOLIDAY_SURFACE },
+      openSurfaceState: { kind: 'open', surfaceName: 'U-54' },
     })
   const cases: readonly (readonly [string, readonly string[], Loose, boolean])[] = [
-    ['replaced by surfaceEntryPressed(U-30)', [], { type: 'surfaceEntryPressed', surfaceName: 'U-30' }, true],
-    ['surfaceEntryPressed(U-65) on itself', [], { type: 'surfaceEntryPressed', surfaceName: HOLIDAY_SURFACE }, false],
-    ['replaced by surfaceRaisedByFlow(U-56)', [], { type: 'surfaceRaisedByFlow', surfaceName: 'U-56' }, true],
-    ['replaced by watermarkEntryPressed', ['watermarkDisplayStateMachine.shown'], { type: 'watermarkEntryPressed' }, true],
-    ['watermarkEntryPressed with no watermark', ['watermarkDisplayStateMachine.hidden'], { type: 'watermarkEntryPressed' }, false],
-    ['closed by escapePressed(rung=surface)', [], { type: 'escapePressed', rung: 'surface' }, true],
-    ['escapePressed(rung=propertiesPanel)', [], { type: 'escapePressed', rung: 'propertiesPanel' }, false],
-    ['closed by surfaceCloseAsked(target=surface)', [], { type: 'surfaceCloseAsked', target: 'surface' }, true],
-    ['surfaceCloseAsked(target=panel)', [], { type: 'surfaceCloseAsked', target: 'panel' }, false],
+    ['another surface by surfaceEntryPressed(U-30)', [], { type: 'surfaceEntryPressed', surfaceName: 'U-30' }, false],
+    ['another surface by surfaceRaisedByFlow(U-56)', [], { type: 'surfaceRaisedByFlow', surfaceName: 'U-56' }, false],
+    ['the watermark surface by watermarkEntryPressed', ['watermarkDisplayStateMachine.shown'], { type: 'watermarkEntryPressed' }, false],
+    ['the surface closed by escapePressed(rung=surface)', [], { type: 'escapePressed', rung: 'surface' }, false],
+    ['the surface closed by surfaceCloseAsked(target=surface)', [], { type: 'surfaceCloseAsked', target: 'surface' }, false],
+    ['the window closed by holidaySettingsWindowClosed', [], { type: 'holidaySettingsWindowClosed' }, true],
+    ['the document replaced by documentReplacedByOpenOrNew', [], { type: 'documentReplacedByOpenOrNew' }, true],
   ]
 
-  // Spec: IMPS-727
-  it.each(cases)('open(U-65) & calendarDraftStateMachine.drafted: %s', (_, more, event, leaves) => {
-    const session = holidayOpen(...more)
+  // Spec: IMPS-727, WC-11
+  it.each(cases)('calendarDraftStateMachine.drafted (U-54 open): %s', (_, more, event, leaves) => {
+    const session = draftedWith(...more)
     expectStepMatchesManuscript(session, event)
     expect(kindPath(screenOf(step(session, event).state)['calendarDraftState'])).toEqual([leaves ? 'untouched' : 'drafted'])
   })

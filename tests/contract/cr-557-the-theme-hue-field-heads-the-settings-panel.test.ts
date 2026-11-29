@@ -236,7 +236,8 @@ function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
 }
 
 function hueField(panel: PropertiesPanel): PropertyField {
-  const first = panel.fields[0]
+  // Why: CR-856 -- FO-18 (the basic information, T-224) now heads the face; K-60 is the first field after it.
+  const first = panel.fields.find((one) => one.row === K_60)
   if (first === undefined) throw new Error('the document settings panel has no field at all')
   return first
 }
@@ -373,7 +374,7 @@ describe('CR-557 S-2 -- the first field of the document settings panel is K-60',
   it(`FR-041 "${CLAUSE_FIRST_FIELD}"`, () => {
     const panel = settingsPanel()
     expect(panel.showing).toBe('documentSettings')
-    expect(panel.fields[0]?.row).toBe(K_60)
+    expect(panel.fields.find((one) => one.row === K_60)).toBeDefined()
     expect(panel.fields.filter((one) => one.row === K_60)).toHaveLength(1)
   })
 
@@ -449,7 +450,8 @@ describe('CR-557 S-2 -- nothing else enters the field, and every other setting i
     // Why: CR-755 (FO-15) -- the display time zones are four rows, the setting's row and its number.
     const placed = ['K-125', 'K-85', 'K-143', 'K-71', 'IC-44', 'K-142', 'K-141', 'K-140', 'K-146', 'K-144', 'K-145:1', 'K-145:2', 'K-145:3', 'K-145:4', 'FO-17', 'IC-162']
     const withControls = ['K-125', 'K-85', 'K-143', 'K-71', 'IC-44', 'K-142', 'K-141', 'FX-6', 'K-140', 'K-146', 'K-144', 'K-145:1', 'K-145:2', 'K-145:3', 'K-145:4', 'FO-17', 'IC-162']
-    const rest = settingsPanel().fields.slice(1)
+    // Why: CR-856 -- the T-224 items (PF-*) are placed by IMPS-2009 / IMPS-2010 (IMPS-100), so they are not part of this list.
+    const rest = settingsPanel().fields.filter((one) => one.row !== K_60 && !one.row.startsWith('PF-'))
     expect(rest.length, 'premise: the panel shows other settings too').toBeGreaterThan(0)
     expect(rest.filter((one) => one.isEditable).map((one) => one.row)).toEqual(placed)
     expect(rest.filter((one) => one.controls.length > 0).map((one) => one.row)).toEqual(withControls)

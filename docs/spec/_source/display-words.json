@@ -5818,6 +5818,80 @@
    }
   }
  ],
+ "documentInfo": [
+  {
+   "part": "heading",
+   "text": {
+    "ja": "文書情報",
+    "en": "Document Information"
+   }
+  }
+ ],
+ "documentInfoItems": [
+  {
+   "specTableRowId": "PF-1",
+   "text": {
+    "ja": "プロジェクト名",
+    "en": "Project Name"
+   }
+  },
+  {
+   "specTableRowId": "PF-2",
+   "text": {
+    "ja": "件名",
+    "en": "Subject"
+   }
+  },
+  {
+   "specTableRowId": "PF-3",
+   "text": {
+    "ja": "分類",
+    "en": "Category"
+   }
+  },
+  {
+   "specTableRowId": "PF-4",
+   "text": {
+    "ja": "会社",
+    "en": "Company"
+   }
+  },
+  {
+   "specTableRowId": "PF-5",
+   "text": {
+    "ja": "管理者",
+    "en": "Manager"
+   }
+  },
+  {
+   "specTableRowId": "PF-6",
+   "text": {
+    "ja": "作成者",
+    "en": "Author"
+   }
+  },
+  {
+   "specTableRowId": "PF-7",
+   "text": {
+    "ja": "改訂",
+    "en": "Revision"
+   }
+  },
+  {
+   "specTableRowId": "PF-8",
+   "text": {
+    "ja": "プロジェクト開始",
+    "en": "Project Start"
+   }
+  },
+  {
+   "specTableRowId": "PF-9",
+   "text": {
+    "ja": "作成",
+    "en": "Created"
+   }
+  }
+ ],
  "holidaySettings": [
   {
    "part": "workingWeekdays",
@@ -6395,6 +6469,13 @@
    }
   },
   {
+   "specTableRowId": "DT-10",
+   "text": {
+    "ja": "終了見込み",
+    "en": "Estimated Finish"
+   }
+  },
+  {
    "specTableRowId": "DT-7",
    "text": {
     "ja": "理由",
@@ -6787,6 +6868,13 @@
    }
   },
   {
+   "specTableRowId": "FM-10",
+   "text": {
+    "ja": "修正者",
+    "en": "Fixed By"
+   }
+  },
+  {
    "specTableRowId": "FM-3",
    "text": {
     "ja": "修正方法",
@@ -7052,6 +7140,27 @@
    "text": {
     "ja": "修正後 UID",
     "en": "After UID"
+   }
+  },
+  {
+   "part": "fixedByPerson",
+   "text": {
+    "ja": "人",
+    "en": "Person"
+   }
+  },
+  {
+   "part": "fixedByAgent",
+   "text": {
+    "ja": "AI",
+    "en": "AI"
+   }
+  },
+  {
+   "part": "fixedByNamedAgent",
+   "text": {
+    "ja": "AI（{name}）",
+    "en": "AI ({name})"
    }
   }
  ]

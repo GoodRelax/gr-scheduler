@@ -4,7 +4,6 @@
 // @purity    pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   NOTICE_DISPLAY_OF_REASON,
   type ScreenSession,
@@ -29,7 +28,6 @@ import { confirmationAnswers, downloadPageAddress, reasonNextStepLink, reasonSur
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import { HOLIDAY_SETTINGS_SURFACE, holidaySettingsOf } from './holiday-settings'
 import iconRoster from './icon-roster.json'
 import exportFormats from './export-formats.json'
 import displayWords from './display-words.json'
@@ -67,15 +65,12 @@ const DIFFERENCE_REVIEW = 'Difference Review'
 
 const IMPORT_REPORT = 'Import Report'
 
-const HOLIDAY_SETTINGS = HOLIDAY_SETTINGS_SURFACE
-
 const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-54', EXPORT_CHOOSER],
   ['U-56', OPEN_CHOOSER],
   ['U-60', WATERMARK_UNLOCK],
   ['U-61', DIFFERENCE_REVIEW],
   ['U-62', IMPORT_REPORT],
-  ['U-65', HOLIDAY_SETTINGS],
 ])
 
 const IMPORT_REPORT_REASON = 'RS-50'
@@ -485,27 +480,10 @@ export function helpModalFromSession(session: ScreenSession, area: HelpWindowAre
   }
 }
 
-interface SurfaceFrame {
-  readonly session: ScreenSession
-  readonly schedule: ScheduleData
-  readonly surface: string
-  readonly heading: string
-  readonly commands: readonly CommandItem[]
-  readonly language: DisplayLanguage
-}
-
-/** @purity pure */
-function holidaySettingsOrBare(frame: SurfaceFrame): OpenModal {
-  const { session, schedule, surface, heading, commands, language } = frame
-  if (surface !== HOLIDAY_SETTINGS) return { surface, heading, commands }
-  return holidaySettingsOf(session, schedule, heading, commands, language)
-}
-
 // Spec: FR-029, FR-038, IMPS-901, WM-6, WM-7, WM-4
 /** @purity pure */
 export function openModalFromSession(
   session: ScreenSession,
-  schedule: ScheduleData,
   readings: ScreenViewReadings,
   settings: DocumentSettings,
 ): OpenModal | null {
@@ -558,7 +536,7 @@ export function openModalFromSession(
     }
   }
 
-  return holidaySettingsOrBare({ session, schedule, surface, heading, commands, language })
+  return { surface, heading, commands }
 }
 
 // <generated -- do not edit by hand>

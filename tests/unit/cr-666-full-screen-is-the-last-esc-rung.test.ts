@@ -72,7 +72,7 @@ describe('CR-666 -- the manuscript these cases are driven by', () => {
   })
 })
 
-type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isFocusInPropertiesPanel'>
+type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
 
 const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
@@ -84,6 +84,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isHelpStanding: false,
   isDelayDiagnosticsReportStanding: false,
   isResourceListStanding: false,
+  isHolidaySettingsStanding: false,
   isPropertiesPanelOpen: false,
   isArmed: false,
   isSelectionStanding: false,

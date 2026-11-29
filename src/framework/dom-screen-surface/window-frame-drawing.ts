@@ -17,6 +17,7 @@ import {
   SCREEN_Z_ORDER,
   SCREEN_Z_ORDER_ATTRIBUTE,
   anchoredEntry,
+  boxStyle,
   entranceOuterHeightPx,
   made,
 } from './dom-screen-surface'
@@ -42,6 +43,17 @@ export interface PointAsked {
   readonly y: number
   readonly first: Element | null
   readonly walked: ScreenPart | null
+}
+
+// Spec: WB-1, WB-2, WB-3
+// Why: WB-2 shrinks the title row to its content, so only the restore box's bottom-right corner is placed.
+/** @purity pure */
+export function placedWindowBoxStyle(placed: PlacedWindow): string {
+  if (placed.shown !== 'minimized') return boxStyle(placed.box)
+  const { range, place } = placed
+  const right = range.x + range.width - (place.x + place.width)
+  const bottom = range.y + range.height - (place.y + place.height)
+  return `left:auto;top:auto;right:${right}px;bottom:${bottom}px;width:max-content;height:auto;`
 }
 
 /** @purity pure */

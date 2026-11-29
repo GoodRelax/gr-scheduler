@@ -39,6 +39,8 @@ const Q08 = 'プロパティパネルが文書設定を出している間、`GRS
 const Q08A = '別の要求が設定を変える入口を文書設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
 // Why: CR-690 -- the order of the face's fields moved to table T-369, and no placing requirement names another field.
 const Q08B = '`GRS` は、文書設定の面の欄の並びと欄の名を 表 T-369 に従わせること。'
+// Why: CR-856 (FO-18, IMPS-2009, IMPS-2010) -- the document information group heads the face; PF-1..PF-8 are editable, PF-9 is read only.
+const DOCUMENT_INFO_EDITABLE = ['PF-1', 'PF-2', 'PF-3', 'PF-4', 'PF-5', 'PF-6', 'PF-7', 'PF-8']
 const THEME_HUE_FIELD = 'K-60'
 // Why: table T-369 places under K-60 the fields FO-3 to FO-16 name; FR-156, FR-157 and FR-158 placed the last four.
 // Why: CR-755 (FO-15) -- the display time zones are four rows, the setting's row and its number.
@@ -141,7 +143,7 @@ describe('FR-072 -- the document settings are read only in the panel, but for th
     expect(described!.fields.length, 'premise: it shows some settings').toBeGreaterThan(0)
     const editable = described!.fields.filter((one) => one.isEditable).map((one) => one.row)
     expect(editable, 'no field is editable but the fields table T-369 places')
-      .toEqual([THEME_HUE_FIELD, ...LATER_PLACED_FIELDS])
+      .toEqual([...DOCUMENT_INFO_EDITABLE, THEME_HUE_FIELD, ...LATER_PLACED_FIELDS])
   })
 
   it(Q08, () => {
@@ -149,7 +151,7 @@ describe('FR-072 -- the document settings are read only in the panel, but for th
     const withControls = described!.fields.filter((one) => one.controls.length > 0).map((one) => one.row)
     // Why: FX-6 (the shown span and its copy entrance) stands after K-141 (FO-11), before K-140 (FO-12).
     const afterShownSpan = LATER_PLACED_FIELDS.indexOf('K-140')
-    const placedWithControls = [THEME_HUE_FIELD, ...LATER_PLACED_FIELDS.slice(0, afterShownSpan), SHOWN_SPAN_FIELD, ...LATER_PLACED_FIELDS.slice(afterShownSpan)]
+    const placedWithControls = [...DOCUMENT_INFO_EDITABLE, THEME_HUE_FIELD, ...LATER_PLACED_FIELDS.slice(0, afterShownSpan), SHOWN_SPAN_FIELD, ...LATER_PLACED_FIELDS.slice(afterShownSpan)]
     expect(withControls, 'no field offers a control to change it but the fields table T-369 places')
       .toEqual(placedWithControls)
   })

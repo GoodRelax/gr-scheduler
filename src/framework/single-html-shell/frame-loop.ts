@@ -187,6 +187,9 @@ import {
   resourceListWithColumnWidth,
   resourceListWithFilterClosed,
   OPENED_RESOURCE_LIST,
+  HOLIDAY_SETTINGS_SURFACE,
+  holidaySettingsAfterEntry,
+  type HolidaySettingsWindowState,
   type DelayDiagnosticsReportWindow,
   type TableWindowState,
   drawnTaskGroupBoxesOf,
@@ -734,6 +737,7 @@ const ESCAPE_HELP: ScreenValuesEvent = { type: 'escapePressed', rung: 'helpModal
 const ESCAPE_SEARCH_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'searchPanel' }
 const ESCAPE_DUAL_CURSOR: ScreenValuesEvent = { type: 'escapePressed', rung: 'dualCursorMode' }
 const ESCAPE_TOOLTIP: ScreenValuesEvent = { type: 'escapePressed', rung: 'tooltip' }
+const HOLIDAY_SETTINGS_WINDOW_CLOSED: ScreenValuesEvent = { type: 'holidaySettingsWindowClosed' }
 // Why: the last rung asks the browser the same as the IC-11 press.
 const ESCAPE_FULL_SCREEN: ScreenValuesEvent = { type: 'fullScreenEntryPressed' }
 const PANEL_CLOSE_ASKED: ScreenValuesEvent = { type: 'surfaceCloseAsked', target: 'panel' }
@@ -811,6 +815,7 @@ const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | nu
   helpModal: ESCAPE_HELP,
   delayDiagnosisReport: null,
   resourceList: null,
+  holidaySettings: HOLIDAY_SETTINGS_WINDOW_CLOSED,
   propertiesPanel: ESCAPE_PROPERTIES_PANEL,
   armed: ESCAPE_ARMED,
   selection: null,
@@ -984,8 +989,6 @@ export function noWorkingWeekdayReason(document: Document): StartupNoticeReason 
 }
 
 export const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56'
-
-const HOLIDAY_SETTINGS_SURFACE = 'Holiday Settings'
 
 const OPEN_CHOICE_OF_ENTRY: Readonly<Record<IconId, OpenChoice>> = {
   'IC-71': 'replace',
@@ -1706,10 +1709,14 @@ function grabbedWindowBox(grab: WindowGrab, shown: WindowShown | null, travel: {
   return windowBoxAfterGrab(grab.region, grab.windowBox, travel, grab.range, grab.floor)
 }
 
-const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: VisibilityTable | undefined } = {
+// Why: the windows that share the layer UZ-6: the three table windows by their tables, and Holiday Settings (WC-11).
+type ToolWindow = VisibilityTable | 'holidaySettings'
+
+const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow | undefined } = {
   [SEARCH_PANEL_SURFACE]: 'searchWindow',
   [DELAY_DIAGNOSTICS_REPORT_SURFACE]: 'delayDiagnosisReportWindow',
   [RESOURCE_LIST_SURFACE]: 'resourceListWindow',
+  [HOLIDAY_SETTINGS_SURFACE]: 'holidaySettings',
 }
 
 interface WindowPlaces {
@@ -1717,10 +1724,12 @@ interface WindowPlaces {
   readonly helpModal: WindowPlace
   readonly delayDiagnosisReport: DelayDiagnosticsReportWindow | null
   readonly resourceList: ResourceListWindow | null
+  readonly holidaySettings: HolidaySettingsWindowState | null
   readonly closedReport: DelayDiagnosticsReportWindow | null
   readonly closedResourceList: ResourceListWindow | null
+  readonly closedHolidaySettings: HolidaySettingsWindowState | null
   readonly closeOnlyTitledSurface: { readonly x: number; readonly y: number } | null
-  readonly tableWindowsBackToFront: readonly VisibilityTable[]
+  readonly tableWindowsBackToFront: readonly ToolWindow[]
 }
 
 const STARTING_WINDOW_PLACES: WindowPlaces = {
@@ -1728,10 +1737,12 @@ const STARTING_WINDOW_PLACES: WindowPlaces = {
   helpModal: DEFAULT_WINDOW_PLACE,
   delayDiagnosisReport: null,
   resourceList: null,
+  holidaySettings: null,
   closedReport: null,
   closedResourceList: null,
+  closedHolidaySettings: null,
   closeOnlyTitledSurface: null,
-  tableWindowsBackToFront: ['searchWindow', 'resourceListWindow', 'delayDiagnosisReportWindow'],
+  tableWindowsBackToFront: ['searchWindow', 'resourceListWindow', 'delayDiagnosisReportWindow', 'holidaySettings'],
 }
 
 type ResourceListInput = ReturnType<NonNullable<ScreenWiring['readResourceListInput']>>
@@ -1758,23 +1769,34 @@ function withTableWindows(
   return placed
 }
 
+// Spec: IMPS-726, WC-11, WB-6, WB-11
+// Why: a closed window is remembered for its reopening (WB-6); the window opened or raised goes in front.
 /** @purity pure */
-function withFrontFlag<W extends TableWindowState>(window: W | null, isInFront: boolean): W | null {
+function withHolidaySettings(held: WindowPlaces, holidaySettings: HolidaySettingsWindowState | null): WindowPlaces {
+  const before = held.holidaySettings
+  const closedHolidaySettings = holidaySettings === null && before !== null ? before : held.closedHolidaySettings
+  const placed = { ...held, holidaySettings, closedHolidaySettings }
+  return holidaySettings?.isInFront === true && before?.isInFront !== true ? withTableWindowRaised(placed, 'holidaySettings') : placed
+}
+
+/** @purity pure */
+function withFrontFlag<W extends Pick<TableWindowState, 'isInFront'>>(window: W | null, isInFront: boolean): W | null {
   return window === null || window.isInFront === isInFront ? window : { ...window, isInFront }
 }
 
 /** @purity pure */
-function withFrontTableWindow(held: WindowPlaces, front: VisibilityTable | null): WindowPlaces {
+function withFrontTableWindow(held: WindowPlaces, front: ToolWindow | null): WindowPlaces {
   const delayDiagnosticsReport = withFrontFlag(held.delayDiagnosisReport, front === 'delayDiagnosisReportWindow')
   const resourceList = withFrontFlag(held.resourceList, front === 'resourceListWindow')
-  if (delayDiagnosticsReport === held.delayDiagnosisReport && resourceList === held.resourceList) return held
-  return { ...held, delayDiagnosisReport: delayDiagnosticsReport, resourceList }
+  const holidaySettings = withFrontFlag(held.holidaySettings, front === 'holidaySettings')
+  const isKept = delayDiagnosticsReport === held.delayDiagnosisReport && resourceList === held.resourceList && holidaySettings === held.holidaySettings
+  return isKept ? held : { ...held, delayDiagnosisReport: delayDiagnosticsReport, resourceList, holidaySettings }
 }
 
 // Spec: WB-11, UZ-6
-// Why: the search panel carries no flag; it is in front when neither the report nor the list is.
+// Why: the search panel carries no flag; it is in front when none of the other windows is.
 /** @purity pure */
-function withTableWindowRaised(held: WindowPlaces, raised: VisibilityTable): WindowPlaces {
+function withTableWindowRaised(held: WindowPlaces, raised: ToolWindow): WindowPlaces {
   const order = held.tableWindowsBackToFront
   const raisedOrder = order[order.length - 1] === raised ? order : [...order.filter((one) => one !== raised), raised]
   const flagged = withFrontTableWindow(held, raised)
@@ -1786,10 +1808,11 @@ function withTableWindowRaised(held: WindowPlaces, raised: VisibilityTable): Win
 /** @purity pure */
 function withFrontTableWindowSettled(held: WindowPlaces, wasSearchPanelShown: boolean, isSearchPanelShown: boolean): WindowPlaces {
   const opened = isSearchPanelShown && !wasSearchPanelShown ? withTableWindowRaised(held, 'searchWindow') : held
-  const isOut: { readonly [W in VisibilityTable]: boolean } = {
+  const isOut: { readonly [W in ToolWindow]: boolean } = {
     searchWindow: isSearchPanelShown,
     delayDiagnosisReportWindow: opened.delayDiagnosisReport !== null,
     resourceListWindow: opened.resourceList !== null,
+    holidaySettings: opened.holidaySettings !== null,
   }
   const front = [...opened.tableWindowsBackToFront].reverse().find((one) => isOut[one]) ?? null
   return withFrontTableWindow(opened, front)
@@ -1821,6 +1844,7 @@ function windowPlacesAfterGrab(held: WindowPlaces, grab: WindowGrab, box: Screen
   if (grab.window === 'closeOnlyTitledSurface') return { ...held, closeOnlyTitledSurface: { x: box.x, y: box.y } }
   if (grab.window === 'searchPanel') return { ...held, searchPanel: { ...held.searchPanel, ...place } }
   if (grab.window === 'resourceList') return list === null ? held : { ...held, resourceList: { ...list, panel: { ...list.panel, ...place } } }
+  if (grab.window === 'holidaySettings') return held.holidaySettings === null ? held : { ...held, holidaySettings: { ...held.holidaySettings, place } }
   if (grab.window !== 'delayDiagnosisReport') return { ...held, [grab.window]: place }
   return report === null ? held : { ...held, delayDiagnosisReport: { ...report, panel: { ...report.panel, ...place } } }
 }
@@ -1890,6 +1914,7 @@ function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnos
   return {
     searchPanel: held.searchPanel,
     resourceList: held.resourceList,
+    holidaySettings: held.holidaySettings,
     drawnTaskUids,
     windowPlaces: { helpModal: held.helpModal, closeOnlyTitledSurface: held.closeOnlyTitledSurface },
     delayDiagnosticsReport: window === null || report === null ? null : { window, report, fixTables: fixTablesOf() },
@@ -1915,6 +1940,7 @@ function grabbedShown(session: ScreenSession, held: WindowPlaces, window: Window
   if (window === 'closeOnlyTitledSurface') return 'normal'
   if (window === 'delayDiagnosisReport') return held.delayDiagnosisReport?.shown ?? null
   if (window === 'resourceList') return held.resourceList?.shown ?? null
+  if (window === 'holidaySettings') return held.holidaySettings?.shown ?? null
   return windowShownIn(session, window)
 }
 
@@ -2002,6 +2028,31 @@ function answerDelayDiagnosticsEntry(entry: IconId, surface: string | null, pres
   return true
 }
 
+interface HeldHolidaySettings {
+  readonly holidaySettings: () => HolidaySettingsWindowState | null
+  readonly closedHolidaySettings: () => HolidaySettingsWindowState | null
+  readonly holdHolidaySettings: (window: HolidaySettingsWindowState | null) => void
+}
+
+type TableWindowEntryArguments = Parameters<typeof answerTableWindowEntry>
+
+// Spec: IMPS-726, IMPS-727, WC-1, WC-11, IC-52, IC-132
+// Why: null hands the entry on; a close drops the draft as well (holidaySettingsWindowClosed), opening another surface does not.
+/** @purity non-pure */
+function answerToolWindowEntry(
+  pressed: TableWindowEntryArguments[0],
+  windows: TableWindowEntryArguments[1] & HeldHolidaySettings,
+  shownTasks: TableWindowEntryArguments[2],
+  rows: TableWindowEntryArguments[3],
+): boolean | null {
+  const held = windows.holidaySettings()
+  const after = holidaySettingsAfterEntry(held, windows.closedHolidaySettings(), pressed.entry, pressed.surface === HOLIDAY_SETTINGS_SURFACE)
+  if (after === undefined) return answerTableWindowEntry(pressed, windows, shownTasks, rows)
+  windows.holdHolidaySettings(after)
+  if (after === null) rows.hands.sendToSession(HOLIDAY_SETTINGS_WINDOW_CLOSED, rows.frame)
+  return true
+}
+
 // Spec: T-335, RO-1, RW-1, TV-8, WB-6
 /** @purity non-pure */
 function tableWindowsHeldIn(read: () => WindowPlaces, write: (next: WindowPlaces) => void) {
@@ -2035,6 +2086,9 @@ function tableWindowsHeldIn(read: () => WindowPlaces, write: (next: WindowPlaces
     resourceList: (): ResourceListWindow | null => read().resourceList,
     reopenedResourceList: (): ResourceListWindow => tableWindowReopened(read().resourceList, read().closedResourceList, OPENED_RESOURCE_LIST),
     holdResourceList: (list: ResourceListWindow | null): void => write(withTableWindows(read(), read().delayDiagnosisReport, list)),
+    holidaySettings: (): HolidaySettingsWindowState | null => read().holidaySettings,
+    closedHolidaySettings: (): HolidaySettingsWindowState | null => read().closedHolidaySettings,
+    holdHolidaySettings: (window: HolidaySettingsWindowState | null): void => write(withHolidaySettings(read(), window)),
     raiseSearchPanel: (): void => write(withTableWindowRaised(read(), 'searchWindow')),
   }
 }
@@ -2184,9 +2238,11 @@ function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views' | 'letSche
       const box = grabbedWindowBox(grab, grabbedShown(session, held, grab.window), travel)
       if (box !== null) held = windowPlacesAfterGrab(held, grab, box)
     },
-    // Spec: IN-4, SV-14, RG-16
+    // Spec: IN-4, SV-14, RG-16, WC-11
+    // Why: Holiday Settings closes here and its rung event drops the draft (holidaySettingsWindowClosed).
     /** @purity non-pure */
     spendEscapeRung(hands: FrameLoopHands, level: EscapeTarget | null, frame: FrameValues): void {
+      if (level === 'holidaySettings') hold(withHolidaySettings(held, null))
       const closed = windowPlacesAfterEscape(hands.readSession(), held, level, shownTasks().views())
       if (closed !== null) return hold(closed)
       const rungEvent = level === null ? null : ESCAPE_RUNG_EVENTS[level]
@@ -2404,19 +2460,19 @@ function searchPanelWithTypedWord(held: SearchPanelSession, surface: ScreenSurfa
   return typed === null ? held : { ...held, word: typed }
 }
 
-// Spec: SV-15, MK-10, T-023, RW-4
+// Spec: SV-15, MK-10, T-023, RW-4, WC-11
 /** @purity semi-pure-mutable */
-function isOnTableWindowBody(input: HumanInput, surface: ScreenSurface | undefined): boolean {
+function isOnToolWindowBody(input: HumanInput, surface: ScreenSurface | undefined): boolean {
   if (input.kind === 'key' || surface === undefined) return false
   const on = surface.readScreenPartAt(input.x, input.y)
-  const isTableWindow = on?.part === SEARCH_PANEL_SURFACE || on?.part === DELAY_DIAGNOSTICS_REPORT_SURFACE || on?.part === RESOURCE_LIST_SURFACE
-  return isTableWindow && (input.kind === 'wheel' || on.entry === null)
+  const isToolWindow = on?.part !== undefined && TABLE_WINDOW_OF_SURFACE[on.part] !== undefined
+  return isToolWindow && (input.kind === 'wheel' || on.entry === null)
 }
 
 // Spec: T-023, SV-15, MK-1, U-25
 /** @purity semi-pure-mutable */
 function isLeftToTheHost(input: HumanInput, surface: ScreenSurface | undefined): boolean {
-  if (isOnTableWindowBody(input, surface)) return true
+  if (isOnToolWindowBody(input, surface)) return true
   if (input.kind !== 'wheel' || surface === undefined || !isCombo(input.modifiers, false, false, false)) return false
   return surface.readScreenPartAt(input.x, input.y)?.part === PROPERTIES_PANEL_SURFACE
 }
@@ -2427,7 +2483,7 @@ function isLeftToTheHost(input: HumanInput, surface: ScreenSurface | undefined):
 function isFloatingFieldPress(input: HumanInput, surface: ScreenSurface | undefined): boolean {
   if (input.kind !== 'pointer' || input.phase !== 'down' || surface === undefined) return false
   const on = surface.readScreenPartAt(input.x, input.y)
-  return on?.part === HOLIDAY_SETTINGS_SURFACE && on.entry === null
+  return on?.part === HOLIDAY_SETTINGS_SURFACE && on.entry === null && on.windowGrab === undefined
 }
 
 // Spec: IN-5a, SV-5, IN-4
@@ -2485,14 +2541,21 @@ function escapeLevelOf(
 function windowFocusContextOf(
   screen: ScreenWiring | undefined,
   session: ScreenSession,
-  windows: { readonly report: DelayDiagnosticsReportWindow | null; readonly resourceList: ResourceListWindow | null; readonly schedule: Document['scheduleData']; readonly view: TableView },
-): Pick<InputContext, 'focusedWindow' | 'isFocusInPropertiesPanel' | 'delayDiagnosticsReport' | 'resourceList' | 'listedResourceUids'> {
-  const { report, resourceList } = windows
+  windows: {
+    readonly report: DelayDiagnosticsReportWindow | null
+    readonly resourceList: ResourceListWindow | null
+    readonly holidaySettings: HolidaySettingsWindowState | null
+    readonly schedule: Document['scheduleData']
+    readonly view: TableView
+  },
+): Pick<InputContext, 'focusedWindow' | 'isFocusInPropertiesPanel' | 'delayDiagnosticsReport' | 'resourceList' | 'holidaySettings' | 'listedResourceUids'> {
+  const { report, resourceList, holidaySettings } = windows
   return {
     focusedWindow: screen?.readFocusedWindow?.() ?? null,
     isFocusInPropertiesPanel: screen?.isFocusInPropertiesPanel?.() === true,
     delayDiagnosticsReport: report === null ? null : { shown: report.shown, isInFront: report.isInFront, markedRowTaskUid: report.markedRow?.taskUid ?? null },
     resourceList: resourceList === null ? null : { shown: resourceList.shown, isInFront: resourceList.isInFront },
+    holidaySettings: holidaySettings === null ? null : { shown: holidaySettings.shown, isInFront: holidaySettings.isInFront },
     ...(resourceList === null ? {} : { listedResourceUids: resourceListListedUidsOf(resourceList, windows.view, windows.schedule, session.selection.chosenResources) }),
   }
 }
@@ -3653,7 +3716,10 @@ export function frameLoop(
       isTextEntryUnsettled: isEditingField(hands),
       isTextFieldFocusWanted: isFieldFocusWanted(hands),
       isSearchWordFocused: SEARCH_FIELD_ROWS.has(screen?.readFocusPosition?.() ?? ''),
-      ...windowFocusContextOf(screen, session, { report: windows.report(), resourceList: windows.resourceList(), schedule: held.document.scheduleData, view: shownTasks.views().resourceListWindow }),
+      ...windowFocusContextOf(screen, session, {
+        report: windows.report(), resourceList: windows.resourceList(), holidaySettings: windows.holidaySettings(),
+        schedule: held.document.scheduleData, view: shownTasks.views().resourceListWindow,
+      }),
       diagnosisMarkedTaskUids: delayDiagnosticsNow()?.markedTaskUids ?? NO_MARKED_TASKS,
       isPropertiesPanelShowing: isPropertiesPanelOnScreen(),
       isNoticeStanding,
@@ -3799,7 +3865,7 @@ export function frameLoop(
     if (diagnosisAnswer !== null) return diagnosisAnswer
     if (surface === DELAY_DIAGNOSTICS_REPORT_SURFACE && answerReportEntry(entry, filterColumn, listed)) return true
     const rows = { schedule: held.document.scheduleData, language: screenLanguageIn(session), chosenResourceUids: session.selection.chosenResources, hands, frame }
-    const tableWindowAnswer = answerTableWindowEntry({ entry, surface, filterColumn, listed }, windows, shownTasks, rows)
+    const tableWindowAnswer = answerToolWindowEntry({ entry, surface, filterColumn, listed }, windows, shownTasks, rows)
     if (tableWindowAnswer !== null) return tableWindowAnswer
     const searchStep = searchPanelAfterEntry(
       windows.searchPanel(), shownTasks.views().searchWindow, entry, session, held.document.scheduleData, filterColumn, delayDiagnosticsNow()?.drawing.symbolByUid, listed,

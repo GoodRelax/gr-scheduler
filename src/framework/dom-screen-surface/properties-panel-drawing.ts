@@ -1448,8 +1448,15 @@ export function fillPropertiesPanel(
   wayOut.setAttribute(WAY_OUT_ATTRIBUTE, 'true')
   wayOut.append(...entries)
   const head = description.headEntry === undefined ? [] : [headEntryElement(host, description.headEntry, anchors)]
-  panel.replaceChildren(wayOut, ...head, ...withReadOnlyGroups(host, description, drawn, folded))
+  const laid = withReadOnlyGroups(host, description, drawn, folded)
+  const group = description.documentInfoGroup
+  if (group === undefined) return panel.replaceChildren(wayOut, ...head, ...laid)
+  // Spec: IMPS-2009, FO-18, FO-1
+  const heading = readOnlyLine(host, DOCUMENT_INFO_HEADING_ATTRIBUTE, group.heading, `color:${PAINT.quiet};margin:${fieldSizes().taskGroupGap}px 0;`)
+  panel.replaceChildren(wayOut, heading, ...laid.slice(0, group.fieldCount), ...head, ...laid.slice(group.fieldCount))
 }
+
+const DOCUMENT_INFO_HEADING_ATTRIBUTE = 'data-document-info-heading'
 
 const WAY_OUT_ATTRIBUTE = 'data-way-out'
 

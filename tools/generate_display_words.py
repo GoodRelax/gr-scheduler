@@ -557,7 +557,15 @@ DELAY_FIX_PARTS = ('fixCount', 'humanCounter', 'automatic', 'choose',
                    'markAsStillInProgress', 'makeParentTaskFromTaskGroup',
                    # The three headings table T-346's RW-20 puts after the Fix
                    # Log columns in the .tsv (CR-813).
-                   'tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid')
+                   'tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid',
+                   # The Fixed By values of table T-374's FM-10 (CR-856).
+                   'fixedByPerson', 'fixedByAgent', 'fixedByNamedAgent')
+
+# CR-856: the heading of the document information group (FR-074's IMPS-2009)
+# and the names of table T-224's items, one per row.
+DOCUMENT_INFO_PARTS = ('heading',)
+DOCUMENT_INFO_ITEM_ROW = re.compile(r'^\| (PF-\d+[a-z]?) \|')
+DOCUMENT_INFO_ITEM_TABLE = 'T-224'
 
 HINT_LINE_ROW = re.compile(r'^\| (TL-\d+[a-z]?) \|')
 HINT_LINE_TABLE = 'T-348'
@@ -867,6 +875,10 @@ def roster():
         'timeZoneField': list(TIME_ZONE_FIELD_PARTS),
         'wholeScheduleShiftField': list(WHOLE_SCHEDULE_SHIFT_FIELD_PARTS),
         'readOnlySettings': list(READ_ONLY_SETTINGS_PARTS),
+        'documentInfo': list(DOCUMENT_INFO_PARTS),
+        'documentInfoItems': [row[0] for row in
+                              table_rows(REL_REQUIREMENTS, DOCUMENT_INFO_ITEM_ROW,
+                                         DOCUMENT_INFO_ITEM_TABLE)],
         'holidaySettings': list(HOLIDAY_SETTINGS_PARTS),
         'exportChooser': list(EXPORT_CHOOSER_PARTS),
         'openChooser': list(OPEN_CHOOSER_PARTS),
@@ -966,6 +978,8 @@ SHAPE = {
     'timeZoneField': ('part', ('text',)),
     'wholeScheduleShiftField': ('part', ('text',)),
     'readOnlySettings': ('part', ('text',)),
+    'documentInfo': ('part', ('text',)),
+    'documentInfoItems': ('specTableRowId', ('text',)),
     'holidaySettings': ('part', ('text',)),
     'exportChooser': ('part', ('text',)),
     'openChooser': ('part', ('text',)),
@@ -1115,6 +1129,7 @@ def build(doc, keys_by_row):
                     'rowMinHeightField', 'taskGroupPanelWidthField',
                     'themeHues', 'timeZones', 'timeZoneField',
                     'wholeScheduleShiftField', 'readOnlySettings',
+                    'documentInfo', 'documentInfoItems',
                     'holidaySettings',
                     'scaleEcho', 'keyNotation', 'dualCursorReadout',
                     'searchColumns',

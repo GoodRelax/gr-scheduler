@@ -147,9 +147,13 @@ const JUMP_COLUMN_AT = DELAY_REPORT_COLUMNS.indexOf('DT-4')
 
 const LAST_FIXED_COLUMN = 'DT-4'
 
-const UNSEARCHED_COLUMNS: readonly string[] = ['DT-6', 'DT-7', TASK_TYPE_COLUMN]
+const ESTIMATED_FINISH_COLUMN = 'DT-10'
 
-const MEASURED_COLUMNS: readonly string[] = ['DT-1', 'DT-3', TASK_TYPE_COLUMN, 'DT-5', 'DT-6']
+// Spec: RW-3
+const UNSEARCHED_COLUMNS: readonly string[] = ['DT-6', ESTIMATED_FINISH_COLUMN, 'DT-7', TASK_TYPE_COLUMN]
+
+// Spec: RW-9
+const MEASURED_COLUMNS: readonly string[] = ['DT-1', 'DT-3', TASK_TYPE_COLUMN, 'DT-5', 'DT-6', ESTIMATED_FINISH_COLUMN]
 
 const WORD_COLUMNS_AT: readonly number[] = DELAY_REPORT_COLUMNS.flatMap((column, at) => (UNSEARCHED_COLUMNS.includes(column) ? [] : [at]))
 
@@ -412,7 +416,7 @@ function reasonText(row: DelayReportRow, language: DisplayLanguage, times: Shown
   }
 }
 
-// Spec: IMPS-629, DT-2
+// Spec: IMPS-629, DT-2, DT-10, TX-7
 /** @purity pure */
 function cellsOf(row: DelayReportRow, language: DisplayLanguage, times: ShownTimes): readonly string[] {
   const isFinished = row.actualFinish !== null
@@ -427,6 +431,7 @@ function cellsOf(row: DelayReportRow, language: DisplayLanguage, times: ShownTim
     'DT-6': isFinished || row.actualStart === null
       ? datesText(row.actualStart, row.actualFinish, false, times, startSide)
       : `${dateTimeText(row.actualStart, times.dates, startSide)}${OPEN_DATE_RANGE}`,
+    [ESTIMATED_FINISH_COLUMN]: dateTimeText(row.estimatedFinish, times.dates, 'finish'),
     'DT-7': reasonText(row, language, times),
   }
   return DELAY_REPORT_COLUMNS.map((column) => cells[column] ?? BLANK_SEARCH_VALUE)
@@ -449,6 +454,7 @@ const REPORT_TABLE: TableColumns<ShownTaskGroup> = {
   dates: {
     'DT-5': (shown) => shown.row.plannedStart,
     'DT-6': (shown) => shown.row.actualStart,
+    [ESTIMATED_FINISH_COLUMN]: (shown) => shown.row.estimatedFinish,
   },
   orders: {
     'DT-1': (a, b) => DELAY_REPORT_STATUSES.indexOf(a as DelayReportStatus) - DELAY_REPORT_STATUSES.indexOf(b as DelayReportStatus),
@@ -1046,7 +1052,17 @@ interface FixWords {
   readonly cells: DelayFixWords
 }
 
-// Spec: T-374, FM-3, FM-8
+// Spec: FM-10, XO-2
+// Why: a person is never named (GRS holds no user account); an AI is named only when it gave a name.
+/** @purity pure */
+function fixWriterWordOf(writer: Parameters<DelayFixWords['fixedByOf']>[0], language: DisplayLanguage): string {
+  if (writer === null) return ''
+  if (writer.type === 'user') return fixWordOf('fixedByPerson', language)
+  const name = writer.name ?? ''
+  return name === '' ? fixWordOf('fixedByAgent', language) : filled(fixWordOf('fixedByNamedAgent', language), { name })
+}
+
+// Spec: T-374, FM-3, FM-8, FM-10
 /** @purity pure */
 function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: DelayDiagnosticsReport | null, times: ShownTimes): FixWords {
   const tasks = schedule.tasks ?? []
@@ -1070,6 +1086,7 @@ function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: D
       taskNameOf: nameOf,
       taskTypeWordOf: (taskUid) => taskTypeWordOf(taskTypeOf(milestones.has(taskUid)), language),
       linkTypeOf: (linkType) => LINK_TYPE_ABBREVIATIONS.get(linkType) ?? String(linkType),
+      fixedByOf: (writer) => fixWriterWordOf(writer, language),
     },
   }
 }

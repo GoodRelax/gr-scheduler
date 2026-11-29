@@ -13,10 +13,10 @@ export interface RememberedActual {
   readonly passthroughActualDuration?: string
 }
 
-// Why: the words of escapePressed.rung that RG-16 names: the three table windows (T-353) and the help.
+// Why: the words of escapePressed.rung that RG-16 names: the three table windows (T-353), the help and Holiday Settings.
 // Trap: these are the screen's words (state-machines.json), not the tableWindows keys of the document
 // (searchWindow, delayDiagnosisReportWindow, resourceListWindow); the screen words move when that manuscript does.
-export type WindowName = 'searchPanel' | 'delayDiagnosisReport' | 'resourceList' | 'helpModal'
+export type WindowName = 'searchPanel' | 'delayDiagnosisReport' | 'resourceList' | 'holidaySettings' | 'helpModal'
 
 export type EscapeTarget =
   | 'notice'
@@ -39,10 +39,12 @@ export interface WindowStanding {
   readonly isHelpStanding?: boolean
   readonly isDelayDiagnosticsReportStanding?: boolean
   readonly isResourceListStanding?: boolean
+  readonly isHolidaySettingsStanding?: boolean
   readonly focusedWindow?: WindowName | null
-  // Why: RW-5, RO-6 -- the three table windows share UZ-6; the one opened later is in front.
+  // Why: RW-5, RO-6, WC-11 -- the three table windows and Holiday Settings share UZ-6; the one opened later is in front.
   readonly isDelayDiagnosticsReportInFront?: boolean
   readonly isResourceListInFront?: boolean
+  readonly isHolidaySettingsInFront?: boolean
 }
 
 // Trap: an optional member's level must be reckoned once, by the holder of that value;
@@ -62,16 +64,18 @@ export interface EscapeContext extends WindowStanding {
   readonly isFullScreen?: boolean
 }
 
-// Spec: T-337, RW-5, RO-6, UZ-6
-// Why: each window says only whether it is in front, so one that is not falls behind the other two.
+// Spec: T-337, RW-5, RO-6, UZ-6, WC-11
+// Why: each window says only whether it is in front, so one that is not falls behind the others.
 /** @purity pure */
 function windowsFrontToBack(standing: WindowStanding): readonly WindowName[] {
   const reportAndSearch: readonly WindowName[] =
     standing.isDelayDiagnosticsReportInFront === true
       ? ['delayDiagnosisReport', 'searchPanel']
       : ['searchPanel', 'delayDiagnosisReport']
-  const sharedLayer: readonly WindowName[] =
+  const tableWindows: readonly WindowName[] =
     standing.isResourceListInFront === true ? ['resourceList', ...reportAndSearch] : [...reportAndSearch, 'resourceList']
+  const sharedLayer: readonly WindowName[] =
+    standing.isHolidaySettingsInFront === true ? ['holidaySettings', ...tableWindows] : [...tableWindows, 'holidaySettings']
   return [...sharedLayer, 'helpModal']
 }
 
@@ -86,6 +90,8 @@ function isWindowStanding(standing: WindowStanding, window: WindowName): boolean
       return standing.isDelayDiagnosticsReportStanding === true
     case 'resourceList':
       return standing.isResourceListStanding === true
+    case 'holidaySettings':
+      return standing.isHolidaySettingsStanding === true
   }
 }
 

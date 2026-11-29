@@ -28,7 +28,7 @@ import { confirmationFromSession, dismissKeyOf, noticesFromSession } from './not
 export { converterAddress } from './notices'
 export { shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
-import type { HolidaySettings, HolidaySettingsFieldColumn } from './holiday-settings'
+import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
 export type {
   HolidayExceptionLine,
   HolidaySettings,
@@ -36,8 +36,10 @@ export type {
   HolidaySettingsCell,
   HolidaySettingsEntry,
   HolidaySettingsFieldColumn,
+  HolidaySettingsWindowState,
   HolidayWorkingTimeLine,
 } from './holiday-settings'
+export { HOLIDAY_SETTINGS_SURFACE, OPENED_HOLIDAY_SETTINGS, holidaySettingsAfterEntry } from './holiday-settings'
 
 // Trap: the shell must use this key, not rebuild it, or the two spellings drift apart.
 export { dismissKeyOf }
@@ -275,6 +277,9 @@ export interface PropertiesPanel {
   readonly fields: readonly PropertyField[]
   readonly commands: readonly CommandItem[]
   readonly headEntry?: CommandItem
+  // Spec: IMPS-2009, FO-18
+  // Why: the first fieldCount fields form the document information group under its heading; headEntry follows them.
+  readonly documentInfoGroup?: { readonly heading: string; readonly fieldCount: number }
   readonly readOnlyHeading?: string
 }
 
@@ -550,7 +555,6 @@ export type OpenModal =
   | HelpModal
   | ExportChooser
   | OpenChooser
-  | HolidaySettings
   | (OpenSurface & {
       readonly surface: 'Watermark Unlock'
       readonly question: string
@@ -686,6 +690,7 @@ export interface ScreenView {
   readonly searchPanel?: SearchPanelView | null
   readonly delayDiagnosticsReport?: DelayDiagnosticsReportView | null
   readonly resourceList?: ResourceListView | null
+  readonly holidaySettings?: HolidaySettings | null
   readonly scheduleFilterBar?: ScheduleFilterBarView | null
   // Trap: kept out of notices, so the notice count and the Esc / Enter levels never see it;
   // absent while no message stands.
@@ -789,6 +794,7 @@ export interface ScreenViewReadings {
   } | null
   readonly diagnosedMarkers?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>
   readonly resourceList?: TableWindowState | null
+  readonly holidaySettings?: HolidaySettingsWindowState | null
   // Why: the tasks the product draws (null while no Schedule Filter is on); the band counts them.
   readonly drawnTaskUids?: ReadonlySet<number> | null
 }
@@ -911,11 +917,10 @@ function pointerWordsOf(
 /** @purity pure */
 function openModalPlaced(
   session: ScreenSession,
-  schedule: ScheduleData,
   readings: ScreenViewReadings,
   settings: DocumentSettings,
 ): Pick<ScreenView, 'openModal' | 'openModalAt'> {
-  const openModal = openModalFromSession(session, schedule, readings, settings)
+  const openModal = openModalFromSession(session, readings, settings)
   return { openModal, openModalAt: readings.windowPlaces?.closeOnlyTitledSurface ?? null }
 }
 
@@ -962,8 +967,9 @@ export function screenViewFromRegions(
       // Trap: never omit schedule, or the palette counts tasks no task group draws.
       schedule,
     ),
-    ...openModalPlaced(session, schedule, readings, settings),
+    ...openModalPlaced(session, readings, settings),
     helpModal: help === null ? null : { ...help, place: readings.windowPlaces?.helpModal ?? DEFAULT_WINDOW_PLACE },
+    holidaySettings: holidaySettingsOf(session, schedule, readings.holidaySettings ?? null, regions.scheduleCanvas),
     notices: noticesFromSession(session, readings),
     confirmation: confirmationFromSession(session, readings),
     ...tableWindowsOf(session, readings, { schedule, settings, canvas: regions.scheduleCanvas }),

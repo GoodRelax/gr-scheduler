@@ -48,7 +48,7 @@ import { specTable, unbroken, type SpecRow } from './spec-table'
 // Why: The clauses this file is driven by (quoted from docs/spec, so a changed sentence reddens case 1)
 
 const T_331_ORDER = '`GRS` は、検索の表の列を、表ごとに 表 T-331 の行の順に左から並べること（タスクの表では 表示・進捗ステータス・完了率・タスク種別・タスク・担当名・予定開始・予定終了・実績開始・実績終了・タスクグループ階層 の順）。'
-const T_347_ORDER = '`GRS` は、表 T-347 の欄を 表 T-347 の行の順に左から並べること —— 表示・ステータス・完了率・タスク種別・タスク・担当・予定開始〜終了・実績開始〜終了・理由。'
+const T_347_ORDER = '`GRS` は、表 T-347 の欄を 表 T-347 の行の順に左から並べること —— 表示・ステータス・完了率・タスク種別・タスク・担当・予定開始〜終了・実績開始〜終了・終了見込み・理由。'
 const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・完了率・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
 const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・完了率・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
 const FR_134_COLUMNS = '`GRS` は、窓の表の欄を 表 T-347 に従わせること。'
@@ -114,6 +114,9 @@ const WIDTH_ROW: Readonly<Record<string, string>> = {
   'SQ-10': 'S-496',
   'DT-8': 'S-496',
 }
+
+// Why: RW-9 gives DT-10 no default width setting and always measures it, so unmeasured it reads the S-425 floor.
+const MEASURED_WITHOUT_ROW: ReadonlySet<string> = new Set(['DT-10'])
 
 const FONT_PX = 16
 
@@ -389,7 +392,7 @@ describe('CR-660 -- the clauses this file is driven by', () => {
   it('premise: the two tables hold the rows the CR-660 cases walk', () => {
     expect(TASK_COLUMNS).toEqual(['SQ-10', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-6'])
     expect(COMMENT_COLUMNS).toEqual(['SQ-7', 'SQ-8', 'SQ-9'])
-    expect(REPORT_COLUMNS).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4', 'DT-2', 'DT-5', 'DT-6', 'DT-7'])
+    expect(REPORT_COLUMNS).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4', 'DT-2', 'DT-5', 'DT-6', 'DT-10', 'DT-7'])
   })
 })
 
@@ -611,7 +614,8 @@ describe('T-330 SV-18 / T-346 RW-9 -- the default width of a column is its T-206
 
   it('RW-9: each report column starts at its T-206 width; a measured one unmeasured reads the S-425 floor', () => {
     for (const column of reportViewOf(OPENED_REPORT).columns) {
-      expect(columnWidthPx(column, SIZING), `${column.column} -> ${WIDTH_ROW[column.column]}`).toBe(settingPx(found(WIDTH_ROW[column.column], column.column)))
+      const expected = MEASURED_WITHOUT_ROW.has(column.column) ? SIZING.floor : settingPx(found(WIDTH_ROW[column.column], column.column))
+      expect(columnWidthPx(column, SIZING), `${column.column} -> ${WIDTH_ROW[column.column]}`).toBe(expected)
     }
   })
 

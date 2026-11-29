@@ -15,7 +15,6 @@ import {
   emptyScreenSession,
   type ScreenSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
@@ -45,17 +44,6 @@ const RS_41 = 'RS-41'
 
 // Spec: FR-038
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
-
-const scheduleOf = (): ScheduleData =>
-  ({
-    scheduleDataTimeZone: { utcOffset: '+00:00' },
-    sourceFormat: 'grs',
-    mspdiImportCount: 0,
-    highestIssuedUid: 0,
-    project: {},
-  }) as unknown as ScheduleData
-
-const EMPTY_DOCUMENT = scheduleOf()
 
 const readingsOf = (): ScreenViewReadings =>
   ({
@@ -90,7 +78,6 @@ const rootOn = (language: DisplayLanguage, surface: string | null): ScreenSessio
 function describedOn(language: DisplayLanguage): OpenModal {
   const modal = openModalFromSession(
     rootOn(language, U_60_ROW),
-    EMPTY_DOCUMENT,
     readingsOf(),
     SETTINGS_DEFAULTS as unknown as DocumentSettings,
   )

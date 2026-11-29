@@ -1,4 +1,4 @@
-// File: ScreenRenderer: the Holiday Settings surface's content for one frame.
+// File: ScreenRenderer: the Holiday Settings tool window for one frame: its title row, place and content.
 // @unit      UF-204  (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -16,15 +16,18 @@ import {
   type CalendarDraftRefusal,
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { CommandItem, DisplayLanguage, IconId, PropertyControl, PropertyFieldKey } from './screen-renderer'
+import { displayLanguageOf } from './screen-renderer'
 import { dateEntryWidthOf, widthOf } from './properties-panel'
-import { dateText } from './table-window'
+import { dateText, windowShownAfterEntry, windowTitleEntriesOf, wordOf } from './table-window'
+import { DEFAULT_WINDOW_PLACE, windowPlaceInRange, type WindowPlace, type WindowShown } from './window-box'
 import { iconHint, iconLabel } from './tooltips'
 import displayWords from './display-words.json'
 
 export const HOLIDAY_SETTINGS_SURFACE = 'Holiday Settings'
 
-const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
+const HOLIDAY_SETTINGS_ENTRY: IconId = 'IC-132'
 
 const WEEKDAY_ENTRY: IconId = 'IC-133'
 const WEEK_START_ENTRY: IconId = 'IC-134'
@@ -95,12 +98,52 @@ export interface HolidaySettingsBody {
   readonly apply: HolidaySettingsEntry
 }
 
+// Spec: S-639, WB-6
+// Why: held by the shell and never saved; the value holds the display state (no state machine), null is hidden.
+export interface HolidaySettingsWindowState {
+  readonly shown: WindowShown
+  readonly isInFront: boolean
+  readonly place: WindowPlace
+}
+
+export const OPENED_HOLIDAY_SETTINGS: HolidaySettingsWindowState = {
+  shown: 'normal',
+  isInFront: true,
+  place: DEFAULT_WINDOW_PLACE,
+}
+
+// Spec: IMPS-726, WC-1, WC-11, WB-2, WB-3, WB-5, WB-6, WB-11
+// Why: undefined is an entry the window leaves to others; null is a close. IC-132 opens the window at its remembered
+// place, or brings the window that is out to the front and leaves its display state as it is (IMPS-726 says no more).
+/** @purity pure */
+export function holidaySettingsAfterEntry(
+  held: HolidaySettingsWindowState | null,
+  closed: HolidaySettingsWindowState | null,
+  entry: IconId,
+  isOnWindow: boolean,
+): HolidaySettingsWindowState | null | undefined {
+  if (entry === HOLIDAY_SETTINGS_ENTRY) {
+    return held === null ? { ...OPENED_HOLIDAY_SETTINGS, place: closed?.place ?? DEFAULT_WINDOW_PLACE } : { ...held, isInFront: true }
+  }
+  if (held === null || !isOnWindow) return undefined
+  const shown = windowShownAfterEntry(held.shown, entry)
+  if (shown === undefined) return undefined
+  return shown === null ? null : { ...held, shown, isInFront: true }
+}
+
+// Why: place is the held place fitted to the canvas; an absent at or size is the default of WC-11, which the drawing measures.
 export interface HolidaySettings {
   readonly surface: 'Holiday Settings'
   readonly heading: string
-  readonly commands: readonly CommandItem[]
+  readonly titleEntries: readonly CommandItem[]
+  readonly shown: WindowShown
+  readonly isInFront: boolean
+  readonly canvas: ScreenRect
+  readonly place: WindowPlace
   readonly holidaySettings: HolidaySettingsBody
 }
+
+const HEADING = displayWords.surfaces.find((entry) => entry.name === HOLIDAY_SETTINGS_SURFACE)?.heading
 
 const HOLIDAY_WORDS = new Map(displayWords.holidaySettings.map((entry) => [entry.part, entry.text]))
 
@@ -335,32 +378,44 @@ function upperBodyOf(draft: CalendarDraft, schedule: ScheduleData, refusals: rea
   }
 }
 
-// Spec: U-65, FR-088, T-344, WC-1, WC-10, FR-029, T-280, IMPS-726
-// Why: drafted, the surface reads the draft; untouched, the document's calendar (CR-743 X-b). IC-138 dims while a refusal stands.
+// Spec: U-65, FR-088, T-344, WC-10, FR-029, T-280, IMPS-727
+// Why: drafted, the window reads the draft; untouched, the document's calendar (CR-743 X-b). IC-138 dims while a refusal stands.
 /** @purity pure */
-export function holidaySettingsOf(
-  session: ScreenSession,
-  schedule: ScheduleData,
-  heading: string,
-  commands: readonly CommandItem[],
-  language: DisplayLanguage,
-): HolidaySettings {
+function holidaySettingsBodyOf(session: ScreenSession, schedule: ScheduleData, language: DisplayLanguage): HolidaySettingsBody {
   const state = session.screen.calendarDraftState
   const draft = shownCalendarDraft(state.kind === 'drafted' ? state.calendarDraft : null, schedule)
   const refusals = calendarDraftRefusalsOf(draft)
   return {
+    isDrafted: state.kind === 'drafted',
+    ...upperBodyOf(draft, schedule, refusals, language),
+    exceptionsHeading: holidayWord('exceptionDays', language),
+    exceptionColumns: exceptionColumnsOf(language),
+    exceptions: exceptionLinesOf(draft, refusals, language),
+    lowerRefusals: refusals.filter(isExceptionRefusal).map((one) => refusalText(one, draft, language)),
+    addException: entryOf(ADD_EXCEPTION_ENTRY, language),
+    apply: entryOf(APPLY_ENTRY, language, { isEnabled: refusals.length === 0 }),
+  }
+}
+
+// Spec: IMPS-726, WC-1, WC-11, RR-6, WB-7
+// Why: null is hidden (S-639); the title row holds IC-129, IC-130 or IC-131, and IC-52 only (WC-1).
+/** @purity pure */
+export function holidaySettingsOf(
+  session: ScreenSession,
+  schedule: ScheduleData,
+  window: HolidaySettingsWindowState | null,
+  canvas: ScreenRect,
+): HolidaySettings | null {
+  if (window === null) return null
+  const language = displayLanguageOf(session)
+  return {
     surface: HOLIDAY_SETTINGS_SURFACE,
-    heading,
-    commands: commands.filter((one) => one.icon === CLOSE_SURFACE_ENTRY),
-    holidaySettings: {
-      isDrafted: state.kind === 'drafted',
-      ...upperBodyOf(draft, schedule, refusals, language),
-      exceptionsHeading: holidayWord('exceptionDays', language),
-      exceptionColumns: exceptionColumnsOf(language),
-      exceptions: exceptionLinesOf(draft, refusals, language),
-      lowerRefusals: refusals.filter(isExceptionRefusal).map((one) => refusalText(one, draft, language)),
-      addException: entryOf(ADD_EXCEPTION_ENTRY, language),
-      apply: entryOf(APPLY_ENTRY, language, { isEnabled: refusals.length === 0 }),
-    },
+    heading: wordOf(HEADING, language),
+    titleEntries: windowTitleEntriesOf(window.shown, language),
+    shown: window.shown,
+    isInFront: window.isInFront,
+    canvas,
+    place: windowPlaceInRange(window.place, canvas),
+    holidaySettings: holidaySettingsBodyOf(session, schedule, language),
   }
 }

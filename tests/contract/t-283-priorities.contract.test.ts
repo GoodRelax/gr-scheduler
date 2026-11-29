@@ -167,7 +167,7 @@ describe(`table T-283, Esc (RG-1..RG-8, RG-14, RG-16 and RG-17) -- IN-4 (MUST): 
         { in: `${window}DisplayStateMachine.shown.maximized` },
       ]),
     )
-    expect(rg16?.evidence).toEqual(['IN-4', 'SV-14', 'HN-2', 'FR-152', 'RW-1', 'RO-1'])
+    expect(rg16?.evidence).toEqual(['IN-4', 'SV-14', 'HN-2', 'FR-152', 'RW-1', 'RO-1', 'WC-11'])
     expect(rg16?.note?.ja ?? '').toContain('`SV-14`')
   })
 
@@ -262,7 +262,7 @@ describe(`PI-36 -- ${PI_36_ESCAPE_TARGET.join(' ')}`, () => {
   })
 })
 
-type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isFocusInPropertiesPanel'>
+type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
 
 const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
@@ -272,6 +272,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isSearchPanelStanding: false,
   isDelayDiagnosticsReportStanding: false,
   isResourceListStanding: false,
+  isHolidaySettingsStanding: false,
   isHelpStanding: false,
   isArmed: false,
   isSelectionStanding: false,
@@ -294,6 +295,7 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
   ['RG-16', 'searchPanel', 'isSearchPanelStanding'],
   ['RG-16', 'delayDiagnosisReport', 'isDelayDiagnosticsReportStanding'],
   ['RG-16', 'resourceList', 'isResourceListStanding'],
+  ['RG-16', 'holidaySettings', 'isHolidaySettingsStanding'],
   ['RG-16', 'helpModal', 'isHelpStanding'],
   ['RG-14', 'propertiesPanel', 'isPropertiesPanelOpen'],
   ['RG-5', 'armed', 'isArmed'],
@@ -309,6 +311,7 @@ const EVERY_WORD: Record<EscapeTarget, true> = {
   searchPanel: true,
   delayDiagnosisReport: true,
   resourceList: true,
+  holidaySettings: true,
   textEntry: true,
   confirmation: true,
   surface: true,

@@ -208,10 +208,10 @@ describe('CR-648 RW-4 / RW-6 / RW-10 -- the summary line, no legend, the flame, 
     expect(viewIn('ja')).not.toHaveProperty('legend')
   })
 
-  it('RW-10: DT-8, DT-1, DT-3, DT-9 and DT-4 are fixed and DT-2, DT-5 .. DT-7 scroll under them (CR-722, CR-760)', () => {
+  it('RW-10: DT-8, DT-1, DT-3, DT-9 and DT-4 are fixed and DT-2, DT-5, DT-6, DT-10 and DT-7 scroll under them (CR-722, CR-760, CR-856)', () => {
     const columns = viewIn('ja')?.columns ?? []
     expect(columns.filter((one) => one.isFixed).map((one) => one.column)).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4'])
-    expect(columns.filter((one) => !one.isFixed).map((one) => one.column)).toEqual(['DT-2', 'DT-5', 'DT-6', 'DT-7'])
+    expect(columns.filter((one) => !one.isFixed).map((one) => one.column)).toEqual(['DT-2', 'DT-5', 'DT-6', 'DT-10', 'DT-7'])
   })
 })
 

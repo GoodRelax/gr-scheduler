@@ -215,7 +215,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
     expect(table.rows.some((row) => row.includes(taskTypeWord('milestone', language))), 'premise: a milestone row is proposed').toBe(true)
   })
 
-  it('the fix log puts FM-9 just left of FM-5, fixes 日時 .. タスク, and writes the type of each row', async () => {
+  it('the fix log puts FM-9 just left of FM-5, fixes 日時 .. タスク (修正者 included, CR-856 IMPS-691), and writes the type of each row', async () => {
     const stage = await reportOpened('ja')
     await stage.press('IC-155')
     stage.browser.toSave.push(stage.file('chosen.json', new Uint8Array(0)))
@@ -223,7 +223,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
     await stage.press('IC-156')
     const table = drawnTable(stage.inside(LOG_ROLE), 'the fix log')
     expect(table.headings.indexOf(fixHeading('FM-9', 'ja')) + 1).toBe(table.headings.indexOf(fixHeading('FM-5', 'ja')))
-    expect(table.fixed).toEqual(['FM-2', 'FM-4', 'FM-9', 'FM-5'].map((row) => fixHeading(row, 'ja')))
+    expect(table.fixed).toEqual(['FM-2', 'FM-10', 'FM-4', 'FM-9', 'FM-5'].map((row) => fixHeading(row, 'ja')))
     expectFixKindCells(table, 'ja')
   })
 })

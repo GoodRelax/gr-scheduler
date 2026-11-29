@@ -38,7 +38,7 @@ const SV_18_FLOOR = '`GRS` は、列の幅の下限を `S-425` —— 見出し�
 const SV_18_RAISE = '段を変えて下限が列の幅を超えたとき、`GRS` は、列を下限まで広げること。'
 const SV_18_NOT_BY_STEP = '`GRS` は、列の幅を、字の段（`S-429`）と表示の倍率（`S-234`）で変えない画面の px で持つこと。'
 const SV_18_VISIBILITY = '`GRS` は、[表示] の列（`SQ-10`）の幅を、既定の幅の例外として `S-496` の固定の値にすること。`GRS` は、[表示] の列に右の境目（`GR-28`）を置かないこと。'
-const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`）の既定の幅を、`SV-18` と同じ規則で測ること。'
+const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること。'
 // Why: CR-737 added the IC-122 clearance (S-465, T-330 SV-7) to the floor; the old clause without it is retired.
 const S_425_FLOOR =
   '⭐ 見出しのセルに `IC-122` の箱と、セルの左右の詰め（0.25em ずつ）と、`IC-122` を列の境目の掴み代の外に立てる離れ（`S-465`、表 T-330 の `SV-7`）と、罫 1px が入る幅を、そのときの字の段（`S-429`）で測る'
@@ -61,7 +61,7 @@ const withPanel = (patch: Partial<SearchPanelSession>): Pane => ({ ...TASK_PANEL
 const withWidth = (column: string, width: number): Pane => ({ ...TASK_PANEL, panel: searchPanelWithColumnWidth(TASK_PANEL.panel, column, width) })
 
 const MEASURED_TASK_COLUMNS = ['SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13']
-const MEASURED_REPORT_COLUMNS = ['DT-1', 'DT-3', 'DT-9', 'DT-5', 'DT-6']
+const MEASURED_REPORT_COLUMNS = ['DT-1', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
 
 describe('FR-151 T-330 SV-18 -- 見出しも値も省略記号で切られない最小の幅: only the columns whose text decides their width are measured', () => {
   it('the tasks table measures status, progress, task type and the date columns and no other', () => {
@@ -74,7 +74,7 @@ describe('FR-151 T-330 SV-18 -- 見出しも値も省略記号で切られない
     expect(measured).toEqual(['SQ-9'])
   })
 
-  it('RW-9: the report measures DT-1, DT-3, DT-9, DT-5 and DT-6 and no other', () => {
+  it('RW-9: the report measures DT-1, DT-3, DT-9, DT-5, DT-6 and DT-10 and no other', () => {
     const measured = reportViewOf(OPENED_REPORT).columns.filter((one) => one.widthSamples !== null).map((one) => one.column)
     expect(measured).toEqual(MEASURED_REPORT_COLUMNS)
   })

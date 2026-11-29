@@ -127,7 +127,7 @@
      }
     ],
     "also": {
-     "ja": "フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓はステートマシンを持たず、出ていて（`S-451`）最小化していないときに立つ。担当リストのウィンドウも同じ（`S-545`）"
+     "ja": "フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓はステートマシンを持たず、出ていて（`S-451`）最小化していないときに立つ。担当リストのウィンドウ（`S-545`）と休日設定ウィンドウ（`S-639`）も同じ"
     },
     "evidence": [
      "IN-4",
@@ -135,10 +135,11 @@
      "HN-2",
      "FR-152",
      "RW-1",
-     "RO-1"
+     "RO-1",
+     "WC-11"
     ],
     "note": {
-     "ja": "1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList`"
+     "ja": "1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`）"
     }
    },
    {
@@ -478,19 +479,6 @@
   ],
   "functions": [
    {
-    "name": "after",
-    "parameters": [
-     "value"
-    ],
-    "meaning": {
-     "ja": "同じ出来事の 1 段を終えた後の、そのステートマシンの運ぶ値（`<ステートマシン>.<運ぶ値>` を渡す）。その後の状態がその値を運ばなければ `null`"
-    },
-    "evidence": [
-     "FR-088",
-     "S-99g"
-    ]
-   },
-   {
     "name": "ancestors",
     "parameters": [
      "taskGroupId"
@@ -756,12 +744,8 @@
       "kind": "input",
       "rows": [
        "IC-2",
-       "SK-12",
-       "IC-132"
-      ],
-      "note": {
-       "ja": "`IC-132` は `surfaceName` に `U-65` を運ぶ"
-      }
+       "SK-12"
+      ]
      },
      "carries": [
       {
@@ -1648,6 +1632,20 @@
      "carries": []
     },
     {
+     "key": "holidaySettingsWindowClosed",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-52",
+       "IN-4"
+      ],
+      "note": {
+       "ja": "休日設定ウィンドウを閉じた —— タイトルバーの `IC-52` か、`Esc` が `IN-4` の開いているウィンドウの段（`RG-16`）で休日設定ウィンドウを閉じた"
+      }
+     },
+     "carries": []
+    },
+    {
      "key": "documentReplacedByOpenOrNew",
      "source": {
       "kind": "effectResult",
@@ -1749,15 +1747,6 @@
       "FR-156",
       "FR-157",
       "FR-159"
-     ]
-    },
-    {
-     "name": "isLeavingHolidaySettings",
-     "condition": "openSurfaceStateMachine.surfaceName == 'U-65' && after(openSurfaceStateMachine.surfaceName) != 'U-65'",
-     "evidence": [
-      "FR-088",
-      "S-99g",
-      "U-65"
      ]
     },
     {
@@ -4527,8 +4516,7 @@
         "U-56",
         "U-60",
         "U-61",
-        "U-62",
-        "U-65"
+        "U-62"
        ]
       }
      ],
@@ -7097,86 +7085,14 @@
     {
      "source": "drafted",
      "target": "untouched",
-     "trigger": "surfaceCloseAsked",
-     "guard": [
-      {
-       "name": "isLeavingHolidaySettings"
-      }
-     ],
+     "trigger": "holidaySettingsWindowClosed",
      "xEvidence": [
       "FR-088",
-      "S-99g"
+      "WC-11",
+      "IC-52"
      ],
      "xNote": {
-      "ja": "開いている面が `U-65` でなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "escapePressed",
-     "guard": [
-      {
-       "name": "isLeavingHolidaySettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-088",
-      "S-99g"
-     ],
-     "xNote": {
-      "ja": "開いている面が `U-65` でなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "surfaceEntryPressed",
-     "guard": [
-      {
-       "name": "isLeavingHolidaySettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-088",
-      "S-99g"
-     ],
-     "xNote": {
-      "ja": "開いている面が `U-65` でなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "surfaceRaisedByFlow",
-     "guard": [
-      {
-       "name": "isLeavingHolidaySettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-088",
-      "S-99g"
-     ],
-     "xNote": {
-      "ja": "開いている面が `U-65` でなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "watermarkEntryPressed",
-     "guard": [
-      {
-       "name": "isLeavingHolidaySettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-088",
-      "S-99g"
-     ],
-     "xNote": {
-      "ja": "開いている面が `U-65` でなくなるときだけ、下書きを捨てる"
+      "ja": "ウィンドウを閉じたときだけ、下書きを捨てる。ほかの面を開いても、最小化しても捨てない"
      }
     },
     {
@@ -7198,27 +7114,7 @@
     },
     {
      "source": "untouched",
-     "trigger": "surfaceCloseAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "escapePressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "surfaceEntryPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "surfaceRaisedByFlow",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "watermarkEntryPressed",
+     "trigger": "holidaySettingsWindowClosed",
      "handling": "ignore"
     },
     {

@@ -65,10 +65,11 @@ const EXPORT_CHOOSER_ROW = 'U-54'
 // Trap: never an open surface's name; the drawing side would draw the panel as a modal.
 const PROPERTIES_PANEL = 'Properties Panel'
 
-// Why: windows, not open surfaces (T-335, U-64, S-99g): IC-52 on one closes that window, never the surface.
+// Why: windows, not open surfaces (T-335, U-64, S-99g, WC-11): IC-52 on one closes that window, never the surface.
 const SEARCH_PANEL = 'Search Window'
 const DELAY_DIAGNOSTICS_REPORT = 'Delay Diagnosis Report'
 const RESOURCE_LIST = UI_PART_NAMES['U-49']
+const HOLIDAY_SETTINGS = UI_PART_NAMES['U-65']
 
 type WindowEvents = readonly [ScreenValuesEvent, ScreenValuesEvent, ScreenValuesEvent | null]
 
@@ -93,8 +94,6 @@ const HELP_ENTRY_PRESSED: ScreenValuesEvent = { type: 'helpEntryPressed' }
 const FULL_SCREEN_ENTRY_PRESSED: ScreenValuesEvent = { type: 'fullScreenEntryPressed' }
 
 const ARM_DROPPED: ScreenValuesEvent = { type: 'escapePressed', rung: 'armed' }
-
-const HOLIDAY_SETTINGS_ROW = 'U-65'
 
 type CalendarDraft = Extract<ScreenValuesEvent, { readonly type: 'calendarDraftEdited' }>['calendarDraft']
 
@@ -173,12 +172,10 @@ function holidayRowEntryEventOf(entry: string, at: number, context: InputContext
   }
 }
 
-// Spec: IMPS-726, IMPS-727
+// Spec: IMPS-727
 /** @purity pure */
 function holidaySettingsEventOf(on: ScreenPart, context: InputContext): ScreenValuesEvent | null {
   switch (on.entry) {
-    case ENTRY.holidaySettings:
-      return surfaceEntered(HOLIDAY_SETTINGS_ROW)
     case ENTRY.holidayApply:
       return CALENDAR_APPLY_ENTRY_PRESSED
     case ENTRY.holidayRangeAdd:
@@ -235,7 +232,7 @@ function screenEventFromEntry(entry: string, context: InputContext): ScreenValue
 
 /** @purity pure */
 function surfaceCloseOf(part: string | null): ScreenValuesEvent | null {
-  if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSTICS_REPORT || part === RESOURCE_LIST) return null
+  if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSTICS_REPORT || part === RESOURCE_LIST || part === HOLIDAY_SETTINGS) return null
   return part === HELP_MODAL ? HELP_CLOSE_ASKED : SURFACE_CLOSE_ASKED
 }
 

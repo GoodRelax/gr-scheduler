@@ -4606,6 +4606,33 @@
      }
     },
     {
+     "name": "HOLIDAY_SETTINGS_SURFACE",
+     "note": {
+      "ja": [
+       "休日設定ウィンドウの名（`_assets/tbl-glossary.md` の `U-65`）。",
+       "`DomScreenSurface` が描く層の名に使う"
+      ]
+     }
+    },
+    {
+     "name": "HolidaySettingsWindowState",
+     "note": {
+      "ja": [
+       "型。",
+       "休日設定ウィンドウの表示の状態（`FR-088` の 表 T-344 の `WC-11`、`S-639`） —— 出していない・通常・最小化・最大化"
+      ]
+     }
+    },
+    {
+     "name": "holidaySettingsAfterEntry",
+     "note": {
+      "ja": [
+       "休日設定ウィンドウの入口（`IC-132`、タイトルバーの `IC-129` 〜 `IC-131`・`IC-52` —— 表 T-344 の `WC-1`・`WC-11`）を押した後のウィンドウの値を答える。",
+       "`SingleHtmlShell` が使う"
+      ]
+     }
+    },
+    {
      "name": "resourceListFromWindow",
      "note": {
       "ja": [

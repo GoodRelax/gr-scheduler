@@ -288,7 +288,7 @@ export const STORED_COLUMN_OF_ROW: Readonly<Record<SearchColumn, StoredColumn>> 
   'SQ-6': 'taskGroupPath', 'SQ-7': 'text', 'SQ-8': 'taskGroupName', 'SQ-9': 'leaderTargetDay',
   'SQ-11': 'percentComplete', 'SQ-12': 'actualStart', 'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
   'DT-1': 'diagnosisStatus', 'DT-2': 'resourceNames', 'DT-3': 'percentComplete', 'DT-4': 'taskName',
-  'DT-5': 'planDates', 'DT-6': 'actualDates', 'DT-7': 'diagnosisReason', 'DT-9': 'taskType',
+  'DT-5': 'planDates', 'DT-6': 'actualDates', 'DT-10': 'estimatedFinish', 'DT-7': 'diagnosisReason', 'DT-9': 'taskType',
   'RQ-2': 'resourceName', 'RQ-3': 'resourceSelectionStatus', 'RQ-4': 'assignedTaskCount', 'RQ-5': 'assignedTaskNames',
 }
 

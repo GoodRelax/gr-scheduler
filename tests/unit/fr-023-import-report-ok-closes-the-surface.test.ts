@@ -160,7 +160,7 @@ const readingsOf = (): ScreenViewReadings =>
 const stateOn = (surface: string | null): ScreenSession => rootOn(surface)
 
 function describedOn(language: DisplayLanguage): OpenModal {
-  const modal = openModalFromSession(rootOn(U_62_ROW, language), SCHEDULE, readingsOf(), SETTINGS)
+  const modal = openModalFromSession(rootOn(U_62_ROW, language), readingsOf(), SETTINGS)
   expect(modal, `S-99g holds ${U_62_ROW}, so UF-66 describes a surface`).not.toBeNull()
   return modal as OpenModal
 }

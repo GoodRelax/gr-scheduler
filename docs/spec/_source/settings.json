@@ -2973,6 +2973,7 @@
               "diagnosisStatus",
               "planDates",
               "actualDates",
+              "estimatedFinish",
               "diagnosisReason"
              ]
             }
@@ -2990,6 +2991,7 @@
              "diagnosisStatus",
              "planDates",
              "actualDates",
+             "estimatedFinish",
              "diagnosisReason"
             ]
            }
@@ -3143,7 +3145,7 @@
     {
      "shape": "`ColumnFilter`",
      "name": "`column`",
-     "type": "`'progressStatus'` / `'percentComplete'` / `'taskType'` / `'taskName'` / `'resourceNames'` / `'start'` / `'finish'` / `'actualStart'` / `'actualFinish'` / `'taskGroupPath'` / `'text'` / `'taskGroupName'` / `'leaderTargetDay'` / `'diagnosisStatus'` / `'planDates'` / `'actualDates'` / `'diagnosisReason'` / `'resourceSelectionStatus'` / `'resourceName'` / `'assignedTaskCount'` / `'assignedTaskNames'`",
+     "type": "`'progressStatus'` / `'percentComplete'` / `'taskType'` / `'taskName'` / `'resourceNames'` / `'start'` / `'finish'` / `'actualStart'` / `'actualFinish'` / `'taskGroupPath'` / `'text'` / `'taskGroupName'` / `'leaderTargetDay'` / `'diagnosisStatus'` / `'planDates'` / `'actualDates'` / `'estimatedFinish'` / `'diagnosisReason'` / `'resourceSelectionStatus'` / `'resourceName'` / `'assignedTaskCount'` / `'assignedTaskNames'`",
      "note": {
       "ja": "列（列が見せる値の名）。同じ名は、どの表でも同じ中身を指す。検索ウィンドウのタスクの表: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\"（最上位からの道筋）。検索ウィンドウのコメントボックスの表: \"text\", \"taskGroupName\"（線先のタスクグループ）, \"leaderTargetDay\"（線先の日）。名が指す列は `01-04-requirements.md` の 表 T-331（検索の表）・表 T-347（遅延診断レポートの表）・表 T-371（担当リストの表）の行である。⭐ 表示の列（`SQ-10`・`DT-8`・`RQ-1`）は除く —— 列のフィルターも並べ替えも持たない（表 T-330 の `SV-7`・`SV-8`）"
      },
@@ -3170,6 +3172,7 @@
        "diagnosisStatus",
        "planDates",
        "actualDates",
+       "estimatedFinish",
        "diagnosisReason",
        "resourceSelectionStatus",
        "resourceName",
@@ -6825,6 +6828,18 @@
      },
      "note": {
       "ja": "画面の使い方であって文書の内容ではない —— `S-451` と同じ性質である。⭐ ステートマシンを持たない —— 遅延診断レポートの窓と同じく、本行の値が持つ（表 T-370 の `RO-1`）"
+     }
+    },
+    {
+     "id": "S-639",
+     "value": {
+      "ja": "休日設定ウィンドウの表示の状態（出していない ／ 通常 ／ 最小化 ／ 最大化、`FR-088` の 表 T-344 の `WC-11`）"
+     },
+     "default": {
+      "ja": "出していない"
+     },
+     "note": {
+      "ja": "画面の使い方であって文書の内容ではない —— `S-545` と同じ性質である。⭐ ステートマシンを持たない —— 担当リストのウィンドウと同じく、本行の値が持つ。位置と大きさは同じ画面のあいだ覚え、文書にも閲覧環境の保管庫にも保存しない（表 T-335 の `WB-6`）"
      }
     },
     {
