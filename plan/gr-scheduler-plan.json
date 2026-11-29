@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-11-29T14:01:00Z",
+    "scheduleDataUpdatedAt": "2026-11-29T14:06:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-11-29T14:01:00Z",
+    "fileSavedAt": "2026-11-29T14:06:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -73,7 +73,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 596,
+    "highestIssuedUid": 597,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-11-29T23:01:00"
+      "statusDate": "2026-11-29T23:06:00"
     },
     "calendars": [
       {
@@ -2057,8 +2057,8 @@
       {
         "uid": 221,
         "name": "🌑 新機能の合流と GT-2・push",
-        "start": "2026-11-30T01:16:00",
-        "finish": "2026-11-30T04:16:00",
+        "start": "2026-11-30T01:21:00",
+        "finish": "2026-11-30T04:21:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -5558,8 +5558,8 @@
       {
         "uid": 297,
         "name": "🌑 CR-853(拡大縮小の戦略)の当て",
-        "start": "2026-11-29T23:01:00",
-        "finish": "2026-11-29T23:31:00",
+        "start": "2026-11-29T23:06:00",
+        "finish": "2026-11-29T23:36:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "CR-851 の当て（296）の後。見積は 1 つの CR の当ての実績の中央値 36.5 分（CR-825・826・830・831・767 の 3 波・768 C）を 15 分に丸めて 30 分。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -5602,8 +5602,8 @@
       {
         "uid": 298,
         "name": "🌑 CR-854(変更履歴の窓・パレットのボタン・履歴を足す/直す/消す命令)の起草と当て",
-        "start": "2026-11-29T23:01:00",
-        "finish": "2026-11-30T01:31:00",
+        "start": "2026-11-29T23:06:00",
+        "finish": "2026-11-30T01:36:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "利用者「調整役にいって「あとで」CRを起こしてもらえ。 一旦は計画をJSONに書いてもらうだけでいい。」（JDG-3332）。パレットの下の段の右端（二重カーソルから離す。履歴があれば緑）・窓は新しい順、列は changedAt・affectedArea・changeDescription・reason・note・changedBy、1 つ消す/全部消す（全部のときだけ問う）、取り消せる、ほかの検索の窓と同じ絞り、タスクへは飛ばない・applyCommands の命令。文書の形は CR-851 にある。CR-851 の当て（296）の後。見積は名前付きのフィルタの起草 243 と実装 245 の見積の和。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -6506,8 +6506,8 @@
       {
         "uid": 27,
         "name": "🌑 W4(アダプタ層の分割)の前半 CR-578→579→580 の実装(偶然の写し DFC-1071〜1073)",
-        "start": "2026-11-29T23:01:00",
-        "finish": "2026-11-30T00:31:00",
+        "start": "2026-11-29T23:06:00",
+        "finish": "2026-11-30T00:36:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-25: 枝 w4-first-half が 10-24 06:09〜07:53 に分け方の計画を書いて止めた（286、利用者の優先の順で CR-851 が先）。CR-851 の当て（296）の後に再開する。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -6742,8 +6742,8 @@
       {
         "uid": 219,
         "name": "🌑 CR-848・849(ダークの任意色・ハイパーリンク)の当て —— CR-851 の後、848 → 849 の順",
-        "start": "2026-11-29T23:01:00",
-        "finish": "2026-11-30T00:31:00",
+        "start": "2026-11-29T23:06:00",
+        "finish": "2026-11-30T00:36:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7376,8 +7376,8 @@
       {
         "uid": 220,
         "name": "🌑 ハイパーリンクとダークの任意色の仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-11-30T00:31:00",
-        "finish": "2026-11-30T01:16:00",
+        "start": "2026-11-30T00:36:00",
+        "finish": "2026-11-30T01:21:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -13193,8 +13193,8 @@
       {
         "uid": 526,
         "name": "🌑 決まった名を grep・置換の道具で一括に当てる(仕様・tests・表示語・用語集)(SUB)",
-        "start": "2026-11-29T23:01:00",
-        "finish": "2026-11-30T02:01:00",
+        "start": "2026-11-29T23:06:00",
+        "finish": "2026-11-30T02:06:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-6 2026-11-25T07:50: BOSS line 11-25 (owner order: names are data keyed by ID; renames are applied later in bulk with a grep-and-replace tool). After the owner answers 517, 524 and 507; PMO also puts it after CR-855 (303, the rename procedure) and the rest of CR-857 (525, the glossary). Before the final merge 228. 3 h = middle of 2..4 h (provisional). SUB: Opus 5.5 high. pmo-6 2026-11-25T08:40: candidate: 20 dictionary screen words still have verb-form Japanese (JDG-3902: a noun in English is a noun in Japanese). Also waits for BGQA11 round 2 (529).",
@@ -13789,8 +13789,8 @@
       {
         "uid": 539,
         "name": "🌑 チーム T: 確定した基準書の写しを渡す(B1 の残りの待ち)",
-        "start": "2026-11-29T23:01:00",
-        "finish": "2026-11-29T23:07:00",
+        "start": "2026-11-29T23:06:00",
+        "finish": "2026-11-29T23:12:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-6 2026-11-28T08:01: BOSS 6th line 11-28: the B1 rest waits team T's confirmed copy. The date is unknown; PMO places it from now each round (6 min placeholder). pmo-8 2026-11-28T17:14: team T, no date; 6 min placeholder from the round time (like 545/546).",
@@ -15007,7 +15007,7 @@
         "finish": "2026-11-30T06:51:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-8 2026-11-28T17:12: Owner 17:2x: evaluate the beta-schema GRS with this project plan. No date (6 min placeholder like 546); kept apart from the UI test 546, which the owner can run on the current grs-beta.html now. pmo-8 2026-11-29T23:01: ready: the published grs-beta.html opens plan b1b3f819b as it is (PMO measure PASS 403/403, 22:2x); the BOSS hands it to the owner (JDG-4211).",
+        "notes": "pmo-8 2026-11-28T17:12: Owner 17:2x: evaluate the beta-schema GRS with this project plan. No date (6 min placeholder like 546); kept apart from the UI test 546, which the owner can run on the current grs-beta.html now. pmo-8 2026-11-29T23:01: ready: the published grs-beta.html opens plan b1b3f819b as it is (PMO measure PASS 403/403, 22:2x); the BOSS hands it to the owner (JDG-4211). pmo-8 2026-11-29T23:06: ready: the BOSS gave the owner the way to open the beta plan file.",
         "siblingIndex": 381,
         "grs": {
           "style": {
@@ -15079,8 +15079,8 @@
       {
         "uid": 572,
         "name": "🌑 検査 69 の基準線を 7 から 3 へ戻す(JDG-4135 の一時的な負債。CR-851 の着地の後)(SUB)",
-        "start": "2026-11-29T23:01:00",
-        "finish": "2026-11-29T23:31:00",
+        "start": "2026-11-29T23:06:00",
+        "finish": "2026-11-29T23:36:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-28T22:30: BOSS 7th 22:2x: JDG-4135 lets check 69 rise 3 -> 7 for now; lowering it back is a new task after CR-851 lands (556). No seat named; 30 min placeholder.",
@@ -15395,6 +15395,12 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 597,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
@@ -15521,8 +15527,8 @@
       {
         "uid": 582,
         "name": "🌑 用語集の札の席: 外に出る 96 語と、同じ札を持つ語の名の案を出す(DFC-3733・3734)(SUB)",
-        "start": "2026-11-29T23:01:00",
-        "finish": "2026-11-30T01:01:00",
+        "start": "2026-11-29T23:06:00",
+        "finish": "2026-11-30T01:06:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T07:16: BOSS 7th 07:1x: triage rows 5 and 6. 2 h placeholder.",
@@ -15692,7 +15698,7 @@
         "milestone": false,
         "percentComplete": 0,
         "actualStart": "2026-11-29T21:44:00",
-        "notes": "pmo-8 2026-11-29T07:16: Triage file; about 15 High findings; starts after CR-851 lands (556); OPQ-20 decides row 14. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-8 2026-11-29T10:38: also fixes the known red cr-586-iv-22 (DFC-922) after the OPQ-20 answer (BOSS 7th). pmo-8 2026-11-29T20:46: the seat is started after the next owner writing (an automatic turn cannot start seats; BOSS 7th). pmo-8 2026-11-29T23:01: seat prebeta-code-a (local_529cf3f0) from 21:44 (createdAt). Also takes the 2-line measure.mjs fix (schedule -> scheduleData). 9.5 h kept (provisional).",
+        "notes": "pmo-8 2026-11-29T07:16: Triage file; about 15 High findings; starts after CR-851 lands (556); OPQ-20 decides row 14. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-8 2026-11-29T10:38: also fixes the known red cr-586-iv-22 (DFC-922) after the OPQ-20 answer (BOSS 7th). pmo-8 2026-11-29T20:46: the seat is started after the next owner writing (an automatic turn cannot start seats; BOSS 7th). pmo-8 2026-11-29T23:01: seat prebeta-code-a (local_529cf3f0) from 21:44 (createdAt). Also takes the 2-line measure.mjs fix (schedule -> scheduleData). 9.5 h kept (provisional). pmo-8 2026-11-29T23:06: runs side by side with CR-863 code (595); does not touch delay-diagnostics.ts or delay-fixes.ts; its src merge comes after CR-863 (597, finish-to-finish link) and it resolves the conflicts as the later side (BOSS 7th).",
         "siblingIndex": 397,
         "grs": {
           "style": {
@@ -15730,6 +15736,12 @@
           {
             "predecessorUid": 581,
             "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 597,
+            "type": 0,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -16043,7 +16055,7 @@
         "finish": "2026-11-30T03:31:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-8 2026-11-29T23:01: JDG-4212 priority; after the CR-863 spec. Touches src next to code seat A (586); the order between them is the BOSS call. 3 h placeholder.",
+        "notes": "pmo-8 2026-11-29T23:01: JDG-4212 priority; after the CR-863 spec. Touches src next to code seat A (586); the order between them is the BOSS call. 3 h placeholder. pmo-8 2026-11-29T23:06: runs side by side with code A (586); merges first (597).",
         "siblingIndex": 406,
         "grs": {
           "style": {
@@ -16106,6 +16118,50 @@
         "predecessorLinks": [
           {
             "predecessorUid": 594,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 597,
+        "name": "🌑 CR-863 の合流と GT-2(コード A より先に。調整役)",
+        "start": "2026-11-30T03:31:00",
+        "finish": "2026-11-30T04:01:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-8 2026-11-29T23:06: BOSS 7th 23:1x: CR-863 goes first (JDG-4212); it merges and runs GT-2 before code A. 30 min placeholder.",
+        "siblingIndex": 408,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "b2a0e74c-4c44-5678-b53c-aecd31dc8ae5"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 595,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 596,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19899,6 +19955,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 11-29 23:01 JST: spec-a/spec-b (585) done 21:25 and landed with GT-2 #16 (passed 22:53); code A (586) and CR-856 (304) seats from 21:44; PR 7 merged 21:46 and Pages done; Delay Diagnosis M1 (JDG-4212): the 32 VC-15 links to SS or removed and 463 to the completed shape; CR-863 spec, code and tests placed with priority."
+    },
+    {
+      "changedAt": "2026-11-29T14:06:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 11-29 23:06 JST: CR-863 merges and runs GT-2 before code A (new merge task; code A finishes after it, finish-to-finish); 595 and 586 run side by side; 570 ready for the owner."
     }
   ]
 }
