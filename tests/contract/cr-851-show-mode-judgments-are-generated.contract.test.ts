@@ -161,8 +161,8 @@ function writesOf(schedule: ScheduleData, event: ShowModeEvent): Written[] {
 
 const press = (type: string, target: string | null): ShowModeEvent =>
   ({ type, pressedTarget: target === null ? { type: 'root' } : { type: 'taskGroup', taskGroupId: target } }) as unknown as ShowModeEvent
-const drop = (taskGroupId: string, isReparent: boolean): ShowModeEvent =>
-  ({ type: 'taskGroupDropped', taskGroupId, isReparent }) as unknown as ShowModeEvent
+const drop = (taskGroupId: string, isReparent: boolean, isIntoFoldedParent = false): ShowModeEvent =>
+  ({ type: 'taskGroupDropped', taskGroupId, isReparent, isIntoFoldedParent }) as unknown as ShowModeEvent
 const reveal = (revealTargetId: string): ShowModeEvent =>
   ({ type: 'taskGroupRevealAsked', revealTargetId }) as unknown as ShowModeEvent
 
@@ -219,6 +219,9 @@ const SCENES: readonly Scene[] = [
   { label: 'a task group below the dropped one', guard: 'isDroppedTaskGroup', holds: false, subject: 'GG', from: 'automatic', rest: 'shown', event: drop('C', true) },
   { label: 'a drop under another parent', guard: 'isReparent', holds: true, subject: 'C', from: 'automatic', rest: 'shown', event: drop('C', true) },
   { label: 'a reorder among the same siblings', guard: 'isReparent', holds: false, subject: 'C', from: 'automatic', rest: 'shown', event: drop('C', false) },
+  // Why: isIntoFoldedParent is read in taskGroupDropped x automatic -> hiddenUntilZoomIn (HF-15, HM-6)
+  { label: 'a drop as the last child of a folded parent', guard: 'isIntoFoldedParent', holds: true, subject: 'C', from: 'automatic', rest: 'shown', event: drop('C', true, true) },
+  { label: 'a drop under an open parent', guard: 'isIntoFoldedParent', holds: false, subject: 'C', from: 'automatic', rest: 'shown', event: drop('C', true, false) },
   // Why: isRevealTarget is read in taskGroupRevealAsked x automatic -> shown (SJ-2)
   { label: 'the task group revealed', guard: 'isRevealTarget', holds: true, subject: 'G', from: 'automatic', rest: 'shown', event: reveal('G') },
   { label: 'a revealed top-level task group', guard: 'isRevealTarget', holds: true, subject: 'A', from: 'automatic', rest: 'shown', event: reveal('A') },
@@ -237,7 +240,7 @@ const CANDIDATE_EVENTS: readonly ShowModeEvent[] = [
   ...REGION.events.flatMap((e): ShowModeEvent[] => {
     const names = e.carries.map((c) => c.name)
     if (names.includes('pressedTarget')) return [null, ...TREE.map((r) => r.id), ABSENT].map((t) => press(e.key, t))
-    if (names.includes('isReparent')) return TREE.flatMap((r) => [drop(r.id, true), drop(r.id, false)])
+    if (names.includes('isReparent')) return TREE.flatMap((r) => [drop(r.id, true), drop(r.id, false), drop(r.id, true, true)])
     if (names.includes('revealTargetId')) return [...TREE.map((r) => reveal(r.id)), reveal(ABSENT)]
     return [{ type: e.key } as unknown as ShowModeEvent]
   }),
@@ -259,7 +262,7 @@ describe('SD-5, RA-2: the generated region prints the guard table of the taskGro
   it('SD-5: the printed guard table is keyed by exactly the region guard names, in manuscript order', () => {
     expect(printedGuardEntries().map((e) => e.name)).toEqual(GUARD_NAMES)
     expect((guardRegion('taskGroupTree').guards ?? []).map((g) => g.name)).toEqual(GUARD_NAMES)
-    expect(GUARD_NAMES).toHaveLength(8)
+    expect(GUARD_NAMES).toHaveLength(9)
   })
 
   it('SD-5: each judgment takes one input and reads only the task group, the event and the functions its condition calls', () => {

@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 492 | 6507 | 10 | 3 | 12 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 106 | 665 | 1 | 1 | 0 | 1 |
+| `system` | TS-3 | - | 106 | 665 | 0 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 203 | 4170 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 14 | 17 | 0 | 0 | 0 | 0 |
-| **all** | | | 821 | 11452 | 12 | 5 | 14 | 9 |
+| **all** | | | 821 | 11452 | 11 | 4 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -56,12 +56,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/system/cr-820-the-same-commit-builds-the-same-bytes.test.ts` | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | - |
 
-## 5. Expected-to-fail cases (12)
+## 5. Expected-to-fail cases (11)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 6 of 12.
+named either way: 6 of 11.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -75,7 +75,6 @@ named either way: 6 of 12.
 | `tests/contract/state-machine-gesture.contract.test.ts` | %s (DFC-687) | DFC-687 |
 | `tests/contract/state-machine-gesture.contract.test.ts` | pointerPressed on entry %s (DFC-687) | DFC-687 |
 | `tests/contract/usecase-one-to-one.contract.test.ts` | T-062 | none |
-| `tests/system/cr-783-to-cr-789-the-alpha-checklist-rows-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3723 |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
 ## 6. The unit files kept for now (203) -- listing only
@@ -575,7 +574,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-851-fix-14-t-380-day-width-baseline-and-sort-rows.test.ts` | 14 | - | - | T-380 | DT-1, DT-2, RN-1, RN-3, RN-6, RN-7, RN-8, RQ-2, S-75, S-234, SQ-2, SQ-5 | - | - | - | - |
 | `tests/contract/cr-851-fix-14-the-parent-progress-tolerance-field.test.ts` | 6 | FR-131 | - | T-108 | CM-111, FO-12, K-140, S-487, UN-13 | - | - | - | - |
 | `tests/contract/cr-851-palette-names-and-no-ruler-rows.contract.test.ts` | 21 | FR-023 | - | T-104, T-294, T-380 | CV-1, CV-6, OP-6, RN-5, S-316, S-317, S-324 | - | - | - | - |
-| `tests/contract/cr-851-show-mode-judgments-are-generated.contract.test.ts` | 9 | - | VT-2 | T-328 | AT-153, HF-3, HF-12, HF-13, HF-14, HF-15, HF-16, HR-3, HR-4, HR-6, HR-7, RA-2, RA-3, SD-5, SJ-2, TD-2, TD-3 | - | - | - | - |
+| `tests/contract/cr-851-show-mode-judgments-are-generated.contract.test.ts` | 9 | - | VT-2 | T-328 | AT-153, HF-3, HF-12, HF-13, HF-14, HF-15, HF-16, HM-6, HR-3, HR-4, HR-6, HR-7, RA-2, RA-3, SD-5, SJ-2, TD-2, TD-3 | - | - | - | - |
 | `tests/contract/cr-851-show-mode-pins-drop-and-depth.contract.test.ts` | 23 | FR-031, FR-098 | VT-2 | T-203, T-328, T-329 | AT-153, AV-4, CM-15, HF-2, HF-3, HF-13, HF-14, HF-15, HF-18, IC-58, IC-59, IC-90, IC-91, S-629 | - | - | - | - |
 | `tests/contract/cr-851-the-schema-holds-date-time-kinds-defaults-and-bounds.contract.test.ts` | 28 | FR-063, FR-101 | - | T-058 | DV-12 | - | - | - | yes |
 | `tests/contract/cr-851-vertical-zoom-steps-and-beta-files.contract.test.ts` | 12 | FR-018, FR-055 | VT-2 | T-328 | AM-12, HF-8, IC-10, IC-14, IC-15, S-53, S-76, S-629, SK-11, ZE-2, ZE-3 | - | - | - | - |
@@ -852,7 +851,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-761-a-fix-proposal-value-unchecked-stays-listed.test.ts` | 1 | - | - | T-374 | SV-7 | - | - | - | - |
 | `tests/system/cr-762-sv-18-a-border-pull-follows-the-pointer-and-stops-left-of-the-scrollbar.test.ts` | 6 | - | - | T-025, T-103, T-109, T-330 | GR-25, GR-28, MC-5, MC-8, RO-9, RW-9, S-425, SV-7, SV-18 | - | - | - | - |
 | `tests/system/cr-763-the-jump-landing-ripple-is-rose-and-rounded.test.ts` | 3 | - | - | T-109, T-206, T-236, T-332 | AM-16, S-556, S-557, S-558, S-587, S-588, SJ-10 | - | - | - | - |
-| `tests/system/cr-783-to-cr-789-the-alpha-checklist-rows-on-the-shipped-build.test.ts` | 8 | FR-013, FR-019, FR-052, FR-103, UC-003 | - | T-267, T-378 | AS-5, AS-13, GR-14, HF-15, IC-13, K-145, OP-10, PE-1, PM-1, PR-48, PR-49, S-53, S-75, S-171, S-602, S-603, S-604, S-620, SG-4, SJ-6, SQ-9, ZO-9 | - | DFC-3723 | 1: DFC-3723 | - |
+| `tests/system/cr-783-to-cr-789-the-alpha-checklist-rows-on-the-shipped-build.test.ts` | 8 | FR-013, FR-019, FR-052, FR-103, UC-003 | - | T-267, T-378 | AS-5, AS-13, GR-14, HF-15, IC-13, K-145, OP-10, PE-1, PM-1, PR-48, PR-49, S-53, S-75, S-171, S-602, S-603, S-604, S-620, SG-4, SJ-6, SQ-9, ZO-9 | - | - | - | - |
 | `tests/system/cr-803-run-and-close-the-report-window-from-the-agent-api.test.ts` | 5 | - | - | T-109 | AM-31, AM-33, AM-35, IC-107 | - | - | - | - |
 | `tests/system/cr-820-the-same-commit-builds-the-same-bytes.test.ts` | 6 | - | - | - | - | - | - | - | - |
 | `tests/system/cr-823-the-download-page-address-prompts.test.ts` | 6 | - | - | - | S-350 | - | - | - | - |

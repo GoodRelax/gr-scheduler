@@ -3976,6 +3976,12 @@
        "note": {
         "ja": "親が変わったか（並びだけを変えたときは偽）"
        }
+      },
+      {
+       "name": "isIntoFoldedParent",
+       "note": {
+        "ja": "折りたたまれたタスクグループ（子を 1 つも描いていない）の末子として落としたか（`HF-15`）"
+       }
       }
      ]
     },
@@ -4088,6 +4094,14 @@
      "condition": "event.isReparent == true",
      "evidence": [
       "HF-15"
+     ]
+    },
+    {
+     "name": "isIntoFoldedParent",
+     "condition": "event.isIntoFoldedParent == true",
+     "evidence": [
+      "HF-15",
+      "HM-6"
      ]
     },
     {
@@ -10506,13 +10520,17 @@
       },
       {
        "name": "isReparent"
+      },
+      {
+       "name": "isIntoFoldedParent",
+       "not": true
       }
      ],
      "xEvidence": [
       "HF-15"
      ],
      "xNote": {
-      "ja": "別の親へ落としたタスクグループは見える。兄弟と配下は値を保つ。並びだけを変えたときは値を変えない"
+      "ja": "別の親へ落としたタスクグループは見える。兄弟と配下は値を保つ。並びだけを変えたときは値を変えない。折りたたまれたタスクグループの末子として落としたときは次の 3 行が持つ（`hiddenUntilZoomIn` は値を保つ）"
      }
     },
     {
@@ -10525,6 +10543,10 @@
       },
       {
        "name": "isReparent"
+      },
+      {
+       "name": "isIntoFoldedParent",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -10541,10 +10563,77 @@
       },
       {
        "name": "isReparent"
+      },
+      {
+       "name": "isIntoFoldedParent",
+       "not": true
       }
      ],
      "xEvidence": [
       "HF-15"
+     ]
+    },
+    {
+     "source": "hidden",
+     "target": "hiddenUntilZoomIn",
+     "trigger": "taskGroupDropped",
+     "guard": [
+      {
+       "name": "isDroppedTaskGroup"
+      },
+      {
+       "name": "isReparent"
+      },
+      {
+       "name": "isIntoFoldedParent"
+      }
+     ],
+     "xEvidence": [
+      "HF-15",
+      "HM-6"
+     ],
+     "xNote": {
+      "ja": "折りたたまれたタスクグループの末子として落としたタスクグループは描かない。親を畳んだまま保つ（`HF-15`・`HM-6`）。「折りたたまれた」は、子がみな `hiddenUntilZoomIn` であること"
+     }
+    },
+    {
+     "source": "automatic",
+     "target": "hiddenUntilZoomIn",
+     "trigger": "taskGroupDropped",
+     "guard": [
+      {
+       "name": "isDroppedTaskGroup"
+      },
+      {
+       "name": "isReparent"
+      },
+      {
+       "name": "isIntoFoldedParent"
+      }
+     ],
+     "xEvidence": [
+      "HF-15",
+      "HM-6"
+     ]
+    },
+    {
+     "source": "shown",
+     "target": "hiddenUntilZoomIn",
+     "trigger": "taskGroupDropped",
+     "guard": [
+      {
+       "name": "isDroppedTaskGroup"
+      },
+      {
+       "name": "isReparent"
+      },
+      {
+       "name": "isIntoFoldedParent"
+      }
+     ],
+     "xEvidence": [
+      "HF-15",
+      "HM-6"
      ]
     },
     {
@@ -10687,11 +10776,6 @@
     {
      "source": "automatic",
      "trigger": "childTaskGroupAddPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "shown",
-     "trigger": "taskGroupDropped",
      "handling": "ignore"
     },
     {

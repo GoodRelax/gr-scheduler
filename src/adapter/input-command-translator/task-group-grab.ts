@@ -92,12 +92,13 @@ function taskGroupGrabPlaceOf(
   above: TaskGroupGrabRow | null,
   depth: number,
   placedIds: ReadonlySet<string>,
-): { readonly parentId: string | null; readonly order: number } {
-  if (above === null) return { parentId: null, order: 0 }
+): Pick<TaskGroupGrabLanding, 'parentId' | 'order' | 'isIntoFoldedParent'> {
+  if (above === null) return { parentId: null, order: 0, isIntoFoldedParent: false }
   if (depth === above.depth + 1) {
     // Why: into a folded task group as its last child, behind the children out of view; an open one takes it first.
     const isFolded = isFoldedIn(tree, above.taskGroup.id, placedIds)
-    return { parentId: above.taskGroup.id, order: isFolded ? siblingsWithoutHeld(tree, above.taskGroup.id).length : 0 }
+    const order = isFolded ? siblingsWithoutHeld(tree, above.taskGroup.id).length : 0
+    return { parentId: above.taskGroup.id, order, isIntoFoldedParent: isFolded }
   }
   let branch = above.taskGroup
   for (let at = above.depth; at > depth; at--) {
@@ -107,7 +108,7 @@ function taskGroupGrabPlaceOf(
     branch = parent
   }
   const rank = siblingsWithoutHeld(tree, parentIdOf(branch)).findIndex((one) => one.id === branch.id)
-  return { parentId: parentIdOf(branch), order: rank + 1 }
+  return { parentId: parentIdOf(branch), order: rank + 1, isIntoFoldedParent: false }
 }
 
 // Why: folded is "no child is drawn", whatever hides them (a person's value or the depth); the picture is read.
@@ -117,13 +118,14 @@ function isFoldedIn(tree: TaskGroupGrabTree, taskGroupId: string, placedIds: Rea
   return children.length > 0 && children.every((one) => !placedIds.has(one.id))
 }
 
-// Why: a task group dropped under another parent is shown there, its siblings and its own below keep their values.
+// Why: a task group dropped under another parent is shown there unless that parent is folded (HF-15); siblings keep their values.
 /** @purity pure */
-function droppedShowModeWrites(context: InputContext, heldTaskGroupId: string, parentId: string | null): readonly DocumentCommand[] {
+function droppedShowModeWrites(context: InputContext, heldTaskGroupId: string, landing: TaskGroupGrabLanding): readonly DocumentCommand[] {
   const data = context.document.scheduleData
   const held = (data.taskGroups ?? []).find((one) => one.id === heldTaskGroupId)
-  const isReparent = held !== undefined && parentIdOf(held) !== parentId
-  return showModeWritesFor(data, { type: 'taskGroupDropped', taskGroupId: heldTaskGroupId, isReparent })
+  const isReparent = held !== undefined && parentIdOf(held) !== landing.parentId
+  const { isIntoFoldedParent } = landing
+  return showModeWritesFor(data, { type: 'taskGroupDropped', taskGroupId: heldTaskGroupId, isReparent, isIntoFoldedParent })
 }
 
 // Trap: the DRAWN S-37 (DS-1), or the line falls behind the hand by the display ratio.
@@ -362,7 +364,7 @@ export function commandFromRowGrab(
   // Why: not written: an accepted write marks unsaved edits even if nothing moved.
   if (landing === null || isWhereItStands(context, heldTaskGroupId, landing)) return CONSUMED_ELSEWHERE
   const move = moveOf(heldTaskGroupId, landing.parentId, landing.order)
-  const shown = droppedShowModeWrites(context, heldTaskGroupId, landing.parentId)
+  const shown = droppedShowModeWrites(context, heldTaskGroupId, landing)
   if (!landing.isPastDepthCap) return changed([move, ...shown])
   // Why: one write, so Yes lands it as one undo step; lifts first, so no command passes S-125 (HM-3a, JDG-2414).
   const taskGroups = (context.document.scheduleData.taskGroups ?? [])

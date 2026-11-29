@@ -152,6 +152,7 @@ export type ScrollbarAxis = NonNullable<ScreenPart['scrollbarAxis']>
 export interface TaskGroupGrabLanding {
   readonly parentId: string | null
   readonly order: number
+  readonly isIntoFoldedParent: boolean
   readonly depth: number
   readonly gapY: number
   readonly lineIndentPx: number

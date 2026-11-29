@@ -537,9 +537,6 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
 
 test.describe('CR-789: a carried task group draws its cues in front and shows the drop as a ringed line (HF-15, S-620)', () => {
   test('CR-789 section 10: the copy is always shown, no control and no frame, the ring follows the depth, a folded parent takes the last child', async ({ page }) => {
-    // Why: DFC-3723 -- HF-15 keeps the folded parent folded, but SMJ t18-20 (task-group-folding.ts) writes the dropped
-    // task group `shown`, so the parent's children are no longer all hiddenUntilZoomIn after the drop.
-    test.fail(true, 'DFC-3723')
     await launch(page)
     await enableAgentApi(page)
     const rowOf = (id: string): string => `[data-role="Task Group Title Tree"] [data-group-id="${id}"]`
