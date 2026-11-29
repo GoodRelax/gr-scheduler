@@ -280,7 +280,7 @@
 | IMPS-1051 | 名の整え方 | `GRS` は、選択面が提案する名と、遅延診断レポートの書き出しの名（`FR-134` の 表 T-346 の `RW-7`）で、文書名を同じ 表 T-352 の規則で整えること。 | FR-096 |
 | IMPS-1052 | 既にあるファイル | 作成者が既にあるファイルへ書き出すとき、`GRS` は 表 T-227 に従うこと。 | FR-096 |
 
-**ORIGIN**: UC-010.OK ／ UC-011.OK ／ UC-017.OK
+**ORIGIN**: UC-023.OK / UC-011.OK / UC-017.OK
 
 `IMPS-1049` のとおり、`IC-2` の選択面で `GRS JSON` を選んで書けたときも保存であり、`SK-11` で書けたときと同じものが動く —— 利用者が「「保存」として扱ってよい」と定めた。  
 ⚠️ 例外は `SX-3` だけである —— 同じ `GRS JSON` でも、遅延診断の直しの前のバックアップは保存ではなく、書き出しと同じく何も動かさない。  
@@ -348,7 +348,7 @@
 **Relations**:
 
 - **Type**: `Parent`
-  **ID**: `UC-010`
+  **ID**: `UC-023`
   **Role**: `Satisfies`
 - **Type**: `Parent`
   **ID**: `UC-011`
@@ -427,7 +427,7 @@
 | 行 ID | 群（表 T-052） | 空の文書が持つもの | traces |
 | --- | --- | --- | --- |
 | BK-1 | スケジュールデータの群（`DR-2`）の配列のうち、`BK-2` と `BK-3` を除くすべて | 空。<br>`Task` が 1 つも無いので、`Task` の列である依存と親タスクと子タスクも無い | FR-095 |
-| BK-2 | タスクグループ（`taskGroups`） | 1 つ —— `FR-032` の 表 T-389 の `IMPS-2006` が、タスクグループが 0 の文書に作る 1 つのタスクグループである。<br>名前・深さ・id の採り方はその規則が持ち、id は新しく始めるたびに新しく採る | FR-095 |
+| BK-2 | タスクグループ（`taskGroups`） | 1 つ —— `FR-032` の 表 T-389 の `IMPS-2001` が、タスクグループが 0 の文書に作る 1 つのタスクグループである。<br>名前・深さ・id の採り方はその規則が持ち、id は新しく始めるたびに新しく採る | FR-095 |
 | BK-3 | 暦（`calendars`） | 1 つ —— 稼働する曜日は `_assets/tbl-settings.md` の 表 T-209 の `S-106`、例外日は同表の `S-107` とする。<br>`uid`・名前・出現順は `FR-068` の土台の文書の暦と同じとする | FR-095 |
 | BK-4 | `project` | `null` を取れる列（`_assets/fig-erd-detail.md` の 表 T-058）は `null` とし、`calendarUid` と `weekStartDay` と `creationDate` の 3 つだけはそうしない —— `calendarUid` は `BK-3` の暦を指す（`FR-054`）。<br>`creationDate` には、新しく始めたその瞬間を書く（表 T-350 の `WT-9`）。<br>⚠️ `defaultStartTime` ／ `defaultFinishTime` は `null` のままとする —— 書く時刻は 表 T-209 の `S-482` ／ `S-483` が決め、書き出した MSPDI を開く交換相手は自分の既定を使う。<br>`weekStartDay` は `_assets/tbl-settings.md` の 表 T-209 の `S-108`（月曜 ＝ `1`）とする —— 暦（`BK-3`）と同じく既定で埋める。<br>空のまま書き出すと、交換相手のツールが自分の既定で読み、`GRS` の画面の週の始まりと食い違う。<br>`null` を取れない列は、`themeHue` を `_assets/tbl-settings.md` の 表 T-202 の `S-73`、`importSequence` を同表の `S-71`、`uidHighWaterMark` を `0`、`outlineBase` を `1`（`FR-021`）、`sourceFormat` を `grs`、`scheduleDataTimeZone` を新しく始めたその PC の標準時の行の鍵（`FR-156` —— 刷った空の文書は 表 T-376 の `ZN-47` の `UTC+00:00` を持ち、新しく始めたときに書き換える）とし、`carry` と `carryElements` は空とする。<br>⚠️ `title` も `null` である —— タブの見出しは `FR-035` の `Untitled` になる | FR-095 |
 | BK-5 | 見せ方の群（`DR-3`） | `_assets/tbl-settings.md` の 表 T-202 と 表 T-203 の既定。<br>表示位置が `null` なので、倍率と表示位置は 表 T-024a の `OP-10` の冒頭（`FR-055` の全体表示）が決める。<br>⚠️ 同じ文書の 表 T-206 の値（保存しないもの）は変えない —— 文書の値ではない | FR-095 |

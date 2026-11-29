@@ -489,4 +489,10 @@ RETIRED = {'FR-050', 'T-030',
            # words and the read-only value word "{n} px" of table T-380 RN-5.
            # glossary.json, tests/ and the CR-851 records name them, so the
            # seats stay burned.
-           'K-2', 'K-3'}
+           'K-2', 'K-3',
+           # OPQ-20 (2026-11-29, ruling JDG-4157): the owner answered which
+           # rows of table T-220 an opened file is checked against -- all of
+           # them, refused with the broken row's ID. The answer went into
+           # FR-023 and the preamble of table T-220, and the row left
+           # appendix A.3. The ledgers name it, so the number stays burned.
+           'OPQ-20'}

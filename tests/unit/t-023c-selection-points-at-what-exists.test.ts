@@ -340,16 +340,16 @@ describe('the manuscript still says what these cases read', () => {
   it('⭐ table T-023c still closes with the rule this file is about', () => {
     // Why: without this, a rule reworded or withdrawn would leave every case below testing a habit.
     const rule = closingRuleLine()
-    expect(rule, 'the MUST').toContain('選択が文書に実在する対象だけを指すことは 表 T-388 の `IMPS-2005` が持つ')
-    // Why: the negative twin was deleted; the positive EARS sentence of IMPS-2005 carries the rule.
-    expect(implementationRowLine('IMPS-2005'), 'the rule, in the row the MUST hands it to').toContain(
+    expect(rule, 'the MUST').toContain('選択が文書に実在する対象だけを指すことは 表 T-388 の `IMPS-2000` が持つ')
+    // Why: the negative twin was deleted; the positive EARS sentence of IMPS-2000 carries the rule.
+    expect(implementationRowLine('IMPS-2000'), 'the rule, in the row the MUST hands it to').toContain(
       '`GRS` は、選択に、文書に実在する対象だけを含めること',
     )
     expect(rule, 'the second MUST NOT, about where the dropping is decided').toContain(
       '本書は、落とす場所を、消える入口ごとに定めない',
     )
     expect(rule, 'and it still leaves the moment open').toContain(
-      'いつ落とすかは `IMPS-2005` が定めない',
+      'いつ落とすかは `IMPS-2000` が定めない',
     )
   })
 

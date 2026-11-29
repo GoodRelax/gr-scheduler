@@ -1884,7 +1884,7 @@
     "en": "A non-functional target value",
     "ja": "非機能の目標値"
    },
-   "section": "T-762",
+   "section": "T-741",
    "xOwner": "spec"
   },
   {
@@ -2117,7 +2117,7 @@
     "en": "A requirement verified by inspection, analysis or demonstration instead of a test",
     "ja": "テストでなく検査・解析・実演で確かめる要求の行"
    },
-   "section": "T-766",
+   "section": "T-742",
    "xOwner": "spec"
   },
   {

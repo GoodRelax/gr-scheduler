@@ -14,7 +14,7 @@ export const HF_15_ONE_UNDO = '`GRS` は、移動と引き上げを、取り消�
 
 export const UC_002_2A_ASK = '配下が深さの上限を超える段で離したとき、`GRS` は、書き込む前に 表 T-234 の `QN-16` で問うこと。'
 export const UC_002_2A_ANSWERS = '`QN-16` の答えが `proceed` のとき、`GRS` は、深すぎる配下を上限の段へ引き上げて移動すること。`QN-16` の答えが `cancel` のとき、`GRS` は書き込まないこと。'
-export const UC_002_2A_OTHER_ROADS = 'ほかの入口から来た移動を受け付けず、深さの上限に達したことを作成者に知らせる（`HM-3a`）。'
+export const UC_002_2A_OTHER_ROADS = 'もし移した後の配下が深さの上限を超える場合、`GRS` は移動を受け付けず、深さの上限に達したことを作成者に知らせる。'
 
 export const HM_3A_GRAB_NOTE =
   '⚠️ タスクグループパネルで掴んで運ぶときは、離したときに 表 T-234 の `QN-16` で問い、答えが Yes なら深すぎる配下を上限の段へ引き上げてから移す（表 T-051 の `HF-15`）'

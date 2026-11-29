@@ -57,10 +57,10 @@ function conditionOf(specTableRowId: string): string {
 }
 
 function equalTravelLine(): string {
-  // Why: the equal-travel rule is row IMPS-2056 of table T-437, so it is read by its row ID.
-  const found = REQUIREMENTS.find((line) => line.startsWith('| IMPS-2056 |'))
+  // Why: the equal-travel rule is row IMPS-2008 of table T-437, so it is read by its row ID.
+  const found = REQUIREMENTS.find((line) => line.startsWith('| IMPS-2008 |'))
   if (found === undefined) {
-    throw new Error('table T-437 no longer states that a pan travels 等倍 (IMPS-2056)')
+    throw new Error('table T-437 no longer states that a pan travels 等倍 (IMPS-2008)')
   }
   return found
 }
@@ -380,11 +380,11 @@ describe('the manuscript still states the rule this file is about', () => {
     // Why: PTD-1 points at the seat that states the travel rather than quoting it, so the
     // pair is read as a pair, and equalTravelLine() throws if that seat is gone.
     expect(result, 'table T-023a PTD-1: 距離は 表 T-023d の等倍の定めのままである').toContain(
-      '`GRS` は、パンの距離を `IMPS-2056` の等倍の定めのままにすること',
+      '`GRS` は、パンの距離を `IMPS-2008` の等倍の定めのままにすること',
     )
     expect(
       equalTravelLine(),
-      'table T-437 IMPS-2056, the seat PTD-1 points at: パンで、ポインターが動いた距離だけ動かすこと（等倍）',
+      'table T-437 IMPS-2008, the seat PTD-1 points at: パンで、ポインターが動いた距離だけ動かすこと（等倍）',
     ).toContain('`GRS` は、パンで、ポインターが動いた距離だけ `Schedule Canvas` を動かすこと（等倍）。')
     expect(result, 'and it says why: 追従は絵の話であって、距離の規則を変えるものではない').toContain(
       '追従は絵の話であって、距離の規則を変えるものではない',
@@ -394,14 +394,14 @@ describe('the manuscript still states the rule this file is about', () => {
 
   it('still states 等倍 where PTD-1 points, and forbids landing only on the lock', () => {
     const line = equalTravelLine()
-    expect(rationaleOf('IMPS-2056'), 'IMPS-2056: ポインターが動いた距離だけ `Schedule Canvas` が動き、倍率を掛けない').toContain(
+    expect(rationaleOf('IMPS-2008'), 'IMPS-2008: ポインターが動いた距離だけ `Schedule Canvas` が動き、倍率を掛けない').toContain(
       'ポインターが動いた距離だけ `Schedule Canvas` が動き、倍率を掛けない',
     )
     // Why: the lock rule is now its positive sentence: the fraction is held in S-176/S-177.
-    expect(line, 'table T-437 IMPS-2056: 1 日・タスクグループ 1 つより短い端数を持つこと').toContain(
+    expect(line, 'table T-437 IMPS-2008: 1 日・タスクグループ 1 つより短い端数を持つこと').toContain(
       '`GRS` は、1 日・タスクグループ 1 つより短いパンの移動の端数を、`_assets/tbl-settings.md` の 表 T-203 の `S-176` と `S-177` に持つこと。',
     )
-    expect(line, 'table T-437 IMPS-2056: 端数は `S-176` と `S-177` が持つ').toContain('S-176')
+    expect(line, 'table T-437 IMPS-2008: 端数は `S-176` と `S-177` が持つ').toContain('S-176')
     expect(line).toContain('S-177')
   })
 })

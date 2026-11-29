@@ -2909,7 +2909,7 @@ test('DFC-233: the settings surface prints dictionary words and no raw identifie
     expect(
       identifiers,
       'the settings surface prints an identifier as it is held inside, which the same paragraph ' +
-        '(MUST NOT) forbids: 「内部の綴りや識別子をそのまま出してはならない」',
+        '(MUST) rules out: the item name shown is the word of the FR-038 dictionary in the screen language',
     ).toEqual([])
   } finally {
     await opened.close()

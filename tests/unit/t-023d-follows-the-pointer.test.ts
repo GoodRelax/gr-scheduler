@@ -56,24 +56,24 @@ function paragraphHolding(words: string): string | undefined {
   return said.join('')
 }
 
-// Why: the closing rule moved into row IMPS-2055 of table T-434, so that row alone is read.
+// Why: the closing rule moved into row IMPS-2007 of table T-434, so that row alone is read.
 function closingRuleLine(): string {
   const found = REQUIREMENTS.find(
     (line) =>
-      line.startsWith('| IMPS-2055 |') &&
+      line.startsWith('| IMPS-2007 |') &&
       line.includes('を掴んでいる間、`GRS` は、置くことになる姿を、ポインターに追従させて描くこと'),
   )
   if (found === undefined) {
-    throw new Error('table T-434 IMPS-2055 no longer states the closing rule this file is about')
+    throw new Error('table T-434 IMPS-2007 no longer states the closing rule this file is about')
   }
   return found
 }
 
 // Why: its reasons (HM-3, IN-1) sit in the rationale paragraph after table T-434.
 function closingRuleReasons(): string {
-  const found = paragraphHolding('`IMPS-2055` —— ')
+  const found = paragraphHolding('`IMPS-2007` —— ')
   if (found === undefined) {
-    throw new Error('table T-434 no longer gives the reasons of IMPS-2055')
+    throw new Error('table T-434 no longer gives the reasons of IMPS-2007')
   }
   return found
 }
@@ -595,7 +595,7 @@ describe('the manuscript still states the rule this file is about', () => {
     const line = closingRuleLine()
     expect(
       sentenceHolding(line, 'ポインターに追従させて描く'),
-      'table T-434 IMPS-2055: ……描くこと, a MUST in EARS form',
+      'table T-434 IMPS-2007: ……描くこと, a MUST in EARS form',
     ).toMatch(/`GRS` は、[^。]*(?<!しない)こと$/)
     expect(
       writeBanLine(),

@@ -19,7 +19,7 @@ const call = <T>(page: Page, body: string, arg?: unknown): Promise<T> =>
 
 type Outcome = { threw: boolean; value: any }
 
-test('SCN-46 SCN-47 SCN-48 SCN-51 UC-012 let an AI agent edit (FR-028, FR-064 T-035 AG-1 AG-2 AG-3 AG-4 AG-9a, FR-065, AM-1..AM-7) @UC-012.OK @UC-012.RJ1 @UC-013.RJ1', async ({ page }) => {
+test('SCN-46 SCN-47 SCN-48 SCN-51 UC-012 let an AI agent edit (FR-028, FR-064 T-035 AG-1 AG-2 AG-3 AG-4 AG-9a, FR-065, AM-1..AM-7) @UC-012.OK @UC-012.RJ1', async ({ page }) => {
   await launch(page)
 
   await test.step('SCN-48 UC-012.OK: until a person turns it on, the Agent API is not exposed (FR-065)', async () => {

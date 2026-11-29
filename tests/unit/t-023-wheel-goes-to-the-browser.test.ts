@@ -36,7 +36,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 function closingRuleLine(): string {
   const at = REQUIREMENTS.findIndex((line) =>
-    line.startsWith('| IMPS-2050 |'))
+    line.startsWith('| IMPS-2002 |'))
   if (at < 0) {
     throw new Error('table T-023 no longer states the closing rule this file is about')
   }
@@ -379,9 +379,9 @@ describe('the manuscript still says what these cases read', () => {
     expect(rule, 'it still names both things that can stand').toContain('`ScreenState` が持つ面')
     expect(rule, 'the MUST').toContain('ブラウザーの既定動作へ渡すこと')
     expect(rule, 'the MUST NOT about the keys').toContain(
-      '`GRS` は、`IMPS-2050` をキーの割当に当てないこと',
+      '`GRS` は、`IMPS-2002` をキーの割当に当てないこと',
     )
-    expect(rationaleOf('IMPS-2050'), 'and IN-4 is still the reason it gives').toContain('表 T-028 の `IN-4`')
+    expect(rationaleOf('IMPS-2002'), 'and IN-4 is still the reason it gives').toContain('表 T-028 の `IN-4`')
   })
 
   it('the range the rule prints is exactly the wheel rows table T-023 carries', () => {

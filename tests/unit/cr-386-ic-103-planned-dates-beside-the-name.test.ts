@@ -35,7 +35,7 @@ const REQUIREMENTS = unbroken(
 const FR_002_NAME_SPACE_DATES =
   '`_assets/tbl-settings.md` の 表 T-202 の `S-232` が真のとき、`GRS` は、名称ラベルの文字を、打ち切った後の名前に半角空白 1 つを続け、その後に 表 T-251 の予定日の文字を続けたものとすること。'
 const FR_002_T_273_MEASURES_THE_DATES =
-  '`GRS` は、`FR-109` の 表 T-273 が「入る」を判ずるラベルを、予定日の文字を含めた `IMPS-2000` の文字とすること'
+  '`GRS` は、`FR-109` の 表 T-273 が「入る」を判ずるラベルを、予定日の文字を含めた `IMPS-1995` の文字とすること'
 const FR_002_DATES_NOT_TRUNCATED = '`GRS` は、打ち切りを名前の部分だけに当てること —— 打ち切りの記号は名前の末尾に立つ印であり、日付を途中で切ると別の日に読める。`GRS` は、予定日の文字を `S-35` の長さに数えないこと。'
 const FR_002_EMPTY_NAME = '`S-232` が真で名前が空のとき、`GRS` は、名称ラベルの文字を予定日の文字だけにすること。'
 const FR_002_NOT_FROM_THE_VIEW = '`GRS` は、予定日の文字を、表示している範囲・基準日・実行日から決めないこと'

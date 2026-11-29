@@ -37,10 +37,14 @@ leaf-unbuilt 3
 #   below-unbuilt 726 -> 815 (+89):
 #     +68 table T-062 (CP-n) and table T-056 (ET-n) got a traces column (DFC-3732, RVF-14), so their rows
 #         became chain items; only CP-8 and CP-20 had both a src mark and a test mark.
-#     +14 the RATIONALE MUST rules moved into implementation rows IMPS-2000..IMPS-2006 and
-#         IMPS-2050..IMPS-2056 (DFC-3731, RVF-23).
-#     +7  new rows TG-1..TG-5 (table T-762, the thresholds of NFR-001/002/003/007, RVF-24) and
+#     +14 the RATIONALE MUST rules moved into implementation rows IMPS-1995..IMPS-2001 and
+#         IMPS-2002..IMPS-2008 (DFC-3731, RVF-23).
+#     +7  new rows TG-1..TG-5 (table T-741, the thresholds of NFR-001/002/003/007, RVF-24) and
 #         MC-11, MC-12 (table T-025).
 #   Lowered by: code seat A (src `// Spec:` marks for CP/ET/IMPS/TG/MC) and the test seat (test marks).
-#   BOSS re-measures after the merge with spec-a and sets the line to the merged count.
-below-unbuilt 815
+#   Re-measured on the merged tree (spec-b b4e05ca09 + develop 83ba86a61 with CR-851 + spec-a 7f7edafa9,
+#   ids renumbered to max+1), same OK (JDG-4139): below-unbuilt 723 (develop) -> 834 (+111):
+#     +89 CP-n rows of table T-062 (50) and ET-n rows of table T-056 (39; CR-851 has 40 entities) with no mark,
+#     +14 IMPS-1995..IMPS-2001 and IMPS-2002..IMPS-2008, +7 TG-1..TG-5 (table T-741) and MC-11, MC-12,
+#     +1  the rest of the merge.
+below-unbuilt 834

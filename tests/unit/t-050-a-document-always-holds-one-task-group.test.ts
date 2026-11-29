@@ -38,15 +38,15 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 
-// Why: the invariant moved into row IMPS-2006 of table T-389, so that row alone is read.
+// Why: the invariant moved into row IMPS-2001 of table T-389, so that row alone is read.
 const INVARIANT = (() => {
   const found = REQUIREMENTS.split('\n').find(
     (line) =>
-      line.startsWith('| IMPS-2006 |') &&
+      line.startsWith('| IMPS-2001 |') &&
       line.includes('`GRS` は、文書に `TaskGroup` を常に 1 つ以上持たせること'),
   )
   if (found === undefined) {
-    throw new Error('01-04-requirements.md no longer states the invariant of table T-050 (IMPS-2006)')
+    throw new Error('01-04-requirements.md no longer states the invariant of table T-050 (IMPS-2001)')
   }
   return found
 })()
@@ -56,7 +56,7 @@ const INVARIANT_NOTES = (() => {
     one.includes('⭐ 文書が `TaskGroup` を必ず 1 つ以上持つ不変条件と'),
   )
   if (found === undefined) {
-    throw new Error('01-04-requirements.md no longer gives the notes on IMPS-2006')
+    throw new Error('01-04-requirements.md no longer gives the notes on IMPS-2001')
   }
   return found
 })()
@@ -75,13 +75,13 @@ const DICTIONARY_ROW_WORD = (() => {
 
 describe('table T-050 -- the manuscript the cases below rest on', () => {
   it('still asks for one task group, at L1, named from the dictionary', () => {
-    expect(INVARIANT_CLAUSE, 'IMPS-2006: a MUST in EARS form').toMatch(/^`GRS` は、[^。]*(?<!しない)こと$/)
+    expect(INVARIANT_CLAUSE, 'IMPS-2001: a MUST in EARS form').toMatch(/^`GRS` は、[^。]*(?<!しない)こと$/)
     expect(INVARIANT).toContain('`L1`')
     expect(INVARIANT).toContain('`defaultNames`')
     expect(INVARIANT).toContain('`FR-038`')
     expect(INVARIANT).toContain('`GRS` は、`defaultNames` に `taskGroup` の 2 つ目の語を持たないこと')
     expect(INVARIANT).toContain('`GRS` は、最後の 1 つのタスクグループの削除も受け付けること')
-    expect(INVARIANT_NOTES).toContain('本書は `IMPS-2006` を経路ごとに書き写さない')
+    expect(INVARIANT_NOTES).toContain('本書は `IMPS-2001` を経路ごとに書き写さない')
   })
 
   it('has exactly one word for a task group in the dictionary, spelled alike in both', () => {
