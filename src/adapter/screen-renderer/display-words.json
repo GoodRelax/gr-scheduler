@@ -7683,13 +7683,6 @@
    }
   },
   {
-   "part": "makeParentTaskFromTaskGroup",
-   "text": {
-    "ja": "行「{taskGroup}」から親タスクを作る",
-    "en": "Make a Parent Task from the Row \"{taskGroup}\""
-   }
-  },
-  {
    "part": "tsvTaskUid",
    "text": {
     "ja": "タスク UID",

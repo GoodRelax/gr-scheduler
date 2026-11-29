@@ -185,6 +185,7 @@ interface Structure {
   readonly byUid: ReadonlyMap<number, Task>
   readonly taskGroupDepthOf: ReadonlyMap<number, number>
   readonly tasksAtDepth: ReadonlyMap<number, readonly Task[]>
+  readonly parentRowOf: ReadonlyMap<number, readonly Task[]>
   readonly derivations: ReadonlyMap<number, ParentDerivation>
   readonly parentOf: ReadonlyMap<number, number>
 }
@@ -206,7 +207,6 @@ interface Facts extends Structure {
   readonly successorsOf: ReadonlyMap<number, readonly number[]>
   readonly achievedOnOf: ReadonlyMap<number, string>
   readonly originUids: ReadonlySet<number>
-  readonly bareTaskGroupAboveOf: ReadonlyMap<number, string>
 }
 
 // Why: instants and working minutes (FR-054); the quantities are counted in minutes, never in days.
@@ -370,10 +370,15 @@ function findingOf(row: string, task: Task, values: Record<string, FindingValue>
   return { row, kind, layer, uid: task.uid, name: task.name ?? null, values, proposedActualFinish }
 }
 
+/** @purity pure */
+function parentTaskGroupIdsOf(schedule: ScheduleData): ReadonlyMap<string, string | null> {
+  return new Map((schedule.taskGroups ?? NO_ROWS).map((group) => [group.id, group.parentTaskGroupId ?? null]))
+}
+
 // Spec: IP-1, MP-1
 /** @purity pure */
 function taskGroupDepthByTask(schedule: ScheduleData): ReadonlyMap<number, number> {
-  const parentOf = new Map((schedule.taskGroups ?? NO_ROWS).map((group) => [group.id, group.parentTaskGroupId ?? null]))
+  const parentOf = parentTaskGroupIdsOf(schedule)
   /** @purity pure */
   const depthOf = (taskGroupId: string): number => {
     let depth = 0
@@ -403,19 +408,32 @@ function statedParentUidOf(task: Task, byUid: ReadonlyMap<number, Task>): number
   return parent?.milestone === true ? null : (task.parentTaskUid ?? null)
 }
 
+// Spec: IP-1, IP-5
+// Why: a parent is looked for only on the task group the task's own task group hangs under, never on another branch at
+// that depth; a task group above that draws no span bar means the plan is built of rows alone, so the task is a root.
+/** @purity pure */
+function parentRowsOf(schedule: ScheduleData, tasks: readonly Task[]): ReadonlyMap<number, readonly Task[]> {
+  const aboveOf = parentTaskGroupIdsOf(schedule)
+  const drawnOn = groupBy(tasks, (task) => task.grs.taskGroupId)
+  const rows = new Map<number, readonly Task[]>()
+  for (const task of tasks) {
+    const above = aboveOf.get(task.grs.taskGroupId) ?? null
+    const bars = above === null ? NO_ROWS : (drawnOn.get(above) ?? NO_ROWS)
+    if (bars.some((bar) => bar.milestone !== true)) rows.set(task.uid, bars)
+  }
+  return rows
+}
+
 // Spec: FR-135, IP-2, IP-3, IMPS-694
 /** @purity pure */
-function derivedParentsOf(tasks: readonly Task[], byUid: ReadonlyMap<number, Task>, taskGroupDepthOf: ReadonlyMap<number, number>,
-                          tasksAtDepth: ReadonlyMap<number, readonly Task[]>): ReadonlyMap<number, ParentDerivation> {
+function derivedParentsOf(tasks: readonly Task[], byUid: ReadonlyMap<number, Task>,
+                          parentRowOf: ReadonlyMap<number, readonly Task[]>): ReadonlyMap<number, ParentDerivation> {
   const derived = new Map<number, ParentDerivation>()
   for (const task of tasks) {
-    const depth = taskGroupDepthOf.get(task.uid)
-    if (statedParentUidOf(task, byUid) !== null || depth === undefined) continue
-    // Why: a task on a top task group has no task group above it, so no parent is derived (PND-605, JDG-823).
-    if (depth === 0) continue
-    const candidates = (tasksAtDepth.get(depth - 1) ?? [])
-      .filter((bar) => encloses(bar, task))
-      .map((bar) => bar.uid)
+    const row = parentRowOf.get(task.uid)
+    // Why: a task with no row above holding a span bar is a root (IP-5), so no parent is derived (PND-605, JDG-823).
+    if (statedParentUidOf(task, byUid) !== null || row === undefined) continue
+    const candidates = row.filter((bar) => encloses(bar, task)).map((bar) => bar.uid)
     derived.set(task.uid, { parentUid: candidates.length === 1 ? (candidates[0] ?? null) : null, candidates })
   }
   return derived
@@ -565,8 +583,9 @@ function structureOf(schedule: ScheduleData): Structure {
   const byUid = new Map(tasks.map((task) => [task.uid, task]))
   const taskGroupDepthOf = taskGroupDepthByTask(schedule)
   const tasksAtDepth = groupBy(tasks, (task) => taskGroupDepthOf.get(task.uid))
-  const derivations = derivedParentsOf(tasks, byUid, taskGroupDepthOf, tasksAtDepth)
-  return { tasks, byUid, taskGroupDepthOf, tasksAtDepth, derivations, parentOf: parentTasksOf(tasks, byUid, derivations) }
+  const parentRowOf = parentRowsOf(schedule, tasks)
+  const derivations = derivedParentsOf(tasks, byUid, parentRowOf)
+  return { tasks, byUid, taskGroupDepthOf, tasksAtDepth, parentRowOf, derivations, parentOf: parentTasksOf(tasks, byUid, derivations) }
 }
 
 /** @purity pure */
@@ -593,25 +612,6 @@ function originUidsOf(schedule: ScheduleData, byUid: ReadonlyMap<number, Task>,
     if (!rowmates.some((task) => task !== undefined && isBefore(plannedEnds(task).start, due))) origins.add(milestone.uid)
   }
   return origins
-}
-
-// Spec: VO-4, FA-25, IP-1
-// Why: a task whose parent cannot be derived because the task group above it draws no span bar; the name of that task
-// group is the warning (the report prints it with the finding's values).
-/** @purity pure */
-function bareTaskGroupAboveOf(schedule: ScheduleData, byUid: ReadonlyMap<number, Task>,
-                              derivations: ReadonlyMap<number, ParentDerivation>): ReadonlyMap<number, string> {
-  const members = membersByTaskGroup(schedule)
-  const groups = new Map((schedule.taskGroups ?? NO_ROWS).map((group) => [group.id, group]))
-  const bare = new Map<number, string>()
-  for (const member of membershipOf(schedule)) {
-    if (derivations.get(member.taskUid)?.candidates.length !== 0) continue
-    const above = groups.get(groups.get(member.taskGroupId)?.parentTaskGroupId ?? '')
-    if (above === undefined) continue
-    const hasSpanBar = (members.get(above.id) ?? []).some((uid) => byUid.get(uid)?.milestone === false)
-    if (!hasSpanBar) bare.set(member.taskUid, above.name ?? above.id)
-  }
-  return bare
 }
 
 // Spec: IMPS-1432
@@ -644,7 +644,6 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, statusDate: 
     ...structure, calendar, onSide, walk, minutesPerDay, statusDate, statusDayOnSide, statusInstant,
     explicitChildrenOf, childrenOf, linksOf, successorsOf, achievedOnOf,
     originUids: originUidsOf(schedule, byUid, linksOf),
-    bareTaskGroupAboveOf: bareTaskGroupAboveOf(schedule, byUid, structure.derivations),
   }
 }
 
@@ -994,11 +993,7 @@ function omissionsOf(facts: Facts): readonly DelayFinding[] {
     found.push(...rowOmissions(facts, task), ...successorOmissions(facts, task))
     const derivation = facts.derivations.get(task.uid)
     if (derivation !== undefined && derivation.parentUid === null) {
-      const bare = facts.bareTaskGroupAboveOf.get(task.uid)
-      found.push(findingOf('VO-4', task, {
-        ...columnsOf(task, ['parentTaskUid']), candidateUids: derivation.candidates,
-        ...(bare === undefined ? {} : { taskGroupAboveWithoutSpanBar: bare }),
-      }))
+      found.push(findingOf('VO-4', task, { ...columnsOf(task, ['parentTaskUid']), candidateUids: derivation.candidates }))
     }
     const achieved = facts.achievedOnOf.get(task.uid)
     if (achieved !== undefined) found.push(findingOf('VO-5', task, columnsOf(task, ['actualFinish']), achieved))
@@ -1034,7 +1029,9 @@ function wallsOf(facts: Facts, contradictions: readonly DelayFinding[]): Walls {
   /** @purity pure */
   const mark = (row: AnalysisWall['row'], causeUid: number, reach: readonly number[]): void => {
     const range = [causeUid, ...reach]
-    for (const uid of range) unreliable.add(uid)
+    // Why: DW-2 stops only the climb to an ancestor; the task's own values still compute, so it paints no purple and
+    // its VO-4 finding is the mark (CR-863).
+    if (row !== 'DW-2') for (const uid of range) unreliable.add(uid)
     walls.push({ row, causeUid, stoppedCount: range.length, stoppedUids: range })
   }
   for (const causeUid of new Set(contradictions.map((finding) => finding.uid))) {
@@ -1389,11 +1386,10 @@ function nearestEndDays(bar: Task, child: Task): number {
 // Spec: IP-4, IMPS-1405
 /** @purity pure */
 export function parentCandidatesOf(document: DiagnosedDocument, taskUid: number): readonly number[] {
-  const { byUid, taskGroupDepthOf, tasksAtDepth, parentOf } = structureOf(document.scheduleData)
+  const { byUid, parentRowOf, parentOf } = structureOf(document.scheduleData)
   const child = byUid.get(taskUid)
-  const depth = taskGroupDepthOf.get(taskUid)
-  if (child === undefined || depth === undefined || depth === 0) return []
-  const bars = (tasksAtDepth.get(depth - 1) ?? []).filter((bar) => bar.milestone !== true
+  if (child === undefined) return []
+  const bars = (parentRowOf.get(taskUid) ?? NO_ROWS).filter((bar) => bar.milestone !== true
     && plannedEnds(bar).start !== null && plannedEnds(bar).finish !== null
     && !ancestorsOf(bar.uid, parentOf).includes(taskUid))
   /** @purity pure */
@@ -1421,7 +1417,7 @@ export type ParentTaskResolution =
 // Why: onlyTaskUid answers one Task (PTL-15), so a panel showing one child does not order every undecided child's candidates.
 /** @purity pure */
 export function parentTaskResolutionsOf(document: DiagnosedDocument, onlyTaskUid?: number): ReadonlyMap<number, ParentTaskResolution> {
-  const { tasks, byUid, taskGroupDepthOf, derivations } = structureOf(document.scheduleData)
+  const { tasks, byUid, derivations } = structureOf(document.scheduleData)
   const resolutions = new Map<number, ParentTaskResolution>()
   for (const task of onlyTaskUid === undefined ? tasks : tasks.filter((one) => one.uid === onlyTaskUid)) {
     // Why: FR-135 reads a stated milestone parent as no parent, so that child falls through to the derivation.
@@ -1432,7 +1428,7 @@ export function parentTaskResolutionsOf(document: DiagnosedDocument, onlyTaskUid
     }
     const derivation = derivations.get(task.uid)
     if (derivation === undefined) {
-      if (taskGroupDepthOf.get(task.uid) === 0) resolutions.set(task.uid, { kind: 'root' })
+      resolutions.set(task.uid, { kind: 'root' })
       continue
     }
     resolutions.set(task.uid, derivation.parentUid === null
