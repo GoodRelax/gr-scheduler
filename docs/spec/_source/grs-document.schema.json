@@ -9,7 +9,7 @@
    "version": "2026-11-29T06:07:34Z",
    "kind": "refused",
    "entity": "ScheduleDocument",
-   "column": "schemaVersion"
+   "column": "schemaVersionUtc"
   }
  ],
  "type": "object",

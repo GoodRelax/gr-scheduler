@@ -249,6 +249,16 @@
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "to": "docs/spec/_source/erd.json",
+   "family": "column names",
+   "fields": {
+    "column": 1
+   },
+   "prefixes": [],
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
     "entity": 1
@@ -1398,13 +1408,6 @@
    "field": "xSpecTableRowId",
    "token": "K-3",
    "status": "retired",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/grs-json-changes.json",
-   "field": "column",
-   "token": "ScheduleDocument.schemaVersion",
-   "status": "unresolved",
    "count": 1
   },
   {

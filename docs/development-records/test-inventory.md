@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 489 | 6478 | 10 | 4 | 10 | 6 |
+| `contract` | TS-5 | VT-2 | 489 | 6478 | 10 | 4 | 12 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 106 | 665 | 1 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 201 | 4158 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 14 | 17 | 0 | 2 | 0 | 0 |
-| **all** | | | 816 | 11411 | 12 | 7 | 12 | 8 |
+| **all** | | | 816 | 11411 | 12 | 7 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -567,14 +567,14 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-850-the-status-line-the-cursors-and-the-grabs-snap-to-fifteen-minutes.contract.test.ts` | 18 | FR-046 | - | T-378 | CU-3, SG-1, SG-2, TX-3, WT-4 | - | - | - | - |
 | `tests/contract/cr-851-agent-api-show-mode-commands.contract.test.ts` | 14 | FR-028, FR-100 | VT-2 | T-328 | AT-153, AV-3, AV-4, AV-22, CM-26, CM-28, CM-72, CM-73, CM-102, CM-113, CM-114, CM-115, CM-116, HF-2, HF-3, HF-8, HF-10, HF-11, HF-12, HF-13, HF-16, IC-58, IC-59, IC-74, IC-77, IC-78, IC-90, IC-92 | - | - | - | - |
 | `tests/contract/cr-851-apply-3-rulings.contract.test.ts` | 16 | - | - | T-050 | AT-148, CM-27, MR-4, RS-25 | - | - | - | - |
-| `tests/contract/cr-851-dateless-copies-unnamed-groups-and-settings-as-held.contract.test.ts` | 25 | FR-024, FR-033, FR-058 | - | - | CM-6, CM-111, EX-12, TC-3, TC-12 | - | - | - | - |
+| `tests/contract/cr-851-dateless-copies-unnamed-groups-and-settings-as-held.contract.test.ts` | 25 | FR-024, FR-033, FR-058 | - | - | CM-6, CM-111, EX-12, TC-3, TC-12 | - | - | - | yes |
 | `tests/contract/cr-851-day-fields-a-tip-on-a-task-jump-and-the-prompt-base.contract.test.ts` | 21 | FR-016 | VT-2 | T-328 | AG-7, AT-114, CM-111, IC-10, IC-115, MK-1, MK-5, S-77, S-554, SJ-2, SJ-5, SJ-6, SK-18, TP-9 | - | - | - | - |
 | `tests/contract/cr-851-fix-14-t-380-day-width-baseline-and-sort-rows.test.ts` | 14 | - | - | T-380 | DT-1, DT-2, RN-1, RN-3, RN-6, RN-7, RN-8, RQ-2, S-75, S-234, SQ-2, SQ-5 | - | - | - | - |
 | `tests/contract/cr-851-fix-14-the-parent-progress-tolerance-field.test.ts` | 6 | FR-131 | - | T-108 | CM-111, FO-12, K-140, S-487, UN-13 | - | - | - | - |
 | `tests/contract/cr-851-palette-names-and-no-ruler-rows.contract.test.ts` | 21 | FR-023 | - | T-104, T-294, T-380 | CV-1, CV-6, OP-6, RN-5, S-316, S-317, S-324 | - | - | - | - |
 | `tests/contract/cr-851-show-mode-judgments-are-generated.contract.test.ts` | 9 | - | VT-2 | T-328 | AT-153, HF-3, HF-12, HF-13, HF-14, HF-15, HF-16, HR-3, HR-4, HR-6, HR-7, RA-2, RA-3, SD-5, SJ-2, TD-2, TD-3 | - | - | - | - |
 | `tests/contract/cr-851-show-mode-pins-drop-and-depth.contract.test.ts` | 23 | FR-031, FR-098 | VT-2 | T-203, T-328, T-329 | AT-153, AV-4, CM-15, HF-2, HF-3, HF-13, HF-14, HF-15, HF-18, IC-58, IC-59, IC-90, IC-91, S-629 | - | - | - | - |
-| `tests/contract/cr-851-the-schema-holds-date-time-kinds-defaults-and-bounds.contract.test.ts` | 28 | FR-063, FR-101 | - | T-058 | DV-12 | - | - | - | - |
+| `tests/contract/cr-851-the-schema-holds-date-time-kinds-defaults-and-bounds.contract.test.ts` | 28 | FR-063, FR-101 | - | T-058 | DV-12 | - | - | - | yes |
 | `tests/contract/cr-851-vertical-zoom-steps-and-beta-files.contract.test.ts` | 12 | FR-018, FR-055 | VT-2 | T-328 | AM-12, HF-8, IC-10, IC-14, IC-15, S-53, S-76, S-629, SK-11, ZE-2, ZE-3 | - | - | - | - |
 | `tests/contract/cr-851-zoom-depth-and-agent-messages.contract.test.ts` | 9 | - | VT-2 | T-328 | AV-3, HF-15, IC-14, IC-15, IO-7, MK-2, RS-91, S-76, S-629, SK-16 | - | - | - | - |
 | `tests/contract/cr-858-op-19-a-dropped-grs-json-opens-without-the-chooser.contract.test.ts` | 7 | - | - | T-024a | OP-2, OP-3, OP-4, OP-19, QN-5, U-56 | - | - | - | - |
