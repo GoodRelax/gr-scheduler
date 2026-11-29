@@ -287,7 +287,7 @@
       "name": "parts",
       "type": "readonly string[]",
       "meaning": {
-       "ja": "残す部分の名 —— 日程データの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLog` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803）",
+       "ja": "残す部分の名 —— スケジュールデータの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLog` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803）",
        "en": "Names of the parts to keep: keys of schedule (tasks, calendars, resources, assignments, taskGroups, taskGroupMembers, taskVisuals and the rest) and documentSettings, changeLog; an empty list keeps everything. project and documentStamp are always kept; a part left out is absent from the answer"
       }
      }
@@ -390,7 +390,7 @@
       "name": "followScreenFiltersAndSort",
       "type": "boolean",
       "meaning": {
-       "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルタと並べ替えに従い、偽なら従わない",
+       "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルターと並べ替えに従い、偽なら従わない",
        "en": "true (the default) follows the column filters and sort the person has set on that table; false follows neither"
       },
       "xProvisional": [
@@ -425,13 +425,13 @@
      "ja": [
       "語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。",
       "パネルの入力欄は読みも変えもしない。",
-      "⭐ `followScreenFiltersAndSort` が真なら、人が検索ウィンドウのタスクの表に掛けている列のフィルタと並べ替え（`_assets/tbl-settings.md` の `S-635`）をタスクの行に当てる —— 人が見ている表と同じ行が同じ順で返る。",
-      "AI が列のフィルタと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
+      "⭐ `followScreenFiltersAndSort` が真なら、人が検索ウィンドウのタスクの表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-635`）をタスクの行に当てる —— 人が見ている表と同じ行が同じ順で返る。",
+      "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
       "タスクの行は `offset` から `limit` まで返す —— 上限 100 は、空の語の 1 行が約 445 字（1,000 行で 418,200 字を測った）なので約 4.5 万字に収める値である。",
       "答えはタスクの表の列の一覧（列の行 ID・画面の名・値の種類）と全部の行数と次の `offset` を持つ（`AV-16`）。",
       "⭐ ステータス（`SQ-5`）は、遅延診断を出していないときの値（`PM-4` か 表 T-019a の状態）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
       "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
-      "`taskRowCount` は語と列のフィルタが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
+      "`taskRowCount` は語と列のフィルターが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
       "予定の列は `SQ-3`・`SQ-4`（行の `plannedStart`・`plannedFinish` —— マイルストーンの `plannedFinish` は `start`）、実績の列は `SQ-11`・`SQ-12`・`SQ-13`（行の `percentComplete`・`actualStart`・`actualFinish`）である。",
       "正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る"
      ],
@@ -461,7 +461,7 @@
       "name": "table",
       "type": "'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'",
       "meaning": {
-       "ja": "読む表 —— 遅延診断レポートの表・担当リストの表・修正案の表・修正の記録の表（表 T-374、CR-814） —— 修正案と修正の記録の表は列のフィルタと並べ替えを文書に持たない（`FR-155`）ので、`followScreenFiltersAndSort` は効かない",
+       "ja": "読む表 —— 遅延診断レポートの表・担当リストの表・修正案の表・修正の記録の表（表 T-374、CR-814） —— 修正案と修正の記録の表は列のフィルターと並べ替えを文書に持たない（`FR-155`）ので、`followScreenFiltersAndSort` は効かない",
        "en": "The table to read: the Delay Diagnosis Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so followScreenFiltersAndSort changes nothing for them"
       }
      },
@@ -469,7 +469,7 @@
       "name": "word",
       "type": "string",
       "meaning": {
-       "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 状態の列（信頼できない など）で絞るには、その列のフィルタを `editTableWindow` で掛けて `followScreenFiltersAndSort` を真で読む（CR-803）",
+       "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 状態の列（信頼できない など）で絞るには、その列のフィルターを `editTableWindow` で掛けて `followScreenFiltersAndSort` を真で読む（CR-803）",
        "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (Unreliable and the like), set that column's filter with editTableWindow through applyCommands, then read with followScreenFiltersAndSort true"
       }
      },
@@ -477,7 +477,7 @@
       "name": "followScreenFiltersAndSort",
       "type": "boolean",
       "meaning": {
-       "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルタと並べ替えに従い、偽なら従わない",
+       "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルターと並べ替えに従い、偽なら従わない",
        "en": "true (the default) follows the column filters and sort the person has set on that table; false follows neither"
       },
       "xProvisional": [
@@ -511,11 +511,11 @@
     "carries": {
      "ja": [
       "遅延診断レポートの表（`FR-134` の 表 T-347）か担当リストの表（`FR-099` の 表 T-371）の行を、ページに分けて返す。",
-      "⭐ `followScreenFiltersAndSort` が真なら、人がその表に掛けている列のフィルタと並べ替え（`_assets/tbl-settings.md` の `S-636`・`S-637`）を当てる —— 人が見ている表と同じ行が同じ順で返る。",
+      "⭐ `followScreenFiltersAndSort` が真なら、人がその表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-636`・`S-637`）を当てる —— 人が見ている表と同じ行が同じ順で返る。",
       "表の入力欄は読みも変えもしない。",
       "遅延診断レポートの表は、`AM-19` と同じ診断をその時に行って作る —— 画面の値も文書も書かない。",
       "1 回に返す行は `limit` まで（上限 100）で、答えは列の一覧と全部の行数と次の `offset` を持つ（`AV-18`）。",
-      "AI が列のフィルタと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
+      "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
       "⚠️ 検索パネルの表は `readSearchRows`（`AM-25`）が読む —— 1 つの表を読む道は 1 つである。",
       "修正案と修正の記録の表は、`readDelayDiagnosis` の `fixProposals`・`fixLog` と同じ行を、窓が出すとおりの列でページに分けて返す（CR-814）"
      ],
@@ -544,7 +544,7 @@
     "returns": "DrawnTasks",
     "carries": {
      "ja": [
-      "いま日程表に描いているタスクの `uid` の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積 —— 日程抽出している表が 1 つも無ければ `null`）と、日程抽出している表の名（`searchPanel`・`delayDiagnosisReport`・`resourceList`）の並びを返す。",
+      "いまスケジュールキャンバスに描いているタスクの `uid` の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積 —— 日程抽出している表が 1 つも無ければ `null`）と、日程抽出している表の名（`searchPanel`・`delayDiagnosisReport`・`resourceList`）の並びを返す。",
       "返すだけで、画面も文書も書かない"
      ],
      "en": [
@@ -1073,7 +1073,7 @@
     "returns": "ExportOutcome<string>",
     "carries": {
      "ja": [
-      "遅延診断の修正の記録（表 T-374）を `.tsv` の文字列で返す —— 人の「.tsv で保存」（`IC-169`、`RW-20`）と同じ列と書き方で、記録の全部の行を表の順に（窓の語と列のフィルタは読まない、CR-814）",
+      "遅延診断の修正の記録（表 T-374）を `.tsv` の文字列で返す —— 人の「.tsv で保存」（`IC-169`、`RW-20`）と同じ列と書き方で、記録の全部の行を表の順に（窓の語と列のフィルターは読まない、CR-814）",
       "⭐ MCP だけの鍵 `fileName`（拡張子 `.tsv`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
@@ -1189,7 +1189,7 @@
     "returns": "WriteOutcome",
     "carries": {
      "ja": [
-      "画面で遅延診断を実行する —— 人が炎（`IC-107`）を押したのと同じく、診断し、遅延診断レポートの窓を開き、進捗マーカーに診断の印を出す（`FR-130`）。",
+      "画面で遅延診断を実行する —— 人が炎（`IC-107`）を押したのと同じく、診断し、遅延診断レポートの窓を開き、進捗マークに診断の印を出す（`FR-130`）。",
       "窓が開いていれば【再診断】（`IC-168`）と同じく作り直す。",
       "文書は変えない（`FR-130` の MUST NOT）ので刻印は変わらず、取り消しの段も積まない。",
       "診断の値を読むのは `readDelayDiagnosis`（`AM-19`）であり、こちらは画面に出すだけである（CR-803）"
@@ -1236,7 +1236,7 @@
     "carries": {
      "ja": [
       "遅延診断レポートのウィンドウを閉じる —— 人がその閉じる入口（`IC-52`）を押したのと同じである（CR-803）。",
-      "窓だけを閉じ、進捗マーカーの診断の印は残す（`RW-1`）。",
+      "窓だけを閉じ、進捗マークの診断の印は残す（`RW-1`）。",
       "閉じていれば何もしない —— 文書は変えない"
      ],
      "en": [
@@ -1404,7 +1404,7 @@
         "name": "isScheduleDataUpdated",
         "type": "boolean",
         "meaning": {
-         "ja": "日程データの群を動かしたか（動かせば日程データの群の刻が進む —— `FR-063`）"
+         "ja": "スケジュールデータの群を動かしたか（動かせばスケジュールデータの群の刻が進む —— `FR-063`）"
         }
        },
        {
@@ -1998,7 +1998,7 @@
      {
       "type": "'newTaskGroupIdMissing'",
       "meaning": {
-       "ja": "（命令）写しの新しい id が対応に無い"
+       "ja": "（命令）コピーの新しい id が対応に無い"
       }
      },
      {
@@ -2176,7 +2176,7 @@
         "name": "isScheduleDataUpdated",
         "type": "boolean",
         "meaning": {
-         "ja": "日程データの群を動かしたか"
+         "ja": "スケジュールデータの群を動かしたか"
         }
        },
        {
@@ -2480,7 +2480,7 @@
         "name": "isScheduleDataUpdated",
         "type": "boolean",
         "meaning": {
-         "ja": "日程データの群を動かしたか（`FR-063`）"
+         "ja": "スケジュールデータの群を動かしたか（`FR-063`）"
         }
        }
       ]
@@ -2621,7 +2621,7 @@
       "name": "valueType",
       "type": "'text' | 'date'",
       "meaning": {
-       "ja": "値の種類 —— 語か日付か（列のフィルタの形が違う）"
+       "ja": "値の種類 —— 語か日付か（列のフィルターの形が違う）"
       },
       "xProvisional": [
        {

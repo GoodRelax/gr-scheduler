@@ -3141,7 +3141,7 @@ def derived_rules(manuscript):
     ⭐ AN `index` RULE IS PRINTED TOO, AND CR-418 IS WHY. Until S-3 carried
     `times: 1.5` the rule was the bare step -- `fontSizeStepSizes[fontSizeStep]` --
     and the use-case that rewrites the ruler font on a font-size change
-    (FR-039: 「目盛の文字と目盛の帯の高さがこれに追随し、その保存値が書き換わる」)
+    (FR-039: 「タイムルーラーの文字サイズと高さがこれに追随し、その保存値が書き換わる」)
     could index the table itself. ⛔ With the factor in the manuscript, that
     use-case would have to type 1.5 a second time, which rule 03 forbids; the
     rule is printed here instead and the use-case reads it, the way it already

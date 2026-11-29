@@ -3,7 +3,7 @@
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
  "$comment": "Generated from docs/spec/_source/erd.json (the root, the schedule data and the shared types) and docs/spec/_source/settings.json (documentSettings and the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of this format: one element per changed column, oldest first, each with version, kind (added, removed, renamed, converted, refused), entity and column, plus default (added), to (renamed) or rule (converted). It tells how the latest GRS reads a document of an older version. It stays empty until GRS goes into official use.",
  "title": "GRS JSON document",
- "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that this GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nA key inside an MSPDI object (project, calendars, tasks, resources, assignments and their parts) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of that object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nPassthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.\nActual dates are the authoritative source of task progress. GRS decides from the actual dates of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from those dates when GRS opens a GRS JSON file.\nDelay Diagnostics: GRS never stores Delay Diagnostics results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nThe shape of GRS JSON:\n$schema           Address of this schema\nschemaVersionUtc  Version of the shape\nbuildVersionUtc   GRS build that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+ "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that this GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nA key inside an MSPDI object (project, calendars, tasks, resources, assignments and their parts) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of that object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nPassthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.\nActual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from those date-times when GRS opens a GRS JSON file.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nThe shape of GRS JSON:\n$schema           Address of this schema\nschemaVersionUtc  Version of the shape\nbuildVersionUtc   GRS build that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
   {
    "version": "2026-11-29T06:07:34Z",
@@ -492,7 +492,7 @@
      "type": "object",
      "properties": {
       "parentTaskProgressToleranceWorkingDays": {
-       "description": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnostics marks the parent doubtful.",
+       "description": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful.",
        "type": "integer",
        "default": 1,
        "minimum": 0
@@ -502,7 +502,7 @@
     },
     "tableWindows": {
      "type": "object",
-     "description": "The checks, column filters and sort of the tables in the Search Window, the Delay Diagnostics Report Window and the Resource List Window, but no window positions.",
+     "description": "The checks, column filters and sort of the tables in the Search Window, the Delay Diagnosis Report Window and the Resource List Window, but no window positions.",
      "properties": {
       "searchWindow": {
        "description": "The table settings of the Search Window, which shows the task table or the Comment Box table, one at a time. columnFilters holds the filters of both tables, told apart by column; columnSort holds one sort, on a column of either table. The checks belong to the task table only.",
@@ -829,7 +829,7 @@
      }
     },
     "taskGroups": {
-     "description": "The task groups. A task group is one row of the chart, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a tree of their own, apart from the parent and child tasks of the WBS; this list holds them depth first.",
+     "description": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a tree of their own, apart from the parent and child tasks of the WBS; this list holds them depth first.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -837,7 +837,7 @@
      }
     },
     "baselineTasks": {
-     "description": "The baseline, a saved copy of earlier task dates. Baseline tasks hold no shape: each Baseline Outline takes the shape of the current task with the same uid.",
+     "description": "The baseline, a saved copy of earlier task date-times. Baseline tasks hold no shape: each Baseline Outline takes the shape of the current task with the same uid.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -853,7 +853,7 @@
      }
     },
     "commentBoxes": {
-     "description": "The Comment Boxes in the Task Group Lanes. The Leader Line of each Comment Box points at a task, a Highlight Box or a free point.",
+     "description": "Every Comment Box in the Task Group Lanes. The Leader Line of each Comment Box points at a task, a Highlight Box or a free point.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -887,7 +887,7 @@
    "description": "GRS writes the keys in the order of the MSPDI schema, and the GRS part comes last under grs.",
    "properties": {
     "uid": {
-     "description": "The identifier of the project, the same as MSPDI Project UID, written as a string. Tasks, resources, assignments and calendars, which also exist in MSPDI, take an integer uid; the objects that only GRS defines (task groups, Highlight Boxes, Comment Boxes) take an id, which is a UUID.",
+     "description": "The identifier of the project, the same as MSPDI Project UID, written as a string. Tasks, resources, assignments and calendars, which also exist in MSPDI, take an integer uid; the objects that only GRS defines (a task group, a Highlight Box, a Comment Box) take an id, which is a UUID.",
      "type": "string",
      "maxLength": 16
     },
@@ -967,7 +967,7 @@
      "default": 1
     },
     "statusDate": {
-     "description": "GRS draws the Status Line at this date-time and runs Delay Diagnostics for this date. Without statusDate, GRS draws no Status Line and Delay Diagnostics does not run.",
+     "description": "GRS draws the Status Line at this date-time and runs Delay Diagnosis for this date. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run.",
      "$ref": "#/$defs/DateTime"
     },
     "grs": {
@@ -1160,7 +1160,7 @@
   },
   "Task": {
    "type": "object",
-   "description": "GRS decides the progress status by these checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date; resume present, suspended with a resume date; otherwise in progress.",
+   "description": "GRS decides the progress status by these checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date-time; resume present, suspended with a resume date-time; otherwise in progress.",
    "properties": {
     "uid": {
      "$ref": "#/$defs/Uid"
@@ -1185,7 +1185,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "resumeValid": {
-     "description": "Only a written false marks a suspension with no resume date. GRS writes true with each resume date.",
+     "description": "Only a written false marks a suspension with no resume date-time. GRS writes true with each resume date-time.",
      "type": "boolean"
     },
     "milestone": {
@@ -1637,7 +1637,7 @@
   },
   "CommentBox": {
    "type": "object",
-   "description": "One Comment Box: a text box with a Leader Line, whose end (the Leader Anchor) stands at a free point, a task or a Highlight Box.",
+   "description": "One Comment Box: a text box with a Leader Line, whose end (the Leader Target) stands at a free point, a task or a Highlight Box.",
    "properties": {
     "id": {
      "$ref": "#/$defs/Uuid"
@@ -1655,7 +1655,7 @@
      "$ref": "#/$defs/LeaderTarget"
     },
     "bodyOffsetPx": {
-     "description": "The offset from the Leader Anchor to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged.",
+     "description": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged.",
      "type": "object",
      "properties": {
       "dx": {
@@ -1710,7 +1710,7 @@
      "$ref": "#/$defs/Uuid"
     },
     "taskGroupTopOffsetPercent": {
-     "description": "Only when type is \"freePoint\". How far the Leader Anchor lies below the top edge of that Task Group Lane, in percent of the lane height.",
+     "description": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of that Task Group Lane, in percent of the lane height.",
      "type": "number",
      "minimum": 0,
      "maximum": 100
@@ -2368,7 +2368,7 @@
      ]
     },
     "column": {
-     "description": "The same name means the same content in every table. Search Window, task table: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\" (the path from the top level). Search Window, Comment Box table: \"text\", \"taskGroupName\" (the task group of the Leader Anchor), \"leaderTargetDay\" (the day of the Leader Anchor).",
+     "description": "The same name means the same content in every table. Search Window, task table: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\" (the path from the top level). Search Window, Comment Box table: \"text\", \"taskGroupName\" (the task group of the Leader Target), \"leaderTargetDay\" (the day of the Leader Target).",
      "type": "string",
      "enum": [
       "progressStatus",
@@ -2396,7 +2396,7 @@
      ]
     },
     "hiddenValues": {
-     "description": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnostics results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\".",
+     "description": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\".",
      "type": "array",
      "minItems": 1,
      "items": {

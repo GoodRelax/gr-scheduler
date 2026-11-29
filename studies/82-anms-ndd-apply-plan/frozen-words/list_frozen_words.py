@@ -7,7 +7,9 @@ manuscripts are read at the given develop commit.
 
 Usage (from the repository root):
   python studies/82-anms-ndd-apply-plan/frozen-words/list_frozen_words.py <beta-rev> <develop-rev>
-Writes frozen-words.tsv beside this script.
+Writes frozen-words.tsv beside this script. The committed .tsv is the list the owner
+ruled on (JDG-4114, read at b79521454 and a889d81ab); after the fix a rerun on the
+current tree reports 0 places.
 """
 import io
 import json
@@ -30,7 +32,7 @@ WORDS = [
     (r'日程データ', '日程データ', 'スケジュールデータ', 'JDG-3358'),
     (r'日程表', '日程表', '(not used)', 'JDG-3357'),
     (r'進捗マーカー', '進捗マーカー', '進捗マーク', 'JDG-3372'),
-    (r'\b(?:task |earlier task |resume |planned |actual )dates?\b', 'date (a date-time value)', 'date-time', 'JDG-3495'),
+    (r'\b(?:task |earlier task |resume |planned |actual )dates?\b(?!-time)', 'date (a date-time value)', 'date-time', 'JDG-3495'),
 ]
 
 BETA_FILES = ['docs/spec/_source/grs-document.schema.json', 'docs/spec/_source/grs-commands.schema.json',
@@ -61,16 +63,17 @@ def rows_of(rev, path):
 def main():
     beta_rev, develop_rev = sys.argv[1], sys.argv[2]
     rows = []
+    out = OUT if len(sys.argv) < 4 else sys.argv[3]
     for p in BETA_FILES:
         rows += rows_of(beta_rev, p)
     for p in DEVELOP_FILES:
         rows += rows_of(develop_rev, p)
     head = ['file', 'json_path', 'former', 'current', 'ruling', 'count', 'rev']
-    with io.open(OUT, 'w', encoding='utf-8', newline='\n') as f:
+    with io.open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\t'.join(head) + '\n')
         for r in rows:
             f.write('\t'.join(r) + '\n')
-    print(f'wrote {OUT}: {len(rows)} places, {sum(int(r[5]) for r in rows)} hits')
+    print(f'wrote {out}: {len(rows)} places, {sum(int(r[5]) for r in rows)} hits')
 
 
 if __name__ == '__main__':

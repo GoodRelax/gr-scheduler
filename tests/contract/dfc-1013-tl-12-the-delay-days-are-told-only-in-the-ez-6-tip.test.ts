@@ -154,11 +154,11 @@ describe('DFC-1013 -- TL-12 the tip of a late Task', () => {
     expect(lines[lines.length - 1], 'TL-1: the late line comes after the deadline line, last').toBe(lateSentence(days, 'ja'))
   })
 
-  it('the late line reads like 遅れ: N 稼働日 / Late: N working days', () => {
+  it('the late line reads like 遅れ: N 稼働日 / Delayed: N working days', () => {
     const schedule = scheduleWith(STATUS_DATE)
     const days = diagnosedDaysOf(schedule, IN_PROGRESS_LATE) ?? 0
     expect(lateSentence(days, 'ja')).toBe(`遅れ: ${days} 稼働日`)
-    expect(lateSentence(days, 'en')).toBe(`Late: ${days} working days`)
+    expect(lateSentence(days, 'en')).toBe(`Delayed: ${days} working days`)
   })
 
   it('a Task that is not late has no late line', () => {
