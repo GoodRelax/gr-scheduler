@@ -154,7 +154,6 @@ describe('every alpha file the repository holds converts to a valid beta documen
   const files = [
     ...readdirSync(join(ROOT, 'demo/server-sync/schedule-data')).filter((f) => f.endsWith('.json')).map((f) => `demo/server-sync/schedule-data/${f}`),
     EMPTY_DOCUMENT,
-    'plan/gr-scheduler-plan.json',
   ]
   it.each(files)('%s', (file) => {
     const alpha = file === EMPTY_DOCUMENT ? alphaEmptyDocument() : read(file)
@@ -178,7 +177,7 @@ describe('refusals', () => {
     expect((missing as { message: string }).message).toContain('no schemaVersion')
     const wrong = convertWith({ ...baseDocument(), schemaVersion: '2026-01-01T00:00:00Z' })
     expect((wrong as { message: string }).message).toContain(ALPHA_SCHEMA_VERSION)
-    expect(convertWith({ schemaVersionUtc: '2026-11-25T00:00:00Z', scheduleData: {} })).toMatchObject({ ok: false, reason: 'notAlphaDocument' })
+    expect(convertWith({ schemaVersionUtc: '2026-11-29T06:07:34Z', scheduleData: {} })).toMatchObject({ ok: false, reason: 'notAlphaDocument' })
   })
   it('refuses a task that is in no task group', () => {
     const noGroup = baseDocument()

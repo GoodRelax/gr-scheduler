@@ -94,6 +94,7 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-10-18T23:17:29Z', fingerprint: '8c8e8b47321550afe822dc1ec9a25990df1b078f9a4d0a7db007dbcba07cfe92' },
   { version: '2026-10-19T00:35:37Z', fingerprint: 'd56e134406a60b9bf3b0657558959a0bfcca4612089eacb25b78e62073d00c63' },
   { version: '2026-11-25T00:00:00Z', fingerprint: '10f837491af6963bb3596850d4923556a958d4903a2ccf089a8419253ae9828f' },
+  { version: '2026-11-29T06:07:34Z', fingerprint: '10f837491af6963bb3596850d4923556a958d4903a2ccf089a8419253ae9828f' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

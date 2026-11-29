@@ -398,7 +398,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '2026-11-26T23:10:19Z'
+const AGENT_API_VERSION = '2026-11-29T06:07:34Z'
 // </generated>
 
 export interface AgentApiWiring {

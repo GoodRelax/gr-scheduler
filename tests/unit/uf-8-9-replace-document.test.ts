@@ -140,7 +140,7 @@ const rowed = (
   documentSettings: Record<string, unknown> = {},
 ): Document =>
   ({
-    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    schemaVersionUtc: '2026-11-29T06:07:34Z',
     scheduleData: scheduleOf({
       tasks,
       taskGroups: [groupOf({ id: G1, name: 'task group 1', siblingIndex: 0 })],

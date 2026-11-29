@@ -44,7 +44,7 @@ const presentOf = (part: Record<string, unknown>): Record<string, unknown> =>
 
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
-    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    schemaVersionUtc: '2026-11-29T06:07:34Z',
     scheduleData: {
       scheduleDataTimeZone: { utcOffset: '+00:00' },
       sourceFormat: 'grs',

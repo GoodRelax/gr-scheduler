@@ -658,7 +658,7 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
 describe('Document (PI-34) -- table T-052', () => {
   const sound = {
     $schema: 'any string',
-    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    schemaVersionUtc: '2026-11-29T06:07:34Z',
     scheduleData: {},
     documentSettings: {},
     documentStamp: {},

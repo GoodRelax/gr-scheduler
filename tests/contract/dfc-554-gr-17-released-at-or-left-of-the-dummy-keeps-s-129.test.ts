@@ -118,7 +118,7 @@ const settingsOf = (): DocumentSettings => {
 
 const notStarted = (): Document =>
   ({
-    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    schemaVersionUtc: '2026-11-29T06:07:34Z',
     documentStamp: {
       scheduleDataUpdatedAt: '2026-09-14T00:00:00Z',
       documentUpdatedAt: '2026-09-14T00:00:00Z',

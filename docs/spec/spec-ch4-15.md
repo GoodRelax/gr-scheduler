@@ -141,9 +141,10 @@
 **出すのは、いつの文書かを読む人が知るためである。**
 
 ⛔ **除外した列には、それぞれ別の持ち主がいる** —— `title` は文書名（`FR-035`。  
-`IMPS-1017` が除く列である）、`statusDate` は基準日（`FR-046`）、`minutesPerDay` と `minutesPerWeek` と `daysPerMonth` と `weekStartDay` と `calendarUid` は暦（`FR-054` / `FR-088`）、`themeHue` はテーマ色（`FR-041`）である。  
-`id` と `uidHighWaterMark` と `importSequence` は `GRS` が持つ値であり、`carry` と `carryElements` は解釈しない器である（表 T-053）。  
-`outlineBase`（`AT-139`）は取り込んだファイルの段の起点であり、`FR-021` の往復無損失が持つ。  
+`IMPS-1017` が除く列である）、`statusDate` は基準日（`FR-046`）、`minutesPerDay` と `minutesPerWeek` と `daysPerMonth` と `weekStartDay` と `calendarUid` と `defaultStartTime` と `defaultFinishTime` は暦（`FR-054` / `FR-088`）である。  
+`uid`（`AT-1`）はプロジェクトの識別子であり、`grs.passthrough`（`AT-22`）は解釈しない器である（表 T-053）。  
+`Project` の外にある値も、基本情報の面には出さない —— `themeHue` は `documentSettings` のテーマ色（`FR-041`）であり、`highestIssuedUid`（`AT-20`）と `mspdiImportCount`（`AT-21`）は `scheduleData` の `GRS` が持つ値である。  
+`importedTopTaskOutlineLevel`（`AT-139`）は取り込んだファイルの段の起点であり、`FR-021` の往復無損失が持つ。  
 `sourceFormat`（`AT-143`）は文書の元の形式であり、書き出すときの見分け方として 表 T-033 の `EX-11` が持つ。
 
 ⚠️ `revision` は交換相手の保存回数であり、刻印の 2 つの刻とは別物である（正は 表 T-058 の該当行）。

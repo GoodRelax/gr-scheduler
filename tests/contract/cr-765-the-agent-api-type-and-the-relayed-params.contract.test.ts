@@ -57,10 +57,10 @@ const noNotice = (): void => undefined
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
   it('agentApiVersion is the date-time the prose of T-107 gives and the manuscript declares (JDG-2741)', () => {
-    expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-11-26T23:10:19Z')
-    expect(MANUSCRIPT.version).toBe('2026-11-26T23:10:19Z')
+    expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-11-29T06:07:34Z')
+    expect(MANUSCRIPT.version).toBe('2026-11-29T06:07:34Z')
     expect(MANUSCRIPT.version).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
-    expect(PRINTED).toContain('いまの版は `2026-11-26T23:10:19Z` である（`AM-1` が返す値）')
+    expect(PRINTED).toContain('いまの版は `2026-11-29T06:07:34Z` である（`AM-1` が返す値）')
   })
 
   it('schemaVersion is the format version the page was wired with (AM-2)', () => {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
-  "schemaVersionUtc": "2026-11-25T00:00:00Z",
+  "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
     "scheduleDataUpdatedAt": "2026-10-10T08:26:36Z",
     "documentUpdatedAt": "2026-10-10T08:26:36Z",

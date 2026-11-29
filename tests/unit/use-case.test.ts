@@ -63,7 +63,7 @@ const DEFAULT_SETTINGS: Record<string, unknown> = (() => {
 // only the keys the aggregates touch.
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
-    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    schemaVersionUtc: '2026-11-29T06:07:34Z',
     scheduleData: {
       project: { title: 'A' },
       // Why: not an empty array -- table T-050 requires at least one

@@ -109,7 +109,7 @@ const withoutNulls = (row: Record<string, unknown>): Record<string, unknown> =>
 
 const documentOf = (project: Record<string, unknown>, calendars: readonly Calendar[]): Document =>
   ({
-    schemaVersionUtc: '2026-11-25T00:00:00Z',
+    schemaVersionUtc: '2026-11-29T06:07:34Z',
     documentStamp: {
       scheduleDataUpdatedAt: '2026-10-01T00:00:00Z',
       documentUpdatedAt: '2026-10-01T00:00:00Z',
