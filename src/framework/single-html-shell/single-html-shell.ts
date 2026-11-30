@@ -231,8 +231,10 @@ const AGENT_API_IDENTIFIER = 'grSchedulerAgentApi'
 
 const RELAY_LOST_REASON: StartupNoticeReason = 'RS-90'
 
-// Temporary: spec says the caller declares its writer name (ED-2); here every caller is agent (DFC-560). Until: DFC-560 is fixed.
-const AGENT_API_WRITER = 'agent'
+// Spec: ED-2, LM-16
+// Why: the writer of a caller that gave no name; the stamp's Editor needs a name for an agent (JDG-4245).
+const UNNAMED_AGENT_WRITER = 'agent'
+
 
 /** @purity pure */
 function shippedDocumentOf(read: ReturnType<typeof documentFromJson>, what: string): Document {
@@ -448,6 +450,23 @@ function environmentOf(
   }
 }
 
+// Spec: ED-2, AG-6, LM-16
+// Why: one Agent API per writer name, so each AI writes and watches under the name it gave when it connected.
+/** @purity non-pure */
+function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerName: string | null) => ReturnType<typeof installAgentApi> {
+  const byName = new Map<string, ReturnType<typeof installAgentApi>>()
+  /** @purity non-pure */
+  function apiOf(callerName: string | null): ReturnType<typeof installAgentApi> {
+    const writerName = callerName ?? UNNAMED_AGENT_WRITER
+    const held = byName.get(writerName)
+    if (held !== undefined) return held
+    const made = installAgentApi({ ...running.agentApiSeams(), writerName, schemaVersion, buildVersion: readBuildVersionUtc() })
+    byName.set(writerName, made)
+    return made
+  }
+  return apiOf
+}
+
 // Spec: T-077, FR-065, AG-12, RS-90, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
@@ -459,14 +478,9 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
       Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER)
       return
     }
-    const agentApi = installAgentApi({
-      ...running.agentApiSeams(),
-      writerName: AGENT_API_WRITER,
-      schemaVersion,
-      buildVersion: readBuildVersionUtc(),
-    })
-    Reflect.set(globalThis, AGENT_API_IDENTIFIER, agentApi)
-    relayLink = openAgentApiRelayLink(agentApi, window.location, (address) => new WebSocket(address), () =>
+    const apiOf = agentApiPerCaller(running, schemaVersion)
+    Reflect.set(globalThis, AGENT_API_IDENTIFIER, apiOf(null))
+    relayLink = openAgentApiRelayLink(apiOf, window.location, (address) => new WebSocket(address), () =>
       running.raiseStartupNotice(RELAY_LOST_REASON))
   })
 }

@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 498 | 6611 | 10 | 3 | 12 | 7 |
+| `contract` | TS-5 | VT-2 | 500 | 6630 | 10 | 3 | 12 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 106 | 665 | 0 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 207 | 4185 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 14 | 17 | 0 | 0 | 0 | 0 |
-| **all** | | | 831 | 11571 | 11 | 4 | 14 | 9 |
+| **all** | | | 833 | 11590 | 11 | 4 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -559,7 +559,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-806-m-the-commands-schema-has-defs-and-the-page-counts-the-fit.contract.test.ts` | 15 | FR-031, FR-055 | - | T-108 | AM-7, AM-30, CM-102, CM-111, IC-10, TP-9, UN-8 | - | - | - | - |
 | `tests/contract/cr-806-s-the-commands-say-milestone-fs-and-empty-working-times.contract.test.ts` | 11 | FR-009 | - | T-018 | CM-36, CM-39, DP-1, DP-4, IV-24, S-580, S-582 | - | - | - | - |
 | `tests/contract/cr-807-looking-around-moves-no-stamp.contract.test.ts` | 11 | FR-063 | - | T-027, T-108 | AG-2, AT-224, CM-105, CM-111, ED-2, UN-3, UN-7, UN-8, UN-13, UN-16, WS-1, WS-4, WS-5 | - | - | - | - |
-| `tests/contract/cr-808-the-page-reconnects-to-the-relay-by-itself.contract.test.ts` | 27 | - | - | T-233 | AG-12, RS-90 | - | - | - | - |
+| `tests/contract/cr-808-the-page-reconnects-to-the-relay-by-itself.contract.test.ts` | 27 | - | - | T-233 | AG-12, ED-2, RS-90 | - | - | - | - |
 | `tests/contract/cr-810-a-row-with-no-parent-task-and-a-milestone-heading-its-row.contract.test.ts` | 19 | FR-136 | - | T-316 | DG-1, DW-2, DW-3, FA-25, IP-2, IP-5, MP-1, MP-2, PR-15, VO-4 | - | - | - | - |
 | `tests/contract/cr-814-the-ai-reads-and-saves-the-fix-log.contract.test.ts` | 31 | - | - | - | AM-28, AM-30, AM-34, RW-20 | - | - | - | - |
 | `tests/contract/cr-816-the-fix-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts` | 28 | FR-155 | - | T-346, T-373, T-374 | FM-1, IC-122, IC-157, IC-158, RW-12 | - | - | - | - |
@@ -584,10 +584,11 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-851-vertical-zoom-steps-and-beta-files.contract.test.ts` | 12 | FR-018, FR-055 | VT-2 | T-328 | AM-12, HF-8, IC-10, IC-14, IC-15, S-53, S-76, S-629, SK-11, ZE-2, ZE-3 | - | - | - | - |
 | `tests/contract/cr-851-zoom-depth-and-agent-messages.contract.test.ts` | 9 | - | VT-2 | T-328 | AV-3, HF-15, IC-14, IC-15, IO-7, MK-2, RS-91, S-76, S-629, SK-16 | - | - | - | - |
 | `tests/contract/cr-856-a-the-settings-face-shows-the-document-info.contract.test.ts` | 18 | FR-074, FR-153 | - | T-109, T-224, T-227, T-369, T-661 | CM-104, DI-1, FO-1, FO-2, FO-8, FO-18, IC-17, IC-44, PF-1, PF-7, PF-8, PF-9, UN-13 | - | - | - | - |
-| `tests/contract/cr-856-b-holiday-settings-is-a-tool-window.contract.test.ts` | 24 | FR-088 | VT-2 | T-036, T-257, T-280, T-335, T-337, T-344 | CM-39, IC-2, IC-52, IC-71, IC-129, IC-130, IC-132, IC-133, IC-138, IN-4, RG-16, RR-6, S-99g, S-639, SK-2, SK-6, SK-8, SK-10, SK-12, U-54, U-65, UN-13, UZ-6, UZ-13, WB-2, WB-6, WB-7, WB-11, WC-1, WC-2, WC-7, WC-11 | - | - | - | - |
+| `tests/contract/cr-856-b-holiday-settings-is-a-tool-window.contract.test.ts` | 26 | FR-088 | VT-2 | T-036, T-257, T-280, T-335, T-337, T-344 | CM-39, IC-2, IC-52, IC-62, IC-71, IC-129, IC-130, IC-132, IC-133, IC-138, IN-4, RG-16, RO-1, RR-6, S-99g, S-639, SK-2, SK-6, SK-8, SK-10, SK-12, U-54, U-65, UN-13, UZ-6, UZ-13, WB-2, WB-6, WB-7, WB-11, WC-1, WC-2, WC-7, WC-11 | - | - | - | - |
 | `tests/contract/cr-856-c-the-report-shows-the-estimated-finish.contract.test.ts` | 19 | - | - | T-206, T-310, T-313, T-316, T-347 | AM-28, BD-1, DQ-1, DT-1, DT-3, DT-5, DT-6, DT-7, DT-9, DT-10, DW-1, IC-107, RW-9, RW-10, S-636, VC-6 | - | - | - | - |
 | `tests/contract/cr-856-d-the-fix-log-names-who-fixed.contract.test.ts` | 13 | - | - | T-374 | DX-12, FM-2, FM-4, FM-5, FM-6, FM-7, FM-8, FM-9, FM-10, RW-12, RW-20, XO-2 | - | - | - | - |
 | `tests/contract/cr-856-e-the-reasons-critical-path-is-out-of-scope.contract.test.ts` | 9 | FR-054, FR-133 | - | T-002, T-009 | SO-8, SO-10, XO-5 | - | - | - | - |
+| `tests/contract/cr-856-f-the-ai-names-itself-and-the-fix-log-names-the-writer.contract.test.ts` | 15 | - | - | T-107, T-229, T-317 | AG-6, AM-19, AV-9, DX-12, ED-2, FM-10 | - | - | - | - |
 | `tests/contract/cr-858-op-19-a-dropped-grs-json-opens-without-the-chooser.contract.test.ts` | 7 | - | - | T-024a | OP-2, OP-3, OP-4, OP-19, QN-5, U-56 | - | - | - | - |
 | `tests/contract/cr-860-the-outline-takes-the-current-task-shape.contract.test.ts` | 17 | - | - | T-012, T-023d, T-058, T-201, T-221, T-239, T-267, T-339 | AT-101, BL-2, BL-3, GR-27, HT-1, LF-6, LF-7, LF-10, S-43, S-44, S-46, SH-1 | - | - | - | - |
 | `tests/contract/cr-861-the-resource-list-puts-the-selected-column-before-the-resource-name.contract.test.ts` | 12 | - | - | T-370, T-371 | IC-67, IC-68, RO-5, RO-7, RQ-1, RQ-2, RQ-3, RQ-4, RQ-5, U-49 | - | - | - | - |
@@ -682,6 +683,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-377-fr-016-zoom-ceilings-and-ep-9-thickness.test.ts` | 8 | FR-016, FR-018, FR-029, FR-039, FR-052, FR-094 | - | T-064, T-076 | DS-10, EP-9, LF-3, PI-5, S-4, S-81, U-18, VG-2, VG-3, VG-4 | - | - | - | - |
 | `tests/contract/dfc-3772-op-12-the-extension-ignores-case.contract.test.ts` | 7 | - | - | T-024 | IO-1, IO-2, IO-7, OP-12 | - | - | - | - |
 | `tests/contract/dfc-378-a-write-that-changed-nothing-answers-the-same-document.test.ts` | 19 | FR-020, FR-035, FR-039, FR-052, FR-063 | - | T-206 | CM-104, CM-111, S-3, S-75, UF-17 | - | - | - | - |
+| `tests/contract/dfc-3820-the-focused-report-window-is-named-for-the-esc-rung.contract.test.ts` | 2 | - | - | - | IN-4, RG-16, U-66 | - | - | - | - |
 | `tests/contract/dfc-405-gr-21-the-grip-is-a-fraction-of-its-lane.test.ts` | 6 | - | - | T-206 | GR-21, S-205 | - | - | - | - |
 | `tests/contract/dfc-406-d-411-the-reason-a-refused-write-carries.test.ts` | 8 | FR-009 | - | T-016, T-037, T-233 | AG-9a, IV-2, NT-1, NT-3a, NT-8, RS-10, RS-55, RS-56, RS-58, RS-82, SK-19, UF-48 | - | - | - | - |
 | `tests/contract/dfc-407-417-418-the-three-fixes-of-2026-09-09.test.ts` | 5 | FR-013, FR-039, FR-043, FR-078, FR-094 | - | T-012, T-108, T-201, T-231, T-252 | AG-5, NS-3, S-24, S-63, S-64, S-328, SH-5 | - | - | - | - |
@@ -1089,7 +1091,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/t-233-rs-56-a-self-dependency-is-told-its-own-row.test.ts` | 6 | FR-009, FR-038 | - | T-037, T-109, T-233 | AR-4, CM-36, DN-1, DN-2, IC-61, NT-1, PTD-3, RS-10, RS-56 | - | - | - | - |
 | `tests/unit/uf-105-fill-task-group-title-tree.test.ts` | 3 | FR-098 | - | - | HF-19, U-22, UF-105 | - | - | - | - |
 | `tests/unit/uf-123-session-effects.test.ts` | 10 | FR-088, FR-156, FR-157 | - | T-280, T-286, T-289, T-290, T-292, T-293 | DC-9, SD-5, UF-123 | - | - | - | - |
-| `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | 15 | - | - | T-107 | AG-9a, AG-12, AM-25, UF-185, UF-188 | - | - | - | - |
+| `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | 15 | - | - | T-107 | AG-9a, AG-12, AM-25, ED-2, UF-185, UF-188 | - | - | - | - |
 | `tests/unit/uf-222-consult-ai-on-schedule.test.ts` | 3 | FR-031, UC-013 | - | - | AM-9, CP-56, PI-56, UF-222 | - | - | - | - |
 | `tests/unit/uf-223-page-log.test.ts` | 4 | FR-031, UC-013 | - | - | UF-223 | - | - | - | - |
 | `tests/unit/uf-24-25.test.ts` | 12 | FR-063 | - | T-035, T-063 | AG-2, AG-6, AM-17, AV-14, DR-1, DR-4, PI-15, SF-10, UF-24, UF-25, UT-3, WS-1, WS-5, WS-7 | - | - | - | - |

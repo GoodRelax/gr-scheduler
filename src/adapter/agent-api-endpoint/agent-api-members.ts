@@ -403,7 +403,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '2026-11-29T06:07:34Z'
+const AGENT_API_VERSION = '2026-11-29T22:28:22Z'
 // </generated>
 
 export interface AgentApiWiring {
@@ -666,21 +666,13 @@ function delayDiagnosisWithFixes(document: Document, log: DelayFixLogSource | un
   return { ...report, fixProposals, fixLog: log?.readDelayFixLog() ?? [] }
 }
 
-// Spec: AM-19, FM-10
-// Why: the Fix Log row the Agent API answers, without the FM-10 writer the screen's log carries beside the type.
-/** @purity pure */
-function answeredFixLogRowOf(row: FixLogRow): FixLogRow {
-  const { fixedBy: _writer, ...kept } = row as FixLogRow & { readonly fixedBy?: unknown }
-  return kept
-}
-
-// Spec: AM-19, DT-10, FM-10
-// Why: the screen's report and Fix Log carry the DT-10 estimates and the FM-10 writer beside their types; the Agent API
-// answers the fields it answered before (CR-856 decisions 7 and 10), so both are dropped here by their keys.
+// Spec: AM-19, DT-10
+// Why: the screen's report carries the DT-10 estimates beside its type; the Agent API answers the fields its type
+// declares (CR-856 decision 7), so they are dropped here by their key. The Fix Log rows keep fixedBy (JDG-4245).
 /** @purity pure */
 function answeredDiagnosisOf(diagnosis: DelayDiagnosisReport): DelayDiagnosisReport {
   const { estimatedFinishes: _estimates, ...answered } = diagnosis as DelayDiagnosisReport & { readonly estimatedFinishes?: unknown }
-  return { ...answered, fixLog: answered.fixLog.map(answeredFixLogRowOf) }
+  return answered
 }
 
 // Spec: AM-27, TV-5, AG-5, FR-028

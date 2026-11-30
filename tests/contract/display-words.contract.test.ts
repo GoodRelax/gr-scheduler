@@ -680,6 +680,7 @@ const ONE_FIX_LOGGED = {
   proposals: [],
   log: [{
     fixedAt: '2027-05-02T09:00:00',
+    fixedBy: { type: 'user' as const },
     order: 0,
     fixRow: 'FA-11',
     findingRow: 'VC-11',

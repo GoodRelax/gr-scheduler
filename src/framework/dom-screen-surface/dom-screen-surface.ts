@@ -1370,7 +1370,12 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   )
 
   wiring.holdReadWatermarkUnlockAnswer?.(fieldEditing.readWatermarkUnlockAnswer)
-  const windowLayers = { searchPanel: searchPanelLayer, delayDiagnosticsReport: reportLayer, resourceList: resourceListLayer, holidaySettings: holidaySettingsLayer, helpModal: helpLayer }
+  // Spec: IN-4, RG-16
+  // Why: keyed by WindowName, so the focused window the Esc rung closes first is a name screen-state knows.
+  const windowLayers: Readonly<Record<WindowName, Element>> = {
+    searchPanel: searchPanelLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
+    holidaySettings: holidaySettingsLayer, helpModal: helpLayer,
+  }
   wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchPanel, report, resourceList }))
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.

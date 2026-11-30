@@ -1056,7 +1056,6 @@ interface FixWords {
 // Why: a person is never named (GRS holds no user account); an AI is named only when it gave a name.
 /** @purity pure */
 function fixWriterWordOf(writer: Parameters<DelayFixWords['fixedByOf']>[0], language: DisplayLanguage): string {
-  if (writer === null) return ''
   if (writer.type === 'user') return fixWordOf('fixedByPerson', language)
   const name = writer.name ?? ''
   return name === '' ? fixWordOf('fixedByAgent', language) : filled(fixWordOf('fixedByNamedAgent', language), { name })

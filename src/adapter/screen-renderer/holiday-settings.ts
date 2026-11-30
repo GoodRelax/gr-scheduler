@@ -114,7 +114,7 @@ export const OPENED_HOLIDAY_SETTINGS: HolidaySettingsWindowState = {
 
 // Spec: IMPS-726, WC-1, WC-11, WB-2, WB-3, WB-5, WB-6, WB-11
 // Why: undefined is an entry the window leaves to others; null is a close. IC-132 opens the window at its remembered
-// place, or brings the window that is out to the front and leaves its display state as it is (IMPS-726 says no more).
+// place, or brings the window that is out to the front, a minimized one back to normal (IMPS-726, as RO-1 for IC-62).
 /** @purity pure */
 export function holidaySettingsAfterEntry(
   held: HolidaySettingsWindowState | null,
@@ -123,7 +123,8 @@ export function holidaySettingsAfterEntry(
   isOnWindow: boolean,
 ): HolidaySettingsWindowState | null | undefined {
   if (entry === HOLIDAY_SETTINGS_ENTRY) {
-    return held === null ? { ...OPENED_HOLIDAY_SETTINGS, place: closed?.place ?? DEFAULT_WINDOW_PLACE } : { ...held, isInFront: true }
+    if (held === null) return { ...OPENED_HOLIDAY_SETTINGS, place: closed?.place ?? DEFAULT_WINDOW_PLACE }
+    return { ...held, shown: held.shown === 'minimized' ? 'normal' : held.shown, isInFront: true }
   }
   if (held === null || !isOnWindow) return undefined
   const shown = windowShownAfterEntry(held.shown, entry)

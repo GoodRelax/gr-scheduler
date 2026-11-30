@@ -10,7 +10,7 @@
   "Rows are in the order the tables print them and the code declares them, which is not the numeric order. ONE STRING IS ONE PRINTED LINE.",
   "The rules about the Agent API are NOT here -- table T-035 (AG-n) and the requirements the `source` cells name hold them."
  ],
- "version": "2026-11-29T06:07:34Z",
+ "version": "2026-11-29T22:28:22Z",
  "memberTypes": {
   "property": {
    "ja": "プロパティ"
@@ -621,7 +621,7 @@
       "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても壁にしない（表 T-316 の `DW-3`、CR-817）"
      ],
      "en": [
-      "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log.",
+      "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who fixed it (fixedBy: the person, or the AI and the name it gave when it connected).",
       "Changes neither the screen nor the document.",
       "This is the only exact delay analysis.",
       "All amounts are working minutes. inheritedDelayMinutes is how far predecessors push the task's start; selfDelayMinutes is how far its projected finish runs past its start plus its planned length (0 for a parent task); pushOutMinutes is the part of the delay of end tasks (milestones and tasks with no successor) this task causes, summed over the terminalsReached end tasks it reaches.",
@@ -2342,7 +2342,7 @@
       "name": "fixLog",
       "type": "readonly FixLogRow[]",
       "meaning": {
-       "ja": "修正の記録の行（`DX-12`）"
+       "ja": "修正の記録の行（`DX-12`） —— `fixedBy` は、その行を当てた書き手（人か AI か、AI が名乗った名）"
       }
      }
     ],
