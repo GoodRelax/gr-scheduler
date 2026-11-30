@@ -166,7 +166,7 @@ describe('OP-18 -- a uid that points at nothing and a column that is in no table
     return tableViewsIn(savedObjectOf(opened.document))
   }
 
-  // Why: CR-732 -- a uid is dropped as the file is read, a column row ID as the replaced document opens (OP-18),
+  // Why: a uid is dropped as the file is read, a column row ID as the replaced document opens (OP-18),
   // since only the side that draws the tables knows their columns (JF-1).
   const openedAsReplaced = (): ReturnType<typeof documentAsOpened> => {
     const opened = strange()

@@ -400,19 +400,15 @@ function screenLanguage(): DisplayLanguage {
 const DROP_SURFACE: DropSurface = {
   /** @purity non-pure */
   addEventListener(type, listener, options): void {
-    window.addEventListener(type, (event) => listener(event as unknown as DropEvent), options)
+    window.addEventListener(type, (event) => listener(event as Event & DropEvent), options)
   },
 }
 
 // Trap: bind(window): both pickers are window methods that lose their receiver when passed.
 /** @purity semi-pure-mutable */
 function fileSystemAccessEnvironment(): FileSystemAccessEnvironment {
-  const host = window as unknown as {
-    readonly showOpenFilePicker?: unknown
-    readonly showSaveFilePicker?: unknown
-  }
-  const opener = host.showOpenFilePicker
-  const saver = host.showSaveFilePicker
+  const opener: unknown = Reflect.get(window, 'showOpenFilePicker')
+  const saver: unknown = Reflect.get(window, 'showSaveFilePicker')
   return {
     openFilePicker:
       typeof opener === 'function' ? (opener as OpenFilePicker).bind(window) : undefined,
@@ -455,13 +451,12 @@ function environmentOf(
 // Spec: T-077, FR-065, AG-12, RS-90, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
-  const host = globalThis as unknown as Record<string, unknown>
   let relayLink: AgentApiRelayLink | null = null
   running.watchAgentApiEnabling((isEnabled) => {
     relayLink?.close()
     relayLink = null
     if (!isEnabled) {
-      delete host[AGENT_API_IDENTIFIER]
+      Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER)
       return
     }
     const agentApi = installAgentApi({
@@ -470,7 +465,7 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
       schemaVersion,
       buildVersion: readBuildVersionUtc(),
     })
-    host[AGENT_API_IDENTIFIER] = agentApi
+    Reflect.set(globalThis, AGENT_API_IDENTIFIER, agentApi)
     relayLink = openAgentApiRelayLink(agentApi, window.location, (address) => new WebSocket(address), () =>
       running.raiseStartupNotice(RELAY_LOST_REASON))
   })

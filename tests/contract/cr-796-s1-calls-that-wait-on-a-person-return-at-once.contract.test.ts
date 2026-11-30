@@ -227,7 +227,7 @@ describe('CR-796 relayTimedOutResult(member, deadlineMs): the pure answer for a 
 })
 
 describe('CR-796 / CR-808 openAgentApiRelayLink(api, place, openSocket, onLost): RS-90 only when no reconnect connects (AG-12 (2))', () => {
-  // Why: CR-808 -- a drop is first answered by up to four reconnect tries (1 s, 2 s, 4 s, 8 s), so time must be ours.
+  // Why: a drop is first answered by up to four reconnect tries (1 s, 2 s, 4 s, 8 s), so time must be ours.
   beforeEach(() => {
     vi.useFakeTimers()
   })

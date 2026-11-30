@@ -185,7 +185,8 @@ function shiftedRow<TRow extends object>(
   let held = row
   const outside: string[] = []
   for (const column of columns) {
-    const text = row[column] as unknown as string | undefined
+    const cell: unknown = row[column]
+    const text = typeof cell === 'string' ? cell : undefined
     const instant = at.onSide(text, at.sideOf(column))
     if (instant === null) continue
     const moved = textOfInstant(instant + minutes)

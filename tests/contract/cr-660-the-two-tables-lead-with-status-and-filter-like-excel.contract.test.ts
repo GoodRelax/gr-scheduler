@@ -212,7 +212,7 @@ interface Pane {
 const TASK_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'tasks' }, view: NO_VIEW }
 const COMMENT_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'commentBoxes' }, view: NO_VIEW }
 
-// Why: CR-760 -- SQ-5 takes each task's diagnosed T-315 row (DG-1 .. DG-3), not only the bottlenecks; a bottleneck is DG-2.
+// Spec: SQ-5, DG-1, DG-2, DG-3, T-315
 const viewOf = (pane: Pane, bottlenecks?: ReadonlySet<number>): SearchPanelView =>
   found(
     searchPanelFromSession(

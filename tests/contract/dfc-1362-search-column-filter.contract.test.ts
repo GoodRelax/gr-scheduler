@@ -86,7 +86,7 @@ const IN_4_SEARCH =
 
 const IC_WORDS: Readonly<Record<string, string>> = {
   'IC-122': '列のフィルターと並べ替えを開く（列の見出しごとに 1 つ）。⭐ [表示] の列と、修正案の表の `FM-1` には置かない（`FR-151` の 表 T-330 の `SV-7`、`FR-134` の 表 T-374 の `FM-1`）',
-  // Why: CR-788 -- the assignee field holds a list (no candidates), and IC-125 / IC-126 work in it too.
+  // Spec: IC-125, IC-126
   'IC-123': 'その列で昇順に並べる。プロパティパネルでは、担当の欄の一覧を名の昇順に並べる（`FR-008` の 表 T-225 の `AS-5`）',
   'IC-124': 'その列で降順に並べる。プロパティパネルでは、担当の欄の一覧を名の降順に並べる（`FR-008` の 表 T-225 の `AS-5`）',
   'IC-125': '一覧に出ているすべての値にチェックを付けるプロパティパネルでは、担当の欄の一覧に出ている、就いていない担当をすべて就ける（`FR-008` の 表 T-225 の `AS-5`）',
@@ -142,7 +142,7 @@ const written = (day: string): string => {
 
 type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
 
-// Why: T-019a -- PS-1 no actualStart, PS-2 actualFinish, PS-3 resumeValid false, PS-4 resume, PS-5 otherwise.
+// Spec: T-019a, PS-1, PS-2, PS-3, PS-4, PS-5
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
   notStarted: {},
   inProgress: { actualStart: D('2026-03-30') },
@@ -303,8 +303,8 @@ function sessionIn(language: DisplayLanguage, ...events: readonly string[]): Scr
 }
 
 const JA = sessionIn('ja')
-// Why: CR-723 -- the column filters and the sort are the search table's view the document holds (FR-151); the panel
-// keeps only the screen's values, so a case carries the two together as one pane and threads it through the steps.
+// Why: a case carries the column filters, the sort and the panel together as one pane
+// and threads it through the steps.
 const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 
 interface Pane {

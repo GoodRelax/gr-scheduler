@@ -541,8 +541,8 @@ function conflictingSettingsKeys(
   current: DocumentSettings,
   incoming: DocumentSettings,
 ): readonly string[] {
-  const mine = current as unknown as Record<string, unknown>
-  const theirs = incoming as unknown as Record<string, unknown>
+  const mine: Readonly<Record<string, unknown>> = { ...current }
+  const theirs: Readonly<Record<string, unknown>> = { ...incoming }
   const differing: string[] = []
   for (const key of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
     if (!(key in mine) || !(key in theirs)) continue
@@ -1097,7 +1097,7 @@ function builtMerge(input: MergeInput): ImportOutcome {
 /** @purity pure */
 function withoutEmptyLists(data: ScheduleData): ScheduleData {
   const kept = Object.entries(data).filter(([, value]) => !(Array.isArray(value) && value.length === 0))
-  return Object.fromEntries(kept) as unknown as ScheduleData
+  return Object.fromEntries(kept) as ScheduleData
 }
 
 // Spec: MG-4, MG-9, MG-13, T-224
@@ -1114,5 +1114,5 @@ function mergedProject(input: MergeInput, current: Project, incoming: Project): 
     if (value === undefined) delete held[column.key]
     else held[column.key] = value
   }
-  return held as unknown as Project
+  return held as Project
 }

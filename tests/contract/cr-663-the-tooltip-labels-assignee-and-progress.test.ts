@@ -26,7 +26,7 @@ const TL_7_ONE_LINE =
   '`GRS` は、担当の語、`:`、半角空白 1 つ、名前の並び の順に、担当が何人でも 1 行で書くこと'
 const TL_7_THE_WORD =
   '`GRS` は、担当の語を、遅延診断レポートの担当の欄の見出しと同じ語（`FR-038` の辞書の `delayReportColumns` の `DT-2` の語）とすること'
-// Why: CR-788 -- the names follow the assignment order (the primary first, AS-13), not the name order.
+// Spec: AS-13
 const TL_7_THE_ORDER =
   '名前の並びは、担当ラベルが対象にする担当（`FR-059` —— 作業資源で、名前が空でないもの）の名前を、割当の並びの順（主担当が先頭、`FR-008` の 表 T-225 の `AS-13`）に、`,` と半角空白 1 つで繋いだものとする'
 const TL_7_CUT_AT_WHOLE_NAMES =
@@ -38,7 +38,6 @@ const TL_7_CODE_POINTS = '字数は、文字（Unicode の符号位置）1 つ�
 const TL_7_NONE = '対象が 1 人もいないとき、`GRS` は、担当の行を出さないこと。'
 const TL_7_NO_COUNT_FORM =
   '`GRS` は、担当の行に、担当ラベルの `-`（表 T-225 の `AS-2`）も、先頭 1 名と残りの人数の形もコピーしないこと'
-// Why: CR-793 -- the progress line ends with the state word in parentheses.
 const TL_8_LINE =
   '`GRS` は、完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと'
 const TL_8_THE_WORD =
@@ -103,7 +102,7 @@ const stateWord = (language: Language): string => {
   if (found === undefined) throw new Error('the dictionary planActualStates has no PS-5')
   return found
 }
-// Why: TL-8 -- "<word>: <percent>% (<state word>)"
+// Spec: TL-8
 const PROGRESS_LINE = (language: Language, percent: number): string =>
   `${PROGRESS(language)}${percent}% (${stateWord(language)})`
 

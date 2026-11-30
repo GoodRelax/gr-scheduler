@@ -103,7 +103,7 @@ const FIX_BUNDLE: readonly Loose[] = [{ fixRow: 'FA-11', taskUid: 3 }]
 
 const FILE_OPERATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
   idle: [{}],
-  // Why: OP-15 -- the 'baseline' route opens the OP-2 file chooser and reads the chosen file to overlay it (MUST).
+  // Spec: OP-15, OP-2
   readingDocumentFile: ['chooser', 'drop', 'reopen', 'baseline', 'handed'].map((openRoute) => ({ openRoute })),
   awaitingOpenChoice: [{}],
   awaitingDiscardAnswer: [{}],
@@ -263,7 +263,7 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
       if (event['type'] === 'openChoiceAnswered') {
         return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: event['openChoice'] } }
       }
-      // Why: OP-15 -- a file read on the baseline route overlays without asking the three choices of OP-3 (MUST).
+      // Spec: OP-15, OP-3
       if (event['type'] === 'documentFileRead' && (flow['fileOperationState'] as Loose)['openRoute'] === 'baseline') {
         return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'baseline' } }
       }

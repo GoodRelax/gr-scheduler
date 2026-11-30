@@ -12,7 +12,7 @@ import { applyCommandsOf, exportSvgOf, taskGroupsDocument } from './w3-t1-stage'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
-// Why: CR-690 -- the old span row retired (its rules are FX-1 / FX-5), the span applies only while fixed (S-532), days carry the year (FX-8).
+// Spec: FX-1, FX-5, S-532, FX-8
 const IX_12 = '`GRS` は、表 T-024 の `IO-3`・`IO-4`・`IO-6` の絵を `IX-13` 〜 `IX-16` で描くこと'
 const IX_14_ALL_TASK_GROUPS = '| IX-14 | 期間の絵の縦 | `GRS` は、`FR-018` の 表 T-329 が描くタスクグループのすべてを、上から下まで並べること'
 const IX_14_ZOOM_ONE = '`GRS` は、タスクグループの高さを、`FR-039` の 表 T-252 の `DS-8` の縦のズーム（表 T-203 の `S-76`）を 1 と置いて組むこと（`DS-13` は縦のズームを掛けない）'

@@ -56,7 +56,7 @@ describe('CR-721 the manuscript these cases are driven by', () => {
   })
 })
 
-// Why: CR-723 -- the pane holds the screen's panel beside the document's table view; a case here changes only the panel.
+// Why: the pane holds the panel beside the table view; a case here changes only the panel.
 const withPanel = (patch: Partial<SearchPanelSession>): Pane => ({ ...TASK_PANEL, panel: { ...TASK_PANEL.panel, ...patch } })
 const withWidth = (column: string, width: number): Pane => ({ ...TASK_PANEL, panel: searchPanelWithColumnWidth(TASK_PANEL.panel, column, width) })
 

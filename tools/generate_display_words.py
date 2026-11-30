@@ -147,7 +147,9 @@ HELP_BLOCK_NOTES = ('browser',)
 # full text. No table holds them as rows, so they are HELD HERE, the same move
 # as SEARCH_PANEL_PARTS. The copyright line is not a word: it is NOTICE's own
 # spelling, carried by generate_license.py. These are KEYS, not words.
-HELP_LEGAL_PARTS = ('licensedUnder', 'fullText')
+# DFC-3737: buildVersion is the line naming the build the page was made from;
+# {version} is the page's grs-build-version (10-versions.md section 2).
+HELP_LEGAL_PARTS = ('licensedUnder', 'fullText', 'buildVersion')
 # CR-748, CR-785: the links the help body carries (FR-036). Above the basics
 # block, the download page (setting S-350) and then the technical overview
 # (setting S-583); on IC-20's item, the link to the download page again. No

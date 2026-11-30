@@ -578,7 +578,7 @@ describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_ENTRANCE.slice(0, 40)}`, () => {
   })
 })
 
-// Why: CR-801 -- an empty box raises isShown true (adds the listed rows), a checked box raises isShown false (clears every row); a case names the listed keys as the drawn box would.
+// Why: a case names the listed keys as the drawn box would.
 const headingChange = (keys: readonly (number | 'unassigned')[], isShown: boolean): SearchFilterChange =>
   ({ kind: 'shown', column: 'SQ-10', keys, isShown, isHeading: true }) as unknown as SearchFilterChange
 
@@ -592,7 +592,6 @@ describe(`FR-151 T-331 SQ-10 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the Search Wi
     expect(searchViewOf(after).showHeading).toBe('checked')
   })
 
-  // Why: CR-801 -- one checked row is enough for a checked box, so the host raises isShown false and the press clears the table.
   it('one listed row checked: the box is checked and the press clears every row', () => {
     const some = searchPane(viewWith(startOf('searchWindow'), { checkedTaskUids: [ALPHA] }))
     expect(searchViewOf(some).showHeading).toBe('checked')
@@ -688,7 +687,6 @@ describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, 
     expect(sorted(press(narrowed, true).checkedTaskUids ?? [])).toEqual(sorted(listedOf(narrowed)))
   })
 
-  // Why: CR-801 -- a task the word keeps out of the report still counts, so the box is checked and the press clears it.
   it('a row the word keeps out checked alone: the box is checked and the press clears it', () => {
     const kept = EVERY.find((uid) => !listedOf(reportPane(undefined, 'alpha')).includes(uid)) ?? -1
     const narrowed = reportPane(viewWith(startOf('delayDiagnosisReportWindow'), { checkedTaskUids: [kept] }), 'alpha')
@@ -738,7 +736,6 @@ describe(`FR-099 T-371 RQ-1 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the Resource L
     expect(after.isUnassignedChecked ?? false).toBe(listed.includes(UNASSIGNED))
   })
 
-  // Why: CR-801 -- a resource the word keeps out of the list still counts, so the box is checked and the press clears it.
   it('a resource the word keeps out checked alone: the box is checked and the press clears it', () => {
     const narrowed = listPane(viewWith(startOf('resourceListWindow'), { checkedResourceUids: [TANAKA] }), 'Sato')
     expect(listedOf(narrowed), 'premise: the word keeps Tanaka out').not.toContain(TANAKA)

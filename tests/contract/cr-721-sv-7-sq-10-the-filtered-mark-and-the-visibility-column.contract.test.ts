@@ -102,7 +102,7 @@ describe('FR-151 T-330 SV-7 -- 列のフィルターを掛けている列: a col
     expect(filteredColumns(until)).toEqual(['SQ-4'])
   })
 
-  // Why: CR-800 -- the Visibility column has no value list, no filter and no IC-122, so nothing on it can mark its heading.
+  // Spec: IC-122
   it('the Visibility column is never marked: a row checked and the heading box pressed both ways are not a column filter', () => {
     const some = onlyShown(TASK_PANEL, [1])
     expect(filteredColumns(some)).toEqual([])

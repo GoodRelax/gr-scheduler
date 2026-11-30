@@ -230,7 +230,7 @@ const outsideOf = (gate: { readonly start: string; readonly finish: string } | n
     '2029-03-05',
   )?.outsideCount
 
-// Why: DFC-2760 -- the count judges a milestone's start as a start, though WT-5 and FR-054 read it on the finish side.
+// Why: the count judges a milestone's start as a start, though WT-5 and FR-054 read it on the finish side.
 describe('WH-11 / WT-5 / FR-054 -- a milestone at the end of the last span is inside working time', () => {
   it(`premise: FR-054 says ${FR_054_DATE_ONLY_MILESTONE}`, () => {
     expect(REQUIREMENTS).toContain(FR_054_DATE_ONLY_MILESTONE)

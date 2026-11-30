@@ -7,7 +7,7 @@ import type { FieldCommit, FieldEditNotice, PropertyFieldKey } from '../../adapt
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 
 // Why: not an attribute: a key spelled into one must be parsed back, and a separator breaks that.
-export const CONTROL_KEYS = new WeakMap<Element, { row: string; key: PropertyFieldKey }>()
+export const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>()
 
 const HOST_ESCAPE_KEY = 'Escape'
 
@@ -103,7 +103,7 @@ function assigneeLineDeleted(event: Event): FieldCommit | null {
 
 /** @purity pure */
 function rowOf(control: TextEntryControl): string {
-  return CONTROL_KEYS.get(control as unknown as Element)?.row ?? TYPED_ROWS.get(control) ?? ''
+  return CONTROL_KEYS.get(control)?.row ?? TYPED_ROWS.get(control) ?? ''
 }
 
 /** @purity pure */
@@ -457,7 +457,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     const drawn = made(host, 'input', STYLE.documentTitleEntry)
     drawn.setAttribute('type', 'text')
     drawn.setAttribute('data-field-row', DOCUMENT_TITLE_TASK_GROUP)
-    const entry = drawn as unknown as TextEntryControl
+    const entry = drawn as HTMLElement & TextEntryControl
     entry.value = documentTitleShown
     CONTROL_KEYS.set(drawn, { row: DOCUMENT_TITLE_TASK_GROUP, key: DOCUMENT_TITLE_KEY })
     TYPED_CONTROLS.add(drawn)

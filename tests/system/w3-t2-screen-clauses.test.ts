@@ -10,8 +10,7 @@ test.use({ viewport: VIEWPORT, locale: 'en-US', colorScheme: 'light' })
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// Spec: FR-039
-// Why: CR-690 -- table T-369 places the font size field (FO-4) right under the display scale field (FO-3).
+// Spec: FR-039, T-369, FO-4, FO-3
 const FONT_SIZE_STEP_FIELD = '`GRS` は、文字サイズを選ぶ欄を、`FR-072` の 表 T-369 の `FO-4` の場所に置くこと。 | FR-039 |\n| IMPS-1241 | 文字サイズを選ぶ欄の段 | `GRS` は、文字サイズを選ぶ欄に、`_assets/tbl-settings.md` の 表 T-202 の `S-70` の 3 段を選ばせること。 | FR-039 |\n| IMPS-1242 | 文字サイズを選んだとき | `GRS` は、文字サイズを選ぶ欄で選んだ段で、表 T-108 の `CM-111`（`set` の `fontSizePreset`）を 1 回発行すること。'
 const OTHER_TEXT_WEIGHT =
   '`GRS` は、名称ラベル・`NT-7` の頭 1 文字・`Project Title`・遅延診断レポートの【再診断】（表 T-109 の `IC-168`、`S-623`）のほかの字を、すべて `_assets/tbl-settings.md` の 表 T-206 の `S-529` の太さで描くこと。'

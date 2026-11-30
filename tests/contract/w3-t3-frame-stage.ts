@@ -55,7 +55,7 @@ export function templateDocument(): Document {
   return read.document
 }
 
-// Why: CR-690 -- a span reaches the picture only while it is fixed (FX-1, S-532), so a span set here is fixed too.
+// Spec: FX-1, S-532
 // Why: the fit range holds days (FX-1), so a start or finish given with a time of day names its day.
 export const withSpan = (document: Document, start: string | null, finish: string | null): Document => ({
   ...document,
@@ -157,7 +157,7 @@ export function exportStage(
       written.push(write)
       return { ok: true, openedFile: { kind: 'writable', fileName: write.suggestedFileName } }
     },
-    // Why: CR-827 -- IF-3 also hands a file to the browser's download without a chooser (IO-10, FR-068).
+    // Spec: IF-3, IO-10, FR-068
     downloadFile: (fileName: string, bytes: Uint8Array) => {
       downloaded.push({ fileName, bytes })
     },

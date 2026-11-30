@@ -79,7 +79,7 @@ test.describe('CR-617 -- the report window on the shipped build', () => {
     }
   })
 
-  // Why: CR-781 -- IC-107 looks pressed while the window is open (RW-1, S-451); a window closed alone leaves the marks but not the look.
+  // Spec: IC-107, RW-1, S-451
   test('RW-1: IC-52 closes the window alone, and IC-107 stands pressed only while the window is open', async () => {
     const stage = await opened()
     try {

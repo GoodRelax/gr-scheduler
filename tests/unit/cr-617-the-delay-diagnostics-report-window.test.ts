@@ -85,8 +85,8 @@ const SESSION = { screen: { screenLanguage: 'ja' } } as unknown as ScreenSession
 
 const CANVAS = { x: 0, y: 40, width: 1000, height: 600 }
 
-// Why: CR-723 -- the table's view (Visibility column, Schedule Filter, column filters, sort) is the document's, so it is
-// handed in beside the window and the steps that change it answer it back.
+// Why: the table's view is handed in beside the window,
+// and the steps that change it answer it back.
 const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const viewOf = (window: DelayDiagnosticsReportWindow, view: TableView = NO_VIEW) =>

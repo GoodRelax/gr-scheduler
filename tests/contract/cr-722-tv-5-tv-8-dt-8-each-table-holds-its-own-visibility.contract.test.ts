@@ -33,8 +33,8 @@ describe('CR-722 the manuscript these cases are driven by', () => {
   })
 })
 
-// Why: CR-723 -- the Visibility is the table's view the document holds (FR-151), so a case reads it off the view.
-// CR-851: the view IS the table window, and an absent key reads false or no row (JDG-3309).
+// Spec: FR-151
+// Why: the view IS the table window, and an absent key reads false or no row.
 const visibilityOf = (view: TableView): TableVisibility => view
 const checkedOf = (view: TableView): readonly number[] => [...((visibilityOf(view) as TaskTableWindow).checkedTaskUids ?? [])].sort((a, b) => a - b)
 const startingViewOf = (table: 'searchWindow' | 'delayDiagnosisReportWindow'): TableView => tableViewOf(openedFrom(documentText()).documentSettings ?? {}, table)

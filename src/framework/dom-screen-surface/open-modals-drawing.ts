@@ -549,7 +549,7 @@ function helpLegalLeadStyle(): string {
   return `float:left;margin-right:${NOT_STORED_HELP_SIZES['S-436']}em;`
 }
 
-// Spec: IMPS-1085, IMPS-1086, IMPS-1088, IMPS-1091, IMPS-1089
+// Spec: IMPS-1085, IMPS-1086, IMPS-1088, IMPS-1091, IMPS-1089, IMPS-2011
 /** @purity non-pure */
 function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: HTMLElement; readonly fullText: HTMLElement } {
   const legal = made(host, 'div', helpLegalStyle())
@@ -557,6 +557,8 @@ function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: H
   copyright.append(linkElement(host, NOT_STORED_HELP_SIZES['S-459'], modal.copyrightNotice, STYLE.helpLink))
   const licensedUnder = made(host, 'div', helpLegalLeadStyle())
   licensedUnder.textContent = modal.helpLegal.licensedUnder
+  const built = (modal.helpLegal.buildVersion ?? '') === '' ? [] : [made(host, 'div', helpLegalLeadStyle())]
+  for (const line of built) line.textContent = modal.helpLegal.buildVersion ?? ''
   const fullText = made(host, 'details', '')
   const summary = made(host, 'summary', STYLE.helpLegalSummary)
   summary.textContent = modal.helpLegal.fullText
@@ -567,7 +569,7 @@ function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: H
     line.textContent = text
     fullText.append(line)
   }
-  legal.append(copyright, licensedUnder, fullText)
+  legal.append(copyright, licensedUnder, fullText, ...built)
   return { legal, fullText }
 }
 

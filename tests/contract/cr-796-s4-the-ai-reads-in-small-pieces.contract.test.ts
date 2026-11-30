@@ -197,7 +197,7 @@ function searchedDocument(searchWindow: Loose = {}): Document {
 }
 
 const uidsOf = (page: SearchWindowPage): number[] => page.taskRows.map((one) => one.taskUid)
-// Why: T-372 -- a value filter hides values, a date filter keeps the days firstDay to lastDay (either end open).
+// Spec: T-372
 const filter = (column: string, hiddenValues: string[], fromDate: string | null = null, toDate: string | null = null): Loose =>
   fromDate === null && toDate === null
     ? { type: 'values', column, hiddenValues, isBlankHidden: false }

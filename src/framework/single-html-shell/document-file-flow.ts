@@ -205,7 +205,7 @@ function defaultDocumentSettings(): DocumentSettings {
     }
     foundAt[leaf] = value
   }
-  return built as unknown as DocumentSettings
+  return built as DocumentSettings
 }
 
 const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = defaultDocumentSettings()
@@ -246,6 +246,12 @@ export function readBuildVersionUtc(): string | null {
 
 // Why: the head does not change while the page runs, so the version is read once, when this unit loads.
 const BUILD_VERSION_UTC = readBuildVersionUtc()
+
+// Trap: a function, not the constant; frame-loop.ts imports this unit, so the constant is unset while that one loads.
+/** @purity semi-pure-immutable */
+export function pageBuildVersionUtc(): string | null {
+  return BUILD_VERSION_UTC
+}
 
 interface WriteMoment {
   readonly savedAt: string

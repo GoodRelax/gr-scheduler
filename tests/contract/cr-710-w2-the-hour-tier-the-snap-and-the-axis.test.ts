@@ -284,7 +284,7 @@ describe('FR-158, TX-1, TX-2: the clock reads in 24 hours, the hour is not padde
   it('table T-375 gives the two forms of the name label day and the long form of the clock', () => {
     expect(cellOf('T-375', 'TX-1', '時刻を表示しない')).toBe('6/3')
     expect(cellOf('T-375', 'TX-1', '時刻を表示する')).toBe('6/3 10:00')
-    // Why: CR-794 -- the tip day is yyyy/mm/dd with the year and a padded hour (TL-10); only the name label keeps 6/3.
+    // Spec: TL-10
     expect(cellOf('T-375', 'TX-2', '時刻を表示しない')).toBe('yyyy/mm/dd (曜)')
     expect(cellOf('T-375', 'TX-2', '時刻を表示する')).toBe('yyyy/mm/dd (曜) hh:mm')
     expect(cellOf('T-375', 'TX-4', '時刻を表示する')).toBe('yyyy/mm/dd H:MM')

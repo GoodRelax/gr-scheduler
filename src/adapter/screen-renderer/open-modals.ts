@@ -396,12 +396,16 @@ function commandsOnSurface(surface: string, language: DisplayLanguage): readonly
     .map((row) => commandItemFor(row.specTableRowId, language))
 }
 
-// Spec: IMPS-1088
+const BUILD_VERSION_SLOT = '{version}'
+
+// Spec: IMPS-1088, IMPS-2011
 /** @purity pure */
-function helpLegalWords(language: DisplayLanguage): HelpModal['helpLegal'] {
+function helpLegalWords(language: DisplayLanguage, buildVersionUtc: string | null): HelpModal['helpLegal'] {
+  const buildWords = HELP_LEGAL_WORDS_BY_PART.get('buildVersion')?.text[language] ?? NO_WORDS
   return {
     licensedUnder: HELP_LEGAL_WORDS_BY_PART.get('licensedUnder')?.text[language] ?? NO_WORDS,
     fullText: HELP_LEGAL_WORDS_BY_PART.get('fullText')?.text[language] ?? NO_WORDS,
+    buildVersion: buildVersionUtc === null ? NO_WORDS : buildWords.split(BUILD_VERSION_SLOT).join(buildVersionUtc),
   }
 }
 
@@ -471,7 +475,11 @@ function openSurfaceNameOf(session: ScreenSession): string | null {
 
 // Spec: FR-036, FR-038, T-335, HN-4, WB-4, HN-6
 /** @purity pure */
-export function helpModalFromSession(session: ScreenSession, area: HelpWindowArea): HelpModal | null {
+export function helpModalFromSession(
+  session: ScreenSession,
+  area: HelpWindowArea,
+  buildVersionUtc: string | null = null,
+): HelpModal | null {
   const help = session.screen.helpDisplayState
   if (help.kind === 'hidden') return null
   const helpLanguage = session.screen.helpLanguage ?? displayLanguageOf(session)
@@ -490,7 +498,7 @@ export function helpModalFromSession(session: ScreenSession, area: HelpWindowAre
     attributions: license.attributions,
     downloadLink: helpDownloadLink(helpLanguage),
     aboutLink: helpAboutLink(helpLanguage),
-    helpLegal: helpLegalWords(helpLanguage),
+    helpLegal: helpLegalWords(helpLanguage, buildVersionUtc),
     blockNotes: helpBlockNotes(helpLanguage),
     area,
   }

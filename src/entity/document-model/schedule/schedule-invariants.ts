@@ -67,7 +67,7 @@ function calendarsOf(schedule: ScheduleData): NonNullable<ScheduleData['calendar
 
 /** @purity pure */
 function grsRowOf(task: Task): Readonly<Record<string, unknown>> | null {
-  return rowOf((task as unknown as Readonly<Record<string, unknown>>)['grs'])
+  return rowOf(Reflect.get(task, 'grs'))
 }
 
 /** @purity pure */
@@ -306,7 +306,7 @@ function rowsIn(held: unknown, entity: string, at: string): readonly DocumentRow
 function documentRowsOf(schedule: ScheduleData): DocumentRows {
   const arrays: RowArray[] = []
   const all: DocumentRow[] = []
-  const group = schedule as unknown as Readonly<Record<string, unknown>>
+  const group: Readonly<Record<string, unknown>> = { ...schedule }
 
   for (const entry of ENTITY_ROWS) {
     if (entry.scheduleKey === null) continue

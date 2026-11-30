@@ -46,14 +46,13 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
   readonly colorField: readonly { readonly part: string; readonly text: Record<DisplayLanguage, string> }[]
 }
 
-// Why: CR-690 -- the place moved to table T-369 (FO-2, the first field under the GRS reset entrance FO-1).
+// Spec: T-369, FO-2, FO-1
 const CLAUSE_FIRST_FIELD =
   '`GRS` は、テーマ色を選ぶ入口を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の欄として置くこと。`GRS` は、テーマ色を選ぶ入口の置き場を、`FR-072` の 表 T-369 の `FO-2` とすること'
 const CLAUSE_ROWS_IN_ORDER =
   '`GRS` は、テーマ色の欄に、表 T-305 の行を表 T-305 の順に、1 段に `_assets/tbl-settings.md` の 表 T-206 の `S-368` 個ずつ並べること。'
 const CLAUSE_SWATCH_PAINT =
   '`GRS` は、テーマ色の欄の各行の見本を、行の色相で解いた `_assets/tbl-settings.md` の 表 T-236 の `S-151` の、いま描いている明暗の値で塗ること。'
-// Why: CR-690 -- the field is the swatch rows alone; the chosen swatch is ringed and each swatch's tooltip is its word.
 const CLAUSE_NAME_AND_VALUE = '`GRS` は、テーマ色の欄の名を、`FR-038` の辞書が 表 T-104 の `K-60` に持つ語とすること。'
 const CLAUSE_TOOLTIP = '`GRS` は、テーマ色の欄の各見本のツールチップを、`FR-038` の辞書の `themeHues` が行に持つ語とすること。'
 const CLAUSE_NO_ROW =
@@ -236,7 +235,7 @@ function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
 }
 
 function hueField(panel: PropertiesPanel): PropertyField {
-  // Why: CR-856 -- FO-18 (the basic information, T-224) now heads the face; K-60 is the first field after it.
+  // Spec: FO-18, T-224, K-60
   const first = panel.fields.find((one) => one.row === K_60)
   if (first === undefined) throw new Error('the document settings panel has no field at all')
   return first
@@ -450,7 +449,7 @@ describe('CR-557 S-2 -- nothing else enters the field, and every other setting i
     // Why: CR-755 (FO-15) -- the display time zones are four rows, the setting's row and its number.
     const placed = ['K-125', 'K-85', 'K-143', 'K-71', 'IC-44', 'K-142', 'K-141', 'K-140', 'K-146', 'K-144', 'K-145:1', 'K-145:2', 'K-145:3', 'K-145:4', 'FO-17', 'IC-162']
     const withControls = ['K-125', 'K-85', 'K-143', 'K-71', 'IC-44', 'K-142', 'K-141', 'FX-6', 'K-140', 'K-146', 'K-144', 'K-145:1', 'K-145:2', 'K-145:3', 'K-145:4', 'FO-17', 'IC-162']
-    // Why: CR-856 -- the T-224 items (PF-*) are placed by IMPS-2009 / IMPS-2010 (IMPS-100), so they are not part of this list.
+    // Why: the T-224 items (PF-*) are placed by IMPS-2009 / IMPS-2010 (IMPS-100), so they are not part of this list.
     const rest = settingsPanel().fields.filter((one) => one.row !== K_60 && !one.row.startsWith('PF-'))
     expect(rest.length, 'premise: the panel shows other settings too').toBeGreaterThan(0)
     expect(rest.filter((one) => one.isEditable).map((one) => one.row)).toEqual(placed)

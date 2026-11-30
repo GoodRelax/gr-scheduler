@@ -311,7 +311,7 @@ describe(`RW-19 / PE-8 / PE-10 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     expect(currentUids(stage)).toEqual([LATE])
   })
 
-  // Why: CR-797 -- the diagnosis is made again only on IC-168 and IC-107 (FR-130), so a row leaves the table, and its mark goes with it, only then.
+  // Spec: IC-168, IC-107, FR-130
   it(`${RW_19_MARK_GONE} -- the rebuild is IC-168`, async () => {
     const stage = await diagnosed()
     expect(reportUids(stage), 'premise: AHEAD has no row').not.toContain(AHEAD)

@@ -95,7 +95,8 @@ function movedRow<TRow extends object>(
   let held = row
   const marks: ShiftMark[] = []
   for (const column of columns) {
-    const text = row[column] as unknown as string | undefined
+    const cell: unknown = row[column]
+    const text = typeof cell === 'string' ? cell : undefined
     const moved = movedText(text, sideOf(column), shift)
     if (moved === null) continue
     marks.push({ isPulled: moved.isPulled, outside: moved.isAccepted ? null : `${what} ${column}=${String(text)}` })
