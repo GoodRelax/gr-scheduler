@@ -397,7 +397,7 @@ describe(`FR-106 (MUST NOT) -- ${FR_106_NO_DISPLAY_SCALE}`, () => {
 })
 
 describe('CR-427 section 9 -- what the change request leaves open', () => {
-  // Why: DFC-3447 -- PND-445 (JDG-300) asked for the host default where IN-2 named no shape; table T-266 now names
+  // Spec: IN-2, T-266
   // Why: PK-3 for GA-7 / GA-8 and PK-5 for GA-15 .. GA-17, so the case follows the manuscript as it stands.
   it('GA-7 / GA-8 / GA-15 / GA-16 / GA-17: milestone figures and the fade corners show the T-269 shape table T-266 names (PK-3, PK-5) with their fallbacks, not the host default (CR-427 questions 1 and 2, DFC-3447)', () => {
     const T_269_PK_5_ON_MILESTONES = '`GRS` は、マイルストーンの上の「掴めることの合図」（表 T-028 の `IN-2`）を `PK-5` に置き換えること。'

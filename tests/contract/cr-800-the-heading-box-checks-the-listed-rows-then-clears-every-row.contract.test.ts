@@ -325,7 +325,7 @@ const headingPress = (probe: Probe, part: Partial<Visibility>, word: string, isS
   return probe.press(part, word, { kind: 'shown', keys, isShown, isHeading: true })
 }
 
-// Why: CR-801 -- the host raises isShown true from an empty box and false from a checked one, so a case presses by the state the box reads.
+// Why: a case presses by the state the box reads.
 const derivedPress = (probe: Probe, part: Partial<Visibility>, word: string): TableView =>
   headingPress(probe, part, word, probe.heading(viewWith(probe.base, part), word) === 'empty')
 
@@ -360,7 +360,6 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 / T-347 DT-8 / T-371 RQ-1 ($name) -- �
     expect(probe.heading(viewWith(NO_ROW_CHECKED, probe.visibilityOf(listed)), probe.narrowWord)).toBe('checked')
   })
 
-  // Why: CR-801 -- the state is read over the whole table, so a row the word keeps out of the list still makes the box checked.
   it('SQ-10: only rows out of view checked reads checked', () => {
     const listed = probe.listed(NO_ROW_CHECKED, probe.narrowWord)
     const outOfView = probe.everyKey.filter((one) => !listed.includes(one))
@@ -437,7 +436,6 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 入っているときに押
     expect(probe.heading(cleared, '')).toBe('empty')
   })
 
-  // Why: CR-801 -- a checked box clears whatever is checked, so a press never adds on top of rows checked out of view.
   it('SQ-10: one listed row checked, the heading press clears every row', () => {
     const first = probe.everyKey[0] as Key
     const part = probe.visibilityOf([first])
@@ -501,7 +499,6 @@ describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
     expect(unassignedCheckedOf(stayed)).toBe(false)
   })
 
-  // Why: CR-801 -- the (Unassigned) row alone checked makes the box checked, so the press clears it though the word does not list it.
   it('RQ-1: the (Unassigned) row checked out of view, the heading press clears it', () => {
     const part = { isUnassignedChecked: true }
     expect(LIST_PROBE.heading(viewWith(LIST_PROBE.base, part), LIST_PROBE.narrowWord)).toBe('checked')

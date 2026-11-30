@@ -3566,6 +3566,13 @@
     "ja": "ライセンス全文",
     "en": "Full license text"
    }
+  },
+  {
+   "part": "buildVersion",
+   "text": {
+    "ja": "ビルド {version}",
+    "en": "Build {version}"
+   }
   }
  ],
  "helpNotes": [

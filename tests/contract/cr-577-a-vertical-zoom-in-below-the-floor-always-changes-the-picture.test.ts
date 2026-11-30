@@ -589,8 +589,8 @@ describe('the scenes stand where the manuscript puts them', () => {
   )
 })
 
-// Why: DFC-1024 -- the default timeout reds these cases on a loaded machine though they pass
-// alone; an explicit ceiling, not a retry (JDG-642).
+// Why: the default timeout reds these cases on a loaded machine though they pass
+// alone; an explicit ceiling, not a retry.
 const LOADED_MACHINE_TIMEOUT_MS = 60_000
 
 describe('T1 / T2 -- sample-large-erp-program.ja.xml opened at the FR-055 fit', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {

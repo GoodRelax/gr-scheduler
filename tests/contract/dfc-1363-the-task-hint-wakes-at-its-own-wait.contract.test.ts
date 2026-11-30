@@ -19,7 +19,7 @@ const EZ_6_WAIT =
 const EZ_6_TWO_VALUES = '`GRS` は、待ち時間を、`EZ-2` の待ち（`S-124`）とは別の値の `S-439` として持つこと'
 const EZ_6_FROM_THE_STOP = '⚠️ 待ちを数え始めるのは、`EZ-2` と違い、ポインターが止まった時である'
 const S_439_APART = '⚠️ **`S-124` とは別の値である** —— 片方を選び直しても、もう片方は動かない（`EZ-6`）。'
-// Why: CR-793 -- S-439 was shortened from 1000 to 500 ms (JDG-2701); it is still the longer of the two waits.
+// Spec: S-439
 const S_439_CHOSEN = '⚠️ **500 は、利用者が選んだ値である**（2026-10-17 に 1000 から縮めた'
 const S_439_LONGER = 'アイコンの説明（`S-124`）より長いのは、日程の上をなぞる手を説明が覆わないためである。'
 const S_439_FROM_THE_STOP = '⚠️ **待ちは、ポインターがタスクの上で止まった時から数える**（`EZ-6`）'

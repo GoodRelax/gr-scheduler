@@ -323,7 +323,7 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
     const on = (await api.showOnlyTasks([1, 2])) as unknown as Json
     expect(on['isAccepted'], JSON.stringify(on)).toBe(true)
     expect(isFilterOnIn(read())).toBe(true)
-    // Why: CR-798 -- the saved list is the checked tasks, so the named tasks are the ones held checked.
+    // Why: the saved list is the checked tasks, so the named tasks are the ones held checked.
     const checkedWhileOn = searchPanelOf(read())['checkedTaskUids']
     expect(checkedWhileOn).toEqual([1, 2])
 

@@ -196,7 +196,7 @@ function dragThrough(loop: FrameLoop, press: Point, path: readonly Point[]): { r
   return { moves, release }
 }
 
-// Why: FR-031 -- following the pointer is a picture, not an edit, so no move writes either.
+// Spec: FR-031
 function expectNoWrite(result: { readonly moves: readonly Written[]; readonly release: Written }, what: string): void {
   for (const move of result.moves) {
     expect(move.kinds, `${what}: a move wrote to the document`).toEqual([])

@@ -68,8 +68,7 @@ const WIDTH_ROW: Readonly<Record<string, string>> = {
   'DT-8': 'S-496',
 }
 
-// Spec: RW-9
-// Why: CR-856 -- RW-9 gives DT-10 no width setting (it is always measured), so it has no T-206 row to start at.
+// Spec: RW-9, DT-10, T-206
 const MEASURED_ONLY: ReadonlySet<string> = new Set(['DT-10'])
 
 /** @purity pure */

@@ -168,7 +168,7 @@ interface HandleSpec {
   readonly size?: number
   readonly queried?: FilePermissionState
   readonly requested?: FilePermissionState
-  // Why: PND-105 -- a browser that has handles but neither permission member.
+  // Why: a browser that has handles but neither permission member.
   readonly withoutPermissionApi?: boolean
   readonly getFileFails?: Failure
   readonly queryFails?: Failure

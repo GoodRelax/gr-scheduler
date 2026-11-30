@@ -296,7 +296,7 @@ describe('表 T-206 -- the two rows FR-031 says the bounds are', () => {
   })
 })
 
-// Why: DFC-1024 -- the default timeout reds these cases on a loaded machine though
+// Why: the default timeout reds these cases on a loaded machine though
 // they pass alone; an explicit ceiling, not a retry.
 const LOADED_MACHINE_TIMEOUT_MS = 60_000
 

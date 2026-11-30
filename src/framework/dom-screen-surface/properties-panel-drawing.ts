@@ -438,7 +438,7 @@ function holdTypedEntry(
 ): void {
   if (typedByRow === null) return
   if (control.isFocusTarget === true || !typedByRow.has(row)) {
-    typedByRow.set(row, drawn as unknown as TextEntryControl)
+    typedByRow.set(row, drawn as Element & TextEntryControl)
   }
 }
 
@@ -720,7 +720,7 @@ function holdColorFocusTarget(
   const swatches = slots.filter((one) => one.getAttribute(FIELD_ROW_ATTRIBUTE) === row)
   const target = swatches.find((one) => one.getAttribute(PRESSED_ATTRIBUTE) === PRESSED_VALUE) ?? swatches[0]
   if (focusByRow === null || target === undefined || focusByRow.has(row)) return
-  focusByRow.set(row, target as unknown as TextEntryControl)
+  focusByRow.set(row, target as HTMLElement & TextEntryControl)
 }
 
 // Spec: CV-9, CV-4, S-338, IMPS-33, IMPS-34
@@ -1048,7 +1048,7 @@ function holdAssigneeFocus(
     open()
     focusFilter(options)
   }
-  typedByRow?.set(row, filter as unknown as TextEntryControl)
+  typedByRow?.set(row, filter)
 }
 
 /** @purity non-pure */

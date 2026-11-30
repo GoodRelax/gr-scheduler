@@ -14,8 +14,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const ONLY_A_PERSON_WRITES_THE_PARENT =
   '`GRS` は、`parentTaskUid` を、人が親タスク設定のドラッグ（表 T-351）で結んだとき、または矢印の `Delete`（`PTL-11`）かパネルの ×（`PTL-17`）で外したときだけ書くこと。'
 
-// Spec: IX-12, T-241
-// Why: CR-690 -- the span reaches the screen only through the fit (FX-2); setting and fixing it never moves the view.
+// Spec: IX-12, T-241, FX-2
 const SPAN_DOES_NOT_MOVE_THE_SCREEN =
   '`GRS` は、期間を当てる時を、全体表示（本要求、入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-10`）と、画像の書き出し（表 T-024 の `IO-3`・`IO-4`・`IO-6`、`FR-025` の 表 T-241 の `IX-12` 〜 `IX-16`）の 2 つだけとすること —— 固定していても、パン・ズーム・スクロールは今どおり期間の外を見せる。期間を変えたとき・固定に入れたときも画面は動かさず、次に全体表示を押したときに当たる。'
 

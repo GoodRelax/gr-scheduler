@@ -260,6 +260,7 @@ import {
   askToOpenDroppedFile,
   documentFileFlowOf,
   NO_FILE_SAVED,
+  pageBuildVersionUtc,
   takeInHandedDocument,
   OPEN_ROUTE_FROM_CHOOSER,
   OPEN_ROUTE_REOPEN,
@@ -1094,6 +1095,7 @@ interface ScreenViewReadingsTaken {
   readonly isParentTaskLinksShown?: boolean
   readonly parentTaskChoice?: NonNullable<ScreenViewReadings['parentTaskChoice']> | null
   readonly jumpRipple?: ScreenViewReadings['jumpRipple']
+  readonly buildVersionUtc?: string | null
 }
 
 /** @purity pure */
@@ -3287,6 +3289,7 @@ export function frameLoop(
           ...parentTasks.readings(session, delayDiagnosticsShown),
           isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(delayDiagnosticsShown, windows.report()),
           jumpRipple: owedJump.rippleOf(session.screen, layout, geometry, regions),
+          buildVersionUtc: pageBuildVersionUtc(),
         }),
       )
     isTooltipStanding = screenView.tooltips.length > 0

@@ -42,8 +42,7 @@ const WH_12_NO_TOOLTIP = 'ツールチップも持たない（利用者の判断
 const FO_17_ABOVE_FO_16 = '`GRS` は、全体日程シフトの欄を `FO-16` の上に置くこと。'
 const FR_159_ONE_UNDO = '`GRS` は、移した結果をまとめて 1 度に書くこと。`GRS` は、取り消しを 1 度押せば全部の日付が元へ戻るようにすること'
 
-// Spec: T-369
-// Why: CR-755 -- FO-15 is four rows; the last of them stands right above FO-17.
+// Spec: T-369, FO-15, FO-17
 const FACE_ROW_OF_FO_15 = 'K-145:4'
 const FACE_ROW_OF_FO_16 = 'IC-162'
 const LINE_BREAK = '\n'
@@ -219,7 +218,7 @@ describe('FR-159 / QN-15 -- Apply asks like the Time Shift, and only "proceed" w
     expect(settings?.fitDayRange).toEqual(WORKED().documentSettings?.fitDayRange)
   })
 
-  // Why: DFC-2761 -- FR-159 brings every date back with one undo and WH-7 moves S-77; the shell keeps the moved scrollDate (UN-8 keeps scrolling out of undo).
+  // Spec: FR-159, WH-7, S-77, UN-8
   it.fails(`UN-13 / FR-159: ${FR_159_ONE_UNDO} -- S-77 scrollDate is back too`, async () => {
     const stage = await moved()
     const leftEdgeDayOf = (document: Document): unknown => (document.documentSettings?.scrollPosition as Loose | undefined)?.['leftEdgeDay']

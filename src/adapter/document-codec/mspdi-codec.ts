@@ -812,6 +812,7 @@ function weekDaysOfCalendar(calendar: XmlElement): readonly WeekDay[] | null {
     const columns = readColumns(element, 'WeekDay', WEEKDAY_COLUMNS)
     const workingTimes = workingTimesOf(element, PATHS.weekDayWorkingTime)
     if (typeof columns.values['dayType'] !== 'number' || workingTimes === null) return null
+    // Trap: a row without a numeric dayType breaks the working-day lookup; dayType is checked just above
     weekDays.push(rowWithTimes(element, PATHS.weekDay, columns, workingTimes) as unknown as WeekDay)
   }
   return weekDays

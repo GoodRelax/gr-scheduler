@@ -316,7 +316,7 @@ describe('FR-031 / 表 T-027 -- 対象と対象外を、同じ書き込みの経
     expect(one.depth()).toBe(1)
   })
 
-  // Why: CR-690 -- UN-16 also names the width's fix (table T-368), which setTaskGroupPanelWidthFixed writes.
+  // Spec: UN-16, T-368
   it('UN-16 names one requirement, and table T-108 gives it the width and its fix', () => {
     expect(UN_16_REQUIREMENTS.sort()).toEqual(['FR-052'])
     expect(UN_16_COMMANDS.map((oneCell) => oneCell.commandRow)).toEqual(['CM-111'])

@@ -311,8 +311,7 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     expect(uidsOf(marked), 'Bravo stays hidden by the progress filter').not.toContain(2)
   })
 
-  // Why: CR-798 -- the Visibility column (DT-8) holds no value list and no column filter, so an unchecked row never hides a row from the list
-  // and the jump neither checks nor unchecks it (the checks are the Schedule Filter's, SJ-0).
+  // Spec: DT-8, SJ-0
   it('③ the Visibility column (DT-8) hides no row: an unchecked row stays in the list and the jump leaves the checks as they were', () => {
     const checkedOne: Pane = { ...OPENED, view: { ...OPENED.view, checkedTaskUids: [1] } }
     expect(uidsOf(checkedOne), 'Task 3 is unchecked and still listed').toContain(3)

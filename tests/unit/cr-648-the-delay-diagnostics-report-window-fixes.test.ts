@@ -86,7 +86,7 @@ const REPORT: DelayDiagnosticsReport = {
   lateDays: [],
 }
 
-// Why: CR-723 -- the table's view is the document's and is handed in beside the window; none is set here.
+// Why: the table's view is handed in beside the window; none is set here.
 const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession

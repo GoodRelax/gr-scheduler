@@ -106,7 +106,7 @@ function composeAll(wired: Wired, field: FakeElement): void {
   for (const text of COMPOSING_STEPS) {
     field.value = text
     fire(wired.built, wired.layer, 'input', field, { isComposing: true })
-    // Why: SV-2 -- the very same node is still the word field, with the composed text in it.
+    // Spec: SV-2
     expect(wired.wordFieldIn()).toBe(field)
     expect(field.value).toBe(text)
   }

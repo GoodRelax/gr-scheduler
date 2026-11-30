@@ -1626,7 +1626,7 @@ const PROBES: readonly Probe[] = [
       const start = await read(p)
       const before = start.clipboardWrites + start.notices.length
       await press(p, 'IC-3')
-      // Why: DFC-2413 -- the picture reaches the seam about 350 ms after the press (500 ms loaded), past
+      // Why: the picture reaches the seam about 350 ms after the press (500 ms loaded), past
       // Why: one QUIET_MS pair, and leaves the drawing unchanged, so settled() read it before it came.
       const deadline = Date.now() + IO_6_REACH_MS
       while (Date.now() < deadline) {

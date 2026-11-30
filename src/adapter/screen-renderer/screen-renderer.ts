@@ -493,7 +493,7 @@ export interface HelpModal extends OpenSurface {
   readonly attributions: readonly string[]
   readonly downloadLink: HelpLink
   readonly aboutLink: HelpLink
-  readonly helpLegal: { readonly licensedUnder: string; readonly fullText: string }
+  readonly helpLegal: { readonly licensedUnder: string; readonly fullText: string; readonly buildVersion?: string }
   readonly blockNotes: readonly { readonly block: string; readonly text: string }[]
   readonly area: HelpWindowArea
   readonly place?: WindowPlace
@@ -733,6 +733,8 @@ export interface GuideCursorLabel {
 
 export interface ScreenViewReadings {
   readonly openedFileName: string | null
+  // Why: the page's own build version (grs-build-version); absent or null on a page that was not built.
+  readonly buildVersionUtc?: string | null
   readonly fileSavedAt: string | null
   readonly jumpRipple?: JumpRipple | undefined
   readonly fileSavedByteLength: number | null
@@ -956,7 +958,7 @@ export function screenViewFromRegions(
   readings: ScreenViewReadings,
 ): ScreenView {
   const language = displayLanguageOf(session)
-  const help = helpModalFromSession(session, helpWindowAreaOf(regions))
+  const help = helpModalFromSession(session, helpWindowAreaOf(regions), readings.buildVersionUtc ?? null)
   const shown: Omit<ScreenView, 'tooltips'> = {
     language,
     frame: screenFrameFromRegions(regions, settings, session, readings),

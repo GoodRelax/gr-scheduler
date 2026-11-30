@@ -43,7 +43,7 @@ const IX_4_CAP =
 const IX_10 =
   'りの空白 | 絵の高さ（全体表示時の期間を固定していなければ縮めた絵の高さ、固定していれば `IX-15` の高さ）が `S-81` の高さに満たないとき、`GRS` は、余りを空白のままとすること'
 const IX_10_NO_TASK_GROUPS = '`GRS` は、余りを空白のままとすること —— タスクグループを足して埋めると、画面に無いものが出る。'
-// Why: CR-690 -- the old span row retired; its rules are FX-1 and FX-5 of table T-367, and the span reaches the picture only fixed.
+// Spec: T-367, FX-1, FX-5
 const IX_17_BOTH = '`GRS` は、`S-518` と `S-519` を、ともに `null` か、ともに日付を持つものとすること。'
 const IX_17_COPY = '読んだ文書か 表 T-108 の `CM-111`（`set` の `fitDayRange`）の期間が片方だけ日付を持つとき、`GRS` は、もう片方に同じ日をコピーすること。'
 const IX_17_REFUSE = 'もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、届いた値を拒むこと。もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、表 T-233 の `RS-58` を告げること。'

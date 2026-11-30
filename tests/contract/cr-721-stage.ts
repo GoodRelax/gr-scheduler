@@ -125,8 +125,8 @@ export function sessionIn(language: DisplayLanguage): ScreenSession {
   return { ...shown, screen: { ...shown.screen, screenLanguage: language, helpLanguage: language } } as unknown as ScreenSession
 }
 
-// Why: CR-723 -- the table view (Visibility column, Schedule Filter, column filters, sort) is the document's, the panel
-// holds only the screen's own values, so a case carries both together as one pane and threads it through the steps.
+// Why: a case carries the table view and the panel together as one pane
+// and threads it through the steps.
 export const NO_VIEW: TableView = NO_ROW_CHECKED
 
 export interface Pane {

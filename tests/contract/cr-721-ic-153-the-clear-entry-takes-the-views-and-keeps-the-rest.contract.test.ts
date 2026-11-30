@@ -70,7 +70,6 @@ const visibilityOf = (view: Pane['view']): Record<string, unknown> => {
   return { checkedTaskUids: held['checkedTaskUids'], isScheduleFilteredByChecks: held['isScheduleFilteredByChecks'] }
 }
 
-// Why: CR-723 -- the clear answers the panel with its filter shut and the view with its filters and sort gone.
 const cleared = (pane: Pane): Pane => searchPanelWithTableViewsCleared(pane.panel, pane.view)
 
 const filteredAndSorted = (): Pane => {
@@ -132,7 +131,7 @@ describe('FR-151 T-330 SV-1 -- what the clear keeps: the words, the Visibility v
     expect(after.panel.table).toBe('tasks')
   })
 
-  // Why: CR-800 -- the Visibility column holds no column filter and no IC-122; its heading box checks rows, and a checked row is a Visibility value, which the clear keeps.
+  // Spec: IC-122
   it('the rows the heading box of the Visibility column checked are Visibility values, so the clear keeps them', () => {
     const allChecked = changed(KEPT, { kind: 'shown', column: 'SQ-10', keys: TASK_UIDS, isShown: true, isHeading: true })
     expect([...(checkedTaskUidsOf(allChecked.view) ?? [])].sort((a, b) => a - b), 'premise: the heading box checked every task').toEqual([1, 2, 3])

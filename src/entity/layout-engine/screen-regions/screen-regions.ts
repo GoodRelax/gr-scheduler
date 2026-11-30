@@ -116,7 +116,7 @@ function storedRulerHeightPxOf(settings: Pick<DocumentSettings, 'fontSizePreset'
 
 /** @purity pure */
 function drawnNumberOf(drawn: DrawnSettings, key: string, stored: () => number): number {
-  const held = (drawn as unknown as Readonly<Record<string, unknown>>)[key]
+  const held: unknown = Reflect.get(drawn, key)
   return typeof held === 'number' ? held : stored() * displayRatioOf(drawn)
 }
 

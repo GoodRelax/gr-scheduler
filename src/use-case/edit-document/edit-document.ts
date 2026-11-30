@@ -461,7 +461,7 @@ export function editedRecord<T extends object, S extends object, C extends strin
   if (both !== undefined) return { ok: false, pointer: both, fault: 'fieldSetAndCleared' }
   const unlisted = clear.find((pointer) => !(clears as readonly string[]).includes(pointer))
   if (unlisted !== undefined) return { ok: false, pointer: unlisted, fault: 'malformedRequest' }
-  let row = held as unknown as Record<string, unknown>
+  let row: Record<string, unknown> = Object.fromEntries(Object.entries(held))
   for (const pointer of setPointers) {
     const keys = keysOfPointer(pointer)
     row = withLeafAt(row, keys, valueAt(edit.set as object, keys))
