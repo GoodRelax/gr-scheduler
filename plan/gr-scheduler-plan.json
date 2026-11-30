@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-11-29T23:49:00Z",
+    "scheduleDataUpdatedAt": "2026-11-30T01:01:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-11-29T23:49:00Z",
+    "fileSavedAt": "2026-11-30T01:01:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -73,7 +73,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 607,
+    "highestIssuedUid": 608,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-11-30T08:49:00"
+      "statusDate": "2026-11-30T10:01:00"
     },
     "calendars": [
       {
@@ -2057,8 +2057,8 @@
       {
         "uid": 221,
         "name": "🌑 新機能の合流と GT-2・push",
-        "start": "2026-11-30T11:04:00",
-        "finish": "2026-11-30T14:04:00",
+        "start": "2026-11-30T12:16:00",
+        "finish": "2026-11-30T15:16:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -5559,8 +5559,8 @@
       {
         "uid": 297,
         "name": "🌑 CR-853(拡大縮小の戦略)の当て",
-        "start": "2026-11-30T08:49:00",
-        "finish": "2026-11-30T09:19:00",
+        "start": "2026-11-30T10:01:00",
+        "finish": "2026-11-30T10:31:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "CR-851 の当て（296）の後。見積は 1 つの CR の当ての実績の中央値 36.5 分（CR-825・826・830・831・767 の 3 波・768 C）を 15 分に丸めて 30 分。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -5603,8 +5603,8 @@
       {
         "uid": 298,
         "name": "🌑 CR-854(変更履歴の窓・パレットのボタン・履歴を足す/直す/消す命令)の起草と当て",
-        "start": "2026-11-30T08:49:00",
-        "finish": "2026-11-30T11:19:00",
+        "start": "2026-11-30T10:01:00",
+        "finish": "2026-11-30T12:31:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "利用者「調整役にいって「あとで」CRを起こしてもらえ。 一旦は計画をJSONに書いてもらうだけでいい。」（JDG-3332）。パレットの下の段の右端（二重カーソルから離す。履歴があれば緑）・窓は新しい順、列は changedAt・affectedArea・changeDescription・reason・note・changedBy、1 つ消す/全部消す（全部のときだけ問う）、取り消せる、ほかの検索の窓と同じ絞り、タスクへは飛ばない・applyCommands の命令。文書の形は CR-851 にある。CR-851 の当て（296）の後。見積は名前付きのフィルタの起草 243 と実装 245 の見積の和。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -6227,8 +6227,8 @@
       {
         "uid": 222,
         "name": "🌑 実測待ちの行を出荷ビルドで押す(1/3: 日程表・パネル・ドラッグ)",
-        "start": "2026-12-01T10:43:57",
-        "finish": "2026-12-01T11:58:57",
+        "start": "2026-12-01T15:28:57",
+        "finish": "2026-12-01T16:43:57",
         "milestone": false,
         "percentComplete": 0,
         "notes": "実測待ち 約 525 行。Playwright で画面ごとに押し、実測済へ。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
@@ -6507,8 +6507,8 @@
       {
         "uid": 27,
         "name": "🌑 W4(アダプタ層の分割)の前半 CR-578→579→580 の実装(偶然の写し DFC-1071〜1073)",
-        "start": "2026-11-30T08:49:00",
-        "finish": "2026-11-30T10:19:00",
+        "start": "2026-11-30T10:01:00",
+        "finish": "2026-11-30T11:31:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-25: 枝 w4-first-half が 10-24 06:09〜07:53 に分け方の計画を書いて止めた（286、利用者の優先の順で CR-851 が先）。CR-851 の当て（296）の後に再開する。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -6743,8 +6743,8 @@
       {
         "uid": 219,
         "name": "🌑 CR-848・849(ダークの任意色・ハイパーリンク)の当て —— CR-851 の後、848 → 849 の順",
-        "start": "2026-11-30T08:49:00",
-        "finish": "2026-11-30T10:19:00",
+        "start": "2026-11-30T10:01:00",
+        "finish": "2026-11-30T11:31:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -6881,8 +6881,8 @@
       {
         "uid": 225,
         "name": "🌑 利用者のチェックリスト 1 枚(今日の 5 件・新機能・押せなかった行)",
-        "start": "2026-12-01T11:58:57",
-        "finish": "2026-12-01T12:28:57",
+        "start": "2026-12-01T16:43:57",
+        "finish": "2026-12-01T17:13:57",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7377,8 +7377,8 @@
       {
         "uid": 220,
         "name": "🌑 ハイパーリンクとダークの任意色の仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-11-30T10:19:00",
-        "finish": "2026-11-30T11:04:00",
+        "start": "2026-11-30T11:31:00",
+        "finish": "2026-11-30T12:16:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7841,8 +7841,8 @@
       {
         "uid": 223,
         "name": "🌑 実測待ちの行を出荷ビルドで押す(2/3: 遅延診断・表・検索)",
-        "start": "2026-12-01T10:43:57",
-        "finish": "2026-12-01T11:58:57",
+        "start": "2026-12-01T15:28:57",
+        "finish": "2026-12-01T16:43:57",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
@@ -8205,8 +8205,8 @@
       {
         "uid": 224,
         "name": "🌑 実測待ちの行を出荷ビルドで押す(3/3: ファイル・書き出し・AI 連携)",
-        "start": "2026-12-01T10:43:57",
-        "finish": "2026-12-01T11:58:57",
+        "start": "2026-12-01T15:28:57",
+        "finish": "2026-12-01T16:43:57",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
@@ -13793,8 +13793,8 @@
       {
         "uid": 539,
         "name": "🌑 チーム T: 確定した基準書の写しを渡す(B1 の残りの待ち)",
-        "start": "2026-11-30T08:49:00",
-        "finish": "2026-11-30T08:55:00",
+        "start": "2026-11-30T10:01:00",
+        "finish": "2026-11-30T10:07:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-6 2026-11-28T08:01: BOSS 6th line 11-28: the B1 rest waits team T's confirmed copy. The date is unknown; PMO places it from now each round (6 min placeholder). pmo-8 2026-11-28T17:14: team T, no date; 6 min placeholder from the round time (like 545/546). pmo-8 2026-11-30T00:22: holds the remaining wait of 386 (closed 11-13 13:05).",
@@ -15083,8 +15083,8 @@
       {
         "uid": 572,
         "name": "🌑 検査 69 の基準線を 7 から 3 へ戻す(JDG-4135 の一時的な負債。CR-851 の着地の後)(SUB)",
-        "start": "2026-11-30T08:49:00",
-        "finish": "2026-11-30T09:19:00",
+        "start": "2026-11-30T10:01:00",
+        "finish": "2026-11-30T10:31:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-28T22:30: BOSS 7th 22:2x: JDG-4135 lets check 69 rise 3 -> 7 for now; lowering it back is a new task after CR-851 lands (556). No seat named; 30 min placeholder.",
@@ -15313,11 +15313,11 @@
       {
         "uid": 578,
         "name": "🌑 β の前の直し(B14 の仕分けの後に置く。大きさは未定で、増える見込み)",
-        "start": "2026-12-01T10:43:57",
-        "finish": "2026-12-01T10:43:57",
+        "start": "2026-12-01T15:28:57",
+        "finish": "2026-12-01T15:28:57",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606).",
+        "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606). pmo-8 2026-11-30T10:01: also waits the third code A seat (608).",
         "siblingIndex": 389,
         "grs": {
           "style": {
@@ -15420,6 +15420,12 @@
           },
           {
             "predecessorUid": 606,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 608,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -15781,11 +15787,11 @@
       {
         "uid": 587,
         "name": "🌑 β の前の直し: CR-578 の席(行 12。DFC-3738)(SUB)",
-        "start": "2026-11-30T22:13:57",
-        "finish": "2026-12-01T06:13:57",
+        "start": "2026-12-01T02:58:57",
+        "finish": "2026-12-01T10:58:57",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-8 2026-11-29T07:16: Triage row 12, 7 findings; the 218 anonymous functions depend on the team T answer (T7); same src as the code seats, so one code seat at a time. 8 h placeholder. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602).",
+        "notes": "pmo-8 2026-11-29T07:16: Triage row 12, 7 findings; the 218 anonymous functions depend on the team T answer (T7); same src as the code seats, so one code seat at a time. 8 h placeholder. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T10:01: also waits the third code A seat (608).",
         "siblingIndex": 398,
         "grs": {
           "style": {
@@ -15819,14 +15825,20 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 608,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 588,
         "name": "🌑 β の前の直し: 状態機械の席(行 16。DFC-3742)(SUB)",
-        "start": "2026-12-01T06:13:57",
-        "finish": "2026-12-01T10:43:57",
+        "start": "2026-12-01T10:58:57",
+        "finish": "2026-12-01T15:28:57",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T07:16: Triage row 16, 5 findings; same files as the CR-578 seat (frame-loop.ts), so it runs right after it. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed).",
@@ -15863,8 +15875,8 @@
       {
         "uid": 589,
         "name": "🌑 β の前の直し: 試験の席(仕様だけを読む。行 3・17 の一部。DFC-3703・3744)(SUB)",
-        "start": "2026-11-30T08:49:00",
-        "finish": "2026-11-30T19:56:12",
+        "start": "2026-11-30T10:01:00",
+        "finish": "2026-11-30T21:08:12",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T07:16: Triage rows 3 and 17; rule 04, spec-only tester; after the spec seat and CR-851. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed).",
@@ -16374,15 +16386,15 @@
       },
       {
         "uid": 602,
-        "name": "🌒 β の前の直し: コード A の後任(引き継ぎ書の Still to do 2〜9。DFC-3773・3774・3739・3740・3741 の残り・確かめ 2 件・検査 97・3737 の残り)(SUB)",
+        "name": "🌕 β の前の直し: コード A の後任(引き継ぎ書の Still to do 2〜9。DFC-3773・3774・3739・3740・3741 の残り・確かめ 2 件・検査 97・3737 の残り)(SUB)",
         "start": "2026-11-30T06:42:00",
-        "finish": "2026-11-30T22:13:57",
-        "stop": "2026-11-30T08:49:00",
-        "resumeValid": true,
+        "finish": "2026-11-30T09:29:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 14,
+        "percentComplete": 100,
         "actualStart": "2026-11-30T06:42:00",
-        "notes": "pmo-8 2026-11-30T03:56: Hand-over side-session-notes/local_c08aad86-.../prebeta-code-a-handover-2026-11-29.md. Estimate (PMO, provisional): 2 h + 0.75 h for each of the 8 items. pmo-8 2026-11-30T08:49: seat prebeta-code-a2 (local_e073fd8a) from 06:42. Bundle 1 (cfe270655, merged b23760e58 08:14) landed with GT-2 #20 (7c065433b, 08:20-08:47, develop 714b32f0b): closed DFC-3773, 3774, 3840; advanced DFC-3739 (49 renames) and DFC-3740 (page log). Scope about 40 percent (PMO: items 2 and 3 done, 3739 about 0.8, 3740 about 1/3, of 8 items). It finishes after the owner answers its 2 questions (607), 1 h after them (provisional). pmo-8 2026-11-30T08:49: progress recorded as stop = the round time (PA-2), so the app counts percentComplete from the dates; the scope estimate (about 40 percent) stays in this note.",
+        "actualFinish": "2026-11-30T09:29:00",
+        "notes": "pmo-8 2026-11-30T03:56: Hand-over side-session-notes/local_c08aad86-.../prebeta-code-a-handover-2026-11-29.md. Estimate (PMO, provisional): 2 h + 0.75 h for each of the 8 items. pmo-8 2026-11-30T08:49: seat prebeta-code-a2 (local_e073fd8a) from 06:42. Bundle 1 (cfe270655, merged b23760e58 08:14) landed with GT-2 #20 (7c065433b, 08:20-08:47, develop 714b32f0b): closed DFC-3773, 3774, 3840; advanced DFC-3739 (49 renames) and DFC-3740 (page log). Scope about 40 percent (PMO: items 2 and 3 done, 3739 about 0.8, 3740 about 1/3, of 8 items). It finishes after the owner answers its 2 questions (607), 1 h after them (provisional). pmo-8 2026-11-30T08:49: progress recorded as stop = the round time (PA-2), so the app counts percentComplete from the dates; the scope estimate (about 40 percent) stays in this note. pmo-8 2026-11-30T10:01: done for its own part (like 586): bundle 2 (bf44767d7 09:24; DFC-3737 build in Help, 3741 the 94 test Whys, 3740 casts 29 -> 8; check 97 834 -> 832) landed with GT-2 #21 (959d34eff, 09:33-09:58, develop 723681c99). The seat neared 400k tokens and handed over at 09:29 (last activity); hand-over prebeta-code-a2-handover-2026-11-30.md.",
         "siblingIndex": 413,
         "grs": {
           "style": {
@@ -16414,12 +16426,6 @@
           {
             "predecessorUid": 601,
             "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 607,
-            "type": 0,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -16588,7 +16594,7 @@
         "finish": "2026-11-30T21:13:57",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-8 2026-11-30T08:49: BOSS 7th 08:4x: the code A2 seat asks 2 questions; the owner answers after coming home. 2 questions at 8.6 per owner hour.",
+        "notes": "pmo-8 2026-11-30T08:49: BOSS 7th 08:4x: the code A2 seat asks 2 questions; the owner answers after coming home. 2 questions at 8.6 per owner hour. pmo-8 2026-11-30T10:01: the third code A seat (608) starts after these answers.",
         "siblingIndex": 418,
         "grs": {
           "style": {
@@ -16610,6 +16616,50 @@
           },
           "taskGroupId": "b2a0e74c-4c44-5678-b53c-aecd31dc8ae5"
         }
+      },
+      {
+        "uid": 608,
+        "name": "🌑 β の前の直し: コード A の 3 席目(DFC-3710 の実物の確かめ・writeBrowserStored の知らせの行・8 のキャスト・GQA 問 1・2 の反映・DFC-3739 の外の名の裁定)(SUB)",
+        "start": "2026-11-30T21:13:57",
+        "finish": "2026-12-01T02:58:57",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-8 2026-11-30T10:01: BOSS 7th 09:5x: the follow-up seat starts after the owner answers (607). Estimate (PMO, provisional): 2 h + 0.75 h for each of the 5 items.",
+        "siblingIndex": 419,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "5321b390-7f24-598b-8fb6-6de6c53cf32f"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 602,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 607,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
       }
     ],
     "taskGroups": [
@@ -20454,6 +20504,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 11-30 08:49 JST: GT-2 #20 passed (code A2 bundle 1, develop 714b32f0b); 601 and 605 done 06:42; 602 at about 40 percent and waits 2 owner answers; 582 done (BGQA12 issued); 603 answered; the CR-856 seat applies 604 and 606 now; the owner answers after coming home."
+    },
+    {
+      "changedAt": "2026-11-30T01:01:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 11-30 10:01 JST: GT-2 #21 passed (code A2 bundle 2, develop 723681c99); 602 done for its part at the hand-over 09:29; the third code A seat waits the owner answers (607)."
     }
   ]
 }
