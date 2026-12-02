@@ -828,6 +828,8 @@ const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | nu
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
 
+const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92'
+
 export const CONFIRMATION_MANNER = 'NT-7'
 
 const PERCENT_PER_WHOLE = 100
@@ -3120,7 +3122,8 @@ export function frameLoop(
 
   const effectRunners = effectRunnersOf({
     raiseNotice: (reason) => raiseNotice(reason, null),
-    storeScreenLanguage: (language) => writeBrowserStored('S-99', language),
+    storeScreenLanguage: (language) =>
+      writeBrowserStored('S-99', language, () => raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null)),
     askBrowserForFullScreen,
     matchWatermarkUnlock: () => void matchWatermarkUnlock(hands, screen?.readWatermarkUnlockAnswer?.() ?? ''),
     /** @purity non-pure */
@@ -3610,7 +3613,7 @@ export function frameLoop(
     // Trap: only a press reaches here, and a press always moves the root (T-296); telling an unmoved
     // value would make the installer overwrite a reference already handed out.
     const isEnabled = isAgentApiEnabledIn(session)
-    writeBrowserStored('S-99b', String(isEnabled))
+    writeBrowserStored('S-99b', String(isEnabled), () => raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null))
     agentApiEnablingWatch?.(isEnabled)
   }
 

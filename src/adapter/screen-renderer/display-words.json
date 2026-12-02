@@ -4471,6 +4471,17 @@
    }
   },
   {
+   "specTableRowId": "RS-92",
+   "text": {
+    "ja": "ブラウザーがこの設定を保存しませんでした。次に開いたときは元に戻ります",
+    "en": "The browser did not keep this setting; it is back to before the next time you open GRS."
+   },
+   "nextStep": {
+    "ja": "プライベートの窓をやめるか、ブラウザーのサイトのデータの設定を確かめてください",
+    "en": "Leave private browsing, or check the browser's site data settings."
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",
@@ -4994,8 +5005,8 @@
   {
    "part": "originMatchNote",
    "text": {
-    "ja": "このタスクには、取り込んだ記録から「{name}」も当たります。同じとすると、こちらを採り、「{name}」を別のタスクとして足します",
-    "en": "\"{name}\" also matches this task by its import record. Same takes this one and adds \"{name}\" as a separate task"
+    "ja": "前回「{name}」から取り込んだタスクです",
+    "en": "Imported from \"{name}\" last time"
    }
   }
  ],

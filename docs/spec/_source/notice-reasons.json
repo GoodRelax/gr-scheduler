@@ -968,6 +968,17 @@
    "display": "autoDismiss"
   },
   {
+   "id": "RS-92",
+   "scene": {
+    "ja": "**ブラウザーが、表 T-206 の別枠の値（`S-99`・`S-99b`）を `localStorage` に置くのを断った**（プライベートの窓・容量の上限など） —— ⭐ 値はいま開いている間だけ効く。<br>次に開いたときは覚えていない"
+   },
+   "manner": "NT-5",
+   "source": {
+    "ja": "表 T-024 の `IO-5`"
+   },
+   "display": "autoDismiss"
+  },
+  {
    "id": "RS-15",
    "scene": {
     "ja": "この理由にまだ行が無い"

@@ -205,12 +205,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 77
+    "specTableRowId": 78
    },
    "prefixes": [
     "RS"
    ],
-   "count": 77
+   "count": 78
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -283,12 +283,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 83
+    "manner": 84
    },
    "prefixes": [
     "NT"
    ],
-   "count": 83
+   "count": 84
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1098,7 +1098,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 107
+   "count": 109
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1118,7 +1118,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 15
+   "count": 18
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1775,7 +1775,7 @@
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 14,
-   "RS": 82
+   "RS": 83
   },
   "docs/spec/_source/property-items.json": {
    "PR": 44

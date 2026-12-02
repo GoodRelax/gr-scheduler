@@ -381,9 +381,8 @@ function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
 // Why: the document may be any value a caller handed in, so only a schedule data object is reordered.
 /** @purity pure */
 function documentInWritingOrder(document: Document): unknown {
-  const scheduleData: unknown = isObject(document) ? document.scheduleData : undefined
-  if (!isObject(scheduleData)) return document
-  return { ...document, scheduleData: scheduleDataInWritingOrder(scheduleData as unknown as ScheduleData) }
+  if (!isObject(document) || !isObject(document.scheduleData)) return document
+  return { ...document, scheduleData: scheduleDataInWritingOrder(document.scheduleData) }
 }
 
 // Spec: FR-024, DR-4, S-540, IMPS-1388, IMPS-1060, IMPS-1384, IMPS-940, IMPS-941, IMPS-942
