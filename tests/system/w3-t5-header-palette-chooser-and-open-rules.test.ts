@@ -100,7 +100,11 @@ async function openByDrop(page: Page, name: string, text: string): Promise<void>
       const transfer = new DataTransfer()
       transfer.items.add(new File([text], name))
       const target = document.querySelector('[data-role="Schedule Canvas"]') as Element
-      ;(window as unknown as { __grsBeforeDrop: string }).__grsBeforeDrop = document.body.innerHTML
+      ;(window as unknown as { __grsDropChanged: boolean }).__grsDropChanged = false
+      new MutationObserver((_records, observer) => {
+        ;(window as unknown as { __grsDropChanged: boolean }).__grsDropChanged = true
+        observer.disconnect()
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true })
       for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }))
     },
     { name, text },
@@ -108,7 +112,7 @@ async function openByDrop(page: Page, name: string, text: string): Promise<void>
   // Why: a dropped GRS JSON opens as a replace without U-56 (OP-19), so the wait is for the page to change;
   // what did not change is left to the case's own assertion.
   await page
-    .waitForFunction(() => document.body.innerHTML !== (window as unknown as { __grsBeforeDrop: string }).__grsBeforeDrop, undefined, { timeout: 2_000 })
+    .waitForFunction(() => (window as unknown as { __grsDropChanged: boolean }).__grsDropChanged, undefined, { timeout: 2_000 })
     .catch(() => undefined)
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)

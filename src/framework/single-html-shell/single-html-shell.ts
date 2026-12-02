@@ -49,6 +49,7 @@ import {
   type FrameLoop,
   type FullScreenHost,
   type PointerShape,
+  type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
 import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
@@ -487,6 +488,21 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
   })
 }
 
+// Why: a held press shows the capture holder's cursor (IN-2, DFC-3854); the root holds, as the svg is redrawn.
+/** @purity non-pure */
+function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement, captureHolder: HTMLElement): ShowPointerShape {
+  let pointerShapeShown = ''
+  /** @purity non-pure */
+  function showPointerShape(shape: PointerShape | null): void {
+    const spelling = shape ?? ''
+    if (spelling === pointerShapeShown) return
+    pointerShapeShown = spelling
+    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
+    captureHolder.style.cursor = spelling
+  }
+  return showPointerShape
+}
+
 // Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
 function boot(): void {
@@ -632,14 +648,8 @@ function boot(): void {
       screenSurface.showScreenView(view)
     },
   }
-  let pointerShapeShown = ''
-  /** @purity non-pure */
-  const showPointerShape = (shape: PointerShape | null): void => {
-    const spelling = shape ?? ''
-    if (spelling === pointerShapeShown) return
-    pointerShapeShown = spelling
-    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
-  }
+  const pointerCaptureHolder = document.documentElement
+  const showPointerShape = pointerShapeWriter(scheduleCanvas, screenParts, pointerCaptureHolder)
 
   const running = frameLoop(
     domSvgSurface(scheduleCanvas),
@@ -691,6 +701,7 @@ function boot(): void {
   const inputSource = domInputSource(
     window,
     (input) => loop?.isBrowserDefaultStopped(input) ?? false,
+    pointerCaptureHolder,
   )
   inputSource.watchInput((input) => loop?.receiveInput(input))
 

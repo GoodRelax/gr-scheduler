@@ -3,7 +3,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'
 import { settledReading } from './after-paint'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'
 import { openDocument, openStage, pressEntrance, reasonWords, settle, type Stage } from './cr-570-tree-state-stage'
 import { selectedTaskUids } from './cr-721-stage'
 import { rowOf } from './sws-case'
@@ -54,14 +54,7 @@ async function parentOf(page: Page, uid: number): Promise<number | null> {
 /** @purity semi-pure-mutable */
 async function cursorAt(page: Page, x: number, y: number): Promise<string> {
   await page.mouse.move(x, y)
-  const read = (): Promise<string> =>
-    page.evaluate((at: { x: number; y: number }) => {
-      for (let one: Element | null = document.elementFromPoint(at.x, at.y); one !== null; one = one.parentElement) {
-        const cursor = getComputedStyle(one).cursor
-        if (cursor !== 'auto' && cursor !== '') return cursor
-      }
-      return 'auto'
-    }, { x, y })
+  const read = (): Promise<string> => shownCursorAt(page, { x, y })
   return settledReading(page, read)
 }
 

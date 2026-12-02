@@ -164,7 +164,7 @@ const PICTURE =
 
 const VIEW: ScreenView = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] } as ScreenFrame,
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as ScreenFrame,
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,

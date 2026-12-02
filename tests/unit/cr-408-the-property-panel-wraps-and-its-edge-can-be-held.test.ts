@@ -421,6 +421,7 @@ const viewWith = (propertiesPanel: PropertiesPanel | null): ScreenView => ({
   language: 'en',
   frame: {
     isFullScreen: false,
+    taskGroupPanel: rect(0, 40, 200, 740),
     dividers: [
       { panel: 'taskGroupPanel', band: rect(200 - S_134 / 2, 40, S_134, 740), line: rect(200, 40, 1, 740) },
       { panel: 'propertiesPanel', band: rect(LINE_X - S_134 / 2, 40, S_134, 740), line: rect(LINE_X, 40, 1, 740) },

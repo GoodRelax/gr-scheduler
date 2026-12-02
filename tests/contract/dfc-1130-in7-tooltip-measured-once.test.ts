@@ -128,7 +128,7 @@ function viewWith(
 ): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: over.isFullScreen ?? false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: over.isFullScreen ?? false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: header(over.title ?? 'Plan of the year'),
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: null,

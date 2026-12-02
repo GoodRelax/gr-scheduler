@@ -946,7 +946,7 @@ const command = (patch: Partial<CommandItem> & { icon: string }): CommandItem =>
   ...patch,
 })
 
-const FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 const HEADER: AppHeaderItems = {
   documentTitle: 'DocumentTitleHere',

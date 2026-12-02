@@ -398,7 +398,7 @@ function regionsOf(appHeaderHeight: number): ScreenRegions {
 
 const VIEW_WITH_TITLE: ScreenView = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] } as ScreenFrame,
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as ScreenFrame,
   appHeaderItems: {
     // Spec: BR-2, EP-1
     ...brandingPlaceOf(),
