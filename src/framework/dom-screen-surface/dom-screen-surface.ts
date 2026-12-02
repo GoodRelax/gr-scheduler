@@ -962,19 +962,19 @@ function scheduleCanvasTopPx(view: ScreenView, headerTopPx: number): number {
   return canvas.y
 }
 
-// Spec: TV-11, U-32
-// Why: both panels start where the Schedule Canvas starts (scheduleCanvasTopPx), below the band while it stands.
-// Trap: called on a frame change; a band that comes or goes moves the scrollbar tracks, so the frame changes too.
+// Spec: TV-11, U-32, S-533, T-368
+// Why: the Task Group Panel takes the frame's own rectangle, not its divider: a fixed width lays none (DFC-3857);
+// the properties panel starts where the Schedule Canvas starts (scheduleCanvasTopPx), below the band while it stands.
 /** @purity non-pure */
 function placePanels(view: ScreenView, panels: { readonly taskGroupPanel: HTMLElement; readonly propertiesPanel: HTMLElement }, top: number): void {
   const { taskGroupPanel, propertiesPanel } = panels
-  const titleEdge = panelEdge(view.frame, 'taskGroupPanel')
+  const titleBox = view.frame.taskGroupPanel
   taskGroupPanel.setAttribute(
     'style',
-    (titleEdge === null
+    (titleBox.width <= 0
       ? STYLE.hidden
       : STYLE.taskGroupPanel +
-          `left:0;top:${top}px;width:${titleEdge.x}px;bottom:0;`) + zIndexStyle('UZ-11'),
+          `left:${titleBox.x}px;top:${titleBox.y}px;width:${titleBox.width}px;bottom:0;`) + zIndexStyle('UZ-11'),
   )
   if (view.propertiesPanel === null) {
     propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))

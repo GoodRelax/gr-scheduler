@@ -173,6 +173,8 @@ export interface CommandItem {
 
 export interface ScreenFrame {
   readonly isFullScreen: boolean
+  // Why: the panel's own rectangle; a fixed width lays no divider, so the panel never hangs on one (DFC-3857).
+  readonly taskGroupPanel: ScreenRect
   readonly dividers: readonly PanelDivider[]
   readonly scrollbars: readonly Scrollbar[]
 }

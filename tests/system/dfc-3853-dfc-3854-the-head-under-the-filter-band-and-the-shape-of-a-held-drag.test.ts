@@ -1,4 +1,4 @@
-// DFC-3853, DFC-3854 and DFC-3856 on the shipped build: the head under the band, the shape of a held drag, the head while scrolled.
+// DFC-3853, DFC-3854, DFC-3856 and DFC-3857 on the shipped build: the head under the band, a held drag, scrolled, fixed width.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { join } from 'node:path'
@@ -364,4 +364,35 @@ test.describe('DFC-3856 the Task Group Panel head while the task groups are scro
       await stage.close()
     }
   })
+})
+
+// Why: a fixed panel width lays no divider to grab (GR-22), so nothing about the panel may hang on the divider.
+/** @purity pure */
+function fixedWidthFixture(widthPx: number): string {
+  const built = JSON.parse(fixture()) as { documentSettings: Record<string, unknown> }
+  built.documentSettings['isTaskGroupPanelWidthFixed'] = true
+  built.documentSettings['taskGroupPanelWidthPx'] = widthPx
+  return JSON.stringify(built)
+}
+
+test.describe('DFC-3857 the Task Group Panel head with a fixed panel width', () => {
+  test.setTimeout(400_000)
+
+  for (const widthPx of [50, 188, 1700]) {
+    test(`HF-10: with the panel width fixed at ${widthPx} px, the panel has its size and every head control can be pressed`, async () => {
+      const stage = await opened(fixedWidthFixture(widthPx))
+      try {
+        const { page } = stage
+        const panel = await boxOf(page, TASK_GROUP_PANEL)
+        // Spec: S-533, S-79, T-368
+        expect(panel?.width ?? 0, 'the Task Group Panel takes its fixed width').toBeGreaterThan(0)
+        expect(panel?.height ?? 0, 'the Task Group Panel reaches down the screen').toBeGreaterThan(0)
+        for (const { rule, icon } of HEAD) {
+          expect(await isPressable(page, icon), `${rule} (${icon}) has a size and is on top`).toBe(true)
+        }
+      } finally {
+        await stage.close()
+      }
+    })
+  }
 })
