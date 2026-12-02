@@ -854,8 +854,8 @@
     "en": "Retract Into Parent"
    },
    "hint": {
-    "ja": "このタスクグループを配下ごと親へしまう。[∨] を押すと、再び表示する。",
-    "en": "Retract this task group into its parent. Press [∨] to show the task group again."
+    "ja": "このタスクグループ自体を配下ごと親のタスクグループへしまう。再表示するには親のタスクグループの [∨] を押下する。",
+    "en": "Retract this task group, with everything under it, into its parent task group. To show it again, press [∨] on the parent task group."
    }
   },
   {

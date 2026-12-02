@@ -33,8 +33,8 @@ import {
   timeAxisOf,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
+  rectHoldsPoint,
   regionAtPointer,
-  type ScreenRect,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -452,12 +452,6 @@ function assignmentText(row: string, language: DisplayLanguage): string {
   const word = ASSIGNMENTS_BY_ROW.get(row)?.text[language]
   if (word === undefined) return row
   return word === '' ? row : word
-}
-
-// Trap: a copy of screen-regions.ts's private rectHoldsPoint; change both together.
-/** @purity pure */
-function rectHoldsPoint(area: ScreenRect, x: number, y: number): boolean {
-  return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height
 }
 
 const HELP_ANCHOR = { surface: 'Help Window' } as const

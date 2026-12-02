@@ -59,7 +59,7 @@ function rect(x: number, y: number, width: number, height: number): ScreenRect {
 }
 
 /** @purity pure */
-function rectHoldsPoint(area: ScreenRect, x: number, y: number): boolean {
+export function rectHoldsPoint(area: ScreenRect, x: number, y: number): boolean {
   return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height
 }
 

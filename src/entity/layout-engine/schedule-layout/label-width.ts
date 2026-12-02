@@ -5,11 +5,18 @@
 
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 
+// Spec: LC-5, IMPS-1939
+// Why: U+0100 is the one boundary every label width estimate uses (ScheduleLayout, ScheduleGeometry, ScreenRenderer).
+/** @purity pure */
+export function charUnits(ch: string): number {
+  return ch.charCodeAt(0) < 0x100 ? 1 : 2
+}
+
 // Spec: FR-093, IMPS-1939
 /** @purity pure */
 export function labelUnits(text: string): number {
   let units = 0
-  for (const character of text) units += character.charCodeAt(0) < 0x100 ? 1 : 2
+  for (const character of text) units += charUnits(character)
   return units
 }
 
