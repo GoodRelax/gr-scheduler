@@ -208,7 +208,9 @@ const KEYS: Readonly<Record<StoredRow, string>> = (() => {
   const keys: Partial<Record<StoredRow, string>> = {}
   for (const row of ROWS_OF_T_206) {
     const before = probe.held.size
-    writeBrowserStored(row, `value of ${row}`)
+    writeBrowserStored(row, `value of ${row}`, () => {
+      throw new Error(`premise: the recording storage refused ${row}`)
+    })
     keys[row] = [...probe.held.keys()][before] ?? ''
   }
   restoreStorage()

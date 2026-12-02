@@ -422,7 +422,7 @@ function separateNoteOf(readings: ScreenViewReadings, language: DisplayLanguage)
 }
 
 // Spec: MG-3, U-61
-// Why: a candidate that another incoming task also reaches by origin says which of the two each answer takes.
+// Why: a candidate that another incoming task also reaches by origin names that task as its last import source.
 /** @purity pure */
 function differenceReviewLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly DifferenceReviewLine[] {
   const words = DIFFERENCE_REVIEW_WORDS_BY_PART.get(ORIGIN_MATCH_NOTE_PART)?.text[language] ?? NO_WORDS

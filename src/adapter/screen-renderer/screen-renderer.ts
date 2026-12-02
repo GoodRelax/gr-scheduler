@@ -601,7 +601,7 @@ export interface MergeCandidateLine {
 }
 
 export interface DifferenceReviewLine extends MergeCandidateLine {
-  // Why: the words that say which of the two the answer takes; present only beside an origin match (MG-3).
+  // Why: the words that name the last import source; present only beside an origin match (MG-3).
   readonly originMatchNote?: string
 }
 
