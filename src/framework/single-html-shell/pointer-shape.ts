@@ -8,7 +8,8 @@ import { regionAtPointer } from '../../entity/layout-engine/screen-regions/scree
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { PointerPress } from '../../adapter/input-command-translator/input-command-translator'
 import type { ScreenPart } from '../../adapter/screen-renderer/screen-renderer'
-import { dualCursorFollowingIn, type FrameLoopHands, type FrameValues } from './frame-loop'
+import type { FrameLoopHands, FrameValues } from './frame-loop'
+import { dualCursorFollowingIn } from './screen-session-queries'
 
 type PointerFallback = 'ew-resize' | 'move' | 'pointer' | 'grab'
 

@@ -72,27 +72,9 @@ import {
   type ExportFormatId,
 } from '../../adapter/screen-renderer/screen-renderer'
 import {
-  AGENT_DOCUMENT_HANDED,
-  CONFIRMATION_MANNER,
-  DOCUMENT_FILE_WRITE_ENDED,
-  DOCUMENT_OPEN_FAILED,
   EDITED_BY_SCREEN,
-  EXPORT_CHOOSER_ROW,
-  GREATEST_KNOWN_SCHEMA_VERSION,
-  HEIGHT_CEILING_REASON,
   HISTORY_LIMITS,
-  NOTICE_REASON_OF_RASTER_FAULT,
-  OPEN_CHOOSER_ROW,
-  SEAM_ABSENT_REASON,
-  STACK_SAFETY_CAP_REASON,
-  discardQuestionOf,
   isSizeSettled,
-  noWorkingWeekdayReason,
-  noticeReasonOfRefusals,
-  readInstantOfWrite,
-  readLocalMoment,
-  readSystemStandardTimeZone,
-  type ConfirmationQuestion,
   type FrameLoopHands,
   type FrameValues,
   type HandedImport,
@@ -100,6 +82,19 @@ import {
   type MergeChoices,
   type MergeMapping,
 } from './frame-loop'
+import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
+import {
+  CONFIRMATION_MANNER,
+  HEIGHT_CEILING_REASON,
+  NOTICE_REASON_OF_RASTER_FAULT,
+  SEAM_ABSENT_REASON,
+  STACK_SAFETY_CAP_REASON,
+  discardQuestionOf,
+  noWorkingWeekdayReason,
+  noticeReasonOfRefusals,
+  type ConfirmationQuestion,
+} from './outcome-notices-and-questions'
+import { OPEN_CHOOSER_ROW } from './screen-session-queries'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
 import startupTemplateManifest from './startup-template-manifest.json'
@@ -108,9 +103,16 @@ export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
 
 export const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId
 
+export const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion
+
 const OPEN_ROUTE_CONTAINER_ORDER: readonly string[] = [EMBEDDED_DOCUMENT_ELEMENT_ID, STARTUP_TEMPLATE_ELEMENT_ID]
 
 const DIAGNOSTIC_FIX_BACKUP_SAVED: SessionEvent = { type: 'diagnosticFixBackupSaved' }
+export const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' }
+export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
+export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }
+
+export const EXPORT_CHOOSER_ROW = 'U-54'
 
 const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67'
 
@@ -223,7 +225,6 @@ function savedDocumentText(document: Document, savedAt: string): string {
   return jsonFromDocument(documentStampedAt(document, savedAt), writtenVersions())
 }
 
-// Trap: read at call time; frame-loop.ts imports this unit, so its constant is not set while this unit loads.
 /** @purity pure */
 function writtenVersions(): WrittenVersions {
   const buildVersionUtc = BUILD_VERSION_UTC
