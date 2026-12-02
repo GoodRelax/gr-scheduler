@@ -149,7 +149,6 @@ const VIEW_CASES: readonly ViewCase[] = [
     title: 'IMPS-1981: scrolling the only top-level task group off the screen and back leaves the head "Collapse all" (IC-78) as it was',
     move: 'scroll',
     keep: (one) => one === COLLAPSE_ALL,
-    red: 'DFC-3856: scrolling the task groups turns the head Collapse all faint',
   },
   { title: 'IMPS-1981: scrolling the task groups down and back up leaves the other four head entrances as they were', move: 'scroll', keep: (one) => OTHER_HEAD.has(one) },
   { title: 'IMPS-1108: scrolling the task groups down and back up leaves every other shown entrance as it was', move: 'scroll', keep: (one) => !HEAD_ROW.includes(one) },

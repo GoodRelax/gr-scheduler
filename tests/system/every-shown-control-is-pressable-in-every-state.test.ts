@@ -336,7 +336,6 @@ const SWEEPS: readonly Sweep[] = [
       {
         title: 'HF-10: with the schedule filter on (TV-11), the five head entrances of the Task Group Panel are pressable',
         controls: headGroup,
-        red: 'DFC-3853: the Filtered by Checks Bar covers the Task Group Panel head row',
       },
       { title: 'TV-11: with the schedule filter on, the band word entrance is pressable', controls: bandGroup() },
       { title: 'WB-2: with the schedule filter on, every title-bar entrance of the minimized Search Window is pressable', controls: iconsIn(SEARCH, SEARCH_BAR) },
