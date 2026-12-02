@@ -486,22 +486,19 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
   })
 }
 
-// Spec: IN-2, IMPS-1628, IMPS-1270
-// Why: a held press captures the pointer on the document element (dom-input-source.ts holdPointer), and while
-// it is captured the browser shows the capturing element's cursor, not the one under the pointer; without the
-// document element's own cursor a drag shows the plain arrow (DFC-3853).
-// Trap: dom-input-source.ts picks the capturing element; change both together.
+// Why: a held press captures on the document element, whose cursor the browser then shows (IN-2, DFC-3853).
 /** @purity non-pure */
 function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement): ShowPointerShape {
   let pointerShapeShown = ''
   /** @purity non-pure */
-  return (shape: PointerShape | null): void => {
+  function showPointerShape(shape: PointerShape | null): void {
     const spelling = shape ?? ''
     if (spelling === pointerShapeShown) return
     pointerShapeShown = spelling
     scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
     document.documentElement.style.cursor = spelling
   }
+  return showPointerShape
 }
 
 // Spec: IMPS-977, IMPS-982
