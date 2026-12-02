@@ -1,4 +1,4 @@
-// DFC-3852 and DFC-3853 on the shipped build: the head controls under the Filtered by Checks Bar, and the pointer shape of a held drag.
+// DFC-3852, DFC-3853 and DFC-3855 on the shipped build: the head under the band, the shape of a held drag, the head while scrolled.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { join } from 'node:path'
@@ -62,6 +62,34 @@ function fixture(): string {
     },
   }
   expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
+  return JSON.stringify(built)
+}
+
+const ROOT = '5c000000-0000-4000-8000-000000038550'
+const childIdOf = (n: number): string => `5c000000-0000-4000-8000-0000000386${String(n).padStart(2, '0')}`
+const CHILDREN = 30
+
+// Why: one top-level task group over many shown children, so scrolling down takes the top level's own row off the screen
+// while every task group stays drawn (T-329); only scrolled away is not "not drawn" (IMPS-1981).
+/** @purity pure */
+function deepFixture(): string {
+  const built = JSON.parse(fixture()) as { scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown> }
+  const style = { color: { type: 'theme' } }
+  const tasks: Record<string, unknown>[] = []
+  const taskGroups: Record<string, unknown>[] = [{ id: ROOT, name: 'Row Root', siblingIndex: 0, style, showMode: 'shown' }]
+  for (let n = 0; n < CHILDREN; n += 1) {
+    taskGroups.push({ id: childIdOf(n), name: `Row ${n}`, parentTaskGroupId: ROOT, siblingIndex: n, style, showMode: 'shown' })
+    for (let k = 0; k < 2; k += 1) {
+      const uid = 10 + n * 2 + k
+      tasks.push({ uid, name: `Task ${uid}`, start: day(5 + k), finish: day(9 + k), siblingIndex: uid, grs: { style: TASK_STYLE, taskGroupId: childIdOf(n) } })
+    }
+  }
+  built.scheduleData['tasks'] = tasks
+  built.scheduleData['taskGroups'] = taskGroups
+  built.scheduleData['assignments'] = [{ uid: 2101, taskUid: 10, resourceUid: 2001 }]
+  const position = built.documentSettings['scrollPosition'] as Record<string, unknown>
+  built.documentSettings['scrollPosition'] = { ...position, topEdgeTaskGroupId: ROOT }
+  expect(validateDocument(built).errors, 'the deep fixture is a document the schema accepts').toEqual([])
   return JSON.stringify(built)
 }
 
@@ -176,20 +204,20 @@ test.afterAll(async () => {
 })
 
 /** @purity non-pure */
-async function opened(): Promise<Stage> {
+async function opened(text: string = fixture()): Promise<Stage> {
   if (browser === null) throw new Error('no browser')
   const stage = await openStage(browser)
-  await openFixture(stage.page)
+  await openFixture(stage.page, text)
   return stage
 }
 
 // Spec: OP-3, IC-1, IC-71
 // Why: an untouched startup document opens the picked file at once; IC-71 is asked only when there is something to replace.
 /** @purity non-pure */
-async function openFixture(page: Page): Promise<void> {
+async function openFixture(page: Page, text: string): Promise<void> {
   await page.evaluate((next: { name: string; text: string }) => {
     ;((window as unknown as Record<string, { next: unknown }>)['grsCr570'] as { next: unknown }).next = next
-  }, { name: 'dfc-3852.json', text: fixture() })
+  }, { name: 'dfc-3852.json', text })
   const drawnBefore = await readDrawnSvg(page)
   expect(await pressEntrance(page, OPEN), 'IC-1 is on the screen').toBe(true)
   const isReplaceAsked = await page
@@ -199,7 +227,7 @@ async function openFixture(page: Page): Promise<void> {
   await expect.poll(() => readDrawnSvg(page), { message: 'the fixture was opened and drawn', timeout: 30_000 }).not.toBe(drawnBefore)
   await settle(page)
   const names = await page.evaluate(() => document.body.innerText)
-  expect(names, 'the fixture is the document on the screen').toContain('Row A')
+  expect(names, 'the fixture is the document on the screen').toContain('Row ')
 }
 
 test.describe('DFC-3852 the Task Group Panel head under the Filtered by Checks Bar', () => {
@@ -281,6 +309,57 @@ test.describe('DFC-3853 the pointer shape while a press is held', () => {
       expect(shown.captureHolder, 'the shape the browser shows while the pointer is captured').toBe(grabbed)
       await page.keyboard.press('Escape')
       await page.mouse.up()
+    } finally {
+      await stage.close()
+    }
+  })
+})
+
+// Spec: AM-3
+/** @purity semi-pure-mutable */
+async function showModesOf(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { scheduleData: { taskGroups?: { id: string; showMode?: string }[] } } } }).grSchedulerAgentApi
+    return JSON.stringify((api.readDocument().scheduleData.taskGroups ?? []).map((one) => one.showMode ?? 'automatic'))
+  })
+}
+
+/** @purity semi-pure-mutable */
+async function isOnScreen(page: Page, name: string): Promise<boolean> {
+  return page.evaluate((wanted: string) => {
+    const tree = document.querySelector('[data-role="Task Group Title Tree"]')
+    const panel = document.querySelector('[data-role="Task Group Panel"]')?.getBoundingClientRect()
+    if (tree === null || panel === undefined) return false
+    return Array.from(tree.querySelectorAll('*')).some((one) => {
+      if ((one as HTMLElement).innerText?.trim() !== wanted) return false
+      const box = one.getBoundingClientRect()
+      return box.height > 0 && box.bottom > panel.top && box.top < panel.bottom
+    })
+  }, name)
+}
+
+test.describe('DFC-3855 the Task Group Panel head while the task groups are scrolled', () => {
+  test.setTimeout(400_000)
+
+  test('IMPS-1981: scrolling the top level row off the screen leaves Collapse Every Task Group pressable, and the press folds', async () => {
+    const stage = await opened(deepFixture())
+    try {
+      const { page } = stage
+      const collapseEvery = HEAD.find((one) => one.rule === 'HF-12')?.icon ?? ''
+      const isEnabled = (): Promise<string | null> =>
+        page.evaluate((icon: string) => document.querySelector(`[data-role="Task Group Panel"] [data-icon="${icon}"]`)?.getAttribute('data-enabled') ?? null, collapseEvery)
+      expect(await isEnabled(), 'HF-12 is pressable with every task group shown').toBe('true')
+      for (let turn = 0; turn < 8 && (await isOnScreen(page, 'Row Root')); turn += 1) {
+        await page.mouse.move(1200, 700)
+        await page.mouse.wheel(0, 400)
+        await settle(page)
+      }
+      expect(await isOnScreen(page, 'Row Root'), 'the premise: the top level row has scrolled away').toBe(false)
+      // Spec: IMPS-1108, HF-12, HR-2
+      expect(await isEnabled(), 'scrolling changes nothing a press of HF-12 would write, so it stays pressable').toBe('true')
+      const before = await showModesOf(page)
+      expect(await pressEntrance(page, collapseEvery), 'HF-12 is on the screen').toBe(true)
+      expect(await showModesOf(page), 'the press folded the task groups (HR-2)').not.toBe(before)
     } finally {
       await stage.close()
     }

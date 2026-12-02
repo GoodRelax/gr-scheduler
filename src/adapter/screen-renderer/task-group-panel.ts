@@ -39,7 +39,8 @@ import { isCanvasElementShown, settingDefaultOf } from './screen-renderer'
 
 interface PanelIndex extends OpenArming {
   readonly groupsById: ReadonlyMap<string, TaskGroup>
-  readonly taskGroupIdsWithDrawnChildren: ReadonlySet<string>
+  readonly taskGroupIdsWithPlacedChildren: ReadonlySet<string>
+  readonly placedTaskGroupIds: ReadonlySet<string>
   readonly boxByTaskGroupId: ReadonlyMap<string, ScreenRect>
   readonly foldedTaskGroupCountByTaskGroupId: ReadonlyMap<string, number>
   readonly foldedTaskGroupCountAtLevelZero: number
@@ -135,7 +136,7 @@ function expanderOf(group: TaskGroup, index: PanelIndex): TaskGroupExpander {
   return {
     canOpen: isOpenAllBelowOn(group, index),
     canClose: index.boxByTaskGroupId.has(group.id),
-    canCloseBelow: index.taskGroupIdsWithDrawnChildren.has(group.id),
+    canCloseBelow: index.taskGroupIdsWithPlacedChildren.has(group.id),
   }
 }
 
@@ -377,17 +378,19 @@ function panelIndexOf(
     boxByTaskGroupId.set(placed.taskGroupId, placed.box)
   }
 
-  const taskGroupIdsWithDrawnChildren = new Set<string>()
+  // Why: placed, not on the screen: a task group only scrolled away is drawn (IMPS-1981, DFC-3855).
+  const taskGroupIdsWithPlacedChildren = new Set<string>()
   for (const group of taskGroups) {
     if (group.parentTaskGroupId === undefined) continue
-    if (!boxByTaskGroupId.has(group.id)) continue
-    taskGroupIdsWithDrawnChildren.add(group.parentTaskGroupId)
+    if (!placed.has(group.id)) continue
+    taskGroupIdsWithPlacedChildren.add(group.parentTaskGroupId)
   }
 
   const rootGroups = childrenByParentId.get(undefined) ?? []
   return {
     groupsById,
-    taskGroupIdsWithDrawnChildren,
+    taskGroupIdsWithPlacedChildren,
+    placedTaskGroupIds: placed,
     boxByTaskGroupId,
     ...foldedCountsOf(childrenByParentId, placed),
     rootGroups,
@@ -469,12 +472,12 @@ export function taskGroupPanelFromSchedule(
   }
 }
 
-// Spec: HF-12, IMPS-1108, IMPS-1112, T-328
+// Spec: HF-12, IMPS-1108, IMPS-1112, IMPS-1981, T-328
 // Why: a pin draws a top-level task group whose own value already hides it (CR-862), so a drawn top level alone
 // does not mean the press writes; the head's Collapse Below writes only to a shown or automatic task group.
 /** @purity pure */
 function canCloseEveryTaskGroupIn(index: PanelIndex): boolean {
-  if (!index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id))) return false
+  if (!index.rootGroups.some((taskGroup) => index.placedTaskGroupIds.has(taskGroup.id))) return false
   return [...index.groupsById.values()].some(/** @purity pure */ (taskGroup) => {
     const showMode = taskGroup.showMode ?? 'automatic'
     return showMode === 'shown' || showMode === 'automatic'
