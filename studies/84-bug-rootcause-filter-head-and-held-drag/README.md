@@ -11,7 +11,7 @@ status: draft
 
 - 作った日: 2026-12-03。基は `develop` の `cee2852c0`。書いたのは不具合の直しとなぜなぜの席（SUB、Opus）。
 - 命令: 持ち主の 2026-12-03 の指示（逐語はブリーフ `temp/briefs/bug-rootcause-brief-2026-12-03.md` の頭）。「直すだけでなく、なぜなぜ解析を行い、バグを生む原因を究明し対策を提案せよ。NDD 基準側に改めるべき点があれば、それも提案しろ」。
-- 台帳: `DFC-3852`（不具合 1）・`DFC-3853`（不具合 2）・`DFC-3854`（解析の途中で見つけた別の 1 件）・`DFC-3855`（不具合 3、12 節。BOSS が後から渡した）。
+- 台帳: `DFC-3853`（不具合 1）・`DFC-3854`（不具合 2）・`DFC-3855`（解析の途中で見つけた別の 1 件）・`DFC-3856`（不具合 3、12 節。BOSS が後から渡した）。
 - 数の測り方: 11 節。
 
 ## 1. 結論
@@ -108,13 +108,13 @@ status: draft
 | `src/framework/dom-screen-surface/dom-screen-surface.ts` | `scheduleCanvasTopPx` を足し、2 つのパネルと頭の帯の印を、帯が出ている間は `Schedule Canvas` の上端（内側が求めた値。帯の描き方と同じ値）に置く。`placePanels` を大きな関数の外へ出した（`domScreenSurface` 364 → 340 行、11 節の数え方） |
 | `src/framework/single-html-shell/single-html-shell.ts` | 形を書く関数 `pointerShapeWriter` を `boot` の外へ出し、`<html>` にも形を書く（`boot` 219 → 212 行） |
 | `src/framework/dom-input-source/dom-input-source.ts` | `holdPointer` に `Trap:`（形を書く側と一緒に変える）を足した |
-| `tests/system/dfc-3852-dfc-3853-the-head-under-the-filter-band-and-the-shape-of-a-held-drag.test.ts` | 出荷ビルドの試験 3 件。直す前の dist で 3 件とも赤、直した dist で 3 件とも緑（11 節） |
+| `tests/system/dfc-3853-dfc-3854-the-head-under-the-filter-band-and-the-shape-of-a-held-drag.test.ts` | 出荷ビルドの試験 3 件。直す前の dist で 3 件とも赤、直した dist で 3 件とも緑（11 節） |
 
 ## 9. 解析の途中で見つけたこと（直していない）
 
 | 台帳 | 何か | 次 |
 |:---|:---|:---|
-| `DFC-3854` | 割り当て（`assignments`）が、文書に無いタスクを指す GRS JSON を開くと、何も起きず、何も告げない（Agent API の `importDocument` は `importNotApplied` を返す）。起動の見本（startup-template）の割り当て 946 件を残したまま、タスクだけを差し替えた試験の文書で見つけた | `未検討`。拒むなら理由を告げるはず（告げ方の行を当てる席が調べる） |
+| `DFC-3855` | 割り当て（`assignments`）が、文書に無いタスクを指す GRS JSON を開くと、何も起きず、何も告げない（Agent API の `importDocument` は `importNotApplied` を返す）。起動の見本（startup-template）の割り当て 946 件を残したまま、タスクだけを差し替えた試験の文書で見つけた | `未検討`。拒むなら理由を告げるはず（告げ方の行を当てる席が調べる） |
 | — | 通知の層（`noticeLayer`）も見出しの下の縁に置かれている。帯と重なるかは確かめていない | P1 で一緒に見る |
 
 ## 10. 持ち主の目で確かめること
@@ -129,7 +129,7 @@ status: draft
 
 | 数 | 測り方 |
 |:---|:---|
-| 直す前の赤・直した後の緑 | `node ../../../node_modules/@playwright/test/cli.js test tests/system/dfc-3852-*.test.ts --workers=1`。直す前は committed の `dist/index.html`（`cee2852c0`）で 3 件赤（`29 >= 52.5` が偽、`auto` が `grabbing`・`grab` でない）。`vite build` の後に 3 件緑 |
+| 直す前の赤・直した後の緑 | `node ../../../node_modules/@playwright/test/cli.js test tests/system/dfc-3853-*.test.ts --workers=1`。直す前は committed の `dist/index.html`（`cee2852c0`）で 3 件赤（`29 >= 52.5` が偽、`auto` が `grabbing`・`grab` でない）。`vite build` の後に 3 件緑 |
 | 依存の向きの違反 0 | `python tools/check_layer_rules.py`（1,204 の import） |
 | 越境 0 | `python .claude/skills/spec-graph-check/check-component-edges.py` |
 | 関数の行数 | 基準線 `function-size-baseline.txt` の HELD 行（`domScreenSurface` 366、`boot` 215、`frameLoop` 1,531）と、その `# RAISED` 18 行・`# LOWERED` 17 行。直す前後の比べは、関数の頭の行から最初の `}` だけの行までを awk で数えた（検査の数え方と 2〜4 行違う）。検査 60 は直した後も OK |
@@ -142,7 +142,7 @@ status: draft
 | 3 件目の再現（12.1 の表） | 計画ファイルを `IC-1` で開き、`IC-74` を押し、`mouse.wheel(0, 500)` を 5 回。頭の 5 つの `data-enabled` を読んだ。直す前は develop の dist（`76f0227d0`）、直した後は自分の dist |
 | GT-2 21 回 | `git log --since=2026-10-04 --grep="GT-2"` のうち「passed」を含む件 |
 
-## 12. 3 件目 —— タスクグループをスクロールすると Root の操作子が薄くなる（DFC-3855）
+## 12. 3 件目 —— タスクグループをスクロールすると Root の操作子が薄くなる（DFC-3856）
 
 持ち主の報告（2026-12-03、BOSS 経由）: 「タスクグループをスクロールすると、Rootのタスクグループ操作子が非アクティブになる。ルートの操作子が非アクティブになることがあるのか？」。画面: 計画ファイルで、頭の [∧][∨][≫] が薄く、[⊞][⊠] は濃い。
 

@@ -378,7 +378,7 @@ function panelIndexOf(
     boxByTaskGroupId.set(placed.taskGroupId, placed.box)
   }
 
-  // Why: placed, not on the screen: a task group only scrolled away is drawn (IMPS-1981, DFC-3855).
+  // Why: placed, not on the screen: a task group only scrolled away is drawn (IMPS-1981, DFC-3856).
   const taskGroupIdsWithPlacedChildren = new Set<string>()
   for (const group of taskGroups) {
     if (group.parentTaskGroupId === undefined) continue

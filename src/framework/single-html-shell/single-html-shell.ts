@@ -486,7 +486,7 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
   })
 }
 
-// Why: a held press captures on the document element, whose cursor the browser then shows (IN-2, DFC-3853).
+// Why: a held press captures on the document element, whose cursor the browser then shows (IN-2, DFC-3854).
 /** @purity non-pure */
 function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement): ShowPointerShape {
   let pointerShapeShown = ''

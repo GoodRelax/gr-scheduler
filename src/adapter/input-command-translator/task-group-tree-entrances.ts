@@ -201,7 +201,6 @@ export function taskGroupStoodUp(context: InputContext, parentTaskGroupId: strin
 }
 
 // Spec: IMPS-1979, IMPS-1981
-// Why: placed, not on the screen: a task group only scrolled away is drawn (DFC-3855).
 /** @purity pure */
 function hasAPlacedChild(context: InputContext, taskGroupId: string): boolean {
   const placed = placedRowIdsOf(context)

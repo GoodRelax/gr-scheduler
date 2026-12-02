@@ -954,7 +954,7 @@ function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
 
 // Spec: TV-11, U-32, U-67
 // Why: under the band, the Schedule Canvas starts at the band's lower edge, so the panels start there too;
-// placed at the header's lower edge, the band covers the panels' top edge and the head controls (DFC-3852).
+// placed at the header's lower edge, the band covers the panels' top edge and the head controls (DFC-3853).
 /** @purity pure */
 function scheduleCanvasTopPx(view: ScreenView, headerTopPx: number): number {
   const canvas = tableWindowCanvasOf(view)

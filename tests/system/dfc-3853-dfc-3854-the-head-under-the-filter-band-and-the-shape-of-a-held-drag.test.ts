@@ -1,4 +1,4 @@
-// DFC-3852, DFC-3853 and DFC-3855 on the shipped build: the head under the band, the shape of a held drag, the head while scrolled.
+// DFC-3853, DFC-3854 and DFC-3856 on the shipped build: the head under the band, the shape of a held drag, the head while scrolled.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { join } from 'node:path'
@@ -217,7 +217,7 @@ async function opened(text: string = fixture()): Promise<Stage> {
 async function openFixture(page: Page, text: string): Promise<void> {
   await page.evaluate((next: { name: string; text: string }) => {
     ;((window as unknown as Record<string, { next: unknown }>)['grsCr570'] as { next: unknown }).next = next
-  }, { name: 'dfc-3852.json', text })
+  }, { name: 'dfc-3853.json', text })
   const drawnBefore = await readDrawnSvg(page)
   expect(await pressEntrance(page, OPEN), 'IC-1 is on the screen').toBe(true)
   const isReplaceAsked = await page
@@ -230,7 +230,7 @@ async function openFixture(page: Page, text: string): Promise<void> {
   expect(names, 'the fixture is the document on the screen').toContain('Row ')
 }
 
-test.describe('DFC-3852 the Task Group Panel head under the Filtered by Checks Bar', () => {
+test.describe('DFC-3853 the Task Group Panel head under the Filtered by Checks Bar', () => {
   test.setTimeout(400_000)
 
   test('TV-11: with the Schedule Filter on, the Task Group Panel starts at the band\'s lower edge and every head control can be pressed', async () => {
@@ -259,7 +259,7 @@ test.describe('DFC-3852 the Task Group Panel head under the Filtered by Checks B
   })
 })
 
-test.describe('DFC-3853 the pointer shape while a press is held', () => {
+test.describe('DFC-3854 the pointer shape while a press is held', () => {
   test.setTimeout(400_000)
 
   test('IN-2: during a Ctrl drag pan (PTD-1) the element holding the pointer shows the grabbing hand after the pointer moves', async () => {
@@ -338,7 +338,7 @@ async function isOnScreen(page: Page, name: string): Promise<boolean> {
   }, name)
 }
 
-test.describe('DFC-3855 the Task Group Panel head while the task groups are scrolled', () => {
+test.describe('DFC-3856 the Task Group Panel head while the task groups are scrolled', () => {
   test.setTimeout(400_000)
 
   test('IMPS-1981: scrolling the top level row off the screen leaves Collapse Every Task Group pressable, and the press folds', async () => {
