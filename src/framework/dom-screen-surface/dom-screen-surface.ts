@@ -263,7 +263,7 @@ export function appendAssignment(
   isWordWrapped: boolean,
 ): void {
   const pieces = written.split(GLYPH_TOKEN)
-  pieces.forEach((piece, at) => {
+  pieces.forEach(/** @purity non-pure */ (piece, at) => {
     if (at % 2 === 0) {
       if (piece === '') return
       if (!isWordWrapped) {

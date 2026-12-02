@@ -196,7 +196,7 @@ function cellOf(
 /** @purity pure */
 function weekdayEntriesOf(draft: CalendarDraft, language: DisplayLanguage): readonly HolidaySettingsEntry[] {
   const working = new Set(draft.workingDayTypes)
-  return Array.from({ length: DAYS_PER_WEEK }, (_, step) => {
+  return Array.from({ length: DAYS_PER_WEEK }, /** @purity semi-pure-immutable */ (_, step) => {
     const dayType = ((draft.weekStartDay + step) % DAYS_PER_WEEK) + 1
     return entryOf(WEEKDAY_ENTRY, language, { target: String(dayType), word: weekdayWordOf(dayType, language), isPressed: working.has(dayType) })
   })
@@ -222,7 +222,7 @@ function weekStartCellOf(draft: CalendarDraft, language: DisplayLanguage): Holid
 // Spec: WC-10, S-154
 /** @purity pure */
 function refusedTimeFields(refusals: readonly CalendarDraftRefusal[]): ReadonlySet<string> {
-  return new Set(refusals.flatMap((one) => {
+  return new Set(refusals.flatMap(/** @purity pure */ (one) => {
     if (one.kind === 'timeNotReadable') return [`${one.rangeIndex}.${one.side}`]
     if (one.kind === 'startNotBeforeEnd') return [`${one.rangeIndex}.start`, `${one.rangeIndex}.end`]
     if (one.kind === 'rangesOverlap') return [one.firstIndex, one.secondIndex].flatMap((index) => [`${index}.start`, `${index}.end`])
@@ -240,7 +240,7 @@ function workingTimeLinesOf(
   const refused = refusedTimeFields(refusals)
   const hint = iconHint(TIME_FIELD_ENTRY, language)
   const canDelete = canDeleteRange(draft)
-  return draft.ranges.map((range, index) => {
+  return draft.ranges.map(/** @purity semi-pure-immutable */ (range, index) => {
     /** @purity pure */
     const side = (column: 'fromTime' | 'toTime'): HolidaySettingsCell => {
       const held = column === 'fromTime' ? 'start' : 'end'
@@ -314,7 +314,7 @@ function isExceptionRefusal(refusal: CalendarDraftRefusal): boolean {
 
 /** @purity pure */
 function refusedExceptionOrdinals(refusals: readonly CalendarDraftRefusal[]): ReadonlySet<number> {
-  return new Set(refusals.flatMap((one) => {
+  return new Set(refusals.flatMap(/** @purity pure */ (one) => {
     if (one.kind === 'exceptionFromAfterTo') return [one.ordinal]
     if (one.kind === 'exceptionsOverlap') return [one.firstOrdinal, one.secondOrdinal]
     return []

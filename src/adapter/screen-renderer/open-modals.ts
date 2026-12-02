@@ -131,7 +131,7 @@ function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage):
   const counted: readonly ReportedReason[] = (readings.reportedCounts ?? []).map((one) => ({ ...one, names: [] }))
   return [...named.filter((one) => one.names.length > 0), ...counted.filter((one) => (one.count ?? 0) > 0)]
     .sort((a, b) => PRINTED_REASON_ORDER.indexOf(a.reason) - PRINTED_REASON_ORDER.indexOf(b.reason))
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       const said = reasonSurfaceWords(one.reason, language)
       return { ...one, text: said.text, nextStep: said.nextStep }
     })

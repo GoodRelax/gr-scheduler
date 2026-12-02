@@ -103,7 +103,7 @@ export function laneSpansOf(layout: ScheduleLayout, settings: DrawnSettings): re
   }
   const spans: LaneSpan[] = []
   for (const taskGroup of layout.taskGroups) {
-    taskGroup.stackTops.forEach((laneTop, lane) => {
+    taskGroup.stackTops.forEach(/** @purity non-pure */ (laneTop, lane) => {
       const top = laneTop + settings.planStroke / 2
       spans.push(byLane.get(`${taskGroup.taskGroupId}#${lane}`) ?? { top, bottom: top + layout.rectangleHeight })
     })
@@ -391,7 +391,7 @@ export function hasPlanDates(task: Task): boolean {
 // Spec: RT-4a, FR-009
 /** @purity pure */
 export function plannedPlacementsOf(inputs: GeometryInputs): readonly TaskPlacement[] {
-  return inputs.layout.placements.filter((one) => {
+  return inputs.layout.placements.filter(/** @purity pure */ (one) => {
     const task = inputs.taskByUid.get(one.taskUid)
     return task !== undefined && hasPlanDates(task)
   })

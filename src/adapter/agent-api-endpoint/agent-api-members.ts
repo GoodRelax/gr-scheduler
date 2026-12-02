@@ -1092,7 +1092,7 @@ async function importHandedDocument(
     return { isAccepted: false, refusal: withConverterUrl(agentRefusal('importDocument', incoming.reason, snapshot, incoming.what, []), wiring) }
   }
   let answerAsked: (outcome: ImportOutcome) => void = () => undefined
-  const asked = new Promise<ImportOutcome>((resolve) => {
+  const asked = new Promise<ImportOutcome>(/** @purity non-pure */ (resolve) => {
     answerAsked = resolve
   })
   const onAsked = (surface: AskedSurface): void =>

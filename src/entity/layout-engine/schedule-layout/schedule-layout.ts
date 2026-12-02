@@ -538,7 +538,7 @@ export function layoutFromSchedule(
     const drawnTasks = (membersByGroup.get(row.id) ?? [])
       // Why: TV-3 and FR-003 -- a task the filter leaves out is not laid, so the lanes stack what is drawn.
       .filter((text) => shownTaskUids === null || shownTaskUids.has(text.uid))
-      .map((task) => {
+      .map(/** @purity pure */ (task) => {
         const kind = shapeKindOf(task)
         const span = spanWidthOf(task, pxPerDay, reader)
         const glyph = milestoneGlyphOf(task)
@@ -556,7 +556,7 @@ export function layoutFromSchedule(
     const laneMaxX1: number[] = []
     const laneMinX0: number[] = []
     const laneOf: number[] = []
-    const measured = drawnTasks.map(({ task, kind, glyph, span, oneDay, outline, width }) => {
+    const measured = drawnTasks.map(/** @purity pure */ ({ task, kind, glyph, span, oneDay, outline, width }) => {
       const from = reader.edge(task.start, 'start', startSideOf(task))
       const foundAt = from === null ? originX : xAtEdge(from, originSerial, pxPerDay, originX)
       const x = kind === 'milestone' ? foundAt - width / 2 : foundAt
@@ -653,7 +653,7 @@ export function layoutFromSchedule(
 
     // Trap: no Math.max(...lane): spreading a huge lane throws RangeError.
     const laneHeights = lanes.map(() => 0)
-    measured.forEach((item, index) => {
+    measured.forEach(/** @purity non-pure */ (item, index) => {
       const reserved = drawnExtentOf(item.kind, settings, item.outline)
       const lane = laneOf[index]!
       if (reserved > laneHeights[lane]!) laneHeights[lane] = reserved
@@ -673,7 +673,7 @@ export function layoutFromSchedule(
       laneTop += laneHeights[lane]! + laneGap
     }
 
-    measured.forEach((item, index) => {
+    measured.forEach(/** @purity non-pure */ (item, index) => {
       const lane = laneOf[index]!
       placements.push({
         taskUid: item.task.uid,

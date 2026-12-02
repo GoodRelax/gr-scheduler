@@ -170,7 +170,7 @@ export function delayDiagnosticsReportRows(report: DelayDiagnosticsReport, sched
   const assignees = assigneeNamesByTaskUid(schedule)
   const tasks = new Map((schedule.tasks ?? []).map((task) => [task.uid, task.name ?? '']))
   const estimatedFinishes = estimatedFinishesOf(report)
-  const rows = (schedule.tasks ?? []).flatMap((task) => {
+  const rows = (schedule.tasks ?? []).flatMap(/** @purity pure */ (task) => {
     const status = statuses.get(task.uid)
     return status === undefined ? [] : [rowOf(task, status, report, { assignees: assignees.get(task.uid) ?? [], tasks, estimatedFinishes })]
   })
@@ -309,7 +309,7 @@ function tableOfColumn(column: string): DelayFixTable | 'both' | null {
 // Why: the caller hands the dictionary's column roster (delayFixColumns), so the order lives in one generated place.
 /** @purity pure */
 export function delayFixColumnsOf(table: DelayFixTable, columns: readonly string[]): readonly string[] {
-  return columns.filter((column) => {
+  return columns.filter(/** @purity pure */ (column) => {
     const held = tableOfColumn(column)
     return held === table || held === 'both'
   })

@@ -366,7 +366,7 @@ function isSeen(far: FarEndGeometry): boolean {
 /** @purity pure */
 function scrollingFloorOf(reading: EndReading, counts: (taskGroup: TaskGroupPlacement, at: number) => boolean): number {
   let floor = reading.inputs.layout.scrollAreaY ?? reading.regions.taskGroupArea.y
-  reading.inputs.layout.taskGroups.forEach((one, at) => {
+  reading.inputs.layout.taskGroups.forEach(/** @purity non-pure */ (one, at) => {
     if (one.isPinned !== true && counts(one, at)) floor = one.y + one.height
   })
   return floor

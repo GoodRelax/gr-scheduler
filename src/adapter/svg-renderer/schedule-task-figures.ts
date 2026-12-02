@@ -427,7 +427,7 @@ const SHADE_FILL_OPACITY = 0.35
 /** @purity pure */
 function pathDataOf(segments: readonly PathSegment[]): string {
   return segments
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       switch (one.command) {
         case 'Z':
           return 'Z'

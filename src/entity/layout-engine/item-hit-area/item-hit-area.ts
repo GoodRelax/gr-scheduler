@@ -617,7 +617,7 @@ function fadeRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region | n
     ['GA-7', sizes['S-268']],
     ['GA-8', sizes['S-269']],
   ]
-  return rows.map(([grab, side], index) => {
+  return rows.map(/** @purity pure */ ([grab, side], index) => {
     const at = shape.task.fadeHandles[index]
     if (at === undefined) return null
     return taskRegion(
@@ -851,7 +851,7 @@ export interface PointerWalk {
 /** @purity pure */
 function linesOf(geometry: ScheduleGeometry, sizes: GrabSizes, isOnShape: boolean, landed: LandedLink): readonly LineRegions[] {
   const cut = geometry.pinnedBand ?? null
-  return geometry.dependencies.map((line, index) => {
+  return geometry.dependencies.map(/** @purity pure */ (line, index) => {
     const isWholeRoute = isLanded(landed, line)
     const region = dependencyRegionOf(line, sizes, isOnShape, isWholeRoute)
     const mark = isWholeRoute ? null : continuationRegionOf(line, sizes, isOnShape)

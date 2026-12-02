@@ -15,7 +15,7 @@
 //       product code.
 //   A block-bodied ANONYMOUS function (a callback passed as an argument, an IIFE) is counted in
 //   its own term, `anonymous`, because R7's "anonymous functions" can be read either way (T7,
-//   returned to team T on 2026-11-23). When T answers, the term is either dropped or gated to 0.
+//   returned to team T on 2026-11-23). T answered (S-7, JDG-4292): it is not exempt, so the term is gated at 0.
 //
 // WHERE THE TAG IS
 //   In the comments directly before the function's anchor, with only whitespace between: the

@@ -990,7 +990,7 @@ function commandsFromDisplayTimeZone(text: string, settings: DocumentSettings): 
   const slot = Number(text.slice(0, at))
   if (at < 0 || !Number.isInteger(slot)) return []
   const held = settings.additionalTimeZones ?? []
-  const slots = [0, 1, 2, 3].map((one) => {
+  const slots = [0, 1, 2, 3].map(/** @purity pure */ (one) => {
     const zone = held[one]
     return zone === undefined ? '' : timeZoneKeyOf(zone)
   })

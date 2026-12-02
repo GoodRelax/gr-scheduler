@@ -215,7 +215,7 @@ function outsideTaskCountOf(document: Document, moved: Document): number {
   const within = workingCalendarOf(document.scheduleData)
   const spansOf = workingSpansReader(within)
   const onSide = instantOnSideReader(within)
-  return listsOf(moved.scheduleData).tasks.filter((task) => {
+  return listsOf(moved.scheduleData).tasks.filter(/** @purity pure */ (task) => {
     const start = onSide(task.start, startSideOf(task))
     const finish = onSide(task.finish, 'finish')
     return (start !== null && !isInsideWorkingTime(spansOf, start, 'start')) || (finish !== null && !isInsideWorkingTime(spansOf, finish, 'finish'))

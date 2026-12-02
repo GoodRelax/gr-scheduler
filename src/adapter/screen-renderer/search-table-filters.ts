@@ -264,7 +264,7 @@ export function columnHeadingsOf(
   words: ReadonlyMap<string, { readonly ja: string; readonly en: string }>,
   isDate: (column: SearchColumn) => boolean,
 ): readonly SearchColumnHeading[] {
-  return columns.map((column) => {
+  return columns.map(/** @purity pure */ (column) => {
     const text = words.get(column)
     return { column, ja: text?.ja ?? column, en: text?.en ?? column, isDate: isDate(column) }
   })
@@ -339,7 +339,7 @@ function shownFilterOf(column: SearchColumn, stored: StoredColumnFilter): Column
 // Trap: columns must be the read table's row ids, or a name two windows share lands on the wrong row.
 /** @purity pure */
 export function shownFiltersOf(stored: StoredLook['columnFilters'], columns: readonly SearchColumn[]): readonly ColumnFilter[] {
-  return (stored ?? []).flatMap((one) => {
+  return (stored ?? []).flatMap(/** @purity pure */ (one) => {
     const column = columns.find((id) => storedColumnOf(id) === one.column)
     return column === undefined ? [] : [shownFilterOf(column, one)]
   })

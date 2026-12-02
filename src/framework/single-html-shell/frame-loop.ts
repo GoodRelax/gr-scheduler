@@ -692,7 +692,7 @@ function isSameZoomEndsInputs(held: HeldZoomEnds, now: Omit<HeldZoomEnds, 'ends'
 /** @purity non-pure */
 function zoomEntranceEndsHoldOf() {
   let held: HeldZoomEnds | null = null
-  return (
+  return /** @purity non-pure */ (
     frame: FrameValues,
     document: Document,
     taskGroupControlsHeightPx: number | undefined,
@@ -2001,7 +2001,7 @@ function closedTablesOf(before: WindowPlaces, after: WindowPlaces): readonly Vis
 // Spec: TV-8, UN-20
 /** @purity non-pure */
 function closingHoldOf(read: () => WindowPlaces, write: (next: WindowPlaces) => void, letGo: (table: VisibilityTable) => void) {
-  return (next: WindowPlaces): void => {
+  return /** @purity non-pure */ (next: WindowPlaces): void => {
     closedTablesOf(read(), next).forEach(letGo)
     write(next)
   }
@@ -2914,7 +2914,7 @@ export function readMonotonicMs(): number {
 /** @purity non-pure */
 function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneathSvg: string, overlaySvg: string) => string {
   let overlayShown = ''
-  return (beneathSvg, overlaySvg) => {
+  return /** @purity non-pure */ (beneathSvg, overlaySvg) => {
     surface.showSvg(beneathSvg)
     if (overlaySvg !== overlayShown) {
       overlayShown = overlaySvg
@@ -3988,7 +3988,7 @@ export function frameLoop(
         const capStopInPicture = scene.capStopTaskGroupId
         // Trap: the same PNG road as IO-4, not exportSvg; FR-025 puts one image/png on the
         // board and forbids the SVG text beside it.
-        void exportPng(paint, scene).then(async (painted) => {
+        void exportPng(paint, scene).then(/** @purity non-pure */ async (painted) => {
           if (!painted.ok) {
             raiseNotice(HEIGHT_CEILING_REASON, null)
             return
@@ -4120,7 +4120,7 @@ export function frameLoop(
       return
     }
     // Trap: started inside the input's own call; deferred, the browser can refuse the write and the download.
-    void copyPromptAndHandSchema(seam, files, screenLanguageIn(session)).then((isCopied) => {
+    void copyPromptAndHandSchema(seam, files, screenLanguageIn(session)).then(/** @purity non-pure */ (isCopied) => {
       raiseNotice(isCopied ? PROMPT_COPIED_REASON : COPY_REFUSED_REASON, null)
     })
   }

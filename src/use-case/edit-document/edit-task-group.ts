@@ -178,7 +178,7 @@ export function taskGroupsReleasedFrom(
   doomedTaskUids: ReadonlySet<number>,
 ): readonly TaskGroup[] {
   let isChanged = false
-  const released = taskGroups.map((one) => {
+  const released = taskGroups.map(/** @purity non-pure */ (one) => {
     if (one.representativeTaskUid === undefined || !doomedTaskUids.has(one.representativeTaskUid)) return one
     isChanged = true
     return withOptional(one, 'representativeTaskUid', undefined)
@@ -267,7 +267,7 @@ function copiedTasksOf(data: ScheduleData, idOf: ReadonlyMap<string, string>): C
   const sources = tasks.filter((one) => uidOf.has(one.uid))
   const chosen = new Set(uidOf.keys())
   const within = workingCalendarOf(data)
-  const paired = sources.map((one) => {
+  const paired = sources.map(/** @purity pure */ (one) => {
     const copy = copiedTask(one, chosen, uidOf)
     const landed = { ...copy, grs: { ...copy.grs, taskGroupId: idOf.get(one.grs.taskGroupId) as string } }
     return pastedCopyOf(landed, data, within)
@@ -329,7 +329,7 @@ interface DoomedRows {
 function tasksSurviving(tasks: readonly Task[], doomed: ReadonlySet<number>): readonly Task[] {
   return tasks
     .filter((task) => !doomed.has(task.uid))
-    .map((task) => {
+    .map(/** @purity pure */ (task) => {
       const links = task.predecessorLinks
       if (links === undefined) return task
       const held = links.filter((one) => !doomed.has(one.predecessorUid))

@@ -65,7 +65,7 @@ export function recountedPercentComplete(schedule: ScheduleData): PercentComplet
   const count = workingTimeCounterOf(workingCalendarOf(schedule))
   const movedTaskUids: number[] = []
 
-  const tasks: Task[] = (schedule.tasks ?? NO_TASKS).map((task) => {
+  const tasks: Task[] = (schedule.tasks ?? NO_TASKS).map(/** @purity non-pure */ (task) => {
     const next = recountedOrHeld(count, task)
     // Why: an absent percentComplete reads as 0 (AT-39), so a 0 counted for it is no change.
     if (next.percentComplete === (task.percentComplete ?? 0)) return task

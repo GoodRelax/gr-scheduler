@@ -272,7 +272,7 @@ function helpTopLinkElements(host: Document, links: HelpTopLinks): readonly HTML
     [DOWNLOAD_LINK_KEY, links.downloadLink],
     [ABOUT_LINK_KEY, links.aboutLink],
   ]
-  return lines.map(([key, link]) => {
+  return lines.map(/** @purity non-pure */ ([key, link]) => {
     const line = made(host, 'div', '')
     line.setAttribute(HELP_LINK_ATTRIBUTE, key)
     line.append(helpLinkAnchor(host, link))
@@ -699,7 +699,7 @@ function reportLineElements(host: Document, line: ImportReport['reportLines'][nu
   const row = made(host, 'div', STYLE.reportCountLine)
   row.setAttribute(REPORT_REASON_ATTRIBUTE, line.reason)
   const parts = [line.text, String(line.count), line.nextStep].filter((part) => part !== '')
-  row.replaceChildren(...parts.map((part) => {
+  row.replaceChildren(...parts.map(/** @purity non-pure */ (part) => {
     const span = made(host, 'span', '')
     span.textContent = part
     return span
@@ -744,7 +744,7 @@ export function helpWindowPainter(host: Document, helpLayer: HTMLElement) {
   /** @purity non-pure */
   function followFullText(fullText: HTMLElement): void {
     if (isFullTextOpen) fullText.setAttribute('open', '')
-    fullText.addEventListener('toggle', () => {
+    fullText.addEventListener('toggle', /** @purity non-pure */ () => {
       isFullTextOpen = fullText.hasAttribute('open')
       restyle()
     })

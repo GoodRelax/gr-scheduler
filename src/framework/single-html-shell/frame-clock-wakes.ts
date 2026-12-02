@@ -51,7 +51,7 @@ export function frameClockWakesOf(hands: FrameClockWakesHands) {
     callOffTaskHintWait?.()
     callOffTaskHintWait = null
     if (hands.screen === undefined) return
-    const wake = setTimeout(() => {
+    const wake = setTimeout(/** @purity non-pure */ () => {
       callOffTaskHintWait = null
       hands.ask()
     }, SETTINGS_CONSTANTS.taskHintDelayMs)
@@ -65,7 +65,7 @@ export function frameClockWakesOf(hands: FrameClockWakesHands) {
     callOffIconHintWait?.()
     callOffIconHintWait = null
     if (hands.screen === undefined) return
-    const wake = setTimeout(() => {
+    const wake = setTimeout(/** @purity non-pure */ () => {
       callOffIconHintWait = null
       hands.ask()
     }, SETTINGS_CONSTANTS.iconHintDelayMs)
@@ -76,7 +76,7 @@ export function frameClockWakesOf(hands: FrameClockWakesHands) {
   /** @purity non-pure */
   function startScaleMessageTimer(): void {
     callOffScaleMessage?.()
-    const wake = setTimeout(() => {
+    const wake = setTimeout(/** @purity non-pure */ () => {
       callOffScaleMessage = null
       hands.sendToSession({ type: 'scaleMessageTimeElapsed' }, null)
       if (isSizeSettled(hands.readEnvironment())) hands.ask()
@@ -94,7 +94,7 @@ export function frameClockWakesOf(hands: FrameClockWakesHands) {
   // Why: one wake chained per tick, not setInterval, so a late tick cannot pile onto the next.
   /** @purity non-pure */
   function tickEntryRepeat(afterMs: number): void {
-    const wake = setTimeout(() => {
+    const wake = setTimeout(/** @purity non-pure */ () => {
       callOffEntryRepeat = null
       hands.sendToSession(ENTRY_REPEAT_TIME_ELAPSED, hands.readValues())
     }, afterMs)
@@ -151,7 +151,7 @@ export function noticeTimersOf(hands: Pick<FrameLoopHands, 'readEnvironment' | '
 
   /** @purity non-pure */
   function startWait(notice: StandingNotice): () => void {
-    const wake = setTimeout(() => {
+    const wake = setTimeout(/** @purity non-pure */ () => {
       waits.delete(notice.reason)
       hands.sendToSession({ type: 'noticeTimeElapsed', reason: notice.reason }, null)
       if (isSizeSettled(hands.readEnvironment())) hands.ask()

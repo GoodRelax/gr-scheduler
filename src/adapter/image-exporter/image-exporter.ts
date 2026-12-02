@@ -153,7 +153,7 @@ function taskGroupTitleSvg(
 /** @purity pure */
 function rulerAbbreviationsSvg(view: ScreenView, ink: string, ratio: number): string {
   return (view.taskGroupPanel.rulerAbbreviations ?? [])
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       const x = (one.box.x + one.box.width) * ratio
       return textSvg(x, one.baseline * ratio, one.fontPx * ratio, one.text, ink).replace('<text ', '<text text-anchor="end" ')
     })

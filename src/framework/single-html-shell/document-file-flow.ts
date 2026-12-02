@@ -569,7 +569,7 @@ export function documentFileFlowOf(
   // Spec: DI-4, QN-4, T-290
   /** @purity non-pure */
   function askToWriteOverDestination(): Promise<boolean> {
-    return new Promise<boolean>((answer) => {
+    return new Promise<boolean>(/** @purity non-pure */ (answer) => {
       settleOverwrite = answer
       const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: OVERWRITE_QUESTION, items: [] }
       hands.sendFromFlow({ type: 'overwriteQuestionRaised', question })
@@ -581,7 +581,7 @@ export function documentFileFlowOf(
   // A handed document is asked the same way: the person answers, never the caller (JDG-130).
   /** @purity non-pure */
   function askHowToOpen(discarded: Document, incomingFile: IncomingFile) {
-    return new Promise<OpenChoice | null>((answer) => {
+    return new Promise<OpenChoice | null>(/** @purity non-pure */ (answer) => {
       settleOpenChoice = answer
       hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded), incomingFile })
     })
@@ -593,7 +593,7 @@ export function documentFileFlowOf(
     mergeCandidates: readonly MergeCandidateLine[],
     unreadColumns: readonly string[],
   ): Promise<MergeMapping | null> {
-    return new Promise<MergeMapping | null>((answer) => {
+    return new Promise<MergeMapping | null>(/** @purity non-pure */ (answer) => {
       settleMergeMapping = answer
       hands.sendFromFlow({ type: 'mergeMappingAsked', mergeCandidates, unreadColumns })
     })

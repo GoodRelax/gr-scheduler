@@ -290,7 +290,7 @@ function deleteTask(document: Document, uid: Task['uid'], drawnTips: DrawnTipLan
   const doomed = wbsSubtreesOf(lists.tasks, [uid])
   const tasks = lists.tasks
     .filter((one) => !doomed.has(one.uid))
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       const links = one.predecessorLinks ?? []
       return links.some((link) => doomed.has(link.predecessorUid))
         ? withPredecessorLinks(one, links.filter((link) => !doomed.has(link.predecessorUid)))

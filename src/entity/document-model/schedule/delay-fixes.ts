@@ -550,7 +550,7 @@ function lineKeyOf(link: Pick<DelayFixLink, 'predecessorUid' | 'successorUid'>):
 /** @purity pure */
 function uniqueLines(links: readonly DelayFixLink[]): readonly DelayFixLink[] {
   const seen = new Set<string>()
-  return links.filter((link) => {
+  return links.filter(/** @purity non-pure */ (link) => {
     const key = lineKeyOf(link)
     if (seen.has(key)) return false
     seen.add(key)
@@ -664,7 +664,7 @@ function duplicateDrafts(context: FixContext, finding: DelayFinding): readonly F
 function milestoneDateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
   if (task === undefined || isSameDay(task.start, task.finish)) return []
-  const choices = [task.start, task.finish].flatMap((text, at) => {
+  const choices = [task.start, task.finish].flatMap(/** @purity pure */ (text, at) => {
     const day = dayOf(text)
     if (day === null) return []
     const start = startSideOn(context, task, task.start, day)

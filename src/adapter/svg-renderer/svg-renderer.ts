@@ -404,7 +404,7 @@ function themeSolveOf(hue: number, isDarkTheme: boolean, isMonochrome: boolean):
 
 /** @purity pure */
 function solvedThemeTableOf(): readonly (readonly ThemeSolve[])[] {
-  return [false, true].flatMap((dark) => {
+  return [false, true].flatMap(/** @purity semi-pure-immutable */ (dark) => {
     const fixed = fixedGroundPairsOf(dark)
     return [false, true].map((monochrome) =>
       Array.from({ length: HUES_IN_A_TURN }, (_, hue) => solvedThemeOf(hue, dark, monochrome, fixed)),

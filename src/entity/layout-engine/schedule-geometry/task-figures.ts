@@ -208,7 +208,7 @@ function sampled(steps: number, pointAt: (fraction: number) => Point): Point[] {
 
 /** @purity pure */
 function quadraticPoints(from: Point, curve: { readonly control: Point; readonly to: Point }): Point[] {
-  return sampled(CURVE_STEPS_PER_TURN / 4, (t) => {
+  return sampled(CURVE_STEPS_PER_TURN / 4, /** @purity pure */ (t) => {
     const u = 1 - t
     return point(
       u * u * from.x + 2 * u * t * curve.control.x + t * t * curve.to.x,
@@ -356,7 +356,7 @@ function isLayerRole(role: string): role is MilestoneLayerRole {
 // Trap: an even-odd body keeps its first ring and turns the others into holes; a nested island would be lost.
 /** @purity pure */
 function unitShapeOf(source: readonly ShapeSource[]): UnitShape {
-  const layers = mergedLayers(source.map((one) => {
+  const layers = mergedLayers(source.map(/** @purity pure */ (one) => {
     if (!isLayerRole(one.role)) throw new Error(`milestone-shapes.json: unknown role "${one.role}"`)
     return { role: one.role, isEvenOddFill: one.rule === 'evenodd', segments: pathSegmentsOf(one.d) }
   }))

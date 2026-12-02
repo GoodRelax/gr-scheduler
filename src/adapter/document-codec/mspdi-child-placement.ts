@@ -156,10 +156,10 @@ function inSchemaOrder(
 ): readonly XmlElement[] {
   const declared: RankedChild[] = []
   const rankOf = (element: XmlElement): number => ranks.get(element.name) ?? ranks.size
-  held.forEach((element, arrival) => {
+  held.forEach(/** @purity non-pure */ (element, arrival) => {
     if (ranks.has(element.name)) declared.push({ element, rank: rankOf(element), isWritten: false, arrival })
   })
-  written.forEach((element, arrival) => {
+  written.forEach(/** @purity non-pure */ (element, arrival) => {
     declared.push({ element, rank: rankOf(element), isWritten: true, arrival })
   })
   // Why: at one rank the carried come first (MR-4: a held summary-task dependency before GRS's own;

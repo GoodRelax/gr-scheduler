@@ -479,7 +479,7 @@ function isReleased(target: LeaderTarget, released: ReleasedTargets): boolean {
 export function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedTargets): readonly CommentBox[] {
   const boxes = listsOf(data).commentBoxes
   let isChanged = false
-  const next = boxes.map((box) => {
+  const next = boxes.map(/** @purity non-pure */ (box) => {
     if (!isReleased(box.leaderTarget, released)) return box
     const dateTime = commentBoxShownDateOf(data, box)
     const place = lanePlaceOf(data, box, released)

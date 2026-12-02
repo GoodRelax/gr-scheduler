@@ -531,7 +531,7 @@ const ZOOM_KEYS: Readonly<Record<string, string>> = { dayWidthPx: '/dayWidthPx',
 /** @purity pure */
 function zoomClamped(settings: DocumentSettings, pointers: readonly string[]): DocumentSettings {
   const moved = clampedSettings(settings).clamped.filter((one) => pointers.includes(ZOOM_KEYS[one.key] ?? ''))
-  return moved.reduce((held, one) => {
+  return moved.reduce(/** @purity semi-pure-immutable */ (held, one) => {
     const set = one.key.split('.').reduceRight<unknown>((inner, key) => ({ [key]: inner }), one.now) as EditDocumentSettingsSet
     const written = editedRecord(held, { set }, SETTINGS_GROUPS, EDIT_DOCUMENT_SETTINGS_CLEARS)
     return written.ok ? written.record : held
@@ -545,7 +545,7 @@ const settingsEdited: SettingsEdit<'editDocumentSettings'> = (document, command,
   const written = editedRecord(held, command, SETTINGS_GROUPS, EDIT_DOCUMENT_SETTINGS_CLEARS)
   if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-111', written)])
   const context: SettingsContext = { settings: written.record, limits }
-  const refusals = written.setPointers.flatMap((pointer) => {
+  const refusals = written.setPointers.flatMap(/** @purity semi-pure-immutable */ (pointer) => {
     const refusal = SETTINGS_RULES[pointer]?.(leafOf(written.record, pointer), context) ?? null
     return refusal === null ? [] : [refusal]
   })

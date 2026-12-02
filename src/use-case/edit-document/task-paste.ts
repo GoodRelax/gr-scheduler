@@ -64,7 +64,7 @@ export function withInferredCopyParents(
   const byId = new Map(listsOf(after).taskGroups.map((one) => [one.id, one]))
   const copyUids = new Set(paired.map((one) => one.uid))
   const settled = [...paired]
-  sources.forEach((source, at) => {
+  sources.forEach(/** @purity non-pure */ (source, at) => {
     if (source.parentTaskUid !== undefined && uidOf.has(source.parentTaskUid)) return
     const copy = settled[at] as Task
     const landing = byId.get(copy.grs.taskGroupId) ?? null

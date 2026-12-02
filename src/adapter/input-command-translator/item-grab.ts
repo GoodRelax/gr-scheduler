@@ -767,7 +767,7 @@ export function copyDragWrite(context: InputContext, press: PointerPress, releas
     if (landed !== undefined && landed.taskGroupId !== taskGroupOfTask(context, uid)) taskGroupIdOf[uid] = landed.taskGroupId
   }
   const copyUidOf = pastedUidsOf(schedule, sources)
-  const picked = selectionOfAll(sources.flatMap((uid) => {
+  const picked = selectionOfAll(sources.flatMap(/** @purity pure */ (uid) => {
     const copy = copyUidOf.get(uid)
     return copy === undefined ? [] : [{ kind: 'task' as const, uid: copy }]
   }))

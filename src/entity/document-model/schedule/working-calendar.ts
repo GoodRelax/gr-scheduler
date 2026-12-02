@@ -303,7 +303,7 @@ export function workingDayShiftOf(within: WorkingCalendar, currentStart: Calenda
 function rankCounter(index: CalendarIndex, zero: number): (atSerial: number) => number {
   const ahead = [0]
   const behind = [0]
-  return (atSerial) => {
+  return /** @purity non-pure */ (atSerial) => {
     const offset = atSerial - zero
     const counts = offset >= 0 ? ahead : behind
     const size = Math.abs(offset)
@@ -322,7 +322,7 @@ function rankCounter(index: CalendarIndex, zero: number): (atSerial: number) => 
 function rankWalker(index: CalendarIndex, zero: number, calendarUid: number): (rank: number) => number {
   const ahead = [zero]
   const behind = [zero]
-  return (rank) => {
+  return /** @purity non-pure */ (rank) => {
     const days = rank >= 0 ? ahead : behind
     const step = rank >= 0 ? 1 : -1
     while (days.length <= Math.abs(rank)) {
@@ -401,7 +401,7 @@ export function instantOnSideReader(within: WorkingCalendar | ScheduleData): Ins
 // Spec: IMPS-767
 /** @purity pure */
 function instantOnSideOver(indexOnce: () => TimeIndex): InstantOnSide {
-  return (text, side) => {
+  return /** @purity semi-pure-immutable */ (text, side) => {
     const day = typeof text === 'string' && isDateWithoutTime(text) ? dayOf(text) : null
     if (day === null) return instantOf(text)
     const index = indexOnce()
@@ -424,7 +424,7 @@ export function viewWallReader(dataRegion: string, viewTimeZone: unknown): (data
   const viewRegion = viewRegionOf(dataRegion, viewTimeZone)
   if (viewRegion === dataRegion) return (dataWall) => dataWall
   let clocks: readonly [ZoneClock, ZoneClock] | null = null
-  return (dataWall) => {
+  return /** @purity non-pure */ (dataWall) => {
     clocks ??= [zoneClockOf(dataRegion), zoneClockOf(viewRegion)]
     return viewWallOfDataWall(clocks[0], clocks[1], dataWall)
   }
@@ -435,7 +435,7 @@ export function viewWallReader(dataRegion: string, viewTimeZone: unknown): (data
 export function shownInstantReader(schedule: ScheduleData, viewTimeZone: unknown): InstantOnSide {
   const read = instantOnSideReader(schedule)
   const toView = viewWallReader(scheduleDataZoneKeyOf(schedule), viewTimeZone)
-  return (text, side) => {
+  return /** @purity pure */ (text, side) => {
     const at = read(text, side)
     return at === null ? null : toView(at)
   }
@@ -574,7 +574,7 @@ export function workingTimeSetOf(within: WorkingCalendar): WorkingTimeSet {
     const key = keyOfSpans(spansOfTimes(one.workingTimes))
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
-  const best = ordered.reduce<WeekDay | undefined>((held, one) => {
+  const best = ordered.reduce<WeekDay | undefined>(/** @purity pure */ (held, one) => {
     if (held === undefined) return one
     const count = (day: WeekDay): number => counts.get(keyOfSpans(spansOfTimes(day.workingTimes))) ?? 0
     return count(one) > count(held) ? one : held
@@ -669,7 +669,7 @@ export function workingMinutesBetween(within: WorkingCalendar, from: number, to:
 // Spec: IMPS-413, IMPS-414
 /** @purity pure */
 function edgeSpansOf(index: TimeIndex, startSerial: number, endSerial: number): SpansOfDay {
-  return (at) => {
+  return /** @purity pure */ (at) => {
     const held = spansAt(index, at)
     const isEdge = at === startSerial || at === endSerial
     return isEdge && !isWorkingDayAt(index.days, at) ? index.workingSet() : held
