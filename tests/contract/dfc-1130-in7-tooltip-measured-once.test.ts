@@ -204,6 +204,7 @@ function shown(): { built: Stage; show: (view: ScreenView) => FakeElement[] } {
   return { built, show }
 }
 
+// Spec: IN-7, S-339
 describe('IN-7 -- the settings row the case leans on', () => {
   it('S-339 (the margin to the window edge) is a positive number', () => {
     expect(S_339_PX).toBeGreaterThan(0)
@@ -211,6 +212,7 @@ describe('IN-7 -- the settings row the case leans on', () => {
   })
 })
 
+// Spec: IN-7, IC-5
 describe('IN-7 / JDG-728 -- a tooltip is measured once, when it is shown', () => {
   const FIRST = tipOn('IC-5', 'Undo the last edit')
 

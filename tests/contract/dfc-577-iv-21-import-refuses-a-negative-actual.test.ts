@@ -47,6 +47,7 @@ const OP_5_REGARDLESS_OF_PATH = '`GRS` は、経路によらず、読んだ内�
 const FR_023_STATEMENT =
   '外部からファイルを読み込むとき、`GRS` は、それを信頼できない入力として、生成したスキーマ（Chapter 6.1 の `IMPS-1306`）と Chapter 6.1 の 表 T-220 のすべての行で確かめること。'
 
+// Spec: T-220, IV-21, FR-011, T-024a, OP-5, FR-023
 describe('DFC-577 premise -- the clauses this test is built from', () => {
   it('T-220 IV-21, FR-011, T-024a OP-5 and FR-023 still read as quoted here', () => {
     expect(cellOf('T-220', 'IV-21', '不変条件')).toContain(IV_21_NOT_BELOW_ZERO)
@@ -117,6 +118,7 @@ const finishedOn = (actualFinish: string): Task =>
     resumeValid: false,
   })
 
+// Spec: UF-22, IV-21, FR-011
 describe('ValidateImportedDocument (UF-22) -- DFC-577, IV-21 on the import path', () => {
   it('IV-21 refuses a running Task whose stop falls on the worked Thursday before its Monday actualStart, a worked Friday between (CR-741: a date-only Friday stop reads as 17:00 and counts zero)', () => {
     const verdict = verdictOf(documentOf([runningUntil('2026-01-01')]))

@@ -78,6 +78,7 @@ async function withRejections<T>(body: () => Promise<T>): Promise<T> {
   }
 }
 
+// Spec: IF-3, T-065, RS-75, RS-76, T-233, NT-3a, T-290
 describe('DFC-550 -- the manuscript these cases are driven by', () => {
   it('IF-3 (table T-065) still makes the caller tell a rejected read as RS-75 and a rejected write as RS-76', () => {
     expect(DESIGN).toContain(IF_3_TELLS)
@@ -103,6 +104,7 @@ describe('DFC-550 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: IF-3, RS-75, T-233, SK-10, OP-2, RS-76, SK-21, OP-13, T-290, U-56, RS-27, OP-8
 describe('DFC-550 -- IF-3 a rejected read is told as RS-75 (table T-233)', () => {
   it('IF-3, RS-75: SK-10 (OP-2, the chooser) whose read rejects tells RS-75 and not RS-76', async () =>
     withRejections(async () => {
@@ -151,6 +153,7 @@ describe('DFC-550 -- IF-3 a rejected read is told as RS-75 (table T-233)', () =>
     }))
 })
 
+// Spec: IF-3, RS-76, T-233, SK-11, FR-060, RS-75, U-54, IC-2, T-290, RS-27
 describe('DFC-550 -- IF-3 a rejected write is told as RS-76 (table T-233)', () => {
   it('IF-3, RS-76: SK-11 over the opened file (FR-060) whose write rejects tells RS-76 and not RS-75', async () =>
     withRejections(async () => {

@@ -29,6 +29,7 @@ const documentOf = (name: string | null, derivedFromTaskUid: number | null): Doc
 
 const nameFieldOf = (document: Document) => fieldOf(panelOf(document, null, [GROUP_ID]), NAME_ROW)
 
+// Spec: FR-058, AT-53, AT-54, MK-13
 describe('DFC-3320 -- FR-058 / AT-53 / AT-54 / MK-13: the task group name field holds the name the task group shows', () => {
 
   it('FR-058 / AT-53: a given name wins over the derivation', () => {

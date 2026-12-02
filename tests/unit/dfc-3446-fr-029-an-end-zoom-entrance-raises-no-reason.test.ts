@@ -27,6 +27,7 @@ const FR_029_THE_EXCEPTION =
 const FR_029_CARRY_WHEN_PRESSED = '利用者が薄く描いた入口を押したときに限り、`GRS` は行えない理由を通知の仕組みへ運ぶこと（例外は `IMPS-1114`）。'
 const ZE_5_THE_MESSAGE = '`ZE-2` と `ZE-3` のとき、`GRS` は `FR-039` の 表 T-260 のメッセージを出すこと。'
 
+// Spec: T-260, SE-5, FR-029, ZE-2, ZE-3
 describe('DFC-3446 -- the manuscript these cases are driven by (JDG-300 Q9 as landed)', () => {
   it.each([
     ['T-260 SE-5 (MUST NOT) -- no FR-029 reason for an end press of ZE-2 / ZE-3', SE_5_NO_REASON],
@@ -102,6 +103,7 @@ describe('DFC-3446 -- control: the seam sees a raised reason', () => {
   })
 })
 
+// Spec: T-260, SE-5, IC-14, IC-15, FR-029, T-262, ZE-2
 describe('DFC-3446 -- T-260 SE-5 an end press of IC-14 / IC-15 carries no FR-029 reason', () => {
   it.each([
     ['IC-14', 'T-262 ZE-2 lower end', 'min'],

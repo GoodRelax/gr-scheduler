@@ -89,6 +89,7 @@ const sameTexts = (
 const MINUTES = { isTimeOfDayVisible: true }
 const DAYS = { isTimeOfDayVisible: false }
 
+// Spec: BL-2, FR-054
 describe('BL-2 -- the outline is placed with the plan bar\'s conversion from a date to a position', () => {
   it(`BL-2 「${BL_2_X}」: minute level, 04:15 to 08:15 on one day -- the box spans the plan bar's left and right, not the whole day`, () => {
     const texts = { start: '2026-03-10T04:15:00', finish: '2026-03-10T08:15:00' }

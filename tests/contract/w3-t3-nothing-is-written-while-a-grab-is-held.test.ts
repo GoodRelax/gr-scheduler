@@ -72,6 +72,7 @@ describe('W3-T3 -- the manuscript still says what these cases read', () => {
   })
 })
 
+// Spec: T-023d
 describe('T-023d -- a held grab draws, and writes only on release', () => {
   it.each(GRABS)(`"${CLAUSE_NO_WRITE_WHILE_HELD}" -- %s`, async (grab) => {
     const stage = exportStage(DOCUMENT)

@@ -53,6 +53,7 @@ function expectMarkersWithoutDiagnosis(rows: readonly Row[]): void {
   }
 }
 
+// Spec: T-107, AM-25, AM-19, DG-1, DG-3
 describe('T-107 AM-25 / AM-19 -- the manuscript these cases read', () => {
   it('AM-25 answers the status without the diagnosis, does no diagnosis, and points to readDelayDiagnostics', () => {
     const does = cellOf('T-107', 'AM-25', '何を担うか')
@@ -71,6 +72,7 @@ describe('T-107 AM-25 / AM-19 -- the manuscript these cases read', () => {
   })
 })
 
+// Spec: T-107, AM-25, PM-4, DG-1, DG-2, DG-3
 describe(`T-107 AM-25 readSearchRows -- ${AM_25_STATUS}`, () => {
   it('without the diagnosis each task row carries progressMarker (PM-4 when late) and milestone', async () => {
     expectMarkersWithoutDiagnosis(rowsOf(await stageIn(markerDocument(), 'ja')))
@@ -95,6 +97,7 @@ describe(`T-107 AM-25 readSearchRows -- ${AM_25_STATUS}`, () => {
   })
 })
 
+// Spec: T-107, AM-25
 describe('T-107 AM-25 -- the MCP description, printed from the English of the manuscript, sends exact analysis to readDelayDiagnostics', () => {
   // Why: design-mcp-relay.md 3.1 prints MCP descriptions from the `en` lines; the Japanese cell stays in the printed table.
   it('the description of readSearchRows is the AM-25 English, line for line', () => {

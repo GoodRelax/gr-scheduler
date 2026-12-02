@@ -52,10 +52,12 @@ const ALL_WINDOWS = `${SEARCH},${REPORT},${LIST}`
 
 let browser: Browser | null = null
 
+// Spec: T-103, T-109, T-335, T-330
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-103, T-109, T-335, T-330
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -176,6 +178,7 @@ const PAIRS: readonly (readonly [Which, Which])[] = [
   ['list', 'report'],
 ]
 
+// Spec: WB-11, WB-8, SV-2, IN-4, T-335, T-330
 test.describe('CR-733 -- the clauses these cases are driven by', () => {
   test('WB-11, WB-8, SV-2, IN-4 and the rows that point at WB-11 still read this way', () => {
     const wb11 = cellOf('T-335', 'WB-11', '定め')
@@ -280,6 +283,7 @@ for (const [back, front] of PAIRS) {
   })
 }
 
+// Spec: WB-11
 test.describe('WB-11 -- the pressed control still acts', () => {
   test('a press on the comment-box table entrance of a back search panel switches the table and brings the panel to the front', async () => {
     const one = await stage()
@@ -318,6 +322,7 @@ test.describe('WB-11 -- the pressed control still acts', () => {
   })
 })
 
+// Spec: WB-11, WB-2
 test.describe('WB-11 / WB-2 -- a minimized window comes to the front when pressed', () => {
   test('a press on the title bar of a minimized search panel puts it in front of the report and leaves it minimized', async () => {
     const one = await stage()
@@ -347,6 +352,7 @@ test.describe('WB-11 / WB-2 -- a minimized window comes to the front when presse
   })
 })
 
+// Spec: WB-11
 test.describe('WB-11 -- opening puts a window in front', () => {
   test('the window opened last is in front, and a window closed and opened again is in front of the one that stayed', async () => {
     const one = await stage()
@@ -398,6 +404,7 @@ test.describe('WB-11 -- opening puts a window in front', () => {
   })
 })
 
+// Spec: SV-2, IC-117, SK-24
 test.describe('SV-2 / IC-117 / SK-24 -- a shown search panel comes to the front with the focus', () => {
   /** @purity non-pure */
   async function arranged(): Promise<{ readonly one: Stage; readonly o: Overlap }> {
@@ -461,6 +468,7 @@ test.describe('SV-2 / IC-117 / SK-24 -- a shown search panel comes to the front 
   })
 })
 
+// Spec: IN-4, WB-11, IC-52
 test.describe('IN-4 -- Esc closes the window that is in front, by the order WB-11 keeps', () => {
   test('the window pressed last closes first, then the other', async () => {
     const one = await stage()

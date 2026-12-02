@@ -233,6 +233,7 @@ function readSearchRowsOf(api: AgentApi, word: string): SearchRows {
   return { taskRows: page.taskRows, commentBoxRows: page.commentBoxRows }
 }
 
+// Spec: T-107, AM-25, AM-16, T-332, SJ-9
 describe('table T-107 AM-25 / AM-16 and table T-332 SJ-9 -- the clauses these cases are driven by', () => {
   it('AM-25 is readSearchRows, and still says what it returns and what it leaves alone', () => {
     expect(cellOf('T-107', 'AM-25', '確定名')).toBe('`readSearchRows`')
@@ -252,6 +253,7 @@ describe('table T-107 AM-25 / AM-16 and table T-332 SJ-9 -- the clauses these ca
   })
 })
 
+// Spec: AM-25
 describe(`AM-25 readSearchRows -- ${AM_25_RETURNS}`, () => {
   it.each(['', 'ｐｍ', 'budget', 'nothing hits this'])('answers the rows searchRowsOf gives for %j', (word) => {
     const one = bench('automatic', 'automatic')
@@ -267,6 +269,7 @@ describe(`AM-25 readSearchRows -- ${AM_25_RETURNS}`, () => {
   })
 })
 
+// Spec: AM-16, SJ-2, SJ-9
 describe(`AM-16 focusTask -- ${SJ_9_WHICH_STEPS}`, () => {
   it(`opens the task's task group and its ancestor (SJ-2), as one undo step -- ${SJ_2_ONE_STEP}`, () => {
     const one = bench('automatic', 'hidden')

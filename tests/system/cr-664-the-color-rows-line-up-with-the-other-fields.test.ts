@@ -48,10 +48,12 @@ interface Field {
 
 let browser: Browser | null = null
 
+// Spec: T-103, T-016, T-206, T-025
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-103, T-016, T-206, T-025
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -187,6 +189,7 @@ async function swatchRowsOf(page: Page): Promise<SwatchRows[]> {
   )
 }
 
+// Spec: FR-006, S-248
 test('FR-006 still says what the cases press', () => {
   for (const said of [FR_006_RIGHT_ALIGNED, FR_006_SAME_EDGES, CV_9_TWO_ROWS]) {
     expect(REQUIREMENTS, said).toContain(unbroken(said))

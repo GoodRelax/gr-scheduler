@@ -15,10 +15,12 @@ interface Outcome {
 
 let browser: Browser | null = null
 
+// Spec: T-103, T-109
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-103, T-109
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -58,6 +60,7 @@ async function isDiagnosePressed(page: Page): Promise<boolean> {
   return (await page.locator(`[data-icon="${DIAGNOSE}"]`).first().getAttribute('data-pressed')) === 'true'
 }
 
+// Spec: AM-31, IC-107, AM-33
 test.describe('CR-803 -- the Agent API runs and closes the report window on the shipped build', () => {
   test.setTimeout(120_000)
 

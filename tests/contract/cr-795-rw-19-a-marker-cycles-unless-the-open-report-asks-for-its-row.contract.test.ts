@@ -40,6 +40,7 @@ const PUBLISHED = readRepoFile(join(SPEC, '_source', 'published-entries.json'), 
 const cellOf = (table: string, id: string, heading: string): string =>
   unbroken(specTable(table).rows.find((one) => one.id === id)?.by[heading] ?? '')
 
+// Spec: T-346, RW-19, RW-1, T-270, PE-8, PE-10
 describe('CR-795 -- the clauses this file is driven by', () => {
   it('T-346 RW-19 and RW-1, T-270 PE-8 and PE-10 and the published note read this way', () => {
     const rw19 = cellOf('T-346', 'RW-19', '定め')
@@ -103,6 +104,7 @@ function contextOf(taskUid: number, report: Report | null | undefined, marks: re
 
 const OPEN: Report = { shown: 'normal', isInFront: true, markedRowTaskUid: null }
 
+// Spec: RW-19, DG-1, DG-3
 describe('RW-19 -- the marker cycles unless the open report asks for its row (translator)', () => {
   it('premise: with the report open and the row not marked, the release answers the task and produces no state event', () => {
     const context = contextOf(A, OPEN)
@@ -202,6 +204,7 @@ const currentUids = (stage: WindowStage): readonly number[] =>
 const isDiagnosisDrawn = (stage: WindowStage): boolean =>
   (stage.loop.current()?.geometry.tasks ?? []).some((one) => /^DG-/.test(String(one.marker?.symbol ?? '')))
 
+// Spec: RW-19, RW-1, DG-1, DG-3, IC-52, IC-107
 describe('RW-19 / RW-1 -- in the shell, a marker press with the window closed cycles and does not open it', () => {
   it('premise: the diagnosis draws DG-1 to DG-3 and the window is open', async () => {
     const stage = await diagnosed()

@@ -392,6 +392,7 @@ const pinnedOffRight = (): Scene =>
     settings: { pinnedTaskGroupIds: ['P'] },
   })
 
+// Spec: T-303, EL-10, EL-12, T-023, MK-13, T-270, PE-12, T-027, UN-8, FR-018
 describe('CR-555 -- the manuscript these cases are driven by', () => {
   it('T-303 EL-10 .. EL-12 still hold the words these cases quote', () => {
     for (const [cell, clause] of [
@@ -425,6 +426,7 @@ describe('CR-555 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: EL-11
 describe(`EL-11 -- ${EL_11_SEND}`, () => {
   for (const [name, make, far, pair] of [
     ['(i) successor off to the right', offRight, 2, [1, 2]],
@@ -492,6 +494,7 @@ describe(`EL-11 -- ${EL_11_SEND}`, () => {
   })
 })
 
+// Spec: EL-12, S-78, S-176
 describe(`EL-12 -- ${EL_12_SEND}`, () => {
   for (const [name, make, row] of [
     ['(ii) successor task group below the scroll area', below, 'z'],
@@ -525,6 +528,7 @@ describe(`EL-12 -- ${EL_12_SEND}`, () => {
   }
 })
 
+// Spec: EL-10, EL-2
 describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
   it('(iii) premise: the group LOD does not draw the successor, and its line carries a mark to it (EL-2)', () => {
     const scene = deep()
@@ -567,6 +571,7 @@ describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
   })
 })
 
+// Spec: UN-8, PE-12
 describe(`UN-8 / PE-12 -- the click writes the view only (${EL_10_UN_8})`, () => {
   it.each([
     ['(i)', offRight],

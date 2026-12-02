@@ -42,6 +42,7 @@ const IF_1_ONLY_WHILE_NOT_EMPTY = '重ねの要素は、重ねの絵が空でな
 const IF_1_LAST_CHILD = '置くときは Schedule Canvas の宿主の最後の子とし、position:absolute で下の絵と同じ左上に載せること（MUST）'
 const IF_1_ONLY_ON_A_CHANGE = 'SingleHtmlShell（CP-25）は重ねの絵の文字列を覚え（初めは空）、前と違うときだけ重ねの口を呼ぶこと（MUST）'
 
+// Spec: T-065, IF-1, ZO-6, T-075, UF-32, T-064, PI-19
 describe('CR-736 the manuscript these cases are driven by', () => {
   it('T-065 IF-1: two mouths, ZO-6 only in the overlay, same size and clip, in front, a same string is not written again, no pointer', () => {
     const supplies = wholeRow('T-065', 'IF-1')
@@ -142,6 +143,7 @@ const clipsOf = (svg: string): readonly Clip[] =>
     return { id: one[1] as string, box: ['x', 'y', 'width', 'height'].map(at).join(' ') }
   })
 
+// Spec: IF-1, ZO-6, SL-3, T-020
 describe('IF-1 / ZO-6: the overlay holds ZO-6 and nothing else, and the picture beneath holds no ZO-6', () => {
   it('the overlay of a held marquee carries the layer ZO-6 only (MUST NOT carry any other row)', () => {
     const overlay = piecesOf().overlay(MARQUEE)
@@ -193,6 +195,7 @@ describe('IF-1 / ZO-6: the overlay holds ZO-6 and nothing else, and the picture 
   })
 })
 
+// Spec: IF-1, ZO-6
 describe('IF-1: the overlay has the size, viewBox and clip of the picture beneath for the same input', () => {
   const inputs: readonly (readonly [string, Pieces, never])[] = [
     ['light', piecesOf(), VIEWER_LIGHT],
@@ -447,6 +450,7 @@ function emptyGround(loop: FrameLoop): readonly { x: number; y: number }[] {
   ]
 }
 
+// Spec: IF-1, T-065, ZO-6
 describe('IF-1 on the shell: the marquee reaches the overlay mouth and the picture beneath is left alone', () => {
   it('T-065 IF-1 (a): before any press the overlay shows nothing (the empty string) and holds no ZO-6', () => {
     const built = stage()

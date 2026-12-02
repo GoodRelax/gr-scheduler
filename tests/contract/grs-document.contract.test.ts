@@ -14,6 +14,7 @@ const schema = documentSchema as {
   $defs: Record<string, unknown>
 }
 
+// Spec: T-056, T-052, T-058
 describe('the GRS JSON schema, as a shared fixture', () => {
   it('compiles and rejects a value that is not a document', () => {
     expect(validateDocument({}).valid).toBe(false)

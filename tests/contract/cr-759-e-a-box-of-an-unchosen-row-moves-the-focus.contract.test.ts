@@ -7,6 +7,7 @@ import { REQUIREMENTS, oneRow, proposed } from './cr-731-stage'
 import { FM_1_TWO_CHOICES } from './cr-759-clauses'
 import { activeElement, choiceListOf, countText, footerOf, isTicked, keyOf, needBox, pressBox, proposalsOpened } from './cr-759-stage'
 
+// Spec: FM-1, VO-2
 describe('CR-759 the manuscript these cases read', () => {
   it('FM-1 still says the press ticks nothing and moves the focus to the list of that row', () => {
     expect(REQUIREMENTS).toContain(FM_1_TWO_CHOICES)
@@ -20,6 +21,7 @@ describe('CR-759 the manuscript these cases read', () => {
   })
 })
 
+// Spec: T-374, FM-1, VO-2
 describe('T-374 FM-1 -- the box of a row of two choices, none chosen', () => {
   const key = (): string => keyOf(ACTUAL_AFTER_STATUS_DATE(), 'VO-2', 1)
 

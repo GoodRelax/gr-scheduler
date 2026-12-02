@@ -32,6 +32,7 @@ const drawn = (panel: TaskGroupPanel) => {
   return { tree, anchors }
 }
 
+// Spec: UF-105, FR-098, HF-19, U-22
 describe('UF-105 fillTaskGroupTitleTree', () => {
   it('FR-098: the pinned task groups come first, then the other task groups, each anchored by its task group', () => {
     const panel = {

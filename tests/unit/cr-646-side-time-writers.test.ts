@@ -43,6 +43,7 @@ function someDay(text: string): unknown {
 
 const TUESDAY = someDay('2026-04-07T13:45:00')
 
+// Spec: T-350, WT-1, WT-10, EX-7, S-482, S-483, T-209, T-064, PI-1, K-1
 describe('CR-646 the manuscript as these cases read it', () => {
   it('T-350 holds WT-1..WT-10 and EX-7 points at it', () => {
     expect(specTable('T-350').rows.map((one) => one.id)).toEqual([
@@ -64,6 +65,7 @@ describe('CR-646 the manuscript as these cases read it', () => {
   })
 })
 
+// Spec: WT-6, WT-7, WT-8
 describe('WT-6 / WT-7 / WT-8: the whole-day writers', () => {
   it('WT-6: DAY_START_TIME is 00:00:00', () => {
     expect(published('DAY_START_TIME')).toBe(DAY_START)
@@ -82,6 +84,7 @@ describe('WT-6 / WT-7 / WT-8: the whole-day writers', () => {
   })
 })
 
+// Spec: WT-1, WT-5, AT-154, AT-155, S-482, S-483, WT-3, WT-2, WT-4, EX-7
 describe('WT-1..WT-5 with AT-154 / AT-155 and the fallback S-482 / S-483', () => {
   it('AT-154 / S-482: defaultStartTimeOf an empty column is S-482', () => {
     expect(published('defaultStartTimeOf')(EMPTY_DEFAULTS)).toBe(S_482)

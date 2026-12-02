@@ -35,6 +35,7 @@ const SHARING: Readonly<Record<string, string>> = (
 
 const IV_ROWS_WITH_OWN_WORDS: readonly string[] = IV_ROWS.filter((id) => !(id in SHARING))
 
+// Spec: T-220, IV-21
 describe('DFC-582 premise -- table T-220 is read', () => {
   it('table T-220 has IV- rows, including IV-21', () => {
     expect(IV_ROWS.length).toBeGreaterThan(0)
@@ -43,6 +44,7 @@ describe('DFC-582 premise -- table T-220 is read', () => {
   })
 })
 
+// Spec: T-220, FR-076
 describe.each([
   { which: 'the manuscript', path: MANUSCRIPT_PATH },
   { which: 'the generated copy the screen reads', path: GENERATED_PATH },

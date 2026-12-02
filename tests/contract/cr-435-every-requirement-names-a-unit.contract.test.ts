@@ -238,6 +238,7 @@ const readBaseline = (): { held: number } | { problem: string } => {
 
 const baseline = readBaseline()
 
+// Spec: T-277
 describe('CR-435 -- a requirement names the unit that owns it', () => {
   it('reads every 「負う要求」 cell whole, or says which segment it could not', () => {
     expect(

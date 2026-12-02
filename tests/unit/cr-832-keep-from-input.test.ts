@@ -53,6 +53,7 @@ const elementKept = (): { element: FakeElement; fire(type: string, key?: string)
   }
 }
 
+// Spec: FR-069, WB-1, WB-3
 describe('CR-832 keepFromInput -- the press and Enter stay with the element, so the browser acts on its own', () => {
   it('the manuscript still says it', () => {
     for (const clause of [FR_069_NEW_TAB, FR_069_STRETCH, MK_10_DO_NOT_STOP]) expect(REQUIREMENTS).toContain(clause)

@@ -33,6 +33,7 @@ const contextWith = (isTextEntryUnsettled: boolean): InputContext => ({
   isTextEntryUnsettled,
 })
 
+// Spec: IN-5a, SK-16
 describe(`IN-5a -- ${IN_5A_SHIFTED}`, () => {
   it.each(['+', '_', 'A', 'Z'])('IN-5a (MUST): Shift + "%s" while a text entry is unsettled assigns nothing and is left to the field', (key) => {
     const translated = commandFromInput(shifted(key), contextWith(true))
@@ -131,6 +132,7 @@ function dateBench(): DateBench {
 const movedOf = (atFocus: string): string => atFocus.replace(/^\d{4}-\d{2}-\d{2}/, '2026-05-12')
 const halfTypedOf = (atFocus: string): string => atFocus.replace(/^\d{4}/, '0002')
 
+// Spec: IN-6
 describe(`IN-6 -- ${IN_6_KEYED_DATE}`, () => {
   it('premise: the entry shows the Task date at the focus', () => {
     expect(dateBench().atFocus).toMatch(/^2026-04-/)
@@ -183,6 +185,7 @@ describe(`IN-6 -- ${IN_6_KEYED_DATE}`, () => {
   })
 })
 
+// Spec: IN-6
 describe(`IN-6 -- ${IN_6_CALENDAR}`, () => {
   it('IN-6: a date picked with no key pressed before it commits at once', () => {
     const bench = dateBench()

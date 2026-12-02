@@ -71,6 +71,7 @@ const MOVE_S_UNDER_P = move('S', 'P', 1)
 // Why: lifting S4 to be the second child of S2 makes the subtree four deep before the move and five deep after it.
 const LIFT_S4_TO_S2 = move('S4', 'S2', 1)
 
+// Spec: S-125
 describe('premise -- the fixture is five deep and the cap is S-125', () => {
   it('the deepest group of the fixture is exactly at the cap, and the move below would pass it', () => {
     expect(deepestIn(groupsOf())).toBe(S_125)
@@ -81,6 +82,7 @@ describe('premise -- the fixture is five deep and the cap is S-125', () => {
   })
 })
 
+// Spec: HM-3a, AG-3, AG-5, AG-9a, T-233
 describe('HM-3a / AG-3 / AG-5 -- the cap is measured at each command of a batch, at the moment it lands', () => {
   it('[move past the cap, then lift back within it] is refused as a whole, with the HM-3a refusal on the way', () => {
     const held = fresh()
@@ -136,6 +138,7 @@ const releasedBundle = (): readonly MoveCommand[] => {
   return bundlesOf(result)[0] ?? []
 }
 
+// Spec: QN-16, HF-15
 describe('QN-16 / HF-15 -- the Yes batch lifts first and moves last, so every command is within the cap when it lands', () => {
   it('the release is one bundle asked as QN-16: the lifts of the too-deep groups first, the held group move last', () => {
     expect(landingAt('H', 1, under('P1'))?.isPastDepthCap).toBe(true)
@@ -183,6 +186,7 @@ describe('QN-16 / HF-15 -- the Yes batch lifts first and moves last, so every co
   })
 })
 
+// Spec: QN-16, HF-15, HM-3, CM-73
 describe('QN-16 / HF-15 -- the Yes batch applied as one batch', () => {
   it('moves the held group under the landing parent and brings every too-deep group to the cap', () => {
     const plan = batch(fresh(), releasedBundle())

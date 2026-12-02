@@ -38,6 +38,7 @@ beforeEach(() => {
 
 afterEach(restoreAnimationFrame)
 
+// Spec: T-071, CA-2, CA-4, CA-1
 describe('CR-740 the manuscript these cases are driven by', () => {
   it.each([
     CA_1_KEY,
@@ -67,6 +68,7 @@ function settledOn(at: Point): Stage {
   return one
 }
 
+// Spec: T-071, CA-1, SL-3
 describe(`T-071 CA-1 (3) -- the pointer moving over empty ground reads nothing new: ${CA_1_NOT_THE_POINTER}`, () => {
   it('SL-3: while a range selection is held and dragged over ground, svgFromSchedule is not called from the second frame on', () => {
     const one = stage()
@@ -97,6 +99,7 @@ describe(`T-071 CA-1 (3) -- the pointer moving over empty ground reads nothing n
   })
 })
 
+// Spec: T-071, CA-1, FR-048, IC-47, FR-043, FR-013, T-023d, GA-18, FR-082, IC-45, T-029a, DC-1, FR-020, IC-41, S-144, FR-039, IC-16
 describe(`T-071 CA-1 (3) -- ${CA_1_KEY}; ${CA_1_KEY_IS_ALL}`, () => {
   it('FR-048 IC-47: with the guide cursor on, each pointer move builds the picture again and moves the cursor', () => {
     const one = stage()
@@ -176,6 +179,7 @@ describe(`T-071 CA-1 (3) -- ${CA_1_KEY}; ${CA_1_KEY_IS_ALL}`, () => {
   })
 })
 
+// Spec: T-071, CA-1, FR-080
 describe(`T-071 CA-1 (3) -- ${CA_1_NO_EXPORT}`, () => {
   it('FR-080: the export draws its own picture with svgFromSchedule, every time, and it is not the held screen string', () => {
     const one = stage()

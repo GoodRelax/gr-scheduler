@@ -347,6 +347,7 @@ const defNamesOf = (text: string): string[] => Object.keys(((JSON.parse(text) as
 const versionOf = (text: string): unknown =>
   (((JSON.parse(text) as Json)['x-grsChanges'] as Json[] | undefined) ?? []).at(-1)?.['version']
 
+// Spec: AM-30
 describe('AM-30 readSchema without defs or full is a table of contents', () => {
   it.each([
     ['document', REAL_DOCUMENT_SCHEMA],
@@ -393,6 +394,7 @@ describe('AM-30 readSchema without defs or full is a table of contents', () => {
   })
 })
 
+// Spec: AM-30
 describe('AM-30 readSchema with defs hands only those definitions', () => {
   it('Task and Dependency of the document schema are deep-equal to the resource entries', async () => {
     const { client } = await startRelay()
@@ -434,6 +436,7 @@ describe('AM-30 readSchema with defs hands only those definitions', () => {
   })
 })
 
+// Spec: AM-30
 describe('AM-30 readSchema with full true hands the whole text', () => {
   it.each([
     ['document', SCHEMA_URI],
@@ -458,6 +461,7 @@ describe('AM-30 readSchema with full true hands the whole text', () => {
   })
 })
 
+// Spec: AM-30
 describe('AM-30 readSchema with which notes hands the short notes', () => {
   it('is the text printed in the table of agent members, ASCII only, with no row id', async () => {
     const { client } = await startRelay()
@@ -478,6 +482,7 @@ describe('AM-30 readSchema with which notes hands the short notes', () => {
   })
 })
 
+// Spec: AM-30
 describe('AM-30 readSchema refuses a malformed request as a value', () => {
   it.each([
     [{ part: 'other' }],
@@ -502,6 +507,7 @@ describe('AM-30 readSchema refuses a malformed request as a value', () => {
   })
 })
 
+// Spec: AG-12
 describe('AG-12 the initialize instructions and the tool list point at the parts', () => {
   it('the instructions no longer say to read the resource first and mention notes and defs', async () => {
     const { client } = await startRelay()

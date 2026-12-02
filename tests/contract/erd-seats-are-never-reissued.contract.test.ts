@@ -123,6 +123,7 @@ const ADDING_A_ROW_MOVES_NOTHING = '**行を足しても、それ以降の番号
 const POINT_BY_NAME =
   '外から指すときは、エンティティを名前で、列をエンティティ名と列名の対で指すこと'
 
+// Spec: T-056, T-057, T-058, T-059
 describe('Chapter 5.4 -- the manuscript this file is driven by', () => {
   it('still says the four prefixes are seats and may not be reissued', () => {
     expect(DESIGN).toContain(THE_CLAUSE)

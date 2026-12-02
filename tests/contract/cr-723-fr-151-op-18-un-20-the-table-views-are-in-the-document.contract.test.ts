@@ -41,6 +41,7 @@ const CD_1_TAIL = '表の見え方で消す `Task` を「表示」とする値�
 const CD_5_TAIL = '表の見え方で消す担当を「表示」とする値（`_assets/tbl-settings.md` の 表 T-203 の `S-637` の `checkedResourceUids`）も一緒に消すこと。'
 const S_445_EXCEPTION = '⭐ 例外: 開いた文書が遅延診断レポートの表で日程抽出している（表 T-203 の `S-636` の `isScheduleFilteredByChecks` が真）ときは、開いたときに診断を始める（表 T-024a の `OP-18` —— 利用者が定めた）。'
 
+// Spec: FR-151, FR-134, FR-099, T-372
 describe('CR-723 -- FR-151, FR-134, FR-099 narrow what is not saved and say what is', () => {
   it('FR-151 (MUST NOT): the panel, its place, size, word and column widths are still not saved', () => {
     expect(REQUIREMENTS).toContain(FR_151_NOT_SAVED)
@@ -74,6 +75,7 @@ describe('CR-723 -- FR-151, FR-134, FR-099 narrow what is not saved and say what
   })
 })
 
+// Spec: T-024a, OP-18, OP-6, OP-7
 describe('CR-723 -- table T-024a OP-18 opens a document with its views', () => {
   it('OP-18 sits between OP-6 and OP-7 and holds the five clauses', () => {
     const ids = specTable('T-024a').rows.map((one) => one.id)
@@ -92,6 +94,7 @@ describe('CR-723 -- table T-024a OP-18 opens a document with its views', () => {
   })
 })
 
+// Spec: T-353, T-330, T-335, TV-6, UN-20, TV-8, TV-9, SV-14, WB-6, WB-2
 describe('CR-723 -- the lifetime of the schedule filter follows the document (T-353, T-330, T-335)', () => {
   it('TV-6: turning it on is one undo step of UN-20 and opens no task group', () => {
     const say = cellOf('T-353', 'TV-6', '定め')
@@ -126,6 +129,7 @@ describe('CR-723 -- the lifetime of the schedule filter follows the document (T-
   })
 })
 
+// Spec: UN-20, CD-1, CD-5, CM-112, UN-14, T-027, T-050, T-108
 describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidden rows with the target, CM-112 is the one command', () => {
   it('UN-20 sits after UN-14 and counts one change as one step, the jump with the unfold, and leaves the window state out', () => {
     const ids = specTable('T-027').rows.map((one) => one.id)
@@ -153,6 +157,7 @@ describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidd
   })
 })
 
+// Spec: T-203, S-635, S-637, T-372, T-206, S-420, S-546, S-445, OP-18
 describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields of table T-372', () => {
   const T_203 = specTable('T-203')
   const keyOfRow = (id: string): string => bare(T_203.rows.find((one) => one.id === id)?.by['キー'] ?? '')

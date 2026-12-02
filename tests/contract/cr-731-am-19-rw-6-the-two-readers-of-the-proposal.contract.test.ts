@@ -52,6 +52,7 @@ const mendedOver = async (document: Document): Promise<WindowStage> => {
   return stage
 }
 
+// Spec: DX-11, DX-12, RW-6, T-317, AM-19, FR-155
 describe('DX-11, DX-12, RW-6 -- the manuscript these cases read', () => {
   it('T-317 holds DX-11 for the proposal and DX-12 for the log, and AM-19 still returns the values of T-317', () => {
     expect(specTable('T-317').rows.map((one) => one.id)).toEqual(expect.arrayContaining(['DX-11', 'DX-12']))
@@ -64,6 +65,7 @@ describe('DX-11, DX-12, RW-6 -- the manuscript these cases read', () => {
   })
 })
 
+// Spec: AM-19, DX-11, DX-12, AG-4
 describe('item 14 -- AM-19: the value carries the proposal (DX-11) and, after a fix, the log (DX-12)', () => {
   it('DX-11: the rows name the fix row, the finding row, the task and the days before and after', async () => {
     const stage = await windowStage(ONE_PARENT())
@@ -106,6 +108,7 @@ describe('item 14 -- AM-19: the value carries the proposal (DX-11) and, after a 
   })
 })
 
+// Spec: FR-155, AM-32, T-107, IC-157, IC-158, IC-15, AM-7
 describe('FR-155 -- the Agent API approves a fix only through AM-32 (CR-803)', () => {
   it('no member of the Agent API is named after an overwrite, a backup, an approval or a fix', async () => {
     const stage = await windowStage(ONE_PARENT())
@@ -125,6 +128,7 @@ describe('FR-155 -- the Agent API approves a fix only through AM-32 (CR-803)', (
   })
 })
 
+// Spec: RW-6, IC-108, IC-155, T-374, FM-2, IC-140, RW-7
 describe('item 13 -- RW-6: the Markdown of IC-108 holds the proposal and, with a log, the log', () => {
   it('the proposal follows the diagnosis table, under the word of IC-155, with the columns of T-374 in their order', async () => {
     const stage = await windowStage(ONE_PARENT())

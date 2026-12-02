@@ -18,6 +18,7 @@ afterEach(() => {
 
 const piRow = (id: string): string => PUBLISHED.split('\n').find((line) => line.startsWith(`| ${id} |`)) ?? ''
 
+// Spec: PI-37, T-064, SC-1, FR-098
 describe('PI-37 (DFC-991) -- ScreenRenderer publishes drawnTaskGroupBoxesOf', () => {
   it('table T-064 lists drawnTaskGroupBoxesOf on the ScreenRenderer row, and the component exports it', () => {
     expect(piRow('PI-37')).toContain('ScreenRenderer')

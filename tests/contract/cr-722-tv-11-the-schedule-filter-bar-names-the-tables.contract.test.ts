@@ -13,6 +13,7 @@ const TV_11_WORDS = '`GRS` は、帯に、語「{表の名}で日程抽出して
 const TV_11_ORDER = '`GRS` は、表の名を、日程抽出している表のウィンドウの名（辞書の面の名）を、検索ウィンドウ・遅延診断レポート・担当リストの順に、辞書のつなぎの語でつないで作ること。'
 const TV_11_COUNTS = '`GRS` は、N を文書のタスクの数に、M を描いているタスクの数（積）にすること。'
 
+// Spec: T-353, TV-11
 describe('CR-722 the manuscript these cases are driven by', () => {
   it('T-353 TV-11 still says it, word for word', () => {
     expect(cellOf('TV-11')).toContain(TV_11_WORDS)
@@ -39,6 +40,7 @@ function sentenceOf(on: readonly VisibilityTable[], total: number, shown: number
 
 const said = (view: unknown): string => JSON.stringify(view)
 
+// Spec: FR-151, T-353, TV-11
 describe(`FR-151 T-353 TV-11 -- ${TV_11_WORDS.slice(0, 40)}`, () => {
   it('no table on: no bar', () => {
     expect(scheduleFilterBarOf(tablesOn([]) as never, SCHEDULE, ALL_TASKS.length, 'ja')).toBeNull()

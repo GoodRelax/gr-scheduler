@@ -20,6 +20,7 @@ const LINE_ROLE = 'Drop Line'
 const COPY_ROLE = 'Drag Copy'
 const POINTER = { x: 250, y: 180 }
 
+// Spec: HF-6, HF-15, S-620
 describe('CR-789 -- the manuscript these cases are driven by', () => {
   it.each([
     '`GRS` は、差し込み線を、選んだ隙間の境目（上下 2 つのタスクグループのあいだ）に立てること。',
@@ -125,6 +126,7 @@ function ringGeometry(ring: FakeElement): { outer: number; stroke: number; cente
   return { outer, stroke, centerX: px(style, 'left') + outer / 2, centerY: px(style, 'top') + outer / 2 }
 }
 
+// Spec: HF-15, S-620, S-213, S-151, S-150
 describe('HF-15 -- the ring at the left end of the drop line', () => {
   const landing = landingAt('B', 2, under('A2a'))
   const panel = panelFor('B', landing)
@@ -193,6 +195,7 @@ describe('HF-15 -- the ring at the left end of the drop line', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- no task group is framed to show the drop', () => {
   const scenes: readonly [string, Landing][] = [
     ['an open parent (B1 under B)', landingAt('A2', 1, under('B'))],
@@ -221,6 +224,7 @@ describe('HF-15 -- no task group is framed to show the drop', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the line and the copy are drawn into the cue layer, not into the rows', () => {
   const landing = landingAt('B', 2, under('A2a'))
 

@@ -78,6 +78,7 @@ function listOf(face: FakeElement): FakeElement {
   return list
 }
 
+// Spec: CQ-1, CQ-3, NT-7
 describe('DFC-756 / CQ-1, CQ-3, NT-7 -- the face keeps its header and lets the names scroll', () => {
   it('CQ-1: the confirmation face itself does not scroll, so the header with the answers stays in view', () => {
     const face = drawnFace()

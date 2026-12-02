@@ -276,6 +276,7 @@ afterEach(async () => {
   for (const client of clients.splice(0)) client.input.end()
 })
 
+// Spec: AG-12
 describe('CR-796 AG-12 (6) / design 5: a call the page never answers is answered after callDeadlineMs', () => {
   it('design 5: after the deadline the call gets a value, not an MCP error, with refusedBy "relay" and reason "relayTimedOut"', async () => {
     const started = await startRelay({ callDeadlineMs: DEADLINE_MS })
@@ -349,6 +350,7 @@ describe('CR-796 AG-12 (6) / design 5: a call the page never answers is answered
   })
 })
 
+// Spec: AG-12
 describe('CR-796 AG-12 (2) / design 5: a link that drops mid-call is not a timeout', () => {
   it('design 5: the page dropping while a call waits answers pageNotConnected at once, not relayTimedOut', async () => {
     const started = await startRelay({ callDeadlineMs: 1500 })
@@ -364,6 +366,7 @@ describe('CR-796 AG-12 (2) / design 5: a link that drops mid-call is not a timeo
   })
 })
 
+// Spec: AM-17
 describe('CR-796 design 3.3 / AM-17: watchChanges waits at most 40,000 ms, however large waitMilliseconds is', () => {
   it('design 3.3: a waitMilliseconds far above 40,000 never sets a relay timer longer than 40,000', async () => {
     const started = await startRelay({ callDeadlineMs: 5000 })

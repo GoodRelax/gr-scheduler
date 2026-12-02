@@ -44,6 +44,7 @@ const S_425_FLOOR =
   '⭐ 見出しのセルに `IC-122` の箱と、セルの左右の詰め（0.25em ずつ）と、`IC-122` を列の境目の掴み代の外に立てる離れ（`S-465`、表 T-330 の `SV-7`）と、罫 1px が入る幅を、そのときの字の段（`S-429`）で測る'
 const S_425_NO_PX = '⛔ px の定数を置かない —— 詰めは字の段に従う'
 
+// Spec: T-330, SV-18, T-346, RW-9, T-206, S-425
 describe('CR-721 the manuscript these cases are driven by', () => {
   it('T-330 SV-18, T-346 RW-9 and T-206 S-425 still say it, word for word', () => {
     const say = cellOf('T-330', 'SV-18', '定め')
@@ -63,6 +64,7 @@ const withWidth = (column: string, width: number): Pane => ({ ...TASK_PANEL, pan
 const MEASURED_TASK_COLUMNS = ['SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13']
 const MEASURED_REPORT_COLUMNS = ['DT-1', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
 
+// Spec: FR-151, T-330, SV-18, RW-9, DT-1, DT-3, DT-9, DT-5, DT-6, DT-10
 describe('FR-151 T-330 SV-18 -- 見出しも値も省略記号で切られない最小の幅: only the columns whose text decides their width are measured', () => {
   it('the tasks table measures status, progress, task type and the date columns and no other', () => {
     const measured = viewOf(TASK_PANEL).columns.filter((one) => one.widthSamples !== null).map((one) => one.column)
@@ -80,6 +82,7 @@ describe('FR-151 T-330 SV-18 -- 見出しも値も省略記号で切られない
   })
 })
 
+// Spec: FR-151, T-330, SV-18, SQ-3, SQ-5, T-019a, DG-1, DG-4
 describe('FR-151 T-330 SV-18 -- 測る相手は、見出しと、その表がいま持つすべての行の値（一覧に出ていない行を含む）', () => {
   it('a word that lists one row still hands the dates of all three tasks to the measure', () => {
     const all = columnOf(viewOf(TASK_PANEL), 'SQ-3').widthSamples ?? []
@@ -104,6 +107,7 @@ describe('FR-151 T-330 SV-18 -- 測る相手は、見出しと、その表がい
   })
 })
 
+// Spec: FR-151, T-330, SV-18, T-206, S-425, SQ-1, SQ-5, SQ-10, S-496
 describe('FR-151 T-330 SV-18 / T-206 S-425 -- the floor is the filter mark plus the padding, and it follows the type size', () => {
   it('at the 9 px step it is about 29 px (T-206 S-425 says so, CR-737)', () => {
     expect(Math.abs(measuredWidthFloor(9) - 29)).toBeLessThanOrEqual(1)

@@ -91,6 +91,7 @@ const onlyIn = (picture: string, other: string): readonly Element[] => {
   return shapesOf(picture).filter((one) => !there.includes(settledText(one)))
 }
 
+// Spec: ZO-2, T-020, ZO-1
 describe(`${says('ZO-2')} (PND-209)`, () => {
   it('T-020 ZO-2: the dummy of a Task with no actual is inside the ZO-2 group, not ZO-1', () => {
     const scene = sceneOf({
@@ -155,6 +156,7 @@ const COMMENT_BOX = {
   bodyOffsetPx: { dx: 40, dy: -30 },
 }
 
+// Spec: ZO-8, ZO-9, T-020
 describe(`${says('ZO-8')} / ${says('ZO-9')} (PND-238)`, () => {
   const anchorTask = () => taskOf({ uid: 1, name: 'Anchor', start: day(2), finish: day(24) })
 
@@ -197,6 +199,7 @@ describe(`${says('ZO-8')} / ${says('ZO-9')} (PND-238)`, () => {
   })
 })
 
+// Spec: ZO-8, T-029, CU-2, T-020, ZO-3, ZO-5
 describe(`${says('ZO-8')} (PND-312, table T-029 CU-2)`, () => {
   it('T-020 ZO-8: the dual cursor pair is inside ZO-8, below ZO-3 and ZO-5', () => {
     const inProgress = () =>
@@ -231,6 +234,7 @@ describe(`${says('ZO-8')} (PND-312, table T-029 CU-2)`, () => {
   })
 })
 
+// Spec: ZO-6, T-023c, SL-3, T-065, IF-1, T-020
 describe(`${says('ZO-6')} (PND-363, table T-023c SL-3)`, () => {
   // Why: table T-065 IF-1 moved ZO-6 to the marquee overlay, laid in front of the picture beneath (CR-736).
   it('T-020 ZO-6: the held range-selection rectangle is inside ZO-6, in the overlay after the picture beneath', () => {

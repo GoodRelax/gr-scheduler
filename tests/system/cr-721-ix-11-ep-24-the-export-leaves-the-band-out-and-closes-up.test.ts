@@ -39,6 +39,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
+// Spec: T-241, IX-11, T-076, EP-24
 test.describe('CR-721 the manuscript these cases are driven by', () => {
   test('T-241 IX-11 and T-076 EP-24 still say it, word for word', () => {
     expect(REQUIREMENTS).toContain(IX_11_NO_BAND_WORDS)
@@ -65,6 +66,7 @@ function rulerTop(svg: string): string {
   return `${/\sy="([^"]*)"/.exec(tag)?.[1] ?? ''}|${/\sheight="([^"]*)"/.exec(tag)?.[1] ?? ''}|${/transform="([^"]*)"/.exec(tag)?.[1] ?? ''}`
 }
 
+// Spec: T-241, IX-11, T-076, EP-24
 test.describe('T-241 IX-11 / T-076 EP-24 -- the band is a screen thing', () => {
   test.setTimeout(240_000)
 

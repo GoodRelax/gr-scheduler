@@ -284,6 +284,7 @@ async function readResource(client: StdioClient, uri: string): Promise<string> {
   return contents[0]?.['text'] as string
 }
 
+// Spec: AM-30
 describe('AM-30 readSchema: the relay answers it itself, with the text of the matching resource', () => {
   it('tools/list holds readSchema', async () => {
     const { client } = await startRelay()
@@ -336,6 +337,7 @@ describe('AM-30 readSchema: the relay answers it itself, with the text of the ma
   })
 })
 
+// Spec: AV-21
 describe('AV-21: savedTo and backedUpTo are absolute places inside the save folder', () => {
   async function savingSetup(): Promise<{ started: Started; folder: string }> {
     const base = mkdtempSync(join(tmpdir(), 'grs-cr799-'))

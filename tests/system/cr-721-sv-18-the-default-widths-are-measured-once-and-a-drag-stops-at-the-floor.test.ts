@@ -38,10 +38,12 @@ const S_465_CLEARANCE_PX = 6
 
 let browser: Browser | null = null
 
+// Spec: T-331, T-347
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-331, T-347
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -58,6 +60,7 @@ const MEASURED = idsIn(SV_18_MEASURED).filter((id) => specTable('T-331').rows.so
 const MEASURED_REPORT = idsIn(RW_9_MEASURED).filter((id) => specTable('T-347').rows.some((row) => row.id === id))
 const TOLERANCE = 1
 
+// Spec: T-330, SV-18, T-346, RW-9, T-206, S-425
 test.describe('CR-721 the manuscript these cases are driven by', () => {
   test('T-330 SV-18, T-346 RW-9 and T-206 S-425 still say it, word for word', () => {
     const say = cellOf('T-330', 'SV-18', '定め')
@@ -79,6 +82,7 @@ const unchanged = (before: Readonly<Record<string, number>>, after: Readonly<Rec
   for (const column of columns) expect(Math.abs((after[column] ?? 0) - (before[column] ?? 0)), column).toBeLessThanOrEqual(TOLERANCE)
 }
 
+// Spec: T-330, SV-18, RW-9
 test.describe('T-330 SV-18 -- 測るのは、窓を開いたとき・段を変えたとき・言語を変えたときだけ', () => {
   test.setTimeout(240_000)
 
@@ -163,6 +167,7 @@ test.describe('T-330 SV-18 -- 測るのは、窓を開いたとき・段を変�
   })
 })
 
+// Spec: T-330, SV-18, T-206, S-425
 test.describe('T-330 SV-18 / T-206 S-425 -- the floor and the right edge', () => {
   test.setTimeout(240_000)
 
@@ -238,6 +243,7 @@ test.describe('T-330 SV-18 / T-206 S-425 -- the floor and the right edge', () =>
   })
 })
 
+// Spec: T-330, SV-18, T-206, S-496
 test.describe('T-330 SV-18 / T-206 S-496 -- the Visibility column has no border to pull', () => {
   test.setTimeout(180_000)
 

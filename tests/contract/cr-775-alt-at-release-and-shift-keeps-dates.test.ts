@@ -386,6 +386,7 @@ const settingsOf = (scene: Scene): DocumentSettings =>
 // Why: a pull of 2 h 20 min ends off a quarter hour: the 15-minute snap (11:15) differs from the raw pull (11:20).
 const PULL_DAYS = hours(2 + 20 / 60)
 
+// Spec: T-378, SG-2
 describe('premise: the scenes sit on the T-378 rows they are named after', () => {
   it.each([
     ['SG-2 on the hour tier', HOUR_TIER, 15],
@@ -402,6 +403,7 @@ const T_023_MK_17_RETIRED = '（欠番 —— CR-850 で消した —— `Alt` �
 const QUARTER_HOUR_LANDING = { start: '2026-10-14T11:15:00', finish: '2026-10-14T14:15:00' }
 
 // Why: CR-850 deleted "Alt (SG-4) is read at release"; these cases press the opposite -- Alt at press or release changes nothing.
+// Spec: FR-103, T-378, SG-4, MK-17
 describe(`FR-103 / T-378 SG-4 -- ${T_378_SG_4_RETIRED} -- Alt selects no snap unit, at press or at release`, () => {
   it('the retired rows still read as quoted', () => {
     expect(rowOf('T-378', 'SG-4').by['とき']).toBe(T_378_SG_4_RETIRED)
@@ -433,6 +435,7 @@ describe(`FR-103 / T-378 SG-4 -- ${T_378_SG_4_RETIRED} -- Alt selects no snap un
   })
 })
 
+// Spec: FR-107, MK-16
 describe('FR-107 / MK-16 -- a Shift-only body drag keeps the dates whatever the snap unit', () => {
   const RELEASES: readonly [string, Partial<InputModifiers>][] = [
     ['Shift held', SHIFT],
@@ -473,6 +476,7 @@ describe('FR-107 / MK-16 -- a Shift-only body drag keeps the dates whatever the 
   })
 })
 
+// Spec: CY-5, CY-11, MK-15, CY-9
 describe('CY-5 / CY-11 / MK-15 -- a Ctrl+Shift copy keeps the dates; Alt at release does not change that', () => {
   it.each([
     ['Ctrl+Shift', CTRL_SHIFT],
@@ -504,6 +508,7 @@ describe('CY-5 / CY-11 / MK-15 -- a Ctrl+Shift copy keeps the dates; Alt at rele
   })
 })
 
+// Spec: MK-15, MK-12, CY-11
 describe('MK-15 / MK-12 -- a press with Ctrl+Shift+Alt on a selected task body does not copy', () => {
   it.each([
     ['across and one task group down', PULL_DAYS, TASK_GROUP_B],
@@ -560,6 +565,7 @@ function contrastOf(first: string, second: string): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
+// Spec: NFR-007, T-236, S-587, S-155, T-366
 describe('NFR-007 / T-236 S-587 -- the dark pointed-at mark holds 3:1 on the planned bar fill S-155', () => {
   it('S-587 -- dark theme, theme hue 60, not monochrome: ratio >= 3 (T-366 solves S-155 first)', () => {
     const fill = colorOf('S-155', 60, true, false)

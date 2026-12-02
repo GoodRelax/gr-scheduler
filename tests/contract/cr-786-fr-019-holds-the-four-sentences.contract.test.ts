@@ -17,6 +17,7 @@ const fr019Section = (): string => {
   return REQUIREMENTS.slice(from, to < 0 ? undefined : to)
 }
 
+// Spec: FR-019
 describe('FR-019 -- the four sentences CR-786 added stand in the STATEMENT of FR-019', () => {
   it.each([
     ['the drawing and hit order', FR_019_ORDER],
@@ -28,6 +29,7 @@ describe('FR-019 -- the four sentences CR-786 added stand in the STATEMENT of FR
   })
 })
 
+// Spec: FR-019
 describe(`FR-019 -- the MUST clause is quoted with its mark ${MUST_MARK}`, () => {
   it(`the order clause ends with ${MUST_MARK} and is at least ${MIN_MUST_CLAUSE_LENGTH} characters long`, () => {
     expect(FR_019_ORDER.endsWith(MUST_MARK)).toBe(true)

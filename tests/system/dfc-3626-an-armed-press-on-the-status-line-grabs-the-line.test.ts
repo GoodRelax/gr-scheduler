@@ -58,6 +58,7 @@ const CLOCKS: ReadonlyArray<{ readonly now: string; readonly isOnTheLine: boolea
 ]
 
 for (const clock of CLOCKS) {
+  // Spec: UC-004, IC-23
   test(`DFC-3626: UC-004's pull of B from x 900 with the clock on ${clock.now}`, async ({ browser }) => {
     const page = await armedOnAnEmptyTaskGroup(browser, new Date(clock.now), 'IC-23')
     const distance = Math.abs(900 - (await statusLineX(page)))

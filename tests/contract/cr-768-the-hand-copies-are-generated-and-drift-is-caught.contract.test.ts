@@ -42,6 +42,7 @@ const PI_37 = readPublishedEntry('PI-37')
 const pairsOf = (region: string): readonly (readonly [string, string])[] =>
   [...region.matchAll(/'(\.[a-z0-9]+)': '([^']+)'/g)].map((one) => [one[1] ?? '', one[2] ?? ''] as const)
 
+// Spec: T-024, T-229
 describe('CR-768 -- the manuscript these cases read', () => {
   it('T-024 names itself the source of the media types, and T-229 is the full list of lastEditedBy words', () => {
     expect(sourceText('docs/spec/01-04-requirements.md')).toContain(T_024_IS_THE_SOURCE)
@@ -49,6 +50,7 @@ describe('CR-768 -- the manuscript these cases read', () => {
   })
 })
 
+// Spec: FR-096, T-024, IO-10, IO-2
 describe('FR-096 / T-024 -- the copies of the table in src are generated regions that equal the table', () => {
   // Why: CR-827 IO-10 shares .json (and application/json) with IO-2, and a map keyed by extension holds .json once.
   it('MEDIA_TYPE_OF_EXTENSION lies in a generated region and holds each extension of the file rows with its media type, at its first row in the order of the table, and no other pair', () => {
@@ -94,6 +96,7 @@ describe('FR-096 / T-024 -- the copies of the table in src are generated regions
   })
 })
 
+// Spec: T-229, ED-1
 describe('T-229 -- EDITED_BY_SCREEN is the word of ED-1', () => {
   const word = bare(specTable('T-229').rows.find((one) => one.id === 'ED-1')?.by[ED_1_WORD_HEADING] ?? '')
 
@@ -108,6 +111,7 @@ describe('T-229 -- EDITED_BY_SCREEN is the word of ED-1', () => {
   })
 })
 
+// Spec: PI-37, RW-7, IO-8
 describe('PI-37 / RW-7 -- DELAY_DIAGNOSTICS_REPORT_EXTENSION is the extension of IO-8, published once', () => {
   it('the ScreenRenderer publishes the name, and its value is the extension of IO-8', () => {
     expect(PI_37).toContain('DELAY_DIAGNOSTICS_REPORT_EXTENSION')
@@ -141,6 +145,7 @@ interface Run {
   readonly out: string
 }
 
+// Spec: T-024, IO-8, ED-1
 describe('npm run gen:check -- the generators catch a planted drift (run on a scratch copy outside the repository)', () => {
   const generators = ['generate_exchange_formats', 'generate_entity_types', 'generate_display_words'] as const
   const REQUIREMENTS_IN_COPY = ['docs', 'spec', '01-04-requirements.md']

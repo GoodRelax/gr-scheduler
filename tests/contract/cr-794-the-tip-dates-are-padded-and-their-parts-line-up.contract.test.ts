@@ -93,6 +93,7 @@ describe('CR-794 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: TL-10, TL-9, TX-2
 describe('CR-794 TL-10 -- the tip day is yyyy/mm/dd with the year always written', () => {
   for (const language of ['ja', 'en'] as const) {
     const plan = language === 'ja' ? '予定:' : 'Plan:'
@@ -130,6 +131,7 @@ describe('CR-794 TL-10 -- the tip day is yyyy/mm/dd with the year always written
   })
 })
 
+// Spec: TL-13
 describe('CR-794 TL-13 -- Tooltip.rows parts: their join is the value, the value is the text line', () => {
   const FULL = {
     ...RANGE,
@@ -197,6 +199,7 @@ describe('CR-794 TL-13 -- Tooltip.rows parts: their join is the value, the value
   })
 })
 
+// Spec: TL-13
 describe('CR-794 TL-13 -- tooltipElement and keepTooltipsInside line the same part up across lines', () => {
   const WITH_ACTUAL = {
     ...RANGE_WITH_TIME,
