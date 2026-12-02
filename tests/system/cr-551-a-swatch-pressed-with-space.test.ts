@@ -33,9 +33,6 @@ const LINE_ROW = specTable('T-016').rows.find(
 // Spec: MC-6
 const SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
-// Why: the color lands in the frames the page asks for by itself; this is how long the case lets them run.
-const SETTLE_MS = 1_500
-
 let browser: Browser | null = null
 
 test.beforeAll(async () => {
@@ -78,7 +75,6 @@ test('FT-1: Space on a focused swatch shows its color in the field and on the sc
     expect(name, 'premise: the line color field offers a name to choose').not.toBe('')
     await swatch.focus()
     await page.keyboard.press('Space')
-    await page.waitForTimeout(SETTLE_MS)
     // Why: CV-9 (CR-689) shows the value by outlining its swatch, named by its tooltip; no sides line remains.
     const words = WORDS.colorNames.find((one) => one.spelling === name)?.text
     const chosen = page.locator(`${PROPERTIES_PANEL} [data-field-row="${LINE_ROW}"][data-color-chosen="true"]`)
@@ -86,12 +82,20 @@ test('FT-1: Space on a focused swatch shows its color in the field and on the sc
     expect(await chosen.getAttribute('data-color-choice'), 'CV-9: the outlined swatch is the pressed name').toBe(name)
     const tip = (await chosen.getAttribute('title')) ?? ''
     expect([words?.ja, words?.en], `the chosen swatch tooltip: ${tip}`).toContain(tip)
-    const stroke = await page.evaluate(
-      ({ selector, uid }: { selector: string; uid: string }) =>
-        document.querySelector(`${selector} [data-figure="task-${uid}-plan"]`)?.getAttribute('stroke') ?? '',
-      { selector: DRAWN_SVG, uid: target.uid },
-    )
-    expect(stroke.toLowerCase(), 'CV-6: the schedule draws the edge value of the chosen name').toBe(edgeLightOf(name))
+    // Why: the color lands in the frames the page asks for by itself, so the drawn edge is waited for.
+    await expect
+      .poll(
+        async () =>
+          (
+            await page.evaluate(
+              ({ selector, uid }: { selector: string; uid: string }) =>
+                document.querySelector(`${selector} [data-figure="task-${uid}-plan"]`)?.getAttribute('stroke') ?? '',
+              { selector: DRAWN_SVG, uid: target.uid },
+            )
+          ).toLowerCase(),
+        'CV-6: the schedule draws the edge value of the chosen name',
+      )
+      .toBe(edgeLightOf(name))
     expect(undoBefore, 'premise: nothing to undo before the press').not.toBe('true')
     expect(await page.getAttribute('[data-icon="IC-5"]', 'data-enabled')).toBe('true')
   } finally {

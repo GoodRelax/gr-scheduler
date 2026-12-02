@@ -5,6 +5,7 @@ import { join } from 'node:path'
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf, taskBodyPoint } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -35,8 +36,6 @@ const SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
 // Why: sub-pixel layout rounds differently per row; one pixel is the line the eye cannot tell apart.
 const SAME_EDGE_PX = 1
-
-const SETTLE_MS = 900
 
 interface Field {
   readonly row: string
@@ -103,7 +102,7 @@ async function openOnATask(page: Page): Promise<void> {
   if (target === null) return
   await page.mouse.dblclick(target.x, target.y)
   await page.waitForSelector(`${PROPERTIES_PANEL} [data-field-row="${COLOR_ROWS[0] ?? ''}"]`)
-  await page.waitForTimeout(SETTLE_MS)
+  await settledReading(page, () => fieldsOf(page))
 }
 
 /** @purity semi-pure-mutable */
@@ -135,7 +134,7 @@ async function narrowToTheFloor(page: Page): Promise<void> {
   await page.mouse.down()
   await page.mouse.move(SCREEN.width - 2, at.y, { steps: 16 })
   await page.mouse.up()
-  await page.waitForTimeout(SETTLE_MS)
+  await settledReading(page, () => fieldsOf(page))
 }
 
 /** @purity non-pure */

@@ -40,6 +40,7 @@ async function savedOnce(page: Page): Promise<string | null> {
   await launch(page)
   await enableAgentApi(page)
   await openByDrop(page, 'w3-t1-stamp.json', taskGroupsDocument({ rows: 2 }))
+  // Why: HS-11 (the save writes its own time, past the opening second) -- elapsed time is what this case tests.
   await page.waitForTimeout(1_100)
   await page.keyboard.press('Control+s')
   await settle(page)
@@ -66,6 +67,7 @@ test.describe(`HS-11 (MUST): ${HS_11.slice(-40)}`, () => {
   test('IO-7: a single .html written later carries the time the lower line shows when it is written', async ({ page }) => {
     const shown = await savedOnce(page)
     expect(shown, 'premise: the lower line shows the save time').not.toBeNull()
+    // Why: HS-11 (a later write carries the shown time, not its own second) -- elapsed time is what this case tests.
     await page.waitForTimeout(2_100)
     const before = (await savedFiles(page)).length
     await page.click(icon('IC-2'))
@@ -80,6 +82,7 @@ test.describe(`HS-11 (MUST): ${HS_11.slice(-40)}`, () => {
   test('IO-7 through AM-15: the single .html the Agent API answers carries the time the lower line shows', async ({ page }) => {
     const shown = await savedOnce(page)
     expect(shown, 'premise: the lower line shows the save time').not.toBeNull()
+    // Why: HS-11 (a later write carries the shown time, not its own second) -- elapsed time is what this case tests.
     await page.waitForTimeout(2_100)
     const viaAgent = await page.evaluate(async () => {
       const answer = (await (window as any).grSchedulerAgentApi.exportEmbeddedHtml()) as unknown

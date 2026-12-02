@@ -2,7 +2,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint } from './live-app'
 import {
   APP_HEADER,
   PANEL,
@@ -217,7 +217,7 @@ test.describe('T-330 SV-18 / T-206 S-425 -- the floor and the right edge', () =>
       await page.mouse.move(from.x, from.y)
       await page.mouse.down()
       await page.mouse.move(from.x + 50, from.y, { steps: 5 })
-      await page.waitForTimeout(200)
+      await nextPaint(page)
       expect(Math.abs(((await widthsOf(page, PANEL))['SQ-1'] ?? 0) - start - 50), 'premise: the width follows').toBeLessThanOrEqual(TOLERANCE)
       await page.keyboard.press('Escape')
       await page.mouse.up()

@@ -128,6 +128,7 @@ test.describe(`IC-115 -- ${FR_068_DOWNLOAD}`, () => {
       expect(JSON.parse(content)).toEqual(SCHEMA)
       // Why: one line of JSON may end with its line end; FR-068 fixes the one line, not whether it is terminated.
       expect(content.replace(/\n$/, '')).toBe(SCHEMA_ONE_LINE)
+      // Why: FR-068 (one press hands one file) -- elapsed time is what this case tests: a second file would have come by now.
       await one.page.waitForTimeout(1_500)
       expect(one.downloads, 'one press hands one file').toHaveLength(1)
       expect(await one.page.evaluate(() => (window as unknown as Record<string, number>)['cr827Choosers']), 'no save chooser').toBe(0)

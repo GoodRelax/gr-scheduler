@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint } from './live-app'
 import { ERP_SAMPLE, keyOf, openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
@@ -363,7 +363,7 @@ test.describe('WB-11 -- opening puts a window in front', () => {
       const at = { x: a.x + a.width / 2, y: a.y + a.height * 0.6 }
       expect(await windowAt(one.page, at.x, at.y), 'the panel opened after the report is in front').toBe('search')
       await pressAt(one.page, a.right - 20, await titleBarY(one.page, 'search'))
-      await one.page.waitForTimeout(100)
+      await nextPaint(one.page)
       await openWindow(one.page, 'list')
       expect(await windowAt(one.page, at.x, at.y), 'the roster opened last is in front of both').toBe('list')
       // Step: close the roster, then the panel, then open the panel again

@@ -6,14 +6,13 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const FULL_SCREEN_ENTRY = 'IC-11'
 const ENTRY = `[data-icon="${FULL_SCREEN_ENTRY}"]`
-const SETTLE_MS = 600
 
 // Spec: FR-038, RS-59
 const RS_59_WORDS: readonly string[] = ((): readonly string[] => {
@@ -119,7 +118,22 @@ async function look(page: Page): Promise<Seen> {
 /** @purity non-pure */
 async function pressEntry(page: Page): Promise<Seen> {
   await page.click(ENTRY, { timeout: 8_000 })
-  await page.waitForTimeout(SETTLE_MS)
+  return settledLook(page)
+}
+
+// Why: the look is read once two readings a frame apart agree, so a fullscreenchange still on its way is not missed.
+/** @purity non-pure */
+async function settledLook(page: Page): Promise<Seen> {
+  let last = ''
+  await expect
+    .poll(async () => {
+      await nextPaint(page)
+      const now = JSON.stringify(await look(page))
+      const same = now === last
+      last = now
+      return same
+    })
+    .toBe(true)
   return look(page)
 }
 
@@ -150,8 +164,7 @@ test('FR-071: full screen left by the browser itself brings the look of IC-11 ba
       ;(window as unknown as { __grsFullScreen: { element: Element | null } }).__grsFullScreen.element = null
       document.dispatchEvent(new Event('fullscreenchange'))
     })
-    await opened.page.waitForTimeout(SETTLE_MS)
-    expect(await look(opened.page)).toMatchObject({ requests: 1, exits: 0, isHeld: false, isPressed: false })
+    expect(await settledLook(opened.page)).toMatchObject({ requests: 1, exits: 0, isHeld: false, isPressed: false })
   } finally {
     await opened.close()
   }
@@ -162,8 +175,7 @@ test('FR-071 (MUST): the F11 keydown has its default prevented and asks the brow
   const opened = await openTheApp(true)
   try {
     await opened.page.keyboard.press('F11')
-    await opened.page.waitForTimeout(SETTLE_MS)
-    const seen = await look(opened.page)
+    const seen = await settledLook(opened.page)
     expect(seen.f11Prevented, 'SK-15: every F11 keydown had its default prevented').toEqual([true])
     expect(seen).toMatchObject({ requests: 1, exits: 0, isDocumentElement: true, isPressed: true })
   } finally {

@@ -1,7 +1,7 @@
 // Use-case test for UC-007 (bring the wanted range into view), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { VIEWPORT, bandAt, dayAxis, enableAgentApi, launch, openByDrop, press, pressRowControl, readDocument, readSample, taskGroupSelector, settle } from './uc-harness'
+import { VIEWPORT, bandAt, dayAxis, enableAgentApi, launch, nextPaint, openByDrop, press, pressRowControl, readDocument, readSample, taskGroupSelector, settle } from './uc-harness'
 
 // Spec: UC-007
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
@@ -15,7 +15,7 @@ const wheel = async (page: Page, dy: number, times: number, modifier?: 'Control'
     if (modifier) await page.keyboard.down(modifier)
     await page.mouse.wheel(0, dy)
     if (modifier) await page.keyboard.up(modifier)
-    await page.waitForTimeout(120)
+    await nextPaint(page)
   }
   await settle(page)
 }

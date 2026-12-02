@@ -135,11 +135,20 @@ async function readTooltip(page: Page, icon: string): Promise<Measured | null> {
   )
 }
 
+/** @purity semi-pure-mutable */
+async function shownTips(page: Page): Promise<number> {
+  return page.evaluate(
+    (layerSelector: string) =>
+      Array.from(document.querySelector(layerSelector)?.children ?? []).filter((one) => (one.textContent ?? '').trim() !== '').length,
+    TOOLTIP_LAYER,
+  )
+}
+
 /** @purity non-pure */
 async function hoverAndRead(page: Page, icon: string): Promise<Measured | null> {
   // Why: leave to a spot that carries no icon first, so the previous description is gone.
   await page.mouse.move(2, (await page.evaluate(() => window.innerHeight)) - 2)
-  await page.waitForTimeout(200)
+  await expect.poll(() => shownTips(page), { message: 'the previous description left with the pointer' }).toBe(0)
   const at = await page.evaluate((wanted: string) => {
     const entry = document.querySelector(`[data-icon="${wanted}"]`)
     if (entry === null) return null
@@ -148,14 +157,14 @@ async function hoverAndRead(page: Page, icon: string): Promise<Measured | null> 
   }, icon)
   if (at === null) return null
   await page.mouse.move(at.x, at.y)
-  await page.waitForTimeout(S_124_MS)
-  const deadline = Date.now() + SHOW_ALLOWANCE_MS
-  while (Date.now() < deadline) {
-    const read = await readTooltip(page, icon)
-    if (read !== null) return read
-    await page.waitForTimeout(100)
-  }
-  return null
+  const shown = await expect
+    .poll(() => shownTips(page), { timeout: S_124_MS + SHOW_ALLOWANCE_MS })
+    .toBeGreaterThan(0)
+    .then(
+      () => true,
+      () => false,
+    )
+  return shown ? readTooltip(page, icon) : null
 }
 
 test('IN-7 still says: 折り返さずに 1 行 / 上限より広いときだけ折り返す / 窓の幅から両側に S-339 を引いた幅', () => {

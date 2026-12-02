@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf, taskBodyPoint } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf, taskBodyPoint } from './live-app'
 import { rowOf } from './sws-case'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -31,7 +31,6 @@ const TYPED = '61'
 // Why: three notches each way: the host steps a focused number entry once per notch.
 const NOTCHES = 3
 const NOTCH_PX = 100
-const SETTLE_MS = 600
 
 let browser: Browser | null = null
 
@@ -78,9 +77,19 @@ async function plainWheelOver(page: Page, selector: string, notchPx: number): Pr
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   for (let notch = 0; notch < NOTCHES; notch += 1) {
     await page.mouse.wheel(0, notchPx)
-    await page.waitForTimeout(SETTLE_MS / NOTCHES)
+    await nextPaint(page)
   }
-  await page.waitForTimeout(SETTLE_MS)
+  // Why: read once two readings a frame apart agree, so a scroll still running is not judged.
+  let last = ''
+  await expect
+    .poll(async () => {
+      await nextPaint(page)
+      const now = JSON.stringify(await heldOf(page, selector))
+      const same = now === last
+      last = now
+      return same
+    })
+    .toBe(true)
 }
 
 /** @purity non-pure */
@@ -109,7 +118,7 @@ test(`MH-4 「${MH_4_KEEP_TEXT}」: a plain wheel over the min height number bei
     if (row === null) return
     await page.mouse.click(row.x + row.width / 2, row.y + Math.min(row.height / 2, 8))
     await page.locator(MIN_HEIGHT_CHECK).click()
-    await page.waitForTimeout(SETTLE_MS)
+    await expect(page.locator(MIN_HEIGHT_NUMBER)).toBeEditable()
     await page.locator(MIN_HEIGHT_NUMBER).click()
     await page.keyboard.press('Control+A')
     await page.keyboard.type(TYPED)

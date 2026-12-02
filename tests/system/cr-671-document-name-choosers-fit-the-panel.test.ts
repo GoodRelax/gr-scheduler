@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, DRAWN_SVG, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -67,7 +68,6 @@ const SUBJECT = ((): { uid: number; parentUid: number; parentName: string; assig
 
 const MILESTONE_UIDS = TEMPLATE.scheduleData.tasks.filter((one) => one['milestone'] === true).map((one) => one['uid'] as number)
 
-const SETTLE_MS = 900
 const SUBPIXEL = 0.5
 
 // Why: the panel's own box leaves out the one-pixel Panel Divider line that the stated width counts.
@@ -108,8 +108,18 @@ async function openOn(page: Page, uids: readonly number[]): Promise<number> {
   if (at === null) return -1
   await page.mouse.dblclick(at.x, at.y)
   await page.waitForSelector(`${PROPERTIES_PANEL} [data-field-row]`)
-  await page.waitForTimeout(SETTLE_MS)
+  await settledReading(page, () => fieldRowBoxes(page))
   return at.uid
+}
+
+/** @purity semi-pure-mutable */
+async function fieldRowBoxes(page: Page): Promise<readonly number[][]> {
+  return page.evaluate((panel: string) => {
+    return [...document.querySelectorAll(`${panel} [data-field-row]`)].map((one) => {
+      const box = one.getBoundingClientRect()
+      return [box.left, box.top, box.width, box.height]
+    })
+  }, PROPERTIES_PANEL)
 }
 
 // Why: the divider nearest the panel's left edge is the one FR-052 lets the author drag; past the floor it stops at S-248.
@@ -136,7 +146,7 @@ async function narrowToTheFloor(page: Page): Promise<void> {
   await page.mouse.down()
   await page.mouse.move(SCREEN.width - 2, at.y, { steps: 16 })
   await page.mouse.up()
-  await page.waitForTimeout(SETTLE_MS)
+  await settledReading(page, () => fieldRowBoxes(page))
 }
 
 interface Chooser {

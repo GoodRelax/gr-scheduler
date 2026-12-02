@@ -2,7 +2,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable, type SpecTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { lastCellOf, rowOf } from './sws-case'
 
 const T014: SpecTable = specTable('T-014')
@@ -224,7 +224,7 @@ async function pressEntrance(page: Page, icon: string): Promise<boolean> {
   }, icon)
   if (at === null) return false
   await pressAt(page, at)
-  await page.waitForTimeout(500)
+  await nextPaint(page)
   return true
 }
 
@@ -240,7 +240,17 @@ async function pressEntranceInRow(page: Page, index: number, icon: string): Prom
   }, index)
   if (hover === null) return false
   await page.mouse.move(hover.x, hover.y)
-  await page.waitForTimeout(400)
+  // Why: HF-6 draws the row's entrances while the pointer rests on its name, so they are waited for, not timed.
+  await page
+    .waitForFunction(
+      (asked: { index: number; icon: string }) => {
+        const box = Array.from(document.querySelectorAll('[data-depth]'))[asked.index]?.querySelector(`[data-icon="${asked.icon}"]`)?.getBoundingClientRect()
+        return box !== undefined && box.width > 0 && box.height > 0
+      },
+      { index, icon },
+      { timeout: 5_000 },
+    )
+    .catch(() => undefined)
   const at = await page.evaluate(
     (asked: { index: number; icon: string }) => {
       const row = Array.from(document.querySelectorAll('[data-depth]'))[asked.index]
@@ -254,7 +264,7 @@ async function pressEntranceInRow(page: Page, index: number, icon: string): Prom
   )
   if (at === null) return false
   await pressAt(page, at)
-  await page.waitForTimeout(700)
+  await nextPaint(page)
   return true
 }
 
@@ -278,6 +288,10 @@ async function drawnTaskGroups(page: Page): Promise<DrawnTaskGroup[]> {
 // Spec: T-107, AM-3, AG-4, FR-065
 /** @purity semi-pure-mutable */
 async function readDocumentShot(page: Page): Promise<DocShot | null> {
+  // Why: FR-065 publishes the Agent API on its entrance's press; a page without it still reads null below.
+  await page
+    .waitForFunction(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined, undefined, { timeout: 5_000 })
+    .catch(() => undefined)
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(): unknown } })
       .grSchedulerAgentApi
@@ -365,7 +379,8 @@ async function dragBetween(
   )
   await page.mouse.move(to.x, to.y, { steps: 12 })
   await page.mouse.up()
-  await page.waitForTimeout(900)
+  await nextPaint(page)
+  await readSettledDrawnSvg(page)
 }
 
 /** @purity semi-pure-mutable */

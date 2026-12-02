@@ -79,12 +79,13 @@ function saysAny(said: string, words: readonly string[]): boolean {
 
 /** @purity non-pure */
 async function waitForWords(page: Page, selector: string, words: readonly string[]): Promise<boolean> {
-  const deadline = Date.now() + 5_000
-  while (Date.now() < deadline) {
-    if (saysAny(await textOf(page, selector), words)) return true
-    await page.waitForTimeout(150)
-  }
-  return false
+  return expect
+    .poll(async () => saysAny(await textOf(page, selector), words), { timeout: 5_000 })
+    .toBe(true)
+    .then(
+      () => true,
+      () => false,
+    )
 }
 
 /** @purity pure */

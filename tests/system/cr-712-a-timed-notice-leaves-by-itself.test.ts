@@ -127,17 +127,14 @@ async function pressCopy(page: Page): Promise<void> {
 
 /** @purity non-pure */
 async function firstTold(page: Page, specTableRowId: string): Promise<number> {
-  const deadline = Date.now() + 5_000
-  while (Date.now() < deadline) {
-    if (await told(page, specTableRowId)) return Date.now()
-    await page.waitForTimeout(POLL_MS)
-  }
-  throw new Error(`${specTableRowId} was never told`)
+  await expect.poll(() => told(page, specTableRowId), { message: `${specTableRowId} was told`, timeout: 5_000, intervals: [POLL_MS] }).toBe(true)
+  return Date.now()
 }
 
 /** @purity non-pure */
 async function waitUntil(page: Page, at: number): Promise<void> {
   const left = at - Date.now()
+  // Why: NT-2 (the notice leaves S-542 after it is told) -- elapsed time is what this case tests.
   if (left > 0) await page.waitForTimeout(left)
 }
 
@@ -218,8 +215,7 @@ test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
     await pressCopy(page)
     const shown = await firstTold(page, 'RS-65')
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(POLL_MS * 3)
+    await expect.poll(() => told(page, 'RS-65'), NT_2_OK_STILL_DISMISSES).toBe(false)
     expect(Date.now() - shown, 'premise: the check ran before S-542').toBeLessThan(s542Ms())
-    expect(await told(page, 'RS-65'), NT_2_OK_STILL_DISMISSES).toBe(false)
   })
 })

@@ -6,6 +6,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { afterPaint, settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -166,15 +167,14 @@ async function press(page: Page, selector: string): Promise<void> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(300)
+  await afterPaint(page)
 }
 
 /** @purity non-pure */
 async function openHelp(page: Page): Promise<Box> {
   await press(page, `${HEADER} [data-icon="${OPEN_HELP}"]`)
   await expect.poll(async () => (await boxOf(page, HELP)) !== null, { message: `${OPEN_HELP} opens ${HELP}` }).toBe(true)
-  await page.waitForTimeout(300)
-  return helpBox(page)
+  return settledReading(page, () => helpBox(page))
 }
 
 // Spec: GR-24
@@ -205,7 +205,7 @@ async function dragBy(page: Page, from: Point, by: Point): Promise<void> {
   await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: 4 })
   await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 4 })
   await page.mouse.up()
-  await page.waitForTimeout(300)
+  await settledReading(page, () => helpBox(page))
 }
 
 test.describe('CR-669 the manuscript these cases are driven by', () => {
@@ -388,8 +388,8 @@ test.describe('CR-669 FR-036 brackets and S-203 at 1280 x 627 -- the help opened
     readings.push(await readItemsAndScroll(app.page))
     await press(app.page, `${HELP} [data-icon="${HELP_LANGUAGE}"]`)
     await expect.poll(async () => (await readItemsAndScroll(app?.page as Page)).language).not.toBe(readings[0]?.language)
-    await app.page.waitForTimeout(300)
-    readings.push(await readItemsAndScroll(app.page))
+    const page = app.page
+    readings.push(await settledReading(page, () => readItemsAndScroll(page)))
   })
 
   test.afterAll(async () => {

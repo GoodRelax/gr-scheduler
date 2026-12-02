@@ -99,7 +99,6 @@ test.describe('CR-739 the manuscript these cases are driven by', () => {
 /** @purity non-pure */
 async function frame(page: Page): Promise<void> {
   await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
-  await page.waitForTimeout(60)
 }
 
 /** @purity non-pure */
@@ -187,7 +186,7 @@ async function dragFrom(page: Page, from: Point, by: Point): Promise<void> {
   await page.mouse.down()
   await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: 4 })
   await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 4 })
-  await page.waitForTimeout(200)
+  await frame(page)
   await page.mouse.up()
   await settle(page)
 }

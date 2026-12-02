@@ -5,7 +5,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bareAll, specTable, type SpecTable } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO, S_235 } from '../fixtures/display-scale'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 
@@ -194,7 +194,7 @@ async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(600)
+  await nextPaint(page)
   return true
 }
 
@@ -271,9 +271,11 @@ test('DFC-34: no word the screen can print, and none it does print, carries the 
     expect(box, `the entrance ${palette} is not on the screen`).not.toBeUndefined()
     if (box === undefined) return
     await app.page.mouse.move(box.x - 40, box.y + box.height / 2)
-    await app.page.waitForTimeout(200)
+    await nextPaint(app.page)
     await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await app.page.waitForTimeout(HINT_DELAY_MS + 1500)
+    await expect
+      .poll(() => readTooltip(app.page), { message: `resting on ${palette} put up its explanation (EZ-2)`, timeout: HINT_DELAY_MS + 5_000 })
+      .not.toBe('')
     const rested = await readScreenTexts(app.page)
 
     const faint = await app.page.evaluate(
@@ -285,6 +287,16 @@ test('DFC-34: no word the screen can print, and none it does print, carries the 
     expect(faint, 'no entrance is drawn faint, so no notice can be raised without editing').not.toBeNull()
     if (faint === null) return
     expect(await pressEntrance(app.page, faint), `${faint} is not on the screen`).toBe(true)
+    // Why: the notice is waited for, not asserted, so the Japanese-words check below still names what was missing.
+    await app.page
+      .waitForFunction(
+        () =>
+          document.querySelector('[data-notice]') !== null ||
+          [...document.querySelectorAll('[data-role="Notification Area"]')].some((one) => (one.textContent ?? '').trim() !== ''),
+        undefined,
+        { timeout: 5_000 },
+      )
+      .catch(() => undefined)
     const told = await readScreenTexts(app.page)
 
     const shown = [...new Set([...rested, ...told])]
@@ -360,11 +372,15 @@ async function restOnBar(
 ): Promise<{ early: string; late: string }> {
   const at = { x: bar.x + Math.round(bar.width / 2), y: bar.y + Math.round(bar.height / 2) }
   await page.mouse.move(at.x - 60, at.y - 60)
-  await page.waitForTimeout(300)
+  await nextPaint(page)
   await page.mouse.move(at.x, at.y)
+  // Why: S-439 (EZ-6 waits this long before telling) -- elapsed time is what this case tests.
   await page.waitForTimeout(Math.round(TASK_HINT_DELAY_MS * 0.6))
   const early = await readTooltip(page)
-  await page.waitForTimeout(Math.round(TASK_HINT_DELAY_MS * 0.4) + 1500)
+  // Why: the telling is waited for, not asserted, so the caller's check names what was read.
+  await page
+    .waitForFunction((selector: string) => ((document.querySelector(selector) as HTMLElement | null)?.innerText ?? '').trim() !== '', TOOLTIP)
+    .catch(() => undefined)
   const late = await readTooltip(page)
   return { early, late }
 }
@@ -409,8 +425,7 @@ test('SCN-5 DFC-45: resting on a task bar tells the task name and its two dates,
     ).toBe(false)
 
     await app.page.mouse.move(first.x - 120, first.y + 140)
-    await app.page.waitForTimeout(800)
-    expect(await readTooltip(app.page), 'the telling stayed up after the pointer moved').toBe('')
+    await expect.poll(() => readTooltip(app.page), 'the telling stayed up after the pointer moved').toBe('')
 
     const other = await restOnBar(app.page, second)
     const otherTold = tellingIn(other.late)
@@ -473,7 +488,7 @@ async function readLinesThroughPointer(
 /** @purity non-pure */
 async function movePointerTo(page: Page, at: { x: number; y: number }): Promise<void> {
   await page.mouse.move(at.x - 7, at.y - 7)
-  await page.waitForTimeout(150)
+  await nextPaint(page)
   await page.mouse.move(at.x, at.y)
   await readSettledDrawnSvg(page)
 }
@@ -660,13 +675,12 @@ async function openTheAgentApi(page: Page): Promise<void> {
     await pressEntrance(page, AGENT_API_ENTRANCE),
     `the entrance ${AGENT_API_ENTRANCE} that FR-065 has open the Agent API is on the screen`,
   ).toBe(true)
-  expect(
-    await page.evaluate(
-      /** @purity semi-pure-mutable */
-      () => typeof (window as unknown as Record<string, unknown>).grSchedulerAgentApi,
-    ),
-    `pressing ${AGENT_API_ENTRANCE} published the Agent API`,
-  ).toBe('object')
+  await expect
+    .poll(
+      () => page.evaluate(() => typeof (window as unknown as Record<string, unknown>).grSchedulerAgentApi),
+      `pressing ${AGENT_API_ENTRANCE} published the Agent API`,
+    )
+    .toBe('object')
 }
 
 
@@ -1100,7 +1114,7 @@ test('DFC-375: magnifying the date axis stops with S-229 days still on the scree
       await app.page.keyboard.down('Shift')
       await app.page.mouse.wheel(0, -120)
       await app.page.keyboard.up('Shift')
-      await app.page.waitForTimeout(40)
+      await nextPaint(app.page)
     }
     await readSettledDrawnSvg(app.page)
   }
@@ -1293,7 +1307,7 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
       await app.page.keyboard.down('Alt')
       await app.page.mouse.wheel(0, deltaY)
       await app.page.keyboard.up('Alt')
-      await app.page.waitForTimeout(35)
+      await nextPaint(app.page)
     }
     await readSettledDrawnSvg(app.page)
   }

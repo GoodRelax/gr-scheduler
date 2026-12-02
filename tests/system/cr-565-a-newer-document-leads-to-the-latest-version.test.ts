@@ -94,12 +94,26 @@ test.beforeAll(async () => {
     await page.goto(pathToFileURL(SHIPPED_BUILD).href)
     await readSettledDrawnSvg(page)
     await pressIcon(page, OPEN_ENTRANCE)
-    await page.waitForTimeout(1_500)
+    await page.waitForSelector(`[data-icon="${REPLACE_ENTRANCE}"]`, { state: 'visible' })
     await pressIcon(page, REPLACE_ENTRANCE)
-    await page.waitForTimeout(1_000)
-    const proceed = await page.$(`${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`)
+    const asking = `${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`
+    // Why: the waits below are for the replace and its notice; what is missing is named by the cases.
+    const replaced = (given: { title: string; words: string[] }): boolean =>
+      (document.querySelector('[data-role="Project Title"]')?.textContent ?? '').includes(given.title) &&
+      given.words.some((said) => (document.body.textContent ?? '').includes(said))
+    const handed = { title: HANDED_TITLE, words: [...RS_63_WORDS] }
+    await page
+      .waitForFunction(
+        (given: { confirmation: string; title: string; words: string[] }) =>
+          document.querySelector(given.confirmation) !== null ||
+          (document.querySelector('[data-role="Project Title"]')?.textContent ?? '').includes(given.title),
+        { confirmation: CONFIRMATION, ...handed },
+        { timeout: 10_000 },
+      )
+      .catch(() => undefined)
+    const proceed = await page.$(asking)
     if (proceed !== null) await proceed.click({ timeout: 3_000 })
-    await page.waitForTimeout(1_500)
+    await page.waitForFunction(replaced, handed, { timeout: 10_000 }).catch(() => undefined)
     seen = await page.evaluate(
       (given: { address: string; seat: string; words: string[]; notices: string }) => {
         const onPage = document.body.textContent ?? ''

@@ -6,6 +6,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -27,7 +28,6 @@ const T_103 = specTable('T-103')
 const FULL_SCREEN_ENTRY = `[data-icon="${rowOf(T_109, 'IC-11').id}"]`
 const HELP_ENTRY = `[data-icon="${rowOf(T_109, 'IC-22').id}"]`
 const HELP = `[data-role="${(rowOf(T_103, 'U-30').by['確定名（英）'] ?? '').replace(/`/g, '')}"]`
-const SETTLE_MS = 600
 
 // Spec: FR-071
 // Why: headless Chromium has neither a window to fill nor Keyboard Lock, so these stand in for both and
@@ -148,11 +148,16 @@ async function look(page: Page): Promise<Seen> {
   }, HELP)
 }
 
+// Why: the stand-in answers on a timer, so the state is read once it holds across a paint.
+/** @purity non-pure */
+async function settledLook(page: Page): Promise<Seen> {
+  return settledReading(page, () => look(page))
+}
+
 /** @purity non-pure */
 async function pressEntry(page: Page, selector: string): Promise<Seen> {
   await page.click(selector, { timeout: 8_000 })
-  await page.waitForTimeout(SETTLE_MS)
-  return look(page)
+  return settledLook(page)
 }
 
 /** @purity non-pure */
@@ -162,8 +167,7 @@ async function leaveByTheBrowser(page: Page): Promise<Seen> {
     state.element = null
     document.dispatchEvent(new Event('fullscreenchange'))
   })
-  await page.waitForTimeout(SETTLE_MS)
-  return look(page)
+  return settledLook(page)
 }
 
 const asked = (seen: Seen, what: string): readonly Logged[] => seen.log.filter((one) => one.what === what)
@@ -246,23 +250,20 @@ test(`IN-4 (MUST NOT): ${IN_4_HELD_ESC}`, async () => {
     expect((await pressEntry(page, HELP_ENTRY)).isHelpShown, 'premise: the help is open').toBe(true)
 
     await page.keyboard.down('Escape')
-    await page.waitForTimeout(SETTLE_MS)
-    const first = await look(page)
+    const first = await settledLook(page)
     expect(first.isHelpShown, 'the first Esc closes the open window').toBe(false)
     expect(first).toMatchObject({ isFullScreen: true, exits: 0 })
 
     await page.keyboard.down('Escape')
     await page.keyboard.down('Escape')
-    await page.waitForTimeout(SETTLE_MS)
-    const held = await look(page)
+    const held = await settledLook(page)
     const escapes = held.keys.filter((one) => one.key === 'Escape')
     expect(escapes.map((one) => one.repeat), 'premise: the browser saw one press and two repeats').toEqual([false, true, true])
     expect(held, 'the repeats spend no rung: full screen stays').toMatchObject({ isFullScreen: true, exits: 0 })
 
     await page.keyboard.up('Escape')
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(SETTLE_MS)
-    expect(await look(page), 'a fresh Esc spends the last rung, full screen').toMatchObject({ isFullScreen: false, exits: 1 })
+    expect(await settledLook(page), 'a fresh Esc spends the last rung, full screen').toMatchObject({ isFullScreen: false, exits: 1 })
   } finally {
     await opened.close()
   }

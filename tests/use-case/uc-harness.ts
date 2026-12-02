@@ -75,12 +75,17 @@ export const settle = async (page: Page, probe?: () => Promise<unknown>): Promis
   const read = probe ?? (() => page.evaluate(() => document.querySelectorAll('[data-figure]').length + ':' + document.body.innerText.length))
   let last = JSON.stringify(await read())
   for (let i = 0; i < 40; i++) {
+    // Why: 150 ms is the span two equal readings must cover -- this loop is the wait on a condition, not a guess.
     await page.waitForTimeout(150)
     const now = JSON.stringify(await read())
     if (now === last) return
     last = now
   }
 }
+
+// Why: two animation frames, so the frame drawn after the last input has been painted.
+export const nextPaint = (page: Page): Promise<void> =>
+  page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
 
 export const launch = async (page: Page): Promise<void> => {
   await page.addInitScript(HOST_STUB)
@@ -94,7 +99,7 @@ export const icon = (id: string, within = ''): string => (within ? within + ' ' 
 // Trap: the hint of the last pressed entry covers its neighbor until the pointer leaves it.
 export const press = async (page: Page, id: string, within = ''): Promise<void> => {
   await page.mouse.move(VIEWPORT.width / 2, 14)
-  await page.waitForTimeout(50)
+  await nextPaint(page)
   await page.click(icon(id, within))
   await settle(page)
 }
@@ -113,6 +118,8 @@ export const answerConfirmation = async (page: Page, answer: 'proceed' | 'cancel
   await settle(page)
 }
 
+const DROP_ANSWER_MS = 2_000
+
 // Spec: FR-087, OP-2
 export const dropFile = async (page: Page, name: string, text: string): Promise<void> => {
   await page.evaluate(
@@ -120,12 +127,16 @@ export const dropFile = async (page: Page, name: string, text: string): Promise<
       const transfer = new DataTransfer()
       transfer.items.add(new File([text], name))
       const target = document.querySelector('[data-role="Schedule Canvas"]') as Element
+      ;(window as unknown as { __grsBeforeDrop: string }).__grsBeforeDrop = document.body.innerHTML
       for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }))
     },
     { name, text },
   )
-  // Why: a dropped file opens as a replace without U-56 (OP-19), so nothing is waited for but the open itself.
-  await page.waitForTimeout(200)
+  // Why: a dropped file opens as a replace without U-56 (OP-19), so the wait is for the open itself -- the page
+  // changing; a drop that changes nothing is left to the caller's own assertion once DROP_ANSWER_MS has passed.
+  await page
+    .waitForFunction(() => document.body.innerHTML !== (window as unknown as { __grsBeforeDrop: string }).__grsBeforeDrop, undefined, { timeout: DROP_ANSWER_MS })
+    .catch(() => undefined)
   await settle(page)
 }
 
@@ -155,7 +166,10 @@ export const openThroughIc1 = async (
   await page.waitForSelector('[data-role="Open As Dialog"]')
   if (choice === null) return
   await page.click(icon(choice, '[data-role="Open As Dialog"]'))
-  await page.waitForTimeout(200)
+  await page.waitForFunction(
+    () => document.querySelector('[data-role="Open As Dialog"]') === null || document.querySelector('[data-role="Confirmation"] [data-confirmation-answer="proceed"]') !== null,
+  )
+  await nextPaint(page)
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }

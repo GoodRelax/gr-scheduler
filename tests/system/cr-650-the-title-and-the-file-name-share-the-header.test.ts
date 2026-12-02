@@ -7,6 +7,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, type SpecTable } from '../contract/spec-table'
+import { afterPaint } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -149,14 +150,16 @@ async function pressIcon(page: Page, icon: string): Promise<void> {
 /** @purity non-pure */
 async function openLongNamed(page: Page): Promise<void> {
   await pressIcon(page, OPEN_ENTRANCE)
-  await page.waitForTimeout(1_500)
+  await expect(page.locator(`[data-icon="${REPLACE_ENTRANCE}"]`)).toBeVisible({ timeout: 15_000 })
   await pressIcon(page, REPLACE_ENTRANCE)
-  await page.waitForTimeout(1_000)
-  const proceed = await page.$(`${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`)
-  if (proceed !== null) await proceed.click({ timeout: 3_000 })
+  // Why: a question over unsaved edits may stand before the document is replaced, or none may.
+  const proceed = page.locator(`${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`)
+  const named = page.locator('[data-role="Opened File Name"]', { hasText: LONG_NAME })
+  await expect(proceed.or(named).first()).toBeVisible({ timeout: 15_000 })
+  if (await proceed.isVisible()) await proceed.click({ timeout: 3_000 })
   await expect(page.locator('[data-role="Project Title"]').first()).toHaveText(LONG_TITLE, { timeout: 15_000 })
   await expect(page.locator('[data-role="Opened File Name"]')).toHaveText(LONG_NAME, { timeout: 15_000 })
-  await page.waitForTimeout(500)
+  await afterPaint(page)
 }
 
 /** @purity semi-pure-mutable */

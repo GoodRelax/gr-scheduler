@@ -38,7 +38,6 @@ async function frames(page: Page, count = 2): Promise<void> {
   for (let one = 0; one < count; one += 1) {
     await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
   }
-  await page.waitForTimeout(60)
 }
 
 // Why: a drag starts on empty ground and stays on ground, so nothing under the pointer changes the picture beneath (IF-1).

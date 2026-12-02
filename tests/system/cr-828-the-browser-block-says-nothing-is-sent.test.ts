@@ -6,6 +6,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -118,12 +119,10 @@ async function readBothLanguages(size: { width: number; height: number }): Promi
     await readSettledDrawnSvg(page)
     await page.click(HELP_ENTRY, { timeout: 8_000 })
     await expect.poll(() => isShown(page)).toBe(true)
-    await page.waitForTimeout(400)
-    const first = await readNote(page, NOTE)
+    const first = await settledReading(page, () => readNote(page, NOTE))
     await page.click(HELP_LANGUAGE_ENTRY, { timeout: 8_000 })
     await expect.poll(async () => (await readNote(page, NOTE)).language).not.toBe(first.language)
-    await page.waitForTimeout(400)
-    return [first, await readNote(page, NOTE)]
+    return [first, await settledReading(page, () => readNote(page, NOTE))]
   } finally {
     await context.close()
   }

@@ -259,6 +259,7 @@ function isHintOf(icon: string, text: string): boolean {
 async function goNowhere(page: Page): Promise<Point> {
   const spot = await page.evaluate(() => ({ x: 2, y: window.innerHeight - 2 }))
   await page.mouse.move(spot.x, spot.y)
+  // Why: EZ-2, EZ-6 -- elapsed time is what this case tests: the corner stays quiet past both waits.
   await page.waitForTimeout(Math.max(S_124_MS, S_439_MS) + SHOW_ALLOWANCE_MS / 2)
   const quiet = await shownNow(page)
   if (quiet.text !== '') throw new Error(`premise: the corner ${JSON.stringify(spot)} raises ${JSON.stringify(quiet.text)}`)
@@ -274,6 +275,7 @@ async function wiggleInside(page: Page, center: Point, times: number): Promise<v
     { x: 0, y: -WIGGLE_PX },
   ]
   for (let at = 0; at < times; at += 1) {
+    // Why: EZ-2 -- elapsed time is what this case tests: the moves are spaced a fifth of S-124 apart.
     await page.waitForTimeout(WIGGLE_EVERY_MS)
     const step = steps[at % steps.length] ?? { x: 0, y: 0 }
     await page.mouse.move(center.x + step.x, center.y + step.y)
@@ -325,6 +327,7 @@ test.describe('CR-576 claim 3 -- the icon wait counts from entering the icon (EZ
       // Step: enter at once, then keep moving a few pixels every fifth of S-124 for twice S-124
       await page.mouse.move(center.x, center.y)
       await wiggleInside(page, center, 10)
+      // Why: EZ-2 -- elapsed time is what this case tests: the log is read once S-124 has passed.
       await page.waitForTimeout(S_124_MS + SHOW_ALLOWANCE_MS)
 
       const log = await logSince(page, since)
@@ -362,6 +365,7 @@ test.describe('CR-576 claim 4 -- a shown icon description stays put while the po
       const since = await nowOf(page)
       // Step: move a few pixels inside the icon again and again, then stay past S-124
       await wiggleInside(page, center, 10)
+      // Why: EZ-2 -- elapsed time is what this case tests: the log is read once S-124 has passed.
       await page.waitForTimeout(S_124_MS + SHOW_ALLOWANCE_MS)
 
       const log = await logSince(page, since)
@@ -423,6 +427,7 @@ test.describe('CR-576 claim 4 -- a shown icon description stays put while the po
       const since = await nowOf(page)
       const target = centerOf(two.rect)
       await page.mouse.move(target.x, target.y)
+      // Why: EZ-2 -- elapsed time is what this case tests: the log is read once S-124 has passed.
       await page.waitForTimeout(S_124_MS + SHOW_ALLOWANCE_MS)
 
       const log = await logSince(page, since)
@@ -462,6 +467,7 @@ test.describe('CR-576 claim 5 -- a description put away with Esc stays away on t
       // Step: move on inside the same icon for well past S-124 -- the hint target has not changed
       const since = await nowOf(page)
       await wiggleInside(page, center, 10)
+      // Why: EZ-2 -- elapsed time is what this case tests: the log is read once S-124 has passed.
       await page.waitForTimeout(S_124_MS + SHOW_ALLOWANCE_MS)
       const log = await logSince(page, since)
       expect(log.moves.length, 'premise: the page saw the moves').toBeGreaterThanOrEqual(10)
@@ -472,7 +478,7 @@ test.describe('CR-576 claim 5 -- a description put away with Esc stays away on t
 
       // Step: out to nowhere and back -- going nowhere is a change of target, so the next wait shows it again
       await page.mouse.move(nowhere.x, nowhere.y)
-      await page.waitForTimeout(WIGGLE_EVERY_MS)
+      await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
       const back = await restUntilShown(page, center, `${MACHINE_ROW_TARGET} -- leaving ${one.icon} and coming back`)
       expect(isHintOf(one.icon, back.text), `the box shows the description of ${one.icon}: ${JSON.stringify(back.text)}`).toBe(true)
 
@@ -516,8 +522,14 @@ async function aTaskToRestOn(page: Page): Promise<Point> {
     await goNowhere(page)
     const at = centerOf(bar)
     await page.mouse.move(at.x, at.y)
-    await page.waitForTimeout(S_439_MS + SHOW_ALLOWANCE_MS)
-    if (TELLING.test((await shownNow(page)).text)) return at
+    const telling = await expect
+      .poll(async () => TELLING.test((await shownNow(page)).text), { timeout: S_439_MS + SHOW_ALLOWANCE_MS })
+      .toBe(true)
+      .then(
+        () => true,
+        () => false,
+      )
+    if (telling) return at
   }
   throw new Error(`premise: no bar on the screen raised a description with ${TELLING.source} (EZ-6)`)
 }
@@ -534,6 +546,7 @@ test.describe('CR-576 claim 6 -- the task description waits S-439 from the stop,
       // Step: stop on the task and wait past S-439
       const since = await nowOf(page)
       await page.mouse.move(at.x, at.y)
+      // Why: EZ-6 -- elapsed time is what this case tests: the log is read once S-439 has passed.
       await page.waitForTimeout(S_439_MS + SHOW_ALLOWANCE_MS)
       const log = await logSince(page, since)
       const stopped = firstMove(log, 'the task')
@@ -548,6 +561,7 @@ test.describe('CR-576 claim 6 -- the task description waits S-439 from the stop,
       // Step: move a few pixels along the task and stop again
       const moved = await nowOf(page)
       await page.mouse.move(at.x + WIGGLE_PX, at.y)
+      // Why: EZ-6 -- elapsed time is what this case tests: the log is read once S-439 has passed again.
       await page.waitForTimeout(S_439_MS + SHOW_ALLOWANCE_MS)
       const after = await logSince(page, moved)
       const stoppedAgain = firstMove(after, 'the task, moved')

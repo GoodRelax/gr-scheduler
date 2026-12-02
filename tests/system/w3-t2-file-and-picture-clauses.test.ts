@@ -4,7 +4,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { specTable, unbroken } from '../contract/spec-table'
-import { VIEWPORT, elementBox, enableAgentApi, launch, openByDrop, openThroughIc1, press, readDocument, readSample, savedFiles, settle, type Box } from '../use-case/uc-harness'
+import { VIEWPORT, elementBox, enableAgentApi, launch, nextPaint, openByDrop, openThroughIc1, press, readDocument, readSample, savedFiles, settle, type Box } from '../use-case/uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US', colorScheme: 'light' })
 
@@ -129,7 +129,7 @@ test(`FR-135: ${ONLY_A_PERSON_WRITES_THE_PARENT}`, async ({ page }) => {
   const first = await elementBox(page, `[data-figure="task-${String(cleared[0])}-plan"]`)
   if (first !== null) {
     await page.mouse.move(first.x + first.w / 2, first.y + first.h / 2)
-    await page.waitForTimeout(400)
+    await nextPaint(page)
   }
   if ((await page.locator('[data-icon="IC-141"]').count()) > 0) await press(page, 'IC-141')
   // Step: an unrelated edit and a save write the document again

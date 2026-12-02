@@ -98,7 +98,8 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     await expect(page.locator(icon('IC-71', '[data-role="Open As Dialog"]'))).toHaveCount(1)
     await expect(page.locator(icon('IC-72', '[data-role="Open As Dialog"]'))).toHaveCount(1)
     await page.click(icon('IC-71', '[data-role="Open As Dialog"]'))
-    await page.waitForTimeout(200)
+    // Why: a question over unsaved edits may stand before the replace, or none may; the count is read once it holds.
+    await settle(page, () => page.locator('[data-role="Confirmation"]').count())
     if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
     await settle(page)
   })

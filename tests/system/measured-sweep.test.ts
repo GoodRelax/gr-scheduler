@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale'
+import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -550,8 +551,8 @@ async function readWrites(page: Page): Promise<Wrote> {
   })
 }
 
-// Why: polling, not a fixed pause: the header catches up with a write seconds later, and a
-// fixed pause either wastes time or reports a working header as broken.
+// Why: polling paced by the page's own paints, not a fixed pause: the header catches up with a write
+// seconds later, and a fixed pause either wastes time or reports a working header as broken.
 /** @purity non-pure */
 async function until<T>(
   page: Page,
@@ -564,7 +565,7 @@ async function until<T>(
   let seen = await read()
   while (Date.now() < deadline) {
     if (good(seen)) return seen
-    await page.waitForTimeout(150)
+    await afterPaint(page)
     seen = await read()
   }
   throw new Error(`${what} was still not true after ${timeoutMs}ms; last reading ${JSON.stringify(seen)}`)
@@ -593,7 +594,7 @@ async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(400)
+  await settledShape(page)
   return true
 }
 
@@ -685,9 +686,9 @@ async function firstBarOnScreen(page: Page): Promise<{ x: number; y: number } | 
 /** @purity non-pure */
 async function doubleClickBar(page: Page, at: { x: number; y: number }): Promise<void> {
   await page.mouse.move(at.x - 40, at.y - 40)
-  await page.waitForTimeout(150)
+  await afterPaint(page)
   await page.mouse.dblclick(at.x, at.y)
-  await page.waitForTimeout(1200)
+  await settledShape(page)
 }
 
 interface RulerTier {
@@ -784,7 +785,7 @@ async function drawnShapes(page: Page): Promise<string[]> {
 /** @purity non-pure */
 async function pressExportFormat(page: Page, chooser: string, ending: string): Promise<boolean> {
   if (!(await pressEntrance(page, chooser))) return false
-  await page.waitForTimeout(600)
+  await settledShape(page)
   const at = await page.evaluate((wanted: string) => {
     const surface = document.querySelector('[data-role="Save As Dialog"]')
     if (surface === null) return null
@@ -960,7 +961,7 @@ test('DFC-98: with no file open, the reload key of SK-21 does nothing', async ()
   // Step: the control: an assigned key reaches the application.
   const before = await paletteStanding()
   await page.keyboard.press(paletteKey)
-  await page.waitForTimeout(600)
+  await expect.poll(paletteStanding).not.toBe(before)
   const during = await paletteStanding()
   expect(
     during,
@@ -968,7 +969,7 @@ test('DFC-98: with no file open, the reload key of SK-21 does nothing', async ()
       'stands, so keys are not reaching this build and the reading below would prove nothing',
   ).not.toBe(before)
   await page.keyboard.press(paletteKey)
-  await page.waitForTimeout(600)
+  await expect.poll(paletteStanding).toBe(before)
   expect(await paletteStanding(), 'the control did not put the palette back').toBe(before)
 
   const noFile = await page.evaluate(
@@ -989,6 +990,7 @@ test('DFC-98: with no file open, the reload key of SK-21 does nothing', async ()
   const wasThere = page.url()
 
   await page.keyboard.press(reloadKey)
+  // Why: OP-13 -- elapsed time is what this case tests: past a reload's time the page is where it was and shows nothing new.
   await page.waitForTimeout(1500)
 
   expect(page.url(), `${reloadKey} took the page somewhere else`).toBe(wasThere)
@@ -1025,9 +1027,15 @@ test('DFC-106: the words a tooltip puts up are drawn at S-204 of the ground text
 
   // Why: the pointer arrives from elsewhere, as EZ-2 starts the wait when the pointer stops.
   await page.mouse.move(box.x - 200, box.y + 260)
-  await page.waitForTimeout(250)
+  await afterPaint(page)
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  await page.waitForTimeout(HINT_DELAY_MS + 1500)
+  await expect
+    .poll(async () => (await leafTextSizes(page, TOOLTIP)).filter((one) => one.text !== '').length, { timeout: HINT_DELAY_MS + 1500 })
+    .toBeGreaterThan(0)
+    .then(
+      () => undefined,
+      () => undefined,
+    )
 
   const leaves = (await leafTextSizes(page, TOOLTIP)).filter((one) => one.text !== '')
   expect(
@@ -1049,7 +1057,7 @@ test('DFC-106: the words a tooltip puts up are drawn at S-204 of the ground text
   ).not.toBeCloseTo(ground, 1)
 
   await page.mouse.move(4, BASE_SCREEN.height - 10)
-  await page.waitForTimeout(500)
+  await settledShape(page)
 })
 
 // Spec: FR-036, S-203, T-036
@@ -1075,7 +1083,7 @@ test('DFC-105: a help item reads shape, description, assignment, drawn at S-203'
     }
   }
   expect(helpEntrance, `none of ${helpEntrances.join(', ')} is on the screen`).not.toBe('')
-  await page.waitForTimeout(1200)
+  await settledShape(page)
 
   const read = await page.evaluate((wanted: string) => {
     const modal = document.querySelector(wanted)
@@ -1195,7 +1203,7 @@ test('DFC-105: a help item reads shape, description, assignment, drawn at S-203'
 
   // Step: Escape closes the surface (IN-4, SK-8).
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(600)
+  await expect.poll(() => page.evaluate((wanted: string) => document.querySelector(wanted) !== null, HELP)).toBe(false)
   expect(
     await page.evaluate((wanted: string) => document.querySelector(wanted) !== null, HELP),
     'the help would not close, so the cases after this one would be pressing through it',
@@ -1355,7 +1363,7 @@ test('DFC-130: a name settled in the panel reaches the drawing', async () => {
 
   await page.keyboard.type(now)
   await page.keyboard.press('Enter')
-  await page.waitForTimeout(1200)
+  await settledShape(page)
 
   expect(
     await drawnTextsReading(page, now),
@@ -1382,7 +1390,7 @@ test('DFC-152: settling the same value again writes nothing, so one undo puts th
 
   // Step: the same value again, through the SK-19 key.
   await page.keyboard.press('Enter')
-  await page.waitForTimeout(800)
+  await settledShape(page)
   expect(
     await drawnTextsReading(page, now),
     'settling the same value again took the name off the drawing',
@@ -1390,7 +1398,7 @@ test('DFC-152: settling the same value again writes nothing, so one undo puts th
 
   const undo = pressable(cellOf(T036, 'SK-6', T036_ASSIGNMENT, T036_COLUMNS))
   await page.keyboard.press(undo)
-  await page.waitForTimeout(1200)
+  await settledShape(page)
 
   expect(
     await drawnTextsReading(page, now),
@@ -1565,7 +1573,7 @@ test('DFC-166: pressing the open-one-level entrance with nothing to bring back s
   if (firstTaskGroup === null) return
 
   await page.mouse.move(firstTaskGroup.nameX, firstTaskGroup.nameY)
-  await page.waitForTimeout(500)
+  await settledShape(page)
   const at = await page.evaluate(
     (asked: { entrance: string; top: number }) => {
       const found = Array.from(document.querySelectorAll(`[data-icon="${asked.entrance}"]`)).find(
@@ -1583,7 +1591,7 @@ test('DFC-166: pressing the open-one-level entrance with nothing to bring back s
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(900)
+  await settledShape(page)
 
   const said = (await readNotices(page)).join(' ')
   expect(
@@ -1592,7 +1600,7 @@ test('DFC-166: pressing the open-one-level entrance with nothing to bring back s
   ).toBe('')
 
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(500)
+  await settledShape(page)
 })
 
 // Why: the case presses until the band stands on three tiers, not a fixed count, as only the
@@ -1678,7 +1686,7 @@ test('DFC-24: a fit throws away what a person folded, and the task groups it lan
   const page = shared()
 
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(400)
+  await settledShape(page)
 
   const foldAll = entranceBy(T109_SOURCE, 'HF-11')
   const fit = entranceBy(T109_SOURCE, 'FR-055')
@@ -1715,7 +1723,7 @@ test('DFC-24: a fit throws away what a person folded, and the task groups it lan
 
   // Why: the entrances are hidden until the pointer is on the name (HF-6).
   await page.mouse.move(before.nameX, before.nameY)
-  await page.waitForTimeout(500)
+  await settledShape(page)
   const at = await page.evaluate(
     (asked: { entrance: string; top: number }) => {
       const found = Array.from(document.querySelectorAll(`[data-icon="${asked.entrance}"]`)).find(
@@ -1732,7 +1740,7 @@ test('DFC-24: a fit throws away what a person folded, and the task groups it lan
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(1000)
+  await settledShape(page)
 
   const folded = await firstTaskGroup()
   expect(folded, 'the first task group went off the screen when it was folded').not.toBeNull()
@@ -1797,7 +1805,7 @@ test('DFC-52: the written picture is the same whether or not something is select
     const screenNow = async (): Promise<string> => readSettledDrawnSvg(page)
     const writeOne = async (): Promise<void> => {
       expect(await pressEntrance(page, chooser), `${chooser} is not on the screen`).toBe(true)
-      await page.waitForTimeout(900)
+      await settledShape(page)
       const at = await page.evaluate(() => {
         const surface = document.querySelector('[data-role="Save As Dialog"]')
         if (surface === null) return null
@@ -1830,7 +1838,7 @@ test('DFC-52: the written picture is the same whether or not something is select
     await page.mouse.move(bar.x, bar.y)
     await page.mouse.down()
     await page.mouse.up()
-    await page.waitForTimeout(900)
+    await settledShape(page)
     const withOne = await screenNow()
 
     // Why: the control: had the press selected nothing, the pictures would be equal for another reason.
@@ -2084,7 +2092,7 @@ test('SCN-41 DFC-220: a picture too tall to draw is refused as RS-43, and the ot
       // Why: Escape takes the newest notice down (NT-8) and closes the chooser (IN-4).
       for (let step = 0; step < 4; step += 1) {
         await page.keyboard.press('Escape')
-        await page.waitForTimeout(300)
+        await settledShape(page)
       }
     }
 
@@ -2094,7 +2102,13 @@ test('SCN-41 DFC-220: a picture too tall to draw is refused as RS-43, and the ot
         await pressExportFormat(page, chooser, ending),
         `the chooser offers nothing that writes ${ending} (table T-024 row ${row})`,
       ).toBe(true)
-      await page.waitForTimeout(3000)
+      await until(
+        page,
+        async () => [(await readWrites(page)).files.length, (await carried()).length],
+        ([files, reasons]) => (files ?? 0) > 0 || (reasons ?? 0) > 0,
+        `${row} (${ending}) was refused or written`,
+      )
+      await settledShape(page)
       const wrote = await readWrites(page)
       expect(
         wrote.files,
@@ -2212,7 +2226,7 @@ test('DFC-210: a bar shape needs a drag, a milestone needs only a press', async 
       await page.mouse.move(startX, y)
       await page.mouse.down()
       await page.mouse.up()
-      await page.waitForTimeout(900)
+      await settledShape(page)
       const clicked = await drawnShapes(page)
       expect(await armEntrance(page, rectangle), `${rectangle} would not arm`).toBe(true)
       const beforeDrag = await drawnShapes(page)
@@ -2220,7 +2234,7 @@ test('DFC-210: a bar shape needs a drag, a milestone needs only a press', async 
       await page.mouse.down()
       await page.mouse.move(startX + dragPx, y, { steps: 8 })
       await page.mouse.up()
-      await page.waitForTimeout(900)
+      await settledShape(page)
       const made = madeNear(beforeDrag, await drawnShapes(page), startX).sort(
         (one, two) => (two[2] ?? 0) - (one[2] ?? 0),
       )[0]
@@ -2270,12 +2284,12 @@ test('DFC-210: a bar shape needs a drag, a milestone needs only a press', async 
     for (const x of milestoneTries) {
       if (!(await armEntrance(page, diamond))) continue
       await page.keyboard.press('Enter')
-      await page.waitForTimeout(400)
+      await settledShape(page)
       const beforeMilestone = await drawnShapes(page)
       await page.mouse.move(x, ground)
       await page.mouse.down()
       await page.mouse.up()
-      await page.waitForTimeout(900)
+      await settledShape(page)
       if (madeNear(beforeMilestone, await drawnShapes(page), x).length > 0) {
         milestoneX = x
         break
@@ -2378,9 +2392,9 @@ test('DFC-49: the screen and the picture set a task group in by the same one tie
     await page.mouse.move(overPanel.x, overPanel.y)
     for (let notch = 0; notch < 2; notch += 1) {
       await page.mouse.wheel(0, 200)
-      await page.waitForTimeout(250)
+      await settledShape(page)
     }
-    await page.waitForTimeout(600)
+    await settledShape(page)
 
     const drawn = await drawnTaskGroupTitles(page)
     expect(drawn.length, 'the panel is drawing no task groups at all').toBeGreaterThan(1)
@@ -2851,7 +2865,7 @@ async function pressRowEntrance(page: Page, taskGroupTop: number, entrance: stri
   }, taskGroupTop)
   if (name === null) return false
   await page.mouse.move(name.x, name.y)
-  await page.waitForTimeout(500)
+  await settledShape(page)
   const at = await page.evaluate(
     (asked: { entrance: string; top: number }) => {
       const found = Array.from(document.querySelectorAll(`[data-icon="${asked.entrance}"]`)).find(
@@ -2868,7 +2882,7 @@ async function pressRowEntrance(page: Page, taskGroupTop: number, entrance: stri
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(600)
+  await settledShape(page)
   return true
 }
 
@@ -2882,7 +2896,7 @@ test('DFC-233: the settings surface prints dictionary words and no raw identifie
     const page = opened.page
     const settings = entranceBy(T109_SOURCE, 'FR-072')
     expect(await pressEntrance(page, settings), `${settings} is not on the screen`).toBe(true)
-    await page.waitForTimeout(900)
+    await settledShape(page)
 
     const printing = await panelPrinting(page)
     expect(
@@ -2930,7 +2944,7 @@ test('DFC-234: a task group added at the head, and one added under the last task
 
     // Step: HF-17, the shallowest tier.
     expect(await pressEntrance(page, addAtHead), `${addAtHead} is not on the screen`).toBe(true)
-    await page.waitForTimeout(600)
+    await settledShape(page)
     const headField = await focusedTypableField(page)
     expect(
       headField,
@@ -2942,7 +2956,7 @@ test('DFC-234: a task group added at the head, and one added under the last task
     const headName = 'ZetaHeadTaskGroup'
     await page.keyboard.type(headName)
     await page.keyboard.press('Enter')
-    await page.waitForTimeout(1200)
+    await settledShape(page)
 
     const afterHead = await drawnTaskGroupsAndPanel(page)
     const headTaskGroup = afterHead.rows.find((row) => row.text.includes(headName))
@@ -2980,7 +2994,7 @@ test('DFC-234: a task group added at the head, and one added under the last task
     const childName = 'ZetaChildTaskGroup'
     await page.keyboard.type(childName)
     await page.keyboard.press('Enter')
-    await page.waitForTimeout(1200)
+    await settledShape(page)
 
     const afterChild = await drawnTaskGroupsAndPanel(page)
     const childTaskGroup = afterChild.rows.find((row) => row.text.includes(childName))
@@ -3051,7 +3065,7 @@ test('DFC-235: changing the display language changes the language the document n
     ).toBe(wasShown)
 
     expect(await pressEntrance(page, toggle), `${toggle} is not on the screen`).toBe(true)
-    await page.waitForTimeout(900)
+    await settledShape(page)
 
     const nowShown = await shownLanguage()
     expect(
@@ -3073,18 +3087,28 @@ test('DFC-235: changing the display language changes the language the document n
 // build that stopped raising the second notice.
 // Why: the ceiling is watched from the other side: a second, different reason must stand
 // beside the first.
-// Why: the presses are spaced, as two inside a double-click interval are one double click (MK-13).
 // Spec: NT-3, NT-8
 test('DFC-236: the same reason raised again counts on the standing notice instead of stacking', async () => {
   test.setTimeout(240_000)
   const opened = await openStubbedPage()
   try {
     const page = opened.page
-    const spacing = 1600
     const unreadable = { name: 'notes.txt', text: 'not a schedule' }
+    // Why: each drop is read once the standing notices have moved on from what they read before it.
+    const afterDrop = async (was: string): Promise<void> => {
+      await expect
+        .poll(async () => (await standingNotices(page)).text, { timeout: 10_000 })
+        .not.toBe(was)
+        .then(
+          () => undefined,
+          () => undefined,
+        )
+      await settledShape(page)
+    }
+    const atStart = (await standingNotices(page)).text
 
     await dropText(page, unreadable.name, unreadable.text)
-    await page.waitForTimeout(spacing)
+    await afterDrop(atStart)
     const once = await standingNotices(page)
     expect(once.sheets, `dropping ${unreadable.name} raised no notice at all`).toBe(1)
 
@@ -3099,7 +3123,7 @@ test('DFC-236: the same reason raised again counts on the standing notice instea
     const word = once.text.includes(carried.ja) ? carried.ja : carried.en
 
     await dropText(page, unreadable.name, unreadable.text)
-    await page.waitForTimeout(spacing)
+    await afterDrop(once.text)
     const twice = await standingNotices(page)
     expect(
       timesCarried(twice.text, word),
@@ -3115,7 +3139,7 @@ test('DFC-236: the same reason raised again counts on the standing notice instea
     ).not.toBe(once.text)
 
     await dropText(page, unreadable.name, unreadable.text)
-    await page.waitForTimeout(spacing)
+    await afterDrop(twice.text)
     const thrice = await standingNotices(page)
     expect(thrice.sheets, `${unreadable.name} dropped three times leaves more than one sheet standing`).toBe(1)
     expect(
@@ -3126,7 +3150,7 @@ test('DFC-236: the same reason raised again counts on the standing notice instea
 
     // Why: a second reason, where a ceiling would show: a file that is not UTF-8.
     await dropText(page, 'bytes.json', [0xff, 0xfe, 0xfd, 0x7b])
-    await page.waitForTimeout(spacing)
+    await afterDrop(thrice.text)
     const second = await standingNotices(page)
     expect(
       reasonsCarriedBy(second.text).length,

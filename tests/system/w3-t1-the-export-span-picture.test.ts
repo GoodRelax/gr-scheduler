@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -376,8 +377,7 @@ test.describe(`WB-10 (MUST): ${WB_10_MOVE.slice(-40)}`, () => {
       await opened.page.mouse.move(grip.x, grip.y)
       await opened.page.mouse.down()
       await opened.page.mouse.move(grip.x + 150, grip.y + 80, { steps: 10 })
-      await opened.page.waitForTimeout(300)
-      const held = await boxOf(opened.page, EXPORT_CHOOSER)
+      const held = await settledReading(opened.page, () => boxOf(opened.page, EXPORT_CHOOSER))
       expect([(held?.x ?? NaN) - start.x, (held?.y ?? NaN) - start.y], 'WB-8: it follows the pointer while held').toEqual([
         expect.closeTo(150, 0),
         expect.closeTo(80, 0),

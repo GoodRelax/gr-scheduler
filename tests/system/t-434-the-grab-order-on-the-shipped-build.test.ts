@@ -2,13 +2,19 @@
 
 import { expect, test, type Page } from '@playwright/test'
 
-import { VIEWPORT, figureBox, press, readDocument, settle, type Box } from '../use-case/uc-harness'
+import { bare, specTable } from '../contract/spec-table'
+import { VIEWPORT, figureBox, nextPaint, press, readDocument, settle, type Box } from '../use-case/uc-harness'
+import { rowOf } from './sws-case'
 import { applied, documentWithTask, opened, pull, topGroupId, type Point } from './manual-scenarios-stage'
 
 test.use({ viewport: VIEWPORT })
 test.setTimeout(180_000)
 
 const BOX = 'ab000000-0000-4000-8000-000000000001'
+
+// Spec: S-439
+const S_439_MS = Number(/\d+/.exec(bare(rowOf(specTable('T-212'), 'S-439').by['\u5024'] ?? ''))?.[0] ?? '')
+const HINT_ALLOWANCE_MS = 1_000
 
 interface Scene {
   readonly long: number
@@ -69,10 +75,13 @@ async function hintAnchors(page: Page): Promise<string[]> {
 /** @purity non-pure */
 async function restAt(page: Page, at: Point): Promise<string[]> {
   await page.mouse.move(at.x - 40, at.y + 200)
-  await page.waitForTimeout(400)
+  await nextPaint(page)
   await page.mouse.move(at.x, at.y)
-  // Why: the task hint waits on its own clock; resting well past S-124 lets any hint that would stand, stand.
-  await page.waitForTimeout(1500)
+  // Why: EZ-6 (a task hint stands S-439 after the pointer stops) -- elapsed time is what this case tests: a hint
+  // that comes ends the wait, and a place with no hint is read once S-439 and its allowance have passed.
+  await page
+    .waitForFunction(() => document.querySelector('[data-role="Tooltip"] [data-anchor]') !== null, undefined, { timeout: S_439_MS + HINT_ALLOWANCE_MS })
+    .catch(() => undefined)
   return hintAnchors(page)
 }
 

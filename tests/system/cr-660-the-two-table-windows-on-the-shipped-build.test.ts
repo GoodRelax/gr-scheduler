@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg } from './live-app'
 import { ERP_SAMPLE, keyOf, openDocument, openStage, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
@@ -390,7 +390,7 @@ async function dragBorder(page: Page, window: string, column: string, dx: number
   await page.mouse.down()
   await page.mouse.move(from.x + dx / 2, from.y, { steps: 4 })
   await page.mouse.move(from.x + dx, from.y, { steps: 4 })
-  await page.waitForTimeout(300)
+  await nextPaint(page)
   const held = (await headingColumns(page, window)).find((one) => one.column === column)?.box.width ?? 0
   await page.mouse.up()
   await settle(page)
@@ -828,7 +828,7 @@ test.describe('T-330 SV-18 / T-346 RW-9 -- default widths and the grips (areas 5
       await page.mouse.move(from.x, from.y)
       await page.mouse.down()
       await page.mouse.move(from.x - 60, from.y, { steps: 6 })
-      await page.waitForTimeout(300)
+      await nextPaint(page)
       const held = await boxOf(page, REPORT)
       await page.mouse.up()
       await settle(page)

@@ -78,7 +78,7 @@ async function openAgentApi(page: Page): Promise<void> {
   await page.mouse.move(point.x, point.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(500)
+  await page.waitForFunction(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
 }
 
 // Spec: T-107

@@ -7,7 +7,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable, type SpecTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 const T025: SpecTable = specTable('T-025')
@@ -235,9 +235,9 @@ async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> 
 /** @purity non-pure */
 async function pressTwice(page: Page, at: { x: number; y: number }): Promise<void> {
   await pressAt(page, at)
+  // Why: MK-13 (two presses inside the host's double-click interval) -- elapsed time is what this case tests.
   await page.waitForTimeout(250)
   await pressAt(page, at)
-  await page.waitForTimeout(900)
 }
 
 /** @purity non-pure */
@@ -250,7 +250,7 @@ async function pressEntrance(page: Page, icon: string): Promise<boolean> {
   }, icon)
   if (at === null) return false
   await pressAt(page, at)
-  await page.waitForTimeout(600)
+  await nextPaint(page)
   return true
 }
 
@@ -266,7 +266,7 @@ async function pressEntranceInRow(page: Page, index: number, icon: string): Prom
   )
   if (at === null) return false
   await pressAt(page, at)
-  await page.waitForTimeout(700)
+  await nextPaint(page)
   return true
 }
 
@@ -357,6 +357,8 @@ async function openPanelOnTaskGroup(page: Page, index: number): Promise<void> {
   const spot = await nameSpotOf(page, index)
   expect(spot, `task group ${index} draws a name a pointer can reach`).not.toBeNull()
   await pressTwice(page, spot as { x: number; y: number })
+  await page.locator(`${PROPERTIES} [data-field-kind]`).first().waitFor()
+  await nextPaint(page)
 }
 
 /** @purity non-pure */
@@ -365,7 +367,7 @@ async function commitField(page: Page, kind: string, value: string): Promise<voi
   await field.click()
   await field.fill(value)
   await page.keyboard.press('Enter')
-  await page.waitForTimeout(900)
+  await nextPaint(page)
 }
 
 interface DrawnBar {
@@ -488,7 +490,7 @@ test('DFC-215: FR-100 -- the host warning is asked for only once the document is
     await openPanelOnTaskGroup(opened.page, 0)
     await commitField(opened.page, 'text', 'a name this case typed')
 
-    expect(await wouldWarn(), 'FR-100 (MUST): an unsaved edit makes the host warn').toBe(true)
+    await expect.poll(wouldWarn, 'FR-100 (MUST): an unsaved edit makes the host warn').toBe(true)
   } finally {
     await opened.close()
   }
@@ -507,6 +509,12 @@ test('DFC-180: pressing a task group name twice opens the panel with the name fi
     expect(name, 'the task group this case presses has a name').not.toBe('')
 
     await openPanelOnTaskGroup(opened.page, 0)
+    // Why: the panel is put up a frame before the focus lands; wait on the focus the case asserts.
+    await expect
+      .poll(() => opened.page.evaluate(() => document.activeElement?.getAttribute('data-field-row') ?? null), {
+        message: `MK-13: the focus reaches ${TASK_GROUP_NAME_COLUMN}`,
+      })
+      .toBe(TASK_GROUP_NAME_COLUMN)
 
     const state = await opened.page.evaluate(
       (asked: { panel: string; column: string }) => {
@@ -558,16 +566,19 @@ test('DFC-133: confirming the height field moves the panel and the task group to
 
     // Why: T-338 MH-2 (CR-689): the value input opens only once its check is ticked.
     await opened.page.locator(`${PROPERTIES} input[type="checkbox"][data-field-row="MH-2"]`).check()
-    await opened.page.waitForTimeout(900)
+    await expect(opened.page.locator(`${PROPERTIES} [data-field-kind="number"]`).first()).toBeEditable()
     const wanted = before.height + 56
     await commitField(opened.page, 'number', String(wanted))
 
-    const after = (await drawnTaskGroups(opened.page))[0] as DrawnTaskGroup
-    expect(after.height, 'FR-006: the task group takes the confirmed height').toBe(wanted)
-    expect(
-      Number((await panelFields(opened.page))[ROW_HEIGHT_FIELD]),
-      'FR-006 (MUST): the panel is not left holding the reading it had while the field was held',
-    ).toBe(wanted)
+    await expect
+      .poll(async () => (await drawnTaskGroups(opened.page))[0]?.height, 'FR-006: the task group takes the confirmed height')
+      .toBe(wanted)
+    await expect
+      .poll(
+        async () => Number((await panelFields(opened.page))[ROW_HEIGHT_FIELD]),
+        'FR-006 (MUST): the panel is not left holding the reading it had while the field was held',
+      )
+      .toBe(wanted)
   } finally {
     await opened.close()
   }
@@ -584,9 +595,11 @@ test('DFC-133: confirming the name field moves the panel and the task group head
 
     await commitField(opened.page, 'text', SHORT_NAME)
 
+    await expect
+      .poll(async () => (await drawnTaskGroups(opened.page))[0]?.label, 'FR-006: the task group heading takes the name')
+      .toBe(SHORT_NAME)
     const after = (await drawnTaskGroups(opened.page))[0] as DrawnTaskGroup
     expect(after.isCut, 'FR-085 had no reason to cut a name this short').toBe(false)
-    expect(after.label, 'FR-006: the task group heading takes the name').toBe(SHORT_NAME)
     expect(
       (await panelFields(opened.page))[TASK_GROUP_NAME_COLUMN],
       'FR-006 (MUST): the panel shows the name it just wrote',
@@ -618,21 +631,22 @@ test('DFC-27: an undo of an unrelated edit leaves the panel width where the read
     await page.mouse.down()
     await page.mouse.move(grab.x + WIDEN_BY_PX, grab.y, { steps: 10 })
     await page.mouse.up()
-    await page.waitForTimeout(700)
+    await expect
+      .poll(() => taskGroupPanelBoxWidth(page), 'FR-052: dragging the boundary widened the panel')
+      .toBeGreaterThan(started)
+    await readSettledDrawnSvg(page)
     const widened = await taskGroupPanelBoxWidth(page)
-    expect(widened, 'FR-052: dragging the boundary widened the panel').toBeGreaterThan(started)
 
     await openPanelOnTaskGroup(page, 0)
     const named = (await drawnTaskGroups(page))[0] as DrawnTaskGroup
     expect(named.label, 'the task group starts under another name').not.toBe(SHORT_NAME)
     await commitField(page, 'text', SHORT_NAME)
-    expect((await drawnTaskGroups(page))[0]?.label, 'the unrelated edit landed').toBe(SHORT_NAME)
+    await expect.poll(async () => (await drawnTaskGroups(page))[0]?.label, 'the unrelated edit landed').toBe(SHORT_NAME)
 
     await page.mouse.move(BASE_SCREEN.width / 2, BASE_SCREEN.height / 2)
     await page.keyboard.press('Control+z')
-    await page.waitForTimeout(900)
 
-    expect((await drawnTaskGroups(page))[0]?.label, 'UN-14: the undo reached the document').toBe(
+    await expect.poll(async () => (await drawnTaskGroups(page))[0]?.label, 'UN-14: the undo reached the document').toBe(
       named.label,
     )
     expect(await taskGroupPanelBoxWidth(page), 'UN-16 (MUST NOT): the width did not come back').toBe(widened)
@@ -723,7 +737,7 @@ test('control for DFC-209: with the highlight box armed, a drag on empty ground 
     expect(await pressEntrance(page, HIGHLIGHT_BOX_ENTRANCE), 'the entrance is on the screen').toBe(
       true,
     )
-    expect(await armingOf(page, HIGHLIGHT_BOX_ENTRANCE), 'AR-6: the entrance stands armed').toBe(
+    await expect.poll(() => armingOf(page, HIGHLIGHT_BOX_ENTRANCE), 'AR-6: the entrance stands armed').toBe(
       'true',
     )
 
@@ -735,9 +749,8 @@ test('control for DFC-209: with the highlight box armed, a drag on empty ground 
     await page.mouse.down()
     await page.mouse.move(at.x + REACH_PX, at.y, { steps: 12 })
     await page.mouse.up()
-    await page.waitForTimeout(900)
 
-    expect(await drawnElementCount(page), 'FR-019: the drag placed a highlight box').toBeGreaterThan(
+    await expect.poll(() => drawnElementCount(page), 'FR-019: the drag placed a highlight box').toBeGreaterThan(
       before,
     )
   } finally {
@@ -756,13 +769,14 @@ test('DFC-209: with the highlight box armed, a press that does not travel places
     const at = spot as { x: number; y: number }
 
     await pressEntrance(page, HIGHLIGHT_BOX_ENTRANCE)
-    expect(await armingOf(page, HIGHLIGHT_BOX_ENTRANCE), 'AR-6: the entrance stands armed').toBe(
+    await expect.poll(() => armingOf(page, HIGHLIGHT_BOX_ENTRANCE), 'AR-6: the entrance stands armed').toBe(
       'true',
     )
 
     const before = await drawnElementCount(page)
     await pressAt(page, at)
-    await page.waitForTimeout(900)
+    await nextPaint(page)
+    await readSettledDrawnSvg(page)
 
     expect(await drawnElementCount(page), 'FR-019 (MUST NOT): a click placed nothing').toBe(before)
   } finally {
@@ -783,20 +797,21 @@ test('DFC-209: the comment box is outside that MUST NOT -- one press still place
     const at = spot as { x: number; y: number }
 
     await pressEntrance(page, COMMENT_BOX_ENTRANCE)
-    expect(await armingOf(page, COMMENT_BOX_ENTRANCE), 'AR-5: the entrance stands armed').toBe(
+    await expect.poll(() => armingOf(page, COMMENT_BOX_ENTRANCE), 'AR-5: the entrance stands armed').toBe(
       'true',
     )
 
     expect(COMMENT_BOX_TEXT_ROW in (await panelFields(page)), 'nothing is selected before the press').toBe(false)
     await pressAt(page, at)
-    await page.waitForTimeout(900)
 
     // Why: the drawn-element count is no proof of a placed box: the placed box is selected (CR-782) and the
     // panel opens beside the schedule, which narrows it and draws fewer elements than before.
-    expect(
-      COMMENT_BOX_TEXT_ROW in (await panelFields(page)),
-      'FR-019 / AR-5: a press placed a comment box, which the panel shows by its body row',
-    ).toBe(true)
+    await expect
+      .poll(
+        async () => COMMENT_BOX_TEXT_ROW in (await panelFields(page)),
+        'FR-019 / AR-5: a press placed a comment box, which the panel shows by its body row',
+      )
+      .toBe(true)
   } finally {
     await opened.close()
   }

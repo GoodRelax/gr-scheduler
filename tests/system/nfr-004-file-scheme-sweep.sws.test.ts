@@ -8,7 +8,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable } from '../contract/spec-table'
-import { launchReferenceBrowser } from './live-app'
+import { launchReferenceBrowser, nextPaint } from './live-app'
 import { taskGroupsDocument } from './w3-t1-stage'
 import { expectDeclarationsUsable, swsRegistry } from './sws-case'
 
@@ -26,6 +26,30 @@ const QUIET_MS = 250
 const IO_6_REACH_MS = 10_000
 
 const SWEEP_MS = 2_400_000
+
+// Spec: S-439
+// Why: EZ-6 puts a task's explanation up S-439 after the pointer stops; the allowance covers the drawing.
+const TASK_HINT_MS = Number(/\d+/.exec(specTable('T-212').rows.find((row) => row.id === 'S-439')?.by['\u5024'] ?? '')?.[0] ?? '')
+const HINT_ALLOWANCE_MS = 1_500
+
+// Why: an export answers through the host (a written file, a chooser, the clipboard) or a notice, so the
+// Why: count of those is what a wait for its answer watches. A function, not a string: CN-8 refuses eval.
+// Trap: the count is returned only above `was`, so one page function serves both the reading and the wait.
+const outwardAbove = (was: number): number => {
+  const host = window as unknown as { __grsSaved?: unknown[]; __grsAsked?: unknown[]; __grsClipboard?: number }
+  const told = [...document.querySelectorAll('[data-role="Notification Area"]')].filter((e) => (e.textContent ?? '').trim() !== '').length
+  const count = (host.__grsSaved ?? []).length + (host.__grsAsked ?? []).length + (host.__grsClipboard ?? 0) + told
+  return count > was ? count : 0
+}
+
+async function outwardCount(page: Page): Promise<number> {
+  return page.evaluate(outwardAbove, -1)
+}
+
+// Why: a row that never answers still reads moved=false once IO_6_REACH_MS has passed.
+async function untilOutwardMoves(page: Page, before: number): Promise<void> {
+  await page.waitForFunction(outwardAbove, before, { timeout: IO_6_REACH_MS }).catch(() => undefined)
+}
 
 // Spec: NFR-004
 
@@ -176,6 +200,7 @@ async function settled(page: Page): Promise<Reading> {
   const deadline = Date.now() + 20_000
   let previous = await read(page)
   while (Date.now() < deadline) {
+    // Why: QUIET_MS is the span two equal readings must cover -- this loop is the wait on a condition, not a guess.
     await page.waitForTimeout(QUIET_MS)
     const current = await read(page)
     if (current.canvas === previous.canvas && current.page === previous.page) return current
@@ -509,7 +534,7 @@ async function geometryOf(page: Page): Promise<Geometry> {
 // Spec: T-051, HF-6
 async function reveal(page: Page, at: Spot): Promise<void> {
   await page.mouse.move(at.x, at.y)
-  await page.waitForTimeout(120)
+  await nextPaint(page)
 }
 
 // Why: the reading is taken while the button is held, because ZO-6 draws the rubber band of SL-3 only
@@ -518,10 +543,10 @@ async function dragFrom(page: Page, from: Spot, dx: number, dy: number): Promise
   await reveal(page, from)
   await page.mouse.down()
   await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 6 })
-  await page.waitForTimeout(150)
+  await nextPaint(page)
   const mid = await read(page)
   await page.mouse.move(from.x + dx, from.y + dy, { steps: 6 })
-  await page.waitForTimeout(120)
+  await nextPaint(page)
   await page.mouse.up()
   return mid.canvas
 }
@@ -675,16 +700,21 @@ let scaleShownBeforeAct: number | null = null
 
 /** @purity non-pure */
 async function scaleShown(page: Page, keys: string, unlike: number | null): Promise<number> {
-  const deadline = Date.now() + SCALE_MESSAGE_WAIT_MS
   let last: string | null = null
-  while (Date.now() < deadline) {
-    last = await page.evaluate(
-      () => document.querySelector('[data-scale-message]')?.textContent ?? null,
+  let shown: number | null = null
+  await expect
+    .poll(
+      async () => {
+        last = await page.evaluate(() => document.querySelector('[data-scale-message]')?.textContent ?? null)
+        const found = last === null ? null : /(\d+)\s*%/.exec(last)
+        shown = found !== null && Number(found[1]) !== unlike ? Number(found[1]) : null
+        return shown !== null
+      },
+      { timeout: SCALE_MESSAGE_WAIT_MS },
     )
-    const found = last === null ? null : /(\d+)\s*%/.exec(last)
-    if (found !== null && Number(found[1]) !== unlike) return Number(found[1])
-    await page.waitForTimeout(50)
-  }
+    .toBe(true)
+    .catch(() => undefined)
+  if (shown !== null) return shown
   throw new Error(
     `${keys}: no message of table T-260 showing a percentage other than ${String(unlike)} ` +
       `appeared within ${String(SCALE_MESSAGE_WAIT_MS)}ms (last read ${JSON.stringify(last)})`,
@@ -767,7 +797,7 @@ async function openAgentApi(page: Page): Promise<void> {
   const isOpen = await page.evaluate(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
   if (isOpen) return
   await press(page, 'IC-20')
-  await page.waitForTimeout(600)
+  await page.waitForFunction(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
 }
 
 // Why: the figure key is `task-<uid>-...` (svg-renderer.ts), so the uid of the
@@ -849,10 +879,21 @@ async function tooltipWordsAfterResting(page: Page, at: Spot, away: Spot | null)
   const words = async (): Promise<string> =>
     page.evaluate(() => (document.querySelector('[data-role="Tooltip"]')?.textContent ?? '').trim())
   if (away !== null) await page.mouse.move(away.x, away.y)
-  await page.waitForTimeout(400)
+  await nextPaint(page)
   const before = await words()
   await page.mouse.move(at.x, at.y)
-  await page.waitForTimeout(2_000)
+  // Why: EZ-6 (an explanation stands S-439 after the pointer stops) -- a new explanation ends the wait, and a
+  // Why: place that puts none up is read once S-439 and its allowance have passed.
+  await page
+    .waitForFunction(
+      (was: string) => {
+        const now = (document.querySelector('[data-role="Tooltip"]')?.textContent ?? '').trim()
+        return now !== '' && now !== was
+      },
+      before,
+      { timeout: TASK_HINT_MS + HINT_ALLOWANCE_MS },
+    )
+    .catch(() => undefined)
   return { before, after: await words() }
 }
 
@@ -888,13 +929,13 @@ async function calm(page: Page): Promise<void> {
       if (control === null) break
       const clicked = await control.click({ timeout: 2_000 }).then(() => true, () => false)
       if (!clicked) break
-      await page.waitForTimeout(200)
+      await nextPaint(page)
     }
   }
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(150)
+  await nextPaint(page)
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(150)
+  await nextPaint(page)
   await page.evaluate(() =>
     document.fullscreenElement === null ? undefined : document.exitFullscreen().catch(() => undefined),
   )
@@ -904,7 +945,7 @@ async function calm(page: Page): Promise<void> {
     const toggle = await page.$('[data-icon="IC-7"]')
     if (toggle !== null) {
       await toggle.click({ timeout: 3_000 }).catch(() => undefined)
-      await page.waitForTimeout(300)
+      await page.waitForSelector('[data-role="Command Palette"]', { timeout: 3_000 }).catch(() => undefined)
     }
   }
 }
@@ -945,6 +986,8 @@ async function press(page: Page, icon: string): Promise<null> {
 
 async function selectBar(page: Page, at: Geometry): Promise<void> {
   await page.mouse.click(at.barBody.x, at.barBody.y)
+  // Why: MK-13 (a second press on the same bar inside the host's double-click interval is a double-click, and the
+  // Why: acts press that bar again) -- elapsed time is what this case tests.
   await page.waitForTimeout(250)
 }
 
@@ -957,7 +1000,7 @@ async function selectOneTaskGroup(page: Page): Promise<void> {
   if (drawn === 0) throw new Error('SK-4 needs a task group of the Task Group Panel to take a copy of')
   // Spec: FR-018
   await rows.nth(drawn > 1 ? 1 : 0).click({ timeout: 5_000 })
-  await page.waitForTimeout(300)
+  await nextPaint(page)
 }
 
 async function stroke(page: Page, keys: string): Promise<null> {
@@ -968,7 +1011,12 @@ async function stroke(page: Page, keys: string): Promise<null> {
 // Spec: FR-071, SK-15
 async function fullScreenStroke(page: Page): Promise<null> {
   await page.keyboard.press('F11')
-  await page.waitForTimeout(600)
+  // Why: FR-071 answers F11 by entering full screen or by telling RS-59; either ends the wait, and the checks below
+  // Why: name what was missing.
+  await page
+    .waitForFunction(() => document.fullscreenElement !== null || document.querySelectorAll('[data-notice]').length > 0, undefined, { timeout: 5_000 })
+    .catch(() => undefined)
+  await nextPaint(page)
   const seen = await page.evaluate(() => {
     const keys = ((window as unknown as { __grsKeys?: KeyboardEvent[] }).__grsKeys ?? []).filter(
       (one) => one.key === 'F11',
@@ -1101,7 +1149,7 @@ const PROBES: readonly Probe[] = [
     expect: 'answers',
     act: async (p, g) => {
       await p.mouse.dblclick(g.barBody.x, g.barBody.y)
-      await p.waitForTimeout(400)
+      await nextPaint(p)
       return null
     },
   },
@@ -1119,7 +1167,10 @@ const PROBES: readonly Probe[] = [
     rows: ['AR-3'],
     expect: 'answers',
     // Why: IC-50 opens the milestone shapes; IC-27..IC-34 are not drawn until it has.
-    setUp: async (p) => { await press(p, 'IC-50'); await p.waitForTimeout(300) },
+    setUp: async (p) => {
+      await press(p, 'IC-50')
+      await p.waitForSelector('[data-icon="IC-27"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
+    },
     act: async (p) => press(p, 'IC-27'),
   },
   {
@@ -1140,14 +1191,14 @@ const PROBES: readonly Probe[] = [
     // Why: is taken in setUp, as for AR-4, since arming changes the screen itself.
     rows: ['AR-7'],
     expect: 'answers',
-    setUp: async (p) => { await press(p, 'IC-142'); await p.waitForTimeout(300) },
+    setUp: async (p) => { await press(p, 'IC-142'); await nextPaint(p) },
     act: async (p, g) => { await p.mouse.click(g.barBody.x, g.barBody.y); return null },
   },
   {
     // Why: something has to be armed for the release to show.
     rows: ['AR-1'],
     expect: 'answers',
-    setUp: async (p) => { await press(p, 'IC-23'); await p.waitForTimeout(300) },
+    setUp: async (p) => { await press(p, 'IC-23'); await nextPaint(p) },
     act: async (p) => { await p.keyboard.press('Escape'); return null },
   },
 
@@ -1203,12 +1254,15 @@ const PROBES: readonly Probe[] = [
         })
       const atFirst = await marks()
       await p.mouse.click(g.barBody.x, g.barBody.y)
-      await p.waitForTimeout(150)
+      await nextPaint(p)
       const afterOne = await marks()
       await p.keyboard.down('Shift')
       await p.mouse.click(g.otherBar.x, g.otherBar.y)
       await p.keyboard.up('Shift')
-      await p.waitForTimeout(400)
+      // Why: the entrance turns on once the selection has an order; the check below names a press that did not take.
+      await p
+        .waitForFunction(() => document.querySelector('[data-icon="IC-37"]')?.getAttribute('data-enabled') === 'true', undefined, { timeout: 5_000 })
+        .catch(() => undefined)
       // Why: the entrance is turned off until the selection has an order --
       // Why: read here so a setting-up that did not take is named, not timed out.
       const armed = await p.evaluate(() => {
@@ -1237,10 +1291,10 @@ const PROBES: readonly Probe[] = [
     // the entering.
     rows: ['PTD-2'],
     expect: 'answers',
-    setUp: async (p) => { await press(p, 'IC-45'); await p.waitForTimeout(400) },
+    setUp: async (p) => { await press(p, 'IC-45'); await nextPaint(p) },
     act: async (p, g) => {
       await p.mouse.click(g.barBody.x, g.barBody.y)
-      await p.waitForTimeout(200)
+      await nextPaint(p)
       await p.keyboard.press('Escape')
       return null
     },
@@ -1299,7 +1353,7 @@ const PROBES: readonly Probe[] = [
     expect: 'answers',
     act: async (p, g) => {
       await press(p, 'IC-44')
-      await p.waitForTimeout(400)
+      await settled(p)
       const found = await geometryOf(p)
       const line = found.statusLine ?? g.statusLine
       if (line === null) throw new Error('GR-16 needs the status date line IC-44 puts out')
@@ -1382,11 +1436,11 @@ const PROBES: readonly Probe[] = [
       if (g.empty === null) return
       placedCommentBoxTip = g.empty
       await p.mouse.click(g.empty.x, g.empty.y)
-      await p.waitForTimeout(400)
+      await nextPaint(p)
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(200)
+      await nextPaint(p)
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(200)
+      await nextPaint(p)
     },
     act: async (p) => {
       if (placedCommentBoxTip === null) throw new Error('GR-14 needs an empty place to put a comment box in')
@@ -1400,9 +1454,9 @@ const PROBES: readonly Probe[] = [
     expect: 'answers',
     setUp: async (p, g) => {
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(150)
+      await nextPaint(p)
       if (g.empty !== null) await p.mouse.click(g.empty.x, g.empty.y)
-      await p.waitForTimeout(250)
+      await nextPaint(p)
     },
     act: async (p, g) => {
       await p.mouse.click(g.barBody.x, g.barBody.y)
@@ -1416,7 +1470,7 @@ const PROBES: readonly Probe[] = [
     setUp: selectBar,
     act: async (p) => {
       await p.keyboard.press('Delete')
-      await p.waitForTimeout(500)
+      await nextPaint(p)
       // Why: a question is owed only where T-234 has a row, so its absence is
       // Why: not a failure; an answered question that still stands is.
       // Spec: NT-7, U-55, T-234
@@ -1424,7 +1478,7 @@ const PROBES: readonly Probe[] = [
       const yes = await p.$(`${asked} button:text-is("Yes")`)
       if (yes !== null) {
         await yes.click({ timeout: 3_000 })
-        await p.waitForTimeout(500)
+        await p.waitForSelector(asked, { state: 'detached', timeout: 5_000 }).catch(() => undefined)
         if ((await p.$(asked)) !== null) {
           throw new Error('SK-3: Yes was pressed on the NT-7 question and the question still stands')
         }
@@ -1446,7 +1500,7 @@ const PROBES: readonly Probe[] = [
     setUp: async (p, g) => {
       await selectBar(p, g)
       await p.keyboard.press('Control+c')
-      await p.waitForTimeout(400)
+      await nextPaint(p)
     },
     act: async (p) => stroke(p, 'Control+v'),
   },
@@ -1456,7 +1510,7 @@ const PROBES: readonly Probe[] = [
     // Spec: T-028, IN-4
     rows: ['SK-8'],
     expect: 'answers',
-    setUp: async (p) => { await press(p, 'IC-22'); await p.waitForTimeout(500) },
+    setUp: async (p) => { await press(p, 'IC-22'); await nextPaint(p) },
     act: async (p) => stroke(p, 'Escape'),
   },
   { rows: ['SK-9'], expect: 'answers', setUp: selectBar, act: async (p) => stroke(p, 'F2') },
@@ -1503,7 +1557,7 @@ const PROBES: readonly Probe[] = [
     setUp: async (p, g) => {
       await selectBar(p, g)
       await press(p, 'IC-17')
-      await p.waitForTimeout(600)
+      await settled(p)
       // Why: a notice left standing would eat the press below, and the reading would be NT-8's put-away
       // rather than the panel's.
       const telling = await p.$('[data-notice]')
@@ -1519,7 +1573,10 @@ const PROBES: readonly Probe[] = [
     // Why: the act judges for itself, as GR-22's does -- a redraw alone would read as moved.
     rows: ['GR-24'],
     expect: 'answers',
-    setUp: async (p) => { await p.keyboard.press('Control+f'); await p.waitForTimeout(400) },
+    setUp: async (p) => {
+      await p.keyboard.press('Control+f')
+      await p.waitForSelector('[data-role="Search Window"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
+    },
     act: async (p) => {
       const before = await searchPanelPlaces(p)
       if (before === null || before.band === null) throw new Error('GR-24 needs the Search Window heading row (SK-24 opens it)')
@@ -1535,7 +1592,10 @@ const PROBES: readonly Probe[] = [
   {
     rows: ['GR-25'],
     expect: 'answers',
-    setUp: async (p) => { await p.keyboard.press('Control+f'); await p.waitForTimeout(400) },
+    setUp: async (p) => {
+      await p.keyboard.press('Control+f')
+      await p.waitForSelector('[data-role="Search Window"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
+    },
     act: async (p) => {
       const before = await searchPanelPlaces(p)
       if (before === null) throw new Error('GR-25 needs the Search Window (SK-24 opens it)')
@@ -1553,7 +1613,10 @@ const PROBES: readonly Probe[] = [
     // Why: the act judges for itself, as GR-24's does -- a redraw alone would read as moved.
     rows: ['GR-28'],
     expect: 'answers',
-    setUp: async (p) => { await p.keyboard.press('Control+f'); await p.waitForTimeout(400) },
+    setUp: async (p) => {
+      await p.keyboard.press('Control+f')
+      await p.waitForSelector('[data-role="Search Window"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
+    },
     act: async (p) => {
       const before = await searchColumnBorder(p)
       if (before === null) throw new Error('GR-28 needs the Search Window heading row (SK-24 opens it)')
@@ -1575,17 +1638,17 @@ const PROBES: readonly Probe[] = [
     // Why: SK-19's panel -- a widen-on-close would move the shape count too.
     setUp: async (p, g) => {
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(200)
+      await nextPaint(p)
       await press(p, 'IC-23')
       if (g.empty !== null) await p.mouse.move(g.empty.x, g.empty.y)
-      await p.waitForTimeout(200)
+      await nextPaint(p)
     },
     // Why: arrow keys are not pressed -- MK-10 (MUST NOT) leaves them to the
     // Why: host, so they would scroll the page instead of testing placement.
     act: async (p) => {
       for (const one of ['Enter', 'Space']) {
         await p.keyboard.press(one)
-        await p.waitForTimeout(200)
+        await nextPaint(p)
       }
       await p.keyboard.press('Escape')
       return null
@@ -1599,8 +1662,9 @@ const PROBES: readonly Probe[] = [
       act: async (p) => {
         await press(p, 'IC-2')
         await p.waitForSelector(`[data-format="${format}"]`, { timeout: 8_000 })
+        const before = await outwardCount(p)
         await p.click(`[data-format="${format}"]`)
-        await p.waitForTimeout(2_000)
+        await untilOutwardMoves(p, before)
         return null
       },
     }),
@@ -1614,8 +1678,9 @@ const PROBES: readonly Probe[] = [
       await p.waitForSelector('[data-icon="IC-140"]', { timeout: 8_000 })
     },
     act: async (p) => {
+      const before = await outwardCount(p)
       await press(p, 'IC-140')
-      await p.waitForTimeout(2_000)
+      await untilOutwardMoves(p, before)
       return null
     },
   },
@@ -1623,17 +1688,11 @@ const PROBES: readonly Probe[] = [
     rows: ['IO-6'],
     expect: 'answers',
     act: async (p) => {
-      const start = await read(p)
-      const before = start.clipboardWrites + start.notices.length
+      const before = await outwardCount(p)
       await press(p, 'IC-3')
       // Why: the picture reaches the seam about 350 ms after the press (500 ms loaded), past
       // Why: one QUIET_MS pair, and leaves the drawing unchanged, so settled() read it before it came.
-      const deadline = Date.now() + IO_6_REACH_MS
-      while (Date.now() < deadline) {
-        const now = await read(p)
-        if (now.clipboardWrites + now.notices.length > before) break
-        await p.waitForTimeout(QUIET_MS)
-      }
+      await untilOutwardMoves(p, before)
       return null
     },
   },
@@ -1643,15 +1702,9 @@ const PROBES: readonly Probe[] = [
     rows: ['IO-10'],
     expect: 'answers',
     act: async (p) => {
-      const start = await read(p)
-      const before = start.clipboardWrites + start.notices.length
+      const before = await outwardCount(p)
       await press(p, 'IC-115')
-      const deadline = Date.now() + IO_6_REACH_MS
-      while (Date.now() < deadline) {
-        const now = await read(p)
-        if (now.clipboardWrites + now.notices.length > before) break
-        await p.waitForTimeout(QUIET_MS)
-      }
+      await untilOutwardMoves(p, before)
       return null
     },
   },
@@ -1781,7 +1834,10 @@ const PROBES: readonly Probe[] = [
       if (movedBack === 0) throw new Error('GR-27: the Agent API exported no task with a plan span to move back')
       try {
         await press(p, 'IC-4')
-        await p.waitForTimeout(1_500)
+        // Why: the act below names it when no outline was drawn.
+        await p
+          .waitForFunction(() => document.querySelector('[data-role="Schedule Canvas"] [data-figure$="-baseline"]') !== null, undefined, { timeout: 8_000 })
+          .catch(() => undefined)
       } finally {
         await p.evaluate(() => {
           ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = null
@@ -1838,9 +1894,9 @@ const PROBES: readonly Probe[] = [
     // place first; Escape first, because f typed into a field is a letter and not a shortcut.
     setUp: async (p) => {
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(150)
+      await nextPaint(p)
       await p.keyboard.press('f')
-      await p.waitForTimeout(600)
+      await settled(p)
     },
     // Why: the horizontal lane, because after the fit only sideways still has something to scroll; answers,
     // not answersWhileHeld, since following the grip while held is not a question of the file:// scheme.
@@ -1950,7 +2006,7 @@ const PROBES: readonly Probe[] = [
         const dateRowBox = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"]) input[type="checkbox"]:not([data-search-shown-all])'
         await p.waitForSelector(dateRowBox, { timeout: 8_000 })
         await p.click(dateRowBox, { timeout: 8_000 })
-        await p.waitForTimeout(300)
+        await nextPaint(p)
         stage = 'fix'
         await press(p, 'IC-157')
         await p.waitForSelector('[data-icon="IC-156"]', { timeout: 8_000 })
@@ -1971,8 +2027,9 @@ const PROBES: readonly Probe[] = [
       }
     },
     act: async (p) => {
+      const before = await outwardCount(p)
       await press(p, 'IC-169')
-      await p.waitForTimeout(2_000)
+      await untilOutwardMoves(p, before)
       return null
     },
   },

@@ -2,6 +2,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { openStage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -40,8 +41,9 @@ async function lookOf(page: Page): Promise<Look> {
 /** @purity non-pure */
 async function tooltipAfterHover(page: Page, x: number, y: number): Promise<number> {
   await page.mouse.move(1, 1)
-  await page.waitForTimeout(HINT_DELAY_MS * 2)
+  await expect(page.locator(TOOLTIP), 'the previous tooltip left with the pointer').toHaveCount(0)
   await page.mouse.move(x, y)
+  // Why: EZ-2, S-124 -- elapsed time is what this case tests: past three S-124 waits the Branding has raised no tooltip.
   await page.waitForTimeout(HINT_DELAY_MS * 3)
   return page.locator(TOOLTIP).count()
 }
@@ -89,8 +91,7 @@ test.describe('T-349 BR-5', () => {
       expect(await tooltipAfterHover(page, branding.x + branding.width / 2, branding.y + branding.height / 2)).toBe(0)
 
       await page.mouse.move(1, 1)
-      await page.waitForTimeout(HINT_DELAY_MS)
-      const resting = await lookOf(page)
+      const resting = await settledReading(page, () => lookOf(page))
       await page.mouse.move(branding.x + branding.width / 2, branding.y + branding.height / 2)
       await page.mouse.down()
       const pressed = await lookOf(page)

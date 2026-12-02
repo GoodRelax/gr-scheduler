@@ -397,6 +397,7 @@ test.describe('CR-575 item 5 -- pressing an entrance drops its description (IN-3
       await page.mouse.up()
       await expect.poll(() => rectOf(page, HELP), { timeout: SHOW_ALLOWANCE_MS, message: `${OPEN_HELP} opens ${HELP}` }).not.toBeNull()
       await expect.poll(() => tooltipText(page), { timeout: SHOW_ALLOWANCE_MS, message: IN_3_A_PRESS_DROPS_THE_TRIGGER }).toBe('')
+      // Why: IN-3 -- elapsed time is what this case tests: a whole S-124 wait after the press still shows nothing.
       await page.waitForTimeout(S_124_MS + SHOW_ALLOWANCE_MS)
       expect(await tooltipText(page), IN_3_A_PRESS_DROPS_THE_TRIGGER).toBe('')
     } finally {

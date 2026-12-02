@@ -6,6 +6,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, type SpecTable, unbroken } from '../contract/spec-table'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -180,6 +181,23 @@ async function visit(stacks: number): Promise<Visit> {
   if (browser === null) throw new Error('the reference browser was not opened')
   const context = await browser.newContext({ viewport: BASE_SCREEN })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  // Why: the picture leaves through the host clipboard, so the count of finished writes says when IO-6 is done.
+  await context.addInitScript(() => {
+    const clipboard = navigator.clipboard as unknown as Record<string, (...given: unknown[]) => Promise<unknown>>
+    const counted = window as unknown as Record<string, number>
+    counted['stepSafetyCopies'] = 0
+    for (const name of ['write', 'writeText']) {
+      const original = clipboard[name]?.bind(navigator.clipboard)
+      if (original === undefined) continue
+      clipboard[name] = async (...given: unknown[]) => {
+        try {
+          return await original(...given)
+        } finally {
+          counted['stepSafetyCopies'] = (counted['stepSafetyCopies'] ?? 0) + 1
+        }
+      }
+    }
+  })
   const page = await context.newPage()
   const escaped: string[] = []
   page.on('pageerror', (thrown) => escaped.push(String(thrown)))
@@ -188,10 +206,9 @@ async function visit(stacks: number): Promise<Visit> {
     await readSettledDrawnSvg(page)
 
     await pressEntrance(page, AGENT_API_ENTRANCE)
-    await page.waitForTimeout(800)
-    const published = await page.evaluate(
-      () => typeof (globalThis as unknown as Record<string, unknown>).grSchedulerAgentApi,
-    )
+    const isPublished = (): Promise<string> =>
+      page.evaluate(() => typeof (globalThis as unknown as Record<string, unknown>).grSchedulerAgentApi)
+    const published = await expect.poll(isPublished).toBe('object').then(isPublished, isPublished)
     if (published !== 'object') {
       throw new Error(`pressing ${AGENT_API_ENTRANCE} did not publish the Agent API`)
     }
@@ -226,7 +243,7 @@ async function visit(stacks: number): Promise<Visit> {
       }
     }, args)
 
-    await page.waitForTimeout(2500)
+    await settledShape(page)
     const drawnAfterWrite = await page.evaluate(
       (canvas: string) => document.querySelectorAll(`${canvas} *`).length,
       CANVAS,
@@ -234,14 +251,21 @@ async function visit(stacks: number): Promise<Visit> {
     const toldAfterWrite = await readTellings(page)
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(700)
+    await settledShape(page)
     const toldAfterDismissal = await readTellings(page)
 
+    // Why: NT-3, NT-8 -- elapsed time is what this case tests: left alone, the screen road raises nothing again.
     await page.waitForTimeout(1500)
     const toldAfterWaiting = await readTellings(page)
 
     await pressEntrance(page, PICTURE_TO_CLIPBOARD_ENTRANCE)
-    await page.waitForTimeout(3000)
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as Record<string, number>)['stepSafetyCopies'] ?? 0), {
+        timeout: 15_000,
+        message: `${PICTURE_TO_CLIPBOARD_ENTRANCE} handed the picture to the clipboard`,
+      })
+      .toBeGreaterThan(0)
+    await settledShape(page)
     const toldAfterPictureLeft = await readTellings(page)
 
     return {

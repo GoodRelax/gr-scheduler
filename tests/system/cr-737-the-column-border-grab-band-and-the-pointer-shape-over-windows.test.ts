@@ -131,7 +131,6 @@ async function borderedColumns(page: Page, window: string): Promise<readonly Col
 /** @purity non-pure */
 async function frame(page: Page): Promise<void> {
   await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
-  await page.waitForTimeout(60)
 }
 
 /** @purity non-pure */
@@ -226,7 +225,7 @@ for (const win of WINDOWS) {
           await page.mouse.down()
           await page.mouse.move(from.x + 20, from.y, { steps: 4 })
           await page.mouse.move(from.x + 40, from.y, { steps: 4 })
-          await page.waitForTimeout(200)
+          await frame(page)
           await page.mouse.up()
           await settle(page)
           const grown = (await widthOf()) - before
@@ -254,7 +253,7 @@ for (const win of WINDOWS) {
         await page.mouse.down()
         await page.mouse.move(from.x - 150, from.y, { steps: 6 })
         await page.mouse.move(from.x - 900, from.y, { steps: 6 })
-        await page.waitForTimeout(300)
+        await frame(page)
         await page.mouse.up()
         await settle(page)
         const after = (await columnsOf(page, win.selector)).find((one) => one.column === target.column)

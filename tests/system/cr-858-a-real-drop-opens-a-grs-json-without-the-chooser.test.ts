@@ -37,7 +37,8 @@ async function dropForReal(page: Page, ...paths: readonly string[]): Promise<voi
   const data = { items: [], files: [...paths], dragOperationsMask: 1 }
   for (const type of ['dragEnter', 'dragOver', 'drop'] as const) await cdp.send('Input.dispatchDragEvent', { type, x, y, data })
   await cdp.detach()
-  await page.waitForTimeout(300)
+  // Why: OP-17 puts the Drop Cue away once the drop lands, so the drop has reached the page when it is gone.
+  await expect(page.locator('[data-role="Drop Cue"]')).toHaveCount(0)
   await settle(page)
 }
 

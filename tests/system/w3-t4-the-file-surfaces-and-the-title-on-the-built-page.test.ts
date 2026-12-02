@@ -139,6 +139,7 @@ test.describe(`T-023 MK-13 -- ${MK_13_ONE_PRESS}`, () => {
     if (title === null) throw new Error('the page draws no Project Title')
     const at = { x: (title.left + title.right) / 2, y: (title.top + title.bottom) / 2 }
     await page.mouse.click(at.x, at.y)
+    // Why: MK-13 -- elapsed time is what this case tests: past the host's double-click interval (no setting of T-206 names it) one press still opens nothing.
     await page.waitForTimeout(800)
     await settle(page)
     expect(await isTitleBeingEdited(page), MK_13_ONE_PRESS).toBe(false)

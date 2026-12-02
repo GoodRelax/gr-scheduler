@@ -269,8 +269,7 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Window', () => {
       expect(uid, 'premise: the table lists the task asked for').toBe(25)
       await expectLanded(opened.page, uid)
       expect(await selectionText(opened.page), 'SJ-4: the target is chosen').toMatch(/\b25\b/)
-      await opened.page.waitForTimeout(S_558 * 2 + 1500)
-      expect(await opened.page.locator(RIPPLE).count(), 'SJ-10 ②: the ripple is gone once S-557 runs are done').toBe(0)
+      await expect(opened.page.locator(RIPPLE), 'SJ-10 ②: the ripple is gone once S-557 runs are done').toHaveCount(0, { timeout: S_558 * 2 + 1500 })
       expect(await ringCount(opened.page), 'SJ-10: the ring stays after the ripple').toBe(1)
     } finally {
       await opened.close()
@@ -285,6 +284,7 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Window', () => {
       const spot = await centerOf(opened.page, `${SEARCH_PANEL} tbody tr [data-search-task]`)
       const seen = await pressAndSeeRipple(opened.page, spot)
       expect(seen, 'a ripple at the start').toBe(1)
+      // Why: SJ-10, S-558 -- elapsed time is what this case tests: one run has passed and the ripple still stands.
       await opened.page.waitForTimeout(S_558 * 1.3)
       expect(await opened.page.locator(RIPPLE).count(), 'S-557 runs: still going after the first S-558').toBe(1)
     } finally {
@@ -300,6 +300,7 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Window', () => {
       const spot = await centerOf(opened.page, `${SEARCH_PANEL} tbody tr [data-search-task]`)
       await pressAt(opened.page, spot)
       for (const wait of [30, 200, 400, 800]) {
+        // Why: SJ-10 -- elapsed time is what this case tests: no ripple at any moment of the jump.
         await opened.page.waitForTimeout(wait)
         expect(await opened.page.locator(RIPPLE).count(), `no ripple ${String(wait)} ms on`).toBe(0)
       }
