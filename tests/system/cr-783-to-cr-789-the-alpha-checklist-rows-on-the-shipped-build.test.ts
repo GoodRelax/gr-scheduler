@@ -543,6 +543,9 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
 // Spec: HF-15, S-620
 test.describe('CR-789: a carried task group draws its cues in front and shows the drop as a ringed line (HF-15, S-620)', () => {
   test('CR-789 section 10: the copy is always shown, no control and no frame, the ring follows the depth, a folded parent takes the last child', async ({ page }) => {
+    // Why: the case reads the drawn tree at every carried point (DFC-3459); alone it takes 20-24 s (2026-12-03,
+    // four runs), so the default 30 s ran out under the GT-2 load -- an explicit ceiling, not a retry.
+    test.setTimeout(60_000)
     await launch(page)
     await enableAgentApi(page)
     const rowOf = (id: string): string => `[data-role="Task Group Title Tree"] [data-group-id="${id}"]`
