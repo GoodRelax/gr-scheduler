@@ -5,6 +5,7 @@ import { expect, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'
 import { answerConfirmation, figureBox, enableAgentApi, launch, press, readDocument, settle, type Box } from '../use-case/uc-harness'
 import { rowOf } from './sws-case'
+import { shownCursorAt } from './live-app'
 
 export type Point = { x: number; y: number }
 export type Outcome = { isAccepted: boolean; refusal?: { reason: string }; createdUids?: number[] }
@@ -181,13 +182,7 @@ export async function leaderTipNear(page: Page, id: string, corner: Point): Prom
 export async function cursorAt(page: Page, at: Point): Promise<string> {
   await page.mouse.move(at.x, at.y)
   await frame(page)
-  return page.evaluate(({ x, y }) => {
-    for (let e: Element | null = document.elementFromPoint(x, y); e !== null; e = e.parentElement) {
-      const shape = getComputedStyle(e).cursor
-      if (shape !== 'auto') return shape
-    }
-    return 'auto'
-  }, at)
+  return shownCursorAt(page, at)
 }
 
 /** @purity non-pure */

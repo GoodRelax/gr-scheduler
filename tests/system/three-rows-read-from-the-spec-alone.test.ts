@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { rowOf } from './sws-case'
 
 const T023B: SpecTable = specTable('T-023b')
@@ -209,7 +209,6 @@ const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 // Why: the same handles the neighbouring System files use: the spec does not say how a part
 // is marked, and the shell writes the part's glossary name.
 const CANVAS = '[data-role="Schedule Canvas"] svg'
-const CANVAS_PART = '[data-role="Schedule Canvas"]'
 const TASK_GROUP_PANEL_BOX = '[data-role="Task Group Panel"]'
 const HELP = '[data-role="Help Window"]'
 
@@ -293,10 +292,7 @@ async function armingOf(page: Page, icon: string): Promise<string | null> {
 /** @purity non-pure */
 async function cursorAt(page: Page, x: number, y: number): Promise<string> {
   await page.mouse.move(x, y)
-  return page.evaluate((part: string) => {
-    const surface = document.querySelector(part)
-    return surface instanceof HTMLElement ? surface.style.cursor : ''
-  }, CANVAS_PART)
+  return shownCursorAt(page, { x, y })
 }
 
 const REACH_PX = 160

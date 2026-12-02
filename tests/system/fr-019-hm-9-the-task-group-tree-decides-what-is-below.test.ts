@@ -2,7 +2,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable, type SpecTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { lastCellOf, rowOf } from './sws-case'
 
 const T014: SpecTable = specTable('T-014')
@@ -177,7 +177,6 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-const CANVAS_PART = '[data-role="Schedule Canvas"]'
 const CANVAS_SVG = '[data-role="Schedule Canvas"] svg'
 const TASK_GROUP_PANEL_BOX = '[data-role="Task Group Panel"]'
 
@@ -330,10 +329,7 @@ async function readDocumentShot(page: Page): Promise<DocShot | null> {
 /** @purity non-pure */
 async function cursorAt(page: Page, x: number, y: number): Promise<string> {
   await page.mouse.move(x, y)
-  return page.evaluate((part: string) => {
-    const surface = document.querySelector(part)
-    return surface instanceof HTMLElement ? surface.style.cursor : ''
-  }, CANVAS_PART)
+  return shownCursorAt(page, { x, y })
 }
 
 /** @purity pure */
