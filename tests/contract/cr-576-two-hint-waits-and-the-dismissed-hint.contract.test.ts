@@ -115,7 +115,7 @@ const COMMAND: CommandItem = { icon: ICON, isEnabled: true, isPressed: false, is
 
 const VIEW: Omit<ScreenView, 'tooltips'> = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,

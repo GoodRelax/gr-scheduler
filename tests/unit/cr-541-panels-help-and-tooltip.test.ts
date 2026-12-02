@@ -209,7 +209,7 @@ const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 function viewWith(part: Partial<ScreenView>): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: { documentTitle: null, openedFileName: null, fileSavedAt: null, fileSavedByteLength: null, fileNeverSavedText: '', commands: [], language: 'ja' },
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: null,

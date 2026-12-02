@@ -1,7 +1,7 @@
 // CR-737 on the shipped build, from docs/spec only: the filter mark clears the column border and the pointer shapes show over the table windows.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'
 import { PANEL, REPORT, cellOf, boxOf, headingColumns, openFilter, menuCount, settle, stageWith, withReport, withSearch, type Box, type Stage } from './cr-721-stage'
 import { REQUIREMENTS, pressEntrance } from './cr-570-tree-state-stage'
 import { bare, specTable, unbroken } from '../contract/spec-table'
@@ -142,13 +142,7 @@ async function shapeAt(page: Page, x: number, y: number): Promise<string> {
 /** @purity non-pure */
 async function shapeHere(page: Page, x: number, y: number): Promise<string> {
   await frame(page)
-  return page.evaluate(
-    (at: { x: number; y: number }) => {
-      const hit = document.elementFromPoint(at.x, at.y)
-      return hit === null ? '(nothing)' : getComputedStyle(hit).cursor
-    },
-    { x, y },
-  )
+  return shownCursorAt(page, { x, y })
 }
 
 /** @purity semi-pure-mutable */

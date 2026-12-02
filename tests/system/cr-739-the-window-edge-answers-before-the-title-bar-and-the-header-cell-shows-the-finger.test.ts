@@ -1,7 +1,7 @@
 // CR-739 on the shipped build, from docs/spec only: inside S-426 of the top edge the window edge answers before the title bar, and a column heading cell outside the border band shows the finger.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'
 import { APP_HEADER, PANEL, REPORT, cellOf, boxOf, settle, stageWith, withReport, withSearch, type Box, type Stage } from './cr-721-stage'
 import { REQUIREMENTS, pressEntrance } from './cr-570-tree-state-stage'
 import { bare, specTable, unbroken } from '../contract/spec-table'
@@ -104,13 +104,7 @@ async function frame(page: Page): Promise<void> {
 /** @purity non-pure */
 async function shapeHere(page: Page, x: number, y: number): Promise<string> {
   await frame(page)
-  return page.evaluate(
-    (at: Point) => {
-      const hit = document.elementFromPoint(at.x, at.y)
-      return hit === null ? '(nothing)' : getComputedStyle(hit).cursor
-    },
-    { x, y },
-  )
+  return shownCursorAt(page, { x, y })
 }
 
 /** @purity non-pure */

@@ -148,7 +148,7 @@ interface Registration {
   readonly listener: EventListenerOrEventListenerObject
 }
 
-function fakeHost(): { host: InputHost; send(type: string, event: object): void } {
+function fakeHost(): { host: InputHost; captureHolder: PointerCaptureTarget; send(type: string, event: object): void } {
   const registered: Registration[] = []
   const capture: PointerCaptureTarget = {
     setPointerCapture(): void {},
@@ -165,10 +165,10 @@ function fakeHost(): { host: InputHost; send(type: string, event: object): void 
     },
     innerWidth: 1280,
     innerHeight: 800,
-    document: { documentElement: capture },
   }
   return {
     host,
+    captureHolder: capture,
     send(type, event): void {
       for (const one of [...registered].filter((each) => each.type === type)) {
         if (typeof one.listener === 'function') one.listener(event as unknown as Event)
@@ -196,7 +196,7 @@ function escapeEvent(target: FakeElement, repeat: boolean): object {
 function escHarness(): { heardKeys(): string[]; press(repeat: boolean): void } {
   const fake = fakeHost()
   const heard: HumanInput[] = []
-  const source = domInputSource(fake.host, () => true)
+  const source = domInputSource(fake.host, () => true, fake.captureHolder)
   source.watchInput((input) => heard.push(input))
   const target = wire({ preference: 'light', hue: 214 } as ScreenTheme).root()
   return {

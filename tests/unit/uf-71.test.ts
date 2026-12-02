@@ -812,7 +812,7 @@ const EMPTY_HEADER: AppHeaderItems = {
   language: 'ja',
 }
 
-const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 const EMPTY_VIEW: ScreenView = {
   // Why: the unit draws what it is handed and chooses no word, so language is inert
@@ -939,6 +939,7 @@ const iconTooltip = (icon: string, text: string, assignment: string | null = nul
 const RICH_VIEW: ScreenView = viewWith({
   frame: {
     isFullScreen: false,
+    taskGroupPanel: rect(0, 40, 172, 700),
     dividers: [
       { panel: 'taskGroupPanel', band: rect(170, 40, 6, 700), line: rect(172, 40, 1, 700) },
       { panel: 'propertiesPanel', band: rect(800, 40, 6, 700), line: rect(802, 40, 1, 700) },
@@ -1712,6 +1713,7 @@ describe('SC-1 / SC-4 / SC-5 of 表 T-031 -- what is placed by what', () => {
       viewWith({
         frame: {
           isFullScreen: false,
+          taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 },
           dividers: [],
           // Why: everything fits, so each grip is its whole lane; SC-4 still draws both.
           scrollbars: [
@@ -1914,6 +1916,7 @@ describe('SC-1 / SC-4 / SC-5 of 表 T-031 -- what is placed by what', () => {
         viewWith({
           frame: {
             isFullScreen: false,
+            taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 },
             dividers: [
               {
                 panel: 'propertiesPanel',

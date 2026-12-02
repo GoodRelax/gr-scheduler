@@ -123,3 +123,35 @@ export async function readSettledDrawnSvg(page: Page): Promise<string> {
   }
   throw new Error(`the drawing at ${DRAWN_SVG} was still changing after 30s`)
 }
+
+// Spec: IN-2, IMPS-1270, IMPS-1628
+// Why: while a press holds the pointer, the browser shows the cursor of the element holding the capture, not of the
+// element under the pointer (DFC-3854); a reading of the element under the pointer alone missed a drag's arrow.
+// Trap: the capture is seen through gotpointercapture, so the first call (or watchPointerCapture) comes before the press.
+/** @purity semi-pure-mutable */
+export async function shownCursorAt(page: Page, at: { readonly x: number; readonly y: number }): Promise<string> {
+  await watchPointerCapture(page)
+  return page.evaluate((point: { x: number; y: number }) => {
+    const holder = (window as unknown as { grsPointerCaptureHolder?: Element | null }).grsPointerCaptureHolder ?? null
+    for (let one: Element | null = holder ?? document.elementFromPoint(point.x, point.y); one !== null; one = one.parentElement) {
+      const cursor = getComputedStyle(one).cursor
+      if (cursor !== 'auto' && cursor !== '') return cursor
+    }
+    return 'auto'
+  }, { x: at.x, y: at.y })
+}
+
+/** @purity non-pure */
+export async function watchPointerCapture(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const held = window as unknown as { grsPointerCaptureHolder?: Element | null }
+    if (held.grsPointerCaptureHolder !== undefined) return
+    held.grsPointerCaptureHolder = null
+    document.addEventListener('gotpointercapture', (event) => {
+      held.grsPointerCaptureHolder = event.target as Element
+    }, true)
+    document.addEventListener('lostpointercapture', () => {
+      held.grsPointerCaptureHolder = null
+    }, true)
+  })
+}

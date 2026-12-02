@@ -503,7 +503,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => fixedWidth(given, 50),
     cases: [
       { title: 'IMPS-1253: with the panel width fixed at 50 px, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the panel width fixed at 50 px (drawn at the IMPS-1253 floor), the five head entrances are pressable', controls: headGroup, red: 'DFC-3857: with isTaskGroupPanelWidthFixed the Task Group Panel head row is drawn with no box' },
+      { title: 'HF-10: with the panel width fixed at 50 px (drawn at the IMPS-1253 floor), the five head entrances are pressable', controls: headGroup },
     ],
   },
   {
@@ -511,7 +511,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => fixedWidth(given, 188),
     cases: [
       { title: 'S-533: with the panel width fixed at the default 188 px, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the panel width fixed at the default 188 px, the five head entrances are pressable', controls: headGroup, red: 'DFC-3857: with isTaskGroupPanelWidthFixed the Task Group Panel head row is drawn with no box' },
+      { title: 'HF-10: with the panel width fixed at the default 188 px, the five head entrances are pressable', controls: headGroup },
     ],
   },
   {
@@ -519,7 +519,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => fixedWidth(given, 1700),
     cases: [
       { title: 'S-79: with the panel width fixed at 1700 px, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the panel width fixed at 1700 px, the five head entrances are pressable', controls: headGroup, red: 'DFC-3857: with isTaskGroupPanelWidthFixed the Task Group Panel head row is drawn with no box' },
+      { title: 'HF-10: with the panel width fixed at 1700 px, the five head entrances are pressable', controls: headGroup },
     ],
   },
   {
