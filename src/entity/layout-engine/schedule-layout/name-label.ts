@@ -13,7 +13,7 @@ import {
   type ScheduleData,
   type Task,
 } from '../../document-model/schedule/schedule'
-import { labelWidth } from './label-width'
+import { charUnits, labelWidth } from './label-width'
 import { NOT_STORED_LABEL_SIZES, type DayReader } from './schedule-layout'
 
 const TRUNCATION_MARK = '…'
@@ -22,16 +22,15 @@ const TRUNCATION_MARK_UNITS = 2
 // Spec: IMPS-1917, IMPS-1918, IMPS-1919
 /** @purity pure */
 function truncate(text: string, limit: number): string {
-  const unitsOf = (ch: string): number => (ch.charCodeAt(0) < 0x100 ? 1 : 2)
   let units = 0
-  for (const character of text) units += unitsOf(character)
+  for (const character of text) units += charUnits(character)
   if (units <= limit) return text
 
   const room = limit - TRUNCATION_MARK_UNITS
   let kept = ''
   let taken = 0
   for (const character of text) {
-    const next = taken + unitsOf(character)
+    const next = taken + charUnits(character)
     if (next > room) break
     taken = next
     kept += character
