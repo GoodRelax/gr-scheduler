@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { specTable, unbroken, type SpecTable } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
 import { afterPaint, settledShape } from './after-paint'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { rowOf } from './sws-case'
 
 interface Pin {
@@ -130,7 +130,6 @@ async function openTheApp(baseURL: string | undefined): Promise<Opened> {
 // Why: the same selector tests/system/live-app.ts leans on -- no spec row
 // fixes how a part is marked, so a change to it should break these cases.
 const CANVAS = '[data-role="Schedule Canvas"] svg'
-const CANVAS_PART = '[data-role="Schedule Canvas"]'
 const NOTICES = '[data-role="Notification Area"]'
 const PANEL = '[data-role="Task Group Panel"]'
 
@@ -263,16 +262,7 @@ const REACH_PX = 160
 /** @purity non-pure */
 async function cursorAt(page: Page, x: number, y: number): Promise<string> {
   await page.mouse.move(x, y)
-  return page.evaluate(
-    /** @purity semi-pure-mutable */
-    (canvas: string) => {
-      const surface = document.querySelector(canvas)
-      return surface instanceof HTMLElement ? surface.style.cursor : ''
-    },
-    // Why: the part itself, not CANVAS -- that reaches the SVG drawing inside
-    // it, which carries no style.cursor and reads as '' everywhere.
-    CANVAS_PART,
-  )
+  return shownCursorAt(page, { x, y })
 }
 
 // Why: unlike emptyCanvasPoint, elementFromPoint cannot answer inside a task group

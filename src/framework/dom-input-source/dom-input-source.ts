@@ -32,7 +32,6 @@ export interface InputHost {
   ): void
   readonly innerWidth: number
   readonly innerHeight: number
-  readonly document: { readonly documentElement: PointerCaptureTarget }
 }
 
 const HOST_BUTTON = { left: 0, middle: 1, right: 2 } as const
@@ -162,6 +161,7 @@ const NOTHING_TO_STOP: AddEventListenerOptions = { passive: true }
 export function domInputSource(
   host: InputHost,
   isBrowserDefaultStopped: (input: HumanInput) => boolean,
+  pointerCaptureHolder: PointerCaptureTarget,
 ): InputSource {
   let watcher: InputWatcher | null = null
   let gesture: Gesture | null = null
@@ -181,18 +181,15 @@ export function domInputSource(
     report(input)
   }
 
-  // Trap: capture on the root; the svg subtree is replaced every draw and loses its capture.
-  // Trap: while it holds the pointer the browser shows this element's cursor; single-html-shell.ts writes the
-  // pointer shape onto the document element for that reason (DFC-3854).
+  // Why: the caller names the holder; the browser shows the holder's cursor while it holds the pointer (DFC-3854).
   /** @purity non-pure */
   function holdPointer(pointerId: number): void {
-    host.document.documentElement.setPointerCapture(pointerId)
+    pointerCaptureHolder.setPointerCapture(pointerId)
   }
 
   /** @purity non-pure */
   function releasePointer(pointerId: number): void {
-    const root = host.document.documentElement
-    if (root.hasPointerCapture(pointerId)) root.releasePointerCapture(pointerId)
+    if (pointerCaptureHolder.hasPointerCapture(pointerId)) pointerCaptureHolder.releasePointerCapture(pointerId)
   }
 
   /** @purity non-pure */

@@ -7,7 +7,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable, type SpecTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { rowOf } from './sws-case'
 
 const T025: SpecTable = specTable('T-025')
@@ -155,7 +155,6 @@ interface Opened {
 // Why: the same selectors the neighboring System files lean on -- no spec
 // row fixes how a part is marked in the page.
 const CANVAS = '[data-role="Schedule Canvas"] svg'
-const CANVAS_PART = '[data-role="Schedule Canvas"]'
 const TASK_GROUP_PANEL_BOX = '[data-role="Task Group Panel"]'
 const PROPERTIES = '[data-role="Properties Panel"]'
 // Spec: PR-21
@@ -290,10 +289,7 @@ async function drawnElementCount(page: Page): Promise<number> {
 /** @purity non-pure */
 async function cursorAt(page: Page, x: number, y: number): Promise<string> {
   await page.mouse.move(x, y)
-  return page.evaluate((part: string) => {
-    const surface = document.querySelector(part)
-    return surface instanceof HTMLElement ? surface.style.cursor : ''
-  }, CANVAS_PART)
+  return shownCursorAt(page, { x, y })
 }
 
 const REACH_PX = 160

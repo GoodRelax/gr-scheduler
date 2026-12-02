@@ -286,6 +286,7 @@ interface FakeHost {
   optionsFor(type: string): boolean | AddEventListenerOptions | undefined
   live(): readonly Registration[]
   readonly captureCalls: string[]
+  readonly captureHolder: PointerCaptureTarget
   send(type: string, event: object): void
 }
 
@@ -334,7 +335,6 @@ function fakeHost(options: HostOptions = {}): FakeHost {
     },
     innerWidth: options.innerWidth ?? HOST_INNER_WIDTH,
     innerHeight: options.innerHeight ?? HOST_INNER_HEIGHT,
-    document: { documentElement },
   }
 
   return {
@@ -342,6 +342,7 @@ function fakeHost(options: HostOptions = {}): FakeHost {
     added,
     removed,
     captureCalls,
+    captureHolder: documentElement,
     optionsFor: (type) => optionsByType.get(type),
     live: () => [...alive],
     send(type, event): void {
@@ -481,7 +482,7 @@ function harness(options: HostOptions = {}): Harness {
     asked.push(input)
     order.push('ask')
     return answer(input)
-  })
+  }, fake.captureHolder)
 
   return {
     fake,

@@ -119,6 +119,7 @@ export function screenFrameFromRegions(
 
   return {
     isFullScreen: session.screen.fullScreenModeState.kind === 'full',
+    taskGroupPanel: regions.taskGroupPanel,
     dividers: dividersOf(regions, settings, session),
     scrollbars: [
       scrollbarIn(

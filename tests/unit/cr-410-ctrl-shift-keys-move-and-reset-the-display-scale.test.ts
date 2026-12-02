@@ -213,15 +213,13 @@ describe('PND-93 -- the physical keys reach the loop as the three signs, with Ct
       removeEventListener: (): void => undefined,
       innerWidth: SCREEN.width,
       innerHeight: SCREEN.height,
-      document: {
-        documentElement: {
-          setPointerCapture: (): void => undefined,
-          releasePointerCapture: (): void => undefined,
-          hasPointerCapture: (): boolean => false,
-        },
-      },
     } as unknown as InputHost
-    const source = domInputSource(host, (input) => built.loop.isBrowserDefaultStopped(input))
+    const captureHolder = {
+      setPointerCapture: (): void => undefined,
+      releasePointerCapture: (): void => undefined,
+      hasPointerCapture: (): boolean => false,
+    }
+    const source = domInputSource(host, (input) => built.loop.isBrowserDefaultStopped(input), captureHolder)
     const heard: HumanInput[] = []
     source.watchInput((input) => heard.push(input))
     let prevented = false

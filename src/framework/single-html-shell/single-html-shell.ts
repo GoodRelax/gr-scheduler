@@ -486,9 +486,9 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
   })
 }
 
-// Why: a held press captures on the document element, whose cursor the browser then shows (IN-2, DFC-3854).
+// Why: a held press shows the capture holder's cursor (IN-2, DFC-3854); the root holds, as the svg is redrawn.
 /** @purity non-pure */
-function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement): ShowPointerShape {
+function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement, captureHolder: HTMLElement): ShowPointerShape {
   let pointerShapeShown = ''
   /** @purity non-pure */
   function showPointerShape(shape: PointerShape | null): void {
@@ -496,7 +496,7 @@ function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElemen
     if (spelling === pointerShapeShown) return
     pointerShapeShown = spelling
     scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
-    document.documentElement.style.cursor = spelling
+    captureHolder.style.cursor = spelling
   }
   return showPointerShape
 }
@@ -646,7 +646,8 @@ function boot(): void {
       screenSurface.showScreenView(view)
     },
   }
-  const showPointerShape = pointerShapeWriter(scheduleCanvas, screenParts)
+  const pointerCaptureHolder = document.documentElement
+  const showPointerShape = pointerShapeWriter(scheduleCanvas, screenParts, pointerCaptureHolder)
 
   const running = frameLoop(
     domSvgSurface(scheduleCanvas),
@@ -698,6 +699,7 @@ function boot(): void {
   const inputSource = domInputSource(
     window,
     (input) => loop?.isBrowserDefaultStopped(input) ?? false,
+    pointerCaptureHolder,
   )
   inputSource.watchInput((input) => loop?.receiveInput(input))
 
