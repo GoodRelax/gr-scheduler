@@ -18,12 +18,14 @@ function stampIn(file: StandInFile): string | null {
   return read.document.documentStamp?.fileSavedAt ?? null
 }
 
+// Spec: HS-11
 describe('HS-11 -- the manuscript these cases are driven by', () => {
   it.each([HS_11_NO_REWRITE, HS_11_KEEP])('01-04 still says: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 })
 
+// Spec: HS-11, AT-140
 describe(`HS-11 -- ${HS_11_NO_REWRITE}`, () => {
   it('after a save, the saved bytes carry a newer AT-140 and the open document still carries the one it was opened with', async () => {
     const built = await shellStage()

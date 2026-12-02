@@ -51,6 +51,7 @@ const SEARCH_SURFACE = bare(rowOf('T-103', 'U-64').cells[0] ?? '')
 const HELP_SURFACE = bare(rowOf('T-103', 'U-30').cells[0] ?? '')
 const EXPORT_SURFACE = bare(rowOf('T-103', 'U-54').cells[0] ?? '')
 
+// Spec: UZ-6, UZ-13, UZ-7, T-337, T-109, IC-52, T-103, T-280
 describe('DFC-1287 -- the manuscript these cases are driven by', () => {
   it.each([EZ_2_SHOW, EZ_2_STAYS, EZ_2_EVERY_SURFACE, IN_7_LEFT_EDGE])('01-04 still says: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
@@ -157,6 +158,7 @@ function tooltipLeft(other: Other, place: Place): number {
 
 const OTHERS: readonly Other[] = ['help', 'exportChooser']
 
+// Spec: IN-3, EZ-2, IN-7, IC-52, UZ-6, UZ-7, UZ-13
 describe('IN-3 / EZ-2 / IN-7 (MUST): the explanation of IC-52 shows under the close the pointer rests on (DFC-1287, Search Window part)', () => {
   it.each(OTHERS)('premise (UZ-6, UZ-7, UZ-13): the Search Window and the %s stand together, each with one IC-52', (other) => {
     const view = viewOf(other, 'searchPanel')

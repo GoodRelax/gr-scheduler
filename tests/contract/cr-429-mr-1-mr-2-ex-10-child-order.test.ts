@@ -109,6 +109,7 @@ function writtenTask2(root: Spec): XmlNode | null {
   return nodeAt(back, 'Tasks')?.children.find((each) => nodeAt(each, 'UID')?.text === '2') ?? null
 }
 
+// Spec: MR-1, MR-2, EX-10, T-265
 describe('the rows these cases answer to', () => {
   it('MR-1, MR-2, EX-10: the clauses are still where the cases found them', () => {
     expect(rowText('T-265', 'MR-1')).toContain(MR_1_ANY_ORDER)
@@ -124,6 +125,7 @@ describe('the rows these cases answer to', () => {
   })
 })
 
+// Spec: MR-1, EX-10, EX-1
 describe('MR-1 and EX-10 -- a file whose children are out of the declared order', () => {
   for (const [label, fixture, version] of [
     ['pj12', (): Spec => pj12Fixture({ outlineCodes: true }), 'pj12'],
@@ -152,6 +154,7 @@ describe('MR-1 and EX-10 -- a file whose children are out of the declared order'
   }
 })
 
+// Spec: MR-2
 describe('MR-2 -- children of one name keep the order they arrived in', () => {
   it('MR-2: definitions, weekdays, working times, outline values, links and timephased rows come back in their order', () => {
     const text = mspdiText(withSameNameReversed(pj12Fixture({ outlineCodes: true })))
@@ -167,6 +170,7 @@ describe('MR-2 -- children of one name keep the order they arrived in', () => {
   })
 })
 
+// Spec: EX-10
 describe('EX-10 -- an xsd:all parent keeps the order its children arrived in', () => {
   it('EX-10: an outline code value whose children arrive reversed is written reversed', () => {
     const reversed = changedAt(pj12Fixture({ outlineCodes: true }), OUTLINE_VALUE, (children) => [...children].reverse())
@@ -186,6 +190,7 @@ describe('EX-10 -- an xsd:all parent keeps the order its children arrived in', (
   })
 })
 
+// Spec: EX-10
 describe('EX-10 -- an element neither schema declares stays after the element it followed', () => {
   it('EX-10: inside a custom field definition', () => {
     const text = mspdiText(withProbe(pj12Fixture(), DEFINITION, 'FieldName'))
@@ -209,6 +214,7 @@ describe('EX-10 -- an element neither schema declares stays after the element it
   })
 })
 
+// Spec: EX-10, T-033
 describe('EX-10 -- under a row GRS holds, an undeclared child rides with the carried siblings of its own kind', () => {
   it('EX-10: the exception is still where the cases found it', () => {
     expect(rowText('T-033', 'EX-10')).toContain(EX_10_TASK_GROUP_CHILD)

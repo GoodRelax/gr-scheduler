@@ -109,6 +109,7 @@ function repoWithBumpedVersions(): string {
   return root
 }
 
+// Spec: AG-12, FR-150
 describe('CR-820 relay_version reads the file, never git', () => {
   it('buildVersion(root) is the file time and its semver, in a folder that is not a git repository', async () => {
     const root = temporaryRoot()

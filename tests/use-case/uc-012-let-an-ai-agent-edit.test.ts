@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, icon, launch, press, readDocument, settle } from './uc-harness'
 
+// Spec: UC-012
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const TASK = 16
@@ -19,6 +20,7 @@ const call = <T>(page: Page, body: string, arg?: unknown): Promise<T> =>
 
 type Outcome = { threw: boolean; value: any }
 
+// Spec: SCN-46, SCN-47, SCN-48, SCN-51, UC-012, FR-028, FR-064, T-035, AG-1, AG-2, AG-3, AG-4, AG-9a, FR-065, AM-1, AM-7
 test('SCN-46 SCN-47 SCN-48 SCN-51 UC-012 let an AI agent edit (FR-028, FR-064 T-035 AG-1 AG-2 AG-3 AG-4 AG-9a, FR-065, AM-1..AM-7) @UC-012.OK @UC-012.RJ1', async ({ page }) => {
   await launch(page)
 

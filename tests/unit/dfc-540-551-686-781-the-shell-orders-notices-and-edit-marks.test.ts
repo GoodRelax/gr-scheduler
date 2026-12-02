@@ -28,6 +28,7 @@ const raiseBoth = (built: ShellBench): void => {
   built.send(keyOf('x'))
 }
 
+// Spec: NT-8, IN-4a
 describe('NT-8 (DFC-540 1) -- one Esc or one Enter dismisses ONE notice, the newest first', () => {
   it('Esc with two notices up leaves the older one', () => {
     const built = benchOf()
@@ -55,6 +56,7 @@ describe('NT-8 (DFC-540 1) -- one Esc or one Enter dismisses ONE notice, the new
   })
 })
 
+// Spec: NT-3
 describe('NT-3 (DFC-551 3) -- a notice raised again for the same reason is one notice with a larger count', () => {
   it('two raisings without a count stand as one notice that counts 2', () => {
     const built = benchOf()
@@ -75,6 +77,7 @@ describe('NT-3 (DFC-551 3) -- a notice raised again for the same reason is one n
   })
 })
 
+// Spec: BO-1
 describe('BO-1 (DFC-551 1) -- no picture before the dimensions settle, and one right after they do', () => {
   it('settleFirstFrameEnvironment returns with the first frame drawn, without waiting for an animation frame', () => {
     const real = (globalThis as any).requestAnimationFrame
@@ -104,6 +107,7 @@ describe('BO-1 (DFC-551 1) -- no picture before the dimensions settle, and one r
   })
 })
 
+// Spec: FR-100
 describe('FR-100 (DFC-551 4) -- Undo and Redo with nothing to undo make no unsaved edit', () => {
   it('Ctrl+Z, then Ctrl+Y on a document nobody has edited leave hasUnsavedEdits false', () => {
     const built = benchOf()
@@ -115,6 +119,7 @@ describe('FR-100 (DFC-551 4) -- Undo and Redo with nothing to undo make no unsav
   })
 })
 
+// Spec: FR-100
 describe('FR-100 (DFC-781) -- an Agent API write is an unsaved edit like a person\'s', () => {
   const apiOf = (built: ShellBench): AgentApi =>
     installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-781', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
@@ -132,6 +137,7 @@ describe('FR-100 (DFC-781) -- an Agent API write is an unsaved edit like a perso
 const dismissPart = (key: string): ScreenPart =>
   ({ part: 'Notification Area', entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: key }) as ScreenPart
 
+// Spec: NT-8, IN-1, WS-2
 describe('NT-8 / IN-1 (DFC-555, DFC-686) -- the dismiss entrance of a notice', () => {
   it('releasing on the dismiss entrance of the older notice removes that notice and not the newer one', () => {
     const built = benchOf()

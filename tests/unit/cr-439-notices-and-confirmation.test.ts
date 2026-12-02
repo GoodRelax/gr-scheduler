@@ -129,6 +129,7 @@ function noticeBoxes(built: Stage): FakeElement[] {
 const buttonsIn = (node: FakeElement): FakeElement[] =>
   descendants(node).filter((one) => one.tagName === 'BUTTON')
 
+// Spec: NT-3, NT-5, NT-7, NT-8, NT-9, T-037
 describe('CR-439 notices and confirmation -- the clauses still stand', () => {
   it('NT-3, NT-5, NT-7, NT-8 and NT-9 still say what these cases test', () => {
     expect(rowText('T-037', 'NT-3')).toContain(NT_3_COUNT)
@@ -143,6 +144,7 @@ describe('CR-439 notices and confirmation -- the clauses still stand', () => {
   })
 })
 
+// Spec: U-57, NT-3, NT-8, NT-9, NT-5, NT-1
 describe('notices (U-57)', () => {
   it('one notice in the description, one box on the screen, carrying its text and next step', () => {
     const { built } = drawn([notice()])
@@ -198,6 +200,7 @@ describe('notices (U-57)', () => {
   })
 })
 
+// Spec: U-55, NT-7, NT-8
 describe('the Confirmation (U-55) -- NT-7', () => {
   it('NT-7 答えの入口は、図形ではなく語のボタンとすること -- two word buttons, no glyph, each answering its answer', () => {
     const { built, surface } = drawn([], CONFIRMATION_VIEW)

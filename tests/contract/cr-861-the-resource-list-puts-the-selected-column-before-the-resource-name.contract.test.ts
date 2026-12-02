@@ -27,6 +27,7 @@ const RQ_3_WRITES = '担当を選択しているとき、`GRS` は、`IC-67` を
 
 const T_371_IDS: readonly string[] = specTable('T-371').rows.map((one) => one.id)
 
+// Spec: IMPS-284, RO-7, RO-5, RQ-3, T-371, RQ-1, RQ-2, RQ-4, RQ-5
 describe('CR-861 the manuscript these cases are driven by', () => {
   it('IMPS-284, RO-7, RO-5 and RQ-3 still say it, byte for byte in the requirements', () => {
     expect(SPEC_FILE).toContain(`| IMPS-284 | 列の並び | ${IMPS_284_ORDER} |`)
@@ -76,6 +77,7 @@ const rowOf = (view: ViewLike, key: number | string): RowLike => {
   return row
 }
 
+// Spec: IMPS-284, T-371
 describe(`IMPS-284: ${IMPS_284_ORDER.slice(0, 30)} -- the opened Resource List`, () => {
   it('the columns are in the order of the T-371 rows', () => {
     expect(viewIn('ja').columns.map((one) => one.column)).toEqual(T_371_IDS)
@@ -86,6 +88,7 @@ describe(`IMPS-284: ${IMPS_284_ORDER.slice(0, 30)} -- the opened Resource List`,
   })
 })
 
+// Spec: RO-7, RQ-1, RQ-3, RQ-2, RQ-4, RQ-5
 describe(`RO-7: ${RO_7_FIXED.slice(0, 30)} -- the left three columns`, () => {
   it('isFixed is true for RQ-1, RQ-3 and RQ-2 and false for RQ-4 and RQ-5', () => {
     const columns = viewIn('ja').columns
@@ -95,6 +98,7 @@ describe(`RO-7: ${RO_7_FIXED.slice(0, 30)} -- the left three columns`, () => {
   })
 })
 
+// Spec: T-371, RQ-2, RQ-4, RQ-3, IC-67, IC-68, RO-5
 describe('T-371 the cells sit under their own columns', () => {
   it('RQ-2 is the resource name and RQ-4 the count of its tasks, found by the column index', () => {
     const view = viewIn('ja')
@@ -201,6 +205,7 @@ function readerOf(): Reader {
   return agentApiMembers(wiring) as unknown as Reader
 }
 
+// Spec: IMPS-284, RQ-1, RQ-3, RQ-2, RQ-4, RQ-5, T-371
 describe(`IMPS-284 through the Agent API -- readTableRows('resourceList')`, () => {
   const page = (): TablePage => readerOf().readTableRows('resourceList', '')
 

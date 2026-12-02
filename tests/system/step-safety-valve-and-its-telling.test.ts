@@ -268,6 +268,7 @@ function rs24Among(told: readonly string[]): ReasonWords | null {
   return null
 }
 
+// Spec: T-025, T-103, T-201, T-205
 test.beforeAll(async () => {
   test.setTimeout(600_000)
   if (!existsSync(SHIPPED_BUILD)) {
@@ -285,6 +286,7 @@ test.beforeAll(async () => {
   }
 })
 
+// Spec: T-025, T-103, T-201, T-205
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -297,6 +299,7 @@ function measured(which: Visit | null, what: string): Visit {
 }
 
 
+// Spec: SCN-2, ST-7, UC-001
 test(`SCN-2 ST-7: ${String(STACK_SAFETY_CAP + 1)} stacks on one task group throw nothing out of the build @UC-001.RJ1`, () => {
   const seen = measured(overTheCap, 'over-the-cap')
   expect(seen.writeAccepted, `the fixture document was written: ${seen.refusal}`).toBe(true)
@@ -311,6 +314,7 @@ test(`SCN-2 ST-7: ${String(STACK_SAFETY_CAP + 1)} stacks on one task group throw
 })
 
 
+// Spec: SCN-2, ST-7, RS-24, UC-001
 test('SCN-2 ST-7 / RS-24: the person is told, in the words the dictionary holds @UC-001.RJ1', () => {
   const seen = measured(overTheCap, 'over-the-cap')
   const told = rs24Among(seen.toldAfterWrite)
@@ -321,6 +325,7 @@ test('SCN-2 ST-7 / RS-24: the person is told, in the words the dictionary holds 
   ).not.toBeNull()
 })
 
+// Spec: NT-3a
 test('NT-3a: the telling carries the next step as well as the failure', () => {
   const seen = measured(overTheCap, 'over-the-cap')
   const told = rs24Among(seen.toldAfterWrite)
@@ -334,6 +339,7 @@ test('NT-3a: the telling carries the next step as well as the failure', () => {
 })
 
 
+// Spec: ST-7
 test(`ST-7: exactly ${String(STACK_SAFETY_CAP)} stacks are stackable, and tell nobody`, () => {
   const seen = measured(atTheCap, 'at-the-cap')
   expect(seen.writeAccepted, `the fixture document was written: ${seen.refusal}`).toBe(true)
@@ -346,6 +352,7 @@ test(`ST-7: exactly ${String(STACK_SAFETY_CAP)} stacks are stackable, and tell n
 })
 
 
+// Spec: NT-8
 test('NT-8: the telling goes down on Esc, and the screen road leaves it down', () => {
   const seen = measured(overTheCap, 'over-the-cap')
   expect(
@@ -361,6 +368,7 @@ test('NT-8: the telling goes down on Esc, and the screen road leaves it down', (
 })
 
 
+// Spec: ST-7, IO-6
 test('ST-7: after IO-6 sends the picture out, the same telling is up again', () => {
   const seen = measured(overTheCap, 'over-the-cap')
   const told = rs24Among(seen.toldAfterPictureLeft)
@@ -377,6 +385,7 @@ test('ST-7: after IO-6 sends the picture out, the same telling is up again', () 
   ).toBe(true)
 })
 
+// Spec: ST-7, IO-6
 test(`ST-7 control: at ${String(STACK_SAFETY_CAP)} stacks IO-6 sends the picture and tells nobody`, () => {
   const seen = measured(atTheCap, 'at-the-cap')
   expect(

@@ -34,6 +34,7 @@ const FR_159_ASKS = '`GRS` は、表 T-379 の `WH-11` が示すものを示し�
 
 const PARTS = ['name', 'apply', 'currentStart', 'newStartUnit', 'startLine', 'workingDaysLine', 'pulledCountLine', 'holidayStartLine'] as const
 
+// Spec: FR-159, WH-11, TX-12, QN-15, T-375, T-234
 describe('FR-159 / WH-11 / TX-12 / QN-15 -- the manuscript still says what these cases press', () => {
   it(`WH-11: ${WH_11_SHOWS}`, () => {
     expect(whRow('WH-11')).toContain(WH_11_SHOWS)
@@ -56,6 +57,7 @@ describe('FR-159 / WH-11 / TX-12 / QN-15 -- the manuscript still says what these
   })
 })
 
+// Spec: QN-15
 describe('the dictionary section wholeScheduleShiftField -- the words JDG-2109 settled, and no hint (JDG-2233)', () => {
   it('holds exactly the eight parts, each with ja and en', () => {
     const section = WORDS['wholeScheduleShiftField'] as readonly Loose[]
@@ -121,6 +123,7 @@ const linesOf = (preview: WholeScheduleShiftPreview, language: DisplayLanguage):
 const filled = (word: string, slots: Readonly<Record<string, string>>): string =>
   Object.entries(slots).reduce((text, [slot, value]) => text.replace(`{${slot}}`, value), word)
 
+// Spec: WH-11, WH-5, WH-2
 describe(`WH-11 -- the counts of the preview the question shows`, () => {
   const preview = previewOf('2029-03-05')
 
@@ -166,6 +169,7 @@ describe(`WH-11 -- the counts of the preview the question shows`, () => {
   })
 })
 
+// Spec: WH-11, TX-12, WH-2
 describe('WH-11 / TX-12 -- the lines of the question, in the dictionary words and yyyy/mm/dd', () => {
   it.each(['ja', 'en'] as const)('%s: start, working days, Tasks, pulled, outside, example -- no holiday line', (language) => {
     expect(linesOf(previewOf('2029-03-05'), language)).toEqual([
@@ -197,6 +201,7 @@ describe('WH-11 / TX-12 -- the lines of the question, in the dictionary words an
 
 const UF_207_ONE_MAPPING = '全体日程シフト（`FR-159`）の書き込みと、問い（`QN-15`）に出すものの数えを、表 T-379 の同じ写像で作る'
 
+// Spec: UF-207, T-075, CM-99
 describe(`UF-207 -- ${UF_207_ONE_MAPPING}`, () => {
   it('table T-075 names UF-207 in whole-schedule-shift.ts', () => {
     const row = specTable('T-075').rows.find((one) => one.id === 'UF-207')
@@ -231,6 +236,7 @@ const outsideOf = (gate: { readonly start: string; readonly finish: string } | n
   )?.outsideCount
 
 // Why: the count judges a milestone's start as a start, though WT-5 and FR-054 read it on the finish side.
+// Spec: WH-11, WT-5, FR-054
 describe('WH-11 / WT-5 / FR-054 -- a milestone at the end of the last span is inside working time', () => {
   it(`premise: FR-054 says ${FR_054_DATE_ONLY_MILESTONE}`, () => {
     expect(REQUIREMENTS).toContain(FR_054_DATE_ONLY_MILESTONE)

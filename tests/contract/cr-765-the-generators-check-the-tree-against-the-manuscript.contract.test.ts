@@ -85,6 +85,7 @@ afterAll(() => {
   for (const copy of scratches) rmSync(copy, { recursive: true, force: true })
 })
 
+// Spec: T-107, T-400
 describe('on the tree: the code, the tool descriptions and the printed table all match the manuscript', () => {
   it('generate_agent_api.py --check exits 0 and says the regions match', () => {
     const ran = run(ROOT, GENERATOR)

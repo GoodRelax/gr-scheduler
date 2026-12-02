@@ -65,12 +65,14 @@ function rowUnder(bench: CarryBench, x: number, y: number, offset: { x: number; 
   return null
 }
 
+// Spec: HF-15, HF-6
 describe('DFC-2960 -- the manuscript these cases are driven by', () => {
   it.each([HF_15_IN_FRONT, HF_15_NO_REDRAW, HF_15_FOLLOW, HF_15_NO_CONTROLS, HF_15_BACK, HF_6_TAIL, HF_6_HEAD])('HF-15 / HF-6 still say it: %s', (text) => {
     expect(REQUIREMENTS).toContain(text)
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- premise: the stacking reader sees the flicker the row reports', () => {
   it('reads a copy drawn among the rows as behind the hovered row once a :hover rule lifts that row, and in front of it otherwise', () => {
     const built = stage()
@@ -99,6 +101,7 @@ describe('HF-15 -- premise: the stacking reader sees the flicker the row reports
 // Why: a whole-route frame sweep takes about 3 s alone (warm) and 7.6 s in a cold full run (measured 2026-11-28, CR-855), so the 5 s default is too tight; an explicit ceiling, not a retry.
 const WHOLE_ROUTE_SWEEP_TIMEOUT_MS = 20_000
 
+// Spec: HF-15
 describe('HF-15 -- the line and the copy are drawn in front of the rows and their controls', () => {
   it('paints the copy and the line over every drawn row and every part of it, with the row under the pointer hovered, on every frame of the route', () => {
     const { bench, route } = startCarry()
@@ -127,6 +130,7 @@ describe('HF-15 -- the line and the copy are drawn in front of the rows and thei
   }, WHOLE_ROUTE_SWEEP_TIMEOUT_MS)
 })
 
+// Spec: HF-15, S-599
 describe('HF-15 -- the copy follows the pointer by S-599 to the right and down', () => {
   it('places the copy S-599 right of and below the pointer on every frame', () => {
     const { bench, route } = startCarry()
@@ -142,6 +146,7 @@ describe('HF-15 -- the copy follows the pointer by S-599 to the right and down',
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- a pointer move does not rebuild the rows', () => {
   it('keeps every element under the title tree, and what it states, through the whole route while the line moves gap and depth', () => {
     const { bench, route } = startCarry()
@@ -166,6 +171,7 @@ describe('HF-15 -- a pointer move does not rebuild the rows', () => {
   })
 })
 
+// Spec: HF-15, HF-6
 describe('HF-15 / HF-6 -- no row shows its controls or their ground while carrying', () => {
   const shownIn = (row: FakeElement, bench: CarryBench, hover: ReadonlySet<FakeElement>): FakeElement[] => {
     const rules = bench.rules()

@@ -102,6 +102,7 @@ function demoBuiltAt(): string {
 
 const NO_PAGE = 'dist/index.html is missing: run `npm run build` first (the demo zip carries the built page)'
 
+// Spec: AG-12, FR-150
 test.describe('CR-820 the same commit builds the same bytes', () => {
   test.skip(!existsSync(PAGE), NO_PAGE)
   test.describe.configure({ mode: 'serial' })

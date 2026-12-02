@@ -28,6 +28,7 @@ function withFlow(fields: Loose): ScreenSession {
   return { ...base, fileFlow: { ...(base['fileFlow'] as Loose), ...fields } } as unknown as ScreenSession
 }
 
+// Spec: T-290, SK-25, IC-98, FR-095
 describe('T-290 / SK-25 -- the manuscript still says it', () => {
   it('SK-25: newDocumentEntryPressed comes from IC-98 and SK-25 and carries the question alone', () => {
     expect(EVENT['source']['rows']).toEqual(expect.arrayContaining(['IC-98', 'SK-25', 'FR-095']))
@@ -43,6 +44,7 @@ describe('T-290 / SK-25 -- the manuscript still says it', () => {
   })
 })
 
+// Spec: FR-095, QN-5, RS-27, T-290
 describe('FR-095 (MUST) / QN-5 -- the question stands while an edit is unsaved', () => {
   it('FR-095: with nothing unsaved the press raises no question and carries out startNewDocument', () => {
     const result = step(emptyScreenSession, { type: 'newDocumentEntryPressed', question: QUESTION })

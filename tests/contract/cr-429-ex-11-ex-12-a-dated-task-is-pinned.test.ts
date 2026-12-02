@@ -119,6 +119,7 @@ function serialized(node: XmlNode): string {
   return `<${node.name}>${node.children.map(serialized).join('')}</${node.name}>`
 }
 
+// Spec: EX-11, EX-12, SO-10, DV-8, T-033
 describe('the rows these cases answer to', () => {
   it('EX-11, EX-12, SO-10, DV-8: the clauses are still where the cases found them', () => {
     const ex11 = rowText('T-033', 'EX-11')
@@ -144,6 +145,7 @@ describe('the rows these cases answer to', () => {
   })
 })
 
+// Spec: EX-11, EX-12, EX-9
 describe('EX-11 and EX-12 -- a document GRS made (sourceFormat grs)', () => {
   it('EX-11: every task goes out with ConstraintType 2 and ConstraintDate on its own Start', () => {
     const tasks = tasksOf(writtenText(currentDocument()))
@@ -172,6 +174,7 @@ function writtenTaskOf(document: Document, uid: number): XmlNode {
   return taskNode(parseXml(writtenText(document)), uid)
 }
 
+// Spec: EX-11, EX-12, EX-2, EX-1
 describe('EX-11 and EX-12 -- a document read from MSPDI, one task given new dates', () => {
   const move = (document: Document): Document =>
     edited(document, { type: 'editTask', taskUid: 2, set: { start: day(7), finish: day(14) } })
@@ -218,6 +221,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task given new date
   })
 })
 
+// Spec: EX-11, EX-12, EX-2, DV-8, EX-1
 describe('EX-11 and EX-12 -- a document read from MSPDI, one task drawn into it', () => {
   it('EX-11: the drawn task goes out with ConstraintType 2 and ConstraintDate on its Start', () => {
     const { document, uid } = created(readPj12(), 13, 17)
@@ -260,6 +264,7 @@ function copyUidOf(before: Document, after: Document): number {
   return copy.uid
 }
 
+// Spec: EX-11, EX-12, FR-033
 describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it (FR-033)', () => {
   it('EX-11, EX-12, FR-033: the copy is a task GRS added -- pinned to its Start, with a Duration from its dates', () => {
     const input = mspdiText(withTaskLeaves(pj12Fixture(), 3, [leaf('Duration', hours(1))]))
@@ -293,6 +298,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it
   })
 })
 
+// Spec: EX-12, EX-4, EX-1
 describe('EX-12 -- the manual fields of a pj15 task follow its new dates', () => {
   const pj15WithManualFields = (): string =>
     mspdiText(

@@ -22,6 +22,7 @@ const AI_ROWS: readonly string[] = headerRows.filter((one) => one.group === AI_G
 const headerIcons = (language: (typeof LANGUAGES)[number]): string[] =>
   viewOf(language, language, false).appHeaderItems.commands.map((one) => String(one.icon))
 
+// Spec: T-109, IC-115, IC-20
 describe('DFC-3006 -- the manuscript these cases are driven by', () => {
   it('T-109 still orders a surface by its groups', () => {
     expect(GLOSSARY).toContain(T_109_ORDER)
@@ -32,6 +33,7 @@ describe('DFC-3006 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: T-109
 describe('DFC-3006 -- T-109 the App Header entrances', () => {
   it.each(LANGUAGES)('%s: the header holds no IC entrance table T-109 does not hold', (language) => {
     const ids = new Set(T_109_ROWS.map((one) => one.id))

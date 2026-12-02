@@ -28,6 +28,7 @@ const LEAVING_EVENTS = [
   'settleKeyPressed',
 ] as const
 
+// Spec: FR-159, T-280
 describe('FR-159 / T-280 -- the manuscript still says what these cases press', () => {
   it(FR_159_HELD, () => {
     expect(REQUIREMENTS).toContain(FR_159_HELD)
@@ -77,6 +78,7 @@ const step = (session: ScreenSession, event: Loose) => advanceScreenSession(sess
 const settled = (session: ScreenSession, newStartDate: string): ScreenSession =>
   step(session, { type: 'wholeScheduleShiftDateSettled', newStartDate }).state
 
+// Spec: T-280, WH-12
 describe(`T-280 ${MACHINE_NAME} -- against advanceScreenSession`, () => {
   it('starts empty', () => {
     expect(draftOf(emptyScreenSession)).toEqual({ kind: 'empty' })

@@ -21,6 +21,7 @@ const wordsOf = (row: string, language: DisplayLanguage): string => {
   return found
 }
 
+// Spec: FR-036, MK-2, MK-5, MK-7, MK-15, MK-16, MK-17, T-023
 describe('DFC-3004 -- the manuscript these cases are driven by', () => {
   it('FR-036 names MK-2 / MK-5 / MK-7 alone, counts MK-15 / MK-16 as learned by touching and MK-17 as a gap', () => {
     expect(REQUIREMENTS).toContain(FR_036_NAMED)
@@ -34,6 +35,7 @@ describe('DFC-3004 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: FR-036, T-023, MK-2, MK-5, MK-7, MK-15, MK-16, MK-17
 describe('DFC-3004 -- FR-036 the T-023 rows in the help', () => {
   it.each(LANGUAGES)('%s: the help view carries exactly MK-2, MK-5 and MK-7 of table T-023', (language) => {
     const rows = helpOf(language).entries.filter((one) => /^MK-/.test(one.row)).map((one) => one.row)

@@ -67,6 +67,7 @@ const heldIdsOf = (panel: TaskGroupPanel): readonly string[] =>
 
 const NAME_OF_A2 = 'row 5'
 
+// Spec: HF-15
 describe('HF-15 -- the panel describes the drop while a task group is carried', () => {
   const landing = landingAt('A2', 1, under('B1'))
 
@@ -125,6 +126,7 @@ const rowOf2 = (tree: { readonly children: FakeElement[] }, id: string): FakeEle
 }
 const styleOf = (element: FakeElement): string => element.getAttribute('style') ?? ''
 
+// Spec: HF-15, S-213, S-215, S-599
 describe('HF-15 -- the drop is drawn: line, ground, copy', () => {
   const landing = landingAt('B', 2, under('A2a'))
   const panel = panelFor('B', landing)

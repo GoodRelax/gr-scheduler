@@ -39,6 +39,7 @@ const addressFor = (language: DisplayLanguage): string => `${BASE_ADDRESS}?lang=
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
+// Spec: FR-036, S-583
 describe('CR-748 -- the premises read from the specification', () => {
   it('FR-036 still carries the paragraph that places the link above the basics block', () => {
     expect(REQUIREMENTS).toContain(RULE_OPENING)
@@ -153,6 +154,7 @@ const previousElementOf = (element: FakeElement): FakeElement | null => {
 }
 
 
+// Spec: FR-036, S-583
 describe('FR-036 (MUST) -- the help carries the about link, in the help language', () => {
   it.each(LANGUAGES)('%s: the words are the dictionary words for that language', (language) => {
     expect(helpModal(language).aboutLink.words).toBe(wordsFor(language))
@@ -183,6 +185,7 @@ describe('FR-036 (MUST) -- the help carries the about link, in the help language
 })
 
 
+// Spec: FR-036
 describe('FR-036 (MUST) -- the about line is drawn right above the frame of the basics block', () => {
   it.each(LANGUAGES)('%s: exactly one [data-help-link="about"] is drawn', (language) => {
     const help = drawnHelp(language)

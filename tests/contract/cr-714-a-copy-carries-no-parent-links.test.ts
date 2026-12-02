@@ -27,6 +27,7 @@ const TEMPLATE_TEXT = readRepoFile(
 )
 const DEFAULT_TASK_GROUP_NAME = 'Row'
 
+// Spec: T-223, DU-1, DU-2
 describe('T-223 DU-1 / DU-2 -- the clauses this file is driven by still stand', () => {
   it.each([
     PAIRED,
@@ -127,6 +128,7 @@ const taskGroupNamed = (document: Document, id: string): TaskGroup => {
   return found
 }
 
+// Spec: DU-1
 describe('DU-1 PAIRED: a parent copied with its child pairs up with the child copy', () => {
   it('Ctrl+C on P and C, Ctrl+V -> the copy of C sits under the copy of P', () => {
     const before = baseDocument()
@@ -135,6 +137,7 @@ describe('DU-1 PAIRED: a parent copied with its child pairs up with the child co
   })
 })
 
+// Spec: DU-1
 describe('DU-1 INFERRED: a copy whose parent is not copied takes its parent from where it lands', () => {
   it('a leaf pasted in place rides on P\'s task group -> P, the same parent as before', () => {
     const before = baseDocument()
@@ -168,6 +171,7 @@ describe('DU-1 INFERRED: a copy whose parent is not copied takes its parent from
   })
 })
 
+// Spec: DU-2
 describe('DU-2 DERIVED_TASK_GROUP: a copied derived task group follows its Task\'s copy, or settles its name', () => {
   const NEW_P = 'task-group-p-copy'
   const NEW_D = 'task-group-d-copy'

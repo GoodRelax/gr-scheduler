@@ -139,6 +139,7 @@ function focusIn(built: Stage, control: FakeElement): void {
   raise(built, control, 'focusin')
 }
 
+// Spec: IN-5a, IF-9, PR-1
 describe('DFC-545 / IN-5a, IF-9 -- a focused choice or checkbox is not an unsettled text entry', () => {
   it('IF-9: focusing the text field of PR-1 opens an edit (the stage reaches the seam)', () => {
     const { built, surface } = wired()
@@ -170,6 +171,7 @@ describe('DFC-545 / IN-5a, IF-9 -- a focused choice or checkbox is not an unsett
   })
 })
 
+// Spec: IF-9, SK-19, WS-2
 describe('DFC-545 / IF-9, SK-19, WS-2 -- the document title field ends its edit when it loses the focus', () => {
   it(`IF-9: the ${DOCUMENT_TITLE_TASK_GROUP} field opened by a focus request tells ended on focusout`, () => {
     const { built, surface, focusField } = wired()
@@ -181,6 +183,7 @@ describe('DFC-545 / IF-9, SK-19, WS-2 -- the document title field ends its edit 
   })
 })
 
+// Spec: IN-6, WS-2
 describe('DFC-545 / IN-6, WS-2 -- a press outside ends the edit on a host that raises no focusout', () => {
   it('IN-6: a pointerdown outside the held text field ends its edit with no focusout', () => {
     const { built, surface, pressHost } = wired()

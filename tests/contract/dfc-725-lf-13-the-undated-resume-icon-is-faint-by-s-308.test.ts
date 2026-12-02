@@ -35,6 +35,7 @@ const resumeParts = (svg: string): string => {
   return tags.join('')
 }
 
+// Spec: S-308, S-310, LF-13, FR-044, S-161
 describe('DFC-725: the resume icon follows S-308 and S-310 (LF-13, FR-044)', () => {
   it('LF-13 a valid resume icon is drawn at full strength', () => {
     expect(resumeParts(iconOf(day(7), true))).not.toContain('opacity=')

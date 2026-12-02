@@ -210,6 +210,7 @@ const stageOf = (stored: Placed) => {
 
 const STORED = { cursorADate: '2026-04-01T00:00:00', cursorBDate: '2026-04-15T00:00:00' }
 
+// Spec: DC-3
 describe('DC-3 -- the readout', () => {
   it(DC_3_THREE_LINES, () => {
     const stage = stageOf(STORED)
@@ -364,6 +365,7 @@ const drawnReadout = (at: { x: number; y: number }, room: { width: number; heigh
 const OFFSET = NOT_STORED_HELP_SIZES['S-460']
 const MARGIN = NOT_STORED_HELP_SIZES['S-339']
 
+// Spec: DC-3, IN-7
 describe('DC-3 / IN-7 -- where the readout stands', () => {
   it(`${DC_3_PLACE} / ${IN_7_BELOW}`, () => {
     const { style, left, top } = drawnReadout({ x: 100, y: 120 }, { width: 1000, height: 700 })
@@ -413,6 +415,7 @@ const taskTooltips = (mode: Mode): number => {
   ).length
 }
 
+// Spec: EZ-6
 describe('EZ-6 -- not while the Dual Cursor mode stands', () => {
   it(DC_3_NO_EZ_6, () => {
     expect(taskTooltips('off'), 'premise: out of the mode the task tooltip is due').toBe(1)
@@ -425,6 +428,7 @@ describe('EZ-6 -- not while the Dual Cursor mode stands', () => {
   })
 })
 
+// Spec: DC-3
 describe('DC-3 -- the export', () => {
   it(DC_3_NOT_EXPORTED, () => {
     const stage = stageOf(STORED)

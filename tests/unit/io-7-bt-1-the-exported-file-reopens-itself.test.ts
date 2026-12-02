@@ -14,6 +14,7 @@ import {
 } from '../../src/use-case/choose-startup-document/choose-startup-document'
 import { bare, specTable } from '../contract/spec-table'
 
+// Spec: T-034, BT-1, BT-2, BT-4
 describe('table T-034 still names the seat this round trip depends on', () => {
   it('BT-1 is rank 1, and its source is a file with the document embedded', () => {
     const table = specTable('T-034')
@@ -128,6 +129,7 @@ async function writtenAndReopened(document: Document): Promise<{ html: string; r
   return { html: made.html, reopened: read.document }
 }
 
+// Spec: IO-7, BT-1, BT-2, T-034, FR-067, FR-062, FR-024
 describe('IO-7 / BT-1 -- the round trip the BT-2 note of table T-034 claims (FR-067, FR-062)', () => {
   it('what exportEmbeddedHtml writes, chooseStartupDocument opens next as BT-1, unchanged', async () => {
     for (const [why, document] of [

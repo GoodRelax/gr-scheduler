@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, launch, openByDrop, press, readDocument, readSample, settle } from './uc-harness'
 
+// Spec: UC-009
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const ERP = 'sample-large-erp-program.ja.xml'
@@ -23,6 +24,7 @@ const watermark = (page: Page) =>
     }
   })
 
+// Spec: SCN-34, SCN-35, UC-009, FR-020, T-242, WM-6, WM-8, WM-10, S-99a, S-100, S-102, S-220, U-60
 test('SCN-34 SCN-35 UC-009 show a confidential schedule on screen (FR-020 T-242 WM-6 WM-8 WM-10, S-99a, S-100, S-102, S-220, U-60) @UC-009.OK @UC-009.RJ1', async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)

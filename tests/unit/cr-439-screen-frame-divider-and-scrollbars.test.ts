@@ -119,6 +119,7 @@ function answersOver(built: Stage, surface: ScreenSurface): ScreenPart[] {
   return out
 }
 
+// Spec: IF-9, SC-4, FR-052, T-065
 describe('CR-439 screen frame -- the clauses still stand', () => {
   it('IF-9, SC-4 and FR-052 still say what these cases test', () => {
     expect(rowText('T-065', 'IF-9')).toContain(IF_9_DRAW)
@@ -130,6 +131,7 @@ describe('CR-439 screen frame -- the clauses still stand', () => {
   })
 })
 
+// Spec: SC-4, IF-9, U-21
 describe('SC-4 -- 横・縦とも常時表示する。内容が収まっていても消さない', () => {
   it('both scrollbars are drawn even when each thumb fills its track', () => {
     const { built } = drawn({ isFullScreen: false, dividers: [], scrollbars: FITTING_SCROLLBARS })
@@ -174,6 +176,7 @@ describe('SC-4 -- 横・縦とも常時表示する。内容が収まってい�
   })
 })
 
+// Spec: U-24, IF-9, FR-052
 describe('Panel Divider (U-24) -- IF-9 and FR-052', () => {
   it('IF-9 画面上の点がどの UI パーツ -- a press on the band answers U-24 and which panel it bounds', () => {
     const { built, surface } = drawn({

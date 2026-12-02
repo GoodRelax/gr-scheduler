@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { answerConfirmation, dayAxis, dayNumber, drag, enableAgentApi, figureBox, launch, press, readDocument, settle } from '../use-case/uc-harness'
 
+// Spec: PE-8, GO-9
 test.use({ viewport: { width: 1454, height: 709 } })
 
 const FROM = { x: 655, y: 88 }

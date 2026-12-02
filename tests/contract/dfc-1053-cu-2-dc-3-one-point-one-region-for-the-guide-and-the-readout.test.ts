@@ -99,6 +99,7 @@ const POINTS = [
   { name: 'the bottom right corner', x: RIGHT, y: BOTTOM },
 ]
 
+// Spec: CU-2, DC-3
 describe('DFC-1053: one point, one region, for the guide cursor and the Dual Cursor readout (CU-2, DC-3)', () => {
   for (const point of POINTS) {
     it(`CU-2 / DC-3 at ${point.name} the guide is drawn exactly where regionAtPointer says taskGroupArea`, () => {

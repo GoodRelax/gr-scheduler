@@ -62,6 +62,7 @@ const SQ_10_CLEAR = '`SQ-10` の見出しのチェックボックスが入って
 const SQ_10_RETIRED_STATES = '一覧に出ている行がすべて入っている・一部・1 つも入っていない の 3 つの状態'
 
 // Why: the manuscript clauses the cases below are driven by; a case that is green while the clause is gone would pin nothing.
+// Spec: SQ-10, T-331, DT-8, RQ-1
 describe('CR-801 the manuscript these cases are driven by', () => {
   it('SQ-10 says the box has two states, reads every row of the table, and presses add to the listed rows then clear every row', () => {
     const cell = cellOf('T-331', 'SQ-10', '書き方')
@@ -260,6 +261,7 @@ describe.each(PROBES)('premises of $name', (probe) => {
   })
 })
 
+// Spec: FR-151, T-331, SQ-10, T-347, DT-8, T-371, RQ-1
 describe.each(PROBES)('FR-151 T-331 SQ-10 / T-347 DT-8 / T-371 RQ-1 ($name) -- 表のどれか 1 行にでもチェックが入っていれば入っている、1 つも無ければ空', (probe) => {
   it('SQ-10 first: no row checked, the box is empty', () => {
     expect(probe.checkedOf(probe.base)).toEqual([])
@@ -329,6 +331,7 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 / T-347 DT-8 / T-371 RQ-1 ($name) -- �
   })
 })
 
+// Spec: FR-151, T-331, SQ-10
 describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 空のときに押すと、一覧に出ている行をすべて入れ、一覧に出ていない行は変えない', (probe) => {
   it('SQ-10: empty, no word, the press checks every row and the box then reads checked', () => {
     const after = pressWhatIsShown(probe, {}, '')
@@ -362,6 +365,7 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 空のときに押すと、
   })
 })
 
+// Spec: FR-151, T-331, SQ-10
 describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 入っているときに押すと、表のすべての行（一覧に出ていない行も）のチェックを外す', (probe) => {
   it('SQ-10: checked, one row checked, the press clears every row and the box then reads empty', () => {
     const part = probe.visibilityOf(probe.everyKey.slice(0, 1))
@@ -429,6 +433,7 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 入っているときに押
   })
 })
 
+// Spec: FR-099, T-371, RQ-1
 describe('FR-099 T-371 RQ-1 -- the (Unassigned) row counts as a row of the table', () => {
   it('RQ-1: the (Unassigned) row alone checked, the box is checked', () => {
     expect(LIST_PROBE.heading({ ...NO_ROW_CHECKED, isUnassignedChecked: true }, '')).toBe('checked')
@@ -465,6 +470,7 @@ describe('FR-099 T-371 RQ-1 -- the (Unassigned) row counts as a row of the table
   })
 })
 
+// Spec: FR-151, T-353, TV-2, T-347, DT-8
 describe('FR-151 T-353 TV-2 / T-347 DT-8 -- the report: a checked task the report does not carry is not a row of the table', () => {
   const NOT_CARRIED = [DELTA, ECHO]
 

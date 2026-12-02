@@ -61,6 +61,7 @@ const entryOf = (specTableRowId: string): Record<string, any> => {
   return found
 }
 
+// Spec: FM-1, FM-8, T-374, T-373
 describe('FM-1 to FM-8 and the sections delayFixColumns and delayFixes', () => {
   it('delayFixColumns holds one word for each row of T-374, in the order of the table, in both languages', () => {
     const section = WORDS['delayFixColumns'] as readonly Record<string, any>[]
@@ -87,6 +88,7 @@ describe('FM-1 to FM-8 and the sections delayFixColumns and delayFixes', () => {
   })
 })
 
+// Spec: IC-154, IC-160, T-109
 describe('IC-154 to IC-160 -- the label comes from the table, the hint is the one the user chose (JDG-1929)', () => {
   it.each(ICONS)('%s: a label in both languages, and a row in T-109', (icon) => {
     expect(entryOf(icon)['label']['ja'].length).toBeGreaterThan(0)
@@ -99,6 +101,7 @@ describe('IC-154 to IC-160 -- the label comes from the table, the hint is the on
   })
 })
 
+// Spec: FA-1, FA-23, T-373
 describe('FA-1 to FA-23 -- the words of the choices are the ones the user settled (JDG-1950)', () => {
   const text = JSON.stringify(WORDS)
 
@@ -117,6 +120,7 @@ describe('FA-1 to FA-23 -- the words of the choices are the ones the user settle
   })
 })
 
+// Spec: S-573, T-236
 describe('S-573 -- the color that marks the related tasks', () => {
   it('is the pair the user left to be compared on a real screen (JDG-1952): light #07695a, dark #4fd1b5, not following the hue', () => {
     expect(cellOf('T-236', 'S-573', '明るいテーマ')).toContain('#07695a')

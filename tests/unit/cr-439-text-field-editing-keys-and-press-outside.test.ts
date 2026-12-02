@@ -159,6 +159,7 @@ function pressOutside({ built, entry }: Editing): void {
   raise(built, entry, 'blur', { relatedTarget: null })
 }
 
+// Spec: SK-19, IN-4, IN-6, IN-5a, T-036
 describe('CR-439 text-field editing -- the clauses still stand', () => {
   it('SK-19, IN-4, IN-6 and IN-5a still say what these cases test', () => {
     expect(rowText('T-036', 'SK-19')).toContain(SK_19_SETTLES)
@@ -171,6 +172,7 @@ describe('CR-439 text-field editing -- the clauses still stand', () => {
   })
 })
 
+// Spec: IN-5a, IN-4
 describe('IN-5a -- 文字入力を確定していない間 (the state the surface answers)', () => {
   it('a field being typed in stands unsettled; a drawn panel nobody touched does not', () => {
     const idle = stage({ 'App Header': 37 })
@@ -188,6 +190,7 @@ describe('IN-5a -- 文字入力を確定していない間 (the state the surfac
   })
 })
 
+// Spec: SK-19
 describe('SK-19 -- その場の編集を確定する', () => {
   it('Enter settles the field: the value comes back, and the field no longer stands unsettled', () => {
     const editing = typing('Kick-off meeting')
@@ -199,6 +202,7 @@ describe('SK-19 -- その場の編集を確定する', () => {
   })
 })
 
+// Spec: IN-4
 describe('IN-4 -- Esc cancels the edit in place', () => {
   it('IN-4 取り消したときは、編集を始める前の値へ戻すこと（MUST） / 書きかけの文字を文書へ書いてはならない', () => {
     const editing = typing('Half typed')
@@ -225,6 +229,7 @@ describe('IN-4 -- Esc cancels the edit in place', () => {
   })
 })
 
+// Spec: IN-6, SK-19
 describe('IN-6 -- a press outside the field settles it', () => {
   it('IN-6 その入力欄の外でポインターを押したら、その編集を確定すること（MUST）', () => {
     const editing = typing('Kick-off meeting')

@@ -29,10 +29,12 @@ const DEFAULT_FINISH = 'T17:00:00'
 
 let browser: Browser | null = null
 
+// Spec: T-109
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-109
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -146,6 +148,7 @@ const rowBY = async (page: Page): Promise<number> => {
   return plan.y + plan.h / 2 + plan.h * 3
 }
 
+// Spec: T-109
 test.describe('CR-850 the manuscript these cases are driven by', () => {
   for (const clause of [FR_046_FIELD, T_378_READERS, CY_5_FIFTEEN]) {
     test(`01-04 still says: ${clause.slice(-40)}`, () => {
@@ -154,6 +157,7 @@ test.describe('CR-850 the manuscript these cases are driven by', () => {
   }
 })
 
+// Spec: FR-046, FO-8, FR-103, GO-2, TC-6, TC-10, CY-5, CU-3, DC-3
 test.describe('CR-850 at the hour tier, on the dev server', () => {
   test.setTimeout(180_000)
 
@@ -297,6 +301,7 @@ test.describe('CR-850 at the hour tier, on the dev server', () => {
   })
 })
 
+// Spec: SG-1, CU-3
 test.describe('CR-850 at the day tier with the time shown, on the dev server', () => {
   test.setTimeout(180_000)
 

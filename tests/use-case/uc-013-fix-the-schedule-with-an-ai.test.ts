@@ -2,10 +2,12 @@
 import { expect, test } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, launch, press, readDocument, settle } from './uc-harness'
 
+// Spec: UC-013
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const TASK = 2
 
+// Spec: SCN-50, SCN-52, UC-013, DR-4, AM-3, AM-7, FR-031
 test('SCN-50 SCN-52 UC-013 fix the schedule while consulting an AI: the AI changes the document, only its reason stays, the author takes it back (DR-4 changeLog, AM-3 AM-7, FR-031) @UC-013.OK', async ({ page }) => {
   await launch(page)
 

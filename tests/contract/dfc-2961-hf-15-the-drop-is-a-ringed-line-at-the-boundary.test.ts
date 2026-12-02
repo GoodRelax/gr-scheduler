@@ -138,6 +138,7 @@ function framesOf(bench: CarryBench, element: FakeElement): string {
     .join(';')
 }
 
+// Spec: T-206, S-213, S-620
 describe('DFC-2961 -- the manuscript these cases are driven by', () => {
   it.each([
     HF_15_LINE,
@@ -169,6 +170,7 @@ describe('DFC-2961 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: HF-15, S-213, S-151
 describe('HF-15 ① -- the line stands on the boundary of the gap, not at the pointer height', () => {
   it.each([0.1, 0.5, 0.95])('stands on the A1 | A1x boundary with the pointer at %s of the way between their middles', (part) => {
     const { bench, at } = carry('D')
@@ -202,6 +204,7 @@ describe('HF-15 ① -- the line stands on the boundary of the gap, not at the po
   })
 })
 
+// Spec: HF-15, S-620, S-213, S-151, S-150, S-37
 describe('HF-15 ① -- the ring at the left end of the line', () => {
   it('draws exactly one ring, S-620 across, S-213 thick, solid S-151, hollow with the panel ground S-150', () => {
     const { bench, at } = carry('D')
@@ -262,6 +265,7 @@ describe('HF-15 ① -- the ring at the left end of the line', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 ① -- a folded task group takes a line one level deeper under its row', () => {
   it('draws the line under the folded C at the indent of depth 2, with its ring', () => {
     const { bench, at } = carry('E1')
@@ -283,6 +287,7 @@ describe('HF-15 ① -- a folded task group takes a line one level deeper under i
   })
 })
 
+// Spec: HF-15, S-151
 describe('HF-15 -- no task group is framed to show the drop', () => {
   // Why: each landing makes a different task group the parent: none (depth 1), B (depth 2), B1 (depth 3), the folded C (depth 2 under C).
   const LANDINGS: readonly [string, string, string, string, number][] = [
@@ -317,6 +322,7 @@ describe('HF-15 -- no task group is framed to show the drop', () => {
   })
 })
 
+// Spec: HF-15, S-151, S-215
 describe('HF-15 ② ③ -- at a boundary the held ground and the name copy stay', () => {
   it('keeps the S-151 ground at S-215 on the held task group and every one under it, and the copy with its name', () => {
     const { bench, at } = carry('E1')

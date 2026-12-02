@@ -51,6 +51,7 @@ const wheelOf = (x: number, y: number, dy: number): HumanInput => ({
   scrollPx: { x: 0, y: dy },
 })
 
+// Spec: FR-016, MK-1
 describe('FR-016 -- MK-1 moves the chart by the distance the device gave', () => {
   const scrolled = (dy: number) => {
     const built = keep(shell(taskGroupDocument(manyTaskGroups(60))))
@@ -93,6 +94,7 @@ const SK_22 = keyOf('+', { ctrl: true, shift: true })
 const SK_23 = keyOf('-', { ctrl: true, shift: true })
 const pressHeader = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 
+// Spec: SE-1, IC-105
 describe('SE-1 -- a message on every press', () => {
   it.each([
     ['IC-105', null],
@@ -122,6 +124,7 @@ describe('SE-1 -- a message on every press', () => {
   })
 })
 
+// Spec: SE-5, FR-029, IC-105, ZE-2
 describe('SE-5 -- no FR-029 notice at an end', () => {
   it.each([
     ['IC-105 at the highest step', HIGHEST, 'IC-105'],
@@ -158,6 +161,7 @@ describe('SE-5 -- no FR-029 notice at an end', () => {
   })
 })
 
+// Spec: IN-4
 describe('IN-4 -- Esc cancels the drag before the panel', () => {
   it(Q39, () => {
     const built = keep(
@@ -198,6 +202,7 @@ describe('IN-4 -- Esc cancels the drag before the panel', () => {
   })
 })
 
+// Spec: IN-5a, SK-2
 describe('IN-5a -- Ctrl+A reaches the text field', () => {
   it(Q40, () => {
     const built = keep(shell(taskGroupDocument(manyTaskGroups(3)), { unsettledText: true }))

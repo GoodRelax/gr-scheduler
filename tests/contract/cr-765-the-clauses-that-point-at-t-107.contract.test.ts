@@ -27,6 +27,7 @@ const markdownUnder = (folder: string): string[] =>
     return name.endsWith('.md') ? [path] : []
   })
 
+// Spec: OP-16, AM-8, T-107, AV-7
 describe('OP-16 (MUST): a document handed over without a file shows no file row, and AM-8 is the member that hands it', () => {
   it('the requirement still says so, and still points at table T-107 in its new file', () => {
     expect(REQUIREMENTS).toContain(OP_16_NO_FILE_NO_NAME)
@@ -45,6 +46,7 @@ describe('OP-16 (MUST): a document handed over without a file shows no file row,
   })
 })
 
+// Spec: PI-17, T-064, T-107
 describe('PI-17 (MUST NOT): table T-064 does not copy the 27 member names that table T-107 holds', () => {
   it('the row still says the names are table T-107\'s, in the file that holds it', () => {
     expect(PUBLISHED).toContain(PI_17_NOT_COPIED)
@@ -58,6 +60,7 @@ describe('PI-17 (MUST NOT): table T-064 does not copy the 27 member names that t
   })
 })
 
+// Spec: T-107, T-400
 describe('no pointer in the specification still sends a reader to the glossary for table T-107 or T-400', () => {
   const files = markdownUnder(SPEC).map((path) => [path.slice(SPEC.length + 1), unbroken(readRepoFile(path, 'utf8'))] as const)
 

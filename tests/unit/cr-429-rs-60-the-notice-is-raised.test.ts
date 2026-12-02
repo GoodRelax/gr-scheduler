@@ -307,6 +307,7 @@ function rs60LineIn(view: unknown): { readonly count: number | null; readonly te
   return report?.reportLines?.find((one) => one.reason === RS_60)
 }
 
+// Spec: RS-60, T-233, MR-3, NT-5, T-265
 describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI import repeats a leaf', () => {
   it('MR-3: table T-265 still takes the first of a repeated leaf and tells RS-60', () => {
     const cells = rowOf(T_265, 'MR-3').cells.join(' | ')

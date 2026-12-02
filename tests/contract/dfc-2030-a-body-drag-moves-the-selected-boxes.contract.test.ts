@@ -41,6 +41,7 @@ const SL_7 = '| SL-7 | まとめて動かす | 選択に含まれる対象の本
 const SL_1_TARGETS = '`GRS` は、選択の対象を、タスク・依存線・ハイライトボックス・コメントボックス・基準日線とすること。'
 const CY_4_TASKS_ONLY = '`GRS` は、ハイライトボックス・コメントボックス（`FR-033` の「注記を複製しない」）、選んだ依存線そのもの（部分木の外へ出る依存はコピーしない）、基準日線（1 本しかない —— 表 T-023c の `SL-1`）を、選択に混ざっていてもコピーしないこと。'
 
+// Spec: T-270, SL-1, SL-7, CY-4
 describe('DFC-2030 -- the clauses these cases are driven by', () => {
   it('T-270, SL-1, SL-7 and CY-4 still read this way', () => {
     for (const clause of [T_270_WHOLE, T_270_KEPT, T_270_STOP, T_270_SHIFT, SL_7]) expect(REQUIREMENTS, clause).toContain(clause)
@@ -325,6 +326,7 @@ const shifted = (date: string, days: number): string => {
   return at.toISOString().slice(0, 10)
 }
 
+// Spec: T-270, FR-031, CY-4
 describe(`DFC-2030 T-270 "${T_270_WHOLE}"`, () => {
   it('a plain body drag moves the task, the highlight box and the comment box (by its anchor) by the same days and task groups', () => {
     const built = bench(SPREAD)

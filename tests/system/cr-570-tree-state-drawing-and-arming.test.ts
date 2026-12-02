@@ -31,10 +31,12 @@ const HF_10_FAINT_WHEN = '描かれていないタスクグループ（`FR-018` 
 
 let browser: Browser | null = null
 
+// Spec: T-329
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-329
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -55,6 +57,7 @@ async function drawnSorted(page: Page): Promise<string[]> {
   return [...(await drawnRowIds(page))].sort()
 }
 
+// Spec: T-329, HF-10
 test('the manuscript: table T-329 and the HF-10 faint rule this file presses', () => {
   expect(REQUIREMENTS).toContain(T_329_DRAWS_WHEN)
   expect(REQUIREMENTS).toContain(HF_10_FAINT_WHEN)
@@ -116,6 +119,7 @@ const DRAWING_CASES: readonly { readonly name: string; readonly arranged: Arrang
   },
 ]
 
+// Spec: T-329
 test.describe('claim 12: table T-329, row by row', () => {
   test.describe.configure({ timeout: 180_000 })
   for (const one of DRAWING_CASES) {
@@ -131,6 +135,7 @@ test.describe('claim 12: table T-329, row by row', () => {
   }
 })
 
+// Spec: T-233, HF-10, RS-31, HF-11, RS-29, HF-13, RS-30, HF-2, RS-28
 test.describe('claim 13: when an entrance is armed (CR-570 14.6), and a faint press that T-233 hides', () => {
   test.describe.configure({ timeout: 180_000 })
 

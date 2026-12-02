@@ -18,6 +18,7 @@ function rowText(table: string, id: string): string {
   return row.cells.join(' | ')
 }
 
+// Spec: EX-1, DV-2, T-033
 describe('EX-1 and DV-2 -- a document GRS made', () => {
   it('EX-1, DV-2: the clauses are still where the cases found them', () => {
     expect(rowText('T-033', 'EX-1')).toContain(EX_1_GRS_MADE)

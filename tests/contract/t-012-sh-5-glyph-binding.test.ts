@@ -115,6 +115,7 @@ const rosterRow = (row: string): RosterIcon => {
   return found
 }
 
+// Spec: T-012, T-109
 describe('the manuscripts still say what these cases read', () => {
   it('⭐ was really driven by the manuscripts, and not by a hollow read of them', () => {
     // Trap: an empty parse of any of these four lists makes every case below
@@ -126,6 +127,7 @@ describe('the manuscripts still say what these cases read', () => {
   })
 })
 
+// Spec: T-012, SH-5
 describe('the note under 表 T-012 pairs SH-5 to `TaskStyle.milestoneShape`', () => {
   it('pairs every mark SH-5 prints, and no mark it does not', () => {
     expect([...NOTE_PAIRING.keys()].sort()).toEqual([...MARKS].sort())
@@ -140,6 +142,7 @@ describe('the note under 表 T-012 pairs SH-5 to `TaskStyle.milestoneShape`', ()
   })
 })
 
+// Spec: T-012, T-109
 describe('⛔ the printing order is not what joins the two lists (MUST NOT)', () => {
   it('the by-position pairing the generator makes is the pairing the note states', () => {
     // Why: this does not assert an order rule; it only requires the order the
@@ -157,6 +160,7 @@ describe('⛔ the printing order is not what joins the two lists (MUST NOT)', ()
   })
 })
 
+// Spec: T-109, SH-5, AR-3
 describe('表 T-109 places one palette entrance against each of SH-5\'s marks', () => {
   it('there is one AR-3 entrance per mark, and no mark is left without one', () => {
     expect(MILESTONE_ENTRANCES.length).toBe(MARKS.length)
@@ -176,6 +180,7 @@ describe('表 T-109 places one palette entrance against each of SH-5\'s marks', 
   })
 })
 
+// Spec: AR-3, T-109
 describe('what the generator carried into `src/` is the pairing the note states', () => {
   it('every AR-3 row of 表 T-109 reaches the roster carrying the note\'s own spelling', () => {
     // Why: armsShape is what both the screen and the input side read; if it

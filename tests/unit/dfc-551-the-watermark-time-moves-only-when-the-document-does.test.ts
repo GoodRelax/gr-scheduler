@@ -29,6 +29,7 @@ const watermarkTimes = (built: ShellBench): readonly string[] => {
   return [...svg.matchAll(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/g)].map((one) => one[0])
 }
 
+// Spec: FR-020
 describe('FR-020 (DFC-551 2) -- the day-and-time on the watermark', () => {
   it('is the time the document was opened, in UTC to the second', () => {
     const built = benchOf()

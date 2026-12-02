@@ -44,6 +44,7 @@ const readBack = (edit: (document: Record<string, any>) => void) => {
 const comment = (document: Record<string, any>): Record<string, any> => document['scheduleData']['commentBoxes'][0]
 const highlight = (document: Record<string, any>): Record<string, any> => document['scheduleData']['highlightBoxes'][0]
 
+// Spec: IMPS-836, RS-25
 describe('JDG-4120 / IMPS-836: a box value outside the frozen beta range is refused on open with RS-25', () => {
   it('IMPS-836 premise: the same document with every box value inside its range opens', () => {
     const read = readBack(() => undefined)
@@ -82,6 +83,7 @@ describe('JDG-4120 / IMPS-836: a box value outside the frozen beta range is refu
   }
 })
 
+// Spec: MR-4
 describe('JDG-4121 / MR-4: an MSPDI Task of UID 0 outside OutlineLevel 0 is refused, naming that element', () => {
   const START = '2026-04-06T08:00:00'
   const FINISH = '2026-04-10T17:00:00'
@@ -107,6 +109,7 @@ describe('JDG-4121 / MR-4: an MSPDI Task of UID 0 outside OutlineLevel 0 is refu
   })
 })
 
+// Spec: T-050, CM-27
 describe('JDG-4122 / T-050: the Untitled task group made after the last one is deleted takes a fresh id', () => {
   const GROUP_A = '85100000-0000-4000-8000-00000000000a'
   const GROUP_B = '85100000-0000-4000-8000-00000000000b'
@@ -163,6 +166,7 @@ describe('JDG-4122 / T-050: the Untitled task group made after the last one is d
   })
 })
 
+// Spec: IMPS-833
 describe('JDG-4124 / IMPS-833: a tip freed by deleting its task keeps the height the screen drew it at', () => {
   const snappedTo = (snapPoint: string): Document =>
     documentWith([commentRow({ leaderTarget: { type: 'task', taskUid: SECOND_BAR_UID, snapPart: 'planBar', snapPoint } })])
@@ -230,6 +234,7 @@ const strokedCount = (svg: string): number =>
     return (width === null || Number(width) > 0) && (opacity === null || Number(opacity) > 0)
   }).length
 
+// Spec: IMPS-846
 describe('JDG-3276 / IMPS-846: a highlight box whose fill opacity is 0 paints no fill', () => {
   const box = (opacityPercent: number): Record<string, unknown> =>
     highlightRow({ style: { fill: { color: { type: 'theme' }, opacityPercent } } })
@@ -249,6 +254,7 @@ describe('JDG-3276 / IMPS-846: a highlight box whose fill opacity is 0 paints no
   })
 })
 
+// Spec: AT-148
 describe('AT-148: a comment box with no stroke key draws no frame and no leader line', () => {
   const strokeless = (): Record<string, unknown> => {
     const row = commentRow({ leaderTarget: { type: 'freePoint', dateTime: april(15, '12:00:00'), taskGroupId: groupOf(3), taskGroupTopOffsetPercent: 50 } })

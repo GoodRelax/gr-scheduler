@@ -53,6 +53,7 @@ const RETIRED_CLAUSES: readonly string[] = [
 // Why: the levels a held group spans, itself included; P1 is a leaf, S and H span S_125 levels.
 const HEIGHT_OF: Readonly<Record<string, number>> = { P1: 1, S: 5, H: 5 }
 
+// Spec: T-234, QN-16
 describe('CR-774 -- the manuscript these cases are driven by', () => {
   it.each(NEW_CLAUSES.map((one) => [one.slice(0, 40), one] as const))('says it, word for word: %s', (_name, text) => {
     expect(REQUIREMENTS).toContain(text)
@@ -84,6 +85,7 @@ describe('CR-774 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the grabbed task group itself never goes past the limit: the line stops silently and no question is asked', () => {
   const bottom = under('T4')
 
@@ -114,6 +116,7 @@ describe('HF-15 -- the grabbed task group itself never goes past the limit: the 
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- a depth that puts the descendants past the limit is chosen, and the landing says so', () => {
   it.each([
     ['H', 'P1', 0, 1],
@@ -188,6 +191,7 @@ function lineOf(panel: TaskGroupPanel): FakeElement[] {
   return cues.children.filter((one) => one.getAttribute('data-role') === 'Drop Line')
 }
 
+// Spec: HF-15
 describe('HF-15 -- the drop line is drawn dashed where the descendants go past the limit', () => {
   const past = landingAt('S', 1, under('P1'))
   const plain = landingAt('P1', 1, under('S4'))

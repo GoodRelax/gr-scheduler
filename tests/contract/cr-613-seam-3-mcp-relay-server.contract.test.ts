@@ -417,6 +417,7 @@ afterEach(async () => {
   client.input.end()
 })
 
+// Spec: AG-12
 describe('SEAM-3 start: where the relay listens and what it tells (AG-12 (1) (7), design 4 and 7)', () => {
   it('design 4 step 1: the page URL is http://127.0.0.1:<port>/#<key>, and the log holds it with the key cut', () => {
     const { port, pageUrl } = theRelay()
@@ -495,6 +496,7 @@ describe('SEAM-3 HTTP: the relay hands out the page and nothing else (design 3.2
   })
 })
 
+// Spec: AG-12
 describe('SEAM-3 WebSocket: who may connect (AG-12 (3) (7), design 5 and 7, CR-620)', () => {
   it('AG-12 (7): the page\'s own origin upgrades on /', async () => {
     const opened = await handshake(theRelay().port, {})
@@ -577,6 +579,7 @@ describe('SEAM-3 WebSocket: who may connect (AG-12 (3) (7), design 5 and 7, CR-6
   })
 })
 
+// Spec: AG-12
 describe('SEAM-3 MCP over stdio: the protocol messages', () => {
   it('SEAM-3 initialize: echoes the client\'s protocol version, tools and resources capabilities, serverInfo grs-relay', async () => {
     const answer = await client.request('initialize', {
@@ -647,6 +650,7 @@ describe('SEAM-3 MCP over stdio: the protocol messages', () => {
   })
 })
 
+// Spec: AG-5, AG-9a, AG-12, RS-61
 describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)', () => {
   it('design 3.2: the call reaches the page as method + params, and the page\'s result comes back structured', async () => {
     const page = await connectPage()
@@ -741,6 +745,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
   })
 })
 
+// Spec: AG-12, AG-6
 describe('SEAM-3 watchChanges: the relay subscribes once and queues (AG-12 (5), AG-6, design 3.3)', () => {
   it('AG-12 (5): the first call subscribes once with empty params; with waitMs and nothing queued it answers an empty list', async () => {
     const page = await connectPage()

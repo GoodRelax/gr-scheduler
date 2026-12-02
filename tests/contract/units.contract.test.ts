@@ -61,6 +61,7 @@ const units = T075.rows.map((row) => {
 const purityTagsIn = (text: string): readonly string[] =>
   [...text.matchAll(/@purity\s+([a-z/-]+)/g)].map((hit) => hit[1] ?? '')
 
+// Spec: T-075, T-074, SU-3, SU-1
 describe('table T-075 -- the unit inventory', () => {
   it('counts the units table T-074 SU-3 states', () => {
     expect(units).toHaveLength(STATED_UNIT_COUNT)

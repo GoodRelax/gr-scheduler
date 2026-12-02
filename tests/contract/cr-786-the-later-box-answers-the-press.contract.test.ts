@@ -56,12 +56,14 @@ const frameBoxOf = (geometry: ScheduleGeometry, id: string) => {
   return found.box
 }
 
+// Spec: FR-019
 describe('CR-786 premise', () => {
   it('FR-019 holds the clause these cases quote', () => {
     expect(REQUIREMENTS).toContain(FR_019_ORDER)
   })
 })
 
+// Spec: FR-019
 describe(`FR-019 comment box body -- ${FR_019_ORDER}`, () => {
   it.each([
     [[BACK, FRONT], FRONT],
@@ -91,6 +93,7 @@ describe(`FR-019 comment box body -- ${FR_019_ORDER}`, () => {
   })
 })
 
+// Spec: FR-019
 describe(`FR-019 highlight box frame -- ${FR_019_ORDER}`, () => {
   it.each([
     [[BACK, FRONT], FRONT],

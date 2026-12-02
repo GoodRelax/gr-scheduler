@@ -10,6 +10,7 @@ import { specTable } from './spec-table'
 const TABLES = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8')
 const lineOf = (needle: string): string => TABLES.split('\n').find((line) => line.startsWith(needle)) ?? ''
 
+// Spec: T-283
 describe('DFC-1280 -- the words of an Esc rung and of a close target are named', () => {
   it('surfaceCloseAsked carries a target, and its three words are surface, panel and helpModal', () => {
     const line = lineOf('| `screen/surfaceCloseAsked`')
@@ -25,6 +26,7 @@ describe('DFC-1280 -- the words of an Esc rung and of a close target are named',
   })
 })
 
+// Spec: QN-10, IC-106, HF-20, QN-1, QN-2, QN-3, T-234
 describe('DFC-1410 -- every question a change can raise is named by the confirmation square', () => {
   const raised = lineOf('| `fileFlow/changeQuestionRaised`')
 

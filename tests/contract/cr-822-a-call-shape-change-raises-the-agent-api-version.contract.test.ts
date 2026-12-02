@@ -60,6 +60,7 @@ const RAISE_MESSAGE =
   'in docs/spec/_source/agent-api-members.json to the instant the change lands, regenerate (npm run gen), and add one ' +
   '{ version, fingerprint } pair at the end of VERSION_FINGERPRINTS in this file (docs/development-rules/10-versions.md).'
 
+// Spec: AG-1, T-035
 describe('CR-822 the clauses these cases hold are the words of the specification and the version table', () => {
   it('AG-1 of table T-035 still makes the promise', () => {
     expect(REQUIREMENTS).toContain(AG_1_PROMISE)
@@ -70,6 +71,7 @@ describe('CR-822 the clauses these cases hold are the words of the specification
   })
 })
 
+// Spec: AG-1
 describe('AG-1 -- a call-shape change raises the Agent API version', () => {
   it('AG-1: the version is an RFC 3339 UTC instant of exactly 20 characters', () => {
     expect(AGENT_API_VERSION).toMatch(INSTANT_FORM)

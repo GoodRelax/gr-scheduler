@@ -79,6 +79,7 @@ const placement = (uid: number): { readonly x: number; readonly y: number; reado
   return found as unknown as { readonly x: number; readonly y: number; readonly width: number; readonly planHeight: number }
 }
 
+// Spec: FR-098, EL-1, SL-3
 describe('DFC-2160: what the pinned band shows is all a pick in it can reach (FR-098, EL-1, SL-3)', () => {
   it('FR-098 premise: the hidden task group lies above the foot of the pinned band', () => {
     expect(bandBottom).toBeDefined()

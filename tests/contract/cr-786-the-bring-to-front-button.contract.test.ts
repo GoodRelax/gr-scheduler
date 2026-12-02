@@ -58,6 +58,7 @@ const pressControlOf = (field: PropertyField): PropertyControl => {
 
 const indexOf = (panel: PropertiesPanel, row: string): number => rowsOf(panel).indexOf(row)
 
+// Spec: T-016, PR-48, PR-49, FR-019, PR-21, PR-50, FR-006
 describe('CR-786 premise -- T-016 holds PR-48 and PR-49 as command rows with the dictionary word', () => {
   it('FR-019 holds the clause these cases quote', () => {
     expect(REQUIREMENTS).toContain(FR_019_FRONT)
@@ -85,6 +86,7 @@ describe('CR-786 premise -- T-016 holds PR-48 and PR-49 as command rows with the
   })
 })
 
+// Spec: T-016, PR-48, PR-49
 describe('T-016 -- the table order is the printed order of the panel', () => {
   it('a selected comment box shows PR-48 right after the row the table prints before it', () => {
     const before = tableNeighbourOf(PR_48, COMMENT_BOX, -1) as string
@@ -115,6 +117,7 @@ describe('T-016 -- the table order is the printed order of the panel', () => {
   })
 })
 
+// Spec: FR-038, PR-48, PR-49
 describe('FR-038 -- the button shows the dictionary word of its row in the screen language', () => {
   it.each(LANGUAGES)('PR-48 in %s: one press entrance whose word is the display-words entry', (language) => {
     const field = fieldOf(panelOf(document(), COMMENT_ITEM, language), PR_48)
@@ -127,6 +130,7 @@ describe('FR-038 -- the button shows the dictionary word of its row in the scree
   })
 })
 
+// Spec: PR-48, PR-49, CM-100, CM-101
 describe(`PR-48 / PR-49 -- ${FR_019_FRONT}`, () => {
   it('pressing PR-48 makes exactly CM-100 for the selected comment box', () => {
     const field = fieldOf(panelOf(document(), COMMENT_ITEM, 'ja'), PR_48)

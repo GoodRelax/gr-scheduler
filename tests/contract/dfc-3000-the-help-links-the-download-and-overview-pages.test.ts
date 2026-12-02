@@ -46,6 +46,7 @@ const aboutAnchorOf = (language: DisplayLanguage, preference: 'light' | 'dark' =
   return { ...drawn, anchor: found[0]! }
 }
 
+// Spec: FR-036, S-350, S-583, S-503, T-206, FR-038, T-236
 describe('DFC-3000 -- the manuscript these cases are driven by', () => {
   it('FR-036 still places two links above the basics block, names S-350 / S-583 + ?lang=, the dictionary words and S-503', () => {
     expect(REQUIREMENTS).toContain(FR_036_TWO_LINKS)
@@ -73,6 +74,7 @@ describe('DFC-3000 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: FR-036, S-350, S-583, FR-038
 describe('DFC-3000 -- FR-036 the two links the help view carries', () => {
   it.each(LANGUAGES)('%s: the upper link is S-350 with the dictionary words download', (language) => {
     expect(helpOf(language).downloadLink).toEqual({ words: linkWords('download', language), address: DOWNLOAD_ADDRESS })
@@ -90,6 +92,7 @@ describe('DFC-3000 -- FR-036 the two links the help view carries', () => {
   })
 })
 
+// Spec: FR-036, S-350, S-583, T-256, HC-1, IC-20, S-503
 describe('DFC-3000 -- FR-036 the two links as drawn', () => {
   it.each(LANGUAGES)('%s: one download link to S-350 and one overview link to S-583 + ?lang=, each opening a new tab', (language) => {
     const download = downloadAnchorOf(language).anchor

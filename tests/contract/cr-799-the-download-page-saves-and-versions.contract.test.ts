@@ -30,6 +30,7 @@ function afterHeading(block: string, heading: string): string {
   return at < 0 ? '' : block.slice(at)
 }
 
+// Spec: AG-12, FR-150
 describe('CR-799 the page has an English block and a Japanese block, each with its heading', () => {
   it.each(BLOCKS)('the %s block exists and holds its heading', (_name, block, heading) => {
     expect(block.length).toBeGreaterThan(0)

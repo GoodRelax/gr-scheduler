@@ -35,10 +35,12 @@ const SETTLE_MS = 600
 
 let browser: Browser | null = null
 
+// Spec: T-103, T-025
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-103, T-025
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -92,10 +94,12 @@ async function openedOn(viewport: { width: number; height: number }, baseURL: st
   return page
 }
 
+// Spec: MH-4, MK-1
 test('MH-4 and MK-1 still say what the cases press', () => {
   for (const said of [MH_4_KEEP_TEXT, MK_1_SCROLL]) expect(REQUIREMENTS, said).toContain(unbroken(said))
 })
 
+// Spec: MH-4
 test(`MH-4 「${MH_4_KEEP_TEXT}」: a plain wheel over the min height number being typed`, async ({ baseURL }) => {
   test.setTimeout(180_000)
   const page = await openedOn(SCREEN, baseURL)
@@ -120,6 +124,7 @@ test(`MH-4 「${MH_4_KEEP_TEXT}」: a plain wheel over the min height number bei
   }
 })
 
+// Spec: MK-1
 test(`MK-1 「${MK_1_SCROLL}」: a plain wheel over a focused task number scrolls the panel and keeps the number`, async ({
   baseURL,
 }) => {

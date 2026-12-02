@@ -12,6 +12,7 @@ const IF_1_ONLY_ON_A_CHANGE = 'SingleHtmlShell（CP-25）は重ねの絵の文�
 
 afterEach(restoreAnimationFrame)
 
+// Spec: T-065, IF-1
 describe('CR-740 the manuscript these cases are driven by', () => {
   it.each([IF_1_ONLY_WHILE_NOT_EMPTY, IF_1_LAST_CHILD, IF_1_ONLY_ON_A_CHANGE, '範囲選択をしないフレームは重ねの口に触れない'])(
     'T-065 IF-1 holds %s',
@@ -221,6 +222,7 @@ function mounted(): Mounted {
   return { host, one }
 }
 
+// Spec: T-065, IF-1, SL-3
 describe(`T-065 IF-1 -- ${IF_1_ONLY_WHILE_NOT_EMPTY}`, () => {
   it('while nothing is held the Schedule Canvas host holds the picture beneath and no overlay element', () => {
     const { host, one } = mounted()
@@ -252,6 +254,7 @@ describe(`T-065 IF-1 -- ${IF_1_ONLY_WHILE_NOT_EMPTY}`, () => {
   })
 })
 
+// Spec: T-065, IF-1
 describe(`T-065 IF-1 -- ${IF_1_LAST_CHILD}`, () => {
   it('while the rectangle is held and moved the overlay is the last child of the host, absolute, at the top-left of the picture beneath', () => {
     const { host, one } = mounted()
@@ -287,6 +290,7 @@ describe(`T-065 IF-1 -- ${IF_1_LAST_CHILD}`, () => {
   })
 })
 
+// Spec: T-065, IF-1
 describe(`T-065 IF-1 -- ${IF_1_ONLY_ON_A_CHANGE}`, () => {
   const overlayCalls = (one: Stage): readonly string[] =>
     one.calls.filter((call) => call.mouth === 'showMarqueeOverlaySvg').map((call) => call.svg)

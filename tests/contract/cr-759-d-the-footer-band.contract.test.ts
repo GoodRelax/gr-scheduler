@@ -52,6 +52,7 @@ const runsDown = (element: FakeElement): boolean => {
   return true
 }
 
+// Spec: RW-12, RW-17
 describe('CR-759 the manuscript these cases read', () => {
   it('RW-12 and RW-17 still place the count and the three entries left-packed, and the notice on a line under them', () => {
     for (const clause of [RW_12_LEFT_PACKED_ORDER, RW_12_NOTICE_LINE, RW_17_UNDER_AT_THE_LEFT, RW_17_ONE_LINE_TALLER]) {
@@ -60,6 +61,7 @@ describe('CR-759 the manuscript these cases read', () => {
   })
 })
 
+// Spec: T-346, RW-12, IC-166, IC-157, IC-158
 describe('T-346 RW-12 -- the items of the band, from the left', () => {
   it('are the count, IC-166, IC-157 and IC-158, in that order', async () => {
     const stage = await proposalsOpened(ONE_PARENT())
@@ -89,6 +91,7 @@ describe('T-346 RW-12 -- the items of the band, from the left', () => {
   })
 })
 
+// Spec: T-346, RW-17, IC-158
 describe('T-346 RW-17 -- the notice after a fix takes a line of its own under the entries, from the left', () => {
   it('is drawn as its own part of the band and reads fixedNotice', async () => {
     const stage = await fixedOnce()

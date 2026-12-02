@@ -46,6 +46,7 @@ const SX_2_BY_THE_COLUMN = '表 T-024 のうち「`IC-2` に出す」の欄が�
 const MEDIA_TYPE_SHAPE = /^[a-z]+\/[a-z0-9.+-]+$/
 const PRODUCT_OWN_TYPE = /^[a-z]+\/x-[-a-z0-9]+$/
 
+// Spec: FR-096, T-024, RW-7, SX-2, T-346, T-340
 describe('CR-768 -- the manuscript these cases read', () => {
   it('FR-096 chooses by the offered column, tells the host the table media type and forbids copying it', () => {
     for (const clause of [
@@ -82,6 +83,7 @@ describe('CR-768 -- the manuscript these cases read', () => {
   })
 })
 
+// Spec: T-024, IO-1, IO-10, IO-8, IO-4, IO-9, IO-5
 describe('CR-768 -- table T-024 carries the two new columns', () => {
   it('has nine columns, the media type and the offered column after the extension', () => {
     expect(specTable('T-024').headings).toEqual([
@@ -115,6 +117,7 @@ describe('CR-768 -- table T-024 carries the two new columns', () => {
   })
 })
 
+// Spec: IO-8, IC-2, IC-140, T-024
 describe('CR-768 -- IO-8, the Markdown row for the Delay Diagnosis Report', () => {
   it('is a Markdown format that only goes out, with the extension .md and the media type text/x-grs-markdown', () => {
     const row = rowOf('IO-8')
@@ -132,6 +135,7 @@ describe('CR-768 -- IO-8, the Markdown row for the Delay Diagnosis Report', () =
   })
 })
 
+// Spec: T-024, FR-096, IO-1, IO-2, IO-3, IO-4, IO-7, IO-8, IO-9, IO-10, IC-2, IO-5, IO-6
 describe('CR-768 -- every row of table T-024 against the rules its notes and FR-096 give', () => {
   it('a row that comes out as a file carries a media type of the type/subtype shape; a row that does not carries none', () => {
     for (const row of formatRows()) {
@@ -196,6 +200,7 @@ describe('CR-768 -- every row of table T-024 against the rules its notes and FR-
   })
 })
 
+// Spec: FR-096, T-024
 describe('CR-768 (MUST NOT) -- FR-096 does not copy a media type of the table into itself', () => {
   it(`"${FR_096_NO_COPY_OF_MEDIA_TYPE}" -- no media type of table T-024 stands in the text of FR-096`, () => {
     const text = requirementText('FR-096')

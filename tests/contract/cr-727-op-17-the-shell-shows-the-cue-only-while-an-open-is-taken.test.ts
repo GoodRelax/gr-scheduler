@@ -43,6 +43,7 @@ async function dragIs(built: ShellStage, isOver: boolean): Promise<void> {
   await built.repaint()
 }
 
+// Spec: OP-17, T-280
 describe('CR-727 the manuscript these cases are driven by', () => {
   it('OP-17 and T-280 still say when the cue is shown and refused, word for word', () => {
     for (const clause of [OP_17_SHOW, OP_17_REFUSED, OP_17_HIDE_ON_DROP, OP_17_NO_JUDGMENT]) {
@@ -51,6 +52,7 @@ describe('CR-727 the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: FR-087, OP-17
 describe(`FR-087 OP-17 -- ${OP_17_SHOW.slice(-60)}`, () => {
   it('with no file operation and no question, a drag over the window shows one cue over the Schedule Canvas', async () => {
     const built = await shellStage({ dom: true })
@@ -94,6 +96,7 @@ describe(`FR-087 OP-17 -- ${OP_17_SHOW.slice(-60)}`, () => {
   })
 })
 
+// Spec: FR-087, OP-17, OP-2, OP-19
 describe(`FR-087 OP-17 -- ${OP_17_HIDE_ON_DROP} -- the drop`, () => {
   it('dropping the file takes the cue down, and the drop opens the GRS JSON without the chooser (OP-2, OP-19)', async () => {
     const built = await shellStage({ dom: true })
@@ -108,6 +111,7 @@ describe(`FR-087 OP-17 -- ${OP_17_HIDE_ON_DROP} -- the drop`, () => {
   })
 })
 
+// Spec: FR-087, OP-17, T-280, QN-5
 describe(`FR-087 OP-17 -- ${OP_17_REFUSED}`, () => {
   it(`T-280 ${T_280_IS_OPEN_ACCEPTED} -- an open chooser stands (a file operation is in progress): no cue`, async () => {
     const built = await shellStage({ dom: true })

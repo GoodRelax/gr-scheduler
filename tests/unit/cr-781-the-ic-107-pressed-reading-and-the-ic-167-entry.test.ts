@@ -66,6 +66,7 @@ const headerWith = (readings: Partial<ScreenViewReadings>) =>
 
 const pressedIc107 = (readings: Partial<ScreenViewReadings>): boolean | undefined => headerWith(readings).find((one) => one.icon === 'IC-107')?.isPressed
 
+// Spec: RW-1, T-109, IC-107, S-451, S-445
 describe('RW-1 / T-109 IC-107 -- the pressed look is the window being open (S-451), not the diagnosis being shown (S-445)', () => {
   it('premise: IC-107 stands in the App Header', () => {
     expect(headerWith({}).some((one) => one.icon === 'IC-107')).toBe(true)
@@ -90,6 +91,7 @@ describe('RW-1 / T-109 IC-107 -- the pressed look is the window being open (S-45
   })
 })
 
+// Spec: T-109, IC-168, IC-140
 describe('T-109 -- IC-168 is a row of the report window, standing just before IC-140', () => {
   const rows = specTable('T-109').rows
 
@@ -145,6 +147,7 @@ const viewIn = (language: Language) =>
     textSizeStep: 1,
   })
 
+// Spec: T-346, RW-3, IC-168, IC-140, IC-108, RW-2
 describe('T-346 RW-3 -- the line under the title holds IC-168, IC-140 and IC-108, IC-168 first and shown with its word', () => {
   it.each<[Language]>([['ja'], ['en']])('the entries are IC-168, IC-140, IC-108 in that order (%s)', (language) => {
     expect(viewIn(language)?.toolEntries.map((one) => one.icon)).toEqual(['IC-168', 'IC-140', 'IC-108'])

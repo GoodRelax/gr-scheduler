@@ -398,6 +398,7 @@ function pagesJoined(api: WideApi, table: string): Loose[] {
   return joined
 }
 
+// Spec: AM-28
 describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as the person sees it', () => {
   it('is ok, lists the table columns with ids, ja and en, and holds as many rows as fixProposals', () => {
     const { api } = benchOf(true)
@@ -490,6 +491,7 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
   })
 })
 
+// Spec: AM-28
 describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
   it('with an empty log it answers ok with the columns and 0 rows', () => {
     const answer = benchOf(true).api.readTableRows('fixLog', '', true, 0, 100)
@@ -555,6 +557,7 @@ describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
   })
 })
 
+// Spec: AM-34, RW-20
 describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes it', () => {
   it('answers ok with a string value', () => {
     const answer = benchWithIssuedFixes().api.exportFixLogTsv()
@@ -641,6 +644,7 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
   })
 })
 
+// Spec: AM-34
 describe('AM-34 the relay: exportFixLogTsv is a tool and saves a .tsv into the save folder', () => {
   async function savingSetup(): Promise<{ started: Started; folder: string; page: FakePage }> {
     const base = mkdtempSync(join(tmpdir(), 'grs-cr814-'))
@@ -697,6 +701,7 @@ describe('AM-34 the relay: exportFixLogTsv is a tool and saves a .tsv into the s
   })
 })
 
+// Spec: AM-30
 describe('AM-30 readSchema notes -- the Comment boxes line', () => {
   it('the members table holds the line naming CommentBox.fontSizePx, 8 to 24 and null drawing 10', () => {
     const members = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
