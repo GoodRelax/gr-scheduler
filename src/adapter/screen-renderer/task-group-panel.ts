@@ -16,8 +16,10 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
+  charUnits,
   groupDepthLimit,
   keptInViewByShowMode,
+  labelWidth,
   rulerTierOf,
   timeAxisOf,
   type ScheduleLayout,
@@ -57,25 +59,6 @@ interface OpenArming {
 
 const TRUNCATION_MARK = '\u2026'
 
-// Trap: U+0100 is the boundary ScheduleLayout's LC-5 uses; change both together.
-/** @purity pure */
-function charUnits(ch: string): number {
-  return ch.charCodeAt(0) < 0x100 ? 1 : 2
-}
-
-/** @purity pure */
-function labelUnits(text: string): number {
-  let units = 0
-  for (const character of text) units += charUnits(character)
-  return units
-}
-
-// Spec: IMPS-1967
-/** @purity pure */
-function labelWidthPx(text: string, fontSizePx: number, settings: DrawnSettings): number {
-  return labelUnits(text) * fontSizePx * settings.labelCoef
-}
-
 // Spec: IMPS-1964, IMPS-1966
 /** @purity pure */
 function availableLabelWidthPx(depth: number, settings: DrawnSettings): number {
@@ -98,7 +81,7 @@ export function taskGroupTitleFontPxOf(depth: number, settings: DocumentSettings
   return depth === 1 ? drawn.taskGroupTitleFont * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFont
 }
 
-// Spec: IMPS-1962, IMPS-1970
+// Spec: IMPS-1962, IMPS-1967, IMPS-1970
 /** @purity pure */
 function labelCutToFit(
   text: string,
@@ -106,10 +89,10 @@ function labelCutToFit(
   fontSizePx: number,
   settings: DrawnSettings,
 ): string {
-  if (labelWidthPx(text, fontSizePx, settings) <= availableWidthPx) return text
+  if (labelWidth(text, fontSizePx, settings) <= availableWidthPx) return text
 
   const unitWidthPx = fontSizePx * settings.labelCoef
-  const widthForKeptPx = availableWidthPx - labelWidthPx(TRUNCATION_MARK, fontSizePx, settings)
+  const widthForKeptPx = availableWidthPx - labelWidth(TRUNCATION_MARK, fontSizePx, settings)
   let units = 0
   let kept = ''
   for (const character of text) {

@@ -11,7 +11,7 @@ import {
   type LeaderTarget,
   type ScheduleData,
 } from '../../document-model/schedule/schedule'
-import { xOfInstant, type ScheduleLayout } from '../schedule-layout/schedule-layout'
+import { charUnits, labelUnits, xOfInstant, type ScheduleLayout } from '../schedule-layout/schedule-layout'
 import { drawnAnnotationNumber, opacityOf } from './highlight-box'
 import {
   point,
@@ -258,20 +258,6 @@ function targetPointOf(snaps: readonly AnchorSnap[], target: HeldTarget, taskGro
     first ??= snap.at
   }
   return first
-}
-
-// Spec: IMPS-1939
-// Trap: repeats labelUnits in label-width.ts; change them together.
-/** @purity pure */
-function charUnits(ch: string): number {
-  return ch.charCodeAt(0) < 0x100 ? 1 : 2
-}
-
-/** @purity pure */
-function labelUnits(text: string): number {
-  let units = 0
-  for (const character of text) units += charUnits(character)
-  return units
 }
 
 // Spec: IMPS-1027, IMPS-1028

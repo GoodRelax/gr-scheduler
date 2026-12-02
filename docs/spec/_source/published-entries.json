@@ -1927,6 +1927,15 @@
      }
     },
     {
+     "name": "charUnits",
+     "note": {
+      "ja": [
+       "1 字の単位数（`FR-093` の全角 2・半角 1、境は U+0100）。",
+       "⭐ 名前の欄の切り詰め（`ScreenRenderer`）と吹き出しの折り返し（`ScheduleGeometry`）が同じ境で数えるので、1 本を公開した"
+      ]
+     }
+    },
+    {
      "name": "labelUnits",
      "note": {
       "ja": [
@@ -3441,6 +3450,24 @@
      }
     },
     {
+     "name": "escaped",
+     "note": {
+      "ja": [
+       "SVG の文字と属性の値に入れる字を逃がす（`&`・`<`・`>`・`\"`）。",
+       "⭐ 書き出しの絵（`ImageExporter`）が画面と同じ逃がし方で書くので、1 本を公開した"
+      ]
+     }
+    },
+    {
+     "name": "rounded",
+     "note": {
+      "ja": [
+       "座標を小数 2 桁へ丸めた文字にする（`NS-3`）。",
+       "⭐ 書き出しの絵（`ImageExporter`）が画面と同じ丸めで書くので、1 本を公開した"
+      ]
+     }
+    },
+    {
      "name": "isScheduleColorRow",
      "note": {
       "ja": [
@@ -3980,6 +4007,15 @@
      "note": {
       "ja": [
        "ポインターがどの領域にあるか"
+      ]
+     }
+    },
+    {
+     "name": "rectHoldsPoint",
+     "note": {
+      "ja": [
+       "矩形が点を含むか（左と上の縁は含み、右と下の縁は含まない）。",
+       "⭐ 説明の的（`ScreenRenderer`）が `regionAtPointer` と同じ縁の取り方で判じるので、1 本を公開した"
       ]
      }
     },
