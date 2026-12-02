@@ -127,7 +127,11 @@ export const dropFile = async (page: Page, name: string, text: string): Promise<
       const transfer = new DataTransfer()
       transfer.items.add(new File([text], name))
       const target = document.querySelector('[data-role="Schedule Canvas"]') as Element
-      ;(window as unknown as { __grsBeforeDrop: string }).__grsBeforeDrop = document.body.innerHTML
+      ;(window as unknown as { __grsDropChanged: boolean }).__grsDropChanged = false
+      new MutationObserver((_records, observer) => {
+        ;(window as unknown as { __grsDropChanged: boolean }).__grsDropChanged = true
+        observer.disconnect()
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true })
       for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }))
     },
     { name, text },
@@ -135,7 +139,7 @@ export const dropFile = async (page: Page, name: string, text: string): Promise<
   // Why: a dropped file opens as a replace without U-56 (OP-19), so the wait is for the open itself -- the page
   // changing; a drop that changes nothing is left to the caller's own assertion once DROP_ANSWER_MS has passed.
   await page
-    .waitForFunction(() => document.body.innerHTML !== (window as unknown as { __grsBeforeDrop: string }).__grsBeforeDrop, undefined, { timeout: DROP_ANSWER_MS })
+    .waitForFunction(() => (window as unknown as { __grsDropChanged: boolean }).__grsDropChanged, undefined, { timeout: DROP_ANSWER_MS })
     .catch(() => undefined)
   await settle(page)
 }
