@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 541 | 6830 | 10 | 3 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 158 | 856 | 13 | 0 | 0 | 0 |
+| `system` | TS-3 | - | 158 | 856 | 13 | 13 | 0 | 0 |
 | `unit` | TS-6 | - | 234 | 4289 | 5 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 960 | 12098 | 28 | 4 | 14 | 5 |
+| **all** | | | 960 | 12098 | 28 | 17 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -982,7 +982,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-239-t-457-t-460-drawing-and-naming-on-the-built-page.test.ts` | 7 | FR-001, FR-083, FR-085, FR-091 | - | T-239, T-453, T-457, T-460 | SL-4 | - | - | - | - |
 | `tests/system/t-242-mspdi-dates-apart-from-the-watermark-more.test.ts` | 1 | FR-020 | - | T-242 | WM-5 | - | - | - | - |
 | `tests/system/t-242-t-633-the-watermark-on-the-built-page.test.ts` | 5 | FR-020, FR-086 | - | T-207, T-242, T-633 | S-99a, S-100, WM-2, WM-3 | - | - | - | - |
-| `tests/system/t-257-t-344-t-602-the-holiday-settings-window.test.ts` | 4 | - | - | T-257, T-344, T-602 | RR-2, RR-3, RS-89, WB-9, WC-5 | - | - | 1: DFC-3848 | - |
+| `tests/system/t-257-t-344-t-602-the-holiday-settings-window.test.ts` | 4 | - | - | T-257, T-344, T-602 | RR-2, RR-3, RS-89, WB-9, WC-5 | - | DFC-3848 | 1: DFC-3848 | - |
 | `tests/system/t-258-the-name-list-confirmation-on-the-shipped-build.test.ts` | 3 | - | - | T-206, T-258, T-389, T-681 | CQ-2, CQ-4, IC-82, QN-1, S-242 | - | - | - | - |
 | `tests/system/t-336-enter-settles-a-name-under-the-minimized-help-more.test.ts` | 2 | FR-036 | - | T-336 | HN-3, IC-23, SK-19 | - | - | - | - |
 | `tests/system/t-349-the-branding-is-a-plain-text-link.test.ts` | 1 | FR-051 | - | T-212, T-349 | BR-5, EZ-2, S-124 | - | - | - | - |
@@ -1000,31 +1000,31 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-422-the-diagnosis-runs-any-time-and-through-am-31.test.ts` | 3 | - | - | T-422 | AM-31, DL-2, IC-107, IC-168 | - | - | - | - |
 | `tests/system/t-425-the-diagnosis-marks-a-folded-ancestor-and-the-search-reads-the-drawn-mark.test.ts` | 2 | - | - | T-425 | DG-1, DG-3, DW-1, VC-6 | - | - | - | - |
 | `tests/system/t-427-the-fix-proposal-columns-on-the-shipped-build.test.ts` | 5 | - | - | T-206, T-427 | FM-1, FM-4, FM-5, RW-9, RW-10, S-425, S-478, S-481 | - | - | - | - |
-| `tests/system/t-428-binding-parents-on-the-shipped-build.test.ts` | 3 | - | - | T-428 | NT-1, PK-17, RS-55 | - | - | 1: DFC-3844 | - |
+| `tests/system/t-428-binding-parents-on-the-shipped-build.test.ts` | 3 | - | - | T-428 | NT-1, PK-17, RS-55 | - | DFC-3844 | 1: DFC-3844 | - |
 | `tests/system/t-430-the-task-group-under-the-pointer-stays-on-a-zoom.test.ts` | 1 | FR-016 | - | T-430 | - | - | - | - | - |
-| `tests/system/t-431-the-press-order-holds-on-the-drawing-only.test.ts` | 1 | FR-016 | - | T-023a, T-431 | PTD-1 | - | - | 1: DFC-3847 | - |
+| `tests/system/t-431-the-press-order-holds-on-the-drawing-only.test.ts` | 1 | FR-016 | - | T-023a, T-431 | PTD-1 | - | DFC-3847 | 1: DFC-3847 | - |
 | `tests/system/t-432-the-arm-stays-after-a-placement.test.ts` | 1 | FR-016 | - | T-432 | - | - | - | - | - |
 | `tests/system/t-433-a-plain-wheel-past-the-ends.test.ts` | 1 | FR-016 | - | T-433 | MK-1, OPQ-1 | - | - | - | - |
 | `tests/system/t-433-one-line-and-one-notch-everywhere-more.test.ts` | 2 | FR-016 | - | T-206, T-433 | MK-3, S-514 | - | - | - | - |
-| `tests/system/t-434-the-grab-order-on-the-shipped-build.test.ts` | 6 | FR-016 | - | T-023d, T-212, T-434 | EZ-6, GR-14, GR-23, IC-7, S-439 | - | - | 1: DFC-3847 | - |
+| `tests/system/t-434-the-grab-order-on-the-shipped-build.test.ts` | 6 | FR-016 | - | T-023d, T-212, T-434 | EZ-6, GR-14, GR-23, IC-7, S-439 | - | DFC-3847 | 1: DFC-3847 | - |
 | `tests/system/t-435-the-box-grabs-on-the-shipped-build.test.ts` | 5 | FR-016 | - | T-206, T-435 | HB-10, HB-11, IC-7, S-230, S-372, S-373, SL-8 | - | - | - | - |
-| `tests/system/t-437-the-fade-grab-points.test.ts` | 2 | FR-016 | - | T-012a, T-437 | GA-8, S-208 | - | - | 1: DFC-3847 | - |
+| `tests/system/t-437-the-fade-grab-points.test.ts` | 2 | FR-016 | - | T-012a, T-437 | GA-8, S-208 | - | DFC-3847 | 1: DFC-3847 | - |
 | `tests/system/t-441-the-shown-heading-checkbox-keeps-the-host-shape.test.ts` | 1 | FR-106 | - | T-441 | - | - | - | - | - |
 | `tests/system/t-446-outside-presses-and-pictures-mid-drag-more.test.ts` | 4 | FR-152 | - | T-446 | UZ-5, UZ-11 | - | - | - | - |
-| `tests/system/t-447-the-screen-parts-on-the-shipped-build.test.ts` | 4 | FR-051 | - | T-109, T-447 | S-234 | - | - | 1: DFC-3842 | - |
-| `tests/system/t-448-the-task-group-panel-width-is-judged-on-both-panels.test.ts` | 1 | FR-052 | - | T-109, T-448 | CM-111 | - | - | 1: DFC-3849 | - |
-| `tests/system/t-449-the-command-palette-rows-on-the-shipped-build.test.ts` | 16 | FR-053 | - | T-012, T-103, T-109, T-206, T-449 | AR-3, IC-53, IC-75, S-135a, S-138, S-141, S-143, S-216, S-235, SH-5 | - | - | 3: DFC-3849, DFC-3849, DFC-3849 | - |
+| `tests/system/t-447-the-screen-parts-on-the-shipped-build.test.ts` | 4 | FR-051 | - | T-109, T-447 | S-234 | - | DFC-3842 | 1: DFC-3842 | - |
+| `tests/system/t-448-the-task-group-panel-width-is-judged-on-both-panels.test.ts` | 1 | FR-052 | - | T-109, T-448 | CM-111 | - | DFC-3849 | 1: DFC-3849 | - |
+| `tests/system/t-449-the-command-palette-rows-on-the-shipped-build.test.ts` | 16 | FR-053 | - | T-012, T-103, T-109, T-206, T-449 | AR-3, IC-53, IC-75, S-135a, S-138, S-141, S-143, S-216, S-235, SH-5 | - | DFC-3849, DFC-3849, DFC-3849 | 3: DFC-3849, DFC-3849, DFC-3849 | - |
 | `tests/system/t-450-the-search-window-follows-the-document.test.ts` | 2 | FR-151 | - | T-036, T-103, T-109, T-450 | S-99g, SK-24 | - | - | - | - |
 | `tests/system/t-451-no-key-outside-table-t-036.test.ts` | 3 | - | - | T-036, T-451 | SK-1, SK-1a, U-55 | - | - | - | - |
-| `tests/system/t-600-what-each-ruler-stage-prints.test.ts` | 6 | - | - | T-238, T-600 | S-8, S-30, S-83, S-85, S-135, S-219, TM-2, TM-3, TM-4 | - | - | 1: DFC-3848 | - |
+| `tests/system/t-600-what-each-ruler-stage-prints.test.ts` | 6 | - | - | T-238, T-600 | S-8, S-30, S-83, S-85, S-135, S-219, TM-2, TM-3, TM-4 | - | DFC-3848 | 1: DFC-3848 | - |
 | `tests/system/t-603-t-375-date-times-in-the-view-zone-and-in-the-picture.test.ts` | 2 | - | - | T-375, T-603 | TX-4, TX-9 | - | - | - | - |
 | `tests/system/t-608-the-shape-floor-and-no-draw-all-count.test.ts` | 3 | - | - | T-608 | GA-9, S-49, S-236 | - | - | - | - |
 | `tests/system/t-609-pinned-task-groups-on-the-shipped-build.test.ts` | 3 | FR-098 | - | T-206, T-609 | S-151, S-214 | - | - | - | - |
-| `tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts` | 4 | FR-055 | - | T-203, T-621 | - | - | - | 1: DFC-3845 | - |
+| `tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts` | 4 | FR-055 | - | T-203, T-621 | - | - | DFC-3845 | 1: DFC-3845 | - |
 | `tests/system/t-623-the-record-keeps-the-newest-more.test.ts` | 1 | FR-102 | - | T-206, T-623 | S-207 | - | - | - | - |
 | `tests/system/t-627-highlight-and-comment-boxes-on-the-shipped-build.test.ts` | 4 | FR-019, FR-320, FR-323 | - | T-016, T-109, T-206, T-217, T-625, T-627, T-628 | HB-12, S-208, S-312 | - | - | - | - |
 | `tests/system/t-668-the-agent-api-entrance-and-its-memory.test.ts` | 3 | - | - | T-666, T-668 | IC-20 | - | - | - | - |
-| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | 5 | - | - | T-236, T-390, T-391, T-680, T-683 | IN-4, MK-13, S-147, S-201, S-202, S-214, SK-4 | - | - | 1: DFC-3846 | - |
+| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | 5 | - | - | T-236, T-390, T-391, T-680, T-683 | IN-4, MK-13, S-147, S-201, S-202, S-214, SK-4 | - | DFC-3846 | 1: DFC-3846 | - |
 | `tests/system/t-684-the-scrollbar-hint-leaves-with-the-pointer.test.ts` | 1 | FR-037 | - | T-212, T-684 | S-124, S-439 | - | - | - | - |
 | `tests/system/t-685-the-screen-language-stays-out-of-the-document.test.ts` | 3 | FR-038 | - | T-685 | - | - | - | - | - |
 | `tests/system/t-700-the-display-settings-on-the-shipped-build.test.ts` | 8 | FR-039 | - | T-109, T-215, T-252, T-700 | DS-1, DS-4, DS-6, DS-7, DS-9, IC-104, IC-105, K-85, K-125, S-1, S-3, S-4, S-70, S-76, S-79 | - | - | - | - |
