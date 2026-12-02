@@ -944,12 +944,59 @@ export const SCHEDULE_FILTER_BAR_ROLE = 'Filtered by Checks Bar'
 
 const SCHEDULE_FILTER_ENTRY = 'IC-143'
 
+// Spec: TV-11, U-32
+// Why: the Schedule Canvas range the regions laid out, read off the table windows that carry it; undefined while
+// no table window is out, and then no filter stands either.
+/** @purity pure */
+function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
+  return (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+}
+
+// Spec: TV-11, U-32, U-67
+// Why: under the band, the Schedule Canvas starts at the band's lower edge, so the panels start there too;
+// placed at the header's lower edge, the band covers the panels' top edge and the head controls (DFC-3852).
+/** @purity pure */
+function scheduleCanvasTopPx(view: ScreenView, headerTopPx: number): number {
+  const canvas = tableWindowCanvasOf(view)
+  if ((view.scheduleFilterBar ?? null) === null || canvas === undefined) return headerTopPx
+  return canvas.y
+}
+
+// Spec: TV-11, U-32
+// Why: both panels start where the Schedule Canvas starts (scheduleCanvasTopPx), below the band while it stands.
+// Trap: called on a frame change; a band that comes or goes moves the scrollbar tracks, so the frame changes too.
+/** @purity non-pure */
+function placePanels(view: ScreenView, panels: { readonly taskGroupPanel: HTMLElement; readonly propertiesPanel: HTMLElement }, top: number): void {
+  const { taskGroupPanel, propertiesPanel } = panels
+  const titleEdge = panelEdge(view.frame, 'taskGroupPanel')
+  taskGroupPanel.setAttribute(
+    'style',
+    (titleEdge === null
+      ? STYLE.hidden
+      : STYLE.taskGroupPanel +
+          `left:0;top:${top}px;width:${titleEdge.x}px;bottom:0;`) + zIndexStyle('UZ-11'),
+  )
+  if (view.propertiesPanel === null) {
+    propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))
+    return
+  }
+  const propertiesEdge = panelEdge(view.frame, 'propertiesPanel')
+  const place =
+    propertiesEdge === null
+      ? `right:0;top:${top}px;bottom:0;width:max-content;`
+      : `left:${propertiesEdge.x + propertiesEdge.width}px;` +
+        `top:${top}px;right:0;bottom:0;`
+  propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
+  // Why: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
+  fitPanelFields(propertiesPanel)
+}
+
 // Spec: TV-11, U-67, S-497, S-498
 // Why: in the band the shell takes off the Schedule Canvas (TV-11); a filter stands only while its window is out.
 /** @purity non-pure */
 function scheduleFilterBarElements(host: Document, view: ScreenView): readonly HTMLElement[] {
   const bar = view.scheduleFilterBar ?? null
-  const canvas = (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+  const canvas = tableWindowCanvasOf(view)
   if (bar === null || canvas === undefined) return []
   const height = NOT_STORED_SCHEDULE_FILTER_BAR_SIZES['S-497']
   const band = made(host, 'div',
@@ -1038,6 +1085,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   // Why: the order they are added is the Tab order, so it follows the drawn run from left to right.
   const head = [collapseEveryTaskGroup, openLevelZero, openEveryTaskGroup, addTopTaskGroup, deleteEveryTaskGroup]
   taskGroupPanel.append(...head, headFoldedTaskGroups)
+  const panels = { taskGroupPanel, propertiesPanel }
 
   root.append(...Object.values(layers))
   wiring.mount.append(root)
@@ -1126,31 +1174,6 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   /** @purity non-pure */
-  function placePanels(view: ScreenView): void {
-    const titleEdge = panelEdge(view.frame, 'taskGroupPanel')
-    taskGroupPanel.setAttribute(
-      'style',
-      (titleEdge === null
-        ? STYLE.hidden
-        : STYLE.taskGroupPanel +
-            `left:0;top:${headerTopPx()}px;width:${titleEdge.x}px;bottom:0;`) + zIndexStyle('UZ-11'),
-    )
-    if (view.propertiesPanel === null) {
-      propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))
-      return
-    }
-    const propertiesEdge = panelEdge(view.frame, 'propertiesPanel')
-    const place =
-      propertiesEdge === null
-        ? `right:0;top:${headerTopPx()}px;bottom:0;width:max-content;`
-        : `left:${propertiesEdge.x + propertiesEdge.width}px;` +
-          `top:${headerTopPx()}px;right:0;bottom:0;`
-    propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
-    // Why: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
-    fitPanelFields(propertiesPanel)
-  }
-
-  /** @purity non-pure */
   function redrawOpenModal(surfaceModal: ScreenView['openModal']): void {
     const drawnModal = surfaceModal === null ? null : modalElement(host, surfaceModal, anchorsOf('openModal'))
     modalLayer.replaceChildren(...(drawnModal === null ? [] : [drawnModal.element]))
@@ -1223,7 +1246,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       const taskGroupsTop = taskGroupsTopPx(view.taskGroupPanel)
       for (const corner of head) {
         if (taskGroupsTop === null) corner.removeAttribute('data-corner-band')
-        else corner.setAttribute('data-corner-band', String(taskGroupsTop - headerTopPx()))
+        else corner.setAttribute('data-corner-band', String(taskGroupsTop - scheduleCanvasTopPx(view, headerTopPx())))
       }
       markHeadEntries(
         { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, addTopTaskGroup, deleteEveryTaskGroup },
@@ -1274,7 +1297,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
 
     if (changed('framePlace') || changed('commandPalette')) reportPaletteBand()
-    if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view)
+    if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view, panels, scheduleCanvasTopPx(view, headerTopPx()))
     if (isHeaderMoved || changed('notices')) {
       noticeLayer.setAttribute('style', STYLE.notices + `top:${headerTopPx()}px;` + zIndexStyle('UZ-4'))
     }

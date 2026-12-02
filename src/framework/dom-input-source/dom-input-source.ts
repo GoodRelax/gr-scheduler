@@ -182,6 +182,8 @@ export function domInputSource(
   }
 
   // Trap: capture on the root; the svg subtree is replaced every draw and loses its capture.
+  // Trap: the browser shows the capturing element's cursor while captured; single-html-shell.ts writes the
+  // pointer shape onto this same element (DFC-3853), so change both together.
   /** @purity non-pure */
   function holdPointer(pointerId: number): void {
     host.document.documentElement.setPointerCapture(pointerId)

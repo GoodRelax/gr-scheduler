@@ -54,6 +54,7 @@ import {
   type FrameLoop,
   type FullScreenHost,
   type PointerShape,
+  type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
 import { EMBEDDED_DOCUMENT_ELEMENT_ID, readBuildVersionUtc, STARTUP_TEMPLATE_ELEMENT_ID } from './document-file-flow'
@@ -485,6 +486,24 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
   })
 }
 
+// Spec: IN-2, IMPS-1628, IMPS-1270
+// Why: a held press captures the pointer on the document element (dom-input-source.ts holdPointer), and while
+// it is captured the browser shows the capturing element's cursor, not the one under the pointer; without the
+// document element's own cursor a drag shows the plain arrow (DFC-3853).
+// Trap: dom-input-source.ts picks the capturing element; change both together.
+/** @purity non-pure */
+function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement): ShowPointerShape {
+  let pointerShapeShown = ''
+  /** @purity non-pure */
+  return (shape: PointerShape | null): void => {
+    const spelling = shape ?? ''
+    if (spelling === pointerShapeShown) return
+    pointerShapeShown = spelling
+    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
+    document.documentElement.style.cursor = spelling
+  }
+}
+
 // Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
 function boot(): void {
@@ -630,14 +649,7 @@ function boot(): void {
       screenSurface.showScreenView(view)
     },
   }
-  let pointerShapeShown = ''
-  /** @purity non-pure */
-  const showPointerShape = (shape: PointerShape | null): void => {
-    const spelling = shape ?? ''
-    if (spelling === pointerShapeShown) return
-    pointerShapeShown = spelling
-    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
-  }
+  const showPointerShape = pointerShapeWriter(scheduleCanvas, screenParts)
 
   const running = frameLoop(
     domSvgSurface(scheduleCanvas),
