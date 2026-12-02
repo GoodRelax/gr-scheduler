@@ -283,7 +283,7 @@ export function linkedWordsOf(word: string): LinkedWords | null {
 /** @purity pure */
 function settingsFilledWord(word: string): string {
   const settings: Readonly<Record<string, unknown>> = SETTINGS_CONSTANTS
-  return word.replace(SETTING_SLOT, (slot: string, name: string) => {
+  return word.replace(SETTING_SLOT, /** @purity semi-pure-immutable */ (slot: string, name: string) => {
     const value = Object.hasOwn(settings, name) ? settings[name] : undefined
     return typeof value === 'number' || typeof value === 'string' ? String(value) : slot
   })

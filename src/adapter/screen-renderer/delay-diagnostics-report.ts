@@ -495,7 +495,7 @@ function shownTaskGroupsFrom(look: TableLook, all: readonly ShownTaskGroup[]): r
 // Spec: RW-9, SV-18, DT-1
 /** @purity pure */
 function reportWidthSamplesIn(all: readonly ShownTaskGroup[], language: DisplayLanguage): (column: string) => readonly string[] | null {
-  return (column) => {
+  return /** @purity semi-pure-immutable */ (column) => {
     if (!MEASURED_COLUMNS.includes(column)) return null
     if (column === STATUS_COLUMN) return DELAY_REPORT_STATUSES.map((status) => statusWordOf(status, language))
     if (column === TASK_TYPE_COLUMN) return taskTypeWordsIn(language)
@@ -687,7 +687,7 @@ export function delayReportTableRows(
   const times = shownTimesOf(schedule, settings.isTimeOfDayVisible, settings.viewTimeZone)
   const withCells = taskGroupsWithCells(delayDiagnosticsReportRows(report, schedule), look.language, times)
   const checked = new Set(shownRowKeysOf('delayDiagnosisReportWindow', view))
-  return shownTaskGroupsFrom({ word: look.word, view }, withCells).map((shown) => {
+  return shownTaskGroupsFrom({ word: look.word, view }, withCells).map(/** @purity semi-pure-immutable */ (shown) => {
     const shownText = visibilityLabelOf(checked.has(shown.row.taskUid) ? SHOW_VALUE : HIDE_VALUE, look.language) ?? ''
     const cells = DELAY_REPORT_COLUMNS.map((column, at) => ({
       column,
@@ -729,7 +729,7 @@ export function delayDiagnosticsReportShowingRow(
 /** @purity pure */
 function filtersShowing(shown: ShownTaskGroup, view: TableView): TableView {
   const columns = REPORT_TABLE
-  return withShownFilters(view, shownFiltersOf(view.columnFilters, DELAY_REPORT_COLUMNS).flatMap((filter) => {
+  return withShownFilters(view, shownFiltersOf(view.columnFilters, DELAY_REPORT_COLUMNS).flatMap(/** @purity semi-pure-immutable */ (filter) => {
     if (filteredTableRows([shown], columns, [filter], null).length > 0) return [filter]
     const values = new Set(columns.values[filter.column]?.(shown) ?? [])
     const kept = { ...filter, hiddenValues: filter.hiddenValues.filter((value) => !values.has(value)) }
@@ -1232,7 +1232,7 @@ function fixWindowTableOf(
 // Why: FM-1's value is a check box, narrower than its heading word and IC-122, so the heading alone sets its width.
 /** @purity pure */
 function fixWidthSamplesIn(all: readonly ShownFixRow[], language: DisplayLanguage): (column: string) => readonly string[] | null {
-  return (column) => {
+  return /** @purity semi-pure-immutable */ (column) => {
     if (DEFAULT_WIDTH_FIX_COLUMNS.includes(column)) return null
     if (column === FIX_CHECK_COLUMN) return []
     if (column === FIX_TASK_TYPE_COLUMN) return taskTypeWordsIn(language)
@@ -1275,7 +1275,7 @@ function fixCellViewOf(shown: ShownFixRow, row: FixProposalRow, values: DelayFix
 
 /** @purity pure */
 function fixRowViewsOf(found: readonly ShownFixRow[], values: DelayFixWindowValues, words: FixWords): readonly DelayFixRowView[] {
-  return found.map((shown) => {
+  return found.map(/** @purity pure */ (shown) => {
     const row = proposalOf(shown)
     return {
       cells: shown.cells,
@@ -1327,7 +1327,7 @@ function isAdoptable(row: FixProposalRow): boolean {
 /** @purity pure */
 function byHandKeysOf(tables: DelayFixTables, values: DelayFixWindowValues, words: FixWords): readonly string[] {
   const shown = foundFixRowsOf(shownFixRowsOf('proposals', tables, words), '', values.views.proposals)
-  return shown.flatMap((one) => {
+  return shown.flatMap(/** @purity pure */ (one) => {
     const row = proposalOf(one)
     return row === null || row.fixKind === 'automatic' ? [] : [row.key]
   })
@@ -1617,7 +1617,7 @@ export function delayDiagnosticsReportWithInput(
 ): { readonly window: DelayDiagnosticsReportWindow | null; readonly view: TableView } {
   if (window === null || input === undefined) return { window, view }
   const typed = input.word === null ? window : { ...window, panel: { ...window.panel, word: input.word } }
-  return input.changes.reduce((held, change) => {
+  return input.changes.reduce(/** @purity pure */ (held, change) => {
     if (held.window === null) return held
     if (change.kind === 'fixPick') return { ...held, window: delayDiagnosticsReportWithPick(held.window, change) }
     const values = delayFixValuesOf(held.window)

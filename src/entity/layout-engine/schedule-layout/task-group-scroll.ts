@@ -38,7 +38,7 @@ export function scrollOffsetOf(
 /** @purity pure */
 export function scrolledTaskGroups(taskGroups: readonly TaskGroupPlacement[], offsetY: number): readonly TaskGroupPlacement[] {
   if (offsetY === 0) return taskGroups
-  return taskGroups.map((taskGroup) => {
+  return taskGroups.map(/** @purity pure */ (taskGroup) => {
     if (taskGroup.isPinned === true) return taskGroup
     return {
       ...taskGroup,

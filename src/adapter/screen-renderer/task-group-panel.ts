@@ -547,7 +547,7 @@ export function drawnTaskGroupBoxesOf(
   regions: ScreenRegions,
 ): readonly { readonly taskGroupId: string; readonly box: ScreenRect }[] {
   const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
-  return layout.taskGroups.flatMap((taskGroup) => {
+  return layout.taskGroups.flatMap(/** @purity pure */ (taskGroup) => {
     const top = Math.max(taskGroup.y, taskGroup.isPinned === true ? regions.taskGroupArea.y : scrollTop)
     const bottom = Math.min(taskGroup.y + taskGroup.height, regions.taskGroupArea.y + regions.taskGroupArea.height)
     if (bottom <= top) return []

@@ -287,7 +287,7 @@ function widthSamplesIn(all: SearchRows, panel: SearchPanelSession, language: Di
     ? all.taskRows.map((row) => taskCells(row, language, times))
     : all.commentBoxRows.map(commentBoxCells)
   const columns = TABLE_COLUMNS[panel.table]
-  return (column) => {
+  return /** @purity semi-pure-immutable */ (column) => {
     if (!MEASURED_COLUMNS.has(column)) return null
     if (column === STATUS_COLUMN) return SEARCH_TASK_STATES.map((state) => stateWordOf(state, language))
     if (column === TASK_TYPE_COLUMN) return taskTypeWordsIn(language)

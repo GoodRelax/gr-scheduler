@@ -137,7 +137,7 @@ function valueOf(host: Document, row: { readonly value: string; readonly parts?:
     value.textContent = row.value
     return value
   }
-  row.parts.forEach((part, at) => {
+  row.parts.forEach(/** @purity non-pure */ (part, at) => {
     const cell = made(host, 'span', PART_STYLE)
     cell.textContent = part
     value.append(cell)
@@ -152,7 +152,7 @@ function valueOf(host: Document, row: { readonly value: string; readonly parts?:
 /** @purity non-pure */
 function alignLabels(drawn: Element): void {
   const columns = columnsOf.get(drawn) ?? []
-  columns.forEach((cells, at) => {
+  columns.forEach(/** @purity non-pure */ (cells, at) => {
     if (cells.length === 0) return
     const widest = Math.max(...cells.map((cell) => cell.getBoundingClientRect().width))
     const style = at === 0 ? LABEL_STYLE : PART_STYLE

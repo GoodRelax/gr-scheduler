@@ -182,7 +182,7 @@ function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolea
   const placedGroups = [...placed].flatMap((id) => byId.get(id) ?? [])
   const keptByExpanded = keptInViewByShowMode(placedGroups)
   const depthOf = new Map(placedTaskGroups.map((taskGroup) => [taskGroup.taskGroupId, taskGroup.depth] as const))
-  return (schedule.taskGroups ?? []).some((child) => {
+  return (schedule.taskGroups ?? []).some(/** @purity pure */ (child) => {
     if (parentIdOf(child) !== taskGroupId) return false
     const depth = depthOf.get(child.id)
     if (depth === undefined) return true

@@ -74,13 +74,13 @@ export function tasksRankedByTheTaskGroupTree(data: ScheduleData): readonly Task
   }
   const placeOf = new Map<number, number>()
   for (const kin of family.values()) {
-    const ordered = [...kin].sort((a, b) => {
+    const ordered = [...kin].sort(/** @purity pure */ (a, b) => {
       const byTaskGroup = rankOf(a) - rankOf(b)
       return byTaskGroup !== 0 ? byTaskGroup : compareByStackOrder(a, b)
     })
     ordered.forEach((task, at) => placeOf.set(task.uid, at))
   }
-  return tasks.map((task) => {
+  return tasks.map(/** @purity pure */ (task) => {
     const at = placeOf.get(task.uid)
     return at === undefined || task.siblingIndex === at ? task : { ...task, siblingIndex: at }
   })
@@ -119,7 +119,7 @@ export function reorderTaskGroupSiblings(
   if (refusals.length > 0) return refused(refusals)
 
   const rank = new Map(ordered.map((id, at) => [id, at]))
-  const next = groups.map((one) => {
+  const next = groups.map(/** @purity pure */ (one) => {
     const place = rank.get(one.id)
     return place === undefined || place === one.siblingIndex ? one : { ...one, siblingIndex: place }
   })
@@ -196,7 +196,7 @@ export function moveTaskGroup(
   const rank = new Map(placed.map((one, at) => [one.id, at]))
   const left = siblingsInOrder(groups, moved.parentTaskGroupId, command.taskGroupId)
   const leftRank = new Map(left.map((one, at) => [one.id, at]))
-  const next = groups.map((one) => {
+  const next = groups.map(/** @purity pure */ (one) => {
     if (one.id === command.taskGroupId) return movedTaskGroupOf(one, command, rank.get(one.id) ?? landing)
     const place = rank.get(one.id) ?? leftRank.get(one.id)
     return place === undefined || place === one.siblingIndex ? one : { ...one, siblingIndex: place }

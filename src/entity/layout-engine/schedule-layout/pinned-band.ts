@@ -80,7 +80,7 @@ export function liftedTaskGroups(
   },
 ): readonly TaskGroupPlacement[] {
   const kept = taskGroupPlacements.filter((taskGroup) => !band.droppedPinnedIds.has(taskGroup.taskGroupId))
-  return kept.map((taskGroup) => {
+  return kept.map(/** @purity pure */ (taskGroup) => {
     const shift = band.shiftByTaskGroupId.get(taskGroup.taskGroupId) ?? 0
     const isPinned = band.pinnedIdsPlaced.has(taskGroup.taskGroupId)
     if (shift === 0 && !isPinned) return taskGroup
@@ -100,7 +100,7 @@ export function shiftedPlacements(
   droppedPinnedIds: ReadonlySet<string>,
 ): readonly TaskPlacement[] {
   const kept = placements.filter((one) => !droppedPinnedIds.has(one.taskGroupId))
-  return kept.map((one) => {
+  return kept.map(/** @purity pure */ (one) => {
     const shift = shiftByTaskGroupId.get(one.taskGroupId) ?? 0
     return shift === 0 ? one : { ...one, y: one.y + shift }
   })

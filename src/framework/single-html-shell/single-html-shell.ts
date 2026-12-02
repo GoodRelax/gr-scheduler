@@ -121,12 +121,12 @@ function isPageFullScreen(): boolean {
 // Why: Space presses a button on the key's release, so its click and change arrive after the frame keydown asked.
 /** @purity non-pure */
 function watchPageHappenings(loopOf: () => FrameLoop | null): void {
-  document.addEventListener('fullscreenchange', () => {
+  document.addEventListener('fullscreenchange', /** @purity non-pure */ () => {
     if (!isPageFullScreen()) pageEscapeKeyLock().unlock()
     loopOf()?.fullScreenChanged(isPageFullScreen())
   })
   window.addEventListener('keyup', () => loopOf()?.pressContinued())
-  window.addEventListener('change', (event) => {
+  window.addEventListener('change', /** @purity non-pure */ (event) => {
     if (isHostPickerValue(event.target)) loopOf()?.pressContinued()
   })
   watchFileDrags(loopOf)
@@ -137,17 +137,17 @@ function watchPageHappenings(loopOf: () => FrameLoop | null): void {
 /** @purity non-pure */
 function watchFileDrags(loopOf: () => FrameLoop | null): void {
   let depth = 0
-  window.addEventListener('dragenter', (event) => {
+  window.addEventListener('dragenter', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event)) return
     depth += 1
     if (depth === 1) loopOf()?.fileDragMoved(true)
   })
-  window.addEventListener('dragleave', (event) => {
+  window.addEventListener('dragleave', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event) || depth === 0) return
     depth -= 1
     if (depth === 0) loopOf()?.fileDragMoved(false)
   })
-  window.addEventListener('drop', (event) => {
+  window.addEventListener('drop', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event)) return
     depth = 0
     loopOf()?.fileDragMoved(false)
@@ -197,7 +197,7 @@ function pageFullScreenHost(): FullScreenHost {
     requestFullScreen: () => {
       const escapeKey = pageEscapeKeyLock()
       escapeKey.lock()
-      return askFullScreenOf(root.requestFullscreen?.bind(root)).catch((error: unknown) => {
+      return askFullScreenOf(root.requestFullscreen?.bind(root)).catch(/** @purity non-pure */ (error: unknown) => {
         escapeKey.unlock()
         throw error
       })
@@ -472,7 +472,7 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
   let relayLink: AgentApiRelayLink | null = null
-  running.watchAgentApiEnabling((isEnabled) => {
+  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled) => {
     relayLink?.close()
     relayLink = null
     if (!isEnabled) {
@@ -706,7 +706,7 @@ function boot(): void {
   watchPageHappenings(() => loop)
 
   // Why: returnValue too, because older browsers of table T-003 gate the prompt on it.
-  window.addEventListener('beforeunload', (event) => {
+  window.addEventListener('beforeunload', /** @purity non-pure */ (event) => {
     if (isLeavingForReset || loop?.hasUnsavedEdits() !== true) return
     event.preventDefault()
     event.returnValue = ''

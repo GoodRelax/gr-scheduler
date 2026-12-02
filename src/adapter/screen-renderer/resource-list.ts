@@ -254,7 +254,7 @@ function lineLabelOf(column: string, value: string, language: DisplayLanguage): 
 
 /** @purity pure */
 function widthSamplesIn(all: readonly ResourceLine[], language: DisplayLanguage): (column: string) => readonly string[] | null {
-  return (column) => {
+  return /** @purity semi-pure-immutable */ (column) => {
     if (!MEASURED_COLUMNS.includes(column)) return null
     if (column === CHOSEN_COLUMN) return [iconLabel(CHOSEN_ENTRY, language), iconLabel(UNCHOSEN_ENTRY, language)]
     const at = RESOURCE_LIST_COLUMNS.indexOf(column)

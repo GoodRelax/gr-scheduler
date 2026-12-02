@@ -176,7 +176,7 @@ const NO_PICKS: NonNullable<DelayDiagnosticsReportWindow['fixes']>['picks'] = {}
 /** @purity non-pure */
 export function delayFixTablesKeeper() {
   let made: { readonly of: Document; readonly report: DelayDiagnosticsReport; readonly picks: typeof NO_PICKS; readonly rows: readonly FixProposalRow[] } | null = null
-  return (diagnosis: { readonly of: Document; readonly report: DelayDiagnosticsReport }, window: DelayDiagnosticsReportWindow, log: readonly FixLogRow[]): DelayFixTables => {
+  return /** @purity non-pure */ (diagnosis: { readonly of: Document; readonly report: DelayDiagnosticsReport }, window: DelayDiagnosticsReportWindow, log: readonly FixLogRow[]): DelayFixTables => {
     const picks = window.fixes?.picks ?? NO_PICKS
     const isFresh = made !== null && made.of === diagnosis.of && made.report === diagnosis.report && made.picks === picks
     if (made === null || !isFresh) {

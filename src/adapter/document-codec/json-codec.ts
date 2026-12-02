@@ -342,7 +342,7 @@ function settledReading(
 
 /** @purity pure */
 function byKey<Key extends number | string>(keyOf: (row: never) => Key): (a: unknown, b: unknown) => number {
-  return (a, b) => {
+  return /** @purity pure */ (a, b) => {
     const left = keyOf(a as never)
     const right = keyOf(b as never)
     return left < right ? -1 : left > right ? 1 : 0

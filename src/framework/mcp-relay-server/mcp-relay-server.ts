@@ -513,7 +513,7 @@ function acceptUpgrade(state: RelayState, request: IncomingMessage, socket: Sock
   let hasPresentedKey = false
   const link = openWebSocket(
     socket,
-    (text) => {
+    /** @purity non-pure */ (text) => {
       if (hasPresentedKey) {
         if (state.page === link) handlePageMessage(state, text)
         return
@@ -562,16 +562,16 @@ function pageAnswerOf(
   deadlineMs: number,
   canceled: Promise<null>,
 ): Promise<RelayedAnswer | null | 'timedOut'> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => {
+  return new Promise(/** @purity non-pure */ (resolve) => {
+    const timer = setTimeout(/** @purity non-pure */ () => {
       state.pageCalls.delete(callId)
       resolve('timedOut')
     }, Math.min(deadlineMs, LONGEST_TIMER_MS))
-    state.pageCalls.set(callId, (received) => {
+    state.pageCalls.set(callId, /** @purity non-pure */ (received) => {
       clearTimeout(timer)
       resolve(received)
     })
-    void canceled.then(() => {
+    void canceled.then(/** @purity non-pure */ () => {
       clearTimeout(timer)
       state.pageCalls.delete(callId)
     })
@@ -590,7 +590,7 @@ function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<nul
   const answer = pageAnswerOf(state, callId, deadlineMs, canceled)
   const caller = state.callerName === null ? {} : { callerName: state.callerName }
   sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params, ...caller }))
-  return answer.then((received): PageReply => {
+  return answer.then(/** @purity non-pure */ (received): PageReply => {
     if (received === 'timedOut') return { unanswered: relayTimedOutResult(call.member, deadlineMs) }
     if (received === null) return { unanswered: pageNotConnectedResult(state.pageUrl) }
     if ('error' in received) logAt(state, 'error', `${call.member} failed in the page: ${received.error.message}`)
@@ -750,7 +750,7 @@ async function saveResultOf(
 
 /** @purity non-pure */
 function noticeOrTimeout(state: RelayState, waitMilliseconds: number, canceled: Promise<null>): Promise<void> {
-  return new Promise((resolve) => {
+  return new Promise(/** @purity non-pure */ (resolve) => {
     /** @purity non-pure */
     const done = (): void => {
       clearTimeout(timer)
@@ -809,7 +809,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   const saves = isSaving && isPlainRecord(toolArguments) && toolArguments[FILE_NAME_KEY] !== undefined
   const cancelKey = JSON.stringify(id)
   let cancel = (): void => undefined
-  const canceled = new Promise<null>((resolve) => {
+  const canceled = new Promise<null>(/** @purity non-pure */ (resolve) => {
     cancel = () => resolve(null)
   })
   state.mcpCancels.set(cancelKey, cancel)
@@ -996,7 +996,7 @@ function handleMcpLine(state: RelayState, line: string): void {
     handleMcpNotification(state, method, params)
     return
   }
-  answerMcpRequest(state, id, method, params).catch((error: unknown) => {
+  answerMcpRequest(state, id, method, params).catch(/** @purity non-pure */ (error: unknown) => {
     logAt(state, 'error', `${method} failed: ${String(error)}`)
     writeMcp(state, { id, error: { code: INTERNAL_ERROR, message: String(error) } })
   })
@@ -1019,16 +1019,16 @@ function readMcpInput(state: RelayState): () => void {
   }
   input.setEncoding('utf8')
   input.on('data', onData)
-  return () => {
+  return /** @purity non-pure */ () => {
     input.removeListener('data', onData)
   }
 }
 
 /** @purity non-pure */
 function listenOnLoopback(server: Server): Promise<number> {
-  return new Promise((resolve, reject) => {
+  return new Promise(/** @purity non-pure */ (resolve, reject) => {
     server.once('error', reject)
-    server.listen(ANY_FREE_PORT, LOOPBACK, () => {
+    server.listen(ANY_FREE_PORT, LOOPBACK, /** @purity non-pure */ () => {
       server.removeListener('error', reject)
       resolve((server.address() as AddressInfo).port)
     })
@@ -1071,7 +1071,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     sockets: new Set(),
     mcpCancels: new Map(),
   }
-  server.on('connection', (socket: Socket) => {
+  server.on('connection', /** @purity non-pure */ (socket: Socket) => {
     state.sockets.add(socket)
     socket.on('close', () => state.sockets.delete(socket))
   })

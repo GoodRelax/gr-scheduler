@@ -140,7 +140,7 @@ function withWorkingTimes(calendar: Calendar, before: WorkingCalendar, workingTi
 function withWorkingDayTypes(calendar: Calendar, workingDayTypes: readonly number[]): Calendar {
   const worked = new Set<number>(workingDayTypes)
   let changed = false
-  const held: WeekDay[] = (calendar.weekDays ?? []).map((one) => {
+  const held: WeekDay[] = (calendar.weekDays ?? []).map(/** @purity non-pure */ (one) => {
     const dayWorking = worked.has(one.dayType)
     if (one.dayWorking === dayWorking) return one
     changed = true
@@ -181,7 +181,7 @@ function withExceptions(calendar: Calendar, exceptions: readonly Exception[] | u
 // so it is matched to the held row at its place in the list.
 /** @purity pure */
 function stampedExceptions(held: readonly Exception[], incoming: readonly Exception[]): Exception[] {
-  return incoming.map((one, index) => {
+  return incoming.map(/** @purity pure */ (one, index) => {
     const before = held[index]
     const fromDate = writtenDayText(before?.fromDate, one.fromDate, textOfDayStart)
     const toDate = writtenDayText(before?.toDate, one.toDate, textOfDayEnd)

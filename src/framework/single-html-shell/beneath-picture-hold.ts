@@ -83,7 +83,7 @@ function isSameBeneathPictureKey(held: BeneathPictureKey, now: BeneathPictureKey
 /** @purity non-pure */
 export function beneathPictureHoldOf(): (...inputs: BeneathPictureInputs) => string {
   let held: HeldBeneathPicture | null = null
-  return (...inputs) => {
+  return /** @purity non-pure */ (...inputs) => {
     const [, , , , , , picture] = inputs
     if (picture !== 'screen') return svgFromSchedule(...inputs)
     const key = beneathPictureKeyOf(inputs)

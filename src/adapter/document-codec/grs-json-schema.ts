@@ -4516,7 +4516,7 @@ function objectFaults(value: Readonly<Record<string, unknown>>, node: SchemaNode
 // Why: no alternative is nearer than another, so the faults of each are not told; only that none fits.
 /** @purity pure */
 function alternativeFaults(value: unknown, alternatives: readonly SchemaNode[], at: string, out: JsonFault[]): void {
-  const fits = alternatives.some((one) => {
+  const fits = alternatives.some(/** @purity pure */ (one) => {
     const tried: JsonFault[] = []
     collectFaults(value, one, at, tried)
     return tried.length === 0

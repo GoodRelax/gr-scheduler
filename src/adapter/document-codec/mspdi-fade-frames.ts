@@ -138,7 +138,7 @@ export function fadeOfPassthrough(
   const values = passthrough?.[VALUE]
   if (passthrough === undefined || values === undefined || fadeColumns.size === 0) return { ...(passthrough === undefined ? {} : { passthrough }) }
   const found: { -readonly [K in FadeColumn]?: number } = {}
-  const kept = (Array.isArray(values) ? values : [values]).map((one: MspdiValue): MspdiValue => {
+  const kept = (Array.isArray(values) ? values : [values]).map(/** @purity non-pure */ (one: MspdiValue): MspdiValue => {
     if (!isHeldValues(one)) return one
     const fieldId = wholeNumberOf(fieldOf(one, 'FieldID'))
     const column = fieldId === null ? undefined : fadeColumns.get(fieldId)
@@ -185,7 +185,7 @@ export function claimedFrames(scheduleData: ScheduleData, run: ExportRun): reado
         + 'source wrote (EX-6)'))
       continue
     }
-    const free = [preferred, ...CUSTOM_FIELD_FRAMES].find((frame) => {
+    const free = [preferred, ...CUSTOM_FIELD_FRAMES].find(/** @purity semi-pure-mutable */ (frame) => {
       const standing = spokenFor.get(frame.fieldId)
       return (standing === undefined || standing === alias)
         && !claimed.some((one) => one.fieldId === frame.fieldId)

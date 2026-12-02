@@ -132,7 +132,7 @@ function isSameObject(a: Selection['items'][number], b: Selection['items'][numbe
 function isSameSelection(a: Selection, b: Selection): boolean {
   if (a === b) return true
   if (a.isOrdered !== b.isOrdered || a.items.length !== b.items.length) return false
-  return a.items.every((item, index) => {
+  return a.items.every(/** @purity pure */ (item, index) => {
     const other = b.items[index]
     return other !== undefined && isSameObject(item, other)
   })

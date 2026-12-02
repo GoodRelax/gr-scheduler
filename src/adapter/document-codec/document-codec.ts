@@ -61,7 +61,7 @@ function formatOfReadableRow(specTableRowId: string): ExchangeFormat {
   throw new Error(`table T-024 row ${specTableRowId} comes in, and DocumentCodec has no decoder for it`)
 }
 
-const READABLE_FORMATS: readonly ReadableFormat[] = exchangeFormats.formats.flatMap((row) => {
+const READABLE_FORMATS: readonly ReadableFormat[] = exchangeFormats.formats.flatMap(/** @purity pure */ (row) => {
   const { extension, firstCharacter } = row
   if (extension === null || firstCharacter === null) return []
   return [{ format: formatOfReadableRow(row.specTableRowId), extension, firstCharacter }]

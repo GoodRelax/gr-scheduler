@@ -527,7 +527,7 @@ const ACCEPTED_SERIALS = {
 /** @purity pure */
 export function workingTimeWalkOf(calendar: WorkingCalendar): WorkingTimeWalk {
   const spansOf = workingSpansReader(calendar)
-  return (from, minutes) => {
+  return /** @purity semi-pure-immutable */ (from, minutes) => {
     if (minutes === 0) return from
     const forward = minutes > 0
     let remaining = Math.abs(minutes)
@@ -957,7 +957,7 @@ function suspicionsOf(facts: Facts, toleranceDays: number): readonly DelayFindin
 function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
   const found: DelayFinding[] = []
   const isStartFree = (facts.linksOf.get(task.uid) ?? []).filter((link) => bindsSuccessorStart(link.linkType))
-    .every((link) => {
+    .every(/** @purity pure */ (link) => {
       const predecessor = facts.byUid.get(link.predecessorUid)
       return predecessor !== undefined && hasBindingEndHappened(predecessor, link.linkType)
     })
@@ -976,7 +976,7 @@ function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
 /** @purity pure */
 function successorOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
   if (task.actualFinish !== undefined) return []
-  return [...new Set(facts.successorsOf.get(task.uid) ?? [])].flatMap((successorUid) => {
+  return [...new Set(facts.successorsOf.get(task.uid) ?? [])].flatMap(/** @purity pure */ (successorUid) => {
     const successor = facts.byUid.get(successorUid)
     const byFinishToStart = (facts.linksOf.get(successorUid) ?? [])
       .some((one) => one.predecessorUid === task.uid && one.linkType === FINISH_TO_START)
@@ -1240,7 +1240,7 @@ function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosabl
     }
     terminals.push({ uid: task.uid, name: task.name ?? null, terminalDelayMinutes: delay, givenTo })
   }
-  const quantities = facts.tasks.flatMap((task) => {
+  const quantities = facts.tasks.flatMap(/** @purity pure */ (task) => {
     const flow = flows.get(task.uid)
     if (flow === undefined || undiagnosable.has(task.uid)) return []
     const total = totals.get(task.uid) ?? { minutes: 0, reached: 0 }
@@ -1256,7 +1256,7 @@ function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosabl
 function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenecks: readonly Bottleneck[]): readonly DelayMarkerState[] {
   const red = new Set(bottlenecks.map((one) => one.uid))
   const pink = new Set(bottlenecks.flatMap((one) => one.path))
-  return facts.tasks.flatMap((task): DelayMarkerState[] => {
+  return facts.tasks.flatMap(/** @purity pure */ (task): DelayMarkerState[] => {
     const row: DelayMarkerRow | null = unreliable.has(task.uid) ? 'DG-1'
       : red.has(task.uid) ? 'DG-2'
         : pink.has(task.uid) ? 'DG-3'
@@ -1315,7 +1315,7 @@ function estimatedFinishTextsOf(flows: ReadonlyMap<number, Flow>, undiagnosable:
 // Spec: DX-10, PM-4, T-021b
 /** @purity pure */
 function lateDaysOf(facts: Facts): readonly LateDays[] {
-  return facts.tasks.flatMap((task): LateDays[] => {
+  return facts.tasks.flatMap(/** @purity pure */ (task): LateDays[] => {
     const start = delayStart(task)
     if (start === null || !isDelayed(task, facts.statusDate)) return []
     return [{ uid: task.uid, row: start.row, days: delayWorkingDays(facts.calendar, task, facts.statusDate) }]

@@ -131,7 +131,7 @@ function projectEdited(document: Document, command: Extract<ProjectCommand, { re
   const held = document.scheduleData.project ?? NO_PROJECT
   const written = editedRecord(held, command, PROJECT_GROUPS, EDIT_PROJECT_CLEARS)
   if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-104', written)])
-  const refusals = written.setPointers.flatMap((pointer) => {
+  const refusals = written.setPointers.flatMap(/** @purity semi-pure-immutable */ (pointer) => {
     const refusal = PROJECT_RULES[pointer]?.(written.record) ?? null
     return refusal === null ? [] : [refusal]
   })
@@ -258,7 +258,7 @@ export function timeShiftPreviewOf(document: Document, minutes: number) {
   const onSide = instantOnSideReader(within)
   const shifted = listsOf(document.scheduleData).tasks.filter((task) =>
     SHIFTED_TASK_COLUMNS.some((column) => instantOf(task[column] as string | undefined) !== null))
-  const outside = shifted.filter((task) => {
+  const outside = shifted.filter(/** @purity pure */ (task) => {
     const start = onSide(task.start, startSideOf(task))
     const finish = onSide(task.finish, 'finish')
     return (
