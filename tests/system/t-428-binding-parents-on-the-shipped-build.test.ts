@@ -93,7 +93,7 @@ test.describe('T-428 binding parents on the shipped build', () => {
     }
   })
 
-  // Temporary: DFC-3883 -- nothing is written, but no NT-1 notice with the RS-55 words stands in the Notification Area. Until: DFC-3883 is fixed.
+  // Temporary: DFC-3844 -- nothing is written, but no NT-1 notice with the RS-55 words stands in the Notification Area. Until: DFC-3844 is fixed.
   // Spec: IMPS-1422
   test.fail('children 1 and 2 dragged onto task 3: nothing is written and NT-1 tells RS-55', async () => {
     const opened = await stage()

@@ -52,4 +52,7 @@ leaf-unbuilt 3
 # LOWERED below-unbuilt 832 -> 666 on 2026-12-03 (prebeta test seat, bundle 1, DFC-3703): spec-only tests
 #   now verify and name 166 rows of tables in spec-ch4-09/05/02/14/07/15/05-01 (packages P1-P3); measured on
 #   develop 9257aa976 plus this commit.
-below-unbuilt 666
+# LOWERED below-unbuilt 666 -> 409 on 2026-12-03 (prebeta test seat, bundle 2, DFC-3703): spec-only tests
+#   now verify and name 257 rows of tables in spec-ch4-01/03/04/06/08/10/11/12/13/16/17 and ch6-7
+#   (packages P4-P9); measured on develop 1692e9e82 plus this commit.
+below-unbuilt 409
