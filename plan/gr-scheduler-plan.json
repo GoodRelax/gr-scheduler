@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-02T15:27:00Z",
+    "scheduleDataUpdatedAt": "2026-12-02T15:31:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-12-02T15:27:00Z",
+    "fileSavedAt": "2026-12-02T15:31:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-03T00:27:00"
+      "statusDate": "2026-12-03T00:31:00"
     },
     "calendars": [
       {
@@ -2105,8 +2105,8 @@
       {
         "uid": 221,
         "name": "🌑 新機能の合流と GT-2・push",
-        "start": "2026-12-03T02:42:00",
-        "finish": "2026-12-03T05:42:00",
+        "start": "2026-12-03T02:46:00",
+        "finish": "2026-12-03T05:46:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -5700,8 +5700,8 @@
       {
         "uid": 297,
         "name": "🌑 CR-853(拡大縮小の戦略)の当て",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T00:57:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T01:01:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "CR-851 の当て（296）の後。見積は 1 つの CR の当ての実績の中央値 36.5 分（CR-825・826・830・831・767 の 3 波・768 C）を 15 分に丸めて 30 分。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -5745,8 +5745,8 @@
       {
         "uid": 298,
         "name": "🌑 CR-854(変更履歴の窓・パレットのボタン・履歴を足す/直す/消す命令)の起草と当て",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T02:57:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T03:01:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "利用者「調整役にいって「あとで」CRを起こしてもらえ。 一旦は計画をJSONに書いてもらうだけでいい。」（JDG-3332）。パレットの下の段の右端（二重カーソルから離す。履歴があれば緑）・窓は新しい順、列は changedAt・affectedArea・changeDescription・reason・note・changedBy、1 つ消す/全部消す（全部のときだけ問う）、取り消せる、ほかの検索の窓と同じ絞り、タスクへは飛ばない・applyCommands の命令。文書の形は CR-851 にある。CR-851 の当て（296）の後。見積は名前付きのフィルタの起草 243 と実装 245 の見積の和。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -6385,8 +6385,8 @@
       {
         "uid": 222,
         "name": "🌑 実測待ちの行を出荷ビルドで押す(1/3: 日程表・パネル・ドラッグ)",
-        "start": "2026-12-03T23:54:00",
-        "finish": "2026-12-04T01:09:00",
+        "start": "2026-12-03T23:58:00",
+        "finish": "2026-12-04T01:13:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "実測待ち 約 525 行。Playwright で画面ごとに押し、実測済へ。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
@@ -6673,8 +6673,8 @@
       {
         "uid": 27,
         "name": "🌑 W4(アダプタ層の分割)の前半 CR-578→579→580 の実装(偶然の写し DFC-1071〜1073)",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T01:57:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T02:01:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-25: 枝 w4-first-half が 10-24 06:09〜07:53 に分け方の計画を書いて止めた（286、利用者の優先の順で CR-851 が先）。CR-851 の当て（296）の後に再開する。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -6915,8 +6915,8 @@
       {
         "uid": 219,
         "name": "🌑 CR-848・849(ダークの任意色・ハイパーリンク)の当て —— CR-851 の後、848 → 849 の順",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T01:57:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T02:01:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7056,8 +7056,8 @@
       {
         "uid": 225,
         "name": "🌑 利用者のチェックリスト 1 枚(今日の 5 件・新機能・押せなかった行)",
-        "start": "2026-12-04T01:09:00",
-        "finish": "2026-12-04T01:39:00",
+        "start": "2026-12-04T01:13:00",
+        "finish": "2026-12-04T01:43:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7564,8 +7564,8 @@
       {
         "uid": 220,
         "name": "🌑 ハイパーリンクとダークの任意色の仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-03T01:57:00",
-        "finish": "2026-12-03T02:42:00",
+        "start": "2026-12-03T02:01:00",
+        "finish": "2026-12-03T02:46:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -8040,8 +8040,8 @@
       {
         "uid": 223,
         "name": "🌑 実測待ちの行を出荷ビルドで押す(2/3: 遅延診断・表・検索)",
-        "start": "2026-12-03T23:54:00",
-        "finish": "2026-12-04T01:09:00",
+        "start": "2026-12-03T23:58:00",
+        "finish": "2026-12-04T01:13:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
@@ -8413,8 +8413,8 @@
       {
         "uid": 224,
         "name": "🌑 実測待ちの行を出荷ビルドで押す(3/3: ファイル・書き出し・AI 連携)",
-        "start": "2026-12-03T23:54:00",
-        "finish": "2026-12-04T01:09:00",
+        "start": "2026-12-03T23:58:00",
+        "finish": "2026-12-04T01:13:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
@@ -14165,8 +14165,8 @@
       {
         "uid": 539,
         "name": "🌑 チーム T: 確定した基準書の写しを渡す(B1 の残りの待ち)",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T00:33:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T00:37:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-6 2026-11-28T08:01: BOSS 6th line 11-28: the B1 rest waits team T's confirmed copy. The date is unknown; PMO places it from now each round (6 min placeholder). pmo-8 2026-11-28T17:14: team T, no date; 6 min placeholder from the round time (like 545/546). pmo-8 2026-11-30T00:22: holds the remaining wait of 386 (closed 11-13 13:05).",
@@ -14438,7 +14438,7 @@
         "finish": "2026-12-03T22:56:57",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-6 2026-11-28T09:11: BOSS 6th line 11-28, owner: the owner has not run the UI operation test yet. 231..233 wait it. No date; PMO places a 6 min placeholder from now each round. pmo-7 2026-11-28T09:39: the UI test uses the beta page on main, so it waits 548 (the owner merges the beta page PR). pmo-7 2026-11-28T09:57: BOSS 6th: the beta page serves the tested build; the owner starts the UI test whenever they choose (no date). pmo-7 2026-11-28T16:34: the owner opened grs-beta.html; the UI test can start any time. pmo-8 2026-11-28T16:43: the owner opened grs-beta.html about 16:30 (BOSS line); may start any time, no date. pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours.",
+        "notes": "pmo-6 2026-11-28T09:11: BOSS 6th line 11-28, owner: the owner has not run the UI operation test yet. 231..233 wait it. No date; PMO places a 6 min placeholder from now each round. pmo-7 2026-11-28T09:39: the UI test uses the beta page on main, so it waits 548 (the owner merges the beta page PR). pmo-7 2026-11-28T09:57: BOSS 6th: the beta page serves the tested build; the owner starts the UI test whenever they choose (no date). pmo-7 2026-11-28T16:34: the owner opened grs-beta.html; the UI test can start any time. pmo-8 2026-11-28T16:43: the owner opened grs-beta.html about 16:30 (BOSS line); may start any time, no date. pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours. pmo-9 2026-12-03T00:31: the BOSS proposed to the owner that 546 becomes 226 (the owner touches only the manual-only list); no answer yet, so 546 stays.",
         "parentTaskUid": 639,
         "siblingIndex": 357,
         "grs": {
@@ -15415,8 +15415,8 @@
       {
         "uid": 570,
         "name": "🌑 オーナー: β のスキーマの GRS を、この計画ファイルで評価する",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T00:33:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T00:37:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-28T17:12: Owner 17:2x: evaluate the beta-schema GRS with this project plan. No date (6 min placeholder like 546); kept apart from the UI test 546, which the owner can run on the current grs-beta.html now. pmo-8 2026-11-29T23:01: ready: the published grs-beta.html opens plan b1b3f819b as it is (PMO measure PASS 403/403, 22:2x); the BOSS hands it to the owner (JDG-4211). pmo-8 2026-11-29T23:06: ready: the BOSS gave the owner the way to open the beta plan file. pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours.",
@@ -15493,8 +15493,8 @@
       {
         "uid": 572,
         "name": "🌑 検査 69 の基準線を 7 から 3 へ戻す(JDG-4135 の一時的な負債。CR-851 の着地の後)(SUB)",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T00:57:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T01:01:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-28T22:30: BOSS 7th 22:2x: JDG-4135 lets check 69 rise 3 -> 7 for now; lowering it back is a new task after CR-851 lands (556). No seat named; 30 min placeholder.",
@@ -15729,8 +15729,8 @@
       {
         "uid": 578,
         "name": "🌑 β の前の直し(B14 の仕分けの後に置く。大きさは未定で、増える見込み)",
-        "start": "2026-12-03T23:54:00",
-        "finish": "2026-12-03T23:54:00",
+        "start": "2026-12-03T23:58:00",
+        "finish": "2026-12-03T23:58:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606). pmo-8 2026-11-30T10:01: also waits the third code A seat (608).",
@@ -16022,8 +16022,8 @@
       {
         "uid": 583,
         "name": "🌑 オーナー: 外に出る 96 語の案を 1 回で見る",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T22:54:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T22:58:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T07:16: Triage row 5. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours.",
@@ -16061,8 +16061,8 @@
       {
         "uid": 584,
         "name": "🌑 用語集の札の席: オーナーが見た 96 語を当てる(SUB)",
-        "start": "2026-12-03T22:54:00",
-        "finish": "2026-12-03T23:54:00",
+        "start": "2026-12-03T22:58:00",
+        "finish": "2026-12-03T23:58:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T07:16: Triage rows 5 and 6; 1 h placeholder.",
@@ -16301,12 +16301,15 @@
       },
       {
         "uid": 589,
-        "name": "🌑 β の前の直し: 試験の席(仕様だけを読む。行 3・17 の一部。DFC-3703・3744)(SUB)",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T11:34:12",
+        "name": "🌒 β の前の直し: 試験の席(仕様だけを読む。行 3・17 の一部。DFC-3703・3744)(SUB)",
+        "start": "2026-12-03T00:30:00",
+        "finish": "2026-12-03T11:37:12",
+        "stop": "2026-12-03T00:31:00",
+        "resumeValid": true,
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-8 2026-11-29T07:16: Triage rows 3 and 17; rule 04, spec-only tester; after the spec seat and CR-851. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed).",
+        "actualStart": "2026-12-03T00:30:00",
+        "notes": "pmo-8 2026-11-29T07:16: Triage rows 3 and 17; rule 04, spec-only tester; after the spec seat and CR-851. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-9 2026-12-03T00:31: started 00:30 (prebeta-tests local_c68ace07, createdAt 15:30Z; brief temp/briefs/prebeta-tests-brief-2026-12-03.md: DFC-3744 + DFC-3703, plus a manual-only list that feeds 225).",
         "parentTaskUid": 622,
         "siblingIndex": 400,
         "grs": {
@@ -17074,10 +17077,10 @@
         "name": "🌒 β の前の直し: コード A の 3 席目(DFC-3710 の実物の確かめ・writeBrowserStored の知らせの行・8 のキャスト・GQA 問 1・2 の反映・DFC-3739 の外の名の裁定)(SUB)",
         "start": "2026-12-03T00:20:00",
         "finish": "2026-12-03T06:05:00",
-        "stop": "2026-12-03T00:27:00",
+        "stop": "2026-12-03T00:31:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 2,
+        "percentComplete": 3,
         "actualStart": "2026-12-03T00:20:00",
         "notes": "pmo-8 2026-11-30T10:01: BOSS 7th 09:5x: the follow-up seat starts after the owner answers (607). Estimate (PMO, provisional): 2 h + 0.75 h for each of the 5 items. pmo-9 2026-12-03T00:27: started 00:20 (prebeta-code-a3 local_47eed507, createdAt 15:20Z; brief temp/briefs/prebeta-code-a3-brief-2026-12-03.md).",
         "parentTaskUid": 621,
@@ -17673,7 +17676,7 @@
         "uid": 622,
         "name": "🌒 β の前の直し: 試験の席と外に出る 96 語",
         "start": "2026-11-30T06:42:00",
-        "finish": "2026-12-03T23:54:00",
+        "finish": "2026-12-03T23:58:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -17724,8 +17727,8 @@
       {
         "uid": 623,
         "name": "🌑 残りの CR(拡大縮小・変更履歴・検査 69)の当て",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T02:57:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T03:01:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -17814,7 +17817,7 @@
       {
         "uid": 625,
         "name": "🌑 仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-03T01:57:00",
+        "start": "2026-12-03T02:01:00",
         "finish": "2026-12-05T19:15:00",
         "resumeValid": false,
         "milestone": false,
@@ -17853,7 +17856,7 @@
       {
         "uid": 626,
         "name": "🌑 出荷ビルドで押す試験とオーナーのチェックリスト",
-        "start": "2026-12-03T23:54:00",
+        "start": "2026-12-03T23:58:00",
         "finish": "2026-12-05T01:00:00",
         "resumeValid": false,
         "milestone": false,
@@ -17904,7 +17907,7 @@
       {
         "uid": 627,
         "name": "🌑 β の前の合流と GT-2",
-        "start": "2026-12-03T02:42:00",
+        "start": "2026-12-03T02:46:00",
         "finish": "2026-12-05T07:00:00",
         "resumeValid": false,
         "milestone": false,
@@ -18485,7 +18488,7 @@
         "uid": 639,
         "name": "🌒 オーナーの合図と答え(11-29 から)",
         "start": "2026-11-29T21:44:00",
-        "finish": "2026-12-03T22:56:57",
+        "finish": "2026-12-03T22:58:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18530,7 +18533,7 @@
       {
         "uid": 640,
         "name": "🌑 β の前の直しのまとめとチーム T の待ち",
-        "start": "2026-12-03T00:27:00",
+        "start": "2026-12-03T00:31:00",
         "finish": "2026-12-05T21:45:00",
         "resumeValid": false,
         "milestone": false,
@@ -18716,8 +18719,8 @@
       {
         "uid": 644,
         "name": "🌑 β の前の直し(W4 前半・ダークの色とリンク)",
-        "start": "2026-12-03T00:27:00",
-        "finish": "2026-12-03T01:57:00",
+        "start": "2026-12-03T00:31:00",
+        "finish": "2026-12-03T02:01:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -24583,6 +24586,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 12-03 00:27 JST: 607 done 00:19 (the owner answered both code A2 questions); 608, the third code A seat, started 00:20. Owner 12-03: a middle level of summary tasks (one task group each, hidden until zoom-in) groups the fine tasks; the summary tasks carry links derived from the child links so the flow shows between them."
+    },
+    {
+      "changedAt": "2026-12-02T15:31:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-03 00:31 JST: The test seat (589, prebeta-tests) started 00:30; 608 runs. The BOSS proposed folding 546 into 226 (no answer yet)."
     }
   ]
 }
