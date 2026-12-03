@@ -528,7 +528,7 @@ const rootOn = (surface: string, language: DisplayLanguage): ScreenSession => ({
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    openSurfaceState: { kind: 'open', surfaceName: surface },
+    currentOpenSurfaceState: { kind: 'open', surfaceName: surface },
   },
 })
 

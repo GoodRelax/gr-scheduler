@@ -64,8 +64,8 @@ export type FieldEditState =
   | { readonly kind: 'editingField'; readonly fieldRow: FieldEntryValuesStateCarried['fieldRow'] }
 
 export interface FieldEntryValues {
-  readonly createdTaskNamingState: CreatedTaskNamingState
-  readonly fieldEditState: FieldEditState
+  readonly currentCreatedTaskNamingState: CreatedTaskNamingState
+  readonly currentFieldEditState: FieldEditState
 }
 
 export type FieldEntryValuesAxes = Omit<FieldEntryValues, never>
@@ -86,9 +86,17 @@ export type FieldEntryValuesGuardName =
   | 'isEditedField'
   | 'isNameField'
 
+const createdTaskNamingStateMachine: { readonly initial: CreatedTaskNamingState } = {
+  initial: { kind: 'idle' },
+}
+
+const fieldEditStateMachine: { readonly initial: FieldEditState } = {
+  initial: { kind: 'idle' },
+}
+
 const FIELD_ENTRY_VALUES_INITIAL_AXES: FieldEntryValuesAxes = {
-  createdTaskNamingState: { kind: 'idle' },
-  fieldEditState: { kind: 'idle' },
+  currentCreatedTaskNamingState: createdTaskNamingStateMachine.initial,
+  currentFieldEditState: fieldEditStateMachine.initial,
 }
 
 const FIELD_ENTRY_VALUES_GUARDS = {
@@ -96,10 +104,10 @@ const FIELD_ENTRY_VALUES_GUARDS = {
     event.created?.kind === 'task',
   isEditedField: (values: FieldEntryValues, event: Extract<FieldEntryValuesEvent, { readonly type: 'fieldFocusAsked' | 'fieldEditEnded' }>): boolean => {
     const fieldEditFieldRow =
-      values.fieldEditState.kind === 'fieldFocusWanted' ? values.fieldEditState.fieldRow
-      : values.fieldEditState.kind === 'editingField' ? values.fieldEditState.fieldRow
+      values.currentFieldEditState.kind === 'fieldFocusWanted' ? values.currentFieldEditState.fieldRow
+      : values.currentFieldEditState.kind === 'editingField' ? values.currentFieldEditState.fieldRow
       : null
-    return (values.fieldEditState.kind === 'editingField') && (fieldEditFieldRow === event.fieldRow)
+    return (values.currentFieldEditState.kind === 'editingField') && (fieldEditFieldRow === event.fieldRow)
   },
   isNameField: (event: Extract<FieldEntryValuesEvent, { readonly type: 'fieldEditEnded' }>): boolean =>
     event.fieldRow === 'PR-1',
@@ -126,8 +134,8 @@ function combined(
   edit: FieldEditState,
   effects: Effects,
 ): FieldEntryStep {
-  const isKept = naming === values.createdTaskNamingState && edit === values.fieldEditState
-  const state = isKept ? values : { ...values, createdTaskNamingState: naming, fieldEditState: edit }
+  const isKept = naming === values.currentCreatedTaskNamingState && edit === values.currentFieldEditState
+  const state = isKept ? values : { ...values, currentCreatedTaskNamingState: naming, currentFieldEditState: edit }
   return isKept && effects.length === 0 ? unchanged(values) : { state, effects }
 }
 
@@ -166,14 +174,14 @@ function named(naming: CreatedTaskNamingState, createdTaskUid: number): CreatedT
 /** @purity pure */
 function onFieldFocusAsked(values: FieldEntryValues, event: EventOf<'fieldFocusAsked'>): FieldEntryStep {
   if (FIELD_ENTRY_VALUES_GUARDS.isEditedField(values, event)) return unchanged(values)
-  const want = wanted(values.fieldEditState, event.fieldRow)
-  return combined(values, values.createdTaskNamingState, want, NO_EFFECTS)
+  const want = wanted(values.currentFieldEditState, event.fieldRow)
+  return combined(values, values.currentCreatedTaskNamingState, want, NO_EFFECTS)
 }
 
 // Why: an added task group leaves the naming scene as it is, as today's shell does (CR-480 decision 9).
 /** @purity pure */
 function onCreationLanded(values: FieldEntryValues, event: EventOf<'creationLanded'>): FieldEntryStep {
-  const { createdTaskNamingState: naming, fieldEditState: edit } = values
+  const { currentCreatedTaskNamingState: naming, currentFieldEditState: edit } = values
   if (FIELD_ENTRY_VALUES_GUARDS.isCreatedTask(event)) {
     const task = event.created as FieldEntryCreatedTask
     return combined(values, named(naming, task.uid), wanted(edit, TASK_NAME_FIELD_ROW), NO_EFFECTS)
@@ -185,31 +193,31 @@ function onCreationLanded(values: FieldEntryValues, event: EventOf<'creationLand
 
 /** @purity pure */
 function onFieldFocusWithdrawn(values: FieldEntryValues): FieldEntryStep {
-  if (values.fieldEditState.kind !== 'fieldFocusWanted') return unchanged(values)
-  const idle = FIELD_ENTRY_VALUES_INITIAL_AXES.fieldEditState
-  return combined(values, values.createdTaskNamingState, idle, NO_EFFECTS)
+  if (values.currentFieldEditState.kind !== 'fieldFocusWanted') return unchanged(values)
+  const idle = FIELD_ENTRY_VALUES_INITIAL_AXES.currentFieldEditState
+  return combined(values, values.currentCreatedTaskNamingState, idle, NO_EFFECTS)
 }
 
 /** @purity pure */
 function onFieldEditBegan(values: FieldEntryValues, event: EventOf<'fieldEditBegan'>): FieldEntryStep {
-  const edit = editing(values.fieldEditState, event.fieldRow)
-  return combined(values, nameReopened(values.createdTaskNamingState), edit, NO_EFFECTS)
+  const edit = editing(values.currentFieldEditState, event.fieldRow)
+  return combined(values, nameReopened(values.currentCreatedTaskNamingState), edit, NO_EFFECTS)
 }
 
 /** @purity pure */
 function onFieldEditEnded(values: FieldEntryValues, event: EventOf<'fieldEditEnded'>): FieldEntryStep {
-  const naming = nameEnded(values.createdTaskNamingState, event)
+  const naming = nameEnded(values.currentCreatedTaskNamingState, event)
   // Why: a late end of the previous field must not end the next one's edit (CR-500 decision 5).
   const isEdited = FIELD_ENTRY_VALUES_GUARDS.isEditedField(values, event)
-  const edit = isEdited ? FIELD_ENTRY_VALUES_INITIAL_AXES.fieldEditState : values.fieldEditState
+  const edit = isEdited ? FIELD_ENTRY_VALUES_INITIAL_AXES.currentFieldEditState : values.currentFieldEditState
   return combined(values, naming, edit, NO_EFFECTS)
 }
 
 /** @purity pure */
 function onChoiceMoved(values: FieldEntryValues): FieldEntryStep {
-  if (values.createdTaskNamingState.kind === 'idle') return unchanged(values)
-  const idle = FIELD_ENTRY_VALUES_INITIAL_AXES.createdTaskNamingState
-  return combined(values, idle, values.fieldEditState, NO_EFFECTS)
+  if (values.currentCreatedTaskNamingState.kind === 'idle') return unchanged(values)
+  const idle = FIELD_ENTRY_VALUES_INITIAL_AXES.currentCreatedTaskNamingState
+  return combined(values, idle, values.currentFieldEditState, NO_EFFECTS)
 }
 
 const HANDLERS: {

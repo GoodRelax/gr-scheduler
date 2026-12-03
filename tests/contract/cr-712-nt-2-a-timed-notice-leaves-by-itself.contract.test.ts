@@ -107,7 +107,7 @@ function elapsed(reason: string): SessionEvent {
 
 /** @purity pure */
 function standingReasons(session: ScreenSession): readonly string[] {
-  const shown = session.notices.noticeDisplayState
+  const shown = session.notices.currentNoticeDisplayState
   return shown.kind === 'shown' ? shown.standing.map((one) => one.reason) : []
 }
 
@@ -161,7 +161,7 @@ describe('table T-286 manuscript carries the elapsed deadline and the hidden rea
 describe('a hidden reason stands no card (the T-233 display column, FR-076)', () => {
   it('RS-27 raised on an empty area leaves it hidden', () => {
     const after = stepped(emptyScreenSession, [raised('RS-27')])
-    expect(after.notices.noticeDisplayState.kind).toBe('hidden')
+    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
   })
 
   it.each(['RS-44', 'RS-46', 'RS-55', 'RS-62', 'RS-74'])('%s raised over a standing card changes nothing', (reason) => {
@@ -178,7 +178,7 @@ describe('a hidden reason stands no card (the T-233 display column, FR-076)', ()
 describe(`a timed card leaves on its deadline -- ${NT_2_GONE_AFTER_S_542}`, () => {
   it('the only standing card, RS-65, goes when its time has elapsed', () => {
     const after = stepped(emptyScreenSession, [raised('RS-65'), elapsed('RS-65')])
-    expect(after.notices.noticeDisplayState.kind).toBe('hidden')
+    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
   })
 
   it('with another card standing, only the timed one goes', () => {
@@ -188,7 +188,7 @@ describe(`a timed card leaves on its deadline -- ${NT_2_GONE_AFTER_S_542}`, () =
 
   it('RS-77, the new timed row, goes the same way', () => {
     const after = stepped(emptyScreenSession, [raised('RS-77'), elapsed('RS-77')])
-    expect(after.notices.noticeDisplayState.kind).toBe('hidden')
+    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
   })
 
   it(`a shown card is not a timed card and stays -- ${NT_2_ONLY_TIMED_ROWS}`, () => {

@@ -11,7 +11,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { branchHolds } from './guard-language'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawGuard = { readonly name: string; readonly not?: boolean }
@@ -42,7 +42,7 @@ const GESTURE = regionNamed('gesture')
 
 // Spec: T-289
 function fieldOf(machine: RawMachine): string {
-  return machine.name.replace(/Machine$/, '')
+  return currentStateFieldOf(machine.name)
 }
 
 function branchesOf(cell: RawCell | undefined): readonly RawBranch[] {
@@ -211,7 +211,7 @@ function expectGestureStep(session: ScreenSession, event: Loose): void {
     expect(stateKeyOf(after[field]), `${machine.name} lands on ${f.branch.to}`).toBe(enteredKey(machine, f.branch.to))
   }
 
-  const pointer = after['pointerPressState'] as Loose
+  const pointer = after['currentPointerPressState'] as Loose
   if (fired.some((f) => f.machine.name === 'pointerPressStateMachine' && event['type'] === 'pointerPressed')) {
     expect(pointer['pressRow'], 'the press row the event carried').toBe(event['pressRow'])
     expect(pointer['pressedOn'], 'what the event says was pressed').toEqual(event['pressedOn'])
@@ -237,7 +237,7 @@ function crossedSessions(): { name: string; session: ScreenSession }[] {
     pointerValues(p.key).flatMap((pv) =>
       leavesOf(taskGroupGrab).map((r) => ({
         name: `${pv.label} & ${r.key}`,
-        session: withGesture({ pointerPressState: pv.value, taskGroupGrabState: valueOf(r.key) }),
+        session: withGesture({ currentPointerPressState: pv.value, currentTaskGroupGrabState: valueOf(r.key) }),
       })),
     ),
   )
@@ -268,7 +268,7 @@ const VIEWING_PRESSES_READ_AS_CHANGING = new Set(['PTD-2', 'PTD-3 plainEntry', '
 
 function isPinnedByDfc687(session: ScreenSession, event: Loose): boolean {
   if (event['type'] !== 'pointerPressed') return false
-  if (kindOf(gestureOf(session)['pointerPressState']) !== 'notPressed') return false
+  if (kindOf(gestureOf(session)['currentPointerPressState']) !== 'notPressed') return false
   return VIEWING_PRESSES_READ_AS_CHANGING.has(pressLabel(event['pressRow'], event['pressedOn']))
 }
 
@@ -292,7 +292,7 @@ describe('AG-9 (DFC-687): a press that changes no document stays out of changing
   // reads these presses as changing the document (its note leaves AG-9 undecided; DFC-687, JDG-57). Until: DFC-687 is fixed.
   it.fails.each(pinned)('%s (DFC-687)', (_, session, event) => {
     expect(DOCUMENT_CHANGING[pressLabel(event['pressRow'], event['pressedOn'])]).toBe(false)
-    expect(kindOf(gestureOf(step(session, event).state)['pointerPressState'])).toBe('viewingDocument')
+    expect(kindOf(gestureOf(step(session, event).state)['currentPointerPressState'])).toBe('viewingDocument')
   })
 })
 
@@ -316,8 +316,8 @@ describe('SS-5: screen and notice events leave the gesture region at the same re
     silentWatchers: 1,
   }
   const held = withGesture({
-    pointerPressState: { kind: 'changingDocument', pressRow: 'PTD-3', pressedOn: PRESSED_ON['taskGroupGrabStrip'] },
-    taskGroupGrabState: { kind: 'grabbed', child: { kind: 'grabPressed' } },
+    currentPointerPressState: { kind: 'changingDocument', pressRow: 'PTD-3', pressedOn: PRESSED_ON['taskGroupGrabStrip'] },
+    currentTaskGroupGrabState: { kind: 'grabbed', child: { kind: 'grabPressed' } },
   })
   const cases = ['screen', 'notices'].flatMap((name) =>
     regionNamed(name).events.map((ev) => {
@@ -335,7 +335,7 @@ describe('FR-018: each entry that repeats while held (IC-12..IC-15) starts the r
   const pressEntry = (entry: string): void => {
     const event = { type: 'pointerPressed', pressRow: 'PTD-3', pressedOn: { kind: 'entry', entry } }
     const result = step(emptyScreenSession, event)
-    expect(kindOf(gestureOf(result.state)['pointerPressState'])).toBe('viewingDocument')
+    expect(kindOf(gestureOf(result.state)['currentPointerPressState'])).toBe('viewingDocument')
     const started = result.effects.some((e) => (e as unknown as Loose)['type'] === 'startEntryRepeat')
     expect(started).toBe(REPEATING_ENTRIES.includes(entry))
   }

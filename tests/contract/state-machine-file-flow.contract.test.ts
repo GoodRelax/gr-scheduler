@@ -11,7 +11,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { branchHolds } from './guard-language'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
@@ -60,7 +60,7 @@ const OTHER_REGIONS = ['screen', 'notices', 'gesture'] as const
 
 // Spec: T-290
 function fieldOf(machineName: string): string {
-  return machineName.replace(/Machine$/, '')
+  return currentStateFieldOf(machineName)
 }
 
 function branchesOf(cell: RawCell | undefined): readonly RawBranch[] {
@@ -161,7 +161,7 @@ function crossedSessions(): { name: string; session: ScreenSession }[] {
             const cfValue = { kind: cf.key, ...cfCarried }
             out.push({
               name: `${op.key}${describeValue(opValue)} & ${cf.key}${describeValue(cfValue)} & root${i}`,
-              session: withFlow({ ...root, fileOperationState: opValue, confirmationState: cfValue }),
+              session: withFlow({ ...root, currentFileOperationState: opValue, currentConfirmationState: cfValue }),
             })
           }
         }
@@ -246,7 +246,7 @@ function firing(flow: Loose, event: Loose): { machines: Fired[]; root: RawBranch
 
 // Spec: T-290, OP-3, FR-022, NT-7
 function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
-  const confirmation = flow['confirmationState'] as Loose
+  const confirmation = flow['currentConfirmationState'] as Loose
   switch (branch.effect) {
     case 'raiseFlowSurface':
       return { type: 'raiseFlowSurface', surfaceName: branch.effectArgument }
@@ -264,7 +264,7 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
         return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: event['openChoice'] } }
       }
       // Spec: OP-15, OP-3
-      if (event['type'] === 'documentFileRead' && (flow['fileOperationState'] as Loose)['openRoute'] === 'baseline') {
+      if (event['type'] === 'documentFileRead' && (flow['currentFileOperationState'] as Loose)['openRoute'] === 'baseline') {
         return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'baseline' } }
       }
       return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'replace' } }
@@ -276,7 +276,7 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
       return { type: 'carryOutOwedAction', owedAction: event['type'] === 'newDocumentEntryPressed' ? START_NEW : confirmation['owedAction'] }
     // Spec: FR-155, UN-21
     case 'issueDelayFixBundle':
-      return { type: 'issueDelayFixBundle', fixBundle: (flow['fileOperationState'] as Loose)['fixBundle'] }
+      return { type: 'issueDelayFixBundle', fixBundle: (flow['currentFileOperationState'] as Loose)['fixBundle'] }
     default:
       throw new Error(`effect ${String(branch.effect)} is named by the manuscript but not by this file's oracle`)
   }
@@ -466,8 +466,8 @@ describe('SS-5: screen, notices and gesture events leave the fileFlow region at 
     openedFileName: 'plan.xml',
     droppedTaskNames: ['Task B'],
     missingTaskNames: ['Task M'],
-    fileOperationState: { kind: 'awaitingOpenChoice' },
-    confirmationState: { kind: 'questionAsked', question: question('QN-5'), owedAction: null },
+    currentFileOperationState: { kind: 'awaitingOpenChoice' },
+    currentConfirmationState: { kind: 'questionAsked', question: question('QN-5'), owedAction: null },
   })
   const cases = OTHER_REGIONS.flatMap((name) =>
     regionNamed(name).events.map((ev) => {

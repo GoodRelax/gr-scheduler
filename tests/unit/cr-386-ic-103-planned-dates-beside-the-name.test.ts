@@ -324,7 +324,7 @@ describe('T-109 IC-103 -- placed at the head of its group, left of IC-44', () =>
         ...emptyScreenSession.screen,
         screenLanguage: 'ja',
         helpLanguage: 'ja',
-        milestoneListDisplayState: { kind: 'open' },
+        currentMilestoneListDisplayState: { kind: 'open' },
       },
     }
     const readings: ScreenViewReadings = {

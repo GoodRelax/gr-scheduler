@@ -197,7 +197,7 @@ export function commandFromArmed(
   press: PointerPress,
   context: InputContext,
 ): TranslatedInput {
-  const armed = armedOf(context.screen.armModeState)
+  const armed = armedOf(context.screen.currentArmModeState)
   if (armed === null) return CONSUMED_ELSEWHERE
   const from = dayAtX(context.layout, press.at.x)
   const to = dayAtX(context.layout, release.x)

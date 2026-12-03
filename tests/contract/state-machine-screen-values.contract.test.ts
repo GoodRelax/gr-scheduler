@@ -11,7 +11,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { type GuardScope, termHolds } from './guard-language'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Carried = { readonly name: string }
 // Spec: SD-1
@@ -141,8 +141,8 @@ const leafStates = STATES.filter((s) => s.parent !== null && !STATES.some((t) =>
 function axisAndPath(key: string): { axis: string; path: string[] } {
   const [machine, ...path] = key.split('.')
   if (machine === undefined) throw new Error(`state key ${key} has no machine`)
-  // Why: the machine is named `...StateMachine` and the value holding its current state `...State` (R4.4).
-  return { axis: machine.replace(/Machine$/, ''), path }
+  // Why: the machine is named `...StateMachine` and the value holding its current state `current...State` (R4.4).
+  return { axis: currentStateFieldOf(machine), path }
 }
 
 function kindPath(value: unknown): string[] {
@@ -534,12 +534,12 @@ describe('SD-3 (T-280): every kind x every event lands where the table cells say
 
 describe('SD-3 guards on another machine: watermarkEntryPressed and watermarkUnlockMatched with the combination built', () => {
   const unlockOpen = (): ScreenSession =>
-    withAxes(emptyScreenSession, { openSurfaceState: { kind: 'open', surfaceName: UNLOCK_SURFACE } })
+    withAxes(emptyScreenSession, { currentOpenSurfaceState: { kind: 'open', surfaceName: UNLOCK_SURFACE } })
 
   it('openSurfaceStateMachine.closed x watermarkEntryPressed [in watermarkDisplayStateMachine.shown] opens the U-60 surface', () => {
     const session = sessionIn('watermarkDisplayStateMachine.shown', 'openSurfaceStateMachine.closed')
     expectStepMatchesManuscript(session, { type: 'watermarkEntryPressed' })
-    const surface = screenOf(step(session, { type: 'watermarkEntryPressed' }).state)['openSurfaceState'] as Loose
+    const surface = screenOf(step(session, { type: 'watermarkEntryPressed' }).state)['currentOpenSurfaceState'] as Loose
     expect(surface['surfaceName']).toBe(UNLOCK_SURFACE)
   })
 
@@ -552,23 +552,23 @@ describe('SD-3 guards on another machine: watermarkEntryPressed and watermarkUnl
   it('watermarkDisplayStateMachine.hidden & openSurfaceStateMachine.closed x watermarkEntryPressed opens nothing', () => {
     const session = sessionIn('watermarkDisplayStateMachine.hidden', 'openSurfaceStateMachine.closed')
     expectStepMatchesManuscript(session, { type: 'watermarkEntryPressed' })
-    expect(kindPath(screenOf(step(session, { type: 'watermarkEntryPressed' }).state)['openSurfaceState'])).toEqual(['closed'])
+    expect(kindPath(screenOf(step(session, { type: 'watermarkEntryPressed' }).state)['currentOpenSurfaceState'])).toEqual(['closed'])
   })
 
   it('watermarkDisplayStateMachine.shown & openSurfaceStateMachine.open(U-60) x watermarkUnlockMatched hides and closes', () => {
     const result = step(unlockOpen(), { type: 'watermarkUnlockMatched' })
-    expect(kindPath(screenOf(result.state)['watermarkDisplayState'])).toEqual(['hidden'])
-    expect(kindPath(screenOf(result.state)['openSurfaceState'])).toEqual(['closed'])
+    expect(kindPath(screenOf(result.state)['currentWatermarkDisplayState'])).toEqual(['hidden'])
+    expect(kindPath(screenOf(result.state)['currentOpenSurfaceState'])).toEqual(['closed'])
     expectStepMatchesManuscript(unlockOpen(), { type: 'watermarkUnlockMatched' })
   })
 
   it('unmet: watermarkDisplayStateMachine.hidden & openSurfaceStateMachine.open(U-60) x watermarkUnlockMatched returns the same reference', () => {
-    const session = withAxes(unlockOpen(), { watermarkDisplayState: valueFor('watermarkDisplayStateMachine.hidden') })
+    const session = withAxes(unlockOpen(), { currentWatermarkDisplayState: valueFor('watermarkDisplayStateMachine.hidden') })
     expectStepMatchesManuscript(session, { type: 'watermarkUnlockMatched' })
   })
 })
 
-describe('SD-3 guards across two machines: openSurfaceState and propertiesPanelContentState on escapePressed and surfaceCloseAsked', () => {
+describe('SD-3 guards across two machines: currentOpenSurfaceState and currentPropertiesPanelContentState on escapePressed and surfaceCloseAsked', () => {
   const surfaceAndPanel = [
     ['selectionDisplayed', sessionIn('openSurfaceStateMachine.open', 'propertiesPanelContentStateMachine.selectionDisplayed')],
     ['documentSettingsDisplayed', sessionIn('openSurfaceStateMachine.open', 'propertiesPanelContentStateMachine.documentSettingsDisplayed')],
@@ -634,7 +634,7 @@ describe('DFC-3742 (T-280, rule 07 R4): leaving documentSettingsDisplayed raises
 describe('IMPS-727 (CR-856): only the window closed and a replaced document drop the calendar draft; other surfaces keep it', () => {
   const draftedWith = (...more: string[]): ScreenSession =>
     withAxes(sessionIn('calendarDraftStateMachine.drafted', ...more), {
-      openSurfaceState: { kind: 'open', surfaceName: 'U-54' },
+      currentOpenSurfaceState: { kind: 'open', surfaceName: 'U-54' },
     })
   const cases: readonly (readonly [string, readonly string[], Loose, boolean])[] = [
     ['another surface by surfaceEntryPressed(U-30)', [], { type: 'surfaceEntryPressed', surfaceName: 'U-30' }, false],
@@ -650,12 +650,12 @@ describe('IMPS-727 (CR-856): only the window closed and a replaced document drop
   it.each(cases)('calendarDraftStateMachine.drafted (U-54 open): %s', (_, more, event, leaves) => {
     const session = draftedWith(...more)
     expectStepMatchesManuscript(session, event)
-    expect(kindPath(screenOf(step(session, event).state)['calendarDraftState'])).toEqual([leaves ? 'untouched' : 'drafted'])
+    expect(kindPath(screenOf(step(session, event).state)['currentCalendarDraftState'])).toEqual([leaves ? 'untouched' : 'drafted'])
   })
 })
 
-describe('SD-3 guard isSameArm (armModeState x armEntryPressed): same kind and same carried value', () => {
-  const armedChild = (session: ScreenSession): Loose => (screenOf(session)['armModeState'] as Loose)['child'] as Loose
+describe('SD-3 guard isSameArm (currentArmModeState x armEntryPressed): same kind and same carried value', () => {
+  const armedChild = (session: ScreenSession): Loose => (screenOf(session)['currentArmModeState'] as Loose)['child'] as Loose
 
   it('not isSameArm: armModeStateMachine.armed.taskShapeArmed(SH-1) x armEntryPressed(taskShapeArmed, SH-2) stays armed on SH-2', () => {
     const session = sessionIn('armModeStateMachine.armed.taskShapeArmed')
@@ -785,7 +785,7 @@ describe('HN-4 and RG-3 (T-280, T-283): the help and another surface stand toget
     const session = sessionIn(help, 'openSurfaceStateMachine.closed', ...more)
     expectStepMatchesManuscript(session, event)
     const after = screenOf(step(session, event).state)
-    expect(kindPath(after['openSurfaceState'])).toEqual(['open'])
+    expect(kindPath(after['currentOpenSurfaceState'])).toEqual(['open'])
     expect(after[HELP_AXIS]).toBe(screenOf(session)[HELP_AXIS])
   })
 
@@ -796,7 +796,7 @@ describe('HN-4 and RG-3 (T-280, T-283): the help and another surface stand toget
     const event = { type: 'escapePressed', rung: 'surface' }
     expectStepMatchesManuscript(session, event)
     const after = screenOf(step(session, event).state)
-    expect(kindPath(after['openSurfaceState'])).toEqual(['closed'])
+    expect(kindPath(after['currentOpenSurfaceState'])).toEqual(['closed'])
     expect(after[HELP_AXIS]).toBe(screenOf(session)[HELP_AXIS])
   })
 

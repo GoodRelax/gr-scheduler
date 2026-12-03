@@ -188,7 +188,7 @@ export function watermarkNameAndTimeHoldOf() {
     restamp: (): void => void (watermarkStampedAt = readInstantOfWrite()),
     /** @purity semi-pure-mutable */
     shownIn: (session: ScreenSession): { readonly openedBy: string; readonly stampedAt: string } | null =>
-      session.screen.watermarkDisplayState.kind === 'shown'
+      session.screen.currentWatermarkDisplayState.kind === 'shown'
         ? { openedBy: watermarkOpenedBy, stampedAt: watermarkStampedAt }
         : null,
   }
@@ -360,7 +360,7 @@ function defaultPanelWidthOf(faces: readonly PanelFace[]): number {
 
 /** @purity pure */
 function panelFacesIn(session: ScreenSession): readonly PanelFace[] {
-  return panelFacesOf(session.screen.propertiesPanelContentState, selectedObjectsIn(session), session.selection.chosenTaskGroups)
+  return panelFacesOf(session.screen.currentPropertiesPanelContentState, selectedObjectsIn(session), session.selection.chosenTaskGroups)
 }
 
 // Spec: IMPS-1790, IMPS-1791

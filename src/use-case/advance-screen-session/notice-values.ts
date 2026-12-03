@@ -50,8 +50,8 @@ export type ChangeDeliveryState =
   | { readonly kind: 'delivering' }
 
 export interface NoticeValues {
-  readonly noticeDisplayState: NoticeDisplayState
-  readonly changeDeliveryState: ChangeDeliveryState
+  readonly currentNoticeDisplayState: NoticeDisplayState
+  readonly currentChangeDeliveryState: ChangeDeliveryState
 }
 
 export type NoticeValuesAxes = Omit<NoticeValues, never>
@@ -76,9 +76,17 @@ export type NoticeValuesGuardName =
   | 'isSameReasonStanding'
   | 'isTimedCard'
 
+const noticeDisplayStateMachine: { readonly initial: NoticeDisplayState } = {
+  initial: { kind: 'hidden' },
+}
+
+const changeDeliveryStateMachine: { readonly initial: ChangeDeliveryState } = {
+  initial: { kind: 'idle' },
+}
+
 const NOTICE_VALUES_INITIAL_AXES: NoticeValuesAxes = {
-  noticeDisplayState: { kind: 'hidden' },
-  changeDeliveryState: { kind: 'idle' },
+  currentNoticeDisplayState: noticeDisplayStateMachine.initial,
+  currentChangeDeliveryState: changeDeliveryStateMachine.initial,
 }
 
 const NOTICE_VALUES_GUARDS = {
@@ -88,33 +96,33 @@ const NOTICE_VALUES_GUARDS = {
     noticeDisplay(event.reason) === 'hide',
   isLeavingNone: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeDismissPressed' }>): boolean => {
     const noticeDisplayStanding =
-      values.noticeDisplayState.kind === 'shown' ? values.noticeDisplayState.standing
+      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
       : null
     return (reasonsOf(noticeDisplayStanding) as readonly unknown[]).includes(event.reason)
       && noticeDisplayStanding?.length === 1
   },
   isLeavingSome: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeDismissPressed' }>): boolean => {
     const noticeDisplayStanding =
-      values.noticeDisplayState.kind === 'shown' ? values.noticeDisplayState.standing
+      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
       : null
     return (reasonsOf(noticeDisplayStanding) as readonly unknown[]).includes(event.reason)
       && (noticeDisplayStanding?.length ?? NaN) > 1
   },
   isOnlyOneStanding: (values: NoticeValues): boolean => {
     const noticeDisplayStanding =
-      values.noticeDisplayState.kind === 'shown' ? values.noticeDisplayState.standing
+      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
       : null
     return noticeDisplayStanding?.length === 1
   },
   isSameReasonStanding: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeRaised' }>): boolean => {
     const noticeDisplayStanding =
-      values.noticeDisplayState.kind === 'shown' ? values.noticeDisplayState.standing
+      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
       : null
     return (wordsRowsOf(noticeDisplayStanding) as readonly unknown[]).includes(wordsRow(event.reason))
   },
   isTimedCard: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeTimeElapsed' }>): boolean => {
     const noticeDisplayStanding =
-      values.noticeDisplayState.kind === 'shown' ? values.noticeDisplayState.standing
+      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
       : null
     return noticeDisplay(event.reason) === 'autoDismiss'
       && (reasonsOf(noticeDisplayStanding) as readonly unknown[]).includes(event.reason)
@@ -622,12 +630,12 @@ export const emptyNoticeValues: NoticeValues = { ...NOTICE_VALUES_INITIAL_AXES }
 /** @purity pure */
 function withStanding(values: NoticeValues, standing: readonly StandingNotice[]): NoticeStep {
   const onScreen: NoticeDisplayState = standing.length === 0 ? { kind: 'hidden' } : { kind: 'shown', standing }
-  return { state: { ...values, noticeDisplayState: onScreen }, effects: NO_EFFECTS }
+  return { state: { ...values, currentNoticeDisplayState: onScreen }, effects: NO_EFFECTS }
 }
 
 /** @purity pure */
 function withDelivery(values: NoticeValues, delivery: ChangeDeliveryState, effects: readonly NoticeValuesEffect[]): NoticeStep {
-  return { state: { ...values, changeDeliveryState: delivery }, effects }
+  return { state: { ...values, currentChangeDeliveryState: delivery }, effects }
 }
 
 // Spec: FR-076, NT-2, T-233, IMPS-1132
@@ -665,7 +673,7 @@ function isSameReason(a: string, b: string): boolean {
 
 /** @purity pure */
 function standingOf(values: NoticeValues): readonly StandingNotice[] {
-  return values.noticeDisplayState.kind === 'shown' ? values.noticeDisplayState.standing : []
+  return values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing : []
 }
 
 /** @purity pure */
@@ -689,8 +697,8 @@ function onNoticeRaised(values: NoticeValues, event: EventOf<'noticeRaised'>): N
 // Spec: T-286, NT-8
 /** @purity pure */
 function onNewestNoticeDismissAsked(values: NoticeValues): NoticeStep {
-  if (values.noticeDisplayState.kind === 'hidden') return unchanged(values)
-  return withStanding(values, NOTICE_VALUES_GUARDS.isOnlyOneStanding(values) ? [] : values.noticeDisplayState.standing.slice(0, -1))
+  if (values.currentNoticeDisplayState.kind === 'hidden') return unchanged(values)
+  return withStanding(values, NOTICE_VALUES_GUARDS.isOnlyOneStanding(values) ? [] : values.currentNoticeDisplayState.standing.slice(0, -1))
 }
 
 // Spec: T-286, NT-8
@@ -709,13 +717,13 @@ function onNoticeTimeElapsed(values: NoticeValues, event: EventOf<'noticeTimeEla
 
 /** @purity pure */
 function onDocumentReplaced(values: NoticeValues): NoticeStep {
-  if (values.changeDeliveryState.kind === 'delivering') return unchanged(values)
+  if (values.currentChangeDeliveryState.kind === 'delivering') return unchanged(values)
   return withDelivery(values, { kind: 'delivering' }, NO_EFFECTS)
 }
 
 /** @purity pure */
 function onChangeDelivered(values: NoticeValues, event: EventOf<'changeDelivered'>): NoticeStep {
-  if (values.changeDeliveryState.kind === 'idle') return unchanged(values)
+  if (values.currentChangeDeliveryState.kind === 'idle') return unchanged(values)
   const effects: readonly NoticeValuesEffect[] = NOTICE_VALUES_GUARDS.hasSilentWatcher(event) ? [{ type: 'raiseNotice', reason: 'RS-23' }] : NO_EFFECTS
   return withDelivery(values, { kind: 'idle' }, effects)
 }

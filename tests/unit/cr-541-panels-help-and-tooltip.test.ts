@@ -92,7 +92,7 @@ const sessionShowing = (showing: 'selection' | 'documentSettings'): ScreenSessio
     ...emptyScreenSession.screen,
     screenLanguage: 'ja',
     helpLanguage: 'ja',
-    propertiesPanelContentState:
+    currentPropertiesPanelContentState:
       showing === 'documentSettings'
         ? { kind: 'documentSettingsDisplayed' }
         : { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } },

@@ -82,7 +82,7 @@ function settingsPanel(language: DisplayLanguage = 'ja', document: Document = TE
       ...emptyScreenSession.screen,
       screenLanguage: language,
       helpLanguage: language,
-      propertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
+      currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
     },
   } as unknown as ScreenSession
   const readings = {

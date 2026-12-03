@@ -562,7 +562,7 @@ export function tooltipsFromScreenView(
   readings: ScreenViewReadings,
   schedule: ScheduleData,
 ): readonly Tooltip[] {
-  if (session.screen.tooltipDisplayState.kind === 'dismissed') return []
+  if (session.screen.currentTooltipDisplayState.kind === 'dismissed') return []
 
   const pointer = readings.pointer
   const language = displayLanguageOf(session)
@@ -588,7 +588,7 @@ const UNKNOWN = '—'
 
 /** @purity pure */
 function isDualCursorOn(session: ScreenSession): boolean {
-  return session.screen.dualCursorModeState.kind !== 'off'
+  return session.screen.currentDualCursorModeState.kind !== 'off'
 }
 
 /** @purity pure */
@@ -635,7 +635,7 @@ function readoutInstants(
   session: ScreenSession,
   pointerX: number,
 ): { readonly cursorADate: number | null; readonly cursorBDate: number | null } {
-  const mode = session.screen.dualCursorModeState
+  const mode = session.screen.currentDualCursorModeState
   const following = mode.kind !== 'off' && mode.child.kind === 'placingCursorB' ? 'cursorB' : 'cursorA'
   const followed = cursorInstantAtX(timeAxisOf(settings, regions), pointerX, settings)
   const standing = session.screen.dualCursor

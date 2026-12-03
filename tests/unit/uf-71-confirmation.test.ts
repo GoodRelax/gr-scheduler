@@ -995,10 +995,10 @@ const rootAsking: ScreenSession = {
     ...emptyScreenSession.screen,
     screenLanguage: LANGUAGE,
     helpLanguage: LANGUAGE,
-    milestoneListDisplayState: { kind: 'closed' },
-    paletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
-    dualCursorModeState: { kind: 'off' },
-    propertiesPanelContentState: { kind: 'hidden' },
+    currentMilestoneListDisplayState: { kind: 'closed' },
+    currentPaletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
+    currentDualCursorModeState: { kind: 'off' },
+    currentPropertiesPanelContentState: { kind: 'hidden' },
   },
 }
 

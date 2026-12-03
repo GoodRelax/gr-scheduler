@@ -2,7 +2,7 @@
 
 
 import { GUARD_FUNCTIONS, type GuardFunction } from './guard-functions'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Carried = { readonly name: string }
 type ManuscriptState = { readonly key: string; readonly parent: string | null; readonly carries: readonly Carried[] }
@@ -259,8 +259,8 @@ function machineOf(region: GuardRegion, name: string): ManuscriptMachine | undef
 }
 
 function machineValue(scope: GuardScope, machine: ManuscriptMachine): unknown {
-  // Why: the machine is named `...StateMachine` and the value holding its current state `...State` (R4.4).
-  const value = scope.values[machine.name.replace(/Machine$/, '')]
+  // Why: the machine is named `...StateMachine` and the value holding its current state `current...State` (R4.4).
+  const value = scope.values[currentStateFieldOf(machine.name)]
   if (value === undefined) throw new Error(`guard language: region ${scope.region} values hold no ${machine.name}`)
   return value
 }

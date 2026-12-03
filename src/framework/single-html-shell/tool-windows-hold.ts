@@ -55,8 +55,8 @@ export type WindowGrab = NonNullable<ScreenPart['windowGrab']>
 // Why: only the search panel and the help have a display machine; the report and resource list windows have none (RW-1, RO-1).
 /** @purity pure */
 function windowDisplayKeyOf(window: WindowName): Parameters<typeof isWindowStandingIn>[1] | null {
-  if (window === 'searchPanel') return 'searchPanelDisplayState'
-  return window === 'helpModal' ? 'helpDisplayState' : null
+  if (window === 'searchPanel') return 'currentSearchPanelDisplayState'
+  return window === 'helpModal' ? 'currentHelpDisplayState' : null
 }
 
 /** @purity pure */
@@ -291,8 +291,8 @@ function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnos
 // Spec: WB-6, WB-10
 /** @purity pure */
 function windowPlacesAfterClosing(held: WindowPlaces, session: ScreenSession): WindowPlaces {
-  const isHelpHidden = session.screen.helpDisplayState.kind === 'hidden'
-  const isSurfaceClosed = session.screen.openSurfaceState.kind === 'closed'
+  const isHelpHidden = session.screen.currentHelpDisplayState.kind === 'hidden'
+  const isSurfaceClosed = session.screen.currentOpenSurfaceState.kind === 'closed'
   if (!isHelpHidden && !isSurfaceClosed) return held
   return {
     ...held,
@@ -426,7 +426,7 @@ export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views' | '
     },
     /** @purity non-pure */
     readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
-      const isSearchPanelShown = session.screen.searchPanelDisplayState.kind !== 'hidden'
+      const isSearchPanelShown = session.screen.currentSearchPanelDisplayState.kind !== 'hidden'
       held = withFrontTableWindowSettled(held, isSearchPanelShownBefore, isSearchPanelShown)
       isSearchPanelShownBefore = isSearchPanelShown
       return windowReadingsOf(held, diagnostics, drawn, () => windowsHeld.fixTablesNow(diagnostics, fixLog))

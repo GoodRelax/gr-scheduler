@@ -161,7 +161,7 @@ export function owedJumpHolder(ask: () => void): JumpLandingHold {
     },
     /** @purity semi-pure-mutable */
     rippleOf(screen, layout, geometry, regions) {
-      const mark = screen.landingMarkDisplayState
+      const mark = screen.currentLandingMarkDisplayState
       if (mark.kind !== 'shown' || mark.landedBy !== 'jump') return undefined
       const ring = jumpLandingRingOf(layout, geometry, mark.landedTarget)
       return ring === null ? undefined : { ...ring, within: regions.taskGroupArea, landing: landings }

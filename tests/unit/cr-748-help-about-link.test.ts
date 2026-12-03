@@ -68,7 +68,7 @@ function sessionWith(helpLanguage: DisplayLanguage, screenLanguage: DisplayLangu
   }
   return {
     ...root,
-    screen: { ...root.screen, helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
+    screen: { ...root.screen, currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
   } as unknown as ScreenSession
 }
 

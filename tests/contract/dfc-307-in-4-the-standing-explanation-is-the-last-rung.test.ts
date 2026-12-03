@@ -159,7 +159,7 @@ const ROOT: ScreenSession = {
 
 const rootWithTooltipDismissed = (dismissed: boolean): ScreenSession => ({
   ...ROOT,
-  screen: { ...ROOT.screen, tooltipDisplayState: { kind: dismissed ? 'dismissed' : 'allowed' } },
+  screen: { ...ROOT.screen, currentTooltipDisplayState: { kind: dismissed ? 'dismissed' : 'allowed' } },
 })
 
 const EMPTY_READINGS: ScreenViewReadings = {

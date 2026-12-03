@@ -67,7 +67,7 @@ const SETTINGS = ((): DocumentSettings => {
 
 const SESSION: ScreenSession = {
   ...emptyScreenSession,
-  screen: { ...emptyScreenSession.screen, screenLanguage: 'en', helpLanguage: 'en', paletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } } },
+  screen: { ...emptyScreenSession.screen, screenLanguage: 'en', helpLanguage: 'en', currentPaletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } } },
 }
 
 const READINGS: ScreenViewReadings = {

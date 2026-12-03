@@ -198,7 +198,8 @@
 順そのものの正は `IN-4` ・ `SK-19` ・ `NT-7` の行である。  
 ステートマシン・状態・出来事・遷移は、番号ではなく名で指す。  
 ステートマシン（定義）の名は、追うものを表す名詞句に `StateMachine` を付けたもの（`armModeStateMachine`）で、全領域を通して 1 つしかない。  
-コードが今の状態を持つ値とその型は、同じ名詞句に `State` を付ける（`armModeState` ・ `ArmModeState`）。  
+コードの中のステートマシン（定義）は、同じ名の値（`armModeStateMachine`）であり、初期の状態を持つ。  
+コードが今の状態を持つ値は、`current` に名詞句と `State` を続けた名（`currentArmModeState`）とし、その型は名詞句に `State` を付けた名（`ArmModeState`）とする。  
 状態は「このステートマシンは今〈状態〉である」と読める過去分詞・形容詞（`taskShapeArmed` ・ `hidden`）か、現在分詞と目的語（`placingCursorA`）とし、名は `ステートマシン.キー`（`paletteDisplayStateMachine.shown.expanded`）である。  
 出来事の名は `領域/キー`（`screen/armEntryPressed`）、遷移の名はその升（ステートマシン・いまの状態・出来事の組）である。  
 同じ領域のステートマシンどうしは直交する。  
@@ -553,12 +554,12 @@ flowchart TB
         Armed -->|"種類（SF-1）"| ArmedK
         Palette -->|"種類（SF-1）"| PaletteK
     end
-    subgraph Step["例: paletteDisplayState だけに触れた 1 段の前と後（SF-3 ・ SD-3）"]
+    subgraph Step["例: currentPaletteDisplayState だけに触れた 1 段の前と後（SF-3 ・ SD-3）"]
         direction LR
         R0["前: ScreenSession"] -->|"新しい参照"| R1["後: ScreenSession"]
         S0["前: 領域 screen"] -->|"新しい参照"| S1["後: 領域 screen"]
-        P0["前: paletteDisplayState"] -->|"新しい参照"| P1["後: paletteDisplayState"]
-        A0["前: armModeState"] ==>|"同じ参照"| A1["後: armModeState"]
+        P0["前: currentPaletteDisplayState"] -->|"新しい参照"| P1["後: currentPaletteDisplayState"]
+        A0["前: currentArmModeState"] ==>|"同じ参照"| A1["後: currentArmModeState"]
         O0["前: ほかの今の状態"] ==>|"同じ参照"| O1["後: ほかの今の状態"]
         M0["前: 領域 notices"] ==>|"同じ参照"| M1["後: 領域 notices"]
         G0["前: 領域 gesture"] ==>|"同じ参照"| G1["後: 領域 gesture"]

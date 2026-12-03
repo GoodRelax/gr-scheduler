@@ -80,7 +80,7 @@ describe('answersAtPointerOf: one walk answers the grab and the hint under the p
   it.each(['placingCursorA', 'placingCursorB'])(
     'EZ-6: in Dual Cursor mode (%s) a task bar answers no hint, since the DC-3 readout sits at the same point',
     (child) => {
-      const session = sessionWith({ dualCursorModeState: { kind: 'on', child: { kind: child } } })
+      const session = sessionWith({ currentDualCursorModeState: { kind: 'on', child: { kind: child } } })
       const answers = answersAtPointerOf(answerPartsOf(session), FRAME, BAR.x, BAR.y, null)
       expect(answers.hint).toBeNull()
       expect(answers.hit).toBeNull()
@@ -99,7 +99,7 @@ describe('answersAtPointerOf: one walk answers the grab and the hint under the p
   it('T-023d: the landed link of a shown landing mark is handed to the walk; a hidden mark hands none', () => {
     const landedLink = { predecessorUid: G, successorUid: 7 }
     const shown = sessionWith({
-      landingMarkDisplayState: { kind: 'shown', landedBy: null, landedLink, landedTarget: null, landedRelatedTasks: [] },
+      currentLandingMarkDisplayState: { kind: 'shown', landedBy: null, landedLink, landedTarget: null, landedRelatedTasks: [] },
     })
     const shownParts = answerPartsOf(shown)
     const shownWalk = vi.spyOn(shownParts.underPointer, 'walkOver')

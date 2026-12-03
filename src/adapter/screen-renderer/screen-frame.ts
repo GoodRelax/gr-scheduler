@@ -77,7 +77,7 @@ function dividersOf(regions: ScreenRegions, settings: DocumentSettings, session:
   const taskGroupTitle = settings.isTaskGroupPanelWidthFixed
     ? []
     : [dividerAt('taskGroupPanel', regions.taskGroupPanel, regions.taskGroupPanel.x + regions.taskGroupPanel.width)]
-  if (session.screen.propertiesPanelContentState.kind === 'hidden') return taskGroupTitle
+  if (session.screen.currentPropertiesPanelContentState.kind === 'hidden') return taskGroupTitle
   const properties = dividerAt('propertiesPanel', regions.propertiesPanel, regions.propertiesPanel.x)
   return [...taskGroupTitle, properties]
 }
@@ -118,7 +118,7 @@ export function screenFrameFromRegions(
   }
 
   return {
-    isFullScreen: session.screen.fullScreenModeState.kind === 'full',
+    isFullScreen: session.screen.currentFullScreenModeState.kind === 'full',
     taskGroupPanel: regions.taskGroupPanel,
     dividers: dividersOf(regions, settings, session),
     scrollbars: [

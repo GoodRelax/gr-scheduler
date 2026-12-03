@@ -412,7 +412,7 @@ const UNSAVED_MARK_DROPPING_EVENTS: ReadonlySet<SessionEvent['type']> = new Set(
 /** @purity pure */
 function documentAtUnsavedMarkDrop(event: SessionEvent, after: ScreenSession, held: Document, kept: Document): Document {
   if (!UNSAVED_MARK_DROPPING_EVENTS.has(event.type)) return kept
-  return after.fileFlow.unsavedEditsState.kind === 'nothingUnsaved' ? held : kept
+  return after.fileFlow.currentUnsavedEditsState.kind === 'nothingUnsaved' ? held : kept
 }
 
 // Spec: FR-076, U-62, OP-14, T-290
@@ -448,7 +448,7 @@ function startingSession(language: DisplayLanguage, themePreference: ScreenValue
 /** @purity pure */
 function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent {
   if (!isOver) return { type: 'fileDragLeft' }
-  return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.fileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
+  return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.currentFileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
 }
 
 // Spec: IMPS-867, IMPS-868, IMPS-1817
@@ -661,7 +661,7 @@ export function frameLoop(
     // Spec: IMPS-977
     /** @purity semi-pure-mutable */
     hasUnsavedEdits(): boolean {
-      return session.fileFlow.unsavedEditsState.kind === 'editsUnsaved'
+      return session.fileFlow.currentUnsavedEditsState.kind === 'editsUnsaved'
     },
     /** @purity non-pure */
     holdDocument(call: HeldDocumentCall): void {

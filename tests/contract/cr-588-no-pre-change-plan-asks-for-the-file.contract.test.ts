@@ -358,8 +358,8 @@ const QN_5 = { manner: 'NT-7', question: 'QN-5', items: [{ name: 'Task A', isSho
 
 const readingWith = (openRoute: string): ScreenSession =>
   withFlow({
-    fileOperationState: { kind: 'readingDocumentFile', openRoute },
-    confirmationState: { kind: 'notAsked' },
+    currentFileOperationState: { kind: 'readingDocumentFile', openRoute },
+    currentConfirmationState: { kind: 'notAsked' },
   })
 
 const FILE_READ: Loose = { type: 'documentFileRead', question: QN_5 }
@@ -370,7 +370,7 @@ const effectsOf = (result: ReturnType<typeof advanceScreenSession>): Loose[] => 
 describe('fileFlow (S-5, OP-15) -- the baseline route asks nothing and imports as the overlay', () => {
   it('OP-15 「OP-2 のファイル選択と同じ画面を開き」: documentOpenAsked(baseline) reads a file on the baseline route', () => {
     const result = step(emptyScreenSession, { type: 'documentOpenAsked', openRoute: 'baseline' })
-    const operation = flowOf(result.state)['fileOperationState'] as Loose
+    const operation = flowOf(result.state)['currentFileOperationState'] as Loose
     expect(kindOf(operation)).toBe('readingDocumentFile')
     expect(operation['openRoute']).toBe('baseline')
     expect(effectsOf(result)).toEqual([{ type: 'readDocumentFile', openRoute: 'baseline' }])
@@ -378,7 +378,7 @@ describe('fileFlow (S-5, OP-15) -- the baseline route asks nothing and imports a
 
   it('OP-15 「OP-3 の 3 択は問わず、重ねに定めること（MUST）」: documentFileRead on the baseline route lands in importingDocument', () => {
     const result = step(readingWith('baseline'), FILE_READ)
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).toBe(BASELINE_READ_BRANCH?.to)
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).toBe(BASELINE_READ_BRANCH?.to)
   })
 
   it('OP-15 「OP-3 の 3 択は問わず」: documentFileRead on the baseline route raises no U-56', () => {
@@ -396,13 +396,13 @@ describe('fileFlow (S-5, OP-15) -- the baseline route asks nothing and imports a
 
   it('OP-15 「OP-4 の確認は掛けない」: documentFileRead on the baseline route asks no question', () => {
     const result = step(readingWith('baseline'), FILE_READ)
-    expect(kindOf(flowOf(result.state)['confirmationState'])).toBe('notAsked')
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).not.toBe('awaitingDiscardAnswer')
+    expect(kindOf(flowOf(result.state)['currentConfirmationState'])).toBe('notAsked')
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).not.toBe('awaitingDiscardAnswer')
   })
 
   it('OP-15 「選ばずに閉じたときは何も変えない —— S-69 も書き換えない」: a baseline read that fails imports nothing', () => {
     const result = step(readingWith('baseline'), { type: 'documentOpenFailed' })
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).toBe('idle')
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).toBe('idle')
     expect(effectsOf(result).filter((e) => e['type'] === 'importIncomingDocument')).toEqual([])
   })
 })
@@ -410,15 +410,15 @@ describe('fileFlow (S-5, OP-15) -- the baseline route asks nothing and imports a
 describe('fileFlow (control) -- the chooser and reopen routes keep OP-3 and OP-4', () => {
   it('OP-3 via U-56: documentFileRead on the chooser route raises U-56 and imports nothing yet', () => {
     const result = step(readingWith('chooser'), FILE_READ)
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).toBe('awaitingOpenChoice')
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).toBe('awaitingOpenChoice')
     expect(effectsOf(result)).toEqual([{ type: 'raiseFlowSurface', surfaceName: 'U-56' }])
   })
 
   it('OP-13 「OP-4 の確認は掛かること（MUST）」: documentFileRead on the reopen route asks QN-5 while an edit is unsaved', () => {
-    const unsaved = withFlow({ ...flowOf(readingWith('reopen')), unsavedEditsState: { kind: 'editsUnsaved' } })
+    const unsaved = withFlow({ ...flowOf(readingWith('reopen')), currentUnsavedEditsState: { kind: 'editsUnsaved' } })
     const result = step(unsaved, FILE_READ)
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).toBe('awaitingDiscardAnswer')
-    expect(kindOf(flowOf(result.state)['confirmationState'])).toBe('questionAsked')
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).toBe('awaitingDiscardAnswer')
+    expect(kindOf(flowOf(result.state)['currentConfirmationState'])).toBe('questionAsked')
   })
 })
 

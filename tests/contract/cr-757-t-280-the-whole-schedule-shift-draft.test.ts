@@ -74,10 +74,10 @@ describe('FR-159 / T-280 -- the manuscript still says what these cases press', (
 const settingsShown = (): ScreenSession =>
   ({
     ...emptyScreenSession,
-    screen: { ...emptyScreenSession.screen, propertiesPanelContentState: { kind: 'documentSettingsDisplayed' } },
+    screen: { ...emptyScreenSession.screen, currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' } },
   }) as unknown as ScreenSession
 
-const draftOf = (session: ScreenSession): Loose => (session.screen as unknown as Loose)['wholeScheduleShiftDraftState'] as Loose
+const draftOf = (session: ScreenSession): Loose => (session.screen as unknown as Loose)['currentWholeScheduleShiftDraftState'] as Loose
 
 const step = (session: ScreenSession, event: Loose) => advanceScreenSession(session, event as unknown as SessionEvent)
 
@@ -127,7 +127,7 @@ describe(`T-280 ${MACHINE_NAME} -- against advanceScreenSession`, () => {
   it('pressing the settings entry again leaves the settings face and drops the date', () => {
     const held = settled(settingsShown(), '2029-03-05')
     const left = step(held, { type: 'settingsEntryPressed' }).state
-    expect((left.screen as unknown as Loose)['propertiesPanelContentState'], 'premise: the panel left the settings').not.toEqual({
+    expect((left.screen as unknown as Loose)['currentPropertiesPanelContentState'], 'premise: the panel left the settings').not.toEqual({
       kind: 'documentSettingsDisplayed',
     })
     expect(draftOf(left)).toEqual({ kind: 'empty' })
@@ -144,7 +144,7 @@ describe(`T-280 ${MACHINE_NAME} -- against advanceScreenSession`, () => {
   ] as const)('%s: the date drops in the same step only when the panel leaves the settings', (_, event, leaves) => {
     const held = settled(settingsShown(), '2029-03-05')
     const after = step(held, event as unknown as Loose).state
-    const panelKind = ((after.screen as unknown as Loose)['propertiesPanelContentState'] as Loose)['kind']
+    const panelKind = ((after.screen as unknown as Loose)['currentPropertiesPanelContentState'] as Loose)['kind']
     expect(panelKind !== 'documentSettingsDisplayed', 'premise: whether the panel left the settings').toBe(leaves)
     expect(draftOf(after)).toEqual(leaves ? { kind: 'empty' } : { kind: 'dateHeld', newStartDate: '2029-03-05' })
   })

@@ -910,7 +910,7 @@ export function linkKeyOf(link: { readonly predecessorUid: number; readonly succ
 // Why: read through ?. -- a caller older than the landing mark passes none, and none reads as hidden.
 /** @purity pure */
 export function landingLinkOf(viewer: ViewerValues): string | null {
-  const mark = viewer.landingMarkDisplayState
+  const mark = viewer.currentLandingMarkDisplayState
   // Why: a jump's mark (SJ-10) circles a shape and lands on no line.
   return mark?.kind === 'shown' && mark.landedLink !== null ? linkKeyOf(mark.landedLink) : null
 }

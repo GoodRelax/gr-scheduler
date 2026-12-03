@@ -197,7 +197,7 @@ const ROOT: ScreenSession = {
   screen: {
     ...emptyScreenSession.screen,
     screenLanguage: 'ja', helpLanguage: 'ja',
-    propertiesPanelContentState: {
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },

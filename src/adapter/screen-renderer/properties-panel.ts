@@ -1753,7 +1753,7 @@ function twoLineChoice(lines: readonly (readonly [string, string])[], leading: r
 // Spec: FO-14, FR-156, T-280
 /** @purity pure */
 function draftedBaseOf(screen: ScreenSession['screen']): string | null {
-  const state = screen.baseTimeZoneDraftState
+  const state = screen.currentBaseTimeZoneDraftState
   return state.kind === 'drafted' ? state.chosenRegion : null
 }
 
@@ -1902,7 +1902,7 @@ function displayTimeZonesFields(settings: DocumentSettings, language: DisplayLan
 /** @purity pure */
 function timeShiftField(screen: ScreenSession['screen'], language: DisplayLanguage): PropertyField {
   const unit = timeZoneFieldWord('shiftUnit', language)
-  const held = screen.timeShiftDraftState
+  const held = screen.currentTimeShiftDraftState
   const amount = held.kind === 'amountHeld' ? shiftAmountText(held.shiftMinutes) : ''
   const entryWord = iconLabel(TIME_SHIFT_ENTRY, language)
   return {
@@ -1958,7 +1958,7 @@ function wholeScheduleShiftReadoutOf(schedule: ScheduleData, current: CalendarDa
 // Why: settling the date only holds it (wholeScheduleShiftDraftStateMachine); the text-only Apply button carries no hint (WH-12).
 /** @purity pure */
 function wholeScheduleShiftField(schedule: ScheduleData, screen: ScreenSession['screen'], language: DisplayLanguage): PropertyField {
-  const held = screen.wholeScheduleShiftDraftState
+  const held = screen.currentWholeScheduleShiftDraftState
   const typed = held.kind === 'dateHeld' ? held.newStartDate : ''
   const current = earliestPlanStartDayOf(schedule.tasks ?? [])
   const readout = wholeScheduleShiftReadoutOf(schedule, current, typed, language)
@@ -2505,7 +2505,7 @@ function withFieldWords(fields: readonly PropertyField[], language: DisplayLangu
   })
 }
 
-type PanelSubject = Extract<ScreenSession['screen']['propertiesPanelContentState'], { kind: 'selectionDisplayed' }>['subject']
+type PanelSubject = Extract<ScreenSession['screen']['currentPropertiesPanelContentState'], { kind: 'selectionDisplayed' }>['subject']
 
 // Spec: IMPS-81, IMPS-95, IMPS-25
 // Why: a held subject naming task groups alone was a task group pick (FR-072), so the items still selected stay off the panel.
@@ -2533,7 +2533,7 @@ const PANEL_FACE_ORDER: readonly PanelFace[] = ['task', 'taskGroup', 'commentBox
 // Why: the kinds of content the panel shows, each once, in table T-016's order; none while it is hidden.
 /** @purity pure */
 export function panelFacesOf(
-  content: ScreenSession['screen']['propertiesPanelContentState'],
+  content: ScreenSession['screen']['currentPropertiesPanelContentState'],
   selection: Selection,
   selectedTaskGroupIds: readonly string[],
 ): readonly PanelFace[] {
@@ -2554,7 +2554,7 @@ export function propertiesPanelFromSelection(
   session: ScreenSession,
   readings: ScreenViewReadings,
 ): PropertiesPanel | null {
-  const content = session.screen.propertiesPanelContentState
+  const content = session.screen.currentPropertiesPanelContentState
   if (content.kind === 'hidden') return null
   const language = displayLanguageOf(session)
 

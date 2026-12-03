@@ -44,7 +44,7 @@ function pictureSessionOf(session: ScreenSession): ScreenSession {
     screenLanguage: now.screenLanguage,
     helpLanguage: now.helpLanguage,
     themePreference: now.themePreference,
-    paletteDisplayState: { kind: 'hidden' },
+    currentPaletteDisplayState: { kind: 'hidden' },
   }
   return { ...emptyScreenSession, screen }
 }

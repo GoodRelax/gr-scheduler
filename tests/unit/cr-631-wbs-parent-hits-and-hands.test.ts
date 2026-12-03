@@ -241,19 +241,19 @@ describe('PTL-1 / PTL-2 / AR-7 -- arming the parent link', () => {
   it('PTL-1: pressing IC-142 arms, and the selection stays', () => {
     const before = emptyScreenSession
     const after = pressed(before)
-    expect(after.screen.armModeState).toEqual({ kind: 'armed', child: { kind: 'parentTaskArmed' } })
+    expect(after.screen.currentArmModeState).toEqual({ kind: 'armed', child: { kind: 'parentTaskArmed' } })
     expect(after.selection).toEqual(before.selection)
   })
 
   it('PTL-2: pressing IC-142 again disarms', () => {
-    expect(pressed(pressed(emptyScreenSession)).screen.armModeState.kind).toBe('notArmed')
+    expect(pressed(pressed(emptyScreenSession)).screen.currentArmModeState.kind).toBe('notArmed')
   })
 
   // Spec: IMPS-1498
   it('PTL-2: Esc disarms', () => {
     const armed = pressed(emptyScreenSession)
     const after = advanceScreenSession(armed, { type: 'escapePressed', rung: 'armed' } as never).state
-    expect(after.screen.armModeState.kind).toBe('notArmed')
+    expect(after.screen.currentArmModeState.kind).toBe('notArmed')
     expect(after.selection).toEqual(armed.selection)
   })
 })

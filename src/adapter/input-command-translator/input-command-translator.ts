@@ -506,7 +506,7 @@ export function isParentPickingCtrlClick(
   if (press.at.button !== 'left' || !isCombo(press.at.modifiers, true, false, false)) return false
   if (press.hit === null || hasDraggedPastThreshold(press, release)) return false
   const kind = press.hit.item.kind
-  return kind === 'parentTaskLink' || (kind === 'task' && armedOf(context.screen.armModeState)?.kind === 'parentTaskArmed')
+  return kind === 'parentTaskLink' || (kind === 'task' && armedOf(context.screen.currentArmModeState)?.kind === 'parentTaskArmed')
 }
 
 /** @purity pure */
@@ -740,7 +740,7 @@ export function pressedRowOf(
   if (press.at.button === 'left' && isCtrlDragCombo(modifiers)) return 'PTD-1'
   if (context.dualCursorFollowing !== null) return 'PTD-2'
   if (press.hit !== null) return 'PTD-3'
-  const armed = armedOf(context.screen.armModeState)
+  const armed = armedOf(context.screen.currentArmModeState)
   if (armed?.kind === 'dependencyArmed') return 'PTD-4a'
   if (armed?.kind === 'parentTaskArmed') return 'PTD-5'
   if (armed !== null) return 'PTD-4'
@@ -1044,7 +1044,7 @@ function panOnRelease(release: PointerInput, press: PointerPress, context: Input
 /** @purity pure */
 function commandFromItemPress(release: PointerInput, press: PointerPress, context: InputContext): TranslatedInput {
   if (press.hit?.item.kind === 'parentTaskLink') return commandFromParentTaskLinkRelease(release, press)
-  const armed = armedOf(context.screen.armModeState)?.kind
+  const armed = armedOf(context.screen.currentArmModeState)?.kind
   if (armed === 'parentTaskArmed') return commandFromParentTaskDrag(release, press, context)
   if (armed === 'dependencyArmed') return commandFromDependencyDrag(release, press, context)
   return commandFromGrab(release, press, context)
@@ -1126,7 +1126,7 @@ export function isLandingMarkKeptBy(
 // Spec: EL-18, MK-13, SJ-10
 /** @purity pure */
 export function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean {
-  const mark = context.screen.landingMarkDisplayState
+  const mark = context.screen.currentLandingMarkDisplayState
   return press.at.clickCount >= 2 && mark.kind === 'shown' && mark.landedBy === 'continuationMark'
 }
 
@@ -1497,10 +1497,10 @@ export function escapeContextOf(context: InputContext): EscapeContext {
   return {
     isNoticeStanding: context.isNoticeStanding === true,
     isTextEntryUnsettled: context.isTextEntryUnsettled,
-    isSurfaceOpen: context.screen.openSurfaceState.kind === 'open',
+    isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
     dragInProgress: context.pressed !== null,
-    isSearchPanelStanding: isWindowStandingIn(context.screen, 'searchPanelDisplayState'),
-    isHelpStanding: isWindowStandingIn(context.screen, 'helpDisplayState'),
+    isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
+    isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
     isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
     focusedWindow: context.focusedWindow ?? null,
     isDelayDiagnosticsReportInFront: report?.isInFront === true,
@@ -1509,11 +1509,11 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isHolidaySettingsStanding: holidaySettings !== null && holidaySettings.shown !== 'minimized',
     isHolidaySettingsInFront: holidaySettings?.isInFront === true,
     isFocusInPropertiesPanel: context.isFocusInPropertiesPanel === true,
-    isArmed: context.screen.armModeState.kind !== 'notArmed',
+    isArmed: context.screen.currentArmModeState.kind !== 'notArmed',
     isPropertiesPanelOpen: context.isPropertiesPanelShowing === true,
     isSelectionStanding: context.selection.items.length > 0 || (context.chosenTaskGroups?.length ?? 0) > 0,
     dualCursorMode: context.dualCursorFollowing !== null,
-    isFullScreen: context.screen.fullScreenModeState.kind === 'full',
+    isFullScreen: context.screen.currentFullScreenModeState.kind === 'full',
   }
 }
 

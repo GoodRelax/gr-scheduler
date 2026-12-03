@@ -222,7 +222,7 @@ function settingsPanel(document: Document): PropertiesPanel {
       screenLanguage: 'ja',
       helpLanguage: 'ja',
       themePreference: 'light',
-      propertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
+      currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
     },
   } as unknown as ScreenSession
   const readings = {

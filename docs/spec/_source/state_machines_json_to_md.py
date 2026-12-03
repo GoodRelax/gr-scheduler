@@ -31,9 +31,10 @@ and the document's head carries the legend.
 
 NAMES, NOT NUMBERS (JDG-286, R4.4 of docs/development-rules/07-review-
 standards.md). A machine -- the definition -- is a noun phrase plus
-`StateMachine` and is unique across every region; the code holds its current
-state under the same noun phrase plus `State` (`armModeStateMachine` ->
-`armModeState`); a state is `machine.key`; an event is `region/key`; a
+`StateMachine` and is unique across every region; the code defines it under
+the same name and holds its current state under `current` plus the noun phrase
+plus `State` (`armModeStateMachine` -> `currentArmModeState`); a state is
+`machine.key`; an event is `region/key`; a
 transition is named by the machine, its source state and its trigger.
 
 GUARDS ARE CONDITIONS (JDG-2161, JDG-2362). Each region lists its guards,
@@ -361,8 +362,10 @@ class Machine(object):
         self.children = collections.OrderedDict()
 
     def holder(self):
-        """The name the code holds this machine's current state under (R4.4)."""
-        return self.name[:-len('Machine')]
+        """The name the code holds this machine's current state under (rule 07 R4,
+        `current<Noun>State`: armModeStateMachine -> currentArmModeState)."""
+        noun = self.name[:-len('Machine')]
+        return 'current' + noun[0].upper() + noun[1:]
 
     def state_id(self, key):
         return '%s.%s' % (self.name, key)

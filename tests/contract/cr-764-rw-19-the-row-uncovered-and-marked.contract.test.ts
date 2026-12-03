@@ -374,7 +374,7 @@ describe('PI-18 diagnosisRowAskedOf -- the published note: only a released press
       pressed: { at: PRESS_AT, hit: { grab, item: { kind: 'task', taskUid } }, on: null, pressRow: 'PTD-3' },
       dualCursorFollowing: null,
       selection: { items: [] },
-      screen: { armModeState: null },
+      screen: { currentArmModeState: null },
       diagnosisMarkedTaskUids: new Set(marked),
       delayDiagnosticsReport: report,
     }) as unknown as InputContext

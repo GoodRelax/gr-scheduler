@@ -116,7 +116,7 @@ class Judgment(object):
     def carried(self, var, machine_name, carry):
         """The const that holds a machine's carried value read off `var`."""
         machine = self.region.machine_by_name[machine_name]
-        noun = machine.holder()[:-len('State')]
+        noun = machine.name[:-len('StateMachine')]
         const = ('after' + pascal(noun) if var == 'after' else noun) + pascal(carry)
         if const not in [c for c, _e in self.reads]:
             branches = []

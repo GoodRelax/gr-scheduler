@@ -277,10 +277,10 @@ const SESSION: ScreenSession = {
     ...emptyScreenSession.screen,
     screenLanguage: 'ja',
     helpLanguage: 'ja',
-    milestoneListDisplayState: { kind: 'closed' },
-    paletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
-    dualCursorModeState: { kind: 'off' },
-    propertiesPanelContentState: {
+    currentMilestoneListDisplayState: { kind: 'closed' },
+    currentPaletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
+    currentDualCursorModeState: { kind: 'off' },
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
