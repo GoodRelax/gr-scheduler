@@ -10,6 +10,7 @@ import {
   actualLengthOf,
   compareDays,
   dayOf,
+  isoDurationTextOfMinutes,
   instantAfterWorkingMinutes,
   instantOf,
   instantOnSide,
@@ -263,7 +264,7 @@ interface DatedPlan {
 function datedPlanOf(task: Task, within: WorkingCalendar): DatedPlan | null {
   const minutes = plannedDurationMinutesOf(within, task)
   if (minutes === null) return null
-  return { startText: task.start, finishText: task.finish, duration: durationText(minutes) }
+  return { startText: task.start, finishText: task.finish, duration: isoDurationTextOfMinutes(minutes) }
 }
 
 // Spec: EX-11, EX-12, AT-143
@@ -293,13 +294,6 @@ export function planDatesEdited(task: Task, data: ScheduleData, within: WorkingC
   ])
   const kept = unslacked.map(([name, value]): [string, MspdiValue] => [name, rebuilt.get(name) ?? value])
   return pinnedToStart(withPassthrough(task, kept), data, span)
-}
-
-// Spec: EX-9
-/** @purity pure */
-function durationText(minutes: number): string {
-  const whole = Math.max(0, Math.round(minutes))
-  return `PT${Math.floor(whole / 60)}H${whole % 60}M0S`
 }
 
 type ProgressStatus = ProgressStatusPlacement['progressStatus']

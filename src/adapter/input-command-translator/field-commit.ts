@@ -24,6 +24,7 @@ import {
   zoneClockOf,
   lastDayForLength,
   minutesPerWorkingDayOf,
+  nextIssuedUid,
   planActualState,
   taskByUid,
   textOfFinishSide,
@@ -45,6 +46,7 @@ import {
 import {
   DISPLAY_SCALE_STEPS,
   SETTINGS_CONSTANTS,
+  isThemeHue,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { displayScaleFractionOf } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -60,7 +62,6 @@ import {
   NO_PROJECT,
   dayTextOf,
   milestoneGlyphOf,
-  nextIssuedUid,
   placementAt,
   settingOr,
   type InputContext,
@@ -606,27 +607,11 @@ function commandFromDependencyField(key: DependencyKey, text: string, context: I
   return commandFromDependencyColumn(link, key.column, text, context)
 }
 
-type ThemeHueName = NonNullable<DocumentSettings['themeHue']>
-
-// Why: themeHue is a name of table T-305 now (CR-851); a Record over the type, so a new name fails to compile here.
-const THEME_HUE_NAMES: Readonly<Record<ThemeHueName, true>> = {
-  blue: true,
-  blueGreen: true,
-  green: true,
-  yellowGreen: true,
-  yellow: true,
-  orange: true,
-  red: true,
-  redPurple: true,
-  purple: true,
-  indigo: true,
-}
-
 // Spec: IMPS-156, DR-5
 /** @purity pure */
 function commandFromThemeHue(text: string): readonly DocumentCommand[] {
-  if (!Object.prototype.hasOwnProperty.call(THEME_HUE_NAMES, text)) return []
-  return [{ type: 'editDocumentSettings', set: { themeHue: text as ThemeHueName } }]
+  if (!isThemeHue(text)) return []
+  return [{ type: 'editDocumentSettings', set: { themeHue: text } }]
 }
 
 // Spec: IMPS-573, IMPS-574

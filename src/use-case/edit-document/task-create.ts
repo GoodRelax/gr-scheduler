@@ -6,6 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import {
   blankTaskStyle,
+  nextIssuedUid,
   type Task,
   type TaskGroup,
   type TaskStyle,
@@ -66,7 +67,7 @@ export function createTask(
 
   const data = document.scheduleData
   const lists = listsOf(data)
-  const uid = (data.highestIssuedUid ?? 0) + 1
+  const uid = nextIssuedUid(data)
   const created = repriced(within, planDatesEdited(createdTaskOf(command, uid, shape), data, within))
   return acceptedEdit(
     withScheduleData(document, {

@@ -6,7 +6,7 @@
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 import type { ScheduleData, Task } from '../../document-model/schedule/schedule'
 import type { Selection } from '../../document-model/selection/selection'
-import { unnamedOutlineWidthOf, type ScheduleLayout, type TaskPlacement } from '../schedule-layout/schedule-layout'
+import { isThinLineShape, unnamedOutlineWidthOf, type ScheduleLayout, type TaskPlacement } from '../schedule-layout/schedule-layout'
 import { displayRatioOf } from '../screen-regions/screen-regions'
 import {
   point,
@@ -18,7 +18,7 @@ import {
   type Path,
   type Point,
 } from './schedule-geometry'
-import { isThinShape, thinTierMiddle } from './task-figures'
+import { thinTierMiddle } from './task-figures'
 
 export interface LinkEnd {
   readonly taskUid: number
@@ -58,7 +58,7 @@ function drawnOverhangOf(placed: TaskPlacement, settings: DrawnSettings): number
 // Spec: FR-009, EL-1, IMPS-372, IMPS-373
 /** @purity pure */
 export function placedEndOf(placed: TaskPlacement, settings: DrawnSettings): LinkEnd {
-  const thin = isThinShape(placed.shapeKind)
+  const thin = isThinLineShape(placed.shapeKind)
   const band = thin ? placed.height : placed.planHeight
   return {
     taskUid: placed.taskUid,

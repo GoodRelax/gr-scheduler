@@ -63,7 +63,7 @@ import {
   drawnExtentOf,
   labelFontSize,
   labelLiftOf,
-  isLaidBelow,
+  isThinLineShape,
   markerDiameterOf,
   outlineWidthOf,
   planHeightOf,
@@ -88,6 +88,7 @@ export type { TimeAxis } from './time-axis'
 export { charUnits, labelUnits, labelWidth } from './label-width'
 export { MORE_ASSIGNEES_MARK, labeledAssigneeUidOf } from './assignee-label'
 export {
+  isThinLineShape,
   markerDiameterOf,
   thinEndHalfHeightOf,
   unnamedOutlineWidthOf,
@@ -107,7 +108,7 @@ export {
 export type { LabelLayout, LabelReference } from './label-placement'
 export { fitZoom } from './fit-zoom'
 export { hasRoomBelowPinsIn } from './pinned-band'
-export { taskGroupAnchorIn, taskGroupIndexAtTopEdge } from './task-group-scroll'
+export { heightToNextTaskGroupOf, taskGroupAnchorIn, taskGroupIndexAtTopEdge } from './task-group-scroll'
 export { clockTextOf, lengthTextOf, isPlanSpanningYears, planDateText } from './name-label'
 export type { FitToScreen, NotStoredZoom } from './fit-zoom'
 
@@ -579,7 +580,7 @@ export function layoutFromSchedule(
         settings,
       )
       const hasShownMarks = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
-      const namedFromPlanStart = isLaidBelow(kind)
+      const namedFromPlanStart = isThinLineShape(kind)
       const referenceEnd = reference.x + reference.width
       const laid = labelLayoutOf(
         kind,
