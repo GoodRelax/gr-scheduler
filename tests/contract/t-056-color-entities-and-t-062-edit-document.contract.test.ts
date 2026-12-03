@@ -9,7 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/document-code
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
-const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const THEME = { type: 'theme' }
 const PALETTE_RED = { type: 'palette', name: 'red' }

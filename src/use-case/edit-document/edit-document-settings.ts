@@ -49,7 +49,7 @@ export interface SettingsLimits {
   readonly zoomMin: number
   readonly zoomMax: number
   // Trap: never rebuild this from a window width here; regionsFromScreen owns that arithmetic.
-  readonly taskGroupAreaWidthWithoutPanels: number
+  readonly taskGroupAreaWidthWithoutTaskGroupPanel: number
 }
 
 // <generated -- do not edit by hand>
@@ -493,7 +493,7 @@ const fitDayRangeRule: SettingsRule = (value) => {
 const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
   const width = value as number
   if (!(width > 0)) return reject('CM-111', 'FR-052', 'the task group panel must be wider than zero')
-  const taskGroupArea = limits.taskGroupAreaWidthWithoutPanels - width * displayScaleFractionOf(settings)
+  const taskGroupArea = limits.taskGroupAreaWidthWithoutTaskGroupPanel - width * displayScaleFractionOf(settings)
   return taskGroupArea > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Lanes at or below zero')
 }
 

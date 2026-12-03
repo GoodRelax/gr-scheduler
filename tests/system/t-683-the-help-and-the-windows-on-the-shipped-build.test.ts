@@ -91,9 +91,7 @@ test.describe('T-683 -- the help is laid out by count and share, not by pixels',
 
 test.describe('T-680 -- the ground under an armed entrance', () => {
   // Spec: IMPS-1117
-  test('IMPS-1117 (DFC-3846): while the pointer rests on an armed entrance a ground of S-147 at S-214 lies under it, and it goes when the pointer leaves', async ({ page }) => {
-    // Temporary: DFC-3846 -- on the shipped build the only style that changes on the hover is the opacity of the palette. Until: DFC-3846 is fixed.
-    test.fail()
+  test('IMPS-1117: while the pointer rests on an armed entrance a ground of S-147 at S-214 lies under it, and it goes when the pointer leaves', async ({ page }) => {
     test.setTimeout(120_000)
     expect(INK_RGB, 'premise: S-147 reads').toMatch(/^\d+, \d+, \d+$/)
     await launch(page)

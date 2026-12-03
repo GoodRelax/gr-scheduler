@@ -820,7 +820,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
         ? barOf(inputs, placed, placed.x, placed.x + placed.width, planTop, placed.planHeight, true)
         : null,
     hasPlanEndsOnOneDay: placed.hasPlanEndsOnOneDay,
-    guides: guidesOf(inputs, task, placed, actualHeight),
+    guides: guidesOf(inputs, task, placed, actualHeight, actual),
     marker,
     // Why: follows the state, not the symbol: a late suspended Task shows PM-4 and is still suspended.
     resume:

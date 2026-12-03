@@ -41,7 +41,6 @@ async function widestTaken(page: Page): Promise<number> {
 
 // Spec: IMPS-1780
 test('the same task group panel width is accepted with the Properties Panel closed and refused with it open', async ({ page }) => {
-  test.fail(true, 'DFC-3849: with the Properties Panel open, CM-111 still takes the width the closed panel allows; the two panels overlap and the lanes are 0 px')
   await opened(page)
   const start = Number((await readDocument(page)).documentSettings['taskGroupPanelWidthPx'])
   const drawnPerStored = (await widthOf(page, TASK_GROUP_PANEL)) / start

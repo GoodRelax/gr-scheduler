@@ -37,7 +37,7 @@ export const SNAP_ORDER = [
   'leftMiddle',
 ] as const
 
-export const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+export const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 /** @purity pure */
 export function groupOf(uid: number): string {

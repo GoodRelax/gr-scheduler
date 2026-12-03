@@ -35,7 +35,7 @@ import {
   hasDraggedPastThreshold,
   isDateKeepingDrag,
   isCombo,
-  isOnTaskGroupArea,
+  isPressedOnTaskGroupArea,
   isParentPickingCtrlClick,
   isSwallowedSecondPress,
   pressedRowOf,
@@ -208,7 +208,7 @@ export function selectionFromInput(
 
   const press = chartPressOf(context)
   if (press === null) return held
-  if (!isOnTaskGroupArea(context, press.at.x, press.at.y)) return held
+  if (!isPressedOnTaskGroupArea(context, press)) return held
 
   const isAdding = press.at.modifiers.shift || isParentPickingCtrlClick(press, input, context)
 

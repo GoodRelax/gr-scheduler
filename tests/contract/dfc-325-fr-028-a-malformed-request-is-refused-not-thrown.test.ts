@@ -74,7 +74,7 @@ const HISTORY_LIMITS = {
 const SETTINGS_LIMITS: SettingsLimits = {
   zoomMin: 0.02,
   zoomMax: 64,
-  taskGroupAreaWidthWithoutPanels: 982,
+  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
 }
 
 const READ_AT = '2026-08-20T08:30:00Z'

@@ -77,9 +77,6 @@ test.describe('T-447 the vertical Scrollbars and the Panel Divider', () => {
 
   // Spec: IMPS-1767, IMPS-1769
   test('with the Properties Panel shown, the vertical bar touches its left edge', async () => {
-    // Temporary: DFC-3842 -- measured 2026-12-03, the bar ends at 1560 px and the panel starts at 1561 px.
-    // Until: the vertical Scrollbars touch the Properties Panel (IMPS-1767).
-    test.fail(true, 'DFC-3842: a 1 px gap between the vertical Scrollbars and the Properties Panel')
     const stage = await openStage(need())
     try {
       expect(await pressEntrance(stage.page, OPEN_SETTINGS), 'premise: IC-17 is on the screen').toBe(true)

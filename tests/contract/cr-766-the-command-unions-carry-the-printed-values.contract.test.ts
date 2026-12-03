@@ -307,7 +307,7 @@ describe('DocumentCommand is the union of the 49 commands of table T-108', () =>
 // Spec: CM-107, T-108
 describe('CM-107: the table marks allowedEditorGroupName as not implemented, and a write of it is refused', () => {
   const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
-  const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+  const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
   it('CM-107 editTaskGroup is the one row the table marks as not implemented, on allowedEditorGroupName', () => {
     expect(commands.filter(isUnimplemented).map((command) => command.name)).toEqual(['editTaskGroup'])

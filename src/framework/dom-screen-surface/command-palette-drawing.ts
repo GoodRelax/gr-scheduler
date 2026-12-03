@@ -13,7 +13,10 @@ import {
   STYLE,
   anchorKey,
   anchoredEntry,
+  chromeScaledPx,
   commandEntry,
+  entranceBorderPx,
+  entranceOuterHeightPx,
   fillEntry,
   made,
   part,
@@ -23,10 +26,10 @@ export const PALETTE_GRAB_BAND_ENTRY = 'IC-53'
 
 // Spec: FR-053, IMPS-1826
 /** @purity pure */
-export function paletteGroupRuleStyle(): string {
-  const [thickness, clearance] = NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143']
+export function paletteGroupRuleStyle(clearancePx: number = NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143'][1]): string {
+  const [thickness] = NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143']
   return (
-    `height:${thickness}px;margin:${clearance}px;` +
+    `height:${thickness}px;margin:${clearancePx}px;` +
     `background:${PAINT.rule};pointer-events:none;`
   )
 }
@@ -39,11 +42,12 @@ export function paletteColumnsOf(entranceCount: number, perRowCap: number): numb
   return Math.ceil(entranceCount / rows)
 }
 
-// Spec: IMPS-1848
+// Spec: IMPS-1848, IMPS-1103, IMPS-1104, IMPS-1852
+// Trap: rows of the outer height with both frame lines, ceiled as painted (DFC-160); the band and title bars keep theirs (DFC-3861).
 /** @purity pure */
 export function paletteColumnsStyle(entranceCount: number): string {
   const columns = paletteColumnsOf(entranceCount, NOT_STORED_PALETTE_ROW_CAP['S-488'])
-  return `grid-template-columns:repeat(${columns},auto);`
+  return `grid-template-columns:repeat(${columns},auto);grid-auto-rows:${entranceOuterHeightPx() + Math.ceil(entranceBorderPx()) * 2}px;`
 }
 
 // Spec: IMPS-1853, IMPS-1854
@@ -59,7 +63,7 @@ function cornerStyle(at: { readonly x: number; readonly y: number }): string {
   return `position:absolute;left:${at.x}px;top:${at.y}px;`
 }
 
-// Spec: GR-19, FR-053, IMPS-1820, IMPS-1821, IMPS-1823, IMPS-1836, IMPS-1838, IMPS-1839
+// Spec: GR-19, FR-053, IMPS-1820, IMPS-1821, IMPS-1823, IMPS-1836, IMPS-1838, IMPS-1839, IMPS-1852
 /** @purity non-pure */
 function grabBandElement(
   host: Document,
@@ -67,7 +71,7 @@ function grabBandElement(
   anchors: Map<string, HTMLElement>,
 ): HTMLElement {
   const { grabBandHeight: heightPx, minimize, isMinimized } = palette
-  const band = made(host, 'div', STYLE.paletteGrabBand + `height:${heightPx}px;`)
+  const band = made(host, 'div', STYLE.paletteGrabBand + `height:${chromeScaledPx(heightPx)}px;`)
   band.setAttribute('data-icon', PALETTE_GRAB_BAND_ENTRY)
   fillEntry(host, band, PALETTE_GRAB_BAND_ENTRY)
   const record = palette.bandRecord ?? null
@@ -96,7 +100,7 @@ export function paletteElement(
   )
   const laid: HTMLElement[] = []
   for (const group of palette.groups) {
-    if (laid.length > 0) laid.push(made(host, 'div', paletteGroupRuleStyle()))
+    if (laid.length > 0) laid.push(made(host, 'div', paletteGroupRuleStyle(chromeScaledPx(NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143'][1]))))
     const box = part(host, 'div', ROLE.paletteGroups, STYLE.paletteGroup)
     const columns = paletteColumnsStyle(group.commands.length)
     const commands = part(host, 'div', ROLE.paletteCommands, STYLE.paletteCommands + columns)

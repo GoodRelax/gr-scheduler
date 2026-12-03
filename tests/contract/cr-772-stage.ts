@@ -178,7 +178,7 @@ export function commandsOf(result: TranslatedInput): readonly { readonly type: s
 export const writesOf = (result: TranslatedInput): readonly MoveWrite[] =>
   commandsOf(result).filter((one): one is MoveWrite => one.type === 'moveTaskGroup')
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 export interface Placement {
   readonly parentId: string | null

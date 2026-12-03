@@ -169,9 +169,8 @@ describe('T-442 what a hover darkens', () => {
     expect(darkened(one.svg(), FRESH_MILESTONE_UID)).toBe('')
   })
 
-  // Temporary: DFC-3850 -- the dummy darkens where the marker answers, and not where a dummy end answers. Until: DFC-3850 is fixed.
   // Spec: IMPS-1660
-  it.fails('DFC-3850: at every point near an unstarted Task only the figure of the answering grab area darkens', () => {
+  it('at every point near an unstarted Task only the figure of the answering grab area darkens', () => {
     const one = stage(benchDocument(shown()))
     expect(UNSTARTED.flatMap((uid) => sweep(one, uid))).toEqual([])
   })
@@ -309,9 +308,8 @@ describe('T-442 where the armed dependency tool answers', () => {
     }
   })
 
-  // Temporary: DFC-3850 -- a press on a progress label left of its bar starts no line. Until: DFC-3850 is fixed.
   // Spec: IMPS-1672
-  it.fails('DFC-3850: a progress label starts a line', () => {
+  it('a progress label starts a line', () => {
     const { one, task, progressLabel } = scene()
     one.drag(progressLabel(BAR_UID), boxCenter(markerBoxOf(task(MILESTONE_UID)), 'the mark of Task 2'))
     one.drag(progressLabel(PAUSED_UID), boxCenter(markerBoxOf(task(FADED_UID)), 'the mark of Task 8'))

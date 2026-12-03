@@ -309,9 +309,6 @@ export type InputAction =
   | { readonly kind: 'toggleDocumentSettingsProperties' }
   | { readonly kind: 'toggleAgentApi' }
   | { readonly kind: 'copyImageToJsonPrompt' }
-  | { readonly kind: 'toggleMilestoneList' }
-  | { readonly kind: 'togglePaletteMinimized' }
-  | { readonly kind: 'toggleInteractionRecord' }
 
 export interface TranslatedInput {
   readonly action: InputAction | null
@@ -717,6 +714,12 @@ export function isOnTaskGroupArea(context: InputContext, x: number, y: number): 
   return regionAtPointer(context.regions, x, y) === 'taskGroupArea'
 }
 
+// Spec: IMPS-1491
+/** @purity pure */
+export function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean {
+  return isOnTaskGroupArea(context, press.at.x, press.at.y)
+}
+
 const COPY_DRAG_GRABS: readonly string[] = ['GA-9', 'GA-14', 'GA-15']
 
 // Spec: CY-1, CY-2, MK-15
@@ -1084,7 +1087,7 @@ function pointerAssignment(input: PointerInput, context: InputContext): Translat
   if (press.on !== null) return commandFromEntry(input, press, context)
   // Trap: judge the region only for a press with no hit; judged by coordinates, AS-1's double
   // click on an assignee label is lost.
-  if (press.hit === null && !isOnTaskGroupArea(context, press.at.x, press.at.y)) return UNASSIGNED
+  if (press.hit === null && !isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
 
   switch (pressedRowOf(press, context)) {
     case 'PTD-7': return copyDragWrite(context, press, input)
@@ -1156,6 +1159,8 @@ function panFollow(input: PointerInput, context: InputContext): TranslatedInput 
   if (press === null) return UNASSIGNED
   if (press.on !== null) return UNASSIGNED
   if (press.pressRow !== 'PTD-1') return UNASSIGNED
+  // Trap: the same Task Group Lanes test as pointerAssignment's release; a Time Ruler press pans nothing (IMPS-1491).
+  if (!isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
   // Trap: without followedTo the caller records no piece, so travels from the press add up.
   if (press.followedTo === undefined) return UNASSIGNED
   // Why: a write per move, not a preview settled on release: the anchor is read from the
@@ -1236,12 +1241,6 @@ function commandFromEntry(
       return changed([lookToggleOf(entry, settingsOf(context.document))])
     case ENTRY.statusLine:
       return changed(statusLineWrites(context))
-    case ENTRY.paletteMinimize:
-      return acted({ kind: 'togglePaletteMinimized' })
-    case ENTRY.interactionRecord:
-      return acted({ kind: 'toggleInteractionRecord' })
-    case ENTRY.milestoneList:
-      return acted({ kind: 'toggleMilestoneList' })
     case ENTRY.paletteGrabBand:
       return acted({ kind: 'moveCommandPalette', by: followingTravel(release, press) })
     case ENTRY.taskGroupExpanderOpen:

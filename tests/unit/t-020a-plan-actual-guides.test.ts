@@ -101,8 +101,7 @@ describe('T-020a -- the shape of the guides', () => {
   })
 
   // Spec: GD-3
-  // Temporary: GD-3 says the guide leaves the end of the actual line; here it is drawn 8.6 px below that line (DFC-3843). Until: DFC-3843 is fixed.
-  it.fails('DFC-3843 an arrow draws one level line from the end of its actual line to the near end of the plan', () => {
+  it('an arrow draws one level line from the end of its actual line to the near end of the plan', () => {
     const built = scene()
     const drawn = drawnTaskOf(built.geometry(), ARROW)
     expect(drawn.actual?.form, 'premise: the arrow actual is a line').toBe('line')

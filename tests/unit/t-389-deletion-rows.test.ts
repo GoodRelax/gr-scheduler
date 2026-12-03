@@ -101,7 +101,7 @@ describe('T-389 -- when a deletion asks first, and what the question lists', () 
   })
 
   // Spec: IMPS-262
-  it.fails('IMPS-262 (DFC-3846): a Task with descendants is listed as a task group is -- the same names and the same shown-elsewhere marks for the same Tasks', () => {
+  it('IMPS-262: a Task with descendants is listed as a task group is -- the same names and the same shown-elsewhere marks for the same Tasks', () => {
     const seats: readonly Seat[] = [{ uid: 1, on: 'g1', name: 'Parent' }, { uid: 2, on: 'g2', parent: 1, name: 'Child on another row' }]
     const byTask = benchOf(ROOTS, seats)
     pickTask(byTask, 1)
