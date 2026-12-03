@@ -44,6 +44,7 @@ import {
   type PointerPress,
 } from './input-command-translator'
 import { isContinuationMarkClick } from './item-grab'
+import { isPointerRelease } from './screen-state-input'
 
 const BODY_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set(['GA-9', 'GA-14', 'GA-15'])
 
@@ -204,7 +205,7 @@ export function selectionFromInput(
     }
     return held
   }
-  if (input.kind !== 'pointer' || input.phase !== 'up') return held
+  if (!isPointerRelease(input)) return held
 
   const press = chartPressOf(context)
   if (press === null) return held

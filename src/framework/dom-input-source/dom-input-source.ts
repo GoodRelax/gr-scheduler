@@ -90,6 +90,19 @@ function modifiersOf(event: {
   return { ctrl: event.ctrlKey, shift: event.shiftKey, alt: event.altKey, meta: event.metaKey }
 }
 
+// Spec: IF-2
+// Why: the four pointer phases read the same fields off the event; only the phase, button and count differ.
+/** @purity pure */
+function pointerInputOf(
+  phase: PointerInput['phase'],
+  button: PointerButton,
+  clickCount: number,
+  pointer: PointerEvent,
+): PointerInput {
+  const modifiers = modifiersOf(pointer)
+  return { kind: 'pointer', phase, button, x: pointer.clientX, y: pointer.clientY, modifiers, clickCount }
+}
+
 /** @purity pure */
 function keyOf(event: { readonly key: string; readonly code: string }): string {
   const physical = SIGN_BY_CODE[event.code]
@@ -217,15 +230,7 @@ export function domInputSource(
     const button = buttonOf(pointer.button)
     if (button === null) return
 
-    const input: PointerInput = {
-      kind: 'pointer',
-      phase: 'down',
-      button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: pressCount(button, pointer),
-    }
+    const input = pointerInputOf('down', button, pressCount(button, pointer), pointer)
     const isHeld = isBrowserDefaultStopped(input)
     if (isHeld) {
       pointer.preventDefault()
@@ -241,18 +246,8 @@ export function domInputSource(
     const pointer = event as PointerEvent
     const held = gesture
     if (held !== null && held.pointerId !== pointer.pointerId) return
-    deliver(
-      {
-        kind: 'pointer',
-        phase: 'move',
-        button: held === null ? HOVER_BUTTON : held.button,
-        x: pointer.clientX,
-        y: pointer.clientY,
-        modifiers: modifiersOf(pointer),
-        clickCount: held === null ? HOVER_CLICK_COUNT : held.clickCount,
-      },
-      pointer,
-    )
+    const button = held === null ? HOVER_BUTTON : held.button
+    deliver(pointerInputOf('move', button, held === null ? HOVER_CLICK_COUNT : held.clickCount, pointer), pointer)
   }
 
   /** @purity non-pure */
@@ -263,15 +258,7 @@ export function domInputSource(
     if (held === null || held.pointerId !== pointer.pointerId) return
     if (buttonOf(pointer.button) !== held.button) return
 
-    const input: PointerInput = {
-      kind: 'pointer',
-      phase: 'up',
-      button: held.button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: held.clickCount,
-    }
+    const input = pointerInputOf('up', held.button, held.clickCount, pointer)
     // Trap: cleared before reporting, so the watcher sees a settled gesture.
     gesture = null
     if (held.isHeld) releasePointer(pointer.pointerId)
@@ -287,15 +274,7 @@ export function domInputSource(
     if (held === null || held.pointerId !== pointer.pointerId) return
     gesture = null
     if (held.isHeld) releasePointer(pointer.pointerId)
-    report({
-      kind: 'pointer',
-      phase: 'lost',
-      button: held.button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: held.clickCount,
-    })
+    report(pointerInputOf('lost', held.button, held.clickCount, pointer))
   }
 
   /** @purity non-pure */

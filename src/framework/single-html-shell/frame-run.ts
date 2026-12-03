@@ -42,7 +42,6 @@ import {
   screenViewFromRegions,
   scrollExtentOf,
   verticalWholeOf,
-  type IconId,
   type PanelFace,
   type RaisedConfirmation,
   type RaisedNotice,
@@ -243,18 +242,16 @@ function withProgressMarksShown(settings: DocumentSettings): DocumentSettings {
   return { ...settings, scheduleCanvasElements: { ...settings.scheduleCanvasElements, isProgressStatusMarkVisible: true } }
 }
 
-export interface ScreenViewReadingsTaken {
+// Why: the pointer readings are taken as the renderer reads them, so their one list stays in ScreenViewReadings.
+export interface ScreenViewReadingsTaken extends Pick<
+  ScreenViewReadings,
+  'pointer' | 'pointerRestedMs' | 'hintTargetDwellMs' | 'iconUnderPointer' | 'isPointerOnHelp' | 'isPointerOnSearchPanel'
+> {
   readonly openedFileName: string | null
   readonly fileSavedAt: string | null
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
   readonly themePreference: ScreenValues['themePreference']
-  readonly pointer: { readonly x: number; readonly y: number } | null
-  readonly pointerRestedMs: number
-  readonly hintTargetDwellMs: number
-  readonly iconUnderPointer: IconId | null
-  readonly isPointerOnHelp?: boolean
-  readonly isPointerOnSearchPanel?: boolean
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
   readonly commandPaletteAt: ScreenViewReadings['commandPaletteAt']

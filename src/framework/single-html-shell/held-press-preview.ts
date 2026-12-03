@@ -84,6 +84,12 @@ function isPreviewedPress(press: PointerPress | null, isDependencyArmed: boolean
   return press.hit !== null && PREVIEWED_GRABS[press.hit.grab]
 }
 
+// Spec: IMPS-1784
+/** @purity pure */
+function releaseInputOf(press: PointerPress, at: Point): PointerInput {
+  return { ...press.at, phase: 'up', x: at.x, y: at.y }
+}
+
 export type HeldPressPreviewHands = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'readValues' | 'settingsLimitsOf'>
 
 // Spec: IMPS-1559, IMPS-1784, IMPS-1785, IMPS-1801
@@ -97,7 +103,7 @@ export function previewOfHeldPress(
 ): Document | null {
   const isDependencyArmed = armedOf(hands.readSession().screen.armModeState)?.kind === 'dependencyArmed'
   if (press === null || at === null || !isPreviewedPress(press, isDependencyArmed)) return null
-  const release: PointerInput = { ...press.at, phase: 'up', x: at.x, y: at.y }
+  const release = releaseInputOf(press, at)
   const action = commandFromInput(release, context).action
   if (action === null || action.kind !== 'changeDocument') return null
   const limits = hands.settingsLimitsOf(frame)
@@ -127,7 +133,7 @@ export function heldPropertyPanelWidthOf(
   context: InputContext,
 ): number | null {
   if (press === null || at === null || press.on?.dividerPanel !== 'propertiesPanel') return null
-  const release: PointerInput = { ...press.at, phase: 'up', x: at.x, y: at.y }
+  const release = releaseInputOf(press, at)
   const settled = screenEventFromInput(release, context)
   if (settled?.type !== 'propertyPanelWidthSettled') return null
   return isLeavingTaskGroupArea(settled.propertyPanelWidth, context.regions) ? settled.propertyPanelWidth : null

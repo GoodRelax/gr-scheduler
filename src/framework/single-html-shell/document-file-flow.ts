@@ -1232,17 +1232,22 @@ async function exportPictureContent(
   }
 }
 
+// Spec: RS-3, FR-029
+// Why: a missing seam says why nothing was written; a silent stop would end the step with nothing said.
+/** @purity non-pure */
+function requireSeam<Seam>(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Seam | undefined): Seam | null {
+  if (seam === undefined) hands.raiseNotice(SEAM_ABSENT_REASON, null)
+  return seam ?? null
+}
+
 // Spec: IO-4, IX-6
 /** @purity non-pure */
 async function rasteredContent(
   hands: DocumentFileFlowHands,
   scene: ExportScene,
 ): Promise<ChosenFileSaveRequest['content'] | null> {
-  const seam = hands.rasterizer
-  if (seam === undefined) {
-    hands.raiseNotice(SEAM_ABSENT_REASON, null)
-    return null
-  }
+  const seam = requireSeam(hands, hands.rasterizer)
+  if (seam === null) return null
   const pngBytes = await pngOrNotice(hands, seam, scene)
   return pngBytes === null ? null : { bytes: pngBytes }
 }
@@ -1269,11 +1274,8 @@ async function embeddedHtmlContent(
   hands: DocumentFileFlowHands,
   written: Document,
 ): Promise<ChosenFileSaveRequest['content'] | null> {
-  const seam = hands.appShell
-  if (seam === undefined) {
-    hands.raiseNotice(SEAM_ABSENT_REASON, null)
-    return null
-  }
+  const seam = requireSeam(hands, hands.appShell)
+  if (seam === null) return null
   const made = await exportEmbeddedHtml(seam, written, writtenVersions())
   if (!made.ok) {
     hands.raiseNotice(NOTICE_REASON_OF_EMBEDDED_HTML_FAULT[made.fault.reason], null)
@@ -1310,11 +1312,7 @@ export function answerSettledFormat(hands: DocumentFileFlowHands, format: Export
   // Trap: taken down before both gates, so each gate must raise a notice; a silent return
   // closes the chooser with nothing written and nothing said (FR-029).
   hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: EXPORT_CHOOSER_ROW }, hands.readValues())
-  const store = hands.files
-  if (store === undefined) {
-    hands.raiseNotice(SEAM_ABSENT_REASON, null)
-    return true
-  }
+  if (requireSeam(hands, hands.files) === null) return true
   hands.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: 'export', format }, fixBundle: null }, hands.readValues())
   return true
 }
