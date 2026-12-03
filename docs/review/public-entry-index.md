@@ -1439,12 +1439,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `environmentForRegionsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#environmentForRegionsOf` | -- | function environmentForRegionsOf(environment: FrameEnvironment, propertyPanelWidth: number, isScheduleFiltered: boolean): ScreenEnvironment |
 | `frameValuesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#frameValuesHoldOf` | -- | function frameValuesHoldOf() |
 | `owedOnNextFrameHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#owedOnNextFrameHoldOf` | -- | function owedOnNextFrameHoldOf() |
-| `panelWidthFollowerOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#panelWidthFollowerOf` | -- | function panelWidthFollowerOf() |
+| `panelFaceChangeWidthResetHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#panelFaceChangeWidthResetHoldOf` | -- | function panelFaceChangeWidthResetHoldOf() |
 | `runFrame` | file only | function | `src/framework/single-html-shell/frame-run.ts#runFrame` | -- | function runFrame(parts: FrameLoopParts): void |
 | `screenViewReadingsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#screenViewReadingsOf` | -- | function screenViewReadingsOf( held: Document, regions: ScreenRegions, layout: ScheduleLayout, heldWhole: HeldWholes \| null, taken: ScreenViewReadingsTaken, ... |
 | `ScreenViewReadingsTaken` | file only | interface | `src/framework/single-html-shell/frame-run.ts#ScreenViewReadingsTaken` | -- | interface ScreenViewReadingsTaken |
 | `shownTooltipAndNoticesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#shownTooltipAndNoticesHoldOf` | -- | function shownTooltipAndNoticesHoldOf() |
-| `stackSafetyCapNoticeOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#stackSafetyCapNoticeOf` | -- | function stackSafetyCapNoticeOf() |
+| `toldStackSafetyCapStopHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#toldStackSafetyCapStopHoldOf` | -- | function toldStackSafetyCapStopHoldOf() |
 | `watermarkNameAndTimeHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#watermarkNameAndTimeHoldOf` | -- | function watermarkNameAndTimeHoldOf() |
 | `zoomEntranceEndsHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#zoomEntranceEndsHoldOf` | -- | function zoomEntranceEndsHoldOf() |
 | `HeldPressPreviewHands` | file only | type | `src/framework/single-html-shell/held-press-preview.ts#HeldPressPreviewHands` | -- | type HeldPressPreviewHands = Pick<FrameLoopHands, 'readSession' \| 'readHeld' \| 'readValues' \| 'settingsLimitsOf'> |
