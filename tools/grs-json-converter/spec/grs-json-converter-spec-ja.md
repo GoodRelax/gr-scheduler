@@ -1,9 +1,9 @@
 # GRS JSON バージョンコンバーター —— 仕様書
 
 - 版: 0.1（2026-12-04）
-- 書き手: GRS JSON バージョンコンバーターの見本と仕様の席（計画 C3）
+- 書き手: GRS JSON バージョンコンバーターの見本と仕様の子セッション（計画 C3）
 - 拠り所: オーナーの指示（2026-12-03）と BGQA18 の答え（2026-12-04、`docs/development-records/rulings.md` の `JDG-4330`〜`JDG-4336`）。見本は `studies/85-grs-json-converter-page/sample.html`
-- 読む人: 実装の席（計画 C4）と試験の席（計画 C5）。**この 2 つの席は本書だけを読んで作り、試す。** 見本は構成の参考で、本書と食い違うときは本書が勝つ
+- 読む人: 実装の子セッション（計画 C4）と試験の子セッション（計画 C5）。**この 2 つの子セッションは本書だけを読んで作り、試す。** 見本は構成の参考で、本書と食い違うときは本書が勝つ
 
 ⭐ 本書は GRS 本体の仕様書（`docs/spec/`）と分けてある（オーナーの指示「変換スクリプトの仕様書はGRS本体の仕様書と分ける」）。GRS 本体の検査も行 ID の登録簿も本書を読まない。本書の行 ID は本書の中だけで意味を持つ。
 
@@ -39,11 +39,12 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 |---|---|---|
 | `tools/grs-json-converter/alpha-to-beta.mjs` | 段 `JCS-1` の変換。純粋な関数 `convertAlphaToBeta(alpha, betaSchemaVersionUtc)` | ある |
 | `tools/grs-json-converter/MAPPING.md` | 段 `JCS-1` のキーごとの対応 | ある |
-| `tools/grs-json-converter/grs-json-versions.json` | 表 1 の機械が読む写し（`JCR-3`） | 新しく作る |
-| `tools/grs-json-converter/grs-json-versions.mjs` | 版を判じ（`JCR-4`）、段をつないで変換する（`JCR-6`）。ページとコマンドが共に使う | 新しく作る |
-| `tools/grs-json-converter/grs-json-convert.mjs` | バッチのコマンド（5 節） | 新しく作る |
-| `tools/grs-json-converter/build_converter_page.py` | ページと `grs-json-versions.json` を書く。`--check` で食い違いを見つける（`JCR-21`） | 新しく作る（`build_converter_html.py` に代わる） |
-| `docs/grs-json-converter/index.html` | ページ（生成物。手で直さない） | 新しく作る |
+| `tools/grs-json-converter/grs-json-versions.json` | 表 1 の機械が読む写し（`JCR-3`） | ある |
+| `tools/grs-json-converter/grs-json-versions.mjs` | 版を判じ（`JCR-4`）、段をつないで変換する（`JCR-6`）。ページとコマンドが共に使う | ある |
+| `tools/grs-json-converter/grs-json-convert.mjs` | バッチのコマンド（5 節） | ある |
+| `tools/grs-json-converter/build_converter_page.py` | ページと `grs-json-versions.json` を書く。`--check` で食い違いを見つける（`JCR-21`）。表 1・表 4 は本書から読む | ある（`build_converter_html.py` に代わる） |
+| `tools/grs-json-converter/converter-page-template.html` | ページの元（部品の並び・見た目・画面の動き）。語は表 4 の行 ID で差し込む | ある |
+| `docs/grs-json-converter/index.html` | ページ（生成物。手で直さない） | ある |
 | `tools/grs-json-converter/README.md` | 目的、ページの使い方、バッチの使い方 | ある（本書と同時に書いた） |
 | `tools/grs-json-converter/spec/grs-json-converter-spec-ja.md` | 本書 | ある |
 
@@ -216,11 +217,11 @@ node tools/grs-json-converter/grs-json-convert.mjs --help
 
 | 物 | すること | 誰が |
 |---|---|---|
-| `docs/download/grs-json-alpha-to-beta-converter.html`（α → β だけのページ。Pages にまだ出ていない） | 消す | 実装の席 |
-| `tools/grs-json-converter/build_converter_html.py` | 消す（`build_converter_page.py` に代わる） | 実装の席 |
-| `tests/unit/grs-json-converter/alpha-to-beta.test.ts` の、前のページを読む試験 | 新しいページと `build_converter_page.py --check` を読むように替える | 試験の席 |
-| `alpha-to-beta.mjs` の頭の注釈の、前のページと前のスクリプトの名 | 新しい名に替える（変換の中身は変えない） | 実装の席 |
-| 入手のページ `docs/download/index.html` の節 `#alpha-files`（英）・`#alpha-files-ja`（日） | リンクを `https://goodrelax.github.io/gr-scheduler/grs-json-converter/` に替え、文を「GRS JSON バージョンコンバーター」のページへの案内にする | 実装の席 |
-| GRS 本体の仕様の `S-638`（`docs/spec/_source/settings.json`。α の文書を断るときの案内 `RS-91` が指す URL） | 値を `https://goodrelax.github.io/gr-scheduler/grs-json-converter/` に替える。⚠️ 新しいページが無いうちに案内を向けると行き先が無いので、ページを入れるのと同じ変更で当てる。仕様の文を引く試験を grep して合わせる | 実装の席（C4） |
+| `docs/download/grs-json-alpha-to-beta-converter.html`（α → β だけのページ。Pages にまだ出ていない） | 消す | 実装の子セッション |
+| `tools/grs-json-converter/build_converter_html.py` | 消す（`build_converter_page.py` に代わる） | 実装の子セッション |
+| `tests/unit/grs-json-converter/alpha-to-beta.test.ts` の、前のページを読む試験 | 新しいページと `build_converter_page.py --check` を読むように替える | 試験の子セッション |
+| `alpha-to-beta.mjs` の頭の注釈の、前のページと前のスクリプトの名 | 新しい名に替える（変換の中身は変えない） | 実装の子セッション |
+| 入手のページ `docs/download/index.html` の節 `#alpha-files`（英）・`#alpha-files-ja`（日） | リンクを `https://goodrelax.github.io/gr-scheduler/grs-json-converter/` に替え、文を「GRS JSON バージョンコンバーター」のページへの案内にする | 実装の子セッション |
+| GRS 本体の仕様の `S-638`（`docs/spec/_source/settings.json`。α の文書を断るときの案内 `RS-91` が指す URL） | 値を `https://goodrelax.github.io/gr-scheduler/grs-json-converter/` に替える。⚠️ 新しいページが無いうちに案内を向けると行き先が無いので、ページを入れるのと同じ変更で当てる。仕様の文を引く試験を grep して合わせる | 実装の子セッション（C4） |
 
 **外への依存**: `S-638` を C4 で新しい URL へ替える（上の表の最後の行）。`S-638` は GRS 本体の仕様にあり、本書はその値を持たない。

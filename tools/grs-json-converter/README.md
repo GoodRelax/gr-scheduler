@@ -78,7 +78,8 @@ failed    old-files/other.json: <the reason>
 | `MAPPING.md` | The rules of the alpha-to-beta conversion, key by key |
 | `grs-json-versions.json`, `grs-json-versions.mjs` | The known versions, how a file's version is recognized, and how the steps are chained |
 | `grs-json-convert.mjs` | The batch command |
-| `build_converter_page.py` | Writes the converter page (`docs/grs-json-converter/index.html`) |
+| `build_converter_page.py` | Writes the converter page (`docs/grs-json-converter/index.html`) and `grs-json-versions.json` |
+| `converter-page-template.html` | The source of the converter page (layout, look and behaviour) |
 
 ## Report a problem
 
