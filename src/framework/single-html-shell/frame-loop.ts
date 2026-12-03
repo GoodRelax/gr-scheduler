@@ -5,25 +5,10 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
-import { emptySelection } from '../../entity/document-model/selection/selection'
-import { dateTextOf } from '../../entity/document-model/schedule/schedule'
-import {
-  geometryFromLayout,
-  type ScheduleGeometry,
-} from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import {
-  fixedFitSpanOf,
-  layoutFromSchedule,
-  type ScheduleLayout,
-} from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import {
-  displayScaleFractionOf,
-  regionsFromScreen,
-  type ScreenRect,
-  type ScreenRegions,
-} from '../../entity/layout-engine/screen-regions/screen-regions'
+import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   type ChangeAudience,
   type DocumentCommand,
@@ -31,24 +16,14 @@ import {
   type HeldDocument,
   type ReplacementCall,
 } from '../../use-case/apply-document-change/apply-document-change'
-import {
-  settingsOf,
-  type SettingsLimits,
-} from '../../use-case/edit-document/edit-document'
+import type { SettingsLimits } from '../../use-case/edit-document/edit-document'
 import {
   NOTICE_DISPLAY_OF_REASON,
   advanceScreenSession,
-  calendarCommandOf,
   emptyScreenSession,
-  type FileFlowImportAnswer,
-  type FileFlowOpenRoute,
-  type FileFlowOwedAction,
-  type FileFlowSurfaceName,
-  type FileFlowWriteForm,
   type NoticeReason,
   type ScreenSession,
   type ScreenValues,
-  type SessionEffect,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
@@ -79,8 +54,6 @@ import {
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
   DEFAULT_TASK_GROUP_NAME,
-  rulerWeekdayWords,
-  screenViewFromRegions,
   type DisplayLanguage,
   type IconId,
   type ScreenSurface,
@@ -89,7 +62,7 @@ import {
   type SearchFilterChange,
   converterAddress,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { svgFromSchedule, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
+import { type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import {
   type Clipboard,
 } from '../../adapter/clipboard-gateway/clipboard-gateway'
@@ -107,19 +80,12 @@ import { answerReportEntry } from './delay-diagnostics-report-window'
 import {
   askToOpenDroppedFile,
   documentFileFlowOf,
-  NO_FILE_SAVED,
   takeInHandedDocument,
-  type CarriedFixBundle,
   type DocumentFileFlow,
 } from './document-file-flow'
 import {
-  askTimeShift,
-  askWholeScheduleShift,
-  baseChangeCommandsOf,
   drainFieldEditNotices,
-  issueCalendarCommand,
   fieldFocusRetriesOf,
-  noteChoiceMoved,
   type FieldFocusRetries,
 } from './field-entry'
 import { frameClockWakesOf, noticeTimersOf } from './frame-clock-wakes'
@@ -128,9 +94,8 @@ import { parentTaskHoldOf } from './parent-task-hold'
 import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
-import { runSessionEffects, type EffectRunners } from './session-effects'
-import { firstRowIdOf, heldViewPlaceOf, type HeldViewPlace } from './view-place'
-import { matchWatermarkUnlock } from './watermark-unlock'
+import { effectRunnersOf, runSessionEffects, screenEffectHandsOf } from './session-effects'
+import { heldViewPlaceOf, type HeldViewPlace } from './view-place'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
   AGENT_OPEN_FILE_ASKED,
@@ -139,22 +104,19 @@ import {
   NOTICE_REASON_OF_FILE_FAULT,
 } from './outcome-notices-and-questions'
 import {
-  NO_OBJECTS_SELECTED,
   isAgentApiEnabledIn,
   isChangingDocumentIn,
   isDeliveringNoticesIn,
   isEditingFieldIn,
-  isFlowSurface,
   isQuestionAskedIn,
   panelShowingIn,
-  screenLanguageIn,
   selectedObjectsIn,
 } from './screen-session-queries'
 import { heldWindowsOf } from './tool-windows-hold'
 import { landingAgentHolder, owedJumpHolder } from './search-hit-jump'
 import { taskGroupGrabCarryOf } from './task-group-grab-scroll'
 import { drawnPictureHoldOf } from './drawn-picture-hold'
-import { commandPalettePlaceOf, paletteCornerOf, type CommandPalettePlace } from './command-palette-place'
+import { commandPalettePlaceOf, type CommandPalettePlace } from './command-palette-place'
 import {
   pointerPressHoldOf,
   type PointerPressHold,
@@ -173,11 +135,8 @@ import {
 import { ESCAPE_KEY, isBrowserDefaultStopped, receiveInput } from './input-reception'
 import { collectInputContext } from './input-context-collection'
 import {
-  SELECTION_CLEARED,
   carryOutAction,
-  carryOutOwedAction,
   followChoiceOnPanel,
-  repeatHeldEntry,
   showDisplayScaleMessage,
   showPropertiesOfChoice,
   showVerticalZoomEndMessage,
@@ -198,19 +157,18 @@ import {
 import {
   ask,
   beneathAndMarqueeOverlayShowerOf,
-  environmentForRegionsOf,
   frameValuesHoldOf,
   isSameEnvironment,
   isSizeSettled,
   owedOnNextFrameHoldOf,
   panelFaceChangeWidthResetHoldOf,
   runFrame,
-  screenViewReadingsOf,
   shownTooltipAndNoticesHoldOf,
   toldStackSafetyCapStopHoldOf,
   watermarkNameAndTimeHoldOf,
   zoomEntranceEndsHoldOf,
 } from './frame-run'
+import { exportScene, type ExportSceneWithCapStop } from './export-scene'
 
 export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
@@ -491,202 +449,6 @@ function startingSession(language: DisplayLanguage, themePreference: ScreenValue
   return { ...emptyScreenSession, screen }
 }
 
-// Spec: FR-080, EP-11, EP-12, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, IMPS-958
-/** @purity pure */
-function pictureSessionOf(session: ScreenSession): ScreenSession {
-  const now = session.screen
-  const screen: ScreenValues = {
-    ...emptyScreenSession.screen,
-    screenLanguage: now.screenLanguage,
-    helpLanguage: now.helpLanguage,
-    themePreference: now.themePreference,
-    paletteDisplayState: { kind: 'hidden' },
-  }
-  return { ...emptyScreenSession, screen }
-}
-
-type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId: string | null }
-
-interface ExportView {
-  readonly regions: ScreenRegions
-  readonly settings: DocumentSettings
-  readonly layout: ScheduleLayout
-  readonly dualCursor: ScreenSession['screen']['dualCursor']
-}
-
-// Spec: FR-080, IX-4, T-068, IX-16, EL-15, IX-8, EP-8, IMPS-958
-/** @purity pure */
-function screenExportViewOf(
-  document: Document,
-  environment: FrameEnvironment,
-  heldSettingsAt: (regions: ScreenRegions) => DocumentSettings,
-  shownTaskUids: ReadonlySet<number> | null,
-  dualCursor: ScreenSession['screen']['dualCursor'],
-): ExportView {
-  const regions = regionsFromScreen(environmentForRegionsOf(environment, 0, false), settingsOf(document))
-  const settings = heldSettingsAt(regions)
-  const layout = layoutFromSchedule(
-    document.scheduleData,
-    settings,
-    regions,
-    undefined,
-    environment.taskGroupControlsHeightPx,
-    shownTaskUids,
-  )
-  return { regions, settings, layout, dualCursor }
-}
-
-// Spec: IX-15
-// Why: the picture is the four stacked sections only (JDG-1627): the screen's bottom padding (S-56)
-// and scrollbar strip under the Task Group Lanes are cut, as the bar's thickness differs per machine.
-/** @purity pure */
-function regionsClosedUnderTaskGroupArea(regions: ScreenRegions): ScreenRegions {
-  const taskGroupAreaBottom = regions.taskGroupArea.y + regions.taskGroupArea.height
-  const closed = (rect: ScreenRect): ScreenRect => ({ ...rect, height: taskGroupAreaBottom - rect.y })
-  return {
-    ...regions,
-    scheduleCanvas: closed(regions.scheduleCanvas),
-    taskGroupPanel: closed(regions.taskGroupPanel),
-    propertiesPanel: closed(regions.propertiesPanel),
-  }
-}
-
-// Spec: IX-13, IX-14, IX-15, FX-1, FX-2, IX-16, EL-15, IMPS-950
-// Why: the screen's own composition at the S-81 width with both panels shut; one layout run (5.5),
-// laid against the S-217 height so no pinned task group is cut, then the canvas is closed under the last task group.
-/** @purity pure */
-function spanExportViewOf(
-  document: Document,
-  environment: FrameEnvironment,
-  shownTaskUids: ReadonlySet<number> | null,
-): ExportView | null {
-  const stored = settingsOf(document)
-  const span = fixedFitSpanOf(stored)
-  if (span === null) return null
-  const days = span.days
-  const regionsAt = (height: number): ScreenRegions =>
-    regionsFromScreen(
-      environmentForRegionsOf({ ...environment, width: SETTINGS_CONSTANTS.exportCanvas.width, height }, 0, false),
-      stored,
-    )
-  const reach = regionsAt(SETTINGS_CONSTANTS.exportCanvasHeightCap)
-  const top = { leftEdgeDay: dateTextOf(span.start), topEdgeTaskGroupId: firstRowIdOf(document) ?? '' }
-  const settings: DocumentSettings = {
-    ...stored,
-    dayWidthPx: reach.taskGroupArea.width / days / displayScaleFractionOf(stored),
-    verticalZoom: { ...stored.verticalZoom, ratio: 1 },
-    scrollPosition: { type: 'fixed', ...top, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupOffsetPercent: 0 },
-  }
-  const layout = layoutFromSchedule(
-    document.scheduleData,
-    settings,
-    reach,
-    undefined,
-    environment.taskGroupControlsHeightPx,
-    shownTaskUids,
-  )
-  const lastTaskGroupBottom = layout.taskGroups.reduce((bottom, taskGroup) => Math.max(bottom, taskGroup.y + taskGroup.height), reach.taskGroupArea.y)
-  const belowTaskGroupArea = reach.scheduleCanvas.y + reach.scheduleCanvas.height - (reach.taskGroupArea.y + reach.taskGroupArea.height)
-  return { regions: regionsClosedUnderTaskGroupArea(regionsAt(lastTaskGroupBottom + belowTaskGroupArea)), settings, layout, dualCursor: null }
-}
-
-interface ScreenEffectHands {
-  readonly raiseNotice: (reason: NoticeReason) => void
-  readonly storeScreenLanguage: (language: DisplayLanguage) => void
-  readonly askBrowserForFullScreen: () => void
-  readonly matchWatermarkUnlock: () => void
-  readonly clearSelection: () => void
-  readonly startScaleMessageTimer: () => void
-  readonly startEntryRepeat: () => void
-  readonly repeatHeldEntry: () => void
-  readonly restorePaletteCorner: () => void
-  readonly raiseFlowSurface: (surfaceName: FileFlowSurfaceName) => void
-  readonly tellFlowSurfaceClosed: (surfaceName: string, frame: FrameValues | null) => void
-  readonly writeProgressStep: (writes: readonly DocumentCommand[], frame: FrameValues | null) => void
-  readonly readDocumentFile: (openRoute: FileFlowOpenRoute) => void
-  readonly writeDocumentFile: (writeForm: FileFlowWriteForm) => void
-  readonly importIncomingDocument: (answer: FileFlowImportAnswer) => void
-  readonly discardIncomingDocument: () => void
-  readonly answerOverwriteQuestion: (isProceeding: boolean) => void
-  readonly carryOutOwedAction: (owedAction: FileFlowOwedAction, frame: FrameValues | null) => void
-  readonly issueDelayFixBundle: (fixBundle: CarriedFixBundle, frame: FrameValues | null) => void
-  readonly bringCreatedTaskGroupIntoSight: (taskGroupId: string) => void
-  readonly beginInteractionRecord: () => void
-  readonly handInteractionRecordToClipboard: () => void
-  readonly storeAgentApiEnabling: () => void
-  readonly focusSearchWord: () => void
-  readonly raiseSearchPanel: () => void
-  readonly issueBaseChangeCommand: (effect: Extract<SessionEffect, { readonly type: 'issueBaseChangeCommand' }>, frame: FrameValues | null) => void
-  readonly raiseTimeShiftQuestion: (shiftMinutes: number, frame: FrameValues | null) => void
-  readonly raiseWholeScheduleShiftQuestion: (newStartDate: string, frame: FrameValues | null) => void
-  readonly issueCalendarCommand: (effect: Extract<SessionEffect, { readonly type: 'issueCalendarCommand' }>, frame: FrameValues | null) => void
-}
-
-// Spec: IMPS-1208, IMPS-1792, IMPS-1796
-/** @purity pure */
-function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<SessionEffect> {
-  return {
-    raiseNotice: (effect) => hands.raiseNotice(effect.reason),
-
-    storeScreenLanguage: (effect) => hands.storeScreenLanguage(effect.screenLanguage),
-    // Why: the step already holds these in the screen values; FR-039, FR-048, FR-052 and DC-1 keep them nowhere else.
-    writeHelpLanguage: () => undefined,
-    storeThemePreference: () => undefined,
-    storeGuideCursorMode: () => undefined,
-    storePropertyPanelWidth: () => undefined,
-    storePlacedDualCursorClearingGuide: () => undefined,
-    storeFixedCursorADate: () => undefined,
-    storeFixedCursorBDate: () => undefined,
-    storeClearedDualCursor: () => undefined,
-    seedHelpLanguage: () => undefined,
-    /** @purity non-pure */
-    focusSearchWord: () => {
-      hands.raiseSearchPanel()
-      hands.focusSearchWord()
-    },
-    writeProgressStep: (effect, frame) => hands.writeProgressStep(effect.writes, frame),
-    askBrowserForFullScreen: () => hands.askBrowserForFullScreen(),
-    tellFlowSurfaceClosed: (effect, frame) => hands.tellFlowSurfaceClosed(effect.surfaceName, frame),
-    matchWatermarkUnlock: () => hands.matchWatermarkUnlock(),
-    clearSelection: () => hands.clearSelection(),
-    startScaleMessageTimer: () => hands.startScaleMessageTimer(),
-    restartScaleMessageTimer: () => hands.startScaleMessageTimer(),
-
-    startEntryRepeat: () => hands.startEntryRepeat(),
-    restorePaletteCorner: () => hands.restorePaletteCorner(),
-    repeatHeldEntry: () => hands.repeatHeldEntry(),
-
-    raiseFlowSurface: (effect) => hands.raiseFlowSurface(effect.surfaceName),
-    readDocumentFile: (effect) => hands.readDocumentFile(effect.openRoute),
-    writeDocumentFile: (effect) => hands.writeDocumentFile(effect.writeForm),
-    importIncomingDocument: (effect) => hands.importIncomingDocument(effect.answer),
-    discardIncomingDocument: () => hands.discardIncomingDocument(),
-    answerOverwriteQuestion: (effect) => hands.answerOverwriteQuestion(effect.isProceeding),
-    carryOutOwedAction: (effect, frame) => hands.carryOutOwedAction(effect.owedAction, frame),
-    issueDelayFixBundle: (effect, frame) => hands.issueDelayFixBundle(effect.fixBundle, frame),
-
-    bringCreatedTaskGroupIntoSight: (effect) => hands.bringCreatedTaskGroupIntoSight(effect.taskGroupId),
-
-    beginInteractionRecord: () => hands.beginInteractionRecord(),
-    handInteractionRecordToClipboard: () => hands.handInteractionRecordToClipboard(),
-
-    storeAgentApiEnabling: () => hands.storeAgentApiEnabling(),
-    ...screenDraftRunnersOf(hands),
-  }
-}
-
-type ScreenDraftEffectName = 'issueBaseChangeCommand' | 'raiseTimeShiftQuestion' | 'raiseWholeScheduleShiftQuestion' | 'issueCalendarCommand'
-
-/** @purity pure */
-function screenDraftRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, ScreenDraftEffectName> {
-  return {
-    issueBaseChangeCommand: (effect, frame) => hands.issueBaseChangeCommand(effect, frame),
-    raiseTimeShiftQuestion: (effect, frame) => hands.raiseTimeShiftQuestion(effect.shiftMinutes, frame),
-    raiseWholeScheduleShiftQuestion: (effect, frame) => hands.raiseWholeScheduleShiftQuestion(effect.newStartDate, frame),
-    issueCalendarCommand: (effect, frame) => hands.issueCalendarCommand(effect, frame),
-  }
-}
-
 // Spec: OP-17, OP-8, T-290
 // Why: the cue invites a drop only while an open would be taken: no file operation runs and no question stands.
 /** @purity pure */
@@ -770,7 +532,7 @@ export function frameLoop(
     endFileOperation,
     raiseFileFault,
     replaceHeldDocument: (call) => replaceHeldDocument(parts, call),
-    exportScene,
+    exportScene: () => exportScene(parts),
   }
   const { pointerShapeAt } = pressedPointerShapeOf(hands)
   const shownTasks = shownTasksHoldOf(hands, windows, { readReportTaskUids: () => delayDiagnosticsNow(parts)?.reportTaskUids ?? null, startDelayDiagnostics: () => showDelayDiagnostics(parts, true) })
@@ -779,7 +541,6 @@ export function frameLoop(
   const zoomEntranceEndsAt = zoomEntranceEndsHoldOf()
   const beneathPicture = beneathPictureHoldOf()
   const heldViewPlace = heldViewPlaceOf(hands, isStartedFromTemplate)
-  const { viewSettingsOnce } = heldViewPlace
   const {
     beginPointerRest, beginHintTargetDwell, startScaleMessageTimer, beginEntryRepeat, tickEntryRepeat, endEntryRepeat,
     readPointerRestedMs, readHintTargetDwellMs,
@@ -787,18 +548,10 @@ export function frameLoop(
   const { followTimedNotices } = noticeTimersOf(hands)
   const grabCarry = taskGroupGrabCarryOf(hands)
   const interactionRecorder = interactionRecorderOf(hands, () => raiseNotice(COPY_REFUSED_REASON, null))
-  const { beginInteractionRecord, handInteractionRecordToClipboard } = interactionRecorder
   const fieldFocusRetries = fieldFocusRetriesOf(hands)
   const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)
-  const {
-    beginReadingDocumentFile,
-    beginWritingDocumentFile,
-    settleIncomingDocument,
-    answerOverwriteQuestion,
-    readFileSaved,
-    issueDelayFixBundle,
-  } = documentFileFlow
+  const { readFileSaved } = documentFileFlow
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
@@ -819,53 +572,12 @@ export function frameLoop(
     followChoiceOnPanel: (frame) => followChoiceOnPanel(parts, frame),
   }
 
-  const effectRunners = effectRunnersOf({
-    raiseNotice: (reason) => raiseNotice(reason, null),
-    storeScreenLanguage: (language) =>
-      writeBrowserStored('S-99', language, () => raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null)),
+  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, {
     askBrowserForFullScreen,
-    matchWatermarkUnlock: () => void matchWatermarkUnlock(hands, screen?.readWatermarkUnlockAnswer?.() ?? ''),
-    /** @purity non-pure */
-    clearSelection: () => {
-      if (selectedObjectsIn(session) === NO_OBJECTS_SELECTED) return
-      sendToSession(SELECTION_CLEARED, frameValues.read())
-      noteChoiceMoved(hands, frameValues.read())
-    },
     startScaleMessageTimer,
     startEntryRepeat: beginEntryRepeat,
-    repeatHeldEntry: () => repeatHeldEntry(parts),
-    restorePaletteCorner: palettePlace.restoreCornerAtPress,
-    raiseFlowSurface: (surfaceName) => sendToSession({ type: 'surfaceRaisedByFlow', surfaceName }, frameValues.read()),
-    /** @purity non-pure */
-    tellFlowSurfaceClosed: (surfaceName, frame) => {
-      if (isFlowSurface(surfaceName)) sendToSession({ type: 'flowSurfaceClosed', surfaceName }, frame)
-    },
-    /** @purity non-pure */
-    writeProgressStep: (writes, frame) => {
-      if (frame !== null) carryOutAction(parts, { kind: 'changeDocument', writes: [writes] }, frame)
-    },
-    readDocumentFile: beginReadingDocumentFile,
-    writeDocumentFile: beginWritingDocumentFile,
-    importIncomingDocument: settleIncomingDocument,
-    discardIncomingDocument: () => settleIncomingDocument(null),
-    answerOverwriteQuestion,
-    carryOutOwedAction: (owedAction, frame) => carryOutOwedAction(parts, owedAction, frame),
-    issueDelayFixBundle,
-    bringCreatedTaskGroupIntoSight: owedOnNextFrame.oweSight,
-    beginInteractionRecord,
-    handInteractionRecordToClipboard,
     storeAgentApiEnabling,
-    focusSearchWord: owedOnNextFrame.oweSearchWordFocus,
-    raiseSearchPanel: windows.raiseSearchPanel,
-    /** @purity non-pure */
-    issueBaseChangeCommand: (effect, frame) => {
-      const commands = baseChangeCommandsOf(effect, holder.read().document)
-      if (frame !== null && commands.length > 0) writeDocument(parts, commands, frame)
-    },
-    raiseTimeShiftQuestion: (shiftMinutes, frame) => frame !== null && askTimeShift(hands, frame, shiftMinutes),
-    raiseWholeScheduleShiftQuestion: (newStartDate, frame) => frame !== null && askWholeScheduleShift(hands, frame, newStartDate),
-    issueCalendarCommand: (effect, frame) => frame !== null && issueCalendarCommand(hands, calendarCommandOf(effect.calendarDraft, holder.read().document.scheduleData), frame),
-  })
+  }))
   sendToSession({ type: 'rememberedEnablingLoaded', isRememberedEnabled: isStartupAgentApiEnabled() }, null)
 
   /** @purity semi-pure-mutable */
@@ -901,89 +613,6 @@ export function frameLoop(
     raiseNotice(reason, null)
   }
 
-  // Spec: FR-025, IX-12, IMPS-949, IMPS-950
-  /** @purity non-pure */
-  function exportViewNow(document: Document): ExportView {
-    const framed = spanExportViewOf(document, environment, shownTasks.drawnSet())
-    // Trap: the held answer, not a fresh fit, or the export is laid out at a zoom the screen
-    // is not showing.
-    const heldSettingsAt = (regions: ScreenRegions): DocumentSettings =>
-      viewSettingsOnce(document, settingsOf(document), regions).settings
-    return framed ?? screenExportViewOf(document, environment, heldSettingsAt, shownTasks.drawnSet(), session.screen.dualCursor)
-  }
-
-  // Spec: FR-080, IX-12, EP-11, EP-12, ST-7, IMPS-964, IMPS-949, WM-1, WM-2
-  // Why: the cap stop rides on the scene (CR-440 decision 9), so an export owes its telling by value.
-  /** @purity semi-pure-mutable */
-  function exportScene(): ExportSceneWithCapStop | null {
-    if (!isSizeSettled(environment)) return null
-    const document = holder.read().document
-    const { regions, settings, layout, dualCursor } = exportViewNow(document)
-    const nothingSelected = emptySelection()
-    const geometry = geometryFromLayout(
-      document.scheduleData,
-      settings,
-      layout,
-      regions,
-      nothingSelected,
-      dualCursor,
-    )
-    return {
-      svg: svgFromSchedule(
-        document.scheduleData,
-        settings,
-        layout,
-        geometry,
-        regions,
-        nothingSelected,
-        'export',
-        session.screen,
-        null,
-        rulerWeekdayWords(screenLanguageIn(session)),
-        null,
-        null,
-        // Trap: not the picture's root, whose default S-144 would restore a watermark the person hid.
-        watermark.shownIn(session),
-      ),
-      regions,
-      screenView: screenViewFromRegions(
-        regions,
-        document.scheduleData,
-        settings,
-        nothingSelected,
-        pictureSessionOf(session),
-        screenViewReadingsOf(document, regions, layout, null, {
-          openedFileName: null,
-          ...NO_FILE_SAVED,
-          isAgentApiEnabled: false,
-          themePreference: session.screen.themePreference,
-          pointer: null,
-          pointerRestedMs: 0,
-          hintTargetDwellMs: 0,
-          iconUnderPointer: null,
-          hintHolderUnderPointer: null,
-          commandPaletteAt: paletteCornerOf(null, regions, environment),
-          taskGroupGrabbedAt: null,
-          isRecordingInteractions: false,
-          selectedTaskGroupIds: [],
-          selectedResourceUids: [],
-          confirmation: null,
-          mergeCandidates: [],
-          unreadColumns: [],
-          droppedTaskNames: [],
-          missingTaskNames: [],
-          notices: [],
-          searchPanel: windows.searchPanel(),
-        // Trap: canUndo and canRedo stay absent; false would draw a faint undo entrance.
-        }),
-      ),
-      settings,
-      themePreference: session.screen.themePreference,
-      themeHue: themeHueDegreesOf(settingsOf(document)),
-      capStopTaskGroupId: layout.stackSafetyCapReached?.taskGroupId ?? null,
-    }
-  }
-
   // Spec: IMPS-1069
   /** @purity non-pure */
   function storeAgentApiEnabling(): void {
@@ -1004,7 +633,7 @@ export function frameLoop(
         documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(holder.read().document, readFileSaved().fileSavedAt)),
         selection: selectedObjectsIn(session),
         frame,
-        exportScene: exportScene(),
+        exportScene: exportScene(parts),
         isGestureInFlight: isChangingDocumentIn(session),
         isEditingInPlace: isEditingFieldIn(session),
         isQuestionAsked: isQuestionAskedIn(session),
@@ -1072,7 +701,7 @@ export function frameLoop(
     document: () => holder.read().document,
     /** @purity semi-pure-mutable */
     themePreference: () => session.screen.themePreference,
-    exportScene,
+    exportScene: () => exportScene(parts),
     /** @purity semi-pure-mutable */
     agentApiSeams: () => ({
       source: snapshotSource,

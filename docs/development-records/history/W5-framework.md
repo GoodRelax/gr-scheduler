@@ -1205,6 +1205,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-238 | `shell-answers-on-entry-release.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W7） |
 | UF-239 | `document-write-gate.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W8） |
 | UF-240 | `frame-run.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9a） |
+| UF-241 | `export-scene.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9b） |
 | UF-206 | `beneath-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-740`） |
 
 ---

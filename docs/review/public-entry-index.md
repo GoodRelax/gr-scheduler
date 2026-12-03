@@ -1362,6 +1362,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isSameRecord` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
 | `isSameScreenRegions` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameScreenRegions` | -- | function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean |
 | `PictureInputs` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#PictureInputs` | -- | interface PictureInputs |
+| `exportScene` | file only | function | `src/framework/single-html-shell/export-scene.ts#exportScene` | -- | function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop \| null |
+| `ExportSceneWithCapStop` | file only | type | `src/framework/single-html-shell/export-scene.ts#ExportSceneWithCapStop` | -- | type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId: string \| null } |
 | `askTimeShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askTimeShift` | -- | function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, minutes: number): void |
 | `askWholeScheduleShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askWholeScheduleShift` | -- | function askWholeScheduleShift( hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, newStartDay: string, ): void |
 | `baseChangeCommandsOf` | file only | function | `src/framework/single-html-shell/field-entry.ts#baseChangeCommandsOf` | -- | function baseChangeCommandsOf( draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandOf>[2] }, document: Document, )... |
@@ -1530,7 +1532,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `searchJumpOnRelease` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#searchJumpOnRelease` | -- | function searchJumpOnRelease(input: HumanInput, press: PointerPress \| null, on: ScreenPart \| null): SearchJumpCell \| null |
 | `EffectRunner` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunner` | -- | type EffectRunner<E> = (effect: E, frame: FrameValues \| null) => void |
 | `EffectRunners` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunners` | -- | type EffectRunners<E extends { readonly type: string }> = |
+| `effectRunnersOf` | file only | function | `src/framework/single-html-shell/session-effects.ts#effectRunnersOf` | -- | function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<SessionEffect> |
 | `runSessionEffects` | file only | function | `src/framework/single-html-shell/session-effects.ts#runSessionEffects` | -- | function runSessionEffects( effects: readonly SessionEffect[], runners: EffectRunners<SessionEffect>, frame: FrameValues \| null, ): void |
+| `ScreenEffectHands` | file only | interface | `src/framework/single-html-shell/session-effects.ts#ScreenEffectHands` | -- | interface ScreenEffectHands |
+| `screenEffectHandsOf` | file only | function | `src/framework/single-html-shell/session-effects.ts#screenEffectHandsOf` | -- | function screenEffectHandsOf( parts: FrameLoopParts, entry: Pick<ScreenEffectHands, 'askBrowserForFullScreen' \| 'storeAgentApiEnabling' \| 'startScaleMessageT... |
 | `unwiredEffect` | file only | function | `src/framework/single-html-shell/session-effects.ts#unwiredEffect` | -- | function unwiredEffect(effect: { readonly type: string }): never |
 | `answerSettledEntry` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#answerSettledEntry` | -- | function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface: string \| null, frame: FrameValues, filterColumn: string \| null, listed: readonly s... |
 | `answerSettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#answerSettledOnRelease` | -- | function answerSettledOnRelease(input: HumanInput, context: InputContext): string \| null |
@@ -2539,4 +2544,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 1037 more are exported by a file and not by its entry.
+Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 1042 more are exported by a file and not by its entry.
