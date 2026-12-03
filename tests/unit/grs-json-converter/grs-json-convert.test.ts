@@ -1,0 +1,607 @@
+// File: grs-json-convert.test: the batch command of the GRS JSON Version Converter, spawned as a black box against its spec.
+
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+
+import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
+
+type Obj = Record<string, any>
+
+const ROOT = process.cwd()
+const TOOL_DIR = join(ROOT, 'tools', 'grs-json-converter')
+const COMMAND = join(TOOL_DIR, 'grs-json-convert.mjs')
+const SPEC_TEXT = readFileSync(join(TOOL_DIR, 'spec', 'grs-json-converter-spec-ja.md'), 'utf8').replace(/\r\n/g, '\n')
+const SPEC_LINES = SPEC_TEXT.split('\n')
+
+const readText = (path: string): string => readFileSync(path, 'utf8').replace(/^﻿/, '')
+const readJson = (path: string): any => JSON.parse(readText(path))
+
+const CHANGES: Obj[] = readJson(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'))['x-grsChanges'] ?? []
+const BETA_VERSION: string = CHANGES[CHANGES.length - 1]?.version ?? 'x-grsChanges is empty'
+
+const ALPHA_SAMPLE = join(ROOT, 'studies', '85-grs-json-converter-page', 'alpha-sample.json')
+const ALPHA_WITH_NOTES = join(ROOT, 'demo', 'server-sync', 'schedule-data', 'sample-small-website-renewal.ja.json')
+const BETA_FIXTURE = join(ROOT, 'tests', 'fixtures', 'measuring-document.json')
+
+const ALPHA_TEXT = readText(ALPHA_SAMPLE)
+const ALPHA_DOC = JSON.parse(ALPHA_TEXT)
+
+const expectedConversion = (alphaPath: string): { bytes: Buffer; notes: string[]; doc: Obj } => {
+  const result = convertAlphaToBeta(readJson(alphaPath), BETA_VERSION)
+  if (!result.ok) throw new Error(`the sample ${alphaPath} is refused by JCS-1: ${result.message}`)
+  return { bytes: Buffer.from(`${JSON.stringify(result.beta, null, 2)}\n`, 'utf8'), notes: result.notes, doc: result.beta }
+}
+const BETA_TEXT = expectedConversion(ALPHA_SAMPLE).bytes.toString('utf8')
+
+// Section: spec clauses read at test time
+
+const specLineOf = (needle: string): string => {
+  const found = SPEC_LINES.find((line) => line.includes(needle))
+  if (found === undefined) throw new Error(`the specification has no line with ${JSON.stringify(needle)}`)
+  return found
+}
+
+const shapeAfterJcr27 = (startsWith: string): string => {
+  const at = SPEC_LINES.findIndex((line) => line.includes('`JCR-27`'))
+  const found = SPEC_LINES.slice(at).find((line) => line.trim().startsWith(startsWith))
+  if (found === undefined) throw new Error(`no line starting ${startsWith} under JCR-27`)
+  return found.trim()
+}
+const SHAPE_CONVERTED = shapeAfterJcr27('converted ')
+const SHAPE_SKIPPED = shapeAfterJcr27('skipped ')
+const SHAPE_FAILED = shapeAfterJcr27('failed ')
+const SHAPE_SUMMARY = shapeAfterJcr27('<n> converted')
+
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const shapeRegex = (shape: string): RegExp =>
+  new RegExp(`^${shape.split(/(<[^>]+>)/).map((part) => (part.startsWith('<') ? '(.+?)' : escapeRegex(part))).join('')}$`)
+const RE_CONVERTED = shapeRegex(SHAPE_CONVERTED)
+const RE_SKIPPED = shapeRegex(SHAPE_SKIPPED)
+const RE_FAILED = shapeRegex(SHAPE_FAILED)
+const RE_SUMMARY = shapeRegex(SHAPE_SUMMARY)
+
+const NAME_EXAMPLES: { from: string; to: string; out: string }[] = (() => {
+  const at = SPEC_LINES.findIndex((line) => line.includes('`JCR-8`'))
+  const rows: { from: string; to: string; out: string }[] = []
+  for (const line of SPEC_LINES.slice(at + 1)) {
+    if (line.includes('`JCR-9`')) break
+    const cells = /^\s*\| `([^`]*)` \| `([^`]*)` \| `([^`]*)` \|\s*$/.exec(line)
+    if (cells) rows.push({ from: cells[1] ?? '', to: cells[2] ?? '', out: cells[3] ?? '' })
+  }
+  return rows
+})()
+
+type VersionRow = { id: string; name: string; screenEn: string; screenJa: string; key: string; value: string }
+const TABLE_1: VersionRow[] = SPEC_LINES.filter((line) => /^\| `JCV-\d+` \|/.test(line)).map((line) => {
+  const cells = line.split('|').slice(1, -1).map((cell) => cell.trim())
+  const tick = (cell: string): string => /`([^`]+)`/.exec(cell)?.[1] ?? cell
+  const id = tick(cells[0] ?? '')
+  const key = tick(cells[4] ?? '')
+  const value = id === 'JCV-2' ? BETA_VERSION : tick(cells[5] ?? '')
+  return { id, name: tick(cells[1] ?? ''), screenEn: cells[2] ?? '', screenJa: cells[3] ?? '', key, value }
+})
+
+// Section: running the command
+
+const made: string[] = []
+afterEach(() => {
+  for (const folder of made.splice(0)) rmSync(folder, { recursive: true, force: true })
+})
+const freshFolder = (): string => {
+  const folder = mkdtempSync(join(tmpdir(), 'grs-json-convert-'))
+  made.push(folder)
+  return folder
+}
+
+type Run = { status: number | null; stdout: string; stderr: string; lines: string[] }
+const run = (args: string[], cwd: string, command = COMMAND): Run => {
+  const done = spawnSync(process.execPath, [command, ...args], { cwd, encoding: 'utf8', timeout: 60_000 })
+  if (done.error) throw done.error
+  const stdout = done.stdout ?? ''
+  return { status: done.status, stdout, stderr: done.stderr ?? '', lines: stdout.replace(/\r\n/g, '\n').split('\n').filter((l) => l !== '') }
+}
+
+const write = (path: string, text: string | Buffer): string => {
+  mkdirSync(resolve(path, '..'), { recursive: true })
+  writeFileSync(path, text)
+  return path
+}
+const hashOf = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex')
+const filesIn = (folder: string): string[] => (existsSync(folder) ? readdirSync(folder).sort() : [])
+const same = (a: string, b: string, cwd: string): boolean => resolve(cwd, a).toLowerCase() === resolve(cwd, b).toLowerCase()
+
+type Parsed = {
+  converted: { input: string; output: string; count: number; notes: string[] }[]
+  skipped: { input: string; version: string }[]
+  failed: { input: string; reason: string }[]
+  summary: { converted: number; skipped: number; failed: number } | null
+  unknown: string[]
+}
+const parse = (lines: string[]): Parsed => {
+  const out: Parsed = { converted: [], skipped: [], failed: [], summary: null, unknown: [] }
+  for (const line of lines) {
+    let m: RegExpExecArray | null
+    if (line.startsWith('    ') && out.converted.length > 0 && out.summary === null) {
+      out.converted[out.converted.length - 1]?.notes.push(line.slice(4))
+    } else if ((m = RE_CONVERTED.exec(line))) {
+      out.converted.push({ input: m[1] ?? '', output: m[2] ?? '', count: Number(m[3]), notes: [] })
+    } else if ((m = RE_SKIPPED.exec(line))) {
+      out.skipped.push({ input: m[1] ?? '', version: m[2] ?? '' })
+    } else if ((m = RE_FAILED.exec(line))) {
+      out.failed.push({ input: m[1] ?? '', reason: m[2] ?? '' })
+    } else if ((m = RE_SUMMARY.exec(line))) {
+      out.summary = { converted: Number(m[1]), skipped: Number(m[2]), failed: Number(m[3]) }
+    } else {
+      out.unknown.push(line)
+    }
+  }
+  return out
+}
+
+const expectAscii = (r: Run): void => {
+  const bad = `${r.stdout}${r.stderr}`.match(/[^\x09\x0a\x0d\x20-\x7e]/g) ?? []
+  expect(bad, 'JCR-23: the screen text is ASCII only').toEqual([])
+}
+
+// Section: cases
+
+describe('the specification clauses these cases read are still there', () => {
+  it('JCR-27 line shapes, JCR-8 examples, table 1 rows', () => {
+    expect(SHAPE_CONVERTED).toBe('converted <入力の道> -> <出力の道> (<注の件数> notes)')
+    expect(SHAPE_SKIPPED).toBe('skipped   <入力の道>: already <版の名>')
+    expect(SHAPE_FAILED).toBe('failed    <入力の道>: <英語の理由>')
+    expect(SHAPE_SUMMARY).toBe('<n> converted, <n> skipped, <n> failed')
+    expect(NAME_EXAMPLES).toHaveLength(4)
+    expect(TABLE_1.map((row) => row.name)).toEqual(['alpha', 'beta'])
+    expect(BETA_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
+    expect(TABLE_1[0]?.value).toBe(ALPHA_SCHEMA_VERSION)
+  })
+})
+
+describe('JCB-5 --help', () => {
+  it('JCB-5: --help prints the usage and exits 0', () => {
+    const cwd = freshFolder()
+    const r = run(['--help'], cwd)
+    expect(r.status).toBe(0)
+    const text = r.stdout + r.stderr
+    for (const option of ['--to', '--out', '--overwrite', '--help']) expect(text).toContain(option)
+    expectAscii(r)
+    expect(filesIn(cwd)).toEqual([])
+  })
+  it('JCB-5: --help looks at no other option (an unknown option and a missing --out do not matter)', () => {
+    const cwd = freshFolder()
+    const r = run(['--bogus', '--to', 'gamma', '--help', 'no-such-input.json'], cwd)
+    expect(r.status).toBe(0)
+    expect(r.stdout + r.stderr).toContain('--out')
+    expect(filesIn(cwd)).toEqual([])
+  })
+})
+
+describe('JCR-24 / JCB-8 usage errors: exit 2, reason and usage on standard error, nothing written', () => {
+  const setup = (): { cwd: string; input: string } => {
+    const cwd = freshFolder()
+    const input = write(join(cwd, 'in', 'plan.json'), ALPHA_TEXT)
+    return { cwd, input }
+  }
+  const cases: { name: string; args: (input: string) => string[] }[] = [
+    { name: '--out is missing', args: (input) => [input] },
+    { name: 'no input', args: () => ['--out', 'out'] },
+    { name: 'an unknown option', args: (input) => ['--out', 'out', '--frobnicate', input] },
+    { name: 'a --to name that is not in table 1', args: (input) => ['--to', 'gamma', '--out', 'out', input] },
+    { name: 'an input path that does not exist (given after a good one)', args: (input) => ['--out', 'out', input, join('in', 'missing.json')] },
+  ]
+  it.each(cases)('JCR-24 / JCB-8: $name', ({ args }) => {
+    const { cwd, input } = setup()
+    const before = hashOf(input)
+    const r = run(args(input), cwd)
+    expect(r.status).toBe(2)
+    expect(r.stderr.trim().length, 'a reason on standard error').toBeGreaterThan(0)
+    expect(r.stderr, 'the usage on standard error').toContain('--out')
+    expect(r.stderr).toContain('grs-json-convert.mjs')
+    expect(existsSync(join(cwd, 'out')), 'JCB-8: nothing written, not even the --out folder').toBe(false)
+    expect(filesIn(join(cwd, 'in'))).toEqual(['plan.json'])
+    expect(hashOf(input)).toBe(before)
+    expectAscii(r)
+  })
+})
+
+describe('JCR-25 / JCR-27 / JCB-6 converting one alpha file', () => {
+  it('JCR-25, JCR-27, JCB-6, JCB-2: a converted line, the summary line, exit 0, --out created', () => {
+    const cwd = freshFolder()
+    const input = write(join(cwd, 'plan.json'), ALPHA_TEXT)
+    const r = run(['--out', 'out', 'plan.json'], cwd)
+    expect(r.status).toBe(0)
+    const p = parse(r.lines)
+    expect(p.unknown).toEqual([])
+    expect(p.converted).toHaveLength(1)
+    expect(same(p.converted[0]?.input ?? '', input, cwd)).toBe(true)
+    expect(same(p.converted[0]?.output ?? '', join(cwd, 'out', 'plan.beta.json'), cwd)).toBe(true)
+    expect(p.converted[0]?.count).toBe(0)
+    expect(p.summary).toEqual({ converted: 1, skipped: 0, failed: 0 })
+    expect(r.lines[r.lines.length - 1], 'JCR-27: the summary is the last line').toMatch(RE_SUMMARY)
+    expect(filesIn(join(cwd, 'out'))).toEqual(['plan.beta.json'])
+    expectAscii(r)
+  })
+
+  it('JCR-9 / JCS-1: the output is JSON.stringify(doc, null, 2) + "\\n", UTF-8 without BOM', () => {
+    const cwd = freshFolder()
+    write(join(cwd, 'plan.json'), ALPHA_TEXT)
+    run(['--out', 'out', 'plan.json'], cwd)
+    const bytes = readFileSync(join(cwd, 'out', 'plan.beta.json'))
+    expect(bytes[0], 'no BOM').not.toBe(0xef)
+    expect(bytes.equals(expectedConversion(ALPHA_SAMPLE).bytes)).toBe(true)
+  })
+
+  it('JCV-2 / JCS-1: the converted file carries the schemaVersionUtc of the last x-grsChanges row', () => {
+    const cwd = freshFolder()
+    write(join(cwd, 'plan.json'), ALPHA_TEXT)
+    run(['--out', 'out', 'plan.json'], cwd)
+    expect(readJson(join(cwd, 'out', 'plan.beta.json')).schemaVersionUtc).toBe(BETA_VERSION)
+  })
+
+  it('JCR-10: the input file is never changed', () => {
+    const cwd = freshFolder()
+    const input = write(join(cwd, 'plan.json'), ALPHA_TEXT)
+    const before = hashOf(input)
+    run(['--out', 'out', 'plan.json'], cwd)
+    run(['--out', 'out', '--overwrite', 'plan.json'], cwd)
+    expect(hashOf(input)).toBe(before)
+  })
+
+  it('JCR-10: a BOM at the head of the input is removed before reading', () => {
+    const cwd = freshFolder()
+    const input = write(join(cwd, 'bom.json'), Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(ALPHA_TEXT, 'utf8')]))
+    const before = hashOf(input)
+    const r = run(['--out', 'out', 'bom.json'], cwd)
+    expect(r.status).toBe(0)
+    expect(parse(r.lines).summary).toEqual({ converted: 1, skipped: 0, failed: 0 })
+    expect(readFileSync(join(cwd, 'out', 'bom.beta.json')).equals(expectedConversion(ALPHA_SAMPLE).bytes)).toBe(true)
+    expect(hashOf(input)).toBe(before)
+  })
+
+  it('JCR-27 / JCR-6: the notes follow the converted line, one per line, indented by 4 spaces, with the count', () => {
+    const cwd = freshFolder()
+    cpSync(ALPHA_WITH_NOTES, join(cwd, 'renewal.json'))
+    const { notes, bytes } = expectedConversion(ALPHA_WITH_NOTES)
+    expect(notes.length, 'precondition: this sample gives notes').toBeGreaterThan(0)
+    const r = run(['--out', 'out', 'renewal.json'], cwd)
+    expect(r.status).toBe(0)
+    const at = r.lines.findIndex((line) => RE_CONVERTED.test(line))
+    expect(r.lines[at]).toMatch(new RegExp(`\\(${String(notes.length)} notes\\)$`))
+    expect(r.lines.slice(at + 1, at + 1 + notes.length)).toEqual(notes.map((note) => `    ${note}`))
+    expect(r.lines[at + 1 + notes.length]).toMatch(RE_SUMMARY)
+    expect(readFileSync(join(cwd, 'out', 'renewal.beta.json')).equals(bytes)).toBe(true)
+    expectAscii(r)
+  })
+})
+
+describe('JCR-8 output names (the example table)', () => {
+  it.each(NAME_EXAMPLES)('JCR-8: $from -> $out (--to $to)', ({ from, to, out }) => {
+    const cwd = freshFolder()
+    write(join(cwd, 'in', from), ALPHA_TEXT)
+    const r = run(['--to', to, '--out', 'out', join('in', from)], cwd)
+    expect(r.status).toBe(0)
+    expect(filesIn(join(cwd, 'out'))).toEqual([out])
+    const p = parse(r.lines)
+    expect(p.converted.map((c) => resolve(cwd, c.output).split(/[\\/]/).pop())).toEqual([out])
+  })
+})
+
+describe('JCR-26 / JCR-7 skipped', () => {
+  it('JCR-26 / JCB-6: a file already at the newest version is skipped and not written', () => {
+    const cwd = freshFolder()
+    const input = write(join(cwd, 'new.json'), BETA_TEXT)
+    const r = run(['--out', 'out', 'new.json'], cwd)
+    expect(r.status).toBe(0)
+    const p = parse(r.lines)
+    expect(p.unknown).toEqual([])
+    expect(p.skipped).toHaveLength(1)
+    expect(same(p.skipped[0]?.input ?? '', input, cwd)).toBe(true)
+    expect(p.skipped[0]?.version).toBe('beta')
+    expect(r.lines[0]).toBe(SHAPE_SKIPPED.replace('<入力の道>', p.skipped[0]?.input ?? '').replace('<版の名>', 'beta'))
+    expect(p.summary).toEqual({ converted: 0, skipped: 1, failed: 0 })
+    expect(filesIn(join(cwd, 'out'))).toEqual([])
+  })
+
+  it('JCR-26: the beta fixture of the repository is skipped when its schemaVersionUtc is the JCV-2 value', () => {
+    const cwd = freshFolder()
+    cpSync(BETA_FIXTURE, join(cwd, 'measuring.json'))
+    const fixtureVersion = readJson(BETA_FIXTURE).schemaVersionUtc
+    const r = run(['--out', 'out', 'measuring.json'], cwd)
+    const p = parse(r.lines)
+    if (fixtureVersion === BETA_VERSION) {
+      expect(p.skipped.map((s) => s.version)).toEqual(['beta'])
+      expect(r.status).toBe(0)
+    } else {
+      // Why: JCR-4 step 3 makes a value no row of table 1 matches an unknown version, which fails.
+      expect(p.failed).toHaveLength(1)
+      expect(r.status).toBe(1)
+    }
+    expect(filesIn(join(cwd, 'out'))).toEqual([])
+  })
+
+  it('JCR-26 / JCB-1: --to alpha on an alpha file is skipped (already alpha)', () => {
+    const cwd = freshFolder()
+    write(join(cwd, 'old.json'), ALPHA_TEXT)
+    const r = run(['--to', 'alpha', '--out', 'out', 'old.json'], cwd)
+    expect(r.status).toBe(0)
+    const p = parse(r.lines)
+    expect(p.skipped.map((s) => s.version)).toEqual(['alpha'])
+    expect(filesIn(join(cwd, 'out'))).toEqual([])
+  })
+
+  it('JCB-1: --to omitted is the newest version; --to beta writes the same bytes', () => {
+    const cwd = freshFolder()
+    write(join(cwd, 'plan.json'), ALPHA_TEXT)
+    run(['--out', 'a', 'plan.json'], cwd)
+    run(['--to', 'beta', '--out', 'b', 'plan.json'], cwd)
+    expect(readFileSync(join(cwd, 'a', 'plan.beta.json')).equals(readFileSync(join(cwd, 'b', 'plan.beta.json')))).toBe(true)
+  })
+})
+
+describe('JCR-25 / JCB-7 failed inputs: a failed line, nothing written for it, the next input still converted, exit 1', () => {
+  const refusedAlpha = (): string => {
+    const doc = structuredClone(ALPHA_DOC)
+    doc.schedule.taskGroupMembers = []
+    return JSON.stringify(doc)
+  }
+  const cases: { name: string; file: string; text: () => string; args?: string[]; reasonHas?: () => string }[] = [
+    { name: 'not JSON', file: 'broken.json', text: () => '{ "schemaVersion": ' },
+    { name: 'a JSON array (not a GRS JSON: not an object)', file: 'array.json', text: () => '[1, 2]' },
+    { name: 'an object with neither schemaVersion nor schemaVersionUtc', file: 'plain.json', text: () => '{"name":"x"}' },
+    { name: 'an unknown version (schemaVersion)', file: 'unknown.json', text: () => JSON.stringify({ ...ALPHA_DOC, schemaVersion: '2020-01-01T00:00:00Z' }), reasonHas: () => '2020-01-01T00:00:00Z' },
+    { name: 'an unknown version (schemaVersionUtc)', file: 'future.json', text: () => JSON.stringify({ schemaVersionUtc: '2099-01-01T00:00:00Z' }), reasonHas: () => '2099-01-01T00:00:00Z' },
+    { name: 'a version newer than the target (beta file, --to alpha)', file: 'newer.json', text: () => BETA_TEXT, args: ['--to', 'alpha'] },
+    {
+      name: 'a stage refuses (JCR-6: the reason of the stage is shown)', file: 'refused.json', text: refusedAlpha,
+      reasonHas: () => {
+        const r = convertAlphaToBeta(JSON.parse(refusedAlpha()), BETA_VERSION)
+        if (r.ok) throw new Error('precondition: JCS-1 refuses a task in no task group')
+        return r.message
+      },
+    },
+  ]
+  it.each(cases)('JCR-25: $name', ({ file, text, args, reasonHas }) => {
+    const cwd = freshFolder()
+    const bad = write(join(cwd, 'in', file), text())
+    const good = write(join(cwd, 'in', 'zz-good.json'), ALPHA_TEXT)
+    const before = hashOf(bad)
+    const r = run([...(args ?? []), '--out', 'out', bad, good], cwd)
+    expect(r.status, 'JCB-7').toBe(1)
+    const p = parse(r.lines)
+    expect(p.unknown).toEqual([])
+    expect(p.failed).toHaveLength(1)
+    expect(same(p.failed[0]?.input ?? '', bad, cwd)).toBe(true)
+    expect(p.failed[0]?.reason.trim().length).toBeGreaterThan(0)
+    if (reasonHas) expect(p.failed[0]?.reason).toContain(reasonHas())
+    const goodShape = args ? p.skipped.length + p.converted.length : p.converted.length
+    expect(goodShape, 'the other input is still processed').toBe(1)
+    expect(p.summary?.failed).toBe(1)
+    const written = filesIn(join(cwd, 'out'))
+    expect(written.some((name) => name.startsWith(file.replace(/\.json$/i, '')))).toBe(false)
+    if (!args) expect(written).toEqual(['zz-good.beta.json'])
+    expect(hashOf(bad)).toBe(before)
+    expectAscii(r)
+  })
+})
+
+describe('JCB-3 --overwrite', () => {
+  it('JCB-3 / JCR-25: an existing output without --overwrite is kept and the input fails', () => {
+    const cwd = freshFolder()
+    write(join(cwd, 'plan.json'), ALPHA_TEXT)
+    const existing = write(join(cwd, 'out', 'plan.beta.json'), 'keep me\n')
+    const r = run(['--out', 'out', 'plan.json'], cwd)
+    expect(r.status).toBe(1)
+    const p = parse(r.lines)
+    expect(p.failed).toHaveLength(1)
+    expect(p.summary).toEqual({ converted: 0, skipped: 0, failed: 1 })
+    expect(readFileSync(existing, 'utf8')).toBe('keep me\n')
+  })
+  it('JCB-3: with --overwrite the existing output is replaced', () => {
+    const cwd = freshFolder()
+    write(join(cwd, 'plan.json'), ALPHA_TEXT)
+    const existing = write(join(cwd, 'out', 'plan.beta.json'), 'replace me\n')
+    const r = run(['--out', 'out', '--overwrite', 'plan.json'], cwd)
+    expect(r.status).toBe(0)
+    expect(parse(r.lines).summary).toEqual({ converted: 1, skipped: 0, failed: 0 })
+    expect(readFileSync(existing).equals(expectedConversion(ALPHA_SAMPLE).bytes)).toBe(true)
+  })
+})
+
+describe('JCR-25 collisions', () => {
+  it('JCR-25: two inputs that map to one output name: the first is converted, the other fails', () => {
+    const cwd = freshFolder()
+    const first = write(join(cwd, 'a', 'plan.json'), ALPHA_TEXT)
+    const second = write(join(cwd, 'b', 'plan.json'), ALPHA_TEXT)
+    const r = run(['--out', 'out', first, second], cwd)
+    expect(r.status).toBe(1)
+    const p = parse(r.lines)
+    expect(p.converted.map((c) => same(c.input, first, cwd))).toEqual([true])
+    expect(p.failed.map((f) => same(f.input, second, cwd))).toEqual([true])
+    expect(p.summary).toEqual({ converted: 1, skipped: 0, failed: 1 })
+    expect(filesIn(join(cwd, 'out'))).toEqual(['plan.beta.json'])
+  })
+  it('JCR-25: two inputs mapping to one name fail even with --overwrite', () => {
+    const cwd = freshFolder()
+    const first = write(join(cwd, 'a', 'plan.json'), ALPHA_TEXT)
+    const second = write(join(cwd, 'b', 'plan.json'), ALPHA_TEXT)
+    const r = run(['--out', 'out', '--overwrite', first, second], cwd)
+    expect(r.status).toBe(1)
+    expect(parse(r.lines).summary).toEqual({ converted: 1, skipped: 0, failed: 1 })
+  })
+  it('JCR-25: an output path equal to one of the inputs fails and that input is not overwritten', () => {
+    const cwd = freshFolder()
+    const source = write(join(cwd, 'work', 'plan.json'), ALPHA_TEXT)
+    // Why: the stale file under the output name is an input too; it is no GRS JSON, so it fails on its own.
+    const target = write(join(cwd, 'work', 'plan.beta.json'), 'not json\n')
+    const r = run(['--out', 'work', '--overwrite', source, target], cwd)
+    expect(r.status).toBe(1)
+    const p = parse(r.lines)
+    expect(p.converted).toEqual([])
+    expect(p.failed.map((f) => resolve(cwd, f.input).toLowerCase()).sort()).toEqual([source, target].map((x) => x.toLowerCase()).sort())
+    expect(readFileSync(target, 'utf8')).toBe('not json\n')
+  })
+})
+
+describe('JCB-4 inputs', () => {
+  it('JCB-4: a folder gives its direct *.json files (any case), in name order, without subfolders or other files', () => {
+    const cwd = freshFolder()
+    for (const name of ['c.Json', 'A.JSON', 'b.json']) write(join(cwd, 'old', name), ALPHA_TEXT)
+    write(join(cwd, 'old', 'readme.txt'), 'x')
+    write(join(cwd, 'old', 'd.json.bak'), ALPHA_TEXT)
+    write(join(cwd, 'old', 'sub', 'deep.json'), ALPHA_TEXT)
+    const r = run(['--out', 'converted', 'old'], cwd)
+    expect(r.status).toBe(0)
+    const p = parse(r.lines)
+    expect(p.unknown).toEqual([])
+    expect(p.converted.map((c) => resolve(cwd, c.input).split(/[\\/]/).pop())).toEqual(['A.JSON', 'b.json', 'c.Json'])
+    expect(filesIn(join(cwd, 'converted'))).toEqual(['A.beta.json', 'b.beta.json', 'c.beta.json'])
+    expect(p.summary).toEqual({ converted: 3, skipped: 0, failed: 0 })
+  })
+  it('JCB-4: inputs are processed in the order given', () => {
+    const cwd = freshFolder()
+    const z = write(join(cwd, 'z.json'), ALPHA_TEXT)
+    const a = write(join(cwd, 'a.json'), ALPHA_TEXT)
+    const r = run(['--out', 'out', z, a], cwd)
+    expect(parse(r.lines).converted.map((c) => resolve(cwd, c.input).split(/[\\/]/).pop())).toEqual(['z.json', 'a.json'])
+  })
+  it('JCB-4: a file named twice (directly and through its folder) is processed once', () => {
+    const cwd = freshFolder()
+    const plan = write(join(cwd, 'old', 'plan.json'), ALPHA_TEXT)
+    const r = run(['--out', 'out', plan, 'old', join('old', 'plan.json')], cwd)
+    expect(r.status).toBe(0)
+    const p = parse(r.lines)
+    expect(p.unknown).toEqual([])
+    expect(p.converted).toHaveLength(1)
+    expect(p.failed).toEqual([])
+    expect(p.summary).toEqual({ converted: 1, skipped: 0, failed: 0 })
+  })
+  it('JCB-4 / JCB-6: a mix of alpha, beta and a folder gives converted and skipped lines and exit 0', () => {
+    const cwd = freshFolder()
+    write(join(cwd, 'old', 'one.json'), ALPHA_TEXT)
+    write(join(cwd, 'old', 'two.json'), BETA_TEXT)
+    const r = run(['--out', 'out', 'old'], cwd)
+    expect(r.status).toBe(0)
+    expect(parse(r.lines).summary).toEqual({ converted: 1, skipped: 1, failed: 0 })
+    expect(filesIn(join(cwd, 'out'))).toEqual(['one.beta.json'])
+  })
+})
+
+describe('JCR-22 the command needs only its own folder', () => {
+  it('JCR-22: the folder tools/grs-json-converter copied elsewhere converts the same bytes', () => {
+    const cwd = freshFolder()
+    const copy = join(cwd, 'only-the-folder', 'grs-json-converter')
+    cpSync(TOOL_DIR, copy, { recursive: true })
+    write(join(cwd, 'data', 'plan.json'), ALPHA_TEXT)
+    const r = run(['--out', 'out', join('data', 'plan.json')], cwd, join(copy, 'grs-json-convert.mjs'))
+    expect(r.stderr).toBe('')
+    expect(r.status).toBe(0)
+    expect(readFileSync(join(cwd, 'out', 'plan.beta.json')).equals(expectedConversion(ALPHA_SAMPLE).bytes)).toBe(true)
+  })
+})
+
+describe('JCR-3 grs-json-versions.json carries table 1', () => {
+  const VERSIONS = readJson(join(TOOL_DIR, 'grs-json-versions.json'))
+  const stringsOf = (value: unknown): string[] => {
+    if (typeof value === 'string') return [value]
+    if (Array.isArray(value)) return value.flatMap(stringsOf)
+    if (value && typeof value === 'object') return Object.values(value).flatMap(stringsOf)
+    return []
+  }
+  // Why: the spec fixes no shape for the copy, so the entries are found wherever they sit.
+  const findRows = (value: unknown): unknown[] | undefined => {
+    if (Array.isArray(value)) {
+      if (TABLE_1.every((row) => value.some((item) => item && typeof item === 'object' && Object.values(item).includes(row.name)))) return value
+      for (const item of value) { const found = findRows(item); if (found) return found }
+    } else if (value && typeof value === 'object') {
+      for (const item of Object.values(value)) { const found = findRows(item); if (found) return found }
+    }
+    return undefined
+  }
+  it('JCR-3 / JCR-2: one entry per row of table 1, oldest first, each with its name, screen names, key and value', () => {
+    const rows = findRows(VERSIONS)
+    expect(rows, 'an array of entries naming every version of table 1').toBeDefined()
+    const entries = (rows ?? []).filter((item) => item && typeof item === 'object')
+    const order = TABLE_1.map((row) => entries.findIndex((item) => Object.values(item as Obj).includes(row.name)))
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    for (const row of TABLE_1) {
+      const entry = entries.find((item) => Object.values(item as Obj).includes(row.name))
+      const strings = stringsOf(entry)
+      for (const value of [row.name, row.screenEn, row.screenJa, row.key, row.value]) {
+        expect(strings, `${row.id} carries ${value}`).toContain(value)
+      }
+    }
+  })
+  it('JCR-3: the JCV-2 value in the copy is the last x-grsChanges version of grs-document.schema.json', () => {
+    expect(stringsOf(VERSIONS)).toContain(BETA_VERSION)
+  })
+})
+
+describe('JCR-21 build_converter_page.py --check', () => {
+  const python = (args: string[], cwd: string): { status: number | null; out: string } => {
+    const done = spawnSync('python', args, { cwd, encoding: 'utf8', timeout: 120_000 })
+    if (done.error) throw done.error
+    return { status: done.status, out: `${done.stdout ?? ''}${done.stderr ?? ''}` }
+  }
+  it('JCR-21: --check exits 0 on the committed tree', () => {
+    const r = python([join(TOOL_DIR, 'build_converter_page.py'), '--check'], ROOT)
+    expect(r.status, r.out).toBe(0)
+  })
+
+  // Why: the break cases damage a mirror in a temporary folder, never the real tree.
+  const mirror = (): string => {
+    const cwd = freshFolder()
+    cpSync(TOOL_DIR, join(cwd, 'tools', 'grs-json-converter'), { recursive: true })
+    cpSync(join(ROOT, 'docs', 'grs-json-converter'), join(cwd, 'docs', 'grs-json-converter'), { recursive: true })
+    cpSync(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), join(cwd, 'docs', 'spec', '_source', 'grs-document.schema.json'))
+    return cwd
+  }
+  const buildIn = (cwd: string, args: string[]): { status: number | null; out: string } =>
+    python([join(cwd, 'tools', 'grs-json-converter', 'build_converter_page.py'), ...args], cwd)
+
+  it('JCR-21: a page one byte off makes --check exit 1 and name the page', () => {
+    const cwd = mirror()
+    expect(buildIn(cwd, ['--check']).status, 'precondition: the untouched mirror is up to date').toBe(0)
+    const page = join(cwd, 'docs', 'grs-json-converter', 'index.html')
+    writeFileSync(page, Buffer.concat([readFileSync(page), Buffer.from(' ')]))
+    const r = buildIn(cwd, ['--check'])
+    expect(r.status).toBe(1)
+    expect(r.out).toContain('index.html')
+  })
+  it('JCR-21 / JCR-3: a new last x-grsChanges version makes grs-json-versions.json stale for --check', () => {
+    const cwd = mirror()
+    const schemaPath = join(cwd, 'docs', 'spec', '_source', 'grs-document.schema.json')
+    const schema = readJson(schemaPath)
+    schema['x-grsChanges'] = [...schema['x-grsChanges'], { ...schema['x-grsChanges'].at(-1), version: '2099-12-31T23:59:59Z' }]
+    writeFileSync(schemaPath, JSON.stringify(schema, null, 2))
+    const r = buildIn(cwd, ['--check'])
+    expect(r.status).toBe(1)
+    expect(r.out).toContain('grs-json-versions.json')
+  })
+  it('JCR-3: an empty x-grsChanges stops the build with a reason and writes no copy', () => {
+    const cwd = mirror()
+    const schemaPath = join(cwd, 'docs', 'spec', '_source', 'grs-document.schema.json')
+    const schema = readJson(schemaPath)
+    schema['x-grsChanges'] = []
+    writeFileSync(schemaPath, JSON.stringify(schema, null, 2))
+    const versions = join(cwd, 'tools', 'grs-json-converter', 'grs-json-versions.json')
+    const before = hashOf(versions)
+    const r = buildIn(cwd, [])
+    expect(r.status).not.toBe(0)
+    expect(r.out.trim().length).toBeGreaterThan(0)
+    expect(hashOf(versions)).toBe(before)
+  })
+})
+
+describe('spec anchors', () => {
+  it('JCR-9 / JCR-10 / JCR-22 / JCR-23 clauses are present', () => {
+    expect(specLineOf('`JCR-9`')).toContain('JSON.stringify(doc, null, 2)')
+    expect(specLineOf('`JCR-10`')).toContain('BOM')
+    expect(specLineOf('`JCR-22`')).toContain('このフォルダだけを取り出して置いても動く')
+    expect(specLineOf('`JCR-23`')).toContain('ASCII')
+  })
+})
