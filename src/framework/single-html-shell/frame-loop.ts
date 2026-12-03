@@ -20,17 +20,10 @@ import type { SettingsLimits } from '../../use-case/edit-document/edit-document'
 import {
   NOTICE_DISPLAY_OF_REASON,
   advanceScreenSession,
-  calendarCommandOf,
   emptyScreenSession,
-  type FileFlowImportAnswer,
-  type FileFlowOpenRoute,
-  type FileFlowOwedAction,
-  type FileFlowSurfaceName,
-  type FileFlowWriteForm,
   type NoticeReason,
   type ScreenSession,
   type ScreenValues,
-  type SessionEffect,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
@@ -88,17 +81,11 @@ import {
   askToOpenDroppedFile,
   documentFileFlowOf,
   takeInHandedDocument,
-  type CarriedFixBundle,
   type DocumentFileFlow,
 } from './document-file-flow'
 import {
-  askTimeShift,
-  askWholeScheduleShift,
-  baseChangeCommandsOf,
   drainFieldEditNotices,
-  issueCalendarCommand,
   fieldFocusRetriesOf,
-  noteChoiceMoved,
   type FieldFocusRetries,
 } from './field-entry'
 import { frameClockWakesOf, noticeTimersOf } from './frame-clock-wakes'
@@ -107,9 +94,8 @@ import { parentTaskHoldOf } from './parent-task-hold'
 import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
-import { runSessionEffects, type EffectRunners } from './session-effects'
+import { effectRunnersOf, runSessionEffects, screenEffectHandsOf } from './session-effects'
 import { heldViewPlaceOf, type HeldViewPlace } from './view-place'
-import { matchWatermarkUnlock } from './watermark-unlock'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
   AGENT_OPEN_FILE_ASKED,
@@ -118,12 +104,10 @@ import {
   NOTICE_REASON_OF_FILE_FAULT,
 } from './outcome-notices-and-questions'
 import {
-  NO_OBJECTS_SELECTED,
   isAgentApiEnabledIn,
   isChangingDocumentIn,
   isDeliveringNoticesIn,
   isEditingFieldIn,
-  isFlowSurface,
   isQuestionAskedIn,
   panelShowingIn,
   selectedObjectsIn,
@@ -151,11 +135,8 @@ import {
 import { ESCAPE_KEY, isBrowserDefaultStopped, receiveInput } from './input-reception'
 import { collectInputContext } from './input-context-collection'
 import {
-  SELECTION_CLEARED,
   carryOutAction,
-  carryOutOwedAction,
   followChoiceOnPanel,
-  repeatHeldEntry,
   showDisplayScaleMessage,
   showPropertiesOfChoice,
   showVerticalZoomEndMessage,
@@ -468,103 +449,6 @@ function startingSession(language: DisplayLanguage, themePreference: ScreenValue
   return { ...emptyScreenSession, screen }
 }
 
-interface ScreenEffectHands {
-  readonly raiseNotice: (reason: NoticeReason) => void
-  readonly storeScreenLanguage: (language: DisplayLanguage) => void
-  readonly askBrowserForFullScreen: () => void
-  readonly matchWatermarkUnlock: () => void
-  readonly clearSelection: () => void
-  readonly startScaleMessageTimer: () => void
-  readonly startEntryRepeat: () => void
-  readonly repeatHeldEntry: () => void
-  readonly restorePaletteCorner: () => void
-  readonly raiseFlowSurface: (surfaceName: FileFlowSurfaceName) => void
-  readonly tellFlowSurfaceClosed: (surfaceName: string, frame: FrameValues | null) => void
-  readonly writeProgressStep: (writes: readonly DocumentCommand[], frame: FrameValues | null) => void
-  readonly readDocumentFile: (openRoute: FileFlowOpenRoute) => void
-  readonly writeDocumentFile: (writeForm: FileFlowWriteForm) => void
-  readonly importIncomingDocument: (answer: FileFlowImportAnswer) => void
-  readonly discardIncomingDocument: () => void
-  readonly answerOverwriteQuestion: (isProceeding: boolean) => void
-  readonly carryOutOwedAction: (owedAction: FileFlowOwedAction, frame: FrameValues | null) => void
-  readonly issueDelayFixBundle: (fixBundle: CarriedFixBundle, frame: FrameValues | null) => void
-  readonly bringCreatedTaskGroupIntoSight: (taskGroupId: string) => void
-  readonly beginInteractionRecord: () => void
-  readonly handInteractionRecordToClipboard: () => void
-  readonly storeAgentApiEnabling: () => void
-  readonly focusSearchWord: () => void
-  readonly raiseSearchPanel: () => void
-  readonly issueBaseChangeCommand: (effect: Extract<SessionEffect, { readonly type: 'issueBaseChangeCommand' }>, frame: FrameValues | null) => void
-  readonly raiseTimeShiftQuestion: (shiftMinutes: number, frame: FrameValues | null) => void
-  readonly raiseWholeScheduleShiftQuestion: (newStartDate: string, frame: FrameValues | null) => void
-  readonly issueCalendarCommand: (effect: Extract<SessionEffect, { readonly type: 'issueCalendarCommand' }>, frame: FrameValues | null) => void
-}
-
-// Spec: IMPS-1208, IMPS-1792, IMPS-1796
-/** @purity pure */
-function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<SessionEffect> {
-  return {
-    raiseNotice: (effect) => hands.raiseNotice(effect.reason),
-
-    storeScreenLanguage: (effect) => hands.storeScreenLanguage(effect.screenLanguage),
-    // Why: the step already holds these in the screen values; FR-039, FR-048, FR-052 and DC-1 keep them nowhere else.
-    writeHelpLanguage: () => undefined,
-    storeThemePreference: () => undefined,
-    storeGuideCursorMode: () => undefined,
-    storePropertyPanelWidth: () => undefined,
-    storePlacedDualCursorClearingGuide: () => undefined,
-    storeFixedCursorADate: () => undefined,
-    storeFixedCursorBDate: () => undefined,
-    storeClearedDualCursor: () => undefined,
-    seedHelpLanguage: () => undefined,
-    /** @purity non-pure */
-    focusSearchWord: () => {
-      hands.raiseSearchPanel()
-      hands.focusSearchWord()
-    },
-    writeProgressStep: (effect, frame) => hands.writeProgressStep(effect.writes, frame),
-    askBrowserForFullScreen: () => hands.askBrowserForFullScreen(),
-    tellFlowSurfaceClosed: (effect, frame) => hands.tellFlowSurfaceClosed(effect.surfaceName, frame),
-    matchWatermarkUnlock: () => hands.matchWatermarkUnlock(),
-    clearSelection: () => hands.clearSelection(),
-    startScaleMessageTimer: () => hands.startScaleMessageTimer(),
-    restartScaleMessageTimer: () => hands.startScaleMessageTimer(),
-
-    startEntryRepeat: () => hands.startEntryRepeat(),
-    restorePaletteCorner: () => hands.restorePaletteCorner(),
-    repeatHeldEntry: () => hands.repeatHeldEntry(),
-
-    raiseFlowSurface: (effect) => hands.raiseFlowSurface(effect.surfaceName),
-    readDocumentFile: (effect) => hands.readDocumentFile(effect.openRoute),
-    writeDocumentFile: (effect) => hands.writeDocumentFile(effect.writeForm),
-    importIncomingDocument: (effect) => hands.importIncomingDocument(effect.answer),
-    discardIncomingDocument: () => hands.discardIncomingDocument(),
-    answerOverwriteQuestion: (effect) => hands.answerOverwriteQuestion(effect.isProceeding),
-    carryOutOwedAction: (effect, frame) => hands.carryOutOwedAction(effect.owedAction, frame),
-    issueDelayFixBundle: (effect, frame) => hands.issueDelayFixBundle(effect.fixBundle, frame),
-
-    bringCreatedTaskGroupIntoSight: (effect) => hands.bringCreatedTaskGroupIntoSight(effect.taskGroupId),
-
-    beginInteractionRecord: () => hands.beginInteractionRecord(),
-    handInteractionRecordToClipboard: () => hands.handInteractionRecordToClipboard(),
-
-    storeAgentApiEnabling: () => hands.storeAgentApiEnabling(),
-    ...screenDraftRunnersOf(hands),
-  }
-}
-
-type ScreenDraftEffectName = 'issueBaseChangeCommand' | 'raiseTimeShiftQuestion' | 'raiseWholeScheduleShiftQuestion' | 'issueCalendarCommand'
-
-/** @purity pure */
-function screenDraftRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, ScreenDraftEffectName> {
-  return {
-    issueBaseChangeCommand: (effect, frame) => hands.issueBaseChangeCommand(effect, frame),
-    raiseTimeShiftQuestion: (effect, frame) => hands.raiseTimeShiftQuestion(effect.shiftMinutes, frame),
-    raiseWholeScheduleShiftQuestion: (effect, frame) => hands.raiseWholeScheduleShiftQuestion(effect.newStartDate, frame),
-    issueCalendarCommand: (effect, frame) => hands.issueCalendarCommand(effect, frame),
-  }
-}
-
 // Spec: OP-17, OP-8, T-290
 // Why: the cue invites a drop only while an open would be taken: no file operation runs and no question stands.
 /** @purity pure */
@@ -664,18 +548,10 @@ export function frameLoop(
   const { followTimedNotices } = noticeTimersOf(hands)
   const grabCarry = taskGroupGrabCarryOf(hands)
   const interactionRecorder = interactionRecorderOf(hands, () => raiseNotice(COPY_REFUSED_REASON, null))
-  const { beginInteractionRecord, handInteractionRecordToClipboard } = interactionRecorder
   const fieldFocusRetries = fieldFocusRetriesOf(hands)
   const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)
-  const {
-    beginReadingDocumentFile,
-    beginWritingDocumentFile,
-    settleIncomingDocument,
-    answerOverwriteQuestion,
-    readFileSaved,
-    issueDelayFixBundle,
-  } = documentFileFlow
+  const { readFileSaved } = documentFileFlow
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
@@ -696,53 +572,12 @@ export function frameLoop(
     followChoiceOnPanel: (frame) => followChoiceOnPanel(parts, frame),
   }
 
-  const effectRunners = effectRunnersOf({
-    raiseNotice: (reason) => raiseNotice(reason, null),
-    storeScreenLanguage: (language) =>
-      writeBrowserStored('S-99', language, () => raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null)),
+  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, {
     askBrowserForFullScreen,
-    matchWatermarkUnlock: () => void matchWatermarkUnlock(hands, screen?.readWatermarkUnlockAnswer?.() ?? ''),
-    /** @purity non-pure */
-    clearSelection: () => {
-      if (selectedObjectsIn(session) === NO_OBJECTS_SELECTED) return
-      sendToSession(SELECTION_CLEARED, frameValues.read())
-      noteChoiceMoved(hands, frameValues.read())
-    },
     startScaleMessageTimer,
     startEntryRepeat: beginEntryRepeat,
-    repeatHeldEntry: () => repeatHeldEntry(parts),
-    restorePaletteCorner: palettePlace.restoreCornerAtPress,
-    raiseFlowSurface: (surfaceName) => sendToSession({ type: 'surfaceRaisedByFlow', surfaceName }, frameValues.read()),
-    /** @purity non-pure */
-    tellFlowSurfaceClosed: (surfaceName, frame) => {
-      if (isFlowSurface(surfaceName)) sendToSession({ type: 'flowSurfaceClosed', surfaceName }, frame)
-    },
-    /** @purity non-pure */
-    writeProgressStep: (writes, frame) => {
-      if (frame !== null) carryOutAction(parts, { kind: 'changeDocument', writes: [writes] }, frame)
-    },
-    readDocumentFile: beginReadingDocumentFile,
-    writeDocumentFile: beginWritingDocumentFile,
-    importIncomingDocument: settleIncomingDocument,
-    discardIncomingDocument: () => settleIncomingDocument(null),
-    answerOverwriteQuestion,
-    carryOutOwedAction: (owedAction, frame) => carryOutOwedAction(parts, owedAction, frame),
-    issueDelayFixBundle,
-    bringCreatedTaskGroupIntoSight: owedOnNextFrame.oweSight,
-    beginInteractionRecord,
-    handInteractionRecordToClipboard,
     storeAgentApiEnabling,
-    focusSearchWord: owedOnNextFrame.oweSearchWordFocus,
-    raiseSearchPanel: windows.raiseSearchPanel,
-    /** @purity non-pure */
-    issueBaseChangeCommand: (effect, frame) => {
-      const commands = baseChangeCommandsOf(effect, holder.read().document)
-      if (frame !== null && commands.length > 0) writeDocument(parts, commands, frame)
-    },
-    raiseTimeShiftQuestion: (shiftMinutes, frame) => frame !== null && askTimeShift(hands, frame, shiftMinutes),
-    raiseWholeScheduleShiftQuestion: (newStartDate, frame) => frame !== null && askWholeScheduleShift(hands, frame, newStartDate),
-    issueCalendarCommand: (effect, frame) => frame !== null && issueCalendarCommand(hands, calendarCommandOf(effect.calendarDraft, holder.read().document.scheduleData), frame),
-  })
+  }))
   sendToSession({ type: 'rememberedEnablingLoaded', isRememberedEnabled: isStartupAgentApiEnabled() }, null)
 
   /** @purity semi-pure-mutable */
