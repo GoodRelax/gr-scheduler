@@ -1194,7 +1194,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-227 | `tool-windows-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-228 | `search-hit-jump.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-229 | `task-group-grab-scroll.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
-| UF-230 | `drawn-picture-hold.ts` | 内部 | pure |  | 🔧 実装済（`CR-578` の波 W2） |
+| UF-230 | `drawn-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-231 | `command-palette-place.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
 | UF-232 | `pointer-press-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
 | UF-233 | `delay-diagnostics-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
@@ -1204,6 +1204,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-237 | `action-carry-out.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W7） |
 | UF-238 | `shell-answers-on-entry-release.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W7） |
 | UF-239 | `document-write-gate.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W8） |
+| UF-240 | `frame-run.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9a） |
 | UF-206 | `beneath-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-740`） |
 
 ---

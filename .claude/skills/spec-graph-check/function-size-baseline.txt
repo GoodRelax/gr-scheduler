@@ -105,7 +105,7 @@ HELD src/framework/single-html-shell/document-file-flow.ts::openDocumentIntoHold
 HELD src/framework/single-html-shell/frame-clock-wakes.ts::frameClockWakesOf lines=93 branches=0
 HELD src/framework/single-html-shell/frame-loop.ts::exportScene lines=68 branches=2
 HELD src/framework/single-html-shell/frame-loop.ts::frameLoop lines=1531 branches=5
-HELD src/framework/single-html-shell/frame-loop.ts::runFrame lines=122 branches=11
+HELD src/framework/single-html-shell/frame-run.ts::runFrame lines=122 branches=11
 HELD src/framework/single-html-shell/input-reception.ts::receiveInput lines=156 branches=68
 HELD src/framework/single-html-shell/interaction-record.ts::interactionRecorderOf lines=58 branches=0
 HELD src/framework/single-html-shell/shell-answers-on-entry-release.ts::answerSettledEntry lines=71 branches=24

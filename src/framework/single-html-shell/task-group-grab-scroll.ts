@@ -14,7 +14,8 @@ import {
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
 import { readMonotonicMs } from './clock-readers'
-import type { FrameLoopHands, FrameValues, ScreenViewReadingsTaken } from './frame-loop'
+import type { FrameLoopHands, FrameValues } from './frame-loop'
+import type { ScreenViewReadingsTaken } from './frame-run'
 import { placeWithTop, writeScrollPlace } from './document-write-gate'
 import { scrollPlaceOf, type ScrollPlace } from './view-place'
 

@@ -322,7 +322,7 @@ B  docs/spec だけを読んで試験を書く。A の本体ロジックは読�
 |---|---|
 | レイアウト・幾何・当たり判定 | `src/entity/layout-engine/**` |
 | 描画 | `src/adapter/svg-renderer/**`・`src/adapter/screen-renderer/**` |
-| フレームの走行 | `src/framework/single-html-shell/frame-loop.ts` |
+| フレームの走行 | `src/framework/single-html-shell/frame-loop.ts`・`src/framework/single-html-shell/frame-run.ts`・`src/framework/single-html-shell/drawn-picture-hold.ts` |
 
 ⚠️ 置き場は仕様の 表 T-060 と Chapter 5.3 の置き場から引いた（2026-09-26）。ユニットが動いたら本表を直す。
 

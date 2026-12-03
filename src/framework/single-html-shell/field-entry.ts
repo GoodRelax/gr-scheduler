@@ -16,11 +16,11 @@ import { isWorkingTimeSetUnlikeDay, scheduleDataZoneKeyOf, viewRegionOf } from '
 import type { Document } from '../../entity/document-model/document/document'
 import {
   FIELD_FOCUS_WITHDRAWING_KEYS,
-  isSizeSettled,
   type FrameLoopHands,
   type FrameValues,
   type ScreenWiring,
 } from './frame-loop'
+import { isSizeSettled } from './frame-run'
 import { CONFIRMATION_MANNER } from './outcome-notices-and-questions'
 import { fieldFocusWantedIn } from './screen-session-queries'
 import { WORKING_TIMES_UNLIKE_DAY_REASON } from './document-file-flow'
