@@ -1487,6 +1487,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `COPY_REFUSED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#COPY_REFUSED_REASON` | -- | const COPY_REFUSED_REASON: NoticeReason = 'RS-15' |
 | `GRS_RESET_ENTRY` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#GRS_RESET_ENTRY` | -- | const GRS_RESET_ENTRY: IconId = 'IC-139' |
 | `grsResetEntryPressedOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#grsResetEntryPressedOf` | -- | function grsResetEntryPressedOf(document: Document, session: ScreenSession): SessionEvent |
+| `mergeCandidateLineOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#mergeCandidateLineOf` | -- | function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][number]): MergeCandidateLine |
 | `NOTICE_REASON_OF_FILE_FAULT` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_FILE_FAULT` | -- | const NOTICE_REASON_OF_FILE_FAULT: Readonly< Record<DocumentFileFaultReason, NoticeReason \| null> > = |
 | `NOTICE_REASON_OF_SPENT_ENTRANCE` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_SPENT_ENTRANCE` | -- | const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly< Record<SpentEntranceSituation, NoticeReason> > = |
 | `PICTURE_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PICTURE_COPIED_REASON` | -- | const PICTURE_COPIED_REASON: NoticeReason = 'RS-68' |
@@ -2561,4 +2562,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1242 name(s) leave through a public entry (648 of them published by table T-064), 1044 more are exported by a file and not by its entry.
+Totals: 1242 name(s) leave through a public entry (648 of them published by table T-064), 1045 more are exported by a file and not by its entry.

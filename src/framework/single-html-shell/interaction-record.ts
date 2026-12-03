@@ -42,6 +42,19 @@ export interface InteractionRecorder {
   handInteractionRecordToClipboard(): void
 }
 
+// Spec: IMPS-824
+/** @purity pure */
+function interactionRecordTextOf(recordedLines: readonly string[], offered: number, dropped: number): string {
+  const head = [
+    'GRS interaction record (FR-102) -- no document contents are recorded',
+    `lines: ${recordedLines.length} kept of ${offered} offered, ` +
+      `${dropped} dropped from the oldest end ` +
+      `(cap ${NOT_STORED_INTERACTION_RECORD_LIMITS['S-207']}, S-207)`,
+    'seq\tms\twhat\tdetail',
+  ]
+  return [...head, ...recordedLines].join('\n')
+}
+
 /** @purity non-pure */
 export function interactionRecorderOf(hands: InteractionRecordHands): InteractionRecorder {
   const recordedLines: string[] = []
@@ -61,19 +74,6 @@ export function interactionRecorderOf(hands: InteractionRecordHands): Interactio
     }
   }
 
-  // Spec: IMPS-824
-  /** @purity semi-pure-mutable */
-  function interactionRecordText(): string {
-    const head = [
-      'GRS interaction record (FR-102) -- no document contents are recorded',
-      `lines: ${recordedLines.length} kept of ${interactionRecordOffered} offered, ` +
-        `${interactionRecordDropped} dropped from the oldest end ` +
-        `(cap ${NOT_STORED_INTERACTION_RECORD_LIMITS['S-207']}, S-207)`,
-      'seq\tms\twhat\tdetail',
-    ]
-    return [...head, ...recordedLines].join('\n')
-  }
-
   // Spec: IMPS-821
   /** @purity non-pure */
   function beginInteractionRecord(): void {
@@ -86,7 +86,7 @@ export function interactionRecorderOf(hands: InteractionRecordHands): Interactio
   /** @purity non-pure */
   function handInteractionRecordToClipboard(): void {
     appendRecordedLine('record', 'stopped entrance=IC-76')
-    const text = interactionRecordText()
+    const text = interactionRecordTextOf(recordedLines, interactionRecordOffered, interactionRecordDropped)
     const seam = hands.clipboard
     if (seam === undefined) return hands.sendFromFlow(HAND_OUT_FAILED)
     void writeClipboard(seam, { kind: 'record', text }).then((writing) => (writing.ok ? forgetRecordedLines() : hands.sendFromFlow(HAND_OUT_FAILED)))

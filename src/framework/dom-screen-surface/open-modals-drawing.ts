@@ -456,74 +456,97 @@ export function modalElement(
 
   if ('formats' in modal) body.push(...exportChooserBodyElements(host, modal))
 
-  if ('candidates' in modal) {
-    for (const candidate of modal.candidates) {
-      const line = made(host, 'div', STYLE.field)
-      line.setAttribute('data-uid', String(candidate.currentUid))
-      line.setAttribute('data-incoming-uid', String(candidate.incomingUid))
-      const uid = made(host, 'span', STYLE.fieldName)
-      uid.textContent =
-        candidate.currentUid === candidate.incomingUid
-          ? String(candidate.currentUid)
-          : `${candidate.currentUid} / ${candidate.incomingUid}`
-      const current = made(host, 'span', 'margin-right:0.5em;')
-      current.setAttribute('data-side', 'current')
-      current.setAttribute('data-unnamed', String(candidate.currentName === null))
-      current.textContent = candidate.currentName ?? ''
-      const incoming = made(host, 'span', 'margin-right:0.5em;')
-      incoming.setAttribute('data-side', 'incoming')
-      incoming.setAttribute('data-unnamed', String(candidate.incomingName === null))
-      incoming.textContent = candidate.incomingName ?? ''
-      line.append(uid, current, incoming)
-      body.push(line, ...originMatchNoteElements(host, candidate.originMatchNote ?? ''))
-    }
-    body.push(...separateNoteElements(host, modal.separateNote))
-  }
+  if ('candidates' in modal) body.push(...mergeCandidateElements(host, modal))
 
-  if ('unreadColumns' in modal) {
-    if (modal.unreadText !== '') {
-      const said = made(host, 'div', '')
-      said.textContent = modal.unreadText
-      body.push(said)
-    }
-    if (modal.unreadNextStep !== '') {
-      body.push(nextStepElement(host, modal.unreadNextStep, modal.unreadNextStepLink))
-    }
-    for (const column of modal.unreadColumns) {
-      const line = made(host, 'div', STYLE.field)
-      line.setAttribute('data-unread-column', column)
-      const name = made(host, 'span', STYLE.fieldName)
-      name.textContent = column
-      line.append(name)
-      body.push(line)
-    }
-  }
+  if ('unreadColumns' in modal) body.push(...unreadColumnElements(host, modal))
 
   if ('droppedTaskNames' in modal) body.push(...importReportElements(host, modal))
 
   if ('choices' in modal) body.push(...openChooserRows(host, modal, anchors))
 
   if ('question' in modal) {
-    const question = made(host, 'div', '')
-    question.textContent = modal.question
-
-    // Why: type=password, not a painted mask, which would leave the characters in the DOM.
-    const answerEntry = host.createElement('input')
-    answerEntry.setAttribute('type', 'password')
-    answerEntry.setAttribute('style', STYLE.watermarkUnlockEntry)
-    answerEntry.setAttribute('aria-label', modal.question)
-    answerEntry.setAttribute(WATERMARK_UNLOCK_ENTRY_ATTRIBUTE, 'true')
-    watermarkUnlockEntry = answerEntry
-
-    const answers = made(host, 'div', STYLE.confirmationAnswers)
-    for (const answer of modal.answers) {
-      answers.append(confirmationAnswerElement(host, answer))
-    }
-    body.push(question, answerEntry, answers)
+    const asked = watermarkUnlockElements(host, modal)
+    watermarkUnlockEntry = asked.watermarkUnlockEntry
+    body.push(...asked.elements)
   }
 
   drawn.replaceChildren(header, ...(isCloseOnlyTitled(modal) ? [closeOnlyTitledBody(host, body)] : body))
   return { element: drawn, watermarkUnlockEntry, helpColumns }
+}
+
+type DifferenceReview = Extract<OpenModal, { readonly surface: 'Difference Review' }>
+
+// Spec: IMPS-901
+/** @purity non-pure */
+function mergeCandidateElements(host: Document, modal: DifferenceReview): HTMLElement[] {
+  const lines: HTMLElement[] = []
+  for (const candidate of modal.candidates) {
+    const line = made(host, 'div', STYLE.field)
+    line.setAttribute('data-uid', String(candidate.currentUid))
+    line.setAttribute('data-incoming-uid', String(candidate.incomingUid))
+    const uid = made(host, 'span', STYLE.fieldName)
+    uid.textContent =
+      candidate.currentUid === candidate.incomingUid
+        ? String(candidate.currentUid)
+        : `${candidate.currentUid} / ${candidate.incomingUid}`
+    const current = made(host, 'span', 'margin-right:0.5em;')
+    current.setAttribute('data-side', 'current')
+    current.setAttribute('data-unnamed', String(candidate.currentName === null))
+    current.textContent = candidate.currentName ?? ''
+    const incoming = made(host, 'span', 'margin-right:0.5em;')
+    incoming.setAttribute('data-side', 'incoming')
+    incoming.setAttribute('data-unnamed', String(candidate.incomingName === null))
+    incoming.textContent = candidate.incomingName ?? ''
+    line.append(uid, current, incoming)
+    lines.push(line, ...originMatchNoteElements(host, candidate.originMatchNote ?? ''))
+  }
+  lines.push(...separateNoteElements(host, modal.separateNote))
+  return lines
+}
+
+/** @purity non-pure */
+function unreadColumnElements(host: Document, modal: DifferenceReview): HTMLElement[] {
+  const lines: HTMLElement[] = []
+  if (modal.unreadText !== '') {
+    const said = made(host, 'div', '')
+    said.textContent = modal.unreadText
+    lines.push(said)
+  }
+  if (modal.unreadNextStep !== '') {
+    lines.push(nextStepElement(host, modal.unreadNextStep, modal.unreadNextStepLink))
+  }
+  for (const column of modal.unreadColumns) {
+    const line = made(host, 'div', STYLE.field)
+    line.setAttribute('data-unread-column', column)
+    const name = made(host, 'span', STYLE.fieldName)
+    name.textContent = column
+    line.append(name)
+    lines.push(line)
+  }
+  return lines
+}
+
+// Spec: WM-7
+/** @purity non-pure */
+function watermarkUnlockElements(
+  host: Document,
+  modal: Extract<OpenModal, { readonly surface: 'Watermark Unlock' }>,
+): { readonly elements: readonly HTMLElement[]; readonly watermarkUnlockEntry: TextEntryControl } {
+  const question = made(host, 'div', '')
+  question.textContent = modal.question
+
+  // Why: type=password, not a painted mask, which would leave the characters in the DOM.
+  const answerEntry = host.createElement('input')
+  answerEntry.setAttribute('type', 'password')
+  answerEntry.setAttribute('style', STYLE.watermarkUnlockEntry)
+  answerEntry.setAttribute('aria-label', modal.question)
+  answerEntry.setAttribute(WATERMARK_UNLOCK_ENTRY_ATTRIBUTE, 'true')
+
+  const answers = made(host, 'div', STYLE.confirmationAnswers)
+  for (const answer of modal.answers) {
+    answers.append(confirmationAnswerElement(host, answer))
+  }
+  return { elements: [question, answerEntry, answers], watermarkUnlockEntry: answerEntry }
 }
 
 /** @purity pure */

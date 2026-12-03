@@ -357,6 +357,70 @@ function taskGroupControlElement(
   return control
 }
 
+/** @purity non-pure */
+function appendFoldingGrid(host: Document, row: HTMLElement, title: TaskGroupTitle, anchoredIn: TaskGroupAnchors): void {
+  const foldingGrid = made(host, 'div', rowControlGridStyle(2, TASK_GROUP_CONTROL_STEPS.foldingGrid))
+  foldingGrid.setAttribute(ROW_FOLDING_GRID_MARK, 'true')
+  row.append(foldingGrid)
+
+  if (title.expander !== null) {
+    const open = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-58', title.expander.canOpen, anchoredIn)
+    open.setAttribute('data-can-open', String(title.expander.canOpen))
+    open.setAttribute(
+      'style',
+      open.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.open),
+    )
+    foldingGrid.append(open)
+
+    const close = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-59', title.expander.canClose, anchoredIn)
+    close.setAttribute('data-can-close', String(title.expander.canClose))
+    close.setAttribute(
+      'style',
+      close.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.close),
+    )
+    foldingGrid.append(close)
+
+    const closeBelow = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-77', title.expander.canCloseBelow, anchoredIn)
+    closeBelow.setAttribute('data-can-close-below', String(title.expander.canCloseBelow))
+    closeBelow.setAttribute(
+      'style',
+      closeBelow.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.closeBelow),
+    )
+    foldingGrid.append(closeBelow)
+  }
+
+  // Trap: outside the expander block: expander is null on a leaf, where HF-13 still draws IC-90.
+  const openOneLevel = taskGroupControlElement(host, ROLE.taskGroupExpander, OPEN_ONE_LEVEL_ENTRY, title.canOpenOneLevel ?? true, anchoredIn)
+  openOneLevel.setAttribute('data-can-open-one-level', String(title.canOpenOneLevel ?? true))
+  openOneLevel.setAttribute(
+    'style',
+    openOneLevel.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.openOneLevel),
+  )
+  foldingGrid.append(openOneLevel)
+}
+
+/** @purity non-pure */
+function appendControlPair(host: Document, row: HTMLElement, title: TaskGroupTitle, anchoredIn: TaskGroupAnchors): void {
+  const controlPair = made(host, 'div', rowControlGridStyle(1, TASK_GROUP_CONTROL_STEPS.pair))
+  controlPair.setAttribute(TASK_GROUP_CONTROL_PAIR_MARK, 'true')
+  row.append(controlPair)
+
+  const remove = taskGroupControlElement(host, null, DELETE_ROW_ENTRY, true, anchoredIn)
+  remove.setAttribute(
+    'style',
+    remove.getAttribute('style') + rowControlCellStyle(ROW_CONTROL_PAIR_CELLS.remove),
+  )
+  controlPair.append(remove)
+
+  const addChild = taskGroupControlElement(host, null, ADD_CHILD_ROW_ENTRY, title.canAddChildTaskGroup ?? true, anchoredIn)
+  addChild.setAttribute('data-can-add-child-task-group', String(title.canAddChildTaskGroup ?? true))
+  addChild.setAttribute(
+    'style',
+    addChild.getAttribute('style') + rowControlCellStyle(ROW_CONTROL_PAIR_CELLS.addChild),
+  )
+  controlPair.append(addChild)
+}
+
 // Spec: FR-098, GR-20, HF-4, HF-15, HF-18, IMPS-1965, IMPS-1968, IMPS-1969, IMPS-1971, EN-3, IMPS-791, IMPS-1972, IMPS-1987, IMPS-793
 /** @purity non-pure */
 function taskGroupTitleElement(host: Document, title: TaskGroupTitle, isPinned: boolean, anchoredIn: TaskGroupAnchors): HTMLElement {
@@ -404,63 +468,8 @@ function taskGroupTitleElement(host: Document, title: TaskGroupTitle, isPinned: 
   row.append(ground)
   row.append(label)
 
-  const foldingGrid = made(host, 'div', rowControlGridStyle(2, TASK_GROUP_CONTROL_STEPS.foldingGrid))
-  foldingGrid.setAttribute(ROW_FOLDING_GRID_MARK, 'true')
-  row.append(foldingGrid)
-
-  if (title.expander !== null) {
-    const open = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-58', title.expander.canOpen, anchoredIn)
-    open.setAttribute('data-can-open', String(title.expander.canOpen))
-    open.setAttribute(
-      'style',
-      open.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.open),
-    )
-    foldingGrid.append(open)
-
-    const close = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-59', title.expander.canClose, anchoredIn)
-    close.setAttribute('data-can-close', String(title.expander.canClose))
-    close.setAttribute(
-      'style',
-      close.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.close),
-    )
-    foldingGrid.append(close)
-
-    const closeBelow = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-77', title.expander.canCloseBelow, anchoredIn)
-    closeBelow.setAttribute('data-can-close-below', String(title.expander.canCloseBelow))
-    closeBelow.setAttribute(
-      'style',
-      closeBelow.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.closeBelow),
-    )
-    foldingGrid.append(closeBelow)
-  }
-
-  // Trap: outside the expander block: expander is null on a leaf, where HF-13 still draws IC-90.
-  const openOneLevel = taskGroupControlElement(host, ROLE.taskGroupExpander, OPEN_ONE_LEVEL_ENTRY, title.canOpenOneLevel ?? true, anchoredIn)
-  openOneLevel.setAttribute('data-can-open-one-level', String(title.canOpenOneLevel ?? true))
-  openOneLevel.setAttribute(
-    'style',
-    openOneLevel.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.openOneLevel),
-  )
-  foldingGrid.append(openOneLevel)
-
-  const controlPair = made(host, 'div', rowControlGridStyle(1, TASK_GROUP_CONTROL_STEPS.pair))
-  controlPair.setAttribute(TASK_GROUP_CONTROL_PAIR_MARK, 'true')
-  row.append(controlPair)
-
-  const remove = taskGroupControlElement(host, null, DELETE_ROW_ENTRY, true, anchoredIn)
-  remove.setAttribute(
-    'style',
-    remove.getAttribute('style') + rowControlCellStyle(ROW_CONTROL_PAIR_CELLS.remove),
-  )
-  controlPair.append(remove)
-
-  const addChild = taskGroupControlElement(host, null, ADD_CHILD_ROW_ENTRY, title.canAddChildTaskGroup ?? true, anchoredIn)
-  addChild.setAttribute('data-can-add-child-task-group', String(title.canAddChildTaskGroup ?? true))
-  addChild.setAttribute(
-    'style',
-    addChild.getAttribute('style') + rowControlCellStyle(ROW_CONTROL_PAIR_CELLS.addChild),
-  )
-  controlPair.append(addChild)
+  appendFoldingGrid(host, row, title, anchoredIn)
+  appendControlPair(host, row, title, anchoredIn)
 
   const pin = taskGroupControlElement(host, ROLE.taskGroupPin, 'IC-60', true, anchoredIn)
   pin.setAttribute('data-pinned', String(title.isPinned))

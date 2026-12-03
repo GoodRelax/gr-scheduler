@@ -32,7 +32,7 @@ import { svgFromSchedule, themeHueDegreesOf } from '../../adapter/svg-renderer/s
 import { NO_FILE_SAVED } from './document-file-flow'
 import { firstRowIdOf } from './view-place'
 import { paletteCornerOf } from './command-palette-place'
-import { environmentForRegionsOf, screenViewReadingsOf } from './frame-run'
+import { environmentForRegionsOf, screenViewReadingsOf, type ScreenViewReadingsTaken } from './frame-run'
 import type { FrameEnvironment, FrameLoopParts } from './frame-loop'
 
 // Spec: FR-080, EP-11, EP-12, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, IMPS-958
@@ -145,6 +145,34 @@ function exportViewNow(parts: FrameLoopParts, document: Document): ExportView {
   return framed ?? screenExportViewOf(document, parts.readEnvironment(), heldSettingsAt, parts.shownTasks.drawnSet(), parts.readSession().screen.dualCursor)
 }
 
+/** @purity semi-pure-mutable */
+function readExportPictureReadings(parts: FrameLoopParts, regions: ScreenRegions): ScreenViewReadingsTaken {
+  return {
+    openedFileName: null,
+    ...NO_FILE_SAVED,
+    isAgentApiEnabled: false,
+    themePreference: parts.readSession().screen.themePreference,
+    pointer: null,
+    pointerRestedMs: 0,
+    hintTargetDwellMs: 0,
+    iconUnderPointer: null,
+    hintHolderUnderPointer: null,
+    commandPaletteAt: paletteCornerOf(null, regions, parts.readEnvironment()),
+    taskGroupGrabbedAt: null,
+    isRecordingInteractions: false,
+    selectedTaskGroupIds: [],
+    selectedResourceUids: [],
+    confirmation: null,
+    mergeCandidates: [],
+    unreadColumns: [],
+    droppedTaskNames: [],
+    missingTaskNames: [],
+    notices: [],
+    searchPanel: parts.windows.searchPanel(),
+  // Trap: canUndo and canRedo stay absent; false would draw a faint undo entrance.
+  }
+}
+
 // Spec: FR-080, IX-12, EP-11, EP-12, ST-7, IMPS-964, IMPS-949, WM-1, WM-2
 // Why: the cap stop rides on the scene (CR-440 decision 9), so an export owes its telling by value.
 /** @purity semi-pure-mutable */
@@ -185,30 +213,7 @@ export function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop | nul
       settings,
       nothingSelected,
       pictureSessionOf(parts.readSession()),
-      screenViewReadingsOf(document, regions, layout, null, {
-        openedFileName: null,
-        ...NO_FILE_SAVED,
-        isAgentApiEnabled: false,
-        themePreference: parts.readSession().screen.themePreference,
-        pointer: null,
-        pointerRestedMs: 0,
-        hintTargetDwellMs: 0,
-        iconUnderPointer: null,
-        hintHolderUnderPointer: null,
-        commandPaletteAt: paletteCornerOf(null, regions, parts.readEnvironment()),
-        taskGroupGrabbedAt: null,
-        isRecordingInteractions: false,
-        selectedTaskGroupIds: [],
-        selectedResourceUids: [],
-        confirmation: null,
-        mergeCandidates: [],
-        unreadColumns: [],
-        droppedTaskNames: [],
-        missingTaskNames: [],
-        notices: [],
-        searchPanel: parts.windows.searchPanel(),
-      // Trap: canUndo and canRedo stay absent; false would draw a faint undo entrance.
-      }),
+      screenViewReadingsOf(document, regions, layout, null, readExportPictureReadings(parts, regions)),
     ),
     settings,
     themePreference: parts.readSession().screen.themePreference,

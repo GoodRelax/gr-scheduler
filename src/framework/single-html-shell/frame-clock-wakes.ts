@@ -35,42 +35,39 @@ export type FrameClockWakesHands = Pick<
   'readValues' | 'readEnvironment' | 'screen' | 'sendToSession' | 'ask'
 >
 
+// Spec: EZ-6, S-439, EZ-2, S-124
+/** @purity non-pure */
+function dwellTimerOf(hands: FrameClockWakesHands, delaySetting: 'taskHintDelayMs' | 'iconHintDelayMs') {
+  let dwellingSince: number | null = null
+  let callOffDwellWait: (() => void) | null = null
+
+  /** @purity non-pure */
+  function beginDwell(): void {
+    dwellingSince = readMonotonicMs()
+    callOffDwellWait?.()
+    callOffDwellWait = null
+    if (hands.screen === undefined) return
+    const wake = setTimeout(/** @purity non-pure */ () => {
+      callOffDwellWait = null
+      hands.ask()
+    }, SETTINGS_CONSTANTS[delaySetting])
+    callOffDwellWait = () => clearTimeout(wake)
+  }
+
+  /** @purity semi-pure-mutable */
+  function readDwellMs(): number {
+    return dwellingSince === null ? 0 : readMonotonicMs() - dwellingSince
+  }
+
+  return { beginDwell, readDwellMs }
+}
+
 /** @purity non-pure */
 export function frameClockWakesOf(hands: FrameClockWakesHands) {
-  let pointerRestingSince: number | null = null
-  let callOffTaskHintWait: (() => void) | null = null
-  let hintTargetEnteredAt: number | null = null
-  let callOffIconHintWait: (() => void) | null = null
+  const pointerRest = dwellTimerOf(hands, 'taskHintDelayMs')
+  const hintTargetDwell = dwellTimerOf(hands, 'iconHintDelayMs')
   let callOffEntryRepeat: (() => void) | null = null
   let callOffScaleMessage: (() => void) | null = null
-
-  // Spec: EZ-6, S-439
-  /** @purity non-pure */
-  function beginPointerRest(): void {
-    pointerRestingSince = readMonotonicMs()
-    callOffTaskHintWait?.()
-    callOffTaskHintWait = null
-    if (hands.screen === undefined) return
-    const wake = setTimeout(/** @purity non-pure */ () => {
-      callOffTaskHintWait = null
-      hands.ask()
-    }, SETTINGS_CONSTANTS.taskHintDelayMs)
-    callOffTaskHintWait = () => clearTimeout(wake)
-  }
-
-  // Spec: EZ-2, S-124
-  /** @purity non-pure */
-  function beginHintTargetDwell(): void {
-    hintTargetEnteredAt = readMonotonicMs()
-    callOffIconHintWait?.()
-    callOffIconHintWait = null
-    if (hands.screen === undefined) return
-    const wake = setTimeout(/** @purity non-pure */ () => {
-      callOffIconHintWait = null
-      hands.ask()
-    }, SETTINGS_CONSTANTS.iconHintDelayMs)
-    callOffIconHintWait = () => clearTimeout(wake)
-  }
 
   // Spec: SE-3, SE-4
   /** @purity non-pure */
@@ -107,25 +104,15 @@ export function frameClockWakesOf(hands: FrameClockWakesHands) {
     callOffEntryRepeat = null
   }
 
-  /** @purity semi-pure-mutable */
-  function readPointerRestedMs(): number {
-    return pointerRestingSince === null ? 0 : readMonotonicMs() - pointerRestingSince
-  }
-
-  /** @purity semi-pure-mutable */
-  function readHintTargetDwellMs(): number {
-    return hintTargetEnteredAt === null ? 0 : readMonotonicMs() - hintTargetEnteredAt
-  }
-
   return {
-    beginPointerRest,
-    beginHintTargetDwell,
+    beginPointerRest: pointerRest.beginDwell,
+    beginHintTargetDwell: hintTargetDwell.beginDwell,
     startScaleMessageTimer,
     beginEntryRepeat,
     tickEntryRepeat,
     endEntryRepeat,
-    readPointerRestedMs,
-    readHintTargetDwellMs,
+    readPointerRestedMs: pointerRest.readDwellMs,
+    readHintTargetDwellMs: hintTargetDwell.readDwellMs,
   }
 }
 

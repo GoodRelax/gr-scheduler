@@ -243,6 +243,21 @@ function shownDepthHoldOf(hands: ViewPlaceHands) {
   }
 }
 
+interface HeldFit {
+  readonly environment: FrameEnvironment
+  readonly place: ViewPlace
+  readonly isAtStoredZoom: boolean
+  readonly storedDepth: number | null
+}
+
+/** @purity pure */
+function heldFitViewOf(taken: HeldFit, document: Document, stored: DocumentSettings, environment: FrameEnvironment): ViewSettings | null {
+  if (!isSameEnvironment(taken.environment, environment) || !storedNamesAPlace(document, taken.place)) return null
+  // Trap: the place alone is laid over; the whole held object would freeze every other
+  // setting the author switches while no place is seated.
+  return { settings: withViewPlace(stored, taken.place, taken.storedDepth), isAtStoredZoom: taken.isAtStoredZoom }
+}
+
 /** @purity non-pure */
 export function heldViewPlaceOf(
   hands: ViewPlaceHands,
@@ -251,14 +266,7 @@ export function heldViewPlaceOf(
   // Why: not read off the template stamp, which the first write turns into user; the view would jump.
   let fromStartupTemplate = isStartedFromTemplate === true
   let regionsLastSeated: ScreenRegions | null = null
-  let fitHeldForNoPlace:
-    | {
-        readonly environment: FrameEnvironment
-        readonly place: ViewPlace
-        readonly isAtStoredZoom: boolean
-        readonly storedDepth: number | null
-      }
-    | null = null
+  let fitHeldForNoPlace: HeldFit | null = null
 
   const shownDepths = shownDepthHoldOf(hands)
 
@@ -271,15 +279,8 @@ export function heldViewPlaceOf(
       return { settings: stored, isAtStoredZoom: true }
     }
     const taken = fitHeldForNoPlace
-    if (
-      taken !== null &&
-      isSameEnvironment(taken.environment, hands.readEnvironment()) &&
-      storedNamesAPlace(document, taken.place)
-    ) {
-      // Trap: the place alone is laid over; the whole held object would freeze every other
-      // setting the author switches while no place is seated.
-      return { settings: withViewPlace(stored, taken.place, taken.storedDepth), isAtStoredZoom: taken.isAtStoredZoom }
-    }
+    const heldView = taken === null ? null : heldFitViewOf(taken, document, stored, hands.readEnvironment())
+    if (heldView !== null) return heldView
     const environment = hands.readEnvironment()
     const view = viewSettings(document, stored, regions, fromStartupTemplate, readToday(), environment.taskGroupControlsHeightPx)
     const storedDepth = automaticallyShownDepthOf(stored)

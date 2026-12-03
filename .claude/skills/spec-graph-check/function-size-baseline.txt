@@ -1,4 +1,5 @@
-excess-lines=2599 excess-branches=264
+excess-lines=2234 excess-branches=259
+# PRUNED 6 HELD lines and LOWERED domInputSource 158/0 -> 84/0, taskGroupTitleElement 118/12 -> 63/7, fileSystemAccessFileStore 229/0 -> 171/0, openDocumentIntoHold 123/21 -> 112/21 and totals 2599/264 -> 2234/259 on 2026-12-04 (JDG-520): DFC-3738 RVF-35 wave R3 (Framework) split each held function by one step: domInputSource (the pointer gesture moved to onPointerDown, onPointerMove, onPointerUp, onPointerLost, endGesture, countPress, forgetPointerTrackingOnUnwatch over one PointerTracking record), modalElement (mergeCandidateElements, unreadColumnElements, watermarkUnlockElements), taskGroupTitleElement (appendFoldingGrid, appendControlPair), fileSystemAccessFileStore (watchFileDrops, readFileOfDrop, allowFileDrag), documentFileFlowOf (overwriteQuestionAskersOf, incomingDocumentQuestionAskersOf), openDocumentIntoHold (mergeCandidateLineOf in the sibling outcome-notices-and-questions.ts, since document-file-flow.ts is held above 1,000 lines), exportScene (readExportPictureReadings), frameClockWakesOf (dwellTimerOf), heldViewPlaceOf (heldFitViewOf), interactionRecorderOf (interactionRecordTextOf); no HELD line rose.
 # PRUNED 7 HELD lines and LOWERED readXml 87/26 -> 65/21, commandFromEntry 123/59 -> 107/48, commandFromKey 77/63 -> 65/44 and totals 2721/324 -> 2599/264 on 2026-12-04 (JDG-520): DFC-3738 RVF-35 wave R2a (Adapter) split each held function by one step: agentApiMembers (readingMembersOf), readXml (readNonElementMarkup), commandFromEntry (commandFromTaskGroupPanelEntry in the sibling task-group-tree-entrances.ts, since input-command-translator.ts is held above 1,000 lines), pointerAssignment (pointerDownAssignment, pointerMoveAssignment), screenEventFromEntry (guideCursorOrArmEntryEventOf), selectionFromInput (selectionFromKey, selectionFromItemPress), commandFromKey (clipboardOrHistoryActionOfKey, fileOrTitleActionOfKey), commandFromWheel (scrollTurnAnswer), openModalFromSession (exportChooserOf), overlayParts (statusLineSvg, guideCursorLines); no HELD line rose.
 # LOWERED domInputSource 192/0 -> 158/0, selectionFromInput 62/33 -> 62/32 and totals 2755/325 -> 2721/324 on 2026-12-04 (JDG-520): DFC-3738 wave C (RVF-38) built the four pointer inputs through pointerInputOf and read the release through isPointerRelease.
 # PRUNED 10 HELD lines and LOWERED layoutFromSchedule 255/20 -> 223/16, validateImportedDocument 118/21 -> 65/11 and totals 2947/342 -> 2755/325 on 2026-12-04 (JDG-520): DFC-3738 RVF-35 wave R1 (Entity and UseCase) split each held function by one step: clampedSettings (boundedValueOf), nestingOf (parentChainOf), routeOf (sameSideRouteOf), progressLineOf (leftmostVertexXOf), taskGeometryOf (actualBarOf), pinnedBandOf (pinnedTaskGroupPlacementsOf), layoutFromSchedule#5 (shownOutsideLabelOf, nameLabelLayoutOf, labeledRightOf), layoutFromSchedule (laneHeightsOf, laneTopsOf), planDocumentReplacement (stepMovePlanOf, importStepPlanOf), mergedDocument (mappingAnswersOrRefusalOf, conflictAnswersOrRefusalOf), builtMerge (mergeReportOf in the new sibling import-report.ts, mergedDocumentSettingsOf), validateImportedDocument (wbsRefusalsOf, taskRefusalsOf); no HELD line rose.
@@ -101,24 +102,18 @@ HELD src/adapter/svg-renderer/schedule-grid.ts::rulerSvg lines=67 branches=10
 HELD src/adapter/svg-renderer/schedule-task-figures.ts::taskFigureParts lines=177 branches=35
 HELD src/adapter/svg-renderer/svg-renderer.ts::svgFromSchedule lines=209 branches=17
 HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule lines=223 branches=16
-HELD src/framework/dom-input-source/dom-input-source.ts::domInputSource lines=158 branches=0
+HELD src/framework/dom-input-source/dom-input-source.ts::domInputSource lines=84 branches=0
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::domScreenSurface lines=330 branches=0
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::readScreenPartAt lines=59 branches=30
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::showScreenView lines=123 branches=39
 HELD src/framework/dom-screen-surface/field-editing.ts::fieldEditingOf lines=416 branches=1
-HELD src/framework/dom-screen-surface/open-modals-drawing.ts::modalElement lines=97 branches=20
-HELD src/framework/dom-screen-surface/task-group-panel-drawing.ts::taskGroupTitleElement lines=118 branches=12
-HELD src/framework/file-system-access-file-store/file-system-access-file-store.ts::fileSystemAccessFileStore lines=229 branches=0
+HELD src/framework/dom-screen-surface/task-group-panel-drawing.ts::taskGroupTitleElement lines=63 branches=7
+HELD src/framework/file-system-access-file-store/file-system-access-file-store.ts::fileSystemAccessFileStore lines=171 branches=0
 HELD src/framework/single-html-shell/action-carry-out.ts::carryOutAction lines=132 branches=42
-HELD src/framework/single-html-shell/document-file-flow.ts::documentFileFlowOf lines=101 branches=0
-HELD src/framework/single-html-shell/document-file-flow.ts::openDocumentIntoHold lines=123 branches=21
-HELD src/framework/single-html-shell/export-scene.ts::exportScene lines=68 branches=2
-HELD src/framework/single-html-shell/frame-clock-wakes.ts::frameClockWakesOf lines=84 branches=0
+HELD src/framework/single-html-shell/document-file-flow.ts::openDocumentIntoHold lines=112 branches=21
 HELD src/framework/single-html-shell/frame-loop.ts::frameLoop lines=284 branches=3
 HELD src/framework/single-html-shell/frame-run.ts::runFrame lines=114 branches=7
 HELD src/framework/single-html-shell/input-reception.ts::receiveInput lines=137 branches=62
-HELD src/framework/single-html-shell/interaction-record.ts::interactionRecorderOf lines=58 branches=0
 HELD src/framework/single-html-shell/shell-answers-on-entry-release.ts::answerSettledEntry lines=70 branches=24
 HELD src/framework/single-html-shell/single-html-shell.ts::boot lines=198 branches=6
-HELD src/framework/single-html-shell/view-place.ts::heldViewPlaceOf lines=59 branches=0
 HELD src/use-case/validate-imported-document/validate-imported-document.ts::validateImportedDocument lines=65 branches=11

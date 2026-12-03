@@ -22,7 +22,8 @@ import type { DocumentFileFaultReason } from '../../adapter/file-gateway/file-ga
 import type { RasterFaultReason } from '../../adapter/image-exporter/image-exporter'
 import type { InputAction, SpentEntranceSituation } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId } from '../../adapter/screen-renderer/screen-renderer'
-import type { StartupNoticeReason } from './frame-loop'
+import type { importDocument } from '../../use-case/import-document/import-document'
+import type { MergeCandidateLine, StartupNoticeReason } from './frame-loop'
 
 export const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92'
 
@@ -198,5 +199,21 @@ export function discardQuestionOf(discarded: Document): FileFlowQuestion {
     manner: CONFIRMATION_MANNER,
     question: DISCARD_QUESTION,
     items: [{ name: discarded.scheduleData.project?.title ?? null, isShownOnAnotherTaskGroup: false }],
+  }
+}
+
+type MappingRefusal = Extract<Extract<ReturnType<typeof importDocument>, { readonly ok: false }>['refusal'], { readonly reason: 'mappingNotChosen' }>
+
+// Spec: IMPS-900
+/** @purity pure */
+export function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][number]): MergeCandidateLine {
+  return {
+    currentUid: candidate.currentTaskUid,
+    incomingUid: candidate.incomingTaskUid,
+    currentName: candidate.currentTaskName,
+    incomingName: candidate.incomingTaskName,
+    ...(candidate.alsoMatchedByOrigin === undefined
+      ? {}
+      : { originMatchedName: candidate.alsoMatchedByOrigin.incomingTaskName }),
   }
 }
