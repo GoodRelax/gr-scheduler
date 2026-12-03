@@ -100,7 +100,6 @@ import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
   AGENT_OPEN_FILE_ASKED,
   BROWSER_STORAGE_REFUSED_REASON,
-  COPY_REFUSED_REASON,
   NOTICE_REASON_OF_FILE_FAULT,
 } from './outcome-notices-and-questions'
 import {
@@ -542,7 +541,7 @@ export function frameLoop(
   } = frameClockWakesOf(hands)
   const { followTimedNotices } = noticeTimersOf(hands)
   const grabCarry = taskGroupGrabCarryOf(hands)
-  const interactionRecorder = interactionRecorderOf(hands, () => raiseNotice(COPY_REFUSED_REASON, null))
+  const interactionRecorder = interactionRecorderOf(hands)
   const fieldFocusRetries = fieldFocusRetriesOf(hands)
   const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)

@@ -19,6 +19,7 @@ import {
   planActualState,
   serial,
   taskByUid,
+  taskGroupDepthOf,
   textOfDayStart,
   textOfFinishSide,
   textOfStartSide,
@@ -79,6 +80,7 @@ import {
   armedOf,
   isWindowStandingIn,
   type ArmModeArmedState,
+  type CreatedSubject,
   type ScreenValues,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
@@ -256,11 +258,6 @@ export type SpentEntranceSituation =
   | 'barShapeReleasedWithoutADrag'
   | 'milestoneCannotBeAParent'
   | 'derivedParentCannotBePicked'
-
-export type CreatedSubject =
-  | { readonly kind: 'task'; readonly uid: number }
-  | { readonly kind: 'taskGroup'; readonly taskGroupId: string }
-  | { readonly kind: 'commentBox'; readonly id: string }
 
 export type InputAction =
   | {
@@ -792,12 +789,6 @@ export function milestoneGlyphOf(name: string): TaskMilestoneGlyph | null {
   return Object.prototype.hasOwnProperty.call(TASK_MILESTONE_GLYPHS, name)
     ? (name as TaskMilestoneGlyph)
     : null
-}
-
-// Trap: one creation per bundle; a second createTask would take mark + 2 while this answers mark + 1.
-/** @purity pure */
-export function nextIssuedUid(schedule: ScheduleData): number {
-  return (schedule.highestIssuedUid ?? 0) + 1
 }
 
 
@@ -1346,24 +1337,11 @@ export function parentIdOf(taskGroup: TaskGroup): string | null {
 }
 
 /** @purity pure */
-export function taskGroupGrabDepthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number {
-  let depth = 1
-  let foundAt = taskGroup.parentTaskGroupId
-  for (let guard = 0; foundAt !== undefined && guard <= byId.size; guard++) {
-    const parent = byId.get(foundAt)
-    if (parent === undefined) break
-    depth += 1
-    foundAt = parent.parentTaskGroupId
-  }
-  return depth
-}
-
-/** @purity pure */
 export function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number {
   const taskGroups = (context.document.scheduleData.taskGroups ?? [])
   const byId = new Map(taskGroups.map((one) => [one.id, one]))
   const found = byId.get(taskGroupId)
-  return found === undefined ? 1 : taskGroupGrabDepthOf(byId, found)
+  return found === undefined ? 1 : taskGroupDepthOf(byId, found)
 }
 
 // Spec: GR-14

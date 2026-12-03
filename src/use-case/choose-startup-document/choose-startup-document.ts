@@ -9,16 +9,15 @@ import { validateImportedDocument } from '../validate-imported-document/validate
 
 export type StartupRow = 'BT-1' | 'BT-2' | 'BT-4'
 
-export type EmbeddedCandidate =
-  | { readonly kind: 'none' }
-  | { readonly kind: 'read'; readonly document: Document }
-  | { readonly kind: 'unreadable' }
-  | { readonly kind: 'entryCountNotOne'; readonly entryCount: number }
-
 export type HandedCandidate =
   | { readonly kind: 'none' }
   | { readonly kind: 'read'; readonly document: Document }
   | { readonly kind: 'unreadable' }
+
+// Why: the embedded slot answers what a handed file answers, and also a count of entries a handed file cannot have.
+export type EmbeddedCandidate =
+  | HandedCandidate
+  | { readonly kind: 'entryCountNotOne'; readonly entryCount: number }
 
 export interface StartupCandidates {
   readonly embedded: EmbeddedCandidate

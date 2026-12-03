@@ -1,4 +1,5 @@
-excess-lines=2952 excess-branches=342
+excess-lines=2947 excess-branches=342
+# PRUNED validate-imported-document.ts::wbsShapeOf (held 55/14) and LOWERED totals 2952/342 -> 2947/342 on 2026-12-04 (JDG-520): DFC-3738 wave A (RVF-38) folded it into Schedule's wbsNestingOf over nestingOf (schedule-invariants.ts), the walk IV-4 already ran; the HELD line leaves.
 # LOWERED totals 5151/461 -> 2952/342 and every HELD line to its measured value on 2026-12-03 (JDG-520): CR-578 split frame-loop.ts into 18 siblings (frameLoop 1531/5 -> 284/3; receiveInput, carryOutAction, answerSettledEntry, runFrame and exportScene moved file with their values kept, then measured); no HELD line rose, the key set is unchanged.
 # PRUNED 15 HELD lines now below the band on 2026-11-28 (CR-851 apply 2): agent-api-members.ts::exportPng, grs-json-schema.ts::collectFaults (walker patch), mspdi-codec.ts::tasksInWbsOrder (replaced by rowsInTreeOrder), task-group-tree-entrances.ts::commandFromRowEntry and task-group-panel.ts::taskGroupPanelFromSchedule (showMode, T-328), and the use-case edit routers editAnnotation, editDependency, editDocumentSettings, editResource, editTaskGroup, editTask, createTask, createTaskGroup, moveTaskGroup, setTaskPlanActualState (per-type handler tables, editedRecord); RENAMED layoutFromSchedule#8 -> #5 (same 64/15: three anonymous functions before it went away). Totals left for the coordinator to lower.
 # PRUNED task-group-panel.ts::panelIndexOf (held 72/20, now below the band) on 2026-11-27 (CR-862, FR-098): the folded counts moved to foldedCountsOf and the deepest-first walk to deepestFirstOf, so a pin drawn under a hide adds no count. Totals left for the coordinator to lower.
@@ -135,4 +136,3 @@ HELD src/use-case/apply-document-change/document-change-plan.ts::planDocumentRep
 HELD src/use-case/import-document/import-document.ts::builtMerge lines=64 branches=5
 HELD src/use-case/import-document/import-document.ts::mergedDocument lines=70 branches=13
 HELD src/use-case/validate-imported-document/validate-imported-document.ts::validateImportedDocument lines=118 branches=21
-HELD src/use-case/validate-imported-document/validate-imported-document.ts::wbsShapeOf lines=55 branches=14

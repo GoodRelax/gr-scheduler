@@ -31,7 +31,8 @@ import {
   unwrittenEditRefusal,
   setGroupsOf,
   withScheduleData,
-  isSameValue,
+  editResultOfWrittenRecord,
+  withRowReplaced,
 } from './edit-document'
 import { isAcceptedDay } from './edit-project'
 
@@ -408,9 +409,8 @@ function boxEdited<B extends Box>(document: Document, kind: BoxKind<B>, command:
   const written = editedRecord(held, edit, kind.groups, kind.clears)
   if (!written.ok) return refusedEdit([unwrittenEditRefusal(command, written)])
   const refusals = kind.refusalsOf(written.record, written.setPointers, { command, data: document.scheduleData })
-  if (refusals.length > 0) return refusedEdit(refusals)
-  if (isSameValue(held, written.record)) return acceptedEdit(document)
-  return acceptedEdit(withBoxes(document, kind, boxes.map((one) => (one === held ? written.record : one))))
+  return editResultOfWrittenRecord(document, held, written.record, refusals,
+    (record) => withBoxes(document, kind, withRowReplaced(boxes, held, record)))
 }
 
 // Spec: FR-019, CM-100, CM-101, ZO-8, ZO-9, IMPS-834

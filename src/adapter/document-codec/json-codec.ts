@@ -19,7 +19,7 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { isObject, rowsInTreeOrder, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { isObject, rowsInTreeOrder, tasksInTreeOrder, withoutLeadingByteOrderMark } from './mspdi-codec'
 
 export type { JsonFault } from './grs-json-schema'
 
@@ -361,9 +361,7 @@ function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
   const byUid = byKey((row: { readonly uid: number }) => row.uid)
   const byId = byKey((row: { readonly id: string }) => row.id)
   const ordered: Record<string, unknown> = {
-    tasks: scheduleData.tasks === undefined ? undefined : rowsInTreeOrder(
-      scheduleData.tasks, (task) => task.uid, (task) => task.parentTaskUid, (task) => task.siblingIndex,
-    ),
+    tasks: scheduleData.tasks === undefined ? undefined : tasksInTreeOrder(scheduleData.tasks),
     taskGroups: scheduleData.taskGroups === undefined ? undefined : rowsInTreeOrder(
       scheduleData.taskGroups, (group) => group.id, (group) => group.parentTaskGroupId, (group) => group.siblingIndex,
     ),

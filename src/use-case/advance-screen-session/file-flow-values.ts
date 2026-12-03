@@ -48,8 +48,9 @@ export interface FileFlowQuestion {
   readonly items: readonly { readonly name: string | null; readonly isShownOnAnotherTaskGroup: boolean }[]
 }
 
-// Why: the translator's CreatedSubject again; UseCase may not read an Adapter type (table T-061).
-export type FileFlowCreatedSubject =
+// Why: what a change made, for the screen to stand on; held here so the translator, which reads this component,
+// names the same union (table T-061 keeps UseCase from reading an Adapter type).
+export type CreatedSubject =
   | { readonly kind: 'task'; readonly uid: number }
   | { readonly kind: 'taskGroup'; readonly taskGroupId: string }
   | { readonly kind: 'commentBox'; readonly id: string }
@@ -58,7 +59,7 @@ export type FileFlowOwedAction =
   | {
       readonly kind: 'changeDocument'
       readonly writes: readonly (readonly DocumentCommand[])[]
-      readonly created: FileFlowCreatedSubject | null
+      readonly created: CreatedSubject | null
     }
   | { readonly kind: 'startNewDocument' }
   | { readonly kind: 'resetGrs' }

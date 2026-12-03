@@ -38,7 +38,7 @@ import {
   unwrittenEditRefusal,
   setGroupsOf,
   withScheduleData,
-  isSameValue,
+  editResultOfWrittenRecord,
 } from './edit-document'
 
 // <generated -- do not edit by hand>
@@ -135,10 +135,10 @@ function projectEdited(document: Document, command: Extract<ProjectCommand, { re
     const refusal = PROJECT_RULES[pointer]?.(written.record) ?? null
     return refusal === null ? [] : [refusal]
   })
-  if (refusals.length > 0) return refusedEdit(refusals)
-  if (isSameValue(held, written.record)) return acceptedEdit(document)
-  const isEmpty = Object.keys(written.record).length === 0
-  return acceptedEdit(withScheduleData(document, { project: isEmpty ? undefined : written.record }))
+  return editResultOfWrittenRecord(document, held, written.record, refusals, /** @purity pure */ (record) => {
+    const isEmpty = Object.keys(record).length === 0
+    return withScheduleData(document, { project: isEmpty ? undefined : record })
+  })
 }
 
 // Spec: IMPS-737

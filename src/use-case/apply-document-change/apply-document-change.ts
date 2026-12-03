@@ -91,7 +91,8 @@ export function applyDocumentChange(
     document: held.document,
     history: held.history,
   })
-  if (!plan.ok) return { ok: false, refusal: plan.refusal }
+  // Why: a refused plan is already the refused outcome, so it is handed back as it is.
+  if (!plan.ok) return plan
 
   replaceThenTell(
     { document: plan.document, history: plan.history },
@@ -119,7 +120,7 @@ export function replaceDocument(
     ...input,
     held,
   })
-  if (!plan.ok) return { ok: false, refusal: plan.refusal }
+  if (!plan.ok) return plan
 
   replaceThenTell(plan.next, plan.hasUpdatedSchedule, holder, audience)
   return { ok: true, document: plan.next.document, hasUpdatedSchedule: plan.hasUpdatedSchedule }

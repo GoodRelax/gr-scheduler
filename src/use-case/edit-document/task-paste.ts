@@ -18,15 +18,23 @@ import { wbsSubtreesOf } from './edit-task-group'
 import { nearestDerivedTaskUid } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
 
+// Spec: CM-8, CM-28, DU-1
+// Why: the one count of a paste's new UIDs, up from the highest issued one in the order handed in; mark is the last.
+/** @purity pure */
+export function newlyIssuedUidsOf(data: ScheduleData, uids: readonly number[]):
+  { readonly uidOf: ReadonlyMap<number, number>; readonly mark: number } {
+  let mark = data.highestIssuedUid ?? 0
+  const uidOf = new Map<number, number>()
+  for (const uid of uids) uidOf.set(uid, ++mark)
+  return { uidOf, mark }
+}
+
 // Spec: CM-8, FR-033, DU-1, IMPS-295
 // Why: the one owner of the copies' UIDs, so the shell picks the copies (T-308 CY-8) without a second count.
 /** @purity pure */
 export function pastedUidsOf(data: ScheduleData, sourceUids: readonly number[]): ReadonlyMap<number, number> {
   const chosen = new Set(sourceUids)
-  let mark = data.highestIssuedUid ?? 0
-  const uidOf = new Map<number, number>()
-  for (const one of listsOf(data).tasks) if (chosen.has(one.uid)) uidOf.set(one.uid, ++mark)
-  return uidOf
+  return newlyIssuedUidsOf(data, listsOf(data).tasks.filter((one) => chosen.has(one.uid)).map((one) => one.uid)).uidOf
 }
 
 // Spec: CY-5, FR-054
