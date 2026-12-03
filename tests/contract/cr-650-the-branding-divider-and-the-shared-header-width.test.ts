@@ -260,7 +260,7 @@ const TITLE = 'Plan of record'
 
 const VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
   appHeaderItems: { ...ITEMS, documentTitle: TITLE, language: 'en' },
   taskGroupPanel: { pinnedTitles: [], titles: [] } as unknown as TaskGroupPanel,
   propertiesPanel: null,
