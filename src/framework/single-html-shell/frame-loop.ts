@@ -451,6 +451,71 @@ function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent 
   return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.fileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
 }
 
+/** @purity non-pure */
+function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
+  const { frameValues, documentHolder: holder, heldViewPlace } = parts
+  return {
+    /** @purity non-pure */
+    readSnapshot() {
+      drainFieldEditNotices(parts, frameValues.read())
+      const frame = frameValues.read()
+      return {
+        document: holder.read().document,
+        documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(holder.read().document, parts.documentFileFlow.readFileSaved().fileSavedAt)),
+        selection: selectedObjectsIn(parts.readSession()),
+        frame,
+        exportScene: exportScene(parts),
+        isGestureInFlight: isChangingDocumentIn(parts.readSession()),
+        isEditingInPlace: isEditingFieldIn(parts.readSession()),
+        isQuestionAsked: isQuestionAskedIn(parts.readSession()),
+        isDeliveringNotices: isDeliveringNoticesIn(parts.readSession()),
+        historyLimits: HISTORY_LIMITS,
+        settingsLimits: settingsLimitsOf(frame),
+        defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
+        readAt: readInstantOfWrite(), localReadAt: readLocalMoment(),
+      }
+    },
+  }
+}
+
+/** @purity non-pure */
+function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['source'], changeWatchers: AgentApiSeams['changeWatchers']): AgentApiSeams {
+  const { sendToSession, documentFileFlow, frameValues } = parts
+  return {
+    source: snapshotSource,
+    holder: agentHolderOf(parts.documentHolder, () => sendToSession(DOCUMENT_EDIT_LANDED, null)),
+    audience: parts.changeAudience,
+    rasterizer: parts.rasterizer,
+    appShell: parts.appShell,
+    takeInDocument: (incoming, reading, onAsked) => takeInHandedDocument(parts, documentFileFlow, incoming, reading, onAsked),
+    changeWatchers,
+    shownTasks: landingAgentHolder(parts.shownTasks.agentHolder(), parts.owedJump.owe, frameValues.read),
+    delayFixLog: documentFileFlow,
+    historySteps: historyStepsOf((call, expectedStamp) => replaceHeldDocumentAt(parts, call, expectedStamp)),
+    converterUrl: converterAddress(),
+    // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
+    /** @purity non-pure */
+    pageFitWrites: () => {
+      const frame = frameValues.read()
+      return frame === null ? null : fitWrites(collectInputContext(parts, frame)).flat()
+    },
+    /** @purity non-pure */
+    askToOpenFile: () => {
+      sendToSession(AGENT_OPEN_FILE_ASKED, null)
+      ask(parts)
+    },
+    /** @purity non-pure */
+    runDelayDiagnostics: () => {
+      showDelayDiagnostics(parts, true)
+      ask(parts)
+    },
+    /** @purity non-pure */
+    closeWindow: () => void (isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask(parts)),
+    /** @purity non-pure */
+    closePropertiesPanel: () => void (sendToSession(PANEL_CLOSE_ASKED, null), ask(parts)),
+  }
+}
+
 // Spec: IMPS-867, IMPS-868, IMPS-1817
 /** @purity non-pure */
 export function frameLoop(
@@ -545,7 +610,6 @@ export function frameLoop(
   const fieldFocusRetries = fieldFocusRetriesOf(hands)
   const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)
-  const { readFileSaved } = documentFileFlow
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
@@ -617,28 +681,7 @@ export function frameLoop(
     agentApiEnablingWatch?.(isEnabled)
   }
 
-  const snapshotSource: AgentApiSeams['source'] = {
-    /** @purity non-pure */
-    readSnapshot() {
-      drainFieldEditNotices(hands, frameValues.read())
-      const frame = frameValues.read()
-      return {
-        document: holder.read().document,
-        documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(holder.read().document, readFileSaved().fileSavedAt)),
-        selection: selectedObjectsIn(session),
-        frame,
-        exportScene: exportScene(parts),
-        isGestureInFlight: isChangingDocumentIn(session),
-        isEditingInPlace: isEditingFieldIn(session),
-        isQuestionAsked: isQuestionAskedIn(session),
-        isDeliveringNotices: isDeliveringNoticesIn(session),
-        historyLimits: HISTORY_LIMITS,
-        settingsLimits: settingsLimitsOf(frame),
-        defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
-        readAt: readInstantOfWrite(), localReadAt: readLocalMoment(),
-      }
-    },
-  }
+  const snapshotSource = snapshotSourceOf(parts)
 
   // Spec: IMPS-812, IMPS-814, IMPS-817
   /** @purity non-pure */
@@ -697,39 +740,7 @@ export function frameLoop(
     themePreference: () => session.screen.themePreference,
     exportScene: () => exportScene(parts),
     /** @purity semi-pure-mutable */
-    agentApiSeams: () => ({
-      source: snapshotSource,
-      holder: agentHolderOf(holder, () => sendToSession(DOCUMENT_EDIT_LANDED, null)),
-      audience,
-      rasterizer,
-      appShell,
-      takeInDocument: (incoming, reading, onAsked) => takeInHandedDocument(hands, documentFileFlow, incoming, reading, onAsked),
-      changeWatchers,
-      shownTasks: landingAgentHolder(shownTasks.agentHolder(), owedJump.owe, frameValues.read),
-      delayFixLog: documentFileFlow,
-      historySteps: historyStepsOf((call, expectedStamp) => replaceHeldDocumentAt(parts, call, expectedStamp)),
-      converterUrl: converterAddress(),
-      // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
-      /** @purity non-pure */
-      pageFitWrites: () => {
-        const frame = frameValues.read()
-        return frame === null ? null : fitWrites(collectInputContext(parts, frame)).flat()
-      },
-      /** @purity non-pure */
-      askToOpenFile: () => {
-        sendToSession(AGENT_OPEN_FILE_ASKED, null)
-        ask(parts)
-      },
-      /** @purity non-pure */
-      runDelayDiagnostics: () => {
-        showDelayDiagnostics(parts, true)
-        ask(parts)
-      },
-      /** @purity non-pure */
-      closeWindow: () => void (isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask(parts)),
-      /** @purity non-pure */
-      closePropertiesPanel: () => void (sendToSession(PANEL_CLOSE_ASKED, null), ask(parts)),
-    }),
+    agentApiSeams: () => agentApiSeamsOf(parts, snapshotSource, changeWatchers),
     /** @purity non-pure */
     watchAgentApiEnabling(watch: (isEnabled: boolean) => void): void {
       agentApiEnablingWatch = watch

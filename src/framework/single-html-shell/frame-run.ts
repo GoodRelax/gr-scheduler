@@ -6,6 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { DualCursorSide } from '../../entity/document-model/screen-state/screen-state'
+import type { Selection } from '../../entity/document-model/selection/selection'
 import { textOfDayEnd, textOfDayStart } from '../../entity/document-model/schedule/schedule'
 import { stepCount } from '../../entity/document-model/edit-history/edit-history'
 import { selectionWithinDrawnTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
@@ -82,6 +83,7 @@ import type {
   FrameLoopParts,
   FrameValues,
   MergeCandidateLine,
+  ScreenWiring,
 } from './frame-loop'
 
 const HELP_MODAL_SURFACE = 'Help Window'
@@ -440,22 +442,14 @@ export function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneathS
   }
 }
 
-// Spec: IMPS-610, IMPS-611, IMPS-864
 /** @purity non-pure */
-export function runFrame(parts: FrameLoopParts): void {
-  parts.frameValues.clearOwed()
-  const { pointerPress, underPointer, shownTasks, screen } = parts
-  const document = parts.grabCarry.scrolled(pointerPress.previewDocument() ?? parts.readHeld().document)
-  const pointerRestedMs = parts.readPointerRestedMs()
-  const hintTargetDwellMs = parts.readHintTargetDwellMs()
-  const stored = settingsOf(document)
-  shownTasks.followFrame()
-  parts.followPanelFace(parts)
-  const panelWidth = propertiesPanelWidthOf(parts.readSession(), pointerPress.heldPropertyPanelWidth())
-  const regions = regionsFromScreen(environmentForRegionsOf(parts.readEnvironment(), panelWidth, shownTasks.appliedTables().length > 0), stored)
-  // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
-  const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)
-  const settings = view.settings
+function layOutFramePicture(
+  parts: FrameLoopParts,
+  document: Document,
+  settings: DocumentSettings,
+  regions: ScreenRegions,
+): { readonly drawnSettings: DocumentSettings; readonly layout: ScheduleLayout; readonly geometry: FrameValues['geometry'] } {
+  const { underPointer, shownTasks } = parts
   const diagnostics = delayDiagnosticsNow(parts)
   // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
   const drawnSettings = diagnostics === null ? settings : withProgressMarksShown(settings)
@@ -470,20 +464,50 @@ export function runFrame(parts: FrameLoopParts): void {
     parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), underPointer.hintHolder(), underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
   })
-  parts.tellNewCapStop(parts, layout)
-  const chosenObjects = pruneChoiceTo(parts, selectionWithinDrawnTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
-  const values: FrameValues = {
-    regions,
-    layout,
-    geometry,
-    settingsMeasuredWith: stored,
-    ...viewZoomValuesOf(view),
+  return { drawnSettings, layout, geometry }
+}
+
+/** @purity non-pure */
+function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues, pointerRestedMs: number, hintTargetDwellMs: number): ScreenViewReadingsTaken {
+  const { underPointer, shownTasks } = parts
+  const { regions, layout, geometry } = values
+  return {
+    openedFileName: parts.readSession().fileFlow.openedFileName,
+    ...parts.documentFileFlow.readFileSaved(),
+    isAgentApiEnabled: isAgentApiEnabledIn(parts.readSession()),
+    themePreference: parts.readSession().screen.themePreference,
+    pointer: underPointer.pointerAt(),
+    pointerRestedMs,
+    hintTargetDwellMs,
+    iconUnderPointer: underPointer.iconUnderPointer(),
+    isPointerOnHelp: underPointer.part()?.part === HELP_MODAL_SURFACE,
+    isPointerOnSearchPanel: underPointer.part()?.part === SEARCH_PANEL_SURFACE,
+    hintHolderUnderPointer: underPointer.hintHolder(),
+    iconRowUnderPointer: underPointer.iconRow(),
+    commandPaletteAt: parts.palettePlace.corner(regions, parts.readEnvironment()),
+    taskGroupGrabbedAt: parts.grabCarry.readingAt(values, underPointer.pointerAt()),
+    isRecordingInteractions: isRecordingInteractionsIn(parts.readSession()),
+    selectedTaskGroupIds: parts.readSession().selection.chosenTaskGroups,
+    selectedResourceUids: parts.readSession().selection.chosenResources,
+    confirmation: questionIn(parts.readSession()),
+    ...mergeReviewIn(parts.readSession()),
+    ...importReportLinesIn(parts.readSession()),
+    notices: raisedNoticesOf(parts.readSession()),
+    canUndo: stepCount(parts.readHeld().history) > 0,
+    canRedo: undoneStepCount(parts.readHeld().history) > 0,
+    zoomEntranceEnds: parts.zoomEntranceEndsAt(values, parts.readHeld().document, parts.readEnvironment().taskGroupControlsHeightPx, parts.collectInputContext),
+    ...parts.windows.readings(parts.readSession(), delayDiagnosticsNow(parts), shownTasks.drawnSet(), parts.documentFileFlow),
+    ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnostics.isShown()),
+    isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()),
+    jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),
+    buildVersionUtc: pageBuildVersionUtc(),
   }
-  parts.frameValues.hold(values)
-  if (writeOwedSight(parts, parts.owedOnNextFrame.takeOwedSight(), settings, values) || parts.owedJump.land(parts, values)) {
-    ask(parts)
-    return
-  }
+}
+
+/** @purity non-pure */
+function showScheduleCanvasPicture(parts: FrameLoopParts, document: Document, drawnSettings: DocumentSettings, values: FrameValues, chosenObjects: Selection): string {
+  const { pointerPress, underPointer } = parts
+  const { layout, geometry, regions } = values
   const beneathSvg =
     parts.beneathPicture(
       document.scheduleData,
@@ -502,7 +526,52 @@ export function runFrame(parts: FrameLoopParts): void {
       tentativeDependencyOf(parts, pointerPress.pressed(), underPointer.pointerAt(), document, drawnSettings, layout, geometry, regions),
     )
   const overlaySvg = marqueeOverlaySvg(document.scheduleData, drawnSettings, regions, parts.readSession().screen, marqueeRect(pointerPress.pressed(), underPointer.pointerAt()))
-  const drawnSvg = parts.showBeneathAndMarqueeOverlay(beneathSvg, overlaySvg)
+  return parts.showBeneathAndMarqueeOverlay(beneathSvg, overlaySvg)
+}
+
+/** @purity non-pure */
+function showScreenViewAndPlaceFocus(parts: FrameLoopParts, screen: ScreenWiring, screenView: ScreenView): void {
+  parts.shownTooltipAndNotices.holdShown(screenView)
+  parts.followTimedNotices(standingNoticesIn(parts.readSession()), parts.underPointer.part()?.noticeBoxReasons ?? [])
+  screen.surface.showScreenView(screenView)
+  // Trap: only after showScreenView; the field it focuses does not exist before the draw.
+  parts.fieldFocusRetries.focusWantedField(screen.focusPropertyField)
+  if (parts.owedOnNextFrame.takeSearchWordFocus()) screen.focusPropertyField?.(SEARCH_WORD_ROW)
+  drainFieldEditNotices(parts, parts.readValues())
+}
+
+// Spec: IMPS-610, IMPS-611, IMPS-864
+/** @purity non-pure */
+export function runFrame(parts: FrameLoopParts): void {
+  parts.frameValues.clearOwed()
+  const { pointerPress, shownTasks, screen } = parts
+  const document = parts.grabCarry.scrolled(pointerPress.previewDocument() ?? parts.readHeld().document)
+  const pointerRestedMs = parts.readPointerRestedMs()
+  const hintTargetDwellMs = parts.readHintTargetDwellMs()
+  const stored = settingsOf(document)
+  shownTasks.followFrame()
+  parts.followPanelFace(parts)
+  const panelWidth = propertiesPanelWidthOf(parts.readSession(), pointerPress.heldPropertyPanelWidth())
+  const regions = regionsFromScreen(environmentForRegionsOf(parts.readEnvironment(), panelWidth, shownTasks.appliedTables().length > 0), stored)
+  // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
+  const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)
+  const settings = view.settings
+  const { drawnSettings, layout, geometry } = layOutFramePicture(parts, document, settings, regions)
+  parts.tellNewCapStop(parts, layout)
+  const chosenObjects = pruneChoiceTo(parts, selectionWithinDrawnTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
+  const values: FrameValues = {
+    regions,
+    layout,
+    geometry,
+    settingsMeasuredWith: stored,
+    ...viewZoomValuesOf(view),
+  }
+  parts.frameValues.hold(values)
+  if (writeOwedSight(parts, parts.owedOnNextFrame.takeOwedSight(), settings, values) || parts.owedJump.land(parts, values)) {
+    ask(parts)
+    return
+  }
+  const drawnSvg = showScheduleCanvasPicture(parts, document, drawnSettings, values, chosenObjects)
   if (screen === undefined) {
     recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
     return
@@ -514,45 +583,9 @@ export function runFrame(parts: FrameLoopParts): void {
       settings,
       chosenObjects,
       parts.readSession(),
-      screenViewReadingsOf(document, regions, layout, heldWholeOf(pointerPress.pressed()), {
-        openedFileName: parts.readSession().fileFlow.openedFileName,
-        ...parts.documentFileFlow.readFileSaved(),
-        isAgentApiEnabled: isAgentApiEnabledIn(parts.readSession()),
-        themePreference: parts.readSession().screen.themePreference,
-        pointer: underPointer.pointerAt(),
-        pointerRestedMs,
-        hintTargetDwellMs,
-        iconUnderPointer: underPointer.iconUnderPointer(),
-        isPointerOnHelp: underPointer.part()?.part === HELP_MODAL_SURFACE,
-        isPointerOnSearchPanel: underPointer.part()?.part === SEARCH_PANEL_SURFACE,
-        hintHolderUnderPointer: underPointer.hintHolder(),
-        iconRowUnderPointer: underPointer.iconRow(),
-        commandPaletteAt: parts.palettePlace.corner(regions, parts.readEnvironment()),
-        taskGroupGrabbedAt: parts.grabCarry.readingAt(values, underPointer.pointerAt()),
-        isRecordingInteractions: isRecordingInteractionsIn(parts.readSession()),
-        selectedTaskGroupIds: parts.readSession().selection.chosenTaskGroups,
-        selectedResourceUids: parts.readSession().selection.chosenResources,
-        confirmation: questionIn(parts.readSession()),
-        ...mergeReviewIn(parts.readSession()),
-        ...importReportLinesIn(parts.readSession()),
-        notices: raisedNoticesOf(parts.readSession()),
-        canUndo: stepCount(parts.readHeld().history) > 0,
-        canRedo: undoneStepCount(parts.readHeld().history) > 0,
-        zoomEntranceEnds: parts.zoomEntranceEndsAt(values, parts.readHeld().document, parts.readEnvironment().taskGroupControlsHeightPx, parts.collectInputContext),
-        ...parts.windows.readings(parts.readSession(), delayDiagnosticsNow(parts), shownTasks.drawnSet(), parts.documentFileFlow),
-        ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnostics.isShown()),
-        isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()),
-        jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),
-        buildVersionUtc: pageBuildVersionUtc(),
-      }),
+      screenViewReadingsOf(document, regions, layout, heldWholeOf(pointerPress.pressed()), readScreenViewReadingsTaken(parts, values, pointerRestedMs, hintTargetDwellMs)),
     )
-  parts.shownTooltipAndNotices.holdShown(screenView)
-  parts.followTimedNotices(standingNoticesIn(parts.readSession()), underPointer.part()?.noticeBoxReasons ?? [])
-  screen.surface.showScreenView(screenView)
-  // Trap: only after showScreenView; the field it focuses does not exist before the draw.
-  parts.fieldFocusRetries.focusWantedField(screen.focusPropertyField)
-  if (parts.owedOnNextFrame.takeSearchWordFocus()) screen.focusPropertyField?.(SEARCH_WORD_ROW)
-  drainFieldEditNotices(parts, parts.readValues())
+  showScreenViewAndPlaceFocus(parts, screen, screenView)
   // Why: recorded once the focus is placed, so IR-1 reads where this frame left it.
   recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
 }

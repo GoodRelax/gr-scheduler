@@ -503,45 +503,12 @@ function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElemen
   return showPointerShape
 }
 
-// Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
-function boot(): void {
-  // Trap: must stay the first statement; the lines below write the screen into the page IF-8 hands out.
-  deliveredAppShellHtml = readDeliveredHtml()
-
-  const scheduleCanvas = document.createElement('div')
-  scheduleCanvas.dataset.role = SCHEDULE_CANVAS_ROLE
-  scheduleCanvas.setAttribute('style', AT_WINDOW_ORIGIN)
-  const screenParts = document.createElement('div')
-  document.body.append(scheduleCanvas, screenParts)
-
-  const scrollbarThickness = measuredScrollbarThickness()
-  let appHeaderHeightPx = 0
-  let taskGroupControlsHeightPx = 0
-  let commandPaletteBandPx = { width: 0, height: 0 }
-  let loop: FrameLoop | null = null
-  // Why: the reset's question (QN-11) named what is lost; a host prompt would keep the old page (FR-153).
-  let isLeavingForReset = false
-  /** @purity non-pure */
-  const reloadAfterReset = (): void => {
-    isLeavingForReset = true
-    window.location.reload()
-  }
-  const nowEnvironment = (): FrameEnvironment =>
-    environmentOf(appHeaderHeightPx, scrollbarThickness, taskGroupControlsHeightPx, commandPaletteBandPx)
-
-  const shipped = shippedDocuments()
-  const template = shipped.template
-
-  // Trap: read before BO-2: readTheme is asked while the surface factory runs, before chosen exists,
-  // and reading chosen there throws a ReferenceError that stops the whole boot.
-  let themeDocument: Document = template
-
-  const startupTheme = startupThemePreference()
-
+function pageWritersOf(readLoop: () => FrameLoop | null, readThemeDocument: () => Document, startupTheme: ScreenTheme['preference']) {
   /** @purity semi-pure-mutable */
   function heldTheme(): ScreenTheme {
-    const held = (loop === null ? themeDocument : loop.document()).documentSettings
+    const loop = readLoop()
+    const held = (loop === null ? readThemeDocument() : loop.document()).documentSettings
     return {
       preference: loop === null ? startupTheme : loop.themePreference(),
       hue: themeHueDegreesOf(held ?? {}),
@@ -582,7 +549,61 @@ function boot(): void {
     document.title = heading
   }
 
-  paintPageGround()
+  return { heldTheme, paintPageGround, nameDocumentLanguage, nameBrowserTab }
+}
+
+/** @purity non-pure */
+function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof chooseStartupDocument>, embedded: ReturnType<typeof embeddedStartupDocument>): void {
+  for (const notice of chosen.notices) {
+    running.raiseStartupNotice(startupNoticeReasonOf(notice.code, embedded.isRefusedAsNewer))
+  }
+  if (embedded.refusal !== null) running.raiseStartupNotice(embedded.refusal)
+  if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {
+    running.raiseStartupNotice('RS-51', embedded.clampedCount)
+  }
+  // Temporary: spec says a recount on reading is told (FR-012, RS-52); here BT-1 recounts untold (DFC-1816). Until: DFC-1816 is fixed.
+  // Temporary: spec says unread columns ask whether to go on (FR-073, U-61); here only RS-48 is told (DFC-561). Until: DFC-561 is fixed.
+  if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(newerFormatReasonOf(embedded.unreadColumns))
+}
+
+// Spec: IMPS-977, IMPS-982
+/** @purity non-pure */
+function boot(): void {
+  // Trap: must stay the first statement; the lines below write the screen into the page IF-8 hands out.
+  deliveredAppShellHtml = readDeliveredHtml()
+
+  const scheduleCanvas = document.createElement('div')
+  scheduleCanvas.dataset.role = SCHEDULE_CANVAS_ROLE
+  scheduleCanvas.setAttribute('style', AT_WINDOW_ORIGIN)
+  const screenParts = document.createElement('div')
+  document.body.append(scheduleCanvas, screenParts)
+
+  const scrollbarThickness = measuredScrollbarThickness()
+  let appHeaderHeightPx = 0
+  let taskGroupControlsHeightPx = 0
+  let commandPaletteBandPx = { width: 0, height: 0 }
+  let loop: FrameLoop | null = null
+  // Why: the reset's question (QN-11) named what is lost; a host prompt would keep the old page (FR-153).
+  let isLeavingForReset = false
+  /** @purity non-pure */
+  const reloadAfterReset = (): void => {
+    isLeavingForReset = true
+    window.location.reload()
+  }
+  const nowEnvironment = (): FrameEnvironment =>
+    environmentOf(appHeaderHeightPx, scrollbarThickness, taskGroupControlsHeightPx, commandPaletteBandPx)
+
+  const shipped = shippedDocuments()
+  const template = shipped.template
+
+  // Trap: read before BO-2: readTheme is asked while the surface factory runs, before chosen exists,
+  // and reading chosen there throws a ReferenceError that stops the whole boot.
+  let themeDocument: Document = template
+
+  const startupTheme = startupThemePreference()
+  const page = pageWritersOf(() => loop, () => themeDocument, startupTheme)
+
+  page.paintPageGround()
 
   let focusPropertyFieldHeld: ((row: string) => boolean) | null = null
 
@@ -594,7 +615,7 @@ function boot(): void {
     mount: screenParts,
     // Why: the clock measures a lull between draws, so a clock set back or forward must not change it (RVF-61).
     readClockMs: readMonotonicMs,
-    readTheme: heldTheme,
+    readTheme: page.heldTheme,
     /** @purity non-pure */
     holdFocusPropertyField: (focus) => {
       focusPropertyFieldHeld = focus
@@ -634,7 +655,7 @@ function boot(): void {
     template,
   })
   themeDocument = chosen.document
-  paintPageGround()
+  page.paintPageGround()
 
   // Trap: when BT-2 gains a producer, its file (CHN-1, untrusted) needs FR-088's gate too.
 
@@ -642,9 +663,9 @@ function boot(): void {
     ...screenSurface,
     /** @purity non-pure */
     showScreenView: (view) => {
-      paintPageGround()
-      nameDocumentLanguage(view.language)
-      nameBrowserTab(view.appHeaderItems.documentTitle)
+      page.paintPageGround()
+      page.nameDocumentLanguage(view.language)
+      page.nameBrowserTab(view.appHeaderItems.documentTitle)
       screenSurface.showScreenView(view)
     },
   }
@@ -685,16 +706,7 @@ function boot(): void {
   // Trap: run the frame, not resize(): a scheduled animation frame lands late and draws against the unmeasured header.
   loop.settleFirstFrameEnvironment(nowEnvironment())
 
-  for (const notice of chosen.notices) {
-    running.raiseStartupNotice(startupNoticeReasonOf(notice.code, embedded.isRefusedAsNewer))
-  }
-  if (embedded.refusal !== null) running.raiseStartupNotice(embedded.refusal)
-  if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {
-    running.raiseStartupNotice('RS-51', embedded.clampedCount)
-  }
-  // Temporary: spec says a recount on reading is told (FR-012, RS-52); here BT-1 recounts untold (DFC-1816). Until: DFC-1816 is fixed.
-  // Temporary: spec says unread columns ask whether to go on (FR-073, U-61); here only RS-48 is told (DFC-561). Until: DFC-561 is fixed.
-  if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(newerFormatReasonOf(embedded.unreadColumns))
+  raiseStartupNotices(running, chosen, embedded)
 
   publishAgentApiWhileEnabled(running, GREATEST_KNOWN_SCHEMA_VERSION)
 

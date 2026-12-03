@@ -172,33 +172,9 @@ export function formatSettledOnRelease(
   return screenPartUnderRelease(input, context)?.format ?? null
 }
 
-// Spec: IMPS-613, IMPS-864, IMPS-1840
+// Spec: IMPS-1840
 /** @purity non-pure */
-export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface: string | null, frame: FrameValues, filterColumn: string | null, listed: readonly string[] | null): boolean {
-  if (entry === CLOSE_SURFACE_ENTRY && surface === PROPERTIES_PANEL_SURFACE) {
-    parts.sendToSession(PANEL_CLOSE_ASKED, frame)
-    return true
-  }
-  const isReportOpen = isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report())
-  const diagnosisAnswer = answerDelayDiagnosticsEntry(entry, surface, { isReportOpen, show: (isShown) => showDelayDiagnostics(parts, isShown), closeReport: () => answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null) })
-  if (diagnosisAnswer !== null) return diagnosisAnswer
-  if (surface === DELAY_DIAGNOSTICS_REPORT_SURFACE && answerReportEntry(parts, entry, filterColumn, listed)) return true
-  const rows = { schedule: parts.readHeld().document.scheduleData, language: displayLanguageOf(parts.readSession()), chosenResourceUids: parts.readSession().selection.chosenResources, hands: parts, frame }
-  const tableWindowAnswer = answerToolWindowEntry({ entry, surface, filterColumn, listed }, parts.windows, parts.shownTasks, rows)
-  if (tableWindowAnswer !== null) return tableWindowAnswer
-  const searchStep = searchPanelAfterEntry(
-    parts.windows.searchPanel(), parts.shownTasks.views().searchWindow, entry, parts.readSession(), parts.readHeld().document.scheduleData, filterColumn, delayDiagnosticsNow(parts)?.drawing.symbolByUid, listed,
-  )
-  if (searchStep !== null) {
-    parts.shownTasks.holdSearchStep(searchStep, frame)
-    return true
-  }
-  if (parts.parentTasks.toggleIfLinksEntry(entry)) return true
-  // Why: spent only when S-63 is already off; otherwise the translator's write turns it off.
-  if (entry === PROGRESS_MARKER_ENTRY && parts.delayDiagnostics.isShown()) {
-    showDelayDiagnostics(parts, false)
-    return settingsOf(parts.readHeld().document).scheduleCanvasElements?.isProgressStatusMarkVisible === false
-  }
+function answerShellOwnEntry(parts: FrameLoopParts, entry: IconId, frame: FrameValues): boolean {
   if (entry === SCREEN_LANGUAGE_ENTRY) {
     const language = displayLanguageOf(parts.readSession()) === 'ja' ? 'en' : 'ja'
     parts.sendToSession({ type: 'screenLanguageChosen', screenLanguage: language }, frame)
@@ -229,6 +205,37 @@ export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface
     parts.sendToSession(grsResetEntryPressedOf(parts.readHeld().document, parts.readSession()), frame)
     return true
   }
+  return false
+}
+
+// Spec: IMPS-613, IMPS-864, IMPS-1840
+/** @purity non-pure */
+export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface: string | null, frame: FrameValues, filterColumn: string | null, listed: readonly string[] | null): boolean {
+  if (entry === CLOSE_SURFACE_ENTRY && surface === PROPERTIES_PANEL_SURFACE) {
+    parts.sendToSession(PANEL_CLOSE_ASKED, frame)
+    return true
+  }
+  const isReportOpen = isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report())
+  const diagnosisAnswer = answerDelayDiagnosticsEntry(entry, surface, { isReportOpen, show: (isShown) => showDelayDiagnostics(parts, isShown), closeReport: () => answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null) })
+  if (diagnosisAnswer !== null) return diagnosisAnswer
+  if (surface === DELAY_DIAGNOSTICS_REPORT_SURFACE && answerReportEntry(parts, entry, filterColumn, listed)) return true
+  const rows = { schedule: parts.readHeld().document.scheduleData, language: displayLanguageOf(parts.readSession()), chosenResourceUids: parts.readSession().selection.chosenResources, hands: parts, frame }
+  const tableWindowAnswer = answerToolWindowEntry({ entry, surface, filterColumn, listed }, parts.windows, parts.shownTasks, rows)
+  if (tableWindowAnswer !== null) return tableWindowAnswer
+  const searchStep = searchPanelAfterEntry(
+    parts.windows.searchPanel(), parts.shownTasks.views().searchWindow, entry, parts.readSession(), parts.readHeld().document.scheduleData, filterColumn, delayDiagnosticsNow(parts)?.drawing.symbolByUid, listed,
+  )
+  if (searchStep !== null) {
+    parts.shownTasks.holdSearchStep(searchStep, frame)
+    return true
+  }
+  if (parts.parentTasks.toggleIfLinksEntry(entry)) return true
+  // Why: spent only when S-63 is already off; otherwise the translator's write turns it off.
+  if (entry === PROGRESS_MARKER_ENTRY && parts.delayDiagnostics.isShown()) {
+    showDelayDiagnostics(parts, false)
+    return settingsOf(parts.readHeld().document).scheduleCanvasElements?.isProgressStatusMarkVisible === false
+  }
+  if (answerShellOwnEntry(parts, entry, frame)) return true
   const openChoice = OPEN_CHOICE_OF_ENTRY[entry]
   if (openChoice !== undefined) {
     if (fileOperationKindIn(parts.readSession()) !== 'awaitingOpenChoice') return false
