@@ -13,7 +13,7 @@ import type {
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type { DelayDiagnosticsDrawing } from './frame-loop'
+import type { DelayDiagnosticsDrawing } from './delay-diagnostics-hold'
 
 type GeometryArguments = Parameters<typeof geometryFromLayout>
 

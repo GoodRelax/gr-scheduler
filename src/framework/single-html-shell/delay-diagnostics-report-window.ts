@@ -28,6 +28,10 @@ import {
   type IconId,
   type ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
+import { delayDiagnosticsNow, reportHeldNow } from './delay-diagnostics-hold'
+import { COPY_REFUSED_REASON } from './outcome-notices-and-questions'
+import { jumpToSearchHit } from './search-hit-jump'
+import type { FrameLoopHands, FrameLoopParts } from './frame-loop'
 
 export const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report'
 
@@ -184,5 +188,37 @@ export function delayFixTablesKeeper() {
       made = { ...diagnosis, picks, rows: delayFixProposalRows(proposed, diagnosis.of.scheduleData) }
     }
     return { proposals: made.rows, log }
+  }
+}
+
+type ReportEntryParts = FrameLoopHands & Pick<FrameLoopParts, 'windows' | 'delayDiagnostics' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openField'>
+
+// Spec: FR-134, FR-155, T-346, RW-6, RW-7, RW-12, RW-14
+/** @purity non-pure */
+export function answerReportEntry(parts: ReportEntryParts, entry: IconId, filterColumn: string | null, listed?: readonly string[] | null): boolean {
+  const { windows, documentFileFlow } = parts
+  const reportHeld = reportHeldNow(parts, windows.report(), () => windows.fixTablesNow(delayDiagnosticsNow(parts), documentFileFlow))
+  return answerDelayDiagnosticsReportEntry(entry, filterColumn, reportHeld, {
+    clipboard: parts.clipboard, files: parts.files, raiseFileFault: parts.raiseFileFault, holdWindow: windows.holdReport,
+    confirmOverwrite: documentFileFlow.askToWriteOverDestination,
+    raiseCopyRefused: () => parts.raiseNotice(COPY_REFUSED_REASON, null),
+    askFixWrite: (writeForm, fixBundle) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: writeForm }, fixBundle }, parts.readValues()),
+    /** @purity non-pure */
+    jumpToFix: (cell) => {
+      const frame = parts.readValues()
+      if (frame !== null) jumpToSearchHit(parts, cell, frame, reportBeforeJumpOf(parts))
+    },
+    writeView: (view) => parts.shownTasks.writeViews({ delayDiagnosisReportWindow: view }),
+  }, listed)
+}
+
+/** @purity semi-pure-mutable */
+export function reportBeforeJumpOf(parts: ReportEntryParts) {
+  return {
+    windows: parts.windows,
+    answerReportEntry: (entry: IconId, filterColumn: string | null): boolean => answerReportEntry(parts, entry, filterColumn),
+    jumpViewWrites: parts.shownTasks.jumpViewWrites,
+    oweLanding: parts.owedJump.owe,
+    openField: parts.openField,
   }
 }
