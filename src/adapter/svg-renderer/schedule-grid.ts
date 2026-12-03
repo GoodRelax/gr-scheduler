@@ -66,7 +66,7 @@ export interface GridInput {
   readonly area: ScreenRect
   readonly areaBottom: number
   readonly scrollTop: number
-  readonly monochrome: boolean
+  readonly isMonochrome: boolean
   readonly themed: (specTableRowId: string) => string
   readonly chosen: ChosenColor
   readonly colorOfGroup: ReadonlyMap<TaskGroup['id'], Color | undefined>
@@ -303,7 +303,7 @@ function rulerBaselineOf(top: number, settings: DrawnSettings): number {
 function zoneClockRowsOf(settings: DrawnSettings, band: ScreenRect): readonly RulerClockRow[] {
   const zones = rulerZoneRowsOf(settings)
   const height = rulerZoneRowHeightOf(settings)
-  return zones.map((zoneKey, index) => {
+  return zones.map(/** @purity pure */ (zoneKey, index) => {
     const top = band.y + band.height - (zones.length - index) * height
     return { zoneKey, top, height, baseline: rulerBaselineOf(top, settings) }
   })
@@ -509,7 +509,7 @@ function dayCalendarsOf(shaded: WorkingCalendar, first: number, last: number): (
     const [fromDay, toDayInclusive] = reachOf(exception, first, last)
     for (let at = fromDay; at <= toDayInclusive; at++) byDay.set(at, [...(byDay.get(at) ?? []), exception])
   }
-  return (atSerial) => {
+  return /** @purity pure */ (atSerial) => {
     if (atSerial < first || atSerial > last) return shaded
     const kept = byDay.get(atSerial)
     return kept === undefined ? bare : { ...shaded, exceptions: kept }

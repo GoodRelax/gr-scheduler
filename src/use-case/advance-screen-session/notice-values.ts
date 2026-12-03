@@ -209,6 +209,7 @@ export type ReasonRow =
   | 'RS-75'
   | 'RS-76'
   | 'RS-77'
+  | 'RS-92'
   | 'RS-15'
 
 // Spec: T-220
@@ -348,6 +349,7 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
   'RS-75': 'NT-3a',
   'RS-76': 'NT-3a',
   'RS-77': 'NT-5',
+  'RS-92': 'NT-5',
   'RS-15': 'NT-3a',
   'IV-1': 'NT-1',
   'IV-2': 'NT-1',
@@ -456,6 +458,7 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
   'RS-75': 'show',
   'RS-76': 'show',
   'RS-77': 'autoDismiss',
+  'RS-92': 'autoDismiss',
   'RS-15': 'show',
   'IV-1': 'show',
   'IV-2': 'show',
@@ -564,6 +567,7 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'RS-75': 'RS-75',
   'RS-76': 'RS-76',
   'RS-77': 'RS-77',
+  'RS-92': 'RS-92',
   'RS-15': 'RS-15',
   'IV-1': 'IV-1',
   'IV-2': 'IV-2',

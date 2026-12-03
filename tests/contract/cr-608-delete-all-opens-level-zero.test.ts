@@ -75,6 +75,7 @@ const showModeIn = (one: TaskGroup): string => one.showMode ?? 'automatic'
 
 const YES = (WORDS.confirmation.find((one) => one.answer === 'proceed')?.text.ja ?? '').slice(0, 1).toUpperCase()
 
+// Spec: IC-106, IC-5, IC-6, IC-10
 describe('CR-608 -- the manuscript these cases are driven by', () => {
   it.each([HF_20_OPENS, HF_20_ONE_STEP, HF_20_NO_VIEW_WRITE, FR_032_VALUE, FR_032_ANY_ROAD, OP_10_FIT, CD_2_NULL])(
     '%s',
@@ -205,6 +206,7 @@ function pictureOf(frame: FrameValues | null) {
   }
 }
 
+// Spec: OP-10, IC-10
 describe(`CR-608 test 9 (regression) -- ${CD_2_NULL}; OP-10: ${OP_10_FIT}`, () => {
   it('the picture after delete-all is the picture IC-10 (fit) gives the same document, and delete-all writes no zoom', () => {
     const control = bench(taskGroupDocument(TASK_GROUPS, { verticalZoom: { ratio: 1 }, dayWidthPx: 3 * SETTINGS_CONSTANTS.pxPerDayAt1x }))
@@ -299,6 +301,7 @@ function replaced(call: ReplacementCall, history: EditHistory<ChangeStep> = EMPT
 
 const EMPTY_STEP = [{ step: { document: EMPTY_OF_TASK_GROUPS, commands: ['setProjectTitle'] }, sizeBytes: 1 }] as never
 
+// Spec: CD-2, RD-2, RD-1, RD-4, OP-3, RD-6, RD-7
 describe(`CR-608 test 11 -- ${FR_032_VALUE} -- ${FR_032_ANY_ROAD}`, () => {
   it('deleting the last task group (CD-2) makes the one Untitled top task group', () => {
     const plan = planDocumentChange({
@@ -337,9 +340,9 @@ describe(`CR-608 test 11 -- ${FR_032_VALUE} -- ${FR_032_ANY_ROAD}`, () => {
         incoming: EMPTY_OF_TASK_GROUPS,
         format: 'grsJson',
         choice: 'replace',
-        validationPassed: true,
-        anotherOpenInProgress: false,
-        unsavedEditsDiscardConfirmed: true,
+        isValidationPassed: true,
+        isAnotherOpenInProgress: false,
+        isUnsavedEditsDiscardConfirmed: true,
         merge: null,
         defaultSettings: DEFAULT_SETTINGS as unknown as DocumentSettings,
         importSessionId: 'cr-608-import',

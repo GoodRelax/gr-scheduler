@@ -7,7 +7,7 @@ import type { FieldCommit, FieldEditNotice, PropertyFieldKey } from '../../adapt
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 
 // Why: not an attribute: a key spelled into one must be parsed back, and a separator breaks that.
-export const CONTROL_KEYS = new WeakMap<Element, { row: string; key: PropertyFieldKey }>()
+export const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>()
 
 const HOST_ESCAPE_KEY = 'Escape'
 
@@ -103,7 +103,7 @@ function assigneeLineDeleted(event: Event): FieldCommit | null {
 
 /** @purity pure */
 function rowOf(control: TextEntryControl): string {
-  return CONTROL_KEYS.get(control as unknown as Element)?.row ?? TYPED_ROWS.get(control) ?? ''
+  return CONTROL_KEYS.get(control)?.row ?? TYPED_ROWS.get(control) ?? ''
 }
 
 /** @purity pure */
@@ -325,7 +325,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     isHeldTextTakenBack = false
   }
   // Trap: not a new edit: the date entry raises focusin again when a script sets its value.
-  listen('focusin', (event: Event) => {
+  listen('focusin', /** @purity non-pure */ (event: Event) => {
     isFieldHeld = true
     jointRow.enter(event.target)
     const control = textEntryControlOf(event.target)
@@ -335,7 +335,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     heldTextValueAtFocus = heldTextControl === null ? '' : heldTextControl.value
     isHeldTextTakenBack = false
   })
-  listen('focusout', (event: Event) => {
+  listen('focusout', /** @purity non-pure */ (event: Event) => {
     if (!jointRow.holds((event as FocusEvent).relatedTarget)) fieldCommit = jointRow.settle() ?? fieldCommit
     fieldCommit = keyedDate.settle(heldTextControl, heldTextValueAtFocus) ?? fieldCommit
     isFieldHeld = false
@@ -345,8 +345,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   })
   listen('input', () => (isHeldTextTakenBack = false))
 
-  /** @purity non-pure */
-  listen('keydown', (event: Event) => {
+  listen('keydown', /** @purity non-pure */ (event: Event) => {
     const held = heldTextControl
     if (held === null) return
     if (!isFreshEscape(event)) return
@@ -364,8 +363,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
 
   // Why: the host's date entry clears one segment per press, which leaves an invalid date that
   // commits nothing; one press empties the whole field, which commits as an emptied field does.
-  /** @purity non-pure */
-  listen('keydown', (event: Event) => {
+  listen('keydown', /** @purity non-pure */ (event: Event) => {
     fieldCommit = assigneeLineDeleted(event) ?? fieldCommit
     const held = heldTextControl
     if (held === null || !isDateEntry(held)) return
@@ -378,16 +376,14 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     onFieldChange(event)
   })
 
-  /** @purity non-pure */
-  listen(HOST_KEY_RELEASE, (event: Event) => {
+  listen(HOST_KEY_RELEASE, /** @purity non-pure */ (event: Event) => {
     const held = heldTextControl
     if (held === null || !isHeldTextTakenBack) return
     if ((event as { key?: unknown }).key !== HOST_ESCAPE_KEY) return
     releaseTakenBackText(held)
   })
 
-  /** @purity non-pure */
-  listen('keydown', (event: Event) => {
+  listen('keydown', /** @purity non-pure */ (event: Event) => {
     const held = heldTextControl
     if (held === null || !isPlainEnter(event)) return
     if (isPressTakenByStandingNotice(HOST_ENTER)) return
@@ -457,7 +453,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     const drawn = made(host, 'input', STYLE.documentTitleEntry)
     drawn.setAttribute('type', 'text')
     drawn.setAttribute('data-field-row', DOCUMENT_TITLE_TASK_GROUP)
-    const entry = drawn as unknown as TextEntryControl
+    const entry = drawn as HTMLElement & TextEntryControl
     entry.value = documentTitleShown
     CONTROL_KEYS.set(drawn, { row: DOCUMENT_TITLE_TASK_GROUP, key: DOCUMENT_TITLE_KEY })
     TYPED_CONTROLS.add(drawn)
@@ -515,19 +511,19 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   function watchDocumentTitleField(field: HTMLElement, entry: TextEntryControl): void {
     const isStanding = (): boolean => documentTitleEntry === entry
 
-    field.addEventListener('change', () => {
+    field.addEventListener('change', /** @purity non-pure */ () => {
       if (!isStanding()) return
       settleDocumentTitle()
     })
-    field.addEventListener('input', () => {
+    field.addEventListener('input', /** @purity non-pure */ () => {
       if (!isStanding()) return
       isDocumentTitleTakenBack = false
     })
-    field.addEventListener('focusout', () => {
+    field.addEventListener('focusout', /** @purity non-pure */ () => {
       if (!isStanding()) return
       closeDocumentTitleField()
     })
-    field.addEventListener('keydown', (event: Event) => {
+    field.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
       if (!isStanding()) return
       if (!isFreshEscape(event)) return
       if (isPressTakenByStandingNotice(HOST_ESCAPE_KEY)) return
@@ -539,12 +535,12 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
       entry.value = documentTitleValueAtFocus
       isDocumentTitleTakenBack = true
     })
-    field.addEventListener(HOST_KEY_RELEASE, (event: Event) => {
+    field.addEventListener(HOST_KEY_RELEASE, /** @purity non-pure */ (event: Event) => {
       if (!isStanding() || !isDocumentTitleTakenBack) return
       if ((event as { key?: unknown }).key !== HOST_ESCAPE_KEY) return
       closeDocumentTitleField()
     })
-    field.addEventListener('keydown', (event: Event) => {
+    field.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
       if (!isStanding() || !isPlainEnter(event)) return
       if (isPressTakenByStandingNotice(HOST_ENTER)) return
       settleDocumentTitle()
@@ -571,27 +567,27 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   function watchWatermarkUnlock(surface: HTMLElement): void {
     // Why: focused here, not by the browser: the input seam prevents this pointerdown, and a
     // prevented pointerdown gives no focus.
-    surface.addEventListener('pointerdown', (event: Event) => {
+    surface.addEventListener('pointerdown', /** @purity non-pure */ (event: Event) => {
       const field = watermarkUnlockEntry
       if (field === null) return
       if ((event as { target?: unknown }).target !== (field as unknown)) return
       if (typeof field.focus === 'function') field.focus()
     })
-    surface.addEventListener('focusin', (event: Event) => {
+    surface.addEventListener('focusin', /** @purity non-pure */ (event: Event) => {
       holdWatermarkUnlock(
         watermarkUnlockEntry !== null &&
           (event as { target?: unknown }).target === (watermarkUnlockEntry as unknown),
       )
       isWatermarkUnlockTakenBack = false
     })
-    surface.addEventListener('focusout', () => {
+    surface.addEventListener('focusout', /** @purity non-pure */ () => {
       holdWatermarkUnlock(false)
       isWatermarkUnlockTakenBack = false
     })
-    surface.addEventListener('input', () => {
+    surface.addEventListener('input', /** @purity non-pure */ () => {
       isWatermarkUnlockTakenBack = false
     })
-    surface.addEventListener('keydown', (event: Event) => {
+    surface.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
       const held = watermarkUnlockEntry
       if (held === null || !isWatermarkUnlockHeld) return
       if (!isFreshEscape(event)) return
@@ -604,8 +600,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
       isWatermarkUnlockTakenBack = true
     })
 
-    /** @purity non-pure */
-    surface.addEventListener(HOST_KEY_RELEASE, (event: Event) => {
+    surface.addEventListener(HOST_KEY_RELEASE, /** @purity non-pure */ (event: Event) => {
       const held = watermarkUnlockEntry
       if (held === null || !isWatermarkUnlockTakenBack) return
       if ((event as { key?: unknown }).key !== HOST_ESCAPE_KEY) return

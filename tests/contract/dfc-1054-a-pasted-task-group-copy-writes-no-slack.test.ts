@@ -61,12 +61,14 @@ function taskGroupPasted(document: Document): Document {
   return result.document
 }
 
+// Spec: EX-12
 describe('EX-12 -- the manuscript these cases are driven by', () => {
   it.each([EX_12_COPY_IS_EDITED, EX_12_NO_SLACK])('01-04 still says: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 })
 
+// Spec: EX-12
 describe(`EX-12 -- ${EX_12_COPY_IS_EDITED}`, () => {
   it('control: the source task of the sample file does carry its slack when written untouched', () => {
     expect([...slacksOf(writtenTask(opened(), SOURCE_UID))].sort()).toEqual(['FreeSlack', 'TotalSlack'])

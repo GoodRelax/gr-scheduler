@@ -33,6 +33,7 @@ import { taskUidsIn, type Selection } from '../../document-model/selection/selec
 import {
   inTreeOrder,
   isDroppedByShowMode,
+  isThinLineShape,
   thinEndHalfHeightOf,
   xFromDay,
   xOfInstant,
@@ -56,7 +57,7 @@ import {
 import { dualCursorGeometry, type DualCursorDates } from './dual-cursor'
 import { highlightGeometry } from './highlight-box'
 import { progressLineOf } from './progress-line'
-import { baselineBarOf, isThinShape, taskGeometryOf, thinTierMiddle } from './task-figures'
+import { baselineBarOf, taskGeometryOf, thinTierMiddle } from './task-figures'
 import { parentTaskGeometryOf, type ParentTaskFamilies, type ParentTaskGeometry } from './parent-task-arrows'
 
 export { anchorSnapsOf, commentAnchorPointOf, drawnTipLanePercentsOf, freeAnchorPointOf, leaderOf } from './comment-box'
@@ -99,7 +100,7 @@ export type PathSegment =
 
 export interface MilestoneLayer {
   readonly role: MilestoneLayerRole
-  readonly evenOdd: boolean
+  readonly isEvenOddFill: boolean
   readonly segments: readonly PathSegment[]
 }
 
@@ -156,7 +157,7 @@ export interface TaskGeometry {
   readonly plan: BarGeometry | null
   readonly actual: BarGeometry | null
   readonly milestoneFigure: BarGeometry | null
-  readonly planEndsStandOnOneDay: boolean
+  readonly hasPlanEndsOnOneDay: boolean
   readonly guides: readonly Path[]
   readonly marker: MarkerGeometry | null
   readonly resume: ResumeGeometry | null
@@ -366,7 +367,7 @@ function isSeen(far: FarEndGeometry): boolean {
 /** @purity pure */
 function scrollingFloorOf(reading: EndReading, counts: (taskGroup: TaskGroupPlacement, at: number) => boolean): number {
   let floor = reading.inputs.layout.scrollAreaY ?? reading.regions.taskGroupArea.y
-  reading.inputs.layout.taskGroups.forEach((one, at) => {
+  reading.inputs.layout.taskGroups.forEach(/** @purity non-pure */ (one, at) => {
     if (one.isPinned !== true && counts(one, at)) floor = one.y + one.height
   })
   return floor
@@ -476,9 +477,9 @@ function sightedEndOf(uid: number, reading: EndReading): SightedEnd | null {
 
 // Spec: IMPS-316
 /** @purity pure */
-function elisionOf(predecessorSeen: boolean, successorSeen: boolean): Elision {
-  if (predecessorSeen) return successorSeen ? 'EL-3' : 'EL-4'
-  return successorSeen ? 'EL-5' : 'EL-6'
+function elisionOf(isPredecessorSeen: boolean, isSuccessorSeen: boolean): Elision {
+  if (isPredecessorSeen) return isSuccessorSeen ? 'EL-3' : 'EL-4'
+  return isSuccessorSeen ? 'EL-5' : 'EL-6'
 }
 
 // Spec: RT-4a, FR-009, T-303, EL-15, IMPS-385, RT-6, NG-3, IMPS-1662
@@ -506,7 +507,7 @@ function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions:
 // Spec: BL-2, XS-5, XS-6
 /** @purity pure */
 function planExtentOf(placed: TaskPlacement, settings: DrawnSettings): { readonly top: number; readonly height: number } {
-  if (!isThinShape(placed.shapeKind)) return { top: placed.y, height: placed.planHeight }
+  if (!isThinLineShape(placed.shapeKind)) return { top: placed.y, height: placed.planHeight }
   const half = thinEndHalfHeightOf(placed.shapeKind, settings)
   return { top: thinTierMiddle(placed, settings, false) - half, height: half * 2 }
 }

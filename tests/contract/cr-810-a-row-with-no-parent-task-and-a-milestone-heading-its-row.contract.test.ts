@@ -115,6 +115,7 @@ const findingsOf = (report: DelayDiagnosticsReport, row: string, uid?: number) =
   report.findings.filter((one) => one.row === row && (uid === undefined || one.uid === uid))
 const fixRowsOf = (rows: readonly DelayFixRow[], fixRow: string) => rows.filter((one) => one.fixRow === fixRow)
 
+// Spec: DW-3, FR-136, DG-1, MP-1, MP-2
 describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not a wall', () => {
   const TOP: readonly GroupSpec[] = [{ key: 'row', parent: null, name: 'Row one' }]
 
@@ -196,6 +197,7 @@ describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not 
 })
 
 
+// Spec: VO-4, IP-5, FA-25, DG-1, T-316, DW-2, IP-2
 describe('CR-810 / CR-863 VO-4 -- a Task whose parent task group draws no span bar is a root (IP-5), not a VO-4', () => {
   const NESTED: readonly GroupSpec[] = [
     { key: 'top', parent: null, name: 'Summary row' },
@@ -260,6 +262,7 @@ describe('CR-810 / CR-863 VO-4 -- a Task whose parent task group draws no span b
 })
 
 
+// Spec: FA-25, IP-5, VO-4, IMPS-1400
 describe('CR-810 / CR-863 FA-25 -- by hand only: rows with no parent task above are offered no parent', () => {
   const GROUPS: readonly GroupSpec[] = [
     { key: 'top', parent: null, name: 'Summary row' },
@@ -294,6 +297,7 @@ describe('CR-810 / CR-863 FA-25 -- by hand only: rows with no parent task above 
 })
 
 
+// Spec: FA-25, VO-4, PR-15
 describe('CR-810 / CR-863 FA-25 -- a VO-4 that remains gets one by-hand row that opens PR-15', () => {
   const GROUPS: readonly GroupSpec[] = [
     { key: 'top', parent: null, name: 'Summary row' },

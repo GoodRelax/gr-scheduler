@@ -7,6 +7,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable, type SpecTable } from '../contract/spec-table'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -153,7 +154,7 @@ test('FR-052 (S-99h): pressing the right edge while the panel is not shown grabs
     await page.mouse.down()
     await page.mouse.move(at.x - REACH_PX, at.y, { steps: 12 })
     await page.mouse.up()
-    await page.waitForTimeout(700)
+    await settledShape(page)
 
     expect(
       await propertiesWidth(page),

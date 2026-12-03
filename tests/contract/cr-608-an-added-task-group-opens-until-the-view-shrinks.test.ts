@@ -190,6 +190,7 @@ function droppedTierDocument(pressedParent: TreeState = 'auto'): Record<string, 
   return taskGroupDocument(betaSeeds(rows), { verticalZoom: { ratio: 1, automaticallyShownDepth: DEPTH_TWO } })
 }
 
+// Spec: HF-14, UN-14, FR-018, IC-91, IC-14, IC-5
 describe('CR-608 -- the manuscript still says what these cases read', () => {
   it.each([HF_14_STANDS, HF_14_DRAWS, HF_14_NO_ZOOM, HF_14_TEMPORARY, HF_14_ONE_PARENT, HF_14_NO_ANCESTOR])(
     'HF-14: %s',
@@ -217,6 +218,7 @@ describe('CR-608 -- the manuscript still says what these cases read', () => {
   })
 })
 
+// Spec: T-109
 describe(`CR-608 test 1 -- ${HF_14_DRAWS}`, () => {
   it('the added task group is shown and drawn, the zoom does not change, and the press writes no other task group', () => {
     const built = stage(droppedTierDocument('auto'))
@@ -241,6 +243,7 @@ describe(`CR-608 test 1 -- ${HF_14_DRAWS}`, () => {
   })
 })
 
+// Spec: T-109
 describe(`CR-608 tests 2 and 3 -- ${HF_14_ONE_PARENT}`, () => {
   const A = 'a6080000-0000-4000-8000-000000000011'
   const B = 'a6080000-0000-4000-8000-000000000012'
@@ -284,6 +287,7 @@ describe(`CR-608 tests 2 and 3 -- ${HF_14_ONE_PARENT}`, () => {
 
 const BETA_STAYS_SHOWN = 'JDG-3663: a shrink writes no task group value; the shown task group stays drawn'
 
+// Spec: T-109
 describe(`CR-608 test 4 -- ${BETA_STAYS_SHOWN}`, () => {
   it('one shrink keeps the added task group shown and drawn, and the rest of the tier picture follows the depth', () => {
     const built = stage(droppedTierDocument('auto'))
@@ -307,6 +311,7 @@ describe(`CR-608 test 4 -- ${BETA_STAYS_SHOWN}`, () => {
   })
 })
 
+// Spec: T-109
 describe(`CR-608 test 5 -- ${UN_14_ONE_STEP}`, () => {
   it.each(['auto', 'collapsed'] as const)('pressed parent %s: one undo removes the added task group and gives the parent its value back', (from) => {
     const built = stage(droppedTierDocument(from))
@@ -326,6 +331,7 @@ describe(`CR-608 test 5 -- ${UN_14_ONE_STEP}`, () => {
   })
 })
 
+// Spec: T-109
 describe('CR-608 test 8 -- the added task group is saved shown, and reopens that way', () => {
   it('a JSON round trip keeps the added task group shown and the pressed parent as it was, and the reopened picture draws them', () => {
     const built = stage(droppedTierDocument('auto'))

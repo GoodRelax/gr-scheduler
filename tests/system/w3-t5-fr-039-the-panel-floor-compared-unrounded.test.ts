@@ -8,6 +8,7 @@ import { join } from 'node:path'
 
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { answerConfirmation, enableAgentApi, readDocument, settle } from '../use-case/uc-harness'
+import { afterPaint } from './after-paint'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -83,8 +84,8 @@ async function openByDrop(page: Page, text: string): Promise<void> {
     const target = document.querySelector('[data-role="Schedule Canvas"]') as Element
     for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }))
   }, text)
-  // Why: a dropped GRS JSON opens as a replace without U-56 (OP-19).
-  await page.waitForTimeout(200)
+  // Why: a dropped GRS JSON opens as a replace without U-56 (OP-19); a question over unsaved edits may stand, read once it holds.
+  await settle(page, () => page.locator('[data-role="Confirmation"]').count())
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
@@ -96,7 +97,7 @@ async function pressMoveRelease(page: Page, from: { x: number; y: number }, dx: 
   const steps = Math.max(1, Math.min(8, Math.abs(dx)))
   for (let i = 1; i <= steps; i += 1) await page.mouse.move(from.x + (dx * i) / steps, from.y)
   // Why: the frame that reads the last move must run before the release, or the release reads an older position.
-  await page.waitForTimeout(150)
+  await afterPaint(page)
   await page.mouse.up()
   await settle(page)
 }

@@ -53,6 +53,7 @@ function withTaskLeafTwice(root: Spec, uid: number, afterName: string, repeated:
 
 const NAME_TWICE = withTaskLeafTwice(pj12Fixture(), 2, 'Name', leaf('Name', 'Piers again'))
 
+// Spec: MR-3, T-265, RS-60, T-233, NT-5
 describe('the rows these cases answer to', () => {
   it('MR-3: the clause is still where the cases found it', () => {
     const row = specTable('T-265').rows.find((each) => each.id === 'MR-3')
@@ -76,6 +77,7 @@ describe('the rows these cases answer to', () => {
   })
 })
 
+// Spec: MR-3, FR-021, EX-1
 describe('MR-3 -- the first of a repeated leaf is taken, and the rest are counted', () => {
   it('MR-3: a file with no repeated leaf counts none -- repeated Tasks, links and timephased rows are not leaves', () => {
     expect(accepted(mspdiText(pj12Fixture({ outlineCodes: true }))).duplicateLeaves).toBe(0)

@@ -54,7 +54,7 @@ const TASK_TIP: Tooltip = {
 function viewWith(tooltips: readonly Tooltip[]): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
@@ -92,6 +92,7 @@ function pointerEventsReaching(element: FakeElement): string {
   return 'auto'
 }
 
+// Spec: EZ-2, EZ-6, IN-3, T-040
 describe('CR-439 Tooltip -- the clauses still stand', () => {
   it('EZ-2, EZ-6 and IN-3 still say what these cases test', () => {
     expect(rowText('T-040', 'EZ-2')).toContain(EZ_2_ASSIGNMENT)
@@ -104,6 +105,7 @@ describe('CR-439 Tooltip -- the clauses still stand', () => {
   })
 })
 
+// Spec: U-53, EZ-2, S-204, EZ-6, IN-3, UZ-2
 describe('the Tooltip (U-53)', () => {
   it('EZ-2 説明の後ろに、その行の割当も出すこと -- the description first, then the assignment', () => {
     const built = drawn([ICON_TIP])

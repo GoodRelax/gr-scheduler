@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { specTable, type SpecTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { rowOf } from './sws-case'
 
 const T016: SpecTable = specTable('T-016')
@@ -200,7 +200,6 @@ function generatedNumber(file: string, constant: string, specTableRowId: string)
 const ANNOTATION_DEFAULTS_FILE = join('src', 'use-case', 'edit-document', 'edit-annotation.ts')
 
 const CANVAS = '[data-role="Schedule Canvas"] svg'
-const CANVAS_PART = '[data-role="Schedule Canvas"]'
 const TASK_GROUP_PANEL_BOX = '[data-role="Task Group Panel"]'
 const PROPERTIES = '[data-role="Properties Panel"]'
 const DIVIDER = '[data-role="Panel Divider"]'
@@ -259,7 +258,7 @@ async function pressEntrance(page: Page, icon: string): Promise<boolean> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(500)
+  await nextPaint(page)
   return true
 }
 
@@ -276,17 +275,14 @@ async function armingOf(page: Page, icon: string): Promise<string | null> {
 /** @purity non-pure */
 async function arm(page: Page, entrance: string): Promise<void> {
   expect(await pressEntrance(page, entrance), `the entrance ${entrance} is on the screen`).toBe(true)
-  expect(await armingOf(page, entrance), `${entrance} stands armed`).toBe('true')
+  await expect.poll(() => armingOf(page, entrance), `${entrance} stands armed`).toBe('true')
 }
 
 // Spec: IN-2
 /** @purity non-pure */
 async function cursorAt(page: Page, x: number, y: number): Promise<string> {
   await page.mouse.move(x, y)
-  return page.evaluate((part: string) => {
-    const surface = document.querySelector(part)
-    return surface instanceof HTMLElement ? surface.style.cursor : ''
-  }, CANVAS_PART)
+  return shownCursorAt(page, { x, y })
 }
 
 const REACH_PX = 160
@@ -427,10 +423,11 @@ test(`S-132: a placed highlight box is drawn with a corner radius of ${CORNER_RA
     await page.mouse.down()
     await page.mouse.move(at.x + REACH_PX, at.y, { steps: 12 })
     await page.mouse.up()
-    await page.waitForTimeout(900)
 
+    await expect
+      .poll(async () => addedBy(before, await drawnElements(page)).length, 'FR-019: the drag placed a highlight box')
+      .toBeGreaterThan(0)
     const added = addedBy(before, await drawnElements(page))
-    expect(added.length, 'FR-019: the drag placed a highlight box').toBeGreaterThan(0)
 
     const rounded = added.filter((one) => one.rx !== null)
     expect(
@@ -611,14 +608,17 @@ test(`PR-21 / FR-006: the comment box's field carries the control table T-016 na
     await page.mouse.move(at.x, at.y)
     await page.mouse.down()
     await page.mouse.up()
-    await page.waitForTimeout(900)
+    await nextPaint(page)
+    await readSettledDrawnSvg(page)
 
     // Why: the arming stays up (table T-023b's closing rule), so it is put
     // down before the box is picked -- else the press places a second box.
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(400)
+    await nextPaint(page)
     await page.mouse.dblclick(at.x, at.y)
-    await page.waitForTimeout(700)
+    await expect
+      .poll(async () => (await panelFields(page)).map((one) => one.row), `FR-006: the panel shows the rows of ${COMMENT_BOX_ENTITY}`)
+      .toEqual([...COMMENT_BOX_ROWS])
 
     const fields = await panelFields(page)
     const shown = fields.map((one) => one.row)

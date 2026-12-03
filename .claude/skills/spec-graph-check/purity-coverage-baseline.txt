@@ -2,7 +2,8 @@
 # A count above its line fails; a count below it asks for the line to be lowered.
 # Started 2026-11-24 on e90fc8c65 at the measured tree (study 82, A17). Raising a
 # line needs the owner's OK (JDG-520).
+# 2026-12-03: untagged-anonymous 218 -> 0 (JDG-4292: every block-bodied callback tagged inline on the function's first line, so no function grows; the gate now holds 0).
 untagged-named 0
-untagged-anonymous 218
+untagged-anonymous 0
 bad-value 0
 two-tags 0

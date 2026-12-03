@@ -26,7 +26,7 @@ const memberNamed = (name: string): PrintedMember => {
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 
 const GLOSSARY_POINTER = '表 T-107（`Agent API` のメンバ）と、その呼び方（引数・型・戻り値）は `_assets/tbl-agent-api-members.md` が持つ'
-const VERSION_SENTENCE = 'いまの版は `2026-11-29T06:07:34Z` である（`AM-1` が返す値）。'
+const VERSION_SENTENCE = 'いまの版は `2026-11-29T22:28:22Z` である（`AM-1` が返す値）。'
 // Why: CR-822 (JDG-2985) keeps the promise here; when and how the version is raised is docs/development-rules/10-versions.md.
 const CHANGE_RAISES_VERSION = '呼び方が変われば、版はそれまでのどの版よりも新しい時刻になる（表 T-035 の `AG-1`）。'
 const TWENTY_TWO = '**`Agent API` は 1 つの面に 28 のメンバをフラットに並べる。**'

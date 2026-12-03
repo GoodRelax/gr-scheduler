@@ -306,7 +306,7 @@ function measureTableElement(host: Document, column: SearchColumnView, hasGlyph:
   const table = made(host, 'table', MEASURE_TABLE_STYLE + `font-size:${fontPx}px;`)
   const head = made(host, 'tr', '')
   head.replaceChildren(headerCellElement(host, column, null, unmeasuredSizing(fontPx)))
-  const lines = (column.widthSamples ?? []).map((text) => {
+  const lines = (column.widthSamples ?? []).map(/** @purity non-pure */ (text) => {
     const line = made(host, 'tr', '')
     const cell = made(host, 'td', cellStyle())
     if (hasGlyph) cell.replaceChildren(glyphElement(host, null), text)
@@ -328,7 +328,7 @@ function measureDefaultColumnWidths(host: Document, layer: Element, table: Drawn
   const sheets = measured.map(({ column, at }) => measureTableElement(host, column, at === table.glyphAt, fontPx))
   box.replaceChildren(...sheets)
   layer.append(box)
-  const widths = measured.flatMap(({ column }, at) => {
+  const widths = measured.flatMap(/** @purity semi-pure-mutable */ ({ column }, at) => {
     const heading = sheets[at]?.querySelector('th') ?? null
     const width = heading === null || typeof heading.getBoundingClientRect !== 'function' ? 0 : heading.getBoundingClientRect().width
     return width > 0 ? [[column.column, Math.ceil(width)] as const] : []
@@ -504,7 +504,7 @@ function filterDateFields(host: Document, menu: Extract<SearchFilterMenuView, { 
     ['until', menu.to, menu.toWord],
   ] as const
   lines.replaceChildren(
-    ...bounds.map(([bound, day, word]) => {
+    ...bounds.map(/** @purity non-pure */ ([bound, day, word]) => {
       const line = made(host, 'label', FILTER_LINE_STYLE + `font-size:${fontPx}px;`)
       const label = made(host, 'span', FILTER_BOUND_WORD_STYLE)
       label.textContent = word
@@ -615,7 +615,7 @@ function fixAfterElement(host: Document, fix: FixCell): HTMLElement | null {
     const blank = host.createElement('option')
     blank.setAttribute('value', '')
     blank.textContent = fix.blankChoice
-    const options = fix.choices.map((choice) => {
+    const options = fix.choices.map(/** @purity non-pure */ (choice) => {
       const option = host.createElement('option')
       option.setAttribute('value', choice.key)
       option.textContent = choice.label
@@ -651,7 +651,7 @@ function bodyRowElement(host: Document, row: DrawnRow, columns: readonly SearchC
   const line = made(host, 'tr', isCurrent ? `outline:2px solid ${PAINT.pinned};outline-offset:-2px;` : '')
   const key = visibilityKeyOfRow(row)
   if (typeof row.key === 'number') line.setAttribute('data-uid', String(row.key))
-  row.cells.forEach((text, at) => {
+  row.cells.forEach(/** @purity non-pure */ (text, at) => {
     const isJump = at === places.jumpAt && row.target !== undefined
     const isFixed = columns[at]?.isFixed === true
     const fixed = isFixed ? fixedColumnStyle() + stackStyle('fixedBodyCell') : ''
@@ -853,13 +853,13 @@ function placeFilterMenu(window: HTMLElement): void {
 /** @purity non-pure */
 export function pinFixedColumns(tableBox: Element): void {
   let reached = 0
-  const lefts = [...tableBox.querySelectorAll('thead th')].map((cell) => {
+  const lefts = [...tableBox.querySelectorAll('thead th')].map(/** @purity non-pure */ (cell) => {
     const left = reached
     reached += Number(cell.getAttribute('data-width'))
     return cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) ? `${left}px` : null
   })
   for (const line of tableBox.querySelectorAll('tr')) {
-    lefts.forEach((left, at) => {
+    lefts.forEach(/** @purity non-pure */ (left, at) => {
       const cell = line.children[at] as HTMLElement | undefined
       if (left !== null && cell !== undefined && cell.style.left !== left) cell.style.left = left
     })
@@ -903,7 +903,7 @@ type PanelDraw = (panel: TableWindowView | null | undefined, isChanged: boolean,
 /** @purity non-pure */
 function drawnWithRowRevealed(layer: HTMLElement, draw: PanelDraw): PanelDraw {
   let revealedCount: number | null = null
-  return (panel, isChanged, anchorsOf) => {
+  return /** @purity non-pure */ (panel, isChanged, anchorsOf) => {
     draw(panel, isChanged, anchorsOf)
     const revealed = panel?.rowRevealed ?? null
     if (revealed === null || revealed.count === revealedCount || panel?.shown === 'minimized') return
@@ -1022,13 +1022,13 @@ function columnWidthsRewrittenInPlace(tableBox: Element, widths: readonly number
   if (headings.some((cell, at) => at > firstChanged && cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE))) pinFixedColumns(tableBox)
 }
 
-// Why: the heading's IC-122 and the drawn filter both name their column; wantsEntry tells them apart (SV-7).
+// Why: the heading's IC-122 and the drawn filter both name their column; isEntryWanted tells them apart (SV-7).
 /** @purity semi-pure-mutable */
-function filterColumnAbove(start: Element | null, layer: Element, wantsEntry: boolean): string | null {
+function filterColumnAbove(start: Element | null, layer: Element, isEntryWanted: boolean): string | null {
   for (let node: Element | null = start; node !== null && node !== layer; node = node.parentElement) {
     const column = node.getAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE)
     const isEntry = node.getAttribute(ENTRY_ICON_ATTRIBUTE) === FILTER_ENTRY
-    if (column !== null && isEntry === wantsEntry) return column
+    if (column !== null && isEntry === isEntryWanted) return column
   }
   return null
 }
@@ -1071,23 +1071,27 @@ function fixPickOf(control: HTMLInputElement): SearchFilterChange | null {
 }
 
 // Spec: FM-1, FM-8
-// Trap: the host flipped the box before this listener, so a refused tick is put back; showPicker may be absent or throw.
-/** @purity non-pure */
-function isUnchosenTickRefused(control: HTMLInputElement | null, layer: Element): boolean {
-  if (control === null || typeof control.getAttribute !== 'function' || control.getAttribute(DELAY_FIX_PART_ATTRIBUTE) !== 'check') return false
+// Why: a tick whose row has no choice made yet is refused; this names that row's list, or null when the tick stands.
+/** @purity semi-pure-mutable */
+function unchosenListOfTick(control: HTMLInputElement | null, layer: Element): HTMLSelectElement | null {
+  if (control === null || typeof control.getAttribute !== 'function' || control.getAttribute(DELAY_FIX_PART_ATTRIBUTE) !== 'check') return null
   const key = control.getAttribute(DELAY_FIX_KEY_ATTRIBUTE)
   const list = [...layer.querySelectorAll<HTMLSelectElement>(`[${DELAY_FIX_KEY_ATTRIBUTE}]`)]
     .find((one) => one.getAttribute(DELAY_FIX_KEY_ATTRIBUTE) === key && one.getAttribute(DELAY_FIX_PART_ATTRIBUTE) === 'choice')
-  if (list === undefined || isChoiceMade(list)) return false
+  return list === undefined || isChoiceMade(list) ? null : list
+}
+
+// Spec: FM-1, FM-8
+// Trap: the host flipped the box before this listener, so a refused tick is put back; showPicker may be absent or throw.
+/** @purity non-pure */
+function refuseTick(control: HTMLInputElement, list: HTMLSelectElement): void {
   control.checked = false
   list.focus()
   try {
     ;(list as { showPicker?: () => void }).showPicker?.()
   } catch {
     // Why: a host that refuses to open the picker (no user activation) leaves the list focused; the person opens it.
-    return true
   }
-  return true
 }
 
 /** @purity semi-pure-mutable */
@@ -1117,8 +1121,9 @@ function shownChangeOf(control: HTMLInputElement, layer: Element, column: string
 /** @purity non-pure */
 export function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly read: () => readonly SearchFilterChange[] } {
   let changes: readonly SearchFilterChange[] = []
-  layer.addEventListener('input', (event: Event) => {
-    if (isUnchosenTickRefused(event.target as HTMLInputElement | null, layer)) return
+  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
+    const unchosen = unchosenListOfTick(event.target as HTMLInputElement | null, layer)
+    if (unchosen !== null) return refuseTick(event.target as HTMLInputElement, unchosen)
     const change = filterChangeOf(event.target as HTMLInputElement | null, layer, visibilityColumn)
     if (change === null) return
     changes = [...changes, change]
@@ -1176,14 +1181,14 @@ function drawnKeepingFocus(host: Document, layer: Element, drawIt: () => void): 
 /** @purity non-pure */
 function filterSearchKeeper(layer: HTMLElement): (menu: TableWindowView['filterMenu']) => void {
   let held: { readonly column: string; readonly text: string } | null = null
-  layer.addEventListener('input', (event: Event) => {
+  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
     const field = event.target as HTMLInputElement | null
     if (field === null || typeof field.getAttribute !== 'function' || field.getAttribute(SEARCH_FILTER_SEARCH_ATTRIBUTE) === null) return
     const column = layer.querySelector(`[${FILTER_MENU_ATTRIBUTE}]`)?.getAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE) ?? null
     held = column === null ? null : { column, text: field.value }
     narrowFilterList(layer, field.value)
   })
-  return (menu) => {
+  return /** @purity non-pure */ (menu) => {
     if (menu === null || menu.kind !== 'values' || held?.column !== menu.column) {
       held = null
       return
@@ -1206,17 +1211,17 @@ export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { r
     return field
   }
   // Why: a letter still being converted is not yet a word; sending it redraws the field and drops the composition (DFC-3302).
-  layer.addEventListener('compositionstart', (event: Event) => {
+  layer.addEventListener('compositionstart', /** @purity non-pure */ (event: Event) => {
     if (wordFieldOf(event) !== null) isComposing = true
   })
-  layer.addEventListener('compositionend', (event: Event) => {
+  layer.addEventListener('compositionend', /** @purity non-pure */ (event: Event) => {
     const field = wordFieldOf(event)
     if (field === null) return
     isComposing = false
     typed = field.value
     onWordTyped()
   })
-  layer.addEventListener('input', (event: Event) => {
+  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
     const field = wordFieldOf(event)
     if (field === null) return
     if (isComposing || (event as { readonly isComposing?: unknown }).isComposing === true) return

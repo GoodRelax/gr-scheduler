@@ -30,6 +30,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+// Spec: FR-039, S-72
 describe(`FR-039 「${FR_039_STARTS_FROM_THE_BROWSER}」 / S-72 「${S_72_CANNOT_READ}」`, () => {
   it.each([
     ['dark', 'dark'],

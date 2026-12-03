@@ -74,10 +74,12 @@ const OUT_OF_REACH: Readonly<Record<string, string>> = {
 
 let browser: Browser | null = null
 
+// Spec: T-231, T-025
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-231, T-025
 test.afterAll(async () => {
   // Why: this raises the hook's own timeout, not an assertion's -- closing the
   // Why: reference browser exceeds Playwright's 30s hook default on this machine.
@@ -99,6 +101,7 @@ function serverUrlOf(baseURL: string | undefined): string {
   return baseURL
 }
 
+// Spec: T-231, T-025
 test(
   swsCase({
     sws: 'SWS-7',
@@ -162,6 +165,7 @@ test(
   },
 )
 
+// Spec: T-231, T-025
 test(
   swsCase({
     sws: 'SWS-7',
@@ -267,6 +271,7 @@ test(
   },
 )
 
+// Spec: T-231
 test('every row of table T-231 is either verified by a case or recorded as out of reach', () => {
   const covered = new Set(registry.declared().flatMap((one) => one.covers))
   for (const row of T231.rows) {
@@ -290,6 +295,7 @@ test('every row of table T-231 is either verified by a case or recorded as out o
   }
 })
 
+// Spec: T-231, T-025
 test('every case declared here is one the Chapter 9 generator could use', () => {
   expectDeclarationsUsable(registry, new Set(T231.rows.map((one) => one.id)))
 })

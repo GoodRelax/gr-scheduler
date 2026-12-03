@@ -106,6 +106,15 @@ export function widestGrabMargin(): number {
   return widest
 }
 
+// Spec: T-266
+// Why: a grab area stands within the widest grab margin of its figure, so a scan held to a strip
+// Why: twice that wide around the figure finds the points a scan of the whole band finds, at a fraction of the cost.
+/** @purity pure */
+export function stripAround(area: Box, x0: number, x1: number): Box {
+  const reach = 2 * widestGrabMargin() + 2
+  return { x0: Math.max(area.x0, x0 - reach), x1: Math.min(area.x1, x1 + reach), y0: area.y0, y1: area.y1 }
+}
+
 // Spec: XS-10
 // Why: the seam names ResumeGeometry.box, the tree still draws an arm and a
 // Why: head; reading both keeps this measuring the icon, not a member's name.

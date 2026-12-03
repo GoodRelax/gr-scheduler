@@ -170,8 +170,8 @@ export function emphasizedWidthOf(own: number): number {
 
 // Spec: DC-8
 /** @purity pure */
-export function selectedLineWidth(own: number, selected: boolean): number {
-  return selected ? own * NOT_STORED_SELECTION_SIZES['S-178'] : own
+export function selectedLineWidth(own: number, isSelected: boolean): number {
+  return isSelected ? own * NOT_STORED_SELECTION_SIZES['S-178'] : own
 }
 
 // Spec: EP-1, ZO-5
@@ -203,14 +203,14 @@ export function achromatic(color: string): string {
 // Spec: T-236, FR-041, CF-1, IMPS-129, IMPS-137, IMPS-138, IMPS-139, IMPS-140, IMPS-146, IMPS-160, IMPS-169, IMPS-141, IMPS-142, IMPS-143
 // Why: a row whose cell names another row (S-527, S-528) is drawn as that row, so it shifts with it (T-366).
 /** @purity pure */
-export function colorOf(specTableRowId: string, hue: number, dark: boolean, monochrome: boolean): string {
-  const named = SCHEDULE_COLORS_SOURCES[specTableRowId]?.[dark ? 'dark' : 'light']
+export function colorOf(specTableRowId: string, hue: number, isDarkTheme: boolean, isMonochrome: boolean): string {
+  const named = SCHEDULE_COLORS_SOURCES[specTableRowId]?.[isDarkTheme ? 'dark' : 'light']
   const drawnTaskGroup = named !== undefined && SCHEDULE_COLORS[named] !== undefined ? named : specTableRowId
   const row = SCHEDULE_COLORS[drawnTaskGroup]
   if (row === undefined) throw new Error(`table T-236 does not reach this unit with ${specTableRowId}`)
-  const written = solvedCellOf(drawnTaskGroup, dark ? row.dark : row.light, themeSolveOf(hue, dark, monochrome), dark)
-  const colored = row.followsHue ? written.replace(/\bH\b/g, rounded(hue)) : written
-  return monochrome ? achromatic(colored) : colored
+  const written = solvedCellOf(drawnTaskGroup, isDarkTheme ? row.dark : row.light, themeSolveOf(hue, isDarkTheme, isMonochrome), isDarkTheme)
+  const colored = row.isFollowingHue ? written.replace(/\bH\b/g, rounded(hue)) : written
+  return isMonochrome ? achromatic(colored) : colored
 }
 
 interface ThemeSolve {
@@ -253,16 +253,16 @@ function shiftedCellOf(written: string, delta: number): string {
 }
 
 /** @purity pure */
-function shiftDeltaOf(specTableRowId: string, shift: number, dark: boolean): number | null {
+function shiftDeltaOf(specTableRowId: string, shift: number, isDarkTheme: boolean): number | null {
   const ratioRow = SHIFT_RATIO_ROW_OF[specTableRowId]
   if (ratioRow === undefined) return null
-  return (dark ? 1 : -1) * shift * NOT_STORED_THEME_SOLVE[ratioRow]
+  return (isDarkTheme ? 1 : -1) * shift * NOT_STORED_THEME_SOLVE[ratioRow]
 }
 
 // Spec: CF-2, CF-4, IMPS-147
 /** @purity pure */
-function solvedCellOf(specTableRowId: string, written: string, solve: ThemeSolve, dark: boolean): string {
-  const delta = shiftDeltaOf(specTableRowId, solve.shift, dark)
+function solvedCellOf(specTableRowId: string, written: string, solve: ThemeSolve, isDarkTheme: boolean): string {
+  const delta = shiftDeltaOf(specTableRowId, solve.shift, isDarkTheme)
   if (delta !== null) return delta === 0 ? written : shiftedCellOf(written, delta)
   if (specTableRowId === GROUND_ROW && solve.groundSaturation !== null) return withSaturation(written, solve.groundSaturation)
   return written
@@ -277,10 +277,10 @@ function withSaturation(written: string, saturation: number): string {
 
 // Spec: CF-6, CV-7
 /** @purity pure */
-function measuredCellOf(written: string, hue: number, monochrome: boolean): readonly [number, number, number] {
+function measuredCellOf(written: string, hue: number, isMonochrome: boolean): readonly [number, number, number] {
   const cell = HSL_CELL.exec(written)
   const rgb = cell === null ? hexChannelsOf(written) : hslToRgbChannels(hue, Number(cell[1]), Number(cell[2]))
-  return monochrome ? grayChannelsOf(rgb) : rgb
+  return isMonochrome ? grayChannelsOf(rgb) : rgb
 }
 
 /** @purity pure */
@@ -290,23 +290,23 @@ function hexChannelsOf(hex: string): readonly [number, number, number] {
 }
 
 /** @purity pure */
-function themeCellOf(specTableRowId: string, dark: boolean): string {
+function themeCellOf(specTableRowId: string, isDarkTheme: boolean): string {
   const row = SCHEDULE_COLORS[specTableRowId]
   if (row === undefined) throw new Error(`table T-236 does not reach this unit with ${specTableRowId}`)
-  return dark ? row.dark : row.light
+  return isDarkTheme ? row.dark : row.light
 }
 
 /** @purity pure */
-function shiftedThemeCellOf(specTableRowId: string, shift: number, dark: boolean): string {
-  return solvedCellOf(specTableRowId, themeCellOf(specTableRowId, dark), { shift, groundSaturation: null }, dark)
+function shiftedThemeCellOf(specTableRowId: string, shift: number, isDarkTheme: boolean): string {
+  return solvedCellOf(specTableRowId, themeCellOf(specTableRowId, isDarkTheme), { shift, groundSaturation: null }, isDarkTheme)
 }
 
 // Spec: CF-3, CT-3, CT-4, CT-5, IMPS-1267, IMPS-130
 /** @purity pure */
-function meetsShiftFloors(hue: number, dark: boolean, monochrome: boolean, shift: number): boolean {
-  const ground = measuredCellOf(withSaturation(themeCellOf(GROUND_ROW, dark), 0), hue, monochrome)
+function meetsShiftFloors(hue: number, isDarkTheme: boolean, isMonochrome: boolean, shift: number): boolean {
+  const ground = measuredCellOf(withSaturation(themeCellOf(GROUND_ROW, isDarkTheme), 0), hue, isMonochrome)
   const measured = (specTableRowId: string): readonly [number, number, number] =>
-    measuredCellOf(shiftedThemeCellOf(specTableRowId, shift, dark), hue, monochrome)
+    measuredCellOf(shiftedThemeCellOf(specTableRowId, shift, isDarkTheme), hue, isMonochrome)
   const plan = measured('S-155')
   return (
     contrastRatioOf(measured('S-157'), plan) >= CT_FLOOR['CT-3'] &&
@@ -317,21 +317,21 @@ function meetsShiftFloors(hue: number, dark: boolean, monochrome: boolean, shift
 
 // Spec: IMPS-130, IMPS-147
 /** @purity pure */
-function shiftOf(hue: number, dark: boolean, monochrome: boolean): number {
+function shiftOf(hue: number, isDarkTheme: boolean, isMonochrome: boolean): number {
   const cap = NOT_STORED_THEME_SOLVE['S-521']
   for (let shift = 0; shift <= cap; shift += NOT_STORED_THEME_SOLVE['S-520']) {
-    if (meetsShiftFloors(hue, dark, monochrome, shift)) return shift
+    if (meetsShiftFloors(hue, isDarkTheme, isMonochrome, shift)) return shift
   }
   return cap
 }
 
 // Spec: CF-5, CV-8, T-294
 /** @purity pure */
-function shiftedGroundPairsOf(hue: number, dark: boolean, shift: number): readonly GroundPair[] {
+function shiftedGroundPairsOf(hue: number, isDarkTheme: boolean, shift: number): readonly GroundPair[] {
   const pairs: readonly (readonly [string, number])[] = [
-    [shiftedThemeCellOf('S-156', shift, dark), CT_FLOOR['CT-4']],
-    [shiftedThemeCellOf('S-155', shift, dark), CT_FLOOR['CT-5']],
-    [shiftedThemeCellOf('S-151', shift, dark), CT_FLOOR['CT-4']],
+    [shiftedThemeCellOf('S-156', shift, isDarkTheme), CT_FLOOR['CT-4']],
+    [shiftedThemeCellOf('S-155', shift, isDarkTheme), CT_FLOOR['CT-5']],
+    [shiftedThemeCellOf('S-151', shift, isDarkTheme), CT_FLOOR['CT-4']],
   ]
   return pairs.map(([cell, floor]) => [relativeLuminance(measuredCellOf(cell, hue, false)), floor] as const)
 }
@@ -339,14 +339,14 @@ function shiftedGroundPairsOf(hue: number, dark: boolean, shift: number): readon
 // Spec: CF-5, CV-8, T-294, NFR-007
 // Why: these inks do not follow the hue, so they are measured once per light/dark, not once per hue.
 /** @purity pure */
-function fixedGroundPairsOf(dark: boolean): readonly GroundPair[] {
+function fixedGroundPairsOf(isDarkTheme: boolean): readonly GroundPair[] {
   const pairs: (readonly [string, number])[] = [
-    ...TEXT_ROWS_ON_GROUND.map((specTableRowId) => [themeCellOf(specTableRowId, dark), TEXT_ON_GROUND_FLOOR] as const),
-    ...LINE_ROWS_ON_GROUND.map((specTableRowId) => [themeCellOf(specTableRowId, dark), CT_FLOOR['CT-4']] as const),
+    ...TEXT_ROWS_ON_GROUND.map((specTableRowId) => [themeCellOf(specTableRowId, isDarkTheme), TEXT_ON_GROUND_FLOOR] as const),
+    ...LINE_ROWS_ON_GROUND.map((specTableRowId) => [themeCellOf(specTableRowId, isDarkTheme), CT_FLOOR['CT-4']] as const),
   ]
   for (const named of Object.values(COLOR_NAME_VALUES)) {
     if (PALETTE_ROWS_OFF_THE_GROUND.includes(named.specTableRowId)) continue
-    const forms = dark ? named.dark : named.light
+    const forms = isDarkTheme ? named.dark : named.light
     if (typeof forms.outline === 'string') pairs.push([forms.outline, CT_FLOOR['CT-4']])
     if (typeof forms.fill === 'string') pairs.push([forms.fill, CT_FLOOR['CT-5']])
   }
@@ -356,8 +356,8 @@ function fixedGroundPairsOf(dark: boolean): readonly GroundPair[] {
 type GroundPair = readonly [number, number]
 
 /** @purity pure */
-function groundPasses(hue: number, dark: boolean, pairs: readonly GroundPair[], saturation: number): boolean {
-  const ground = measuredCellOf(withSaturation(themeCellOf(GROUND_ROW, dark), saturation), hue, false)
+function groundPasses(hue: number, isDarkTheme: boolean, pairs: readonly GroundPair[], saturation: number): boolean {
+  const ground = measuredCellOf(withSaturation(themeCellOf(GROUND_ROW, isDarkTheme), saturation), hue, false)
   const groundLuminance = relativeLuminance(ground)
   return pairs.every(([ink, floor]) =>
     (Math.max(ink, groundLuminance) + LUMINANCE_OFFSET) / (Math.min(ink, groundLuminance) + LUMINANCE_OFFSET) >= floor)
@@ -365,16 +365,16 @@ function groundPasses(hue: number, dark: boolean, pairs: readonly GroundPair[], 
 
 // Spec: CF-4, S-526, IMPS-130, IMPS-147
 /** @purity pure */
-function groundSaturationOf(hue: number, dark: boolean, shift: number, fixed: readonly GroundPair[]): number | null {
-  const pairs = [...shiftedGroundPairsOf(hue, dark, shift), ...fixed]
-  const written = HSL_CELL.exec(themeCellOf(GROUND_ROW, dark))
-  const top = written === null ? hexToHsl(themeCellOf(GROUND_ROW, dark)).s : Number(written[1])
-  if (groundPasses(hue, dark, pairs, top)) return null
+function groundSaturationOf(hue: number, isDarkTheme: boolean, shift: number, fixed: readonly GroundPair[]): number | null {
+  const pairs = [...shiftedGroundPairsOf(hue, isDarkTheme, shift), ...fixed]
+  const written = HSL_CELL.exec(themeCellOf(GROUND_ROW, isDarkTheme))
+  const top = written === null ? hexToHsl(themeCellOf(GROUND_ROW, isDarkTheme)).s : Number(written[1])
+  if (groundPasses(hue, isDarkTheme, pairs, top)) return null
   let low = 0
   let high = top
   for (let halving = 0; halving < NOT_STORED_THEME_SOLVE['S-526']; halving += 1) {
     const middle = (low + high) / 2
-    if (groundPasses(hue, dark, pairs, middle)) low = middle
+    if (groundPasses(hue, isDarkTheme, pairs, middle)) low = middle
     else high = middle
   }
   const found = Math.floor(low * TENTHS) / TENTHS
@@ -384,27 +384,27 @@ function groundSaturationOf(hue: number, dark: boolean, shift: number, fixed: re
 // Spec: IMPS-146
 // Why: monochrome draws S-146 gray whatever its saturation, so CF-4's 0 is the table's own cell grayed.
 /** @purity pure */
-function solvedThemeOf(hue: number, dark: boolean, monochrome: boolean, fixed: readonly GroundPair[]): ThemeSolve {
-  const shift = shiftOf(hue, dark, monochrome)
-  return { shift, groundSaturation: monochrome ? null : groundSaturationOf(hue, dark, shift, fixed) }
+function solvedThemeOf(hue: number, isDarkTheme: boolean, isMonochrome: boolean, fixed: readonly GroundPair[]): ThemeSolve {
+  const shift = shiftOf(hue, isDarkTheme, isMonochrome)
+  return { shift, groundSaturation: isMonochrome ? null : groundSaturationOf(hue, isDarkTheme, shift, fixed) }
 }
 
 /** @purity pure */
-function themeVariantOf(dark: boolean, monochrome: boolean): number {
-  return (dark ? 2 : 0) + (monochrome ? 1 : 0)
+function themeVariantOf(isDarkTheme: boolean, isMonochrome: boolean): number {
+  return (isDarkTheme ? 2 : 0) + (isMonochrome ? 1 : 0)
 }
 
 // Why: every hue the document can hold (0..359) reads the table solved at load; any other number is solved here.
 /** @purity pure */
-function themeSolveOf(hue: number, dark: boolean, monochrome: boolean): ThemeSolve {
+function themeSolveOf(hue: number, isDarkTheme: boolean, isMonochrome: boolean): ThemeSolve {
   if (!Number.isFinite(hue)) return { shift: 0, groundSaturation: null }
-  const solved = Number.isInteger(hue) ? SOLVED_THEMES[themeVariantOf(dark, monochrome)]?.[hue] : undefined
-  return solved ?? solvedThemeOf(hue, dark, monochrome, fixedGroundPairsOf(dark))
+  const solved = Number.isInteger(hue) ? SOLVED_THEMES[themeVariantOf(isDarkTheme, isMonochrome)]?.[hue] : undefined
+  return solved ?? solvedThemeOf(hue, isDarkTheme, isMonochrome, fixedGroundPairsOf(isDarkTheme))
 }
 
 /** @purity pure */
 function solvedThemeTableOf(): readonly (readonly ThemeSolve[])[] {
-  return [false, true].flatMap((dark) => {
+  return [false, true].flatMap(/** @purity semi-pure-immutable */ (dark) => {
     const fixed = fixedGroundPairsOf(dark)
     return [false, true].map((monochrome) =>
       Array.from({ length: HUES_IN_A_TURN }, (_, hue) => solvedThemeOf(hue, dark, monochrome, fixed)),
@@ -415,8 +415,8 @@ function solvedThemeTableOf(): readonly (readonly ThemeSolve[])[] {
 // Spec: T-236, FR-041, CV-9
 // Why: one reader of the theme rows for the drawing and the panel's swatches, so the two cannot drift.
 /** @purity pure */
-function themedColors(hue: number, dark: boolean, monochrome: boolean): (specTableRowId: string) => string {
-  return (specTableRowId) => colorOf(specTableRowId, hue, dark, monochrome)
+function themedColors(hue: number, isDarkTheme: boolean, isMonochrome: boolean): (specTableRowId: string) => string {
+  return (specTableRowId) => colorOf(specTableRowId, hue, isDarkTheme, isMonochrome)
 }
 
 export type ColorForm = keyof PaletteForms
@@ -427,11 +427,11 @@ const NOT_DRAWN = 'none'
 
 // Spec: CV-1, CV-3, AT-233
 /** @purity pure */
-export function colorTextOf(color: Color | undefined, dark: boolean): string | null {
+export function colorTextOf(color: Color | undefined, isDarkTheme: boolean): string | null {
   if (color === undefined) return TRANSPARENT_SPELLING
   if (color.type === 'theme') return null
   if (color.type === 'palette') return color.name
-  return customSideOf(color, dark)
+  return customSideOf(color, isDarkTheme)
 }
 
 const TRANSPARENT_SPELLING = 'transparent'
@@ -442,11 +442,11 @@ const HSL_CELL = /^hsl\(\s*\S+\s+([\d.]+)%\s+([\d.]+)%\s*\)$/
 
 // Spec: CV-6, S-155, S-157
 /** @purity pure */
-function planToActualShift(dark: boolean): { readonly s: number; readonly l: number } {
+function planToActualShift(isDarkTheme: boolean): { readonly s: number; readonly l: number } {
   /** @purity pure */
   const cellOf = (specTableRowId: string): string => {
     const row = SCHEDULE_COLORS[specTableRowId]
-    return (dark ? row?.dark : row?.light) ?? ''
+    return (isDarkTheme ? row?.dark : row?.light) ?? ''
   }
   const plan = HSL_CELL.exec(cellOf('S-155'))
   const actual = HSL_CELL.exec(cellOf('S-157'))
@@ -510,9 +510,9 @@ function grayChannelsOf(rgb: readonly [number, number, number]): readonly [numbe
 
 // Spec: CV-10
 /** @purity pure */
-function measuredRgbOf(hsl: Hsl, monochrome: boolean): readonly [number, number, number] {
+function measuredRgbOf(hsl: Hsl, isMonochrome: boolean): readonly [number, number, number] {
   const rgb = hslToRgbChannels(hsl.h, hsl.s, hsl.l)
-  return monochrome ? grayChannelsOf(rgb) : rgb
+  return isMonochrome ? grayChannelsOf(rgb) : rgb
 }
 
 const LUMINANCE_THRESHOLD = 0.03928
@@ -542,8 +542,8 @@ const ACTUAL_TO_PICK_CONTRAST_TARGET = 3
 
 // Spec: CV-10
 /** @purity pure */
-function meetsContrastTarget(candidate: Hsl, pick: Hsl, monochrome: boolean): boolean {
-  const ratio = contrastRatioOf(measuredRgbOf(candidate, monochrome), measuredRgbOf(pick, monochrome))
+function meetsContrastTarget(candidate: Hsl, pick: Hsl, isMonochrome: boolean): boolean {
+  const ratio = contrastRatioOf(measuredRgbOf(candidate, isMonochrome), measuredRgbOf(pick, isMonochrome))
   return ratio >= ACTUAL_TO_PICK_CONTRAST_TARGET
 }
 
@@ -566,27 +566,27 @@ function lightnessOfActual(
   pick: Hsl,
   saturation: number,
   shift: { readonly l: number },
-  monochrome: boolean,
+  isMonochrome: boolean,
 ): number {
   const bounds = NOT_STORED_CUSTOM_ACTUAL_LIGHTNESS
   const forward: Hsl = { h: pick.h, s: saturation, l: lightnessCandidateOf(pick, shift.l) }
-  if (meetsContrastTarget(forward, pick, monochrome)) return forward.l
+  if (meetsContrastTarget(forward, pick, isMonochrome)) return forward.l
   const backward: Hsl = { h: pick.h, s: saturation, l: lightnessCandidateOf(pick, -shift.l) }
-  if (meetsContrastTarget(backward, pick, monochrome)) return backward.l
+  if (meetsContrastTarget(backward, pick, isMonochrome)) return backward.l
   const floor: Hsl = { h: pick.h, s: saturation, l: bounds['S-415'] }
   const ceiling: Hsl = { h: pick.h, s: saturation, l: bounds['S-416'] }
-  const floorRatio = contrastRatioOf(measuredRgbOf(floor, monochrome), measuredRgbOf(pick, monochrome))
-  const ceilingRatio = contrastRatioOf(measuredRgbOf(ceiling, monochrome), measuredRgbOf(pick, monochrome))
+  const floorRatio = contrastRatioOf(measuredRgbOf(floor, isMonochrome), measuredRgbOf(pick, isMonochrome))
+  const ceilingRatio = contrastRatioOf(measuredRgbOf(ceiling, isMonochrome), measuredRgbOf(pick, isMonochrome))
   return floorRatio >= ceilingRatio ? floor.l : ceiling.l
 }
 
 // Spec: CV-6, CV-10, IMPS-132, IMPS-134
 /** @purity pure */
-export function actualOfCustom(hex: string, dark: boolean, monochrome: boolean): string {
+export function actualOfCustom(hex: string, isDarkTheme: boolean, isMonochrome: boolean): string {
   const pick = hexToHsl(hex)
-  const shift = planToActualShift(dark)
+  const shift = planToActualShift(isDarkTheme)
   const s = saturationOfActual(pick, shift)
-  const l = lightnessOfActual(pick, s, shift, monochrome)
+  const l = lightnessOfActual(pick, s, shift, isMonochrome)
   return `hsl(${rounded(pick.h)} ${rounded(s)}% ${rounded(l)}%)`
 }
 
@@ -595,8 +595,8 @@ export function actualOfCustom(hex: string, dark: boolean, monochrome: boolean):
 function drawnChoice(
   stored: string,
   form: ColorForm,
-  dark: boolean,
-  monochrome: boolean,
+  isDarkTheme: boolean,
+  isMonochrome: boolean,
   themed: (specTableRowId: string) => string,
 ): string | null {
   // Why: the generator keys the palette by the stored beta name (dimGray), so the name is looked up as it is.
@@ -604,13 +604,13 @@ function drawnChoice(
   const named = COLOR_NAME_VALUES[stored]
   const spelling = stored.toLowerCase()
   if (named !== undefined) {
-    const cell = (dark ? named.dark : named.light)[form]
+    const cell = (isDarkTheme ? named.dark : named.light)[form]
     if (cell === null) return NOT_DRAWN
     if (cell === false) return null
     return typeof cell === 'string' ? cell : themed(cell.sameAs)
   }
   if (!CUSTOM_SIDE.test(spelling)) return null
-  return form === 'actual' ? actualOfCustom(spelling, dark, monochrome) : spelling
+  return form === 'actual' ? actualOfCustom(spelling, isDarkTheme, isMonochrome) : spelling
 }
 
 // Spec: CV-6, CV-7, FR-041, IMPS-126
@@ -619,14 +619,14 @@ function drawnChoice(
 function chosenColorOf(
   stored: string | null,
   form: ColorForm,
-  dark: boolean,
-  monochrome: boolean,
+  isDarkTheme: boolean,
+  isMonochrome: boolean,
   themed: (specTableRowId: string) => string,
 ): string | null {
   if (stored === null) return null
-  const drawn = drawnChoice(stored, form, dark, monochrome, themed)
+  const drawn = drawnChoice(stored, form, isDarkTheme, isMonochrome, themed)
   if (drawn === null) return null
-  return monochrome ? achromatic(drawn) : drawn
+  return isMonochrome ? achromatic(drawn) : drawn
 }
 
 const THEME_ROW_OF_FORM: Readonly<Record<ColorForm, string>> = {
@@ -655,11 +655,11 @@ export function swatchOf(
   stored: string | null,
   form: ColorForm,
   hue: number,
-  dark: boolean,
-  monochrome: boolean,
+  isDarkTheme: boolean,
+  isMonochrome: boolean,
 ): { readonly paint: string; readonly ink: string } {
-  const themed = themedColors(hue, dark, monochrome)
-  const paint = chosenColorOf(stored, form, dark, monochrome, themed) ?? themed(THEME_ROW_OF_FORM[form])
+  const themed = themedColors(hue, isDarkTheme, isMonochrome)
+  const paint = chosenColorOf(stored, form, isDarkTheme, isMonochrome, themed) ?? themed(THEME_ROW_OF_FORM[form])
   return { paint, ink: inkOn(paint) }
 }
 
@@ -782,12 +782,12 @@ export function svgFromSchedule(
   const chosen: ChosenColor = (stored, form) => chosenColorOf(colorTextOf(stored, dark), form, dark, monochrome, themed)
   const placedOf = new Map(layout.placements.map((one) => [one.taskUid, one]))
   const { visualOf, strokeOfBox, colorOfGroup } = storedPaintsOf(schedule)
-  // Trap: gate every operation mark on drawsOperationState, or it leaks into an export (EP-12, DC-8).
-  const drawsOperationState = picture === 'screen'
-  const marks: readonly ItemRef[] = drawsOperationState ? selection.items : []
-  const following = drawsOperationState ? follow : null
+  // Trap: gate every operation mark on isOperationStateDrawn, or it leaks into an export (EP-12, DC-8).
+  const isOperationStateDrawn = picture === 'screen'
+  const marks: readonly ItemRef[] = isOperationStateDrawn ? selection.items : []
+  const following = isOperationStateDrawn ? follow : null
   const reading = beneathPointerReadingOf(
-    geometry, regions, viewer, drawsOperationState ? pointer : null, drawsOperationState ? hovered : null,
+    geometry, regions, viewer, isOperationStateDrawn ? pointer : null, isOperationStateDrawn ? hovered : null,
   )
   const selected = new Set(marks.filter((one) => one.kind === 'task').map((one) => one.uid))
   const selectedBoxes = new Set(
@@ -796,15 +796,15 @@ export function svgFromSchedule(
   const selectedComments = new Set(
     marks.filter((one) => one.kind === 'commentBox').map((one) => one.id),
   )
-  const selectedStatusLine = marks.some((one) => one.kind === 'statusLine')
-  const selectedLinks: ReadonlySet<string> = drawsOperationState ? selectedLinksOf(schedule, selection) : new Set()
-  const landingLink = drawsOperationState ? landingLinkOf(viewer) : null
+  const isStatusLineSelected = marks.some((one) => one.kind === 'statusLine')
+  const selectedLinks: ReadonlySet<string> = isOperationStateDrawn ? selectedLinksOf(schedule, selection) : new Set()
+  const landingLink = isOperationStateDrawn ? landingLinkOf(viewer) : null
 
   const area = regions.taskGroupArea
   const areaBottom = area.y + area.height
   const scrollTop = layout.scrollAreaY ?? area.y
   const hasPinnedTaskGroups = geometry.pinnedBand !== undefined
-  const skipsOffScreen = picture === 'screen'
+  const isOffScreenSkipped = picture === 'screen'
   const drawnFrom = area.y - area.height
   const drawnTo = areaBottom + area.height
   const sideMargin = area.width * OFF_SCREEN_SIDE_MARGIN
@@ -822,8 +822,8 @@ export function svgFromSchedule(
     settings,
     guideCursorMode: viewer.guideCursorMode,
     picture,
-    drawsOperationState,
-    monochrome,
+    isOperationStateDrawn,
+    isMonochrome: monochrome,
     themed,
     chosen,
     colorOfGroup,
@@ -833,12 +833,12 @@ export function svgFromSchedule(
     selected,
     selectedBoxes,
     selectedComments,
-    selectedStatusLine,
+    isStatusLineSelected,
     selectedLinks,
     landingLink,
     following,
     ...reading,
-    skipsOffScreen,
+    isOffScreenSkipped,
     drawnFrom, drawnTo, drawnLeftOf, drawnRightOf,
   }
   const grid = gridParts(drawing)
@@ -896,7 +896,7 @@ export function svgFromSchedule(
   }
 
   // Why: FR-009 calls it a tentative dependency line, so it takes the line's own color, width and head.
-  const tentative = drawsOperationState ? tentativeLink : null
+  const tentative = isOperationStateDrawn ? tentativeLink : null
   const tentativeArrowId = `grs-tentative-arrow-${pictureId(`${rounded(width)}x${rounded(height)}`)}`
   // Trap: the head is a definition, not ink: inside ZO-11's group it would sit in a drawn layer.
   if (tentative !== null) {
@@ -925,7 +925,7 @@ export function svgFromSchedule(
       ...zoLayer('ZO-15', [...baselines.baselinePartsPinned, scrolling(baselines.baselineParts)]),
       ...zoLayer('ZO-4', [
         ...links.pinnedLinkParts, scrolling(links.linkParts),
-        ...parentTaskParts(geometry, settings, themed, drawsOperationState),
+        ...parentTaskParts(geometry, settings, themed, isOperationStateDrawn),
       ]),
       ...zoLayer('ZO-13', [...figures.deadlinePartsPinned, scrolling(figures.deadlineParts)]),
       ...zoLayer('ZO-8', [...overlays.linkParts, ...ring.pinned, scrolling(ring.scrolling)]),
@@ -961,7 +961,7 @@ export function svgFromSchedule(
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${rounded(width)}"` +
     ` height="${rounded(height)}" viewBox="0 0 ${rounded(width)} ${rounded(height)}"` +
-    (drawsOperationState ? ` style="${NO_TEXT_SELECTION_STYLE}"` : '') +
+    (isOperationStateDrawn ? ` style="${NO_TEXT_SELECTION_STYLE}"` : '') +
     ` role="img" aria-label="${escaped(schedule.project?.title ?? '')}">` +
     parts.join('') +
     '</svg>'
@@ -1147,50 +1147,50 @@ const SCHEDULE_COLORS: {
   readonly [specTableRowId: string]: {
     readonly light: string
     readonly dark: string
-    readonly followsHue: boolean
+    readonly isFollowingHue: boolean
   }
 } = {
-  'S-146': { light: '#ffffff', dark: 'hsl(H 12% 9%)', followsHue: true },
-  'S-147': { light: '#16181d', dark: '#e8eaee', followsHue: false },
-  'S-148': { light: '#5b6068', dark: '#9aa1ab', followsHue: false },
-  'S-149': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', followsHue: true },
-  'S-150': { light: 'hsl(H 20% 97%)', dark: 'hsl(H 14% 13%)', followsHue: true },
-  'S-151': { light: 'hsl(H 59% 32%)', dark: 'hsl(H 62% 68%)', followsHue: true },
-  'S-155': { light: 'hsl(H 46% 80%)', dark: 'hsl(H 32% 26%)', followsHue: true },
-  'S-156': { light: 'hsl(H 44% 46%)', dark: 'hsl(H 46% 66%)', followsHue: true },
-  'S-157': { light: 'hsl(H 62% 34%)', dark: 'hsl(H 62% 64%)', followsHue: true },
-  'S-158': { light: 'hsl(H 66% 22%)', dark: 'hsl(H 70% 80%)', followsHue: true },
-  'S-159': { light: '#6f472a', dark: '#b38461', followsHue: false },
-  'S-160': { light: '#d66400', dark: '#ff9933', followsHue: false },
-  'S-312': { light: '#b45309', dark: '#df670c', followsHue: false },
-  'S-161': { light: '#16181d', dark: '#e8eaee', followsHue: false },
-  'S-162': { light: '#ffffff', dark: 'hsl(H 12% 9%)', followsHue: true },
-  'S-163': { light: '#008a7c', dark: '#47d1bf', followsHue: false },
-  'S-164': { light: 'hsl(H 42% 96%)', dark: 'hsl(H 18% 20%)', followsHue: true },
-  'S-165': { light: 'hsl(H 34% 88%)', dark: 'hsl(H 16% 28%)', followsHue: true },
-  'S-166': { light: 'hsl(H 40% 97%)', dark: 'hsl(H 20% 17%)', followsHue: true },
-  'S-167': { light: 'hsl(H 20% 99%)', dark: 'hsl(H 14% 11%)', followsHue: true },
-  'S-168': { light: '#000000', dark: '#ffffff', followsHue: false },
-  'S-169': { light: '#ffffff', dark: 'hsl(H 12% 9%)', followsHue: true },
-  'S-195': { light: '#f500f5', dark: '#ff40ff', followsHue: false },
-  'S-223': { light: '#5b6068', dark: '#9aa1ab', followsHue: false },
-  'S-326': { light: '#ffd400', dark: '#e6c229', followsHue: false },
-  'S-327': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-385': { light: '#feda76', dark: '#e6d947', followsHue: false },
-  'S-386': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-387': { light: '#ff8f8f', dark: '#f34949', followsHue: false },
-  'S-388': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-389': { light: '#9673d3', dark: '#b697ed', followsHue: false },
-  'S-390': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-398': { light: '#d32f2f', dark: '#ff5c5c', followsHue: false },
-  'S-364': { light: '#1f7a3d', dark: '#6fc98d', followsHue: false },
-  'S-443': { light: '#5b6068', dark: '#9aa1ab', followsHue: false },
-  'S-450': { light: 'rgba(0,0,0,0.06)', dark: 'rgba(0,0,0,0.25)', followsHue: false },
-  'S-503': { light: '#214b82', dark: '#7ba7e0', followsHue: false },
-  'S-527': { light: '#ffffff', dark: 'hsl(H 12% 9%)', followsHue: true },
-  'S-528': { light: 'hsl(H 44% 46%)', dark: 'hsl(H 46% 66%)', followsHue: true },
-  'S-573': { light: '#07695a', dark: '#4fd1b5', followsHue: false },
-  'S-587': { light: '#b31959', dark: '#f283b1', followsHue: false },
+  'S-146': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
+  'S-147': { light: '#16181d', dark: '#e8eaee', isFollowingHue: false },
+  'S-148': { light: '#5b6068', dark: '#9aa1ab', isFollowingHue: false },
+  'S-149': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', isFollowingHue: true },
+  'S-150': { light: 'hsl(H 20% 97%)', dark: 'hsl(H 14% 13%)', isFollowingHue: true },
+  'S-151': { light: 'hsl(H 59% 32%)', dark: 'hsl(H 62% 68%)', isFollowingHue: true },
+  'S-155': { light: 'hsl(H 46% 80%)', dark: 'hsl(H 32% 26%)', isFollowingHue: true },
+  'S-156': { light: 'hsl(H 44% 46%)', dark: 'hsl(H 46% 66%)', isFollowingHue: true },
+  'S-157': { light: 'hsl(H 62% 34%)', dark: 'hsl(H 62% 64%)', isFollowingHue: true },
+  'S-158': { light: 'hsl(H 66% 22%)', dark: 'hsl(H 70% 80%)', isFollowingHue: true },
+  'S-159': { light: '#6f472a', dark: '#b38461', isFollowingHue: false },
+  'S-160': { light: '#d66400', dark: '#ff9933', isFollowingHue: false },
+  'S-312': { light: '#b45309', dark: '#df670c', isFollowingHue: false },
+  'S-161': { light: '#16181d', dark: '#e8eaee', isFollowingHue: false },
+  'S-162': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
+  'S-163': { light: '#008a7c', dark: '#47d1bf', isFollowingHue: false },
+  'S-164': { light: 'hsl(H 42% 96%)', dark: 'hsl(H 18% 20%)', isFollowingHue: true },
+  'S-165': { light: 'hsl(H 34% 88%)', dark: 'hsl(H 16% 28%)', isFollowingHue: true },
+  'S-166': { light: 'hsl(H 40% 97%)', dark: 'hsl(H 20% 17%)', isFollowingHue: true },
+  'S-167': { light: 'hsl(H 20% 99%)', dark: 'hsl(H 14% 11%)', isFollowingHue: true },
+  'S-168': { light: '#000000', dark: '#ffffff', isFollowingHue: false },
+  'S-169': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
+  'S-195': { light: '#f500f5', dark: '#ff40ff', isFollowingHue: false },
+  'S-223': { light: '#5b6068', dark: '#9aa1ab', isFollowingHue: false },
+  'S-326': { light: '#ffd400', dark: '#e6c229', isFollowingHue: false },
+  'S-327': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-385': { light: '#feda76', dark: '#e6d947', isFollowingHue: false },
+  'S-386': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-387': { light: '#ff8f8f', dark: '#f34949', isFollowingHue: false },
+  'S-388': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-389': { light: '#9673d3', dark: '#b697ed', isFollowingHue: false },
+  'S-390': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-398': { light: '#d32f2f', dark: '#ff5c5c', isFollowingHue: false },
+  'S-364': { light: '#1f7a3d', dark: '#6fc98d', isFollowingHue: false },
+  'S-443': { light: '#5b6068', dark: '#9aa1ab', isFollowingHue: false },
+  'S-450': { light: 'rgba(0,0,0,0.06)', dark: 'rgba(0,0,0,0.25)', isFollowingHue: false },
+  'S-503': { light: '#214b82', dark: '#7ba7e0', isFollowingHue: false },
+  'S-527': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
+  'S-528': { light: 'hsl(H 44% 46%)', dark: 'hsl(H 46% 66%)', isFollowingHue: true },
+  'S-573': { light: '#07695a', dark: '#4fd1b5', isFollowingHue: false },
+  'S-587': { light: '#b31959', dark: '#f283b1', isFollowingHue: false },
 }
 
 // Spec: T-236, T-366

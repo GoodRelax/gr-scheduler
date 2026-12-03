@@ -3700,6 +3700,21 @@
       }
      },
      "carries": []
+    },
+    {
+     "key": "interactionRecordHandOutFailed",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "FR-102",
+       "CHN-9",
+       "RS-15"
+      ],
+      "note": {
+       "ja": "記録の文をクリップボードへ渡せなかった（書き込みが拒まれたか、クリップボードの口が無い）。止めの遷移の後に答えが来るので、記録をまた始めた後に届くこともある"
+      }
+     },
+     "carries": []
     }
    ]
   },
@@ -9995,7 +10010,35 @@
       "CHN-9"
      ],
      "xNote": {
-      "ja": "止めたことを書き、記録の文を組んでクリップボードへ渡し、溜めを空にする"
+      "ja": "止めたことを書き、記録の文を組んでクリップボードへ渡し、渡せたときに溜めを空にする（渡せなければ `interactionRecordHandOutFailed`）"
+     }
+    },
+    {
+     "source": "notRecording",
+     "target": "notRecording",
+     "trigger": "interactionRecordHandOutFailed",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-15",
+     "xEvidence": [
+      "FR-102",
+      "RS-15"
+     ],
+     "xNote": {
+      "ja": "故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる"
+     }
+    },
+    {
+     "source": "recordingInteractions",
+     "target": "recordingInteractions",
+     "trigger": "interactionRecordHandOutFailed",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-15",
+     "xEvidence": [
+      "FR-102",
+      "RS-15"
+     ],
+     "xNote": {
+      "ja": "故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる"
      }
     }
    ]

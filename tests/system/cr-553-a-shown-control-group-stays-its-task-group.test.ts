@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { shortIdOf, taskGroupIdOf } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
@@ -78,7 +78,7 @@ async function documentWithTaskGroups(baseURL: string, roots: number, offset: nu
     }, AGENT_API_ENTRANCE)
     if (at === null) throw new Error(`the entrance ${AGENT_API_ENTRANCE} is not drawn`)
     await pressAt(page, at)
-    await page.waitForTimeout(600)
+    await page.waitForFunction(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
     return await page.evaluate((asked: { count: number; offset: number; schemaAddress: string; ids: readonly { root: string; child: string }[] }) => {
       type Bag = Record<string, unknown>
       const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(includePassthrough?: boolean): unknown } }).grSchedulerAgentApi
@@ -249,9 +249,10 @@ test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was 
 
       const name = await nameSpotOf(page, 'r0')
       await page.mouse.move(name.x, name.y)
-      await page.waitForTimeout(400)
+      await expect
+        .poll(async () => (await taskGroupById(page, 'r0')).entranceShown, `HF-6: hovering r0's name draws its group (${OPEN_ONE_TIER})`)
+        .toBe(true)
       const shown = await taskGroupById(page, 'r0')
-      expect(shown.entranceShown, `HF-6: hovering r0's name draws its group (${OPEN_ONE_TIER})`).toBe(true)
       const entrance = shown.entrance
       const grid = shown.grid
       if (entrance === null || grid === null) throw new Error('r0 draws no lattice')
@@ -263,14 +264,15 @@ test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was 
       const overNext = { x: middle.x, y: (taskGroupBottom + entrance.y + entrance.height) / 2 }
       await page.mouse.move(middle.x, middle.y, { steps: 8 })
       await page.mouse.move(overNext.x, overNext.y, { steps: 4 })
-      await page.waitForTimeout(300)
+      await nextPaint(page)
       expect(overNext.y, 'the premise: the pressed point is inside r1 band').toBeGreaterThan(second.box.y)
       expect(await ownerAt(page, overNext), HF_6_NOT_THE_LOWER_TASK_GROUP).toBe('r0')
       await pressAt(page, overNext)
-      await page.waitForTimeout(800)
 
+      await expect
+        .poll(async () => (await drawnTaskGroups(page)).map((row) => row.id), 'JDG-394: the press reached r0 and opened its child')
+        .toContain('r0c')
       const ids = (await drawnTaskGroups(page)).map((row) => row.id)
-      expect(ids, `JDG-394: the press reached r0 and opened its child: ${ids.slice(0, 6).join(' ')}`).toContain('r0c')
       expect(ids, 'and it did not reach r1').not.toContain('r1c')
     } finally {
       await opened.close()
@@ -284,18 +286,16 @@ test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was 
       const { page } = opened
       const nameOfFirst = await nameSpotOf(page, 'r0')
       await page.mouse.move(nameOfFirst.x, nameOfFirst.y)
-      await page.waitForTimeout(300)
+      await nextPaint(page)
       const nameOfSecond = await nameSpotOf(page, 'r1')
       await page.mouse.move(nameOfSecond.x, nameOfSecond.y, { steps: 6 })
-      await page.waitForTimeout(400)
-      expect((await taskGroupById(page, 'r0')).entranceShown, 'HF-6: r0 group is gone once the pointer left it').toBe(false)
+      await expect.poll(async () => (await taskGroupById(page, 'r0')).entranceShown, 'HF-6: r0 group is gone once the pointer left it').toBe(false)
+      await expect.poll(async () => (await taskGroupById(page, 'r1')).entranceShown, 'HF-6: the pointer on r1 name draws r1 group').toBe(true)
       const second = await taskGroupById(page, 'r1')
-      expect(second.entranceShown, 'HF-6: the pointer on r1 name draws r1 group').toBe(true)
       if (second.entrance === null) throw new Error('r1 draws no entrance')
       await pressAt(page, { x: second.entrance.x + second.entrance.width / 2, y: second.entrance.y + second.entrance.height / 2 })
-      await page.waitForTimeout(800)
+      await expect.poll(async () => (await drawnTaskGroups(page)).map((row) => row.id)).toContain('r1c')
       const ids = (await drawnTaskGroups(page)).map((row) => row.id)
-      expect(ids).toContain('r1c')
       expect(ids).not.toContain('r0c')
     } finally {
       await opened.close()
@@ -332,7 +332,7 @@ async function scrollToTheEnd(page: Page): Promise<void> {
   let last = ''
   for (let turn = 0; turn < 60; turn += 1) {
     await page.mouse.wheel(0, 600)
-    await page.waitForTimeout(150)
+    await readSettledDrawnSvg(page)
     const seen = JSON.stringify((await drawnTaskGroups(page)).map((row) => [row.id, row.box.y]))
     if (seen === last) return
     last = seen
@@ -344,7 +344,7 @@ async function scrollToTheEnd(page: Page): Promise<void> {
 async function hoverAndRead(page: Page, id: string): Promise<DrawnTaskGroup> {
   const spot = await nameSpotOf(page, id)
   await page.mouse.move(spot.x, spot.y)
-  await page.waitForTimeout(400)
+  await expect.poll(async () => (await taskGroupById(page, id)).entranceShown, `HF-6: hovering task group ${id} draws its group`).toBe(true)
   return taskGroupById(page, id)
 }
 
@@ -399,7 +399,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
     }, FIT_ENTRANCE)
     if (entrance === null) throw new Error(`the entrance ${FIT_ENTRANCE} is not drawn`)
     await pressAt(page, entrance)
-    await page.waitForTimeout(800)
+    await nextPaint(page)
     await readSettledDrawnSvg(page)
     return { opened, area: await taskGroupAreaOf(page), band, reserve, rows: await drawnTaskGroups(page) }
   }

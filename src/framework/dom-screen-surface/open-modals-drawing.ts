@@ -18,6 +18,7 @@ import {
   NOT_STORED_EXPORT_CHOOSER_SIZES,
   NOT_STORED_HELP_SIZES,
   NOT_STORED_ICON_SIZES,
+  ORIGIN_MATCH_NOTE_ATTRIBUTE,
   PAINT,
   REPORT_REASON_ATTRIBUTE,
   SEPARATE_NOTE_ATTRIBUTE,
@@ -271,7 +272,7 @@ function helpTopLinkElements(host: Document, links: HelpTopLinks): readonly HTML
     [DOWNLOAD_LINK_KEY, links.downloadLink],
     [ABOUT_LINK_KEY, links.aboutLink],
   ]
-  return lines.map(([key, link]) => {
+  return lines.map(/** @purity non-pure */ ([key, link]) => {
     const line = made(host, 'div', '')
     line.setAttribute(HELP_LINK_ATTRIBUTE, key)
     line.append(helpLinkAnchor(host, link))
@@ -468,7 +469,7 @@ export function modalElement(
       incoming.setAttribute('data-unnamed', String(candidate.incomingName === null))
       incoming.textContent = candidate.incomingName ?? ''
       line.append(uid, current, incoming)
-      body.push(line)
+      body.push(line, ...originMatchNoteElements(host, candidate.originMatchNote ?? ''))
     }
     body.push(...separateNoteElements(host, modal.separateNote))
   }
@@ -548,7 +549,7 @@ function helpLegalLeadStyle(): string {
   return `float:left;margin-right:${NOT_STORED_HELP_SIZES['S-436']}em;`
 }
 
-// Spec: IMPS-1085, IMPS-1086, IMPS-1088, IMPS-1091, IMPS-1089
+// Spec: IMPS-1085, IMPS-1086, IMPS-1088, IMPS-1091, IMPS-1089, IMPS-2011
 /** @purity non-pure */
 function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: HTMLElement; readonly fullText: HTMLElement } {
   const legal = made(host, 'div', helpLegalStyle())
@@ -556,6 +557,8 @@ function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: H
   copyright.append(linkElement(host, NOT_STORED_HELP_SIZES['S-459'], modal.copyrightNotice, STYLE.helpLink))
   const licensedUnder = made(host, 'div', helpLegalLeadStyle())
   licensedUnder.textContent = modal.helpLegal.licensedUnder
+  const built = (modal.helpLegal.buildVersion ?? '') === '' ? [] : [made(host, 'div', helpLegalLeadStyle())]
+  for (const line of built) line.textContent = modal.helpLegal.buildVersion ?? ''
   const fullText = made(host, 'details', '')
   const summary = made(host, 'summary', STYLE.helpLegalSummary)
   summary.textContent = modal.helpLegal.fullText
@@ -566,7 +569,7 @@ function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: H
     line.textContent = text
     fullText.append(line)
   }
-  legal.append(copyright, licensedUnder, fullText)
+  legal.append(copyright, licensedUnder, fullText, ...built)
   return { legal, fullText }
 }
 
@@ -669,6 +672,16 @@ function reasonLines(host: Document, text: string, nextStep: string, taskNames: 
   return lines
 }
 
+// Spec: MG-3, U-61
+/** @purity non-pure */
+function originMatchNoteElements(host: Document, note: string): HTMLElement[] {
+  if (note === '') return []
+  const said = made(host, 'div', STYLE.noticeNextStep)
+  said.setAttribute(ORIGIN_MATCH_NOTE_ATTRIBUTE, 'true')
+  said.textContent = note
+  return [said]
+}
+
 // Spec: MG-10, U-61
 /** @purity non-pure */
 function separateNoteElements(host: Document, note: string): HTMLElement[] {
@@ -686,7 +699,7 @@ function reportLineElements(host: Document, line: ImportReport['reportLines'][nu
   const row = made(host, 'div', STYLE.reportCountLine)
   row.setAttribute(REPORT_REASON_ATTRIBUTE, line.reason)
   const parts = [line.text, String(line.count), line.nextStep].filter((part) => part !== '')
-  row.replaceChildren(...parts.map((part) => {
+  row.replaceChildren(...parts.map(/** @purity non-pure */ (part) => {
     const span = made(host, 'span', '')
     span.textContent = part
     return span
@@ -731,7 +744,7 @@ export function helpWindowPainter(host: Document, helpLayer: HTMLElement) {
   /** @purity non-pure */
   function followFullText(fullText: HTMLElement): void {
     if (isFullTextOpen) fullText.setAttribute('open', '')
-    fullText.addEventListener('toggle', () => {
+    fullText.addEventListener('toggle', /** @purity non-pure */ () => {
       isFullTextOpen = fullText.hasAttribute('open')
       restyle()
     })

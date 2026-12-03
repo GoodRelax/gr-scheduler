@@ -62,7 +62,7 @@ import {
   type ProjectIdentity,
   type SaveFileForm,
 } from '../../adapter/file-gateway/file-gateway'
-import { exportPng, exportSvg, type ExportScene } from '../../adapter/image-exporter/image-exporter'
+import { exportPng, exportSvg, type ExportScene, type Rasterizer } from '../../adapter/image-exporter/image-exporter'
 import {
   DEFAULT_TASK_GROUP_NAME,
   delayFixBackupFileNameOf,
@@ -71,45 +71,48 @@ import {
   type DelayFixTelling,
   type ExportFormatId,
 } from '../../adapter/screen-renderer/screen-renderer'
+import type {
+  FrameLoopHands,
+  FrameValues,
+  HandedImport,
+  MergeCandidateLine,
+  MergeChoices,
+  MergeMapping,
+} from './frame-loop'
+import { isSizeSettled } from './frame-run'
+import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
+import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {
-  AGENT_DOCUMENT_HANDED,
   CONFIRMATION_MANNER,
-  DOCUMENT_FILE_WRITE_ENDED,
-  DOCUMENT_OPEN_FAILED,
-  EDITED_BY_SCREEN,
-  EXPORT_CHOOSER_ROW,
-  GREATEST_KNOWN_SCHEMA_VERSION,
   HEIGHT_CEILING_REASON,
-  HISTORY_LIMITS,
   NOTICE_REASON_OF_RASTER_FAULT,
-  OPEN_CHOOSER_ROW,
   SEAM_ABSENT_REASON,
   STACK_SAFETY_CAP_REASON,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
   discardQuestionOf,
-  isSizeSettled,
   noWorkingWeekdayReason,
   noticeReasonOfRefusals,
-  readInstantOfWrite,
-  readLocalMoment,
-  readSystemStandardTimeZone,
   type ConfirmationQuestion,
-  type FrameLoopHands,
-  type FrameValues,
-  type HandedImport,
-  type MergeCandidateLine,
-  type MergeChoices,
-  type MergeMapping,
-} from './frame-loop'
+} from './outcome-notices-and-questions'
+import { OPEN_CHOOSER_ROW } from './screen-session-queries'
 import type { HeldViewPlace } from './view-place'
+import { writePageLog } from './page-log'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
 
 export const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId
 
+export const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion
+
 const OPEN_ROUTE_CONTAINER_ORDER: readonly string[] = [EMBEDDED_DOCUMENT_ELEMENT_ID, STARTUP_TEMPLATE_ELEMENT_ID]
 
 const DIAGNOSTIC_FIX_BACKUP_SAVED: SessionEvent = { type: 'diagnosticFixBackupSaved' }
+export const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' }
+export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
+export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }
+
+export const EXPORT_CHOOSER_ROW = 'U-54'
 
 const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67'
 
@@ -204,7 +207,7 @@ function defaultDocumentSettings(): DocumentSettings {
     }
     foundAt[leaf] = value
   }
-  return built as unknown as DocumentSettings
+  return built as DocumentSettings
 }
 
 const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = defaultDocumentSettings()
@@ -222,7 +225,6 @@ function savedDocumentText(document: Document, savedAt: string): string {
   return jsonFromDocument(documentStampedAt(document, savedAt), writtenVersions())
 }
 
-// Trap: read at call time; frame-loop.ts imports this unit, so its constant is not set while this unit loads.
 /** @purity pure */
 function writtenVersions(): WrittenVersions {
   const buildVersionUtc = BUILD_VERSION_UTC
@@ -245,6 +247,12 @@ export function readBuildVersionUtc(): string | null {
 
 // Why: the head does not change while the page runs, so the version is read once, when this unit loads.
 const BUILD_VERSION_UTC = readBuildVersionUtc()
+
+// Trap: a function, not the constant; frame-run.ts shares an import cycle with this unit, so the constant may be unset while that one loads.
+/** @purity semi-pure-immutable */
+export function pageBuildVersionUtc(): string | null {
+  return BUILD_VERSION_UTC
+}
 
 interface WriteMoment {
   readonly savedAt: string
@@ -464,7 +472,7 @@ type LandedFixRows = readonly FixProposalRow[]
 
 // Spec: FM-10, RW-12
 // Why: the screen's fix entrance writes as the person, the stamp's own screen writer (lastEditedBy).
-// Trap: built when called, not at load: frame-loop.ts imports this file, so EDITED_BY_SCREEN is not yet set at load.
+// Trap: built when called, not at load: document-write-gate.ts shares an import cycle with this file, so EDITED_BY_SCREEN may not yet be set at load.
 /** @purity pure */
 function screenFixWriter(): FixLogWriter {
   return { type: EDITED_BY_SCREEN }
@@ -562,7 +570,7 @@ export function documentFileFlowOf(
   // Spec: DI-4, QN-4, T-290
   /** @purity non-pure */
   function askToWriteOverDestination(): Promise<boolean> {
-    return new Promise<boolean>((answer) => {
+    return new Promise<boolean>(/** @purity non-pure */ (answer) => {
       settleOverwrite = answer
       const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: OVERWRITE_QUESTION, items: [] }
       hands.sendFromFlow({ type: 'overwriteQuestionRaised', question })
@@ -574,7 +582,7 @@ export function documentFileFlowOf(
   // A handed document is asked the same way: the person answers, never the caller (JDG-130).
   /** @purity non-pure */
   function askHowToOpen(discarded: Document, incomingFile: IncomingFile) {
-    return new Promise<OpenChoice | null>((answer) => {
+    return new Promise<OpenChoice | null>(/** @purity non-pure */ (answer) => {
       settleOpenChoice = answer
       hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded), incomingFile })
     })
@@ -586,7 +594,7 @@ export function documentFileFlowOf(
     mergeCandidates: readonly MergeCandidateLine[],
     unreadColumns: readonly string[],
   ): Promise<MergeMapping | null> {
-    return new Promise<MergeMapping | null>((answer) => {
+    return new Promise<MergeMapping | null>(/** @purity non-pure */ (answer) => {
       settleMergeMapping = answer
       hands.sendFromFlow({ type: 'mergeMappingAsked', mergeCandidates, unreadColumns })
     })
@@ -599,7 +607,10 @@ export function documentFileFlowOf(
     if (store === undefined) return hands.endFileOperation(DOCUMENT_OPEN_FAILED)
     const opening = openRoute === 'reopen' ? reopenDocumentIntoHold(hands, flow, store) : openDocumentIntoHold(hands, flow, store, openRoute)
     void opening
-      .catch(() => hands.raiseNotice(READING_BROKE_REASON, null))
+      .catch(/** @purity non-pure */ (error: unknown) => {
+        writePageLog('error', 'reading a document file broke', error)
+        hands.raiseNotice(READING_BROKE_REASON, null)
+      })
       .finally(() => hands.endFileOperation(DOCUMENT_OPEN_FAILED))
   }
 
@@ -612,7 +623,10 @@ export function documentFileFlowOf(
     // OP-10 gives the written copy the startup template's place; the held document keeps its own.
     const asked = viewPlace.documentToWrite(hands.readHeld().document)
     void documentFileWriting(hands, flow, store, asked, writeForm)
-      .catch(() => hands.raiseNotice(WRITING_BROKE_REASON, null))
+      .catch(/** @purity non-pure */ (error: unknown) => {
+        writePageLog('error', 'writing a document file broke', error)
+        hands.raiseNotice(WRITING_BROKE_REASON, null)
+      })
       .finally(() => hands.endFileOperation(DOCUMENT_FILE_WRITE_ENDED))
   }
 
@@ -892,9 +906,9 @@ export async function openDocumentIntoHold(
   const importing = {
     incoming,
     format: readIn.format,
-    validationPassed: true,
-    anotherOpenInProgress: false,
-    unsavedEditsDiscardConfirmed: isDiscardConfirmed,
+    isValidationPassed: true,
+    isAnotherOpenInProgress: false,
+    isUnsavedEditsDiscardConfirmed: isDiscardConfirmed,
     merge: null,
     defaultSettings: DEFAULT_DOCUMENT_SETTINGS,
     importSessionId: crypto.randomUUID(),
@@ -917,6 +931,9 @@ export async function openDocumentIntoHold(
         incomingUid: candidate.incomingTaskUid,
         currentName: candidate.currentTaskName,
         incomingName: candidate.incomingTaskName,
+        ...(candidate.alsoMatchedByOrigin === undefined
+          ? {}
+          : { originMatchedName: candidate.alsoMatchedByOrigin.incomingTaskName }),
       })),
       newer.couldNotBeRead,
     )
@@ -958,8 +975,6 @@ async function reopenDocumentIntoHold(
   if (openedFile.kind === 'none') return
   await openDocumentIntoHold(hands, flow, store, OPEN_ROUTE_REOPEN)
 }
-
-export const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89'
 
 // Spec: FR-156, BK-4, IMPS-745
 // Why: MSPDI holds no zone, so a read MSPDI is the PC's standard time, told to nobody (FR-156).
@@ -1110,7 +1125,7 @@ async function backupHeldDocumentToFile(
     bytes: new TextEncoder().encode(savedDocumentText(saved, readInstantOfWrite())),
     suggestedFileName: delayFixBackupFileNameOf(saved.scheduleData.project?.title ?? '', readLocalMoment(), extension),
     extension,
-    shouldBecomeOpenedFile: false,
+    isBecomingOpenedFile: false,
     askToWriteOver: async (there) => there.kind === 'empty' || (await flow.askToWriteOverDestination()),
   })
   if (writing.ok) return hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)
@@ -1228,6 +1243,14 @@ async function rasteredContent(
     hands.raiseNotice(SEAM_ABSENT_REASON, null)
     return null
   }
+  const pngBytes = await pngOrNotice(hands, seam, scene)
+  return pngBytes === null ? null : { bytes: pngBytes }
+}
+
+// Spec: IO-4, IX-6, FR-025
+// Why: the one PNG road of a saved picture and a copied one (H08); null after it told why.
+/** @purity non-pure */
+export async function pngOrNotice(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array | null> {
   const painted = await exportPng(seam, scene)
   if (!painted.ok) {
     hands.raiseNotice(HEIGHT_CEILING_REASON, null)
@@ -1237,7 +1260,7 @@ async function rasteredContent(
     hands.raiseNotice(NOTICE_REASON_OF_RASTER_FAULT[painted.png.fault.reason], null)
     return null
   }
-  return { bytes: painted.png.pngBytes }
+  return painted.png.pngBytes
 }
 
 // Spec: IO-7

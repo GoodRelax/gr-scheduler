@@ -41,6 +41,7 @@ function isLater(a: string, b: string): boolean {
 
 const epochOf = (iso: string): number => Date.parse(iso) / 1000
 
+// Spec: AG-12, FR-150
 describe('CR-799 the version of a build is the commit instant: builtAt for people, a semver core for installers', () => {
   it('the specification example: 2026-01-05T00:12:34Z gives builtAt as written and semver 2026.105.1234', async () => {
     const version = await versionOfInstant(epochOf('2026-01-05T00:12:34Z'))

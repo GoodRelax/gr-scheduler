@@ -67,6 +67,7 @@ async function makeUnsaved(built: ShellStage): Promise<void> {
   expect(built.loop.hasUnsavedEdits(), 'premise: the edit is unsaved').toBe(true)
 }
 
+// Spec: OP-19, OP-4
 describe('CR-858 the manuscript these cases are driven by', () => {
   it('Given the requirements When OP-19 is read Then its MUST sentence and its OP-4 MUST sentence stand word for word', () => {
     expect(REQUIREMENTS).toContain(unbroken(OP_19_MUST))
@@ -75,6 +76,7 @@ describe('CR-858 the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: OP-19, U-56, QN-5
 describe('OP-19 -- a dropped GRS JSON or single .html opens as a replace without U-56', () => {
   it('Given nothing unsaved When a GRS JSON is dropped Then no U-56, no QN-5, and the document is the dropped one', async () => {
     const built = await shellStage()
@@ -117,6 +119,7 @@ describe('OP-19 -- a dropped GRS JSON or single .html opens as a replace without
   })
 })
 
+// Spec: OP-19, U-56
 describe('OP-19 -- every dropped format replaces; the file dialog still asks the 3 choices', () => {
   it('Given an MSPDI XML When it is dropped Then no U-56 and the document is the dropped one', async () => {
     const built = await shellStage()

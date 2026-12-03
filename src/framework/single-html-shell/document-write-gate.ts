@@ -1,0 +1,320 @@
+// File: SingleHtmlShell frame loop: carries document writes and replacements through the write gate (WS-2, WS-6, WS-7, table T-230) -- holds the held document, tells the gate's refusal (table T-233), puts the view place write (OP-10) through the same gate, fits the choice and the preview to the document after a write, and delivers the change to the watchers (HS-12).
+// @unit      UF-239  (docs/spec/05-07-design.md, table T-075)
+// @component SingleHtmlShell, layer Framework (table T-062)
+// @purity    non-pure
+
+import type { Document } from '../../entity/document-model/document/document'
+import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { selectionWithinSchedule, type Selection } from '../../entity/document-model/selection/selection'
+import {
+  emptyHistory,
+  NOT_STORED_LIMITS,
+  type EditHistory,
+  type HistoryLimits,
+} from '../../entity/document-model/edit-history/edit-history'
+import { drawnTipLanePercentsOf } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import {
+  applyDocumentChange,
+  replaceDocument,
+  type ChangeAudience,
+  type DocumentCommand,
+  type DocumentHolder,
+  type HeldDocument,
+  type PlanRefusal,
+  type ReplacementCall,
+  type ReplacementRefusal,
+  type ReplaceOutcome,
+  type WriteMoment,
+} from '../../use-case/apply-document-change/apply-document-change'
+import { listsOf, type SettingsLimits } from '../../use-case/edit-document/edit-document'
+import type { ScreenSession, SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
+import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
+import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
+import { drainFieldEditNotices, noteChoiceMoved } from './field-entry'
+import { readInstantOfWrite } from './clock-readers'
+import { RECOUNTED_PERCENT_COMPLETE_REASON, reasonOfWriteRefusal } from './outcome-notices-and-questions'
+import {
+  isChangingDocumentIn,
+  isDeliveringNoticesIn,
+  isEditingFieldIn,
+  isQuestionAskedIn,
+  selectedObjectsIn,
+} from './screen-session-queries'
+import { showDelayDiagnostics } from './delay-diagnostics-hold'
+import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
+import type { AgentApiWiring, FrameLoopHands, FrameLoopParts, FrameValues } from './frame-loop'
+
+const BYTES_PER_MEGABYTE = 1024 * 1024
+
+export const HISTORY_LIMITS: HistoryLimits = {
+  maxSteps: NOT_STORED_LIMITS['S-94'],
+  // Trap: S-95 is in megabytes; read as bytes, every write collapses the history to one step.
+  maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * BYTES_PER_MEGABYTE,
+}
+
+/** @purity pure */
+export function undoneStepCount<TStep>(history: EditHistory<TStep>): number {
+  return history.undone.length
+}
+
+const DOCUMENT_REPLACED: SessionEvent = { type: 'documentReplaced' }
+// Why: only an open that replaces and a fresh start drop the screen drafts; undo, merge and writes keep them (T-280).
+const DOCUMENT_REPLACED_BY_OPEN_OR_NEW: SessionEvent = { type: 'documentReplacedByOpenOrNew' }
+const OPEN_OR_NEW_ROWS: ReadonlySet<ReplacementCall['row']> = new Set(['RD-4', 'RD-7'])
+export const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false }
+const DOCUMENT_BACK_TO_SAVED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: true }
+// Why: null for the open road's rows, which land as documentOpenLanded with the choice they carry.
+const LANDING_OF_REPLACEMENT_ROW: Readonly<Record<ReplacementCall['row'], SessionEvent | null>> = {
+  'RD-1': DOCUMENT_EDIT_LANDED,
+  'RD-2': DOCUMENT_EDIT_LANDED,
+  'RD-3': null,
+  'RD-4': null,
+  'RD-6': { type: 'startupDocumentHeld' },
+  'RD-7': { type: 'newDocumentLanded' },
+}
+
+/** @purity pure */
+function landingOfReplacement(row: ReplacementCall['row'], isBackToSavedDocument: boolean): SessionEvent | null {
+  const landing = LANDING_OF_REPLACEMENT_ROW[row]
+  return landing === DOCUMENT_EDIT_LANDED && isBackToSavedDocument ? DOCUMENT_BACK_TO_SAVED : landing
+}
+
+/** @purity pure */
+function resourcePruningOf(session: ScreenSession, schedule: Document['scheduleData']): readonly SessionEvent[] {
+  const chosen = session.selection.chosenResources
+  const kept = chosen.filter((uid) => listsOf(schedule).resources.some((one) => one.uid === uid))
+  return kept.length === chosen.length ? [] : [{ type: 'resourcesPicked', chosenResources: kept }]
+}
+
+/** @purity pure */
+export function historyStepsOf(
+  replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome,
+): NonNullable<AgentApiWiring['historySteps']> {
+  return {
+    /** @purity non-pure */
+    undoStep: (expectedStamp, writer) => replaceAt({ row: 'RD-1', writer }, expectedStamp),
+    /** @purity non-pure */
+    redoStep: (expectedStamp, writer) => replaceAt({ row: 'RD-2', writer }, expectedStamp),
+  }
+}
+
+// Why: an Agent API write lands through the holder only; the screen's own writes send the event in writeDocument (FR-100).
+/** @purity pure */
+export function agentHolderOf(holder: DocumentHolder, landed: () => void): DocumentHolder {
+  return {
+    /** @purity semi-pure-mutable */
+    read(): HeldDocument {
+      return holder.read()
+    },
+    /** @purity non-pure */
+    replace(next: HeldDocument): void {
+      const before = holder.read().document
+      holder.replace(next)
+      // Why: a write that left the document as it was raises no unsaved edits (FR-100, JDG-2421).
+      if (next.document !== before) landed()
+    },
+  }
+}
+
+// Spec: IMPS-1958
+/** @purity pure */
+function taskGroupsWithinSchedule(session: ScreenSession, schedule: Document['scheduleData']): readonly string[] {
+  const chosenTaskGroups = session.selection.chosenTaskGroups
+  const kept = chosenTaskGroups.filter((taskGroupId) => listsOf(schedule).taskGroups.some((one) => one.id === taskGroupId))
+  return kept.length === chosenTaskGroups.length ? chosenTaskGroups : kept
+}
+
+// Spec: HF-15, HF-17, OP-10
+// Why: the left edge stays the stored one; a document with no stored place has no day, so it names none (OP-10 asks).
+/** @purity pure */
+export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace {
+  const place = scrollPlaceOf(stored)
+  const left = place === null ? { leftEdgeDay: '', leftEdgeDayOffsetPercent: 0 } : place
+  return { type: 'fixed', leftEdgeDay: left.leftEdgeDay, leftEdgeDayOffsetPercent: left.leftEdgeDayOffsetPercent, ...top }
+}
+
+// Spec: HF-15, HF-17, OP-10, CM-111
+// Why: a zoom the picture holds unstored goes with the place, or the write snaps the picture back.
+/** @purity non-pure */
+export function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void {
+  hands.writeDocument([{ type: 'editDocumentSettings', set: { ...frame.unstoredZoom, scrollPosition: place } }], frame)
+}
+
+/** @purity non-pure */
+export function documentHolderOf(first: Document, partsOf: () => FrameLoopParts, stampWatermark: () => void): DocumentHolder {
+  let held: HeldDocument = { document: first, history: emptyHistory() }
+  return {
+    /** @purity semi-pure-mutable */
+    read(): HeldDocument {
+      return held
+    },
+    // Spec: IMPS-871
+    /** @purity non-pure */
+    replace(next: HeldDocument): void {
+      if (next.document !== held.document) {
+        stampWatermark()
+      }
+      held = next
+      const parts = partsOf()
+      const session = parts.readSession()
+      const schedule = held.document.scheduleData
+      pruneChoiceTo(parts, selectionWithinSchedule(selectedObjectsIn(session), schedule), taskGroupsWithinSchedule(session, schedule))
+      for (const pruned of resourcePruningOf(parts.readSession(), held.document.scheduleData)) parts.sendToSession(pruned, null)
+      // Trap: Agent API writes reach only this door; without this ask they are never painted.
+      if (parts.isSizeSettled()) parts.ask()
+    },
+  }
+}
+
+// Why: the delivery window is changeDeliveryStateMachine.delivering; RS-23 returns from its exit.
+/** @purity pure */
+export function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: Parameters<typeof notifyChangeWatchers>[0]): ChangeAudience {
+  return {
+    /** @purity non-pure */
+    deliver(document: Document, hasUpdatedSchedule: boolean): void {
+      const parts = partsOf()
+      parts.sendToSession(DOCUMENT_REPLACED, null)
+      try {
+        // Why: the AI writes back against the saved file, so the notice carries the lower line's AT-140, not the held one (HS-12).
+        const handed = documentStampedAt(document, parts.documentFileFlow.readFileSaved().fileSavedAt)
+        const outcome = notifyChangeWatchers(changeWatchers, { document: handed, hasUpdatedSchedule })
+        parts.sendToSession({ type: 'changeDelivered', silentWatchers: outcome.failures.length }, null)
+      } catch (fault) {
+        // Trap: the window must close on a throw too, or WS-2 refuses every later write.
+        parts.sendToSession({ type: 'changeDelivered', silentWatchers: 0 }, null)
+        throw fault
+      }
+    },
+  }
+}
+
+/** @purity non-pure */
+function raiseWriteRefusal(hands: FrameLoopHands, refusal: PlanRefusal | ReplacementRefusal): void {
+  const reason = reasonOfWriteRefusal(refusal)
+  if (reason === null) return
+  hands.raiseNotice(reason, null)
+}
+
+// Spec: IMPS-1780
+/** @purity semi-pure-mutable */
+export function settingsLimitsOf(frame: FrameValues | null): SettingsLimits {
+  const { zoomMin, zoomMax } = zoomStepAndBounds()
+  return {
+    zoomMin,
+    zoomMax,
+    taskGroupAreaWidthWithoutPanels:
+      frame === null
+        ? 0
+        // Trap: the frame's DRAWN panel widths, as the regions are: a stored one drifts the sum by a held divider's
+      // travel, and FR-039 scales S-79 on the way into a drawing, so it would not add back up to the canvas.
+      : frame.regions.taskGroupArea.width +
+          frame.regions.taskGroupPanel.width +
+          frame.regions.propertiesPanel.width,
+  }
+}
+
+/** @purity non-pure */
+export function pruneChoiceTo(hands: FrameLoopHands, remainingObjects: Selection, chosenTaskGroups = hands.readSession().selection.chosenTaskGroups): Selection {
+  const session = hands.readSession()
+  if (remainingObjects !== selectedObjectsIn(session) || chosenTaskGroups !== session.selection.chosenTaskGroups) {
+    hands.sendToSession({ type: 'selectionPruned', remainingObjects, chosenTaskGroups }, null)
+    noteChoiceMoved(hands, null)
+  }
+  return selectedObjectsIn(hands.readSession())
+}
+
+// Spec: WS-2, AG-9
+/** @purity non-pure */
+function collectWriteMoment(hands: FrameLoopHands, isSettlingFieldCommit = false): WriteMoment {
+  if (!isSettlingFieldCommit) drainFieldEditNotices(hands, hands.readValues())
+  const session = hands.readSession()
+  return {
+    gestureInFlight: isChangingDocumentIn(session),
+    editingInPlace: !isSettlingFieldCommit && isEditingFieldIn(session),
+    questionAsked: isQuestionAskedIn(session),
+    deliveringNotices: isDeliveringNoticesIn(session),
+  }
+}
+
+// Spec: IMPS-465
+/** @purity non-pure */
+export function writeDocument(
+  parts: FrameLoopParts,
+  commands: readonly DocumentCommand[],
+  frame: FrameValues,
+  isSettlingFieldCommit = false,
+): void {
+  const settingsLimits = settingsLimitsOf(frame)
+  const documentBefore = parts.readHeld().document
+  const outcome = applyDocumentChange(
+    {
+      commands,
+      expectedStamp: parts.readHeld().document.documentStamp,
+      moment: collectWriteMoment(parts, isSettlingFieldCommit),
+      historyLimits: HISTORY_LIMITS,
+      settingsLimits,
+      defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
+      newTaskGroupId: crypto.randomUUID(),
+      editedBy: EDITED_BY_SCREEN,
+      updatedAt: readInstantOfWrite(),
+      drawnTipLanePercents: drawnTipLanePercentsOf(documentBefore.scheduleData, frame.layout, frame.geometry.commentBoxes),
+    },
+    parts.documentHolder,
+    parts.changeAudience,
+  )
+  if (outcome.ok) {
+    if (parts.readHeld().document !== documentBefore) parts.sendToSession(DOCUMENT_EDIT_LANDED, frame)
+    parts.shownTasks.holdCreatedTasks(documentBefore.scheduleData, parts.readHeld().document.scheduleData)
+    const recounted = outcome.report.recountedTaskUids.length
+    if (recounted > 0) parts.raiseNotice(RECOUNTED_PERCENT_COMPLETE_REASON, recounted)
+    return
+  }
+  raiseWriteRefusal(parts, outcome.refusal)
+}
+
+/** @purity non-pure */
+export function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall): boolean {
+  // Trap: the held stamp, not the incoming one, which would refuse every replacement.
+  const outcome = replaceHeldDocumentAt(parts, call, parts.readHeld().document.documentStamp)
+  if (!outcome.ok) raiseWriteRefusal(parts, outcome.refusal)
+  return outcome.ok
+}
+
+/** @purity non-pure */
+export function replaceHeldDocumentAt(parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp']): ReplaceOutcome {
+  const outcome = replaceDocument(
+    {
+      expectedStamp,
+      moment: collectWriteMoment(parts),
+      call,
+      defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
+      newTaskGroupId: crypto.randomUUID(),
+    },
+    parts.documentHolder,
+    parts.changeAudience,
+  )
+  if (!outcome.ok) return outcome
+  // Trap: roads outside a happening reach here, and nothing else clears the preview for them.
+  parts.pointerPress.forgetPreview()
+  const landing = landingOfReplacement(call.row, parts.readHeld().document === parts.readSavedDocument())
+  if (landing !== null) parts.sendToSession(landing, parts.readValues())
+  if (OPEN_OR_NEW_ROWS.has(call.row)) parts.heldViewPlace.leaveStartupTemplate()
+  if (OPEN_OR_NEW_ROWS.has(call.row)) parts.sendToSession(DOCUMENT_REPLACED_BY_OPEN_OR_NEW, parts.readValues())
+  if (call.row === 'RD-7') parts.documentFileFlow.forgetOpenedFile()
+  // Trap: the rows that make it another document, or an arriving document is drawn at the fit the one before it was given.
+  if (call.row === 'RD-4' || call.row === 'RD-6' || call.row === 'RD-7') {
+    parts.heldViewPlace.forgetFitForNoPlace()
+    parts.shownTasks.noteDocumentReplaced(() => showDelayDiagnostics(parts, false))
+  }
+  if (parts.isSizeSettled()) parts.ask()
+  return outcome
+}
+
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/01-04-requirements.md (table T-229)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-229, ED-1
+export const EDITED_BY_SCREEN = 'user'
+// </generated>

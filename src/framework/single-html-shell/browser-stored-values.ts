@@ -37,15 +37,15 @@ export function readBrowserStored(row: BrowserStoredRow): string | null {
   }
 }
 
-// Spec: WP-7
+// Spec: WP-7, IO-5, RS-92
 // Why: a host that refuses storage (a private window, a full quota) keeps the value for this session only, which
-// is the screen value's own life (WP-9); table T-233 has no reason row to tell it, so the refusal is not told.
+// is the screen value's own life (WP-9); the caller tells the refusal, so the author does not expect it next time.
 /** @purity non-pure */
-export function writeBrowserStored(row: BrowserStoredRow, value: string): void {
+export function writeBrowserStored(row: BrowserStoredRow, value: string, tellRefusal: () => void): void {
   try {
     globalThis.localStorage?.setItem(BROWSER_STORED_KEY[row], value)
   } catch {
-    return
+    tellRefusal()
   }
 }
 

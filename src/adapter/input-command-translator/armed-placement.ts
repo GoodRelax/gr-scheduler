@@ -4,6 +4,7 @@
 // @purity    pure
 
 import {
+  nextIssuedUid,
   taskByUid,
   type CalendarDay,
 } from '../../entity/document-model/schedule/schedule'
@@ -29,7 +30,6 @@ import {
   dayAtX,
   hasDraggedPastThreshold,
   milestoneGlyphOf,
-  nextIssuedUid,
   nothingToDo,
   snapMinutesOfView,
   taskGroupAtY,
@@ -146,7 +146,7 @@ interface DraggedDays {
   readonly early: CalendarDay
   readonly late: CalendarDay
   readonly taskGroupId: string
-  readonly dragged: boolean
+  readonly isDragged: boolean
 }
 
 // Spec: PTD-4, FR-001, TC-1, TC-3, AR-2, AR-3, TC-10, TC-6, TC-7, TC-8
@@ -156,7 +156,7 @@ function createdTaskWrite(context: InputContext, drag: ArmedDrag, days: DraggedD
   const shape = createdShapeOf(armed)
   if (shape === null) return CONSUMED_ELSEWHERE
   const isMilestone = 'milestoneShape' in shape
-  if (!isMilestone && !days.dragged) return nothingToDo('barShapeReleasedWithoutADrag')
+  if (!isMilestone && !days.isDragged) return nothingToDo('barShapeReleasedWithoutADrag')
   const pull = {
     pressX: drag.press.at.x,
     releaseX: drag.release.x,
@@ -209,7 +209,7 @@ export function commandFromArmed(
   const dragged = hasDraggedPastThreshold(press, release)
 
   if (armed.kind === 'taskShapeArmed' || armed.kind === 'milestoneShapeArmed') {
-    return createdTaskWrite(context, { press, release, armed }, { from, early, late, taskGroupId, dragged })
+    return createdTaskWrite(context, { press, release, armed }, { from, early, late, taskGroupId, isDragged: dragged })
   }
 
   if (armed.kind === 'commentBoxArmed') return commentBoxPlacement(context, press)

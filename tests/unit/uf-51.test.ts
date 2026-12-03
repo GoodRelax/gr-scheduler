@@ -168,7 +168,7 @@ interface HandleSpec {
   readonly size?: number
   readonly queried?: FilePermissionState
   readonly requested?: FilePermissionState
-  // Why: PND-105 -- a browser that has handles but neither permission member.
+  // Why: a browser that has handles but neither permission member.
   readonly withoutPermissionApi?: boolean
   readonly getFileFails?: Failure
   readonly queryFails?: Failure
@@ -377,6 +377,7 @@ async function opened(spec: HandleSpec): Promise<{ store: FileStore; fake: Handl
   return { store, fake }
 }
 
+// Spec: LY-5
 describe('LY-5 -- the browser arrives in a parameter', () => {
   it('runs in a process that has no window at all', async () => {
     expect(
@@ -405,6 +406,7 @@ describe('LY-5 -- the browser arrives in a parameter', () => {
   })
 })
 
+// Spec: OP-2, OP-4, FR-028
 describe('construction -- the drop surface (OP-2, OP-4)', () => {
   it('registers for dragover and for drop, before anything is asked of it', () => {
     const fake = browser({ opens: 'noApi', saves: 'noApi' })
@@ -453,6 +455,7 @@ describe('construction -- the drop surface (OP-2, OP-4)', () => {
   })
 })
 
+// Spec: OP-3, FR-060, S-113, FR-023
 describe("readFileToOpen('chooser') -- the ordinary path", () => {
   it('asks for one file and applies no filter (OP-3; PND-104)', async () => {
     const fake = fileHandle({ name: 'plan.json' })
@@ -531,6 +534,7 @@ describe("readFileToOpen('chooser') -- the ordinary path", () => {
   })
 })
 
+// Spec: T-024
 describe('表 T-024 -- the bytes cross unchanged, in both directions', () => {
   for (const form of T_024_FORMS) {
     it(`${form.row}: reads ${form.fileName} byte for byte, adding no BOM`, async () => {
@@ -567,6 +571,7 @@ describe('表 T-024 -- the bytes cross unchanged, in both directions', () => {
   }
 })
 
+// Spec: FR-060, FR-028
 describe('readOpenedFileState -- what may be overwritten right now', () => {
   it('says none before anything has been opened', async () => {
     const store = fileSystemAccessFileStore(browser({ opens: 'noApi', saves: 'noApi' }).environment)
@@ -615,6 +620,7 @@ describe('readOpenedFileState -- what may be overwritten right now', () => {
   })
 })
 
+// Spec: FR-060, NT-1, FR-028
 describe('restoreOpenedFilePermission -- FR-060 offers the way back', () => {
   it('answers none, and asks the browser nothing, when no file is remembered', async () => {
     const store = fileSystemAccessFileStore(browser({ opens: 'noApi', saves: 'noApi' }).environment)
@@ -678,6 +684,7 @@ describe('restoreOpenedFilePermission -- FR-060 offers the way back', () => {
   })
 })
 
+// Spec: FR-060, NT-1, FR-028
 describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', () => {
   it('refuses with noOpenedFile when nothing has been opened', async () => {
     const store = fileSystemAccessFileStore(browser({ opens: 'noApi', saves: 'noApi' }).environment)
@@ -776,18 +783,19 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
   })
 })
 
+// Spec: FR-096, T-024, FR-060, FR-028, DI-4, DI-1, DI-3, NT-7
 describe('writeChosenFile -- a file the person points at', () => {
   // Why: the answer to askToWriteOver is the near side's -- the store does
   // not judge -- so the stand-in here simply says yes.
   const request = (
-    over: Partial<{ suggestedFileName: string; extension: string; shouldBecomeOpenedFile: boolean }>,
+    over: Partial<{ suggestedFileName: string; extension: string; isBecomingOpenedFile: boolean }>,
   ): ChosenFileWrite => ({
     bytes: GRS_JSON_BYTES,
     suggestedFileName: over.suggestedFileName ?? 'plan.json',
     // Why: the default is deliberately one no row carries, so cases not
     // about the chooser get no types entry they never look at.
     extension: over.extension ?? AN_EXTENSION_NO_ROW_CARRIES,
-    shouldBecomeOpenedFile: over.shouldBecomeOpenedFile ?? true,
+    isBecomingOpenedFile: over.isBecomingOpenedFile ?? true,
     askToWriteOver: () => Promise.resolve(true),
   })
 
@@ -877,7 +885,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     const store = fileSystemAccessFileStore(
       browser({ opens: 'noApi', saves: { handle: chosen.handle } }).environment,
     )
-    await store.writeChosenFile(request({ shouldBecomeOpenedFile: true }))
+    await store.writeChosenFile(request({ isBecomingOpenedFile: true }))
     await expect(store.readOpenedFileState()).resolves.toEqual({
       kind: 'writable',
       fileName: 'saved.json',
@@ -894,7 +902,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     await store.readFileToOpen('chooser')
     store.adoptFileReadToOpen()
     const writing = await store.writeChosenFile(
-      request({ suggestedFileName: 'picture.svg', shouldBecomeOpenedFile: false }),
+      request({ suggestedFileName: 'picture.svg', isBecomingOpenedFile: false }),
     )
     expect(writing.ok).toBe(true)
     if (!writing.ok) return
@@ -910,7 +918,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     const store = fileSystemAccessFileStore(
       browser({ opens: 'noApi', saves: { handle: picture.handle } }).environment,
     )
-    const writing = await store.writeChosenFile(request({ shouldBecomeOpenedFile: false }))
+    const writing = await store.writeChosenFile(request({ isBecomingOpenedFile: false }))
     expect(writing).toEqual({ ok: true, openedFile: { kind: 'none' } })
     await expect(store.readOpenedFileState()).resolves.toEqual({ kind: 'none' })
   })
@@ -979,7 +987,7 @@ describe('writeChosenFile -- a file the person points at', () => {
         bytes: GRS_JSON_BYTES,
         suggestedFileName: 'plan.json',
         extension: '.json',
-        shouldBecomeOpenedFile: true,
+        isBecomingOpenedFile: true,
         askToWriteOver: (destination) => {
           asked.push(destination)
           log.push('asked')
@@ -1050,7 +1058,7 @@ describe('writeChosenFile -- a file the person points at', () => {
   })
 
   it('leaves the opened file untouched when the write was called off', async () => {
-    // Why: shouldBecomeOpenedFile is about a write that HAPPENED; a refusal
+    // Why: isBecomingOpenedFile is about a write that HAPPENED; a refusal
     // that still moved FR-060's target would misdirect the next overwrite.
     const alreadyOpen = fileHandle({ name: 'plan.json' })
     const chosen = fileHandle({ name: 'their-name.json', bytes: MSPDI_BYTES })
@@ -1070,6 +1078,7 @@ describe('writeChosenFile -- a file the person points at', () => {
   })
 })
 
+// Spec: CN-2, LM-14, FR-060
 describe('where the API is absent -- CN-2 / LM-14', () => {
   it('answers unavailable rather than inventing a way to open a file', async () => {
     const store = fileSystemAccessFileStore(browser({ opens: 'noApi', saves: 'noApi' }).environment)
@@ -1089,7 +1098,7 @@ describe('where the API is absent -- CN-2 / LM-14', () => {
       bytes: GRS_JSON_BYTES,
       suggestedFileName: 'plan.json',
       extension: '.json',
-      shouldBecomeOpenedFile: true,
+      isBecomingOpenedFile: true,
       askToWriteOver: () => Promise.resolve(true),
     })
     expect(writing.ok).toBe(false)
@@ -1119,6 +1128,7 @@ describe('where the API is absent -- CN-2 / LM-14', () => {
   })
 })
 
+// Spec: OP-2, OP-11, OP-3, FR-028
 describe("readFileToOpen('drop') -- the drop route (OP-2)", () => {
   it('takes the file DURING the event, because that is when it exists', async () => {
     const fake = browser({ opens: 'noApi', saves: 'noApi' })
@@ -1335,6 +1345,7 @@ describe("readFileToOpen('drop') -- the drop route (OP-2)", () => {
   })
 })
 
+// Spec: T-024a, OP-2
 describe('表 T-024a OP-2 -- one entry, and both routes end in the same place', () => {
   for (const route of T_024A_OP2_ROUTES) {
     it(`${route}: hands back the bytes and leaves the same file overwritable`, async () => {
@@ -1365,6 +1376,7 @@ describe('表 T-024a OP-2 -- one entry, and both routes end in the same place', 
   }
 })
 
+// Spec: FR-028, NT-3a
 describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', () => {
   const situations: Record<FileStoreFaultReason, () => Promise<{ reason: string; what: string }>> = {
     canceled: async () => {
@@ -1430,7 +1442,7 @@ describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', ()
         bytes: GRS_JSON_BYTES,
         suggestedFileName: 'plan.json',
         extension: '.json',
-        shouldBecomeOpenedFile: true,
+        isBecomingOpenedFile: true,
         askToWriteOver: () => Promise.resolve(true),
       }),
     ).resolves.toBeDefined()
@@ -1474,6 +1486,7 @@ describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', ()
   })
 })
 
+// Spec: OP-8
 describe('boundaries', () => {
   it('treats a chooser that came back with no file as canceled', async () => {
     const store = fileSystemAccessFileStore(
@@ -1520,6 +1533,7 @@ describe('boundaries', () => {
   })
 })
 
+// Spec: T-290
 describe('adoptFileReadToOpen -- only a replace makes the file read the opened file (DFC-1224, T-290)', () => {
   it('a chooser read alone leaves the opened file as it was', async () => {
     const first = fileHandle({ name: 'plan.json' })

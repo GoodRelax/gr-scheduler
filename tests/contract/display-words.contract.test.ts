@@ -680,6 +680,7 @@ const ONE_FIX_LOGGED = {
   proposals: [],
   log: [{
     fixedAt: '2027-05-02T09:00:00',
+    fixedBy: { type: 'user' as const },
     order: 0,
     fixRow: 'FA-11',
     findingRow: 'VC-11',
@@ -1706,17 +1707,25 @@ for (const entry of GENERATED['hintLines'] ?? []) {
   })
 }
 
-// Spec: FR-069
+// Why: the build line fills {version} with the page's stamp; the stamp is put back as the slot to hold the line to
+// the written word.
+const PAGE_BUILT_AT = '2026-11-30T08:10:23Z'
+const HELP_SHOWN_ON_A_BUILT_PAGE: Frame = {
+  ...HELP_SHOWN,
+  readings: { ...HELP_SHOWN.readings, buildVersionUtc: PAGE_BUILT_AT },
+}
+
+// Spec: FR-069, IMPS-2011
 for (const entry of GENERATED['helpLegal'] ?? []) {
-  const part = keyOf('helpLegal', entry) as 'licensedUnder' | 'fullText'
+  const part = keyOf('helpLegal', entry) as 'licensedUnder' | 'fullText' | 'buildVersion'
   place({
     section: 'helpLegal',
     key: part,
     field: 'text',
     unit: 'UF-66',
     what: `the help's license word ${part}`,
-    frame: HELP_SHOWN,
-    read: (view) => view.helpModal?.helpLegal[part],
+    frame: part === 'buildVersion' ? HELP_SHOWN_ON_A_BUILT_PAGE : HELP_SHOWN,
+    read: (view) => view.helpModal?.helpLegal[part]?.split(PAGE_BUILT_AT).join('{version}'),
   })
 }
 
@@ -2122,7 +2131,6 @@ for (const entry of GENERATED['readOnlySettings'] ?? []) {
 }
 
 // Spec: FO-18, IMPS-2009, T-224
-// Why: CR-856 -- the heading and the item names of the document information group, read off the settings face.
 for (const entry of GENERATED['documentInfo'] ?? []) {
   const part = keyOf('documentInfo', entry)
   place({
@@ -3028,7 +3036,9 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
 
       const printed = withSettingValues(withConverterAddress(withDownloadAddress(cell.word)))
       const on =
-        cell.section === 'helpNotes'
+        cell.section === 'helpLegal' && cell.key === 'buildVersion'
+          ? framesShowing(cell.word.split('{version}').join(PAGE_BUILT_AT), cell.language)
+          : cell.section === 'helpNotes'
           ? helpNoteFramesShowing(cell.key, cell.word, cell.language)
           : cell.section === 'scaleEcho'
             ? scaleEchoFramesShowing(cell.word, cell.language)

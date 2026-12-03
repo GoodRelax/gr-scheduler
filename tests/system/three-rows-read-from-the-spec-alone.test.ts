@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { rowOf } from './sws-case'
 
 const T023B: SpecTable = specTable('T-023b')
@@ -209,7 +209,6 @@ const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 // Why: the same handles the neighbouring System files use: the spec does not say how a part
 // is marked, and the shell writes the part's glossary name.
 const CANVAS = '[data-role="Schedule Canvas"] svg'
-const CANVAS_PART = '[data-role="Schedule Canvas"]'
 const TASK_GROUP_PANEL_BOX = '[data-role="Task Group Panel"]'
 const HELP = '[data-role="Help Window"]'
 
@@ -275,7 +274,7 @@ async function pressEntrance(page: Page, icon: string): Promise<boolean> {
   }, icon)
   if (at === null) return false
   await pressAt(page, at)
-  await page.waitForTimeout(500)
+  await nextPaint(page)
   return true
 }
 
@@ -293,10 +292,7 @@ async function armingOf(page: Page, icon: string): Promise<string | null> {
 /** @purity non-pure */
 async function cursorAt(page: Page, x: number, y: number): Promise<string> {
   await page.mouse.move(x, y)
-  return page.evaluate((part: string) => {
-    const surface = document.querySelector(part)
-    return surface instanceof HTMLElement ? surface.style.cursor : ''
-  }, CANVAS_PART)
+  return shownCursorAt(page, { x, y })
 }
 
 const REACH_PX = 160
@@ -456,7 +452,24 @@ async function faceIsUp(page: Page): Promise<boolean> {
 /** @purity non-pure */
 async function arm(page: Page, entrance: string): Promise<void> {
   expect(await pressEntrance(page, entrance), `the entrance ${entrance} is on the screen`).toBe(true)
-  expect(await armingOf(page, entrance), `${entrance} stands armed`).toBe('true')
+  await expect.poll(() => armingOf(page, entrance), `${entrance} stands armed`).toBe('true')
+}
+
+// Why: NT-7 asks only where table T-234 has a row, so the deletion either stands asked or has already landed.
+/** @purity non-pure */
+async function waitForTheDeletionAsked(page: Page): Promise<void> {
+  await expect
+    .poll(async () =>
+      (await readConfirmation(page)).length > 0 ||
+      (await page.evaluate((canvas: string) => document.querySelectorAll(`${canvas} polygon`).length, CANVAS)) === 0)
+    .toBe(true)
+}
+
+// Why: the deletion has been answered once no confirmation stands.
+/** @purity non-pure */
+async function waitForTheAnswerTaken(page: Page): Promise<void> {
+  await expect.poll(async () => (await readConfirmation(page)).length).toBe(0)
+  await nextPaint(page)
 }
 
 /** @purity non-pure */
@@ -475,11 +488,11 @@ async function placeAHighlightBox(page: Page): Promise<Drawn[]> {
   await page.mouse.down()
   await page.mouse.move(at.x + REACH_PX, at.y, { steps: 12 })
   await page.mouse.up()
-  await page.waitForTimeout(900)
 
-  const added = addedBy(before, await drawnElements(page))
-  expect(added.length, 'FR-019: the drag placed a highlight box').toBeGreaterThan(0)
-  return added
+  await expect
+    .poll(async () => addedBy(before, await drawnElements(page)).length, 'FR-019: the drag placed a highlight box')
+    .toBeGreaterThan(0)
+  return addedBy(before, await drawnElements(page))
 }
 
 // Spec: S-132, FR-019
@@ -527,20 +540,18 @@ for (const key of SK3_KEYS) {
 
       await page.mouse.move(BASE_SCREEN.width / 2, BASE_SCREEN.height / 2)
       await page.keyboard.press(SK2_KEY)
-      await page.waitForTimeout(400)
+      await nextPaint(page)
       await page.keyboard.press(key)
-      await page.waitForTimeout(700)
+      await waitForTheDeletionAsked(page)
       // Spec: NT-7
       await page.keyboard.press('y')
-      await page.waitForTimeout(1200)
 
-      expect(
-        await page.evaluate(
-          (canvas: string) => document.querySelectorAll(`${canvas} polygon`).length,
-          CANVAS,
-        ),
-        `SK-3 with ${key}: no task of the ${shapesBefore} drawn is left`,
-      ).toBe(0)
+      await expect
+        .poll(
+          () => page.evaluate((canvas: string) => document.querySelectorAll(`${canvas} polygon`).length, CANVAS),
+          `SK-3 with ${key}: no task of the ${shapesBefore} drawn is left`,
+        )
+        .toBe(0)
     } finally {
       await opened.close()
     }
@@ -564,12 +575,12 @@ test(`SK-3 / SL-1: the same ${SK3_KEYS[0]} leaves every task group standing`, as
       await pressEntrance(page, AGENT_API_ENTRANCE),
       `the entrance ${AGENT_API_ENTRANCE} is on the screen`,
     ).toBe(true)
-    expect(
-      await page.evaluate(
-        () => typeof (window as unknown as Record<string, unknown>).grSchedulerAgentApi,
-      ),
-      `pressing ${AGENT_API_ENTRANCE} publishes the Agent API, which is how the document is read`,
-    ).toBe('object')
+    await expect
+      .poll(
+        () => page.evaluate(() => typeof (window as unknown as Record<string, unknown>).grSchedulerAgentApi),
+        `pressing ${AGENT_API_ENTRANCE} publishes the Agent API, which is how the document is read`,
+      )
+      .toBe('object')
 
     const taskGroupsBefore = await readDocumentTaskGroupIds(page)
     const drawnBefore = await readDrawnTaskGroupNames(page)
@@ -577,17 +588,17 @@ test(`SK-3 / SL-1: the same ${SK3_KEYS[0]} leaves every task group standing`, as
 
     await page.mouse.move(BASE_SCREEN.width / 2, BASE_SCREEN.height / 2)
     await page.keyboard.press(SK2_KEY)
-    await page.waitForTimeout(400)
+    await nextPaint(page)
     expect(
       await readDocumentTaskGroupIds(page),
       'SK-2 selected but deleted nothing, so the task groups still stand at this point',
     ).toEqual(taskGroupsBefore)
 
     await page.keyboard.press(SK3_KEYS[0] as string)
-    await page.waitForTimeout(700)
+    await waitForTheDeletionAsked(page)
     const asked = await readConfirmation(page)
     await page.keyboard.press('y')
-    await page.waitForTimeout(1200)
+    await waitForTheAnswerTaken(page)
 
     // Spec: FR-032
     // Why: an equality of identifiers, not a floor on a count; names are not compared, since
@@ -617,17 +628,17 @@ test(`SK-3 / SL-1: ${SK3_KEYS[0]} takes a placed highlight box with it`, async (
 
     await page.mouse.move(BASE_SCREEN.width / 2, BASE_SCREEN.height / 2)
     await page.keyboard.press(SK2_KEY)
-    await page.waitForTimeout(400)
+    await nextPaint(page)
     await page.keyboard.press(SK3_KEYS[0] as string)
-    await page.waitForTimeout(700)
+    await waitForTheDeletionAsked(page)
     await page.keyboard.press('y')
-    await page.waitForTimeout(1200)
 
-    const left = (await drawnElements(page)).map((one) => `${one.tag}|${one.attrs}`)
-    expect(
-      marks.filter((mark) => left.includes(mark)),
-      'SL-1: the highlight box is among what SK-3 deletes, so nothing it drew is left',
-    ).toEqual([])
+    await expect
+      .poll(async () => {
+        const left = (await drawnElements(page)).map((one) => `${one.tag}|${one.attrs}`)
+        return marks.filter((mark) => left.includes(mark))
+      }, 'SL-1: the highlight box is among what SK-3 deletes, so nothing it drew is left')
+      .toEqual([])
   } finally {
     await opened.close()
   }
@@ -646,27 +657,23 @@ test('IN-4: with a face up and a holding armed, one Esc closes the face and leav
   try {
     await arm(page, HIGHLIGHT_BOX_ENTRANCE)
     await page.keyboard.press(SK13_KEY)
-    await page.waitForTimeout(900)
-    expect(await faceIsUp(page), `SK-13 (${SK13_KEY}) put a face up`).toBe(true)
+    await expect.poll(() => faceIsUp(page), `SK-13 (${SK13_KEY}) put a face up`).toBe(true)
     expect(
       await armingOf(page, HIGHLIGHT_BOX_ENTRANCE),
       'the holding survived the face being opened, so both tiers stand',
     ).toBe('true')
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(900)
-    expect(await faceIsUp(page), 'IN-4: the first Esc closed the face').toBe(false)
+    await expect.poll(() => faceIsUp(page), 'IN-4: the first Esc closed the face').toBe(false)
     expect(
       await armingOf(page, HIGHLIGHT_BOX_ENTRANCE),
       'IN-4: the first Esc consumed ONE tier, so the holding is still armed',
     ).toBe('true')
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(900)
-    expect(
-      await armingOf(page, HIGHLIGHT_BOX_ENTRANCE),
-      'IN-4: the second Esc consumed the next tier down, the holding',
-    ).not.toBe('true')
+    await expect
+      .poll(() => armingOf(page, HIGHLIGHT_BOX_ENTRANCE), 'IN-4: the second Esc consumed the next tier down, the holding')
+      .not.toBe('true')
   } finally {
     await opened.close()
   }
@@ -690,14 +697,10 @@ test('IN-4: with a notice up and a holding armed, one Esc clears the notice only
       await pressEntrance(page, UNFOLD_ALL_ENTRANCE),
       `the entrance ${UNFOLD_ALL_ENTRANCE} is on the screen`,
     ).toBe(true)
-    if ((await readNotices(page)).length > 0) {
-      await page.keyboard.press('Escape')
-      await page.waitForTimeout(900)
-    }
-    expect(
-      (await readNotices(page)).length,
-      'NT-8: the notice the set-up press may have raised is still standing',
-    ).toBe(0)
+    if ((await readNotices(page)).length > 0) await page.keyboard.press('Escape')
+    await expect
+      .poll(async () => (await readNotices(page)).length, 'NT-8: the notice the set-up press may have raised is still standing')
+      .toBe(0)
 
     await arm(page, COMMENT_BOX_ENTRANCE)
     await page.evaluate(() => {
@@ -709,29 +712,25 @@ test('IN-4: with a notice up and a holding armed, one Esc clears the notice only
         target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }))
       }
     })
-    await page.waitForTimeout(900)
-    const notices = await readNotices(page)
-
-    expect(notices.length, 'FR-076 / RS-11: dropping notes.txt told no reason').toBeGreaterThan(0)
+    await expect
+      .poll(async () => (await readNotices(page)).length, 'FR-076 / RS-11: dropping notes.txt told no reason')
+      .toBeGreaterThan(0)
     expect(
       await armingOf(page, COMMENT_BOX_ENTRANCE),
       'the holding survived a press on an entrance that does not arm, so both tiers stand',
     ).toBe('true')
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(900)
-    expect((await readNotices(page)).length, 'IN-4 / NT-8: the first Esc cleared the notice').toBe(0)
+    await expect.poll(async () => (await readNotices(page)).length, 'IN-4 / NT-8: the first Esc cleared the notice').toBe(0)
     expect(
       await armingOf(page, COMMENT_BOX_ENTRANCE),
       'IN-4: the first Esc consumed ONE tier, so the holding is still armed',
     ).toBe('true')
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(900)
-    expect(
-      await armingOf(page, COMMENT_BOX_ENTRANCE),
-      'IN-4: the second Esc consumed the next tier this file drives, the holding',
-    ).not.toBe('true')
+    await expect
+      .poll(() => armingOf(page, COMMENT_BOX_ENTRANCE), 'IN-4: the second Esc consumed the next tier this file drives, the holding')
+      .not.toBe('true')
   } finally {
     await opened.close()
   }

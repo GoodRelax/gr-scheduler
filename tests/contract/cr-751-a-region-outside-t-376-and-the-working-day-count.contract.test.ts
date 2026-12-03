@@ -28,7 +28,6 @@ const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersionUtc'] as 
 const fixture = (): Json => JSON.parse(FIXTURE_TEXT) as Json
 
 // Spec: T-376
-// Why: CR-755 -- the table holds keys of fixed offsets; the base takes the standard-time rows only.
 const T_376 = specTable('T-376')
 const REGIONS: readonly string[] = T_376.rows.map((row) => bare(row.by['鍵'] ?? ''))
 const STANDARD_KEYS: readonly string[] = T_376.rows.filter((row) => row.by['種'] === '標準時').map((row) => bare(row.by['鍵'] ?? ''))
@@ -44,7 +43,6 @@ function offsetMinutesOf(cell: string): number {
 }
 
 // Spec: FR-156
-// Why: CR-755 -- a region name (the old values) is outside the table now, as is a made-up or mis-spelt key.
 const OUTSIDE = ['Mars/Base', 'Asia/Tokyo', 'UTC', '', 'utc+09:00', ' UTC+09:00', 'UTC+9:00', 'UTC+09:00 dst']
 
 const DAYLIGHT_SUFFIX = ' DST'
@@ -156,9 +154,9 @@ function replacedBy(incoming: Document): Document {
     incoming,
     format: 'grsJson',
     choice: 'replace',
-    validationPassed: true,
-    anotherOpenInProgress: false,
-    unsavedEditsDiscardConfirmed: true,
+    isValidationPassed: true,
+    isAnotherOpenInProgress: false,
+    isUnsavedEditsDiscardConfirmed: true,
     merge: null,
     defaultSettings: current.documentSettings ?? {},
     importSessionId: 'cr-751',

@@ -114,7 +114,7 @@ export const OPENED_HOLIDAY_SETTINGS: HolidaySettingsWindowState = {
 
 // Spec: IMPS-726, WC-1, WC-11, WB-2, WB-3, WB-5, WB-6, WB-11
 // Why: undefined is an entry the window leaves to others; null is a close. IC-132 opens the window at its remembered
-// place, or brings the window that is out to the front and leaves its display state as it is (IMPS-726 says no more).
+// place, or brings the window that is out to the front, a minimized one back to normal (IMPS-726, as RO-1 for IC-62).
 /** @purity pure */
 export function holidaySettingsAfterEntry(
   held: HolidaySettingsWindowState | null,
@@ -123,7 +123,8 @@ export function holidaySettingsAfterEntry(
   isOnWindow: boolean,
 ): HolidaySettingsWindowState | null | undefined {
   if (entry === HOLIDAY_SETTINGS_ENTRY) {
-    return held === null ? { ...OPENED_HOLIDAY_SETTINGS, place: closed?.place ?? DEFAULT_WINDOW_PLACE } : { ...held, isInFront: true }
+    if (held === null) return { ...OPENED_HOLIDAY_SETTINGS, place: closed?.place ?? DEFAULT_WINDOW_PLACE }
+    return { ...held, shown: held.shown === 'minimized' ? 'normal' : held.shown, isInFront: true }
   }
   if (held === null || !isOnWindow) return undefined
   const shown = windowShownAfterEntry(held.shown, entry)
@@ -195,7 +196,7 @@ function cellOf(
 /** @purity pure */
 function weekdayEntriesOf(draft: CalendarDraft, language: DisplayLanguage): readonly HolidaySettingsEntry[] {
   const working = new Set(draft.workingDayTypes)
-  return Array.from({ length: DAYS_PER_WEEK }, (_, step) => {
+  return Array.from({ length: DAYS_PER_WEEK }, /** @purity semi-pure-immutable */ (_, step) => {
     const dayType = ((draft.weekStartDay + step) % DAYS_PER_WEEK) + 1
     return entryOf(WEEKDAY_ENTRY, language, { target: String(dayType), word: weekdayWordOf(dayType, language), isPressed: working.has(dayType) })
   })
@@ -221,7 +222,7 @@ function weekStartCellOf(draft: CalendarDraft, language: DisplayLanguage): Holid
 // Spec: WC-10, S-154
 /** @purity pure */
 function refusedTimeFields(refusals: readonly CalendarDraftRefusal[]): ReadonlySet<string> {
-  return new Set(refusals.flatMap((one) => {
+  return new Set(refusals.flatMap(/** @purity pure */ (one) => {
     if (one.kind === 'timeNotReadable') return [`${one.rangeIndex}.${one.side}`]
     if (one.kind === 'startNotBeforeEnd') return [`${one.rangeIndex}.start`, `${one.rangeIndex}.end`]
     if (one.kind === 'rangesOverlap') return [one.firstIndex, one.secondIndex].flatMap((index) => [`${index}.start`, `${index}.end`])
@@ -239,7 +240,7 @@ function workingTimeLinesOf(
   const refused = refusedTimeFields(refusals)
   const hint = iconHint(TIME_FIELD_ENTRY, language)
   const canDelete = canDeleteRange(draft)
-  return draft.ranges.map((range, index) => {
+  return draft.ranges.map(/** @purity semi-pure-immutable */ (range, index) => {
     /** @purity pure */
     const side = (column: 'fromTime' | 'toTime'): HolidaySettingsCell => {
       const held = column === 'fromTime' ? 'start' : 'end'
@@ -313,7 +314,7 @@ function isExceptionRefusal(refusal: CalendarDraftRefusal): boolean {
 
 /** @purity pure */
 function refusedExceptionOrdinals(refusals: readonly CalendarDraftRefusal[]): ReadonlySet<number> {
-  return new Set(refusals.flatMap((one) => {
+  return new Set(refusals.flatMap(/** @purity pure */ (one) => {
     if (one.kind === 'exceptionFromAfterTo') return [one.ordinal]
     if (one.kind === 'exceptionsOverlap') return [one.firstOrdinal, one.secondOrdinal]
     return []
@@ -326,8 +327,8 @@ function refusedExceptionOrdinals(refusals: readonly CalendarDraftRefusal[]): Re
 function exceptionLineOf(exception: Exception, index: number, isRefused: boolean, language: DisplayLanguage): HolidayExceptionLine {
   const target = String(index)
   const remove = entryOf(REMOVE_EXCEPTION_ENTRY, language, { target })
-  const cell = (column: 'name' | 'fromDate' | 'toDate', text: string, refused: boolean, isDisabled = false): HolidaySettingsCell =>
-    cellOf(EXCEPTION_ROW, { holder: 'calendarDraft', column, index }, column === 'name' ? 'text' : 'date', text, { isRefused: refused, hint: '', isDisabled })
+  const cell = (column: 'name' | 'fromDate' | 'toDate', text: string, isRefused: boolean, isDisabled = false): HolidaySettingsCell =>
+    cellOf(EXCEPTION_ROW, { holder: 'calendarDraft', column, index }, column === 'name' ? 'text' : 'date', text, { isRefused: isRefused, hint: '', isDisabled })
   const name = exception.name ?? ''
   if (!isNonRecurringException(exception)) {
     return { name: cell('name', name, false, true), from: null, to: null, kind: null, repeatingText: holidayWord('repeating', language), remove }

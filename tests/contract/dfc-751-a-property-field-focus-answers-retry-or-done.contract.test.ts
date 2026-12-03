@@ -52,7 +52,7 @@ const PANEL = {
 
 const VIEW = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -107,6 +107,7 @@ function controlOf(built: Stage, row: string): FakeElement {
   return found
 }
 
+// Spec: IF-9, IN-5b, MK-13, IN-5a
 describe('DFC-751 / IF-9, IN-5b, MK-13 -- the focus request answers retry or done', () => {
   it('IF-9, MK-13: a drawn field the focus enters answers true, with the focus on that field', () => {
     const { built, focusField } = wired()

@@ -382,7 +382,7 @@ describe('OD-1, OD-2, OD-6: the hours outside the working time are shaded on the
     expect(coveredAt(runs, midOf(frame, '12:15', '12:45')), 'the lunch hour').toBe(true)
   })
 
-  // Why: DFC-2467 -- red until the shade compared its rounded x strings ('1147.5' > '697.5' is false), at 600 to 1000 px per day.
+  // Why: the shade once compared its rounded x strings ('1147.5' > '697.5' is false), at 600 to 1000 px per day.
   it('shades the evening of a working day from the half-hour width on', () => {
     const frame = frameOf(HALF_HOUR, true)
     const runs = shadeRunsOf(frame.svg)
@@ -408,7 +408,7 @@ describe('OD-1, OD-2, OD-6: the hours outside the working time are shaded on the
     expect(coveredAt(runs, midOf(frame, '00:30', '23:30', saturday))).toBe(true)
   })
 
-  // Why: DFC-2467 -- red until the same string comparison dropped Friday 17:00 to Monday 08:00 at 432 px per day.
+  // Why: the same string comparison once dropped Friday 17:00 to Monday 08:00 at 432 px per day.
   it('shades a whole rest day: Saturday from 00:00 to 24:00, on the hour tier', () => {
     const frame = frameOf(HOUR_TIER, true, true, FRIDAY)
     const runs = shadeRunsOf(frame.svg)

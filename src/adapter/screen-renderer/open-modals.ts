@@ -10,6 +10,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
   CommandItem,
+  DifferenceReviewLine,
   DisplayLanguage,
   HelpEntry,
   HelpLink,
@@ -54,6 +55,10 @@ const OPEN_CHOOSER_WORDS_BY_PART = new Map(displayWords.openChooser.map((entry) 
 const DIFFERENCE_REVIEW_WORDS_BY_PART = new Map(displayWords.differenceReview.map((entry) => [entry.part, entry]))
 
 const SEPARATE_NOTE_PART = 'separateNote'
+
+const ORIGIN_MATCH_NOTE_PART = 'originMatchNote'
+
+const ORIGIN_MATCH_NAME_SLOT = '{name}'
 
 const HELP_LEGAL_WORDS_BY_PART = new Map(displayWords.helpLegal.map((entry) => [entry.part, entry]))
 
@@ -126,7 +131,7 @@ function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage):
   const counted: readonly ReportedReason[] = (readings.reportedCounts ?? []).map((one) => ({ ...one, names: [] }))
   return [...named.filter((one) => one.names.length > 0), ...counted.filter((one) => (one.count ?? 0) > 0)]
     .sort((a, b) => PRINTED_REASON_ORDER.indexOf(a.reason) - PRINTED_REASON_ORDER.indexOf(b.reason))
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       const said = reasonSurfaceWords(one.reason, language)
       return { ...one, text: said.text, nextStep: said.nextStep }
     })
@@ -391,12 +396,16 @@ function commandsOnSurface(surface: string, language: DisplayLanguage): readonly
     .map((row) => commandItemFor(row.specTableRowId, language))
 }
 
-// Spec: IMPS-1088
+const BUILD_VERSION_SLOT = '{version}'
+
+// Spec: IMPS-1088, IMPS-2011
 /** @purity pure */
-function helpLegalWords(language: DisplayLanguage): HelpModal['helpLegal'] {
+function helpLegalWords(language: DisplayLanguage, buildVersionUtc: string | null): HelpModal['helpLegal'] {
+  const buildWords = HELP_LEGAL_WORDS_BY_PART.get('buildVersion')?.text[language] ?? NO_WORDS
   return {
     licensedUnder: HELP_LEGAL_WORDS_BY_PART.get('licensedUnder')?.text[language] ?? NO_WORDS,
     fullText: HELP_LEGAL_WORDS_BY_PART.get('fullText')?.text[language] ?? NO_WORDS,
+    buildVersion: buildVersionUtc === null ? NO_WORDS : buildWords.split(BUILD_VERSION_SLOT).join(buildVersionUtc),
   }
 }
 
@@ -410,6 +419,17 @@ function helpBlockNotes(language: DisplayLanguage): HelpModal['blockNotes'] {
 function separateNoteOf(readings: ScreenViewReadings, language: DisplayLanguage): string {
   if ((readings.mergeCandidates ?? []).length === 0) return NO_WORDS
   return DIFFERENCE_REVIEW_WORDS_BY_PART.get(SEPARATE_NOTE_PART)?.text[language] ?? NO_WORDS
+}
+
+// Spec: MG-3, U-61
+// Why: a candidate that another incoming task also reaches by origin names that task as its last import source.
+/** @purity pure */
+function differenceReviewLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly DifferenceReviewLine[] {
+  const words = DIFFERENCE_REVIEW_WORDS_BY_PART.get(ORIGIN_MATCH_NOTE_PART)?.text[language] ?? NO_WORDS
+  return (readings.mergeCandidates ?? []).map((line) =>
+    line.originMatchedName === undefined
+      ? line
+      : { ...line, originMatchNote: words.split(ORIGIN_MATCH_NAME_SLOT).join(line.originMatchedName ?? '') })
 }
 
 // Spec: OP-16
@@ -455,7 +475,11 @@ function openSurfaceNameOf(session: ScreenSession): string | null {
 
 // Spec: FR-036, FR-038, T-335, HN-4, WB-4, HN-6
 /** @purity pure */
-export function helpModalFromSession(session: ScreenSession, area: HelpWindowArea): HelpModal | null {
+export function helpModalFromSession(
+  session: ScreenSession,
+  area: HelpWindowArea,
+  buildVersionUtc: string | null = null,
+): HelpModal | null {
   const help = session.screen.helpDisplayState
   if (help.kind === 'hidden') return null
   const helpLanguage = session.screen.helpLanguage ?? displayLanguageOf(session)
@@ -474,7 +498,7 @@ export function helpModalFromSession(session: ScreenSession, area: HelpWindowAre
     attributions: license.attributions,
     downloadLink: helpDownloadLink(helpLanguage),
     aboutLink: helpAboutLink(helpLanguage),
-    helpLegal: helpLegalWords(helpLanguage),
+    helpLegal: helpLegalWords(helpLanguage, buildVersionUtc),
     blockNotes: helpBlockNotes(helpLanguage),
     area,
   }
@@ -520,7 +544,7 @@ export function openModalFromSession(
       surface: DIFFERENCE_REVIEW,
       heading,
       commands,
-      candidates: readings.mergeCandidates ?? [],
+      candidates: differenceReviewLinesOf(readings, language),
       unreadColumns: readings.unreadColumns ?? [],
       ...unreadWords(readings, language),
       separateNote: separateNoteOf(readings, language),

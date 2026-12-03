@@ -64,7 +64,7 @@ export interface TaskFiguresInput {
   readonly landingLink: string | null
   readonly pointerInsideDummyTaskUids: readonly number[]
   readonly pointerOnMarkerTaskUid: number | null
-  readonly skipsOffScreen: boolean
+  readonly isOffScreenSkipped: boolean
   readonly drawnFrom: number
   readonly drawnTo: number
   readonly drawnLeftOf: number
@@ -106,7 +106,7 @@ export interface DependencyLinksInput {
   readonly dependencyHaloMaskId: string
   readonly width: number
   readonly height: number
-  readonly skipsOffScreen: boolean
+  readonly isOffScreenSkipped: boolean
   readonly drawnFrom: number
   readonly drawnTo: number
   readonly drawnLeftOf: number
@@ -201,8 +201,8 @@ function barBoxOf(placed: Placed): ScreenRect {
 // Spec: DA-7
 /** @purity pure */
 function isCulled(box: ScreenRect | null, input: Pick<TaskFiguresInput,
-  'skipsOffScreen' | 'drawnFrom' | 'drawnTo' | 'drawnLeftOf' | 'drawnRightOf'>): boolean {
-  if (!input.skipsOffScreen || box === null) return false
+  'isOffScreenSkipped' | 'drawnFrom' | 'drawnTo' | 'drawnLeftOf' | 'drawnRightOf'>): boolean {
+  if (!input.isOffScreenSkipped || box === null) return false
   return (
     box.y + box.height < input.drawnFrom ||
     box.y > input.drawnTo ||
@@ -427,7 +427,7 @@ const SHADE_FILL_OPACITY = 0.35
 /** @purity pure */
 function pathDataOf(segments: readonly PathSegment[]): string {
   return segments
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       switch (one.command) {
         case 'Z':
           return 'Z'
@@ -461,7 +461,7 @@ function cornersOfRing(segments: readonly PathSegment[]): Path | null {
 /** @purity pure */
 function layerSvg(layer: MilestoneLayer, paint: Paint, innerInk: string, named: string): string {
   const width = rounded(paint.strokeWidth)
-  const corners = layer.role === 'body' && !layer.evenOdd ? cornersOfRing(layer.segments) : null
+  const corners = layer.role === 'body' && !layer.isEvenOddFill ? cornersOfRing(layer.segments) : null
   if (corners !== null) {
     return (
       `<polygon points="${pointsOf(corners)}" data-layer="body" fill="${paint.fill}"` +
@@ -472,7 +472,7 @@ function layerSvg(layer: MilestoneLayer, paint: Paint, innerInk: string, named: 
   switch (layer.role) {
     case 'body':
       return (
-        `${head}${layer.evenOdd ? ' fill-rule="evenodd"' : ''} fill="${paint.fill}"` +
+        `${head}${layer.isEvenOddFill ? ' fill-rule="evenodd"' : ''} fill="${paint.fill}"` +
         ` stroke="${paint.stroke}" stroke-width="${width}"${named}/>`
       )
     case 'inner':

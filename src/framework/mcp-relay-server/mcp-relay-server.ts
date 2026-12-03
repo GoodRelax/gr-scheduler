@@ -74,6 +74,8 @@ const HTTP_METHOD_NOT_ALLOWED = 405
 
 const JSON_RPC_VERSION = '2.0'
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18'
+// Why: maxLength of name in the Editor of grs-document.schema.json; a longer name could not be stamped (ED-2).
+const CALLER_NAME_MAX_LENGTH = 512
 const PARSE_ERROR = -32700
 const INVALID_REQUEST = -32600
 const METHOD_NOT_FOUND = -32601
@@ -188,7 +190,7 @@ interface WebSocketLink {
   readonly onText: (text: string) => void
   buffered: Buffer
   fragments: Buffer[] | null
-  closing: boolean
+  isClosing: boolean
 }
 
 interface RelayState {
@@ -198,9 +200,11 @@ interface RelayState {
   readonly origin: string
   readonly pageUrl: string
   page: WebSocketLink | null
+  // Why: the name the MCP client gave in initialize (clientInfo.name); the page writes under it (ED-2).
+  callerName: string | null
   nextPageCallId: number
   readonly pageCalls: Map<number, (answer: RelayedAnswer | null) => void>
-  watchSubscribed: boolean
+  isWatchSubscribed: boolean
   notices: unknown[]
   isDroppingNotices: boolean
   readonly noticeWaiters: Set<() => void>
@@ -280,14 +284,14 @@ function encodedFrameOf(opcode: number, payload: Buffer): Buffer {
 
 /** @purity non-pure */
 function sendText(link: WebSocketLink, text: string): void {
-  if (link.closing) return
+  if (link.isClosing) return
   link.socket.write(encodedFrameOf(OPCODE_TEXT, Buffer.from(text, 'utf8')))
 }
 
 /** @purity non-pure */
 function closeWebSocket(link: WebSocketLink, code: number): void {
-  if (link.closing) return
-  link.closing = true
+  if (link.isClosing) return
+  link.isClosing = true
   const payload = Buffer.alloc(CLOSE_CODE_BYTES)
   payload.writeUInt16BE(code)
   link.socket.end(encodedFrameOf(OPCODE_CLOSE, payload))
@@ -343,7 +347,7 @@ function handleDataFrame(link: WebSocketLink, frame: Frame): void {
 /** @purity non-pure */
 function receiveChunk(link: WebSocketLink, chunk: Buffer): void {
   link.buffered = link.buffered.length === 0 ? chunk : Buffer.concat([link.buffered, chunk])
-  while (!link.closing) {
+  while (!link.isClosing) {
     const read = frameOf(link.buffered)
     if (read === 'incomplete') return
     if (read === 'protocolError' || read === 'tooBig') {
@@ -358,7 +362,7 @@ function receiveChunk(link: WebSocketLink, chunk: Buffer): void {
 
 /** @purity non-pure */
 function openWebSocket(socket: Socket, onText: (text: string) => void, onClosed: () => void): WebSocketLink {
-  const link: WebSocketLink = { socket, onText, buffered: Buffer.alloc(0), fragments: null, closing: false }
+  const link: WebSocketLink = { socket, onText, buffered: Buffer.alloc(0), fragments: null, isClosing: false }
   socket.setNoDelay(true)
   socket.on('data', (chunk: Buffer) => receiveChunk(link, chunk))
   // Trap: the http server keeps its sockets half-open, so without this a page that goes
@@ -461,7 +465,7 @@ function presentKey(state: RelayState, link: WebSocketLink, text: string): void 
 function dropPage(state: RelayState, link: WebSocketLink): void {
   if (state.page !== link) return
   state.page = null
-  state.watchSubscribed = false
+  state.isWatchSubscribed = false
   state.notices = []
   const settles = [...state.pageCalls.values()]
   state.pageCalls.clear()
@@ -509,7 +513,7 @@ function acceptUpgrade(state: RelayState, request: IncomingMessage, socket: Sock
   let hasPresentedKey = false
   const link = openWebSocket(
     socket,
-    (text) => {
+    /** @purity non-pure */ (text) => {
       if (hasPresentedKey) {
         if (state.page === link) handlePageMessage(state, text)
         return
@@ -558,16 +562,16 @@ function pageAnswerOf(
   deadlineMs: number,
   canceled: Promise<null>,
 ): Promise<RelayedAnswer | null | 'timedOut'> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => {
+  return new Promise(/** @purity non-pure */ (resolve) => {
+    const timer = setTimeout(/** @purity non-pure */ () => {
       state.pageCalls.delete(callId)
       resolve('timedOut')
     }, Math.min(deadlineMs, LONGEST_TIMER_MS))
-    state.pageCalls.set(callId, (received) => {
+    state.pageCalls.set(callId, /** @purity non-pure */ (received) => {
       clearTimeout(timer)
       resolve(received)
     })
-    void canceled.then(() => {
+    void canceled.then(/** @purity non-pure */ () => {
       clearTimeout(timer)
       state.pageCalls.delete(callId)
     })
@@ -584,8 +588,9 @@ function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<nul
   state.nextPageCallId += 1
   const deadlineMs = state.options.callDeadlineMs ?? DEFAULT_CALL_DEADLINE_MS
   const answer = pageAnswerOf(state, callId, deadlineMs, canceled)
-  sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params }))
-  return answer.then((received): PageReply => {
+  const caller = state.callerName === null ? {} : { callerName: state.callerName }
+  sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params, ...caller }))
+  return answer.then(/** @purity non-pure */ (received): PageReply => {
     if (received === 'timedOut') return { unanswered: relayTimedOutResult(call.member, deadlineMs) }
     if (received === null) return { unanswered: pageNotConnectedResult(state.pageUrl) }
     if ('error' in received) logAt(state, 'error', `${call.member} failed in the page: ${received.error.message}`)
@@ -641,7 +646,7 @@ function isInside(folder: string, path: string): boolean {
 // Why: `path` is absolute and is what the AI is told (AV-21 savedFilePath), so it can tell the person where the file is.
 interface SaveTarget {
   readonly path: string
-  readonly exists: boolean
+  readonly isExisting: boolean
 }
 
 /** @purity non-pure */
@@ -671,7 +676,7 @@ async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise
   if (held !== null && !held.isFile()) {
     return relayRefusalResult('badFileName', `fileName ${fileName} names a folder or a link, not a file`)
   }
-  return { path, exists: held !== null }
+  return { path, isExisting: held !== null }
 }
 
 /** @purity pure */
@@ -701,14 +706,14 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
   const temporary = join(dirname(target.path), `.${basename(target.path)}.${randomBytes(TEMP_NAME_BYTES).toString('hex')}.tmp`)
   try {
     await writeFile(temporary, bytes, { flag: 'wx' })
-    if (target.exists) await rename(target.path, `${target.path}${BAK_SUFFIX}`)
+    if (target.isExisting) await rename(target.path, `${target.path}${BAK_SUFFIX}`)
     await rename(temporary, target.path)
   } catch (error) {
     // Why: the write's own error is the one told; a temporary that was never made has nothing to remove.
     await unlink(temporary).catch(() => undefined)
     return relayRefusalResult('saveFolderUnavailable', `${target.path} could not be written: ${String(error)}`)
   }
-  const saved = { isAccepted: true, savedFilePath: target.path, bytes: bytes.length, backupFilePath: target.exists ? `${target.path}${BAK_SUFFIX}` : null }
+  const saved = { isAccepted: true, savedFilePath: target.path, bytes: bytes.length, backupFilePath: target.isExisting ? `${target.path}${BAK_SUFFIX}` : null }
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
 }
 
@@ -729,7 +734,7 @@ async function saveResultOf(
   /** @purity non-pure */
   const judged = async (): Promise<SaveTarget | McpToolResult> => {
     const target = await saveTargetOf(state.options, fileName as string)
-    return 'path' in target && target.exists && !mayReplace ? fileExistsResult(target) : target
+    return 'path' in target && target.isExisting && !mayReplace ? fileExistsResult(target) : target
   }
   const before = await judged()
   if (!('path' in before)) return before
@@ -745,7 +750,7 @@ async function saveResultOf(
 
 /** @purity non-pure */
 function noticeOrTimeout(state: RelayState, waitMilliseconds: number, canceled: Promise<null>): Promise<void> {
-  return new Promise((resolve) => {
+  return new Promise(/** @purity non-pure */ (resolve) => {
     /** @purity non-pure */
     const done = (): void => {
       clearTimeout(timer)
@@ -774,12 +779,12 @@ async function watchResultOf(
 ): Promise<McpToolResult> {
   const page = state.page
   if (page === null) return pageNotConnectedResult(state.pageUrl)
-  if (!state.watchSubscribed) {
-    state.watchSubscribed = true
+  if (!state.isWatchSubscribed) {
+    state.isWatchSubscribed = true
     const subscribed = await pageResultOf(state, call, canceled)
     if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
     if (subscribed.isError === true || subscribed.structuredContent?.['isAccepted'] === false) {
-      state.watchSubscribed = false
+      state.isWatchSubscribed = false
       return subscribed
     }
   }
@@ -804,7 +809,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   const saves = isSaving && isPlainRecord(toolArguments) && toolArguments[FILE_NAME_KEY] !== undefined
   const cancelKey = JSON.stringify(id)
   let cancel = (): void => undefined
-  const canceled = new Promise<null>((resolve) => {
+  const canceled = new Promise<null>(/** @purity non-pure */ (resolve) => {
     cancel = () => resolve(null)
   })
   state.mcpCancels.set(cancelKey, cancel)
@@ -820,6 +825,18 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   } finally {
     state.mcpCancels.delete(cancelKey)
   }
+}
+
+// Spec: ED-2, AG-12
+// Why: the writer name the AI gave when it connected; a blank name, or one longer than the stamp's Editor name may
+// be, is no name, so the page writes as the unnamed agent writer.
+/** @purity pure */
+function clientNameOf(params: unknown): string | null {
+  const info = isPlainRecord(params) ? params['clientInfo'] : undefined
+  const name = isPlainRecord(info) ? info['name'] : undefined
+  if (typeof name !== 'string') return null
+  const trimmed = name.trim()
+  return trimmed === '' || trimmed.length > CALLER_NAME_MAX_LENGTH ? null : trimmed
 }
 
 /** @purity pure */
@@ -930,6 +947,7 @@ function resourceReadReplyOf(options: McpRelayOptions, params: unknown): McpRepl
 function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unknown): McpReply | Promise<McpReply | null> {
   switch (method) {
     case 'initialize':
+      state.callerName = clientNameOf(params)
       return { result: initializeResultOf(params) }
     case 'ping':
       return { result: {} }
@@ -978,7 +996,7 @@ function handleMcpLine(state: RelayState, line: string): void {
     handleMcpNotification(state, method, params)
     return
   }
-  answerMcpRequest(state, id, method, params).catch((error: unknown) => {
+  answerMcpRequest(state, id, method, params).catch(/** @purity non-pure */ (error: unknown) => {
     logAt(state, 'error', `${method} failed: ${String(error)}`)
     writeMcp(state, { id, error: { code: INTERNAL_ERROR, message: String(error) } })
   })
@@ -1001,16 +1019,16 @@ function readMcpInput(state: RelayState): () => void {
   }
   input.setEncoding('utf8')
   input.on('data', onData)
-  return () => {
+  return /** @purity non-pure */ () => {
     input.removeListener('data', onData)
   }
 }
 
 /** @purity non-pure */
 function listenOnLoopback(server: Server): Promise<number> {
-  return new Promise((resolve, reject) => {
+  return new Promise(/** @purity non-pure */ (resolve, reject) => {
     server.once('error', reject)
-    server.listen(ANY_FREE_PORT, LOOPBACK, () => {
+    server.listen(ANY_FREE_PORT, LOOPBACK, /** @purity non-pure */ () => {
       server.removeListener('error', reject)
       resolve((server.address() as AddressInfo).port)
     })
@@ -1043,16 +1061,17 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     origin: `http://${host}`,
     pageUrl: `http://${host}/#${key}`,
     page: null,
+    callerName: null,
     nextPageCallId: 1,
     pageCalls: new Map(),
-    watchSubscribed: false,
+    isWatchSubscribed: false,
     notices: [],
     isDroppingNotices: false,
     noticeWaiters: new Set(),
     sockets: new Set(),
     mcpCancels: new Map(),
   }
-  server.on('connection', (socket: Socket) => {
+  server.on('connection', /** @purity non-pure */ (socket: Socket) => {
     state.sockets.add(socket)
     socket.on('close', () => state.sockets.delete(socket))
   })

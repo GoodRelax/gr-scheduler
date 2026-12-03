@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint } from './live-app'
 import {
   ERP_SAMPLE,
   HEAD_FOLD_EVERY_TASK_GROUP,
@@ -318,7 +318,7 @@ async function grabAndHold(page: Page, from: Spot, dx: number, dy: number): Prom
   await page.mouse.down()
   await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 4 })
   await page.mouse.move(from.x + dx, from.y + dy, { steps: 4 })
-  await page.waitForTimeout(300)
+  await nextPaint(page)
 }
 
 test.describe('CR-597 -- the clauses these cases are driven by', () => {

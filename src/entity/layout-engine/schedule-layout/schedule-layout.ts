@@ -63,7 +63,7 @@ import {
   drawnExtentOf,
   labelFontSize,
   labelLiftOf,
-  isLaidBelow,
+  isThinLineShape,
   markerDiameterOf,
   outlineWidthOf,
   planHeightOf,
@@ -85,9 +85,10 @@ export {
   xOfInstant,
 } from './time-axis'
 export type { TimeAxis } from './time-axis'
-export { labelUnits, labelWidth } from './label-width'
+export { charUnits, labelUnits, labelWidth } from './label-width'
 export { MORE_ASSIGNEES_MARK, labeledAssigneeUidOf } from './assignee-label'
 export {
+  isThinLineShape,
   markerDiameterOf,
   thinEndHalfHeightOf,
   unnamedOutlineWidthOf,
@@ -107,7 +108,7 @@ export {
 export type { LabelLayout, LabelReference } from './label-placement'
 export { fitZoom } from './fit-zoom'
 export { hasRoomBelowPinsIn } from './pinned-band'
-export { taskGroupAnchorIn, taskGroupIndexAtTopEdge } from './task-group-scroll'
+export { heightToNextTaskGroupOf, taskGroupAnchorIn, taskGroupIndexAtTopEdge } from './task-group-scroll'
 export { clockTextOf, lengthTextOf, isPlanSpanningYears, planDateText } from './name-label'
 export type { FitToScreen, NotStoredZoom } from './fit-zoom'
 
@@ -127,7 +128,7 @@ export interface TaskPlacement {
   readonly stack: number
   readonly x: number
   readonly width: number
-  readonly planEndsStandOnOneDay: boolean
+  readonly hasPlanEndsOnOneDay: boolean
   readonly y: number
   readonly height: number
   readonly planHeight: number
@@ -137,11 +138,11 @@ export interface TaskPlacement {
   // Trap: not actualX + actualWidth: a milestone's figure is centered on a zero-width span.
   readonly actualReach: number | null
   readonly dummyReach: number | null
-  // Trap: an unset (null) fade reads 0 here; a chevron end tells unset from 0 only by fadeInUnset / fadeOutUnset.
+  // Trap: an unset (null) fade reads 0 here; a chevron end tells unset from 0 only by isFadeInUnset / isFadeOutUnset.
   readonly fadeInPx: number
   readonly fadeOutPx: number
-  readonly fadeInUnset: boolean
-  readonly fadeOutUnset: boolean
+  readonly isFadeInUnset: boolean
+  readonly isFadeOutUnset: boolean
   // Trap: the lane marker, whatever is shown; the drawn one follows RF-1 and reads the toggles itself.
   readonly markerAnchorX: number | null
   readonly labelPlacement: LabelPlacement
@@ -308,12 +309,12 @@ function clampedFade(task: Task, kind: ShapeKind, span: number, pxPerDay: number
 // Spec: FD-4, FD-5, FD-6a
 /** @purity pure */
 function placedFadeOf(task: Task, fade: { readonly fadeIn: number; readonly fadeOut: number }):
-  Pick<TaskPlacement, 'fadeInPx' | 'fadeOutPx' | 'fadeInUnset' | 'fadeOutUnset'> {
+  Pick<TaskPlacement, 'fadeInPx' | 'fadeOutPx' | 'isFadeInUnset' | 'isFadeOutUnset'> {
   return {
     fadeInPx: fade.fadeIn,
     fadeOutPx: fade.fadeOut,
-    fadeInUnset: task.grs.startSlopeCalendarDays === undefined,
-    fadeOutUnset: task.grs.finishSlopeCalendarDays === undefined,
+    isFadeInUnset: task.grs.startSlopeCalendarDays === undefined,
+    isFadeOutUnset: task.grs.finishSlopeCalendarDays === undefined,
   }
 }
 
@@ -348,7 +349,7 @@ function xAtEdge(edge: number, originSerial: number, pxPerDay: number, originX: 
 }
 
 /** @purity pure */
-function planEndsStandOnOneDay(task: Task, reader: DayReader): boolean {
+function hasPlanEndsOnOneDay(task: Task, reader: DayReader): boolean {
   const from = reader.day(task.start)
   const toDay = reader.day(task.finish)
   if (from === null || toDay === null) return false
@@ -522,7 +523,7 @@ export function layoutFromSchedule(
   const within = workingCalendarOf(schedule)
   const reader = dayReaderFor(within, isTimeOfDayVisibleOf(settings), shownInstantReader(schedule, storedSettings.viewTimeZone))
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
-  const datesWithYear = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
+  const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const placements: TaskPlacement[] = []
   const taskGroupPlacements: TaskGroupPlacement[] = []
 
@@ -538,11 +539,11 @@ export function layoutFromSchedule(
     const drawnTasks = (membersByGroup.get(row.id) ?? [])
       // Why: TV-3 and FR-003 -- a task the filter leaves out is not laid, so the lanes stack what is drawn.
       .filter((text) => shownTaskUids === null || shownTaskUids.has(text.uid))
-      .map((task) => {
+      .map(/** @purity pure */ (task) => {
         const kind = shapeKindOf(task)
         const span = spanWidthOf(task, pxPerDay, reader)
         const glyph = milestoneGlyphOf(task)
-        const oneDay = planEndsStandOnOneDay(task, reader)
+        const oneDay = hasPlanEndsOnOneDay(task, reader)
         return { task, kind, glyph, span, oneDay, outline: outlineWidthOf(task.grs.style.stroke, settings), width: shapeWidthOf(span, kind, settings) }
       })
       .sort(
@@ -556,11 +557,11 @@ export function layoutFromSchedule(
     const laneMaxX1: number[] = []
     const laneMinX0: number[] = []
     const laneOf: number[] = []
-    const measured = drawnTasks.map(({ task, kind, glyph, span, oneDay, outline, width }) => {
+    const measured = drawnTasks.map(/** @purity pure */ ({ task, kind, glyph, span, oneDay, outline, width }) => {
       const from = reader.edge(task.start, 'start', startSideOf(task))
       const foundAt = from === null ? originX : xAtEdge(from, originSerial, pxPerDay, originX)
       const x = kind === 'milestone' ? foundAt - width / 2 : foundAt
-      const named = nameLabelOf(task, reader, datesWithYear, settings)
+      const named = nameLabelOf(task, reader, isYearShownInDates, settings)
       const font = labelFontSize(kind, settings)
       const text = nameLabelWidthOf(named, font, settings)
       const fade = clampedFade(task, kind, fadeRoomOf(span, pxPerDay, settings), pxPerDay)
@@ -578,20 +579,20 @@ export function layoutFromSchedule(
         actual ?? dummyBand,
         settings,
       )
-      const marksShown = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
-      const namedFromPlanStart = isLaidBelow(kind)
+      const hasShownMarks = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
+      const namedFromPlanStart = isThinLineShape(kind)
       const referenceEnd = reference.x + reference.width
       const laid = labelLayoutOf(
         kind,
         reference,
         text,
         markerDiameter,
-        marksShown,
+        hasShownMarks,
         outwardStartOf(referenceEnd, task, kind, markerDiameter),
         settings,
       )
       const markerAnchorX = laid.markerLeft
-      const placement: LabelPlacement = laid.fits ? 'inside' : 'right'
+      const placement: LabelPlacement = laid.isFitting ? 'inside' : 'right'
       const labelX = laid.nameX
       const labeledX1 = namedFromPlanStart
         ? Math.max(planRight, laid.nameX + text)
@@ -653,7 +654,7 @@ export function layoutFromSchedule(
 
     // Trap: no Math.max(...lane): spreading a huge lane throws RangeError.
     const laneHeights = lanes.map(() => 0)
-    measured.forEach((item, index) => {
+    measured.forEach(/** @purity non-pure */ (item, index) => {
       const reserved = drawnExtentOf(item.kind, settings, item.outline)
       const lane = laneOf[index]!
       if (reserved > laneHeights[lane]!) laneHeights[lane] = reserved
@@ -673,7 +674,7 @@ export function layoutFromSchedule(
       laneTop += laneHeights[lane]! + laneGap
     }
 
-    measured.forEach((item, index) => {
+    measured.forEach(/** @purity non-pure */ (item, index) => {
       const lane = laneOf[index]!
       placements.push({
         taskUid: item.task.uid,
@@ -683,7 +684,7 @@ export function layoutFromSchedule(
         stack: lane,
         x: item.x,
         width: item.width,
-        planEndsStandOnOneDay: item.oneDay,
+        hasPlanEndsOnOneDay: item.oneDay,
         ...placedFadeOf(item.task, item.fade),
         y: tops[lane]! + drawnEdgeOverhangOf(item.kind, item.outline) + labelLiftOf(item.kind, settings),
         outlineWidth: item.outline,

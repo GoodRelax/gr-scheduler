@@ -111,6 +111,8 @@ export const REPORT_REASON_ATTRIBUTE = 'data-report-reason'
 
 export const SEPARATE_NOTE_ATTRIBUTE = 'data-separate-note'
 
+export const ORIGIN_MATCH_NOTE_ATTRIBUTE = 'data-origin-match-note'
+
 export const NOTICE_BOX_ATTRIBUTE = 'data-notice-box'
 
 export const NOTICE_BOX_REASON_SEPARATOR = ' '
@@ -258,13 +260,13 @@ export function appendAssignment(
   host: Document,
   target: HTMLElement,
   written: string,
-  wrapsWords: boolean,
+  isWordWrapped: boolean,
 ): void {
   const pieces = written.split(GLYPH_TOKEN)
-  pieces.forEach((piece, at) => {
+  pieces.forEach(/** @purity non-pure */ (piece, at) => {
     if (at % 2 === 0) {
       if (piece === '') return
-      if (!wrapsWords) {
+      if (!isWordWrapped) {
         target.append(piece)
         return
       }
@@ -401,7 +403,7 @@ export const STYLE = {
   heading: 'font-weight:normal;margin:0 0 0.5em 0;',
   field: 'display:flex;gap:0.5em;line-height:1.6;',
   fieldName: `color:${PAINT.quiet};min-width:9em;`,
-  // Why: the band stays clamped in frame-loop.ts (paletteCornerInWindow); a palette wider or
+  // Why: the band stays clamped in command-palette-place.ts (paletteCornerInWindow); a palette wider or
   // taller than the window is otherwise left alone, since content decides its size (S-135a note).
   commandPalette:
     `box-sizing:border-box;background:${PAINT.panel};color:${PAINT.ink};` +
@@ -490,11 +492,11 @@ export interface ScreenTheme {
 // Trap: every H, not the first (DFC-754); and the one graying of SvgRenderer, so screen and export agree.
 // Why: a row the schedule picture also paints takes the picture's solved value (T-366), never its own cell.
 /** @purity pure */
-function hued(specTableRowId: string, written: string, followsHue: boolean, theme: ScreenTheme): string {
+function hued(specTableRowId: string, written: string, isFollowingHue: boolean, theme: ScreenTheme): string {
   if (isScheduleColorRow(specTableRowId)) {
     return colorOf(specTableRowId, theme.hue, theme.preference === 'dark', theme.monochrome === true)
   }
-  const colored = followsHue ? written.replace(/\bH\b/g, String(theme.hue)) : written
+  const colored = isFollowingHue ? written.replace(/\bH\b/g, String(theme.hue)) : written
   return theme.monochrome === true ? achromatic(colored) : colored
 }
 
@@ -506,13 +508,13 @@ export function themeStyle(theme: ScreenTheme): string {
     const row = SCREEN_COLORS[specTableRowId]
     if (row === undefined) continue
     const chosen = theme.preference === 'dark' ? row.dark : row.light
-    written += `--gr-${name}:${hued(specTableRowId, chosen, row.followsHue, theme)};`
+    written += `--gr-${name}:${hued(specTableRowId, chosen, row.isFollowingHue, theme)};`
   }
   for (const specTableRowId of MARK_COLOR_ROWS) {
     const row = SCREEN_COLORS[specTableRowId]
     if (row === undefined) continue
     const chosen = theme.preference === 'dark' ? row.dark : row.light
-    written += `${markColorVariableOf(specTableRowId)}:${hued(specTableRowId, chosen, row.followsHue, theme)};`
+    written += `${markColorVariableOf(specTableRowId)}:${hued(specTableRowId, chosen, row.isFollowingHue, theme)};`
   }
   return written
 }
@@ -533,7 +535,7 @@ export function pageGroundStyle(theme: ScreenTheme): string {
   const chosen = theme.preference === 'dark' ? ground.dark : ground.light
   return (
     `color-scheme:${theme.preference};` +
-    `background:${hued(PAINT_ROW.ground, chosen, ground.followsHue, theme)};`
+    `background:${hued(PAINT_ROW.ground, chosen, ground.isFollowingHue, theme)};`
   )
 }
 
@@ -942,12 +944,59 @@ export const SCHEDULE_FILTER_BAR_ROLE = 'Filtered by Checks Bar'
 
 const SCHEDULE_FILTER_ENTRY = 'IC-143'
 
+// Spec: TV-11, U-32
+// Why: the Schedule Canvas range the regions laid out, read off the table windows that carry it; undefined while
+// no table window is out, and then no filter stands either.
+/** @purity pure */
+function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
+  return (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+}
+
+// Spec: TV-11, U-32, U-67
+// Why: under the band, the Schedule Canvas starts at the band's lower edge, so the panels start there too;
+// placed at the header's lower edge, the band covers the panels' top edge and the head controls (DFC-3853).
+/** @purity pure */
+function scheduleCanvasTopPx(view: ScreenView, headerTopPx: number): number {
+  const canvas = tableWindowCanvasOf(view)
+  if ((view.scheduleFilterBar ?? null) === null || canvas === undefined) return headerTopPx
+  return canvas.y
+}
+
+// Spec: TV-11, U-32, S-533, T-368
+// Why: the Task Group Panel takes the frame's own rectangle, not its divider: a fixed width lays none (DFC-3857);
+// the properties panel starts where the Schedule Canvas starts (scheduleCanvasTopPx), below the band while it stands.
+/** @purity non-pure */
+function placePanels(view: ScreenView, panels: { readonly taskGroupPanel: HTMLElement; readonly propertiesPanel: HTMLElement }, top: number): void {
+  const { taskGroupPanel, propertiesPanel } = panels
+  const titleBox = view.frame.taskGroupPanel
+  taskGroupPanel.setAttribute(
+    'style',
+    (titleBox.width <= 0
+      ? STYLE.hidden
+      : STYLE.taskGroupPanel +
+          `left:${titleBox.x}px;top:${titleBox.y}px;width:${titleBox.width}px;bottom:0;`) + zIndexStyle('UZ-11'),
+  )
+  if (view.propertiesPanel === null) {
+    propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))
+    return
+  }
+  const propertiesEdge = panelEdge(view.frame, 'propertiesPanel')
+  const place =
+    propertiesEdge === null
+      ? `right:0;top:${top}px;bottom:0;width:max-content;`
+      : `left:${propertiesEdge.x + propertiesEdge.width}px;` +
+        `top:${top}px;right:0;bottom:0;`
+  propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
+  // Why: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
+  fitPanelFields(propertiesPanel)
+}
+
 // Spec: TV-11, U-67, S-497, S-498
 // Why: in the band the shell takes off the Schedule Canvas (TV-11); a filter stands only while its window is out.
 /** @purity non-pure */
 function scheduleFilterBarElements(host: Document, view: ScreenView): readonly HTMLElement[] {
   const bar = view.scheduleFilterBar ?? null
-  const canvas = (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+  const canvas = tableWindowCanvasOf(view)
   if (bar === null || canvas === undefined) return []
   const height = NOT_STORED_SCHEDULE_FILTER_BAR_SIZES['S-497']
   const band = made(host, 'div',
@@ -1036,6 +1085,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   // Why: the order they are added is the Tab order, so it follows the drawn run from left to right.
   const head = [collapseEveryTaskGroup, openLevelZero, openEveryTaskGroup, addTopTaskGroup, deleteEveryTaskGroup]
   taskGroupPanel.append(...head, headFoldedTaskGroups)
+  const panels = { taskGroupPanel, propertiesPanel }
 
   root.append(...Object.values(layers))
   wiring.mount.append(root)
@@ -1124,31 +1174,6 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   /** @purity non-pure */
-  function placePanels(view: ScreenView): void {
-    const titleEdge = panelEdge(view.frame, 'taskGroupPanel')
-    taskGroupPanel.setAttribute(
-      'style',
-      (titleEdge === null
-        ? STYLE.hidden
-        : STYLE.taskGroupPanel +
-            `left:0;top:${headerTopPx()}px;width:${titleEdge.x}px;bottom:0;`) + zIndexStyle('UZ-11'),
-    )
-    if (view.propertiesPanel === null) {
-      propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))
-      return
-    }
-    const propertiesEdge = panelEdge(view.frame, 'propertiesPanel')
-    const place =
-      propertiesEdge === null
-        ? `right:0;top:${headerTopPx()}px;bottom:0;width:max-content;`
-        : `left:${propertiesEdge.x + propertiesEdge.width}px;` +
-          `top:${headerTopPx()}px;right:0;bottom:0;`
-    propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
-    // Why: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
-    fitPanelFields(propertiesPanel)
-  }
-
-  /** @purity non-pure */
   function redrawOpenModal(surfaceModal: ScreenView['openModal']): void {
     const drawnModal = surfaceModal === null ? null : modalElement(host, surfaceModal, anchorsOf('openModal'))
     modalLayer.replaceChildren(...(drawnModal === null ? [] : [drawnModal.element]))
@@ -1221,7 +1246,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       const taskGroupsTop = taskGroupsTopPx(view.taskGroupPanel)
       for (const corner of head) {
         if (taskGroupsTop === null) corner.removeAttribute('data-corner-band')
-        else corner.setAttribute('data-corner-band', String(taskGroupsTop - headerTopPx()))
+        else corner.setAttribute('data-corner-band', String(taskGroupsTop - scheduleCanvasTopPx(view, headerTopPx())))
       }
       markHeadEntries(
         { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, addTopTaskGroup, deleteEveryTaskGroup },
@@ -1272,7 +1297,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
 
     if (changed('framePlace') || changed('commandPalette')) reportPaletteBand()
-    if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view)
+    if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view, panels, scheduleCanvasTopPx(view, headerTopPx()))
     if (isHeaderMoved || changed('notices')) {
       noticeLayer.setAttribute('style', STYLE.notices + `top:${headerTopPx()}px;` + zIndexStyle('UZ-4'))
     }
@@ -1368,7 +1393,12 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   )
 
   wiring.holdReadWatermarkUnlockAnswer?.(fieldEditing.readWatermarkUnlockAnswer)
-  const windowLayers = { searchPanel: searchPanelLayer, delayDiagnosticsReport: reportLayer, resourceList: resourceListLayer, holidaySettings: holidaySettingsLayer, helpModal: helpLayer }
+  // Spec: IN-4, RG-16
+  // Why: keyed by WindowName, so the focused window the Esc rung closes first is a name screen-state knows.
+  const windowLayers: Readonly<Record<WindowName, Element>> = {
+    searchPanel: searchPanelLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
+    holidaySettings: holidaySettingsLayer, helpModal: helpLayer,
+  }
   wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchPanel, report, resourceList }))
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
@@ -1863,40 +1893,40 @@ export const SCREEN_COLORS: {
   readonly [specTableRowId: string]: {
     readonly light: string
     readonly dark: string
-    readonly followsHue: boolean
+    readonly isFollowingHue: boolean
   }
 } = {
-  'S-146': { light: '#ffffff', dark: 'hsl(H 12% 9%)', followsHue: true },
-  'S-147': { light: '#16181d', dark: '#e8eaee', followsHue: false },
-  'S-148': { light: '#5b6068', dark: '#9aa1ab', followsHue: false },
-  'S-149': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', followsHue: true },
-  'S-150': { light: 'hsl(H 20% 97%)', dark: 'hsl(H 14% 13%)', followsHue: true },
-  'S-231': { light: 'hsl(H 14% 82%)', dark: 'hsl(H 12% 28%)', followsHue: true },
-  'S-151': { light: 'hsl(H 59% 32%)', dark: 'hsl(H 62% 68%)', followsHue: true },
-  'S-152': { light: '#1f7a3d', dark: '#6fc98d', followsHue: false },
-  'S-183': { light: '#1f7a3d', dark: '#6fc98d', followsHue: false },
-  'S-153': { light: '#a8600f', dark: '#e0a353', followsHue: false },
-  'S-154': { light: '#a02b2b', dark: '#e07a7a', followsHue: false },
-  'S-170': { light: 'rgba(0,0,0,0.28)', dark: 'rgba(0,0,0,0.6)', followsHue: false },
-  'S-336': { light: '#ffffff', dark: '#ffffff', followsHue: false },
-  'S-337': { light: '#c0c0c0', dark: '#c0c0c0', followsHue: false },
-  'S-464': { light: '#5b6068', dark: '#9aa1ab', followsHue: false },
-  'S-493': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', followsHue: true },
-  'S-165': { light: 'hsl(H 34% 88%)', dark: 'hsl(H 16% 28%)', followsHue: true },
-  'S-503': { light: '#214b82', dark: '#7ba7e0', followsHue: false },
-  'S-161': { light: '#16181d', dark: '#e8eaee', followsHue: false },
-  'S-162': { light: '#ffffff', dark: 'hsl(H 12% 9%)', followsHue: true },
-  'S-326': { light: '#ffd400', dark: '#e6c229', followsHue: false },
-  'S-327': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-385': { light: '#feda76', dark: '#e6d947', followsHue: false },
-  'S-386': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-387': { light: '#ff8f8f', dark: '#f34949', followsHue: false },
-  'S-388': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-389': { light: '#9673d3', dark: '#b697ed', followsHue: false },
-  'S-390': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-543': { light: '#a02b2b', dark: '#e07a7a', followsHue: false },
-  'S-544': { light: '#ffffff', dark: '#ffffff', followsHue: false },
-  'S-573': { light: '#07695a', dark: '#4fd1b5', followsHue: false },
-  'S-587': { light: '#b31959', dark: '#f283b1', followsHue: false },
+  'S-146': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
+  'S-147': { light: '#16181d', dark: '#e8eaee', isFollowingHue: false },
+  'S-148': { light: '#5b6068', dark: '#9aa1ab', isFollowingHue: false },
+  'S-149': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', isFollowingHue: true },
+  'S-150': { light: 'hsl(H 20% 97%)', dark: 'hsl(H 14% 13%)', isFollowingHue: true },
+  'S-231': { light: 'hsl(H 14% 82%)', dark: 'hsl(H 12% 28%)', isFollowingHue: true },
+  'S-151': { light: 'hsl(H 59% 32%)', dark: 'hsl(H 62% 68%)', isFollowingHue: true },
+  'S-152': { light: '#1f7a3d', dark: '#6fc98d', isFollowingHue: false },
+  'S-183': { light: '#1f7a3d', dark: '#6fc98d', isFollowingHue: false },
+  'S-153': { light: '#a8600f', dark: '#e0a353', isFollowingHue: false },
+  'S-154': { light: '#a02b2b', dark: '#e07a7a', isFollowingHue: false },
+  'S-170': { light: 'rgba(0,0,0,0.28)', dark: 'rgba(0,0,0,0.6)', isFollowingHue: false },
+  'S-336': { light: '#ffffff', dark: '#ffffff', isFollowingHue: false },
+  'S-337': { light: '#c0c0c0', dark: '#c0c0c0', isFollowingHue: false },
+  'S-464': { light: '#5b6068', dark: '#9aa1ab', isFollowingHue: false },
+  'S-493': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', isFollowingHue: true },
+  'S-165': { light: 'hsl(H 34% 88%)', dark: 'hsl(H 16% 28%)', isFollowingHue: true },
+  'S-503': { light: '#214b82', dark: '#7ba7e0', isFollowingHue: false },
+  'S-161': { light: '#16181d', dark: '#e8eaee', isFollowingHue: false },
+  'S-162': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
+  'S-326': { light: '#ffd400', dark: '#e6c229', isFollowingHue: false },
+  'S-327': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-385': { light: '#feda76', dark: '#e6d947', isFollowingHue: false },
+  'S-386': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-387': { light: '#ff8f8f', dark: '#f34949', isFollowingHue: false },
+  'S-388': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-389': { light: '#9673d3', dark: '#b697ed', isFollowingHue: false },
+  'S-390': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-543': { light: '#a02b2b', dark: '#e07a7a', isFollowingHue: false },
+  'S-544': { light: '#ffffff', dark: '#ffffff', isFollowingHue: false },
+  'S-573': { light: '#07695a', dark: '#4fd1b5', isFollowingHue: false },
+  'S-587': { light: '#b31959', dark: '#f283b1', isFollowingHue: false },
 }
 // </generated>

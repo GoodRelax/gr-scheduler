@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-import { answerConfirmation, enableAgentApi, launch, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
+import { answerConfirmation, enableAgentApi, launch, nextPaint, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
 
@@ -61,10 +61,11 @@ async function typeShiftedSigns(page: Page, entry: Locator): Promise<{ value: st
   const zoomBefore = await zoomOf(page)
   await page.keyboard.press('Shift+Equal')
   await page.keyboard.press('Shift+Minus')
-  await page.waitForTimeout(300)
+  await nextPaint(page)
   return { value: await entry.inputValue(), zoomBefore, zoomAfter: await zoomOf(page) }
 }
 
+// Spec: IN-5a, PR-1, SV-2
 test.describe('IN-5a: what already holds on the shipped build', () => {
   test('every letter, digit and sign reaches the task name (PR-1) and the search word (SV-2)', async ({ page }) => {
     await openSmallSample(page)
@@ -88,6 +89,7 @@ test.describe('IN-5a: what already holds on the shipped build', () => {
   })
 })
 
+// Spec: IN-5a, IN-6, PR-16, SK-16, SK-16b, PR-4
 test.describe('IN-5a, IN-6: the reds this sweep found, now fixed', () => {
   test('DFC-3101: "Tony" typed into the assignee filter (PR-16) does not replace the document', async ({ page }) => {
     await openSmallSample(page)
@@ -126,7 +128,7 @@ test.describe('IN-5a, IN-6: the reds this sweep found, now fixed', () => {
     const notices: string[] = []
     for (const digit of '2027') {
       await page.keyboard.type(digit)
-      await page.waitForTimeout(150)
+      await nextPaint(page)
       notices.push(await page.locator('[data-role="Notification Area"]').innerText())
     }
     expect(notices.filter((one) => one.trim() !== ''), 'no notice while the year is being typed').toEqual([])

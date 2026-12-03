@@ -1,7 +1,7 @@
 // CR-737 on the shipped build, from docs/spec only: the filter mark clears the column border and the pointer shapes show over the table windows.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'
 import { PANEL, REPORT, cellOf, boxOf, headingColumns, openFilter, menuCount, settle, stageWith, withReport, withSearch, type Box, type Stage } from './cr-721-stage'
 import { REQUIREMENTS, pressEntrance } from './cr-570-tree-state-stage'
 import { bare, specTable, unbroken } from '../contract/spec-table'
@@ -131,7 +131,6 @@ async function borderedColumns(page: Page, window: string): Promise<readonly Col
 /** @purity non-pure */
 async function frame(page: Page): Promise<void> {
   await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
-  await page.waitForTimeout(60)
 }
 
 /** @purity non-pure */
@@ -143,13 +142,7 @@ async function shapeAt(page: Page, x: number, y: number): Promise<string> {
 /** @purity non-pure */
 async function shapeHere(page: Page, x: number, y: number): Promise<string> {
   await frame(page)
-  return page.evaluate(
-    (at: { x: number; y: number }) => {
-      const hit = document.elementFromPoint(at.x, at.y)
-      return hit === null ? '(nothing)' : getComputedStyle(hit).cursor
-    },
-    { x, y },
-  )
+  return shownCursorAt(page, { x, y })
 }
 
 /** @purity semi-pure-mutable */
@@ -226,7 +219,7 @@ for (const win of WINDOWS) {
           await page.mouse.down()
           await page.mouse.move(from.x + 20, from.y, { steps: 4 })
           await page.mouse.move(from.x + 40, from.y, { steps: 4 })
-          await page.waitForTimeout(200)
+          await frame(page)
           await page.mouse.up()
           await settle(page)
           const grown = (await widthOf()) - before
@@ -254,7 +247,7 @@ for (const win of WINDOWS) {
         await page.mouse.down()
         await page.mouse.move(from.x - 150, from.y, { steps: 6 })
         await page.mouse.move(from.x - 900, from.y, { steps: 6 })
-        await page.waitForTimeout(300)
+        await frame(page)
         await page.mouse.up()
         await settle(page)
         const after = (await columnsOf(page, win.selector)).find((one) => one.column === target.column)

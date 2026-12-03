@@ -34,7 +34,7 @@ const LINK_OPENING_KEY = 'Enter'
 /** @purity non-pure */
 export function keepFromInput(element: HTMLElement): void {
   for (const type of LINK_KEPT_FROM_INPUT) element.addEventListener(type, (event) => event.stopPropagation())
-  element.addEventListener('keydown', (event) => {
+  element.addEventListener('keydown', /** @purity non-pure */ (event) => {
     if ((event as KeyboardEvent).key === LINK_OPENING_KEY) event.stopPropagation()
   })
 }
@@ -89,7 +89,7 @@ export function noticeElement(host: Document, notice: Notice): HTMLElement {
     drawn.append(count)
     drawn.setAttribute('data-affected-count', String(notice.affectedCount))
   }
-  notice.nextSteps.forEach((step, index) => {
+  notice.nextSteps.forEach(/** @purity non-pure */ (step, index) => {
     drawn.append(nextStepElement(host, step, notice.nextStepLinks?.[index]))
   })
   const dismiss = made(host, 'button', entryStyle() + STYLE.noticeDismiss)
@@ -131,7 +131,7 @@ export function confirmationElement(host: Document, confirmation: Confirmation):
   const text = made(host, 'div', 'white-space:pre-line;')
   text.textContent = confirmation.text
 
-  const items = confirmation.items.map((item) => {
+  const items = confirmation.items.map(/** @purity non-pure */ (item) => {
     const line = made(host, 'div', STYLE.confirmationItem)
     line.setAttribute('data-unnamed', String(item.name === null))
     line.setAttribute('data-shown-on-another-task-group', String(item.isShownOnAnotherTaskGroup))

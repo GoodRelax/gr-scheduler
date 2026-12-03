@@ -24,7 +24,7 @@ const SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
 // Why: a value no palette name draws, so seeing it proves the picker's value landed.
 const PICKED = '#12ab34'
-// Why: "a short wait": the frames the page asks for by itself, and no more.
+// Why: "a short wait": the frames the page asks for by itself, and no more -- the bound of the poll below.
 const SETTLE_MS = 1_000
 
 let browser: Browser | null = null
@@ -70,19 +70,17 @@ test('FT-1 / CV-9: a color chosen in the picker shows on the bar and in the fiel
       input.dispatchEvent(new Event('input', { bubbles: true }))
       input.dispatchEvent(new Event('change', { bubbles: true }))
     }, PICKED)
-    await page.waitForTimeout(SETTLE_MS)
-    const stroke = await page.evaluate(
-      ({ selector, uid }: { selector: string; uid: string }) =>
-        document.querySelector(`${selector} [data-figure="task-${uid}-plan"]`)?.getAttribute('stroke') ?? '',
-      { selector: DRAWN_SVG, uid: target.uid },
-    )
-    expect(stroke.toLowerCase(), 'CV-6: the bar draws the chosen value').toBe(PICKED)
+    const stroke = (): Promise<string> =>
+      page.evaluate(
+        ({ selector, uid }: { selector: string; uid: string }) =>
+          (document.querySelector(`${selector} [data-figure="task-${uid}-plan"]`)?.getAttribute('stroke') ?? '').toLowerCase(),
+        { selector: DRAWN_SVG, uid: target.uid },
+      )
+    await expect.poll(stroke, { timeout: SETTLE_MS, message: 'CV-6: the bar draws the chosen value' }).toBe(PICKED)
     // Why: CV-9 (CR-689) has no sides line; the custom entrance names the value in its tooltip and is outlined.
     const custom = page.locator(`${field} [data-color-custom-entry]`).first()
-    expect(await custom.getAttribute('title'), 'CV-9: the custom entrance tooltip shows the uppercase hex').toContain(
-      PICKED.toUpperCase(),
-    )
-    expect(await custom.getAttribute('data-color-chosen'), 'CV-9: the custom entrance is the chosen swatch').toBe('true')
+    await expect(custom, 'CV-9: the custom entrance tooltip shows the uppercase hex').toHaveAttribute('title', new RegExp(PICKED.toUpperCase()))
+    await expect(custom, 'CV-9: the custom entrance is the chosen swatch').toHaveAttribute('data-color-chosen', 'true')
   } finally {
     await context.close()
   }

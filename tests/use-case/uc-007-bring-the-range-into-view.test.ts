@@ -1,8 +1,9 @@
 // Use-case test for UC-007 (bring the wanted range into view), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { VIEWPORT, bandAt, dayAxis, enableAgentApi, launch, openByDrop, press, pressRowControl, readDocument, readSample, taskGroupSelector, settle } from './uc-harness'
+import { VIEWPORT, bandAt, dayAxis, enableAgentApi, launch, nextPaint, openByDrop, press, pressRowControl, readDocument, readSample, taskGroupSelector, settle } from './uc-harness'
 
+// Spec: UC-007
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const ERP = 'sample-large-erp-program.ja.xml'
@@ -14,7 +15,7 @@ const wheel = async (page: Page, dy: number, times: number, modifier?: 'Control'
     if (modifier) await page.keyboard.down(modifier)
     await page.mouse.wheel(0, dy)
     if (modifier) await page.keyboard.up(modifier)
-    await page.waitForTimeout(120)
+    await nextPaint(page)
   }
   await settle(page)
 }
@@ -40,6 +41,7 @@ const isAncestorOrSelf = (groups: Array<Record<string, any>>, ancestor: string, 
   return false
 }
 
+// Spec: SCN-26, SCN-27, SCN-28, UC-007, MK-1, MK-2, MK-4, MK-7, FR-016, FR-017, S-83, S-85, FR-018, T-005a, FR-098, PTD-1, PTD-5
 test('SCN-26 SCN-27 SCN-28 UC-007 bring the wanted range into view (MK-1 MK-2 MK-4 MK-7, FR-016, FR-017 S-83..S-85, FR-018 T-005a, FR-098, PTD-1 PTD-5) @UC-007.OK', async ({ page }) => {
   test.setTimeout(120000)
   await launch(page)

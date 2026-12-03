@@ -6,7 +6,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -168,14 +168,29 @@ async function press(page: Page, selector: string): Promise<void> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(300)
+  await nextPaint(page)
+}
+
+// Why: the help's box is read once two readings a frame apart agree, so a box still moving is not measured.
+/** @purity non-pure */
+async function helpBoxSettled(page: Page): Promise<void> {
+  let last = ''
+  await expect
+    .poll(async () => {
+      await nextPaint(page)
+      const now = JSON.stringify(await boxOf(page, HELP))
+      const same = now === last
+      last = now
+      return same
+    })
+    .toBe(true)
 }
 
 /** @purity non-pure */
 async function openHelp(page: Page): Promise<Box> {
   await press(page, `${HEADER} [data-icon="${OPEN_HELP}"]`)
   await expect.poll(async () => (await boxOf(page, HELP)) !== null, { message: `${OPEN_HELP} opens ${HELP}` }).toBe(true)
-  await page.waitForTimeout(300)
+  await helpBoxSettled(page)
   return helpBox(page)
 }
 
@@ -247,21 +262,21 @@ async function dragBy(page: Page, from: Point, by: Point): Promise<void> {
   await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: 4 })
   await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 4 })
   await page.mouse.up()
-  await page.waitForTimeout(300)
+  await helpBoxSettled(page)
 }
 
 /** @purity non-pure */
 async function openFullText(page: Page): Promise<void> {
   await press(page, SUMMARY)
   await expect.poll(() => isFullTextOpen(page), { message: `pressing ${FULL_TEXT_WORD.ja} opens the full text` }).toBe(true)
-  await page.waitForTimeout(300)
+  await helpBoxSettled(page)
 }
 
 /** @purity non-pure */
 async function foldFullText(page: Page): Promise<void> {
   await press(page, SUMMARY)
   await expect.poll(() => isFullTextOpen(page), { message: `pressing ${FULL_TEXT_WORD.ja} again folds the full text` }).toBe(false)
-  await page.waitForTimeout(300)
+  await helpBoxSettled(page)
 }
 
 const expectStretched = (box: Box, before: Box, range: Box, what: string): void => {
@@ -368,7 +383,7 @@ for (const [screenName, size] of SCREENS) {
         const language = (await readLegal(page))?.language ?? ''
         await press(page, `${HELP} [data-icon="${HELP_LANGUAGE}"]`)
         await expect.poll(async () => (await readLegal(page))?.language ?? '', { message: `${HELP_LANGUAGE} switches the help language` }).not.toBe(language)
-        await page.waitForTimeout(300)
+        await helpBoxSettled(page)
         const after = await readLegal(page)
         if (after === null) throw new Error(`${HELP} lost its full text after ${HELP_LANGUAGE}`)
         expect(after.summaryText, `${FR_069_ENTRANCE_WORD} (${after.language})`).toBe(FULL_TEXT_WORD[after.language as Language])

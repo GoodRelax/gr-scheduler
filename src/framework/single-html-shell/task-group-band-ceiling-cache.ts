@@ -22,8 +22,7 @@ function isSameBandSettings(a: DocumentSettings, b: DocumentSettings): boolean {
   const keys = new Set<string>([...Object.keys(a), ...Object.keys(b)])
   for (const key of keys) {
     if (moveWithoutBand.has(key)) continue
-    if ((a as unknown as Record<string, unknown>)[key] !==
-        (b as unknown as Record<string, unknown>)[key]) return false
+    if (Reflect.get(a, key) !== Reflect.get(b, key)) return false
   }
   return true
 }

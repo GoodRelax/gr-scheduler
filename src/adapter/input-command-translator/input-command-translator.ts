@@ -19,6 +19,7 @@ import {
   planActualState,
   serial,
   taskByUid,
+  taskGroupDepthOf,
   textOfDayStart,
   textOfFinishSide,
   textOfStartSide,
@@ -79,6 +80,7 @@ import {
   armedOf,
   isWindowStandingIn,
   type ArmModeArmedState,
+  type CreatedSubject,
   type ScreenValues,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
@@ -256,11 +258,6 @@ export type SpentEntranceSituation =
   | 'barShapeReleasedWithoutADrag'
   | 'milestoneCannotBeAParent'
   | 'derivedParentCannotBePicked'
-
-export type CreatedSubject =
-  | { readonly kind: 'task'; readonly uid: number }
-  | { readonly kind: 'taskGroup'; readonly taskGroupId: string }
-  | { readonly kind: 'commentBox'; readonly id: string }
 
 export type InputAction =
   | {
@@ -794,12 +791,6 @@ export function milestoneGlyphOf(name: string): TaskMilestoneGlyph | null {
     : null
 }
 
-// Trap: one creation per bundle; a second createTask would take mark + 2 while this answers mark + 1.
-/** @purity pure */
-export function nextIssuedUid(schedule: ScheduleData): number {
-  return (schedule.highestIssuedUid ?? 0) + 1
-}
-
 
 export const ENTRY = {
   openDocument: 'IC-1',
@@ -942,11 +933,17 @@ export function isTypedIntoSearchWord(input: HumanInput, context: InputContext):
   return isSingleCharacterKey(key) || key === KEY.del || key === KEY.backspace || key === KEY.enter
 }
 
+// Spec: SV-5, NT-8
+// Why: one reading of "Enter with no modifier" for the translator and the shell's notice rung.
+/** @purity pure */
+export function isPlainEnterKey(input: HumanInput): boolean {
+  return input.kind === 'key' && input.key === KEY.enter && isCombo(input.modifiers, false, false, false)
+}
+
 // Spec: SV-5
 /** @purity pure */
 function isEnterInSearchPanel(input: HumanInput, context: InputContext): boolean {
-  if (input.kind !== 'key' || context.focusedWindow !== 'searchPanel') return false
-  return input.key === KEY.enter && isCombo(input.modifiers, false, false, false)
+  return context.focusedWindow === 'searchPanel' && isPlainEnterKey(input)
 }
 
 // Spec: PI-18, T-023, T-036
@@ -1340,24 +1337,11 @@ export function parentIdOf(taskGroup: TaskGroup): string | null {
 }
 
 /** @purity pure */
-export function taskGroupGrabDepthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number {
-  let depth = 1
-  let foundAt = taskGroup.parentTaskGroupId
-  for (let guard = 0; foundAt !== undefined && guard <= byId.size; guard++) {
-    const parent = byId.get(foundAt)
-    if (parent === undefined) break
-    depth += 1
-    foundAt = parent.parentTaskGroupId
-  }
-  return depth
-}
-
-/** @purity pure */
 export function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number {
   const taskGroups = (context.document.scheduleData.taskGroups ?? [])
   const byId = new Map(taskGroups.map((one) => [one.id, one]))
   const found = byId.get(taskGroupId)
-  return found === undefined ? 1 : taskGroupGrabDepthOf(byId, found)
+  return found === undefined ? 1 : taskGroupDepthOf(byId, found)
 }
 
 // Spec: GR-14
@@ -1398,12 +1382,12 @@ function chosenDrawnTaskCount(context: InputContext): number {
 
 // Spec: FR-034, SL-7b, IMPS-310
 /** @purity pure */
-function alignWrites(context: InputContext, byStart: boolean): readonly DocumentCommand[] {
+function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
   const anchor = taskByUid(context.document.scheduleData, anchorRef.uid)
-  const anchorDay = anchor === null ? null : dayOf(byStart ? anchor.start : anchor.finish)
+  const anchorDay = anchor === null ? null : dayOf(isAlignedByStart ? anchor.start : anchor.finish)
   if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []
@@ -1415,7 +1399,7 @@ function alignWrites(context: InputContext, byStart: boolean): readonly Document
     const start = dayOf(task.start)
     const finish = dayOf(task.finish)
     if (start === null || finish === null) continue
-    const shift = serialOfDay(anchorDay) - serialOfDay(byStart ? start : finish)
+    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? start : finish)
     if (shift === 0) continue
     commands.push({
       type: 'editTask',

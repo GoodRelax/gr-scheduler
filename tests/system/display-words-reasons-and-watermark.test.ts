@@ -5,6 +5,7 @@ import { readdirSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { specTable, type SpecTable, unbroken } from '../contract/spec-table'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -235,7 +236,7 @@ async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(700)
+  await settledShape(page)
   return true
 }
 
@@ -439,6 +440,7 @@ test('DFC-354: the watermark is stamped when the document opens and when it chan
     ).not.toBeNull()
     const beforeEdit = await readDrawingWithoutWatermark(app.page)
 
+    // Why: FR-020 -- elapsed time is what this case tests: more than two ticks of the instant's seconds pass with nothing edited.
     await app.page.waitForTimeout(2_500)
     expect(
       await readWatermarkInstant(app.page),

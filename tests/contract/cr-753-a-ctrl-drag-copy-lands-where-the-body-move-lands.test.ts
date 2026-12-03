@@ -66,6 +66,7 @@ const timeOfRow = (id: string): string => {
 const S_482 = timeOfRow('S-482')
 const S_483 = timeOfRow('S-483')
 
+// Spec: CY-5, PE-1, PE-6, T-378, T-308, CY-7, T-223, DU-1, CY-9, PTD-7, T-023a, FR-103, T-350, T-209, S-482, S-483, WT-1, FR-017, S-8
 describe('CR-753 -- the spec sentences these cases are driven by', () => {
   it('CY-5: the amount is counted and snapped as the body move counts it (PE-1 / PE-6, T-378)', () => {
     const text = rowText('T-308', 'CY-5')
@@ -475,6 +476,7 @@ const landingOf = (writes: readonly DocumentCommand[]): Landing => {
 
 const settingsOf = (scene: Scene): DocumentSettings => ({ isTimeOfDayVisible: scene.isTimeOfDayVisible, dayWidthPx: scene.dayWidthPx })
 
+// Spec: T-378, SG-1
 describe('premise: each scene sits on the T-378 row it is named after', () => {
   it.each([
     ['SG-1 with the time shown', DAY_SNAP_TIME_SHOWN, MINUTES_PER_DAY, 0.2],
@@ -488,6 +490,7 @@ describe('premise: each scene sits on the T-378 row it is named after', () => {
   })
 })
 
+// Spec: CY-5, SG-1, PE-1, CY-7
 describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the copy on the day the body move lands on', () => {
   it('S5: 10/14 06:00 + 14.4 h = 20:24, nearest boundary 10/15 00:00 -- the copy starts on 10/15', () => {
     const { before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 0.6, CTRL)
@@ -521,6 +524,7 @@ describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the co
   })
 })
 
+// Spec: CY-9
 describe('case 2 -- CY-9 (2): a Ctrl drag of 0.2 day snaps back to the same day and copies nothing', () => {
   it('S5: 10/14 06:00 + 4.8 h = 10:48, nearest boundary 10/14 00:00 -- no copy, document and selection unchanged', () => {
     const { built, before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 0.2, CTRL)
@@ -543,6 +547,7 @@ describe('case 2 -- CY-9 (2): a Ctrl drag of 0.2 day snaps back to the same day 
   })
 })
 
+// Spec: PTD-7
 describe('case 3 -- PTD-7: while held at 0.6 day, the copy is drawn on the day the release puts it', () => {
   it('S5: the held copy stands where the released copy stands, one day right of the source', () => {
     const built = stage(DAY_SNAP_TIME_SHOWN)
@@ -569,6 +574,7 @@ describe('case 3 -- PTD-7: while held at 0.6 day, the copy is drawn on the day t
   })
 })
 
+// Spec: CY-5, SG-1
 describe('case 4 -- CY-5 / SG-1, time hidden: the copy shifts by the dropped day-column count', () => {
   it('S5: 3 columns right moves the copy from Monday 10/12 to Thursday 10/15', () => {
     const { before, after } = copyThroughShell(DAY_SNAP_TIME_HIDDEN, 3, CTRL)
@@ -588,6 +594,7 @@ describe('case 4 -- CY-5 / SG-1, time hidden: the copy shifts by the dropped day
   })
 })
 
+// Spec: CY-5, CY-9
 describe('case 5 -- CY-5: Ctrl + Shift copies with an amount of 0 whatever the pull', () => {
   it('S5: 0.6 day right and one task group down -- the copy keeps the source date and time, in task group B', () => {
     const { built, before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 0.6, CTRL_SHIFT, TASK_GROUP_B)
@@ -615,6 +622,7 @@ describe('case 5 -- CY-5: Ctrl + Shift copies with an amount of 0 whatever the p
   })
 })
 
+// Spec: CY-5, T-350, S-482, S-483
 describe('case 6 -- JDG-2068 / CY-5: a day snap with the time shown keeps the source time and length', () => {
   it('S5: 06:00-10:00 is copied to 10/15 06:00-10:00', () => {
     const { before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 0.6, CTRL)
@@ -629,6 +637,7 @@ describe('case 6 -- JDG-2068 / CY-5: a day snap with the time shown keeps the so
   })
 })
 
+// Spec: CY-5, SG-2
 describe('case 7 -- JDG-2069 / CY-5: the 15-minute snap (SG-2) shifts by the snapped minutes, inside one day', () => {
   it('S5, SG-2: 09:00-12:00 pulled 3 hours right is copied to 12:00-15:00 on the same day', () => {
     const { built, before, after } = copyThroughShell(HOUR_TIER, hours(3), CTRL)

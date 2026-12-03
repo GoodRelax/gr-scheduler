@@ -111,7 +111,7 @@ function fieldNameElement(host: Document, name: string, segments: readonly strin
     shown.textContent = name
     return shown
   }
-  segments.forEach((segment, at) => {
+  segments.forEach(/** @purity non-pure */ (segment, at) => {
     if (at > 0) shown.append(host.createElement('wbr'))
     shown.append(segment.replace(SPACE, UNBROKEN_SPACE))
   })
@@ -300,7 +300,7 @@ function growWrappingFields(panel: HTMLElement): void {
 /** @purity non-pure */
 function watchWrappingField(field: Element, isSingleLine: boolean): void {
   if (typeof field.addEventListener !== 'function') return
-  field.addEventListener('input', () => {
+  field.addEventListener('input', /** @purity non-pure */ () => {
     const typed = field as Partial<HTMLTextAreaElement>
     // Why: a paste into a one-line value drops its breaks, as a text input does; wrapping itself
     // never writes a break into the value (FR-006).
@@ -311,7 +311,7 @@ function watchWrappingField(field: Element, isSingleLine: boolean): void {
     growWrappingField(field)
   })
   if (!isSingleLine) return
-  field.addEventListener('keydown', (event: Event) => {
+  field.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
     const typed = event as { readonly key?: unknown; readonly isComposing?: unknown }
     // Trap: leave a composing Enter alone; it confirms the input method's candidate.
     if (typed.isComposing === true || typed.key !== HOST_ENTER) return
@@ -396,7 +396,7 @@ function scrollInsteadOfStepping(field: HTMLElement): void {
   if (typeof field.addEventListener !== 'function') return
   field.addEventListener(
     'wheel',
-    (event: Event) => {
+    /** @purity non-pure */ (event: Event) => {
       const wheel = event as WheelEvent
       if (wheel.ctrlKey || wheel.altKey || wheel.shiftKey || wheel.metaKey) return
       if (field.ownerDocument.activeElement !== field) return
@@ -438,7 +438,7 @@ function holdTypedEntry(
 ): void {
   if (typedByRow === null) return
   if (control.isFocusTarget === true || !typedByRow.has(row)) {
-    typedByRow.set(row, drawn as unknown as TextEntryControl)
+    typedByRow.set(row, drawn as Element & TextEntryControl)
   }
 }
 
@@ -562,7 +562,7 @@ function hostColorInput(host: Document, row: string, control: PropertyControl, c
 /** @purity non-pure */
 function letGoOnChange(entry: HTMLElement): void {
   if (typeof entry.addEventListener !== 'function') return
-  entry.addEventListener(HOST_CHANGE, () => {
+  entry.addEventListener(HOST_CHANGE, /** @purity non-pure */ () => {
     if (typeof entry.blur === 'function') entry.blur()
   })
 }
@@ -573,7 +573,7 @@ function letGoOnChange(entry: HTMLElement): void {
 /** @purity non-pure */
 function commitOnPress(entry: HTMLElement): void {
   if (typeof entry.addEventListener !== 'function') return
-  entry.addEventListener(HOST_CLICK, () => {
+  entry.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
     openCustomColor.identity = null
     if (typeof entry.dispatchEvent === 'function') {
       entry.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
@@ -665,7 +665,7 @@ function customEntryElement(
   entry.textContent = color.custom.glyph
   markChosen(entry, isChosen)
   if (typeof entry.addEventListener !== 'function') return entry
-  entry.addEventListener(HOST_CLICK, () => {
+  entry.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
     openCustomColor.identity = colorFieldIdentity(row, control)
     slot.replaceChildren(hostColorInput(host, row, control, color))
     if (typeof entry.blur === 'function') entry.blur()
@@ -720,7 +720,7 @@ function holdColorFocusTarget(
   const swatches = slots.filter((one) => one.getAttribute(FIELD_ROW_ATTRIBUTE) === row)
   const target = swatches.find((one) => one.getAttribute(PRESSED_ATTRIBUTE) === PRESSED_VALUE) ?? swatches[0]
   if (focusByRow === null || target === undefined || focusByRow.has(row)) return
-  focusByRow.set(row, target as unknown as TextEntryControl)
+  focusByRow.set(row, target as HTMLElement & TextEntryControl)
 }
 
 // Spec: CV-9, CV-4, S-338, IMPS-33, IMPS-34
@@ -835,7 +835,7 @@ function assigneeItemsStyle(): string {
 // Why: preventDefault keeps the focus where it is; stopPropagation keeps the press from settle-on-press-outside.
 /** @purity non-pure */
 function onPressHeld(element: HTMLElement, act: () => void): void {
-  element.addEventListener('pointerdown', (event: Event) => {
+  element.addEventListener('pointerdown', /** @purity non-pure */ (event: Event) => {
     event.preventDefault()
     event.stopPropagation()
     act()
@@ -894,10 +894,10 @@ function drawAssigneeItems(
   send: (key: PropertyControl['key'], text: string, pick: AssigneePick) => void,
 ): void {
   const candidates = combo.candidatesOf(openAssigneeList.typed, openAssigneeList.isDescending)
-  items.replaceChildren(...candidates.map((one) => {
+  items.replaceChildren(...candidates.map(/** @purity non-pure */ (one) => {
     const uid = Number(one.value)
     const isSeated = one.pick === 'candidate' && combo.seated.includes(uid)
-    return assigneeItemElement(host, one, isSeated, () => {
+    return assigneeItemElement(host, one, isSeated, /** @purity non-pure */ () => {
       if (one.pick === 'add') send(seatedKeyOf(control, null), one.value, 'add')
       else if (isSeated) send(seatedKeyOf(control, uid), UNASSIGN_TOKEN, 'candidate')
       else send(seatedKeyOf(control, null), one.value, 'candidate')
@@ -915,14 +915,14 @@ function assigneeHeadElement(
   redraw: () => void,
   sendList: (pick: 'all' | 'none') => void,
 ): HTMLElement {
-  const checks = combo.checkEntries.map((item, at) => {
+  const checks = combo.checkEntries.map(/** @purity non-pure */ (item, at) => {
     const entry = commandEntry(host, item)
     onPressHeld(entry, () => sendList(at === 0 ? 'all' : 'none'))
     return entry
   })
-  const sorts = combo.sortEntries.map((item, at) => {
+  const sorts = combo.sortEntries.map(/** @purity non-pure */ (item, at) => {
     const entry = commandEntry(host, { ...item, isPressed: (at === 1) === openAssigneeList.isDescending })
-    onPressHeld(entry, () => {
+    onPressHeld(entry, /** @purity non-pure */ () => {
       openAssigneeList.isDescending = at === 1
       redraw()
     })
@@ -987,7 +987,7 @@ function assigneeListElement(
     const uids = shownUidsOf(combo, pick === 'none')
     if (uids !== '') send(seatedKeyOf(control, null), uids, pick)
   }
-  filter.addEventListener('input', () => {
+  filter.addEventListener('input', /** @purity non-pure */ () => {
     openAssigneeList.typed = filter.value
     redraw()
   })
@@ -1044,17 +1044,17 @@ function holdAssigneeFocus(
   row: string,
 ): void {
   const focusFilter = filter.focus.bind(filter)
-  filter.focus = (options?: FocusOptions): void => {
+  filter.focus = /** @purity non-pure */ (options?: FocusOptions): void => {
     open()
     focusFilter(options)
   }
-  typedByRow?.set(row, filter as unknown as TextEntryControl)
+  typedByRow?.set(row, filter)
 }
 
 /** @purity non-pure */
 function refocusAssigneeFilter(filter: HTMLInputElement): void {
   openAssigneeList.isFilterRefocused = false
-  queueMicrotask(() => {
+  queueMicrotask(/** @purity non-pure */ () => {
     if (filter.isConnected) filter.focus()
   })
 }
@@ -1283,7 +1283,7 @@ function twoLineChoiceElement(host: Document, row: string, control: PropertyCont
     closeOnPressElsewhere(host, field)
   }
   if (openTwoLineChoice.identity === identity) open()
-  shown.addEventListener(HOST_CLICK, () => {
+  shown.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
     const list = field.querySelector(`[${TWO_LINE_LIST_ATTRIBUTE}]`)
     if (list === null) open()
     else closeTwoLineList(field)
@@ -1335,7 +1335,7 @@ function keepFocusOff(entry: HTMLElement): void {
 function twoLineListElement(host: Document, row: string, control: PropertyControl, choiceLines: ChoiceLines): HTMLElement {
   const list = made(host, 'div', twoLineListStyle())
   list.setAttribute(TWO_LINE_LIST_ATTRIBUTE, row)
-  ;(control.choiceValues ?? []).forEach((value, at) => {
+  ;(control.choiceValues ?? []).forEach(/** @purity non-pure */ (value, at) => {
     const choice = made(host, 'button', twoLineEntryStyle(value === control.text))
     choice.setAttribute('type', 'button')
     choice.setAttribute(FIELD_ROW_ATTRIBUTE, row)
@@ -1346,7 +1346,7 @@ function twoLineListElement(host: Document, row: string, control: PropertyContro
     CONTROL_KEYS.set(choice, { row, key: control.key })
     keepFocusOff(choice)
     // Why: the list goes at once: a choice equal to the value writes nothing, so no redraw would close it.
-    choice.addEventListener(HOST_CLICK, () => {
+    choice.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
       choice.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
       closeTwoLineList(list.parentElement ?? list)
     })
@@ -1507,7 +1507,7 @@ function withReadOnlyGroups(
   const laid: HTMLElement[] = []
   let box: HTMLElement | null = null
   let section: string | undefined
-  description.fields.forEach((field, at) => {
+  description.fields.forEach(/** @purity non-pure */ (field, at) => {
     const element = drawn[at]
     const group = field.readOnlyGroup
     if (element === undefined) return

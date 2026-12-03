@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, type SpecTable } from '../contract/spec-table'
 import { DOWNLOAD_ADDRESS, DOWNLOAD_URL_SEAT } from '../fixtures/download-address'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -163,10 +164,12 @@ async function openTheAgentApi(page: Page): Promise<void> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(800)
-  const opened = await page.evaluate(
-    () => typeof (window as unknown as Record<string, unknown>).grSchedulerAgentApi,
-  )
+  const published = (): Promise<string> =>
+    page.evaluate(() => typeof (window as unknown as Record<string, unknown>).grSchedulerAgentApi)
+  const opened = await expect
+    .poll(published)
+    .toBe('object')
+    .then(published, published)
   if (opened !== 'object') {
     throw new Error(`pressing ${AGENT_API_ENTRANCE} did not publish grSchedulerAgentApi`)
   }
@@ -353,12 +356,12 @@ async function sweep(page: Page): Promise<Measured> {
   }, args)
 
   // Spec: OP-3, IC-72
-  await page.waitForTimeout(1_500)
+  await settledShape(page)
   await pressIfThere(page, rowOf(T109, 'IC-72').id)
 
   // Why: the surface is given time to draw outside the evaluate: a frame is
   // painted between two visits and never during one.
-  await page.waitForTimeout(1_500)
+  await settledShape(page)
 
   const onScreen: OnScreen = await page.evaluate(
     (given: {
@@ -429,7 +432,7 @@ async function sweep(page: Page): Promise<Measured> {
         break
       }
     }
-    await page.waitForTimeout(1_000)
+    await settledShape(page)
   }
 
   const finished: Finished = await page.evaluate(

@@ -24,7 +24,7 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// Why: CR-787 -- the width starts at the default width of the kind shown (S-171 the settings face, S-602 a Task).
+// Spec: S-171, S-602
 const FR_052_STARTS_AT_THE_KIND_DEFAULT =
   '`GRS` は、プロパティパネルの幅を、出している中身の種の既定の幅から始めること'
 const FR_052_KIND_CHANGE_RESETS = '出す中身の種が変わったとき、`GRS` は、プロパティパネルの幅を、新しい種の既定の幅へ戻すこと。'
@@ -158,7 +158,7 @@ interface Bench {
   openBySelectingTheTask(): void
   panel(): PropertiesPanel | null
   isIc17Pressed(): boolean | undefined
-  // Why: CR-572 -- the document never carries a properties panel width; this says whether it does.
+  // Why: this says whether the document carries a properties panel width.
   isWidthStored(): boolean
   drawnWidth(): number
 }
@@ -257,7 +257,7 @@ function dragTo(built: Bench, x: number): { readonly held: number; readonly stor
   return { held, storedWhileHeld }
 }
 
-// Why: CR-787 -- MK-13 shows a Task (S-602), IC-17 the settings face (S-171).
+// Spec: MK-13, S-602, IC-17, S-171
 const OPENINGS: readonly (readonly [string, (built: Bench) => void, () => number])[] = [
   ['MK-13 (a Task, S-602)', (built) => built.openBySelectingTheTask(), () => S_602],
   ['IC-17 (the settings face, S-171)', (built) => built.pressIc17(), () => S_171],

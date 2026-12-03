@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
-import { readSettledDrawnSvg, screenOf } from './live-app'
+import { nextPaint, readDrawnSvg, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 export const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
@@ -155,7 +155,7 @@ export async function openStage(browser: Browser): Promise<Stage> {
 
 /** @purity non-pure */
 export async function settle(page: Page): Promise<void> {
-  await page.waitForTimeout(400)
+  await nextPaint(page)
   await readSettledDrawnSvg(page)
 }
 
@@ -184,13 +184,17 @@ export async function openDocument(page: Page, name: string, text: string): Prom
   await page.evaluate((next: { name: string; text: string }) => {
     ;((window as unknown as Record<string, { next: unknown }>)['grsCr570'] as { next: unknown }).next = next
   }, { name, text })
+  const drawnBefore = await readDrawnSvg(page)
   expect(await pressEntrance(page, OPEN), 'IC-1 is on the screen').toBe(true)
-  await page.waitForTimeout(1_000)
+  await page.waitForSelector(`[data-icon="${REPLACE}"]`, { state: 'visible' })
   expect(await pressEntrance(page, REPLACE), 'IC-71 is on the screen').toBe(true)
-  await page.waitForTimeout(800)
-  const proceed = await page.$(`${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`)
+  const asking = `${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`
+  await expect
+    .poll(async () => (await page.$(asking)) !== null || (await readDrawnSvg(page)) !== drawnBefore, { timeout: 10_000 })
+    .toBe(true)
+  const proceed = await page.$(asking)
   if (proceed !== null) await proceed.click({ timeout: 3_000 })
-  await page.waitForTimeout(1_500)
+  await expect.poll(() => readDrawnSvg(page), { message: `${name} was opened and drawn`, timeout: 10_000 }).not.toBe(drawnBefore)
   await settle(page)
 }
 
@@ -310,7 +314,7 @@ async function showTaskGroupControls(page: Page, id: string): Promise<void> {
   )
   if (spot === null) throw new Error(`the name of task group ${id} is not on the screen`)
   await page.mouse.move(spot.x, spot.y)
-  await page.waitForTimeout(300)
+  await nextPaint(page)
 }
 
 /** @purity non-pure */
@@ -370,13 +374,11 @@ export async function wouldWarn(page: Page): Promise<boolean> {
 export async function saveDocument(page: Page): Promise<string> {
   const before = await page.evaluate(() => ((window as unknown as Record<string, { written: string[] }>)['grsCr570'] as { written: string[] }).written.length)
   await pressKey(page, 'SK-11')
-  const deadline = Date.now() + 10_000
-  while (Date.now() < deadline) {
-    const written = await page.evaluate(() => ((window as unknown as Record<string, { written: string[] }>)['grsCr570'] as { written: string[] }).written)
-    if (written.length > before) return written[written.length - 1] ?? ''
-    await page.waitForTimeout(250)
-  }
-  throw new Error('SK-11 wrote nothing through the save picker')
+  const readWritten = (): Promise<string[]> =>
+    page.evaluate(() => ((window as unknown as Record<string, { written: string[] }>)['grsCr570'] as { written: string[] }).written)
+  await expect.poll(async () => (await readWritten()).length, { message: 'SK-11 wrote through the save picker', timeout: 10_000 }).toBeGreaterThan(before)
+  const written = await readWritten()
+  return written[written.length - 1] ?? ''
 }
 
 // Spec: FR-029, T-233

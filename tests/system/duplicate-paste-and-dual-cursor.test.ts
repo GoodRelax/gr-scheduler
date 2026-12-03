@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
+import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -336,11 +337,19 @@ async function openTheApp(): Promise<{ context: BrowserContext; page: Page }> {
 
 // Why: a real pointer, not element.click() -- the shell builds its input
 // from pointer events, and a synthetic click has reached nothing here before.
+// Why: two presses inside the host's double-click interval are one double press (MK-13); no row of T-206 names it.
+const SEPARATE_PRESSES_MS = 800
+let lastPressMs = 0
+
 /** @purity non-pure */
 async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> {
+  const since = Date.now() - lastPressMs
+  // Why: MK-13 -- elapsed time is what this case tests: a press stands alone only past the double-click interval.
+  if (since < SEPARATE_PRESSES_MS) await page.waitForTimeout(SEPARATE_PRESSES_MS - since)
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
+  lastPressMs = Date.now()
 }
 
 /** @purity non-pure */
@@ -354,7 +363,7 @@ async function pressEntrance(page: Page, icon: string): Promise<void> {
   }, icon)
   if (at === null) throw new Error(`the entrance ${icon} of table T-109 is not on the screen`)
   await pressAt(page, at)
-  await page.waitForTimeout(500)
+  await settledShape(page)
 }
 
 // Spec: AM-3
@@ -470,7 +479,7 @@ async function chooseTaskGroup(page: Page, taskGroupId: string, isExtending: boo
   }, taskGroupId)
   if (hover === null) throw new Error(`the panel is not drawing the task group ${taskGroupId}`)
   await page.mouse.move(hover.x, hover.y)
-  await page.waitForTimeout(400)
+  await settledShape(page)
   const at = await page.evaluate((wanted: string) => {
     const row = document.querySelector(`[data-depth][data-group-id="${wanted}"]`)
     if (row === null) return null
@@ -493,7 +502,7 @@ async function chooseTaskGroup(page: Page, taskGroupId: string, isExtending: boo
   if (isExtending) await page.keyboard.down('Shift')
   await pressAt(page, at)
   if (isExtending) await page.keyboard.up('Shift')
-  await page.waitForTimeout(500)
+  await settledShape(page)
 }
 
 // Why: there is no handle to aim at, so the only honest way to pick one is
@@ -591,9 +600,9 @@ async function sweep(): Promise<Measured> {
     const pickedTaskRowId =
       beforeTaskPaste.members.find((one) => one.taskUid === pickedTaskUid)?.taskGroupId ?? ''
     await page.keyboard.press(COPY_KEY)
-    await page.waitForTimeout(400)
+    await afterPaint(page)
     await page.keyboard.press(PASTE_KEY)
-    await page.waitForTimeout(1500)
+    await settledShape(page)
     const afterTaskPaste = await shot()
 
     // Why: this run comes first of the three task group runs -- only a drawn task group
@@ -611,9 +620,9 @@ async function sweep(): Promise<Measured> {
       depthOf(beforeDeep.groups, tooDeep) + spanOf(beforeDeep.groups, tooDeep)
     await chooseTaskGroup(page, tooDeep, false)
     await page.keyboard.press(COPY_KEY)
-    await page.waitForTimeout(400)
+    await afterPaint(page)
     await page.keyboard.press(PASTE_KEY)
-    await page.waitForTimeout(2500)
+    await settledShape(page)
     const pastTheDepthCeiling: TaskGroupPaste = {
       sourceId: tooDeep,
       chosenIds: [tooDeep],
@@ -634,9 +643,9 @@ async function sweep(): Promise<Measured> {
     }
     await chooseTaskGroup(page, leafWithTasks, false)
     await page.keyboard.press(COPY_KEY)
-    await page.waitForTimeout(400)
+    await afterPaint(page)
     await page.keyboard.press(PASTE_KEY)
-    await page.waitForTimeout(2500)
+    await settledShape(page)
     const intoChosenTaskGroup: TaskGroupPaste = {
       sourceId: leafWithTasks,
       chosenIds: [leafWithTasks],
@@ -653,7 +662,7 @@ async function sweep(): Promise<Measured> {
     }
     const beforeTopLevel = await shot()
     await page.keyboard.press(PASTE_KEY)
-    await page.waitForTimeout(2500)
+    await settledShape(page)
     const atTopLevel: TaskGroupPaste = {
       sourceId: leafWithTasks,
       chosenIds: [],
@@ -698,7 +707,7 @@ async function sweep(): Promise<Measured> {
     try {
       const beforeEmptyPaste = await readShot(fresh.page)
       await fresh.page.keyboard.press(PASTE_KEY)
-      await fresh.page.waitForTimeout(1500)
+      await settledShape(fresh.page)
       const afterEmptyPaste = await readShot(fresh.page)
       return {
         pickedTaskUid,

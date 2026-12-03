@@ -54,6 +54,7 @@ async function openedThenSaved(): Promise<{ built: ShellStage; shown: string }> 
   return { built, shown: shown as string }
 }
 
+// Spec: HS-12
 describe('HS-12 -- the manuscript these cases are driven by', () => {
   it.each([HS_12_MUST, HS_12_EVERY_ROAD, HS_12_NEVER_SAVED, HS_12_EVERY_SAVE, HS_12_NO_REWRITE, HS_11_KEPT])(
     '01-04 still says: %s',
@@ -63,6 +64,7 @@ describe('HS-12 -- the manuscript these cases are driven by', () => {
   )
 })
 
+// Spec: HS-12, AM-4, AM-3, AM-11, AG-9a
 describe(`HS-12 -- ${HS_12_MUST}`, () => {
   it('AM-4 readStamp and AM-3 readDocument carry the time the lower line shows after a save', async () => {
     const { built, shown } = await openedThenSaved()
@@ -94,6 +96,7 @@ describe(`HS-12 -- ${HS_12_MUST}`, () => {
   })
 })
 
+// Spec: HS-12, HS-5, AT-140, HS-6
 describe(`HS-12 -- ${HS_12_NEVER_SAVED}`, () => {
   it('with nothing written yet (HS-5) the Agent API hands out an empty AT-140 in every road it reads', async () => {
     const built = await shellStage({ dom: true })
@@ -116,6 +119,7 @@ describe(`HS-12 -- ${HS_12_NEVER_SAVED}`, () => {
   })
 })
 
+// Spec: HS-12
 describe(`HS-12 -- ${HS_12_EVERY_SAVE}`, () => {
   it('a second save moves what the AI reads to the second time, the same value the lower line shows', async () => {
     const { built, shown } = await openedThenSaved()
@@ -131,6 +135,7 @@ describe(`HS-12 -- ${HS_12_EVERY_SAVE}`, () => {
   })
 })
 
+// Spec: HS-12, AT-140
 describe(`HS-12 -- ${HS_12_NO_REWRITE}`, () => {
   it(`after a save the Agent API reads the new time while the open document keeps the AT-140 it was opened with (${HS_11_KEPT.slice(0, 20)}...)`, async () => {
     const { built, shown } = await openedThenSaved()

@@ -19,7 +19,7 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { isObject, rowsInTreeOrder, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { isObject, rowsInTreeOrder, tasksInTreeOrder, withoutLeadingByteOrderMark } from './mspdi-codec'
 
 export type { JsonFault } from './grs-json-schema'
 
@@ -342,7 +342,7 @@ function settledReading(
 
 /** @purity pure */
 function byKey<Key extends number | string>(keyOf: (row: never) => Key): (a: unknown, b: unknown) => number {
-  return (a, b) => {
+  return /** @purity pure */ (a, b) => {
     const left = keyOf(a as never)
     const right = keyOf(b as never)
     return left < right ? -1 : left > right ? 1 : 0
@@ -361,9 +361,7 @@ function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
   const byUid = byKey((row: { readonly uid: number }) => row.uid)
   const byId = byKey((row: { readonly id: string }) => row.id)
   const ordered: Record<string, unknown> = {
-    tasks: scheduleData.tasks === undefined ? undefined : rowsInTreeOrder(
-      scheduleData.tasks, (task) => task.uid, (task) => task.parentTaskUid, (task) => task.siblingIndex,
-    ),
+    tasks: scheduleData.tasks === undefined ? undefined : tasksInTreeOrder(scheduleData.tasks),
     taskGroups: scheduleData.taskGroups === undefined ? undefined : rowsInTreeOrder(
       scheduleData.taskGroups, (group) => group.id, (group) => group.parentTaskGroupId, (group) => group.siblingIndex,
     ),
@@ -381,9 +379,8 @@ function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
 // Why: the document may be any value a caller handed in, so only a schedule data object is reordered.
 /** @purity pure */
 function documentInWritingOrder(document: Document): unknown {
-  const scheduleData: unknown = isObject(document) ? document.scheduleData : undefined
-  if (!isObject(scheduleData)) return document
-  return { ...document, scheduleData: scheduleDataInWritingOrder(scheduleData as unknown as ScheduleData) }
+  if (!isObject(document) || !isObject(document.scheduleData)) return document
+  return { ...document, scheduleData: scheduleDataInWritingOrder(document.scheduleData) }
 }
 
 // Spec: FR-024, DR-4, S-540, IMPS-1388, IMPS-1060, IMPS-1384, IMPS-940, IMPS-941, IMPS-942

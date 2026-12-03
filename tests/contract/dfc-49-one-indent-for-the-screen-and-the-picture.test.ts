@@ -298,7 +298,7 @@ const PICTURE_TASK_GROUP_NAME = 'a row that reaches the picture'
 const sceneIndentedBy = (indentPx: number): ExportScene => {
   const view: ScreenView = {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: 'a document on its way to a picture',
       openedFileName: null,

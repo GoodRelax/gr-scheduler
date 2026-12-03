@@ -47,7 +47,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 // Why: pressing it needs the DOM surface and FR-029's disabled-entrance convention, so
 // only its words are held here.
 const FR_016_CEILING_HIT_NOT_A_DEAD_ENTRANCE =
-  '`GRS` は、上限に達したことを、押しても何も起きない入口で示さないこと。'
+  '`GRS` は、上限に達して押しても何も変えられない入口を、`FR-029` の 表 T-680 の `IMPS-1108` のとおり薄く描くこと。'
 
 const FR_016_TASK_GROUP_POSITION_NOT_BY_ARITHMETIC =
   '`GRS` は、倍率から縦軸の位置を算で求めないこと。'
@@ -164,7 +164,7 @@ describe('T-076 EP-9 (MUST) -- 「太さが同じであること」／「描く�
 
 const VIEW: ScreenView = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] } as ScreenFrame,
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as ScreenFrame,
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,

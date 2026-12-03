@@ -103,7 +103,8 @@ interface Opened {
 const open = (place: { hash: string; host: string }): Opened => {
   const sockets: FakeSocket[] = []
   const fake = fakeApi()
-  const link = openAgentApiRelayLink(fake.api, place, (address) => {
+  // Why: one Agent API per caller name (ED-2); every caller here is answered by the same fake.
+  const link = openAgentApiRelayLink(() => fake.api, place, (address) => {
     const socket = new FakeSocket(address)
     sockets.push(socket)
     return socket as unknown as WebSocket
@@ -119,6 +120,7 @@ const openedWithKey = (): Opened & { socket: FakeSocket } => {
   return { ...opened, socket }
 }
 
+// Spec: UF-185, AG-9a
 describe('UF-185 answerRelayedCall (SEAM-1)', () => {
   it('SEAM-1: a property answers its value', async () => {
     const call = { member: 'agentApiVersionUtc', params: {} } as unknown as RelayedCall
@@ -147,6 +149,7 @@ describe('UF-185 answerRelayedCall (SEAM-1)', () => {
   })
 })
 
+// Spec: UF-188, AG-12
 describe('UF-188 openAgentApiRelayLink: when the page connects (AG-12 (2) (7))', () => {
   it('AG-12 (7): no key in the hash -> null, and nothing is opened', () => {
     for (const hash of ['', '#']) {
@@ -185,6 +188,7 @@ describe('UF-188 openAgentApiRelayLink: when the page connects (AG-12 (2) (7))',
   })
 })
 
+// Spec: UF-188, AG-9a
 describe('UF-188 openAgentApiRelayLink: answering the relay (design 3.2, 3.3)', () => {
   it('design 3.2: a relay request is answered with the same id and the RelayedAnswer', async () => {
     const { socket, fake } = openedWithKey()

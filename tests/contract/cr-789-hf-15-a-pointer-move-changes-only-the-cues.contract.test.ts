@@ -52,6 +52,7 @@ function panelAt(heldId: string | null, landing: Landing, x: number, y: number):
   return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
+// Spec: HF-15, UZ-11
 describe('CR-789 -- the manuscript these cases are driven by', () => {
   it('HF-15 still says a pointer move redraws the line and the copy only', () => {
     expect(REQUIREMENTS).toContain('タスクグループを運んでいる間、`GRS` は、差し込み線とコピーだけを描き直すこと。')
@@ -62,6 +63,7 @@ describe('CR-789 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the two keys: the rows and the cues', () => {
   const landing = landingAt('B', 2, under('A2a'))
   const here = panelAt('B', landing, 250, 180)
@@ -109,7 +111,7 @@ const GLOBAL = globalThis as unknown as Record<string, unknown>
 function viewOf(panel: TaskGroupPanel): ScreenView {
   return {
     language: 'en',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
     appHeaderItems: {
       documentTitle: 'Plan',
       openedFileName: null,
@@ -152,6 +154,7 @@ const one = (root: FakeElement, role: string): FakeElement => {
   return found[0] as FakeElement
 }
 
+// Spec: HF-15, UZ-11
 describe('HF-15 / UZ-11 -- the cue layer sits in front of the rows', () => {
   const landing = landingAt('B', 2, under('A2a'))
 
@@ -222,6 +225,7 @@ function rulesOf(root: FakeElement): Rule[] {
   return rules
 }
 
+// Spec: HF-15, HF-6
 describe('HF-15 / HF-6 -- the hover rules stand down while a task group is carried', () => {
   const rig = bench()
   rig.show(panelAt(null, null, 250, 180))

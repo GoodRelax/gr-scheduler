@@ -86,7 +86,7 @@ const COMMAND: CommandItem = {
 
 const VIEW: Omit<ScreenView, 'tooltips'> = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -118,7 +118,7 @@ function restingOnTheIcon(restedMs: number): ScreenViewReadings {
     isAgentApiEnabled: false,
     pointer: { x: 5, y: 5 },
     pointerRestedMs: restedMs,
-    // Why: EZ-2 -- the icon wait counts from entering the icon (CR-576)
+    // Spec: EZ-2
     hintTargetDwellMs: restedMs,
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: ICON,

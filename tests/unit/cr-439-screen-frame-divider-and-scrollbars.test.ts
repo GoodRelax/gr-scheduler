@@ -91,6 +91,9 @@ const FITTING_SCROLLBARS: ScreenView['frame']['scrollbars'] = [
   { axis: 'vertical', track: rect(788, 40, 12, 540), thumb: rect(788, 40, 12, 540) },
 ]
 
+// Why: the panel's own rectangle, ending where the divider line stands.
+const TASK_GROUP_TITLE_PANEL = rect(0, 40, 173, 500)
+
 const TASK_GROUP_TITLE_DIVIDER = {
   panel: 'taskGroupPanel' as const,
   band: rect(170, 40, 8, 500),
@@ -119,6 +122,7 @@ function answersOver(built: Stage, surface: ScreenSurface): ScreenPart[] {
   return out
 }
 
+// Spec: IF-9, SC-4, FR-052, T-065
 describe('CR-439 screen frame -- the clauses still stand', () => {
   it('IF-9, SC-4 and FR-052 still say what these cases test', () => {
     expect(rowText('T-065', 'IF-9')).toContain(IF_9_DRAW)
@@ -130,9 +134,10 @@ describe('CR-439 screen frame -- the clauses still stand', () => {
   })
 })
 
+// Spec: SC-4, IF-9, U-21
 describe('SC-4 -- 横・縦とも常時表示する。内容が収まっていても消さない', () => {
   it('both scrollbars are drawn even when each thumb fills its track', () => {
-    const { built } = drawn({ isFullScreen: false, dividers: [], scrollbars: FITTING_SCROLLBARS })
+    const { built } = drawn({ isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: FITTING_SCROLLBARS })
 
     const bars = byRole(built.root(), SCROLLBARS)
     const axes = bars.map((one) => one.getAttribute('data-axis')).sort()
@@ -147,6 +152,7 @@ describe('SC-4 -- 横・縦とも常時表示する。内容が収まってい�
   it('IF-9 画面上の点がどの UI パーツ -- a press on each bar answers U-21 and its axis', () => {
     const { built, surface } = drawn({
       isFullScreen: false,
+      taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 },
       dividers: [],
       scrollbars: FITTING_SCROLLBARS,
     })
@@ -158,7 +164,7 @@ describe('SC-4 -- 横・縦とも常時表示する。内容が収まってい�
   })
 
   it('IF-9 作った記述を画面に載せ -- each track stands where the description puts it', () => {
-    const { built } = drawn({ isFullScreen: false, dividers: [], scrollbars: FITTING_SCROLLBARS })
+    const { built } = drawn({ isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: FITTING_SCROLLBARS })
 
     for (const bar of FITTING_SCROLLBARS) {
       const node = byRole(built.root(), SCROLLBARS).find(
@@ -174,10 +180,12 @@ describe('SC-4 -- 横・縦とも常時表示する。内容が収まってい�
   })
 })
 
+// Spec: U-24, IF-9, FR-052
 describe('Panel Divider (U-24) -- IF-9 and FR-052', () => {
   it('IF-9 画面上の点がどの UI パーツ -- a press on the band answers U-24 and which panel it bounds', () => {
     const { built, surface } = drawn({
       isFullScreen: false,
+      taskGroupPanel: TASK_GROUP_TITLE_PANEL,
       dividers: [TASK_GROUP_TITLE_DIVIDER],
       scrollbars: [],
     })
@@ -192,7 +200,7 @@ describe('Panel Divider (U-24) -- IF-9 and FR-052', () => {
   })
 
   it('IF-9 作った記述を画面に載せ -- the band covers the rectangle the description gives', () => {
-    const { built } = drawn({ isFullScreen: false, dividers: [TASK_GROUP_TITLE_DIVIDER], scrollbars: [] })
+    const { built } = drawn({ isFullScreen: false, taskGroupPanel: TASK_GROUP_TITLE_PANEL, dividers: [TASK_GROUP_TITLE_DIVIDER], scrollbars: [] })
 
     const style = styleMap(byRole(built.root(), PANEL_DIVIDER)[0] as FakeElement)
     expect(style.get('left')).toBe(`${TASK_GROUP_TITLE_DIVIDER.band.x}px`)
@@ -204,6 +212,7 @@ describe('Panel Divider (U-24) -- IF-9 and FR-052', () => {
   it('FR-052 その境界にグリップを敷かないこと -- no Properties Panel divider in the description, no band for it', () => {
     const { built, surface } = drawn({
       isFullScreen: false,
+      taskGroupPanel: TASK_GROUP_TITLE_PANEL,
       dividers: [TASK_GROUP_TITLE_DIVIDER],
       scrollbars: FITTING_SCROLLBARS,
     })
@@ -221,9 +230,9 @@ describe('Panel Divider (U-24) -- IF-9 and FR-052', () => {
     const built = stage({ 'App Header': 37 })
     const surface = domScreenSurface(wiringOf(built, THEME))
     surface.showScreenView(
-      viewWith({ isFullScreen: false, dividers: [TASK_GROUP_TITLE_DIVIDER], scrollbars: [] }),
+      viewWith({ isFullScreen: false, taskGroupPanel: TASK_GROUP_TITLE_PANEL, dividers: [TASK_GROUP_TITLE_DIVIDER], scrollbars: [] }),
     )
-    surface.showScreenView(viewWith({ isFullScreen: false, dividers: [], scrollbars: [] }))
+    surface.showScreenView(viewWith({ isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }))
 
     expect(byRole(built.root(), PANEL_DIVIDER)).toHaveLength(0)
   })

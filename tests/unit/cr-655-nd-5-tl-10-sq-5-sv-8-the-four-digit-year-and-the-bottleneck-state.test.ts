@@ -51,7 +51,7 @@ const firstCellOf = (table: string, id: string): string => {
 const ND_5_FOUR_DIGITS = '年（西暦の 4 桁）、`/`、月、`/`、日 の順で書く'
 const ND_5_NOT_TWO = '年を下 2 桁に縮めないのは'
 const ND_5_NO_PADDING = '月と日は `ND-4` のとおり 0 で埋めない'
-// Why: CR-794 -- the tip day always has the year and two-digit month and day; only the name label keeps m/d (ND-4, ND-5).
+// Spec: ND-4, ND-5
 const TL_10_EXAMPLE = '（例: `2026/06/03 (月)`・`2026/06/03 (Mon)`）'
 
 const READER: DayReader = {
@@ -177,8 +177,7 @@ function diagnosedDocument(): Document {
 const DOCUMENT = diagnosedDocument()
 const SCHEDULE = DOCUMENT.scheduleData
 const REPORT = scheduleEntry.diagnoseDelay(DOCUMENT, scheduleEntry.workingCalendarOf(SCHEDULE))
-// Spec: SQ-5, DG-2
-// Why: CR-760 -- SQ-5 takes each task's diagnosed T-315 row (DG-1 .. DG-3); this file keeps to the bottlenecks, DG-2.
+// Spec: SQ-5, DG-2, T-315, DG-1, DG-3
 const BOTTLENECKS: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = new Map(REPORT.bottlenecks.map((one) => [one.uid, 'DG-2' as const]))
 
 const WORDS = JSON.parse(
@@ -196,7 +195,7 @@ function sessionIn(language: DisplayLanguage): ScreenSession {
   return { ...shown, screen: { ...shown.screen, screenLanguage: language, helpLanguage: language } } as unknown as ScreenSession
 }
 const TASK_PANEL: SearchPanelSession = { ...emptySearchPanelSession, table: 'tasks' }
-// Why: CR-723 -- the table's view is the document's and is handed in beside the panel; none is set here.
+// Why: the table's view is handed in beside the panel; none is set here.
 const NO_VIEW: TableView = NO_ROW_CHECKED
 
 function viewOf(language: DisplayLanguage, bottleneckUids?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>): SearchPanelView {
@@ -227,7 +226,7 @@ describe('CR-655 SQ-5 / SV-8 (tables T-331, T-330) -- the bottleneck in the sear
     expect(DG_2_WORD?.ja).toBe('ボトルネック')
     expect(stateCellOf(viewOf('ja', BOTTLENECKS), LEAD)).toBe(DG_2_WORD?.ja)
     expect(stateCellOf(viewOf('en', BOTTLENECKS), LEAD)).toBe(DG_2_WORD?.en)
-    // Why: CR-760 -- Trail is late (T-021b DL-1) and so no longer reads its state; Later is neither late nor diagnosed.
+    // Spec: T-021b, DL-1
     expect(stateCellOf(viewOf('ja', BOTTLENECKS), LATER), 'SQ-5: a task outside DG-2 keeps its T-019a state').toBe('未着手')
   })
 

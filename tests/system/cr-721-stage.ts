@@ -2,6 +2,7 @@
 
 import { expect, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { readSettledDrawnSvg } from './live-app'
 import { ERP_SAMPLE, keyOf, openDocument, openStage, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -164,8 +165,7 @@ export async function dragBorder(
   await page.mouse.down()
   await page.mouse.move(from.x + dx / 2, from.y, { steps: 4 })
   await page.mouse.move(from.x + dx, from.y, { steps: 4 })
-  await page.waitForTimeout(300)
-  const held = (await headingColumns(page, window)).find((one) => one.column === column)?.box.width ?? 0
+  const held = (await settledReading(page, () => headingColumns(page, window))).find((one) => one.column === column)?.box.width ?? 0
   await page.mouse.up()
   await settle(page)
   const after = await headingColumns(page, window)

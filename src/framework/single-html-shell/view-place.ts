@@ -10,14 +10,14 @@ import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedul
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
-import { NOT_STORED_ZOOM_STEP, settingsAtDepth } from '../../adapter/input-command-translator/input-command-translator'
-import { isSameEnvironment, readToday, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
+import { NOT_STORED_ZOOM_STEP, settingsAtDepth, type InputContext } from '../../adapter/input-command-translator/input-command-translator'
+import type { FrameEnvironment, FrameLoopHands } from './frame-loop'
+import { isSameEnvironment } from './frame-run'
+import { readToday } from './clock-readers'
 
-const NOT_STORED_FIT_BOUNDS = {
-  step: NOT_STORED_ZOOM_STEP['S-96'],
-  min: NOT_STORED_ZOOM_BOUNDS['S-97'],
-  max: NOT_STORED_ZOOM_BOUNDS['S-98'],
-}
+const NOT_STORED_ZOOM = zoomStepAndBounds()
+
+const NOT_STORED_FIT_BOUNDS = { step: NOT_STORED_ZOOM.zoomStep, min: NOT_STORED_ZOOM.zoomMin, max: NOT_STORED_ZOOM.zoomMax }
 
 interface ViewSettings {
   readonly settings: DocumentSettings
@@ -28,6 +28,11 @@ interface ViewSettings {
 export type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }>
 
 type ViewPlace = Pick<DocumentSettings, 'dayWidthPx' | 'verticalZoom' | 'scrollPosition'>
+
+/** @purity pure */
+export function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' | 'zoomMin' | 'zoomMax'> {
+  return { zoomStep: NOT_STORED_ZOOM_STEP['S-96'], zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'] }
+}
 
 // Spec: OP-10
 /** @purity pure */
@@ -145,8 +150,8 @@ function startupTemplatePlaceOf(
 
 // Why: OP-10 puts the place on the written document alone; the open one keeps its null place.
 /** @purity pure */
-function writtenDocumentOf(document: Document, fromTemplate: boolean, regions: ScreenRegions | null): Document {
-  if (!fromTemplate || regions === null) return document
+function writtenDocumentOf(document: Document, isFromTemplate: boolean, regions: ScreenRegions | null): Document {
+  if (!isFromTemplate || regions === null) return document
   const settings = settingsOf(document)
   if (storedNamesAPlace(document, settings)) return document
   const place = startupTemplatePlaceOf(document, settings, regions)
@@ -159,13 +164,13 @@ function viewSettings(
   held: Document,
   stored: DocumentSettings,
   regions: ScreenRegions,
-  fromTemplate: boolean,
+  isFromTemplate: boolean,
   runDay: string,
   taskGroupControlsHeightPx: number | undefined,
 ): ViewSettings {
   if (storedNamesAPlace(held, stored)) return { settings: stored, isAtStoredZoom: true }
 
-  const templatePlace = fromTemplate ? startupTemplatePlaceOf(held, stored, regions) : null
+  const templatePlace = isFromTemplate ? startupTemplatePlaceOf(held, stored, regions) : null
   if (templatePlace !== null) return { settings: { ...stored, scrollPosition: templatePlace }, isAtStoredZoom: true }
 
   const pinned: DocumentSettings = { ...stored, scrollPosition: pinnedPlaceOf(held, stored, runDay) }
@@ -241,10 +246,10 @@ function shownDepthHoldOf(hands: ViewPlaceHands) {
 /** @purity non-pure */
 export function heldViewPlaceOf(
   hands: ViewPlaceHands,
-  startedFromTemplate: boolean | undefined,
+  isStartedFromTemplate: boolean | undefined,
 ) {
   // Why: not read off the template stamp, which the first write turns into user; the view would jump.
-  let fromStartupTemplate = startedFromTemplate === true
+  let fromStartupTemplate = isStartedFromTemplate === true
   let regionsLastSeated: ScreenRegions | null = null
   let fitHeldForNoPlace:
     | {

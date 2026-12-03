@@ -84,6 +84,7 @@ function built(path: string): Buffer {
 
 const bundled = (): Map<string, Buffer> => unzip(built(BUNDLE))
 
+// Spec: T-232, PO-7
 test('T-232 PO-7: the built page\'s CSP has connect-src \'self\' and no other source', () => {
   expect(directive(cspOf(built(PAGE).toString('utf8')), 'connect-src')).toEqual(["'self'"])
 })
@@ -97,6 +98,7 @@ test('JDG-1052: grs-relay.mcpb.sha256 holds the SHA-256 of grs-relay.mcpb', () =
   expect(told.toLowerCase()).toBe(createHash('sha256').update(built(BUNDLE)).digest('hex'))
 })
 
+// Spec: NFR-004, CN-1
 test('NFR-004 / CN-1: after the relay build dist/ still holds only index.html', () => {
   built(BUNDLE)
   expect(readdirSync(DIST)).toEqual(['index.html'])
@@ -110,6 +112,7 @@ test('design 6 / CR-620: the manifest runs on node, from server/grs-relay.mjs', 
   expect(manifest.server?.entry_point).toBe(SERVER_ENTRY)
 })
 
+// Spec: AG-12
 test('design 7 / AG-12 (9): the manifest asks for saveFolder and confirmBeforeOverwrite and passes both to the entry', () => {
   const manifest = JSON.parse((bundled().get('manifest.json') ?? Buffer.alloc(0)).toString('utf8')) as {
     server?: { mcp_config?: { args?: string[] } }
@@ -151,10 +154,12 @@ test('design 6 / CR-799: the manifest description starts with "Built <date-time>
   expect(manifest.description?.startsWith(`Built ${expectedBuild().builtAt}.`)).toBe(true)
 })
 
+// Spec: AG-12
 test('AG-12 (1) / design 6: dist-relay/grs-relay.mjs is the same JavaScript as the bundle\'s server/grs-relay.mjs', () => {
   expect(Buffer.compare(bundled().get(SERVER_ENTRY) ?? Buffer.alloc(0), built(RELAY_JS))).toBe(0)
 })
 
+// Spec: SCN-49, AG-12, UC-012
 test('SCN-49 AG-12 (1) / design 3.2: the built relay, run on node, serves dist/index.html at GET / and speaks MCP on stdout @UC-012.OK', async () => {
   test.setTimeout(STARTUP_WAIT_MS * 2)
   built(RELAY_JS)

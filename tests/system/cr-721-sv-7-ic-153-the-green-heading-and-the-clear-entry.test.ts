@@ -29,10 +29,12 @@ const IC_153_KEEPS = '⭐ 語・表示の列の値・日程抽出（`IC-143`）�
 
 let browser: Browser | null = null
 
+// Spec: T-236
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-236
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -52,6 +54,7 @@ function rgbOf(hex: string): string {
 const S_183 = { light: rgbOf(bare(cellOf('T-236', 'S-183', '明るいテーマ'))), dark: rgbOf(bare(cellOf('T-236', 'S-183', '暗いテーマ'))) }
 const S_146_LIGHT = rgbOf(bare(cellOf('T-236', 'S-146', '明るいテーマ')))
 
+// Spec: T-330, SV-7, SV-1, T-109, IC-153, S-183, T-236
 test.describe('CR-721 the manuscript these cases are driven by', () => {
   test('T-330 SV-7 and SV-1 and T-109 IC-153 still say it, word for word', () => {
     expect(cellOf('T-330', 'SV-7', '定め')).toContain(SV_7_GREEN)
@@ -145,6 +148,7 @@ for (const scheme of ['light', 'dark'] as const) {
   })
 }
 
+// Spec: T-330, SV-7, SQ-3
 test.describe('T-330 SV-7 -- a date bound paints the heading too', () => {
   test.setTimeout(180_000)
 
@@ -164,6 +168,7 @@ test.describe('T-330 SV-7 -- a date bound paints the heading too', () => {
   })
 })
 
+// Spec: T-330, SV-1, T-109, IC-153
 test.describe('T-330 SV-1 / T-109 IC-153 -- Clear Filters on the Search Window', () => {
   test.setTimeout(240_000)
 
@@ -234,6 +239,7 @@ test.describe('T-330 SV-1 / T-109 IC-153 -- Clear Filters on the Search Window',
   })
 })
 
+// Spec: T-346, RW-2, IC-153
 test.describe('T-346 RW-2 -- Clear Filters on the report window', () => {
   test.setTimeout(240_000)
 

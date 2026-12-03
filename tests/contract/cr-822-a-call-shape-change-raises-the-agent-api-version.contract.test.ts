@@ -49,6 +49,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-10-19T01:15:00Z', fingerprint: '0d2545fc877844506b3d60d527b9eb1263357c1f6ae20891d8fb984d50367e65' },
   { version: '2026-11-26T23:10:19Z', fingerprint: 'edd84580040fa1c8db172315d27e198f466d94a0a34dc9ecbc198d319919d0c3' },
   { version: '2026-11-29T06:07:34Z', fingerprint: 'eba14bc48b70234621376b296ad2374d3c4e018e3bd6a1208e338725ee34839b' },
+  // Why: CR-856 (JDG-4245) adds fixedBy to FixLogRow, a type declared in src, so the listed call shapes keep their print.
+  { version: '2026-11-29T22:28:22Z', fingerprint: 'eba14bc48b70234621376b296ad2374d3c4e018e3bd6a1208e338725ee34839b' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
@@ -58,6 +60,7 @@ const RAISE_MESSAGE =
   'in docs/spec/_source/agent-api-members.json to the instant the change lands, regenerate (npm run gen), and add one ' +
   '{ version, fingerprint } pair at the end of VERSION_FINGERPRINTS in this file (docs/development-rules/10-versions.md).'
 
+// Spec: AG-1, T-035
 describe('CR-822 the clauses these cases hold are the words of the specification and the version table', () => {
   it('AG-1 of table T-035 still makes the promise', () => {
     expect(REQUIREMENTS).toContain(AG_1_PROMISE)
@@ -68,6 +71,7 @@ describe('CR-822 the clauses these cases hold are the words of the specification
   })
 })
 
+// Spec: AG-1
 describe('AG-1 -- a call-shape change raises the Agent API version', () => {
   it('AG-1: the version is an RFC 3339 UTC instant of exactly 20 characters', () => {
     expect(AGENT_API_VERSION).toMatch(INSTANT_FORM)

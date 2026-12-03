@@ -23,6 +23,7 @@ const take = (built: ShellBench, icon: string): void => {
 }
 const openSurface = (built: ShellBench): string | null => (built.last().openModal as { surface?: string } | null)?.surface ?? null
 
+// Spec: S-99g, T-280
 describe('S-99g / table T-280 (DFC-705) -- one surface is open at a time, and a later entrance replaces it', () => {
   const benchOf = (): ShellBench => {
     const built = shell(taskGroupDocument([{ id: 'g1', parentId: null }]))

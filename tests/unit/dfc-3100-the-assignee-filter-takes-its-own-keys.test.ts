@@ -24,6 +24,7 @@ const DOCUMENT = documentOf({
   assignments: [seatOf(30, TASK, ALPHA.uid)],
 })
 
+// Spec: T-225, AS-5
 describe('DFC-3100 -- the clause these cases press', () => {
   it('01-04 T-225 AS-5 holds the filter clause word for word', () => {
     expect(REQUIREMENTS).toContain(AS_5_FILTER_TAKES_ITS_KEYS)
@@ -33,7 +34,7 @@ describe('DFC-3100 -- the clause these cases press', () => {
 const viewOf = (panel: PropertiesPanel): ScreenView =>
   ({
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: { documentTitle: null, openedFileName: null, fileSavedAt: null, fileNeverSavedText: '', commands: [], language: 'ja' },
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: panel,
@@ -101,6 +102,7 @@ function focused(opened: Opened): void {
   fire(opened.built, opened.filter, { type: 'focusin' })
 }
 
+// Spec: IF-9, AS-5, PR-16
 describe(`IF-9 -- focusing the filter begins a field edit (fieldEditBegan)`, () => {
   it('AS-5 (MUST): the focus entering the filter raises a began notice naming PR-16', () => {
     const opened = openedFilter()
@@ -128,6 +130,7 @@ const contextWith = (isTextEntryUnsettled: boolean): InputContext => ({
   isTextEntryUnsettled,
 })
 
+// Spec: T-225, AS-5, SK-18, SK-3
 describe(`T-225 AS-5 -- ${AS_5_FILTER_TAKES_ITS_KEYS}`, () => {
   it.each(['f', 'F', 'n', 'N', 'p', 'P', 'y', 'Y', 'Backspace', 'Delete'])('AS-5 (MUST): "%s" while the filter is being edited assigns nothing and is left to the field', (key) => {
     const translated = commandFromInput(keyOf(key), contextWith(true))

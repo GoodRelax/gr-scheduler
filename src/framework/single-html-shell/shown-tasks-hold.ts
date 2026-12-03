@@ -107,7 +107,7 @@ export function drawnTaskUidsOf(
   const reportChecked = new Set(checkedUidsOf(report, 'checkedTaskUids'))
   const resourceChecked = new Set(checkedUidsOf(resourceList, 'checkedResourceUids'))
   const resourcesOf = isListOn ? resourceUidsByTask(schedule) : new Map<number, readonly number[]>()
-  const drawn = [...taskUidsOf(schedule)].filter((uid) => {
+  const drawn = [...taskUidsOf(schedule)].filter(/** @purity pure */ (uid) => {
     const isCreated = createdWhileFiltered.has(uid)
     if (isSearchOn && !searchChecked.has(uid) && !isCreated) return false
     if (isReportOn && !isShownByReport(uid, reportChecked, reportTaskUids, isCreated)) return false
@@ -143,7 +143,7 @@ function tasksOfResourcesShownAgain(schedule: Schedule, shown: ReturnType<typeof
   if (shown.keys.length === 0 && !shown.isUnassigned) return []
   const resources = new Set(shown.keys)
   const assigned = resourceUidsByTask(schedule)
-  return [...taskUidsOf(schedule)].filter((uid) => {
+  return [...taskUidsOf(schedule)].filter(/** @purity pure */ (uid) => {
     const of = assigned.get(uid) ?? []
     return of.length === 0 ? shown.isUnassigned : of.some((resourceUid) => resources.has(resourceUid))
   })
@@ -235,7 +235,7 @@ function tableViewsKeeper() {
   let readFrom: DocumentSettings['tableWindows'] | null = null
   let createdFrom: ReadonlySet<number> | null = null
   let held: TableViewsHeld | null = null
-  return (settings: DocumentSettings, created: ReadonlySet<number>): TableViewsHeld => {
+  return /** @purity non-pure */ (settings: DocumentSettings, created: ReadonlySet<number>): TableViewsHeld => {
     if (held !== null && settings.tableWindows === readFrom && created === createdFrom) return held
     readFrom = settings.tableWindows
     createdFrom = created
@@ -289,7 +289,7 @@ function createdTasksKeeper() {
 function drawnSetKeeper() {
   let read: readonly unknown[] = []
   let set: ReadonlySet<number> | null = null
-  return (schedule: Schedule, tables: TableViewsHeld, reportTaskUids: ReadonlySet<number> | null, created: ReadonlySet<number>) => {
+  return /** @purity non-pure */ (schedule: Schedule, tables: TableViewsHeld, reportTaskUids: ReadonlySet<number> | null, created: ReadonlySet<number>) => {
     const inputs = [schedule, tables.searchWindow, tables.delayDiagnosisReportWindow, reportTaskUids, tables.resourceListWindow, created]
     if (inputs.length === read.length && inputs.every((one, at) => one === read[at])) return set
     read = inputs
@@ -355,7 +355,7 @@ function appliedFilterFollower() {
 /** @purity non-pure */
 function searchPanelClosingFollower() {
   let wasShown = false
-  return (isShown: boolean): boolean => {
+  return /** @purity non-pure */ (isShown: boolean): boolean => {
     const isClosed = wasShown && !isShown
     wasShown = isShown
     return isClosed

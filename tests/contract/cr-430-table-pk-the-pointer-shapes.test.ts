@@ -7,12 +7,13 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { specTable, unbroken } from './spec-table'
-import { grabAreaTaskGroups, pointAnswering, pointerRowFor, scanGrabAreas, sizePx, specRow } from '../unit/cr-430-bench'
+import { grabAreaTaskGroups, pointAnswering, pointerRowFor, scanGrabAreas, sizePx, specRow, stripAround } from '../unit/cr-430-bench'
 import {
   BAR_UID,
   april,
   benchDocument,
   frameOf,
+  planBox,
   pointer,
   restoreAnimationFrames,
   stage,
@@ -228,12 +229,14 @@ const hover = (one: Stage, place: Point): string | null => {
 
 const planEndPoint = (one: Stage): Point => {
   const frame = frameOf(one.loop)
-  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, frame.taskGroupArea), 'GA-2')
+  const end = planBox(one.loop, BAR_UID).x1
+  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, stripAround(frame.taskGroupArea, end, end)), 'GA-2')
 }
 
 const planStartPoint = (one: Stage): Point => {
   const frame = frameOf(one.loop)
-  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, frame.taskGroupArea), 'GA-1')
+  const start = planBox(one.loop, BAR_UID).x0
+  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, stripAround(frame.taskGroupArea, start, start)), 'GA-1')
 }
 
 describe('CR-430 -- the manuscript these cases are driven by', () => {
@@ -428,11 +431,7 @@ describe('table T-266 -- the pointer row each grab area shows', () => {
   })
 })
 
-// Why: DFC-1024 -- the default timeout reds these cases on a loaded machine though they pass
-// alone; an explicit ceiling, not a retry (JDG-642).
-const LOADED_MACHINE_TIMEOUT_MS = 60_000
-
-describe('FR-106 -- what the product writes under the pointer', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+describe('FR-106 -- what the product writes under the pointer', () => {
   it('the image a hover over GA-2 writes is the PK row table T-266 names, facing the way it names', async () => {
     const one = built()
     const atEnd = cursorOf(hover(one, planEndPoint(one)))

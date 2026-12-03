@@ -6,7 +6,9 @@
 
 import type { Step } from './session-step'
 
-export type InteractionRecordValuesEffect = { readonly type: InteractionRecordValuesEffectName }
+export type InteractionRecordValuesEffect =
+  | { readonly type: Exclude<InteractionRecordValuesEffectName, 'raiseNotice'> }
+  | { readonly type: 'raiseNotice'; readonly reason: 'RS-15' }
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/state-machines.json, region interactionRecord (table T-295).
@@ -29,10 +31,12 @@ export type InteractionRecordValuesAxes = Omit<InteractionRecordValues, never>
 
 export type InteractionRecordValuesEvent =
   | { readonly type: 'interactionRecordToggled' }
+  | { readonly type: 'interactionRecordHandOutFailed' }
 
 export type InteractionRecordValuesEffectName =
   | 'beginInteractionRecord'
   | 'handInteractionRecordToClipboard'
+  | 'raiseNotice'
 
 const INTERACTION_RECORD_VALUES_INITIAL_AXES: InteractionRecordValuesAxes = {
   interactionRecordingState: { kind: 'notRecording' },
@@ -59,10 +63,18 @@ function onInteractionRecordToggled(values: InteractionRecordValues): Interactio
   }
 }
 
+// Spec: T-295, FR-102, RS-15
+// Why: the fault cell of either state (R4): the shell keeps the lines, so only the notice is told.
+/** @purity pure */
+function onInteractionRecordHandOutFailed(values: InteractionRecordValues): InteractionRecordStep {
+  return { state: values, effects: [{ type: 'raiseNotice', reason: 'RS-15' }] }
+}
+
 const HANDLERS: {
   readonly [T in InteractionRecordValuesEvent['type']]: (values: InteractionRecordValues) => InteractionRecordStep
 } = {
   interactionRecordToggled: onInteractionRecordToggled,
+  interactionRecordHandOutFailed: onInteractionRecordHandOutFailed,
 }
 
 // Spec: SF-2, SF-8, T-295

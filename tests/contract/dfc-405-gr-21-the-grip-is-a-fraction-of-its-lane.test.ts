@@ -96,6 +96,7 @@ const barOf = (readings: ScreenViewReadings, axis: 'horizontal' | 'vertical') =>
 }
 
 
+// Spec: S-205
 describe('the row this file is driven by is still in the manuscript', () => {
   it('⭐ S-205 reaches the manuscript as a positive number of pixels', () => {
     expect(GRIP_FLOOR_PX).toBeGreaterThan(0)
@@ -108,6 +109,7 @@ describe('the row this file is driven by is still in the manuscript', () => {
 })
 
 
+// Spec: GR-21, S-205
 describe('DFC-405 / GR-21 (MUST): the grip is 見えている範囲 ÷ 全体 of its lane', () => {
   it('⭐⭐ ① an overflowing document gets a grip of exactly that fraction', () => {
     const session = sessionWith({

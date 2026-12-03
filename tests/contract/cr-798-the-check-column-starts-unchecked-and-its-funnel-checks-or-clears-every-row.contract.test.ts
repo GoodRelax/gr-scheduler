@@ -85,6 +85,7 @@ const SQ_10_HEADING_CLEAR = '`SQ-10` の見出しのチェックボックスが�
 const SJ_0_CHECK = '検索の表とレポートの表で、飛ぶ先のタスクの行だけを「表示」にすること（チェックを入れる）。'
 const S_562_NONE = '表示の列（表 T-331 の `SQ-10`・表 T-347 の `DT-8`・表 T-371 の `RQ-1`）は列のフィルターを持たない（`SV-7`）'
 
+// Spec: T-353, T-330, T-203, TV-2, T-372
 describe('CR-798 the manuscript these cases are driven by', () => {
   it('T-353, T-330 and T-203 still say it, word for word', () => {
     expect(cellOf('T-353', 'TV-2', '定め')).toContain(TV_2_STARTS)
@@ -269,6 +270,7 @@ function listAfter(pane: ListPane, entry: string, column: string | null): ListPa
   return { window: found(after.window, `the Resource List window after ${entry}`), view: after.view }
 }
 
+// Spec: FR-151, T-353, TV-9, T-372
 describe(`FR-151 T-353 TV-9 -- ${TV_9_DEFAULT}`, () => {
   it.each(['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow'] as const)('a document without views holds nothing checked in %s (T-372 default [] / false)', (table) => {
     const view = startOf(table)
@@ -293,6 +295,7 @@ describe(`FR-151 T-353 TV-9 -- ${TV_9_DEFAULT}`, () => {
   })
 })
 
+// Spec: FR-151, T-353, TV-2, T-203, T-372
 describe(`FR-151 T-353 TV-2 / T-203 T-372 -- ${TV_2_KEPT}`, () => {
   const SAVED: Record<TableName, Loose> = {
     searchWindow: { isScheduleFilteredByChecks: true, checkedTaskUids: [ALPHA, CHARLIE] },
@@ -330,6 +333,7 @@ describe(`FR-151 T-353 TV-2 / T-203 T-372 -- ${TV_2_KEPT}`, () => {
   })
 })
 
+// Spec: FR-151, T-353, TV-2, TV-13, SQ-10, DT-8, RQ-1
 describe(`FR-151 T-353 TV-2 / TV-13 -- ${TV_2_STARTS} (${TV_13_UNASSIGNED})`, () => {
   it('SQ-10: every row of the Search Window reads unchecked before anything is pressed', () => {
     const rows = searchViewOf(searchPane()).rows
@@ -383,6 +387,7 @@ function drawn(
   return made === null ? null : sorted([...made])
 }
 
+// Spec: FR-151, T-353, TV-1, TV-2, SQ-10, TV-5, DT-8
 describe('FR-151 T-353 TV-1 / TV-2 -- 日程表には、日程抽出した表のどれもが「表示」とするタスク（積）だけを描く', () => {
   it('no table applies its filter: every task is drawn (the unchecked start does not hide anything)', () => {
     expect(drawn({})).toBeNull()
@@ -419,6 +424,7 @@ describe('FR-151 T-353 TV-1 / TV-2 -- 日程表には、日程抽出した表の
   })
 })
 
+// Spec: FR-151, T-353, TV-13, RQ-1, TV-5
 describe('FR-151 T-353 TV-13 -- 担当リストの表がタスクを「表示」とするのは、そのタスクの担当のうち 1 人でも行が「表示」のとき', () => {
   it('RQ-1: a task is drawn when one of its assignees is checked', () => {
     expect(drawn({ list: applied({ checkedResourceUids: [SATO] }) })).toEqual([ALPHA, CHARLIE])
@@ -478,6 +484,7 @@ const SOME_CHECKED: Readonly<Record<TableName, Partial<Visibility>>> = {
   resourceListWindow: { checkedResourceUids: [SATO] },
 }
 
+// Spec: FR-151, T-353, TV-5, IC-143, FR-092
 describe.each(['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow'] as const)(`FR-151 T-353 TV-5 / JDG-2820 (%s) -- ${TV_5_NOTHING_CHECKED.slice(0, 50)}`, (table) => {
   it('not applied and no row checked: IC-143 is disabled, and a reason stands in the refusals (FR-092)', () => {
     const eye = EYE_OF[table]({})
@@ -510,6 +517,7 @@ const EVERY_CHECKED: Readonly<Record<TableName, () => Partial<Visibility>>> = {
   resourceListWindow: () => ({ checkedResourceUids: ALL_RESOURCES, isUnassignedChecked: true }),
 }
 
+// Spec: FR-151, T-353, TV-5, IC-143
 describe.each(['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow'] as const)('FR-151 T-353 TV-5 / JDG-2825 (%s) -- every row checked: IC-143 is enabled', (table) => {
   it('not applied and every row checked: IC-143 is enabled and no refusal names it', () => {
     const eye = EYE_OF[table](EVERY_CHECKED[table]())
@@ -524,6 +532,7 @@ describe.each(['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow
   })
 })
 
+// Spec: FR-151, T-353, TV-5, SQ-10, DT-8, RQ-1
 describe('FR-151 T-353 TV-5 / JDG-2825 -- pressing the eye with every row checked applies the filter', () => {
   it('SQ-10: the Search Window', () => {
     const pane = searchPane(viewWith(startOf('searchWindow'), EVERY_CHECKED.searchWindow()))
@@ -549,6 +558,7 @@ function menuOf(view: { readonly filterMenu: SearchPanelView['filterMenu'] }): N
   return found(view.filterMenu, 'an open filter')
 }
 
+// Spec: FR-151, T-330, SV-7, SQ-10, IC-122, DT-8, RQ-1, SQ-1
 describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_ENTRANCE.slice(0, 40)}`, () => {
   it('SQ-10: IC-122 on the check column opens nothing, and no entry is answered without an open filter', () => {
     expect(searchPanelWithFilterOpened(sessionIn(), searchPane().panel, searchPane().view, 'SQ-10')).toBeNull()
@@ -578,10 +588,11 @@ describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_ENTRANCE.slice(0, 40)}`, () => {
   })
 })
 
-// Why: CR-801 -- an empty box raises isShown true (adds the listed rows), a checked box raises isShown false (clears every row); a case names the listed keys as the drawn box would.
+// Why: a case names the listed keys as the drawn box would.
 const headingChange = (keys: readonly (number | 'unassigned')[], isShown: boolean): SearchFilterChange =>
   ({ kind: 'shown', column: 'SQ-10', keys, isShown, isHeading: true }) as unknown as SearchFilterChange
 
+// Spec: FR-151, T-331, SQ-10, SQ-1
 describe(`FR-151 T-331 SQ-10 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the Search Window)`, () => {
   const listedOf = (pane: Pane): readonly number[] => searchRowUids(searchViewOf(pane))
   const press = (pane: Pane, isShown: boolean): Pane => searchChanged(pane, headingChange(listedOf(pane), isShown))
@@ -592,7 +603,6 @@ describe(`FR-151 T-331 SQ-10 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the Search Wi
     expect(searchViewOf(after).showHeading).toBe('checked')
   })
 
-  // Why: CR-801 -- one checked row is enough for a checked box, so the host raises isShown false and the press clears the table.
   it('one listed row checked: the box is checked and the press clears every row', () => {
     const some = searchPane(viewWith(startOf('searchWindow'), { checkedTaskUids: [ALPHA] }))
     expect(searchViewOf(some).showHeading).toBe('checked')
@@ -665,6 +675,7 @@ describe(`FR-151 T-331 SQ-10 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the Search Wi
   })
 })
 
+// Spec: FR-134, T-347, DT-8
 describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, () => {
   const EVERY = [...new Set(reportRowUids(reportViewOf(reportPane())))]
   const listedOf = (pane: ReportPane): readonly number[] => [...new Set(reportRowUids(reportViewOf(pane)))]
@@ -688,7 +699,6 @@ describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, 
     expect(sorted(press(narrowed, true).checkedTaskUids ?? [])).toEqual(sorted(listedOf(narrowed)))
   })
 
-  // Why: CR-801 -- a task the word keeps out of the report still counts, so the box is checked and the press clears it.
   it('a row the word keeps out checked alone: the box is checked and the press clears it', () => {
     const kept = EVERY.find((uid) => !listedOf(reportPane(undefined, 'alpha')).includes(uid)) ?? -1
     const narrowed = reportPane(viewWith(startOf('delayDiagnosisReportWindow'), { checkedTaskUids: [kept] }), 'alpha')
@@ -717,6 +727,7 @@ describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, 
   })
 })
 
+// Spec: FR-099, T-371, RQ-1
 describe(`FR-099 T-371 RQ-1 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the Resource List)`, () => {
   const listedOf = (pane: ListPane): readonly (number | 'unassigned')[] => listViewOf(pane).rows.map((one) => one.key as number | 'unassigned')
   const press = (pane: ListPane, isShown: boolean): Visibility => resourceListAfterFilterChange(pane.window, pane.view, headingChange(listedOf(pane), isShown))
@@ -738,7 +749,6 @@ describe(`FR-099 T-371 RQ-1 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the Resource L
     expect(after.isUnassignedChecked ?? false).toBe(listed.includes(UNASSIGNED))
   })
 
-  // Why: CR-801 -- a resource the word keeps out of the list still counts, so the box is checked and the press clears it.
   it('a resource the word keeps out checked alone: the box is checked and the press clears it', () => {
     const narrowed = listPane(viewWith(startOf('resourceListWindow'), { checkedResourceUids: [TANAKA] }), 'Sato')
     expect(listedOf(narrowed), 'premise: the word keeps Tanaka out').not.toContain(TANAKA)
@@ -766,6 +776,7 @@ describe(`FR-099 T-371 RQ-1 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the Resource L
   })
 })
 
+// Spec: FR-151, T-330, SV-7, SQ-10, DT-8, RQ-1, SQ-1
 describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_GREEN}`, () => {
   const markedColumns = (view: { readonly columns: readonly { readonly column: string; readonly isFiltered: boolean }[] }): readonly string[] =>
     view.columns.filter((one) => one.isFiltered).map((one) => one.column)
@@ -798,6 +809,7 @@ describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_GREEN}`, () => {
   })
 })
 
+// Spec: FR-151, T-203, T-372, OP-18, SQ-10, DT-8, RQ-1
 describe(`FR-151 T-203 T-372 / OP-18 -- ${S_562_NONE.slice(0, 40)}`, () => {
   const valuesOn = (column: string, hiddenValues: readonly string[], isBlankHidden = false): Loose =>
     hiddenValues.length === 0 ? { type: 'values', column, isBlankHidden } : { type: 'values', column, hiddenValues, isBlankHidden }
@@ -880,6 +892,7 @@ const searchHeld = (shown: readonly number[], isApplied: boolean): Loose => ({
 const idleReport: Loose = {}
 const idleList: Loose = {}
 
+// Spec: FR-151, T-332, SJ-0
 describe(`FR-151 T-332 SJ-0 / JDG-2822 -- ${SJ_0_CHECK.slice(0, 40)}`, () => {
   it('a jump to an undrawn task checks that task, and only that task, in the Search Window that applies the filter', () => {
     const writes = jumpWrites({ searchWindow: searchHeld([ALPHA, BRAVO], true), delayDiagnosisReportWindow: idleReport, resourceListWindow: idleList }, CHARLIE)

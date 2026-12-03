@@ -47,4 +47,15 @@ leaf-unbuilt 3
 #     +89 CP-n rows of table T-062 (50) and ET-n rows of table T-056 (39; CR-851 has 40 entities) with no mark,
 #     +14 IMPS-1995..IMPS-2001 and IMPS-2002..IMPS-2008, +7 TG-1..TG-5 (table T-741) and MC-11, MC-12,
 #     +1  the rest of the merge.
-below-unbuilt 834
+# LOWERED below-unbuilt 834 -> 832 on 2026-11-30 (code seat A2, bundle 2): tests now name spec rows in
+#   the `// Spec:` lines that replaced restating `// Why: <ID> --` lines (DFC-3741); measured on claude/prebeta-code-a2-7ddcb8.
+# LOWERED below-unbuilt 832 -> 666 on 2026-12-03 (prebeta test seat, bundle 1, DFC-3703): spec-only tests
+#   now verify and name 166 rows of tables in spec-ch4-09/05/02/14/07/15/05-01 (packages P1-P3); measured on
+#   develop 9257aa976 plus this commit.
+# LOWERED below-unbuilt 666 -> 409 on 2026-12-03 (prebeta test seat, bundle 2, DFC-3703): spec-only tests
+#   now verify and name 257 rows of tables in spec-ch4-01/03/04/06/08/10/11/12/13/16/17 and ch6-7
+#   (packages P4-P9); measured on develop 1692e9e82 plus this commit.
+# LOWERED below-unbuilt 409 -> 389 on 2026-12-03 (prebeta test seat, bundle 3, DFC-3703): a second
+#   spec-only body settled 20 of the 22 rows the packages had not reached; measured on develop
+#   485659407 plus this commit.
+below-unbuilt 389

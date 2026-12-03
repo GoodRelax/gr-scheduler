@@ -10,6 +10,7 @@ const ABOUT = pathToFileURL(resolve('docs/about/index.html')).href
 const OVERVIEW_ADDRESS = /^https:\/\/goodrelax\.github\.io\/gr-scheduler\/about\//
 const DOWNLOAD_ADDRESS = 'https://goodrelax.github.io/gr-scheduler/download/'
 
+// Spec: S-350, S-583
 test.describe('DFC-3007: the download page wording and the install steps (JDG-2507..2510, JDG-2513, JDG-2517, CR-823)', () => {
   test('the overview button replaces GitHub, Chat or Claude Code, drag and drop only, no coming soon', async ({ page }) => {
     await page.goto(DOWNLOAD)

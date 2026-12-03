@@ -23,7 +23,7 @@ import {
   type WorkingCalendar,
   type WorkingTime,
 } from '../../entity/document-model/schedule/schedule'
-import type { DocumentCommand } from '../edit-document/edit-document'
+import { isDayType, type DocumentCommand } from '../edit-document/edit-document'
 
 export interface CalendarDraftRange {
   readonly start: string
@@ -180,7 +180,7 @@ export function canDeleteRange(draft: CalendarDraft): boolean {
 /** @purity pure */
 export function withRangeAdded(draft: CalendarDraft): CalendarDraft {
   if (!canAddRange(draft)) return draft
-  const ends = draft.ranges.flatMap((range) => {
+  const ends = draft.ranges.flatMap(/** @purity pure */ (range) => {
     const end = draftClockMinuteOf(range.end, 'end')
     return end === null ? [] : [end]
   })
@@ -230,7 +230,7 @@ export function withExceptionAdded(draft: CalendarDraft, _schedule: ScheduleData
 /** @purity pure */
 function withException(draft: CalendarDraft, ordinal: number, edit: (held: Exception) => Exception): CalendarDraft {
   let moved = false
-  const exceptions = draft.exceptions.map((one, place) => {
+  const exceptions = draft.exceptions.map(/** @purity non-pure */ (one, place) => {
     if (place !== ordinal) return one
     const edited = edit(one)
     moved ||= edited !== one
@@ -286,7 +286,7 @@ function rangeRefusals(draft: CalendarDraft): readonly CalendarDraftRefusal[] {
   const most = SETTINGS_CONSTANTS.workingTimesPerDayMax
   const refusals: CalendarDraftRefusal[] = []
   const read: { readonly index: number; readonly time: WorkingTime }[] = []
-  draft.ranges.forEach((range, rangeIndex) => {
+  draft.ranges.forEach(/** @purity non-pure */ (range, rangeIndex) => {
     for (const side of ['start', 'end'] as const) {
       if (draftClockMinuteOf(range[side], side) === null) refusals.push({ kind: 'timeNotReadable', rangeIndex, side, text: range[side] })
     }
@@ -295,7 +295,7 @@ function rangeRefusals(draft: CalendarDraft): readonly CalendarDraftRefusal[] {
     if (workingTimesBreach([time], most) !== null) refusals.push({ kind: 'startNotBeforeEnd', rangeIndex })
     else read.push({ index: rangeIndex, time })
   })
-  read.forEach((first, at) => {
+  read.forEach(/** @purity non-pure */ (first, at) => {
     for (const second of read.slice(at + 1)) {
       if (workingTimesBreach([first.time, second.time], most) !== null) {
         refusals.push({ kind: 'rangesOverlap', firstIndex: first.index, secondIndex: second.index })
@@ -332,7 +332,7 @@ function exceptionRefusals(draft: CalendarDraft): readonly CalendarDraftRefusal[
     if (days.from > days.to) refusals.push({ kind: 'exceptionFromAfterTo', ordinal: days.ordinal })
     else spans.push(days)
   }
-  spans.forEach((first, at) => {
+  spans.forEach(/** @purity non-pure */ (first, at) => {
     for (const second of spans.slice(at + 1)) {
       if (first.from <= second.to && second.from <= first.to) {
         refusals.push({ kind: 'exceptionsOverlap', firstOrdinal: first.ordinal, secondOrdinal: second.ordinal })
@@ -361,7 +361,7 @@ function isSameDayTypes(left: readonly number[], right: readonly number[]): bool
 
 /** @purity pure */
 function readWorkingTimesOf(draft: CalendarDraft): readonly WorkingTime[] {
-  return draft.ranges.flatMap((range) => {
+  return draft.ranges.flatMap(/** @purity pure */ (range) => {
     const time = workingTimeOf(range)
     return time === null ? [] : [time]
   })
@@ -388,16 +388,7 @@ export function calendarCommandOf(draft: CalendarDraft, schedule: ScheduleData):
 
 type CalendarRulesCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>
 
-type DayType = NonNullable<CalendarRulesCommand['workingDayTypes']>[number]
-
 type WeekStartDay = NonNullable<CalendarRulesCommand['weekStartDay']>
-
-// Spec: AT-73, AT-17
-// Why: the draft holds plain numbers the screen hands over; the command takes the stored ranges only.
-/** @purity pure */
-function isDayType(value: number): value is DayType {
-  return Number.isInteger(value) && value >= 1 && value <= 7
-}
 
 /** @purity pure */
 function isWeekStartDay(value: number): value is WeekStartDay {
@@ -407,7 +398,7 @@ function isWeekStartDay(value: number): value is WeekStartDay {
 /** @purity pure */
 export function exceptionsInStartOrder(exceptions: readonly Exception[]): readonly Exception[] {
   const startOf = (one: Exception): CalendarDay | null => dayOf(one.fromDate)
-  return [...exceptions].sort((a, b) => {
+  return [...exceptions].sort(/** @purity pure */ (a, b) => {
     const left = startOf(a)
     const right = startOf(b)
     if (left === null || right === null) return left === right ? 0 : left === null ? 1 : -1

@@ -12,6 +12,7 @@ const RECORD_ENTRANCE = 'IC-76'
 
 afterEach(restoreAnimationFrame)
 
+// Spec: T-263, IR-4, FR-102
 describe('CR-740 the manuscript these cases are driven by', () => {
   it.each([IR_4_COUNTS, IR_4_THE_RECTANGLE_STAYS, IR_4_NOT_THE_STRING])('T-263 IR-4 holds %s', (clause) => {
     expect(IR_4).toContain(clause)
@@ -91,6 +92,7 @@ function recordedRangeSelection(): Recorded {
   return { record, beneath, overlays, beneathAfterRelease }
 }
 
+// Spec: T-263, IR-4, ZO-6
 describe(`T-263 IR-4 -- ${IR_4_COUNTS}`, () => {
   it(`${IR_4_THE_RECTANGLE_STAYS}: every rectangle drawn while held has a frame line counting the picture beneath joined with it`, () => {
     const { record, beneath, overlays } = recordedRangeSelection()
@@ -128,6 +130,7 @@ describe(`T-263 IR-4 -- ${IR_4_COUNTS}`, () => {
   })
 })
 
+// Spec: T-263, IR-4
 describe(`T-263 IR-4 -- every element name of the joined string is counted (要素の名ごとの数)`, () => {
   it('a held frame line and the frame line after release each count every element name their picture holds', () => {
     const { record, beneath, overlays, beneathAfterRelease } = recordedRangeSelection()
@@ -140,6 +143,7 @@ describe(`T-263 IR-4 -- every element name of the joined string is counted (要�
   })
 })
 
+// Spec: T-263, IR-4, FR-102
 describe(`T-263 IR-4 / FR-102 -- ${IR_4_NOT_THE_STRING}`, () => {
   it('the record holds no piece of either picture string', () => {
     const { record, beneath, overlays } = recordedRangeSelection()

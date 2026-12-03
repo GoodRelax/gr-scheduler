@@ -66,7 +66,7 @@ const settingOf = (id: string): number => {
 }
 
 const S_134 = settingOf('S-134')
-// Why: CR-787 -- a Task opens the panel at S-602 (FR-052: the default width of the kind shown).
+// Spec: S-602, FR-052
 const S_602 = settingOf('S-602')
 const S_248 = settingOf('S-248')
 const S_193 = settingOf('S-193')
@@ -199,7 +199,6 @@ const frameOf = (loop: FrameLoop) => {
   return values
 }
 
-// Why: CR-572 -- the width is a screen value, so the document never carries one.
 const isWidthStored = (loop: FrameLoop): boolean =>
   Object.prototype.hasOwnProperty.call(loop.document().documentSettings, 'propertyPanelWidth')
 
@@ -422,6 +421,7 @@ const viewWith = (propertiesPanel: PropertiesPanel | null): ScreenView => ({
   language: 'en',
   frame: {
     isFullScreen: false,
+    taskGroupPanel: rect(0, 40, 200, 740),
     dividers: [
       { panel: 'taskGroupPanel', band: rect(200 - S_134 / 2, 40, S_134, 740), line: rect(200, 40, 1, 740) },
       { panel: 'propertiesPanel', band: rect(LINE_X - S_134 / 2, 40, S_134, 740), line: rect(LINE_X, 40, 1, 740) },

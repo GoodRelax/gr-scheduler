@@ -51,7 +51,7 @@ export interface ChosenFileWrite {
   readonly bytes: Uint8Array
   readonly suggestedFileName: string
   readonly extension: string
-  readonly shouldBecomeOpenedFile: boolean
+  readonly isBecomingOpenedFile: boolean
   askToWriteOver(destination: ChosenWriteDestination): Promise<boolean>
 }
 

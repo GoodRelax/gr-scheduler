@@ -18,12 +18,14 @@ function watermarkLayers(svg: string): number {
   return [...svg.matchAll(/data-role="Watermark"/g)].length
 }
 
+// Spec: WM-9
 describe('WM-9 -- the manuscript these cases are driven by', () => {
   it.each([WM_9_KEEP, WM_6_SURFACE])('01-04 still says: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 })
 
+// Spec: WM-9, IC-41
 describe(`WM-9 -- ${WM_9_KEEP}`, () => {
   it('IC-41 raises the unlock surface; closing it unanswered with No leaves the drawn watermark exactly as it was', async () => {
     const built = await shellStage()

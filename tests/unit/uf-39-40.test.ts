@@ -271,6 +271,7 @@ const scrollbarsOf = (regions: ScreenRegions): readonly Scrollbar[] => {
 
 const frameOf = (regions: ScreenRegions = REGIONS): ScreenFrame => ({
   isFullScreen: false,
+  taskGroupPanel: regions.taskGroupPanel,
   dividers: dividersOf(regions),
   scrollbars: scrollbarsOf(regions),
 })
@@ -860,7 +861,7 @@ describe('FR-080 -- a part left out leaves a gap, it does not move its neighbors
             isPinned: false,
           })),
           {
-            frame: { isFullScreen: false, dividers: DIVIDERS, scrollbars: [] },
+            frame: { isFullScreen: false, taskGroupPanel: REGIONS.taskGroupPanel, dividers: DIVIDERS, scrollbars: [] },
             propertiesPanel: null,
             commandPalette: null,
             openModal: null,

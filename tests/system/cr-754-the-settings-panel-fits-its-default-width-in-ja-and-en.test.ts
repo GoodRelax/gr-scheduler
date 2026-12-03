@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 
 import { chromium, expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, readSettledDrawnSvg, screenOf, taskBodyPoint } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -59,7 +60,6 @@ const LOCALES = [
   { language: 'en', locale: 'en-US' },
 ] as const
 
-const SETTLE_MS = 700
 const SUBPIXEL = 0.5
 
 // Why: the panel's own box leaves out the one-pixel Panel Divider line that the stated width counts.
@@ -90,7 +90,7 @@ async function pressIcon(page: Page, icon: string): Promise<void> {
   expect(at, `premise: ${icon} is on the screen`).not.toBeNull()
   if (at === null) return
   await page.mouse.click(at.x, at.y)
-  await page.waitForTimeout(SETTLE_MS)
+  await settledShape(page)
 }
 
 /** @purity non-pure */
@@ -310,7 +310,7 @@ async function narrowTo(page: Page, width: number | null): Promise<void> {
   // Why: the divider stands on the panel's left edge, so the panel ends as wide as the screen right of the release.
   await page.mouse.move(width === null ? SCREEN.width - 2 : SCREEN.width - width, at.y, { steps: 16 })
   await page.mouse.up()
-  await page.waitForTimeout(SETTLE_MS)
+  await settledShape(page, PROPERTIES_PANEL)
 }
 
 test('CR-754 the manuscript this file is driven by still reads this way', () => {
@@ -428,8 +428,7 @@ test(`T-369: ${T_369_FOLDABLE}`, async () => {
     expect(first.every((one) => one)).toBe(true)
     await opened.page.evaluate(() => (document.querySelector('details[data-read-only-group] > summary') as HTMLElement).scrollIntoView())
     await opened.page.locator('details[data-read-only-group] > summary').first().click()
-    await opened.page.waitForTimeout(SETTLE_MS)
-    expect(await states()).toEqual([false, true, true, true, true, true])
+    await expect.poll(states).toEqual([false, true, true, true, true, true])
   } finally {
     await opened.close()
   }
@@ -441,14 +440,14 @@ test('DFC-2525: with the time shown, a Task panel closes from its own row and cu
   try {
     const page = opened.page
     await page.locator(`${PROPERTIES_PANEL} input[type="checkbox"][data-field-row="${SHOW_TIME_OF_DAY}"]`).click()
-    await page.waitForTimeout(SETTLE_MS)
+    await settledShape(page)
     await readSettledDrawnSvg(page)
     const at = await taskBodyPoint(page)
     expect(at, 'premise: a Task body can be double-clicked').not.toBeNull()
     if (at === null) return
     await page.mouse.dblclick(at.x, at.y)
     await page.waitForSelector(`${PROPERTIES_PANEL}[data-showing="selection"]`)
-    await page.waitForTimeout(SETTLE_MS)
+    await settledShape(page, PROPERTIES_PANEL)
     const fit = await readFit(page)
     expect(fit.firstIsWayOut).toBe(true)
     expect(fit.wayOutIcons).toEqual([CLOSE])
@@ -475,7 +474,7 @@ test(`SV-7: the start date filter of the search panel cuts neither empty bound -
     expect(at, `premise: the ${START_COLUMN} heading carries IC-122`).not.toBeNull()
     if (at === null) return
     await page.mouse.click(at.x, at.y)
-    await page.waitForTimeout(SETTLE_MS)
+    await settledShape(page)
     const bounds = await readEntries(page, DATE_ENTRIES, `div[data-search-filter-column="${START_COLUMN}"]`)
     expect(bounds.length, 'premise: since and until are drawn as host date inputs').toBe(2)
     for (const one of bounds) expect(one.drawn, `${START_COLUMN} ${one.type} "${one.value}"`).toBeGreaterThanOrEqual(one.needed - SUBPIXEL)

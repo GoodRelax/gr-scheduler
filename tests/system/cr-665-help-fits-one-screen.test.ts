@@ -6,7 +6,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -188,6 +188,22 @@ async function readLayout(page: Page): Promise<HelpLayout> {
   return read
 }
 
+// Why: the layout is read once two readings a frame apart agree, so a help still laying out is not measured.
+/** @purity non-pure */
+async function settledLayout(page: Page): Promise<HelpLayout> {
+  let last = ''
+  await expect
+    .poll(async () => {
+      await nextPaint(page)
+      const now = JSON.stringify(await readLayout(page))
+      const same = now === last
+      last = now
+      return same
+    })
+    .toBe(true)
+  return readLayout(page)
+}
+
 /** @purity non-pure */
 async function openHelpIn(size: { width: number; height: number }): Promise<{ page: Page; layouts: HelpLayout[]; close(): Promise<void> }> {
   if (browser === null) throw new Error('the reference browser was not opened')
@@ -197,12 +213,10 @@ async function openHelpIn(size: { width: number; height: number }): Promise<{ pa
   await readSettledDrawnSvg(page)
   await page.click(HELP_ENTRY, { timeout: 8_000 })
   await expect.poll(() => isShown(page, HELP)).toBe(true)
-  await page.waitForTimeout(400)
-  const layouts: HelpLayout[] = [await readLayout(page)]
+  const layouts: HelpLayout[] = [await settledLayout(page)]
   await page.click(HELP_LANGUAGE_ENTRY, { timeout: 8_000 })
   await expect.poll(async () => (await readLayout(page)).language).not.toBe(layouts[0]?.language)
-  await page.waitForTimeout(400)
-  layouts.push(await readLayout(page))
+  layouts.push(await settledLayout(page))
   return {
     page,
     layouts,

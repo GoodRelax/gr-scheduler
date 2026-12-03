@@ -11,6 +11,7 @@ const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
+// Spec: LF-19, FR-017, S-135
 describe('CR-720 -- the sentences of LF-19 and of FR-017 that place a ruler label', () => {
   it('FR-017 sends the place of a label to LF-19', () => {
     expect(REQUIREMENTS).toContain(

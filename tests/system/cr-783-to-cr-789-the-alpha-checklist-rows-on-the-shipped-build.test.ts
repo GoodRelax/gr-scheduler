@@ -71,6 +71,7 @@ async function openTaskPanel(page: Page, uid: number): Promise<void> {
   await settle(page)
 }
 
+// Spec: FR-103, T-378
 test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, table T-378)', () => {
   test.use({ viewport: { width: 1454, height: 709 } })
 
@@ -176,6 +177,7 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
   })
 })
 
+// Spec: FR-013, PM-1
 test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013, PM-1)', () => {
   test('CR-784 section 4: the arrow on the canvas and in the search status column; a press goes done, interrupted, not started', async ({ page }) => {
     await launch(page)
@@ -225,6 +227,7 @@ test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013,
   })
 })
 
+// Spec: FR-019, ZO-9, SQ-9, SJ-6, PR-48, PR-49
 test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is searched where it stands (FR-019, ZO-9, SQ-9, SJ-6)', () => {
   /** @purity non-pure */
   async function placeCommentBox(page: Page, at: Point, text: string): Promise<void> {
@@ -352,6 +355,7 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
   })
 })
 
+// Spec: FR-052, S-171, S-602, S-603, S-604, K-145
 test.describe('CR-787: the properties panel opens at a width per content (FR-052 S-171, S-602, S-603, S-604, K-145)', () => {
   test('CR-787 section 4: document settings at about 360 px, two-line zone list, task and comment box at about 240 px', async ({ page }) => {
     await launch(page)
@@ -429,6 +433,7 @@ test.describe('CR-787: the properties panel opens at a width per content (FR-052
   }
 })
 
+// Spec: AS-5, AS-13, PR-16, SCN-11, UC-003
 test.describe('CR-788: the assignee field is a checkbox list and the first checked is the primary (AS-5, AS-13)', () => {
   const FIELD = '[data-assignee-field="PR-16"]'
   const LIST = '[data-assignee-list="PR-16"]'
@@ -535,8 +540,12 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
   })
 })
 
+// Spec: HF-15, S-620
 test.describe('CR-789: a carried task group draws its cues in front and shows the drop as a ringed line (HF-15, S-620)', () => {
   test('CR-789 section 10: the copy is always shown, no control and no frame, the ring follows the depth, a folded parent takes the last child', async ({ page }) => {
+    // Why: the case reads the drawn tree at every carried point (DFC-3459); alone it takes 20-24 s (2026-12-03,
+    // four runs), so the default 30 s ran out under the GT-2 load -- an explicit ceiling, not a retry.
+    test.setTimeout(60_000)
     await launch(page)
     await enableAgentApi(page)
     const rowOf = (id: string): string => `[data-role="Task Group Title Tree"] [data-group-id="${id}"]`

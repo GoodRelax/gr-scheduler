@@ -27,6 +27,7 @@ import {
   vcFindingsOf,
 } from './cr-826-stage'
 
+// Spec: DG-1, DG-2
 describe('CR-826 -- the sentences these cases are driven by', () => {
   it.each([
     '`GRS` は、予定の開始（`start`）の日が基準日より後で、まだ着手していない（`actualStart` が無い）`Task` に、`DG-1`（`?`）と `DG-2`（炎）を描かないこと。',
@@ -68,6 +69,7 @@ const dw3Document = (milestone: number): Document =>
     },
   ])
 
+// Spec: FR-133, DW-3, DG-1, DX-8
 describe('CR-826 FR-133 / DW-3 -- a milestone with no predecessor', () => {
   it('the premise: each milestone is a DW-3 wall and DG-1 in DX-8', () => {
     for (const uid of [MILESTONE_LATE, MILESTONE_EARLY, MILESTONE_SAME]) {
@@ -117,6 +119,7 @@ const dueDocument = (): Document =>
     },
   ])
 
+// Spec: T-315, DG-2, DG-3, DG-4, DX-8, DW-1, DW-3
 describe('CR-826 T-315 -- DG-2, DG-3 on due tasks are kept; DG-4 is never a drawn diagnosis row', () => {
   it('the premise: DX-8 has DG-2 for the child, DG-3 for the parent and DG-4 for the late task', () => {
     const report = diagnose(dueDocument())
@@ -154,6 +157,7 @@ describe('CR-826 T-315 -- DG-2, DG-3 on due tasks are kept; DG-4 is never a draw
   })
 })
 
+// Spec: FR-133, DG-1, DG-3, DG-2, DX-8
 describe('CR-826 FR-133 -- a not-due DG-1 parent of a bottleneck is drawn with DG-3', () => {
   it('the premise without the cause: the child is DG-2 and the not-due parent is DG-3', () => {
     const report = diagnose(parentDocument(false))

@@ -35,7 +35,7 @@ const tooltipOn = (text: string): Tooltip => ({ anchor: { kind: 'icon', icon: HE
 function viewWith(patch: { title: string; tooltips: readonly Tooltip[] }): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: patch.title,
       openedFileName: null,
@@ -58,6 +58,7 @@ function viewWith(patch: { title: string; tooltips: readonly Tooltip[] }): Scree
 const headerEntryOf = (built: Stage): FakeElement | undefined =>
   descendants(oneByRole(built.root(), ROLE.appHeader)).find((one) => one.getAttribute('data-icon') === HEADER_ICON)
 
+// Spec: IN-3, EZ-2
 describe('DFC-752 / IN-3, EZ-2 -- a tooltip is placed against the entry drawn in the same frame', () => {
   it('EZ-2: when the App Header and its tooltip change in one frame, the tooltip measures the new entry, not the gone one', () => {
     const built = wire(THEME, { [ROLE.appHeader]: HEADER_PX })

@@ -126,11 +126,11 @@ describe('IC-141 / S-484 / AR-7 -- when the families are drawn', () => {
 
   it('IC-141: the entry toggles the links on and off; another entry does not', () => {
     const hold = parentTaskHoldOf()
-    expect(hold.isToggledBy('IC-142' as never)).toBe(false)
+    expect(hold.toggleIfLinksEntry('IC-142' as never)).toBe(false)
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(false)
-    expect(hold.isToggledBy('IC-141' as never)).toBe(true)
+    expect(hold.toggleIfLinksEntry('IC-141' as never)).toBe(true)
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(true)
-    hold.isToggledBy('IC-141' as never)
+    hold.toggleIfLinksEntry('IC-141' as never)
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(false)
   })
 
@@ -142,7 +142,7 @@ describe('IC-141 / S-484 / AR-7 -- when the families are drawn', () => {
 
   it('FR-135: the owners are the pointed task and the picked tasks', () => {
     const hold = parentTaskHoldOf()
-    hold.isToggledBy('IC-141' as never)
+    hold.toggleIfLinksEntry('IC-141' as never)
     const families = hold.familiesFor(SCHEDULE, sessionWith(pick(task(F))), { kind: 'task', taskUid: C }, null)
     expect([...(families?.ownerUids ?? [])].sort()).toEqual([C, F].sort())
     expect(families?.pointedUid).toBe(C)
@@ -150,7 +150,7 @@ describe('IC-141 / S-484 / AR-7 -- when the families are drawn', () => {
 
   it('FR-135: once an arrow is picked, the owner drawn when the picking began stays an owner beside the arrow child', () => {
     const hold = parentTaskHoldOf()
-    hold.isToggledBy('IC-141' as never)
+    hold.toggleIfLinksEntry('IC-141' as never)
     hold.familiesFor(SCHEDULE, sessionWith(null), { kind: 'task', taskUid: P }, null)
     const families = hold.familiesFor(SCHEDULE, sessionWith(pick(link(F))), null, null)
     expect([...(families?.ownerUids ?? [])].sort()).toEqual([P, F].sort())
@@ -316,8 +316,8 @@ describe('T-269 PK-17 / PK-18 -- the pointer over the arrows', () => {
 
 describe('FR-135 -- the arrows as drawn', () => {
   const themed = (specTableRowId: string): string => `ink-${specTableRowId}`
-  const partsOf = (scene: ReturnType<typeof sceneOf>, drawsOperationState: boolean): readonly string[] =>
-    parentTaskParts(scene.geometry, drawnSettingsOf(scene.settings as unknown as DocumentSettings), themed, drawsOperationState)
+  const partsOf = (scene: ReturnType<typeof sceneOf>, isOperationStateDrawn: boolean): readonly string[] =>
+    parentTaskParts(scene.geometry, drawnSettingsOf(scene.settings as unknown as DocumentSettings), themed, isOperationStateDrawn)
   const polylineOf = (parts: readonly string[], childUid: number): string => {
     const found = parts.join('').match(new RegExp(`<polyline[^>]*parent-task-${childUid}"[^>]*/>`))
     if (found === null) throw new Error(`no polyline for child ${childUid} in ${parts.join('')}`)

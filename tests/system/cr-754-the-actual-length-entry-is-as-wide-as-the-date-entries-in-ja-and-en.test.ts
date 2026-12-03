@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 
 import { chromium, expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, readSettledDrawnSvg, screenOf, taskBodyPoint } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -43,7 +44,6 @@ const LOOKS = [
   { name: 'the time of day hidden', isTimeShown: false, dateType: 'date' },
 ] as const
 
-const SETTLE_MS = 700
 
 // Why: the drawn widths are whole px but the host rounds a scaled font, so a sub-pixel gap is not a miss.
 const ONE_PX = 1
@@ -70,7 +70,7 @@ async function pressIcon(page: Page, icon: string): Promise<void> {
   expect(at, `premise: ${icon} is on the screen`).not.toBeNull()
   if (at === null) return
   await page.mouse.click(at.x, at.y)
-  await page.waitForTimeout(SETTLE_MS)
+  await settledShape(page)
 }
 
 // Why: the time of day is a document setting (K-146); the Task panel is then opened from a Task body as a person does.
@@ -86,7 +86,7 @@ async function openTaskPanel(locale: string, isTimeShown: boolean): Promise<{ re
   const checkbox = page.locator(`${PROPERTIES_PANEL} input[type="checkbox"][data-field-row="${SHOW_TIME_OF_DAY}"]`)
   if ((await checkbox.isChecked()) !== isTimeShown) {
     await checkbox.click()
-    await page.waitForTimeout(SETTLE_MS)
+    await settledShape(page)
     await readSettledDrawnSvg(page)
   }
   expect(await checkbox.isChecked(), `premise: ${SHOW_TIME_OF_DAY} is ${isTimeShown ? 'on' : 'off'}`).toBe(isTimeShown)
@@ -94,7 +94,7 @@ async function openTaskPanel(locale: string, isTimeShown: boolean): Promise<{ re
   expect(at, 'premise: a Task body can be double-clicked').not.toBeNull()
   if (at !== null) await page.mouse.dblclick(at.x, at.y)
   await page.waitForSelector(`${PROPERTIES_PANEL}[data-showing="selection"]`)
-  await page.waitForTimeout(SETTLE_MS)
+  await settledShape(page, PROPERTIES_PANEL)
   return { page, close: () => context.close() }
 }
 

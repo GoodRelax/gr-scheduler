@@ -6,11 +6,11 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData, Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
-import { taskByUid } from '../../entity/document-model/schedule/schedule'
+import { taskByUid, taskGroupDepthOf } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { refused, edited, listsOf, reject, withOptional, withScheduleData } from './edit-document'
 import type { Subtree, TaskGroupCommandOf } from './edit-task-group'
-import { depthOf, subtreeOf, wbsSubtreesOf } from './edit-task-group'
+import { subtreeOf, wbsSubtreesOf } from './edit-task-group'
 
 const UNPLACED = Number.MAX_SAFE_INTEGER
 
@@ -74,13 +74,13 @@ export function tasksRankedByTheTaskGroupTree(data: ScheduleData): readonly Task
   }
   const placeOf = new Map<number, number>()
   for (const kin of family.values()) {
-    const ordered = [...kin].sort((a, b) => {
+    const ordered = [...kin].sort(/** @purity pure */ (a, b) => {
       const byTaskGroup = rankOf(a) - rankOf(b)
       return byTaskGroup !== 0 ? byTaskGroup : compareByStackOrder(a, b)
     })
     ordered.forEach((task, at) => placeOf.set(task.uid, at))
   }
-  return tasks.map((task) => {
+  return tasks.map(/** @purity pure */ (task) => {
     const at = placeOf.get(task.uid)
     return at === undefined || task.siblingIndex === at ? task : { ...task, siblingIndex: at }
   })
@@ -119,7 +119,7 @@ export function reorderTaskGroupSiblings(
   if (refusals.length > 0) return refused(refusals)
 
   const rank = new Map(ordered.map((id, at) => [id, at]))
-  const next = groups.map((one) => {
+  const next = groups.map(/** @purity pure */ (one) => {
     const place = rank.get(one.id)
     return place === undefined || place === one.siblingIndex ? one : { ...one, siblingIndex: place }
   })
@@ -154,7 +154,7 @@ function moveRefusalsOf(
   if (parentId !== undefined && carried.taskGroups.some((one) => one.id === parentId)) {
     refusals.push(reject('CM-73', 'HM-4', 'a task group may not be moved under itself or its own descendant'))
   }
-  const under = parent === undefined || parent === null ? 0 : depthOf(byId, parent)
+  const under = parent === undefined || parent === null ? 0 : taskGroupDepthOf(byId, parent)
   if (under + carried.height > SETTINGS_CONSTANTS.maxGroupDepth) {
     const reached = `the move would reach depth ${under + carried.height}`
     refusals.push(reject('CM-73', 'HM-3a', `${reached}, past the deepest depth ${SETTINGS_CONSTANTS.maxGroupDepth}`))
@@ -196,7 +196,7 @@ export function moveTaskGroup(
   const rank = new Map(placed.map((one, at) => [one.id, at]))
   const left = siblingsInOrder(groups, moved.parentTaskGroupId, command.taskGroupId)
   const leftRank = new Map(left.map((one, at) => [one.id, at]))
-  const next = groups.map((one) => {
+  const next = groups.map(/** @purity pure */ (one) => {
     if (one.id === command.taskGroupId) return movedTaskGroupOf(one, command, rank.get(one.id) ?? landing)
     const place = rank.get(one.id) ?? leftRank.get(one.id)
     return place === undefined || place === one.siblingIndex ? one : { ...one, siblingIndex: place }

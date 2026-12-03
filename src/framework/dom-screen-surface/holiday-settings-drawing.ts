@@ -135,7 +135,7 @@ function headingOf(host: Document, text: string): HTMLElement {
 // Spec: WC-10
 /** @purity non-pure */
 function refusalLines(host: Document, refusals: readonly string[]): readonly HTMLElement[] {
-  return refusals.map((said) => {
+  return refusals.map(/** @purity non-pure */ (said) => {
     const line = made(host, 'div', `color:${PAINT.refusal};`)
     line.setAttribute('data-refusal', 'true')
     line.textContent = said
@@ -377,7 +377,7 @@ function scrollSidewaysOnTheList(list: HTMLElement): void {
   if (typeof list.addEventListener !== 'function') return
   list.addEventListener(
     'wheel',
-    (event: Event) => {
+    /** @purity non-pure */ (event: Event) => {
       const wheel = event as WheelEvent
       if (!wheel.ctrlKey || !wheel.shiftKey || wheel.altKey || wheel.metaKey) return
       wheel.preventDefault()

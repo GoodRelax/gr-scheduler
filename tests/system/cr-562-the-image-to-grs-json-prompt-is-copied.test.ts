@@ -205,13 +205,14 @@ async function copies(page: Page): Promise<readonly (string | null)[]> {
 async function pressAndWaitForCopy(page: Page): Promise<string | null> {
   const before = (await copies(page)).length
   expect(await pressEntrance(page, COPY_PROMPT), `${COPY_PROMPT} is on the screen`).toBe(true)
-  const deadline = Date.now() + 5_000
-  while (Date.now() < deadline) {
-    const seen = await copies(page)
-    if (seen.length > before) return seen[seen.length - 1] ?? null
-    await page.waitForTimeout(100)
-  }
-  throw new Error(`${COPY_PROMPT} was pressed and nothing was handed to the clipboard`)
+  await expect
+    .poll(async () => (await copies(page)).length, {
+      timeout: 5_000,
+      message: `${COPY_PROMPT} was pressed and nothing was handed to the clipboard`,
+    })
+    .toBeGreaterThan(before)
+  const seen = await copies(page)
+  return seen[seen.length - 1] ?? null
 }
 
 // Why: the host clipboard is read back as well when the browser allows it; null when it does not.

@@ -37,7 +37,8 @@ async function dropForReal(page: Page, ...paths: readonly string[]): Promise<voi
   const data = { items: [], files: [...paths], dragOperationsMask: 1 }
   for (const type of ['dragEnter', 'dragOver', 'drop'] as const) await cdp.send('Input.dispatchDragEvent', { type, x, y, data })
   await cdp.detach()
-  await page.waitForTimeout(300)
+  // Why: OP-17 puts the Drop Cue away once the drop lands, so the drop has reached the page when it is gone.
+  await expect(page.locator('[data-role="Drop Cue"]')).toHaveCount(0)
   await settle(page)
 }
 
@@ -95,6 +96,7 @@ test('Given nothing is unsaved, When a person drops a GRS JSON, Then GRS opens i
   await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped GRS JSON did not open').toBe(7)
 })
 
+// Spec: QN-5
 test('Given an unsaved edit, When a person drops a GRS JSON, Then GRS asks QN-5 once and opens it on proceed', async ({ page }, info) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
@@ -107,6 +109,7 @@ test('Given an unsaved edit, When a person drops a GRS JSON, Then GRS asks QN-5 
   await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length).toBe(5)
 })
 
+// Spec: QN-5
 test('Given an unsaved edit, When a person drops a GRS JSON and cancels QN-5, Then GRS keeps the current document', async ({ page }, info) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
@@ -120,6 +123,7 @@ test('Given an unsaved edit, When a person drops a GRS JSON and cancels QN-5, Th
   expect(after.scheduleData.tasks[0]?.name).toBe('Edited here')
 })
 
+// Spec: RS-14
 test('Given nothing is unsaved, When a person drops an MSPDI XML, Then GRS opens it without the Open As Dialog', async ({ page }) => {
   await openDevServer(page)
   const before = (await readDocument(page)).scheduleData.tasks.length
@@ -145,6 +149,7 @@ for (const order of ['GRS JSON first', 'MSPDI first'] as const) {
   })
 }
 
+// Spec: RS-14
 test('Given an unsaved edit, When a person drops two files at once, Then GRS opens neither, asks nothing, keeps the edit and tells RS-14', async ({ page }, info) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
@@ -158,6 +163,7 @@ test('Given an unsaved edit, When a person drops two files at once, Then GRS ope
 })
 
 // Why: OP-19 holds for every format, so MSPDI takes the same OP-4 question as GRS JSON.
+// Spec: QN-5
 test('Given an unsaved edit, When a person drops an MSPDI XML, Then GRS asks QN-5 once and opens it on proceed', async ({ page }) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
@@ -171,6 +177,7 @@ test('Given an unsaved edit, When a person drops an MSPDI XML, Then GRS asks QN-
   await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped MSPDI did not open').not.toBe(before)
 })
 
+// Spec: QN-5
 test('Given an unsaved edit, When a person drops an MSPDI XML and cancels QN-5, Then GRS keeps the current document', async ({ page }) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
@@ -193,6 +200,7 @@ test('Given nothing is unsaved, When a person drops a single .html, Then GRS ope
   await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped .html did not open').toBe(6)
 })
 
+// Spec: QN-5
 test('Given an unsaved edit, When a person drops a single .html, Then GRS asks QN-5 once and opens it on proceed', async ({ page }, info) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)
@@ -206,6 +214,7 @@ test('Given an unsaved edit, When a person drops a single .html, Then GRS asks Q
   await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length).toBe(4)
 })
 
+// Spec: QN-5
 test('Given an unsaved edit, When a person drops a single .html and cancels QN-5, Then GRS keeps the current document', async ({ page }, info) => {
   await openDevServer(page)
   await makeAnUnsavedEdit(page)

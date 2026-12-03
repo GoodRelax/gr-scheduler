@@ -67,6 +67,7 @@ async function watchUntilQuiet(page: Page): Promise<Recorded> {
   let recorded = await readRecorded(page)
   let changedAt = Date.now()
   while (Date.now() - started < WATCH_DEADLINE_MS) {
+    // Why: the poll step of a wait for QUIET_MS without a new notch -- this loop is the wait on a condition, not a guess.
     await page.waitForTimeout(250)
     const now = await readRecorded(page)
     if (now.frames.length !== recorded.frames.length) changedAt = Date.now()

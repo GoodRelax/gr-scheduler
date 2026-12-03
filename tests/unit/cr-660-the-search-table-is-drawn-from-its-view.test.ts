@@ -35,6 +35,7 @@ function drawn(view: Partial<DrawnTable>): { readonly box: FakeElement; readonly
 
 const named = (all: readonly FakeElement[], tagName: string): FakeElement[] => all.filter((one) => one.tagName === tagName)
 
+// Spec: FR-151, SV-6, SV-17, SV-18
 describe('searchTableElement', () => {
   it('draws one heading cell per column and one body line per row', () => {
     const { all } = drawn({})

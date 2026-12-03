@@ -38,7 +38,7 @@ import {
   unwrittenEditRefusal,
   setGroupsOf,
   withScheduleData,
-  isSameValue,
+  editResultOfWrittenRecord,
 } from './edit-document'
 
 // <generated -- do not edit by hand>
@@ -131,14 +131,14 @@ function projectEdited(document: Document, command: Extract<ProjectCommand, { re
   const held = document.scheduleData.project ?? NO_PROJECT
   const written = editedRecord(held, command, PROJECT_GROUPS, EDIT_PROJECT_CLEARS)
   if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-104', written)])
-  const refusals = written.setPointers.flatMap((pointer) => {
+  const refusals = written.setPointers.flatMap(/** @purity semi-pure-immutable */ (pointer) => {
     const refusal = PROJECT_RULES[pointer]?.(written.record) ?? null
     return refusal === null ? [] : [refusal]
   })
-  if (refusals.length > 0) return refusedEdit(refusals)
-  if (isSameValue(held, written.record)) return acceptedEdit(document)
-  const isEmpty = Object.keys(written.record).length === 0
-  return acceptedEdit(withScheduleData(document, { project: isEmpty ? undefined : written.record }))
+  return editResultOfWrittenRecord(document, held, written.record, refusals, /** @purity pure */ (record) => {
+    const isEmpty = Object.keys(record).length === 0
+    return withScheduleData(document, { project: isEmpty ? undefined : record })
+  })
 }
 
 // Spec: IMPS-737
@@ -185,7 +185,8 @@ function shiftedRow<TRow extends object>(
   let held = row
   const outside: string[] = []
   for (const column of columns) {
-    const text = row[column] as unknown as string | undefined
+    const cell: unknown = row[column]
+    const text = typeof cell === 'string' ? cell : undefined
     const instant = at.onSide(text, at.sideOf(column))
     if (instant === null) continue
     const moved = textOfInstant(instant + minutes)
@@ -257,7 +258,7 @@ export function timeShiftPreviewOf(document: Document, minutes: number) {
   const onSide = instantOnSideReader(within)
   const shifted = listsOf(document.scheduleData).tasks.filter((task) =>
     SHIFTED_TASK_COLUMNS.some((column) => instantOf(task[column] as string | undefined) !== null))
-  const outside = shifted.filter((task) => {
+  const outside = shifted.filter(/** @purity pure */ (task) => {
     const start = onSide(task.start, startSideOf(task))
     const finish = onSide(task.finish, 'finish')
     return (

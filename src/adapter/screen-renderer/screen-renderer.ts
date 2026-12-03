@@ -173,6 +173,8 @@ export interface CommandItem {
 
 export interface ScreenFrame {
   readonly isFullScreen: boolean
+  // Why: the panel's own rectangle; a fixed width lays no divider, so the panel never hangs on one (DFC-3857).
+  readonly taskGroupPanel: ScreenRect
   readonly dividers: readonly PanelDivider[]
   readonly scrollbars: readonly Scrollbar[]
 }
@@ -259,7 +261,7 @@ export interface TaskGroupTitle {
   // Why: every task group below that is not drawn, whatever keeps it out (HF-18, JDG-3692).
   readonly foldedTaskGroupCount?: number
   // Why: a task group below is not drawn because a person hid it or a task group on the way down (HF-18, JDG-3692).
-  readonly holdsAPersonsHideBelow?: boolean
+  readonly hasPersonsHideBelow?: boolean
   readonly isHeld?: boolean
   readonly isPinned: boolean
   readonly isSelected: boolean
@@ -493,7 +495,7 @@ export interface HelpModal extends OpenSurface {
   readonly attributions: readonly string[]
   readonly downloadLink: HelpLink
   readonly aboutLink: HelpLink
-  readonly helpLegal: { readonly licensedUnder: string; readonly fullText: string }
+  readonly helpLegal: { readonly licensedUnder: string; readonly fullText: string; readonly buildVersion?: string }
   readonly blockNotes: readonly { readonly block: string; readonly text: string }[]
   readonly area: HelpWindowArea
   readonly place?: WindowPlace
@@ -562,7 +564,7 @@ export type OpenModal =
     })
   | (OpenSurface & {
       readonly surface: 'Difference Review'
-      readonly candidates: readonly MergeCandidateLine[]
+      readonly candidates: readonly DifferenceReviewLine[]
       readonly unreadColumns: readonly string[]
       readonly unreadText: string
       readonly unreadNextStep: string
@@ -596,6 +598,13 @@ export interface MergeCandidateLine {
   readonly incomingUid: number
   readonly currentName: string | null
   readonly incomingName: string | null
+  // Why: present only when another incoming task lands on the same current task by origin (MG-3).
+  readonly originMatchedName?: string | null
+}
+
+export interface DifferenceReviewLine extends MergeCandidateLine {
+  // Why: the words that name the last import source; present only beside an origin match (MG-3).
+  readonly originMatchNote?: string
 }
 
 export interface RaisedNotice {
@@ -726,6 +735,8 @@ export interface GuideCursorLabel {
 
 export interface ScreenViewReadings {
   readonly openedFileName: string | null
+  // Why: the page's own build version (grs-build-version); absent or null on a page that was not built.
+  readonly buildVersionUtc?: string | null
   readonly fileSavedAt: string | null
   readonly jumpRipple?: JumpRipple | undefined
   readonly fileSavedByteLength: number | null
@@ -949,7 +960,7 @@ export function screenViewFromRegions(
   readings: ScreenViewReadings,
 ): ScreenView {
   const language = displayLanguageOf(session)
-  const help = helpModalFromSession(session, helpWindowAreaOf(regions))
+  const help = helpModalFromSession(session, helpWindowAreaOf(regions), readings.buildVersionUtc ?? null)
   const shown: Omit<ScreenView, 'tooltips'> = {
     language,
     frame: screenFrameFromRegions(regions, settings, session, readings),

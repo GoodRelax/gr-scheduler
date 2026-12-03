@@ -15,7 +15,7 @@ import {
   type BeneathPointerReading,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameRecord, isSameScreenRegions } from './frame-loop'
+import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 
 type BeneathPictureInputs = Parameters<typeof svgFromSchedule>
 
@@ -83,7 +83,7 @@ function isSameBeneathPictureKey(held: BeneathPictureKey, now: BeneathPictureKey
 /** @purity non-pure */
 export function beneathPictureHoldOf(): (...inputs: BeneathPictureInputs) => string {
   let held: HeldBeneathPicture | null = null
-  return (...inputs) => {
+  return /** @purity non-pure */ (...inputs) => {
     const [, , , , , , picture] = inputs
     if (picture !== 'screen') return svgFromSchedule(...inputs)
     const key = beneathPictureKeyOf(inputs)

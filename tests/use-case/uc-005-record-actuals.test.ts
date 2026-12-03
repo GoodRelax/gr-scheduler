@@ -29,8 +29,10 @@ const markerShape = (page: Page, uid: number): Promise<string> =>
 
 const pressMarker = async (page: Page, uid: number): Promise<void> => {
   const marker = (await figureBox(page, 'task-' + uid + '-marker'))!
+  const before = JSON.stringify(await readDocument(page))
   await page.mouse.click(marker.x + marker.w * 0.85, marker.y + marker.h / 2)
-  await page.waitForTimeout(1500)
+  // Why: every press of T-021a moves the state on, so the document read back differs once the press has landed.
+  await expect.poll(async () => JSON.stringify(await readDocument(page)), { message: 'the press on the progress marker changed the document' }).not.toBe(before)
   await settle(page)
 }
 

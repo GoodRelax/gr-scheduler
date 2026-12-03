@@ -6,7 +6,7 @@
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 import type { ScheduleData, Task } from '../../document-model/schedule/schedule'
 import type { Selection } from '../../document-model/selection/selection'
-import { unnamedOutlineWidthOf, type ScheduleLayout, type TaskPlacement } from '../schedule-layout/schedule-layout'
+import { isThinLineShape, unnamedOutlineWidthOf, type ScheduleLayout, type TaskPlacement } from '../schedule-layout/schedule-layout'
 import { displayRatioOf } from '../screen-regions/screen-regions'
 import {
   point,
@@ -18,7 +18,7 @@ import {
   type Path,
   type Point,
 } from './schedule-geometry'
-import { isThinShape, thinTierMiddle } from './task-figures'
+import { thinTierMiddle } from './task-figures'
 
 export interface LinkEnd {
   readonly taskUid: number
@@ -58,7 +58,7 @@ function drawnOverhangOf(placed: TaskPlacement, settings: DrawnSettings): number
 // Spec: FR-009, EL-1, IMPS-372, IMPS-373
 /** @purity pure */
 export function placedEndOf(placed: TaskPlacement, settings: DrawnSettings): LinkEnd {
-  const thin = isThinShape(placed.shapeKind)
+  const thin = isThinLineShape(placed.shapeKind)
   const band = thin ? placed.height : placed.planHeight
   return {
     taskUid: placed.taskUid,
@@ -103,7 +103,7 @@ export function laneSpansOf(layout: ScheduleLayout, settings: DrawnSettings): re
   }
   const spans: LaneSpan[] = []
   for (const taskGroup of layout.taskGroups) {
-    taskGroup.stackTops.forEach((laneTop, lane) => {
+    taskGroup.stackTops.forEach(/** @purity non-pure */ (laneTop, lane) => {
       const top = laneTop + settings.planStroke / 2
       spans.push(byLane.get(`${taskGroup.taskGroupId}#${lane}`) ?? { top, bottom: top + layout.rectangleHeight })
     })
@@ -145,10 +145,10 @@ type Route = { readonly pattern: DependencyGeometry['pattern']; readonly points:
 
 // Spec: RP-2, RP-3, RP-4, RP-5
 /** @purity pure */
-function opposedPatternOf(sameLane: boolean, below: boolean, x2ReachesX1: boolean): DependencyGeometry['pattern'] {
-  if (sameLane) return 'RP-4'
-  if (x2ReachesX1) return below ? 'RP-2' : 'RP-3'
-  return below ? 'RP-4' : 'RP-5'
+function opposedPatternOf(isSameLane: boolean, isBelow: boolean, isX2ReachingX1: boolean): DependencyGeometry['pattern'] {
+  if (isSameLane) return 'RP-4'
+  if (isX2ReachingX1) return isBelow ? 'RP-2' : 'RP-3'
+  return isBelow ? 'RP-4' : 'RP-5'
 }
 
 // Spec: IMPS-1326, IMPS-1335, IMPS-315, IMPS-374, IMPS-383, RP-1, RP-6, RP-7, RP-8, RT-2, RT-3, SWS-3, RT-1, IMPS-371
@@ -158,13 +158,13 @@ function routeOf(from: Anchored, to: Anchored, linkType: number, settings: Drawn
   const entryRun = settings.dependencyLeadIn
   const exitRun = settings.dependencyLeadOut
   const x1 = from.edge + exitRun
-  const sameLane = Math.abs(from.middle - to.middle) < SAME_HEIGHT_PX
+  const isSameLane = Math.abs(from.middle - to.middle) < SAME_HEIGHT_PX
   const below = to.middle > from.middle
-  const course = sameLane ? 'sameLane' : below ? 'down' : 'up'
+  const course = isSameLane ? 'sameLane' : below ? 'down' : 'up'
 
   if (sameSide(linkType)) {
     const x2 = to.edge + entryRun
-    if (sameLane) {
+    if (isSameLane) {
       const outward = isAtLeastDrawnPx(Math.abs(x1 - x2), exitRun) ? x1 : x2 + exitRun
       const corridor = corridorY(from, to, course, settings, lanes)
       return {
@@ -192,12 +192,12 @@ function routeOf(from: Anchored, to: Anchored, linkType: number, settings: Drawn
   }
 
   const x2 = to.edge - entryRun
-  if (sameLane && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {
+  if (isSameLane && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {
     return { pattern: 'RP-1', points: [point(from.edge, from.middle), point(to.edge, to.middle)] }
   }
   const corridor = corridorY(from, to, course, settings, lanes)
   return {
-    pattern: opposedPatternOf(sameLane, below, isAtLeastDrawnPx(x2, x1)),
+    pattern: opposedPatternOf(isSameLane, below, isAtLeastDrawnPx(x2, x1)),
     points: [
       point(from.edge, from.middle),
       point(x1, from.middle),
@@ -351,8 +351,8 @@ export function routedDependency(inputs: GeometryInputs, predecessor: SightedEnd
   const sign = right ? 1 : -1
   const entryRight = sameSide(linkType) ? right : !right
   /** @purity pure */
-  const anchor = (end: LinkEnd, edgeRight: boolean): Anchored => ({
-    edge: sign * (edgeRight ? end.x + end.width : end.x),
+  const anchor = (end: LinkEnd, isRightEdge: boolean): Anchored => ({
+    edge: sign * (isRightEdge ? end.x + end.width : end.x),
     middle: end.middle,
     top: end.top,
     bottom: end.bottom,
@@ -391,7 +391,7 @@ export function hasPlanDates(task: Task): boolean {
 // Spec: RT-4a, FR-009
 /** @purity pure */
 export function plannedPlacementsOf(inputs: GeometryInputs): readonly TaskPlacement[] {
-  return inputs.layout.placements.filter((one) => {
+  return inputs.layout.placements.filter(/** @purity pure */ (one) => {
     const task = inputs.taskByUid.get(one.taskUid)
     return task !== undefined && hasPlanDates(task)
   })

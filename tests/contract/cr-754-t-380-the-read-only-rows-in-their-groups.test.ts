@@ -191,7 +191,7 @@ function expectedValue(key: string, settings: Loose, language: DisplayLanguage):
   if (leaf === 'isBaselineOutlineVisible') return word(value === true ? 'overlaid' : 'notOverlaid', language)
   if (leaf === 'isThemeMonochrome') return word(value === true ? 'monochrome' : 'color', language)
   if (leaf === 'isScheduleFilteredByChecks') return word(value === true ? 'filterOn' : 'filterOff', language)
-  // Why: RN-7 -- an absent isUnassignedChecked is its schema default false, shown `hidden`.
+  // Spec: RN-7
   if (leaf === 'isUnassignedChecked') return word(value === true ? 'shown' : 'hidden', language)
   if (typeof value === 'boolean') return word(value ? 'shown' : 'hidden', language)
   if (leaf === 'dayWidthPx') return word('percent', language, { n: percentOf((value as number) / DAY_WIDTH_PX_AT_ZOOM_ONE) })
@@ -221,7 +221,7 @@ function expectedValue(key: string, settings: Loose, language: DisplayLanguage):
     const column = columnWord(COLUMN_ROW_OF[sort.column] ?? sort.column, language)
     return word(sort.direction === 'descending' ? 'sortDescending' : 'sortAscending', language, { column })
   }
-  // Why: RN-3 -- an absent id list (pinnedTaskGroupIds, checkedTaskUids) reads as the empty array, shown `none`.
+  // Spec: RN-3
   if (value === undefined && /(?:Ids|Uids)$/.test(leaf)) return word('none', language)
   throw new Error(`T-380 states no value form for ${key}`)
 }

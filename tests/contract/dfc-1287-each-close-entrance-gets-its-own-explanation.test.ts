@@ -26,6 +26,7 @@ const HELP_SURFACE = bare(verticalIn('T-103', 'U-30').by['確定名（英）'] ?
 const OTHER_SURFACE = bare(verticalIn('T-103', 'U-54').by['確定名（英）'] ?? '')
 const CLOSE = 'IC-52'
 
+// Spec: UZ-7, UZ-13, T-337, IN-3, EZ-2, T-028
 describe('DFC-1287 the manuscript these cases are driven by', () => {
   it('UZ-7 lets the Help stand beside other surfaces, UZ-13 lists the other surfaces', () => {
     expect(verticalIn('T-337', 'UZ-7').cells.join(' ')).toContain('ほかの面を開いても閉じない')
@@ -116,6 +117,7 @@ function bothStanding() {
   return { built, view }
 }
 
+// Spec: IN-3, UZ-7, UZ-13, IC-52
 describe('IN-3 / UZ-7 / UZ-13 (MUST): the explanation of IC-52 is anchored to the surface the pointer is on (DFC-1287)', () => {
   it('premise: the Help and the Save As Dialog stand together, each with its own IC-52', () => {
     const { built, view } = bothStanding()

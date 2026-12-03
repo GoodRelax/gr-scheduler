@@ -18,7 +18,7 @@ import { specTable } from './spec-table'
 
 const VIEW = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -66,6 +66,7 @@ const THEMES: readonly ScreenTheme[] = [
   { preference: 'dark', hue: 300 },
 ]
 
+// Spec: IN-7, T-236, S-146, S-147, S-149
 describe('DFC-1655: the tooltip colors are the three rows IN-7 names (T-236 S-146, S-147, S-149)', () => {
   for (const theme of THEMES) {
     const name = `${theme.preference} theme, hue ${theme.hue}`

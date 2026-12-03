@@ -26,10 +26,13 @@ import {
   type DelayDiagnosticsReportWindow,
   type DisplayLanguage,
   type IconId,
-  type ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
+import { delayDiagnosticsNow, reportHeldNow } from './delay-diagnostics-hold'
+import { COPY_REFUSED_REASON } from './outcome-notices-and-questions'
+import { jumpToSearchHit } from './search-hit-jump'
+import type { FrameLoopHands, FrameLoopParts } from './frame-loop'
 
-export const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report'
+export { DELAY_DIAGNOSTICS_REPORT_SURFACE } from './screen-session-queries'
 
 const COPY_ENTRY: IconId = 'IC-108'
 const EXPORT_ENTRY: IconId = 'IC-140'
@@ -101,7 +104,7 @@ function handOutMarkdown(entry: IconId, held: ReportHeld, outlets: ReportOutlets
       bytes: new TextEncoder().encode(text),
       suggestedFileName: delayDiagnosticsReportFileNameOf(held.documentName, held.report.statusDate),
       extension: DELAY_DIAGNOSTICS_REPORT_EXTENSION,
-      shouldBecomeOpenedFile: false,
+      isBecomingOpenedFile: false,
       askToWriteOver: async (there) => !(there.kind === 'occupied' && there.bytes.byteLength > 0) || (await outlets.confirmOverwrite()),
     })
     .then((writing) => (writing.ok ? undefined : outlets.raiseFileFault(writing.fault)))
@@ -118,7 +121,7 @@ function handOutFixLogTsv(held: ReportHeld, outlets: ReportOutlets): void {
       bytes: new TextEncoder().encode(text),
       suggestedFileName: delayFixLogFileNameOf(held.documentName, localMomentOf(new Date()), DELAY_FIX_LOG_EXTENSION),
       extension: DELAY_FIX_LOG_EXTENSION,
-      shouldBecomeOpenedFile: false,
+      isBecomingOpenedFile: false,
       askToWriteOver: async (there) => !(there.kind === 'occupied' && there.bytes.byteLength > 0) || (await outlets.confirmOverwrite()),
     })
     .then((writing) => (writing.ok ? undefined : outlets.raiseFileFault(writing.fault)))
@@ -158,12 +161,6 @@ function handOn(answer: NonNullable<ReturnType<typeof delayDiagnosticsReportAfte
 }
 
 /** @purity pure */
-export function jumpLandingOf(cell: NonNullable<ScreenPart['searchJumpTarget']>) {
-  if (cell.kind !== 'task') return { landedTarget: cell, landedRelatedTasks: [] }
-  return { landedTarget: { kind: 'task' as const, taskUid: cell.taskUid }, landedRelatedTasks: cell.relatedTaskUids ?? [] }
-}
-
-/** @purity pure */
 export function withoutDelayFixes(window: DelayDiagnosticsReportWindow): DelayDiagnosticsReportWindow {
   if (window.fixes === undefined) return window
   return { shown: window.shown, panel: window.panel, isInFront: window.isInFront }
@@ -176,7 +173,7 @@ const NO_PICKS: NonNullable<DelayDiagnosticsReportWindow['fixes']>['picks'] = {}
 /** @purity non-pure */
 export function delayFixTablesKeeper() {
   let made: { readonly of: Document; readonly report: DelayDiagnosticsReport; readonly picks: typeof NO_PICKS; readonly rows: readonly FixProposalRow[] } | null = null
-  return (diagnosis: { readonly of: Document; readonly report: DelayDiagnosticsReport }, window: DelayDiagnosticsReportWindow, log: readonly FixLogRow[]): DelayFixTables => {
+  return /** @purity non-pure */ (diagnosis: { readonly of: Document; readonly report: DelayDiagnosticsReport }, window: DelayDiagnosticsReportWindow, log: readonly FixLogRow[]): DelayFixTables => {
     const picks = window.fixes?.picks ?? NO_PICKS
     const isFresh = made !== null && made.of === diagnosis.of && made.report === diagnosis.report && made.picks === picks
     if (made === null || !isFresh) {
@@ -184,5 +181,37 @@ export function delayFixTablesKeeper() {
       made = { ...diagnosis, picks, rows: delayFixProposalRows(proposed, diagnosis.of.scheduleData) }
     }
     return { proposals: made.rows, log }
+  }
+}
+
+type ReportEntryParts = FrameLoopHands & Pick<FrameLoopParts, 'windows' | 'delayDiagnostics' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openField'>
+
+// Spec: FR-134, FR-155, T-346, RW-6, RW-7, RW-12, RW-14
+/** @purity non-pure */
+export function answerReportEntry(parts: ReportEntryParts, entry: IconId, filterColumn: string | null, listed?: readonly string[] | null): boolean {
+  const { windows, documentFileFlow } = parts
+  const reportHeld = reportHeldNow(parts, windows.report(), () => windows.fixTablesNow(delayDiagnosticsNow(parts), documentFileFlow))
+  return answerDelayDiagnosticsReportEntry(entry, filterColumn, reportHeld, {
+    clipboard: parts.clipboard, files: parts.files, raiseFileFault: parts.raiseFileFault, holdWindow: windows.holdReport,
+    confirmOverwrite: documentFileFlow.askToWriteOverDestination,
+    raiseCopyRefused: () => parts.raiseNotice(COPY_REFUSED_REASON, null),
+    askFixWrite: (writeForm, fixBundle) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: writeForm }, fixBundle }, parts.readValues()),
+    /** @purity non-pure */
+    jumpToFix: (cell) => {
+      const frame = parts.readValues()
+      if (frame !== null) jumpToSearchHit(parts, cell, frame, reportBeforeJumpOf(parts))
+    },
+    writeView: (view) => parts.shownTasks.writeViews({ delayDiagnosisReportWindow: view }),
+  }, listed)
+}
+
+/** @purity semi-pure-mutable */
+export function reportBeforeJumpOf(parts: ReportEntryParts) {
+  return {
+    windows: parts.windows,
+    answerReportEntry: (entry: IconId, filterColumn: string | null): boolean => answerReportEntry(parts, entry, filterColumn),
+    jumpViewWrites: parts.shownTasks.jumpViewWrites,
+    oweLanding: parts.owedJump.owe,
+    openField: parts.openField,
   }
 }

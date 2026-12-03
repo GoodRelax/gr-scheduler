@@ -15,7 +15,7 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { taskGroupTitleFontPxOf, type AppHeaderItems, type TaskGroupTitle, type ScreenView } from '../screen-renderer/screen-renderer'
-import { bandBaselineYOf, colorOf, type ViewerValues } from '../svg-renderer/svg-renderer'
+import { bandBaselineYOf, colorOf, escaped, rounded, type ViewerValues } from '../svg-renderer/svg-renderer'
 import type { Rastering, Rasterizer } from './rasterizer'
 
 export type {
@@ -77,25 +77,10 @@ function chromeInk(scene: ExportScene): string {
 // Trap: must not collide with an id inside the received picture it clips.
 const FIT_CLIP_ID = 'grs-export-fit'
 
-// Trap: rounds as svg-renderer.ts does; change both together.
-/** @purity pure */
-function rounded(value: number): string {
-  return (Math.round(value * 100) / 100).toString()
-}
-
 // Trap: never round a ratio; the far edge of a wide screen moves by pixels.
 /** @purity pure */
 function ratioText(ratio: number): string {
   return ratio.toString()
-}
-
-/** @purity pure */
-function escaped(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
 }
 
 /** @purity pure */
@@ -168,7 +153,7 @@ function taskGroupTitleSvg(
 /** @purity pure */
 function rulerAbbreviationsSvg(view: ScreenView, ink: string, ratio: number): string {
   return (view.taskGroupPanel.rulerAbbreviations ?? [])
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       const x = (one.box.x + one.box.width) * ratio
       return textSvg(x, one.baseline * ratio, one.fontPx * ratio, one.text, ink).replace('<text ', '<text text-anchor="end" ')
     })

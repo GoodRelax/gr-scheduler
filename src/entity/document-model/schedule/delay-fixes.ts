@@ -15,7 +15,7 @@ import {
   type WorkingTimeWalk,
 } from './delay-diagnostics'
 import type { DocumentSettings } from '../document-settings/document-settings'
-import { blankTaskStyle, withPredecessorLinks, withoutDependencyAt } from './schedule'
+import { blankTaskStyle, nextIssuedUid, taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
 import type { PredecessorLink, Project, ScheduleData, Task } from './schedule-entities'
 import { compareDates } from './schedule-search'
 import {
@@ -150,32 +150,20 @@ export interface DelayFixCheck {
   readonly date: string | null
 }
 
-export interface FixLogRow extends DelayFixSubject {
-  readonly fixedAt: string
-  readonly order: number
-  readonly after: DelayFixValue
-  readonly isCascade: boolean
-}
-
-// Spec: FM-10, DX-12
-// Why: the writer of the bundle a log row landed with, in the shape of the stamp's Editor (CR-856 decision 10);
-// a person carries no name (XO-2), an AI the Agent API's writer name, as lastEditedBy does.
+// Spec: FM-10, DX-12, ED-2
+// Why: the writer of the bundle a log row landed with, in the shape of the stamp's Editor (JDG-4244, JDG-4245);
+// a person carries no name (XO-2), an AI the name it gave when it connected, as lastEditedBy does.
 export interface FixLogWriter {
   readonly type: 'user' | 'agent'
   readonly name?: string
 }
 
-// Why: the writer rides beside FixLogRow, not in it, so the Agent API's fixLog rows keep their fields until fixedBy is
-// approved (CR-856); the Agent API projection (agent-api-members.ts, answeredDiagnosisOf) drops it by this key.
-interface WrittenFixLogRow extends FixLogRow {
+export interface FixLogRow extends DelayFixSubject {
+  readonly fixedAt: string
   readonly fixedBy: FixLogWriter
-}
-
-// Spec: FM-10
-// Why: null for a row landed with no writer (a log built by hand), so its FM-10 cell is empty.
-/** @purity pure */
-export function fixLogWriterOf(row: FixLogRow): FixLogWriter | null {
-  return 'fixedBy' in row ? (row as WrittenFixLogRow).fixedBy : null
+  readonly order: number
+  readonly after: DelayFixValue
+  readonly isCascade: boolean
 }
 
 const FINISH_TO_START = 1
@@ -402,16 +390,11 @@ function withTaskEdited(schedule: ScheduleData, uid: number, edit: (task: Task) 
   return { ...schedule, tasks: (schedule.tasks ?? NO_ROWS).map((task) => (task.uid === uid ? edit(task) : task)) }
 }
 
-/** @purity pure */
-function nextUidOf(schedule: ScheduleData): number {
-  return (schedule.highestIssuedUid ?? 0) + 1
-}
-
 // Spec: CM-6, FA-25
 // Why: the Task CM-6 makes, with the uid CM-6 gives it, so a later row of the same bundle names the next uid.
 /** @purity pure */
 function scheduleWithCreatedTask(schedule: ScheduleData, command: Extract<DelayFixCommand, { readonly type: 'createTask' }>): ScheduleData {
-  const uid = nextUidOf(schedule)
+  const uid = nextIssuedUid(schedule)
   const created: Task = {
     uid, start: command.start, finish: command.finish, milestone: false,
     grs: { style: blankTaskStyle(false), taskGroupId: command.taskGroupId },
@@ -497,7 +480,7 @@ function contextOf(schedule: ScheduleData, calendar: WorkingCalendar): FixContex
   return {
     schedule,
     calendar,
-    byUid: new Map(tasks.map((task) => [task.uid, task])),
+    byUid: taskMapOf(tasks),
     childrenOf: groupedBy(tasks, (task) => task.parentTaskUid),
     successorsOf: successorMapOf(tasks),
     readOnlyUids: readOnlyUidsOf(schedule),
@@ -562,7 +545,7 @@ function lineKeyOf(link: Pick<DelayFixLink, 'predecessorUid' | 'successorUid'>):
 /** @purity pure */
 function uniqueLines(links: readonly DelayFixLink[]): readonly DelayFixLink[] {
   const seen = new Set<string>()
-  return links.filter((link) => {
+  return links.filter(/** @purity non-pure */ (link) => {
     const key = lineKeyOf(link)
     if (seen.has(key)) return false
     seen.add(key)
@@ -676,7 +659,7 @@ function duplicateDrafts(context: FixContext, finding: DelayFinding): readonly F
 function milestoneDateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.uid)
   if (task === undefined || isSameDay(task.start, task.finish)) return []
-  const choices = [task.start, task.finish].flatMap((text, at) => {
+  const choices = [task.start, task.finish].flatMap(/** @purity pure */ (text, at) => {
     const day = dayOf(text)
     if (day === null) return []
     const start = startSideOn(context, task, task.start, day)
@@ -885,16 +868,16 @@ function bindingEndDrafts(context: FixContext, finding: DelayFinding): readonly 
   if (ends === null) return []
   const { predecessor, successor } = ends
   const linkType = numberIn(finding, 'linkType')
-  const byStart = bindsByPredecessorStart(linkType)
-  if (byStart ? predecessor.actualStart !== undefined : isFinishedTask(predecessor)) return []
-  const column = byStart ? 'PR-4' : 'PR-6'
+  const isByPredecessorStart = bindsByPredecessorStart(linkType)
+  if (isByPredecessorStart ? predecessor.actualStart !== undefined : isFinishedTask(predecessor)) return []
+  const column = isByPredecessorStart ? 'PR-4' : 'PR-6'
   return [draftOf({
     fixKind: 'suggestedDate',
     column,
     other: predecessor.uid,
-    before: dateValue(byStart ? predecessor.actualStart : predecessor.actualFinish),
+    before: dateValue(isByPredecessorStart ? predecessor.actualStart : predecessor.actualFinish),
     suggested: dayOf(bindsSuccessorStart(linkType) ? successor.actualStart : successor.actualFinish),
-    outcomeOn: (day) => (byStart ? actualStartOn(context, predecessor, day) : actualFinishOn(context, predecessor, day)),
+    outcomeOn: (day) => (isByPredecessorStart ? actualStartOn(context, predecessor, day) : actualFinishOn(context, predecessor, day)),
     openField: field(predecessor.uid, column),
     related: [predecessor.uid],
   })]
@@ -926,8 +909,8 @@ function milestoneActualDrafts(context: FixContext, finding: DelayFinding): read
 // Why: the instant VC-15 holds the successor against: the end of the predecessor, advanced by the lag in working minutes.
 /** @purity pure */
 function boundInstantOf(within: WorkingCalendar, walk: WorkingTimeWalk, predecessor: Task, dependency: PredecessorLink): number | null {
-  const byStart = bindsByPredecessorStart(dependency.type)
-  const at = instantOnSide(within, byStart ? predecessor.start : predecessor.finish, byStart ? startSideOf(predecessor) : 'finish')
+  const isByPredecessorStart = bindsByPredecessorStart(dependency.type)
+  const at = instantOnSide(within, isByPredecessorStart ? predecessor.start : predecessor.finish, isByPredecessorStart ? startSideOf(predecessor) : 'finish')
   const lagMinutes = lagMinutesOf(dependency)
   if (at === null || lagMinutes === null) return null
   return laggedInstant(walk, at, lagMinutes)
@@ -1418,13 +1401,12 @@ export function isRecommendedDelayFix(row: FixProposalRow): boolean {
 
 // Spec: DX-12, FM-2, FM-10, IMPS-652
 /** @purity pure */
-export function delayFixLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string, fixedBy?: FixLogWriter): readonly FixLogRow[] {
-  const logged = issuedLogRowsOf(rows, fixedAt)
-  return fixedBy === undefined ? logged : logged.map((row): WrittenFixLogRow => ({ ...row, fixedBy }))
+export function delayFixLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string, fixedBy: FixLogWriter): readonly FixLogRow[] {
+  return issuedLogRowsOf(rows, fixedAt).map((row) => ({ ...row, fixedBy }))
 }
 
 /** @purity pure */
-function issuedLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string): readonly FixLogRow[] {
+function issuedLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string): readonly Omit<FixLogRow, 'fixedBy'>[] {
   return rows.filter(isIssued).sort((a, b) => a.applyOrder - b.applyOrder).map((row, order) => ({
     fixedAt,
     order,

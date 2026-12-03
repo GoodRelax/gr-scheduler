@@ -34,7 +34,7 @@ const KEY_COLUMNS = ['キー', '名前', '値', '色']
 /** @purity pure */
 function keyIn(cell: string): string | null {
   // Why: a T-206 cell is prose that may name another table's key; a key is only the span a cell opens with.
-  // Why: CR-723 -- a row may name a path (`tableViews.searchPanel.sort`); the key is its first segment.
+  // Why: a row may name a path (`tableViews.searchPanel.sort`); the key is its first segment.
   const found = /^`([A-Za-z][A-Za-z0-9]*)(?:\.[A-Za-z0-9]+)*`/.exec(cell.trim())
   return found === null ? null : (found[1] as string)
 }

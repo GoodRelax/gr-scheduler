@@ -206,6 +206,7 @@ const rename = (name: string): DocumentCommand =>
 const NAME_BEFORE = firstTaskNameIn(START)
 const NAME_AFTER = 'RenamedWhileATaskGroupWasPinned'
 
+// Spec: T-027, UN-14, FR-098, UN-16, T-203, S-126
 describe('表 T-027 -- pinning is 対象, and the neighboring row says so too', () => {
   it('⭐ files UN-14 under 対象, which is the whole premise of this file', () => {
     expect(undoClassOf('UN-14')).toBe(INSIDE)
@@ -232,6 +233,7 @@ describe('表 T-027 -- pinning is 対象, and the neighboring row says so too', 
   })
 })
 
+// Spec: T-067, WS-4, UN-14, CM-68, CM-69
 describe('表 T-067 WS-4 -- a write UN-14 files under 対象 pushes one 段', () => {
   it('⭐ CM-68 pins the task group and leaves exactly one 段', () => {
     // Why: UN-14 is filed inside the history, so WS-4 pushes the step.
@@ -252,6 +254,7 @@ describe('表 T-067 WS-4 -- a write UN-14 files under 対象 pushes one 段', ()
   })
 })
 
+// Spec: FR-031, T-027, UN-14, CM-68, CM-69
 describe('FR-031 / 表 T-027 UN-14 -- an undo takes a pin back', () => {
   it('⭐ one undo after CM-68 leaves the task group unpinned again', () => {
     const one = bench()

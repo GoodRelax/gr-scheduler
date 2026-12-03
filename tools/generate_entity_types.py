@@ -1609,12 +1609,12 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_PALETTE_ROW_CAP': (['S-488'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     'NOT_STORED_ARMED_LABEL_SIZES': (['S-489'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     # CR-787: S-602 .. S-606 are the default widths of the other contents the
-    # panel shows (JDG-2466); `frame-loop.ts` picks one by what is shown.
+    # panel shows (JDG-2466); `frame-run.ts` picks one by what is shown.
     'NOT_STORED_PROPERTIES_PANEL_SIZES': (['S-171', 'S-602', 'S-603', 'S-604', 'S-605', 'S-606'], READ_WHERE_IT_STANDS),
     # NOT FOLDED INTO THE LINE ABOVE. S-248 is the least width FR-052 lets the
     # properties panel be drawn at, and TWO units read it that may not import
     # one another (Chapter 5.3): the translator stops the held boundary there,
-    # and `frame-loop.ts` opens a document whose S-80 is below it at S-171.
+    # and `frame-run.ts` opens a document whose S-80 is below it at S-171.
     # One name printed into both, as NOT_STORED_SCROLLBAR_SIZES is; folding it
     # into the line above would hand the translator S-171, which it never reads.
     'NOT_STORED_PROPERTIES_PANEL_FLOOR': (['S-248'], READ_WHERE_IT_STANDS),
@@ -2453,7 +2453,7 @@ def color_block(name):
            '  readonly [specTableRowId: string]: {',
            '    readonly light: string',
            '    readonly dark: string',
-           '    readonly followsHue: boolean',
+           '    readonly isFollowingHue: boolean',
            '  }',
            '} = {']
     for row_id in COLOR_TARGETS[name]:
@@ -2484,7 +2484,7 @@ def color_block(name):
                     % (row_id, side, name))
             cells[side] = cell['color']
         follows = 'H' in cells['light'] or 'H' in cells['dark']
-        out.append("  '%s': { light: '%s', dark: '%s', followsHue: %s },"
+        out.append("  '%s': { light: '%s', dark: '%s', isFollowingHue: %s },"
                    % (row_id, cells['light'], cells['dark'],
                       'true' if follows else 'false'))
     out.append('}')
@@ -4040,20 +4040,26 @@ TARGETS = [
     # there, so the open width has to be laid over the settings for the frame
     # that draws the panel and nowhere else. ⛔ It is not a document setting and
     # must not become one -- FR-052's drag is what writes S-80.
-    (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-loop.ts'),
+    # The four rows the frame run reads stand in frame-run.ts (CR-578 W9a moved
+    # them out of frame-loop.ts); S-205 stays with the entry below.
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-run.ts'),
      lambda _erd: not_stored_block('NOT_STORED_PROPERTIES_PANEL_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PROPERTIES_PANEL_FLOOR') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_SCROLLBAR_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_SCHEDULE_FILTER_BAR_SIZES') + NEWLINE * 2
      # ⭐ FR-020's other half, in the one unit that can reach the store S-99a
      # names. ⛔ Not folded into the digest watermark-unlock.ts holds -- that one
      # is a row of table T-207 baked into the artifact, and this is a row of
      # table T-206 the environment may hold a different value for.
-     + not_stored_block('NOT_STORED_WATERMARK_NAME') + NEWLINE * 2
-     # CR-768 X-e: the word the screen writes to lastEditedBy (ED-1).
-     + edited_by_screen_block(),
-     ['docs/spec/_source/settings.json (table T-206)',
-      'docs/spec/01-04-requirements.md (table T-229)']),
+     + not_stored_block('NOT_STORED_WATERMARK_NAME'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-loop.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_SCROLLBAR_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-768 X-e: the word the screen writes to lastEditedBy (ED-1), in the
+    # unit that writes through the gate (CR-578 W8 moved it out of frame-loop.ts).
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'document-write-gate.ts'),
+     lambda _erd: edited_by_screen_block(),
+     ['docs/spec/01-04-requirements.md (table T-229)']),
     # ⭐ The two lengths FR-018 measures a held entrance with, in their own
     # constant rather than beside the panel width in frame-loop.ts: they are
     # times and it is a width, and the seam differs -- S-171 is laid over the
@@ -4085,7 +4091,7 @@ TARGETS = [
     # ⭐ FR-020's digest, in the one unit that compares against it: the answer
     # is read off a field this layer drew and hashed with the browser's own
     # SHA-256, which LR-6 keeps out of every other layer. ⛔ Not folded into
-    # the rows frame-loop.ts holds -- they are rows of table T-206 and this is
+    # the rows frame-run.ts holds -- they are rows of table T-206 and this is
     # a row of table T-207, and the two tables say different things about their
     # rows. It stands in watermark-unlock.ts (CR-554 15.6.7); the entry
     # re-exports it for the tests.
@@ -4227,9 +4233,11 @@ PUBLISHED_READ_BY_SRC = {
         'SEARCH_COLUMN_WIDTH_ROWS',
         'NOT_STORED_WHEEL_UNITS',
     ),
-    'src/framework/single-html-shell/frame-loop.ts': (
+    'src/framework/single-html-shell/document-write-gate.ts': (
         # CR-768: document-file-flow.ts writes the same word (ED-1).
         'EDITED_BY_SCREEN',
+    ),
+    'src/framework/single-html-shell/frame-loop.ts': (
         'NOT_STORED_SCROLLBAR_SIZES',
     ),
     'src/framework/single-html-shell/watermark-unlock.ts': (

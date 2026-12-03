@@ -95,8 +95,9 @@ const openLink = (): Harness => {
     openSocket: (address: string) => unknown,
     onLost: () => void,
   ) => { close(): void } | null
+  // Why: the link takes the Agent API of each caller's name (ED-2); one stand-in answers every caller here.
   const link = open(
-    api,
+    () => api,
     PLACE,
     (address) => {
       if (throwing > 0 && sockets.length > 0) {
@@ -156,6 +157,7 @@ const settle = async (): Promise<void> => {
   await vi.advanceTimersByTimeAsync(0)
 }
 
+// Spec: AG-12, RS-90
 describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tells RS-90 only when no try connects', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -451,6 +453,7 @@ function failEveryTryExceptTheLast(harness: Harness): void {
   }
 }
 
+// Spec: AG-12, RS-90, T-233
 describe('CR-808 spec text: AG-12 (2), design 5 and RS-90 say the page reconnects', () => {
   const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
   const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'design-mcp-relay.md'), 'utf8'))

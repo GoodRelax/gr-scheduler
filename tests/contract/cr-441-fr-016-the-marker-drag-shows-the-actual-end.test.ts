@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { specTable, unbroken } from './spec-table'
-import { pointAnswering, scanGrabAreas } from '../unit/cr-430-bench'
+import { markerBoxOf, pointAnswering, scanGrabAreas, stripAround } from '../unit/cr-430-bench'
 import {
   BAR_UID,
   FRESH_UID,
@@ -39,7 +39,9 @@ afterEach(restoreAnimationFrames)
 
 const markerOf = (one: Stage, uid: number): { readonly x: number; readonly y: number } => {
   const frame = frameOf(one.loop)
-  return pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), 'GA-18')
+  const marker = markerBoxOf(drawnTask(one.loop, uid))
+  if (marker === null) throw new Error(`Task ${String(uid)} draws no progress marker`)
+  return pointAnswering(scanGrabAreas(frame.geometry, uid, stripAround(frame.taskGroupArea, marker.x0, marker.x1)), 'GA-18')
 }
 
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
@@ -78,11 +80,7 @@ describe('FR-016 / FR-106 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// Why: DFC-1024 -- the default timeout reds these cases on a loaded machine though they pass
-// alone; an explicit ceiling, not a retry (JDG-642).
-const LOADED_MACHINE_TIMEOUT_MS = 60_000
-
-describe(`FR-016: ${FR_016_THE_MARKER_SHOWS_THE_END}`, { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+describe(`FR-016: ${FR_016_THE_MARKER_SHOWS_THE_END}`, () => {
   const CASES = [
     { what: 'right of an actual', uid: BAR_UID },
     { what: 'right of a dummy', uid: FRESH_UID },

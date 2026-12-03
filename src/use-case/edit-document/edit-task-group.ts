@@ -6,7 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { Assignment, CommentBox, ScheduleData, Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
-import { withPredecessorLinks, workingCalendarOf } from '../../entity/document-model/schedule/schedule'
+import { taskGroupDepthOf, withPredecessorLinks, workingCalendarOf } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal, ScheduleDataParts } from './edit-document'
 import { edited, listsOf, refused, reject, settingsOf, withOptional, withScheduleData } from './edit-document'
 import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
@@ -16,7 +16,7 @@ import { editTaskGroupFields } from './task-group-look'
 import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed } from './task-group-folding'
 import { moveTaskGroup, reorderTaskGroupSiblings } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
-import { copiedTask, withInferredCopyParents } from './task-paste'
+import { copiedTask, newlyIssuedUidsOf, withInferredCopyParents } from './task-paste'
 
 export { tasksRankedByTheTaskGroupTree } from './task-group-order'
 
@@ -114,19 +114,6 @@ export function withTaskGroup(document: Document, taskGroup: TaskGroup): Documen
   })
 }
 
-/** @purity pure */
-export function depthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number {
-  let depth = 1
-  let foundAt = taskGroup.parentTaskGroupId
-  for (let guard = 0; foundAt !== undefined && guard <= byId.size; guard++) {
-    const parent = byId.get(foundAt)
-    if (parent === undefined) break
-    depth += 1
-    foundAt = parent.parentTaskGroupId
-  }
-  return depth
-}
-
 export interface Subtree {
   readonly taskGroups: readonly TaskGroup[]
   readonly height: number
@@ -178,7 +165,7 @@ export function taskGroupsReleasedFrom(
   doomedTaskUids: ReadonlySet<number>,
 ): readonly TaskGroup[] {
   let isChanged = false
-  const released = taskGroups.map((one) => {
+  const released = taskGroups.map(/** @purity non-pure */ (one) => {
     if (one.representativeTaskUid === undefined || !doomedTaskUids.has(one.representativeTaskUid)) return one
     isChanged = true
     return withOptional(one, 'representativeTaskUid', undefined)
@@ -207,7 +194,7 @@ function pastePlanOf(
     return { ok: false, refusals: [reject('CM-28', 'IV-2', `no such task group to paste under: ${parentId}`)] }
   }
   const refusals: Refusal[] = []
-  const under = target === null ? 0 : depthOf(byId, target)
+  const under = target === null ? 0 : taskGroupDepthOf(byId, target)
   if (under + copied.height > SETTINGS_CONSTANTS.maxGroupDepth) {
     const reached = `the copy would reach depth ${under + copied.height}`
     refusals.push(reject('CM-28', 'FR-033', `${reached}, past the deepest depth ${SETTINGS_CONSTANTS.maxGroupDepth}`))
@@ -259,15 +246,13 @@ interface CopiedTasks {
 /** @purity pure */
 function copiedTasksOf(data: ScheduleData, idOf: ReadonlyMap<string, string>): CopiedTasks {
   const tasks = listsOf(data).tasks
-  let mark = data.highestIssuedUid ?? 0
-  const uidOf = new Map<number, number>()
   // Trap: sorted, so the same paste mints the same uids.
   const riders = tasks.filter((one) => idOf.has(one.grs.taskGroupId)).map((one) => one.uid)
-  for (const uid of riders.sort((a, b) => a - b)) uidOf.set(uid, ++mark)
+  const { uidOf, mark } = newlyIssuedUidsOf(data, riders.sort((a, b) => a - b))
   const sources = tasks.filter((one) => uidOf.has(one.uid))
   const chosen = new Set(uidOf.keys())
   const within = workingCalendarOf(data)
-  const paired = sources.map((one) => {
+  const paired = sources.map(/** @purity pure */ (one) => {
     const copy = copiedTask(one, chosen, uidOf)
     const landed = { ...copy, grs: { ...copy.grs, taskGroupId: idOf.get(one.grs.taskGroupId) as string } }
     return pastedCopyOf(landed, data, within)
@@ -329,7 +314,7 @@ interface DoomedRows {
 function tasksSurviving(tasks: readonly Task[], doomed: ReadonlySet<number>): readonly Task[] {
   return tasks
     .filter((task) => !doomed.has(task.uid))
-    .map((task) => {
+    .map(/** @purity pure */ (task) => {
       const links = task.predecessorLinks
       if (links === undefined) return task
       const held = links.filter((one) => !doomed.has(one.predecessorUid))

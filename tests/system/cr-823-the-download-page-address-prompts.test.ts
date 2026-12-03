@@ -141,6 +141,7 @@ async function openIn(page: Page, url: string, lang: Lang): Promise<void> {
 }
 
 let site: { url: string; close: () => void }
+// Spec: AG-12, S-350
 test.beforeAll(async () => {
   site = await served()
 })

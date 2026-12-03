@@ -21,10 +21,12 @@ const METHOD_COLUMN = 'FM-3'
 
 let browser: Browser | null = null
 
+// Spec: T-103
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-103
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -129,6 +131,7 @@ async function closeFilter(page: Page, column: string): Promise<void> {
   await pressSelector(page, `${REPORT} thead th[data-column="${column}"] [data-icon="IC-122"]`)
 }
 
+// Spec: SV-7, T-374
 test('SV-7 / T-374: a task unchecked in the fix proposals stays listed unchecked, other lists keep its values, and it checks back', async () => {
   const stage = await openBuild()
   const page = stage.page

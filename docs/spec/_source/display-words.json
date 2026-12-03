@@ -854,8 +854,8 @@
     "en": "Retract Into Parent"
    },
    "hint": {
-    "ja": "このタスクグループを配下ごと親へしまう。[∨] を押すと、再び表示する。",
-    "en": "Retract this task group into its parent. Press [∨] to show the task group again."
+    "ja": "このタスクグループ自体を配下ごと親のタスクグループへしまう。再表示するには親のタスクグループの [∨] を押下する。",
+    "en": "Retract this task group, with everything under it, into its parent task group. To show it again, press [∨] on the parent task group."
    }
   },
   {
@@ -3747,6 +3747,17 @@
    }
   },
   {
+   "specTableRowId": "RS-92",
+   "text": {
+    "ja": "ブラウザーがこの設定を保存しませんでした。次に開いたときは元に戻ります",
+    "en": "The browser did not keep this setting; it is back to before the next time you open GRS."
+   },
+   "nextStep": {
+    "ja": "プライベートの窓をやめるか、ブラウザーのサイトのデータの設定を確かめてください",
+    "en": "Leave private browsing, or check the browser's site data settings."
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",
@@ -4260,6 +4271,13 @@
     "ja": "別のものとして取り込むと、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります",
     "en": "Taken in as a separate task, it loses its link to the original WBS ledger and cannot be written back to the other side"
    }
+  },
+  {
+   "part": "originMatchNote",
+   "text": {
+    "ja": "前回「{name}」から取り込んだタスクです",
+    "en": "Imported from \"{name}\" last time"
+   }
   }
  ],
  "arms": [
@@ -4435,6 +4453,13 @@
    "text": {
     "ja": "ライセンス全文",
     "en": "Full license text"
+   }
+  },
+  {
+   "part": "buildVersion",
+   "text": {
+    "ja": "ビルド {version}",
+    "en": "Build {version}"
    }
   }
  ],

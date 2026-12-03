@@ -65,6 +65,8 @@ export interface WindowStage {
   inside(role: string): FakeElement | null
   need(role: string): FakeElement
   focusedRow(): string | null
+  // Why: DFC-3820 -- the window the DOM says holds the focus, as the shell reads it for the Esc rung (RG-16).
+  focusedWindow(): string | null
 }
 
 export async function windowStage(document: Document): Promise<WindowStage> {
@@ -77,6 +79,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
   let held: ((row: string) => unknown) | null = null
   // Why: the report's word and its fix ticks (RW-3, RW-16) reach the shell only through this reader.
   let reportInput: (() => { readonly word: string | null; readonly changes: readonly unknown[] }) | null = null
+  let focusedWindow: (() => string | null) | null = null
   built.surface = domScreenSurface({
     ...wiringOf(built, { preference: 'light', hue: 214 }),
     holdFocusPropertyField: (focus) => {
@@ -84,6 +87,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
     },
     holdWindowReaders: (readers) => {
       reportInput = readers.readReportInput
+      focusedWindow = readers.readFocusedWindow
     },
   })
   let aimed: FakeElement | null = null
@@ -187,6 +191,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
     },
     svg: () => shown,
     window: () => byRole(built.root(), 'Delay Diagnosis Report')[0] ?? null,
+    focusedWindow: () => focusedWindow?.() ?? null,
     inside: (role) => {
       const window = byRole(built.root(), 'Delay Diagnosis Report')[0]
       return window === undefined ? null : (byRole(window, role)[0] ?? null)

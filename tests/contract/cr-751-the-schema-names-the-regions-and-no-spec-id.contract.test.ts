@@ -16,7 +16,6 @@ const DEFS = SCHEMA['$defs'] as Json
 const SETTINGS = SCHEMA['properties']['documentSettings']['properties'] as Json
 
 // Spec: T-376
-// Why: CR-755 -- the values are the table's keys; the base keys take the standard-time rows only.
 const T376 = specTable('T-376')
 const REGIONS: readonly string[] = T376.rows.map((row) => bare(row.by['鍵'] ?? ''))
 const STANDARD_KEYS: readonly string[] = T376.rows.filter((row) => row.by['種'] === '標準時').map((row) => bare(row.by['鍵'] ?? ''))

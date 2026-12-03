@@ -103,7 +103,7 @@ function header(over: Partial<AppHeaderItems> = {}): AppHeaderItems {
 function viewWith(items: AppHeaderItems): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: items,
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: null,
@@ -160,6 +160,7 @@ function raise(built: Stage, node: FakeElement, type: string, extra: Record<stri
 
 const pad = (n: number): string => String(n).padStart(2, '0')
 
+// Spec: FR-101, FR-029, IF-9, FR-035
 describe('CR-439 App Header -- the clauses still stand', () => {
   it('FR-101, FR-029, IF-9 and FR-035 still say what these cases test', () => {
     for (const clause of [
@@ -182,6 +183,7 @@ describe('CR-439 App Header -- the clauses still stand', () => {
   })
 })
 
+// Spec: FR-101, S-210
 describe('FR-101 -- the opened file and when it was last written', () => {
   it('FR-101 名前を時刻の上に置くこと（MUST） -- the name comes first, in a column', () => {
     const { built } = drawn()
@@ -228,6 +230,7 @@ describe('FR-101 -- the opened file and when it was last written', () => {
   })
 })
 
+// Spec: FR-029, S-149, IF-9
 describe('FR-029 -- an entrance that can change nothing is drawn faint, not disabled', () => {
   it('FR-029 薄さは S-149 の色で示すこと -- the faint entrance is painted S-149, the live one is not', () => {
     const { built } = drawn()
@@ -255,6 +258,7 @@ describe('FR-029 -- an entrance that can change nothing is drawn faint, not disa
   })
 })
 
+// Spec: FR-035, IF-9, U-27
 describe('FR-035 / IF-9 -- the Project Title (U-27) is edited in place', () => {
   it('the Project Title shows the title the description carries', () => {
     const { built } = drawn()

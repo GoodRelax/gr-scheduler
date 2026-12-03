@@ -41,22 +41,25 @@ import {
 } from '../file-system-access-file-store/file-system-access-file-store'
 import {
   frameLoop,
-  noWorkingWeekdayReason,
-  readLocalMoment,
-  readMonotonicMs,
-  readSystemStandardTimeZone,
   startedDocumentOf,
   startupDisplayLanguage,
   startupThemePreference,
-  GREATEST_KNOWN_SCHEMA_VERSION,
   FOCUS_ON_DOCUMENT_BODY,
   type FrameEnvironment,
   type FrameLoop,
   type FullScreenHost,
   type PointerShape,
+  type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
-import { EMBEDDED_DOCUMENT_ELEMENT_ID, readBuildVersionUtc, STARTUP_TEMPLATE_ELEMENT_ID } from './document-file-flow'
+import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
+import { noWorkingWeekdayReason } from './outcome-notices-and-questions'
+import {
+  EMBEDDED_DOCUMENT_ELEMENT_ID,
+  GREATEST_KNOWN_SCHEMA_VERSION,
+  readBuildVersionUtc,
+  STARTUP_TEMPLATE_ELEMENT_ID,
+} from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
 import { openAgentApiRelayLink, type AgentApiRelayLink } from './agent-api-relay-link'
 
@@ -120,12 +123,12 @@ function isPageFullScreen(): boolean {
 // Why: Space presses a button on the key's release, so its click and change arrive after the frame keydown asked.
 /** @purity non-pure */
 function watchPageHappenings(loopOf: () => FrameLoop | null): void {
-  document.addEventListener('fullscreenchange', () => {
+  document.addEventListener('fullscreenchange', /** @purity non-pure */ () => {
     if (!isPageFullScreen()) pageEscapeKeyLock().unlock()
     loopOf()?.fullScreenChanged(isPageFullScreen())
   })
   window.addEventListener('keyup', () => loopOf()?.pressContinued())
-  window.addEventListener('change', (event) => {
+  window.addEventListener('change', /** @purity non-pure */ (event) => {
     if (isHostPickerValue(event.target)) loopOf()?.pressContinued()
   })
   watchFileDrags(loopOf)
@@ -136,17 +139,17 @@ function watchPageHappenings(loopOf: () => FrameLoop | null): void {
 /** @purity non-pure */
 function watchFileDrags(loopOf: () => FrameLoop | null): void {
   let depth = 0
-  window.addEventListener('dragenter', (event) => {
+  window.addEventListener('dragenter', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event)) return
     depth += 1
     if (depth === 1) loopOf()?.fileDragMoved(true)
   })
-  window.addEventListener('dragleave', (event) => {
+  window.addEventListener('dragleave', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event) || depth === 0) return
     depth -= 1
     if (depth === 0) loopOf()?.fileDragMoved(false)
   })
-  window.addEventListener('drop', (event) => {
+  window.addEventListener('drop', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event)) return
     depth = 0
     loopOf()?.fileDragMoved(false)
@@ -196,7 +199,7 @@ function pageFullScreenHost(): FullScreenHost {
     requestFullScreen: () => {
       const escapeKey = pageEscapeKeyLock()
       escapeKey.lock()
-      return askFullScreenOf(root.requestFullscreen?.bind(root)).catch((error: unknown) => {
+      return askFullScreenOf(root.requestFullscreen?.bind(root)).catch(/** @purity non-pure */ (error: unknown) => {
         escapeKey.unlock()
         throw error
       })
@@ -231,8 +234,10 @@ const AGENT_API_IDENTIFIER = 'grSchedulerAgentApi'
 
 const RELAY_LOST_REASON: StartupNoticeReason = 'RS-90'
 
-// Temporary: spec says the caller declares its writer name (ED-2); here every caller is agent (DFC-560). Until: DFC-560 is fixed.
-const AGENT_API_WRITER = 'agent'
+// Spec: ED-2, LM-16
+// Why: the writer of a caller that gave no name; the stamp's Editor needs a name for an agent (JDG-4245).
+const UNNAMED_AGENT_WRITER = 'agent'
+
 
 /** @purity pure */
 function shippedDocumentOf(read: ReturnType<typeof documentFromJson>, what: string): Document {
@@ -400,19 +405,15 @@ function screenLanguage(): DisplayLanguage {
 const DROP_SURFACE: DropSurface = {
   /** @purity non-pure */
   addEventListener(type, listener, options): void {
-    window.addEventListener(type, (event) => listener(event as unknown as DropEvent), options)
+    window.addEventListener(type, (event) => listener(event as Event & DropEvent), options)
   },
 }
 
 // Trap: bind(window): both pickers are window methods that lose their receiver when passed.
 /** @purity semi-pure-mutable */
 function fileSystemAccessEnvironment(): FileSystemAccessEnvironment {
-  const host = window as unknown as {
-    readonly showOpenFilePicker?: unknown
-    readonly showSaveFilePicker?: unknown
-  }
-  const opener = host.showOpenFilePicker
-  const saver = host.showSaveFilePicker
+  const opener: unknown = Reflect.get(window, 'showOpenFilePicker')
+  const saver: unknown = Reflect.get(window, 'showSaveFilePicker')
   return {
     openFilePicker:
       typeof opener === 'function' ? (opener as OpenFilePicker).bind(window) : undefined,
@@ -452,28 +453,54 @@ function environmentOf(
   }
 }
 
+// Spec: ED-2, AG-6, LM-16
+// Why: one Agent API per writer name, so each AI writes and watches under the name it gave when it connected.
+/** @purity non-pure */
+function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerName: string | null) => ReturnType<typeof installAgentApi> {
+  const byName = new Map<string, ReturnType<typeof installAgentApi>>()
+  /** @purity non-pure */
+  function apiOf(callerName: string | null): ReturnType<typeof installAgentApi> {
+    const writerName = callerName ?? UNNAMED_AGENT_WRITER
+    const held = byName.get(writerName)
+    if (held !== undefined) return held
+    const made = installAgentApi({ ...running.agentApiSeams(), writerName, schemaVersion, buildVersion: readBuildVersionUtc() })
+    byName.set(writerName, made)
+    return made
+  }
+  return apiOf
+}
+
 // Spec: T-077, FR-065, AG-12, RS-90, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
-  const host = globalThis as unknown as Record<string, unknown>
   let relayLink: AgentApiRelayLink | null = null
-  running.watchAgentApiEnabling((isEnabled) => {
+  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled) => {
     relayLink?.close()
     relayLink = null
     if (!isEnabled) {
-      delete host[AGENT_API_IDENTIFIER]
+      Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER)
       return
     }
-    const agentApi = installAgentApi({
-      ...running.agentApiSeams(),
-      writerName: AGENT_API_WRITER,
-      schemaVersion,
-      buildVersion: readBuildVersionUtc(),
-    })
-    host[AGENT_API_IDENTIFIER] = agentApi
-    relayLink = openAgentApiRelayLink(agentApi, window.location, (address) => new WebSocket(address), () =>
+    const apiOf = agentApiPerCaller(running, schemaVersion)
+    Reflect.set(globalThis, AGENT_API_IDENTIFIER, apiOf(null))
+    relayLink = openAgentApiRelayLink(apiOf, window.location, (address) => new WebSocket(address), () =>
       running.raiseStartupNotice(RELAY_LOST_REASON))
   })
+}
+
+// Why: a held press shows the capture holder's cursor (IN-2, DFC-3854); the root holds, as the svg is redrawn.
+/** @purity non-pure */
+function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement, captureHolder: HTMLElement): ShowPointerShape {
+  let pointerShapeShown = ''
+  /** @purity non-pure */
+  function showPointerShape(shape: PointerShape | null): void {
+    const spelling = shape ?? ''
+    if (spelling === pointerShapeShown) return
+    pointerShapeShown = spelling
+    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
+    captureHolder.style.cursor = spelling
+  }
+  return showPointerShape
 }
 
 // Spec: IMPS-977, IMPS-982
@@ -621,14 +648,8 @@ function boot(): void {
       screenSurface.showScreenView(view)
     },
   }
-  let pointerShapeShown = ''
-  /** @purity non-pure */
-  const showPointerShape = (shape: PointerShape | null): void => {
-    const spelling = shape ?? ''
-    if (spelling === pointerShapeShown) return
-    pointerShapeShown = spelling
-    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
-  }
+  const pointerCaptureHolder = document.documentElement
+  const showPointerShape = pointerShapeWriter(scheduleCanvas, screenParts, pointerCaptureHolder)
 
   const running = frameLoop(
     domSvgSurface(scheduleCanvas),
@@ -680,6 +701,7 @@ function boot(): void {
   const inputSource = domInputSource(
     window,
     (input) => loop?.isBrowserDefaultStopped(input) ?? false,
+    pointerCaptureHolder,
   )
   inputSource.watchInput((input) => loop?.receiveInput(input))
 
@@ -688,7 +710,7 @@ function boot(): void {
   watchPageHappenings(() => loop)
 
   // Why: returnValue too, because older browsers of table T-003 gate the prompt on it.
-  window.addEventListener('beforeunload', (event) => {
+  window.addEventListener('beforeunload', /** @purity non-pure */ (event) => {
     if (isLeavingForReset || loop?.hasUnsavedEdits() !== true) return
     event.preventDefault()
     event.returnValue = ''

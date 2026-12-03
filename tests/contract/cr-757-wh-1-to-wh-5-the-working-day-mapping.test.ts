@@ -30,6 +30,7 @@ const WH_4_SAME_RANK = '順位 k の日付は、新しい起点を順位 0 と�
 const WH_5_PREVIOUS = 'もともと非稼働日にある日付は、その前の稼働日の順位で `WH-4` に従って移す'
 const FR_159_KEEPS_RANK = '開始から何稼働日目かを保って一斉に移すこと'
 
+// Spec: FR-159, T-379, WH-1
 describe('FR-159 / T-379 -- the manuscript still says what these cases press', () => {
   it.each([
     ['WH-1', WH_1_EARLIEST],
@@ -48,6 +49,7 @@ describe('FR-159 / T-379 -- the manuscript still says what these cases press', (
   })
 })
 
+// Spec: WH-1
 describe('WH-1 -- the current start is the earliest readable Task.start', () => {
   it('milestones and parent tasks count; the earliest of them wins', () => {
     const tasks = [planOf('2028-04-10T08:00:00'), planOf('2028-04-06T17:00:00', true), planOf('2028-04-07T08:00:00')]
@@ -75,6 +77,7 @@ describe('WH-1 -- the current start is the earliest readable Task.start', () => 
   })
 })
 
+// Spec: WH-2, WH-3, WH-4, WH-5, T-379
 describe('WH-2 / WH-3 / WH-4 / WH-5 -- the worked example below table T-379', () => {
   const SHIFT = shiftOf('2028-04-04', '2029-03-05')
 
@@ -124,6 +127,7 @@ describe('WH-2 / WH-3 / WH-4 / WH-5 -- the worked example below table T-379', ()
   })
 })
 
+// Spec: WH-2
 describe(`WH-2 -- ${WH_2_PREVIOUS}`, () => {
   it('a typed Sunday 2029-03-04 starts the schedule on Friday 2029-03-02', () => {
     const shift = shiftOf('2028-04-04', '2029-03-04')
@@ -140,6 +144,7 @@ describe(`WH-2 -- ${WH_2_PREVIOUS}`, () => {
   })
 })
 
+// Spec: WH-3, WH-9
 describe(`WH-3 -- ${WH_3_RANK}`, () => {
   it('a current start on a Saturday counts from the Friday before it', () => {
     const shift = shiftOf('2028-04-08', '2029-03-05')
@@ -163,6 +168,7 @@ describe(`WH-3 -- ${WH_3_RANK}`, () => {
   })
 })
 
+// Spec: FR-054, WH-3
 describe('FR-054 / WH-3 -- the one calendar of the document; a recurring exception day is not counted', () => {
   it('a yearly exception (recurrenceKind 2) on the destination is not a holiday for the count', () => {
     const recurring = documentOf({

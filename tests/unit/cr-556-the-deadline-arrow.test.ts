@@ -74,7 +74,6 @@ const DA_7_CUT = '`GRS` は、`Task Group Lanes` の外に立つ期限マーク�
 const OC_9_WIDTH = '`GRS` は、期限マークの数える幅を、印の軸を中心とした矢じりの幅（表 T-304 の `DA-2`）とすること。'
 const OC_9_ONE_OCCUPATION = '`GRS` は、形状から離れて立つ期限マークも、形状とのあいだを含めて 1 つの占有として数えること。'
 const ZO_13_PLACE = '`GRS` は、期限マークを、形と依存線より手前、線の道具（`ZO-8`）・進捗ステータスマーク（`ZO-3`）・ラベル（`ZO-5`）・イナズマ線（`ZO-16`）より奥に描くこと。'
-// Why: CR-793 -- the deadline line is labelled: the word, a colon, one space, the day.
 const TL_9_LINE = '`GRS` は、期限の語、`:`、半角空白 1 つ、`deadline` の日（`TL-10`）の順に書くこと'
 const TL_9_THE_WORD = '`GRS` は、期限の語を、プロパティパネルの期限の欄と同じ語（`FR-038` の辞書の `properties` の `PR-10` の語）とすること'
 const TL_9_NO_LINE = '`deadline` が `null` のとき、`GRS` は、期限の行を出さないこと'
@@ -799,7 +798,7 @@ describe('EP-5 / WY-3 -- the export draws the mark as the screen does', () => {
 
 const VIEW: Omit<ScreenView, 'tooltips'> = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,

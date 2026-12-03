@@ -293,7 +293,7 @@ function freshContent(): Record<string, string> {
   }
 }
 
-// Why: CR-799 -- savedTo and backedUpTo are the absolute places of the files, under the real place of the save folder (AV-21).
+// Why: savedTo and backedUpTo are the absolute places of the files, under the real place of the save folder (AV-21).
 const placeIn = (folder: string, name: string): string => join(realpathSync(folder), name)
 
 const bytesOfValue = (method: string, value: string): Buffer =>

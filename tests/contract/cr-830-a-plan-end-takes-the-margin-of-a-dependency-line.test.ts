@@ -182,6 +182,7 @@ const verticalRunNear = (path: readonly Pt[], x: number): readonly [Pt, Pt] => {
 const PREDECESSOR = taskOf({ uid: 1, start: day(2), finish: day(4) })
 const SUCCESSOR = taskOf({ uid: 2, start: day(12), finish: day(15), predecessorLinks: [linkTo(1)] })
 
+// Spec: GA-19, T-266
 describe('CR-830 -- the spec text the cases rest on', () => {
   it('GA-19 states the off-shape exception and keeps the answer order', () => {
     const across = cellText('T-266', 'GA-19', ACROSS)
@@ -194,6 +195,7 @@ describe('CR-830 -- the spec text the cases rest on', () => {
   })
 })
 
+// Spec: GA-19, S-253, GA-2, S-285
 describe(`CR-830 -- GA-19 「${GA_19_OFF_SHAPE}${GA_19_DRAWN_ONLY}」`, () => {
   const stage = stageOf([PREDECESSOR, SUCCESSOR], true, 8)
   const line = stage.line()
@@ -271,6 +273,7 @@ describe(`CR-830 -- GA-19 「${GA_19_OFF_SHAPE}${GA_19_DRAWN_ONLY}」`, () => {
   })
 })
 
+// Spec: GA-19, RP-1
 describe(`CR-830 -- GA-19 「${GA_19_SHORT_LINE}」 (RP-1)`, () => {
   const LEFT = taskOf({ uid: 1, start: day(2), finish: day(4) })
   const RIGHT = taskOf({ uid: 2, start: day(6), finish: day(8), predecessorLinks: [linkTo(1)] })

@@ -85,6 +85,7 @@ const TV_5_RETIRED = '掛けても描くものが'
 const TV_6_ONE_STEP = '`GRS` は、1 回の入れ（見出しのチェックボックスの 1 回を含む）の展開を、表示の列の値の変更（`UN-20`）と合わせて 1 段とすること。'
 const UN_20_ONE_STEP = '行の「表示」／「非表示」の 1 回（見出しのチェックボックスの 1 回を含む'
 
+// Spec: SQ-10, T-331, DT-8, RQ-1, SV-7, T-330, IC-125, IC-126, TV-5, T-353, TV-6, UN-20, IC-122, IC-143, FM-1
 describe('CR-800 the manuscript these cases are driven by', () => {
   it('SQ-10 says the box reads any row of the table, adds to the listed rows while empty, and clears every row while checked', () => {
     const cell = cellOf('T-331', 'SQ-10', '書き方')
@@ -325,10 +326,11 @@ const headingPress = (probe: Probe, part: Partial<Visibility>, word: string, isS
   return probe.press(part, word, { kind: 'shown', keys, isShown, isHeading: true })
 }
 
-// Why: CR-801 -- the host raises isShown true from an empty box and false from a checked one, so a case presses by the state the box reads.
+// Why: a case presses by the state the box reads.
 const derivedPress = (probe: Probe, part: Partial<Visibility>, word: string): TableView =>
   headingPress(probe, part, word, probe.heading(viewWith(probe.base, part), word) === 'empty')
 
+// Spec: T-331
 describe.each(PROBES)('premises of $name', (probe) => {
   it('the table lists more than one row, a word keeps some out, and another word keeps all out', () => {
     expect(probe.everyKey.length).toBeGreaterThan(1)
@@ -340,6 +342,7 @@ describe.each(PROBES)('premises of $name', (probe) => {
   })
 })
 
+// Spec: FR-151, T-331, SQ-10, T-347, DT-8, T-371, RQ-1
 describe.each(PROBES)('FR-151 T-331 SQ-10 / T-347 DT-8 / T-371 RQ-1 ($name) -- 表の行のどれか 1 つにでもチェックが入っていれば入っている、初めは空', (probe) => {
   it('SQ-10 first: nothing checked, the box reads empty', () => {
     expect(probe.checkedOf(probe.base)).toEqual([])
@@ -360,7 +363,6 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 / T-347 DT-8 / T-371 RQ-1 ($name) -- �
     expect(probe.heading(viewWith(NO_ROW_CHECKED, probe.visibilityOf(listed)), probe.narrowWord)).toBe('checked')
   })
 
-  // Why: CR-801 -- the state is read over the whole table, so a row the word keeps out of the list still makes the box checked.
   it('SQ-10: only rows out of view checked reads checked', () => {
     const listed = probe.listed(NO_ROW_CHECKED, probe.narrowWord)
     const outOfView = probe.everyKey.filter((one) => !listed.includes(one))
@@ -377,6 +379,7 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 / T-347 DT-8 / T-371 RQ-1 ($name) -- �
   })
 })
 
+// Spec: FR-151, T-331, SQ-10
 describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 空のときに押すと、一覧に出ている行をすべて入れ、一覧に出ていない行は変えない', (probe) => {
   it('SQ-10: with nothing checked, the heading press checks every listed row and the box reads checked', () => {
     const after = derivedPress(probe, {}, '')
@@ -404,6 +407,7 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 空のときに押すと、
   })
 })
 
+// Spec: FR-151, T-331, SQ-10
 describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 入っているときに押すと、表のすべての行（語や列のフィルターで一覧に出ていない行も）のチェックを外す', (probe) => {
   const ALL = (): Partial<Visibility> => probe.visibilityOf(probe.everyKey)
 
@@ -437,7 +441,6 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 入っているときに押
     expect(probe.heading(cleared, '')).toBe('empty')
   })
 
-  // Why: CR-801 -- a checked box clears whatever is checked, so a press never adds on top of rows checked out of view.
   it('SQ-10: one listed row checked, the heading press clears every row', () => {
     const first = probe.everyKey[0] as Key
     const part = probe.visibilityOf([first])
@@ -487,6 +490,7 @@ describe.each(PROBES)('FR-151 T-331 SQ-10 ($name) -- 入っているときに押
   })
 })
 
+// Spec: FR-099, T-371, RQ-1
 describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
   it('RQ-1: the heading press checks the (Unassigned) row with the resources', () => {
     const after = headingPress(LIST_PROBE, {}, '', true)
@@ -501,7 +505,6 @@ describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
     expect(unassignedCheckedOf(stayed)).toBe(false)
   })
 
-  // Why: CR-801 -- the (Unassigned) row alone checked makes the box checked, so the press clears it though the word does not list it.
   it('RQ-1: the (Unassigned) row checked out of view, the heading press clears it', () => {
     const part = { isUnassignedChecked: true }
     expect(LIST_PROBE.heading(viewWith(LIST_PROBE.base, part), LIST_PROBE.narrowWord)).toBe('checked')
@@ -523,6 +526,7 @@ describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
   })
 })
 
+// Spec: FR-151, T-330, SV-7, T-331, SQ-10, IC-122, SQ-1, DT-8, RQ-1
 describe('FR-151 T-330 SV-7 / T-331 SQ-10 -- 見出しに IC-122 を置かない（持たない）', () => {
   const closedPanel = (): SearchPanelSession => searchPanelOf('')
 
@@ -558,6 +562,7 @@ describe('FR-151 T-330 SV-7 / T-331 SQ-10 -- 見出しに IC-122 を置かない
   })
 })
 
+// Spec: FR-151, T-353, TV-5, IC-143, FR-092
 describe.each(PROBES)('FR-151 T-353 TV-5 / IC-143 / JDG-2820 / JDG-2825 ($name) -- チェックの入った行が 1 つも無いときだけ IC-143 を効かなくする', (probe) => {
   it('not applied, no row checked: IC-143 is disabled and one refusal gives the reason (FR-092)', () => {
     const eye = probe.eye({}, '')
@@ -617,6 +622,7 @@ describe.each(PROBES)('FR-151 T-353 TV-5 / IC-143 / JDG-2820 / JDG-2825 ($name) 
   })
 })
 
+// Spec: FR-151, T-353, TV-6, T-027, UN-20
 describe.each(PROBES)('FR-151 T-353 TV-6 / T-027 UN-20 ($name) -- 見出しのチェックボックスの 1 回は表の見え方の変更の 1 回である', (probe) => {
   it('one heading press hands back one TableView that holds the whole change, with no second press needed', () => {
     const after = derivedPress(probe, {}, '')

@@ -147,7 +147,9 @@ HELP_BLOCK_NOTES = ('browser',)
 # full text. No table holds them as rows, so they are HELD HERE, the same move
 # as SEARCH_PANEL_PARTS. The copyright line is not a word: it is NOTICE's own
 # spelling, carried by generate_license.py. These are KEYS, not words.
-HELP_LEGAL_PARTS = ('licensedUnder', 'fullText')
+# DFC-3737: buildVersion is the line naming the build the page was made from;
+# {version} is the page's grs-build-version (10-versions.md section 2).
+HELP_LEGAL_PARTS = ('licensedUnder', 'fullText', 'buildVersion')
 # CR-748, CR-785: the links the help body carries (FR-036). Above the basics
 # block, the download page (setting S-350) and then the technical overview
 # (setting S-583); on IC-20's item, the link to the download page again. No
@@ -472,7 +474,9 @@ DROP_CUE_PARTS = ('dropToOpen',)
 # CR-712: the note the Difference Review (U-61) always shows while it offers
 # "take in as a separate task" (MG-10 of table T-032). No table holds it as a
 # row, so it is HELD HERE, the same move as OPEN_CHOOSER_PARTS. KEYS, not words.
-DIFFERENCE_REVIEW_PARTS = ('separateNote',)
+# DFC-3773: originMatchNote is the line under a candidate that another incoming
+# task also reaches by origin (MG-3); {name} is that task's name.
+DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote')
 # CR-677: the one line the Save As Dialog (U-54, FR-096) shows under its
 # format grid while the document fixes its fit span (S-532, CR-690). No
 # table holds it as a row, so it is HELD HERE, the same move as

@@ -15,6 +15,7 @@ const SD_5_GENERATES =
 const SD_5_ONE_INPUT =
   '判定は 1 つの入力（升が木の状態を決めるタスクグループ —— 根の升では無い ——、出来事が運ぶ値、式が呼ぶ名の付いた関数）を受け、遷移の関数は升のガードの名でその表から引く'
 
+// Spec: SD-5, T-250
 describe('SD-5, 5.5: the clauses this file is driven by', () => {
   it('SD-5 says the tree region generates its guard names and its judgments, each taking one input', () => {
     const sd5 = specTable('T-250').rows.find((r) => r.id === 'SD-5')?.cells.join(' ') ?? ''

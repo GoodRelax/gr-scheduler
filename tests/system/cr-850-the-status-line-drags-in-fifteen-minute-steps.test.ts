@@ -27,10 +27,12 @@ const PINNED_NOW = new Date('2026-02-25T09:00:00')
 
 let browser: Browser | null = null
 
+// Spec: T-109
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-109
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -133,6 +135,7 @@ const minutesOf = (text: string): number => {
   return Number(hh) * 60 + Number(mm)
 }
 
+// Spec: T-109
 test.describe('CR-850 the manuscript these cases are driven by', () => {
   for (const clause of [FR_046_DRAG, FR_046_AT_INSTANT]) {
     test(`01-04 still says: ${clause.slice(-40)}`, () => {
@@ -141,6 +144,7 @@ test.describe('CR-850 the manuscript these cases are driven by', () => {
   }
 })
 
+// Spec: FR-046
 test.describe(`CR-850 FR-046 -- ${FR_046_DRAG}`, () => {
   test.setTimeout(180_000)
 

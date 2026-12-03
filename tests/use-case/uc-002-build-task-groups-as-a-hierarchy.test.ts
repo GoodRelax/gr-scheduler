@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, launch, openByDrop, press, pressRowControl, readDocument, readSample, revealTaskGroup, taskGroupSelector, savedFiles, settle } from './uc-harness'
 
+// Spec: UC-002
 test.use({ viewport: VIEWPORT })
 
 const ERP = 'sample-large-erp-program.ja.xml'
@@ -23,6 +24,7 @@ const grabTaskGroupRight = async (page: Page, taskGroupId: string, dx: number): 
   await settle(page)
 }
 
+// Spec: SCN-6, UC-002, FR-085, FR-042, FR-005, HM-1, HM-2, T-015, HR-4, HR-6, HF-15
 test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1 HM-2, T-015 HR-4 HR-6, HF-15) @UC-002.OK', async ({ page }) => {
   test.setTimeout(120000)
   await launch(page)

@@ -307,7 +307,6 @@ const faceNameOf = (row: (typeof FACE_ROWS)[number], language: DisplayLanguage):
 }
 
 // Spec: FO-15, K-145
-// Why: CR-755 -- the display time zones are four rows, each the setting's row and name with its number 1 to 4.
 const NUMBERED_ROWS: Readonly<Record<string, number>> = { 'K-145': 4 }
 const numberedOf = (row: string, name: string): readonly { readonly row: string; readonly name: string }[] => {
   const count = NUMBERED_ROWS[row]
@@ -316,7 +315,6 @@ const numberedOf = (row: string, name: string): readonly { readonly row: string;
 }
 
 // Spec: FO-18, IMPS-2009, T-224
-// Why: CR-856 -- FO-18 is one group of the T-224 items, each keyed by its PF row and named by documentInfoItems.
 const DOCUMENT_INFO_ROW = 'FO-18'
 const documentInfoRowsOf = (language: DisplayLanguage): readonly { readonly row: string; readonly name: string }[] =>
   WORDS.documentInfoItems.map((one) => ({ row: one.specTableRowId, name: one.text[language] }))

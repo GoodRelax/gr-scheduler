@@ -208,7 +208,9 @@ const KEYS: Readonly<Record<StoredRow, string>> = (() => {
   const keys: Partial<Record<StoredRow, string>> = {}
   for (const row of ROWS_OF_T_206) {
     const before = probe.held.size
-    writeBrowserStored(row, `value of ${row}`)
+    writeBrowserStored(row, `value of ${row}`, () => {
+      throw new Error(`premise: the recording storage refused ${row}`)
+    })
     keys[row] = [...probe.held.keys()][before] ?? ''
   }
   restoreStorage()
@@ -451,7 +453,7 @@ const EMPTY_HEADER: AppHeaderItems = {
   language: 'ja',
 }
 
-const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 function drawn(part: Partial<ScreenView>, language: DisplayLanguage): DrawnStage {
   const view = {

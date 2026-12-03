@@ -6,7 +6,7 @@
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 import { planActualState, type Task } from '../../document-model/schedule/schedule'
 import { dummyInkWidthOf, type ShapeKind } from './schedule-layout'
-import { actualPlacementOf, isLaidBelow, planHeightOf } from './shape-cross-sections'
+import { actualPlacementOf, isThinLineShape, planHeightOf } from './shape-cross-sections'
 
 export interface LabelReference {
   readonly x: number
@@ -16,7 +16,7 @@ export interface LabelReference {
 }
 
 export interface LabelLayout {
-  readonly fits: boolean
+  readonly isFitting: boolean
   readonly markerLeft: number | null
   readonly nameX: number
 }
@@ -75,7 +75,7 @@ export function outwardStartOf(
   shapeKind: ShapeKind,
   markerDiameter: number,
 ): number {
-  if (isLaidBelow(shapeKind) || !hasUndecidedResume(task, shapeKind)) return referenceEnd
+  if (isThinLineShape(shapeKind) || !hasUndecidedResume(task, shapeKind)) return referenceEnd
   return referenceEnd + markerDiameter + NOT_STORED_SIZES['S-286']
 }
 
@@ -86,32 +86,32 @@ export function labelLayoutOf(
   reference: LabelReference,
   textWidth: number,
   markerDiameter: number,
-  marksShown: boolean,
+  hasShownMarks: boolean,
   outwardStart: number,
   settings: DrawnSettings,
 ): LabelLayout {
   const edgeGap = settings.progressMarkerEdgeGap
   if (shapeKind === 'milestone') {
-    const markerLeft = marksShown ? reference.x + reference.width + edgeGap : null
+    const markerLeft = hasShownMarks ? reference.x + reference.width + edgeGap : null
     const nameX = markerLeft === null
       ? reference.x + reference.width * settings.milestoneNameStartOfWidth
       : markerLeft + markerDiameter + settings.milestoneNameMarkerGap
-    return { fits: true, markerLeft, nameX }
+    return { isFitting: true, markerLeft, nameX }
   }
-  const lead = marksShown ? edgeGap + markerDiameter + settings.labelGap : settings.labelPad
-  if (isLaidBelow(shapeKind)) {
+  const lead = hasShownMarks ? edgeGap + markerDiameter + settings.labelGap : settings.labelPad
+  if (isThinLineShape(shapeKind)) {
     return {
-      fits: true,
-      markerLeft: marksShown ? reference.x + edgeGap : null,
+      isFitting: true,
+      markerLeft: hasShownMarks ? reference.x + edgeGap : null,
       nameX: Math.max(reference.x + lead, reference.nameFloor),
     }
   }
   const fits = lead + textWidth + NOT_STORED_SIZES['S-260'] <= reference.fitWidth
-  const outward = marksShown ? outwardStart : reference.x + reference.width
+  const outward = hasShownMarks ? outwardStart : reference.x + reference.width
   const from = fits ? reference.x : outward
   return {
-    fits,
-    markerLeft: marksShown ? from + edgeGap : null,
+    isFitting: fits,
+    markerLeft: hasShownMarks ? from + edgeGap : null,
     nameX: Math.max(from + lead, fits ? reference.nameFloor : from + lead),
   }
 }
@@ -127,7 +127,7 @@ export function assigneeAnchorOf(
   if (shapeKind === 'milestone') {
     return reference.x + reference.width * settings.milestoneNameStartOfWidth
   }
-  return isLaidBelow(shapeKind) ? reference.x : drawnStartX
+  return isThinLineShape(shapeKind) ? reference.x : drawnStartX
 }
 
 // <generated -- do not edit by hand>

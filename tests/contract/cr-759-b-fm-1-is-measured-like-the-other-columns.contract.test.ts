@@ -52,6 +52,7 @@ async function tablesAtEveryStep(): Promise<Drawn[]> {
   return seen
 }
 
+// Spec: T-374, FM-1, SV-18, S-425, T-333, S-496
 describe('CR-759 the manuscript these cases read', () => {
   it('T-374 still says FM-1 is measured by SV-18 and has a right edge and the floor S-425', () => {
     expect(REQUIREMENTS).toContain(T_374_FM_1_WIDTH)
@@ -64,6 +65,7 @@ describe('CR-759 the manuscript these cases read', () => {
   })
 })
 
+// Spec: T-374, SV-18, FM-1, IC-127, T-333, S-496, S-425
 describe('T-374 / SV-18 -- FM-1 is measured like the other columns at 9, 10 and 12 px', () => {
   it('the premise: IC-127 walks the table through the three steps of T-333', async () => {
     expect((await tablesAtEveryStep()).map((one) => one.fontPx)).toEqual(STEPS)
@@ -85,6 +87,7 @@ describe('T-374 / SV-18 -- FM-1 is measured like the other columns at 9, 10 and 
   })
 })
 
+// Spec: T-374, GR-28, SV-7, FM-1, IC-122, S-425
 describe('T-374 / GR-28 / SV-7 -- FM-1 has a right edge like the other columns', () => {
   it('its heading holds the box and the word and no IC-122, so SV-7 sets no clearance there (FM-1, CR-816)', async () => {
     const drawn = drawnTable(await proposalsOpened(ONE_PARENT()))

@@ -56,6 +56,7 @@
 | usecase | MergeSchedules | Names the tasks missing since the last import of the same master (UC-014). | UC-014 |
 | usecase | OperateThroughAgentApi | Reads a refusal of the write path as the reason and rule the agent gets (UC-012). | UC-012 |
 | usecase | RunDelayDiagnostics | Computes the delay diagnosis by the document calendar (UC-015). | UC-015 |
+| usecase | ConsultAiOnSchedule | Names the change an AI agent applied that the next undo takes back (UC-013). | UC-013 |
 
 ## Edges
 
@@ -260,6 +261,8 @@
 | dependency | SingleHtmlShell | SaveAndShareDocument | calls | SingleHtmlShell calls what SaveAndShareDocument publishes |  |
 | dependency | SingleHtmlShell | ShowConfidentialSchedule | calls | SingleHtmlShell calls what ShowConfidentialSchedule publishes |  |
 | dependency | SingleHtmlShell | ShowRange | calls | SingleHtmlShell calls what ShowRange publishes |  |
+| dependency | ConsultAiOnSchedule | EditHistory | calls | ConsultAiOnSchedule calls what EditHistory publishes |  |
+| dependency | SingleHtmlShell | ConsultAiOnSchedule | calls | SingleHtmlShell calls what ConsultAiOnSchedule publishes |  |
 
 ## Clusters
 

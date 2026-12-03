@@ -11,7 +11,8 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { specTable, unbroken, type SpecTable } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { afterPaint, settledShape } from './after-paint'
+import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { rowOf } from './sws-case'
 
 interface Pin {
@@ -129,7 +130,6 @@ async function openTheApp(baseURL: string | undefined): Promise<Opened> {
 // Why: the same selector tests/system/live-app.ts leans on -- no spec row
 // fixes how a part is marked, so a change to it should break these cases.
 const CANVAS = '[data-role="Schedule Canvas"] svg'
-const CANVAS_PART = '[data-role="Schedule Canvas"]'
 const NOTICES = '[data-role="Notification Area"]'
 const PANEL = '[data-role="Task Group Panel"]'
 
@@ -207,7 +207,7 @@ async function pressEntrance(page: Page, icon: string): Promise<boolean> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(500)
+  await settledShape(page)
   return true
 }
 
@@ -227,7 +227,7 @@ async function armingOf(page: Page, icon: string): Promise<string | null> {
 async function scrollToTheGround(page: Page): Promise<void> {
   await page.mouse.move(BASE_SCREEN.width / 2, BASE_SCREEN.height / 2)
   for (let turn = 0; turn < 30; turn += 1) await page.mouse.wheel(0, 900)
-  await page.waitForTimeout(900)
+  await settledShape(page)
 }
 
 // Why: found by asking the page, not a coordinate written here --
@@ -262,16 +262,7 @@ const REACH_PX = 160
 /** @purity non-pure */
 async function cursorAt(page: Page, x: number, y: number): Promise<string> {
   await page.mouse.move(x, y)
-  return page.evaluate(
-    /** @purity semi-pure-mutable */
-    (canvas: string) => {
-      const surface = document.querySelector(canvas)
-      return surface instanceof HTMLElement ? surface.style.cursor : ''
-    },
-    // Why: the part itself, not CANVAS -- that reaches the SVG drawing inside
-    // it, which carries no style.cursor and reads as '' everywhere.
-    CANVAS_PART,
-  )
+  return shownCursorAt(page, { x, y })
 }
 
 // Why: unlike emptyCanvasPoint, elementFromPoint cannot answer inside a task group
@@ -441,7 +432,7 @@ test('control for DFC-06: with the rectangle entrance armed, the same drag on th
   await app.page.mouse.down()
   await app.page.mouse.move(spot.x + REACH_PX, spot.y, { steps: 10 })
   await app.page.mouse.up()
-  await app.page.waitForTimeout(900)
+  await settledShape(app.page)
   const after = await censusOf(app.page)
   expect(
     after.shapes,
@@ -467,7 +458,7 @@ test('DFC-06: with the comment box entrance armed, a press on empty canvas place
   await app.page.mouse.move(spot.x, spot.y)
   await app.page.mouse.down()
   await app.page.mouse.up()
-  await app.page.waitForTimeout(900)
+  await settledShape(app.page)
   const pressed = await censusOf(app.page)
   expect(
     pressed.shapes,
@@ -480,7 +471,7 @@ test('DFC-06: with the comment box entrance armed, a press on empty canvas place
   await app.page.mouse.move(spot.x + REACH_PX, spot.y)
   await app.page.mouse.down()
   await app.page.mouse.up()
-  await app.page.waitForTimeout(900)
+  await settledShape(app.page)
   const twice = await censusOf(app.page)
   try {
     expect(
@@ -529,7 +520,7 @@ async function dropTheDummy(page: Page, steps: number): Promise<Dropped> {
   await page.mouse.down()
   await page.mouse.move(spot.x + barWidth, spot.y, { steps: 10 })
   await page.mouse.up()
-  await page.waitForTimeout(1000)
+  await settledShape(page)
 
   const fresh = (await faintHolds(page)).filter((one) => !already.has(one.key))
   expect(
@@ -571,12 +562,12 @@ async function dropTheDummy(page: Page, steps: number): Promise<Dropped> {
   const carriedPx = Math.max(steps * step, PRESS_OR_DRAG_PX + step)
   const from = { x: dummy.x + dummy.width / 4, y: dummy.y + dummy.height / 2 }
   await page.mouse.move(from.x, from.y)
-  await page.waitForTimeout(250)
+  await afterPaint(page)
   await page.mouse.down()
   await page.mouse.move(from.x + carriedPx, from.y, { steps: 8 })
-  await page.waitForTimeout(250)
+  await afterPaint(page)
   await page.mouse.up()
-  await page.waitForTimeout(1000)
+  await settledShape(page)
 
   return {
     planX: plan.x,
@@ -697,7 +688,7 @@ test('control for DFC-232: a task dragged onto empty ground below the last task 
   await app.page.mouse.down()
   await app.page.mouse.move(spot.x + DRAW_WIDTH_PX, spot.y, { steps: 10 })
   await app.page.mouse.up()
-  await app.page.waitForTimeout(1000)
+  await settledShape(app.page)
   const after = await censusOf(app.page)
   expect(
     after.shapes,
@@ -730,7 +721,7 @@ test('DFC-232: a task drawn on empty ground leaves a name field under the keyboa
   await app.page.mouse.down()
   await app.page.mouse.move(spot.x + DRAW_WIDTH_PX, spot.y, { steps: 10 })
   await app.page.mouse.up()
-  await app.page.waitForTimeout(1000)
+  await settledShape(app.page)
   const after = await censusOf(app.page)
   expect(
     after.shapes,
@@ -750,7 +741,7 @@ test('DFC-232: a task drawn on empty ground leaves a name field under the keyboa
 
     const typed = 'ZetaDrawnTask'
     await app.page.keyboard.type(typed)
-    await app.page.waitForTimeout(400)
+    await settledShape(app.page)
     const filled = await focusedTypableField(app.page)
     expect(
       filled?.value ?? null,

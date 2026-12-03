@@ -87,10 +87,10 @@ interface Dated {
 const yearOf = (day: string): number => Number(day.slice(0, 4))
 
 // Spec: ND-4, ND-5
-const dayText = (day: string, withYear: boolean): string => {
+const dayText = (day: string, isYearShown: boolean): string => {
   const [year, month, date] = day.split('-').map(Number)
   const monthDay = `${month}/${date}`
-  return withYear ? `${String(Number(year)).padStart(4, '0')}/${monthDay}` : monthDay
+  return isYearShown ? `${String(Number(year)).padStart(4, '0')}/${monthDay}` : monthDay
 }
 
 // Spec: ND-5
@@ -99,9 +99,9 @@ const spansYears = (all: readonly Dated[]): boolean =>
 
 // Spec: ND-1, ND-2, ND-3
 const datesText = (one: Dated, all: readonly Dated[]): string => {
-  const withYear = spansYears(all)
-  if (one.milestone) return dayText(one.start, withYear)
-  return dayText(one.start, withYear) + TASK_DATES_JOINER + dayText(one.finish, withYear)
+  const isYearShown = spansYears(all)
+  if (one.milestone) return dayText(one.start, isYearShown)
+  return dayText(one.start, isYearShown) + TASK_DATES_JOINER + dayText(one.finish, isYearShown)
 }
 
 const labelText = (name: string, one: Dated, all: readonly Dated[]): string =>

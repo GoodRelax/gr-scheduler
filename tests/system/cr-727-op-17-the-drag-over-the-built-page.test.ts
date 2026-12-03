@@ -59,6 +59,7 @@ const cueCount = async (page: Page): Promise<number> => {
   return page.locator(CUE).count()
 }
 
+// Spec: OP-17
 test('OP-17 (MUST): a drag carrying files over the window shows the cue, over the Schedule Canvas, with the dictionary words', async ({ page }) => {
   await launch(page)
   await fire(page, 'dragenter', CANVAS)
@@ -77,6 +78,7 @@ test('OP-17 (MUST): a drag carrying files over the window shows the cue, over th
   expect(rects.cue, 'OP-17: the cue does not cover the Schedule Canvas, the window below the App Header').toEqual(rects.below)
 })
 
+// Spec: OP-17, S-553, UZ-1
 test('OP-17: the rim is a solid 3px line (S-553) and the box takes no pointer (UZ-1)', async ({ page }) => {
   await launch(page)
   await fire(page, 'dragenter', CANVAS)
@@ -100,12 +102,14 @@ test('OP-17: the rim is a solid 3px line (S-553) and the box takes no pointer (U
   expect(read.centerIsInsideCue, 'UZ-1 (MUST): 押下を受けず、下へ通す -- the point under the cue is answered by the cue').toBe(false)
 })
 
+// Spec: OP-17
 test('OP-17 (MUST NOT): a drag without Files shows no cue', async ({ page }) => {
   await launch(page)
   await fire(page, 'dragenter', CANVAS, false)
   expect(await cueCount(page)).toBe(0)
 })
 
+// Spec: OP-17
 test('OP-17: moving from one part inside the window onto another does not hide the cue; leaving the window does', async ({ page }) => {
   await launch(page)
   await fire(page, 'dragenter', CANVAS)
@@ -122,6 +126,7 @@ test('OP-17: moving from one part inside the window onto another does not hide t
   expect(await cueCount(page), `${OP_17_OUTSIDE} -- the cue stayed after the drag left the window`).toBe(0)
 })
 
+// Spec: OP-17
 test('OP-17: a drag that comes back after leaving shows the cue again', async ({ page }) => {
   await launch(page)
   await fire(page, 'dragenter', CANVAS)
@@ -132,6 +137,7 @@ test('OP-17: a drag that comes back after leaving shows the cue again', async ({
   await expect.poll(() => cueCount(page)).toBe(1)
 })
 
+// Spec: OP-17, OP-2, OP-19
 test('OP-17 (MUST): dropping takes the cue down, and the drop opens the GRS JSON without the chooser (OP-2, OP-19)', async ({ page }) => {
   await launch(page)
   await fire(page, 'dragenter', CANVAS)
@@ -141,6 +147,7 @@ test('OP-17 (MUST): dropping takes the cue down, and the drop opens the GRS JSON
   await expect(page.locator('[data-role="Open As Dialog"]'), 'OP-19: the dropped GRS JSON raised the Open As Dialog').toHaveCount(0)
 })
 
+// Spec: OP-17
 test('OP-17: after a drop, the next drag starts counting from the window again (a drop leaves no depth behind)', async ({ page }) => {
   await launch(page)
   // Step: two nested entries, then the drop, which the browser ends with no dragleave for either
@@ -148,8 +155,7 @@ test('OP-17: after a drop, the next drag starts counting from the window again (
   await fire(page, 'dragenter', HEADER)
   await fire(page, 'drop', HEADER)
   // Why: a dropped GRS JSON opens without U-56 (OP-19); only a question over unsaved edits may stand.
-  await settle(page)
-  await page.waitForTimeout(200)
+  await settle(page, () => page.locator('[data-role="Confirmation"]').count())
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) {
     await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
     await settle(page)
@@ -161,6 +167,7 @@ test('OP-17: after a drop, the next drag starts counting from the window again (
   expect(await cueCount(page), 'the earlier drop left a depth behind, so the drag leaving is not seen').toBe(0)
 })
 
+// Spec: OP-17
 test('OP-17 (MUST NOT): while an open chooser stands the app would refuse a drop, so no cue is shown', async ({ page }) => {
   await launch(page)
   // Why: the file dialog keeps U-56; a dropped GRS JSON skips it (OP-19).

@@ -246,6 +246,7 @@ type ColumnMismatchOf<K, L> = L extends `${infer N}:${infer R}:${infer W}:${infe
   : never
 type ColumnMismatch = { [K in keyof Printed]: ColumnMismatchOf<K, Printed[K][number]> }[keyof Printed]
 
+// Spec: T-108
 describe('the constant these type checks read is table T-108 as printed', () => {
   it('it names the 49 commands of the table, in its order', () => {
     expect(Object.keys(PRINTED_VALUES)).toEqual(commands.map((command) => command.name))
@@ -256,6 +257,7 @@ describe('the constant these type checks read is table T-108 as printed', () => 
   })
 })
 
+// Spec: T-108, CM-38, T-019, CM-13
 describe('DocumentCommand is the union of the 49 commands of table T-108', () => {
   it('the kinds are exactly the printed command names', () => {
     expectTypeOf<Kind>().toEqualTypeOf<keyof Printed>()
@@ -302,6 +304,7 @@ describe('DocumentCommand is the union of the 49 commands of table T-108', () =>
   })
 })
 
+// Spec: CM-107, T-108
 describe('CM-107: the table marks allowedEditorGroupName as not implemented, and a write of it is refused', () => {
   const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
   const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }

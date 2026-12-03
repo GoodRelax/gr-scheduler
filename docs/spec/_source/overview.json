@@ -318,6 +318,12 @@
    "shape": "component",
    "description": "Computes the delay diagnosis by the document calendar (UC-015).",
    "remark": "UC-015"
+  },
+  {
+   "name": "ConsultAiOnSchedule",
+   "shape": "component",
+   "description": "Names the change an AI agent applied that the next undo takes back (UC-013).",
+   "remark": "UC-013"
   }
  ],
  "edges": [
@@ -368,7 +374,7 @@
    "target": "usecase",
    "arrow": "dependency",
    "label": "candidates",
-   "description": "backed by 15 component edge(s): SingleHtmlShell -> ChooseStartupDocument; SingleHtmlShell -> ApplyDocumentChange; SingleHtmlShell -> EditDocument; SingleHtmlShell -> ImportDocument; SingleHtmlShell -> NotifyChangeWatchers; SingleHtmlShell -> ValidateImportedDocument; SingleHtmlShell -> AdvanceScreenSession; SingleHtmlShell -> EditTaskProperties; SingleHtmlShell -> ExchangeWithWbsMaster; SingleHtmlShell -> LinkTasks; SingleHtmlShell -> MergeSchedules; SingleHtmlShell -> RunDelayDiagnostics; SingleHtmlShell -> SaveAndShareDocument; SingleHtmlShell -> ShowConfidentialSchedule; SingleHtmlShell -> ShowRange"
+   "description": "backed by 16 component edge(s): SingleHtmlShell -> ChooseStartupDocument; SingleHtmlShell -> ApplyDocumentChange; SingleHtmlShell -> EditDocument; SingleHtmlShell -> ImportDocument; SingleHtmlShell -> NotifyChangeWatchers; SingleHtmlShell -> ValidateImportedDocument; SingleHtmlShell -> AdvanceScreenSession; SingleHtmlShell -> EditTaskProperties; SingleHtmlShell -> ExchangeWithWbsMaster; SingleHtmlShell -> LinkTasks; SingleHtmlShell -> MergeSchedules; SingleHtmlShell -> RunDelayDiagnostics; SingleHtmlShell -> SaveAndShareDocument; SingleHtmlShell -> ShowConfidentialSchedule; SingleHtmlShell -> ShowRange; SingleHtmlShell -> ConsultAiOnSchedule"
   },
   {
    "source": "layoutEngine",
@@ -382,7 +388,7 @@
    "target": "documentModel",
    "arrow": "dependency",
    "label": "updates",
-   "description": "backed by 47 component edge(s): ApplyDocumentChange -> DocumentStamp; ApplyDocumentChange -> EditHistory; ChooseStartupDocument -> DocumentStamp; UndoEdit -> EditHistory; RedoEdit -> EditHistory; EditDocument -> Schedule; EditDocument -> DocumentSettings; ImportDocument -> Schedule; AdvanceScreenSession -> ScreenState; AdvanceScreenSession -> Selection; AdvanceScreenSession -> Schedule; AdvanceScreenSession -> DocumentSettings; ApplyDocumentChange -> Document; ApplyDocumentChange -> DocumentSettings; ApplyDocumentChange -> Schedule; ChooseStartupDocument -> Document; EditDocument -> Document; EditDocument -> ScreenState; ImportDocument -> Document; ImportDocument -> DocumentSettings; NotifyChangeWatchers -> DocumentStamp; NotifyChangeWatchers -> Document; RedoEdit -> Document; UndoEdit -> Document; ValidateImportedDocument -> Document; ValidateImportedDocument -> DocumentSettings; ValidateImportedDocument -> Schedule; AnnotateSchedule -> Schedule; ArrangeTaskGroups -> Document; ArrangeTaskGroups -> Schedule; EditTaskProperties -> Document; ExchangeWithWbsMaster -> Document; ExchangeWithWbsMaster -> Schedule; FindDelays -> Schedule; LinkTasks -> Document; LinkTasks -> DocumentSettings; LinkTasks -> Schedule; LinkTasks -> Selection; MergeSchedules -> Document; PlaceTask -> Schedule; RecordActuals -> DocumentSettings; RecordActuals -> Document; RecordActuals -> Schedule; RunDelayDiagnostics -> Document; RunDelayDiagnostics -> Schedule; SaveAndShareDocument -> Document; ShowRange -> Schedule"
+   "description": "backed by 48 component edge(s): ApplyDocumentChange -> DocumentStamp; ApplyDocumentChange -> EditHistory; ChooseStartupDocument -> DocumentStamp; UndoEdit -> EditHistory; RedoEdit -> EditHistory; EditDocument -> Schedule; EditDocument -> DocumentSettings; ImportDocument -> Schedule; AdvanceScreenSession -> ScreenState; AdvanceScreenSession -> Selection; AdvanceScreenSession -> Schedule; AdvanceScreenSession -> DocumentSettings; ApplyDocumentChange -> Document; ApplyDocumentChange -> DocumentSettings; ApplyDocumentChange -> Schedule; ChooseStartupDocument -> Document; EditDocument -> Document; EditDocument -> ScreenState; ImportDocument -> Document; ImportDocument -> DocumentSettings; NotifyChangeWatchers -> DocumentStamp; NotifyChangeWatchers -> Document; RedoEdit -> Document; UndoEdit -> Document; ValidateImportedDocument -> Document; ValidateImportedDocument -> DocumentSettings; ValidateImportedDocument -> Schedule; AnnotateSchedule -> Schedule; ArrangeTaskGroups -> Document; ArrangeTaskGroups -> Schedule; EditTaskProperties -> Document; ExchangeWithWbsMaster -> Document; ExchangeWithWbsMaster -> Schedule; FindDelays -> Schedule; LinkTasks -> Document; LinkTasks -> DocumentSettings; LinkTasks -> Schedule; LinkTasks -> Selection; MergeSchedules -> Document; PlaceTask -> Schedule; RecordActuals -> DocumentSettings; RecordActuals -> Document; RecordActuals -> Schedule; RunDelayDiagnostics -> Document; RunDelayDiagnostics -> Schedule; SaveAndShareDocument -> Document; ShowRange -> Schedule; ConsultAiOnSchedule -> EditHistory"
   },
   {
    "source": "usecase",
@@ -466,7 +472,8 @@
      "SaveAndShareDocument",
      "MergeSchedules",
      "OperateThroughAgentApi",
-     "RunDelayDiagnostics"
+     "RunDelayDiagnostics",
+     "ConsultAiOnSchedule"
     ]
    },
    {

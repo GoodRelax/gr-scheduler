@@ -45,6 +45,7 @@ export type { DependencyCommand, DependencyEdge } from './edit-dependency'
 export type { AnnotationCommand, AnnotationAnchor, DrawnTipLanePercents, HighlightRange } from './edit-annotation'
 export type { ResourceCommand } from './edit-resource'
 export type { CalendarCommand } from './edit-calendar'
+export { isDayType } from './edit-calendar'
 export type { ProjectCommand, ProjectProfileFields } from './edit-project'
 export { timeShiftPreviewOf } from './edit-project'
 export type { WholeScheduleShiftCommand } from './whole-schedule-shift'
@@ -461,7 +462,7 @@ export function editedRecord<T extends object, S extends object, C extends strin
   if (both !== undefined) return { ok: false, pointer: both, fault: 'fieldSetAndCleared' }
   const unlisted = clear.find((pointer) => !(clears as readonly string[]).includes(pointer))
   if (unlisted !== undefined) return { ok: false, pointer: unlisted, fault: 'malformedRequest' }
-  let row = held as unknown as Record<string, unknown>
+  let row: Record<string, unknown> = Object.fromEntries(Object.entries(held))
   for (const pointer of setPointers) {
     const keys = keysOfPointer(pointer)
     row = withLeafAt(row, keys, valueAt(edit.set as object, keys))
@@ -475,6 +476,27 @@ function valueAt(value: object, keys: readonly string[]): unknown {
   let at: unknown = value
   for (const key of keys) at = (at as Record<string, unknown>)[key]
   return at
+}
+
+// Spec: T-108
+// Why: the one tail of the record edits: refused, no edit (the document itself, which the change plan compares by
+// reference), or the written record placed.
+/** @purity pure */
+export function editResultOfWrittenRecord<T>(
+  document: Document,
+  held: T,
+  record: T,
+  refusals: readonly Refusal[],
+  placed: (record: T) => Document,
+): EditResult {
+  if (refusals.length > 0) return refusedEdit(refusals)
+  if (isSameValue(held, record)) return acceptedEdit(document)
+  return acceptedEdit(placed(record))
+}
+
+/** @purity pure */
+export function withRowReplaced<T>(rows: readonly T[], held: T, record: T): readonly T[] {
+  return rows.map((one) => (one === held ? record : one))
 }
 
 // Spec: T-108, AV-4

@@ -3,7 +3,7 @@
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import { documentFromMspdi } from '../../src/adapter/document-codec/mspdi-codec'
@@ -285,14 +285,23 @@ function documentOf(rows: readonly RowSpec[], place: Place, stacked = 0): Docume
 
 const ERP_TEXT = readRepoFile(join(process.cwd(), 'sample-schedule', 'sample-large-erp-program.ja.xml'), 'utf8')
 
-// Why: null leaves the sample as imported, so OP-10 opens it at the FR-055 fit (T1); a place also
-// places the view on the first task group, since a null place would refit and drop the zoom given.
-function erpDocument(place: Place | null): Document {
+// Why: the import is read once and each case takes its own copy -- one import costs ten copies,
+// and T1, T4 and the ceiling probe each asked for it again.
+let erpImportedOnce: Document | null = null
+function erpImported(): Document {
+  if (erpImportedOnce !== null) return erpImportedOnce
   const current = documentFromJson(TEMPLATE_TEXT)
   if (!current.ok) throw new Error('the bundled template is not a GRS JSON document')
   const read = documentFromMspdi(ERP_TEXT, current.document)
   if (!read.ok) throw new Error(`the ERP sample was refused: ${JSON.stringify(read.faults)}`)
-  const document = read.document as unknown as Record<string, any>
+  erpImportedOnce = read.document
+  return erpImportedOnce
+}
+
+// Why: null leaves the sample as imported, so OP-10 opens it at the FR-055 fit (T1); a place also
+// places the view on the first task group, since a null place would refit and drop the zoom given.
+function erpDocument(place: Place | null): Document {
+  const document = structuredClone(erpImported()) as unknown as Record<string, any>
   if (place === null) {
     const { automaticallyShownDepth: _stored, ...verticalZoom } = document.documentSettings.verticalZoom ?? {}
     return { ...document, documentSettings: { ...document.documentSettings, verticalZoom } } as unknown as Document
@@ -329,19 +338,33 @@ const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 
-beforeEach(() => {
+const pinClock = (): void => {
   vi.useFakeTimers({
     toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date', 'performance'],
     now: Date.UTC(2026, 8, 27, 3, 0, 0),
   })
-})
+}
 
-afterEach(() => {
+const unpinClock = (): void => {
   waiting.splice(0, waiting.length)
   vi.useRealTimers()
   if (realRaf === undefined) delete (globalThis as Record<string, unknown>)['requestAnimationFrame']
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
-})
+}
+
+beforeEach(pinClock)
+
+afterEach(unpinClock)
+
+// Why: a beforeAll runs outside beforeEach, so it pins the same clock a case reads under.
+const underPinnedClock = (work: () => void): void => {
+  pinClock()
+  try {
+    work()
+  } finally {
+    unpinClock()
+  }
+}
 
 const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ ctrl: false, shift: false, alt: false, meta: false, ...part })
 
@@ -589,21 +612,26 @@ describe('the scenes stand where the manuscript puts them', () => {
   )
 })
 
-// Why: DFC-1024 -- the default timeout reds these cases on a loaded machine though they pass
-// alone; an explicit ceiling, not a retry (JDG-642).
-const LOADED_MACHINE_TIMEOUT_MS = 60_000
-
-describe('T1 / T2 -- sample-large-erp-program.ja.xml opened at the FR-055 fit', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+describe('T1 / T2 -- sample-large-erp-program.ja.xml opened at the FR-055 fit', () => {
   const erp = sceneNamed('sample-large-erp-program.ja.xml')
   const fitOf = (): Place => {
     const probe = bench(erpDocument(null))
     probe.pressEntrance('IC-10')
     return probe.place()
   }
+  // Why: the fit and the ceiling are expected values both cases read; each is a walk over the large sample,
+  // so they are found once here and no case pays for them under its own timeout.
+  let fit: Place
+  let ceiling: number
+  beforeAll(() =>
+    underPinnedClock(() => {
+      fit = fitOf()
+      ceiling = ceilingOf(erp.name, erp.make)
+    }),
+  )
 
   it(`${ZE_6_RULE} -- T1: one IC-15 press from the fit draws the next depth that changes the task groups`, () => {
-    const fit = fitOf()
-    const expected = stepInOf(rowsOf(erpDocument(null)), fit, ceilingOf(erp.name, erp.make))
+    const expected = stepInOf(rowsOf(erpDocument(null)), fit, ceiling)
     expect(expected.depth, 'premise: a deeper depth changes the task groups of the fit').toBeGreaterThan(fit.depth)
     const built = bench(erpDocument(null))
     const before = built.drawnTaskGroups()
@@ -616,7 +644,7 @@ describe('T1 / T2 -- sample-large-erp-program.ja.xml opened at the FR-055 fit', 
     const built = bench(erpDocument(null))
     built.pressEntrance('IC-15')
     const second = built.place()
-    const expected = stepInOf(rowsOf(erpDocument(null)), second, ceilingOf(erp.name, erp.make))
+    const expected = stepInOf(rowsOf(erpDocument(null)), second, ceiling)
     const before = built.picture()
     built.pressEntrance('IC-15')
     expectPlace(built, expected, `${ZE_6_ONE} ${ZE_6_TWO}`)
@@ -641,7 +669,7 @@ const meansADepth = (scene: Scene, depth: number): boolean => {
   return depth === 1 || !sameTaskGroups(drawnTaskGroupsAt(rows, depth), drawnTaskGroupsAt(rows, depth - 1))
 }
 
-describe('T4 -- every press at ratio 1 changes the picture', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+describe('T4 -- every press at ratio 1 changes the picture', () => {
   const cases = SCENES.flatMap((scene) =>
     T4_DEPTHS.filter((depth) => meansADepth(scene, depth)).map((depth) => [scene.name, depth, scene] as const),
   )
@@ -676,7 +704,7 @@ describe('T5 -- a depth that changes no drawn task group is passed over', () => 
   })
 })
 
-describe('T6 -- the FR-016 ceiling below one S-53 step from ratio 1', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+describe('T6 -- the FR-016 ceiling below one S-53 step from ratio 1', () => {
   const stackedBelowTarget = (): { readonly stacked: number; readonly ceiling: number } => {
     for (let stacked = 0; stacked <= 60; stacked += 1) {
       const probe = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
@@ -697,15 +725,25 @@ describe('T6 -- the FR-016 ceiling below one S-53 step from ratio 1', { timeout:
     throw new Error('no stacked band reached the task group area at ratio 1')
   }
 
+  // Why: both searches build a bench per band count; their answers are inputs every case shares, found once.
+  let belowTarget: { readonly stacked: number; readonly ceiling: number }
+  let atTheFloor: number
+  beforeAll(() =>
+    underPinnedClock(() => {
+      belowTarget = stackedBelowTarget()
+      atTheFloor = stackedAtTheFloor()
+    }),
+  )
+
   it(`${ZE_6_CLAMP} -- from ratio 1 the write is the ceiling, not 1 x S-53`, () => {
-    const { stacked, ceiling } = stackedBelowTarget()
+    const { stacked, ceiling } = belowTarget
     const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
     built.pressEntrance('IC-15')
     expect(built.zoomY(), `${ZE_6_CLAMP} ${FR_016_CEILING_START_FREE}`).toBeCloseTo(ceiling, 12)
   })
 
   it(`${ZE_6_EQUAL} -- the press after the clamped write is the ZE-3 press`, () => {
-    const { stacked } = stackedBelowTarget()
+    const { stacked } = belowTarget
     const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
     built.pressEntrance('IC-15')
     const clamped = built.zoomY()
@@ -715,7 +753,7 @@ describe('T6 -- the FR-016 ceiling below one S-53 step from ratio 1', { timeout:
   })
 
   it.each(ZOOM_IN)(`${ZE_6_EQUAL} -- %s at ratio 1 where the band already fills the task group area`, (_name, press) => {
-    const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stackedAtTheFloor()))
+    const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), atTheFloor))
     press(built)
     expect(built.zoomY(), ZE_3_NO_WRITE).toBe(RATIO_FLOOR)
     expect(built.loop.hasUnsavedEdits(), ZE_4_NO_UNSAVED).toBe(false)

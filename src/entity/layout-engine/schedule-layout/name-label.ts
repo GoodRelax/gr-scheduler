@@ -13,7 +13,7 @@ import {
   type ScheduleData,
   type Task,
 } from '../../document-model/schedule/schedule'
-import { labelWidth } from './label-width'
+import { charUnits, labelWidth } from './label-width'
 import { NOT_STORED_LABEL_SIZES, type DayReader } from './schedule-layout'
 
 const TRUNCATION_MARK = '…'
@@ -22,16 +22,15 @@ const TRUNCATION_MARK_UNITS = 2
 // Spec: IMPS-1917, IMPS-1918, IMPS-1919
 /** @purity pure */
 function truncate(text: string, limit: number): string {
-  const unitsOf = (ch: string): number => (ch.charCodeAt(0) < 0x100 ? 1 : 2)
   let units = 0
-  for (const character of text) units += unitsOf(character)
+  for (const character of text) units += charUnits(character)
   if (units <= limit) return text
 
   const room = limit - TRUNCATION_MARK_UNITS
   let kept = ''
   let taken = 0
   for (const character of text) {
-    const next = taken + unitsOf(character)
+    const next = taken + charUnits(character)
     if (next > room) break
     taken = next
     kept += character
@@ -60,8 +59,8 @@ const YEAR_DIGITS = 4
 
 // Spec: ND-4, ND-5
 /** @purity pure */
-export function planDateText(day: CalendarDay, withYear: boolean): string {
-  if (!withYear) return `${day.month}/${day.day}`
+export function planDateText(day: CalendarDay, isYearShown: boolean): string {
+  if (!isYearShown) return `${day.month}/${day.day}`
   const year = String(day.year).padStart(YEAR_DIGITS, '0')
   return `${year}/${day.month}/${day.day}`
 }
@@ -112,21 +111,21 @@ export function lengthTextOf(minutes: number, minutesPerDay: number): string {
 // Spec: T-375, TX-1, FR-054, FR-156
 // Why: the date of ND-4 alone without time of day; with it, the instant read on its side in the view base, day and clock.
 /** @purity pure */
-function shownDateTimeText(text: string | null, side: DateTimeSide, reader: DayReader, withYear: boolean, isTimeOfDayVisible: boolean): string {
+function shownDateTimeText(text: string | null, side: DateTimeSide, reader: DayReader, isYearShown: boolean, isTimeOfDayVisible: boolean): string {
   const instant = isTimeOfDayVisible ? reader.shown(text, side) : null
   const day = instant === null ? reader.day(text) : dayOfInstant(instant)
   if (day === null) return ''
-  return instant === null ? planDateText(day, withYear) : `${planDateText(day, withYear)} ${clockTextOf(instant)}`
+  return instant === null ? planDateText(day, isYearShown) : `${planDateText(day, isYearShown)} ${clockTextOf(instant)}`
 }
 
 // Spec: ND-1, ND-2, ND-3, TX-1
 /** @purity pure */
-function planDatesOf(task: Task, reader: DayReader, withYear: boolean, isTimeOfDayVisible: boolean): string {
+function planDatesOf(task: Task, reader: DayReader, isYearShown: boolean, isTimeOfDayVisible: boolean): string {
   if (reader.day(task.start) === null) return ''
-  const startText = shownDateTimeText(task.start, startSideOf(task), reader, withYear, isTimeOfDayVisible)
+  const startText = shownDateTimeText(task.start, startSideOf(task), reader, isYearShown, isTimeOfDayVisible)
   if (task.milestone === true) return startText
   if (reader.day(task.finish) === null) return ''
-  return `${startText} - ${shownDateTimeText(task.finish, 'finish', reader, withYear, isTimeOfDayVisible)}`
+  return `${startText} - ${shownDateTimeText(task.finish, 'finish', reader, isYearShown, isTimeOfDayVisible)}`
 }
 
 interface NameLabel {
@@ -138,10 +137,10 @@ interface NameLabel {
 // Trap: truncate the name alone; the dates are never cut and never count toward S-35.
 // Trap: the half-width space before the dates goes with them: FR-002 draws it at the dates' size (S-325).
 /** @purity pure */
-export function nameLabelOf(task: Task, reader: DayReader, datesWithYear: boolean | null,
+export function nameLabelOf(task: Task, reader: DayReader, isYearShownInDates: boolean | null,
                      settings: DrawnSettings): NameLabel {
   const name = truncate(task.name ?? '', settings.truncateUnits)
-  const dates = datesWithYear === null ? '' : planDatesOf(task, reader, datesWithYear, isTimeOfDayVisibleOf(settings))
+  const dates = isYearShownInDates === null ? '' : planDatesOf(task, reader, isYearShownInDates, isTimeOfDayVisibleOf(settings))
   if (dates === '') return { name, labelDates: '' }
   return { name, labelDates: name === '' ? dates : ` ${dates}` }
 }

@@ -34,6 +34,7 @@ const idAt = (ids: readonly string[], index: number): string => ids[index] as st
 
 const cmName = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
 
+// Spec: T-108, FR-019, CM-100, CM-101, FR-031
 describe('CR-786 premise -- T-108 names the two commands and FR-019 says what they do', () => {
   it('T-108 CM-100 is bringCommentBoxToFront and CM-101 is bringHighlightBoxToFront', () => {
     expect([cmName('CM-100'), cmName('CM-101')]).toEqual([CM_100, CM_101])
@@ -45,6 +46,7 @@ describe('CR-786 premise -- T-108 names the two commands and FR-019 says what th
   })
 })
 
+// Spec: CM-100, FR-019
 describe(`CM-100 -- ${FR_019_FRONT}`, () => {
   it('CM-100 moves the first comment box to the end; the others keep their relative order', () => {
     const moved = accepted(run(threeOfEach(), { type: CM_100, commentBoxId: idAt(COMMENT_IDS, FIRST) }))
@@ -82,6 +84,7 @@ describe(`CM-100 -- ${FR_019_FRONT}`, () => {
   })
 })
 
+// Spec: CM-101
 describe(`CM-101 -- ${FR_019_FRONT}`, () => {
   it('CM-101 moves the first highlight box to the end; the others keep their relative order', () => {
     const moved = accepted(run(threeOfEach(), { type: CM_101, highlightBoxId: idAt(HIGHLIGHT_IDS, FIRST) }))
@@ -107,6 +110,7 @@ describe(`CM-101 -- ${FR_019_FRONT}`, () => {
   })
 })
 
+// Spec: FR-019, FR-031
 describe(`FR-019 / FR-031 -- one command, so one undo brings the order back`, () => {
   const cases: readonly (readonly [string, string, (document: Document) => readonly string[]])[] = [
     [CM_100, idAt(COMMENT_IDS, FIRST), commentIdsOf],

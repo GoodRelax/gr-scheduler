@@ -37,7 +37,7 @@ import { REQUIREMENTS, taskGroupDocument, rowOf, taskOf } from './cr-541-stage'
 const Q07 = 'プロパティパネルが文書設定を出している間、`GRS` は、`IMPS-100` の欄を除き、文書設定の欄を読むだけの欄とすること。'
 const Q08 = 'プロパティパネルが文書設定を出している間、`GRS` は、`IMPS-100` の欄を除き、文書設定の欄を編集できると示さないこと。'
 const Q08A = '別の要求が設定を変える入口を文書設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
-// Why: CR-690 -- the order of the face's fields moved to table T-369, and no placing requirement names another field.
+// Spec: T-369
 const Q08B = '`GRS` は、文書設定の面の欄の並びと欄の名を 表 T-369 に従わせること。'
 // Why: CR-856 (FO-18, IMPS-2009, IMPS-2010) -- the document information group heads the face; PF-1..PF-8 are editable, PF-9 is read only.
 const DOCUMENT_INFO_EDITABLE = ['PF-1', 'PF-2', 'PF-3', 'PF-4', 'PF-5', 'PF-6', 'PF-7', 'PF-8']
@@ -209,7 +209,7 @@ const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 function viewWith(part: Partial<ScreenView>): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: { documentTitle: null, openedFileName: null, fileSavedAt: null, fileSavedByteLength: null, fileNeverSavedText: '', commands: [], language: 'ja' },
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: null,

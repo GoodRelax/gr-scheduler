@@ -59,7 +59,7 @@ function rect(x: number, y: number, width: number, height: number): ScreenRect {
 }
 
 /** @purity pure */
-function rectHoldsPoint(area: ScreenRect, x: number, y: number): boolean {
+export function rectHoldsPoint(area: ScreenRect, x: number, y: number): boolean {
   return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height
 }
 
@@ -116,7 +116,7 @@ function storedRulerHeightPxOf(settings: Pick<DocumentSettings, 'fontSizePreset'
 
 /** @purity pure */
 function drawnNumberOf(drawn: DrawnSettings, key: string, stored: () => number): number {
-  const held = (drawn as unknown as Readonly<Record<string, unknown>>)[key]
+  const held: unknown = Reflect.get(drawn, key)
   return typeof held === 'number' ? held : stored() * displayRatioOf(drawn)
 }
 

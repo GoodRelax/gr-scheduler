@@ -51,6 +51,7 @@ const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined
 const vs6Uids = (report: DelayDiagnosticsReport): readonly number[] =>
   report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)
 
+// Spec: T-315, DG-1, VS-6, T-311
 describe('CR-716 -- the rows the large sample is judged by', () => {
   it('T-315 DG-1 still takes a VS-6 finding, and T-311 still gives the parent DG-1', () => {
     expect(cellOf('T-315', 'DG-1', '条件')).toContain('表 T-311 の `VS-6` の指摘を持つ')
@@ -59,6 +60,7 @@ describe('CR-716 -- the rows the large sample is judged by', () => {
 })
 
 // Why: the en twin gave identical counts (CR-618 decision 5) and CR-790 froze ja only, so the sweep runs once, on the ja fixture.
+// Spec: DX-8, VS-6, DG-1, DX-7, DT-1
 describe('CR-716 DX-8 -- the large sample before CR-790', () => {
   const report = diagnose(sampleDocument(LARGE_FILE))
   const parents = vs6Uids(report)

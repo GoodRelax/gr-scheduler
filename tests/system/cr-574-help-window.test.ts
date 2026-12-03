@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg } from './live-app'
 import { ERP_SAMPLE, REQUIREMENTS, keyOf, openDocument, openStage, saveDocument, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
@@ -552,7 +552,7 @@ async function wheelAt(page: Page, at: Point, times: number, deltaY: number): Pr
   await page.mouse.move(at.x, at.y)
   for (let turn = 0; turn < times; turn += 1) {
     await page.mouse.wheel(0, deltaY)
-    await page.waitForTimeout(80)
+    await nextPaint(page)
   }
   await settle(page)
 }

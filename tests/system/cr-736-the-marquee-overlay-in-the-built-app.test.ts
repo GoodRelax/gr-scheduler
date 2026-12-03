@@ -17,10 +17,12 @@ interface Point {
 
 let browser: Browser | null = null
 
+// Spec: T-065
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-065
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -36,7 +38,6 @@ async function frames(page: Page, count = 2): Promise<void> {
   for (let one = 0; one < count; one += 1) {
     await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
   }
-  await page.waitForTimeout(60)
 }
 
 // Why: a drag starts on empty ground and stays on ground, so nothing under the pointer changes the picture beneath (IF-1).
@@ -126,10 +127,12 @@ async function readCanvas(page: Page): Promise<CanvasReading> {
 
 let stage: Stage | null = null
 
+// Spec: T-065
 test.beforeEach(async () => {
   stage = await stageWith(need())
 })
 
+// Spec: T-065
 test.afterEach(async () => {
   await stage?.close()
   stage = null
@@ -143,6 +146,7 @@ const here = (): Page => {
 const IF_1_ONLY_WHILE_NOT_EMPTY = '重ねの要素は、重ねの絵が空でないあいだだけ置き、空になったら外すこと（MUST）'
 const IF_1_LAST_CHILD = '置くときは Schedule Canvas の宿主の最後の子とし、position:absolute で下の絵と同じ左上に載せること（MUST）'
 
+// Spec: T-065, IF-1
 test.describe('CR-736 the manuscript these cases are driven by', () => {
   test('T-065 IF-1 puts the overlay in front inside Schedule Canvas, takes no point, and writes nothing twice', () => {
     const row = specTable('T-065').rows.find((one) => one.id === 'IF-1')
@@ -161,6 +165,7 @@ test.describe('CR-736 the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: IF-1, T-065, ZO-6, IF-9
 test.describe('CR-736 IF-1 in the shipped build', () => {
   test('T-065 IF-1 (b): while a marquee is held the last child of Schedule Canvas is the overlay: ZO-6 only, in front, no pointer', async () => {
     const page = here()

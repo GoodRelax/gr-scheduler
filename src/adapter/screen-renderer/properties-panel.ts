@@ -274,7 +274,7 @@ function heldByOf(row: string, appliesTo: AppliesTo): PropertyItem['heldBy'] {
 
 // Trap: keep the roster's order, which is FR-006's printed order; never sort by row id.
 // Spec: IMPS-11, IMPS-20, IMPS-26, IMPS-6, IMPS-7, IMPS-9
-const PROPERTY_ITEMS: readonly PropertyItem[] = propertyItems.items.map((item) => {
+const PROPERTY_ITEMS: readonly PropertyItem[] = propertyItems.items.map(/** @purity pure */ (item) => {
   const appliesTo = item.appliesTo as AppliesTo
   return {
     row: item.specTableRowId,
@@ -807,7 +807,7 @@ function controlsOfItem(
 
   const entity: PanelEntity = item.heldBy === 'task' ? 'Task' : 'TaskVisual'
 
-  return drawnColumnsOf<string>(item).map((column) => {
+  return drawnColumnsOf<string>(item).map(/** @purity pure */ (column) => {
     const key: PropertyFieldKey =
       item.heldBy === 'task'
         ? { holder: 'task', uid: task.uid, column }
@@ -935,7 +935,7 @@ function linkedEndControls(
   language: DisplayLanguage,
   inTime: InstantOnSide | null,
 ): readonly PropertyControl[] {
-  return linkedEndsOf(schedule, task, column).map((end) => {
+  return linkedEndsOf(schedule, task, column).map(/** @purity semi-pure-immutable */ (end) => {
     const linked = taskByUid(schedule, end.uid)
     const badge = badgeOf(end.dependency, language)
     const lag = lagWordOf(projectOf(schedule), end.dependency, language, inTime)
@@ -1080,7 +1080,7 @@ function dependencyFields(
   language: DisplayLanguage,
   inTime: InstantOnSide | null,
 ): readonly PropertyField[] {
-  return DEPENDENCY_ITEMS.map((item) => {
+  return DEPENDENCY_ITEMS.map(/** @purity semi-pure-immutable */ (item) => {
     const column = item.columns[0] ?? ''
     const isEditable = !READ_ONLY_ROWS.includes(item.row)
     const key: PropertyFieldKey = { holder: 'dependency', successorUid, ordinal, column }
@@ -1186,7 +1186,7 @@ function objectFields<Held extends object>(
   language: DisplayLanguage,
 ): readonly PropertyField[] {
   const { items, held, keyOf, entity } = rows
-  return items.map((item) => {
+  return items.map(/** @purity semi-pure-immutable */ (item) => {
     const [first] = item.columns
     if (first !== undefined && first === COMMAND_COLUMN) return commandField(item.row, keyOf(first), entity, labelCoef, language)
     return {
@@ -1359,7 +1359,7 @@ const THEME_HUE_SWATCH_ROW = 'S-151'
 // Spec: IMPS-155, IMPS-158, IMPS-159, IMPS-161, IMPS-164, FO-2, IMPS-170
 // Why: the swatches gray with the rest under monochrome (JDG-1244 6): the author picks by the gray each hue becomes.
 /** @purity pure */
-function themeHueField(hue: ThemeHueName, dark: boolean, monochrome: boolean, language: DisplayLanguage): PropertyField {
+function themeHueField(hue: ThemeHueName, isDarkTheme: boolean, isMonochrome: boolean, language: DisplayLanguage): PropertyField {
   const words = themeHueRoster.map((one) => THEME_HUE_WORDS.get(one.specTableRowId)?.[language] ?? '')
   const chosen = themeHueRoster.findIndex((one) => one.name === hue)
   const text = hue
@@ -1375,7 +1375,7 @@ function themeHueField(hue: ThemeHueName, dark: boolean, monochrome: boolean, la
         text,
         choices: words,
         choiceValues: themeHueRoster.map((one) => one.name),
-        swatches: themeHueRoster.map((one) => colorOf(THEME_HUE_SWATCH_ROW, one.hue, dark, monochrome)),
+        swatches: themeHueRoster.map((one) => colorOf(THEME_HUE_SWATCH_ROW, one.hue, isDarkTheme, isMonochrome)),
         min: null,
         max: null,
         widthInFontSizes: widthOf(text, words, SETTINGS_CONSTANTS.labelCoef),
@@ -1440,7 +1440,7 @@ function fitSpanField(settings: DocumentSettings, language: DisplayLanguage): Pr
     text: texts.filter((one) => one !== '').join(PART_SEPARATOR),
     isEditable: true,
     isSettledAsOne: true,
-    controls: FIT_SPAN_COLUMNS.map((column, at) => {
+    controls: FIT_SPAN_COLUMNS.map(/** @purity semi-pure-immutable */ (column, at) => {
       const text = texts[at] ?? ''
       return {
         ...settingsControl({ holder: 'documentSettings', column }, 'date', text, dateEntryWidthOf(false)),
@@ -1829,7 +1829,7 @@ function answerControl(key: PropertyFieldKey, word: string, hint: string | null)
 // Why: shown only while a draft holds another time zone; the two that write carry their before / after lines.
 /** @purity pure */
 function baseChangeAnswers(schedule: ScheduleData, shownBase: string, chosen: string, language: DisplayLanguage): readonly PropertyControl[] {
-  const answers = BASE_CHANGE_WAYS.flatMap((way) => {
+  const answers = BASE_CHANGE_WAYS.flatMap(/** @purity semi-pure-immutable */ (way) => {
     const lines = beforeAfterLines(schedule, shownBase, chosen, way, language)
     const key = { holder: 'baseTimeZoneDraft', column: way } as const
     const answer = answerControl(key, timeZoneFieldWord(way, language), timeZoneFieldWord(BASE_CHANGE_HINTS[way], language))
@@ -1877,7 +1877,7 @@ function displayTimeZonesFields(settings: DocumentSettings, language: DisplayLan
   const zones = (settings.additionalTimeZones ?? []).map(timeZoneKeyOf)
   const row = settingsWordOf(column)?.specTableRowId ?? column
   const named = settingsNamed(column, language)
-  return DISPLAY_TIME_ZONE_SLOTS.map((slot) => {
+  return DISPLAY_TIME_ZONE_SLOTS.map(/** @purity semi-pure-immutable */ (slot) => {
     const of = (key: string): string => `${slot}${DISPLAY_TIME_ZONE_SLOT_SEPARATOR}${key}`
     const number = String(slot + 1)
     const numbered = (word: string): string => `${word} ${number}`
@@ -2248,7 +2248,7 @@ const READ_ONLY_FORMATS: Readonly<Record<ReadOnlyShape, ReadOnlyFormat>> = {
 // Spec: IMPS-106, IMPS-111, IMPS-112, IMPS-113, IMPS-114, IMPS-115, IMPS-116, IMPS-98, IMPS-99
 /** @purity pure */
 function readOnlySettingsFields(settings: DocumentSettings, schedule: ScheduleData, language: DisplayLanguage): readonly PropertyField[] {
-  return READ_ONLY_GROUPS.flatMap((group) => {
+  return READ_ONLY_GROUPS.flatMap(/** @purity semi-pure-immutable */ (group) => {
     const section = group.section === undefined ? {} : { section: SURFACE_WORDS.get(group.section)?.[language] ?? group.section }
     const readOnlyGroup: PropertyFieldGroup = { key: group.group, name: readOnlyWord(group.group, language), ...section }
     return group.rows.map((row) => ({
@@ -2348,8 +2348,8 @@ const COLOR_FIELD_WORDS = new Map(displayWords.colorField.map((entry) => [entry.
 
 interface ColorLook {
   readonly hue: number
-  readonly dark: boolean
-  readonly monochrome: boolean
+  readonly isDarkTheme: boolean
+  readonly isMonochrome: boolean
   readonly language: DisplayLanguage
 }
 
@@ -2398,8 +2398,8 @@ function themeEntranceOf(form: ColorForm, nullRow: string | undefined, look: Col
   const isThemeNull = nullRow === undefined || followsThemeHue(nullRow)
   const paint =
     nullRow === undefined
-      ? swatchOf(null, form, look.hue, look.dark, look.monochrome).paint
-      : colorOf(nullRow, look.hue, look.dark, look.monochrome)
+      ? swatchOf(null, form, look.hue, look.isDarkTheme, look.isMonochrome).paint
+      : colorOf(nullRow, look.hue, look.isDarkTheme, look.isMonochrome)
   return {
     glyph: colorWord('themeGlyph', look.language),
     hint: colorWord(isThemeNull ? 'themeHint' : 'defaultColor', look.language),
@@ -2416,8 +2416,8 @@ function customEntranceOf(stored: string | null, form: ColorForm, look: ColorLoo
   if (stored === null || !HEX_PAINT.test(stored)) {
     return { glyph, hint: colorWord('custom', look.language), paint: null, ink: '' }
   }
-  const paint = swatchOf(stored, form, look.hue, look.dark, look.monochrome).paint
-  const value = swatchOf(stored, form, look.hue, look.dark, false).paint.toUpperCase()
+  const paint = swatchOf(stored, form, look.hue, look.isDarkTheme, look.isMonochrome).paint
+  const value = swatchOf(stored, form, look.hue, look.isDarkTheme, false).paint.toUpperCase()
   return { glyph, hint: colorWord('customValue', look.language).replace(VALUE_SLOT, () => value), paint, ink: inkOn(paint) }
 }
 
@@ -2438,9 +2438,9 @@ function withColorField(control: PropertyControl, look: ColorLook): PropertyCont
   const values = ['', ...names, ...(custom === null || stored === null ? [] : [stored])]
   // Why: the color input is seeded with a value to choose, not a swatch, so it keeps
   // the hue while monochrome is on; CV-7 grays only what is painted.
-  const drawn = swatchOf(stored, form, look.hue, look.dark, false).paint
+  const drawn = swatchOf(stored, form, look.hue, look.isDarkTheme, false).paint
   const swatches = values.map((value) =>
-    swatchOf(value === '' ? null : value, form, look.hue, look.dark, look.monochrome),
+    swatchOf(value === '' ? null : value, form, look.hue, look.isDarkTheme, look.isMonochrome),
   )
   return {
     ...control,
@@ -2486,7 +2486,7 @@ const HINT_PART_OF_COLUMN: Readonly<Record<string, string>> = { resumeValid: 're
 // Spec: IMPS-53, IMPS-54
 /** @purity pure */
 function withFieldWords(fields: readonly PropertyField[], language: DisplayLanguage, isTimeOfDayVisible: boolean): readonly PropertyField[] {
-  return fields.map((field) => {
+  return fields.map(/** @purity semi-pure-immutable */ (field) => {
     const column: string = field.controls[0]?.key.column ?? ''
     const unitPart = isTimeOfDayVisible && TYPED_LENGTH_COLUMNS.includes(column) ? undefined : UNIT_PART_OF_COLUMN[column]
     const hintPart = HINT_PART_OF_COLUMN[column]
@@ -2579,8 +2579,8 @@ export function propertiesPanelFromSelection(
   const described = fieldsOfSubject(schedule, subject, SETTINGS_CONSTANTS.labelCoef, language, placedTaskGroups, inTime)
   const look = {
     hue: themeHueDegreesOf(settings),
-    dark,
-    monochrome: settings.isThemeMonochrome === true,
+    isDarkTheme: dark,
+    isMonochrome: settings.isThemeMonochrome === true,
     language,
   }
   const fields = described === null ? null : withFieldWords(withColorFields(described, look), language, settings.isTimeOfDayVisible === true)

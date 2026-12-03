@@ -451,14 +451,14 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
     const diamond = { x: 100, width: 12, fitWidth: 12, nameFloor: 100 }
 
     const lp1 = labelLayoutOf('rectangle', wide, 40, diameter, true, wide.x + wide.width, drawnSettings)
-    expect(lp1.fits, `premise: ${LP('LP-1')}`).toBe(true)
+    expect(lp1.isFitting, `premise: ${LP('LP-1')}`).toBe(true)
     expect(lp1.markerLeft, LP('LP-1')).toBeCloseTo(wide.x + gap, 6)
     expect(lp1.nameX, LP('LP-1')).toBeCloseTo(wide.x + gap + diameter + labelGap, 6)
 
     const outward = outwardStartOf(narrow.x + narrow.width, plainTask, 'rectangle', diameter)
     expect(outward, 'premise: no resume icon, so the outward start is the basis end').toBeCloseTo(narrow.x + narrow.width, 6)
     const lp2 = labelLayoutOf('rectangle', narrow, 400, diameter, true, outward, drawnSettings)
-    expect(lp2.fits, `premise: ${LP('LP-2')}`).toBe(false)
+    expect(lp2.isFitting, `premise: ${LP('LP-2')}`).toBe(false)
     expect(lp2.markerLeft, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap, 6)
     expect(lp2.nameX, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap + diameter + labelGap, 6)
 
@@ -484,7 +484,7 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
     const withoutGap = diameter + labelGap + textWidth + T206('S-260')
     const withGap = gap + withoutGap
     const fitsAt = (width: number): boolean =>
-      labelLayoutOf('rectangle', { x: 100, width, fitWidth: width, nameFloor: 100 }, textWidth, diameter, true, 100 + width, drawnSettings).fits
+      labelLayoutOf('rectangle', { x: 100, width, fitWidth: width, nameFloor: 100 }, textWidth, diameter, true, 100 + width, drawnSettings).isFitting
     expect(fitsAt(withoutGap), 'a name that fit exactly without S-584 no longer fits').toBe(false)
     expect(fitsAt(withGap - gap / 2), 'short of the sum by half of S-584: does not fit').toBe(false)
     expect(fitsAt(withGap + 1e-6), 'the sum with S-584: fits').toBe(true)

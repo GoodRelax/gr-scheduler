@@ -17,6 +17,7 @@ const FR_031_NO_OTHER = '`GRS` は、確認を求める場面を、取り消し�
 // Why: CR-710 widened the clause from the released day to the released place (day or time).
 const FR_103_NO_SNAP = '`GRS` は、掴んだ端点を置いた所を、稼働日・稼働時間へ寄せないこと。'
 
+// Spec: T-103
 test.describe('CR-701 the manuscript these cases are driven by', () => {
   for (const clause of [FR_031_ONLY_THESE, FR_031_NO_OTHER, FR_103_NO_SNAP]) {
     test(`01-04 still says: ${clause.slice(-40)}`, () => {
@@ -170,10 +171,12 @@ async function questionText(page: Page): Promise<string | null> {
 
 let browser: Browser | null = null
 
+// Spec: T-103
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-103
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -192,6 +195,7 @@ async function stage(): Promise<{ stage: Stage; days: Days; before: Held }> {
   return { stage: opened, days, before }
 }
 
+// Spec: FR-031, FR-103
 test.describe('FR-031 / FR-103 on the shipped build: a rest-day release is not asked', () => {
   test.setTimeout(180_000)
 

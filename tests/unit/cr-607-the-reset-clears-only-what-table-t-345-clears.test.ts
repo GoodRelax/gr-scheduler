@@ -123,7 +123,9 @@ function learnedKeys(): Readonly<Record<StoredRow, string>> {
   const keys: Partial<Record<StoredRow, string>> = {}
   for (const row of ROWS_OF_T_206) {
     const before = probe.held.size
-    storedValues.writeBrowserStored(row, `value of ${row}`)
+    storedValues.writeBrowserStored(row, `value of ${row}`, () => {
+      throw new Error(`premise: the recording storage refused ${row}`)
+    })
     const written = [...probe.held.keys()].slice(before)
     if (written.length !== 1) {
       throw new Error(`premise: writeBrowserStored(${row}) wrote ${written.length} keys, not one`)

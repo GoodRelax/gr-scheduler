@@ -51,7 +51,7 @@ const FR_039_FONT_REACHES_THE_RULER = '文字サイズが変わったとき、`G
 const FR_039_FONT_IS_AN_EDIT = '文字サイズか表示の倍率が変わったとき、`GRS` は、変わった結果を文書の編集として保存すること。'
 const FR_041_ONLY_TWO_ARE_SAVED =
   '`GRS` は、色について `themeHue` / `isThemeMonochrome` の 2 つだけを文書に保存すること。'
-// Why: CR-787 -- the width starts at the default of the kind shown; the settings face IC-17 shows is S-171.
+// Spec: IC-17, S-171
 const FR_052_STARTS_AT_THE_KIND_DEFAULT =
   '`GRS` は、プロパティパネルの幅を、出している中身の種の既定の幅から始めること'
 const FR_052_SETTINGS_FACE_IS_S_171 = '文書設定の面は `S-171`'

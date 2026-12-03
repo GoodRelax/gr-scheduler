@@ -16,8 +16,10 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
+  charUnits,
   groupDepthLimit,
   keptInViewByShowMode,
+  labelWidth,
   rulerTierOf,
   timeAxisOf,
   type ScheduleLayout,
@@ -37,7 +39,8 @@ import { isCanvasElementShown, settingDefaultOf } from './screen-renderer'
 
 interface PanelIndex extends OpenArming {
   readonly groupsById: ReadonlyMap<string, TaskGroup>
-  readonly taskGroupIdsWithDrawnChildren: ReadonlySet<string>
+  readonly taskGroupIdsWithPlacedChildren: ReadonlySet<string>
+  readonly placedTaskGroupIds: ReadonlySet<string>
   readonly boxByTaskGroupId: ReadonlyMap<string, ScreenRect>
   readonly foldedTaskGroupCountByTaskGroupId: ReadonlyMap<string, number>
   readonly foldedTaskGroupCountAtLevelZero: number
@@ -56,25 +59,6 @@ interface OpenArming {
 }
 
 const TRUNCATION_MARK = '\u2026'
-
-// Trap: U+0100 is the boundary ScheduleLayout's LC-5 uses; change both together.
-/** @purity pure */
-function charUnits(ch: string): number {
-  return ch.charCodeAt(0) < 0x100 ? 1 : 2
-}
-
-/** @purity pure */
-function labelUnits(text: string): number {
-  let units = 0
-  for (const character of text) units += charUnits(character)
-  return units
-}
-
-// Spec: IMPS-1967
-/** @purity pure */
-function labelWidthPx(text: string, fontSizePx: number, settings: DrawnSettings): number {
-  return labelUnits(text) * fontSizePx * settings.labelCoef
-}
 
 // Spec: IMPS-1964, IMPS-1966
 /** @purity pure */
@@ -98,7 +82,7 @@ export function taskGroupTitleFontPxOf(depth: number, settings: DocumentSettings
   return depth === 1 ? drawn.taskGroupTitleFont * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFont
 }
 
-// Spec: IMPS-1962, IMPS-1970
+// Spec: IMPS-1962, IMPS-1967, IMPS-1970
 /** @purity pure */
 function labelCutToFit(
   text: string,
@@ -106,10 +90,10 @@ function labelCutToFit(
   fontSizePx: number,
   settings: DrawnSettings,
 ): string {
-  if (labelWidthPx(text, fontSizePx, settings) <= availableWidthPx) return text
+  if (labelWidth(text, fontSizePx, settings) <= availableWidthPx) return text
 
   const unitWidthPx = fontSizePx * settings.labelCoef
-  const widthForKeptPx = availableWidthPx - labelWidthPx(TRUNCATION_MARK, fontSizePx, settings)
+  const widthForKeptPx = availableWidthPx - labelWidth(TRUNCATION_MARK, fontSizePx, settings)
   let units = 0
   let kept = ''
   for (const character of text) {
@@ -152,7 +136,7 @@ function expanderOf(group: TaskGroup, index: PanelIndex): TaskGroupExpander {
   return {
     canOpen: isOpenAllBelowOn(group, index),
     canClose: index.boxByTaskGroupId.has(group.id),
-    canCloseBelow: index.taskGroupIdsWithDrawnChildren.has(group.id),
+    canCloseBelow: index.taskGroupIdsWithPlacedChildren.has(group.id),
   }
 }
 
@@ -225,7 +209,7 @@ function taskGroupTitleOf(
     isPinned,
     isSelected: chosenTaskGroupIds.has(group.id),
     foldedTaskGroupCount: index.foldedTaskGroupCountByTaskGroupId.get(group.id) ?? 0,
-    holdsAPersonsHideBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
+    hasPersonsHideBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
     isHeld,
   }
 }
@@ -394,17 +378,19 @@ function panelIndexOf(
     boxByTaskGroupId.set(placed.taskGroupId, placed.box)
   }
 
-  const taskGroupIdsWithDrawnChildren = new Set<string>()
+  // Why: placed, not on the screen: a task group only scrolled away is drawn (IMPS-1981, DFC-3856).
+  const taskGroupIdsWithPlacedChildren = new Set<string>()
   for (const group of taskGroups) {
     if (group.parentTaskGroupId === undefined) continue
-    if (!boxByTaskGroupId.has(group.id)) continue
-    taskGroupIdsWithDrawnChildren.add(group.parentTaskGroupId)
+    if (!placed.has(group.id)) continue
+    taskGroupIdsWithPlacedChildren.add(group.parentTaskGroupId)
   }
 
   const rootGroups = childrenByParentId.get(undefined) ?? []
   return {
     groupsById,
-    taskGroupIdsWithDrawnChildren,
+    taskGroupIdsWithPlacedChildren,
+    placedTaskGroupIds: placed,
     boxByTaskGroupId,
     ...foldedCountsOf(childrenByParentId, placed),
     rootGroups,
@@ -479,11 +465,23 @@ export function taskGroupPanelFromSchedule(
     titles,
     groupGridLines: groupGridLinesOf([...pinnedTitles, ...titles], index, settings),
     canOpenEveryTaskGroup: index.isAnyTaskGroupUnplaced,
-    canCloseEveryTaskGroup: index.rootGroups.some((taskGroup) => index.boxByTaskGroupId.has(taskGroup.id)),
+    canCloseEveryTaskGroup: canCloseEveryTaskGroupIn(index),
     canOpenLevelZero: index.isATopTaskGroupUnplaced,
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }
+}
+
+// Spec: HF-12, IMPS-1108, IMPS-1112, IMPS-1981, T-328
+// Why: a pin draws a top-level task group whose own value already hides it (CR-862), so a drawn top level alone
+// does not mean the press writes; the head's Collapse Below writes only to a shown or automatic task group.
+/** @purity pure */
+function canCloseEveryTaskGroupIn(index: PanelIndex): boolean {
+  if (!index.rootGroups.some((taskGroup) => index.placedTaskGroupIds.has(taskGroup.id))) return false
+  return [...index.groupsById.values()].some(/** @purity pure */ (taskGroup) => {
+    const showMode = taskGroup.showMode ?? 'automatic'
+    return showMode === 'shown' || showMode === 'automatic'
+  })
 }
 
 // Spec: FR-017, FR-156, S-313, EP-3, IMPS-715
@@ -549,7 +547,7 @@ export function drawnTaskGroupBoxesOf(
   regions: ScreenRegions,
 ): readonly { readonly taskGroupId: string; readonly box: ScreenRect }[] {
   const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
-  return layout.taskGroups.flatMap((taskGroup) => {
+  return layout.taskGroups.flatMap(/** @purity pure */ (taskGroup) => {
     const top = Math.max(taskGroup.y, taskGroup.isPinned === true ? regions.taskGroupArea.y : scrollTop)
     const bottom = Math.min(taskGroup.y + taskGroup.height, regions.taskGroupArea.y + regions.taskGroupArea.height)
     if (bottom <= top) return []

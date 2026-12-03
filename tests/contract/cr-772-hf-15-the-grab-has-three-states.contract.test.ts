@@ -35,6 +35,7 @@ const send = (session: ScreenSession, event: Loose): ScreenSession =>
 
 const PRESS = { type: 'pointerPressed', pressRow: 'PTD-3', pressedOn: STRIP }
 
+// Spec: T-289
 describe('T-289 -- the grab machine the manuscript prints', () => {
   it('has the three states -- notGrabbed initial, grabPressed and carrying under the composite grabbed, grabPressed its initial child', () => {
     const states = MACHINE['states'] as readonly Loose[]
@@ -60,6 +61,7 @@ describe('T-289 -- the grab machine the manuscript prints', () => {
   })
 })
 
+// Spec: HF-15, PTD-3
 describe('HF-15 -- notGrabbed, then grabPressed, then carrying, then notGrabbed', () => {
   it('starts not grabbed', () => {
     expect(grabOf(emptyScreenSession)).toBe('notGrabbed')

@@ -40,6 +40,7 @@ const sentenceOf = (language: 'ja' | 'en'): string => {
   return (entry?.text[language] ?? '').split('{maxGroupDepth}').join(String(S_125))
 }
 
+// Spec: UF-97, QN-16
 describe('UF-97 -- a release past the limit returns the move and the lifts as one bundle, tagged with QN-16', () => {
   it('H let go at depth 2 under P: one changeDocument with question QN-16, the lifts of H4a and H4b first, then the move', () => {
     const landing = landingAt('H', 1, under('P1'))
@@ -133,6 +134,7 @@ function afterTheBundle(held: string, above: string, steps: number): readonly Ta
   return applyMoves(groupsOf(), [move, ...liftMovesAfter(held, landing)])
 }
 
+// Spec: HF-15, HM-3
 describe('HF-15 -- the lift: group at limit - 1 becomes the parent, straight after the group at the limit, in tree order', () => {
   it.each(CASES.map((one) => [`${one.held} under ${one.above} by ${one.steps}`, one] as const))('%s', (_name, one) => {
     const after = afterTheBundle(one.held, one.above, one.steps)
@@ -161,6 +163,7 @@ function confirmationOf(built: Shell): { question: string; text: string; items: 
   return built.lastView().confirmation as unknown as { question: string; text: string; items: readonly unknown[] } | null
 }
 
+// Spec: HF-15, QN-16, S-125
 describe('HF-15 / QN-16 -- let go past the limit, the screen asks before it writes anything', () => {
   it('premise: every row of the tree is drawn, so the drag can be aimed at any gap', () => {
     const built = shellOf()
@@ -200,6 +203,7 @@ describe('HF-15 / QN-16 -- let go past the limit, the screen asks before it writ
   })
 })
 
+// Spec: HF-15, QN-16
 describe('HF-15 / QN-16 -- No (cancel) changes nothing and adds no undo step', () => {
   it('the document stays as it was, no question stays up, and an undo has nothing of this to take back', () => {
     const built = shellOf()
@@ -215,6 +219,7 @@ describe('HF-15 / QN-16 -- No (cancel) changes nothing and adds no undo step', (
   })
 })
 
+// Spec: HF-15, QN-16
 describe('HF-15 / QN-16 -- Yes (proceed) moves the group and lifts the too-deep ones, and one undo takes both back', () => {
   it('S put under P as its last child: P > S > S1 > S2 > {S3, S4}, the tasks stay where they were', () => {
     const built = shellOf()

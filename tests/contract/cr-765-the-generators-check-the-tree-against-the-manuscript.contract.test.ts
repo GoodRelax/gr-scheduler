@@ -85,6 +85,7 @@ afterAll(() => {
   for (const copy of scratches) rmSync(copy, { recursive: true, force: true })
 })
 
+// Spec: T-107, T-400
 describe('on the tree: the code, the tool descriptions and the printed table all match the manuscript', () => {
   it('generate_agent_api.py --check exits 0 and says the regions match', () => {
     const ran = run(ROOT, GENERATOR)
@@ -175,8 +176,8 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
     const copy = scratchCopy()
     const unit = join(copy, MEMBERS_UNIT)
     const text = readRepoFile(unit, 'utf8')
-    expect(text).toContain("const AGENT_API_VERSION = '2026-11-29T06:07:34Z'")
-    writeFileSync(unit, text.replace("const AGENT_API_VERSION = '2026-11-29T06:07:34Z'", "const AGENT_API_VERSION = '2099-01-01T00:00:00Z'"), 'utf8')
+    expect(text).toContain("const AGENT_API_VERSION = '2026-11-29T22:28:22Z'")
+    writeFileSync(unit, text.replace("const AGENT_API_VERSION = '2026-11-29T22:28:22Z'", "const AGENT_API_VERSION = '2099-01-01T00:00:00Z'"), 'utf8')
     const ran = run(copy, GENERATOR)
     expect(ran.status).toBe(1)
     expect(ran.out).toContain(MEMBERS_UNIT)

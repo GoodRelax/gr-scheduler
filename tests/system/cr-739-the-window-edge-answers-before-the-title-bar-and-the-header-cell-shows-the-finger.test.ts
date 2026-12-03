@@ -1,7 +1,7 @@
 // CR-739 on the shipped build, from docs/spec only: inside S-426 of the top edge the window edge answers before the title bar, and a column heading cell outside the border band shows the finger.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'
 import { APP_HEADER, PANEL, REPORT, cellOf, boxOf, settle, stageWith, withReport, withSearch, type Box, type Stage } from './cr-721-stage'
 import { REQUIREMENTS, pressEntrance } from './cr-570-tree-state-stage'
 import { bare, specTable, unbroken } from '../contract/spec-table'
@@ -99,19 +99,12 @@ test.describe('CR-739 the manuscript these cases are driven by', () => {
 /** @purity non-pure */
 async function frame(page: Page): Promise<void> {
   await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
-  await page.waitForTimeout(60)
 }
 
 /** @purity non-pure */
 async function shapeHere(page: Page, x: number, y: number): Promise<string> {
   await frame(page)
-  return page.evaluate(
-    (at: Point) => {
-      const hit = document.elementFromPoint(at.x, at.y)
-      return hit === null ? '(nothing)' : getComputedStyle(hit).cursor
-    },
-    { x, y },
-  )
+  return shownCursorAt(page, { x, y })
 }
 
 /** @purity non-pure */
@@ -187,7 +180,7 @@ async function dragFrom(page: Page, from: Point, by: Point): Promise<void> {
   await page.mouse.down()
   await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: 4 })
   await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 4 })
-  await page.waitForTimeout(200)
+  await frame(page)
   await page.mouse.up()
   await settle(page)
 }

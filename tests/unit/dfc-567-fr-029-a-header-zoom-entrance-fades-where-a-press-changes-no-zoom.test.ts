@@ -17,7 +17,7 @@ const FR_016_THE_RANGE = '`GRS` は、ズームの倍率を表 T-203 の `S-75` 
 const FR_016_ZOOM_X_CEILING =
   '`GRS` は、日付の軸（`zoomX`）の上限を、見えている範囲が `_assets/tbl-settings.md` の 表 T-206 の `S-229` 日を下回らない倍率 —— `Task Group Lanes` の幅 ÷（`S-229` × 等倍のときの 1 日の幅） —— にすること。'
 const FR_016_DAY_WIDTH_SCALED = '等倍のときの 1 日の幅は、`FR-039` の表示の倍率の描く比を掛けたあとの `S-1` とする。'
-const FR_016_NO_DEAD_ENTRANCE = '`GRS` は、上限に達したことを、押しても何も起きない入口で示さないこと。'
+const FR_016_NO_DEAD_ENTRANCE = '`GRS` は、上限に達して押しても何も変えられない入口を、`FR-029` の 表 T-680 の `IMPS-1108` のとおり薄く描くこと。'
 const ZE_1_THE_LOWER_END =
   '`GRS` は、次の ① と ② をともに満たすとき、縦軸を縮める側の端にあるとすること。'
 const ZE_2_NO_WRITE_AT_THE_END =
@@ -33,7 +33,7 @@ describe('DFC-567 part 3 -- the manuscript these cases are driven by', () => {
     ['FR-016 (MUST) -- a zoom stays in the S-75 / S-76 range', FR_016_THE_RANGE],
     ['FR-016 (MUST) -- the zoomX ceiling keeps S-229 days in view', FR_016_ZOOM_X_CEILING],
     ['FR-016 -- the day width is S-1 after the display scale ratio', FR_016_DAY_WIDTH_SCALED],
-    ['FR-016 (MUST NOT) -- a ceiling is not told by a dead entrance', FR_016_NO_DEAD_ENTRANCE],
+    ['FR-016 (MUST) -- an entrance that changes nothing at the ceiling fades', FR_016_NO_DEAD_ENTRANCE],
     ['T-262 ZE-1 (MUST) -- the lower end of zoomY', ZE_1_THE_LOWER_END],
     ['T-262 ZE-2 (MUST NOT) -- IC-14 at the lower end writes nothing', ZE_2_NO_WRITE_AT_THE_END],
     ['T-262 ZE-3 (MUST NOT) -- IC-15 at the ceiling writes nothing', ZE_3_NO_WRITE_AT_THE_CEILING],

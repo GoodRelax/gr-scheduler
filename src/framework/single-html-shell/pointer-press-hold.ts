@@ -1,0 +1,157 @@
+// File: SingleHtmlShell frame loop: holds the press while it is held (CS-2, table T-289) and the preview held-press-preview.ts made during that press (table T-023d).
+// @unit      UF-232  (docs/spec/05-07-design.md, table T-075)
+// @component SingleHtmlShell, layer Framework (table T-062)
+// @purity    non-pure
+
+import type { Document } from '../../entity/document-model/document/document'
+import { grabSizesOf, itemAtPointer, type Hit } from '../../entity/layout-engine/item-hit-area/item-hit-area'
+import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
+import type { PressedOn, SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import {
+  pressedRowOf,
+  type HumanInput,
+  type InputContext,
+  type PointerInput,
+  type PointerPress,
+} from '../../adapter/input-command-translator/input-command-translator'
+import {
+  horizontalWholeOf,
+  verticalWholeOf,
+  type HorizontalWhole,
+  type ScreenPart,
+  type VerticalWhole,
+} from '../../adapter/screen-renderer/screen-renderer'
+import { PALETTE_GRAB_BAND_ENTRY } from './command-palette-place'
+import { heldPropertyPanelWidthOf, previewOfHeldPress } from './held-press-preview'
+import { dualCursorFollowingIn, landedLinkIn, selectedObjectsIn } from './screen-session-queries'
+import type { FrameLoopParts, FrameValues } from './frame-loop'
+import { itemKeyOf } from './under-pointer-hold'
+
+export const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' }
+export const PRESS_INTERRUPTED: SessionEvent = { type: 'pressInterrupted' }
+
+// Spec: PTD-1
+/** @purity pure */
+function followedPressOf(press: PointerPress | null, input: HumanInput, isFollowing: boolean): PointerPress | null {
+  if (!isFollowing || press === null || input.kind !== 'pointer' || input.phase !== 'move') return press
+  const isDragged = press.on === null ? press.pressRow === 'PTD-1' : press.on.scrollbarAxis !== undefined
+  return isDragged ? { ...press, followedTo: { x: input.x, y: input.y } } : press
+}
+
+export interface HeldWholes {
+  readonly horizontal: HorizontalWhole | null
+  readonly vertical: VerticalWhole | null
+}
+
+// Spec: FR-052, GR-21, PE-8
+/** @purity pure */
+function measuredAtPress(
+  frame: FrameValues,
+): Pick<
+  PointerPress,
+  'propertyPanelWidthAtPress' | 'horizontalWholeAtPress' | 'verticalWholeAtPress' | 'layoutRowsAtPress' | 'geometryAtPress'
+> {
+  return {
+    propertyPanelWidthAtPress: frame.regions.propertiesPanel.width,
+    layoutRowsAtPress: frame.layout.taskGroups,
+    geometryAtPress: frame.geometry,
+    horizontalWholeAtPress: horizontalWholeOf(frame.layout, frame.regions),
+    verticalWholeAtPress: verticalWholeOf(frame.layout, frame.regions),
+  }
+}
+
+// Spec: GR-21
+/** @purity pure */
+export function heldWholeOf(press: PointerPress | null): HeldWholes | null {
+  const axis = press?.on?.scrollbarAxis
+  if (press === null || axis === undefined) return null
+  return {
+    horizontal: axis === 'horizontal' ? press.horizontalWholeAtPress ?? null : null,
+    vertical: axis === 'vertical' ? press.verticalWholeAtPress ?? null : null,
+  }
+}
+
+// Spec: T-289, UN-8, GR-21
+// Trap: the thumb before the entry and the strip before the band; the machine's guards read the kind alone.
+/** @purity pure */
+export function pressedOnOf(on: ScreenPart | null, hit: Hit | null): PressedOn | null {
+  if (on === null) return hit === null ? null : { kind: 'grab', grabTaskGroup: hit.grab, itemId: itemKeyOf(hit.item) }
+  if (on.scrollbarAxis !== undefined) return { kind: 'scrollbarThumb', axis: on.scrollbarAxis }
+  if (on.isTaskGroupGrabStrip === true && on.taskGroupId !== null) return { kind: 'taskGroupGrabStrip', taskGroupId: on.taskGroupId }
+  if (on.entry === PALETTE_GRAB_BAND_ENTRY) return { kind: 'paletteBand' }
+  if (on.entry !== null) return { kind: 'entry', entry: on.entry }
+  if (on.dividerPanel !== null) return { kind: 'panelBorder', panel: on.dividerPanel }
+  return { kind: 'otherPart', part: on.part }
+}
+
+/** @purity semi-pure-mutable */
+export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: PointerInput, frame: FrameValues, on: ScreenPart | null): PointerPress {
+  const session = parts.readSession()
+  const resolving = at.clickCount >= 2 ? 'doubleClick' : 'press'
+  // Trap: without the Task Group Lanes test a bar clipped under the Task Group Panel still takes the press.
+  const hit =
+    on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupArea'
+      ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), resolving, landedLinkIn(session))
+      : null
+  const pressRow = pressedRowOf({ at, hit }, { screen: session.screen, dualCursorFollowing: dualCursorFollowingIn(session), selection: selectedObjectsIn(session) })
+  return {
+    at,
+    hit,
+    on,
+    pressRow,
+    followedTo: { x: at.x, y: at.y },
+    isTaskGroupGrabCarried: false,
+    ...measuredAtPress(frame),
+  }
+}
+
+// Spec: CS-2, T-289, T-023d, FR-052
+/** @purity non-pure */
+export function pointerPressHoldOf() {
+  let pressed: PointerPress | null = null
+  let previewDocument: Document | null = null
+  let heldPropertyPanelWidth: number | null = null
+  return {
+    /** @purity semi-pure-mutable */
+    pressed: (): PointerPress | null => pressed,
+    /** @purity semi-pure-mutable */
+    previewDocument: (): Document | null => previewDocument,
+    /** @purity semi-pure-mutable */
+    heldPropertyPanelWidth: (): number | null => heldPropertyPanelWidth,
+    /** @purity non-pure */
+    hold(press: PointerPress): void {
+      pressed = press
+    },
+    /** @purity non-pure */
+    drop(): void {
+      pressed = null
+    },
+    /** @purity non-pure */
+    follow(input: HumanInput, isFollowing: boolean): void {
+      pressed = followedPressOf(pressed, input, isFollowing)
+    },
+    /** @purity non-pure */
+    moveFollowedBy(by: { readonly dx: number; readonly dy: number }): void {
+      if (pressed === null || pressed.followedTo === undefined) return
+      const followed = pressed.followedTo
+      pressed = { ...pressed, followedTo: { x: followed.x + by.dx, y: followed.y + by.dy } }
+    },
+    // Why: the carry goes back onto the press because UF-30 is pure and cannot remember it.
+    /** @purity non-pure */
+    markTaskGroupGrabCarried(): void {
+      if (pressed !== null) pressed = { ...pressed, isTaskGroupGrabCarried: true }
+    },
+    /** @purity non-pure */
+    holdPreview(hands: Parameters<typeof previewOfHeldPress>[0], pointerAt: { readonly x: number; readonly y: number } | null, context: InputContext, frame: FrameValues): void {
+      previewDocument = previewOfHeldPress(hands, pressed, pointerAt, context, frame)
+      heldPropertyPanelWidth = heldPropertyPanelWidthOf(pressed, pointerAt, context)
+    },
+    /** @purity non-pure */
+    forgetPreview(): void {
+      previewDocument = null
+      heldPropertyPanelWidth = null
+    },
+  }
+}
+
+export type PointerPressHold = ReturnType<typeof pointerPressHoldOf>

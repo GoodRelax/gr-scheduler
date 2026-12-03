@@ -24,6 +24,7 @@ import {
   zoneClockOf,
   lastDayForLength,
   minutesPerWorkingDayOf,
+  nextIssuedUid,
   planActualState,
   taskByUid,
   textOfFinishSide,
@@ -45,6 +46,7 @@ import {
 import {
   DISPLAY_SCALE_STEPS,
   SETTINGS_CONSTANTS,
+  isThemeHue,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { displayScaleFractionOf } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -60,7 +62,6 @@ import {
   NO_PROJECT,
   dayTextOf,
   milestoneGlyphOf,
-  nextIssuedUid,
   placementAt,
   settingOr,
   type InputContext,
@@ -157,10 +158,10 @@ function settledDay(text: string, sideText: SideText): string | null | undefined
 // Why: the color field commits a palette name, an empty text (back to the theme) or one #rrggbb
 // from its custom entrance; only the last is folded into the side of the theme being drawn.
 /** @purity pure */
-function settledColor(text: string, previous: Color | undefined, dark: boolean): Color | undefined {
+function settledColor(text: string, previous: Color | undefined, isDarkTheme: boolean): Color | undefined {
   const held = settledText(text)
   if (held === null) return THEME_COLOR
-  const custom = customColorChosen(previous, held, dark)
+  const custom = customColorChosen(previous, held, isDarkTheme)
   if (custom !== null) return custom
   const palette = { type: 'palette', name: held }
   return isStoredColor(palette) ? palette : undefined
@@ -175,12 +176,12 @@ const TRANSPARENT_NAME = 'transparent'
 function colorCommandsOf(
   text: string,
   previous: Color | undefined,
-  dark: boolean,
+  isDarkTheme: boolean,
   written: (color: Color) => DocumentCommand,
   cleared: DocumentCommand | null,
 ): readonly DocumentCommand[] {
   if (cleared !== null && settledText(text) === TRANSPARENT_NAME) return [cleared]
-  const color = settledColor(text, previous, dark)
+  const color = settledColor(text, previous, isDarkTheme)
   return color === undefined ? [] : [written(color)]
 }
 
@@ -375,13 +376,13 @@ function commandsFromStyleColor(
   uid: number,
   isStroke: boolean,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
   const written = (color: Color): DocumentCommand => isStroke
     ? { type: 'editTaskStyle', taskUid: uid, set: { stroke: strokeWith(style.stroke, { color }) } }
     : { type: 'editTaskStyle', taskUid: uid, set: { fill: paintWithColor(style.fill, color) } }
   const cleared: DocumentCommand = { type: 'editTaskStyle', taskUid: uid, clear: [isStroke ? '/stroke' : '/fill'] }
-  return colorCommandsOf(text, (isStroke ? style.stroke : style.fill)?.color, dark, written, cleared)
+  return colorCommandsOf(text, (isStroke ? style.stroke : style.fill)?.color, isDarkTheme, written, cleared)
 }
 
 /** @purity pure */
@@ -389,7 +390,7 @@ function commandFromVisualColumn(
   task: Task,
   column: string,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
   const uid = task.uid
   const style = task.grs.style
@@ -402,7 +403,7 @@ function commandFromVisualColumn(
     }
     case 'grs.style.stroke.color':
     case 'grs.style.fill.color':
-      return commandsFromStyleColor(style, uid, column === 'grs.style.stroke.color', text, dark)
+      return commandsFromStyleColor(style, uid, column === 'grs.style.stroke.color', text, isDarkTheme)
     case 'grs.style.stroke.widthPx': {
       const strokeWidthPx = settledNumber(text)
       if (strokeWidthPx === undefined) return []
@@ -420,7 +421,7 @@ function commandFromGroupColumn(
   group: TaskGroup,
   column: string,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
   const taskGroupId = group.id
   switch (column) {
@@ -433,7 +434,7 @@ function commandFromGroupColumn(
       ]
     }
     case 'style.color':
-      return colorCommandsOf(text, group.style?.color, dark, (color) => ({ type: 'editTaskGroup', taskGroupId, set: { style: { color } } }), {
+      return colorCommandsOf(text, group.style?.color, isDarkTheme, (color) => ({ type: 'editTaskGroup', taskGroupId, set: { style: { color } } }), {
         type: 'editTaskGroup',
         taskGroupId,
         clear: ['/style'],
@@ -473,7 +474,7 @@ function commandFromHighlightBoxColumn(
   box: HighlightBox,
   column: string,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
   const id = box.id
   const number = settledNumber(text) ?? undefined
@@ -487,13 +488,13 @@ function commandFromHighlightBoxColumn(
     case 'id':
       return [{ type: 'bringHighlightBoxToFront', highlightBoxId: id }]
     case 'style.stroke.color':
-      return colorCommandsOf(text, stroke?.color, dark, (color) => edit({ stroke: strokeWith(stroke, { color }) }), {
+      return colorCommandsOf(text, stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(stroke, { color }) }), {
         type: 'editHighlightBox',
         highlightBoxId: id,
         clear: ['/style/stroke'],
       })
     case 'style.fill.color':
-      return colorCommandsOf(text, fill.color, dark, (color) => edit({ fill: paintWithColor(fill, color) }), null)
+      return colorCommandsOf(text, fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(fill, color) }), null)
     case 'style.stroke.widthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
     case 'style.fill.opacityPercent':
@@ -510,7 +511,7 @@ function commandFromCommentBoxColumn(
   box: CommentBox,
   column: string,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
   const id = box.id
   const number = settledNumber(text) ?? undefined
@@ -527,7 +528,7 @@ function commandFromCommentBoxColumn(
       ]
     }
     default:
-      return commandFromCommentBoxStyle(column, { text, number, dark }, box.style, edit)
+      return commandFromCommentBoxStyle(column, { text, number, isDarkTheme }, box.style, edit)
   }
 }
 
@@ -538,18 +539,18 @@ type CommentBoxStyleEdit = (
 /** @purity pure */
 function commandFromCommentBoxStyle(
   column: string,
-  typed: { readonly text: string; readonly number: number | undefined; readonly dark: boolean },
+  typed: { readonly text: string; readonly number: number | undefined; readonly isDarkTheme: boolean },
   style: CommentBox['style'],
   edit: CommentBoxStyleEdit,
 ): readonly DocumentCommand[] {
-  const { text, number, dark } = typed
+  const { text, number, isDarkTheme } = typed
   switch (column) {
     case 'style.stroke.color':
-      return colorCommandsOf(text, style.stroke?.color, dark, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
+      return colorCommandsOf(text, style.stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
     case 'style.fill.color':
-      return colorCommandsOf(text, style.fill.color, dark, (color) => edit({ fill: paintWithColor(style.fill, color) }), null)
+      return colorCommandsOf(text, style.fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(style.fill, color) }), null)
     case 'style.font.color':
-      return colorCommandsOf(text, style.font.color, dark, (color) => edit({ font: { color } }), null)
+      return colorCommandsOf(text, style.font.color, isDarkTheme, (color) => edit({ font: { color } }), null)
     case 'style.stroke.widthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(style.stroke, { widthPx: number }) })]
     case 'style.fill.opacityPercent':
@@ -564,14 +565,14 @@ function commandFromCommentBoxStyle(
 type BoxKey = Extract<FieldCommit['key'], { holder: 'commentBox' | 'highlightBox' }>
 
 /** @purity pure */
-function commandFromBoxColumn(schedule: ScheduleData, key: BoxKey, text: string, dark: boolean): readonly DocumentCommand[] {
+function commandFromBoxColumn(schedule: ScheduleData, key: BoxKey, text: string, isDarkTheme: boolean): readonly DocumentCommand[] {
   const id = key.id
   if (key.holder === 'commentBox') {
     const held = (schedule.commentBoxes ?? []).find((one) => one.id === id)
-    return held === undefined ? [] : commandFromCommentBoxColumn(held, key.column, text, dark)
+    return held === undefined ? [] : commandFromCommentBoxColumn(held, key.column, text, isDarkTheme)
   }
   const box = (schedule.highlightBoxes ?? []).find((held) => held.id === id)
-  return box === undefined ? [] : commandFromHighlightBoxColumn(box, key.column, text, dark)
+  return box === undefined ? [] : commandFromHighlightBoxColumn(box, key.column, text, isDarkTheme)
 }
 
 // Spec: FR-009, CM-38, S-118, TX-3, IMPS-349, IMPS-351
@@ -606,27 +607,11 @@ function commandFromDependencyField(key: DependencyKey, text: string, context: I
   return commandFromDependencyColumn(link, key.column, text, context)
 }
 
-type ThemeHueName = NonNullable<DocumentSettings['themeHue']>
-
-// Why: themeHue is a name of table T-305 now (CR-851); a Record over the type, so a new name fails to compile here.
-const THEME_HUE_NAMES: Readonly<Record<ThemeHueName, true>> = {
-  blue: true,
-  blueGreen: true,
-  green: true,
-  yellowGreen: true,
-  yellow: true,
-  orange: true,
-  red: true,
-  redPurple: true,
-  purple: true,
-  indigo: true,
-}
-
 // Spec: IMPS-156, DR-5
 /** @purity pure */
 function commandFromThemeHue(text: string): readonly DocumentCommand[] {
-  if (!Object.prototype.hasOwnProperty.call(THEME_HUE_NAMES, text)) return []
-  return [{ type: 'editDocumentSettings', set: { themeHue: text as ThemeHueName } }]
+  if (!isThemeHue(text)) return []
+  return [{ type: 'editDocumentSettings', set: { themeHue: text } }]
 }
 
 // Spec: IMPS-573, IMPS-574
@@ -990,7 +975,7 @@ function commandsFromDisplayTimeZone(text: string, settings: DocumentSettings): 
   const slot = Number(text.slice(0, at))
   if (at < 0 || !Number.isInteger(slot)) return []
   const held = settings.additionalTimeZones ?? []
-  const slots = [0, 1, 2, 3].map((one) => {
+  const slots = [0, 1, 2, 3].map(/** @purity pure */ (one) => {
     const zone = held[one]
     return zone === undefined ? '' : timeZoneKeyOf(zone)
   })

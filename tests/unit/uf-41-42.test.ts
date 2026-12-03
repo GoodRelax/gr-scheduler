@@ -57,7 +57,7 @@ const T_024A_OP2_ROUTES = ['chooser', 'drop'] as const satisfies readonly OpenRo
 
 const T_024A_OP13_ROUTE = 'reopen' as const satisfies OpenRoute
 
-// Why: OP-15 -- opens the OP-2 file chooser and reads the chosen file to overlay it (MUST).
+// Spec: OP-15, OP-2
 const T_024A_OP15_ROUTE = 'baseline' as const satisfies OpenRoute
 
 const IF_3_OPENED_STATES = [
@@ -573,8 +573,8 @@ describe('table T-340 SX-1 -- what may become the file FR-060 overwrites', () =>
       const stand = storeThat({ chosen: writtenTo({ kind: 'none' }) })
       await saved(stand.store, chosenRequest(row.form, { text: 'A' }, 'a'))
       const write = argumentOf(stand.calls, 'writeChosenFile') as ChosenFileWrite
-      expect(typeof write.shouldBecomeOpenedFile, row.id).toBe('boolean')
-      if (!row.isSaved) expect(write.shouldBecomeOpenedFile, row.id).toBe(false)
+      expect(typeof write.isBecomingOpenedFile, row.id).toBe('boolean')
+      if (!row.isSaved) expect(write.isBecomingOpenedFile, row.id).toBe(false)
     }
   })
 

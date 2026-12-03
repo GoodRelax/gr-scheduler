@@ -52,6 +52,7 @@ async function withDifferenceReview(): Promise<PaletteStage> {
   return built
 }
 
+// Spec: FR-029, T-280, U-56, U-61
 describe('DFC-2260 -- the manuscript these cases are driven by', () => {
   it('FR-029 still states the faint rule, and T-280 still refuses another surface while U-56 / U-61 awaits', () => {
     expect(REQUIREMENTS).toContain(FR_029_FAINT)
@@ -60,6 +61,7 @@ describe('DFC-2260 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: FR-029, IC-62, IC-41, U-56, RO-1, U-61, U-54, IC-95
 describe('DFC-2260 -- FR-029 the palette entrances beside a surface that awaits an answer', () => {
   it('control: with no surface standing, IC-62 and IC-41 are not faint', async () => {
     const built = await paletteStage()
@@ -105,6 +107,7 @@ describe('DFC-2260 -- FR-029 the palette entrances beside a surface that awaits 
   })
 })
 
+// Spec: T-280, IC-62, U-56, RO-1, IC-41, RS-27
 describe('DFC-2260 -- T-280 pressing a faint entrance', () => {
   it('IC-62 while U-56 awaits: it is no surface entry (CR-722 RO-1), so nothing is told and U-56 stays', async () => {
     const built = await withOpenChooser()

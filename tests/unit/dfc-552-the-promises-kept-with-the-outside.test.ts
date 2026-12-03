@@ -33,6 +33,7 @@ const newerDocument = (): Record<string, any> => {
   return document
 }
 
+// Spec: FR-073, FR-022, AM-8, RS-63
 describe('FR-073 / FR-022 / AM-8 (DFC-552 3) -- a newer version handed to importDocument is received and opened, in every shape', () => {
   const shapes: readonly (readonly [string, (document: Record<string, any>) => unknown])[] = [
     ['{ text }', (document) => ({ text: JSON.stringify(document) })],
@@ -67,6 +68,7 @@ describe('FR-073 / FR-022 / AM-8 (DFC-552 3) -- a newer version handed to import
   })
 })
 
+// Spec: IF-5, IO-6, CHN-9
 describe('IF-5 / IO-6 / CHN-9 (DFC-552 4) -- the browser clipboard answers a refusal and does not throw', () => {
   const text = { kind: 'text', text: 'hello' } as never
 

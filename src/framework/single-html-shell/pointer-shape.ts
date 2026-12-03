@@ -8,7 +8,9 @@ import { regionAtPointer } from '../../entity/layout-engine/screen-regions/scree
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { PointerPress } from '../../adapter/input-command-translator/input-command-translator'
 import type { ScreenPart } from '../../adapter/screen-renderer/screen-renderer'
-import { dualCursorFollowingIn, type FrameLoopHands, type FrameValues } from './frame-loop'
+import type { FrameLoopHands, FrameValues } from './frame-loop'
+import type { WindowGrab } from './tool-windows-hold'
+import { dualCursorFollowingIn } from './screen-session-queries'
 
 type PointerFallback = 'ew-resize' | 'move' | 'pointer' | 'grab'
 
@@ -146,20 +148,20 @@ function squarePointer(
   path: string,
   ink: PointerInk,
   join: 'round' | 'miter',
-  mirrored: boolean,
+  isMirrored: boolean,
   hotspot: { readonly x: number; readonly y: number },
   fallback: PointerFallback,
 ): DrawnPointer {
   const { fill, outline } = POINTER_INKS[ink]
   // Why: S-297 is in the image's own pixels, so the grid's units carry it back up by the stretch's ratio.
   const edge = (NOT_STORED_END_POINTER_SIZES['S-297'] * POINTER_GRID) / side
-  const mirror = mirrored ? ` transform='matrix(-1 0 0 1 ${POINTER_GRID} 0)'` : ''
+  const mirror = isMirrored ? ` transform='matrix(-1 0 0 1 ${POINTER_GRID} 0)'` : ''
   const picture =
     `<svg xmlns='http://www.w3.org/2000/svg' width='${side}' height='${side}' ` +
     `viewBox='0 0 ${POINTER_GRID} ${POINTER_GRID}'>` +
     `<path d='${path}'${mirror} fill='${fill}' stroke='${outline}' ` +
     `stroke-width='${edge}' stroke-linejoin='${join}'/></svg>`
-  const across = (mirrored ? POINTER_GRID - hotspot.x : hotspot.x) * (side / POINTER_GRID)
+  const across = (isMirrored ? POINTER_GRID - hotspot.x : hotspot.x) * (side / POINTER_GRID)
   const down = hotspot.y * (side / POINTER_GRID)
   return pointerCursor(picture, across, down, fallback)
 }
@@ -294,6 +296,26 @@ export function pointerImageOf(
   }
 }
 
+const WINDOW_GRAB_POINTERS: { readonly [R in Exclude<WindowGrab['region'], 'titleBand'>]: PointerRow } = {
+  left: 'PK-12',
+  right: 'PK-12',
+  top: 'PK-13',
+  bottom: 'PK-13',
+  topLeft: 'PK-14',
+  bottomRight: 'PK-14',
+  topRight: 'PK-15',
+  bottomLeft: 'PK-15',
+  columnBorder: 'PK-10',
+}
+
+// Spec: IMPS-1634, IMPS-1638
+// Why: the title band keeps the host's pointer (CR-621 decision 11); an edge or a border names its row.
+/** @purity pure */
+export function windowGrabPointerOf(on: ScreenPart | null): PointerShape | null {
+  const region = on?.windowGrab?.region
+  return region === undefined || region === 'titleBand' ? null : pointerImageOf(WINDOW_GRAB_POINTERS[region])
+}
+
 type HighlightBoxPart = NonNullable<Grabbed['boxPart']>
 
 // Spec: HB-8, HB-9, HB-10, HB-11, HB-12, FR-106, IMPS-1637
@@ -315,8 +337,8 @@ function highlightBoxPointerRowOf(part: HighlightBoxPart | undefined): PointerRo
 
 // Spec: IN-2, FR-106, IMPS-1629, IMPS-1630, IMPS-1631, IMPS-1632, IMPS-1633, IMPS-1644, IMPS-1645, IMPS-1427, IMPS-1428
 /** @purity pure */
-export function pointerRowOf(hit: Grabbed | null, armed: boolean): PointerRow | null {
-  if (armed || hit === null) return null
+export function pointerRowOf(hit: Grabbed | null, isArmed: boolean): PointerRow | null {
+  if (isArmed || hit === null) return null
   if (hit.grab === 'GR-14' && hit.item.kind === 'highlightBox') return highlightBoxPointerRowOf(hit.boxPart)
   if (hit.grab === 'GR-14' && hit.item.kind === 'commentBox') return hit.boxPart?.kind === 'anchor' ? 'PK-11' : 'PK-8'
   if (hit.grab === 'PTL-10') return hit.item.kind === 'parentTaskLink' && !hit.item.isStated ? 'PK-18' : 'PK-17'

@@ -46,6 +46,7 @@ const shownSession = (): ScreenSession => step(emptyScreenSession, entered(true)
 const wordOf = (words: typeof GENERATED_WORDS, language: string): string | undefined =>
   words['dropCue']?.find((one) => one.part === 'dropToOpen')?.text?.[language]
 
+// Spec: T-024a, OP-17, OP-2, T-337, UZ-1, T-103, U-68, T-280, S-553, S-214, IC-1
 describe('CR-727 the manuscript these cases are driven by', () => {
   it('T-024a OP-17 still says it, word for word', () => {
     for (const clause of [OP_17_SHOW, OP_17_HIDE, OP_17_REFUSED, OP_17_NOT_SAVED, OP_17_AREA, OP_17_SAME_UI]) {
@@ -91,6 +92,7 @@ describe('CR-727 the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: FR-087, OP-17, T-280
 describe(`FR-087 OP-17 -- ${OP_17_SHOW.slice(-60)}`, () => {
   it('starts hidden (T-280: hidden is the initial state)', () => {
     expect(emptyScreenSession.screen.dropCueDisplayState.kind).toBe('hidden')
@@ -111,6 +113,7 @@ describe(`FR-087 OP-17 -- ${OP_17_SHOW.slice(-60)}`, () => {
   })
 })
 
+// Spec: FR-087, OP-17
 describe(`FR-087 OP-17 -- ${OP_17_REFUSED.slice(-60)}`, () => {
   it('fileDragEntered with isOpenAccepted false leaves the cue hidden, same reference', () => {
     const next = step(emptyScreenSession, entered(false))
@@ -124,6 +127,7 @@ describe(`FR-087 OP-17 -- ${OP_17_REFUSED.slice(-60)}`, () => {
   })
 })
 
+// Spec: FR-087, OP-17
 describe(`FR-087 OP-17 -- ${OP_17_HIDE.slice(-60)}`, () => {
   it('fileDragLeft (out of the window, or dropped) hides a shown cue', () => {
     const next = step(shownSession(), LEFT)
@@ -138,6 +142,7 @@ describe(`FR-087 OP-17 -- ${OP_17_HIDE.slice(-60)}`, () => {
   })
 })
 
+// Spec: FR-087, OP-17
 describe(`FR-087 OP-17 -- ${OP_17_NOT_SAVED.slice(-60)}`, () => {
   it.each([
     ['fileDragEntered', () => step(emptyScreenSession, entered(true))],
@@ -159,6 +164,7 @@ describe(`FR-087 OP-17 -- ${OP_17_NOT_SAVED.slice(-60)}`, () => {
   })
 })
 
+// Spec: FR-087, OP-17, U-32
 describe(`FR-087 OP-17 -- ${OP_17_AREA} (U-32), one cue whatever the file count, the dictionary word`, () => {
   it('the view has no cue while hidden', () => {
     expect(viewOf(emptyScreenSession).dropCue).toBeUndefined()

@@ -239,9 +239,7 @@ describe('SD-3: every event x every value x every task group relation equals tab
 })
 
 describe('SD-3: a cell the table leaves empty writes nothing (the same reference)', () => {
-  // Spec: IMPS-222, ZE-2
-  // Why: IMPS-222 -- table T-328 has no vertical zoom-out event; its one zoom event names none of the ZE-2
-  // zoom-out inputs (IC-14, SK-16c), so only the zoom-in moves the hiddenUntilZoomIn task group below.
+  // Spec: IMPS-222, ZE-2, T-328, IC-14, SK-16c
   it('a vertical zoom-out sends no event of the table, so it writes no show mode (FR-031, IMPS-222, ZE-2)', () => {
     const zoomEvents = EVENTS.filter((e) => /zoom/i.test(e.key))
     expect(zoomEvents.map((e) => e.key)).toEqual(['verticalZoomInRequested'])

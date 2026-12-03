@@ -160,11 +160,13 @@ graph RL
 | CP-53 | `UseCase` | `MergeSchedules` | `UC-014` の UseCase。<br>同じマスタの前回の取り込みから消えたタスクの名を挙げる | 表 T-064 の `PI-53` | `UC-014` / 表 T-032 の `MG-11` | UC-014, FR-056 |
 | CP-54 | `UseCase` | `OperateThroughAgentApi` | `UC-012` の UseCase。<br>書き込みの経路の拒否を、AI エージェントに返す理由と規則の行へ写す | 表 T-064 の `PI-54` | `UC-012` / 表 T-400 の `AV-4` | UC-012, FR-028, FR-064 |
 | CP-55 | `UseCase` | `RunDelayDiagnostics` | `UC-015` の UseCase。<br>文書の暦で遅延診断を求める | 表 T-064 の `PI-55` | `UC-015` / `FR-130` | UC-015, FR-130 |
+| CP-56 | `UseCase` | `ConsultAiOnSchedule` | `UC-013` の UseCase。<br>作成者の次の取り消しが戻す段が、AI エージェントの適用した変更かを答える | 表 T-064 の `PI-56` | `UC-013` / `FR-031` / 表 T-107 の `AM-9` | UC-013, FR-031 |
 
-`CP-42`〜`CP-55` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
+`CP-42`〜`CP-56` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
 UseCase の名は見出しの括弧の名を写したものである。  
 ⚠️ `CP-51`（`UC-010`）・`CP-52`（`UC-011`）・`CP-55`（`UC-015`）は改名の前の名のままであり、`UC-016`〜`UC-024` は同じ名の UseCase をまだ持たない（仮: OPQ-26）。  
-`UC-013` は同じ名の UseCase をまだ持たない —— 結果は「受け入れた変更を文書に記録する」であり（会話から変更の理由は残さない）、同じ名の UseCase を作る。  
+⭐ `CP-56`（`UC-013`）の結果は「受け入れた変更を文書に記録する」であり、会話から変更の理由は残さない。  
+作成者は変更を、取り消し（表 T-230 の `RD-1`）で確かめて戻す。  
 各コンポーネントの内側のユニットと、公開するインターフェースは Chapter 5.3 が宣言する。  
 本表が定めるのはコンポーネントの境界だけである。  
 ⭐ 本表の `正` の欄は、そのコンポーネントの寸法と規則の根拠がどの表と要求に在るかを示す。  
@@ -277,9 +279,9 @@ traces: FR-062, FR-065, FR-067, NFR-011
 
 | 行 ID | 語 | 定義 | 本設計での全数 |
 | --- | --- | --- | --- |
-| SU-1 | **コンポーネント** | **フォルダの外へ見せる公開エントリを 1 つ持つもの**（規則は本節が MUST で定める）。<br>⚠️ **公開メンバを持たないものもある** —— `CP-25` は Vite の入口であり、他から呼ばれるメンバを持たない（`PI-25`） | **51。<br>** 全数は 表 T-062、公開する名前は 表 T-064 |
+| SU-1 | **コンポーネント** | **フォルダの外へ見せる公開エントリを 1 つ持つもの**（規則は本節が MUST で定める）。<br>⚠️ **公開メンバを持たないものもある** —— `CP-25` は Vite の入口であり、他から呼ばれるメンバを持たない（`PI-25`） | **52。<br>** 全数は 表 T-062、公開する名前は 表 T-064 |
 | SU-2 | **モジュール** | **複数のユニットを束ねた、コンポーネントの一部。<br>** 外へは公開しない | ⭐ **0** |
-| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **199。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
+| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **219。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
 
 **入れ子は コンポーネント ＞ モジュール ＞ ユニット である。**  
 **モジュールは任意の中間段であり、無いときはコンポーネントが直にユニットを持つ。**
@@ -332,7 +334,7 @@ Vite の入口は `single-html-shell.ts` である —— 表 T-062 の `CP-25` 
 本節は `src/` だけを持つ。
 
 ディレクトリ構成を次に示す。  
-51 のフォルダは 表 T-062 の 51 コンポーネントと 1 対 1 である。
+52 のフォルダは 表 T-062 の 52 コンポーネントと 1 対 1 である。
 
 ```text
 src/
@@ -350,6 +352,7 @@ src/
                       show-confidential-schedule/ · exchange-with-wbs-master/
                       save-and-share-document/ · merge-schedules/
                       operate-through-agent-api/ · run-delay-diagnostics/
+                      consult-ai-on-schedule/
   adapter/            agent-api-endpoint/ · input-command-translator/ · svg-renderer/
                       document-codec/ · image-exporter/ · file-gateway/
                       clipboard-gateway/ · screen-renderer/ · mcp-tool-translator/
@@ -358,7 +361,7 @@ src/
                       canvas-rasterizer/ · dom-screen-surface/ · mcp-relay-server/
 ```
 
-ユニットを割った理由を 表 T-063 に、ユニットの全数を 表 T-075 に、51 コンポーネントの公開インターフェースを 表 T-064 に、層をまたぐ 8 本を 表 T-065 に示す。
+ユニットを割った理由を 表 T-063 に、ユニットの全数を 表 T-075 に、52 コンポーネントの公開インターフェースを 表 T-064 に、層をまたぐ 8 本を 表 T-065 に示す。
 
 **表 T-063 が持つのは、割った理由だけである。**  
 ⚠️ **層をまたぐインターフェースの 8 ファイルは本表に行を持たない** —— 割った理由が「宣言の置き場」の 1 つしか無く、その規則を 表 T-065 の後で本節が定めるからである。
@@ -372,7 +375,7 @@ src/
 | UT-3 | `NotifyChangeWatchers` | `notify-change-watchers.ts` ／ `change-notice.ts` | **純粋性**（`LY-3`）。<br>⚠️ 選び方の規則は 表 T-035 の `AG-6` にある。<br>値だけで決まる |
 | UT-4 | `AgentApiEndpoint` | `agent-api-endpoint.ts` ／ `agent-api-members.ts` ／ `relayed-call.ts` | **純粋性ではない** —— 表 T-075 のとおり 3 つとも同じである。<br>設置は `FR-065`（既定で公開しない）が、28 メンバは 表 T-107 が、取次が運んだ呼び出しの受け方は 表 T-035 の `AG-12` が縛るので、変更の理由が別である |
 | UT-5 | `DocumentCodec` | `document-codec.ts` ／ `json-codec.ts` ／ `mspdi-codec.ts` ／ `embedded-html-codec.ts` | **一部は純粋性** —— `GRS HTML` だけが `AppShellSource` を呼ぶ。<br>**残りは形式ごとに正が別だからである** —— `GRS JSON` は `FR-024`、`MSPDI` は交換相手のスキーマ、`GRS HTML` は `FR-067` |
-| UT-6 | `SingleHtmlShell` | `single-html-shell.ts` ／ `frame-loop.ts` ／ `session-effects.ts` ／ `pointer-shape.ts` ／ `held-press-preview.ts` ／ `browser-stored-values.ts` ／ `interaction-record.ts` ／ `view-place.ts` ／ `frame-clock-wakes.ts` ／ `field-entry.ts` ／ `document-file-flow.ts` ／ `watermark-unlock.ts` ／ `task-group-band-ceiling-cache.ts` ／ `copy-and-paste.ts` ／ `agent-api-relay-link.ts` ／ `parent-task-hold.ts` ／ `shown-tasks-hold.ts` ／ `beneath-picture-hold.ts` ／ `delay-diagnostics-report-window.ts` ／ `resource-list-window.ts` | **純粋性ではない** —— 表 T-075 のとおり `held-press-preview.ts` は `semi-pure-mutable` で、ほかは `non-pure` である。<br>起動は `FR-067` と `FR-065` が、フレームの走行は 表 T-060 の `LY-5` と 5.6 の ADR-001 が縛るので、変更の理由が別である。<br>`session-effects.ts` は、副作用の名の全数（表 T-280 ・ 表 T-286 ・ 表 T-289 ・ 表 T-290 ・ 表 T-292 ・ 表 T-293 の状態遷移表の升）と、返った順に 1 つずつ実行すること（表 T-249 の `SF-6`）を負い、フレームの回し方とは変更の理由が互いに素である（表 T-276 の `UD-1`）—— 「副作用が 2 度実行された」「種類の漏れが型検査を通った」は本ファイル、「書き込みの中身が違う」は `frame-loop.ts` の実行の行である（`UD-5`）。<br>`frame-loop.ts` の周期から、変更の理由が別の塊を兄弟へ出した（`UD-1`）—— ブラウザーに残す値は 表 T-206 の `S-99`〜`S-99c` の鍵と読めないときの扱いが、ポインターの形は 表 T-269 と 表 T-266 の欄が、表示の場所は `OP-10` と `FR-055` が、透かしの解除は `FR-020` と `S-99c`・`S-101` が、縦軸のズームの天井の使い回しは 表 T-071 の `CA-1` が、掴んで動かす間の先の描画は 表 T-023d が、操作の記録は `FR-102` と 表 T-295 が、時間でフレームを起こす待ちは 表 T-078 の `FT-4` が、名前付けと入力欄は 表 T-292 が、文書のファイルの流れは 表 T-290 と 表 T-024・表 T-024a が、コピーと貼り付けは `FR-033` が、取次へ繋ぐ口は 表 T-035 の `AG-12` が、親タスクと子タスクの見せ方と混ざった選択の 2 択は `FR-135` と 表 T-351 が、日程抽出のチェックは 表 T-353 と `SJ-0` が、下の絵の使い回しは 表 T-071 の `CA-1` の ③ が、遅延診断レポートの窓の入口は `01-04-requirements.md` の 表 T-346 が、担当リストのウィンドウの入口は同書の 表 T-370 が変わったときに書き直す。<br>兄弟が共有する語彙は `frame-loop.ts` に置き、`frame-loop.ts` が兄弟の名を出し直す。<br>兄弟は閉包の値を、`frame-loop.ts` が 1 度だけ作る手の束（`FrameLoopHands`）から読む —— 状態を覚える兄弟は自分の値だけを持つ小さな作り手であり、ほかは手の束を引数で受ける関数である。<br> ⚠️ **割らないと 1 つのユニットが複数の事柄を負い、`R2.2` に反する** —— 5.2 の分割基準が、ユニットの側でも同じことを言う |
+| UT-6 | `SingleHtmlShell` | `single-html-shell.ts` ／ `frame-loop.ts` ／ `session-effects.ts` ／ `pointer-shape.ts` ／ `held-press-preview.ts` ／ `browser-stored-values.ts` ／ `interaction-record.ts` ／ `view-place.ts` ／ `frame-clock-wakes.ts` ／ `field-entry.ts` ／ `document-file-flow.ts` ／ `watermark-unlock.ts` ／ `task-group-band-ceiling-cache.ts` ／ `copy-and-paste.ts` ／ `agent-api-relay-link.ts` ／ `parent-task-hold.ts` ／ `shown-tasks-hold.ts` ／ `beneath-picture-hold.ts` ／ `delay-diagnostics-report-window.ts` ／ `resource-list-window.ts` ／ `clock-readers.ts` ／ `outcome-notices-and-questions.ts` ／ `screen-session-queries.ts` ／ `tool-windows-hold.ts` ／ `search-hit-jump.ts` ／ `task-group-grab-scroll.ts` ／ `drawn-picture-hold.ts` ／ `command-palette-place.ts` ／ `pointer-press-hold.ts` ／ `delay-diagnostics-hold.ts` ／ `under-pointer-hold.ts` ／ `input-reception.ts` ／ `input-context-collection.ts` ／ `action-carry-out.ts` ／ `shell-answers-on-entry-release.ts` ／ `document-write-gate.ts` ／ `frame-run.ts` ／ `export-scene.ts` | **純粋性ではない** —— 表 T-075 のとおり `held-press-preview.ts` と `clock-readers.ts` は `semi-pure-mutable`、`outcome-notices-and-questions.ts` と `screen-session-queries.ts` は `pure` で、ほかは `non-pure` である。<br>起動は `FR-067` と `FR-065` が、フレームの走行は 表 T-060 の `LY-5` と 5.6 の ADR-001 が縛るので、変更の理由が別である。<br>`session-effects.ts` は、副作用の名の全数（表 T-280 ・ 表 T-286 ・ 表 T-289 ・ 表 T-290 ・ 表 T-292 ・ 表 T-293 の状態遷移表の升）と、返った順に 1 つずつ実行すること（表 T-249 の `SF-6`）を負い、フレームの回し方とは変更の理由が互いに素である（表 T-276 の `UD-1`）—— 「副作用が 2 度実行された」「種類の漏れが型検査を通った」「どの手に渡したか」は本ファイル、「書き込みの中身が違う」は手を持つ兄弟（`document-write-gate.ts` ほか）の行である（`UD-5`）。<br>`frame-loop.ts` の周期から、変更の理由が別の塊を兄弟へ出した（`UD-1`）—— ブラウザーに残す値は 表 T-206 の `S-99`〜`S-99c` の鍵と読めないときの扱いが、ポインターの形は 表 T-269 と 表 T-266 の欄が、表示の場所は `OP-10` と `FR-055` が、透かしの解除は `FR-020` と `S-99c`・`S-101` が、縦軸のズームの天井の使い回しは 表 T-071 の `CA-1` が、掴んで動かす間の先の描画は 表 T-023d が、操作の記録は `FR-102` と 表 T-295 が、時間でフレームを起こす待ちは 表 T-078 の `FT-4` が、名前付けと入力欄は 表 T-292 が、文書のファイルの流れは 表 T-290 と 表 T-024・表 T-024a が、コピーと貼り付けは `FR-033` が、取次へ繋ぐ口は 表 T-035 の `AG-12` が、親タスクと子タスクの見せ方と混ざった選択の 2 択は `FR-135` と 表 T-351 が、日程抽出のチェックは 表 T-353 と `SJ-0` が、下の絵の使い回しは 表 T-071 の `CA-1` の ③ が、遅延診断レポートの窓の入口は `01-04-requirements.md` の 表 T-346 が、担当リストのウィンドウの入口は同書の 表 T-370 が、入力の受け取りは 表 T-078 の `FT-1` と 表 T-283 が、入力の文脈は `PI-18` の `InputContext` が、動作は 表 T-036 が、シェルが答える入口は 表 T-109 が、書き込みの門は `WS-2`・`WS-6`・`WS-7` と 表 T-230 が、フレームの走行は 表 T-078 の契機と `BO-1` と 表 T-068 が、書き出しの絵は `FR-080`・`EP-11`・`EP-12` が、ウィンドウの状態は 表 T-335 が、検索の飛びは 表 T-332 が、告げる理由と問いは 表 T-233 が、セッションの問い合わせは `PI-39` が、遅延診断の保持は `FR-130` と `S-445` が、押しは `CS-2` と 表 T-289 が、パレットの置き場は `FR-053` が、ポインタの下は `EZ-2` と `IN-3` と 表 T-023d が、描いた絵の使い回しは 表 T-071 の `CA-1` が、掴んだタスクグループの端のスクロールは `HF-15` が、宿主の時計の読みは `FT-4` 以外の時刻の読み（`WT-9`・`DV-12` ほか）が変わったときに書き直す。<br>兄弟が共有する型と手の束は `frame-loop.ts` に置き、値の語彙はそれを持つ兄弟に置く。<br>`frame-loop.ts` は外の取り込み手のために兄弟の名を出し直し、兄弟は `frame-loop.ts` から型だけを取り込む。<br>兄弟は閉包の値を、`frame-loop.ts` が 1 度だけ作る手の束（`FrameLoopHands` ・ `FrameLoopParts`）から読む —— 状態を覚える兄弟は自分の値だけを持つ小さな作り手であり、ほかは手の束を引数で受ける関数である。<br> ⚠️ **割らないと 1 つのユニットが複数の事柄を負い、`R2.2` に反する** —— 5.2 の分割基準が、ユニットの側でも同じことを言う |
 | UT-7 | `ScreenRenderer` | `screen-renderer.ts` と、UI パーツごとのファイル（全数は 表 T-075） | **純粋性ではない** —— 表 T-075 のとおりどれも同じである。<br>**UI パーツごとに縛る要求が別なので割った**（`UT-2` と同じ形である）—— ヘルプの規則が変わってもプロパティパネルの規則は変わらない。<br>検索ウィンドウは、中身（`search-panel.ts`）と、列のフィルターと並べ替え（`search-table-filters.ts`）の 2 つに割った —— 列のフィルターの規則（`FR-151` の 表 T-330 の `SV-7`・`SV-8`）が変わっても、パネルの中身の組み立ては変わらない |
 | UT-8 | `SvgRenderer` | `svg-renderer.ts` と、描く物ごとのファイル（全数は 表 T-075） | **純粋性ではない** —— 表 T-075 のとおりどれも同じである。<br>**描く物ごとに縛る要求が別なので割った**（表 T-276 の `UD-1`）—— 格子の規則（`FR-089`）が変わってもタスクの図の規則（`FR-013`・`FR-075`）は変わらない。<br>依存線をタスクの図と同じユニットに置くのは、両者が同じ変更で動いてきたからである |
 | UT-9 | `EditDocument` | `edit-task.ts` と要求ごとの 5 ファイル ／ `edit-task-group.ts` と要求ごとの 4 ファイル | **純粋性ではない** —— 表 T-075 のとおり 11 とも同じである。<br>**1 つの集約の中でも、要求ごとに変更の理由が別なので割った**（表 T-276 の `UD-1`）—— 完了率の式（`FR-012`）が変わっても、予定と実績の置き方（`FR-011`・`FR-103`）は変わらない。<br>`FR-011` と `FR-103` は同じ変更で動いてきたので 1 つのユニットに置き、`FR-058` の規則は `FR-085` の分岐の中にあるので 1 つのユニットに置いた |
@@ -507,6 +510,7 @@ src/
 | UF-219 | `MergeSchedules` | `merge-schedules.ts` | `pure` | `CP-53` | — |
 | UF-220 | `OperateThroughAgentApi` | `operate-through-agent-api.ts` | `pure` | `CP-54` | — |
 | UF-221 | `RunDelayDiagnostics` | `run-delay-diagnostics.ts` | `pure` | `CP-55` | — |
+| UF-222 | `ConsultAiOnSchedule` | `consult-ai-on-schedule.ts` | `pure` | `CP-56` | — |
 | UF-27 | `AgentApiEndpoint` | `agent-api-endpoint.ts` | `non-pure` | 設置と公開点の管理 | `FR-064`（`OW-3`）・`FR-065`（`OW-2`）・`FR-365`（`OW-2`） |
 | UF-28 | `AgentApiEndpoint` | `agent-api-members.ts` | `non-pure` | 表 T-107 の 28 メンバの結線 | `FR-028`（`OW-2`） |
 | UF-185 | `AgentApiEndpoint` | `relayed-call.ts` | `non-pure` | 取次が運んだ呼び出しを 1 つずつ、表 T-107 の同じ確定名のメンバへ渡し、答えを運べる値にして返す（`answerRelayedCall`） —— 画像のバイト列は base64 の文字列にし、購読した変更は渡された送り口へ流す（`_assets/design-mcp-relay.md` の 3.2 ・ 3.3）。<br>呼び出しと答えの型（`RelayedCall` ・ `RelayedAnswer`）を宣言する | — |
@@ -548,24 +552,43 @@ src/
 | UF-45 | `ClipboardGateway` | `clipboard-gateway.ts` | `non-pure` | `CP-24` の残り | — |
 | UF-46 | `ClipboardGateway` | `clipboard.ts` | `—` | `Clipboard` の宣言（`IF-5`） | — |
 | UF-47 | `SingleHtmlShell` | `single-html-shell.ts` | `non-pure` | 起動と結線（順序は 表 T-077）、埋め込みの入れ物、公開点を置くこと、`AppShellSource` の実装 | `NFR-011`（`OW-2`） |
-| UF-48 | `SingleHtmlShell` | `frame-loop.ts` | `non-pure` | 現在値の保持（保存しない画面とセッションの値は、セッションの現在値（`PI-39` の `ScreenSession`）1 つとして持つ。<br>出来事は 1 本の送り口 `sendToSession` だけを通し、`advanceScreenSession` で 1 段進めて参照を差し替え、返った副作用をその同じ呼び出しの中で `UF-123` の実行に渡す —— `SF-6` ・ `SF-7`。<br>`Esc` の段は `escapeTarget` で決めて 1 段 1 行で送る（表 T-283）。<br>描き手へは根の状態と `ScreenViewReadings` を渡す）、フレームを起こす契機の観測（表 T-078）、フレーム先頭の収集と計算、描画と入力への配り、`SnapshotSource` の実装、全画面表示をブラウザーに求めることと、ブラウザーが告げた全画面表示の変化を 表 T-206 の `S-99f` へ写すこと（`FR-071`）。<br>⭐ 全画面表示の求めは、入口の入力（表 T-078 の `FT-1`）を受けたその呼び出しの中で、フレームを待たずに出すこと（MUST） —— ブラウザーは利用者の操作による活性の中で出された求めしか受け付けず、活性をどこまで持ち越すかはブラウザーごとに違うので、入力を受けた呼び出しの中で出すことだけが、どのブラウザーでも活性の中にある。<br>ポインターの形は `pointer-shape.ts` に、掴んで動かす間の先の描画は `held-press-preview.ts` に、ブラウザーに残す値の読み書きは `browser-stored-values.ts` に、操作の記録は `interaction-record.ts` に、表示の場所は `view-place.ts` に、時間でフレームを起こす待ちは `frame-clock-wakes.ts` に、名前付けと入力欄の出来事は `field-entry.ts` に、文書のファイルの流れは `document-file-flow.ts` に、透かしの解除の門は `watermark-unlock.ts` に、縦軸のズームの天井の使い回しは `task-group-band-ceiling-cache.ts` に、コピーと貼り付けは `copy-and-paste.ts` に問う。<br>削除が負う問いを立てるかは `EditDocument`（`PI-9`）に問い、告げ方（`NT-7`）だけを添える。<br>兄弟が共有する語彙（問いの型・告げ方）と、兄弟が閉包の値を読む手の束（`FrameLoopHands`）を持つ。<br>⚠️ 本ユニットは `R2.2a` と `R2.2b` を満たさない —— セッションを 1 段進めることとフレームを計算して配ることが 1 つの周期に残る。<br>2 つは多くの変更で共に書き換わってきたので、いまは 1 つの周期に置く | `FR-068`（`OW-2`）・`FR-367`（`OW-2`）・`FR-368`（`OW-2`）・`FR-100`（`OW-2`）・`NFR-002`（`OW-4`）・`NFR-003`（`OW-4`）・`NFR-010`（`OW-1`） |
+| UF-48 | `SingleHtmlShell` | `frame-loop.ts` | `non-pure` | 現在値の保持 —— 保存しない画面とセッションの値は、セッションの現在値（`PI-39` の `ScreenSession`）1 つとして持つ。<br>出来事は 1 本の送り口 `sendToSession` だけを通し、`advanceScreenSession` で 1 段進めて参照を差し替え、返った副作用をその同じ呼び出しの中で `UF-123` の実行に渡す —— `SF-6` ・ `SF-7`。<br>フレームの 1 周期のモジュールを 1 度だけ結ぶ —— 表 T-078 の契機（入力・寸法・押し続け・渡された文書・ファイルのドロップ）を受け持ちの兄弟へ渡し、兄弟は閉包の値を、本ユニットが 1 度だけ作る手の束（`FrameLoopHands` ・ `FrameLoopParts`）から読む。<br>`SnapshotSource` の実装、`Agent API` の有効の記憶（`FR-065`）、通知を上げる 1 本の口（`FR-076`）とファイルの失敗をそこから告げること、全画面表示をブラウザーに求めることと、ブラウザーが告げた全画面表示の変化を 表 T-206 の `S-99f` へ写すこと（`FR-071`）。<br>⭐ 全画面表示の求めは、入口の入力（表 T-078 の `FT-1`）を受けたその呼び出しの中で、フレームを待たずに出すこと（MUST） —— ブラウザーは利用者の操作による活性の中で出された求めしか受け付けず、活性をどこまで持ち越すかはブラウザーごとに違うので、入力を受けた呼び出しの中で出すことだけが、どのブラウザーでも活性の中にある。<br>入力の受け取りは `input-reception.ts` に、入力の文脈は `input-context-collection.ts` に、動作は `action-carry-out.ts` に、シェルが答える入口は `shell-answers-on-entry-release.ts` に、書き込みの門は `document-write-gate.ts` に、フレームの走行は `frame-run.ts` に、書き出しの絵は `export-scene.ts` に、ウィンドウの状態は `tool-windows-hold.ts` に、検索の飛びは `search-hit-jump.ts` に、告げる理由と問いは `outcome-notices-and-questions.ts` に、セッションの問い合わせは `screen-session-queries.ts` に、遅延診断の保持は `delay-diagnostics-hold.ts` に、ポインターの下は `under-pointer-hold.ts` に、押しは `pointer-press-hold.ts` に、パレットの置き場は `command-palette-place.ts` に、描いた絵の使い回しは `drawn-picture-hold.ts` に、掴んだタスクグループの端のスクロールは `task-group-grab-scroll.ts` に、宿主の時計の読みは `clock-readers.ts` に、ポインターの形は `pointer-shape.ts` に、掴んで動かす間の先の描画は `held-press-preview.ts` に、ブラウザーに残す値の読み書きは `browser-stored-values.ts` に、操作の記録は `interaction-record.ts` に、表示の場所は `view-place.ts` に、時間でフレームを起こす待ちは `frame-clock-wakes.ts` に、名前付けと入力欄の出来事は `field-entry.ts` に、文書のファイルの流れは `document-file-flow.ts` に、透かしの解除の門は `watermark-unlock.ts` に、縦軸のズームの天井の使い回しは `task-group-band-ceiling-cache.ts` に、コピーと貼り付けは `copy-and-paste.ts` に問う。<br>削除が負う問いを立てるかは `EditDocument`（`PI-9`）に問い、告げ方（`NT-7`）だけを添える。<br>兄弟が共有する型と手の束を持ち、外の取り込み手のために兄弟の名を出し直す | `FR-100`（`OW-2`）・`NFR-010`（`OW-1`） |
 | UF-157 | `SingleHtmlShell` | `pointer-shape.ts` | `non-pure` | 指している掴み代に応じて、表 T-269 のポインターの形を描いて返す（`IN-2`・`FR-106`） —— 形の選び方は 表 T-266 の欄から読み、押している間は押した点の形を保ち、依存線を構えているあいだは形を出さない | `FR-106`（`OW-1`） |
 | UF-158 | `SingleHtmlShell` | `held-press-preview.ts` | `semi-pure-mutable` | 掴んで動かす間、離したときの結果を先に描く文書と依存線を作る（表 T-023d・`PTD-3`・`PTD-5`・`FR-009`） —— 先に描く掴みの行を持ち、範囲選択の矩形を求め、保持中の文書から 1 度だけ当てる。<br>拒まれた引きは描かない | — |
 | UF-159 | `SingleHtmlShell` | `browser-stored-values.ts` | `non-pure` | ブラウザーに残す値（表 T-206 の `S-99`〜`S-99c`）を読み書きし、GRS リセット（`01-04-requirements.md` の `FR-153`）では同書の 表 T-345 が「消す」とする鍵を消す —— 起動時の画面の言語と `Agent API` の記憶を読む（`FR-038`・`FR-065`）。<br>鍵に共通の接頭辞を付け、読めない値は無いものとし、書けないときは何もしない。<br>⭐ 消すときも、共通の接頭辞で `GRS` の鍵を見分け、ほかの鍵に触れない（同表の `WP-6`） | `FR-153`（`OW-1`） |
 | UF-160 | `SingleHtmlShell` | `interaction-record.ts` | `non-pure` | 操作の記録（`FR-102`）の行を上限（`S-207`）の中に溜め、終わりにクリップボードへ渡す —— 入力・フレーム・完了の行（`IR-1`〜`IR-3`）を綴る。<br>文書の中身は記録せず、隠れたパレットの最小化を覚える | `FR-102`（`OW-2`） |
-| UF-161 | `SingleHtmlShell` | `view-place.ts` | `non-pure` | 表示の場所（`OP-10`）を決める —— 保存された場所があればそれを使い、無ければ全体表示（`FR-055`）を 1 度だけ解いて保つ（表 T-071 の `CA-1` の ①）。<br>起動見本から始めたかを覚え、画面の寸法が変われば解き直し、別の文書が来たら忘れる。<br>起動見本の場所で描いているあいだに書き出す文書へ、その場所を載せる（`OP-10`） | — |
+| UF-161 | `SingleHtmlShell` | `view-place.ts` | `non-pure` | 表示の場所（`OP-10`）を決める —— 保存された場所があればそれを使い、無ければ全体表示（`FR-055`）を 1 度だけ解いて保つ（表 T-071 の `CA-1` の ①）。<br>起動見本から始めたかを覚え、画面の寸法が変われば解き直し、別の文書が来たら忘れる。<br>起動見本の場所で描いているあいだに書き出す文書へ、その場所を載せる（`OP-10`）<br>ズームの段と上下限（`S-96`〜`S-98`）を 1 か所で組む（`zoomStepAndBounds`） | — |
 | UF-163 | `SingleHtmlShell` | `frame-clock-wakes.ts` | `non-pure` | 時間が来たことでフレームを起こす待ちを計る（表 T-078 の `FT-4`） —— 説明の待ち（アイコンは `EZ-2`、タスクは `EZ-6`）・倍率の告げの期限（`SE-3`）・押し続けの繰り返し（`FR-018`）。<br>1 回ごとに次を仕掛ける | — |
 | UF-164 | `SingleHtmlShell` | `field-entry.ts` | `non-pure` | 名前付けと入力欄の領域（表 T-292）の出来事を、面と機械の間で運ぶ —— 焦点の求めと再試行（`MK-13`・`IN-5a`・`IN-5b`）、知らせの汲み出し（`IF-9`）、確定の書き込み（`SK-19`）。<br>状態を読む前に知らせを汲み、動いた選択も求めを取り下げる | — |
 | UF-165 | `SingleHtmlShell` | `document-file-flow.ts` | `non-pure` | 文書のファイルの流れ（表 T-290）—— 開く・保存する・書き出す・渡された文書とドロップされたファイルを取り込む —— をファイルの門を通して運ぶ。<br>開く前に検証して使えない日付のタスクを落とし（`FR-023`）、開き方・合流の対応・上書きの問いの答えを待ち（`QN-4`・`QN-5`・`OP-3`・表 T-032a）、失敗を 表 T-233 の理由で告げる | — |
 | UF-166 | `SingleHtmlShell` | `watermark-unlock.ts` | `non-pure` | 透かしの解除の門（`FR-020`・`U-60`） —— 答えの SHA-256 を求め、記憶の値（`S-99c`、無ければ `S-101`）と照らすことを `CP-50` に問う。<br>SHA-256 を求められない環境では、合わない答えとして `RS-41` を告げる | — |
 | UF-167 | `SingleHtmlShell` | `task-group-band-ceiling-cache.ts` | `non-pure` | 縦軸のズームの天井（`FR-016`、`taskGroupBandCeilingOf`）を、帯を変えない入力のあいだ使い回す（表 T-071 の `CA-1` の ②） —— 帯を変えない設定の列（縦の倍率と表示の位置）は鍵から外す | — |
 | UF-168 | `SingleHtmlShell` | `copy-and-paste.ts` | `non-pure` | 選んだタスクグループかタスクをコピーし、コピーしたものを貼る命令を作る（`FR-033`・`SK-4`・`SK-5`・`DU-2`） —— 重ねの上限を超える貼り付けは告げて止め、貼る先が 2 つ以上なら貼らない | — |
-| UF-123 | `SingleHtmlShell` | `session-effects.ts` | `non-pure` | ステートマシンが返した副作用を、返った順に 1 つずつ種類ごとの実行へ渡すこと（`runSessionEffects`）と、その実行の表の型（`EffectRunners` —— 副作用の種類の全数を 1 つ残らず求める。<br>全数は 表 T-280 ・ 表 T-286 ・ 表 T-289 ・ 表 T-290 ・ 表 T-292 ・ 表 T-293 の状態遷移表の升）、まだ結線していない領域の種類の置き場（`unwiredEffect` —— 呼ばれたら投げる。<br>シェルはその領域の出来事を送らないので届かない） | — |
+| UF-123 | `SingleHtmlShell` | `session-effects.ts` | `non-pure` | ステートマシンが返した副作用を、返った順に 1 つずつ種類ごとの実行へ渡すこと（`runSessionEffects`）と、その実行の表の型（`EffectRunners` —— 副作用の種類の全数を 1 つ残らず求める。<br>全数は 表 T-280 ・ 表 T-286 ・ 表 T-289 ・ 表 T-290 ・ 表 T-292 ・ 表 T-293 の状態遷移表の升）と、シェルの副作用の手の表（どの手が各副作用を実行するか —— `screenEffectHandsOf` ・ `effectRunnersOf`）、まだ結線していない領域の種類の置き場（`unwiredEffect` —— 呼ばれたら投げる。<br>シェルはその領域の出来事を送らないので届かない） | — |
 | UF-188 | `SingleHtmlShell` | `agent-api-relay-link.ts` | `non-pure` | 取次が配ったページで、`Agent API` が有効であり URL の断片に鍵があるあいだだけ、同じ origin の WebSocket で取次へ繋ぎ、届いた呼び出しを `answerRelayedCall` へ渡して答えを返す（表 T-035 の `AG-12` の ② ⑦、`_assets/design-mcp-relay.md` の 3.2） —— 無効になれば閉じる | — |
 | UF-195 | `SingleHtmlShell` | `delay-diagnostics-report-window.ts` | `non-pure` | 遅延診断レポートの窓の入口に答える —— 表と枠の入口は窓の値へ、`IC-108` はクリップボードへ、`IC-140` は `.md` のファイルへ（`01-04-requirements.md` の 表 T-346） | — |
 | UF-200 | `SingleHtmlShell` | `resource-list-window.ts` | `non-pure` | 担当リストのウィンドウの入口に答える —— 表と枠の入口はウィンドウの値へ（`01-04-requirements.md` の 表 T-370） | — |
 | UF-197 | `SingleHtmlShell` | `parent-task-hold.ts` | `non-pure` | 親タスク表示の入切（`S-484`、`IC-141`）と、描く家族の持ち主（`FR-135`）と、混ざった選択の 2 択（表 T-234 の `QN-12`、表 T-351 の `PTL-13`・`PTL-14`）を持つ —— 親の答えは文書が変わったときだけ求め直す | — |
 | UF-198 | `SingleHtmlShell` | `shown-tasks-hold.ts` | `non-pure` | 文書が持つ 3 つの表の表示の列と日程抽出（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`）から `Task Group Lanes` に描くタスク（積）を作り、文書と画面に合わせて保つ（表 T-353） —— 文書から消えた行の値を捨て（`TV-2`）、作ったタスクを判定から外し（`TV-7`・`TV-13`）、飛ぶ先を描くものに入れ（`SJ-0`）、「表示」に戻った行のタスクのタスクグループを展開し（`TV-6`）、文書を置き換えたら置き換えた文書の値に替え（`TV-9`）、描く集合を絵へ渡し（`TV-1`・`TV-3`）、Agent API の読み書き（`AM-26`・`AM-27`）に応える | — |
+| UF-223 | `SingleHtmlShell` | `page-log.ts` | `non-pure` | ページの段つきの記録（`error`・`warn`・`info`）をブラウザのコンソールへ書く。<br>作成者が AI エージェントの変更を取り消したとき（`UC-013`）と、文書のファイルを読み書きする途中で壊れたときを書く | — |
+| UF-224 | `SingleHtmlShell` | `clock-readers.ts` | `semi-pure-mutable` | フレームループの周期が読む宿主の時計 —— 今日・書いた時刻・その場の時刻・標準時の時差・単調な ms —— を読む | — |
+| UF-225 | `SingleHtmlShell` | `outcome-notices-and-questions.ts` | `pure` | シェルが告げる理由（表 T-233）と問い（告げ方 `NT-7` の確認）を、起きたこと（ファイルの失敗・書き込みの拒み・絵の失敗・使い切った入口）から選び、兄弟が共有する問いの型と告げ方を持つ | — |
+| UF-226 | `SingleHtmlShell` | `screen-session-queries.ts` | `pure` | セッションの現在値（`PI-39` の `ScreenSession`）から、シェルが読む値を答える問い合わせ —— 開いた面・デュアルカーソル・言語・パネル・立っている通知・問い・ファイルの操作・選択 | — |
+| UF-227 | `SingleHtmlShell` | `tool-windows-hold.ts` | `non-pure` | 表 T-335 のウィンドウ（ヘルプ・検索パネル・遅延診断レポート・担当リスト・休日設定）の状態を持ち、押し・掴み・列の幅・打った語・閉じる・`Esc` の段に合わせて動かす（`WB-6`・`WB-8`・`WB-9`・`SV-14`・`SV-18`・`RO-1`・`RW-1`） | — |
+| UF-228 | `SingleHtmlShell` | `search-hit-jump.ts` | `non-pure` | 検索の当たり（表 T-332）へ飛ぶ —— 押して離したセルから当たりを求め、表示の書き込みと選択を出し、描いていない的は次の絵で置き直す（`SJ-0`〜`SJ-10`・`AM-16`） | — |
+| UF-229 | `SingleHtmlShell` | `task-group-grab-scroll.ts` | `non-pure` | タスクグループを掴んで運ぶ間（`HF-15`）、端で巻いたスクロールをフレームの値として持ち（`WS-2`）、離したときに 1 度だけ書く（`S-597`・`S-598`） | — |
+| UF-230 | `SingleHtmlShell` | `drawn-picture-hold.ts` | `non-pure` | 描いた絵のレイアウトと幾何（`layoutFromSchedule`・`geometryFromLayout`）を、絵が読むものが同じあいだ使い回す（表 T-071 の `CA-1`）—— 状態日だけの違いはレイアウトを作り直さない | — |
+| UF-231 | `SingleHtmlShell` | `command-palette-place.ts` | `non-pure` | コマンドパレットの置き場（`FR-053`）を持つ —— 引いた分だけ動かし、窓の中へ戻し、押しが中断したら押した時の角へ戻す | — |
+| UF-232 | `SingleHtmlShell` | `pointer-press-hold.ts` | `non-pure` | 押している間の押し（`CS-2`・表 T-289）と、その押しの間に `held-press-preview.ts` が作ったプレビュー（表 T-023d）を持つ | — |
+| UF-233 | `SingleHtmlShell` | `delay-diagnostics-hold.ts` | `non-pure` | 遅延診断の結果（`FR-130`・`S-445`）を、保持している文書ごとに 1 度だけ求めて持ち、入口で出し入れする —— 印を操作したタスクを外し、窓の行を指し（`RW-19`）、実行の後に出した直しの提案を外す（`RW-16`・`FR-155`） | — |
+| UF-234 | `SingleHtmlShell` | `under-pointer-hold.ts` | `non-pure` | ポインタの下にあるもの —— 点・面の UI パーツ・掴み・説明の的（`EZ-2`・`IN-3`）—— を、入力ごとに 1 回の歩きで求めて持つ（表 T-023d） | — |
+| UF-235 | `SingleHtmlShell` | `input-reception.ts` | `non-pure` | 入口の入力（表 T-078 の `FT-1`）を 1 つ受けて表 T-283 の段の順に 1 度だけ消費し、押しの始まりと終わりを受け持ちの兄弟へ配り、フレームを負うかとブラウザの既定の動作を止めるか（`IN-4a`）を同じ段の読みで答える。<br>`Esc` の段は `escapeTarget` で決めて 1 段 1 行で送る（表 T-283）。 | — |
+| UF-236 | `SingleHtmlShell` | `input-context-collection.ts` | `non-pure` | 翻訳器へ渡す入力の文脈（`PI-18` の `InputContext`）を、フレームの値と保持している値から 1 つの入力に 1 度だけ集める | — |
+| UF-237 | `SingleHtmlShell` | `action-carry-out.ts` | `non-pure` | 翻訳器が返した動作（表 T-036）を運ぶ —— 文書の変更・取り消し・ファイルの求め・コピー・全画面などを門と流れと副作用へ渡し、作ったものの上に立ち、プロパティパネルに選択を見せる（`FR-072`） | `FR-068`（`OW-2`）・`FR-367`（`OW-2`）・`FR-368`（`OW-2`） |
+| UF-238 | `SingleHtmlShell` | `shell-answers-on-entry-release.ts` | `non-pure` | 離したときに定まった入口・答え・書式（表 T-109）のうち、シェルが自ら答えるものに答える —— 言語・ヘルプの言語・パレットの最小化・操作の記録・節目の一覧・新規・GRS リセット・開き方と合流の答え・検索パネルの入口（`SV-1`・`SV-3`・`SV-7`）・休日設定の窓の入口（`WC-11`）・遅延診断の入口へ振る | — |
+| UF-239 | `SingleHtmlShell` | `document-write-gate.ts` | `non-pure` | 文書への書き込みと差し替えを書き込みの門（`WS-2`・`WS-6`・`WS-7`・表 T-230）を通して運ぶ —— 保持している文書を持ち、門の拒みを告げ（表 T-233）、表示の場所の書き込み（`OP-10`）も同じ門に通し、書いた後に選択とプレビューを文書に合わせ、変更を見張り手へ届ける（`HS-12`） | — |
+| UF-240 | `SingleHtmlShell` | `frame-run.ts` | `non-pure` | 表 T-078 の契機でフレームを 1 回走らせる —— 寸法が定まってから（`BO-1`）表 T-068 の絵を同じ読み（`ScreenViewReadings`）で組んで描き手へ渡し、次のフレームに負うもの（見せる位置・焦点）を返す | `NFR-002`（`OW-4`）・`NFR-003`（`OW-4`） |
+| UF-241 | `SingleHtmlShell` | `export-scene.ts` | `non-pure` | 書き出しの絵（`FR-080`・`EP-11`・`EP-12`）を、画面と同じ読みで組む | — |
 | UF-206 | `SingleHtmlShell` | `beneath-picture-hold.ts` | `non-pure` | 下の絵の SVG 文字列（`svgFromSchedule`）を、絵が読むものが同じあいだ使い回す（表 T-071 の `CA-1` の ③） —— 指の位置は鍵から外し、絵が指から読むもの（`beneathPointerReadingOf`）を鍵に入れる | — |
 | UF-49 | `DomSvgSurface` | `dom-svg-surface.ts` | `non-pure` | `CP-26` | — |
 | UF-50 | `DomInputSource` | `dom-input-source.ts` | `non-pure` | `CP-27` | — |

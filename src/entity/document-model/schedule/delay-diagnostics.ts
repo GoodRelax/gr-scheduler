@@ -17,7 +17,7 @@ import {
   type CalendarDay,
 } from './calendar-day'
 import { planActualState, progressPointDayOf } from './plan-actual-state'
-import type { PredecessorLink, ScheduleData, Task } from './schedule-entities'
+import { taskMapOf, type PredecessorLink, type ScheduleData, type Task } from './schedule'
 import { delayStart, delayWorkingDays, isDelayed } from './task-delay'
 import {
   NoWorkingDayReached,
@@ -183,7 +183,7 @@ interface ParentDerivation {
 interface Structure {
   readonly tasks: readonly Task[]
   readonly byUid: ReadonlyMap<number, Task>
-  readonly taskGroupDepthOf: ReadonlyMap<number, number>
+  readonly taskGroupDepthByTask: ReadonlyMap<number, number>
   readonly tasksAtDepth: ReadonlyMap<number, readonly Task[]>
   readonly parentRowOf: ReadonlyMap<number, readonly Task[]>
   readonly derivations: ReadonlyMap<number, ParentDerivation>
@@ -377,7 +377,7 @@ function parentTaskGroupIdsOf(schedule: ScheduleData): ReadonlyMap<string, strin
 
 // Spec: IP-1, MP-1
 /** @purity pure */
-function taskGroupDepthByTask(schedule: ScheduleData): ReadonlyMap<number, number> {
+function taskGroupDepthByTaskOf(schedule: ScheduleData): ReadonlyMap<number, number> {
   const parentOf = parentTaskGroupIdsOf(schedule)
   /** @purity pure */
   const depthOf = (taskGroupId: string): number => {
@@ -472,10 +472,10 @@ function latestMilestones(tasks: readonly Task[]): readonly Task[] {
 
 // Spec: MP-1, MP-2, MP-3, IMPS-1438, IMPS-1430
 /** @purity pure */
-function milestoneLinksOf(milestone: Task, taskGroupDepthOf: ReadonlyMap<number, number>,
+function milestoneLinksOf(milestone: Task, taskGroupDepthByTask: ReadonlyMap<number, number>,
                           tasksAtDepth: ReadonlyMap<number, readonly Task[]>,
                           parentOf: ReadonlyMap<number, number>): readonly Link[] {
-  const depth = taskGroupDepthOf.get(milestone.uid)
+  const depth = taskGroupDepthByTask.get(milestone.uid)
   const due = plannedEnds(milestone).finish
   if (depth === undefined || due === null) return []
   const before = (task: Task): boolean => isBefore(plannedEnds(task).finish, due)
@@ -486,7 +486,7 @@ function milestoneLinksOf(milestone: Task, taskGroupDepthOf: ReadonlyMap<number,
   /** @purity pure */
   const unowned = (task: Task): boolean => {
     const parent = parentOf.get(task.uid)
-    return parent === undefined || taskGroupDepthOf.get(parent) !== depth
+    return parent === undefined || taskGroupDepthByTask.get(parent) !== depth
   }
   const below = (tasksAtDepth.get(depth + 1) ?? []).filter((task) => before(task) && unowned(task))
   return [...previous, ...peers.filter(afterPrevious), ...below.filter(afterPrevious)]
@@ -527,7 +527,7 @@ const ACCEPTED_SERIALS = {
 /** @purity pure */
 export function workingTimeWalkOf(calendar: WorkingCalendar): WorkingTimeWalk {
   const spansOf = workingSpansReader(calendar)
-  return (from, minutes) => {
+  return /** @purity semi-pure-immutable */ (from, minutes) => {
     if (minutes === 0) return from
     const forward = minutes > 0
     let remaining = Math.abs(minutes)
@@ -580,12 +580,12 @@ function successorMapOf(edges: readonly { readonly from: number; readonly to: nu
 /** @purity pure */
 function structureOf(schedule: ScheduleData): Structure {
   const tasks = schedule.tasks ?? NO_ROWS
-  const byUid = new Map(tasks.map((task) => [task.uid, task]))
-  const taskGroupDepthOf = taskGroupDepthByTask(schedule)
-  const tasksAtDepth = groupBy(tasks, (task) => taskGroupDepthOf.get(task.uid))
+  const byUid = taskMapOf(tasks)
+  const taskGroupDepthByTask = taskGroupDepthByTaskOf(schedule)
+  const tasksAtDepth = groupBy(tasks, (task) => taskGroupDepthByTask.get(task.uid))
   const parentRowOf = parentRowsOf(schedule, tasks)
   const derivations = derivedParentsOf(tasks, byUid, parentRowOf)
-  return { tasks, byUid, taskGroupDepthOf, tasksAtDepth, parentRowOf, derivations, parentOf: parentTasksOf(tasks, byUid, derivations) }
+  return { tasks, byUid, taskGroupDepthByTask, tasksAtDepth, parentRowOf, derivations, parentOf: parentTasksOf(tasks, byUid, derivations) }
 }
 
 /** @purity pure */
@@ -624,7 +624,7 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, statusDate: 
   // Why: the status date is a finish-side column (WT-4); one whose time cannot be read is read at the start of its day.
   const statusInstant = onSide(project.statusDate, 'finish') ?? serial(statusDate) * MINUTES_PER_CALENDAR_DAY
   const statusDayOnSide = dayOnSide(project.statusDate, 'finish') ?? statusDate
-  const { tasks, byUid, taskGroupDepthOf, tasksAtDepth, parentOf } = structure
+  const { tasks, byUid, taskGroupDepthByTask, tasksAtDepth, parentOf } = structure
   const explicitChildrenOf = groupBy(tasks, (task) => task.parentTaskUid ?? undefined)
   const childrenOf = groupBy(tasks, (task) => parentOf.get(task.uid))
   const linksOf = new Map<number, readonly Link[]>()
@@ -632,7 +632,7 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, statusDate: 
   for (const task of tasks) {
     const stated = statedLinksOf(task, byUid)
     const links = task.milestone === true && (task.predecessorLinks ?? NO_ROWS).length === 0
-      ? milestoneLinksOf(task, taskGroupDepthOf, tasksAtDepth, parentOf) : stated
+      ? milestoneLinksOf(task, taskGroupDepthByTask, tasksAtDepth, parentOf) : stated
     linksOf.set(task.uid, links)
     const achieved = achievedOn(task, links, byUid)
     if (achieved !== null) achievedOnOf.set(task.uid, achieved)
@@ -957,7 +957,7 @@ function suspicionsOf(facts: Facts, toleranceDays: number): readonly DelayFindin
 function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
   const found: DelayFinding[] = []
   const isStartFree = (facts.linksOf.get(task.uid) ?? []).filter((link) => bindsSuccessorStart(link.linkType))
-    .every((link) => {
+    .every(/** @purity pure */ (link) => {
       const predecessor = facts.byUid.get(link.predecessorUid)
       return predecessor !== undefined && hasBindingEndHappened(predecessor, link.linkType)
     })
@@ -976,7 +976,7 @@ function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
 /** @purity pure */
 function successorOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
   if (task.actualFinish !== undefined) return []
-  return [...new Set(facts.successorsOf.get(task.uid) ?? [])].flatMap((successorUid) => {
+  return [...new Set(facts.successorsOf.get(task.uid) ?? [])].flatMap(/** @purity pure */ (successorUid) => {
     const successor = facts.byUid.get(successorUid)
     const byFinishToStart = (facts.linksOf.get(successorUid) ?? [])
       .some((one) => one.predecessorUid === task.uid && one.linkType === FINISH_TO_START)
@@ -1240,7 +1240,7 @@ function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosabl
     }
     terminals.push({ uid: task.uid, name: task.name ?? null, terminalDelayMinutes: delay, givenTo })
   }
-  const quantities = facts.tasks.flatMap((task) => {
+  const quantities = facts.tasks.flatMap(/** @purity pure */ (task) => {
     const flow = flows.get(task.uid)
     if (flow === undefined || undiagnosable.has(task.uid)) return []
     const total = totals.get(task.uid) ?? { minutes: 0, reached: 0 }
@@ -1256,7 +1256,7 @@ function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosabl
 function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenecks: readonly Bottleneck[]): readonly DelayMarkerState[] {
   const red = new Set(bottlenecks.map((one) => one.uid))
   const pink = new Set(bottlenecks.flatMap((one) => one.path))
-  return facts.tasks.flatMap((task): DelayMarkerState[] => {
+  return facts.tasks.flatMap(/** @purity pure */ (task): DelayMarkerState[] => {
     const row: DelayMarkerRow | null = unreliable.has(task.uid) ? 'DG-1'
       : red.has(task.uid) ? 'DG-2'
         : pink.has(task.uid) ? 'DG-3'
@@ -1279,7 +1279,7 @@ export function diagnosedMarkerRowsOf(report: DelayDiagnosticsReport, schedule: 
   const statusDay = dayOf(report.statusDate)
   const statusDayOnSide = dayOnSide(report.statusDate, 'finish') ?? statusDay
   const pink = new Set(report.bottlenecks.flatMap((one) => one.path))
-  const byUid = new Map((schedule.tasks ?? NO_ROWS).map((task) => [task.uid, task]))
+  const byUid = taskMapOf(schedule.tasks ?? NO_ROWS)
   for (const { uid, row } of report.markerStates) {
     if (row === 'DG-4') continue
     const task = byUid.get(uid)
@@ -1315,7 +1315,7 @@ function estimatedFinishTextsOf(flows: ReadonlyMap<number, Flow>, undiagnosable:
 // Spec: DX-10, PM-4, T-021b
 /** @purity pure */
 function lateDaysOf(facts: Facts): readonly LateDays[] {
-  return facts.tasks.flatMap((task): LateDays[] => {
+  return facts.tasks.flatMap(/** @purity pure */ (task): LateDays[] => {
     const start = delayStart(task)
     if (start === null || !isDelayed(task, facts.statusDate)) return []
     return [{ uid: task.uid, row: start.row, days: delayWorkingDays(facts.calendar, task, facts.statusDate) }]

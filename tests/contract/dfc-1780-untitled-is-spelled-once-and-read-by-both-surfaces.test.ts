@@ -24,6 +24,7 @@ const FR_035_UNTITLED = '`title` が `null` の間、`GRS` は、タブの見出
 const FR_035_NOT_TRANSLATED = '`GRS` は、`IMPS-313` の見出しを、画面の言語で切り替えないこと。'
 const PI_37_ONE_PLACE = '公開したのは、綴りを `src/` の 2 か所に置かないためである'
 
+// Spec: FR-035, T-064, PI-37
 describe('DFC-1780 the manuscript these cases are driven by', () => {
   it('FR-035 still gives the tab heading Untitled and keeps it out of the screen language', () => {
     expect(REQUIREMENTS).toContain(FR_035_UNTITLED)
@@ -42,6 +43,7 @@ describe('DFC-1780 the manuscript these cases are driven by', () => {
 
 const WORD = 'Untitled'
 
+// Spec: PI-37, FR-035
 describe('R2.21 / PI-37 (MUST): ScreenRenderer publishes the word, and src/ spells it in one place (DFC-1780)', () => {
   it('the ScreenRenderer entry publishes UNTITLED_DOCUMENT_TITLE as the FR-035 word', () => {
     expect((screenRenderer as unknown as Record<string, unknown>)['UNTITLED_DOCUMENT_TITLE']).toBe(WORD)
@@ -67,6 +69,7 @@ describe('R2.21 / PI-37 (MUST): ScreenRenderer publishes the word, and src/ spel
   })
 })
 
+// Spec: OP-16, FR-035
 describe('OP-16 step 3 (MUST): the Open As Dialog shows Untitled for a document with no title, in either screen language (DFC-1780)', () => {
   async function chooserText(switchLanguage: boolean): Promise<string> {
     const built = await shellStage({ dom: true })

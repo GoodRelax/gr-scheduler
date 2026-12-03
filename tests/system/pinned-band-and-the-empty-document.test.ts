@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
+import { afterPaint, settledReading, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -165,7 +166,7 @@ async function pressEntrance(page: Page, icon: string): Promise<boolean> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(700)
+  await settledShape(page)
   return true
 }
 
@@ -230,7 +231,7 @@ async function panelState(
 async function takeThePanelToTheTop(page: Page): Promise<void> {
   await page.mouse.move(BASE_SCREEN.width / 4, BASE_SCREEN.height / 2)
   for (let turns = 0; turns < 40; turns += 1) await page.mouse.wheel(0, -400)
-  await page.waitForTimeout(900)
+  await settledReading(page, () => drawnTaskGroups(page))
 }
 
 /** @purity semi-pure-mutable */
@@ -265,7 +266,7 @@ async function pressTheUnlockField(page: Page): Promise<boolean> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(400)
+  await afterPaint(page)
   return true
 }
 
@@ -365,7 +366,7 @@ test(`HF-17 (MUST NOT): ${ADD_AT_SHALLOWEST} opens one tier of the fold, not eve
     await pressEntrance(page, ADD_AT_SHALLOWEST)
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(600)
+    await settledShape(page)
     await takeThePanelToTheTop(page)
 
     const after = await drawnTaskGroups(page)
@@ -428,24 +429,20 @@ test('IN-4: one Esc in the watermark unlock field takes the typing back AND lets
 
     expect(await pressTheUnlockField(page), 'the field can be reached with a pointer').toBe(true)
     await page.keyboard.type('abc')
-    await page.waitForTimeout(400)
-    expect(await unlockFieldValue(page), 'the typing reached the field, so there is an edit').not.toBe(
-      before,
-    )
+    await expect.poll(() => unlockFieldValue(page), 'the typing reached the field, so there is an edit').not.toBe(before)
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(900)
-    expect(
-      await unlockFieldValue(page),
-      'IN-4 (MUST): the first Esc took the typing back to the value before the editing began',
-    ).toBe(before)
+    await expect
+      .poll(() => unlockFieldValue(page), 'IN-4 (MUST): the first Esc took the typing back to the value before the editing began')
+      .toBe(before)
+    await settledShape(page)
     expect(
       await unlockFaceIsUp(page),
       'IN-4: the first Esc consumed ONE tier -- the edit -- so the face is still up',
     ).toBe(true)
 
     await page.keyboard.type('z')
-    await page.waitForTimeout(600)
+    await settledShape(page)
     expect(
       await unlockFieldValue(page),
       'IN-4 / IN-5a: the edit tier was consumed, so the field is not taking the typing any ' +
@@ -457,11 +454,7 @@ test('IN-4: one Esc in the watermark unlock field takes the typing back AND lets
     ).toBe(true)
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(900)
-    expect(
-      await unlockFaceIsUp(page),
-      'IN-4: the next Esc consumed the next tier down, the face itself',
-    ).toBe(false)
+    await expect.poll(() => unlockFaceIsUp(page), 'IN-4: the next Esc consumed the next tier down, the face itself').toBe(false)
   } finally {
     await opened.close()
   }
@@ -478,11 +471,7 @@ test('⭐ THE CONTROL: with nothing typed, the first Esc reaches the face itself
     expect(await unlockFaceIsUp(page), `FR-020: ${WATERMARK_ENTRANCE} put the face up`).toBe(true)
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(900)
-    expect(
-      await unlockFaceIsUp(page),
-      'IN-4: with no edit standing, the first Esc consumed the face',
-    ).toBe(false)
+    await expect.poll(() => unlockFaceIsUp(page), 'IN-4: with no edit standing, the first Esc consumed the face').toBe(false)
   } finally {
     await opened.close()
   }
