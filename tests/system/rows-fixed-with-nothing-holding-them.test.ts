@@ -233,10 +233,9 @@ async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> 
 
 /** @purity non-pure */
 async function pressTwice(page: Page, at: { x: number; y: number }): Promise<void> {
-  await pressAt(page, at)
-  // Why: MK-13 (two presses inside the host's double-click interval) -- elapsed time is what this case tests.
-  await page.waitForTimeout(250)
-  await pressAt(page, at)
+  // Why: MK-13 counts two presses as one double press only inside the shell's 500 ms. A fixed 250 ms
+  // Why: wait plus the round trips of a loaded GT-2 went past it (DFC-3861: a 600 ms gap gives the same red).
+  await page.mouse.dblclick(at.x, at.y)
 }
 
 /** @purity non-pure */

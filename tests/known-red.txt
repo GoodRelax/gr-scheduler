@@ -12,10 +12,7 @@
 # A tests/use-case case marked with specMismatch() (test.fail) is red by design until the app
 # matches the specification; when the app is fixed it turns green and its line must go.
 
-DFC-1024 | tests/contract/cr-430-table-pk-the-pointer-shapes.test.ts | -- | STACK_TRACE_ERROR | flaky | the 5 s timeout under a loaded machine; green alone
-DFC-1024 | tests/contract/cr-441-fr-016-the-marker-drag-shows-the-actual-end.test.ts | FR-016 | STACK_TRACE_ERROR | flaky | the 5 s timeout under a loaded machine; green alone
 DFC-1024 | tests/unit/uf-47-48-history-bytes.test.ts | -- | STACK_TRACE_ERROR | flaky | the 5 s timeout under a loaded machine; green alone
-DFC-1024 | tests/contract/cr-577-a-vertical-zoom-in-below-the-floor-always-changes-the-picture.test.ts | T1: one IC-15 press from the fit | STACK_TRACE_ERROR | flaky | the 5 s timeout under a loaded machine; green alone (1.7 s at de7514df and 5456f72d, 2026-10-04)
 DFC-3848 | tests/system/t-257-t-344-t-602-the-holiday-settings-window.test.ts | RR-2: scrolling the list moves its rows only; the title bar, the weekday and hour rows, the headings and Apply stay | - | - | RR-2: the Holiday Settings heading row scrolls away with the rows (spec-only test, prebeta test seat)
 DFC-3844 | tests/system/t-428-binding-parents-on-the-shipped-build.test.ts | children 1 and 2 dragged onto task 3: nothing is written and NT-1 tells RS-55 | - | - | IMPS-1422: an unbindable child in a batch writes nothing but no NT-1 notice tells RS-55 (spec-only test, prebeta test seat)
 DFC-3847 | tests/system/t-431-the-press-order-holds-on-the-drawing-only.test.ts | IMPS-1491: a Ctrl drag pans on the Task Group Lanes but not on the Time Ruler or the Task Group Panel (DFC-3847) | - | - | IMPS-1491: a Ctrl drag from the Time Ruler or the Task Group Panel body pans the canvas (spec-only test, prebeta test seat)

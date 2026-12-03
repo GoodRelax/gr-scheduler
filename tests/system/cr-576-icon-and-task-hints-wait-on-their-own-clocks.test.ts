@@ -188,6 +188,21 @@ async function logSince(page: Page, since: number): Promise<Log> {
   }, since) as Promise<Log>
 }
 
+// Why: a loaded page draws the box later in wall time than on its own clock, which the cases judge by (DFC-3861).
+const LOG_READ_DEADLINE_MS = 10_000
+const LOG_READ_STEP_MS = 50
+
+/** @purity semi-pure-mutable */
+async function logOnceIn(page: Page, since: number, isComplete: (log: Log) => boolean): Promise<Log> {
+  const deadline = Date.now() + LOG_READ_DEADLINE_MS
+  for (;;) {
+    const log = await logSince(page, since)
+    if (isComplete(log) || Date.now() > deadline) return log
+    // Why: the step of a read that stops when the log holds what the case asserts on -- a wait on a condition.
+    await page.waitForTimeout(LOG_READ_STEP_MS)
+  }
+}
+
 /** @purity semi-pure-mutable */
 async function shownNow(page: Page): Promise<{ text: string; rect: Rect | null }> {
   return page.evaluate((tooltip: string) => {
@@ -327,10 +342,8 @@ test.describe('CR-576 claim 3 -- the icon wait counts from entering the icon (EZ
       // Step: enter at once, then keep moving a few pixels every fifth of S-124 for twice S-124
       await page.mouse.move(center.x, center.y)
       await wiggleInside(page, center, 10)
-      // Why: EZ-2 -- elapsed time is what this case tests: the log is read once S-124 has passed.
-      await page.waitForTimeout(S_124_MS + SHOW_ALLOWANCE_MS)
 
-      const log = await logSince(page, since)
+      const log = await logOnceIn(page, since, (read) => read.seen.some((seen) => seen.text !== ''))
       const entered = firstMove(log, one.icon)
       const shown = log.seen.find((seen) => seen.text !== '')
       expect(shown, `${EZ_2_WAIT} (${one.icon}: nothing was shown)`).toBeDefined()
@@ -427,10 +440,8 @@ test.describe('CR-576 claim 4 -- a shown icon description stays put while the po
       const since = await nowOf(page)
       const target = centerOf(two.rect)
       await page.mouse.move(target.x, target.y)
-      // Why: EZ-2 -- elapsed time is what this case tests: the log is read once S-124 has passed.
-      await page.waitForTimeout(S_124_MS + SHOW_ALLOWANCE_MS)
 
-      const log = await logSince(page, since)
+      const log = await logOnceIn(page, since, (read) => read.seen.some((seen) => seen.text !== '' && seen.text !== again.text))
       const entered = firstMove(log, two.icon)
       const next = log.seen.find((seen) => seen.text !== '' && seen.text !== again.text)
       expect(next, `${EZ_2_WAIT} (${two.icon}: nothing was shown)`).toBeDefined()
@@ -546,9 +557,7 @@ test.describe('CR-576 claim 6 -- the task description waits S-439 from the stop,
       // Step: stop on the task and wait past S-439
       const since = await nowOf(page)
       await page.mouse.move(at.x, at.y)
-      // Why: EZ-6 -- elapsed time is what this case tests: the log is read once S-439 has passed.
-      await page.waitForTimeout(S_439_MS + SHOW_ALLOWANCE_MS)
-      const log = await logSince(page, since)
+      const log = await logOnceIn(page, since, (read) => read.seen.some((seen) => seen.text !== ''))
       const stopped = firstMove(log, 'the task')
       const shown = log.seen.find((seen) => seen.text !== '')
       expect(shown, `${EZ_6_WAIT} (nothing was shown)`).toBeDefined()
@@ -561,9 +570,10 @@ test.describe('CR-576 claim 6 -- the task description waits S-439 from the stop,
       // Step: move a few pixels along the task and stop again
       const moved = await nowOf(page)
       await page.mouse.move(at.x + WIGGLE_PX, at.y)
-      // Why: EZ-6 -- elapsed time is what this case tests: the log is read once S-439 has passed again.
-      await page.waitForTimeout(S_439_MS + SHOW_ALLOWANCE_MS)
-      const after = await logSince(page, moved)
+      const after = await logOnceIn(page, moved, (read) => {
+        const hiddenAt = read.seen.find((seen) => seen.text === '')?.at
+        return hiddenAt !== undefined && read.seen.some((seen) => seen.text !== '' && seen.at >= hiddenAt)
+      })
       const stoppedAgain = firstMove(after, 'the task, moved')
       const hidden = after.seen.find((seen) => seen.text === '')
       expect(hidden, `${EZ_6_MOVE_HIDES} -- the description stood through the move`).toBeDefined()

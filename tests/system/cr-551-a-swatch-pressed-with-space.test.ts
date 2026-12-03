@@ -79,7 +79,8 @@ test('FT-1: Space on a focused swatch shows its color in the field and on the sc
     const words = WORDS.colorNames.find((one) => one.spelling === name)?.text
     const chosen = page.locator(`${PROPERTIES_PANEL} [data-field-row="${LINE_ROW}"][data-color-chosen="true"]`)
     await expect(chosen, 'CV-9: one swatch is outlined as the value').toHaveCount(1)
-    expect(await chosen.getAttribute('data-color-choice'), 'CV-9: the outlined swatch is the pressed name').toBe(name)
+    // Why: the panel is drawn again when the press lands; a one-time read could catch the swatch between two drawings (DFC-3861).
+    await expect(chosen, 'CV-9: the outlined swatch is the pressed name').toHaveAttribute('data-color-choice', name)
     const tip = (await chosen.getAttribute('title')) ?? ''
     expect([words?.ja, words?.en], `the chosen swatch tooltip: ${tip}`).toContain(tip)
     // Why: the color lands in the frames the page asks for by itself, so the drawn edge is waited for.
