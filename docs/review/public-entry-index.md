@@ -1383,7 +1383,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isQuestionAskedIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isQuestionAskedIn` | -- | function isQuestionAskedIn(session: ScreenSession): boolean |
 | `isSameEnvironment` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSameEnvironment` | -- | function isSameEnvironment(one: FrameEnvironment, other: FrameEnvironment): boolean |
 | `isSizeSettled` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSizeSettled` | -- | function isSizeSettled(env: FrameEnvironment): boolean |
-| `itemKeyOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#itemKeyOf` | -- | function itemKeyOf(item: Hit['item']): string |
 | `MergeCandidateLine` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeCandidateLine` | -- | type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number] |
 | `MergeChoices` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeChoices` | -- | type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']> |
 | `MergeMapping` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeMapping` | -- | type MergeMapping = NonNullable<MergeChoices['mapping']> |
@@ -1509,6 +1508,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SEARCH_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/tool-windows-hold.ts#SEARCH_PANEL_SURFACE` | -- | const SEARCH_PANEL_SURFACE = 'Search Window' |
 | `TABLE_WINDOW_OF_SURFACE` | file only | const | `src/framework/single-html-shell/tool-windows-hold.ts#TABLE_WINDOW_OF_SURFACE` | -- | const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow \| undefined } = |
 | `WindowGrab` | file only | type | `src/framework/single-html-shell/tool-windows-hold.ts#WindowGrab` | -- | type WindowGrab = NonNullable<ScreenPart['windowGrab']> |
+| `answersAtPointerOf` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#answersAtPointerOf` | -- | function answersAtPointerOf( parts: Pick<FrameLoopParts, 'readSession' \| 'underPointer'>, frame: FrameValues, x: number, y: number, on: ScreenPart \| null, ):... |
+| `HintHolder` | file only | type | `src/framework/single-html-shell/under-pointer-hold.ts#HintHolder` | -- | type HintHolder = NonNullable<ScreenViewReadings['hintHolderUnderPointer']> |
+| `isSameGrab` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#isSameGrab` | -- | function isSameGrab(a: Grabbed \| null, b: Grabbed \| null): boolean |
+| `isSameScreenPart` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#isSameScreenPart` | -- | function isSameScreenPart(a: ScreenPart \| null, b: ScreenPart \| null): boolean |
+| `itemKeyOf` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#itemKeyOf` | -- | function itemKeyOf(item: Hit['item']): string |
+| `noteHintTarget` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#noteHintTarget` | -- | function noteHintTarget(parts: Pick<FrameLoopParts, 'underPointer' \| 'beginHintTargetDwell' \| 'sendToSession'>, frame: FrameValues): void |
+| `UnderPointerHold` | file only | type | `src/framework/single-html-shell/under-pointer-hold.ts#UnderPointerHold` | -- | type UnderPointerHold = ReturnType<typeof underPointerHoldOf> |
+| `underPointerHoldOf` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#underPointerHoldOf` | -- | function underPointerHoldOf() |
 | `firstRowIdOf` | file only | function | `src/framework/single-html-shell/view-place.ts#firstRowIdOf` | -- | function firstRowIdOf(held: Document): string \| null |
 | `HeldViewPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#HeldViewPlace` | -- | type HeldViewPlace = ReturnType<typeof heldViewPlaceOf> |
 | `heldViewPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#heldViewPlaceOf` | -- | function heldViewPlaceOf( hands: ViewPlaceHands, isStartedFromTemplate: boolean \| undefined, ) |
@@ -2482,4 +2489,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 980 more are exported by a file and not by its entry.
+Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 987 more are exported by a file and not by its entry.
