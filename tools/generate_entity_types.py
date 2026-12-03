@@ -4049,11 +4049,13 @@ TARGETS = [
      # names. ⛔ Not folded into the digest watermark-unlock.ts holds -- that one
      # is a row of table T-207 baked into the artifact, and this is a row of
      # table T-206 the environment may hold a different value for.
-     + not_stored_block('NOT_STORED_WATERMARK_NAME') + NEWLINE * 2
-     # CR-768 X-e: the word the screen writes to lastEditedBy (ED-1).
-     + edited_by_screen_block(),
-     ['docs/spec/_source/settings.json (table T-206)',
-      'docs/spec/01-04-requirements.md (table T-229)']),
+     + not_stored_block('NOT_STORED_WATERMARK_NAME'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-768 X-e: the word the screen writes to lastEditedBy (ED-1), in the
+    # unit that writes through the gate (CR-578 W8 moved it out of frame-loop.ts).
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'document-write-gate.ts'),
+     lambda _erd: edited_by_screen_block(),
+     ['docs/spec/01-04-requirements.md (table T-229)']),
     # ⭐ The two lengths FR-018 measures a held entrance with, in their own
     # constant rather than beside the panel width in frame-loop.ts: they are
     # times and it is a width, and the seam differs -- S-171 is laid over the
@@ -4227,9 +4229,11 @@ PUBLISHED_READ_BY_SRC = {
         'SEARCH_COLUMN_WIDTH_ROWS',
         'NOT_STORED_WHEEL_UNITS',
     ),
-    'src/framework/single-html-shell/frame-loop.ts': (
+    'src/framework/single-html-shell/document-write-gate.ts': (
         # CR-768: document-file-flow.ts writes the same word (ED-1).
         'EDITED_BY_SCREEN',
+    ),
+    'src/framework/single-html-shell/frame-loop.ts': (
         'NOT_STORED_SCROLLBAR_SIZES',
     ),
     'src/framework/single-html-shell/watermark-unlock.ts': (

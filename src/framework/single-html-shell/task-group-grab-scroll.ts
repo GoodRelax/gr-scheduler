@@ -14,7 +14,8 @@ import {
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
 import { readMonotonicMs } from './clock-readers'
-import { placeWithTop, writeScrollPlace, type FrameLoopHands, type FrameValues, type ScreenViewReadingsTaken } from './frame-loop'
+import type { FrameLoopHands, FrameValues, ScreenViewReadingsTaken } from './frame-loop'
+import { placeWithTop, writeScrollPlace } from './document-write-gate'
 import { scrollPlaceOf, type ScrollPlace } from './view-place'
 
 const MS_PER_SECOND = 1000

@@ -66,7 +66,8 @@ import {
   screenLanguageIn,
   selectedObjectsIn,
 } from './screen-session-queries'
-import { EDITED_BY_SCREEN, type FrameLoopParts, type FrameValues } from './frame-loop'
+import type { FrameLoopParts, FrameValues } from './frame-loop'
+import { EDITED_BY_SCREEN } from './document-write-gate'
 
 const TIME_SHIFT_LANDED: SessionEvent = { type: 'timeShiftLanded' }
 const WHOLE_SCHEDULE_SHIFT_LANDED: SessionEvent = { type: 'wholeScheduleShiftLanded' }

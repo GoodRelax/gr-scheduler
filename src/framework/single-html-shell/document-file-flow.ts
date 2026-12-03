@@ -72,8 +72,6 @@ import {
   type ExportFormatId,
 } from '../../adapter/screen-renderer/screen-renderer'
 import {
-  EDITED_BY_SCREEN,
-  HISTORY_LIMITS,
   isSizeSettled,
   type FrameLoopHands,
   type FrameValues,
@@ -82,6 +80,7 @@ import {
   type MergeChoices,
   type MergeMapping,
 } from './frame-loop'
+import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {
   CONFIRMATION_MANNER,
@@ -472,7 +471,7 @@ type LandedFixRows = readonly FixProposalRow[]
 
 // Spec: FM-10, RW-12
 // Why: the screen's fix entrance writes as the person, the stamp's own screen writer (lastEditedBy).
-// Trap: built when called, not at load: frame-loop.ts imports this file, so EDITED_BY_SCREEN is not yet set at load.
+// Trap: built when called, not at load: document-write-gate.ts shares an import cycle with this file, so EDITED_BY_SCREEN may not yet be set at load.
 /** @purity pure */
 function screenFixWriter(): FixLogWriter {
   return { type: EDITED_BY_SCREEN }
