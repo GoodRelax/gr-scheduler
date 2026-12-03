@@ -225,29 +225,14 @@ export function askToStartNewDocument(parts: FrameLoopParts, frame: FrameValues 
 export function carryOutAction(parts: FrameLoopParts, action: InputAction | null, frame: FrameValues, hasSettledFieldEntry = false): void {
   if (action === null) return
   switch (action.kind) {
-    case 'changeDocument': {
-      // Why: a standing question is WS-2's to refuse (UN-8 passes); a second question is never raised.
-      const raised = isQuestionAskedIn(parts.readSession()) ? null : changeQuestionRaisedBy(action, parts.readHeld().document)
-      if (raised !== null) return parts.sendToSession(raised, frame)
-      if (action.picked !== undefined) return landCopyDrag(parts, action.writes.flat(), action.picked, frame)
-      for (const bundle of action.writes) parts.writeDocument(bundle, frame)
-      if (action.created !== undefined) standOnWhatWasCreated(parts, action.created)
+    case 'changeDocument':
+      carryOutDocumentChange(parts, action, frame)
       return
-    }
     case 'undoEdit':
-      if (stepCount(parts.readHeld().history) === 0) {
-        parts.raiseNotice(NOTHING_TO_DO_REASON, null)
-        return
-      }
-      logAgentChangeTakenBack(parts.readHeld().history)
-      parts.replaceHeldDocument({ row: 'RD-1' })
+      undoLastEdit(parts)
       return
     case 'redoEdit':
-      if (undoneStepCount(parts.readHeld().history) === 0) {
-        parts.raiseNotice(NOTHING_TO_DO_REASON, null)
-        return
-      }
-      parts.replaceHeldDocument({ row: 'RD-2' })
+      redoUndoneEdit(parts)
       return
     case 'copySelection':
       copyForPaste(parts)
@@ -336,10 +321,7 @@ export function carryOutAction(parts: FrameLoopParts, action: InputAction | null
       parts.sendToSession({ type: 'resourcesPicked', chosenResources: action.uids }, frame)
       return
     case 'toggleChosenResource': {
-      const chosen = parts.readSession().selection.chosenResources
-      const chosenResources = chosen.includes(action.uid)
-        ? chosen.filter((one) => one !== action.uid)
-        : [...chosen, action.uid]
+      const chosenResources = resourcesToggledWith(parts.readSession().selection.chosenResources, action.uid)
       parts.sendToSession({ type: 'resourcesPicked', chosenResources }, frame)
       return
     }
@@ -353,6 +335,34 @@ export function carryOutAction(parts: FrameLoopParts, action: InputAction | null
       copyImageToJsonPrompt(parts)
       return
   }
+}
+
+/** @purity non-pure */
+function carryOutDocumentChange(parts: FrameLoopParts, action: Extract<InputAction, { kind: 'changeDocument' }>, frame: FrameValues): void {
+  // Why: a standing question is WS-2's to refuse (UN-8 passes); a second question is never raised.
+  const raised = isQuestionAskedIn(parts.readSession()) ? null : changeQuestionRaisedBy(action, parts.readHeld().document)
+  if (raised !== null) return parts.sendToSession(raised, frame)
+  if (action.picked !== undefined) return landCopyDrag(parts, action.writes.flat(), action.picked, frame)
+  for (const bundle of action.writes) parts.writeDocument(bundle, frame)
+  if (action.created !== undefined) standOnWhatWasCreated(parts, action.created)
+}
+
+/** @purity non-pure */
+function undoLastEdit(parts: FrameLoopParts): void {
+  if (stepCount(parts.readHeld().history) === 0) return void parts.raiseNotice(NOTHING_TO_DO_REASON, null)
+  logAgentChangeTakenBack(parts.readHeld().history)
+  parts.replaceHeldDocument({ row: 'RD-1' })
+}
+
+/** @purity non-pure */
+function redoUndoneEdit(parts: FrameLoopParts): void {
+  if (undoneStepCount(parts.readHeld().history) === 0) return void parts.raiseNotice(NOTHING_TO_DO_REASON, null)
+  parts.replaceHeldDocument({ row: 'RD-2' })
+}
+
+/** @purity pure */
+function resourcesToggledWith(chosen: readonly number[], uid: number): readonly number[] {
+  return chosen.includes(uid) ? chosen.filter((one) => one !== uid) : [...chosen, uid]
 }
 
 // Spec: SK-19, FR-091, T-280, IMPS-1877, IMPS-1910, IMPS-1912

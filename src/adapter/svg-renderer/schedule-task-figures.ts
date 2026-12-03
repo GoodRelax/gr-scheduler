@@ -47,7 +47,8 @@ type Placed = ScheduleLayout['placements'][number]
 
 type MarkerStroke = Pick<DrawnSettings, 'markerStroke'>
 type BaselineOutline = ScheduleGeometry['baselineOutlines'][number]
-type DeadlineGeometry = NonNullable<ScheduleGeometry['tasks'][number]['deadline']>
+type TaskGeometry = ScheduleGeometry['tasks'][number]
+type DeadlineGeometry = NonNullable<TaskGeometry['deadline']>
 type MilestoneLayer = NonNullable<Extract<BarGeometry, { readonly form: 'outline' }>['layers']>[number]
 type PathSegment = MilestoneLayer['segments'][number]
 
@@ -642,65 +643,11 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
     }
     if (selected.has(task.taskUid)) {
       selectionParts.push(...aroundTaskSvg(task, picture, themed('S-151'), `${taskKey}-frame`))
-
-      const half = settings.fadeHandleHalfPx
-      for (const foundAt of task.fadeHandles) {
-        handleParts.push(
-          `<rect x="${rounded(foundAt.x - half)}" y="${rounded(foundAt.y - half)}"` +
-            ` width="${rounded(half * 2)}" height="${rounded(half * 2)}"` +
-            ` fill="${themed('S-527')}" stroke="${themed('S-528')}"` +
-            ` stroke-width="${rounded(settings.fadeHandleStrokePx)}"` +
-            `${figureKey(`${taskKey}-fade-handle`)}/>`,
-        )
-      }
+      handleParts.push(...fadeHandleParts(task, settings, themed))
     }
-    if (task.marker !== null && isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')) {
-      ;(isPinnedTask ? markerPartsPinned : markerParts).push(
-        markerSvg(
-          task.marker,
-          themed,
-          pointerOnMarkerTaskUid === task.taskUid ? 1 : settings.dummyOpacity,
-          settings,
-          `${taskKey}-marker`,
-        ),
-      )
-      if (task.resume !== null) {
-        ;(isPinnedTask ? markerPartsPinned : markerParts).push(
-          // Why: S-310 is S-161: the resume icon goes in and out with the marker (S-63), one family of signs.
-          resumeSvg(task.resume, themed('S-161'), settings, `${taskKey}-resume`),
-        )
-      }
-    }
-    if (task.label !== null && placed !== undefined && placed.label !== '') {
-      ;(isPinnedTask ? labelPartsPinned : labelParts).push(
-        labelSvg(
-          task.label,
-          placed.label.slice(0, placed.label.length - placed.labelDates.length),
-          placed.labelFontSize,
-          settings,
-          themed(nameLabelInkOf(input, task.taskUid).ink),
-          themed('S-169'),
-          `${taskKey}-label`,
-          'start',
-          nameLabelInkOf(input, task.taskUid).weight,
-          placed.labelDates,
-        ),
-      )
-    }
-    if (placed !== undefined && task.assigneeLabel !== null && placed.outsideLabel !== '') {
-      ;(isPinnedTask ? labelPartsPinned : labelParts).push(
-        labelSvg(
-          task.assigneeLabel,
-          placed.outsideLabel,
-          placed.labelFontSize,
-          settings,
-          themed('S-168'),
-          themed('S-169'),
-          `${taskKey}-oc2-label`,
-          'end',
-        ),
-      )
-    }
+    const isPointerOnMarker = pointerOnMarkerTaskUid === task.taskUid
+    ;(isPinnedTask ? markerPartsPinned : markerParts).push(...progressAndResumeMarkParts(task, input, isPointerOnMarker))
+    ;(isPinnedTask ? labelPartsPinned : labelParts).push(...taskLabelParts(task, placed, input))
   }
   return {
     planParts,
@@ -720,6 +667,48 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
     selectionParts,
     endOutlineParts,
   }
+}
+
+// Spec: FR-075, IMPS-1904, IMPS-1906
+/** @purity pure */
+function fadeHandleParts(task: TaskGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string): readonly string[] {
+  const half = settings.fadeHandleHalfPx
+  return task.fadeHandles.map(/** @purity pure */ (foundAt) =>
+    `<rect x="${rounded(foundAt.x - half)}" y="${rounded(foundAt.y - half)}"` +
+    ` width="${rounded(half * 2)}" height="${rounded(half * 2)}" fill="${themed('S-527')}" stroke="${themed('S-528')}"` +
+    ` stroke-width="${rounded(settings.fadeHandleStrokePx)}"${figureKey(`task-${task.taskUid}-fade-handle`)}/>`)
+}
+
+// Spec: FR-013, IMPS-1948, IMPS-491, IMPS-492
+/** @purity pure */
+function progressAndResumeMarkParts(task: TaskGeometry, input: TaskFiguresInput, isPointerOnMarker: boolean): readonly string[] {
+  const { settings, themed } = input
+  if (task.marker === null || !isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')) return []
+  const taskKey = `task-${task.taskUid}`
+  const marker = markerSvg(task.marker, themed, isPointerOnMarker ? 1 : settings.dummyOpacity, settings, `${taskKey}-marker`)
+  if (task.resume === null) return [marker]
+  // Why: S-310 is S-161: the resume icon goes in and out with the marker (S-63), one family of signs.
+  return [marker, resumeSvg(task.resume, themed('S-161'), settings, `${taskKey}-resume`)]
+}
+
+/** @purity pure */
+function taskLabelParts(task: TaskGeometry, placed: Placed | undefined, input: TaskFiguresInput): readonly string[] {
+  const { settings, themed } = input
+  const taskKey = `task-${task.taskUid}`
+  const out: string[] = []
+  if (task.label !== null && placed !== undefined && placed.label !== '') {
+    const name = placed.label.slice(0, placed.label.length - placed.labelDates.length)
+    const ink = nameLabelInkOf(input, task.taskUid)
+    out.push(labelSvg(
+      task.label, name, placed.labelFontSize, settings, themed(ink.ink), themed('S-169'), `${taskKey}-label`, 'start', ink.weight, placed.labelDates,
+    ))
+  }
+  if (placed !== undefined && task.assigneeLabel !== null && placed.outsideLabel !== '') {
+    out.push(labelSvg(
+      task.assigneeLabel, placed.outsideLabel, placed.labelFontSize, settings, themed('S-168'), themed('S-169'), `${taskKey}-oc2-label`, 'end',
+    ))
+  }
+  return out
 }
 
 // Spec: LF-18, BL-2, SL-8

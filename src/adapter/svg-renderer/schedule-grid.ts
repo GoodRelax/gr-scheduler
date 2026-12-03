@@ -394,6 +394,46 @@ function rulerLabelSvg(
   )
 }
 
+/** @purity pure */
+function rulerGroundSvg(band: ScreenRect, ground: string): string {
+  return (
+    `<rect x="${rounded(band.x)}" y="${rounded(band.y)}"` +
+    ` width="${rounded(band.width)}" height="${rounded(band.height)}"` +
+    ` fill="${ground}"${figureKey('ruler-ground')}/>`
+  )
+}
+
+// Spec: TM-1, TM-2, TM-3, TM-4, IMPS-708
+/** @purity pure */
+function dayTickRowSvg(
+  row: RulerRow,
+  ticks: readonly CalendarDay[],
+  axis: RulerAxis,
+  box: RulerRowBox,
+  settings: DrawnSettings,
+  look: RulerInk,
+  weekdayWords: readonly string[],
+): readonly string[] {
+  const out: string[] = []
+  for (const [at, day] of ticks.entries()) {
+    const x = axis.xOfDay(day)
+    // Trap: skip only the rule left of the band; LF-19 pulls its label to the edge instead.
+    if (x >= box.left) {
+      out.push(
+        `<line x1="${rounded(x)}" y1="${rounded(box.top)}"` +
+          ` x2="${rounded(x)}" y2="${rounded(box.top + box.height)}"` +
+          ` stroke="${look.rule}" stroke-width="1"` +
+          `${figureKey(`ruler-${row}-tick-${serialOf(day)}`)}/>`,
+      )
+    }
+    const next = ticks[at + 1]
+    const nextX = next === undefined ? null : axis.xOfDay(next)
+    const label = rulerLabelSvg(row, day, x, nextX, box.baseline, box.left, settings, look.ink, weekdayWords)
+    if (label !== null) out.push(label)
+  }
+  return out
+}
+
 // Spec: FR-017, IMPS-707, IMPS-708, IMPS-709, IMPS-717, TM-1, TM-2, TM-3, TM-4, IMPS-1745
 /** @purity pure */
 export function rulerSvg(
@@ -416,12 +456,7 @@ export function rulerSvg(
   const right = band.x + band.width
   const stride = tickStrideOf(layout, settings)
   const cap = Math.ceil(band.width / Math.max(0.001, layout.pxPerDay)) + 1
-  const out: string[] = []
-  out.push(
-    `<rect x="${rounded(band.x)}" y="${rounded(band.y)}"` +
-      ` width="${rounded(band.width)}" height="${rounded(band.height)}"` +
-      ` fill="${ground}"${figureKey('ruler-ground')}/>`,
-  )
+  const out: string[] = [rulerGroundSvg(band, ground)]
 
   for (const [index, row] of rows.entries()) {
     const top = band.y + index * taskGroupHeight
@@ -433,27 +468,13 @@ export function rulerSvg(
           ` stroke="${rule}" stroke-width="1"${figureKey(`ruler-${row}-rule`)}/>`,
       )
     }
+    const box: RulerRowBox = { top, height: taskGroupHeight, baseline, left: band.x, right }
     if (row === 'hour') {
-      out.push(...hourRowSvg(axis, layout, settings, { top, height: taskGroupHeight, baseline, left: band.x, right }, { ink, rule }))
+      out.push(...hourRowSvg(axis, layout, settings, box, { ink, rule }))
       continue
     }
     const ticks = ticksOfRow(row, axis, stride, weekStart, from, right, cap)
-    for (const [at, day] of ticks.entries()) {
-      const x = axis.xOfDay(day)
-      // Trap: skip only the rule left of the band; LF-19 pulls its label to the edge instead.
-      if (x >= band.x) {
-        out.push(
-          `<line x1="${rounded(x)}" y1="${rounded(top)}"` +
-            ` x2="${rounded(x)}" y2="${rounded(top + taskGroupHeight)}"` +
-            ` stroke="${rule}" stroke-width="1"` +
-            `${figureKey(`ruler-${row}-tick-${serialOf(day)}`)}/>`,
-        )
-      }
-      const next = ticks[at + 1]
-      const nextX = next === undefined ? null : axis.xOfDay(next)
-      const label = rulerLabelSvg(row, day, x, nextX, baseline, band.x, settings, ink, weekdayWords)
-      if (label !== null) out.push(label)
-    }
+    out.push(...dayTickRowSvg(row, ticks, axis, box, settings, { ink, rule }, weekdayWords))
   }
   out.push(
     ...zoneRowsSvg(layout, settings, band, dataRegion, { ink, rule }),
