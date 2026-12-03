@@ -7,13 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { DualCursorSide, WindowName } from '../../entity/document-model/screen-state/screen-state'
-import { emptySelection, selectionWithinSchedule } from '../../entity/document-model/selection/selection'
-import type { Selection } from '../../entity/document-model/selection/selection'
-import {
-  emptyHistory,
-  NOT_STORED_LIMITS,
-  type HistoryLimits,
-} from '../../entity/document-model/edit-history/edit-history'
+import { emptySelection } from '../../entity/document-model/selection/selection'
 import {
   dateTextOf,
   textOfDayEnd,
@@ -21,7 +15,6 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import { selectionWithinDrawnTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
-  drawnTipLanePercentsOf,
   geometryFromLayout,
   type ScheduleGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -41,20 +34,13 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
-  applyDocumentChange,
-  replaceDocument,
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
   type HeldDocument,
-  type PlanRefusal,
   type ReplacementCall,
-  type ReplacementRefusal,
-  type ReplaceOutcome,
-  type WriteMoment,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
-  listsOf,
   settingsOf,
   type SettingsLimits,
 } from '../../use-case/edit-document/edit-document'
@@ -78,7 +64,7 @@ import {
 import {
   importDocument,
 } from '../../use-case/import-document/import-document'
-import { emptyChangeWatchers, notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
+import { emptyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
 import type { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
@@ -173,7 +159,7 @@ import {
 import { interactionRecorderOf, recordFrame, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { runSessionEffects, type EffectRunners } from './session-effects'
-import { firstRowIdOf, heldViewPlaceOf, scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
+import { firstRowIdOf, heldViewPlaceOf, type HeldViewPlace } from './view-place'
 import { matchWatermarkUnlock } from './watermark-unlock'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
@@ -181,9 +167,7 @@ import {
   BROWSER_STORAGE_REFUSED_REASON,
   COPY_REFUSED_REASON,
   NOTICE_REASON_OF_FILE_FAULT,
-  RECOUNTED_PERCENT_COMPLETE_REASON,
   STACK_SAFETY_CAP_REASON,
-  reasonOfWriteRefusal,
 } from './outcome-notices-and-questions'
 import {
   NO_OBJECTS_SELECTED,
@@ -247,6 +231,21 @@ import {
   showVerticalZoomEndMessage,
 } from './action-carry-out'
 import { CLOSE_SURFACE_ENTRY, PANEL_CLOSE_ASKED, answerSettledEntry } from './shell-answers-on-entry-release'
+import {
+  DOCUMENT_EDIT_LANDED,
+  HISTORY_LIMITS,
+  agentHolderOf,
+  changeAudienceOf,
+  documentHolderOf,
+  historyStepsOf,
+  placeWithTop,
+  pruneChoiceTo,
+  replaceHeldDocument,
+  replaceHeldDocumentAt,
+  settingsLimitsOf,
+  writeDocument,
+  writeScrollPlace,
+} from './document-write-gate'
 
 export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
@@ -291,6 +290,7 @@ export { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 export { paletteCornerInWindow } from './command-palette-place'
 export { proposalsNotIssuedSinceRun } from './delay-diagnostics-hold'
 export { startedDocumentOf } from './action-carry-out'
+export { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 
 export interface FrameEnvironment {
   readonly width: number
@@ -458,14 +458,11 @@ export interface FrameLoopParts extends FrameLoopHands {
   showDisplayScaleMessage(shown: NonNullable<ReturnType<typeof commandFromInput>['displayScaleShown']>): void
   showVerticalZoomEndMessage(shown: NonNullable<ReturnType<typeof commandFromInput>['verticalZoomEndShown']>): void
   followChoiceOnPanel(frame: FrameValues): void
-}
-
-const BYTES_PER_MEGABYTE = 1024 * 1024
-
-export const HISTORY_LIMITS: HistoryLimits = {
-  maxSteps: NOT_STORED_LIMITS['S-94'],
-  // Trap: S-95 is in megabytes; read as bytes, every write collapses the history to one step.
-  maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * BYTES_PER_MEGABYTE,
+  readonly heldViewPlace: HeldViewPlace
+  readonly documentHolder: DocumentHolder
+  readonly changeAudience: ChangeAudience
+  readSavedDocument(): Document
+  isSizeSettled(): boolean
 }
 
 export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
@@ -545,28 +542,6 @@ function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): {
   const capStop = layout.stackSafetyCapReached
   if (capStop === null) return { told: null, isNew: false }
   return { told: capStop.taskGroupId, isNew: told !== capStop.taskGroupId }
-}
-
-const DOCUMENT_REPLACED: SessionEvent = { type: 'documentReplaced' }
-// Why: only an open that replaces and a fresh start drop the screen drafts; undo, merge and writes keep them (T-280).
-const DOCUMENT_REPLACED_BY_OPEN_OR_NEW: SessionEvent = { type: 'documentReplacedByOpenOrNew' }
-const OPEN_OR_NEW_ROWS: ReadonlySet<ReplacementCall['row']> = new Set(['RD-4', 'RD-7'])
-const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false }
-const DOCUMENT_BACK_TO_SAVED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: true }
-// Why: null for the open road's rows, which land as documentOpenLanded with the choice they carry.
-const LANDING_OF_REPLACEMENT_ROW: Readonly<Record<ReplacementCall['row'], SessionEvent | null>> = {
-  'RD-1': DOCUMENT_EDIT_LANDED,
-  'RD-2': DOCUMENT_EDIT_LANDED,
-  'RD-3': null,
-  'RD-4': null,
-  'RD-6': { type: 'startupDocumentHeld' },
-  'RD-7': { type: 'newDocumentLanded' },
-}
-
-/** @purity pure */
-function landingOfReplacement(row: ReplacementCall['row'], isBackToSavedDocument: boolean): SessionEvent | null {
-  const landing = LANDING_OF_REPLACEMENT_ROW[row]
-  return landing === DOCUMENT_EDIT_LANDED && isBackToSavedDocument ? DOCUMENT_BACK_TO_SAVED : landing
 }
 
 const UNSAVED_MARK_DROPPING_EVENTS: ReadonlySet<SessionEvent['type']> = new Set([
@@ -762,51 +737,6 @@ function panelFaceWidthEventOf(session: ScreenSession, lastFaces: string | null)
   const shown = faces.join()
   if (faces.length === 0 || shown === lastFaces) return null
   return { type: 'propertyPanelWidthSettled', propertyPanelWidth: defaultPanelWidthOf(faces) }
-}
-
-/** @purity pure */
-function resourcePruningOf(session: ScreenSession, schedule: Document['scheduleData']): readonly SessionEvent[] {
-  const chosen = session.selection.chosenResources
-  const kept = chosen.filter((uid) => listsOf(schedule).resources.some((one) => one.uid === uid))
-  return kept.length === chosen.length ? [] : [{ type: 'resourcesPicked', chosenResources: kept }]
-}
-
-/** @purity pure */
-function historyStepsOf(
-  replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome,
-): NonNullable<AgentApiWiring['historySteps']> {
-  return {
-    /** @purity non-pure */
-    undoStep: (expectedStamp, writer) => replaceAt({ row: 'RD-1', writer }, expectedStamp),
-    /** @purity non-pure */
-    redoStep: (expectedStamp, writer) => replaceAt({ row: 'RD-2', writer }, expectedStamp),
-  }
-}
-
-// Why: an Agent API write lands through the holder only; the screen's own writes send the event in writeDocument (FR-100).
-/** @purity pure */
-function agentHolderOf(holder: DocumentHolder, landed: () => void): DocumentHolder {
-  return {
-    /** @purity semi-pure-mutable */
-    read(): HeldDocument {
-      return holder.read()
-    },
-    /** @purity non-pure */
-    replace(next: HeldDocument): void {
-      const before = holder.read().document
-      holder.replace(next)
-      // Why: a write that left the document as it was raises no unsaved edits (FR-100, JDG-2421).
-      if (next.document !== before) landed()
-    },
-  }
-}
-
-// Spec: IMPS-1958
-/** @purity pure */
-function taskGroupsWithinSchedule(session: ScreenSession, schedule: Document['scheduleData']): readonly string[] {
-  const chosenTaskGroups = session.selection.chosenTaskGroups
-  const kept = chosenTaskGroups.filter((taskGroupId) => listsOf(schedule).taskGroups.some((one) => one.id === taskGroupId))
-  return kept.length === chosenTaskGroups.length ? chosenTaskGroups : kept
 }
 
 type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId: string | null }
@@ -1011,15 +941,6 @@ export function isSizeSettled(env: FrameEnvironment): boolean {
   return env.width > 0 && env.height > 0
 }
 
-// Spec: HF-15, HF-17, OP-10
-// Why: the left edge stays the stored one; a document with no stored place has no day, so it names none (OP-10 asks).
-/** @purity pure */
-export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace {
-  const place = scrollPlaceOf(stored)
-  const left = place === null ? { leftEdgeDay: '', leftEdgeDayOffsetPercent: 0 } : place
-  return { type: 'fixed', leftEdgeDay: left.leftEdgeDay, leftEdgeDayOffsetPercent: left.leftEdgeDayOffsetPercent, ...top }
-}
-
 // Spec: OP-10, FR-055, S-629
 /** @purity pure */
 function viewZoomValuesOf(
@@ -1044,13 +965,6 @@ function writeOwedSight(hands: FrameLoopHands, taskGroupId: string | null, setti
   if (taskGroupId === null || drawnTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
   writeScrollPlace(hands, placeWithTop(settings, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
   return true
-}
-
-// Spec: HF-15, HF-17, OP-10, CM-111
-// Why: a zoom the picture holds unstored goes with the place, or the write snaps the picture back.
-/** @purity non-pure */
-export function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void {
-  hands.writeDocument([{ type: 'editDocumentSettings', set: { ...frame.unstoredZoom, scrollPosition: place } }], frame)
 }
 
 // Spec: OP-17, OP-8, T-290
@@ -1091,7 +1005,6 @@ export function frameLoop(
   fullScreen?: FullScreenHost,
   pageReload?: () => void,
 ): FrameLoop {
-  let held: HeldDocument = { document: first, history: emptyHistory() }
   const showBeneathAndMarqueeOverlay = beneathAndMarqueeOverlayShowerOf(surface)
   let savedDocument = first
   let environment = env
@@ -1126,49 +1039,14 @@ export function frameLoop(
   let shownNotices: ScreenView['notices'] = []
   const changeWatchers = emptyChangeWatchers()
 
-  const holder: DocumentHolder = {
-    /** @purity semi-pure-mutable */
-    read(): HeldDocument {
-      return held
-    },
-    // Spec: IMPS-871
-    /** @purity non-pure */
-    replace(next: HeldDocument): void {
-      if (next.document !== held.document) {
-        watermarkStampedAt = readInstantOfWrite()
-      }
-      held = next
-      const schedule = held.document.scheduleData
-      pruneChoiceTo(selectionWithinSchedule(selectedObjectsIn(session), schedule), taskGroupsWithinSchedule(session, schedule))
-      for (const pruned of resourcePruningOf(session, held.document.scheduleData)) sendToSession(pruned, null)
-      // Trap: Agent API writes reach only this door; without this ask they are never painted.
-      if (isSizeSettled(environment)) ask()
-    },
-  }
-
-  // Why: the delivery window is changeDeliveryStateMachine.delivering; RS-23 returns from its exit.
-  const audience: ChangeAudience = {
-    /** @purity non-pure */
-    deliver(document: Document, hasUpdatedSchedule: boolean): void {
-      sendToSession(DOCUMENT_REPLACED, null)
-      try {
-        // Why: the AI writes back against the saved file, so the notice carries the lower line's AT-140, not the held one (HS-12).
-        const handed = documentStampedAt(document, readFileSaved().fileSavedAt)
-        const outcome = notifyChangeWatchers(changeWatchers, { document: handed, hasUpdatedSchedule })
-        sendToSession({ type: 'changeDelivered', silentWatchers: outcome.failures.length }, null)
-      } catch (fault) {
-        // Trap: the window must close on a throw too, or WS-2 refuses every later write.
-        sendToSession({ type: 'changeDelivered', silentWatchers: 0 }, null)
-        throw fault
-      }
-    },
-  }
+  const holder = documentHolderOf(first, () => parts, () => (watermarkStampedAt = readInstantOfWrite()))
+  const audience = changeAudienceOf(() => parts, changeWatchers)
 
   /** @purity non-pure */
   function sendToSession(event: SessionEvent, frame: FrameValues | null): void {
     const step = advanceScreenSession(session, event)
     session = step.state
-    savedDocument = documentAtUnsavedMarkDrop(event, session, held.document, savedDocument)
+    savedDocument = documentAtUnsavedMarkDrop(event, session, holder.read().document, savedDocument)
     runSessionEffects(step.effects, effectRunners, frame)
   }
 
@@ -1177,7 +1055,7 @@ export function frameLoop(
     readValues: () => values,
     readEnvironment: () => environment,
     readPressed: pointerPress.pressed,
-    readHeld: () => held,
+    readHeld: holder.read,
     isFrameOwed: () => owed,
     screen,
     clipboard,
@@ -1185,7 +1063,7 @@ export function frameLoop(
     ask,
     runFrame,
     raiseNotice,
-    writeDocument,
+    writeDocument: (commands, frame, isSettlingFieldCommit) => writeDocument(parts, commands, frame, isSettlingFieldCommit),
     settingsLimitsOf,
     collectInputContext: (frame, isNoticeStanding) => collectInputContext(parts, frame, isNoticeStanding),
     isPropertiesPanelOnScreen,
@@ -1195,7 +1073,7 @@ export function frameLoop(
     sendFromFlow,
     endFileOperation,
     raiseFileFault,
-    replaceHeldDocument,
+    replaceHeldDocument: (call) => replaceHeldDocument(parts, call),
     exportScene,
   }
   const { pointerShapeAt } = pressedPointerShapeOf(hands)
@@ -1205,7 +1083,7 @@ export function frameLoop(
   const zoomEntranceEndsAt = zoomEntranceEndsHoldOf()
   const beneathPicture = beneathPictureHoldOf()
   const heldViewPlace = heldViewPlaceOf(hands, isStartedFromTemplate)
-  const { viewSettingsOnce, forgetFitForNoPlace, leaveStartupTemplate } = heldViewPlace
+  const { viewSettingsOnce } = heldViewPlace
   const {
     beginPointerRest, beginHintTargetDwell, startScaleMessageTimer, beginEntryRepeat, tickEntryRepeat, endEntryRepeat,
     readPointerRestedMs, readHintTargetDwellMs,
@@ -1230,7 +1108,11 @@ export function frameLoop(
     parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: () => isTooltipStanding,
     readShownNotices: () => shownNotices,
-    emptyDocument, pageReload, tickEntryRepeat,
+    emptyDocument, pageReload, tickEntryRepeat, heldViewPlace,
+    documentHolder: holder,
+    changeAudience: audience,
+    readSavedDocument: () => savedDocument,
+    isSizeSettled: () => isSizeSettled(environment),
     openField: (row) => void (showPropertiesOfChoice(parts, 'objects'), wantFieldFocused(row)),
     answerSettledEntry: (entry, surface, frame, filterColumn, listed) => answerSettledEntry(parts, entry, surface, frame, filterColumn, listed),
     carryOutAction: (action, frame, hasSettledFieldEntry) => carryOutAction(parts, action, frame, hasSettledFieldEntry),
@@ -1279,12 +1161,12 @@ export function frameLoop(
     raiseSearchPanel: windows.raiseSearchPanel,
     /** @purity non-pure */
     issueBaseChangeCommand: (effect, frame) => {
-      const commands = baseChangeCommandsOf(effect, held.document)
-      if (frame !== null && commands.length > 0) writeDocument(commands, frame)
+      const commands = baseChangeCommandsOf(effect, holder.read().document)
+      if (frame !== null && commands.length > 0) writeDocument(parts, commands, frame)
     },
     raiseTimeShiftQuestion: (shiftMinutes, frame) => frame !== null && askTimeShift(hands, frame, shiftMinutes),
     raiseWholeScheduleShiftQuestion: (newStartDate, frame) => frame !== null && askWholeScheduleShift(hands, frame, newStartDate),
-    issueCalendarCommand: (effect, frame) => frame !== null && issueCalendarCommand(hands, calendarCommandOf(effect.calendarDraft, held.document.scheduleData), frame),
+    issueCalendarCommand: (effect, frame) => frame !== null && issueCalendarCommand(hands, calendarCommandOf(effect.calendarDraft, holder.read().document.scheduleData), frame),
   })
   sendToSession({ type: 'rememberedEnablingLoaded', isRememberedEnabled: isStartupAgentApiEnabled() }, null)
 
@@ -1305,7 +1187,7 @@ export function frameLoop(
   /** @purity non-pure */
   function runFrame(): void {
     owed = false
-    const document = grabCarry.scrolled(pointerPress.previewDocument() ?? held.document)
+    const document = grabCarry.scrolled(pointerPress.previewDocument() ?? holder.read().document)
     const pointerRestedMs = readPointerRestedMs()
     const hintTargetDwellMs = readHintTargetDwellMs()
     const stored = settingsOf(document)
@@ -1314,7 +1196,7 @@ export function frameLoop(
     const panelWidth = propertiesPanelWidthOf(session, pointerPress.heldPropertyPanelWidth())
     const regions = regionsFromScreen(environmentForRegionsOf(environment, panelWidth, shownTasks.appliedTables().length > 0), stored)
     // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
-    const view = viewSettingsOnce(held.document, stored, regions)
+    const view = viewSettingsOnce(holder.read().document, stored, regions)
     const settings = view.settings
     const diagnostics = delayDiagnosticsNow(parts)
     // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
@@ -1334,7 +1216,7 @@ export function frameLoop(
     const capTold = stackSafetyCapToldAfter(stackSafetyCapToldFor, layout)
     stackSafetyCapToldFor = capTold.told
     if (capTold.isNew) raiseNotice(STACK_SAFETY_CAP_REASON, null)
-    const chosenObjects = pruneChoiceTo(selectionWithinDrawnTaskGroups(selectedObjectsIn(session), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
+    const chosenObjects = pruneChoiceTo(hands, selectionWithinDrawnTaskGroups(selectedObjectsIn(session), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
     values = {
       regions,
       layout,
@@ -1400,9 +1282,9 @@ export function frameLoop(
           ...mergeReviewIn(session),
           ...importReportLinesIn(session),
           notices: raisedNoticesOf(session),
-          canUndo: held.history.done.length > 0,
-          canRedo: held.history.undone.length > 0,
-          zoomEntranceEnds: zoomEntranceEndsAt(values, held.document, environment.taskGroupControlsHeightPx, hands.collectInputContext),
+          canUndo: holder.read().history.done.length > 0,
+          canRedo: holder.read().history.undone.length > 0,
+          zoomEntranceEnds: zoomEntranceEndsAt(values, holder.read().document, environment.taskGroupControlsHeightPx, hands.collectInputContext),
           ...windows.readings(session, delayDiagnosticsNow(parts), shownTasks.drawnSet(), documentFileFlow),
           ...parentTasks.readings(session, delayDiagnostics.isShown()),
           isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report()),
@@ -1470,13 +1352,6 @@ export function frameLoop(
     raiseNotice(reason, null)
   }
 
-  /** @purity non-pure */
-  function raiseWriteRefusal(refusal: PlanRefusal | ReplacementRefusal): void {
-    const reason = reasonOfWriteRefusal(refusal)
-    if (reason === null) return
-    raiseNotice(reason, null)
-  }
-
   // Spec: FR-025, IX-12, IMPS-949, IMPS-950
   /** @purity non-pure */
   function exportViewNow(document: Document): ExportView {
@@ -1493,7 +1368,7 @@ export function frameLoop(
   /** @purity semi-pure-mutable */
   function exportScene(): ExportSceneWithCapStop | null {
     if (!isSizeSettled(environment)) return null
-    const document = held.document
+    const document = holder.read().document
     const { regions, settings, layout, dualCursor } = exportViewNow(document)
     const nothingSelected = emptySelection()
     const geometry = geometryFromLayout(
@@ -1560,25 +1435,6 @@ export function frameLoop(
     }
   }
 
-  // Spec: IMPS-1780
-  /** @purity semi-pure-mutable */
-  function settingsLimitsOf(frame: FrameValues | null): SettingsLimits {
-    // Trap: the frame's widths; stored ones drift the sum by a held divider's travel.
-    const { zoomMin, zoomMax } = zoomStepAndBounds()
-    return {
-      zoomMin,
-      zoomMax,
-      taskGroupAreaWidthWithoutPanels:
-        frame === null
-          ? 0
-          // Trap: the DRAWN panel widths, as the regions are: FR-039 scales S-79 on the way
-        // into a drawing, so a stored width here would not add back up to the canvas.
-        : frame.regions.taskGroupArea.width +
-            frame.regions.taskGroupPanel.width +
-            frame.regions.propertiesPanel.width,
-    }
-  }
-
   // Spec: IMPS-1069
   /** @purity non-pure */
   function storeAgentApiEnabling(): void {
@@ -1595,8 +1451,8 @@ export function frameLoop(
       drainFieldEditNotices(hands, values)
       const frame = values
       return {
-        document: held.document,
-        documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(held.document, readFileSaved().fileSavedAt)),
+        document: holder.read().document,
+        documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(holder.read().document, readFileSaved().fileSavedAt)),
         selection: selectedObjectsIn(session),
         frame,
         exportScene: exportScene(),
@@ -1612,102 +1468,7 @@ export function frameLoop(
     },
   }
 
-  /** @purity non-pure */
-  function pruneChoiceTo(remainingObjects: Selection, chosenTaskGroups = session.selection.chosenTaskGroups): Selection {
-    if (remainingObjects !== selectedObjectsIn(session) || chosenTaskGroups !== session.selection.chosenTaskGroups) {
-      sendToSession({ type: 'selectionPruned', remainingObjects, chosenTaskGroups }, null)
-      noteChoiceMoved(hands, null)
-    }
-    return selectedObjectsIn(session)
-  }
-
   let addedTaskGroupOwedSight: string | null = null
-
-  // Spec: WS-2, AG-9
-  /** @purity non-pure */
-  function collectWriteMoment(isSettlingFieldCommit = false): WriteMoment {
-    if (!isSettlingFieldCommit) drainFieldEditNotices(hands, values)
-    return {
-      gestureInFlight: isChangingDocumentIn(session),
-      editingInPlace: !isSettlingFieldCommit && isEditingFieldIn(session),
-      questionAsked: isQuestionAskedIn(session),
-      deliveringNotices: isDeliveringNoticesIn(session),
-    }
-  }
-
-  // Spec: IMPS-465
-  /** @purity non-pure */
-  function writeDocument(
-    commands: readonly DocumentCommand[],
-    frame: FrameValues,
-    isSettlingFieldCommit = false,
-  ): void {
-    const settingsLimits = settingsLimitsOf(frame)
-    const documentBefore = held.document
-    const outcome = applyDocumentChange(
-      {
-        commands,
-        expectedStamp: held.document.documentStamp,
-        moment: collectWriteMoment(isSettlingFieldCommit),
-        historyLimits: HISTORY_LIMITS,
-        settingsLimits,
-        defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
-        newTaskGroupId: crypto.randomUUID(),
-        editedBy: EDITED_BY_SCREEN,
-        updatedAt: readInstantOfWrite(),
-        drawnTipLanePercents: drawnTipLanePercentsOf(documentBefore.scheduleData, frame.layout, frame.geometry.commentBoxes),
-      },
-      holder,
-      audience,
-    )
-    if (outcome.ok) {
-      if (held.document !== documentBefore) sendToSession(DOCUMENT_EDIT_LANDED, frame)
-      shownTasks.holdCreatedTasks(documentBefore.scheduleData, held.document.scheduleData)
-      const recounted = outcome.report.recountedTaskUids.length
-      if (recounted > 0) raiseNotice(RECOUNTED_PERCENT_COMPLETE_REASON, recounted)
-      return
-    }
-    raiseWriteRefusal(outcome.refusal)
-  }
-
-  /** @purity non-pure */
-  function replaceHeldDocument(call: ReplacementCall): boolean {
-    // Trap: the held stamp, not the incoming one, which would refuse every replacement.
-    const outcome = replaceHeldDocumentAt(call, held.document.documentStamp)
-    if (!outcome.ok) raiseWriteRefusal(outcome.refusal)
-    return outcome.ok
-  }
-
-  /** @purity non-pure */
-  function replaceHeldDocumentAt(call: ReplacementCall, expectedStamp: Document['documentStamp']): ReplaceOutcome {
-    const outcome = replaceDocument(
-      {
-        expectedStamp,
-        moment: collectWriteMoment(),
-        call,
-        defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
-        newTaskGroupId: crypto.randomUUID(),
-      },
-      holder,
-      audience,
-    )
-    if (!outcome.ok) return outcome
-    // Trap: roads outside a happening reach here, and nothing else clears the preview for them.
-    pointerPress.forgetPreview()
-    const landing = landingOfReplacement(call.row, held.document === savedDocument)
-    if (landing !== null) sendToSession(landing, values)
-    if (OPEN_OR_NEW_ROWS.has(call.row)) leaveStartupTemplate()
-    if (OPEN_OR_NEW_ROWS.has(call.row)) sendToSession(DOCUMENT_REPLACED_BY_OPEN_OR_NEW, values)
-    if (call.row === 'RD-7') documentFileFlow.forgetOpenedFile()
-    // Trap: the rows that make it another document, or an arriving document is drawn at the
-    // fit the one before it was given.
-    if (call.row === 'RD-4' || call.row === 'RD-6' || call.row === 'RD-7') {
-      forgetFitForNoPlace()
-      shownTasks.noteDocumentReplaced(() => showDelayDiagnostics(parts, false))
-    }
-    if (isSizeSettled(environment)) ask()
-    return outcome
-  }
 
   // Spec: IMPS-812, IMPS-814, IMPS-817
   /** @purity non-pure */
@@ -1734,7 +1495,7 @@ export function frameLoop(
     },
     /** @purity non-pure */
     holdDocument(call: HeldDocumentCall): void {
-      replaceHeldDocument(call)
+      replaceHeldDocument(parts, call)
     },
     isBrowserDefaultStopped: (input) => isBrowserDefaultStopped(parts, input),
     receiveInput: (input) => receiveInput(parts, input),
@@ -1761,7 +1522,7 @@ export function frameLoop(
     /** @purity semi-pure-mutable */
     current: () => values,
     /** @purity semi-pure-mutable */
-    document: () => held.document,
+    document: () => holder.read().document,
     /** @purity semi-pure-mutable */
     themePreference: () => session.screen.themePreference,
     exportScene,
@@ -1776,7 +1537,7 @@ export function frameLoop(
       changeWatchers,
       shownTasks: landingAgentHolder(shownTasks.agentHolder(), owedJump.owe, () => values),
       delayFixLog: documentFileFlow,
-      historySteps: historyStepsOf(replaceHeldDocumentAt),
+      historySteps: historyStepsOf((call, expectedStamp) => replaceHeldDocumentAt(parts, call, expectedStamp)),
       converterUrl: converterAddress(),
       // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
       pageFitWrites: () => (values === null ? null : fitWrites(collectInputContext(parts, values)).flat()),
@@ -1834,7 +1595,6 @@ export function frameLoop(
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
-//   docs/spec/01-04-requirements.md (table T-229)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-206
 const NOT_STORED_PROPERTIES_PANEL_SIZES: {
@@ -1882,7 +1642,4 @@ const NOT_STORED_WATERMARK_NAME: {
 } = {
   'S-99a': 'user',
 }
-
-// Spec: T-229, ED-1
-export const EDITED_BY_SCREEN = 'user'
 // </generated>
