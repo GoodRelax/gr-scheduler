@@ -10,15 +10,13 @@ import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedul
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
-import { NOT_STORED_ZOOM_STEP, settingsAtDepth } from '../../adapter/input-command-translator/input-command-translator'
+import { NOT_STORED_ZOOM_STEP, settingsAtDepth, type InputContext } from '../../adapter/input-command-translator/input-command-translator'
 import { isSameEnvironment, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
 import { readToday } from './clock-readers'
 
-const NOT_STORED_FIT_BOUNDS = {
-  step: NOT_STORED_ZOOM_STEP['S-96'],
-  min: NOT_STORED_ZOOM_BOUNDS['S-97'],
-  max: NOT_STORED_ZOOM_BOUNDS['S-98'],
-}
+const NOT_STORED_ZOOM = zoomStepAndBounds()
+
+const NOT_STORED_FIT_BOUNDS = { step: NOT_STORED_ZOOM.zoomStep, min: NOT_STORED_ZOOM.zoomMin, max: NOT_STORED_ZOOM.zoomMax }
 
 interface ViewSettings {
   readonly settings: DocumentSettings
@@ -29,6 +27,11 @@ interface ViewSettings {
 export type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }>
 
 type ViewPlace = Pick<DocumentSettings, 'dayWidthPx' | 'verticalZoom' | 'scrollPosition'>
+
+/** @purity pure */
+export function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' | 'zoomMin' | 'zoomMax'> {
+  return { zoomStep: NOT_STORED_ZOOM_STEP['S-96'], zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'] }
+}
 
 // Spec: OP-10
 /** @purity pure */

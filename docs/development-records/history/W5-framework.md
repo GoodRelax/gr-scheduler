@@ -1200,6 +1200,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-233 | `delay-diagnostics-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
 | UF-234 | `under-pointer-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W4） |
 | UF-235 | `input-reception.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W5） |
+| UF-236 | `input-context-collection.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W6） |
 | UF-206 | `beneath-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-740`） |
 
 ---

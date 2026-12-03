@@ -13,14 +13,10 @@ import {
   type IconId,
   type TableWindowState,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { UI_PART_NAMES } from '../../adapter/screen-renderer/screen-renderer'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE } from './delay-diagnostics-report-window'
 import type { HeldTableWindows, ShownTasksHold } from './shown-tasks-hold'
 import type { FrameLoopHands, FrameValues } from './frame-loop'
 import { CONFIRMATION_MANNER, NOTHING_TO_DO_REASON } from './outcome-notices-and-questions'
-import { isQuestionAskedIn } from './screen-session-queries'
-
-export const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49']
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE, RESOURCE_LIST_SURFACE, isQuestionAskedIn } from './screen-session-queries'
 
 const SCHEDULE_FILTER_BAR_SURFACE = 'Filtered by Checks Bar'
 

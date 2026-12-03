@@ -58,7 +58,6 @@ import {
 import {
   listsOf,
   settingsOf,
-  NOT_STORED_ZOOM_BOUNDS,
   type SettingsLimits,
 } from '../../use-case/edit-document/edit-document'
 import {
@@ -107,7 +106,6 @@ import {
   commandFromInput,
   fitWrites,
   zoomEntranceEndsOf,
-  NOT_STORED_ZOOM_STEP,
   type HumanInput,
   type InputAction,
   type InputContext,
@@ -120,11 +118,9 @@ import {
   nextSearchPanelTextSizeStep,
   rulerWeekdayWords,
   searchPanelAfterFilterEntry,
-  resourceListListedUidsOf,
   HOLIDAY_SETTINGS_SURFACE,
   holidaySettingsAfterEntry,
   type HolidaySettingsWindowState,
-  type DelayDiagnosticsReportWindow,
   drawnTaskGroupBoxesOf,
   searchPanelWithFilterOpened,
   searchPanelWithTableViewsCleared,
@@ -164,7 +160,7 @@ import {
   type ShowPointerShape,
 } from './pointer-shape'
 import { copyForPaste, landCopyDrag, pasteWhatWasCopied } from './copy-and-paste'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, answerReportEntry } from './delay-diagnostics-report-window'
+import { answerReportEntry } from './delay-diagnostics-report-window'
 import {
   answerOpenChoice,
   askToOpenDroppedFile,
@@ -188,7 +184,6 @@ import {
   issueCalendarCommand,
   fieldFocusRetriesOf,
   isCreatedNameEndedIn,
-  isFieldFocusWanted,
   noteChoiceMoved,
   spendFieldCommit,
   FIELD_ROW_OF_IN_PLACE_TARGET,
@@ -210,9 +205,9 @@ import {
 import { interactionRecorderOf, recordFrame, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { runSessionEffects, type EffectRunners } from './session-effects'
-import { firstRowIdOf, heldViewPlaceOf, scrollPlaceOf, type ScrollPlace } from './view-place'
+import { firstRowIdOf, heldViewPlaceOf, scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
 import { matchWatermarkUnlock } from './watermark-unlock'
-import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone, readToday } from './clock-readers'
+import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {
   AGENT_OPEN_FILE_ASKED,
   BROWSER_STORAGE_REFUSED_REASON,
@@ -234,6 +229,7 @@ import {
   reasonOfWriteRefusal,
 } from './outcome-notices-and-questions'
 import {
+  DELAY_DIAGNOSTICS_REPORT_SURFACE,
   DIFFERENCE_REVIEW_ROW,
   NO_OBJECTS_SELECTED,
   dualCursorFollowingIn,
@@ -287,6 +283,7 @@ import {
   type DelayDiagnosticsHold,
 } from './delay-diagnostics-hold'
 import { ESCAPE_KEY, HOLIDAY_SETTINGS_WINDOW_CLOSED, isBrowserDefaultStopped, receiveInput } from './input-reception'
+import { SEARCH_WORD_ROW, collectInputContext } from './input-context-collection'
 
 export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
@@ -358,12 +355,6 @@ export interface FrameValues {
 }
 
 export type HeldDocumentCall = Extract<ReplacementCall, { readonly row: 'RD-6' }>
-
-/** @purity pure */
-function zoomContextOf(frame: FrameValues): Pick<InputContext, 'isPictureAtStoredZoom' | 'shownDepth'> {
-  const isPictureAtStoredZoom = frame.isPictureAtStoredZoom
-  return frame.shownDepth === undefined ? { isPictureAtStoredZoom } : { isPictureAtStoredZoom, shownDepth: frame.shownDepth }
-}
 
 export type AgentApiWiring = Parameters<typeof installAgentApi>[0]
 
@@ -484,6 +475,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly underPointer: UnderPointerHold
   readonly parentTasks: ReturnType<typeof parentTaskHoldOf>
   readonly grabCarry: ReturnType<typeof taskGroupGrabCarryOf>
+  bandCeilingFor: ReturnType<typeof taskGroupBandCeilingCacheOf>['bandCeilingFor']
   readonly interactionRecorder: InteractionRecorder
   readonly fieldFocusRetries: FieldFocusRetries
   readonly showPointerShape: ShowPointerShape | undefined
@@ -525,10 +517,6 @@ export const REPORT_RESTORE_ENTRY: IconId = 'IC-131'
 
 const HELP_MODAL_SURFACE = 'Help Window'
 
-const SEARCH_WORD_ROW = 'SV-2'
-
-const SEARCH_FIELD_ROWS: ReadonlySet<string> = new Set([SEARCH_WORD_ROW, 'SV-7'])
-
 const SEARCH_TASKS_ENTRY: IconId = 'IC-118'
 const SEARCH_COMMENT_BOXES_ENTRY: IconId = 'IC-119'
 const SEARCH_TEXT_SIZE_ENTRY: IconId = 'IC-127'
@@ -536,8 +524,6 @@ export const SEARCH_FILTER_ENTRY: IconId = 'IC-122'
 const SEARCH_CLEAR_ENTRY: IconId = 'IC-153'
 
 const PROGRESS_MARKER_ENTRY: IconId = 'IC-40'
-
-const NO_MARKED_TASKS: ReadonlySet<number> = new Set()
 
 // Why: the same objects come back while no input moved, so the pointer walk held per drawn geometry is not rebuilt.
 /** @purity pure */
@@ -1227,29 +1213,6 @@ export function filterListedOf(input: HumanInput, context: InputContext): readon
   return context.pressed?.on?.searchFilterListed ?? null
 }
 
-/** @purity semi-pure-mutable */
-function windowFocusContextOf(
-  screen: ScreenWiring | undefined,
-  session: ScreenSession,
-  windows: {
-    readonly report: DelayDiagnosticsReportWindow | null
-    readonly resourceList: ResourceListWindow | null
-    readonly holidaySettings: HolidaySettingsWindowState | null
-    readonly schedule: Document['scheduleData']
-    readonly view: TableView
-  },
-): Pick<InputContext, 'focusedWindow' | 'isFocusInPropertiesPanel' | 'delayDiagnosticsReport' | 'resourceList' | 'holidaySettings' | 'listedResourceUids'> {
-  const { report, resourceList, holidaySettings } = windows
-  return {
-    focusedWindow: screen?.readFocusedWindow?.() ?? null,
-    isFocusInPropertiesPanel: screen?.isFocusInPropertiesPanel?.() === true,
-    delayDiagnosticsReport: report === null ? null : { shown: report.shown, isInFront: report.isInFront, markedRowTaskUid: report.markedRow?.taskUid ?? null },
-    resourceList: resourceList === null ? null : { shown: resourceList.shown, isInFront: resourceList.isInFront },
-    holidaySettings: holidaySettings === null ? null : { shown: holidaySettings.shown, isInFront: holidaySettings.isInFront },
-    ...(resourceList === null ? {} : { listedResourceUids: resourceListListedUidsOf(resourceList, windows.view, windows.schedule, session.selection.chosenResources) }),
-  }
-}
-
 // Spec: IMPS-1955, IMPS-1956
 /** @purity pure */
 function taskGroupsChosenWith(chosen: readonly string[], taskGroupId: string, isExtending: boolean): readonly string[] {
@@ -1481,7 +1444,7 @@ export function frameLoop(
     raiseNotice,
     writeDocument,
     settingsLimitsOf,
-    collectInputContext,
+    collectInputContext: (frame, isNoticeStanding) => collectInputContext(parts, frame, isNoticeStanding),
     isPropertiesPanelOnScreen,
     files,
     rasterizer,
@@ -1521,7 +1484,7 @@ export function frameLoop(
   } = documentFileFlow
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
-    parentTasks, grabCarry, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
+    parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: () => isTooltipStanding,
     readShownNotices: () => shownNotices,
     openField: (row) => void (showPropertiesOfChoice('objects'), wantFieldFocused(row)),
@@ -1691,7 +1654,7 @@ export function frameLoop(
           notices: raisedNoticesOf(session),
           canUndo: held.history.done.length > 0,
           canRedo: held.history.undone.length > 0,
-          zoomEntranceEnds: zoomEntranceEndsAt(values, held.document, environment.taskGroupControlsHeightPx, collectInputContext),
+          zoomEntranceEnds: zoomEntranceEndsAt(values, held.document, environment.taskGroupControlsHeightPx, hands.collectInputContext),
           ...windows.readings(session, delayDiagnosticsNow(parts), shownTasks.drawnSet(), documentFileFlow),
           ...parentTasks.readings(session, delayDiagnostics.isShown()),
           isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report()),
@@ -1772,7 +1735,7 @@ export function frameLoop(
     if (frame === null || press === null) return
     // Trap: phase must become up; a down answers nothing but the press question.
     const continuation: PointerInput = { ...press.at, phase: 'up' }
-    const context = collectInputContext(frame)
+    const context = collectInputContext(parts, frame)
     carryOutAction(commandFromInput(continuation, context).action, frame)
     ask()
     tickEntryRepeat(repeatTimesOfHeldEntry().intervalMs)
@@ -1887,9 +1850,10 @@ export function frameLoop(
   /** @purity semi-pure-mutable */
   function settingsLimitsOf(frame: FrameValues | null): SettingsLimits {
     // Trap: the frame's widths; stored ones drift the sum by a held divider's travel.
+    const { zoomMin, zoomMax } = zoomStepAndBounds()
     return {
-      zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
-      zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
+      zoomMin,
+      zoomMax,
       taskGroupAreaWidthWithoutPanels:
         frame === null
           ? 0
@@ -1944,58 +1908,6 @@ export function frameLoop(
   }
 
   let addedTaskGroupOwedSight: string | null = null
-
-  /** @purity non-pure */
-  function collectInputContext(
-    frame: FrameValues,
-    isNoticeStanding: boolean = standingNoticesIn(session).length > 0,
-  ): InputContext {
-    drainFieldEditNotices(hands, values)
-    const drawnTaskGroupBoxes = drawnTaskGroupBoxesOf(frame.layout, frame.regions)
-    const withoutCeiling: InputContext = {
-      document: grabCarry.scrolled(held.document),
-      layout: frame.layout,
-      geometry: frame.geometry,
-      regions: frame.regions,
-      screen: session.screen,
-      selection: selectedObjectsIn(session),
-      chosenTaskGroups: session.selection.chosenTaskGroups,
-      chosenResources: session.selection.chosenResources,
-      zoomStep: NOT_STORED_ZOOM_STEP['S-96'],
-      zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
-      zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-      ...zoomContextOf(frame),
-      ...(environment.taskGroupControlsHeightPx === undefined
-        ? {}
-        : { taskGroupControlsHeightPx: environment.taskGroupControlsHeightPx }),
-      pressed: pointerPress.pressed(),
-      isTextEntryUnsettled: isEditingFieldIn(session),
-      isTextFieldFocusWanted: isFieldFocusWanted(hands),
-      isSearchWordFocused: SEARCH_FIELD_ROWS.has(screen?.readFocusPosition?.() ?? ''),
-      ...windowFocusContextOf(screen, session, {
-        report: windows.report(), resourceList: windows.resourceList(), holidaySettings: windows.holidaySettings(),
-        schedule: held.document.scheduleData, view: shownTasks.views().resourceListWindow,
-      }),
-      diagnosisMarkedTaskUids: delayDiagnosticsNow(parts)?.markedTaskUids ?? NO_MARKED_TASKS,
-      isPropertiesPanelShowing: isPropertiesPanelOnScreen(),
-      isNoticeStanding,
-      drawnTaskGroupIds: drawnTaskGroupBoxes.map((one) => one.taskGroupId),
-      drawnTaskGroupBoxes,
-      isSurfaceStanding: isAnySurfaceStanding(session),
-      dualCursorFollowing: dualCursorFollowingIn(session),
-      today: readToday(),
-      newTaskGroupId: crypto.randomUUID(),
-      newCommentBoxId: crypto.randomUUID(),
-      newHighlightBoxId: crypto.randomUUID(),
-    }
-    // Why: asked only by a vertical-axis zoom, and remembered across contexts, so the shell's second
-    // reading of one input and every later notch reuse the walk (DFC-610).
-    return {
-      ...withoutCeiling,
-      taskGroupBandCeiling: (drawnZoomX: number, upTo: number, enough?: number): number =>
-        bandCeilingFor(withoutCeiling, drawnZoomX, upTo, enough),
-    }
-  }
 
   // Spec: WS-2, AG-9
   /** @purity non-pure */
@@ -2446,7 +2358,7 @@ export function frameLoop(
       historySteps: historyStepsOf(replaceHeldDocumentAt),
       converterUrl: converterAddress(),
       // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
-      pageFitWrites: () => (values === null ? null : fitWrites(collectInputContext(values)).flat()),
+      pageFitWrites: () => (values === null ? null : fitWrites(collectInputContext(parts, values)).flat()),
       /** @purity non-pure */
       askToOpenFile: () => {
         sendToSession(AGENT_OPEN_FILE_ASKED, null)

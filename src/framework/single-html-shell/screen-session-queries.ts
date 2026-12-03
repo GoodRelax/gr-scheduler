@@ -16,8 +16,13 @@ import {
   type ScreenSession,
   type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { DisplayLanguage, RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
+import { UI_PART_NAMES, type DisplayLanguage, type RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenViewReadingsTaken } from './frame-loop'
+
+// Why: siblings read these in top-level initializers; this file takes no folder value, so no cycle reaches them.
+export const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report'
+
+export const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49']
 
 export const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56'
 
