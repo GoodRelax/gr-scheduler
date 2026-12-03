@@ -39,10 +39,15 @@ async function lookOf(page: Page): Promise<Look> {
 }
 
 /** @purity non-pure */
-async function tooltipAfterHover(page: Page, x: number, y: number): Promise<number> {
+async function restPointerAt(page: Page, x: number, y: number): Promise<void> {
   await page.mouse.move(1, 1)
   await expect(page.locator(TOOLTIP), 'the previous tooltip left with the pointer').toHaveCount(0)
   await page.mouse.move(x, y)
+}
+
+/** @purity non-pure */
+async function tooltipAfterHover(page: Page, x: number, y: number): Promise<number> {
+  await restPointerAt(page, x, y)
   // Why: EZ-2, S-124 -- elapsed time is what this case tests: past three S-124 waits the Branding has raised no tooltip.
   await page.waitForTimeout(HINT_DELAY_MS * 3)
   return page.locator(TOOLTIP).count()
@@ -87,7 +92,9 @@ test.describe('T-349 BR-5', () => {
       expect(entrance, 'premise: an entrance is on the screen').not.toBeNull()
       expect(branding, 'premise: the Branding is on the screen').not.toBeNull()
       if (entrance === null || branding === null) return
-      expect(await tooltipAfterHover(page, entrance.x + entrance.width / 2, entrance.y + entrance.height / 2), 'premise: an entrance shows its tooltip').toBeGreaterThan(0)
+      await restPointerAt(page, entrance.x + entrance.width / 2, entrance.y + entrance.height / 2)
+      // Why: the premise waits for the tooltip itself; three S-124 waits were not enough on a loaded GT-2 (DFC-3863).
+      await expect(page.locator(TOOLTIP), 'premise: an entrance shows its tooltip').not.toHaveCount(0)
       expect(await tooltipAfterHover(page, branding.x + branding.width / 2, branding.y + branding.height / 2)).toBe(0)
 
       await page.mouse.move(1, 1)

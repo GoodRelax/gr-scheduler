@@ -120,6 +120,26 @@ async function pressAndSeeRipple(page: Page, at: Spot): Promise<number> {
   return page.locator(RIPPLE).count()
 }
 
+// Why: the ripple's life is read on the page's own clock; a wall-clock wait in the test stretched past
+// S-557 x S-558 on a loaded run and found it gone (DFC-3863).
+/** @purity non-pure */
+async function watchRippleLife(page: Page): Promise<void> {
+  await page.evaluate((selector: string) => {
+    const life: { born: number | null; gone: number | null } = { born: null, gone: null }
+    ;(window as unknown as Record<string, unknown>)['grsRippleLife'] = life
+    new MutationObserver(() => {
+      const isShown = document.querySelector(selector) !== null
+      if (isShown && life.born === null) life.born = performance.now()
+      if (!isShown && life.born !== null && life.gone === null) life.gone = performance.now()
+    }).observe(document, { childList: true, subtree: true })
+  }, RIPPLE)
+}
+
+/** @purity semi-pure-mutable */
+async function rippleLife(page: Page): Promise<{ born: number | null; gone: number | null }> {
+  return page.evaluate(() => (window as unknown as Record<string, { born: number | null; gone: number | null }>)['grsRippleLife'] ?? { born: null, gone: null })
+}
+
 interface Reading {
   readonly ring: { readonly x: number; readonly y: number; readonly right: number; readonly bottom: number; readonly strokeWidth: number } | null
   readonly ringCount: number
@@ -282,11 +302,15 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Window', () => {
       await openSearch(opened.page, TO_SEARCH_NAME)
       expect(await opened.page.locator(RIPPLE).count(), 'no ripple before the press').toBe(0)
       const spot = await centerOf(opened.page, `${SEARCH_PANEL} tbody tr [data-search-task]`)
+      await watchRippleLife(opened.page)
       const seen = await pressAndSeeRipple(opened.page, spot)
       expect(seen, 'a ripple at the start').toBe(1)
-      // Why: SJ-10, S-558 -- elapsed time is what this case tests: one run has passed and the ripple still stands.
-      await opened.page.waitForTimeout(S_558 * 1.3)
-      expect(await opened.page.locator(RIPPLE).count(), 'S-557 runs: still going after the first S-558').toBe(1)
+      await expect(opened.page.locator(RIPPLE), 'the ripple ends').toHaveCount(0, { timeout: S_558 * 2 + 10_000 })
+      const life = await rippleLife(opened.page)
+      expect(life.born, 'premise: the page saw the ripple come').not.toBeNull()
+      expect(life.gone, 'premise: the page saw the ripple go').not.toBeNull()
+      // Spec: SJ-10, S-558
+      expect((life.gone ?? 0) - (life.born ?? 0), 'S-557 runs: still going after the first S-558').toBeGreaterThan(S_558 * 1.3)
     } finally {
       await opened.close()
     }
