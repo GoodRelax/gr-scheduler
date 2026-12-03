@@ -41,14 +41,9 @@ import {
 } from '../file-system-access-file-store/file-system-access-file-store'
 import {
   frameLoop,
-  noWorkingWeekdayReason,
-  readLocalMoment,
-  readMonotonicMs,
-  readSystemStandardTimeZone,
   startedDocumentOf,
   startupDisplayLanguage,
   startupThemePreference,
-  GREATEST_KNOWN_SCHEMA_VERSION,
   FOCUS_ON_DOCUMENT_BODY,
   type FrameEnvironment,
   type FrameLoop,
@@ -57,7 +52,14 @@ import {
   type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
-import { EMBEDDED_DOCUMENT_ELEMENT_ID, readBuildVersionUtc, STARTUP_TEMPLATE_ELEMENT_ID } from './document-file-flow'
+import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
+import { noWorkingWeekdayReason } from './outcome-notices-and-questions'
+import {
+  EMBEDDED_DOCUMENT_ELEMENT_ID,
+  GREATEST_KNOWN_SCHEMA_VERSION,
+  readBuildVersionUtc,
+  STARTUP_TEMPLATE_ELEMENT_ID,
+} from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
 import { openAgentApiRelayLink, type AgentApiRelayLink } from './agent-api-relay-link'
 

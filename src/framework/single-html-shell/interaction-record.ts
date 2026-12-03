@@ -7,14 +7,15 @@ import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { HumanInput } from '../../adapter/input-command-translator/input-command-translator'
 import { writeClipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
+import type { FrameLoopHands } from './frame-loop'
+import { readMonotonicMs } from './clock-readers'
 import {
   dualCursorFollowingIn,
   isQuestionAskedIn,
+  isRecordingInteractionsIn,
   panelShowingIn,
-  readMonotonicMs,
   standingNoticesIn,
-  type FrameLoopHands,
-} from './frame-loop'
+} from './screen-session-queries'
 
 // Trap: the dash the record already writes for an empty value; IR-2's third value of S-99h is none.
 const UNREAD_IN_RECORD = '-'
@@ -29,11 +30,6 @@ export const FOCUS_ON_DOCUMENT_BODY = 'body'
 function paletteMinimizedForRecordOf(session: ScreenSession): boolean {
   const palette = session.screen.paletteDisplayState
   return palette.kind === 'shown' && palette.child.kind === 'minimized'
-}
-
-/** @purity pure */
-export function isRecordingInteractionsIn(session: ScreenSession): boolean {
-  return session.interactionRecord.interactionRecordingState.kind === 'recordingInteractions'
 }
 
 export type InteractionRecordHands = Pick<FrameLoopHands, 'readSession' | 'readEnvironment' | 'screen' | 'clipboard'>

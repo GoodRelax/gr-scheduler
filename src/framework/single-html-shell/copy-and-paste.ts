@@ -10,13 +10,12 @@ import type { DocumentCommand } from '../../use-case/apply-document-change/apply
 import { editDocument, listsOf } from '../../use-case/edit-document/edit-document'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
-import {
-  NOTHING_TO_DO_REASON,
-  STACK_SAFETY_CAP_REASON,
-  selectedObjectsIn,
-  type FrameLoopHands,
-  type FrameValues,
+import type {
+  FrameLoopHands,
+  FrameValues,
 } from './frame-loop'
+import { NOTHING_TO_DO_REASON, STACK_SAFETY_CAP_REASON } from './outcome-notices-and-questions'
+import { selectedObjectsIn } from './screen-session-queries'
 
 type SelectionCopied = NonNullable<ScreenSession['selection']['copiedForPaste']>
 

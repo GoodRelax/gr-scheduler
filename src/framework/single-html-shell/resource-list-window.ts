@@ -16,7 +16,9 @@ import {
 import { UI_PART_NAMES } from '../../adapter/screen-renderer/screen-renderer'
 import { DELAY_DIAGNOSTICS_REPORT_SURFACE } from './delay-diagnostics-report-window'
 import type { HeldTableWindows, ShownTasksHold } from './shown-tasks-hold'
-import { CONFIRMATION_MANNER, NOTHING_TO_DO_REASON, isQuestionAskedIn, type FrameLoopHands, type FrameValues } from './frame-loop'
+import type { FrameLoopHands, FrameValues } from './frame-loop'
+import { CONFIRMATION_MANNER, NOTHING_TO_DO_REASON } from './outcome-notices-and-questions'
+import { isQuestionAskedIn } from './screen-session-queries'
 
 export const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49']
 

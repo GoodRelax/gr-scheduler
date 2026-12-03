@@ -5,6 +5,7 @@
 // exports). The fakes follow the shapes the unit tests give the loop (tests/unit/uf-48-input.test.ts,
 // tests/contract/cr-610-file-flow-stage.ts), but record every call with its arguments.
 
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -99,44 +100,39 @@ const BETA = '22222222-2222-4222-8222-222222222222'
 const GAMMA = '33333333-3333-4333-8333-333333333333'
 const DELTA = '44444444-4444-4444-8444-444444444444'
 
-function bareTask(uid: number, start: string | null, finish: string | null, name: string, extra: Record<string, unknown> = {}): Any {
-  return {
+// WHY (2026-12-03): the documents follow the GRS JSON beta shape (scheduleData, grs.taskGroupId,
+// predecessorLinks, parentTaskGroupId, styles). The 2026-10-24 kit built the older shape (schedule,
+// taskGroupMembers, dependencies, taskVisuals); the intent of each document is kept.
+const themePaint = (): Any => ({ color: { type: 'theme' }, opacityPercent: 100 })
+const themeStroke = (widthPx = 1): Any => ({ color: { type: 'theme' }, opacityPercent: 100, widthPx })
+const taskStyle = (milestone: boolean): Any =>
+  milestone ? { milestoneShape: 'diamond', fill: themePaint(), stroke: themeStroke() } : { taskShape: 'rectangle', fill: themePaint(), stroke: themeStroke() }
+
+function bareTask(uid: number, start: string, finish: string, name: string | null, taskGroupId: string, extra: Record<string, unknown> = {}): Any {
+  const milestone = extra['milestone'] === true
+  const task: Any = {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
-    name,
+    ...(name === null ? {} : { name }),
     start,
     finish,
-    milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    milestone,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid,
+    grs: { style: taskStyle(milestone), taskGroupId },
     ...extra,
   }
+  return task
 }
+
+const link = (predecessorUid: number, type: number, linkLag = 0): Any => ({ predecessorUid, type, linkLag, lagFormat: 7 })
 
 function groupRow(id: string, parentId: string | null, name: string, extra: Record<string, unknown> = {}): Any {
   return {
     id,
-    parentId,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
     name,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto',
-    editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
+    style: { color: { type: 'theme' } },
     ...extra,
   }
 }
@@ -144,101 +140,89 @@ function groupRow(id: string, parentId: string | null, name: string, extra: Reco
 // Two task groups, one Task each, no status date: the document tests/unit/uf-48-input.test.ts drives.
 export function twoGroupDocument(): Any {
   const template = templateDocument()
+  const project = { ...template.scheduleData.project }
+  delete project.statusDate
   return {
     $schema: template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks: [
-        bareTask(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One'),
-        bareTask(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two'),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [groupRow(ALPHA, null, 'Alpha'), groupRow(BETA, ALPHA, 'Beta')],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: ALPHA },
-        { taskUid: 2, taskGroupId: BETA },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: template.documentSettings,
+    schemaVersionUtc: template.schemaVersionUtc,
     documentStamp: template.documentStamp,
-    changeLog: [],
+    documentSettings: template.documentSettings,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks: [
+        bareTask(1, '2026-04-01T00:00:00', '2026-04-10T00:00:00', 'One', ALPHA),
+        bareTask(2, '2026-05-06T00:00:00', '2026-05-20T00:00:00', 'Two', BETA),
+      ],
+      taskGroups: [groupRow(ALPHA, null, 'Alpha'), groupRow(BETA, ALPHA, 'Beta')],
+    },
   }
 }
 
 // Four task groups, started / stopped / finished / late Tasks, a milestone, links, a resource,
 // a comment box and a highlight box: enough for drags, diagnostics and the panel.
+// WHY: task 7 was "Unplanned" (no dates); the beta shape requires start and finish, so it is a
+// nameless one-day Task instead (the closest edge the shape still admits).
 export function richDocument(): Any {
   const base = twoGroupDocument()
   const tasks = [
-    bareTask(1, '2026-04-01T08:00:00', '2026-04-10T17:00:00', 'Design', {
+    bareTask(1, '2026-04-01T08:00:00', '2026-04-10T17:00:00', 'Design', ALPHA, {
       actualStart: '2026-04-01T08:00:00', actualFinish: '2026-04-13T17:00:00', percentComplete: 100,
     }),
-    bareTask(2, '2026-04-13T08:00:00', '2026-04-30T17:00:00', 'Build', {
-      actualStart: '2026-04-15T08:00:00', percentComplete: 40,
-      dependencies: [{ predecessorUid: 1, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }],
+    bareTask(2, '2026-04-13T08:00:00', '2026-04-30T17:00:00', 'Build', BETA, {
+      actualStart: '2026-04-15T08:00:00', percentComplete: 40, predecessorLinks: [link(1, 1)],
     }),
-    bareTask(3, '2026-05-01T08:00:00', '2026-05-15T17:00:00', 'Test', {
-      deadline: '2026-05-12T17:00:00',
-      dependencies: [{ predecessorUid: 2, linkType: 1, linkLag: 480, lagFormat: 7, carry: {}, carryElements: [] }],
+    bareTask(3, '2026-05-01T08:00:00', '2026-05-15T17:00:00', 'Test', BETA, {
+      deadline: '2026-05-12T17:00:00', predecessorLinks: [link(2, 1, 480)],
     }),
-    bareTask(4, '2026-05-15T17:00:00', '2026-05-15T17:00:00', 'Release', {
-      milestone: true,
-      dependencies: [{ predecessorUid: 3, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }],
+    bareTask(4, '2026-05-15T17:00:00', '2026-05-15T17:00:00', 'Release', GAMMA, {
+      milestone: true, predecessorLinks: [link(3, 1)],
     }),
-    bareTask(5, '2026-04-06T08:00:00', '2026-04-24T17:00:00', 'Docs', {
+    bareTask(5, '2026-04-06T08:00:00', '2026-04-24T17:00:00', 'Docs', ALPHA, {
       actualStart: '2026-04-06T08:00:00', stop: '2026-04-10T17:00:00', resume: '2026-04-20T08:00:00', resumeValid: true, percentComplete: 20,
-      dependencies: [{ predecessorUid: 1, linkType: 0, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }],
+      predecessorLinks: [link(1, 0)],
     }),
-    bareTask(6, '2026-05-18T08:00:00', '2026-06-05T17:00:00', 'Rollout', {
-      dependencies: [{ predecessorUid: 4, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }],
-    }),
-    bareTask(7, null, null, 'Unplanned'),
+    bareTask(6, '2026-05-18T08:00:00', '2026-06-05T17:00:00', 'Rollout', DELTA, { predecessorLinks: [link(4, 1)] }),
+    bareTask(7, '2026-06-08T08:00:00', '2026-06-08T17:00:00', null, GAMMA),
   ]
+  tasks[4].grs.style = {
+    taskShape: 'chevron',
+    fill: { color: { type: 'custom', light: { hexColor: '#ff8800' } }, opacityPercent: 100 },
+    stroke: themeStroke(2),
+  }
+  tasks[3].grs.style = { ...tasks[3].grs.style, milestoneShape: 'diamond' }
   return {
     ...base,
-    schedule: {
-      ...base.schedule,
-      project: { ...base.schedule.project, statusDate: '2026-04-22T17:00:00', uidHighWaterMark: 200 },
+    scheduleData: {
+      ...base.scheduleData,
+      project: { ...base.scheduleData.project, statusDate: '2026-04-22T17:00:00' },
+      highestIssuedUid: 200,
       tasks,
-      resources: [{ uid: 101, name: 'Ann', resourceKind: 1, isCostResource: false, calendarUid: null, carry: {}, carryElements: [] }],
-      assignments: [{ uid: 201, taskUid: 2, resourceUid: 101, carry: {}, carryElements: [] }],
+      resources: [{ uid: 101, name: 'Ann', type: 1, isCostResource: false }],
+      assignments: [{ uid: 201, taskUid: 2, resourceUid: 101 }],
       taskGroups: [
         groupRow(ALPHA, null, 'Alpha'),
         groupRow(BETA, ALPHA, 'Beta'),
-        groupRow(GAMMA, null, 'Gamma', { order: 1 }),
-        groupRow(DELTA, GAMMA, 'Delta', { treeState: 'collapsed' }),
-      ],
-      taskGroupMembers: [
-        { taskUid: 1, taskGroupId: ALPHA },
-        { taskUid: 2, taskGroupId: BETA },
-        { taskUid: 3, taskGroupId: BETA },
-        { taskUid: 4, taskGroupId: GAMMA },
-        { taskUid: 5, taskGroupId: ALPHA },
-        { taskUid: 6, taskGroupId: DELTA },
-        { taskUid: 7, taskGroupId: GAMMA },
-      ],
-      taskVisuals: [
-        { taskUid: 4, shapeKind: 'milestone', milestoneGlyph: 'diamond', fillColor: null, strokeColor: null, strokeWidthPx: null },
-        { taskUid: 5, shapeKind: 'chevron', milestoneGlyph: null, fillColor: '#ff8800', strokeColor: null, strokeWidthPx: 2 },
+        groupRow(GAMMA, null, 'Gamma', { siblingIndex: 1 }),
+        groupRow(DELTA, GAMMA, 'Delta', { showMode: 'shown' }),
       ],
       commentBoxes: [{
-        id: 'c0000000-0000-4000-8000-000000000001', leaderShapeKind: 'calloutBox', text: 'Note', anchorDate: '2026-04-20T00:00:00',
-        anchorTaskGroupId: ALPHA, bodyOffsetPx: { dx: 40, dy: -30 }, anchorBandFraction: 0.5, anchorTaskUid: null, anchorTaskFigure: null,
-        anchorHighlightBoxId: null, anchorSnapPoint: null, strokeColor: null, strokeWidthPx: null, fillColor: null,
-        fillTransparencyPercent: null, textColor: null, fontSizePx: null,
+        id: 'c0000000-0000-4000-8000-000000000001',
+        text: 'Note',
+        style: { fill: themePaint(), font: { color: { type: 'theme' }, sizePx: 12 } },
+        leaderTarget: { type: 'freePoint', dateTime: '2026-04-20T00:00:00', taskGroupId: ALPHA, taskGroupTopOffsetPercent: 50 },
+        bodyOffsetPx: { dx: 40, dy: -30 },
       }],
       highlightBoxes: [{
-        id: 'h0000000-0000-4000-8000-000000000001', start: '2026-04-27T00:00:00', finish: '2026-05-08T00:00:00',
-        topTaskGroupId: BETA, bottomTaskGroupId: GAMMA, strokeColor: null, cornerRadiusPx: null, strokeWidthPx: null,
-        fillColor: null, fillTransparencyPercent: null,
+        id: 'a0000000-0000-4000-8000-000000000001',
+        style: { fill: themePaint() },
+        firstDay: '2026-04-27',
+        lastDay: '2026-05-08',
+        firstTaskGroupId: BETA,
+        lastTaskGroupId: GAMMA,
       }],
     },
   }
@@ -247,38 +231,36 @@ export function richDocument(): Any {
 // The template cut down to its first two top-level task groups and what hangs under them.
 export function trimmedTemplateDocument(): Any {
   const doc = templateDocument()
-  const s = doc.schedule
+  const s = doc.scheduleData
   const groups = s.taskGroups as Any[]
-  const roots = groups.filter((g) => g.parentId === null).slice(0, 2).map((g) => g.id)
+  const roots = groups.filter((g) => g.parentTaskGroupId === undefined).slice(0, 2).map((g) => g.id)
   const keep = new Set<string>(roots)
   for (let grew = true; grew; ) {
     grew = false
-    for (const g of groups) if (g.parentId !== null && keep.has(g.parentId) && !keep.has(g.id)) { keep.add(g.id); grew = true }
+    for (const g of groups) if (g.parentTaskGroupId !== undefined && keep.has(g.parentTaskGroupId) && !keep.has(g.id)) { keep.add(g.id); grew = true }
   }
-  const members = (s.taskGroupMembers as Any[]).filter((m) => keep.has(m.taskGroupId))
-  const uids = new Set<number>(members.map((m) => m.taskUid))
+  const uids = new Set<number>((s.tasks as Any[]).filter((t) => keep.has(t.grs.taskGroupId)).map((t) => t.uid))
   for (let grew = true; grew; ) {
     grew = false
-    for (const t of s.tasks as Any[]) if (uids.has(t.uid) && t.parentTaskUid !== null && !uids.has(t.parentTaskUid)) { uids.add(t.parentTaskUid); grew = true }
+    for (const t of s.tasks as Any[]) if (uids.has(t.uid) && t.parentTaskUid !== undefined && !uids.has(t.parentTaskUid)) { uids.add(t.parentTaskUid); grew = true }
   }
-  const tasks = (s.tasks as Any[]).filter((t) => uids.has(t.uid)).map((t) => ({ ...t, dependencies: t.dependencies.filter((d: Any) => uids.has(d.predecessorUid)) }))
-  return {
-    ...doc,
-    schedule: {
-      ...s,
-      tasks,
-      taskGroups: groups.filter((g) => keep.has(g.id)),
-      taskGroupMembers: members,
-      taskVisuals: (s.taskVisuals as Any[]).filter((v) => uids.has(v.taskUid)),
-      assignments: (s.assignments as Any[]).filter((a) => uids.has(a.taskUid)),
-    },
-  }
+  const tasks = (s.tasks as Any[]).filter((t) => uids.has(t.uid)).map((t) => {
+    const links = (t.predecessorLinks ?? []).filter((d: Any) => uids.has(d.predecessorUid))
+    const copy = { ...t }
+    delete copy.predecessorLinks
+    return links.length > 0 ? { ...copy, predecessorLinks: links } : copy
+  })
+  const assignments = (s.assignments as Any[]).filter((a) => uids.has(a.taskUid))
+  const scheduleData = { ...s, tasks, taskGroups: groups.filter((g) => keep.has(g.id)) }
+  if (assignments.length > 0) scheduleData.assignments = assignments
+  else delete scheduleData.assignments
+  return { ...doc, scheduleData }
 }
 
 // The rich document with a fixed fit span, so pictures are laid on the span (FX-1, FX-2).
 export function spanDocument(): Any {
   const doc = richDocument()
-  return { ...doc, documentSettings: { ...doc.documentSettings, isFitSpanFixed: true, fitSpanStart: "2026-04-01T00:00:00", fitSpanFinish: "2026-06-10T00:00:00" } }
+  return { ...doc, documentSettings: { ...doc.documentSettings, fitDayRange: { type: 'fixed', firstDay: '2026-04-01', lastDay: '2026-06-10' } } }
 }
 
 export const DOCUMENTS: Readonly<Record<string, () => Any>> = {
@@ -412,6 +394,18 @@ export class Bench {
       this.record('crypto.randomUUID', id)
       return id
     })
+    // WHY (2026-12-03): the watermark answer is hashed with crypto.subtle.digest, which settles on the
+    // thread pool, not in a microtask; under load it landed after a different flush and the case
+    // (field.watermark-unlock) changed between runs. The fake answers with the same SHA-256 at once.
+    if (globalThis.crypto?.subtle !== undefined) {
+      vi.spyOn(globalThis.crypto.subtle, 'digest').mockImplementation(async (algorithm: Any, data: Any): Promise<ArrayBuffer> => {
+        const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+        const name = typeof algorithm === 'string' ? algorithm : String(algorithm?.name)
+        this.record('crypto.subtle.digest', name, bytes.length)
+        const out = createHash(name.replace('-', '').toLowerCase()).update(bytes).digest()
+        return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer
+      })
+    }
     ;(globalThis as Any).__comparatorLog = this.log
   }
 

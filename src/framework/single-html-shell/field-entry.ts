@@ -15,16 +15,18 @@ import { baseChangeCommandOf, settingsOf, timeShiftPreviewOf, wholeScheduleShift
 import { isWorkingTimeSetUnlikeDay, scheduleDataZoneKeyOf, viewRegionOf } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
 import {
-  CHOICE_MOVED,
-  CONFIRMATION_MANNER,
   FIELD_FOCUS_WITHDRAWING_KEYS,
-  FIELD_FOCUS_WITHDRAWN,
   isSizeSettled,
   type FrameLoopHands,
   type FrameValues,
   type ScreenWiring,
 } from './frame-loop'
+import { CONFIRMATION_MANNER } from './outcome-notices-and-questions'
+import { fieldFocusWantedIn } from './screen-session-queries'
 import { WORKING_TIMES_UNLIKE_DAY_REASON } from './document-file-flow'
+
+export const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' }
+export const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' }
 
 const TASK_NAME_FIELD_ROW = 'PR-1'
 
@@ -51,18 +53,6 @@ export const FIELD_ROW_OF_IN_PLACE_TARGET: Readonly<Record<InPlaceKind, string>>
 
 // Why: frames, not ms: each try needs a drawn frame; 10 bounds them, and IN-5b keeps trying on later keys.
 const FIELD_FOCUS_RETRY_FRAMES = 10
-
-
-/** @purity pure */
-function fieldFocusWantedIn(session: ScreenSession): string | null {
-  const edit = session.fieldEntry.fieldEditState
-  return edit.kind === 'fieldFocusWanted' ? edit.fieldRow : null
-}
-
-/** @purity pure */
-export function isEditingFieldIn(session: ScreenSession): boolean {
-  return session.fieldEntry.fieldEditState.kind === 'editingField'
-}
 
 /** @purity pure */
 export function isCreatedNameEndedIn(session: ScreenSession): boolean {

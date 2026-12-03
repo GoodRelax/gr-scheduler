@@ -24,16 +24,11 @@ import {
   dateTextOf,
   delayDiagnosticsReportRows,
   diagnosedMarkerRowsOf,
-  scheduleViolations,
-  standardTimeZoneKeyForSystem,
   utcOffsetOfKey,
-  textOfDay,
   textOfDayEnd,
   textOfDayStart,
-  type CalendarDay,
   type DelayDiagnosticsReport,
   type ScheduleData,
-  type StandardTimeZoneKey,
 } from '../../entity/document-model/schedule/schedule'
 import {
   answersAtPointer,
@@ -77,14 +72,12 @@ import {
   type DocumentHolder,
   type HeldDocument,
   type PlanRefusal,
-  type Refusal,
   type ReplacementCall,
   type ReplacementRefusal,
   type ReplaceOutcome,
   type WriteMoment,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
-  confirmationOwedBy,
   searchJumpReachOf,
   searchJumpWrites,
   searchJumpCommands,
@@ -95,21 +88,17 @@ import {
 } from '../../use-case/edit-document/edit-document'
 import {
   NOTICE_DISPLAY_OF_REASON,
-  NOTICE_MANNER_OF_REASON,
   advanceScreenSession,
   calendarCommandOf,
   emptyScreenSession,
   emptySearchPanelSession,
   tableViewOf,
-  isHelpStandingIn,
   isWindowStandingIn,
   type FileFlowImportAnswer,
   type FileFlowOpenRoute,
   type FileFlowOwedAction,
-  type FileFlowQuestion,
   type FileFlowSurfaceName,
   type FileFlowWriteForm,
-  type FileOperationState,
   type NoticeReason,
   type PressedOn,
   type PropertiesSubject,
@@ -121,7 +110,6 @@ import {
   type VisibilityTable,
   type SessionEffect,
   type SessionEvent,
-  type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   importDocument,
@@ -139,13 +127,11 @@ import {
 } from '../../adapter/document-codec/document-codec'
 import {
   type DocumentFileFault,
-  type DocumentFileFaultReason,
   type FileStore,
 } from '../../adapter/file-gateway/file-gateway'
 import {
   exportPng,
   type ExportScene,
-  type RasterFaultReason,
   type Rasterizer,
 } from '../../adapter/image-exporter/image-exporter'
 import {
@@ -168,7 +154,6 @@ import {
   type InputContext,
   type PointerInput,
   type PointerPress,
-  type SpentEntranceSituation,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
   DEFAULT_TASK_GROUP_NAME,
@@ -264,6 +249,7 @@ import {
   takeInHandedDocument,
   OPEN_ROUTE_FROM_CHOOSER,
   OPEN_ROUTE_REOPEN,
+  GREATEST_KNOWN_SCHEMA_VERSION,
   type CarriedFixBundle,
 } from './document-file-flow'
 import {
@@ -275,13 +261,13 @@ import {
   isWholeScheduleShiftWrite,
   issueCalendarCommand,
   fieldFocusRetriesOf,
-  isEditingFieldIn,
   isCreatedNameEndedIn,
   isFieldFocusWanted,
   noteChoiceMoved,
   spendFieldCommit,
   tryWantedFieldBeforeInput,
   FIELD_ROW_OF_IN_PLACE_TARGET,
+  FIELD_FOCUS_WITHDRAWN,
 } from './field-entry'
 import { frameClockWakesOf, noticeTimersOf, repeatTimesOfHeldEntry } from './frame-clock-wakes'
 import {
@@ -300,18 +286,55 @@ import {
   tableWindowReopened,
   type ResourceListWindow,
 } from './resource-list-window'
-import {
-  interactionRecorderOf,
-  isRecordingInteractionsIn,
-  recordFrame,
-  recordHappening,
-  recordLine,
-} from './interaction-record'
+import { interactionRecorderOf, recordFrame, recordHappening, recordLine } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
-import startupTemplateManifest from './startup-template-manifest.json'
 import { runSessionEffects, type EffectRunners } from './session-effects'
 import { firstRowIdOf, heldViewPlaceOf, scrollPlaceOf, type ScrollPlace } from './view-place'
 import { answerWatermarkUnlock, matchWatermarkUnlock } from './watermark-unlock'
+import { readInstantOfWrite, readLocalMoment, readMonotonicMs, readSystemStandardTimeZone, readToday } from './clock-readers'
+import {
+  AGENT_OPEN_FILE_ASKED,
+  BROWSER_STORAGE_REFUSED_REASON,
+  COPY_REFUSED_REASON,
+  GRS_RESET_ENTRY,
+  HEIGHT_CEILING_REASON,
+  NOTHING_TO_DO_REASON,
+  NOTICE_REASON_OF_FILE_FAULT,
+  NOTICE_REASON_OF_RASTER_FAULT,
+  NOTICE_REASON_OF_SPENT_ENTRANCE,
+  PICTURE_COPIED_REASON,
+  PROMPT_COPIED_REASON,
+  RECOUNTED_PERCENT_COMPLETE_REASON,
+  SEAM_ABSENT_REASON,
+  STACK_SAFETY_CAP_REASON,
+  changeQuestionRaisedBy,
+  discardQuestionOf,
+  grsResetEntryPressedOf,
+  reasonOfWriteRefusal,
+} from './outcome-notices-and-questions'
+import {
+  DIFFERENCE_REVIEW_ROW,
+  NO_OBJECTS_SELECTED,
+  dualCursorFollowingIn,
+  fileOperationKindIn,
+  importReportLinesIn,
+  isAgentApiEnabledIn,
+  isAnySurfaceStanding,
+  isChangingDocumentIn,
+  isDeliveringNoticesIn,
+  isEditingFieldIn,
+  isFlowSurface,
+  isQuestionAskedIn,
+  isRecordingInteractionsIn,
+  landedLinkIn,
+  mergeReviewIn,
+  panelShowingIn,
+  questionIn,
+  raisedNoticesOf,
+  screenLanguageIn,
+  selectedObjectsIn,
+  standingNoticesIn,
+} from './screen-session-queries'
 
 export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
@@ -319,9 +342,39 @@ export type { PointerFacing, PointerRow, PointerShape, ShowPointerShape } from '
 export { WATERMARK_UNLOCK_DIGEST } from './watermark-unlock'
 export { copiedForPasteOf, isPasteRefusedFor } from './copy-and-paste'
 export { FOCUS_ON_DOCUMENT_BODY } from './interaction-record'
-export { OPEN_ROUTE_FROM_DROP } from './document-file-flow'
-
-export const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion
+export {
+  AGENT_DOCUMENT_HANDED,
+  DOCUMENT_FILE_WRITE_ENDED,
+  DOCUMENT_OPEN_FAILED,
+  EXPORT_CHOOSER_ROW,
+  GREATEST_KNOWN_SCHEMA_VERSION,
+  OPEN_ROUTE_FROM_DROP,
+} from './document-file-flow'
+export { CHOICE_MOVED, FIELD_FOCUS_WITHDRAWN } from './field-entry'
+export { ENTRY_REPEAT_TIME_ELAPSED } from './frame-clock-wakes'
+export { WATERMARK_UNLOCK_ROW } from './watermark-unlock'
+export { readInstantOfWrite, readLocalMoment, readMonotonicMs, readSystemStandardTimeZone, readToday } from './clock-readers'
+export {
+  CONFIRMATION_MANNER,
+  HEIGHT_CEILING_REASON,
+  NOTHING_TO_DO_REASON,
+  NOTICE_REASON_OF_RASTER_FAULT,
+  SEAM_ABSENT_REASON,
+  STACK_SAFETY_CAP_REASON,
+  discardQuestionOf,
+  noWorkingWeekdayReason,
+  noticeReasonOfRefusals,
+} from './outcome-notices-and-questions'
+export type { ConfirmationQuestion } from './outcome-notices-and-questions'
+export {
+  OPEN_CHOOSER_ROW,
+  dualCursorFollowingIn,
+  isQuestionAskedIn,
+  openSurfaceNameIn,
+  panelShowingIn,
+  selectedObjectsIn,
+  standingNoticesIn,
+} from './screen-session-queries'
 
 export interface FrameEnvironment {
   readonly width: number
@@ -728,10 +781,6 @@ const PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON: NoticeReason = 'RS-66'
 
 type SearchJumpCell = NonNullable<ScreenPart['searchJumpTarget']>
 
-export const EXPORT_CHOOSER_ROW = 'U-54'
-
-export const WATERMARK_UNLOCK_ROW = 'U-60'
-
 const ESCAPE_SURFACE: ScreenValuesEvent = { type: 'escapePressed', rung: 'surface' }
 const ESCAPE_PROPERTIES_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'propertiesPanel' }
 const ESCAPE_ARMED: ScreenValuesEvent = { type: 'escapePressed', rung: 'armed' }
@@ -754,12 +803,9 @@ const TIME_SHIFT_LANDED: SessionEvent = { type: 'timeShiftLanded' }
 const WHOLE_SCHEDULE_SHIFT_LANDED: SessionEvent = { type: 'wholeScheduleShiftLanded' }
 const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' }
 const PRESS_INTERRUPTED: SessionEvent = { type: 'pressInterrupted' }
-export const ENTRY_REPEAT_TIME_ELAPSED: SessionEvent = { type: 'entryRepeatTimeElapsed' }
 const TASK_GROUP_GRAB_TRAVEL_PASSED: SessionEvent = { type: 'taskGroupGrabTravelPassed' }
 const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false }
 const DOCUMENT_BACK_TO_SAVED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: true }
-export const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' }
-export const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' }
 const SELECTION_CLEARED: SessionEvent = { type: 'selectionCleared' }
 const SELECTION_ESCAPE_PRESSED: SessionEvent = { type: 'selectionEscapePressed', rung: 'selection' }
 const SELECTION_SETTLE_KEY_PRESSED: SessionEvent = { type: 'selectionSettleKeyPressed' }
@@ -794,8 +840,6 @@ function documentAtUnsavedMarkDrop(event: SessionEvent, after: ScreenSession, he
   if (!UNSAVED_MARK_DROPPING_EVENTS.has(event.type)) return kept
   return after.fileFlow.unsavedEditsState.kind === 'nothingUnsaved' ? held : kept
 }
-export const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' }
-export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
 
 // Spec: FR-076, U-62, OP-14, T-290
 // Why: the start-up reading lands with what it counted, as an opened file does; no name, no choice of its own.
@@ -804,7 +848,6 @@ function startupReadingLanded(reason: NoticeReason, count: number | null): Sessi
   const reportedCounts = [{ reason, count: count ?? 1 }]
   return { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
 }
-export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }
 const SAVE_WRITE_FORM: FileFlowWriteForm = { kind: 'save' }
 
 const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | null } = {
@@ -828,10 +871,6 @@ const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | nu
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
 
-const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92'
-
-export const CONFIRMATION_MANNER = 'NT-7'
-
 const PERCENT_PER_WHOLE = 100
 
 // Spec: FR-035, S-236
@@ -850,159 +889,11 @@ function withProgressMarksShown(settings: DocumentSettings): DocumentSettings {
 // Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
 export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([ESCAPE_KEY, 'Tab'])
 
-export type ConfirmationQuestion = FileFlowQuestion['question']
-
-const DISCARD_QUESTION: ConfirmationQuestion = 'QN-5'
-
-const GRS_RESET_ENTRY: IconId = 'IC-139'
-const GRS_RESET_QUESTION: ConfirmationQuestion = 'QN-11'
-
-const AGENT_OPEN_FILE_ASKED: SessionEvent = {
-  type: 'changeQuestionRaised',
-  question: { manner: CONFIRMATION_MANNER, question: 'QN-17', items: [] },
-  owedAction: { kind: 'openDocumentFile' },
-}
-
-const NOTICE_REASON_OF_FILE_FAULT: Readonly<
-  Record<DocumentFileFaultReason, NoticeReason | null>
-> = {
-  canceled: null,
-  permissionLost: 'RS-1',
-  noOpenedFile: 'RS-2',
-  unavailable: 'RS-3',
-  notUtf8: 'RS-4',
-  notAnOverwriteTarget: 'RS-5',
-}
-
-const NOTICE_REASON_OF_WRITE_REFUSAL: Readonly<
-  Record<PlanRefusal['reason'] | ReplacementRefusal['reason'], NoticeReason | null>
-> = {
-  staleStamp: 'RS-6',
-  dragInProgress: 'RS-7',
-  inPlaceEditInProgress: 'RS-8',
-  questionInProgress: 'RS-27',
-  noticeDeliveryInProgress: 'RS-9',
-  refused: 'RS-10',
-  importRefused: null,
-  // Why: only the Agent API names a writer on RD-1 / RD-2 (AM-9, AM-10); its refusal goes back to the caller.
-  noStepToMove: null,
-  notOwnStep: null,
-}
-
-interface RefusalSituation {
-  readonly reason: NoticeReason
-  readonly command: string | null
-  readonly rule: string
-  readonly reasonCategory?: Refusal['reasonCategory']
-}
-
-const REFUSAL_SITUATIONS: readonly RefusalSituation[] = [
-  { reason: 'RS-54', command: 'CM-106', rule: 'FR-083' },
-  { reason: 'RS-55', command: null, rule: 'HM-4' },
-  { reason: 'RS-56', command: 'CM-36', rule: 'FR-009', reasonCategory: 'bothEndsAreOneTask' },
-  { reason: 'RS-57', command: null, rule: 'IV-1' },
-  { reason: 'RS-58', command: 'CM-6', rule: 'FR-012' },
-  { reason: 'RS-58', command: 'CM-105', rule: 'FR-012' },
-  { reason: 'RS-58', command: 'CM-111', rule: 'FX-1' },
-  { reason: 'RS-82', command: null, rule: 'IV-2' },
-  { reason: 'RS-83', command: null, rule: 'IV-6' },
-  { reason: 'RS-84', command: null, rule: 'IV-9' },
-  { reason: 'RS-85', command: null, rule: 'IV-11' },
-  { reason: 'RS-86', command: null, rule: 'IV-12' },
-  { reason: 'RS-87', command: null, rule: 'IV-14' },
-  { reason: 'RS-88', command: null, rule: 'IV-21' },
-]
-
-// Spec: IMPS-338, IMPS-1422, IMPS-1125, IMPS-1130
-/** @purity pure */
-function situationReasonOf(one: Refusal): NoticeReason | null {
-  for (const situation of REFUSAL_SITUATIONS) {
-    if (situation.rule !== one.rule) continue
-    if (situation.command !== null && situation.command !== one.command) continue
-    if (situation.reasonCategory !== undefined && situation.reasonCategory !== one.reasonCategory) {
-      continue
-    }
-    return situation.reason
-  }
-  return null
-}
-
-// Spec: T-233, WS-3, RS-10, RW-17, IMPS-1130
-/** @purity pure */
-export function noticeReasonOfRefusals(refusals: readonly Refusal[]): NoticeReason {
-  const first = refusals.length > 0 ? situationReasonOf(refusals[0] as Refusal) : null
-  return first !== null && refusals.every((one) => situationReasonOf(one) === first) ? first : 'RS-10'
-}
-
-/** @purity pure */
-function reasonOfWriteRefusal(refusal: PlanRefusal | ReplacementRefusal): NoticeReason | null {
-  if (refusal.step === 'WS-3' && refusal.reason === 'refused') return noticeReasonOfRefusals(refusal.refusals)
-  return NOTICE_REASON_OF_WRITE_REFUSAL[refusal.reason]
-}
-
-const RECOUNTED_PERCENT_COMPLETE_REASON: NoticeReason = 'RS-52'
-
-export const HEIGHT_CEILING_REASON: NoticeReason = 'RS-43'
-
-const PROMPT_COPIED_REASON: NoticeReason = 'RS-65'
-
-const COPY_REFUSED_REASON: NoticeReason = 'RS-15'
-
-const PICTURE_COPIED_REASON: NoticeReason = 'RS-68'
-
-export const NOTICE_REASON_OF_RASTER_FAULT: Readonly<Record<RasterFaultReason, NoticeReason>> = {
-  unsupported: 'RS-42',
-  tooLarge: 'RS-43',
-  rasterFailed: 'RS-42',
-}
-
-export const SEAM_ABSENT_REASON: NoticeReason = 'RS-3'
-
-const NO_WORKING_WEEKDAY_REASON: Extract<NoticeReason, 'RS-21'> = 'RS-21'
-
-export const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24'
-
-export const NOTHING_TO_DO_REASON: NoticeReason = 'RS-27'
-
-const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
-  Record<SpentEntranceSituation, NoticeReason>
-> = {
-  noFoldedTaskGroupBelow: 'RS-28',
-  noUnfoldedTaskGroupBelow: 'RS-29',
-  taskGroupIsOpenWithNoHiddenChild: 'RS-30',
-  noFoldedTaskGroupAtAll: 'RS-31',
-  noUnfoldedTaskGroupAtAll: 'RS-32',
-  onlyOneOfPlanAndActualShown: 'RS-33',
-  noTaskChosenToAlignWith: 'RS-34',
-  noTaskGroupToPutTheAnnotationOn: 'RS-44',
-  taskGroupIsAtTheDeepestLevel: 'RS-46',
-  barShapeReleasedWithoutADrag: 'RS-53',
-  milestoneCannotBeAParent: 'RS-69',
-  derivedParentCannotBePicked: 'RS-70',
-}
-
-const NO_WORKING_WEEKDAY_INVARIANT = 'IV-17'
-
-// Spec: FR-088, IV-17
-/** @purity pure */
-export function noWorkingWeekdayReason(document: Document): StartupNoticeReason | null {
-  const violated = scheduleViolations(document.scheduleData, settingsOf(document)).some(
-    (one) => one.row === NO_WORKING_WEEKDAY_INVARIANT,
-  )
-  return violated ? NO_WORKING_WEEKDAY_REASON : null
-}
-
-export const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56'
-
 const OPEN_CHOICE_OF_ENTRY: Readonly<Record<IconId, OpenChoice>> = {
   'IC-71': 'replace',
   'IC-72': 'merge',
   'IC-73': 'baseline',
 }
-
-const DIFFERENCE_REVIEW_ROW: FileFlowSurfaceName = 'U-61'
-
-const FLOW_SURFACE_ROWS: ReadonlySet<string> = new Set<FileFlowSurfaceName>([OPEN_CHOOSER_ROW, DIFFERENCE_REVIEW_ROW, 'U-62'])
 
 const MERGE_MAPPING_OF_ENTRY: Readonly<Record<IconId, MergeMapping>> = {
   'IC-95': { kind: 'allSame' },
@@ -1053,13 +944,11 @@ function bandSizeOf(env: FrameEnvironment): { readonly width: number; readonly h
   return env.commandPaletteBandPx ?? { width: 0, height: 0 }
 }
 
-type PanelShowing = 'selection' | 'documentSettings' | null
-
 export type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number]
 export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']>
 export type MergeMapping = NonNullable<MergeChoices['mapping']>
 
-interface ScreenViewReadingsTaken {
+export interface ScreenViewReadingsTaken {
   readonly openedFileName: string | null
   readonly fileSavedAt: string | null
   readonly fileSavedByteLength: number | null
@@ -1203,25 +1092,6 @@ function dualCursorDrawnOf(
   return side === null ? null : { side, x: pointerAt === null ? null : pointerAt.x }
 }
 
-/** @purity pure */
-export function openSurfaceNameIn(session: ScreenSession): string | null {
-  const open = session.screen.openSurfaceState
-  return open.kind === 'open' ? open.surfaceName : null
-}
-
-/** @purity pure */
-export function dualCursorFollowingIn(session: ScreenSession): DualCursorSide | null {
-  const mode = session.screen.dualCursorModeState
-  if (mode.kind === 'off') return null
-  return mode.child.kind === 'placingCursorA' ? 'cursorA' : 'cursorB'
-}
-
-// Why: never null here; startingSession seats the language before the first frame.
-/** @purity pure */
-function screenLanguageIn(session: ScreenSession): DisplayLanguage {
-  return session.screen.screenLanguage ?? 'en'
-}
-
 // Spec: FR-051, TV-11, S-497, IMPS-1760
 /** @purity pure */
 function environmentForRegionsOf(environment: FrameEnvironment, propertyPanelWidth: number, isScheduleFiltered: boolean): ScreenEnvironment {
@@ -1270,45 +1140,10 @@ function panelFaceWidthEventOf(session: ScreenSession, lastFaces: string | null)
 }
 
 /** @purity pure */
-export function panelShowingIn(session: ScreenSession): PanelShowing {
-  const content = session.screen.propertiesPanelContentState.kind
-  if (content === 'hidden') return null
-  return content === 'selectionDisplayed' ? 'selection' : 'documentSettings'
-}
-
-// Spec: NT-3, T-286
-/** @purity pure */
-export function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] {
-  const onScreen = session.notices.noticeDisplayState
-  return onScreen.kind === 'shown' ? onScreen.standing : []
-}
-
-/** @purity pure */
 function resourcePruningOf(session: ScreenSession, schedule: Document['scheduleData']): readonly SessionEvent[] {
   const chosen = session.selection.chosenResources
   const kept = chosen.filter((uid) => listsOf(schedule).resources.some((one) => one.uid === uid))
   return kept.length === chosen.length ? [] : [{ type: 'resourcesPicked', chosenResources: kept }]
-}
-
-/** @purity pure */
-function isDeliveringNoticesIn(session: ScreenSession): boolean {
-  return session.notices.changeDeliveryState.kind === 'delivering'
-}
-
-/** @purity pure */
-function importReportLinesIn(session: ScreenSession) {
-  const { droppedTaskNames, missingTaskNames, reportedCounts } = session.fileFlow
-  return { droppedTaskNames, missingTaskNames, reportedCounts }
-}
-
-// Spec: NT-5
-/** @purity pure */
-function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[] {
-  return standingNoticesIn(session).map((one) => ({
-    manner: NOTICE_MANNER_OF_REASON[one.reason as NoticeReason],
-    reason: one.reason,
-    affectedCount: one.affectedCount,
-  }))
 }
 
 // Spec: NT-8, IN-4, SK-19, T-283
@@ -1328,13 +1163,6 @@ function isLandingMarkClearedBy(
 ): boolean {
   if (session.screen.landingMarkDisplayState.kind !== 'shown') return false
   return !isLandingMarkKeptBy(input, press, regions)
-}
-
-// Spec: EL-16, EL-19, FR-098
-/** @purity pure */
-function landedLinkIn(session: ScreenSession): Parameters<typeof pointerWalkOf>[2] {
-  const mark = session.screen.landingMarkDisplayState
-  return mark.kind === 'shown' ? mark.landedLink : null
 }
 
 // Spec: EL-16, T-280
@@ -2599,37 +2427,6 @@ function isSameGrabbedItem(a: Grabbed['item'], b: Grabbed['item']): boolean {
   }
 }
 
-// Spec: AG-9, WS-2, T-289
-/** @purity pure */
-function isChangingDocumentIn(session: ScreenSession): boolean {
-  return session.gesture.pointerPressState.kind === 'changingDocument'
-}
-
-/** @purity pure */
-function changeQuestionRaisedBy(
-  action: Extract<InputAction, { readonly kind: 'changeDocument' }>,
-  document: Document,
-): Extract<SessionEvent, { readonly type: 'changeQuestionRaised' }> | null {
-  const deletion = confirmationOwedBy(action.writes.flat(), document, action.question)
-  if (deletion === null) return null
-  const owedAction: FileFlowOwedAction = { kind: 'changeDocument', writes: action.writes, created: action.created ?? null }
-  return { type: 'changeQuestionRaised', question: { manner: CONFIRMATION_MANNER, ...deletion }, owedAction }
-}
-
-/** @purity pure */
-function isAgentApiEnabledIn(session: ScreenSession): boolean {
-  return session.agentApi.agentApiEnablingState.kind === 'enabled'
-}
-
-// Why: one empty selection for nothingSelected: the shell compares selections by identity.
-const NO_OBJECTS_SELECTED: Selection = emptySelection()
-
-/** @purity pure */
-export function selectedObjectsIn(session: ScreenSession): Selection {
-  const state = session.selection.selectionState
-  return state.kind === 'objectsSelected' ? state.selectedObjects : NO_OBJECTS_SELECTED
-}
-
 // Spec: IMPS-1955, IMPS-1956
 /** @purity pure */
 function taskGroupsChosenWith(chosen: readonly string[], taskGroupId: string, isExtending: boolean): readonly string[] {
@@ -2667,11 +2464,6 @@ function pressedOnOf(on: ScreenPart | null, hit: Hit | null): PressedOn | null {
   return { kind: 'otherPart', part: on.part }
 }
 
-/** @purity pure */
-export function isQuestionAskedIn(session: ScreenSession): boolean {
-  return session.fileFlow.confirmationState.kind === 'questionAsked'
-}
-
 // Spec: OP-17, OP-8, T-290
 // Why: the cue invites a drop only while an open would be taken: no file operation runs and no question stands.
 /** @purity pure */
@@ -2680,59 +2472,12 @@ function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent 
   return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.fileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
 }
 
-// Spec: IMPS-1877, T-280
-/** @purity pure */
-function isAnySurfaceStanding(session: ScreenSession): boolean {
-  return openSurfaceNameIn(session) !== null || isHelpStandingIn(session.screen) || isQuestionAskedIn(session)
-}
-
-/** @purity pure */
-function questionIn(session: ScreenSession): FileFlowQuestion | null {
-  const confirmation = session.fileFlow.confirmationState
-  return confirmation.kind === 'questionAsked' ? confirmation.question : null
-}
-
-/** @purity pure */
-function fileOperationKindIn(session: ScreenSession): FileOperationState['kind'] {
-  return session.fileFlow.fileOperationState.kind
-}
-
-/** @purity pure */
-function mergeReviewIn(session: ScreenSession): Pick<ScreenViewReadingsTaken, 'mergeCandidates' | 'unreadColumns'> {
-  const operation = session.fileFlow.fileOperationState
-  if (operation.kind !== 'awaitingMergeMapping') return { mergeCandidates: [], unreadColumns: [] }
-  return { mergeCandidates: operation.mergeCandidates, unreadColumns: operation.unreadColumns }
-}
-
-/** @purity pure */
-function isFlowSurface(surfaceName: string): surfaceName is FileFlowSurfaceName {
-  return FLOW_SURFACE_ROWS.has(surfaceName)
-}
-
-// Spec: IMPS-986, WP-8
-// Why: asked even with no unsaved edits; the document is named only when it has some.
-/** @purity pure */
-function grsResetEntryPressedOf(document: Document, session: ScreenSession): SessionEvent {
-  const isUnsaved = session.fileFlow.unsavedEditsState.kind === 'editsUnsaved'
-  const items = isUnsaved ? discardQuestionOf(document).items : []
-  return { type: 'grsResetEntryPressed', question: { manner: CONFIRMATION_MANNER, question: GRS_RESET_QUESTION, items } }
-}
-
 // Spec: IMPS-988, UN-19
 // Trap: clear before the reload; the other way round the reloaded page starts with the old values.
 /** @purity non-pure */
 function resetGrs(pageReload: (() => void) | undefined): void {
   clearBrowserStoredForReset()
   pageReload?.()
-}
-
-/** @purity pure */
-export function discardQuestionOf(discarded: Document): FileFlowQuestion {
-  return {
-    manner: CONFIRMATION_MANNER,
-    question: DISCARD_QUESTION,
-    items: [{ name: discarded.scheduleData.project?.title ?? null, isShownOnAnotherTaskGroup: false }],
-  }
 }
 
 // Spec: IN-3, EZ-2
@@ -2848,20 +2593,6 @@ function formatSettledOnRelease(
   return press.on.format
 }
 
-
-// Spec: IMPS-523, IMPS-524
-// Trap: toISOString here would move the zoneless statusDate by the UTC offset.
-/** @purity semi-pure-mutable */
-export function readToday(): string {
-  const now = new Date()
-  const day: CalendarDay = {
-    year: now.getFullYear(),
-    month: now.getMonth() + 1,
-    day: now.getDate(),
-  }
-  return textOfDay(day)
-}
-
 /** @purity semi-pure-mutable */
 function startingAfreshCall(emptyDocument: Document): ReplacementCall {
   const document = startedDocumentOf(emptyDocument, readLocalMoment(), readSystemStandardTimeZone())
@@ -2874,41 +2605,6 @@ export function startedDocumentOf(emptyDocument: Document, created: string, sche
   const schedule = emptyDocument.scheduleData
   const utcOffset = utcOffsetOfKey(scheduleDataTimeZone) ?? schedule.scheduleDataTimeZone.utcOffset
   return { ...emptyDocument, scheduleData: { ...schedule, scheduleDataTimeZone: { utcOffset }, project: { ...schedule.project, creationDate: created } } }
-}
-
-// Why: noon, so no date of the year lands on a daylight-saving switch hour; month 0 is January, 6 July (FR-156).
-const PC_OFFSET_HOUR = 12
-
-const JANUARY = 0
-
-const JULY = 6
-
-// Spec: FR-156, BK-4, T-376, IMPS-745
-/** @purity semi-pure-mutable */
-export function readSystemStandardTimeZone(): StandardTimeZoneKey {
-  const year = new Date().getFullYear()
-  const offsetOn = (month: number): number => -new Date(year, month, 1, PC_OFFSET_HOUR).getTimezoneOffset()
-  return standardTimeZoneKeyForSystem({ januaryOffsetMinutes: offsetOn(JANUARY), julyOffsetMinutes: offsetOn(JULY) })
-}
-
-// Spec: FR-063, IMPS-1061, IMPS-870, WM-5
-/** @purity semi-pure-mutable */
-export function readInstantOfWrite(): string {
-  return new Date().toISOString().replace(/\.\d+Z$/, 'Z')
-}
-
-// Spec: WT-9, DV-12
-/** @purity semi-pure-mutable */
-export function readLocalMoment(): string {
-  const now = new Date()
-  const parts = [now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds()]
-  const [year, month, date, hours, minutes, seconds] = parts.map((part, at) => String(part).padStart(at === 0 ? 4 : 2, '0'))
-  return `${year}-${month}-${date}T${hours}:${minutes}:${seconds}`
-}
-
-/** @purity semi-pure-mutable */
-export function readMonotonicMs(): number {
-  return performance.now()
 }
 
 /** @purity non-pure */

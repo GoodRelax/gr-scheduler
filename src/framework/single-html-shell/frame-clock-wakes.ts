@@ -7,14 +7,16 @@ import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-setting
 import {
   NOTICE_DISPLAY_OF_REASON,
   type NoticeReason,
+  type SessionEvent,
   type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
-  ENTRY_REPEAT_TIME_ELAPSED,
   isSizeSettled,
-  readMonotonicMs,
   type FrameLoopHands,
 } from './frame-loop'
+import { readMonotonicMs } from './clock-readers'
+
+export const ENTRY_REPEAT_TIME_ELAPSED: SessionEvent = { type: 'entryRepeatTimeElapsed' }
 
 interface RepeatTimes {
   readonly delayMs: number
