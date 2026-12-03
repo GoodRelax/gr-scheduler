@@ -31,7 +31,7 @@ const FRAME = {
 
 const BAR = centerOf(barOf(SCENE, G))
 const EMPTY = emptyPoint(SCENE)
-const SELECTED: Selection = selectionWith(emptySelection(), { kind: 'task', taskUid: G })
+const SELECTED: Selection = selectionWith(emptySelection(), { kind: 'task', uid: G })
 
 interface Standing {
   readonly notice?: boolean
