@@ -106,8 +106,8 @@ HELD src/framework/single-html-shell/frame-loop.ts::answerSettledEntry lines=71 
 HELD src/framework/single-html-shell/frame-loop.ts::carryOutAction lines=155 branches=45
 HELD src/framework/single-html-shell/frame-loop.ts::exportScene lines=68 branches=2
 HELD src/framework/single-html-shell/frame-loop.ts::frameLoop lines=1531 branches=5
-HELD src/framework/single-html-shell/frame-loop.ts::receiveInput lines=156 branches=68
 HELD src/framework/single-html-shell/frame-loop.ts::runFrame lines=122 branches=11
+HELD src/framework/single-html-shell/input-reception.ts::receiveInput lines=156 branches=68
 HELD src/framework/single-html-shell/interaction-record.ts::interactionRecorderOf lines=58 branches=0
 HELD src/framework/single-html-shell/single-html-shell.ts::boot lines=215 branches=6
 HELD src/framework/single-html-shell/view-place.ts::heldViewPlaceOf lines=67 branches=0

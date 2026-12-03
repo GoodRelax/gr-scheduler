@@ -6,12 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import {
-  escapeTarget,
-  type DualCursorSide,
-  type EscapeTarget,
-  type WindowName,
-} from '../../entity/document-model/screen-state/screen-state'
+import type { DualCursorSide, WindowName } from '../../entity/document-model/screen-state/screen-state'
 import { emptySelection, selectionWithinSchedule } from '../../entity/document-model/selection/selection'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
@@ -42,7 +37,6 @@ import {
 import {
   displayScaleFractionOf,
   drawnSettingsOf,
-  regionAtPointer,
   regionsFromScreen,
   type ScreenEnvironment,
   type ScreenRect,
@@ -111,14 +105,6 @@ import {
 } from '../../adapter/image-exporter/image-exporter'
 import {
   commandFromInput,
-  diagnosisRowAskedOf,
-  markerOperatedTaskUidOf,
-  escapeContextOf,
-  isCombo,
-  isLandingMarkKeptBy,
-  isTypedIntoSearchWord,
-  screenEventFromInput,
-  selectionFromInput,
   fitWrites,
   zoomEntranceEndsOf,
   NOT_STORED_ZOOM_STEP,
@@ -152,7 +138,6 @@ import {
   type PanelFace,
   type RaisedConfirmation,
   type RaisedNotice,
-  type ScreenPart,
   type ScreenSurface,
   type ScreenView,
   type ScreenViewReadings,
@@ -176,15 +161,12 @@ import {
 } from './browser-stored-values'
 import {
   pressedPointerShapeOf,
-  windowGrabPointerOf,
-  type Grabbed,
   type ShowPointerShape,
 } from './pointer-shape'
 import { copyForPaste, landCopyDrag, pasteWhatWasCopied } from './copy-and-paste'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, answerReportEntry, reportBeforeJumpOf } from './delay-diagnostics-report-window'
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE, answerReportEntry } from './delay-diagnostics-report-window'
 import {
   answerOpenChoice,
-  answerSettledFormat,
   askToOpenDroppedFile,
   documentFileFlowOf,
   NO_FILE_SAVED,
@@ -209,13 +191,12 @@ import {
   isFieldFocusWanted,
   noteChoiceMoved,
   spendFieldCommit,
-  tryWantedFieldBeforeInput,
   FIELD_ROW_OF_IN_PLACE_TARGET,
   FIELD_FOCUS_WITHDRAWN,
+  type FieldFocusRetries,
 } from './field-entry'
 import { frameClockWakesOf, noticeTimersOf, repeatTimesOfHeldEntry } from './frame-clock-wakes'
 import {
-  isLeavingTaskGroupArea,
   marqueeRect,
   tentativeDependencyOf,
 } from './held-press-preview'
@@ -226,11 +207,11 @@ import {
   answerTableWindowEntry,
   type ResourceListWindow,
 } from './resource-list-window'
-import { interactionRecorderOf, recordFrame, recordHappening, recordLine } from './interaction-record'
+import { interactionRecorderOf, recordFrame, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { runSessionEffects, type EffectRunners } from './session-effects'
 import { firstRowIdOf, heldViewPlaceOf, scrollPlaceOf, type ScrollPlace } from './view-place'
-import { answerWatermarkUnlock, matchWatermarkUnlock } from './watermark-unlock'
+import { matchWatermarkUnlock } from './watermark-unlock'
 import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone, readToday } from './clock-readers'
 import {
   AGENT_OPEN_FILE_ASKED,
@@ -274,8 +255,8 @@ import {
   selectedObjectsIn,
   standingNoticesIn,
 } from './screen-session-queries'
-import { SEARCH_PANEL_SURFACE, TABLE_WINDOW_OF_SURFACE, heldWindowsOf } from './tool-windows-hold'
-import { actionWithJumpViews, jumpToSearchHit, landingAgentHolder, owedJumpHolder, searchJumpOnRelease } from './search-hit-jump'
+import { SEARCH_PANEL_SURFACE, heldWindowsOf } from './tool-windows-hold'
+import { landingAgentHolder, owedJumpHolder } from './search-hit-jump'
 import { taskGroupGrabCarryOf } from './task-group-grab-scroll'
 import {
   isSameLayoutInputs,
@@ -287,20 +268,12 @@ import {
 } from './drawn-picture-hold'
 import { commandPalettePlaceOf, paletteCornerOf, type CommandPalettePlace } from './command-palette-place'
 import {
-  POINTER_RELEASED,
-  PRESS_INTERRUPTED,
-  collectPress,
   heldWholeOf,
   pointerPressHoldOf,
-  pressedOnOf,
   type HeldWholes,
   type PointerPressHold,
 } from './pointer-press-hold'
 import {
-  answersAtPointerOf,
-  isSameGrab,
-  isSameScreenPart,
-  noteHintTarget,
   underPointerHoldOf,
   type HintHolder,
   type UnderPointerHold,
@@ -311,9 +284,9 @@ import {
   delayDiagnosticsNow,
   isDelayDiagnosticsReportOpen,
   showDelayDiagnostics,
-  showDiagnosisRow,
   type DelayDiagnosticsHold,
 } from './delay-diagnostics-hold'
+import { ESCAPE_KEY, HOLIDAY_SETTINGS_WINDOW_CLOSED, isBrowserDefaultStopped, receiveInput } from './input-reception'
 
 export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
@@ -509,8 +482,23 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly documentFileFlow: DocumentFileFlow
   readonly owedJump: ReturnType<typeof owedJumpHolder>
   readonly underPointer: UnderPointerHold
+  readonly parentTasks: ReturnType<typeof parentTaskHoldOf>
+  readonly grabCarry: ReturnType<typeof taskGroupGrabCarryOf>
+  readonly interactionRecorder: InteractionRecorder
+  readonly fieldFocusRetries: FieldFocusRetries
+  readonly showPointerShape: ShowPointerShape | undefined
+  pointerShapeAt: ReturnType<typeof pressedPointerShapeOf>['pointerShapeAt']
   beginHintTargetDwell(): void
+  beginPointerRest(): void
+  endEntryRepeat(): void
+  isTooltipStanding(): boolean
+  readShownNotices(): ScreenView['notices']
   openField(row: string): void
+  answerSettledEntry(settledEntry: IconId, settledSurface: string | null, frame: FrameValues, filterColumn: string | null, filterListed: readonly string[] | null): boolean
+  carryOutAction(action: InputAction | null, frame: FrameValues, hasSettledFieldEntry?: boolean): void
+  showDisplayScaleMessage(shown: NonNullable<ReturnType<typeof commandFromInput>['displayScaleShown']>): void
+  showVerticalZoomEndMessage(shown: NonNullable<ReturnType<typeof commandFromInput>['verticalZoomEndShown']>): void
+  followChoiceOnPanel(frame: FrameValues): void
 }
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
@@ -521,32 +509,17 @@ export const HISTORY_LIMITS: HistoryLimits = {
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * BYTES_PER_MEGABYTE,
 }
 
-const ESCAPE_KEY = 'Esc'
-const ENTER_KEY = 'Enter'
-
-const GUIDE_CURSOR_NONE = 'none'
-
 const SCREEN_LANGUAGE_ENTRY: IconId = 'IC-21'
 const HELP_LANGUAGE_ENTRY: IconId = 'IC-128'
 const MILESTONE_LIST_ENTRY: IconId = 'IC-50'
 const PALETTE_MINIMIZE_ENTRY: IconId = 'IC-75'
 const INTERACTION_RECORD_ENTRY: IconId = 'IC-76'
-const CONFIRMATION_PROCEED_ANSWER = 'proceed'
-
-const CONFIRMATION_PROCEED_KEY = 'Y'
-const CONFIRMATION_CANCEL_KEY = 'N'
-
-// Spec: NT-7
-/** @purity pure */
-function isConfirmationAnswerKey(key: string): boolean {
-  return key === CONFIRMATION_PROCEED_KEY || key === CONFIRMATION_CANCEL_KEY
-}
 
 const NEW_DOCUMENT_ENTRY: IconId = 'IC-98'
 
 const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
 
-const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
+export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
 
 export const REPORT_RESTORE_ENTRY: IconId = 'IC-131'
 
@@ -641,19 +614,7 @@ function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): {
   return { told: capStop.taskGroupId, isNew: told !== capStop.taskGroupId }
 }
 
-const ESCAPE_SURFACE: ScreenValuesEvent = { type: 'escapePressed', rung: 'surface' }
-const ESCAPE_PROPERTIES_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'propertiesPanel' }
-const ESCAPE_ARMED: ScreenValuesEvent = { type: 'escapePressed', rung: 'armed' }
-const ESCAPE_HELP: ScreenValuesEvent = { type: 'escapePressed', rung: 'helpModal' }
-const ESCAPE_SEARCH_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'searchPanel' }
-const ESCAPE_DUAL_CURSOR: ScreenValuesEvent = { type: 'escapePressed', rung: 'dualCursorMode' }
-const ESCAPE_TOOLTIP: ScreenValuesEvent = { type: 'escapePressed', rung: 'tooltip' }
-const HOLIDAY_SETTINGS_WINDOW_CLOSED: ScreenValuesEvent = { type: 'holidaySettingsWindowClosed' }
-// Why: the last rung asks the browser the same as the IC-11 press.
-const ESCAPE_FULL_SCREEN: ScreenValuesEvent = { type: 'fullScreenEntryPressed' }
 const PANEL_CLOSE_ASKED: ScreenValuesEvent = { type: 'surfaceCloseAsked', target: 'panel' }
-const LANDING_MARK_CLEAR_ASKED: ScreenValuesEvent = { type: 'landingMarkClearAsked' }
-const NEWEST_NOTICE_DISMISS_ASKED: SessionEvent = { type: 'newestNoticeDismissAsked' }
 const DOCUMENT_REPLACED: SessionEvent = { type: 'documentReplaced' }
 // Why: only an open that replaces and a fresh start drop the screen drafts; undo, merge and writes keep them (T-280).
 const DOCUMENT_REPLACED_BY_OPEN_OR_NEW: SessionEvent = { type: 'documentReplacedByOpenOrNew' }
@@ -664,8 +625,6 @@ const TASK_GROUP_GRAB_TRAVEL_PASSED: SessionEvent = { type: 'taskGroupGrabTravel
 const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false }
 const DOCUMENT_BACK_TO_SAVED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: true }
 const SELECTION_CLEARED: SessionEvent = { type: 'selectionCleared' }
-const SELECTION_ESCAPE_PRESSED: SessionEvent = { type: 'selectionEscapePressed', rung: 'selection' }
-const SELECTION_SETTLE_KEY_PRESSED: SessionEvent = { type: 'selectionSettleKeyPressed' }
 const INTERACTION_RECORD_TOGGLED: SessionEvent = { type: 'interactionRecordToggled' }
 const AGENT_API_ENTRY_PRESSED: SessionEvent = { type: 'agentApiEntryPressed' }
 // Why: null for the open road's rows, which land as documentOpenLanded with the choice they carry.
@@ -706,25 +665,6 @@ function startupReadingLanded(reason: NoticeReason, count: number | null): Sessi
   return { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
 }
 const SAVE_WRITE_FORM: FileFlowWriteForm = { kind: 'save' }
-
-const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | null } = {
-  notice: null,
-  textEntry: null,
-  confirmation: null,
-  surface: ESCAPE_SURFACE,
-  gesture: null,
-  searchPanel: ESCAPE_SEARCH_PANEL,
-  helpModal: ESCAPE_HELP,
-  delayDiagnosisReport: null,
-  resourceList: null,
-  holidaySettings: HOLIDAY_SETTINGS_WINDOW_CLOSED,
-  propertiesPanel: ESCAPE_PROPERTIES_PANEL,
-  armed: ESCAPE_ARMED,
-  selection: null,
-  dualCursorMode: ESCAPE_DUAL_CURSOR,
-  tooltip: ESCAPE_TOOLTIP,
-  fullScreen: ESCAPE_FULL_SCREEN,
-}
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
 
@@ -925,45 +865,6 @@ function resourcePruningOf(session: ScreenSession, schedule: Document['scheduleD
   const chosen = session.selection.chosenResources
   const kept = chosen.filter((uid) => listsOf(schedule).resources.some((one) => one.uid === uid))
   return kept.length === chosen.length ? [] : [{ type: 'resourcesPicked', chosenResources: kept }]
-}
-
-// Spec: NT-8, IN-4, SK-19, T-283
-/** @purity pure */
-function isNoticeDismissKey(input: HumanInput): boolean {
-  if (input.kind !== 'key') return false
-  return input.key === ESCAPE_KEY || (input.key === ENTER_KEY && isCombo(input.modifiers, false, false, false))
-}
-
-// Spec: EL-17, EL-18, UN-8
-/** @purity pure */
-function isLandingMarkClearedBy(
-  input: HumanInput,
-  session: ScreenSession,
-  press: PointerPress | null,
-  regions: ScreenRegions,
-): boolean {
-  if (session.screen.landingMarkDisplayState.kind !== 'shown') return false
-  return !isLandingMarkKeptBy(input, press, regions)
-}
-
-// Spec: EL-16, T-280
-/** @purity pure */
-function continuationMarkClickedOf(landed: NonNullable<ReturnType<typeof commandFromInput>['landingMarked']>): ScreenValuesEvent {
-  const { predecessorUid, successorUid, landedTaskUid } = landed
-  return { type: 'continuationMarkClicked', landedLink: { predecessorUid, successorUid }, landedTarget: { kind: 'task', taskUid: landedTaskUid } }
-}
-
-/** @purity pure */
-function isRefusedPanelWidth(event: ScreenValuesEvent, frame: FrameValues): boolean {
-  return event.type === 'propertyPanelWidthSettled' && !isLeavingTaskGroupArea(event.propertyPanelWidth, frame.regions)
-}
-
-// Why: the progress step and IC-138 (T-280) wait for the press to drop; their effects write, and WS-2 refuses a write mid-gesture.
-const SENT_AFTER_PRESS_DROPS: ReadonlySet<ScreenValuesEvent['type']> = new Set(['progressMarkerPressed', 'calendarApplyEntryPressed'])
-
-/** @purity pure */
-function isSentBeforePressDrops(event: ScreenValuesEvent, frame: FrameValues): boolean {
-  return !SENT_AFTER_PRESS_DROPS.has(event.type) && !isRefusedPanelWidth(event, frame)
 }
 
 /** @purity pure */
@@ -1245,13 +1146,6 @@ function searchPanelAfterEntry(
   return filtered === null ? null : { panel: held, view: filtered }
 }
 
-// Spec: GR-24, GR-25, GR-28, SV-15
-/** @purity semi-pure-mutable */
-function isWindowGrabPress(input: HumanInput, surface: ScreenSurface | undefined): boolean {
-  if (input.kind !== 'pointer' || input.phase !== 'down' || surface === undefined) return false
-  return surface.readScreenPartAt(input.x, input.y)?.windowGrab !== undefined
-}
-
 interface HeldHolidaySettings {
   readonly holidaySettings: () => HolidaySettingsWindowState | null
   readonly closedHolidaySettings: () => HolidaySettingsWindowState | null
@@ -1321,93 +1215,16 @@ export function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, fram
 
 // Spec: SV-7, IC-122
 /** @purity pure */
-function filterColumnOf(input: HumanInput, context: InputContext): string | null {
+export function filterColumnOf(input: HumanInput, context: InputContext): string | null {
   if (input.kind !== 'pointer' || input.phase !== 'up') return null
   return context.pressed?.on?.searchFilterColumn ?? null
 }
 
 // Spec: SV-7, IF-9, IC-125, IC-126
 /** @purity pure */
-function filterListedOf(input: HumanInput, context: InputContext): readonly string[] | null {
+export function filterListedOf(input: HumanInput, context: InputContext): readonly string[] | null {
   if (input.kind !== 'pointer' || input.phase !== 'up') return null
   return context.pressed?.on?.searchFilterListed ?? null
-}
-
-// Spec: SV-15, MK-10, T-023, RW-4, WC-11
-/** @purity semi-pure-mutable */
-function isOnToolWindowBody(input: HumanInput, surface: ScreenSurface | undefined): boolean {
-  if (input.kind === 'key' || surface === undefined) return false
-  const on = surface.readScreenPartAt(input.x, input.y)
-  const isToolWindow = on?.part !== undefined && TABLE_WINDOW_OF_SURFACE[on.part] !== undefined
-  return isToolWindow && (input.kind === 'wheel' || on.entry === null)
-}
-
-// Spec: T-023, SV-15, MK-1, U-25
-/** @purity semi-pure-mutable */
-function isLeftToTheHost(input: HumanInput, surface: ScreenSurface | undefined): boolean {
-  if (isOnToolWindowBody(input, surface)) return true
-  if (input.kind !== 'wheel' || surface === undefined || !isCombo(input.modifiers, false, false, false)) return false
-  return surface.readScreenPartAt(input.x, input.y)?.part === PROPERTIES_PANEL_SURFACE
-}
-
-// Spec: U-65, WC-3, WC-4, WC-8, IN-6
-// Trap: taskGroupArea also covers these floating fields; stopped, their press takes no native focus (DFC-578).
-/** @purity semi-pure-mutable */
-function isFloatingFieldPress(input: HumanInput, surface: ScreenSurface | undefined): boolean {
-  if (input.kind !== 'pointer' || input.phase !== 'down' || surface === undefined) return false
-  const on = surface.readScreenPartAt(input.x, input.y)
-  return on?.part === HOLIDAY_SETTINGS_SURFACE && on.entry === null && on.windowGrab === undefined
-}
-
-// Spec: IN-5a, SV-5, IN-4
-/** @purity pure */
-function pickedObjectsOf(input: HumanInput, context: InputContext, escapeLevel: EscapeTarget | null): Selection {
-  return isTypedIntoSearchWord(input, context) ? context.selection : selectionFromInput(input, context, escapeLevel)
-}
-
-// Spec: IN-4, SK-19, FR-085, T-293
-/** @purity pure */
-function choiceEventOf(input: HumanInput, pickedObjects: Selection): SessionEvent {
-  if (input.kind === 'key' && pickedObjects.items.length === 0) {
-    if (input.key === ESCAPE_KEY) return SELECTION_ESCAPE_PRESSED
-    if (input.key === ENTER_KEY) return SELECTION_SETTLE_KEY_PRESSED
-  }
-  return { type: 'objectsPicked', pickedObjects }
-}
-
-// Spec: IN-4, SK-19, FR-085, T-293
-// Why: emptySelection() is one shared value, so with only task groups chosen the picked objects stay the held
-// ones; the spent rung tells instead -- Esc on the selection rung, Enter the translator left to the choice.
-/** @purity pure */
-function isTaskGroupChoiceSpentBy(
-  input: HumanInput,
-  context: InputContext,
-  escapeLevel: EscapeTarget | null,
-  translated: ReturnType<typeof commandFromInput>,
-): boolean {
-  if (input.kind !== 'key' || (context.chosenTaskGroups?.length ?? 0) === 0) return false
-  if (input.key === ESCAPE_KEY) return escapeLevel === 'selection'
-  if (input.key !== ENTER_KEY || !isCombo(input.modifiers, false, false, false)) return false
-  return translated.action === null && translated.isBrowserDefaultStopped
-}
-
-// Spec: IN-1, IN-1a
-/** @purity pure */
-function hasEndedGesture(input: HumanInput): boolean {
-  return input.kind === 'pointer' && (input.phase === 'up' || input.phase === 'lost')
-}
-
-// Spec: IN-4
-/** @purity pure */
-function escapeLevelOf(
-  input: HumanInput,
-  context: InputContext,
-  isConfirmationStanding: boolean,
-  isPropertiesPanelOpen: boolean,
-  isTooltipStanding: boolean,
-): EscapeTarget | null {
-  if (input.kind !== 'key' || input.key !== ESCAPE_KEY) return null
-  return escapeTarget({ ...escapeContextOf(context), isConfirmationStanding, isPropertiesPanelOpen, isTooltipStanding })
 }
 
 /** @purity semi-pure-mutable */
@@ -1457,7 +1274,7 @@ function resetGrs(pageReload: (() => void) | undefined): void {
 }
 
 /** @purity pure */
-function entrySettledOnRelease(input: HumanInput, context: InputContext): IconId | null {
+export function entrySettledOnRelease(input: HumanInput, context: InputContext): IconId | null {
   if (input.kind !== 'pointer' || input.phase !== 'up') return null
   const press = context.pressed
   if (press === null || press.on === null) return null
@@ -1465,7 +1282,7 @@ function entrySettledOnRelease(input: HumanInput, context: InputContext): IconId
 }
 
 /** @purity pure */
-function answerSettledOnRelease(input: HumanInput, context: InputContext): string | null {
+export function answerSettledOnRelease(input: HumanInput, context: InputContext): string | null {
   if (input.kind !== 'pointer' || input.phase !== 'up') return null
   const press = context.pressed
   if (press === null || press.on === null) return null
@@ -1473,7 +1290,7 @@ function answerSettledOnRelease(input: HumanInput, context: InputContext): strin
 }
 
 /** @purity pure */
-function surfaceSettledOnRelease(input: HumanInput, context: InputContext): string | null {
+export function surfaceSettledOnRelease(input: HumanInput, context: InputContext): string | null {
   if (input.kind !== 'pointer' || input.phase !== 'up') return null
   const press = context.pressed
   if (press === null || press.on === null) return null
@@ -1481,7 +1298,7 @@ function surfaceSettledOnRelease(input: HumanInput, context: InputContext): stri
 }
 
 /** @purity pure */
-function formatSettledOnRelease(
+export function formatSettledOnRelease(
   input: HumanInput,
   context: InputContext,
 ): ExportFormatId | null {
@@ -1704,7 +1521,11 @@ export function frameLoop(
   } = documentFileFlow
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
+    parentTasks, grabCarry, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
+    isTooltipStanding: () => isTooltipStanding,
+    readShownNotices: () => shownNotices,
     openField: (row) => void (showPropertiesOfChoice('objects'), wantFieldFocused(row)),
+    answerSettledEntry, carryOutAction, showDisplayScaleMessage, showVerticalZoomEndMessage, followChoiceOnPanel,
   }
 
   const effectRunners = effectRunnersOf({
@@ -1893,22 +1714,6 @@ export function frameLoop(
     recordFrame(hands, interactionRecorder, drawnSvg, layout)
   }
 
-  // Spec: PTL-13, PTL-14, QN-12
-  /** @purity non-pure */
-  function spentOnParentTaskChoice(input: HumanInput, frame: FrameValues): boolean {
-    const answer = input.kind === 'pointer' ? screen?.surface.readScreenPartAt(input.x, input.y)?.confirmationAnswer : undefined
-    const step = parentTasks.choiceStepFor(input, answer ?? null)
-    if (step === null) return false
-    if (step.kind === 'picked') {
-      sendToSession({ type: 'objectsPicked', pickedObjects: step.picked }, frame)
-      noteChoiceMoved(hands, frame)
-      followChoiceOnPanel(frame)
-    }
-    ask()
-    recordLine(hands, interactionRecorder, 'done', 'spent=parentTaskChoice frame=yes')
-    return true
-  }
-
   /** @purity non-pure */
   function endFileOperation(ended: SessionEvent): void {
     sendToSession(ended, null)
@@ -1973,57 +1778,11 @@ export function frameLoop(
     tickEntryRepeat(repeatTimesOfHeldEntry().intervalMs)
   }
 
-  // Why: a second down while one is held replaces the press, as the frame value does (JDG-57).
-  /** @purity non-pure */
-  function beginPointerPress(press: PointerPress, on: ScreenPart | null, frame: FrameValues): void {
-    if (session.gesture.pointerPressState.kind !== 'notPressed') sendToSession(POINTER_RELEASED, frame)
-    sendToSession({ type: 'pointerPressed', pressRow: press.pressRow, pressedOn: pressedOnOf(on, press.hit) }, frame)
-    windows.notePress(session, on)
-  }
-
-  // Spec: IN-1, IN-1a, FR-053, T-289, IMPS-1811, IMPS-1814
-  // Trap: the press drops before the event; the restorePaletteCorner effect reads the corner still held here.
-  /** @purity non-pure */
-  function endPointerPress(isInterrupted: boolean, frame: FrameValues): void {
-    pointerPress.drop()
-    sendToSession(isInterrupted ? PRESS_INTERRUPTED : POINTER_RELEASED, frame)
-    palettePlace.forgetCornerAtPress()
-    grabCarry.end(isInterrupted, frame)
-    windows.endPress(isInterrupted)
-    palettePlace.bringIntoWindow(environment)
-  }
-
   // Spec: FR-076, NT-3, T-233, T-286
   /** @purity non-pure */
   function raiseNotice(reason: NoticeReason, affectedCount: number | null): void {
     sendToSession({ type: 'noticeRaised', reason, affectedCount }, null)
     if (isSizeSettled(environment)) ask()
-  }
-
-  // Spec: NT-4, NT-8, T-286
-  // Why: the key names the drawn surface; a gathered one stands for every telling it holds.
-  /** @purity non-pure */
-  function dismissNoticeByKey(answered: string, frame: FrameValues): void {
-    const tellings = shownNotices.find((one) => one.dismissKey === answered)?.raisedNotices ?? []
-    for (const told of tellings) sendToSession({ type: 'noticeDismissPressed', reason: told.reason }, frame)
-  }
-
-  // Spec: NT-8, SK-19, T-283
-  // Why: newestNoticeDismissAsked goes before anything else the input carries (CR-440 decision 6):
-  // spendFieldCommit can raise a telling this key never saw, and the newest as of arrival is the one it dismisses.
-  /** @purity non-pure */
-  function spendNoticeRungFirst(input: HumanInput, frame: FrameValues): boolean {
-    const isStanding = standingNoticesIn(session).length > 0
-    if (isStanding && isNoticeDismissKey(input)) sendToSession(NEWEST_NOTICE_DISMISS_ASKED, frame)
-    return isStanding
-  }
-
-  // Spec: NT-7
-  /** @purity non-pure */
-  function answerConfirmation(isProceeding: boolean, frame: FrameValues): boolean {
-    if (!isQuestionAskedIn(session)) return false
-    sendToSession({ type: 'confirmationAnswered', isProceeding }, frame)
-    return true
   }
 
   // Spec: IMPS-1125
@@ -2173,19 +1932,6 @@ export function frameLoop(
         readAt: readInstantOfWrite(), localReadAt: readLocalMoment(),
       }
     },
-  }
-
-  // Spec: PE-0
-  // Why: the whole Schedule Canvas, ruler band included, and whatever modifier is held: a press or
-  // Why: a drag there must not hand the browser its own text selection.
-  /** @purity semi-pure-mutable */
-  function startsNoTextSelection(input: HumanInput, frame: FrameValues): boolean {
-    if (input.kind !== 'pointer') return false
-    const down = input.phase === 'down' && input.button === 'left'
-    const drag = input.phase === 'move' && pointerPress.pressed()?.at.button === 'left'
-    if (!down && !drag) return false
-    const region = regionAtPointer(frame.regions, input.x, input.y)
-    return region === 'taskGroupArea' || region === 'timeRuler' || region === 'scheduleCanvas'
   }
 
   /** @purity non-pure */
@@ -2645,198 +2391,6 @@ export function frameLoop(
     else sendToSession({ type: 'creationLanded', created }, values)
   }
 
-  // Spec: IMPS-857
-  /** @purity semi-pure-mutable */
-  function owesFrame(
-    input: HumanInput,
-    before: InputContext,
-    sessionBefore: ScreenSession,
-    partBefore: ScreenPart | null,
-    grabBefore: Grabbed | null,
-    noticesBefore: ScreenSession['notices'],
-    hasKeyActed: boolean,
-  ): boolean {
-    if (input.kind !== 'pointer') {
-      if (pointerPress.pressed() !== null) return true
-      if (held.document !== before.document || session !== sessionBefore) return true
-      if (session.notices !== noticesBefore) return true
-      // Trap: a key that acted on nothing and moved nothing would draw the frame already shown;
-      // a held Shift, Ctrl or Alt repeats its press about 30 times a second.
-      return input.kind === 'key' && (hasKeyActed || !isSameGrab(underPointer.grab(), grabBefore))
-    }
-    if (input.phase !== 'move') return true
-    if (pointerPress.pressed() !== null) return true
-    if (sessionBefore.screen.guideCursorMode !== GUIDE_CURSOR_NONE) return true
-    if (dualCursorFollowingIn(session) !== null) return true
-    if (session !== sessionBefore || held.document !== before.document) return true
-    if (!isSameScreenPart(underPointer.part(), partBefore)) return true
-    if (isTooltipStanding) return true
-    return !isSameGrab(underPointer.grab(), grabBefore)
-  }
-
-  // Spec: IN-4, SV-14, RG-16, WC-11
-  // Trap: asked before the windows take the rung; asked after, it reads the windows that rung already moved.
-  /** @purity non-pure */
-  function spendEscapeRung(level: EscapeTarget | null, frame: FrameValues): void {
-    const isSpentByToolWindows = windows.isEscapeSpentByToolWindows(session, level)
-    windows.letToolWindowsTakeEscape(session, level)
-    if (isSpentByToolWindows) return
-    // Why: Holiday Settings closed in the windows and its rung event drops the draft (holidaySettingsWindowClosed).
-    const rungEvent = level === null ? null : ESCAPE_RUNG_EVENTS[level]
-    if (rungEvent !== null) sendToSession(rungEvent, frame)
-  }
-
-  /** @purity non-pure */
-  function receiveInput(input: HumanInput): void {
-    recordHappening(hands, interactionRecorder, input)
-    // Trap: before values is read; the frame it may draw replaces them.
-    tryWantedFieldBeforeInput(hands, fieldFocusRetries, input)
-    // Trap: before sessionBefore is taken; a notice drained later would owe a frame on its own.
-    drainFieldEditNotices(hands, values)
-    const frame = values
-    if (frame === null) {
-      recordLine(hands, interactionRecorder, 'dropped', 'reason=noFrameHasRunYet')
-      return
-    }
-
-    // Trap: the notice rung is spent before spendFieldCommit, whose settling can raise a telling this key never saw.
-    const noticesBefore = session.notices
-    const isNoticeStandingOnArrival = spendNoticeRungFirst(input, frame)
-
-    const hasSettledFieldEntry = spendFieldCommit(hands, frame)
-    // Why: the wheel scrolls the window's table or the Properties Panel and leaves the chart still (SV-15, T-023).
-    if (input.kind === 'wheel' && isLeftToTheHost(input, screen?.surface)) {
-      recordLine(hands, interactionRecorder, 'done', 'spent=tableWindowWheel')
-      return
-    }
-    if (spentOnParentTaskChoice(input, frame)) return
-
-    const partBefore = underPointer.part()
-    const grabBefore = underPointer.grab()
-    if (input.kind === 'pointer') {
-      // Trap: first in this block; the NT-8 dismissal below returns early, and the repeat would tick for ever.
-      if (input.phase === 'up' || input.phase === 'lost') endEntryRepeat()
-      if (underPointer.pointTo(input)) beginPointerRest()
-      underPointer.holdPart(screen === undefined ? null : screen.surface.readScreenPartAt(input.x, input.y), input, pointerPress.pressed() !== null)
-      const on = underPointer.part()
-      if (input.phase === 'down') {
-        const press = collectPress(parts, input, frame, on)
-        pointerPress.hold(press)
-        palettePlace.holdCornerAtPress(on, frame.regions, environment)
-        beginPointerPress(press, on, frame)
-      }
-      if (input.phase === 'up' && on?.noticeDismissKey != null) {
-        endPointerPress(false, frame)
-        dismissNoticeByKey(on.noticeDismissKey, frame)
-        ask()
-        recordLine(hands, interactionRecorder, 'done', 'spent=noticeDismiss frame=yes')
-        return
-      }
-    }
-
-    if (isQuestionAskedIn(session) && input.kind === 'key' && isConfirmationAnswerKey(input.key)) {
-      answerConfirmation(input.key === CONFIRMATION_PROCEED_KEY, frame)
-      ask()
-      recordLine(hands, interactionRecorder, 'done', `spent=confirmation=${input.key} frame=yes`)
-      return
-    }
-
-    const sessionBefore = session
-    if (isLandingMarkClearedBy(input, session, pointerPress.pressed(), frame.regions)) sendToSession(LANDING_MARK_CLEAR_ASKED, frame)
-    // Trap: one context for all three members; rebuilding it reads the clock again (R7.4).
-    const context = collectInputContext(frame, isNoticeStandingOnArrival)
-    // Trap: asked before the members run; asked after an Esc rung is spent, one press spends two levels.
-    const escapeLevel = escapeLevelOf(
-      input,
-      context,
-      isQuestionAskedIn(session),
-      isPropertiesPanelOnScreen(),
-      isTooltipStanding,
-    )
-    const pickedObjects = parentTasks.pickedAfter(pickedObjectsOf(input, context, escapeLevel), context.selection, underPointer.pointerAt())
-    const translated = commandFromInput(input, context)
-    const hasChoiceMoved =
-      pickedObjects !== context.selection || isTaskGroupChoiceSpentBy(input, context, escapeLevel, translated)
-    if (hasChoiceMoved) {
-      sendToSession(choiceEventOf(input, pickedObjects), frame)
-      noteChoiceMoved(hands, frame)
-    }
-    const screenEvent = screenEventFromInput(input, context)
-    if (screenEvent !== null && isSentBeforePressDrops(screenEvent, frame)) sendToSession(screenEvent, frame)
-    if (translated.landingMarked !== undefined) sendToSession(continuationMarkClickedOf(translated.landingMarked), frame)
-    if (escapeLevel === 'confirmation') answerConfirmation(false, frame)
-    spendEscapeRung(escapeLevel, frame)
-
-    // Trap: dropped after the translator read the press (CS-2) and before the write below,
-    // because WS-2 refuses a write during a gesture (AG-9).
-    const isDragInterrupted =
-      escapeLevel === 'gesture' || (input.kind === 'pointer' && input.phase === 'lost')
-    windows.followGrab(session, input, context.pressed)
-    if (hasEndedGesture(input) || escapeLevel === 'gesture') endPointerPress(isDragInterrupted, frame)
-    if (screenEvent !== null && SENT_AFTER_PRESS_DROPS.has(screenEvent.type)) sendToSession(screenEvent, frame)
-    const diagnosisRow = diagnosisRowAskedOf(input, context)
-    if (diagnosisRow !== null) showDiagnosisRow(parts, diagnosisRow)
-    delayDiagnostics.dropDiagnosedTaskWithOperatedMarker(markerOperatedTaskUidOf(input, context))
-    if (escapeLevel === 'gesture') endEntryRepeat()
-    jumpToSearchHit(hands, searchJumpOnRelease(input, context.pressed, underPointer.part()), frame, reportBeforeJumpOf(parts))
-
-    const settledEntry = entrySettledOnRelease(input, context)
-    const settledFormat = formatSettledOnRelease(input, context)
-    const settledAnswer = answerSettledOnRelease(input, context)
-    const spent =
-      (settledEntry !== null &&
-        answerSettledEntry(settledEntry, surfaceSettledOnRelease(input, context), frame, filterColumnOf(input, context), filterListedOf(input, context))) ||
-      (settledFormat !== null && answerSettledFormat(hands, settledFormat)) ||
-      // Trap: U-60 is offered the answer before answerConfirmation; it answers false unless standing.
-      (settledAnswer !== null &&
-        answerWatermarkUnlock(hands, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
-      (settledAnswer !== null &&
-        answerConfirmation(settledAnswer === CONFIRMATION_PROCEED_ANSWER, frame))
-    if (!spent) carryOutAction(actionWithJumpViews(translated, shownTasks.jumpViewWrites), frame, hasSettledFieldEntry)
-    if (!spent && translated.displayScaleShown !== undefined) {
-      showDisplayScaleMessage(translated.displayScaleShown)
-    }
-    const verticalZoomEnd = spent ? undefined : translated.verticalZoomEndShown
-    if (verticalZoomEnd !== undefined) showVerticalZoomEndMessage(verticalZoomEnd)
-    const isVerticalZoomEndShown = verticalZoomEnd !== undefined
-
-    pointerPress.follow(input, !spent && translated.action !== null)
-
-    if (hasChoiceMoved) followChoiceOnPanel(frame)
-
-    // Trap: last, after the press is dropped, so a release no longer finds PTD-1 in flight.
-    const pointerAt = underPointer.pointerAt()
-    if (pointerAt !== null) {
-      const answers = answersAtPointerOf(parts, frame, pointerAt.x, pointerAt.y, underPointer.part())
-      underPointer.holdAnswers(answers, frame, pointerAt)
-      const heldPress = pointerPress.pressed()
-      showPointerShape?.(
-        windowGrabPointerOf(heldPress === null ? underPointer.part() : heldPress.on) ?? pointerShapeAt(frame, pointerAt.x, pointerAt.y, underPointer.part(), underPointer.grab()),
-      )
-    }
-    if (input.kind === 'pointer') noteHintTarget(parts, frame)
-
-    pointerPress.holdPreview(hands, pointerAt, context, frame)
-
-    const hasKeyActed =
-      spent || hasSettledFieldEntry || hasChoiceMoved || escapeLevel !== null || translated.action !== null ||
-      translated.displayScaleShown !== undefined || isVerticalZoomEndShown || screenEvent !== null || diagnosisRow !== null
-    // Why: a wheel at a vertical-axis end changes nothing owesFrame reads, yet its message is new (ZE-5).
-    const owesAFrame =
-      owesFrame(input, context, sessionBefore, partBefore, grabBefore, noticesBefore, hasKeyActed) ||
-      isVerticalZoomEndShown
-    recordLine(
-      hands, interactionRecorder, 'done',
-      `on=${underPointer.part()?.entry ?? '-'} grab=${underPointer.grab()?.grab ?? '-'} ` +
-        `esc=${escapeLevel ?? '-'} act=${translated.action?.kind ?? '-'} ` +
-        `assigned=${translated.isBrowserDefaultStopped} spentByShell=${spent} ` +
-        `doc=${held.document === context.document ? 'same' : 'changed'} ` +
-        `sel=${hasChoiceMoved ? 'changed' : 'same'} ` +
-        `frame=${owesAFrame}`,
-    )
-    if (owesAFrame) ask()
-  }
-
   if (isSizeSettled(environment)) runFrame()
 
   return {
@@ -2849,30 +2403,8 @@ export function frameLoop(
     holdDocument(call: HeldDocumentCall): void {
       replaceHeldDocument(call)
     },
-    /** @purity non-pure */
-    isBrowserDefaultStopped(input: HumanInput): boolean {
-      const frame = values
-      if (frame === null) return false
-      const context = collectInputContext(frame)
-      // Trap: keep in step with receiveInput, which spends presses commandFromInput cannot see;
-      // otherwise an Esc spent there also leaves full screen (IN-4a, FR-071).
-      const level = escapeLevelOf(
-        input,
-        context,
-        isQuestionAskedIn(session),
-        isPropertiesPanelOnScreen(),
-        isTooltipStanding,
-      )
-      if (level === 'confirmation' || level === 'propertiesPanel' || level === 'tooltip') return true
-      if (parentTasks.isChoiceStanding() && input.kind === 'key') return true
-      if (isQuestionAskedIn(session) && input.kind === 'key' && isConfirmationAnswerKey(input.key)) return true
-      if (isFloatingFieldPress(input, screen?.surface)) return false
-      if (isWindowGrabPress(input, screen?.surface)) return true
-      if (isLeftToTheHost(input, screen?.surface)) return false
-      if (startsNoTextSelection(input, frame)) return true
-      return commandFromInput(input, context).isBrowserDefaultStopped
-    },
-    receiveInput,
+    isBrowserDefaultStopped: (input) => isBrowserDefaultStopped(parts, input),
+    receiveInput: (input) => receiveInput(parts, input),
     // Spec: IMPS-1259, IMPS-1814
     /** @purity non-pure */
     resize(next: FrameEnvironment): void {
