@@ -1,4 +1,5 @@
-excess-lines=2947 excess-branches=342
+excess-lines=2755 excess-branches=325
+# PRUNED 10 HELD lines and LOWERED layoutFromSchedule 255/20 -> 223/16, validateImportedDocument 118/21 -> 65/11 and totals 2947/342 -> 2755/325 on 2026-12-04 (JDG-520): DFC-3738 RVF-35 wave R1 (Entity and UseCase) split each held function by one step: clampedSettings (boundedValueOf), nestingOf (parentChainOf), routeOf (sameSideRouteOf), progressLineOf (leftmostVertexXOf), taskGeometryOf (actualBarOf), pinnedBandOf (pinnedTaskGroupPlacementsOf), layoutFromSchedule#5 (shownOutsideLabelOf, nameLabelLayoutOf, labeledRightOf), layoutFromSchedule (laneHeightsOf, laneTopsOf), planDocumentReplacement (stepMovePlanOf, importStepPlanOf), mergedDocument (mappingAnswersOrRefusalOf, conflictAnswersOrRefusalOf), builtMerge (mergeReportOf in the new sibling import-report.ts, mergedDocumentSettingsOf), validateImportedDocument (wbsRefusalsOf, taskRefusalsOf); no HELD line rose.
 # PRUNED validate-imported-document.ts::wbsShapeOf (held 55/14) and LOWERED totals 2952/342 -> 2947/342 on 2026-12-04 (JDG-520): DFC-3738 wave A (RVF-38) folded it into Schedule's wbsNestingOf over nestingOf (schedule-invariants.ts), the walk IV-4 already ran; the HELD line leaves.
 # LOWERED totals 5151/461 -> 2952/342 and every HELD line to its measured value on 2026-12-03 (JDG-520): CR-578 split frame-loop.ts into 18 siblings (frameLoop 1531/5 -> 284/3; receiveInput, carryOutAction, answerSettledEntry, runFrame and exportScene moved file with their values kept, then measured); no HELD line rose, the key set is unchanged.
 # PRUNED 15 HELD lines now below the band on 2026-11-28 (CR-851 apply 2): agent-api-members.ts::exportPng, grs-json-schema.ts::collectFaults (walker patch), mspdi-codec.ts::tasksInWbsOrder (replaced by rowsInTreeOrder), task-group-tree-entrances.ts::commandFromRowEntry and task-group-panel.ts::taskGroupPanelFromSchedule (showMode, T-328), and the use-case edit routers editAnnotation, editDependency, editDocumentSettings, editResource, editTaskGroup, editTask, createTask, createTaskGroup, moveTaskGroup, setTaskPlanActualState (per-type handler tables, editedRecord); RENAMED layoutFromSchedule#8 -> #5 (same 64/15: three anonymous functions before it went away). Totals left for the coordinator to lower.
@@ -104,14 +105,7 @@ HELD src/adapter/svg-renderer/schedule-grid.ts::rulerSvg lines=67 branches=10
 HELD src/adapter/svg-renderer/schedule-overlays.ts::overlayParts lines=82 branches=12
 HELD src/adapter/svg-renderer/schedule-task-figures.ts::taskFigureParts lines=177 branches=35
 HELD src/adapter/svg-renderer/svg-renderer.ts::svgFromSchedule lines=209 branches=17
-HELD src/entity/document-model/document-settings/document-settings.ts::clampedSettings lines=40 branches=20
-HELD src/entity/document-model/schedule/schedule-invariants.ts::nestingOf lines=61 branches=14
-HELD src/entity/layout-engine/schedule-geometry/dependency-route.ts::routeOf lines=55 branches=8
-HELD src/entity/layout-engine/schedule-geometry/progress-line.ts::progressLineOf lines=40 branches=16
-HELD src/entity/layout-engine/schedule-geometry/task-figures.ts::taskGeometryOf lines=58 branches=13
-HELD src/entity/layout-engine/schedule-layout/pinned-band.ts::pinnedBandOf lines=59 branches=9
-HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule lines=255 branches=20
-HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule#5 lines=64 branches=15
+HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule lines=223 branches=16
 HELD src/framework/dom-input-source/dom-input-source.ts::domInputSource lines=192 branches=0
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::domScreenSurface lines=330 branches=0
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::readScreenPartAt lines=59 branches=30
@@ -132,7 +126,4 @@ HELD src/framework/single-html-shell/interaction-record.ts::interactionRecorderO
 HELD src/framework/single-html-shell/shell-answers-on-entry-release.ts::answerSettledEntry lines=70 branches=24
 HELD src/framework/single-html-shell/single-html-shell.ts::boot lines=198 branches=6
 HELD src/framework/single-html-shell/view-place.ts::heldViewPlaceOf lines=59 branches=0
-HELD src/use-case/apply-document-change/document-change-plan.ts::planDocumentReplacement lines=73 branches=12
-HELD src/use-case/import-document/import-document.ts::builtMerge lines=64 branches=5
-HELD src/use-case/import-document/import-document.ts::mergedDocument lines=70 branches=13
-HELD src/use-case/validate-imported-document/validate-imported-document.ts::validateImportedDocument lines=118 branches=21
+HELD src/use-case/validate-imported-document/validate-imported-document.ts::validateImportedDocument lines=65 branches=11

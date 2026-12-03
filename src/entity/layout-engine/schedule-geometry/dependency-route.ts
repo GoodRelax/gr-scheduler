@@ -151,6 +151,39 @@ function opposedPatternOf(isSameLane: boolean, isBelow: boolean, isX2ReachingX1:
   return isBelow ? 'RP-4' : 'RP-5'
 }
 
+// Spec: IMPS-1326, IMPS-1335, RP-6, RP-7, RP-8, RT-2
+/** @purity pure */
+function sameSideRouteOf(from: Anchored, to: Anchored, x1: number, course: 'sameLane' | 'down' | 'up',
+                         settings: DrawnSettings, lanes: readonly LaneSpan[]): Route {
+  const exitRun = settings.dependencyLeadOut
+  const x2 = to.edge + settings.dependencyLeadIn
+  if (course === 'sameLane') {
+    const outward = isAtLeastDrawnPx(Math.abs(x1 - x2), exitRun) ? x1 : x2 + exitRun
+    const corridor = corridorY(from, to, course, settings, lanes)
+    return {
+      pattern: 'RP-8',
+      points: [
+        point(from.edge, from.middle),
+        point(outward, from.middle),
+        point(outward, corridor),
+        point(x2, corridor),
+        point(x2, to.middle),
+        point(to.edge, to.middle),
+      ],
+    }
+  }
+  const back = Math.max(x1, x2)
+  return {
+    pattern: course === 'down' ? 'RP-6' : 'RP-7',
+    points: [
+      point(from.edge, from.middle),
+      point(back, from.middle),
+      point(back, to.middle),
+      point(to.edge, to.middle),
+    ],
+  }
+}
+
 // Spec: IMPS-1326, IMPS-1335, IMPS-315, IMPS-374, IMPS-383, RP-1, RP-6, RP-7, RP-8, RT-2, RT-3, SWS-3, RT-1, IMPS-371
 /** @purity pure */
 function routeOf(from: Anchored, to: Anchored, linkType: number, settings: DrawnSettings,
@@ -162,34 +195,7 @@ function routeOf(from: Anchored, to: Anchored, linkType: number, settings: Drawn
   const below = to.middle > from.middle
   const course = isSameLane ? 'sameLane' : below ? 'down' : 'up'
 
-  if (sameSide(linkType)) {
-    const x2 = to.edge + entryRun
-    if (isSameLane) {
-      const outward = isAtLeastDrawnPx(Math.abs(x1 - x2), exitRun) ? x1 : x2 + exitRun
-      const corridor = corridorY(from, to, course, settings, lanes)
-      return {
-        pattern: 'RP-8',
-        points: [
-          point(from.edge, from.middle),
-          point(outward, from.middle),
-          point(outward, corridor),
-          point(x2, corridor),
-          point(x2, to.middle),
-          point(to.edge, to.middle),
-        ],
-      }
-    }
-    const back = Math.max(x1, x2)
-    return {
-      pattern: below ? 'RP-6' : 'RP-7',
-      points: [
-        point(from.edge, from.middle),
-        point(back, from.middle),
-        point(back, to.middle),
-        point(to.edge, to.middle),
-      ],
-    }
-  }
+  if (sameSide(linkType)) return sameSideRouteOf(from, to, x1, course, settings, lanes)
 
   const x2 = to.edge - entryRun
   if (isSameLane && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {

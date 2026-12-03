@@ -121,6 +121,42 @@ function tasksLackingGrsKey(schedule: ScheduleData, key: 'taskGroupId' | 'style'
   })
 }
 
+interface ParentChainInputs<TKey, TRow> {
+  readonly keyOf: (row: TRow) => TKey
+  readonly parentOf: (row: TRow) => TKey | null
+  readonly byKey: ReadonlyMap<TKey, TRow>
+  readonly depthByKey: ReadonlyMap<TKey, number>
+  readonly unsettled: ReadonlySet<TKey>
+}
+
+interface ParentChain<TKey> {
+  readonly chain: readonly TKey[]
+  readonly base: number
+  readonly ring: readonly TKey[] | null
+  readonly underRing: boolean
+}
+
+// Spec: IV-4, IV-5, IV-18
+/** @purity pure */
+function parentChainOf<TKey, TRow>(row: TRow, walk: ParentChainInputs<TKey, TRow>): ParentChain<TKey> {
+  const chain: TKey[] = []
+  const positionOnChain = new Map<TKey, number>()
+  let at: TRow | undefined = row
+  while (at !== undefined) {
+    const key = walk.keyOf(at)
+    if (walk.unsettled.has(key)) return { chain, base: 0, ring: null, underRing: true }
+    const repeated = positionOnChain.get(key)
+    if (repeated !== undefined) return { chain, base: 0, ring: chain.slice(repeated), underRing: false }
+    const settled = walk.depthByKey.get(key)
+    if (settled !== undefined) return { chain, base: settled, ring: null, underRing: false }
+    positionOnChain.set(key, chain.length)
+    chain.push(key)
+    const parent = walk.parentOf(at)
+    at = parent === null ? undefined : walk.byKey.get(parent)
+  }
+  return { chain, base: 0, ring: null, underRing: false }
+}
+
 // Spec: IV-4, IV-5, IV-18
 /** @purity pure */
 function nestingOf<TKey, TRow>(
@@ -134,40 +170,13 @@ function nestingOf<TKey, TRow>(
   const depthByKey = new Map<TKey, number>()
   const unsettled = new Set<TKey>()
   const rings: (readonly TKey[])[] = []
+  const walk: ParentChainInputs<TKey, TRow> = { keyOf, parentOf, byKey, depthByKey, unsettled }
 
   for (const row of rows) {
     const from = keyOf(row)
     if (depthByKey.has(from) || unsettled.has(from)) continue
 
-    const chain: TKey[] = []
-    const positionOnChain = new Map<TKey, number>()
-    let base = 0
-    let ring: readonly TKey[] | null = null
-    let underRing = false
-    let at: TRow | undefined = row
-
-    while (at !== undefined) {
-      const key = keyOf(at)
-      if (unsettled.has(key)) {
-        underRing = true
-        break
-      }
-      const repeated = positionOnChain.get(key)
-      if (repeated !== undefined) {
-        ring = chain.slice(repeated)
-        break
-      }
-      const settled = depthByKey.get(key)
-      if (settled !== undefined) {
-        base = settled
-        break
-      }
-      positionOnChain.set(key, chain.length)
-      chain.push(key)
-      const parent = parentOf(at)
-      at = parent === null ? undefined : byKey.get(parent)
-    }
-
+    const { chain, base, ring, underRing } = parentChainOf(row, walk)
     if (ring !== null) {
       rings.push(ring)
       for (const key of chain) unsettled.add(key)
