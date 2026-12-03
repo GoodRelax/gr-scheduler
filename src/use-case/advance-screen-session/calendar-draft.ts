@@ -23,7 +23,7 @@ import {
   type WorkingCalendar,
   type WorkingTime,
 } from '../../entity/document-model/schedule/schedule'
-import type { DocumentCommand } from '../edit-document/edit-document'
+import { isDayType, type DocumentCommand } from '../edit-document/edit-document'
 
 export interface CalendarDraftRange {
   readonly start: string
@@ -388,16 +388,7 @@ export function calendarCommandOf(draft: CalendarDraft, schedule: ScheduleData):
 
 type CalendarRulesCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>
 
-type DayType = NonNullable<CalendarRulesCommand['workingDayTypes']>[number]
-
 type WeekStartDay = NonNullable<CalendarRulesCommand['weekStartDay']>
-
-// Spec: AT-73, AT-17
-// Why: the draft holds plain numbers the screen hands over; the command takes the stored ranges only.
-/** @purity pure */
-function isDayType(value: number): value is DayType {
-  return Number.isInteger(value) && value >= 1 && value <= 7
-}
 
 /** @purity pure */
 function isWeekStartDay(value: number): value is WeekStartDay {

@@ -13,6 +13,14 @@ interface TaskGroupAnchor {
   readonly scrollTaskGroupFraction: number
 }
 
+// Spec: OP-10a, S-176
+// Why: the one measure a share of a task group is read against, so a top edge stored by one reader lands where
+// another reads it: down to the next task group's top, or its own height when it is the last.
+/** @purity pure */
+export function heightToNextTaskGroupOf(taskGroup: SlabOf, below: SlabOf | undefined): number {
+  return below === undefined ? taskGroup.height : below.y - taskGroup.y
+}
+
 // Spec: OP-10a, S-176, IMPS-955
 /** @purity pure */
 export function scrollOffsetOf(
@@ -28,11 +36,7 @@ export function scrollOffsetOf(
   const landedAt = Math.min(taskGroups.length - 1, Math.max(0, anchoredAt + carriedRows))
   const taskGroup = taskGroups[landedAt]
   if (taskGroup === undefined) return 0
-  // Trap: taskGroupAnchorAt in input-command-translator.ts inverts this with the same denominator;
-  // change both or the pan lands elsewhere.
-  const below = taskGroups[landedAt + 1]
-  const slab = below === undefined ? taskGroup.height : below.y - taskGroup.y
-  return taskGroup.y + (held - carriedRows) * slab - taskGroupAreaY
+  return taskGroup.y + (held - carriedRows) * heightToNextTaskGroupOf(taskGroup, taskGroups[landedAt + 1]) - taskGroupAreaY
 }
 
 /** @purity pure */
@@ -86,8 +90,7 @@ export function taskGroupAnchorIn(
   const taskGroup = taskGroups[at]
   const below = taskGroups[at + 1]
   if (taskGroup === undefined) return held
-  // Trap: scrollOffsetOf (task-group-scroll.ts) inverts this; both must divide by the slab.
-  const slab = below === undefined ? taskGroup.height : below.y - taskGroup.y
+  const slab = heightToNextTaskGroupOf(taskGroup, below)
   if (slab <= 0) return held
   const into = y - taskGroup.y
   if (into >= slab && below !== undefined) {

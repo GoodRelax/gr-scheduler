@@ -6,7 +6,7 @@
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 import { planActualState, type Task } from '../../document-model/schedule/schedule'
 import { dummyInkWidthOf, type ShapeKind } from './schedule-layout'
-import { actualPlacementOf, isLaidBelow, planHeightOf } from './shape-cross-sections'
+import { actualPlacementOf, isThinLineShape, planHeightOf } from './shape-cross-sections'
 
 export interface LabelReference {
   readonly x: number
@@ -75,7 +75,7 @@ export function outwardStartOf(
   shapeKind: ShapeKind,
   markerDiameter: number,
 ): number {
-  if (isLaidBelow(shapeKind) || !hasUndecidedResume(task, shapeKind)) return referenceEnd
+  if (isThinLineShape(shapeKind) || !hasUndecidedResume(task, shapeKind)) return referenceEnd
   return referenceEnd + markerDiameter + NOT_STORED_SIZES['S-286']
 }
 
@@ -99,7 +99,7 @@ export function labelLayoutOf(
     return { isFitting: true, markerLeft, nameX }
   }
   const lead = hasShownMarks ? edgeGap + markerDiameter + settings.labelGap : settings.labelPad
-  if (isLaidBelow(shapeKind)) {
+  if (isThinLineShape(shapeKind)) {
     return {
       isFitting: true,
       markerLeft: hasShownMarks ? reference.x + edgeGap : null,
@@ -127,7 +127,7 @@ export function assigneeAnchorOf(
   if (shapeKind === 'milestone') {
     return reference.x + reference.width * settings.milestoneNameStartOfWidth
   }
-  return isLaidBelow(shapeKind) ? reference.x : drawnStartX
+  return isThinLineShape(shapeKind) ? reference.x : drawnStartX
 }
 
 // <generated -- do not edit by hand>

@@ -4,7 +4,7 @@
 // @purity    pure
 // @publishes table T-064 row PI-1
 
-import type { PredecessorLink, ScheduleData, Task, TaskStyle } from './schedule-entities'
+import type { PredecessorLink, ScheduleData, Task, TaskGroup, TaskStyle } from './schedule-entities'
 
 export {
   COLUMN_DEFAULTS,
@@ -95,6 +95,7 @@ export {
   instantOnSideReader,
   defaultFinishTimeOf,
   defaultStartTimeOf,
+  isoDurationTextOfMinutes,
   isNonRecurringException,
   isWorkingDay,
   lagOfWorkingDays,
@@ -202,7 +203,7 @@ export type {
 } from './delay-diagnostics-report-table'
 export { customColorChosen, customSideOf, isStoredColor, isTaskGroupColor, THEME_COLOR } from './stored-color'
 export type { CustomColor, PaletteColor } from './stored-color'
-export { bySiblingIndex, scheduleViolations } from './schedule-invariants'
+export { bySiblingIndex, scheduleViolations, wbsNestingOf } from './schedule-invariants'
 export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
 export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'
@@ -211,6 +212,32 @@ export type { CommentBoxSearchRow, SearchRows, TaskSearchRow } from './schedule-
 /** @purity pure */
 export function taskByUid(schedule: ScheduleData, uid: number): Task | null {
   return (schedule.tasks ?? []).find((task) => task.uid === uid) ?? null
+}
+
+/** @purity pure */
+export function taskMapOf(tasks: readonly Task[]): ReadonlyMap<number, Task> {
+  return new Map(tasks.map((task) => [task.uid, task]))
+}
+
+// Trap: one creation per bundle; a second createTask would take mark + 2 while this answers mark + 1.
+/** @purity pure */
+export function nextIssuedUid(schedule: { readonly highestIssuedUid?: number | undefined }): number {
+  return (schedule.highestIssuedUid ?? 0) + 1
+}
+
+// Why: a top task group counts 1; the walk stops after as many steps as there are task groups, so a ring of
+// parents cannot hold it.
+/** @purity pure */
+export function taskGroupDepthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number {
+  let depth = 1
+  let foundAt = taskGroup.parentTaskGroupId
+  for (let guard = 0; foundAt !== undefined && guard <= byId.size; guard++) {
+    const parent = byId.get(foundAt)
+    if (parent === undefined) break
+    depth += 1
+    foundAt = parent.parentTaskGroupId
+  }
+  return depth
 }
 
 // Spec: AT-42

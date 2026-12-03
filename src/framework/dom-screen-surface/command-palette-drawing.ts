@@ -43,7 +43,7 @@ export function paletteColumnsOf(entranceCount: number, perRowCap: number): numb
 }
 
 // Spec: IMPS-1848, IMPS-1103, IMPS-1104, IMPS-1852
-// Trap: rows of the outer height with both frame lines, ceiled as painted (DFC-160); the band and title bars keep theirs (DFC-3861).
+// Trap: rows of the outer height with both frame lines, ceiled as painted (DFC-160); the band and title bars keep theirs (DFC-3862).
 /** @purity pure */
 export function paletteColumnsStyle(entranceCount: number): string {
   const columns = paletteColumnsOf(entranceCount, NOT_STORED_PALETTE_ROW_CAP['S-488'])

@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { taskGroupDepthOf, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { displayRatioOf, type ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { PointerInput, WheelInput } from './input-source'
@@ -17,7 +17,6 @@ import {
   hasDraggedPastThreshold,
   isCombo,
   parentIdOf,
-  taskGroupGrabDepthOf,
   type InputContext,
   type PointerPress,
   type TaskGroupGrabLanding,
@@ -81,7 +80,7 @@ function taskGroupGrabRowsOf(context: InputContext, tree: TaskGroupGrabTree, hel
   for (const entry of context.drawnTaskGroupBoxes ?? []) {
     const taskGroup = tree.byId.get(entry.taskGroupId)
     if (taskGroup === undefined || held.has(taskGroup.id) || pinned.has(taskGroup.id)) continue
-    rows.push({ taskGroup, depth: taskGroupGrabDepthOf(tree.byId, taskGroup), box: entry.box })
+    rows.push({ taskGroup, depth: taskGroupDepthOf(tree.byId, taskGroup), box: entry.box })
   }
   return rows
 }
@@ -156,7 +155,7 @@ export function taskGroupGrabLandingAt(
   if (highest < lowest) return null
   const indent = drawnTaskGroupIndentOf(context)
   const steps = indent > 0 ? Math.round((at.x - press.at.x) / indent) : 0
-  const depth = Math.max(lowest, Math.min(highest, taskGroupGrabDepthOf(tree.byId, held) + steps))
+  const depth = Math.max(lowest, Math.min(highest, taskGroupDepthOf(tree.byId, held) + steps))
   const gapY = above !== null ? above.box.y + above.box.height : (below?.box.y ?? at.y)
   const isPastDepthCap = depth + subtree.height - 1 > SETTINGS_CONSTANTS.maxGroupDepth
   const placedIds = new Set(context.layout.taskGroups.map((one) => one.taskGroupId))

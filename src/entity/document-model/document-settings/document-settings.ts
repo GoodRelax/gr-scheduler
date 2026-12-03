@@ -590,6 +590,28 @@ export type DisplayScaleRatio = NonNullable<DocumentSettings['displayScaleRatio'
 // Why: the views of the three tables, one key each; the table names everywhere are this type's keys.
 export type TableWindows = NonNullable<DocumentSettings['tableWindows']>
 
+type ThemeHue = NonNullable<DocumentSettings['themeHue']>
+
+// Why: themeHue is a name of table T-305 now (CR-851); a Record over the type, so a new name fails to compile here.
+const THEME_HUES: Readonly<Record<ThemeHue, true>> = {
+  blue: true,
+  blueGreen: true,
+  green: true,
+  yellowGreen: true,
+  yellow: true,
+  orange: true,
+  red: true,
+  redPurple: true,
+  purple: true,
+  indigo: true,
+}
+
+// Spec: S-73, DR-5
+/** @purity pure */
+export function isThemeHue(value: unknown): value is ThemeHue {
+  return typeof value === 'string' && Object.hasOwn(THEME_HUES, value)
+}
+
 /** @purity pure */
 export function withVerticalZoomRatio<T extends Pick<DocumentSettings, 'verticalZoom'>>(settings: T, ratio: number): T {
   return { ...settings, verticalZoom: { ...settings.verticalZoom, ratio } }

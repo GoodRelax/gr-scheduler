@@ -19,6 +19,7 @@ import {
   assigneeAnchorOf,
   deadlineHeadHalfWidthOf,
   dummyBandOf,
+  isThinLineShape,
   labelLayoutOf,
   labelReferenceOf,
   markerDiameterOf,
@@ -482,12 +483,6 @@ function stoppedWhileSuspended(task: Task, bar: BarGeometry): BarGeometry {
   return { ...bar, to: end, head: null, dots: bar.dots.slice(0, -1) }
 }
 
-// Spec: T-012, IMPS-1687
-/** @purity pure */
-export function isThinShape(shapeKind: ShapeKind): boolean {
-  return shapeKind === 'arrow' || shapeKind === 'dumbbell'
-}
-
 // Spec: XS-4, XS-5, XS-6, XS-7, IMPS-1681, IMPS-1684, IMPS-1694, IMPS-1696
 // Trap: shape-cross-sections.ts reserves the same three tiers (shapeHeightOf, labelLiftOf); change them together.
 /** @purity pure */
@@ -646,7 +641,7 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleInvalid)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
   const x = resumeDay === null ? stopX : xFromDay(inputs.layout, resumeDay)
-  const middle = isThinShape(placed.shapeKind)
+  const middle = isThinLineShape(placed.shapeKind)
     ? thinTierMiddle(placed, settings, true)
     : labelTierMiddleOf(placed, settings)
   const arm = side * settings.resumeArmOfMarker
@@ -714,7 +709,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   }
 
   const width = drawn.width
-  const thin = isThinShape(placed.shapeKind)
+  const thin = isThinLineShape(placed.shapeKind)
   const band = thin ? inputs.settings.thinStrokeWidth : actualHeight
   // Trap: the band follows actualPlacement (LF-9); the plan's mid-line would put an SH-3 / SH-4 dummy on the plan line.
   const middle = thin
@@ -736,7 +731,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
 // Spec: T-012, OC-10, XS-4, DS-3, IMPS-1681, IMPS-1695, IMPS-1883, IMPS-1884, IMPS-1885
 /** @purity pure */
 function labelTopOf(settings: DrawnSettings, placed: TaskPlacement, height: number): number {
-  if (!isThinShape(placed.shapeKind)) return placed.y + (placed.height - height) / 2
+  if (!isThinLineShape(placed.shapeKind)) return placed.y + (placed.height - height) / 2
   const lift = NOT_STORED_LABEL_SIZES['S-196'] * displayRatioOf(settings)
   return placed.y - lift - height
 }

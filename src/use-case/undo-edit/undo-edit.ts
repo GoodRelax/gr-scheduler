@@ -30,14 +30,22 @@ export type UndoOutcome =
       readonly commands: readonly string[]
     }
 
+// Spec: FR-031, PI-11, PI-12
+// Why: undo and redo are one step through the history, back or forward; the step left behind keeps the document
+// it leaves, so the next move restores it. Null when there is no step that way.
+/** @purity pure */
+export function takeHistoryStep(
+  held: HeldDocument,
+  move: typeof previousStep,
+): { readonly next: HeldDocument; readonly commands: readonly string[] } | null {
+  const moved = move(held.history, (step) => ({ ...step, document: held.document }))
+  if (moved.step === null) return null
+  return { next: { document: moved.step.document, history: moved.history }, commands: moved.step.commands }
+}
+
 // Spec: FR-031, PI-11
 /** @purity pure */
 export function undoEdit(held: HeldDocument): UndoOutcome {
-  const moved = previousStep(held.history, (step) => ({ ...step, document: held.document }))
-  if (moved.step === null) return { undone: false, next: held }
-  return {
-    undone: true,
-    next: { document: moved.step.document, history: moved.history },
-    commands: moved.step.commands,
-  }
+  const stepped = takeHistoryStep(held, previousStep)
+  return stepped === null ? { undone: false, next: held } : { undone: true, ...stepped }
 }

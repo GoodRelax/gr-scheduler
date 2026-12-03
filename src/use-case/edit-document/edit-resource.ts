@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { Assignment, Resource } from '../../entity/document-model/schedule/schedule'
+import { nextIssuedUid, type Assignment, type Resource } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import {
   acceptedEdit,
@@ -15,7 +15,8 @@ import {
   unwrittenEditRefusal,
   setGroupsOf,
   withScheduleData,
-  isSameValue,
+  editResultOfWrittenRecord,
+  withRowReplaced,
 } from './edit-document'
 import { documentWithTableWindowsKept } from './edit-document-settings'
 
@@ -61,13 +62,8 @@ type ResourceEdit<K extends ResourceCommand['type']> = (
 ) => EditResult
 
 /** @purity pure */
-function nextUidOf(document: Document): number {
-  return (document.scheduleData.highestIssuedUid ?? 0) + 1
-}
-
-/** @purity pure */
 const resourceCreated: ResourceEdit<'createResource'> = (document, command) => {
-  const uid = nextUidOf(document)
+  const uid = nextIssuedUid(document.scheduleData)
   const made: Resource = { uid, name: command.name, type: WORK_RESOURCE, isCostResource: false }
   const resources = [...listsOf(document.scheduleData).resources, made]
   return acceptedEdit(withScheduleData(document, { highestIssuedUid: uid, resources }))
@@ -85,9 +81,8 @@ const resourceEdited: ResourceEdit<'editResource'> = (document, command) => {
   }
   const written = editedRecord(held, command, RESOURCE_GROUPS, EDIT_RESOURCE_CLEARS)
   if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-108', written)])
-  if (isSameValue(held, written.record)) return acceptedEdit(document)
-  const next = resources.map((one) => (one === held ? written.record : one))
-  return acceptedEdit(withScheduleData(document, { resources: next }))
+  return editResultOfWrittenRecord(document, held, written.record, [],
+    (record) => withScheduleData(document, { resources: withRowReplaced(resources, held, record) }))
 }
 
 // see CM-42, FR-099
@@ -137,7 +132,7 @@ function assignmentRefusals(document: Document, command: Extract<ResourceCommand
 const assignmentCreated: ResourceEdit<'createAssignment'> = (document, command) => {
   const refusals = assignmentRefusals(document, command)
   if (refusals.length > 0) return refusedEdit(refusals)
-  const uid = nextUidOf(document)
+  const uid = nextIssuedUid(document.scheduleData)
   const made: Assignment = { uid, taskUid: command.taskUid, resourceUid: command.resourceUid }
   const assignments = [...listsOf(document.scheduleData).assignments, made]
   return acceptedEdit(withScheduleData(document, { highestIssuedUid: uid, assignments }))
