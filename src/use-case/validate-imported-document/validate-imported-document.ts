@@ -14,6 +14,7 @@ import {
   isPlanReversed,
   reversedActualMinutesOf,
   scheduleViolations,
+  wbsNestingOf,
   workingCalendarOf,
   type CalendarDay,
   type Project,
@@ -106,69 +107,6 @@ function sweepDateColumns<TRow extends object>(
   return found ?? NO_REFUSALS
 }
 
-interface WbsShape {
-  readonly depthByUid: ReadonlyMap<number, number>
-  readonly rings: readonly (readonly number[])[]
-}
-
-// Spec: IMPS-931
-/** @purity pure */
-function wbsShapeOf(tasks: readonly Task[]): WbsShape {
-  const byUid = new Map<number, Task>()
-  for (const task of tasks) byUid.set(task.uid, task)
-
-  const depthByUid = new Map<number, number>()
-  const broken = new Set<number>()
-  const rings: (readonly number[])[] = []
-
-  for (const task of tasks) {
-    if (depthByUid.has(task.uid) || broken.has(task.uid)) continue
-
-    const chain: number[] = []
-    const positionOnChain = new Map<number, number>()
-    let base = 0
-    let ring: readonly number[] | null = null
-    let underRing = false
-    let at: Task | undefined = task
-
-    while (at !== undefined) {
-      if (broken.has(at.uid)) {
-        underRing = true
-        break
-      }
-      const repeated = positionOnChain.get(at.uid)
-      if (repeated !== undefined) {
-        ring = chain.slice(repeated)
-        break
-      }
-      const settled = depthByUid.get(at.uid)
-      if (settled !== undefined) {
-        base = settled
-        break
-      }
-      positionOnChain.set(at.uid, chain.length)
-      chain.push(at.uid)
-      const parentUid: number | undefined = at.parentTaskUid
-      at = parentUid === undefined ? undefined : byUid.get(parentUid)
-    }
-
-    if (ring !== null) {
-      rings.push(ring)
-      for (const uid of chain) broken.add(uid)
-    } else if (underRing) {
-      for (const uid of chain) broken.add(uid)
-    } else {
-      let depth = base + chain.length
-      for (const uid of chain) {
-        depthByUid.set(uid, depth)
-        depth -= 1
-      }
-    }
-  }
-
-  return { depthByUid, rings }
-}
-
 /** @purity pure */
 function deepestOf(depthByUid: ReadonlyMap<number, number>):
   { readonly uid: number; readonly depth: number } | null {
@@ -218,7 +156,7 @@ export function validateImportedDocument(
 
   const found: ValidationRefusal[] = []
 
-  const wbs = wbsShapeOf(tasks)
+  const wbs = wbsNestingOf(tasks)
   for (const ring of wbs.rings) {
     found.push(
       refusal(
@@ -229,7 +167,7 @@ export function validateImportedDocument(
       ),
     )
   }
-  const deepest = deepestOf(wbs.depthByUid)
+  const deepest = deepestOf(wbs.depthByKey)
   if (deepest !== null && deepest.depth > bounds.importMaxDepth) {
     found.push(
       refusal(

@@ -22,7 +22,7 @@ export function thinEndHalfHeightOf(shapeKind: ShapeKind, settings: DrawnSetting
 // Spec: T-012, XS-5, XS-6, IMPS-1681, IMPS-1684, IMPS-1697, IMPS-1700
 /** @purity pure */
 export function shapeHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
-  if (!isLaidBelow(shapeKind)) return planHeightOf(shapeKind, settings)
+  if (!isThinLineShape(shapeKind)) return planHeightOf(shapeKind, settings)
   const stroke = settings.thinStrokeWidth
   return stroke + settings.actualGap + stroke / 2 + thinEndHalfHeightOf(shapeKind, settings)
 }
@@ -31,7 +31,7 @@ export function shapeHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): nu
 // Trap: the tier is the font size, never S-233; that ratio moves every stacked task group.
 /** @purity pure */
 export function labelLiftOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
-  if (!isLaidBelow(shapeKind)) return 0
+  if (!isThinLineShape(shapeKind)) return 0
   return (
     labelFontSize(shapeKind, settings) +
     NOT_STORED_LABEL_SIZES['S-196'] * displayRatioOf(settings)
@@ -61,7 +61,7 @@ export function unnamedOutlineWidthOf(settings: DrawnSettings): number {
 // Spec: VG-5, IMPS-1703
 /** @purity pure */
 export function drawnEdgeOverhangOf(shapeKind: ShapeKind, outlineWidth: number): number {
-  return isLaidBelow(shapeKind) ? 0 : outlineWidth / 2
+  return isThinLineShape(shapeKind) ? 0 : outlineWidth / 2
 }
 
 // Spec: VG-5, LF-2, LF-3, S-39
@@ -75,9 +75,9 @@ export function drawnExtentOf(
   return reservedHeight(shapeKind, settings) + drawnEdgeOverhangOf(shapeKind, outlineWidth) * 2
 }
 
-// Spec: IMPS-1687
+// Spec: T-012, IMPS-1687
 /** @purity pure */
-export function isLaidBelow(shapeKind: ShapeKind): boolean {
+export function isThinLineShape(shapeKind: ShapeKind): boolean {
   return shapeKind === 'arrow' || shapeKind === 'dumbbell'
 }
 
@@ -85,7 +85,7 @@ export function isLaidBelow(shapeKind: ShapeKind): boolean {
 /** @purity pure */
 export function actualPlacementOf(shapeKind: ShapeKind): 'inside' | 'below' | 'sideways' {
   if (shapeKind === 'milestone') return 'sideways'
-  return isLaidBelow(shapeKind) ? 'below' : 'inside'
+  return isThinLineShape(shapeKind) ? 'below' : 'inside'
 }
 
 /** @purity pure */
@@ -120,14 +120,14 @@ export function planHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): num
 /** @purity pure */
 export function markerDiameterOf(shapeKind: ShapeKind, nameFontSize: number,
                                  settings: DrawnSettings): number {
-  return isLaidBelow(shapeKind) ? nameFontSize : settings.markerSize
+  return isThinLineShape(shapeKind) ? nameFontSize : settings.markerSize
 }
 
 // Spec: FR-077, FR-094, IMPS-1899, IMPS-800, IMPS-802
 /** @purity pure */
 export function labelFontSize(shapeKind: ShapeKind, settings: DrawnSettings): number {
   const actual = planHeightOf(shapeKind, settings) * settings.actualOfPlan
-  const scale = isLaidBelow(shapeKind) ? settings.thinFontScale : 1
+  const scale = isThinLineShape(shapeKind) ? settings.thinFontScale : 1
   return Math.max(settings.fontMin, actual * settings.fontOfActual * scale)
 }
 

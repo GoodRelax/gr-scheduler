@@ -4,12 +4,12 @@
 2592 src/adapter/screen-renderer/properties-panel.ts
 1640 src/adapter/screen-renderer/delay-diagnostics-report.ts
 1562 src/framework/dom-screen-surface/dom-screen-surface.ts
-1541 src/adapter/input-command-translator/input-command-translator.ts
 1533 src/framework/dom-screen-surface/properties-panel-drawing.ts
+1519 src/adapter/input-command-translator/input-command-translator.ts
 1440 src/entity/document-model/schedule/delay-diagnostics.ts
-1427 src/entity/document-model/schedule/delay-fixes.ts
+1422 src/entity/document-model/schedule/delay-fixes.ts
 1345 src/framework/dom-screen-surface/search-panel-drawing.ts
-1331 src/adapter/document-codec/mspdi-codec.ts
+1329 src/adapter/document-codec/mspdi-codec.ts
 1327 src/framework/single-html-shell/document-file-flow.ts
 1263 src/entity/layout-engine/item-hit-area/item-hit-area.ts
 1125 src/adapter/agent-api-endpoint/agent-api-members.ts
@@ -18,4 +18,3 @@
 1068 src/framework/mcp-relay-server/mcp-relay-server.ts
 1019 src/adapter/svg-renderer/schedule-task-figures.ts
 1006 src/adapter/screen-renderer/screen-renderer.ts
-1001 src/adapter/input-command-translator/field-commit.ts

@@ -4,6 +4,7 @@
 // @purity    pure
 
 import {
+  nextIssuedUid,
   taskByUid,
   type CalendarDay,
 } from '../../entity/document-model/schedule/schedule'
@@ -29,7 +30,6 @@ import {
   dayAtX,
   hasDraggedPastThreshold,
   milestoneGlyphOf,
-  nextIssuedUid,
   nothingToDo,
   snapMinutesOfView,
   taskGroupAtY,

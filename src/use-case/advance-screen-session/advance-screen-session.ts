@@ -116,6 +116,7 @@ export {
   tableWindowOf,
 } from './screen-values'
 export type {
+  CreatedSubject,
   FileFlowImportAnswer,
   FileFlowOpenRoute,
   FileFlowOwedAction,

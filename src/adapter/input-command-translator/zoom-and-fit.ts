@@ -8,6 +8,7 @@ import {
   fitZoom,
   fixedFitSpanOf,
   groupDepthLimit,
+  heightToNextTaskGroupOf,
   taskGroupAnchorIn,
   taskGroupPlacesAtZoomY,
   xFromDay,
@@ -463,7 +464,6 @@ function zoomCenterY(context: InputContext, pointerY: number | null): number {
   return pointerY === null ? area.y + area.height / 2 : pointerY
 }
 
-// Trap: taskGroupAnchorIn and scrollOffsetOf measure the same slab; change all three together.
 /** @purity pure */
 export function taskGroupPointIn(
   taskGroups: readonly TaskGroupPlacement[],
@@ -473,10 +473,8 @@ export function taskGroupPointIn(
   if (at < 0) return null
   const taskGroup = taskGroups[at]
   if (taskGroup === undefined) return null
-  const below = taskGroups[at + 1]
-  const slab = below === undefined ? taskGroup.height : below.y - taskGroup.y
   const into = Number.isFinite(anchor.scrollTaskGroupFraction) ? anchor.scrollTaskGroupFraction : 0
-  return taskGroup.y + into * slab
+  return taskGroup.y + into * heightToNextTaskGroupOf(taskGroup, taskGroups[at + 1])
 }
 
 /** @purity pure */

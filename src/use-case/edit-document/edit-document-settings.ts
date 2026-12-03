@@ -7,6 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import {
   clampedSettings,
   DISPLAY_SCALE_STEPS,
+  isThemeHue,
   pinnedTaskGroupIdsOf,
   SETTINGS_CONSTANTS,
   type DisplayScaleRatio,
@@ -417,21 +418,6 @@ const TASK_PLACEMENT_DIRECTIONS: Readonly<Record<NonNullable<DocumentSettings['t
   topToBottom: true,
 }
 
-type ThemeHue = NonNullable<DocumentSettings['themeHue']>
-
-const THEME_HUES: Readonly<Record<ThemeHue, true>> = {
-  blue: true,
-  blueGreen: true,
-  green: true,
-  yellowGreen: true,
-  yellow: true,
-  orange: true,
-  red: true,
-  redPurple: true,
-  purple: true,
-  indigo: true,
-}
-
 const MOST_ADDITIONAL_TIME_ZONES = 4
 
 /** @purity pure */
@@ -502,7 +488,7 @@ const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
 const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/displayScaleRatio': ruleOf('S-234', (value) => DISPLAY_SCALE_STEPS.includes(value as DisplayScaleRatio), 'not a display scale ratio'),
   '/fontSizePreset': ruleOf('S-70', isOneOf(FONT_SIZE_PRESETS), 'not a font size preset'),
-  '/themeHue': ruleOf('S-73', isOneOf(THEME_HUES), 'not a theme hue name'),
+  '/themeHue': ruleOf('S-73', isThemeHue, 'not a theme hue name'),
   '/taskPlacementDirection': ruleOf('S-58', isOneOf(TASK_PLACEMENT_DIRECTIONS), 'not a task placement direction'),
   '/viewTimeZone': ruleOf('FR-156', isViewTimeZone, 'not a view time zone of a standard-time offset'),
   '/additionalTimeZones': ruleOf(

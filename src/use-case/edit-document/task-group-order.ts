@@ -6,11 +6,11 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData, Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
-import { taskByUid } from '../../entity/document-model/schedule/schedule'
+import { taskByUid, taskGroupDepthOf } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { refused, edited, listsOf, reject, withOptional, withScheduleData } from './edit-document'
 import type { Subtree, TaskGroupCommandOf } from './edit-task-group'
-import { depthOf, subtreeOf, wbsSubtreesOf } from './edit-task-group'
+import { subtreeOf, wbsSubtreesOf } from './edit-task-group'
 
 const UNPLACED = Number.MAX_SAFE_INTEGER
 
@@ -154,7 +154,7 @@ function moveRefusalsOf(
   if (parentId !== undefined && carried.taskGroups.some((one) => one.id === parentId)) {
     refusals.push(reject('CM-73', 'HM-4', 'a task group may not be moved under itself or its own descendant'))
   }
-  const under = parent === undefined || parent === null ? 0 : depthOf(byId, parent)
+  const under = parent === undefined || parent === null ? 0 : taskGroupDepthOf(byId, parent)
   if (under + carried.height > SETTINGS_CONSTANTS.maxGroupDepth) {
     const reached = `the move would reach depth ${under + carried.height}`
     refusals.push(reject('CM-73', 'HM-3a', `${reached}, past the deepest depth ${SETTINGS_CONSTANTS.maxGroupDepth}`))
