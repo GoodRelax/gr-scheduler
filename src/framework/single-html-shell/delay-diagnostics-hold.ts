@@ -20,12 +20,8 @@ import {
   type DisplayLanguage,
   type IconId,
 } from '../../adapter/screen-renderer/screen-renderer'
-import {
-  DELAY_DIAGNOSTICS_REPORT_SURFACE,
-  type DelayFixTables,
-  type DelayFixTelling,
-} from './delay-diagnostics-report-window'
-import { screenLanguageIn } from './screen-session-queries'
+import type { DelayFixTables, DelayFixTelling } from './delay-diagnostics-report-window'
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE, screenLanguageIn } from './screen-session-queries'
 import type { FrameLoopParts } from './frame-loop'
 
 const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'

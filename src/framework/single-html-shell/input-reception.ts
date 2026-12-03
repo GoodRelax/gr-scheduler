@@ -40,16 +40,14 @@ import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, pressedOnOf } from '
 import { answersAtPointerOf, isSameGrab, isSameScreenPart, noteHintTarget } from './under-pointer-hold'
 import { showDiagnosisRow } from './delay-diagnostics-hold'
 import {
-  PROPERTIES_PANEL_SURFACE,
   answerSettledOnRelease,
   entrySettledOnRelease,
   filterColumnOf,
   filterListedOf,
   formatSettledOnRelease,
   surfaceSettledOnRelease,
-  type FrameLoopParts,
-  type FrameValues,
-} from './frame-loop'
+} from './shell-answers-on-entry-release'
+import { PROPERTIES_PANEL_SURFACE, type FrameLoopParts, type FrameValues } from './frame-loop'
 
 export const ESCAPE_KEY = 'Esc'
 const ENTER_KEY = 'Enter'

@@ -62,7 +62,7 @@ import {
   type ProjectIdentity,
   type SaveFileForm,
 } from '../../adapter/file-gateway/file-gateway'
-import { exportPng, exportSvg, type ExportScene } from '../../adapter/image-exporter/image-exporter'
+import { exportPng, exportSvg, type ExportScene, type Rasterizer } from '../../adapter/image-exporter/image-exporter'
 import {
   DEFAULT_TASK_GROUP_NAME,
   delayFixBackupFileNameOf,
@@ -1245,6 +1245,14 @@ async function rasteredContent(
     hands.raiseNotice(SEAM_ABSENT_REASON, null)
     return null
   }
+  const pngBytes = await pngOrNotice(hands, seam, scene)
+  return pngBytes === null ? null : { bytes: pngBytes }
+}
+
+// Spec: IO-4, IX-6, FR-025
+// Why: the one PNG road of a saved picture and a copied one (H08); null after it told why.
+/** @purity non-pure */
+export async function pngOrNotice(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array | null> {
   const painted = await exportPng(seam, scene)
   if (!painted.ok) {
     hands.raiseNotice(HEIGHT_CEILING_REASON, null)
@@ -1254,7 +1262,7 @@ async function rasteredContent(
     hands.raiseNotice(NOTICE_REASON_OF_RASTER_FAULT[painted.png.fault.reason], null)
     return null
   }
-  return { bytes: painted.png.pngBytes }
+  return painted.png.pngBytes
 }
 
 // Spec: IO-7
