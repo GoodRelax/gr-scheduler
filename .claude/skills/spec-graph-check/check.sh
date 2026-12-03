@@ -1357,6 +1357,10 @@ section "95  every test record keeps its shape, with no absolute path and no acc
 # title each report red; the clean record is green.
 node tools/gate/test-record.mjs --self-test >/dev/null || { echo "FAIL the self-test of test-record.mjs"; failed; }
 node tools/gate/test-record.mjs --check || failed
+# The same gate keeps a load log beside its reports (DFC-3861): load-recorder.mjs computes each
+# 30 s line, flags OneDrive.exe appearing midway and picks the lines around a red. Its self-test
+# (15 planted cases, no Windows counter read) runs here so the record and its load log stay true.
+node tools/gate/load-recorder.mjs --self-test >/dev/null || { echo "FAIL the self-test of load-recorder.mjs"; failed; }
 
 echo ""
 section "96  every function of src/ carries exactly one @purity tag of the four values"

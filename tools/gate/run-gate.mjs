@@ -9,7 +9,9 @@
 //                                                files of tests/nfr with GRS_PERF=1 (JDG-605)
 //
 // GT-2 and PERF refuse to start while OneDrive.exe runs (JDG-2086; gate-queue.mjs says why);
-// --onedrive-running-ok after the gate name runs them anyway.
+// --onedrive-running-ok after the gate name runs them anyway. While they run, load-recorder.mjs
+// writes the machine's load every 30 s (OneDrive.exe starting midway is a loud line), and each red
+// that no known-red line names is printed with the load lines around it (DFC-3861).
 //
 // Every gate holds the machine-wide lock of tools/gate/gate-queue.mjs while it runs, so two
 // sessions never run two gates at once; a second gate waits in line (rule 04 section 6.8). PERF
@@ -22,11 +24,12 @@
 // with GRS_UC_SHOW_MISMATCH, from the environment the steps see.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { acquire, oneDriveRefusal } from './gate-queue.mjs'
+import { linesAround, loadLinesOf, playwrightWindow, readableLine, startLoadRecorder, vitestWindow } from './load-recorder.mjs'
 import { writeTestRecord } from './test-record.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -35,6 +38,7 @@ const MSPDI_XSD_LIST = 'tests/fixtures/mspdi-xsd.json'
 const PLAYWRIGHT_PLACES = ['tests/use-case/', 'tests/system/', 'tests/nfr/']
 const RED_STATES = new Set(['failed', 'timedOut', 'interrupted'])
 const NEVER_PASSED_ON = ['GRS_PERF', 'GRS_UC_SHOW_MISMATCH']
+const GATES_WITH_A_LOAD_LOG = ['GT-2', 'PERF']
 const PERFORMANCE_FILES = [
   'tests/nfr/nfr-001-010-011-013-the-rest-of-chapter-7.test.ts',
   'tests/nfr/nfr-002-003-frame-time-is-the-interval.test.ts',
@@ -72,16 +76,17 @@ export function vitestOutcomes(report) {
   for (const file of report.testResults ?? []) {
     const path = posix(relative(ROOT, file.name))
     const cases = file.assertionResults ?? []
+    const window = vitestWindow(file)
     for (const one of cases) {
       const title = [...(one.ancestorTitles ?? []), one.title].join(' > ')
       if (one.status === 'failed') {
-        outcomes.push({ file: path, title, state: 'red', message: (one.failureMessages ?? []).join('\n') })
+        outcomes.push({ file: path, title, state: 'red', message: (one.failureMessages ?? []).join('\n'), ...window })
       } else if (one.status === 'passed') {
         outcomes.push({ file: path, title, state: 'green', message: '' })
       }
     }
     if (file.status === 'failed' && !cases.some((one) => one.status === 'failed')) {
-      outcomes.push({ file: path, title: '(the file failed to load)', state: 'red', message: file.message ?? '' })
+      outcomes.push({ file: path, title: '(the file failed to load)', state: 'red', message: file.message ?? '', ...window })
     }
   }
   return outcomes
@@ -99,7 +104,7 @@ export function playwrightOutcomes(report) {
         if (last === undefined || last.status === 'skipped') continue
         const message = (last.errors ?? []).map((error) => error.message ?? '').join('\n')
         if (RED_STATES.has(last.status)) {
-          outcomes.push({ file, title, state: 'red', message })
+          outcomes.push({ file, title, state: 'red', message, ...playwrightWindow(last) })
         } else if (run.expectedStatus === 'failed') {
           // Why: a test.fail case that passes is the app now matching the specification; it is
           // reported as green so its known-red line, or its mark, is removed.
@@ -127,11 +132,10 @@ const names = (line, outcome) =>
 export function judge(outcomes, lines) {
   const problems = []
   const reds = outcomes.filter((one) => one.state === 'red')
-  for (const red of reds) {
-    if (!lines.some((line) => names(line, red))) {
-      problems.push(`red, and no line of ${KNOWN_RED} names it: ${red.file} > ${red.title}\n` +
-        `      ${red.message.split('\n').find((text) => text.trim() !== '') ?? ''}`)
-    }
+  const unnamed = reds.filter((red) => !lines.some((line) => names(line, red)))
+  for (const red of unnamed) {
+    problems.push(`red, and no line of ${KNOWN_RED} names it: ${red.file} > ${red.title}\n` +
+      `      ${red.message.split('\n').find((text) => text.trim() !== '') ?? ''}`)
   }
   for (const line of lines) {
     if (reds.some((red) => names(line, red))) continue
@@ -150,7 +154,7 @@ export function judge(outcomes, lines) {
     }
   }
   const held = lines.filter((line) => reds.some((red) => names(line, red)))
-  return { problems, held, reds: reds.length }
+  return { problems, held, reds: reds.length, unnamed }
 }
 
 // ----------------------------------------------------------------- the steps ----
@@ -190,14 +194,27 @@ function stop(why) {
   throw new GateStopped(why)
 }
 
-function holdAgainstTheList(label, outcomes, lines) {
-  const { problems, held, reds } = judge(outcomes, lines)
+function holdAgainstTheList(label, outcomes, lines, loadLog = null) {
+  const { problems, held, reds, unnamed } = judge(outcomes, lines)
   console.log(`\n=== gate: ${label} -- ${outcomes.length} cases read, ${reds} red, ` +
     `${held.length} known-red lines held`)
   for (const line of held) console.log(`    known red ${line.dfc}: ${line.note}`)
   if (problems.length > 0) {
     for (const one of problems) console.log(`    ⛔ ${one}`)
+    printLoadAround(unnamed, loadLinesOf(loadLog))
     stop(`${problems.length} difference(s) from ${KNOWN_RED} in ${label}`)
+  }
+}
+
+// Why: a red that passes alone is first a question of the machine; its load lines sit beside it.
+function printLoadAround(reds, loadLines) {
+  if (reds.length === 0 || loadLines.length === 0) return
+  console.log('\n=== gate: the load around each red that no known-red line names')
+  for (const red of reds) {
+    console.log(`    ${red.file} > ${red.title}`)
+    const near = linesAround(loadLines, red.startedAt, red.endedAt)
+    if (near.length === 0) console.log('      (no load line near its time)')
+    for (const line of near) console.log(`      ${readableLine(line).split('\n').join('\n      ')}`)
   }
 }
 
@@ -229,6 +246,7 @@ function main(gate, argv = []) {
 
   const env = childEnvironment()
   const release = acquire(`gate ${gate}`)
+  const load = GATES_WITH_A_LOAD_LOG.includes(gate) ? startLoadRecorder(gate) : { logPath: null, stop() {} }
   const scratch = mkdtempSync(join(tmpdir(), 'grs-gate-'))
   const vitestReport = join(scratch, 'vitest.json')
   const playwrightReport = join(scratch, 'playwright.json')
@@ -253,7 +271,7 @@ function main(gate, argv = []) {
       findInNodeModules(join('vitest', 'vitest.mjs')), 'run', '--passWithNoTests',
       '--reporter=default', '--reporter=json', `--outputFile.json=${vitestReport}`,
     ], env)
-    holdAgainstTheList('vitest', vitestOutcomes(readReport(vitestReport, 'vitest')), inVitest)
+    holdAgainstTheList('vitest', vitestOutcomes(readReport(vitestReport, 'vitest')), inVitest, load.logPath)
 
     mustPass('check.sh', 'npm run check', env)
     if (gate === 'GT-1') {
@@ -268,7 +286,7 @@ function main(gate, argv = []) {
     run('use-case tests (file://) and e2e', process.execPath, [
       findInNodeModules(join('@playwright', 'test', 'cli.js')), 'test', '--reporter=list,json',
     ], env, { extraEnv: { PLAYWRIGHT_JSON_OUTPUT_NAME: playwrightReport } })
-    holdAgainstTheList('playwright', playwrightOutcomes(readReport(playwrightReport, 'playwright')), inPlaywright)
+    holdAgainstTheList('playwright', playwrightOutcomes(readReport(playwrightReport, 'playwright')), inPlaywright, load.logPath)
 
     mustPass('parity', 'npm run parity', env)
     verdict = 'passed'
@@ -277,11 +295,16 @@ function main(gate, argv = []) {
     if (error instanceof GateStopped) verdict = `stopped: ${error.message.split('\n')[0]}`
     throw error
   } finally {
+    load.stop()
     // Why: JDG-3827 keeps one summary per GT-2 in git; the reports themselves are deleted with
     // the scratch folder, so the record is written first, and only once vitest has reported.
     if (gate === 'GT-2' && existsSync(vitestReport)) {
       const written = writeTestRecord({ gate, verdict, vitestReport, playwrightReport })
       console.log(`test record: ${written.record} (full reports kept in ${written.reports})`)
+      if (load.logPath !== null && existsSync(load.logPath)) {
+        copyFileSync(load.logPath, join(ROOT, written.reports, 'load.jsonl'))
+        console.log(`gate load: the load log is kept beside them as load.jsonl`)
+      }
     }
     rmSync(scratch, { recursive: true, force: true })
     release()
