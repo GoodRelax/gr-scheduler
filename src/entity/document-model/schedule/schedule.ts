@@ -203,7 +203,7 @@ export type {
 } from './delay-diagnostics-report-table'
 export { customColorChosen, customSideOf, isStoredColor, isTaskGroupColor, THEME_COLOR } from './stored-color'
 export type { CustomColor, PaletteColor } from './stored-color'
-export { bySiblingIndex, scheduleViolations, wbsNestingOf } from './schedule-invariants'
+export { bySiblingIndex, scheduleViolations, taskGroupRankById, wbsNestingOf } from './schedule-invariants'
 export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
 export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'

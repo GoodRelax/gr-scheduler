@@ -17,6 +17,7 @@ import {
   foldsOrNothing,
   nothingToDo,
   taskGroupDepthOfGroup,
+  taskGroupsById,
   type InputContext,
   type TranslatedInput,
   settingsOf,
@@ -178,7 +179,7 @@ function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolea
   const schedule = context.document.scheduleData
   const depthLimit = zoomOnScreen(context).depth
   const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
-  const byId = new Map((schedule.taskGroups ?? []).map((one) => [one.id, one]))
+  const byId = taskGroupsById(schedule.taskGroups ?? [])
   const placedGroups = [...placed].flatMap((id) => byId.get(id) ?? [])
   const keptByExpanded = keptInViewByShowMode(placedGroups)
   const depthOf = new Map(placedTaskGroups.map((taskGroup) => [taskGroup.taskGroupId, taskGroup.depth] as const))

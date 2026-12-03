@@ -63,6 +63,7 @@ import {
   drawnTaskGroupsOf,
   grabTaskGroupOf,
   hasDraggedPastThreshold,
+  isAtOrAboveInTreeOrder,
   isDateKeepingDrag,
   snapMinutesOfView,
   isScrollPositionInForce,
@@ -72,7 +73,6 @@ import {
   pointerDaySerial,
   scrolledAnchor,
   serialOfDay,
-  taskGroupRankById,
   type ActualEndHold,
   type InPlaceTarget,
   type InputContext,
@@ -949,8 +949,7 @@ function highlightRangeWrite(
   to: { readonly upper: TaskGroupPlacement; readonly lower: TaskGroupPlacement; readonly left: CalendarDay; readonly right: CalendarDay },
 ): DocumentCommand {
   const { upper, lower, left, right } = to
-  const rankById = taskGroupRankById((context.document.scheduleData.taskGroups ?? []))
-  const isUpperFirst = (rankById.get(upper.taskGroupId) ?? 0) <= (rankById.get(lower.taskGroupId) ?? 0)
+  const isUpperFirst = isAtOrAboveInTreeOrder(context, upper.taskGroupId, lower.taskGroupId)
   const isLeftFirst = compareDay(left, right) <= 0
   // Why: the beta range is whole days (ET-26), so no held time of day is kept (the old WT-10 text).
   return {

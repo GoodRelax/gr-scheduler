@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 162 | 868 | 15 | 13 | 0 | 0 |
-| `unit` | TS-6 | - | 246 | 4603 | 5 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 249 | 4641 | 5 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 976 | 12433 | 30 | 17 | 14 | 5 |
+| **all** | | | 979 | 12471 | 30 | 17 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -92,16 +92,17 @@ named either way: 10 of 30.
 | `tests/unit/t-442-hover-restore-and-the-dependency-tool-more.test.ts` | DFC-3850: at every point near an unstarted Task only the figure of the answering grab a... | DFC-3850 |
 | `tests/unit/t-442-hover-restore-and-the-dependency-tool-more.test.ts` | DFC-3850: a progress label starts a line | DFC-3850 |
 
-## 6. The unit files kept for now (246) -- listing only
+## 6. The unit files kept for now (249) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 39 of 246.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 42 of 249.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
 | `tests/unit/at-171-a-written-file-carries-the-build-version.test.ts` | documentFromJson (pure), jsonFromDocument (pure), readBuildVersionUtc (semi-pure-mutable) | - | 2 rows |
+| `tests/unit/at-55-task-groups-without-a-sibling-index-stand-last.test.ts` | bySiblingIndex (pure), commandFromRowGrab (pure), firstRowIdOf (pure), taskGroupGrabLandingAt (pure), taskGroupRankById (pure) | yes | 7 rows |
 | `tests/unit/cr-376-exchange-carries-the-last-day.test.ts` | blankTaskStyle (pure), documentFromMspdi (pure), mspdiFromDocument (pure) | yes | FR-011, FR-054, T-058, T-350 |
 | `tests/unit/cr-376-go-3-a-rest-day-release-stays.test.ts` | blankTaskStyle (pure), dateAtX (pure), dayOf (pure), frameLoop (non-pure), isWorkingDay (pure), textOfDay (pure), workingCalendarOf (pure) | - | T-245 |
 | `tests/unit/cr-378-an-import-is-an-edge-and-json-sits-with-its-owner.test.ts` | - | - | T-006a, T-024, T-060, T-061, T-062, T-064, T-074, T-247, T-248 |
@@ -262,6 +263,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/nt-8-enter-keeps-the-telling-its-own-settling-raised.test.ts` | documentFromJson (pure), frameLoop (non-pure) | - | FR-038, FR-076, T-036 |
 | `tests/unit/op-10-the-fit-view-is-solved-once.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-039, FR-052, FR-055, FR-080, FR-091, T-024a, T-077, T-109, T-206, T-230 |
 | `tests/unit/op-10-the-stored-vertical-zoom-yields-to-the-fit.test.ts` | heldViewPlaceOf (non-pure), regionsFromScreen (pure) | - | 2 rows |
+| `tests/unit/pi-1-schedule-depths-uids-and-durations.test.ts` | isoDurationTextOfMinutes (pure), nextIssuedUid (pure), taskGroupDepthOf (pure), wbsNestingOf (pure) | yes | 6 rows |
+| `tests/unit/pi-2-pi-5-pi-9-pi-11-published-checks-and-the-history-step.test.ts` | emptyHistory (pure), heightToNextTaskGroupOf (pure), historyWithStep (pure), isDayType (pure), isThemeHue (pure), isThinLineShape (pure), nextStep (pure), previousStep (pure), takeHistoryStep (pure) | yes | FR-031, T-012 |
 | `tests/unit/property-date-field-delete-empties-the-date.test.ts` | blankTaskStyle (pure), commandFromFieldCommit (pure), domScreenSurface (non-pure), editTask (pure), emptySelection (pure), geometryFromLayout (pure), layoutFromSchedule (pure), regionsFromScreen (pure) | - | FR-044, T-016, T-103 |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | dayFromSerial (pure), serial (pure), serialOf (pure), serialOfDay (pure), utcWeekdayIndexOfSerial (pure) | yes | FR-017, FR-054 |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-004, FR-018, FR-029, FR-032, FR-085, T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 |
@@ -1062,6 +1065,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/w3-t5-fr-039-the-panel-floor-compared-unrounded.test.ts` | 2 | FR-029, FR-039 | - | - | HF-4, OP-19, S-236, U-56 | - | - | - | - |
 | `tests/system/w3-t5-header-palette-chooser-and-open-rules.test.ts` | 9 | FR-053, FR-055, FR-095, FR-096 | - | T-109, T-203 | HF-10, IC-10, OP-10, OP-19, S-75, S-77, S-78, U-56 | - | - | - | - |
 | `tests/unit/at-171-a-written-file-carries-the-build-version.test.ts` | 8 | - | - | - | AT-171, DR-4 | - | - | - | - |
+| `tests/unit/at-55-task-groups-without-a-sibling-index-stand-last.test.ts` | 15 | - | - | - | AT-55, CM-73, HF-15, IV-19, LC-9, OP-10, PI-1 | - | - | - | - |
 | `tests/unit/cr-376-exchange-carries-the-last-day.test.ts` | 7 | FR-011, FR-054 | - | T-058, T-350 | AT-141, DV-11, S-106, S-128, S-580 | - | - | - | - |
 | `tests/unit/cr-376-go-3-a-rest-day-release-stays.test.ts` | 4 | - | - | T-245 | GA-4, GO-3 | - | - | - | - |
 | `tests/unit/cr-378-an-import-is-an-edge-and-json-sits-with-its-owner.test.ts` | 10 | - | - | T-006a, T-024, T-060, T-061, T-062, T-064, T-074, T-247, T-248 | EG-1, EG-2, EG-3, EG-4, EG-8, HF-14, JF-1, JF-3, JF-4, LR-1, LR-2, LR-3, LR-4, PI-9, PI-37, SU-1, W-11 | - | - | - | - |
@@ -1222,6 +1226,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/nt-8-enter-keeps-the-telling-its-own-settling-raised.test.ts` | 6 | FR-038, FR-076 | - | T-036 | IF-9, NT-1, NT-8, RS-55, RS-58, SK-19 | - | - | - | - |
 | `tests/unit/op-10-the-fit-view-is-solved-once.test.ts` | 20 | FR-039, FR-052, FR-055, FR-080, FR-091 | - | T-024a, T-077, T-109, T-206, T-230 | BO-3, OP-10, RD-1, RD-2, RD-6, S-53, S-602, ZE-1, ZE-6 | - | - | - | - |
 | `tests/unit/op-10-the-stored-vertical-zoom-yields-to-the-fit.test.ts` | 3 | - | - | - | OP-10, S-628 | - | - | - | - |
+| `tests/unit/pi-1-schedule-depths-uids-and-durations.test.ts` | 10 | - | - | - | AT-20, EX-9, IV-4, PI-1, S-115, S-125 | - | - | - | - |
+| `tests/unit/pi-2-pi-5-pi-9-pi-11-published-checks-and-the-history-step.test.ts` | 13 | FR-031 | - | T-012 | AT-73, PI-2, PI-5, PI-9, PI-11, PI-12, S-73, S-176 | - | - | - | - |
 | `tests/unit/property-date-field-delete-empties-the-date.test.ts` | 10 | FR-044 | - | T-016, T-103 | EX-12, PR-4, PR-6, PR-7, PR-10 | - | - | - | - |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | 4 | FR-017, FR-054 | - | - | - | - | - | - | - |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | 53 | FR-004, FR-018, FR-029, FR-032, FR-085 | - | T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 | AT-153, HF-1, HF-2, HF-3, HF-10, HF-11, HF-12, HF-13, HF-14, HF-16, HF-17, HF-18, HF-20, HR-1, HR-1a, HR-2, HR-3, HR-4, HR-5, HR-6, HR-7, IC-82, IC-106, IN-1, OP-10, RS-28, RS-31, RS-32, TD-1, TD-2 | - | - | - | - |

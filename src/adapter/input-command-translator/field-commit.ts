@@ -84,6 +84,13 @@ function settledNumber(text: string): number | null | undefined {
   return Number.isFinite(value) ? value : undefined
 }
 
+// Why: a number that cannot be cleared writes nothing when the typed text is unreadable or empty.
+/** @purity pure */
+function commandsFromRequiredNumber(text: string, write: (value: number) => DocumentCommand): readonly DocumentCommand[] {
+  const value = settledNumber(text)
+  return value === undefined || value === null ? [] : [write(value)]
+}
+
 const TYPED_LENGTH = /^([-+])?\s*(?:(\d+)\s*d)?\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?$/i
 const BARE_WORKING_DAYS = /^[-+]?\d+$/
 const MINUTES_PER_HOUR = 60
@@ -592,9 +599,12 @@ function commandFromDependencyColumn(
     const lag: Lag = { type: 'duration', minutes: typed.minutes, displayUnit: DISPLAY_UNIT_OF_LETTER[typed.unit] }
     return [{ type: 'setDependencyLag', predecessorUid, successorUid, lag }]
   }
-  const workingDays = settledNumber(text)
-  if (workingDays === undefined || workingDays === null) return []
-  return [{ type: 'setDependencyLag', predecessorUid, successorUid, lag: { type: 'workingDays', workingDays } }]
+  return commandsFromRequiredNumber(text, (workingDays) => ({
+    type: 'setDependencyLag',
+    predecessorUid,
+    successorUid,
+    lag: { type: 'workingDays', workingDays },
+  }))
 }
 
 type DependencyKey = Extract<FieldCommit['key'], { readonly holder: 'dependency' }>
@@ -617,11 +627,10 @@ function commandFromThemeHue(text: string): readonly DocumentCommand[] {
 // Spec: IMPS-573, IMPS-574
 /** @purity pure */
 function commandFromParentTaskProgressTolerance(text: string): readonly DocumentCommand[] {
-  const workingDays = settledNumber(text)
-  if (workingDays === undefined || workingDays === null) return []
-  return [
-    { type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: workingDays } } },
-  ]
+  return commandsFromRequiredNumber(text, (workingDays) => ({
+    type: 'editDocumentSettings',
+    set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: workingDays } },
+  }))
 }
 
 // Spec: FR-046, CM-104, WT-4, TX-3, IMPS-531, IMPS-532, IMPS-535, IMPS-537, IMPS-538
