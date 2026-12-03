@@ -47,7 +47,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | file | ledger rows it names instead |
 | --- | --- |
 | `tests/contract/cr-822-a-lock-version-change-moves-no-artifact-version.contract.test.ts` | - |
-| `tests/contract/dfc-3737-the-app-version-moves-with-its-inputs-and-the-built-page.contract.test.ts` | DFC-3737 |
+| `tests/contract/dfc-3737-the-app-version-moves-with-its-inputs-and-the-built-page.contract.test.ts` | DFC-3737, DFC-3863 |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | - |
 | `tests/contract/w3-t5-the-grs-json-schema-is-generated-from-the-manuscripts.contract.test.ts` | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | - |
