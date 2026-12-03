@@ -161,15 +161,17 @@
    }
   },
   "stateEffect": {
-   "description": "SD-1: the effect a state runs on entry (every transition that enters it) or on exit (every transition that leaves it), as UML runs them: exit, then the transition's effect, then entry. A transition to itself neither enters nor leaves.",
+   "description": "SD-1: what a state does on entry (every transition that enters it) or on exit (every transition that leaves it), as UML runs them: exit, then the transition's effect, then entry. A transition to itself neither enters nor leaves. It is either an effect the shell runs (effect) or an event of the same region it raises (raises): a raised event is taken after the step that raised it, by the machines whose tables name it (rule 07 R4, one receiver plus derived events).",
    "type": "object",
    "required": [
-    "effect",
     "evidence"
    ],
    "additionalProperties": false,
    "properties": {
     "effect": {
+     "$ref": "#/$defs/identifier"
+    },
+    "raises": {
      "$ref": "#/$defs/identifier"
     },
     "effectArgument": {
@@ -185,7 +187,19 @@
     "note": {
      "$ref": "#/$defs/text"
     }
-   }
+   },
+   "oneOf": [
+    {
+     "required": [
+      "effect"
+     ]
+    },
+    {
+     "required": [
+      "raises"
+     ]
+    }
+   ]
   },
   "priorities": {
    "description": "SD-4: the order across regions in which the contested keys are consumed (table T-283). Each rung names the states that stand on it; the order itself is the requirement rows the rung cites.",
@@ -497,6 +511,7 @@
         "input",
         "effectResult",
         "otherRegion",
+        "sameRegion",
         "time"
        ]
       },

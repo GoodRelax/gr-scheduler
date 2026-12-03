@@ -411,6 +411,7 @@ export type ScreenValuesEvent =
   | { readonly type: 'settingsEntryPressed' }
   | { readonly type: 'propertiesOfChoiceAsked'; readonly subject: ScreenValuesEventCarried['subject'] }
   | { readonly type: 'selectionMoved'; readonly subject: ScreenValuesEventCarried['subject'] }
+  | { readonly type: 'documentSettingsLeft' }
   | { readonly type: 'createdNameSettled' }
   | { readonly type: 'settleKeyPressed'; readonly hasSurfaceOrConfirmation: ScreenValuesEventCarried['hasSurfaceOrConfirmation']; readonly hasUnsettledEntry: ScreenValuesEventCarried['hasUnsettledEntry'] }
   | { readonly type: 'dualCursorEntryPressed'; readonly date: ScreenValuesEventCarried['date']; readonly hasDaysToPlace: ScreenValuesEventCarried['hasDaysToPlace'] }
@@ -487,7 +488,6 @@ export type ScreenValuesGuardName =
   | 'isFlowAwaitingAnswer'
   | 'isFullScreen'
   | 'isHelpTarget'
-  | 'isLeavingDocumentSettings'
   | 'isNewStartDateEmpty'
   | 'isOpenAccepted'
   | 'isOtherThanShownBase'
@@ -570,9 +570,6 @@ const SCREEN_VALUES_GUARDS = {
     event.isFullScreen,
   isHelpTarget: (event: Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>): boolean =>
     event.target === 'helpModal',
-  isLeavingDocumentSettings: (values: ScreenValues, after: ScreenValues): boolean =>
-    values.propertiesPanelContentState.kind === 'documentSettingsDisplayed'
-      && !(after.propertiesPanelContentState.kind === 'documentSettingsDisplayed'),
   isNewStartDateEmpty: (event: Extract<ScreenValuesEvent, { readonly type: 'wholeScheduleShiftDateSettled' }>): boolean =>
     event.newStartDate === '',
   isOpenAccepted: (event: Extract<ScreenValuesEvent, { readonly type: 'fileDragEntered' }>): boolean =>
@@ -1257,13 +1254,23 @@ function calendarDraftRefusals(calendarDraft: CalendarDraft | null): readonly Ca
   return calendarDraft === null ? [] : calendarDraftRefusalsOf(calendarDraft)
 }
 
-// Why: isLeavingDocumentSettings is read off the step the event already took.
+// Spec: T-280, FR-072, FR-156
 /** @purity pure */
-function draftsLeftBehind(before: ScreenValues, step: ScreenStep): ScreenStep {
-  const after = step.state
-  if (!SCREEN_VALUES_GUARDS.isLeavingDocumentSettings(before, after)) return step
-  const patch = settingsDraftsDropped(after)
-  return Object.keys(patch).length === 0 ? step : { state: { ...after, ...patch }, effects: step.effects }
+function onDocumentSettingsLeft(values: ScreenValues): ScreenStep {
+  const patch = settingsDraftsDropped(values)
+  return Object.keys(patch).length === 0 ? unchanged(values) : moved(values, patch)
+}
+
+// Spec: T-280, FR-072, FR-156
+// Why: the exit of documentSettingsDisplayed raises documentSettingsLeft, taken after the step (rule 07 R4).
+/** @purity pure */
+function withDocumentSettingsLeft(before: ScreenValues, step: ScreenStep): ScreenStep {
+  const isLeft = before.propertiesPanelContentState.kind === 'documentSettingsDisplayed'
+    && step.state.propertiesPanelContentState.kind !== 'documentSettingsDisplayed'
+  if (!isLeft) return step
+  const left = onDocumentSettingsLeft(step.state)
+  if (left.state === step.state) return step
+  return { state: left.state, effects: left.effects.length === 0 ? step.effects : [...step.effects, ...left.effects] }
 }
 
 // Spec: IMPS-727, WC-11
@@ -1272,13 +1279,6 @@ function draftsLeftBehind(before: ScreenValues, step: ScreenStep): ScreenStep {
 function onHolidaySettingsWindowClosed(values: ScreenValues): ScreenStep {
   const patch = calendarDraftDropped(values)
   return Object.keys(patch).length === 0 ? unchanged(values) : moved(values, patch)
-}
-
-/** @purity pure */
-function leavingDrafts<E>(
-  handler: (values: ScreenValues, event: E) => ScreenStep,
-): (values: ScreenValues, event: E) => ScreenStep {
-  return (values, event) => draftsLeftBehind(values, handler(values, event))
 }
 
 /** @purity pure */
@@ -1296,21 +1296,22 @@ const HANDLERS: {
   milestoneListToggled: onMilestoneListToggled,
   fullScreenEntryPressed: onFullScreenEntryPressed,
   fullScreenChanged: onFullScreenChanged,
-  surfaceEntryPressed: leavingDrafts(onSurfaceOpened),
-  surfaceRaisedByFlow: leavingDrafts(onSurfaceOpened),
+  surfaceEntryPressed: onSurfaceOpened,
+  surfaceRaisedByFlow: onSurfaceOpened,
   flowSurfaceAnswered: onFlowSurfaceAnswered,
-  surfaceCloseAsked: leavingDrafts(onSurfaceCloseAsked),
-  escapePressed: leavingDrafts(onEscapePressed),
+  surfaceCloseAsked: onSurfaceCloseAsked,
+  escapePressed: onEscapePressed,
   armEntryPressed: onArmEntryPressed,
-  watermarkEntryPressed: leavingDrafts(onWatermarkEntryPressed),
+  watermarkEntryPressed: onWatermarkEntryPressed,
   watermarkUnlockAnswered: onWatermarkUnlockAnswered,
   watermarkUnlockMatched: onWatermarkUnlockMatched,
   watermarkUnlockMismatched: onWatermarkUnlockMismatched,
-  settingsEntryPressed: leavingDrafts(onSettingsEntryPressed),
-  propertiesOfChoiceAsked: leavingDrafts(onPropertiesOfChoiceAsked),
-  selectionMoved: leavingDrafts(onSelectionMoved),
-  createdNameSettled: leavingDrafts(onCreatedNameSettled),
-  settleKeyPressed: leavingDrafts(onSettleKeyPressed),
+  settingsEntryPressed: onSettingsEntryPressed,
+  propertiesOfChoiceAsked: onPropertiesOfChoiceAsked,
+  selectionMoved: onSelectionMoved,
+  documentSettingsLeft: onDocumentSettingsLeft,
+  createdNameSettled: onCreatedNameSettled,
+  settleKeyPressed: onSettleKeyPressed,
   dualCursorEntryPressed: onDualCursorEntryPressed,
   guideCursorEntryPressed: onGuideCursorEntryPressed,
   dualCursorPlaced: onDualCursorPlaced,
@@ -1355,6 +1356,6 @@ const HANDLERS: {
 /** @purity pure */
 export function stepScreenValues(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
   const handler = HANDLERS[event.type] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
-  return handler(values, event)
+  return withDocumentSettingsLeft(values, handler(values, event))
 }
 

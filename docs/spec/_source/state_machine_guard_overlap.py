@@ -18,9 +18,8 @@ How: every guard of the two branches is read into its condition tree, and the
 two conjunctions are evaluated over every small world the trees can tell apart.
 A world gives a value to each slot the trees read:
 
-  in(m.s) / inAfter(m.s)  the leaf state machine m is in (before / after the
-                          event: two slots), so `in a` and `in b` of one machine
-                          are never both true
+  in(m.s)                 the leaf state machine m is in before the event, so
+                          `in a` and `in b` of one machine are never both true
   a path (event.x, m.x)   a value out of the literals it is compared with, its
                           neighbours for an order comparison, null, and one value
                           none of them names; true and false where it stands bare

@@ -26,14 +26,23 @@ import { readStateMachineView } from './state-machine-manuscript'
 type Loose = Record<string, unknown>
 type RawBranch = { readonly to?: string; readonly guard?: readonly GuardTerm[]; readonly effect?: string; readonly effectArgument?: string }
 type RawCell = RawBranch | readonly RawBranch[]
+type StateEffect = { readonly effect?: string; readonly raises?: string }
 type RawMachine = {
   readonly name: string
-  readonly states: readonly { readonly key: string; readonly parent: string | null; readonly initial: boolean }[]
+  readonly states: readonly {
+    readonly key: string
+    readonly parent: string | null
+    readonly initial: boolean
+    readonly entry?: StateEffect
+    readonly exit?: StateEffect
+  }[]
   readonly transitions: Readonly<Record<string, Readonly<Record<string, RawCell>>>>
+  readonly unhandled: readonly { readonly source: string; readonly trigger: string; readonly handling: string }[]
 }
 type RawRegion = {
   readonly region: string
   readonly root: { readonly transitions: Readonly<Record<string, RawCell>> }
+  readonly events: readonly { readonly key: string; readonly source: { readonly kind: string }; readonly carries: readonly unknown[] }[]
   readonly machines: readonly RawMachine[]
 }
 
@@ -89,7 +98,7 @@ function guardTableKeys(generated: string, stem: string): string[] | null {
 }
 
 function calledFunctions(condition: string): string[] {
-  return [...condition.matchAll(/\b([A-Za-z]+)\(/g)].map((m) => m[1] as string).filter((n) => n !== 'in' && n !== 'inAfter' && n !== 'after')
+  return [...condition.matchAll(/\b([A-Za-z]+)\(/g)].map((m) => m[1] as string).filter((n) => n !== 'in')
 }
 
 describe('5.5, T-250 SD-3 and SD-5, T-285 RA-2 and RA-3: the clauses this file is driven by', () => {
@@ -214,14 +223,12 @@ function sessionWith(region: string, values: Loose): ScreenSession {
 
 type Ran = { truth: boolean; selected: RawBranch | undefined; before: Loose; after: Loose; effects: readonly Loose[]; cell: readonly RawBranch[] }
 
-// Why: inAfter / after read the machine after the same event's step; the step's own result is that
-// value, and whether that machine itself landed right is the region contract test's business.
 function run(c: GuardCase, scene: Scene): Ran {
   const session = sessionWith(c.region, scene.values)
   const before = regionValues(session, c.region)
   const result = advanceScreenSession(session, scene.event as unknown as SessionEvent)
   const after = regionValues(result.state, c.region)
-  const scope: GuardScope = { region: c.region, values: before, event: scene.event, after: (m) => after[fieldOf(m)] }
+  const scope: GuardScope = { region: c.region, values: before, event: scene.event }
   const type = String(scene.event['type'])
   const cell =
     c.machine === null
@@ -397,19 +404,6 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('the help is the target', { helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, closeAsked('helpModal')),
     sc('the surface is the target', { helpDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, closeAsked('surface')),
   ] },
-  ...(
-    [
-      ['baseTimeZoneDraftStateMachine', 'drafted', { baseTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' } }],
-      ['timeShiftDraftStateMachine', 'amountHeld', { timeShiftDraftState: { kind: 'amountHeld', shiftMinutes: 90 } }],
-      ['wholeScheduleShiftDraftStateMachine', 'dateHeld', { wholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' } }],
-    ] as const
-  ).map(([machine, state, draft]) => ({
-    region: SCREEN, guard: 'isLeavingDocumentSettings', machine, state, scenes: [
-      sc('the settings close on Esc', { ...draft, ...SETTINGS_SHOWN }, esc('propertiesPanel')),
-      sc('Esc goes to the tooltip; the settings stay', { ...draft, ...SETTINGS_SHOWN }, esc('tooltip')),
-      sc('the panel shows a selection, not the settings', { ...draft, ...SELECTION_SHOWN }, esc('propertiesPanel')),
-      sc('the panel close asked', { ...draft, ...SETTINGS_SHOWN }, closeAsked('panel')),
-    ] })),
   { region: SCREEN, guard: 'isNewStartDateEmpty', machine: 'wholeScheduleShiftDraftStateMachine', state: 'dateHeld', scenes: [
     sc("emptied ('')", { wholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' } }, { type: 'wholeScheduleShiftDateSettled', newStartDate: '' }),
     sc('another date', { wholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' } }, { type: 'wholeScheduleShiftDateSettled', newStartDate: '2029-04-02' }),
@@ -678,6 +672,100 @@ describe('SD-3 (T-250): "コードの判定もその式から生成する" -- ev
     '%s',
     (_, c, scene) => {
       expectSceneMatchesTable(c, scene)
+    },
+  )
+})
+
+
+// Spec: FR-072, FR-156, FR-157, FR-159, SD-1
+// Why: DFC-3742 replaced the guard isLeavingDocumentSettings by the event documentSettingsLeft, which the exit
+// of documentSettingsDisplayed raises; the scenes stay, and the panel's cell and exit say whether a draft drops.
+const PANEL = 'propertiesPanelContentStateMachine'
+const SETTINGS_DISPLAYED = 'documentSettingsDisplayed'
+const SETTINGS_LEFT = 'documentSettingsLeft'
+const DROPPED_GUARD = 'isLeavingDocumentSettings'
+const LEAVING_EVENTS = ['surfaceCloseAsked', 'escapePressed', 'settingsEntryPressed', 'propertiesOfChoiceAsked', 'selectionMoved', 'createdNameSettled', 'settleKeyPressed']
+const HELD_DRAFTS = [
+  ['baseTimeZoneDraftStateMachine', 'drafted', { baseTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' } }],
+  ['timeShiftDraftStateMachine', 'amountHeld', { timeShiftDraftState: { kind: 'amountHeld', shiftMinutes: 90 } }],
+  ['wholeScheduleShiftDraftStateMachine', 'dateHeld', { wholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' } }],
+] as const
+const LEAVING_SCENES: readonly Scene[] = [
+  sc('the settings close on Esc', SETTINGS_SHOWN, esc('propertiesPanel')),
+  sc('Esc goes to the tooltip; the settings stay', SETTINGS_SHOWN, esc('tooltip')),
+  sc('the panel shows a selection, not the settings', SELECTION_SHOWN, esc('propertiesPanel')),
+  sc('the panel close asked', SETTINGS_SHOWN, closeAsked('panel')),
+]
+
+function panelState(key: string): RawMachine['states'][number] {
+  const state = rawMachine(SCREEN, PANEL).states.find((s) => s.key === key)
+  if (state === undefined) throw new Error(`${PANEL} has no state ${key}`)
+  return state
+}
+
+// Spec: SD-1
+// Why: the raised event is taken after the panel's step; it is raised only when that step leaves the settings.
+function leavesTheSettings(values: Loose, event: Loose): boolean {
+  const before = kindPath(values[fieldOf(PANEL)])
+  if (before[0] !== SETTINGS_DISPLAYED) return false
+  const scope: GuardScope = { region: SCREEN, values, event }
+  const cell = branchesOf(cellFor(rawMachine(SCREEN, PANEL), String(event['type']), before.join('.')))
+  const selected = cell.find((b) => branchHolds(scope, b))
+  return selected?.to !== undefined && selected.to !== SETTINGS_DISPLAYED
+}
+
+describe('DFC-3742 (T-280): documentSettingsLeft replaces the guard isLeavingDocumentSettings', () => {
+  it('the guard is gone from region screen, and inAfter from the guard language', () => {
+    expect((guardRegion(SCREEN).guards ?? []).map((g) => g.name)).not.toContain(DROPPED_GUARD)
+    expect(GUARD_LANGUAGE).not.toContain('inAfter')
+    const scope: GuardScope = { region: SCREEN, values: regionValues(emptyScreenSession, SCREEN), event: {} }
+    expect(() => evaluateCondition(`inAfter(${PANEL}.${SETTINGS_DISPLAYED})`, scope)).toThrow(/not in guardLanguage/)
+    expect(evaluateCondition(`in(${PANEL}.hidden)`, scope)).toBe(true)
+  })
+
+  it('documentSettingsLeft is a sameRegion event carrying nothing, raised by the exit of documentSettingsDisplayed (no effect)', () => {
+    const event = rawRegion(SCREEN).events.find((e) => e.key === SETTINGS_LEFT)
+    expect(event?.source.kind).toBe('sameRegion')
+    expect(event?.carries).toEqual([])
+    expect(panelState(SETTINGS_DISPLAYED).exit?.raises).toBe(SETTINGS_LEFT)
+    expect(panelState(SETTINGS_DISPLAYED).exit?.effect).toBeUndefined()
+    const takers = rawRegion(SCREEN).machines.filter((m) => SETTINGS_LEFT in m.transitions).map((m) => m.name)
+    expect(takers.sort()).toEqual(HELD_DRAFTS.map(([machine]) => machine).sort())
+    expect(Object.keys(rawRegion(SCREEN).root.transitions)).not.toContain(SETTINGS_LEFT)
+  })
+
+  it.each(HELD_DRAFTS.map(([machine, state]) => [machine, state] as const))(
+    '%s: one unguarded cell on documentSettingsLeft from %s to the initial state, ignored there, and none on the seven events',
+    (machine, state) => {
+      const raw = rawMachine(SCREEN, machine)
+      const initial = raw.states.find((s) => s.initial)?.key as string
+      expect(raw.transitions[SETTINGS_LEFT]).toEqual({ [state]: expect.objectContaining({ to: initial }) })
+      expect((raw.transitions[SETTINGS_LEFT]?.[state] as RawBranch).guard).toBeUndefined()
+      expect(raw.unhandled).toContainEqual({ source: initial, trigger: SETTINGS_LEFT, handling: 'ignore' })
+      for (const event of LEAVING_EVENTS) expect(raw.transitions[event], `${machine} x ${event}`).toBeUndefined()
+    },
+  )
+
+  it.each(HELD_DRAFTS.map(([machine]) => [machine] as const))('%s: the scenes leave the settings in one and keep them in another', (machine) => {
+    const draft = HELD_DRAFTS.find(([m]) => m === machine)?.[2] as Loose
+    const truths = LEAVING_SCENES.map((scene) => leavesTheSettings({ ...regionValues(emptyScreenSession, SCREEN), ...draft, ...scene.values }, scene.event))
+    expect(new Set(truths)).toEqual(new Set([true, false]))
+  })
+
+  // Spec: IMPS-81, IMPS-86
+  it.each(HELD_DRAFTS.flatMap(([machine, state, draft]) => LEAVING_SCENES.map((scene) => [`${machine}.${state} x ${String(scene.event['type'])}: ${scene.label}`, machine, state, draft, scene] as const)))(
+    '%s',
+    (_, machine, state, draft, scene) => {
+      const session = sessionWith(SCREEN, { ...draft, ...scene.values })
+      const before = regionValues(session, SCREEN)
+      const after = regionValues(advanceScreenSession(session, scene.event as unknown as SessionEvent).state, SCREEN)
+      const field = fieldOf(machine)
+      if (leavesTheSettings(before, scene.event)) {
+        const to = String((rawMachine(SCREEN, machine).transitions[SETTINGS_LEFT]?.[state] as RawBranch).to)
+        expect(kindPath(after[field]), `the panel left the settings: documentSettingsLeft lands ${machine} on ${to}`).toEqual(completePath(rawMachine(SCREEN, machine), to))
+      } else {
+        expect(after[field], 'the panel did not leave the settings: the draft is the same reference').toBe(before[field])
+      }
     },
   )
 })

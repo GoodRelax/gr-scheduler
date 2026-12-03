@@ -46,7 +46,8 @@
 # LOWERED 105 lines on 2026-11-27 to the measured values (tree density -> 438 bp) under JDG-520: B11b judged the comments of tests/ (comments only, the code lexer-identical); measured on e053fb30a plus this commit.
 # LOWERED on 2026-11-28 to the measured value (tree density 438 -> 340 bp) under JDG-520: JDG-4100 (the owner, "b でOK。") takes the tests/ lines whose only comment is a `// Spec:` link out of the count; measured on develop 138d6e9c3 plus B13 before the B13 links.
 # LOWERED on 2026-11-30 (code seat A2, bundle 2): 340 -> 337 bp after the restating `// Why: <ID> --` lines in tests were rewritten or removed (DFC-3741).
-tree-density-basis-points 337
+# LOWERED on 2026-12-04 (DFC-3742 S2, prebeta-state-machine): 337 -> 331 bp under JDG-520 after the contract tests of T-280 / T-250 gained the documentSettingsLeft cases with few comments.
+tree-density-basis-points 331
 tests/contract/display-words.contract.test.ts 0
 tests/contract/document-invariants.contract.test.ts 0
 tests/contract/erd-seats-are-never-reissued.contract.test.ts 0

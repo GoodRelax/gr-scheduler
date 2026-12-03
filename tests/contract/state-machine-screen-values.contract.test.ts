@@ -14,7 +14,9 @@ import { type GuardScope, termHolds } from './guard-language'
 import { readStateMachineView } from './state-machine-manuscript'
 
 type Carried = { readonly name: string }
-type StateEffect = { readonly effect: string }
+// Spec: SD-1
+// Why: a state's entry / exit is either an effect the shell runs or an event of the same region it raises (stateEffect).
+type StateEffect = { readonly effect?: string; readonly raises?: string }
 type SmRow = {
   readonly id: string
   readonly key: string
@@ -335,7 +337,7 @@ function holds(session: ScreenSession, key: string): boolean {
 }
 
 function scopeOf(session: ScreenSession, event: Loose): GuardScope {
-  return { region: 'screen', values: screenOf(session), event, after: (machine) => valueAfter(session, event, machine) }
+  return { region: 'screen', values: screenOf(session), event }
 }
 
 function termTrue(session: ScreenSession, event: Loose, g: Guard): boolean {
@@ -347,41 +349,6 @@ function nested(path: readonly string[]): Loose | undefined {
   if (kind === undefined) return undefined
   const child = nested(rest)
   return child === undefined ? { kind } : { kind, child }
-}
-
-// Spec: FR-088, S-99g, FR-156, FR-157
-// Why: inAfter / after read a machine after the same event's step; the step is predicted from the
-// machine's own cells, and only the surface name is carried over, as the T-280 notes write it.
-function valueAfter(session: ScreenSession, event: Loose, machine: string): unknown {
-  const now = screenOf(session)[axisAndPath(`${machine}.x`).axis]
-  if (machine === 'openSurfaceStateMachine') {
-    const name = surfaceNameAfter(session, event)
-    return name === null ? { kind: 'closed' } : { kind: 'open', surfaceName: name }
-  }
-  const row = landingsOn(session, event, machine)[0]
-  if (row === undefined || row.to === 'self') return now
-  return nested(targetPath(row.to[0] as string, event))
-}
-
-// Why: the rows of one machine only, so a guard reading another machine's step cannot call itself.
-function landingsOn(session: ScreenSession, event: Loose, machine: string): TnRow[] {
-  return TRANSITIONS.filter((row) => row.event === event['type']
-    && row.from.some((conj) => conj.some((key) => key.startsWith(`${machine}.`)) && conj.every((key) => holds(session, key)))
-    && (row.guard ?? []).every((g) => termTrue(session, event, g)))
-}
-
-function openingSurfaceName(event: Loose): unknown {
-  return event['type'] === 'watermarkEntryPressed' ? UNLOCK_SURFACE : event['surfaceName']
-}
-
-// Why: an open -> open cell rewrites surfaceName only when it replaces the surface, and those
-// cells are the ones that tell the replaced surface it closed.
-function surfaceNameAfter(session: ScreenSession, event: Loose): unknown {
-  const surface = screenOf(session)['openSurfaceState'] as Loose
-  const row = landingsOn(session, event, 'openSurfaceStateMachine')[0]
-  if (row === undefined) return surface['kind'] === 'open' ? surface['surfaceName'] : null
-  if (row.to !== 'self') return row.to[0] === 'openSurfaceStateMachine.open' ? openingSurfaceName(event) : null
-  return row.effect?.name === 'tellFlowSurfaceClosed' ? openingSurfaceName(event) : surface['surfaceName']
 }
 
 type Firing = { row: TnRow; axes: string[] }
@@ -406,10 +373,11 @@ function stateRow(key: string): SmRow | undefined {
 }
 
 // Spec: SD-1, SD-3
-function cellEffects(session: ScreenSession, row: TnRow, event: Loose): string[] {
-  const own = row.effect === null ? [] : [row.effect.name]
-  if (row.to === 'self') return own
-  const crossing: { exits: string[]; entries: string[] } = { exits: [], entries: [] }
+// Why: the exits a cell runs (innermost first) and the entries (outermost first), as UML runs them;
+// a transition to itself neither enters nor leaves.
+function crossingOf(session: ScreenSession, row: TnRow, event: Loose): { exits: StateEffect[]; entries: StateEffect[] } {
+  const crossing: { exits: StateEffect[]; entries: StateEffect[] } = { exits: [], entries: [] }
+  if (row.to === 'self') return crossing
   for (const to of row.to) {
     const machine = to.split('.')[0] ?? ''
     const now = kindPath(screenOf(session)[axisAndPath(to).axis])
@@ -418,14 +386,67 @@ function cellEffects(session: ScreenSession, row: TnRow, event: Loose): string[]
     while (common < now.length && common < next.length && now[common] === next[common]) common += 1
     for (let depth = now.length; depth > common; depth -= 1) {
       const exit = stateRow(`${machine}.${now.slice(0, depth).join('.')}`)?.exit
-      if (exit !== undefined) crossing.exits.push(exit.effect)
+      if (exit !== undefined) crossing.exits.push(exit)
     }
     for (let depth = common + 1; depth <= next.length; depth += 1) {
       const entry = stateRow(`${machine}.${next.slice(0, depth).join('.')}`)?.entry
-      if (entry !== undefined) crossing.entries.push(entry.effect)
+      if (entry !== undefined) crossing.entries.push(entry)
     }
   }
-  return [...crossing.exits, ...own, ...crossing.entries]
+  return crossing
+}
+
+function effectsOf(list: readonly StateEffect[]): string[] {
+  return list.flatMap((one) => (one.effect === undefined ? [] : [one.effect]))
+}
+
+function cellEffects(session: ScreenSession, row: TnRow, event: Loose): string[] {
+  const own = row.effect === null ? [] : [row.effect.name]
+  const crossing = crossingOf(session, row, event)
+  return [...effectsOf(crossing.exits), ...own, ...effectsOf(crossing.entries)]
+}
+
+// Spec: SD-1
+// Why: an exit / entry with `raises` runs no effect; it raises an event of the same region.
+function raisedBy(session: ScreenSession, row: TnRow, event: Loose): string[] {
+  const crossing = crossingOf(session, row, event)
+  return [...crossing.exits, ...crossing.entries].flatMap((one) => (one.raises === undefined ? [] : [one.raises]))
+}
+
+function raisedEvent(key: string): Loose {
+  const ev = EVENTS.find((one) => one.key === key)
+  if (ev === undefined) throw new Error(`a state raises ${key}, which region ${ROOT} does not define`)
+  if (ev.carries.length > 0) throw new Error(`the raised event ${key} carries values this oracle cannot tell`)
+  return { type: key }
+}
+
+// Why: the session one step produced, as far as the table tells it: each axis a cell moves stands on
+// the cell's target kind (a raised event's cells read the kinds only).
+function predictedAfter(session: ScreenSession, rows: readonly Firing[], event: Loose): ScreenSession {
+  const axes: Record<string, Loose> = {}
+  for (const f of rows) {
+    if (f.row.to === 'self') continue
+    for (const to of f.row.to) axes[axisAndPath(to).axis] = nested(targetPath(to, event)) as Loose
+  }
+  return withAxes(session, axes)
+}
+
+type Stage = { readonly session: ScreenSession; readonly event: Loose; readonly rows: Firing[] }
+
+// Spec: SD-1
+// Why: a raised event is taken after the step that raised it (the schema's stateEffect), so the stages
+// are the event's own step, then each raised event's step on the session before it, recursively.
+function stagesOf(session: ScreenSession, event: Loose, depth = 0): { stages: Stage[]; end: ScreenSession } {
+  if (depth > 8) throw new Error(`raised events do not settle after ${String(event['type'])}`)
+  const rows = firingRows(session, event)
+  const stages: Stage[] = [{ session, event, rows }]
+  let end = predictedAfter(session, rows, event)
+  for (const key of rows.flatMap((f) => raisedBy(session, f.row, event))) {
+    const more = stagesOf(end, raisedEvent(key), depth + 1)
+    stages.push(...more.stages)
+    end = more.end
+  }
+  return { stages, end }
 }
 
 function isAxis(value: unknown): boolean {
@@ -434,9 +455,12 @@ function isAxis(value: unknown): boolean {
 
 // Spec: SD-3, SF-3
 function expectStepMatchesManuscript(session: ScreenSession, event: Loose): void {
-  const rows = firingRows(session, event)
-  const claimed = rows.flatMap((f) => f.axes)
-  expect(new Set(claimed).size, `rows share an axis: ${rows.map((f) => f.row.id).join(', ')}`).toBe(claimed.length)
+  const { stages } = stagesOf(session, event)
+  for (const stage of stages) {
+    const claimed = stage.rows.flatMap((f) => f.axes)
+    expect(new Set(claimed).size, `rows share an axis: ${stage.rows.map((f) => f.row.id).join(', ')}`).toBe(claimed.length)
+  }
+  const rows = stages.flatMap((stage) => stage.rows.map((f) => ({ ...f, stage })))
 
   const result = step(session, event)
   if (rows.length === 0) {
@@ -448,10 +472,11 @@ function expectStepMatchesManuscript(session: ScreenSession, event: Loose): void
   const before = screenOf(session)
   const after = screenOf(result.state)
   for (const axis of Object.keys(before).filter((k) => isAxis(before[k]))) {
-    const row = rows.find((f) => f.axes.includes(axis))?.row
-    if (row !== undefined) {
-      const to = (row.to as readonly string[]).find((k) => axisAndPath(k).axis === axis) as string
-      expect(kindPath(after[axis]), `${row.id}: ${axis} lands on ${to}`).toEqual(targetPath(to, event))
+    // Why: a raised event's cell moves the axis after the step that raised it, so the last mover wins.
+    const moved = [...rows].reverse().find((f) => f.axes.includes(axis))
+    if (moved !== undefined) {
+      const to = (moved.row.to as readonly string[]).find((k) => axisAndPath(k).axis === axis) as string
+      expect(kindPath(after[axis]), `${moved.row.id}: ${axis} lands on ${to}`).toEqual(targetPath(to, moved.stage.event))
       continue
     }
     const selfRow = rows.find(
@@ -464,7 +489,7 @@ function expectStepMatchesManuscript(session: ScreenSession, event: Loose): void
     }
   }
 
-  const expected = rows.flatMap((f) => cellEffects(session, f.row, event)).sort()
+  const expected = rows.flatMap((f) => cellEffects(f.stage.session, f.row, f.stage.event)).sort()
   const effects = result.effects.map((e) => e as unknown as Loose)
   expect(effects.map((e) => String(e['type'])).sort(), `effects of ${rows.map((f) => f.row.id).join(', ')}`).toEqual(
     expected,
@@ -562,6 +587,48 @@ describe('SD-3 guards across two machines: openSurfaceState and propertiesPanelC
       expectStepMatchesManuscript(session, { type: 'surfaceCloseAsked', target })
     },
   )
+})
+
+const PANEL = 'propertiesPanelContentStateMachine'
+const PANEL_AXIS = axisAndPath(`${PANEL}.hidden`).axis
+const SETTINGS_SHOWN_KEY = `${PANEL}.documentSettingsDisplayed`
+const SETTINGS_LEFT = stateRow(SETTINGS_SHOWN_KEY)?.exit?.raises
+// Why: the receivers are read from the table: every cell on the raised event, standing on the state it leaves.
+const LEFT_CELLS = TRANSITIONS.filter((row) => row.event === SETTINGS_LEFT && row.to !== 'self')
+const HELD_DRAFTS = LEFT_CELLS.map((row) => row.from[0]?.[0] as string)
+const PANEL_EVENTS = [...new Set(TRANSITIONS.filter((row) => row.from.some((conj) => conj[0]?.startsWith(`${PANEL}.`) === true)).map((row) => row.event))]
+const PANEL_LEAVES = leafStates.filter((s) => s.key.startsWith(`${PANEL}.`)).map((s) => s.key)
+
+// Spec: FR-072, FR-156, FR-157, FR-159, SD-1
+describe('DFC-3742 (T-280, rule 07 R4): leaving documentSettingsDisplayed raises documentSettingsLeft, and the held drafts drop in the same call', () => {
+  it('premise: the exit of documentSettingsDisplayed raises documentSettingsLeft, and three drafts take it', () => {
+    expect(SETTINGS_LEFT).toBe('documentSettingsLeft')
+    expect(stateRow(SETTINGS_SHOWN_KEY)?.exit?.effect, 'a raised event is not an effect').toBeUndefined()
+    expect(HELD_DRAFTS.map((key) => key.split('.')[0]).sort()).toEqual([
+      'baseTimeZoneDraftStateMachine',
+      'timeShiftDraftStateMachine',
+      'wholeScheduleShiftDraftStateMachine',
+    ])
+  })
+
+  const cases = PANEL_LEAVES.flatMap((panel) =>
+    EVENTS.filter((ev) => PANEL_EVENTS.includes(ev.key)).flatMap((ev) =>
+      eventVariants(ev).map((event) => [`${panel} x ${ev.id}${describeCarried(event, 'type')}`, panel, event] as const),
+    ),
+  )
+
+  it.each(cases)('drafts held, %s', (_, panel, event) => {
+    const session = sessionIn(...HELD_DRAFTS, panel)
+    expectStepMatchesManuscript(session, event)
+    const before = screenOf(session)
+    const after = screenOf(step(session, event).state)
+    const left = kindPath(before[PANEL_AXIS])[0] === 'documentSettingsDisplayed' && kindPath(after[PANEL_AXIS])[0] !== 'documentSettingsDisplayed'
+    for (const row of LEFT_CELLS) {
+      const axis = axisAndPath(row.from[0]?.[0] as string).axis
+      if (left) expect(kindPath(after[axis]), `the panel left the settings: ${row.id}`).toEqual(targetPath((row.to as readonly string[])[0] as string, {}))
+      else expect(after[axis], `the panel did not leave the settings: ${axis} is kept`).toBe(before[axis])
+    }
+  })
 })
 
 describe('IMPS-727 (CR-856): only the window closed and a replaced document drop the calendar draft; other surfaces keep it', () => {

@@ -42,7 +42,6 @@ export interface GuardScope {
   readonly region: string
   readonly values: Readonly<Record<string, unknown>>
   readonly event: Readonly<Record<string, unknown>>
-  readonly after?: (machine: string) => unknown
   readonly taskGroup?: Readonly<Record<string, unknown>>
   readonly functions?: Readonly<Record<string, GuardFunction>>
 }
@@ -53,7 +52,7 @@ type Node =
   | { readonly kind: 'path'; readonly segments: readonly string[] }
   | { readonly kind: 'field'; readonly of: Node; readonly name: string }
   | { readonly kind: 'call'; readonly name: string; readonly args: readonly Node[] }
-  | { readonly kind: 'state'; readonly after: boolean; readonly id: string }
+  | { readonly kind: 'state'; readonly id: string }
   | { readonly kind: 'not'; readonly of: Node }
   | { readonly kind: 'binary'; readonly op: string; readonly left: Node; readonly right: Node }
 
@@ -215,10 +214,12 @@ class Parser {
   private call(): Node {
     const name = this.name()
     this.take('(')
-    if (name === 'in' || name === 'inAfter') {
+    // Why: DFC-3742 took inAfter out of the guard language (xGuardLanguage.terms); only in(...) reads a state,
+    // so a stale inAfter(...) falls through to the function check and throws.
+    if (name === 'in') {
       const id = this.dotted()
       this.take(')')
-      return { kind: 'state', after: name === 'inAfter', id }
+      return { kind: 'state', id }
     }
     const arity = DECLARED_ARITY.get(name)
     if (arity === undefined) this.fail(`function ${name} is not in guardLanguage.functions`)
@@ -257,11 +258,7 @@ function machineOf(region: GuardRegion, name: string): ManuscriptMachine | undef
   return region.machines.find((m) => m.name === name)
 }
 
-function machineValue(scope: GuardScope, machine: ManuscriptMachine, useAfter: boolean): unknown {
-  if (useAfter) {
-    if (scope.after === undefined) throw new Error(`guard language: ${machine.name} after the step is asked, but the scope cannot tell it`)
-    return scope.after(machine.name)
-  }
+function machineValue(scope: GuardScope, machine: ManuscriptMachine): unknown {
   // Why: the machine is named `...StateMachine` and the value holding its current state `...State` (R4.4).
   const value = scope.values[machine.name.replace(/Machine$/, '')]
   if (value === undefined) throw new Error(`guard language: region ${scope.region} values hold no ${machine.name}`)
@@ -312,7 +309,7 @@ function fieldOf(of: unknown, name: string, where: string): unknown {
   return record[name]
 }
 
-function pathValue(scope: GuardScope, region: GuardRegion, segments: readonly string[], useAfter: boolean): unknown {
+function pathValue(scope: GuardScope, region: GuardRegion, segments: readonly string[]): unknown {
   const [head, ...rest] = segments
   if (head === undefined) throw new Error('guard language: an empty path')
   let value: unknown
@@ -333,19 +330,19 @@ function pathValue(scope: GuardScope, region: GuardRegion, segments: readonly st
     if (machine === undefined) throw new Error(`guard language: "${head}" is no term of region ${region.region}`)
     const [carry, ...more] = rest
     if (carry === undefined) throw new Error(`guard language: ${head} names no carried value`)
-    value = carriedOf(machine, machineValue(scope, machine, useAfter), carry)
+    value = carriedOf(machine, machineValue(scope, machine), carry)
     fields = more
   }
   for (const f of fields) value = fieldOf(value, f, segments.join('.'))
   return value
 }
 
-function stateHolds(scope: GuardScope, region: GuardRegion, id: string, useAfter: boolean): boolean {
+function stateHolds(scope: GuardScope, region: GuardRegion, id: string): boolean {
   const [name, ...path] = id.split('.')
   const machine = machineOf(region, name ?? '')
   if (machine === undefined) throw new Error(`guard language: in(${id}) names no machine of region ${region.region}`)
   if (!machine.states.some((s) => s.key === path.join('.'))) throw new Error(`guard language: ${machine.name} has no state ${path.join('.')}`)
-  const now = kindPath(machineValue(scope, machine, useAfter))
+  const now = kindPath(machineValue(scope, machine))
   return path.every((segment, i) => now[i] === segment)
 }
 
@@ -355,34 +352,33 @@ function asBoolean(value: unknown, what: string): boolean {
 }
 
 // Spec: SD-3
-function evaluate(node: Node, scope: GuardScope, region: GuardRegion, useAfter: boolean): unknown {
+function evaluate(node: Node, scope: GuardScope, region: GuardRegion): unknown {
   switch (node.kind) {
     case 'literal':
       return node.value
     case 'list':
-      return node.items.map((item) => evaluate(item, scope, region, useAfter))
+      return node.items.map((item) => evaluate(item, scope, region))
     case 'path':
-      return pathValue(scope, region, node.segments, useAfter)
+      return pathValue(scope, region, node.segments)
     case 'field':
-      return fieldOf(evaluate(node.of, scope, region, useAfter), node.name, node.name)
+      return fieldOf(evaluate(node.of, scope, region), node.name, node.name)
     case 'state':
-      return stateHolds(scope, region, node.id, useAfter || node.after)
+      return stateHolds(scope, region, node.id)
     case 'not':
-      return !asBoolean(evaluate(node.of, scope, region, useAfter), 'the operand of !')
+      return !asBoolean(evaluate(node.of, scope, region), 'the operand of !')
     case 'call': {
-      if (node.name === 'after') return evaluate(node.args[0] as Node, scope, region, true)
       const fn = scope.functions?.[node.name] ?? GUARD_FUNCTIONS[node.name]
       if (fn === undefined) throw new Error(`guard language: no test-side body for function ${node.name}`)
-      return fn(...node.args.map((a) => evaluate(a, scope, region, useAfter)))
+      return fn(...node.args.map((a) => evaluate(a, scope, region)))
     }
     case 'binary':
-      return binary(node, scope, region, useAfter)
+      return binary(node, scope, region)
   }
 }
 
-function binary(node: Extract<Node, { kind: 'binary' }>, scope: GuardScope, region: GuardRegion, useAfter: boolean): unknown {
-  const left = (): unknown => evaluate(node.left, scope, region, useAfter)
-  const right = (): unknown => evaluate(node.right, scope, region, useAfter)
+function binary(node: Extract<Node, { kind: 'binary' }>, scope: GuardScope, region: GuardRegion): unknown {
+  const left = (): unknown => evaluate(node.left, scope, region)
+  const right = (): unknown => evaluate(node.right, scope, region)
   switch (node.op) {
     case '||':
       return asBoolean(left(), 'the left of ||') || asBoolean(right(), 'the right of ||')
@@ -412,7 +408,7 @@ function binary(node: Extract<Node, { kind: 'binary' }>, scope: GuardScope, regi
 }
 
 export function evaluateCondition(condition: string, scope: GuardScope): unknown {
-  return evaluate(parseCondition(condition), scope, guardRegion(scope.region), false)
+  return evaluate(parseCondition(condition), scope, guardRegion(scope.region))
 }
 
 export function guardHolds(scope: GuardScope, name: string): boolean {
@@ -422,7 +418,7 @@ export function guardHolds(scope: GuardScope, name: string): boolean {
 }
 
 export function termHolds(scope: GuardScope, term: GuardTerm): boolean {
-  if (term.in !== undefined) return stateHolds(scope, guardRegion(scope.region), term.in, false)
+  if (term.in !== undefined) return stateHolds(scope, guardRegion(scope.region), term.in)
   if (term.name === undefined) throw new Error(`a guard term with neither name nor in: ${JSON.stringify(term)}`)
   return guardHolds(scope, term.name) !== (term.not === true)
 }

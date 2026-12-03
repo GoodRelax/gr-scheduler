@@ -409,12 +409,6 @@
     }
    },
    {
-    "form": "inAfter(<machine>.<state>)",
-    "meaning": {
-     "ja": "同じ出来事の 1 段を終えた後に、同じ領域のそのステートマシンがその状態か、その下の状態にいる"
-    }
-   },
-   {
     "form": "<function>(<argument>, ...)",
     "meaning": {
      "ja": "下の関数の値。引数の数は関数ごとに決まっている"
@@ -967,6 +961,20 @@
        }
       }
      ]
+    },
+    {
+     "key": "documentSettingsLeft",
+     "source": {
+      "kind": "sameRegion",
+      "rows": [
+       "FR-072",
+       "FR-156"
+      ],
+      "note": {
+       "ja": "プロパティパネルが文書設定を出さなくなった（`propertiesPanelContentStateMachine` が `documentSettingsDisplayed` を出た。その状態の exit が起こす）"
+      }
+     },
+     "carries": []
     },
     {
      "key": "createdNameSettled",
@@ -1737,16 +1745,6 @@
      "evidence": [
       "IC-52",
       "FR-036"
-     ]
-    },
-    {
-     "name": "isLeavingDocumentSettings",
-     "condition": "in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)",
-     "evidence": [
-      "FR-072",
-      "FR-156",
-      "FR-157",
-      "FR-159"
      ]
     },
     {
@@ -4959,7 +4957,17 @@
       "S-99h",
       "FR-072",
       "IC-17"
-     ]
+     ],
+     "exit": {
+      "raises": "documentSettingsLeft",
+      "evidence": [
+       "FR-072",
+       "FR-156"
+      ],
+      "note": {
+       "ja": "どの出方でも、文書設定の下書きを捨てさせる"
+      }
+     }
     }
    },
    "transitions": [
@@ -6257,120 +6265,13 @@
     {
      "source": "drafted",
      "target": "untouched",
-     "trigger": "surfaceCloseAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
+     "trigger": "documentSettingsLeft",
      "xEvidence": [
       "FR-072",
       "FR-156"
      ],
      "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "escapePressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "settingsEntryPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "propertiesOfChoiceAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "selectionMoved",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "createdNameSettled",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "settleKeyPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
+      "ja": "プロパティパネルが文書設定を出さなくなったので、下書きを捨てる"
      }
     },
     {
@@ -6397,42 +6298,12 @@
     },
     {
      "source": "untouched",
-     "trigger": "surfaceCloseAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "escapePressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "settingsEntryPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "propertiesOfChoiceAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "selectionMoved",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "createdNameSettled",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "settleKeyPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
      "trigger": "documentReplacedByOpenOrNew",
+     "handling": "ignore"
+    },
+    {
+     "source": "untouched",
+     "trigger": "documentSettingsLeft",
      "handling": "ignore"
     }
    ]
@@ -6547,120 +6418,13 @@
     {
      "source": "amountHeld",
      "target": "empty",
-     "trigger": "surfaceCloseAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
+     "trigger": "documentSettingsLeft",
      "xEvidence": [
       "FR-072",
-      "FR-157"
+      "FR-156"
      ],
      "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "escapePressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "settingsEntryPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "propertiesOfChoiceAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "selectionMoved",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "createdNameSettled",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "settleKeyPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
+      "ja": "プロパティパネルが文書設定を出さなくなったので、下書きを捨てる"
      }
     },
     {
@@ -6687,42 +6451,12 @@
     },
     {
      "source": "empty",
-     "trigger": "surfaceCloseAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "escapePressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "settingsEntryPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "propertiesOfChoiceAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "selectionMoved",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "createdNameSettled",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "settleKeyPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
      "trigger": "documentReplacedByOpenOrNew",
+     "handling": "ignore"
+    },
+    {
+     "source": "empty",
+     "trigger": "documentSettingsLeft",
      "handling": "ignore"
     }
    ]
@@ -6838,120 +6572,13 @@
     {
      "source": "dateHeld",
      "target": "empty",
-     "trigger": "surfaceCloseAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
+     "trigger": "documentSettingsLeft",
      "xEvidence": [
       "FR-072",
-      "FR-159"
+      "FR-156"
      ],
      "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "escapePressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "settingsEntryPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "propertiesOfChoiceAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "selectionMoved",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "createdNameSettled",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "settleKeyPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
+      "ja": "プロパティパネルが文書設定を出さなくなったので、下書きを捨てる"
      }
     },
     {
@@ -6978,42 +6605,12 @@
     },
     {
      "source": "empty",
-     "trigger": "surfaceCloseAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "escapePressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "settingsEntryPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "propertiesOfChoiceAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "selectionMoved",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "createdNameSettled",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "settleKeyPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
      "trigger": "documentReplacedByOpenOrNew",
+     "handling": "ignore"
+    },
+    {
+     "source": "empty",
+     "trigger": "documentSettingsLeft",
      "handling": "ignore"
     }
    ]

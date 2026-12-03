@@ -13,7 +13,7 @@ A judgment takes only what its condition reads, in this order:
   event   the event, narrowed to the events of the cells that name the guard
                                                -- event.<carry>
   after   the region's values once the same event's step is over
-                                               -- after(), inAfter()
+                                               -- after()
 
 How each form of `guardLanguage` is printed:
   <machine>.<carry>   a local const read before the expression: the value of
@@ -39,8 +39,8 @@ destructures only what its condition reads, in this order:
                                                -- event.<carry>
   <function>  each named function, in first-call order (a member of the input,
               since it reads the document) -- <function>(...)
-Such a region has no unsaved values: root.<carry>, <machine>.<carry>, in(),
-inAfter() and after() are refused.
+Such a region has no unsaved values: root.<carry>, <machine>.<carry>, in()
+and after() are refused.
 """
 
 
@@ -217,12 +217,8 @@ class Judgment(object):
             if self.region.holds_document_data:
                 raise ValueError('%s: in() reads an unsaved state, which a documentData region has none of'
                                  % self.name)
-            var = 'after' if node[1] == 'inAfter' else 'values'
-            if var == 'after':
-                self.reads_after = True
-            else:
-                self.reads_values = True
-            return '(%s)' % self.state_test(var, node[2])
+            self.reads_values = True
+            return '(%s)' % self.state_test('values', node[2])
         if kind == 'not':
             return '!%s' % self.wrapped(self.emit(node[1]))
         if kind in ('&&', '||'):

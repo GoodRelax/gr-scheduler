@@ -113,7 +113,7 @@ def transition_label(event, branch):
 
 
 def moments(state):
-    return ['%s / %s' % (moment, state[moment]['effect'])
+    return ['%s / %s' % (moment, state[moment].get('effect') or 'raise ' + state[moment]['raises'])
             for moment in ('entry', 'exit') if moment in state]
 
 
