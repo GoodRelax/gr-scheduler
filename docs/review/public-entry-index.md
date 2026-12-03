@@ -1271,18 +1271,37 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `readMonotonicMs` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readMonotonicMs` | -- | function readMonotonicMs(): number |
 | `readSystemStandardTimeZone` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readSystemStandardTimeZone` | -- | function readSystemStandardTimeZone(): StandardTimeZoneKey |
 | `readToday` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readToday` | -- | function readToday(): string |
+| `CommandPalettePlace` | file only | type | `src/framework/single-html-shell/command-palette-place.ts#CommandPalettePlace` | -- | type CommandPalettePlace = ReturnType<typeof commandPalettePlaceOf> |
+| `commandPalettePlaceOf` | file only | function | `src/framework/single-html-shell/command-palette-place.ts#commandPalettePlaceOf` | -- | function commandPalettePlaceOf() |
+| `PALETTE_GRAB_BAND_ENTRY` | file only | const | `src/framework/single-html-shell/command-palette-place.ts#PALETTE_GRAB_BAND_ENTRY` | -- | const PALETTE_GRAB_BAND_ENTRY: IconId = 'IC-53' |
+| `paletteCornerInWindow` | file only | function | `src/framework/single-html-shell/command-palette-place.ts#paletteCornerInWindow` | -- | function paletteCornerInWindow( corner: { readonly x: number; readonly y: number }, bandSize: { readonly width: number; readonly height: number }, windowSize... |
+| `paletteCornerOf` | file only | function | `src/framework/single-html-shell/command-palette-place.ts#paletteCornerOf` | -- | function paletteCornerOf( draggedTo: { readonly x: number; readonly y: number } \| null, regions: ScreenRegions, env: FrameEnvironment, ): { readonly x: numbe... |
 | `copiedForPasteOf` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#copiedForPasteOf` | -- | function copiedForPasteOf(chosenTaskGroups: readonly string[], selected: Selection): SelectionCopied \| null |
 | `CopyAndPasteHands` | file only | type | `src/framework/single-html-shell/copy-and-paste.ts#CopyAndPasteHands` | -- | type CopyAndPasteHands = Pick< |
 | `copyForPaste` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#copyForPaste` | -- | function copyForPaste(hands: CopyAndPasteHands): void |
 | `isPasteRefusedFor` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#isPasteRefusedFor` | -- | function isPasteRefusedFor(chosenTaskGroups: readonly string[]): boolean |
 | `landCopyDrag` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#landCopyDrag` | -- | function landCopyDrag( hands: CopyAndPasteHands, bundle: readonly DocumentCommand[], picked: Selection, frame: FrameValues, ): void |
 | `pasteWhatWasCopied` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#pasteWhatWasCopied` | -- | function pasteWhatWasCopied(hands: CopyAndPasteHands, frame: FrameValues): void |
+| `answerDelayDiagnosticsEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#answerDelayDiagnosticsEntry` | -- | function answerDelayDiagnosticsEntry(entry: IconId, surface: string \| null, press: DelayDiagnosticsPress): boolean \| null |
+| `DelayDiagnosticsDrawing` | file only | type | `src/framework/single-html-shell/delay-diagnostics-hold.ts#DelayDiagnosticsDrawing` | -- | type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]> |
+| `DelayDiagnosticsHold` | file only | type | `src/framework/single-html-shell/delay-diagnostics-hold.ts#DelayDiagnosticsHold` | -- | type DelayDiagnosticsHold = ReturnType<typeof delayDiagnosticsHoldOf> |
+| `delayDiagnosticsHoldOf` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#delayDiagnosticsHoldOf` | -- | function delayDiagnosticsHoldOf() |
+| `delayDiagnosticsNow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#delayDiagnosticsNow` | -- | function delayDiagnosticsNow(parts: DiagnosticsParts): HeldDelayDiagnostics \| null |
+| `FixLogSource` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-hold.ts#FixLogSource` | -- | interface FixLogSource |
+| `HeldDelayDiagnostics` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-hold.ts#HeldDelayDiagnostics` | -- | interface HeldDelayDiagnostics |
+| `isDelayDiagnosticsReportOpen` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#isDelayDiagnosticsReportOpen` | -- | function isDelayDiagnosticsReportOpen(isDelayDiagnosticsShown: boolean, report: DelayDiagnosticsReportWindow \| null): boolean |
+| `proposalsNotIssuedSinceRun` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#proposalsNotIssuedSinceRun` | -- | function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): read... |
+| `reportHeldNow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#reportHeldNow` | -- | function reportHeldNow( parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession'>, window: DelayDiagnosticsReportWindow \| null, fixTablesOf: () => DelayF... |
+| `showDelayDiagnostics` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#showDelayDiagnostics` | -- | function showDelayDiagnostics(parts: DiagnosticsParts, isShown: boolean): void |
+| `showDiagnosisRow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#showDiagnosisRow` | -- | function showDiagnosisRow(parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession' \| 'shownTasks'>, taskUid: number): void |
 | `answerDelayDiagnosticsReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#answerDelayDiagnosticsReportEntry` | -- | function answerDelayDiagnosticsReportEntry( entry: IconId, filterColumn: string \| null, held: ReportHeld \| null, outlets: ReportOutlets, listed?: readonly st... |
+| `answerReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#answerReportEntry` | -- | function answerReportEntry(parts: ReportEntryParts, entry: IconId, filterColumn: string \| null, listed?: readonly string[] \| null): boolean |
 | `DELAY_DIAGNOSTICS_REPORT_SURFACE` | file only | const | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#DELAY_DIAGNOSTICS_REPORT_SURFACE` | -- | const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report' |
 | `DelayFixTables` | file only | type | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#DelayFixTables` | -- | type DelayFixTables = NonNullable<Parameters<typeof delayDiagnosticsReportAfterEntry>[4]['fixTables']> |
 | `delayFixTablesKeeper` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#delayFixTablesKeeper` | -- | function delayFixTablesKeeper() |
 | `DelayFixTelling` | file only | type | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#DelayFixTelling` | -- | type DelayFixTelling = NonNullable<DelayFixTables['telling']> |
 | `jumpLandingOf` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#jumpLandingOf` | -- | function jumpLandingOf(cell: NonNullable<ScreenPart['searchJumpTarget']>) |
+| `reportBeforeJumpOf` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#reportBeforeJumpOf` | -- | function reportBeforeJumpOf(parts: ReportEntryParts) |
 | `ReportHeld` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#ReportHeld` | -- | interface ReportHeld |
 | `ReportOutlets` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#ReportOutlets` | -- | interface ReportOutlets |
 | `withoutDelayFixes` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#withoutDelayFixes` | -- | function withoutDelayFixes(window: DelayDiagnosticsReportWindow): DelayDiagnosticsReportWindow |
@@ -1345,27 +1364,26 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentApiWiring` | file only | type | `src/framework/single-html-shell/frame-loop.ts#AgentApiWiring` | -- | type AgentApiWiring = Parameters<typeof installAgentApi>[0] |
 | `CONFIRMATION_MANNER` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#CONFIRMATION_MANNER` | -- | const CONFIRMATION_MANNER = 'NT-7' |
 | `ConfirmationQuestion` | file only | type | `src/framework/single-html-shell/outcome-notices-and-questions.ts#ConfirmationQuestion` | -- | type ConfirmationQuestion = FileFlowQuestion['question'] |
-| `DelayDiagnosticsDrawing` | file only | type | `src/framework/single-html-shell/frame-loop.ts#DelayDiagnosticsDrawing` | -- | type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]> |
 | `discardQuestionOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#discardQuestionOf` | -- | function discardQuestionOf(discarded: Document): FileFlowQuestion |
 | `dualCursorFollowingIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#dualCursorFollowingIn` | -- | function dualCursorFollowingIn(session: ScreenSession): DualCursorSide \| null |
 | `EDITED_BY_SCREEN` | file only | const | `src/framework/single-html-shell/frame-loop.ts#EDITED_BY_SCREEN` | -- | const EDITED_BY_SCREEN = 'user' |
 | `FIELD_FOCUS_WITHDRAWING_KEYS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#FIELD_FOCUS_WITHDRAWING_KEYS` | -- | const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([ESCAPE_KEY, 'Tab']) |
-| `FixLogSource` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FixLogSource` | -- | interface FixLogSource |
 | `FOCUS_ON_DOCUMENT_BODY` | file only | const | `src/framework/single-html-shell/interaction-record.ts#FOCUS_ON_DOCUMENT_BODY` | -- | const FOCUS_ON_DOCUMENT_BODY = 'body' |
 | `FrameEnvironment` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameEnvironment` | -- | interface FrameEnvironment |
 | `FrameLoop` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoop` | -- | interface FrameLoop |
 | `frameLoop` | file only | function | `src/framework/single-html-shell/frame-loop.ts#frameLoop` | -- | function frameLoop( surface: SvgSurface, first: Document, env: FrameEnvironment, screen?: ScreenWiring, files?: FileStore, showPointerShape?: ShowPointerShap... |
 | `FrameLoopHands` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoopHands` | -- | interface FrameLoopHands |
+| `FrameLoopParts` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoopParts` | -- | interface FrameLoopParts extends FrameLoopHands |
 | `FrameValues` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameValues` | -- | interface FrameValues |
 | `FullScreenHost` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FullScreenHost` | -- | interface FullScreenHost |
 | `HandedImport` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#HandedImport` | -- | interface HandedImport |
 | `HEIGHT_CEILING_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#HEIGHT_CEILING_REASON` | -- | const HEIGHT_CEILING_REASON: NoticeReason = 'RS-43' |
-| `HeldDelayDiagnostics` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#HeldDelayDiagnostics` | -- | interface HeldDelayDiagnostics |
 | `HeldDocumentCall` | file only | type | `src/framework/single-html-shell/frame-loop.ts#HeldDocumentCall` | -- | type HeldDocumentCall = Extract<ReplacementCall, { readonly row: 'RD-6' }> |
 | `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
 | `isQuestionAskedIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isQuestionAskedIn` | -- | function isQuestionAskedIn(session: ScreenSession): boolean |
 | `isSameEnvironment` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSameEnvironment` | -- | function isSameEnvironment(one: FrameEnvironment, other: FrameEnvironment): boolean |
 | `isSizeSettled` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSizeSettled` | -- | function isSizeSettled(env: FrameEnvironment): boolean |
+| `itemKeyOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#itemKeyOf` | -- | function itemKeyOf(item: Hit['item']): string |
 | `MergeCandidateLine` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeCandidateLine` | -- | type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number] |
 | `MergeChoices` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeChoices` | -- | type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']> |
 | `MergeMapping` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeMapping` | -- | type MergeMapping = NonNullable<MergeChoices['mapping']> |
@@ -1376,7 +1394,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `noWorkingWeekdayReason` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#noWorkingWeekdayReason` | -- | function noWorkingWeekdayReason(document: Document): StartupNoticeReason \| null |
 | `OPEN_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#OPEN_CHOOSER_ROW` | -- | const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56' |
 | `openSurfaceNameIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#openSurfaceNameIn` | -- | function openSurfaceNameIn(session: ScreenSession): string \| null |
-| `paletteCornerInWindow` | file only | function | `src/framework/single-html-shell/frame-loop.ts#paletteCornerInWindow` | -- | function paletteCornerInWindow( corner: { readonly x: number; readonly y: number }, bandSize: { readonly width: number; readonly height: number }, windowSize... |
 | `panelShowingIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#panelShowingIn` | -- | function panelShowingIn(session: ScreenSession): PanelShowing |
 | `placeWithTop` | file only | function | `src/framework/single-html-shell/frame-loop.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
 | `PointerFacing` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerFacing` | -- | type PointerFacing = 'start' \| 'end' |
@@ -1384,7 +1401,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PointerRow` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerRow` | -- | type PointerRow = \| 'PK-1' \| 'PK-3' \| 'PK-4' \| 'PK-5' \| 'PK-7' \| 'PK-8' \| 'PK-9' \| 'PK-10' \| 'PK-11' \| 'PK-12' \| 'PK-13' |
 | `pointerRowOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerRowOf` | -- | function pointerRowOf(hit: Grabbed \| null, isArmed: boolean): PointerRow \| null |
 | `PointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShape` | -- | type PointerShape = \| 'default' \| 'copy' \| 'grabbing' \| 'grab' \| 'pointer' \| 'col-resize' \| 'move' \| 'ew-resize' \| 'ns-resize' \| 'nwse-resize' \| 'nesw-resize' |
-| `proposalsNotIssuedSinceRun` | file only | function | `src/framework/single-html-shell/frame-loop.ts#proposalsNotIssuedSinceRun` | -- | function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): read... |
 | `REPORT_RESTORE_ENTRY` | file only | const | `src/framework/single-html-shell/frame-loop.ts#REPORT_RESTORE_ENTRY` | -- | const REPORT_RESTORE_ENTRY: IconId = 'IC-131' |
 | `ScreenViewReadingsTaken` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenViewReadingsTaken` | -- | interface ScreenViewReadingsTaken |
 | `ScreenWiring` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenWiring` | -- | interface ScreenWiring |
@@ -1434,6 +1450,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `parentTaskHoldOf` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#parentTaskHoldOf` | -- | function parentTaskHoldOf() |
 | `ParentTaskReadings` | file only | type | `src/framework/single-html-shell/parent-task-hold.ts#ParentTaskReadings` | -- | type ParentTaskReadings = Pick<ScreenViewReadings, 'isDelayDiagnosticsShown' \| 'isParentTaskLinksShown'> & |
 | `selectionOfParentChoice` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#selectionOfParentChoice` | -- | function selectionOfParentChoice(mixed: Selection, answer: string): Selection |
+| `collectPress` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#collectPress` | -- | function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: PointerInput, frame: FrameValues, on: ScreenPart \| null): PointerPress |
+| `heldWholeOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#heldWholeOf` | -- | function heldWholeOf(press: PointerPress \| null): HeldWholes \| null |
+| `HeldWholes` | file only | interface | `src/framework/single-html-shell/pointer-press-hold.ts#HeldWholes` | -- | interface HeldWholes |
+| `POINTER_RELEASED` | file only | const | `src/framework/single-html-shell/pointer-press-hold.ts#POINTER_RELEASED` | -- | const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' } |
+| `PointerPressHold` | file only | type | `src/framework/single-html-shell/pointer-press-hold.ts#PointerPressHold` | -- | type PointerPressHold = ReturnType<typeof pointerPressHoldOf> |
+| `pointerPressHoldOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#pointerPressHoldOf` | -- | function pointerPressHoldOf() |
+| `PRESS_INTERRUPTED` | file only | const | `src/framework/single-html-shell/pointer-press-hold.ts#PRESS_INTERRUPTED` | -- | const PRESS_INTERRUPTED: SessionEvent = { type: 'pressInterrupted' } |
+| `pressedOnOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#pressedOnOf` | -- | function pressedOnOf(on: ScreenPart \| null, hit: Hit \| null): PressedOn \| null |
 | `Grabbed` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#Grabbed` | -- | type Grabbed = NonNullable<ReturnType<typeof itemAtPointer>> |
 | `GrabbedArea` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#GrabbedArea` | -- | type GrabbedArea = Grabbed['grab'] |
 | `PointerShapeHands` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShapeHands` | -- | type PointerShapeHands = Pick<FrameLoopHands, 'readPressed' \| 'readSession'> |
@@ -2458,4 +2482,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 956 more are exported by a file and not by its entry.
+Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 980 more are exported by a file and not by its entry.

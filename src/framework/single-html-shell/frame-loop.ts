@@ -4,7 +4,6 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { FixLogRow } from '../../entity/document-model/schedule/schedule'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {
@@ -22,18 +21,14 @@ import {
 } from '../../entity/document-model/edit-history/edit-history'
 import {
   dateTextOf,
-  delayDiagnosticsReportRows,
-  diagnosedMarkerRowsOf,
   utcOffsetOfKey,
   textOfDayEnd,
   textOfDayStart,
-  type DelayDiagnosticsReport,
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import {
   answersAtPointer,
   grabSizesOf,
-  itemAtPointer,
   pointerWalkOf,
   selectionWithinDrawnTaskGroups,
   type Hit,
@@ -85,14 +80,12 @@ import {
   advanceScreenSession,
   calendarCommandOf,
   emptyScreenSession,
-  tableViewOf,
   type FileFlowImportAnswer,
   type FileFlowOpenRoute,
   type FileFlowOwedAction,
   type FileFlowSurfaceName,
   type FileFlowWriteForm,
   type NoticeReason,
-  type PressedOn,
   type PropertiesSubject,
   type ScreenSession,
   type ScreenValues,
@@ -107,7 +100,6 @@ import {
   type OpenChoice,
 } from '../../use-case/import-document/import-document'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
-import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
 import { logAgentChangeTakenBack } from './page-log'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
@@ -133,7 +125,6 @@ import {
   isCombo,
   isLandingMarkKeptBy,
   isTypedIntoSearchWord,
-  pressedRowOf,
   screenEventFromInput,
   selectionFromInput,
   fitWrites,
@@ -151,7 +142,6 @@ import {
   nextSearchPanelTextSizeStep,
   rulerWeekdayWords,
   searchPanelAfterFilterEntry,
-  delayDiagnosticsReportShowingRow,
   resourceListListedUidsOf,
   HOLIDAY_SETTINGS_SURFACE,
   holidaySettingsAfterEntry,
@@ -166,7 +156,6 @@ import {
   panelFacesOf,
   type DisplayLanguage,
   type ExportFormatId,
-  type HorizontalWhole,
   type IconId,
   type PanelFace,
   type RaisedConfirmation,
@@ -176,7 +165,6 @@ import {
   type ScreenView,
   type ScreenViewReadings,
   type SearchFilterChange,
-  type VerticalWhole,
   imageToJsonPromptText,
   imageToJsonSchemaFile,
   converterAddress,
@@ -201,12 +189,7 @@ import {
   type ShowPointerShape,
 } from './pointer-shape'
 import { copyForPaste, landCopyDrag, pasteWhatWasCopied } from './copy-and-paste'
-import {
-  DELAY_DIAGNOSTICS_REPORT_SURFACE,
-  answerDelayDiagnosticsReportEntry,
-  type DelayFixTables,
-  type DelayFixTelling,
-} from './delay-diagnostics-report-window'
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE, answerReportEntry, reportBeforeJumpOf } from './delay-diagnostics-report-window'
 import {
   answerOpenChoice,
   answerSettledFormat,
@@ -219,6 +202,7 @@ import {
   OPEN_ROUTE_REOPEN,
   GREATEST_KNOWN_SCHEMA_VERSION,
   type CarriedFixBundle,
+  type DocumentFileFlow,
 } from './document-file-flow'
 import {
   askTimeShift,
@@ -239,15 +223,13 @@ import {
 } from './field-entry'
 import { frameClockWakesOf, noticeTimersOf, repeatTimesOfHeldEntry } from './frame-clock-wakes'
 import {
-  heldPropertyPanelWidthOf,
   isLeavingTaskGroupArea,
   marqueeRect,
-  previewOfHeldPress,
   tentativeDependencyOf,
 } from './held-press-preview'
 import { beneathPictureHoldOf } from './beneath-picture-hold'
 import { parentTaskHoldOf } from './parent-task-hold'
-import { shownTasksHoldOf } from './shown-tasks-hold'
+import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import {
   answerTableWindowEntry,
   type ResourceListWindow,
@@ -312,6 +294,26 @@ import {
   type DrawnPicture,
   type PictureInputs,
 } from './drawn-picture-hold'
+import { commandPalettePlaceOf, paletteCornerOf, type CommandPalettePlace } from './command-palette-place'
+import {
+  POINTER_RELEASED,
+  PRESS_INTERRUPTED,
+  collectPress,
+  heldWholeOf,
+  pointerPressHoldOf,
+  pressedOnOf,
+  type HeldWholes,
+  type PointerPressHold,
+} from './pointer-press-hold'
+import {
+  answerDelayDiagnosticsEntry,
+  delayDiagnosticsHoldOf,
+  delayDiagnosticsNow,
+  isDelayDiagnosticsReportOpen,
+  showDelayDiagnostics,
+  showDiagnosisRow,
+  type DelayDiagnosticsHold,
+} from './delay-diagnostics-hold'
 
 export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
@@ -353,6 +355,8 @@ export {
   standingNoticesIn,
 } from './screen-session-queries'
 export { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+export { paletteCornerInWindow } from './command-palette-place'
+export { proposalsNotIssuedSinceRun } from './delay-diagnostics-hold'
 
 export interface FrameEnvironment {
   readonly width: number
@@ -495,6 +499,18 @@ export interface FrameLoopHands {
   exportScene(): ExportSceneWithCapStop | null
 }
 
+// Why: built once beside the hands; a sibling's top-level function reads the closure's holders through it.
+export interface FrameLoopParts extends FrameLoopHands {
+  readonly pointerPress: PointerPressHold
+  readonly palettePlace: CommandPalettePlace
+  readonly delayDiagnostics: DelayDiagnosticsHold
+  readonly windows: ReturnType<typeof heldWindowsOf>
+  readonly shownTasks: ShownTasksHold
+  readonly documentFileFlow: DocumentFileFlow
+  readonly owedJump: ReturnType<typeof owedJumpHolder>
+  openField(row: string): void
+}
+
 const BYTES_PER_MEGABYTE = 1024 * 1024
 
 export const HISTORY_LIMITS: HistoryLimits = {
@@ -526,8 +542,6 @@ function isConfirmationAnswerKey(key: string): boolean {
 
 const NEW_DOCUMENT_ENTRY: IconId = 'IC-98'
 
-const PALETTE_GRAB_BAND_ENTRY: IconId = 'IC-53'
-
 const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
 
 const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
@@ -546,53 +560,9 @@ const SEARCH_TEXT_SIZE_ENTRY: IconId = 'IC-127'
 export const SEARCH_FILTER_ENTRY: IconId = 'IC-122'
 const SEARCH_CLEAR_ENTRY: IconId = 'IC-153'
 
-const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'
-const RE_DIAGNOSE_ENTRY: IconId = 'IC-168'
 const PROGRESS_MARKER_ENTRY: IconId = 'IC-40'
 
-export type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]>
-
-export interface HeldDelayDiagnostics {
-  readonly of: Document
-  readonly report: DelayDiagnosticsReport
-  readonly drawing: DelayDiagnosticsDrawing
-  readonly reportTaskUids: ReadonlySet<number>
-  readonly markedTaskUids: ReadonlySet<number>
-  readonly fixLogAtRun: ReadonlySet<FixLogRow>
-}
-
 const NO_MARKED_TASKS: ReadonlySet<number> = new Set()
-
-// Spec: FR-130, FR-133, PE-8, T-315, S-3, IMPS-545, IMPS-549
-// Why: made only on a run (IC-107, IC-168), never on an edit.
-/** @purity pure */
-function delayDiagnosticsOf(document: Document, fixLogAtRun: ReadonlySet<FixLogRow>): HeldDelayDiagnostics {
-  const report = delayDiagnosisOf(document)
-  const symbolByUid = new Map(diagnosedMarkerRowsOf(report, document.scheduleData))
-  const reportTaskUids = new Set(delayDiagnosticsReportRows(report, document.scheduleData).map((row) => row.taskUid))
-  return { of: document, report, drawing: { shown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
-}
-
-// Spec: IMPS-560
-/** @purity pure */
-function heldAfterMarkerOperated(held: HeldDelayDiagnostics | null, taskUid: number | null): HeldDelayDiagnostics | null {
-  if (held === null || taskUid === null || !held.markedTaskUids.has(taskUid)) return held
-  const symbolByUid = new Map(held.drawing.symbolByUid)
-  symbolByUid.delete(taskUid)
-  return { ...held, drawing: { ...held.drawing, symbolByUid }, markedTaskUids: new Set(symbolByUid.keys()) }
-}
-
-type DelayFixSubjectKey = Pick<FixLogRow, 'fixRow' | 'findingRow' | 'taskUid' | 'column'>
-
-// Spec: RW-16, FR-130, FR-155
-/** @purity pure */
-export function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): readonly R[] {
-  const issued = log.filter((one) => !logAtRun.has(one))
-  if (issued.length === 0) return proposals
-  const isIssued = (row: R): boolean =>
-    issued.some((one) => one.fixRow === row.fixRow && one.findingRow === row.findingRow && one.taskUid === row.taskUid && one.column === row.column)
-  return proposals.filter((row) => !isIssued(row))
-}
 
 // Why: the same objects come back while no input moved, so the pointer walk held per drawn geometry is not rebuilt.
 /** @purity pure */
@@ -662,14 +632,6 @@ function zoomEntranceEndsHoldOf() {
   }
 }
 
-// Spec: PTD-1
-/** @purity pure */
-function followedPressOf(press: PointerPress | null, input: HumanInput, isFollowing: boolean): PointerPress | null {
-  if (!isFollowing || press === null || input.kind !== 'pointer' || input.phase !== 'move') return press
-  const isDragged = press.on === null ? press.pressRow === 'PTD-1' : press.on.scrollbarAxis !== undefined
-  return isDragged ? { ...press, followedTo: { x: input.x, y: input.y } } : press
-}
-
 /** @purity pure */
 function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): { readonly told: string | null; readonly isNew: boolean } {
   const capStop = layout.stackSafetyCapReached
@@ -697,8 +659,6 @@ const DOCUMENT_REPLACED_BY_OPEN_OR_NEW: SessionEvent = { type: 'documentReplaced
 const OPEN_OR_NEW_ROWS: ReadonlySet<ReplacementCall['row']> = new Set(['RD-4', 'RD-7'])
 const TIME_SHIFT_LANDED: SessionEvent = { type: 'timeShiftLanded' }
 const WHOLE_SCHEDULE_SHIFT_LANDED: SessionEvent = { type: 'wholeScheduleShiftLanded' }
-const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' }
-const PRESS_INTERRUPTED: SessionEvent = { type: 'pressInterrupted' }
 const TASK_GROUP_GRAB_TRAVEL_PASSED: SessionEvent = { type: 'taskGroupGrabTravelPassed' }
 const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false }
 const DOCUMENT_BACK_TO_SAVED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: true }
@@ -797,49 +757,6 @@ const MERGE_MAPPING_OF_ENTRY: Readonly<Record<IconId, MergeMapping>> = {
   'IC-97': { kind: 'cancelImport' },
 }
 
-// Spec: IMPS-1818, IMPS-1819
-/** @purity pure */
-function paletteCornerOf(
-  draggedTo: { readonly x: number; readonly y: number } | null,
-  regions: ScreenRegions,
-  env: FrameEnvironment,
-): { readonly x: number; readonly y: number } {
-  if (draggedTo !== null) return draggedTo
-  const band = bandSizeOf(env)
-  const corner = { x: regions.taskGroupArea.x + regions.taskGroupArea.width - band.width, y: regions.taskGroupArea.y }
-  return paletteCornerInWindow(corner, band, windowSizeOf(env))
-}
-
-// Spec: FR-053, GR-19
-/** @purity pure */
-function windowSizeOf(env: FrameEnvironment): { readonly width: number; readonly height: number } {
-  return { width: env.width, height: env.height }
-}
-
-// Spec: FR-053, GR-19, IMPS-1813, IMPS-1814, IMPS-1815, IMPS-1816
-// Why: only the band's own box must stay inside the window; the rest of the palette may sit
-// off-screen, since its size is content's to decide (S-135a note).
-/** @purity pure */
-export function paletteCornerInWindow(
-  corner: { readonly x: number; readonly y: number },
-  bandSize: { readonly width: number; readonly height: number },
-  windowSize: { readonly width: number; readonly height: number },
-): { readonly x: number; readonly y: number } {
-  const maxX = Math.max(0, windowSize.width - bandSize.width)
-  const maxY = Math.max(0, windowSize.height - bandSize.height)
-  return {
-    x: Math.min(Math.max(corner.x, 0), maxX),
-    y: Math.min(Math.max(corner.y, 0), maxY),
-  }
-}
-
-// Why: the size comes from dom-screen-surface.ts's own measurement (commandPaletteBandPx, wired
-// the way appHeaderHeight is); 0 until the first report, never a guessed number.
-/** @purity pure */
-function bandSizeOf(env: FrameEnvironment): { readonly width: number; readonly height: number } {
-  return env.commandPaletteBandPx ?? { width: 0, height: 0 }
-}
-
 export type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number]
 export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']>
 export type MergeMapping = NonNullable<MergeChoices['mapping']>
@@ -916,39 +833,6 @@ function screenViewReadingsOf(
 function shownSpanTextsOf(layout: ScheduleLayout, regions: ScreenRegions): NonNullable<ScreenViewReadings['shownSpan']> | null {
   const shown = shownSpanOf(layout, regions.taskGroupArea)
   return shown === null ? null : { start: textOfDayStart(shown.start), finish: textOfDayEnd(shown.finish) }
-}
-
-interface HeldWholes {
-  readonly horizontal: HorizontalWhole | null
-  readonly vertical: VerticalWhole | null
-}
-
-// Spec: FR-052, GR-21, PE-8
-/** @purity pure */
-function measuredAtPress(
-  frame: FrameValues,
-): Pick<
-  PointerPress,
-  'propertyPanelWidthAtPress' | 'horizontalWholeAtPress' | 'verticalWholeAtPress' | 'layoutRowsAtPress' | 'geometryAtPress'
-> {
-  return {
-    propertyPanelWidthAtPress: frame.regions.propertiesPanel.width,
-    layoutRowsAtPress: frame.layout.taskGroups,
-    geometryAtPress: frame.geometry,
-    horizontalWholeAtPress: horizontalWholeOf(frame.layout, frame.regions),
-    verticalWholeAtPress: verticalWholeOf(frame.layout, frame.regions),
-  }
-}
-
-// Spec: GR-21
-/** @purity pure */
-function heldWholeOf(press: PointerPress | null): HeldWholes | null {
-  const axis = press?.on?.scrollbarAxis
-  if (press === null || axis === undefined) return null
-  return {
-    horizontal: axis === 'horizontal' ? press.horizontalWholeAtPress ?? null : null,
-    vertical: axis === 'vertical' ? press.verticalWholeAtPress ?? null : null,
-  }
 }
 
 // Spec: IMPS-1792
@@ -1367,32 +1251,6 @@ function isWindowGrabPress(input: HumanInput, surface: ScreenSurface | undefined
   return surface.readScreenPartAt(input.x, input.y)?.windowGrab !== undefined
 }
 
-// Spec: RW-1, S-451
-/** @purity pure */
-function isDelayDiagnosticsReportOpen(isDelayDiagnosticsShown: boolean, report: DelayDiagnosticsReportWindow | null): boolean {
-  return isDelayDiagnosticsShown && report !== null
-}
-
-interface DelayDiagnosticsPress {
-  readonly isReportOpen: boolean
-  readonly show: (isShown: boolean) => void
-  readonly closeReport: () => boolean
-}
-
-// Spec: FR-130, RW-1, RW-3, IC-52, IC-168, IMPS-546, IMPS-551, IMPS-552, IMPS-553, IMPS-555, IMPS-557
-// Why: null is an entry of neither; an open window (minimized included) closes as its IC-52 does and the marks stay.
-/** @purity non-pure */
-function answerDelayDiagnosticsEntry(entry: IconId, surface: string | null, press: DelayDiagnosticsPress): boolean | null {
-  if (entry === RE_DIAGNOSE_ENTRY && surface === DELAY_DIAGNOSTICS_REPORT_SURFACE) {
-    press.show(true)
-    return true
-  }
-  if (entry !== DELAY_DIAGNOSTICS_ENTRY) return null
-  if (press.isReportOpen) return press.closeReport()
-  press.show(true)
-  return true
-}
-
 interface HeldHolidaySettings {
   readonly holidaySettings: () => HolidaySettingsWindowState | null
   readonly closedHolidaySettings: () => HolidaySettingsWindowState | null
@@ -1425,29 +1283,6 @@ export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 't
   const place = scrollPlaceOf(stored)
   const left = place === null ? { leftEdgeDay: '', leftEdgeDayOffsetPercent: 0 } : place
   return { type: 'fixed', leftEdgeDay: left.leftEdgeDay, leftEdgeDayOffsetPercent: left.leftEdgeDayOffsetPercent, ...top }
-}
-
-// Spec: FR-134, RW-6, RW-7
-/** @purity pure */
-function reportHeldOf(
-  window: DelayDiagnosticsReportWindow | null,
-  diagnostics: { readonly report: DelayDiagnosticsReport } | null,
-  document: Document,
-  language: DisplayLanguage,
-  fixTables?: DelayFixTables,
-) {
-  if (window === null || diagnostics === null) return null
-  const documentName = document.scheduleData.project?.title ?? ''
-  const settings = settingsOf(document)
-  const view = tableViewOf(settings, 'delayDiagnosisReportWindow')
-  const isTimeOfDayVisible = settings.isTimeOfDayVisible === true
-  const viewTimeZone = settings.viewTimeZone
-  return { window, view, report: diagnostics.report, schedule: document.scheduleData, documentName, language, isTimeOfDayVisible, viewTimeZone, ...(fixTables === undefined ? {} : { fixTables }) }
-}
-
-export interface FixLogSource {
-  readonly readDelayFixLog?: () => readonly FixLogRow[]
-  readonly readDelayFixTelling?: () => DelayFixTelling | null
 }
 
 // Spec: OP-10, FR-055, S-629
@@ -1639,7 +1474,7 @@ function taskGroupsChosenWith(chosen: readonly string[], taskGroupId: string, is
 }
 
 /** @purity pure */
-function itemKeyOf(item: Hit['item']): string {
+export function itemKeyOf(item: Hit['item']): string {
   switch (item.kind) {
     case 'task':
       return `task:${item.taskUid}`
@@ -1653,19 +1488,6 @@ function itemKeyOf(item: Hit['item']): string {
     case 'parentTaskLink':
       return `${item.kind}:${item.childUid}`
   }
-}
-
-// Spec: T-289, UN-8, GR-21
-// Trap: the thumb before the entry and the strip before the band; the machine's guards read the kind alone.
-/** @purity pure */
-function pressedOnOf(on: ScreenPart | null, hit: Hit | null): PressedOn | null {
-  if (on === null) return hit === null ? null : { kind: 'grab', grabTaskGroup: hit.grab, itemId: itemKeyOf(hit.item) }
-  if (on.scrollbarAxis !== undefined) return { kind: 'scrollbarThumb', axis: on.scrollbarAxis }
-  if (on.isTaskGroupGrabStrip === true && on.taskGroupId !== null) return { kind: 'taskGroupGrabStrip', taskGroupId: on.taskGroupId }
-  if (on.entry === PALETTE_GRAB_BAND_ENTRY) return { kind: 'paletteBand' }
-  if (on.entry !== null) return { kind: 'entry', entry: on.entry }
-  if (on.dividerPanel !== null) return { kind: 'panelBorder', panel: on.dividerPanel }
-  return { kind: 'otherPart', part: on.part }
 }
 
 // Spec: OP-17, OP-8, T-290
@@ -1893,17 +1715,12 @@ export function frameLoop(
   }
   let values: FrameValues | null = null
   let owed = false
-  let pressed: PointerPress | null = null
-  let previewDocument: Document | null = null
-  let heldPropertyPanelWidth: number | null = null
+  const pointerPress = pointerPressHoldOf()
   let lastPanelFaces: string | null = null
-  let commandPaletteDraggedTo: { readonly x: number; readonly y: number } | null = null
-  let commandPaletteCornerAtPress: { readonly x: number; readonly y: number } | null = null
+  const palettePlace = commandPalettePlaceOf()
   const windows = heldWindowsOf(() => shownTasks)
   let isSearchWordFocusOwed = false
-  // Why: diagnosed once per held document, never per frame (decision 17).
-  let delayDiagnosticsShown = false
-  let delayDiagnosticsHeld: HeldDelayDiagnostics | null = null
+  const delayDiagnostics = delayDiagnosticsHoldOf()
   const parentTasks = parentTaskHoldOf()
   let agentApiEnablingWatch: ((isEnabled: boolean) => void) | null = null
   // Why: a frame value, not a region state (CR-440 decision 8): the cap is the frame's layout result.
@@ -1970,7 +1787,7 @@ export function frameLoop(
     readSession: () => session,
     readValues: () => values,
     readEnvironment: () => environment,
-    readPressed: () => pressed,
+    readPressed: pointerPress.pressed,
     readHeld: () => held,
     isFrameOwed: () => owed,
     screen,
@@ -1993,7 +1810,7 @@ export function frameLoop(
     exportScene,
   }
   const { pointerShapeAt } = pressedPointerShapeOf(hands)
-  const shownTasks = shownTasksHoldOf(hands, windows, { readReportTaskUids: () => delayDiagnosticsNow()?.reportTaskUids ?? null, startDelayDiagnostics: () => showDelayDiagnostics(true) })
+  const shownTasks = shownTasksHoldOf(hands, windows, { readReportTaskUids: () => delayDiagnosticsNow(parts)?.reportTaskUids ?? null, startDelayDiagnostics: () => showDelayDiagnostics(parts, true) })
   const owedJump = owedJumpHolder(ask)
   const { bandCeilingFor } = taskGroupBandCeilingCacheOf()
   const zoomEntranceEndsAt = zoomEntranceEndsHoldOf()
@@ -2019,6 +1836,10 @@ export function frameLoop(
     readFileSaved,
     issueDelayFixBundle,
   } = documentFileFlow
+  const parts: FrameLoopParts = {
+    ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump,
+    openField: (row) => void (showPropertiesOfChoice('objects'), wantFieldFocused(row)),
+  }
 
   const effectRunners = effectRunnersOf({
     raiseNotice: (reason) => raiseNotice(reason, null),
@@ -2035,11 +1856,7 @@ export function frameLoop(
     startScaleMessageTimer,
     startEntryRepeat: beginEntryRepeat,
     repeatHeldEntry,
-    // Spec: IMPS-1812
-    /** @purity non-pure */
-    restorePaletteCorner: () => {
-      if (commandPaletteCornerAtPress !== null) commandPaletteDraggedTo = commandPaletteCornerAtPress
-    },
+    restorePaletteCorner: palettePlace.restoreCornerAtPress,
     raiseFlowSurface: (surfaceName) => sendToSession({ type: 'surfaceRaisedByFlow', surfaceName }, values),
     /** @purity non-pure */
     tellFlowSurfaceClosed: (surfaceName, frame) => {
@@ -2090,18 +1907,18 @@ export function frameLoop(
   /** @purity non-pure */
   function runFrame(): void {
     owed = false
-    const document = grabCarry.scrolled(previewDocument ?? held.document)
+    const document = grabCarry.scrolled(pointerPress.previewDocument() ?? held.document)
     const pointerRestedMs = readPointerRestedMs()
     const hintTargetDwellMs = readHintTargetDwellMs()
     const stored = settingsOf(document)
     shownTasks.followFrame()
     followPanelFace()
-    const panelWidth = propertiesPanelWidthOf(session, heldPropertyPanelWidth)
+    const panelWidth = propertiesPanelWidthOf(session, pointerPress.heldPropertyPanelWidth())
     const regions = regionsFromScreen(environmentForRegionsOf(environment, panelWidth, shownTasks.appliedTables().length > 0), stored)
     // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
     const view = viewSettingsOnce(held.document, stored, regions)
     const settings = view.settings
-    const diagnostics = delayDiagnosticsNow()
+    const diagnostics = delayDiagnosticsNow(parts)
     // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
     const drawnSettings = diagnostics === null ? settings : withProgressMarksShown(settings)
     drawnPicture = drawnPictureOf(drawnPicture, {
@@ -2119,7 +1936,7 @@ export function frameLoop(
     const capTold = stackSafetyCapToldAfter(stackSafetyCapToldFor, layout)
     stackSafetyCapToldFor = capTold.told
     if (capTold.isNew) raiseNotice(STACK_SAFETY_CAP_REASON, null)
-    const chosenObjects = pruneChoiceTo(selectionWithinDrawnTaskGroups(selectedObjectsIn(session), geometry, layout, document.scheduleData, drawnSettings, previewDocument !== null))
+    const chosenObjects = pruneChoiceTo(selectionWithinDrawnTaskGroups(selectedObjectsIn(session), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
     values = {
       regions,
       layout,
@@ -2148,9 +1965,9 @@ export function frameLoop(
         pointerAt,
         grabUnderPointer,
         watermarkNow(),
-        tentativeDependencyOf(hands, pressed, pointerAt, document, drawnSettings, layout, geometry, regions),
+        tentativeDependencyOf(hands, pointerPress.pressed(), pointerAt, document, drawnSettings, layout, geometry, regions),
       )
-    const overlaySvg = marqueeOverlaySvg(document.scheduleData, drawnSettings, regions, session.screen, marqueeRect(pressed, pointerAt))
+    const overlaySvg = marqueeOverlaySvg(document.scheduleData, drawnSettings, regions, session.screen, marqueeRect(pointerPress.pressed(), pointerAt))
     const drawnSvg = showBeneathAndMarqueeOverlay(beneathSvg, overlaySvg)
     if (screen === undefined) {
       recordFrame(hands, interactionRecorder, drawnSvg, layout)
@@ -2163,7 +1980,7 @@ export function frameLoop(
         settings,
         chosenObjects,
         session,
-        screenViewReadingsOf(document, regions, layout, heldWholeOf(pressed), {
+        screenViewReadingsOf(document, regions, layout, heldWholeOf(pointerPress.pressed()), {
           openedFileName: session.fileFlow.openedFileName,
           ...readFileSaved(),
           isAgentApiEnabled: isAgentApiEnabledIn(session),
@@ -2176,7 +1993,7 @@ export function frameLoop(
           isPointerOnSearchPanel: partUnderPointer?.part === SEARCH_PANEL_SURFACE,
           hintHolderUnderPointer: hintWalk?.holder ?? null,
           iconRowUnderPointer: iconRowOf(partUnderPointer),
-          commandPaletteAt: paletteCornerOf(commandPaletteDraggedTo, regions, environment),
+          commandPaletteAt: palettePlace.corner(regions, environment),
           taskGroupGrabbedAt: grabCarry.readingAt(values, pointerAt),
           isRecordingInteractions: isRecordingInteractionsIn(session),
           selectedTaskGroupIds: session.selection.chosenTaskGroups,
@@ -2188,9 +2005,9 @@ export function frameLoop(
           canUndo: held.history.done.length > 0,
           canRedo: held.history.undone.length > 0,
           zoomEntranceEnds: zoomEntranceEndsAt(values, held.document, environment.taskGroupControlsHeightPx, collectInputContext),
-          ...windows.readings(session, delayDiagnosticsNow(), shownTasks.drawnSet(), documentFileFlow),
-          ...parentTasks.readings(session, delayDiagnosticsShown),
-          isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(delayDiagnosticsShown, windows.report()),
+          ...windows.readings(session, delayDiagnosticsNow(parts), shownTasks.drawnSet(), documentFileFlow),
+          ...parentTasks.readings(session, delayDiagnostics.isShown()),
+          isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report()),
           jumpRipple: owedJump.rippleOf(session.screen, layout, geometry, regions),
           buildVersionUtc: pageBuildVersionUtc(),
         }),
@@ -2226,46 +2043,6 @@ export function frameLoop(
     return true
   }
 
-  // Spec: IMPS-556
-  /** @purity non-pure */
-  function delayDiagnosticsNow(): HeldDelayDiagnostics | null {
-    return delayDiagnosticsShown ? (delayDiagnosticsHeld ??= windows.keepMarkWithin(delayDiagnosticsOf(held.document, new Set(documentFileFlow.readDelayFixLog?.() ?? [])))) : null
-  }
-
-  // Spec: RW-1, S-451, FR-130, IMPS-612, IMPS-552, IMPS-554, IMPS-555, IMPS-557, IMPS-558, IMPS-559
-  /** @purity non-pure */
-  function showDelayDiagnostics(isShown: boolean): void {
-    const isRunAgain = isShown && delayDiagnosticsShown
-    delayDiagnosticsShown = isShown
-    if (!isShown || isRunAgain) delayDiagnosticsHeld = null
-    if (!isShown) documentFileFlow.forgetDelayFixLog()
-    windows.holdReport(isRunAgain ? windows.shownReport() : isShown ? windows.reopenedReport() : null)
-  }
-
-  // Spec: RW-19
-  /** @purity non-pure */
-  function showDiagnosisRow(taskUid: number): void {
-    const reportHeld = reportHeldOf(windows.shownReport(), delayDiagnosticsNow(), held.document, screenLanguageIn(session))
-    const shown = reportHeld === null ? null : delayDiagnosticsReportShowingRow(reportHeld.window, reportHeld.view, taskUid, reportHeld)
-    if (shown === null) return
-    shownTasks.writeViews({ delayDiagnosisReportWindow: shown.view })
-    windows.holdReport(shown.window)
-  }
-
-  // Spec: FR-134, FR-155, T-346, RW-6, RW-7, RW-12, RW-14
-  /** @purity non-pure */
-  function answerReportEntry(entry: IconId, filterColumn: string | null, listed?: readonly string[] | null): boolean {
-    const reportHeld = reportHeldOf(windows.report(), delayDiagnosticsNow(), held.document, screenLanguageIn(session), windows.fixTablesNow(delayDiagnosticsNow(), documentFileFlow))
-    return answerDelayDiagnosticsReportEntry(entry, filterColumn, reportHeld, {
-      clipboard, files, raiseFileFault, holdWindow: windows.holdReport,
-      confirmOverwrite: documentFileFlow.askToWriteOverDestination,
-      raiseCopyRefused: () => raiseNotice(COPY_REFUSED_REASON, null),
-      askFixWrite: (writeForm, fixBundle) => sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: writeForm }, fixBundle }, values),
-      jumpToFix: (cell) => void (values !== null && jumpToSearchHit(hands, cell, values, { windows, answerReportEntry, jumpViewWrites: shownTasks.jumpViewWrites, oweLanding: owedJump.owe, openField: (row) => void (showPropertiesOfChoice('objects'), wantFieldFocused(row)) })),
-      writeView: (view) => shownTasks.writeViews({ delayDiagnosisReportWindow: view }),
-    }, listed)
-  }
-
   /** @purity non-pure */
   function endFileOperation(ended: SessionEvent): void {
     sendToSession(ended, null)
@@ -2292,7 +2069,7 @@ export function frameLoop(
   /** @purity non-pure */
   function runAskedFrame(): void {
     if (values !== null) spendFieldCommit(hands, values)
-    shownTasks.writeViews(windows.takeTypedInput(session, screen, () => windows.fixTablesNow(delayDiagnosticsNow(), documentFileFlow)), values)
+    shownTasks.writeViews(windows.takeTypedInput(session, screen, () => windows.fixTablesNow(delayDiagnosticsNow(parts), documentFileFlow)), values)
     runFrame()
   }
 
@@ -2320,7 +2097,7 @@ export function frameLoop(
   /** @purity non-pure */
   function repeatHeldEntry(): void {
     const frame = values
-    const press = pressed
+    const press = pointerPress.pressed()
     if (frame === null || press === null) return
     // Trap: phase must become up; a down answers nothing but the press question.
     const continuation: PointerInput = { ...press.at, phase: 'up' }
@@ -2342,20 +2119,12 @@ export function frameLoop(
   // Trap: the press drops before the event; the restorePaletteCorner effect reads the corner still held here.
   /** @purity non-pure */
   function endPointerPress(isInterrupted: boolean, frame: FrameValues): void {
-    pressed = null
+    pointerPress.drop()
     sendToSession(isInterrupted ? PRESS_INTERRUPTED : POINTER_RELEASED, frame)
-    commandPaletteCornerAtPress = null
+    palettePlace.forgetCornerAtPress()
     grabCarry.end(isInterrupted, frame)
     windows.endPress(isInterrupted)
-    // Why: the corner the band settles on, at the moment it is let go, is the same one FR-053
-    // holds afterwards; a palette not being dragged is already inside the window, so this is a no-op then.
-    if (commandPaletteDraggedTo !== null) {
-      commandPaletteDraggedTo = paletteCornerInWindow(
-        commandPaletteDraggedTo,
-        bandSizeOf(environment),
-        windowSizeOf(environment),
-      )
-    }
+    palettePlace.bringIntoWindow(environment)
   }
 
   // Spec: FR-076, NT-3, T-233, T-286
@@ -2540,26 +2309,6 @@ export function frameLoop(
     },
   }
 
-  /** @purity semi-pure-mutable */
-  function collectPress(at: PointerInput, frame: FrameValues, on: ScreenPart | null): PointerPress {
-    const resolving = at.clickCount >= 2 ? 'doubleClick' : 'press'
-    // Trap: without the Task Group Lanes test a bar clipped under the Task Group Panel still takes the press.
-    const hit =
-      on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupArea'
-        ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), resolving, landedLinkIn(session))
-        : null
-    const pressRow = pressedRowOf({ at, hit }, { screen: session.screen, dualCursorFollowing: dualCursorFollowingIn(session), selection: selectedObjectsIn(session) })
-    return {
-      at,
-      hit,
-      on,
-      pressRow,
-      followedTo: { x: at.x, y: at.y },
-      isTaskGroupGrabCarried: false,
-      ...measuredAtPress(frame),
-    }
-  }
-
   // Spec: PE-0
   // Why: the whole Schedule Canvas, ruler band included, and whatever modifier is held: a press or
   // Why: a drag there must not hand the browser its own text selection.
@@ -2567,7 +2316,7 @@ export function frameLoop(
   function startsNoTextSelection(input: HumanInput, frame: FrameValues): boolean {
     if (input.kind !== 'pointer') return false
     const down = input.phase === 'down' && input.button === 'left'
-    const drag = input.phase === 'move' && pressed !== null && pressed.at.button === 'left'
+    const drag = input.phase === 'move' && pointerPress.pressed()?.at.button === 'left'
     if (!down && !drag) return false
     const region = regionAtPointer(frame.regions, input.x, input.y)
     return region === 'taskGroupArea' || region === 'timeRuler' || region === 'scheduleCanvas'
@@ -2621,7 +2370,7 @@ export function frameLoop(
       ...(environment.taskGroupControlsHeightPx === undefined
         ? {}
         : { taskGroupControlsHeightPx: environment.taskGroupControlsHeightPx }),
-      pressed,
+      pressed: pointerPress.pressed(),
       isTextEntryUnsettled: isEditingFieldIn(session),
       isTextFieldFocusWanted: isFieldFocusWanted(hands),
       isSearchWordFocused: SEARCH_FIELD_ROWS.has(screen?.readFocusPosition?.() ?? ''),
@@ -2629,7 +2378,7 @@ export function frameLoop(
         report: windows.report(), resourceList: windows.resourceList(), holidaySettings: windows.holidaySettings(),
         schedule: held.document.scheduleData, view: shownTasks.views().resourceListWindow,
       }),
-      diagnosisMarkedTaskUids: delayDiagnosticsNow()?.markedTaskUids ?? NO_MARKED_TASKS,
+      diagnosisMarkedTaskUids: delayDiagnosticsNow(parts)?.markedTaskUids ?? NO_MARKED_TASKS,
       isPropertiesPanelShowing: isPropertiesPanelOnScreen(),
       isNoticeStanding,
       drawnTaskGroupIds: drawnTaskGroupBoxes.map((one) => one.taskGroupId),
@@ -2720,8 +2469,7 @@ export function frameLoop(
     )
     if (!outcome.ok) return outcome
     // Trap: roads outside a happening reach here, and nothing else clears the preview for them.
-    previewDocument = null
-    heldPropertyPanelWidth = null
+    pointerPress.forgetPreview()
     const landing = landingOfReplacement(call.row, held.document === savedDocument)
     if (landing !== null) sendToSession(landing, values)
     if (OPEN_OR_NEW_ROWS.has(call.row)) leaveStartupTemplate()
@@ -2731,7 +2479,7 @@ export function frameLoop(
     // fit the one before it was given.
     if (call.row === 'RD-4' || call.row === 'RD-6' || call.row === 'RD-7') {
       forgetFitForNoPlace()
-      shownTasks.noteDocumentReplaced(() => showDelayDiagnostics(false))
+      shownTasks.noteDocumentReplaced(() => showDelayDiagnostics(parts, false))
     }
     if (isSizeSettled(environment)) ask()
     return outcome
@@ -2770,15 +2518,15 @@ export function frameLoop(
       sendToSession(PANEL_CLOSE_ASKED, frame)
       return true
     }
-    const isReportOpen = isDelayDiagnosticsReportOpen(delayDiagnosticsShown, windows.report())
-    const diagnosisAnswer = answerDelayDiagnosticsEntry(entry, surface, { isReportOpen, show: showDelayDiagnostics, closeReport: () => answerReportEntry(CLOSE_SURFACE_ENTRY, null) })
+    const isReportOpen = isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report())
+    const diagnosisAnswer = answerDelayDiagnosticsEntry(entry, surface, { isReportOpen, show: (isShown) => showDelayDiagnostics(parts, isShown), closeReport: () => answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null) })
     if (diagnosisAnswer !== null) return diagnosisAnswer
-    if (surface === DELAY_DIAGNOSTICS_REPORT_SURFACE && answerReportEntry(entry, filterColumn, listed)) return true
+    if (surface === DELAY_DIAGNOSTICS_REPORT_SURFACE && answerReportEntry(parts, entry, filterColumn, listed)) return true
     const rows = { schedule: held.document.scheduleData, language: screenLanguageIn(session), chosenResourceUids: session.selection.chosenResources, hands, frame }
     const tableWindowAnswer = answerToolWindowEntry({ entry, surface, filterColumn, listed }, windows, shownTasks, rows)
     if (tableWindowAnswer !== null) return tableWindowAnswer
     const searchStep = searchPanelAfterEntry(
-      windows.searchPanel(), shownTasks.views().searchWindow, entry, session, held.document.scheduleData, filterColumn, delayDiagnosticsNow()?.drawing.symbolByUid, listed,
+      windows.searchPanel(), shownTasks.views().searchWindow, entry, session, held.document.scheduleData, filterColumn, delayDiagnosticsNow(parts)?.drawing.symbolByUid, listed,
     )
     if (searchStep !== null) {
       shownTasks.holdSearchStep(searchStep, frame)
@@ -2786,8 +2534,8 @@ export function frameLoop(
     }
     if (parentTasks.toggleIfLinksEntry(entry)) return true
     // Why: spent only when S-63 is already off; otherwise the translator's write turns it off.
-    if (entry === PROGRESS_MARKER_ENTRY && delayDiagnosticsShown) {
-      showDelayDiagnostics(false)
+    if (entry === PROGRESS_MARKER_ENTRY && delayDiagnostics.isShown()) {
+      showDelayDiagnostics(parts, false)
       return settingsOf(held.document).scheduleCanvasElements?.isProgressStatusMarkVisible === false
     }
     if (entry === SCREEN_LANGUAGE_ENTRY) {
@@ -2937,26 +2685,12 @@ export function frameLoop(
         if (action.target.kind !== 'documentTitle') showPropertiesOfChoice(action.target.kind === 'taskGroupName' ? 'taskGroups' : 'objects')
         wantFieldFocused(FIELD_ROW_OF_IN_PLACE_TARGET[action.target.kind])
         return
-      case 'moveCommandPalette': {
-        // Trap: each travel is an increment on the last corner; measuring from the press overshoots.
-        const from = paletteCornerOf(commandPaletteDraggedTo, frame.regions, environment)
-        commandPaletteDraggedTo = paletteCornerInWindow(
-          { x: from.x + action.by.dx, y: from.y + action.by.dy },
-          bandSizeOf(environment),
-          windowSizeOf(environment),
-        )
-        if (pressed !== null && pressed.followedTo !== undefined) {
-          const followed = pressed.followedTo
-          pressed = {
-            ...pressed,
-            followedTo: { x: followed.x + action.by.dx, y: followed.y + action.by.dy },
-          }
-        }
+      case 'moveCommandPalette':
+        palettePlace.moveBy(action.by, frame.regions, environment)
+        pointerPress.moveFollowedBy(action.by)
         return
-      }
       case 'followTaskGroupGrab':
-        // Why: the carry goes back onto the press because UF-30 is pure and cannot remember it.
-        if (pressed !== null) pressed = { ...pressed, isTaskGroupGrabCarried: true }
+        pointerPress.markTaskGroupGrabCarried()
         sendToSession(TASK_GROUP_GRAB_TRAVEL_PASSED, frame)
         return
       case 'scrollTaskGroupGrab':
@@ -3071,7 +2805,7 @@ export function frameLoop(
     hasKeyActed: boolean,
   ): boolean {
     if (input.kind !== 'pointer') {
-      if (pressed !== null) return true
+      if (pointerPress.pressed() !== null) return true
       if (held.document !== before.document || session !== sessionBefore) return true
       if (session.notices !== noticesBefore) return true
       // Trap: a key that acted on nothing and moved nothing would draw the frame already shown;
@@ -3079,7 +2813,7 @@ export function frameLoop(
       return input.kind === 'key' && (hasKeyActed || !isSameGrab(grabUnderPointer, grabBefore))
     }
     if (input.phase !== 'move') return true
-    if (pressed !== null) return true
+    if (pointerPress.pressed() !== null) return true
     if (sessionBefore.screen.guideCursorMode !== GUIDE_CURSOR_NONE) return true
     if (dualCursorFollowingIn(session) !== null) return true
     if (session !== sessionBefore || held.document !== before.document) return true
@@ -3149,14 +2883,12 @@ export function frameLoop(
       partUnderPointer =
         screen === undefined ? null : screen.surface.readScreenPartAt(input.x, input.y)
       const entryUnder = partUnderPointer?.entry ?? null
-      hintReleasedEntry = hintReleasedEntryAfter(hintReleasedEntry, input, pressed !== null, entryUnder)
+      hintReleasedEntry = hintReleasedEntryAfter(hintReleasedEntry, input, pointerPress.pressed() !== null, entryUnder)
       if (input.phase === 'down') {
-        pressed = collectPress(input, frame, partUnderPointer)
-        commandPaletteCornerAtPress =
-          partUnderPointer?.entry === PALETTE_GRAB_BAND_ENTRY
-            ? paletteCornerOf(commandPaletteDraggedTo, frame.regions, environment)
-            : null
-        beginPointerPress(pressed, partUnderPointer, frame)
+        const press = collectPress(parts, input, frame, partUnderPointer)
+        pointerPress.hold(press)
+        palettePlace.holdCornerAtPress(partUnderPointer, frame.regions, environment)
+        beginPointerPress(press, partUnderPointer, frame)
       }
       if (input.phase === 'up' && partUnderPointer?.noticeDismissKey != null) {
         endPointerPress(false, frame)
@@ -3175,7 +2907,7 @@ export function frameLoop(
     }
 
     const sessionBefore = session
-    if (isLandingMarkClearedBy(input, session, pressed, frame.regions)) sendToSession(LANDING_MARK_CLEAR_ASKED, frame)
+    if (isLandingMarkClearedBy(input, session, pointerPress.pressed(), frame.regions)) sendToSession(LANDING_MARK_CLEAR_ASKED, frame)
     // Trap: one context for all three members; rebuilding it reads the clock again (R7.4).
     const context = collectInputContext(frame, isNoticeStandingOnArrival)
     // Trap: asked before the members run; asked after an Esc rung is spent, one press spends two levels.
@@ -3208,10 +2940,10 @@ export function frameLoop(
     if (hasEndedGesture(input) || escapeLevel === 'gesture') endPointerPress(isDragInterrupted, frame)
     if (screenEvent !== null && SENT_AFTER_PRESS_DROPS.has(screenEvent.type)) sendToSession(screenEvent, frame)
     const diagnosisRow = diagnosisRowAskedOf(input, context)
-    if (diagnosisRow !== null) showDiagnosisRow(diagnosisRow)
-    delayDiagnosticsHeld = heldAfterMarkerOperated(delayDiagnosticsHeld, markerOperatedTaskUidOf(input, context))
+    if (diagnosisRow !== null) showDiagnosisRow(parts, diagnosisRow)
+    delayDiagnostics.dropDiagnosedTaskWithOperatedMarker(markerOperatedTaskUidOf(input, context))
     if (escapeLevel === 'gesture') endEntryRepeat()
-    jumpToSearchHit(hands, searchJumpOnRelease(input, context.pressed, partUnderPointer), frame, { windows, answerReportEntry, jumpViewWrites: shownTasks.jumpViewWrites, oweLanding: owedJump.owe, openField: (row) => void (showPropertiesOfChoice('objects'), wantFieldFocused(row)) })
+    jumpToSearchHit(hands, searchJumpOnRelease(input, context.pressed, partUnderPointer), frame, reportBeforeJumpOf(parts))
 
     const settledEntry = entrySettledOnRelease(input, context)
     const settledFormat = formatSettledOnRelease(input, context)
@@ -3233,7 +2965,7 @@ export function frameLoop(
     if (verticalZoomEnd !== undefined) showVerticalZoomEndMessage(verticalZoomEnd)
     const isVerticalZoomEndShown = verticalZoomEnd !== undefined
 
-    pressed = followedPressOf(pressed, input, !spent && translated.action !== null)
+    pointerPress.follow(input, !spent && translated.action !== null)
 
     if (hasChoiceMoved) followChoiceOnPanel(frame)
 
@@ -3242,14 +2974,14 @@ export function frameLoop(
       const answers = answersAtPointerOf(frame, pointerAt.x, pointerAt.y, partUnderPointer)
       grabUnderPointer = answers.hit
       hintWalk = hintWalkAt(hintWalk, frame, pointerAt, answers.hint)
+      const heldPress = pointerPress.pressed()
       showPointerShape?.(
-        windowGrabPointerOf(pressed === null ? partUnderPointer : pressed.on) ?? pointerShapeAt(frame, pointerAt.x, pointerAt.y, partUnderPointer, grabUnderPointer),
+        windowGrabPointerOf(heldPress === null ? partUnderPointer : heldPress.on) ?? pointerShapeAt(frame, pointerAt.x, pointerAt.y, partUnderPointer, grabUnderPointer),
       )
     }
     if (input.kind === 'pointer') noteHintTarget(frame)
 
-    previewDocument = previewOfHeldPress(hands, pressed, pointerAt, context, frame)
-    heldPropertyPanelWidth = heldPropertyPanelWidthOf(pressed, pointerAt, context)
+    pointerPress.holdPreview(hands, pointerAt, context, frame)
 
     const hasKeyActed =
       spent || hasSettledFieldEntry || hasChoiceMoved || escapeLevel !== null || translated.action !== null ||
@@ -3314,13 +3046,7 @@ export function frameLoop(
       environment = next
       // Why: a shrunk window, or a wider measured band, can leave a held corner outside it;
       // this same path carries both (onAppHeaderHeightMeasured's wiring does too).
-      if (commandPaletteDraggedTo !== null) {
-        commandPaletteDraggedTo = paletteCornerInWindow(
-          commandPaletteDraggedTo,
-          bandSizeOf(next),
-          windowSizeOf(next),
-        )
-      }
+      palettePlace.bringIntoWindow(next)
       if (!isSizeSettled(next)) return
       if (!wasSettled) runFrame()
       else ask()
@@ -3361,11 +3087,11 @@ export function frameLoop(
       },
       /** @purity non-pure */
       runDelayDiagnostics: () => {
-        showDelayDiagnostics(true)
+        showDelayDiagnostics(parts, true)
         ask()
       },
       /** @purity non-pure */
-      closeWindow: () => void (isDelayDiagnosticsReportOpen(delayDiagnosticsShown, windows.report()) && answerReportEntry(CLOSE_SURFACE_ENTRY, null), ask()),
+      closeWindow: () => void (isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask()),
       /** @purity non-pure */
       closePropertiesPanel: () => void (sendToSession(PANEL_CLOSE_ASKED, null), ask()),
     }),
