@@ -369,20 +369,32 @@ async function readTooltip(page: Page): Promise<string> {
 async function restOnBar(
   page: Page,
   bar: { x: number; y: number; width: number; height: number },
-): Promise<{ early: string; late: string }> {
+): Promise<{ shownAfterMs: number | null; late: string }> {
   const at = { x: bar.x + Math.round(bar.width / 2), y: bar.y + Math.round(bar.height / 2) }
   await page.mouse.move(at.x - 60, at.y - 60)
   await nextPaint(page)
+  // Why: EZ-6, S-439 -- judged on the page's own clock, from the last pointer move to the first telling; a wall-clock
+  // Why: wait in the test runs past S-439 on a loaded run and reads a telling that came on time (DFC-3863).
+  await page.evaluate((selector: string) => {
+    const seen: { movedAt: number | null; shownAt: number | null } = { movedAt: null, shownAt: null }
+    ;(window as unknown as Record<string, unknown>)['grsRestOnBar'] = seen
+    window.addEventListener('pointermove', () => {
+      if (seen.shownAt === null) seen.movedAt = performance.now()
+    }, { capture: true })
+    new MutationObserver(() => {
+      const told = ((document.querySelector(selector) as HTMLElement | null)?.innerText ?? '').trim() !== ''
+      if (told && seen.shownAt === null && seen.movedAt !== null) seen.shownAt = performance.now()
+    }).observe(document, { childList: true, subtree: true, characterData: true })
+  }, TOOLTIP)
   await page.mouse.move(at.x, at.y)
-  // Why: S-439 (EZ-6 waits this long before telling) -- elapsed time is what this case tests.
-  await page.waitForTimeout(Math.round(TASK_HINT_DELAY_MS * 0.6))
-  const early = await readTooltip(page)
   // Why: the telling is waited for, not asserted, so the caller's check names what was read.
   await page
     .waitForFunction((selector: string) => ((document.querySelector(selector) as HTMLElement | null)?.innerText ?? '').trim() !== '', TOOLTIP)
     .catch(() => undefined)
   const late = await readTooltip(page)
-  return { early, late }
+  const seen = await page.evaluate(() => (window as unknown as Record<string, { movedAt: number | null; shownAt: number | null }>)['grsRestOnBar'])
+  const shownAfterMs = seen?.shownAt == null || seen.movedAt == null ? null : seen.shownAt - seen.movedAt
+  return { shownAfterMs, late }
 }
 
 test('SCN-5 DFC-45: resting on a task bar tells the task name and its two dates, and moving clears it @UC-001.OK', async ({
@@ -407,10 +419,10 @@ test('SCN-5 DFC-45: resting on a task bar tells the task name and its two dates,
 
     const one = await restOnBar(app.page, first)
     expect(
-      one.early,
-      `something was put up after only ${Math.round(TASK_HINT_DELAY_MS * 0.6)}ms, and table T-212 row ` +
-        `S-439 gives the wait as ${TASK_HINT_DELAY_MS}ms`,
-    ).toBe('')
+      one.shownAfterMs ?? Number.POSITIVE_INFINITY,
+      `something was put up ${Math.round(one.shownAfterMs ?? 0)}ms after the stop, under ${Math.round(TASK_HINT_DELAY_MS * 0.6)}ms, ` +
+        `and table T-212 row S-439 gives the wait as ${TASK_HINT_DELAY_MS}ms`,
+    ).toBeGreaterThanOrEqual(Math.round(TASK_HINT_DELAY_MS * 0.6))
     const told = tellingIn(one.late)
     expect(
       told,

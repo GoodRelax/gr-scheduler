@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 541 | 6839 | 10 | 3 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 541 | 6839 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 162 | 868 | 4 | 2 | 0 | 0 |
 | `unit` | TS-6 | - | 249 | 4641 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 979 | 12471 | 15 | 6 | 14 | 5 |
+| **all** | | | 979 | 12471 | 15 | 3 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -353,10 +353,10 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-430-t-020-the-order-things-are-drawn.test.ts` | 11 | FR-019, FR-110 | - | T-020, T-065 | IF-1, S-63, S-64, S-370, ZO-1, ZO-2, ZO-4, ZO-13, ZO-14, ZO-15, ZO-16 | - | - | - | - |
 | `tests/contract/cr-430-t-273-where-the-labels-stand.test.ts` | 18 | FR-109, FR-340 | - | T-273 | LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, LP-7, LP-8, OR-2, S-31, S-32, S-63, S-301, S-303, S-584 | - | - | - | - |
 | `tests/contract/cr-430-table-pe-press-and-drag-effects.test.ts` | 29 | FR-107 | - | T-021a, T-270 | PE-0, PE-1, PE-3, PE-6, PE-7, PE-8, PE-10, PE-11, PE-12, PE-13, S-63 | - | - | - | - |
-| `tests/contract/cr-430-table-pk-the-pointer-shapes.test.ts` | 21 | FR-106 | - | T-266, T-269 | GA-2, GA-18, PK-1, PK-3, PK-4, PK-5, PK-7, PK-8, PK-9, PK-10, PK-11, PK-15, PK-17, S-295, S-297 | - | DFC-1024 (flaky) | - | - |
+| `tests/contract/cr-430-table-pk-the-pointer-shapes.test.ts` | 21 | FR-106 | - | T-266, T-269 | GA-2, GA-18, PK-1, PK-3, PK-4, PK-5, PK-7, PK-8, PK-9, PK-10, PK-11, PK-15, PK-17, S-295, S-297 | - | - | - | - |
 | `tests/contract/cr-430-ty-1-to-9-type-order.test.ts` | 17 | - | - | T-222, T-268, T-273 | LP-2, RP-2, S-63, TY-1, TY-2, TY-3, TY-4, TY-5, TY-6, TY-7, TY-8, TY-9 | - | - | - | - |
 | `tests/contract/cr-435-every-requirement-names-a-unit.contract.test.ts` | 11 | - | - | T-075, T-277 | - | - | - | - | - |
-| `tests/contract/cr-441-fr-016-the-marker-drag-shows-the-actual-end.test.ts` | 5 | FR-016, FR-106 | - | T-270 | PE-8, S-63 | - | DFC-1024 (flaky) | - | - |
+| `tests/contract/cr-441-fr-016-the-marker-drag-shows-the-actual-end.test.ts` | 5 | FR-016, FR-106 | - | T-270 | PE-8, S-63 | - | - | - | - |
 | `tests/contract/cr-441-t-274-principles-and-rows-both-ways.contract.test.ts` | 11 | FR-104 | - | T-020, T-269, T-274 | GA-24, PK-10, PK-11, PK-15, PK-16, PK-17, PK-18, PP-6, PP-7, ZO-13, ZO-14, ZO-15, ZO-16 | - | - | - | - |
 | `tests/contract/cr-541-wheel-escape-select-all-and-display-scale.test.ts` | 10 | FR-016, FR-029 | - | - | IC-105, IN-4, IN-5a, MK-1, SE-1, SE-5, SK-2, ZE-2 | - | - | - | - |
 | `tests/contract/cr-557-a-pressed-hue-swatch-is-one-undoable-step.test.ts` | 9 | FR-031, FR-041 | - | T-027, T-103, T-108, T-202, T-305 | CM-111, S-3, S-4, S-73, U-25, UN-13 | - | - | - | - |
@@ -373,7 +373,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-572-the-file-holds-tables-t-202-and-t-203-only.contract.test.ts` | 6 | FR-024, FR-063 | - | T-202, T-203, T-206 | - | - | - | - | - |
 | `tests/contract/cr-576-two-hint-waits-and-the-dismissed-hint.contract.test.ts` | 14 | - | - | T-212 | EZ-6, IN-3, IN-4, S-124, S-439, SD-5 | - | - | - | - |
 | `tests/contract/cr-576-zero-fade-ends-are-flat.contract.test.ts` | 8 | FR-016, FR-160 | - | T-012a | FD-1, FD-2, FD-4, FD-5, FD-6a, FD-6b, LF-6, S-5, S-43, S-44 | - | - | - | - |
-| `tests/contract/cr-577-a-vertical-zoom-in-below-the-floor-always-changes-the-picture.test.ts` | 17 | FR-003, FR-016, FR-018, FR-055, FR-094 | VT-2 | T-036, T-262, T-328, T-329 | IC-15, MK-2, MK-4, OP-10, S-53, S-172, S-173, ZE-1, ZE-2, ZE-3, ZE-5, ZE-6 | - | DFC-1024 (flaky) | - | - |
+| `tests/contract/cr-577-a-vertical-zoom-in-below-the-floor-always-changes-the-picture.test.ts` | 17 | FR-003, FR-016, FR-018, FR-055, FR-094 | VT-2 | T-036, T-262, T-328, T-329 | IC-15, MK-2, MK-4, OP-10, S-53, S-172, S-173, ZE-1, ZE-2, ZE-3, ZE-5, ZE-6 | - | - | - | - |
 | `tests/contract/cr-582-the-drawn-floor-of-a-task-group-follows-the-zoom.test.ts` | 10 | FR-016, FR-042 | - | T-252 | DS-13, LF-2, LF-3, MH-3, S-53, S-76, S-234, S-236 | - | - | - | - |
 | `tests/contract/cr-582-the-min-height-field-reads-the-current-height.test.ts` | 18 | FR-042 | - | T-016, T-036, T-103, T-338 | IF-9, MH-1, MH-2, MH-3, MH-4, MH-6, MK-4, MK-13, PR-20, S-87, U-25 | - | - | - | - |
 | `tests/contract/cr-583-milestone-figures-sit-on-the-task-group-center.contract.test.ts` | 27 | FR-079 | - | T-012, T-221 | AT-101, DM-4, DM-8, DM-9, DM-12, GA-15, HT-1, LF-10, LF-18, S-5, S-17, S-280, SH-5, XS-9 | - | - | - | - |
