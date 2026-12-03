@@ -1,17 +1,17 @@
 // File: SingleHtmlShell frame loop: reuses the drawn picture's layout and geometry while what the picture reads stays the same (table T-071 CA-1); a status date alone does not lay it out again.
 // @unit      UF-230  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
-// @purity    pure
+// @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { Selection } from '../../entity/document-model/selection/selection'
-import type {
+import {
   geometryFromLayout,
-  ParentTaskFamilies,
-  ScheduleGeometry,
+  type ParentTaskFamilies,
+  type ScheduleGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { layoutFromSchedule, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DelayDiagnosticsDrawing } from './delay-diagnostics-hold'
 
@@ -85,4 +85,28 @@ export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean
     a.parentTaskFamilies === b.parentTaskFamilies &&
     isSameLayoutInputs(a, b)
   )
+}
+
+// Why: the same objects come back while no input moved, so the pointer walk held per drawn geometry is not rebuilt.
+/** @purity pure */
+function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): DrawnPicture {
+  if (held !== null && isSamePictureInputs(held.inputs, inputs)) return held
+  const { schedule, settings, regions } = inputs
+  const layout = held !== null && isSameLayoutInputs(held.inputs, inputs)
+    ? held.layout
+    : layoutFromSchedule(schedule, settings, regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
+  const geometry = geometryFromLayout(
+    schedule, settings, layout, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
+    inputs.parentTaskFamilies,
+  )
+  return { inputs, layout, geometry }
+}
+
+/** @purity non-pure */
+export function drawnPictureHoldOf() {
+  let drawnPicture: DrawnPicture | null = null
+  return /** @purity non-pure */ function drawnPictureAt(inputs: PictureInputs): DrawnPicture {
+    drawnPicture = drawnPictureOf(drawnPicture, inputs)
+    return drawnPicture
+  }
 }

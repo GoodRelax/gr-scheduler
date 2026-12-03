@@ -10,10 +10,8 @@ import {
   type SessionEvent,
   type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import {
-  isSizeSettled,
-  type FrameLoopHands,
-} from './frame-loop'
+import type { FrameLoopHands } from './frame-loop'
+import { isSizeSettled } from './frame-run'
 import { readMonotonicMs } from './clock-readers'
 
 export const ENTRY_REPEAT_TIME_ELAPSED: SessionEvent = { type: 'entryRepeatTimeElapsed' }

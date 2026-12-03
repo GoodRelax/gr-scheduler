@@ -6,30 +6,21 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import type { DualCursorSide, WindowName } from '../../entity/document-model/screen-state/screen-state'
+import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
 import { emptySelection } from '../../entity/document-model/selection/selection'
-import {
-  dateTextOf,
-  textOfDayEnd,
-  textOfDayStart,
-} from '../../entity/document-model/schedule/schedule'
-import { selectionWithinDrawnTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
+import { dateTextOf } from '../../entity/document-model/schedule/schedule'
 import {
   geometryFromLayout,
   type ScheduleGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   fixedFitSpanOf,
-  groupDepthLimit,
   layoutFromSchedule,
-  shownSpanOf,
   type ScheduleLayout,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   displayScaleFractionOf,
-  drawnSettingsOf,
   regionsFromScreen,
-  type ScreenEnvironment,
   type ScreenRect,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -57,7 +48,6 @@ import {
   type NoticeReason,
   type ScreenSession,
   type ScreenValues,
-  type SearchPanelSession,
   type SessionEffect,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -65,7 +55,6 @@ import {
   importDocument,
 } from '../../use-case/import-document/import-document'
 import { emptyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
-import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
 import type { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import {
@@ -83,7 +72,6 @@ import {
 import {
   commandFromInput,
   fitWrites,
-  zoomEntranceEndsOf,
   type HumanInput,
   type InputAction,
   type InputContext,
@@ -91,30 +79,21 @@ import {
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
   DEFAULT_TASK_GROUP_NAME,
-  horizontalWholeOf,
   rulerWeekdayWords,
-  drawnTaskGroupBoxesOf,
   screenViewFromRegions,
-  scrollExtentOf,
-  verticalWholeOf,
-  panelFacesOf,
   type DisplayLanguage,
   type IconId,
-  type PanelFace,
-  type RaisedConfirmation,
-  type RaisedNotice,
   type ScreenSurface,
   type ScreenView,
   type ScreenViewReadings,
   type SearchFilterChange,
   converterAddress,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { marqueeOverlaySvg, svgFromSchedule, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
+import { svgFromSchedule, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import {
   type Clipboard,
 } from '../../adapter/clipboard-gateway/clipboard-gateway'
 import {
-  readBrowserStored,
   isStartupAgentApiEnabled,
   startupDisplayLanguage,
   startupThemePreference,
@@ -129,7 +108,6 @@ import {
   askToOpenDroppedFile,
   documentFileFlowOf,
   NO_FILE_SAVED,
-  pageBuildVersionUtc,
   takeInHandedDocument,
   type CarriedFixBundle,
   type DocumentFileFlow,
@@ -142,21 +120,13 @@ import {
   issueCalendarCommand,
   fieldFocusRetriesOf,
   noteChoiceMoved,
-  spendFieldCommit,
   type FieldFocusRetries,
 } from './field-entry'
 import { frameClockWakesOf, noticeTimersOf } from './frame-clock-wakes'
-import {
-  marqueeRect,
-  tentativeDependencyOf,
-} from './held-press-preview'
 import { beneathPictureHoldOf } from './beneath-picture-hold'
 import { parentTaskHoldOf } from './parent-task-hold'
 import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
-import {
-  type ResourceListWindow,
-} from './resource-list-window'
-import { interactionRecorderOf, recordFrame, type InteractionRecorder } from './interaction-record'
+import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { runSessionEffects, type EffectRunners } from './session-effects'
 import { firstRowIdOf, heldViewPlaceOf, type HeldViewPlace } from './view-place'
@@ -167,48 +137,30 @@ import {
   BROWSER_STORAGE_REFUSED_REASON,
   COPY_REFUSED_REASON,
   NOTICE_REASON_OF_FILE_FAULT,
-  STACK_SAFETY_CAP_REASON,
 } from './outcome-notices-and-questions'
 import {
   NO_OBJECTS_SELECTED,
-  dualCursorFollowingIn,
-  importReportLinesIn,
   isAgentApiEnabledIn,
   isChangingDocumentIn,
   isDeliveringNoticesIn,
   isEditingFieldIn,
   isFlowSurface,
   isQuestionAskedIn,
-  isRecordingInteractionsIn,
-  mergeReviewIn,
   panelShowingIn,
-  questionIn,
-  raisedNoticesOf,
   screenLanguageIn,
   selectedObjectsIn,
-  standingNoticesIn,
 } from './screen-session-queries'
-import { SEARCH_PANEL_SURFACE, heldWindowsOf } from './tool-windows-hold'
+import { heldWindowsOf } from './tool-windows-hold'
 import { landingAgentHolder, owedJumpHolder } from './search-hit-jump'
 import { taskGroupGrabCarryOf } from './task-group-grab-scroll'
-import {
-  isSameLayoutInputs,
-  isSamePictureInputs,
-  isSameRecord,
-  isSameScreenRegions,
-  type DrawnPicture,
-  type PictureInputs,
-} from './drawn-picture-hold'
+import { drawnPictureHoldOf } from './drawn-picture-hold'
 import { commandPalettePlaceOf, paletteCornerOf, type CommandPalettePlace } from './command-palette-place'
 import {
-  heldWholeOf,
   pointerPressHoldOf,
-  type HeldWholes,
   type PointerPressHold,
 } from './pointer-press-hold'
 import {
   underPointerHoldOf,
-  type HintHolder,
   type UnderPointerHold,
 } from './under-pointer-hold'
 import {
@@ -219,7 +171,7 @@ import {
   type DelayDiagnosticsHold,
 } from './delay-diagnostics-hold'
 import { ESCAPE_KEY, isBrowserDefaultStopped, receiveInput } from './input-reception'
-import { SEARCH_WORD_ROW, collectInputContext } from './input-context-collection'
+import { collectInputContext } from './input-context-collection'
 import {
   SELECTION_CLEARED,
   carryOutAction,
@@ -238,14 +190,27 @@ import {
   changeAudienceOf,
   documentHolderOf,
   historyStepsOf,
-  placeWithTop,
-  pruneChoiceTo,
   replaceHeldDocument,
   replaceHeldDocumentAt,
   settingsLimitsOf,
   writeDocument,
-  writeScrollPlace,
 } from './document-write-gate'
+import {
+  ask,
+  beneathAndMarqueeOverlayShowerOf,
+  environmentForRegionsOf,
+  frameValuesHoldOf,
+  isSameEnvironment,
+  isSizeSettled,
+  owedOnNextFrameHoldOf,
+  panelFaceChangeWidthResetHoldOf,
+  runFrame,
+  screenViewReadingsOf,
+  shownTooltipAndNoticesHoldOf,
+  toldStackSafetyCapStopHoldOf,
+  watermarkNameAndTimeHoldOf,
+  zoomEntranceEndsHoldOf,
+} from './frame-run'
 
 export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
@@ -291,6 +256,7 @@ export { paletteCornerInWindow } from './command-palette-place'
 export { proposalsNotIssuedSinceRun } from './delay-diagnostics-hold'
 export { startedDocumentOf } from './action-carry-out'
 export { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
+export { isSameEnvironment, isSizeSettled } from './frame-run'
 
 export interface FrameEnvironment {
   readonly width: number
@@ -463,86 +429,22 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly changeAudience: ChangeAudience
   readSavedDocument(): Document
   isSizeSettled(): boolean
+  readonly frameValues: ReturnType<typeof frameValuesHoldOf>
+  readonly watermark: ReturnType<typeof watermarkNameAndTimeHoldOf>
+  readonly shownTooltipAndNotices: ReturnType<typeof shownTooltipAndNoticesHoldOf>
+  readonly owedOnNextFrame: ReturnType<typeof owedOnNextFrameHoldOf>
+  tellNewCapStop: ReturnType<typeof toldStackSafetyCapStopHoldOf>
+  followPanelFace: ReturnType<typeof panelFaceChangeWidthResetHoldOf>
+  drawnPictureAt: ReturnType<typeof drawnPictureHoldOf>
+  zoomEntranceEndsAt: ReturnType<typeof zoomEntranceEndsHoldOf>
+  beneathPicture: ReturnType<typeof beneathPictureHoldOf>
+  showBeneathAndMarqueeOverlay: ReturnType<typeof beneathAndMarqueeOverlayShowerOf>
+  readPointerRestedMs(): number
+  readHintTargetDwellMs(): number
+  followTimedNotices: ReturnType<typeof noticeTimersOf>['followTimedNotices']
 }
 
 export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
-
-const HELP_MODAL_SURFACE = 'Help Window'
-
-// Why: the same objects come back while no input moved, so the pointer walk held per drawn geometry is not rebuilt.
-/** @purity pure */
-function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): DrawnPicture {
-  if (held !== null && isSamePictureInputs(held.inputs, inputs)) return held
-  const { schedule, settings, regions } = inputs
-  const layout = held !== null && isSameLayoutInputs(held.inputs, inputs)
-    ? held.layout
-    : layoutFromSchedule(schedule, settings, regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
-  const geometry = geometryFromLayout(
-    schedule, settings, layout, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
-    inputs.parentTaskFamilies,
-  )
-  return { inputs, layout, geometry }
-}
-
-type ZoomEntranceEnds = ReturnType<typeof zoomEntranceEndsOf>
-
-interface HeldZoomEnds {
-  readonly document: Document
-  readonly layout: ScheduleLayout
-  readonly regions: ScreenRegions
-  readonly taskGroupControlsHeightPx: number | undefined
-  readonly isPictureAtStoredZoom: boolean
-  readonly ends: ZoomEntranceEnds
-}
-
-// Why: the view place only shifts task groups and days; it changes no task group's height, order or the stored zoom.
-const VIEW_PLACE_FIELDS: ReadonlySet<string> = new Set<keyof DocumentSettings>([
-  'scrollPosition',
-])
-
-/** @purity pure */
-function isSameApartFromViewPlace(a: DocumentSettings, b: DocumentSettings): boolean {
-  return isSameRecord(a, b, (x, y, key) => VIEW_PLACE_FIELDS.has(key) || Object.is(x, y))
-}
-
-// Trap: away from the stored zoom the drawn zoom is a fit read off the drawn layout, so only then is the layout a key.
-/** @purity pure */
-function isSameZoomEndsInputs(held: HeldZoomEnds, now: Omit<HeldZoomEnds, 'ends'>): boolean {
-  if (held.isPictureAtStoredZoom !== now.isPictureAtStoredZoom) return false
-  if (!now.isPictureAtStoredZoom) return held.document === now.document && held.layout === now.layout
-  return (
-    held.document.scheduleData === now.document.scheduleData &&
-    held.taskGroupControlsHeightPx === now.taskGroupControlsHeightPx &&
-    isSameApartFromViewPlace(settingsOf(held.document), settingsOf(now.document)) &&
-    isSameScreenRegions(held.regions, now.regions)
-  )
-}
-
-// Why: the ends lay the task groups out again; a pan moves the layout every frame but none of what they read.
-/** @purity non-pure */
-function zoomEntranceEndsHoldOf() {
-  let held: HeldZoomEnds | null = null
-  return /** @purity non-pure */ (
-    frame: FrameValues,
-    document: Document,
-    taskGroupControlsHeightPx: number | undefined,
-    contextOf: (frame: FrameValues) => InputContext,
-  ): ZoomEntranceEnds => {
-    const { layout, regions, isPictureAtStoredZoom } = frame
-    const now = { document, layout, regions, taskGroupControlsHeightPx, isPictureAtStoredZoom }
-    if (held !== null && isSameZoomEndsInputs(held, now)) return held.ends
-    const ends = zoomEntranceEndsOf(contextOf(frame))
-    held = { ...now, ends }
-    return ends
-  }
-}
-
-/** @purity pure */
-function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): { readonly told: string | null; readonly isNew: boolean } {
-  const capStop = layout.stackSafetyCapReached
-  if (capStop === null) return { told: null, isNew: false }
-  return { told: capStop.taskGroupId, isNew: told !== capStop.taskGroupId }
-}
 
 const UNSAVED_MARK_DROPPING_EVENTS: ReadonlySet<SessionEvent['type']> = new Set([
   'documentFileSaved',
@@ -568,92 +470,12 @@ function startupReadingLanded(reason: NoticeReason, count: number | null): Sessi
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
 
-// Spec: FR-133, FR-049
-/** @purity pure */
-function withProgressMarksShown(settings: DocumentSettings): DocumentSettings {
-  return { ...settings, scheduleCanvasElements: { ...settings.scheduleCanvasElements, isProgressStatusMarkVisible: true } }
-}
-
 // Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
 export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([ESCAPE_KEY, 'Tab'])
 
 export type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number]
 export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']>
 export type MergeMapping = NonNullable<MergeChoices['mapping']>
-
-export interface ScreenViewReadingsTaken {
-  readonly openedFileName: string | null
-  readonly fileSavedAt: string | null
-  readonly fileSavedByteLength: number | null
-  readonly isAgentApiEnabled: boolean
-  readonly themePreference: ScreenValues['themePreference']
-  readonly pointer: { readonly x: number; readonly y: number } | null
-  readonly pointerRestedMs: number
-  readonly hintTargetDwellMs: number
-  readonly iconUnderPointer: IconId | null
-  readonly isPointerOnHelp?: boolean
-  readonly isPointerOnSearchPanel?: boolean
-  readonly hintHolderUnderPointer: HintHolder | null
-  readonly iconRowUnderPointer?: string | null
-  readonly commandPaletteAt: ScreenViewReadings['commandPaletteAt']
-  readonly taskGroupGrabbedAt: Pick<Extract<InputAction, { readonly kind: 'followTaskGroupGrab' }>, 'taskGroupId' | 'landing'> | null
-  readonly isRecordingInteractions: boolean
-  readonly selectedTaskGroupIds: readonly string[]
-  readonly selectedResourceUids: readonly number[]
-  readonly confirmation: RaisedConfirmation | null
-  readonly mergeCandidates: readonly MergeCandidateLine[]
-  readonly unreadColumns: readonly string[]
-  readonly droppedTaskNames: readonly (string | null)[]
-  readonly missingTaskNames: ScreenSession['fileFlow']['missingTaskNames']
-  readonly reportedCounts?: ScreenSession['fileFlow']['reportedCounts']
-  readonly notices: readonly RaisedNotice[]
-  readonly canUndo?: boolean
-  readonly canRedo?: boolean
-  readonly zoomEntranceEnds?: ZoomEntranceEnds
-  readonly searchPanel?: SearchPanelSession
-  readonly resourceList?: ResourceListWindow | null
-  readonly drawnTaskUids?: ReadonlySet<number> | null
-  readonly windowPlaces?: NonNullable<ScreenViewReadings['windowPlaces']>
-  readonly isDelayDiagnosticsShown?: boolean
-  readonly isDelayDiagnosticsReportOpen?: boolean
-  readonly isParentTaskLinksShown?: boolean
-  readonly parentTaskChoice?: NonNullable<ScreenViewReadings['parentTaskChoice']> | null
-  readonly jumpRipple?: ScreenViewReadings['jumpRipple']
-  readonly buildVersionUtc?: string | null
-}
-
-/** @purity pure */
-function screenViewReadingsOf(
-  held: Document,
-  regions: ScreenRegions,
-  layout: ScheduleLayout,
-  heldWhole: HeldWholes | null,
-  taken: ScreenViewReadingsTaken,
-): ScreenViewReadings {
-  const { canUndo, canRedo, ...carried } = taken
-  return {
-    ...carried,
-    themeHue: themeHueDegreesOf(settingsOf(held)),
-    taskGroupBoxes: drawnTaskGroupBoxesOf(layout, regions),
-    placedTaskGroupIds: layout.taskGroups.map((taskGroup) => taskGroup.taskGroupId),
-    placedTaskGroups: layout.taskGroups,
-    shownSpan: shownSpanTextsOf(layout, regions),
-    taskGroupPanelDrawnWidth: regions.taskGroupPanel.width,
-    scrollExtent: scrollExtentOf(layout, regions, {
-      horizontal: heldWhole?.horizontal ?? horizontalWholeOf(layout, regions),
-      vertical: heldWhole?.vertical ?? verticalWholeOf(layout, regions),
-    }),
-    ...(canUndo === undefined ? {} : { canUndo }),
-    ...(canRedo === undefined ? {} : { canRedo }),
-  }
-}
-
-// Spec: FX-6
-/** @purity pure */
-function shownSpanTextsOf(layout: ScheduleLayout, regions: ScreenRegions): NonNullable<ScreenViewReadings['shownSpan']> | null {
-  const shown = shownSpanOf(layout, regions.taskGroupArea)
-  return shown === null ? null : { start: textOfDayStart(shown.start), finish: textOfDayEnd(shown.finish) }
-}
 
 // Spec: IMPS-1792
 // Why: the startup values seat the initial screen; sent as events they would store S-99 on
@@ -681,62 +503,6 @@ function pictureSessionOf(session: ScreenSession): ScreenSession {
     paletteDisplayState: { kind: 'hidden' },
   }
   return { ...emptyScreenSession, screen }
-}
-
-/** @purity pure */
-function dualCursorDrawnOf(
-  session: ScreenSession,
-  pointerAt: { readonly x: number; readonly y: number } | null,
-): { readonly side: DualCursorSide; readonly x: number | null } | null {
-  const side = dualCursorFollowingIn(session)
-  return side === null ? null : { side, x: pointerAt === null ? null : pointerAt.x }
-}
-
-// Spec: FR-051, TV-11, S-497, IMPS-1760
-/** @purity pure */
-function environmentForRegionsOf(environment: FrameEnvironment, propertyPanelWidth: number, isScheduleFiltered: boolean): ScreenEnvironment {
-  const { width, height, appHeaderHeight, scrollbarThickness } = environment
-  const topBandHeight = isScheduleFiltered ? NOT_STORED_SCHEDULE_FILTER_BAR_SIZES['S-497'] : 0
-  return { width, height, appHeaderHeight, scrollbarThickness, propertyPanelWidth, topBandHeight }
-}
-
-// Spec: IMPS-1788, IMPS-1794
-/** @purity pure */
-function propertiesPanelWidthOf(session: ScreenSession, held: number | null): number {
-  if (panelShowingIn(session) === null) return 0
-  const width = held ?? session.screen.propertyPanelWidth ?? defaultPanelWidthOf(panelFacesIn(session))
-  return Math.max(NOT_STORED_PROPERTIES_PANEL_FLOOR['S-248'], width)
-}
-
-// Spec: IMPS-1788, IMPS-1789, IMPS-68
-// Why: several kinds shown at once open at the widest of their defaults; a subject that is gone, at the task's.
-/** @purity pure */
-function defaultPanelWidthOf(faces: readonly PanelFace[]): number {
-  const sizes = NOT_STORED_PROPERTIES_PANEL_SIZES
-  const widthOf: Readonly<Record<PanelFace, number>> = {
-    documentSettings: sizes['S-171'],
-    task: sizes['S-602'],
-    taskGroup: sizes['S-603'],
-    commentBox: sizes['S-604'],
-    highlightBox: sizes['S-605'],
-    dependency: sizes['S-606'],
-  }
-  return Math.max(...(faces.length === 0 ? ['task' as const] : faces).map((face) => widthOf[face]))
-}
-
-/** @purity pure */
-function panelFacesIn(session: ScreenSession): readonly PanelFace[] {
-  return panelFacesOf(session.screen.propertiesPanelContentState, selectedObjectsIn(session), session.selection.chosenTaskGroups)
-}
-
-// Spec: IMPS-1790, IMPS-1791
-// Why: only another kind of content resets the width; the same kind, or shut and reopened on it, keeps it.
-/** @purity pure */
-function panelFaceWidthEventOf(session: ScreenSession, lastFaces: string | null): SessionEvent | null {
-  const faces = panelFacesIn(session)
-  const shown = faces.join()
-  if (faces.length === 0 || shown === lastFaces) return null
-  return { type: 'propertyPanelWidthSettled', propertyPanelWidth: defaultPanelWidthOf(faces) }
 }
 
 type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId: string | null }
@@ -921,71 +687,12 @@ function screenDraftRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<Sess
   }
 }
 
-// Trap: a FrameEnvironment member left out here wakes no frame when only that member changes.
-/** @purity pure */
-export function isSameEnvironment(one: FrameEnvironment, other: FrameEnvironment): boolean {
-  return (
-    one.width === other.width &&
-    one.height === other.height &&
-    one.appHeaderHeight === other.appHeaderHeight &&
-    one.scrollbarThickness === other.scrollbarThickness &&
-    one.taskGroupControlsHeightPx === other.taskGroupControlsHeightPx &&
-    one.commandPaletteBandPx?.width === other.commandPaletteBandPx?.width &&
-    one.commandPaletteBandPx?.height === other.commandPaletteBandPx?.height
-  )
-}
-
-// Spec: BO-1, NFR-011
-/** @purity pure */
-export function isSizeSettled(env: FrameEnvironment): boolean {
-  return env.width > 0 && env.height > 0
-}
-
-// Spec: OP-10, FR-055, S-629
-/** @purity pure */
-function viewZoomValuesOf(
-  view: { readonly settings: DocumentSettings; readonly isAtStoredZoom: boolean },
-): Pick<FrameValues, 'isPictureAtStoredZoom' | 'unstoredZoom' | 'shownDepth'> {
-  const shownDepth = groupDepthLimit(drawnSettingsOf(view.settings))
-  return { isPictureAtStoredZoom: view.isAtStoredZoom, unstoredZoom: unstoredZoomOf(view), shownDepth }
-}
-
-// Spec: OP-10, FR-055
-/** @purity pure */
-function unstoredZoomOf(view: { readonly settings: DocumentSettings; readonly isAtStoredZoom: boolean }): FrameValues['unstoredZoom'] {
-  const { dayWidthPx, verticalZoom } = view.settings
-  if (view.isAtStoredZoom || dayWidthPx === undefined || verticalZoom?.ratio === undefined) return null
-  return { dayWidthPx, verticalZoom: { ratio: verticalZoom.ratio } }
-}
-
-// Spec: HF-17
-// Trap: the resolved day, not the stored null, or the fit undoes the write.
-/** @purity non-pure */
-function writeOwedSight(hands: FrameLoopHands, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
-  if (taskGroupId === null || drawnTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
-  writeScrollPlace(hands, placeWithTop(settings, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
-  return true
-}
-
 // Spec: OP-17, OP-8, T-290
 // Why: the cue invites a drop only while an open would be taken: no file operation runs and no question stands.
 /** @purity pure */
 function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent {
   if (!isOver) return { type: 'fileDragLeft' }
   return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.fileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
-}
-
-/** @purity non-pure */
-function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneathSvg: string, overlaySvg: string) => string {
-  let overlayShown = ''
-  return /** @purity non-pure */ (beneathSvg, overlaySvg) => {
-    surface.showSvg(beneathSvg)
-    if (overlaySvg !== overlayShown) {
-      overlayShown = overlaySvg
-      surface.showMarqueeOverlaySvg(overlaySvg)
-    }
-    return beneathSvg + overlaySvg
-  }
 }
 
 // Spec: IMPS-867, IMPS-868, IMPS-1817
@@ -1012,34 +719,23 @@ export function frameLoop(
     screen?.language ?? startupDisplayLanguage(),
     screen?.themePreference ?? startupThemePreference(),
   )
-  let watermarkStampedAt = readInstantOfWrite()
-  const watermarkOpenedBy = watermarkOpenedByOf(readBrowserStored('S-99a'), NOT_STORED_WATERMARK_NAME['S-99a'])
-  // Spec: IMPS-872, WM-2, WM-11, WM-1
-  /** @purity semi-pure-mutable */
-  function watermarkNow(): { readonly openedBy: string; readonly stampedAt: string } | null {
-    return session.screen.watermarkDisplayState.kind === 'shown'
-      ? { openedBy: watermarkOpenedBy, stampedAt: watermarkStampedAt }
-      : null
-  }
-  let values: FrameValues | null = null
-  let owed = false
+  const watermark = watermarkNameAndTimeHoldOf()
+  const frameValues = frameValuesHoldOf()
   const pointerPress = pointerPressHoldOf()
-  let lastPanelFaces: string | null = null
+  const followPanelFace = panelFaceChangeWidthResetHoldOf()
   const palettePlace = commandPalettePlaceOf()
   const windows = heldWindowsOf(() => shownTasks)
-  let isSearchWordFocusOwed = false
+  const owedOnNextFrame = owedOnNextFrameHoldOf()
   const delayDiagnostics = delayDiagnosticsHoldOf()
   const parentTasks = parentTaskHoldOf()
   let agentApiEnablingWatch: ((isEnabled: boolean) => void) | null = null
-  // Why: a frame value, not a region state (CR-440 decision 8): the cap is the frame's layout result.
-  let stackSafetyCapToldFor: string | null = null
+  const tellNewCapStop = toldStackSafetyCapStopHoldOf()
   const underPointer = underPointerHoldOf()
-  let drawnPicture: DrawnPicture | null = null
-  let isTooltipStanding = false
-  let shownNotices: ScreenView['notices'] = []
+  const drawnPictureAt = drawnPictureHoldOf()
+  const shownTooltipAndNotices = shownTooltipAndNoticesHoldOf()
   const changeWatchers = emptyChangeWatchers()
 
-  const holder = documentHolderOf(first, () => parts, () => (watermarkStampedAt = readInstantOfWrite()))
+  const holder = documentHolderOf(first, () => parts, watermark.restamp)
   const audience = changeAudienceOf(() => parts, changeWatchers)
 
   /** @purity non-pure */
@@ -1052,16 +748,16 @@ export function frameLoop(
 
   const hands: FrameLoopHands = {
     readSession: () => session,
-    readValues: () => values,
+    readValues: frameValues.read,
     readEnvironment: () => environment,
     readPressed: pointerPress.pressed,
     readHeld: holder.read,
-    isFrameOwed: () => owed,
+    isFrameOwed: frameValues.isOwed,
     screen,
     clipboard,
     sendToSession,
-    ask,
-    runFrame,
+    ask: () => ask(parts),
+    runFrame: () => runFrame(parts),
     raiseNotice,
     writeDocument: (commands, frame, isSettlingFieldCommit) => writeDocument(parts, commands, frame, isSettlingFieldCommit),
     settingsLimitsOf,
@@ -1078,7 +774,7 @@ export function frameLoop(
   }
   const { pointerShapeAt } = pressedPointerShapeOf(hands)
   const shownTasks = shownTasksHoldOf(hands, windows, { readReportTaskUids: () => delayDiagnosticsNow(parts)?.reportTaskUids ?? null, startDelayDiagnostics: () => showDelayDiagnostics(parts, true) })
-  const owedJump = owedJumpHolder(ask)
+  const owedJump = owedJumpHolder(() => ask(parts))
   const { bandCeilingFor } = taskGroupBandCeilingCacheOf()
   const zoomEntranceEndsAt = zoomEntranceEndsHoldOf()
   const beneathPicture = beneathPictureHoldOf()
@@ -1093,7 +789,7 @@ export function frameLoop(
   const interactionRecorder = interactionRecorderOf(hands, () => raiseNotice(COPY_REFUSED_REASON, null))
   const { beginInteractionRecord, handInteractionRecordToClipboard } = interactionRecorder
   const fieldFocusRetries = fieldFocusRetriesOf(hands)
-  const { wantFieldFocused, focusWantedField } = fieldFocusRetries
+  const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)
   const {
     beginReadingDocumentFile,
@@ -1106,9 +802,11 @@ export function frameLoop(
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
-    isTooltipStanding: () => isTooltipStanding,
-    readShownNotices: () => shownNotices,
+    isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
+    readShownNotices: shownTooltipAndNotices.notices,
     emptyDocument, pageReload, tickEntryRepeat, heldViewPlace,
+    frameValues, watermark, shownTooltipAndNotices, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
+    beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotices,
     documentHolder: holder,
     changeAudience: audience,
     readSavedDocument: () => savedDocument,
@@ -1130,14 +828,14 @@ export function frameLoop(
     /** @purity non-pure */
     clearSelection: () => {
       if (selectedObjectsIn(session) === NO_OBJECTS_SELECTED) return
-      sendToSession(SELECTION_CLEARED, values)
-      noteChoiceMoved(hands, values)
+      sendToSession(SELECTION_CLEARED, frameValues.read())
+      noteChoiceMoved(hands, frameValues.read())
     },
     startScaleMessageTimer,
     startEntryRepeat: beginEntryRepeat,
     repeatHeldEntry: () => repeatHeldEntry(parts),
     restorePaletteCorner: palettePlace.restoreCornerAtPress,
-    raiseFlowSurface: (surfaceName) => sendToSession({ type: 'surfaceRaisedByFlow', surfaceName }, values),
+    raiseFlowSurface: (surfaceName) => sendToSession({ type: 'surfaceRaisedByFlow', surfaceName }, frameValues.read()),
     /** @purity non-pure */
     tellFlowSurfaceClosed: (surfaceName, frame) => {
       if (isFlowSurface(surfaceName)) sendToSession({ type: 'flowSurfaceClosed', surfaceName }, frame)
@@ -1153,11 +851,11 @@ export function frameLoop(
     answerOverwriteQuestion,
     carryOutOwedAction: (owedAction, frame) => carryOutOwedAction(parts, owedAction, frame),
     issueDelayFixBundle,
-    bringCreatedTaskGroupIntoSight: (taskGroupId) => (addedTaskGroupOwedSight = taskGroupId),
+    bringCreatedTaskGroupIntoSight: owedOnNextFrame.oweSight,
     beginInteractionRecord,
     handInteractionRecordToClipboard,
     storeAgentApiEnabling,
-    focusSearchWord: () => (isSearchWordFocusOwed = true),
+    focusSearchWord: owedOnNextFrame.oweSearchWordFocus,
     raiseSearchPanel: windows.raiseSearchPanel,
     /** @purity non-pure */
     issueBaseChangeCommand: (effect, frame) => {
@@ -1176,172 +874,23 @@ export function frameLoop(
   }
 
   /** @purity non-pure */
-  function followPanelFace(): void {
-    const event = panelFaceWidthEventOf(session, lastPanelFaces)
-    if (event === null) return
-    lastPanelFaces = panelFacesIn(session).join()
-    sendToSession(event, null)
-  }
-
-  // Spec: IMPS-610, IMPS-611, IMPS-864
-  /** @purity non-pure */
-  function runFrame(): void {
-    owed = false
-    const document = grabCarry.scrolled(pointerPress.previewDocument() ?? holder.read().document)
-    const pointerRestedMs = readPointerRestedMs()
-    const hintTargetDwellMs = readHintTargetDwellMs()
-    const stored = settingsOf(document)
-    shownTasks.followFrame()
-    followPanelFace()
-    const panelWidth = propertiesPanelWidthOf(session, pointerPress.heldPropertyPanelWidth())
-    const regions = regionsFromScreen(environmentForRegionsOf(environment, panelWidth, shownTasks.appliedTables().length > 0), stored)
-    // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
-    const view = viewSettingsOnce(holder.read().document, stored, regions)
-    const settings = view.settings
-    const diagnostics = delayDiagnosticsNow(parts)
-    // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
-    const drawnSettings = diagnostics === null ? settings : withProgressMarksShown(settings)
-    drawnPicture = drawnPictureOf(drawnPicture, {
-      schedule: document.scheduleData,
-      settings: drawnSettings,
-      regions,
-      taskGroupControlsHeightPx: environment.taskGroupControlsHeightPx,
-      selection: selectedObjectsIn(session),
-      dualCursor: session.screen.dualCursor,
-      delayDiagnostics: diagnostics?.drawing,
-      parentTaskFamilies: parentTasks.familiesFor(document.scheduleData, session, underPointer.hintHolder(), underPointer.grab()),
-      shownTaskUids: shownTasks.drawnSet(document.scheduleData),
-    })
-    const { layout, geometry } = drawnPicture
-    const capTold = stackSafetyCapToldAfter(stackSafetyCapToldFor, layout)
-    stackSafetyCapToldFor = capTold.told
-    if (capTold.isNew) raiseNotice(STACK_SAFETY_CAP_REASON, null)
-    const chosenObjects = pruneChoiceTo(hands, selectionWithinDrawnTaskGroups(selectedObjectsIn(session), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
-    values = {
-      regions,
-      layout,
-      geometry,
-      settingsMeasuredWith: stored,
-      ...viewZoomValuesOf(view),
-    }
-    const owedSight = addedTaskGroupOwedSight
-    addedTaskGroupOwedSight = null
-    if (writeOwedSight(hands, owedSight, settings, values) || owedJump.land(hands, values)) {
-      ask()
-      return
-    }
-    const beneathSvg =
-      beneathPicture(
-        document.scheduleData,
-        drawnSettings,
-        layout,
-        geometry,
-        regions,
-        chosenObjects,
-        'screen',
-        session.screen,
-        dualCursorDrawnOf(session, underPointer.pointerAt()),
-        rulerWeekdayWords(screenLanguageIn(session)),
-        underPointer.pointerAt(),
-        underPointer.grab(),
-        watermarkNow(),
-        tentativeDependencyOf(hands, pointerPress.pressed(), underPointer.pointerAt(), document, drawnSettings, layout, geometry, regions),
-      )
-    const overlaySvg = marqueeOverlaySvg(document.scheduleData, drawnSettings, regions, session.screen, marqueeRect(pointerPress.pressed(), underPointer.pointerAt()))
-    const drawnSvg = showBeneathAndMarqueeOverlay(beneathSvg, overlaySvg)
-    if (screen === undefined) {
-      recordFrame(hands, interactionRecorder, drawnSvg, layout)
-      return
-    }
-    const screenView =
-      screenViewFromRegions(
-        regions,
-        document.scheduleData,
-        settings,
-        chosenObjects,
-        session,
-        screenViewReadingsOf(document, regions, layout, heldWholeOf(pointerPress.pressed()), {
-          openedFileName: session.fileFlow.openedFileName,
-          ...readFileSaved(),
-          isAgentApiEnabled: isAgentApiEnabledIn(session),
-          themePreference: session.screen.themePreference,
-          pointer: underPointer.pointerAt(),
-          pointerRestedMs,
-          hintTargetDwellMs,
-          iconUnderPointer: underPointer.iconUnderPointer(),
-          isPointerOnHelp: underPointer.part()?.part === HELP_MODAL_SURFACE,
-          isPointerOnSearchPanel: underPointer.part()?.part === SEARCH_PANEL_SURFACE,
-          hintHolderUnderPointer: underPointer.hintHolder(),
-          iconRowUnderPointer: underPointer.iconRow(),
-          commandPaletteAt: palettePlace.corner(regions, environment),
-          taskGroupGrabbedAt: grabCarry.readingAt(values, underPointer.pointerAt()),
-          isRecordingInteractions: isRecordingInteractionsIn(session),
-          selectedTaskGroupIds: session.selection.chosenTaskGroups,
-          selectedResourceUids: session.selection.chosenResources,
-          confirmation: questionIn(session),
-          ...mergeReviewIn(session),
-          ...importReportLinesIn(session),
-          notices: raisedNoticesOf(session),
-          canUndo: holder.read().history.done.length > 0,
-          canRedo: holder.read().history.undone.length > 0,
-          zoomEntranceEnds: zoomEntranceEndsAt(values, holder.read().document, environment.taskGroupControlsHeightPx, hands.collectInputContext),
-          ...windows.readings(session, delayDiagnosticsNow(parts), shownTasks.drawnSet(), documentFileFlow),
-          ...parentTasks.readings(session, delayDiagnostics.isShown()),
-          isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report()),
-          jumpRipple: owedJump.rippleOf(session.screen, layout, geometry, regions),
-          buildVersionUtc: pageBuildVersionUtc(),
-        }),
-      )
-    isTooltipStanding = screenView.tooltips.length > 0
-    shownNotices = screenView.notices
-    followTimedNotices(standingNoticesIn(session), underPointer.part()?.noticeBoxReasons ?? [])
-    screen.surface.showScreenView(screenView)
-    // Trap: only after showScreenView; the field it focuses does not exist before the draw.
-    focusWantedField(screen.focusPropertyField)
-    if (isSearchWordFocusOwed) {
-      isSearchWordFocusOwed = false
-      screen.focusPropertyField?.(SEARCH_WORD_ROW)
-    }
-    drainFieldEditNotices(hands, values)
-    // Why: recorded once the focus is placed, so IR-1 reads where this frame left it.
-    recordFrame(hands, interactionRecorder, drawnSvg, layout)
-  }
-
-  /** @purity non-pure */
   function endFileOperation(ended: SessionEvent): void {
     sendToSession(ended, null)
     // Trap: ask even when nothing was raised, or a finished save paints nothing until next input.
-    if (isSizeSettled(environment)) ask()
+    if (isSizeSettled(environment)) ask(parts)
   }
 
   /** @purity non-pure */
   function sendFromFlow(event: SessionEvent): void {
-    sendToSession(event, values)
-    if (isSizeSettled(environment)) ask()
-  }
-
-  /** @purity non-pure */
-  function ask(): void {
-    if (owed) return
-    owed = true
-    const raf = globalThis.requestAnimationFrame
-    if (typeof raf === 'function') raf(() => runAskedFrame())
-    else runAskedFrame()
-  }
-
-  // Why: the change a press raises (a color swatch's click, FT-1) comes after the release asked this frame.
-  /** @purity non-pure */
-  function runAskedFrame(): void {
-    if (values !== null) spendFieldCommit(hands, values)
-    shownTasks.writeViews(windows.takeTypedInput(session, screen, () => windows.fixTablesNow(delayDiagnosticsNow(parts), documentFileFlow)), values)
-    runFrame()
+    sendToSession(event, frameValues.read())
+    if (isSizeSettled(environment)) ask(parts)
   }
 
   // Spec: FR-076, NT-3, T-233, T-286
   /** @purity non-pure */
   function raiseNotice(reason: NoticeReason, affectedCount: number | null): void {
     sendToSession({ type: 'noticeRaised', reason, affectedCount }, null)
-    if (isSizeSettled(environment)) ask()
+    if (isSizeSettled(environment)) ask(parts)
   }
 
   // Spec: IMPS-1125
@@ -1394,7 +943,7 @@ export function frameLoop(
         null,
         null,
         // Trap: not the picture's root, whose default S-144 would restore a watermark the person hid.
-        watermarkNow(),
+        watermark.shownIn(session),
       ),
       regions,
       screenView: screenViewFromRegions(
@@ -1448,8 +997,8 @@ export function frameLoop(
   const snapshotSource: AgentApiSeams['source'] = {
     /** @purity non-pure */
     readSnapshot() {
-      drainFieldEditNotices(hands, values)
-      const frame = values
+      drainFieldEditNotices(hands, frameValues.read())
+      const frame = frameValues.read()
       return {
         document: holder.read().document,
         documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(holder.read().document, readFileSaved().fileSavedAt)),
@@ -1468,8 +1017,6 @@ export function frameLoop(
     },
   }
 
-  let addedTaskGroupOwedSight: string | null = null
-
   // Spec: IMPS-812, IMPS-814, IMPS-817
   /** @purity non-pure */
   function askBrowserForFullScreen(): void {
@@ -1485,7 +1032,7 @@ export function frameLoop(
     void request.catch(tellRefused)
   }
 
-  if (isSizeSettled(environment)) runFrame()
+  if (isSizeSettled(environment)) runFrame(parts)
 
   return {
     // Spec: IMPS-977
@@ -1509,18 +1056,18 @@ export function frameLoop(
       // this same path carries both (onAppHeaderHeightMeasured's wiring does too).
       palettePlace.bringIntoWindow(next)
       if (!isSizeSettled(next)) return
-      if (!wasSettled) runFrame()
-      else ask()
+      if (!wasSettled) runFrame(parts)
+      else ask(parts)
     },
     /** @purity non-pure */
     settleFirstFrameEnvironment(next: FrameEnvironment): void {
       if (isSameEnvironment(next, environment)) return
       environment = next
       if (!isSizeSettled(next)) return
-      runFrame()
+      runFrame(parts)
     },
     /** @purity semi-pure-mutable */
-    current: () => values,
+    current: frameValues.read,
     /** @purity semi-pure-mutable */
     document: () => holder.read().document,
     /** @purity semi-pure-mutable */
@@ -1535,26 +1082,30 @@ export function frameLoop(
       appShell,
       takeInDocument: (incoming, reading, onAsked) => takeInHandedDocument(hands, documentFileFlow, incoming, reading, onAsked),
       changeWatchers,
-      shownTasks: landingAgentHolder(shownTasks.agentHolder(), owedJump.owe, () => values),
+      shownTasks: landingAgentHolder(shownTasks.agentHolder(), owedJump.owe, frameValues.read),
       delayFixLog: documentFileFlow,
       historySteps: historyStepsOf((call, expectedStamp) => replaceHeldDocumentAt(parts, call, expectedStamp)),
       converterUrl: converterAddress(),
       // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
-      pageFitWrites: () => (values === null ? null : fitWrites(collectInputContext(parts, values)).flat()),
+      /** @purity non-pure */
+      pageFitWrites: () => {
+        const frame = frameValues.read()
+        return frame === null ? null : fitWrites(collectInputContext(parts, frame)).flat()
+      },
       /** @purity non-pure */
       askToOpenFile: () => {
         sendToSession(AGENT_OPEN_FILE_ASKED, null)
-        ask()
+        ask(parts)
       },
       /** @purity non-pure */
       runDelayDiagnostics: () => {
         showDelayDiagnostics(parts, true)
-        ask()
+        ask(parts)
       },
       /** @purity non-pure */
-      closeWindow: () => void (isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask()),
+      closeWindow: () => void (isDelayDiagnosticsReportOpen(delayDiagnostics.isShown(), windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask(parts)),
       /** @purity non-pure */
-      closePropertiesPanel: () => void (sendToSession(PANEL_CLOSE_ASKED, null), ask()),
+      closePropertiesPanel: () => void (sendToSession(PANEL_CLOSE_ASKED, null), ask(parts)),
     }),
     /** @purity non-pure */
     watchAgentApiEnabling(watch: (isEnabled: boolean) => void): void {
@@ -1570,12 +1121,12 @@ export function frameLoop(
     /** @purity non-pure */
     fullScreenChanged(isFullScreen: boolean): void {
       const before = session
-      sendToSession({ type: 'fullScreenChanged', isFullScreen }, values)
-      if (session !== before && isSizeSettled(environment)) ask()
+      sendToSession({ type: 'fullScreenChanged', isFullScreen }, frameValues.read())
+      if (session !== before && isSizeSettled(environment)) ask(parts)
     },
     /** @purity non-pure */
     pressContinued(): void {
-      if (isSizeSettled(environment)) ask()
+      if (isSizeSettled(environment)) ask(parts)
     },
     // Why: the store took the file in its capture listener; a host with no store still wakes (FT-1).
     /** @purity non-pure */
@@ -1586,8 +1137,8 @@ export function frameLoop(
     /** @purity non-pure */
     fileDragMoved(isOver: boolean): void {
       const before = session
-      sendToSession(fileDragEventIn(session, isOver), values)
-      if (session !== before && isSizeSettled(environment)) ask()
+      sendToSession(fileDragEventIn(session, isOver), frameValues.read())
+      if (session !== before && isSizeSettled(environment)) ask(parts)
     },
   }
 }
@@ -1597,49 +1148,9 @@ export function frameLoop(
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-206
-const NOT_STORED_PROPERTIES_PANEL_SIZES: {
-  readonly 'S-171': number
-  readonly 'S-602': number
-  readonly 'S-603': number
-  readonly 'S-604': number
-  readonly 'S-605': number
-  readonly 'S-606': number
-} = {
-  'S-171': 360,
-  'S-602': 240,
-  'S-603': 240,
-  'S-604': 240,
-  'S-605': 240,
-  'S-606': 160,
-}
-
-// Spec: T-206
-const NOT_STORED_PROPERTIES_PANEL_FLOOR: {
-  readonly 'S-248': number
-} = {
-  'S-248': 160,
-}
-
-// Spec: T-206
 export const NOT_STORED_SCROLLBAR_SIZES: {
   readonly 'S-205': number
 } = {
   'S-205': 8,
-}
-
-// Spec: T-206
-const NOT_STORED_SCHEDULE_FILTER_BAR_SIZES: {
-  readonly 'S-497': number
-  readonly 'S-498': number
-} = {
-  'S-497': 24,
-  'S-498': 12,
-}
-
-// Spec: T-206
-const NOT_STORED_WATERMARK_NAME: {
-  readonly 'S-99a': 'user'
-} = {
-  'S-99a': 'user',
 }
 // </generated>

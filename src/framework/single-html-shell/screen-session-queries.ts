@@ -17,7 +17,7 @@ import {
   type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { UI_PART_NAMES, type DisplayLanguage, type RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
-import type { ScreenViewReadingsTaken } from './frame-loop'
+import type { ScreenViewReadingsTaken } from './frame-run'
 
 // Why: siblings read these in top-level initializers; this file takes no folder value, so no cycle reaches them.
 export const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report'

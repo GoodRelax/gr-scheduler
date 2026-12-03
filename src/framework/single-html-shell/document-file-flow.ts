@@ -71,15 +71,15 @@ import {
   type DelayFixTelling,
   type ExportFormatId,
 } from '../../adapter/screen-renderer/screen-renderer'
-import {
-  isSizeSettled,
-  type FrameLoopHands,
-  type FrameValues,
-  type HandedImport,
-  type MergeCandidateLine,
-  type MergeChoices,
-  type MergeMapping,
+import type {
+  FrameLoopHands,
+  FrameValues,
+  HandedImport,
+  MergeCandidateLine,
+  MergeChoices,
+  MergeMapping,
 } from './frame-loop'
+import { isSizeSettled } from './frame-run'
 import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {

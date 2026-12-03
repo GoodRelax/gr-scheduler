@@ -11,7 +11,8 @@ import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/sc
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import { NOT_STORED_ZOOM_STEP, settingsAtDepth, type InputContext } from '../../adapter/input-command-translator/input-command-translator'
-import { isSameEnvironment, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
+import type { FrameEnvironment, FrameLoopHands } from './frame-loop'
+import { isSameEnvironment } from './frame-run'
 import { readToday } from './clock-readers'
 
 const NOT_STORED_ZOOM = zoomStepAndBounds()
